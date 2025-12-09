@@ -1,14 +1,27 @@
 {
-  "name": "",
+  "name": "standard-garden",
   "type": "module",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "scripts": {
-    "dev": "astro dev",
+    "check": "npm run build && standard-check",
     "build": "astro build",
-    "preview": "astro preview",
-    "astro": "astro"
+    "dev": "npm run clean:ports && astro dev",
+    "clean:ports": "lsof -ti:8088 | xargs kill -9 2>/dev/null || true",
+    "kill-node": "killall node || taskkill /F /IM node.exe",
+    "start": "npm run dev",
+    "update": "npm cache clean --force && npm install @zefish/standard",
+    "fetch:notion": "notion-to-ssg",
+    "test": "playwright test",
+    "test:ui": "playwright test --ui",
+    "test:debug": "playwright test --debug",
+    "test:headed": "playwright test --headed"
   },
   "dependencies": {
-    "astro": "^5.16.3"
+    "@astrojs/svelte": "^7.2.2",
+    "@fontsource-variable/inter": "^5.2.8",
+    "@zefish/standard": "^0.18.41",
+    "astro": "^5.16.4",
+    "svelte": "^5.45.8",
+    "typescript": "^5.9.3"
   }
 }
