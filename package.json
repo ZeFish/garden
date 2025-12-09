@@ -20,7 +20,7 @@
     "@astrojs/cloudflare": "^12.6.12",
     "@astrojs/svelte": "^7.2.2",
     "@fontsource-variable/inter": "^5.2.8",
-    "@zefish/standard": "^0.18.41",
+    "@zefish/standard": "^0.18.42",
     "astro": "^5.16.4",
     "svelte": "^5.45.8",
     "typescript": "^5.9.3",
