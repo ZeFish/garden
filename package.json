@@ -15,7 +15,8 @@
     "test": "playwright test",
     "test:ui": "playwright test --ui",
     "test:debug": "playwright test --debug",
-    "test:headed": "playwright test --headed"
+    "test:headed": "playwright test --headed",
+    "commit": "git add . && orc commit --yes --push"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.6",
