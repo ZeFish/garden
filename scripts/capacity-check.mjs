@@ -64,28 +64,28 @@ async function measureTotal() {
 }
 
 async function measurePerf() {
-  const start = performance.now();
-  
-  try {
-    const response = await fetch("http://127.0.0.1:8788/", {
-      method: 'GET',
-      headers: { 'User-Agent': 'capacity-check' }
-    });
+    const start = performance.now();
     
-    if (!response.ok) {
-      throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+    try {
+      const response = await fetch("http://127.0.0.1:8789/", {
+        method: 'GET',
+        headers: { 'User-Agent': 'capacity-check' }
+      });
+      
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+      }
+      
+      const duration = performance.now() - start;
+      
+      if (duration > PERF_THRESHOLD_MS) {
+        log(`Warning: handler took ${duration.toFixed(1)} ms (over ${PERF_THRESHOLD_MS} ms target)`, 'warning');
+      } else {
+        log(`Perf OK: ${duration.toFixed(1)} ms`, 'success');
+      }
+    } catch (error) {
+      throw new Error(`Performance check failed: ${error.message}`);
     }
-    
-    const duration = performance.now() - start;
-    
-    if (duration > PERF_THRESHOLD_MS) {
-      log(`Warning: handler took ${duration.toFixed(1)} ms (over ${PERF_THRESHOLD_MS} ms target)`, 'warning');
-    } else {
-      log(`Perf OK: ${duration.toFixed(1)} ms`, 'success');
-    }
-  } catch (error) {
-    throw new Error(`Performance check failed: ${error.message}`);
-  }
 }
 
 async function cleanup() {
@@ -112,7 +112,7 @@ async function cleanup() {
     
     // Start local dev server for performance testing
     log("🔧 Starting local Pages Function runtime...", 'info');
-    exec("npm run dev:ssr");
+    exec("npm run dev:ssr --port 8789");
     
     // Wait for server to start
     await new Promise(resolve => setTimeout(resolve, 5000));
