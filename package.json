@@ -32,7 +32,7 @@
     "@iconify-json/iconoir": "^1.2.10",
     "@iconify-json/lucide": "^1.2.80",
     "@iconify-json/mdi": "^1.2.3",
-    "@zefish/standard": "^0.18.45",
+    "@zefish/standard": "^0.18.46",
     "astro": "^5.16.5",
     "astro-icon": "^1.1.5",
     "jsdom": "^27.3.0",
