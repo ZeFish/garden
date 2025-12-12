@@ -20,7 +20,12 @@
     "test:ui": "playwright test --ui",
     "test:debug": "playwright test --debug",
     "test:headed": "playwright test --headed",
-    "commit": "git add . && orc commit --yes --push"
+    "commit": "git add . && orc commit --yes --push",
+    "release": "standard-version",
+    "release:minor": "standard-version --release-as minor",
+    "release:major": "standard-version --release-as major",
+    "release:patch": "standard-version --release-as patch",
+    "release:prerelease": "standard-version --prerelease"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.6",
@@ -52,6 +57,7 @@
     "wrangler": "^4.54.0"
   },
   "devDependencies": {
-    "@types/markdown-it": "^14.1.2"
+    "@types/markdown-it": "^14.1.2",
+    "standard-version": "^9.5.0"
   }
 }
