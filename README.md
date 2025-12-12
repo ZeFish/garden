@@ -38,26 +38,15 @@ npm run test
 
 ## 📦 Versioning & Releases
 
-This project uses [semantic versioning](https://semver.org/) and automated changelog generation with [standard-version](https://github.com/conventional-changelog/standard-version).
+This project uses [semantic versioning](https://semver.org/) and automated release management with [release-please](https://github.com/googleapis/release-please).
 
-### Release Commands
+### How Releases Work
 
-```bash
-# Release patch version (0.1.0 → 0.1.1)
-npm run release:patch
+Release-please automatically creates releases based on [Conventional Commits](https://conventionalcommits.org/) in your pull requests:
 
-# Release minor version (0.1.0 → 0.2.0)
-npm run release:minor
-
-# Release major version (0.1.0 → 1.0.0)
-npm run release:major
-
-# Release with automatic version detection from commits
-npm run release
-
-# Create prerelease version
-npm run release:prerelease
-```
+- **Features** (`feat:`) → Minor version bump (0.1.0 → 0.2.0)
+- **Bug fixes** (`fix:`) → Patch version bump (0.1.0 → 0.1.1)
+- **Breaking changes** (`BREAKING CHANGE:`) → Major version bump (0.1.0 → 1.0.0)
 
 ### Commit Convention
 
@@ -71,13 +60,34 @@ style: formatting changes
 refactor: code refactoring
 test: add tests
 chore: maintenance tasks
+
+# For breaking changes:
+feat!: breaking change description
+
+BREAKING CHANGE: detailed explanation
 ```
 
-### Publishing a Release
+### Release Process
 
-1. Ensure all changes are committed
-2. Run the appropriate release command
-3. Push commits and tags: `git push --follow-tags origin main`
+1. **Make changes** in feature branches
+2. **Create pull requests** with conventional commit messages
+3. **Release-please automatically**:
+   - Creates/updates a "Release PR" with changelog and version bump
+   - Merges the Release PR to create a GitHub release
+   - Publishes to npm (if configured)
+   - Creates git tags
+
+### Manual Release (if needed)
+
+If you need to trigger a release manually:
+
+1. Go to [GitHub Actions](https://github.com/ZeFish/Standard-Garden/actions)
+2. Run the "Release" workflow manually
+3. Or push an empty commit to trigger the workflow:
+   ```bash
+   git commit --allow-empty -m "chore: trigger release"
+   git push
+   ```
 
 ## 🏗️ Architecture
 
