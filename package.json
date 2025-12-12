@@ -36,7 +36,7 @@
     "@iconify-json/lucide": "^1.2.80",
     "@iconify-json/mdi": "^1.2.3",
     "@iconify/svelte": "^5.1.0",
-    "@zefish/standard": "^0.18.46",
+    "@zefish/standard": "^0.18.47",
     "astro": "^5.16.5",
     "astro-icon": "^1.1.5",
     "codemirror": "^6.0.2",
@@ -47,7 +47,7 @@
     "markdown-it-footnote": "^4.0.0",
     "markdown-it-obsidian-callouts": "^0.3.3",
     "nanostores": "^1.1.0",
-    "svelte": "^5.45.8",
+    "svelte": "^5.45.10",
     "typescript": "^5.9.3",
     "wrangler": "^4.54.0"
   },
