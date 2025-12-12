@@ -6,7 +6,7 @@
     "check": "npm run build && standard-check",
     "build": "astro build",
     "dev": "npm run clean:ports && npm run build && astro dev",
-    "dev:watch": "npm run clean:ports && npm run build && wrangler pages dev ./dist --port 8088 --live-reload",
+    "dev:watch": "npm run clean:ports && npm run build && wrangler pages dev ./dist --port 8088",
     "dev:astro": "npm run clean:ports && astro dev --port 8088",
     "dev:ssr": "npm run clean:ports && npm run build && wrangler pages dev ./dist --port 8088",
     "clean:ports": "lsof -ti:8088 | xargs kill -9 2>/dev/null || true",
