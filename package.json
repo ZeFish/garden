@@ -43,6 +43,7 @@
     "codemirror": "^6.0.2",
     "isomorphic-dompurify": "^2.34.0",
     "jsdom": "^27.3.0",
+    "linkedom": "^0.18.12",
     "lucide-astro": "^0.556.0",
     "markdown-it": "^14.1.0",
     "markdown-it-footnote": "^4.0.0",
