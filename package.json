@@ -1,7 +1,7 @@
 {
   "name": "standard-garden",
   "type": "module",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "scripts": {
     "check": "npm run build && standard-check",
     "build": "astro build",
