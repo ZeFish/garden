@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "scripts": {
     "check": "npm run build && standard-check",
-    "build": "astro build",
+    "build": "npm run test && astro build",
     "clean": "rm -rf dist .astro node_modules/.vite",
     "dev": "npm run clean && npm run clean:ports && astro dev --port 8088",
     "dev:watch": "npm run clean && npm run clean:ports && npm run build && wrangler pages dev ./dist --port 8088",
