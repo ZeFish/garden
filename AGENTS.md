@@ -101,6 +101,11 @@ content/                 # Generated documentation
 └── garden/             # User notes (markdown files)
 ```
 
+## To know
+Dont write custom css be as semantic as possible
+Astro5 ask for the configuration to be set to static with prerender set tu true at the top of the page
+API_URL is correct... it is actually made that way and it works so dont modify it.
+
 ## Next Steps for AI
 1. **Code Cleanup** - Remove unused test pages and backup files
 2. **Multi-Input Channels** - Implement CLI tool, Obsidian plugin, Telegram bot
