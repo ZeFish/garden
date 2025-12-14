@@ -103,7 +103,7 @@ content/                 # Generated documentation
 
 ## To know
 Dont write custom css be as semantic as possible
-Astro5 ask for the configuration to be set to static with prerender set tu true at the top of the page
+Astro static mode with `export const prerender = false` at the top of API route files for server-side execution
 API_URL is correct... it is actually made that way and it works so dont modify it.
 
 ## Next Steps for AI
@@ -135,8 +135,8 @@ API_URL is correct... it is actually made that way and it works so dont modify i
 
 ---
 
-**Last Updated**: December 13, 2025 - AI Migration & Performance Optimization Complete
-**AI Comprehension**: Fully understands project architecture, recent Cloudflare AI migration, lazy loading implementation, and cleanup recommendations. Ready for Phase 2 development (multi-input channels).
+**Last Updated**: December 13, 2025 - Configuration Clarification & Documentation Update
+**AI Comprehension**: Corrected architecture documentation - static mode with prerender control for API routes. Ready for Phase 2 development (multi-input channels).
 **Purpose**: AI onboarding and knowledge transfer
 **Philosophy**: "Build once, document forever, connect infinitely"
 
@@ -154,7 +154,7 @@ API_URL is correct... it is actually made that way and it works so dont modify i
 - `npm run test -- --grep "test-name"` - Run single test by name
 
 ## Architecture
-- **Astro Hybrid (Server mode)**: SSR for dynamic content, static prerendering for pages
+- **Astro Static (Server mode)**: Static generation with server-side API routes via prerender control
 - **Cloudflare Pages**: Main hosting with Pages Functions for SSR/API routes
 - **Cloudflare Workers**: External handlers (email, cron, webhooks) - in src/workers/
 - **D1 Database**: Two databases - auth and notes metadata (configured in wrangler.toml)
@@ -180,10 +180,10 @@ API_URL is correct... it is actually made that way and it works so dont modify i
 - Naming: PascalCase for components, camelCase for functions/variables
 
 ## Key Files
-- `astro.config.mjs` - Hybrid mode configuration (output: "hybrid")
+- `astro.config.mjs` - Static mode configuration with prerender control (output: "static")
 - `wrangler.toml` - Cloudflare Workers and D1 database bindings
 - `src/workers/` - Standalone Worker scripts for external events
-- `src/pages/api/` - Pages Functions for API routes
+- `src/pages/api/` - Pages Functions for API routes (with export const prerender = false)
 - `src/lib/` - Shared utilities and helpers
 
 ## Testing
