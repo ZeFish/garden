@@ -25,3 +25,4 @@ pnpm-debug.log*
 standard
 /.wrangler
 /apps/web/.wrangler
+/apps/api/.wrangler
