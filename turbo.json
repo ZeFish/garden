@@ -1,0 +1,28 @@
+{
+    "$schema": "https://turbo.build/schema.json",
+    "tasks": {
+        "build": {
+            "inputs": [
+                "src/**",
+                "public/**",
+                "content/**"
+            ],
+            "outputs": [
+                "dist/**",
+                ".wrangler/**"
+            ],
+            "dependsOn": [
+                "^build"
+            ]
+        },
+        "check": {
+            "dependsOn": [
+                "^check"
+            ]
+        },
+        "dev": {
+            "cache": false,
+            "persistent": true
+        }
+    }
+}
