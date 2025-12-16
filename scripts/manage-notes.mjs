@@ -240,15 +240,35 @@ function createNote(title, content = "", visibility = "public", ownerId = 1) {
   const safeContent = content.replace(/'/g, "''");
   const safeExcerpt = excerpt.replace(/'/g, "''");
 
+  // Check if content contains frontmatter (starts with stdn-)
+  let finalContent = content;
+  let frontmatterProps = {};
+  
+  // Extract stdn- properties from content if present
+  const stdnMatch = content.match(/^stdn-[\s\S]*?(?=\n\n|\n#|$)/m);
+  if (stdnMatch) {
+    const stdnLines = stdnMatch[0].trim().split('\n');
+    stdnLines.forEach(line => {
+      const [key, ...valueParts] = line.split(':');
+      if (key && valueParts.length > 0) {
+        const value = valueParts.join(':').trim();
+        frontmatterProps[key] = value;
+      }
+    });
+    // Remove stdn- properties from content
+    finalContent = content.replace(/^stdn-[\s\S]*?(?=\n\n|\n#|$)/m, '').trim();
+  }
+
   // Use API instead of direct DB insert (content is stored in R2, not DB)
   const payload = JSON.stringify({
     title: title,
-    content: content,
+    content: finalContent,
     visibility: visibility,
+    ...frontmatterProps
   });
 
   try {
-    const curlCommand = `curl -s -X POST http://localhost:8088/api/notes -H "Content-Type: application/json" -d '${payload.replace(/'/g, "'\\''")}'`;
+    const curlCommand = `curl -s -X POST http://localhost:8089/api/notes -H "Content-Type: application/json" -d '${payload.replace(/'/g, "'\\''")}'`;
     const response = execSync(curlCommand, { encoding: "utf8" });
     const result = JSON.parse(response);
 
@@ -268,7 +288,7 @@ function createNote(title, content = "", visibility = "public", ownerId = 1) {
       COLORS.dim,
     );
     log(
-      `URL:        ${result.url || `http://localhost:8088/t/${actualSlug}`}`,
+      `URL:        ${result.url || `http://localhost:8089/t/${actualSlug}`}`,
       COLORS.blue,
     );
     log("");
@@ -276,7 +296,7 @@ function createNote(title, content = "", visibility = "public", ownerId = 1) {
   } catch (error) {
     log(`Error: ${error.message}`, COLORS.red);
     log(
-      "Make sure the development server is running on http://localhost:8088",
+      "Make sure the development server is running on http://localhost:8089",
       COLORS.dim,
     );
     return;
@@ -322,7 +342,7 @@ function updateNote(slug, content = null, title = null, visibility = null) {
   // Use API to update the note (handles R2 storage properly)
   try {
     const payloadJson = JSON.stringify(payload);
-    const curlCommand = `curl -s -X PATCH http://localhost:8088/api/notes/${slug} -H "Content-Type: application/json" -d '${payloadJson.replace(/'/g, "'\\''")}'`;
+    const curlCommand = `curl -s -X PATCH http://localhost:8089/api/notes/${slug} -H "Content-Type: application/json" -d '${payloadJson.replace(/'/g, "'\\''")}'`;
     const response = execSync(curlCommand, { encoding: "utf8" });
     const result = JSON.parse(response);
 
@@ -332,12 +352,12 @@ function updateNote(slug, content = null, title = null, visibility = null) {
     }
 
     log(`✓ Note updated successfully!`, COLORS.green);
-    log(`URL: http://localhost:8088/t/${slug}`, COLORS.blue);
+    log(`URL: http://localhost:8089/t/${slug}`, COLORS.blue);
     log("");
   } catch (error) {
     log(`Error: ${error.message}`, COLORS.red);
     log(
-      "Make sure the development server is running on http://localhost:8088",
+      "Make sure the development server is running on http://localhost:8089",
       COLORS.dim,
     );
   }
