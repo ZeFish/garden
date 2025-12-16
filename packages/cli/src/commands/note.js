@@ -3,7 +3,7 @@ import fetch from "node-fetch";
 import Conf from "conf";
 
 const config = new Conf({ projectName: "standard-garden-cli" });
-const API_URL = process.env.STANDARD_API_URL || "http://localhost:8090";
+const API_URL = process.env.STANDARD_API_URL || "https://api.standard.garden";
 
 function getHeaders() {
   const apiKey = config.get("apiKey");
