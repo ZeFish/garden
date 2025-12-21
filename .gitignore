@@ -27,3 +27,4 @@ standard
 /apps/web/.wrangler
 /apps/api/.wrangler
 /apps/api/.wrangler
+/.turbo
