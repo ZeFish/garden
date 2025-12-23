@@ -93,6 +93,60 @@ Standard-Garden/
 - Session cookies (httpOnly, secure)
 - API keys for programmatic access
 
+### The Modular Monolith Architecture
+
+**Standard Garden follows a Vertical Slice Architecture** - each feature is self-contained and removable.
+
+**Directory Structure** (`apps/web/src/lib/`):
+
+```
+lib/
+├── core/              # KERNEL (Required for survival)
+│   └── auth/         # Authentication, JWT, security, validators
+│
+├── features/          # PLUGINS (Removable features)
+│   ├── press/        # Typography engine (markdown → beautiful HTML)
+│   ├── gate/         # Command palette system (::commands)
+│   ├── mycelium/     # Discovery & network visualization
+│   └── editor/       # Note writing interface
+│
+├── shared/            # FOUNDATION (Generic utilities)
+│   ├── string.js     # slugify, generateShortId
+│   ├── date.js       # formatDate
+│   └── data.js       # deepMerge
+│
+└── [infrastructure]   # Non-domain files
+    ├── api.js        # API client
+    ├── store.js      # State management
+    ├── logger.js     # Logging
+    └── ...etc
+```
+
+**The Litmus Test**: "If I delete this folder, does the website crash?"
+- **YES** → It's **CORE** (roots and trunk)
+- **NO** → It's a **FEATURE** (flowers and fruit)
+
+**Import Hierarchy (Strict!)**:
+```
+SHARED (bottom)
+  ↓ can import: nothing
+  
+CORE (middle)
+  ↓ can import: shared
+  
+FEATURES (top)
+  ↓ can import: core, shared
+  ✗ NEVER import: other features
+```
+
+**Why This Matters**:
+- Features are truly independent
+- Easy to extract/remove/replace features
+- No spaghetti code, no circular dependencies
+- Self-documenting structure
+
+See `apps/web/ARCHITECTURE.md` for complete documentation.
+
 ### The Core Use Case
 
 **Primary Flow** (Anonymous - No Account):
