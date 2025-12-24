@@ -28,3 +28,7 @@ standard
 /apps/api/.wrangler
 /apps/api/.wrangler
 /.turbo
+
+# backup files
+*.old
+*.bak
