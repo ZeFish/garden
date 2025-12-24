@@ -38,3 +38,7 @@ standard
 test-results/
 playwright-report/
 playwright/.cache/
+
+# Tauri desktop app
+/apps/desktop/src-tauri/target
+/apps/desktop/src-tauri/WixTools
