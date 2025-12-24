@@ -8,7 +8,7 @@ on:
     branches: [ main ]
 
 jobs:
-  build:
+  build-and-test:
     runs-on: ubuntu-latest
     
     steps:
@@ -21,5 +21,30 @@ jobs:
       - name: Install dependencies
         run: npm ci
       
+      - name: Install Playwright Browsers
+        run: cd apps/web && npx playwright install --with-deps chromium
+      
       - name: Build assets
         run: npm run build
+      
+      - name: Run Playwright tests
+        run: cd apps/web && npm run test:playwright
+        env:
+          CI: true
+      
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: apps/web/playwright-report/
+          retention-days: 30
+      
+      - name: Upload test traces
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-traces
+          path: apps/web/test-results/
+          retention-days: 30
+
