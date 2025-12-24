@@ -189,18 +189,109 @@ See `apps/web/ARCHITECTURE.md` for complete documentation.
 - RESTful endpoints
 - For enterprise/self-hosted (future)
 
-### The Four Standards (Automatic Beauty)
+### The Six Standards (Automatic Beauty)
 
-Every note automatically renders in one of four classical design systems (or users can specify via frontmatter):
+Every note automatically renders in one of six classical design systems (or users can specify via frontmatter):
 
-1. **Standard International** - Clean, grid-based, Swiss minimalism (Helvetica/Inter)
-2. **Standard Technical** - Graph paper, monospace, safety orange (IBM Plex Mono) - perfect for mechanics, developers
-3. **Standard Humanist** - Warm, textured, serif typography (Adobe Jenson/Garamond) - perfect for poems, stories
-4. **Standard Editorial** - Newspaper-style, authoritative, drop caps (Miller/Source Serif) - perfect for essays, research
+1. **Standard International** - Clean, grid-based, Swiss minimalism (Helvetica/Inter) - `.standard-international`
+2. **Standard Technical** - Graph paper, monospace, safety orange (IBM Plex Mono) - perfect for mechanics, developers - `.standard-technical`
+3. **Standard Humanist** - Warm, textured, serif typography (Adobe Jenson/Garamond) - perfect for poems, stories - `.standard-humanist`
+4. **Standard Editorial** - Newspaper-style, authoritative, drop caps (Miller/Source Serif) - perfect for essays, research - `.standard-editorial`
+5. **Standard Academic** - Journal-style, sidenotes, aged paper - perfect for scholarly work - `.standard-academic`
+6. **Standard Gallery** - Museum-style, invisible UI, content-first - perfect for visual portfolios - `.standard-gallery`
 
 **Key Point**: Users don't choose themes. We apply the right typography automatically based on content type (or they can override via frontmatter: `theme: technical`). Default is beautiful, always.
 
 **This is our moat**: Every other paste tool is ugly. We make casual content look professional instantly.
+
+### The Theme Schema (The Constitution of Style)
+
+**Location**: `apps/web/src/styles/standard-garden.css`
+
+This file is the **Rosetta Stone** - the translation layer between the @zefish/standard framework and Standard Garden's soul.
+
+#### The Soul (Physical Metaphors)
+
+Instead of abstract programmer names, we use physical metaphors that connect to the real world:
+
+```css
+--paper: var(--color-background);   /* The surface where thoughts rest */
+--ink: var(--color-foreground);     /* The permanent mark of content */
+--signal: var(--color-accent);      /* Action points (links, buttons) */
+--wash: var(--color-muted);         /* Fading metadata, secondary text */
+--rule: var(--color-border);        /* Structure (borders, dividers) */
+```
+
+**When coding components**: Use `var(--ink)` not `var(--color-foreground)`. Use `var(--paper)` not `var(--color-background)`. It helps you think in the metaphor.
+
+#### The Spectrum (OKLCH Magic)
+
+**"One Seed, Many Flowers"** - The user picks ONE color (`--signal`), we mathematically derive a perfect harmony:
+
+```css
+/* User picks Safety Orange */
+--signal: #d65d0e;
+
+/* We extract the DNA */
+--dna-l: oklch(from var(--signal) l);  /* Lightness */
+--dna-c: oklch(from var(--signal) c);  /* Chroma (vibrancy) */
+--dna-h: oklch(from var(--signal) h);  /* Hue (color) */
+
+/* Then rotate the hue to generate semantic colors */
+--pigment-red: oklch(var(--safe-l) var(--safe-c) 25);      /* Errors */
+--pigment-yellow: oklch(var(--safe-l) var(--safe-c) 85);   /* Warnings */
+--pigment-green: oklch(var(--safe-l) var(--safe-c) 145);   /* Success */
+--pigment-cyan: oklch(var(--safe-l) var(--safe-c) 190);    /* Info */
+--pigment-blue: oklch(var(--safe-l) var(--safe-c) 240);    /* Links */
+--pigment-purple: oklch(from var(--safe-l) var(--safe-c) 300); /* AI/Magic */
+```
+
+**Why this matters**:
+- User picks **Pastel Pink** → System generates **Pastel Red** for errors
+- User picks **Neon Green** → System generates **Neon Red** for errors  
+- User picks **Military Olive** → System generates **Military Red** for errors
+
+The vibe is mathematically preserved. It's "Apple" polish - user picks one thing, everything else is perfect.
+
+#### Intelligent Dark Mode
+
+We don't just invert colors. We flip **lightness** while preserving **temperature** (hue):
+
+```css
+@media (prefers-color-scheme: dark) {
+  :root {
+    /* Warm cream (L=95%, H=70°) becomes warm charcoal (L=20°, H=70°) */
+    --paper: oklch(from var(--paper) calc(1.1 - l) c h);
+    --ink: oklch(from var(--ink) calc(1.1 - l) c h);
+    --signal: oklch(from var(--signal) calc(l + 0.1) c h); /* Brighten for contrast */
+  }
+}
+```
+
+Result: Dark mode feels like **night-time in that specific place**, not just "computer dark mode."
+
+#### Usage in Components
+
+```javascript
+// ❌ OLD (Framework abstractions)
+style="color: var(--color-foreground); background: var(--color-background);"
+
+// ✅ NEW (Garden metaphors)
+style="color: var(--ink); background: var(--paper);"
+
+// Semantic colors
+style="border-color: var(--pigment-red);"    // Errors
+style="background: var(--pigment-green);"    // Success
+style="color: var(--pigment-blue);"          // Links
+```
+
+#### Demo Page
+
+Visit `/theme-demo` to see all features in action:
+- Live color swatches
+- All six standards showcased
+- OKLCH spectrum visualization
+- Dark mode comparison
 
 ---
 
@@ -1014,7 +1105,9 @@ Classical typography applied automatically. No configuration, no choices, no dec
 - Baseline grid alignment (1rlh rhythm)
 - Golden ratio proportions (φ = 1.618)
 - Optimal line length (60-80 characters)
-- The Four Standards (automatic theme selection)
+- The Six Standards (automatic theme selection via content analysis)
+- **The Theme Schema** (`standard-garden.css`) ensures every note looks professional
+- OKLCH color generation - one seed color creates a harmonious palette
 - Your mom's recipe looks professional
 - Your brother's notes look like a manual
 
