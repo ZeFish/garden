@@ -38,19 +38,37 @@ npm run test
 
 ## 📦 Versioning & Releases
 
-This project uses [semantic versioning](https://semver.org/) and automated release management with [release-please](https://github.com/googleapis/release-please).
+This project uses [semantic versioning](https://semver.org/) with npm-based release management.
 
-### How Releases Work
+### Release Commands
 
-Release-please automatically creates releases based on [Conventional Commits](https://conventionalcommits.org/) in your pull requests:
+The project provides three release scripts for different types of version bumps:
 
-- **Features** (`feat:`) → Minor version bump (0.1.0 → 0.2.0)
-- **Bug fixes** (`fix:`) → Patch version bump (0.1.0 → 0.1.1)
-- **Breaking changes** (`BREAKING CHANGE:`) → Major version bump (0.1.0 → 1.0.0)
+```bash
+# Patch release (0.1.0 → 0.1.1) - Bug fixes and minor updates
+npm run release
+
+# Minor release (0.1.0 → 0.2.0) - New features, backward compatible
+npm run release:minor
+
+# Major release (0.1.0 → 1.0.0) - Breaking changes
+npm run release:major
+```
+
+### What Each Release Does
+
+Each release command automatically:
+1. **Builds** the project (`npm run build`)
+2. **Commits** any pending changes (`npm run commit`)
+3. **Bumps version** in package.json (patch/minor/major)
+4. **Generates changelog** from git history (`auto-changelog`)
+5. **Commits changelog** with `docs: update changelog` message
+6. **Pushes** commits and tags to GitHub
+7. **Creates GitHub release** with auto-generated release notes
 
 ### Commit Convention
 
-Follow [Conventional Commits](https://conventionalcommits.org/) specification:
+Follow [Conventional Commits](https://conventionalcommits.org/) specification for meaningful changelogs:
 
 ```bash
 feat: add new feature
@@ -69,25 +87,38 @@ BREAKING CHANGE: detailed explanation
 
 ### Release Process
 
-1. **Make changes** in feature branches
-2. **Create pull requests** with conventional commit messages
-3. **Release-please automatically**:
-   - Creates/updates a "Release PR" with changelog and version bump
-   - Merges the Release PR to create a GitHub release
-   - Publishes to npm (if configured)
-   - Creates git tags
+1. **Make changes** and commit using conventional commit format
+2. **Test thoroughly** to ensure everything works
+3. **Run release command** based on the type of changes:
+   - Bug fixes only? → `npm run release`
+   - New features? → `npm run release:minor`
+   - Breaking changes? → `npm run release:major`
+4. The script handles everything else automatically!
 
-### Manual Release (if needed)
+### Manual Steps (if needed)
 
-If you need to trigger a release manually:
+If you need to perform steps manually:
 
-1. Go to [GitHub Actions](https://github.com/ZeFish/Standard-Garden/actions)
-2. Run the "Release" workflow manually
-3. Or push an empty commit to trigger the workflow:
-   ```bash
-   git commit --allow-empty -m "chore: trigger release"
-   git push
-   ```
+```bash
+# Build the project
+npm run build
+
+# Commit pending changes
+git add .
+git commit -m "your message"
+
+# Bump version
+npm version patch  # or minor, or major
+
+# Generate changelog
+npm run changelog
+
+# Push changes
+git push && git push --tags
+
+# Create GitHub release
+gh release create v0.1.1 --generate-notes
+```
 
 ## 🏗️ Architecture
 

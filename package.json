@@ -1,5 +1,6 @@
 {
     "name": "standard-garden-monorepo",
+    "version": "0.1.0",
     "private": true,
     "workspaces": [
         "apps/*",
@@ -9,11 +10,18 @@
         "build": "turbo run build",
         "dev": "turbo run dev",
         "check": "turbo run check",
-        "format": "prettier --write \"**/*.{ts,tsx,md}\""
+        "format": "prettier --write \"**/*.{ts,tsx,md}\"",
+        "commit": "git add . && git commit",
+        "changelog": "auto-changelog -p --template keepachangelog --output CHANGELOG.md",
+        "release": "npm run build && npm run commit && npm version patch && npm run changelog && git add CHANGELOG.md && git commit -m 'docs: update changelog' && git push && git push --tags && gh release create v$(node -p \"require('./package.json').version\") --generate-notes",
+        "release:minor": "npm run build && npm run commit && npm version minor && npm run changelog && git add CHANGELOG.md && git commit -m 'docs: update changelog' && git push && git push --tags && gh release create v$(node -p \"require('./package.json').version\") --generate-notes",
+        "release:major": "npm run build && npm run commit && npm version major && npm run changelog && git add CHANGELOG.md && git commit -m 'docs: update changelog' && git push && git push --tags && gh release create v$(node -p \"require('./package.json').version\") --generate-notes",
+        "clean:ports": "lsof -ti:8089,8088,24678 | xargs kill -9 2>/dev/null || true"
     },
     "devDependencies": {
-        "turbo": "^2.3.3",
-        "prettier": "^3.4.2"
+        "auto-changelog": "^2.5.0",
+        "prettier": "^3.4.2",
+        "turbo": "^2.3.3"
     },
     "packageManager": "npm@10.2.4"
 }
