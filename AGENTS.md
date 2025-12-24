@@ -243,7 +243,7 @@ Instead of abstract programmer names, we use physical metaphors that connect to 
 --pigment-green: oklch(var(--safe-l) var(--safe-c) 145);   /* Success */
 --pigment-cyan: oklch(var(--safe-l) var(--safe-c) 190);    /* Info */
 --pigment-blue: oklch(var(--safe-l) var(--safe-c) 240);    /* Links */
---pigment-purple: oklch(from var(--safe-l) var(--safe-c) 300); /* AI/Magic */
+--pigment-purple: oklch(var(--safe-l) var(--safe-c) 300);  /* AI/Magic */
 ```
 
 **Why this matters**:
