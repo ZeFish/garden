@@ -122,11 +122,16 @@ gh release create v0.1.1 --generate-notes
 
 ## 🏗️ Architecture
 
-### The Four Standards (Design System)
-1. **Standard International** - Clean, grid-based, technical precision
-2. **Standard Technical** - Graph paper, safety orange, monospace fonts
-3. **Standard Humanist** - Warm, textured, serif fonts, organic feel
-4. **Standard Editorial** - Newspaper-style, drop caps, authority
+### The Six Temperaments (Design System)
+
+**From the [Standard Garden Atlas](./ATLAS.md):** These are not just themes—they are Temperaments. The DNA of how content expresses itself.
+
+1. **The Construct (International)** - Rigid, mathematical, precise. Swiss minimalism
+2. **The Blueprint (Technical)** - Manual, monospace, safety-first. Graph paper, safety orange
+3. **The Letter (Humanist)** - Warm, organic, personal. Cream paper, soft serifs
+4. **The Chronicle (Editorial)** - Authority, journalism, contrast. Newspaper-style, drop caps
+5. **The Treatise (Academic)** - Scholarly, marginal, annotated. Journal-style, sidenotes
+6. **The Exhibit (Gallery)** - Invisible, spatial, minimalist. Museum-style, receded captions
 
 ### Tech Stack
 - **Frontend**: Astro + Svelte 5 (runes)
@@ -135,8 +140,21 @@ gh release create v0.1.1 --generate-notes
 - **Storage**: Cloudflare R2
 - **Deployment**: Cloudflare Pages (edge delivery)
 
+## 🗺️ The Atlas
+
+The [Standard Garden Atlas](./ATLAS.md) is our poetic documentation—it strips away technical jargon and reveals how the system truly feels. Think of it as the ecosystem's natural laws written in garden metaphors:
+
+- **The Sowing** - How content enters (Web, Email, Plugins)
+- **The Bedrock** - Infrastructure as natural foundation (Soil, Key, Mycelium)
+- **The Alchemy** - How raw text becomes beauty (The Press, The Six Temperaments)
+- **The Flora** - What the world sees (Specimens, Landscapes, Estates)
+- **The Seasons** - Lifecycle and time (Annuals, Perennials, Composting)
+
+Read the Atlas to understand the soul of Standard Garden.
+
 ## 📚 Documentation
 
+- [ATLAS.md](./ATLAS.md) - **The Standard Garden Atlas**: Poetic framework revealing how the system feels
 - [CHANGELOG.md](./CHANGELOG.md) - Version history and release notes
 - [AGENTS.md](./AGENTS.md) - AI assistant guidelines and project context
 - [AI DOC/](./AI DOC/) - Technical documentation and setup guides
