@@ -93,6 +93,13 @@ Standard-Garden/
 - Session cookies (httpOnly, secure)
 - API keys for programmatic access
 
+**Internationalization (i18n)**: Separates UI from Content
+- **Interface Language**: Menus, buttons, commands (5 languages: en, fr, de, it, es)
+- **Content Language**: Note typography (quotes, spacing, punctuation)
+- User can have French interface while writing English notes (and vice versa)
+- Command palette: `::lang-fr`, `::lang-de`, etc. for quick switching
+- See `apps/web/I18N_IMPLEMENTATION.md` for complete documentation
+
 ### The Modular Monolith Architecture
 
 **Standard Garden follows a Vertical Slice Architecture** - each feature is self-contained and removable.
