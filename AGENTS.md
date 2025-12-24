@@ -202,7 +202,7 @@ Standard Garden embeds its philosophy into the code through meaningful naming:
 - CSS snippet manager (Standard Chisel)
 - Your biggest evangelist community
 
-**3. CLI Tool** (`packages/cli/`) - **DEVELOPER BONUS**
+**3. CLI Tool** (`apps/cli/`) - **DEVELOPER BONUS**
 - `@stdn.gd` npm package
 - Terminal publishing for developers
 - Commands: `send`, `read`, `search`
