@@ -32,3 +32,8 @@ standard
 # backup files
 *.old
 *.bak
+
+# test artifacts
+test-results/
+playwright-report/
+playwright/.cache/
