@@ -147,6 +147,31 @@ FEATURES (top)
 
 See `apps/web/ARCHITECTURE.md` for complete documentation.
 
+### The Naming Convention (v2.0)
+
+Standard Garden embeds its philosophy into the code through meaningful naming:
+
+**URL Structure:**
+- `/a/[id]` - **Annual/Anonymous/Aisle** (temporary, 7-day lifespan)
+- `/@username/[slug]` - **Identity prefix** (permanent, personal)
+- `stdn.gd/[id]` - Short URLs (always use nano_id)
+
+**The Press:**
+- `/press` - **The Printing Press** (not "writer" or "editor")
+- Industrial, mechanical, purposeful
+- You're setting type, preparing for publication
+
+**Design Tokens:**
+- `--ink` - The permanent mark (not --foreground)
+- `--paper` - The surface (not --background)
+- `--signal` - Action points (not --accent)
+- `--wash` - Fading metadata (not --muted)
+- `--rule` - Structure, dividers (not --border)
+
+**See:** `NAMING_CONVENTION_IMPLEMENTATION.md` for complete details.
+
+---
+
 ### The Core Use Case
 
 **Primary Flow** (Anonymous - No Account):
@@ -154,7 +179,7 @@ See `apps/web/ARCHITECTURE.md` for complete documentation.
 2. Sees big textarea (like Pastebin)
 3. Pastes recipe/poem/tutorial/notes
 4. Clicks "Make it Beautiful"
-5. Gets `standard.garden/t/abc123`
+5. Gets `standard.garden/a/abc123`
 6. Shares link (auto-copied to clipboard)
 7. Link expires in 7 days (composted 🌱)
 
@@ -458,7 +483,7 @@ src/
 │   ├── standard.astro           # Standard framework documentation
 │   ├── manual.astro             # Manual/documentation page
 │   ├── [...slug].astro          # Dynamic note rendering
-│   ├── writer/                  # Note editor interface
+│   ├── press/                  # Note editor interface (The Press)
 │   ├── u/                       # User profile pages
 │   └── api/                     # Cloudflare Pages Functions
 │       ├── auth/                # Authentication endpoints
@@ -1221,7 +1246,7 @@ import { constructNoteUrl } from "../lib/api.js";
 
 const url = constructNoteUrl(note, baseUrl);
 // → https://standard.garden/username/slug
-// → https://standard.garden/t/nano_id (anonymous)
+// → https://standard.garden/a/nano_id (anonymous)
 ```
 
 ---
