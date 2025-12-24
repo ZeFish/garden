@@ -189,20 +189,35 @@ See `apps/web/ARCHITECTURE.md` for complete documentation.
 - RESTful endpoints
 - For enterprise/self-hosted (future)
 
-### The Six Standards (Automatic Beauty)
+### The Six Temperaments (Automatic Beauty)
 
-Every note automatically renders in one of six classical design systems (or users can specify via frontmatter):
+**From the Atlas:** These aren't just "themes"—they're **Temperaments**. The DNA of how a plant expresses itself.
 
-1. **Standard International** - Clean, grid-based, Swiss minimalism (Helvetica/Inter) - `.standard-international`
-2. **Standard Technical** - Graph paper, monospace, safety orange (IBM Plex Mono) - perfect for mechanics, developers - `.standard-technical`
-3. **Standard Humanist** - Warm, textured, serif typography (Adobe Jenson/Garamond) - perfect for poems, stories - `.standard-humanist`
-4. **Standard Editorial** - Newspaper-style, authoritative, drop caps (Miller/Source Serif) - perfect for essays, research - `.standard-editorial`
-5. **Standard Academic** - Journal-style, sidenotes, aged paper - perfect for scholarly work - `.standard-academic`
-6. **Standard Gallery** - Museum-style, invisible UI, content-first - perfect for visual portfolios - `.standard-gallery`
+Every note (specimen) automatically renders in one of six classical design systems (or users can specify via frontmatter):
+
+1. **The Construct (International)** - Rigid, mathematical, precise. Swiss minimalism (Helvetica/Inter) - `.standard-international`  
+   *Use for:* Technical documentation, architectural thinking, minimalist design
+   
+2. **The Blueprint (Technical)** - Manual, monospace, safety-first. Graph paper, safety orange (IBM Plex Mono) - `.standard-technical`  
+   *Use for:* Repair manuals, code documentation, how-to guides
+   
+3. **The Letter (Humanist)** - Warm, organic, personal. Cream paper, soft serifs (Adobe Jenson/Garamond) - `.standard-humanist`  
+   *Use for:* Poems, letters, personal essays, storytelling
+   
+4. **The Chronicle (Editorial)** - Authority, journalism, contrast. Newspaper-style, drop caps (Miller/Source Serif) - `.standard-editorial`  
+   *Use for:* Essays, long-form journalism, authoritative writing
+   
+5. **The Treatise (Academic)** - Scholarly, marginal, annotated. Journal-style, sidenotes, aged paper - `.standard-academic`  
+   *Use for:* Research papers, academic work, thesis writing
+   
+6. **The Exhibit (Gallery)** - Invisible, spatial, minimalist. Museum-style, receded captions - `.standard-gallery`  
+   *Use for:* Visual portfolios, photo essays, artwork presentation
 
 **Key Point**: Users don't choose themes. We apply the right typography automatically based on content type (or they can override via frontmatter: `theme: technical`). Default is beautiful, always.
 
 **This is our moat**: Every other paste tool is ugly. We make casual content look professional instantly.
+
+> **See the [Atlas](../ATLAS.md)** for the complete metaphorical framework. The Atlas strips away technical jargon and reveals how the system truly feels.
 
 ### The Theme Schema (The Constitution of Style)
 
