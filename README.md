@@ -6,7 +6,7 @@ A revolutionary digital publishing platform that combines classical typography, 
 
 - **Classical Typography**: 500 years of design principles with mathematical precision
 - **AI Librarian**: Knowledge graph connectivity for intelligent content discovery
-- **Multi-Input Channels**: CLI, Obsidian, Telegram, Email integration
+- **Multi-Input Channels**: Web, CLI, Obsidian, macOS Menu Bar, Telegram, Email integration
 - **Sustainable Infrastructure**: Cloudflare edge delivery with zero server costs
 - **Radical Simplicity**: Markdown-based with zero configuration
 
@@ -35,6 +35,9 @@ npm run test
 | `npm run check`     | Build and run validation checks      |
 | `npm run test`      | Run capacity checks                  |
 | `npm run test:playwright` | Run Playwright E2E tests         |
+| `npm run build:desktop` | Build Tauri desktop app            |
+| `npm run build:macos` | Build native macOS menu bar app    |
+| `npm run dev:macos` | Run macOS app in development mode    |
 
 ## 📦 Versioning & Releases
 
@@ -118,6 +121,52 @@ git push && git push --tags
 
 # Create GitHub release
 gh release create v0.1.1 --generate-notes
+```
+
+## 📱 Applications
+
+Standard Garden provides multiple ways to publish content:
+
+### Web App (`apps/web`)
+The main web application with beautiful typography and command palette interface.
+- Visit [standard.garden](https://standard.garden)
+- Drag & drop files or paste text
+- Command palette: `::command` for power users
+
+### CLI Tool (`apps/cli`)
+Command-line tool for terminal enthusiasts.
+```bash
+npm install -g stdn.gd
+stdn login
+stdn note send "Your content here"
+```
+See [apps/cli/README.md](apps/cli/README.md)
+
+### macOS Menu Bar App (`apps/macos`)
+Native macOS app for quick file uploads from your menu bar.
+- Drag files onto 🌱 menu bar icon
+- Instant upload with URL copied to clipboard
+- Secure API key storage in Keychain
+
+**Build from source:**
+```bash
+cd apps/macos
+./build.sh release
+mv StandardGarden.app /Applications/
+```
+See [apps/macos/README.md](apps/macos/README.md)
+
+### Obsidian Plugin (`apps/obsidian`)
+One-click publishing from your Obsidian vault.
+- Publish notes directly from Obsidian
+- Maintain backlinks and connections
+- Sync changes bidirectionally
+
+### Desktop App (`apps/desktop`)
+Cross-platform Tauri-based desktop application.
+```bash
+npm run dev:desktop
+npm run build:desktop
 ```
 
 ## 🏗️ Architecture
