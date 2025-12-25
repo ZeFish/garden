@@ -11,6 +11,8 @@
         "dev": "turbo run dev",
         "dev:desktop": "cd apps/desktop && npm run tauri:dev",
         "build:desktop": "cd apps/desktop && npm run tauri:build",
+        "build:macos": "cd apps/macos && ./build.sh release",
+        "dev:macos": "cd apps/macos && swift run StandardGarden",
         "check": "turbo run check",
         "format": "prettier --write \"**/*.{ts,tsx,md}\"",
         "commit": "git add . && git commit",
