@@ -213,9 +213,15 @@ To enable AI-powered features:
    - Visit `/status` page for a visual dashboard
    - Visit `/api/health/ai.json` for detailed JSON health check
 
-3. **See full documentation:** [AI_SEARCH_SETUP.md](./AI_SEARCH_SETUP.md)
+3. **Test locally with real bindings:**
+   ```bash
+   npm run build
+   npm run preview  # or: npm run dev:all
+   ```
 
-**Note:** AI features require deployment to Cloudflare or running with `wrangler pages dev`. Standard `npm run dev` uses mock bindings.
+4. **See full documentation:** [AI_SEARCH_SETUP.md](./AI_SEARCH_SETUP.md)
+
+**Note:** Standard `npm run dev` uses mock bindings for development convenience. Use `npm run preview` or `npm run dev:all` to test with real Cloudflare bindings locally.
 
 ## 🗺️ The Atlas
 
