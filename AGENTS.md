@@ -588,7 +588,7 @@ import { ICONS } from "../lib/icons.js";
 
 **Architecture**:
 - ✅ **On-demand loading** via Iconify API (no bundle bloat)
-- ✅ **26.64 KB** bundle size (was 4.5 MB before optimization!)
+- ✅ **26.88 KB (11.09 KB gzipped)** bundle size (was 4.5 MB before optimization!)
 - ✅ **Critical icons preloaded** in boot sequence
 - ✅ **Embedded SVGs** for emoji icons (instant rendering)
 
