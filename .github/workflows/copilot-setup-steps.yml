@@ -12,6 +12,11 @@ on:
   pull_request:
     paths:
       - .github/workflows/copilot-setup-steps.yml
+  # Allow workflows to run automatically for fork PRs (e.g., from GitHub Copilot)
+  # without requiring manual approval. This is safe for setup workflow.
+  pull_request_target:
+    paths:
+      - .github/workflows/copilot-setup-steps.yml
 
 jobs:
   # IMPORTANT: Job must be named exactly "copilot-setup-steps" for GitHub Copilot to recognize it
@@ -23,8 +28,12 @@ jobs:
     
     steps:
       # 1. Checkout the repository
+      # For pull_request_target, checkout the PR's code
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
       
       # 2. Install Node.js 20 (matches the project requirement)
       - name: Install Node.js

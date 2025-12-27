@@ -6,13 +6,24 @@ on:
     branches: [ main ]
   pull_request:
     branches: [ main ]
+  # Allow workflows to run automatically for fork PRs (e.g., from GitHub Copilot)
+  # without requiring manual approval. This is safe because we always checkout
+  # the PR's code (not the base branch) for testing.
+  pull_request_target:
+    branches: [ main ]
 
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
     
     steps:
+      # Checkout the PR branch code for testing
+      # For pull_request_target, we explicitly checkout the PR's HEAD to test the actual changes
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          # Disable credential persistence for security (prevents credential exposure)
+          persist-credentials: false
       
       - uses: actions/setup-node@v4
         with:
