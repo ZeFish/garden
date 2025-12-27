@@ -550,7 +550,12 @@ src/
 │   ├── cors.js                  # CORS configuration
 │   ├── css-bridge.js            # CSS integration
 │   ├── ui.js                    # UI utilities
-│   └── icons.js                 # Icon helpers
+│   ├── icons.js                 # Icon constants & helpers
+│   └── iconify-config.js        # Iconify API configuration & preloading
+│
+├── components/
+│   ├── Icon.svelte              # **Centralized icon wrapper (use this!)**
+│   └── ...                      # Other components
 │
 ├── layouts/
 │   └── Base.astro               # Root HTML wrapper
@@ -559,6 +564,40 @@ src/
 ├── styles/                      # Global CSS (imports @zefish/standard)
 └── middleware.js                # Auth middleware (attaches user to context)
 ```
+
+### Icon System
+
+**See full documentation**: [`apps/web/docs/ICON_SYSTEM.md`](apps/web/docs/ICON_SYSTEM.md)
+
+**Quick Reference**:
+- **Component**: `src/components/Icon.svelte` (centralized wrapper)
+- **Icons**: `src/lib/icons.js` (icon constants and helper functions)
+- **Config**: `src/lib/iconify-config.js` (API settings & preloading)
+
+**Usage**:
+```svelte
+<script>
+import Icon from "../components/Icon.svelte";
+import { ICONS } from "../lib/icons.js";
+</script>
+
+<!-- Always use the centralized component -->
+<Icon icon={ICONS.action.save} />
+<Icon icon="ph:user" class="spin" />
+```
+
+**Architecture**:
+- ✅ **On-demand loading** via Iconify API (no bundle bloat)
+- ✅ **26.64 KB** bundle size (was 4.5 MB before optimization!)
+- ✅ **Critical icons preloaded** in boot sequence
+- ✅ **Embedded SVGs** for emoji icons (instant rendering)
+
+**DO NOT**:
+- ❌ Import `@iconify/svelte` directly in components
+- ❌ Use `addCollection()` (adds 955KB to bundle!)
+- ❌ Import icon JSON files directly
+
+**Bundle Size Achievement**: 99.4% reduction 🎉
 
 ### Database (`apps/web/migrations/`)
 
