@@ -1,0 +1,67 @@
+name: "Copilot Setup Steps"
+
+# This workflow configures the development environment for GitHub Copilot coding agent.
+# It pre-installs all necessary dependencies so the agent can hit the ground running.
+# See: https://docs.github.com/en/copilot/how-tos/use-copilot-agents/coding-agent/customize-the-agent-environment
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/copilot-setup-steps.yml
+  pull_request:
+    paths:
+      - .github/workflows/copilot-setup-steps.yml
+
+jobs:
+  # IMPORTANT: Job must be named exactly "copilot-setup-steps" for GitHub Copilot to recognize it
+  copilot-setup-steps:
+    runs-on: ubuntu-latest
+    
+    permissions:
+      contents: read
+    
+    steps:
+      # 1. Checkout the repository
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      
+      # 2. Install Node.js 20 (matches the project requirement)
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+      
+      # 3. Install all workspace dependencies
+      # This is a monorepo with workspaces (apps/web, apps/cli, apps/api, etc.)
+      - name: Install dependencies
+        run: npm ci
+      
+      # 4. Install Playwright browsers for testing
+      # Only install chromium to save time and resources
+      - name: Install Playwright browsers
+        run: cd apps/web && npx playwright install --with-deps chromium
+      
+      # 5. Setup local test database
+      # Standard Garden uses a local SQLite database for development
+      - name: Setup test database
+        run: cd apps/web && npm run db:reset:local
+      
+      # 6. Build the project with Turbo
+      # Pre-building ensures all generated files and types are available
+      # This prevents the agent from encountering missing imports or build errors
+      - name: Build project
+        run: npm run build
+      
+      # 7. Verify the setup is complete
+      - name: Verify installation
+        run: |
+          echo "✅ Node.js version: $(node --version)"
+          echo "✅ npm version: $(npm --version)"
+          echo "✅ Dependencies installed"
+          echo "✅ Playwright browsers installed"
+          echo "✅ Test database initialized"
+          echo "✅ Project built successfully"
+          echo ""
+          echo "🤖 GitHub Copilot agent is ready to work!"
