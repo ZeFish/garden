@@ -187,7 +187,35 @@ npm run build:desktop
 - **Backend**: Cloudflare Workers + Pages Functions
 - **Database**: Cloudflare D1
 - **Storage**: Cloudflare R2
+- **AI**: Cloudflare Vectorize + Workers AI (BGE embeddings)
 - **Deployment**: Cloudflare Pages (edge delivery)
+
+### AI-Powered Discovery (Mycelium)
+
+Standard Garden uses Cloudflare's AI infrastructure to power semantic search and related notes:
+
+- **Vectorize** - Stores 768-dimensional embeddings for semantic similarity search
+- **Workers AI** - Generates embeddings using the BGE-Base-en-v1.5 model
+- **Related Notes** - Automatically discovers semantically similar content
+- **Privacy-First** - Only public notes are embedded; private notes never indexed
+
+#### Setup AI Search
+
+To enable AI-powered features:
+
+1. **Create Vectorize index:**
+   ```bash
+   wrangler vectorize create standard-garden-embeddings \
+     --dimensions=768 --metric=cosine
+   ```
+
+2. **Check status:**
+   - Visit `/status` page for a visual dashboard
+   - Visit `/api/health/ai.json` for detailed JSON health check
+
+3. **See full documentation:** [AI_SEARCH_SETUP.md](./AI_SEARCH_SETUP.md)
+
+**Note:** AI features require deployment to Cloudflare or running with `wrangler pages dev`. Standard `npm run dev` uses mock bindings.
 
 ## 🗺️ The Atlas
 
@@ -204,9 +232,16 @@ Read the Atlas to understand the soul of Standard Garden.
 ## 📚 Documentation
 
 - [ATLAS.md](./ATLAS.md) - **The Standard Garden Atlas**: Poetic framework revealing how the system feels
+- [AI_SEARCH_SETUP.md](./AI_SEARCH_SETUP.md) - **AI Search Setup Guide**: Complete guide for enabling Vectorize and semantic search
 - [CHANGELOG.md](./CHANGELOG.md) - Version history and release notes
 - [AGENTS.md](./AGENTS.md) - AI assistant guidelines and project context
 - [AI DOC/](./AI DOC/) - Technical documentation and setup guides
+
+### Key Pages
+
+- `/status` - System status dashboard (shows AI search health)
+- `/api/health/ai.json` - AI search health check endpoint
+- `/mycelium` - Community feed and discovery page
 
 ## 🤝 Contributing
 
