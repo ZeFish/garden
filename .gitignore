@@ -22,7 +22,6 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
-standard
 /.wrangler
 /apps/web/.wrangler
 /apps/api/.wrangler

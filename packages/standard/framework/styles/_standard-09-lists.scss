@@ -1,0 +1,101 @@
+@use "standard-00-variables" as *;
+
+/* =========================== */
+/* LISTS                       */
+/* =========================== */
+
+ul,
+ol {
+  list-style: none;
+  padding-inline: 1rlh;
+}
+
+/* Nested lists */
+li > ul,
+li > ol {
+  padding-inline-start: 1rlh;
+  margin-block-start: var(--leading);
+  margin-block-end: 0;
+}
+
+/* List items */
+li {
+  position: relative;
+  margin: 0;
+  padding-inline-start: 0;
+  line-height: 1rlh;
+}
+li + li {
+  margin-block-start: var(--space-half);
+}
+/* Unordered list bullets */
+ul > li::before {
+  content: "•";
+  position: absolute;
+  top: 0;
+  left: calc(1rlh * -1);
+  width: var(--space);
+  text-align: center;
+  color: var(--color-subtle);
+}
+
+/* Ordered list numbers */
+ol {
+  counter-reset: ol-counter;
+}
+
+ol > li {
+  counter-increment: ol-counter;
+}
+
+ol > li::before {
+  content: counter(ol-counter) ".";
+  position: absolute;
+  top: var(--trim);
+  left: calc((1rlh * -1) - var(--space-half));
+  text-align: right;
+  color: var(--color-subtle);
+  font-variant-numeric: tabular-nums;
+  width: 1rlh;
+  font-size: var(--scale-d2);
+}
+
+/* Inline lists override */
+ul:where(.display-flex, [style*="display: flex"], [style*="display:flex"]) li,
+ol:where(.display-flex, [style*="display: flex"], [style*="display:flex"]) li {
+  margin-block-end: 0;
+}
+
+/* Utilities */
+.no-bullet {
+  list-style: none;
+  padding-inline-start: 0;
+
+  li::before {
+    display: none;
+  }
+}
+
+.compact {
+  --base-gap: var(--space-half);
+
+  li {
+    margin-block-end: var(--space-half);
+  }
+}
+
+.tight {
+  --base-gap: var(--trim);
+
+  li {
+    margin-block-end: var(--trim);
+  }
+}
+
+.relaxed {
+  --base-gap: var(--space-2);
+
+  li {
+    margin-block-end: var(--space-2);
+  }
+}
