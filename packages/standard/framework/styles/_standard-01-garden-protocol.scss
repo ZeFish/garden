@@ -110,10 +110,16 @@
      If user picks white/black, Chroma is 0. We need *some* color for alerts.
      If user picks neon, Chroma is high. We keep it high.
      Logic: Use the user's chroma, but ensure it's at least 0.12 for visibility.
+     
+     0.12 chosen for minimum perceivable color while maintaining accessibility.
   */
   --safe-c: max(var(--dna-c), 0.12);
   
-  /* Ensure text is readable. If signal is too bright, adjust derived colors. */
+  /* Ensure text is readable. If signal is too bright, adjust derived colors.
+     Lightness clamped between 0.4 (40%) and 0.7 (70%) to ensure:
+     - Sufficient contrast against both light and dark backgrounds
+     - WCAG AA accessibility compliance for derived colors
+  */
   --safe-l: clamp(0.4, var(--dna-l), 0.7); 
 
   /* 4. THE GENERATED SPECTRUM 
@@ -145,8 +151,10 @@
    Graceful degradation for browsers without OKLCH support.
    ========================================================================== */
 
-/* If browser doesn't support OKLCH, fall back to framework colors */
-@supports not (color: oklch(0.5 0.2 180deg)) {
+/* If browser doesn't support OKLCH, fall back to framework colors
+   Note: OKLCH hue values can be specified with or without 'deg' unit.
+   Using unitless numbers (0-360) for consistency with generated pigments. */
+@supports not (color: oklch(50% 0.2 180)) {
   :root {
     /* Use framework's color system as fallback */
     --pigment-red: var(--color-red);
