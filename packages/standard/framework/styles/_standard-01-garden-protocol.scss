@@ -100,6 +100,7 @@
   /* 2. THE DNA EXTRACTION 
      We pull the lightness (l), chroma (c), and hue (h) from the signal.
      NOTE: This requires OKLCH support in the browser (Safari 16.4+, Chrome 111+, Firefox 113+)
+     The relative color syntax automatically converts any color format to OKLCH.
   */
   --dna-l: oklch(from var(--signal) l);
   --dna-c: oklch(from var(--signal) c);
@@ -145,7 +146,7 @@
    ========================================================================== */
 
 /* If browser doesn't support OKLCH, fall back to framework colors */
-@supports not (color: oklch(0.5 0.2 180)) {
+@supports not (color: oklch(0.5 0.2 180deg)) {
   :root {
     /* Use framework's color system as fallback */
     --pigment-red: var(--color-red);
