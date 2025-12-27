@@ -1,0 +1,23 @@
+/node_modules
+RELEASE-READY.md
+PUBLISHING.md
+.DS_Store
+.sass-cache/
+*.css.map
+*.sass.map
+*.scss.map
+.DS_Store
+/_site
+
+# Auto-synced files (generated during build)
+content/README.md
+content/claude.md
+.doc-generator-hash
+.dev.vars
+.env
+/content/docs
+.doc-generator-hash
+.trigger-reload
+/dist
+/.astro
+zed_config
