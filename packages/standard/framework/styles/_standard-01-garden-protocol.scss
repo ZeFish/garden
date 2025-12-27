@@ -1,0 +1,192 @@
+/**
+ * @component Standard Garden Protocol
+ * @category Foundation
+ * @description Translation layer between the Core Framework and the Garden Soul.
+ * Maps framework abstractions into physical metaphors while maintaining backward compatibility.
+ * 
+ * This creates Garden-named aliases that point to the framework's existing variables,
+ * allowing users to use either naming convention based on preference.
+ * 
+ * @example
+ * // Use Garden naming
+ * .note {
+ *   color: var(--ink);
+ *   background: var(--paper);
+ *   border: 1px solid var(--rule);
+ * }
+ * 
+ * // Or use framework naming (still works)
+ * .note {
+ *   color: var(--color-foreground);
+ *   background: var(--color-background);
+ *   border: 1px solid var(--color-border);
+ * }
+ * 
+ * @since 0.19.0
+ * @see standard-02-color.scss
+ * @see standard-03-typography.scss
+ */
+
+/* ==========================================================================
+   THE STANDARD GARDEN PROTOCOL (v1.0)
+   The official translation layer between the Core Framework and the Garden Soul.
+   ========================================================================== */
+
+/* ==========================================================================
+   PART 1: THE SOUL (Garden Naming Convention)
+   Translating framework abstractions into physical metaphors.
+   ========================================================================== */
+
+:root {
+  /* ------------------------------------------------------------------
+     1. THE SUBSTANCE (Colors)
+     Renamed from Foreground/Background to Physical Metaphors.
+     ------------------------------------------------------------------ */
+  
+  /* The Surface: Where the thought rests */
+  --paper: var(--color-background); 
+  
+  /* The Content: The permanent mark */
+  --ink: var(--color-foreground);
+  
+  /* The Action: Links, buttons, interaction points */
+  --signal: var(--color-accent); 
+  
+  /* The History: Metadata, secondary text, things fading away */
+  --wash: var(--color-muted);
+  
+  /* The Structure: Borders, dividers, grid lines */
+  --rule: var(--color-border);
+
+  /* ------------------------------------------------------------------
+     2. THE VOICE (Typography)
+     Simplified pointers to the underlying font stacks.
+     ------------------------------------------------------------------ */
+  
+  /* The Narrative (Body Copy) */
+  --typeface-body: var(--font-text);
+  
+  /* The Headline (Titles) */
+  --typeface-heading: var(--font-header);
+  
+  /* The Machine (Code, UI, Metadata) */
+  --typeface-machine: var(--font-monospace);
+
+  /* ------------------------------------------------------------------
+     3. THE RHYTHM (Spacing & Geometry)
+     Based on the Golden Ratio (φ) and Swiss Grid.
+     ------------------------------------------------------------------ */
+  
+  /* The Heartbeat: The base vertical unit */
+  --rhythm: var(--space); 
+  
+  /* The Measure: Optimal reading width (65ch approx) */
+  --measure: var(--line-width);
+  
+  /* The Corner: Sharp (Swiss) or Soft (Humanist) */
+  --corner: var(--radius);
+}
+
+/* ==========================================================================
+   PART 2: THE SPECTRUM (One Seed, Many Flowers)
+   OKLCH-based color generation from a single signal color.
+   User picks ONE color, we mathematically derive a perfect harmony.
+   ========================================================================== */
+
+:root {
+  /* 1. THE SEED (User defines this in their profile or theme) */
+  /* Default: Derived from --signal above */
+  
+  /* 2. THE DNA EXTRACTION 
+     We pull the lightness (l), chroma (c), and hue (h) from the signal.
+     NOTE: This requires OKLCH support in the browser (Safari 16.4+, Chrome 111+, Firefox 113+)
+     The relative color syntax automatically converts any color format to OKLCH.
+  */
+  --dna-l: oklch(from var(--signal) l);
+  --dna-c: oklch(from var(--signal) c);
+  --dna-h: oklch(from var(--signal) h);
+
+  /* 3. THE SAFETY CHECKS (The "Apple" Polish)
+     If user picks white/black, Chroma is 0. We need *some* color for alerts.
+     If user picks neon, Chroma is high. We keep it high.
+     Logic: Use the user's chroma, but ensure it's at least 0.12 for visibility.
+     
+     0.12 chosen for minimum perceivable color while maintaining accessibility.
+  */
+  --safe-c: max(var(--dna-c), 0.12);
+  
+  /* Ensure text is readable. If signal is too bright, adjust derived colors.
+     Lightness clamped between 0.4 (40%) and 0.7 (70%) to ensure:
+     - Sufficient contrast against both light and dark backgrounds
+     - WCAG AA accessibility compliance for derived colors
+  */
+  --safe-l: clamp(0.4, var(--dna-l), 0.7); 
+
+  /* 4. THE GENERATED SPECTRUM 
+     We keep the Vibe (Lightness/Chroma) but rotate the Hue (h).
+     This creates a harmonious color family from one seed.
+  */
+
+  /* Error: Rotate to ~25deg (Red/Orange) */
+  --pigment-red: oklch(var(--safe-l) var(--safe-c) 25);
+
+  /* Warning: Rotate to ~85deg (Yellow/Amber) */
+  --pigment-yellow: oklch(var(--safe-l) var(--safe-c) 85);
+
+  /* Success: Rotate to ~145deg (Green) */
+  --pigment-green: oklch(var(--safe-l) var(--safe-c) 145);
+
+  /* Info/Cyan: Rotate to ~190deg (Cyan) */
+  --pigment-cyan: oklch(var(--safe-l) var(--safe-c) 190);
+
+  /* Links/Blue: Rotate to ~240deg (Blue) */
+  --pigment-blue: oklch(var(--safe-l) var(--safe-c) 240);
+  
+  /* Magic/AI: Rotate to ~300deg (Purple/Magenta) */
+  --pigment-purple: oklch(var(--safe-l) var(--safe-c) 300);
+}
+
+/* ==========================================================================
+   PART 3: FALLBACKS & BROWSER SUPPORT
+   Graceful degradation for browsers without OKLCH support.
+   ========================================================================== */
+
+/* If browser doesn't support OKLCH, fall back to framework colors
+   Note: OKLCH hue values can be specified with or without 'deg' unit.
+   Using unitless numbers (0-360) for consistency with generated pigments. */
+@supports not (color: oklch(50% 0.2 180)) {
+  :root {
+    /* Use framework's color system as fallback */
+    --pigment-red: var(--color-red);
+    --pigment-yellow: var(--color-yellow);
+    --pigment-green: var(--color-green);
+    --pigment-cyan: var(--color-cyan);
+    --pigment-blue: var(--color-blue);
+    --pigment-purple: var(--color-magenta);
+    
+    /* Disable DNA extraction (not supported) */
+    --dna-l: 0.5;
+    --dna-c: 0.15;
+    --dna-h: 180;
+    --safe-c: 0.15;
+    --safe-l: 0.5;
+  }
+}
+
+/* ==========================================================================
+   END OF STANDARD GARDEN PROTOCOL
+   
+   Usage in components:
+   - Use var(--ink) instead of var(--color-foreground)
+   - Use var(--paper) instead of var(--color-background)
+   - Use var(--signal) instead of var(--color-accent)
+   - Use var(--pigment-red) for errors, --pigment-green for success, etc.
+   - Use var(--typeface-body) instead of var(--font-text)
+   - Use var(--typeface-heading) instead of var(--font-header)
+   - Use var(--rhythm) instead of var(--space)
+   - Use var(--measure) instead of var(--line-width)
+   - Use var(--corner) instead of var(--radius)
+   
+   Framework variables still work for backward compatibility.
+   This file is the Constitution of Style. It protects the vibe.
+   ========================================================================== */

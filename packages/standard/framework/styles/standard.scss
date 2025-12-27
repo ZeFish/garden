@@ -31,6 +31,7 @@
 @use "standard-02-color";
 @use "standard-03-typography";
 @use "standard-04-grid";
+@use "standard-01-garden-protocol"; /* Garden naming convention layer - must load after color & typography */
 @use "standard-05-rhythm";
 @use "standard-06-prose";
 @use "standard-07-base";
