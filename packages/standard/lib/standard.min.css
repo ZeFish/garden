@@ -787,6 +787,85 @@ em {
 
 
 
+:root {
+  
+  
+  --paper: var(--color-background);
+  
+  --ink: var(--color-foreground);
+  
+  --signal: var(--color-accent);
+  
+  --wash: var(--color-muted);
+  
+  --rule: var(--color-border);
+  
+  
+  --typeface-body: var(--font-text);
+  
+  --typeface-heading: var(--font-header);
+  
+  --typeface-machine: var(--font-monospace);
+  
+  
+  --rhythm: var(--space);
+  
+  --measure: var(--line-width);
+  
+  --corner: var(--radius);
+}
+
+
+:root {
+  
+  
+  
+  --dna-l: oklch(from var(--signal) l);
+  --dna-c: oklch(from var(--signal) c);
+  --dna-h: oklch(from var(--signal) h);
+  
+  --safe-c: max(var(--dna-c), 0.12);
+  
+  --safe-l: clamp(0.4, var(--dna-l), 0.7);
+  
+  
+  --pigment-red: oklch(var(--safe-l) var(--safe-c) 25);
+  
+  --pigment-yellow: oklch(var(--safe-l) var(--safe-c) 85);
+  
+  --pigment-green: oklch(var(--safe-l) var(--safe-c) 145);
+  
+  --pigment-cyan: oklch(var(--safe-l) var(--safe-c) 190);
+  
+  --pigment-blue: oklch(var(--safe-l) var(--safe-c) 240);
+  
+  --pigment-purple: oklch(var(--safe-l) var(--safe-c) 300);
+}
+
+
+
+@supports not (color: oklch(50% 0.2 180deg)) {
+  :root {
+    
+    --pigment-red: var(--color-red);
+    --pigment-yellow: var(--color-yellow);
+    --pigment-green: var(--color-green);
+    --pigment-cyan: var(--color-cyan);
+    --pigment-blue: var(--color-blue);
+    --pigment-purple: var(--color-magenta);
+    
+    --dna-l: 0.5;
+    --dna-c: 0.15;
+    --dna-h: 180;
+    --safe-c: 0.15;
+    --safe-l: 0.5;
+  }
+}
+
+
+
+
+
 .grid,
 [class^=grid-],
 .grid-row {
