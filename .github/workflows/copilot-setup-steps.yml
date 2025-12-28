@@ -45,7 +45,11 @@ jobs:
       # 3. Install all workspace dependencies
       # This is a monorepo with workspaces (apps/web, apps/cli, apps/api, etc.)
       - name: Install dependencies
-        run: npm ci
+        working-directory: apps/desktop
+        run: |
+          npm install
+          npm ci
+
       
       # 4. Install Playwright browsers for testing
       # Only install chromium to save time and resources
