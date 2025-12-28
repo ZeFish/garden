@@ -28,9 +28,16 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+          cache: 'npm'
       
       - name: Install dependencies
         run: npm ci
+      
+      - name: Install web app dependencies
+        run: cd apps/web && npm ci
+      
+      - name: Run unit tests (Vitest)
+        run: cd apps/web && npm run test:unit
       
       - name: Install Playwright Browsers
         run: cd apps/web && npx playwright install --with-deps chromium
@@ -41,8 +48,8 @@ jobs:
       - name: Build assets
         run: npm run build
       
-      - name: Run Playwright tests
-        run: cd apps/web && npm run test:playwright
+      - name: Run E2E tests (Playwright)
+        run: cd apps/web && npm run test:e2e
         env:
           CI: true
       
