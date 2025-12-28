@@ -516,7 +516,7 @@ src/
 ├── components/
 │   ├── views/                   # Command palette views
 │   │   ├── LoginView.svelte     # Authentication UI
-│   │   ├── PassportView.svelte  # User profile & API keys
+│   │   ├── SoulView.svelte      # The Soul: Identity & essence
 │   │   ├── Help.svelte          # Help documentation
 │   │   ├── ApiView.svelte       # API playground
 │   │   ├── WelcomeView.svelte   # Welcome screen
