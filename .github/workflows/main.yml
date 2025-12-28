@@ -46,7 +46,7 @@ jobs:
         run: cd apps/web && npm run db:reset:local
       
       - name: Build assets
-        run: npm run build
+        run: npx turbo run build
       
       - name: Run E2E tests (Playwright)
         run: cd apps/web && npm run test:e2e
