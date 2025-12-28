@@ -45,8 +45,10 @@ jobs:
       - name: Setup test database
         run: cd apps/web && npm run db:reset:local
       
+      # Build assets (exclude desktop app - it's built separately via Tauri)
+      # The desktop app requires @sveltejs/kit but doesn't need to be built for web deployment
       - name: Build assets
-        run: npx turbo run build
+        run: npx turbo run build --filter='!@standard-garden/desktop'
       
       - name: Run E2E tests (Playwright)
         run: cd apps/web && npm run test:e2e
