@@ -1510,29 +1510,35 @@
 }
 
 [data-theme=occult] {
-  --color-light-background: #f8f5f1;
-  --color-light-foreground: #1c1c1b;
-  --color-light-accen: #be9c63;
-  --color-light-red: ;
-  --color-light-orange: ;
-  --color-light-yellow: ;
-  --color-light-green: ;
-  --color-light-cyan: ;
-  --color-light-blue: ;
-  --color-light-magenta: ;
-  --color-dark-background: ;
-  --color-dark-foreground: ;
   
-  --color-dark-red: ;
-  --color-dark-orange: ;
-  --color-dark-yellow: ;
-  --color-dark-green: ;
-  --color-dark-cyan: ;
-  --color-dark-blue: ;
-  --color-dark-magenta: ;
-  --font-text: "TC Jimmy Serif Pro";
-  --font-header: "Brixton TC";
-  --font-monospace: "Monaspace Xenon Var";
+  --color-light-background: #f8f5f1; 
+  --color-light-foreground: #1c1c1b; 
+  --color-light-accent: #be9c63; 
+  
+  --color-light-red: #8a3324; 
+  --color-light-orange: #c76b2b; 
+  --color-light-yellow: #d4a017; 
+  --color-light-green: #4a5d23; 
+  --color-light-cyan: #2f6a6c; 
+  --color-light-blue: #2c3e50; 
+  --color-light-magenta: #582f4e; 
+  
+  --color-dark-background: #1a1818; 
+  --color-dark-foreground: #e3dcd2; 
+  --color-dark-accent: #dcb67a; 
+  
+  --color-dark-red: #c04e3e; 
+  --color-dark-orange: #d9863d; 
+  --color-dark-yellow: #eec046; 
+  --color-dark-green: #6b8c42; 
+  --color-dark-cyan: #4a9ea1; 
+  --color-dark-blue: #5d738a; 
+  --color-dark-magenta: #965f87; 
+  
+  --font-text: "TC Jimmy Serif Pro", serif;
+  --font-header: "Brixton TC", serif;
+  --font-header-letter-spacing: normal;
+  --font-monospace: "Monaspace Xenon Var", monospace;
   --stroke-width: 1.5px;
   --line-height: 1.5;
   --line-width: var(--line-width-m);
