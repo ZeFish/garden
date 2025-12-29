@@ -344,6 +344,8 @@ kbd, div, span, a, mark, callout-title::before, span, li::before, button, legend
   --color-error: var(--color-red);
   --color-info: var(--color-blue);
   --color-link: var(--color-light-link);
+  --color-italic: var(--color-light-italic, var(--color-foreground));
+  --color-bold: var(--color-light-bold, var(--color-foreground));
   --color-on-accent: var(--color-background);
   
   
@@ -455,6 +457,8 @@ kbd, div, span, a, mark, callout-title::before, span, li::before, button, legend
     --color-blue: var(--color-dark-blue);
     --color-magenta: var(--color-dark-magenta);
     --color-link: var(--color-dark-link);
+    --color-italic: var(--color-dark-italic, var(--color-foreground));
+    --color-bold: var(--color-dark-bold, var(--color-foreground));
     
     --color-muted: color-mix(in srgb, var(--color-foreground) 65%, transparent);
     --color-subtle: color-mix(
@@ -3022,7 +3026,12 @@ a.btn.ghost:hover {
   background: transparent;
   color: currentColor;
 }
-a.badge:hover {
+.badge a, .badge.icon a, .badge.ghost a, .badge.destructive a, .badge.outline a, .badge.secondary a {
+  text-decoration-color: color-mix(in srgb, currentColor 50%, transparent);
+  text-decoration-thickness: 0.112em;
+}
+a.badge:hover,
+.badge a:hover {
   color: var(--color-on-accent);
   background: color-mix(in srgb, var(--color-accent) 70%, var(--color-surface));
 }
@@ -3038,8 +3047,9 @@ a.badge.secondary svg {
   margin-inline: calc(var(--trim) * -2);
 }
 
-a.badge.secondary:hover {
-  color: var(--color-foreground);
+a.badge.secondary:hover,
+.badge.secondary a:hover {
+  color: var(--color-accent);
   background: color-mix(in srgb, currentColor 5%, var(--color-surface));
 }
 
@@ -3051,7 +3061,8 @@ a.badge.secondary:hover {
   max-height: var(--scale-d3);
   margin-inline: calc(var(--trim) * -2);
 }
-.badge.outline:hover {
+.badge.outline:hover,
+.badge.outline a:hover {
   color: var(--color-foreground);
   background: var(--color-surface);
 }
@@ -3079,7 +3090,8 @@ a.badge.secondary:hover {
   max-height: var(--scale-d3);
   margin-inline: calc(var(--trim) * -2);
 }
-.badge.destructive:hover {
+.badge.destructive:hover,
+.badge.destructive a:hover {
   background-color: var(--color-error);
   color: var(--color-on-accent);
 }
@@ -6557,7 +6569,7 @@ a.skip-link:active {
 .debug,
 .warning {
   --color-msg: var(--color-warning);
-  color: var(--color-warning);
+  color: var(--color-warning) !important;
 }
 
 .error {
