@@ -104,10 +104,10 @@ Standard-Garden/
 
 **Standard Garden follows a Vertical Slice Architecture** - each feature is self-contained and removable.
 
-**Directory Structure** (`apps/web/src/lib/`):
+**Directory Structure** (`apps/web/src/`):
 
 ```
-lib/
+
 ├── core/              # KERNEL (Required for survival)
 │   └── auth/         # Authentication, JWT, security, validators
 │
@@ -571,8 +571,8 @@ src/
 
 **Quick Reference**:
 - **Component**: `src/components/Icon.svelte` (centralized wrapper)
-- **Icons**: `src/lib/icons.js` (icon constants and helper functions)
-- **Config**: `src/lib/iconify-config.js` (API settings & preloading)
+- **Icons**: `src/icons.js` (icon constants and helper functions)
+- **Config**: `src/iconify-config.js` (API settings & preloading)
 
 **Usage**:
 ```svelte
@@ -1065,7 +1065,7 @@ Added a three-step process:
 ### Key Files Modified
 
 - `apps/web/src/pages/api/user/set-username.js` - New API endpoint
-- `apps/web/src/lib/api.js` - Added `setUsername()` method
+- `apps/web/src/api.js` - Added `setUsername()` method
 - `apps/web/src/components/views/LoginView.svelte` - Added username step
 
 ### Validation Rules
