@@ -237,6 +237,11 @@ a.btn.ghost {
     color: currentColor;
   }
 
+  a {
+    text-decoration-color: color-mix(in srgb, currentColor 50%, transparent);
+    text-decoration-thickness: 0.112em;
+  }
+
   /* Loop through the list to create .badge-outline, .badge-ghost, etc. */
   @each $type in $types {
     &.#{$type} {
@@ -245,7 +250,8 @@ a.btn.ghost {
   }
 }
 
-a.badge:hover {
+a.badge:hover,
+.badge a:hover {
   color: var(--color-on-accent);
   background: color-mix(in srgb, var(--color-accent) 70%, var(--color-surface));
 }
@@ -258,8 +264,9 @@ a.badge.secondary {
     margin-inline: calc(var(--trim) * -2);
   }
 }
-a.badge.secondary:hover {
-  color: var(--color-foreground);
+a.badge.secondary:hover,
+.badge.secondary a:hover {
+  color: var(--color-accent);
   background: color-mix(in srgb, currentColor 5%, var(--color-surface));
 }
 .badge.outline {
@@ -269,7 +276,8 @@ a.badge.secondary:hover {
     max-height: var(--scale-d3);
     margin-inline: calc(var(--trim) * -2);
   }
-  &:hover {
+  &:hover,
+  a:hover {
     color: var(--color-foreground);
     background: var(--color-surface);
   }
@@ -297,7 +305,8 @@ a.badge.secondary:hover {
     max-height: var(--scale-d3);
     margin-inline: calc(var(--trim) * -2);
   }
-  &:hover {
+  &:hover,
+  a:hover {
     background-color: var(--color-error);
     color: var(--color-on-accent);
   }

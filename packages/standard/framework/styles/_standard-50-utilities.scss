@@ -434,7 +434,7 @@
 .debug,
 .warning {
   --color-msg: var(--color-warning);
-  color: var(--color-warning);
+  color: var(--color-warning) !important;
 }
 
 .error {

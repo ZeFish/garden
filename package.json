@@ -30,5 +30,8 @@
     "overrides": {
         "cookie": "^0.7.0"
     },
-    "packageManager": "npm@10.2.4"
+    "packageManager": "npm@10.2.4",
+    "dependencies": {
+        "workers-og": "^0.0.27"
+    }
 }
