@@ -130,7 +130,7 @@ async function buildCSS() {
     // ========================================================================
     // PHASE 0: GENERATE DESIGN TOKENS
     // ========================================================================
-    await generateTokens();
+    //await generateTokens();
 
     // ========================================================================
     // PHASE 1: SCSS COMPILATION
@@ -154,7 +154,9 @@ async function buildCSS() {
           });
           result = compiled.css;
         } catch (e) {
-          logger.error(`Sass compilation failed for ${file.input}: ${e.message}`);
+          logger.error(
+            `Sass compilation failed for ${file.input}: ${e.message}`,
+          );
           continue;
         }
       } else {
