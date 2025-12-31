@@ -21,7 +21,7 @@ on:
 jobs:
   # IMPORTANT: Job must be named exactly "copilot-setup-steps" for GitHub Copilot to recognize it
   copilot-setup-steps:
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     
     permissions:
       contents: read
