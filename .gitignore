@@ -42,3 +42,6 @@ playwright/.cache/
 /apps/desktop/src-tauri/target
 /apps/desktop/src-tauri/WixTools
 test-user-link-fix.js
+
+# test files
+test-upload.md
