@@ -45,3 +45,4 @@ test-user-link-fix.js
 
 # test files
 test-upload.md
+apps/web/test-raw-mode.mjs
