@@ -243,7 +243,6 @@
    * Auto-initialization
    */
   if (typeof window !== "undefined") {
-    console.log("hola");
     window.ImageZoom = ImageZoom;
     const initImageZoom = () => {
       window.imageZoom = new ImageZoom();
