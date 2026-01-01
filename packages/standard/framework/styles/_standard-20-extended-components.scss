@@ -508,7 +508,7 @@ aside,
  * @link https://css-tricks.com/fixing-tables-long-strings/ CSS Tricks Table Handling
  *
  * @example html - Basic responsive table
- *   <div class="table-wrapper">
+ *   <div class="scroll">
  *     <table>
  *       <thead>
  *         <tr>
@@ -529,10 +529,9 @@ aside,
  *     </table>
  *   </div>
  *
- * @example html - With sticky header
- *   <div class="table-wrapper table-wrapper-sticky-header">
- *     <table>...</table>
- *   </div>
+ * @note Tables are automatically wrapped with class="scroll" by the rehype plugin.
+ * @note The scroll wrapper uses JavaScript to dynamically show/hide shadow indicators.
+ * @note Shadow indicators: .show-right-shadow shows right edge shadow, .show-left-shadow shows left edge shadow.
  */
 
 .modal,

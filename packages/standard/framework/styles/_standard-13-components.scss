@@ -946,12 +946,12 @@ a.skip-link {
 
   /* When this class is added, the left shadow fades in. */
   &.show-left-shadow::before {
-    opacity: 0;
+    opacity: 1;
   }
 
-  /* When this class is added, the right shadow fades out. */
+  /* When this class is added, the right shadow fades in. */
   &.show-right-shadow::after {
-    opacity: 0;
+    opacity: 1;
   }
 
   & > * {
