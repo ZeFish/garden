@@ -734,6 +734,8 @@ pre .copy-button {
   background-color: var(--color-surface);
   color: var(--color-muted);
   padding: var(--trim);
+  min-width: 44px;
+  min-height: 44px;
   opacity: 0;
   transition: all var(--transition);
   font-family: var(--font-interface);
