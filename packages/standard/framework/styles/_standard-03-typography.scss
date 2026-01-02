@@ -262,15 +262,32 @@ pre {
   }
 
   .copy-button {
-    position: absolute;
+    position: sticky;
+    float: right;
     top: calc(var(--trim) * 1.5);
     right: calc(var(--trim) * 1.5);
+    margin-top: calc(var(--trim) * 1.5);
+    margin-right: calc(var(--trim) * 1.5);
     background-color: var(--color-surface);
     color: var(--color-muted);
-    padding: var(--trim) var(--leading);
+    padding: var(--trim);
     opacity: 0;
     transition: all var(--transition);
     font-family: var(--font-interface);
+    border: var(--border);
+    border-radius: var(--radius);
+    cursor: pointer;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    // Ensure icon inherits size
+    svg {
+      width: 1em;
+      height: 1em;
+      display: block;
+    }
   }
 
   &:hover .copy-button {
