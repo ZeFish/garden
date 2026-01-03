@@ -14,7 +14,7 @@ on:
 
 jobs:
   build-and-test:
-    runs-on: pine.ffp.co
+    runs-on: self-hosted
     
     steps:
       # Checkout the PR branch code for testing
