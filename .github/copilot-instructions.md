@@ -4,6 +4,11 @@
 
 ---
 
+the code has change a lot so we need to refactor those instruction but the main restriction is to not add any backward compatibility
+ layer, do not try to acomodate old code. the codebase need to always be clean simple and only works for its current  version. the goal is to make sure we don't end up with spaghetti code, shim or backward compatibility stale code. 
+this is a one dev project so we don't have to think about collaborators other than you and me.
+---
+
 ## 🪓 Welcome, Digital Craftsperson
 
 Listen up. You're not building another Silicon Valley fever dream here. You're not making a "platform" or chasing "engagement metrics" or trying to "disrupt" anything. 
