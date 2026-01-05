@@ -39,6 +39,27 @@ npm run test
 | `npm run build:macos` | Build native macOS menu bar app    |
 | `npm run dev:macos` | Run macOS app in development mode    |
 
+**Wrangler / Cloudflare Pages (local dev)**
+
+- `npm run dev:all` will start the local Astro dev server and, if `CLOUDFLARE_API_TOKEN` is set, attempt to start `wrangler pages dev` to provide a remote preview proxy.
+- If Wrangler fails with a 403 or preview-token error, verify your token permissions and run:
+
+```bash
+# Quick check your token's ability to access Pages and Workers
+node scripts/check-wrangler-permissions.mjs
+```
+
+- Required token scopes for remote preview (minimum):
+  - Account: Read
+  - Cloudflare Pages: Edit
+  - Workers Scripts: Edit (or Scripts Read/Write)
+
+- Token management:
+  - Create or edit tokens at: https://dash.cloudflare.com/profile/api-tokens
+  - Prefer using a per-machine `.env` (copied from `.env.example`) or CI secrets. Never commit tokens to the repo.
+
+
+
 ## 📦 Versioning & Releases
 
 This project uses [semantic versioning](https://semver.org/) with npm-based release management.
