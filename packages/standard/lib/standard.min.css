@@ -56,6 +56,7 @@ select {
 
 
 
+
 :root {
   --typography-body-font: "Instrument Sans", "Inter", sans-serif;
   --typography-body-weight: 400;
@@ -168,7 +169,7 @@ select {
   --stroke-width-l: calc(var(--stroke-width) * 2);
   
   --transition: 0.5s ease;
-  --radius: var(--leading);
+  --radius: var(--corner, var(--leading));
   
   
   
@@ -188,7 +189,7 @@ select {
   --line-width-l: 50rem;
   --line-width-xl: 60rem;
   --line-width-full: calc(100vw - (var(--space) * 2));
-  --line-width: var(--line-width-m);
+  --line-width: var(--measure, var(--line-width-m));
   --line-height-compact: calc(1 + (var(--line-height) - 1) / 2);
   --line-height-relaxed: calc(1 + (var(--line-height) - 1) * 1.5);
   --tracking-tight: -0.01em;
@@ -273,6 +274,53 @@ kbd, div, span, a, mark, callout-title::before, span, li::before, button, legend
 }
 
 
+:root {
+  
+  
+  
+  --dna-l: oklch(from var(--signal) l);
+  --dna-c: oklch(from var(--signal) c);
+  --dna-h: oklch(from var(--signal) h);
+  
+  --safe-c: max(var(--dna-c), 0.12);
+  
+  --safe-l: clamp(0.4, var(--dna-l), 0.7);
+  
+  
+  --pigment-red: oklch(var(--safe-l) var(--safe-c) 25);
+  --color-red: var(--pigment-red);
+  
+  --pigment-yellow: oklch(var(--safe-l) var(--safe-c) 85);
+  --color-yellow: var(--pigment-yellow);
+  
+  --pigment-green: oklch(var(--safe-l) var(--safe-c) 145);
+  --color-green: var(--pigment-green);
+  
+  --pigment-cyan: oklch(var(--safe-l) var(--safe-c) 190);
+  --color-cyan: var(--pigment-cyan);
+  
+  --pigment-blue: oklch(var(--safe-l) var(--safe-c) 240);
+  --color-blue: var(--pigment-blue);
+  
+  --pigment-purple: oklch(var(--safe-l) var(--safe-c) 300);
+  --color-magenta: var(--pigment-purple);
+}
+
+
+
+@supports not (color: oklch(50% 0.2 180deg)) {
+  :root {
+    
+    
+    --dna-l: 0.5;
+    --dna-c: 0.15;
+    --dna-h: 180;
+    --safe-c: 0.15;
+    --safe-l: 0.5;
+  }
+}
+
+
 
 :root {
   
@@ -283,9 +331,9 @@ kbd, div, span, a, mark, callout-title::before, span, li::before, button, legend
   --tooltip-ease: cubic-bezier(0.25, 1, 0.5, 1);
   
   
-  --color-light-background: white;
-  --color-light-foreground: #262626;
-  --color-light-accent: var(--color-light-foreground);
+  --color-light-background: var(--paper, white);
+  --color-light-foreground: var(--ink, #262626);
+  --color-light-accent: var(--signal, var(--color-light-foreground));
   --color-light-red: #b14c42;
   
   --color-light-orange: #d78a5a;
@@ -351,7 +399,10 @@ kbd, div, span, a, mark, callout-title::before, span, li::before, button, legend
   
   --color-muted: color-mix(in srgb, var(--color-foreground) 60%, transparent);
   --color-subtle: color-mix(in srgb, var(--color-foreground) 40%, transparent);
-  --color-border: color-mix(in srgb, var(--color-foreground) 10%, transparent);
+  --color-border: var(
+    --color-light-border,
+    color-mix(in srgb, var(--color-foreground) 10%, transparent)
+  );
   --color-surface: color-mix(in srgb, var(--color-foreground) 3%, transparent);
   --color-secondary: color-mix(
     in srgb,
@@ -466,10 +517,9 @@ kbd, div, span, a, mark, callout-title::before, span, li::before, button, legend
       var(--color-foreground) 45%,
       transparent
     );
-    --color-border: color-mix(
-      in srgb,
-      var(--color-foreground) 7%,
-      var(--color-background)
+    --color-border: var(
+      --color-dark-border,
+      color-mix(in srgb, var(--color-foreground) 7%, var(--color-background))
     );
     --color-secondary: color-mix(in srgb, black 3%, var(--color-background));
     --color-surface: color-mix(in srgb, black 10%, transparent);
@@ -1741,85 +1791,6 @@ hr.col-row {
 [class|=grid] .container-hero {
   margin-inline: 0;
 }
-
-
-
-
-:root {
-  
-  
-  --paper: var(--color-background);
-  
-  --ink: var(--color-foreground);
-  
-  --signal: var(--color-accent);
-  
-  --wash: var(--color-muted);
-  
-  --rule: var(--color-border);
-  
-  
-  --typeface-body: var(--font-text);
-  
-  --typeface-heading: var(--font-header);
-  
-  --typeface-machine: var(--font-monospace);
-  
-  
-  --rhythm: var(--space);
-  
-  --measure: var(--line-width);
-  
-  --corner: var(--radius);
-}
-
-
-:root {
-  
-  
-  
-  --dna-l: oklch(from var(--signal) l);
-  --dna-c: oklch(from var(--signal) c);
-  --dna-h: oklch(from var(--signal) h);
-  
-  --safe-c: max(var(--dna-c), 0.12);
-  
-  --safe-l: clamp(0.4, var(--dna-l), 0.7);
-  
-  
-  --pigment-red: oklch(var(--safe-l) var(--safe-c) 25);
-  
-  --pigment-yellow: oklch(var(--safe-l) var(--safe-c) 85);
-  
-  --pigment-green: oklch(var(--safe-l) var(--safe-c) 145);
-  
-  --pigment-cyan: oklch(var(--safe-l) var(--safe-c) 190);
-  
-  --pigment-blue: oklch(var(--safe-l) var(--safe-c) 240);
-  
-  --pigment-purple: oklch(var(--safe-l) var(--safe-c) 300);
-}
-
-
-
-@supports not (color: oklch(50% 0.2 180deg)) {
-  :root {
-    
-    --pigment-red: var(--color-red);
-    --pigment-yellow: var(--color-yellow);
-    --pigment-green: var(--color-green);
-    --pigment-cyan: var(--color-cyan);
-    --pigment-blue: var(--color-blue);
-    --pigment-purple: var(--color-magenta);
-    
-    --dna-l: 0.5;
-    --dna-c: 0.15;
-    --dna-h: 180;
-    --safe-c: 0.15;
-    --safe-l: 0.5;
-  }
-}
-
 
 
 
