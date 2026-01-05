@@ -56,7 +56,7 @@
   --stroke-width-l: calc(var(--stroke-width) * 2);
   /*  --rule-hairline */
   --transition: 0.5s ease;
-  --radius: var(--leading);
+  --radius: var(--corner, var(--leading));
 
   /*
 .hr { border: 0; border-top: var(--rule-hairline) solid var(--color-border); }
@@ -91,7 +91,7 @@ make h6 running as the first phrase of the paragraph
   --line-width-l: 50rem;
   --line-width-xl: 60rem;
   --line-width-full: calc(100vw - (var(--space) * 2));
-  --line-width: var(--line-width-m);
+  --line-width: var(--measure, var(--line-width-m));
 
   --line-height-compact: calc(1 + (var(--line-height) - 1) / 2);
   --line-height-relaxed: calc(1 + (var(--line-height) - 1) * 1.5);

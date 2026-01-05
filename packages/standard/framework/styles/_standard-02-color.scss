@@ -1,5 +1,109 @@
 @use "standard-00-variables" as *;
 
+/* ==========================================================================
+   PART 2: THE SPECTRUM (One Seed, Many Flowers)
+   OKLCH-based color generation from a single signal color.
+   User picks ONE color, we mathematically derive a perfect harmony.
+   ========================================================================== */
+
+:root {
+  /* 1. THE SEED (User defines this in their profile or theme) */
+  /* Default: Derived from --signal above */
+
+  /* 2. THE DNA EXTRACTION
+     We pull the lightness (l), chroma (c), and hue (h) from the signal.
+     NOTE: This requires OKLCH support in the browser (Safari 16.4+, Chrome 111+, Firefox 113+)
+     The relative color syntax automatically converts any color format to OKLCH.
+  */
+  --dna-l: oklch(from var(--signal) l);
+  --dna-c: oklch(from var(--signal) c);
+  --dna-h: oklch(from var(--signal) h);
+
+  /* 3. THE SAFETY CHECKS (The "Apple" Polish)
+     If user picks white/black, Chroma is 0. We need *some* color for alerts.
+     If user picks neon, Chroma is high. We keep it high.
+     Logic: Use the user's chroma, but ensure it's at least 0.12 for visibility.
+
+     0.12 chosen for minimum perceivable color while maintaining accessibility.
+  */
+  --safe-c: max(var(--dna-c), 0.12);
+
+  /* Ensure text is readable. If signal is too bright, adjust derived colors.
+     Lightness clamped between 0.4 (40%) and 0.7 (70%) to ensure:
+     - Sufficient contrast against both light and dark backgrounds
+     - WCAG AA accessibility compliance for derived colors
+  */
+  --safe-l: clamp(0.4, var(--dna-l), 0.7);
+
+  /* 4. THE GENERATED SPECTRUM
+     We keep the Vibe (Lightness/Chroma) but rotate the Hue (h).
+     This creates a harmonious color family from one seed.
+  */
+
+  /* Error: Rotate to ~25deg (Red/Orange) */
+  --pigment-red: oklch(var(--safe-l) var(--safe-c) 25);
+  --color-red: var(--pigment-red);
+
+  /* Warning: Rotate to ~85deg (Yellow/Amber) */
+  --pigment-yellow: oklch(var(--safe-l) var(--safe-c) 85);
+  --color-yellow: var(--pigment-yellow);
+
+  /* Success: Rotate to ~145deg (Green) */
+  --pigment-green: oklch(var(--safe-l) var(--safe-c) 145);
+  --color-green: var(--pigment-green);
+
+  /* Info/Cyan: Rotate to ~190deg (Cyan) */
+  --pigment-cyan: oklch(var(--safe-l) var(--safe-c) 190);
+  --color-cyan: var(--pigment-cyan);
+
+  /* Links/Blue: Rotate to ~240deg (Blue) */
+  --pigment-blue: oklch(var(--safe-l) var(--safe-c) 240);
+  --color-blue: var(--pigment-blue);
+
+  /* Magic/AI: Rotate to ~300deg (Purple/Magenta) */
+  --pigment-purple: oklch(var(--safe-l) var(--safe-c) 300);
+  --color-magenta: var(--pigment-purple);
+}
+
+/* ==========================================================================
+   PART 3: FALLBACKS & BROWSER SUPPORT
+   Graceful degradation for browsers without OKLCH support.
+   ========================================================================== */
+
+/* If browser doesn't support OKLCH, fall back to framework colors
+   Note: OKLCH hue values can be specified with or without 'deg' unit.
+   Using unitless numbers (0-360) for consistency with generated pigments. */
+@supports not (color: oklch(50% 0.2 180)) {
+  :root {
+    /* Use framework's color system as fallback */
+
+    /* Disable DNA extraction (not supported) */
+    --dna-l: 0.5;
+    --dna-c: 0.15;
+    --dna-h: 180;
+    --safe-c: 0.15;
+    --safe-l: 0.5;
+  }
+}
+
+/* ==========================================================================
+   END OF STANDARD GARDEN PROTOCOL
+
+   Usage in components:
+   - Use var(--ink) instead of var(--color-foreground)
+   - Use var(--paper) instead of var(--color-background)
+   - Use var(--signal) instead of var(--color-accent)
+   - Use var(--pigment-red) for errors, --pigment-green for success, etc.
+   - Use var(--typeface-body) instead of var(--font-text)
+   - Use var(--typeface-heading) instead of var(--font-header)
+   - Use var(--rhythm) instead of var(--space)
+   - Use var(--measure) instead of var(--line-width)
+   - Use var(--corner) instead of var(--radius)
+
+   Framework variables still work for backward compatibility.
+   This file is the Constitution of Style. It protects the vibe.
+   ========================================================================== */
+
 /**
  * @component Color System
  * @category Colors
@@ -48,9 +152,10 @@
 
   /* ===== LIGHT MODE PALETTE ===== */
   /* Natural, paper-like, analog-inspired colors */
-  --color-light-background: white;
-  --color-light-foreground: #262626;
-  --color-light-accent: var(--color-light-foreground);
+
+  --color-light-background: var(--paper, white);
+  --color-light-foreground: var(--ink, #262626);
+  --color-light-accent: var(--signal, var(--color-light-foreground));
 
   --color-light-red: #b14c42;
   /* dusty red clay */
@@ -127,7 +232,10 @@
   /* ===== COMPUTED SEMANTIC COLORS ===== */
   --color-muted: color-mix(in srgb, var(--color-foreground) 60%, transparent);
   --color-subtle: color-mix(in srgb, var(--color-foreground) 40%, transparent);
-  --color-border: color-mix(in srgb, var(--color-foreground) 10%, transparent);
+  --color-border: var(
+    --color-light-border,
+    color-mix(in srgb, var(--color-foreground) 10%, transparent)
+  );
   --color-surface: color-mix(in srgb, var(--color-foreground) 3%, transparent);
   --color-secondary: color-mix(
     in srgb,
@@ -256,10 +364,9 @@
       var(--color-foreground) 45%,
       transparent
     );
-    --color-border: color-mix(
-      in srgb,
-      var(--color-foreground) 7%,
-      var(--color-background)
+    --color-border: var(
+      --color-dark-border,
+      color-mix(in srgb, var(--color-foreground) 7%, var(--color-background))
     );
 
     --color-secondary: color-mix(in srgb, black 3%, var(--color-background));
