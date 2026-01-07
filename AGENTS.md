@@ -61,6 +61,26 @@ Standard-Garden/
 └── scripts/          # Development and database management tools
 ```
 
+### The Semantic Architecture (Physical Metaphors)
+
+We have abandoned abstract programmer naming ("utils", "components", "services") for **Semantic Physical Metaphors**. The codebase mimics the structure of a real workshop and garden.
+
+| Directory | Metaphor | Responsibility |
+| :--- | :--- | :--- |
+| **`src/garden/`** | **The Domain** | Business logic, Entities, Rules. The heart of the system. |
+| **`src/shed/`** | **The Tools** | Shared utilities, Infrastructure, Config. Where the tools live. |
+| **`src/press/`** | **The Printer** | Typography engine. Turns Markdown into HTML. |
+| **`src/atelier/`** | **The Workshop** | Editor & Creation tools. Where the work happens. |
+| **`src/landscape/`** | **The Terrain** | UI System, Layouts, Physical components. |
+| **`src/compass/`** | **Navigation** | The Gate, Command Palette, Routing. |
+| **`src/spores/`** | **Growth** | Plugins, Extensions, Modular features. |
+
+### Tech Stack
+
+**Frontend**: Astro + Svelte 5 (Runes mode only)
+- Static-first with islands of interactivity
+- View Transitions API for smooth navigation
+- Component split: `.astro` for layouts, `.svelte` for interactive islands
 ### Tech Stack
 
 **Frontend**: Astro + Svelte 5 (with runes)
@@ -478,6 +498,73 @@ Visit `/theme-demo` to see all features in action:
 
 ## 📂 Key Files & Directories
 
+### 🌿 `src/garden/` (The Domain Core)
+**"The Garden is the place. The Note is the flower. The Mycelium is the network."**
+
+- **`Garden.ts`**: The context entry point. Holds the Visitor (User) and orchestrates everything.
+- **`Note.ts`**: A single content item. Knows how to save, render, and find itself.
+- **`Mycelium.ts`**: The network query engine. Finds MANY notes (search, feed, related).
+- **`Visitor.ts`**: The actor (User/Guest). Handles permissions and identity.
+- **`Gardener.ts`**: The owner/admin logic.
+
+**Core Pattern**:
+```typescript
+// 1. Enter the Garden (Context)
+const garden = await Garden.enter(context);
+
+// 2. Harvest a single flower (Note)
+const note = await garden.harvest("slug");
+
+// 3. Query the network (Mycelium)
+const notes = await garden.mycelium.search("typography");
+```
+
+### 🏚️ `src/shed/` (The Utilities)
+**"A well-organized shed makes for a happy gardener."**
+
+- **`logger.ts`**: Structured logging system.
+- **`store.js`**: Nanostores for client-side state.
+- **`routing.js`**: URL construction helpers.
+- **`errors.js`**: Standardized error handling.
+- **`tools.js`**: General purpose helpers.
+
+### 🖨️ `src/press/` (The Typography Engine)
+**"A printing press for the web."**
+
+- **`engine.js`**: The main Markdown rendering pipeline.
+- **`content.js`**: Content analysis (reading time, score).
+- **`headings.js`**: TOC extraction.
+- **`theme/`**: The Six Standards (International, Technical, Humanist, Editorial, Academic, Gallery).
+
+### 🎨 `src/atelier/` (The Workshop)
+**"Where the work gets done."**
+
+- **`StandardAtelier.svelte`**: The main editor interface.
+- **`Writer.astro`**: The server-side wrapper for the writing experience.
+- **`standard-editor.ts`**: Logic for the writing process.
+
+### 🏔️ `src/landscape/` (The UI System)
+**"The physical environment."**
+
+- **`Canopy.astro`**: The Header / Top navigation.
+- **`Earth.astro`**: The Footer / Base.
+- **`Forest/`**: Components for displaying collections of notes (cards, lists).
+- **`Sky.astro`**: Meta tags, SEO, Head.
+- **`stones/`**: Atomic UI components (Buttons, inputs - "Building blocks").
+
+### 🧭 `src/compass/` (The Gate)
+**"Finding your way."**
+
+- **`Compass.svelte`**: The Command Palette UI (`Cmd+K`).
+- **`GateModel.ts`**: Logic for the command system.
+- **`modules/`**: Pluggable command sets (navigation, themes, editor tools).
+
+### 🍄 `src/spores/` (The Plugins)
+**"Growth and extension."**
+
+- **`core-markdown`**: Base markdown capabilities.
+- **`typography`**: Advanced typographic rules.
+- **`visual-mermaid`**: Diagram support.
 ### Frontend (`apps/web/src/`)
 
 ```
@@ -1010,6 +1097,8 @@ We implemented [feature] to solve [problem].
 
 ### Key Files Modified
 
+- \`src/garden/Note.ts\` - [what changed]
+- \`src/compass/modules/navigation.js\` - [what changed]
 - \`path/to/file.js\` - [what changed]
 - \`path/to/other.svelte\` - [what changed]
 
@@ -1026,6 +1115,9 @@ function example() {
   return 'real code';
 }
 \`\`\`
+" public
+```
+
 
 ## Testing
 
@@ -1114,6 +1206,10 @@ if (!/^[a-zA-Z0-9_-]+$/.test(trimmedUsername)) {
 
 ### Primary Responsibilities
 
+1. **Respect the Metaphors**: Do not create a `utils` folder. Put it in the `shed`. Do not call it a `Repository`, call it `Mycelium` or `Garden`.
+2. **Write Svelte 5 Runes**: Use `$state`, `$derived`, `$effect`. No legacy Svelte.
+3. **Document "Why"**: Explain your reasoning in comments and commit messages.
+4. **Vertical Slice**: Keep related code together. If it's a plugin, put it in `spores`. If it's core domain, `garden`.
 1. **Write High-Quality Code**
    - Follow existing patterns and conventions
    - Use TypeScript/JSDoc for type safety
@@ -1153,6 +1249,8 @@ After completing significant work:
 node scripts/manage-notes.mjs create "Your Feature Title" "
 [Your comprehensive documentation here]
 " public
+```
+
 
 # Verify it was created
 node scripts/manage-notes.mjs list
@@ -1174,6 +1272,16 @@ node scripts/manage-notes.mjs view your-feature-title
 ## 🎨 Design Principles to Honor
 
 ### **1. Speed First**
+Every design decision optimizes for "paste → beautiful link" speed. If it adds friction, it doesn't belong.
+
+### **2. Beauty by Default**
+Classical typography applied automatically. No configuration. The "Press" engine handles this.
+
+### **3. Physicality Over Abstraction**
+Use "Ink" and "Paper", not "Foreground" and "Background". Use "Garden" and "Shed", not "Domain" and "Infrastructure".
+
+### **4. Performance as Ethics**
+Fast code is sustainable code. Cloudflare edge delivery. Minimal JS.
 
 Every design decision optimizes for "paste → beautiful link" speed. If it adds friction, it doesn't belong.
 
@@ -1241,6 +1349,31 @@ Anonymous notes expire in 7 days. This is intentional.
 
 ## 🔍 Common Patterns & Conventions
 
+### API Endpoint Pattern (The Garden Way)
+
+```javascript
+// apps/web/src/pages/api/notes/[slug].js
+import { Garden } from '../../../garden/Garden';
+
+export async function GET(context) {
+  // 1. Enter the Garden
+  const garden = await Garden.enter(context);
+  const { slug } = context.params;
+  
+  // 2. Harvest the Note
+  const note = await garden.harvest(slug);
+  
+  if (!note) return new Response("Not found", { status: 404 });
+  
+  // 3. Check Permissions (via Visitor)
+  if (!garden.visitor.canView(note)) {
+    return new Response("Forbidden", { status: 403 });
+  }
+  
+  // 4. Render (via Press)
+  const { html } = await garden.render(note);
+  
+  return new Response(JSON.stringify({ note, html }));
 ### API Response Format
 
 ```javascript
@@ -1268,6 +1401,10 @@ if (!user) {
 
 ```javascript
 // Use prepared statements (prevents SQL injection)
+// But usually, let Mycelium handle this!
+const note = await db
+  .prepare("SELECT * FROM notes WHERE slug = ?")
+  .bind(slug)
 const note = await db
   .prepare("SELECT * FROM notes WHERE slug = ? AND owner_id = ?")
   .bind(slug, userId)
@@ -1277,6 +1414,14 @@ const note = await db
 ### Logging
 
 ```javascript
+import logger from "../shed/logger.js";
+const log = logger({ scope: "Garden" });
+
+log.info("Planting new note", { slug });
+```
+
+---
+
 import logger from "../lib/logger.js";
 const log = logger({ scope: "FeatureName" });
 
@@ -1365,6 +1510,7 @@ Welcome to the garden. Let's grow something worth keeping. 🌱
 
 ---
 
+*Last Updated: 2025-01-24*
 *"A garden grows best when tended by many hands, even if some are silicon-based."*
 
 **Last Updated**: 2025-01-20
