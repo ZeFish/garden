@@ -14,21 +14,65 @@ Standard Garden is a **utility**, not a platform. Like WeTransfer for files or P
 
 **Turn any text into a gorgeous webpage in 10 seconds. No account needed.**
 
-### Our Manifesto
+---
+
+## 🎨 Built on Standard Framework
+
+Standard Garden is powered by **[@zefish/standard](apps/standard/README.md)** v0.18.68—a comprehensive content framework that brings 500 years of typographic tradition to the modern web.
+
+### What Standard Framework Provides
+
+**Typography Engine** (5 locales: EN, FR, DE, ES, IT):
+- Smart quotes with locale awareness (" → ")
+- Proper dashes (-- → –, --- → —)
+- Unicode fractions (1/2 → ½)
+- Arrows and symbols (-> → →, (c) → ©)
+- Orphan/widow prevention
+- Automatic punctuation enhancement
+
+**80+ Utility Functions**:
+```javascript
+import { 
+  slugify, getExcerpt, formatDate, 
+  timeAgo, getReadingTime, extractImageUrls 
+} from '@zefish/standard/utils'
+```
+
+**Bidirectional Backlinks**:
+- Wiki-style `[[linking]]`
+- Automatic graph generation
+- Mycelium network for discovery
+
+**Spore Architecture**:
+- Modular, auto-discovering plugins
+- Routes, styles, fonts, scripts in one place
+- True feature isolation
+
+**Grid & Design System**:
+- 12-column Swiss grid
+- Golden ratio (φ = 1.618) proportions
+- Automatic light/dark theming
+- 15KB CSS + 2KB JS (gzipped)
+
+**📖 Full documentation**: [apps/standard/README.md](apps/standard/README.md)
+
+---
+
+## 🎯 Our Manifesto
 
 We believe:
 
 1. **Speed is Respect** - The web makes sharing text too hard. Open Google Docs, format, set sharing, copy link, explain permissions. We say: paste, click, done. 10 seconds from thought to beautiful URL.
 
-2. **Beauty is Default** - 500 years of typographic refinement (Gutenberg's baseline grid, Aldus Manutius's proportions, Josef Müller-Brockmann's Swiss precision) applied automatically. Your mom's recipe looks like a cookbook. Your brother's snowmobile fix looks like a manual.
+2. **Beauty is Default** - 500 years of typographic refinement (Gutenberg's baseline grid, Aldus Manutius's proportions, Josef Müller-Brockmann's Swiss precision) applied automatically via Standard Framework. Your mom's recipe looks like a cookbook. Your brother's snowmobile fix looks like a manual.
 
 3. **Friction is the Enemy** - No account required to start. No configuration. No "set up your blog." Just paste and share. Like Pastebin, but your content looks professional.
 
 4. **Progressive Enhancement** - Start anonymous (7 days, free). Love it? Create account (10 notes, permanent, free). Need more? Upgrade ($4/month, unlimited). Natural progression, no pressure.
 
-5. **Sustainability is Architecture** - Cloudflare edge delivery, zero servers, minimal payloads. 10,000 users cost <$200/month. Efficiency isn't just ethics—it's how we stay free forever.
+5. **Sustainability is Architecture** - Cloudflare edge delivery, zero servers, minimal payloads (Standard Framework: 15KB CSS + 2KB JS). 10,000 users cost <$200/month. Efficiency isn't just ethics—it's how we stay free forever.
 
-6. **Discovery is Bonus** - Backlinks connect related notes. The "mycelium" network emerges naturally. But you don't need this—the utility works alone. Like how Pastebin has "trending" but you don't need it.
+6. **Discovery is Bonus** - Backlinks (powered by Standard's wiki-linking) connect related notes. The "mycelium" network emerges naturally. But you don't need this—the utility works alone. Like how Pastebin has "trending" but you don't need it.
 
 ### The Vision
 
@@ -53,11 +97,29 @@ Standard Garden is a **monorepo** with three main applications:
 ```
 Standard-Garden/
 ├── apps/
-│   ├── web/          # Main Astro frontend + Cloudflare Pages Functions
+│   ├── standard/     # The framework itself (15KB CSS + 2KB JS)
+│   │   ├── astro/    # Astro integration + plugins
+│   │   ├── core/     # Logger, i18n, auth utilities
+│   │   ├── framework/# CSS/JS source files
+│   │   └── lib/      # Compiled assets
+│   │
+│   ├── web/          # Main frontend (Astro + Svelte 5)
+│   │   ├── src/
+│   │   │   ├── garden/     # Domain logic (powered by Standard utils)
+│   │   │   ├── shed/       # Tools (uses Standard logger, i18n)
+│   │   │   ├── press/      # Typography (uses Standard engine)
+│   │   │   ├── atelier/    # Editor (uses Standard markdown)
+│   │   │   ├── landscape/  # UI (uses Standard components)
+│   │   │   ├── compass/    # Navigation (uses Standard utils)
+│   │   │   └── spores/     # Plugins (Standard spore architecture)
+│   │   └── functions/      # Cloudflare Pages Functions
+│   │
 │   ├── api/          # Standalone Cloudflare Worker (optional)
 │   └── obsidian/     # Obsidian plugin for seamless publishing
+│
 ├── packages/
 │   └── cli/          # Command-line tool for power users
+│
 └── scripts/          # Development and database management tools
 ```
 
@@ -65,21 +127,22 @@ Standard-Garden/
 
 We have abandoned abstract programmer naming ("utils", "components", "services") for **Semantic Physical Metaphors**. The codebase mimics the structure of a real workshop and garden.
 
-| Directory | Metaphor | Responsibility |
-| :--- | :--- | :--- |
-| **`src/garden/`** | **The Domain** | Business logic, Entities, Rules. The heart of the system. |
-| **`src/shed/`** | **The Tools** | Shared utilities, Infrastructure, Config. Where the tools live. |
-| **`src/press/`** | **The Printer** | Typography engine. Turns Markdown into HTML. |
-| **`src/atelier/`** | **The Workshop** | Editor & Creation tools. Where the work happens. |
-| **`src/landscape/`** | **The Terrain** | UI System, Layouts, Physical components. |
-| **`src/compass/`** | **Navigation** | The Gate, Command Palette, Routing. |
-| **`src/spores/`** | **Growth** | Plugins, Extensions, Modular features. |
+| Directory | Metaphor | Responsibility | Standard Features Used |
+| :--- | :--- | :--- | :--- |
+| **`src/garden/`** | **The Domain** | Business logic, Entities, Rules | Standard utils (slugify, excerpt, timeAgo) |
+| **`src/shed/`** | **The Tools** | Shared utilities, Infrastructure | Standard logger, i18n, error handling |
+| **`src/press/`** | **The Printer** | Typography engine | Standard typography, rehype/remark plugins |
+| **`src/atelier/`** | **The Workshop** | Editor & Creation tools | Standard markdown, backlinks |
+| **`src/landscape/`** | **The Terrain** | UI System, Layouts, Components | Standard layouts, components, grid |
+| **`src/compass/`** | **Navigation** | The Gate, Command Palette, Routing | Standard utils, permalink generation |
+| **`src/spores/`** | **Growth** | Plugins, Extensions | Standard spore architecture |
 
 ### Tech Stack
 
-**Frontend**: Astro + Svelte 5 (Runes mode only)
+**Frontend**: Astro + Svelte 5 (Runes mode) + **Standard Framework**
 - Static-first with islands of interactivity
 - View Transitions API for smooth navigation
+- Standard's typography engine for classical design
 - Component split: `.astro` for layouts, `.svelte` for interactive islands
 
 **Backend**: Cloudflare Pages Functions (edge compute)
@@ -100,7 +163,7 @@ We have abandoned abstract programmer naming ("utils", "components", "services")
 **Search & Discovery**: Cloudflare Vectorize (AI embeddings)
 - Semantic search across all notes
 - "Related Notes" powered by embeddings
-- The mycelium network that connects gardens
+- The mycelium network (powered by Standard's backlinks)
 
 ---
 
@@ -120,25 +183,25 @@ We have abandoned abstract programmer naming ("utils", "components", "services")
 
 **Who**: Anyone with something to say immediately.
 **Use cases**: Recipes, repair logs, poems, thoughts.
-**Why us**: Faster than Docs, prettier than Pastebin, no ads.
+**Why us**: Faster than Docs, prettier than Pastebin (thanks to Standard), no ads.
 
 ### **Persona 2: The Hobbyist Documenter** (Secondary - hundreds of thousands)
 
 **Who**: Mechanics, knitters, gardeners, cooks.
 **Use cases**: "How I fixed the 1967 Ski-Doo carburetor".
-**Why us**: Professional look, permanent link, no blog setup.
+**Why us**: Professional look (Standard's typography), permanent link, no blog setup.
 
 ### **Persona 3: The Researcher/Teacher** (Tertiary - tens of thousands)
 
 **Who**: Students, teachers, hobbyist researchers.
 **Use cases**: Study guides, assignment instructions, local history.
-**Why us**: Academic typography = credibility.
+**Why us**: Academic typography (Standard's 5 locales) = credibility.
 
 ### **Persona 4: The Obsidian Power User** (Niche but pays - thousands)
 
 **Who**: People who already live in Obsidian.
 **Use cases**: Publishing select notes, building personal brand.
-**Why us**: Cheaper than Obsidian Publish ($4 vs $8), prettier defaults.
+**Why us**: Cheaper than Obsidian Publish ($4 vs $8), prettier defaults (Standard Framework), better backlinks.
 
 ---
 
@@ -153,7 +216,7 @@ We have abandoned abstract programmer naming ("utils", "components", "services")
 ### **Realistic Projections**:
 
 **Year 1**: 100K pastes, 10K accounts, 1K paid = $4,000/month
-**Infrastructure cost**: ~$200/month at 10K users
+**Infrastructure cost**: ~$200/month at 10K users (Cloudflare + Standard Framework efficiency)
 **Net at Year 1**: $3,800/month = $45,600/year
 
 **This is viable.** Not a unicorn, but a sustainable side income that could become your salary.
@@ -165,10 +228,10 @@ We have abandoned abstract programmer naming ("utils", "components", "services")
 ### 🌿 `src/garden/` (The Domain Core)
 **"The Garden is the place. The Note is the flower. The Mycelium is the network."**
 
-- **`Garden.ts`**: The context entry point. Holds the Visitor (User) and orchestrates everything.
-- **`Note.ts`**: A single content item. Knows how to save, render, and find itself.
-- **`Mycelium.ts`**: The network query engine. Finds MANY notes (search, feed, related).
-- **`Visitor.ts`**: The actor (User/Guest). Handles permissions and identity.
+- **`Garden.ts`**: The context entry point. Uses Standard's logger and utils.
+- **`Note.ts`**: A single content item. Uses Standard's slugify, excerpt, timeAgo.
+- **`Mycelium.ts`**: The network query engine. Powered by Standard's backlinks.
+- **`Visitor.ts`**: The actor (User/Guest). Handles permissions.
 - **`Gardener.ts`**: The owner/admin logic.
 
 **Core Pattern**:
@@ -179,55 +242,68 @@ const garden = await Garden.enter(context);
 // 2. Harvest a single flower (Note)
 const note = await garden.harvest("slug");
 
-// 3. Query the network (Mycelium)
+// 3. Query the network (Mycelium - uses Standard backlinks)
 const notes = await garden.mycelium.search("typography");
 ```
 
 ### 🏚️ `src/shed/` (The Utilities)
 **"A well-organized shed makes for a happy gardener."**
 
-- **`logger.ts`**: Structured logging system.
+- **`logger.ts`**: Uses Standard's logger system.
 - **`store.js`**: Nanostores for client-side state.
-- **`routing.js`**: URL construction helpers.
+- **`routing.js`**: URL construction (uses Standard's permalink utils).
 - **`errors.js`**: Standardized error handling.
-- **`tools.js`**: General purpose helpers.
+- **`tools.js`**: General helpers (mostly re-exports from Standard utils).
 
 ### 🖨️ `src/press/` (The Typography Engine)
 **"A printing press for the web."**
 
-- **`engine.js`**: The main Markdown rendering pipeline.
-- **`content.js`**: Content analysis (reading time, score).
+- **`engine.js`**: Wraps Standard's markdown rendering pipeline.
+- **`content.js`**: Content analysis using Standard's getReadingTime, getExcerpt.
 - **`headings.js`**: TOC extraction.
-- **`theme/`**: The Six Standards (International, Technical, Humanist, Editorial, Academic, Gallery).
+- **`theme/`**: The Six Standards (built on Standard Framework design tokens).
 
 ### 🎨 `src/atelier/` (The Workshop)
 **"Where the work gets done."**
 
-- **`StandardAtelier.svelte`**: The main editor interface.
-- **`Writer.astro`**: The server-side wrapper for the writing experience.
-- **`standard-editor.ts`**: Logic for the writing process.
+- **`StandardAtelier.svelte`**: The main editor (uses Standard markdown plugins).
+- **`Writer.astro`**: Server-side wrapper.
+- **`standard-editor.ts`**: Editor logic with Standard utilities.
 
 ### 🏔️ `src/landscape/` (The UI System)
 **"The physical environment."**
 
-- **`Canopy.astro`**: The Header / Top navigation.
-- **`Earth.astro`**: The Footer / Base.
-- **`Forest/`**: Components for displaying collections of notes (cards, lists).
-- **`Sky.astro`**: Meta tags, SEO, Head.
-- **`stones/`**: Atomic UI components (Buttons, inputs - "Building blocks").
+- **`Canopy.astro`**: Header / Top navigation (uses Standard components).
+- **`Earth.astro`**: Footer / Base.
+- **`Forest/`**: Collection displays (uses Standard grid).
+- **`Sky.astro`**: Meta tags (uses Standard Meta component).
+- **`stones/`**: Atomic UI components (built with Standard design tokens).
 
 ### 🧭 `src/compass/` (The Gate)
 **"Finding your way."**
 
-- **`Compass.svelte`**: The Command Palette UI (`Cmd+K`).
-- **`GateModel.ts`**: Logic for the command system.
-- **`modules/`**: Pluggable command sets (navigation, themes, editor tools).
+- **`Compass.svelte`**: Command Palette UI (`Cmd+K`).
+- **`GateModel.ts`**: Logic using Standard utils.
+- **`modules/`**: Pluggable commands.
 
 ### 🍄 `src/spores/` (The Plugins)
 **"Growth and extension."**
 
-- **`core-markdown`**: Base markdown capabilities.
-- **`typography`**: Advanced typographic rules.
+Uses **Standard's Spore Architecture**:
+```typescript
+// Each spore is auto-discovered
+export default {
+  id: "feature-name",
+  roots: {
+    routes: [...],
+    styles: [...],
+    fonts: [...]
+  }
+}
+```
+
+- **`core-markdown`**: Base markdown (Standard plugins).
+- **`typography`**: Advanced rules (Standard typography engine).
 - **`visual-mermaid`**: Diagram support.
 
 ---
@@ -235,33 +311,116 @@ const notes = await garden.mycelium.search("typography");
 ## 🎨 Design Principles & The Visual Language
 
 ### **1. Beauty by Default (The Six Standards)**
-We do not ask users to design. We apply 500 years of typographic refinement automatically.
+We do not ask users to design. We apply 500 years of typographic refinement automatically **via Standard Framework**.
 
-The **Press** engine analyzes content and applies one of six Temperaments:
+The **Press** engine (powered by Standard) analyzes content and applies one of six Temperaments:
 
-1. **The Construct (International)** - Swiss minimalism (Helvetica/Inter). For technical/modern work.
-2. **The Blueprint (Technical)** - Monospace, graph paper (IBM Plex Mono). For manuals/code.
-3. **The Letter (Humanist)** - Warm, serif (Garamond). For stories/poems.
-4. **The Chronicle (Editorial)** - Newspaper authority (Miller). For essays/journalism.
-5. **The Treatise (Academic)** - Sidenotes, aged paper. For research.
-6. **The Exhibit (Gallery)** - Minimalist. For visual portfolios.
+1. **The Construct (International)** - Swiss minimalism (uses Standard's Inter variable font)
+2. **The Blueprint (Technical)** - Monospace, graph paper (Standard's IBM Plex Mono)
+3. **The Letter (Humanist)** - Warm, serif (Standard's Instrument Serif)
+4. **The Chronicle (Editorial)** - Newspaper authority (Standard's Newsreader)
+5. **The Treatise (Academic)** - Sidenotes, aged paper
+6. **The Exhibit (Gallery)** - Minimalist
 
-### **2. Physicality Over Abstraction**
-We use physical metaphors in our code and CSS variables.
-
+All built on **Standard Framework's design tokens**:
 ```css
---paper: var(--color-background);   /* The surface where thoughts rest */
---ink: var(--color-foreground);     /* The permanent mark of content */
---signal: var(--color-accent);      /* Action points */
---wash: var(--color-muted);         /* Fading metadata */
---rule: var(--color-border);        /* Structure */
+/* Standard provides the foundation */
+--ratio: 1.618;                    /* Golden ratio */
+--scale-0: 1rem;                   /* Base unit */
+--measure: 60rem;                  /* Optimal reading width */
+--color-accent: var(--signal);     /* We extend with metaphors */
 ```
 
-### **3. OKLCH Color Magic**
-The user picks **one** seed color (`--signal`), and we mathematically derive the entire palette (errors, success, links) to match the vibe.
+### **2. Physicality Over Abstraction**
+We use physical metaphors in our code and CSS variables:
+
+```css
+--paper: var(--color-background);   /* The surface (Standard token) */
+--ink: var(--color-foreground);     /* The mark (Standard token) */
+--signal: var(--color-accent);      /* Action (Standard token) */
+--wash: var(--color-muted);         /* Metadata (Standard token) */
+--rule: var(--color-border);        /* Structure (Standard token) */
+```
+
+### **3. Standard's Typography Magic**
+Standard Framework handles:
+- Smart quotes with locale awareness (5 languages)
+- Proper dashes and punctuation
+- Orphan/widow prevention
+- Fractions and symbols
+- Number formatting
+- All automatic, all beautiful
 
 ### **4. Speed First**
-Every design decision optimizes for "paste → beautiful link" speed. If it adds friction, it doesn't belong.
+Every design decision optimizes for "paste → beautiful link" speed. Standard Framework's 15KB CSS + 2KB JS keeps it fast.
+
+---
+
+## 🛠️ Standard Framework Integration
+
+### Available Utilities (80+)
+
+```javascript
+import { 
+  // Text processing
+  slugify, sanitizeSlugForFilename, generateShortId,
+  
+  // Content extraction
+  getExcerpt, firstParagraph, excerptWords,
+  extractFirstImage, extractImageUrls,
+  
+  // HTML manipulation
+  removeTags, filterTags, keepParagraphsWithImages,
+  
+  // Date & time
+  formatDate, getYear, timeAgo,
+  
+  // Analytics
+  getReadingTime, numberOfWords,
+  
+  // Validation
+  validateEmail, isNanoId, isExternal,
+  
+  // Data
+  deepMerge, splitText, filterData
+} from '@zefish/standard/utils'
+```
+
+### Available Components
+
+```astro
+---
+import Menu from '@zefish/standard/astro/components/Menu'
+import Backlinks from '@zefish/standard/astro/components/Backlinks'
+import ReadingTime from '@zefish/standard/astro/components/ReadingTime'
+import Base from '@zefish/standard/astro/layouts/Base'
+import Meta from '@zefish/standard/astro/layouts/Meta'
+---
+```
+
+### Remark/Rehype Plugins
+
+Automatically configured by Standard integration:
+- `remarkBacklinks` - Wiki-style `[[linking]]`
+- `remarkTags` - Wrap `#hashtags`
+- `remarkObsidianLinks` - Obsidian-style links
+- `remarkEscapeCode` - Protect fragile code blocks
+- `rehypeTypography` - Classical typography rules (5 locales)
+
+### Logger System
+
+```javascript
+import logger from '@zefish/standard/logger'
+const log = logger({ scope: 'Garden', verbose: true })
+
+log.info('Planting new note', { slug })
+log.success('Note planted successfully')
+log.warn('Missing frontmatter field')
+log.error('Failed to save', error)
+log.debug('Raw data:', data)  // Only if verbose: true
+```
+
+**📖 Full API**: [apps/standard/README.md](apps/standard/README.md)
 
 ---
 
@@ -273,29 +432,34 @@ Every design decision optimizes for "paste → beautiful link" speed. If it adds
 
 1. **Document in the Dev Database** - Use `manage-notes.mjs` to create notes.
 2. **Write for Humans** - Use "we", be conversational.
-3. **Link Everything** - Reference related notes.
+3. **Link Everything** - Reference related notes (powered by Standard backlinks).
 4. **Code Examples** - Show real implementation.
 
 ### Note Writing Template
 
 ```bash
 node scripts/manage-notes.mjs create "Feature/Fix Title" "
-We implemented [feature] to solve [problem].
+We implemented [feature] using Standard Framework's [utility].
 
 ## Context
 [Why this was needed]
 
 ## Implementation
-[Technical details]
+[Technical details - mention Standard features used]
 
 ### Key Files Modified
-- \`src/garden/Note.ts\`
-- \`src/compass/modules/navigation.js\`
+- \`src/garden/Note.ts\` (uses Standard's slugify, excerpt)
+- \`src/press/engine.js\` (wraps Standard's typography)
 
 ## Code Examples
 \`\`\`javascript
+import { slugify, getExcerpt } from '@zefish/standard/utils'
 // Show actual implementation
 \`\`\`
+
+## Standard Framework Reference
+- [Typography Engine](../../apps/standard/README.md#typography-engine)
+- [Utility Functions](../../apps/standard/README.md#utilities)
 " public
 ```
 
@@ -306,9 +470,14 @@ We implemented [feature] to solve [problem].
 ### Primary Responsibilities
 
 1. **Respect the Metaphors**: Do not create a `utils` folder. Put it in the `shed`. Do not call it a `Repository`, call it `Mycelium` or `Garden`.
-2. **Write Svelte 5 Runes**: Use `$state`, `$derived`, `$effect`. No legacy Svelte.
-3. **Document "Why"**: Explain your reasoning in comments and commit messages.
-4. **Vertical Slice**: Keep related code together. If it's a plugin, put it in `spores`. If it's core domain, `garden`.
+
+2. **Use Standard Framework**: Before writing custom utilities, check if Standard provides it. Import from `@zefish/standard/utils` first.
+
+3. **Write Svelte 5 Runes**: Use `$state`, `$derived`, `$effect`. No legacy Svelte.
+
+4. **Document "Why"**: Explain your reasoning in comments and commit messages. Mention which Standard features you used.
+
+5. **Vertical Slice**: Keep related code together. If it's a plugin, use Standard's spore architecture.
 
 ---
 
@@ -319,36 +488,75 @@ We implemented [feature] to solve [problem].
 ```javascript
 // apps/web/src/pages/api/notes/[slug].js
 import { Garden } from '../../../garden/Garden';
+import { slugify, getExcerpt } from '@zefish/standard/utils';
+import logger from '@zefish/standard/logger';
+
+const log = logger({ scope: 'API' });
 
 export async function GET(context) {
   // 1. Enter the Garden
   const garden = await Garden.enter(context);
   const { slug } = context.params;
   
-  // 2. Harvest the Note
+  // 2. Harvest the Note (uses Standard slugify internally)
   const note = await garden.harvest(slug);
   
   if (!note) return new Response("Not found", { status: 404 });
   
-  // 3. Check Permissions (via Visitor)
+  // 3. Check Permissions
   if (!garden.visitor.canView(note)) {
     return new Response("Forbidden", { status: 403 });
   }
   
-  // 4. Render (via Press)
+  // 4. Process with Standard utilities
+  const excerpt = getExcerpt(note.content, { maxWords: 50 });
+  
+  // 5. Render (Standard's typography engine)
   const { html } = await garden.render(note);
   
-  return new Response(JSON.stringify({ note, html }));
+  log.success('Note rendered', { slug });
+  
+  return new Response(JSON.stringify({ note, excerpt, html }));
 }
 ```
 
-### Logging
+### Using Standard Utilities
 
-```javascript
-import logger from "@zefish/standard/logger";
-const log = logger({ scope: "Garden" });
+```typescript
+import { 
+  slugify, 
+  getExcerpt, 
+  formatDate,
+  timeAgo,
+  getReadingTime 
+} from '@zefish/standard/utils';
 
-log.info("Planting new note", { slug });
+// Process a note
+const slug = slugify(title);                          // "my-note"
+const excerpt = getExcerpt(content, { maxWords: 50 });
+const date = formatDate(createdAt, 'dot');            // "25.01.08"
+const ago = timeAgo(updatedAt);                       // "2h ago"
+const time = getReadingTime(content);                 // "5 minutes"
+```
+
+### Using Standard Components
+
+```astro
+---
+import Base from '@zefish/standard/astro/layouts/Base'
+import Backlinks from '@zefish/standard/astro/components/Backlinks'
+import ReadingTime from '@zefish/standard/astro/components/ReadingTime'
+
+const { content } = Astro.props;
+---
+
+<Base>
+  <article class="prose">
+    <ReadingTime content={content} />
+    <slot />
+  </article>
+  <Backlinks />
+</Base>
 ```
 
 ---
@@ -358,17 +566,34 @@ log.info("Planting new note", { slug });
 Standard Garden is not just a codebase—it's a **statement about what the web should be**.
 
 Every line of code you write is a vote for:
-- Beauty over expediency
+- Beauty over expediency (via Standard Framework)
 - Simplicity over feature bloat
-- Sustainability over growth-at-all-costs
+- Sustainability over growth-at-all-costs (15KB CSS + 2KB JS!)
 - Craft over convenience
 
-When you contribute, you're not just fixing bugs or adding features. You're building a refuge from the algorithmic, ad-driven, surveillance web. You're creating a space where human thought can breathe.
+When you contribute, you're not just fixing bugs or adding features. You're building on the shoulders of giants:
+- **Johannes Gutenberg** (baseline grid, 1455)
+- **Aldus Manutius** (optimal line height, 1501)
+- **Josef Müller-Brockmann** (Swiss grid systems)
+- **Robert Bringhurst** (typographic wisdom)
 
-**Document generously. Code thoughtfully. Build beautifully.**
+And bringing their principles to the modern web through **Standard Framework**.
+
+**Document generously. Code thoughtfully. Build beautifully. Use Standard wisely.**
 
 Welcome to the garden. Let's grow something worth keeping. 🌱
 
 ---
 
-*Last Updated: 2025-01-24*
+## 🔗 Essential Links
+
+- **[Standard Framework README](apps/standard/README.md)** - Complete API reference
+- **[Standard Website](https://standard.ffp.co)** - Live documentation
+- **[Standard GitHub](https://github.com/ZeFish/Standard)** - Source code
+- **[Web App README](apps/web/README.md)** - Standard Garden web app docs
+- **[ATLAS.md](ATLAS.md)** - Design philosophy
+
+---
+
+*Last Updated: 2025-01-24*  
+*Standard Framework Version: 0.18.68*
