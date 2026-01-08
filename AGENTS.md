@@ -345,7 +345,7 @@ export async function GET(context) {
 ### Logging
 
 ```javascript
-import logger from "../shed/logger.js";
+import logger from "@zefish/standard/logger";
 const log = logger({ scope: "Garden" });
 
 log.info("Planting new note", { slug });
