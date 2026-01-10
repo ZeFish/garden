@@ -234,7 +234,7 @@ We don't use abstract programmer jargon here. We use **physical metaphors** that
 style="color: var(--color-foreground); background: var(--color-background);"
 
 // ✅ Right (physical)
-style="color: var(--ink); background: var(--paper);"
+style="color: var(--color-foreground); background: var(--color-background);"
 ```
 
 This isn't being precious. This is being **intentional**. When you call something "paper" instead of "background," you remember it's a surface for reading, not just a colored rectangle.
@@ -455,9 +455,9 @@ if (!user) {
 ```css
 /* ✅ Use physical metaphors */
 .note {
-  color: var(--ink);
-  background: var(--paper);
-  border-bottom: 1px solid var(--rule);
+  color: var(--color-foreground);
+  background: var(--color-background);
+  border-bottom: 1px solid var(--color-border);
 }
 
 .metadata {
@@ -466,7 +466,7 @@ if (!user) {
 
 .button {
   background: var(--signal); /* Action color */
-  color: var(--paper);
+  color: var(--color-background);
 }
 
 /* Semantic colors (auto-generated from --signal via OKLCH) */
