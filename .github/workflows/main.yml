@@ -42,8 +42,8 @@ jobs:
       #- name: Install Playwright Browsers
         #run: cd apps/web && npx playwright install --with-deps chromium
       
-      - name: Setup test database
-        run: cd apps/web && npm run db:reset:local
+      #- name: Setup test database
+        #run: cd apps/web && npm run db:reset:local
       
       # Build assets (exclude desktop app - it's built separately via Tauri)
       # The desktop app requires @sveltejs/kit but doesn't need to be built for web deployment
