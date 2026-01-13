@@ -130,7 +130,8 @@ We have abandoned abstract programmer naming ("utils", "components", "services")
 | Directory | Metaphor | Responsibility | Standard Features Used |
 | :--- | :--- | :--- | :--- |
 | **`src/garden/`** | **The Domain** | Business logic, Entities, Rules | Standard utils (slugify, excerpt, timeAgo) |
-| **`src/shed/`** | **The Tools** | Shared utilities, Infrastructure | Standard logger, i18n, error handling |
+| **`src/client/`** | **The Interface** | Client-side OS, Browser interactions, UI utilities | Standard client utilities, State management |
+| **`src/shed/`** | **The Tools** | Pure utilities (server/client agnostic) | Standard logger, i18n |
 | **`src/press/`** | **The Printer** | Typography engine | Standard typography, rehype/remark plugins |
 | **`src/atelier/`** | **The Workshop** | Editor & Creation tools | Standard markdown, backlinks |
 | **`src/landscape/`** | **The Terrain** | UI System, Layouts, Components | Standard layouts, components, grid |
@@ -246,14 +247,32 @@ const note = await garden.harvest("slug");
 const notes = await garden.mycelium.search("typography");
 ```
 
-### 🏚️ `src/shed/` (The Utilities)
+### 🌐 `src/client/` (The Client-Side OS)
+**"Where the browser comes alive."**
+
+The client directory contains all browser-specific code and interactions:
+
+- **`boot.js`**: System initialization orchestrator (auth, theme, keyboard, Gate)
+- **`auth.js`**: Client-side auth state hydration
+- **`keyboard.js`**: Global keyboard shortcuts and commands
+- **`gestures.js`**: Touch gestures (swipe back, double-click)
+- **`router.js`**: URL parameter handling and routing actions
+- **`backpack.js`**: Lightweight analytics and global listeners
+- **`store.js`**: Nanostores for client-side state management
+- **`toast.js`**: Toast notification system
+- **`ui-utils.js`**: Client UI helpers (redirect, gate controls)
+- **`continuity.js`**: Scroll position restoration
+- **`index.js`**: Public exports for the client OS
+
+### 🏚️ `src/shed/` (The Pure Utilities)
 **"A well-organized shed makes for a happy gardener."**
 
-- **`logger.ts`**: Uses Standard's logger system.
-- **`store.js`**: Nanostores for client-side state.
-- **`routing.js`**: URL construction (uses Standard's permalink utils).
-- **`errors.js`**: Standardized error handling.
-- **`tools.js`**: General helpers (mostly re-exports from Standard utils).
+The shed now contains only pure, framework-agnostic utilities:
+
+- **`routing.js`**: URL parsing and construction (works server-side and client-side)
+- **`document-converter.js`**: File format conversion utilities
+- **`tools.js`**: General helpers (re-exports from Standard utils)
+- **`i18n/`**: Internationalization utilities
 
 ### 🖨️ `src/press/` (The Typography Engine)
 **"A printing press for the web."**
