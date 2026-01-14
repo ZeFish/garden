@@ -24,7 +24,8 @@ We have abandoned abstract programmer naming ("utils", "components", "services")
 | Directory | Metaphor | Responsibility |
 | :--- | :--- | :--- |
 | **`src/garden/`** | **The Domain** | Business logic, Entities (Note, Visitor). The heart of the system. |
-| **`src/shed/`** | **The Tools** | Shared utilities, Infrastructure, Config. Where the tools live. |
+| **`src/client/`** | **The Interface** | Client-side code, Browser interactions, UI utilities. Where user interactions happen. |
+| **`src/shed/`** | **The Tools** | Pure utilities (server/client agnostic), Infrastructure helpers. Where the tools live. |
 | **`src/press/`** | **The Printer** | Typography engine. Turns Markdown into HTML. |
 | **`src/atelier/`** | **The Workshop** | Editor & Creation tools. Where the work happens. |
 | **`src/landscape/`** | **The Terrain** | UI System, Layouts, Physical components. |
