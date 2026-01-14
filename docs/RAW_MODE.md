@@ -2,7 +2,14 @@
 
 ## Overview
 
-Raw Mode allows users to access the raw markdown content of any note by simply appending `.md` or `.txt` to the note's URL. This feature makes Standard Garden an **API by default**, enabling programmatic access to content without requiring special API endpoints.
+Raw Mode provides **unified raw export functionality** through spores, not middleware. All raw export logic is in the spore layer, keeping the core clean.
+
+**Supported Formats:**
+
+1. **Route suffixes** (`/raw`, `/md`) - Browser/UI access
+2. **File extensions** (`.md`, `.txt`) - API/curl access
+
+Both formats are handled by the same spore logic integrated into the note routing layer.
 
 ## Philosophy
 
@@ -10,15 +17,38 @@ Raw Mode allows users to access the raw markdown content of any note by simply a
 
 Raw Mode embodies the principle of **data ownership**. Users can:
 - Prove they own their data by accessing it in its raw form
+- View raw markdown in the browser or download it as a file
 - Enable other developers to curl their notes into scripts
 - Create automated workflows with simple HTTP requests
 - Use Standard Garden as a content backend for other applications
 
 ## Usage
 
-### URL Format
+### Browser/UI Access (Route Suffixes)
 
-Simply append `.md` or `.txt` to any note URL:
+Use `/raw` and `/md` route suffixes for browser access:
+
+```bash
+# View raw content in browser (plain text)
+https://standard.garden/@username/note-slug/raw
+https://standard.garden/a/abc123/raw
+https://standard.garden/abc123/raw
+
+# Download as markdown file
+https://standard.garden/@username/note-slug/md
+https://standard.garden/a/abc123/md
+https://standard.garden/abc123/md
+```
+
+**Features:**
+- `/raw` - Returns `text/plain` for viewing in browser
+- `/md` - Returns `text/markdown` with `Content-Disposition: attachment` to trigger download
+- Accessible via Compass commands: `::raw`, `::source`, `::download`, `::md`
+- Uses note title for download filename when available
+
+### API/Curl Access (File Extensions)
+
+Append `.md` or `.txt` to any note URL for programmatic access:
 
 ```bash
 # User notes
@@ -100,34 +130,42 @@ This ensures consistent behavior regardless of how the note is stored.
 
 ## Implementation Details
 
-### Architecture
+### Spore Architecture
 
-Raw Mode is implemented in the **middleware layer** (`src/middleware.js`), intercepting requests before they reach Astro's routing system. This approach:
+All raw export functionality is implemented as **spores**, not core middleware:
 
-- ✅ Works for all note types (user, anonymous, shortlinks)
-- ✅ Minimal overhead (single database query)
-- ✅ Respects authentication and permissions
-- ✅ Supports both database and R2 storage
-- ✅ Returns proper HTTP status codes and headers
+- **Location**: `apps/web/src/pages/[...slug].astro` (integrated into note routing)
+- **Spores**: 
+  - `apps/web/src/spores/raw-view.spore.js` - Provides Compass integration and documentation
+  - `apps/web/src/spores/download-md.spore.js` - Provides Compass integration and documentation
 
-### Flow
+### How It Works
 
-```
-1. Request arrives: /@username/note.md
-2. Middleware extracts token and authenticates user
-3. Middleware detects .md extension
-4. Extracts identifier: "note" from "/@username/note"
-5. Calls getNoteBySlug(db, "note", userId)
-   └─ Returns note if visible to user, null otherwise
-6. Fetches content from database or R2
-7. Returns Response with text/plain content-type
-```
+1. Request arrives at catch-all route: `/@username/note/raw` or `/@username/note.md`
+2. Route parser detects raw export format (suffix or extension)
+3. Extracts note identifier and fetches via `garden.harvest()`
+4. Returns appropriate response:
+   - `/raw` or `.md`/`.txt` → Plain text for viewing/curl
+   - `/md` → Markdown with download header
 
-### Code Location
+### Why Spores, Not Middleware?
 
-- **Middleware**: `apps/web/src/middleware.js` (`parseRawModeIdentifier` at lines 17-49; main raw mode logic at lines 77-174)
-- **Data Layer**: Uses existing `getNoteBySlug()` function
-- **No routing changes**: Works with existing URL structure
+Following Standard Garden's architecture principles:
+- **Core stays clean**: No business logic in middleware
+- **Spores are removable**: Can delete raw export without breaking core
+- **Single source of truth**: All raw export logic in one place
+- **No legacy shims**: Extension and route handling unified
+
+### Format Comparison
+
+| Feature | Route Suffixes | File Extensions |
+|---------|---------------|-----------------|
+| Format | `/raw`, `/md` | `.md`, `.txt` |
+| View in browser | ✅ `/raw` | ✅ (plain text) |
+| Trigger download | ✅ `/md` | ❌ (manual save) |
+| Compass integration | ✅ | ❌ |
+| Curl-friendly | ✅ | ✅ |
+| Implementation | Spore in [...slug].astro | Spore in [...slug].astro |
 
 ## Use Cases
 
@@ -256,6 +294,8 @@ A: The middleware automatically fetches from R2 if needed. Transparent to the us
 
 ---
 
-**Last Updated**: 2025-01-01  
-**Implemented**: v0.19.0  
+**Last Updated**: 2025-01-14  
+**Implemented**: 
+- v0.19.0 - Extension-based access (`.md`, `.txt`)
+- v0.19.1 - Route-based access (`/raw`, `/md`) as spores  
 **Author**: Standard Garden Team
