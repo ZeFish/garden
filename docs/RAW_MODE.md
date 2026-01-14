@@ -2,12 +2,14 @@
 
 ## Overview
 
-Raw Mode provides **two ways** to access the raw markdown content of any note:
+Raw Mode provides **unified raw export functionality** through spores, not middleware. All raw export logic is in the spore layer, keeping the core clean.
 
-1. **Route-based** (`/raw`, `/md`) - For browser/UI access
-2. **Extension-based** (`.md`, `.txt`) - For API/curl access
+**Supported Formats:**
 
-This dual approach makes Standard Garden both **user-friendly** (clean URLs) and **API-first** (curl-friendly extensions), enabling programmatic access without special API endpoints.
+1. **Route suffixes** (`/raw`, `/md`) - Browser/UI access
+2. **File extensions** (`.md`, `.txt`) - API/curl access
+
+Both formats are handled by the same spore logic integrated into the note routing layer.
 
 ## Philosophy
 
@@ -22,9 +24,9 @@ Raw Mode embodies the principle of **data ownership**. Users can:
 
 ## Usage
 
-### Route-Based Access (Browser/UI)
+### Browser/UI Access (Route Suffixes)
 
-Use `/raw` and `/md` routes for browser access:
+Use `/raw` and `/md` route suffixes for browser access:
 
 ```bash
 # View raw content in browser (plain text)
@@ -44,7 +46,7 @@ https://standard.garden/abc123/md
 - Accessible via Compass commands: `::raw`, `::source`, `::download`, `::md`
 - Uses note title for download filename when available
 
-### Extension-Based Access (API/Curl)
+### API/Curl Access (File Extensions)
 
 Append `.md` or `.txt` to any note URL for programmatic access:
 
@@ -128,57 +130,42 @@ This ensures consistent behavior regardless of how the note is stored.
 
 ## Implementation Details
 
-### Route-Based (/raw, /md)
+### Spore Architecture
 
-- **Location**: `apps/web/src/pages/[...slug].astro`
+All raw export functionality is implemented as **spores**, not core middleware:
+
+- **Location**: `apps/web/src/pages/[...slug].astro` (integrated into note routing)
 - **Spores**: 
-  - `apps/web/src/spores/raw-view.spore.js` - Provides Compass integration for `/raw`
-  - `apps/web/src/spores/download-md.spore.js` - Provides Compass integration for `/md`
-- **How it works**:
-  1. Request arrives at catch-all route: `/@username/note/raw`
-  2. Route checks if path ends with `/raw` or `/md`
-  3. Extracts note identifier and fetches via `garden.harvest()`
-  4. Returns plain text or triggers download
+  - `apps/web/src/spores/raw-view.spore.js` - Provides Compass integration and documentation
+  - `apps/web/src/spores/download-md.spore.js` - Provides Compass integration and documentation
 
-### Extension-Based (.md, .txt)
+### How It Works
 
-Raw Mode is implemented in the **middleware layer** (`src/middleware.js`), intercepting requests before they reach Astro's routing system. This approach:
+1. Request arrives at catch-all route: `/@username/note/raw` or `/@username/note.md`
+2. Route parser detects raw export format (suffix or extension)
+3. Extracts note identifier and fetches via `garden.harvest()`
+4. Returns appropriate response:
+   - `/raw` or `.md`/`.txt` → Plain text for viewing/curl
+   - `/md` → Markdown with download header
 
-- ✅ Works for all note types (user, anonymous, shortlinks)
-- ✅ Minimal overhead (single database query)
-- ✅ Respects authentication and permissions
-- ✅ Supports both database and R2 storage
-- ✅ Returns proper HTTP status codes and headers
+### Why Spores, Not Middleware?
 
-### Comparison Table
+Following Standard Garden's architecture principles:
+- **Core stays clean**: No business logic in middleware
+- **Spores are removable**: Can delete raw export without breaking core
+- **Single source of truth**: All raw export logic in one place
+- **No legacy shims**: Extension and route handling unified
 
-| Feature | Routes (`/raw`, `/md`) | Extensions (`.md`, `.txt`) |
-|---------|------------------------|----------------------------|
-| Use Case | Browser/UI access | API/curl access |
-| URL Format | `/@user/note/raw` | `/@user/note.md` |
-| Content-Type | `text/plain` or `text/markdown` | `text/plain` |
-| Download | `/md` triggers download | Manual save required |
-| Compass | ✅ `::raw`, `::md` commands | ❌ Not integrated |
-| Implementation | Astro route handler | Middleware interceptor |
+### Format Comparison
 
-### Flow (Extension-Based)
-
-```
-1. Request arrives: /@username/note.md
-2. Middleware extracts token and authenticates user
-3. Middleware detects .md extension
-4. Extracts identifier: "note" from "/@username/note"
-5. Calls getNoteBySlug(db, "note", userId)
-   └─ Returns note if visible to user, null otherwise
-6. Fetches content from database or R2
-7. Returns Response with text/plain content-type
-```
-
-### Code Location
-
-- **Middleware**: `apps/web/src/middleware.js` (`parseRawModeIdentifier` at lines 17-49; main raw mode logic at lines 77-174)
-- **Data Layer**: Uses existing `getNoteBySlug()` function
-- **No routing changes**: Works with existing URL structure
+| Feature | Route Suffixes | File Extensions |
+|---------|---------------|-----------------|
+| Format | `/raw`, `/md` | `.md`, `.txt` |
+| View in browser | ✅ `/raw` | ✅ (plain text) |
+| Trigger download | ✅ `/md` | ❌ (manual save) |
+| Compass integration | ✅ | ❌ |
+| Curl-friendly | ✅ | ✅ |
+| Implementation | Spore in [...slug].astro | Spore in [...slug].astro |
 
 ## Use Cases
 
