@@ -2,7 +2,12 @@
 
 ## Overview
 
-Raw Mode allows users to access the raw markdown content of any note by simply appending `.md` or `.txt` to the note's URL. This feature makes Standard Garden an **API by default**, enabling programmatic access to content without requiring special API endpoints.
+Raw Mode provides **two ways** to access the raw markdown content of any note:
+
+1. **Route-based** (`/raw`, `/md`) - For browser/UI access
+2. **Extension-based** (`.md`, `.txt`) - For API/curl access
+
+This dual approach makes Standard Garden both **user-friendly** (clean URLs) and **API-first** (curl-friendly extensions), enabling programmatic access without special API endpoints.
 
 ## Philosophy
 
@@ -10,15 +15,38 @@ Raw Mode allows users to access the raw markdown content of any note by simply a
 
 Raw Mode embodies the principle of **data ownership**. Users can:
 - Prove they own their data by accessing it in its raw form
+- View raw markdown in the browser or download it as a file
 - Enable other developers to curl their notes into scripts
 - Create automated workflows with simple HTTP requests
 - Use Standard Garden as a content backend for other applications
 
 ## Usage
 
-### URL Format
+### Route-Based Access (Browser/UI)
 
-Simply append `.md` or `.txt` to any note URL:
+Use `/raw` and `/md` routes for browser access:
+
+```bash
+# View raw content in browser (plain text)
+https://standard.garden/@username/note-slug/raw
+https://standard.garden/a/abc123/raw
+https://standard.garden/abc123/raw
+
+# Download as markdown file
+https://standard.garden/@username/note-slug/md
+https://standard.garden/a/abc123/md
+https://standard.garden/abc123/md
+```
+
+**Features:**
+- `/raw` - Returns `text/plain` for viewing in browser
+- `/md` - Returns `text/markdown` with `Content-Disposition: attachment` to trigger download
+- Accessible via Compass commands: `::raw`, `::source`, `::download`, `::md`
+- Uses note title for download filename when available
+
+### Extension-Based Access (API/Curl)
+
+Append `.md` or `.txt` to any note URL for programmatic access:
 
 ```bash
 # User notes
@@ -100,7 +128,19 @@ This ensures consistent behavior regardless of how the note is stored.
 
 ## Implementation Details
 
-### Architecture
+### Route-Based (/raw, /md)
+
+- **Location**: `apps/web/src/pages/[...slug].astro`
+- **Spores**: 
+  - `apps/web/src/spores/raw-view.spore.js` - Provides Compass integration for `/raw`
+  - `apps/web/src/spores/download-md.spore.js` - Provides Compass integration for `/md`
+- **How it works**:
+  1. Request arrives at catch-all route: `/@username/note/raw`
+  2. Route checks if path ends with `/raw` or `/md`
+  3. Extracts note identifier and fetches via `garden.harvest()`
+  4. Returns plain text or triggers download
+
+### Extension-Based (.md, .txt)
 
 Raw Mode is implemented in the **middleware layer** (`src/middleware.js`), intercepting requests before they reach Astro's routing system. This approach:
 
@@ -110,7 +150,18 @@ Raw Mode is implemented in the **middleware layer** (`src/middleware.js`), inter
 - ✅ Supports both database and R2 storage
 - ✅ Returns proper HTTP status codes and headers
 
-### Flow
+### Comparison Table
+
+| Feature | Routes (`/raw`, `/md`) | Extensions (`.md`, `.txt`) |
+|---------|------------------------|----------------------------|
+| Use Case | Browser/UI access | API/curl access |
+| URL Format | `/@user/note/raw` | `/@user/note.md` |
+| Content-Type | `text/plain` or `text/markdown` | `text/plain` |
+| Download | `/md` triggers download | Manual save required |
+| Compass | ✅ `::raw`, `::md` commands | ❌ Not integrated |
+| Implementation | Astro route handler | Middleware interceptor |
+
+### Flow (Extension-Based)
 
 ```
 1. Request arrives: /@username/note.md
@@ -256,6 +307,8 @@ A: The middleware automatically fetches from R2 if needed. Transparent to the us
 
 ---
 
-**Last Updated**: 2025-01-01  
-**Implemented**: v0.19.0  
+**Last Updated**: 2025-01-14  
+**Implemented**: 
+- v0.19.0 - Extension-based access (`.md`, `.txt`)
+- v0.19.1 - Route-based access (`/raw`, `/md`) as spores  
 **Author**: Standard Garden Team
