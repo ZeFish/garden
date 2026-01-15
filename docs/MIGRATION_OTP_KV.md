@@ -137,16 +137,20 @@ await env.GARDEN_KV.put(`rate_limit:${email}`, "1", { expirationTtl: 60 });
 
 ### Verify KV is Working
 
-1. **Request OTP Code**:
-   ```bash
-   curl -X POST http://localhost:8089/api/auth/request \
-     -H "Content-Type: application/json" \
-     -d '{"email":"test@example.com"}'
+The authentication flow uses Astro Actions, not direct API endpoints. To test:
+
+1. **Request OTP Code** (via UI or programmatically):
+   - Open the application and navigate to the login flow
+   - Enter an email address to trigger `requestAuthChallenge` action
+   - Alternatively, call the action programmatically:
+   ```javascript
+   import { actions } from 'astro:actions';
+   const result = await actions.requestAuthChallenge({ email: "test@example.com" });
    ```
 
 2. **Check KV (in Wrangler Dashboard or CLI)**:
    ```bash
-   wrangler kv:key list --namespace-id=YOUR_KV_ID
+   wrangler kv:key list --namespace-id=REMOVED-SECRET
    ```
    
    You should see:
@@ -154,19 +158,24 @@ await env.GARDEN_KV.put(`rate_limit:${email}`, "1", { expirationTtl: 60 });
    - `rate_limit:test@example.com` (with 60-second TTL)
 
 3. **Verify Rate Limiting**:
-   - Try requesting another OTP immediately
-   - Should get: "Please wait a minute before requesting another code."
+   - Try requesting another OTP immediately via the UI or action
+   - Should get error: "Please wait 60 seconds before requesting another code."
 
-4. **Verify Login**:
-   ```bash
-   curl -X POST http://localhost:8089/api/auth/verify \
-     -H "Content-Type: application/json" \
-     -d '{"email":"test@example.com","code":"123456"}'
+4. **Verify Login** (via UI or programmatically):
+   - Enter the OTP code received via email
+   - This triggers the `verifyAuthCode` action
+   - Alternatively, call the action programmatically:
+   ```javascript
+   import { actions } from 'astro:actions';
+   const result = await actions.verifyAuthCode({ 
+     email: "test@example.com",
+     code: "123456" 
+   });
    ```
    
    After successful login:
    - The `otp:test@example.com` key should be deleted from KV
-   - A session cookie should be set
+   - A session cookie (`std_session`) should be set
 
 ---
 
@@ -216,7 +225,7 @@ wrangler pages deploy dist
 ## References
 
 - [Cloudflare KV Documentation](https://developers.cloudflare.com/kv/)
-- [GitHub Issue: "Opt code in kv"](https://github.com/ZeFish/Standard-Garden/issues/XXX)
+- [GitHub Issue: "OTP code in KV"](https://github.com/ZeFish/Standard-Garden/issues/XXX)
 - [Standard Garden AGENTS.md](../../AGENTS.md) - Architectural guidelines
 
 ---
