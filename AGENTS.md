@@ -347,18 +347,18 @@ All built on **Standard Framework's design tokens**:
 --ratio: 1.618;                    /* Golden ratio */
 --scale-0: 1rem;                   /* Base unit */
 --measure: 60rem;                  /* Optimal reading width */
---color-accent: var(--signal);     /* We extend with metaphors */
+--color-accent: var(--color-accent);     /* Primary action color */
 ```
 
-### **2. Physicality Over Abstraction**
-We use physical metaphors in our code and CSS variables:
+### **2. Standard Framework Tokens**
+We use Standard Framework's official CSS tokens:
 
 ```css
---paper: var(--color-background);   /* The surface (Standard token) */
---ink: var(--color-foreground);     /* The mark (Standard token) */
---signal: var(--color-accent);      /* Action (Standard token) */
---wash: var(--color-muted);         /* Metadata (Standard token) */
---rule: var(--color-border);        /* Structure (Standard token) */
+--color-background: ...;      /* Page background (Standard token) */
+--color-foreground: ...;      /* Text color (Standard token) */
+--color-accent: ...;          /* Primary action color (Standard token) */
+--color-muted: ...;           /* Metadata/secondary text (Standard token) */
+--color-border: ...;          /* Borders and dividers (Standard token) */
 ```
 
 ### **3. Standard's Typography Magic**
