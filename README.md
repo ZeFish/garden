@@ -29,7 +29,7 @@ We have abandoned abstract programmer naming ("utils", "components", "services")
 | **`src/press/`** | **The Printer** | Typography engine. Turns Markdown into HTML. |
 | **`src/atelier/`** | **The Workshop** | Editor & Creation tools. Where the work happens. |
 | **`src/landscape/`** | **The Terrain** | UI System, Layouts, Physical components. |
-| **`src/compass/`** | **Navigation** | The Gate, Command Palette, Routing. |
+| **`src/compass/`** | **Navigation** | The Compass (Command Palette), Navigation, Routing. |
 | **`src/spores/`** | **Growth** | Plugins, Extensions, Modular features. |
 
 ---
