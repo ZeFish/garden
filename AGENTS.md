@@ -135,7 +135,7 @@ We have abandoned abstract programmer naming ("utils", "components", "services")
 | **`src/press/`** | **The Printer** | Typography engine | Standard typography, rehype/remark plugins |
 | **`src/atelier/`** | **The Workshop** | Editor & Creation tools | Standard markdown, backlinks |
 | **`src/landscape/`** | **The Terrain** | UI System, Layouts, Components | Standard layouts, components, grid |
-| **`src/compass/`** | **Navigation** | The Gate, Command Palette, Routing | Standard utils, permalink generation |
+| **`src/compass/`** | **Navigation** | The Compass, Command Palette, Routing | Standard utils, permalink generation |
 | **`src/spores/`** | **Growth** | Plugins, Extensions | Standard spore architecture |
 
 ### Tech Stack
@@ -252,7 +252,7 @@ const notes = await garden.mycelium.search("typography");
 
 The client directory contains all browser-specific code and interactions:
 
-- **`boot.js`**: System initialization orchestrator (auth, theme, keyboard, Gate)
+- **`boot.js`**: System initialization orchestrator (auth, theme, keyboard, Compass)
 - **`auth.js`**: Client-side auth state hydration
 - **`keyboard.js`**: Global keyboard shortcuts and commands
 - **`gestures.js`**: Touch gestures (swipe back, double-click)
@@ -298,12 +298,13 @@ The shed now contains only pure, framework-agnostic utilities:
 - **`Sky.astro`**: Meta tags (uses Standard Meta component).
 - **`stones/`**: Atomic UI components (built with Standard design tokens).
 
-### 🧭 `src/compass/` (The Gate)
+### 🧭 `src/compass/` (The Compass)
 **"Finding your way."**
 
 - **`Compass.svelte`**: Command Palette UI (`Cmd+K`).
-- **`GateModel.ts`**: Logic using Standard utils.
+- **`CompassModel.ts`**: Consolidated logic (state, utilities, directives).
 - **`modules/`**: Pluggable commands.
+- **`views/`**: Complex UI views (login, settings, etc.).
 
 ### 🍄 `src/spores/` (The Plugins)
 **"Growth and extension."**
