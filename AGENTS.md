@@ -346,8 +346,7 @@ All built on **Standard Framework's design tokens**:
 /* Standard provides the foundation */
 --ratio: 1.618;                    /* Golden ratio */
 --scale-0: 1rem;                   /* Base unit */
---measure: 60rem;                  /* Optimal reading width */
---color-accent: var(--color-accent);     /* Primary action color */
+--line-width: 60rem;               /* Optimal reading width */
 ```
 
 ### **2. Standard Framework Tokens**
