@@ -138,34 +138,6 @@ We have abandoned abstract programmer naming ("utils", "components", "services")
 | **`src/compass/`** | **Navigation** | The Compass, Command Palette, Routing | Standard utils, permalink generation |
 | **`src/spores/`** | **Growth** | Plugins, Extensions | Standard spore architecture |
 
-### Tech Stack
-
-**Frontend**: Astro + Svelte 5 (Runes mode) + **Standard Framework**
-- Static-first with islands of interactivity
-- View Transitions API for smooth navigation
-- Standard's typography engine for classical design
-- Component split: `.astro` for layouts, `.svelte` for interactive islands
-
-**Backend**: Cloudflare Pages Functions (edge compute)
-- Serverless API routes at `/api/*`
-- Runs at the edge, close to users
-- Zero cold starts, infinite scale
-
-**Database**: Cloudflare D1 (SQLite at the edge)
-- SQL with FTS5 full-text search
-- Self-healing search indexes via triggers
-- Local development with `wrangler d1`
-
-**Storage**: Cloudflare R2 (object storage)
-- Note content stored as markdown files
-- Image attachments and media
-- Zero egress fees
-
-**Search & Discovery**: Cloudflare Vectorize (AI embeddings)
-- Semantic search across all notes
-- "Related Notes" powered by embeddings
-- The mycelium network (powered by Standard's backlinks)
-
 ---
 
 ## 👥 Who Actually Uses This
