@@ -223,8 +223,9 @@ We have abandoned abstract programmer naming ("utils", "components", "services")
 
 **Core Pattern**:
 ```typescript
-// 1. Enter the Garden (Context)
-const garden = await Garden.enter(context);
+// 1. Create Root (Context)
+const root = await Root.create(context);
+const garden = root.garden;
 
 // 2. Harvest a single flower (Note)
 const note = await garden.harvest("slug");
@@ -491,15 +492,16 @@ import { slugify, getExcerpt } from '@zefish/standard/utils'
 
 ```javascript
 // apps/web/src/pages/api/notes/[slug].js
-import { Garden } from '../../../garden/Garden';
+import Root from '../../../garden/Root';
 import { slugify, getExcerpt } from '@zefish/standard/utils';
 import logger from '@zefish/standard/logger';
 
 const log = logger({ scope: 'API' });
 
 export async function GET(context) {
-  // 1. Enter the Garden
-  const garden = await Garden.enter(context);
+  // 1. Create Root
+  const root = await Root.create(context);
+  const { garden, visitor } = root;
   const { slug } = context.params;
   
   // 2. Harvest the Note (uses Standard slugify internally)
@@ -508,7 +510,7 @@ export async function GET(context) {
   if (!note) return new Response("Not found", { status: 404 });
   
   // 3. Check Permissions
-  if (!garden.visitor.canView(note)) {
+  if (!visitor.canView(note).allowed) {
     return new Response("Forbidden", { status: 403 });
   }
   
