@@ -42,7 +42,7 @@ The enhanced `Meta.astro` now supports:
 
 ### Auto-Detection
 
-The component automatically detects Garden context via `Astro.locals.garden` and applies Garden-specific features:
+The component automatically detects Garden context via `Astro.locals.root` and applies Garden-specific features:
 
 - **Garden-specific favicons** (`/assets/favicon/*` instead of `/favicons/*`)
 - **Adobe Fonts integration** (Typekit)
