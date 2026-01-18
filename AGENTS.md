@@ -271,7 +271,6 @@ The shed now contains only pure, framework-agnostic utilities:
 ### 🎨 `src/atelier/` (The Workshop)
 **"Where the work gets done."**
 
-- **`StandardAtelier.svelte`**: The main editor (uses Standard markdown plugins).
 - **`Writer.astro`**: Server-side wrapper.
 - **`standard-editor.ts`**: Editor logic with Standard utilities.
 
