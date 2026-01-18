@@ -1,8 +1,22 @@
 # Agent Collaboration Guide
 
-Welcome back, Claude! This file is your comprehensive guide to understanding and contributing to **Standard Garden**.
+Welcome back! This file is your comprehensive guide to understanding and contributing to **Standard Garden**.
 
 ---
+
+# RULES
+- Never keep any shim or backward compatibility unless stated otherwise.
+- Use dry code. Before writing any method or helper, make sure there is not one already doing the job and if you have to create one, put it in the proper file. Not inline.
+- Use Astro native feature as much as possible.
+- .astro file should only contain model instance usage and no logic. The server side logic is only permitted inside model class and helpers file
+- Understand the different layers of coding.
+	- main Astro website (src folder) act a the core and main controller. The code and logic should be minimal and only about the core function. Everything start from the root mode that act as the orchestrator. There is a visitor model too and all the core project specific model are in the folder (model)
+	- Standard Integration: every repeating logic that are sharable from project to project are distributed by this integration. It should offer all the needs to customize on a project basis. There might be time where we need to add update or refactor code in that home integration. The goal is to encapsulate all the repeatable logic. it offer the base css framework, client and server side helper as well as a list of component and text file.md stating in details the code it offer and how to develop
+	- Standard Plugin System : the integration offer a plugin system to enabled us to add functionality to our website. The standard integration gives us the plugin loader and the all the necessary logic to be able to add as many hook as we could need to add in the core website. That’s the main way of adding feature and managing our code. That way, we have a clean core that is concentrated on layout and core functionality. Standard integration gaves us a tested foundation upon wich we can rely. And the plugin system enable us to add as many feature as we want without over complicating things in the core. The plugin system give access to all Astro internal hook system like routing and miiddleware in addition to all the hook added in the core
+- plugin architecture follow the vertical slice approach and should be all encapsulated in their own folder.
+- The core should never be touch unless the user as specified otherwise. If a modification needs to be done, ask the user.
+- File with // @agents lock true in the upper part cannot be modified unless asked to the user and given the permission to do so.
+- if you detect anything that goes against the rules. Add it to your task list. Proper and clean code architecture is what’s keep the project going onward
 
 ## 🌱 The Soul of Standard Garden
 

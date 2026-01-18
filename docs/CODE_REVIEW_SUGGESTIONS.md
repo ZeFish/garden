@@ -263,7 +263,7 @@ throw new Error('Gate failed to load for permission check (view).');
 throw new Error(
   'Gate module failed to load for permission check. ' +
   'Ensure Garden is properly initialized with Gate support. ' +
-  `Context: checking view permission for note ${note.data.slug}`
+  `Context: checking view permission for note ${note.raw.slug}`
 );
 ```
 
@@ -283,7 +283,7 @@ Methods like `plantWithWorkflow` could include code examples in JSDoc:
  *   content: '# Hello\n\nThis is my note.',
  *   visibility: 'public',
  * });
- * console.log(`Note created: ${note.data.slug}`);
+ * console.log(`Note created: ${note.raw.slug}`);
  * ```
  */
 ```
