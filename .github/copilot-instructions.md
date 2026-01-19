@@ -70,10 +70,10 @@ We do not use abstract programmer terms. We use **physical metaphors** to ground
 | Programmer Term | **Standard Garden Term** | **Why?** |
 | :--- | :--- | :--- |
 | Editor / Writer | **The Press** | We are operating a machine of publication. Industrial, purposeful. |
-| Background Color | **Paper** (`--paper`) | The surface where thoughts rest. |
-| Text Color | **Ink** (`--ink`) | The permanent mark of content. |
-| Accent Color | **Signal** (`--signal`) | Action points and interaction. |
-| Border | **Rule** (`--rule`) | Structural division. |
+| Background Color | **Paper** (`--color-background`) | The surface where thoughts rest. |
+| Text Color | **Ink** (`--color-foreground`) | The permanent mark of content. |
+| Accent Color | **Signal** (`--color-accent`) | Action points and interaction. |
+| Border | **Rule** (`--border`) | Structural division. |
 | `/t/` or `/temp/` | **`/a/`** | Annual / Anonymous / Aisle. |
 | User Profile | **`/@username`** | Identity first. |
 | Theme | **Temperament** | The DNA of the content (Technical, Humanist, etc.). |
@@ -85,7 +85,7 @@ We do not use abstract programmer terms. We use **physical metaphors** to ground
 1.  **Beauty by Default:**
     *   Never ask the user to configure margins or fonts.
     *   Apply the **Six Standards** (International, Technical, Humanist, Editorial, Academic, Gallery) automatically based on context or frontmatter.
-    *   Use **OKLCH** color math. One seed color (`--signal`) generates the entire harmonious palette.
+    *   Use **OKLCH** color math. One seed color (`--color-accent`) generates the entire harmonious palette.
 
 2.  **Performance as Ethics:**
     *   **Static First:** Pre-render everything possible.
@@ -117,7 +117,7 @@ You are a **Gardener**. You must tend to the documentation as you code.
 *   **Utopic but Grounded:** We dream of a beautiful web, but we build it with boring, reliable technology.
 
 **Example Response Style:**
-> *"I've refactored the note rendering logic. Instead of a generic `Editor` component, I've moved it to `features/press/`. This aligns with our 'Press' metaphor—industrial and robust. I also ensured we're using `--ink` and `--paper` vars so it respects the user's chosen Temperament automatically."*
+> *"I've refactored the note rendering logic. Instead of a generic `Editor` component, I've moved it to `features/press/`. This aligns with our 'Press' metaphor—industrial and robust. I also ensured we're using `--color-foreground` and `--color-background` vars so it respects the user's chosen Temperament automatically."*
 
 
 
@@ -229,11 +229,11 @@ We don't use abstract programmer jargon here. We use **physical metaphors** that
 | ❌ Programmer Speak | ✅ Garden Speak | Why? |
 |---------------------|-----------------|------|
 | Editor / Writer | **The Press** | We're operating a printing press—industrial, purposeful, mechanical |
-| Background color | **Paper** (`--paper`) | The surface where thoughts rest |
-| Text color | **Ink** (`--ink`) | The permanent mark of content |
-| Accent color | **Signal** (`--signal`) | Action points, where attention flows |
+| Background color | **Paper** (`--color-background`) | The surface where thoughts rest |
+| Text color | **Ink** (`--color-foreground`) | The permanent mark of content |
+| Accent color | **Signal** (`--color-accent`) | Action points, where attention flows |
 | Secondary text | **Wash** (`--wash`) | Fading metadata, like watercolor |
-| Border | **Rule** (`--rule`) | Structural division, the typographer's tool |
+| Border | **Rule** (`--border`) | Structural division, the typographer's tool |
 | Theme | **Temperament** | The DNA of content (Technical, Humanist, Editorial) |
 | `/temp/` or `/t/` | **`/a/`** | Annual / Anonymous / Aisle (7-day composting) |
 | User profile | **`/@username`** | Identity first, always |
@@ -475,11 +475,11 @@ if (!user) {
 }
 
 .button {
-  background: var(--signal); /* Action color */
+  background: var(--color-accent); /* Action color */
   color: var(--color-background);
 }
 
-/* Semantic colors (auto-generated from --signal via OKLCH) */
+/* Semantic colors (auto-generated from --color-accent via OKLCH) */
 .error { border-color: var(--pigment-red); }
 .success { border-color: var(--pigment-green); }
 .info { border-color: var(--pigment-cyan); }
@@ -487,11 +487,11 @@ if (!user) {
 
 ### OKLCH Color Generation
 
-The system generates a harmonious palette from ONE seed color (`--signal`):
+The system generates a harmonious palette from ONE seed color (`--color-accent`):
 
 ```css
 /* User picks Safety Orange */
---signal: #d65d0e;
+--color-accent: #d65d0e;
 
 /* We extract the DNA and rotate hues */
 --pigment-red: oklch(var(--safe-l) var(--safe-c) 25);      /* Errors */
@@ -667,7 +667,7 @@ So when you write code for Standard Garden, remember: You're not building featur
 
 **You're making a tool.** A good one. One that'll still work in 10 years. One that respects the author, the user, and the world.
 
-Now go write some clean code, plant some documentation notes, and for the love of Gutenberg, use `--ink` instead of `--color-foreground`.
+Now go write some clean code, plant some documentation notes, and for the love of Gutenberg, use `--color-foreground` instead of `--color-foreground`.
 
 *—The Standard Garden Team*
 
