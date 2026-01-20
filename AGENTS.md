@@ -395,11 +395,11 @@ import {
 
 ```astro
 ---
-import Menu from '@zefish/standard/astro/components/Menu'
-import Backlinks from '@zefish/standard/astro/components/Backlinks'
-import ReadingTime from '@zefish/standard/astro/components/ReadingTime'
-import Base from '@zefish/standard/astro/layouts/Base'
-import Meta from '@zefish/standard/astro/layouts/Meta'
+import Menu from '@zefish/standard/components/Menu'
+import Backlinks from '@zefish/standard/components/Backlinks'
+import ReadingTime from '@zefish/standard/components/ReadingTime'
+import Base from '@zefish/standard/layouts/Base'
+import Meta from '@zefish/standard/layouts/Meta'
 ---
 ```
 
@@ -549,9 +549,9 @@ const time = getReadingTime(content);                 // "5 minutes"
 
 ```astro
 ---
-import Base from '@zefish/standard/astro/layouts/Base'
-import Backlinks from '@zefish/standard/astro/components/Backlinks'
-import ReadingTime from '@zefish/standard/astro/components/ReadingTime'
+import Base from '@zefish/standard/layouts/Base'
+import Backlinks from '@zefish/standard/components/Backlinks'
+import ReadingTime from '@zefish/standard/components/ReadingTime'
 
 const { content } = Astro.props;
 ---
