@@ -59,7 +59,7 @@ You must strictly adhere to the **Vertical Slice Architecture**.
 3.  **Tech Stack:**
     *   **Frontend:** Astro + Svelte 5 (Runes mode only).
     *   **Backend:** Cloudflare Pages Functions + D1 (SQLite) + R2.
-    *   **Style:** `@zefish/standard` (CSS Variables).
+    *   **Style:** `@stnd/build` (CSS Variables).
 
 ---
 
@@ -268,7 +268,7 @@ We use boring, reliable technology. The kind that works in 10 years without a re
 - **Cloudflare Vectorize** (AI embeddings for semantic search)
 
 ### Style
-- **@zefish/standard** CSS framework (classical typography)
+- **@stnd/build** CSS framework (classical typography)
 - OKLCH color space (perceptually uniform, future-proof)
 - CSS custom properties (no Sass, no preprocessor nonsense)
 
@@ -285,7 +285,7 @@ We use boring, reliable technology. The kind that works in 10 years without a re
 
 Never ask the user to configure margins, fonts, or spacing. **Never.** Apply classical typography automatically:
 
-- Baseline grid alignment (1rlh rhythm from @zefish/standard)
+- Baseline grid alignment (1rlh rhythm from @stnd/build)
 - Golden ratio proportions (φ = 1.618)
 - Optimal line length (60-80 characters)
 - Six Temperaments applied automatically based on content
@@ -688,7 +688,7 @@ Now go write some clean code, plant some documentation notes, and for the love o
 - `apps/web/wrangler.toml` - Cloudflare configuration (D1, R2, Vectorize bindings)
 
 ### External Resources
-- [@zefish/standard](https://github.com/zefish/standard) - CSS framework documentation
+- [@stnd/build](https://github.com/zefish/standard) - CSS framework documentation
 - [Astro Docs](https://docs.astro.build/) - Static site generator
 - [Svelte 5 Docs](https://svelte.dev/docs/svelte/overview) - Runes mode
 - [Cloudflare Workers](https://developers.cloudflare.com/workers/) - Edge compute

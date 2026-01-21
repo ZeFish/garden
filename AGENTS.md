@@ -32,7 +32,7 @@ Standard Garden is a **utility**, not a platform. Like WeTransfer for files or P
 
 ## 🎨 Built on Standard Framework
 
-Standard Garden is powered by **[@zefish/standard](apps/standard/README.md)** v0.18.68—a comprehensive content framework that brings 500 years of typographic tradition to the modern web.
+Standard Garden is powered by **[@stnd/build](apps/standard/README.md)** v0.18.68—a comprehensive content framework that brings 500 years of typographic tradition to the modern web.
 
 ### What Standard Framework Provides
 
@@ -49,7 +49,7 @@ Standard Garden is powered by **[@zefish/standard](apps/standard/README.md)** v0
 import { 
   slugify, getExcerpt, formatDate, 
   timeAgo, getReadingTime, extractImageUrls 
-} from '@zefish/standard/utils'
+} from '@stnd/build/utils'
 ```
 
 **Bidirectional Backlinks**:
@@ -388,18 +388,18 @@ import {
   
   // Data
   deepMerge, splitText, filterData
-} from '@zefish/standard/utils'
+} from '@stnd/build/utils'
 ```
 
 ### Available Components
 
 ```astro
 ---
-import Menu from '@zefish/standard/components/Menu'
-import Backlinks from '@zefish/standard/components/Backlinks'
-import ReadingTime from '@zefish/standard/components/ReadingTime'
-import Base from '@zefish/standard/layouts/Base'
-import Meta from '@zefish/standard/layouts/Meta'
+import Menu from '@stnd/build/components/Menu'
+import Backlinks from '@stnd/build/components/Backlinks'
+import ReadingTime from '@stnd/build/components/ReadingTime'
+import Base from '@stnd/build/layouts/Base'
+import Meta from '@stnd/build/layouts/Meta'
 ---
 ```
 
@@ -415,7 +415,7 @@ Automatically configured by Standard integration:
 ### Logger System
 
 ```javascript
-import logger from '@zefish/standard/logger'
+import logger from '@stnd/build/logger'
 const log = logger({ scope: 'Garden', verbose: true })
 
 log.info('Planting new note', { slug })
@@ -458,7 +458,7 @@ We implemented [feature] using Standard Framework's [utility].
 
 ## Code Examples
 \`\`\`javascript
-import { slugify, getExcerpt } from '@zefish/standard/utils'
+import { slugify, getExcerpt } from '@stnd/build/utils'
 // Show actual implementation
 \`\`\`
 
@@ -476,7 +476,7 @@ import { slugify, getExcerpt } from '@zefish/standard/utils'
 
 1. **Respect the Metaphors**: Do not create a `utils` folder. Put it in the `shed`. Do not call it a `Repository`, call it `Mycelium` or `Garden`.
 
-2. **Use Standard Framework**: Before writing custom utilities, check if Standard provides it. Import from `@zefish/standard/utils` first.
+2. **Use Standard Framework**: Before writing custom utilities, check if Standard provides it. Import from `@stnd/build/utils` first.
 
 3. **Write Svelte 5 Runes**: Use `$state`, `$derived`, `$effect`. No legacy Svelte.
 
@@ -493,8 +493,8 @@ import { slugify, getExcerpt } from '@zefish/standard/utils'
 ```javascript
 // apps/web/src/pages/api/notes/[slug].js
 import Root from '../../../garden/Root';
-import { slugify, getExcerpt } from '@zefish/standard/utils';
-import logger from '@zefish/standard/logger';
+import { slugify, getExcerpt } from '@stnd/build/utils';
+import logger from '@stnd/build/logger';
 
 const log = logger({ scope: 'API' });
 
@@ -535,7 +535,7 @@ import {
   formatDate,
   timeAgo,
   getReadingTime 
-} from '@zefish/standard/utils';
+} from '@stnd/build/utils';
 
 // Process a note
 const slug = slugify(title);                          // "my-note"
@@ -549,9 +549,9 @@ const time = getReadingTime(content);                 // "5 minutes"
 
 ```astro
 ---
-import Base from '@zefish/standard/layouts/Base'
-import Backlinks from '@zefish/standard/components/Backlinks'
-import ReadingTime from '@zefish/standard/components/ReadingTime'
+import Base from '@stnd/build/layouts/Base'
+import Backlinks from '@stnd/build/components/Backlinks'
+import ReadingTime from '@stnd/build/components/ReadingTime'
 
 const { content } = Astro.props;
 ---
