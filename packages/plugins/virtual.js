@@ -61,18 +61,21 @@ export function generateUiModule(uiExtensions) {
     let counter = 0;
     Object.entries(uiExtensions || {}).forEach(([zone, entries]) => {
         entries.forEach((entry) => {
-            const componentName = entry.component
+            const hasComponent = entry.component && entry.component.trim().length > 0;
+            const hasAction = entry.action && entry.action.trim().length > 0;
+
+            const componentName = hasComponent
                 ? `__ui_component_${counter}`
                 : "undefined";
-            const actionName = entry.action
+            const actionName = hasAction
                 ? `__ui_action_${counter}`
                 : "undefined";
 
-            if (entry.component) {
+            if (hasComponent) {
                 importStatements += `import ${componentName} from ${JSON.stringify(entry.component)};\n`;
             }
 
-            if (entry.action) {
+            if (hasAction) {
                 importStatements += `import ${actionName} from ${JSON.stringify(entry.action)};\n`;
             }
 
@@ -104,17 +107,11 @@ export function generateActionsModule(actionsExtensions) {
     let body = "export const actions = {};\n";
     // Aggregate all actions from plugins
     (actionsExtensions || []).forEach((entry, index) => {
-        const importName = `__act_${index}`;
-        importStatements += `import * as ${importName} from ${JSON.stringify(entry.entrypoint)};\n`;
-        // We assume the module exports either default object or named exports
-        // We'll wrap them in a namespace keyed by pluginId to avoid collisions, or merge?
-        // "plugin system support all of them" implies treating them as first-class actions.
-        // However, Astro actions are a single object tree.
-        // Best practice: actions.pluginId.actionName or merge if user desires.
-        // Let's go with merging top-level keys, but maybe suffix/prefix is safer?
-        // User request is generic, so let's provide a list of action modules to spread.
-        // Actually, let's export an object mapping pluginId -> actionModule
-        body += `actions[${JSON.stringify(entry.pluginId)}] = ${importName}.default || ${importName};\n`;
+        if (entry.entrypoint && entry.entrypoint.trim().length > 0) {
+            const importName = `__act_${index}`;
+            importStatements += `import * as ${importName} from ${JSON.stringify(entry.entrypoint)};\n`;
+            body += `actions[${JSON.stringify(entry.pluginId)}] = ${importName}.default || ${importName};\n`;
+        }
     });
     return importStatements + "\n" + body;
 }
@@ -141,12 +138,11 @@ export function generateHooksModule(customHooks) {
     Object.entries(hooksMap).forEach(([hookName, listeners]) => {
         body += `hooks[${JSON.stringify(hookName)}] = [];\n`;
         listeners.forEach((listener) => {
-            const importName = `__hook_handler_${hookIndex++}`;
-            importStatements += `import ${importName} from ${JSON.stringify(listener.entrypoint)};\n`;
-
-            // Register handler
-            // We assume default export is the handler function
-            body += `hooks[${JSON.stringify(hookName)}].push(${importName});\n`;
+            if (listener.entrypoint && listener.entrypoint.trim().length > 0) {
+                const importName = `__hook_handler_${hookIndex++}`;
+                importStatements += `import ${importName} from ${JSON.stringify(listener.entrypoint)};\n`;
+                body += `hooks[${JSON.stringify(hookName)}].push(${importName});\n`;
+            }
         });
     });
 
