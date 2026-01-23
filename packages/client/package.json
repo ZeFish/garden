@@ -1,0 +1,13 @@
+{
+  "name": "@stnd/client",
+  "version": "0.1.0",
+  "type": "module",
+  "exports": {
+    "./*": "./*"
+  },
+  "dependencies": {
+    "@stnd/log": "workspace:*",
+    "@stnd/utils": "workspace:*",
+    "@iconify/svelte": "^5.1.0"
+  }
+}

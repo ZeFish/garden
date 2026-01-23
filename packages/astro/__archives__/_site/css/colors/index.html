@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html class="rhythm" lang="en" data-standard-version="0.18.31" data-theme="newspaper">
+
+
+  <head>
+      
+      <title>Standard Framework</title>
+    </head>
+<link rel="stylesheet" href="/assets/fonts/inter/index.css">
+    <link rel="stylesheet" href="/assets/fonts/instrument-sans/index.css">
+    <link rel="stylesheet" href="/assets/fonts/instrument-serif/index.css">
+    <link rel="stylesheet" href="/assets/fonts/fraunces/index.css">
+    <link rel="stylesheet" href="/assets/fonts/ibm-plex-mono/index.css">
+    <link rel="stylesheet" href="/assets/fonts/newsreader/index.css">
+<link rel="stylesheet" href="/assets/standard/standard.bundle.css?v=1764877545956">
+    <script src="/assets/standard/standard.bundle.full.js?v=1764877545956" type="module"></script><script src="/assets/standard/standard.lab.js?v=1764877545956"></script>
+
+    <body hx-boost="true" hx-ext="preload" preload="mouseover" hx-target="body" hx-swap="innerHTML scroll:window:top">
+
+
+      <a href="#main" class="skip-link" preload>Skip to content</a>
+
+
+  		<header class="flex font-interface" style="justify-content: space-between; max-width: 100%;">
+  			<p>
+  				<a href="/" style="text-decoration: none;" preload>Standard Framework</a>
+  			</p>
+<nav class="menu horizontal" aria-label="Navigation"><ul><li class=""><a class="" href="/docs/" preload>Docs</a></li><li class=""><a class="" href="/getting-started/" preload>Getting Started</a></li><li class=""><a class="" href="/cheat-sheet/" preload>Cheat Sheet</a></li></ul></nav>   		</header>
+
+
+     	<main class="prose">
+        <h1>Color System</h1>
+<p>A&nbsp;semantic color system with automatic light/dark theme support that respects user preferences and&nbsp;guarantees WCAG AA&nbsp;accessibility.</p>
+<h2>Quick Navigation</h2>
+<ul>
+<li><strong><a href="/css/typography/" preload>Typography System</a></strong> – Font scales, sizes, and&nbsp;weights</li>
+<li><strong><a href="/css/grid/" preload>Grid System</a></strong> – Flexible layouts and&nbsp;responsive&nbsp;columns</li>
+<li><strong><a href="/css/spacing/" preload>Spacing &amp; Rhythm</a></strong> – Vertical rhythm and&nbsp;spacing&nbsp;utilities</li>
+<li><strong><a href="/css/prose/" preload>Prose System</a></strong> – Readable article&nbsp;layouts</li>
+<li><strong><a href="/css/utilities/" preload>Utilities</a></strong> – Helper classes for&nbsp;common&nbsp;patterns</li>
+</ul>
+<h2>Color Variables</h2>
+<p>All colors are&nbsp;CSS variables you can&nbsp;customize:</p>
+<pre class="language-css"><code class="language-css"><span class="token selector">:root</span> <span class="token punctuation">{</span>
+  <span class="token comment">/* Semantic colors */</span>
+  <span class="token property">--color-background</span><span class="token punctuation">:</span> #ffffff<span class="token punctuation">;</span>      <span class="token comment">/* Page background */</span>
+  <span class="token property">--color-foreground</span><span class="token punctuation">:</span> #000000<span class="token punctuation">;</span>      <span class="token comment">/* Text color */</span>
+  <span class="token property">--color-accent</span><span class="token punctuation">:</span> #0066cc<span class="token punctuation">;</span>          <span class="token comment">/* Primary action/emphasis */</span>
+  <span class="token property">--color-success</span><span class="token punctuation">:</span> #2d5016<span class="token punctuation">;</span>         <span class="token comment">/* Success states */</span>
+  <span class="token property">--color-warning</span><span class="token punctuation">:</span> #7f6d12<span class="token punctuation">;</span>         <span class="token comment">/* Warnings */</span>
+  <span class="token property">--color-error</span><span class="token punctuation">:</span> #9d1c1c<span class="token punctuation">;</span>           <span class="token comment">/* Errors */</span>
+  <span class="token property">--color-info</span><span class="token punctuation">:</span> #2d3748<span class="token punctuation">;</span>            <span class="token comment">/* Information */</span>
+<span class="token punctuation">}</span>
+
+<span class="token atrule"><span class="token rule">@media</span> <span class="token punctuation">(</span><span class="token property">prefers-color-scheme</span><span class="token punctuation">:</span> dark<span class="token punctuation">)</span></span> <span class="token punctuation">{</span>
+  <span class="token selector">:root</span> <span class="token punctuation">{</span>
+    <span class="token property">--color-background</span><span class="token punctuation">:</span> #0a0a0a<span class="token punctuation">;</span>
+    <span class="token property">--color-foreground</span><span class="token punctuation">:</span> #ffffff<span class="token punctuation">;</span>
+    <span class="token property">--color-accent</span><span class="token punctuation">:</span> #4da6ff<span class="token punctuation">;</span>
+    <span class="token comment">/* ... etc */</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span></code></pre>
+<p>See the&nbsp;full <a href="/docs/color-system/" preload>Color System API Reference</a>.</p>
+<h2>Using Colors</h2>
+<h3>Background &amp; Text</h3>
+<pre class="language-html"><code class="language-html"><span class="token comment">&lt;!-- Automatically themed --&gt;</span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>bg-background text-foreground<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>h1</span><span class="token punctuation">&gt;</span></span>This adapts to light/dark mode<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>h1</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>p</span><span class="token punctuation">&gt;</span></span>Content automatically readable<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>p</span><span class="token punctuation">&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span></code></pre>
+<h3>Semantic Colors</h3>
+<pre class="language-html"><code class="language-html"><span class="token comment">&lt;!-- Success state --&gt;</span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>bg-success text-white<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>p</span><span class="token punctuation">&gt;</span></span>✓ Operation completed successfully<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>p</span><span class="token punctuation">&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
+
+<span class="token comment">&lt;!-- Warning state --&gt;</span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>bg-warning text-foreground<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>p</span><span class="token punctuation">&gt;</span></span>⚠ Please review before continuing<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>p</span><span class="token punctuation">&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
+
+<span class="token comment">&lt;!-- Error state --&gt;</span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>bg-error text-white<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>p</span><span class="token punctuation">&gt;</span></span>✗ An error occurred<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>p</span><span class="token punctuation">&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
+
+<span class="token comment">&lt;!-- Info state --&gt;</span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>bg-info text-white<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>p</span><span class="token punctuation">&gt;</span></span>ℹ Additional information<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>p</span><span class="token punctuation">&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span></code></pre>
+<h3>Accent Color</h3>
+<p>The&nbsp;primary accent color for&nbsp;buttons, links, and&nbsp;emphasis:</p>
+<pre class="language-html"><code class="language-html"><span class="token comment">&lt;!-- Accent button --&gt;</span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>button</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>btn-primary<span class="token punctuation">"</span></span> <span class="token special-attr"><span class="token attr-name">style</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span><span class="token value css language-css"><span class="token property">background-color</span><span class="token punctuation">:</span> <span class="token function">var</span><span class="token punctuation">(</span>--color-accent<span class="token punctuation">)</span><span class="token punctuation">;</span></span><span class="token punctuation">"</span></span></span><span class="token punctuation">&gt;</span></span>
+  Primary Action
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>button</span><span class="token punctuation">&gt;</span></span>
+
+<span class="token comment">&lt;!-- Accent link --&gt;</span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>a</span> <span class="token attr-name">href</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>#<span class="token punctuation">"</span></span> <span class="token special-attr"><span class="token attr-name">style</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span><span class="token value css language-css"><span class="token property">color</span><span class="token punctuation">:</span> <span class="token function">var</span><span class="token punctuation">(</span>--color-accent<span class="token punctuation">)</span><span class="token punctuation">;</span></span><span class="token punctuation">"</span></span></span><span class="token punctuation">&gt;</span></span>Important link<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>a</span><span class="token punctuation">&gt;</span></span>
+
+<span class="token comment">&lt;!-- Accent emphasis --&gt;</span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>span</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>text-accent<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>Highlighted text<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>span</span><span class="token punctuation">&gt;</span></span></code></pre>
+<h2>Light Theme</h2>
+<p><strong>Light mode</strong> provides excellent readability in&nbsp;bright&nbsp;environments:</p>
+<pre><code>Background:  White (#ffffff)
+Text:        Dark gray/black (#1a1a1a)
+Accent:      Bright blue (#0066cc)
+Success:     Dark green (#2d5016)
+Warning:     Dark gold (#7f6d12)
+Error:       Dark red (#9d1c1c)
+Info:        Dark blue (#2d3748)
+</code></pre>
+<h3>Usage</h3>
+<pre class="language-html"><code class="language-html"><span class="token comment">&lt;!-- Light theme automatically applies --&gt;</span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>body</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>header</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>bg-background text-foreground<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>h1</span><span class="token punctuation">&gt;</span></span>Light Theme<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>h1</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>header</span><span class="token punctuation">&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>body</span><span class="token punctuation">&gt;</span></span></code></pre>
+<p>Trigger in&nbsp;CSS:</p>
+<pre class="language-css"><code class="language-css"><span class="token atrule"><span class="token rule">@media</span> <span class="token punctuation">(</span><span class="token property">prefers-color-scheme</span><span class="token punctuation">:</span> light<span class="token punctuation">)</span></span> <span class="token punctuation">{</span>
+  <span class="token selector">:root</span> <span class="token punctuation">{</span>
+    <span class="token comment">/* Light theme colors */</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span></code></pre>
+<h2>Dark Theme</h2>
+<p><strong>Dark mode</strong> reduces eye strain in&nbsp;low-light&nbsp;environments:</p>
+<pre><code>Background:  Black (#0a0a0a)
+Text:        White (#ffffff)
+Accent:      Light blue (#4da6ff)
+Success:     Light green (#52b788)
+Warning:     Light gold (#f9c74f)
+Error:       Light red (#f94144)
+Info:        Light blue (#90e0ef)
+</code></pre>
+<h3>Usage</h3>
+<pre class="language-html"><code class="language-html"><span class="token comment">&lt;!-- Dark theme automatically applies based on system preference --&gt;</span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>body</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>header</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>bg-background text-foreground<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>h1</span><span class="token punctuation">&gt;</span></span>Dark Theme (if system prefers it)<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>h1</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>header</span><span class="token punctuation">&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>body</span><span class="token punctuation">&gt;</span></span></code></pre>
+<h2>Accessibility</h2>
+<p>All color combinations meet <strong>WCAG AA contrast requirements</strong>:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Combination</th>
+<th>Contrast&nbsp;Ratio</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Background +&nbsp;Foreground</td>
+<td>11.5:1</td>
+<td>AAA&nbsp;✓</td>
+</tr>
+<tr>
+<td>Background +&nbsp;Accent</td>
+<td>8.2:1</td>
+<td>AAA&nbsp;✓</td>
+</tr>
+<tr>
+<td>Accent + White&nbsp;text</td>
+<td>5.2:1</td>
+<td>AA&nbsp;✓</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Testing Contrast</h3>
+<p>Never rely on&nbsp;color&nbsp;alone:</p>
+<pre class="language-html"><code class="language-html"><span class="token comment">&lt;!-- ✓ Good - color + icon --&gt;</span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>span</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>text-success<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>✓ Success<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>span</span><span class="token punctuation">&gt;</span></span>
+
+<span class="token comment">&lt;!-- ✗ Bad - color only --&gt;</span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>span</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>text-success<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>Processing<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>span</span><span class="token punctuation">&gt;</span></span>
+
+<span class="token comment">&lt;!-- ✓ Better - color + text --&gt;</span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>span</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>text-success<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>✓ Processing complete<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>span</span><span class="token punctuation">&gt;</span></span></code></pre>
+<h2>Color Classes</h2>
+<h3>Text Colors</h3>
+<pre class="language-html"><code class="language-html"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>p</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>text-foreground<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>Default text color<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>p</span><span class="token punctuation">&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>p</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>text-accent<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>Accent colored text<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>p</span><span class="token punctuation">&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>p</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>text-success<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>Success message<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>p</span><span class="token punctuation">&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>p</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>text-warning<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>Warning message<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>p</span><span class="token punctuation">&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>p</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>text-error<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>Error message<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>p</span><span class="token punctuation">&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>p</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>text-info<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>Info message<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>p</span><span class="token punctuation">&gt;</span></span></code></pre>
+<h3>Background Colors</h3>
+<pre class="language-html"><code class="language-html"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>bg-background<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>Background color<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>bg-accent text-white<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>Accent background<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>bg-success text-white<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>Success background<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>bg-warning<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>Warning background<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>bg-error text-white<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>Error background<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>bg-info text-white<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>Info background<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span></code></pre>
+<h2>Alerts &amp; Messages</h2>
+<h3>Success Alert</h3>
+<pre class="language-html"><code class="language-html"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>bg-success text-white p-4 rounded<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>h3</span><span class="token punctuation">&gt;</span></span>Success!<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>h3</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>p</span><span class="token punctuation">&gt;</span></span>Your changes have been saved.<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>p</span><span class="token punctuation">&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span></code></pre>
+<h3>Warning Alert</h3>
+<pre class="language-html"><code class="language-html"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>bg-warning text-foreground p-4 rounded<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>h3</span><span class="token punctuation">&gt;</span></span>Warning<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>h3</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>p</span><span class="token punctuation">&gt;</span></span>Please review this information carefully.<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>p</span><span class="token punctuation">&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span></code></pre>
+<h3>Error Alert</h3>
+<pre class="language-html"><code class="language-html"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>bg-error text-white p-4 rounded<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>h3</span><span class="token punctuation">&gt;</span></span>Error<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>h3</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>p</span><span class="token punctuation">&gt;</span></span>Something went wrong. Please try again.<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>p</span><span class="token punctuation">&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span></code></pre>
+<h3>Info Alert</h3>
+<pre class="language-html"><code class="language-html"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>bg-info text-white p-4 rounded<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>h3</span><span class="token punctuation">&gt;</span></span>Information<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>h3</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>p</span><span class="token punctuation">&gt;</span></span>Here's some helpful information.<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>p</span><span class="token punctuation">&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span></code></pre>
+<h2>Customization</h2>
+<p>Override colors for&nbsp;your&nbsp;brand:</p>
+<pre class="language-css"><code class="language-css"><span class="token selector">:root</span> <span class="token punctuation">{</span>
+  <span class="token comment">/* Light theme */</span>
+  <span class="token property">--color-accent</span><span class="token punctuation">:</span> #ff6b35<span class="token punctuation">;</span>          <span class="token comment">/* Your brand orange */</span>
+  <span class="token property">--color-success</span><span class="token punctuation">:</span> #1d7874<span class="token punctuation">;</span>         <span class="token comment">/* Your brand teal */</span>
+  <span class="token property">--color-warning</span><span class="token punctuation">:</span> #d4a574<span class="token punctuation">;</span>         <span class="token comment">/* Your brand tan */</span>
+<span class="token punctuation">}</span>
+
+<span class="token atrule"><span class="token rule">@media</span> <span class="token punctuation">(</span><span class="token property">prefers-color-scheme</span><span class="token punctuation">:</span> dark<span class="token punctuation">)</span></span> <span class="token punctuation">{</span>
+  <span class="token selector">:root</span> <span class="token punctuation">{</span>
+    <span class="token comment">/* Dark theme adjustments */</span>
+    <span class="token property">--color-accent</span><span class="token punctuation">:</span> #ff8c42<span class="token punctuation">;</span>
+    <span class="token property">--color-success</span><span class="token punctuation">:</span> #52b788<span class="token punctuation">;</span>
+    <span class="token property">--color-warning</span><span class="token punctuation">:</span> #f9c74f<span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span></code></pre>
+<h3>Per-Element Customization</h3>
+<pre class="language-html"><code class="language-html"><span class="token comment">&lt;!-- Override for specific element --&gt;</span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token special-attr"><span class="token attr-name">style</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span><span class="token value css language-css"><span class="token property">--color-accent</span><span class="token punctuation">:</span> #ff6b35<span class="token punctuation">;</span></span><span class="token punctuation">"</span></span></span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>button</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>btn-primary<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>Custom color<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>button</span><span class="token punctuation">&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span></code></pre>
+<h2>Gradient Background Example</h2>
+<pre class="language-html"><code class="language-html"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token special-attr"><span class="token attr-name">style</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>
+  background: linear-gradient(
+    135deg,
+    var(--color-background),
+    var(--color-accent)
+  );
+<span class="token punctuation">"</span></span></span><span class="token punctuation">&gt;</span></span>
+  Gradient using theme colors
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span></code></pre>
+<h2>Common Patterns</h2>
+<h3>Card with Accent Border</h3>
+<pre class="language-html"><code class="language-html"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>card<span class="token punctuation">"</span></span> <span class="token special-attr"><span class="token attr-name">style</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span><span class="token value css language-css"><span class="token property">border-left</span><span class="token punctuation">:</span> 4px solid <span class="token function">var</span><span class="token punctuation">(</span>--color-accent<span class="token punctuation">)</span><span class="token punctuation">;</span></span><span class="token punctuation">"</span></span></span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>h3</span><span class="token punctuation">&gt;</span></span>Card Title<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>h3</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>p</span><span class="token punctuation">&gt;</span></span>Card content with accent border<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>p</span><span class="token punctuation">&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span></code></pre>
+<h3>Status Indicator</h3>
+<pre class="language-html"><code class="language-html"><span class="token comment">&lt;!-- Success --&gt;</span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>span</span> <span class="token special-attr"><span class="token attr-name">style</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>
+  width: 12px;
+  height: 12px;
+  background-color: var(--color-success);
+  border-radius: 50%;
+<span class="token punctuation">"</span></span></span><span class="token punctuation">&gt;</span></span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>span</span><span class="token punctuation">&gt;</span></span>
+
+<span class="token comment">&lt;!-- Error --&gt;</span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>span</span> <span class="token special-attr"><span class="token attr-name">style</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>
+  width: 12px;
+  height: 12px;
+  background-color: var(--color-error);
+  border-radius: 50%;
+<span class="token punctuation">"</span></span></span><span class="token punctuation">&gt;</span></span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>span</span><span class="token punctuation">&gt;</span></span></code></pre>
+<h3>Button Variants</h3>
+<pre class="language-html"><code class="language-html"><span class="token comment">&lt;!-- Primary (accent) --&gt;</span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>button</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>btn<span class="token punctuation">"</span></span> <span class="token special-attr"><span class="token attr-name">style</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span><span class="token value css language-css"><span class="token property">background-color</span><span class="token punctuation">:</span> <span class="token function">var</span><span class="token punctuation">(</span>--color-accent<span class="token punctuation">)</span><span class="token punctuation">;</span></span><span class="token punctuation">"</span></span></span><span class="token punctuation">&gt;</span></span>
+  Primary
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>button</span><span class="token punctuation">&gt;</span></span>
+
+<span class="token comment">&lt;!-- Success --&gt;</span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>button</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>btn<span class="token punctuation">"</span></span> <span class="token special-attr"><span class="token attr-name">style</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span><span class="token value css language-css"><span class="token property">background-color</span><span class="token punctuation">:</span> <span class="token function">var</span><span class="token punctuation">(</span>--color-success<span class="token punctuation">)</span><span class="token punctuation">;</span></span><span class="token punctuation">"</span></span></span><span class="token punctuation">&gt;</span></span>
+  Success
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>button</span><span class="token punctuation">&gt;</span></span>
+
+<span class="token comment">&lt;!-- Danger/Error --&gt;</span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>button</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>btn<span class="token punctuation">"</span></span> <span class="token special-attr"><span class="token attr-name">style</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span><span class="token value css language-css"><span class="token property">background-color</span><span class="token punctuation">:</span> <span class="token function">var</span><span class="token punctuation">(</span>--color-error<span class="token punctuation">)</span><span class="token punctuation">;</span></span><span class="token punctuation">"</span></span></span><span class="token punctuation">&gt;</span></span>
+  Delete
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>button</span><span class="token punctuation">&gt;</span></span></code></pre>
+<h2>Dark Mode Browser Support</h2>
+<p>Automatically works&nbsp;in:</p>
+<ul>
+<li>macOS 10.14+ (Dark&nbsp;Mode)</li>
+<li>iOS 13+ (Dark&nbsp;Mode)</li>
+<li>Android 10+ (Dark&nbsp;Theme)</li>
+<li>Windows 10+ (Dark&nbsp;Theme)</li>
+<li>Most modern&nbsp;browsers</li>
+</ul>
+<h3>Manual Testing</h3>
+<p><strong>Chrome/Edge&nbsp;DevTools:</strong></p>
+<ol>
+<li>Open DevTools&nbsp;(F12)</li>
+<li>Cmd+Shift+P (or&nbsp;Ctrl+Shift+P)</li>
+<li>Type&nbsp;“Rendering”</li>
+<li>Select&nbsp;“Rendering”</li>
+<li>Find “Emulate CSS media feature&nbsp;prefers-color-scheme”</li>
+<li>Toggle between&nbsp;light/dark</li>
+</ol>
+<h2>Best Practices</h2>
+<h3>✓ Do</h3>
+<ul>
+<li>Use semantic colors (success, warning,&nbsp;error)</li>
+<li>Test both light and&nbsp;dark&nbsp;themes</li>
+<li>Ensure sufficient&nbsp;contrast</li>
+<li>Combine color with&nbsp;text/icons</li>
+<li>Respect user system&nbsp;preferences</li>
+<li>Customize within your brand&nbsp;guidelines</li>
+</ul>
+<h3>✗ Don’t</h3>
+<ul>
+<li>Use color alone to&nbsp;convey&nbsp;information</li>
+<li>Violate WCAG AA contrast&nbsp;requirements</li>
+<li>Hardcode colors (use CSS variables&nbsp;instead)</li>
+<li>Ignore dark mode&nbsp;compatibility</li>
+<li>Over-saturate&nbsp;colors</li>
+</ul>
+<h2>Learn More</h2>
+<ul>
+<li><strong><a href="/docs/color-system/" preload>API Reference</a></strong> – Complete SCSS&nbsp;documentation</li>
+<li><strong><a href="/css/accessibility/" preload>Accessibility</a></strong> – Color accessibility&nbsp;guidelines</li>
+<li><strong><a href="/css/typography/" preload>Typography</a></strong> – Text colors and&nbsp;contrast</li>
+<li><strong><a href="/css/buttons/" preload>Components</a></strong> – Colored&nbsp;components</li>
+</ul>
+<p>Color is&nbsp;semantics, not decoration. <a href="/css/grid/" preload>Master the&nbsp;grid&nbsp;system</a></p>
+
+      </main>
+
+
+      <hr>
+			<footer class="smaller font-interface">
+				<p>©  Francis Fontaine · <a href="/" preload>Standard Framework</a> · <a href="https://github.com/ZeFish/Standard/blob/main/LICENSE" class="external-link" rel="noopener noreferrer" target="_blank" hx-disable>MIT License</a> · 0.18.31</p>
+			</footer>
+
+
+	</body>
+</html>

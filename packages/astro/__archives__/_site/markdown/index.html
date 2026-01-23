@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html class="rhythm" lang="en" data-standard-version="0.18.31" data-theme="newspaper">
+
+
+  <head>
+      
+      <title>Standard Framework</title>
+    </head>
+<link rel="stylesheet" href="/assets/fonts/inter/index.css">
+    <link rel="stylesheet" href="/assets/fonts/instrument-sans/index.css">
+    <link rel="stylesheet" href="/assets/fonts/instrument-serif/index.css">
+    <link rel="stylesheet" href="/assets/fonts/fraunces/index.css">
+    <link rel="stylesheet" href="/assets/fonts/ibm-plex-mono/index.css">
+    <link rel="stylesheet" href="/assets/fonts/newsreader/index.css">
+<link rel="stylesheet" href="/assets/standard/standard.bundle.css?v=1764877545956">
+    <script src="/assets/standard/standard.bundle.full.js?v=1764877545956" type="module"></script><script src="/assets/standard/standard.lab.js?v=1764877545956"></script>
+
+    <body hx-boost="true" hx-ext="preload" preload="mouseover" hx-target="body" hx-swap="innerHTML scroll:window:top">
+
+
+      <a href="#main" class="skip-link" preload>Skip to content</a>
+
+
+  		<header class="flex font-interface" style="justify-content: space-between; max-width: 100%;">
+  			<p>
+  				<a href="/" style="text-decoration: none;" preload>Standard Framework</a>
+  			</p>
+<nav class="menu horizontal" aria-label="Navigation"><ul><li class=""><a class="" href="/docs/" preload>Docs</a></li><li class=""><a class="" href="/getting-started/" preload>Getting Started</a></li><li class=""><a class="" href="/cheat-sheet/" preload>Cheat Sheet</a></li></ul></nav>   		</header>
+
+
+     	<main class="prose">
+        <h1>Markdown Basics</h1>
+<p><strong>Lorem Ipsum</strong> is&nbsp;simply dummy text of&nbsp;the&nbsp;printing and&nbsp;typesetting industry. Lorem Ipsum has&nbsp;been the&nbsp;industry’s standard dummy text ever since the&nbsp;1500s, when an&nbsp;unknown printer took a&nbsp;[[Lens/metah.nomis|Internal Link]] of&nbsp;type and&nbsp;scrambled it&nbsp;to&nbsp;make a&nbsp;type specimen book. It&nbsp;has&nbsp;survived not only five centuries, but&nbsp;<em>also the&nbsp;leap into</em> electronic <a href="https://www.francisfontaine.com/" class="external-link" rel="noopener noreferrer" target="_blank" hx-disable>External&nbsp;Link</a></p>
+<p><img src="https://picsum.photos/400/300?random=1" alt="img Test"><br>
+<img src="https://picsum.photos/400/300?random=2" alt="img Test"></p>
+<p>Donec ac orci scelerisque, posuere nisl nec, rutrum tortor. Ut auctor felis id ullamcorper mollis. Aenean et fermentum&nbsp;nisl.</p>
+<p>Mauris quis accumsan orci, ac iaculis augue. Pellentesque mollis erat neque, vitae pulvinar turpis rutrum at. Phasellus feugiat, justo id varius posuere, dui metus egestas lacus, eu consectetur tellus sem non ante. Suspendisse et convallis eros, quis varius leo. Donec volutpat faucibus&nbsp;tempus.</p>
+<p><a href="/" preload>Index</a><br>
+<a href="/example/" preload>Example</a></p>
+<p>Learn how to&nbsp;apply basic formatting to&nbsp;your Obsidian notes, using <a href="https://daringfireball.net/projects/markdown/" class="external-link" rel="noopener noreferrer" target="_blank" hx-disable>Markdown</a>. Import this as a&nbsp;note into your Obsidian Vault to&nbsp;view it&nbsp;and&nbsp;to&nbsp;test new themes. Certain community plugins are&nbsp;required for&nbsp;a&nbsp;few&nbsp;features.</p>
+<h2>Basic Formatting Syntax</h2>
+<h3>Paragraphs</h3>
+<p>To&nbsp;create paragraphs, use a&nbsp;blank line to&nbsp;separate one or&nbsp;more lines of&nbsp;text.</p>
+<pre><code>This is a paragraph.
+
+This is another paragraph.
+</code></pre>
+<p>Multiple blank&nbsp;spaces</p>
+<p>Multiple adjacent blank spaces in&nbsp;and&nbsp;between paragraphs collapse to&nbsp;a&nbsp;single space when displaying a&nbsp;note in&nbsp;<a href="https://help.obsidian.md/Editing+and+formatting/Editing+and+previewing+Markdown#Editor%20views" class="external-link" rel="noopener noreferrer" target="_blank" hx-disable>Reading view</a> and&nbsp;on&nbsp;<a href="https://help.obsidian.md/Obsidian+Publish/Introduction+to+Obsidian+Publish" class="external-link" rel="noopener noreferrer" target="_blank" hx-disable>Obsidian Publish</a>&nbsp;sites.</p>
+<pre class="language-md"><code class="language-md">Multiple          adjacent          spaces
+
+and multiple newlines between paragraphs.</code></pre>
+<blockquote>
+<p>Multiple adjacent&nbsp;spaces</p>
+<p>and&nbsp;multiple newlines between&nbsp;paragraphs.</p>
+</blockquote>
+<p>If&nbsp;you want to&nbsp;add multiple spaces, you can&nbsp;add <code>&amp;nbsp;</code> (blank space) and&nbsp;<code>&lt;br&gt;</code> (newline) to&nbsp;your&nbsp;note.</p>
+<pre class="language-md"><code class="language-md">Multiple<span class="token entity named-entity" title="&nbsp;">&amp;nbsp;</span><span class="token entity named-entity" title="&nbsp;">&amp;nbsp;</span><span class="token entity named-entity" title="&nbsp;">&amp;nbsp;</span><span class="token entity named-entity" title="&nbsp;">&amp;nbsp;</span><span class="token entity named-entity" title="&nbsp;">&amp;nbsp;</span><span class="token entity named-entity" title="&nbsp;">&amp;nbsp;</span><span class="token entity named-entity" title="&nbsp;">&amp;nbsp;</span><span class="token entity named-entity" title="&nbsp;">&amp;nbsp;</span><span class="token entity named-entity" title="&nbsp;">&amp;nbsp;</span><span class="token entity named-entity" title="&nbsp;">&amp;nbsp;</span><span class="token entity named-entity" title="&nbsp;">&amp;nbsp;</span>adjacent<span class="token entity named-entity" title="&nbsp;">&amp;nbsp;</span><span class="token entity named-entity" title="&nbsp;">&amp;nbsp;</span><span class="token entity named-entity" title="&nbsp;">&amp;nbsp;</span><span class="token entity named-entity" title="&nbsp;">&amp;nbsp;</span><span class="token entity named-entity" title="&nbsp;">&amp;nbsp;</span><span class="token entity named-entity" title="&nbsp;">&amp;nbsp;</span><span class="token entity named-entity" title="&nbsp;">&amp;nbsp;</span><span class="token entity named-entity" title="&nbsp;">&amp;nbsp;</span><span class="token entity named-entity" title="&nbsp;">&amp;nbsp;</span><span class="token entity named-entity" title="&nbsp;">&amp;nbsp;</span><span class="token entity named-entity" title="&nbsp;">&amp;nbsp;</span>spaces
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>br</span><span class="token punctuation">&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>br</span><span class="token punctuation">&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>br</span><span class="token punctuation">&gt;</span></span>
+and multiple newlines between paragraphs.</code></pre>
+<blockquote>
+<p>Multiple adjacent spaces<br>
+<br><br>
+<br><br>
+<br><br> and&nbsp;multiple newlines between&nbsp;paragraphs.</p>
+</blockquote>
+<h3>Headings</h3>
+<p>To&nbsp;create a&nbsp;heading, add up&nbsp;to&nbsp;six <code>#</code> symbols before your heading text. The&nbsp;number of&nbsp;<code>#</code> symbols determines the&nbsp;size of&nbsp;the&nbsp;heading.</p>
+<pre class="language-md"><code class="language-md"><span class="token title important"><span class="token punctuation">#</span> This is a heading 1</span>
+<span class="token title important"><span class="token punctuation">##</span> This is a heading 2</span>
+<span class="token title important"><span class="token punctuation">###</span> This is a heading 3</span>
+<span class="token title important"><span class="token punctuation">####</span> This is a heading 4</span>
+<span class="token title important"><span class="token punctuation">#####</span> This is a heading 5</span>
+<span class="token title important"><span class="token punctuation">######</span> This is a heading 6</span></code></pre>
+<h2>This iIs a&nbsp;heading 1</h2>
+<h3>This is&nbsp;a&nbsp;heading 2</h3>
+<h4>This is&nbsp;a&nbsp;heading 3</h4>
+<h5>This is&nbsp;a&nbsp;heading 4</h5>
+<h6>This is&nbsp;a&nbsp;heading 5</h6>
+<h6>This is&nbsp;a&nbsp;heading 6</h6>
+<h3>Styling text</h3>
+<p>| Style | Syntax | Example | Output |<br> ||—|—|——|<br> | Bold | <code>** **</code> or&nbsp;<code>__ __</code> | <code>**Bold text**</code> | <strong>Bold text</strong> |<br> | Italic | <code>* *</code> or&nbsp;<code>_ _</code> | <code>*Italic text*</code> | <em>Italic text</em> |<br> | Strikethrough | <code>~~ ~~</code> | <code>~~Striked out text~~</code> | <s>Striked out text</s> |<br> | Highlight | <code>&lt;mark&gt; &lt;/mark&gt;</code> | <code>&lt;mark&gt;Highlighted text&lt;/mark&gt;</code> | <mark>Highlighted text</mark> |<br> | Bold and&nbsp;nested italic | <code>** **</code> and&nbsp;<code>_ _</code> | <code>**Bold text and _nested italic_ text**</code> | <strong>Bold text and&nbsp;<em>nested italic</em> text</strong> |<br> | Bold and&nbsp;italic | <code>*** ***</code> or&nbsp;<code>___ ___</code> | <code>***Bold and italic text***</code> | <em><strong>Bold and&nbsp;italic text</strong></em>&nbsp;|</p>
+<h3>Quotes</h3>
+<p>You can&nbsp;quote text by&nbsp;adding a&nbsp;<code>&gt;</code> symbols before the&nbsp;text.</p>
+<pre class="language-md"><code class="language-md"><span class="token blockquote punctuation">&gt;</span> Human beings face ever more complex and urgent problems, and their effectiveness in dealing with these problems is a matter that is critical to the stability and continued progress of society.
+\- Doug Engelbart, 1961</code></pre>
+<blockquote>
+<p>Human beings face ever more complex and&nbsp;urgent problems, and&nbsp;their effectiveness in&nbsp;dealing with these problems is&nbsp;a&nbsp;matter that is&nbsp;critical to&nbsp;the&nbsp;stability and&nbsp;continued progress of&nbsp;society.<br> – Doug Engelbart,&nbsp;1961</p>
+</blockquote>
+
+<div class="callout" data-callout="info">
+<div class="callout-title">
+<div class="callout-title-icon">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-info"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>
+</div>
+<div class="callout-title-inner">Info</div>
+</div>
+<div class="callout-content"><p>You can&nbsp;turn your quote into a&nbsp;<a href="https://help.obsidian.md/Editing+and+formatting/Callouts" class="external-link" rel="noopener noreferrer" target="_blank" hx-disable>callout</a> by&nbsp;adding <code>[!info]</code> as the&nbsp;first line in&nbsp;a&nbsp;quote.</p>
+</div></div><h3>Code</h3>
+<p>You can&nbsp;format code both inline within a&nbsp;sentence, or&nbsp;in&nbsp;its own&nbsp;block.</p>
+<h4>Inline code</h4>
+<p>You can&nbsp;format code within a&nbsp;sentence using single&nbsp;backticks.</p>
+<pre class="language-md"><code class="language-md">Text inside <span class="token code-snippet code keyword">`backticks`</span> on a line will be formatted like code.</code></pre>
+<p>Text inside <code>backticks</code> on&nbsp;a&nbsp;line will&nbsp;be&nbsp;formatted like&nbsp;code.</p>
+<p>If&nbsp;you want to&nbsp;put backticks in&nbsp;an&nbsp;inline code block, surround it&nbsp;with double backticks like so: inline <code>code with a backtick ` inside</code>.</p>
+<h4>Code blocks</h4>
+<p>To&nbsp;format a&nbsp;block of&nbsp;code, surround the&nbsp;code with triple&nbsp;backticks.</p>
+<pre><code>```
+cd ~/Desktop
+```
+</code></pre>
+<pre class="language-md"><code class="language-md">cd ~/Desktop</code></pre>
+<p>You can&nbsp;also create a&nbsp;code block by&nbsp;indenting the&nbsp;text using <code>Tab</code> or&nbsp;4 blank&nbsp;spaces.</p>
+<pre class="language-md"><code class="language-md">    cd ~/Desktop</code></pre>
+<p>You can&nbsp;add syntax highlighting to&nbsp;a&nbsp;code block, by&nbsp;adding a&nbsp;language code after the&nbsp;first set of&nbsp;backticks.</p>
+<pre class="language-md"><code class="language-md"><span class="token code"><span class="token punctuation">```</span><span class="token code-language">js</span>
+<span class="token code-block language-js language-js"><span class="token keyword">function</span> <span class="token function">fancyAlert</span><span class="token punctuation">(</span><span class="token parameter">arg</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">if</span><span class="token punctuation">(</span>arg<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    $<span class="token punctuation">.</span><span class="token function">facebox</span><span class="token punctuation">(</span><span class="token punctuation">{</span><span class="token literal-property property">div</span><span class="token operator">:</span><span class="token string">'#foo'</span><span class="token punctuation">}</span><span class="token punctuation">)</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span></span>
+<span class="token punctuation">```</span></span></code></pre>
+<pre class="language-js"><code class="language-js"><span class="token keyword">function</span> <span class="token function">fancyAlert</span><span class="token punctuation">(</span><span class="token parameter">arg</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">if</span><span class="token punctuation">(</span>arg<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    $<span class="token punctuation">.</span><span class="token function">facebox</span><span class="token punctuation">(</span><span class="token punctuation">{</span><span class="token literal-property property">div</span><span class="token operator">:</span><span class="token string">'#foo'</span><span class="token punctuation">}</span><span class="token punctuation">)</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span></code></pre>
+<p>Obsidian uses Prism for&nbsp;syntax highlighting. For&nbsp;more information, refer to&nbsp;<a href="https://prismjs.com/#supported-languages" class="external-link" rel="noopener noreferrer" target="_blank" hx-disable>Supported languages</a>.</p>
+<p>Note</p>
+<p><a href="https://help.obsidian.md/Live+preview+update" class="external-link" rel="noopener noreferrer" target="_blank" hx-disable>Live Preview mode</a> doesn’t support PrismJS and&nbsp;may&nbsp;render syntax highlighting&nbsp;differently.</p>
+<h3>External links</h3>
+<p>If&nbsp;you want to&nbsp;link to&nbsp;an&nbsp;external URL, you can&nbsp;create an&nbsp;inline link by&nbsp;surrounding the&nbsp;link text in&nbsp;brackets (<code>[ ]</code>), and&nbsp;then the&nbsp;URL in&nbsp;parentheses (<code>( )</code>).</p>
+<pre class="language-md"><code class="language-md"><span class="token url">[<span class="token content">Obsidian Help</span>](<span class="token url">https://help.obsidian.md</span>)</span></code></pre>
+<p><a href="https://help.obsidian.md/" class="external-link" rel="noopener noreferrer" target="_blank" hx-disable>Obsidian&nbsp;Help</a></p>
+
+<div class="callout" data-callout="tip">
+<div class="callout-title">
+<div class="callout-title-icon">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-flame"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path></svg>
+</div>
+<div class="callout-title-inner">Tip</div>
+</div>
+<div class="callout-content"><p>If&nbsp;you want to&nbsp;link to&nbsp;a&nbsp;file inside your vault, consider using an&nbsp;<a href="https://help.obsidian.md/Linking+notes+and+files/Internal+links" class="external-link" rel="noopener noreferrer" target="_blank" hx-disable>internal link</a>&nbsp;instead.</p>
+</div></div><p>You can&nbsp;also create external links to&nbsp;files in&nbsp;other vaults, by&nbsp;linking to&nbsp;an&nbsp;<a href="https://help.obsidian.md/Concepts/Obsidian+URI" class="external-link" rel="noopener noreferrer" target="_blank" hx-disable>Obsidian URI</a>.</p>
+<pre class="language-md"><code class="language-md"><span class="token url">[<span class="token content">Note</span>](<span class="token url">obsidian://open?vault=MainVault&amp;file=Note.md</span>)</span></code></pre>
+<h4>Escape blank spaces in&nbsp;links</h4>
+<p>If&nbsp;your URL contains blank spaces, you need to&nbsp;escape them by&nbsp;replacing them with <code>%20</code>.</p>
+<pre class="language-md"><code class="language-md"><span class="token url">[<span class="token content">My Note</span>](<span class="token url">obsidian://open?vault=MainVault&amp;file=My%20Note.md</span>)</span></code></pre>
+<p>You can&nbsp;also escape the&nbsp;URL by&nbsp;wrapping it&nbsp;with angled brackets (<code>&lt; &gt;</code>).</p>
+<pre class="language-md"><code class="language-md">[My Note](&lt;obsidian://open?vault=MainVault&amp;file=My Note.md&gt;)</code></pre>
+<h3>External images</h3>
+<p>You can&nbsp;add images with external URLs, by&nbsp;adding a&nbsp;<code>!</code> symbol before an&nbsp;<a href="https://help.obsidian.md/Editing+and+formatting/Basic+formatting+syntax#External%20links" class="external-link" rel="noopener noreferrer" target="_blank" hx-disable>external link</a>.</p>
+<pre class="language-md"><code class="language-md">![[6ac7ee1176fe058dc7f642ea93ec9f0e_MD5.jpg]]</code></pre>
+<p>![[Archive/Chapitre 24/attachments/Markdown Guide/Markdown&nbsp;Guide_6ac7ee1176fe058dc7f642ea93ec9f0e_MD5.jpg]]</p>
+<p>You can&nbsp;change the&nbsp;image dimensions, by&nbsp;adding <code>|120x160</code> to&nbsp;the&nbsp;link destination, where 120 is&nbsp;the&nbsp;width and&nbsp;160 is&nbsp;the&nbsp;height.</p>
+<pre class="language-md"><code class="language-md">![[6ac7ee1176fe058dc7f642ea93ec9f0e_MD5.jpg]]</code></pre>
+<p>![[Markdown&nbsp;Guide_6ac7ee1176fe058dc7f642ea93ec9f0e_MD5.jpg|120x160]]</p>
+<p>If&nbsp;you only specify the&nbsp;width, the&nbsp;image scales according to&nbsp;its original aspect ratio by&nbsp;adding <code>|75]]</code> to&nbsp;the&nbsp;link destination, which scales the&nbsp;image to&nbsp;70% of&nbsp;the&nbsp;original aspect&nbsp;ratio.</p>
+<pre class="language-md"><code class="language-md">![[Engelbart.jpg|75]](https://history-computer.com/ModernComputer/Basis/images/Engelbart.jpg)</code></pre>
+<p>![[Markdown&nbsp;Guide_6ac7ee1176fe058dc7f642ea93ec9f0e_MD5.jpg|75]]</p>
+
+<div class="callout" data-callout="tip">
+<div class="callout-title">
+<div class="callout-title-icon">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-flame"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path></svg>
+</div>
+<div class="callout-title-inner">Tip</div>
+</div>
+<div class="callout-content"><p>If&nbsp;you want to&nbsp;add an&nbsp;image from inside your vault, you can&nbsp;also <a href="https://help.obsidian.md/Linking+notes+and+files/Embedding+files#Embed%20an%20image%20in%20a%20note" class="external-link" rel="noopener noreferrer" target="_blank" hx-disable>embed an&nbsp;image in&nbsp;a&nbsp;note</a>.</p>
+</div></div><h3>Lists</h3>
+<p>You can&nbsp;create an&nbsp;unordered list by&nbsp;adding a&nbsp;<code>-</code>, <code>*</code>, or&nbsp;<code>+</code> before the&nbsp;text.</p>
+<pre class="language-md"><code class="language-md"><span class="token list punctuation">-</span> First list item
+<span class="token list punctuation">*</span> Second list item
+<span class="token list punctuation">+</span> Third list item</code></pre>
+<ul>
+<li>First list&nbsp;item</li>
+<li>Second list&nbsp;items</li>
+<li>Third list&nbsp;item</li>
+</ul>
+<p>To&nbsp;create an&nbsp;ordered list, start each line with a&nbsp;number followed by&nbsp;a&nbsp;<code>.</code>&nbsp;symbol.</p>
+<pre class="language-md"><code class="language-md"><span class="token list punctuation">1.</span> First list item
+<span class="token list punctuation">2.</span> Second list item
+<span class="token list punctuation">3.</span> Third list item</code></pre>
+<ol>
+<li>First list&nbsp;item</li>
+<li>Second list&nbsp;item</li>
+<li>Third list&nbsp;item</li>
+</ol>
+<p>You can&nbsp;create a&nbsp;nested list by&nbsp;indenting one or&nbsp;more list&nbsp;items.</p>
+<pre class="language-md"><code class="language-md"><span class="token list punctuation">1.</span> First list item
+   <span class="token list punctuation">2.</span> Ordered nested list item
+<span class="token list punctuation">3.</span> Second list item
+   <span class="token list punctuation">-</span> Unordered nested list item</code></pre>
+<ol>
+<li>First list item <ol>
+<li>Ordered nested list&nbsp;item</li>
+</ol>
+</li>
+<li>Second list item <ul>
+<li>Unordered nested list&nbsp;item</li>
+</ul>
+</li>
+</ol>
+<p>You can&nbsp;press <code>Tab</code> or&nbsp;<code>Shift+Tab</code> to&nbsp;indent or&nbsp;unindent one or&nbsp;more selected list&nbsp;items.</p>
+<h4>Task lists</h4>
+<p>To&nbsp;create a&nbsp;task list, start each list item with a&nbsp;hyphen and&nbsp;space followed by&nbsp;<code>[ ]</code>.</p>
+<pre class="language-md"><code class="language-md"><span class="token list punctuation">-</span> [x] This is a completed task.
+<span class="token list punctuation">-</span> [ ] This is an incomplete task.</code></pre>
+<ul>
+<li>[x] This is&nbsp;a&nbsp;completed&nbsp;task.</li>
+<li>[x] This is&nbsp;an&nbsp;incomplete&nbsp;task.</li>
+</ul>
+<p>You can&nbsp;toggle a&nbsp;task in&nbsp;Reading view by&nbsp;selecting the&nbsp;checkbox.</p>
+
+<div class="callout" data-callout="tip">
+<div class="callout-title">
+<div class="callout-title-icon">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-flame"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path></svg>
+</div>
+<div class="callout-title-inner">Tip</div>
+</div>
+<div class="callout-content"><p>You can&nbsp;use any character inside the&nbsp;brackets to&nbsp;mark it&nbsp;as&nbsp;complete.</p>
+</div></div><pre class="language-md"><code class="language-md"><span class="token list punctuation">-</span> [x] Milk
+<span class="token list punctuation">-</span> [?] Eggs
+<span class="token list punctuation">-</span> [-] Eggs
+<span class="token list punctuation">-</span> [&gt;] Eggs</code></pre>
+<ul>
+<li>[x]&nbsp;Milk</li>
+<li>[x]&nbsp;Eggs</li>
+<li>[x]&nbsp;Eggs</li>
+<li>[x]&nbsp;Eggs</li>
+</ul>
+<h3>Horizontal bar</h3>
+<p>You can&nbsp;use three or&nbsp;more stars <code>***</code>, hyphens <code>---</code>, or&nbsp;underscore <code>___</code> on&nbsp;its own line to&nbsp;add a&nbsp;horizontal bar. You can&nbsp;also separate symbols using&nbsp;spaces.</p>
+<pre class="language-md"><code class="language-md"><span class="token hr punctuation">***</span>
+<span class="token hr punctuation">****</span>
+<span class="token hr punctuation">* * *</span>
+-
+<span class="token hr punctuation">- - -</span>
+___
+____
+<span class="token italic"><span class="token punctuation">_</span><span class="token content"> </span><span class="token punctuation">_</span></span> _</code></pre>
+<hr>
+<h3>Footnotes</h3>
+<p>You can&nbsp;add footnotes<sup class="footnote-ref"><a href="#fn1" id="fnref1" preload>[1]</a></sup> to&nbsp;your notes using the&nbsp;following syntax: <sup class="footnote-ref"><a href="#fn2" id="fnref2" preload>[2]</a></sup></p>
+<pre class="language-md"><code class="language-md">This is a simple footnote[^1].
+
+<span class="token url-reference url"><span class="token punctuation">[</span><span class="token variable">^1</span><span class="token punctuation">]</span><span class="token punctuation">:</span> This</span> is the referenced text.
+<span class="token url-reference url"><span class="token punctuation">[</span><span class="token variable">^2</span><span class="token punctuation">]</span><span class="token punctuation">:</span> Add</span> 2 spaces at the start of each new line.
+  This lets you write footnotes that span multiple lines.
+<span class="token url-reference url"><span class="token punctuation">[</span><span class="token variable">^note</span><span class="token punctuation">]</span><span class="token punctuation">:</span> Named</span> footnotes still appear as numbers, but can make it easier to identify and link references.</code></pre>
+<p>You can&nbsp;also inline footnotes in&nbsp;a&nbsp;sentence. Note that the&nbsp;caret goes outside the&nbsp;brackets. <sup class="footnote-ref"><a href="#fn3" id="fnref3" preload>[3]</a></sup></p>
+<pre class="language-md"><code class="language-md">You can also use inline footnotes. ^[This is an inline footnote.]</code></pre>
+
+<div class="callout" data-callout="note">
+<div class="callout-title">
+<div class="callout-title-icon">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-pencil"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"></path><path d="m15 5 4 4"></path></svg>
+</div>
+<div class="callout-title-inner">Note</div>
+</div>
+<div class="callout-content"><p>Inline footnotes only work in&nbsp;Reading View, not in&nbsp;Live&nbsp;Preview.</p>
+</div></div><pre><code>
+## Advanced Formatting Syntax
+
+### Tables
+
+You can create table using vertical bars (`|`) and hyphens (`-`). Vertical bars separate columns, and hyphens define the column header.
+
+```md
+| First name | Last name |
+| ---- | --- |
+| Max        | Planck    |
+| Marie      | Curie     |
+</code></pre>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>First&nbsp;name</th>
+<th>Last&nbsp;name</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Max</td>
+<td>Planck</td>
+</tr>
+<tr>
+<td>Marie</td>
+<td>Curie</td>
+</tr>
+</tbody>
+</table></div>
+<p>The&nbsp;vertical bars or&nbsp;either side of&nbsp;the&nbsp;table are&nbsp;optional.</p>
+<p>Cells don’t need to&nbsp;be&nbsp;perfectly aligned with the&nbsp;columns. Each header row must have at&nbsp;least two&nbsp;hyphens.</p>
+<pre class="language-md"><code class="language-md">First name | Last name
+-- | --
+Max | Planck
+Marie | Curie</code></pre>
+<h4>Format content within a&nbsp;table</h4>
+<p>You can&nbsp;use <a href="https://help.obsidian.md/Editing+and+formatting/Basic+formatting+syntax" class="external-link" rel="noopener noreferrer" target="_blank" hx-disable>basic formatting syntax</a> to&nbsp;style content within a&nbsp;table.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>First&nbsp;column</th>
+<th>Second&nbsp;column</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://help.obsidian.md/Linking+notes+and+files/Internal+links" class="external-link" rel="noopener noreferrer" target="_blank" hx-disable>Internal&nbsp;links</a></td>
+<td>Link to&nbsp;a&nbsp;file <em>within</em> your <strong>vault</strong>.</td>
+</tr>
+<tr>
+<td><a href="https://help.obsidian.md/Linking+notes+and+files/Embedding+files" class="external-link" rel="noopener noreferrer" target="_blank" hx-disable>Embedding&nbsp;files</a></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p>Vertical bars in&nbsp;tables</p>
+<p>If&nbsp;you want to&nbsp;use <a href="https://help.obsidian.md/Linking+notes+and+files/Aliases" class="external-link" rel="noopener noreferrer" target="_blank" hx-disable>aliases</a>, or&nbsp;to&nbsp;<a href="https://help.obsidian.md/Editing+and+formatting/Basic+formatting+syntax#External%20images" class="external-link" rel="noopener noreferrer" target="_blank" hx-disable>resize an&nbsp;image</a> in&nbsp;your table, you need to&nbsp;add a&nbsp;<code>\</code> before the&nbsp;vertical&nbsp;bar.</p>
+<pre class="language-md"><code class="language-md">| First column | Second column |
+| -- | -- |
+|[[Markdown Formatting Guide#Basic Formatting Syntax\|Markdown Basics]]|![[6ac7ee1176fe058dc7f642ea93ec9f0e_MD5.jpg]]|</code></pre>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>First&nbsp;column</th>
+<th>Second&nbsp;column</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>[[Markdown Formatting Guide<span class="tag" data-tag="Basic">#Basic</span> Formatting Syntax|Markdown&nbsp;Basics]]</td>
+<td>![[Markdown&nbsp;Guide_6ac7ee1176fe058dc7f642ea93ec9f0e_MD5.jpg]]</td>
+</tr>
+</tbody>
+</table></div>
+<p>You can&nbsp;align text to&nbsp;the&nbsp;left, right, or&nbsp;center of&nbsp;a&nbsp;column by&nbsp;adding colons (<code>:</code>) to&nbsp;the&nbsp;header&nbsp;row.</p>
+<pre class="language-md"><code class="language-md">Left-aligned text | Center-aligned text | Right-aligned text
+:-- | :--: | --:
+Content | Content | Content</code></pre>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th style="text-align:left">Left-aligned&nbsp;text</th>
+<th style="text-align:center">Center-aligned&nbsp;text</th>
+<th style="text-align:right">Right-aligned&nbsp;text</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">Content</td>
+<td style="text-align:center">Content</td>
+<td style="text-align:right">Content</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Diagram</h3>
+<p>You can&nbsp;add diagrams and&nbsp;charts to&nbsp;your notes, using <a href="https://mermaid-js.github.io/" class="external-link" rel="noopener noreferrer" target="_blank" hx-disable>Mermaid</a>. Mermaid supports a&nbsp;range of&nbsp;diagrams, such as <a href="https://mermaid.js.org/syntax/flowchart.html" class="external-link" rel="noopener noreferrer" target="_blank" hx-disable>flow charts</a>, <a href="https://mermaid.js.org/syntax/sequenceDiagram.html" class="external-link" rel="noopener noreferrer" target="_blank" hx-disable>sequence diagrams</a>, and&nbsp;<a href="https://mermaid.js.org/syntax/timeline.html" class="external-link" rel="noopener noreferrer" target="_blank" hx-disable>timelines</a>.</p>
+
+<div class="callout" data-callout="tip">
+<div class="callout-title">
+<div class="callout-title-icon">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-flame"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path></svg>
+</div>
+<div class="callout-title-inner">Tip</div>
+</div>
+<div class="callout-content"><p>You can&nbsp;also try Mermaid’s <a href="https://mermaid-js.github.io/mermaid-live-editor" class="external-link" rel="noopener noreferrer" target="_blank" hx-disable>Live Editor</a> to&nbsp;help you build diagrams before you include them in&nbsp;your&nbsp;notes.</p>
+</div></div><p>To&nbsp;add a&nbsp;Mermaid diagram, create a&nbsp;<code>mermaid</code>&nbsp;<a href="https://help.obsidian.md/Editing+and+formatting/Basic+formatting+syntax#Code%20blocks" class="external-link" rel="noopener noreferrer" target="_blank" hx-disable>code block</a>.</p>
+<pre class="language-md"><code class="language-md"><span class="token code"><span class="token punctuation">```</span><span class="token code-language">mermaid</span>
+<span class="token code-block language-mermaid language-mermaid">sequenceDiagram
+    Alice-&gt;&gt;+John: Hello John, how are you?
+    Alice-&gt;&gt;+John: John, can you hear me?
+    John--&gt;&gt;-Alice: Hi Alice, I can hear you!
+    John--&gt;&gt;-Alice: I feel great!</span>
+<span class="token punctuation">```</span></span></code></pre>
+<pre class="language-mermaid"><code class="language-mermaid"><span class="token keyword">sequenceDiagram</span>
+    Alice<span class="token arrow operator">-&gt;&gt;</span>+John<span class="token operator">:</span> Hello John, how are you?
+    Alice<span class="token arrow operator">-&gt;&gt;</span>+John<span class="token operator">:</span> John, can you hear me?
+    John<span class="token arrow operator">--&gt;&gt;</span>-Alice<span class="token operator">:</span> Hi Alice, I can hear you!
+    John<span class="token arrow operator">--&gt;&gt;</span>-Alice<span class="token operator">:</span> I feel great!</code></pre>
+<pre class="language-md"><code class="language-md"><span class="token code"><span class="token punctuation">```</span><span class="token code-language">mermaid</span>
+<span class="token code-block language-mermaid language-mermaid"><span class="token keyword">graph</span> TD
+
+Biology <span class="token arrow operator">--&gt;</span> Chemistry</span>
+<span class="token punctuation">```</span></span></code></pre>
+<pre class="language-mermaid"><code class="language-mermaid"><span class="token keyword">graph</span> TD
+
+Biology <span class="token arrow operator">--&gt;</span> Chemistry</code></pre>
+<h4>Linking files in&nbsp;a&nbsp;diagram</h4>
+<p>You can&nbsp;create <a href="https://help.obsidian.md/Linking+notes+and+files/Internal+links" class="external-link" rel="noopener noreferrer" target="_blank" hx-disable>internal links</a> in&nbsp;your diagrams by&nbsp;attaching the&nbsp;<code>internal-link</code>&nbsp;<a href="https://mermaid.js.org/syntax/flowchart.html#classes" class="external-link" rel="noopener noreferrer" target="_blank" hx-disable>class</a> to&nbsp;your&nbsp;nodes.</p>
+<pre class="language-md"><code class="language-md"><span class="token code"><span class="token punctuation">```</span><span class="token code-language">mermaid</span>
+<span class="token code-block language-mermaid language-mermaid"><span class="token keyword">graph</span> TD
+
+Biology <span class="token arrow operator">--&gt;</span> Chemistry
+
+<span class="token keyword">class</span> Biology,Chemistry internal-link<span class="token punctuation">;</span></span>
+<span class="token punctuation">```</span></span></code></pre>
+<pre class="language-mermaid"><code class="language-mermaid"><span class="token keyword">graph</span> TD
+
+Biology <span class="token arrow operator">--&gt;</span> Chemistry
+
+<span class="token keyword">class</span> Biology,Chemistry internal-link<span class="token punctuation">;</span></code></pre>
+
+<div class="callout" data-callout="note">
+<div class="callout-title">
+<div class="callout-title-icon">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-pencil"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"></path><path d="m15 5 4 4"></path></svg>
+</div>
+<div class="callout-title-inner">Note</div>
+</div>
+<div class="callout-content"><p></p>
+</div></div><p>Internal links from diagrams don’t show up&nbsp;in&nbsp;the&nbsp;<a href="https://help.obsidian.md/Plugins/Graph+view" class="external-link" rel="noopener noreferrer" target="_blank" hx-disable>Graph view</a>.</p>
+<p>If&nbsp;you have many nodes in&nbsp;your diagrams, you can&nbsp;use the&nbsp;following&nbsp;snippet.</p>
+<blockquote>
+<pre class="language-md"><code class="language-md">```mermaid
+graph TD
+
+A[Biology]&nbsp;B[Chemistry]</code></pre>
+</blockquote>
+<p>A&nbsp;—&gt;&nbsp;B</p>
+<p>class A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,V,W,X,Y,Z&nbsp;internal-link;</p>
+<blockquote>
+<pre><code></code></pre>
+</blockquote>
+<pre class="language-mermaid"><code class="language-mermaid"><span class="token keyword">graph</span> TD
+
+A<span class="token text string">[Biology]</span>
+B<span class="token text string">[Chemistry]</span>
+
+A <span class="token arrow operator">--&gt;</span> B
+
+<span class="token keyword">class</span> A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,V,W,X,Y,Z internal-link<span class="token punctuation">;</span></code></pre>
+<p>This way, each letter node becomes an&nbsp;internal link, with the&nbsp;<a href="https://mermaid.js.org/syntax/flowchart.html#a-node-with-text" class="external-link" rel="noopener noreferrer" target="_blank" hx-disable>node text</a> as the&nbsp;link&nbsp;text.</p>
+
+<div class="callout" data-callout="note">
+<div class="callout-title">
+<div class="callout-title-icon">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-pencil"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"></path><path d="m15 5 4 4"></path></svg>
+</div>
+<div class="callout-title-inner">Note</div>
+</div>
+<div class="callout-content"><p>If&nbsp;you use special characters in&nbsp;your note names, you need to&nbsp;put the&nbsp;note name in&nbsp;double&nbsp;quotes.</p>
+<pre><code>class "⨳ special character" internal-link
+</code></pre>
+<p>Or, <code>A["⨳ special character"]</code>.</p>
+</div></div><p>For&nbsp;more information about creating diagrams, refer to&nbsp;the&nbsp;<a href="https://mermaid.js.org/intro/" class="external-link" rel="noopener noreferrer" target="_blank" hx-disable>official Mermaid docs</a>.</p>
+<h3>Math</h3>
+<p>You can&nbsp;add math expressions to&nbsp;your notes using <a href="http://docs.mathjax.org/en/latest/basic/mathjax.html" class="external-link" rel="noopener noreferrer" target="_blank" hx-disable>MathJax</a> and&nbsp;the&nbsp;LaTeX&nbsp;notation.</p>
+<p>To&nbsp;add a&nbsp;MathJax expression to&nbsp;your note, surround it&nbsp;with double dollar signs (<code>$$</code>).</p>
+<pre class="language-md"><code class="language-md">$$
+\begin{vmatrix}a &amp; b\\
+c &amp; d
+\end{vmatrix}=ad-bc
+$$</code></pre>
+<p>$$<br> \begin{vmatrix}a&nbsp;&amp; b\<br> c &amp; d<br> \end{vmatrix}=ad-bc<br>&nbsp;$$</p>
+<p>You can&nbsp;also inline math expressions by&nbsp;wrapping it&nbsp;in&nbsp;<code>$</code>&nbsp;symbols.</p>
+<pre class="language-md"><code class="language-md">This is an inline math expression: $e^{2i\pi} = 1$.</code></pre>
+<p>This is&nbsp;an&nbsp;inline math expression: $e^{2i\pi} =&nbsp;1$.</p>
+<p>For&nbsp;more information about the&nbsp;syntax, refer to&nbsp;<a href="https://math.meta.stackexchange.com/questions/5020/mathjax-basic-tutorial-and-quick-reference" class="external-link" rel="noopener noreferrer" target="_blank" hx-disable>MathJax basic tutorial and&nbsp;quick reference</a>.</p>
+<p>For&nbsp;a&nbsp;list of&nbsp;supported MathJax packages, refer to&nbsp;<a href="http://docs.mathjax.org/en/latest/input/tex/extensions/index.html" class="external-link" rel="noopener noreferrer" target="_blank" hx-disable>The&nbsp;TeX/LaTeX Extension List</a>.</p>
+<h3>Links</h3>
+<p>This Guide was&nbsp;derived&nbsp;using:</p>
+<ul>
+<li><a href="https://help.obsidian.md/Editing+and+formatting/Basic+formatting+syntax" class="external-link" rel="noopener noreferrer" target="_blank" hx-disable>Basic formatting&nbsp;syntax</a></li>
+<li><a href="https://help.obsidian.md/Editing+and+formatting/Advanced+formatting+syntax" class="external-link" rel="noopener noreferrer" target="_blank" hx-disable>Advanced formatting&nbsp;syntax</a></li>
+<li><a href="https://help.obsidian.md/Editing+and+formatting/Obsidian+Flavored+Markdown" class="external-link" rel="noopener noreferrer" target="_blank" hx-disable>Obsidian Flavored&nbsp;Markdown</a></li>
+</ul>
+<hr class="footnotes-sep">
+<section class="footnotes">
+<ol class="footnotes-list">
+<li id="fn1" class="footnote-item"><p>This is&nbsp;a&nbsp;footnote. <a href="#fnref1" class="footnote-backref" preload>↩︎</a></p>
+</li>
+<li id="fn2" class="footnote-item"><p>This is&nbsp;a&nbsp;named footnote.<br> Written over multiple lines. <a href="#fnref2" class="footnote-backref" preload>↩︎</a></p>
+</li>
+<li id="fn3" class="footnote-item"><p>This is&nbsp;an&nbsp;inline footnote <a href="#fnref3" class="footnote-backref" preload>↩︎</a></p>
+</li>
+</ol>
+</section>
+
+      </main>
+
+
+      <hr>
+			<footer class="smaller font-interface">
+				<p>©  Francis Fontaine · <a href="/" preload>Standard Framework</a> · <a href="https://github.com/ZeFish/Standard/blob/main/LICENSE" class="external-link" rel="noopener noreferrer" target="_blank" hx-disable>MIT License</a> · 0.18.31</p>
+			</footer>
+
+
+	</body>
+</html>

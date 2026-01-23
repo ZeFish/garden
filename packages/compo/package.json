@@ -1,0 +1,12 @@
+{
+  "name": "@stnd/compo",
+  "version": "0.1.0",
+  "type": "module",
+  "exports": {
+    "./ui/*": "./ui/*.astro",
+    "./*": "./*.astro"
+  },
+  "peerDependencies": {
+    "astro": ">=5.0.0"
+  }
+}

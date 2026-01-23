@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<?xml-stylesheet href="/assets/pretty-atom-feed.xsl" type="text/xsl"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en">
+  <title>Standard Framework</title>
+  <subtitle>Standard is built on the belief that design systems should be rooted in centuries of typographic tradition, mathematical precision, and the timeless principles of Swiss International Style.</subtitle>
+  <link href="https://standard.ffp.co/feed.xml" rel="self"/>
+  <link href="https://standard.ffp.co/"/>
+  <updated>2025-12-04T19:45:41Z</updated>
+  <id>https://standard.ffp.co</id>
+  <author>
+    <name>Francis Fontaine</name>
+    <email>francisfontaine@gmail.com</email>
+  </author></feed>

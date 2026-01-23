@@ -1,0 +1,54 @@
+/* src/press/theme/technical.scss */
+:root[data-theme="technical"],
+[data-theme="technical"] {
+  --color-light-background: #F9F7F5;
+  --color-light-foreground: #212121;
+  --color-light-border: #AED0FF;
+
+  --color-dark-background: #1a1a1a;
+  --color-dark-foreground: #e0e0e0;
+  --color-dark-border: #333333;
+
+  --color-accent: #AED0FF;
+
+  --font-text: "IBM Plex Mono", "Menlo", "Consolas", monospace;
+  --font-header: "IBM Plex Mono", "Menlo", "Consolas", monospace;
+  --font-monospace: "IBM Plex Mono", "Menlo", "Consolas", monospace;
+  --font-serif: "Source Serif 4";
+
+  --line-height: 1.25;
+  --scale-d3: 0.6em;
+
+
+  background: var(--color-secondary);
+  body {
+    max-width: calc(var(--line-width) + var(--space-4));
+    margin-inline: auto;
+    background: var(--color-background);
+    box-shadow: var(--shadow-l);
+    padding-top:0 !important;
+  }
+
+  main {
+      padding-block: var(--space-10);
+      margin-top:0 !important;
+    border-left: var(--border);
+    border-right: var(--border);
+    border:0;
+    padding-inline: 0;
+
+    h1 {
+      text-align: left;
+    }
+
+    h2 {
+      border-bottom: var(--border);
+      padding-block-end: var(--space);
+    }
+  }
+
+  footer {
+      margin-top:0 !important;
+      border-top:0;
+  }
+}

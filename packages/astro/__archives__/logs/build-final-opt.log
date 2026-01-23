@@ -1,0 +1,237 @@
+
+> @stnd/build@0.18.35 build
+> astro build
+
+[0mstdn[33m::[0mgd[0m [0m:: [32mv0.18.35[0m :: [33mhttps://standard.ffp.co[0m
+[0mstdn[33m::[0mgd[0m [34m[cloudflare][0m init
+[0mstdn[33m::[0mgd[0m [34m[cloudflare][0m [32m✓ [0m
+[0mstdn[33m::[0mgd[0m [34m[openrouter][0m [32m✓ Initialized [meta-llama/llama-4-maverick:free] [0m
+20:13:06 [content] Syncing content
+20:13:06 [content] Synced content
+20:13:06 [types] Generated 443ms
+20:13:06 [build] output: "static"
+20:13:06 [build] mode: "static"
+20:13:06 [build] directory: /Users/francisfontaine/Documents/GitHub/Standard/dist/
+20:13:06 [build] Collecting build info...
+20:13:06 [build] ✓ Completed in 459ms.
+20:13:06 [build] Building static entrypoints...
+[0mstdn[33m::[0mgd[0m [34m[tags][0m init
+[0mstdn[33m::[0mgd[0m [34m[markdown][0m init
+[0mstdn[33m::[0mgd[0m [34m[escape code][0m init
+[0mstdn[33m::[0mgd[0m [34m[fix dates][0m init
+[0mstdn[33m::[0mgd[0m [34m[backlinks][0m init
+[0mstdn[33m::[0mgd[0m [34m[wikilinks][0m init
+[0mstdn[33m::[0mgd[0m [34m[syntax][0m init
+[0mstdn[33m::[0mgd[0m [34m[backlinks][0m Ignoring page in backlinks (auto (index page)): index
+20:13:07 [WARN] [vite] 
+/assets/fonts/FuturaNowVar-Italic.woff2 referenced in /assets/fonts/FuturaNowVar-Italic.woff2 didn't resolve at build time, it will remain unchanged to be resolved at runtime
+20:13:07 [WARN] [vite] 
+/assets/fonts/FuturaNowVar-Roman.woff2 referenced in /assets/fonts/FuturaNowVar-Roman.woff2 didn't resolve at build time, it will remain unchanged to be resolved at runtime
+20:13:07 [WARN] [vite] 
+/assets/fonts/CourierPrime-BoldItalic.woff2 referenced in /assets/fonts/CourierPrime-BoldItalic.woff2 didn't resolve at build time, it will remain unchanged to be resolved at runtime
+20:13:07 [WARN] [vite] 
+/assets/fonts/CourierPrime-Bold.woff2 referenced in /assets/fonts/CourierPrime-Bold.woff2 didn't resolve at build time, it will remain unchanged to be resolved at runtime
+20:13:07 [WARN] [vite] 
+/assets/fonts/CourierPrimeCode-Italic.woff2 referenced in /assets/fonts/CourierPrimeCode-Italic.woff2 didn't resolve at build time, it will remain unchanged to be resolved at runtime
+20:13:07 [WARN] [vite] 
+/assets/fonts/CourierPrimeSans-BoldItalic.woff2 referenced in /assets/fonts/CourierPrimeSans-BoldItalic.woff2 didn't resolve at build time, it will remain unchanged to be resolved at runtime
+20:13:07 [WARN] [vite] 
+/assets/fonts/CourierPrimeCode-Regular.woff2 referenced in /assets/fonts/CourierPrimeCode-Regular.woff2 didn't resolve at build time, it will remain unchanged to be resolved at runtime
+20:13:07 [WARN] [vite] 
+/assets/fonts/CourierPrime-Italic.woff2 referenced in /assets/fonts/CourierPrime-Italic.woff2 didn't resolve at build time, it will remain unchanged to be resolved at runtime
+20:13:07 [WARN] [vite] 
+/assets/fonts/CourierPrime-SemiBold.woff2 referenced in /assets/fonts/CourierPrime-SemiBold.woff2 didn't resolve at build time, it will remain unchanged to be resolved at runtime
+20:13:07 [WARN] [vite] 
+/assets/fonts/CourierPrimeSans-Regular.woff2 referenced in /assets/fonts/CourierPrimeSans-Regular.woff2 didn't resolve at build time, it will remain unchanged to be resolved at runtime
+20:13:07 [WARN] [vite] 
+/assets/fonts/CourierPrime.woff2 referenced in /assets/fonts/CourierPrime.woff2 didn't resolve at build time, it will remain unchanged to be resolved at runtime
+20:13:07 [WARN] [vite] 
+/assets/fonts/CourierPrimeSans-Italic.woff2 referenced in /assets/fonts/CourierPrimeSans-Italic.woff2 didn't resolve at build time, it will remain unchanged to be resolved at runtime
+20:13:07 [WARN] [vite] 
+/assets/fonts/CourierPrimeSans-Bold.woff2 referenced in /assets/fonts/CourierPrimeSans-Bold.woff2 didn't resolve at build time, it will remain unchanged to be resolved at runtime
+20:13:07 [WARN] [vite] 
+/assets/fonts/CourierPrime-Medium.woff2 referenced in /assets/fonts/CourierPrime-Medium.woff2 didn't resolve at build time, it will remain unchanged to be resolved at runtime
+20:13:07 [WARN] [vite] 
+/assets/fonts/MonostenProVar.woff2 referenced in /assets/fonts/MonostenProVar.woff2 didn't resolve at build time, it will remain unchanged to be resolved at runtime
+20:13:07 [WARN] [vite] 
+/assets/fonts/HelveticaMonospacedPro-Rg.woff2 referenced in /assets/fonts/HelveticaMonospacedPro-Rg.woff2 didn't resolve at build time, it will remain unchanged to be resolved at runtime
+20:13:07 [WARN] [vite] 
+/assets/fonts/HelveticaMonospacedPro-Bd.woff2 referenced in /assets/fonts/HelveticaMonospacedPro-Bd.woff2 didn't resolve at build time, it will remain unchanged to be resolved at runtime
+20:13:07 [WARN] [vite] 
+/assets/fonts/HelveticaMonospacedPro-BdIt.woff2 referenced in /assets/fonts/HelveticaMonospacedPro-BdIt.woff2 didn't resolve at build time, it will remain unchanged to be resolved at runtime
+20:13:07 [WARN] [vite] 
+/assets/fonts/HelveticaMonospacedPro-It.woff2 referenced in /assets/fonts/HelveticaMonospacedPro-It.woff2 didn't resolve at build time, it will remain unchanged to be resolved at runtime
+20:13:07 [WARN] [vite] 
+/assets/fonts/Forrest-Regular.woff2 referenced in /assets/fonts/Forrest-Regular.woff2 didn't resolve at build time, it will remain unchanged to be resolved at runtime
+20:13:07 [WARN] [vite] 
+/assets/fonts/Forrest-RegularItalic.woff2 referenced in /assets/fonts/Forrest-RegularItalic.woff2 didn't resolve at build time, it will remain unchanged to be resolved at runtime
+20:13:07 [WARN] [vite] 
+/assets/fonts/Forrest-Light.woff2 referenced in /assets/fonts/Forrest-Light.woff2 didn't resolve at build time, it will remain unchanged to be resolved at runtime
+20:13:07 [WARN] [vite] 
+/assets/fonts/Forrest-LightItalic.woff2 referenced in /assets/fonts/Forrest-LightItalic.woff2 didn't resolve at build time, it will remain unchanged to be resolved at runtime
+20:13:07 [WARN] [vite] 
+/assets/fonts/Forrest-Medium.woff2 referenced in /assets/fonts/Forrest-Medium.woff2 didn't resolve at build time, it will remain unchanged to be resolved at runtime
+20:13:07 [WARN] [vite] 
+/assets/fonts/Forrest-MediumItalic.woff2 referenced in /assets/fonts/Forrest-MediumItalic.woff2 didn't resolve at build time, it will remain unchanged to be resolved at runtime
+20:13:07 [WARN] [vite] 
+/assets/fonts/Forrest-Bold.woff2 referenced in /assets/fonts/Forrest-Bold.woff2 didn't resolve at build time, it will remain unchanged to be resolved at runtime
+20:13:07 [WARN] [vite] 
+/assets/fonts/Forrest-BoldItalic.woff2 referenced in /assets/fonts/Forrest-BoldItalic.woff2 didn't resolve at build time, it will remain unchanged to be resolved at runtime
+20:13:07 [WARN] [vite] 
+/assets/fonts/Forrest-Extrabold.woff2 referenced in /assets/fonts/Forrest-Extrabold.woff2 didn't resolve at build time, it will remain unchanged to be resolved at runtime
+20:13:07 [WARN] [vite] 
+/assets/fonts/Forrest-ExtraboldItalic.woff2 referenced in /assets/fonts/Forrest-ExtraboldItalic.woff2 didn't resolve at build time, it will remain unchanged to be resolved at runtime
+20:13:07 [WARN] [vite] 
+/assets/fonts/Forrest-Heavy.woff2 referenced in /assets/fonts/Forrest-Heavy.woff2 didn't resolve at build time, it will remain unchanged to be resolved at runtime
+20:13:07 [WARN] [vite] 
+/assets/fonts/Forrest-HeavyItalic.woff2 referenced in /assets/fonts/Forrest-HeavyItalic.woff2 didn't resolve at build time, it will remain unchanged to be resolved at runtime
+20:13:07 [WARN] [vite] 
+/assets/fonts/MonaspaceXenonVarVF[wght,wdth,slnt].woff2 referenced in /assets/fonts/MonaspaceXenonVarVF[wght,wdth,slnt].woff2 didn't resolve at build time, it will remain unchanged to be resolved at runtime
+20:13:07 [WARN] [vite] 
+/assets/fonts/NationalPark-VariableVF.woff2 referenced in /assets/fonts/NationalPark-VariableVF.woff2 didn't resolve at build time, it will remain unchanged to be resolved at runtime
+20:13:07 [WARN] [vite] 
+/assets/fonts/MonoLisa-Regular-Variable.woff2 referenced in /assets/fonts/MonoLisa-Regular-Variable.woff2 didn't resolve at build time, it will remain unchanged to be resolved at runtime
+20:13:07 [WARN] [vite] 
+/assets/fonts/MonoLisa-RegularItalic-Variable.woff2 referenced in /assets/fonts/MonoLisa-RegularItalic-Variable.woff2 didn't resolve at build time, it will remain unchanged to be resolved at runtime
+20:13:07 [WARN] [vite] 
+/assets/fonts/Fraunces[SOFT,WONK,opsz,wght].woff2 referenced in /assets/fonts/Fraunces[SOFT,WONK,opsz,wght].woff2 didn't resolve at build time, it will remain unchanged to be resolved at runtime
+20:13:07 [WARN] [vite] 
+/assets/fonts/Fraunces-Italic[SOFT,WONK,opsz,wght].woff2 referenced in /assets/fonts/Fraunces-Italic[SOFT,WONK,opsz,wght].woff2 didn't resolve at build time, it will remain unchanged to be resolved at runtime
+20:13:07 [WARN] [vite] 
+/assets/fonts/Cargo-DiatypePlusVariable.woff2 referenced in /assets/fonts/Cargo-DiatypePlusVariable.woff2 didn't resolve at build time, it will remain unchanged to be resolved at runtime
+20:13:07 [WARN] [vite] 
+/assets/fonts/Cargo-DiatypePlusVariable-Italic.woff2 referenced in /assets/fonts/Cargo-DiatypePlusVariable-Italic.woff2 didn't resolve at build time, it will remain unchanged to be resolved at runtime
+20:13:07 [WARN] [vite] 
+/assets/fonts/CalSansUI[MODE,wght].woff2 referenced in /assets/fonts/CalSansUI[MODE,wght].woff2 didn't resolve at build time, it will remain unchanged to be resolved at runtime
+20:13:07 [WARN] [vite] 
+/assets/fonts/Kalice-Black.woff2 referenced in /assets/fonts/Kalice-Black.woff2 didn't resolve at build time, it will remain unchanged to be resolved at runtime
+20:13:07 [WARN] [vite] 
+/assets/fonts/Kalice-Italic.woff2 referenced in /assets/fonts/Kalice-Italic.woff2 didn't resolve at build time, it will remain unchanged to be resolved at runtime
+20:13:07 [WARN] [vite] 
+/assets/fonts/Kalice-ExtraBold.woff2 referenced in /assets/fonts/Kalice-ExtraBold.woff2 didn't resolve at build time, it will remain unchanged to be resolved at runtime
+20:13:07 [WARN] [vite] 
+/assets/fonts/Kalice-Medium.woff2 referenced in /assets/fonts/Kalice-Medium.woff2 didn't resolve at build time, it will remain unchanged to be resolved at runtime
+20:13:07 [WARN] [vite] 
+/assets/fonts/Kalice-Bold.woff2 referenced in /assets/fonts/Kalice-Bold.woff2 didn't resolve at build time, it will remain unchanged to be resolved at runtime
+20:13:07 [WARN] [vite] 
+/assets/fonts/Kalice-Regular.woff2 referenced in /assets/fonts/Kalice-Regular.woff2 didn't resolve at build time, it will remain unchanged to be resolved at runtime
+20:13:07 [WARN] [vite] 
+/assets/fonts/FernVariable-Roman-VF.woff2 referenced in /assets/fonts/FernVariable-Roman-VF.woff2 didn't resolve at build time, it will remain unchanged to be resolved at runtime
+20:13:07 [WARN] [vite] 
+/assets/fonts/sohne/Söhne-Buch.ttf referenced in /assets/fonts/sohne/Söhne-Buch.ttf didn't resolve at build time, it will remain unchanged to be resolved at runtime
+20:13:07 [WARN] [vite] 
+/assets/fonts/sohne/Söhne-BuchKursiv.ttf referenced in /assets/fonts/sohne/Söhne-BuchKursiv.ttf didn't resolve at build time, it will remain unchanged to be resolved at runtime
+20:13:07 [WARN] [vite] 
+/assets/fonts/sohne/Söhne-Leicht.ttf referenced in /assets/fonts/sohne/Söhne-Leicht.ttf didn't resolve at build time, it will remain unchanged to be resolved at runtime
+20:13:07 [WARN] [vite] 
+/assets/fonts/sohne/Söhne-LeichtKursiv.ttf referenced in /assets/fonts/sohne/Söhne-LeichtKursiv.ttf didn't resolve at build time, it will remain unchanged to be resolved at runtime
+20:13:07 [WARN] [vite] 
+/assets/fonts/sohne/Söhne-Halbfett.ttf referenced in /assets/fonts/sohne/Söhne-Halbfett.ttf didn't resolve at build time, it will remain unchanged to be resolved at runtime
+20:13:07 [WARN] [vite] 
+/assets/fonts/sohne/Söhne-HalbfettKursiv.ttf referenced in /assets/fonts/sohne/Söhne-HalbfettKursiv.ttf didn't resolve at build time, it will remain unchanged to be resolved at runtime
+20:13:07 [WARN] [vite] 
+/assets/fonts/sohne/Söhne-Fett.ttf referenced in /assets/fonts/sohne/Söhne-Fett.ttf didn't resolve at build time, it will remain unchanged to be resolved at runtime
+20:13:07 [WARN] [vite] 
+/assets/fonts/sohne/Söhne-FettKursiv.ttf referenced in /assets/fonts/sohne/Söhne-FettKursiv.ttf didn't resolve at build time, it will remain unchanged to be resolved at runtime
+20:13:07 [WARN] [vite] 
+/assets/fonts/sohne/Söhne-Extrafett.ttf referenced in /assets/fonts/sohne/Söhne-Extrafett.ttf didn't resolve at build time, it will remain unchanged to be resolved at runtime
+20:13:07 [WARN] [vite] 
+/assets/fonts/sohne/Söhne-ExtrafettKursiv.ttf referenced in /assets/fonts/sohne/Söhne-ExtrafettKursiv.ttf didn't resolve at build time, it will remain unchanged to be resolved at runtime
+20:13:07 [WARN] [vite] 
+/assets/fonts/sohne/SöhneSchmal-Buch.ttf referenced in /assets/fonts/sohne/SöhneSchmal-Buch.ttf didn't resolve at build time, it will remain unchanged to be resolved at runtime
+20:13:07 [WARN] [vite] 
+/assets/fonts/sohne/SöhneSchmal-Halbfett.ttf referenced in /assets/fonts/sohne/SöhneSchmal-Halbfett.ttf didn't resolve at build time, it will remain unchanged to be resolved at runtime
+20:13:07 [WARN] [vite] 
+/assets/fonts/sohne/SöhneBreit-Buch.ttf referenced in /assets/fonts/sohne/SöhneBreit-Buch.ttf didn't resolve at build time, it will remain unchanged to be resolved at runtime
+20:13:07 [WARN] [vite] 
+/assets/fonts/sohne/SöhneBreit-Fett.ttf referenced in /assets/fonts/sohne/SöhneBreit-Fett.ttf didn't resolve at build time, it will remain unchanged to be resolved at runtime
+20:13:07 [WARN] [vite] 
+/assets/fonts/sohne/SöhneMono-Buch.ttf referenced in /assets/fonts/sohne/SöhneMono-Buch.ttf didn't resolve at build time, it will remain unchanged to be resolved at runtime
+20:13:07 [WARN] [vite] 
+/assets/fonts/eb-garamond/EBGaramond.woff referenced in /assets/fonts/eb-garamond/EBGaramond.woff didn't resolve at build time, it will remain unchanged to be resolved at runtime
+20:13:07 [WARN] [vite] 
+/assets/fonts/eb-garamond/EBGaramond-Regular.woff referenced in /assets/fonts/eb-garamond/EBGaramond-Regular.woff didn't resolve at build time, it will remain unchanged to be resolved at runtime
+20:13:07 [WARN] [vite] 
+/assets/fonts/eb-garamond/EBGaramondSC.woff referenced in /assets/fonts/eb-garamond/EBGaramondSC.woff didn't resolve at build time, it will remain unchanged to be resolved at runtime
+20:13:07 [WARN] [vite] 
+/assets/fonts/eb-garamond/EBGaramond-Italic.woff referenced in /assets/fonts/eb-garamond/EBGaramond-Italic.woff didn't resolve at build time, it will remain unchanged to be resolved at runtime
+20:13:07 [WARN] [vite] 
+/assets/fonts/eb-garamond/EBGaramond-Medium.woff referenced in /assets/fonts/eb-garamond/EBGaramond-Medium.woff didn't resolve at build time, it will remain unchanged to be resolved at runtime
+20:13:07 [WARN] [vite] 
+/assets/fonts/eb-garamond/EBGaramond-MediumItalic.woff referenced in /assets/fonts/eb-garamond/EBGaramond-MediumItalic.woff didn't resolve at build time, it will remain unchanged to be resolved at runtime
+20:13:07 [WARN] [vite] 
+/assets/fonts/eb-garamond/EBGaramond-SemiBold.woff referenced in /assets/fonts/eb-garamond/EBGaramond-SemiBold.woff didn't resolve at build time, it will remain unchanged to be resolved at runtime
+20:13:07 [WARN] [vite] 
+/assets/fonts/eb-garamond/EBGaramond-SemiBoldItalic.woff referenced in /assets/fonts/eb-garamond/EBGaramond-SemiBoldItalic.woff didn't resolve at build time, it will remain unchanged to be resolved at runtime
+20:13:07 [WARN] [vite] 
+/assets/fonts/eb-garamond/EBGaramond-Bold.woff referenced in /assets/fonts/eb-garamond/EBGaramond-Bold.woff didn't resolve at build time, it will remain unchanged to be resolved at runtime
+20:13:07 [WARN] [vite] 
+/assets/fonts/eb-garamond/EBGaramond-BoldItalic.woff referenced in /assets/fonts/eb-garamond/EBGaramond-BoldItalic.woff didn't resolve at build time, it will remain unchanged to be resolved at runtime
+20:13:07 [WARN] [vite] 
+/assets/fonts/eb-garamond/EBGaramond-ExtraBold.woff referenced in /assets/fonts/eb-garamond/EBGaramond-ExtraBold.woff didn't resolve at build time, it will remain unchanged to be resolved at runtime
+20:13:07 [WARN] [vite] 
+/assets/fonts/eb-garamond/EBGaramond-ExtraBoldItalic.woff referenced in /assets/fonts/eb-garamond/EBGaramond-ExtraBoldItalic.woff didn't resolve at build time, it will remain unchanged to be resolved at runtime
+20:13:07 [WARN] [vite] 
+/assets/fonts/HelveticaNowVar.woff2 referenced in /assets/fonts/HelveticaNowVar.woff2 didn't resolve at build time, it will remain unchanged to be resolved at runtime
+20:13:07 [WARN] [vite] 
+/assets/fonts/HelveticaNowVar-Italic.woff2 referenced in /assets/fonts/HelveticaNowVar-Italic.woff2 didn't resolve at build time, it will remain unchanged to be resolved at runtime
+20:13:07 [WARN] [vite] 
+/assets/fonts/UniversNextVariable.ttf referenced in /assets/fonts/UniversNextVariable.ttf didn't resolve at build time, it will remain unchanged to be resolved at runtime
+20:13:07 [WARN] [vite] 
+/assets/fonts/UniversNextVariable-Italic.ttf referenced in /assets/fonts/UniversNextVariable-Italic.ttf didn't resolve at build time, it will remain unchanged to be resolved at runtime
+20:13:07 [WARN] [vite] "matchHostname", "matchPathname", "matchPort" and "matchProtocol" are imported from external module "@astrojs/internal-helpers/remote" but never used in "node_modules/astro/dist/assets/utils/remotePattern.js".
+20:13:07 [vite] ✓ built in 1.60s
+20:13:07 [build] ✓ Completed in 1.64s.
+
+ building client (vite) 
+20:13:07 [vite] transforming...
+20:13:08 [vite] ✓ 13 modules transformed.
+20:13:08 [vite] rendering chunks...
+20:13:08 [vite] computing gzip size...
+20:13:08 [vite] dist/_astro/ClientRouter.astro_astro_type_script_index_0_lang.QW52Ox2j.js  15.33 kB │ gzip: 5.30 kB
+20:13:08 [vite] ✓ built in 49ms
+
+ generating static routes 
+20:13:08 λ astro/routes/headers.js
+20:13:08   └─ /_headers (+2ms) (file not created, response body was empty)
+20:13:08 ▶ astro/pages/404.astro
+20:13:08   └─ /404.html (+55ms) 
+20:13:08 λ astro/routes/robots.js
+20:13:08   └─ /robots.txt (+2ms) 
+20:13:08 λ astro/routes/manifest.js
+20:13:08   └─ /site.webmanifest (+3ms) 
+20:13:08 ▶ astro/pages/index.astro
+20:13:08   └─ /index.html (+5ms) 
+20:13:08 ▶ astro/pages/[...slug].astro
+20:13:08 [WARN] [build] Could not render `` from route `/[...slug]` as it conflicts with higher priority route `/`.
+20:13:08   ├─ /content_config_guide/index.html (+4ms) 
+20:13:08   ├─ /backlinks_usage_guide/index.html (+25ms) 
+20:13:08   ├─ /content_transform_guide/index.html (+5ms) 
+20:13:08   ├─ /cheat-sheet/index.html (+8ms) 
+20:13:08   ├─ /logger_guide/index.html (+3ms) 
+20:13:08   ├─ /conard/index.html (+5ms) 
+20:13:08   ├─ /readme/index.html (+7ms) 
+20:13:08   ├─ /frontmatter_defaults/index.html (+4ms) 
+20:13:08   ├─ /egalitarisme/index.html (+3ms) 
+20:13:08   ├─ /dignity/index.html (+3ms) 
+20:13:08   ├─ /example/index.html (+4ms) 
+20:13:08   ├─ /markdown/index.html (+3ms) 
+20:13:08   ├─ /getting-started/index.html (+4ms) 
+20:13:08   ├─ /reciprocite/index.html (+5ms) 
+20:13:08   ├─ /astro/config/index.html (+13ms) 
+20:13:08   ├─ /css/colors/index.html (+3ms) 
+20:13:08   ├─ /astro/config-example/index.html (+3ms) 
+20:13:08   ├─ /report/index.html (+9ms) 
+20:13:08   ├─ /css/grid/index.html (+3ms) 
+20:13:08   ├─ /css/index.html (+5ms) 
+20:13:08   ├─ /css/prose/index.html (+8ms) 
+20:13:08   ├─ /css/typography/index.html (+2ms) 
+20:13:08   ├─ /css/spacing/index.html (+1ms) 
+20:13:08   ├─ /css/utilities/index.html (+6ms) 
+20:13:08   ├─ /old/componenet/index.html (+8ms) 
+20:13:08   ├─ /old/toast/index.html (+4ms) 
+20:13:08   └─ /old/fonts/index.html (+2ms) 
+20:13:08 ✓ Completed in 238ms.
+
+20:13:08 [build] 29 page(s) built in 2.57s
+20:13:08 [build] Complete!

@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html class="rhythm" lang="en" data-standard-version="0.18.31" data-theme="newspaper">
+
+
+  <head>
+      
+      <title>Standard Framework</title>
+    </head>
+<link rel="stylesheet" href="/assets/fonts/inter/index.css">
+    <link rel="stylesheet" href="/assets/fonts/instrument-sans/index.css">
+    <link rel="stylesheet" href="/assets/fonts/instrument-serif/index.css">
+    <link rel="stylesheet" href="/assets/fonts/fraunces/index.css">
+    <link rel="stylesheet" href="/assets/fonts/ibm-plex-mono/index.css">
+    <link rel="stylesheet" href="/assets/fonts/newsreader/index.css">
+<link rel="stylesheet" href="/assets/standard/standard.bundle.css?v=1764877545956">
+    <script src="/assets/standard/standard.bundle.full.js?v=1764877545956" type="module"></script><script src="/assets/standard/standard.lab.js?v=1764877545956"></script>
+
+    <body hx-boost="true" hx-ext="preload" preload="mouseover" hx-target="body" hx-swap="innerHTML scroll:window:top">
+
+
+      <a href="#main" class="skip-link" preload>Skip to content</a>
+
+
+  		<header class="flex font-interface" style="justify-content: space-between; max-width: 100%;">
+  			<p>
+  				<a href="/" style="text-decoration: none;" preload>Standard Framework</a>
+  			</p>
+<nav class="menu horizontal" aria-label="Navigation"><ul><li class=""><a class="" href="/docs/" preload>Docs</a></li><li class="is-active"><a class="" href="/getting-started/" aria-current="page" preload>Getting Started</a></li><li class=""><a class="" href="/cheat-sheet/" preload>Cheat Sheet</a></li></ul></nav>   		</header>
+
+
+     	<main class="prose">
+        <h1>Getting Started</h1>
+<p>Welcome! Choose your path: either use Standard Framework only with CSS CDN in&nbsp;any project, or&nbsp;use it&nbsp;as a&nbsp;complete 11ty plugin for&nbsp;long form&nbsp;sites.</p>
+<ul>
+<li><strong>Typography, grid, colors, spacing, and&nbsp;utilities</strong> – <a href="/css/" preload>CSS Framework&nbsp;Overview</a></li>
+<li><strong><a href="/11ty/" preload>11ty Plugin&nbsp;Documentation</a></strong></li>
+<li><strong><a href="/cheat-sheet/" preload>Cheat Sheet</a></strong> – Quick reference for&nbsp;common&nbsp;patterns</li>
+</ul>
+<h2>Choose Your Path</h2>
+<h3>Path 1: CSS</h3>
+<p>Use Standard’s CSS framework with any HTML or&nbsp;JavaScript framework (React, Vue, Svelte,&nbsp;etc.).</p>
+<p><strong>Perfect for</strong>: Static HTML, web apps, or&nbsp;any project needing beautiful&nbsp;styling.</p>
+<pre class="language-html"><code class="language-html"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>link</span> <span class="token attr-name">rel</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>stylesheet<span class="token punctuation">"</span></span> <span class="token attr-name">href</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>https://unpkg.com/@stnd/build/css<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>script</span> <span class="token attr-name">src</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>https://unpkg.com/@stnd/build/js<span class="token punctuation">"</span></span> <span class="token attr-name">type</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>module<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span><span class="token script"></span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>script</span><span class="token punctuation">&gt;</span></span></code></pre>
+<h3>That’s It!</h3>
+<p>You now have a&nbsp;beautiful, responsive, accessible website&nbsp;with:</p>
+<ul>
+<li>Perfect&nbsp;typography</li>
+<li>Dark mode&nbsp;support</li>
+<li>Mobile-friendly&nbsp;layout</li>
+<li>Semantic&nbsp;HTML</li>
+<li>Professional&nbsp;styling</li>
+</ul>
+<p>Open in&nbsp;browser. No&nbsp;build process. No&nbsp;configuration.</p>
+<p>—</p>
+<h3>Path 2: 11ty</h3>
+<p>Use Standard as a&nbsp;complete 11ty plugin for&nbsp;blogs, documentation, and&nbsp;content&nbsp;sites.</p>
+<p><strong>One plugin. Everything&nbsp;included:</strong></p>
+<ul>
+<li>Typography system with smart quotes and&nbsp;widow&nbsp;prevention</li>
+<li>Complete CSS framework (grid, spacing,&nbsp;colors)</li>
+<li>Enhanced markdown with syntax&nbsp;highlighting</li>
+<li>Template filters and&nbsp;shortcodes</li>
+<li>Wiki-style&nbsp;backlinks</li>
+<li>Cloudflare Functions&nbsp;(optional)</li>
+<li>GitHub Comments System&nbsp;(optional)</li>
+</ul>
+<p><strong>Perfect for</strong>: Blogs, documentation, knowledge bases, portfolios, marketing&nbsp;sites.</p>
+<h3>Step 1: Create Project</h3>
+<pre class="language-bash"><code class="language-bash"><span class="token function">mkdir</span> my-website
+<span class="token builtin class-name">cd</span> my-website
+npx @stnd/build</code></pre>
+<h3>Step 6: Build</h3>
+<pre class="language-bash"><code class="language-bash">npx @11ty/eleventy <span class="token parameter variable">--serve</span></code></pre>
+<p>Visit <code>http://localhost:8080</code></p>
+<p>Your website is&nbsp;live&nbsp;with:</p>
+<ul>
+<li>Beautiful&nbsp;typography</li>
+<li>Responsive&nbsp;layout</li>
+<li>Dark&nbsp;mode</li>
+<li>Professional&nbsp;styling</li>
+<li>Zero&nbsp;configuration</li>
+</ul>
+<p>Congrats for&nbsp;your first&nbsp;website!</p>
+<h2>Project Structure</h2>
+<h3>Standalone</h3>
+<pre><code>my-project/
+├── index.html          # Your page
+├── css/
+│   └── custom.css      # Optional custom styles
+└── images/
+    └── logo.png
+</code></pre>
+<h3>11ty + Standard</h3>
+<pre><code>my-website/
+├── eleventy.config.js  # 11ty config
+├── package.json        # Dependencies
+├── content/
+│   ├── index.md        # Homepage
+│   ├── about.md        # About page
+│   └── blog/
+│       └── post-1.md   # Blog post
+├── _includes/
+│   └── layouts/
+│       └── base.njk    # Main layout
+└── _site/              # Built output (auto-generated)
+</code></pre>
+<h2>Utilities</h2>
+<p>Standard Framework includes extensive utility classes for&nbsp;spacing, sizing, typography, and&nbsp;layout.</p>
+<p>See the&nbsp;complete <a href="/css/utilities/" preload>Utilities Reference</a>&nbsp;for:</p>
+<ul>
+<li><strong>Margin utilities</strong> — <code>.margin-top-base</code>, <code>.margin-left-l</code>,&nbsp;etc.</li>
+<li><strong>Padding utilities</strong> — <code>.padding-base</code>, <code>.padding-xl</code>,&nbsp;etc.</li>
+<li><strong>Sizing utilities</strong> — <code>.width-full</code>, <code>.height-auto</code>,&nbsp;etc.</li>
+<li><strong>Typography utilities</strong> — <code>.text-size-small</code>, <code>.text-weight-bold</code>,&nbsp;etc.</li>
+<li><strong>Color utilities</strong> — <code>.text-color-muted</code>, <code>.background-color-secondary</code>,&nbsp;etc.</li>
+<li><strong>Layout utilities</strong> — <code>.display-flex</code>, <code>.center-content</code>,&nbsp;etc.</li>
+</ul>
+<p><strong>Quick tip</strong>: All utilities follow the&nbsp;pattern <code>[property]-[side]-[size]</code> making them easy to&nbsp;guess.</p>
+<h2>Next Steps</h2>
+<h3>Learn More</h3>
+<ul>
+<li><strong><a href="/css/" preload>CSS Framework</a></strong> — Typography, colors, grid,&nbsp;spacing</li>
+<li><strong><a href="/css/utilities/" preload>Utilities Reference</a></strong> — All helper&nbsp;classes</li>
+<li><strong><a href="/cheat-sheet/" preload>Utilities Cheat Sheet</a></strong> — Quick&nbsp;reference</li>
+<li><strong><a href="/11ty/" preload>11ty Plugin</a></strong> — Collections, filters,&nbsp;markdown</li>
+</ul>
+<h3>For&nbsp;Content Sites</h3>
+<ul>
+<li><strong><a href="/11ty/markdown/" preload>Markdown Features</a></strong> — Enhanced markdown&nbsp;support</li>
+<li><strong><a href="/11ty/backlinks/" preload>Backlinks</a></strong> — Connect related&nbsp;pages</li>
+<li><strong><a href="/11ty/encryption/" preload>Encryption</a></strong> — Password-protect&nbsp;content</li>
+<li><strong><a href="/11ty/filters/" preload>Filters</a></strong> — Transform&nbsp;data</li>
+</ul>
+<h3>For&nbsp;Designers</h3>
+<ul>
+<li>
+<p><strong><a href="/css/typography/" preload>Typography</a></strong> — Font system and&nbsp;scales</p>
+</li>
+<li>
+<p><strong><a href="/css/colors/" preload>Colors</a></strong> — Semantic color&nbsp;system</p>
+</li>
+<li>
+<p><strong><a href="/css/grid/" preload>Layout Systems</a></strong> — Grid and&nbsp;spacing</p>
+</li>
+<li>
+<p><strong><a href="/cheat-sheet/" preload>Utilities Cheat Sheet</a></strong> — Quick reference&nbsp;card</p>
+</li>
+<li>
+<p><strong><a href="/docs/" preload>Full API Reference</a></strong> — Auto-generated&nbsp;documentation</p>
+</li>
+<li>
+<p><strong><a href="/examples/" preload>Examples</a></strong> — Code&nbsp;examples</p>
+</li>
+<li>
+<p><strong><a href="https://github.com/zefish/standard" class="external-link" rel="noopener noreferrer" target="_blank" hx-disable>GitHub Issues</a></strong> — Report&nbsp;bugs</p>
+</li>
+</ul>
+<p>Remember: <strong>Stop configuring. Start&nbsp;creating.</strong></p>
+<p>The&nbsp;boring stuff is&nbsp;handled. Focus on&nbsp;your&nbsp;content.</p>
+
+      </main>
+
+
+      <hr>
+			<footer class="smaller font-interface">
+				<p>©  Francis Fontaine · <a href="/" preload>Standard Framework</a> · <a href="https://github.com/ZeFish/Standard/blob/main/LICENSE" class="external-link" rel="noopener noreferrer" target="_blank" hx-disable>MIT License</a> · 0.18.31</p>
+			</footer>
+
+
+	</body>
+</html>

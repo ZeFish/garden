@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html class="rhythm" lang="en" data-standard-version="0.18.31" data-theme="newspaper">
+
+
+  <head>
+      
+      <title>Standard Framework</title>
+    </head>
+<link rel="stylesheet" href="/assets/fonts/inter/index.css">
+    <link rel="stylesheet" href="/assets/fonts/instrument-sans/index.css">
+    <link rel="stylesheet" href="/assets/fonts/instrument-serif/index.css">
+    <link rel="stylesheet" href="/assets/fonts/fraunces/index.css">
+    <link rel="stylesheet" href="/assets/fonts/ibm-plex-mono/index.css">
+    <link rel="stylesheet" href="/assets/fonts/newsreader/index.css">
+<link rel="stylesheet" href="/assets/standard/standard.bundle.css?v=1764877545955">
+    <script src="/assets/standard/standard.bundle.full.js?v=1764877545955" type="module"></script><script src="/assets/standard/standard.lab.js?v=1764877545955"></script>
+
+    <body hx-boost="true" hx-ext="preload" preload="mouseover" hx-target="body" hx-swap="innerHTML scroll:window:top">
+
+
+      <a href="#main" class="skip-link" preload>Skip to content</a>
+
+
+  		<header class="flex font-interface" style="justify-content: space-between; max-width: 100%;">
+  			<p>
+  				<a href="/" style="text-decoration: none;" preload>Standard Framework</a>
+  			</p>
+<nav class="menu horizontal" aria-label="Navigation"><ul><li class=""><a class="" href="/docs/" preload>Docs</a></li><li class=""><a class="" href="/getting-started/" preload>Getting Started</a></li><li class=""><a class="" href="/cheat-sheet/" preload>Cheat Sheet</a></li></ul></nav>   		</header>
+
+
+     	<main class="prose">
+        <p>/**</p>
+<ul>
+<li>STANDARD FRAMEWORK – Content Transform&nbsp;Documentation</li>
+<li></li>
+<li>How to&nbsp;use the&nbsp;permalink-based URL system in&nbsp;your Astro&nbsp;site</li>
+<li></li>
+<li>The&nbsp;Standard framework provides utilities to&nbsp;automatically set collection&nbsp;URLs</li>
+<li>based on&nbsp;a&nbsp;<code>permalink</code> field in&nbsp;your frontmatter. This ensures&nbsp;consistent,</li>
+<li>customizable URLs throughout your site.<br>&nbsp;*/</li>
+</ul>
+<p>// <mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark>=<br> // QUICK START – Basic Usage<br> // <mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark>=</p>
+<p>/**</p>
+<ul>
+<li>
+<ol>
+<li>Update your content/config.ts to&nbsp;use&nbsp;createPermalinkTransform:</li>
+</ol>
+</li>
+<li></li>
+<li>import { defineCollection, z } from&nbsp;“astro:content”;</li>
+<li>import { glob } from&nbsp;“astro/loaders”;</li>
+<li>import { createPermalinkTransform } from&nbsp;“@stnd/build/utils/content-transform”;</li>
+<li></li>
+<li>const baseSchema =&nbsp;z.object({</li>
+<li>title:&nbsp;z.string().optional(),</li>
+<li>description:&nbsp;z.string().optional(),</li>
+<li>permalink: z.string().optional(), // ← Add this&nbsp;field</li>
+<li>// … other&nbsp;fields</li>
+<li>});</li>
+<li></li>
+<li>const docs =&nbsp;defineCollection({</li>
+<li>loader: glob({ pattern: “**/*.md”, base: “./content/docs”&nbsp;}),</li>
+<li>schema:&nbsp;baseSchema,</li>
+<li>transform: createPermalinkTransform(), // ← Use the&nbsp;transform</li>
+<li>});</li>
+<li></li>
+<li>export const collections = { docs };<br>&nbsp;*/</li>
+</ul>
+<p>// <mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark>=<br> // ADVANCED – Multiple Collections<br> // <mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark>=</p>
+<p>/**</p>
+<ul>
+<li>
+<ol start="2">
+<li>If&nbsp;you have multiple collections, apply the&nbsp;transform to&nbsp;all:</li>
+</ol>
+</li>
+<li></li>
+<li>import { defineCollection, z } from&nbsp;“astro:content”;</li>
+<li>import { glob } from&nbsp;“astro/loaders”;</li>
+<li>import { createPermalinkTransform } from&nbsp;“@stnd/build/utils/content-transform”;</li>
+<li></li>
+<li>const baseSchema =&nbsp;z.object({</li>
+<li>title:&nbsp;z.string().optional(),</li>
+<li>permalink:&nbsp;z.string().optional(),</li>
+<li>});</li>
+<li></li>
+<li>const docs =&nbsp;defineCollection({</li>
+<li>loader: glob({ pattern: “**/*.md”, base: “./content/docs”&nbsp;}),</li>
+<li>schema:&nbsp;baseSchema,</li>
+<li>transform:&nbsp;createPermalinkTransform(),</li>
+<li>});</li>
+<li></li>
+<li>const blog =&nbsp;defineCollection({</li>
+<li>loader: glob({ pattern: “**/*.md”, base: “./content/blog”&nbsp;}),</li>
+<li>schema:&nbsp;baseSchema,</li>
+<li>transform:&nbsp;createPermalinkTransform(),</li>
+<li>});</li>
+<li></li>
+<li>export const collections = { docs, blog };<br>&nbsp;*/</li>
+</ul>
+<p>// <mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark>=<br> // CUSTOM – Using a&nbsp;Different Field Name<br> // <mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark>=</p>
+<p>/**</p>
+<ul>
+<li>
+<ol start="3">
+<li>If&nbsp;you want to&nbsp;use a&nbsp;different field name (e.g., “slug” instead of&nbsp;“permalink”):</li>
+</ol>
+</li>
+<li></li>
+<li>import { createCustomUrlTransform } from&nbsp;“@stnd/build/utils/content-transform”;</li>
+<li></li>
+<li>const docs =&nbsp;defineCollection({</li>
+<li>loader: glob({ pattern: “**/*.md”, base: “./content/docs”&nbsp;}),</li>
+<li>schema:&nbsp;baseSchema,</li>
+<li>transform:&nbsp;createCustomUrlTransform({</li>
+<li>urlField: ‘slug’, // Use ‘slug’ field instead of&nbsp;‘permalink’</li>
+<li>}),</li>
+<li>});<br>&nbsp;*/</li>
+</ul>
+<p>// <mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark>=<br> // FRONTMATTER EXAMPLES<br> // <mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark>=</p>
+<p>/**</p>
+<ul>
+<li>
+<ol start="4">
+<li>In&nbsp;your markdown files, specify the&nbsp;permalink:</li>
+</ol>
+</li>
+<li></li>
+<li>
+<hr>
+</li>
+<li>title: My&nbsp;Article</li>
+<li>description: A&nbsp;great&nbsp;article</li>
+<li>permalink:&nbsp;/blog/my-article/</li>
+<li>
+<hr>
+</li>
+<li></li>
+<li>Content&nbsp;here…</li>
+<li></li>
+<li></li>
+<li>If&nbsp;you don‘t specify a&nbsp;permalink, it’s auto-generated from the&nbsp;file&nbsp;path:</li>
+<li></li>
+<li>File:&nbsp;content/docs/getting-started.md</li>
+<li>Auto-generated permalink:&nbsp;/getting-started/</li>
+<li></li>
+<li>File:&nbsp;content/blog/2024/my-post.md</li>
+<li>Auto-generated permalink:&nbsp;/2024/my-post/</li>
+<li></li>
+<li>File:&nbsp;content/docs/index.md</li>
+<li>Auto-generated permalink: /<br>&nbsp;*/</li>
+</ul>
+<p>// <mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark>=<br> // USING IN&nbsp;TEMPLATES<br> // <mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark>=</p>
+<p>/**</p>
+<ul>
+<li>
+<ol start="5">
+<li>Access the&nbsp;URL in&nbsp;your Astro&nbsp;templates:</li>
+</ol>
+</li>
+<li></li>
+<li>
+<hr>
+</li>
+<li>import { getCollection } from&nbsp;“astro:content”;</li>
+<li></li>
+<li>const docs = await&nbsp;getCollection(“docs”);</li>
+<li>
+<hr>
+</li>
+<li></li>
+<li>{docs.map((doc) =&gt;&nbsp;(</li>
+<li>
+<a href="{doc.url}" preload>
+</a></li><a href="{doc.url}" preload>
+<li>{doc.data.title}</li>
+</a><li><a href="{doc.url}" preload>
+</a>
+</li>
+<li>))}</li>
+<li></li>
+<li>Or&nbsp;access the&nbsp;permalink&nbsp;directly:</li>
+<li></li>
+<li>{docs.map((doc) =&gt;&nbsp;(</li>
+<li>
+<a href="{doc.data.permalink}" preload>
+</a></li><a href="{doc.data.permalink}" preload>
+<li>{doc.data.title}</li>
+</a><li><a href="{doc.data.permalink}" preload>
+</a>
+</li>
+<li>))}<br>&nbsp;*/</li>
+</ul>
+<p>// <mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark>=<br> // WITH STANDARD FRAMEWORK PLUGINS<br> // <mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark>=</p>
+<p>/**</p>
+<ul>
+<li>
+<ol start="6">
+<li>When using the&nbsp;Standard framework with backlinks and&nbsp;wikilinks:</li>
+</ol>
+</li>
+<li></li>
+<li>The&nbsp;permalink system integrates&nbsp;seamlessly:</li>
+<li></li>
+<li>
+<ul>
+<li>Frontmatter defaults plugin generates permalinks if&nbsp;missing</li>
+</ul>
+</li>
+<li>
+<ul>
+<li>Backlinks plugin uses permalinks to&nbsp;build the&nbsp;link&nbsp;graph</li>
+</ul>
+</li>
+<li>
+<ul>
+<li>Obsidian links plugin resolves [[wikilinks]] to&nbsp;permalinks</li>
+</ul>
+</li>
+<li>
+<ul>
+<li>Content config uses permalinks for&nbsp;routing</li>
+</ul>
+</li>
+<li></li>
+<li>Result: All links are&nbsp;consistent and&nbsp;customizable throughout your site!<br>&nbsp;*/</li>
+</ul>
+<p>// <mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark>=<br> // EXPORT SUMMARY<br> // <mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark>=</p>
+<p>/**</p>
+<ul>
+<li>Available exports from&nbsp;@stnd/build/utils/content-transform:</li>
+<li></li>
+<li>
+<ul>
+<li>createPermalinkTransform(options)</li>
+</ul>
+</li>
+<li>→ Creates a&nbsp;transform using the&nbsp;‘permalink’&nbsp;field</li>
+<li>→ Fallback: auto-generates from file&nbsp;path</li>
+<li></li>
+<li>
+<ul>
+<li>createCustomUrlTransform(options)</li>
+</ul>
+</li>
+<li>→ Creates a&nbsp;transform using any field&nbsp;name</li>
+<li>→ Useful for&nbsp;‘slug’, ‘url’, or&nbsp;custom field&nbsp;names</li>
+<li></li>
+<li>
+<ul>
+<li>defaultPermalinkFallback(entry)</li>
+</ul>
+</li>
+<li>→ Generates a&nbsp;URL from the&nbsp;file&nbsp;ID</li>
+<li>→ Used as default fallback for&nbsp;both&nbsp;functions</li>
+<li></li>
+<li>
+<ul>
+<li>applyPermalinkTransform(collection)</li>
+</ul>
+</li>
+<li>→ Applies createPermalinkTransform to&nbsp;a&nbsp;collection</li>
+<li>→ Shorthand for&nbsp;common use case<br>&nbsp;*/</li>
+</ul>
+
+      </main>
+
+
+      <hr>
+			<footer class="smaller font-interface">
+				<p>©  Francis Fontaine · <a href="/" preload>Standard Framework</a> · <a href="https://github.com/ZeFish/Standard/blob/main/LICENSE" class="external-link" rel="noopener noreferrer" target="_blank" hx-disable>MIT License</a> · 0.18.31</p>
+			</footer>
+
+
+	</body>
+</html>

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html class="rhythm" lang="en" data-standard-version="0.18.31" data-theme="newspaper">
+
+
+  <head>
+      
+      <title>Standard Framework</title>
+    </head>
+<link rel="stylesheet" href="/assets/fonts/inter/index.css">
+    <link rel="stylesheet" href="/assets/fonts/instrument-sans/index.css">
+    <link rel="stylesheet" href="/assets/fonts/instrument-serif/index.css">
+    <link rel="stylesheet" href="/assets/fonts/fraunces/index.css">
+    <link rel="stylesheet" href="/assets/fonts/ibm-plex-mono/index.css">
+    <link rel="stylesheet" href="/assets/fonts/newsreader/index.css">
+<link rel="stylesheet" href="/assets/standard/standard.bundle.css?v=1764877545956">
+    <script src="/assets/standard/standard.bundle.full.js?v=1764877545956" type="module"></script><script src="/assets/standard/standard.lab.js?v=1764877545956"></script>
+
+    <body hx-boost="true" hx-ext="preload" preload="mouseover" hx-target="body" hx-swap="innerHTML scroll:window:top">
+
+
+      <a href="#main" class="skip-link" preload>Skip to content</a>
+
+
+  		<header class="flex font-interface" style="justify-content: space-between; max-width: 100%;">
+  			<p>
+  				<a href="/" style="text-decoration: none;" preload>Standard Framework</a>
+  			</p>
+<nav class="menu horizontal" aria-label="Navigation"><ul><li class=""><a class="" href="/docs/" preload>Docs</a></li><li class=""><a class="" href="/getting-started/" preload>Getting Started</a></li><li class=""><a class="" href="/cheat-sheet/" preload>Cheat Sheet</a></li></ul></nav>   		</header>
+
+
+     	<main class="prose">
+        <h1>Configuration Example</h1>
+<p>This page demonstrates how to&nbsp;use your <code>site.config.yml</code> settings in&nbsp;Astro&nbsp;components.</p>
+<h2>Basic Usage</h2>
+<p>Here’s how to&nbsp;import and&nbsp;use the&nbsp;configuration in&nbsp;any <code>.astro</code>&nbsp;file:</p>
+<pre class="language-astro"><code class="language-astro">
+// Import the configuration
+import config from "virtual:standard/config";
+
+<!-- Use the configuration -->
+<h1>{config.title}</h1>
+<p>{config.description}</p>
+
+<!-- Access nested properties -->
+<p>Written by&nbsp;{config.author.name}</p></code></pre>
+<h2>Live Example</h2>
+<p>The&nbsp;configuration values below are&nbsp;loaded from <code>site.config.yml</code>:</p>
+<p><strong>Site Title:</strong>&nbsp;{config.title}</p>
+<p><strong>Site Description:</strong>&nbsp;{config.description}</p>
+<p><strong>Author:</strong> {<a href="http://config.author.name" class="external-link" rel="noopener noreferrer" target="_blank" hx-disable>config.author.name</a>}</p>
+<p><strong>Language:</strong>&nbsp;{config.language}</p>
+<h2>Navigation</h2>
+<p>Your configured navigation&nbsp;menu:</p>
+<p>{config.nav?.header &amp;&amp;&nbsp;(</p>
+  <ul>
+    {config.nav.header.map((item) =&gt; (
+      <li><a href="{item.url}" preload>{item.title}</a></li>
+    ))}
+  </ul>
+)}
+<h2>Social Links</h2>
+<p>{config.social &amp;&amp; Object.keys(config.social).length &gt; 0 &amp;&amp;&nbsp;(</p>
+  <div>
+    <h3>Follow Me</h3>
+    <ul>
+      {config.social.twitter &amp;&amp; (
+        <li>Twitter:&nbsp;{config.social.twitter}</li>
+      )}
+      {config.social.instagram &amp;&amp; (
+        <li>Instagram:&nbsp;{config.social.instagram}</li>
+      )}
+    </ul>
+  </div>
+)}
+<h2>Framework Settings</h2>
+<p>Your Standard Framework&nbsp;configuration:</p>
+<pre class="language-json"><code class="language-json"><span class="token punctuation">{</span>JSON.stringify(config.standard<span class="token punctuation">,</span> <span class="token null keyword">null</span><span class="token punctuation">,</span> <span class="token number">2</span>)<span class="token punctuation">}</span></code></pre>
+<h2>How It&nbsp;Works</h2>
+<ol>
+<li><strong>Automatic Loading</strong>: The&nbsp;Astro integration automatically loads <code>site.config.yml</code> from your project&nbsp;root</li>
+<li><strong>Virtual Module</strong>: Configuration is&nbsp;available via <code>virtual:standard/config</code></li>
+<li><strong>Type Safety</strong>: Use JSDoc for&nbsp;better IDE&nbsp;support</li>
+<li><strong>Hot Reload</strong>: Changes to&nbsp;<code>site.config.yml</code> are&nbsp;reflected immediately in&nbsp;development</li>
+</ol>
+<h2>Next Steps</h2>
+<ul>
+<li>Read the&nbsp;full [[Astro Configuration]]&nbsp;guide</li>
+<li>Explore [[Components]] for&nbsp;reusable&nbsp;patterns</li>
+<li>Check out [[Layouts]] for&nbsp;layout&nbsp;integration</li>
+</ul>
+
+      </main>
+
+
+      <hr>
+			<footer class="smaller font-interface">
+				<p>©  Francis Fontaine · <a href="/" preload>Standard Framework</a> · <a href="https://github.com/ZeFish/Standard/blob/main/LICENSE" class="external-link" rel="noopener noreferrer" target="_blank" hx-disable>MIT License</a> · 0.18.31</p>
+			</footer>
+
+
+	</body>
+</html>

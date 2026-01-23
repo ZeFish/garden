@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html class="rhythm" lang="en" data-standard-version="0.18.31" data-theme="newspaper">
+
+
+  <head>
+      
+      <title>Standard Framework</title>
+    </head>
+<link rel="stylesheet" href="/assets/fonts/inter/index.css">
+    <link rel="stylesheet" href="/assets/fonts/instrument-sans/index.css">
+    <link rel="stylesheet" href="/assets/fonts/instrument-serif/index.css">
+    <link rel="stylesheet" href="/assets/fonts/fraunces/index.css">
+    <link rel="stylesheet" href="/assets/fonts/ibm-plex-mono/index.css">
+    <link rel="stylesheet" href="/assets/fonts/newsreader/index.css">
+<link rel="stylesheet" href="/assets/standard/standard.bundle.css?v=1764877545956">
+    <script src="/assets/standard/standard.bundle.full.js?v=1764877545956" type="module"></script><script src="/assets/standard/standard.lab.js?v=1764877545956"></script>
+
+    <body hx-boost="true" hx-ext="preload" preload="mouseover" hx-target="body" hx-swap="innerHTML scroll:window:top">
+
+
+      <a href="#main" class="skip-link" preload>Skip to content</a>
+
+
+  		<header class="flex font-interface" style="justify-content: space-between; max-width: 100%;">
+  			<p>
+  				<a href="/" style="text-decoration: none;" preload>Standard Framework</a>
+  			</p>
+<nav class="menu horizontal" aria-label="Navigation"><ul><li class=""><a class="" href="/docs/" preload>Docs</a></li><li class=""><a class="" href="/getting-started/" preload>Getting Started</a></li><li class=""><a class="" href="/cheat-sheet/" preload>Cheat Sheet</a></li></ul></nav>   		</header>
+
+
+     	<main class="prose">
+        <h1>Astro Configuration</h1>
+<h2>Overview</h2>
+<p>The&nbsp;Standard Framework Astro integration automatically loads and&nbsp;merges configuration from <code>site.config.yml</code>, making your site settings available throughout your Astro application through a&nbsp;virtual module&nbsp;system.</p>
+<h2>How It&nbsp;Works</h2>
+<p>When you import the&nbsp;Standard Framework in&nbsp;your <code>astro.config.mjs</code>, the&nbsp;integration&nbsp;automatically:</p>
+<ol>
+<li><strong>Loads <code>site.config.yml</code></strong> from your project&nbsp;root</li>
+<li><strong>Merges configuration</strong> with any options passed directly to&nbsp;the&nbsp;integration</li>
+<li><strong>Makes configuration available</strong> via the&nbsp;virtual module <code>virtual:standard/config</code></li>
+<li><strong>Provides type-safe access</strong> to&nbsp;all your site&nbsp;settings</li>
+</ol>
+<h2>Configuration Priority</h2>
+<p>The&nbsp;integration merges configuration with the&nbsp;following&nbsp;priority:</p>
+<ol>
+<li><strong>Direct integration options</strong> (highest&nbsp;priority)</li>
+<li><strong>site.config.yml&nbsp;values</strong></li>
+<li><strong>Default values</strong> (lowest&nbsp;priority)</li>
+</ol>
+<h2>Auto-Generated Routes</h2>
+<p>The&nbsp;integration automatically creates several useful routes that use your&nbsp;configuration:</p>
+<h3><code>/robots.txt</code></h3>
+<p>Uses your <code>config.robots</code> settings to&nbsp;generate appropriate robots.txt&nbsp;content.</p>
+<h3><code>/site.webmanifest</code></h3>
+<p>Uses your site metadata to&nbsp;create a&nbsp;Progressive Web App&nbsp;manifest:</p>
+<ul>
+<li><strong>Name</strong>: From <code>config.title</code></li>
+<li><strong>Description</strong>: From <code>config.description</code></li>
+<li><strong>Author</strong>: From <code>config.author.name</code></li>
+<li><strong>Theme Colors</strong>: From <code>config.manifest</code> or&nbsp;defaults</li>
+</ul>
+<h3><code>/_headers</code></h3>
+<p>Generates security headers based on&nbsp;<code>config.security</code>&nbsp;settings.</p>
+<h2>Error Handling</h2>
+<p>The&nbsp;integration gracefully handles configuration&nbsp;errors:</p>
+<ul>
+<li>If&nbsp;site.config.yml is&nbsp;missing or&nbsp;invalid</li>
+<li>The&nbsp;integration will&nbsp;log a&nbsp;warning to&nbsp;console</li>
+<li>Use empty object as&nbsp;fallback</li>
+<li>Continue with default&nbsp;values</li>
+<li>Not break your&nbsp;build</li>
+</ul>
+<h2>Best Practices</h2>
+<h3>1. Use Descriptive Keys</h3>
+<p>Use clear, descriptive names for&nbsp;your configuration keys rather than&nbsp;abbreviations.</p>
+<h3>2. Provide Defaults</h3>
+<p>Always provide fallback values for&nbsp;important configuration&nbsp;options:</p>
+<ul>
+<li><code>title</code>: Your site title&nbsp;(Required)</li>
+<li><code>description</code>: Site description&nbsp;(Required)</li>
+<li><code>language</code>: Language code (Good default:&nbsp;“en”)</li>
+</ul>
+<h3>3. Use Environment-Specific Config</h3>
+<p>Set base configuration in&nbsp;<code>site.config.yml</code> and&nbsp;override specific settings in&nbsp;<code>astro.config.mjs</code> for&nbsp;development.</p>
+<h3>4. Type Safety with JSDoc</h3>
+<p>Add JSDoc comments for&nbsp;better IDE support when importing&nbsp;configuration.</p>
+<h2>Migration from 11ty</h2>
+<p>If&nbsp;you’re migrating from 11ty, your existing <code>site.config.yml</code> will&nbsp;work immediately with the&nbsp;Astro integration. The&nbsp;configuration structure is&nbsp;identical, and&nbsp;all existing routes and&nbsp;components will&nbsp;continue to&nbsp;work.</p>
+<h2>Troubleshooting</h2>
+<h3>Configuration Not Loading</h3>
+<ol>
+<li>Check that <code>site.config.yml</code> is&nbsp;in&nbsp;your project&nbsp;root</li>
+<li>Verify YAML syntax with a&nbsp;YAML&nbsp;validator</li>
+<li>Check browser console for&nbsp;parsing&nbsp;errors</li>
+<li>Ensure the&nbsp;file is&nbsp;readable by&nbsp;Node.js</li>
+</ol>
+<h3>Virtual Module Not Found</h3>
+<ol>
+<li>Make sure you’re importing from <code>virtual:standard/config</code></li>
+<li>Check that the&nbsp;Standard integration is&nbsp;properly configured in&nbsp;<code>astro.config.mjs</code></li>
+<li>Restart your dev server after adding the&nbsp;integration</li>
+</ol>
+<h3>Type Errors</h3>
+<p>Add to&nbsp;your <code>tsconfig.json</code> if&nbsp;using TypeScript to&nbsp;get proper type definitions for&nbsp;Astro.</p>
+<h2>See Also</h2>
+<ul>
+<li>[[Astro Integration]] – Overview of&nbsp;the&nbsp;Astro&nbsp;integration</li>
+<li>[[Configuration]] – Complete configuration&nbsp;reference</li>
+<li>[[Layouts]] – Using layouts with&nbsp;configuration</li>
+<li>[[Components]] – Building reusable&nbsp;components</li>
+<li>[[Routes]] – Auto-generated routes and&nbsp;their&nbsp;configuration</li>
+</ul>
+
+      </main>
+
+
+      <hr>
+			<footer class="smaller font-interface">
+				<p>©  Francis Fontaine · <a href="/" preload>Standard Framework</a> · <a href="https://github.com/ZeFish/Standard/blob/main/LICENSE" class="external-link" rel="noopener noreferrer" target="_blank" hx-disable>MIT License</a> · 0.18.31</p>
+			</footer>
+
+
+	</body>
+</html>

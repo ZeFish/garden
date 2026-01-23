@@ -46,7 +46,7 @@ You must strictly adhere to the **Vertical Slice Architecture**.
 3.  **Tech Stack:**
     *   **Frontend:** Astro + Svelte 5 (Runes mode only).
     *   **Backend:** Cloudflare Pages Functions + D1 (SQLite) + R2.
-    *   **Style:** `@stnd/build` (CSS Variables).
+    *   **Style:** `@stnd/astro` (CSS Variables).
 
 ---
 

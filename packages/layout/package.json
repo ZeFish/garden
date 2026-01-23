@@ -1,0 +1,15 @@
+{
+  "name": "@stnd/layout",
+  "version": "0.1.0",
+  "type": "module",
+  "exports": {
+    "./*": "./*.astro"
+  },
+  "dependencies": {
+    "@stnd/utils": "workspace:*",
+    "@stnd/log": "workspace:*"
+  },
+  "peerDependencies": {
+    "astro": ">=5.0.0"
+  }
+}

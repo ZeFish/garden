@@ -1,0 +1,63 @@
+[data-theme="gallery"] {
+
+    --color-dark-foreground: #ccc;
+
+    --optical-ratio: var(--ratio-golden);
+    --mobile-font-ratio: var(--ratio-golden);
+  --shadow: none;
+  --radius: 0;
+
+  --font-monospace: "Sohne Mono", monospace;
+  --font-text: Diatype;
+  --font-header: Diatype;
+  --font-header-letter-spacing: -0.065em;
+  --line-height: 1.2;
+  --body-padding: var(--space);
+
+
+
+
+  .prose {
+    display: block;
+  }
+
+
+  body {
+    max-width: 100%;
+  }
+
+  footer {max-width:100% !important;}
+
+}
+
+@font-face {
+  font-family: "Helvetica Monospaced Pro";
+  src: url("/assets/fonts/HelveticaMonospacedPro-Rg.woff2") format("woff2");
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Helvetica Monospaced Pro";
+  src: url("/assets/fonts/HelveticaMonospacedPro-Bd.woff2") format("woff2");
+  font-weight: bold;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Helvetica Monospaced Pro";
+  src: url("/assets/fonts/HelveticaMonospacedPro-BdIt.woff2") format("woff2");
+  font-weight: bold;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Helvetica Monospaced Pro";
+  src: url("/assets/fonts/HelveticaMonospacedPro-It.woff2") format("woff2");
+  font-weight: normal;
+  font-style: italic;
+  font-display: swap;
+}

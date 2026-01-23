@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html class="rhythm" lang="en" data-standard-version="0.18.31" data-theme="newspaper">
+
+
+  <head>
+      
+      <title>Standard Framework</title>
+    </head>
+<link rel="stylesheet" href="/assets/fonts/inter/index.css">
+    <link rel="stylesheet" href="/assets/fonts/instrument-sans/index.css">
+    <link rel="stylesheet" href="/assets/fonts/instrument-serif/index.css">
+    <link rel="stylesheet" href="/assets/fonts/fraunces/index.css">
+    <link rel="stylesheet" href="/assets/fonts/ibm-plex-mono/index.css">
+    <link rel="stylesheet" href="/assets/fonts/newsreader/index.css">
+<link rel="stylesheet" href="/assets/standard/standard.bundle.css?v=1764877545956">
+    <script src="/assets/standard/standard.bundle.full.js?v=1764877545956" type="module"></script><script src="/assets/standard/standard.lab.js?v=1764877545956"></script>
+
+    <body hx-boost="true" hx-ext="preload" preload="mouseover" hx-target="body" hx-swap="innerHTML scroll:window:top">
+
+
+      <a href="#main" class="skip-link" preload>Skip to content</a>
+
+
+  		<header class="flex font-interface" style="justify-content: space-between; max-width: 100%;">
+  			<p>
+  				<a href="/" style="text-decoration: none;" preload>Standard Framework</a>
+  			</p>
+<nav class="menu horizontal" aria-label="Navigation"><ul><li class=""><a class="" href="/docs/" preload>Docs</a></li><li class=""><a class="" href="/getting-started/" preload>Getting Started</a></li><li class=""><a class="" href="/cheat-sheet/" preload>Cheat Sheet</a></li></ul></nav>   		</header>
+
+
+     	<main class="prose">
+        <h1>Prose System</h1>
+<p>Create beautifully styled, readable articles with automatic vertical rhythm, optimal line lengths, and&nbsp;professional&nbsp;typography.</p>
+<h2>Quick Navigation</h2>
+<ul>
+<li><strong><a href="/css/typography/" preload>Typography System</a></strong> – Font sizes, weights, and&nbsp;families</li>
+<li><strong><a href="/css/spacing/" preload>Spacing &amp; Rhythm</a></strong> – Vertical rhythm and&nbsp;spacing&nbsp;utilities</li>
+<li><strong><a href="/css/grid/" preload>Grid System</a></strong> – Layout options including prose +&nbsp;sidebar</li>
+<li><strong><a href="/css/colors/" preload>Colors</a></strong> – Text and&nbsp;background&nbsp;colors</li>
+<li><strong><a href="/css/utilities/" preload>Utilities</a></strong> – Helper classes for&nbsp;common&nbsp;patterns</li>
+</ul>
+<h2>Basic Prose Layout</h2>
+<p>The&nbsp;<code>.prose</code> class transforms any container into a&nbsp;beautifully styled, readable article or&nbsp;content&nbsp;area:</p>
+<p><strong>Default prose&nbsp;container:</strong></p>
+  <h1>Article Title</h1>
+  <p>This is&nbsp;how prose content looks when styled with the&nbsp;prose system. All typography, spacing, and&nbsp;layout are&nbsp;automatically applied. The&nbsp;prose container ensures your content is&nbsp;readable with optimal line length and&nbsp;professional&nbsp;appearance.</p>
+  <p>Paragraphs have consistent spacing based on&nbsp;the&nbsp;vertical rhythm system. Each paragraph is&nbsp;separated by&nbsp;proper spacing that creates visual breathing room without appearing&nbsp;disconnected.</p>
+<pre class="language-html"><code class="language-html"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>article</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>prose<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>h1</span><span class="token punctuation">&gt;</span></span>Article Title<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>h1</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>p</span><span class="token punctuation">&gt;</span></span>Your content here stays within optimal reading width with perfect spacing...<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>p</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>p</span><span class="token punctuation">&gt;</span></span>Multiple paragraphs maintain consistent rhythm throughout the document.<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>p</span><span class="token punctuation">&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>article</span><span class="token punctuation">&gt;</span></span></code></pre>
+<h2>Heading Hierarchy</h2>
+<p>The&nbsp;prose system includes six levels of&nbsp;heading hierarchy, each with carefully calculated sizing and&nbsp;spacing:</p>
+<p><strong>All heading&nbsp;levels:</strong></p>
+  <h1>H1 – Main Article Heading</h1>
+  <p>This is&nbsp;your primary page heading, largest and&nbsp;most&nbsp;prominent.</p>
+  <p>
+      <img src="https://picsum.photos/400/300?random=1" alt="Demo 1">
+      <img src="https://picsum.photos/400/300?random=2" alt="Demo 2">
+      <img src="https://picsum.photos/400/300?random=3" alt="Demo 3">
+    </p>
+    <p>
+      <img src="https://picsum.photos/400/300?random=1" alt="Demo 1">
+      <img src="https://picsum.photos/400/300?random=2" alt="Demo 2">
+      <img src="https://picsum.photos/400/300?random=3" alt="Demo 3">
+    </p>
+  <h2>H2 – Section Heading</h2>
+  <p>Divides content into major sections within the&nbsp;article.</p>
+  <h3>H3 – Subsection Heading</h3>
+  <p style="font-size: 0.875rem; color: #666;">Creates a&nbsp;third level of&nbsp;organization for&nbsp;detailed&nbsp;content.</p>
+  <h4>H4 – Minor Heading</h4>
+  <p style="font-size: 0.875rem; color: #666;">Breaks up&nbsp;content within&nbsp;subsections.</p>
+  <h5>H5 – Sub-minor Heading</h5>
+  <p style="font-size: 0.875rem; color: #666;">Rarely used but&nbsp;available for&nbsp;deep&nbsp;nesting.</p>
+  <h6>H6 – Small Heading</h6>
+  <p style="font-size: 0.875rem; color: #666;">The&nbsp;smallest heading level, typically used for&nbsp;special&nbsp;sections.</p>
+<pre class="language-html"><code class="language-html"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>article</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>prose<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>h1</span><span class="token punctuation">&gt;</span></span>Main Article Heading<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>h1</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>p</span><span class="token punctuation">&gt;</span></span>Introduction paragraph...<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>p</span><span class="token punctuation">&gt;</span></span>
+
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>h2</span><span class="token punctuation">&gt;</span></span>First Major Section<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>h2</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>p</span><span class="token punctuation">&gt;</span></span>Content for this section...<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>p</span><span class="token punctuation">&gt;</span></span>
+
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>h3</span><span class="token punctuation">&gt;</span></span>Subsection within first section<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>h3</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>p</span><span class="token punctuation">&gt;</span></span>More detailed content...<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>p</span><span class="token punctuation">&gt;</span></span>
+
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>h2</span><span class="token punctuation">&gt;</span></span>Second Major Section<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>h2</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>p</span><span class="token punctuation">&gt;</span></span>More content...<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>p</span><span class="token punctuation">&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>article</span><span class="token punctuation">&gt;</span></span></code></pre>
+<h2>Paragraph Styling</h2>
+<p>Paragraphs automatically receive optimal line height, spacing, and&nbsp;typography:</p>
+<p><strong>Paragraphs with rhythm&nbsp;spacing:</strong></p>
+<div class="prose mb" style="max-width: 100%; padding: 2rem; background-color: #f5f5f5; border-radius: 0.5rem;">
+  <p>This paragraph has&nbsp;proper line-height (1.618 for&nbsp;body text) for&nbsp;comfortable reading. The&nbsp;golden ratio ensures each line has&nbsp;optimal spacing. Longer paragraphs are&nbsp;easier to&nbsp;read when line-height is&nbsp;generous but&nbsp;not&nbsp;excessive.</p>
+  <p>Each paragraph is&nbsp;automatically separated from the&nbsp;next by&nbsp;the&nbsp;rhythm spacing. This creates visual breathing room and&nbsp;helps readers process content in&nbsp;digestible chunks. The&nbsp;spacing is&nbsp;based on&nbsp;your typography’s line-height&nbsp;multiplier.</p>
+  <p>The&nbsp;prose system applies these styles automatically. You don’t need to&nbsp;add classes to&nbsp;individual paragraphs—just write semantic HTML and&nbsp;the&nbsp;system handles the&nbsp;rest.</p>
+</div>
+<pre class="language-html"><code class="language-html"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>article</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>prose<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>p</span><span class="token punctuation">&gt;</span></span>First paragraph with automatic spacing and styling.<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>p</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>p</span><span class="token punctuation">&gt;</span></span>Second paragraph appears below with proper vertical rhythm.<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>p</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>p</span><span class="token punctuation">&gt;</span></span>Each paragraph receives consistent treatment throughout the article.<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>p</span><span class="token punctuation">&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>article</span><span class="token punctuation">&gt;</span></span></code></pre>
+<h2>Lists</h2>
+<p>Lists are&nbsp;automatically styled with proper indentation and&nbsp;spacing within prose&nbsp;containers:</p>
+<p><strong>Unordered list&nbsp;example:</strong></p>
+<div class="prose mb" style="max-width: 100%; padding: 2rem; background-color: #f5f5f5; border-radius: 0.5rem;">
+  <h3>Benefits of&nbsp;the&nbsp;Prose System</h3>
+  <ul>
+    <li>Automatic vertical rhythm keeps content visually&nbsp;harmonious</li>
+    <li>Optimal line length ensures comfortable&nbsp;reading</li>
+    <li>Professional heading hierarchy guides&nbsp;readers</li>
+    <li>Consistent spacing creates visual&nbsp;polish</li>
+    <li>Works with semantic HTML without extra&nbsp;markup</li>
+  </ul>
+</div>
+<p><strong>Ordered list&nbsp;example:</strong></p>
+<div class="prose mb" style="max-width: 100%; padding: 2rem; background-color: #f5f5f5; border-radius: 0.5rem;">
+  <h3>Steps to&nbsp;Create a&nbsp;Prose Container</h3>
+  <ol>
+    <li>Add the&nbsp;<code>.prose</code> class to&nbsp;your container&nbsp;element</li>
+    <li>Write semantic HTML with proper heading&nbsp;hierarchy</li>
+    <li>Add paragraphs, lists, and&nbsp;other content&nbsp;elements</li>
+    <li>All styling is&nbsp;applied&nbsp;automatically</li>
+    <li>Customize with CSS variables if&nbsp;needed</li>
+  </ol>
+</div>
+<p><strong>Description list&nbsp;example:</strong></p>
+<div class="prose mb" style="max-width: 100%; padding: 2rem; background-color: #f5f5f5; border-radius: 0.5rem;">
+  <h3>Typography Terms</h3>
+  <dl>
+    <dt>Line&nbsp;Height</dt>
+    <dd>The&nbsp;vertical distance between lines of&nbsp;text. The&nbsp;prose system uses 1.618 (golden ratio) for&nbsp;comfortable&nbsp;reading.</dd>
+    <dt>Vertical&nbsp;Rhythm</dt>
+    <dd>Consistent spacing throughout a&nbsp;layout. All elements align to&nbsp;a&nbsp;baseline grid for&nbsp;visual&nbsp;harmony.</dd>
+    <dt>Reading&nbsp;Width</dt>
+    <dd>The&nbsp;ideal line length (60–75 characters) for&nbsp;comfortable reading. The&nbsp;prose system keeps content within this&nbsp;range.</dd>
+  </dl>
+</div>
+<pre class="language-html"><code class="language-html"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>article</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>prose<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+  <span class="token comment">&lt;!-- Unordered list --&gt;</span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>ul</span><span class="token punctuation">&gt;</span></span>
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>li</span><span class="token punctuation">&gt;</span></span>First item<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>li</span><span class="token punctuation">&gt;</span></span>
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>li</span><span class="token punctuation">&gt;</span></span>Second item with more details<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>li</span><span class="token punctuation">&gt;</span></span>
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>li</span><span class="token punctuation">&gt;</span></span>Third item concluding the list<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>li</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>ul</span><span class="token punctuation">&gt;</span></span>
+
+  <span class="token comment">&lt;!-- Ordered list --&gt;</span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>ol</span><span class="token punctuation">&gt;</span></span>
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>li</span><span class="token punctuation">&gt;</span></span>First step in a process<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>li</span><span class="token punctuation">&gt;</span></span>
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>li</span><span class="token punctuation">&gt;</span></span>Second step continues the process<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>li</span><span class="token punctuation">&gt;</span></span>
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>li</span><span class="token punctuation">&gt;</span></span>Final step completes the process<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>li</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>ol</span><span class="token punctuation">&gt;</span></span>
+
+  <span class="token comment">&lt;!-- Description list --&gt;</span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>dl</span><span class="token punctuation">&gt;</span></span>
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>dt</span><span class="token punctuation">&gt;</span></span>Term<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>dt</span><span class="token punctuation">&gt;</span></span>
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>dd</span><span class="token punctuation">&gt;</span></span>Definition of the term goes here with complete explanation.<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>dd</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>dl</span><span class="token punctuation">&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>article</span><span class="token punctuation">&gt;</span></span></code></pre>
+<h2>Blockquotes</h2>
+<p>Blockquotes are&nbsp;styled to&nbsp;stand out while maintaining visual harmony with the&nbsp;rest of&nbsp;your&nbsp;prose:</p>
+<p><strong>Blockquote&nbsp;styling:</strong></p>
+<div class="prose margin-bottom-base" style="max-width: 100%; padding: 2rem; background-color: #f5f5f5; border-radius: 0.5rem;">
+  <p>Here’s a&nbsp;powerful thought from a&nbsp;famous&nbsp;author:</p>
+  <blockquote>
+    <p>The&nbsp;beautiful thing about learning is&nbsp;that no&nbsp;one can&nbsp;take it&nbsp;away from you. Every investment you make in&nbsp;yourself comes back with dividends throughout your life. It‘s not about money, it’s about&nbsp;growth.</p>
+  </blockquote>
+  <p>This blockquote is&nbsp;styled to&nbsp;emphasize the&nbsp;quoted content while maintaining visual rhythm with surrounding&nbsp;paragraphs.</p>
+</div>
+<pre class="language-html"><code class="language-html"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>article</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>prose<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>p</span><span class="token punctuation">&gt;</span></span>Here's a meaningful quote:<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>p</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>blockquote</span><span class="token punctuation">&gt;</span></span>
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>p</span><span class="token punctuation">&gt;</span></span>Your blockquoted text appears here in italics with a left border accent, creating visual emphasis.<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>p</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>blockquote</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>p</span><span class="token punctuation">&gt;</span></span>Continue your prose after the blockquote with normal styling.<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>p</span><span class="token punctuation">&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>article</span><span class="token punctuation">&gt;</span></span></code></pre>
+<h2>Code Blocks</h2>
+<p>Code examples within prose are&nbsp;styled with syntax highlighting&nbsp;support:</p>
+<p><strong>Inline&nbsp;code:</strong></p>
+<div class="prose margin-bottom-base" style="max-width: 100%; padding: 2rem; background-color: #f5f5f5; border-radius: 0.5rem;">
+  <p>Use the&nbsp;<code>.prose</code> class on&nbsp;any container to&nbsp;enable prose styling. You can&nbsp;also use the&nbsp;<code>class="prose"</code> attribute directly in&nbsp;your&nbsp;HTML.</p>
+</div>
+<p><strong>Code&nbsp;block:</strong></p>
+<div class="prose margin-bottom-base" style="max-width: 100%; padding: 2rem; background-color: #f5f5f5; border-radius: 0.5rem;">
+  <h3>JavaScript Example</h3>
+  <pre><code class="language-javascript">// Apply prose styling to content
+const article = document.querySelector('article');
+article.classList.add('prose');
+</code><p><code class="language-javascript">// Now all typography and spacing is automatically applied<br>
+console.log('Prose styling&nbsp;activated!');<br>
+</code></p></pre><p></p>
+</div>
+<pre class="language-html"><code class="language-html"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>article</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>prose<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>p</span><span class="token punctuation">&gt;</span></span>Inline code example: use <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>code</span><span class="token punctuation">&gt;</span></span>variable_name<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>code</span><span class="token punctuation">&gt;</span></span> in your code.<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>p</span><span class="token punctuation">&gt;</span></span>
+
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>pre</span><span class="token punctuation">&gt;</span></span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>code</span><span class="token punctuation">&gt;</span></span>
+// Code block with multiple lines
+function exampleFunction() {
+  return "This code appears in a styled block";
+}
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>code</span><span class="token punctuation">&gt;</span></span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>pre</span><span class="token punctuation">&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>article</span><span class="token punctuation">&gt;</span></span></code></pre>
+<h2>Tables</h2>
+<p>Tables within prose are&nbsp;responsive and&nbsp;automatically&nbsp;styled:</p>
+<p><strong>Table&nbsp;example:</strong></p>
+<div class="prose margin-bottom-base" style="max-width: 100%; padding: 2rem; background-color: #f5f5f5; border-radius: 0.5rem;">
+  <h3>Feature Comparison</h3>
+  <div class="scroll"><table>
+    <thead>
+      <tr>
+        <th>Feature</th>
+        <th>Description</th>
+        <th>Availability</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Vertical&nbsp;Rhythm</td>
+        <td>Automatic spacing based on&nbsp;line-height</td>
+        <td>All&nbsp;elements</td>
+      </tr>
+      <tr>
+        <td>Reading&nbsp;Width</td>
+        <td>Optimal line length for&nbsp;readability</td>
+        <td>Prose&nbsp;containers</td>
+      </tr>
+      <tr>
+        <td>Heading&nbsp;Hierarchy</td>
+        <td>Six levels with scaled&nbsp;sizing</td>
+        <td>H1 through&nbsp;H6</td>
+      </tr>
+      <tr>
+        <td>Typography&nbsp;System</td>
+        <td>Golden ratio based&nbsp;proportions</td>
+        <td>All text&nbsp;elements</td>
+      </tr>
+    </tbody>
+  </table></div>
+</div>
+<pre class="language-html"><code class="language-html"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>article</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>prose<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>table</span><span class="token punctuation">&gt;</span></span>
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>thead</span><span class="token punctuation">&gt;</span></span>
+      <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>tr</span><span class="token punctuation">&gt;</span></span>
+        <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>th</span><span class="token punctuation">&gt;</span></span>Header 1<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>th</span><span class="token punctuation">&gt;</span></span>
+        <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>th</span><span class="token punctuation">&gt;</span></span>Header 2<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>th</span><span class="token punctuation">&gt;</span></span>
+        <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>th</span><span class="token punctuation">&gt;</span></span>Header 3<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>th</span><span class="token punctuation">&gt;</span></span>
+      <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>tr</span><span class="token punctuation">&gt;</span></span>
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>thead</span><span class="token punctuation">&gt;</span></span>
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>tbody</span><span class="token punctuation">&gt;</span></span>
+      <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>tr</span><span class="token punctuation">&gt;</span></span>
+        <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>td</span><span class="token punctuation">&gt;</span></span>Data 1<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>td</span><span class="token punctuation">&gt;</span></span>
+        <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>td</span><span class="token punctuation">&gt;</span></span>Data 2<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>td</span><span class="token punctuation">&gt;</span></span>
+        <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>td</span><span class="token punctuation">&gt;</span></span>Data 3<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>td</span><span class="token punctuation">&gt;</span></span>
+      <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>tr</span><span class="token punctuation">&gt;</span></span>
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>tbody</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>table</span><span class="token punctuation">&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>article</span><span class="token punctuation">&gt;</span></span></code></pre>
+<h2>Text Emphasis</h2>
+<p>Within prose, emphasis elements are&nbsp;styled&nbsp;appropriately:</p>
+<p><strong>Text emphasis&nbsp;examples:</strong></p>
+<div class="prose margin-bottom-base" style="max-width: 100%; padding: 2rem; background-color: #f5f5f5; border-radius: 0.5rem;">
+  <p>Use <strong>strong tags for&nbsp;bold text</strong> to&nbsp;emphasize important points. The&nbsp;<em>em tag creates italic text</em> for&nbsp;gentle emphasis. You can&nbsp;also use <b>b tags for&nbsp;bold</b> and&nbsp;<i>i tags for&nbsp;italic</i>.</p>
+  <p>For&nbsp;marked or&nbsp;highlighted text, use <mark>the&nbsp;mark element</mark>. Deleted or&nbsp;removed text looks like <del>this deleted text</del>. New or&nbsp;inserted text appears as <ins>this inserted text</ins>.</p>
+  <p>Special formatting: Subscript like H<sub>2</sub>O or&nbsp;superscript like E=mc<sup>2</sup> are&nbsp;automatically&nbsp;styled.</p>
+</div>
+<pre class="language-html"><code class="language-html"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>article</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>prose<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>p</span><span class="token punctuation">&gt;</span></span>This is <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>strong</span><span class="token punctuation">&gt;</span></span>bold text<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>strong</span><span class="token punctuation">&gt;</span></span> and <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>em</span><span class="token punctuation">&gt;</span></span>italic text<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>em</span><span class="token punctuation">&gt;</span></span>.<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>p</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>p</span><span class="token punctuation">&gt;</span></span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>mark</span><span class="token punctuation">&gt;</span></span>Highlighted text<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>mark</span><span class="token punctuation">&gt;</span></span>, <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>del</span><span class="token punctuation">&gt;</span></span>deleted text<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>del</span><span class="token punctuation">&gt;</span></span>, <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>ins</span><span class="token punctuation">&gt;</span></span>inserted text<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>ins</span><span class="token punctuation">&gt;</span></span>.<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>p</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>p</span><span class="token punctuation">&gt;</span></span>H<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>sub</span><span class="token punctuation">&gt;</span></span>2<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>sub</span><span class="token punctuation">&gt;</span></span>O and E=mc<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>sup</span><span class="token punctuation">&gt;</span></span>2<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>sup</span><span class="token punctuation">&gt;</span></span> subscript and superscript.<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>p</span><span class="token punctuation">&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>article</span><span class="token punctuation">&gt;</span></span></code></pre>
+<h2>Links</h2>
+<p>Links within prose maintain visual hierarchy while remaining&nbsp;accessible:</p>
+<p><strong>Link&nbsp;styling:</strong></p>
+<div class="prose margin-bottom-base" style="max-width: 100%; padding: 2rem; background-color: #f5f5f5; border-radius: 0.5rem;">
+  <p>This paragraph contains a&nbsp;<a href="/example" preload>standard link to&nbsp;another page</a>. The&nbsp;link is&nbsp;styled distinctly so&nbsp;readers can&nbsp;identify it. <a href="/visited" preload>Visited links</a> appear in&nbsp;a&nbsp;different color to&nbsp;show where you’ve already&nbsp;been.</p>
+  <p>Links are&nbsp;underlined and&nbsp;color-coded for&nbsp;accessibility. Hover over a&nbsp;link to&nbsp;see the&nbsp;hover state. Active links show their current state with different&nbsp;styling.</p>
+</div>
+<pre class="language-html"><code class="language-html"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>article</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>prose<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>p</span><span class="token punctuation">&gt;</span></span>Read more in the <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>a</span> <span class="token attr-name">href</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>/docs/typography/<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>typography documentation<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>a</span><span class="token punctuation">&gt;</span></span>.<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>p</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>p</span><span class="token punctuation">&gt;</span></span>Visit the <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>a</span> <span class="token attr-name">href</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>/css/grid/<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>grid system guide<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>a</span><span class="token punctuation">&gt;</span></span> for layout examples.<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>p</span><span class="token punctuation">&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>article</span><span class="token punctuation">&gt;</span></span></code></pre>
+<h2>Prose with Sidebars</h2>
+<p>Combine prose with sidebar layouts for&nbsp;more complex article&nbsp;structures:</p>
+<p><strong>Main content with&nbsp;sidebar:</strong></p>
+<div class="display-grid gap-base margin-bottom-base" style="grid-template-columns: 1fr 250px;">
+  <div class="prose" style="padding: 2rem; background-color: #f5f5f5; border-radius: 0.5rem;">
+    <h1>Article with Sidebar</h1>
+    <p>This is&nbsp;the&nbsp;main article content using the&nbsp;prose system for&nbsp;optimal readability. The&nbsp;prose class ensures all typography and&nbsp;spacing is&nbsp;perfectly&nbsp;proportioned.</p>
+    <h2>Main Content Section</h2>
+    <p>Articles often benefit from having a&nbsp;sidebar for&nbsp;supplementary information, advertisements, or&nbsp;related links. The&nbsp;prose system maintains perfect spacing even with adjacent&nbsp;sidebars.</p>
+  </div>
+  <div style="padding: 2rem; background-color: #e8e8e8; border-radius: 0.5rem;">
+    <h3 style="margin-top: 0;">Sidebar</h3>
+    <ul style="font-size: 0.875rem; line-height: 1.5;">
+      <li><a href="#" preload>Related Article&nbsp;1</a></li>
+      <li><a href="#" preload>Related Article&nbsp;2</a></li>
+      <li><a href="#" preload>Related Article&nbsp;3</a></li>
+    </ul>
+  </div>
+</div>
+<pre class="language-html"><code class="language-html"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>display-grid gap-base<span class="token punctuation">"</span></span> <span class="token special-attr"><span class="token attr-name">style</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span><span class="token value css language-css"><span class="token property">grid-template-columns</span><span class="token punctuation">:</span> 1fr 250px<span class="token punctuation">;</span></span><span class="token punctuation">"</span></span></span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>article</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>prose<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>h1</span><span class="token punctuation">&gt;</span></span>Article Title<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>h1</span><span class="token punctuation">&gt;</span></span>
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>p</span><span class="token punctuation">&gt;</span></span>Main article content with optimal reading width...<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>p</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>article</span><span class="token punctuation">&gt;</span></span>
+
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>aside</span><span class="token punctuation">&gt;</span></span>
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>h3</span><span class="token punctuation">&gt;</span></span>Related Content<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>h3</span><span class="token punctuation">&gt;</span></span>
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>ul</span><span class="token punctuation">&gt;</span></span>
+      <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>li</span><span class="token punctuation">&gt;</span></span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>a</span> <span class="token attr-name">href</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>#<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>Link 1<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>a</span><span class="token punctuation">&gt;</span></span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>li</span><span class="token punctuation">&gt;</span></span>
+      <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>li</span><span class="token punctuation">&gt;</span></span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>a</span> <span class="token attr-name">href</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>#<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>Link 2<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>a</span><span class="token punctuation">&gt;</span></span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>li</span><span class="token punctuation">&gt;</span></span>
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>ul</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>aside</span><span class="token punctuation">&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span></code></pre>
+<h2>Heading Spacing</h2>
+<p>The&nbsp;prose system carefully manages spacing before and&nbsp;after headings for&nbsp;visual&nbsp;hierarchy:</p>
+<p><strong>Heading spacing in&nbsp;context:</strong></p>
+<div class="prose margin-bottom-base" style="max-width: 100%; padding: 2rem; background-color: #f5f5f5; border-radius: 0.5rem;">
+  <p>This paragraph comes before a&nbsp;heading. Notice the&nbsp;spacing below&nbsp;it.</p>
+  <h2>This is&nbsp;an&nbsp;H2 Heading</h2>
+  <p>The&nbsp;paragraph after a&nbsp;heading has&nbsp;consistent spacing. H2 headings have larger top margin (spacing above) than bottom margin (spacing below) to&nbsp;maintain&nbsp;rhythm.</p>
+  <h3>This is&nbsp;an&nbsp;H3 Heading</h3>
+  <p>Smaller headings like H3 have proportionally smaller spacing. The&nbsp;rhythm system maintains perfect alignment throughout the&nbsp;entire&nbsp;document.</p>
+  <p>Multiple paragraphs between headings maintain the&nbsp;same consistent&nbsp;spacing.</p>
+</div>
+<pre class="language-html"><code class="language-html"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>article</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>prose<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>h1</span><span class="token punctuation">&gt;</span></span>Main Heading<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>h1</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>p</span><span class="token punctuation">&gt;</span></span>Paragraph after main heading...<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>p</span><span class="token punctuation">&gt;</span></span>
+
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>h2</span><span class="token punctuation">&gt;</span></span>Section Heading<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>h2</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>p</span><span class="token punctuation">&gt;</span></span>Content under this section...<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>p</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>p</span><span class="token punctuation">&gt;</span></span>Another paragraph...<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>p</span><span class="token punctuation">&gt;</span></span>
+
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>h3</span><span class="token punctuation">&gt;</span></span>Subsection Heading<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>h3</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>p</span><span class="token punctuation">&gt;</span></span>More detailed content...<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>p</span><span class="token punctuation">&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>article</span><span class="token punctuation">&gt;</span></span></code></pre>
+<h2>Callouts and&nbsp;Highlighted Sections</h2>
+<p>Special content can&nbsp;be&nbsp;highlighted using callout&nbsp;styling:</p>
+<p><strong>Callout&nbsp;block:</strong></p>
+<div class="prose margin-bottom-base" style="max-width: 100%; padding: 2rem; background-color: #f5f5f5; border-radius: 0.5rem;">
+  <p>Here’s some regular prose&nbsp;content.</p>
+  <div class="callout" style="padding: 1.5rem; background-color: #e3f2fd; border-left: 4px solid #1976d2; border-radius: 0.25rem;">
+    <div style="font-weight: 700; margin-bottom: 0.5rem;">Pro Tip</div>
+    <p style="margin: 0; font-size: 0.95rem;">This is&nbsp;a&nbsp;highlighted callout section. Use it&nbsp;for&nbsp;important notes, warnings, or&nbsp;tips. The&nbsp;callout styling draws attention while maintaining visual harmony with surrounding&nbsp;prose.</p>
+  </div>
+  <p>Content continues after the&nbsp;callout.</p>
+</div>
+<pre class="language-html"><code class="language-html"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>article</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>prose<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>p</span><span class="token punctuation">&gt;</span></span>Regular prose content...<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>p</span><span class="token punctuation">&gt;</span></span>
+
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>callout<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>callout-title<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>Important Note<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>p</span><span class="token punctuation">&gt;</span></span>Content inside the callout gets highlighted styling.<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>p</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
+
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>p</span><span class="token punctuation">&gt;</span></span>More prose continues below...<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>p</span><span class="token punctuation">&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>article</span><span class="token punctuation">&gt;</span></span></code></pre>
+<h2>Images and&nbsp;Figures</h2>
+<p>Images within prose maintain visual&nbsp;harmony:</p>
+<p><strong>Image with&nbsp;caption:</strong></p>
+<div class="prose margin-bottom-base" style="max-width: 100%; padding: 2rem; background-color: #f5f5f5; border-radius: 0.5rem;">
+  <p>Here’s an&nbsp;image embedded in&nbsp;prose:</p>
+  <figure style="margin-bottom: 2rem;">
+    <div style="width: 100%; height: 200px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 0.5rem; display: flex; align-items: center; justify-content: center; color: white; font-size: 1.25rem;">
+      [Placeholder Image]
+    </div>
+    <figcaption style="font-size: 0.875rem; color: #666; margin-top: 0.75rem; font-style: italic;">A&nbsp;sample figure with caption text. Captions provide context for&nbsp;images in&nbsp;your&nbsp;article.</figcaption>
+  </figure>
+  <p>The&nbsp;image maintains proper spacing before and&nbsp;after in&nbsp;the&nbsp;prose&nbsp;flow.</p>
+</div>
+<pre class="language-html"><code class="language-html"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>article</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>prose<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>p</span><span class="token punctuation">&gt;</span></span>Introduction before the image...<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>p</span><span class="token punctuation">&gt;</span></span>
+
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>figure</span><span class="token punctuation">&gt;</span></span>
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>img</span> <span class="token attr-name">src</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>/images/example.jpg<span class="token punctuation">"</span></span> <span class="token attr-name">alt</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>Description of image<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>figcaption</span><span class="token punctuation">&gt;</span></span>Caption text appears below the image<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>figcaption</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>figure</span><span class="token punctuation">&gt;</span></span>
+
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>p</span><span class="token punctuation">&gt;</span></span>Content continues after the image...<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>p</span><span class="token punctuation">&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>article</span><span class="token punctuation">&gt;</span></span></code></pre>
+<h2>Reading Width Variants</h2>
+<p>The&nbsp;prose system supports different reading widths for&nbsp;different content&nbsp;types:</p>
+<p><strong>Standard prose (default&nbsp;width):</strong></p>
+<div class="prose margin-bottom-base" style="max-width: 672px; padding: 2rem; background-color: #f5f5f5; border-radius: 0.5rem;">
+  <h3>Medium Width (Default)</h3>
+  <p>This is&nbsp;the&nbsp;default prose width – optimal for&nbsp;most article content. At&nbsp;approximately 42rem (672px), this width provides excellent readability with approximately 60–75 characters per line depending on&nbsp;font size and&nbsp;spacing.</p>
+</div>
+<p><strong>Narrow prose (for&nbsp;sidebars):</strong></p>
+<div class="prose margin-bottom-base" style="max-width: 512px; padding: 2rem; background-color: #f5f5f5; border-radius: 0.5rem;">
+  <h3>Small Width</h3>
+  <p>Narrower prose width for&nbsp;sidebar content or&nbsp;supplementary information. Still maintains perfect readability at&nbsp;a&nbsp;reduced&nbsp;width.</p>
+</div>
+<p><strong>Wide prose (for&nbsp;special&nbsp;content):</strong></p>
+<div class="prose margin-bottom-base" style="max-width: 800px; padding: 2rem; background-color: #f5f5f5; border-radius: 0.5rem;">
+  <h3>Large Width</h3>
+  <p>Wider prose width for&nbsp;feature articles or&nbsp;special content that benefits from more horizontal space while maintaining readability&nbsp;principles.</p>
+</div>
+<pre class="language-html"><code class="language-html"><span class="token comment">&lt;!-- Standard prose width (42rem / 672px) --&gt;</span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>article</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>prose<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>h1</span><span class="token punctuation">&gt;</span></span>Article Title<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>h1</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>p</span><span class="token punctuation">&gt;</span></span>Content here uses optimal reading width...<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>p</span><span class="token punctuation">&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>article</span><span class="token punctuation">&gt;</span></span>
+
+<span class="token comment">&lt;!-- Narrow prose for sidebars --&gt;</span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>aside</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>prose<span class="token punctuation">"</span></span> <span class="token special-attr"><span class="token attr-name">style</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span><span class="token value css language-css"><span class="token property">width</span><span class="token punctuation">:</span> 32rem<span class="token punctuation">;</span></span><span class="token punctuation">"</span></span></span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>h3</span><span class="token punctuation">&gt;</span></span>Sidebar Content<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>h3</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>p</span><span class="token punctuation">&gt;</span></span>Narrower content area...<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>p</span><span class="token punctuation">&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>aside</span><span class="token punctuation">&gt;</span></span>
+
+<span class="token comment">&lt;!-- Wide prose for feature content --&gt;</span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>article</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>prose<span class="token punctuation">"</span></span> <span class="token special-attr"><span class="token attr-name">style</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span><span class="token value css language-css"><span class="token property">width</span><span class="token punctuation">:</span> 50rem<span class="token punctuation">;</span></span><span class="token punctuation">"</span></span></span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>h1</span><span class="token punctuation">&gt;</span></span>Featured Article<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>h1</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>p</span><span class="token punctuation">&gt;</span></span>Wider layout for special content...<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>p</span><span class="token punctuation">&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>article</span><span class="token punctuation">&gt;</span></span></code></pre>
+<h2>Full-Width Content Within Prose</h2>
+<p>Sometimes you need full-width elements inside prose&nbsp;containers:</p>
+<p><strong>Full-width element inside&nbsp;prose:</strong></p>
+<div class="prose margin-bottom-base" style="max-width: 100%; padding: 2rem; background-color: #f5f5f5; border-radius: 0.5rem;">
+  <p>Here’s regular prose content at&nbsp;the&nbsp;optimal reading&nbsp;width.</p>
+  <div style="width: 100%; height: 150px; background: linear-gradient(to right, #667eea 0%, #764ba2 100%); border-radius: 0.5rem; display: flex; align-items: center; justify-content: center; color: white; margin-bottom: 2rem;">
+    Full-Width Section (breakout element)
+  </div>
+  <p>Content returns to&nbsp;normal prose width after the&nbsp;full-width section. This allows for&nbsp;impactful visuals while maintaining reading&nbsp;flow.</p>
+</div>
+<pre class="language-html"><code class="language-html"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>article</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>prose<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>p</span><span class="token punctuation">&gt;</span></span>Regular prose content...<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>p</span><span class="token punctuation">&gt;</span></span>
+
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>full<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+    <span class="token comment">&lt;!-- Full-width element breaks out of prose constraints --&gt;</span>
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>section</span> <span class="token special-attr"><span class="token attr-name">style</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span><span class="token value css language-css"><span class="token property">background</span><span class="token punctuation">:</span> <span class="token function">var</span><span class="token punctuation">(</span>--color-accent<span class="token punctuation">)</span><span class="token punctuation">;</span></span><span class="token punctuation">"</span></span></span><span class="token punctuation">&gt;</span></span>
+      Full-width impactful content
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>section</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
+
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>p</span><span class="token punctuation">&gt;</span></span>Prose continues at normal width after the full-width section...<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>p</span><span class="token punctuation">&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>article</span><span class="token punctuation">&gt;</span></span></code></pre>
+<h2>Nested Prose</h2>
+<p>You can&nbsp;nest prose containers for&nbsp;different&nbsp;contexts:</p>
+<p><strong>Nested prose&nbsp;example:</strong></p>
+<div class="prose margin-bottom-base" style="max-width: 100%; padding: 2rem; background-color: #f5f5f5; border-radius: 0.5rem;">
+  <h2>Main Article Section</h2>
+  <p>This is&nbsp;the&nbsp;main prose content. You can&nbsp;have different prose containers for&nbsp;different sections of&nbsp;content.</p>
+  <div style="margin-top: 2rem; padding: 1.5rem; background-color: #fff9e6; border-radius: 0.5rem;">
+    <h3>Nested Prose Container</h3>
+    <p>This nested section has&nbsp;its own prose styling applied. It&nbsp;might represent a&nbsp;sidebar, special section, or&nbsp;supplementary content with different styling&nbsp;context.</p>
+  </div>
+</div>
+<pre class="language-html"><code class="language-html"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>article</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>prose<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>h1</span><span class="token punctuation">&gt;</span></span>Main Article<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>h1</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>p</span><span class="token punctuation">&gt;</span></span>Main content...<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>p</span><span class="token punctuation">&gt;</span></span>
+
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>section</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>prose<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>h2</span><span class="token punctuation">&gt;</span></span>Special Section<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>h2</span><span class="token punctuation">&gt;</span></span>
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>p</span><span class="token punctuation">&gt;</span></span>This section has its own prose styling context...<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>p</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>section</span><span class="token punctuation">&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>article</span><span class="token punctuation">&gt;</span></span></code></pre>
+<h2>Customization with CSS Variables</h2>
+<p>Override prose defaults with CSS&nbsp;variables:</p>
+<pre class="language-css"><code class="language-css"><span class="token selector">:root</span> <span class="token punctuation">{</span>
+  <span class="token comment">/* Heading spacing multiplier */</span>
+  <span class="token property">--rhythm-gap</span><span class="token punctuation">:</span> 1<span class="token punctuation">;</span>
+
+  <span class="token comment">/* Line height for body text */</span>
+  <span class="token property">--lh-lrh-base</span><span class="token punctuation">:</span> 1.618<span class="token punctuation">;</span>
+
+  <span class="token comment">/* Line height for headings */</span>
+  <span class="token property">--lh-lrh-headings</span><span class="token punctuation">:</span> 1.2<span class="token punctuation">;</span>
+
+  <span class="token comment">/* Font sizes (automatically scaled) */</span>
+  <span class="token property">--font-size-base</span><span class="token punctuation">:</span> 16px<span class="token punctuation">;</span>
+
+  <span class="token comment">/* Reading width (prose container max-width) */</span>
+  <span class="token property">--line-width</span><span class="token punctuation">:</span> 42rem<span class="token punctuation">;</span>
+<span class="token punctuation">}</span></code></pre>
+<h2>Best Practices</h2>
+<h3>✓ Do</h3>
+<ul>
+<li>Use semantic HTML tags (<code>&lt;h1&gt;</code>, <code>&lt;p&gt;</code>, <code>&lt;article&gt;</code>)</li>
+<li>Start with <code>&lt;h1&gt;</code> on&nbsp;each&nbsp;page</li>
+<li>Follow heading hierarchy without skipping&nbsp;levels</li>
+<li>Use <code>.prose</code> class on&nbsp;article or&nbsp;main content&nbsp;containers</li>
+<li>Let the&nbsp;prose system handle spacing—don’t add custom&nbsp;margins</li>
+<li>Use proper list elements (<code>&lt;ul&gt;</code>, <code>&lt;ol&gt;</code>, <code>&lt;dl&gt;</code>) for&nbsp;organized&nbsp;content</li>
+<li>Include figure captions for&nbsp;all&nbsp;images</li>
+<li>Use blockquotes for&nbsp;quoted&nbsp;material</li>
+<li>Apply emphasis with <code>&lt;strong&gt;</code> and&nbsp;<code>&lt;em&gt;</code>&nbsp;tags</li>
+</ul>
+<h3>✗ Don’t</h3>
+<ul>
+<li>Skip heading levels (don’t jump from <code>&lt;h1&gt;</code> to&nbsp;<code>&lt;h3&gt;</code>)</li>
+<li>Use headings for&nbsp;styling (use classes&nbsp;instead)</li>
+<li>Add multiple <code>&lt;h1&gt;</code> tags per&nbsp;page</li>
+<li>Disable the&nbsp;prose class styling to&nbsp;save&nbsp;space</li>
+<li>Use non-semantic elements for&nbsp;content&nbsp;structure</li>
+<li>Add extra margins to&nbsp;individual&nbsp;elements</li>
+<li>Ignore heading hierarchy for&nbsp;visual&nbsp;design</li>
+</ul>
+<h2>Advanced Patterns</h2>
+<h3>Blog Post with Multiple Sections</h3>
+<pre class="language-html"><code class="language-html"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>article</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>prose<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>h1</span><span class="token punctuation">&gt;</span></span>Complete Guide to Prose Styling<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>h1</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>p</span><span class="token punctuation">&gt;</span></span>Introduction paragraph setting up the article topic...<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>p</span><span class="token punctuation">&gt;</span></span>
+
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>h2</span><span class="token punctuation">&gt;</span></span>Getting Started<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>h2</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>p</span><span class="token punctuation">&gt;</span></span>Section content here...<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>p</span><span class="token punctuation">&gt;</span></span>
+
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>h3</span><span class="token punctuation">&gt;</span></span>First Concept<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>h3</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>p</span><span class="token punctuation">&gt;</span></span>Details about the first concept...<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>p</span><span class="token punctuation">&gt;</span></span>
+
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>h3</span><span class="token punctuation">&gt;</span></span>Second Concept<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>h3</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>p</span><span class="token punctuation">&gt;</span></span>Details about the second concept...<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>p</span><span class="token punctuation">&gt;</span></span>
+
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>h2</span><span class="token punctuation">&gt;</span></span>Advanced Topics<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>h2</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>p</span><span class="token punctuation">&gt;</span></span>Moving into more complex territory...<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>p</span><span class="token punctuation">&gt;</span></span>
+
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>h3</span><span class="token punctuation">&gt;</span></span>Deep Dive<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>h3</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>p</span><span class="token punctuation">&gt;</span></span>In-depth exploration of advanced topics...<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>p</span><span class="token punctuation">&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>article</span><span class="token punctuation">&gt;</span></span></code></pre>
+<h3>Long-Form Article with Sidebars</h3>
+<pre class="language-html"><code class="language-html"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>display-grid gap-base<span class="token punctuation">"</span></span> <span class="token special-attr"><span class="token attr-name">style</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span><span class="token value css language-css"><span class="token property">grid-template-columns</span><span class="token punctuation">:</span> 1fr 300px<span class="token punctuation">;</span></span><span class="token punctuation">"</span></span></span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>article</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>prose<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>h1</span><span class="token punctuation">&gt;</span></span>In-Depth Article<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>h1</span><span class="token punctuation">&gt;</span></span>
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>p</span><span class="token punctuation">&gt;</span></span>Long-form content with perfect readability...<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>p</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>article</span><span class="token punctuation">&gt;</span></span>
+
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>aside</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>prose<span class="token punctuation">"</span></span> <span class="token special-attr"><span class="token attr-name">style</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span><span class="token value css language-css"><span class="token property">width</span><span class="token punctuation">:</span> 100%<span class="token punctuation">;</span></span><span class="token punctuation">"</span></span></span><span class="token punctuation">&gt;</span></span>
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>h3</span><span class="token punctuation">&gt;</span></span>Quick Reference<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>h3</span><span class="token punctuation">&gt;</span></span>
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>ul</span><span class="token punctuation">&gt;</span></span>
+      <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>li</span><span class="token punctuation">&gt;</span></span>Key point 1<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>li</span><span class="token punctuation">&gt;</span></span>
+      <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>li</span><span class="token punctuation">&gt;</span></span>Key point 2<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>li</span><span class="token punctuation">&gt;</span></span>
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>ul</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>aside</span><span class="token punctuation">&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span></code></pre>
+<h3>Documentation with Code Examples</h3>
+<pre class="language-html"><code class="language-html"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>article</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>prose<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>h1</span><span class="token punctuation">&gt;</span></span>API Documentation<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>h1</span><span class="token punctuation">&gt;</span></span>
+
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>h2</span><span class="token punctuation">&gt;</span></span>Installation<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>h2</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>pre</span><span class="token punctuation">&gt;</span></span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>code</span><span class="token punctuation">&gt;</span></span>npm install @example/package<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>code</span><span class="token punctuation">&gt;</span></span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>pre</span><span class="token punctuation">&gt;</span></span>
+
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>h2</span><span class="token punctuation">&gt;</span></span>Basic Usage<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>h2</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>p</span><span class="token punctuation">&gt;</span></span>Here's how to use the package:<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>p</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>pre</span><span class="token punctuation">&gt;</span></span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>code</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>language-javascript<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+import { example } from '@example/package';
+example();
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>code</span><span class="token punctuation">&gt;</span></span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>pre</span><span class="token punctuation">&gt;</span></span>
+
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>h2</span><span class="token punctuation">&gt;</span></span>Advanced Configuration<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>h2</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>p</span><span class="token punctuation">&gt;</span></span>For advanced use cases...<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>p</span><span class="token punctuation">&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>article</span><span class="token punctuation">&gt;</span></span></code></pre>
+<h2>See Also</h2>
+<ul>
+<li><strong><a href="/css/typography/" preload>Typography System</a></strong> – Font sizes, weights, and&nbsp;families</li>
+<li><strong><a href="/css/spacing/" preload>Spacing &amp; Rhythm</a></strong> – Vertical rhythm and&nbsp;spacing&nbsp;utilities</li>
+<li><strong><a href="/css/grid/" preload>Grid System</a></strong> – Layout options including prose +&nbsp;sidebar</li>
+<li><strong><a href="/css/colors/" preload>Colors</a></strong> – Text and&nbsp;background&nbsp;colors</li>
+<li><strong><a href="/docs/prose-layout-system/" preload>API Reference</a></strong> – Complete technical&nbsp;documentation</li>
+</ul>
+<p>Master readable, beautiful content. <a href="/css/spacing/" preload>Learn spacing and&nbsp;rhythm</a></p>
+
+      </main>
+
+
+      <hr>
+			<footer class="smaller font-interface">
+				<p>©  Francis Fontaine · <a href="/" preload>Standard Framework</a> · <a href="https://github.com/ZeFish/Standard/blob/main/LICENSE" class="external-link" rel="noopener noreferrer" target="_blank" hx-disable>MIT License</a> · 0.18.31</p>
+			</footer>
+
+
+	</body>
+</html>

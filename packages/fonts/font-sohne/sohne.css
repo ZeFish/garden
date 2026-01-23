@@ -1,0 +1,116 @@
+/* Söhne Collections */
+
+/* Söhne Standard */
+@font-face {
+    font-family: "Sohne";
+    src: url("./fonts/Söhne-Buch.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Sohne";
+    src: url("./fonts/Söhne-BuchKursiv.ttf") format("truetype");
+    font-weight: 400;
+    font-style: italic;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Sohne";
+    src: url("./fonts/Söhne-Halbfett.ttf") format("truetype");
+    font-weight: 600;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Sohne";
+    src: url("./fonts/Söhne-HalbfettKursiv.ttf") format("truetype");
+    font-weight: 600;
+    font-style: italic;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Sohne";
+    src: url("./fonts/Söhne-Kräftig.ttf") format("truetype");
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Sohne";
+    src: url("./fonts/Söhne-KräftigKursiv.ttf") format("truetype");
+    font-weight: 700;
+    font-style: italic;
+    font-display: swap;
+}
+
+/* Söhne Breit (Wide) */
+@font-face {
+    font-family: "Sohne Breit";
+    src: url("./fonts/SöhneBreit-Buch.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Sohne Breit";
+    src: url("./fonts/SöhneBreit-BuchKursiv.ttf") format("truetype");
+    font-weight: 400;
+    font-style: italic;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Sohne Breit";
+    src: url("./fonts/SöhneBreit-Halbfett.ttf") format("truetype");
+    font-weight: 600;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Sohne Breit";
+    src: url("./fonts/SöhneBreit-Fett.ttf") format("truetype");
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+}
+
+/* Söhne Mono */
+@font-face {
+    font-family: "Sohne Mono";
+    src: url("./fonts/SöhneMono-Buch.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Sohne Mono";
+    src: url("./fonts/SöhneMono-BuchKursiv.ttf") format("truetype");
+    font-weight: 400;
+    font-style: italic;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Sohne Mono";
+    src: url("./fonts/SöhneMono-Halbfett.ttf") format("truetype");
+    font-weight: 600;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Sohne Mono";
+    src: url("./fonts/SöhneMono-Fett.ttf") format("truetype");
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+}

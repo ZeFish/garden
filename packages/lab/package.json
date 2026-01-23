@@ -1,0 +1,9 @@
+{
+  "name": "@stnd/lab",
+  "version": "0.1.0",
+  "type": "module",
+  "main": "./lab.js",
+  "exports": {
+    ".": "./lab.js"
+  }
+}

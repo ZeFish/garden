@@ -1,0 +1,17 @@
+/* src/press/theme/academic.scss */
+:root[data-theme="academic"],
+[data-theme="academic"] {
+  --color-light-background: #fbf9f6;
+  --color-light-foreground: #1b1b1b;
+  --color-accent: #0f5a7d;
+
+  --font-text: "Source Serif 4", "Georgia", "Times New Roman", serif;
+  --font-header: "Source Serif 4", "Georgia", "Times New Roman", serif;
+  --font-monospace: "IBM Plex Mono", "Menlo", monospace;
+
+
+
+  --sidenote-width: 18rem;
+
+  h1 {margin-inline:auto;}
+}

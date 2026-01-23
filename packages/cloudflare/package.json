@@ -1,0 +1,14 @@
+{
+    "name": "@stnd/cloudflare",
+    "version": "0.1.0",
+    "type": "module",
+    "main": "integration.js",
+    "exports": {
+        ".": "./integration.js",
+        "./api/*": "./api/*.js"
+    },
+    "dependencies": {
+        "@stnd/log": "workspace:*",
+        "@stnd/utils": "workspace:*"
+    }
+}

@@ -1,0 +1,15 @@
+@font-face {
+    font-family: "TC Jimmy Serif Pro";
+    src: url("./fonts/tc-jimmy-serif-pro-regular.woff2") format("woff2");
+    font-weight: normal;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "TC Jimmy Serif Pro";
+    src: url("./fonts/tc-jimmy-serif-pro-bold.woff2") format("woff2");
+    font-weight: bold;
+    font-style: normal;
+    font-display: swap;
+}

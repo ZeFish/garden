@@ -1,0 +1,15 @@
+@font-face {
+    font-family: "EB Garamond";
+    src: url("./fonts/eb-garamond-regular-variable.ttf") format("truetype");
+    font-weight: 400 800;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "EB Garamond";
+    src: url("./fonts/eb-garamond-italic-variable.ttf") format("truetype");
+    font-weight: 400 800;
+    font-style: italic;
+    font-display: swap;
+}

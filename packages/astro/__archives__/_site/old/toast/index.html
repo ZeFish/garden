@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html class="rhythm" lang="en" data-standard-version="0.18.31" data-theme="newspaper">
+
+
+  <head>
+      
+      <title>Standard Framework</title>
+    </head>
+<link rel="stylesheet" href="/assets/fonts/inter/index.css">
+    <link rel="stylesheet" href="/assets/fonts/instrument-sans/index.css">
+    <link rel="stylesheet" href="/assets/fonts/instrument-serif/index.css">
+    <link rel="stylesheet" href="/assets/fonts/fraunces/index.css">
+    <link rel="stylesheet" href="/assets/fonts/ibm-plex-mono/index.css">
+    <link rel="stylesheet" href="/assets/fonts/newsreader/index.css">
+<link rel="stylesheet" href="/assets/standard/standard.bundle.css?v=1764877545956">
+    <script src="/assets/standard/standard.bundle.full.js?v=1764877545956" type="module"></script><script src="/assets/standard/standard.lab.js?v=1764877545956"></script>
+
+    <body hx-boost="true" hx-ext="preload" preload="mouseover" hx-target="body" hx-swap="innerHTML scroll:window:top">
+
+
+      <a href="#main" class="skip-link" preload>Skip to content</a>
+
+
+  		<header class="flex font-interface" style="justify-content: space-between; max-width: 100%;">
+  			<p>
+  				<a href="/" style="text-decoration: none;" preload>Standard Framework</a>
+  			</p>
+<nav class="menu horizontal" aria-label="Navigation"><ul><li class=""><a class="" href="/docs/" preload>Docs</a></li><li class=""><a class="" href="/getting-started/" preload>Getting Started</a></li><li class=""><a class="" href="/cheat-sheet/" preload>Cheat Sheet</a></li></ul></nav>   		</header>
+
+
+     	<main class="prose">
+        <h1>Toast Notification System</h1>
+<p>Perfect! Here’s a&nbsp;complete toast notification system with rich&nbsp;documentation:</p>
+<h2>Overview</h2>
+<p>In&nbsp;2004, Gmail launched with a&nbsp;revolutionary feature: transient notifications that appeared in&nbsp;the&nbsp;corner of&nbsp;your screen—“Message sent”—and&nbsp;vanished after a&nbsp;few seconds. No&nbsp;dialog box to&nbsp;dismiss. No&nbsp;modal blocking your workflow. Just a&nbsp;gentle confirmation that something happened, then&nbsp;gone.</p>
+<p>They called them “toast notifications” because they pop up&nbsp;like toast from a&nbsp;toaster. The&nbsp;metaphor stuck. Within a&nbsp;year, every web app copied the&nbsp;pattern. Why? Because toasts solve a&nbsp;fundamental UX problem: how do&nbsp;you give feedback without interrupting the&nbsp;user’s&nbsp;flow?</p>
+<h2>Features</h2>
+<p>This implementation provides a&nbsp;complete toast&nbsp;system:</p>
+<ul>
+<li><strong>Programmatic Creation</strong>: Create toasts from&nbsp;JavaScript</li>
+<li><strong>Auto-Dismiss</strong>: Toasts automatically disappear after configurable&nbsp;duration</li>
+<li><strong>Progress Bars</strong>: Visual countdown to&nbsp;auto-dismiss</li>
+<li><strong>Stacking</strong>: Multiple toasts stack&nbsp;vertically</li>
+<li><strong>Pause on&nbsp;Hover</strong>: Pause auto-dismiss when hovering over&nbsp;toast</li>
+<li><strong>Keyboard Dismissal</strong>: Press Escape to&nbsp;close&nbsp;toasts</li>
+<li><strong>Full Accessibility</strong>: ARIA live regions for&nbsp;screen&nbsp;readers</li>
+<li><strong>Lightweight</strong>: ~200 lines,&nbsp;dependency-free</li>
+<li><strong>Respects Design Philosophy</strong>: Follows Standard Framework&nbsp;patterns</li>
+</ul>
+<h2>Configuration</h2>
+<p>Toast notifications support the&nbsp;following configuration&nbsp;options:</p>
+<ul>
+<li><code>duration</code>: Auto-dismiss after N milliseconds (default:&nbsp;4000)</li>
+<li><code>position</code>: Toast position on&nbsp;screen (default:&nbsp;‘top-right’)</li>
+<li><code>pauseOnHover</code>: Pause auto-dismiss when hovering (default:&nbsp;true)</li>
+<li><code>showProgress</code>: Show countdown progress bar (default:&nbsp;true)</li>
+<li><code>closeButton</code>: Show close button (default:&nbsp;true)</li>
+</ul>
+<h2>Toast Types</h2>
+<p>The&nbsp;system supports different toast types for&nbsp;different&nbsp;messages:</p>
+<ul>
+<li><strong>Success</strong>: For&nbsp;successful&nbsp;operations</li>
+<li><strong>Error</strong>: For&nbsp;error&nbsp;messages</li>
+<li><strong>Info</strong>: For&nbsp;informational&nbsp;messages</li>
+<li><strong>Warning</strong>: For&nbsp;warning&nbsp;messages</li>
+</ul>
+<h2>Usage Examples</h2>
+<h3>Success Toast</h3>
+<pre class="language-javascript"><code class="language-javascript">toast<span class="token punctuation">.</span><span class="token function">success</span><span class="token punctuation">(</span><span class="token string">'Saved successfully!'</span><span class="token punctuation">)</span><span class="token punctuation">;</span></code></pre>
+<h3>Error Toast</h3>
+<pre class="language-javascript"><code class="language-javascript">toast<span class="token punctuation">.</span><span class="token function">error</span><span class="token punctuation">(</span><span class="token string">'Something went wrong'</span><span class="token punctuation">)</span><span class="token punctuation">;</span></code></pre>
+<h3>Info Toast with Custom Duration</h3>
+<pre class="language-javascript"><code class="language-javascript">toast<span class="token punctuation">.</span><span class="token function">info</span><span class="token punctuation">(</span><span class="token string">'New message'</span><span class="token punctuation">,</span> <span class="token punctuation">{</span> <span class="token literal-property property">duration</span><span class="token operator">:</span> <span class="token number">5000</span><span class="token punctuation">,</span> <span class="token literal-property property">position</span><span class="token operator">:</span> <span class="token string">'bottom-right'</span> <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span></code></pre>
+<h2>Positioning</h2>
+<p>Available positions for&nbsp;toast&nbsp;notifications:</p>
+<ul>
+<li><code>top-right</code>&nbsp;(default)</li>
+<li><code>top-left</code></li>
+<li><code>top-center</code></li>
+<li><code>bottom-right</code></li>
+<li><code>bottom-left</code></li>
+<li><code>bottom-center</code></li>
+</ul>
+<h2>Accessibility</h2>
+<p>The&nbsp;toast system includes full accessibility&nbsp;support:</p>
+<ul>
+<li>ARIA live regions for&nbsp;screen reader&nbsp;announcements</li>
+<li>Keyboard navigation (Escape to&nbsp;close)</li>
+<li>Semantic HTML&nbsp;structure</li>
+<li>Sufficient color&nbsp;contrast</li>
+<li>Clear focus&nbsp;indicators</li>
+</ul>
+<h2>Best Practices</h2>
+<ol>
+<li><strong>Keep Messages Short</strong>: Toast messages should be&nbsp;concise</li>
+<li><strong>Use Appropriate Types</strong>: Match toast type to&nbsp;message&nbsp;severity</li>
+<li><strong>Avoid Overuse</strong>: Too many toasts can&nbsp;be&nbsp;annoying</li>
+<li><strong>Provide Actions</strong>: Consider adding action buttons for&nbsp;important&nbsp;toasts</li>
+<li><strong>Respect User Preferences</strong>: Honor&nbsp;prefers-reduced-motion</li>
+</ol>
+<h2>References</h2>
+<ul>
+<li><a href="https://www.nngroup.com/articles/toast/" class="external-link" rel="noopener noreferrer" target="_blank" hx-disable>NN/g Toast&nbsp;Guidelines</a></li>
+<li><a href="https://www.w3.org/WAI/ARIA/apg/patterns/alert/" class="external-link" rel="noopener noreferrer" target="_blank" hx-disable>ARIA Alert&nbsp;Pattern</a></li>
+</ul>
+
+      </main>
+
+
+      <hr>
+			<footer class="smaller font-interface">
+				<p>©  Francis Fontaine · <a href="/" preload>Standard Framework</a> · <a href="https://github.com/ZeFish/Standard/blob/main/LICENSE" class="external-link" rel="noopener noreferrer" target="_blank" hx-disable>MIT License</a> · 0.18.31</p>
+			</footer>
+
+
+	</body>
+</html>

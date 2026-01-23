@@ -1,0 +1,597 @@
+/**
+ * Syntax Pattern Processor
+ *
+ * Implements the ::syntax system for layout directives in markdown content.
+ * Inspired by Obsidian's callout syntax and MDX component model.
+ *
+ * Supports three pattern types:
+ * 1. Smart Paragraph - Single-line directive that affects next paragraph
+ *    Example: ::hero (next paragraph becomes <p class="hero">)
+ * 2. Inline - Single-line directive with content
+ *    Example: ::note This is important
+ * 3. Block - Multi-line container with ::end delimiter
+ *    Example: ::callout title\ncontent\n::end
+ *
+ * @module typography/syntax
+ * @stage pre (runs before markdown parsing)
+ * @priority 10 (runs early to allow markdown within patterns)
+ */
+
+import Log from "@stnd/log";
+
+const log = Log({ scope: "Syntax" });
+
+/**
+ * Plugin Metadata
+ */
+export const metadata = {
+  id: "syntax-processor",
+  name: "Syntax Pattern Processor",
+  description: "Processes ::syntax layout directives",
+  stage: "pre", // Run before markdown parsing
+  priority: 10, // Run early
+  locale: "all",
+};
+
+/**
+ * Detect if content contains ::syntax patterns
+ */
+export function detect(frontmatter, content) {
+  if (!content || typeof content !== "string") return false;
+
+  // Check for any ::pattern at line start
+  return /^::[a-zA-Z]/m.test(content);
+}
+
+/**
+ * Pattern Handler Registry
+ * Stores all registered pattern handlers
+ */
+const PATTERN_HANDLERS = new Map();
+
+/**
+ * Register a pattern handler
+ *
+ * @param {string} name - Pattern name (used as ::name)
+ * @param {Object} options - Handler options
+ * @param {string} options.type - 'smart' | 'inline' | 'block'
+ * @param {number} options.priority - Execution order (lower first)
+ * @param {Function} handler - Handler function
+ */
+function registerPattern(name, options, handler) {
+  if (typeof options === "function") {
+    handler = options;
+    options = {};
+  }
+
+  const config = {
+    type: "block", // Default to block
+    priority: 100,
+    ...options,
+    handler,
+  };
+
+  PATTERN_HANDLERS.set(name, config);
+  log.debug(`Registered pattern: ::${name} [${config.type}]`);
+}
+
+/**
+ * Process Smart Paragraph Patterns
+ * Example: ::hero (next paragraph gets class="hero")
+ *
+ * @param {string} content - Content to process
+ * @param {string} name - Pattern name
+ * @param {Function} handler - Handler function
+ * @returns {string} - Processed content
+ */
+function processSmartParagraph(content, name, handler) {
+  // Match ::name at line start, followed by newlines and paragraph content
+  // The paragraph continues until a blank line (two newlines in a row)
+  const regex = new RegExp(
+    `^::${name}\\s*$\\n+([^\\n]+(?:\\n(?!\\n)[^\\n]+)*)`,
+    "gm",
+  );
+
+  return content.replace(regex, (fullMatch, paragraph) => {
+    try {
+      return handler({
+        type: "smart",
+        name,
+        content: paragraph.trim(),
+        raw: fullMatch,
+      });
+    } catch (error) {
+      log.error(`Error in smart pattern ::${name}:`, error);
+      return fullMatch;
+    }
+  });
+}
+
+/**
+ * Process Inline Patterns
+ * Example: ::note This is important text
+ *
+ * @param {string} content - Content to process
+ * @param {string} name - Pattern name
+ * @param {Function} handler - Handler function
+ * @returns {string} - Processed content
+ */
+function processInline(content, name, handler) {
+  const regex = new RegExp(`^::${name}\\s+([^\\n]+)`, "gm");
+
+  return content.replace(regex, (fullMatch, value) => {
+    try {
+      return handler({
+        type: "inline",
+        name,
+        value: String(value).trim(),
+        args: String(value).trim(),
+        raw: fullMatch,
+      });
+    } catch (error) {
+      log.error(`Error in inline pattern ::${name}:`, error);
+      return fullMatch;
+    }
+  });
+}
+
+/**
+ * Process Block Patterns
+ * Example: ::callout title\ncontent\n::end
+ *
+ * @param {string} content - Content to process
+ * @param {string} name - Pattern name
+ * @param {Function} handler - Handler function
+ * @returns {string} - Processed content
+ */
+function processBlock(content, name, handler) {
+  const regex = new RegExp(`^::${name}([^\\n]*)\\n([\\s\\S]*?)^::end`, "gm");
+
+  return content.replace(regex, (fullMatch, args, innerContent) => {
+    try {
+      return handler({
+        type: "block",
+        name,
+        args: String(args || "").trim(),
+        content: String(innerContent || "").trim(),
+        raw: fullMatch,
+      });
+    } catch (error) {
+      log.error(`Error in block pattern ::${name}:`, error);
+      return fullMatch;
+    }
+  });
+}
+
+/**
+ * Split content on delimiter (for columns/cards)
+ *
+ * @param {string} content - Content to split
+ * @param {string} delimiter - Split delimiter
+ * @returns {string[]} - Array of content chunks
+ */
+function splitContent(content, delimiter = "---") {
+  return String(content || "")
+    .split(new RegExp(`\\n${delimiter}\\n`))
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
+/**
+ * Main Transform Function
+ *
+ * @param {string} content - Raw markdown content
+ * @param {Object} context - Rendering context
+ * @returns {string} - Transformed content
+ */
+export function transform(content, context = {}) {
+  let result = content;
+
+  // Sort handlers by priority
+  const sorted = Array.from(PATTERN_HANDLERS.entries()).sort(
+    (a, b) => a[1].priority - b[1].priority,
+  );
+
+  // Process each pattern type in order
+  for (const [name, config] of sorted) {
+    const { type, handler } = config;
+
+    // Process smart paragraph patterns
+    if (type === "smart") {
+      result = processSmartParagraph(result, name, handler);
+    }
+
+    // Process inline patterns
+    if (type === "inline") {
+      result = processInline(result, name, handler);
+    }
+
+    // Process block patterns
+    if (type === "block") {
+      result = processBlock(result, name, handler);
+    }
+  }
+
+  // Warn about unprocessed patterns (for debugging)
+  const unprocessed = findUnprocessedPatterns(result);
+  unprocessed.forEach((pattern) => {
+    log.warn(`Unprocessed pattern: ::${pattern}`);
+  });
+
+  return result;
+}
+
+/**
+ * Find unprocessed ::patterns (for debugging)
+ */
+function findUnprocessedPatterns(content) {
+  const patterns = [];
+  const regex = /^::([\w-]+)/gm;
+  let match;
+
+  while ((match = regex.exec(content)) !== null) {
+    patterns.push(match[1]);
+  }
+
+  return [...new Set(patterns)];
+}
+
+// ============================================================================
+// BUILT-IN PATTERN REGISTRATION
+// ============================================================================
+
+/**
+ * Register Smart Paragraph Patterns
+ * These affect the next paragraph without needing ::end
+ */
+
+// Hero sizing - wraps in div to allow markdown processing
+registerPattern("hero", { type: "smart", priority: 50 }, (match) => {
+  return `<div class="hero">
+
+${match.content}
+
+</div>`;
+});
+
+// Feature sizing - wraps in div to allow markdown processing
+registerPattern("feature", { type: "smart", priority: 50 }, (match) => {
+  return `<div class="feature">
+
+${match.content}
+
+</div>`;
+});
+
+/**
+ * Register Inline Patterns
+ * Single-line directives with immediate content
+ */
+
+// Spacing utilities
+registerPattern("space", { type: "inline", priority: 60 }, (match) => {
+  const sizeMap = { small: "2", medium: "4", large: "6", xlarge: "8" };
+  const size = (match.value || "").trim();
+  return `<div class="space-${sizeMap[size] || "4"}"></div>\n`;
+});
+
+// Legacy inline alerts
+registerPattern("note", { type: "inline", priority: 60 }, (match) => {
+  return `<aside class="note">${match.value}</aside>`;
+});
+
+registerPattern("alert", { type: "inline", priority: 60 }, (match) => {
+  return `<div class="alert">${match.value}</div>`;
+});
+
+registerPattern("warning", { type: "inline", priority: 60 }, (match) => {
+  return `<div class="alert warning">${match.value}</div>`;
+});
+
+registerPattern("error", { type: "inline", priority: 60 }, (match) => {
+  return `<div class="alert error">${match.value}</div>`;
+});
+
+registerPattern("success", { type: "inline", priority: 60 }, (match) => {
+  return `<div class="alert success">${match.value}</div>`;
+});
+
+registerPattern("muted", { type: "inline", priority: 60 }, (match) => {
+  return `<p class="muted">${match.value}</p>`;
+});
+
+registerPattern("subtle", { type: "inline", priority: 60 }, (match) => {
+  return `<p class="subtle">${match.value}</p>`;
+});
+
+/**
+ * Register Block Patterns
+ * Multi-line containers with ::end delimiter
+ */
+
+// Callout system (Obsidian-style)
+registerPattern("callout", { type: "block", priority: 40 }, (match) => {
+  const args = String(match.args || "").trim();
+  const content = String(match.content || "");
+
+  // Parse args: [+-]? type
+  const argsMatch = args.match(/^([+-])?\s*(.+)$/);
+  if (!argsMatch) {
+    return match.raw;
+  }
+
+  const [, fold, header] = argsMatch;
+  const type = header.toLowerCase();
+  const title = header.charAt(0).toUpperCase() + header.slice(1);
+  const isCollapsible = fold === "+" || fold === "-";
+  const isOpen = fold === "+";
+
+  // Obsidian callout icons
+  const icons = {
+    note: "📝",
+    tip: "💡",
+    info: "ℹ️",
+    warning: "⚠️",
+    danger: "⚡",
+    success: "✅",
+    question: "❓",
+    quote: "💬",
+    abstract: "📋",
+    bug: "🐛",
+    example: "📄",
+    failure: "❌",
+    todo: "☑️",
+  };
+
+  const icon = icons[type] || icons.note;
+
+  if (isCollapsible) {
+    return `<details class="callout" data-callout="${type}"${isOpen ? " open" : ""}>
+<summary class="callout-title">
+<span class="callout-icon">${icon}</span>
+<span class="callout-title-inner">${title}</span>
+</summary>
+<div class="callout-content">
+
+${content}
+
+</div>
+</details>\n`;
+  } else {
+    return `<div class="callout" data-callout="${type}">
+<div class="callout-title">
+<span class="callout-icon">${icon}</span>
+<span class="callout-title-inner">${title}</span>
+</div>
+<div class="callout-content">
+
+${content}
+
+</div>
+</div>\n`;
+  }
+});
+
+// Columns layout (doesn't split, just wraps - use ::split for multi-column)
+registerPattern("columns", { type: "block", priority: 40 }, (match) => {
+  const cols = match.args || "2";
+  const items = splitContent(match.content);
+
+  // If content has --- separators, create proper columns
+  if (items.length > 1) {
+    let html = `<div class="columns-${cols}">\n`;
+    items.forEach((item) => {
+      html += `<div class="column">
+
+${item}
+
+</div>\n`;
+    });
+    html += `</div>\n`;
+    return html;
+  }
+
+  // Otherwise just wrap the content
+  return `<div class="columns-${cols}">
+
+${match.content}
+
+</div>\n`;
+});
+
+// Card container
+registerPattern("card", { type: "block", priority: 40 }, (match) => {
+  return `<div class="card">
+
+${match.content}
+
+</div>\n`;
+});
+
+// Cards grid (auto-detect count from --- separators)
+registerPattern("cards", { type: "block", priority: 40 }, (match) => {
+  const cards = splitContent(match.content);
+  const count = cards.length;
+
+  let html = `<div class="grid-${count}">\n`;
+  cards.forEach((card) => {
+    html += `<div class="sm:row card">
+
+${card}
+
+</div>\n`;
+  });
+  html += `</div>\n`;
+  return html;
+});
+
+// Container variants - hero block (with ::end for multi-paragraph content)
+registerPattern("hero-block", { type: "block", priority: 40 }, (match) => {
+  const align = (match.args || "").trim();
+  const alignClass = align ? `text-${align}` : "";
+  return `<div class="container-hero ${alignClass}">
+
+${match.content}
+
+</div>\n`;
+});
+
+// Container variants
+registerPattern("small", { type: "block", priority: 40 }, (match) => {
+  return `<div class="container-small">
+
+${match.content}
+
+</div>\n`;
+});
+
+registerPattern("accent", { type: "block", priority: 40 }, (match) => {
+  return `<div class="container-accent">
+
+${match.content}
+
+</div>\n`;
+});
+
+// Feature block (with ::end for multi-paragraph content)
+registerPattern("feature-block", { type: "block", priority: 40 }, (match) => {
+  return `<div class="container-feature">
+
+${match.content}
+
+</div>\n`;
+});
+
+// Center content
+registerPattern("center", { type: "block", priority: 40 }, (match) => {
+  return `<div class="center">
+
+${match.content}
+
+</div>\n`;
+});
+
+// Grid layout
+registerPattern("grid", { type: "block", priority: 40 }, (match) => {
+  const items = splitContent(match.content);
+  const count = items.length;
+
+  let html = `<div class="grid-${count}">\n`;
+  items.forEach((item) => {
+    html += `<div class="sm:row">
+
+${item}
+
+</div>\n`;
+  });
+  html += `</div>\n`;
+  return html;
+});
+
+// Split layout (e.g., ::split 8/4)
+registerPattern("split", { type: "block", priority: 40 }, (match) => {
+  const sizes = (match.args || "")
+    .split("/")
+    .map((n) => parseInt(n, 10))
+    .filter((n) => !isNaN(n) && n > 0);
+  const cols = splitContent(match.content);
+
+  let html = '<div class="grid">\n';
+  cols.forEach((col, i) => {
+    const span = sizes[i] || Math.max(1, Math.floor(12 / cols.length));
+    html += `<div class="sm:row col-${span}">
+
+${col}
+
+</div>\n`;
+  });
+  html += "</div>\n";
+  return html;
+});
+
+// Image with caption
+registerPattern("image", { type: "block", priority: 40 }, (match) => {
+  const variant = (match.args || "").trim();
+  const lines = String(match.content || "").split("\n");
+  const url = (lines[0] || "").trim();
+  const caption = lines.slice(1).join("\n").trim();
+
+  let html = `<figure class="image-${variant}">\n`;
+  html += `  <img src="${url}" alt="${caption || ""}">\n`;
+  if (caption) html += `  <figcaption>${caption}</figcaption>\n`;
+  html += `</figure>\n`;
+  return html;
+});
+
+// Gallery
+registerPattern("gallery", { type: "block", priority: 40 }, (match) => {
+  const images = splitContent(match.content);
+  const count = images.length;
+  const colSpan = Math.max(1, Math.floor(12 / count));
+
+  let html = '<div class="gallery grid gap-4">\n';
+  images.forEach((img) => {
+    const url = String(img || "").trim();
+    html += `  <div class="col-12 md:col-${colSpan}">\n`;
+    html += `    <img src="${url}" alt="">\n`;
+    html += `  </div>\n`;
+  });
+  html += "</div>\n";
+  return html;
+});
+
+// Button
+registerPattern("button", { type: "block", priority: 40 }, (match) => {
+  const variant = (match.args || "").trim();
+  const linkMatch = String(match.content || "").match(
+    /\[([^\]]+)\]\(([^)]+)\)/,
+  );
+
+  if (linkMatch) {
+    const [, text, url] = linkMatch;
+    const classes = variant ? `button button-${variant}` : "button";
+    return `<a href="${url}" class="${classes}">${text}</a>\n`;
+  }
+
+  return match.raw;
+});
+
+// Form
+registerPattern("form", { type: "block", priority: 40 }, (match) => {
+  const formType = (match.args || "").trim() || "contact";
+  const fields = String(match.content || "")
+    .split("\n")
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+  let html = `<form class="form form-${formType}" method="POST" action="/api/${formType}">\n`;
+
+  fields.forEach((field) => {
+    const fieldName = field.toLowerCase();
+    const fieldType =
+      fieldName === "email"
+        ? "email"
+        : fieldName === "message"
+          ? "textarea"
+          : "text";
+
+    html += `  <div class="form-field">\n`;
+    html += `    <label for="${fieldName}">${field}</label>\n`;
+
+    if (fieldType === "textarea") {
+      html += `    <textarea id="${fieldName}" name="${fieldName}" required></textarea>\n`;
+    } else {
+      html += `    <input type="${fieldType}" id="${fieldName}" name="${fieldName}" required>\n`;
+    }
+
+    html += `  </div>\n`;
+  });
+
+  html += `  <button type="submit" class="button button-primary">Send</button>\n`;
+  html += `</form>\n`;
+
+  return html;
+});
+
+// Export for testing/debugging
+export { PATTERN_HANDLERS, registerPattern, splitContent };

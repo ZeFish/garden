@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html class="rhythm" lang="en" data-standard-version="0.18.31" data-theme="newspaper">
+
+
+  <head>
+      
+      <title>Standard Framework</title>
+    </head>
+<link rel="stylesheet" href="/assets/fonts/inter/index.css">
+    <link rel="stylesheet" href="/assets/fonts/instrument-sans/index.css">
+    <link rel="stylesheet" href="/assets/fonts/instrument-serif/index.css">
+    <link rel="stylesheet" href="/assets/fonts/fraunces/index.css">
+    <link rel="stylesheet" href="/assets/fonts/ibm-plex-mono/index.css">
+    <link rel="stylesheet" href="/assets/fonts/newsreader/index.css">
+<link rel="stylesheet" href="/assets/standard/standard.bundle.css?v=1764877545955">
+    <script src="/assets/standard/standard.bundle.full.js?v=1764877545955" type="module"></script><script src="/assets/standard/standard.lab.js?v=1764877545955"></script>
+
+    <body hx-boost="true" hx-ext="preload" preload="mouseover" hx-target="body" hx-swap="innerHTML scroll:window:top">
+
+
+      <a href="#main" class="skip-link" preload>Skip to content</a>
+
+
+  		<header class="flex font-interface" style="justify-content: space-between; max-width: 100%;">
+  			<p>
+  				<a href="/" style="text-decoration: none;" preload>Standard Framework</a>
+  			</p>
+<nav class="menu horizontal" aria-label="Navigation"><ul><li class=""><a class="" href="/docs/" preload>Docs</a></li><li class=""><a class="" href="/getting-started/" preload>Getting Started</a></li><li class=""><a class="" href="/cheat-sheet/" preload>Cheat Sheet</a></li></ul></nav>   		</header>
+
+
+     	<main class="prose">
+        <p>/**</p>
+<ul>
+<li>STANDARD FRAMEWORK – Logger&nbsp;Documentation</li>
+<li></li>
+<li>The&nbsp;Standard Framework provides a&nbsp;beautiful, branded logger that’s&nbsp;available</li>
+<li>to&nbsp;any project using Standard as a&nbsp;plugin.</li>
+<li></li>
+<li>The&nbsp;logger provides consistent, colored output with scopes and&nbsp;verbosity control.<br>&nbsp;*/</li>
+</ul>
+<p>// <mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark>=<br> // QUICK START – Using the&nbsp;Logger<br> // <mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark>=</p>
+<p>/**</p>
+<ul>
+<li>
+<ol>
+<li>Import the&nbsp;logger in&nbsp;your JavaScript/TypeScript&nbsp;files:</li>
+</ol>
+</li>
+<li></li>
+<li>import { createLogger } from&nbsp;“@stnd/build/logger”;</li>
+<li></li>
+<li>const logger =&nbsp;createLogger({</li>
+<li>scope:&nbsp;“MyComponent”,</li>
+<li>verbose:&nbsp;true</li>
+<li>});</li>
+<li></li>
+<li><a href="http://logger.info" class="external-link" rel="noopener noreferrer" target="_blank" hx-disable>logger.info</a>(“Processing&nbsp;started”);</li>
+<li>logger.success(“Operation&nbsp;completed”);</li>
+<li>logger.warn(“This might be&nbsp;a&nbsp;problem”);</li>
+<li>logger.error(“Something went&nbsp;wrong”);</li>
+<li>logger.debug(“Detailed debug info”); // Only shows if&nbsp;verbose:&nbsp;true</li>
+<li>logger.banner(“1.0.0”, “<a href="https://example.com" class="external-link" rel="noopener noreferrer" target="_blank" hx-disable>https://example.com</a>“);<br>&nbsp;*/</li>
+</ul>
+<p>// <mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark>=<br> // USAGE IN&nbsp;ASTRO COMPONENTS<br> // <mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark>=</p>
+<p>/**</p>
+<ul>
+<li>
+<ol start="2">
+<li>In&nbsp;Astro components (.astro files), use it&nbsp;in&nbsp;the&nbsp;frontmatter:</li>
+</ol>
+</li>
+<li></li>
+<li>
+<hr>
+</li>
+<li>import { createLogger } from&nbsp;“@stnd/build/logger”;</li>
+<li></li>
+<li>const logger = createLogger({ scope: “MyLayout”&nbsp;});</li>
+<li></li>
+<li><a href="http://logger.info" class="external-link" rel="noopener noreferrer" target="_blank" hx-disable>logger.info</a>(“Layout&nbsp;mounted”);</li>
+<li></li>
+<li>interface Props&nbsp;{</li>
+<li>title:&nbsp;string;</li>
+<li>}</li>
+<li></li>
+<li>const { title } =&nbsp;Astro.props;</li>
+<li>
+<hr>
+</li>
+<li></li>
+<li>
+<h1>{title}</h1>
+</li>
+</ul>
+<p>*/</p>
+<p>// <mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark>=<br> // USAGE IN&nbsp;REMARK PLUGINS<br> // <mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark>=</p>
+<p>/**</p>
+<ul>
+<li>
+<ol start="3">
+<li>In&nbsp;remark plugins, import and&nbsp;create a&nbsp;logger at&nbsp;module&nbsp;level:</li>
+</ol>
+</li>
+<li></li>
+<li>import { createLogger } from&nbsp;“@stnd/build/logger”;</li>
+<li></li>
+<li>const logger = createLogger({ scope: “MyPlugin”&nbsp;});</li>
+<li></li>
+<li>export default function remarkMyPlugin(options = {})&nbsp;{</li>
+<li>const { verbose = false } =&nbsp;options;</li>
+<li></li>
+<li>logger.debug(“Plugin&nbsp;initialized”);</li>
+<li></li>
+<li>return function transformer(tree, file)&nbsp;{</li>
+<li><a href="http://logger.info" class="external-link" rel="noopener noreferrer" target="_blank" hx-disable>logger.info</a>(<code>Processing: ${file.path}</code>);</li>
+<li></li>
+<li>if&nbsp;(verbose)&nbsp;{</li>
+<li>logger.debug(“Verbose mode&nbsp;enabled”);</li>
+<li>}</li>
+<li>};</li>
+<li>}<br>&nbsp;*/</li>
+</ul>
+<p>// <mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark>=<br> // API REFERENCE<br> // <mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark>=</p>
+<p>/**</p>
+<ul>
+<li>createLogger(options)</li>
+<li></li>
+<li>Creates a&nbsp;logger instance with the&nbsp;given&nbsp;options.</li>
+<li></li>
+<li>@param {Object} options – Configuration&nbsp;options</li>
+<li>@param {string} options.scope – Optional scope/namespace for&nbsp;log&nbsp;messages</li>
+<li>@param {boolean} options.verbose – Enable debug logging (default:&nbsp;false)</li>
+<li></li>
+<li>@returns {Object} Logger instance with the&nbsp;following&nbsp;methods:</li>
+<li></li>
+<li>Methods:</li>
+<li>
+<hr>
+</li>
+<li></li>
+<li><a href="http://logger.info" class="external-link" rel="noopener noreferrer" target="_blank" hx-disable>logger.info</a>(…args)</li>
+<li>Logs informational messages with a&nbsp;blue ℹ&nbsp;icon</li>
+<li>Usage: <a href="http://logger.info" class="external-link" rel="noopener noreferrer" target="_blank" hx-disable>logger.info</a>(“Processing&nbsp;started”);</li>
+<li></li>
+<li>logger.success(…args)</li>
+<li>Logs success messages with a&nbsp;green ✓&nbsp;icon</li>
+<li>Usage: logger.success(“Build&nbsp;completed”);</li>
+<li></li>
+<li>logger.warn(…args)</li>
+<li>Logs warning messages with a&nbsp;yellow ⚠&nbsp;icon</li>
+<li>Usage: logger.warn(“Missing&nbsp;configuration”);</li>
+<li></li>
+<li>logger.error(…args)</li>
+<li>Logs error messages with a&nbsp;red ✖&nbsp;icon</li>
+<li>Usage: logger.error(“Failed to&nbsp;parse”,&nbsp;error);</li>
+<li></li>
+<li>logger.debug(…args)</li>
+<li>Logs debug messages with a&nbsp;magenta ⊙&nbsp;icon</li>
+<li>Only shows if&nbsp;verbose:&nbsp;true</li>
+<li>Usage: logger.debug(“Detailed info:”,&nbsp;data);</li>
+<li></li>
+<li>logger.banner(version,&nbsp;url)</li>
+<li>Logs a&nbsp;branded banner with version&nbsp;info</li>
+<li>Usage: logger.banner(“1.0.0”, “<a href="https://example.com" class="external-link" rel="noopener noreferrer" target="_blank" hx-disable>https://example.com</a>“);<br>&nbsp;*/</li>
+</ul>
+<p>// <mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark>=<br> // OUTPUT EXAMPLES<br> // <mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark>=</p>
+<p>/**</p>
+<ul>
+<li>Output examples with&nbsp;scopes:</li>
+<li></li>
+<li>Stdn::GD [Backlinks] ✓ Entry registered:&nbsp;“getting-started”</li>
+<li>Stdn::GD [Frontmatter Defaults] ⚠ Missing title, using&nbsp;filename</li>
+<li>Stdn::GD [Fix Dates] ℹ Processing date&nbsp;fields</li>
+<li>Stdn::GD [Core] ✓ v0.18.17:: <a href="https://standard.ffp.co" class="external-link" rel="noopener noreferrer" target="_blank" hx-disable>https://standard.ffp.co</a></li>
+<li></li>
+<li>The&nbsp;format&nbsp;is:</li>
+<li>
+<ul>
+<li>“Stdn::GD” = Standard Framework branding&nbsp;(orange::)</li>
+</ul>
+</li>
+<li>
+<ul>
+<li>“[Scope]” = Optional scope/namespace&nbsp;(blue)</li>
+</ul>
+</li>
+<li>
+<ul>
+<li>Icon = Message type (✓, ⚠, ℹ, ✖,&nbsp;⊙)</li>
+</ul>
+</li>
+<li>
+<ul>
+<li>Message = Your log message<br>&nbsp;*/</li>
+</ul>
+</li>
+</ul>
+<p>// <mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark>=<br> // BEST PRACTICES<br> // <mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark>=</p>
+<p>/**</p>
+<ul>
+<li>
+<ol>
+<li>Always provide a&nbsp;scope:</li>
+</ol>
+</li>
+<li>✓ const logger = createLogger({ scope: “MyPlugin”&nbsp;});</li>
+<li>✗ const logger =&nbsp;createLogger();</li>
+<li></li>
+<li>
+<ol start="2">
+<li>Use appropriate log&nbsp;levels:</li>
+</ol>
+</li>
+<li>
+<ul>
+<li>info() for&nbsp;general&nbsp;information</li>
+</ul>
+</li>
+<li>
+<ul>
+<li>success() for&nbsp;completed&nbsp;operations</li>
+</ul>
+</li>
+<li>
+<ul>
+<li>warn() for&nbsp;potential&nbsp;issues</li>
+</ul>
+</li>
+<li>
+<ul>
+<li>error() for&nbsp;failures</li>
+</ul>
+</li>
+<li>
+<ul>
+<li>debug() for&nbsp;detailed troubleshooting (verbose&nbsp;only)</li>
+</ul>
+</li>
+<li></li>
+<li>
+<ol start="3">
+<li>Keep messages&nbsp;concise:</li>
+</ol>
+</li>
+<li>✓ <a href="http://logger.info" class="external-link" rel="noopener noreferrer" target="_blank" hx-disable>logger.info</a>(“Processing markdown&nbsp;files”);</li>
+<li>✗ <a href="http://logger.info" class="external-link" rel="noopener noreferrer" target="_blank" hx-disable>logger.info</a>(“The&nbsp;system is&nbsp;now going to&nbsp;process all of&nbsp;the&nbsp;markdown files that were found in&nbsp;the&nbsp;content&nbsp;directory”);</li>
+<li></li>
+<li>
+<ol start="4">
+<li>Use debug() for&nbsp;verbose&nbsp;output:</li>
+</ol>
+</li>
+<li>logger.debug(“Raw data:”, complexObject); // Only in&nbsp;verbose&nbsp;mode</li>
+<li></li>
+<li>
+<ol start="5">
+<li>Create logger at&nbsp;module level for&nbsp;plugins:</li>
+</ol>
+</li>
+<li>// Good – reused across all transformer&nbsp;calls</li>
+<li>const logger = createLogger({ scope: “MyPlugin”&nbsp;});</li>
+<li>export default function remarkMyPlugin()&nbsp;{</li>
+<li>return (tree, file) =&gt; { <a href="http://logger.info" class="external-link" rel="noopener noreferrer" target="_blank" hx-disable>logger.info</a>(…);&nbsp;};</li>
+<li>}</li>
+<li></li>
+<li>// Avoid – creates new logger for&nbsp;each&nbsp;file</li>
+<li>export default function remarkMyPlugin()&nbsp;{</li>
+<li>return (tree, file) =&gt;&nbsp;{</li>
+<li>const logger = createLogger({ scope: “MyPlugin”&nbsp;});</li>
+<li><a href="http://logger.info" class="external-link" rel="noopener noreferrer" target="_blank" hx-disable>logger.info</a>(…);</li>
+<li>};</li>
+<li>}<br>&nbsp;*/</li>
+</ul>
+<p>// <mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark>=<br> // COLORS AND&nbsp;STYLING<br> // <mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark>=</p>
+<p>/**</p>
+<ul>
+<li>The&nbsp;logger uses ANSI color codes for&nbsp;terminal&nbsp;output:</li>
+<li></li>
+<li>
+<ul>
+<li>Blue (ℹ) =&nbsp;Information</li>
+</ul>
+</li>
+<li>
+<ul>
+<li>Green (✓) =&nbsp;Success</li>
+</ul>
+</li>
+<li>
+<ul>
+<li>Yellow (⚠) =&nbsp;Warning</li>
+</ul>
+</li>
+<li>
+<ul>
+<li>Red (✖) =&nbsp;Error</li>
+</ul>
+</li>
+<li>
+<ul>
+<li>Magenta (⊙) =&nbsp;Debug</li>
+</ul>
+</li>
+<li>
+<ul>
+<li>Orange (::) = Standard Framework&nbsp;branding</li>
+</ul>
+</li>
+<li></li>
+<li>These colors work&nbsp;in:</li>
+<li>
+<ul>
+<li>Terminal/console</li>
+</ul>
+</li>
+<li>
+<ul>
+<li>npm&nbsp;output</li>
+</ul>
+</li>
+<li>
+<ul>
+<li>GitHub Actions&nbsp;logs</li>
+</ul>
+</li>
+<li>
+<ul>
+<li>Most modern&nbsp;terminals</li>
+</ul>
+</li>
+<li></li>
+<li>The&nbsp;logger automatically falls back to&nbsp;16-color ANSI for&nbsp;compatibility,</li>
+<li>and&nbsp;uses 24-bit truecolor (RGB) for&nbsp;extended colors when available.<br>&nbsp;*/</li>
+</ul>
+<p>// <mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark>=<br> // EXPORT SUMMARY<br> // <mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark><mark>=</mark>=</p>
+<p>/**</p>
+<ul>
+<li>Available exports from&nbsp;@stnd/build/logger:</li>
+<li></li>
+<li>
+<ul>
+<li>createLogger(options)</li>
+</ul>
+</li>
+<li>→ Factory function to&nbsp;create logger&nbsp;instances</li>
+<li>→ Recommended for&nbsp;use throughout your&nbsp;project</li>
+<li></li>
+<li>Example:</li>
+<li></li>
+<li>import { createLogger } from&nbsp;“@stnd/build/logger”;</li>
+<li></li>
+<li>const logger =&nbsp;createLogger({</li>
+<li>scope:&nbsp;“MyFeature”,</li>
+<li>verbose: process.env.DEBUG ===&nbsp;“true”</li>
+<li>});<br>&nbsp;*/</li>
+</ul>
+
+      </main>
+
+
+      <hr>
+			<footer class="smaller font-interface">
+				<p>©  Francis Fontaine · <a href="/" preload>Standard Framework</a> · <a href="https://github.com/ZeFish/Standard/blob/main/LICENSE" class="external-link" rel="noopener noreferrer" target="_blank" hx-disable>MIT License</a> · 0.18.31</p>
+			</footer>
+
+
+	</body>
+</html>

@@ -1,0 +1,217 @@
+@use "standard-00-variables" as *;
+
+/**
+ * @component Prose Layout System
+ * @category Layout
+ * @description Prose-focused layout system for optimal reading experience with proper
+ * line lengths based on typography research (60-75 characters). Uses CSS Grid with
+ * responsive content columns for sidebars, accents, and featured content.
+ * Inspired by fine-art typography and classical book design principles.
+ *
+ * @prop {class} .prose Main article/content container for readable prose
+ * @prop {class} .small Narrow sidebar width container
+ * @prop {class} .accent Accent container with background color
+ * @prop {class} .feature Featured content with larger spacing
+ * @prop {class} .hero Full-width container
+ * @prop {variable} --line-width-xs Extra small (24rem / 384px)
+ * @prop {variable} --line-width-s Small (32rem / 512px)
+ * @prop {variable} --line-width-m Medium (42rem / 672px) - default
+ * @prop {variable} --line-width-l Large (50rem / 800px)
+ * @prop {variable} --line-width-xl Extra large (60rem / 960px)
+ *
+ * @example
+ * // Standard article with proper reading width
+ * <article class="prose">
+ *   <h1>Article Title</h1>
+ *   <p>Content here stays within optimal reading width...</p>
+ * </article>
+ *
+ * // Narrow sidebar content
+ * <div class="prose small">
+ *   <p>Short form content</p>
+ * </div>
+ *
+ * // Featured content with emphasis
+ * <section class="prose feature">
+ *   <blockquote>Important quote with extra space</blockquote>
+ * </section>
+ *
+ * @since 0.1.0
+ * @see https://www.rsub.com/blog/how-long-should-a-line-of-text-be/
+ */
+
+/* Prose Layout Design Tokens - Using logical properties */
+:root {
+  /* Layout grid tokens */
+  --content: min(var(--line-width), 100%);
+  /* ← FIXED */
+  --content-small: max(calc(var(--space-2) - var(--space)), var(--space));
+  --content-editorial: minmax(0, var(--space-2));
+  --content-feature: minmax(0, var(--space-4));
+  --content-hero: minmax(0, 1fr);
+}
+
+/* Prose Layout System - Article content grid and positioning */
+/* Inspired by fine-art typography and book design principles */
+
+:where(.prose) {
+  display: grid;
+  grid-template-columns:
+    [hero-start] var(--content-hero) [feature-start] var(--content-feature)
+    [editorial-start] var(--content-editorial) [content-start] var(--content)
+    [content-end] var(--content-editorial) [editorial-end] var(
+      --content-feature
+    )
+    [feature-end] var(--content-hero) [hero-end];
+
+  position: relative;
+  z-index: var(--z-base);
+  /* Default content positioning */
+
+  > * {
+    grid-column: content;
+  }
+
+  .container-small {
+    grid-column: content;
+    margin-inline: var(--content-small);
+  }
+
+  table,
+  .scroll:has(table),
+  .editorial {
+    grid-column: editorial;
+    margin-inline: 0;
+  }
+
+  .feature {
+    grid-column: feature;
+    margin-inline: 0;
+  }
+  .full,
+  .hero {
+    grid-column: hero;
+  }
+
+  .hero {
+    margin-inline: calc(var(--gap-body) * -1);
+
+    > * {
+      margin-inline: 0;
+    }
+  }
+
+  /* =========================== */
+  /* TYPOGRAPHIC NUANCES         */
+  /* =========================== */
+
+  /* Image gallery layout */
+  &:not(.no-grid) {
+    p:has(img),
+    p:has(video) {
+      display: flex;
+      gap: var(--gap-grid-img, 0.5rlh);
+      border-radius: var(--radius);
+
+      > * {
+        flex: 1 1 auto;
+        min-width: 1%;
+        min-height: 1%;
+        object-fit: cover;
+      }
+
+      img,
+      img:first-child,
+      img:last-child {
+        margin-inline: auto;
+        flex-grow: 0;
+        /* prevents the image from stretching to fill */
+      }
+
+      br {
+        display: none;
+      }
+    }
+
+    .callout p:has(img),
+    .callout p:has(img) br {
+      display: block;
+    }
+
+    /* Adjacent images get reduced spacing  + var(--img-gap)    */
+    p:has(img) + p:has(img) {
+      margin-block-start: var(--gap-grid-img, 0.5rlh) !important;
+    }
+  }
+
+  :where(#{$rhythm-block-elements}) {
+    > :is(h1, h2, h3, h4, h5, h6):where(:first-child) {
+      margin-block-start: 0;
+    }
+  }
+
+  /* Note: Page's main title h1:first-child retains spacing via direct child selector */
+  /* The > h1:first-child selector in h1 rule ensures it overrides rhythm's > * margin-reset */
+
+  /* Basic media styling */
+  img,
+  audio,
+  video {
+    margin: 0;
+    margin-inline: auto;
+    max-inline-size: 100%;
+  }
+
+  p {
+    text-wrap: pretty;
+    overflow-wrap: anywhere;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    text-wrap: balance;
+  }
+
+  @media (max-width: #{$mobile}) {
+    .container-small,
+    .callout,
+    blockquote,
+    pre,
+    figure,
+    p:has(img) {
+      margin-inline: 0;
+    }
+  }
+
+  /* Mermaid diagrams */
+  .mermaid {
+    margin-block-end: var(--space);
+    margin-inline: auto;
+    padding: var(--space);
+  }
+
+  p img {
+    max-inline-size: 100%;
+  }
+
+  a {
+    overflow-wrap: break-word;
+  }
+}
+
+/* Animation keyframes */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

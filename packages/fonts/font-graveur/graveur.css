@@ -1,0 +1,17 @@
+/* Graveur Variable Font */
+
+@font-face {
+    font-family: "Graveur";
+    src: url("./fonts/Graveur-VAR.woff2") format("woff2");
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Graveur";
+    src: url("./fonts/Graveur-VAR-Italic.woff2") format("woff2");
+    font-weight: 100 900;
+    font-style: italic;
+    font-display: swap;
+}

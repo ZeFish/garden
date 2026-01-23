@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html class="rhythm" lang="en" data-standard-version="0.18.31" data-theme="newspaper">
+
+
+  <head>
+      
+      <title>Standard Framework</title>
+    </head>
+<link rel="stylesheet" href="/assets/fonts/inter/index.css">
+    <link rel="stylesheet" href="/assets/fonts/instrument-sans/index.css">
+    <link rel="stylesheet" href="/assets/fonts/instrument-serif/index.css">
+    <link rel="stylesheet" href="/assets/fonts/fraunces/index.css">
+    <link rel="stylesheet" href="/assets/fonts/ibm-plex-mono/index.css">
+    <link rel="stylesheet" href="/assets/fonts/newsreader/index.css">
+<link rel="stylesheet" href="/assets/standard/standard.bundle.css?v=1764877545956">
+    <script src="/assets/standard/standard.bundle.full.js?v=1764877545956" type="module"></script><script src="/assets/standard/standard.lab.js?v=1764877545956"></script>
+
+    <body hx-boost="true" hx-ext="preload" preload="mouseover" hx-target="body" hx-swap="innerHTML scroll:window:top">
+
+
+      <a href="#main" class="skip-link" preload>Skip to content</a>
+
+
+  		<header class="flex font-interface" style="justify-content: space-between; max-width: 100%;">
+  			<p>
+  				<a href="/" style="text-decoration: none;" preload>Standard Framework</a>
+  			</p>
+<nav class="menu horizontal" aria-label="Navigation"><ul><li class=""><a class="" href="/docs/" preload>Docs</a></li><li class=""><a class="" href="/getting-started/" preload>Getting Started</a></li><li class=""><a class="" href="/cheat-sheet/" preload>Cheat Sheet</a></li></ul></nav>   		</header>
+
+
+     	<main class="prose">
+        <h1>Font Management System</h1>
+<p>Perfect! Crystal clear now. Let me&nbsp;document&nbsp;this:</p>
+<h2>Implementation Overview</h2>
+<p>Font Management System provides automatic font loading with support for&nbsp;both local fonts and&nbsp;Google Fonts. It&nbsp;scans the&nbsp;<code>/assets/fonts/</code> directory and&nbsp;auto-detects weights, styles, and&nbsp;variable&nbsp;fonts.</p>
+<h2>How It&nbsp;Works</h2>
+<p>In&nbsp;1734, William Caslon released his first typeface specimen sheet, forever changing how printers selected fonts. Before Caslon, printers had&nbsp;to&nbsp;physically visit foundries to&nbsp;see type samples. His innovation? A&nbsp;single sheet showing everything available—weights, styles,&nbsp;sizes.</p>
+<p>This system brings that same simplicity to&nbsp;web development. Instead of&nbsp;wrestling with Google Fonts URLs, @import statements, and&nbsp;font-display strategies, you declare what you want and&nbsp;the&nbsp;system handles the&nbsp;rest. One line.&nbsp;Done.</p>
+<h2>Features</h2>
+<ul>
+<li><strong>Local Font Auto-detection</strong>: Scans <code>/assets/fonts/</code> for&nbsp;font&nbsp;files</li>
+<li><strong>Weight Detection</strong>: Automatically detects font weights from&nbsp;filenames</li>
+<li><strong>Variable Font Support</strong>: Recognizes and&nbsp;handles variable&nbsp;fonts</li>
+<li><strong>Google Fonts Integration</strong>: Generates optimized embed&nbsp;codes</li>
+<li><strong>CSS Variables</strong>: Automatically creates font family CSS&nbsp;variables</li>
+<li><strong>Smart Fallbacks</strong>: Generates appropriate fallback fonts based on&nbsp;font&nbsp;type</li>
+</ul>
+<h2>File Naming Convention</h2>
+<pre><code>/assets/fonts/
+  ├── inter.woff2                 ← Regular (400 normal)
+  ├── inter-italic.woff2          ← Regular italic (400 italic)
+  ├── inter-700.woff2             ← Bold (700 normal)
+  ├── inter-700-italic.woff2      ← Bold italic (700 italic)
+  ├── inter-variable.woff2        ← Variable (100-900)
+  ├── merriweather.woff2
+  └── merriweather-700.woff2
+</code></pre>
+<p><strong>Pattern:</strong> <code>{fontname}[-{weight}][-italic].{format}</code></p>
+<h2>Usage Examples</h2>
+<h3>Local Fonts (Auto-detect)</h3>
+<p>Scans <code>/assets/fonts/</code> for&nbsp;inter*.woff2 files and&nbsp;automatically&nbsp;detects:</p>
+<ul>
+<li>Regular weight&nbsp;(400)</li>
+<li>Bold weight&nbsp;(700)</li>
+<li>Variable font&nbsp;support</li>
+<li>Italic&nbsp;variants</li>
+</ul>
+<h3>Google Fonts</h3>
+<p>Loads from Google with default weights (300–700) and&nbsp;both normal and&nbsp;italic&nbsp;styles.</p>
+<h3>Google Fonts with Specific Weights</h3>
+<p>Customize which weights are&nbsp;loaded from Google&nbsp;Fonts.</p>
+<h3>Variable Google Font</h3>
+<p>Uses the&nbsp;full weight range (100–900) from Google&nbsp;Fonts.</p>
+<h3>Custom CSS Variable</h3>
+<p>Creates custom CSS variable names instead of&nbsp;default <code>--font-{name}</code>.</p>
+<h3>Multiple Fonts</h3>
+<p>Load multiple fonts in&nbsp;sequence, each with their own&nbsp;configuration.</p>
+<h2>CSS Variables</h2>
+<p>The&nbsp;system automatically generates CSS custom properties for&nbsp;each&nbsp;font:</p>
+<ul>
+<li><code>--font-inter</code>: For&nbsp;Inter&nbsp;font</li>
+<li><code>--font-merriweather</code>: For&nbsp;Merriweather&nbsp;font</li>
+<li>Custom names: Use the&nbsp;<code>var</code> option to&nbsp;specify custom&nbsp;names</li>
+</ul>
+<h2>Future Improvements</h2>
+<ul>
+<li>Add automatic subset selection based on&nbsp;content&nbsp;language</li>
+<li>Support Bunny Fonts (privacy-friendly Google Fonts&nbsp;alternative)</li>
+<li>Add font loading performance&nbsp;metrics</li>
+<li>Generate fallback font stacks&nbsp;automatically</li>
+<li>Support font-feature-settings&nbsp;presets</li>
+</ul>
+<h2>Best Practices</h2>
+<ol>
+<li><strong>Use WOFF2 Format</strong>: Most efficient and&nbsp;widely&nbsp;supported</li>
+<li><strong>Include Variable Fonts</strong>: For&nbsp;better flexibility and&nbsp;smaller file&nbsp;sizes</li>
+<li><strong>Organize by&nbsp;Font Family</strong>: Keep related weights&nbsp;together</li>
+<li><strong>Use Semantic Naming</strong>: Make weight and&nbsp;style clear in&nbsp;filenames</li>
+<li><strong>Preconnect to&nbsp;Google</strong>: Improves loading performance for&nbsp;Google&nbsp;Fonts</li>
+</ol>
+
+      </main>
+
+
+      <hr>
+			<footer class="smaller font-interface">
+				<p>©  Francis Fontaine · <a href="/" preload>Standard Framework</a> · <a href="https://github.com/ZeFish/Standard/blob/main/LICENSE" class="external-link" rel="noopener noreferrer" target="_blank" hx-disable>MIT License</a> · 0.18.31</p>
+			</footer>
+
+
+	</body>
+</html>

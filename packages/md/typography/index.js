@@ -1,0 +1,68 @@
+/**
+ * Typography Plugins Index
+ * 
+ * Central registry for all typography transformation plugins.
+ * Import this file to initialize the typography system.
+ * 
+ * @module typography
+ */
+
+import { registerTypographyPlugin } from './manager.js';
+
+// Import all typography plugins
+import * as Syntax from './syntax.js';
+import * as ObsidianComments from './obsidian-comments.js';
+import * as Tags from './tags.js';
+import * as Wikilinks from './wikilinks.js';
+import * as Punctuation from './punctuation.js';
+import * as Quotes from './quotes.js';
+import * as Fractions from './fractions.js';
+import * as Arrows from './arrows.js';
+import * as Spacing from './spacing.js';
+import * as Orphans from './orphans.js';
+
+/**
+ * Initialize all typography plugins
+ * This should be called once at application startup
+ * 
+ * @returns {void}
+ */
+export function initializeTypographyPlugins() {
+  // Pre-processing (runs before markdown parsing)
+  registerTypographyPlugin('typography-syntax', Syntax); // ::syntax patterns (must run first)
+  registerTypographyPlugin('typography-obsidian-comments', ObsidianComments);
+
+  // Markdown-it integration (custom syntax)
+  registerTypographyPlugin('typography-tags', Tags);
+  registerTypographyPlugin('typography-wikilinks', Wikilinks);
+
+  // Post-processing (runs after HTML generation)
+  registerTypographyPlugin('typography-punctuation', Punctuation);
+  registerTypographyPlugin('typography-quotes', Quotes);
+  registerTypographyPlugin('typography-fractions', Fractions);
+  registerTypographyPlugin('typography-arrows', Arrows);
+  registerTypographyPlugin('typography-spacing', Spacing);
+  registerTypographyPlugin('typography-orphans', Orphans);
+}
+
+// Re-export manager functions for external use
+export {
+  registerTypographyPlugin,
+  runPreProcessing,
+  runPostProcessing,
+  getMarkdownItPlugins,
+  getAllTypographyPlugins,
+  clearTypographyPlugins,
+} from './manager.js';
+
+// Re-export configuration
+export {
+  typographyRules,
+  globalSymbols,
+  orphanWords,
+  fractionMap,
+  protectionPatterns,
+  getRulesForLocale,
+  getOrphanWordsForLocale,
+  defaultConfig,
+} from './config.js';

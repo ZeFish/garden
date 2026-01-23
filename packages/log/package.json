@@ -1,0 +1,11 @@
+{
+    "name": "@stnd/log",
+    "version": "0.1.0",
+    "type": "module",
+    "main": "./index.js",
+    "types": "./index.d.ts",
+    "exports": {
+        ".": "./index.js",
+        "./*": "./*"
+    }
+}

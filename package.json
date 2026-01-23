@@ -2,24 +2,20 @@
     "name": "standard-garden-monorepo",
     "version": "0.1.0",
     "private": true,
-    "workspaces": [
-        "apps/*",
-        "packages/*"
-    ],
     "scripts": {
         "build": "turbo run build",
         "dev": "turbo run dev",
-        "dev:desktop": "cd apps/desktop && npm run tauri:dev",
-        "build:desktop": "cd apps/desktop && npm run tauri:build",
+        "dev:desktop": "cd apps/desktop && pnpm run tauri:dev",
+        "build:desktop": "cd apps/desktop && pnpm run tauri:build",
         "build:macos": "cd apps/macos && ./build.sh release",
         "dev:macos": "cd apps/macos && swift run StandardGarden",
         "check": "turbo run check",
         "format": "prettier --write \"**/*.{ts,tsx,md}\"",
         "commit": "git add . && git commit",
         "changelog": "auto-changelog -p --template keepachangelog --output CHANGELOG.md",
-        "release": "npm run build && npm run commit && npm version patch && npm run changelog && git add CHANGELOG.md && git commit -m 'docs: update changelog' && git push && git push --tags && gh release create v$(node -p \"require('./package.json').version\") --generate-notes",
-        "release:minor": "npm run build && npm run commit && npm version minor && npm run changelog && git add CHANGELOG.md && git commit -m 'docs: update changelog' && git push && git push --tags && gh release create v$(node -p \"require('./package.json').version\") --generate-notes",
-        "release:major": "npm run build && npm run commit && npm version major && npm run changelog && git add CHANGELOG.md && git commit -m 'docs: update changelog' && git push && git push --tags && gh release create v$(node -p \"require('./package.json').version\") --generate-notes",
+        "release": "pnpm run build && pnpm run commit && pnpm version patch && pnpm run changelog && git add CHANGELOG.md && git commit -m 'docs: update changelog' && git push && git push --tags && gh release create v$(node -p \"require('./package.json').version\") --generate-notes",
+        "release:minor": "pnpm run build && pnpm run commit && pnpm version minor && pnpm run changelog && git add CHANGELOG.md && git commit -m 'docs: update changelog' && git push && git push --tags && gh release create v$(node -p \"require('./package.json').version\") --generate-notes",
+        "release:major": "pnpm run build && pnpm run commit && pnpm version major && pnpm run changelog && git add CHANGELOG.md && git commit -m 'docs: update changelog' && git push && git push --tags && gh release create v$(node -p \"require('./package.json').version\") --generate-notes",
         "clean:ports": "lsof -ti:8089,8088,24678 | xargs kill -9 2>/dev/null || true"
     },
     "devDependencies": {
@@ -30,7 +26,7 @@
     "overrides": {
         "cookie": "^0.7.0"
     },
-    "packageManager": "npm@10.2.4",
+    "packageManager": "pnpm@10.0.0",
     "dependencies": {
         "workers-og": "^0.0.27"
     }

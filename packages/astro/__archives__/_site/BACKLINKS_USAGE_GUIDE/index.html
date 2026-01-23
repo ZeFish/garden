@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html class="rhythm" lang="en" data-standard-version="0.18.31" data-theme="newspaper">
+
+
+  <head>
+      
+      <title>Standard Framework</title>
+    </head>
+<link rel="stylesheet" href="/assets/fonts/inter/index.css">
+    <link rel="stylesheet" href="/assets/fonts/instrument-sans/index.css">
+    <link rel="stylesheet" href="/assets/fonts/instrument-serif/index.css">
+    <link rel="stylesheet" href="/assets/fonts/fraunces/index.css">
+    <link rel="stylesheet" href="/assets/fonts/ibm-plex-mono/index.css">
+    <link rel="stylesheet" href="/assets/fonts/newsreader/index.css">
+<link rel="stylesheet" href="/assets/standard/standard.bundle.css?v=1764877545955">
+    <script src="/assets/standard/standard.bundle.full.js?v=1764877545955" type="module"></script><script src="/assets/standard/standard.lab.js?v=1764877545955"></script>
+
+    <body hx-boost="true" hx-ext="preload" preload="mouseover" hx-target="body" hx-swap="innerHTML scroll:window:top">
+
+
+      <a href="#main" class="skip-link" preload>Skip to content</a>
+
+
+  		<header class="flex font-interface" style="justify-content: space-between; max-width: 100%;">
+  			<p>
+  				<a href="/" style="text-decoration: none;" preload>Standard Framework</a>
+  			</p>
+<nav class="menu horizontal" aria-label="Navigation"><ul><li class=""><a class="" href="/docs/" preload>Docs</a></li><li class=""><a class="" href="/getting-started/" preload>Getting Started</a></li><li class=""><a class="" href="/cheat-sheet/" preload>Cheat Sheet</a></li></ul></nav>   		</header>
+
+
+     	<main class="prose">
+        <p>/**</p>
+<ul>
+<li>STANDARD FRAMEWORK – Backlinks Usage&nbsp;Guide</li>
+<li></li>
+<li>A&nbsp;comprehensive guide for&nbsp;Astro websites using Standard&nbsp;Framework</li>
+<li>to&nbsp;implement automatic bidirectional link tracking and&nbsp;display.<br>&nbsp;*/</li>
+</ul>
+<h1>Backlinks Usage Guide</h1>
+<h2>What Are&nbsp;Backlinks?</h2>
+<p>Backlinks are&nbsp;<strong>automatic bidirectional link tracking</strong> for&nbsp;your content. When you link from one page to&nbsp;another, the&nbsp;system&nbsp;automatically:</p>
+<ol>
+<li><strong>Tracks the&nbsp;link</strong> in&nbsp;the&nbsp;source&nbsp;document</li>
+<li><strong>Records it&nbsp;as inbound</strong> on&nbsp;the&nbsp;target&nbsp;document</li>
+<li><strong>Makes it&nbsp;available</strong> in&nbsp;your templates for&nbsp;display</li>
+</ol>
+<p>This creates a&nbsp;knowledge graph of&nbsp;your content without any manual&nbsp;configuration.</p>
+<h2>Quick Start</h2>
+<h3>1. Set Up&nbsp;Your Content Config</h3>
+<p>In&nbsp;<code>src/content/config.ts</code>:</p>
+<pre class="language-typescript"><code class="language-typescript"><span class="token keyword">import</span> <span class="token punctuation">{</span> createDocsCollection <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"@stnd/build/content-config"</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> config <span class="token keyword">from</span> <span class="token string">"virtual:standard/config"</span><span class="token punctuation">;</span>
+
+<span class="token keyword">export</span> <span class="token keyword">const</span> collections <span class="token operator">=</span> <span class="token punctuation">{</span>
+  docs<span class="token operator">:</span> <span class="token function">createDocsCollection</span><span class="token punctuation">(</span><span class="token punctuation">{</span> 
+    contentDir<span class="token operator">:</span> config<span class="token punctuation">.</span>content<span class="token operator">?.</span>dir <span class="token operator">||</span> <span class="token string">"./content"</span>
+  <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span></code></pre>
+<h3>2. Write Content with Links</h3>
+<p>In&nbsp;your markdown files, just write normal&nbsp;links:</p>
+<pre class="language-markdown"><code class="language-markdown"><span class="token title important"><span class="token punctuation">#</span> My Article</span>
+
+This article links to <span class="token url">[<span class="token content">another page</span>](<span class="token url">./other-page.md</span>)</span> and <span class="token url">[<span class="token content">external site</span>](<span class="token url">https://example.com</span>)</span>.
+
+I can also use [[wikilinks]] for internal references.</code></pre>
+<h3>3. Display Backlinks in&nbsp;Your Layout</h3>
+<p>In&nbsp;your layout&nbsp;component:</p>
+<pre class="language-astro"><code class="language-astro">---
+import { getCollection } from "astro:content";
+
+const { entry } = Astro.props;
+const { inbound = [], outbound = [] } = entry.data.backlinks || {};
+---
+
+<article>
+  <h1>{entry.data.title}</h1>
+  <slot>
+
+  {inbound.length &gt; 0 &amp;&amp; (
+    <section class="backlinks">
+      <h2>Pages Linking to&nbsp;This</h2>
+      <ul>
+        {inbound.map((link) =&gt; (
+          <li><a href="{`/${link}/`}" preload>{link}</a></li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  {outbound.length &gt; 0 &amp;&amp; (
+    <section class="outbound-links">
+      <h2>Pages This Links To</h2>
+      <ul>
+        {outbound.map((link) =&gt; (
+          <li><a href="{`/${link}/`}" preload>{link}</a></li>
+        ))}
+      </ul>
+    </section>
+  )}
+</slot></article></code></pre>
+<p>That’s it! Backlinks are&nbsp;now working.&nbsp;🎉</p>
+<h2>How It&nbsp;Works</h2>
+<h3>The&nbsp;Pipeline</h3>
+<ol>
+<li>
+<p><strong>Frontmatter Defaults&nbsp;Plugin</strong></p>
+<ul>
+<li>Generates <code>permalink</code> if&nbsp;missing</li>
+<li>Example: <code>blog/my-post.md</code> → <code>/blog/my-post/</code></li>
+</ul>
+</li>
+<li>
+<p><strong>Backlinks&nbsp;Plugin</strong></p>
+<ul>
+<li>Scans each document for&nbsp;links</li>
+<li>Tracks inbound and&nbsp;outbound&nbsp;relationships</li>
+<li>Injects backlinks data into&nbsp;frontmatter</li>
+</ul>
+</li>
+<li>
+<p><strong>Content Config&nbsp;Transform</strong></p>
+<ul>
+<li>Uses <code>permalink</code> as the&nbsp;page&nbsp;URL</li>
+<li>Makes backlinks available in&nbsp;templates</li>
+</ul>
+</li>
+<li>
+<p><strong>Your&nbsp;Template</strong></p>
+<ul>
+<li>Accesses backlinks via <code>entry.data.backlinks</code></li>
+<li>Displays them however you&nbsp;want</li>
+</ul>
+</li>
+</ol>
+<h3>Link Detection</h3>
+<p>The&nbsp;backlinks plugin automatically&nbsp;detects:</p>
+<p><strong>Markdown&nbsp;Links:</strong></p>
+<pre class="language-markdown"><code class="language-markdown"><span class="token url">[<span class="token content">Link text</span>](<span class="token url">./other-page.md</span>)</span>
+<span class="token url">[<span class="token content">Link text</span>](<span class="token url">/other-page/</span>)</span></code></pre>
+<p><strong>Wikilinks:</strong></p>
+<pre class="language-markdown"><code class="language-markdown">[[Other Page]]
+[[Other Page|Custom text]]</code></pre>
+<p><strong>External Links&nbsp;(ignored):</strong></p>
+<pre class="language-markdown"><code class="language-markdown"><span class="token url">[<span class="token content">External</span>](<span class="token url">https://example.com</span>)</span>  ← Not tracked
+<span class="token url">[<span class="token content">Email</span>](<span class="token url">mailto:user@example.com</span>)</span> ← Not tracked
+<span class="token url">[<span class="token content">Anchor</span>](<span class="token url">#section</span>)</span>               ← Not tracked</code></pre>
+<h2>Configuration</h2>
+<h3>Content Directory</h3>
+<p>Set the&nbsp;content directory in&nbsp;your Astro&nbsp;config:</p>
+<pre class="language-javascript"><code class="language-javascript"><span class="token comment">// astro.config.mjs</span>
+<span class="token keyword">import</span> standard <span class="token keyword">from</span> <span class="token string">"@stnd/build"</span><span class="token punctuation">;</span>
+
+<span class="token keyword">export</span> <span class="token keyword">default</span> <span class="token function">defineConfig</span><span class="token punctuation">(</span><span class="token punctuation">{</span>
+  <span class="token literal-property property">integrations</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token function">standard</span><span class="token punctuation">(</span><span class="token punctuation">{</span>
+    <span class="token literal-property property">content</span><span class="token operator">:</span> <span class="token punctuation">{</span>
+      <span class="token literal-property property">dir</span><span class="token operator">:</span> <span class="token string">"./src/content/docs"</span>  <span class="token comment">// ← Your content directory</span>
+    <span class="token punctuation">}</span>
+  <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">]</span><span class="token punctuation">,</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span></code></pre>
+<p>Then use it&nbsp;in&nbsp;your content&nbsp;config:</p>
+<pre class="language-typescript"><code class="language-typescript"><span class="token keyword">import</span> config <span class="token keyword">from</span> <span class="token string">"virtual:standard/config"</span><span class="token punctuation">;</span>
+
+<span class="token keyword">export</span> <span class="token keyword">const</span> collections <span class="token operator">=</span> <span class="token punctuation">{</span>
+  docs<span class="token operator">:</span> <span class="token function">createDocsCollection</span><span class="token punctuation">(</span><span class="token punctuation">{</span> 
+    contentDir<span class="token operator">:</span> config<span class="token punctuation">.</span>content<span class="token operator">?.</span>dir <span class="token operator">||</span> <span class="token string">"./content"</span>
+  <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span></code></pre>
+<h3>Backlinks Plugin Options</h3>
+<p>In&nbsp;<code>astro.config.mjs</code>:</p>
+<pre class="language-javascript"><code class="language-javascript"><span class="token keyword">export</span> <span class="token keyword">default</span> <span class="token function">defineConfig</span><span class="token punctuation">(</span><span class="token punctuation">{</span>
+  <span class="token literal-property property">integrations</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token function">standard</span><span class="token punctuation">(</span><span class="token punctuation">{</span>
+    <span class="token literal-property property">backlinks</span><span class="token operator">:</span> <span class="token punctuation">{</span>
+      <span class="token literal-property property">enabled</span><span class="token operator">:</span> <span class="token boolean">true</span><span class="token punctuation">,</span>      <span class="token comment">// Enable/disable backlinks</span>
+      <span class="token literal-property property">verbose</span><span class="token operator">:</span> <span class="token boolean">false</span><span class="token punctuation">,</span>     <span class="token comment">// Debug logging</span>
+    <span class="token punctuation">}</span>
+  <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">]</span><span class="token punctuation">,</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span></code></pre>
+<h2>Frontmatter Fields</h2>
+<p>Each document automatically gets backlinks&nbsp;data:</p>
+<pre class="language-typescript"><code class="language-typescript"><span class="token keyword">interface</span> <span class="token class-name">BacklinksData</span> <span class="token punctuation">{</span>
+  inbound<span class="token operator">:</span> <span class="token builtin">string</span><span class="token punctuation">[</span><span class="token punctuation">]</span><span class="token punctuation">;</span>      <span class="token comment">// Pages linking to this page</span>
+  outbound<span class="token operator">:</span> <span class="token builtin">string</span><span class="token punctuation">[</span><span class="token punctuation">]</span><span class="token punctuation">;</span>     <span class="token comment">// Pages this page links to</span>
+  meta<span class="token operator">:</span> <span class="token punctuation">{</span>
+    title<span class="token operator">?</span><span class="token operator">:</span> <span class="token builtin">string</span><span class="token punctuation">;</span>       <span class="token comment">// Page title</span>
+    slug<span class="token operator">:</span> <span class="token builtin">string</span><span class="token punctuation">;</span>         <span class="token comment">// Page slug</span>
+    id<span class="token operator">:</span> <span class="token builtin">string</span><span class="token punctuation">;</span>          <span class="token comment">// Page ID</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span></code></pre>
+<p>Access it&nbsp;in&nbsp;templates:</p>
+<pre class="language-astro"><code class="language-astro">---
+const { inbound, outbound, meta } = entry.data.backlinks;
+---
+
+<p>This page has&nbsp;{inbound.length} inbound&nbsp;links</p></code></pre>
+<h2>Advanced Usage</h2>
+<h3>Custom Backlinks Component</h3>
+<p>Create a&nbsp;reusable backlinks&nbsp;component:</p>
+<pre class="language-astro"><code class="language-astro">---
+// components/BacklinksSection.astro
+interface Props {
+  inbound?: string[];
+  outbound?: string[];
+  title?: string;
+}
+
+const { 
+  inbound = [], 
+  outbound = [],
+  title = "Related Pages"
+} = Astro.props;
+---
+
+{(inbound.length &gt; 0 || outbound.length &gt; 0) &amp;&amp; (
+  <aside class="backlinks">
+    <h3>{title}</h3>
+    
+    {inbound.length &gt; 0 &amp;&amp; (
+      <div class="inbound">
+        <h4>Pages Linking Here</h4>
+        <ul>
+          {inbound.map((link) =&gt; (
+            <li><a href="{`/${link}/`}" preload>{link}</a></li>
+          ))}
+        </ul>
+      </div>
+    )}
+    
+    {outbound.length &gt; 0 &amp;&amp; (
+      <div class="outbound">
+        <h4>Links on&nbsp;This Page</h4>
+        <ul>
+          {outbound.map((link) =&gt; (
+            <li><a href="{`/${link}/`}" preload>{link}</a></li>
+          ))}
+        </ul>
+      </div>
+    )}
+  </aside>
+)}
+
+<style>
+  .backlinks {
+    margin: 2rem 0;
+    padding: 1.5rem;
+    background: #f9f9f9;
+    border-left: 4px solid #0066cc;
+    border-radius: 4px;
+  }
+
+  .backlinks h3 {
+    margin-top: 0;
+  }
+
+  .inbound, .outbound {
+    margin: 1rem 0;
+  }
+
+  .backlinks ul {
+    list-style: none;
+    padding: 0;
+    margin: 0.5rem 0;
+  }
+
+  .backlinks li {
+    padding: 0.25rem 0;
+  }
+
+  .backlinks a {
+    color: #0066cc;
+    text-decoration: none;
+  }
+
+  .backlinks a:hover {
+    text-decoration: underline;
+  }
+</style></code></pre>
+<p>Use it&nbsp;in&nbsp;your&nbsp;layout:</p>
+<pre class="language-astro"><code class="language-astro">---
+import BacklinksSection from "../components/BacklinksSection.astro";
+
+const { entry } = Astro.props;
+const backlinks = entry.data.backlinks;
+---
+
+<article>
+  <h1>{entry.data.title}</h1>
+  <slot>
+  
+  <backlinkssection inbound="{backlinks?.inbound}" outbound="{backlinks?.outbound}" title="Related Content">
+</backlinkssection></slot></article></code></pre>
+<h3>Knowledge Graph Visualization</h3>
+<p>Create a&nbsp;graph of&nbsp;all&nbsp;backlinks:</p>
+<pre class="language-astro"><code class="language-astro">---
+// pages/graph.astro
+import { getCollection } from "astro:content";
+
+const docs = await getCollection("docs");
+
+// Build graph data
+const nodes = docs.map((doc) =&gt; ({
+  id: doc.data.permalink,
+  label: doc.data.title,
+  size: (doc.data.backlinks?.inbound.length || 0) + 1,
+}));
+
+const edges = [];
+docs.forEach((doc) =&gt; {
+  doc.data.backlinks?.outbound.forEach((target) =&gt; {
+    edges.push({
+      source: doc.data.permalink,
+      target: `/${target}/`,
+    });
+  });
+});
+
+const graphData = JSON.stringify({ nodes, edges });
+---
+
+
+  
+    <title>Knowledge Graph</title>
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+  
+  
+    <div id="graph" style="width: 100%; height: 100vh;"></div>
+    
+    <script define:vars="{{" graphdata="" }}="">
+      // Render graph with D3.js
+      const data = JSON.parse(graphData);
+      // ... D3 visualization code ...
+    </script>
+  
+</code></pre>
+<h3>Backlinks Statistics</h3>
+<p>Show backlinks stats in&nbsp;your&nbsp;collection:</p>
+<pre class="language-astro"><code class="language-astro">---
+import { getCollection } from "astro:content";
+
+const docs = await getCollection("docs");
+
+// Find most linked pages
+const mostLinked = docs
+  .sort((a, b) =&gt; 
+    (b.data.backlinks?.inbound.length || 0) - 
+    (a.data.backlinks?.inbound.length || 0)
+  )
+  .slice(0, 10);
+---
+
+<h2>Most Linked Pages</h2>
+<ol>
+  {mostLinked.map((doc) =&gt; (
+    <li>
+      <a href="{doc.data.permalink}" preload>{doc.data.title}</a>
+      <span class="count"> {doc.data.backlinks?.inbound.length || 0}&nbsp;links</span>
+    </li>
+  ))}
+</ol></code></pre>
+<h2>Styling Backlinks</h2>
+<h3>Basic CSS</h3>
+<pre class="language-css"><code class="language-css"><span class="token selector">.backlinks</span> <span class="token punctuation">{</span>
+  <span class="token property">margin</span><span class="token punctuation">:</span> 2rem 0<span class="token punctuation">;</span>
+  <span class="token property">padding</span><span class="token punctuation">:</span> 1.5rem<span class="token punctuation">;</span>
+  <span class="token property">background</span><span class="token punctuation">:</span> #f0f7ff<span class="token punctuation">;</span>
+  <span class="token property">border</span><span class="token punctuation">:</span> 1px solid #0066cc<span class="token punctuation">;</span>
+  <span class="token property">border-radius</span><span class="token punctuation">:</span> 8px<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token selector">.backlinks h2</span> <span class="token punctuation">{</span>
+  <span class="token property">margin-top</span><span class="token punctuation">:</span> 0<span class="token punctuation">;</span>
+  <span class="token property">color</span><span class="token punctuation">:</span> #0066cc<span class="token punctuation">;</span>
+  <span class="token property">font-size</span><span class="token punctuation">:</span> 1.1rem<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token selector">.backlinks ul</span> <span class="token punctuation">{</span>
+  <span class="token property">list-style</span><span class="token punctuation">:</span> none<span class="token punctuation">;</span>
+  <span class="token property">padding</span><span class="token punctuation">:</span> 0<span class="token punctuation">;</span>
+  <span class="token property">margin</span><span class="token punctuation">:</span> 0.5rem 0<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token selector">.backlinks li</span> <span class="token punctuation">{</span>
+  <span class="token property">padding</span><span class="token punctuation">:</span> 0.5rem 0<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token selector">.backlinks a</span> <span class="token punctuation">{</span>
+  <span class="token property">color</span><span class="token punctuation">:</span> #0066cc<span class="token punctuation">;</span>
+  <span class="token property">text-decoration</span><span class="token punctuation">:</span> none<span class="token punctuation">;</span>
+  <span class="token property">border-bottom</span><span class="token punctuation">:</span> 1px dotted #0066cc<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token selector">.backlinks a:hover</span> <span class="token punctuation">{</span>
+  <span class="token property">border-bottom-style</span><span class="token punctuation">:</span> solid<span class="token punctuation">;</span>
+<span class="token punctuation">}</span></code></pre>
+<h3>With Icons</h3>
+<pre class="language-css"><code class="language-css"><span class="token selector">.backlinks-inbound::before</span> <span class="token punctuation">{</span>
+  <span class="token property">content</span><span class="token punctuation">:</span> <span class="token string">"← "</span><span class="token punctuation">;</span>
+  <span class="token property">color</span><span class="token punctuation">:</span> #0066cc<span class="token punctuation">;</span>
+  <span class="token property">font-weight</span><span class="token punctuation">:</span> bold<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token selector">.backlinks-outbound::before</span> <span class="token punctuation">{</span>
+  <span class="token property">content</span><span class="token punctuation">:</span> <span class="token string">"→ "</span><span class="token punctuation">;</span>
+  <span class="token property">color</span><span class="token punctuation">:</span> #0066cc<span class="token punctuation">;</span>
+  <span class="token property">font-weight</span><span class="token punctuation">:</span> bold<span class="token punctuation">;</span>
+<span class="token punctuation">}</span></code></pre>
+<h2>Troubleshooting</h2>
+<h3>Backlinks Not Showing</h3>
+<ol>
+<li><strong>Check content directory</strong>: Ensure it’s set correctly in&nbsp;config</li>
+<li><strong>Verify links</strong>: Make sure you’re using proper markdown link&nbsp;syntax</li>
+<li><strong>Check permalinks</strong>: Ensure frontmatter defaults plugin is&nbsp;enabled</li>
+<li><strong>Rebuild</strong>: Run <code>npm run build</code> to&nbsp;regenerate&nbsp;backlinks</li>
+</ol>
+<h3>Links Not Being Detected</h3>
+<p><strong>Make sure you’re&nbsp;using:</strong></p>
+<ul>
+<li><code>[text](./file.md)</code> – Relative markdown&nbsp;links</li>
+<li><code>[[Page Name]]</code> –&nbsp;Wikilinks</li>
+</ul>
+<p><strong>Avoid:</strong></p>
+<ul>
+<li><code>[text](https://example.com)</code> – External links&nbsp;(ignored)</li>
+<li><code>[text](#anchor)</code> – Anchor links&nbsp;(ignored)</li>
+<li><code>[text](mailto:user@example.com)</code> – Email links&nbsp;(ignored)</li>
+</ul>
+<h3>Performance Issues</h3>
+<p>If&nbsp;you have many&nbsp;documents:</p>
+<ol>
+<li><strong>Disable verbose logging</strong>: Set <code>verbose: false</code> in&nbsp;config</li>
+<li><strong>Check file sizes</strong>: Large markdown files may&nbsp;slow&nbsp;processing</li>
+<li><strong>Optimize links</strong>: Reduce number of&nbsp;links per&nbsp;document</li>
+</ol>
+<h2>Best Practices</h2>
+<h3>1. Use Consistent Link Syntax</h3>
+<p>Choose one style and&nbsp;stick with&nbsp;it:</p>
+<pre class="language-markdown"><code class="language-markdown"><span class="token title important"><span class="token punctuation">#</span> Good - Consistent markdown links</span>
+<span class="token url">[<span class="token content">Other Page</span>](<span class="token url">./other-page.md</span>)</span>
+<span class="token url">[<span class="token content">Another</span>](<span class="token url">./another.md</span>)</span>
+
+<span class="token title important"><span class="token punctuation">#</span> Mixed - Avoid mixing styles</span>
+<span class="token url">[<span class="token content">Other Page</span>](<span class="token url">./other-page.md</span>)</span>
+[[Another]]</code></pre>
+<h3>2. Meaningful Link Text</h3>
+<pre class="language-markdown"><code class="language-markdown"><span class="token title important"><span class="token punctuation">#</span> Good</span>
+<span class="token url">[<span class="token content">Learn about authentication</span>](<span class="token url">./auth.md</span>)</span>
+
+<span class="token title important"><span class="token punctuation">#</span> Avoid</span>
+<span class="token url">[<span class="token content">Click here</span>](<span class="token url">./auth.md</span>)</span></code></pre>
+<h3>3. Organize Related Content</h3>
+<p>Group related pages and&nbsp;link them&nbsp;together:</p>
+<pre class="language-markdown"><code class="language-markdown"><span class="token title important"><span class="token punctuation">#</span> Getting Started</span>
+
+See also:
+<span class="token list punctuation">-</span> <span class="token url">[<span class="token content">Installation</span>](<span class="token url">./installation.md</span>)</span>
+<span class="token list punctuation">-</span> <span class="token url">[<span class="token content">Configuration</span>](<span class="token url">./configuration.md</span>)</span>
+<span class="token list punctuation">-</span> <span class="token url">[<span class="token content">Troubleshooting</span>](<span class="token url">./troubleshooting.md</span>)</span></code></pre>
+<h3>4. Use Frontmatter Permalinks</h3>
+<p>For&nbsp;custom URLs, set the&nbsp;permalink&nbsp;explicitly:</p>
+<pre class="language-markdown"><code class="language-markdown"><span class="token front-matter-block"><span class="token punctuation">---</span>
+<span class="token front-matter yaml language-yaml">title: My Article
+permalink: /blog/custom-url/</span>
+<span class="token punctuation">---</span></span></code></pre>
+<h3>5. Display Backlinks Prominently</h3>
+<p>Make backlinks visible to&nbsp;readers:</p>
+<pre class="language-astro"><code class="language-astro"><article>
+  <h1>{title}</h1>
+  <slot>
+  
+  <!-- Backlinks at the bottom -->
+  <backlinkssection backlinks="{entry.data.backlinks}">
+</backlinkssection></slot></article></code></pre>
+<h2>Examples</h2>
+<h3>Documentation Site</h3>
+<p>Perfect for&nbsp;documentation with&nbsp;cross-references:</p>
+<pre class="language-markdown"><code class="language-markdown"><span class="token title important"><span class="token punctuation">#</span> API Reference</span>
+
+See also:
+<span class="token list punctuation">-</span> <span class="token url">[<span class="token content">Installation Guide</span>](<span class="token url">./installation.md</span>)</span>
+<span class="token list punctuation">-</span> <span class="token url">[<span class="token content">Examples</span>](<span class="token url">./examples.md</span>)</span>
+<span class="token list punctuation">-</span> <span class="token url">[<span class="token content">Troubleshooting</span>](<span class="token url">./troubleshooting.md</span>)</span></code></pre>
+<h3>Blog with Related Posts</h3>
+<p>Show related&nbsp;articles:</p>
+<pre class="language-astro"><code class="language-astro">{outbound.length &gt; 0 &amp;&amp; (
+  <section class="related-posts">
+    <h3>Related Articles</h3>
+    <ul>
+      {outbound.map((slug) =&gt; (
+        <li><a href="{`/${slug}/`}" preload>{slug}</a></li>
+      ))}
+    </ul>
+  </section>
+)}</code></pre>
+<h3>Knowledge Base</h3>
+<p>Create a&nbsp;interconnected knowledge&nbsp;base:</p>
+<pre class="language-markdown"><code class="language-markdown"><span class="token title important"><span class="token punctuation">#</span> Topic A</span>
+
+Related topics:
+<span class="token list punctuation">-</span> [[Topic B]]
+<span class="token list punctuation">-</span> [[Topic C]]
+<span class="token list punctuation">-</span> [[Topic D]]</code></pre>
+<h2>See Also</h2>
+<ul>
+<li>[[Content Configuration]] – Setting up&nbsp;content&nbsp;collections</li>
+<li>[[Frontmatter Defaults]] – Auto-generating&nbsp;permalinks</li>
+<li>[[Wikilinks]] – Using wikilink&nbsp;syntax</li>
+</ul>
+
+      </main>
+
+
+      <hr>
+			<footer class="smaller font-interface">
+				<p>©  Francis Fontaine · <a href="/" preload>Standard Framework</a> · <a href="https://github.com/ZeFish/Standard/blob/main/LICENSE" class="external-link" rel="noopener noreferrer" target="_blank" hx-disable>MIT License</a> · 0.18.31</p>
+			</footer>
+
+
+	</body>
+</html>

@@ -1,0 +1,10 @@
+/* Monaspace Xenon Variable Font */
+
+@font-face {
+    font-family: "Monaspace Xenon";
+    src: url("./fonts/MonaspaceXenonVarVF[wght,wdth,slnt].woff2") format("woff2"),
+        url("./fonts/MonaspaceXenonVarVF[wght,wdth,slnt].woff") format("woff");
+    font-weight: 200 800;
+    font-style: normal;
+    font-display: swap;
+}
