@@ -15,9 +15,9 @@
  * 3. URL Parameter: ?eink=true - Manual override
  */
 
-import logger from "./logger.js";
+import Log from "@stnd/log";
 
-const log = logger({ scope: "E-Ink" });
+const log = Log({ scope: "E-Ink" });
 
 const EINK_CLASS = "standard-eink";
 
@@ -159,8 +159,8 @@ export function initEInk(options = {}) {
     // So if URL param is NOT present, we react to media changes.
     const urlParams = new URLSearchParams(window.location.search);
     if (!urlParams.has("eink")) {
-       const shouldEnable = isEInkDevice();
-       applyEInkMode(shouldEnable);
+      const shouldEnable = isEInkDevice();
+      applyEInkMode(shouldEnable);
     }
   };
 
@@ -174,7 +174,7 @@ export function initEInk(options = {}) {
     monochromeQuery.addEventListener("change", handleMediaChange);
   } else {
     log.warn(
-      "MediaQueryList.addEventListener not supported; E-ink auto-detection will not react to display changes."
+      "MediaQueryList.addEventListener not supported; E-ink auto-detection will not react to display changes.",
     );
   }
 

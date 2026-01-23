@@ -1,20 +1,25 @@
 {
-    "name": "@stnd/plugins",
-    "version": "0.1.0",
-    "type": "module",
-    "main": "./loader.js",
-    "exports": {
-        ".": "./loader.js",
-        "./loader.js": "./loader.js",
-        "./virtual.js": "./virtual.js",
-        "./*": "./*"
-    },
-    "dependencies": {
-        "@stnd/log": "workspace:*",
-        "@stnd/utils": "workspace:*"
-    },
-    "peerDependencies": {
-        "astro": ">=5.0.0",
-        "glob": ">=11.0.0"
-    }
+  "name": "@stnd/plugins",
+  "version": "0.1.0",
+  "type": "module",
+  "main": "./loader.js",
+  "exports": {
+    ".": "./loader.js",
+    "./loader.js": "./loader.js",
+    "./virtual.js": "./virtual.js",
+    "./robots": "./robots/index.js",
+    "./headers": "./headers/index.js",
+    "./manifest": "./manifest/index.js",
+    "./sitemap": "./sitemap/index.js",
+    "./*": "./*"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.0",
+    "@stnd/log": "workspace:*",
+    "@stnd/utils": "workspace:*"
+  },
+  "peerDependencies": {
+    "astro": ">=5.0.0",
+    "glob": ">=11.0.0"
+  }
 }

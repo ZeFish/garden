@@ -1,10 +1,16 @@
 {
-    "name": "@stnd/utils",
-    "version": "0.1.0",
-    "type": "module",
-    "main": "./utils.js",
-    "exports": {
-        ".": "./utils.js",
-        "./*": "./*"
-    }
+  "name": "@stnd/utils",
+  "version": "0.1.0",
+  "type": "module",
+  "main": "./utils.js",
+  "exports": {
+    ".": "./utils.js",
+    "./*": "./*"
+  },
+  "dependencies": {
+    "@stnd/log": "workspace:*",
+    "html-to-md": "^0.8.8",
+    "mammoth": "^1.11.0",
+    "pdfjs-dist": "^5.4.530"
+  }
 }

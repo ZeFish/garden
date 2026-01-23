@@ -87,7 +87,6 @@
     "@fontsource-variable/newsreader": "^5.2.10",
     "@fontsource/ibm-plex-mono": "^5.2.7",
     "@fontsource/instrument-serif": "^5.2.8",
-    "@lucide/astro": "^0.562.0",
     "astro": "6.0.0-beta.1",
     "astro-icon": "^1.1.5",
     "cheerio": "^1.1.2",

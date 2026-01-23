@@ -148,14 +148,14 @@ const LOG_LEVELS = {
  */
 function getLogLevel(explicitLevel) {
   if (explicitLevel !== undefined) {
-    return typeof explicitLevel === 'string'
+    return typeof explicitLevel === "string"
       ? (LOG_LEVELS[explicitLevel.toUpperCase()] ?? LOG_LEVELS.INFO)
       : explicitLevel;
   }
 
   const configLevel = globalThis.__STANDARD_CONFIG__?.logLevel;
   if (configLevel !== undefined) {
-    return typeof configLevel === 'string'
+    return typeof configLevel === "string"
       ? (LOG_LEVELS[configLevel.toUpperCase()] ?? LOG_LEVELS.INFO)
       : configLevel;
   }
@@ -166,9 +166,10 @@ function getLogLevel(explicitLevel) {
   }
 
   // Default: INFO for development, WARN for production
-  const env = globalThis.__STANDARD_CONFIG__?.environment ||
-    (typeof process !== 'undefined' ? process.env?.NODE_ENV : 'development');
-  return env === 'production' ? LOG_LEVELS.WARN : LOG_LEVELS.INFO;
+  const env =
+    globalThis.__STANDARD_CONFIG__?.environment ||
+    (typeof process !== "undefined" ? process.env?.NODE_ENV : "development");
+  return env === "production" ? LOG_LEVELS.WARN : LOG_LEVELS.INFO;
 }
 
 /**
@@ -232,7 +233,9 @@ function Log(options = {}) {
      */
     success(...args) {
       if (getCurrentLevel() <= LOG_LEVELS.INFO) {
-        console.log(...format(`${colors.green.fg}✓`, ...args, `${colors.reset}`));
+        console.log(
+          ...format(`${colors.green.fg}✓`, ...args, `${colors.reset}`),
+        );
       }
     },
 
@@ -267,24 +270,26 @@ function Log(options = {}) {
     /**
      * Log banner message (always shown unless NONE)
      * @param {string} version - Version string to display
-     * @param {string} url - URL to display (default: https://standard.ffp.co)
+     * @param {string} url - URL to display (default: https://stnd.build)
      */
-    banner(version, url = "https://standard.ffp.co") {
+    banner(version, url = "https://stnd.build") {
       if (getCurrentLevel() >= LOG_LEVELS.NONE) return;
 
       const art = [
         `   _____ __                  __               __`,
         `  / ___// /_____ _____  ____/ /___ __________/ /`,
-        `  \\__ \\/ __/ __ \`/ __ \\/ __  / __ \`/ ___/ __  /`,
+        `  \\__ \\/ __/ __ \\/ __ \\/ __  / __ \\/ ___/ __  /`,
         ` ___/ / /_/ /_/ / / / / /_/ / /_/ / /  / /_/ / `,
-        `/____/\\__/\\__,_/_/ /_/\\__,_/\\__,_/_/   \\__,_/  `
+        `/____/\\__/\\__,_/_/ /_/\\__,_/\\__,_/_/   \\__,_/  `,
       ];
 
       console.log("");
-      art.forEach(line => console.log(`${colors.green.fg}${line}${colors.reset}`));
+      art.forEach((line) =>
+        console.log(`${colors.green.fg}${line}${colors.reset}`),
+      );
       console.log("");
       console.log(
-        `${prefix} ${colors.reset}:: ${colors.green.fg}v${version}${colors.reset} :: ${colors.yellow.fg}${url}${colors.reset}`,
+        `${colors.reset}:: ${colors.green.fg}v${version}${colors.reset} :: ${colors.yellow.fg}${url}${colors.reset}`,
       );
       console.log("");
     },
@@ -295,5 +300,3 @@ function Log(options = {}) {
 Log.LEVELS = LOG_LEVELS;
 
 export default Log;
-
-

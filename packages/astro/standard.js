@@ -19,9 +19,8 @@ import {
   generateUiModule,
   generateMiddlewareModule,
   generateActionsModule,
-  generateHooksModule
+  generateHooksModule,
 } from "@stnd/plugins/virtual.js";
-
 
 // ES module compatibility
 const __filename = fileURLToPath(import.meta.url);
@@ -30,8 +29,6 @@ const __dirname = path.dirname(__filename);
 // ========================================
 // HELPERS
 // ========================================
-
-
 
 // ========================================
 // MAIN INTEGRATION
@@ -87,12 +84,11 @@ export default function standard(options = {}) {
         const baseOptions = {
           pluginFolder: "src/plugins",
           pluginLoad: [
-            "design",
-            "content",
-            "robots",
-            "headers",
-            "manifest",
-            "sitemap",
+            "@stnd/plugins/design",
+            "@stnd/plugins/robots",
+            "@stnd/plugins/headers",
+            "@stnd/plugins/manifest",
+            "@stnd/plugins/sitemap",
           ],
         };
         const finalConfig = deepMerge({}, baseOptions, safeConfig, options);
@@ -121,7 +117,7 @@ export default function standard(options = {}) {
           middlewareExtensions,
           integrationExtensions,
           actionsExtensions,
-          lifecycleExtensions
+          lifecycleExtensions,
         } = await loadPlugins({
           config,
           finalConfig,
@@ -132,7 +128,7 @@ export default function standard(options = {}) {
         // Split Lifecycle Hooks: "astro:*" go to Integration, others go to Runtime Virtual Module
         const astroHooks = [];
         const customHooks = [];
-        (lifecycleExtensions || []).forEach(ext => {
+        (lifecycleExtensions || []).forEach((ext) => {
           if (ext.hook.startsWith("astro:")) {
             astroHooks.push(ext);
           } else {
@@ -232,18 +228,17 @@ export default function standard(options = {}) {
                 "@stnd/build/fonts": "@stnd/fonts",
                 "@stnd/build/logger": "@stnd/log",
                 "@stnd/build/log": "@stnd/log",
-
               },
             },
           },
         });
 
-
-
         // Register plugin-provided integrations
         if (integrationExtensions.length > 0) {
           updateConfig({
-            integrations: integrationExtensions.map(({ integration }) => integration),
+            integrations: integrationExtensions.map(
+              ({ integration }) => integration,
+            ),
           });
         }
 
@@ -252,12 +247,12 @@ export default function standard(options = {}) {
         if (astroHooks && astroHooks.length > 0) {
           const hookPlugin = {
             name: "@stnd/lifecycle-proxy",
-            hooks: {}
+            hooks: {},
           };
 
           // We group hooks by name: { "astro:build:done": [ {pluginId, entrypoint}, ... ] }
           const hooksMap = {};
-          astroHooks.forEach(ext => {
+          astroHooks.forEach((ext) => {
             hooksMap[ext.hook] = hooksMap[ext.hook] || [];
             hooksMap[ext.hook].push(ext);
           });
@@ -267,29 +262,33 @@ export default function standard(options = {}) {
               for (const listener of listeners) {
                 try {
                   const mod = await import(listener.entrypoint);
-                  // Expect default export or named export matching hook? 
+                  // Expect default export or named export matching hook?
                   // Simplest: default export is the function
-                  if (typeof mod.default === 'function') {
+                  if (typeof mod.default === "function") {
                     await mod.default(...args);
                   } else {
-                    log.warn(`Plugin ${listener.pluginId} hook ${hookName} does not export a default function.`);
+                    log.warn(
+                      `Plugin ${listener.pluginId} hook ${hookName} does not export a default function.`,
+                    );
                   }
                 } catch (err) {
-                  log.error(`Error in plugin ${listener.pluginId} hook ${hookName}:`, err);
+                  log.error(
+                    `Error in plugin ${listener.pluginId} hook ${hookName}:`,
+                    err,
+                  );
                 }
               }
             };
           });
 
           updateConfig({
-            integrations: [hookPlugin]
+            integrations: [hookPlugin],
           });
         }
 
         log.success(
-          `Kernel Ready: ${runtimeModules.length} plugins | ${Object.keys(uiExtensions).length} zones | ${lifecycleExtensions.length} hooks`
+          `Kernel Ready: ${runtimeModules.length} plugins | ${Object.keys(uiExtensions).length} zones | ${lifecycleExtensions.length} hooks`,
         );
-
       },
     },
   };

@@ -114,7 +114,7 @@ export async function loadPlugins({
       !idOrPath.startsWith(".") &&
       !idOrPath.startsWith("/");
 
-    const prefixed = isBare ? `@stnd/astro/plugins/${idOrPath}` : null;
+    const prefixed = isBare ? `@stnd/${idOrPath}` : null;
 
     const resolved =
       tryResolve(idOrPath) || (prefixed ? tryResolve(prefixed) : null);
@@ -157,7 +157,9 @@ export async function loadPlugins({
       const def = moduleDef.default;
 
       if (!def || !def.id) {
-        log.warn(`Skipping invalid plugin file (no default export or id): ${resolvedPath}`);
+        log.warn(
+          `Skipping invalid plugin file (no default export or id): ${resolvedPath}`,
+        );
         continue;
       }
 
@@ -165,10 +167,12 @@ export async function loadPlugins({
       if (idToPath.has(def.id)) {
         const existingPath = idToPath.get(def.id);
         if (existingPath !== resolvedPath) {
-          log.warn(`Duplicate plugin ID "${def.id}" found in:` +
-            `\n  - ${existingPath}` +
-            `\n  - ${resolvedPath}` +
-            `\n  Ignoring the second one.`);
+          log.warn(
+            `Duplicate plugin ID "${def.id}" found in:` +
+              `\n  - ${existingPath}` +
+              `\n  - ${resolvedPath}` +
+              `\n  Ignoring the second one.`,
+          );
         }
         continue;
       }
@@ -188,7 +192,6 @@ export async function loadPlugins({
           }
         }
       }
-
     } catch (e) {
       log.error(`Failed to load plugin from ${resolvedPath}:`, e);
     }
@@ -230,7 +233,9 @@ export async function loadPlugins({
           }
 
           if (!idToPath.has(depId)) {
-            log.error(`Plugin "${pluginId}" depends on "${rawDep}" (resolved: "${depId}") which was not found.`);
+            log.error(
+              `Plugin "${pluginId}" depends on "${rawDep}" (resolved: "${depId}") which was not found.`,
+            );
             continue;
           }
           visit(depId);
@@ -276,8 +281,10 @@ export async function loadPlugins({
       def.components && `${Object.keys(def.components).length} zones`,
       def.integrations?.length && `${def.integrations.length} integrations`,
       def.actions && `actions`,
-      def.hooks && `${Object.keys(def.hooks).length} hooks`
-    ].filter(Boolean).join(", ");
+      def.hooks && `${Object.keys(def.hooks).length} hooks`,
+    ]
+      .filter(Boolean)
+      .join(", ");
 
     log.debug(`[${def.id}] Loaded ${stats ? `(${stats})` : ""}`);
 
@@ -407,7 +414,7 @@ export async function loadPlugins({
         const entrypoint = path.resolve(pluginDir, def.actions);
         actionsExtensions.push({
           pluginId: def.id,
-          entrypoint
+          entrypoint,
         });
       }
     }
@@ -419,14 +426,26 @@ export async function loadPlugins({
           lifecycleExtensions.push({
             pluginId: def.id,
             hook: hookName,
-            entrypoint: path.resolve(pluginDir, handler)
+            entrypoint: path.resolve(pluginDir, handler),
           });
         }
       });
     }
 
     // K. RUNTIME REGISTRY
-    const { routes, styles, scripts, head, middleware, integrations, components, actions, hooks, dependencies, ...clientPayload } = def;
+    const {
+      routes,
+      styles,
+      scripts,
+      head,
+      middleware,
+      integrations,
+      components,
+      actions,
+      hooks,
+      dependencies,
+      ...clientPayload
+    } = def;
     const clientKeys = Object.keys(clientPayload).filter(
       (key) => key !== "id" && key !== "name",
     );
@@ -443,6 +462,6 @@ export async function loadPlugins({
     middlewareExtensions,
     integrationExtensions,
     actionsExtensions,
-    lifecycleExtensions
+    lifecycleExtensions,
   };
 }
