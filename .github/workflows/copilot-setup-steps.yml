@@ -57,6 +57,9 @@ jobs:
       # Standard Garden uses a local SQLite database for development
       - name: Setup test database
         run: cd apps/web && npm run db:reset:local
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+
       
       # 6. Build the project with Turbo
       # Pre-building ensures all generated files and types are available
