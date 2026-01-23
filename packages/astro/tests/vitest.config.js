@@ -1,10 +1,10 @@
 /// <reference types="vitest" />
-import { defineConfig } from 'vitest/config';
+import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   test: {
-    // JSDOM simulates a browser environment so you can test DOM manipulation
-    environment: "jsdom",
+    // Use happy-dom for lightweight DOM simulation in tests
+    environment: "happy-dom",
 
     // Run tests in these folders
     include: [

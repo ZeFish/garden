@@ -67,7 +67,7 @@
 
     // Listen for custom 'toast' events (only add once)
     window.addEventListener("toast", ((e: CustomEvent) => {
-      const { message, type = "default", duration = 3000, action } = e.detail;
+      const { message, type = "default", duration = 4000, action } = e.detail;
 
       // Create toast element
       const toast = document.createElement("div");

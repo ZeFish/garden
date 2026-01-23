@@ -72,7 +72,7 @@ function registerPattern(name, options, handler) {
   };
 
   PATTERN_HANDLERS.set(name, config);
-  log.debug(`Registered pattern: ::${name} [${config.type}]`);
+  log.debug(`::${name} [${config.type}]`);
 }
 
 /**

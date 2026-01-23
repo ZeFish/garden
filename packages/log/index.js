@@ -8,7 +8,6 @@
  * throughout the plugin with debug-level filtering.
  *
  * @param {object} options Configuration options
- * @param {boolean} options.verbose Enable verbose logging (default: reads from global config)
  * @param {string} options.scope Optional namespace for log messages
  *
  * @returns {object} Logger instance with methods: info, success, warn, error, debug, banner
@@ -143,27 +142,34 @@ const LOG_LEVELS = {
 };
 
 /**
+ * Normalize a log level from string/number/env/config.
+ */
+function parseLogLevel(level) {
+  if (level === undefined || level === null) return undefined;
+  if (typeof level === "number") return level;
+  if (typeof level === "string") {
+    const upper = level.trim().toUpperCase();
+    if (upper in LOG_LEVELS) return LOG_LEVELS[upper];
+  }
+  return undefined;
+}
+
+/**
  * Get the current log level from configuration
  * Priority: explicit option > globalConfig.logLevel > environment-based default
  */
 function getLogLevel(explicitLevel) {
-  if (explicitLevel !== undefined) {
-    return typeof explicitLevel === "string"
-      ? (LOG_LEVELS[explicitLevel.toUpperCase()] ?? LOG_LEVELS.INFO)
-      : explicitLevel;
-  }
+  const explicitParsed = parseLogLevel(explicitLevel);
+  if (explicitParsed !== undefined) return explicitParsed;
 
-  const configLevel = globalThis.__STANDARD_CONFIG__?.logLevel;
-  if (configLevel !== undefined) {
-    return typeof configLevel === "string"
-      ? (LOG_LEVELS[configLevel.toUpperCase()] ?? LOG_LEVELS.INFO)
-      : configLevel;
-  }
+  const configParsed = parseLogLevel(globalThis.__STANDARD_CONFIG__?.logLevel);
+  if (configParsed !== undefined) return configParsed;
 
-  // Legacy verbose support
-  if (globalThis.__STANDARD_CONFIG__?.verbose) {
-    return LOG_LEVELS.DEBUG;
-  }
+  const envLevel =
+    (typeof process !== "undefined" && process.env?.STND_LOG_LEVEL) ||
+    (typeof process !== "undefined" && process.env?.LOG_LEVEL);
+  const envParsed = parseLogLevel(envLevel);
+  if (envParsed !== undefined) return envParsed;
 
   // Default: INFO for development, WARN for production
   const env =
@@ -182,13 +188,10 @@ function getLogLevel(explicitLevel) {
  * @returns {Object} Log instance
  */
 function Log(options = {}) {
-  const { level: explicitLevel, verbose, scope: scopeVar = null } = options;
-
-  // Handle legacy verbose option
-  const effectiveLevel = verbose ? LOG_LEVELS.DEBUG : explicitLevel;
+  const { level: explicitLevel, scope: scopeVar = null } = options;
 
   // Get level lazily - reads from global config when actually used
-  const getCurrentLevel = () => getLogLevel(effectiveLevel);
+  const getCurrentLevel = () => getLogLevel(explicitLevel);
 
   const prefix = `${colors.yellow.fg}::${colors.reset}stnd${colors.yellow.fg}::${colors.reset}`;
   const scopeText = scopeVar

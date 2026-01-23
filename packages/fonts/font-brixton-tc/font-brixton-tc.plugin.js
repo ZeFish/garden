@@ -1,5 +1,5 @@
 export default {
-    id: "font-brixton-tc",
-    type: "font",
-    css: ["font-brixton-tc.css"],
+  id: "font-brixton-tc",
+  type: "font",
+  styles: ["./font-brixton-tc.css"],
 };

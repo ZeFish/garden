@@ -65,9 +65,7 @@ export function registerTypographyPlugin(id, plugin) {
     return priorityA - priorityB;
   });
 
-  log.debug(
-    `Registered typography plugin: ${id} [${stage}] (priority: ${priority})`,
-  );
+  log.debug(`${id} [${stage}] (priority: ${priority})`);
 }
 
 /**

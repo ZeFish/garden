@@ -123,7 +123,7 @@ function createParser(options = {}) {
                     return `<pre class="language-${lang}"><code class="language-${lang}">${Prism.highlight(str, Prism.languages[lang], lang)}</code></pre>`;
                 } catch (__) { }
             }
-            return `<pre class="language-text"><code>${this.utils.escapeHtml(str)}</code></pre>`;
+            return `<pre class="language-text"><code>${escapeHtml(str)}</code></pre>`;
         },
     })
         .use(markdown_it_obsidian_callouts)
@@ -142,6 +142,19 @@ function createParser(options = {}) {
 
     return parser;
 }
+
+// Simple escapeHtml utility to avoid 'this' context issues in markdown-it options
+function escapeHtml(str) {
+    const map = {
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#039;'
+    };
+    return str.replace(/[&<>"']/g, (m) => map[m]);
+}
+
 
 export function parseFrontmatter(content) {
     let body = content;
