@@ -7,10 +7,10 @@
 | Package | Description |
 | :--- | :--- |
 | **`@stnd/astro`** | The integration layer. Orchestrates plugins, virtual modules, and configuration injection. |
-| **`@stnd/plugins`** | The flexible plugin loader and spore definition system. |
-| **`@stnd/design`** | Fine-art typography framework, CSS tokens, and golden-ratio-based design system. |
+| **`@stnd/plugins`** | The flexible plugins definition system and loader. |
+| **`@stnd/design`** | CSS Fine-art typography framework, tokens, and golden-ratio-based design system. |
 | **`@stnd/fonts`** | Curated collection of high-quality open-source typefaces. |
-| **`@stnd/compo`** | Reusable UI components for the Garden ecosystem. |
+| **`@stnd/compo`** | Reusable components. |
 | **`@stnd/utils`** | Shared utility functions for content processing, string manipulation, and dates. |
 | **`@stnd/log`** | Scoped, colorful logging utility for server and client side. |
 
@@ -38,6 +38,7 @@ export default defineConfig({
       
       // 3. Manual Plugin Loading
       // Explicitly load plugins from packages
+      // Usefull to load plugins available from @stnd/plugins
       pluginLoad: [
         "@stnd/plugins/robots",
         "@stnd/plugins/headers",
