@@ -47,7 +47,7 @@ export function generatePluginsModule(runtimeModules) {
     // Compose and return the virtual module source:
     // - Import plugin modules (preserves functions)
     // - Export `plugins` (sanitized metadata) for client-side usage
-    // - Export `modules` (formerly spores) as the actual imported modules for server/runtime use
+    // - Export `modules` as the actual imported modules for server/runtime use
     return (
         importStatements +
         `\nexport const plugins = ${JSON.stringify(sanitizedPlugins)};\n` +
@@ -89,17 +89,22 @@ export function generateUiModule(uiExtensions) {
 }
 
 export function generateMiddlewareModule(middlewareExtensions) {
-    let importStatements = "";
-    let body = "export const middlewares = [];\n";
+    let importStatements = 'import { sequence, defineMiddleware } from "astro/middleware";\n';
+    let middlewareItems = [];
     const sorted = [...(middlewareExtensions || [])].sort(
         (a, b) => a.order - b.order
     );
     sorted.forEach((entry, index) => {
         const importName = `__mw_${index}`;
-        importStatements += `import ${importName} from ${JSON.stringify(entry.entrypoint)};\n`;
-        body += `middlewares.push({ pluginId: ${JSON.stringify(entry.pluginId)}, order: ${entry.order}, handler: ${importName} });\n`;
+        importStatements += `import * as ${importName} from ${JSON.stringify(entry.entrypoint)};\n`;
+        const handler = `${importName}.onRequest || ${importName}.default || ${importName}`;
+        middlewareItems.push(`defineMiddleware(async (context, next) => {
+            const h = ${handler};
+            return typeof h === "function" ? h(context, next) : next();
+        })`);
     });
-    return importStatements + "\n" + body;
+
+    return importStatements + `\nexport const onRequest = sequence(\n  ${middlewareItems.join(",\n  ")}\n);\n`;
 }
 
 export function generateActionsModule(actionsExtensions) {
@@ -110,7 +115,7 @@ export function generateActionsModule(actionsExtensions) {
         if (entry.entrypoint && entry.entrypoint.trim().length > 0) {
             const importName = `__act_${index}`;
             importStatements += `import * as ${importName} from ${JSON.stringify(entry.entrypoint)};\n`;
-            body += `actions[${JSON.stringify(entry.pluginId)}] = ${importName}.default || ${importName};\n`;
+            body += `Object.assign(actions, ${importName}.actions || ${importName}.default || ${importName});\n`;
         }
     });
     return importStatements + "\n" + body;

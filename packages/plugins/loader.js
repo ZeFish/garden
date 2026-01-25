@@ -1,7 +1,7 @@
 /**
- * Plugin/Spore Auto-Discovery and Loading System
+ * Plugin Auto-Discovery and Loading System
  *
- * This module handles the discovery, loading, and processing of plugins (spores).
+ * This module handles the discovery, loading, and processing of plugins.
  * It scans the application's src directory for plugin files matching configurable patterns,
  * loads them, and processes their various roots (routes, styles, scripts, head, middleware, UI extensions).
  *
@@ -16,7 +16,7 @@ import Log from "@stnd/log";
 
 /**
  * Default glob patterns for plugin discovery
- * Looks for .plugin.{ts,js} files in src/spores and src/plugins
+ * Looks for .plugin.{ts,js} files in src/plugins
  */
 const DEFAULT_PLUGIN_PATTERNS = ["src/plugins/**/*.plugin.{ts,js}"];
 
@@ -76,7 +76,7 @@ export async function loadPlugins({
   injectRoute,
   injectScript,
 }) {
-  const log = Log({ scope: "Plugins" });
+  const log = Log({ scope: "" });
   const appRoot = fileURLToPath(config.root);
   log.success("Init");
 
@@ -121,7 +121,7 @@ export async function loadPlugins({
 
     if (!resolved) {
       log.warn(
-        "Could not resolve plugin:",
+        "Unresolved ::",
         idOrPath,
         prefixed ? `(${prefixed})` : "",
       );
@@ -158,7 +158,7 @@ export async function loadPlugins({
 
       if (!def || !def.id) {
         log.warn(
-          `Skipping invalid plugin file (no default export or id): ${resolvedPath}`,
+          `Skipping invalid plugin file (no default export or id) :: ${resolvedPath}`,
         );
         continue;
       }
@@ -169,9 +169,9 @@ export async function loadPlugins({
         if (existingPath !== resolvedPath) {
           log.warn(
             `Duplicate plugin ID "${def.id}" found in:` +
-              `\n  - ${existingPath}` +
-              `\n  - ${resolvedPath}` +
-              `\n  Ignoring the second one.`,
+            `\n  - ${existingPath}` +
+            `\n  - ${resolvedPath}` +
+            `\n  Ignoring the second one.`,
           );
         }
         continue;
@@ -193,7 +193,7 @@ export async function loadPlugins({
         }
       }
     } catch (e) {
-      log.error(`Failed to load plugin from ${resolvedPath}:`, e);
+      log.error(`Failed to load :: ${resolvedPath}:`, e);
     }
   }
 
@@ -210,7 +210,7 @@ export async function loadPlugins({
   const visit = (pluginId) => {
     if (visited.has(pluginId)) return;
     if (visiting.has(pluginId)) {
-      log.error(`Circular dependency detected involving plugin: ${pluginId}`);
+      log.error(`Circular dependency detected :: ${pluginId}`);
       return;
     }
 
@@ -228,13 +228,13 @@ export async function loadPlugins({
             const resolvedDepPath = resolvePluginPath(rawDep);
             if (resolvedDepPath && pluginMap.has(resolvedDepPath)) {
               depId = pluginMap.get(resolvedDepPath).def.id;
-              log.debug(`  ├─ Resolved specifier: "${rawDep}" → "${depId}"`);
+              log.debug(`Resolved :: "${rawDep}" → "${depId}"`);
             }
           }
 
           if (!idToPath.has(depId)) {
             log.error(
-              `Plugin "${pluginId}" depends on "${rawDep}" (resolved: "${depId}") which was not found.`,
+              `Plugin "${pluginId}" unresolved dependency "${rawDep}" :: "${depId}"`,
             );
             continue;
           }
@@ -254,10 +254,11 @@ export async function loadPlugins({
   }
 
   // 3. Process Sorted Plugins
-  log.info(`Resolved dependency graph (${sortedIds.length} plugins)`);
+  log.info(`Contains (${sortedIds.length} plugins)`);
   log.debug(`Graph Order: ${sortedIds.join(" -> ")}`);
 
   const runtimeModules = [];
+  const aliasExtensions = {}; // alias -> absolutePath
   const uiExtensions = {}; // zone -> array of { pluginId, component, meta }
   const middlewareExtensions = []; // array of { pluginId, order, entrypoint }
   const integrationExtensions = []; // array of { pluginId, integration }
@@ -272,7 +273,7 @@ export async function loadPlugins({
     const pluginDir = path.dirname(filePath);
 
     if (def.status === "disabled") {
-      log.info(`[${def.id}] Skipped (disabled)`);
+      log.warn(`Disabled :: [${def.id}]`);
       continue;
     }
 
@@ -286,7 +287,7 @@ export async function loadPlugins({
       .filter(Boolean)
       .join(", ");
 
-    log.debug(`[${def.id}] Loaded ${stats ? `(${stats})` : ""}`);
+    log.success(`[${def.id}] ${stats ? `(${stats})` : ""}`);
 
     // A. ROUTES
     if (def.routes) {
@@ -326,20 +327,9 @@ export async function loadPlugins({
       });
     }
 
-    // D. HEAD (head-level imports or inline)
+    // D. HEAD (collected for manual injection via layout/meta)
     if (def.head) {
-      def.head.forEach((headEntry) => {
-        if (typeof headEntry === "object" && headEntry?.inline) {
-          injectScript("head-inline", headEntry.inline);
-        } else if (typeof headEntry === "string") {
-          if (headEntry.startsWith("@")) {
-            injectScript("page-ssr", `import "${headEntry}";`);
-          } else {
-            const headPath = path.resolve(pluginDir, headEntry);
-            injectScript("page-ssr", `import "${headPath}";`);
-          }
-        }
-      });
+      log.debug(`  └─ Head extensions found (${def.head.length})`);
     }
 
     // F. MIDDLEWARE
@@ -376,8 +366,9 @@ export async function loadPlugins({
     }
 
     // H. COMPONENTS (UI Zones)
-    if (def.components) {
-      Object.entries(def.components).forEach(([zone, entries]) => {
+    const uiPlugs = def.components || def.extensions || {};
+    if (uiPlugs) {
+      Object.entries(uiPlugs).forEach(([zone, entries]) => {
         if (!Array.isArray(entries)) return;
         if (!uiExtensions[zone]) uiExtensions[zone] = [];
         entries.forEach((entry) => {
@@ -432,7 +423,22 @@ export async function loadPlugins({
       });
     }
 
-    // K. RUNTIME REGISTRY
+    // K. ALIASES
+    if (def.aliases) {
+      Object.entries(def.aliases).forEach(([alias, target]) => {
+        if (typeof target === "string") {
+          // If target starts with ., resolve relative to plugin dir
+          if (target.startsWith(".")) {
+            aliasExtensions[alias] = path.resolve(pluginDir, target);
+          } else {
+            aliasExtensions[alias] = target;
+          }
+          log.debug(`  └─ Alias: ${alias} → ${aliasExtensions[alias]}`);
+        }
+      });
+    }
+
+    // L. RUNTIME REGISTRY
     const {
       routes,
       styles,
@@ -444,6 +450,8 @@ export async function loadPlugins({
       actions,
       hooks,
       dependencies,
+      aliases,
+      extensions,
       ...clientPayload
     } = def;
     const clientKeys = Object.keys(clientPayload).filter(
@@ -458,6 +466,7 @@ export async function loadPlugins({
 
   return {
     runtimeModules,
+    aliasExtensions,
     uiExtensions,
     middlewareExtensions,
     integrationExtensions,

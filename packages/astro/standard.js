@@ -118,6 +118,7 @@ export default function standard(options = {}) {
           integrationExtensions,
           actionsExtensions,
           lifecycleExtensions,
+          aliasExtensions,
         } = await loadPlugins({
           config,
           finalConfig,
@@ -179,6 +180,7 @@ export default function standard(options = {}) {
             plugins: [virtualModulesPlugin],
             resolve: {
               alias: {
+                ...aliasExtensions,
                 "@stnd/design": "@stnd/design",
                 "@stnd/themes": "@stnd/themes",
                 "@stnd/log": "@stnd/log",
@@ -210,24 +212,6 @@ export default function standard(options = {}) {
                 "@stnd/astro/logger": "@stnd/log",
                 "@stnd/astro/log": "@stnd/log",
 
-                // Backward compatibility for @stnd/build
-                "@stnd/build": "@stnd/astro",
-                "@stnd/build/js": path.resolve(
-                  __dirname,
-                  "lib/standard.bundle.full.js",
-                ),
-                "@stnd/build/plugins": "@stnd/plugins",
-                "@stnd/build/components": "@stnd/compo",
-                "@stnd/build/layouts": "@stnd/layout",
-                "@stnd/build/md": "@stnd/md",
-                "@stnd/build/lab": "@stnd/lab",
-                "@stnd/build/client": "@stnd/client",
-                "@stnd/build/cloudflare": "@stnd/cloudflare",
-                "@stnd/build/ai": "@stnd/ai",
-                "@stnd/build/themes": "@stnd/themes",
-                "@stnd/build/fonts": "@stnd/fonts",
-                "@stnd/build/logger": "@stnd/log",
-                "@stnd/build/log": "@stnd/log",
               },
             },
           },

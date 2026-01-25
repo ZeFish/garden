@@ -1,0 +1,43 @@
+{
+    "compilerOptions": {
+        "strict": true,
+        "noImplicitAny": true,
+        "strictNullChecks": true,
+        "strictFunctionTypes": true,
+        "strictPropertyInitialization": true,
+        "strictBindCallApply": true,
+        "noImplicitThis": true,
+        "noImplicitReturns": true,
+        "alwaysStrict": true,
+        "esModuleInterop": true,
+        "skipLibCheck": true,
+        "isolatedModules": true,
+        "resolveJsonModule": true,
+        "moduleResolution": "bundler",
+        "module": "esnext",
+        "target": "esnext",
+        "baseUrl": ".",
+        "paths": {
+            "@stnd/*": [
+                "packages/*"
+            ],
+            "@landscape/*": [
+                "apps/web/src/plugins/landscape/*"
+            ],
+            "@garden/*": [
+                "apps/web/src/plugins/garden/*"
+            ],
+            "@compass/*": [
+                "apps/web/src/plugins/compass/*"
+            ],
+            "@writer/*": [
+                "apps/web/src/plugins/writer/*"
+            ],
+            "@/*": [
+                "apps/web/src/*"
+            ]
+        },
+        "jsx": "react-jsx",
+        "jsxImportSource": "react"
+    }
+}

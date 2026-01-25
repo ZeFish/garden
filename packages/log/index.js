@@ -193,9 +193,15 @@ function Log(options = {}) {
   // Get level lazily - reads from global config when actually used
   const getCurrentLevel = () => getLogLevel(explicitLevel);
 
-  const prefix = `${colors.yellow.fg}::${colors.reset}stnd${colors.yellow.fg}::${colors.reset}`;
+  const prefix = `${colors.orange.fg}::${colors.yellow.fg}stnd${colors.orange.fg}::${colors.reset}`;
   const scopeText = scopeVar
     ? `${colors.blue.fg}[${scopeVar}]${colors.reset}`
+    : "";
+
+  const debugScope = scopeVar ? ` ${colors.magenta.fg}[${scopeVar}]` : "";
+  const warnScope = scopeVar ? ` ${colors.yellow.fg}[${scopeVar}]` : "";
+  const errorScope = scopeVar
+    ? ` ${colors.red.fg}[${scopeVar}]${colors.reset}`
     : "";
 
   function format(levelPrefix, ...args) {
@@ -213,7 +219,7 @@ function Log(options = {}) {
     debug(...args) {
       if (getCurrentLevel() <= LOG_LEVELS.DEBUG) {
         console.log(
-          `${prefix} ${colors.magenta.fg}[${scopeVar}]`,
+          `${prefix}${debugScope}${colors.grey.fg}`,
           ...args,
           `${colors.reset}`,
         );
@@ -249,7 +255,7 @@ function Log(options = {}) {
     warn(...args) {
       if (getCurrentLevel() <= LOG_LEVELS.WARN) {
         console.warn(
-          `${prefix} ${colors.yellow.fg}[${scopeVar}] ⚠`,
+          `${prefix}${warnScope} ${colors.yellow.fg}⚠`,
           ...args,
           `${colors.reset}`,
         );
@@ -263,7 +269,7 @@ function Log(options = {}) {
     error(...args) {
       if (getCurrentLevel() <= LOG_LEVELS.ERROR) {
         console.error(
-          `${prefix} ${colors.red.fg}[${scopeVar}]${colors.reset} ${colors.red.bg}⚠${colors.reset}${colors.red.fg}`,
+          `${prefix}${errorScope} ${colors.red.bg}⚠${colors.reset}${colors.red.fg}`,
           ...args,
           `${colors.reset}`,
         );
@@ -288,11 +294,11 @@ function Log(options = {}) {
 
       console.log("");
       art.forEach((line) =>
-        console.log(`${colors.green.fg}${line}${colors.reset}`),
+        console.log(`${colors.yellow.fg}${line}${colors.reset}`),
       );
       console.log("");
       console.log(
-        `${colors.reset}:: ${colors.green.fg}v${version}${colors.reset} :: ${colors.yellow.fg}${url}${colors.reset}`,
+        `${colors.orange.fg}:: ${colors.yellow.fg}v${version}${colors.orange.fg} :: ${colors.grey.fg}${url}${colors.reset}`,
       );
       console.log("");
     },
