@@ -7,5 +7,5 @@ export default {
   id: "design-core",
   name: "Design Core",
   description: "Loads the Standard design stylesheet.",
-  styles: ["../../design/standard.scss"],
+  styles: ["@stnd/design"],
 };
