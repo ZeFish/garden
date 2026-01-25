@@ -5,7 +5,7 @@
  * Supports:
  * - markdown-it with custom plugins (Callouts, Footnotes)
  * - PrismJS syntax highlighting
- * - Standard Garden Spores (custom logic extensions)
+ * - Standard Garden Plugins (custom logic extensions)
  * - Sanitization with DOMPurify
  * - Content analysis (extract title, preview, etc)
  */
@@ -42,7 +42,6 @@ import {
 import { getMarkdownItPlugins } from "./typography/index.js";
 
 // Core plugin logic inlined/removed
-// import { getPressSpores, isSporeAllowed } from "../core/plugins.js";
 
 // Re-export all utilities
 export * from "./utils.js";
@@ -209,6 +208,7 @@ export class Press {
         this._title = null;
         this._readingTime = null;
         this._wordCount = null;
+        this._head = "";
     }
 
     // --- Computed Properties ---
@@ -255,6 +255,10 @@ export class Press {
         return this._css || "";
     }
 
+    get head() {
+        return this._head || "";
+    }
+
     get isProcessed() {
         return this._html !== null;
     }
@@ -268,7 +272,7 @@ export class Press {
     async process() {
         if (this.isProcessed) return this;
 
-        const { locale = this.options.lang || "en", visitor, spores = [], validLinks = new Map() } = this.options;
+        const { locale = this.options.lang || "en", visitor, plugins = [], validLinks = new Map() } = this.options;
         const { body } = parseFrontmatter(this.content);
 
         // Ensure frontmatter is loaded
@@ -283,7 +287,7 @@ export class Press {
 
         // Apply spores
         // Filter and execute plugins that have 'press' capability and pass restrictions
-        const pressPlugins = (spores || []).filter(plugin => {
+        const pressPlugins = (plugins || []).filter(plugin => {
             // 1. Check permissions (inlined isPluginAllowed)
             if (plugin.restrictions) {
                 const tier = visitor?.tier || "anonymous";
@@ -295,18 +299,28 @@ export class Press {
             return !!plugin.press;
         });
 
-        pressPlugins.forEach((spore) => {
-            if (spore.press) {
-                const shouldActivate = typeof spore.press.match === "function"
-                    ? spore.press.match({ frontmatter: context.frontmatter, content: preprocessed })
+        pressPlugins.forEach((plugin) => {
+            if (plugin.press) {
+                const shouldActivate = typeof plugin.press.match === "function"
+                    ? plugin.press.match({ frontmatter: context.frontmatter, content: preprocessed })
                     : true;
 
                 if (shouldActivate) {
-                    if (spore.press.injectCSS) env.injectedCSS += spore.press.injectCSS + "\n";
-                    if (spore.press.match && typeof spore.press.match !== "function" && spore.press.render) {
-                        preprocessed = preprocessed.replace(spore.press.match, (...args) => {
+                    if (plugin.press.injectCSS) env.injectedCSS += plugin.press.injectCSS + "\n";
+
+                    // Aggregate head extensions from plugin
+                    if (Array.isArray(plugin.head)) {
+                        plugin.head.forEach(entry => {
+                            if (typeof entry === 'object' && entry.inline) {
+                                this._head += entry.inline + "\n";
+                            }
+                        });
+                    }
+
+                    if (plugin.press.match && typeof plugin.press.match !== "function" && plugin.press.render) {
+                        preprocessed = preprocessed.replace(plugin.press.match, (...args) => {
                             const content = typeof args[1] === "string" ? args[1] : args[0];
-                            return spore.press.render(content);
+                            return plugin.press.render(content);
                         });
                     }
                 }
@@ -357,7 +371,8 @@ export class Press {
         return {
             html: this.html,
             frontmatter: this.frontmatter,
-            css: this.css
+            css: this.css,
+            head: this.head
         };
     }
 

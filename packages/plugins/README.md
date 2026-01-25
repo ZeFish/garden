@@ -60,6 +60,7 @@ hooks?: {
 
 // Components (UI Zones)
 // Map of zone → entries
+// Supports both 'components' and 'extensions' keys.
 // Entry can be:
 // - string → component path (relative to plugin dir)
 // - object → { component?: string; action?: string; meta?: object; trigger?: any }
@@ -74,6 +75,8 @@ components?: {
       }
   >
 }
+// Alias for components
+extensions?: Record<string, any[]>
 
 // Notes:
 // - Anything outside routes/styles/scripts/head/middleware/integrations/components is passed to the runtime (minus those fields) and tagged with __importPath for server-side use.
@@ -97,7 +100,8 @@ export default {
   },
 
   // UI Component: inject into the 'backpack' zone
-  components: {
+  // Can also use 'components' key
+  extensions: {
     "backpack": [
       {
         component: "./components/MyWidget.svelte",
@@ -126,9 +130,32 @@ import { runHook } from "virtual:standard/hooks";
 await runHook("app:db:init", myDatabase);
 ```
 
+### Middleware
+
+Plugin middlewares are **native Astro Middlewares**. They must follow the `(context, next)` signature and call `next()` to continue the chain.
+
+**Manifest (`auth.plugin.js`):**
+```javascript
+export default {
+  id: "auth-plugin",
+  middleware: ["./middleware.js"]
+}
+```
+
+**Middleware (`./middleware.js`):**
+```javascript
+import { defineMiddleware } from "astro:middleware";
+
+export const onRequest = defineMiddleware(async (context, next) => {
+  console.log("Plugin middleware running...");
+  // You can wrap next(), modify the response, etc.
+  return next();
+});
+```
+
 ## Authoring Guide
 
-1) Place plugins under `apps/standard/plugins/<name>/`.
+1) Place plugins under `plugins/<name>/` at the project root.
 2) Keep logic inside the plugin; `.astro` files should only consume model instances.
 3) Prefer OKLCH and Standard tokens for styles; avoid one-off CSS unless you’re defining a temperament/theme.
 4) No backward compatibility—ship only the current shape.

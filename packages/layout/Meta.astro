@@ -34,6 +34,7 @@ interface Props {
     faviconPath?: string; // Custom favicon path (defaults to /favicons or /assets/favicon)
     fontsUrl?: string; // Optional external fonts URL
     language?: string; // Page language override
+    headExtensions?: string | string[]; // Plugin head extensions
 }
 
 const {
@@ -55,6 +56,7 @@ const {
     faviconPath,
     fontsUrl,
     language: propsLanguage,
+    headExtensions,
     // Backward compatibility (deprecated)
     note,
     injectVisitorState,
@@ -144,9 +146,13 @@ const pageLanguage = propsLanguage || userPrefs.uiLanguage || site.language || "
 // Determine favicon path structure
 const usesAssetsFavicon = faviconPath === "/assets/favicon" || (contextData && !faviconPath);
 const faviconBasePath = faviconPath || (usesAssetsFavicon ? "/assets/favicon" : `${site.url || ""}/favicons`);
+
+// Process head extensions
+const headExtraHtml = Array.isArray(headExtensions) ? headExtensions.join("\n") : (headExtensions || "");
 ---
 
 <meta charset="utf-8" />
+{headExtraHtml && <Fragment set:html={headExtraHtml} />}
 <!-- Standard Framework | https://standard.ffp.co -->
 
 <meta

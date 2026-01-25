@@ -139,6 +139,7 @@ Système basé sur **OKLCH** générant une harmonie à partir de `--color-accen
 ---
 
 ## 💡 Notes pour l'IA
-- **Priorité Native** : Utilisez toujours les fonctions natives d'Astro et les helpers Standard avant de recréer une logique.
+- **Plugin Integration**: Standardized on "Plugin" terminology (formerly Spores).
+- **Actions**: Core actions are now fully decanted into their respective plugins and aggregated via `virtual:standard/actions`.
 - **Modèle de Données** : La logique métier doit être dans les modèles (`model/`) ou les helpers `core/`. Les composants Astro sont réservés à l'affichage.
 - **Typographie** : Respectez le rythme vertical en utilisant `var(--space-*)` pour les marges et `var(--scale-*)` pour les tailles de police.

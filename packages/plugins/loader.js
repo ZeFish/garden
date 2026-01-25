@@ -1,7 +1,7 @@
 /**
- * Plugin/Spore Auto-Discovery and Loading System
+ * Plugin Auto-Discovery and Loading System
  *
- * This module handles the discovery, loading, and processing of plugins (spores).
+ * This module handles the discovery, loading, and processing of plugins.
  * It scans the application's src directory for plugin files matching configurable patterns,
  * loads them, and processes their various roots (routes, styles, scripts, head, middleware, UI extensions).
  *
@@ -16,7 +16,7 @@ import Log from "@stnd/log";
 
 /**
  * Default glob patterns for plugin discovery
- * Looks for .plugin.{ts,js} files in src/spores and src/plugins
+ * Looks for .plugin.{ts,js} files in src/plugins
  */
 const DEFAULT_PLUGIN_PATTERNS = ["src/plugins/**/*.plugin.{ts,js}"];
 
@@ -327,20 +327,9 @@ export async function loadPlugins({
       });
     }
 
-    // D. HEAD (head-level imports or inline)
+    // D. HEAD (collected for manual injection via layout/meta)
     if (def.head) {
-      def.head.forEach((headEntry) => {
-        if (typeof headEntry === "object" && headEntry?.inline) {
-          injectScript("head-inline", headEntry.inline);
-        } else if (typeof headEntry === "string") {
-          if (headEntry.startsWith("@")) {
-            injectScript("page-ssr", `import "${headEntry}";`);
-          } else {
-            const headPath = path.resolve(pluginDir, headEntry);
-            injectScript("page-ssr", `import "${headPath}";`);
-          }
-        }
-      });
+      log.debug(`  └─ Head extensions found (${def.head.length})`);
     }
 
     // F. MIDDLEWARE
@@ -377,8 +366,9 @@ export async function loadPlugins({
     }
 
     // H. COMPONENTS (UI Zones)
-    if (def.components) {
-      Object.entries(def.components).forEach(([zone, entries]) => {
+    const uiPlugs = def.components || def.extensions || {};
+    if (uiPlugs) {
+      Object.entries(uiPlugs).forEach(([zone, entries]) => {
         if (!Array.isArray(entries)) return;
         if (!uiExtensions[zone]) uiExtensions[zone] = [];
         entries.forEach((entry) => {
@@ -461,6 +451,7 @@ export async function loadPlugins({
       hooks,
       dependencies,
       aliases,
+      extensions,
       ...clientPayload
     } = def;
     const clientKeys = Object.keys(clientPayload).filter(
