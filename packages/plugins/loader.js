@@ -76,7 +76,7 @@ export async function loadPlugins({
   injectRoute,
   injectScript,
 }) {
-  const log = Log({ scope: "Plugins" });
+  const log = Log({ scope: "" });
   const appRoot = fileURLToPath(config.root);
   log.success("Init");
 
@@ -121,7 +121,7 @@ export async function loadPlugins({
 
     if (!resolved) {
       log.warn(
-        "Could not resolve plugin:",
+        "Unresolved ::",
         idOrPath,
         prefixed ? `(${prefixed})` : "",
       );
@@ -158,7 +158,7 @@ export async function loadPlugins({
 
       if (!def || !def.id) {
         log.warn(
-          `Skipping invalid plugin file (no default export or id): ${resolvedPath}`,
+          `Skipping invalid plugin file (no default export or id) :: ${resolvedPath}`,
         );
         continue;
       }
@@ -193,7 +193,7 @@ export async function loadPlugins({
         }
       }
     } catch (e) {
-      log.error(`Failed to load plugin from ${resolvedPath}:`, e);
+      log.error(`Failed to load :: ${resolvedPath}:`, e);
     }
   }
 
@@ -210,7 +210,7 @@ export async function loadPlugins({
   const visit = (pluginId) => {
     if (visited.has(pluginId)) return;
     if (visiting.has(pluginId)) {
-      log.error(`Circular dependency detected involving plugin: ${pluginId}`);
+      log.error(`Circular dependency detected :: ${pluginId}`);
       return;
     }
 
@@ -228,13 +228,13 @@ export async function loadPlugins({
             const resolvedDepPath = resolvePluginPath(rawDep);
             if (resolvedDepPath && pluginMap.has(resolvedDepPath)) {
               depId = pluginMap.get(resolvedDepPath).def.id;
-              log.debug(`  ├─ Resolved specifier: "${rawDep}" → "${depId}"`);
+              log.debug(`Resolved :: "${rawDep}" → "${depId}"`);
             }
           }
 
           if (!idToPath.has(depId)) {
             log.error(
-              `Plugin "${pluginId}" depends on "${rawDep}" (resolved: "${depId}") which was not found.`,
+              `Plugin "${pluginId}" unresolved dependency "${rawDep}" :: "${depId}"`,
             );
             continue;
           }
@@ -254,7 +254,7 @@ export async function loadPlugins({
   }
 
   // 3. Process Sorted Plugins
-  log.info(`Resolved dependency graph (${sortedIds.length} plugins)`);
+  log.info(`Contains (${sortedIds.length} plugins)`);
   log.debug(`Graph Order: ${sortedIds.join(" -> ")}`);
 
   const runtimeModules = [];
@@ -273,7 +273,7 @@ export async function loadPlugins({
     const pluginDir = path.dirname(filePath);
 
     if (def.status === "disabled") {
-      log.info(`[${def.id}] Skipped (disabled)`);
+      log.warn(`Disabled :: [${def.id}]`);
       continue;
     }
 
@@ -287,7 +287,7 @@ export async function loadPlugins({
       .filter(Boolean)
       .join(", ");
 
-    log.debug(`[${def.id}] Loaded ${stats ? `(${stats})` : ""}`);
+    log.success(`[${def.id}] ${stats ? `(${stats})` : ""}`);
 
     // A. ROUTES
     if (def.routes) {
