@@ -4,7 +4,6 @@
  * Helper functions for content analysis and extraction.
  */
 
-import { parseHTML } from "linkedom";
 
 /**
  * Extract Title from Content (Robust)
@@ -158,12 +157,13 @@ export function applyFrontmatterEnrichment({ frontmatter, content, locale, visit
 /**
  * Extract headings from HTML content
  */
-export function extractHeadings(html) {
+export async function extractHeadings(html) {
     if (!html || typeof html !== 'string') {
         return { headings: [], html };
     }
 
     try {
+        const { parseHTML } = await import("linkedom");
         const { document } = parseHTML(`<html><body>${html}</body></html>`);
         const headingElements = document.querySelectorAll('h1, h2, h3, h4, h5, h6');
         const headings = [];
