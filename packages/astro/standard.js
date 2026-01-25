@@ -118,6 +118,7 @@ export default function standard(options = {}) {
           integrationExtensions,
           actionsExtensions,
           lifecycleExtensions,
+          aliasExtensions,
         } = await loadPlugins({
           config,
           finalConfig,
@@ -179,6 +180,7 @@ export default function standard(options = {}) {
             plugins: [virtualModulesPlugin],
             resolve: {
               alias: {
+                ...aliasExtensions,
                 "@stnd/design": "@stnd/design",
                 "@stnd/themes": "@stnd/themes",
                 "@stnd/log": "@stnd/log",

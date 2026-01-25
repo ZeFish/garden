@@ -1,0 +1,28 @@
+{
+    "extends": "astro/tsconfigs/strict",
+    "compilerOptions": {
+        "baseUrl": ".",
+        "paths": {
+            "@stnd/*": [
+                "packages/*"
+            ],
+            "@landscape/*": [
+                "apps/web/src/plugins/landscape/*"
+            ],
+            "@garden/*": [
+                "apps/web/src/plugins/garden/*"
+            ],
+            "@compass/*": [
+                "apps/web/src/plugins/compass/*"
+            ],
+            "@writer/*": [
+                "apps/web/src/plugins/writer/*"
+            ],
+            "@/*": [
+                "apps/web/src/*"
+            ]
+        },
+        "jsx": "react-jsx",
+        "jsxImportSource": "react"
+    }
+}

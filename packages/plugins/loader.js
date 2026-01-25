@@ -169,9 +169,9 @@ export async function loadPlugins({
         if (existingPath !== resolvedPath) {
           log.warn(
             `Duplicate plugin ID "${def.id}" found in:` +
-              `\n  - ${existingPath}` +
-              `\n  - ${resolvedPath}` +
-              `\n  Ignoring the second one.`,
+            `\n  - ${existingPath}` +
+            `\n  - ${resolvedPath}` +
+            `\n  Ignoring the second one.`,
           );
         }
         continue;
@@ -258,6 +258,7 @@ export async function loadPlugins({
   log.debug(`Graph Order: ${sortedIds.join(" -> ")}`);
 
   const runtimeModules = [];
+  const aliasExtensions = {}; // alias -> absolutePath
   const uiExtensions = {}; // zone -> array of { pluginId, component, meta }
   const middlewareExtensions = []; // array of { pluginId, order, entrypoint }
   const integrationExtensions = []; // array of { pluginId, integration }
@@ -432,7 +433,22 @@ export async function loadPlugins({
       });
     }
 
-    // K. RUNTIME REGISTRY
+    // K. ALIASES
+    if (def.aliases) {
+      Object.entries(def.aliases).forEach(([alias, target]) => {
+        if (typeof target === "string") {
+          // If target starts with ., resolve relative to plugin dir
+          if (target.startsWith(".")) {
+            aliasExtensions[alias] = path.resolve(pluginDir, target);
+          } else {
+            aliasExtensions[alias] = target;
+          }
+          log.debug(`  └─ Alias: ${alias} → ${aliasExtensions[alias]}`);
+        }
+      });
+    }
+
+    // L. RUNTIME REGISTRY
     const {
       routes,
       styles,
@@ -444,6 +460,7 @@ export async function loadPlugins({
       actions,
       hooks,
       dependencies,
+      aliases,
       ...clientPayload
     } = def;
     const clientKeys = Object.keys(clientPayload).filter(
@@ -458,6 +475,7 @@ export async function loadPlugins({
 
   return {
     runtimeModules,
+    aliasExtensions,
     uiExtensions,
     middlewareExtensions,
     integrationExtensions,
