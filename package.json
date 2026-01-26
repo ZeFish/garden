@@ -16,7 +16,8 @@
         "changeset": "changeset",
         "version-packages": "changeset version",
         "publish-packages": "changeset publish",
-        "release": "pnpm changeset"
+        "release": "pnpm changeset",
+        "publish": "pnpm version-packages && pnpm publish-packages"
     },
     "devDependencies": {
         "@changesets/cli": "^2.29.8",
