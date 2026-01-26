@@ -1,74 +1,32 @@
-
 name: CI
 
 on:
   push:
-    branches: [ main ]
+    branches: [main]
   pull_request:
-    branches: [ main ]
-  # Allow workflows to run automatically for fork PRs (e.g., from GitHub Copilot)
-  # without requiring manual approval. This is safe because we always checkout
-  # the PR's code (not the base branch) for testing.
-  pull_request_target:
-    branches: [ main ]
+    branches: [main]
 
 jobs:
   build-and-test:
     runs-on: self-hosted
-    
+
     steps:
-      # Checkout the PR branch code for testing
-      # For pull_request_target, we explicitly checkout the PR's HEAD to test the actual changes
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
-          # Disable credential persistence for security (prevents credential exposure)
           persist-credentials: false
-      
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+
       - uses: actions/setup-node@v4
         with:
-          node-version: 22.12.0
-          cache: 'npm'
-      
-      - name: Install dependencies
-        run: npm ci
-      
-      - name: Install web app dependencies
-        run: cd apps/web && npm ci
-      
-      #- name: Run unit tests (Vitest)
-        #run: cd apps/web && npm run test:unit
-      
-      #- name: Install Playwright Browsers
-        #run: cd apps/web && npx playwright install --with-deps chromium
-      
-      #- name: Setup test database
-        #run: cd apps/web && npm run db:reset:local
-      
-      # Build assets (exclude desktop app - it's built separately via Tauri)
-      # The desktop app requires @sveltejs/kit but doesn't need to be built for web deployment
-      - name: Build assets
-        #run: npx turbo run build --filter='!@standard-garden/desktop'
-        run: cd apps/web && npm run build
-      
-      #- name: Run E2E tests (Playwright)
-        #run: cd apps/web && npm run test:e2e
-        #env:
-          #CI: true
-      
-      #- name: Upload test results
-        #if: always()
-        #uses: actions/upload-artifact@v4
-        #with:
-          #name: playwright-report
-          #path: apps/web/playwright-report/
-          #retention-days: 30
-      
-      #- name: Upload test traces
-        #if: failure()
-        #uses: actions/upload-artifact@v4
-        #with:
-          #name: playwright-traces
-          #path: apps/web/test-results/
-          #retention-days: 30
+          node-version: 22
+          cache: "pnpm"
 
+      - name: Install dependencies
+        run: pnpm install --no-frozen-lockfile
+
+      # Commenting out build/test for now as requested by user
+      # - name: Build assets
+      #   run: pnpm build

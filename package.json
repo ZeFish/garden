@@ -15,7 +15,7 @@
         "clean:ports": "lsof -ti:8089,8088,24678 | xargs kill -9 2>/dev/null || true",
         "changeset": "changeset",
         "version-packages": "changeset version",
-        "publish-packages": "pnpm build && changeset publish"
+        "publish-packages": "changeset publish"
     },
     "devDependencies": {
         "@changesets/cli": "^2.29.8",
