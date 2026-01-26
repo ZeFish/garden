@@ -4,7 +4,7 @@
  * Exposes the /site.webmanifest route via the Standard plugin system.
  */
 export default {
-  id: "manifest-route",
+  id: "stnd-manifest",
   name: "Manifest Route",
   routes: [
     {

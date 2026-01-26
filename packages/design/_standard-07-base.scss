@@ -41,12 +41,6 @@ html {
       background-color var(--transition),
       color var(--transition);
   }
-  #{$text-elements} {
-    transition:
-      background-color var(--transition),
-      color var(--transition),
-      border-color var(--transition);
-  }
 }
 
 body {

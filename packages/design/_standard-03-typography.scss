@@ -72,10 +72,14 @@
 
   /* Heading weight scale */
   --font-weight-h1: var(--font-header-weight);
-  --font-weight-h2: max(calc(var(--font-header-weight) * 0.85),
-      var(--font-weight));
-  --font-weight-h3: max(calc(var(--font-header-weight) * 0.85),
-      var(--font-weight));
+  --font-weight-h2: max(
+    calc(var(--font-header-weight) * 0.85),
+    var(--font-weight)
+  );
+  --font-weight-h3: max(
+    calc(var(--font-header-weight) * 0.85),
+    var(--font-weight)
+  );
   --font-weight-h4: var(--font-weight);
   --font-weight-h5: var(--font-weight);
   --font-weight-h6: var(--font-weight);
@@ -159,7 +163,7 @@ h6 {
   font-weight: 600;
 }
 
-h6+p {
+h6 + p {
   display: inline;
 }
 
@@ -180,9 +184,6 @@ a:visited {
   text-decoration-thickness: var(--stroke-width);
   text-underline-offset: auto;
   text-decoration-color: var(--color-subtle);
-  transition:
-    color var(--transition),
-    text-decoration-color var(--transition);
 }
 
 a:visited:hover,

@@ -4,7 +4,7 @@
  * Exposes the /robots.txt route via the Standard plugin system.
  */
 export default {
-  id: "robots-route",
+  id: "stnd-robots",
   name: "Robots Route",
   routes: [
     {

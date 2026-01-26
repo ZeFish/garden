@@ -15,7 +15,7 @@ const sitemapOptions = {
 };
 
 export default {
-  id: "sitemap-integration",
+  id: "stnd-sitemap",
   name: "Sitemap Integration",
   description: "Adds sitemap generation via the Standard plugin system.",
   integrations: [sitemap(sitemapOptions)],

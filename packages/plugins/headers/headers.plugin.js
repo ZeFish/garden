@@ -4,7 +4,7 @@
  * Exposes the /_headers route via the Standard plugin system.
  */
 export default {
-  id: "headers-route",
+  id: "stnd-headers",
   name: "Headers Route",
   description: "Emits security headers (_headers) from site configuration.",
   routes: [

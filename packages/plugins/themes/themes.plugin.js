@@ -3,7 +3,7 @@
  * Injects the Standard theme stylesheet that defines temperament palettes and variables.
  */
 export default {
-  id: "themes-core",
+  id: "stnd-themes",
   name: "Themes Core",
   description: "Loads the Standard theme stylesheet.",
   styles: ["../../themes/standard.theme.scss"],
