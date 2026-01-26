@@ -3,6 +3,7 @@ export default {
   name: "Theme: International",
   description: "Registers the International theme.",
   styles: ["./international.scss"],
+  dependencies: ["@stnd/fonts/diatype"],
   hooks: {
     "app:theme:register": "./register.js",
   },
