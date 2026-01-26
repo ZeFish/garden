@@ -328,6 +328,7 @@
 
   /* ===== DESIGN TOKENS ===== */
   --border: var(--stroke-width) solid var(--color-border);
+  --border-transparent: var(--stroke-width) solid transparent;
   --border-accent: var(--stroke-width) solid
     color-mix(in srgb, var(--color-accent) 7%, transparent);
 }
@@ -371,11 +372,7 @@
     --color-secondary: color-mix(in srgb, black 3%, var(--color-background));
 
     --color-surface: color-mix(in srgb, black 10%, transparent);
-    --color-modal-background: color-mix(
-      in srgb,
-      color-mix(in srgb, black 40%, var(--color-background)) 20%,
-      transparent
-    );
+    --color-modal-background: color-mix(in srgb, black 40%, transparent);
   }
 }
 

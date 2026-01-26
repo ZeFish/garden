@@ -64,12 +64,17 @@
     )
     [feature-end] var(--content-hero) [hero-end];
 
+  transition: grid-template-columns var(--transition);
+
   position: relative;
   z-index: var(--z-base);
   /* Default content positioning */
 
   > * {
     grid-column: content;
+    transition:
+      margin-inline var(--transition),
+      padding-inline var(--transition);
   }
 
   .container-small {

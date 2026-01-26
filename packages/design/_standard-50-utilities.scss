@@ -210,6 +210,22 @@
   max-width: 100vw !important;
 }
 
+.max-width-mobile {
+  max-width: var(--mobile) !important;
+}
+
+.max-width-small {
+  max-width: var(--small) !important;
+}
+
+.max-width-large {
+  max-width: var(--large) !important;
+}
+
+.max-width-wide {
+  max-width: var(--wide) !important;
+}
+
 /* =========================== */
 /* HEIGHT UTILITIES            */
 /* =========================== */

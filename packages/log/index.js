@@ -302,6 +302,26 @@ function Log(options = {}) {
       );
       console.log("");
     },
+
+    /**
+     * Log success message in a banner box (shown if level is INFO or lower)
+     * @param {...any} args - Arguments to log
+     */
+    bannerSuccess(...args) {
+      if (getCurrentLevel() <= LOG_LEVELS.INFO) {
+        const msg = args.join(" ");
+        const line = "═".repeat(msg.length + 4);
+        console.log("");
+        console.log("");
+        console.log(`${colors.orange.fg}╔${line}╗${colors.reset}`);
+        console.log(
+          `${colors.orange.fg}║  ${colors.yellow.fg}${msg}${colors.orange.fg}  ║${colors.reset}`,
+        );
+        console.log(`${colors.orange.fg}╚${line}╝${colors.reset}`);
+        console.log("");
+        console.log("");
+      }
+    },
   };
 }
 

@@ -9,7 +9,7 @@
   --color-light-background: #f4f1ea;
   --color-light-foreground: #1a1a1a;
   --color-light-foreground: #2b2b2b;
-  --color-light-accent: #d65d0e;
+  --color-accent: #d65d0e;
 
   --color-dark-foreground: oklch(0.81 0.01 93.01);
   --color-dark-background: oklch(0.27 0 106.64);
@@ -32,7 +32,11 @@
 
   --gap-body: var(--space-3);
 
-  h1 {margin-inline:auto;}
+  h1 {
+    margin-inline: auto;
+  }
 
-  footer {max-width: var(--line-width);}
+  footer {
+    max-width: var(--line-width);
+  }
 }

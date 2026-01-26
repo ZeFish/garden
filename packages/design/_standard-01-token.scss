@@ -46,6 +46,11 @@
   --gap-body: var(--space-3);
   --gap-grid: 0.25lh;
 
+  --mobile: #{$mobile};
+  --small: #{$small};
+  --large: #{$large};
+  --wide: #{$wide};
+
   /* --rhythm-gap: calc(var(--space) + var(--space-half));*/
 
   /* Grid system tokens */
@@ -55,7 +60,7 @@
   --stroke-width: max(1px, 0.06rem);
   --stroke-width-l: calc(var(--stroke-width) * 2);
   /*  --border-hairline */
-  --transition: 0.5s ease;
+
   --radius: var(--corner, var(--leading));
 
   /*
@@ -154,10 +159,15 @@ make h6 running as the first phrase of the paragraph
   --z-image-zoom: 9999;
 
   /* Callout only animation, to test */
-  --duration-superfast: 0.15s;
+  --duration-fast: 0.2s;
+  --duration: 0.5s;
+  --duration-long: 0.8s;
+  --bezier: cubic-bezier(0.5, 0, 0.5, 1);
+  --transition: var(--duration) var(--bezier);
 }
 
-#{$text-elements} {
+#{$text-elements},
+a {
   text-box-trim: trim-both;
   text-box-edge: cap alphabetic;
 }

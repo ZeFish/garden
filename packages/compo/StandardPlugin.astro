@@ -1,37 +1,13 @@
 ---
-import { extensions } from "virtual:standard/ui";
+import StandardPluginSvelte from "./StandardPlugin.svelte";
 
 const { zone, hydrated = false, props = {} } = Astro.props;
-const plugs = extensions?.[zone] ?? [];
 ---
 
 {
-  plugs.length === 0 ? null : (
-    <Fragment>
-      {plugs.map((entry, idx) => {
-        // Handle conditional hydration based on the 'hydrated' prop
-        // Since Astro doesn't support dynamic directives, we explicitly branch.
-        // Used for system zones (Backpack) that require interactivity.
-        if (hydrated) {
-          return (
-            <entry.component
-              client:load
-              {...props}
-              data-extension-zone={zone}
-              data-extension-plugin={entry.pluginId}
-              key={idx}
-            />
-          );
-        }
-        return (
-          <entry.component
-            {...props}
-            data-extension-zone={zone}
-            data-extension-plugin={entry.pluginId}
-            key={idx}
-          />
-        );
-      })}
-    </Fragment>
+  hydrated ? (
+    <StandardPluginSvelte client:load zone={zone} props={props} />
+  ) : (
+    <StandardPluginSvelte zone={zone} props={props} />
   )
 }

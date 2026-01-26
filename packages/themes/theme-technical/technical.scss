@@ -1,15 +1,15 @@
 /* src/press/theme/technical.scss */
 :root[data-theme="technical"],
 [data-theme="technical"] {
-  --color-light-background: #F9F7F5;
+  --color-light-background: #f9f7f5;
   --color-light-foreground: #212121;
-  --color-light-border: #AED0FF;
+  --color-light-border: #aed0ff;
 
   --color-dark-background: #1a1a1a;
   --color-dark-foreground: #e0e0e0;
   --color-dark-border: #333333;
 
-  --color-accent: #AED0FF;
+  --color-accent: #aed0ff;
 
   --font-text: "IBM Plex Mono", "Menlo", "Consolas", monospace;
   --font-header: "IBM Plex Mono", "Menlo", "Consolas", monospace;
@@ -17,8 +17,6 @@
   --font-serif: "Source Serif 4";
 
   --line-height: 1.25;
-  --scale-d3: 0.6em;
-
 
   background: var(--color-secondary);
   body {
@@ -26,15 +24,15 @@
     margin-inline: auto;
     background: var(--color-background);
     box-shadow: var(--shadow-l);
-    padding-top:0 !important;
+    padding-top: 0 !important;
   }
 
   main {
-      padding-block: var(--space-10);
-      margin-top:0 !important;
+    padding-block: var(--space-10);
+    margin-top: 0 !important;
     border-left: var(--border);
     border-right: var(--border);
-    border:0;
+    border: 0;
     padding-inline: 0;
 
     h1 {
@@ -48,7 +46,7 @@
   }
 
   footer {
-      margin-top:0 !important;
-      border-top:0;
+    margin-top: 0 !important;
+    border-top: 0;
   }
 }

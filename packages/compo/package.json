@@ -3,8 +3,16 @@
   "version": "0.1.0",
   "type": "module",
   "exports": {
-    "./ui/*": "./ui/*.astro",
-    "./*": "./*.astro"
+    "./ui/*": {
+      "astro": "./ui/*.astro",
+      "svelte": "./ui/*.svelte",
+      "default": "./ui/*.astro"
+    },
+    "./*": {
+      "astro": "./*.astro",
+      "svelte": "./*.svelte",
+      "default": "./*.astro"
+    }
   },
   "peerDependencies": {
     "astro": ">=5.0.0"

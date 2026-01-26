@@ -36,6 +36,16 @@ const __dirname = path.dirname(__filename);
 
 export default function standard(options = {}) {
   const log = Log({ scope: "Core" });
+  const startTime = Date.now();
+  const getDuration = (start, format = "ms") => {
+    const ms = Date.now() - start;
+    if (format === "human") {
+      const minutes = Math.floor(ms / 60000);
+      const seconds = ((ms % 60000) / 1000).toFixed(1);
+      return minutes > 0 ? `${minutes}m ${seconds}s` : `${seconds}s`;
+    }
+    return `${ms.toFixed(0)}ms`;
+  };
 
   // Get package version for banner
   let packageVersion = "0.0.0";
@@ -63,6 +73,8 @@ export default function standard(options = {}) {
         injectScript,
         injectRoute,
       }) => {
+        const setupStart = Date.now();
+        log.info("Phase: [config:setup] starting...");
         const safeConfig = {};
         const unsafeKeys = [
           "vite",
@@ -271,8 +283,48 @@ export default function standard(options = {}) {
         }
 
         log.success(
-          `Kernel Ready: ${runtimeModules.length} plugins | ${Object.keys(uiExtensions).length} zones | ${lifecycleExtensions.length} hooks`,
+          `Kernel Ready: ${runtimeModules.length} plugins | ${Object.keys(uiExtensions).length} zones | ${lifecycleExtensions.length} hooks (took ${getDuration(setupStart)})`,
         );
+      },
+
+      "astro:config:done": async () => {
+        log.info("Phase: [config:done] Configuration validated.");
+      },
+
+      "astro:route:setup": async ({ route }) => {
+        log.debug(`Phase: [route:setup] Route discovered: ${route.pattern}`);
+      },
+
+      "astro:server:setup": async () => {
+        log.info("Phase: [server:setup] Server environment starting...");
+      },
+
+      "astro:server:start": async () => {
+        log.success(`Phase: [server:start] Dev server ready! (total time since init: ${getDuration(startTime)})`);
+      },
+
+      "astro:server:done": async () => {
+        log.info(`Phase: [server:done] Server shutting down... (uptime: ${getDuration(startTime)})`);
+      },
+
+      "astro:build:setup": async () => {
+        log.info("Phase: [build:setup] Build environment starting...");
+      },
+
+      "astro:build:start": async () => {
+        log.info("Phase: [build:start] Production build sequence started.");
+      },
+
+      "astro:build:ssr": async () => {
+        log.info("Phase: [build:ssr] Generating server-side chunks...");
+      },
+
+      "astro:build:generated": async () => {
+        log.info("Phase: [build:generated] Static assets written to disk.");
+      },
+
+      "astro:build:done": async () => {
+        log.bannerSuccess(`Phase: [build:done] Build complete! (Total duration: ${getDuration(startTime, "human")})`);
       },
     },
   };
