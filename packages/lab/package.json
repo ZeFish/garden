@@ -5,5 +5,8 @@
   "main": "./lab.js",
   "exports": {
     ".": "./lab.js"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

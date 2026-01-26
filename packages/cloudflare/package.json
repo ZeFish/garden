@@ -10,5 +10,8 @@
     "dependencies": {
         "@stnd/log": "workspace:*",
         "@stnd/utils": "workspace:*"
+    },
+    "publishConfig": {
+        "access": "public"
     }
 }

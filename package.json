@@ -1,7 +1,7 @@
 {
     "name": "standard-garden-monorepo",
     "version": "0.1.0",
-    "private": true,
+    "private": false,
     "scripts": {
         "build": "turbo run build",
         "dev": "turbo run dev",
@@ -17,7 +17,7 @@
         "version-packages": "changeset version",
         "publish-packages": "changeset publish",
         "release": "pnpm changeset",
-        "publish": "pnpm version-packages && pnpm publish-packages"
+        "release:now": "pnpm version-packages && pnpm publish-packages"
     },
     "devDependencies": {
         "@changesets/cli": "^2.29.8",

@@ -9,5 +9,8 @@
     "@stnd/log": "workspace:*",
     "@stnd/utils": "workspace:*",
     "@iconify/svelte": "^5.1.0"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

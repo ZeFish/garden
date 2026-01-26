@@ -4,5 +4,8 @@
   "exports": {
     ".": "./standard.scss",
     "./*": "./*"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

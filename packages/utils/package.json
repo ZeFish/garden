@@ -12,5 +12,8 @@
     "html-to-md": "^0.8.8",
     "mammoth": "^1.11.0",
     "pdfjs-dist": "^5.4.530"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }
