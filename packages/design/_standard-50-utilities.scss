@@ -83,7 +83,60 @@
     "10": var(--space-10),
     "11": var(--space-11),
     "12": var(--space-12),
+    "tw-0": 0,
+    "tw-px": 1px,
+    "tw-0\\.5": var(--space-d8),
+    "tw-1": var(--space-d4),
+    "tw-1\\.5": var(--space-d3),
+    "tw-2": var(--space-d2),
+    "tw-2\\.5": calc(var(--space) * 0.625),
+    "tw-3": calc(var(--space) * 0.75),
+    "tw-3\\.5": calc(var(--space) * 0.875),
+    "tw-4": var(--space),
+    "tw-5": calc(var(--space) * 1.25),
+    "tw-6": calc(var(--space) * 1.5),
+    "tw-7": calc(var(--space) * 1.75),
+    "tw-8": var(--space-2),
+    "tw-9": calc(var(--space) * 2.25),
+    "tw-10": calc(var(--space) * 2.5),
+    "tw-11": calc(var(--space) * 2.75),
+    "tw-12": var(--space-3),
+    "tw-14": calc(var(--space) * 3.5),
+    "tw-16": var(--space-4),
+    "tw-20": var(--space-5),
+    "tw-24": var(--space-6),
+    "tw-28": var(--space-7),
+    "tw-32": var(--space-8),
   );
+
+  /*
+  $tailwind-spacing-map: (
+    "tw-0": 0,
+    "tw-px": 1px,
+    "tw-0\\.5": var(--space-d8),
+    "tw-1": var(--space-d4),
+    "tw-1\\.5": var(--space-d3),
+    "tw-2": var(--space-d2),
+    "tw-2\\.5": calc(var(--space) * 0.625),
+    "tw-3": calc(var(--space) * 0.75),
+    "tw-3\\.5": calc(var(--space) * 0.875),
+    "tw-4": var(--space),
+    "tw-5": calc(var(--space) * 1.25),
+    "tw-6": calc(var(--space) * 1.5),
+    "tw-7": calc(var(--space) * 1.75),
+    "tw-8": var(--space-2),
+    "tw-9": calc(var(--space) * 2.25),
+    "tw-10": calc(var(--space) * 2.5),
+    "tw-11": calc(var(--space) * 2.75),
+    "tw-12": var(--space-3),
+    "tw-14": calc(var(--space) * 3.5),
+    "tw-16": var(--space-4),
+    "tw-20": var(--space-5),
+    "tw-24": var(--space-6),
+    "tw-28": var(--space-7),
+    "tw-32": var(--space-8),
+  );
+  */
 
   .no-underline {
     text-decoration: none !important;
@@ -148,7 +201,8 @@
 /* GAP UTILITIES               */
 /* =========================== */
 @include generate-scale(gap, gap);
-@include generate-scale(column-gap, column-gap);
+@include generate-scale(gap-x, column-gap);
+@include generate-scale(gap-y, row-gap);
 
 /* =========================== */
 /* WIDTH UTILITIES             */
@@ -247,6 +301,13 @@
   height: fit-content !important;
 }
 
+.h-full {
+  height: 100% !important;
+}
+.h-auto {
+  height: auto !important;
+}
+
 /* Min Height */
 @include generate-scale(min-height, min-height);
 
@@ -286,49 +347,63 @@
  * Moved from standard-03-typography.scss for better layer organization
  */
 
-.small,
-.scale-d2 {
-  font-size: var(--scale-d2);
-}
-
-.smaller,
-.scale-d3 {
-  font-size: var(--scale-d3);
+.nano,
+.scale-d5,
+.text-3xs {
+  font-size: var(--scale-d5) !important;
 }
 
 .micro,
-.scale-d4 {
-  font-size: var(--scale-d4);
+.scale-d4,
+.text-2xs {
+  font-size: var(--scale-d4) !important;
 }
 
-.nano,
-.scale-d5 {
-  font-size: var(--scale-d5);
+.smaller,
+.scale-d3,
+.text-xs {
+  font-size: var(--scale-d3) !important;
 }
 
+.small,
+.scale-d2,
+.text-sm {
+  font-size: var(--scale-d2) !important;
+}
+.text-base {
+  font-size: var(--scale) !important;
+}
 .scale-2,
-.large {
-  font-size: var(--scale-2);
+.large,
+.text-lg {
+  font-size: var(--scale-2) !important;
 }
 .scale-3,
-.larger {
-  font-size: var(--scale-3);
+.larger,
+.text-xl {
+  font-size: var(--scale-3) !important;
 }
 .scale-4,
-.largest {
-  font-size: var(--scale-4);
+.largest,
+.text-2xl {
+  font-size: var(--scale-4) !important;
 }
-.scale-5 {
-  font-size: var(--scale-5);
+.scale-5,
+.text-3xl {
+  font-size: var(--scale-5) !important;
 }
-.scale-6 {
-  font-size: var(--scale-6);
+.scale-6,
+.text-4xl {
+  font-size: var(--scale-6) !important;
 }
 .scale-7 {
-  font-size: var(--scale-7);
+  font-size: var(--scale-7) !important;
 }
 .scale-8 {
-  font-size: var(--scale-8);
+  font-size: var(--scale-8) !important;
+}
+.text-xs {
+  font-size: var(--scale-d3) !important;
 }
 
 /* ===========================
@@ -350,32 +425,43 @@
 /* FONT WEIGHT UTILITIES       */
 /* =========================== */
 
-.bold {
+.bold,
+.font-bold {
   font-weight: var(--font-weight-bold) !important;
 }
 
-.normal {
+.normal,
+.font-normal {
   font-weight: var(--font-weight) !important;
+}
+
+.light,
+.font-light {
+  font-weight: 300 !important;
 }
 
 /* =========================== */
 /* TEXT ALIGNMENT UTILITIES    */
 /* =========================== */
 
-.left {
+.left,
+.text-left {
   text-align: left !important;
 }
 
-.center {
+.center,
+.text-center {
   text-align: center !important;
   text-align-last: center !important;
 }
 
-.right {
+.right,
+.text-right {
   text-align: right !important;
 }
 
-.justify {
+.justify,
+.text-justify {
   text-align: justify !important;
 }
 
@@ -428,8 +514,11 @@
  * Text color utilities
  * Moved from standard-02-color.scss
  */
-
-.muted {
+.text-primary {
+  color: var(--color-text) !important;
+}
+.muted,
+.text-muted {
   color: var(--color-muted) !important;
 }
 
@@ -437,7 +526,8 @@
   color: var(--color-subtle) !important;
 }
 
-.accent {
+.accent,
+.text-accent {
   --color-msg: var(--color-accent);
   color: var(--color-accent) !important;
 }
@@ -531,6 +621,10 @@
 /* BACKGROUND COLOR UTILITIES  */
 /* =========================== */
 
+.bg-accent {
+  background-color: var(--color-accent) !important;
+}
+
 .bg-secondary {
   background: var(--color-secondary) !important;
 }
@@ -540,13 +634,18 @@
 .bg-foreground {
   background: var(--color-foreground);
 }
-.bg-background {
+.bg-background,
+.bg-primary {
   background: var(--color-background);
 }
 .bg-glass {
   backdrop-filter: var(--blur);
   background-color: var(--color-modal-background);
 }
+.bg-transparent {
+  background-color: transparent !important;
+}
+
 .invert {
   color: var(--color-background) !important;
   background: var(--color-foreground) !important;
@@ -571,6 +670,10 @@
 /* =========================== */
 /* BORDER COLOR UTILITIES      */
 /* =========================== */
+
+.border-0 {
+  border: 0 !important;
+}
 
 .border {
   border: var(--border) !important;
@@ -621,9 +724,25 @@
   display: none !important;
 }
 
+.grid {
+  display: grid !important;
+}
+.hidden {
+  display: none !important;
+}
+.block {
+  display: block !important;
+}
+.inline-block {
+  display: inline-block !important;
+}
+.inline {
+  display: inline !important;
+}
+
 .flex,
 .flex-col {
-  display: flex;
+  display: flex !important;
   align-items: baseline;
   gap: var(--space);
   * {
@@ -638,11 +757,17 @@
   flex-basis: 0%;
 }
 
+.flex-row {
+  flex-direction: row !important;
+}
 .flex-col {
-  flex-direction: column;
+  flex-direction: column !important;
 }
 .flex-wrap {
-  flex-wrap: wrap;
+  flex-wrap: wrap !important;
+}
+.flex-nowrap {
+  flex-wrap: nowrap !important;
 }
 
 @media (max-width: $small) {
@@ -657,14 +782,36 @@
   justify-content: space-between;
 }
 
-.items-center {
-  align-items: center;
+.items-start {
+  align-items: flex-start !important;
 }
-.justify-between {
-  justify-content: space-between;
+.items-center {
+  align-items: center !important;
+}
+.items-end {
+  align-items: flex-end !important;
+}
+.items-baseline {
+  align-items: baseline !important;
+}
+.items-stretch {
+  align-items: stretch !important;
+}
+
+.justify-start {
+  justify-content: flex-start !important;
 }
 .justify-center {
-  justify-content: center;
+  justify-content: center !important;
+}
+.justify-end {
+  justify-content: flex-end !important;
+}
+.justify-between {
+  justify-content: space-between !important;
+}
+.justify-around {
+  justify-content: space-around !important;
 }
 
 /**
@@ -1000,12 +1147,31 @@
   }
 }
 
-.round {
-  border-radius: var(--radius);
+.rounded-none {
+  border-radius: 0 !important;
 }
+.rounded-sm {
+  border-radius: calc(var(--radius) / 2) !important;
+}
+
+.round,
 .rounded,
-.rounded img {
+.rounded-md {
+  border-radius: var(--radius) !important;
+}
+.rounded-50,
+.rounded-50 img {
   border-radius: 50%;
+}
+
+.rounded-lg {
+  border-radius: calc(var(--radius) * 1.5) !important;
+}
+.rounded-xl {
+  border-radius: calc(var(--radius) * 2) !important;
+}
+.rounded-full {
+  border-radius: 9999px !important;
 }
 
 .no-mouse {

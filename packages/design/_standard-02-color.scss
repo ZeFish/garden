@@ -358,12 +358,13 @@
     --color-bold: var(--color-dark-bold, var(--color-foreground));
 
     /* Adjusted computed colors for dark mode */
-    --color-muted: color-mix(in srgb, var(--color-foreground) 65%, transparent);
     --color-subtle: color-mix(
       in srgb,
       var(--color-foreground) 45%,
       transparent
     );
+    --color-muted: color-mix(in srgb, var(--color-foreground) 65%, transparent);
+
     --color-border: var(
       --color-dark-border,
       color-mix(in srgb, var(--color-foreground) 7%, var(--color-background))

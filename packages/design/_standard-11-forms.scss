@@ -54,6 +54,7 @@ select {
   box-shadow: var(--shadow);
   outline: var(--stroke-width) solid transparent;
   outline-offset: var(--stroke-width);
+  transition: all var(--transition);
 }
 
 textarea {

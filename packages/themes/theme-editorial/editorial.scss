@@ -1,15 +1,15 @@
 /* Miller Text - Helvetica now */
 :root[data-theme="editorial"],
 [data-theme="editorial"] {
-  --color-light-foreground: #1a1a1a;
-  --color-light-background: #fffefd; /* newsprint hint */
+  --color-light-foreground: #292827;
+  --color-light-background: #f7f6f4; /* newsprint hint */
   --color-light-accent: #1f4f82; /* headline blue */
   --color-border: color-mix(in srgb, var(--color-foreground) 12%, transparent);
   --shadow: none; /* flat, ink on paper */
   --optical-ratio: 1.414;
 
-  --color-dark-background: #101010; /* news-on-dark */
-  --color-dark-foreground: #e2e2e2;
+  --color-dark-background: #292827; /* news-on-dark */
+  --color-dark-foreground: #f7f6f4;
   --color-dark-accent: #8fb4ff;
 
   --font-text: "miller-text", "Instrument Sans";
@@ -32,7 +32,9 @@
     var(--color-background)
   );
 
-  main {margin-block-start: var(--space-8) !important;}
+  main {
+    margin-block-start: var(--space-8) !important;
+  }
 
   p {
     text-align: justify;
@@ -84,7 +86,6 @@
   }
 
   footer * {
-      color: var(--color-subtle) !important;
-
+    color: var(--color-subtle) !important;
   }
 }
