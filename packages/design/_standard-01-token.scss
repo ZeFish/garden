@@ -101,6 +101,8 @@ make h6 running as the first phrase of the paragraph
   --line-height-compact: calc(1 + (var(--line-height) - 1) / 2);
   --line-height-relaxed: calc(1 + (var(--line-height) - 1) * 1.5);
 
+  --max-width: #{$large};
+
   --tracking-tight: -0.01em;
   --tracking-slight-tight: -0.005em;
   --tracking-neutral: 0em;
@@ -181,6 +183,9 @@ a {
     --font-size: var(--mobile-font-size) !important;
     --optical-ratio: var(--mobile-optical-ratio) !important;
     --line-height: var(--mobile-line-height) !important;
+
+    --scale-d2: var(--scale-d3);
+    --scale-d3: var(--scale-d4);
   }
 }
 

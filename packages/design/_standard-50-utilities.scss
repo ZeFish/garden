@@ -234,6 +234,10 @@
   width: fit-content !important;
 }
 
+.no-body-margin {
+  margin-inline: calc((var(--gap-body) * -1)) !important;
+}
+
 /* Min Width */
 @include generate-scale(min-width, min-width);
 

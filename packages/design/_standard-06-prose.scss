@@ -56,6 +56,7 @@
 
 :where(.prose) {
   display: grid;
+  margin-inline: auto;
   grid-template-columns:
     [hero-start] var(--content-hero) [feature-start] var(--content-feature)
     [editorial-start] var(--content-editorial) [content-start] var(--content)
@@ -72,6 +73,7 @@
 
   > * {
     grid-column: content;
+    max-width: var(--max-width);
     transition:
       margin-inline var(--transition),
       padding-inline var(--transition);
@@ -96,6 +98,7 @@
   .full,
   .hero {
     grid-column: hero;
+    max-width: 100vw;
   }
 
   .hero {

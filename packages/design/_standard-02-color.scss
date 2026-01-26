@@ -367,7 +367,7 @@
 
     --color-border: var(
       --color-dark-border,
-      color-mix(in srgb, var(--color-foreground) 7%, var(--color-background))
+      color-mix(in srgb, var(--color-foreground) 5%, var(--color-background))
     );
 
     --color-secondary: color-mix(in srgb, black 3%, var(--color-background));
