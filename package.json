@@ -1,7 +1,7 @@
 {
     "name": "standard-garden-monorepo",
     "version": "0.1.0",
-    "private": false,
+    "private": true,
     "scripts": {
         "build": "turbo run build",
         "dev": "turbo run dev",
@@ -21,13 +21,13 @@
     },
     "devDependencies": {
         "@changesets/cli": "^2.29.8",
-        "prettier": "^3.4.2",
-        "turbo": "^2.3.3"
+        "prettier": "^3.8.1",
+        "turbo": "^2.7.6"
     },
     "overrides": {
         "cookie": "^0.7.0"
     },
-    "packageManager": "pnpm@10.28.1",
+    "packageManager": "pnpm@10.28.2",
     "dependencies": {
         "workers-og": "^0.0.27"
     }
