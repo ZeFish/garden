@@ -119,7 +119,7 @@ function getPluginDirectory(cwd) {
   }
 
   // 2. Default Standard Convention
-  return "src/plugins";
+  return "plugins";
 }
 
 export async function createPlugin(args) {
