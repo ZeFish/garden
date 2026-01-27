@@ -129,124 +129,180 @@ export async function loadPlugins({
   const pluginMap = new Map(); // AbsolutePath -> PluginDef
   const idToPath = new Map(); // PluginID -> AbsolutePath (for dependency resolution)
 
-  // Initial load list: Discovered files + Configured plugins
-  const initialLoadList = [
-    ...discoveredFiles,
-    ...(Array.isArray(finalConfig.pluginLoad) ? finalConfig.pluginLoad : []),
-  ];
+  const explicitLoadList = Array.isArray(finalConfig.pluginLoad)
+    ? finalConfig.pluginLoad
+    : [];
 
-  const loadQueue = [...initialLoadList];
+  const loadQueue = [
+    ...explicitLoadList.map((rawId) => ({ rawId, origin: "explicit" })),
+    ...discoveredFiles.map((rawId) => ({ rawId, origin: "discovered" })),
+  ];
   const processedPaths = new Set();
+  const pluginOrigins = new Map(); // PluginID -> origin
 
   while (loadQueue.length > 0) {
-    const rawId = loadQueue.shift();
-    const resolvedPath = resolvePluginPath(rawId);
+    const batch = loadQueue.splice(0, loadQueue.length);
+    const tasks = batch
+      .map(({ rawId, origin }) => {
+        const resolvedPath = resolvePluginPath(rawId);
+        if (!resolvedPath || processedPaths.has(resolvedPath)) return null;
+        processedPaths.add(resolvedPath);
+        return { rawId, origin, resolvedPath };
+      })
+      .filter(Boolean);
 
-    if (!resolvedPath || processedPaths.has(resolvedPath)) {
-      continue;
-    }
+    if (tasks.length === 0) continue;
 
-    try {
-      const moduleDef = await import(
-        /* @vite-ignore */ pathToFileURL(resolvedPath).href
-      );
+    const results = await Promise.allSettled(
+      tasks.map(async ({ rawId, origin, resolvedPath }) => {
+        const moduleDef = await import(
+          /* @vite-ignore */ pathToFileURL(resolvedPath).href
+        );
+        return { rawId, origin, resolvedPath, moduleDef };
+      }),
+    );
+
+    results.forEach((result, index) => {
+      const task = tasks[index];
+      if (result.status === "rejected") {
+        log.error(`Failed to load :: ${task.resolvedPath}:`, result.reason);
+        return;
+      }
+
+      const { moduleDef, resolvedPath, origin } = result.value;
       const def = moduleDef.default;
 
       if (!def || !def.id) {
         log.warn(
           `Skipping invalid plugin file (no default export or id) :: ${resolvedPath}`,
         );
-        continue;
+        return;
       }
 
-      // Check duplicates by ID
+      const nextOrigin = origin;
       if (idToPath.has(def.id)) {
         const existingPath = idToPath.get(def.id);
-        if (existingPath !== resolvedPath) {
+        const existingOrigin = pluginOrigins.get(def.id) || "discovered";
+
+        if (existingOrigin === "explicit" && nextOrigin !== "explicit") {
+          if (existingPath !== resolvedPath) {
+            log.warn(
+              `Duplicate plugin ID "${def.id}" found in:` +
+                `\n  - ${existingPath}` +
+                `\n  - ${resolvedPath}` +
+                `\n  Ignoring the second one.`,
+            );
+          }
+          return;
+        }
+
+        if (nextOrigin === "explicit" && existingOrigin !== "explicit") {
           log.warn(
             `Duplicate plugin ID "${def.id}" found in:` +
               `\n  - ${existingPath}` +
               `\n  - ${resolvedPath}` +
-              `\n  Ignoring the second one.`,
+              `\n  Prioritizing explicit plugin.`,
           );
+          pluginMap.delete(existingPath);
+        } else {
+          if (existingPath !== resolvedPath) {
+            log.warn(
+              `Duplicate plugin ID "${def.id}" found in:` +
+                `\n  - ${existingPath}` +
+                `\n  - ${resolvedPath}` +
+                `\n  Ignoring the second one.`,
+            );
+          }
+          return;
         }
+      }
+
+      pluginMap.set(resolvedPath, { def, filePath: resolvedPath });
+      idToPath.set(def.id, resolvedPath);
+      pluginOrigins.set(def.id, nextOrigin);
+
+      if (Array.isArray(def.dependencies)) {
+        for (const depId of def.dependencies) {
+          if (!idToPath.has(depId)) {
+            loadQueue.push({ rawId: depId, origin: "dependency" });
+          }
+        }
+      }
+    });
+  }
+
+  // 2. Build Dependency Graph with priority ordering
+  const sortedIds = [];
+  const adjacency = new Map(); // depId -> Set of dependents
+  const indegree = new Map(); // pluginId -> number
+  const allIds = Array.from(idToPath.keys());
+
+  const getOriginPriority = (pluginId) =>
+    pluginOrigins.get(pluginId) === "explicit" ? 0 : 1;
+
+  allIds.forEach((id) => {
+    adjacency.set(id, new Set());
+    indegree.set(id, 0);
+  });
+
+  for (const pluginId of allIds) {
+    const pathStr = idToPath.get(pluginId);
+    if (!pathStr) continue;
+
+    const { def } = pluginMap.get(pathStr);
+    if (!def?.dependencies) continue;
+
+    for (const rawDep of def.dependencies) {
+      let depId = rawDep;
+
+      // If the dependency is NOT a known ID, try to resolve it as a path/specifier
+      if (!idToPath.has(depId)) {
+        const resolvedDepPath = resolvePluginPath(rawDep);
+        if (resolvedDepPath && pluginMap.has(resolvedDepPath)) {
+          depId = pluginMap.get(resolvedDepPath).def.id;
+          log.debug(`Resolved :: "${rawDep}" → "${depId}"`);
+        }
+      }
+
+      if (!idToPath.has(depId)) {
+        log.error(
+          `Plugin "${pluginId}" unresolved dependency "${rawDep}" :: "${depId}"`,
+        );
         continue;
       }
 
-      processedPaths.add(resolvedPath);
-      pluginMap.set(resolvedPath, { def, filePath: resolvedPath });
-      idToPath.set(def.id, resolvedPath);
-
-      // Check for dependencies and add to queue
-      if (Array.isArray(def.dependencies)) {
-        for (const depId of def.dependencies) {
-          // We assume dependencies are IDs or Paths, we'll try to resolve them
-          // If it's an ID that is already loaded, resolving it might fail if it's not in node_modules
-          // So we delay strict resolution check until the graph build or check if we already have it
-          if (!idToPath.has(depId)) {
-            loadQueue.push(depId);
-          }
-        }
-      }
-    } catch (e) {
-      log.error(`Failed to load :: ${resolvedPath}:`, e);
+      if (!adjacency.has(depId)) adjacency.set(depId, new Set());
+      adjacency.get(depId).add(pluginId);
+      indegree.set(pluginId, (indegree.get(pluginId) || 0) + 1);
     }
   }
 
-  // 2. Build Dependency Graph
-  const graph = []; // Edges: [dependency, dependent] for toposort (depends on order) -> actually toposort expects [node, dependency] usually or we build edges
-  // Let's implement simple topological sort or use a lib if we had one.
-  // Since we want "dependencies first", if A depends on B, we want B then A.
-  // We can use a simple DFS.
+  const ready = allIds.filter((id) => (indegree.get(id) || 0) === 0);
 
-  const sortedIds = [];
-  const visited = new Set();
-  const visiting = new Set();
+  while (ready.length > 0) {
+    ready.sort((a, b) => {
+      const priority = getOriginPriority(a) - getOriginPriority(b);
+      if (priority !== 0) return priority;
+      return a.localeCompare(b);
+    });
 
-  const visit = (pluginId) => {
-    if (visited.has(pluginId)) return;
-    if (visiting.has(pluginId)) {
-      log.error(`Circular dependency detected :: ${pluginId}`);
-      return;
-    }
+    const nextId = ready.shift();
+    sortedIds.push(nextId);
 
-    visiting.add(pluginId);
+    const dependents = adjacency.get(nextId);
+    if (!dependents) continue;
 
-    const path = idToPath.get(pluginId);
-    if (path) {
-      const { def } = pluginMap.get(path);
-      if (def.dependencies) {
-        for (const rawDep of def.dependencies) {
-          let depId = rawDep;
-
-          // If the dependency is NOT a known ID, try to resolve it as a path/specifier
-          if (!idToPath.has(depId)) {
-            const resolvedDepPath = resolvePluginPath(rawDep);
-            if (resolvedDepPath && pluginMap.has(resolvedDepPath)) {
-              depId = pluginMap.get(resolvedDepPath).def.id;
-              log.debug(`Resolved :: "${rawDep}" → "${depId}"`);
-            }
-          }
-
-          if (!idToPath.has(depId)) {
-            log.error(
-              `Plugin "${pluginId}" unresolved dependency "${rawDep}" :: "${depId}"`,
-            );
-            continue;
-          }
-          visit(depId);
-        }
+    for (const dependent of dependents) {
+      const nextCount = (indegree.get(dependent) || 0) - 1;
+      indegree.set(dependent, nextCount);
+      if (nextCount === 0) {
+        ready.push(dependent);
       }
     }
+  }
 
-    visiting.delete(pluginId);
-    visited.add(pluginId);
-    sortedIds.push(pluginId);
-  };
-
-  // Iterate over all discovered plugins
-  for (const id of idToPath.keys()) {
-    visit(id);
+  if (sortedIds.length !== allIds.length) {
+    log.error("Circular dependency detected in plugin graph.");
   }
 
   // 3. Process Sorted Plugins
