@@ -1,1 +1,1 @@
-export { default } from "./sitemap.plugin.js";
+export { default } from "./index.plugin.js";

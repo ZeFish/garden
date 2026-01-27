@@ -1,1 +1,1 @@
-export { default } from "./manifest.plugin.js";
+export { default } from "./index.plugin.js";

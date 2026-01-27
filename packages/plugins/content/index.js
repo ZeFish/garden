@@ -1,1 +1,1 @@
-export { default } from "./content.plugin.js";
+export { default } from "./index.plugin.js";

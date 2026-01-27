@@ -1,1 +1,1 @@
-export { default } from "./robots.plugin.js";
+export { default } from "./index.plugin.js";

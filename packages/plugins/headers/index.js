@@ -1,1 +1,1 @@
-export { default } from "./headers.plugin.js";
+export { default } from "./index.plugin.js";
