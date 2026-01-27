@@ -1,5 +1,17 @@
 # @stnd/client
 
+## 0.5.0
+
+### Minor Changes
+
+- Plugin Load order
+
+### Patch Changes
+
+- Updated dependencies
+  - @stnd/log@0.5.0
+  - @stnd/utils@0.5.0
+
 ## 0.4.0
 
 ### Minor Changes

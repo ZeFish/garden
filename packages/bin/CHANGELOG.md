@@ -1,5 +1,11 @@
 # stnd-gd
 
+## 0.3.0
+
+### Minor Changes
+
+- Plugin Load order
+
 ## 0.2.0
 
 ### Minor Changes

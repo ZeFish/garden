@@ -1,5 +1,25 @@
 # stnd-gd-web
 
+## 0.3.2
+
+### Patch Changes
+
+- Updated dependencies
+  - @stnd/ai@0.5.0
+  - @stnd/astro@0.22.0
+  - @stnd/client@0.5.0
+  - @stnd/cloudflare@0.5.0
+  - @stnd/compo@0.5.0
+  - @stnd/design@0.5.0
+  - @stnd/fonts@0.5.0
+  - @stnd/lab@0.5.0
+  - @stnd/layout@0.5.0
+  - @stnd/log@0.5.0
+  - @stnd/md@0.5.0
+  - @stnd/plugins@0.5.0
+  - @stnd/themes@0.5.0
+  - @stnd/utils@0.5.0
+
 ## 0.3.1
 
 ### Patch Changes
