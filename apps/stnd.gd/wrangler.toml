@@ -1,0 +1,162 @@
+# Wrangler configuration for Standard Garden Website (Cloudflare Pages)
+# This is for the Astro website deployment
+
+name = "garden"
+# account_id = "ed75b6e6d045cf3c5c66f55f784c1769"
+
+# Workers configuration
+main = "@astrojs/cloudflare/entrypoints/server"
+compatibility_date = "2025-12-09"
+# disable_nodejs_process_v2 -> Needed or we get Object, Object error in the html
+compatibility_flags = ["nodejs_compat", "disable_nodejs_process_v2"]
+
+[assets]
+directory = "./dist"
+
+# Local development bindings (used when running `wrangler pages dev`)
+# Single unified D1 Database binding for local development
+[[d1_databases]]
+binding = "DB"
+database_name = "standard-garden"
+database_id = "97f2137c-75ee-49bf-a5f8-9c5d44e3027c"
+migrations_dir = "src/migrations"
+
+
+# R2 Bucket bindings for local development
+[[r2_buckets]]
+binding = "GARDEN_BUCKET"
+bucket_name = "standard-garden-content"
+
+# Vectorize bindings for local development (optional - requires index to exist)
+[[vectorize]]
+binding = "VECTORIZE"
+index_name = "standard-garden-embeddings"
+# remote = true
+
+# Cloudflare AI for embeddings (local development)
+[ai]
+binding = "AI"
+# remote = true
+
+# KV namespace for OTP codes and rate limiting
+[[kv_namespaces]]
+binding = "GARDEN_KV"
+id = "REMOVED-SECRET"
+
+[[kv_namespaces]]
+binding = "SESSION"
+id = "df42a4accf0b4efc9dd03f1c855017ee"
+
+# Production configuration
+[env.production]
+name = "standard-garden"
+
+# Single unified D1 Database binding
+[[env.production.d1_databases]]
+binding = "DB"
+database_name = "standard-garden"
+database_id = "97f2137c-75ee-49bf-a5f8-9c5d44e3027c"
+
+# R2 Bucket bindings
+[[env.production.r2_buckets]]
+binding = "GARDEN_BUCKET"
+bucket_name = "standard-garden-content"
+preview_bucket_name = "standard-garden-content-preview"
+
+# Vectorize bindings
+[[env.production.vectorize]]
+binding = "VECTORIZE"
+index_name = "standard-garden-embeddings"
+
+# Cloudflare AI for embeddings
+[env.production.ai]
+binding = "AI"
+
+# KV namespace for OTP codes and rate limiting
+[[env.production.kv_namespaces]]
+binding = "GARDEN_KV"
+id = "REMOVED-SECRET"
+
+[[env.production.kv_namespaces]]
+binding = "SESSION"
+id = "df42a4accf0b4efc9dd03f1c855017ee"
+
+# Environment variables
+[env.production.vars]
+ENVIRONMENT = "production"
+# CLOUDFLARE_API_TOKEN removed from repository for security. Set via environment/CI secrets.
+CLOUDFLARE_ACCOUNT_ID = "ed75b6e6d045cf3c5c66f55f784c1769"
+ASTRO_SITE_URL = "https://standard.garden"
+PUBLIC_API_URL = "https://standard.garden/api" # Relative API path for production
+RESEND_API_KEY = "REMOVED-SECRET"
+JWT_SECRET = "REMOVED-SECRET"
+# STRIPE_SECRET_KEY = "sk_live_..." # Set via: wrangler secret put STRIPE_SECRET_KEY
+# STRIPE_PRICE_ID = "price_..." # Stripe Price ID for $4/month subscription
+# STRIPE_WEBHOOK_SECRET = "whsec_..." # Set via: wrangler secret put STRIPE_WEBHOOK_SECRET
+
+
+# Preview configuration
+[env.preview]
+name = "standard-garden-preview"
+
+# Single unified D1 Database binding for preview
+[[env.preview.d1_databases]]
+binding = "DB"
+database_name = "standard-garden"
+database_id = "97f2137c-75ee-49bf-a5f8-9c5d44e3027c"
+
+# R2 Bucket bindings for preview
+[[env.preview.r2_buckets]]
+binding = "GARDEN_BUCKET"
+bucket_name = "standard-garden-content"
+preview_bucket_name = "standard-garden-content-preview"
+
+# Vectorize bindings for preview
+[[env.preview.vectorize]]
+binding = "VECTORIZE"
+index_name = "standard-garden-embeddings"
+
+# Cloudflare AI for embeddings (preview)
+[env.preview.ai]
+binding = "AI"
+
+# KV namespace for OTP codes and rate limiting
+[[env.preview.kv_namespaces]]
+binding = "GARDEN_KV"
+id = "REMOVED-SECRET"
+
+[[env.preview.kv_namespaces]]
+binding = "SESSION"
+id = "df42a4accf0b4efc9dd03f1c855017ee"
+
+# Environment variables for preview
+[env.preview.vars]
+ENVIRONMENT = "preview"
+CLOUDFLARE_ACCOUNT_ID = "ed75b6e6d045cf3c5c66f55f784c1769"
+ASTRO_SITE_URL = "https://standard-garden-preview.pages.dev"
+PUBLIC_API_URL = "/api" # Relative API path for preview
+# CLOUDFLARE_API_TOKEN removed from repository for security. Set via environment/CI secrets.
+
+# Development configuration (local development uses top-level bindings)
+# Note: Pages only supports "preview" and "production" environments
+# Local development uses the top-level configuration below
+
+[vars]
+RESEND_API_KEY = "REMOVED-SECRET"
+PUBLIC_API_URL = "/api" # Relative API path for local dev
+
+# Stripe keys for local development (use test keys)
+# STRIPE_SECRET_KEY = "sk_test_..." # Stripe test secret key
+# STRIPE_PRICE_ID = "price_..." # Stripe test price ID
+# STRIPE_WEBHOOK_SECRET = "whsec_..." # Stripe test webhook secret
+
+[observability.logs]
+enabled = true
+head_sampling_rate = 1
+persist = true
+invocation_logs = true
+
+[observability.traces]
+enabled = false
+persist = true
+head_sampling_rate = 1

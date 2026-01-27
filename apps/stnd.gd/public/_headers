@@ -1,0 +1,3 @@
+# Override CSP to allow Typekit fonts and Cloudflare analytics
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://use.typekit.net https://p.typekit.net; img-src 'self' data: https:; font-src 'self' data: https://use.typekit.net; connect-src 'self' https://standard.garden https://cloudflareinsights.com; frame-ancestors 'none'

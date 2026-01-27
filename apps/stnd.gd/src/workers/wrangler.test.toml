@@ -1,0 +1,31 @@
+name = "standard-garden"
+main = "@astrojs/cloudflare/entrypoints/server"
+compatibility_date = "2025-12-09"
+compatibility_flags = ["nodejs_compat", "disable_nodejs_process_v2"]
+
+[assets]
+directory = "../../dist"
+
+
+[[d1_databases]]
+binding = "DB"
+database_name = "standard-garden"
+database_id = "82667f98-c9b1-4d33-8af4-f8d8b235eef5"
+migrations_dir = "../migrations"
+
+[[r2_buckets]]
+binding = "GARDEN_BUCKET"
+bucket_name = "standard-garden-content"
+
+[[kv_namespaces]]
+binding = "GARDEN_KV"
+id = "REMOVED-SECRET"
+
+[[kv_namespaces]]
+binding = "SESSION"
+id = "df42a4accf0b4efc9dd03f1c855017ee"
+
+[vars]
+RESEND_API_KEY = "REMOVED-SECRET"
+PUBLIC_API_URL = "/api"
+JWT_SECRET = "dev-secret-key-change-me"

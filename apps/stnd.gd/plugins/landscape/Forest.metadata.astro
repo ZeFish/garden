@@ -1,0 +1,145 @@
+---
+/**
+ * NoteMetadata Component - Server Island for Note Lifecycle & Vitality
+ *
+ * Displays note metadata, vitality stats, and lifecycle information.
+ * Uses server:defer to load dynamic data (view counts, citations) without blocking.
+ */
+import { formatDate } from "@stnd/utils";
+
+export interface Props {
+  noteMeta: any; // Note metadata with ID
+}
+
+let { noteMeta } = Astro.props;
+
+if (!noteMeta) {
+  throw new Error("NoteMetadata: Note metadata is required");
+}
+
+// Get garden and fetch note
+let note: any = null;
+let noteId = "";
+let slug = "";
+let planted = "";
+let isPublic = true;
+let expiresAt = "";
+let title = "";
+
+try {
+  // Server islands are invoked via a separate endpoint and may not have the
+  // Garden context available at `Astro.locals`. Try Note.load() first;
+  // if missing, use Action fallback so islands render correctly.
+  const root = (Astro.locals as any)?.root;
+  let noteLocal: any = null;
+
+  if (root) {
+    const { Note } = await import("@garden/Note.ts");
+    noteLocal = await Note.load(root, noteMeta.nano_id);
+  } else {
+    // Fallback: Use Astro Action instead of raw API call
+    const { actions } = await import("astro:actions");
+    const identifier =
+      noteMeta?.nano_id ||
+      noteMeta?.slug ||
+      (noteMeta?.raw && noteMeta.raw.slug);
+    if (!identifier) {
+      throw new Error("NoteMetadata: Missing identifier for note");
+    }
+
+    const result = await actions.getNote({
+      slug: String(identifier),
+      includeVitality: true,
+    });
+
+    if (!result.data) {
+      throw new Error(`Note not found via action: ${String(identifier)}`);
+    }
+
+    const noteData = result.data;
+    // Minimal note-like object for metadata rendering
+    noteLocal = {
+      raw: noteData,
+      getVitality: noteData.vitality
+        ? async () => noteData.vitality
+        : undefined,
+    };
+  }
+
+  note = noteLocal;
+
+  if (!note) {
+    throw new Error(`Note not found: ${noteMeta.nano_id || noteMeta.slug}`);
+  }
+
+  // Get data from note.raw
+  noteId = note.raw.nano_id;
+  slug = note.raw.slug;
+  planted = note.raw.created_at;
+  isPublic = note.raw.visibility === "public";
+  expiresAt = note.raw.expires_at;
+  title = note.raw.title || "";
+} catch (err) {
+  console.error("NoteMetadata: Failed to fetch note", err);
+}
+
+// Fetch vitality stats (views, citations)
+let views = 0;
+let citations = 0;
+
+try {
+  if (note && typeof note.getVitality === "function") {
+    const vitality = await note.getVitality();
+    views = vitality?.views || 0;
+    citations = vitality?.citations || 0;
+  }
+} catch (err) {
+  console.error("NoteMetadata: Failed to fetch vitality", err);
+}
+
+const formattedViews = new Intl.NumberFormat("en-US", {
+  notation: "compact",
+  compactDisplay: "short",
+}).format(views);
+
+// Calculate days remaining if note has expiration
+let daysRemaining = null;
+if (expiresAt && note && typeof note.getDaysUntilNoteExpires === "function") {
+  try {
+    daysRemaining = note.getDaysUntilNoteExpires(planted);
+  } catch (err) {
+    console.error("NoteMetadata: Failed to calculate expiration", err);
+  }
+}
+---
+
+<div class="note-metadata mt-2 flex-row flex-wrap gap-half">
+  <ul>
+    <li>
+      <a
+        class="no-underline"
+        href={`/@${note?.raw?.author?.username || note?.raw?.author || "standard"}`}
+      >
+        {note?.raw?.author?.username || note?.raw?.author || "Standard"}</a
+      >
+    </li>
+    <li>
+      {formatDate(planted || new Date())}
+    </li>
+    <li>
+      {citations} citations
+    </li>
+    <li>
+      {!isPublic && <span class="block badge secondary">Private</span>}
+    </li>
+
+    <!-- Expiration Timer (for anonymous notes) -->
+    {
+      daysRemaining !== null && daysRemaining >= 0 && (
+        <li>
+          Expires in {daysRemaining === 0 ? "today" : `${daysRemaining}d`}
+        </li>
+      )
+    }
+  </ul>
+</div>

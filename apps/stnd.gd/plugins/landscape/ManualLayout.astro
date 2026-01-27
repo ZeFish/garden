@@ -1,0 +1,80 @@
+---
+/**
+ * ManualLayout - Layout for Manual Pages
+ *
+ * Uses the Technical theme by default and includes the sidebar navigation.
+ * Wraps Base layout with manual-specific structure.
+ */
+
+import Earth from "./Earth.astro";
+import ManualNav from "./stones/ManualNav.svelte";
+
+interface Props {
+  title?: string;
+  structure: any[];
+  currentPath: string;
+  contentHtml: string;
+  theme?: string;
+  headExtras?: string;
+}
+
+const {
+  title = "The Standard Manual",
+  structure = [],
+  currentPath = "",
+  contentHtml = "",
+  theme = "garden",
+  headExtras = "",
+} = Astro.props;
+---
+
+<Earth title={title} theme={theme} headExtras={headExtras}>
+  <div class="manual-container mt-4">
+    <ManualNav structure={structure} currentPath={currentPath} client:load />
+
+    <article class="manual-content rhythm prose mt-2 ml">
+      <Fragment set:html={contentHtml} />
+    </article>
+  </div>
+</Earth>
+
+<style>
+  .manual-container {
+    display: flex;
+    gap: 0;
+    margin: 0 auto;
+    padding: 0;
+    padding-top: 0;
+  }
+
+  .manual-content {
+    flex: 1;
+    min-width: 0; /* Prevent overflow */
+  }
+
+  /* Ensure manual content uses proper typography */
+  .manual-content :global(h1) {
+    margin-top: 0;
+  }
+
+  .manual-content :global(img) {
+    max-width: 100%;
+    height: auto;
+  }
+
+  .manual-content :global(pre) {
+    overflow-x: auto;
+  }
+
+  /* Mobile adjustments */
+  @media (max-width: 768px) {
+    .manual-container {
+      flex-direction: column;
+      padding: var(--space);
+    }
+
+    .manual-content {
+      padding: 0;
+    }
+  }
+</style>

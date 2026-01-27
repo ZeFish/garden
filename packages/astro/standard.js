@@ -291,7 +291,7 @@ export default function standard(options = {}) {
       },
 
       "astro:route:setup": async ({ route }) => {
-        log.debug(`Phase: [route:setup] Route discovered: ${route.pattern}`);
+        //log.debug(`Phase: [route:setup] Route discovered: ${route.pattern}`);
       },
 
       "astro:server:setup": async () => {

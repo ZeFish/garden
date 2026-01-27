@@ -1,0 +1,17 @@
+/* Atkinson Hyperlegible Mono Font Family */
+
+@font-face {
+    font-family: "Atkinson Hyperlegible Mono";
+    src: url("./fonts/atkinson-hyperlegible-mono-regular-variable.woff2") format("woff2");
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Atkinson Hyperlegible Mono";
+    src: url("./fonts/atkinson-hyperlegible-mono-italic-variable.woff2") format("woff2");
+    font-weight: 100 900;
+    font-style: italic;
+    font-display: swap;
+}

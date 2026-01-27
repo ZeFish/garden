@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Test p5.js Plugin - Standard Garden</title>
+
+    <!-- Standard Garden CSS Variables (minimal version for testing) -->
+    <style>
+      :root {
+        --color-foreground: #1a1a1a;
+        --color-background: #ffffff;
+        --border: #e5e7eb;
+        --wash: #6b7280;
+        --color-accent: #3b82f6;
+        --pigment-red: #ef4444;
+      }
+
+      body {
+        font-family:
+          system-ui,
+          -apple-system,
+          sans-serif;
+        line-height: 1.6;
+        max-width: 800px;
+        margin: 2rem auto;
+        padding: 0 1rem;
+        color: var(--color-foreground);
+        background: var(--color-background);
+      }
+
+      h1,
+      h2 {
+        margin-top: 2rem;
+      }
+
+      code {
+        background: #f5f5f5;
+        padding: 0.2em 0.4em;
+        border-radius: 3px;
+        font-family: monospace;
+      }
+
+      pre {
+        background: #f5f5f5;
+        padding: 1rem;
+        border-radius: 4px;
+        overflow-x: auto;
+      }
+
+      pre code {
+        background: none;
+        padding: 0;
+      }
+    </style>
+
+    <!-- p5.js Plugin Styles -->
+    <link rel="stylesheet" href="./p5.css" />
+  </head>
+  <body>
+    <h1>p5.js Plugin Test</h1>
+    <p>Testing the p5.js plugin for Standard Garden.</p>
+
+    <h2>Example 1: Simple Sketch</h2>
+    <p>
+      A basic p5.js sketch with <code>setup()</code> and <code>draw()</code>:
+    </p>
+
+    <pre><code class="language-p5">function setup() {
+  createCanvas(400, 400);
+}
+
+function draw() {
+  background(220);
+  fill(255, 0, 0);
+  ellipse(mouseX, mouseY, 50, 50);
+}</code></pre>
+
+    <h2>Example 2: Generative Art</h2>
+    <p>A more complex sketch with animation:</p>
+
+    <pre><code class="language-p5js">let angle = 0;
+
+function setup() {
+  createCanvas(400, 400);
+  colorMode(HSB, 360, 100, 100);
+}
+
+function draw() {
+  background(0, 0, 95);
+  translate(width / 2, height / 2);
+
+  for (let i = 0; i < 12; i++) {
+    push();
+    rotate(angle + i * TWO_PI / 12);
+    fill(i * 30, 80, 90);
+    ellipse(100, 0, 50, 50);
+    pop();
+  }
+
+  angle += 0.01;
+}</code></pre>
+
+    <h2>Example 3: Interactive Sketch</h2>
+    <p>Click to change colors:</p>
+
+    <pre><code class="language-p5">let bgColor = 220;
+
+function setup() {
+  createCanvas(400, 400);
+}
+
+function draw() {
+  background(bgColor);
+  fill(255 - bgColor);
+  textAlign(CENTER, CENTER);
+  textSize(24);
+  text('Click to toggle', width / 2, height / 2);
+}
+
+function mousePressed() {
+  bgColor = bgColor === 220 ? 50 : 220;
+}</code></pre>
+
+    <!-- Load p5.js library -->
+    <script
+      src="https://cdn.jsdelivr.net/npm/p5@1.7.0/lib/p5.min.js"
+      defer
+    ></script>
+
+    <!-- Load p5.js initialization script -->
+    <script src="./p5-init.js" defer></script>
+  </body>
+</html>

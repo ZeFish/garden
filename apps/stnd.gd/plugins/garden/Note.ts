@@ -1,0 +1,1174 @@
+/**
+ * Note domain model - Domain/Repo Hybrid (Refactored to StandardModel)
+ *
+ * NOW: A single Active Record class extending StandardModel.
+ * "The Flower": Knows about itself, its rules, and how it looks.
+ * "The Warden": Handles D1, R2, and Vectorization internally.
+ */
+
+import type { D1Database } from "@cloudflare/workers-types";
+import type Root from "./Root.js";
+import type Garden from "./Garden.js";
+import Author, { type AuthorData } from "./Author.js";
+import { StandardModel } from "@stnd/core";
+import {
+  slugify,
+  isNanoId,
+  sanitizeSlugForFilename,
+  generateShortId,
+  extractImageUrls,
+} from "@stnd/utils";
+import Log from "@stnd/log";
+import {
+  extractTitleFromContent,
+  createPreview,
+  applyFrontmatterEnrichment,
+  extractCssVariables,
+  generateOgImageUrl,
+} from "@stnd/md/utils";
+
+import {
+  sanitizeCssColor,
+  sanitizeCssFontFamily,
+  sanitizeCssNumber,
+} from "@stnd/utils";
+
+export interface WikiLinkToken {
+  slug: string;
+  username?: string;
+  isCrossGardener: boolean;
+  isAnonymous: boolean;
+  isNanoId: boolean;
+  display: string;
+  raw?: string;
+}
+
+const noteLog = Log({ scope: "Note" }) as any;
+const CDN_PREFIX = "/cdn/";
+
+export interface NoteData {
+  nano_id: string;
+  owner_id: number | null;
+  username?: string;
+  slug: string;
+  title?: string;
+  content?: string;
+  visibility?: "public" | "unlisted" | "private";
+  created_at?: string;
+  updated_at?: string;
+  excerpt?: string;
+  content_r2_key?: string | null;
+  content_score?: number | null;
+  views?: number;
+  last_viewed?: string | null;
+  expires_at?: string | null;
+  lang?: string;
+  // Computed fields
+  url?: {
+    short: string;
+    canonical: string;
+    share: string;
+  };
+  daysRemaining?: number;
+  // Author as full AuthorData (serializable)
+  author?: AuthorData;
+  // Serialized Frontmatter (JSON)
+  frontmatter?: Record<string, any>;
+  // Legacy/Internal
+  authorDefaults?: any;
+}
+
+// =============================================================================
+// THE ENTITY (StandardModel)
+// =============================================================================
+
+export class Note extends StandardModel<NoteData, Root> {
+  static readonly DEFAULT_VISIBILITY = "public";
+  static readonly ANONYMOUS_LIFETIME_MS = 7 * 24 * 60 * 60 * 1000;
+
+  constructor(root: Root, raw: NoteData) {
+    super(root, raw);
+    this._computeMetadata();
+  }
+
+  // ===========================================================================
+  // LOAD & LIFECYCLE METHODS
+  // ===========================================================================
+
+  /**
+   * LOAD: Load a note from the database with full context
+   * NOW USES StandardModel.withCache for automatic caching.
+   */
+  static async load(
+    root: Root,
+    identifier: string,
+    options: {
+      incrementViews?: boolean;
+      checkPermissions?: boolean;
+      applyThemeDefaults?: boolean;
+    } = {},
+  ): Promise<Note | null> {
+    const rawId = String(identifier || "").trim();
+    if (!rawId) return null;
+
+    const {
+      incrementViews = true,
+      checkPermissions = true,
+      applyThemeDefaults = true
+    } = options;
+
+    const cacheKey = rawId.startsWith("a/") ? `note:${rawId.substring(2)}` : `note:${rawId}`;
+
+    // 1. HARVEST (Data Fetching) via Standard Active Record Cache
+    // We only cache the "lookup" if it's a nano_id, caching slug lookups is harder due to aliases.
+    // For now, let's just use the direct lookup logic wrapped in a fetcher.
+    // NOTE: We are NOT caching the full object yet because cache invalidation needs to be handled carefully.
+    // Let's stick to the manual DB lookup structure for now but inside static methods.
+
+    let row: any = null;
+    const { db, bucket } = root;
+
+    // A. Resolve Row
+    if (rawId.startsWith("@")) {
+      const parts = rawId.split("/");
+      const username = parts[0].substring(1);
+      const slug = parts.slice(1).join("/");
+      row = await db.prepare(`
+            SELECT n.*, u.username FROM notes n
+            JOIN users u ON n.owner_id = u.id
+            WHERE n.slug = ? AND u.username = ?
+        `).bind(slug, username).first();
+    } else if (rawId.startsWith("a/")) {
+      const nanoId = rawId.substring(2);
+      row = await db.prepare("SELECT n.*, u.username FROM notes n LEFT JOIN users u ON n.owner_id = u.id WHERE n.nano_id = ?")
+        .bind(nanoId).first();
+    } else {
+      row = await db.prepare("SELECT n.*, u.username FROM notes n LEFT JOIN users u ON n.owner_id = u.id WHERE n.nano_id = ? OR n.slug = ?")
+        .bind(rawId, rawId).first();
+    }
+
+    if (!row) {
+      if (!(rawId.startsWith("@") && rawId.endsWith("/profile.standard"))) {
+        // noteLog.warn(`No row found for identifier: ${rawId}`);
+      }
+      return null;
+    }
+
+    // B. Instantiate
+    const note = new Note(root, row as NoteData);
+
+    // C. Hydrate Content (R2)
+    if (!note.raw.content && note.raw.content_r2_key && bucket) {
+      const obj = await bucket.get(note.raw.content_r2_key);
+      if (obj) note.raw.content = await obj.text();
+    }
+
+    // D. Visit
+    if (incrementViews) {
+      root.waitUntil(Note.visit(root, note.raw.nano_id));
+    }
+
+    // E. Permissions
+    const permissionResult = root.visitor.canView(note);
+    if (checkPermissions && !permissionResult.allowed) {
+      noteLog.warn("Access denied", {
+        identifier,
+        visitor: root.visitor.raw.id,
+        noteVisibility: note.raw.visibility,
+        reason: permissionResult.reason,
+      });
+      return null;
+    }
+
+    // F. Defaults
+    if (applyThemeDefaults) {
+      const ThemeResolver = (await import("./ThemeResolver.js")).default;
+      await ThemeResolver.applyDefaults(root.garden, note);
+    }
+
+    return note;
+  }
+
+  /**
+   * PLANT: Create a new note
+   */
+  static async plant(
+    root: Root,
+    data: {
+      title?: string;
+      content: string;
+      visibility?: "public" | "private" | "unlisted";
+    },
+  ): Promise<Note> {
+    noteLog.debug("Attempting to plant a new note.");
+    const { db, bucket } = root;
+    const visitor = root.visitor;
+
+    if (!visitor) {
+      noteLog.error("Visitor required to plant a note.");
+      throw new Error("Visitor required to plant a note.");
+    }
+
+    const userId = visitor.raw.id;
+    const { Press } = await import("@stnd/md");
+    const press = new Press(data.content || "");
+    const frontmatter = press.frontmatter as any;
+
+    const title = frontmatter.title || data.title || extractTitleFromContent(data.content || "") || "Untitled";
+    const nanoId = generateShortId();
+    let slug = frontmatter.slug || slugify(title) || nanoId;
+
+    // Ensure Unique Slug
+    const existing = await db.prepare("SELECT nano_id FROM notes WHERE owner_id = ? AND slug = ?").bind(userId, slug).first();
+    if (existing) slug = `${slug}-${generateShortId()}`;
+
+    const now = new Date().toISOString();
+    const isAnonUser = visitor.raw.tier === 'anonymous'; // Or check visitor.raw.isAnonymous logic
+    const expiresAt = isAnonUser
+      ? new Date(Date.now() + Note.ANONYMOUS_LIFETIME_MS).toISOString()
+      : null;
+    const contentKey = `${nanoId}.md`;
+
+    // R2
+    if (bucket) await bucket.put(contentKey, data.content);
+
+    const requestedVisibility = frontmatter.visibility || data.visibility || "public";
+    const visibility = (isAnonUser && requestedVisibility === "private") ? "unlisted" : requestedVisibility;
+
+    // D1
+    await db.prepare(`
+        INSERT INTO notes (nano_id, slug, owner_id, title, content, excerpt, visibility, created_at, updated_at, expires_at, content_r2_key, content_score, frontmatter)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `).bind(
+      nanoId, slug, userId, title, data.content,
+      createPreview(data.content || ""),
+      visibility,
+      now, now, expiresAt, contentKey,
+      Note.calculateContentScore(data.content, title),
+      JSON.stringify(frontmatter)
+    ).run();
+
+    // Background jobs
+    root.waitUntil(Promise.all([
+      Note._storeEmbedding(root, nanoId, data.content),
+      Note._storeEdges(db, nanoId, userId, data.content)
+    ]));
+
+    return new Note(root, {
+      nano_id: nanoId,
+      slug,
+      owner_id: userId,
+      title,
+      content: data.content,
+      username: visitor.raw.username,
+      created_at: now,
+      updated_at: now,
+      expires_at: expiresAt,
+      content_r2_key: contentKey,
+      visibility: data.visibility as any
+    });
+  }
+
+  /**
+   * WATER: Update an existing note
+   */
+  static async water(
+    root: Root,
+    slugOrId: string, // Accept slug because old API used slug, but we usually look up first
+    updates: any,
+  ): Promise<Note | null> {
+    // 1. Resolve first to ensure ownership
+    const note = await Note.load(root, slugOrId);
+    if (!note) return null;
+
+    if (note.raw.owner_id !== root.visitor.raw.id) {
+      throw new Error("Permission denied");
+    }
+
+    const { db, bucket } = root;
+    const now = new Date().toISOString();
+    const nanoId = note.raw.nano_id;
+
+    const fields = ["updated_at = ?"];
+    const values: any[] = [now];
+
+    if (updates.content) {
+      const { Press } = await import("@stnd/md");
+      const press = new Press(updates.content);
+      const frontmatter = press.frontmatter as any;
+      fields.push("content = ?", "excerpt = ?", "frontmatter = ?", "content_score = ?");
+      values.push(
+        updates.content,
+        createPreview(updates.content),
+        JSON.stringify(frontmatter),
+        Note.calculateContentScore(updates.content, updates.title || note.raw.title || "")
+      );
+
+      if (bucket) await bucket.put(`${nanoId}.md`, updates.content);
+
+      root.waitUntil(Promise.all([
+        Note._storeEmbedding(root, nanoId, updates.content),
+        Note._storeEdges(db, nanoId, note.raw.owner_id, updates.content)
+      ]));
+    }
+
+    if (updates.title) {
+      fields.push("title = ?");
+      values.push(updates.title);
+    }
+    if (updates.visibility) {
+      fields.push("visibility = ?");
+      values.push(updates.visibility);
+    }
+
+    values.push(nanoId);
+    await db.prepare(`UPDATE notes SET ${fields.join(", ")} WHERE nano_id = ?`).bind(...values).run();
+
+    // Return reloaded note
+    return Note.load(root, nanoId);
+  }
+
+  /**
+   * UPROOT: Delete a note
+   */
+  static async uproot(root: Root, noteId: string): Promise<void> {
+    // Resolve & check permission
+    const note = await Note.load(root, noteId);
+    if (!note) return;
+    if (note.raw.owner_id !== root.visitor.raw.id && root.visitor.raw.role !== 'admin') {
+      throw new Error("Permission denied");
+    }
+
+    const { db, bucket } = root;
+    const nanoId = note.raw.nano_id;
+
+    if (note.raw.content_r2_key && bucket) {
+      await bucket.delete(note.raw.content_r2_key);
+    }
+
+    await db.batch([
+      db.prepare("DELETE FROM notes WHERE nano_id = ?").bind(nanoId),
+      db.prepare("DELETE FROM edges WHERE source_id = ?").bind(nanoId),
+      db.prepare("DELETE FROM attachments WHERE nano_id = ?").bind(nanoId)
+    ]);
+  }
+
+
+  // ===========================================================================
+  // INTERNAL HELPERS (Formerly NoteRepo)
+  // ===========================================================================
+
+  static async visit(root: Root, nanoId: string, opts: { ip?: string; ua?: string } = {}) {
+    const { db } = root;
+    const now = new Date().toISOString();
+    await db.batch([
+      db.prepare("UPDATE notes SET views = COALESCE(views, 0) + 1, last_viewed = ? WHERE nano_id = ?").bind(now, nanoId),
+      db.prepare("INSERT INTO note_views (nano_id, viewed_at, ip_address, user_agent) VALUES (?, ?, ?, ?)").bind(nanoId, now, opts.ip || null, opts.ua || null)
+    ]);
+  }
+
+  static async _storeEmbedding(root: Root, noteId: string, content: string) {
+    const { ai, vectorize } = root;
+    if (!ai || !vectorize) return;
+    try {
+      const result = await ai.run("@cf/baai/bge-base-en-v1.5", { text: content.substring(0, 5000) });
+      if (result?.data?.[0]) {
+        await vectorize.upsert([{
+          id: noteId,
+          values: result.data[0],
+          metadata: { updated_at: new Date().toISOString() }
+        }]);
+      }
+    } catch (e) {
+      noteLog.warn("Embedding failed", e);
+    }
+  }
+
+  static async _storeEdges(db: D1Database, sourceId: string, sourceOwnerId: number | null, content: string) {
+    await db.prepare("DELETE FROM edges WHERE source_id = ?").bind(sourceId).run();
+    const links = Note.getLinks(content);
+    if (links.length === 0) return;
+
+    for (const link of links) {
+      try {
+        let targetOwnerId: number | null = null;
+        if (link.targetOwner) {
+          const userRow = await db.prepare("SELECT id FROM users WHERE username = ?").bind(link.targetOwner).first();
+          targetOwnerId = (userRow as any)?.id || null;
+        } else if (!link.isAnonymous && !link.isNanoId) {
+          targetOwnerId = sourceOwnerId;
+        }
+        await db.prepare(`
+                  INSERT INTO edges (source_id, target_slug, target_owner_id, created_at)
+                  VALUES (?, ?, ?, datetime('now'))
+                  ON CONFLICT (source_id, target_slug, target_owner_id) DO NOTHING
+              `).bind(sourceId, link.targetSlug, targetOwnerId).run();
+      } catch (e) { }
+    }
+  }
+
+  // ===========================================================================
+  // INSTANCE METHODS (The Flower)
+  // ===========================================================================
+
+  private _computeMetadata() {
+    if (!this.raw) {
+      this.raw = {} as any;
+    }
+
+    const SHORT_DOMAIN = "stdn.gd";
+    const {
+      nano_id: nanoId,
+      owner_id: ownerId,
+      username,
+      slug,
+      expires_at,
+    } = this.raw;
+
+    const isAnonymous = !ownerId || ownerId === Author.ANONYMOUS_ID;
+
+    // 1. Canonical URL
+    const urlPrefix = isAnonymous
+      ? "/a"
+      : username
+        ? Author.constructProfileUrl(username)
+        : `/@${ownerId}`;
+
+    const identifier = isAnonymous ? nanoId : slug || nanoId;
+    const path = identifier ? `${urlPrefix}/${identifier}` : urlPrefix;
+
+    // 2. Short and Share URLs
+    this.raw.url = {
+      short: nanoId ? `/${nanoId}` : path,
+      canonical: path,
+      share: nanoId
+        ? `https://${SHORT_DOMAIN}/${nanoId}`
+        : `https://standard.garden${path}`,
+    };
+
+    // 3. Expiry
+    if (expires_at) {
+      const expiration = new Date(expires_at);
+      const diffMs = expiration.getTime() - Date.now();
+      this.raw.daysRemaining = Math.max(
+        0,
+        Math.ceil(diffMs / (1000 * 60 * 60 * 24)),
+      );
+    }
+
+    // 4. Default Author Sync
+    if (!this.raw.author) {
+      this.raw.author = {
+        id: ownerId || 1,
+        username: username || (isAnonymous ? "anonymous" : `user-${ownerId}`),
+        created_at: this.raw.created_at || new Date().toISOString(),
+        updated_at: this.raw.updated_at || new Date().toISOString(),
+      };
+    }
+
+    // 5. Hydrate Frontmatter
+    if (typeof this.raw.frontmatter === "string") {
+      try {
+        this.raw.frontmatter = JSON.parse(this.raw.frontmatter as string);
+      } catch {
+        this.raw.frontmatter = {};
+      }
+    }
+  }
+
+  /**
+  * PURE RENDERING: Converts content to HTML/CSS/Meta
+  * Needs explicit DB or pre-resolved links
+  */
+  async render(
+    options: {
+      db?: D1Database;
+      root?: Root;
+      viewer?: any;
+      locale?: string;
+      validLinks?: Map<string, string>;
+    } = {},
+  ): Promise<any> {
+    const content = this.raw.content || "";
+    let validLinks: Map<string, string> | undefined = options.validLinks;
+
+    // Auto-resolve if root is provided and links missing
+    // Use this.root if passed options.root is missing, standard active record style
+    const ctxRoot = options.root || this.root;
+
+    if (!validLinks && ctxRoot) {
+      const links = Note.getLinks(content)
+        .filter((l) => l.type === "wiki")
+        .map((l) => l.targetSlug);
+      validLinks = await Note.resolveLinks(
+        ctxRoot,
+        links,
+        this.raw.owner_id,
+      );
+    }
+
+    // 1. PRESS THE CONTENT
+    // Load plugins dynamically to avoid virtual module resolution during build config
+    // @ts-ignore
+    const { modules: plugins } = await import("virtual:standard/plugins");
+
+    const { Press } = await import("@stnd/md");
+    const press = new Press(content, {
+      locale: options.locale || "en",
+      visitor: options.viewer,
+      plugins: plugins,
+      validLinks: validLinks,
+    });
+
+    // Render HTML (Action)
+    await press.process();
+
+    const frontmatterTyped = press.frontmatter as any;
+
+    // 2. META BINDING
+    const stdnVars = extractCssVariables({
+      signal: frontmatterTyped.signal,
+      ink: frontmatterTyped.ink,
+      paper: frontmatterTyped.paper,
+    });
+
+    const theme = frontmatterTyped.theme || "garden";
+    const imageUrl = generateOgImageUrl({
+      title: press.title,
+      theme,
+      author: this.raw.author?.username || "anonymous",
+    });
+
+    return {
+      html: press.html + (press.css ? `<style>${press.css}</style>` : ""),
+      css: press.css || "",
+      head: press.head || "",
+      meta: {
+        title: press.title,
+        description: press.preview,
+        image: imageUrl,
+        score: Note.calculateContentScore(content, press.title),
+        readingTime: press.readingTime,
+        date: frontmatterTyped.date || this.raw.created_at || null,
+        author: {
+          name: this.raw.author?.username,
+          url: this.raw.author?.url?.profile,
+          htmlLink: `<a href="${this.raw.author?.url?.profile}" class="author-link">${this.raw.author?.username}</a>`,
+        },
+        stdnVars,
+        theme,
+        expiration:
+          this.raw.daysRemaining !== undefined
+            ? {
+              expiresAt: this.raw.expires_at,
+              daysRemaining: this.raw.daysRemaining,
+            }
+            : undefined,
+      },
+      plugins: {
+        scripts: frontmatterTyped.scripts || [],
+        styles: frontmatterTyped.styles || [],
+      },
+      frontmatter: press.frontmatter,
+    };
+  }
+
+
+  // ===========================================================================
+  // HIGH-LEVEL QUERIES (The Gardeners)
+  // ===========================================================================
+
+  static async wander(root: Root, ownerId?: number): Promise<Note | null> {
+    try {
+      // Get random note
+      // Algorithm: Get min/max ID or use random offset?
+      // SQLite: ORDER BY RANDOM() is slow for large tables but fine for 10k items.
+      // Better: Get random offset.
+      const params: any[] = [];
+      let query = "SELECT n.*, u.username FROM notes n LEFT JOIN users u ON n.owner_id = u.id WHERE n.visibility = 'public' AND (n.expires_at IS NULL OR n.expires_at > datetime('now'))";
+
+      if (ownerId) {
+        query += " AND n.owner_id = ?";
+        params.push(ownerId);
+      }
+
+      query += " ORDER BY RANDOM() LIMIT 1";
+
+      const result = await root.db.prepare(query).bind(...params).first();
+
+      if (!result) return null;
+
+      return new Note(root, result as any);
+    } catch (e) {
+      noteLog.error("Wander failed", e);
+      return null;
+    }
+  }
+
+  static async feed(
+    root: Root,
+    options: {
+      limit?: number;
+      offset?: number;
+      sort?: "recent" | "popular";
+    } = {}
+  ): Promise<{ notes: Note[]; total: number; hasMore: boolean }> {
+    const { sort = "recent", limit = 20, offset = 0 } = options;
+    const garden = root.garden; // access via root properties if needed, or assume global context
+
+    try {
+      const authorFilter = garden?.owner
+        ? `AND owner_id = ${garden.owner.raw.id}`
+        : "";
+
+      const countResult = await root.db
+        .prepare(
+          `SELECT COUNT(*) as count
+           FROM notes
+           WHERE visibility = 'public'
+           AND (expires_at IS NULL OR expires_at > datetime('now'))
+           ${authorFilter}`
+        )
+        .first();
+      const total = (countResult as any)?.count || 0;
+
+      const orderBy =
+        sort === "popular"
+          ? "n.views DESC, n.created_at DESC"
+          : "n.created_at DESC";
+
+      const sql = `
+        SELECT n.*, u.username
+        FROM notes n
+        LEFT JOIN users u ON n.owner_id = u.id
+        WHERE n.visibility = 'public'
+        AND (n.expires_at IS NULL OR n.expires_at > datetime('now'))
+        ${authorFilter}
+        ORDER BY ${orderBy}
+        LIMIT ? OFFSET ?
+      `;
+
+      const result = await root.db.prepare(sql).bind(limit, offset).all();
+
+      const notes = (result.results || []).map((row: any) => new Note(root, row));
+      const hasMore = offset + limit < total;
+
+      return { notes, total, hasMore };
+    } catch (error: any) {
+      noteLog.error("Feed fetch failed", { error: error.message });
+      throw new Error(`Note feed failed: ${error.message}`);
+    }
+  }
+
+  static async browse(
+    root: Root,
+    options: {
+      ownerId?: number;
+      visibility?: "public" | "private" | "unlisted";
+      limit?: number;
+      offset?: number;
+    } = {}
+  ): Promise<Note[]> {
+    const ownerId = options.ownerId;
+    const { visibility, limit = 20, offset = 0 } = options;
+
+    try {
+      const conditions = ["1=1"];
+      const params: any[] = [];
+
+      if (ownerId) {
+        conditions.push("n.owner_id = ?");
+        params.push(ownerId);
+      }
+
+      if (visibility) {
+        conditions.push("n.visibility = ?");
+        params.push(visibility);
+      } else {
+        conditions.push("n.visibility = 'public'");
+      }
+
+      conditions.push(
+        "(n.expires_at IS NULL OR n.expires_at > datetime('now'))"
+      );
+
+      const sql = `
+        SELECT n.*, u.username
+        FROM notes n
+        LEFT JOIN users u ON n.owner_id = u.id
+        WHERE ${conditions.join(" AND ")}
+        ORDER BY n.created_at DESC
+        LIMIT ? OFFSET ?
+      `;
+
+      params.push(limit, offset);
+
+      const result = await root.db
+        .prepare(sql)
+        .bind(...params)
+        .all();
+
+      return (result.results || []).map((row: any) => new Note(root, row));
+    } catch (error: any) {
+      noteLog.error("Browse failed", { error: error.message });
+      throw new Error(`Note browse failed: ${error.message}`);
+    }
+  }
+
+  static async daily(root: Root): Promise<Note | null> {
+    try {
+      // Find today's most popular public note
+      const result = await root.db
+        .prepare(
+          `SELECT n.*, u.username
+           FROM notes n
+           LEFT JOIN users u ON n.owner_id = u.id
+           WHERE n.visibility = 'public'
+           AND date(n.created_at) = date('now')
+           AND (n.expires_at IS NULL OR n.expires_at > datetime('now'))
+           ORDER BY n.views DESC
+           LIMIT 1`
+        )
+        .first();
+
+      if (!result) {
+        // Fallback to ANY note from today if view count is low
+        const fallback = await root.db
+          .prepare(
+            `SELECT n.*, u.username
+             FROM notes n
+             LEFT JOIN users u ON n.owner_id = u.id
+             WHERE n.visibility = 'public'
+             AND date(n.created_at) = date('now')
+             AND (n.expires_at IS NULL OR n.expires_at > datetime('now'))
+             LIMIT 1`
+          )
+          .first();
+
+        if (!fallback) return null;
+        return new Note(root, fallback as any);
+      }
+
+      return new Note(root, result as any);
+    } catch (error: any) {
+      noteLog.error("Daily note fetch failed", { error: error.message });
+      return null;
+    }
+  }
+
+  static async stats(root: Root): Promise<{
+    totalNotes: number;
+    publicNotes: number;
+    totalConnections: number;
+    averageConnections: number;
+  }> {
+    try {
+      const totalNotesResult = await root.db
+        .prepare("SELECT COUNT(*) as count FROM notes")
+        .first();
+
+      const publicNotesResult = await root.db
+        .prepare(
+          `SELECT COUNT(*) as count FROM notes
+           WHERE visibility = 'public'
+           AND (expires_at IS NULL OR expires_at > datetime('now'))`
+        )
+        .first();
+
+      const connectionsResult = await root.db
+        .prepare("SELECT COUNT(*) as count FROM edges")
+        .first();
+
+      const totalNotes = (totalNotesResult as any)?.count || 0;
+      const publicNotes = (publicNotesResult as any)?.count || 0;
+      const totalConnections = (connectionsResult as any)?.count || 0;
+      const averageConnections =
+        totalNotes > 0 ? totalConnections / totalNotes : 0;
+
+      return {
+        totalNotes,
+        publicNotes,
+        totalConnections,
+        averageConnections: Math.round(averageConnections * 100) / 100,
+      };
+    } catch (error: any) {
+      noteLog.error("Stats fetch failed", { error: error.message });
+      return {
+        totalNotes: 0,
+        publicNotes: 0,
+        totalConnections: 0,
+        averageConnections: 0,
+      };
+    }
+  }
+
+  static async search(
+    root: Root,
+    query: string,
+    options: { limit?: number; offset?: number; ownerId?: number } = {}
+  ): Promise<Note[]> {
+    const ownerId = options.ownerId;
+    const limit = options.limit ?? 20;
+    const offset = options.offset ?? 0;
+
+    try {
+      const ownerCondition = ownerId ? "AND owner_id = ?" : "";
+      const sql = `
+        SELECT n.*, u.username
+        FROM notes n
+        LEFT JOIN users u ON n.owner_id = u.id
+        WHERE (n.title LIKE ? OR n.content LIKE ?)
+        ${ownerCondition}
+        AND n.visibility = 'public'
+        AND (n.expires_at IS NULL OR n.expires_at > datetime('now'))
+        ORDER BY n.created_at DESC
+        LIMIT ? OFFSET ?
+      `;
+
+      const params = [
+        `%${query}%`,
+        `%${query}%`,
+        ...(ownerId ? [ownerId] : []),
+        limit,
+        offset,
+      ];
+
+      const result = await root.db
+        .prepare(sql)
+        .bind(...params)
+        .all();
+
+      return (result.results || []).map((row: any) => new Note(root, row));
+    } catch (error: any) {
+      noteLog.error("Search failed", { error: error.message, query });
+      throw new Error(`Note search failed: ${error.message}`);
+    }
+  }
+
+  // ===========================================================================
+  // STATIC UTILS (Links, etc)
+  // ===========================================================================
+
+  static normalizeTargetSlug(target: string) {
+    if (!target) return "";
+    let normalized = target.trim();
+    try {
+      normalized = decodeURIComponent(normalized);
+    } catch (e) { }
+    normalized = normalized.replace(/\.mdx?$/i, "");
+    normalized = normalized.replace(/\.html?$/i, "");
+    normalized = normalized.replace(/^\.\.\//g, "");
+    normalized = normalized.replace(/^\.\//g, "");
+    normalized = normalized.replace(/^\/+|\/+$/g, "");
+    if (!normalized) return "";
+
+    const segments = normalized.split("/").map((segment) => slugify(segment));
+    return segments.filter(Boolean).join("/");
+  }
+
+  static parseWikiLinkToken(token: string) {
+    let target = token;
+    let display = token;
+
+    if (token && token.includes("|")) {
+      const pipeIndex = token.indexOf("|");
+      display = token.slice(0, pipeIndex).trim();
+      target = token.slice(pipeIndex + 1).trim();
+    }
+
+    let username;
+    let isAnonymousLink = false;
+    let isNanoIdLink = false;
+    let slug = target.trim();
+
+    if (slug.startsWith("@")) {
+      const parts = slug.split("/");
+      if (parts.length > 1) {
+        const possibleGardenername = parts[0].substring(1).trim();
+        const possibleSlug = parts.slice(1).join("/").trim();
+        if (possibleGardenername && possibleSlug) {
+          username = possibleGardenername;
+          slug = possibleSlug;
+        }
+      }
+    } else if (slug.startsWith("a/") || slug.startsWith("/a/")) {
+      isAnonymousLink = true;
+      slug = slug.replace(/^\/a\//, "").replace(/^a\//, "");
+    } else if (isNanoId(slug)) {
+      isNanoIdLink = true;
+    }
+
+    return {
+      slug: isNanoIdLink ? slug : Note.normalizeTargetSlug(slug),
+      username,
+      isCrossGardener: Boolean(username),
+      isAnonymous: isAnonymousLink,
+      isNanoId: isNanoIdLink,
+      display: display.trim(),
+    };
+  }
+
+  static extractWikiLinks(content: string) {
+    if (!content) return [];
+    const regex = /\[\[(.*?)\]\]/g;
+    const links: any[] = [];
+    let match;
+
+    while ((match = regex.exec(content)) !== null) {
+      const token = match[1];
+      const parsed = Note.parseWikiLinkToken(token);
+      links.push({
+        raw: match[0],
+        ...parsed,
+      });
+    }
+
+    return links;
+  }
+
+  static extractMarkdownLinks(content: string) {
+    if (!content) return [];
+    const regex = /\[([^\]]+)\]\(([^)]+)\)/g;
+    const links: any[] = [];
+    let match;
+    while ((match = regex.exec(content)) !== null) {
+      const text = match[1];
+      const url = match[2].trim();
+      if (/^(https?:|mailto:|tel:|#)/i.test(url)) continue;
+      links.push({ text, url });
+    }
+    return links;
+  }
+
+  static getLinks(content: string) {
+    if (!content) return [];
+    const allLinks: any[] = [];
+
+    const wikiLinkTokens = Note.extractWikiLinks(content);
+    wikiLinkTokens.forEach((link) => {
+      allLinks.push({
+        targetSlug: link.slug,
+        targetOwner: link.username || null,
+        isAnonymous: link.isAnonymous || false,
+        isNanoId: link.isNanoId || false,
+        display: link.display,
+        type: "wiki",
+      });
+    });
+
+    const markdownLinks = Note.extractMarkdownLinks(content);
+    markdownLinks.forEach((link) => {
+      let targetOwner = null;
+      let isAnonymousLink = false;
+      let isNanoIdLink = false;
+      let targetSlug = link.url.trim();
+
+      if (targetSlug.startsWith("@")) {
+        const parts = targetSlug.split("/");
+        if (parts.length > 1) {
+          targetOwner = parts[0].substring(1);
+          targetSlug = parts.slice(1).join("/");
+        } else return;
+      } else if (targetSlug.startsWith("a/") || targetSlug.startsWith("/a/")) {
+        isAnonymousLink = true;
+        targetSlug = targetSlug.replace(/^\/a\//, "").replace(/^a\//, "");
+      } else if (isNanoId(targetSlug)) {
+        isNanoIdLink = true;
+      }
+
+      const normalized = isNanoIdLink
+        ? targetSlug
+        : Note.normalizeTargetSlug(targetSlug);
+      if (!normalized) return;
+
+      allLinks.push({
+        targetSlug: normalized,
+        targetOwner,
+        isAnonymous: isAnonymousLink,
+        isNanoId: isNanoIdLink,
+        display: link.text,
+        type: "markdown",
+      });
+    });
+
+    return allLinks;
+  }
+
+  static async resolveLinks(
+    root: Root,
+    links: string[],
+    ownerId: number | null,
+  ): Promise<Map<string, string>> {
+    const { db } = root;
+    if (!links || links.length === 0) return new Map();
+
+    const validLinks = new Map<string, string>();
+    const uniqueSlugs = [
+      ...new Set(links.map((l) => Note.normalizeTargetSlug(l))),
+    ];
+
+    if (uniqueSlugs.length === 0) return validLinks;
+
+    try {
+      const placeholders = uniqueSlugs.map(() => "?").join(",");
+      const query = `
+        SELECT nano_id, slug, owner_id
+        FROM notes
+        WHERE slug IN (${placeholders})
+        AND (owner_id = ? OR visibility = 'public')
+      `;
+
+      const { results } = await db
+        .prepare(query)
+        .bind(...uniqueSlugs, ownerId)
+        .all();
+
+      if (results && results.length > 0) {
+        for (const row of results) {
+          const r = row as any;
+          validLinks.set(r.slug, `/${r.nano_id}`);
+        }
+      }
+    } catch (err) {
+      console.error("Failed to resolve links:", err);
+    }
+
+    return validLinks;
+  }
+
+  static getHtml(note: Note) {
+    // Instance alias
+    return note.getHtml();
+  }
+
+  async getHtml(): Promise<string> {
+    if (!this.root) return "";
+    const r = await this.render({ root: this.root });
+    return r.html;
+  }
+
+  /**
+   * CONNECTIONS: Get notes that link to this one
+   */
+  async getBacklinks(): Promise<Note[]> {
+    const { Mycelium } = await import("./Mycelium.js");
+    // StandardModel provides access to 'this.root' which Garden needs
+    const Garden = (await import("./Garden.js")).default;
+    const garden = new Garden(this.root);
+    return Mycelium.getBacklinks(garden, this.raw.nano_id);
+  }
+
+  /**
+   * SEMANTIC: Get AI-related notes
+   */
+  async getRelated(limit: number = 5): Promise<Note[]> {
+    const { Mycelium } = await import("./Mycelium.js");
+    const Garden = (await import("./Garden.js")).default;
+    const garden = new Garden(this.root);
+    return Mycelium.getRelatedByEmbedding(garden, this.raw.nano_id, limit);
+  }
+
+  /**
+   * VITALITY: Get metrics (views + citation count)
+   */
+  async getVitality(): Promise<{ views: number; citations: number }> {
+    const { db } = this.root;
+    try {
+      const stats = await db
+        .prepare(
+          `SELECT 
+            (SELECT COUNT(*) FROM edges WHERE target_slug = n.slug AND (target_owner_id IS NULL OR target_owner_id = n.owner_id)) as citations
+           FROM notes n WHERE nano_id = ?`,
+        )
+        .bind(this.raw.nano_id)
+        .first();
+
+      return {
+        views: (this.raw as any).views || 0,
+        citations: (stats as any)?.citations || 0,
+      };
+    } catch (e) {
+      console.warn("Failed to fetch vitality", e);
+      return { views: 0, citations: 0 };
+    }
+  }
+
+  /**
+   * SERIALIZE: Package note for UI/API with optional enriched components
+   */
+  serialize(extras: {
+    html?: string | null;
+    backlinks?: Note[] | null;
+    related?: Note[] | null;
+    vitality?: any | null;
+    canEdit?: boolean;
+  } = {}): any {
+    return {
+      ...this.raw,
+      html: extras.html ?? null,
+      backlinks: extras.backlinks ? extras.backlinks.map((n) => n.raw) : null,
+      related: extras.related ? extras.related.map((n) => n.raw) : null,
+      vitality: extras.vitality ?? null,
+      can_edit: extras.canEdit ?? false,
+    };
+  }
+
+  /**
+  * GARDEN CONTENT SCORE
+  */
+  static calculateContentScore(content: string, title: string): number {
+    if (!content) return 0;
+    let score = 10;
+    const cleanContent = content.replace(/^---[\s\S]*?---/, "").trim();
+    if (!cleanContent) return 0;
+
+    const length = cleanContent.length;
+    if (length < 50) score += 0;
+    else if (length < 200) score += 8;
+    else if (length < 500) score += 16;
+    else if (length < 1500) score += 24;
+    else score += 30;
+
+    const h1Count = (cleanContent.match(/^# [^\n]/gm) || []).length;
+    if (h1Count > 0) score += 5;
+
+    if (/\[.+?\]\(.+?\)/.test(cleanContent)) score += 4; // Links
+    if (/\[\[.+?\]\]/.test(cleanContent)) score += 4; // Wikilinks
+
+    if (title && title.length > 5 && !title.includes("Untitled")) {
+      score += 10;
+    }
+
+    return Math.min(100, score);
+  }
+
+  get inlineStyle(): string {
+    const fm = this.raw.frontmatter || {};
+
+    const customAccent = sanitizeCssColor(fm.accent);
+    const customForeground = sanitizeCssColor(fm.foreground);
+    const customBackground = sanitizeCssColor(fm.background);
+
+    const themeInk = sanitizeCssColor(fm["theme_color_foreground"]);
+    const themePaper = sanitizeCssColor(fm["theme_color_background"]);
+    const themeOpticalRatio = sanitizeCssNumber(fm["theme_optical-ratio"]);
+    const themeLineWidth = sanitizeCssNumber(fm["theme_line-width"]);
+    const themeFontHeader = sanitizeCssFontFamily(fm["theme_font_text-header"]);
+    const themeFontText = sanitizeCssFontFamily(fm["theme_font_text-text"]);
+
+    const parts = [
+      customAccent ? `--color-accent: ${customAccent}` : null,
+      customForeground ? `--color-foreground: ${customForeground}` : null,
+      customBackground ? `--color-background: ${customBackground}` : null,
+
+      themeInk ? `--color-foreground: ${themeInk}` : null,
+      themePaper ? `--color-background: ${themePaper}` : null,
+      themeOpticalRatio ? `--optical-ratio: ${themeOpticalRatio}` : null,
+      themeLineWidth ? `--line-width: ${themeLineWidth}` : null,
+      themeFontHeader ? `--font-header: ${themeFontHeader}` : null,
+      themeFontText ? `--font-text: ${themeFontText}` : null,
+    ].filter(Boolean);
+
+    return parts.join("; ");
+  }
+}

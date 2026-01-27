@@ -1,0 +1,125 @@
+---
+/**
+ * Earth.astro - Root HTML Container
+ *
+ * Minimal layout that wraps the garden. Each component pulls its own data from locals.
+ * Uses the unified Meta layout from @stnd/astro which supports both generic
+ * and Garden-specific features (auto-detected via Astro.locals.root).
+ */
+
+import Meta from "@stnd/layout/Meta";
+import Canopy from "./Canopy.astro";
+import Trail from "./Trail.astro";
+import Backpack from "./Backpack.astro";
+
+import { ClientRouter } from "astro:transitions";
+//import "@stnd/design/standard.scss";
+//import "./styles.scss";
+
+const { root } = Astro.locals;
+
+interface Props {
+  note?: any;
+  subTitle?: string;
+  primaryTitle?: string;
+  secondaryTitle?: string;
+  href?: string;
+  showIcon?: boolean;
+  hideMenu?: boolean;
+  title?: string;
+  rssFeedUrl?: string | null;
+  rssFeedTitle?: string | undefined;
+  theme?: string | null;
+  inlineStyle?: string | null;
+  hideLayout?: boolean;
+  hideLogo?: boolean;
+  headExtras?: string;
+  class?: string;
+}
+
+const {
+  note,
+  subTitle,
+  primaryTitle,
+  secondaryTitle,
+  href,
+  showIcon,
+  hideMenu = false,
+  title,
+  rssFeedUrl,
+  rssFeedTitle,
+  theme = "garden",
+  inlineStyle,
+  hideLayout = false,
+  hideLogo = false,
+  headExtras,
+  class: className,
+} = Astro.props;
+---
+
+<!doctype html>
+<html
+  lang={root?.visitor?.raw?.preferences?.uiLanguage}
+  data-time={new Date().toISOString()}
+  data-theme={theme}
+  data-color-mode={root?.visitor?.raw?.preferences?.colorMode}
+  data-standard-version="0.1.0"
+  style={inlineStyle}
+>
+<head>
+    <ClientRouter />
+    <Meta
+      dataSource={note}
+      title={title}
+      rssFeedUrl={rssFeedUrl}
+      rssFeedTitle={rssFeedTitle}
+      enableClientRouter={true}
+      injectState={true}
+      faviconPath="/assets/favicon"
+      fontsUrl="https://use.typekit.net/epz8pgr.css"
+      headExtensions={headExtras}
+    />
+
+    <!-- Inject visitor state for client-side hydration -->
+    {root?.visitor?.raw && (
+      <script is:inline define:vars={{ visitor: root.visitor.raw }}>
+        if (visitor) {
+          window.__INITIAL_VISITOR__ = visitor;
+          const log = (window.standard && window.standard.log) || console;
+          log.info("Visitor state injected:", visitor.username || visitor.email);
+        }
+      </script>
+    )}
+  </head>
+  <body class:list={["pt-2", className]}>
+    {
+      !hideLayout && (
+        <Canopy
+          subTitle={subTitle}
+          primaryTitle={primaryTitle}
+          secondaryTitle={secondaryTitle}
+          href={href}
+          showIcon={showIcon}
+          hideMenu={hideMenu}
+          hideLogo={hideLogo}
+        >
+          <slot name="header-actions" slot="actions" />
+        </Canopy>
+      )
+    }
+
+    <slot />
+
+    {
+      !hideLayout && (
+        <Trail>
+          <slot name="footer-col-1" slot="trail-1" />
+          <slot name="footer-col-2" slot="trail-2" />
+          <slot name="footer-col-3" slot="trail-3" />
+        </Trail>
+      )
+    }
+
+    <Backpack />
+  </body>
+</html>

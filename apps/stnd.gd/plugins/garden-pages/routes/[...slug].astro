@@ -1,0 +1,339 @@
+---
+/**
+ * [...slug].astro - Note Viewer
+ *
+ * Simple router that loads and displays notes.
+ * Priority:
+ * 1) Spore route handlers (raw view, downloads, etc.)
+ * 2) Static content files
+ * 3) Database notes
+ */
+export const prerender = false;
+
+import Forest from "@landscape/Forest.content.astro";
+import ForestMetadata from "@landscape/Forest.metadata.astro";
+import ForestBacklinks from "@landscape/Forest.backlinks.astro";
+import ForestRelated from "@landscape/Forest.related.astro";
+import Earth from "@landscape/Earth.astro";
+import Log from "@stnd/log";
+import type { Note as NoteType } from "@garden/Note.ts";
+
+const log = Log({ scope: "NotePage" }) as any;
+const { root } = Astro.locals;
+const { slug } = Astro.params;
+
+// Check if root is available
+if (!root) {
+  return new Response("Service temporarily unavailable", { status: 503 });
+}
+
+// Handle slug parameter - it can be string or array
+let slugPath: string;
+if (!slug) {
+  return Astro.redirect("/mycelium");
+} else if (Array.isArray(slug)) {
+  slugPath = slug.join('/');
+} else {
+  slugPath = slug;
+}
+
+
+// PRIORITY 0: Skip system / special paths
+const systemPaths = ['.well-known', '_astro', 'pricing', 'mycelium', '404', 'standard', '@fs', '@id', '@vite', 'node_modules'];
+const technicalExtensions = ['.js', '.css', '.map', '.json', '.webmanifest', '.wasm'];
+
+if (
+  systemPaths.some(p => slugPath.startsWith(p)) ||
+  technicalExtensions.some(ext => slugPath.endsWith(ext))
+) {
+  return new Response(null, { status: 404 });
+}
+
+// PRIORITY 1: Check for database notes
+log.info(`   Load: ${slugPath}`);
+const { Note } = await import("@garden/Note.ts");
+const note = await Note.load(root, slugPath);
+
+if (!note) {
+  log.warn(`Note not found: ${slugPath}`);
+  Astro.response.status = 404;
+}
+
+// Redirect nano_id shortlinks to canonical URLs
+if (
+  note?.raw.nano_id === slugPath &&
+  note?.raw.username &&
+  note?.raw.slug
+) {
+  const canonical = `/@${note.raw.username}/${note.raw.slug}`;
+  log.info(`Redirecting to canonical: ${canonical}`);
+  return Astro.redirect(canonical);
+}
+
+// Ensure we have head extras even for database notes
+let headExtras = "";
+if (note) {
+  // For database notes, we need to run render() to get plugin head extensions
+  // even if the body is deferred. This ensures scripts load in the <head>.
+  const rendered = await note.render({ root });
+  headExtras = rendered.head || "";
+}
+
+// Check ownership (only for database notes)
+const isOwner = root?.visitor?.raw?.id === note?.raw?.owner_id && !root?.visitor?.raw?.isAnonymous;
+
+// Resolve Identity
+const username = note?.raw?.username;
+const isSystem = note?.raw?.owner_id === 1;
+const isProfileNote = !!(username && !isSystem && username !== 'anonymous');
+
+// Construct Subtitle (Author Link)
+const authorLink = username && username !== 'anonymous'
+  ? `<a class="btn ghost smaller  normal" href="/@${username}">@${username}</a>`
+  : "";
+
+// ============================================================================
+// NOTE-SPECIFIC CSS STYLING
+// Extract theme and custom CSS properties from the note's frontmatter
+// This logic applies inline styles to customize the note's appearance
+// ============================================================================
+
+// Extract theme from note's frontmatter (instant access from D1)
+// Falls back to visitor preferences if note has no theme
+const noteTheme = note?.raw?.frontmatter?.theme;
+const effectiveTheme = noteTheme || root?.visitor?.raw?.preferences?.theme;
+
+// Use Note's computed inline styles
+const inlineStyle = note?.inlineStyle || "";
+
+// Extract frontmatter for layout control
+const frontmatterVars = note?.raw?.frontmatter || {};
+
+// Check if layout (header/footer) should be hidden via frontmatter
+// Paying gardeners can set garden-layout: false to hide Canopy and Trail
+const gardenLayout = frontmatterVars['garden-layout'];
+const hideLayout = !!(gardenLayout === false || gardenLayout === 'false');
+
+// ============================================================================
+// END NOTE-SPECIFIC CSS STYLING
+// ============================================================================
+
+---
+
+{note && (
+<Earth
+  note={note}
+  subTitle={authorLink}
+  primaryTitle={isProfileNote ? "" : undefined}
+  secondaryTitle={isProfileNote ? "" : undefined}
+  href={isProfileNote ? "" : undefined}
+  showIcon={isProfileNote ? false : undefined}
+  hideMenu={true}
+  hideLogo={isProfileNote}
+  hideLayout={hideLayout}
+  theme={effectiveTheme}
+  inlineStyle={inlineStyle}
+  headExtras={headExtras}
+>
+  <!-- Header Actions (Share, Edit, Delete) - Only for database notes -->
+  <Fragment slot="header-actions" class="flex gap-half" style="align-items: center;">
+    <button
+      class="ghost smaller normal sm:hidden"
+      aria-label="Share"
+      title="Copy Link"
+      onclick={`navigator.clipboard.writeText('${note.raw.url?.share || window.location.href}'); window.dispatchEvent(new CustomEvent('toast', { detail: { message: 'Link copied to clipboard' } }));`}
+    >
+        Share
+    </button>
+
+    {
+      isOwner && (
+        <>
+          <button
+            class="ghost smaller normal sm:hidden"
+            aria-label="Edit"
+            title="Edit Note"
+            data-compass-view="::edit"
+          >Edit
+          </button>
+
+          <button
+            class="ghost smaller normal subtle sm:hidden"
+            aria-label="Delete"
+            title="Delete Note"
+            data-compass-view="::delete"
+          >Delete
+          </button>
+        </>
+      )
+    }
+  </Fragment>
+
+
+
+  <main class="rhythm prose mt-6 note">
+    <!-- Database Note Content (deferred) -->
+    <Forest noteMeta={note.raw} server:defer>
+      <div slot="fallback" class="content-loading"></div>
+    </Forest>
+  </main>
+
+
+
+
+
+    <div slot="footer-col-1">
+      <ForestMetadata noteMeta={note.raw} server:defer>
+        <div slot="fallback" class="metadata-skeleton">
+          <div class="skeleton-line"></div>
+        </div>
+      </ForestMetadata>
+    </div>
+
+
+
+
+
+
+
+    <!-- Right: Citations (Backlinks) - Only for database notes -->
+    <div slot="footer-col-2">
+      <ForestBacklinks noteMeta={note.raw} embedded={true} server:defer>
+        <div slot="fallback" class="backlinks-loading"></div>
+      </ForestBacklinks>
+    </div>
+
+
+
+
+
+    <!-- Related Notes (deferred) - Only for database notes -->
+    <div slot="footer-col-3">
+      <ForestRelated noteMeta={note.raw} server:defer>
+        <div slot="fallback" class="related-loading"></div>
+      </ForestRelated>
+    </div>
+
+
+
+
+
+
+
+</Earth>
+
+<style>
+  /* Loading placeholders */
+  .content-loading {
+    min-height: 2rem;
+    opacity: 0;
+  }
+
+
+  .note script + * {
+      margin-block-start: 0;
+    }
+
+  .metadata-skeleton {
+    padding: var(--space);
+    margin-bottom: var(--space-2);
+  }
+
+  .skeleton-line {
+    height: 1.2em;
+    width: 60%;
+    background: var(--surface-2);
+    border-radius: 4px;
+    opacity: 0.5;
+  }
+
+  .backlinks-loading,
+  .related-loading {
+    min-height: 100px;
+    opacity: 0;
+  }
+
+  /* Fade-in animations */
+  .note {
+    animation: fadeInContent var(--transition) forwards;
+  }
+
+  :global(.note-metadata) {
+    opacity: 0;
+    animation: fadeInMetadata var(--transition) 0.2s forwards;
+  }
+
+  :global(.related-notes) {
+    opacity: 0;
+    animation: fadeInRelated var(--transition) 0.3s forwards;
+  }
+
+  /* Swiss Grid Footer */
+  .swiss-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-2);
+    font-size: var(--scale-d1);
+  }
+
+  .meta-col {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space);
+  }
+
+  .meta-block .label {
+    font-size: var(--scale-d2);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    display: block;
+    margin-bottom: 0.2em;
+  }
+
+  .meta-block .value {
+    font-weight: 500;
+  }
+
+  /* Mobile: Stack */
+  @media (max-width: 768px) {
+    .swiss-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @keyframes fadeInContent {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes fadeInMetadata {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes fadeInRelated {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+</style>
+)}
+
+{!note && (
+  <div class="container mx-auto px-4 py-8 text-center">
+    <h1 class="text-2xl font-bold mb-4">Note Not Found</h1>
+    <p class="text-muted mb-6">The note you're looking for doesn't exist or has been composted.</p>
+    <a href="/" class="button primary">Return to Garden</a>
+  </div>
+)}

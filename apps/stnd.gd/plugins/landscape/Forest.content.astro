@@ -1,0 +1,100 @@
+---
+/**
+ * NoteContent Component - Server Island for Note Content Rendering
+ *
+ * Simple island that renders note content with metadata + R2 content loading.
+ */
+
+import { extractHeadings, shouldShowIndex } from "@stnd/md/utils";
+import ForestTOC from "./Forest.toc.svelte";
+
+export interface Props {
+  noteMeta: any; // Note metadata with ID
+}
+
+let { noteMeta } = Astro.props;
+
+if (!noteMeta) {
+  throw new Error("NoteContent: Note metadata is required");
+}
+
+// Simple static rendering - just get content and render
+let contentHtml = '<div class="error">Failed to render content</div>';
+let headings: any[] = [];
+let showIndex = false;
+
+try {
+  // Get garden and fetch note
+  // NOTE: Server Islands are invoked via a separate endpoint and may not have
+  // the Garden context available on `Astro.locals`. Try to use Note.load() when
+  // present, otherwise fall back to Action so islands render correctly.
+  const root = (Astro.locals as any)?.root;
+  let note: any = null;
+
+  if (root) {
+    // Prefer direct Note.load() when root is available (faster, full API)
+    const { Note } = await import("@garden/Note");
+    note = await Note.load(root, noteMeta.nano_id);
+  } else {
+    // Fallback: Use Astro Action instead of raw API call
+    const { actions } = await import("astro:actions");
+    const identifier =
+      noteMeta?.nano_id ||
+      noteMeta?.slug ||
+      (noteMeta?.raw && noteMeta.raw.slug);
+    if (!identifier) {
+      throw new Error("NoteContent: Missing identifier for note");
+    }
+
+    const result = await actions.getNote({
+      slug: String(identifier),
+      includeHtml: true,
+    });
+
+    if (!result.data) {
+      throw new Error(`Note not found: ${String(identifier)}`);
+    }
+
+    const noteData = result.data;
+    // Create a minimal note-like object from action response
+    note = {
+      raw: noteData,
+      render: async () => ({ html: noteData.html ?? "" }),
+      getVitality: noteData.vitality
+        ? async () => noteData.vitality
+        : undefined,
+    };
+  }
+
+  if (!note) {
+    throw new Error(`Note not found: ${noteMeta.nano_id || noteMeta.slug}`);
+  }
+
+  // Render note (includes R2 content loading where available)
+  const rendered = await note.render({ root });
+  contentHtml = rendered?.html || contentHtml;
+
+  // Extract headings for table of contents
+  let frontmatter = {};
+
+  if (contentHtml) {
+    const result = await extractHeadings(contentHtml);
+    headings = result.headings;
+    // contentHtml = result.html; // Optional: use the HTML with IDs injected
+    showIndex = shouldShowIndex(headings);
+  }
+} catch (err) {
+  console.error("NoteContent: Failed to render note", err);
+  contentHtml =
+    '<div class="badge mx-auto outline error">Failed to render this note</div>';
+}
+---
+
+<!-- Table of Contents (if applicable) -->{
+  showIndex && headings.length > 0 && (
+    <ForestTOC headings={headings} client:only="svelte" />
+  )
+}
+
+<!-- Main Content -->
+<Fragment set:html={contentHtml} />

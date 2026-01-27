@@ -1,0 +1,26 @@
+# Email Worker Configuration (wrangler.toml)
+# This is a separate worker for handling inbound emails
+# Deploy separately: wrangler deploy workers/api/email-worker.js
+
+name = "standard-garden-email"
+main = "api/email-worker.js"
+compatibility_date = "2025-12-09"
+compatibility_flags = ["nodejs_compat"]
+
+# D1 Database binding
+[[d1_databases]]
+binding = "DB"
+database_name = "standard-garden"
+database_id = "6b0ec561-cb26-4580-9078-5bf1fc22b02c"
+
+# R2 Bucket binding
+[[r2_buckets]]
+binding = "GARDEN_BUCKET"
+bucket_name = "standard-garden-content"
+
+# Email routing configuration
+# Note: Email routing is configured in Cloudflare Dashboard:
+# 1. Go to Email > Email Routing
+# 2. Add domain: notes.standard.garden
+# 3. Set destination to this worker
+# 4. Enable catch-all routing

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KaTeX Test - Standard Garden</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            max-width: 800px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+            line-height: 1.6;
+        }
+        h1 {
+            color: #2c3e50;
+        }
+        .test-case {
+            margin: 2rem 0;
+            padding: 1.5rem;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            background: #f9fafb;
+        }
+        .test-case h2 {
+            margin-top: 0;
+            color: #3b82f6;
+            font-size: 1.25rem;
+        }
+        .note {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 4px;
+            margin-top: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <h1>🧪 KaTeX Plugin Test</h1>
+    <p>This page tests the KaTeX initialization script. All math expressions should render properly.</p>
+
+    <div class="note">
+        <div class="test-case">
+            <h2>Test 1: Inline Math</h2>
+            <p>The famous equation $E = mc^2$ demonstrates mass-energy equivalence.</p>
+            <p>The Pythagorean theorem: $a^2 + b^2 = c^2$</p>
+        </div>
+
+        <div class="test-case">
+            <h2>Test 2: Display Math (Block)</h2>
+            <p>The quadratic formula:</p>
+            $$
+            x = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a}
+            $$
+        </div>
+
+        <div class="test-case">
+            <h2>Test 3: LaTeX Delimiters</h2>
+            <p>Inline with LaTeX syntax: \(E = mc^2\)</p>
+            <p>Block with LaTeX syntax:</p>
+            \[
+            \int_0^\infty e^{-x^2} dx = \frac{\sqrt{\pi}}{2}
+            \]
+        </div>
+
+        <div class="test-case">
+            <h2>Test 4: Complex Math</h2>
+            <p>Maxwell's equations:</p>
+            $$
+            \begin{aligned}
+            \nabla \cdot \mathbf{E} &= \frac{\rho}{\epsilon_0} \\
+            \nabla \cdot \mathbf{B} &= 0 \\
+            \nabla \times \mathbf{E} &= -\frac{\partial \mathbf{B}}{\partial t} \\
+            \nabla \times \mathbf{B} &= \mu_0\mathbf{J} + \mu_0\epsilon_0\frac{\partial \mathbf{E}}{\partial t}
+            \end{aligned}
+            $$
+        </div>
+
+        <div class="test-case">
+            <h2>Test 5: Fractions and Symbols</h2>
+            <p>Simple fraction: $\frac{1}{2}$</p>
+            <p>Sum notation: $\sum_{i=1}^{n} i = \frac{n(n+1)}{2}$</p>
+            <p>Greek letters: $\alpha, \beta, \gamma, \Delta, \Omega$</p>
+        </div>
+    </div>
+
+    <div id="status" style="margin-top: 2rem; padding: 1rem; background: #eff6ff; border-radius: 4px;">
+        <strong>Status:</strong> <span id="status-text">Loading KaTeX...</span>
+    </div>
+
+    <!-- KaTeX Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" defer></script>
+    <script src="/plugins/katex-init.js" defer></script>
+
+    <!-- Status Checker -->
+    <script>
+        window.addEventListener('load', function() {
+            setTimeout(function() {
+                const statusEl = document.getElementById('status-text');
+                const mathElements = document.querySelectorAll('.katex');
+                
+                if (mathElements.length > 0) {
+                    statusEl.textContent = '✅ Success! Rendered ' + mathElements.length + ' math elements.';
+                    statusEl.parentElement.style.background = '#dcfce7';
+                } else {
+                    statusEl.textContent = '❌ Failed - No math elements rendered. Check console for errors.';
+                    statusEl.parentElement.style.background = '#fee2e2';
+                }
+            }, 2000);
+        });
+    </script>
+</body>
+</html>

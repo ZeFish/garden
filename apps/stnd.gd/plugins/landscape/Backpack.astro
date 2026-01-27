@@ -1,0 +1,38 @@
+---
+/**
+ * Backpack.astro - Persistent system layer and bootloader
+ *
+ * Renders interactive islands that persist across navigation:
+ * - Toast, Compass
+ *
+ * Gets all context from Astro.locals (no props needed).
+ */
+import StandardPlugin from "@stnd/compo/StandardPlugin";
+import Toast from "@stnd/compo/Toast";
+import Compass from "@compass/Compass.svelte";
+
+const { root } = Astro.locals;
+const uiLang = root?.visitor?.raw?.preferences?.uiLanguage || "en";
+---
+
+<!-- SYSTEM LAYER (Persists across navigation) -->
+<div id="standard-os" transition:persist="standard-os">
+  <Toast />
+  <Compass client:load uiLang={uiLang} />
+
+  <!-- BACKPACK ZONE: Global System Plugins (e.g. DropZone, AudioPlayer) -->
+  <StandardPlugin zone="backpack" hydrated={true} />
+</div>
+
+<!-- THE BOOTLOADER -->
+<script>
+  import { boot, afterNavigation } from "../../src/client/boot.js";
+
+  // Run on initial load
+  boot();
+
+  // Re-run necessary logic on navigation
+  document.addEventListener("astro:after-swap", () => {
+    afterNavigation();
+  });
+</script>

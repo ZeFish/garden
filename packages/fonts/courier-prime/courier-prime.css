@@ -1,8 +1,8 @@
-/* Courier Prime Font */
+/* Courier Prime */
 
 @font-face {
     font-family: "Courier Prime";
-    src: url("./fonts/courier-prime-regular.ttf") format("truetype");
+    src: url("./fonts/CourierPrime.woff2") format("woff2");
     font-weight: 400;
     font-style: normal;
     font-display: swap;
@@ -10,7 +10,7 @@
 
 @font-face {
     font-family: "Courier Prime";
-    src: url("./fonts/courier-prime-italic.ttf") format("truetype");
+    src: url("./fonts/CourierPrime-Italic.woff2") format("woff2");
     font-weight: 400;
     font-style: italic;
     font-display: swap;
@@ -18,7 +18,23 @@
 
 @font-face {
     font-family: "Courier Prime";
-    src: url("./fonts/courier-prime-700.ttf") format("truetype");
+    src: url("./fonts/CourierPrime-Medium.woff2") format("woff2");
+    font-weight: 500;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Courier Prime";
+    src: url("./fonts/CourierPrime-SemiBold.woff2") format("woff2");
+    font-weight: 600;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Courier Prime";
+    src: url("./fonts/CourierPrime-Bold.woff2") format("woff2");
     font-weight: 700;
     font-style: normal;
     font-display: swap;
@@ -26,7 +42,59 @@
 
 @font-face {
     font-family: "Courier Prime";
-    src: url("./fonts/courier-prime-700italic.ttf") format("truetype");
+    src: url("./fonts/CourierPrime-BoldItalic.woff2") format("woff2");
+    font-weight: 700;
+    font-style: italic;
+    font-display: swap;
+}
+
+/* Courier Prime Code */
+
+@font-face {
+    font-family: "Courier Prime Code";
+    src: url("./fonts/CourierPrimeCode-Regular.woff2") format("woff2");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Courier Prime Code";
+    src: url("./fonts/CourierPrimeCode-Italic.woff2") format("woff2");
+    font-weight: 400;
+    font-style: italic;
+    font-display: swap;
+}
+
+/* Courier Prime Sans */
+
+@font-face {
+    font-family: "Courier Prime Sans";
+    src: url("./fonts/CourierPrimeSans-Regular.woff2") format("woff2");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Courier Prime Sans";
+    src: url("./fonts/CourierPrimeSans-Italic.woff2") format("woff2");
+    font-weight: 400;
+    font-style: italic;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Courier Prime Sans";
+    src: url("./fonts/CourierPrimeSans-Bold.woff2") format("woff2");
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Courier Prime Sans";
+    src: url("./fonts/CourierPrimeSans-BoldItalic.woff2") format("woff2");
     font-weight: 700;
     font-style: italic;
     font-display: swap;

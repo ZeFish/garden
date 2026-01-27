@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mermaid Plugin Test</title>
+    <style>
+      :root {
+        --color-accent: #3b82f6;
+        --color-foreground: #1a1a1a;
+        --color-background: #ffffff;
+        --border: #e5e7eb;
+        --wash: #6b7280;
+      }
+
+      body {
+        font-family:
+          system-ui,
+          -apple-system,
+          sans-serif;
+        max-width: 800px;
+        margin: 2rem auto;
+        padding: 0 1rem;
+        background: var(--color-background);
+        color: var(--color-foreground);
+      }
+
+      h1 {
+        color: var(--color-foreground);
+        border-bottom: 2px solid var(--color-border);
+        padding-bottom: 0.5rem;
+      }
+
+      pre {
+        background: #f5f5f5;
+        padding: 1rem;
+        border-radius: 0.25rem;
+        overflow-x: auto;
+      }
+
+      code {
+        font-family: "Monaco", "Courier New", monospace;
+      }
+
+      .mermaid-diagram {
+        margin: 2rem 0;
+        padding: 1rem;
+        border: 1px solid var(--color-border);
+        border-radius: 0.25rem;
+        background: var(--color-background);
+      }
+
+      .status {
+        padding: 1rem;
+        margin: 1rem 0;
+        border-radius: 0.25rem;
+        background: #f0f9ff;
+        border-left: 4px solid var(--color-accent);
+      }
+    </style>
+  </head>
+  <body>
+    <h1>🧪 Mermaid Plugin Test</h1>
+
+    <div class="status">
+      <strong>Test Status:</strong> <span id="status">Initializing...</span>
+    </div>
+
+    <h2>Test Diagram 1: Simple Flowchart</h2>
+    <pre><code class="language-mermaid">graph TD
+    A[Start] --> B{Is it working?}
+    B -->|Yes| C[Success!]
+    B -->|No| D[Debug]
+    D --> B
+    C --> E[End]</code></pre>
+
+    <h2>Test Diagram 2: Sequence Diagram</h2>
+    <pre><code class="language-mermaid">sequenceDiagram
+    participant User
+    participant Browser
+    participant Server
+
+    User->>Browser: Visit page
+    Browser->>Server: Request note
+    Server->>Browser: Send HTML + plugins
+    Browser->>User: Render diagram</code></pre>
+
+    <h2>Test Diagram 3: State Diagram</h2>
+    <pre><code class="language-mermaid">stateDiagram-v2
+    [*] --> Idle
+    Idle --> Active: Plugin detected
+    Active --> Rendering: Script loaded
+    Rendering --> Complete
+    Complete --> [*]</code></pre>
+
+    <script>
+      // Update status
+      setTimeout(() => {
+        const status = document.getElementById("status");
+        const diagrams = document.querySelectorAll(".mermaid-diagram");
+        if (diagrams.length > 0) {
+          status.textContent = `✅ Success! ${diagrams.length} diagram(s) rendered`;
+          status.parentElement.style.background = "#f0fdf4";
+          status.parentElement.style.borderColor = "#22c55e";
+        } else {
+          const errors = document.querySelectorAll(".mermaid-error");
+          if (errors.length > 0) {
+            status.textContent = `❌ Error: Diagrams failed to render`;
+            status.parentElement.style.background = "#fef2f2";
+            status.parentElement.style.borderColor = "#ef4444";
+          } else {
+            status.textContent = "⏳ Waiting for Mermaid initialization...";
+          }
+        }
+      }, 3000);
+    </script>
+
+    <!-- Load Mermaid library and initialization script -->
+    <!-- These mirror the plugin's scripts array in visual-mermaid/index.js -->
+    <script
+      src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"
+      defer
+    ></script>
+    <script src="/plugins/mermaid-init.js" defer></script>
+  </body>
+</html>
