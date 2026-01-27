@@ -7,13 +7,8 @@
     ".": "./loader.js",
     "./loader.js": "./loader.js",
     "./virtual.js": "./virtual.js",
-    "./robots": "./robots/index.js",
-    "./headers": "./headers/index.js",
-    "./manifest": "./manifest/index.js",
-    "./sitemap": "./sitemap/index.js",
-    "./design": "./design/index.js",
-    "./content": "./content/index.js",
-    "./*": "./*"
+    "./*": "./*/index.js",
+    "./*/*": "./*/*"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.0",
