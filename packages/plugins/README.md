@@ -168,7 +168,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
   - Explicit specifiers: `"@vendor/some-plugin"` or `"./local/plugin.js"`.
 - Routes, styles, scripts, head, middleware are injected per manifest.
 - Integrations are forwarded to Astro via `updateConfig`.
-- UI extensions are exposed via `virtual:standard/ui`.
+- UI/Component extensions are exposed via `virtual:standard/components`.
 - Client payload strips routes/styles/scripts/head/middleware/integrations/extensions; keeps `__importPath` for server use.
 
 ## Core Plugins (shipped)

@@ -44,7 +44,7 @@ export default {
 ### Modules Virtuels :
 - `virtual:standard/config` : Accès à la configuration finale fusionnée.
 - `virtual:standard/plugins` : Liste de tous les plugins chargés (métadonnées + modules).
-- `virtual:standard/ui` : Accès aux points d'extension UI pour injection dynamique.
+- `virtual:standard/components` : Accès aux points d'extension UI pour injection dynamique.
 - `virtual:standard/middleware` : Liste ordonnée des middlewares injectés.
 
 ---

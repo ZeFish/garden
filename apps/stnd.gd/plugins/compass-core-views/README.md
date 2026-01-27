@@ -17,7 +17,7 @@ This spore packages the built-in Compass views as first-class extensions under t
 ## How it works
 - Declares `extensions.compass:view` entries in `compass-core-views.spore.js`.
 - Each entry maps a trigger, metadata (title, desc, icon, size, context/roles), and a component path.
-- Core Compass loads all `compass:view` extensions via `virtual:standard/ui` and registers them at startup.
+- Core Compass loads all `compass:view` extensions via `virtual:standard/components` and registers them at startup.
 
 ## Why
 - Keeps core thin; views are removable without touching Compass internals.

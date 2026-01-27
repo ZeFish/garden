@@ -18,7 +18,7 @@ import Log from "@stnd/log";
  * Default glob patterns for plugin discovery
  * Looks for .plugin.{ts,js} files in src/plugins
  */
-const DEFAULT_PLUGIN_PATTERNS = ["src/plugins/**/*.plugin.{ts,js}"];
+const DEFAULT_PLUGIN_PATTERNS = ["./plugins/**/*.plugin.{ts,js}"];
 
 export function buildPluginPatterns(config) {
   const folders = Array.isArray(config?.pluginFolder)
@@ -68,7 +68,7 @@ export function discoverPluginFiles(appRoot, patterns) {
  * @param {Object} params.finalConfig - Final merged configuration
  * @param {Function} params.injectRoute - Astro's route injection function
  * @param {Function} params.injectScript - Astro's script injection function
- * @returns {Promise<{runtimeModules: Array, uiExtensions: Object, middlewareExtensions: Array}>} Loaded plugins data
+ * @returns {Promise<{runtimeModules: Array, componentExtensions: Object, middlewareExtensions: Array}>} Loaded plugins data
  */
 export async function loadPlugins({
   config,
@@ -250,16 +250,18 @@ export async function loadPlugins({
   }
 
   // 3. Process Sorted Plugins
-  log.info(`Contains (${sortedIds.length} plugins)`);
-  log.debug(`Graph Order: ${sortedIds.join(" -> ")}`);
+  //log.info(`Contains (${sortedIds.length} plugins)`);
+  //log.debug(`Graph Order: ${sortedIds.join(" -> ")}`);
 
   const runtimeModules = [];
   const aliasExtensions = {}; // alias -> absolutePath
-  const uiExtensions = {}; // zone -> array of { pluginId, component, meta }
+  const componentExtensions = {}; // zone -> array of { pluginId, component, meta }
   const middlewareExtensions = []; // array of { pluginId, order, entrypoint }
   const integrationExtensions = []; // array of { pluginId, integration }
   const actionsExtensions = []; // array of { pluginId, entrypoint }
   const lifecycleExtensions = []; // array of { pluginId, hook, entrypoint }
+  const styleExtensions = []; // array of unresolved or absolute paths
+  const scriptExtensions = []; // array of scripts to inject
 
   for (const pluginId of sortedIds) {
     const pathStr = idToPath.get(pluginId);
@@ -283,14 +285,18 @@ export async function loadPlugins({
       .filter(Boolean)
       .join(", ");
 
+    const desc = def.description?.trim();
     log.success(
-      `[${def.name}]${stats ? `\x1b[0m (${stats})` : ""}\x1b[90m ${def.description}\x1b[0m`,
+      `\x1b[0m[${def.name}]${desc ? `\x1b[90m :: ${desc}` : ""}\x1b[0m`,
     );
 
     // A. ROUTES
     if (def.routes) {
       def.routes.forEach((route) => {
         const entrypoint = path.resolve(pluginDir, route.entrypoint);
+        log.debug(
+          `    └─ Route: ${route.path} -> ${path.basename(entrypoint)}`,
+        );
         injectRoute({ pattern: route.path, entrypoint });
       });
     }
@@ -299,16 +305,12 @@ export async function loadPlugins({
     if (def.styles) {
       def.styles.forEach((style) => {
         if (style.startsWith("@")) {
-          injectScript("page-ssr", `import "${style}";`);
+          log.debug(`    └─ Injecting style (pkg): ${style}`);
+          styleExtensions.push(style);
         } else {
           const absolutePath = path.resolve(pluginDir, style);
-          const relativePath = path
-            .relative(appRoot, absolutePath)
-            .split(path.sep)
-            .join("/");
-          const importPath = `/${relativePath}`;
-          log.debug(`  └─ Injecting style: ${path.basename(importPath)}`);
-          injectScript("page-ssr", `import "${importPath}";`);
+          log.debug(`    └─ Injecting style: ${path.basename(absolutePath)}`);
+          styleExtensions.push(absolutePath);
         }
       });
     }
@@ -317,23 +319,29 @@ export async function loadPlugins({
     if (def.scripts) {
       def.scripts.forEach((script) => {
         if (script.startsWith("@")) {
-          injectScript("page", `import "${script}";`);
+          log.debug(`    └─ Script (pkg): ${script}`);
+          scriptExtensions.push(script);
         } else {
           const scriptPath = path.resolve(pluginDir, script);
-          injectScript("page", `import "${scriptPath}";`);
+          log.debug(`    └─ Script: ${path.basename(scriptPath)}`);
+          scriptExtensions.push(scriptPath);
         }
       });
     }
 
     // D. HEAD (collected for manual injection via layout/meta)
     if (def.head) {
-      log.debug(`  └─ Head extensions found (${def.head.length})`);
+      def.head.forEach((h) => {
+        const val = typeof h === "string" ? h : "inline script";
+        log.debug(`    └─ Head: ${val}`);
+      });
     }
 
     // F. MIDDLEWARE
     if (def.middleware) {
       def.middleware.forEach((entry) => {
         if (typeof entry === "string") {
+          log.debug(`    └─ Middleware: ${entry} (order: 0)`);
           middlewareExtensions.push({
             pluginId: def.id,
             order: 0,
@@ -343,9 +351,11 @@ export async function loadPlugins({
         }
         if (!entry || typeof entry !== "object") return;
         const entrypoint = path.resolve(pluginDir, entry.entrypoint);
+        const order = typeof entry.order === "number" ? entry.order : 0;
+        log.debug(`    └─ Middleware: ${entry.entrypoint} (order: ${order})`);
         middlewareExtensions.push({
           pluginId: def.id,
-          order: typeof entry.order === "number" ? entry.order : 0,
+          order,
           entrypoint,
         });
       });
@@ -355,6 +365,7 @@ export async function loadPlugins({
     if (Array.isArray(def.integrations)) {
       def.integrations.forEach((integration) => {
         if (integration) {
+          log.debug(`    └─ Integration: ${integration.name || "unnamed"}`);
           integrationExtensions.push({
             pluginId: def.id,
             integration,
@@ -368,10 +379,11 @@ export async function loadPlugins({
     if (uiPlugs) {
       Object.entries(uiPlugs).forEach(([zone, entries]) => {
         if (!Array.isArray(entries)) return;
-        if (!uiExtensions[zone]) uiExtensions[zone] = [];
+        if (!componentExtensions[zone]) componentExtensions[zone] = [];
         entries.forEach((entry) => {
           if (typeof entry === "string") {
-            uiExtensions[zone].push({
+            log.debug(`    └─ Component [${zone}]: ${entry}`);
+            componentExtensions[zone].push({
               pluginId: def.id,
               component: path.resolve(pluginDir, entry),
               meta: {},
@@ -384,7 +396,9 @@ export async function loadPlugins({
               ? path.resolve(pluginDir, entry.action)
               : null;
             if (componentPath || actionPath) {
-              uiExtensions[zone].push({
+              const name = entry.component || entry.action;
+              log.debug(`    └─ Component [${zone}]: ${name}`);
+              componentExtensions[zone].push({
                 pluginId: def.id,
                 component: componentPath,
                 action: actionPath,
@@ -400,6 +414,7 @@ export async function loadPlugins({
     // I. ACTIONS
     if (def.actions) {
       if (typeof def.actions === "string") {
+        log.debug(`    └─ Actions: ${def.actions}`);
         const entrypoint = path.resolve(pluginDir, def.actions);
         actionsExtensions.push({
           pluginId: def.id,
@@ -412,6 +427,7 @@ export async function loadPlugins({
     if (def.hooks) {
       Object.entries(def.hooks).forEach(([hookName, handler]) => {
         if (typeof handler === "string") {
+          log.debug(`    └─ Hook [${hookName}]: ${handler}`);
           lifecycleExtensions.push({
             pluginId: def.id,
             hook: hookName,
@@ -431,7 +447,7 @@ export async function loadPlugins({
           } else {
             aliasExtensions[alias] = target;
           }
-          log.debug(`  └─ Alias: ${alias} → ${aliasExtensions[alias]}`);
+          log.debug(`    └─ Alias: ${alias} → ${aliasExtensions[alias]}`);
         }
       });
     }
@@ -465,10 +481,12 @@ export async function loadPlugins({
   return {
     runtimeModules,
     aliasExtensions,
-    uiExtensions,
+    componentExtensions,
     middlewareExtensions,
     integrationExtensions,
     actionsExtensions,
     lifecycleExtensions,
+    styleExtensions,
+    scriptExtensions,
   };
 }

@@ -6,7 +6,7 @@
      * This solves the Astro "NoMatchingImport" issue with dynamic hydration
      * by providing a statically analyzable entry point for Astro.
      */
-    import { extensions } from "virtual:standard/ui";
+    import { extensions } from "virtual:standard/components";
 
     let { zone, props = {} } = $props();
 

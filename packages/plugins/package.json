@@ -7,7 +7,7 @@
     ".": "./loader.js",
     "./loader.js": "./loader.js",
     "./virtual.js": "./virtual.js",
-    "./*": "./*/index.js",
+    "./*": "./*/index.plugin.js",
     "./*/*": "./*/*"
   },
   "dependencies": {

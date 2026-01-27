@@ -25,83 +25,74 @@ importers:
   apps/ade:
     dependencies:
       '@astrojs/cloudflare':
-        specifier: 13.0.0-beta.0
-        version: 13.0.0-beta.0(@types/node@25.0.10)(astro@6.0.0-beta.1(@types/node@25.0.10)(jiti@2.6.1)(rollup@4.56.0)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(typescript@5.9.3)(yaml@2.8.2))(jiti@2.6.1)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(workerd@1.20260120.0)(wrangler@4.60.0(@cloudflare/workers-types@4.20260123.0))(yaml@2.8.2)
+        specifier: ^13.0.0-beta.0
+        version: 13.0.0-beta.0(@types/node@25.0.10)(astro@6.0.0-beta.1(@types/node@25.0.10)(jiti@2.6.1)(rollup@4.56.0)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(typescript@5.9.3)(yaml@2.8.2))(jiti@2.6.1)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(workerd@1.20260124.0)(wrangler@4.61.0)(yaml@2.8.2)
       '@astrojs/mdx':
         specifier: ^4.3.13
         version: 4.3.13(astro@6.0.0-beta.1(@types/node@25.0.10)(jiti@2.6.1)(rollup@4.56.0)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(typescript@5.9.3)(yaml@2.8.2))
       '@astrojs/svelte':
-        specifier: ^7.2.5
-        version: 7.2.5(@types/node@25.0.10)(astro@6.0.0-beta.1(@types/node@25.0.10)(jiti@2.6.1)(rollup@4.56.0)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(typescript@5.9.3)(yaml@2.8.2))(jiti@2.6.1)(sass-embedded@1.97.3)(sass@1.97.3)(svelte@5.48.0)(terser@5.46.0)(typescript@5.9.3)(yaml@2.8.2)
+        specifier: ^8.0.0-beta.0
+        version: 8.0.0-beta.0(@types/node@25.0.10)(astro@6.0.0-beta.1(@types/node@25.0.10)(jiti@2.6.1)(rollup@4.56.0)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(typescript@5.9.3)(yaml@2.8.2))(jiti@2.6.1)(sass-embedded@1.97.3)(sass@1.97.3)(svelte@5.48.4)(terser@5.46.0)(typescript@5.9.3)(yaml@2.8.2)
       '@iconoir/vue':
         specifier: ^7.11.0
         version: 7.11.0(vue@3.5.27(typescript@5.9.3))
       '@lucide/astro':
-        specifier: ^0.562.0
-        version: 0.562.0(astro@6.0.0-beta.1(@types/node@25.0.10)(jiti@2.6.1)(rollup@4.56.0)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(typescript@5.9.3)(yaml@2.8.2))
+        specifier: ^0.563.0
+        version: 0.563.0(astro@6.0.0-beta.1(@types/node@25.0.10)(jiti@2.6.1)(rollup@4.56.0)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(typescript@5.9.3)(yaml@2.8.2))
       '@stnd/ai':
-        specifier: link:../../../Library/pnpm/global/5/node_modules/@stnd/ai
-        version: link:../../../Library/pnpm/global/5/node_modules/@stnd/ai
+        specifier: workspace:*
+        version: link:../../packages/ai
       '@stnd/astro':
-        specifier: link:../../../Library/pnpm/global/5/node_modules/@stnd/astro
-        version: link:../../../Library/pnpm/global/5/node_modules/@stnd/astro
+        specifier: workspace:*
+        version: link:../../packages/astro
       '@stnd/client':
-        specifier: link:../../../Library/pnpm/global/5/node_modules/@stnd/client
-        version: link:../../../Library/pnpm/global/5/node_modules/@stnd/client
+        specifier: workspace:*
+        version: link:../../packages/client
       '@stnd/cloudflare':
-        specifier: link:../../../Library/pnpm/global/5/node_modules/@stnd/cloudflare
-        version: link:../../../Library/pnpm/global/5/node_modules/@stnd/cloudflare
+        specifier: workspace:*
+        version: link:../../packages/cloudflare
       '@stnd/compo':
-        specifier: link:../../../Library/pnpm/global/5/node_modules/@stnd/compo
-        version: link:../../../Library/pnpm/global/5/node_modules/@stnd/compo
+        specifier: workspace:*
+        version: link:../../packages/compo
       '@stnd/design':
-        specifier: link:../../../Library/pnpm/global/5/node_modules/@stnd/design
-        version: link:../../../Library/pnpm/global/5/node_modules/@stnd/design
+        specifier: workspace:*
+        version: link:../../packages/design
       '@stnd/fonts':
-        specifier: link:../../../Library/pnpm/global/5/node_modules/@stnd/fonts
-        version: link:../../../Library/pnpm/global/5/node_modules/@stnd/fonts
+        specifier: workspace:*
+        version: link:../../packages/fonts
       '@stnd/lab':
-        specifier: link:../../../Library/pnpm/global/5/node_modules/@stnd/lab
-        version: link:../../../Library/pnpm/global/5/node_modules/@stnd/lab
+        specifier: workspace:*
+        version: link:../../packages/lab
       '@stnd/layout':
-        specifier: link:../../../Library/pnpm/global/5/node_modules/@stnd/layout
-        version: link:../../../Library/pnpm/global/5/node_modules/@stnd/layout
+        specifier: workspace:*
+        version: link:../../packages/layout
       '@stnd/log':
-        specifier: link:../../../Library/pnpm/global/5/node_modules/@stnd/log
-        version: link:../../../Library/pnpm/global/5/node_modules/@stnd/log
+        specifier: workspace:*
+        version: link:../../packages/log
       '@stnd/md':
-        specifier: link:../../../Library/pnpm/global/5/node_modules/@stnd/md
-        version: link:../../../Library/pnpm/global/5/node_modules/@stnd/md
+        specifier: workspace:*
+        version: link:../../packages/md
       '@stnd/plugins':
-        specifier: link:../../../Library/pnpm/global/5/node_modules/@stnd/plugins
-        version: link:../../../Library/pnpm/global/5/node_modules/@stnd/plugins
+        specifier: workspace:*
+        version: link:../../packages/plugins
       '@stnd/themes':
-        specifier: link:../../../Library/pnpm/global/5/node_modules/@stnd/themes
-        version: link:../../../Library/pnpm/global/5/node_modules/@stnd/themes
+        specifier: workspace:*
+        version: link:../../packages/themes
       '@stnd/utils':
-        specifier: link:../../../Library/pnpm/global/5/node_modules/@stnd/utils
-        version: link:../../../Library/pnpm/global/5/node_modules/@stnd/utils
+        specifier: workspace:*
+        version: link:../../packages/utils
       astro:
         specifier: 6.0.0-beta.1
         version: 6.0.0-beta.1(@types/node@25.0.10)(jiti@2.6.1)(rollup@4.56.0)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(typescript@5.9.3)(yaml@2.8.2)
       clean-css:
         specifier: ^5.3.3
         version: 5.3.3
-      instrument-sans:
-        specifier: link:@stnd/fonts/instrument-sans
-        version: link:@stnd/fonts/instrument-sans
-      inter:
-        specifier: link:../../../Library/pnpm/global/5/node_modules/@stnd/fonts/inter
-        version: link:../../../Library/pnpm/global/5/node_modules/@stnd/fonts/inter
-      kalice:
-        specifier: link:../../../Library/pnpm/global/5/node_modules/@stnd/fonts/kalice
-        version: link:../../../Library/pnpm/global/5/node_modules/@stnd/fonts/kalice
       notion:
         specifier: ^0.0.1
         version: 0.0.1
       svelte:
-        specifier: ^5.47.1
-        version: 5.48.0
+        specifier: ^5.48.4
+        version: 5.48.4
       terser:
         specifier: ^5.46.0
         version: 5.46.0
@@ -116,10 +107,10 @@ importers:
         specifier: ^3.1.2
         version: 3.1.2
       '@notionhq/client':
-        specifier: ^5.7.0
+        specifier: ^5.8.0
         version: 5.8.0
       '@playwright/test':
-        specifier: ^1.57.0
+        specifier: ^1.58.0
         version: 1.58.0
       '@testing-library/dom':
         specifier: ^10.4.1
@@ -131,7 +122,7 @@ importers:
         specifier: ^17.2.3
         version: 17.2.3
       happy-dom:
-        specifier: ^20.3.4
+        specifier: ^20.3.9
         version: 20.3.9
       js-yaml:
         specifier: ^4.1.1
@@ -146,20 +137,20 @@ importers:
         specifier: ^2.0.7
         version: 2.0.7
       sass:
-        specifier: ^1.97.2
+        specifier: ^1.97.3
         version: 1.97.3
       typescript:
         specifier: ^5.9.3
         version: 5.9.3
       vite:
-        specifier: ^6.4.1
-        version: 6.4.1(@types/node@25.0.10)(jiti@2.6.1)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(yaml@2.8.2)
+        specifier: ^7.3.1
+        version: 7.3.1(@types/node@25.0.10)(jiti@2.6.1)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(yaml@2.8.2)
       vitest:
-        specifier: ^4.0.17
+        specifier: ^4.0.18
         version: 4.0.18(@types/node@25.0.10)(@vitest/ui@4.0.18)(happy-dom@20.3.9)(jiti@2.6.1)(jsdom@27.4.0)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(yaml@2.8.2)
       wrangler:
-        specifier: ^4.59.3
-        version: 4.60.0(@cloudflare/workers-types@4.20260123.0)
+        specifier: ^4.61.0
+        version: 4.61.0
 
   apps/portfolio:
     dependencies:
@@ -669,7 +660,7 @@ importers:
     dependencies:
       '@iconify/svelte':
         specifier: ^5.1.0
-        version: 5.2.1(svelte@5.48.0)
+        version: 5.2.1(svelte@5.48.4)
       '@stnd/log':
         specifier: workspace:*
         version: link:../log
@@ -927,14 +918,6 @@ packages:
       svelte: ^5.1.16
       typescript: ^5.3.3
 
-  '@astrojs/svelte@7.2.5':
-    resolution: {integrity: sha512-Tl5aF/dYbzzd7sLpxMBX6pRz3yJ1B4pilt9G3GJbj0I0/doJHIEmerNQsnlxX0/InNKUhMXXN8wyyet9VhA+Zw==}
-    engines: {node: 18.20.8 || ^20.3.0 || >=22.0.0}
-    peerDependencies:
-      astro: ^5.0.0
-      svelte: ^5.1.16
-      typescript: ^5.3.3
-
   '@astrojs/svelte@8.0.0-beta.0':
     resolution: {integrity: sha512-/kLnrcOa8Y8sUa12eJ55dcAFiMdiu+COD1RvCRDbYJCQ0BjTtxUrxuxeT0hG10y2IuPXgKLGpZ2TZ6yQEiSssw==}
     engines: {node: ^20.19.5 || >=22.12.0}
@@ -1065,8 +1048,20 @@ packages:
     cpu: [x64]
     os: [darwin]
 
+  '@cloudflare/workerd-darwin-64@1.20260124.0':
+    resolution: {integrity: sha512-VuqscLhiiVIf7t/dcfkjtT0LKJH+a06KUFwFTHgdTcqyLbFZ44u1SLpOONu5fyva4A9MdaKh9a+Z/tBC1d76nw==}
+    engines: {node: '>=16'}
+    cpu: [x64]
+    os: [darwin]
+
   '@cloudflare/workerd-darwin-arm64@1.20260120.0':
     resolution: {integrity: sha512-1Md2tCRhZjwajsZNOiBeOVGiS3zbpLPzUDjHr4+XGTXWOA6FzzwScJwQZLa0Doc28Cp4Nr1n7xGL0Dwiz1XuOA==}
+    engines: {node: '>=16'}
+    cpu: [arm64]
+    os: [darwin]
+
+  '@cloudflare/workerd-darwin-arm64@1.20260124.0':
+    resolution: {integrity: sha512-PfnjoFooPgRKFUIZcEP9irnn5Y7OgXinjM+IMlKTdEyLWjMblLsbsqAgydf75+ii0715xAeUlWQjZrWdyOZjMw==}
     engines: {node: '>=16'}
     cpu: [arm64]
     os: [darwin]
@@ -1077,14 +1072,32 @@ packages:
     cpu: [x64]
     os: [linux]
 
+  '@cloudflare/workerd-linux-64@1.20260124.0':
+    resolution: {integrity: sha512-KSkZl4kwcWeFXI7qsaLlMnKwjgdZwI0OEARjyZpiHCxJCqAqla9XxQKNDscL2Z3qUflIo30i+uteGbFrhzuVGQ==}
+    engines: {node: '>=16'}
+    cpu: [x64]
+    os: [linux]
+
   '@cloudflare/workerd-linux-arm64@1.20260120.0':
     resolution: {integrity: sha512-aRHO/7bjxVpjZEmVVcpmhbzpN6ITbFCxuLLZSW0H9O0C0w40cDCClWSi19T87Ax/PQcYjFNT22pTewKsupkckA==}
     engines: {node: '>=16'}
     cpu: [arm64]
     os: [linux]
 
+  '@cloudflare/workerd-linux-arm64@1.20260124.0':
+    resolution: {integrity: sha512-61xjSUNk745EVV4vXZP0KGyLCatcmamfBB+dcdQ8kDr6PrNU4IJ1kuQFSJdjybyDhJRm4TpGVywq+9hREuF7xA==}
+    engines: {node: '>=16'}
+    cpu: [arm64]
+    os: [linux]
+
   '@cloudflare/workerd-windows-64@1.20260120.0':
     resolution: {integrity: sha512-ASZIz1E8sqZQqQCgcfY1PJbBpUDrxPt8NZ+lqNil0qxnO4qX38hbCsdDF2/TDAuq0Txh7nu8ztgTelfNDlb4EA==}
+    engines: {node: '>=16'}
+    cpu: [x64]
+    os: [win32]
+
+  '@cloudflare/workerd-windows-64@1.20260124.0':
+    resolution: {integrity: sha512-j9O11pwQQV6Vi3peNrJoyIas3SrZHlPj0Ah+z1hDW9o1v35euVBQJw/PuzjPOXxTFUlGQoMJdfzPsO9xP86g7A==}
     engines: {node: '>=16'}
     cpu: [x64]
     os: [win32]
@@ -2250,8 +2263,8 @@ packages:
   '@lezer/yaml@1.0.3':
     resolution: {integrity: sha512-GuBLekbw9jDBDhGur82nuwkxKQ+a3W5H0GfaAthDXcAu+XdpS43VlnxA9E9hllkpSP5ellRDKjLLj7Lu9Wr6xA==}
 
-  '@lucide/astro@0.562.0':
-    resolution: {integrity: sha512-Rdtykh/VmH3M7n4ckBWY2X7wTMyJX/At5MuJDZ+5M+QZNebxAa75TU7xmM0OVmQj60UsHvdmqRIRNTqEYIieKg==}
+  '@lucide/astro@0.563.0':
+    resolution: {integrity: sha512-X9fNJvRR6pLJfkIEAFQkizWaNVvcduunJoFyR3fwPu30Y6jOu5S9k4k7HTSk3ZrEfqK2eFEqrBqqWH4fwSNKCg==}
     peerDependencies:
       astro: ^4 || ^5
 
@@ -4660,6 +4673,11 @@ packages:
     engines: {node: '>=18.0.0'}
     hasBin: true
 
+  miniflare@4.20260124.0:
+    resolution: {integrity: sha512-Co8onUh+POwOuLty4myQg+Nzg9/xZ5eAJc1oqYBzRovHd/XIpb5WAnRVaubcfAQJ85awWtF3yXUHCDx6cIaN3w==}
+    engines: {node: '>=18.0.0'}
+    hasBin: true
+
   minimatch@10.1.1:
     resolution: {integrity: sha512-enIvLvRAFZYXJzkCYG5RKmPfrFArdLv+R+lbQ53BmIMLIry74bjKzX6iHAm8WYamJkhSSEabrWN5D97XnKObjQ==}
     engines: {node: 20 || >=22}
@@ -5648,6 +5666,10 @@ packages:
     resolution: {integrity: sha512-+NUe82VoFP1RQViZI/esojx70eazGF4u0O/9ucqZ4rPcOZD+n5EVp17uYsqwdzjUjZyTpGKunHbDziW6AIAVkQ==}
     engines: {node: '>=18'}
 
+  svelte@5.48.4:
+    resolution: {integrity: sha512-JV3E7ckuQwxGVm9GbECVtgrs57E9uDz95H2mYpo38QIJd+ET2aR8zDK/iWI8J7VJtib4bwnJ3MMc6FKBJ0hGrQ==}
+    engines: {node: '>=18'}
+
   svgo@3.3.2:
     resolution: {integrity: sha512-OoohrmuUlBs8B8o6MB2Aevn+pRIH9zDALSR+6hhqVfa6fRwG/Qw9VUMSMW9VNg2CFc/MTIfabtdOVl9ODIJjpw==}
     engines: {node: '>=14.0.0'}
@@ -6376,6 +6398,11 @@ packages:
     engines: {node: '>=16'}
     hasBin: true
 
+  workerd@1.20260124.0:
+    resolution: {integrity: sha512-JN6voV/fUQK342a39Rl+20YVmtIXZVbpxc7V/m809lUnlTGPy4aa5MI7PMoc+9qExgAEOw9cojvN5zOfqmMWLg==}
+    engines: {node: '>=16'}
+    hasBin: true
+
   workers-og@0.0.27:
     resolution: {integrity: sha512-QvwptQ0twmouQHiITUi3kYxEPCLdueC/U4msQ2xMz2iktd+iseSs7zlREw3T1dAsPxPw73FQlw8cXFsfANZPlw==}
 
@@ -6385,6 +6412,16 @@ packages:
     hasBin: true
     peerDependencies:
       '@cloudflare/workers-types': ^4.20260120.0
+    peerDependenciesMeta:
+      '@cloudflare/workers-types':
+        optional: true
+
+  wrangler@4.61.0:
+    resolution: {integrity: sha512-Kb8NMe1B/HM7/ds3hU+fcV1U7T996vRKJ0UU/qqgNUMwdemTRA+sSaH3mQvQslIBbprHHU81s0huA6fDIcwiaQ==}
+    engines: {node: '>=20.0.0'}
+    hasBin: true
+    peerDependencies:
+      '@cloudflare/workers-types': ^4.20260124.0
     peerDependenciesMeta:
       '@cloudflare/workers-types':
         optional: true
@@ -6691,6 +6728,34 @@ snapshots:
       - workerd
       - yaml
 
+  '@astrojs/cloudflare@13.0.0-beta.0(@types/node@25.0.10)(astro@6.0.0-beta.1(@types/node@25.0.10)(jiti@2.6.1)(rollup@4.56.0)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(typescript@5.9.3)(yaml@2.8.2))(jiti@2.6.1)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(workerd@1.20260124.0)(wrangler@4.61.0)(yaml@2.8.2)':
+    dependencies:
+      '@astrojs/internal-helpers': 0.7.5
+      '@astrojs/underscore-redirects': 1.0.0
+      '@cloudflare/vite-plugin': 1.21.2(vite@7.3.1(@types/node@25.0.10)(jiti@2.6.1)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(yaml@2.8.2))(workerd@1.20260124.0)(wrangler@4.61.0)
+      '@cloudflare/workers-types': 4.20260123.0
+      astro: 6.0.0-beta.1(@types/node@25.0.10)(jiti@2.6.1)(rollup@4.56.0)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(typescript@5.9.3)(yaml@2.8.2)
+      dotenv: 17.2.3
+      piccolore: 0.1.3
+      tinyglobby: 0.2.15
+      vite: 7.3.1(@types/node@25.0.10)(jiti@2.6.1)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(yaml@2.8.2)
+      wrangler: 4.61.0
+    transitivePeerDependencies:
+      - '@types/node'
+      - bufferutil
+      - jiti
+      - less
+      - lightningcss
+      - sass
+      - sass-embedded
+      - stylus
+      - sugarss
+      - terser
+      - tsx
+      - utf-8-validate
+      - workerd
+      - yaml
+
   '@astrojs/compiler@0.0.0-render-script-20251003120459': {}
 
   '@astrojs/compiler@2.13.0': {}
@@ -6835,14 +6900,14 @@ snapshots:
       - supports-color
       - terser
 
-  '@astrojs/svelte@7.2.5(@types/node@25.0.10)(astro@6.0.0-beta.1(@types/node@25.0.10)(jiti@2.6.1)(rollup@4.56.0)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(typescript@5.9.3)(yaml@2.8.2))(jiti@2.6.1)(sass-embedded@1.97.3)(sass@1.97.3)(svelte@5.48.0)(terser@5.46.0)(typescript@5.9.3)(yaml@2.8.2)':
+  '@astrojs/svelte@8.0.0-beta.0(@types/node@25.0.10)(astro@6.0.0-beta.1(@types/node@25.0.10)(jiti@2.6.1)(rollup@4.56.0)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(typescript@5.9.3)(yaml@2.8.2))(jiti@2.6.1)(sass-embedded@1.97.3)(sass@1.97.3)(svelte@5.48.0)(terser@5.46.0)(typescript@5.9.3)(yaml@2.8.2)':
     dependencies:
-      '@sveltejs/vite-plugin-svelte': 5.1.1(svelte@5.48.0)(vite@6.4.1(@types/node@25.0.10)(jiti@2.6.1)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(yaml@2.8.2))
+      '@sveltejs/vite-plugin-svelte': 5.1.1(svelte@5.48.0)(vite@7.3.1(@types/node@25.0.10)(jiti@2.6.1)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(yaml@2.8.2))
       astro: 6.0.0-beta.1(@types/node@25.0.10)(jiti@2.6.1)(rollup@4.56.0)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(typescript@5.9.3)(yaml@2.8.2)
       svelte: 5.48.0
       svelte2tsx: 0.7.46(svelte@5.48.0)(typescript@5.9.3)
       typescript: 5.9.3
-      vite: 6.4.1(@types/node@25.0.10)(jiti@2.6.1)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(yaml@2.8.2)
+      vite: 7.3.1(@types/node@25.0.10)(jiti@2.6.1)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(yaml@2.8.2)
     transitivePeerDependencies:
       - '@types/node'
       - jiti
@@ -6857,12 +6922,12 @@ snapshots:
       - tsx
       - yaml
 
-  '@astrojs/svelte@8.0.0-beta.0(@types/node@25.0.10)(astro@6.0.0-beta.1(@types/node@25.0.10)(jiti@2.6.1)(rollup@4.56.0)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(typescript@5.9.3)(yaml@2.8.2))(jiti@2.6.1)(sass-embedded@1.97.3)(sass@1.97.3)(svelte@5.48.0)(terser@5.46.0)(typescript@5.9.3)(yaml@2.8.2)':
+  '@astrojs/svelte@8.0.0-beta.0(@types/node@25.0.10)(astro@6.0.0-beta.1(@types/node@25.0.10)(jiti@2.6.1)(rollup@4.56.0)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(typescript@5.9.3)(yaml@2.8.2))(jiti@2.6.1)(sass-embedded@1.97.3)(sass@1.97.3)(svelte@5.48.4)(terser@5.46.0)(typescript@5.9.3)(yaml@2.8.2)':
     dependencies:
-      '@sveltejs/vite-plugin-svelte': 5.1.1(svelte@5.48.0)(vite@7.3.1(@types/node@25.0.10)(jiti@2.6.1)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(yaml@2.8.2))
+      '@sveltejs/vite-plugin-svelte': 5.1.1(svelte@5.48.4)(vite@7.3.1(@types/node@25.0.10)(jiti@2.6.1)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(yaml@2.8.2))
       astro: 6.0.0-beta.1(@types/node@25.0.10)(jiti@2.6.1)(rollup@4.56.0)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(typescript@5.9.3)(yaml@2.8.2)
-      svelte: 5.48.0
-      svelte2tsx: 0.7.46(svelte@5.48.0)(typescript@5.9.3)
+      svelte: 5.48.4
+      svelte2tsx: 0.7.46(svelte@5.48.4)(typescript@5.9.3)
       typescript: 5.9.3
       vite: 7.3.1(@types/node@25.0.10)(jiti@2.6.1)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(yaml@2.8.2)
     transitivePeerDependencies:
@@ -7076,6 +7141,12 @@ snapshots:
     optionalDependencies:
       workerd: 1.20260120.0
 
+  '@cloudflare/unenv-preset@2.11.0(unenv@2.0.0-rc.24)(workerd@1.20260124.0)':
+    dependencies:
+      unenv: 2.0.0-rc.24
+    optionalDependencies:
+      workerd: 1.20260124.0
+
   '@cloudflare/vite-plugin@1.21.2(vite@7.3.1(@types/node@25.0.10)(jiti@2.6.1)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(yaml@2.8.2))(workerd@1.20260120.0)(wrangler@4.60.0(@cloudflare/workers-types@4.20260123.0))':
     dependencies:
       '@cloudflare/unenv-preset': 2.11.0(unenv@2.0.0-rc.24)(workerd@1.20260120.0)
@@ -7089,19 +7160,47 @@ snapshots:
       - utf-8-validate
       - workerd
 
+  '@cloudflare/vite-plugin@1.21.2(vite@7.3.1(@types/node@25.0.10)(jiti@2.6.1)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(yaml@2.8.2))(workerd@1.20260124.0)(wrangler@4.61.0)':
+    dependencies:
+      '@cloudflare/unenv-preset': 2.11.0(unenv@2.0.0-rc.24)(workerd@1.20260124.0)
+      miniflare: 4.20260120.0
+      unenv: 2.0.0-rc.24
+      vite: 7.3.1(@types/node@25.0.10)(jiti@2.6.1)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(yaml@2.8.2)
+      wrangler: 4.61.0
+      ws: 8.18.0
+    transitivePeerDependencies:
+      - bufferutil
+      - utf-8-validate
+      - workerd
+
   '@cloudflare/workerd-darwin-64@1.20260120.0':
+    optional: true
+
+  '@cloudflare/workerd-darwin-64@1.20260124.0':
     optional: true
 
   '@cloudflare/workerd-darwin-arm64@1.20260120.0':
     optional: true
 
+  '@cloudflare/workerd-darwin-arm64@1.20260124.0':
+    optional: true
+
   '@cloudflare/workerd-linux-64@1.20260120.0':
+    optional: true
+
+  '@cloudflare/workerd-linux-64@1.20260124.0':
     optional: true
 
   '@cloudflare/workerd-linux-arm64@1.20260120.0':
     optional: true
 
+  '@cloudflare/workerd-linux-arm64@1.20260124.0':
+    optional: true
+
   '@cloudflare/workerd-windows-64@1.20260120.0':
+    optional: true
+
+  '@cloudflare/workerd-windows-64@1.20260124.0':
     optional: true
 
   '@cloudflare/workers-types@4.20260123.0': {}
@@ -7704,6 +7803,11 @@ snapshots:
       '@iconify/types': 2.0.0
       svelte: 5.48.0
 
+  '@iconify/svelte@5.2.1(svelte@5.48.4)':
+    dependencies:
+      '@iconify/types': 2.0.0
+      svelte: 5.48.4
+
   '@iconify/tools@4.2.0':
     dependencies:
       '@iconify/types': 2.0.0
@@ -7929,7 +8033,7 @@ snapshots:
       '@lezer/highlight': 1.2.3
       '@lezer/lr': 1.4.7
 
-  '@lucide/astro@0.562.0(astro@6.0.0-beta.1(@types/node@25.0.10)(jiti@2.6.1)(rollup@4.56.0)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(typescript@5.9.3)(yaml@2.8.2))':
+  '@lucide/astro@0.563.0(astro@6.0.0-beta.1(@types/node@25.0.10)(jiti@2.6.1)(rollup@4.56.0)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(typescript@5.9.3)(yaml@2.8.2))':
     dependencies:
       astro: 6.0.0-beta.1(@types/node@25.0.10)(jiti@2.6.1)(rollup@4.56.0)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(typescript@5.9.3)(yaml@2.8.2)
 
@@ -8353,20 +8457,20 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@sveltejs/vite-plugin-svelte-inspector@4.0.1(@sveltejs/vite-plugin-svelte@5.1.1(svelte@5.48.0)(vite@6.4.1(@types/node@25.0.10)(jiti@2.6.1)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(yaml@2.8.2)))(svelte@5.48.0)(vite@6.4.1(@types/node@25.0.10)(jiti@2.6.1)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(yaml@2.8.2))':
-    dependencies:
-      '@sveltejs/vite-plugin-svelte': 5.1.1(svelte@5.48.0)(vite@6.4.1(@types/node@25.0.10)(jiti@2.6.1)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(yaml@2.8.2))
-      debug: 4.4.3
-      svelte: 5.48.0
-      vite: 6.4.1(@types/node@25.0.10)(jiti@2.6.1)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(yaml@2.8.2)
-    transitivePeerDependencies:
-      - supports-color
-
   '@sveltejs/vite-plugin-svelte-inspector@4.0.1(@sveltejs/vite-plugin-svelte@5.1.1(svelte@5.48.0)(vite@7.3.1(@types/node@25.0.10)(jiti@2.6.1)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(yaml@2.8.2)))(svelte@5.48.0)(vite@7.3.1(@types/node@25.0.10)(jiti@2.6.1)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(yaml@2.8.2))':
     dependencies:
       '@sveltejs/vite-plugin-svelte': 5.1.1(svelte@5.48.0)(vite@7.3.1(@types/node@25.0.10)(jiti@2.6.1)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(yaml@2.8.2))
       debug: 4.4.3
       svelte: 5.48.0
+      vite: 7.3.1(@types/node@25.0.10)(jiti@2.6.1)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(yaml@2.8.2)
+    transitivePeerDependencies:
+      - supports-color
+
+  '@sveltejs/vite-plugin-svelte-inspector@4.0.1(@sveltejs/vite-plugin-svelte@5.1.1(svelte@5.48.4)(vite@7.3.1(@types/node@25.0.10)(jiti@2.6.1)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(yaml@2.8.2)))(svelte@5.48.4)(vite@7.3.1(@types/node@25.0.10)(jiti@2.6.1)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(yaml@2.8.2))':
+    dependencies:
+      '@sveltejs/vite-plugin-svelte': 5.1.1(svelte@5.48.4)(vite@7.3.1(@types/node@25.0.10)(jiti@2.6.1)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(yaml@2.8.2))
+      debug: 4.4.3
+      svelte: 5.48.4
       vite: 7.3.1(@types/node@25.0.10)(jiti@2.6.1)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(yaml@2.8.2)
     transitivePeerDependencies:
       - supports-color
@@ -8384,19 +8488,6 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@sveltejs/vite-plugin-svelte@5.1.1(svelte@5.48.0)(vite@6.4.1(@types/node@25.0.10)(jiti@2.6.1)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(yaml@2.8.2))':
-    dependencies:
-      '@sveltejs/vite-plugin-svelte-inspector': 4.0.1(@sveltejs/vite-plugin-svelte@5.1.1(svelte@5.48.0)(vite@6.4.1(@types/node@25.0.10)(jiti@2.6.1)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(yaml@2.8.2)))(svelte@5.48.0)(vite@6.4.1(@types/node@25.0.10)(jiti@2.6.1)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(yaml@2.8.2))
-      debug: 4.4.3
-      deepmerge: 4.3.1
-      kleur: 4.1.5
-      magic-string: 0.30.21
-      svelte: 5.48.0
-      vite: 6.4.1(@types/node@25.0.10)(jiti@2.6.1)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(yaml@2.8.2)
-      vitefu: 1.1.1(vite@6.4.1(@types/node@25.0.10)(jiti@2.6.1)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(yaml@2.8.2))
-    transitivePeerDependencies:
-      - supports-color
-
   '@sveltejs/vite-plugin-svelte@5.1.1(svelte@5.48.0)(vite@7.3.1(@types/node@25.0.10)(jiti@2.6.1)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(yaml@2.8.2))':
     dependencies:
       '@sveltejs/vite-plugin-svelte-inspector': 4.0.1(@sveltejs/vite-plugin-svelte@5.1.1(svelte@5.48.0)(vite@7.3.1(@types/node@25.0.10)(jiti@2.6.1)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(yaml@2.8.2)))(svelte@5.48.0)(vite@7.3.1(@types/node@25.0.10)(jiti@2.6.1)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(yaml@2.8.2))
@@ -8405,6 +8496,19 @@ snapshots:
       kleur: 4.1.5
       magic-string: 0.30.21
       svelte: 5.48.0
+      vite: 7.3.1(@types/node@25.0.10)(jiti@2.6.1)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(yaml@2.8.2)
+      vitefu: 1.1.1(vite@7.3.1(@types/node@25.0.10)(jiti@2.6.1)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(yaml@2.8.2))
+    transitivePeerDependencies:
+      - supports-color
+
+  '@sveltejs/vite-plugin-svelte@5.1.1(svelte@5.48.4)(vite@7.3.1(@types/node@25.0.10)(jiti@2.6.1)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(yaml@2.8.2))':
+    dependencies:
+      '@sveltejs/vite-plugin-svelte-inspector': 4.0.1(@sveltejs/vite-plugin-svelte@5.1.1(svelte@5.48.4)(vite@7.3.1(@types/node@25.0.10)(jiti@2.6.1)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(yaml@2.8.2)))(svelte@5.48.4)(vite@7.3.1(@types/node@25.0.10)(jiti@2.6.1)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(yaml@2.8.2))
+      debug: 4.4.3
+      deepmerge: 4.3.1
+      kleur: 4.1.5
+      magic-string: 0.30.21
+      svelte: 5.48.4
       vite: 7.3.1(@types/node@25.0.10)(jiti@2.6.1)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(yaml@2.8.2)
       vitefu: 1.1.1(vite@7.3.1(@types/node@25.0.10)(jiti@2.6.1)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(yaml@2.8.2))
     transitivePeerDependencies:
@@ -8555,7 +8659,7 @@ snapshots:
       sirv: 3.0.2
       tinyglobby: 0.2.15
       tinyrainbow: 3.0.3
-      vitest: 4.0.18(@types/node@25.0.10)(@vitest/ui@4.0.18)(happy-dom@15.11.7)(jiti@2.6.1)(jsdom@27.4.0)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(yaml@2.8.2)
+      vitest: 4.0.18(@types/node@25.0.10)(@vitest/ui@4.0.18)(happy-dom@20.3.9)(jiti@2.6.1)(jsdom@27.4.0)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(yaml@2.8.2)
 
   '@vitest/utils@4.0.18':
     dependencies:
@@ -11102,6 +11206,18 @@ snapshots:
       - bufferutil
       - utf-8-validate
 
+  miniflare@4.20260124.0:
+    dependencies:
+      '@cspotcode/source-map-support': 0.8.1
+      sharp: 0.34.5
+      undici: 7.18.2
+      workerd: 1.20260124.0
+      ws: 8.18.0
+      youch: 4.1.0-beta.10
+    transitivePeerDependencies:
+      - bufferutil
+      - utf-8-validate
+
   minimatch@10.1.1:
     dependencies:
       '@isaacs/brace-expansion': 5.0.0
@@ -12212,7 +12328,32 @@ snapshots:
       svelte: 5.48.0
       typescript: 5.9.3
 
+  svelte2tsx@0.7.46(svelte@5.48.4)(typescript@5.9.3):
+    dependencies:
+      dedent-js: 1.0.1
+      scule: 1.3.0
+      svelte: 5.48.4
+      typescript: 5.9.3
+
   svelte@5.48.0:
+    dependencies:
+      '@jridgewell/remapping': 2.3.5
+      '@jridgewell/sourcemap-codec': 1.5.5
+      '@sveltejs/acorn-typescript': 1.0.8(acorn@8.15.0)
+      '@types/estree': 1.0.8
+      acorn: 8.15.0
+      aria-query: 5.3.2
+      axobject-query: 4.1.0
+      clsx: 2.1.1
+      devalue: 5.6.2
+      esm-env: 1.2.2
+      esrap: 2.2.2
+      is-reference: 3.0.3
+      locate-character: 3.0.0
+      magic-string: 0.30.21
+      zimmerframe: 1.1.4
+
+  svelte@5.48.4:
     dependencies:
       '@jridgewell/remapping': 2.3.5
       '@jridgewell/sourcemap-codec': 1.5.5
@@ -12887,6 +13028,14 @@ snapshots:
       '@cloudflare/workerd-linux-arm64': 1.20260120.0
       '@cloudflare/workerd-windows-64': 1.20260120.0
 
+  workerd@1.20260124.0:
+    optionalDependencies:
+      '@cloudflare/workerd-darwin-64': 1.20260124.0
+      '@cloudflare/workerd-darwin-arm64': 1.20260124.0
+      '@cloudflare/workerd-linux-64': 1.20260124.0
+      '@cloudflare/workerd-linux-arm64': 1.20260124.0
+      '@cloudflare/workerd-windows-64': 1.20260124.0
+
   workers-og@0.0.27:
     dependencies:
       '@resvg/resvg-wasm': 2.4.0
@@ -12906,6 +13055,22 @@ snapshots:
       workerd: 1.20260120.0
     optionalDependencies:
       '@cloudflare/workers-types': 4.20260123.0
+      fsevents: 2.3.3
+    transitivePeerDependencies:
+      - bufferutil
+      - utf-8-validate
+
+  wrangler@4.61.0:
+    dependencies:
+      '@cloudflare/kv-asset-handler': 0.4.2
+      '@cloudflare/unenv-preset': 2.11.0(unenv@2.0.0-rc.24)(workerd@1.20260124.0)
+      blake3-wasm: 2.1.5
+      esbuild: 0.27.0
+      miniflare: 4.20260124.0
+      path-to-regexp: 6.3.0
+      unenv: 2.0.0-rc.24
+      workerd: 1.20260124.0
+    optionalDependencies:
       fsevents: 2.3.3
     transitivePeerDependencies:
       - bufferutil

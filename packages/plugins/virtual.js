@@ -55,11 +55,11 @@ export function generatePluginsModule(runtimeModules) {
     );
 }
 
-export function generateUiModule(uiExtensions) {
+export function generateComponentsModule(componentExtensions) {
     let importStatements = "";
     let body = "export const extensions = {};\n";
     let counter = 0;
-    Object.entries(uiExtensions || {}).forEach(([zone, entries]) => {
+    Object.entries(componentExtensions || {}).forEach(([zone, entries]) => {
         entries.forEach((entry) => {
             const hasComponent = entry.component && entry.component.trim().length > 0;
             const hasAction = entry.action && entry.action.trim().length > 0;

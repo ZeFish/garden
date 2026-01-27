@@ -15,7 +15,7 @@ import { navigate } from "astro:transitions/client";
 // @ts-ignore
 import { plugins } from "virtual:standard/plugins";
 // @ts-ignore
-import { extensions as uiExtensions } from "virtual:standard/ui";
+import { extensions as componentExtensions } from "virtual:standard/components";
 // @ts-ignore
 import { runHook } from "virtual:standard/hooks";
 
@@ -640,7 +640,7 @@ export function toggleCompass(
  */
 function initActions() {
     try {
-        const actions = uiExtensions?.["compass:action"] || [];
+        const actions = componentExtensions?.["compass:action"] || [];
 
         actions.forEach((entry: any) => {
             if (!entry) return;
@@ -699,7 +699,7 @@ function initActions() {
  */
 function initViews() {
     try {
-        const compassViews = uiExtensions?.["compass:view"] || [];
+        const compassViews = componentExtensions?.["compass:view"] || [];
         compassViews.forEach((entry: any) => {
             if (entry.trigger && entry.component) {
                 register(

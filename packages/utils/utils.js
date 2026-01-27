@@ -516,6 +516,9 @@ export function deepMerge(target = {}, ...sources) {
 
             if (bothObjects) {
                 acc[key] = deepMerge({ ...targetValue }, sourceValue);
+            } else if (Array.isArray(sourceValue) && Array.isArray(targetValue)) {
+                // Merge arrays and deduplicate primitives
+                acc[key] = [...new Set([...targetValue, ...sourceValue])];
             } else {
                 acc[key] = sourceValue;
             }
