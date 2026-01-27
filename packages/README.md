@@ -2,7 +2,7 @@
 
 > **@stnd** is the modular ecosystem that powers the Standard Garden OS. It provides a comprehensive suite of packages for aesthetic web development, plugin management, and fine-art typography.
 
-## 📦 Core Packages
+## 📦 Core Packagess
 
 | Package | Description |
 | :--- | :--- |
