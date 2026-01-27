@@ -1,5 +1,11 @@
 # @stnd/compo
 
+## 0.4.0
+
+### Minor Changes
+
+- Plugin order
+
 ## 0.3.0
 
 ### Minor Changes

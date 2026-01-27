@@ -1,5 +1,17 @@
 # @stnd/ai
 
+## 0.4.0
+
+### Minor Changes
+
+- Plugin order
+
+### Patch Changes
+
+- Updated dependencies
+  - @stnd/log@0.4.0
+  - @stnd/utils@0.4.0
+
 ## 0.3.0
 
 ### Minor Changes
