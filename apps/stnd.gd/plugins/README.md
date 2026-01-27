@@ -6,10 +6,10 @@ A **Plugin** is a self-contained feature unit. Instead of scattering logic acros
 
 ## 📍 Where do they live?
 
-All plugins live in: **`src/plugins/[plugin-name]/[plugin-name].plugin.js`**
+All plugins live in: **`src/plugins/[plugin-name]/index.plugin.js`**
 
 Each plugin is in its own folder to make it easy to:
-- **Add**: Create a new folder with a `.plugin.js` file
+- **Add**: Create a new folder with an `index.plugin.js` file
 - **Disable**: Prefix the folder name with `_` (e.g., `_disabled-plugin/`)
 - **Remove**: Delete the entire folder
 
@@ -67,7 +67,7 @@ Standard Garden extends the generic `@stnd/astro` plugin architecture with **fiv
 
 ## 🌱 How to Plant a Plugin
 
-Create a new folder and file: `src/plugins/my-feature/my-feature.plugin.js`.
+Create a new folder and file: `src/plugins/my-feature/index.plugin.js`.
 
 ```javascript
 export default {
