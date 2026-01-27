@@ -1,0 +1,19 @@
+{
+    "name": "{{PROJECT_NAME}}",
+    "type": "module",
+    "version": "0.0.1",
+    "scripts": {
+        "dev": "astro dev",
+        "start": "astro dev",
+        "build": "astro build",
+        "preview": "astro preview",
+        "stro": "astro"
+    },
+    "dependencies": {
+        "astro": "^5.0.0",
+        "@astrojs/svelte": "^6.0.0",
+        "svelte": "^5.0.0",
+        "@stnd/astro": "workspace:*",
+        "@stnd/design": "workspace:*"
+    }
+}

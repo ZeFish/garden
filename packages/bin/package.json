@@ -1,0 +1,42 @@
+{
+  "name": "@stnd/cli",
+  "version": "0.0.1",
+  "description": "Standard Garden CLI - Manage your digital garden from the command line",
+  "type": "module",
+  "bin": {
+    "stnd": "./bin/stnd.js"
+  },
+  "keywords": [
+    "cli",
+    "notes",
+    "digital-garden",
+    "productivity",
+    "standard"
+  ],
+  "homepage": "https://standard.garden",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yourusername/standard-garden",
+    "directory": "packages/bin"
+  },
+  "author": "Standard Garden",
+  "license": "MIT",
+  "files": [
+    "bin/",
+    "src/",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "prepublishOnly": "pnpm run test",
+    "test": "node bin/stnd.js --help"
+  },
+  "dependencies": {
+    "enquirer": "^2.4.1"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

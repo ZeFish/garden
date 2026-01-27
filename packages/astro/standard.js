@@ -94,7 +94,7 @@ export default function standard(options = {}) {
         }
 
         const baseOptions = {
-          pluginFolder: "src/plugins",
+          pluginFolder: "plugins",
           pluginLoad: [
             "@stnd/plugins/design",
             "@stnd/plugins/robots",
@@ -223,7 +223,6 @@ export default function standard(options = {}) {
                 "@stnd/astro/fonts": "@stnd/fonts",
                 "@stnd/astro/logger": "@stnd/log",
                 "@stnd/astro/log": "@stnd/log",
-
               },
             },
           },
@@ -300,11 +299,15 @@ export default function standard(options = {}) {
       },
 
       "astro:server:start": async () => {
-        log.success(`Phase: [server:start] Dev server ready! (total time since init: ${getDuration(startTime)})`);
+        log.success(
+          `Phase: [server:start] Dev server ready! (total time since init: ${getDuration(startTime)})`,
+        );
       },
 
       "astro:server:done": async () => {
-        log.info(`Phase: [server:done] Server shutting down... (uptime: ${getDuration(startTime)})`);
+        log.info(
+          `Phase: [server:done] Server shutting down... (uptime: ${getDuration(startTime)})`,
+        );
       },
 
       "astro:build:setup": async () => {
@@ -324,7 +327,9 @@ export default function standard(options = {}) {
       },
 
       "astro:build:done": async () => {
-        log.bannerSuccess(`Phase: [build:done] Build complete! (Total duration: ${getDuration(startTime, "human")})`);
+        log.bannerSuccess(
+          `Phase: [build:done] Build complete! (Total duration: ${getDuration(startTime, "human")})`,
+        );
       },
     },
   };

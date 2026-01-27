@@ -5,7 +5,7 @@ Standard is now a lean plugin loader. Each `*.plugin.js` exports a manifest the 
 
 ## Manifest Schema
 
-A plugin file must `export default { ... }` with this shape:
+A plugin file must be named `index.plugin.js` and `export default { ... }` with this shape:
 
 ```/dev/null/plugin-schema.js#L1-120
 // REQUIRED
@@ -155,7 +155,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 
 ## Authoring Guide
 
-1) Place plugins under `plugins/<name>/` at the project root.
+1) Place plugins under `plugins/<name>/index.plugin.js` at the project root.
 2) Keep logic inside the plugin; `.astro` files should only consume model instances.
 3) Prefer OKLCH and Standard tokens for styles; avoid one-off CSS unless you’re defining a temperament/theme.
 4) No backward compatibility—ship only the current shape.

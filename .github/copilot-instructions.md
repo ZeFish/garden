@@ -2,6 +2,30 @@
 
 *"A well-made tool doesn't apologize for its purpose. It simply serves it with quiet dignity."*
 
+Projects:
+Standard (@stnd/)
+packages/
+
+Standard Landing page (stnd.build)
+packages/stnd-landing
+
+Standard Garden (standard.garden)
+apps/web
+
+Standard Garden External Api (api.standard.garden)
+apps/api
+
+Standard Garden CLI (@stnd/garden)
+apps/cli
+
+Standard Garden MacOs Software
+apps/macos
+
+Standard Garden Obsidian Plugin
+apps/obsidian
+
+L'art d'enseigner (lartdenseigner.com)
+apps/artenseigner
 
 
 !!! IMPORANT NOTICE !!!
