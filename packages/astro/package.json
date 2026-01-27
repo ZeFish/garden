@@ -13,7 +13,8 @@
     "url": "https://github.com/ZeFish/Standard/issues"
   },
   "keywords": [
-    "standard"
+    "standard",
+    "astro-integration"
   ],
   "main": "standard.js",
   "type": "module",

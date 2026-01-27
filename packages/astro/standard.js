@@ -1,10 +1,8 @@
 /**
  * @stnd/astro Astro Integration
  *
- * A comprehensive wrapper that orchestrates:
- * - OpenRouter AI integration
- * - Cloudflare integration
- * - Standard framework features
+ * Standard framework orchestrater
+ *
  */
 import { fileURLToPath } from "url";
 import * as path from "path";
