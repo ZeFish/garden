@@ -16,8 +16,7 @@
         "changeset": "changeset",
         "version-packages": "changeset version",
         "publish-packages": "changeset publish",
-        "release": "pnpm changeset",
-        "release:local": "pnpm version-packages && git add . && git commit -m \"chore: release\" && pnpm publish-packages && git push"
+        "release": "changeset && pnpm version-packages && git add . && git commit -m \"chore: release\" && pnpm publish-packages && git push"
     },
     "devDependencies": {
         "@changesets/cli": "^2.29.8",

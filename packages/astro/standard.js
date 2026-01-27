@@ -10,7 +10,7 @@ import * as fs from "fs";
 
 import Log from "@stnd/log";
 import { deepMerge } from "@stnd/utils";
-import { loadPlugins } from "@stnd/plugins";
+import { loadPlugins, discoverPluginFiles, buildPluginPatterns } from "@stnd/plugins/loader.js";
 import {
   generateConfigModule,
   generatePluginsModule,
@@ -188,6 +188,14 @@ export default function standard(options = {}) {
         updateConfig({
           vite: {
             plugins: [virtualModulesPlugin],
+            optimizeDeps: {
+              entries: [
+                ...discoverPluginFiles(
+                  fileURLToPath(config.root),
+                  buildPluginPatterns(finalConfig)
+                ),
+              ],
+            },
             resolve: {
               alias: {
                 ...aliasExtensions,

@@ -120,11 +120,7 @@ export async function loadPlugins({
       tryResolve(idOrPath) || (prefixed ? tryResolve(prefixed) : null);
 
     if (!resolved) {
-      log.warn(
-        "Unresolved ::",
-        idOrPath,
-        prefixed ? `(${prefixed})` : "",
-      );
+      log.warn("Unresolved ::", idOrPath, prefixed ? `(${prefixed})` : "");
     }
     return resolved;
   };
@@ -169,9 +165,9 @@ export async function loadPlugins({
         if (existingPath !== resolvedPath) {
           log.warn(
             `Duplicate plugin ID "${def.id}" found in:` +
-            `\n  - ${existingPath}` +
-            `\n  - ${resolvedPath}` +
-            `\n  Ignoring the second one.`,
+              `\n  - ${existingPath}` +
+              `\n  - ${resolvedPath}` +
+              `\n  Ignoring the second one.`,
           );
         }
         continue;
@@ -287,7 +283,9 @@ export async function loadPlugins({
       .filter(Boolean)
       .join(", ");
 
-    log.success(`[${def.id}] ${stats ? `(${stats})` : ""}`);
+    log.success(
+      `[${def.name}]${stats ? `\x1b[0m (${stats})` : ""}\x1b[90m ${def.description}\x1b[0m`,
+    );
 
     // A. ROUTES
     if (def.routes) {
