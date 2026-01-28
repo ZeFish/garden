@@ -4,7 +4,8 @@ This project contains a tiny script to keep short development journaling notes.
 
 Location:
 - Script: `apps/stnd.gd/src/scripts/journal.mjs`
-- Logs: `apps/stnd.gd/logs/YYMMDD.md` (two-digit year format: `YYMMDD` — e.g. `260128.md`)
+- Logs (default): `logs/YYMMDD.md` at repository root (two-digit year format: `YYMMDD` — e.g. `260128.md`)
+  - The script will fall back to `apps/stnd.gd/logs/` if the repo-root `logs/` cannot be discovered.
 
 Why:
 - Quick way to capture the journey of a small change (what, why, files touched)
@@ -51,12 +52,12 @@ Usage examples:
   ```
 
 Implementation details:
-- Creates the `logs` directory under `apps/stnd.gd` if missing
+- Creates the `logs` directory at the repo root if discovered, otherwise falls back to `apps/stnd.gd/logs`.
 - New daily files get a header with the ISO date and a created timestamp
 - Each appended entry is timestamped (HH:MM) and includes any detected git info (current commit and changed files when available)
 
 If you'd like, I can:
-- Add a `npm run journal` script to `apps/stnd.gd/package.json` for convenience
+- Add a `npm run journal` script to the repo-level package.json for convenience
 - Add a simple alias to open entries directly in the project editor (VS Code)
 - Wire this script to auto-generate a proper development note in the dev DB (requires the dev server running)
 
