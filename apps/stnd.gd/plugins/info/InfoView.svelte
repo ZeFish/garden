@@ -6,7 +6,7 @@
    */
 
   import Icon from "@landscape/stones/Icon.svelte";
-  import { getCurrentSlug } from "@launcher/utils/urls.js";
+  import { getCurrentSlug } from "@/client/urls.js";
   import { getReadingTime } from "@stnd/md/utils";
   import Loader from "@landscape/stones/Loader.svelte";
 

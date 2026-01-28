@@ -12,7 +12,7 @@
  * - ::export-my-garden → export all notes for signed-in user (zip)
  */
 // Removed top-level import to avoid load-time resolution issues in Node
-// import { getCurrentSlug } from "@launcher/utils/urls.js";
+// import { getCurrentSlug } from "@/client/urls.js";
 
 export default {
   id: "export",
@@ -39,7 +39,7 @@ export default {
       const { sanitizeFilename, makeUniqueFilename, downloadBlob } =
         await import("./utils.js");
       const { zipSync, strToU8 } = await import("fflate");
-      const { getCurrentSlug } = await import("@launcher/utils/urls.js");
+      const { getCurrentSlug } = await import("@/client/urls.js");
 
       const exportCurrentMarkdown = async () => {
         const slug = getCurrentSlug();
