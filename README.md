@@ -59,6 +59,7 @@ npm run test
 | `npm run build` | Build for production |
 | `npm run db:reset:local` | Reset local D1 database with fresh seed data |
 | `node scripts/manage-notes.mjs` | CLI tool for managing notes in dev |
+| `node scripts/journal.mjs` | Append/view/edit small daily journal notes (`logs/YYMMDD.md`) |
 
 ---
 

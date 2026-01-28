@@ -43,6 +43,13 @@
         "--body-padding": { min: 0, max: 5, step: 0.25, unit: "rem" },
         "--gap": { min: 0, max: 3, step: 0.05, unit: "rem" },
         "--grid-gap": { min: 0, max: 3, step: 0.05, unit: "rem" },
+        "--noise-overlay-opacity": { min: 0, max: 1, step: 0.01, unit: "" },
+        "--noise-overlay-opacity-modal": {
+          min: 0,
+          max: 1,
+          step: 0.01,
+          unit: "",
+        },
       };
 
       this.coreTokens = {
@@ -86,6 +93,8 @@
           "--line-width",
           "--shadow",
           "--border",
+          "--noise-overlay-opacity",
+          "--noise-overlay-opacity-modal",
         ],
       };
 
@@ -992,10 +1001,10 @@
     isColorValue(value) {
       return value
         ? value.startsWith("#") ||
-        value.startsWith("rgb") ||
-        value.startsWith("hsl") ||
-        value.startsWith("oklch") ||
-        value.includes("color-mix")
+            value.startsWith("rgb") ||
+            value.startsWith("hsl") ||
+            value.startsWith("oklch") ||
+            value.includes("color-mix")
         : false;
     }
 

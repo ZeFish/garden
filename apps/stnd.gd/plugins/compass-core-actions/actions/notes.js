@@ -5,12 +5,16 @@
 
 import { navigate } from "astro:transitions/client";
 import { visitorStore } from "@garden/Visitor.ts";
-import { getCurrentSlug, getCurrentWriterPath, getCurrentShortUrl } from "../../compass/utils/urls.js";
+import {
+  getCurrentSlug,
+  getCurrentWriterPath,
+  getCurrentShortUrl,
+} from "@launcher/utils/urls.js";
 import { Note } from "@garden/Note.ts";
 import { copyToClipboard } from "@stnd/client/copy-to-clipboard";
 import Log from "@stnd/log";
 
-const log = Log({ scope: "CompassNotes" });
+const log = Log({ scope: "LauncherNotes" });
 
 /**
  * Get the full writer path for current page.
@@ -22,11 +26,9 @@ const log = Log({ scope: "CompassNotes" });
  * Returns null if no usable note path is present (e.g. profile page /@username).
  */
 
-
 /**
  * Get the current note slug/identifier from the URL.
  */
-
 
 const noteActions = [
   {
@@ -101,7 +103,10 @@ const noteActions = [
                 8000,
               );
             } catch (e) {
-              log.warn("Failed to show DEV window.toast for ownership mismatch", e);
+              log.warn(
+                "Failed to show DEV window.toast for ownership mismatch",
+                e,
+              );
             }
           }
 

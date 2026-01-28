@@ -12,8 +12,7 @@
  * - ::export-my-garden → export all notes for signed-in user (zip)
  */
 // Removed top-level import to avoid load-time resolution issues in Node
-// import { getCurrentSlug } from "@compass/utils/urls.js";
-
+// import { getCurrentSlug } from "@launcher/utils/urls.js";
 
 export default {
   id: "export",
@@ -27,8 +26,8 @@ export default {
     { path: "/[...slug].txt", entrypoint: "./routes/md-endpoint.js" },
   ],
 
-  // RUNTIME: Compass command (single entry with prompt options)
-  compass: {
+  // RUNTIME: Launcher command (single entry with prompt options)
+  launcher: {
     label: "Export...",
     icon: "ph:download",
     trigger: (q) =>
@@ -36,12 +35,11 @@ export default {
       q === "::export-with-attachments" ||
       q === "::export-my-garden",
     action: async () => {
-
       const { actions } = await import("astro:actions");
       const { sanitizeFilename, makeUniqueFilename, downloadBlob } =
         await import("./utils.js");
       const { zipSync, strToU8 } = await import("fflate");
-      const { getCurrentSlug } = await import("@compass/utils/urls.js");
+      const { getCurrentSlug } = await import("@launcher/utils/urls.js");
 
       const exportCurrentMarkdown = async () => {
         const slug = getCurrentSlug();
@@ -104,7 +102,10 @@ export default {
           window.toast("Please log in to export your garden", "error");
           return;
         }
-        window.toast("Preparing garden export... This may take a moment.", "info");
+        window.toast(
+          "Preparing garden export... This may take a moment.",
+          "info",
+        );
         const result = await actions.exportGarden();
         if (result?.error)
           throw new Error(result.error.message || "Export failed");

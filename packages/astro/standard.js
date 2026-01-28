@@ -15,6 +15,7 @@ import {
   generateMiddlewareModule,
   generateActionsModule,
   generateHooksModule,
+  generateContentModule,
 } from "@stnd/plugins/virtual.js";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -78,6 +79,7 @@ export default function standard(options = {}) {
           integrationExtensions,
           actionsExtensions,
           lifecycleExtensions,
+          contentExtensions,
           aliasExtensions,
           styleExtensions,
           scriptExtensions,
@@ -116,6 +118,7 @@ export default function standard(options = {}) {
               "virtual:standard/middleware",
               "virtual:standard/actions",
               "virtual:standard/hooks",
+              "virtual:standard/content",
             ];
             if (vModules.includes(id)) return `\0${id.replace(":", "-")}`;
           },
@@ -134,6 +137,8 @@ export default function standard(options = {}) {
               return generateHooksModule(
                 lifecycleExtensions.filter((e) => !e.hook.startsWith("astro:")),
               );
+            if (id === "\0virtual-standard/content")
+              return generateContentModule(contentExtensions);
           },
         };
 

@@ -2,7 +2,7 @@
   import Icon from "@landscape/stones/Icon.svelte";
   import { getIconName } from "@landscape/stones/icons.js";
   import { navigate } from "astro:transitions/client";
-  import { compassView } from "@compass/compass";
+  import { launcherView } from "@launcher/launcher";
 
   // Props
   let { close = () => {}, onStartTyping = (query) => {} } = $props();
@@ -31,7 +31,7 @@
           class="flex items-center justify-center ghost"
           onclick={() =>
             action.trigger.startsWith("::")
-              ? compassView(action.trigger)
+              ? launcherView(action.trigger)
               : navigate(action.trigger)}
         >
           <Icon icon={getIconName(action.icon)} />

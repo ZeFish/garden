@@ -1,6 +1,6 @@
 <script>
   import { visitorStore } from "@garden/Visitor.ts";
-  import { registerCommand, registerView } from "../compass";
+  import { registerCommand, registerView } from "../launcher";
 
   // Props
   let { close, back } = $props();

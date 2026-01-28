@@ -169,3 +169,47 @@ export default hooks;
 `;
     return importStatements + "\n" + body + "\n" + runnerHelper;
 }
+
+export function generateContentModule(contentExtensions) {
+    let importStatements = "";
+    let body = "export const collections = {};\n";
+
+    (contentExtensions || []).forEach((entry, index) => {
+        const importName = `__content_${index}`;
+        // pathToFileURL is not needed here as JSON.stringify(path) works for import if it's absolute
+        // but 'entrypoint' is absolute path.
+        // On windows it needs file://, on mac/linux absolute path needs special handling in import?
+        // Vite handles absolute paths if they are in the allowed scope.
+        // Better use JSON.stringify(entry.entrypoint). 
+
+        importStatements += `import * as ${importName} from ${JSON.stringify(entry.entrypoint)};\n`;
+
+        if (entry.type === 'inline') {
+            // Inline: content is defined in plugin.default.content
+            body += `
+            if (${importName}.default && ${importName}.default.content && typeof ${importName}.default.content === 'object') {
+               Object.assign(collections, ${importName}.default.content);
+            }
+            `;
+        } else {
+            // External: file exports collections directly or as named exports
+            body += `
+            // Merge named exports as collections. Exclude default unless it's explicitly 'collections'
+            Object.keys(${importName}).forEach(key => {
+               if (key !== 'default') {
+                  collections[key] = ${importName}[key];
+               }
+            });
+            // If default export exists and looks like a collection map (and is not the plugin def itself, which it shouldn't be for external content file)
+            // We can optionally support export default { home: ... }
+            if (${importName}.default && typeof ${importName}.default === 'object') {
+               // Verify it's not a plugin manifest by checking for 'id' + 'name'? 
+               // Or just assume content file is pure content.
+               Object.assign(collections, ${importName}.default);
+            }
+            `;
+        }
+    });
+
+    return importStatements + "\n" + body;
+}

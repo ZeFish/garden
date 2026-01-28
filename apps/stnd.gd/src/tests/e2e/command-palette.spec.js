@@ -166,20 +166,22 @@ test.describe("Standard Garden - Command Palette & Search", () => {
     );
 
     // Get some results
-    await page.fill(".std-gate-input", "home");
+    await page.fill(".std-launcher-input", "home");
 
     // Hover over second item
-    await page.locator(".std-gate-item").nth(1).hover();
+    await page.locator(".std-launcher-item").nth(1).hover();
 
     // Second item should become active
-    await expect(page.locator(".std-gate-item").nth(1)).toHaveClass(/active/);
+    await expect(page.locator(".std-launcher-item").nth(1)).toHaveClass(
+      /active/,
+    );
 
     // Click on it
-    await page.locator(".std-gate-item").nth(1).click();
+    await page.locator(".std-launcher-item").nth(1).click();
 
     // Should navigate (depending on what the second item is)
-    // At minimum, should close the palette or navigate
-    await expect(page.locator(".std-gate")).not.toBeVisible();
+    // At minimum, should close the launcher or navigate
+    await expect(page.locator(".std-launcher")).not.toBeVisible();
   });
 });
 
@@ -192,55 +194,61 @@ test.describe("Standard Garden - Type to Search", () => {
     // Type a letter (not in an input field)
     await page.keyboard.press("h");
 
-    // Command palette should appear
-    await expect(page.locator(".std-gate")).toBeVisible();
+    // Command launcher should appear
+    await expect(page.locator(".std-launcher")).toBeVisible();
 
     // Should have the letter "h" in the search field
-    const input = page.locator(".std-gate-input");
+    const input = page.locator(".std-launcher-input");
     await expect(input).toHaveValue("h");
 
     // Should show search results for "h"
-    await expect(page.locator(".std-gate-body")).toBeVisible();
+    await expect(page.locator(".std-launcher-body")).toBeVisible();
   });
 
   test("typing a number opens compass with that number", async ({ page }) => {
     // Type a number
     await page.keyboard.press("5");
 
-    // Command palette should appear
-    await expect(page.locator(".std-gate")).toBeVisible();
+    // Command launcher should appear
+    await expect(page.locator(".std-launcher")).toBeVisible();
 
     // Should have "5" in the search field
-    const input = page.locator(".std-gate-input");
+    const input = page.locator(".std-launcher-input");
     await expect(input).toHaveValue("5");
   });
 
-  test("typing capital letter opens compass with capital letter", async ({ page }) => {
+  test("typing capital letter opens compass with capital letter", async ({
+    page,
+  }) => {
     // Type Shift+T for capital T
     await page.keyboard.press("T");
 
-    // Command palette should appear
-    await expect(page.locator(".std-gate")).toBeVisible();
+    // Command launcher should appear
+    await expect(page.locator(".std-launcher")).toBeVisible();
 
     // Should have "T" in the search field
-    const input = page.locator(".std-gate-input");
+    const input = page.locator(".std-launcher-input");
     await expect(input).toHaveValue("T");
   });
 
-  test("space bar does NOT open compass (preserves scrolling)", async ({ page }) => {
+  test("space bar does NOT open compass (preserves scrolling)", async ({
+    page,
+  }) => {
     // Press space bar
     await page.keyboard.press("Space");
 
-    // Command palette should NOT appear
-    await expect(page.locator(".std-gate")).not.toBeVisible();
+    // Command launcher should NOT appear
+    await expect(page.locator(".std-launcher")).not.toBeVisible();
   });
 
-  test("slash key does NOT open compass (preserves browser find)", async ({ page }) => {
+  test("slash key does NOT open compass (preserves browser find)", async ({
+    page,
+  }) => {
     // Press slash
     await page.keyboard.press("/");
 
-    // Command palette should NOT appear
-    await expect(page.locator(".std-gate")).not.toBeVisible();
+    // Command launcher should NOT appear
+    await expect(page.locator(".std-launcher")).not.toBeVisible();
   });
 
   test("arrow keys do NOT open compass", async ({ page }) => {
@@ -250,8 +258,8 @@ test.describe("Standard Garden - Type to Search", () => {
     await page.keyboard.press("ArrowLeft");
     await page.keyboard.press("ArrowRight");
 
-    // Command palette should NOT appear
-    await expect(page.locator(".std-gate")).not.toBeVisible();
+    // Command launcher should NOT appear
+    await expect(page.locator(".std-launcher")).not.toBeVisible();
   });
 
   test("modifier key combinations do NOT open compass", async ({ page }) => {
@@ -260,8 +268,8 @@ test.describe("Standard Garden - Type to Search", () => {
       process.platform === "darwin" ? "Meta+a" : "Control+a",
     );
 
-    // Command palette should NOT appear
-    await expect(page.locator(".std-gate")).not.toBeVisible();
+    // Command launcher should NOT appear
+    await expect(page.locator(".std-launcher")).not.toBeVisible();
   });
 
   test("typing in input field does NOT open compass", async ({ page }) => {
@@ -279,21 +287,21 @@ test.describe("Standard Garden - Type to Search", () => {
     // Type in the input field
     await page.keyboard.type("hello");
 
-    // Command palette should NOT appear
-    await expect(page.locator(".std-gate")).not.toBeVisible();
+    // Command launcher should NOT appear
+    await expect(page.locator(".std-launcher")).not.toBeVisible();
 
     // Input should contain the text
     await expect(page.locator("#test-input")).toHaveValue("hello");
   });
 
   test("Cmd+K still works after type-to-search", async ({ page }) => {
-    // First, type a letter to open compass
+    // First, type a letter to open the launcher
     await page.keyboard.press("h");
-    await expect(page.locator(".std-gate")).toBeVisible();
+    await expect(page.locator(".std-launcher")).toBeVisible();
 
     // Close it with Escape
     await page.keyboard.press("Escape");
-    await expect(page.locator(".std-gate")).not.toBeVisible();
+    await expect(page.locator(".std-launcher")).not.toBeVisible();
 
     // Now open with Cmd+K
     await page.keyboard.press(
@@ -301,8 +309,8 @@ test.describe("Standard Garden - Type to Search", () => {
     );
 
     // Should open with empty search (not "h")
-    await expect(page.locator(".std-gate")).toBeVisible();
-    const input = page.locator(".std-gate-input");
+    await expect(page.locator(".std-launcher")).toBeVisible();
+    const input = page.locator(".std-launcher-input");
     await expect(input).toHaveValue("");
   });
 
@@ -310,11 +318,11 @@ test.describe("Standard Garden - Type to Search", () => {
     // Press Shift+: (colon)
     await page.keyboard.press(":");
 
-    // Command palette should appear
-    await expect(page.locator(".std-gate")).toBeVisible();
+    // Command launcher should appear
+    await expect(page.locator(".std-launcher")).toBeVisible();
 
     // Should have "::" in the search field (command mode)
-    const input = page.locator(".std-gate-input");
+    const input = page.locator(".std-launcher-input");
     await expect(input).toHaveValue("::");
   });
 });

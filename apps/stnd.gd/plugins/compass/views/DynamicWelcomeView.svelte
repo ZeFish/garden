@@ -2,9 +2,9 @@
   import Icon from "@landscape/stones/Icon.svelte";
   import { getIconName } from "@landscape/stones/icons.js";
   import { navigate } from "astro:transitions/client";
-  import { compassView } from "@compass/compass";
+  import { launcherView } from "@launcher/launcher";
   import { visitorStore } from "@garden/Visitor.ts";
-  import { getPageState } from "@compass/compass";
+  import { getPageState } from "@launcher/launcher";
   import { onMount } from "svelte";
 
   // Props

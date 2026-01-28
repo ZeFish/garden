@@ -15,7 +15,12 @@
 
 import { navigate } from "astro:transitions/client";
 import { visitorStore, setVisitor, clearVisitor } from "@garden/Visitor";
-import { bootCompass, compassToggle, compassView, compassPrompt } from "@compass/compass";
+import {
+  bootLauncher,
+  launcherToggle,
+  launcherView,
+  launcherPrompt,
+} from "@launcher/launcher";
 
 import { initKeyboard, registerShortcut } from "@stnd/client/keyboard";
 import { initGestures } from "@stnd/client/gestures";
@@ -68,32 +73,32 @@ export async function boot() {
       }),
     ]);
 
-    // 3. Register Commands (The Compass)
-    await bootCompass();
-    log.info("🧭 Compass system initialized");
+    // 3. Register Commands (The Launcher)
+    await bootLauncher();
+    log.info("🧭 Launcher system initialized");
 
     // 4. Register Input Handlers
     initKeyboard({
-      onTypeSearch: (key) => compassToggle(key),
+      onTypeSearch: (key) => launcherToggle(key),
     });
 
     // Register Default Shortcuts
     registerShortcut({
       key: "k",
       meta: true,
-      action: () => compassToggle(),
+      action: () => launcherToggle(),
     });
 
     registerShortcut({
       key: "p",
       meta: true,
-      action: () => compassToggle(),
+      action: () => launcherToggle(),
     });
 
     registerShortcut({
       key: ":",
       shift: true,
-      action: () => compassToggle("::"),
+      action: () => launcherToggle("::"),
     });
 
     registerShortcut({
@@ -105,7 +110,7 @@ export async function boot() {
       key: "n",
       meta: true,
       shift: true,
-      action: () => compassPrompt("::new"),
+      action: () => launcherPrompt("::new"),
     });
 
     registerShortcut({
@@ -119,7 +124,7 @@ export async function boot() {
           const target = rest ? `/${rest}` : "/";
           navigate(target);
         } else {
-          compassPrompt("::edit");
+          launcherPrompt("::edit");
         }
       },
     });
@@ -129,7 +134,7 @@ export async function boot() {
       meta: true,
       action: () => {
         if (window.location.pathname !== "/") {
-          compassToggle();
+          launcherToggle();
         }
       },
     });
@@ -144,7 +149,7 @@ export async function boot() {
 
     initGestures({
       onSwipeBack: () => window.history.back(),
-      onDoubleClick: () => compassToggle(),
+      onDoubleClick: () => launcherToggle(),
     });
 
     // 5. Initialize Deep Linking (Text Fragment Anchors)

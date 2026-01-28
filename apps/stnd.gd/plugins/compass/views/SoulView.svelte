@@ -4,7 +4,7 @@
   import { visitorStore } from "@garden/Visitor.ts";
   import { ICONS } from "@landscape/stones/icons.js";
   import { actions } from "astro:actions";
-  import { openCompass } from "@compass/compass";
+  import { openLauncher } from "@launcher/launcher";
   import Author from "@garden/Author.ts";
   import { navigate } from "astro:transitions/client";
 

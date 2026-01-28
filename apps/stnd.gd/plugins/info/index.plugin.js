@@ -1,15 +1,14 @@
 /**
  * INFO SPORE (The Colophon)
  *
- * Displays note metadata in a Swiss-styled compass view.
+ * Displays note metadata in a Swiss-styled launcher view.
  * Shows word count, reading time, license, and typeface.
  *
  * Philosophy: Metadata shouldn't clutter the reading experience.
- * Instead, it's accessible on demand through the compass system.
+ * Instead, it's accessible on demand through the launcher system.
  *
  * Command: ::info
  */
-
 
 import Log from "@stnd/log";
 
@@ -19,7 +18,7 @@ export default {
   description: "Note metadata and production details in a Swiss-styled view.",
 
   components: {
-    "compass:view": [
+    "launcher:view": [
       {
         trigger: "::info",
         component: "./InfoView.svelte",
@@ -34,7 +33,7 @@ export default {
     ],
   },
 
-  compass: {
+  launcher: {
     label: "View Note Info",
     icon: "ph:info",
     trigger: (q) => {
@@ -51,8 +50,8 @@ export default {
     },
     action: async () => {
       try {
-        const { compassView } = await import("@compass/compass");
-        compassView("::info");
+        const { launcherView } = await import("@launcher/launcher");
+        launcherView("::info");
       } catch (err) {
         if (typeof window !== "undefined") {
           window.toast("Info view unavailable", "error");

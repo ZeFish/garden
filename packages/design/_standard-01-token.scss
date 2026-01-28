@@ -57,6 +57,14 @@
 
   /* Design standard system */
   --blur: blur(8px);
+
+  /* Official noise overlay tokens
+     --noise-overlay holds the SVG data-uri (defined centrally).
+     These tokens control how we apply the overlay in components. */
+  --noise-overlay-opacity: 0.08;
+  --noise-overlay-opacity-modal: 0.04;
+  --noise-overlay-blend: multiply;
+
   --stroke-width: max(1px, 0.06rem);
   --stroke-width-l: calc(var(--stroke-width) * 2);
   /*  --border-hairline */

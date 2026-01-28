@@ -9,7 +9,7 @@
  */
 import StandardPlugin from "@stnd/compo/StandardPlugin";
 import Toast from "@stnd/compo/Toast";
-import Compass from "@compass/Compass.svelte";
+import Launcher from "@launcher/Launcher.svelte";
 
 const { root } = Astro.locals;
 const uiLang = root?.visitor?.raw?.preferences?.uiLanguage || "en";
@@ -18,7 +18,7 @@ const uiLang = root?.visitor?.raw?.preferences?.uiLanguage || "en";
 <!-- SYSTEM LAYER (Persists across navigation) -->
 <div id="standard-os" transition:persist="standard-os">
   <Toast />
-  <Compass client:load uiLang={uiLang} />
+  <Launcher client:load uiLang={uiLang} />
 
   <!-- BACKPACK ZONE: Global System Plugins (e.g. DropZone, AudioPlayer) -->
   <StandardPlugin zone="backpack" hydrated={true} />

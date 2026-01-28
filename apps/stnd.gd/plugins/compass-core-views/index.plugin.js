@@ -1,16 +1,16 @@
 /**
- * Core Compass Views Plugin
+ * Core Launcher Views Plugin
  *
- * Moves the built-in compass views into the plugin system via extensions.
- * Each entry registers a view under the `compass:view` zone.
+ * Moves the built-in launcher views into the plugin system via extensions.
+ * Each entry registers a view under the `launcher:view` zone.
  */
 
 export default {
-  id: "compass-core-views",
-  name: "Core Compass Views",
-  description: "Built-in views for the Compass command palette.",
+  id: "launcher-core-views",
+  name: "Launcher Core Views",
+  description: "Built-in views for the Launcher command palette.",
   components: {
-    "compass:view": [
+    "launcher:view": [
       {
         trigger: "::share",
         component: "../compass/views/ShareView.svelte",

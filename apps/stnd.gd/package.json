@@ -25,6 +25,7 @@
     "db:reset:local": "node src/scripts/reset-database.js --local",
     "log": "wrangler tail",
     "commit": "git add . && git commit",
+    "journal": "node ../../scripts/journal.mjs",
     "kill-node": "killall node || taskkill /F /IM node.exe"
   },
   "dependencies": {

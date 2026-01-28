@@ -1,7 +1,7 @@
 <script>
   import Icon from "@landscape/stones/Icon.svelte";
   import { ICONS } from "@landscape/stones/icons.js";
-  import { compassView } from "@compass/compass";
+  import { launcherView } from "@launcher/launcher";
 
   // Props
   let { close = () => {}, back = () => {} } = $props();

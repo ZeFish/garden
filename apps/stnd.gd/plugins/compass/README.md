@@ -1,4 +1,4 @@
-# Compass: The Command Palette System
+# Launcher: The Command Palette System
 
 **Status**: ✅ FULLY CONSOLIDATED (v5.0)  
 **Type**: Removable Feature  
@@ -6,9 +6,9 @@
 
 ---
 
-## What is Compass?
+## What is Launcher?
 
-Compass (formerly "Gate") is Standard Garden's universal command interface - a keyboard-driven palette that provides instant access to all system functions. Think of it as the operating system's control panel.
+Launcher (formerly "Gate") is Standard Garden's universal command interface - a keyboard-driven palette that provides instant access to all system functions. Think of it as the operating system's control panel.
 
 **Key Capabilities:**
 
@@ -33,9 +33,9 @@ Compass (formerly "Gate") is Standard Garden's universal command interface - a k
 ### Current Structure
 
 ```
-compass/
-├── compass.ts            # ALL logic in one file (~570 lines)
-├── Compass.svelte        # UI component
+launcher/
+├── launcher.ts            # ALL logic in one file (~570 lines)
+├── Launcher.svelte        # UI component
 └── views/                # Svelte view components
     ├── ApiView.svelte
     ├── DynamicWelcomeView.svelte
@@ -95,18 +95,30 @@ Perfect for vanilla HTML, Astro components, or any framework. No JavaScript requ
 
 ```html
 <!-- Open a specific view -->
-<button data-compass-view="::login">Sign Up / Login</button>
-<button data-compass-view="::soul">Profile</button>
-<button data-compass-view="::help">Help</button>
+<button data-launcher-view="::login">Sign Up / Login</button>
+<button data-launcher-view="::soul">Profile</button>
+<button data-launcher-view="::help">Help</button>
 
-<!-- Toggle the Compass open/closed -->
-<button data-compass-toggle>Open Compass</button>
+<!-- Toggle the Launcher open/closed -->
+<button data-launcher-toggle>Open Launcher</button>
 
-<!-- Open Compass with search prompt -->
-<button data-compass-prompt="search term">Search</button>
+<!-- Open Launcher with search prompt -->
+<button data-launcher-prompt="search term">Search</button>
 ```
 
-**How it works:** Compass.svelte listens for clicks on any element with `data-compass-view`, `data-compass-prompt`, or `data-compass-toggle` attributes.
+**How it works:** Launcher.svelte listens for clicks on any element with `data-launcher-view`, `data-launcher-prompt`, or `data-launcher-toggle` attributes.
+
+Customize vertical position:
+You can control the Launcher's vertical offset by setting the CSS variable `--launcher-top` (default: 15vh). For mobile, set `--launcher-mobile-top` as needed.
+
+Example:
+
+```css
+:root {
+  --launcher-top: 22vh;
+  --launcher-mobile-top: 1rem;
+}
+```
 
 #### 2. Svelte Actions (For Svelte Components)
 
@@ -115,18 +127,18 @@ Reactive and type-safe. Use when building Svelte islands.
 ```svelte
 <script>
   // Canonical imports
-  import { openCompass, toggleCompass } from "../compass/compass";
+  import { openLauncher, toggleLauncher } from "../launcher/launcher";
 </script>
 
 <!-- Open a specific view -->
-<button use:openCompass="::login">Sign Up / Login</button>
+<button use:openLauncher="::login">Sign Up / Login</button>
 
-<!-- Open Compass with search compassToggle -->
-<button use:toggleCompass="search term">Search</button>
+<!-- Open Launcher with search toggle -->
+<button use:toggleLauncher="search term">Search</button>
 
 <!-- Advanced: Object syntax -->
-<button use:openCompass={{ view: "::soul" }}>Profile</button>
-<button use:openCompass={{ prompt: "my query" }}>Search</button>
+<button use:openLauncher={{ view: "::soul" }}>Profile</button>
+<button use:openLauncher={{ prompt: "my query" }}>Search</button>
 ```
 
 **Benefits:**
@@ -239,19 +251,19 @@ register(
 
 ```typescript
 import { 
-  bootCompass, 
+  bootLauncher, 
   register, 
   registry, 
-  compassView, 
-  compassOpenWithPrompt, 
-  compassPrompt,
-  compassToggle,
-  openCompass,
-  toggleCompass,
-  Compass 
-} from "../compass/compass";
-```
+  launcherView, 
+  launcherOpenWithPrompt, 
+  launcherPrompt,
+  launcherToggle,
+  openLauncher,
+  toggleLauncher,
+  Launcher
+} from "../launcher/launcher";
 
+await bootLauncher();
 ---
 
 
@@ -349,8 +361,8 @@ register("::bold", { title: "Bold", context: "editor" }, () => {
 
 - "Gate" → "Compass" (reflects navigation/control purpose)
 - `bootCompass()` is the only boot entrypoint
-- `data-compass-*` attributes are the only supported HTML hooks (`data-compass-view`, `data-compass-prompt`, `data-compass-toggle`)
-- `toggle-compass` is the only supported event
+- `data-launcher-*` attributes are the only supported HTML hooks (`data-launcher-view`, `data-launcher-prompt`, `data-launcher-toggle`)
+- `toggle-launcher` is the only supported event
 
 **Current Usage:**
 

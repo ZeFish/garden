@@ -1,10 +1,10 @@
 export default {
-    id: "compass",
-    name: "Compass",
-    description: "Standard Garden OS Gateway",
-    // Map @compass to this directory
-    aliases: {
-        "@compass": ".",
-    },
-    // Ensure components and logic are accessible
+  id: "launcher",
+  name: "Launcher",
+  description: "Standard Garden OS Launcher",
+  // Map @launcher to this directory
+  aliases: {
+    "@launcher": ".",
+  },
+  // Ensure components and logic are accessible
 };

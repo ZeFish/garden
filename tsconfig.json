@@ -21,7 +21,7 @@
       "@stnd/*": ["packages/*"],
       "@landscape/*": ["apps/stnd.gd/src/plugins/landscape/*"],
       "@garden/*": ["apps/stnd.gd/src/plugins/garden/*"],
-      "@compass/*": ["apps/stnd.gd/src/plugins/compass/*"],
+      "@launcher/*": ["apps/stnd.gd/src/plugins/launcher/*"],
       "@writer/*": ["apps/stnd.gd/src/plugins/writer/*"],
       "@/*": ["apps/stnd.gd/src/*"],
     },

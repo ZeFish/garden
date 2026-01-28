@@ -6,7 +6,7 @@
   import {
     getCurrentSlug,
     getCurrentWriterPath,
-  } from "../../compass/utils/urls.js";
+  } from "@launcher/utils/urls.js";
   import { visitorStore } from "@garden/Visitor.ts";
 
   // Props

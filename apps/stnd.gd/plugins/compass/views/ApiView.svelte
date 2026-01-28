@@ -15,7 +15,7 @@
   let copied = $state(false);
   let isRotating = $state(false);
 
-  import { compassView } from "@compass/compass";
+  import { launcherView } from "@launcher/launcher";
 
   let currentUser = $state(visitorStore.get());
   onMount(() => {

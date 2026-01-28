@@ -1,15 +1,15 @@
 /**
- * Compass Core Actions Plugin
+ * Launcher Core Actions Plugin
  *
- * Moves legacy Compass action modules into the plugin system.
- * Each entry registers a bundle of actions via "compass:action".
+ * Moves legacy Launcher action modules into the plugin system.
+ * Each entry registers a bundle of actions via "launcher:action".
  */
 export default {
-  id: "compass-core-actions",
-  name: "Compass Core Actions",
-  description: "Core action modules for the Compass command palette.",
+  id: "launcher-core-actions",
+  name: "Launcher Core Actions",
+  description: "Core action modules for the Launcher command palette.",
   extensions: {
-    "compass:action": [
+    "launcher:action": [
       {
         action: "./actions/navigation.js",
         meta: { label: "Navigation" },

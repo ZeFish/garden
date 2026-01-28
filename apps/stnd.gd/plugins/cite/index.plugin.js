@@ -32,9 +32,10 @@ const log = Log({ scope: "cite" });
 export default {
   id: "cite",
   name: "Cite Current Note",
-  description: "Create a new note with a wikilink citation to the current note.",
+  description:
+    "Create a new note with a wikilink citation to the current note.",
 
-  compass: {
+  launcher: {
     label: "Cite Current Note",
     icon: "ph:quotes",
     trigger: (q) =>
@@ -43,7 +44,7 @@ export default {
       q === "::quote" ||
       q === "::quote-note",
     action: async () => {
-      const { getCurrentSlug } = await import("../compass/utils/urls.js");
+      const { getCurrentSlug } = await import("@launcher/utils/urls.js");
       const slug = getCurrentSlug();
       if (!slug) {
         log.info("No note to cite - not viewing a note");
@@ -122,7 +123,7 @@ export default {
     filter: (selection) =>
       typeof selection === "string" && selection.trim().length > 0,
     action: async (selection) => {
-      const { getCurrentSlug } = await import("../compass/utils/urls.js");
+      const { getCurrentSlug } = await import("@launcher/utils/urls.js");
       const slug = getCurrentSlug();
       if (!slug) {
         log.info("No note to cite - not viewing a note");

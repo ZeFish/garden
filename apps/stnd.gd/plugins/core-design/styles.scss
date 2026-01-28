@@ -232,9 +232,9 @@ html::after {
   background-image: var(--noise-overlay);
 
   /* Blending Mode is critical for the "Paper" look */
-  mix-blend-mode: multiply;
+  mix-blend-mode: var(--noise-overlay-blend, multiply);
   /* or 'overlay' for a harsher look */
-  opacity: 0.08;
+  opacity: var(--noise-overlay-opacity, 0.08);
   /* Adjust this to control dirtiness */
 
   pointer-events: none;

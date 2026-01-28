@@ -2,7 +2,7 @@
   import Icon from "@landscape/stones/Icon.svelte";
   import Loader from "@landscape/stones/Loader.svelte";
   import { actions } from "astro:actions";
-  import { compassView } from "@compass/compass";
+  import { launcherView } from "@launcher/launcher";
 
   let { close, back } = $props();
   let user = $state(visitorStore.get());

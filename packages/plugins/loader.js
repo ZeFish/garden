@@ -188,9 +188,9 @@ export async function loadPlugins({
           if (existingPath !== resolvedPath) {
             log.warn(
               `Duplicate plugin ID "${def.id}" found in:` +
-                `\n  - ${existingPath}` +
-                `\n  - ${resolvedPath}` +
-                `\n  Ignoring the second one.`,
+              `\n  - ${existingPath}` +
+              `\n  - ${resolvedPath}` +
+              `\n  Ignoring the second one.`,
             );
           }
           return;
@@ -199,18 +199,18 @@ export async function loadPlugins({
         if (nextOrigin === "explicit" && existingOrigin !== "explicit") {
           log.warn(
             `Duplicate plugin ID "${def.id}" found in:` +
-              `\n  - ${existingPath}` +
-              `\n  - ${resolvedPath}` +
-              `\n  Prioritizing explicit plugin.`,
+            `\n  - ${existingPath}` +
+            `\n  - ${resolvedPath}` +
+            `\n  Prioritizing explicit plugin.`,
           );
           pluginMap.delete(existingPath);
         } else {
           if (existingPath !== resolvedPath) {
             log.warn(
               `Duplicate plugin ID "${def.id}" found in:` +
-                `\n  - ${existingPath}` +
-                `\n  - ${resolvedPath}` +
-                `\n  Ignoring the second one.`,
+              `\n  - ${existingPath}` +
+              `\n  - ${resolvedPath}` +
+              `\n  Ignoring the second one.`,
             );
           }
           return;
@@ -316,6 +316,7 @@ export async function loadPlugins({
   const integrationExtensions = []; // array of { pluginId, integration }
   const actionsExtensions = []; // array of { pluginId, entrypoint }
   const lifecycleExtensions = []; // array of { pluginId, hook, entrypoint }
+  const contentExtensions = []; // array of { pluginId, entrypoint }
   const styleExtensions = []; // array of unresolved or absolute paths
   const scriptExtensions = []; // array of scripts to inject
 
@@ -508,6 +509,26 @@ export async function loadPlugins({
       });
     }
 
+    // M. CONTENT
+    if (def.content) {
+      if (typeof def.content === "string") {
+        log.debug(`    └─ Content (external): ${def.content}`);
+        const entrypoint = path.resolve(pluginDir, def.content);
+        contentExtensions.push({
+          type: "external",
+          entrypoint,
+        });
+      } else {
+        log.debug(`    └─ Content (inline)`);
+        contentExtensions.push({
+          type: "inline",
+          entrypoint: filePath,
+        });
+      }
+    }
+
+
+
     // L. RUNTIME REGISTRY
     const {
       routes,
@@ -522,6 +543,7 @@ export async function loadPlugins({
       dependencies,
       aliases,
       extensions,
+      content,
       ...clientPayload
     } = def;
     const clientKeys = Object.keys(clientPayload).filter(
@@ -542,6 +564,7 @@ export async function loadPlugins({
     integrationExtensions,
     actionsExtensions,
     lifecycleExtensions,
+    contentExtensions,
     styleExtensions,
     scriptExtensions,
   };

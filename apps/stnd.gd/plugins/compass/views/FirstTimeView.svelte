@@ -2,7 +2,7 @@
   import { getCurrentShortUrl } from "../utils/urls.js";
   import { copyToClipboard } from "@stnd/client/copy-to-clipboard";
   import { navigate } from "astro:transitions/client";
-  import { compassView } from "@compass/compass";
+  import { launcherView } from "@launcher/launcher";
   import Icon from "@landscape/stones/Icon.svelte";
 
   // Props
@@ -51,7 +51,7 @@
   }
 
   function openLogin() {
-    compassView("::login");
+    launcherView("::login");
   }
 </script>
 

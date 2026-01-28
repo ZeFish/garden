@@ -47,6 +47,10 @@ integrations?: Array<any>
 // - string → path to file exporting actions object(s)
 actions?: string
 
+// Content Collections
+// - string → path to file exporting collections (e.g., "./content.ts")
+content?: string
+
 // Dependencies
 // - List of plugin IDs that must be loaded before this plugin
 dependencies?: string[]
@@ -152,6 +156,40 @@ export const onRequest = defineMiddleware(async (context, next) => {
   return next();
 });
 ```
+
+### Content Extensions
+
+Plugins can define Astro Content Collections. The content config module (e.g., `content.ts`) should export the collections object or individual collection definitions.
+
+**Manifest (`my.plugin.js`):**
+```javascript
+export default {
+  id: "my-plugin",
+  content: "./content.ts"
+}
+```
+
+**Content Config (`./content.ts`):**
+```typescript
+import { defineCollection, z } from "astro:content";
+import { glob } from "astro/loaders";
+
+export const myCollection = defineCollection({
+  loader: glob({ pattern: "*.md", base: "./content/my-collection" }),
+  schema: z.object({ /* ... */ }),
+});
+```
+
+The application's `src/content.config.ts` must then import and merge these collections:
+```typescript
+import { collections as pluginCollections } from "virtual:standard/content";
+
+export const collections = {
+  ...pluginCollections,
+  // local collections...
+};
+```
+
 
 ## Authoring Guide
 

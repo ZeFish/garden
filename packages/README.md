@@ -1,6 +1,6 @@
 # Standard Garden OS Scope
 
-> **@stnd** is the modular ecosystem that powers the Standard Garden OS. It provides a comprehensive suite of packages for aesthetic web development, plugin management, and fine-art typography.
+> **@stnd** is the modular ecosystem that powers the Standard Garden OS. It provides a comprehensive suite of packages for aesthetic web development, plugin management, and fine-art typography. For repository-level developer utilities (for example, the Journal helper that creates `logs/YYMMDD.md`), see `/scripts/README.md`.
 
 ## 📦 Core Packagess
 
