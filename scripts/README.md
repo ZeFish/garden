@@ -1,23 +1,32 @@
-# Scripts
+# Scripts — Journal Helper
 
-We keep scripts here the way we keep chisels: sharp, labeled, and only as many as we truly need.
+This folder contains small repository-level helper scripts. The main one is the Journal helper:
 
-## What belongs here
+- `scripts/journal.mjs` — small CLI for daily journaling (creates `logs/YYMMDD.md`).
 
-- **One-off maintenance** tasks that shouldn’t live in app code.
-- **Operational helpers** for local setup or verification.
-- **Project hygiene** tools that keep the garden tidy.
+Why have a repo-level journal?
+- Provides a single canonical place to log small progress notes for the whole monorepo
+- Useful to share decisions, small experiments, and file-level notes without needing to create a full dev database note
 
-## What does not belong here
+Quick reference
+- Append an entry to today's log
 
-- App logic.
-- Long-term workflows better expressed in `package.json` scripts.
-- Backward-compatibility shims. We don’t keep them.
+```bash
+node scripts/journal.mjs "Added noise tokens and Compass overlay"
+```
 
-## How to add a script
+- Edit today's log in your `$EDITOR`
 
-- Keep it small and single‑purpose.
-- Name it clearly.
-- Explain the *why* in a comment at the top.
+```bash
+node scripts/journal.mjs edit
+```
 
-If you don’t need it this month, you probably don’t need it at all.
+- View today's log
+
+```bash
+node scripts/journal.mjs view
+```
+
+- Logs are saved to `logs/YYMMDD.md` (YYMMDD uses 2-digit year, e.g. `260128.md`)
+
+If you need other options, run the script with no args to get help or inspect `scripts/journal.mjs` directly.
