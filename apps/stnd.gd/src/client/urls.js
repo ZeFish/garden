@@ -1,6 +1,7 @@
 /**
- * Compass URL helpers (browser-only, no Note model dependency)
+ * Client URL helpers (browser-only, no Note model dependency)
  * Plain JavaScript version to avoid TypeScript parsing in strip-only mode.
+ * Moved out of the Compass/Launcher plugin into `src/client`.
  */
 
 const SHORT_DOMAIN = "https://stdn.gd";

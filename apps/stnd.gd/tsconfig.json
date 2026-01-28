@@ -5,6 +5,7 @@
   "compilerOptions": {
     "baseUrl": ".",
     "paths": {
+      "@/*": ["src/*"],
       "@garden/*": ["plugins/garden/*"],
       "@writer/*": ["plugins/writer/*"],
       "@launcher/*": ["plugins/launcher/*"],

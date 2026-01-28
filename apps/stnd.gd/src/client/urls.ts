@@ -1,5 +1,10 @@
 /**
- * Compass URL helpers (browser-only, no Note model dependency)
+ * Client URL helpers (browser-only, no Note model dependency)
+ *
+ * Moved out of the Compass/Launcher plugin into `src/client` so browser-only
+ * utilities live with other client concerns and are available to any client
+ * island without pulling plugin code.
+ *
  * Keep client bundles light by isolating window/path parsing here.
  */
 
@@ -118,3 +123,11 @@ export function noteToUrl(note: any): string {
   const identifier = isAnonymous ? nanoId : slug || nanoId;
   return identifier ? `${prefix}/${identifier}` : prefix;
 }
+
+export default {
+  getCurrentSlug,
+  getCurrentWriterPath,
+  getCurrentShortUrl,
+  isLikelyNotePage,
+  noteToUrl,
+};

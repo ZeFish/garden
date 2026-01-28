@@ -6,7 +6,9 @@
   import {
     getCurrentSlug,
     getCurrentWriterPath,
-  } from "@launcher/utils/urls.js";
+    getCurrentShortUrl,
+    isLikelyNotePage,
+  } from "@/client/urls.js";
   import { visitorStore } from "@garden/Visitor.ts";
 
   // Props

@@ -7,7 +7,7 @@
  */
 
 import { getIconName, ICONS } from "../landscape/stones/icons.js";
-import { noteToUrl, isLikelyNotePage } from "./utils/urls.js";
+import { noteToUrl, isLikelyNotePage } from "../../src/client/urls";
 import { visitorStore, ANONYMOUS_CONSTANTS } from "@garden/Visitor.ts";
 import { actions } from "astro:actions";
 
@@ -114,7 +114,11 @@ if (typeof window !== "undefined") {
  * @param meta - Metadata { title, desc, type, context, icon, size }
  * @param actionOrView - Either a function (action) or Svelte component (view)
  */
-export function register(trigger: string, meta: CommandMeta, actionOrView: any): void {
+export function register(
+  trigger: string,
+  meta: CommandMeta,
+  actionOrView: any,
+): void {
   log.debug(`Registering launcher command: ${trigger}`);
   registry.update((state) => {
     log.debug(`🔧 Registering ${trigger}:`, {
@@ -144,7 +148,10 @@ export function register(trigger: string, meta: CommandMeta, actionOrView: any):
       isAction = typeof actionOrView === "function" && !isComponent;
     }
 
-    if (isComponent || (typeof actionOrView === "object" && actionOrView !== null)) {
+    if (
+      isComponent ||
+      (typeof actionOrView === "object" && actionOrView !== null)
+    ) {
       state.views[trigger] = actionOrView;
       state.commands.push({
         trigger,
@@ -170,7 +177,10 @@ export function register(trigger: string, meta: CommandMeta, actionOrView: any):
       });
     }
 
-    log.debug(`✅ Registered ${trigger}, total launcher commands:`, state.commands.length);
+    log.debug(
+      `✅ Registered ${trigger}, total launcher commands:`,
+      state.commands.length,
+    );
     return state;
   });
 }
@@ -178,14 +188,22 @@ export function register(trigger: string, meta: CommandMeta, actionOrView: any):
 /**
  * Convenience function to register a command (action)
  */
-export function registerCommand(trigger: string, meta: CommandMeta, action: () => void): void {
+export function registerCommand(
+  trigger: string,
+  meta: CommandMeta,
+  action: () => void,
+): void {
   return register(trigger, { ...meta, type: "action" }, action);
 }
 
 /**
  * Convenience function to register a view
  */
-export function registerView(trigger: string, meta: CommandMeta, view: any): void {
+export function registerView(
+  trigger: string,
+  meta: CommandMeta,
+  view: any,
+): void {
   return register(trigger, { ...meta, type: "view" }, view);
 }
 
@@ -199,7 +217,11 @@ export function getPageState(user: any = null): PageState {
   }
 
   const path = window.location.pathname;
-  const state: PageState = { context: "global", noteSlug: null, isOwnNote: false };
+  const state: PageState = {
+    context: "global",
+    noteSlug: null,
+    isOwnNote: false,
+  };
 
   if (path.startsWith("/writer")) {
     state.context = "editor";
@@ -243,7 +265,10 @@ export function getPageState(user: any = null): PageState {
   return state;
 }
 
-export function getContextualCommands(commands: Command[], user: any = null): Command[] {
+export function getContextualCommands(
+  commands: Command[],
+  user: any = null,
+): Command[] {
   const pageState = getPageState(user);
   const currentContext = pageState.context;
 
@@ -256,7 +281,9 @@ export function getContextualCommands(commands: Command[], user: any = null): Co
       const userRole = user && user.role ? user.role : null;
       if (!userRole) return false;
 
-      const requiredRoles = Array.isArray(cmd.requireRole) ? cmd.requireRole : [cmd.requireRole];
+      const requiredRoles = Array.isArray(cmd.requireRole)
+        ? cmd.requireRole
+        : [cmd.requireRole];
 
       let allowedRoles = requiredRoles;
       if (
@@ -272,7 +299,9 @@ export function getContextualCommands(commands: Command[], user: any = null): Co
 
     if (!cmd.context) return true;
     if (Array.isArray(cmd.context)) {
-      return cmd.context.includes(currentContext) || cmd.context.includes("global");
+      return (
+        cmd.context.includes(currentContext) || cmd.context.includes("global")
+      );
     }
     return cmd.context === currentContext || cmd.context === "global";
   });
@@ -320,17 +349,28 @@ export function computeMatches(
   query: string,
   registryCommands: Command[],
   searchResults: LauncherResult[],
-  currentUser: any
+  currentUser: any,
 ): LauncherResult[] {
   const isCommand = query.startsWith("::");
-  const contextualCommands = getContextualCommands(registryCommands, currentUser);
+  const contextualCommands = getContextualCommands(
+    registryCommands,
+    currentUser,
+  );
 
   if (isCommand) {
-    const normalizedQuery = query.trimStart().replace(/^::\s*/, "::").toLowerCase();
+    const normalizedQuery = query
+      .trimStart()
+      .replace(/^::\s*/, "::")
+      .toLowerCase();
     const searchTerm = normalizedQuery.replace(/^::/, "");
 
     const pluginMatches = (plugins as any[])
-      .filter((p) => p.launcher && typeof p.launcher.trigger === "function" && p.launcher.trigger(normalizedQuery))
+      .filter(
+        (p) =>
+          p.launcher &&
+          typeof p.launcher.trigger === "function" &&
+          p.launcher.trigger(normalizedQuery),
+      )
       .map((p) => ({
         title: p.launcher.label,
         desc: "System Plugin",
@@ -342,7 +382,12 @@ export function computeMatches(
       }));
 
     if (!searchTerm) {
-      return [...pluginMatches, ...contextualCommands.map((c) => ({ ...c, type: c.type || "command" } as LauncherResult))];
+      return [
+        ...pluginMatches,
+        ...contextualCommands.map(
+          (c) => ({ ...c, type: c.type || "command" }) as LauncherResult,
+        ),
+      ];
     }
 
     const titleMatches: LauncherResult[] = [];
@@ -352,7 +397,10 @@ export function computeMatches(
       const titleMatch = c.title.toLowerCase().includes(searchTerm);
       const descMatch = c.desc && c.desc.toLowerCase().includes(searchTerm);
 
-      const result: LauncherResult = { ...c, type: c.type || "command" } as LauncherResult;
+      const result: LauncherResult = {
+        ...c,
+        type: c.type || "command",
+      } as LauncherResult;
 
       if (titleMatch) titleMatches.push(result);
       else if (descMatch) descMatches.push(result);
@@ -366,11 +414,20 @@ export function computeMatches(
   const q = query.toLowerCase();
 
   const commandMatches = contextualCommands
-    .filter((c) => c.title.toLowerCase().includes(q) || (c.desc && c.desc.toLowerCase().includes(q)))
-    .map((c) => ({ ...c, type: c.type || "command" } as LauncherResult));
+    .filter(
+      (c) =>
+        c.title.toLowerCase().includes(q) ||
+        (c.desc && c.desc.toLowerCase().includes(q)),
+    )
+    .map((c) => ({ ...c, type: c.type || "command" }) as LauncherResult);
 
   const pluginMatches = (plugins as any[])
-    .filter((p) => p.launcher && typeof p.launcher.trigger === "function" && p.launcher.trigger(query))
+    .filter(
+      (p) =>
+        p.launcher &&
+        typeof p.launcher.trigger === "function" &&
+        p.launcher.trigger(query),
+    )
     .map((p) => ({
       title: p.launcher.label,
       desc: "System Plugin",
@@ -394,7 +451,7 @@ export function execute(
     close: () => void;
     setView: (view: any) => void;
     views: Record<string, any>;
-  }
+  },
 ): void {
   if (!item) return;
 
@@ -515,7 +572,10 @@ export function openLauncher(
  *   <button use:toggleLauncher>Toggle</button>
  *   <button use:toggleLauncher="search query">Search</button>
  */
-export function toggleLauncher(node: HTMLElement, initialQuery: PromptText = "") {
+export function toggleLauncher(
+  node: HTMLElement,
+  initialQuery: PromptText = "",
+) {
   if (typeof window === "undefined") {
     return { update() {}, destroy() {} };
   }
@@ -557,10 +617,10 @@ function initActions() {
       const bundledActions = Array.isArray(entry.actions)
         ? entry.actions
         : Array.isArray(entry.action)
-        ? entry.action
-        : Array.isArray(entry.action?.actions)
-        ? entry.action.actions
-        : null;
+          ? entry.action
+          : Array.isArray(entry.action?.actions)
+            ? entry.action.actions
+            : null;
 
       if (bundledActions) {
         bundledActions.forEach((item: any) => {
@@ -611,7 +671,11 @@ function initViews() {
     const launcherViews = componentExtensions?.["launcher:view"] || [];
     launcherViews.forEach((entry: any) => {
       if (entry.trigger && entry.component) {
-        register(entry.trigger, { ...entry.meta, type: "view" }, entry.component);
+        register(
+          entry.trigger,
+          { ...entry.meta, type: "view" },
+          entry.component,
+        );
       }
     });
     log.info(`Registered ${launcherViews.length} launcher views from plugins`);

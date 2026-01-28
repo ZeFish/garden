@@ -44,7 +44,7 @@ export default {
       q === "::quote" ||
       q === "::quote-note",
     action: async () => {
-      const { getCurrentSlug } = await import("@launcher/utils/urls.js");
+      const { getCurrentSlug } = await import("@/client/urls.js");
       const slug = getCurrentSlug();
       if (!slug) {
         log.info("No note to cite - not viewing a note");
@@ -123,7 +123,7 @@ export default {
     filter: (selection) =>
       typeof selection === "string" && selection.trim().length > 0,
     action: async (selection) => {
-      const { getCurrentSlug } = await import("@launcher/utils/urls.js");
+      const { getCurrentSlug } = await import("@/client/urls.js");
       const slug = getCurrentSlug();
       if (!slug) {
         log.info("No note to cite - not viewing a note");

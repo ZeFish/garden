@@ -9,7 +9,7 @@ import {
   getCurrentSlug,
   getCurrentWriterPath,
   getCurrentShortUrl,
-} from "@launcher/utils/urls.js";
+} from "@/client/urls.js";
 import { Note } from "@garden/Note.ts";
 import { copyToClipboard } from "@stnd/client/copy-to-clipboard";
 import Log from "@stnd/log";
