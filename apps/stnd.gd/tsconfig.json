@@ -8,7 +8,7 @@
       "@/*": ["src/*"],
       "@garden/*": ["plugins/garden/*"],
       "@writer/*": ["plugins/writer/*"],
-      "@launcher/*": ["plugins/launcher/*"],
+      "@launcher/*": ["plugins/compass/*"],
       "@landscape/*": ["plugins/landscape/*"],
       "@stnd/core": ["../../packages/core/src/index.ts"],
     },

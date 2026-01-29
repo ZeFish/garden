@@ -123,7 +123,9 @@
           if (registryState.views[launcherParam]) {
             launcherView(launcherParam);
           } else {
-            log.warn(`View "${launcherParam}" not found, opening default launcher`);
+            log.warn(
+              `View "${launcherParam}" not found, opening default launcher`,
+            );
             launcherToggle();
           }
         }
@@ -204,9 +206,15 @@
       window.removeEventListener("keydown", handleKey);
       window.removeEventListener("toggle-launcher", toggleLauncherHandler);
       window.removeEventListener("open-launcher", launcherViewHandler);
-      window.removeEventListener("launcher-execute-command", executeLauncherHandler);
+      window.removeEventListener(
+        "launcher-execute-command",
+        executeLauncherHandler,
+      );
       document.removeEventListener("click", dataAttributeHandler);
-      document.removeEventListener("astro:before-swap", closeOnNavigationHandler);
+      document.removeEventListener(
+        "astro:before-swap",
+        closeOnNavigationHandler,
+      );
       unsubscribeRegistry();
       unsubVisitor();
     };
@@ -356,7 +364,8 @@
       tabindex="0"
       aria-label="Close launcher"
       onclick={() => launcherToggle()}
-      onkeydown={(e) => (e.key === "Enter" || e.key === " ") && launcherToggle()}
+      onkeydown={(e) =>
+        (e.key === "Enter" || e.key === " ") && launcherToggle()}
     ></div>
 
     <div
@@ -402,53 +411,51 @@
               <div class="error">Missing view component</div>
             {/if}
           </div>
-        {:else}
-          {#if isSearching}
-            <div class="std-launcher-empty">
-              <Loader />
-            </div>
-          {:else if matches.length > 0}
-            {#each matches as item, i}
-              <button
-                class="std-launcher-item"
-                class:active={i === activeIndex}
-                onclick={() => execute(item)}
-                onmouseenter={() => handleMouseEnter(i)}
-              >
-                {#if item.icon}
-                  <span class="std-launcher-item-icon">
-                    <Icon icon={getIconName(item.icon)} />
-                  </span>
-                {:else}
-                  <span class="std-launcher-item-icon">
-                    <Icon icon="ph:terminal-window" />
-                  </span>
-                {/if}
-                <div class="std-launcher-item-content flex-far">
-                  <div class="std-launcher-item-title">
-                    {item.title}
-                  </div>
-                  {#if item.desc}
-                    <div class="std-launcher-item-desc">{item.desc}</div>
-                  {/if}
+        {:else if isSearching}
+          <div class="std-launcher-empty">
+            <Loader />
+          </div>
+        {:else if matches.length > 0}
+          {#each matches as item, i}
+            <button
+              class="std-launcher-item"
+              class:active={i === activeIndex}
+              onclick={() => execute(item)}
+              onmouseenter={() => handleMouseEnter(i)}
+            >
+              {#if item.icon}
+                <span class="std-launcher-item-icon">
+                  <Icon icon={getIconName(item.icon)} />
+                </span>
+              {:else}
+                <span class="std-launcher-item-icon">
+                  <Icon icon="ph:terminal-window" />
+                </span>
+              {/if}
+              <div class="std-launcher-item-content flex-far">
+                <div class="std-launcher-item-title">
+                  {item.title}
                 </div>
-
-                {#if item.username && item.type === "search-result"}
-                  <a
-                    href="/@{item.username}"
-                    class="std-launcher-item-username"
-                    aria-label="View {item.username}'s profile"
-                    onclick={(e) => e.stopPropagation()}
-                    data-astro-prefetch
-                  >
-                    @{item.username}
-                  </a>
+                {#if item.desc}
+                  <div class="std-launcher-item-desc">{item.desc}</div>
                 {/if}
-              </button>
-            {/each}
-          {:else}
-            <div class="std-launcher-empty">No signals found in the garden.</div>
-          {/if}
+              </div>
+
+              {#if item.username && item.type === "search-result"}
+                <a
+                  href="/@{item.username}"
+                  class="std-launcher-item-username"
+                  aria-label="View {item.username}'s profile"
+                  onclick={(e) => e.stopPropagation()}
+                  data-astro-prefetch
+                >
+                  @{item.username}
+                </a>
+              {/if}
+            </button>
+          {/each}
+        {:else}
+          <div class="std-launcher-empty">No signals found in the garden.</div>
         {/if}
       </div>
 
@@ -457,12 +464,19 @@
         <div>
           {#if currentUser && currentUser.id !== 1}
             <div class="std-launcher-user inline">
-              <a href="/@{currentUser.username}" class="no-underline" data-astro-prefetch>
+              <a
+                href="/@{currentUser.username}"
+                class="no-underline"
+                data-astro-prefetch
+              >
                 {currentUser.email}
               </a>
             </div>
           {:else}
-            <button class="no-underline smaller" onclick={() => launcherView("::login")}>
+            <button
+              class="no-underline smaller"
+              onclick={() => launcherView("::login")}
+            >
               {t("gate.login")}
             </button>
           {/if}
@@ -489,7 +503,7 @@
     align-items: flex-start;
     justify-content: center;
     z-index: 5000;
-    padding-top: var(--launcher-top, 15vh);
+    padding-top: var(--launcher-top, 66vh);
     font-family: var(--font-interface, sans-serif);
   }
 

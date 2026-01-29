@@ -1,10 +1,11 @@
 {
-    "name": "@stnd/themes",
-    "version": "0.5.0",
-    "exports": {
-        "./*": "./*"
-    },
-    "publishConfig": {
-        "access": "public"
-    }
+  "name": "@stnd/themes",
+  "version": "0.5.0",
+  "type": "module",
+  "exports": {
+    "./*": "./*"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
 }
