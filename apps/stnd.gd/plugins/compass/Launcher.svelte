@@ -503,7 +503,7 @@
     align-items: flex-start;
     justify-content: center;
     z-index: 5000;
-    padding-top: var(--launcher-top, 66vh);
+    padding-top: var(--launcher-top, 33vh);
     font-family: var(--font-interface, sans-serif);
   }
 

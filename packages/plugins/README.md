@@ -23,6 +23,12 @@ routes?: Array<{
 // Styles
 // - starts with "@" → imported as-is (package import)
 // - else resolved relative to plugin dir and injected via injectScript("page-ssr")
+//
+// Note: All plugin `styles` are now bundled into the `virtual:standard/styles`
+// virtual module. The framework imports this module from the global layout so
+// plugin CSS is guaranteed to be emitted at build time (works for both
+// `output: "server"` and `output: "static"`). If a plugin needs to inject raw
+// head markup (link/script/meta), use the `head` field instead.
 styles?: string[]
 
 // Scripts
