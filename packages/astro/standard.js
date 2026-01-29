@@ -11,6 +11,7 @@ import { loadPlugins } from "@stnd/plugins/loader.js";
 import {
   generateConfigModule,
   generatePluginsModule,
+  generateStylesModule,
   generateComponentsModule,
   generateMiddlewareModule,
   generateActionsModule,
@@ -119,6 +120,7 @@ export default function standard(options = {}) {
               "virtual:standard/actions",
               "virtual:standard/hooks",
               "virtual:standard/content",
+              "virtual:standard/styles",
             ];
             if (vModules.includes(id)) return `\0${id.replace(":", "-")}`;
           },
@@ -139,6 +141,8 @@ export default function standard(options = {}) {
               );
             if (id === "\0virtual-standard/content")
               return generateContentModule(contentExtensions);
+            if (id === "\0virtual-standard-styles")
+              return generateStylesModule(styleExtensions);
           },
         };
 
