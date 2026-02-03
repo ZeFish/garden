@@ -141,10 +141,12 @@ export default function standard(options = {}) {
               );
             if (id === "\0virtual-standard/content")
               return generateContentModule(contentExtensions);
-            if (id === "\0virtual-standard-styles")
+            if (id === "\0virtual-standard/styles")
               return generateStylesModule(styleExtensions);
           },
         };
+
+        const packageRoot = path.resolve(__dirname, "..");
 
         // 4. Update Config
         updateConfig({
@@ -162,18 +164,18 @@ export default function standard(options = {}) {
             resolve: {
               alias: {
                 ...aliasExtensions,
-                "@stnd/design": "@stnd/design",
-                "@stnd/themes": "@stnd/themes",
-                "@stnd/log": "@stnd/log",
-                "@stnd/compo": "@stnd/compo",
-                "@stnd/plugins": "@stnd/plugins",
-                "@stnd/layout": "@stnd/layout",
-                "@stnd/md": "@stnd/md",
-                "@stnd/lab": "@stnd/lab",
-                "@stnd/client": "@stnd/client",
-                "@stnd/cloudflare": "@stnd/cloudflare",
-                "@stnd/ai": "@stnd/ai",
-                "@stnd/fonts": "@stnd/fonts",
+                "@stnd/design": path.resolve(packageRoot, "design"),
+                "@stnd/themes": path.resolve(packageRoot, "themes"),
+                "@stnd/log": path.resolve(packageRoot, "log"),
+                "@stnd/compo": path.resolve(packageRoot, "compo"),
+                "@stnd/plugins": path.resolve(packageRoot, "plugins"),
+                "@stnd/layout": path.resolve(packageRoot, "layout"),
+                "@stnd/md": path.resolve(packageRoot, "md"),
+                "@stnd/lab": path.resolve(packageRoot, "lab"),
+                "@stnd/client": path.resolve(packageRoot, "client"),
+                "@stnd/cloudflare": path.resolve(packageRoot, "cloudflare"),
+                "@stnd/ai": path.resolve(packageRoot, "ai"),
+                "@stnd/fonts": path.resolve(packageRoot, "fonts"),
               },
             },
           },
