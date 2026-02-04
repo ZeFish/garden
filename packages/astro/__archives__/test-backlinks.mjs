@@ -1,4 +1,4 @@
-import { getBacklinkGraph } from "./plugins/markdown/remark/backlinks.js";
+import { getBacklinkGraph } from "./plugins/markdown/remark/backlinks";
 
 console.log("Imported successfully");
 try {

@@ -14,7 +14,7 @@ import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
 import yaml from "js-yaml";
-import Logger from "../core/logger.js";
+import Logger from "../core/logger";
 
 const logger = Logger({ scope: "Tokens" });
 

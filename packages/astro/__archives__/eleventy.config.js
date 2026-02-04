@@ -1,5 +1,5 @@
-import Standard from "./11ty/standard.js";
-import DocGenerator from "./11ty/doc-generator.js";
+import Standard from "./11ty/standard";
+import DocGenerator from "./11ty/doc-generator";
 
 import { fileURLToPath } from "url";
 import { dirname, join } from "path";

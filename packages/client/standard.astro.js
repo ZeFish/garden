@@ -28,7 +28,7 @@
    *
    * @example
    *   // Enable with default settings
-   *   import { initAstro } from '@stnd/astro/js/standard-astro.js';
+   *   import { initAstro } from '@stnd/astro/js/standard-astro';
    *   initAstro();
    *
    *   // Or use specific event for late re-initialization

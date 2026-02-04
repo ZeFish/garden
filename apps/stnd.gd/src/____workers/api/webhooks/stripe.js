@@ -12,8 +12,8 @@
  */
 
 import Stripe from "stripe";
-import { getUserByStripeCustomerId, updateSubscription } from "../../../src/lib/core/users/data.js";
-import logger from "../../../src/lib/logger.js";
+import { getUserByStripeCustomerId, updateSubscription } from "../../../src/lib/core/users/data";
+import logger from "../../../src/lib/logger";
 
 const log = Log({ scope: "stripe-webhook" });
 

@@ -1,8 +1,8 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { modules as plugins } from "virtual:standard/plugins";
-  import { isPluginAllowed } from "@models/plugin-utils.js";
-  import { visitorStore } from "@models/Visitor.ts";
+  import { isPluginAllowed } from "@models/plugin-utils";
+  import { visitorStore } from "@models/Visitor";
   import Icon from "@layouts/stones/Icon.svelte";
 
   /**

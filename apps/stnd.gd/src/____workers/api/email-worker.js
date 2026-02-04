@@ -12,9 +12,9 @@
  */
 
 import PostalMime from "postal-mime";
-import { getUserByEmailToken } from "../../lib/core/users/data.js";
-import { generateShortId, slugify } from "../../lib/shared/string.js";
-import { constructNoteUrl } from "../../shared/urls.js";
+import { getUserByEmailToken } from "../../lib/core/users/data";
+import { generateShortId, slugify } from "../../lib/shared/string";
+import { constructNoteUrl } from "../../shared/urls";
 import Log from "@stnd/log";
 
 const log = Log({ scope: "email-worker" });

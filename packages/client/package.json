@@ -5,12 +5,10 @@
   "author": "Francis Fontaine",
   "license": "MIT",
   "exports": {
-    "./*": {
-      "svelte": "./*.svelte",
-      "js": "./*.js",
-      "ts": "./*.ts",
-      "default": "./*.js"
-    }
+    "./*.svelte": "./*.svelte",
+    "./*.js": "./*.js",
+    "./*.ts": "./*.ts",
+    "./*": "./*.js"
   },
   "dependencies": {
     "@stnd/log": "workspace:*",

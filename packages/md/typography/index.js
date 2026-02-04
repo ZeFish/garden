@@ -7,19 +7,19 @@
  * @module typography
  */
 
-import { registerTypographyPlugin } from './manager.js';
+import { registerTypographyPlugin } from './manager';
 
 // Import all typography plugins
-import * as Syntax from './syntax.js';
-import * as ObsidianComments from './obsidian-comments.js';
-import * as Tags from './tags.js';
-import * as Wikilinks from './wikilinks.js';
-import * as Punctuation from './punctuation.js';
-import * as Quotes from './quotes.js';
-import * as Fractions from './fractions.js';
-import * as Arrows from './arrows.js';
-import * as Spacing from './spacing.js';
-import * as Orphans from './orphans.js';
+import * as Syntax from './syntax';
+import * as ObsidianComments from './obsidian-comments';
+import * as Tags from './tags';
+import * as Wikilinks from './wikilinks';
+import * as Punctuation from './punctuation';
+import * as Quotes from './quotes';
+import * as Fractions from './fractions';
+import * as Arrows from './arrows';
+import * as Spacing from './spacing';
+import * as Orphans from './orphans';
 
 /**
  * Initialize all typography plugins
@@ -53,7 +53,7 @@ export {
   getMarkdownItPlugins,
   getAllTypographyPlugins,
   clearTypographyPlugins,
-} from './manager.js';
+} from './manager';
 
 // Re-export configuration
 export {
@@ -65,4 +65,4 @@ export {
   getRulesForLocale,
   getOrphanWordsForLocale,
   defaultConfig,
-} from './config.js';
+} from './config';

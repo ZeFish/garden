@@ -1,5 +1,5 @@
-import Standard from "./src/eleventy/standard.js";
-import DocGenerator from "./src/eleventy/doc-generator.js";
+import Standard from "./src/eleventy/standard";
+import DocGenerator from "./src/eleventy/doc-generator";
 
 import { fileURLToPath } from "url";
 import { dirname, join } from "path";

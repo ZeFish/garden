@@ -8,6 +8,9 @@ importers:
 
   .:
     dependencies:
+      glob:
+        specifier: ^11.1.0
+        version: 11.1.0
       workers-og:
         specifier: ^0.0.27
         version: 0.0.27
@@ -103,9 +106,6 @@ importers:
       '@11ty/eleventy':
         specifier: ^3.1.2
         version: 3.1.2
-      '@notionhq/client':
-        specifier: ^5.9.0
-        version: 5.9.0
       '@playwright/test':
         specifier: ^1.58.0
         version: 1.58.0
@@ -127,9 +127,6 @@ importers:
       kill-port:
         specifier: ^2.0.1
         version: 2.0.1
-      notion-to-md:
-        specifier: ^3.1.9
-        version: 3.1.9
       sass:
         specifier: ^1.97.3
         version: 1.97.3
@@ -512,8 +509,8 @@ importers:
         specifier: ^3.7.0
         version: 3.7.0
       '@astrojs/svelte':
-        specifier: ^6.0.0
-        version: 6.0.2(@types/node@25.0.10)(astro@5.16.15(@types/node@25.0.10)(jiti@2.6.1)(rollup@4.57.0)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(typescript@5.9.3)(yaml@2.8.2))(sass-embedded@1.97.3)(sass@1.97.3)(svelte@5.48.0)(terser@5.46.0)(typescript@5.9.3)
+        specifier: ^8.0.0-beta.2
+        version: 8.0.0-beta.2(@types/node@25.0.10)(astro@6.0.0-beta.6(@types/node@25.0.10)(jiti@2.6.1)(rollup@4.57.0)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(typescript@5.9.3)(yaml@2.8.2))(jiti@2.6.1)(sass-embedded@1.97.3)(sass@1.97.3)(svelte@5.48.0)(terser@5.46.0)(typescript@5.9.3)(yaml@2.8.2)
       '@fontsource-variable/fraunces':
         specifier: ^5.2.9
         version: 5.2.9
@@ -532,6 +529,9 @@ importers:
       '@fontsource/instrument-serif':
         specifier: ^5.2.8
         version: 5.2.8
+      '@notionhq/client':
+        specifier: ^5.9.0
+        version: 5.9.0
       '@stnd/ai':
         specifier: workspace:*
         version: link:../ai
@@ -572,8 +572,8 @@ importers:
         specifier: workspace:*
         version: link:../utils
       astro:
-        specifier: ^5.2.0
-        version: 5.16.15(@types/node@25.0.10)(jiti@2.6.1)(rollup@4.57.0)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(typescript@5.9.3)(yaml@2.8.2)
+        specifier: ^6.0.0-beta.6
+        version: 6.0.0-beta.6(@types/node@25.0.10)(jiti@2.6.1)(rollup@4.57.0)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(typescript@5.9.3)(yaml@2.8.2)
       astro-icon:
         specifier: ^1.1.5
         version: 1.1.5
@@ -607,6 +607,9 @@ importers:
       modern-normalize:
         specifier: ^3.0.1
         version: 3.0.1
+      notion-to-md:
+        specifier: ^3.1.9
+        version: 3.1.9
       pdfjs-dist:
         specifier: ^5.4.530
         version: 5.4.530
@@ -6942,6 +6945,27 @@ snapshots:
       - supports-color
       - terser
 
+  '@astrojs/svelte@8.0.0-beta.2(@types/node@25.0.10)(astro@6.0.0-beta.6(@types/node@25.0.10)(jiti@2.6.1)(rollup@4.57.0)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(typescript@5.9.3)(yaml@2.8.2))(jiti@2.6.1)(sass-embedded@1.97.3)(sass@1.97.3)(svelte@5.48.0)(terser@5.46.0)(typescript@5.9.3)(yaml@2.8.2)':
+    dependencies:
+      '@sveltejs/vite-plugin-svelte': 6.2.4(svelte@5.48.0)(vite@7.3.1(@types/node@25.0.10)(jiti@2.6.1)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(yaml@2.8.2))
+      astro: 6.0.0-beta.6(@types/node@25.0.10)(jiti@2.6.1)(rollup@4.57.0)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(typescript@5.9.3)(yaml@2.8.2)
+      svelte: 5.48.0
+      svelte2tsx: 0.7.46(svelte@5.48.0)(typescript@5.9.3)
+      typescript: 5.9.3
+      vite: 7.3.1(@types/node@25.0.10)(jiti@2.6.1)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(yaml@2.8.2)
+    transitivePeerDependencies:
+      - '@types/node'
+      - jiti
+      - less
+      - lightningcss
+      - sass
+      - sass-embedded
+      - stylus
+      - sugarss
+      - terser
+      - tsx
+      - yaml
+
   '@astrojs/svelte@8.0.0-beta.2(@types/node@25.0.10)(astro@6.0.0-beta.6(@types/node@25.0.10)(jiti@2.6.1)(rollup@4.57.0)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(typescript@5.9.3)(yaml@2.8.2))(jiti@2.6.1)(sass-embedded@1.97.3)(sass@1.97.3)(svelte@5.48.5)(terser@5.46.0)(typescript@5.9.3)(yaml@2.8.2)':
     dependencies:
       '@sveltejs/vite-plugin-svelte': 6.2.4(svelte@5.48.5)(vite@7.3.1(@types/node@25.0.10)(jiti@2.6.1)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(yaml@2.8.2))
@@ -8448,6 +8472,13 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
+  '@sveltejs/vite-plugin-svelte-inspector@5.0.2(@sveltejs/vite-plugin-svelte@6.2.4(svelte@5.48.0)(vite@7.3.1(@types/node@25.0.10)(jiti@2.6.1)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(yaml@2.8.2)))(svelte@5.48.0)(vite@7.3.1(@types/node@25.0.10)(jiti@2.6.1)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(yaml@2.8.2))':
+    dependencies:
+      '@sveltejs/vite-plugin-svelte': 6.2.4(svelte@5.48.0)(vite@7.3.1(@types/node@25.0.10)(jiti@2.6.1)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(yaml@2.8.2))
+      obug: 2.1.1
+      svelte: 5.48.0
+      vite: 7.3.1(@types/node@25.0.10)(jiti@2.6.1)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(yaml@2.8.2)
+
   '@sveltejs/vite-plugin-svelte-inspector@5.0.2(@sveltejs/vite-plugin-svelte@6.2.4(svelte@5.48.5)(vite@7.3.1(@types/node@25.0.10)(jiti@2.6.1)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(yaml@2.8.2)))(svelte@5.48.5)(vite@7.3.1(@types/node@25.0.10)(jiti@2.6.1)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(yaml@2.8.2))':
     dependencies:
       '@sveltejs/vite-plugin-svelte': 6.2.4(svelte@5.48.5)(vite@7.3.1(@types/node@25.0.10)(jiti@2.6.1)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(yaml@2.8.2))
@@ -8467,6 +8498,16 @@ snapshots:
       vitefu: 1.1.1(vite@5.4.21(@types/node@25.0.10)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0))
     transitivePeerDependencies:
       - supports-color
+
+  '@sveltejs/vite-plugin-svelte@6.2.4(svelte@5.48.0)(vite@7.3.1(@types/node@25.0.10)(jiti@2.6.1)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(yaml@2.8.2))':
+    dependencies:
+      '@sveltejs/vite-plugin-svelte-inspector': 5.0.2(@sveltejs/vite-plugin-svelte@6.2.4(svelte@5.48.0)(vite@7.3.1(@types/node@25.0.10)(jiti@2.6.1)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(yaml@2.8.2)))(svelte@5.48.0)(vite@7.3.1(@types/node@25.0.10)(jiti@2.6.1)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(yaml@2.8.2))
+      deepmerge: 4.3.1
+      magic-string: 0.30.21
+      obug: 2.1.1
+      svelte: 5.48.0
+      vite: 7.3.1(@types/node@25.0.10)(jiti@2.6.1)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(yaml@2.8.2)
+      vitefu: 1.1.1(vite@7.3.1(@types/node@25.0.10)(jiti@2.6.1)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(yaml@2.8.2))
 
   '@sveltejs/vite-plugin-svelte@6.2.4(svelte@5.48.5)(vite@7.3.1(@types/node@25.0.10)(jiti@2.6.1)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(yaml@2.8.2))':
     dependencies:
@@ -8671,7 +8712,7 @@ snapshots:
       sirv: 3.0.2
       tinyglobby: 0.2.15
       tinyrainbow: 3.0.3
-      vitest: 4.0.18(@types/node@25.0.10)(@vitest/ui@4.0.18)(happy-dom@20.4.0)(jiti@2.6.1)(jsdom@27.4.0)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(yaml@2.8.2)
+      vitest: 4.0.18(@types/node@25.0.10)(@vitest/ui@4.0.18)(happy-dom@15.11.7)(jiti@2.6.1)(jsdom@27.4.0)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(yaml@2.8.2)
 
   '@vitest/utils@4.0.18':
     dependencies:

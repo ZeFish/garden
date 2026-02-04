@@ -2,9 +2,9 @@
 // VISITOR DOMAIN MODEL
 // ============================================================================
 
-import type Garden from "./Garden.js";
-import type Root from "./Root.js";
-import type { Note } from "./Note.js";
+import type Garden from "./Garden";
+import type Root from "./Root";
+import type { Note } from "./Note";
 import type { APIContext, AstroCookies } from "astro";
 import { atom } from "nanostores";
 import { getSession, signJWT } from "@stnd/utils/auth";

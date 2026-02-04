@@ -26,7 +26,7 @@ import { initKeyboard, registerShortcut } from "@stnd/client/keyboard";
 import { initGestures } from "@stnd/client/gestures";
 import { initIconify } from "@stnd/client/iconify";
 import { initTextFragments } from "@stnd/client/deep-link";
-import { initEInk } from "@stnd/utils/eink.js";
+import { initEInk } from "@stnd/utils/eink";
 
 import Log from "@stnd/log";
 

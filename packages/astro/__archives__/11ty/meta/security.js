@@ -1,6 +1,6 @@
 // src/eleventy/security.js
 
-import Logger from "../../core/logger.js";
+import Logger from "../../core/logger";
 
 export default function (eleventyConfig, site = {}) {
   // Read user config

@@ -1,10 +1,10 @@
-import { DocParser } from "./doc-parser.js";
+import { DocParser } from "./doc-parser";
 import path from "path";
 import fs from "fs";
 import { glob } from "glob";
 import { fileURLToPath } from "url";
 import crypto from "crypto";
-import Logger from "../core/logger.js";
+import Logger from "../core/logger";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const projectRoot = path.resolve(__dirname, "../../");

@@ -12,7 +12,7 @@
  * - ::export-my-garden → export all notes for signed-in user (zip)
  */
 // Removed top-level import to avoid load-time resolution issues in Node
-// import { getCurrentSlug } from "@/client/urls.js";
+// import { getCurrentSlug } from "@/client/urls";
 
 export default {
   id: "export",
@@ -37,9 +37,9 @@ export default {
     action: async () => {
       const { actions } = await import("astro:actions");
       const { sanitizeFilename, makeUniqueFilename, downloadBlob } =
-        await import("./utils.js");
+        await import("./utils");
       const { zipSync, strToU8 } = await import("fflate");
-      const { getCurrentSlug } = await import("@/client/urls.js");
+      const { getCurrentSlug } = await import("@/client/urls");
 
       const exportCurrentMarkdown = async () => {
         const slug = getCurrentSlug();
@@ -96,7 +96,7 @@ export default {
       };
 
       const exportGarden = async () => {
-        const { visitorStore } = await import("@models/Visitor.ts");
+        const { visitorStore } = await import("@models/Visitor");
         const currentUser = visitorStore.get();
         if (!currentUser) {
           window.toast("Please log in to export your garden", "error");

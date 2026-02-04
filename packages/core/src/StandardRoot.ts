@@ -1,4 +1,4 @@
-import Visitor from "./Visitor.js";
+import Visitor from "./Visitor";
 import Log from "@stnd/log";
 
 const log = Log({ scope: "Root" });

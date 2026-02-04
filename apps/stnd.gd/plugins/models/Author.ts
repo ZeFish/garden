@@ -1,6 +1,6 @@
-import type Garden from "./Garden.js";
-import type Root from "./Root.js";
-import type { Note } from "./Note.js";
+import type Garden from "./Garden";
+import type Root from "./Root";
+import type { Note } from "./Note";
 import { generateShortId } from "@stnd/utils";
 import Log from "@stnd/log";
 
@@ -486,7 +486,7 @@ export default class Author {
     `;
 
     const result = await root.db.prepare(query).bind(authorId, limit).all();
-    const { Note: NoteModel } = await import("./Note.js");
+    const { Note: NoteModel } = await import("./Note");
 
     return (result.results || []).map(
       (row: any) => new NoteModel(root, row),

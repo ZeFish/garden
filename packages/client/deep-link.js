@@ -13,7 +13,7 @@
  */
 
 import Log from "@stnd/log";
-import { generateTextFragmentUrl } from "./generate-text-fragment-url.js";
+import { generateTextFragmentUrl } from "./generate-text-fragment-url";
 
 const log = Log({ scope: "DeepLink" });
 

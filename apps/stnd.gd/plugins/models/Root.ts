@@ -2,9 +2,9 @@
 import type { APIContext } from "astro";
 import type { ExecutionContext } from "@cloudflare/workers-types";
 import { StandardRoot, Visitor as StandardVisitor } from "@stnd/core";
-import Garden from "./Garden.js";
-import Visitor from "./Visitor.js";
-import Author from "./Author.js";
+import Garden from "./Garden";
+import Visitor from "./Visitor";
+import Author from "./Author";
 import Log from "@stnd/log";
 
 const log = Log({ scope: "Root" }) as any;

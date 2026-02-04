@@ -1,5 +1,5 @@
 
-import { StandardRoot } from "./StandardRoot.js";
+import { StandardRoot } from "./StandardRoot";
 
 export abstract class StandardModel<TData, TRoot extends StandardRoot = StandardRoot> {
     public raw: TData;

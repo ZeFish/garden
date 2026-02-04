@@ -9,7 +9,7 @@
 
 import { getCollection, render } from "astro:content";
 import Base from "../../layouts/Base.astro";
-import { generatePermalink } from "../../core/permalink.js";
+import { generatePermalink } from "../../core/permalink";
 
 export async function getStaticPaths() {
   const content = await getCollection("content");

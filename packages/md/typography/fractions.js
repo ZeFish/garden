@@ -19,7 +19,7 @@
  * @stage post
  */
 
-import { fractionMap } from './config.js';
+import { fractionMap } from './config';
 
 export const detect = () => true;
 

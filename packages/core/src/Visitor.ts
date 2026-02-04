@@ -1,5 +1,5 @@
 import Log from "@stnd/log";
-import type { StandardRoot } from "./StandardRoot.js";
+import type { StandardRoot } from "./StandardRoot";
 import type { APIContext } from "astro";
 
 const log = Log({ scope: "Visitor" });

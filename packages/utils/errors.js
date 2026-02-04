@@ -3,7 +3,7 @@
  * Provides consistent error responses, logging, and security
  */
 
-import logger from "../core/logger.js";
+import logger from "../core/logger";
 
 const log = logger({ scope: "errors" });
 

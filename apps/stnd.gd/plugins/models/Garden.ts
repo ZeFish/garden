@@ -24,14 +24,14 @@
  *   const connections = await note.getRelated(5);
  */
 
-import type Root from "./Root.js";
-import type Author from "./Author.js";
-import type Visitor from "./Visitor.js";
-import AuthorModel from "./Author.js";
-import type { Note } from "./Note.js";
+import type Root from "./Root";
+import type Author from "./Author";
+import type Visitor from "./Visitor";
+import AuthorModel from "./Author";
+import type { Note } from "./Note";
 import type { APIContext } from "astro";
 import Log from "@stnd/log";
-import ThemeResolver from "./ThemeResolver.js";
+import ThemeResolver from "./ThemeResolver";
 
 const gardenLog = Log({ scope: "Garden" });
 
@@ -198,7 +198,7 @@ export default class Garden {
       .bind(limit, offset)
       .all();
 
-    const { Note: NoteModel } = await import("./Note.js");
+    const { Note: NoteModel } = await import("./Note");
     const notes = (result.results || []).map((row: any) => new NoteModel(this.root, row));
     const hasMore = offset + notes.length < total;
 
@@ -209,7 +209,7 @@ export default class Garden {
    * Check if a note exists in this garden
    */
   async contains(identifier: string): Promise<boolean> {
-    const { Note: NoteModel } = await import("./Note.js");
+    const { Note: NoteModel } = await import("./Note");
     const note = await NoteModel.load(this.root, identifier, {
       checkPermissions: false,
     });

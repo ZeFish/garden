@@ -255,7 +255,7 @@ import {
     runPreProcessing as typoPre,
     runPostProcessing as typoPost,
     getRulesForLocale as typoRules
-} from "./typography/index.js";
+} from "./typography/index";
 
 // Auto-initialize typography on load
 initializeTypographyPlugins();

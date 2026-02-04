@@ -4,7 +4,7 @@ import NoteCard from "@layouts/Forest.card.astro";
 import BoringAvatar from "@layouts/stones/BoringAvatar.svelte";
 import Log from '@stnd/log';
 import Earth from "@layouts/Earth.astro";
-import type { Note as NoteType } from "@models/Note.ts";
+import type { Note as NoteType } from "@models/Note";
 
 const log = Log({ scope: 'Profile' });
 
@@ -40,7 +40,7 @@ try {
         }
     } else if (normalizedUsername) {
         // Fetch author by normalized username using the garden context
-        const { default: Author } = await import('@models/Author.ts');
+        const { default: Author } = await import('@models/Author');
 
         if (normalizedUsername && garden) {
             const gardener = await Author.findByUsername(root, normalizedUsername);
@@ -76,12 +76,12 @@ try {
     } else {
         // Fetch user's public notes using the garden context
         if (garden) {
-            const { default: Author } = await import('@models/Author.ts');
+            const { default: Author } = await import('@models/Author');
             notes = await Author.getPublicNotes(root, user.id, 50);
 
             // Check for custom profile page (profile.standard.md note) using the normalized username
             if (normalizedUsername) {
-                const { Note } = await import('@models/Note.ts');
+                const { Note } = await import('@models/Note');
                 const profileNote = await Note.load(root, `${normalizedUsername}/profile.standard`);
                 // Note instances expose their row as `.raw`. Also, Note.render() returns an object
                 // with `{ html, css, meta, plugins, injectedCSS }` — we only want the HTML string.

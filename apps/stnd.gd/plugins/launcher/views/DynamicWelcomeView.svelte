@@ -1,9 +1,9 @@
 <script>
   import Icon from "@layouts/stones/Icon.svelte";
-  import { getIconName } from "@layouts/stones/icons.js";
+  import { getIconName } from "@layouts/stones/icons";
   import { navigate } from "astro:transitions/client";
   import { launcherView } from "@launcher/launcher";
-  import { visitorStore } from "@models/Visitor.ts";
+  import { visitorStore } from "@models/Visitor";
   import { getPageState } from "@launcher/launcher";
   import { onMount } from "svelte";
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
-import { createPlugin } from '../src/commands/create-plugin.js';
-import { createGarden } from '../src/commands/create-garden.js';
+import { createPlugin } from '../src/commands/create-plugin';
+import { createGarden } from '../src/commands/create-garden';
 
 // process.argv looks like: [node_path, bin_path, command, ...args]
 const [, , command, ...args] = process.argv;

@@ -1,5 +1,5 @@
 <script>
-  import { getCurrentShortUrl } from "@/client/urls.js";
+  import { getCurrentShortUrl } from "@/client/urls";
   import { copyToClipboard } from "@stnd/client/copy-to-clipboard";
   import { navigate } from "astro:transitions/client";
   import { launcherView } from "@launcher/launcher";

@@ -7,9 +7,9 @@
  */
 
 import type { D1Database } from "@cloudflare/workers-types";
-import type Root from "./Root.js";
-import type Garden from "./Garden.js";
-import Author, { type AuthorData } from "./Author.js";
+import type Root from "./Root";
+import type Garden from "./Garden";
+import Author, { type AuthorData } from "./Author";
 import { StandardModel } from "@stnd/core";
 import {
   slugify,
@@ -182,7 +182,7 @@ export class Note extends StandardModel<NoteData, Root> {
 
     // F. Defaults
     if (applyThemeDefaults) {
-      const ThemeResolver = (await import("./ThemeResolver.js")).default;
+      const ThemeResolver = (await import("./ThemeResolver")).default;
       await ThemeResolver.applyDefaults(root.garden, note);
     }
 
@@ -1051,9 +1051,9 @@ export class Note extends StandardModel<NoteData, Root> {
    * CONNECTIONS: Get notes that link to this one
    */
   async getBacklinks(): Promise<Note[]> {
-    const { Mycelium } = await import("./Mycelium.js");
+    const { Mycelium } = await import("./Mycelium");
     // StandardModel provides access to 'this.root' which Garden needs
-    const Garden = (await import("./Garden.js")).default;
+    const Garden = (await import("./Garden")).default;
     const garden = new Garden(this.root);
     return Mycelium.getBacklinks(garden, this.raw.nano_id);
   }
@@ -1062,8 +1062,8 @@ export class Note extends StandardModel<NoteData, Root> {
    * SEMANTIC: Get AI-related notes
    */
   async getRelated(limit: number = 5): Promise<Note[]> {
-    const { Mycelium } = await import("./Mycelium.js");
-    const Garden = (await import("./Garden.js")).default;
+    const { Mycelium } = await import("./Mycelium");
+    const Garden = (await import("./Garden")).default;
     const garden = new Garden(this.root);
     return Mycelium.getRelatedByEmbedding(garden, this.raw.nano_id, limit);
   }

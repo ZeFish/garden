@@ -1,6 +1,6 @@
 <script>
   import { onMount, onDestroy } from "svelte";
-  import { scaleBlurFade } from "../transitions.js";
+  import { scaleBlurFade } from "../transitions";
   import Icon from "@layouts/stones/Icon.svelte";
 
   // MidShape class for p5.js animation - needs to be at top level for performance

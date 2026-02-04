@@ -9,12 +9,12 @@
     execute as engineExecute,
   } from "./launcher";
   import { visitorStore } from "@models/Visitor";
-  import { getIconName, ICONS } from "@layouts/stones/icons.js";
-  import { useTranslations } from "../../src/i18n/utils.ts";
+  import { getIconName, ICONS } from "@layouts/stones/icons";
+  import { useTranslations } from "../../src/i18n/utils";
   import DynamicWelcomeView from "./views/DynamicWelcomeView.svelte";
   import { onMount } from "svelte";
 
-  import { blurFade, scaleBlurFade } from "./transitions.js";
+  import { blurFade, scaleBlurFade } from "./transitions";
   import Loader from "@layouts/stones/Loader.svelte";
   import Log from "@stnd/log";
 

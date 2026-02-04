@@ -1,10 +1,10 @@
-import type { Note, NoteData } from "./Note.js";
+import type { Note, NoteData } from "./Note";
 import Log from "@stnd/log";
 import {
     parseProfileStandardDefaults,
     mergeAuthorDefaults,
-} from "./author-defaults.js";
-import type Garden from "./Garden.js";
+} from "./author-defaults";
+import type Garden from "./Garden";
 
 const log = Log({ scope: "ThemeResolver" }) as any;
 
@@ -41,7 +41,7 @@ export default class ThemeResolver {
             const now = Date.now();
             const cached = PROFILE_CACHE.get(profileSlug);
 
-            const { Note: NoteModel } = await import("./Note.js");
+            const { Note: NoteModel } = await import("./Note");
             // 1. Try Cache
             if (cached && now - cached.timestamp < PROFILE_CACHE_TTL) {
                 profileNote = new NoteModel(garden.root, cached.data);

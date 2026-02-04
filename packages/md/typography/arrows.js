@@ -17,7 +17,7 @@
  * @stage post
  */
 
-import { globalSymbols } from './config.js';
+import { globalSymbols } from './config';
 
 export const detect = () => true;
 

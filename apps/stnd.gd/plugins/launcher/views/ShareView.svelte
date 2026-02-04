@@ -1,15 +1,15 @@
 <script>
   import Icon from "@layouts/stones/Icon.svelte";
   import Loader from "@layouts/stones/Loader.svelte";
-  import { getIconName } from "@layouts/stones/icons.js";
+  import { getIconName } from "@layouts/stones/icons";
   import { copyToClipboard } from "@stnd/client/copy-to-clipboard";
   import {
     getCurrentSlug,
     getCurrentWriterPath,
     getCurrentShortUrl,
     isLikelyNotePage,
-  } from "@/client/urls.js";
-  import { visitorStore } from "@models/Visitor.ts";
+  } from "@/client/urls";
+  import { visitorStore } from "@models/Visitor";
 
   // Props
   let { close, back } = $props();

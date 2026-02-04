@@ -7,7 +7,7 @@
  *
  * Example:
  * ```typescript
- * import { createMockGarden } from './database.js';
+ * import { createMockGarden } from './database';
  * const mockGarden = createMockGarden();
  * const user = await Visitor.findById(mockGarden, 1);
  * ```

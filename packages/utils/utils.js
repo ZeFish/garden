@@ -535,5 +535,5 @@ export {
     sanitizeFilename,
     makeUniqueFilename,
     filenameConstants,
-} from "./filename.js";
-export * from "./css.js";
+} from "./filename";
+export * from "./css";

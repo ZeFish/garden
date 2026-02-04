@@ -13,7 +13,7 @@ import {
   disableEInkMode,
   resetEInkMode,
   initEInk
-} from '@stnd/utils/eink.js';
+} from '@stnd/utils/eink';
 
 describe('E-Ink Mode', () => {
   let htmlElement;

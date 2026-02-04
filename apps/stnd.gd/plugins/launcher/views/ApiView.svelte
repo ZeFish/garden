@@ -5,7 +5,7 @@
     visitorStore,
     setVisitor,
     ANONYMOUS_CONSTANTS,
-  } from "@models/Visitor.ts";
+  } from "@models/Visitor";
   import Icon from "@layouts/stones/Icon.svelte";
   import { actions } from "astro:actions";
 

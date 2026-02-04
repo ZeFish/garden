@@ -6,7 +6,7 @@
  * with proper caching headers (ETag, Cache-Control) for CDN/browser caching
  */
 
-import Author from "@models/Author.ts";
+import Author from "@models/Author";
 import Log from "@stnd/log";
 
 const log = Log({ scope: "api/users/custom.css" });

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { loadPlugins, buildPluginPatterns, discoverPluginFiles } from '../../../plugins/loader.js';
+import { loadPlugins, buildPluginPatterns, discoverPluginFiles } from '../../../plugins/loader';
 import { pathToFileURL, fileURLToPath } from 'url';
 import path from 'path';
 import { dirname } from 'path';

@@ -23,7 +23,7 @@ export async function initIconify({ preload = [] } = {}) {
   try {
     // Dynamically import Iconify to avoid SSR issues
     const { addAPIProvider, loadIcons } =
-      await import("@iconify/svelte/dist/functions.js");
+      await import("@iconify/svelte/dist/functions");
 
     // Configure Iconify API endpoints for the default provider
     // Note: Empty string '' configures the default public Iconify API provider
@@ -59,7 +59,7 @@ export async function preloadIcons(iconList) {
   if (typeof window === "undefined") return Promise.resolve();
 
   try {
-    const { loadIcons } = await import("@iconify/svelte/dist/functions.js");
+    const { loadIcons } = await import("@iconify/svelte/dist/functions");
     return loadIcons(iconList);
   } catch (error) {
     log.warn("Failed to preload icons:", error);

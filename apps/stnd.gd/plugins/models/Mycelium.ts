@@ -1,5 +1,5 @@
-import type Garden from "./Garden.js";
-import type { Note } from "./Note.js";
+import type Garden from "./Garden";
+import type { Note } from "./Note";
 import Log from "@stnd/log";
 
 const log = Log({ scope: "Mycelium" }) as any;
@@ -100,7 +100,7 @@ export class Mycelium {
         .bind(targetSlug, targetOwnerId)
         .all();
 
-      const { Note: NoteModel } = await import("./Note.js");
+      const { Note: NoteModel } = await import("./Note");
       return (backlinksResult.results || []).map((row: any) => new NoteModel(garden.root, row));
     } catch (error: any) {
       log.error("Backlink fetch failed", {
@@ -170,7 +170,7 @@ export class Mycelium {
         .bind(...relatedIds)
         .all();
 
-      const { Note: NoteModel } = await import("./Note.js");
+      const { Note: NoteModel } = await import("./Note");
       return (result.results || []).map((row: any) => new NoteModel(garden.root, row));
     } catch (error: any) {
       // If Vectorize binding is not available locally, log as debug to avoid noisy errors.

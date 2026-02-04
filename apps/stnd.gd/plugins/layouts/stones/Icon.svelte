@@ -15,7 +15,7 @@
    */
 
   import IconifyIcon from "@iconify/svelte";
-  import { getIconName, EMOJI_TO_SVG } from "./icons.js";
+  import { getIconName, EMOJI_TO_SVG } from "./icons";
 
   // Props
   let { icon = "", class: className = "", ...restProps } = $props();

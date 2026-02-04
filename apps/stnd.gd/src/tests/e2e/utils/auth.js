@@ -1,4 +1,4 @@
-import { signJWT } from "@stnd/utils/auth.js";
+import { signJWT } from "@stnd/utils/auth";
 
 // Default dev secret
 const JWT_SECRET = "dev-secret-key-change-me";

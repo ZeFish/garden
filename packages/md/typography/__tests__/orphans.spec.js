@@ -4,7 +4,7 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { transform } from '../orphans.js';
+import { transform } from '../orphans';
 
 describe('Orphan Prevention Plugin', () => {
   const context = { locale: 'en' };

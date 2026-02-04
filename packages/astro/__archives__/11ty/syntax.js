@@ -177,7 +177,7 @@
  * @see {file} src/eleventy/ai.js - AI integration system
  */
 
-import Logger from "../core/logger.js";
+import Logger from "../core/logger";
 
 /**
  * Syntax Processor Class

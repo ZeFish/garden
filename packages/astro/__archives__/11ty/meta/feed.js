@@ -7,7 +7,7 @@
  * @category 11ty Plugins
  */
 
-import Logger from "../../core/logger.js";
+import Logger from "../../core/logger";
 import pluginRss from "@11ty/eleventy-plugin-rss";
 import path from "path";
 import { fileURLToPath } from "url";

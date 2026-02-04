@@ -1,6 +1,6 @@
 import { visit } from "unist-util-visit";
 import Log from "@stnd/log";
-import { generatePermalink } from "../../../astro/utils/permalink.js";
+import { generatePermalink } from "../../../astro/utils/permalink";
 
 export default function remarkFrontmatterDefaults(options = {}) {
   const defaults = options.defaults || {};

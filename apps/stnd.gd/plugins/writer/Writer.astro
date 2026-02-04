@@ -428,14 +428,14 @@ const initialData = (Astro.props && Astro.props.initialData) ?? {
   import { autocompletion } from "@codemirror/autocomplete";
   import { actions } from "astro:actions";
   import { modules as plugins } from "virtual:standard/plugins";
-  import { isPluginAllowed } from "@models/plugin-utils.js";
+  import { isPluginAllowed } from "@models/plugin-utils";
 
   import { navigate } from "astro:transitions/client";
 
   // Import the Standard Editor system
-  import { weaverPreset, toggleViewMode, viewModeField } from "./codemirror.js";
-  import { imageUploadExtension } from "./image-upload.js";
-  import { getSvgMarkup } from "@layouts/stones/icons.js";
+  import { weaverPreset, toggleViewMode, viewModeField } from "./codemirror";
+  import { imageUploadExtension } from "./image-upload";
+  import { getSvgMarkup } from "@layouts/stones/icons";
 
   let editorView: EditorView | null = null;
   let currentMode: "weaver" | "mechanic" = "weaver"; // Default to Weaver mode

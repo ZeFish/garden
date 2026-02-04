@@ -30,6 +30,7 @@
   },
   "packageManager": "pnpm@10.28.2",
   "dependencies": {
+    "glob": "^11.1.0",
     "workers-og": "^0.0.27"
   }
 }

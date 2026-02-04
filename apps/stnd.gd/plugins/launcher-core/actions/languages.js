@@ -6,7 +6,7 @@
 import {
   getSupportedLanguages,
   getLanguageName,
-} from "@stnd/utils/i18n.js";
+} from "@stnd/utils/i18n";
 
 const languages = getSupportedLanguages();
 

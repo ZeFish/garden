@@ -9,7 +9,7 @@ import * as path from "path";
 import { createRequire } from "module";
 import Log from "@stnd/log";
 import { deepMerge } from "@stnd/utils";
-import { loadPlugins } from "@stnd/plugins/loader.js";
+import { loadPlugins } from "@stnd/plugins/loader";
 import {
   generateConfigModule,
   generatePluginsModule,
@@ -19,7 +19,7 @@ import {
   generateActionsModule,
   generateHooksModule,
   generateContentModule,
-} from "@stnd/plugins/virtual.js";
+} from "@stnd/plugins/virtual";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -63,7 +63,16 @@ export default function standard(options = {}) {
 
         // 1. Prepare Base Configuration
         const safeConfig = {};
-        const unsafeKeys = ["vite", "integrations", "server", "adapter", "markdown", "build", "_ai", "_cloudflare"];
+        const unsafeKeys = [
+          "vite",
+          "integrations",
+          "server",
+          "adapter",
+          "markdown",
+          "build",
+          "_ai",
+          "_cloudflare",
+        ];
         for (const key in config) {
           if (!unsafeKeys.includes(key)) safeConfig[key] = config[key];
         }
@@ -112,7 +121,7 @@ export default function standard(options = {}) {
         // 3. Register Middlewares
         if (addMiddleware && middlewareExtensions.length > 0) {
           const sortedMiddleware = [...middlewareExtensions].sort(
-            (a, b) => (a.order || 0) - (b.order || 0)
+            (a, b) => (a.order || 0) - (b.order || 0),
           );
           sortedMiddleware.forEach((mw) => {
             addMiddleware({
@@ -124,7 +133,20 @@ export default function standard(options = {}) {
 
         // 4. Vite & Workspace Aliases (Universal Resolution)
         const require = createRequire(import.meta.url);
-        const packages = ["design", "utils", "log", "themes", "fonts", "compo", "layout", "md", "plugins", "client", "cloudflare", "ai"];
+        const packages = [
+          "design",
+          "utils",
+          "log",
+          "themes",
+          "fonts",
+          "compo",
+          "layout",
+          "md",
+          "plugins",
+          "client",
+          "cloudflare",
+          "ai",
+        ];
 
         const aliases = packages.reduce((acc, pkg) => {
           const pkgName = `@stnd/${pkg}`;
@@ -143,22 +165,37 @@ export default function standard(options = {}) {
           vite: {
             resolve: {
               alias: aliases,
-              extensions: [".astro", ".mjs", ".js", ".ts", ".jsx", ".tsx", ".json"]
+              // Indispensable en Monorepo pour que @stnd/* reste @stnd/* et soit bundlé
+              // preserveSymlinks: true, -> dont apply it or common-ancestor-path will scream
+              extensions: [
+                ".astro",
+                ".mjs",
+                ".js",
+                ".ts",
+                ".jsx",
+                ".tsx",
+                ".json",
+              ],
             },
             optimizeDeps: {
               entries: (runtimeModules || [])
-                .map((m) => m.__importPath ? fileURLToPath(m.__importPath) : null)
+                .map((m) =>
+                  m.__importPath ? fileURLToPath(m.__importPath) : null,
+                )
                 .filter(Boolean),
-              exclude: ["@cloudflare/workers-types", "miniflare", "workerd"],
+              // On exclut uniquement le Standard Garden de l'optimisation
+              exclude: packages.map((p) => `@stnd/${p}`),
             },
             ssr: {
-              noExternal: [/@stnd\/.*/],
+              noExternal: ["@stnd/*"],
             },
           },
         });
 
         // 5. Asset Injection (Virtual Style Module + Individual Scripts)
-        log.debug(`Assets: ${styleExtensions.length} styles, ${scriptExtensions.length} scripts, ${headExtensions.length} head tags`);
+        log.debug(
+          `Assets: ${styleExtensions.length} styles, ${scriptExtensions.length} scripts, ${headExtensions.length} head tags`,
+        );
 
         // Inject the virtual styles module automatically (Clean & SSR-Safe)
         if (styleExtensions.length > 0) {
@@ -186,15 +223,25 @@ export default function standard(options = {}) {
               return "\0" + id.replace("virtual:", "virtual-");
           },
           load(id) {
-            const appHooks = lifecycleExtensions.filter(e => !e.hook.startsWith("astro:"));
-            if (id === "\0virtual-standard/config") return generateConfigModule(finalConfig);
-            if (id === "\0virtual-standard/plugins") return generatePluginsModule(runtimeModules);
-            if (id === "\0virtual-standard/components") return generateComponentsModule(componentExtensions);
-            if (id === "\0virtual-standard/middleware") return generateMiddlewareModule(middlewareExtensions);
-            if (id === "\0virtual-standard/actions") return generateActionsModule(actionsExtensions);
-            if (id === "\0virtual-standard/hooks") return generateHooksModule(appHooks);
-            if (id === "\0virtual-standard/styles") return generateStylesModule(styleExtensions);
-            if (id === "\0virtual-standard/content") return generateContentModule(contentExtensions);
+            const appHooks = lifecycleExtensions.filter(
+              (e) => !e.hook.startsWith("astro:"),
+            );
+            if (id === "\0virtual-standard/config")
+              return generateConfigModule(finalConfig);
+            if (id === "\0virtual-standard/plugins")
+              return generatePluginsModule(runtimeModules);
+            if (id === "\0virtual-standard/components")
+              return generateComponentsModule(componentExtensions);
+            if (id === "\0virtual-standard/middleware")
+              return generateMiddlewareModule(middlewareExtensions);
+            if (id === "\0virtual-standard/actions")
+              return generateActionsModule(actionsExtensions);
+            if (id === "\0virtual-standard/hooks")
+              return generateHooksModule(appHooks);
+            if (id === "\0virtual-standard/styles")
+              return generateStylesModule(styleExtensions);
+            if (id === "\0virtual-standard/content")
+              return generateContentModule(contentExtensions);
           },
         });
 

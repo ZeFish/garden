@@ -1,7 +1,7 @@
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
-import Logger from "../core/logger.js";
+import Logger from "../core/logger";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 

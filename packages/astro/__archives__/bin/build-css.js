@@ -14,8 +14,8 @@ import { fileURLToPath } from "url";
 import { compile } from "sass";
 import CleanCSS from "clean-css";
 import yaml from "js-yaml";
-import Logger from "../core/logger.js";
-import { generateTokens } from "./generate-tokens.js";
+import Logger from "../core/logger";
+import { generateTokens } from "./generate-tokens";
 
 const logger = Logger({
   scope: "CSS",

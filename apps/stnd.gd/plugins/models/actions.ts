@@ -6,9 +6,9 @@ import { defineAction } from "astro:actions";
 import { z } from "zod";
 import Log from "@stnd/log";
 
-import type { Note } from "./Note.js";
-import Author from "./Author.js";
-import Visitor, { ANONYMOUS_CONSTANTS } from "./Visitor.js";
+import type { Note } from "./Note";
+import Author from "./Author";
+import Visitor, { ANONYMOUS_CONSTANTS } from "./Visitor";
 
 const log = Log({ scope: "garden-actions" });
 
@@ -93,7 +93,7 @@ export const actions = {
             if (!locals.root?.visitor)
                 throw new Error("Visitor required");
             try {
-                const { Note: NoteModel } = await import("./Note.js");
+                const { Note: NoteModel } = await import("./Note");
                 const title = input.title ? sanitizeInput(input.title) : undefined;
                 const content = NoteModel.validateContent ? NoteModel.validateContent(sanitizeInput(input.content)) : sanitizeInput(input.content);
                 const note = await NoteModel.plant(locals.root, { ...input, title, content });
@@ -124,7 +124,7 @@ export const actions = {
             if (!locals.root?.visitor || locals.root.visitor.raw.isAnonymous)
                 throw new Error("Authentication required");
             try {
-                const { Note: NoteModel } = await import("./Note.js");
+                const { Note: NoteModel } = await import("./Note");
                 const updates = {};
                 if (input.title !== undefined) updates.title = sanitizeInput(input.title);
                 if (input.content !== undefined) updates.content = sanitizeInput(input.content);
@@ -145,7 +145,7 @@ export const actions = {
             const { locals } = context;
             if (!locals.root?.visitor || locals.root.visitor.raw.isAnonymous)
                 throw new Error("Authentication required");
-            const { Note: NoteModel } = await import("./Note.js");
+            const { Note: NoteModel } = await import("./Note");
             await NoteModel.uproot(locals.root, input.slug);
             return { success: true };
         },
@@ -163,7 +163,7 @@ export const actions = {
         handler: async (input, context) => {
             const { root } = context.locals;
             if (!root) throw new Error("Service unavailable");
-            const { Note: NoteModel } = await import("./Note.js");
+            const { Note: NoteModel } = await import("./Note");
             const note = await NoteModel.load(root, input.slug);
             if (!note) return null;
             const [html, backlinks, related, vitality] = await Promise.all([

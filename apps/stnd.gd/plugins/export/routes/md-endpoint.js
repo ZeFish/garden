@@ -5,7 +5,7 @@
  * Serves markdown (or plain text) as an attachment for both /md suffix and .md/.txt extensions.
  */
 
-import { sanitizeFilename } from "@stnd/utils/filename.js";
+import { sanitizeFilename } from "@stnd/utils/filename";
 
 /**
  * @param {Request} request
@@ -28,7 +28,7 @@ export async function GET({ request, locals, params }) {
   const notePath = Array.isArray(slugParam) ? slugParam.join("/") : slugParam;
 
   // Authorization + fetch handled by Note.load (returns null if unauthorized or missing)
-  const { Note } = await import("@models/Note.ts");
+  const { Note } = await import("@models/Note");
   const note = await Note.load(root, notePath);
   if (!note) {
     return new Response("Note not found", { status: 404 });

@@ -6,7 +6,7 @@
  * @author Francis Fontaine
  */
 
-import createLogger from "../../core/logger.js";
+import createLogger from "../../core/logger";
 
 export default function openrouterIntegration(options = {}) {
   const logger = createLogger({ scope: "openrouter" });

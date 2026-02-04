@@ -68,7 +68,7 @@
           isSupportedDocument,
           convertDocumentToMarkdown,
           extractDocumentTitle,
-        } = await import("@stnd/utils/document-converter.js");
+        } = await import("@stnd/utils/document-converter");
 
         const imageFiles = files.filter((f) => f.type.startsWith("image/"));
         const documentFiles = files.filter((f) => isSupportedDocument(f));

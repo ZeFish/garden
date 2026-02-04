@@ -4,8 +4,8 @@
  */
 
 import { navigate } from "astro:transitions/client";
-import Author from "@models/Author.ts";
-import { visitorStore } from "@models/Visitor.ts";
+import Author from "@models/Author";
+import { visitorStore } from "@models/Visitor";
 import Log from "@stnd/log";
 const log = Log({ scope: "LauncherSystem" });
 

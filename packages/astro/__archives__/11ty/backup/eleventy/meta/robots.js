@@ -7,7 +7,7 @@
  * @category 11ty Plugins
  */
 
-import Logger from "../core/logger.js";
+import Logger from "../core/logger";
 
 export default function Robots(eleventyConfig, site = {}) {
   const user = site.standard?.robots || {};
