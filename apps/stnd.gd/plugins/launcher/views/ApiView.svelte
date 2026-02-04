@@ -126,7 +126,7 @@
         <button
           class="mt"
           onclick={() => {
-            compassView("::login");
+            launcherView("::login");
           }}
         >
           Log In

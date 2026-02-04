@@ -13,6 +13,16 @@ export default defineConfig({
   adapter: cloudflare({
     imageService: "compile",
   }),
+  vite: {
+    server: {
+      fs: {
+        allow: ["../.."],
+      },
+    },
+    ssr: {
+      noExternal: ["@stnd/*"],
+    },
+  },
   integrations: [
     standard({
       // Standard integration options (defaults noted)

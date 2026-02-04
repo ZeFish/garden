@@ -8,7 +8,7 @@
     computeMatches,
     execute as engineExecute,
   } from "./launcher";
-  import { visitorStore } from "@garden/Visitor.ts";
+  import { visitorStore } from "@garden/Visitor";
   import { getIconName, ICONS } from "@landscape/stones/icons.js";
   import { useTranslations } from "../../src/i18n/utils.ts";
   import DynamicWelcomeView from "./views/DynamicWelcomeView.svelte";

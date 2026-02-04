@@ -10,7 +10,7 @@ export const prerender = false;
 
 import Backpack from "@landscape/Backpack.astro";
 import ManualLayout from "@landscape/ManualLayout.astro";
-import { StandardPress } from "@stnd/md";
+import { Press } from "@stnd/md";
 import Log from "@stnd/log";
 
 const log = Log({ scope: "ManualPage" }) as any;
@@ -150,9 +150,10 @@ try {
 		frontmatter = { title: "Not found" };
 		Astro.response.status = 404;
 	} else {
-		renderResult = await StandardPress(fileContent);
-		contentHtml = renderResult.html;
-		frontmatter = renderResult.frontmatter || {};
+		const press = new Press(fileContent);
+		await press.process();
+		contentHtml = press.html;
+		frontmatter = press.frontmatter || {};
 
 		// Add h1 title if none exists
 		if (contentHtml && !contentHtml.match(/<h1[^>]*>/i)) {

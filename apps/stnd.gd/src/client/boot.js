@@ -20,7 +20,7 @@ import {
   launcherToggle,
   launcherView,
   launcherPrompt,
-} from "@launcher/launcher";
+} from "plugins/launcher/launcher";
 
 import { initKeyboard, registerShortcut } from "@stnd/client/keyboard";
 import { initGestures } from "@stnd/client/gestures";

@@ -7,8 +7,8 @@
  */
 
 import { getIconName, ICONS } from "../landscape/stones/icons.js";
-import { noteToUrl, isLikelyNotePage } from "../../src/client/urls";
-import { visitorStore, ANONYMOUS_CONSTANTS } from "@garden/Visitor.ts";
+import { noteToUrl, isLikelyNotePage } from "../../src/client/urls.js";
+import { visitorStore, ANONYMOUS_CONSTANTS } from "@garden/Visitor";
 import { actions } from "astro:actions";
 
 import { navigate } from "astro:transitions/client";
@@ -530,7 +530,7 @@ export function openLauncher(
   param: ViewTrigger | { view?: ViewTrigger; prompt?: PromptText },
 ) {
   if (typeof window === "undefined") {
-    return { update() {}, destroy() {} };
+    return { update() { }, destroy() { } };
   }
 
   let currentParam = param;
@@ -577,7 +577,7 @@ export function toggleLauncher(
   initialQuery: PromptText = "",
 ) {
   if (typeof window === "undefined") {
-    return { update() {}, destroy() {} };
+    return { update() { }, destroy() { } };
   }
 
   let currentQuery = initialQuery;

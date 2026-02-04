@@ -122,7 +122,7 @@
 
   function handleAction(action) {
     if (action.trigger.startsWith("::")) {
-      compassView(action.trigger);
+      launcherView(action.trigger);
     } else if (action.trigger.startsWith("/")) {
       navigate(action.trigger);
     }
