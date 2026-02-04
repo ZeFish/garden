@@ -1,5 +1,5 @@
 <script>
-  import { visitorStore } from "@garden/Visitor.ts";
+  import { visitorStore } from "@models/Visitor.ts";
   import { registerCommand, registerView } from "../launcher";
 
   // Props

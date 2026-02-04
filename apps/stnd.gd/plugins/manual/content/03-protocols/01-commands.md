@@ -331,7 +331,7 @@ Some commands are only available in specific contexts:
 The Gate system is modular and extensible. Each command module lives in `/apps/web/src/features/gate/modules/`:
 
 - `navigation.js` - Site navigation commands
-- Themes are provided by individual theme spores (e.g., `theme-humanist`). Each theme spore MUST register a Compass action (trigger: `::theme-<id>`) to switch the theme (persisted via PUT /api/user/preferences). Theme switching is action-only — do not register a Compass view for theme switching.
+- Themes are provided by individual theme spores (e.g., `theme-humanist`). Each theme spore MUST register a Launcher action (trigger: `::theme-<id>`) to switch the theme (persisted via PUT /api/user/preferences). Theme switching is action-only — do not register a Launcher view for theme switching.
 - `editor.js` - Markdown formatting (context: editor)
 - `system.js` - Authentication and profile
 - `notes.js` - Note management and export

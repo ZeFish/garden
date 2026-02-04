@@ -1,6 +1,6 @@
 <script>
   // Launcher.svelte - The renamed, standalone command launcher
-  import Icon from "@landscape/stones/Icon.svelte";
+  import Icon from "@layouts/stones/Icon.svelte";
   import {
     registry,
     getContextualCommands,
@@ -8,14 +8,14 @@
     computeMatches,
     execute as engineExecute,
   } from "./launcher";
-  import { visitorStore } from "@garden/Visitor";
-  import { getIconName, ICONS } from "@landscape/stones/icons.js";
+  import { visitorStore } from "@models/Visitor";
+  import { getIconName, ICONS } from "@layouts/stones/icons.js";
   import { useTranslations } from "../../src/i18n/utils.ts";
   import DynamicWelcomeView from "./views/DynamicWelcomeView.svelte";
   import { onMount } from "svelte";
 
   import { blurFade, scaleBlurFade } from "./transitions.js";
-  import Loader from "@landscape/stones/Loader.svelte";
+  import Loader from "@layouts/stones/Loader.svelte";
   import Log from "@stnd/log";
 
   const log = Log({ scope: "Launcher" });

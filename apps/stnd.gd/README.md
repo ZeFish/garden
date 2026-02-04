@@ -95,7 +95,7 @@ We use **physical metaphors** instead of abstract programmer naming:
 | **`src/shed/`** | The Tools | Shared utilities | Standard logger, i18n |
 | **`src/press/`** | The Printer | Typography engine | Standard typography, backlinks |
 | **`src/atelier/`** | The Workshop | Editor tools | Standard markdown plugins |
-| **`src/landscape/`** | The Terrain | UI system | Standard components, layouts |
+| **`src/layouts/`** | The Terrain | UI system | Standard components, layouts |
 | **`src/compass/`** | Navigation | Command palette | Standard utilities |
 | **`plugins/`** | Growth | Plugins | Standard plugin architecture |
 

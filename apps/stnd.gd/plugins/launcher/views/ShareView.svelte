@@ -1,7 +1,7 @@
 <script>
-  import Icon from "@landscape/stones/Icon.svelte";
-  import Loader from "@landscape/stones/Loader.svelte";
-  import { getIconName } from "@landscape/stones/icons.js";
+  import Icon from "@layouts/stones/Icon.svelte";
+  import Loader from "@layouts/stones/Loader.svelte";
+  import { getIconName } from "@layouts/stones/icons.js";
   import { copyToClipboard } from "@stnd/client/copy-to-clipboard";
   import {
     getCurrentSlug,
@@ -9,7 +9,7 @@
     getCurrentShortUrl,
     isLikelyNotePage,
   } from "@/client/urls.js";
-  import { visitorStore } from "@garden/Visitor.ts";
+  import { visitorStore } from "@models/Visitor.ts";
 
   // Props
   let { close, back } = $props();

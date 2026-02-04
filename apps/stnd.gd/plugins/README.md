@@ -17,10 +17,10 @@ Each plugin is in its own folder to make it easy to:
 
 Standard Garden extends the generic `@stnd/astro` plugin architecture with **five application-specific hooks**. A Plugin can manifest in up to **5 Dimensions** simultaneously. It does not need to use all of them.
 
-### 1. The Compass (Navigation)
+### 1. The Launcher (Navigation)
 
 - **Role:** The Guide.
-- **Where:** Appears in the `Compass` (Command Palette).
+- **Where:** Appears in the `Launcher` (Command Palette).
 - **Trigger:** When the user types a matching query.
 - **Use Case:** "Insert Gallery", "Toggle Dark Mode", "Go to Profile".
 - **Type Definition:** See `types.ts` (in this directory)
@@ -89,8 +89,8 @@ export default {
 
   // RUNTIME: Standard Garden Hooks (all optional)
   
-  // Layer 1: Compass
-  compass: {
+  // Layer 1: Launcher
+  launcher: {
     label: "Activate Feature",
     icon: "ph:star",
     trigger: (q) => q.includes("feature"),
@@ -160,14 +160,14 @@ Your plugins are then available via the `virtual:standard/plugins` module:
 
 ```javascript
 import { modules as plugins } from 'virtual:standard/plugins';
-import { getCompassPlugins } from '@stnd/astro/plugins';
+import { getLauncherPlugins } from '@stnd/astro/plugins';
 
 // Filter plugins by capability
-const compassPlugins = getCompassPlugins(plugins, query, visitor);
+const compassPlugins = getLauncherPlugins(plugins, query, visitor);
 ```
 
 The filtering utilities from `@stnd/astro/plugins` provide:
-- `getCompassPlugins(allPlugins, query, visitor)` - Get compass-enabled plugins
+- `getLauncherPlugins(allPlugins, query, visitor)` - Get compass-enabled plugins
 - `getAtelierPlugins(allPlugins, visitor)` - Get atelier-enabled plugins
 - `getPressPlugins(allPlugins, visitor)` - Get press-enabled plugins
 - `getGraftPlugins(allPlugins, selection, visitor)` - Get graft-enabled plugins
@@ -192,7 +192,7 @@ The loader automatically skips any folders that start with `_`.
 
 ## 🏗️ Architecture Note
 
-These five hooks (Compass, Atelier, Press, Graft, Route Handler) are **Standard Garden specific**. They are defined in `src/types/plugins.ts` and extend the generic plugin interface from `@stnd/astro/types/standard`.
+These five hooks (Launcher, Atelier, Press, Graft, Route Handler) are **Standard Garden specific**. They are defined in `src/types/plugins.ts` and extend the generic plugin interface from `@stnd/astro/types/standard`.
 
 The framework itself (`@stnd/astro`) provides:
 - Plugin discovery via glob patterns (configured in `astro.config.mjs`)

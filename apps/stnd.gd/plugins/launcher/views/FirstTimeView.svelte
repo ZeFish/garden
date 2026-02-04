@@ -3,7 +3,7 @@
   import { copyToClipboard } from "@stnd/client/copy-to-clipboard";
   import { navigate } from "astro:transitions/client";
   import { launcherView } from "@launcher/launcher";
-  import Icon from "@landscape/stones/Icon.svelte";
+  import Icon from "@layouts/stones/Icon.svelte";
 
   // Props
   let { close, back } = $props();

@@ -10,7 +10,7 @@ The Continuity plugin tracks which pages users visit and provides a `/resume` en
 
 - **Automatic Tracking**: Client-side script tracks page visits in a cookie (`continuity:last-page`)
 - **Resume Endpoint**: `/resume` redirects to the last visited page
-- **Command Palette**: Type `::resume` in the Compass to jump back
+- **Command Palette**: Type `::resume` in the Launcher to jump back
 - **Security**: Path validation prevents open redirect vulnerabilities
 - **Production Ready**: Secure cookie flags and no debug logging
 - **Removable**: Delete this spore and the site still works - it just won't track continuity
@@ -34,7 +34,7 @@ roots: {
 
 ### 2. Runtime Layer (Client-Side)
 ```javascript
-compass: {
+launcher: {
   label: "Resume Last Page",
   icon: "ph:arrow-u-up-left",
   trigger: (q) => q === "::resume" || /resume|continue|back/i.test(q),
@@ -42,7 +42,7 @@ compass: {
 }
 ```
 
-- Adds "Resume" action to the Compass (command palette)
+- Adds "Resume" action to the Launcher (command palette)
 - Responds to queries like "resume", "continue", "back"
 
 ## Cookie Schema
@@ -61,7 +61,7 @@ The `continuity:` prefix follows the "plugin:setting" naming convention, making 
 
 1. **Visit some pages**: Browse around the site normally
 2. **Go home**: Navigate to `/` or close the tab
-3. **Resume**: Visit `/resume` or type `::resume` in the Compass
+3. **Resume**: Visit `/resume` or type `::resume` in the Launcher
 4. **Restored**: You're back where you left off!
 
 ### For Developers

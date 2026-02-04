@@ -14,7 +14,7 @@
  */
 
 import { navigate } from "astro:transitions/client";
-import { visitorStore, setVisitor, clearVisitor } from "@garden/Visitor";
+import { visitorStore, setVisitor, clearVisitor } from "@models/Visitor";
 import {
   bootLauncher,
   launcherToggle,

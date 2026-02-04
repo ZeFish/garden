@@ -6,9 +6,9 @@
  * but users can still navigate via links and direct URLs.
  */
 
-import { getIconName, ICONS } from "../landscape/stones/icons.js";
+import { getIconName, ICONS } from "../layouts/stones/icons.js";
 import { noteToUrl, isLikelyNotePage } from "../../src/client/urls.js";
-import { visitorStore, ANONYMOUS_CONSTANTS } from "@garden/Visitor";
+import { visitorStore, ANONYMOUS_CONSTANTS } from "@models/Visitor";
 import { actions } from "astro:actions";
 
 import { navigate } from "astro:transitions/client";

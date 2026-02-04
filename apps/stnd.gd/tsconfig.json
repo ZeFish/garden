@@ -13,8 +13,8 @@
       "@/*": [
         "src/*"
       ],
-      "@garden/*": [
-        "plugins/garden/*"
+      "@models/*": [
+        "plugins/models/*"
       ],
       "@writer/*": [
         "plugins/writer/*"
@@ -22,8 +22,8 @@
       "@launcher/*": [
         "plugins/launcher/*"
       ],
-      "@landscape/*": [
-        "plugins/landscape/*"
+      "@layouts/*": [
+        "plugins/layouts/*"
       ],
       "@stnd/core": [
         "../../packages/core/src/index.ts"

@@ -26,7 +26,7 @@ Launcher (formerly "Gate") is Standard Garden's universal command interface - a 
 
 **v1.0**: Monolithic `commands.js` (770 lines)  
 **v2.0**: Modular with scattered files (directives.js, utils.js, registry.js)  
-**v3.0**: Consolidated into `CompassModel.ts` with event helpers + Svelte actions  
+**v3.0**: Consolidated into `LauncherModel.ts` with event helpers + Svelte actions  
 **v4.0**: Merged into 2 core files (compass.ts + modules.ts)  
 **v5.0**: **Ultimate consolidation - single `compass.ts` file**
 
@@ -65,7 +65,7 @@ launcher/
 
 ### For Users
 
-**Opening the Compass:**
+**Opening the Launcher:**
 
 - Press `Cmd+K` (Mac) or `Ctrl+K` (Windows/Linux)
 - Click the command icon in the header
@@ -85,9 +85,9 @@ Some commands only appear in specific contexts:
 
 ### For Developers
 
-**Opening the Compass Programmatically:**
+**Opening the Launcher Programmatically:**
 
-There are three clean approaches to open The Compass in your code:
+There are three clean approaches to open The Launcher in your code:
 
 #### 1. HTML Data Attributes (Universal - Works Everywhere)
 
@@ -153,20 +153,20 @@ For complex logic or conditional opening.
 
 ```javascript
 // Canonical imports
-import { compassView, compassOpenWithPrompt, compassPrompt, compassToggle } from "../compass/compass";
+import { launcherView, launcherOpenWithPrompt, launcherPrompt, launcherToggle } from "../launcher/launcher";
 
 // Open a specific view
-compassView("::login");
-compassView("::help");
+launcherView("::login");
+launcherView("::help");
 
 // Execute a command directly
-compassPrompt("::edit");
+launcherPrompt("::edit");
 
-// Open Compass with pre-filled search
-compassOpenWithPrompt("search query");
+// Open Launcher with pre-filled search
+launcherOpenWithPrompt("search query");
 
-// Toggle Compass
-compassToggle();
+// Toggle Launcher
+launcherToggle();
 ```
 
 ---
@@ -203,7 +203,7 @@ export function initCustom(register) {
 // In index.js
 import { initYourModule } from "./modules/yourmodule.js";
 
-export async function bootCompass() {
+export async function bootLauncher() {
   // ... existing code
   initYourModule(register);
   // ...
@@ -235,17 +235,17 @@ register(
 
 ### `compass.ts` - The Complete Module
 
-**Purpose**: All Compass logic in a single, cohesive file.
+**Purpose**: All Launcher logic in a single, cohesive file.
 
 **Contains:**
 
 - **Registry Store**: Svelte writable for commands/views
 - **Registration Functions**: `register()`, `registerCommand()`, `registerView()`
 - **Context Filtering**: `getPageState()`, `getContextualCommands()`
-- **Event Helpers**: `compassView()`, `compassOpenWithPrompt()`, `compassPrompt()`, `compassToggle()`
-- **Svelte Actions**: `openCompass()`, `toggleCompass()`
+- **Event Helpers**: `launcherView()`, `launcherOpenWithPrompt()`, `launcherPrompt()`, `launcherToggle()`
+- **Svelte Actions**: `openLauncher()`, `toggleLauncher()`
 - **Plugin Registration**: `initActions()`, `initViews()` (internal)
-- **Boot Function**: `bootCompass()`
+- **Boot Function**: `bootLauncher()`
 
 **All exports from a single file:**
 
@@ -268,7 +268,7 @@ await bootLauncher();
 
 
 
-### `Compass.svelte` - The UI Component
+### `Launcher.svelte` - The UI Component
 
 **Purpose**: Renders the command palette interface.
 
@@ -303,7 +303,7 @@ Commands can be restricted to specific contexts:
 
 1. `getPageState()` checks the current URL
 2. `getContextualCommands()` filters commands by context and user role
-3. Compass UI only shows relevant commands
+3. Launcher UI only shows relevant commands
 
 **Example:**
 
@@ -319,8 +319,8 @@ register("::bold", { title: "Bold", context: "editor" }, () => {
 
 **Bundle Size:**
 
-- Base Compass: ~22 KB (gzipped)
-- CompassModel: ~2 KB (event helpers + actions)
+- Base Launcher: ~22 KB (gzipped)
+- LauncherModel: ~2 KB (event helpers + actions)
 - Each module: 1-3 KB
 - Views: Lazy loaded on demand
 
@@ -337,7 +337,7 @@ register("::bold", { title: "Bold", context: "editor" }, () => {
 
 **Manual Testing:**
 
-1. Open Compass with `Cmd+K`
+1. Open Launcher with `Cmd+K`
 2. Type `::` to see all commands
 3. Try each command category:
    - Navigation: `::home`, `::mycelium`
@@ -355,12 +355,12 @@ register("::bold", { title: "Bold", context: "editor" }, () => {
 
 ## Migration Guide
 
-### From v2.0 (Gate) to v3.0 (Compass)
+### From v2.0 (Gate) to v3.0 (Launcher)
 
 **Terminology Update:**
 
-- "Gate" → "Compass" (reflects navigation/control purpose)
-- `bootCompass()` is the only boot entrypoint
+- "Gate" → "Launcher" (formerly "Launcher")
+- `bootLauncher()` is the only boot entrypoint
 - `data-launcher-*` attributes are the only supported HTML hooks (`data-launcher-view`, `data-launcher-prompt`, `data-launcher-toggle`)
 - `toggle-launcher` is the only supported event
 
@@ -368,31 +368,31 @@ register("::bold", { title: "Bold", context: "editor" }, () => {
 
 ```javascript
 import { 
-  bootCompass,
-  compassView,
-  compassOpenWithPrompt,
-  compassPrompt,
-  compassToggle,
-  openCompass,
-  toggleCompass,
-} from "../compass/compass";
+  bootLauncher,
+  launcherView,
+  launcherOpenWithPrompt,
+  launcherPrompt,
+  launcherToggle,
+  openLauncher,
+  toggleLauncher,
+} from "../launcher/launcher";
 
-await bootCompass();
+await bootLauncher();
 
 // Event helpers
-compassView("::login");
-compassPrompt("::edit");
-compassOpenWithPrompt("search");
-compassToggle();
+launcherView("::login");
+launcherPrompt("::edit");
+launcherOpenWithPrompt("search");
+launcherToggle();
 
 // Svelte actions
-// <button use:openCompass="::login">Sign Up / Login</button>
-// <button use:toggleCompass="search query">Search</button>
+// <button use:openLauncher="::login">Sign Up / Login</button>
+// <button use:toggleLauncher="search query">Search</button>
 ```
 
 **Benefits of This Structure:**
 
-- ✅ Clearer naming (Compass = navigation/control)
+- ✅ Clearer naming (Launcher = navigation/control)
 - ✅ Consolidated logic (no scattered files)
 - ✅ Better TypeScript support
 - ✅ Simpler imports (one source of truth)
@@ -401,10 +401,10 @@ compassToggle();
 
 ## Troubleshooting
 
-**Compass doesn't open:**
+**Launcher doesn't open:**
 
 - Check keyboard shortcut isn't overridden by browser/OS
-- Verify `bootCompass()` is called in `client/boot.js`
+- Verify `bootLauncher()` is called in `client/boot.js`
 - Check console for initialization errors
 
 

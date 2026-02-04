@@ -1,6 +1,6 @@
 <script>
-  import Icon from "@landscape/stones/Icon.svelte";
-  import { ICONS } from "@landscape/stones/icons.js";
+  import Icon from "@layouts/stones/Icon.svelte";
+  import { ICONS } from "@layouts/stones/icons.js";
   import { launcherView } from "@launcher/launcher";
 
   // Props

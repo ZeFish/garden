@@ -5,8 +5,8 @@
     visitorStore,
     setVisitor,
     ANONYMOUS_CONSTANTS,
-  } from "@garden/Visitor.ts";
-  import Icon from "@landscape/stones/Icon.svelte";
+  } from "@models/Visitor.ts";
+  import Icon from "@layouts/stones/Icon.svelte";
   import { actions } from "astro:actions";
 
   // Props using Svelte 5 runes

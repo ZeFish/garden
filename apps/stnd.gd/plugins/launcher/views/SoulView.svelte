@@ -1,11 +1,11 @@
 <script>
-  import Icon from "@landscape/stones/Icon.svelte";
-  import BoringAvatar from "@landscape/stones/BoringAvatar.svelte";
-  import { visitorStore } from "@garden/Visitor.ts";
-  import { ICONS } from "@landscape/stones/icons.js";
+  import Icon from "@layouts/stones/Icon.svelte";
+  import BoringAvatar from "@layouts/stones/BoringAvatar.svelte";
+  import { visitorStore } from "@models/Visitor.ts";
+  import { ICONS } from "@layouts/stones/icons.js";
   import { actions } from "astro:actions";
   import { openLauncher } from "@launcher/launcher";
-  import Author from "@garden/Author.ts";
+  import Author from "@models/Author.ts";
   import { navigate } from "astro:transitions/client";
 
   // Component runes / reactive state (Svelte 5 runes)
@@ -200,7 +200,7 @@
     </button>
   {/if}
 
-  <button class="card clickable w-full p-half" use:openCompass={"::api"}>
+  <button class="card clickable w-full p-half" use:openLauncher={"::api"}>
     <span class="action-icon">
       <Icon icon={ICONS.type.key} />
     </span>

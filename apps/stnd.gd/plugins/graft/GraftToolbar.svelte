@@ -1,9 +1,9 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { modules as plugins } from "virtual:standard/plugins";
-  import { isPluginAllowed } from "@garden/plugin-utils.js";
-  import { visitorStore } from "@garden/Visitor.ts";
-  import Icon from "@landscape/stones/Icon.svelte";
+  import { isPluginAllowed } from "@models/plugin-utils.js";
+  import { visitorStore } from "@models/Visitor.ts";
+  import Icon from "@layouts/stones/Icon.svelte";
 
   /**
    * THE GRAFT TOOLBAR (Layer 4) - Svelte 5 Edition

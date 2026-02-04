@@ -1,6 +1,6 @@
 <script>
-  import Icon from "@landscape/stones/Icon.svelte";
-  import { getIconName } from "@landscape/stones/icons.js";
+  import Icon from "@layouts/stones/Icon.svelte";
+  import { getIconName } from "@layouts/stones/icons.js";
   import { navigate } from "astro:transitions/client";
   import { launcherView } from "@launcher/launcher";
 

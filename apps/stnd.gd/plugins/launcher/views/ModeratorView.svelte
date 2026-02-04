@@ -1,6 +1,6 @@
 <script>
-  import Icon from "@landscape/stones/Icon.svelte";
-  import Loader from "@landscape/stones/Loader.svelte";
+  import Icon from "@layouts/stones/Icon.svelte";
+  import Loader from "@layouts/stones/Loader.svelte";
   import { actions } from "astro:actions";
   import { launcherView } from "@launcher/launcher";
 
