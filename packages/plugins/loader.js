@@ -319,6 +319,7 @@ export async function loadPlugins({
   const contentExtensions = []; // array of { pluginId, entrypoint }
   const styleExtensions = []; // array of unresolved or absolute paths
   const scriptExtensions = []; // array of scripts to inject
+  const headExtensions = []; // array of head entries
 
   for (const pluginId of sortedIds) {
     const pathStr = idToPath.get(pluginId);
@@ -389,8 +390,14 @@ export async function loadPlugins({
     // D. HEAD (collected for manual injection via layout/meta)
     if (def.head) {
       def.head.forEach((h) => {
-        const val = typeof h === "string" ? h : "inline script";
-        log.debug(`    └─ Head: ${val}`);
+        if (typeof h === "string") {
+          const absolutePath = h.startsWith("@") ? h : path.resolve(pluginDir, h);
+          log.debug(`    └─ Head: ${path.basename(absolutePath)}`);
+          headExtensions.push({ type: "script", content: absolutePath });
+        } else if (h && h.inline) {
+          log.debug(`    └─ Head: inline script`);
+          headExtensions.push({ type: "inline", content: h.inline });
+        }
       });
     }
 
@@ -480,17 +487,54 @@ export async function loadPlugins({
       }
     }
 
-    // J. LIFECYCLE HOOKS
+    // J. UNIFIED HOOKS (Intelligent Routing)
     if (def.hooks) {
-      Object.entries(def.hooks).forEach(([hookName, handler]) => {
-        if (typeof handler === "string") {
-          log.debug(`    └─ Hook [${hookName}]: ${handler}`);
-          lifecycleExtensions.push({
-            pluginId: def.id,
-            hook: hookName,
-            entrypoint: path.resolve(pluginDir, handler),
-          });
-        }
+      Object.entries(def.hooks).forEach(([hookName, value]) => {
+        const entries = Array.isArray(value) ? value : [value];
+
+        entries.forEach((entry) => {
+          if (!entry) return;
+
+          const entryPath = typeof entry === "string" ? entry : entry.component || entry.action;
+          if (!entryPath) return;
+
+          const absolutePath = path.resolve(pluginDir, entryPath);
+          const isAstroHook = hookName.startsWith("astro:");
+          const isLogicFile = entryPath.match(/\.(js|ts|mjs|cjs)$/i);
+
+          // 1. ROUTE TO LOGIC (Handlers / Listeners)
+          if (isAstroHook || isLogicFile) {
+            log.debug(`    └─ Hook (Logic) [${hookName}]: ${path.basename(absolutePath)}`);
+            lifecycleExtensions.push({
+              pluginId: def.id,
+              hook: hookName,
+              entrypoint: absolutePath,
+            });
+          }
+          // 2. ROUTE TO UI (Components / Plugs)
+          else {
+            if (!componentExtensions[hookName]) componentExtensions[hookName] = [];
+
+            if (typeof entry === "string") {
+              log.debug(`    └─ Hook (UI) [${hookName}]: ${path.basename(absolutePath)}`);
+              componentExtensions[hookName].push({
+                pluginId: def.id,
+                component: absolutePath,
+                meta: {},
+              });
+            } else {
+              const name = entry.component || entry.action;
+              log.debug(`    └─ Hook (UI) [${hookName}]: ${path.basename(name)}`);
+              componentExtensions[hookName].push({
+                pluginId: def.id,
+                component: entry.component ? path.resolve(pluginDir, entry.component) : null,
+                action: entry.action ? path.resolve(pluginDir, entry.action) : null,
+                meta: entry.meta || {},
+                trigger: entry.trigger,
+              });
+            }
+          }
+        });
       });
     }
 
@@ -567,5 +611,6 @@ export async function loadPlugins({
     contentExtensions,
     styleExtensions,
     scriptExtensions,
+    headExtensions,
   };
 }

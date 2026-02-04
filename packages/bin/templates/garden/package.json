@@ -10,9 +10,9 @@
         "stro": "astro"
     },
     "dependencies": {
-        "astro": "^5.0.0",
-        "@astrojs/svelte": "^6.0.0",
-        "svelte": "^5.0.0",
+        "astro": "^6.0.0-beta.6",
+        "@astrojs/svelte": "^8.0.0-beta.2",
+        "svelte": "^5.48.5",
         "@stnd/astro": "workspace:*",
         "@stnd/design": "workspace:*"
     }

@@ -1,10 +1,11 @@
 /**
  * @stnd/astro Astro Integration
+ * 
+ * The core orchestration layer that bootstraps the Standard plugin system,
+ * manages assets, virtual modules, and proxies lifecycle hooks.
  */
-import { fileURLToPath } from "url";
+import { fileURLToPath, pathToFileURL } from "url";
 import * as path from "path";
-import * as fs from "fs";
-
 import Log from "@stnd/log";
 import { deepMerge } from "@stnd/utils";
 import { loadPlugins } from "@stnd/plugins/loader.js";
@@ -24,9 +25,27 @@ const __dirname = path.dirname(__filename);
 
 export default function standard(options = {}) {
   const log = Log({ scope: "Core" });
-  const startTime = Date.now();
+  let allLifecycleExtensions = [];
 
-  return {
+  /** Helper to filter registered hooks by name */
+  const activeHooks = (name) => {
+    return allLifecycleExtensions.filter((e) => e.hook === name);
+  };
+
+  /** Helper to import and execute a hook from a plugin */
+  const proxyHook = async (hookExt, args) => {
+    try {
+      const runner = await import(pathToFileURL(hookExt.entrypoint).href);
+      const fn = runner.onRequest || runner.default || runner.handler || runner;
+      if (typeof fn === "function") {
+        await fn(args);
+      }
+    } catch (e) {
+      log.error(`Failed to execute plugin hook [${hookExt.hook}] from [${hookExt.pluginId}]:`, e);
+    }
+  };
+
+  const integration = {
     name: "@stnd/astro",
     hooks: {
       "astro:config:setup": async ({
@@ -34,20 +53,13 @@ export default function standard(options = {}) {
         updateConfig,
         injectScript,
         injectRoute,
+        addMiddleware,
       }) => {
         log.info("Phase: [config:setup] starting...");
 
+        // 1. Prepare Base Configuration
         const safeConfig = {};
-        const unsafeKeys = [
-          "vite",
-          "integrations",
-          "server",
-          "adapter",
-          "markdown",
-          "build",
-          "_ai",
-          "_cloudflare",
-        ];
+        const unsafeKeys = ["vite", "integrations", "server", "adapter", "markdown", "build", "_ai", "_cloudflare"];
         for (const key in config) {
           if (!unsafeKeys.includes(key)) safeConfig[key] = config[key];
         }
@@ -64,7 +76,6 @@ export default function standard(options = {}) {
           ],
         };
 
-        // If user provides pluginLoad, it should completely replace the defaults
         if (options && options.pluginLoad) {
           baseOptions.pluginLoad = [];
         }
@@ -72,7 +83,7 @@ export default function standard(options = {}) {
         const finalConfig = deepMerge({}, baseOptions, safeConfig, options);
         globalThis.__STANDARD_CONFIG__ = finalConfig;
 
-        // 1. Load Plugins and assets
+        // 2. Load Plugins and Assets
         const {
           runtimeModules,
           componentExtensions,
@@ -84,6 +95,7 @@ export default function standard(options = {}) {
           aliasExtensions,
           styleExtensions,
           scriptExtensions,
+          headExtensions,
         } = await loadPlugins({
           config,
           finalConfig,
@@ -91,108 +103,108 @@ export default function standard(options = {}) {
           injectScript,
         });
 
-        log.debug(
-          `Detected Assets: ${styleExtensions.length} styles, ${scriptExtensions.length} scripts`,
-        );
+        allLifecycleExtensions = lifecycleExtensions;
 
-        // 2. NATIVE ASSET INJECTION
-        // Inject to both page-ssr and page to ensure visibility regardless of environment/adapter quirks
-        styleExtensions.forEach((s) => {
-          log.debug(`  + Injected style: ${path.basename(s)}`);
+        // 3. Register Middlewares
+        if (addMiddleware && middlewareExtensions.length > 0) {
+          const sortedMiddleware = [...middlewareExtensions].sort(
+            (a, b) => (a.order || 0) - (b.order || 0)
+          );
+          sortedMiddleware.forEach((mw) => {
+            addMiddleware({
+              entrypoint: mw.entrypoint,
+              order: (mw.order || 0) < 0 ? "pre" : "post",
+            });
+          });
+        }
+
+        // 4. Vite & Workspace Aliases
+        const packageRoot = path.resolve(__dirname, "../../");
+        const packages = ["design", "utils", "log", "themes", "fonts", "compo", "layout", "md", "plugins", "client", "cloudflare", "ai"];
+        const aliases = packages.reduce((acc, pkg) => {
+          acc[`@stnd/${pkg}`] = path.resolve(packageRoot, pkg);
+          return acc;
+        }, {});
+        Object.assign(aliases, aliasExtensions || {});
+
+        updateConfig({
+          integrations: integrationExtensions.map((e) => e.integration),
+          vite: {
+            resolve: { alias: aliases },
+            optimizeDeps: {
+              entries: (runtimeModules || [])
+                .map((m) => m.__importPath ? fileURLToPath(m.__importPath) : null)
+                .filter(Boolean),
+              exclude: ["@cloudflare/workers-types", "miniflare", "workerd"],
+            },
+          },
+        });
+
+        // 5. Asset Injection
+        log.debug(`Assets: ${styleExtensions.length} styles, ${scriptExtensions.length} scripts, ${headExtensions.length} head tags`);
+
+        [...new Set(styleExtensions)].forEach((s) => {
           injectScript("page-ssr", `import ${JSON.stringify(s)};`);
           injectScript("page", `import ${JSON.stringify(s)};`);
         });
 
-        scriptExtensions.forEach((s) => {
-          log.debug(`  + Injected script: ${path.basename(s)}`);
+        [...new Set(scriptExtensions)].forEach((s) => {
           injectScript("page", `import ${JSON.stringify(s)};`);
         });
 
-        // 3. Virtual Modules (Core Data & Components)
-        const virtualModulesPlugin = {
-          name: "vite-plugin-standard-virtual",
+        headExtensions.forEach((h) => {
+          if (h.type === "script") {
+            injectScript("page-ssr", `import ${JSON.stringify(h.content)};`);
+          } else if (h.type === "inline") {
+            injectScript("head-inline", h.content);
+          }
+        });
+
+        // 6. Virtual Modules
+        config.vite.plugins.push({
+          name: "vite-plugin-standard-internal",
           resolveId(id) {
-            const vModules = [
-              "virtual:standard/config",
-              "virtual:standard/plugins",
-              "virtual:standard/components",
-              "virtual:standard/middleware",
-              "virtual:standard/actions",
-              "virtual:standard/hooks",
-              "virtual:standard/content",
-              "virtual:standard/styles",
-            ];
-            if (vModules.includes(id)) return `\0${id.replace(":", "-")}`;
+            if (id.startsWith("virtual:standard/"))
+              return "\0" + id.replace("virtual:", "virtual-");
           },
           load(id) {
-            if (id === "\0virtual-standard/config")
-              return generateConfigModule(finalConfig);
-            if (id === "\0virtual-standard/plugins")
-              return generatePluginsModule(runtimeModules);
-            if (id === "\0virtual-standard/components")
-              return generateComponentsModule(componentExtensions);
-            if (id === "\0virtual-standard/middleware")
-              return generateMiddlewareModule(middlewareExtensions);
-            if (id === "\0virtual-standard/actions")
-              return generateActionsModule(actionsExtensions);
-            if (id === "\0virtual-standard/hooks")
-              return generateHooksModule(
-                lifecycleExtensions.filter((e) => !e.hook.startsWith("astro:")),
-              );
-            if (id === "\0virtual-standard/content")
-              return generateContentModule(contentExtensions);
-            if (id === "\0virtual-standard/styles")
-              return generateStylesModule(styleExtensions);
-          },
-        };
-
-        const packageRoot = path.resolve(__dirname, "..");
-
-        // 4. Update Config
-        updateConfig({
-          vite: {
-            plugins: [virtualModulesPlugin],
-            optimizeDeps: {
-              entries: (runtimeModules || [])
-                .map((m) => {
-                  if (m.__importPath) return fileURLToPath(m.__importPath);
-                  return null;
-                })
-                .filter(Boolean),
-              exclude: ["@cloudflare/workers-types", "miniflare", "workerd"],
-            },
-            resolve: {
-              alias: {
-                ...aliasExtensions,
-                "@stnd/design": path.resolve(packageRoot, "design"),
-                "@stnd/themes": path.resolve(packageRoot, "themes"),
-                "@stnd/log": path.resolve(packageRoot, "log"),
-                "@stnd/compo": path.resolve(packageRoot, "compo"),
-                "@stnd/plugins": path.resolve(packageRoot, "plugins"),
-                "@stnd/layout": path.resolve(packageRoot, "layout"),
-                "@stnd/md": path.resolve(packageRoot, "md"),
-                "@stnd/lab": path.resolve(packageRoot, "lab"),
-                "@stnd/client": path.resolve(packageRoot, "client"),
-                "@stnd/cloudflare": path.resolve(packageRoot, "cloudflare"),
-                "@stnd/ai": path.resolve(packageRoot, "ai"),
-                "@stnd/fonts": path.resolve(packageRoot, "fonts"),
-              },
-            },
+            const appHooks = lifecycleExtensions.filter(e => !e.hook.startsWith("astro:"));
+            if (id === "\0virtual-standard/config") return generateConfigModule(finalConfig);
+            if (id === "\0virtual-standard/plugins") return generatePluginsModule(runtimeModules);
+            if (id === "\0virtual-standard/components") return generateComponentsModule(componentExtensions);
+            if (id === "\0virtual-standard/middleware") return generateMiddlewareModule(middlewareExtensions);
+            if (id === "\0virtual-standard/actions") return generateActionsModule(actionsExtensions);
+            if (id === "\0virtual-standard/hooks") return generateHooksModule(appHooks);
+            if (id === "\0virtual-standard/styles") return generateStylesModule(styleExtensions);
+            if (id === "\0virtual-standard/content") return generateContentModule(contentExtensions);
           },
         });
 
-        // 5. Register plugin-provided integrations
-        if (integrationExtensions.length > 0) {
-          updateConfig({
-            integrations: integrationExtensions.map(
-              ({ integration }) => integration,
-            ),
-          });
-        }
+        log.info("Phase: [config:setup] success");
       },
-      "astro:server:start": async () => {
-        log.success(`Kernel Ready (dev)!`);
+
+      // --- Hook Proxying ---
+      "astro:config:done": async (args) => {
+        for (const h of activeHooks("astro:config:done")) await proxyHook(h, args);
+      },
+      "astro:server:setup": async (args) => {
+        for (const h of activeHooks("astro:server:setup")) await proxyHook(h, args);
+      },
+      "astro:server:start": async (args) => {
+        log.success("Kernel Ready (dev)!");
+        for (const h of activeHooks("astro:server:start")) await proxyHook(h, args);
+      },
+      "astro:build:start": async (args) => {
+        for (const h of activeHooks("astro:build:start")) await proxyHook(h, args);
+      },
+      "astro:build:setup": async (args) => {
+        for (const h of activeHooks("astro:build:setup")) await proxyHook(h, args);
+      },
+      "astro:build:done": async (args) => {
+        for (const h of activeHooks("astro:build:done")) await proxyHook(h, args);
       },
     },
   };
+
+  return integration;
 }

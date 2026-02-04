@@ -14,7 +14,7 @@ export default defineConfig({
         "@stnd/plugins/robots",
         "@stnd/plugins/headers",
         "@stnd/plugins/manifest",
-        "@stnd/fonts/source-serif-4",
+        "@stnd/plugins/sitemap",
         "@stnd/fonts/inter",
         "@stnd/fonts/instrument-sans",
       ],
