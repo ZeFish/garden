@@ -3,7 +3,7 @@ import Log from "@stnd/log";
 import {
     parseProfileStandardDefaults,
     mergeAuthorDefaults,
-} from "./author-defaults";
+} from "./author-defaults.js";
 import type Garden from "./Garden";
 
 const log = Log({ scope: "ThemeResolver" }) as any;

@@ -21,7 +21,7 @@ import { EditorState, StateField, StateEffect } from "@codemirror/state";
 import { syntaxTree } from "@codemirror/language";
 import { markdown, markdownLanguage } from "@codemirror/lang-markdown";
 import { yaml } from "@codemirror/lang-yaml";
-import { smartPasteExtension } from "./smart-paste";
+import { smartPasteExtension } from "./smart-paste.js";
 
 /* ==========================================================================
    PART 1: THE CHAMELEON THEME

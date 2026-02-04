@@ -9,7 +9,7 @@
  * - [[note-slug|Display Name]] → <a href="/NANO_ID" class="internal-link">Display Name</a>
  */
 
-import { slugify } from "../../utils/utils";
+import { slugify } from "../../utils/utils.js";
 
 export function markdownPlugin(md) {
   const wikiRegex = /\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g;

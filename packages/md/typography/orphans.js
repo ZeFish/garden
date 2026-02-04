@@ -18,7 +18,7 @@
  * @stage post
  */
 
-import { getRulesForLocale, getOrphanWordsForLocale } from './config';
+import { getRulesForLocale, getOrphanWordsForLocale } from './config.js';
 
 export const detect = () => true;
 

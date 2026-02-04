@@ -5,7 +5,8 @@
   "author": "Francis Fontaine",
   "license": "MIT",
   "exports": {
-    "./*": "./*"
+    ".": "./standard.scss",
+    "./*": "./*/index.plugin.js"
   },
   "publishConfig": {
     "access": "public"

@@ -6,7 +6,7 @@
 import { describe, it, expect } from "vitest";
 import { EditorView } from "@codemirror/view";
 import { EditorState } from "@codemirror/state";
-import { smartPasteExtension } from "../smart-paste";
+import { smartPasteExtension } from "../smart-paste.js";
 
 describe("Smart Paste Extension", () => {
   /**

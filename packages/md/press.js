@@ -37,14 +37,14 @@ import {
   getReadingTime,
   applyFrontmatterEnrichment,
   extractHeadings,
-} from "./utils";
+} from "./utils.js";
 
-import { getMarkdownItPlugins } from "./typography/index";
+import { getMarkdownItPlugins } from "./typography/index.js";
 
 // Core plugin logic inlined/removed
 
 // Re-export all utilities
-export * from "./utils";
+export * from "./utils.js";
 
 // Lazy-load DOMPurify for XSS protection
 let domPurifyPromise;

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { generateStylesModule } from "./virtual";
+import { generateStylesModule } from "./virtual.js";
 
 describe("generateStylesModule", () => {
   it("returns an empty string when no styles provided", () => {

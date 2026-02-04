@@ -15,7 +15,7 @@ import { compile } from "sass";
 import CleanCSS from "clean-css";
 import yaml from "js-yaml";
 import Logger from "../core/logger";
-import { generateTokens } from "./generate-tokens";
+import { generateTokens } from "./generate-tokens.js";
 
 const logger = Logger({
   scope: "CSS",

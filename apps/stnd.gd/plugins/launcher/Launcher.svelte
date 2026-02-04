@@ -14,7 +14,7 @@
   import DynamicWelcomeView from "./views/DynamicWelcomeView.svelte";
   import { onMount } from "svelte";
 
-  import { blurFade, scaleBlurFade } from "./transitions";
+  import { blurFade, scaleBlurFade } from "./transitions.js";
   import Loader from "@layouts/stones/Loader.svelte";
   import Log from "@stnd/log";
 

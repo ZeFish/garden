@@ -434,7 +434,7 @@ const initialData = (Astro.props && Astro.props.initialData) ?? {
 
   // Import the Standard Editor system
   import { weaverPreset, toggleViewMode, viewModeField } from "./codemirror";
-  import { imageUploadExtension } from "./image-upload";
+  import { imageUploadExtension } from "./image-upload.js";
   import { getSvgMarkup } from "@layouts/stones/icons";
 
   let editorView: EditorView | null = null;

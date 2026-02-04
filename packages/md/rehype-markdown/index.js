@@ -9,21 +9,21 @@
 // REMARK PLUGINS (Process Markdown AST)
 // ========================================
 
-export { default as remarkTags } from "./remark/tags";
-export { default as remarkStandard } from "./remark/standard";
-export { default as remarkEscapeCode } from "./remark/escape-code";
-export { default as remarkFixDates } from "./remark/fix-dates";
-export { default as remarkObsidianLinks } from "./remark/obsidian-links";
-export { default as remarkBacklinks } from "./remark/backlinks";
-export { default as remarkSyntax } from "./remark/syntax";
-export { default as remarkFrontmatterDefaults } from "./remark/frontmatter-defaults";
+export { default as remarkTags } from "./remark/tags.js";
+export { default as remarkStandard } from "./remark/standard.js";
+export { default as remarkEscapeCode } from "./remark/escape-code.js";
+export { default as remarkFixDates } from "./remark/fix-dates.js";
+export { default as remarkObsidianLinks } from "./remark/obsidian-links.js";
+export { default as remarkBacklinks } from "./remark/backlinks.js";
+export { default as remarkSyntax } from "./remark/syntax.js";
+export { default as remarkFrontmatterDefaults } from "./remark/frontmatter-defaults.js";
 
 // ========================================
 // REHYPE PLUGINS (Process HTML AST)
 // ========================================
 
-export { default as rehypeTypography } from "./rehype/typography";
-export { default as rehypeStandard } from "./rehype/standard";
+export { default as rehypeTypography } from "./rehype/typography.js";
+export { default as rehypeStandard } from "./rehype/standard.js";
 
 // ========================================
 // CONVENIENCE GROUPS

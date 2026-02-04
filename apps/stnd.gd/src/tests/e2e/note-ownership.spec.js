@@ -4,7 +4,7 @@
  */
 
 import { test, expect } from "@playwright/test";
-import { authenticateUser } from "./utils/auth";
+import { authenticateUser } from "./utils/auth.js";
 
 const FRANCIS = { id: 2, email: "francisfontaine@gmail.com" };
 // Note: The ATTACKER user (id: 999) is seeded via migration 0004_add_test_users.sql

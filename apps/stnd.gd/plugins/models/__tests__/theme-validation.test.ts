@@ -4,7 +4,7 @@
  */
 
 import { describe, it, expect } from "vitest";
-import { NoteSchema } from "../schema";
+import { NoteSchema } from "../schema.js";
 
 describe("Theme Validation", () => {
   describe("NoteSchema theme field", () => {

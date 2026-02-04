@@ -16,7 +16,7 @@
  * @stage post
  */
 
-import { getRulesForLocale } from './config';
+import { getRulesForLocale } from './config.js';
 
 export const detect = () => true;
 

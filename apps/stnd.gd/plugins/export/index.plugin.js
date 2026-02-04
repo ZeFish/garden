@@ -37,7 +37,7 @@ export default {
     action: async () => {
       const { actions } = await import("astro:actions");
       const { sanitizeFilename, makeUniqueFilename, downloadBlob } =
-        await import("./utils");
+        await import("./utils.js");
       const { zipSync, strToU8 } = await import("fflate");
       const { getCurrentSlug } = await import("@/client/urls");
 

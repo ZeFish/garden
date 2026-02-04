@@ -1,5 +1,5 @@
 import fs from "fs";
-import Logger from "./logger";
+import Logger from "./logger.js";
 
 /**
  * @component Backlinks Plugin
