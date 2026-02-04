@@ -19,9 +19,6 @@ export default defineConfig({
         allow: ["../.."],
       },
     },
-    ssr: {
-      noExternal: ["@stnd/*"],
-    },
   },
   integrations: [
     standard({

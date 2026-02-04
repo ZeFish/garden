@@ -1,6 +1,6 @@
 /**
  * @stnd/astro Astro Integration
- * 
+ *
  * The core orchestration layer that bootstraps the Standard plugin system,
  * manages assets, virtual modules, and proxies lifecycle hooks.
  */
@@ -42,7 +42,10 @@ export default function standard(options = {}) {
         await fn(args);
       }
     } catch (e) {
-      log.error(`Failed to execute plugin hook [${hookExt.hook}] from [${hookExt.pluginId}]:`, e);
+      log.error(
+        `Failed to execute plugin hook [${hookExt.hook}] from [${hookExt.pluginId}]:`,
+        e,
+      );
     }
   };
 
@@ -121,7 +124,7 @@ export default function standard(options = {}) {
 
         // 4. Vite & Workspace Aliases (Universal Resolution)
         const require = createRequire(import.meta.url);
-        const packages = ["design", "utils", "log", "themes", "fonts", "compo", "layout", "md", "plugins", "client", "cloudflare", "ai", "layout"];
+        const packages = ["design", "utils", "log", "themes", "fonts", "compo", "layout", "md", "plugins", "client", "cloudflare", "ai"];
 
         const aliases = packages.reduce((acc, pkg) => {
           const pkgName = `@stnd/${pkg}`;
@@ -137,12 +140,9 @@ export default function standard(options = {}) {
         Object.assign(aliases, aliasExtensions || {});
 
         updateConfig({
-          integrations: integrationExtensions.map((e) => e.integration),
           vite: {
             resolve: {
               alias: aliases,
-              // Required for monorepo + cloudflare to resolve workspace symlinks correctly
-              preserveSymlinks: true,
               extensions: [".astro", ".mjs", ".js", ".ts", ".jsx", ".tsx", ".json"]
             },
             optimizeDeps: {
@@ -152,8 +152,7 @@ export default function standard(options = {}) {
               exclude: ["@cloudflare/workers-types", "miniflare", "workerd"],
             },
             ssr: {
-              // Forced bundling for all Standard packages to avoid Cloudflare external module errors
-              noExternal: [/@stnd\/.*/, "astro", "svelte", "@astrojs/svelte"],
+              noExternal: [/@stnd\/.*/],
             },
           },
         });
@@ -204,23 +203,29 @@ export default function standard(options = {}) {
 
       // --- Hook Proxying ---
       "astro:config:done": async (args) => {
-        for (const h of activeHooks("astro:config:done")) await proxyHook(h, args);
+        for (const h of activeHooks("astro:config:done"))
+          await proxyHook(h, args);
       },
       "astro:server:setup": async (args) => {
-        for (const h of activeHooks("astro:server:setup")) await proxyHook(h, args);
+        for (const h of activeHooks("astro:server:setup"))
+          await proxyHook(h, args);
       },
       "astro:server:start": async (args) => {
         log.success("Kernel Ready (dev)!");
-        for (const h of activeHooks("astro:server:start")) await proxyHook(h, args);
+        for (const h of activeHooks("astro:server:start"))
+          await proxyHook(h, args);
       },
       "astro:build:start": async (args) => {
-        for (const h of activeHooks("astro:build:start")) await proxyHook(h, args);
+        for (const h of activeHooks("astro:build:start"))
+          await proxyHook(h, args);
       },
       "astro:build:setup": async (args) => {
-        for (const h of activeHooks("astro:build:setup")) await proxyHook(h, args);
+        for (const h of activeHooks("astro:build:setup"))
+          await proxyHook(h, args);
       },
       "astro:build:done": async (args) => {
-        for (const h of activeHooks("astro:build:done")) await proxyHook(h, args);
+        for (const h of activeHooks("astro:build:done"))
+          await proxyHook(h, args);
       },
     },
   };

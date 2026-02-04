@@ -9,7 +9,12 @@
     ".": "./loader.js",
     "./loader.js": "./loader.js",
     "./virtual.js": "./virtual.js",
-    "./*": "./*/index.plugin.js",
+    "./Hook": "./Hook.astro",
+    "./*": {
+      "astro": "./*.astro",
+      "js": "./*.js",
+      "default": "./*/index.plugin.js"
+    },
     "./*/*": "./*/*"
   },
   "dependencies": {

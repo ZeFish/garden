@@ -7,7 +7,7 @@ import type Root from "./Root.js";
 import type { Note } from "./Note.js";
 import type { APIContext, AstroCookies } from "astro";
 import { atom } from "nanostores";
-import { getSession, signJWT } from "@stnd/utils/auth.js";
+import { getSession, signJWT } from "@stnd/utils/auth";
 import { validateEmail } from "@stnd/utils";
 import Log from "@stnd/log";
 
@@ -584,18 +584,18 @@ export default class Visitor {
     const updatedPrefs: VisitorPreferences = {
       theme: String(
         newPrefs.theme ??
-        this.raw.preferences?.theme ??
-        DEFAULT_PREFERENCES.theme,
+          this.raw.preferences?.theme ??
+          DEFAULT_PREFERENCES.theme,
       ),
       colorMode: String(
         newPrefs.colorMode ??
-        this.raw.preferences?.colorMode ??
-        DEFAULT_PREFERENCES.colorMode,
+          this.raw.preferences?.colorMode ??
+          DEFAULT_PREFERENCES.colorMode,
       ),
       uiLanguage: String(
         newPrefs.uiLanguage ??
-        this.raw.preferences?.uiLanguage ??
-        DEFAULT_PREFERENCES.uiLanguage,
+          this.raw.preferences?.uiLanguage ??
+          DEFAULT_PREFERENCES.uiLanguage,
       ),
     };
 
@@ -629,10 +629,7 @@ export default class Visitor {
                 ? JSON.parse(currentUser.settings)
                 : currentUser.settings;
           } catch (e) {
-            log.warn(
-              "Failed to parse existing settings, starting fresh:",
-              e,
-            );
+            log.warn("Failed to parse existing settings, starting fresh:", e);
           }
         }
 
@@ -736,7 +733,10 @@ export default class Visitor {
       visibility: noteData.visibility,
     });
 
-    if (noteData.visibility === "public" || noteData.visibility === "unlisted") {
+    if (
+      noteData.visibility === "public" ||
+      noteData.visibility === "unlisted"
+    ) {
       return { allowed: true, reason: "Public/Unlisted content" };
     }
 
@@ -781,7 +781,8 @@ export default class Visitor {
       return { allowed: false, reason: "Anonymous cannot delete" };
     const noteData =
       "raw" in note ? note.raw : "data" in note ? (note as any).data : note;
-    return Number(this.raw.id) === Number(noteData.owner_id) || this.raw.role === "admin"
+    return Number(this.raw.id) === Number(noteData.owner_id) ||
+      this.raw.role === "admin"
       ? { allowed: true, reason: "Owner/Admin" }
       : { allowed: false, reason: "Permission denied" };
   }
