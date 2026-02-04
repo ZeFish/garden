@@ -7,7 +7,6 @@
   "main": "./loader.js",
   "exports": {
     ".": "./loader.js",
-    "./design": "./design/index.plugin.js",
     "./loader": "./loader.js",
     "./loader.js": "./loader.js",
     "./virtual": "./virtual.js",

@@ -165,7 +165,8 @@ export default function standard(options = {}) {
         try {
           const iconifyRoot = path.dirname(require.resolve("@iconify/svelte/package.json"));
           // Mapping directly to the ESM file as defined in @iconify/svelte package.json "import" condition
-          aliases["@iconify/svelte/dist/functions"] = path.join(iconifyRoot, "lib/dist/functions.js");
+          // Note: package.json points to lib/dist/functions.js but the file is actually in dist/functions.js
+          aliases["@iconify/svelte/dist/functions"] = path.join(iconifyRoot, "dist/functions.js");
         } catch (e) {
           // Ignore if not found
         }
