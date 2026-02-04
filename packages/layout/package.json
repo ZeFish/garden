@@ -2,8 +2,14 @@
   "name": "@stnd/layout",
   "version": "0.5.0",
   "type": "module",
+  "author": "Francis Fontaine",
+  "license": "MIT",
   "exports": {
-    "./*": "./*.astro"
+    "./*": {
+      "astro": "./*.astro",
+      "svelte": "./*.svelte",
+      "default": "./*.astro"
+    }
   },
   "dependencies": {
     "@stnd/utils": "workspace:*",

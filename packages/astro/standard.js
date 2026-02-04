@@ -6,6 +6,7 @@
  */
 import { fileURLToPath, pathToFileURL } from "url";
 import * as path from "path";
+import { createRequire } from "module";
 import Log from "@stnd/log";
 import { deepMerge } from "@stnd/utils";
 import { loadPlugins } from "@stnd/plugins/loader.js";
@@ -118,35 +119,53 @@ export default function standard(options = {}) {
           });
         }
 
-        // 4. Vite & Workspace Aliases
-        const packageRoot = path.resolve(__dirname, "../../");
-        const packages = ["design", "utils", "log", "themes", "fonts", "compo", "layout", "md", "plugins", "client", "cloudflare", "ai"];
+        // 4. Vite & Workspace Aliases (Universal Resolution)
+        const require = createRequire(import.meta.url);
+        const packages = ["design", "utils", "log", "themes", "fonts", "compo", "layout", "md", "plugins", "client", "cloudflare", "ai", "layout"];
+
         const aliases = packages.reduce((acc, pkg) => {
-          acc[`@stnd/${pkg}`] = path.resolve(packageRoot, pkg);
+          const pkgName = `@stnd/${pkg}`;
+          try {
+            const pkgMain = require.resolve(`${pkgName}/package.json`);
+            acc[pkgName] = path.dirname(pkgMain);
+          } catch (e) {
+            // Fallback
+          }
           return acc;
         }, {});
+
         Object.assign(aliases, aliasExtensions || {});
 
         updateConfig({
           integrations: integrationExtensions.map((e) => e.integration),
           vite: {
-            resolve: { alias: aliases },
+            resolve: {
+              alias: aliases,
+              // Required for monorepo + cloudflare to resolve workspace symlinks correctly
+              preserveSymlinks: true,
+              extensions: [".astro", ".mjs", ".js", ".ts", ".jsx", ".tsx", ".json"]
+            },
             optimizeDeps: {
               entries: (runtimeModules || [])
                 .map((m) => m.__importPath ? fileURLToPath(m.__importPath) : null)
                 .filter(Boolean),
               exclude: ["@cloudflare/workers-types", "miniflare", "workerd"],
             },
+            ssr: {
+              // Forced bundling for all Standard packages to avoid Cloudflare external module errors
+              noExternal: [/@stnd\/.*/, "astro", "svelte", "@astrojs/svelte"],
+            },
           },
         });
 
-        // 5. Asset Injection
+        // 5. Asset Injection (Virtual Style Module + Individual Scripts)
         log.debug(`Assets: ${styleExtensions.length} styles, ${scriptExtensions.length} scripts, ${headExtensions.length} head tags`);
 
-        [...new Set(styleExtensions)].forEach((s) => {
-          injectScript("page-ssr", `import ${JSON.stringify(s)};`);
-          injectScript("page", `import ${JSON.stringify(s)};`);
-        });
+        // Inject the virtual styles module automatically (Clean & SSR-Safe)
+        if (styleExtensions.length > 0) {
+          injectScript("page-ssr", 'import "virtual:standard/styles";');
+          injectScript("page", 'import "virtual:standard/styles";');
+        }
 
         [...new Set(scriptExtensions)].forEach((s) => {
           injectScript("page", `import ${JSON.stringify(s)};`);

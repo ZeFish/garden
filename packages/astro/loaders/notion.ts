@@ -234,7 +234,7 @@ export interface NotionLoaderOptions {
 export function notionLoader(options: NotionLoaderOptions): Loader {
     return {
         name: "notion-loader",
-        load: async (context: LoaderContext) => {
+        load: async (context: any) => {
             const token = options.token || import.meta.env.NOTION_TOKEN;
             if (!token) {
                 context.logger.error("Missing NOTION_TOKEN in options or environment.");

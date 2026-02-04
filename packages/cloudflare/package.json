@@ -2,10 +2,13 @@
     "name": "@stnd/cloudflare",
     "version": "0.5.0",
     "type": "module",
+    "author": "Francis Fontaine",
+    "license": "MIT",
     "main": "integration.js",
     "exports": {
         ".": "./integration.js",
-        "./api/*": "./api/*.js"
+        "./api/*": "./api/*.js",
+        "./*": "./*.js"
     },
     "dependencies": {
         "@stnd/log": "workspace:*",

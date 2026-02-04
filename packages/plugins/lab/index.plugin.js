@@ -6,5 +6,7 @@ export default {
   id: "lab-core",
   name: "Lab Core",
   description: "Loads the StandardLab bundle for inspector/debug tools.",
-  scripts: ["@stnd/astro/lab"],
+
+  // Utilise notre système de scripts pour le bundle client
+  scripts: ["@stnd/lab"],
 };

@@ -2,9 +2,12 @@
   "name": "@stnd/lab",
   "version": "0.5.0",
   "type": "module",
+  "author": "Francis Fontaine",
+  "license": "MIT",
   "main": "./lab.js",
   "exports": {
-    ".": "./lab.js"
+    ".": "./lab.js",
+    "./*": "./*.js"
   },
   "publishConfig": {
     "access": "public"

@@ -6,5 +6,7 @@ export default {
   id: "stnd-themes",
   name: "Themes Core",
   description: "Loads the Standard theme stylesheet.",
-  styles: ["../../themes/standard.theme.scss"],
+
+  // Utilise le package de thèmes
+  styles: ["@stnd/themes/standard.scss"],
 };

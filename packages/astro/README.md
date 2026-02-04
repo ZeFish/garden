@@ -19,33 +19,38 @@ Le concept repose sur une séparation stricte entre le **Core** (statique, test�
 
 ## 🔌 Système de Plugins (Spores)
 
-Les plugins sont auto-découverts dans le dossier configuré (par défaut `src/spores/`).
+Les plugins sont auto-découverts et orchestrent à la fois la logique et l'interface via un système de **Hooks Unifiés**.
 
-### Anatomie d'un plugin (`*.plugin.js`) :
+### Anatomie d'un plugin (`index.plugin.js`) :
 ```javascript
 export default {
   id: "nom-du-plugin",
-  roots: {
-    routes: [{ path: "/ma-route", entrypoint: "./routes/index.astro" }],
-    styles: ["./styles.scss"], // CSS/SCSS injecté globalement
-    scripts: ["./client-side.js"], // JS client injecté globalement
-    middleware: "./middleware.js" // Middleware Astro (supporte l'ordre)
+  
+  // Hooks : Le cerveau du plugin
+  // - .js, .ts -> LOGIQUE (ex: astro hooks, app events)
+  // - .astro, .svelte, .md -> INTERFACE (ex: header, footer)
+  hooks: {
+    "astro:config:setup": "./hooks/setup.js", // Logique Astro
+    "header:top": "./components/Banner.astro", // Point d'injection UI
+    "app:init": ["./init.ts", "./Widget.astro"] // Mixte possible
   },
-  extensions: {
-    "zone-ui": [{ 
-      component: "./MonComposant.astro", 
-      trigger: "toggle-event", // Optionnel
-      meta: { title: "Mon Widget" } 
-    }]
-  }
+
+  routes: [{ path: "/ma-route", entrypoint: "./routes/index.astro" }],
+  styles: ["./styles.scss"], 
+  scripts: ["./client-side.js"],
+  middleware: "./middleware.js"
 };
 ```
 
-### Modules Virtuels :
-- `virtual:standard/config` : Accès à la configuration finale fusionnée.
-- `virtual:standard/plugins` : Liste de tous les plugins chargés (métadonnées + modules).
-- `virtual:standard/components` : Accès aux points d'extension UI pour injection dynamique.
-- `virtual:standard/middleware` : Liste ordonnée des middlewares injectés.
+### Modules Virtuels & Rendu :
+- `virtual:standard/hooks` : Pour exécuter la logique (`runHook`).
+- `virtual:standard/components` : Utilisé par le composant `<Hook />` pour le rendu UI.
+
+**Consommation UI :**
+```astro
+import Hook from "@stnd/plugins/Hook.astro";
+<Hook id="header:top" />
+```
 
 ---
 

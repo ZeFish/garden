@@ -7,12 +7,22 @@ Standard is now a lean plugin loader. Each `*.plugin.js` exports a manifest the 
 
 A plugin file must be named `index.plugin.js` and `export default { ... }` with this shape:
 
-```/dev/null/plugin-schema.js#L1-120
+```javascript
 // REQUIRED
-id: string                // unique plugin id
+id: string                // unique plugin id (e.g., "my-plugin")
 name: string              // human-friendly label
 description?: string      // human-friendly description
-```
+
+// Unified Hooks (Logic & Interface)
+// ---------------------------------------------------------------------------
+// Standard automatically routes hooks based on their file extension:
+// - .js, .ts             -> LOGIC  (Listeners / Handlers)
+// - .astro, .svelte, .md -> UI     (Components / Plugs)
+//
+// These can be a single string or an array of entries.
+hooks?: {
+  [hookName: string]: string | Array<string | HookEntry>
+}
 
 // Routes (Astro)
 routes?: Array<{
@@ -23,12 +33,6 @@ routes?: Array<{
 // Styles
 // - starts with "@" → imported as-is (package import)
 // - else resolved relative to plugin dir and injected via injectScript("page-ssr")
-//
-// Note: All plugin `styles` are now bundled into the `virtual:standard/styles`
-// virtual module. The framework imports this module from the global layout so
-// plugin CSS is guaranteed to be emitted at build time (works for both
-// `output: "server"` and `output: "static"`). If a plugin needs to inject raw
-// head markup (link/script/meta), use the `head` field instead.
 styles?: string[]
 
 // Scripts
@@ -57,87 +61,67 @@ actions?: string
 // - string → path to file exporting collections (e.g., "./content.ts")
 content?: string
 
-// Dependencies
-// - List of plugin IDs that must be loaded before this plugin
-dependencies?: string[]
-
-// Hooks
-// - Keys starting with "astro:" → Proxied to Astro integration hooks
-// - Other keys → Treated as Custom Application Hooks available via virtual:standard/hooks
-hooks?: {
-  [hookName: string]: string
-}
-
-// Components (UI Zones)
-// Map of zone → entries
-// Supports both 'components' and 'extensions' keys.
-// Entry can be:
-// - string → component path (relative to plugin dir)
-// - object → { component?: string; action?: string; meta?: object; trigger?: any }
-components?: {
-  [zone: string]: Array<
-    | string
-    | {
-        component?: string
-        action?: string
-        meta?: Record<string, any>
-        trigger?: any
-      }
-  >
-}
-// Alias for components
+// Legacy Support (still functional)
 extensions?: Record<string, any[]>
-
-// Notes:
-// - Anything outside routes/styles/scripts/head/middleware/integrations/components is passed to the runtime (minus those fields) and tagged with __importPath for server-side use.
-// - Bare names in pluginLoad are prefixed with "@stnd/astro/plugins/" automatically; package/external specifiers still resolve as given.
+components?: Record<string, any[]>
 ```
 
-### Example: Custom Hooks & Components
+### Unified Hooks Architecture
 
-Plugins can extend the application runtime or inject UI components into zones.
+The `hooks` object is the "Unified Brain" of your plugin. It handles both system events and UI injection.
+
+#### 1. Integration Hooks (Logic)
+If the hook name starts with `astro:` or the entry ends in `.js`/`.ts`, it's treated as logic.
 
 **Manifest (`my.plugin.js`):**
-
 ```javascript
 export default {
   id: "my-plugin",
-  name: "My Plugin",
-  
-  // Custom Hook: will be available via `virtual:standard/hooks`
   hooks: {
-    "app:db:init": "./hooks/db-init.js"
-  },
-
-  // UI Component: inject into the 'backpack' zone
-  // Can also use 'components' key
-  extensions: {
-    "backpack": [
-      {
-        component: "./components/MyWidget.svelte",
-        meta: { "client:load": true }
-      }
-    ]
+    "astro:config:setup": "./hooks/setup.js", // Astro native hook
+    "app:init": "./hooks/init.ts"             // Custom app hook
   }
 }
 ```
 
-**Hook Handler (`./hooks/db-init.js`):**
+#### 2. Interface Hooks (UI Plugs)
+If the entry ends in `.astro`, `.svelte`, `.md`, or any other format, it's treated as a UI component.
 
+**Manifest (`my.plugin.js`):**
 ```javascript
-export default async function(dbInstance) {
-  console.log("Plugin initializing DB...", dbInstance);
-  // Perform custom logic, migration, etc.
+export default {
+  id: "my-plugin",
+  hooks: {
+    "header:top": [ "./components/Banner.astro" ],
+    "footer:bottom": "./components/Copyright.astro"
+  }
 }
 ```
 
-**Consuming Hooks (Application Code):**
+### Consuming Hooks
+
+#### Rendu UI (Zones)
+In your Layout or components, use the `<Hook />` component to render all registered components for an ID.
+
+```astro
+---
+// src/layouts/BaseLayout.astro
+import Hook from "@stnd/plugins/Hook.astro";
+---
+
+<header>
+  <Hook id="header:top" props={{ theme: "dark" }} />
+</header>
+```
+
+#### Exécution Logique
+To trigger a logic hook, use the `runHook` helper from the virtual module.
 
 ```javascript
 import { runHook } from "virtual:standard/hooks";
 
-// Trigger all registered "app:db:init" hooks
-await runHook("app:db:init", myDatabase);
+// Trigger all registered "app:init" hooks
+await runHook("app:init", { some: "data" });
 ```
 
 ### Middleware

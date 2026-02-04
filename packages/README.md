@@ -140,85 +140,71 @@ Format: `[property][side]-[size]`
 
 ## 🧩 @stnd/plugins
 
-The Standard Plugin System enables a vertical-slice architecture. Plugins (formerly "Spores") are self-contained modules that can inject routes, middleware, integrations, and tap into the Astro build lifecycle.
+The Standard Plugin System enables a vertical-slice architecture. Plugins are self-contained modules that can inject routes, middleware, integrations, and tap into the Astro build lifecycle using **Unified Hooks**.
 
 ### Anatomy of a Plugin
 
-A plugin is defined by a `*.plugin.js` (or `.ts`) file.
+A plugin is defined by an `index.plugin.js` file.
 
 ```javascript
 export default {
-  id: "my-advanced-plugin",
-  name: "Advanced Feature",
-  description: "Demonstrates full capabilities",
+  id: "my-plugin",
+  name: "Plugin Name",
+  description: "What it does",
 
-  // 1. ALIASES
-  // Define module aliases local to your plugin or global
-  aliases: {
-    "@my-feature": "."
-  },
-
-  // 2. ROUTING (Astro Pages & Endpoints)
-  // Inject pages directly into the app structure
-  routes: [
-    { path: "/feature", entrypoint: "routes/index.astro" },
-    { path: "/api/feature", entrypoint: "routes/api.js" }
-  ],
-
-  // 3. MIDDLEWARE
-  // Inject middleware automatically. Standard chains them in order.
-  // Supports ordering via object syntax or simple string path.
-  middleware: [
-    { entrypoint: "middleware/auth.js", order: 10 }
-  ],
-
-  // 4. ASTRO NATIVE HOOKS
-  // Tap directly into Astro's lifecycle hooks.
-  // All 'astro:*' hooks are supported and proxied to the build process.
+  // --- UNIFIED HOOKS ---
+  // Standard routes files based on extension:
+  // .js, .ts             -> LOGIC (Handlers)
+  // .astro, .svelte, .md -> UI (Interfaces)
   hooks: {
-    "astro:build:done": "hooks/on-build-complete.js",
-    "astro:server:setup": "hooks/dev-server.js"
+    "astro:config:setup": "./hooks/setup.js",   // Astro lifecycle
+    "header:top": "./components/Banner.astro",  // UI Hook
+    "app:init": ["./init.js", "./Plug.astro"]   // Mixed logic/UI
   },
 
-  // 5. COMPOSING INTEGRATIONS
-  // Your plugin can load other Astro integrations
-  integrations: [
-    // tailwind(), sitemap(), etc.
+  // --- ROUTING ---
+  routes: [
+    { path: "/feature", entrypoint: "./routes/index.astro" }
   ],
 
-  // 6. UI ZONES (Component Injection)
-  // Inject components into layout zones (e.g., 'backpack', 'head', 'footer')
-  components: {
-    "backpack": ["components/GlobalWidget.astro"]
-  },
+  // --- ASSETS ---
+  styles: ["./styles/main.scss"],
+  scripts: ["./scripts/client.js"],
+  head: ["./scripts/head.js"],
 
-  // 7. GLOBAL ASSETS
-  styles: ["styles/global.css"],
-  scripts: ["client/global.js"]
+  // --- MIDDLEWARE ---
+  middleware: [
+    { entrypoint: "./middleware.js", order: 0 }
+  ],
+
+  // --- INTEGRATIONS ---
+  integrations: [
+    // sitemap(), etc.
+  ]
 };
 ```
 
-### Advanced Usage
+### Hook Consumption
 
-#### Native Astro Hooks
-You can use any hook from the [Astro Integration API](https://docs.astro.build/en/reference/integrations-reference/#integration-hooks).
-- Define the hook name as the key in the `hooks` object (e.g., `astro:build:generated`).
-- The value must be a path to a file that default exports the hook handler function.
+#### Interface Hooks (UI)
+To render all components registered to a specific Hook ID, use the `<Hook />` component.
 
-```javascript
-// hooks/on-build.js
-export default async function({ dir, routes }) {
-  console.log("Build complete!");
-}
+```astro
+---
+import Hook from "@stnd/plugins/Hook.astro";
+---
+<header>
+  <Hook id="header:top" props={{ user: data }} />
+</header>
 ```
 
-#### Middleware Injection
-Middleware defined in plugins is automatically aggregated by `@stnd/astro`.
-- No need to manually wrap `sequence()` in your main `middleware.js`.
-- Plugins can define execution order to ensure auth runs before logic.
+#### Logic Hooks
+To trigger a logic hook from your application, use the `runHook` helper.
 
-#### Composite Integrations
-Plugins are not just internal code; they can wrap external libraries. If you need `react()` or `tailwind()`, you can register them in the `integrations` array of your plugin definition. This makes dependencies modular—remove the plugin, and its integrations are removed too.
+```javascript
+import { runHook } from "virtual:standard/hooks";
+await runHook("app:init", { config: siteConfig });
+```
 
 ---
 

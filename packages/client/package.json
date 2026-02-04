@@ -2,8 +2,15 @@
   "name": "@stnd/client",
   "version": "0.5.0",
   "type": "module",
+  "author": "Francis Fontaine",
+  "license": "MIT",
   "exports": {
-    "./*": "./*"
+    "./*": {
+      "svelte": "./*.svelte",
+      "js": "./*.js",
+      "ts": "./*.ts",
+      "default": "./*.js"
+    }
   },
   "dependencies": {
     "@stnd/log": "workspace:*",

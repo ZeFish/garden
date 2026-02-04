@@ -2,11 +2,13 @@
     "name": "@stnd/log",
     "version": "0.5.0",
     "type": "module",
+    "author": "Francis Fontaine",
+    "license": "MIT",
     "main": "./index.js",
     "types": "./index.d.ts",
     "exports": {
         ".": "./index.js",
-        "./*": "./*"
+        "./*": "./*.js"
     },
     "publishConfig": {
         "access": "public"

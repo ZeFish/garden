@@ -7,8 +7,8 @@
  *
  * Gets all context from Astro.locals (no props needed).
  */
-import StandardPlugin from "@stnd/compo/StandardPlugin.astro";
-import Toast from "@stnd/compo/Toast.astro";
+import Hook from "@stnd/plugins/Hook";
+import Toast from "@stnd/compo/Toast";
 import Launcher from "@launcher/Launcher.svelte";
 
 const { root } = Astro.locals;
@@ -21,7 +21,7 @@ const uiLang = root?.visitor?.raw?.preferences?.uiLanguage || "en";
   <Launcher client:load uiLang={uiLang} />
 
   <!-- BACKPACK ZONE: Global System Plugins (e.g. DropZone, AudioPlayer) -->
-  <StandardPlugin zone="backpack" hydrated={true} />
+  <Hook zone="backpack" hydrated={true} />
 </div>
 
 <!-- THE BOOTLOADER -->
