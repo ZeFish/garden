@@ -1,29 +1,23 @@
 ---
-/**
- * 🌿 Standard Unified Hook Renderer
- *
- * Usage:
- * <Hook id="footer:extra" props={{ theme: 'dark' }} />
- */
 import { extensions } from "virtual:standard/components";
+import HookSvelte from "./Hook.svelte";
 
 interface Props {
   id: string; // The Hook unique identifier
   props?: Record<string, any>;
+  hydrated?: boolean;
 }
 
-const { id, props = {} } = Astro.props;
-// We fetch only the UI extensions for this specific Hook ID
+const { id, props = {}, hydrated = false } = Astro.props;
 const hookExtensions = extensions[id] || [];
 ---
 
+{hydrated && <HookSvelte client:load id={id} props={props} />}
 {
-  hookExtensions.map((entry) => {
-    const Component = entry.component;
-
-    // Merge plugin-defined meta with runtime props
-    const finalProps = { ...entry.meta, ...props };
-
-    return Component ? <Component {...finalProps} /> : null;
-  })
+  !hydrated &&
+    hookExtensions.map((entry) => {
+      const Component = entry.component;
+      const finalProps = { ...entry.meta, ...props };
+      return Component ? <Component {...finalProps} /> : null;
+    })
 }

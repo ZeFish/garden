@@ -10,7 +10,7 @@ export const prerender = false;
 
 import Backpack from "@layouts/Backpack.astro";
 import ManualLayout from "@layouts/ManualLayout.astro";
-import { Press } from "@stnd/md";
+import { Press } from "@stnd/press";
 import Log from "@stnd/log";
 
 const log = Log({ scope: "ManualPage" }) as any;
@@ -151,7 +151,7 @@ try {
 		Astro.response.status = 404;
 	} else {
 		const press = new Press(fileContent);
-		await press.process();
+		await press.parse();
 		contentHtml = press.html;
 		frontmatter = press.frontmatter || {};
 

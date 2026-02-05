@@ -55,6 +55,10 @@ export {
   clearTypographyPlugins,
 } from './manager.js';
 
+// Re-export specific syntax utilities
+// Re-export specific syntax utilities
+export { findUnprocessedPatterns } from './syntax.js';
+
 // Re-export configuration
 export {
   typographyRules,

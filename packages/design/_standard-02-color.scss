@@ -325,6 +325,29 @@
   --shadow: 0 1px 2px var(--color-shadow);
   --shadow-l:
     0 4px 6px -1px var(--color-darker), 0 2px 4px -2px var(--color-darker);
+  --shadow-xl:
+    0 4px var(--space) color-mix(in srgb, var(--color-accent) 5%, transparent),
+    0 4px 6px -1px var(--color-darker), 0 2px 4px -2px var(--color-darker);
+
+  --shadow-ui:
+    inset 0px 1px 1px var(--color-border),
+    inset 1px 0px 1px var(--color-border),
+    inset -1px 0px 1px var(--color-border),
+    inset 0px -1px 1px var(--color-border),
+    inset 0px 2px 1px var(--color-lighter),
+    inset 2px 0px 1px var(--color-lighter),
+    inset -2px 0px 1px var(--color-lighter),
+    0 4px var(--space) color-mix(in srgb, var(--color-darker) 5%, transparent),
+    0 4px 6px -1px var(--color-darker), 0 2px 4px -2px var(--color-darker);
+
+  --shadow-ui-hover:
+    inset 0px 1px 1px var(--color-border),
+    inset 1px 0px 1px var(--color-border),
+    inset -1px 0px 1px var(--color-border),
+    inset 0px -1px 1px var(--color-border), inset 0px 2px 1px red,
+    inset 2px 0px 1px red, inset -2px 0px 1px red,
+    0 4px var(--space) color-mix(in srgb, var(--color-darker) 5%, transparent),
+    0 4px 6px -1px var(--color-darker), 0 2px 4px -2px var(--color-darker);
 
   /* ===== DESIGN TOKENS ===== */
   --border: var(--stroke-width) solid var(--color-border);

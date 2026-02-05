@@ -18,6 +18,9 @@ export default defineConfig({
       fs: {
         allow: ["../.."],
       },
+      watch: {
+        ignored: ["!**/packages/**"],
+      },
     },
   },
   integrations: [

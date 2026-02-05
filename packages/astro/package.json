@@ -72,7 +72,7 @@
     "@stnd/compo": "workspace:*",
     "@stnd/plugins": "workspace:*",
     "@stnd/layout": "workspace:*",
-    "@stnd/md": "workspace:*",
+    "@stnd/press": "workspace:*",
     "@stnd/lab": "workspace:*",
     "@stnd/client": "workspace:*",
     "@stnd/cloudflare": "workspace:*",

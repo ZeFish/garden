@@ -8,7 +8,7 @@
  * This helper does NOT sanitize CSS or tokens. That happens at the application boundary.
  */
 
-import { parseFrontmatter } from "@stnd/md";
+import { parseFrontmatter } from "@stnd/press";
 
 /**
  * @typedef {Object} AuthorDefaults

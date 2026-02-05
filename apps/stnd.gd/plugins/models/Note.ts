@@ -25,7 +25,7 @@ import {
   applyFrontmatterEnrichment,
   extractCssVariables,
   generateOgImageUrl,
-} from "@stnd/md/utils";
+} from "@stnd/press";
 
 import {
   sanitizeCssColor,
@@ -210,7 +210,7 @@ export class Note extends StandardModel<NoteData, Root> {
     }
 
     const userId = visitor.raw.id;
-    const { Press } = await import("@stnd/md");
+    const { Press } = await import("@stnd/press");
     const press = new Press(data.content || "");
     const frontmatter = press.frontmatter as any;
 
@@ -293,7 +293,7 @@ export class Note extends StandardModel<NoteData, Root> {
     const values: any[] = [now];
 
     if (updates.content) {
-      const { Press } = await import("@stnd/md");
+      const { Press } = await import("@stnd/press");
       const press = new Press(updates.content);
       const frontmatter = press.frontmatter as any;
       fields.push("content = ?", "excerpt = ?", "frontmatter = ?", "content_score = ?");
@@ -512,7 +512,7 @@ export class Note extends StandardModel<NoteData, Root> {
     // @ts-ignore
     const { modules: plugins } = await import("virtual:standard/plugins");
 
-    const { Press } = await import("@stnd/md");
+    const { Press } = await import("@stnd/press");
     const press = new Press(content, {
       locale: options.locale || "en",
       visitor: options.viewer,
@@ -521,7 +521,7 @@ export class Note extends StandardModel<NoteData, Root> {
     });
 
     // Render HTML (Action)
-    await press.process();
+    await press.parse();
 
     const frontmatterTyped = press.frontmatter as any;
 

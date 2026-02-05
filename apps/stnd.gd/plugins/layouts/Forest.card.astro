@@ -179,5 +179,9 @@ const noteList = notes || (note ? [note] : []);
         box-shadow: none;
       }
     }
+    .note-card + .note-card {
+        margin-block-start: var(--space-2);
+      }
+    }
   }
 </style>

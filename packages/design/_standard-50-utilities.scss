@@ -665,12 +665,20 @@
   }
 }
 .shadow {
-  box-shadow: var(--shadow);
+  box-shadow: var(--shadow) !important;
 }
 .shadow-inset {
-  box-shadow: inset var(--shadow);
+  box-shadow: inset var(--shadow) !important;
 }
-
+.shadow-l {
+  box-shadow: var(--shadow-l) !important;
+}
+.shadow-xl {
+  box-shadow: var(--shadow-xl) !important;
+}
+.shadow-ui {
+  box-shadow: var(--shadow-ui) !important;
+}
 /* =========================== */
 /* BORDER COLOR UTILITIES      */
 /* =========================== */

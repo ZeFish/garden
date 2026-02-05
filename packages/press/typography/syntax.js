@@ -213,10 +213,13 @@ export function transform(content, context = {}) {
   }
 
   // Warn about unprocessed patterns (for debugging)
-  const unprocessed = findUnprocessedPatterns(result);
-  unprocessed.forEach((pattern) => {
-    log.warn(`Unprocessed pattern: ::${pattern}`);
-  });
+  // Only if checkSyntax is explicitly true (default)
+  if (context.checkSyntax !== false) {
+    const unprocessed = findUnprocessedPatterns(result);
+    unprocessed.forEach((pattern) => {
+      log.warn(`Unprocessed pattern: ::${pattern}`);
+    });
+  }
 
   return result;
 }
@@ -224,7 +227,7 @@ export function transform(content, context = {}) {
 /**
  * Find unprocessed ::patterns (for debugging)
  */
-function findUnprocessedPatterns(content) {
+export function findUnprocessedPatterns(content) {
   const patterns = [];
   const regex = /^::([\w-]+)/gm;
   let match;

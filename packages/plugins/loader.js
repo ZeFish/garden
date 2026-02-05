@@ -612,5 +612,6 @@ export async function loadPlugins({
     styleExtensions,
     scriptExtensions,
     headExtensions,
+    loadedPaths: Array.from(pluginMap.keys()),
   };
 }

@@ -58,6 +58,7 @@ export default function standard(options = {}) {
         injectScript,
         injectRoute,
         addMiddleware,
+        addWatchFile,
       }) => {
         log.info("Phase: [config:setup] starting...");
 
@@ -109,12 +110,27 @@ export default function standard(options = {}) {
           styleExtensions,
           scriptExtensions,
           headExtensions,
+          loadedPaths,
         } = await loadPlugins({
           config,
           finalConfig,
           injectRoute,
           injectScript,
         });
+
+        // Watch System: Trigger reload when manifest modify
+        loadedPaths.forEach((p) => {
+          addWatchFile(p);
+        });
+
+        // Watch System: Watch the plugin folder for new additions
+        if (finalConfig.pluginFolder) {
+          const pluginRoot = path.resolve(
+            fileURLToPath(config.root),
+            finalConfig.pluginFolder,
+          );
+          addWatchFile(pluginRoot);
+        }
 
         allLifecycleExtensions = lifecycleExtensions;
 

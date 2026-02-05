@@ -72,12 +72,12 @@ importers:
       '@stnd/log':
         specifier: workspace:*
         version: link:../../packages/log
-      '@stnd/md':
-        specifier: workspace:*
-        version: link:../../packages/md
       '@stnd/plugins':
         specifier: workspace:*
         version: link:../../packages/plugins
+      '@stnd/press':
+        specifier: workspace:*
+        version: link:../../packages/press
       '@stnd/themes':
         specifier: workspace:*
         version: link:../../packages/themes
@@ -290,12 +290,12 @@ importers:
       '@stnd/log':
         specifier: workspace:*
         version: link:../../packages/log
-      '@stnd/md':
-        specifier: workspace:*
-        version: link:../../packages/md
       '@stnd/plugins':
         specifier: workspace:*
         version: link:../../packages/plugins
+      '@stnd/press':
+        specifier: workspace:*
+        version: link:../../packages/press
       '@stnd/themes':
         specifier: workspace:*
         version: link:../../packages/themes
@@ -559,12 +559,12 @@ importers:
       '@stnd/log':
         specifier: workspace:*
         version: link:../log
-      '@stnd/md':
-        specifier: workspace:*
-        version: link:../md
       '@stnd/plugins':
         specifier: workspace:*
         version: link:../plugins
+      '@stnd/press':
+        specifier: workspace:*
+        version: link:../press
       '@stnd/themes':
         specifier: workspace:*
         version: link:../themes
@@ -729,7 +729,28 @@ importers:
 
   packages/log: {}
 
-  packages/md:
+  packages/plugins:
+    dependencies:
+      '@astrojs/sitemap':
+        specifier: ^3.7.0
+        version: 3.7.0
+      '@stnd/design':
+        specifier: workspace:*
+        version: link:../design
+      '@stnd/log':
+        specifier: workspace:*
+        version: link:../log
+      '@stnd/utils':
+        specifier: workspace:*
+        version: link:../utils
+      astro:
+        specifier: '>=5.0.0'
+        version: 5.16.15(@types/node@25.0.10)(jiti@2.6.1)(rollup@4.57.0)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(typescript@5.9.3)(yaml@2.8.2)
+      glob:
+        specifier: '>=11.0.0'
+        version: 11.1.0
+
+  packages/press:
     dependencies:
       '@stnd/log':
         specifier: workspace:*
@@ -764,27 +785,6 @@ importers:
       yaml:
         specifier: ^2.8.2
         version: 2.8.2
-
-  packages/plugins:
-    dependencies:
-      '@astrojs/sitemap':
-        specifier: ^3.7.0
-        version: 3.7.0
-      '@stnd/design':
-        specifier: workspace:*
-        version: link:../design
-      '@stnd/log':
-        specifier: workspace:*
-        version: link:../log
-      '@stnd/utils':
-        specifier: workspace:*
-        version: link:../utils
-      astro:
-        specifier: '>=5.0.0'
-        version: 5.16.15(@types/node@25.0.10)(jiti@2.6.1)(rollup@4.57.0)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(typescript@5.9.3)(yaml@2.8.2)
-      glob:
-        specifier: '>=11.0.0'
-        version: 11.1.0
 
   packages/themes: {}
 
@@ -8712,7 +8712,7 @@ snapshots:
       sirv: 3.0.2
       tinyglobby: 0.2.15
       tinyrainbow: 3.0.3
-      vitest: 4.0.18(@types/node@25.0.10)(@vitest/ui@4.0.18)(happy-dom@15.11.7)(jiti@2.6.1)(jsdom@27.4.0)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(yaml@2.8.2)
+      vitest: 4.0.18(@types/node@25.0.10)(@vitest/ui@4.0.18)(happy-dom@20.4.0)(jiti@2.6.1)(jsdom@27.4.0)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(yaml@2.8.2)
 
   '@vitest/utils@4.0.18':
     dependencies:

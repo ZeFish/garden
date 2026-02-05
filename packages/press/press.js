@@ -16,6 +16,9 @@ import markdownItFootnote from "markdown-it-footnote";
 import Prism from "prismjs";
 import { parse as parseYAML } from "yaml";
 import { parseHTML } from "linkedom";
+import Log from "@stnd/log";
+
+const log = Log({ scope: "Press" });
 
 // Optional: Prism components (these might need to be imported by the consumer
 // to avoid bundling everything if they don't want to, but we provide defaults)
@@ -27,24 +30,7 @@ import "prismjs/components/prism-javascript.js";
 import "prismjs/components/prism-typescript.js";
 import "prismjs/components/prism-css.js";
 
-import {
-  initializeTypographyPlugins,
-  runPreProcessing,
-  runPostProcessing,
-  getRulesForLocale,
-  extractTitleFromContent,
-  createPreview,
-  getReadingTime,
-  applyFrontmatterEnrichment,
-  extractHeadings,
-} from "./utils.js";
-
-import { getMarkdownItPlugins } from "./typography/index.js";
-
 // Core plugin logic inlined/removed
-
-// Re-export all utilities
-export * from "./utils.js";
 
 // Lazy-load DOMPurify for XSS protection
 let domPurifyPromise;
@@ -199,9 +185,6 @@ function createParser(options = {}) {
     typographer: config.typographer,
     quotes: "\"\"''",
     highlight: function (str, lang) {
-      if (lang === "html" && config.renderHtmlAsRaw) {
-        return str;
-      }
       if (lang && Prism.languages[lang]) {
         try {
           return `<pre class="language-${lang}"><code class="language-${lang}">${Prism.highlight(
@@ -209,13 +192,28 @@ function createParser(options = {}) {
             Prism.languages[lang],
             lang,
           )}</code></pre>`;
-        } catch (__) {}
+        } catch (__) { }
       }
       return `<pre class="language-text"><code>${escapeHtml(str)}</code></pre>`;
     },
   })
     .use(markdown_it_obsidian_callouts)
     .use(markdownItFootnote);
+
+  // Override fence renderer for raw HTML support
+  const defaultFence =
+    parser.renderer.rules.fence ||
+    function (tokens, idx, options, env, self) {
+      return self.renderToken(tokens, idx, options);
+    };
+
+  parser.renderer.rules.fence = function (tokens, idx, options, env, self) {
+    const token = tokens[idx];
+    if (token.info.trim() === "html" && config.renderHtmlAsRaw) {
+      return token.content;
+    }
+    return defaultFence(tokens, idx, options, env, self);
+  };
 
   // Register Typography Plugins (Tags, etc.)
   const typoPlugins = getMarkdownItPlugins();
@@ -361,15 +359,28 @@ export class Press {
    * Parse and render the content.
    * Populates html, css, and enriched frontmatter.
    */
-  async process() {
+  async parse() {
     if (this.isProcessed) return this;
 
-    const {
+    let {
       locale = this.options.lang || "en",
       visitor,
-      plugins = [],
+      plugins = this.options.plugins,
       validLinks = new Map(),
     } = this.options;
+
+    // Auto-load plugins if not explicitly provided
+    // This allows Press to work seamlessly in standard projects without manual injection
+    if (!plugins) {
+      try {
+        const { modules } = await import("virtual:standard/plugins");
+        plugins = modules || [];
+      } catch (e) {
+        // Virtual module not available (e.g. running outside Astro/Vite)
+        // Silently fall back to empty plugins
+        plugins = [];
+      }
+    }
     const { body } = parseFrontmatter(this.content);
 
     // Ensure frontmatter is loaded
@@ -383,6 +394,7 @@ export class Press {
     preprocessed = runPreProcessing(preprocessed, {
       locale: context.locale,
       frontmatter: context.frontmatter,
+      checkSyntax: false // Defer check until after plugins
     });
 
     // Apply spores
@@ -412,9 +424,9 @@ export class Press {
         const shouldActivate =
           typeof plugin.press.match === "function"
             ? plugin.press.match({
-                frontmatter: context.frontmatter,
-                content: preprocessed,
-              })
+              frontmatter: context.frontmatter,
+              content: preprocessed,
+            })
             : true;
 
         if (shouldActivate) {
@@ -446,6 +458,15 @@ export class Press {
         }
       }
     });
+
+    // STAGE 1.5: Syntax Warning Check
+    // Now that plugins have had a chance to process patterns, check for remaining ones
+    if (this.options.checkSyntax !== false) {
+      const unprocessed = findUnprocessedPatterns(preprocessed);
+      unprocessed.forEach((pattern) => {
+        log.warn(`Unprocessed pattern: ::${pattern}`);
+      });
+    }
 
     // STAGE 2: Markdown rendering
     const parser = getCachedParser({ ...this.options, lang: locale });
@@ -500,7 +521,7 @@ export class Press {
    * Legacy render method for compatibility/chaining
    */
   async render() {
-    await this.process();
+    await this.parse();
     return {
       html: this.html,
       frontmatter: this.frontmatter,
@@ -511,9 +532,283 @@ export class Press {
 
   // --- Static Utilities (Proxying for convenience) ---
 
+  // --- Static Utilities (Proxying for convenience) ---
+
   static extractTitle = extractTitleFromContent;
   static getReadingTime = getReadingTime;
   static createPreview = createPreview;
   static extractHeadings = extractHeadings;
   static applyFrontmatterEnrichment = applyFrontmatterEnrichment;
+}
+
+// ==========================================
+// UTILITIES (Merged from utils.js)
+// ==========================================
+
+import {
+  initializeTypographyPlugins,
+  runPreProcessing as typoPre,
+  runPostProcessing as typoPost,
+  getRulesForLocale as typoRules,
+  getMarkdownItPlugins,
+  findUnprocessedPatterns
+} from "./typography/index.js";
+
+// Auto-initialize typography on load
+initializeTypographyPlugins();
+
+export { initializeTypographyPlugins };
+
+export function runPreProcessing(markdown, context = {}) {
+  return typoPre(markdown, context);
+}
+
+export function runPostProcessing(html, context = {}) {
+  return typoPost(html, context);
+}
+
+export function getRulesForLocale(locale) {
+  return typoRules(locale);
+}
+
+/**
+ * Extract Title from Content (Robust)
+ */
+export function extractTitleFromContent(content) {
+  if (!content || typeof content !== "string") return null;
+
+  let text = content;
+  if (text.charCodeAt(0) === 0xfeff) {
+    text = text.slice(1);
+  }
+
+  const lines = text
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => line);
+
+  let inFrontmatter = false;
+  const contentLines = [];
+
+  for (const line of lines) {
+    if (line === "---") {
+      inFrontmatter = !inFrontmatter;
+      continue;
+    }
+
+    if (inFrontmatter) {
+      if (line.startsWith("title:")) {
+        return line
+          .substring(6)
+          .replace(/^['"]|['"]$/g, "")
+          .trim();
+      }
+    } else {
+      contentLines.push(line);
+    }
+  }
+
+  for (const line of contentLines) {
+    if (line.startsWith("#")) {
+      return line
+        .replace(/^#+\s*/, "")
+        .trim()
+        .substring(0, 80);
+    }
+  }
+
+  for (const line of contentLines) {
+    if (!line.match(/^[-*_]{3,}$/)) {
+      return line.substring(0, 80);
+    }
+  }
+
+  return null;
+}
+
+/**
+ * Create Standard Preview
+ */
+export function createPreview(content, options = {}) {
+  if (!content) return "";
+
+  const config = {
+    length: 100,
+    ellipsis: "...",
+    ...options,
+  };
+
+  let text = String(content);
+  text = text.replace(/^---[\s\S]*?---/, "");
+  text = text.replace(/^::[a-zA-Z][\w-]*[^\n]*\n[\s\S]*?^::end/gm, "");
+  text = text.replace(/^::[a-zA-Z][\w-]*.*$/gm, "");
+
+  const excerptIndex = text.search(/^::excerpt\s*$/m);
+  if (excerptIndex !== -1) {
+    text = text.substring(0, excerptIndex).trim();
+  } else {
+    const paragraphs = text.split(/\n\s*\n/);
+    text = paragraphs[0] || text;
+  }
+
+  text = text
+    .replace(/```[\s\S]*?```/g, "")
+    .replace(/!\[.*?\]\(.*?\)|<img[^>]*>/g, "")
+    .replace(/^#+\s+/gm, "")
+    .replace(/^[-*_]{3,}\s*$/gm, "");
+
+  text = text
+    .replace(/\[\[([^\]]*?)\|([^\]]*?)\]\]/g, "$1")
+    .replace(/\[\[([^\]]*?)\]\]/g, "$1");
+
+  text = text
+    .replace(/\[([^\]]+)\]\([^\)]+\)/g, "$1")
+    .replace(/(\*\*|__)(.*?)\1/g, "$2")
+    .replace(/(\*|_)(.*?)\1/g, "$2")
+    .replace(/(`+)(.*?)\1/g, "$2");
+
+  text = text
+    .replace(/^>\s?/gm, "")
+    .replace(/^[\*\-\+]\s/gm, "")
+    .replace(/^\d+\.\s/gm, "");
+
+  text = text.replace(/<[^>]*>/g, "");
+  text = text.replace(/\s+/g, " ").trim();
+
+  const words = text.split(" ");
+  if (words.length <= config.length) return text;
+
+  return words.slice(0, config.length).join(" ") + config.ellipsis;
+}
+
+/**
+ * Reading time estimation
+ */
+export function getReadingTime(text) {
+  if (!text) return "";
+  const wordsPerMinute = 225;
+  const wordCount = text.split(/\s+/g).length;
+  const minutes = Math.floor(wordCount / wordsPerMinute);
+
+  if (minutes <= 1) return "1 min";
+  return `${minutes} mins`;
+}
+
+/**
+ * Enrich frontmatter with computed metadata
+ */
+export function applyFrontmatterEnrichment({ frontmatter, content, locale, visitor }) {
+  const enriched = { ...frontmatter };
+
+  if (!enriched.readingTime) {
+    enriched.readingTime = getReadingTime(content);
+  }
+
+  if (content) {
+    const words = content.replace(/^---[\s\S]*?---/, "").split(/\s+/g).length;
+    enriched.wordCount = words;
+  }
+
+  if (!enriched.title) {
+    enriched.title = extractTitleFromContent(content) || "Untitled";
+  }
+
+  if (!enriched.lang) {
+    enriched.lang = locale;
+  }
+
+  return enriched;
+}
+
+/**
+ * Extract headings from HTML content
+ */
+export async function extractHeadings(html) {
+  if (!html || typeof html !== 'string') {
+    return { headings: [], html };
+  }
+
+  try {
+    const { parseHTML } = await import("linkedom");
+    const { document } = parseHTML(`<html><body>${html}</body></html>`);
+    const headingElements = document.querySelectorAll('h1, h2, h3, h4, h5, h6');
+    const headings = [];
+
+    headingElements.forEach((element, index) => {
+      const level = parseInt(element.tagName.substring(1));
+      const text = element.textContent.trim();
+
+      if (!text) return;
+
+      const slug = text
+        .toLowerCase()
+        .replace(/[^\w\s-]/g, '')
+        .replace(/\s+/g, '-')
+        .replace(/-+/g, '-')
+        .trim();
+
+      let id = element.getAttribute('id') || `heading-${slug}-${index}`;
+
+      if (!element.getAttribute('id')) {
+        element.setAttribute('id', id);
+      }
+
+      headings.push({ level, text, id, slug });
+    });
+
+    return {
+      headings,
+      html: document.body.innerHTML
+    };
+  } catch (error) {
+    console.error('Error extracting headings:', error);
+    return { headings: [], html };
+  }
+}
+
+/**
+ * Check if content should display an index
+ */
+export function shouldShowIndex(headings) {
+  return headings && headings.length > 3;
+}
+
+/**
+ * CSS Bridge: Converts Frontmatter to CSS Variables
+ */
+export function extractCssVariables(frontmatter = {}) {
+  const cssVars = {};
+  if (!frontmatter) return cssVars;
+
+  Object.entries(frontmatter).forEach(([key, value]) => {
+    if (key.startsWith('theme_')) {
+      const varName = `--${key.slice(6).replace(/_/g, '-')}`;
+      cssVars[varName] = String(value);
+    }
+  });
+
+  return cssVars;
+}
+
+/**
+ * OpenGraph Image Generation Helper
+ */
+export function generateOgImageUrl(params) {
+  const { title, theme, author, date } = params;
+  const config = typeof globalThis !== 'undefined' ? globalThis.__STANDARD_CONFIG__ : null;
+  const baseUrl = config?.site?.url || "";
+
+  const safeTitle = title || "Untitled";
+  const safeTheme = theme || "garden";
+
+  const urlParams = new URLSearchParams({
+    title: safeTitle,
+    theme: safeTheme,
+  });
+
+  if (author) urlParams.set("author", author);
+  if (date) urlParams.set("date", date);
+
+  const prefix = baseUrl || "";
+  return `${prefix}/api/og.png?${urlParams.toString()}`;
 }

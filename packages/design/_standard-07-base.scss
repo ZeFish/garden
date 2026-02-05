@@ -41,6 +41,9 @@ html {
       background-color var(--transition),
       color var(--transition);
   }
+  a {
+    transition: color var(--transition);
+  }
 }
 
 body {

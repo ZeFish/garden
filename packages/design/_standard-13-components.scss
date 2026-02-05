@@ -69,16 +69,21 @@ a.btn {
   cursor: pointer;
   gap: var(--trim);
 
+  transition: all var(--transition);
+
   text-box-trim: trim-both;
   text-box-edge: cap alphabetic;
 
   &:hover {
     color: var(--color-on-accent);
-    background: color-mix(
-      in srgb,
-      var(--color-accent) 70%,
-      var(--color-surface)
-    );
+    background: color-mix(in srgb, var(--color-accent) 80%, var(--color-dark));
+    transform: scale(101%);
+    box-shadow: var(--shadow-ui-hover);
+  }
+
+  &:active {
+    transform: scale(99%);
+    background: color-mix(in srgb, var(--color-accent) 70%, var(--color-dark));
   }
   /* Loop through the list to create .badge-outline, .badge-ghost, etc. */
   @each $type in $types {
@@ -105,11 +110,6 @@ a.btn {
   text-decoration: none;
   text-align: center;
   box-sizing: border-box;
-}
-
-button:active,
-a.btn:active {
-  background: color-mix(in srgb, var(--color-accent) 50%, var(--color-surface));
 }
 
 button:focus-visible,
@@ -173,10 +173,14 @@ a.btn.icon {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 0;
+  padding: var(--leading);
   margin: 0;
-  width: calc(var(--space) + var(--trim));
-  height: calc(var(--space) + var(--trim));
+  &:hover {
+    transform: scale(105%);
+  }
+  &:active {
+    transform: scale(95%);
+  }
 }
 button.ghost,
 a.btn.ghost {
@@ -504,12 +508,6 @@ ul.menu.horizontal {
 
   padding: var(--space);
   overflow: hidden;
-
-  img {
-    border-radius: 0px;
-    border: 0;
-    box-shadow: 0;
-  }
 }
 .card > * + * {
   padding-block-start: var(--space);
