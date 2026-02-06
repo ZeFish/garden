@@ -105,7 +105,7 @@ In your Layout or components, use the `<Hook />` component to render all registe
 
 ```astro
 ---
-// src/layouts/BaseLayout.astro
+// src/layouts/Base.astro
 import Hook from "@stnd/plugins/Hook.astro";
 ---
 

@@ -28,6 +28,12 @@
       "@stnd/core": [
         "../../packages/core/src/index.ts"
       ],
+      "@stnd/launcher": [
+        "../../packages/launcher/index.plugin.js"
+      ],
+      "@stnd/launcher/*": [
+        "../../packages/launcher/*"
+      ],
     },
   },
 }

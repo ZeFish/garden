@@ -13,13 +13,13 @@
  * @returns {Object} Svelte transition object
  */
 export function blurFade(node, { duration = 500, maxBlur = 8 } = {}) {
-  return {
-    duration,
-    css: (t) => `
+    return {
+        duration,
+        css: (t) => `
             opacity: ${t};
             backdrop-filter: blur(${t * maxBlur}px);
         `,
-  };
+    };
 }
 
 /**
@@ -33,17 +33,17 @@ export function blurFade(node, { duration = 500, maxBlur = 8 } = {}) {
  * @returns {Object} Svelte transition object
  */
 export function scaleBlurFade(
-  node,
-  { duration = 500, maxBlur = 8, start = 0.9 } = {},
+    node,
+    { duration = 500, maxBlur = 8, start = 0.9 } = {},
 ) {
-  return {
-    duration,
-    css: (t) => `
+    return {
+        duration,
+        css: (t) => `
             opacity: ${t};
             transform: scale(${start + (1 - start) * t});
             backdrop-filter: blur(${t * maxBlur}px);
         `,
-  };
+    };
 }
 
 /**
@@ -55,8 +55,8 @@ export function scaleBlurFade(
  * @returns {Object} Svelte transition object
  */
 export function blur(node, { duration = 500, maxBlur = 8 } = {}) {
-  return {
-    duration,
-    css: (t) => `backdrop-filter: blur(${t * maxBlur}px);`,
-  };
+    return {
+        duration,
+        css: (t) => `backdrop-filter: blur(${t * maxBlur}px);`,
+    };
 }

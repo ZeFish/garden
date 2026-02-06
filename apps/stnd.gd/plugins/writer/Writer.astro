@@ -435,7 +435,23 @@ const initialData = (Astro.props && Astro.props.initialData) ?? {
   // Import the Standard Editor system
   import { weaverPreset, toggleViewMode, viewModeField } from "./codemirror";
   import { imageUploadExtension } from "./image-upload.js";
-  import { getSvgMarkup } from "@layouts/stones/icons";
+  // Essential SVG paths for the editor bubble (from legacy ph:bold)
+  const EMOJI_TO_SVG = {
+    "text-b-bold":
+      '<path fill="currentColor" d="M178.48,115.7A44,44,0,0,0,148,36H72A12,12,0,0,0,60,48V200a12,12,0,0,0,12,12h84a48,48,0,0,0,22.48-90.3ZM84,60h64a20,20,0,0,1,0,40H84Zm72,128H84V124h72a24,24,0,0,1,0,48Z"/>',
+    "text-italic-bold":
+      '<path fill="currentColor" d="M200,48a12,12,0,0,1-12,12H157.83l-41.71,136H144a12,12,0,0,1,0,24H64a12,12,0,0,1,0-24H98.17l41.71-136H112a12,12,0,0,1,0-24h76A12,12,0,0,1,200,48Z"/>',
+    "link-bold":
+      '<path fill="currentColor" d="M208.49,152.49l-50,50a12,12,0,0,1-17-17L188,139a12,12,0,0,0,0-17L171,105a12,12,0,0,0-17,0l-46.49,46.49a12,12,0,0,1-17-17l50-50a36,36,0,0,1,50.92,50.91ZM105,151.51a12,12,0,0,0-17,0L68,171a12,12,0,0,1-17,0L34,154a12,12,0,0,1,0-17l46.49-46.49a12,12,0,0,0,0-17,12,12,0,0,0-17,0l-50,50a36,36,0,0,0,50.92,50.91L105,134.48A12,12,0,0,0,105,151.51Z"/>',
+    "code-bold":
+      '<path fill="currentColor" d="M71.68,97.22,34.74,128l36.94,30.78a12,12,0,1,1-15.36,18.44l-48-40a12,12,0,0,1,0-18.44l48-40A12,12,0,0,1,71.68,97.22Zm176,21.56-48-40a12,12,0,1,0-15.36,18.44L221.26,128l-36.94,30.78a12,12,0,1,0,15.36,18.44l48-40a12,12,0,0,0,0-18.44ZM164.1,28.72a12,12,0,0,0-15.38,7.18l-64,176a12,12,0,0,0,7.18,15.37A11.79,11.79,0,0,0,96,228a12,12,0,0,0,11.28-7.9l64-176A12,12,0,0,0,164.1,28.72Z"/>',
+  };
+
+  function getSvgMarkup(iconKey) {
+    const path = EMOJI_TO_SVG[iconKey];
+    if (!path) return "";
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="1.2em" height="1.2em" viewBox="0 0 256 256" fill="currentColor">${path}</svg>`;
+  }
 
   let editorView: EditorView | null = null;
   let currentMode: "weaver" | "mechanic" = "weaver"; // Default to Weaver mode

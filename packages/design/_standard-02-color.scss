@@ -344,8 +344,10 @@
     inset 0px 1px 1px var(--color-border),
     inset 1px 0px 1px var(--color-border),
     inset -1px 0px 1px var(--color-border),
-    inset 0px -1px 1px var(--color-border), inset 0px 2px 1px red,
-    inset 2px 0px 1px red, inset -2px 0px 1px red,
+    inset 0px -1px 1px var(--color-border),
+    inset 0px 2px 1px var(--color-lighter),
+    inset 2px 0px 1px var(--color-lighter),
+    inset -2px 0px 1px var(--color-lighter),
     0 4px var(--space) color-mix(in srgb, var(--color-darker) 5%, transparent),
     0 4px 6px -1px var(--color-darker), 0 2px 4px -2px var(--color-darker);
 

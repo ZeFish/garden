@@ -76,13 +76,10 @@ a.btn {
 
   &:hover {
     color: var(--color-on-accent);
-    background: color-mix(in srgb, var(--color-accent) 80%, var(--color-dark));
-    transform: scale(101%);
-    box-shadow: var(--shadow-ui-hover);
+    background: color-mix(in srgb, var(--color-accent) 95%, var(--color-dark));
   }
 
   &:active {
-    transform: scale(99%);
     background: color-mix(in srgb, var(--color-accent) 70%, var(--color-dark));
   }
   /* Loop through the list to create .badge-outline, .badge-ghost, etc. */
@@ -175,12 +172,6 @@ a.btn.icon {
   justify-content: center;
   padding: var(--leading);
   margin: 0;
-  &:hover {
-    transform: scale(105%);
-  }
-  &:active {
-    transform: scale(95%);
-  }
 }
 button.ghost,
 a.btn.ghost {

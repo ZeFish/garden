@@ -438,42 +438,6 @@ export async function loadPlugins({
       });
     }
 
-    // H. COMPONENTS (UI Zones)
-    const uiPlugs = def.components || def.extensions || {};
-    if (uiPlugs) {
-      Object.entries(uiPlugs).forEach(([zone, entries]) => {
-        if (!Array.isArray(entries)) return;
-        if (!componentExtensions[zone]) componentExtensions[zone] = [];
-        entries.forEach((entry) => {
-          if (typeof entry === "string") {
-            log.debug(`    └─ Component [${zone}]: ${entry}`);
-            componentExtensions[zone].push({
-              pluginId: def.id,
-              component: path.resolve(pluginDir, entry),
-              meta: {},
-            });
-          } else if (entry && typeof entry === "object") {
-            const componentPath = entry.component
-              ? path.resolve(pluginDir, entry.component)
-              : null;
-            const actionPath = entry.action
-              ? path.resolve(pluginDir, entry.action)
-              : null;
-            if (componentPath || actionPath) {
-              const name = entry.component || entry.action;
-              log.debug(`    └─ Component [${zone}]: ${name}`);
-              componentExtensions[zone].push({
-                pluginId: def.id,
-                component: componentPath,
-                action: actionPath,
-                meta: entry.meta || {},
-                trigger: entry.trigger,
-              });
-            }
-          }
-        });
-      });
-    }
 
     // I. ACTIONS
     if (def.actions) {
@@ -503,7 +467,7 @@ export async function loadPlugins({
           const isLogicFile = entryPath.match(/\.(js|ts|mjs|cjs)$/i);
 
           // 1. ROUTE TO LOGIC (Handlers / Listeners)
-          if (isAstroHook || isLogicFile) {
+          if (isAstroHook || (isLogicFile && typeof entry === "string")) {
             log.debug(`    └─ Hook (Logic) [${hookName}]: ${path.basename(absolutePath)}`);
             lifecycleExtensions.push({
               pluginId: def.id,
@@ -511,7 +475,7 @@ export async function loadPlugins({
               entrypoint: absolutePath,
             });
           }
-          // 2. ROUTE TO UI (Components / Plugs)
+          // 2. ROUTE TO UI / EXTENSIONS (Components / Plugs / Actions with Metadata)
           else {
             if (!componentExtensions[hookName]) componentExtensions[hookName] = [];
 
@@ -581,12 +545,9 @@ export async function loadPlugins({
       head,
       middleware,
       integrations,
-      components,
-      actions,
       hooks,
       dependencies,
       aliases,
-      extensions,
       content,
       ...clientPayload
     } = def;

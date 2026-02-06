@@ -36,6 +36,18 @@ importers:
       '@astrojs/svelte':
         specifier: ^8.0.0-beta.2
         version: 8.0.0-beta.2(@types/node@25.0.10)(astro@6.0.0-beta.6(@types/node@25.0.10)(jiti@2.6.1)(rollup@4.57.0)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(typescript@5.9.3)(yaml@2.8.2))(jiti@2.6.1)(sass-embedded@1.97.3)(sass@1.97.3)(svelte@5.48.5)(terser@5.46.0)(typescript@5.9.3)(yaml@2.8.2)
+      '@iconify-json/bx':
+        specifier: ^1.2.2
+        version: 1.2.2
+      '@iconify-json/lucide':
+        specifier: ^1.2.87
+        version: 1.2.87
+      '@iconify-json/ph':
+        specifier: ^1.2.2
+        version: 1.2.2
+      '@iconify/svelte':
+        specifier: ^5.2.1
+        version: 5.2.1(svelte@5.48.5)
       '@iconoir/vue':
         specifier: ^7.11.0
         version: 7.11.0(vue@3.5.27(typescript@5.9.3))

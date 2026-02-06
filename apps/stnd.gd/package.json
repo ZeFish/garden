@@ -57,6 +57,7 @@
     "@stnd/plugins": "workspace:*",
     "@stnd/layout": "workspace:*",
     "@stnd/press": "workspace:*",
+    "@stnd/launcher": "workspace:*",
     "@stnd/lab": "workspace:*",
     "@stnd/client": "workspace:*",
     "@stnd/cloudflare": "workspace:*",

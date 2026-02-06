@@ -3,7 +3,7 @@
   import { modules as plugins } from "virtual:standard/plugins";
   import { isPluginAllowed } from "@models/plugin-utils";
   import { visitorStore } from "@models/Visitor";
-  import Icon from "@layouts/stones/Icon.svelte";
+  import Icon from "@stnd/compo/ui/Icon.svelte";
 
   /**
    * THE GRAFT TOOLBAR (Layer 4) - Svelte 5 Edition

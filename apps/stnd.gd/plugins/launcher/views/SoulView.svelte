@@ -1,10 +1,9 @@
 <script>
-  import Icon from "@layouts/stones/Icon.svelte";
+  import Icon from "@stnd/compo/ui/Icon.svelte";
   import BoringAvatar from "@layouts/stones/BoringAvatar.svelte";
   import { visitorStore } from "@models/Visitor";
-  import { ICONS } from "@layouts/stones/icons";
   import { actions } from "astro:actions";
-  import { openLauncher } from "@launcher/launcher";
+  import { openLauncher } from "@stnd/launcher/launcher";
   import Author from "@models/Author";
   import { navigate } from "astro:transitions/client";
 
@@ -164,7 +163,7 @@
       disabled={isUpgrading}
     >
       <span class="action-icon">
-        <Icon icon={ICONS.meta.signal} />
+        <Icon icon="signal" />
       </span>
       <div class="action-content rhythm-compact">
         <div class="action-title small bold">
@@ -189,7 +188,7 @@
       }}
     >
       <span class="action-icon">
-        <Icon icon={ICONS.meta.author} />
+        <Icon icon="user" />
       </span>
       <div class="action-content rhythm-compact">
         <div class="action-title small bold">The Imprint</div>
@@ -202,7 +201,7 @@
 
   <button class="card clickable w-full p-half" use:openLauncher={"::api"}>
     <span class="action-icon">
-      <Icon icon={ICONS.type.key} />
+      <Icon icon="key" />
     </span>
     <div class="action-content rhythm-compact">
       <div class="action-title small bold">API Key</div>
@@ -215,7 +214,7 @@
     onclick={toggleEmailView}
   >
     <span class="action-icon">
-      <Icon icon={ICONS.type.link} />
+      <Icon icon="link" />
     </span>
     <div class="action-content rhythm-compact">
       <div class="action-title small bold">The Conduit</div>
@@ -253,7 +252,7 @@
 
   <button class="card clickable w-full mt-half p-half" onclick={doLogout}>
     <span class="action-icon warning">
-      <Icon icon={ICONS.action.logout} />
+      <Icon icon="logout" />
     </span>
     <div class="action-content rhythm-compact">
       <div class="action-title small warning bold">Release Session</div>

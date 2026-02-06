@@ -16,11 +16,11 @@
 import { navigate } from "astro:transitions/client";
 import { visitorStore, setVisitor, clearVisitor } from "@models/Visitor";
 import {
-  bootLauncher,
+  initLauncher,
   launcherToggle,
   launcherView,
-  launcherPrompt,
-} from "plugins/launcher/launcher";
+} from "@stnd/launcher/launcher";
+import { searchNotes } from "../../plugins/launcher/search.js";
 
 import { initKeyboard, registerShortcut } from "@stnd/client/keyboard";
 import { initGestures } from "@stnd/client/gestures";
@@ -74,7 +74,10 @@ export async function boot() {
     ]);
 
     // 3. Register Commands (The Launcher)
-    await bootLauncher();
+    initLauncher({
+      userStore: visitorStore,
+      searchNotes
+    });
     log.info("🧭 Launcher system initialized");
 
     // 4. Register Input Handlers
@@ -110,7 +113,7 @@ export async function boot() {
       key: "n",
       meta: true,
       shift: true,
-      action: () => launcherPrompt("::new"),
+      action: () => launcherToggle("::new"),
     });
 
     registerShortcut({
@@ -124,7 +127,7 @@ export async function boot() {
           const target = rest ? `/${rest}` : "/";
           navigate(target);
         } else {
-          launcherPrompt("::edit");
+          launcherToggle("::edit");
         }
       },
     });

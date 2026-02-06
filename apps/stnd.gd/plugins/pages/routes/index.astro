@@ -1,8 +1,5 @@
 ---
 export const prerender = false;
-
-import Forest from "@layouts/Forest.content.astro";
-import ForestCard from "@layouts/Forest.card.astro";
 import Earth from "@layouts/Earth.astro";
 
 import Visitor from "@models/Visitor";
@@ -53,15 +50,9 @@ const titleOverride = "Standard Garden - Thoughts safe space";
         >
         <a class="btn ghost small" href="/daily" data-astro-prefetch>Daily</a>
       </p>
-      <p class="muted small mt-6 mb-0 center">
-        <em>
-          Your notes, beautifully rendered. No dashboard. No clutter. Just
-          write.</em
-        >
-      </p>
     </section>
 
-    <section class="mt-6 mb-0">
+    <section class="mt-8 mb-0">
       <p>
         The web is ugly because it optimized for engagement, not beauty. Every
         pixel fights for your attention. Every scroll triggers an algorithm.
@@ -91,9 +82,13 @@ const titleOverride = "Standard Garden - Thoughts safe space";
       </div>
       <Writer class="shadow-inset border-t border-b" />
     </section>
-
+    <section class="mt-8 sm:mt-2 center">
+      <h2>
+        Your notes, beautifully rendered. No dashboard. No clutter. Just write.
+      </h2>
+    </section>
     <!-- Features -->
-    <section class="full mt-6 sm:mt-2">
+    <section class="full mt-2 sm:mt-2">
       <div class="container">
         <div class="grid-3 sm:grid-1 gap-2 center">
           <div>

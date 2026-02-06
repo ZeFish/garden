@@ -9,7 +9,10 @@
  */
 import Hook from "@stnd/plugins/Hook";
 import Toast from "@stnd/compo/Toast";
-import Launcher from "@launcher/Launcher.svelte";
+import { visitorStore } from "@models/Visitor";
+import Launcher from "@stnd/launcher/Launcher.svelte";
+import DynamicWelcomeView from "../launcher/views/DynamicWelcomeView.svelte";
+import { searchNotes } from "../launcher/search.js";
 
 const { root } = Astro.locals;
 const uiLang = root?.visitor?.raw?.preferences?.uiLanguage || "en";
@@ -18,7 +21,13 @@ const uiLang = root?.visitor?.raw?.preferences?.uiLanguage || "en";
 <!-- SYSTEM LAYER (Persists across navigation) -->
 <div id="standard-os" transition:persist="standard-os">
   <Toast />
-  <Launcher client:load uiLang={uiLang} />
+  <Launcher
+    client:load
+    uiLang={uiLang}
+    userStore={visitorStore}
+    searchNotes={searchNotes}
+    WelcomeView={DynamicWelcomeView}
+  />
 
   <!-- BACKPACK ZONE: Global System Plugins (e.g. DropZone, AudioPlayer) -->
   <Hook zone="backpack" hydrated={true} />

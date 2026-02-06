@@ -11,9 +11,11 @@
 
   --color-accent: #e28400;
 
-  --font-text: "IBM Plex Mono", "Menlo", "Consolas", monospace;
-  --font-header: "IBM Plex Mono", "Menlo", "Consolas", monospace;
-  --font-monospace: "IBM Plex Mono", "Menlo", "Consolas", monospace;
+  --font-text: "Berkeley Mono", "IBM Plex Mono", "Menlo", "Consolas", monospace;
+  --font-header:
+    "Berkeley Mono", "IBM Plex Mono", "Menlo", "Consolas", monospace;
+  --font-monospace:
+    "Berkeley Mono", "IBM Plex Mono", "Menlo", "Consolas", monospace;
   --font-serif: "Source Serif 4";
 
   --line-height: 1.25;

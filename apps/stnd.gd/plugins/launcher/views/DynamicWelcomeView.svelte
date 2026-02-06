@@ -1,10 +1,8 @@
 <script>
-  import Icon from "@layouts/stones/Icon.svelte";
-  import { getIconName } from "@layouts/stones/icons";
+  import Icon from "@stnd/compo/ui/Icon.svelte";
+  import { launcherView, getPageState } from "@stnd/launcher/launcher";
   import { navigate } from "astro:transitions/client";
-  import { launcherView } from "@launcher/launcher";
   import { visitorStore } from "@models/Visitor";
-  import { getPageState } from "@launcher/launcher";
   import { onMount } from "svelte";
 
   // Props
@@ -141,7 +139,7 @@
           class="flex items-center justify-center ghost"
           onclick={() => handleAction(action)}
         >
-          <Icon icon={getIconName(action.icon)} />
+          <Icon icon={action.icon} />
           <div>{action.label}</div>
         </button>
       {/each}

@@ -394,8 +394,8 @@ export function notionLoader(options: NotionLoaderOptions): Loader {
                 const data = {
                     ...props,
                     title,
-                    permalink: slug,
                     id: pageId,
+                    permalink: props.permalink || props.Permalink || slug,
                 };
 
                 context.store.set({

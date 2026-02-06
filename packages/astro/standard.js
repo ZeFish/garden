@@ -13,6 +13,7 @@ import { loadPlugins } from "@stnd/plugins/loader";
 import {
   generateConfigModule,
   generatePluginsModule,
+  generatePluginsMetadataModule,
   generateStylesModule,
   generateComponentsModule,
   generateMiddlewareModule,
@@ -162,15 +163,22 @@ export default function standard(options = {}) {
           "client",
           "cloudflare",
           "ai",
+          "launcher",
         ];
 
         const aliases = packages.reduce((acc, pkg) => {
           const pkgName = `@stnd/${pkg}`;
           try {
             const pkgMain = require.resolve(`${pkgName}/package.json`);
-            acc[pkgName] = path.dirname(pkgMain);
+            const pkgDir = path.dirname(pkgMain);
+            acc[pkgName] = pkgDir;
+            acc[`${pkgName}/`] = path.join(pkgDir, "/");
           } catch (e) {
-            // Fallback
+            // Fallback for monorepo development: assume packages/pkg exists
+            const fallbackPath = path.resolve(__dirname, `../${pkg}`);
+            log.warn(`Package ${pkgName} not resolved via node, using fallback: ${fallbackPath}`);
+            acc[pkgName] = fallbackPath;
+            acc[`${pkgName}/`] = path.join(fallbackPath, "/");
           }
           return acc;
         }, {});
@@ -179,10 +187,17 @@ export default function standard(options = {}) {
 
         // Fix for @iconify/svelte/dist/functions resolution in monorepo
         try {
-          const iconifyRoot = path.dirname(require.resolve("@iconify/svelte/package.json"));
-          // Mapping directly to the ESM file as defined in @iconify/svelte package.json "import" condition
-          // Note: package.json points to lib/dist/functions.js but the file is actually in dist/functions.js
-          aliases["@iconify/svelte/dist/functions"] = path.join(iconifyRoot, "dist/functions.js");
+          const iconifyRoot = path.dirname(
+            require.resolve("@iconify/svelte/package.json"),
+          );
+          aliases["@iconify/svelte/dist/functions"] = path.join(
+            iconifyRoot,
+            "dist/functions.js",
+          );
+          aliases["@iconify/svelte/dist/functions/"] = path.join(
+            iconifyRoot,
+            "dist/",
+          );
         } catch (e) {
           // Ignore if not found
         }
@@ -256,6 +271,8 @@ export default function standard(options = {}) {
               return generateConfigModule(finalConfig);
             if (id === "\0virtual-standard/plugins")
               return generatePluginsModule(runtimeModules);
+            if (id === "\0virtual-standard/plugins-metadata")
+              return generatePluginsMetadataModule(runtimeModules);
             if (id === "\0virtual-standard/components")
               return generateComponentsModule(componentExtensions);
             if (id === "\0virtual-standard/middleware")

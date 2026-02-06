@@ -6,7 +6,7 @@
     setVisitor,
     ANONYMOUS_CONSTANTS,
   } from "@models/Visitor";
-  import Icon from "@layouts/stones/Icon.svelte";
+  import Icon from "@stnd/compo/ui/Icon.svelte";
   import { actions } from "astro:actions";
 
   // Props using Svelte 5 runes
@@ -15,7 +15,7 @@
   let copied = $state(false);
   let isRotating = $state(false);
 
-  import { launcherView } from "@launcher/launcher";
+  import { launcherView } from "@stnd/launcher/launcher";
 
   let currentUser = $state(visitorStore.get());
   onMount(() => {

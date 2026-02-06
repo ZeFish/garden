@@ -1,7 +1,6 @@
 <script>
-  import Icon from "@layouts/stones/Icon.svelte";
-  import { ICONS } from "@layouts/stones/icons";
-  import { launcherView } from "@launcher/launcher";
+  import Icon from "@stnd/compo/ui/Icon.svelte";
+  import { launcherView } from "@stnd/launcher/launcher";
 
   // Props
   let { close = () => {}, back = () => {} } = $props();

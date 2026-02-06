@@ -1,6 +1,6 @@
 <script>
   import { visitorStore } from "@models/Visitor";
-  import { registerCommand, registerView } from "../launcher";
+  import { palette } from "@stnd/launcher/launcher";
 
   // Props
   let { close, back } = $props();

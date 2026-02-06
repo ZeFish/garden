@@ -1,8 +1,6 @@
 <script>
-  import Icon from "@layouts/stones/Icon.svelte";
-  import { getIconName } from "@layouts/stones/icons";
-  import { navigate } from "astro:transitions/client";
-  import { launcherView } from "@launcher/launcher";
+  import Icon from "@stnd/compo/ui/Icon.svelte";
+  import { launcherView } from "@stnd/launcher/launcher";
 
   // Props
   let { close = () => {}, onStartTyping = (query) => {} } = $props();
@@ -34,7 +32,7 @@
               ? launcherView(action.trigger)
               : navigate(action.trigger)}
         >
-          <Icon icon={getIconName(action.icon)} />
+          <Icon icon={action.icon} />
           <div>{action.label}</div>
         </button>
       {/each}

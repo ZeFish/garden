@@ -33,6 +33,7 @@ export default defineConfig({
         "@stnd/plugins/robots",
         "@stnd/plugins/headers",
         "@stnd/plugins/manifest",
+        "launcher",
         "@stnd/fonts/kalice",
         "@stnd/fonts/cargo-diatype",
         "@stnd/fonts/inter",

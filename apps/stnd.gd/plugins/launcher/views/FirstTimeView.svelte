@@ -2,8 +2,8 @@
   import { getCurrentShortUrl } from "@/client/urls";
   import { copyToClipboard } from "@stnd/client/copy-to-clipboard";
   import { navigate } from "astro:transitions/client";
-  import { launcherView } from "@launcher/launcher";
-  import Icon from "@layouts/stones/Icon.svelte";
+  import { launcherView } from "@stnd/launcher/launcher";
+  import Icon from "@stnd/compo/ui/Icon.svelte";
 
   // Props
   let { close, back } = $props();

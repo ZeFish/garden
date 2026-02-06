@@ -68,10 +68,16 @@ const inlineVars = Object.entries(stdnVars)
       content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
     <title>{title}</title>
+    <style is:global>
+      pre.raw {
+        background: none !important;
+        border: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+    </style>
   </head>
   <body>
-    <main>
-      <pre><code>{content}</code></pre>
-    </main>
+    <pre class="raw"><code>{content}</code></pre>
   </body>
 </html>

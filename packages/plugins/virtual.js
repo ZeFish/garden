@@ -55,6 +55,18 @@ export function generatePluginsModule(runtimeModules) {
   );
 }
 
+export function generatePluginsMetadataModule(runtimeModules) {
+  // Build a sanitized client payload with functions removed (safe for JSON serialization)
+  const sanitizedPlugins = runtimeModules.map((m) => {
+    const copy = JSON.parse(JSON.stringify(m));
+    // Remove internal import path from the public payload
+    delete copy.__importPath;
+    return copy;
+  });
+
+  return `export const plugins = ${JSON.stringify(sanitizedPlugins)};`;
+}
+
 /**
  * Generate a virtual module that statically imports all plugin styles.
  * This guarantees styles are included at build time (works for both

@@ -18,12 +18,13 @@
  */
 
 export default {
-  id: "press-raw",
-  name: "Press Raw View",
-  description: "Provides raw markdown viewing functionality for browser access.",
+  id: "raw",
+  name: "Raw View",
+  description:
+    "Provides raw markdown viewing functionality for browser access.",
 
   // ROUTES: Inject dedicated endpoint for raw HTML
-  routes: [{ path: "/[...slug]/raw", entrypoint: "./routes/View.astro" }],
+  routes: [{ path: "/[...slug]/raw", entrypoint: "./routes/raw.astro" }],
 
   // RUNTIME: Launcher integration
   launcher: {
