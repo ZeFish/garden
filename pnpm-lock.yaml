@@ -78,6 +78,9 @@ importers:
       '@stnd/lab':
         specifier: workspace:*
         version: link:../../packages/lab
+      '@stnd/launcher':
+        specifier: workspace:*
+        version: link:../../packages/launcher
       '@stnd/layout':
         specifier: workspace:*
         version: link:../../packages/layout
@@ -287,6 +290,9 @@ importers:
       '@stnd/compo':
         specifier: workspace:*
         version: link:../../packages/compo
+      '@stnd/core':
+        specifier: workspace:*
+        version: link:../../packages/core
       '@stnd/design':
         specifier: workspace:*
         version: link:../../packages/design
@@ -296,6 +302,9 @@ importers:
       '@stnd/lab':
         specifier: workspace:*
         version: link:../../packages/lab
+      '@stnd/launcher':
+        specifier: workspace:*
+        version: link:../../packages/launcher
       '@stnd/layout':
         specifier: workspace:*
         version: link:../../packages/layout
@@ -565,6 +574,9 @@ importers:
       '@stnd/lab':
         specifier: workspace:*
         version: link:../lab
+      '@stnd/launcher':
+        specifier: workspace:*
+        version: link:../launcher
       '@stnd/layout':
         specifier: workspace:*
         version: link:../layout
@@ -701,6 +713,9 @@ importers:
 
   packages/compo:
     dependencies:
+      '@iconify/svelte':
+        specifier: ^5.2.1
+        version: 5.2.1(svelte@5.48.5)
       astro:
         specifier: '>=5.0.0'
         version: 5.16.15(@types/node@25.0.10)(jiti@2.6.1)(rollup@4.57.0)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(typescript@5.9.3)(yaml@2.8.2)
@@ -726,6 +741,18 @@ importers:
   packages/fonts: {}
 
   packages/lab: {}
+
+  packages/launcher:
+    dependencies:
+      '@stnd/log':
+        specifier: workspace:*
+        version: link:../log
+      astro:
+        specifier: '>=5.0.0'
+        version: 5.16.15(@types/node@25.0.10)(jiti@2.6.1)(rollup@4.57.0)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(typescript@5.9.3)(yaml@2.8.2)
+      svelte:
+        specifier: '>=5.0.0'
+        version: 5.48.5
 
   packages/layout:
     dependencies:

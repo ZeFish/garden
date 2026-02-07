@@ -85,6 +85,8 @@ export interface NoteData {
 export class Note extends StandardModel<NoteData, Root> {
   static readonly DEFAULT_VISIBILITY = "public";
   static readonly ANONYMOUS_LIFETIME_MS = 7 * 24 * 60 * 60 * 1000;
+  static readonly WIKI_LINK_REGEX = /\[\[(.*?)\]\]/g;
+  static readonly MARKDOWN_LINK_REGEX = /\[([^\]]+)\]\(([^)]+)\)/g;
 
   constructor(root: Root, raw: NoteData) {
     super(root, raw);
@@ -910,7 +912,8 @@ export class Note extends StandardModel<NoteData, Root> {
 
   static extractWikiLinks(content: string) {
     if (!content) return [];
-    const regex = /\[\[(.*?)\]\]/g;
+    const regex = Note.WIKI_LINK_REGEX;
+    regex.lastIndex = 0;
     const links: any[] = [];
     let match;
 
@@ -928,7 +931,8 @@ export class Note extends StandardModel<NoteData, Root> {
 
   static extractMarkdownLinks(content: string) {
     if (!content) return [];
-    const regex = /\[([^\]]+)\]\(([^)]+)\)/g;
+    const regex = Note.MARKDOWN_LINK_REGEX;
+    regex.lastIndex = 0;
     const links: any[] = [];
     let match;
     while ((match = regex.exec(content)) !== null) {
