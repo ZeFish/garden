@@ -43,6 +43,7 @@ export default defineConfig({
     // Allow importing .js files from TypeScript
     extensions: [".ts", ".tsx", ".js", ".jsx", ".json"],
     alias: {
+      "@stnd/core": path.resolve(projectRoot, "../../packages/core/src"),
       "cloudflare:workers": path.resolve(
         projectRoot,
         "src/tests/mocks/cloudflare-workers.js",

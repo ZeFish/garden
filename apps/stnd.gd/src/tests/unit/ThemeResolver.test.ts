@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import ThemeResolver from '../../../plugins/models/ThemeResolver';
+import ThemeResolver, { PROFILE_CACHE_MAX_SIZE, clearProfileCache } from '../../../plugins/models/ThemeResolver';
 
 // Mock Note module
 vi.mock('../../../plugins/models/Note', () => {
@@ -13,13 +13,14 @@ vi.mock('../../../plugins/models/Note', () => {
   return { Note };
 });
 
-describe('ThemeResolver Cache Benchmark', () => {
+describe('ThemeResolver LRU Cache', () => {
   let gardenMock: any;
   let noteMock: any;
   let NoteModel: any;
 
   beforeEach(async () => {
     vi.clearAllMocks();
+    clearProfileCache();
 
     // Import the mocked Note module
     const NoteModule = await import('../../../plugins/models/Note');
@@ -58,13 +59,12 @@ describe('ThemeResolver Cache Benchmark', () => {
     });
   });
 
-  it('benchmark cache behavior', async () => {
-    // We want to fill the cache up to its limit (100)
-    // Then add one more item (101)
+  it('evicts oldest entry and preserves recently used entries on overflow', async () => {
+    // We want to fill the cache up to its limit (PROFILE_CACHE_MAX_SIZE)
+    // Then add one more item (limit + 1)
     // Then check which items are evicted.
 
-    const limit = 100;
-    const authorUsername = 'user1';
+    const limit = PROFILE_CACHE_MAX_SIZE;
 
     // 1. Fill the cache
     for (let i = 0; i < limit; i++) {
@@ -89,8 +89,8 @@ describe('ThemeResolver Cache Benchmark', () => {
     const note1 = { ...noteMock, raw: { ...noteMock.raw, username: `user1` } };
     await ThemeResolver.applyDefaults(gardenMock, note1);
 
-    // If LRU works, this should NOT increase call count from (limit + 1)
-    // If it increases, it means user1 was evicted (either by clear or LRU logic error)
+    // Explicit assertion: user1 should still be cached (no new DB call)
+    expect(NoteModel.load).toHaveBeenCalledTimes(limit + 1);
 
     // 4. Check access to the 1st item (user0)
     // Both strategies should evict this item (either cleared all or LRU evicted as oldest).
@@ -98,7 +98,6 @@ describe('ThemeResolver Cache Benchmark', () => {
     await ThemeResolver.applyDefaults(gardenMock, note0);
 
     // It should be reloaded from DB
-
     const calls = NoteModel.load.mock.calls.length;
     // For optimized, we expect 102 calls (100 fill + 1 overflow + 0 re-fetch 1 + 1 re-fetch 0)
     expect(calls).toBe(limit + 2);
