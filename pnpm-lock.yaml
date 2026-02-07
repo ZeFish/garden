@@ -290,6 +290,9 @@ importers:
       '@stnd/compo':
         specifier: workspace:*
         version: link:../../packages/compo
+      '@stnd/core':
+        specifier: workspace:*
+        version: link:../../packages/core
       '@stnd/design':
         specifier: workspace:*
         version: link:../../packages/design

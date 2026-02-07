@@ -7,8 +7,8 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { Note } from "../Note";
 import type { WikiLinkToken } from "../Note";
 
-// Mock @stnd/astro/md if not already mocked
-vi.mock("@stnd/astro/md", async (importOriginal) => {
+// Mock @stnd/press if not already mocked
+vi.mock("@stnd/press", async (importOriginal) => {
   const actual = await importOriginal<any>();
   return {
     ...actual,
