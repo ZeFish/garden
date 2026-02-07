@@ -88,6 +88,11 @@ export class Note extends StandardModel<NoteData, Root> {
   static readonly WIKI_LINK_REGEX = /\[\[(.*?)\]\]/g;
   static readonly MARKDOWN_LINK_REGEX = /\[([^\]]+)\]\(([^)]+)\)/g;
 
+  static readonly RE_FRONTMATTER = /^---[\s\S]*?---/;
+  static readonly RE_H1 = /^# [^\n]/gm;
+  static readonly RE_LINK = /\[.+?\]\(.+?\)/;
+  static readonly RE_WIKILINK = /\[\[.+?\]\]/;
+
   constructor(root: Root, raw: NoteData) {
     super(root, raw);
     this._computeMetadata();
@@ -1123,7 +1128,7 @@ export class Note extends StandardModel<NoteData, Root> {
   static calculateContentScore(content: string, title: string): number {
     if (!content) return 0;
     let score = 10;
-    const cleanContent = content.replace(/^---[\s\S]*?---/, "").trim();
+    const cleanContent = content.replace(Note.RE_FRONTMATTER, "").trim();
     if (!cleanContent) return 0;
 
     const length = cleanContent.length;
@@ -1133,11 +1138,11 @@ export class Note extends StandardModel<NoteData, Root> {
     else if (length < 1500) score += 24;
     else score += 30;
 
-    const h1Count = (cleanContent.match(/^# [^\n]/gm) || []).length;
+    const h1Count = (cleanContent.match(Note.RE_H1) || []).length;
     if (h1Count > 0) score += 5;
 
-    if (/\[.+?\]\(.+?\)/.test(cleanContent)) score += 4; // Links
-    if (/\[\[.+?\]\]/.test(cleanContent)) score += 4; // Wikilinks
+    if (Note.RE_LINK.test(cleanContent)) score += 4; // Links
+    if (Note.RE_WIKILINK.test(cleanContent)) score += 4; // Wikilinks
 
     if (title && title.length > 5 && !title.includes("Untitled")) {
       score += 10;
