@@ -9,8 +9,16 @@ import type Garden from "./Garden";
 const log = Log({ scope: "ThemeResolver" }) as any;
 
 const PROFILE_CACHE_TTL = 1000 * 60 * 5; // 5 minutes
-const PROFILE_CACHE_MAX_SIZE = 100;
+export const PROFILE_CACHE_MAX_SIZE = 100;
 const PROFILE_CACHE = new Map<string, { data: NoteData; timestamp: number }>();
+
+/**
+ * Clear the profile cache (test-only helper)
+ * @internal
+ */
+export function clearProfileCache(): void {
+    PROFILE_CACHE.clear();
+}
 
 /**
  * Service to handle Theme Inheritance from Author Profiles
@@ -60,8 +68,8 @@ export default class ThemeResolver {
                     if (PROFILE_CACHE.has(profileSlug)) {
                         PROFILE_CACHE.delete(profileSlug);
                     } else if (PROFILE_CACHE.size >= PROFILE_CACHE_MAX_SIZE) {
-                        const firstKey = PROFILE_CACHE.keys().next().value;
-                        if (firstKey) PROFILE_CACHE.delete(firstKey);
+                        const firstKey = PROFILE_CACHE.keys().next().value as string;
+                        PROFILE_CACHE.delete(firstKey);
                     }
                     PROFILE_CACHE.set(profileSlug, {
                         data: profileNote.raw,
