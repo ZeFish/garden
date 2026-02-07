@@ -2,7 +2,7 @@
   import Icon from "@stnd/compo/ui/Icon.svelte";
   import { launcherView, getPageState } from "@stnd/launcher/launcher";
   import { navigate } from "astro:transitions/client";
-  import { visitorStore } from "@models/Visitor";
+  import { visitorStore } from "@plugins/models/Visitor";
   import { onMount } from "svelte";
 
   // Props

@@ -14,6 +14,10 @@ import { plugins } from "virtual:standard/plugins-metadata";
 import { extensions as componentExtensions } from "virtual:standard/components";
 // @ts-ignore
 import { runHook } from "virtual:standard/hooks";
+// @ts-ignore
+import NavigatorView from "./views/NavigatorView.svelte";
+// @ts-ignore
+import SettingsView from "./views/SettingsView.svelte";
 
 const log = Log({ scope: "Launcher" }) as any;
 
@@ -45,6 +49,7 @@ export interface Command {
     requireRole?: string | string[];
     requireOwner?: boolean;
     action?: () => void;
+    size?: { width: string; height: string };
 }
 
 export interface RegistryState {
@@ -71,6 +76,8 @@ export interface PaletteState {
     returnTo: string | null;
     query: string;
     context: string;
+    props?: any;
+    dynamicSize?: { width: string; height: string } | null;
 }
 
 // =============================================================================
@@ -93,6 +100,7 @@ export const palette = writable<PaletteState>({
 // App-specific hooks (to be set during init)
 let appSearchNotes: (query: string) => Promise<LauncherResult[]> = async () => [];
 let appUserStore: any = null;
+let appFilter: ((trigger: string, meta: CommandMeta) => boolean) | null = null;
 
 /**
  * Initialize the Launcher with app-specific logic
@@ -100,9 +108,11 @@ let appUserStore: any = null;
 export function initLauncher(options: {
     searchNotes?: (query: string) => Promise<LauncherResult[]>;
     userStore?: any;
+    filter?: (trigger: string, meta: CommandMeta) => boolean;
 } = {}) {
     if (options.searchNotes) appSearchNotes = options.searchNotes;
     if (options.userStore) appUserStore = options.userStore;
+    if (options.filter) appFilter = options.filter;
 
     // Initial registry boot
     bootLauncher();
@@ -120,6 +130,11 @@ export function register(
     meta: CommandMeta,
     handler: (() => void) | any,
 ) {
+    // Apply global filter if set
+    if (appFilter && !appFilter(trigger, meta)) {
+        return;
+    }
+
     registry.update((r) => {
         if (meta.type === "view") {
             return {
@@ -157,6 +172,21 @@ export async function bootLauncher() {
 
     // 1. Clear registry
     registry.set({ commands: [], views: {} });
+
+    // 1.5 Register Core Views
+    register("::navigator", {
+        title: "Navigator",
+        desc: "Browse the web",
+        icon: "globe",
+        size: { width: "standard", height: "standard" }
+    }, NavigatorView);
+
+    register("::settings", {
+        title: "Settings",
+        desc: "Manage system preferences",
+        icon: "gear",
+        size: { width: "wide", height: "tall" }
+    }, SettingsView);
 
     // 2. Load Actions from extensions
     const actions = componentExtensions?.["launcher:action"] || [];
@@ -241,6 +271,31 @@ export function computeMatches(
     return [...matches, ...searchResults];
 }
 
+export const activeView = derived([registry, palette], ([$registry, $palette]) => {
+    return $registry.views[$palette.view] || null;
+});
+
+export const windowSize = derived([registry, palette, activeView], ([$registry, $palette, $activeView]) => {
+    // 1. Dynamic Override
+    if ($palette.dynamicSize) return $palette.dynamicSize;
+
+    // 2. Registry Size
+    if ($activeView) {
+        const cmd = $registry.commands.find(c => c.action === $activeView || c.trigger === $palette.view);
+        // Note: The registry commands might store the view component in a different property depending on how it was registered
+        // In register(): if type=view, it goes to r.views. We don't necessarily keep a ref in r.commands to the component function easily?
+        // Let's check register()...
+        // It creates a command with 'action: handler'. handler IS the component for view types.
+        // So checking c.action === $activeView should work.
+        if (cmd) {
+            return cmd.size || (cmd as any).meta?.size || { width: "standard", height: "standard" };
+        }
+    }
+
+    // 3. Default
+    return { width: "standard", height: "standard" };
+});
+
 // =============================================================================
 // API
 // =============================================================================
@@ -249,8 +304,12 @@ export function launcherToggle(query: string = "") {
     palette.update(p => ({ ...p, open: !p.open, query, view: query ? "search" : p.view }));
 }
 
-export function launcherView(view: string) {
-    palette.update(p => ({ ...p, open: true, view, query: "" }));
+export function launcherView(view: string, props: any = {}) {
+    palette.update(p => ({ ...p, open: true, view, query: "", props, dynamicSize: null }));
+}
+
+export function setSize(size: { width: string; height: string } | null) {
+    palette.update(p => ({ ...p, dynamicSize: size }));
 }
 
 export function launcherClose() {

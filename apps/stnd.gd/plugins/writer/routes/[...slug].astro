@@ -7,9 +7,9 @@
  */
 export const prerender = false;
 
-import Earth from "@layouts/Earth.astro";
-import Writer from "@writer/Writer.astro";
-import { Note } from "@models/Note";
+import Base from "../../core/layouts/Base.astro";
+import Writer from "@plugins/writer/Writer.astro";
+import { Note } from "@plugins/models/Note";
 import Log from "@stnd/log";
 
 const log = Log({ scope: "writer" });
@@ -52,7 +52,7 @@ if (slug) {
 }
 ---
 
-<Earth title={pageTitle}>
+<Base title={pageTitle}>
   <main class="writer_page rhythm prose">
     <Writer class="feature mt-2" slug={slug} initialData={initialData} />
     {
@@ -70,7 +70,7 @@ if (slug) {
       )
     }
   </main>
-</Earth>
+</Base>
 
 <style is:global>
   html:has(.writer_page) {

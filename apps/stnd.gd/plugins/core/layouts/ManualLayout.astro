@@ -6,7 +6,7 @@
  * Wraps Base layout with manual-specific structure.
  */
 
-import Earth from "./Earth.astro";
+import Base from "./Base.astro";
 import ManualNav from "./stones/ManualNav.svelte";
 
 interface Props {
@@ -28,7 +28,7 @@ const {
 } = Astro.props;
 ---
 
-<Earth title={title} theme={theme} headExtras={headExtras}>
+<Base title={title} theme={theme} headExtras={headExtras}>
   <div class="manual-container mt-4">
     <ManualNav structure={structure} currentPath={currentPath} client:load />
 
@@ -36,7 +36,7 @@ const {
       <Fragment set:html={contentHtml} />
     </article>
   </div>
-</Earth>
+</Base>
 
 <style>
   .manual-container {

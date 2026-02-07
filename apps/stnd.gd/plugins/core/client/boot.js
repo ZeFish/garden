@@ -14,13 +14,13 @@
  */
 
 import { navigate } from "astro:transitions/client";
-import { visitorStore, setVisitor, clearVisitor } from "@models/Visitor";
+import { visitorStore, setVisitor, clearVisitor } from "@plugins/models/Visitor";
 import {
   initLauncher,
   launcherToggle,
   launcherView,
 } from "@stnd/launcher/launcher";
-import { searchNotes } from "../../plugins/launcher/search.js";
+import { searchNotes } from "../../launcher/search.js";
 
 import { initKeyboard, registerShortcut } from "@stnd/client/keyboard";
 import { initGestures } from "@stnd/client/gestures";
@@ -74,11 +74,10 @@ export async function boot() {
     ]);
 
     // 3. Register Commands (The Launcher)
-    initLauncher({
-      userStore: visitorStore,
-      searchNotes
-    });
-    log.info("🧭 Launcher system initialized");
+    // NOTE: Launcher initialization is now handled by the <Launcher /> component in Backpack.astro
+    // This prevents double-initialization race conditions.
+    // initLauncher({ userStore: visitorStore, searchNotes });
+    log.info("🧭 Launcher system ready (waiting for UI mount)");
 
     // 4. Register Input Handlers
     initKeyboard({

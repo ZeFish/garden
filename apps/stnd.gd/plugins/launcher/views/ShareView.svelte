@@ -1,14 +1,14 @@
 <script>
   import Icon from "@stnd/compo/ui/Icon.svelte";
-  import Loader from "@layouts/stones/Loader.svelte";
+  import Loader from "@plugins/core/layouts/stones/Loader.svelte";
   import { copyToClipboard } from "@stnd/client/copy-to-clipboard";
   import {
     getCurrentSlug,
     getCurrentWriterPath,
     getCurrentShortUrl,
     isLikelyNotePage,
-  } from "@/client/urls";
-  import { visitorStore } from "@models/Visitor";
+  } from "@plugins/core/client/urls";
+  import { visitorStore } from "@plugins/models/Visitor";
 
   // Props
   let { close, back } = $props();

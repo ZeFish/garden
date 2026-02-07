@@ -1,5 +1,5 @@
 import { defineMiddleware, sequence } from "astro:middleware";
-import Root from "@models/Root";
+import Root from "@plugins/models/Root";
 import Log from "@stnd/log";
 import { onRequest as pluginRequest } from "virtual:standard/middleware";
 

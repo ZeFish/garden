@@ -1,5 +1,5 @@
 <script>
-  import { visitorStore } from "@models/Visitor";
+  import { visitorStore } from "@plugins/models/Visitor";
   import { palette } from "@stnd/launcher/launcher";
 
   // Props

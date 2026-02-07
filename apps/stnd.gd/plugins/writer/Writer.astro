@@ -5,8 +5,9 @@
  * Supports sticky design toolbars, CodeMirror editing, and formatting bubbles.
  */
 import { Icon } from "astro-icon/components";
-import FontComboBox from "@layouts/stones/FontComboBox.svelte";
-import Earth from "@layouts/Earth.astro";
+import FontComboBox from "@plugins/core/layouts/stones/FontComboBox.svelte";
+// @ts-ignore
+import Base from "../core/layouts/Base.astro";
 import StandardPlugin from "@stnd/compo/StandardPlugin";
 
 interface Props {
@@ -428,7 +429,7 @@ const initialData = (Astro.props && Astro.props.initialData) ?? {
   import { autocompletion } from "@codemirror/autocomplete";
   import { actions } from "astro:actions";
   import { modules as plugins } from "virtual:standard/plugins";
-  import { isPluginAllowed } from "@models/plugin-utils";
+  import { isPluginAllowed } from "@plugins/models/plugin-utils";
 
   import { navigate } from "astro:transitions/client";
 

@@ -33,7 +33,7 @@ try {
 
   if (root) {
     // Prefer direct Note.load() when root is available (faster, full API)
-    const { Note } = await import("@models/Note");
+    const { Note } = await import("@plugins/models/Note");
     note = await Note.load(root, noteMeta.nano_id);
   } else {
     // Fallback: Use Astro Action instead of raw API call

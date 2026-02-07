@@ -2,13 +2,13 @@
 // @ts-nocheck
 export const prerender = false;
 
-import Forest from "@layouts/Forest.content.astro";
-import Earth from "@layouts/Earth.astro";
+import Forest from "@plugins/core/layouts/Forest.content.astro";
+import Base from "../../core/layouts/Base.astro";
 
 const { root } = Astro.locals;
 ---
 
-<Earth title="Pricing - Standard Garden">
+<Base title="Pricing - Standard Garden">
   <main class="prose rhythm container mt-6">
     <header class="center mb-4">
       <h1 class="mt-0">Honest Pricing</h1>
@@ -325,7 +325,7 @@ const { root } = Astro.locals;
       </div>
     </section>
   </main>
-</Earth>
+</Base>
 
 <style>
   /* Pricing Grid */

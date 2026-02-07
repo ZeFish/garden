@@ -34,7 +34,7 @@ try {
   let noteLocal: any = null;
 
   if (root) {
-    const { Note } = await import("@models/Note");
+    const { Note } = await import("@plugins/models/Note");
     noteLocal = await Note.load(root, noteMeta.nano_id);
   } else {
     // Fallback: Use Astro Action instead of raw API call

@@ -1,10 +1,10 @@
 <script>
   import Icon from "@stnd/compo/ui/Icon.svelte";
-  import BoringAvatar from "@layouts/stones/BoringAvatar.svelte";
-  import { visitorStore } from "@models/Visitor";
+  import BoringAvatar from "@plugins/core/layouts/stones/BoringAvatar.svelte";
+  import { visitorStore } from "@plugins/models/Visitor";
   import { actions } from "astro:actions";
   import { openLauncher } from "@stnd/launcher/launcher";
-  import Author from "@models/Author";
+  import Author from "@plugins/models/Author";
   import { navigate } from "astro:transitions/client";
 
   // Component runes / reactive state (Svelte 5 runes)

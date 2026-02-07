@@ -15,6 +15,9 @@
     launcherView,
     launcherClose,
     initLauncher,
+    setSize,
+    activeView,
+    windowSize,
   } from "./launcher";
 
   import { onMount, tick } from "svelte";
@@ -30,10 +33,12 @@
     searchNotes = null,
     // Optional default component if none are provided by plugins
     WelcomeView = null,
+    // Load specific commands/views only (string or array). If empty, loads all.
+    load = null,
   } = $props();
 
   // --- STATE (Synced with Engine) ---
-  let pState = $state({ open: false, view: "search", query: "" });
+  let pState = $state({ open: false, view: "search", query: "", props: {} });
   let registryState = $state({ commands: [], views: {} });
   let searchResults = $state([]);
   let isSearching = $state(false);
@@ -41,6 +46,9 @@
   let inputEl = $state();
   let debounceTimer;
   let currentUser = $state(null);
+  // Remote state sync
+  let coreActiveView = $state(null);
+  let coreWindowSize = $state({ width: "standard", height: "standard" });
 
   // Safe subscription to userStore prop
   $effect(() => {
@@ -55,7 +63,11 @@
   // --- SYNC WITH ENGINE ---
   onMount(() => {
     // 1. Initialize engine with app-specific logic
-    initLauncher({ userStore, searchNotes });
+    initLauncher({
+      userStore,
+      searchNotes,
+      filter: resolveFilter(load),
+    });
 
     // 2. Subscribe to palette state (open, view, query)
     const unsubPalette = palette.subscribe((v) => {
@@ -66,10 +78,12 @@
       }
     });
 
-    // 3. Subscribe to command registry
     const unsubRegistry = registry.subscribe((v) => {
       registryState = v;
     });
+
+    const unsubAV = activeView.subscribe((v) => (coreActiveView = v));
+    const unsubWS = windowSize.subscribe((v) => (coreWindowSize = v));
 
     // 4. Keyboard Shortcuts for internal navigation
     const handleInternalKey = (e) => {
@@ -139,10 +153,15 @@
     const dataAttributeHandler = (e) => {
       // Find closest element with data-launcher attributes
       const viewTrigger = e.target.closest("[data-launcher-view]");
+      const navTrigger = e.target.closest("[data-launcher-navigator]");
       const promptTrigger = e.target.closest("[data-launcher-prompt]");
       const toggleTrigger = e.target.closest("[data-launcher-toggle]");
 
-      if (viewTrigger) {
+      if (navTrigger) {
+        e.preventDefault();
+        const url = navTrigger.getAttribute("data-launcher-navigator");
+        launcherView("::navigator", { url });
+      } else if (viewTrigger) {
         e.preventDefault();
         const trigger = viewTrigger.getAttribute("data-launcher-view");
 
@@ -199,6 +218,8 @@
       );
       unsubPalette();
       unsubRegistry();
+      unsubAV();
+      unsubWS();
     };
   });
 
@@ -226,6 +247,10 @@
 
   // Determine view size from registry meta
   let activeViewSize = $derived.by(() => {
+    // 1. Dynamic Override
+    if (dynamicSize) return dynamicSize;
+
+    // 2. Registry / Default
     if (!ActiveViewComponent) return { width: "standard", height: "standard" };
     const cmd = registryState.commands.find(
       (c) => c.component === ActiveViewComponent,
@@ -233,6 +258,12 @@
     return (
       cmd?.meta?.size || cmd?.size || { width: "standard", height: "standard" }
     );
+  });
+
+  // Reset dynamic size when view changes
+  $effect(() => {
+    pState.view;
+    dynamicSize = null;
   });
 
   // --- ACTIONS ---
@@ -278,6 +309,18 @@
       document.body.style.overflow = "";
     }
   });
+
+  // Helper to resolve flexible filter prop to function
+  function resolveFilter(f) {
+    if (!f) return null;
+    if (typeof f === "function") return f;
+
+    // Allow-list mode (string or array)
+    // "::navigator, ::search" or ["::navigator", "::search"]
+    const allowed = Array.isArray(f) ? f : f.split(",").map((s) => s.trim());
+
+    return (trigger) => allowed.includes(trigger);
+  }
 </script>
 
 {#if pState.open}
@@ -297,7 +340,7 @@
 
     <!-- Main Window -->
     <div
-      class="std-launcher {activeViewSize.width}"
+      class="std-launcher {coreWindowSize.width}"
       transition:scaleBlurFade={{
         duration: 200,
         maxBlur: 8,
@@ -323,7 +366,7 @@
       </header>
 
       <!-- Body -->
-      <div class="std-launcher-body {activeViewSize.height}">
+      <div class="std-launcher-body {coreWindowSize.height}">
         {#if ActiveViewComponent}
           <div class="std-launcher-view" in:scaleBlurFade={{ duration: 400 }}>
             <ActiveViewComponent
@@ -335,6 +378,8 @@
                 }
                 inputEl?.focus();
               }}
+              {...pState.props}
+              {setSize}
             />
           </div>
         {:else if isSearching}

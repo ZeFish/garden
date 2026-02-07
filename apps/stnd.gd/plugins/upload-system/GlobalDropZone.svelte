@@ -3,7 +3,7 @@
   import { onMount } from "svelte";
   import { actions } from "astro:actions";
   import Icon from "@stnd/compo/ui/Icon.svelte";
-  import Loader from "@layouts/stones/Loader.svelte";
+  import Loader from "@plugins/core/layouts/stones/Loader.svelte";
 
   let isDragging = $state(false);
   let dragCounter = $state(0);

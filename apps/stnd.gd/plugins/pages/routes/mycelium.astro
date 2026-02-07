@@ -7,11 +7,11 @@
  */
 export const prerender = false;
 
-import Earth from "@layouts/Earth.astro";
-import Trail from "@layouts/Trail.astro";
+import Base from "../../core/layouts/Base.astro";
+import Footer from "../../core/layouts/Footer.astro";
 import Log from "@stnd/log";
-import NoteCard from "@layouts/Forest.card.astro";
-import Loader from "@layouts/stones/Loader.astro";
+import NoteCard from "@plugins/core/layouts/Forest.card.astro";
+import Loader from "@plugins/core/layouts/stones/Loader.astro";
 
 const log = Log({ scope: "Mycelium Page" });
 
@@ -40,7 +40,7 @@ try {
 }
 ---
 
-<Earth title="Mycelium - Standard Garden" class="max-width-full">
+<Base title="Mycelium - Standard Garden" class="max-width-full">
   <main class="discover rhythm prose mt-6">
     <header>
       <h1>The Mycelium</h1>
@@ -109,7 +109,7 @@ try {
       <button id="load-more-btn" class="btn outline small">Load More</button>
     </div>
   </main>
-</Earth>
+</Base>
 
 <!-- Hydrate client state -->
 <script

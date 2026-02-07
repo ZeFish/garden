@@ -1,10 +1,10 @@
 ---
-import Forest from "@layouts/Forest.content.astro";
-import NoteCard from "@layouts/Forest.card.astro";
-import BoringAvatar from "@layouts/stones/BoringAvatar.svelte";
+import Forest from "@plugins/core/layouts/Forest.content.astro";
+import NoteCard from "@plugins/core/layouts/Forest.card.astro";
+import BoringAvatar from "@plugins/core/layouts/stones/BoringAvatar.svelte";
 import Log from '@stnd/log';
-import Earth from "@layouts/Earth.astro";
-import type { Note as NoteType } from "@models/Note";
+import Base from "../../core/layouts/Base.astro";
+import type { Note as NoteType } from "@plugins/models/Note";
 
 const log = Log({ scope: 'Profile' });
 
@@ -40,7 +40,7 @@ try {
         }
     } else if (normalizedUsername) {
         // Fetch author by normalized username using the garden context
-        const { default: Author } = await import('@models/Author');
+        const { default: Author } = await import('@plugins/models/Author');
 
         if (normalizedUsername && garden) {
             const gardener = await Author.findByUsername(root, normalizedUsername);
@@ -76,12 +76,12 @@ try {
     } else {
         // Fetch user's public notes using the garden context
         if (garden) {
-            const { default: Author } = await import('@models/Author');
+            const { default: Author } = await import('@plugins/models/Author');
             notes = await Author.getPublicNotes(root, user.id, 50);
 
             // Check for custom profile page (profile.standard.md note) using the normalized username
             if (normalizedUsername) {
-                const { Note } = await import('@models/Note');
+                const { Note } = await import('@plugins/models/Note');
                 const profileNote = await Note.load(root, `${normalizedUsername}/profile.standard`);
                 // Note instances expose their row as `.raw`. Also, Note.render() returns an object
                 // with `{ html, css, meta, plugins, injectedCSS }` — we only want the HTML string.
@@ -103,7 +103,7 @@ const title = user ? `${user.username}'s Garden` : "User Not Found";
 const feedUrl = user ? `/feed/@${user.username}` : null;
 ---
 
-<Earth
+<Base
   title={title}
   rssFeedUrl={feedUrl}
   rssFeedTitle={user ? `${user.username}'s RSS Feed` : undefined}
@@ -158,7 +158,7 @@ const feedUrl = user ? `/feed/@${user.username}` : null;
             </>
         ) : null}
     </main>
-</Earth>
+</Base>
 
 <style>
     .user-header {

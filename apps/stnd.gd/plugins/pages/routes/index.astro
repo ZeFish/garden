@@ -1,9 +1,9 @@
 ---
 export const prerender = false;
-import Earth from "@layouts/Earth.astro";
+import Base from "../../core/layouts/Base.astro";
 
-import Visitor from "@models/Visitor";
-import Author from "@models/Author";
+import Visitor from "@plugins/models/Visitor";
+import Author from "@plugins/models/Author";
 import Log from "@stnd/log";
 
 const log = Log({ scope: "IndexPage", level: "DEBUG" });
@@ -20,13 +20,13 @@ const { root } = Astro.locals;
 //  );
 //}
 
-import Writer from "@writer/Writer.astro";
+import Writer from "@plugins/writer/Writer.astro";
 
 // Title override for Earth; Earth will compute the atmosphere inline
 const titleOverride = "Standard Garden - Thoughts safe space";
 ---
 
-<Earth title={titleOverride}>
+<Base title={titleOverride}>
   <main class="prose rhythm">
     <!-- Hero Section -->
     <section class="feature mt-10 mb-0 center sm:mt-6">
@@ -40,6 +40,7 @@ const titleOverride = "Standard Garden - Thoughts safe space";
           >Sign Up / Login</a
         -->
         <a class="btn ghost small mr-half" href="#garden-writer">Write</a>
+        <button class="ghost small mr-half" data-launcher-toggle>Search</button>
         <!--a class="btn ghost small mr-half" id="upload-btn">Upload</a-->
         <!-- Upload handled via GlobalDropZone (plugin: upload-system) -->
         <!--a class="btn ghost small mr-half" href="/pricing" data-astro-prefetch
@@ -111,4 +112,4 @@ const titleOverride = "Standard Garden - Thoughts safe space";
       </div>
     </section>
   </main>
-</Earth>
+</Base>

@@ -13,17 +13,8 @@
       "@/*": [
         "src/*"
       ],
-      "@models/*": [
-        "plugins/models/*"
-      ],
-      "@writer/*": [
-        "plugins/writer/*"
-      ],
-      "@launcher/*": [
-        "plugins/launcher/*"
-      ],
-      "@layouts/*": [
-        "plugins/layouts/*"
+      "@plugins/*": [
+        "plugins/*"
       ],
       "@stnd/core": [
         "../../packages/core/src/index.ts"

@@ -10,13 +10,13 @@
  */
 export const prerender = false;
 
-import Forest from "@layouts/Forest.content.astro";
-import ForestMetadata from "@layouts/Forest.metadata.astro";
-import ForestBacklinks from "@layouts/Forest.backlinks.astro";
-import ForestRelated from "@layouts/Forest.related.astro";
-import Earth from "@layouts/Earth.astro";
+import Forest from "@plugins/core/layouts/Forest.content.astro";
+import ForestMetadata from "@plugins/core/layouts/Forest.metadata.astro";
+import ForestBacklinks from "@plugins/core/layouts/Forest.backlinks.astro";
+import ForestRelated from "@plugins/core/layouts/Forest.related.astro";
+import Base from "../../core/layouts/Base.astro";
 import Log from "@stnd/log";
-import type { Note as NoteType } from "@models/Note";
+import type { Note as NoteType } from "@plugins/models/Note";
 
 const log = Log({ scope: "NotePage" }) as any;
 const { root } = Astro.locals;
@@ -51,7 +51,7 @@ if (
 
 // PRIORITY 1: Check for database notes
 log.info(`   Load: ${slugPath}`);
-const { Note } = await import("@models/Note");
+const { Note } = await import("@plugins/models/Note");
 const note = await Note.load(root, slugPath);
 
 if (!note) {
@@ -121,7 +121,7 @@ const hideLayout = !!(gardenLayout === false || gardenLayout === 'false');
 ---
 
 {note && (
-<Earth
+<Base
   note={note}
   subTitle={authorLink}
   primaryTitle={isProfileNote ? "" : undefined}
@@ -220,7 +220,7 @@ const hideLayout = !!(gardenLayout === false || gardenLayout === 'false');
 
 
 
-</Earth>
+</Base>
 
 <style>
   /* Loading placeholders */

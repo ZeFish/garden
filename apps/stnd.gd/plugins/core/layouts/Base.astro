@@ -8,15 +8,19 @@
  */
 
 import Meta from "@stnd/layout/Meta";
-import Canopy from "./Canopy.astro";
-import Trail from "./Trail.astro";
-import Backpack from "./Backpack.astro";
+import Header from "./Header.astro";
+import Footer from "./Footer.astro";
+import Hook from "@stnd/plugins/Hook";
+import Toast from "@stnd/compo/Toast";
+import { visitorStore } from "@plugins/models/Visitor";
+import Launcher from "@stnd/launcher/Launcher.svelte";
+import DynamicWelcomeView from "../../launcher/views/DynamicWelcomeView.svelte";
+import { searchNotes } from "../../launcher/search.js";
 
 import { ClientRouter } from "astro:transitions";
-//import "@stnd/design/standard.scss";
-//import "./styles.scss";
 
 const { root } = Astro.locals;
+const uiLang = root?.visitor?.raw?.preferences?.uiLanguage || "en";
 
 interface Props {
   note?: any;
@@ -94,7 +98,7 @@ const {
   <body class:list={["pt-2", className]}>
     {
       !hideLayout && (
-        <Canopy
+        <Header
           subTitle={subTitle}
           primaryTitle={primaryTitle}
           secondaryTitle={secondaryTitle}
@@ -104,7 +108,7 @@ const {
           hideLogo={hideLogo}
         >
           <slot name="header-actions" slot="actions" />
-        </Canopy>
+        </Header>
       )
     }
 
@@ -112,14 +116,40 @@ const {
 
     {
       !hideLayout && (
-        <Trail>
+        <Footer>
           <slot name="footer-col-1" slot="trail-1" />
           <slot name="footer-col-2" slot="trail-2" />
           <slot name="footer-col-3" slot="trail-3" />
-        </Trail>
+        </Footer>
       )
     }
 
-    <Backpack />
+    <!-- SYSTEM LAYER (Persists across navigation) -->
+    <div id="standard-os" transition:persist="standard-os">
+      <Toast />
+      <Launcher
+        client:load
+        uiLang={uiLang}
+        userStore={visitorStore}
+        searchNotes={searchNotes}
+        WelcomeView={DynamicWelcomeView}
+      />
+
+      <!-- BACKPACK ZONE: Global System Plugins (e.g. DropZone, AudioPlayer) -->
+      <Hook zone="backpack" hydrated={true} />
+    </div>
+
+    <!-- THE BOOTLOADER -->
+    <script>
+      import { boot, afterNavigation } from "../client/boot.js";
+
+      // Run on initial load
+      boot();
+
+      // Re-run necessary logic on navigation
+      document.addEventListener("astro:after-swap", () => {
+        afterNavigation();
+      });
+    </script>
   </body>
 </html>

@@ -1,16 +1,12 @@
 /**
  * Client URL helpers (browser-only, no Note model dependency)
- *
- * Moved out of the Compass/Launcher plugin into `src/client` so browser-only
- * utilities live with other client concerns and are available to any client
- * island without pulling plugin code.
- *
- * Keep client bundles light by isolating window/path parsing here.
+ * Plain JavaScript version to avoid TypeScript parsing in strip-only mode.
+ * Moved out of the Compass/Launcher plugin * Location: plugins/core/client/urls.js
  */
 
 const SHORT_DOMAIN = "https://stdn.gd";
 
-function getPathParts(): string[] {
+function getPathParts() {
   if (typeof window === "undefined") return [];
   return window.location.pathname.replace(/^\/+|\/+$/g, "").split("/").filter(Boolean);
 }
@@ -21,7 +17,7 @@ function getPathParts(): string[] {
  * - a/nano_id
  * - nano_id or slug at root
  */
-export function getCurrentSlug(): string | null {
+export function getCurrentSlug() {
   if (typeof window === "undefined") return null;
   const parts = getPathParts();
   if (parts.length === 0) return null;
@@ -46,7 +42,7 @@ export function getCurrentSlug(): string | null {
  *  - /a/abc123     -> /writer/a/abc123
  *  - /slug         -> /writer/slug
  */
-export function getCurrentWriterPath(): string | null {
+export function getCurrentWriterPath() {
   if (typeof window === "undefined") return null;
   const parts = getPathParts();
   if (parts.length === 0) return null;
@@ -70,7 +66,7 @@ export function getCurrentWriterPath(): string | null {
  * Returns the short URL (stdn.gd/<id>) when the last path segment is a nano_id-like token,
  * otherwise returns the full current URL.
  */
-export function getCurrentShortUrl(): string {
+export function getCurrentShortUrl() {
   if (typeof window === "undefined") return "";
   const parts = getPathParts();
   const last = parts[parts.length - 1];
@@ -84,7 +80,7 @@ export function getCurrentShortUrl(): string {
  * Lightweight check to see if the current page looks like a note page.
  * Excludes known system routes and paths with file extensions.
  */
-export function isLikelyNotePage(): boolean {
+export function isLikelyNotePage() {
   if (typeof window === "undefined") return false;
   const parts = getPathParts();
   if (!parts.length) return false;
@@ -110,7 +106,7 @@ export function isLikelyNotePage(): boolean {
  * Lightweight client-side URL builder for notes.
  * Mirrors server routing without importing the heavy Note model.
  */
-export function noteToUrl(note: any): string {
+export function noteToUrl(note) {
   if (!note) return "/";
   const raw = note.raw || note;
   const nanoId = raw.nano_id;

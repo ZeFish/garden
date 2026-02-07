@@ -28,7 +28,7 @@ export async function GET({ request, locals, params }) {
   const notePath = Array.isArray(slugParam) ? slugParam.join("/") : slugParam;
 
   // Authorization + fetch handled by Note.load (returns null if unauthorized or missing)
-  const { Note } = await import("@models/Note");
+  const { Note } = await import("@plugins/models/Note");
   const note = await Note.load(root, notePath);
   if (!note) {
     return new Response("Note not found", { status: 404 });

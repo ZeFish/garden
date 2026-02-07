@@ -34,7 +34,7 @@ try {
     const identifier =
       noteMeta?.nano_id || noteMeta?.slug || (noteMeta?.raw && noteMeta.raw.slug);
 
-    const { Note: NoteModel } = await import("@models/Note");
+    const { Note: NoteModel } = await import("@plugins/models/Note");
     const note = identifier
       ? await NoteModel.load(root, String(identifier), {
           incrementViews: false,
