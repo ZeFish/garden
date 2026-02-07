@@ -44,6 +44,9 @@ export default class ThemeResolver {
             const { Note: NoteModel } = await import("./Note");
             // 1. Try Cache
             if (cached && now - cached.timestamp < PROFILE_CACHE_TTL) {
+                // Refresh LRU position
+                PROFILE_CACHE.delete(profileSlug);
+                PROFILE_CACHE.set(profileSlug, cached);
                 profileNote = new NoteModel(garden.root, cached.data);
             } else {
                 // 2. Fetch from Repo (using Garden context)
@@ -53,9 +56,12 @@ export default class ThemeResolver {
                 });
 
                 if (profileNote) {
-                    // Update Cache
-                    if (PROFILE_CACHE.size >= PROFILE_CACHE_MAX_SIZE) {
-                        PROFILE_CACHE.clear();
+                    // Update Cache with LRU eviction
+                    if (PROFILE_CACHE.has(profileSlug)) {
+                        PROFILE_CACHE.delete(profileSlug);
+                    } else if (PROFILE_CACHE.size >= PROFILE_CACHE_MAX_SIZE) {
+                        const firstKey = PROFILE_CACHE.keys().next().value;
+                        if (firstKey) PROFILE_CACHE.delete(firstKey);
                     }
                     PROFILE_CACHE.set(profileSlug, {
                         data: profileNote.raw,
