@@ -285,7 +285,7 @@ html[data-theme="swiss"] * {
  * - Safari 16.1+ (full support)
  * - Firefox (experimental, behind flag)
  */
-::target-text {
+::target-text.temp_remove {
   /* Use accent color for highlight background with transparency */
   background-color: color-mix(
     in oklch,
@@ -303,9 +303,9 @@ html[data-theme="swiss"] * {
   /* Smooth animation when scrolling into view */
   scroll-margin-block: 5ex;
 
-  /* Add padding for better visual separation */
+  /* Add padding for better visual separation
   padding: 0.1em 0.2em;
-  border-radius: 2px;
+  border-radius: 2px;*/
 }
 
 /* Fallback for browsers that don't support ::target-text */

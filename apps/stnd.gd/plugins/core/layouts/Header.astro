@@ -198,16 +198,19 @@ const isProfile = primaryTitle === "";
 </nav>
 
 <style>
+  :root {
+    --safe-area-inset-top: env(safe-area-inset-top);
+    --safe-area-inset-top: 60px;
+  }
   nav.std-nav {
     position: fixed;
-    top: 0;
+    top: -60px;
     left: 0;
     right: 0;
     z-index: 2;
     /* Add safe-area padding to push content below the status bar */
-    --safe-area-inset-top: env(safe-area-inset-top);
-    padding-top: calc(var(--space-2) + var(--safe-area-inset-top, 0px));
-    margin-inline: var(--gap-body);
+    padding-top: var(--safe-area-inset-top) !important;
+    padding-inline: var(--gap-body);
     box-shadow: none;
     backdrop-filter: var(--blur);
     /* Ensure backdrop covers the entire header including safe area */
@@ -217,21 +220,22 @@ const isProfile = primaryTitle === "";
     transition: all var(--transition);
 
     will-change: transform;
+  }
 
-    &.nav-scrolled {
-      /* Maintain safe-area padding when scrolled */
-      --safe-area-inset-top: env(safe-area-inset-top);
-      padding-top: calc(var(--space-half) + var(--safe-area-inset-top, 0px));
-      padding-inline: var(--gap-body);
-      margin-inline: 0;
-      box-shadow: var(--shadow);
-    }
+  nav.std-nav.nav-scrolled {
+    /* Maintain safe-area padding when scrolled */
+    --safe-area-inset-top: env(safe-area-inset-top);
+    top: calc(var(--safe-area-inset-top) * -1);
+    padding-top: var(--safe-area-inset-top) !important;
+    padding-inline: var(--gap-body);
+    margin-inline: 0;
+    box-shadow: var(--shadow);
   }
 
   nav.std-nav.nav-hidden {
     transform: translateY(-100%);
     --safe-area-inset-top: env(safe-area-inset-top);
-    padding-top: calc(var(--space-half) + var(--safe-area-inset-top, 0px));
+    padding-bottom: var(--safe-area-inset-top) !important;
     padding-inline: var(--gap-body);
     margin-inline: 0;
     box-shadow: var(--shadow);
@@ -245,20 +249,5 @@ const isProfile = primaryTitle === "";
   .subtitle .author-link:hover {
     color: var(--color-accent);
     text-decoration: underline;
-  }
-
-  /* Mobile: Maintain safe-area-inset padding */
-  @media only screen and (max-width: 768px) {
-    nav.std-nav {
-      /* Keep safe-area padding on mobile devices */
-      --safe-area-inset-top: env(safe-area-inset-top);
-      padding-top: calc(var(--space) + var(--safe-area-inset-top, 0px));
-    }
-
-    nav.std-nav.nav-scrolled {
-      /* Slightly reduced padding when scrolled on mobile */
-      --safe-area-inset-top: env(safe-area-inset-top);
-      padding-top: calc(var(--space-half) + var(--safe-area-inset-top, 0px));
-    }
   }
 </style>
