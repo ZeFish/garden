@@ -48,7 +48,7 @@ export default defineConfig({
         projectRoot,
         "src/tests/mocks/cloudflare-workers.js",
       ),
-      "virtual:standard/plugins": path.resolve(
+      "virtual:stnd/plugins": path.resolve(
         projectRoot,
         "src/tests/mocks/virtual-standard-plugins.js",
       ),

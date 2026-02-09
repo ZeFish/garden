@@ -1,634 +1,658 @@
 # Agent Collaboration Guide
 
+> **🤖 AI Agents: This is your single source of truth.** Read this file before you touch anything.
+> Every other doc in the repo (`.github/copilot-instructions.md`, `ATLAS.md`, `README.md`) defers to this file.
+> If anything contradicts what's written here, **this file wins.**
 
-Projects:
-Standard (@stnd/)
-packages/
-
-Standard Landing page (stnd.build)
-packages/stnd-landing
-
-Standard Garden (standard.garden)
-apps/web
-
-Standard Garden External Api (api.standard.garden)
-apps/api
-
-Standard Garden CLI (@stnd/garden)
-apps/cli
-
-Standard Garden MacOs Software
-apps/macos
-
-Standard Garden Obsidian Plugin
-apps/obsidian
-
-L'art d'enseigner (lartdenseigner.com)
-apps/artenseigner
-
-
-Welcome back! This file is your comprehensive guide to understanding and contributing to **Standard Garden**.
-
-
+Welcome back. This file is your map to the entire Standard Garden monorepo.
 
 ---
 
-# RULES
-- Never keep any shim or backward compatibility unless stated otherwise.
-- Use dry code. Before writing any method or helper, make sure there is not one already doing the job and if you have to create one, put it in the proper file. Not inline.
-- Use Astro native feature as much as possible.
-- .astro file should only contain model instance usage and no logic. The server side logic is only permitted inside model class and helpers file
-- Understand the different layers of coding.
-	- main Astro website (src folder) act a the core and main controller. The code and logic should be minimal and only about the core function. Everything start from the root mode that act as the orchestrator. There is a visitor model too and all the core project specific model are in the folder (model)
-	- Standard Integration: every repeating logic that are sharable from project to project are distributed by this integration. It should offer all the needs to customize on a project basis. There might be time where we need to add update or refactor code in that home integration. The goal is to encapsulate all the repeatable logic. it offer the base css framework, client and server side helper as well as a list of component and text file.md stating in details the code it offer and how to develop
-	- Standard Plugin System : the integration offer a plugin system to enabled us to add functionality to our website. The standard integration gives us the plugin loader and the all the necessary logic to be able to add as many hook as we could need to add in the core website. That’s the main way of adding feature and managing our code. That way, we have a clean core that is concentrated on layout and core functionality. Standard integration gaves us a tested foundation upon wich we can rely. And the plugin system enable us to add as many feature as we want without over complicating things in the core. The plugin system give access to all Astro internal hook system like routing and miiddleware in addition to all the hook added in the core
-- plugin architecture follow the vertical slice approach and should be all encapsulated in their own folder.
-- The core should never be touch unless the user as specified otherwise. If a modification needs to be done, ask the user.
-- File with // @agents lock true in the upper part cannot be modified unless asked to the user and given the permission to do so.
-- if you detect anything that goes against the rules. Add it to your task list. Proper and clean code architecture is what’s keep the project going onward
+## 🗂️ What Is This Repository?
 
-## 🌱 The Soul of Standard Garden
+This monorepo contains **two things**:
 
-**Standard Garden is "Pastebin for prose"—the fastest way from thought to beautiful URL.**
+1. **The Standard Framework** (`packages/`) — A modular Astro framework (`@stnd/*`) providing classical typography, a plugin system, and edge-first infrastructure.
+2. **Applications** (`apps/`) — Websites and tools built on Standard.
 
-### What We Actually Are
+### Projects & Domains
 
-Standard Garden is a **utility**, not a platform. Like WeTransfer for files or Pastebin for code, we solve one problem exceptionally well:
+| Project | Location | Domain(s) |
+|:--------|:---------|:----------|
+| Standard Framework | `packages/` | stnd.build (landing page, future) |
+| Standard Garden | `apps/stnd.gd/` | standard.garden, stnd.gd |
+| L'art d'enseigner | `apps/ade/` | lartdenseigner.com |
+| Obsidian Plugin | `apps/obsidian/` | — |
+| Desktop App | `apps/desktop/` | — |
+| macOS App | `apps/macos/` | — |
 
-**Turn any text into a gorgeous webpage in 10 seconds. No account needed.**
+### The Story
+
+Standard started as a CSS framework built on classical theory — golden ratio, Swiss grid, baseline rhythm. Then Astro came along and offered a way to package not just design but also server-side logic, JavaScript, and components into one integration. So Standard became `@stnd/astro`.
+
+Standard Garden is a **utility** — Pastebin for prose. Paste text, get a beautiful URL in 10 seconds. No account needed. It runs "standard" — meaning the framework renders content with almost no CSS overrides.
+
+L'art d'enseigner is a teaching enterprise website built by Francis and his wife (an orthopédagogue in Québec) to help parents with homeschooling. It shares the Standard Framework but has its own domain models, its own content, its own world.
+
+Both apps prove the same thesis: Standard provides the foundation, the app provides the soul.
 
 ---
 
-## 🎨 Built on Standard Framework
+## 📜 RULES
 
-Standard Garden is powered by **[@stnd/astro](apps/standard/README.md)** v0.18.68—a comprehensive content framework that brings 500 years of typographic tradition to the modern web.
+These are non-negotiable. Every commit must honor them.
 
-### What Standard Framework Provides
+1. **No backward compatibility. No shims. No legacy aliases.** If code is old, it's gone. We are pre-release — backward compat is futile and creates spaghetti.
+2. **DRY code.** Before writing any method or helper, check if one already exists. If you must create one, put it in the proper file — not inline.
+3. **Use Astro native features** as much as possible.
+4. **`.astro` files contain no logic.** Only model instance usage and template rendering. Server-side logic lives in model classes and helper files.
+5. **Folio architecture follows vertical slice.** Each folio (feature unit) is self-contained in its own folder under `folio/`. The `@folio` import alias is auto-registered by `@stnd/astro` — always use `@folio/` for cross-folio imports, never relative paths that climb out of a folio.
+6. **The `src/` folder is minimal.** Only Astro-mandated files (`content.config.ts`, `env.d.ts`) and dev artifacts (tests, scripts, migrations). ALL application code — routes, layouts, components, middleware, models, styles — lives in `folio/`.
+7. **Files marked with `// @agents lock true`** cannot be modified without explicit user permission.
+8. **If you detect anything violating these rules, add it to your task list.** Clean architecture is what keeps this project alive.
+9. **Always test with `pnpm build`** in the relevant app after making changes.
 
-**Typography Engine** (5 locales: EN, FR, DE, ES, IT):
-- Smart quotes with locale awareness (" → ")
-- Proper dashes (-- → –, --- → —)
-- Unicode fractions (1/2 → ½)
-- Arrows and symbols (-> → →, (c) → ©)
-- Orphan/widow prevention
-- Automatic punctuation enhancement
+---
 
-**80+ Utility Functions**:
+## 🏗️ Architecture
+
+### The Three Layers
+
+```
+┌─────────────────────────────────────────────────────┐
+│  APPS (apps/)                                       │
+│  Standard Garden, L'art d'enseigner, Obsidian, etc. │
+│  Each app: astro.config + folio/ + minimal src/   │
+├─────────────────────────────────────────────────────┤
+│  STANDARD FRAMEWORK (packages/)                     │
+│  @stnd/astro orchestrates everything                │
+│  @stnd/core provides StandardRoot + auth + errors   │
+│  @stnd/folio provides the plugin system           │
+│  @stnd/design provides the CSS framework            │
+│  + press, client, launcher, compo, layout, etc.     │
+├─────────────────────────────────────────────────────┤
+│  INFRASTRUCTURE                                     │
+│  Cloudflare (Pages, D1, R2, KV, Vectorize, Workers) │
+│  Astro (SSR, View Transitions, Content Collections) │
+│  Svelte 5 (Runes mode for interactive islands)      │
+└─────────────────────────────────────────────────────┘
+```
+
+### Package Map (`packages/`)
+
+#### SHARED Layer (pure utilities — imports nothing)
+
+| Package | What it does |
+|:--------|:-------------|
+| `@stnd/utils` | Pure functions: slugify, deepMerge, formatDate, excerptWords, validateEmail, etc. |
+| `@stnd/log` | Scoped structured logging (server + client) |
+| `@stnd/design` | CSS framework: golden ratio, Swiss grid, OKLCH color system, typographic scale |
+| `@stnd/fonts` | Self-hosted typeface plugins (Inter, Kalice, IBM Plex Mono, etc.) |
+| `@stnd/themes` | Temperaments: humanist, technical, editorial, academic, gallery, international |
+
+#### CORE Layer (infrastructure — imports SHARED only)
+
+| Package | What it does |
+|:--------|:-------------|
+| `@stnd/core` | `StandardRoot`, `StandardModel`, auth (JWT/sessions), CORS, errors, i18n |
+| `@stnd/folio` | Plugin loader, virtual module generators, Hook component, content collections |
+| `@stnd/astro` | **THE ORCHESTRATOR** — bootstraps plugins, Vite aliases, virtual modules, middleware |
+
+#### FEATURE Layer (capabilities — imports CORE + SHARED, never each other)
+
+| Package | What it does |
+|:--------|:-------------|
+| `@stnd/press` | Markdown → HTML, typography transforms, document conversion (DOCX/PDF) |
+| `@stnd/client` | Browser utilities: keyboard, gestures, clipboard, stores, e-ink detection |
+| `@stnd/launcher` | Universal command palette engine (Svelte 5) |
+| `@stnd/compo` | Shared Astro/Svelte components (Logo, Menu, Toast, Dropdown, etc.) |
+| `@stnd/layout` | Base layouts: Base.astro, Meta.astro, Encrypted.astro |
+| `@stnd/cloudflare` | Cloudflare integration (image optimization, deployment) |
+| `@stnd/ai` | AI integration (OpenRouter) |
+| `@stnd/lab` | Dev tool: live CSS token inspector |
+
+#### Import Hierarchy (Strict — violate this and we will find you)
+
+```
+SHARED  → imports nothing
+CORE    → imports SHARED only
+FEATURE → imports CORE + SHARED
+          NEVER imports other FEATURE packages
+```
+
+---
+
+## 🌿 How Apps Work
+
+Both `stnd.gd` and `ade` follow the same pattern:
+
+### File Structure
+
+```
+apps/my-app/
+├── astro.config.mjs          # Imports @stnd/astro with folio config
+├── wrangler.toml              # Cloudflare bindings (D1, R2, KV, etc.)
+├── folio/                     # ALL application code lives here (@folio/ alias)
+│   ├── spine/                 # 🦴 The Spine — foundation folio (the binding)
+│   │   ├── index.folio.js    # Spine manifest (middleware, actions, aliases)
+│   │   ├── models/            # Domain models (Root, Visitor, Author, Note, Garden)
+│   │   │   ├── Root.ts        # Request context — extends StandardRoot
+│   │   │   ├── middleware.ts  # Asset skip + Root initialization (order: -100)
+│   │   │   ├── actions.ts     # Astro server actions
+│   │   │   └── ...            # Visitor, Author, Note, Garden, etc.
+│   │   ├── layouts/           # App layouts (Base, Forest views, Header, Footer)
+│   │   ├── components/        # App-wide components (Logo, etc.)
+│   │   └── client/            # Client-side boot and URL utilities
+│   ├── feature-a/             # Feature folio (vertical slice)
+│   ├── feature-b/             # Another feature folio
+│   └── launcher/              # Launcher folio (command palette)
+├── src/                       # MINIMAL — only Astro-mandated files
+│   ├── content.config.ts      # Content collections (required by Astro)
+│   ├── env.d.ts               # TypeScript declarations (required by Astro)
+│   └── [tests, scripts, migrations — dev artifacts only]
+├── content/                   # Static content files (markdown, MDX)
+└── public/                    # Static assets (images, fonts, favicon)
+```
+
+> **The Spine:** Every app has one foundation folio called `spine/`. It contains the domain models, core layouts, and client boot — the binding that holds every other folio together. Feature folios import from the spine; the spine never imports from features. This is enforced by `dependency-cruiser`.
+
+### The Folio Manifest
+
 ```javascript
-import { 
-  slugify, getExcerpt, formatDate, 
-  timeAgo, getReadingTime, extractImageUrls 
-} from '@stnd/astro/utils'
-```
-
-**Bidirectional Backlinks**:
-- Wiki-style `[[linking]]`
-- Automatic graph generation
-- Mycelium network for discovery
-
-**Spore Architecture**:
-- Modular, auto-discovering plugins
-- Routes, styles, fonts, scripts in one place
-- True feature isolation
-
-**Grid & Design System**:
-- 12-column Swiss grid
-- Golden ratio (φ = 1.618) proportions
-- Automatic light/dark theming
-- 15KB CSS + 2KB JS (gzipped)
-
-**📖 Full documentation**: [apps/standard/README.md](apps/standard/README.md)
-
----
-
-## 🎯 Our Manifesto
-
-We believe:
-
-1. **Speed is Respect** - The web makes sharing text too hard. Open Google Docs, format, set sharing, copy link, explain permissions. We say: paste, click, done. 10 seconds from thought to beautiful URL.
-
-2. **Beauty is Default** - 500 years of typographic refinement (Gutenberg's baseline grid, Aldus Manutius's proportions, Josef Müller-Brockmann's Swiss precision) applied automatically via Standard Framework. Your mom's recipe looks like a cookbook. Your brother's snowmobile fix looks like a manual.
-
-3. **Friction is the Enemy** - No account required to start. No configuration. No "set up your blog." Just paste and share. Like Pastebin, but your content looks professional.
-
-4. **Progressive Enhancement** - Start anonymous (7 days, free). Love it? Create account (10 notes, permanent, free). Need more? Upgrade ($4/month, unlimited). Natural progression, no pressure.
-
-5. **Sustainability is Architecture** - Cloudflare edge delivery, zero servers, minimal payloads (Standard Framework: 15KB CSS + 2KB JS). 10,000 users cost <$200/month. Efficiency isn't just ethics—it's how we stay free forever.
-
-6. **Discovery is Bonus** - Backlinks (powered by Standard's wiki-linking) connect related notes. The "mycelium" network emerges naturally. But you don't need this—the utility works alone. Like how Pastebin has "trending" but you don't need it.
-
-### The Vision
-
-Standard Garden is the **fastest way to share anything online**:
-- **For families**: Mom pastes recipes, brother documents repairs, girlfriend shares poems
-- **For hobbyists**: Mechanics, knitters, gardeners, cooks documenting what they learned
-- **For researchers**: Students, teachers, amateur scientists sharing findings
-- **For creators**: Writers, poets, developers needing quick beautiful output
-
-We're not a "digital garden platform." We're not competing with Notion or Obsidian Publish.
-
-**We're competing with Google Docs and Pastebin. And we're prettier than both.**
-
-This isn't a startup. It's a **utility that pays for itself**—like WeTransfer, but for thoughts.
-
----
-
-## 🏗️ Architecture Overview
-
-Standard Garden is a **monorepo** with three main applications:
-
-```
-Standard-Garden/
-├── apps/
-│   ├── standard/     # The framework itself (15KB CSS + 2KB JS)
-│   │   ├── astro/    # Astro integration + plugins
-│   │   ├── core/     # Logger, i18n, auth utilities
-│   │   ├── framework/# CSS/JS source files
-│   │   └── lib/      # Compiled assets
-│   │
-│   ├── web/          # Main frontend (Astro + Svelte 5)
-│   │   ├── src/
-│   │   │   ├── garden/     # Domain logic (powered by Standard utils)
-│   │   │   ├── shed/       # Tools (uses Standard logger, i18n)
-│   │   │   ├── press/      # Typography (uses Standard engine)
-│   │   │   ├── atelier/    # Editor (uses Standard markdown)
-│   │   │   ├── landscape/  # UI (uses Standard components)
-│   │   │   ├── compass/    # Navigation (uses Standard utils)
-│   │   │   └── spores/     # Plugins (Standard spore architecture)
-│   │   └── functions/      # Cloudflare Pages Functions
-│   │
-│   ├── api/          # Standalone Cloudflare Worker (optional)
-│   └── obsidian/     # Obsidian plugin for seamless publishing
-│
-├── packages/
-│   └── cli/          # Command-line tool for power users
-│
-└── scripts/          # Development and database management tools
-```
-
-### The Semantic Architecture (Physical Metaphors)
-
-We have abandoned abstract programmer naming ("utils", "components", "services") for **Semantic Physical Metaphors**. The codebase mimics the structure of a real workshop and garden.
-
-| Directory | Metaphor | Responsibility | Standard Features Used |
-| :--- | :--- | :--- | :--- |
-| **`src/garden/`** | **The Domain** | Business logic, Entities, Rules | Standard utils (slugify, excerpt, timeAgo) |
-| **`src/client/`** | **The Interface** | Client-side OS, Browser interactions, UI utilities | Standard client utilities, State management |
-| **`src/shed/`** | **The Tools** | Pure utilities (server/client agnostic) | Standard logger, i18n |
-| **`src/press/`** | **The Printer** | Typography engine | Standard typography, rehype/remark plugins |
-| **`src/atelier/`** | **The Workshop** | Editor & Creation tools | Standard markdown, backlinks |
-| **`src/landscape/`** | **The Terrain** | UI System, Layouts, Components | Standard layouts, components, grid |
-| **`src/compass/`** | **Navigation** | The Compass, Command Palette, Routing | Standard utils, permalink generation |
-| **`src/spores/`** | **Growth** | Plugins, Extensions | Standard spore architecture |
-
----
-
-## 👥 Who Actually Uses This
-
-### The Real Users (Not Theory, Reality)
-
-**We're NOT building for**:
-- ❌ "Digital gardeners" (too niche)
-- ❌ "Knowledge workers" (they have Notion)
-- ❌ "Content creators" (they want audience/SEO)
-- ❌ "Everyone" (unrealistic)
-
-**We're building for people who need to share text RIGHT NOW**:
-
-### **Persona 1: The Quick Sharer** (Primary audience - millions)
-
-**Who**: Anyone with something to say immediately.
-**Use cases**: Recipes, repair logs, poems, thoughts.
-**Why us**: Faster than Docs, prettier than Pastebin (thanks to Standard), no ads.
-
-### **Persona 2: The Hobbyist Documenter** (Secondary - hundreds of thousands)
-
-**Who**: Mechanics, knitters, gardeners, cooks.
-**Use cases**: "How I fixed the 1967 Ski-Doo carburetor".
-**Why us**: Professional look (Standard's typography), permanent link, no blog setup.
-
-### **Persona 3: The Researcher/Teacher** (Tertiary - tens of thousands)
-
-**Who**: Students, teachers, hobbyist researchers.
-**Use cases**: Study guides, assignment instructions, local history.
-**Why us**: Academic typography (Standard's 5 locales) = credibility.
-
-### **Persona 4: The Obsidian Power User** (Niche but pays - thousands)
-
-**Who**: People who already live in Obsidian.
-**Use cases**: Publishing select notes, building personal brand.
-**Why us**: Cheaper than Obsidian Publish ($4 vs $8), prettier defaults (Standard Framework), better backlinks.
-
----
-
-## 💰 Revenue Model Reality Check
-
-### **The Math**:
-
-- **Free Tier (Anonymous)**: Unlimited pastes (7-day lifespan). Cost: Minimal.
-- **Free Tier (Account)**: 10 notes, permanent. Cost: ~$0.005/user/month.
-- **Paid Tier ($4/month)**: Unlimited notes, private notes, custom domain.
-
-### **Realistic Projections**:
-
-**Year 1**: 100K pastes, 10K accounts, 1K paid = $4,000/month
-**Infrastructure cost**: ~$200/month at 10K users (Cloudflare + Standard Framework efficiency)
-**Net at Year 1**: $3,800/month = $45,600/year
-
-**This is viable.** Not a unicorn, but a sustainable side income that could become your salary.
-
----
-
-## 📂 Key Files & Directories
-
-### 🌿 `src/garden/` (The Domain Core)
-**"The Garden is the place. The Note is the flower. The Mycelium is the network."**
-
-- **`Garden.ts`**: The context entry point. Uses Standard's logger and utils.
-- **`Note.ts`**: A single content item. Uses Standard's slugify, excerpt, timeAgo.
-- **`Mycelium.ts`**: The network query engine. Powered by Standard's backlinks.
-- **`Visitor.ts`**: The actor (User/Guest). Handles permissions.
-- **`Gardener.ts`**: The owner/admin logic.
-
-**Core Pattern**:
-```typescript
-// 1. Create Root (Context)
-const root = await Root.create(context);
-const garden = root.garden;
-
-// 2. Harvest a single flower (Note)
-const note = await garden.harvest("slug");
-
-// 3. Query the network (Mycelium - uses Standard backlinks)
-const notes = await garden.mycelium.search("typography");
-```
-
-### 🌐 `src/client/` (The Client-Side OS)
-**"Where the browser comes alive."**
-
-The client directory contains all browser-specific code and interactions:
-
-- **`boot.js`**: System initialization orchestrator (auth, theme, keyboard, Compass)
-- **`auth.js`**: Client-side auth state hydration
-- **`keyboard.js`**: Global keyboard shortcuts and commands
-- **`gestures.js`**: Touch gestures (swipe back, double-click)
-- **`router.js`**: URL parameter handling and routing actions
-- **`backpack.js`**: Lightweight analytics and global listeners
-- **`store.js`**: Nanostores for client-side state management
-- **`toast.js`**: Toast notification system
-- **`ui-utils.js`**: Client UI helpers (redirect, gate controls)
-- **`continuity.js`**: Scroll position restoration
-- **`index.js`**: Public exports for the client OS
-
-### 🏚️ `src/shed/` (The Pure Utilities)
-**"A well-organized shed makes for a happy gardener."**
-
-The shed now contains only pure, framework-agnostic utilities:
-
-- **`routing.js`**: URL parsing and construction (works server-side and client-side)
-- **`document-converter.js`**: File format conversion utilities
-- **`tools.js`**: General helpers (re-exports from Standard utils)
-- **`i18n/`**: Internationalization utilities
-
-### 🖨️ `src/press/` (The Typography Engine)
-**"A printing press for the web."**
-
-- **`engine.js`**: Wraps Standard's markdown rendering pipeline.
-- **`content.js`**: Content analysis using Standard's getReadingTime, getExcerpt.
-- **`headings.js`**: TOC extraction.
-- **`theme/`**: The Six Standards (built on Standard Framework design tokens).
-
-### 🎨 `src/atelier/` (The Workshop)
-**"Where the work gets done."**
-
-- **`Writer.astro`**: Server-side wrapper.
-- **`standard-editor.ts`**: Editor logic with Standard utilities.
-
-### 🏔️ `src/landscape/` (The UI System)
-**"The physical environment."**
-
-- **`Canopy.astro`**: Header / Top navigation (uses Standard components).
-- **`Earth.astro`**: Footer / Base.
-- **`Forest/`**: Collection displays (uses Standard grid).
-- **`Sky.astro`**: Meta tags (uses Standard Meta component).
-- **`stones/`**: Atomic UI components (built with Standard design tokens).
-
-### 🧭 `src/compass/` (The Compass)
-**"Finding your way."**
-
-- **`Compass.svelte`**: Command Palette UI (`Cmd+K`).
-- **`CompassModel.ts`**: Consolidated logic (state, utilities, directives).
-- **`modules/`**: Pluggable commands.
-- **`views/`**: Complex UI views (login, settings, etc.).
-
-### 🍄 `src/spores/` (The Plugins)
-**"Growth and extension."**
-
-Uses **Standard's Spore Architecture**:
-```typescript
-// Each spore is auto-discovered
+// folio/my-feature/index.folio.js — every folio has one
 export default {
-  id: "feature-name",
-  roots: {
-    routes: [...],
-    styles: [...],
-    fonts: [...]
+  id: "my-feature",
+  name: "My Feature",
+  description: "What this folio does",
+
+  // Routes (Astro pages)
+  routes: [
+    { path: "/feature", entrypoint: "./routes/index.astro" },
+    { path: "/feature/[slug]", entrypoint: "./routes/[slug].astro" },
+  ],
+
+  // Middleware (order < 0 = runs first, 0+ = runs after)
+  middleware: [
+    { entrypoint: "./middleware.ts", order: -100 },
+  ],
+
+  // Styles
+  styles: ["./styles/feature.scss"],
+
+  // Actions (Astro server actions)
+  actions: "./actions.ts",
+
+  // Vite aliases
+  aliases: { "@my-feature": "." },
+
+  // Dependencies (other folios this one needs)
+  dependencies: ["spine"],
+};
+```
+
+### The Litmus Test
+
+**"If I delete this folio folder, does the site crash?"**
+- **YES** → It belongs in the **spine**. Be careful.
+- **NO** → It's a **feature folio**. It should be removable without breaking anything else.
+
+### Import Rules Within `folio/`
+
+```
+spine/         → imports @stnd/* packages only (never feature folios)
+feature-a/     → imports spine/ and @stnd/* packages
+feature-b/     → imports spine/ and @stnd/* packages
+feature-a/ ✗   → NEVER imports feature-b/ (no cross-folio imports)
+```
+
+All cross-folio imports use the `@folio/` alias:
+```javascript
+import { Note } from '@folio/spine/models/Note';
+import Author from '@folio/spine/models/Author';
+import Base from '@folio/spine/layouts/Base.astro';
+import { getCurrentSlug } from '@folio/spine/client/urls';
+```
+
+---
+
+## ⚙️ The Request Lifecycle
+
+```
+HTTP Request hits Cloudflare Edge
+  │
+  ├─ Plugin middleware runs (ordered by priority)
+  │   ├─ Asset skip (static files bypass Root — performance)
+  │   └─ Root.enter(context)
+  │       ├─ Resolves env (cloudflare:workers or runtime fallback)
+  │       ├─ Extracts DB, Bucket, KV bindings
+  │       ├─ Hydrates Visitor/User from JWT session cookie
+  │       ├─ Resolves Garden context (commons vs personal)
+  │       └─ Attaches to context.locals.root
+  │
+  ├─ Astro page / API endpoint renders
+  │   └─ Accesses context.locals.root for everything
+  │
+  └─ Response returned
+```
+
+### StandardRoot → App Root
+
+Each app extends `StandardRoot` from `@stnd/core`:
+
+```typescript
+// StandardRoot (packages/core) provides: env, db, kv, url, ctx, waitUntil()
+// App Root adds: domain-specific models and services
+
+class Root extends StandardRoot {
+  declare public visitor: Visitor;   // App-specific user model
+  public garden!: Garden;            // App-specific domain context
+
+  static async enter(context: APIContext): Promise<Root> {
+    const root = await super.enter(context) as Root;
+
+    // Guard: fail loud if bindings are missing
+    if (!root.env || !root.db) {
+      throw new Error("Runtime environment not available");
+    }
+
+    // Wire app-specific services
+    root.bucket = root.env.GARDEN_BUCKET;
+    root.visitor = await Visitor.fromUrl(root, context);
+    root.garden = await Garden.resolve(root);
+
+    return root;
   }
 }
 ```
 
-- **`core-markdown`**: Base markdown (Standard plugins).
-- **`typography`**: Advanced rules (Standard typography engine).
-- **`visual-mermaid`**: Diagram support.
+### StandardModel (Caching)
+
+```typescript
+// Any domain model can extend StandardModel for automatic KV caching
+class Note extends StandardModel<NoteData, Root> {
+  static async load(root: Root, slug: string) {
+    return this.withCache(root, `note:${slug}`, async () => {
+      return await root.db.prepare("SELECT * FROM notes WHERE slug = ?")
+        .bind(slug).first();
+    }, 300); // 5 min TTL
+  }
+}
+```
 
 ---
 
-## 🎨 Design Principles & The Visual Language
+## 📂 Standard Garden (`apps/stnd.gd/`) — Detail
 
-### **1. Beauty by Default (The Six Standards)**
-We do not ask users to design. We apply 500 years of typographic refinement automatically **via Standard Framework**.
+### What It Is
 
-The **Press** engine (powered by Standard) analyzes content and applies one of six Temperaments:
+Pastebin for prose. The fastest way from thought to beautiful URL.
 
-1. **The Construct (International)** - Swiss minimalism (uses Standard's Inter variable font)
-2. **The Blueprint (Technical)** - Monospace, graph paper (Standard's IBM Plex Mono)
-3. **The Letter (Humanist)** - Warm, serif (Standard's Instrument Serif)
-4. **The Chronicle (Editorial)** - Newspaper authority (Standard's Newsreader)
-5. **The Treatise (Academic)** - Sidenotes, aged paper
-6. **The Exhibit (Gallery)** - Minimalist
+- Anonymous users paste text → get a `/a/nano_id` URL (expires in 7 days)
+- Free accounts → 10 permanent notes at `/@username/slug`
+- Paid accounts ($4/month) → unlimited notes, private notes, custom domain
 
-All built on **Standard Framework's design tokens**:
-```css
-/* Standard provides the foundation */
---ratio: 1.618;                    /* Golden ratio */
---scale-0: 1rem;                   /* Base unit */
---line-width: 60rem;               /* Optimal reading width */
-```
+### Domain Models (`@folio/spine/models/`)
 
-### **2. Standard Framework Tokens**
-We use Standard Framework's official CSS tokens:
+| Model | Purpose |
+|:------|:--------|
+| `Root` | Request context — extends StandardRoot, owns Visitor + Garden |
+| `Visitor` | The person making the request (authenticated or anonymous) |
+| `Garden` | Content space — commons (standard.garden) or personal (subdomain/custom domain) |
+| `Author` | The owner of content — identity, settings, custom CSS, custom domain |
+| `Note` | A piece of content — extends StandardModel for caching |
+| `ThemeResolver` | Resolves which Temperament to apply based on frontmatter + author defaults |
+| `Mycelium` | Discovery network — backlinks, semantic search, related notes |
 
-```css
---color-background: ...;      /* Page background (Standard token) */
---color-foreground: ...;      /* Text color (Standard token) */
---color-accent: ...;          /* Primary action color (Standard token) */
---color-muted: ...;           /* Metadata/secondary text (Standard token) */
---color-border: ...;          /* Borders and dividers (Standard token) */
-```
+### Key Folios
 
-### **3. Standard's Typography Magic**
-Standard Framework handles:
-- Smart quotes with locale awareness (5 languages)
-- Proper dashes and punctuation
-- Orphan/widow prevention
-- Fractions and symbols
-- Number formatting
-- All automatic, all beautiful
+| Folio | What it does |
+|:------|:-------------|
+| `spine` 🦴 | **Foundation** — domain models (Root, Visitor, Author, Note, Garden), layouts (Base, Forest, Header, Footer), client boot, stones (shared UI). Middleware at order -100. |
+| `pages` | Static pages and dynamic note rendering |
+| `api` | REST API endpoints |
+| `writer` | Note editor (CodeMirror-based) |
+| `launcher` | Command palette actions and views |
+| `design` | Garden-specific CSS overrides |
+| `graft` | Obsidian plugin sync / import |
+| `cdn` | Image and asset delivery |
+| `upload-system` | File upload handling |
+| `user-feed` | RSS and feed generation |
+| `press-math/mermaid/p5` | Content extension folios |
 
-### **4. Speed First**
-Every design decision optimizes for "paste → beautiful link" speed. Standard Framework's 15KB CSS + 2KB JS keeps it fast.
+### Middleware Flow
+
+The spine registers middleware at order -100 (runs first):
+
+1. **Asset check** — Static files (.css, .js, .png, etc.) skip Root initialization
+2. **Root.enter()** — Creates the full request context (env → db → Visitor → Garden)
+3. **Attach** — `context.locals.root` available to all downstream code
+4. **Fail loud** — If Root fails, returns 503 immediately
 
 ---
 
-## 🛠️ Standard Framework Integration
+## 📂 L'art d'enseigner (`apps/ade/`) — Detail
 
-### Available Utilities (80+)
+### What It Is
+
+A website for Francis and his wife's homeschooling enterprise. Orthopédagogie + parent empowerment.
+
+### Domain Models (`@folio/spine/models/`)
+
+| Model | Purpose |
+|:------|:--------|
+| `Root` | Request context (env, db, user) — does NOT extend StandardRoot yet (migration planned) |
+| `User` | Authenticated user with access_rights for formations, magic link auth |
+
+### Key Folios
+
+| Folio | What it does |
+|:------|:-------------|
+| `spine` 🦴 | **Foundation** — Middleware, Root, User, layouts (Header/Footer/Base), components (Card, CTA), styles, home route |
+| `chronique` | Blog-style articles |
+| `services` | Service pages |
+| `formation` | E-learning courses (early stage) |
+| `langagier` | Language-specific formation |
+| `faqs` | FAQ sections |
+| `testimonials` | Client testimonials |
+| `stripe` | Payment integration |
+| `launcher` | Command palette |
+| `video_player` | Video player component |
+| `ambiant` | Ambient/mood features |
+
+### Auth Flow
+
+ADE uses magic links (email-based):
+1. User enters email → OTP code + magic link sent via Resend
+2. Magic link → one-click login (JWT session cookie)
+3. OTP code → manual entry fallback
+4. Session stored in `ade_session` cookie (30-day expiry)
+5. `User.fromRequest()` resolves user from session on every request
+
+---
+
+## 🎨 Design Philosophy
+
+### The Three Pillars
+
+1. **Respect for the Author** — Professional typography applied automatically. Swiss Grid. Golden Ratio. Your mom's recipe looks like a cookbook.
+2. **Respect for the User** — Don't waste their time. Speed is respect. 10 seconds from thought to URL.
+3. **Respect for the World** — Efficient code on the edge is ecological stewardship. 10,000 users for <$200/month.
+
+### The Vocabulary
+
+We use physical metaphors, not abstract programmer terms:
+
+| Programmer Term | Standard Term | Why |
+|:----------------|:-------------|:----|
+| Background color | **Paper** (`--color-background`) | The surface where thoughts rest |
+| Text color | **Ink** (`--color-foreground`) | The permanent mark of content |
+| Accent color | **Signal** (`--color-accent`) | Where attention flows |
+| Border | **Rule** (`--color-border`) | Structural division |
+| Theme | **Temperament** | The DNA of content |
+| `/temp/` URLs | **`/a/`** | Annual / Anonymous / Aisle |
+| User profile | **`/@username`** | Identity first |
+
+### The Six Temperaments
+
+1. **International** — Swiss minimalism (Helvetica/Inter)
+2. **Technical** — Graph paper, monospace, safety orange (IBM Plex Mono)
+3. **Humanist** — Warm serifs, cream paper (Garamond/Jenson)
+4. **Editorial** — Newspaper authority, drop caps (Source Serif)
+5. **Academic** — Scholarly, sidenotes, journal-style
+6. **Gallery** — Invisible UI, museum-style
+
+Users don't choose themes. We apply the right typography automatically. They can override via frontmatter (`theme: technical`), but the default is always beautiful.
+
+### OKLCH Color System
+
+One seed color generates the entire harmonious palette:
+
+```css
+--color-accent: #d65d0e;  /* User picks Safety Orange */
+
+/* We extract the DNA and rotate hues */
+--pigment-red:    oklch(var(--safe-l) var(--safe-c) 25);
+--pigment-yellow: oklch(var(--safe-l) var(--safe-c) 85);
+--pigment-green:  oklch(var(--safe-l) var(--safe-c) 145);
+--pigment-blue:   oklch(var(--safe-l) var(--safe-c) 240);
+--pigment-purple: oklch(var(--safe-l) var(--safe-c) 300);
+```
+
+Pastel stays pastel. Neon stays neon. Military stays military.
+
+---
+
+## 🔧 Common Patterns
+
+### API Response Format
 
 ```javascript
-import { 
-  // Text processing
-  slugify, sanitizeSlugForFilename, generateShortId,
-  
-  // Content extraction
-  getExcerpt, firstParagraph, excerptWords,
-  extractFirstImage, extractImageUrls,
-  
-  // HTML manipulation
-  removeTags, filterTags, keepParagraphsWithImages,
-  
-  // Date & time
-  formatDate, getYear, timeAgo,
-  
-  // Analytics
-  getReadingTime, numberOfWords,
-  
-  // Validation
-  validateEmail, isNanoId, isExternal,
-  
-  // Data
-  deepMerge, splitText, filterData
-} from '@stnd/astro/utils'
+// Success
+{ success: true, data: {...}, message: "Optional" }
+
+// Error
+{ success: false, error: "User-friendly message", details: "Technical details" }
 ```
 
-### Available Components
-
-```astro
----
-import Menu from '@stnd/astro/components/Menu'
-import Backlinks from '@stnd/astro/components/Backlinks'
-import ReadingTime from '@stnd/astro/components/ReadingTime'
-import Base from '@stnd/astro/layouts/Base'
-import Meta from '@stnd/astro/layouts/Meta'
----
-```
-
-### Remark/Rehype Plugins
-
-Automatically configured by Standard integration:
-- `remarkBacklinks` - Wiki-style `[[linking]]`
-- `remarkTags` - Wrap `#hashtags`
-- `remarkObsidianLinks` - Obsidian-style links
-- `remarkEscapeCode` - Protect fragile code blocks
-- `rehypeTypography` - Classical typography rules (5 locales)
-
-### Logger System
+### Database Queries (Always Prepared)
 
 ```javascript
-import logger from '@stnd/astro/logger'
-const log = logger({ scope: 'Garden', verbose: true })
-
-log.info('Planting new note', { slug })
-log.success('Note planted successfully')
-log.warn('Missing frontmatter field')
-log.error('Failed to save', error)
-log.debug('Raw data:', data)  // Only if verbose: true
+const note = await db
+  .prepare("SELECT * FROM notes WHERE slug = ? AND owner_id = ?")
+  .bind(slug, userId)
+  .first();
 ```
 
-**📖 Full API**: [apps/standard/README.md](apps/standard/README.md)
+### Logging
+
+```javascript
+import Log from "@stnd/log";
+const log = Log({ scope: "FeatureName" });
+
+log.info("Operation started", { userId, noteId });
+log.warn("Something unexpected", { context });
+log.error("Failed to process", { error, stack: error.stack });
+```
+
+### Error Handling in API Endpoints
+
+```javascript
+import { withErrorHandling, Errors } from "@stnd/core/errors";
+
+export const POST = withErrorHandling(async ({ request, locals }) => {
+  const root = locals.root;
+  if (!root.visitor || root.visitor.raw.isAnonymous) {
+    throw Errors.authRequired();
+  }
+  // ... your logic
+  return new Response(JSON.stringify({ success: true, data }));
+});
+```
+
+### Auth Utilities
+
+```javascript
+import { signJWT, verifyJWT, getSession, createSession } from "@stnd/core/auth";
+
+const token = await signJWT({ id: user.id, email: user.email }, secret);
+const session = await getSession(request, secret, "my-session");
+```
+
+### Svelte 5 (Runes Only)
+
+```svelte
+<script>
+  let count = $state(0);
+  let doubled = $derived(count * 2);
+
+  $effect(() => {
+    console.log(`Count is now ${count}`);
+  });
+</script>
+```
+
+No old Svelte 3/4 patterns. No `$:` reactive statements. Runes only.
 
 ---
 
-## 📝 Documentation Philosophy
+## 🛠️ Development
 
-**Standard Garden documents itself through its own system.**
-
-### The Living Garden Approach
-
-1. **Document in the Dev Database** - Use `manage-notes.mjs` to create notes.
-2. **Write for Humans** - Use "we", be conversational.
-3. **Link Everything** - Reference related notes (powered by Standard backlinks).
-4. **Code Examples** - Show real implementation.
-
-### Note Writing Template
+### Key Commands
 
 ```bash
-node scripts/manage-notes.mjs create "Feature/Fix Title" "
-We implemented [feature] using Standard Framework's [utility].
+# Standard Garden
+cd apps/stnd.gd
+pnpm dev          # Dev server on port 8089
+pnpm build        # Production build
+pnpm db:reset:local  # Reset local D1 database
 
-## Context
-[Why this was needed]
+# L'art d'enseigner
+cd apps/ade
+pnpm dev          # Dev server on port 8083
+pnpm build        # Production build
 
-## Implementation
-[Technical details - mention Standard features used]
+# Run tests (stnd.gd)
+cd apps/stnd.gd
+pnpm test:unit    # Vitest
+pnpm test:e2e     # Playwright
+```
 
-### Key Files Modified
-- \`src/garden/Note.ts\` (uses Standard's slugify, excerpt)
-- \`src/press/engine.js\` (wraps Standard's typography)
+### Environment Variables
 
-## Code Examples
-\`\`\`javascript
-import { slugify, getExcerpt } from '@stnd/astro/utils'
-// Show actual implementation
-\`\`\`
+Each app has its own `.env`:
 
-## Standard Framework Reference
-- [Typography Engine](../../apps/standard/README.md#typography-engine)
-- [Utility Functions](../../apps/standard/README.md#utilities)
-" public
+```bash
+JWT_SECRET=dev-secret-key-change-me
+PUBLIC_API_URL=/api
+# Cloudflare bindings are auto-configured by Wrangler
+```
+
+### Wrangler Bindings
+
+Access via `locals.runtime.env` or `import("cloudflare:workers")`:
+
+```javascript
+const db = env.DB;              // D1 database
+const bucket = env.GARDEN_BUCKET;  // R2 storage
+const kv = env.GARDEN_KV;         // KV store
+const ai = env.AI;                 // Cloudflare AI
+const vectorize = env.VECTORIZE;   // Vectorize index
 ```
 
 ---
 
-## 🎯 Your Role as AI Collaborator
+## 📝 Documentation Habits
 
-### Primary Responsibilities
-
-1. **Respect the Metaphors**: Do not create a `utils` folder. Put it in the `shed`. Do not call it a `Repository`, call it `Mycelium` or `Garden`.
-
-2. **Use Standard Framework**: Before writing custom utilities, check if Standard provides it. Import from `@stnd/astro/utils` first.
-
-3. **Write Svelte 5 Runes**: Use `$state`, `$derived`, `$effect`. No legacy Svelte.
-
-4. **Document "Why"**: Explain your reasoning in comments and commit messages. Mention which Standard features you used.
-
-5. **Vertical Slice**: Keep related code together. If it's a plugin, use Standard's spore architecture.
-
----
-
-## 🔍 Common Patterns & Conventions
-
-### API Endpoint Pattern (The Garden Way)
+### Comment the "Why", Not the "What"
 
 ```javascript
-// apps/web/src/pages/api/notes/[slug].js
-import Root from '../../../garden/Root';
-import { slugify, getExcerpt } from '@stnd/astro/utils';
-import logger from '@stnd/astro/logger';
+// ❌ Bad
+// Set the user ID
+userId = 123;
 
-const log = logger({ scope: 'API' });
-
-export async function GET(context) {
-  // 1. Create Root
-  const root = await Root.create(context);
-  const { garden, visitor } = root;
-  const { slug } = context.params;
-  
-  // 2. Harvest the Note (uses Standard slugify internally)
-  const note = await garden.harvest(slug);
-  
-  if (!note) return new Response("Not found", { status: 404 });
-  
-  // 3. Check Permissions
-  if (!visitor.canView(note).allowed) {
-    return new Response("Forbidden", { status: 403 });
-  }
-  
-  // 4. Process with Standard utilities
-  const excerpt = getExcerpt(note.content, { maxWords: 50 });
-  
-  // 5. Render (Standard's typography engine)
-  const { html } = await garden.render(note);
-  
-  log.success('Note rendered', { slug });
-  
-  return new Response(JSON.stringify({ note, excerpt, html }));
+// ✅ Good
+// Anonymous notes expire after 7 days to encourage account creation
+// while keeping storage costs sustainable (~$200/month for 10K users)
+if (!user) {
+  expiresAt = Date.now() + 7 * 24 * 60 * 60 * 1000;
 }
 ```
 
-### Using Standard Utilities
+### Use "We", Not "I"
 
-```typescript
-import { 
-  slugify, 
-  getExcerpt, 
-  formatDate,
-  timeAgo,
-  getReadingTime 
-} from '@stnd/astro/utils';
+This is collaborative. "We implemented..." not "I implemented..."
 
-// Process a note
-const slug = slugify(title);                          // "my-note"
-const excerpt = getExcerpt(content, { maxWords: 50 });
-const date = formatDate(createdAt, 'dot');            // "25.01.08"
-const ago = timeAgo(updatedAt);                       // "2h ago"
-const time = getReadingTime(content);                 // "5 minutes"
+### Commit Messages (Conventional)
+
 ```
-
-### Using Standard Components
-
-```astro
----
-import Base from '@stnd/astro/layouts/Base'
-import Backlinks from '@stnd/astro/components/Backlinks'
-import ReadingTime from '@stnd/astro/components/ReadingTime'
-
-const { content } = Astro.props;
----
-
-<Base>
-  <article class="prose">
-    <ReadingTime content={content} />
-    <slot />
-  </article>
-  <Backlinks />
-</Base>
+feat: add drag-and-drop image upload
+fix: resolve auth token expiration bug
+refactor: move middleware from src/ to plugin system
+docs: update AGENTS.md with current architecture
 ```
 
 ---
 
-## 💚 Closing Thoughts
+## 🧭 Decision Framework
 
-Standard Garden is not just a codebase—it's a **statement about what the web should be**.
+When facing a choice, ask:
 
-Every line of code you write is a vote for:
-- Beauty over expediency (via Standard Framework)
-- Simplicity over feature bloat
-- Sustainability over growth-at-all-costs (15KB CSS + 2KB JS!)
-- Craft over convenience
+1. **Does it add friction?** → Reject it
+2. **Does it waste time?** → Reject it
+3. **Does it waste resources?** → Reject it
+4. **Is it a tool or a trap?** → Tools let users leave. Traps keep them.
+5. **Does it belong in the framework or the app?** → If two apps need it, it's framework. If one app needs it, it's a folio.
 
-When you contribute, you're not just fixing bugs or adding features. You're building on the shoulders of giants:
-- **Johannes Gutenberg** (baseline grid, 1455)
-- **Aldus Manutius** (optimal line height, 1501)
-- **Josef Müller-Brockmann** (Swiss grid systems)
-- **Robert Bringhurst** (typographic wisdom)
-
-And bringing their principles to the modern web through **Standard Framework**.
-
-**Document generously. Code thoughtfully. Build beautifully. Use Standard wisely.**
-
-Welcome to the garden. Let's grow something worth keeping. 🌱
+When in doubt, choose simplicity. A well-made tool doesn't need to justify itself.
 
 ---
 
-## 🔗 Essential Links
+## 🔗 Essential Files
 
-- **[Standard Framework README](apps/standard/README.md)** - Complete API reference
-- **[Standard Website](https://standard.ffp.co)** - Live documentation
-- **[Standard GitHub](https://github.com/ZeFish/Standard)** - Source code
-- **[Web App README](apps/web/README.md)** - Standard Garden web app docs
-- **[ATLAS.md](ATLAS.md)** - Design philosophy
+### Monorepo Root
+- `AGENTS.md` — **You are here. The single source of truth for AI agents.**
+- `ATLAS.md` — The poetic framework (how the system *feels*)
+- `README.md` — Public-facing project overview
+- `packages/README.md` — Full Standard Framework documentation
+- `.dependency-cruiser.cjs` — Enforces folio boundary rules
+- `pnpm-workspace.yaml` — Workspace configuration
+
+### Standard Garden (`apps/stnd.gd/`)
+- `astro.config.mjs` — Framework + plugin configuration
+- `wrangler.toml` — Cloudflare bindings (D1, R2, Vectorize)
+- `folio/spine/index.folio.js` — Spine manifest (the foundation)
+- `folio/spine/models/Root.ts` — The domain root (extends StandardRoot)
+- `folio/spine/models/Visitor.ts` — User/session model
+- `folio/spine/models/middleware.ts` — Request lifecycle (asset skip + Root init)
+- `folio/spine/models/Note.ts` — Content model (extends StandardModel)
+- `folio/spine/models/Garden.ts` — Content space (commons vs personal)
+- `folio/spine/models/Author.ts` — Content owner (identity, settings, custom CSS)
+- `folio/spine/layouts/Base.astro` — Root HTML layout
+- `folio/spine/client/boot.js` — Client-side initialization
+- `folio/README.md` — Folio system documentation
+
+### L'art d'enseigner (`apps/ade/`)
+- `astro.config.js` — Framework + plugin configuration
+- `wrangler.toml` — Cloudflare bindings (D1, KV)
+- `folio/spine/index.folio.js` — Spine manifest (the foundation)
+- `folio/spine/models/Root.ts` — Domain root (does NOT extend StandardRoot yet)
+- `folio/spine/models/User.ts` — User model (magic link auth)
+- `folio/spine/middleware.ts` — Request lifecycle
+
+### Standard Framework (`packages/`)
+- `packages/astro/standard.js` — The orchestrator integration
+- `packages/core/src/StandardRoot.ts` — Base request context class
+- `packages/core/src/StandardModel.ts` — Abstract model with KV caching
+- `packages/core/src/auth.ts` — JWT + session management
+- `packages/core/src/errors.ts` — Error handling framework
+- `packages/folio/loader.js` — Folio discovery and loading
+- `packages/folio/virtual.js` — Virtual module generators
+- `packages/design/` — CSS framework source
 
 ---
 
-*Last Updated: 2025-01-24*  
-*Standard Framework Version: 0.18.68*
+## 🧭 Quick Reference: Where Things Live (Cheat Sheet)
+
+```
+Want to...                          → Look in...
+──────────────────────────────────────────────────────────────
+Change how a request is bootstrapped → folio/spine/models/Root.ts
+Change auth / session logic         → folio/spine/models/Visitor.ts
+Add a new domain model              → folio/spine/models/
+Change the base HTML layout         → folio/spine/layouts/Base.astro
+Add a new page route                → folio/<feature>/routes/
+Add a launcher command              → folio/launcher/actions/
+Add a writer toolbar extension      → folio/writer-toolbar/
+Change CSS framework tokens         → packages/design/
+Change markdown rendering           → packages/press/
+Change how folios are discovered    → packages/folio/loader.js
+Change Vite aliases / virtual mods  → packages/astro/standard.js
+Run boundary checks                 → npx depcruise --config ../../.dependency-cruiser.cjs folio/
+```
+
+---
+
+**Last Updated**: 2025-02-08
+**Maintained With**: Care, craft, and a healthy respect for typography
+
+*"A well-made tool doesn't apologize for its purpose. It simply serves it with quiet dignity."*

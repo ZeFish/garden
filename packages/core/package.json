@@ -1,24 +1,29 @@
 {
-    "name": "@stnd/core",
-    "version": "0.4.0",
-    "type": "module",
-    "main": "./src/index.ts",
-    "types": "./src/index.ts",
-    "exports": {
-        ".": "./src/index.ts"
-    },
-    "scripts": {
-        "test": "echo \"Error: no test specified\" && exit 1"
-    },
-    "dependencies": {
-        "@stnd/log": "workspace:*",
-        "@stnd/utils": "workspace:*"
-    },
-    "devDependencies": {
-        "astro": "^5.0.0",
-        "@types/node": "^20.0.0"
-    },
-    "publishConfig": {
-        "access": "public"
-    }
+  "name": "@stnd/core",
+  "version": "0.5.0",
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./auth": "./src/auth.ts",
+    "./cors": "./src/cors.ts",
+    "./errors": "./src/errors.ts",
+    "./i18n": "./src/i18n.ts",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "dependencies": {
+    "@stnd/log": "workspace:*",
+    "@stnd/utils": "workspace:*"
+  },
+  "devDependencies": {
+    "astro": ">=5.0.0",
+    "@types/node": "^20.0.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
 }

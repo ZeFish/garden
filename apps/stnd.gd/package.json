@@ -60,7 +60,7 @@
     "@stnd/launcher": "workspace:*",
     "@stnd/layout": "workspace:*",
     "@stnd/log": "workspace:*",
-    "@stnd/plugins": "workspace:*",
+    "@stnd/folio": "workspace:*",
     "@stnd/press": "workspace:*",
     "@stnd/themes": "workspace:*",
     "@stnd/utils": "workspace:*",

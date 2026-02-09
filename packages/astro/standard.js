@@ -9,7 +9,7 @@ import * as path from "path";
 import { createRequire } from "module";
 import Log from "@stnd/log";
 import { deepMerge } from "@stnd/utils";
-import { loadPlugins } from "@stnd/plugins/loader";
+import { loadPlugins } from "@stnd/folio/loader";
 import {
   generateConfigModule,
   generatePluginsModule,
@@ -20,7 +20,7 @@ import {
   generateActionsModule,
   generateHooksModule,
   generateContentModule,
-} from "@stnd/plugins/virtual";
+} from "@stnd/folio/virtual";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -80,13 +80,13 @@ export default function standard(options = {}) {
         }
 
         const baseOptions = {
-          pluginFolder: "plugins",
+          pluginFolder: "folio",
           pluginLoad: [
-            "@stnd/plugins/design",
-            "@stnd/plugins/robots",
-            "@stnd/plugins/headers",
-            "@stnd/plugins/manifest",
-            "@stnd/plugins/sitemap",
+            "@stnd/folio/design",
+            "@stnd/folio/robots",
+            "@stnd/folio/headers",
+            "@stnd/folio/manifest",
+            "@stnd/folio/sitemap",
             "@stnd/fonts/inter",
           ],
         };
@@ -159,7 +159,7 @@ export default function standard(options = {}) {
           "compo",
           "layout",
           "md",
-          "plugins",
+          "folio",
           "client",
           "cloudflare",
           "ai",
@@ -176,7 +176,9 @@ export default function standard(options = {}) {
           } catch (e) {
             // Fallback for monorepo development: assume packages/pkg exists
             const fallbackPath = path.resolve(__dirname, `../${pkg}`);
-            log.warn(`Package ${pkgName} not resolved via node, using fallback: ${fallbackPath}`);
+            log.debug(
+              `Package ${pkgName} resolved via monorepo fallback: ${fallbackPath}`,
+            );
             acc[pkgName] = fallbackPath;
             acc[`${pkgName}/`] = path.join(fallbackPath, "/");
           }
@@ -184,6 +186,17 @@ export default function standard(options = {}) {
         }, {});
 
         Object.assign(aliases, aliasExtensions || {});
+
+        // @folio — canonical alias for the app's vertical slice folder
+        // Every @stnd/astro app gets this for free. No configuration needed.
+        if (finalConfig.pluginFolder) {
+          const folioRoot = path.resolve(
+            fileURLToPath(config.root),
+            finalConfig.pluginFolder,
+          );
+          aliases["@folio"] = folioRoot;
+          aliases["@folio/"] = folioRoot + "/";
+        }
 
         // Fix for @iconify/svelte/dist/functions resolution in monorepo
         try {
@@ -202,8 +215,42 @@ export default function standard(options = {}) {
           // Ignore if not found
         }
 
+        // 5. Virtual Modules — must be registered via updateConfig so the
+        // plugin lands in the actual merged Vite config, not a stale reference.
+        const virtualModulePlugin = {
+          name: "vite-plugin-stnd",
+          resolveId(id) {
+            if (id.startsWith("virtual:stnd/"))
+              return "\0" + id.replace("virtual:", "virtual-");
+          },
+          load(id) {
+            const appHooks = lifecycleExtensions.filter(
+              (e) => !e.hook.startsWith("astro:"),
+            );
+            if (id === "\0virtual-stnd/config")
+              return generateConfigModule(finalConfig);
+            if (id === "\0virtual-stnd/plugins")
+              return generatePluginsModule(runtimeModules);
+            if (id === "\0virtual-stnd/plugins-metadata")
+              return generatePluginsMetadataModule(runtimeModules);
+            if (id === "\0virtual-stnd/components")
+              return generateComponentsModule(componentExtensions);
+            if (id === "\0virtual-stnd/middleware")
+              return generateMiddlewareModule(middlewareExtensions);
+            if (id === "\0virtual-stnd/actions")
+              return generateActionsModule(actionsExtensions);
+            if (id === "\0virtual-stnd/hooks")
+              return generateHooksModule(appHooks);
+            if (id === "\0virtual-stnd/styles")
+              return generateStylesModule(styleExtensions);
+            if (id === "\0virtual-stnd/content")
+              return generateContentModule(contentExtensions);
+          },
+        };
+
         updateConfig({
           vite: {
+            plugins: [virtualModulePlugin],
             resolve: {
               alias: aliases,
               // Indispensable en Monorepo pour que @stnd/* reste @stnd/* et soit bundlé
@@ -233,15 +280,15 @@ export default function standard(options = {}) {
           },
         });
 
-        // 5. Asset Injection (Virtual Style Module + Individual Scripts)
+        // 6. Asset Injection (Virtual Style Module + Individual Scripts)
         log.debug(
           `Assets: ${styleExtensions.length} styles, ${scriptExtensions.length} scripts, ${headExtensions.length} head tags`,
         );
 
         // Inject the virtual styles module automatically (Clean & SSR-Safe)
         if (styleExtensions.length > 0) {
-          injectScript("page-ssr", 'import "virtual:standard/styles";');
-          injectScript("page", 'import "virtual:standard/styles";');
+          injectScript("page-ssr", 'import "virtual:stnd/styles";');
+          injectScript("page", 'import "virtual:stnd/styles";');
         }
 
         [...new Set(scriptExtensions)].forEach((s) => {
@@ -254,38 +301,6 @@ export default function standard(options = {}) {
           } else if (h.type === "inline") {
             injectScript("head-inline", h.content);
           }
-        });
-
-        // 6. Virtual Modules
-        config.vite.plugins.push({
-          name: "vite-plugin-standard-internal",
-          resolveId(id) {
-            if (id.startsWith("virtual:standard/"))
-              return "\0" + id.replace("virtual:", "virtual-");
-          },
-          load(id) {
-            const appHooks = lifecycleExtensions.filter(
-              (e) => !e.hook.startsWith("astro:"),
-            );
-            if (id === "\0virtual-standard/config")
-              return generateConfigModule(finalConfig);
-            if (id === "\0virtual-standard/plugins")
-              return generatePluginsModule(runtimeModules);
-            if (id === "\0virtual-standard/plugins-metadata")
-              return generatePluginsMetadataModule(runtimeModules);
-            if (id === "\0virtual-standard/components")
-              return generateComponentsModule(componentExtensions);
-            if (id === "\0virtual-standard/middleware")
-              return generateMiddlewareModule(middlewareExtensions);
-            if (id === "\0virtual-standard/actions")
-              return generateActionsModule(actionsExtensions);
-            if (id === "\0virtual-standard/hooks")
-              return generateHooksModule(appHooks);
-            if (id === "\0virtual-standard/styles")
-              return generateStylesModule(styleExtensions);
-            if (id === "\0virtual-standard/content")
-              return generateContentModule(contentExtensions);
-          },
         });
 
         log.info("Phase: [config:setup] success");

@@ -1,4 +1,4 @@
-import { signJWT } from "@stnd/utils/auth";
+import { signJWT } from "@stnd/core/auth";
 
 // Default dev secret
 const JWT_SECRET = "dev-secret-key-change-me";
@@ -31,7 +31,7 @@ export async function authenticateUser(page, user) {
   ]);
 
   // Reload page to apply cookies if we are already on a page
-  if (page.url() !== 'about:blank') {
+  if (page.url() !== "about:blank") {
     await page.reload();
   }
 }

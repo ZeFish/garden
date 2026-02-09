@@ -14,7 +14,7 @@
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
-import createLogger from "../../core/logger";
+import Log from "@stnd/log";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -23,7 +23,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 // ========================================
 
 export default function cloudflareIntegration(options = {}) {
-  const logger = createLogger({ scope: "cloudflare" });
+  const logger = Log({ scope: "cloudflare" });
   logger.info("init");
   // Store config in closure for access in hooks
   let cloudflareConfig = null;

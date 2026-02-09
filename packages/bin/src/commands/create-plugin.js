@@ -22,7 +22,14 @@ function copyRecursive(src, dest, transform = null) {
     if (path.basename(src) === ".gitkeep") return;
 
     let content = fs.readFileSync(src);
-    if (transform && (src.endsWith(".js") || src.endsWith(".ts") || src.endsWith(".astro") || src.endsWith(".json") || src.endsWith(".md"))) {
+    if (
+      transform &&
+      (src.endsWith(".js") ||
+        src.endsWith(".ts") ||
+        src.endsWith(".astro") ||
+        src.endsWith(".json") ||
+        src.endsWith(".md"))
+    ) {
       let text = content.toString("utf-8");
       text = transform(text);
       fs.writeFileSync(dest, text);
@@ -45,7 +52,7 @@ function getPluginDirectory(cwd) {
         const content = fs.readFileSync(configPath, "utf-8");
         const match = content.match(/pluginFolder:\s*["']([^"']+)["']/);
         if (match && match[1]) return match[1];
-      } catch (err) { }
+      } catch (err) {}
     }
   }
 
@@ -67,7 +74,9 @@ export async function createPlugin(args) {
         type: "input",
         name: "path",
         message: "Where is your plugins folder located?",
-        initial: (fs.existsSync(path.join(cwd, "plugins")) ? "plugins" : "src/plugins"),
+        initial: fs.existsSync(path.join(cwd, "plugins"))
+          ? "plugins"
+          : "src/plugins",
       });
       pluginsDir = path.join(cwd, response.path);
       if (!fs.existsSync(pluginsDir)) {
@@ -101,7 +110,9 @@ export async function createPlugin(args) {
     process.exit(1);
   }
 
-  console.log(`🌱 Planting Spore: "${cleanId}" in "${path.relative(cwd, pluginsDir)}"...`);
+  console.log(
+    `🌱 Planting Spore: "${cleanId}" in "${path.relative(cwd, pluginsDir)}"...`,
+  );
 
   // 3. Scaffold using Template
   const hydration = (text) => {
@@ -114,13 +125,13 @@ export async function createPlugin(args) {
 
   const relativePath = path.relative(process.cwd(), targetDir);
   console.log(`
-✅  **Plugin Planted!** ::🌳::
+✅  **Folio Planted!** ::📖::
 
 Location: ${relativePath}
-Manifest: ${path.join(relativePath, "index.plugin.js")}
+Manifest: ${path.join(relativePath, "index.folio.js")}
 
 **Next Steps:**
-1. Check ${path.join(relativePath, "index.plugin.js")} to configure your plugin.
+1. Check ${path.join(relativePath, "index.folio.js")} to configure your folio.
 2. If you added routes, create .astro files in ${path.join(relativePath, "routes")}.
 3. Restart your dev server to see the changes.
 `);

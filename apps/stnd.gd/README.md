@@ -221,7 +221,7 @@ const images = extractImageUrls(content)       // ["img1.jpg", "img2.png"]
 Standard Garden uses Standard's plugin architecture for modular features:
 
 ```typescript
-// plugins/editor/editor.plugin.ts
+// plugins/editor/editor.folio.ts
 export default {
   id: "editor",
   roots: {

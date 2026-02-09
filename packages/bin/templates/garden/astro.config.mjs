@@ -8,13 +8,13 @@ export default defineConfig({
   integrations: [
     standard({
       logLevel: "DEBUG",
-      pluginFolder: "plugins",
+      pluginFolder: "folio",
       pluginLoad: [
-        "@stnd/plugins/design",
-        "@stnd/plugins/robots",
-        "@stnd/plugins/headers",
-        "@stnd/plugins/manifest",
-        "@stnd/plugins/sitemap",
+        "@stnd/folio/design",
+        "@stnd/folio/robots",
+        "@stnd/folio/headers",
+        "@stnd/folio/manifest",
+        "@stnd/folio/sitemap",
         "@stnd/fonts/inter",
         "@stnd/fonts/instrument-sans",
       ],

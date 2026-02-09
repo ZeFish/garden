@@ -12,9 +12,9 @@ PR: https://github.com/ZeFish/Standard-Garden/pull/556 (branch: `chore/wildcard-
 
 The `@stnd` fonts package had an explicit export for every font:
 ```json
-"./inter": "./inter/index.plugin.js",
+"./inter": "./inter/index.folio.js",
 "./inter/*": "./inter/*",
-"./kalice": "./kalice/index.plugin.js",
+"./kalice": "./kalice/index.folio.js",
 "./kalice/*": "./kalice/*",
 ...
 ```
@@ -26,12 +26,12 @@ Maintaining this list by hand is error-prone and repetitive. We followed the pro
 - `packages/fonts/package.json` — replaced the long explicit exports list with the following:
 ```json
 "exports": {
-  "./*": "./*/index.plugin.js",
+  "./*": "./*/index.folio.js",
   "./*/*": "./*/*"
 }
 ```
 This maps:
-- `@stnd/fonts/<font>` → `./<font>/index.plugin.js`
+- `@stnd/fonts/<font>` → `./<font>/index.folio.js`
 - `@stnd/fonts/<font>/<asset>` → `./<font>/<asset>`
 
 - `packages/plugins/package.json` — consolidated repetitive plugin exports while keeping explicit top-level files:
@@ -68,7 +68,7 @@ If a submodule does not follow the `index.*` convention (rare), we should add an
   - `pnpm install` (or `pnpm -w install`)
 - [ ] Verify basic import resolution in Node (after install):
   - `node -e "import('@stnd/fonts/inter').then(m => console.log('ok')).catch(e => console.error(e))"`
-  - `node -e "import('@stnd/plugins/robots').then(m => console.log('ok')).catch(e => console.error(e))"`
+  - `node -e "import('@stnd/folio/robots').then(m => console.log('ok')).catch(e => console.error(e))"`
 - [ ] Verify nested asset access:
   - Ensure `@stnd/fonts/inter/inter.css` or similar resolves when the package is consumed by an app.
 - [ ] Run the dev server(s) that rely on fonts/plugins and ensure there are no module-not-found errors:

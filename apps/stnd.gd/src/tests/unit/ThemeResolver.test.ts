@@ -1,8 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import ThemeResolver, { PROFILE_CACHE_MAX_SIZE, clearProfileCache } from '../../../plugins/models/ThemeResolver';
+import ThemeResolver, { PROFILE_CACHE_MAX_SIZE, clearProfileCache } from '../../../folio/spine/models/ThemeResolver';
 
 // Mock Note module
-vi.mock('../../../plugins/models/Note', () => {
+vi.mock('../../../folio/spine/models/Note', () => {
   class Note {
     static load = vi.fn();
     raw: any;
@@ -23,7 +23,7 @@ describe('ThemeResolver LRU Cache', () => {
     clearProfileCache();
 
     // Import the mocked Note module
-    const NoteModule = await import('../../../plugins/models/Note');
+    const NoteModule = await import('../../../folio/spine/models/Note');
     NoteModel = NoteModule.Note;
 
     // Setup Garden mock

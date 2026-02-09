@@ -6,10 +6,10 @@
  * @author Francis Fontaine
  */
 
-import createLogger from "../../core/logger";
+import Log from "@stnd/log";
 
 export default function openrouterIntegration(options = {}) {
-  const logger = createLogger({ scope: "openrouter" });
+  const logger = Log({ scope: "openrouter" });
 
   // Store config in closure for access in hooks
   let aiConfig = null;

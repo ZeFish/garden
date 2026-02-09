@@ -1,260 +1,247 @@
 ---
 /**
- * Meta.astro - Universal Meta Layout
+ * Meta.astro — Universal Meta Tags
  *
- * A flexible meta tag component for any Astro project.
- * Supports standard meta tags, Open Graph, Twitter Cards, and Schema.org.
+ * Clean, prop-driven. No phantom config objects.
+ * Pass what you need, everything else has sane defaults.
  */
 import { getExcerpt } from "@stnd/utils";
-// import { ClientRouter } from "astro:transitions";
 
-// Access site configuration from global
-const config = (globalThis['__STANDARD_CONFIG__'] as any) || {};
-
-// Props interface for universal usage
 interface Props {
-    // Core metadata
-    frontmatter?: any;
-    site?: any;
-    page?: any;
-    title?: string;
-    description?: string;
-    image?: string;
-    created?: string;
-    modified?: string;
-    tags?: string[];
-    securityHeaders?: any;
+  // Core
+  title?: string;
+  description?: string;
+  image?: string;
+  author?: string;
+  language?: string;
+  created?: string;
+  modified?: string;
+  tags?: string[];
 
-    // Advanced options
-    dataSource?: any; // Optional data object with toViewModel() method for dynamic content
-    rssFeedUrl?: string | null; // Custom RSS feed URL
-    rssFeedTitle?: string | undefined; // Custom RSS feed title
-    enableClientRouter?: boolean; // Enable Astro view transitions
-    injectState?: boolean; // Inject state to window for client-side hydration
-    faviconPath?: string; // Custom favicon path (defaults to /favicons or /assets/favicon)
-    fontsUrl?: string; // Optional external fonts URL
-    language?: string; // Page language override
-    headExtensions?: string | string[]; // Plugin head extensions
+  // Content source (object with toViewModel() for dynamic pages)
+  frontmatter?: any;
+  dataSource?: any;
+  page?: any;
+
+  // Security
+  securityHeaders?: any;
+  visibility?: "public" | "private" | "unlisted";
+
+  // Features
+  rssFeedUrl?: string | null;
+  rssFeedTitle?: string;
+  enableClientRouter?: boolean;
+  injectState?: boolean;
+  faviconPath?: string;
+  fontsUrl?: string;
+  headExtensions?: string | string[];
 }
 
 const {
-    frontmatter,
-    site: propsSite,
-    page = {},
-    title: propsTitle,
-    description: propsDescription,
-    image: propsImage,
-    created: propsCreated,
-    modified: propsModified,
-    tags: propsTags,
-    securityHeaders: propsSecurityHeaders,
-    dataSource,
-    rssFeedUrl,
-    rssFeedTitle,
-    enableClientRouter = false,
-    injectState = false,
-    faviconPath,
-    fontsUrl,
-    language: propsLanguage,
-    headExtensions,
-    // Backward compatibility (deprecated)
-    note,
-    injectVisitorState,
-} = Astro.props as Props & { note?: any; injectVisitorState?: boolean };
+  frontmatter,
+  page = {},
+  title: propsTitle,
+  description: propsDescription,
+  image: propsImage,
+  author: propsAuthor,
+  language: propsLanguage,
+  created: propsCreated,
+  modified: propsModified,
+  tags: propsTags,
+  securityHeaders,
+  visibility = "public",
+  dataSource,
+  rssFeedUrl,
+  rssFeedTitle,
+  enableClientRouter = false,
+  injectState = false,
+  faviconPath,
+  fontsUrl,
+  headExtensions,
+} = Astro.props as Props;
 
-// Backward compatibility: map old prop names to new ones
-const effectiveDataSource = dataSource || note;
-const effectiveInjectState = injectState || injectVisitorState || false;
-
-// Access context data if available (framework-agnostic)
-const contextData = (Astro.locals as any)?.garden || (Astro.locals as any)?.context;
-const dataView = effectiveDataSource && typeof effectiveDataSource.toViewModel === 'function'
-    ? await effectiveDataSource.toViewModel()
+// Context data (framework-agnostic — works with or without a Root)
+const contextData =
+  (Astro.locals as any)?.garden || (Astro.locals as any)?.context;
+const dataView =
+  dataSource && typeof dataSource.toViewModel === "function"
+    ? await dataSource.toViewModel()
     : null;
 
-// Build site configuration (prefer props, fallback to config)
-const site = propsSite || config?.site || config || {
-    title: "Site Title",
-    url: Astro.site || "",
-};
-
-// Get user preferences if context is available
-const userPrefs = contextData?.visitor?.raw?.preferences || contextData?.preferences || {
-    theme: "default",
+// User preferences (if context available)
+const userPrefs = contextData?.visitor?.raw?.preferences ||
+  contextData?.preferences || {
     colorMode: "light",
     uiLanguage: "en",
-};
+  };
 
-// Extract frontmatter from data source if available
-const sourceFrontmatter = dataView?.frontmatter || effectiveDataSource?.raw?.frontmatter || {};
+// Frontmatter merge (props override dataSource override frontmatter)
+const sourceFrontmatter =
+  dataView?.frontmatter || dataSource?.raw?.frontmatter || {};
 const effectiveFrontmatter = { ...frontmatter, ...sourceFrontmatter };
 
-// Build metadata with dynamic data support
+// Resolved metadata — explicit props win, then dataSource, then frontmatter
 const ogData = dataView?.og || {};
-const title = propsTitle || ogData.title || effectiveFrontmatter?.title || config?.title;
-const description = propsDescription || ogData.description || effectiveFrontmatter?.description || config?.description;
+const title = propsTitle || ogData.title || effectiveFrontmatter?.title || "";
+const description =
+  propsDescription ||
+  ogData.description ||
+  effectiveFrontmatter?.description ||
+  "";
 const image = propsImage || ogData.image || effectiveFrontmatter?.image;
 const created = propsCreated || effectiveFrontmatter?.created;
 const modified = propsModified || effectiveFrontmatter?.modified;
 const tags = propsTags || effectiveFrontmatter?.tags;
-const securityHeaders = propsSecurityHeaders || effectiveFrontmatter?.securityHeaders || site?.securityHeaders;
+const authorName = propsAuthor || ogData.author || "";
+const pageLanguage = propsLanguage || userPrefs.uiLanguage || "en";
 
-const fullTitle = title && title !== site.title ? `${title} · ${site.title}` : site.title;
-
-// Ensure we have a valid base URL
-const baseUrl = site.url || config?.url || Astro.site || 'http://localhost:4321';
-const pageUrl = new URL(Astro.url.pathname, baseUrl);
+// URL construction — Astro.site is the canonical source
+const baseUrl = Astro.site?.toString().replace(/\/$/, "") || "";
+const pageUrl = new URL(Astro.url.pathname, baseUrl || "http://localhost:4321");
 const canonicalUrl = new URL(
-    Astro.url.pathname.replace(/index\.html$/, ""),
-    baseUrl,
+  Astro.url.pathname.replace(/index\.html$/, ""),
+  baseUrl || "http://localhost:4321",
 );
 
-// Description logic
+// Description
 const pageExcerpt = page.rawInput ? String(page.rawInput) : "";
-const metaDescription = (description ||
-    getExcerpt(pageExcerpt, { maxChars: 150 }) ||
-    site.description ||
-    "").toString();
+const metaDescription = (
+  description ||
+  getExcerpt(pageExcerpt, { maxChars: 150 }) ||
+  ""
+).toString();
 
-// Image logic
+// Image
 const imageUrl = image
-    ? `${String(site.url)}/assets/img/${image}`
-    : ogData.image || (site.url
-        ? `${String(site.url).replace(/\/$/, "")}/assets/img/default.png`
-        : "/assets/img/default.png");
+  ? image.startsWith("http")
+    ? image
+    : `${baseUrl}/assets/img/${image}`
+  : ogData.image ||
+    (baseUrl ? `${baseUrl}/assets/img/default.png` : "/assets/img/default.png");
+const imageAlt = title || "";
 
-const imageAlt = title || site.title;
-
-// Date logic
+// Dates
 const datePublished = ogData.date
-    ? new Date(ogData.date).toISOString()
-    : created
-        ? new Date(created).toISOString()
-        : dataView?.date
-            ? new Date(dataView.date).toISOString()
-            : null;
-const dateModified = modified || created
-    ? new Date(modified || created).toISOString()
-    : null;
+  ? new Date(ogData.date).toISOString()
+  : created
+    ? new Date(created).toISOString()
+    : dataView?.date
+      ? new Date(dataView.date).toISOString()
+      : null;
+const dateModified =
+  modified || created ? new Date(modified || created).toISOString() : null;
 
-const authorName = ogData.author || site.author?.name || site.author || "";
-const twitterUsername = site.twitter_username || site.twitter || "";
+// Favicon
+const usesAssetsFavicon =
+  faviconPath === "/assets/favicon" || (contextData && !faviconPath);
+const faviconBasePath =
+  faviconPath || (usesAssetsFavicon ? "/assets/favicon" : "/favicons");
 
-// Determine language
-const pageLanguage = propsLanguage || userPrefs.uiLanguage || site.language || "en";
-
-// Determine favicon path structure
-const usesAssetsFavicon = faviconPath === "/assets/favicon" || (contextData && !faviconPath);
-const faviconBasePath = faviconPath || (usesAssetsFavicon ? "/assets/favicon" : `${site.url || ""}/favicons`);
-
-// Process head extensions
-const headExtraHtml = Array.isArray(headExtensions) ? headExtensions.join("\n") : (headExtensions || "");
+// Head extensions
+const headExtraHtml = Array.isArray(headExtensions)
+  ? headExtensions.join("\n")
+  : headExtensions || "";
 ---
 
 <meta charset="utf-8" />
 {headExtraHtml && <Fragment set:html={headExtraHtml} />}
-<!-- Standard Framework | https://standard.ffp.co -->
 
 <meta
-    name="viewport"
-    content="width=device-width, initial-scale=1, viewport-fit=cover"
+  name="viewport"
+  content="width=device-width, initial-scale=1, viewport-fit=cover"
 />
 
-<!-- iOS PWA support for safe-area-inset -->
-{contextData && (
+{
+  contextData && (
     <>
-        <meta name="mobile-web-app-capable" content="yes" />
-        <meta
-            name="apple-mobile-web-app-status-bar-style"
-            content="black-translucent"
-        />
+      <meta name="mobile-web-app-capable" content="yes" />
+      <meta
+        name="apple-mobile-web-app-status-bar-style"
+        content="black-translucent"
+      />
     </>
-)}
+  )
+}
 
-{fontsUrl && (
-    <!-- External fonts -->
-    <link rel="stylesheet" href={fontsUrl} />
-)}
+{fontsUrl && <link rel="stylesheet" href={fontsUrl} />}
 
-<title>{fullTitle}</title>
+<title>{title}</title>
 <meta name="description" content={metaDescription} />
-<meta name="author" content={authorName} />
+{authorName && <meta name="author" content={authorName} />}
 <meta name="language" content={pageLanguage} />
 <meta name="referrer" content="strict-origin-when-cross-origin" />
 
-<!-- Canonical URL -->
 <link rel="canonical" href={canonicalUrl} />
 
-<!-- Feed & Sitemap -->
 {
-    (site?.url || rssFeedUrl) ? (
-        <>
-            <link
-                rel="alternate"
-                type="application/atom+xml"
-                title={rssFeedTitle || site.title}
-                href={rssFeedUrl || `${site.url}/feed.xml`}
-            />
-            {site?.url && (
-                <link
-                    rel="sitemap"
-                    type="application/xml"
-                    title="Sitemap"
-                    href={`${site.url}/sitemap.xml`}
-                />
-            )}
-        </>
-    ) : null
+  rssFeedUrl && (
+    <link
+      rel="alternate"
+      type="application/atom+xml"
+      title={rssFeedTitle || title}
+      href={rssFeedUrl}
+    />
+  )
 }
 
 {
-    securityHeaders && (
-        <>
-            {securityHeaders.csp && (
-                <meta
-                    http-equiv="Content-Security-Policy"
-                    content={securityHeaders.csp}
-                />
-            )}
-            {securityHeaders.referrerPolicy && (
-                <meta
-                    http-equiv="Referrer-Policy"
-                    content={securityHeaders.referrerPolicy}
-                />
-            )}
-            {securityHeaders.permissions && (
-                <meta
-                    http-equiv="Permissions-Policy"
-                    content={securityHeaders.permissions}
-                />
-            )}
-            {securityHeaders.xContentTypeOptions && (
-                <meta
-                    http-equiv="X-Content-Type-Options"
-                    content={securityHeaders.xContentTypeOptions}
-                />
-            )}
-        </>
-    )
+  baseUrl && (
+    <link
+      rel="sitemap"
+      type="application/xml"
+      title="Sitemap"
+      href={`${baseUrl}/sitemap.xml`}
+    />
+  )
 }
 
-<!-- Robots Meta -->
 {
-    site?.visibility === "private" ? (
-        <meta name="robots" content="noindex, nofollow" />
-    ) : (
+  securityHeaders && (
+    <>
+      {securityHeaders.csp && (
         <meta
-            name="robots"
-            content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+          http-equiv="Content-Security-Policy"
+          content={securityHeaders.csp}
         />
-    )
+      )}
+      {securityHeaders.referrerPolicy && (
+        <meta
+          http-equiv="Referrer-Policy"
+          content={securityHeaders.referrerPolicy}
+        />
+      )}
+      {securityHeaders.permissions && (
+        <meta
+          http-equiv="Permissions-Policy"
+          content={securityHeaders.permissions}
+        />
+      )}
+      {securityHeaders.xContentTypeOptions && (
+        <meta
+          http-equiv="X-Content-Type-Options"
+          content={securityHeaders.xContentTypeOptions}
+        />
+      )}
+    </>
+  )
+}
+
+{
+  visibility === "private" ? (
+    <meta name="robots" content="noindex, nofollow" />
+  ) : (
+    <meta
+      name="robots"
+      content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+    />
+  )
 }
 
 <!-- Open Graph -->
-<meta property="og:title" content={title || site.title} />
+<meta property="og:title" content={title} />
 <meta property="og:type" content={title ? "article" : "website"} />
 <meta property="og:locale" content={pageLanguage} />
-<meta property="og:site_name" content={site.title} />
+{title && <meta property="og:site_name" content={title} />}
 <meta property="og:url" content={pageUrl} />
 <meta property="og:description" content={metaDescription} />
 
@@ -264,141 +251,138 @@ const headExtraHtml = Array.isArray(headExtensions) ? headExtensions.join("\n") 
 <meta property="og:image:height" content="630" />
 
 {
-    datePublished && (
-        <>
-            <meta property="article:published_time" content={datePublished} />
-            <meta property="article:author" content={authorName} />
-            {tags &&
-                tags.map((tag: string) => (
-                    <meta property="article:tag" content={tag} />
-                ))}
-        </>
-    )
+  datePublished && (
+    <>
+      <meta property="article:published_time" content={datePublished} />
+      {authorName && <meta property="article:author" content={authorName} />}
+      {tags &&
+        tags.map((tag: string) => (
+          <meta property="article:tag" content={tag} />
+        ))}
+    </>
+  )
 }
 
 <!-- Twitter Cards -->
-<meta name="twitter:card" content={imageUrl ? "summary_large_image" : "summary"} />
+<meta name="twitter:card" content={image ? "summary_large_image" : "summary"} />
 <meta name="twitter:image" content={imageUrl} />
 <meta name="twitter:image:alt" content={imageAlt} />
-<meta name="twitter:site" content={`@${twitterUsername}`} />
-<meta name="twitter:creator" content={`@${twitterUsername}`} />
-<meta name="twitter:title" content={fullTitle} />
+<meta name="twitter:title" content={title} />
 <meta name="twitter:description" content={metaDescription} />
 
 <!-- Schema.org -->
 <script
-    type="application/ld+json"
-    set:html={JSON.stringify({
-        "@context": "https://schema.org",
-        "@type": title ? "BlogPosting" : "WebSite",
-        ...(title
+  type="application/ld+json"
+  set:html={JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": title ? "BlogPosting" : "WebSite",
+    ...(title
+      ? {
+          headline: title,
+          description: metaDescription,
+          ...(authorName
             ? {
-                  headline: title,
-                  description: metaDescription,
-                  author: {
-                      "@type": "Person",
-                      name: authorName,
-                      url: `${site.url}/now/`,
-                  },
-                  publisher: {
-                      "@type": "Person",
-                      name: authorName,
-                      url: site.url,
-                  },
-                  ...(datePublished ? { datePublished } : {}),
-                  ...(dateModified ? { dateModified } : {}),
-                  image: {
-                      "@type": "ImageObject",
-                      url: imageUrl,
-                      width: 1200,
-                      height: 630,
-                  },
-                  mainEntityOfPage: {
-                      "@type": "WebPage",
-                      "@id": pageUrl,
-                  },
+                author: { "@type": "Person", name: authorName },
+                publisher: { "@type": "Person", name: authorName },
               }
-            : {
-                  name: site.title,
-                  description: site.description,
-                  url: site.url,
-                  author: {
-                      "@type": "Person",
-                      name: authorName,
-                      url: site.url,
-                  },
-              }),
-    })}
+            : {}),
+          ...(datePublished ? { datePublished } : {}),
+          ...(dateModified ? { dateModified } : {}),
+          image: {
+            "@type": "ImageObject",
+            url: imageUrl,
+            width: 1200,
+            height: 630,
+          },
+          mainEntityOfPage: { "@type": "WebPage", "@id": pageUrl },
+        }
+      : {
+          name: title,
+          description: metaDescription,
+          url: baseUrl,
+          ...(authorName
+            ? {
+                author: { "@type": "Person", name: authorName },
+              }
+            : {}),
+        }),
+  })}
 />
 
 <!-- Favicons -->
-{usesAssetsFavicon ? (
+{
+  usesAssetsFavicon ? (
     <>
-        <link
-            rel="icon"
-            type="image/png"
-            href={`${faviconBasePath}/favicon-96x96.png`}
-            sizes="96x96"
-        />
-        <link rel="icon" type="image/svg+xml" href={`${faviconBasePath}/favicon.svg`} />
-        <link rel="shortcut icon" href={`${faviconBasePath}/favicon.ico`} />
-        <link
-            rel="apple-touch-icon"
-            sizes="180x180"
-            href={`${faviconBasePath}/apple-touch-icon.png`}
-        />
-        <meta name="apple-mobile-web-app-title" content={site.title} />
-        <link rel="manifest" href={`${faviconBasePath}/site.webmanifest`} />
+      <link
+        rel="icon"
+        type="image/png"
+        href={`${faviconBasePath}/favicon-96x96.png`}
+        sizes="96x96"
+      />
+      <link
+        rel="icon"
+        type="image/svg+xml"
+        href={`${faviconBasePath}/favicon.svg`}
+      />
+      <link rel="shortcut icon" href={`${faviconBasePath}/favicon.ico`} />
+      <link
+        rel="apple-touch-icon"
+        sizes="180x180"
+        href={`${faviconBasePath}/apple-touch-icon.png`}
+      />
+      {title && <meta name="apple-mobile-web-app-title" content={title} />}
+      <link rel="manifest" href={`${faviconBasePath}/site.webmanifest`} />
     </>
-) : (
+  ) : (
     <>
-        <link
-            rel="apple-touch-icon"
-            sizes="180x180"
-            href={`${faviconBasePath}/apple-touch-icon.png`}
-        />
-        <link
-            rel="icon"
-            type="image/png"
-            sizes="32x32"
-            href={`${faviconBasePath}/favicon-32x32.png`}
-        />
-        <link
-            rel="icon"
-            type="image/png"
-            sizes="16x16"
-            href={`${faviconBasePath}/favicon-16x16.png`}
-        />
-        <link rel="manifest" href="/site.webmanifest" />
-        <link
-            rel="mask-icon"
-            href={`${faviconBasePath}/safari-pinned-tab.svg`}
-            color="#000000"
-        />
-        <link rel="shortcut icon" href={`${faviconBasePath}/favicon.ico`} />
+      <link
+        rel="apple-touch-icon"
+        sizes="180x180"
+        href={`${faviconBasePath}/apple-touch-icon.png`}
+      />
+      <link
+        rel="icon"
+        type="image/png"
+        sizes="32x32"
+        href={`${faviconBasePath}/favicon-32x32.png`}
+      />
+      <link
+        rel="icon"
+        type="image/png"
+        sizes="16x16"
+        href={`${faviconBasePath}/favicon-16x16.png`}
+      />
+      <link rel="manifest" href="/site.webmanifest" />
+      <link
+        rel="mask-icon"
+        href={`${faviconBasePath}/safari-pinned-tab.svg`}
+        color="#000000"
+      />
+      <link rel="shortcut icon" href={`${faviconBasePath}/favicon.ico`} />
     </>
-)}
+  )
+}
 
 <!-- Mobile -->
 <meta
-    name="theme-color"
-    content="#ff0000"
-    media="(prefers-color-scheme: light)"
+  name="theme-color"
+  content="#ff0000"
+  media="(prefers-color-scheme: light)"
 />
 <meta
-    name="theme-color"
-    content="#0000ff"
-    media="(prefers-color-scheme: dark)"
+  name="theme-color"
+  content="#0000ff"
+  media="(prefers-color-scheme: dark)"
 />
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta
+  name="apple-mobile-web-app-status-bar-style"
+  content="black-translucent"
+/>
 
 <!-- Windows Tiles -->
 <meta name="msapplication-TileColor" content="#000000" />
 <meta
-    name="msapplication-config"
-    content={`${site.url || ""}/favicons/browserconfig.xml`}
+  name="msapplication-config"
+  content={`${baseUrl || ""}/favicons/browserconfig.xml`}
 />
-
-<!-- Client Router (Astro view transitions) -->
-<!-- {enableClientRouter && <ClientRouter />} -->

@@ -1,4 +1,8 @@
 export * from "./StandardRoot";
 export * from "./StandardModel";
-export { default as Visitor } from "./Visitor";
-export type { VisitorData } from "./Visitor";
+
+// Server infrastructure (moved from @stnd/utils)
+export * from "./auth";
+export * from "./cors";
+export * from "./errors";
+export * from "./i18n";

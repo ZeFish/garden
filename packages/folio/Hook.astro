@@ -1,0 +1,23 @@
+---
+import { extensions } from "virtual:stnd/components";
+import HookSvelte from "./Hook.svelte";
+
+interface Props {
+  id: string; // The Hook unique identifier
+  props?: Record<string, any>;
+  hydrated?: boolean;
+}
+
+const { id, props = {}, hydrated = false } = Astro.props;
+const hookExtensions = extensions[id] || [];
+---
+
+{hydrated && <HookSvelte client:load id={id} props={props} />}
+{
+  !hydrated &&
+    hookExtensions.map((entry) => {
+      const Component = entry.component;
+      const finalProps = { ...entry.meta, ...props };
+      return Component ? <Component {...finalProps} /> : null;
+    })
+}

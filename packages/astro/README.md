@@ -21,7 +21,7 @@ Le concept repose sur une séparation stricte entre le **Core** (statique, test�
 
 Les plugins sont auto-découverts et orchestrent à la fois la logique et l'interface via un système de **Hooks Unifiés**.
 
-### Anatomie d'un plugin (`index.plugin.js`) :
+### Anatomie d'un plugin (`index.folio.js`) :
 ```javascript
 export default {
   id: "nom-du-plugin",
@@ -48,7 +48,7 @@ export default {
 
 **Consommation UI :**
 ```astro
-import Hook from "@stnd/plugins/Hook.astro";
+import Hook from "@stnd/folio/Hook.astro";
 <Hook id="header:top" />
 ```
 

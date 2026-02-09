@@ -4,7 +4,7 @@
 declare module "@stnd/astro";
 declare module "@stnd/astro/*";
 
-declare module "virtual:standard/plugins" {
+declare module "virtual:stnd/plugins" {
   export const modules: any[];
 }
 

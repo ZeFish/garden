@@ -5,6 +5,9 @@
   "scripts": {
     "build": "turbo run build",
     "dev": "turbo run dev",
+    "boundaries": "depcruise --config .dependency-cruiser.cjs",
+    "boundaries:gd": "cd apps/stnd.gd && npx depcruise --config ../../.dependency-cruiser.cjs folio/",
+    "boundaries:ade": "cd apps/ade && npx depcruise --config ../../.dependency-cruiser.cjs folio/",
     "dev:desktop": "cd apps/desktop && pnpm run tauri:dev",
     "build:desktop": "cd apps/desktop && pnpm run tauri:build",
     "build:macos": "cd apps/macos && ./build.sh release",
@@ -21,6 +24,7 @@
   },
   "devDependencies": {
     "@changesets/cli": "^2.29.8",
+    "dependency-cruiser": "^17.3.8",
     "prettier": "^3.8.1",
     "turbo": "^2.7.6"
   },

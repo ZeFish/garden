@@ -22,18 +22,20 @@ export default defineConfig({
         ignored: ["!**/packages/**"],
       },
     },
+    build: {
+      chunkSizeWarningLimit: 1500,
+    },
   },
   integrations: [
     standard({
       // Standard integration options (defaults noted)
       logLevel: "DEBUG",
-      pluginFolder: "plugins",
+      pluginFolder: "folio",
       pluginLoad: [
-        "@stnd/plugins/design",
-        "@stnd/plugins/robots",
-        "@stnd/plugins/headers",
-        "@stnd/plugins/manifest",
-        "launcher",
+        "@stnd/folio/design",
+        "@stnd/folio/robots",
+        "@stnd/folio/headers",
+        "@stnd/folio/manifest",
         "@stnd/fonts/kalice",
         "@stnd/fonts/cargo-diatype",
         "@stnd/fonts/inter",
@@ -41,10 +43,10 @@ export default defineConfig({
         "@stnd/fonts/ibm-plex-mono",
         "@stnd/themes/humanist",
         "@stnd/themes/technical",
-        "@stnd/themes/gallerys",
+        "@stnd/themes/gallery",
         "@stnd/themes/editorial",
-        "@stnd/themes/internationals",
-        "@stnd/themes/academics",
+        "@stnd/themes/international",
+        "@stnd/themes/academic",
       ],
     }),
     sitemap({

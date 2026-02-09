@@ -70,7 +70,7 @@
     "@stnd/themes": "workspace:*",
     "@stnd/fonts": "workspace:*",
     "@stnd/compo": "workspace:*",
-    "@stnd/plugins": "workspace:*",
+    "@stnd/folio": "workspace:*",
     "@stnd/layout": "workspace:*",
     "@stnd/press": "workspace:*",
     "@stnd/lab": "workspace:*",

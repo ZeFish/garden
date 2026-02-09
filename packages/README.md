@@ -1,18 +1,136 @@
 # Standard Garden OS Scope
 
-> **@stnd** is the modular ecosystem that powers the Standard Garden OS. It provides a comprehensive suite of packages for aesthetic web development, plugin management, and fine-art typography. For repository-level developer utilities (for example, the Journal helper that creates `logs/YYMMDD.md`), see `/scripts/README.md`.
+> **@stnd** is the modular ecosystem that powers the Standard Garden OS. It provides a comprehensive suite of packages for aesthetic web development, plugin management, and fine-art typography.
 
-## 📦 Core Packagess
+## 📦 Package Architecture
+
+### SHARED Layer (Pure utilities — imports nothing with opinions)
 
 | Package | Description |
 | :--- | :--- |
-| **`@stnd/astro`** | The integration layer. Orchestrates plugins, virtual modules, and configuration injection. |
-| **`@stnd/plugins`** | The flexible plugins definition system and loader. |
-| **`@stnd/design`** | CSS Fine-art typography framework, tokens, and golden-ratio-based design system. |
-| **`@stnd/fonts`** | Curated collection of high-quality open-source typefaces. |
-| **`@stnd/compo`** | Reusable components. |
-| **`@stnd/utils`** | Shared utility functions for content processing, string manipulation, and dates. |
 | **`@stnd/log`** | Scoped, colorful logging utility for server and client side. |
+| **`@stnd/utils`** | Pure utility functions: strings, dates, slugs, CSS sanitization. No business logic. |
+| **`@stnd/design`** | CSS fine-art typography framework, tokens, and golden-ratio-based design system. |
+| **`@stnd/fonts`** | Curated collection of high-quality open-source typefaces. |
+| **`@stnd/themes`** | Theme variations (academic, editorial, humanist, technical, etc.). |
+
+### CORE Layer (Infrastructure — imports SHARED only)
+
+| Package | Description |
+| :--- | :--- |
+| **`@stnd/core`** | Server infrastructure: StandardRoot, StandardModel, auth (JWT/sessions), CORS, errors, i18n. |
+| **`@stnd/folio`** | Plugin system: loader, virtual module generators, Hook component, content collections helper. |
+| **`@stnd/astro`** | The Astro integration orchestrator. Bootstraps plugins, virtual modules, and configuration injection. |
+
+### FEATURE Layer (Capabilities — imports CORE + SHARED)
+
+| Package | Description |
+| :--- | :--- |
+| **`@stnd/press`** | Content processing: Markdown rendering, typography transforms, document conversion (DOCX/PDF/HTML → Markdown). |
+| **`@stnd/client`** | Client-side utilities: keyboard shortcuts, gestures, clipboard, stores (nanostores), e-ink detection. |
+| **`@stnd/compo`** | Reusable UI components (Astro + Svelte). |
+| **`@stnd/layout`** | Base layouts: Meta, Base, Encrypted. |
+| **`@stnd/launcher`** | Universal command palette engine (Svelte). |
+| **`@stnd/cloudflare`** | Cloudflare integration: image optimization, Pages Functions deployment. |
+| **`@stnd/ai`** | OpenRouter AI integration for Astro. |
+
+### DEV Layer
+
+| Package | Description |
+| :--- | :--- |
+| **`@stnd/lab`** | Development tool: live CSS token inspector and editor. |
+
+### APP Layer
+
+| Package | Description |
+| :--- | :--- |
+| **`@stnd/cli`** | `stnd` CLI command for terminal publishing. |
+
+---
+
+## 🔀 Import Hierarchy (Strict)
+
+```
+SHARED (bottom layer — the foundation)
+  ↓ can import: nothing
+
+CORE (middle layer — the frame)
+  ↓ can import: SHARED
+
+FEATURES (top layer — the details)
+  ↓ can import: CORE, SHARED
+  ✗ NEVER import: other features
+```
+
+---
+
+## 📋 Migration Map (v0.5.0)
+
+The following files were relocated to their proper architectural homes:
+
+| Old Location | New Location | Reason |
+| :--- | :--- | :--- |
+| `@stnd/utils/auth.js` | **`@stnd/core/auth`** | Server infrastructure, not a pure utility |
+| `@stnd/utils/cors.js` | **`@stnd/core/cors`** | Server middleware concern |
+| `@stnd/utils/errors.js` | **`@stnd/core/errors`** | Full error framework with HTTP semantics |
+| `@stnd/utils/i18n.js` | **`@stnd/core/i18n`** | Server-side language detection from requests |
+| `@stnd/utils/stores.js` | **`@stnd/client/stores`** | Client-side state management (nanostores) |
+| `@stnd/utils/eink.js` | **`@stnd/client/eink`** | 100% client-side (window, document, navigator) |
+| `@stnd/utils/document-converter.js` | **`@stnd/press/document-converter`** | Content transformation with heavy deps (mammoth, pdfjs-dist) |
+| `@stnd/utils/collections.js` | **`@stnd/folio/collections`** | Astro-specific content collection helper |
+
+### Deleted (stale code)
+
+| File | Reason |
+| :--- | :--- |
+| `@stnd/utils/permalink.js` | Duplicated `slugify()` and `generatePermalink()` already in `utils.js` |
+| `@stnd/cloudflare/api/comments.js` | 11ty-era GitHub-backed comments — not the D1 architecture |
+| `@stnd/cloudflare/api/contact.js` | Stub endpoint returning plain text — dead code |
+| `@stnd/cloudflare/api/ai-search.js` | App-specific endpoint with old domain references |
+
+### Import Path Updates for Consumers
+
+```javascript
+// Auth (JWT, sessions)
+// OLD: import { signJWT, getSession } from "@stnd/utils/auth"
+// NEW:
+import { signJWT, getSession } from "@stnd/core/auth";
+
+// CORS
+// OLD: import { getCorsHeaders } from "@stnd/utils/cors"
+// NEW:
+import { getCorsHeaders } from "@stnd/core/cors";
+
+// Errors
+// OLD: import { AppError, handleError } from "@stnd/utils/errors"
+// NEW:
+import { AppError, handleError } from "@stnd/core/errors";
+
+// i18n
+// OLD: import { detectLanguage } from "@stnd/utils/i18n"
+// NEW:
+import { detectLanguage } from "@stnd/core/i18n";
+
+// E-ink
+// OLD: import { initEInk } from "@stnd/utils/eink"
+// NEW:
+import { initEInk } from "@stnd/client/eink";
+
+// Stores
+// OLD: import { toastStore, themeStore } from "@stnd/utils/stores"
+// NEW:
+import { toastStore, themeStore } from "@stnd/client/stores";
+
+// Document conversion
+// OLD: import { convertDocumentToMarkdown } from "@stnd/utils/document-converter"
+// NEW:
+import { convertDocumentToMarkdown } from "@stnd/press/document-converter";
+
+// Collections
+// OLD: import { defineStandardCollection } from "@stnd/utils/collections"
+// NEW:
+import { defineStandardCollection } from "@stnd/folio/collections";
+```
 
 ---
 
@@ -33,283 +151,243 @@ export default defineConfig({
       logLevel: "DEBUG", // 'INFO', 'WARN', 'ERROR', 'SILENT'
 
       // 2. Plugin Discovery
-      // Where to look for *.plugin.js files
-      pluginFolder: "src/plugins", 
-      
+      pluginFolder: "plugins",
+
       // 3. Manual Plugin Loading
-      // Explicitly load plugins from packages
-      // Usefull to load plugins available from @stnd/plugins
       pluginLoad: [
-        "@stnd/plugins/robots",
-        "@stnd/plugins/headers",
-        "@stnd/plugins/manifest",
+        "@stnd/folio/robots",
+        "@stnd/folio/headers",
+        "@stnd/folio/manifest",
       ],
     }),
   ],
 });
 ```
 
-This single Integration:
-1.  **Bootstraps the Plugin System**: Scans `src/plugins` and loads definitions.
-2.  **Configures Vite**: Sets up aliases (`@stnd/*`, plugins), virtual modules, and styling.
-3.  **Injects Globals**: Makes the Design System available explicitly or implicitly.
+This single integration:
+1.  **Bootstraps the Plugin System**: Scans `plugins/` and loads definitions.
+2.  **Configures Vite**: Sets up aliases (`@stnd/*`), virtual modules, and styling.
+3.  **Injects Globals**: Makes the Design System available.
 4.  **Orchestrates Middleware**: Chains middleware from all loaded plugins.
+
+---
+
+## 🧱 @stnd/core
+
+Server-side foundation shared across all Standard projects.
+
+### StandardRoot & StandardModel
+
+```typescript
+import { StandardRoot, StandardModel } from "@stnd/core";
+
+// Extend in your app:
+class Root extends StandardRoot {
+  static async enter(context) {
+    const root = await super.enter(context);
+    // Wire app-specific KV binding:
+    root.kv = root.env?.MY_APP_KV;
+    // Create app-specific Visitor:
+    root.visitor = await Visitor.fromUrl(root, context);
+    return root;
+  }
+}
+```
+
+### Auth (JWT + Sessions)
+
+```javascript
+import { signJWT, verifyJWT, getSession, createSession } from "@stnd/core/auth";
+
+const token = await signJWT({ id: 1, email: "user@example.com" }, secret);
+const payload = await verifyJWT(token, secret);
+const session = await getSession(request, secret, "my-session");
+```
+
+### Error Handling
+
+```javascript
+import { Errors, handleError, withErrorHandling } from "@stnd/core/errors";
+
+// Wrap API handlers automatically
+export const POST = withErrorHandling(async ({ request, locals }) => {
+  const user = locals.user;
+  if (!user) throw Errors.authRequired();
+  // ...
+});
+```
+
+### CORS
+
+```javascript
+import { getCorsHeaders, handleCorsPreFlight } from "@stnd/core/cors";
+```
+
+### i18n
+
+```javascript
+import { detectLanguage, getSupportedLanguages } from "@stnd/core/i18n";
+```
 
 ---
 
 ## 🎨 @stnd/design
 
-The design system is based on **classical typography** and the **golden ratio**. It provides a set of SCSS modules that layer up to a full framework.
+The design system is based on **classical typography** and the **golden ratio**.
 
-### 📐 Foundations (Tokens)
-
-The system automatically calculates scales based on mathematical ratios.
-
-#### Ratios
+### Ratios
 *   **Golden Ratio** (`1.618`): Used for major layout blocks.
-*   **Silver Ratio** (`1.414`): Used for **font scaling** and **line heights** (optical ratio).
+*   **Silver Ratio** (`1.414`): Used for font scaling and line heights.
 *   **Halfstep** (`1.272`): Square root of Golden Ratio.
 
-#### Typographic Scale
-Variable size tokens generated from the base font size (`1rem` / `16px`) and the Optical Ratio.
+### Typographic Scale
 
 | Token | Class | Description |
 | :--- | :--- | :--- |
 | `--scale-8` | `.scale-8` | Massive Display |
-| ... | ... | ... |
 | `--scale-2` | `.large` | Subheading |
 | **`--scale`** | `body` | **Base Size** |
 | `--scale-d2` | `.small` | Small Text |
 | `--scale-d3` | `.smaller` | Footnotes |
-| `--scale-d4` | `.micro` | metadata |
-| `--scale-d5` | `.nano` | tiny labels |
+| `--scale-d4` | `.micro` | Metadata |
+| `--scale-d5` | `.nano` | Tiny labels |
 
-#### Spacing Scale
-Based on the vertical rhythm (`1rlh` or `1rem` base).
+### Color System (OKLCH)
 
-*   `--space`: Base spacing unit.
-*   `--space-half`: 50% of base.
-*   `--space-1` to `--space-12`: Multipliers.
-*   `--space-d2` to `--space-d8`: Divisors (1/2 to 1/8).
+One seed color generates the entire palette:
 
-#### Color System (OKLCH)
-The system uses **OKLCH** color spaces to generate a harmonic palette from a single "Seed" color.
-
-**Semantic Colors:**
 *   `--color-background` / `--color-foreground`
-*   `--color-accent`: The primary brand color.
+*   `--color-accent`: Primary brand color.
 *   `--color-muted` / `--color-subtle`: Lower contrast text.
-*   `--color-border`: Automatically calculated borders.
-*   `--color-surface`: Card/Panel backgrounds.
+*   `--color-border`: Automatically calculated.
+*   `--color-surface`: Card/panel backgrounds.
 *   `--color-success` / `warning` / `error` / `info`.
 
-**Harmonic Palette:**
-*   `--color-red`, `--color-orange`, `--color-yellow`, `--color-green`, `--color-cyan`, `--color-blue`, `--color-magenta`.
-
 ---
 
-### 🧰 CSS Utilities
+## 🧩 @stnd/folio
 
-Class-based utilities for rapid development.
-
-#### Layout
-*   **Display**: `.block`, `.inline`, `.flex`, `.flex-col`, `.hidden`, `.visually-hidden`.
-*   **Sizing**: `.w-full`, `.h-screen`, `.w-auto`, `.max-width-screen`.
-*   **Centering**: `.center-content` (flex center), `.mh-auto` (margin auto).
-
-#### Spacing (Margin & Padding)
-Format: `[property][side]-[size]`
-*   **Property**: `m` (margin), `p` (padding).
-*   **Side**: `t` (top), `r`, `b`, `l`, `x` (inline), `y` (block).
-*   **Size**: `0`, `half`, `trim`, `leading`, `1`...`12`.
-*   *Example*: `.mt-2` (Margin top 2 units), `.px-half` (Padding horizontal half).
-
-#### Text & Typography
-*   **Size**: `.large`, `.small`, `.micro`.
-*   **Weight**: `.bold`, `.normal`.
-*   **Align**: `.left`, `.center`, `.right`, `.justify`.
-*   **Style**: `.uppercase`, `.lowercase`, `.capitalize`, `.no-wrap`, `.ellipsis`.
-*   **Color**: `.muted`, `.subtle`, `.accent`, `.red`, `.blue`...
-
-#### Colors (Backgrounds)
-*   `.bg-background`, `.bg-surface`, `.bg-secondary`.
-*   `.bg-red`, `.bg-blue`, etc.
-*   `.invert`: Swaps background and foreground colors.
-
----
-
-## 🧩 @stnd/plugins
-
-The Standard Plugin System enables a vertical-slice architecture. Plugins are self-contained modules that can inject routes, middleware, integrations, and tap into the Astro build lifecycle using **Unified Hooks**.
+The Standard Plugin System enables vertical-slice architecture.
 
 ### Anatomy of a Plugin
-
-A plugin is defined by an `index.plugin.js` file.
 
 ```javascript
 export default {
   id: "my-plugin",
   name: "Plugin Name",
-  description: "What it does",
 
-  // --- UNIFIED HOOKS ---
-  // Standard routes files based on extension:
-  // .js, .ts             -> LOGIC (Handlers)
-  // .astro, .svelte, .md -> UI (Interfaces)
   hooks: {
-    "astro:config:setup": "./hooks/setup.js",   // Astro lifecycle
-    "header:top": "./components/Banner.astro",  // UI Hook
-    "app:init": ["./init.js", "./Plug.astro"]   // Mixed logic/UI
+    "astro:config:setup": "./hooks/setup.js",
+    "header:top": "./components/Banner.astro",
   },
 
-  // --- ROUTING ---
   routes: [
     { path: "/feature", entrypoint: "./routes/index.astro" }
   ],
 
-  // --- ASSETS ---
   styles: ["./styles/main.scss"],
   scripts: ["./scripts/client.js"],
-  head: ["./scripts/head.js"],
 
-  // --- MIDDLEWARE ---
   middleware: [
     { entrypoint: "./middleware.js", order: 0 }
   ],
-
-  // --- INTEGRATIONS ---
-  integrations: [
-    // sitemap(), etc.
-  ]
 };
 ```
 
 ### Hook Consumption
 
-#### Interface Hooks (UI)
-To render all components registered to a specific Hook ID, use the `<Hook />` component.
-
 ```astro
 ---
-import Hook from "@stnd/plugins/Hook.astro";
+import Hook from "@stnd/folio/Hook.astro";
 ---
 <header>
   <Hook id="header:top" props={{ user: data }} />
 </header>
 ```
 
-#### Logic Hooks
-To trigger a logic hook from your application, use the `runHook` helper.
+---
+
+## 📰 @stnd/press
+
+Content processing engine.
+
+*   **Markdown → HTML** rendering with typography
+*   **Document conversion**: DOCX, PDF, HTML, RTF → Markdown
+*   **Typography transforms**: Smart quotes, hanging punctuation, etc.
 
 ```javascript
-import { runHook } from "virtual:standard/hooks";
-await runHook("app:init", { config: siteConfig });
+import { convertDocumentToMarkdown } from "@stnd/press/document-converter";
+
+const markdown = await convertDocumentToMarkdown(file);
 ```
+
+---
+
+## 🖥️ @stnd/client
+
+Client-side utilities and enhancements.
+
+*   `keyboard.js` — Keyboard shortcut management
+*   `gestures.js` — Touch gesture detection
+*   `copy-to-clipboard.js` — Clipboard operations
+*   `deep-link.js` — Text fragment URL generation
+*   `eink.js` — E-ink display detection and mode switching
+*   `stores.js` — Nanostores (toast, theme) for UI state
+*   `iconify.js` — Icon management
 
 ---
 
 ## 🔠 @stnd/fonts
 
-A collection of self-hosting plugins for beautiful typography.
+Self-hosting font plugins. Each font is an `index.folio.js`.
 
-### Available Fonts
-
-| Font Family | Package Path |
-| :--- | :--- |
-| **Inter** | `@stnd/fonts/inter` |
-| **Instrument Sans** | `@stnd/fonts/instrument-sans` |
-| **Instrument Serif** | `@stnd/fonts/instrument-serif` |
-| **IBM Plex Mono** | `@stnd/fonts/ibm-plex-mono` |
-| **Kalice** | `@stnd/fonts/kalice` |
-| **Newsreader** | `@stnd/fonts/newsreader` |
-| **Fraunces** | `@stnd/fonts/fraunces` |
-| **EB Garamond** | `@stnd/fonts/eb-garamond` |
-| **Brixton TC** | `@stnd/fonts/brixton-tc` |
-| **Cal Sans** | `@stnd/fonts/calsans` |
-| **Cargo Series** | `@stnd/fonts/cargo-*` (Arizona, Diatype, etc.) |
-| **Courier Prime** | `@stnd/fonts/courier-prime` |
-| **Fern** | `@stnd/fonts/fern` |
-| **Forrest** | `@stnd/fonts/forrest` |
-| **Futura Now** | `@stnd/fonts/futura-now` |
-| **Gnomon** | `@stnd/fonts/gnomon` |
-| **Gorton** | `@stnd/fonts/gorton` |
-| **Graveur** | `@stnd/fonts/graveur` |
-| **Helvetica (Mono/Now)** | `@stnd/fonts/helvetica-*` |
-| **Joly** | `@stnd/fonts/joly` |
-| **Literata** | `@stnd/fonts/literata` |
-| **Maple** | `@stnd/fonts/maple` |
-| **Monaspace** | `@stnd/fonts/monaspace` |
-| **MonoLisa** | `@stnd/fonts/monolisa` |
-| **Monosten** | `@stnd/fonts/monosten` |
-| **National Park** | `@stnd/fonts/national-park` |
-| **Oktah** | `@stnd/fonts/oktah` |
-| **Söhne** | `@stnd/fonts/sohne` |
-| **Source Serif 4** | `@stnd/fonts/source-serif-4` |
-| **Souvenir Mono** | `@stnd/fonts/souvenir-mono` |
-| **TC Jimmy Serif** | `@stnd/fonts/tc-jimmy-serif-pro` |
-
----
-
-## 🧱 @stnd/compo
-
-Core UI components available via `import from "@stnd/compo/..."`.
-
-### Components
-
-*   **`StandardPlugin.astro`**: The Zone renderer for the spore system.
-*   **`Toast.astro`**: Notifications system.
-*   **`Shad.astro`**: Shadow DOM / Encapsulated style wrapper.
-*   **`Backlinks.astro`**: Automatic backlink listing.
-*   **`Comments.astro`**: Comment thread component.
-*   **`Dropdown.astro`**: Accessible dropdown menu.
-*   **`Logo.astro` / `LogoIcon.astro`**: Branding assets.
-*   **`Menu.astro`**: Navigation menu.
-*   **`ReadingTime.astro`**: Estimated reading time indicator.
+```javascript
+// In astro.config.mjs pluginLoad:
+pluginLoad: [
+  "@stnd/fonts/inter",
+  "@stnd/fonts/instrument-serif",
+  "@stnd/fonts/ibm-plex-mono",
+]
+```
 
 ---
 
 ## 🛠 @stnd/utils
 
-Helper library for content processing. `import ... from "@stnd/utils"`.
+Pure utility functions. **No business logic, no opinions, no side effects.**
 
 ### String & Content
-*   `slugify(text)` - Robust slug generation (normalizes accents).
-*   `excerptWords(content, maxWords)` - Generates excerpts from Markdown/HTML.
-*   `firstParagraph(content)` - Extracts the first paragraph.
-*   `getReadingTime(text)` - Calculates reading time.
-*   `numberOfWords(text)` - Word count.
-*   `removeTags(content, tags)` - Strip specific HTML tags.
-*   `filterTags(content, tags)` - Keep only specific HTML tags.
-*   `stripText(content)` - Remove all HTML tags.
+*   `slugify(text)` — Robust slug generation
+*   `excerptWords(content, maxWords)` — Markdown-aware excerpts
+*   `firstParagraph(content)` — Extract first paragraph
+*   `getReadingTime(text)` — Reading time estimation
+*   `numberOfWords(text)` — Word count
 
 ### Filenames & IDs
-*   `isNanoId(str)` - Validate Nano ID format.
-*   `generateShortId(length)` - Generate random short ID.
-*   `sanitizeFilename(name, fallback)` - Safe filename string.
-*   `makeUniqueFilename(base, usedSet)` - Ensure unique filename.
-*   `generatePermalink(fileIdOrStem)` - Create standard URL paths.
+*   `isNanoId(str)` — Validate Nano ID format
+*   `generateShortId(length)` — Random short ID
+*   `sanitizeFilename(name, fallback)` — Safe filename string
+*   `makeUniqueFilename(base, usedSet)` — Ensure unique filename
 
-### CSS Sanitization (Security)
-*   `sanitizeCssColor(value)` - Validates CSS color strings (hex, rgb, hsl, oklch).
-*   `sanitizeCssFontFamily(value)` - Validates font family strings.
-*   `sanitizeCssNumber(value)` - Validates numeric values with units (px, rem, %, etc.).
+### CSS Sanitization
+*   `sanitizeCssColor(value)` — Validates CSS color strings
+*   `sanitizeCssFontFamily(value)` — Validates font family strings
+*   `sanitizeCssNumber(value)` — Validates numeric values with units
 
 ### Date & Time
-*   `formatDate(date, format)` - Formats: 'iso', 'html', 'dot', or locale default.
-*   `getYear(date)` - Extract year.
-*   `timeAgo(timestamp)` - Relative time ("5m ago", "2d ago").
+*   `formatDate(date, format)` — ISO, HTML, dot, or locale
+*   `getYear(date)` — Extract year
+*   `timeAgo(timestamp)` — Relative time ("5m ago")
 
 ### Data & Logic
-*   `deepMerge(target, ...sources)` - Deep object merging.
-*   `validateEmail(email)` - Basic email validation.
-*   `generateApiKey()` - Secure random API key generation.
-*   `filterData(arr, path, value)` - Filter array by nested property.
+*   `deepMerge(target, ...sources)` — Deep object merging
+*   `validateEmail(email)` — Basic email validation
+*   `generateApiKey()` — Secure random API key
+*   `filterData(arr, path, value)` — Filter by nested property
 
 ---
 
 ## 📡 @stnd/log
-
-A simple, colorful logger for the ecosystem.
 
 ```javascript
 import Log from "@stnd/log";

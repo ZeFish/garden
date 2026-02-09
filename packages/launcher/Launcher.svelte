@@ -46,6 +46,7 @@
   let inputEl = $state();
   let debounceTimer;
   let currentUser = $state(null);
+  let dynamicSize = $state(null);
   // Remote state sync
   let coreActiveView = $state(null);
   let coreWindowSize = $state({ width: "standard", height: "standard" });

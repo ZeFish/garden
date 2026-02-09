@@ -1,0 +1,79 @@
+---
+/**
+ * writer/[...slug].astro - Note Editor
+ *
+ * Creates or edits notes using the Writer component.
+ * Uses Note model class for clean data loading.
+ */
+export const prerender = false;
+
+import Base from "../../spine/layouts/Base.astro";
+import Writer from "@folio/writer/Writer.astro";
+import { Note } from "folio/spine/models/Note";
+import Log from "@stnd/log";
+
+const log = Log({ scope: "writer" });
+
+const { slug } = Astro.params;
+const { root } = Astro.locals;
+
+let initialData: any = {
+  title: "",
+  content: "",
+  visibility: "public",
+};
+let noteNotFound = false;
+let pageTitle = "New Note - Standard Garden";
+
+if (slug) {
+  try {
+    // 🌿 HARVEST: Fetch the note from the garden context
+    const note = await Note.load(root, slug);
+
+    if (!note) {
+      noteNotFound = true;
+      initialData = null;
+      pageTitle = "Note Not Found";
+      log.warn(`Note not found: ${slug}`);
+    } else {
+      initialData = {
+        title: note.raw.title || "",
+        content: note.raw.content || "",
+        visibility: note.raw.visibility || "public",
+      };
+      pageTitle = `Edit ${note.raw.title || "Note"} - Standard Garden`;
+    }
+  } catch (e) {
+    log.error("Failed to load note:", e);
+    noteNotFound = true;
+    initialData = null;
+    pageTitle = "Error Loading Note";
+  }
+}
+---
+
+<Base title={pageTitle}>
+  <main class="writer_page rhythm prose">
+    <Writer class="feature mt-2" slug={slug} initialData={initialData} />
+    {
+      noteNotFound && (
+        <script is:inline>
+          window.dispatchEvent(
+            new CustomEvent("toast", {
+              detail: {
+                message: "Note not found or unavailable",
+                type: "error",
+              },
+            })
+          );
+        </script>
+      )
+    }
+  </main>
+</Base>
+
+<style is:global>
+  html:has(.writer_page) {
+    background: color-mix(in srgb, var(--color-background) 90%, black) !important;
+  }
+</style>

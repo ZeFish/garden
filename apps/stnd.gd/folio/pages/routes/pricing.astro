@@ -1,0 +1,599 @@
+---
+// @ts-nocheck
+export const prerender = false;
+
+import Forest from "@folio/spine/layouts/Forest.content.astro";
+import Base from "../../spine/layouts/Base.astro";
+
+const { root } = Astro.locals;
+---
+
+<Base title="Pricing - Standard Garden">
+  <main class="prose rhythm container mt-6">
+    <header class="center mb-4">
+      <h1 class="mt-0">Honest Pricing</h1>
+      <p class="lead muted">
+        Choose the tier that fits your needs. No tricks, no hidden fees.
+      </p>
+    </header>
+
+    <!-- Pricing Tiers -->
+    <div class="pricing-grid full">
+      <!-- Anonymous Tier -->
+      <article class="pricing-card">
+        <header class="pricing-header">
+          <h3 class="tier-name">Anonymous</h3>
+          <div class="tier-price">
+            <span class="price-period">Free</span>
+          </div>
+          <p class="tier-tagline muted small">Try it, no strings attached</p>
+        </header>
+
+        <div class="pricing-body">
+          <ul class="feature-list no-bullet">
+            <li class="feature-item">
+              <span class="feature-icon check">✓</span>
+              <span>Unlimited pastes</span>
+            </li>
+            <li class="feature-item">
+              <span class="feature-icon check">✓</span>
+              <span>7-day lifespan</span>
+            </li>
+            <li class="feature-item">
+              <span class="feature-icon check">✓</span>
+              <span>Beautiful typography</span>
+            </li>
+            <li class="feature-item">
+              <span class="feature-icon check">✓</span>
+              <span>All six Temperaments</span>
+            </li>
+            <li class="feature-item">
+              <span class="feature-icon check">✓</span>
+              <span>Public sharing</span>
+            </li>
+            <li class="feature-item">
+              <span class="feature-icon muted">×</span>
+              <span class="muted">No account needed</span>
+            </li>
+          </ul>
+
+          <a href="/" class="btn outline w-full mt-2" data-astro-prefetch
+            >Start Writing</a
+          >
+        </div>
+      </article>
+
+      <!-- Free Tier -->
+      <article class="pricing-card mt-0">
+        <header class="pricing-header">
+          <h3 class="tier-name">Free Account</h3>
+          <div class="tier-price">
+            <span class="price-period">Free forever</span>
+          </div>
+          <p class="tier-tagline muted small">Perfect for personal use</p>
+        </header>
+
+        <div class="pricing-body">
+          <ul class="feature-list no-bullet">
+            <li class="feature-item">
+              <span class="feature-icon check">✓</span>
+              <span><strong>10 permanent notes</strong></span>
+            </li>
+            <li class="feature-item">
+              <span class="feature-icon check">✓</span>
+              <span>Beautiful typography</span>
+            </li>
+            <li class="feature-item">
+              <span class="feature-icon check">✓</span>
+              <span>All six Temperaments</span>
+            </li>
+            <li class="feature-item">
+              <span class="feature-icon check">✓</span>
+              <span>Custom username</span>
+            </li>
+            <li class="feature-item">
+              <span class="feature-icon check">✓</span>
+              <span>/@username URLs</span>
+            </li>
+            <li class="feature-item">
+              <span class="feature-icon check">✓</span>
+              <span>Backlinks & Mycelium</span>
+            </li>
+            <li class="feature-item">
+              <span class="feature-icon check">✓</span>
+              <span>API access</span>
+            </li>
+            <li class="feature-item">
+              <span class="feature-icon check">✓</span>
+              <span>Email to note</span>
+            </li>
+          </ul>
+
+          {
+            root?.garden?.visitor?.raw ? (
+              root?.garden?.visitor?.raw?.tier === "free" ? (
+                <button class="btn ghost w-full mt-2" disabled>
+                  Current Tier
+                </button>
+              ) : (
+                <button class="btn outline w-full mt-2" disabled>
+                  Downgrade Available
+                </button>
+              )
+            ) : (
+              <button
+                class="btn primary w-full mt-2"
+                data-launcher-view="::login"
+              >
+                Create Account
+              </button>
+            )
+          }
+        </div>
+      </article>
+
+      <!-- Paid Tier -->
+      <article class="pricing-card featured mt-0">
+        <div class="featured-badge">
+          <span class="small bold">Best Value</span>
+        </div>
+        <header class="pricing-header">
+          <h3 class="tier-name">Paid</h3>
+          <div class="tier-price">
+            <span class="price-currency">$</span>
+            <span class="price-amount">4</span>
+            <span class="price-period">/month</span>
+          </div>
+          <p class="tier-tagline muted small">For serious writers</p>
+        </header>
+
+        <div class="pricing-body">
+          <ul class="feature-list no-bullet">
+            <li class="feature-item">
+              <span class="feature-icon check signal">✓</span>
+              <span><strong>Unlimited notes</strong></span>
+            </li>
+            <li class="feature-item">
+              <span class="feature-icon check signal">✓</span>
+              <span><strong>Private notes</strong></span>
+            </li>
+            <li class="feature-item">
+              <span class="feature-icon check signal">✓</span>
+              <span><strong>Custom domain</strong></span>
+            </li>
+            <li class="feature-item">
+              <span class="feature-icon check">✓</span>
+              <span>Everything in Free</span>
+            </li>
+            <li class="feature-item">
+              <span class="feature-icon check">✓</span>
+              <span>Priority support</span>
+            </li>
+            <li class="feature-item">
+              <span class="feature-icon check">✓</span>
+              <span>Version history</span>
+            </li>
+            <li class="feature-item">
+              <span class="feature-icon check">✓</span>
+              <span>Export tools</span>
+            </li>
+            <li class="feature-item">
+              <span class="feature-icon check">✓</span>
+              <span>Forever yours</span>
+            </li>
+          </ul>
+
+          {
+            root?.garden?.visitor?.raw ? (
+              root?.garden?.visitor?.raw?.tier === "paid" ? (
+                <button class="btn ghost w-full mt-2" disabled>
+                  Current Tier
+                </button>
+              ) : (
+                <button class="btn signal w-full mt-2" id="upgrade-btn">
+                  Upgrade Now
+                </button>
+              )
+            ) : (
+              <button
+                class="btn signal w-full mt-2"
+                data-launcher-view="::login"
+              >
+                Get Started
+              </button>
+            )
+          }
+        </div>
+      </article>
+    </div>
+
+    <!-- FAQ Section -->
+    <section class="faq mt-6">
+      <h2 class="center mb-2">Frequently Asked Questions</h2>
+
+      <details class="faq-item">
+        <summary class="faq-question">Why only 10 notes for free?</summary>
+        <div class="faq-answer">
+          <p>
+            We want to offer a genuinely useful free tier, not a crippled demo.
+            10 notes is enough for most personal use—think of it like a
+            well-curated bookshelf, not an infinite warehouse.
+          </p>
+          <p>
+            If you need more, upgrading is just $4/month. That's one coffee, and
+            it keeps the service sustainable without ads or tracking.
+          </p>
+        </div>
+      </details>
+
+      <details class="faq-item">
+        <summary class="faq-question">
+          What happens to my notes after 7 days (anonymous)?
+        </summary>
+        <div class="faq-answer">
+          <p>
+            Anonymous notes are automatically composted (deleted) after 7 days.
+            This keeps our infrastructure lean and costs low.
+          </p>
+          <p>
+            Create a free account if you want your notes to stick around
+            permanently.
+          </p>
+        </div>
+      </details>
+
+      <details class="faq-item">
+        <summary class="faq-question">Can I cancel anytime?</summary>
+        <div class="faq-answer">
+          <p>
+            Absolutely. Cancel anytime, no questions asked. You'll keep access
+            until the end of your billing period, then revert to the free tier.
+          </p>
+          <p>Your notes stay safe—we never delete your content.</p>
+        </div>
+      </details>
+
+      <details class="faq-item">
+        <summary class="faq-question">
+          What does "custom domain" mean?
+        </summary>
+        <div class="faq-answer">
+          <p>
+            Paid users can connect their own domain (e.g., notes.yourname.com)
+            to their Standard Garden. Your notes will be served from your
+            domain, making it truly yours.
+          </p>
+          <p>
+            You'll need to own a domain and configure DNS settings—full
+            instructions provided.
+          </p>
+        </div>
+      </details>
+
+      <details class="faq-item">
+        <summary class="faq-question">
+          Do you use AI to generate content?
+        </summary>
+        <div class="faq-answer">
+          <p>
+            <strong>Absolutely not.</strong> We use AI (Vectorize) only to
+            <em>connect</em> human thoughts via semantic search, never to
+            <em>generate</em> them.
+          </p>
+          <p>
+            Standard Garden is proudly anti-slop. We index human creativity; we
+            don't replace it.
+          </p>
+        </div>
+      </details>
+
+      <details class="faq-item">
+        <summary class="faq-question">
+          How are you different from Notion/Medium/Substack?
+        </summary>
+        <div class="faq-answer">
+          <p>
+            We're not competing with them. Standard Garden is more like Pastebin
+            or WeTransfer—a simple utility that does one thing well.
+          </p>
+          <p>
+            No dashboard. No analytics. No growth hacking. Just paste your text,
+            get a beautiful URL, share it. Done.
+          </p>
+        </div>
+      </details>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="cta center mt-6 mb-4">
+      <h2>Ready to plant your first thought?</h2>
+      <p class="muted">
+        Start with the free tier. Upgrade only if you love it.
+      </p>
+      <div class="mt-2">
+        {
+          !root?.garden?.visitor?.raw?.isAnonymous ? (
+            <a href="/writer" class="btn primary" data-astro-prefetch>
+              Start Writing
+            </a>
+          ) : (
+            <button class="btn primary" data-launcher-view="::login">
+              Create Free Account
+            </button>
+          )
+        }
+      </div>
+    </section>
+  </main>
+</Base>
+
+<style>
+  /* Pricing Grid */
+  .pricing-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: var(--space-2);
+    margin-block: var(--space-4);
+  }
+
+  @media (min-width: 768px) {
+    .pricing-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  /* Pricing Cards */
+  .pricing-card {
+    background: var(--color-secondary);
+    border: var(--border);
+    border-radius: var(--radius);
+    padding: var(--space-2);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    transition: all var(--transition);
+  }
+
+  .pricing-card:hover {
+    border-color: var(--color-accent);
+    box-shadow: var(--shadow-l);
+    transform: translateY(-2px);
+  }
+
+  .pricing-card.featured {
+    border-color: var(--color-accent);
+    border-width: 2px;
+    box-shadow: var(--shadow-l);
+  }
+
+  .featured-badge {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%) translateY(-50%);
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+    padding: var(--space-half) var(--space);
+    border-radius: var(--radius);
+    font-size: var(--scale-d2);
+    font-family: var(--font-interface);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  /* Pricing Header */
+  .pricing-header {
+    text-align: center;
+    margin-bottom: var(--space-2);
+    padding-bottom: var(--space-2);
+    border-bottom: var(--border);
+  }
+
+  .tier-name {
+    margin: 0 0 var(--space) 0;
+    font-size: var(--scale-2);
+    font-weight: var(--font-weight-bold);
+  }
+
+  .tier-price {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: var(--trim);
+    margin-bottom: 0;
+  }
+
+  .price-currency {
+    font-size: var(--scale);
+    font-weight: var(--font-weight-bold);
+    /* Slightly muted to de-emphasize currency symbol vs amount */
+    color: var(--color-muted);
+  }
+
+  .price-amount {
+    font-size: var(--scale-2);
+    font-weight: var(--font-weight-bold);
+    line-height: 1;
+  }
+
+  .price-period {
+    font-size: var(--scale-d2);
+    color: var(--color-muted);
+  }
+
+  .tier-tagline {
+    margin-top: var(--space-half);
+    color: var(--color-muted);
+    font-size: var(--scale-d2);
+  }
+
+  /* Pricing Body */
+  .pricing-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .feature-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    flex: 1;
+  }
+
+  .feature-item {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-half);
+    margin-bottom: calc(var(--space-half) + var(--trim));
+    font-size: var(--scale-d2);
+  }
+
+  .feature-icon {
+    flex-shrink: 0;
+    width: var(--space);
+    height: var(--space-half);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: var(--font-weight-bold);
+  }
+
+  .feature-icon.check {
+    color: var(--color-green);
+  }
+
+  .feature-icon.signal {
+    color: var(--color-accent);
+  }
+
+  .feature-icon.muted {
+    color: var(--color-muted);
+  }
+
+  /* FAQ Section */
+  .faq {
+    max-width: 48rem;
+    margin-inline: auto;
+  }
+
+  .faq-item {
+    border-bottom: var(--border);
+    padding: var(--space) 0;
+  }
+
+  .faq-item:first-of-type {
+    border-top: var(--border);
+  }
+
+  .faq-question {
+    font-weight: var(--font-weight-bold);
+    cursor: pointer;
+    padding: var(--space-half) 0;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .faq-question::after {
+    content: "+";
+    font-weight: 300;
+    transition: transform var(--transition);
+  }
+
+  .faq-item[open] .faq-question::after {
+    transform: rotate(45deg);
+  }
+
+  .faq-answer {
+    padding: var(--space) 0;
+    color: var(--wash);
+  }
+
+  .faq-answer p {
+    margin-bottom: var(--space);
+  }
+
+  .faq-answer p:last-child {
+    margin-bottom: 0;
+  }
+
+  /* CTA Section */
+  .cta {
+    padding: var(--space-4) var(--space-2);
+    border-radius: var(--radius);
+    background: linear-gradient(
+      135deg,
+      transparent 0%,
+      var(--wash) 50%,
+      transparent 100%
+    );
+  }
+
+  .cta h2 {
+    margin-bottom: var(--space);
+  }
+</style>
+
+<script>
+  function initPricingPage() {
+    // Signup buttons are now handled by data-compass-view
+    const upgradeBtn = document.getElementById("upgrade-btn");
+
+    // Handle upgrade button click (safely typed, resilient import usage)
+    if (upgradeBtn) {
+      const btn = /** @type {HTMLButtonElement} */ (upgradeBtn);
+      btn.addEventListener("click", async () => {
+        btn.textContent = "Loading...";
+        if (btn instanceof HTMLButtonElement) btn.disabled = true;
+
+        try {
+          // Import actions module and defensively call createCheckoutSession
+          const actionsModule = await import("astro:actions");
+          const result = await (actionsModule &&
+          (actionsModule as any).createCheckoutSession
+            ? (actionsModule as any).createCheckoutSession()
+            : Promise.resolve(null));
+
+          if (result && result.error) {
+            throw new Error(
+              (result.error && result.error.message) ||
+                "Failed to create checkout session",
+            );
+          }
+
+          if (result && result.data && result.data.url) {
+            window.location.href = result.data.url;
+          } else {
+            throw new Error("No checkout URL returned");
+          }
+        } catch (err) {
+          // Best-effort message extraction for unknown error shapes
+          const message =
+            err && err instanceof Error
+              ? err.message
+              : String(err || "Upgrade failed");
+          console.error("Upgrade failed", err);
+          window.dispatchEvent(
+            new CustomEvent("toast", {
+              detail: {
+                message,
+                type: "error",
+              },
+            }),
+          );
+          btn.textContent = "Upgrade Now";
+          if (btn instanceof HTMLButtonElement) btn.disabled = false;
+        }
+      });
+    }
+  }
+
+  // Initialize on page load (guarding existence of window for SSR)
+  if (typeof window !== "undefined") {
+    initPricingPage();
+    // Re-initialize after Astro page transitions
+    document.addEventListener("astro:page-load", initPricingPage);
+  }
+</script>

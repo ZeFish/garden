@@ -2,9 +2,9 @@
     "name": "@stnd/launcher",
     "version": "1.0.0",
     "type": "module",
-    "main": "index.plugin.js",
+    "main": "index.folio.js",
     "exports": {
-        ".": "./index.plugin.js",
+        ".": "./index.folio.js",
         "./launcher": "./launcher.ts",
         "./Launcher.svelte": "./Launcher.svelte",
         "./transitions": "./transitions.js",
