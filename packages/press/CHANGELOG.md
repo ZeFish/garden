@@ -1,4 +1,23 @@
-# @stnd/md
+# @stnd/press
+
+## 0.6.0
+
+### Minor Changes
+
+- **Breaking**: Removed `document-converter.js` — moved to new `@stnd/ingest` package
+- **Breaking**: Removed `rehype-markdown/` plugins (markdown-it is the single rendering path, works in Cloudflare Workers)
+- **Breaking**: Sanitization now **opt-in** (`sanitize: false` by default)
+- **Breaking**: Removed `@stnd/utils` dependency
+- Added `frontmatter` option to accept pre-parsed frontmatter (skip re-parsing from content)
+- Added `locale` option (replaces `lang`)
+- Lazy-initialize typography plugins (no module-level side effects on import)
+- Removed dead dependencies: `cheerio`, `mammoth`, `pdfjs-dist`, `html-to-md`
+- Added `<video>`, `<source>`, `<section>`, `<aside>`, `<nav>`, `style` attr to sanitization allowlist
+- Cleaner parser cache key (no more `JSON.stringify` of entire config)
+
+### Patch Changes
+
+- Removed unused benchmark and test-createPreview scripts
 
 ## 0.5.0
 

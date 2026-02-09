@@ -1,13 +1,20 @@
 /**
- * @stnd/astro Press Engine
+ * @stnd/press — Markdown → Beautiful HTML
  *
- * A unified markdown rendering engine for Standard Garden.
- * Supports:
- * - markdown-it with custom plugins (Callouts, Footnotes)
- * - PrismJS syntax highlighting
- * - Standard Garden Plugins (custom logic extensions)
- * - Sanitization with DOMPurify
- * - Content analysis (extract title, preview, etc)
+ * A focused markdown rendering engine with classical typography.
+ * Built on markdown-it, enhanced with a typography plugin pipeline.
+ *
+ * Designed for Cloudflare Workers / edge environments.
+ *
+ * @example
+ *   import { Press } from "@stnd/press";
+ *   const press = new Press(markdownBody);
+ *   await press.parse();
+ *   console.log(press.html);
+ *
+ * @example With pre-parsed frontmatter (from Astro content collections):
+ *   const press = new Press(entry.body, { frontmatter: entry.data });
+ *   await press.parse();
  */
 
 import MarkdownIt from "markdown-it";
@@ -18,9 +25,8 @@ import { parse as parseYAML } from "yaml";
 import { parseHTML } from "linkedom";
 import Log from "@stnd/log";
 
-// Re-export lightweight helpers so `import { extractTitleFromContent } from "@stnd/press"`
-// still works. For bundle-conscious consumers, import from "@stnd/press/helpers" directly
-// to avoid pulling in the heavy rendering engine.
+// Re-export lightweight helpers for convenience.
+// For bundle-conscious consumers, import from "@stnd/press/helpers" directly.
 export {
   parseFrontmatter,
   extractTitleFromContent,
@@ -32,21 +38,20 @@ export {
   shouldShowIndex,
 } from "./helpers.js";
 
-// Local imports for internal use by the Press class
 import {
   parseFrontmatter,
   extractTitleFromContent,
   createPreview,
   getReadingTime,
   applyFrontmatterEnrichment,
-  extractCssVariables,
-  generateOgImageUrl,
 } from "./helpers.js";
 
 const log = Log({ scope: "Press" });
 
-// Optional: Prism components (these might need to be imported by the consumer
-// to avoid bundling everything if they don't want to, but we provide defaults)
+// ─── Prism Language Support ──────────────────────────────────────
+// Default languages. Consumers can import additional prismjs/components
+// before creating a Press instance to add more languages.
+
 import "prismjs/components/prism-bash.js";
 import "prismjs/components/prism-yaml.js";
 import "prismjs/components/prism-json.js";
@@ -55,34 +60,45 @@ import "prismjs/components/prism-javascript.js";
 import "prismjs/components/prism-typescript.js";
 import "prismjs/components/prism-css.js";
 
-// Core plugin logic inlined/removed
+// ─── Typography (lazy-initialized) ──────────────────────────────
 
-// Lazy-load DOMPurify for XSS protection
-let domPurifyPromise;
-async function getDOMPurify() {
-  if (!domPurifyPromise) {
-    // Server-side (Node/Cloudflare) needs a Window object
-    if (typeof window === "undefined") {
-      try {
-        const { window } = parseHTML("<html><body></body></html>");
-        const createDOMPurify = (await import("dompurify")).default;
-        domPurifyPromise = createDOMPurify(window);
-      } catch (e) {
-        console.error(
-          "[Press] Failed to initialize DOMPurify with linkedom",
-          e,
-        );
-        // Fallback to basic passthrough if everything fails
-        return { sanitize: (html) => html };
-      }
-    } else {
-      // Browser-side
-      const createDOMPurify = (await import("dompurify")).default;
-      domPurifyPromise = createDOMPurify(window);
-    }
-  }
-  return domPurifyPromise;
+let typographyInitialized = false;
+let typoPre, typoPost, typoRules, typoMdPlugins, typoFindUnprocessed;
+
+function ensureTypography() {
+  if (typographyInitialized) return;
+  typographyInitialized = true;
+
+  // These are synchronous imports (already in the bundle), but we defer
+  // the initialization call so it only happens when Press is actually used.
+  const typo = require_typography();
+  typo.initializeTypographyPlugins();
 }
+
+/** Inline require so the module body doesn't execute on import */
+function require_typography() {
+  // Dynamic import isn't needed — these are local files already bundled.
+  // We just defer the side-effectful init call.
+  const mod = _typoModule();
+  typoPre = mod.runPreProcessing;
+  typoPost = mod.runPostProcessing;
+  typoRules = mod.getRulesForLocale;
+  typoMdPlugins = mod.getMarkdownItPlugins;
+  typoFindUnprocessed = mod.findUnprocessedPatterns;
+  return mod;
+}
+
+// We use a real import but store it. The plugins only register when
+// initializeTypographyPlugins() is called (which we defer).
+import * as _typoModuleRef from "./typography/index.js";
+function _typoModule() {
+  return _typoModuleRef;
+}
+
+// Re-export for consumers who need direct typography access
+export { initializeTypographyPlugins } from "./typography/index.js";
+
+// ─── Sanitization (opt-in, lazy-loaded) ──────────────────────────
 
 const SANITIZE_CONFIG = {
   ALLOWED_TAGS: [
@@ -123,6 +139,8 @@ const SANITIZE_CONFIG = {
     "img",
     "figure",
     "figcaption",
+    "video",
+    "source",
     "table",
     "thead",
     "tbody",
@@ -132,6 +150,9 @@ const SANITIZE_CONFIG = {
     "td",
     "details",
     "summary",
+    "section",
+    "aside",
+    "nav",
     "svg",
     "path",
     "circle",
@@ -153,6 +174,7 @@ const SANITIZE_CONFIG = {
     "height",
     "target",
     "rel",
+    "style",
     "colspan",
     "rowspan",
     "start",
@@ -183,6 +205,13 @@ const SANITIZE_CONFIG = {
     "x2",
     "y2",
     "points",
+    "controls",
+    "autoplay",
+    "muted",
+    "loop",
+    "playsinline",
+    "poster",
+    "type",
   ],
   ALLOW_DATA_ATTR: false,
   ADD_ATTR: ["target"],
@@ -190,71 +219,38 @@ const SANITIZE_CONFIG = {
     /^(?:(?:(?:f|ht)tps?|mailto|tel|callto|sms|cid|xmpp):|[^a-z]|[a-z+.\-]+(?:[^a-z+.\-:]|$))/i,
 };
 
-const DEFAULT_CONFIG = {
-  lang: "en",
+let _domPurifyInstance;
+
+async function getDOMPurify() {
+  if (_domPurifyInstance) return _domPurifyInstance;
+
+  try {
+    const { window } = parseHTML("<html><body></body></html>");
+    const createDOMPurify = (await import("dompurify")).default;
+    _domPurifyInstance = createDOMPurify(window);
+  } catch (e) {
+    log.warn("DOMPurify unavailable, sanitization disabled", e);
+    _domPurifyInstance = { sanitize: (html) => html };
+  }
+
+  return _domPurifyInstance;
+}
+
+// ─── Markdown-it Parser ──────────────────────────────────────────
+
+const DEFAULT_OPTIONS = {
+  locale: "en",
   html: true,
   breaks: true,
   linkify: true,
   typographer: false,
-  sanitize: true,
+  sanitize: false, // Opt-in. Astro/frameworks handle this. Enable for user-generated content.
   renderHtmlAsRaw: false,
+  checkSyntax: true,
+  plugins: null, // Folio press plugins (from index.folio.js). Pass explicitly.
+  frontmatter: null, // Pre-parsed frontmatter. Skips re-parsing from content.
 };
 
-function createParser(options = {}) {
-  const config = { ...DEFAULT_CONFIG, ...options };
-
-  const parser = MarkdownIt({
-    html: config.html,
-    breaks: config.breaks,
-    linkify: config.linkify,
-    typographer: config.typographer,
-    quotes: "\"\"''",
-    highlight: function (str, lang) {
-      if (lang && Prism.languages[lang]) {
-        try {
-          return `<pre class="language-${lang}"><code class="language-${lang}">${Prism.highlight(
-            str,
-            Prism.languages[lang],
-            lang,
-          )}</code></pre>`;
-        } catch (__) {}
-      }
-      return `<pre class="language-text"><code>${escapeHtml(str)}</code></pre>`;
-    },
-  })
-    .use(markdown_it_obsidian_callouts)
-    .use(markdownItFootnote);
-
-  // Override fence renderer for raw HTML support
-  const defaultFence =
-    parser.renderer.rules.fence ||
-    function (tokens, idx, options, env, self) {
-      return self.renderToken(tokens, idx, options);
-    };
-
-  parser.renderer.rules.fence = function (tokens, idx, options, env, self) {
-    const token = tokens[idx];
-    if (token.info.trim() === "html" && config.renderHtmlAsRaw) {
-      return token.content;
-    }
-    return defaultFence(tokens, idx, options, env, self);
-  };
-
-  // Register Typography Plugins (Tags, etc.)
-  const typoPlugins = getMarkdownItPlugins();
-  typoPlugins.forEach((plugin) => {
-    if (plugin.fn) {
-      parser.use(plugin.fn);
-    }
-  });
-
-  parser.renderer.rules.footnote_block_open = () =>
-    '<section class="footnotes">\n' + '<ol class="footnotes-list">\n';
-
-  return parser;
-}
-
-// Simple escapeHtml utility to avoid 'this' context issues in markdown-it options
 function escapeHtml(str) {
   const map = {
     "&": "&amp;",
@@ -266,43 +262,99 @@ function escapeHtml(str) {
   return str.replace(/[&<>"']/g, (m) => map[m]);
 }
 
-// parseFrontmatter is now in helpers.js, re-exported above.
-// Local import for internal use by the Press class:
-import { parseFrontmatter as _parseFrontmatter } from "./helpers.js";
-
-/**
- * Press Engine Class
- */
+/** Parser cache — avoids recreating markdown-it for identical configs */
 const PARSER_CACHE = new Map();
 
-function getCachedParser(config) {
-  const key = JSON.stringify(config);
+function createParser(options = {}) {
+  const parser = MarkdownIt({
+    html: options.html ?? true,
+    breaks: options.breaks ?? true,
+    linkify: options.linkify ?? true,
+    typographer: options.typographer ?? false,
+    quotes: "\"\"''",
+    highlight(str, lang) {
+      if (lang && Prism.languages[lang]) {
+        try {
+          return `<pre class="language-${lang}"><code class="language-${lang}">${Prism.highlight(str, Prism.languages[lang], lang)}</code></pre>`;
+        } catch (_) {
+          /* fall through */
+        }
+      }
+      return `<pre class="language-text"><code>${escapeHtml(str)}</code></pre>`;
+    },
+  })
+    .use(markdown_it_obsidian_callouts)
+    .use(markdownItFootnote);
+
+  // Raw HTML code blocks: ```html blocks render as raw HTML when enabled
+  const defaultFence =
+    parser.renderer.rules.fence ||
+    function (tokens, idx, opts, env, self) {
+      return self.renderToken(tokens, idx, opts);
+    };
+
+  parser.renderer.rules.fence = function (tokens, idx, opts, env, self) {
+    const token = tokens[idx];
+    if (token.info.trim() === "html" && options.renderHtmlAsRaw) {
+      return token.content;
+    }
+    return defaultFence(tokens, idx, opts, env, self);
+  };
+
+  // Footnote block styling
+  parser.renderer.rules.footnote_block_open = () =>
+    '<section class="footnotes">\n<ol class="footnotes-list">\n';
+
+  // Register typography markdown-it plugins (tags, wikilinks, etc.)
+  ensureTypography();
+  const mdPlugins = typoMdPlugins();
+  mdPlugins.forEach((p) => {
+    if (p.fn) parser.use(p.fn);
+  });
+
+  return parser;
+}
+
+function getCachedParser(options) {
+  // Cache key based on the options that affect parser creation
+  const key = `${options.html}|${options.breaks}|${options.linkify}|${options.renderHtmlAsRaw}|${options.locale}`;
   if (!PARSER_CACHE.has(key)) {
-    PARSER_CACHE.set(key, createParser(config));
+    PARSER_CACHE.set(key, createParser(options));
   }
   return PARSER_CACHE.get(key);
 }
 
+// ─── Press Class ─────────────────────────────────────────────────
+
 /**
- * Press Model
- * Wraps content and provides rendering and metadata extraction.
+ * Press — Markdown rendering model.
+ *
+ * Wraps content and provides rendering + metadata extraction.
+ *
+ * @param {string} content - Raw markdown (with or without frontmatter)
+ * @param {object} [options] - Configuration
+ * @param {string} [options.locale="en"] - Locale for typography rules
+ * @param {boolean} [options.sanitize=false] - Enable DOMPurify sanitization
+ * @param {boolean} [options.renderHtmlAsRaw=false] - Render ```html blocks as raw HTML
+ * @param {object} [options.frontmatter] - Pre-parsed frontmatter (skip re-parsing)
+ * @param {Array} [options.plugins] - Folio press plugins from index.folio.js
  */
 export class Press {
   constructor(content, options = {}) {
     this.content = content || "";
-    this.options = { ...DEFAULT_CONFIG, ...options };
+    this.options = { ...DEFAULT_OPTIONS, ...options };
 
     // Internal state
     this._html = null;
     this._css = null;
-    this._frontmatter = null;
+    this._frontmatter = options.frontmatter || null;
     this._title = null;
     this._readingTime = null;
     this._wordCount = null;
     this._head = "";
   }
 
-  // --- Computed Properties ---
+  // ─── Computed Properties ─────────────────────────────────────
 
   get frontmatter() {
     if (!this._frontmatter) {
@@ -358,164 +410,117 @@ export class Press {
     return this._html !== null;
   }
 
-  // --- Actions ---
+  // ─── Rendering Pipeline ──────────────────────────────────────
 
   /**
-   * Parse and render the content.
-   * Populates html, css, and enriched frontmatter.
+   * Parse and render content → HTML.
+   *
+   * Pipeline:
+   *   1. Pre-processing (typography: ::syntax, obsidian comments)
+   *   2. Folio press plugins (::patterns from index.folio.js)
+   *   3. Markdown-it rendering
+   *   4. Post-processing (typography: punctuation, quotes, fractions, arrows, spacing, orphans)
+   *   5. Sanitization (opt-in)
    */
   async parse() {
     if (this.isProcessed) return this;
 
-    let {
-      locale = this.options.lang || "en",
-      visitor,
-      plugins = this.options.plugins,
-      validLinks = new Map(),
-    } = this.options;
+    ensureTypography();
 
-    // Auto-load plugins if not explicitly provided
-    // This allows Press to work seamlessly in standard projects without manual injection
-    if (!plugins) {
-      try {
-        const { modules } = await import("virtual:stnd/plugins");
-        plugins = modules || [];
-      } catch (e) {
-        // Virtual module not available (e.g. running outside Astro/Vite)
-        // Silently fall back to empty plugins
-        plugins = [];
-      }
-    }
+    const locale = this.options.locale || "en";
+    const plugins = this.options.plugins || [];
+
+    // Extract body (without frontmatter)
     const { body } = parseFrontmatter(this.content);
 
-    // Ensure frontmatter is loaded
-    const _ = this.frontmatter;
+    // Ensure frontmatter is populated
+    const fm = this.frontmatter;
 
-    const env = { locale, lang: locale, validLinks, visitor, injectedCSS: "" };
-    const context = { locale, lang: locale, frontmatter: this.frontmatter };
+    const env = { injectedCSS: "" };
 
-    // STAGE 1: Pre-processing
-    let preprocessed = body;
-    preprocessed = runPreProcessing(preprocessed, {
-      locale: context.locale,
-      frontmatter: context.frontmatter,
-      checkSyntax: false, // Defer check until after plugins
+    // ── STAGE 1: Typography pre-processing ──────────────────
+    let processed = typoPre(body, {
+      locale,
+      frontmatter: fm,
+      checkSyntax: false, // Defer until after plugins
     });
 
-    // Apply spores
-    // Filter and execute plugins that have 'press' capability and pass restrictions
-    const pressPlugins = (plugins || []).filter((plugin) => {
-      // 1. Check permissions (inlined isPluginAllowed)
-      if (plugin.restrictions) {
-        const tier = visitor?.tier || "anonymous";
-        const role = visitor?.role;
-        if (
-          plugin.restrictions.tiers?.length > 0 &&
-          !plugin.restrictions.tiers.includes(tier)
-        )
-          return false;
-        if (
-          plugin.restrictions.roles?.length > 0 &&
-          (!role || !plugin.restrictions.roles.includes(role))
-        )
-          return false;
+    // ── STAGE 2: Folio press plugins ────────────────────────
+    // These come from index.folio.js `press` config. Passed explicitly.
+    const pressPlugins = (plugins || []).filter((p) => !!p.press);
+
+    for (const plugin of pressPlugins) {
+      const press = plugin.press;
+
+      // Check if plugin should activate
+      const shouldActivate =
+        typeof press.match === "function"
+          ? press.match({ frontmatter: fm, content: processed })
+          : true;
+
+      if (!shouldActivate) continue;
+
+      // Collect injected CSS
+      if (press.injectCSS) {
+        env.injectedCSS += press.injectCSS + "\n";
       }
-      // 2. Check capability
-      return !!plugin.press;
-    });
 
-    pressPlugins.forEach((plugin) => {
-      if (plugin.press) {
-        const shouldActivate =
-          typeof plugin.press.match === "function"
-            ? plugin.press.match({
-                frontmatter: context.frontmatter,
-                content: preprocessed,
-              })
-            : true;
-
-        if (shouldActivate) {
-          if (plugin.press.injectCSS)
-            env.injectedCSS += plugin.press.injectCSS + "\n";
-
-          // Aggregate head extensions from plugin
-          if (Array.isArray(plugin.head)) {
-            plugin.head.forEach((entry) => {
-              if (typeof entry === "object" && entry.inline) {
-                this._head += entry.inline + "\n";
-              }
-            });
-          }
-
-          if (
-            plugin.press.match &&
-            typeof plugin.press.match !== "function" &&
-            plugin.press.render
-          ) {
-            preprocessed = preprocessed.replace(
-              plugin.press.match,
-              (...args) => {
-                const content = typeof args[1] === "string" ? args[1] : args[0];
-                return plugin.press.render(content);
-              },
-            );
+      // Collect head entries
+      if (Array.isArray(plugin.head)) {
+        for (const entry of plugin.head) {
+          if (typeof entry === "object" && entry.inline) {
+            this._head += entry.inline + "\n";
           }
         }
       }
-    });
 
-    // STAGE 1.5: Syntax Warning Check
-    // Now that plugins have had a chance to process patterns, check for remaining ones
-    if (this.options.checkSyntax !== false) {
-      const unprocessed = findUnprocessedPatterns(preprocessed);
-      unprocessed.forEach((pattern) => {
-        log.warn(`Unprocessed pattern: ::${pattern}`);
-      });
+      // Apply regex-based transformations
+      if (press.match && typeof press.match !== "function" && press.render) {
+        processed = processed.replace(press.match, (...args) => {
+          const content = typeof args[1] === "string" ? args[1] : args[0];
+          return press.render(content);
+        });
+      }
     }
 
-    // STAGE 2: Markdown rendering
-    const parser = getCachedParser({ ...this.options, lang: locale });
-    const renderEnv = {
-      locale,
-      lang: locale,
-      frontmatter: context.frontmatter,
-      validLinks,
-    };
-    let html = parser.render(preprocessed, renderEnv);
+    // ── STAGE 2.5: Warn about unprocessed ::patterns ────────
+    if (this.options.checkSyntax !== false) {
+      const unprocessed = typoFindUnprocessed(processed);
+      for (const pattern of unprocessed) {
+        log.warn(`Unprocessed pattern: ::${pattern}`);
+      }
+    }
 
-    // STAGE 3: Post-processing
-    const rules = getRulesForLocale(context.locale);
-    html = runPostProcessing(html, {
-      locale: context.locale,
-      frontmatter: context.frontmatter,
-      rules,
+    // ── STAGE 3: Markdown rendering ─────────────────────────
+    const parser = getCachedParser(this.options);
+    let html = parser.render(processed, {
+      locale,
+      frontmatter: fm,
     });
 
-    // STAGE 4: Sanitization
-    if (
-      this.options.sanitize &&
-      typeof process !== "undefined" &&
-      process.env?.NODE_ENV !== "test"
-    ) {
+    // ── STAGE 4: Typography post-processing ─────────────────
+    const rules = typoRules(locale);
+    html = typoPost(html, { locale, frontmatter: fm, rules });
+
+    // ── STAGE 5: Sanitization (opt-in) ──────────────────────
+    if (this.options.sanitize) {
       try {
         const DOMPurify = await getDOMPurify();
-        if (DOMPurify && typeof DOMPurify.sanitize === "function") {
-          html = DOMPurify.sanitize(html, SANITIZE_CONFIG);
-        }
+        html = DOMPurify.sanitize(html, SANITIZE_CONFIG);
       } catch (error) {
-        console.warn("[Press] DOMPurify unavailable", error);
+        log.warn("Sanitization failed, returning unsanitized HTML", error);
       }
     }
 
+    // ── Finalize ────────────────────────────────────────────
     this._html = html;
     this._css = env.injectedCSS || undefined;
 
-    // Enrich frontmatter internally so getters reflect it if needed
+    // Enrich frontmatter with computed metadata
     const enriched = applyFrontmatterEnrichment({
-      frontmatter: this.frontmatter,
+      frontmatter: fm,
       content: this.content,
-      locale: locale,
-      visitor: visitor,
+      locale,
     });
     Object.assign(this._frontmatter, enriched);
 
@@ -523,7 +528,7 @@ export class Press {
   }
 
   /**
-   * Legacy render method for compatibility/chaining
+   * Legacy render method for chaining compatibility.
    */
   async render() {
     await this.parse();
@@ -535,9 +540,7 @@ export class Press {
     };
   }
 
-  // --- Static Utilities (Proxying for convenience) ---
-
-  // --- Static Utilities (Proxying for convenience) ---
+  // ─── Static Utilities ────────────────────────────────────────
 
   static extractTitle = extractTitleFromContent;
   static getReadingTime = getReadingTime;
@@ -546,53 +549,28 @@ export class Press {
   static applyFrontmatterEnrichment = applyFrontmatterEnrichment;
 }
 
-// ==========================================
-// UTILITIES (Merged from utils.js)
-// ==========================================
-
-import {
-  initializeTypographyPlugins,
-  runPreProcessing as typoPre,
-  runPostProcessing as typoPost,
-  getRulesForLocale as typoRules,
-  getMarkdownItPlugins,
-  findUnprocessedPatterns,
-} from "./typography/index.js";
-
-// Auto-initialize typography on load
-initializeTypographyPlugins();
-
-export { initializeTypographyPlugins };
-
-// ─── Typography Pipeline ─────────────────────────────────────────
+// ─── Typography Pipeline (re-exported for direct use) ────────────
 
 export function runPreProcessing(markdown, context = {}) {
+  ensureTypography();
   return typoPre(markdown, context);
 }
 
 export function runPostProcessing(html, context = {}) {
+  ensureTypography();
   return typoPost(html, context);
 }
 
 export function getRulesForLocale(locale) {
+  ensureTypography();
   return typoRules(locale);
 }
 
-/**
- * Extract Title from Content (Robust)
- */
-// ─── Utility functions ───────────────────────────────────────────
-// extractTitleFromContent, createPreview, getReadingTime,
-// applyFrontmatterEnrichment, extractCssVariables, generateOgImageUrl,
-// and shouldShowIndex have been moved to ./helpers.js
-// and are re-exported at the top of this file.
+// ─── Heading Extraction ──────────────────────────────────────────
 
 /**
- * Extract headings from HTML content
- */
-/**
- * Extract headings from HTML content.
- * This function stays in press.js because it depends on linkedom (parseHTML).
+ * Extract headings from rendered HTML and inject `id` attributes.
+ * Uses linkedom for server-side DOM parsing.
  */
 export async function extractHeadings(html) {
   if (!html || typeof html !== "string") {
@@ -617,7 +595,7 @@ export async function extractHeadings(html) {
         .replace(/-+/g, "-")
         .trim();
 
-      let id = element.getAttribute("id") || `heading-${slug}-${index}`;
+      const id = element.getAttribute("id") || `heading-${slug}-${index}`;
 
       if (!element.getAttribute("id")) {
         element.setAttribute("id", id);
@@ -631,7 +609,7 @@ export async function extractHeadings(html) {
       html: document.body.innerHTML,
     };
   } catch (error) {
-    console.error("Error extracting headings:", error);
+    log.error("Error extracting headings:", error);
     return { headings: [], html };
   }
 }

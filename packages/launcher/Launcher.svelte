@@ -510,14 +510,6 @@
     overflow: hidden;
   }
 
-  /* Width Variants */
-  .std-launcher.compact {
-    max-width: 480px;
-  }
-  .std-launcher.wide {
-    max-width: 800px;
-  }
-
   /* Header */
   .std-launcher-header {
     display: flex;
@@ -557,16 +549,17 @@
   .std-launcher-item {
     display: flex;
     align-items: center;
-    gap: var(--space-half, 0.5rem);
+    gap: var(--space-half);
     width: 100%;
-    padding: var(--leading, 1rem);
+    padding: var(--leading);
     background: transparent;
     margin: 0;
     border: none;
-    border-radius: var(--radius, 8px);
+    border-radius: var(--radius);
     cursor: pointer;
     text-align: left;
-    transition: all 0.1s;
+    transition: all var(--transition);
+    box-shadow: none;
   }
 
   .std-launcher-item + .std-launcher-item {

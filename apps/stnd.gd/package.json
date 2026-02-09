@@ -61,6 +61,7 @@
     "@stnd/layout": "workspace:*",
     "@stnd/log": "workspace:*",
     "@stnd/folio": "workspace:*",
+    "@stnd/ingest": "workspace:*",
     "@stnd/press": "workspace:*",
     "@stnd/themes": "workspace:*",
     "@stnd/utils": "workspace:*",

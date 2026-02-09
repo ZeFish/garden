@@ -605,9 +605,8 @@ export class Note extends StandardModel<NoteData, Root> {
     const { Press } = await import("@stnd/press");
     const press = new Press(content, {
       locale: options.locale || "en",
-      visitor: options.viewer,
+      sanitize: true, // User-generated content — must sanitize
       plugins: plugins,
-      validLinks: validLinks,
     });
 
     // Render HTML (Action)

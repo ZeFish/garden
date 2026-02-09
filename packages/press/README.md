@@ -1,60 +1,211 @@
 # @stnd/press
 
-The **Press Engine** is a powerful, extensible markdown rendering system designed for the Standard Garden ecosystem. It powers the content processing for Standard apps, providing a bridge between raw markdown files and rich, interactive HTML.
+**Markdown → Beautiful HTML with classical typography.**
 
-## Philosophy
+The rendering engine for Standard Garden. Built on `markdown-it`, enhanced with a typography pipeline inspired by 500 years of printing tradition.
 
-@stnd/press is built on top of `markdown-it` but significantly enhanced with a plugin architecture that interprets "Standard Traits" (Plugins) and applies them to content. It treats content not just as text, but as a structured model with frontmatter, metadata, and capabilities.
+Designed for Cloudflare Workers and edge environments.
 
-## Features
+## Install
 
-- **Standard Markdown**: Full CommonMark support via `markdown-it`.
-- **Frontmatter Handling**: Built-in YAML frontmatter parsing and enrichment.
-- **Syntax Highlighting**: Integrated PrismJS support with custom components.
-- **Raw HTML Support**: Option to render specific HTML blocks as raw content.
-- **Sanitization**: Secure HTML sanitization using DOMPurify (strips dangerous scripts/iframe).
-- **Plugins**: Extensive hook system to inject custom logic, components, or styles based on content traits.
-- **Typography**: Smart quotes and typographic enhancements.
-- **Metadata**: Automatic extraction of reading time, word count, and title.
-
-## Usage
-
-```javascript
-import { Press } from "@stnd/press";
-
-const content = `---
-title: Hello World
----
-# Welcome
-
-This is a **Standard** post.
-`;
-
-const press = new Press(content, {
-  renderHtmlAsRaw: false, // Set to true to bypass code block wrapping for html
-});
-
-// Process content
-await press.parse();
-
-console.log(press.html);        // Rendered HTML
-console.log(press.frontmatter); // Parsed and enriched frontmatter
-console.log(press.readingTime); // Estimated reading time
+```bash
+pnpm add @stnd/press
 ```
 
-## Architecture
+## Quick Start
 
-The core of the package is the `Press` class, which wraps the content and state.
+```js
+import { Press } from "@stnd/press";
 
-- **`parse()`**: The main method that orchestrates the rendering pipeline:
-    1.  **Pre-processing**: Modifies raw markdown before parsing.
-    2.  **Plugin Application**: Executes matching plugins to inject content or modify processing.
-    3.  **Rendering**: Converts markdown to HTML.
-    4.  **Post-processing**: Applies final transformations to the HTML.
-    5.  **Sanitization**: Cleans the output.
+const press = new Press("# Hello\n\nThis is **beautiful** text.");
+await press.parse();
 
-## Exports
+console.log(press.html); // Rendered HTML with proper typography
+```
 
-- `.`: Main entry point (exports `Press` class).
-- `./utils`: Utility functions (`extractTitle`, `getReadingTime`, etc.).
-- `./typography/index.js`: Typography plugins.
+### With Astro Content Collections
+
+When using Astro's content collections, frontmatter is already parsed. Pass it directly to skip redundant parsing:
+
+```js
+const { service } = Astro.props;
+const press = new Press(service.body, { frontmatter: service.data });
+await press.parse();
+```
+
+## What it does
+
+1. **Pre-processing** — `::syntax` patterns, Obsidian comment stripping
+2. **Folio plugins** — Custom `::patterns` from your `index.folio.js` (passed explicitly)
+3. **Markdown rendering** — CommonMark via `markdown-it` with callouts, footnotes, and Prism syntax highlighting
+4. **Post-processing** — Smart quotes, em dashes, ellipses, fractions, orphan prevention, locale-aware spacing
+5. **Sanitization** — DOMPurify (opt-in, off by default)
+
+## Options
+
+```js
+const press = new Press(content, {
+  locale: "fr",             // Typography locale (en, fr, de, es, it)
+  sanitize: false,          // DOMPurify sanitization (default: false)
+  renderHtmlAsRaw: false,   // Render ```html blocks as raw HTML
+  frontmatter: entry.data,  // Pre-parsed frontmatter (skip re-parsing)
+  plugins: [],              // Folio press plugins from index.folio.js
+  checkSyntax: true,        // Warn about unprocessed ::patterns
+  html: true,               // Allow HTML in markdown
+  breaks: true,             // Convert \n to <br>
+  linkify: true,            // Auto-link URLs
+});
+```
+
+## API
+
+### `Press` class
+
+```js
+const press = new Press(content, options);
+await press.parse();
+
+press.html          // Rendered HTML
+press.css           // Injected CSS from plugins
+press.head          // Injected <head> content from plugins
+press.frontmatter   // Parsed (or pre-provided) frontmatter
+press.title         // Extracted title
+press.readingTime   // "3 mins"
+press.wordCount     // 450
+press.preview       // Plain-text excerpt
+press.isProcessed   // true after parse()
+```
+
+### Lightweight Helpers
+
+Import from `@stnd/press/helpers` to avoid pulling in the rendering engine:
+
+```js
+import {
+  parseFrontmatter,          // Parse YAML frontmatter from markdown
+  extractTitleFromContent,   // Extract title from headings or first line
+  createPreview,             // Generate plain-text excerpt
+  getReadingTime,            // Estimate reading time
+  applyFrontmatterEnrichment,// Add computed metadata to frontmatter
+  extractCssVariables,       // Convert theme_* keys to CSS custom properties
+  generateOgImageUrl,        // Build OG image URL from metadata
+  shouldShowIndex,           // Check if content needs a table of contents
+} from "@stnd/press/helpers";
+```
+
+### Typography (direct access)
+
+```js
+import { runPreProcessing, runPostProcessing, getRulesForLocale } from "@stnd/press";
+
+// Or access configuration directly
+import { typographyRules, orphanWords, fractionMap } from "@stnd/press/typography/config.js";
+```
+
+### Heading Extraction
+
+```js
+import { extractHeadings } from "@stnd/press";
+
+const { headings, html } = await extractHeadings(renderedHtml);
+// headings: [{ level: 2, text: "Introduction", id: "heading-introduction-0", slug: "introduction" }]
+// html: Same HTML but with id attributes injected into headings
+```
+
+## Typography
+
+Press applies locale-aware typographic rules automatically:
+
+| Rule | Example | Result |
+|:-----|:--------|:-------|
+| Em dash | `--` | — |
+| Ellipsis | `...` | … |
+| Smart quotes | `"hello"` | "hello" |
+| Fractions | `1/2` | ½ |
+| Arrows | `->` | → |
+| Orphan prevention | `a cat` | `a` + non-breaking space + `cat` |
+| French spacing | `Bonjour !` | Thin space before `!` |
+
+### Supported Locales
+
+- **English** (`en`) — Curly quotes `""''`, comma thousands `1,000`
+- **French** (`fr`) — Guillemets `«»`, thin-space thousands `1 000`
+- **German** (`de`) — Low quotes `„"`, dot thousands `1.000`
+- **Spanish** (`es`) — Guillemets `«»`, dot thousands `1.000`
+- **Italian** (`it`) — Guillemets `«»`, dot thousands `1.000`
+
+## `::syntax` Patterns
+
+Press includes a built-in pattern system for layout directives in markdown:
+
+```markdown
+::hero
+This text becomes a hero block.
+
+::callout tip
+This is a tip callout with an icon.
+::end
+
+::columns 2
+Left column content.
+---
+Right column content.
+::end
+
+::note This is an inline note.
+```
+
+See `typography/SYNTAX_GUIDE.md` for the full list of built-in patterns.
+
+## Syntax Highlighting
+
+Prism.js with these languages out of the box:
+
+`bash`, `yaml`, `json`, `markdown`, `javascript`, `typescript`, `css`
+
+Need more? Import them before creating a Press instance:
+
+```js
+import "prismjs/components/prism-python.js";
+import "prismjs/components/prism-ruby.js";
+import { Press } from "@stnd/press";
+```
+
+## Sanitization
+
+Sanitization is **off by default**. Astro and most frameworks handle this already.
+
+Enable it for user-generated content (e.g., Standard Garden's paste feature):
+
+```js
+const press = new Press(untrustedContent, { sanitize: true });
+```
+
+When enabled, DOMPurify strips dangerous tags/attributes while preserving semantic HTML, SVGs, `<video>`, `<details>`, and `style` attributes.
+
+## Relationship to other packages
+
+```
+Raw file (DOCX, PDF, etc.)
+       ↓
+  @stnd/ingest    →  "Here's clean Markdown"
+       ↓
+  @stnd/press     →  "Here's beautiful HTML"
+```
+
+`@stnd/ingest` handles messy input. `@stnd/press` handles beautiful output.
+
+## Changelog
+
+### 0.6.0
+
+- **Breaking**: Removed `document-converter.js` → moved to `@stnd/ingest`
+- **Breaking**: Removed `rehype-markdown/` plugins (use markdown-it pipeline instead)
+- **Breaking**: Sanitization now **opt-in** (`sanitize: false` by default)
+- Added `frontmatter` option to skip re-parsing
+- Added `locale` option (replaces `lang`)
+- Lazy-initialize typography plugins (no side effects on import)
+- Removed dead dependencies: `cheerio`, `mammoth`, `pdfjs-dist`, `html-to-md`
+- Removed `@stnd/utils` dependency
+- Added `<video>`, `<section>`, `<aside>`, `<nav>`, `style` to sanitization allowlist
+- Cleaner, more focused API

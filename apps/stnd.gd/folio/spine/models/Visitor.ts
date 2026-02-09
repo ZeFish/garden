@@ -8,6 +8,7 @@ import type { Note } from "./Note";
 import type { APIContext, AstroCookies } from "astro";
 import { atom } from "nanostores";
 import { getSession, signJWT } from "@stnd/core/auth";
+import { isDev, isProduction } from "@stnd/core/env";
 import { validateEmail } from "@stnd/utils";
 import Log from "@stnd/log";
 
@@ -315,7 +316,7 @@ export default class Visitor {
               maxAge: 60 * 60 * 24 * 365, // 1 year
               httpOnly: false,
               sameSite: "lax",
-              secure: import.meta.env.PROD,
+              secure: isProduction(),
             });
           }
         }
@@ -474,7 +475,7 @@ export default class Visitor {
     // Send email via Resend
     if (!env.RESEND_API_KEY) {
       // In development without a key, we just return success (code is in console)
-      if (!env.ENVIRONMENT || env.ENVIRONMENT === "development") {
+      if (isDev({ env })) {
         return;
       }
       throw new Error("Email service not configured");
@@ -508,7 +509,7 @@ export default class Visitor {
       log.error(`[Email Error] Failed to send email: ${errorData}`);
 
       // In development, ignore email failures so we can still login via console code
-      if (!env.ENVIRONMENT || env.ENVIRONMENT === "development") {
+      if (isDev({ env })) {
         log.warn(
           "[DEV] Ignoring email failure. Proceed with code from console.",
         );
@@ -609,7 +610,7 @@ export default class Visitor {
         maxAge: 60 * 60 * 24 * 365, // 1 year
         httpOnly: false, // Allow client to read for instant UI updates if needed
         sameSite: "lax",
-        secure: import.meta.env.PROD,
+        secure: isProduction(),
       });
     }
 

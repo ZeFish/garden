@@ -284,6 +284,9 @@ importers:
       '@stnd/fonts':
         specifier: workspace:*
         version: link:../../packages/fonts
+      '@stnd/ingest':
+        specifier: workspace:*
+        version: link:../../packages/ingest
       '@stnd/lab':
         specifier: workspace:*
         version: link:../../packages/lab
@@ -746,6 +749,18 @@ importers:
 
   packages/fonts: {}
 
+  packages/ingest:
+    dependencies:
+      html-to-md:
+        specifier: ^0.8.8
+        version: 0.8.8
+      mammoth:
+        specifier: ^1.11.0
+        version: 1.11.0
+      pdfjs-dist:
+        specifier: ^5.4.530
+        version: 5.4.530
+
   packages/lab: {}
 
   packages/launcher:
@@ -779,24 +794,12 @@ importers:
       '@stnd/log':
         specifier: workspace:*
         version: link:../log
-      '@stnd/utils':
-        specifier: workspace:*
-        version: link:../utils
-      cheerio:
-        specifier: ^1.1.2
-        version: 1.1.2
       dompurify:
         specifier: ^3.3.1
         version: 3.3.1
-      html-to-md:
-        specifier: ^0.8.8
-        version: 0.8.8
       linkedom:
         specifier: ^0.18.12
         version: 0.18.12
-      mammoth:
-        specifier: ^1.11.0
-        version: 1.11.0
       markdown-it:
         specifier: ^14.1.0
         version: 14.1.0
@@ -806,9 +809,6 @@ importers:
       markdown-it-obsidian-callouts:
         specifier: ^0.3.3
         version: 0.3.3(markdown-it@14.1.0)
-      pdfjs-dist:
-        specifier: ^5.4.530
-        version: 5.4.530
       prismjs:
         specifier: ^1.30.0
         version: 1.30.0
