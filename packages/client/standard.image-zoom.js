@@ -53,7 +53,7 @@
       this.boundKeydownHandler = this.handleKeydown.bind(this);
       this.boundCloseHandler = this.close.bind(this);
       this.boundClickHandler = this.handleClick.bind(this);
-      this.log = (window.standard && window.standard.log) || console;
+      this.log = window.log || console;
 
       this.init();
     }

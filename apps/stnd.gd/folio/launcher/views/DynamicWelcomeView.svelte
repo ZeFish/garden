@@ -1,8 +1,8 @@
 <script>
-  import Icon from "@stnd/compo/ui/Icon.svelte";
+  import Icon from "@stnd/ui/ui/Icon.svelte";
   import { launcherView, getPageState } from "@stnd/launcher/launcher";
   import { navigate } from "astro:transitions/client";
-  import { visitorStore } from "@folio/spine/models/Visitor";
+  import { visitorStore } from "@folio/base/models/Visitor";
   import { onMount } from "svelte";
 
   // Props
@@ -166,7 +166,7 @@
   .hint {
     color: var(--color-subtle);
     text-align: center;
-    font-size: var(--scale-d3);
+    font-size: var(--size-xs);
   }
 
   /* Responsive adjustments - single column on mobile */

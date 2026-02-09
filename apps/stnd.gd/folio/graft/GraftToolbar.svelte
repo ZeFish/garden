@@ -1,9 +1,9 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { modules as plugins } from "virtual:stnd/plugins";
-  import { isPluginAllowed } from "@folio/spine/models/plugin-utils";
-  import { visitorStore } from "@folio/spine/models/Visitor";
-  import Icon from "@stnd/compo/ui/Icon.svelte";
+  import { isPluginAllowed } from "@folio/base/models/plugin-utils";
+  import { visitorStore } from "@folio/base/models/Visitor";
+  import Icon from "@stnd/ui/ui/Icon.svelte";
 
   /**
    * THE GRAFT TOOLBAR (Layer 4) - Svelte 5 Edition
@@ -121,8 +121,8 @@
     background: transparent;
     border: none;
     font-family: var(--font-text);
-    font-size: var(--scale-d2);
-    padding: var(--space-d3) var(--space-half);
+    font-size: var(--size-sm);
+    padding: var(--space-d3) var(--size-xs);
     display: flex;
     align-items: center;
     gap: var(--space-d4);

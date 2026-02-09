@@ -23,7 +23,7 @@
    * Initialize copy buttons on all code blocks
    */
   function initCopyButtons() {
-    const log = (window.standard && window.standard.log) || console;
+    const log = window.log || console;
     // Defensive check: does clipboard API exist?
     if (!navigator.clipboard) {
       if (log.warn) log.warn("Clipboard API not available (requires HTTPS)");

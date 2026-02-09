@@ -1,0 +1,143 @@
+@use "standard-00-variables" as *;
+
+/**
+ * @component Design Tokens
+ * @category Foundation
+ * @description Primitive design tokens forming the foundation of the design system.
+ * Includes mathematical ratios, modular scales, spacing system, and animation curves.
+ */
+
+:root {
+  /* Branded Aliases (The Garden Protocol) */
+  --paper: var(--color-background);
+  --ink: var(--color-foreground);
+  --signal: var(--color-accent);
+  --rule: var(--color-border);
+
+  /* Base measurements & ratios */
+  --font-size: 1rem;
+  --optical-ratio: var(--ratio-silver);
+  --line-height: var(--optical-ratio);
+
+  /* Baseline: the official rhythm unit */
+  --baseline: 1rlh;
+
+  /* Leading: the space between cap-height and next baseline */
+  --leading: calc((var(--line-height) - 1) * var(--font-size));
+  --nl: calc(var(--leading) * var(--line-height));
+  --trim: calc(var(--leading) / 2);
+
+  --gap-body: var(--space-3);
+  --gap-grid: 0.25lh;
+
+  --mobile: #{$mobile};
+  --small: #{$small};
+  --large: #{$large};
+  --wide: #{$wide};
+
+  /* Design system tokens */
+  --blur: blur(8px);
+  --noise-overlay-opacity: 0.08;
+  --noise-overlay-blend: multiply;
+  --stroke-width: max(1px, 0.06rem);
+  --stroke-width-l: calc(var(--stroke-width) * 2);
+  --radius: var(--corner, var(--leading));
+
+  /* Golden Ratio & Mathematical Precision */
+  --ratio-golden: 1.618;
+  --ratio-wholestep: 1.618;
+  --ratio-silver: 1.414;
+  --ratio-halfstep: 1.272;
+  --ratio-quarterstep: 1.128;
+  --ratio-eighthstep: 1.062;
+
+  /* Content area tokens */
+  --line-width-xs: 24rem;
+  --line-width-s: 32rem;
+  --line-width-m: 42rem;
+  --line-width-l: 50rem;
+  --line-width-xl: 60rem;
+  --line-width-full: calc(100vw - (var(--space) * 2));
+  --line-width: var(--measure, var(--line-width-m));
+
+  --line-height-compact: calc(1 + (var(--line-height) - 1) / 2);
+  --line-height-relaxed: calc(1 + (var(--line-height) - 1) * 1.5);
+
+  --max-width: #{$large};
+
+  --tracking-tight: -0.01em;
+  --tracking-neutral: 0em;
+  --tracking-open: 0.01em;
+
+  /* Spacing scale (derived from baseline) */
+  --space: var(--baseline);
+  @for $i from 1 through 12 {
+    --space-#{$i}: calc(var(--space) * #{$i});
+  }
+  --space-half: calc(var(--space) / 2);
+  --space-d2: calc(var(--space) / 2);
+  --space-d3: calc(var(--space) / 3);
+  --space-d4: calc(var(--space) / 4);
+
+  /* Optical harmony scale */
+  --scale-d5: max(calc(var(--font-size) * pow(var(--optical-ratio), -2)), 9px);
+  --scale-d4: max(calc(var(--font-size) * pow(var(--optical-ratio), -1.5)), 9px);
+  --scale-d3: max(calc(var(--font-size) * pow(var(--optical-ratio), -1)), 9px);
+  --scale-d2: max(calc(var(--font-size) * pow(var(--optical-ratio), -0.5)), 9px);
+  --scale: var(--font-size);
+  --scale-2: calc(var(--font-size) * pow(var(--optical-ratio), 1));
+  --scale-3: calc(var(--font-size) * pow(var(--optical-ratio), 2));
+  --scale-4: calc(var(--font-size) * pow(var(--optical-ratio), 3));
+  --scale-5: calc(var(--font-size) * pow(var(--optical-ratio), 4));
+  --scale-6: calc(var(--font-size) * pow(var(--optical-ratio), 5));
+  --scale-7: calc(var(--font-size) * pow(var(--optical-ratio), 6));
+  --scale-8: calc(var(--font-size) * pow(var(--optical-ratio), 7));
+
+  /* Industrial Size Scale (T-Shirt Aliases) */
+  --size-3xs: var(--scale-d5);
+  --size-2xs: var(--scale-d4);
+  --size-xs: var(--scale-d3);
+  --size-sm: var(--scale-d2);
+  --size-base: var(--scale);
+  --size-lg: var(--scale-2);
+  --size-xl: var(--scale-3);
+  --size-2xl: var(--scale-4);
+  --size-3xl: var(--scale-5);
+  --size-4xl: var(--scale-6);
+  --size-5xl: var(--scale-7);
+  --size-6xl: var(--scale-8);
+
+  /* Mobile settings */
+  --mobile-font-size: 1.1rem;
+  --mobile-gap-body: var(--space);
+  --mobile-gap: 1rlh;
+
+  /* Z-index scale */
+  --z-base: 1;
+  --z-dropdown: 1000;
+  --z-toast: 1090;
+  --z-image-zoom: 9999;
+
+  /* Animation */
+  --duration-fast: 0.2s;
+  --duration: 0.5s;
+  --bezier: cubic-bezier(0.5, 0, 0.5, 1);
+  --transition: var(--duration) var(--bezier);
+}
+
+#{$text-elements},
+a {
+  text-box-trim: trim-both;
+  text-box-edge: cap alphabetic;
+}
+
+/* Responsive adjustments */
+@media only screen and (max-width: #{$small}) {
+  :root {
+    --gap: var(--mobile-gap);
+    --gap-body: var(--mobile-gap-body) !important;
+    --font-size: var(--mobile-font-size) !important;
+    --scale-d2: var(--scale-d3);
+    --scale-d3: var(--scale-d4);
+  }
+}

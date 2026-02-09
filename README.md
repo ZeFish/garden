@@ -19,11 +19,11 @@ Standard-Garden/
 │   ├── astro/             # @stnd/astro — The Astro integration orchestrator
 │   ├── core/              # @stnd/core — StandardRoot, StandardModel, auth, CORS, errors, i18n
 │   ├── folio/             # @stnd/folio — Folio system (loader, virtual modules, Hook)
-│   ├── design/            # @stnd/design — CSS framework (golden ratio, Swiss grid, OKLCH)
+│   ├── design/            # @stnd/styles — CSS framework (golden ratio, Swiss grid, OKLCH)
 │   ├── press/             # @stnd/press — Markdown rendering + typography engine
 │   ├── client/            # @stnd/client — Browser utilities (keyboard, gestures, clipboard, stores)
 │   ├── launcher/          # @stnd/launcher — Universal command palette (Svelte 5)
-│   ├── compo/             # @stnd/compo — Shared Astro/Svelte components
+│   ├── compo/             # @stnd/ui — Shared Astro/Svelte components
 │   ├── layout/            # @stnd/layout — Base layouts (Base.astro, Meta.astro)
 │   ├── cloudflare/        # @stnd/cloudflare — Cloudflare integration
 │   ├── ai/                # @stnd/ai — AI integration (OpenRouter)
@@ -59,13 +59,13 @@ Standard is a framework that gives you classical typography, a plugin system, an
 
 ```
 SHARED (pure utilities — imports nothing)
-  @stnd/utils, @stnd/log, @stnd/design, @stnd/fonts, @stnd/themes
+  @stnd/utils, @stnd/log, @stnd/styles, @stnd/fonts, @stnd/themes
 
 CORE (infrastructure — imports SHARED only)
   @stnd/core, @stnd/folio, @stnd/astro
 
 FEATURES (capabilities — imports CORE + SHARED, never each other)
-  @stnd/press, @stnd/client, @stnd/launcher, @stnd/compo,
+  @stnd/press, @stnd/client, @stnd/launcher, @stnd/ui,
   @stnd/layout, @stnd/cloudflare, @stnd/ai
 ```
 

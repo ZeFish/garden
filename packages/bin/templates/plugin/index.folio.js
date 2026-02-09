@@ -60,7 +60,7 @@ export default {
   // ---------------------------------------------------------------------------
   styles: [
     // "./styles/main.css",
-    "@stnd/design",
+    "@stnd/styles",
   ],
   scripts: [
     // "./scripts/client-bundle.js" // Injected on every page client-side

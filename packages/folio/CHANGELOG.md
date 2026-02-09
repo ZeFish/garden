@@ -9,7 +9,7 @@
 ### Patch Changes
 
 - Updated dependencies
-  - @stnd/design@0.5.0
+  - @stnd/styles@0.5.0
   - @stnd/log@0.5.0
   - @stnd/utils@0.5.0
 
@@ -22,7 +22,7 @@
 ### Patch Changes
 
 - Updated dependencies
-  - @stnd/design@0.4.0
+  - @stnd/styles@0.4.0
   - @stnd/log@0.4.0
   - @stnd/utils@0.4.0
 
@@ -35,7 +35,7 @@
 ### Patch Changes
 
 - Updated dependencies [2d0ae02]
-  - @stnd/design@0.3.0
+  - @stnd/styles@0.3.0
   - @stnd/log@0.3.0
   - @stnd/utils@0.3.0
 
@@ -48,6 +48,6 @@
 ### Patch Changes
 
 - Updated dependencies [6d8888a]
-  - @stnd/design@0.2.0
+  - @stnd/styles@0.2.0
   - @stnd/log@0.2.0
   - @stnd/utils@0.2.0

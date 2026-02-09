@@ -1,0 +1,167 @@
+@use "standard-00-variables" as *;
+
+/**
+ * @component Utility Classes
+ * @category Utilities
+ * @description Standardized utility classes following an industrial naming pattern.
+ * Sizes map to the mathematical modular scale: 3xs, 2xs, xs, sm, base, lg, xl, 2xl...
+ */
+
+/* =========================== */
+/* MIXIN: Generate Scale      */
+/* =========================== */
+
+@mixin generate-scale($prefix, $property) {
+  $scales: (
+    "full": 100%,
+    "0": 0,
+    "auto": auto,
+    "3xs": var(--size-3xs),
+    "2xs": var(--size-2xs),
+    "xs": var(--size-xs),
+    "sm": var(--size-sm),
+    "base": var(--size-base),
+    "lg": var(--size-lg),
+    "xl": var(--size-xl),
+    "2xl": var(--size-2xl),
+    "3xl": var(--size-3xl),
+    "4xl": var(--size-4xl),
+    "5xl": var(--size-5xl),
+    "6xl": var(--size-6xl),
+    /* Muscle Memory Numbers */
+    "1": var(--size-base),
+    "2": var(--size-lg),
+    "3": var(--size-xl),
+    "4": var(--size-2xl),
+    "5": var(--size-3xl)
+  );
+
+  @each $suffix, $value in $scales {
+    .#{$prefix}-#{$suffix} {
+      #{$property}: $value !important;
+    }
+  }
+}
+
+/* =========================== */
+/* SPACING                     */
+/* =========================== */
+
+/* Margins */
+@include generate-scale(mt, margin-top);
+@include generate-scale(mr, margin-right);
+@include generate-scale(mb, margin-bottom);
+@include generate-scale(ml, margin-left);
+@include generate-scale(mx, margin-inline);
+@include generate-scale(my, margin-block);
+@include generate-scale(m, margin);
+
+/* Paddings */
+@include generate-scale(pt, padding-top);
+@include generate-scale(pr, padding-right);
+@include generate-scale(pb, padding-bottom);
+@include generate-scale(pl, padding-left);
+@include generate-scale(px, padding-inline);
+@include generate-scale(py, padding-block);
+@include generate-scale(p, padding);
+
+/* Gaps */
+@include generate-scale(gap, gap);
+@include generate-scale(gap-x, column-gap);
+@include generate-scale(gap-y, row-gap);
+
+/* =========================== */
+/* LAYOUT                      */
+/* =========================== */
+
+.w-full { width: 100% !important; }
+.w-auto { width: auto !important; }
+.w-screen { width: 100vw !important; }
+.h-full { height: 100% !important; }
+.h-auto { height: auto !important; }
+.h-screen { height: 100vh !important; }
+
+.block { display: block !important; }
+.inline { display: inline !important; }
+.inline-block { display: inline-block !important; }
+.flex { display: flex !important; }
+.grid { display: grid !important; }
+.hidden { display: none !important; }
+
+.relative { position: relative !important; }
+.absolute { position: absolute !important; }
+.fixed { position: fixed !important; }
+
+/* =========================== */
+/* TYPOGRAPHY                  */
+/* =========================== */
+
+.text-3xs { font-size: var(--size-3xs) !important; }
+.text-2xs { font-size: var(--size-2xs) !important; }
+.text-xs  { font-size: var(--size-xs) !important; }
+.text-sm  { font-size: var(--size-sm) !important; }
+.text-base { font-size: var(--size-base) !important; }
+.text-lg  { font-size: var(--size-lg) !important; }
+.text-xl  { font-size: var(--size-xl) !important; }
+.text-2xl { font-size: var(--size-2xl) !important; }
+.text-3xl { font-size: var(--size-3xl) !important; }
+.text-4xl { font-size: var(--size-4xl) !important; }
+.text-5xl { font-size: var(--size-5xl) !important; }
+.text-6xl { font-size: var(--size-6xl) !important; }
+
+.text-left { text-align: left !important; }
+.text-center { text-align: center !important; }
+.text-right { text-align: right !important; }
+.text-justify { text-align: justify !important; }
+
+.uppercase { text-transform: uppercase !important; letter-spacing: 0.05em; }
+.lowercase { text-transform: lowercase !important; }
+.capitalize { text-transform: capitalize !important; }
+
+/* =========================== */
+/* COLORS                      */
+/* =========================== */
+
+.text-primary { color: var(--color-foreground) !important; }
+.text-muted   { color: var(--color-muted) !important; }
+.text-subtle  { color: var(--color-subtle) !important; }
+.text-accent  { color: var(--color-accent) !important; }
+
+.bg-background { background-color: var(--color-background) !important; }
+.bg-surface    { background-color: var(--color-surface) !important; }
+.bg-secondary  { background-color: var(--color-secondary) !important; }
+.bg-accent     { background-color: var(--color-accent) !important; }
+
+/* =========================== */
+/* BORDERS                     */
+/* =========================== */
+
+.border-0 { border: 0 !important; }
+.border   { border: var(--border) !important; }
+.border-t { border-top: var(--border) !important; }
+.border-b { border-bottom: var(--border) !important; }
+.border-l { border-left: var(--border) !important; }
+.border-r { border-right: var(--border) !important; }
+
+.rounded-none { border-radius: 0 !important; }
+.rounded      { border-radius: var(--radius) !important; }
+.rounded-full { border-radius: 9999px !important; }
+
+/* =========================== */
+/* VISIBILITY                  */
+/* =========================== */
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+.no-mouse { pointer-events: none; user-select: none; }
+.no-bullet { list-style: none; padding-inline-start: 0; li::before { display: none; } }

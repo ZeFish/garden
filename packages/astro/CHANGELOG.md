@@ -12,8 +12,8 @@
   - @stnd/ai@0.5.0
   - @stnd/client@0.5.0
   - @stnd/cloudflare@0.5.0
-  - @stnd/compo@0.5.0
-  - @stnd/design@0.5.0
+  - @stnd/ui@0.5.0
+  - @stnd/styles@0.5.0
   - @stnd/fonts@0.5.0
   - @stnd/lab@0.5.0
   - @stnd/layout@0.5.0
@@ -35,8 +35,8 @@
   - @stnd/ai@0.4.0
   - @stnd/client@0.4.0
   - @stnd/cloudflare@0.4.0
-  - @stnd/compo@0.4.0
-  - @stnd/design@0.4.0
+  - @stnd/ui@0.4.0
+  - @stnd/styles@0.4.0
   - @stnd/fonts@0.4.0
   - @stnd/lab@0.4.0
   - @stnd/layout@0.4.0

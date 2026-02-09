@@ -3,7 +3,7 @@ export default {
   name: 'Standard Typography',
   roots: {
     styles: [
-      '@stnd/design/standard.scss',
+      '@stnd/styles/standard.scss',
       '@stnd/themes/standard.theme.scss'
     ],
     scripts: [

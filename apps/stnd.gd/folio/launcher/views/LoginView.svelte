@@ -1,5 +1,5 @@
 <script>
-  import { visitorStore } from "@folio/spine/models/Visitor";
+  import { visitorStore } from "@folio/base/models/Visitor";
   import { palette } from "@stnd/launcher/launcher";
 
   // Props

@@ -40,7 +40,7 @@ export const standardTheme = EditorView.theme({
     minHeight: "var(--space-10)",
     paddingBottom: "var(--space)",
     color: "var(--color-foreground)",
-    fontSize: "var(--scale)",
+    fontSize: "var(--size-base)",
     lineHeight: "var(--line-height)",
   },
 
@@ -141,14 +141,14 @@ export const standardTheme = EditorView.theme({
     border: "none",
     color: "var(--color-muted)",
     fontFamily: "var(--font-monospace)",
-    fontSize: "var(--scale-d2)",
+    fontSize: "var(--size-sm)",
   },
 
   // YAML Frontmatter styling - Applied to entire frontmatter block
   // YAML Frontmatter styling - Applied to entire frontmatter block
   ".cm-frontmatter-block": {
     fontFamily: "var(--font-monospace) !important",
-    fontSize: "var(--scale-d2)",
+    fontSize: "var(--size-sm)",
     fontWeight: "normal",
     color: "var(--color-subtle)",
     backgroundColor: "transparent",
@@ -163,7 +163,7 @@ export const standardTheme = EditorView.theme({
   // Frontmatter delimiter styling (--- markers)
   ".cm-frontmatter-delimiter": {
     fontFamily: "var(--font-monospace)",
-    fontSize: "var(--scale-d2)",
+    fontSize: "var(--size-sm)",
     color: "var(--color-subtle)",
     opacity: "1",
     fontWeight: "normal",
@@ -177,7 +177,7 @@ export const standardTheme = EditorView.theme({
   // Markdown Headers - Use heading font
   ".cm-header-1": {
     fontFamily: "var(--font-header)",
-    fontSize: "var(--scale-4)",
+    fontSize: "var(--size-2xl)",
     fontWeight: "var(--font-header-weight)",
     letterSpacing: "var(--font-header-letter-spacing)",
     color: "var(--color-header)",
@@ -186,7 +186,7 @@ export const standardTheme = EditorView.theme({
 
   ".cm-header-2": {
     fontFamily: "var(--font-header)",
-    fontSize: "var(--scale-3)",
+    fontSize: "var(--size-xl)",
     fontWeight: "var(--font-header-weight, 700)",
     letterSpacing: "var(--font-header-letter-spacing, -0.01em)",
     color: "var(--color-header)",
@@ -195,7 +195,7 @@ export const standardTheme = EditorView.theme({
 
   ".cm-header-3": {
     fontFamily: "var(--font-header)",
-    fontSize: "var(--scale-2)",
+    fontSize: "var(--size-lg)",
     fontWeight: "var(--font-header-weight)",
     color: "var(--color-header)",
     lineHeight: "1.4",
@@ -204,7 +204,7 @@ export const standardTheme = EditorView.theme({
   // Code blocks and inline code
   ".cm-monospace, .cm-code": {
     fontFamily: "var(--font-monospace)",
-    fontSize: "var(--scale)",
+    fontSize: "var(--size-base)",
     backgroundColor: "var(--color-secondary)",
     borderRadius: "var(--radius)",
   },

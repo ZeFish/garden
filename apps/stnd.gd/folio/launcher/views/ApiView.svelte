@@ -5,8 +5,8 @@
     visitorStore,
     setVisitor,
     ANONYMOUS_CONSTANTS,
-  } from "@folio/spine/models/Visitor";
-  import Icon from "@stnd/compo/ui/Icon.svelte";
+  } from "@folio/base/models/Visitor";
+  import Icon from "@stnd/ui/ui/Icon.svelte";
   import { actions } from "astro:actions";
 
   // Props using Svelte 5 runes
@@ -226,7 +226,7 @@
   /* Minimal custom styles */
 
   .back-btn {
-    font-size: var(--scale);
+    font-size: var(--size-base);
   }
 
   .empty-state {

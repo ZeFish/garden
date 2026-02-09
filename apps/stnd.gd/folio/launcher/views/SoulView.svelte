@@ -1,10 +1,10 @@
 <script>
-  import Icon from "@stnd/compo/ui/Icon.svelte";
-  import BoringAvatar from "@folio/spine/layouts/stones/BoringAvatar.svelte";
-  import { visitorStore } from "@folio/spine/models/Visitor";
+  import Icon from "@stnd/ui/ui/Icon.svelte";
+  import BoringAvatar from "@folio/base/layouts/stones/BoringAvatar.svelte";
+  import { visitorStore } from "@folio/base/models/Visitor";
   import { actions } from "astro:actions";
   import { openLauncher } from "@stnd/launcher/launcher";
-  import Author from "@folio/spine/models/Author";
+  import Author from "@folio/base/models/Author";
   import { navigate } from "astro:transitions/client";
 
   // Component runes / reactive state (Svelte 5 runes)
@@ -272,7 +272,7 @@
 
   .email-display {
     background: var(--color-background);
-    padding: var(--space-half);
+    padding: var(--size-xs);
     border-radius: var(--radius);
     border: 1px solid var(--color-border);
     word-break: break-all;
@@ -280,7 +280,7 @@
 
   .btn {
     display: inline-block;
-    padding: var(--space-half) var(--space);
+    padding: var(--size-xs) var(--space);
     border: none;
     border-radius: var(--radius);
     cursor: pointer;

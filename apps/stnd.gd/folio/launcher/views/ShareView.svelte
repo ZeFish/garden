@@ -1,14 +1,14 @@
 <script>
-  import Icon from "@stnd/compo/ui/Icon.svelte";
-  import Loader from "@folio/spine/layouts/stones/Loader.svelte";
+  import Icon from "@stnd/ui/ui/Icon.svelte";
+  import Loader from "@folio/base/layouts/stones/Loader.svelte";
   import { copyToClipboard } from "@stnd/client/copy-to-clipboard";
   import {
     getCurrentSlug,
     getCurrentWriterPath,
     getCurrentShortUrl,
     isLikelyNotePage,
-  } from "@folio/spine/client/urls";
-  import { visitorStore } from "@folio/spine/models/Visitor";
+  } from "@folio/base/client/urls";
+  import { visitorStore } from "@folio/base/models/Visitor";
 
   // Props
   let { close, back } = $props();
@@ -190,7 +190,7 @@
   }
 
   .share-icon {
-    font-size: var(--scale-2);
+    font-size: var(--size-lg);
     line-height: 1;
     flex-shrink: 0;
   }
@@ -204,7 +204,7 @@
     color: var(--color-paper);
     border: none;
     border-radius: var(--radius);
-    padding: var(--space-half);
+    padding: var(--size-xs);
     cursor: pointer;
     display: flex;
     align-items: center;
@@ -228,13 +228,13 @@
   button.secondary {
     display: flex;
     align-items: center;
-    gap: var(--space-half);
+    gap: var(--size-xs);
   }
 
   /* Responsive */
   @media (max-width: 640px) {
     .url-display code {
-      font-size: var(--scale-d2);
+      font-size: var(--size-sm);
     }
   }
 </style>

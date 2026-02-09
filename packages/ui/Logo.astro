@@ -1,0 +1,20 @@
+---
+import LogoIcon from "./LogoIcon.astro";
+const config = globalThis.__STANDARD_CONFIG__ || {};
+const title = config.title || "Standard";
+---
+
+<span class="logo_standard">{title}</span><LogoIcon />
+
+<style>
+    .logo_standard,
+    .logo_icon {
+        font-size: var(--size-lg);
+    }
+
+    .logo_standard {
+        font-family: "InterVariable";
+        font-weight: 900;
+        letter-spacing: -0.065em;
+    }
+</style>

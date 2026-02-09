@@ -1,7 +1,7 @@
 <script>
   import { onMount, onDestroy } from "svelte";
   import { scaleBlurFade } from "@stnd/launcher/transitions";
-  import Icon from "@stnd/compo/ui/Icon.svelte";
+  import Icon from "@stnd/ui/ui/Icon.svelte";
 
   // Mold class for p5.js animation - needs to be at top level for performance
   class Mold {

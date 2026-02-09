@@ -14,6 +14,6 @@
         "@astrojs/svelte": "^8.0.0-beta.2",
         "svelte": "^5.48.5",
         "@stnd/astro": "workspace:*",
-        "@stnd/design": "workspace:*"
+        "@stnd/styles": "workspace:*"
     }
 }

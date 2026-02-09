@@ -40,6 +40,14 @@ Both apps prove the same thesis: Standard provides the foundation, the app provi
 
 ## 📜 RULES
 
+### 👑 THE GOLDEN RULE OF NAMING
+
+We follow the **"Universal vs. Unique"** naming philosophy:
+
+1. **Unique Concept? Give it a Proper Name.** If a package creates a new experience or unique product category (e.g., `folio`, `garden`), give it a poetic, branded name.
+2. **Technical Utility? Use Industry Standards.** If a package performs a standard technical function, use the universal industry name (e.g., `@stnd/styles` instead of `design`, `@stnd/ui` instead of `compo`). This makes the DX invisible and predictable.
+
+
 These are non-negotiable. Every commit must honor them.
 
 1. **No backward compatibility. No shims. No legacy aliases.** If code is old, it's gone. We are pre-release — backward compat is futile and creates spaghetti.
@@ -68,7 +76,7 @@ These are non-negotiable. Every commit must honor them.
 │  @stnd/astro orchestrates everything                │
 │  @stnd/core provides StandardRoot + auth + errors   │
 │  @stnd/folio provides the plugin system           │
-│  @stnd/design provides the CSS framework            │
+│  @stnd/styles provides the CSS framework            │
 │  + press, client, launcher, compo, layout, etc.     │
 ├─────────────────────────────────────────────────────┤
 │  INFRASTRUCTURE                                     │
@@ -86,7 +94,7 @@ These are non-negotiable. Every commit must honor them.
 |:--------|:-------------|
 | `@stnd/utils` | Pure functions: slugify, deepMerge, formatDate, excerptWords, validateEmail, etc. |
 | `@stnd/log` | Scoped structured logging (server + client) |
-| `@stnd/design` | CSS framework: golden ratio, Swiss grid, OKLCH color system, typographic scale |
+| `@stnd/styles` | CSS framework: golden ratio, Swiss grid, OKLCH color system, typographic scale |
 | `@stnd/fonts` | Self-hosted typeface plugins (Inter, Kalice, IBM Plex Mono, etc.) |
 | `@stnd/themes` | Temperaments: humanist, technical, editorial, academic, gallery, international |
 
@@ -105,7 +113,7 @@ These are non-negotiable. Every commit must honor them.
 | `@stnd/press` | Markdown → HTML, typography transforms, document conversion (DOCX/PDF) |
 | `@stnd/client` | Browser utilities: keyboard, gestures, clipboard, stores, e-ink detection |
 | `@stnd/launcher` | Universal command palette engine (Svelte 5) |
-| `@stnd/compo` | Shared Astro/Svelte components (Logo, Menu, Toast, Dropdown, etc.) |
+| `@stnd/ui` | Shared Astro/Svelte components (Logo, Menu, Toast, Dropdown, etc.) |
 | `@stnd/layout` | Base layouts: Base.astro, Meta.astro, Encrypted.astro |
 | `@stnd/cloudflare` | Cloudflare integration (image optimization, deployment) |
 | `@stnd/ai` | AI integration (OpenRouter) |
@@ -133,8 +141,8 @@ apps/my-app/
 ├── astro.config.mjs          # Imports @stnd/astro with folio config
 ├── wrangler.toml              # Cloudflare bindings (D1, R2, KV, etc.)
 ├── folio/                     # ALL application code lives here (@folio/ alias)
-│   ├── spine/                 # 🦴 The Spine — foundation folio (the binding)
-│   │   ├── index.folio.js    # Spine manifest (middleware, actions, aliases)
+│   ├── base/                 # 🦴 The Base — foundation folio (the binding)
+│   │   ├── index.folio.js    # Base manifest (middleware, actions, aliases)
 │   │   ├── models/            # Domain models (Root, Visitor, Author, Note, Garden)
 │   │   │   ├── Root.ts        # Request context — extends StandardRoot
 │   │   │   ├── middleware.ts  # Asset skip + Root initialization (order: -100)
@@ -154,7 +162,7 @@ apps/my-app/
 └── public/                    # Static assets (images, fonts, favicon)
 ```
 
-> **The Spine:** Every app has one foundation folio called `spine/`. It contains the domain models, core layouts, and client boot — the binding that holds every other folio together. Feature folios import from the spine; the spine never imports from features. This is enforced by `dependency-cruiser`.
+> **The Base:** Every app has one foundation folio called `base/`. It contains the domain models, core layouts, and client boot — the binding that holds every other folio together. Feature folios import from the base; the base never imports from features. This is enforced by `dependency-cruiser`.
 
 ### The Folio Manifest
 
@@ -186,31 +194,31 @@ export default {
   aliases: { "@my-feature": "." },
 
   // Dependencies (other folios this one needs)
-  dependencies: ["spine"],
+  dependencies: ["base"],
 };
 ```
 
 ### The Litmus Test
 
 **"If I delete this folio folder, does the site crash?"**
-- **YES** → It belongs in the **spine**. Be careful.
+- **YES** → It belongs in the **base**. Be careful.
 - **NO** → It's a **feature folio**. It should be removable without breaking anything else.
 
 ### Import Rules Within `folio/`
 
 ```
-spine/         → imports @stnd/* packages only (never feature folios)
-feature-a/     → imports spine/ and @stnd/* packages
-feature-b/     → imports spine/ and @stnd/* packages
+base/         → imports @stnd/* packages only (never feature folios)
+feature-a/     → imports base/ and @stnd/* packages
+feature-b/     → imports base/ and @stnd/* packages
 feature-a/ ✗   → NEVER imports feature-b/ (no cross-folio imports)
 ```
 
 All cross-folio imports use the `@folio/` alias:
 ```javascript
-import { Note } from '@folio/spine/models/Note';
-import Author from '@folio/spine/models/Author';
-import Base from '@folio/spine/layouts/Base.astro';
-import { getCurrentSlug } from '@folio/spine/client/urls';
+import { Note } from '@folio/base/models/Note';
+import Author from '@folio/base/models/Author';
+import Base from '@folio/base/layouts/Base.astro';
+import { getCurrentSlug } from '@folio/base/client/urls';
 ```
 
 ---
@@ -291,7 +299,7 @@ Pastebin for prose. The fastest way from thought to beautiful URL.
 - Free accounts → 10 permanent notes at `/@username/slug`
 - Paid accounts ($4/month) → unlimited notes, private notes, custom domain
 
-### Domain Models (`@folio/spine/models/`)
+### Domain Models (`@folio/base/models/`)
 
 | Model | Purpose |
 |:------|:--------|
@@ -307,7 +315,7 @@ Pastebin for prose. The fastest way from thought to beautiful URL.
 
 | Folio | What it does |
 |:------|:-------------|
-| `spine` 🦴 | **Foundation** — domain models (Root, Visitor, Author, Note, Garden), layouts (Base, Forest, Header, Footer), client boot, stones (shared UI). Middleware at order -100. |
+| `base` 🦴 | **Foundation** — domain models (Root, Visitor, Author, Note, Garden), layouts (Base, Forest, Header, Footer), client boot, stones (shared UI). Middleware at order -100. |
 | `pages` | Static pages and dynamic note rendering |
 | `api` | REST API endpoints |
 | `writer` | Note editor (CodeMirror-based) |
@@ -321,7 +329,7 @@ Pastebin for prose. The fastest way from thought to beautiful URL.
 
 ### Middleware Flow
 
-The spine registers middleware at order -100 (runs first):
+The base registers middleware at order -100 (runs first):
 
 1. **Asset check** — Static files (.css, .js, .png, etc.) skip Root initialization
 2. **Root.enter()** — Creates the full request context (env → db → Visitor → Garden)
@@ -336,7 +344,7 @@ The spine registers middleware at order -100 (runs first):
 
 A website for Francis and his wife's homeschooling enterprise. Orthopédagogie + parent empowerment.
 
-### Domain Models (`@folio/spine/models/`)
+### Domain Models (`@folio/base/models/`)
 
 | Model | Purpose |
 |:------|:--------|
@@ -347,7 +355,7 @@ A website for Francis and his wife's homeschooling enterprise. Orthopédagogie +
 
 | Folio | What it does |
 |:------|:-------------|
-| `spine` 🦴 | **Foundation** — Middleware, Root, User, layouts (Header/Footer/Base), components (Card, CTA), styles, home route |
+| `base` 🦴 | **Foundation** — Middleware, Root, User, layouts (Header/Footer/Base), components (Card, CTA), styles, home route |
 | `chronique` | Blog-style articles |
 | `services` | Service pages |
 | `formation` | E-learning courses (early stage) |
@@ -600,24 +608,24 @@ When in doubt, choose simplicity. A well-made tool doesn't need to justify itsel
 ### Standard Garden (`apps/stnd.gd/`)
 - `astro.config.mjs` — Framework + plugin configuration
 - `wrangler.toml` — Cloudflare bindings (D1, R2, Vectorize)
-- `folio/spine/index.folio.js` — Spine manifest (the foundation)
-- `folio/spine/models/Root.ts` — The domain root (extends StandardRoot)
-- `folio/spine/models/Visitor.ts` — User/session model
-- `folio/spine/models/middleware.ts` — Request lifecycle (asset skip + Root init)
-- `folio/spine/models/Note.ts` — Content model (extends StandardModel)
-- `folio/spine/models/Garden.ts` — Content space (commons vs personal)
-- `folio/spine/models/Author.ts` — Content owner (identity, settings, custom CSS)
-- `folio/spine/layouts/Base.astro` — Root HTML layout
-- `folio/spine/client/boot.js` — Client-side initialization
+- `folio/base/index.folio.js` — Base manifest (the foundation)
+- `folio/base/models/Root.ts` — The domain root (extends StandardRoot)
+- `folio/base/models/Visitor.ts` — User/session model
+- `folio/base/models/middleware.ts` — Request lifecycle (asset skip + Root init)
+- `folio/base/models/Note.ts` — Content model (extends StandardModel)
+- `folio/base/models/Garden.ts` — Content space (commons vs personal)
+- `folio/base/models/Author.ts` — Content owner (identity, settings, custom CSS)
+- `folio/base/layouts/Base.astro` — Root HTML layout
+- `folio/base/client/boot.js` — Client-side initialization
 - `folio/README.md` — Folio system documentation
 
 ### L'art d'enseigner (`apps/ade/`)
 - `astro.config.js` — Framework + plugin configuration
 - `wrangler.toml` — Cloudflare bindings (D1, KV)
-- `folio/spine/index.folio.js` — Spine manifest (the foundation)
-- `folio/spine/models/Root.ts` — Domain root (does NOT extend StandardRoot yet)
-- `folio/spine/models/User.ts` — User model (magic link auth)
-- `folio/spine/middleware.ts` — Request lifecycle
+- `folio/base/index.folio.js` — Base manifest (the foundation)
+- `folio/base/models/Root.ts` — Domain root (does NOT extend StandardRoot yet)
+- `folio/base/models/User.ts` — User model (magic link auth)
+- `folio/base/middleware.ts` — Request lifecycle
 
 ### Standard Framework (`packages/`)
 - `packages/astro/standard.js` — The orchestrator integration
@@ -627,7 +635,7 @@ When in doubt, choose simplicity. A well-made tool doesn't need to justify itsel
 - `packages/core/src/errors.ts` — Error handling framework
 - `packages/folio/loader.js` — Folio discovery and loading
 - `packages/folio/virtual.js` — Virtual module generators
-- `packages/design/` — CSS framework source
+- `packages/styles/` — CSS framework source
 
 ---
 
@@ -636,14 +644,14 @@ When in doubt, choose simplicity. A well-made tool doesn't need to justify itsel
 ```
 Want to...                          → Look in...
 ──────────────────────────────────────────────────────────────
-Change how a request is bootstrapped → folio/spine/models/Root.ts
-Change auth / session logic         → folio/spine/models/Visitor.ts
-Add a new domain model              → folio/spine/models/
-Change the base HTML layout         → folio/spine/layouts/Base.astro
+Change how a request is bootstrapped → folio/base/models/Root.ts
+Change auth / session logic         → folio/base/models/Visitor.ts
+Add a new domain model              → folio/base/models/
+Change the base HTML layout         → folio/base/layouts/Base.astro
 Add a new page route                → folio/<feature>/routes/
 Add a launcher command              → folio/launcher/actions/
 Add a writer toolbar extension      → folio/writer-toolbar/
-Change CSS framework tokens         → packages/design/
+Change CSS framework tokens         → packages/styles/
 Change markdown rendering           → packages/press/
 Change how folios are discovered    → packages/folio/loader.js
 Change Vite aliases / virtual mods  → packages/astro/standard.js

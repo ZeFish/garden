@@ -3,7 +3,7 @@
  */
 import { defineAction } from "astro:actions";
 import { z } from "zod";
-import Author from "folio/spine/models/Author";
+import Author from "folio/base/models/Author";
 import Log from "@stnd/log";
 
 const log = Log({ scope: "domain-actions" });

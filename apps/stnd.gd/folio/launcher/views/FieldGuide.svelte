@@ -1,5 +1,5 @@
 <script>
-  import Icon from "@stnd/compo/ui/Icon.svelte";
+  import Icon from "@stnd/ui/ui/Icon.svelte";
   import { launcherView } from "@stnd/launcher/launcher";
 
   // Props

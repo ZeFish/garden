@@ -1,0 +1,177 @@
+---
+/**
+ * NoteCard - Display a note or list of notes
+ * Shows: Title, excerpt, author, date, link
+ */
+
+import { timeAgo } from "@stnd/utils";
+import Author from "@folio/base/models/Author";
+import type { Note } from "@folio/base/models/Note";
+
+export interface Props {
+  note?: Note; // Single Note instance
+  notes?: Note[]; // Multiple Note instances
+  containerClass?: string;
+  containerId?: string;
+  hideMeta?: boolean;
+}
+
+const {
+  note,
+  notes,
+  containerClass = "",
+  containerId,
+  hideMeta = false,
+} = Astro.props;
+
+const noteList = notes || (note ? [note] : []);
+---
+
+<div class={`note-cards ${containerClass}`} id={containerId}>
+  {
+    noteList.map((item) => {
+      // Direct access to normalized data from Note instance
+      // No more "getNoteData" shim needed!
+      const raw = item.raw;
+      const title = raw.title || "Untitled";
+      const excerpt = raw.excerpt || "";
+      const noteUrl = raw.url?.canonical || "#";
+      const date = timeAgo(raw.created_at);
+
+      // Determine author display (hide for anonymous)
+      const isAnonymous = raw.owner_id === Author.ANONYMOUS_ID;
+      const authorName = isAnonymous ? "" : raw.username || "";
+
+      return (
+        <article class="note-card">
+          <h3 class="note-title">
+            <a href={noteUrl}>{title}</a>
+          </h3>
+          {!hideMeta && (
+            <div class="note-meta muted smaller">
+              {authorName && (
+                <a href={`/@${authorName}`} class="note-author">
+                  {authorName}
+                </a>
+              )}
+              - <span class="note-date">{date}</span>
+            </div>
+          )}
+          {excerpt && <p class="note-excerpt">{excerpt}</p>}
+        </article>
+      );
+    })
+  }
+</div>
+
+<style is:global>
+  @keyframes cardFadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .note-card {
+    --shadow-none:
+      0 4px var(--space) transparent, 0 4px 6px -1px transparent,
+      0 2px 4px -2px transparent, inset 0 4px var(--space) transparent,
+      inset 0 4px 6px -1px transparent, inset 0 2px 4px -2px transparent;
+
+    --shadow-out:
+      0 4px var(--space) color-mix(in srgb, var(--color-accent) 5%, transparent),
+      0 4px 6px -1px var(--color-darker), 0 2px 4px -2px var(--color-darker),
+      inset 0 4px var(--space) transparent, inset 0 4px 6px -1px transparent,
+      inset 0 2px 4px -2px transparent;
+
+    position: relative;
+    display: block;
+    background: transparent;
+    border-radius: var(--radius);
+    margin-block: 0;
+    padding: var(--space-2);
+    transition: all var(--transition);
+    border: var(--stroke-width) solid transparent;
+    box-shadow: var(--shadow-none);
+    width: 100%;
+    break-inside: avoid;
+
+    /* Animation */
+    animation: cardFadeIn 0.3s ease-out forwards;
+    .note-meta {
+      margin-block-start: var(--size-xs);
+      font-family: var(--font-interface);
+      font-size: var(--size-2xs);
+      color: var(--color-subtle) !important;
+      a {
+        text-decoration: none;
+      }
+    }
+    .note-title {
+      font-size: var(--size-lg);
+      margin-block: 0;
+      a:after {
+        content: "";
+        position: absolute;
+        inset: 0; /* Shorthand for top:0, right:0, bottom:0, left:0 */
+        z-index: 1;
+        cursor: pointer;
+      }
+    }
+    p {
+      font-size: var(--size-sm);
+      color: var(--color-muted);
+      margin-top: var(--space);
+      padding-top: 0;
+    }
+
+    &:has(.note-title a:hover) {
+      background-color: var(--color-surface); /* Or your hover style */
+      /*transform: translateY(-2px);*/
+      border: var(--border);
+      box-shadow:
+        0 4px var(--space)
+          color-mix(in srgb, var(--color-accent) 5%, transparent),
+        0 4px 6px -1px var(--color-darker),
+        0 2px 4px -2px var(--color-darker);
+    }
+    &:has(.note-title a:active) {
+      background-color: var(--color-secondary); /* Or your hover style */
+      transform: translateY(calc(var(--size-xs) * -1));
+      border: var(--border);
+      box-shadow:
+        inset 0 4px var(--space)
+          color-mix(in srgb, var(--color-accent) 5%, transparent),
+        inset 0 4px 6px -1px var(--color-darker),
+        inset 0 2px 4px -2px var(--color-darker);
+    }
+  }
+
+  .masonry-grid {
+    box-sizing: border-box;
+    column-gap: 0;
+    column-count: 4;
+  }
+
+  @media (max-width: 768px) {
+    .masonry-grid {
+      column-count: 1 !important;
+    }
+    .note-card {
+      padding: 0;
+      &:has(.note-title a:hover) {
+        background-color: var(--color-background); /* Or your hover style */
+        /*transform: translateY(-2px);*/
+        border: var(--border-transparent);
+        box-shadow: none;
+      }
+    }
+    .note-card + .note-card {
+      margin-block-start: var(--space-2);
+    }
+  }
+</style>

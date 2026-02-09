@@ -1,0 +1,253 @@
+---
+/**
+ * Canopy.astro - Header Navigation
+ * Computes titles from note or visitor.
+ */
+import Logo from "./stones/logo.astro";
+import LogoIcon from "./stones/logo_icon.astro";
+
+interface Props {
+  primaryTitle?: string;
+  secondaryTitle?: string;
+  subTitle?: string;
+  href?: string;
+  showIcon?: boolean;
+  /**
+   * hideMenu: If true, header starts hidden on page load.
+   * Once user scrolls, normal scroll behavior is restored (hide on scroll down, show on scroll up).
+   */
+  hideMenu?: boolean;
+  hideLogo?: boolean;
+}
+
+const {
+  primaryTitle = "Standard",
+  secondaryTitle = "Garden",
+  subTitle = "",
+  href = "/#home",
+  showIcon = true,
+  hideMenu = false,
+  hideLogo = false,
+} = Astro.props;
+const { root } = Astro.locals;
+
+// 1. Resolve Props with Defaults
+// (Properties already destructured above)
+
+// 2. Default Primary Title Logic (if not provided)
+
+// 2. Default Primary Title Logic (if not provided)
+let calculatedPrimary = primaryTitle;
+if (calculatedPrimary === undefined) {
+  const username = root?.visitor?.raw?.username;
+  calculatedPrimary =
+    (!username || username.toLowerCase() === "anonymous"
+      ? "Standard"
+      : username) || "Standard";
+}
+
+const view = {
+  primary: calculatedPrimary,
+  secondary: secondaryTitle,
+  context: subTitle,
+  href,
+  icon: showIcon,
+};
+
+const { primary, secondary, context, icon } = view;
+
+const isProfile = primaryTitle === "";
+---
+
+<script define:vars={{ hideMenu, primary, isProfile }}>
+  // Hide/show nav on scroll
+  function initScrollBehavior() {
+    let lastScrollY = window.scrollY;
+    let ticking = false;
+    const nav = document.querySelector(".std-nav");
+    const scrollThreshold = 0;
+
+    let hasScrolled = false;
+
+    function updateNav() {
+      const currentScrollY = window.scrollY;
+      if (!hasScrolled && currentScrollY > 0) hasScrolled = true;
+
+      if (currentScrollY < 10 && (hasScrolled || !hideMenu)) {
+        nav?.classList.remove("nav-hidden");
+        nav?.classList.remove("nav-scrolled");
+      } else if (Math.abs(currentScrollY - lastScrollY) > scrollThreshold) {
+        if (hasScrolled || !hideMenu) {
+          if (currentScrollY > lastScrollY) {
+            nav?.classList.add("nav-hidden");
+          } else {
+            nav?.classList.add("nav-scrolled");
+            nav?.classList.remove("nav-hidden");
+          }
+        }
+      }
+      lastScrollY = currentScrollY;
+      ticking = false;
+    }
+
+    function onScroll() {
+      if (!ticking) {
+        window.requestAnimationFrame(updateNav);
+        ticking = true;
+      }
+    }
+
+    // Always remove first to avoid stacking during SPA navigation
+    window.removeEventListener("scroll", onScroll);
+    window.addEventListener("scroll", onScroll, { passive: true });
+  }
+
+  // Default primary title (from server-side prop or fallback)
+  const DEFAULT_PRIMARY = primary || "Standard";
+
+  function updatePrimaryTitle() {
+    if (isProfile) return;
+    const logoPrimary = document.querySelector("[data-logo-primary]");
+    if (!logoPrimary) return;
+
+    if (typeof window !== "undefined" && window.__INITIAL_VISITOR__) {
+      const user = window.__INITIAL_VISITOR__;
+      if (
+        user &&
+        user.username &&
+        user.username.toLowerCase() !== "anonymous"
+      ) {
+        const username = user.username;
+        logoPrimary.textContent =
+          username.charAt(0).toUpperCase() + username.slice(1);
+        return;
+      }
+    }
+    logoPrimary.textContent = DEFAULT_PRIMARY;
+  }
+
+  function handleLogout() {
+    const logoPrimary = document.querySelector("[data-logo-primary]");
+    if (logoPrimary) logoPrimary.textContent = DEFAULT_PRIMARY;
+  }
+
+  function init() {
+    // Only run if the element exists in current DOM
+    if (!document.querySelector(".std-nav")) return;
+
+    initScrollBehavior();
+    updatePrimaryTitle();
+
+    if (!window.__headerEventsRegistered) {
+      window.addEventListener("visitor-login", updatePrimaryTitle);
+      window.addEventListener("visitor-logout", handleLogout);
+      window.__headerEventsRegistered = true;
+    }
+  }
+
+  // Consistent initialization for View Transitions
+  document.addEventListener("astro:page-load", init);
+
+  // Run once immediately if script is loaded after page-load (fallback)
+  if (
+    document.readyState === "complete" ||
+    document.readyState === "interactive"
+  ) {
+    init();
+  }
+</script>
+<nav
+  class:list={[
+    "std-nav",
+    "flex-far",
+    "pb",
+    "border-b",
+    { "nav-hidden": hideMenu, "nav-scrolled": hideMenu },
+  ]}
+  style="align-items: flex-end;"
+>
+  <!-- Logo/Home Link -->
+  <div class="flex">
+    {
+      !hideLogo && (
+        <a href={href} class="small no-underline">
+          <Logo
+            primaryTitle={primary}
+            secondaryTitle={secondary}
+            showIcon={icon}
+          />
+        </a>
+      )
+    }
+    <span class="smaller muted" set:html={context} />
+  </div>
+
+  <div
+    class="flex gap-trim"
+    style="align-items: flex-end;position:relative;top:var(--size-xs);"
+  >
+    <slot name="actions" />
+    <button
+      class="ghost icon"
+      aria-label="Open Command Palette"
+      data-launcher-toggle
+    >
+      <LogoIcon />
+    </button>
+  </div>
+</nav>
+
+<style>
+  :root {
+    --safe-area-inset-top: env(safe-area-inset-top);
+    --safe-area-inset-top: 60px;
+  }
+  nav.std-nav {
+    position: fixed;
+    top: -60px;
+    left: 0;
+    right: 0;
+    z-index: 2;
+    /* Add safe-area padding to push content below the status bar */
+    padding-top: var(--safe-area-inset-top) !important;
+    padding-inline: var(--gap-body);
+    box-shadow: none;
+    backdrop-filter: var(--blur);
+    /* Ensure backdrop covers the entire header including safe area */
+    /* Simple approach: Use paper with reduced opacity via alpha channel */
+    background-color: transparent;
+
+    transition: all var(--transition);
+
+    will-change: transform;
+  }
+
+  nav.std-nav.nav-scrolled {
+    /* Maintain safe-area padding when scrolled */
+    --safe-area-inset-top: env(safe-area-inset-top);
+    top: calc(var(--safe-area-inset-top) * -1);
+    padding-top: var(--safe-area-inset-top) !important;
+    padding-inline: var(--gap-body);
+    margin-inline: 0;
+    box-shadow: var(--shadow);
+  }
+
+  nav.std-nav.nav-hidden {
+    transform: translateY(-100%);
+    --safe-area-inset-top: env(safe-area-inset-top);
+    padding-bottom: var(--safe-area-inset-top) !important;
+    padding-inline: var(--gap-body);
+    margin-inline: 0;
+    box-shadow: var(--shadow);
+  }
+
+  .subtitle .author-link {
+    color: var(--color-subtle);
+    text-decoration: none;
+  }
+
+  .subtitle .author-link:hover {
+    color: var(--color-accent);
+    text-decoration: underline;
+  }
+</style>

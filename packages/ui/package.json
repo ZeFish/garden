@@ -1,0 +1,30 @@
+{
+  "name": "@stnd/ui",
+  "version": "0.5.0",
+  "type": "module",
+  "exports": {
+    "./ui/*.astro": "./ui/*.astro",
+    "./ui/*.svelte": "./ui/*.svelte",
+    "./ui/*": {
+      "astro": "./ui/*.astro",
+      "svelte": "./ui/*.svelte",
+      "default": "./ui/*.astro"
+    },
+    "./*.astro": "./*.astro",
+    "./*.svelte": "./*.svelte",
+    "./*": {
+      "astro": "./*.astro",
+      "svelte": "./*.svelte",
+      "default": "./*.astro"
+    }
+  },
+  "dependencies": {
+    "@iconify/svelte": "^5.2.1"
+  },
+  "peerDependencies": {
+    "astro": ">=5.0.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

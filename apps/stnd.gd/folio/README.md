@@ -13,10 +13,10 @@ All folios live in: **`folio/[feature-name]/index.folio.js`**
 Every folio is accessible via the `@folio` import alias:
 
 ```javascript
-import { Root } from '@folio/spine/models';
-import { Visitor } from '@folio/spine/models/Visitor';
-import Author from '@folio/spine/models/Author';
-import { getCurrentSlug } from '@folio/spine/client/urls';
+import { Root } from '@folio/base/models';
+import { Visitor } from '@folio/base/models/Visitor';
+import Author from '@folio/base/models/Author';
+import { getCurrentSlug } from '@folio/base/client/urls';
 ```
 
 This alias is auto-registered by `@stnd/astro` — no manual Vite or tsconfig wiring needed.

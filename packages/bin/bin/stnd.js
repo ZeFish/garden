@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-import { createPlugin } from '../src/commands/create-plugin.js';
+import { createPlugin } from '../src/commands/create-folio.js';
 import { createGarden } from '../src/commands/create-garden.js';
 
 // process.argv looks like: [node_path, bin_path, command, ...args]

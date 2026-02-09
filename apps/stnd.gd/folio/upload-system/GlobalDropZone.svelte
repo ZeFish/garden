@@ -2,8 +2,8 @@
   // GlobalDropZone.svelte - Drag and drop file uploads anywhere
   import { onMount } from "svelte";
   import { actions } from "astro:actions";
-  import Icon from "@stnd/compo/ui/Icon.svelte";
-  import Loader from "@folio/spine/layouts/stones/Loader.svelte";
+  import Icon from "@stnd/ui/ui/Icon.svelte";
+  import Loader from "@folio/base/layouts/stones/Loader.svelte";
 
   let isDragging = $state(false);
   let dragCounter = $state(0);
@@ -338,7 +338,7 @@
   }
 
   .drop-zone-icon {
-    font-size: var(--scale-6);
+    font-size: var(--size-4xl);
     margin-bottom: var(--space-2);
     color: var(--color-accent);
   }
@@ -350,14 +350,14 @@
   }
 
   .drop-zone-text {
-    font-size: var(--scale-2);
+    font-size: var(--size-lg);
     font-weight: 500;
     margin-bottom: var(--space);
     font-family: var(--font-header);
   }
 
   .drop-zone-subtext {
-    font-size: var(--scale);
+    font-size: var(--size-base);
     opacity: 0.6;
     line-height: var(--line-height-compact);
   }

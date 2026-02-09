@@ -1,5 +1,5 @@
 <script>
-    import Icon from "@stnd/compo/ui/Icon.svelte";
+    import Icon from "@stnd/ui/ui/Icon.svelte";
     import { onMount } from "svelte";
 
     let { back, close, url = null, setSize } = $props();
@@ -143,7 +143,7 @@
         border: 1px solid var(--color-border);
         background: var(--color-background-subtle);
         font-family: var(--font-mono);
-        font-size: var(--scale-d2);
+        font-size: var(--size-sm);
     }
 
     .url-input:focus {
@@ -180,6 +180,6 @@
     }
 
     .icon-large {
-        font-size: var(--scale-4);
+        font-size: var(--size-2xl);
     }
 </style>

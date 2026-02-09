@@ -168,7 +168,7 @@
       // Check if debug mode is already active OR if blueprint theme is active
       const currentTheme = document.documentElement.getAttribute("data-theme");
       const isDebugActive =
-        document.documentElement.classList.contains("standard-debug");
+        document.documentElement.classList.contains("stnd-debug");
       const isBlueprintActive = currentTheme === "blueprint";
 
       if (isDebugActive || isBlueprintActive) {
@@ -199,18 +199,18 @@
 
     // NEW: Restore debug mode from sessionStorage
     restoreDebugMode() {
-      const savedDebugMode = sessionStorage.getItem("standard-debug-mode");
+      const savedDebugMode = sessionStorage.getItem("stnd-debug-mode");
 
       if (savedDebugMode === "true") {
-        document.documentElement.classList.add("standard-debug");
+        document.documentElement.classList.add("stnd-debug");
       } else if (savedDebugMode === "false") {
-        document.documentElement.classList.remove("standard-debug");
+        document.documentElement.classList.remove("stnd-debug");
       }
     }
 
     // NEW: Save debug mode to sessionStorage
     saveDebugMode(isEnabled) {
-      sessionStorage.setItem("standard-debug-mode", isEnabled.toString());
+      sessionStorage.setItem("stnd-debug-mode", isEnabled.toString());
     }
 
     // NEW: Restore panel state from sessionStorage
@@ -431,7 +431,7 @@
       this.init();
 
       // Re-inject overlays if debug is active
-      if (document.documentElement.classList.contains("standard-debug")) {
+      if (document.documentElement.classList.contains("stnd-debug")) {
         this.removeGridDebugOverlays();
         this.injectGridDebugOverlays();
       }
@@ -468,7 +468,7 @@
       this.panel.style.bottom = `calc(${this.position.bottom}px + var(--space-2))`;
       this.panel.style.right = `${this.position.right}px`;
       const debugActive =
-        document.documentElement.classList.contains("standard-debug");
+        document.documentElement.classList.contains("stnd-debug");
       const modifiedCount = this.modifiedTokens.size;
       this.panel.innerHTML = `
       <header class="standard-lab-panel-header">
@@ -560,7 +560,7 @@
         ?.addEventListener("change", (e) => {
           const isEnabled = e.target.checked;
           document.documentElement.classList.toggle(
-            "standard-debug",
+            "stnd-debug",
             isEnabled,
           );
 
@@ -613,7 +613,7 @@
     handleBlueprintDebugException(theme) {
       const isBlueprint = theme === "blueprint";
       const hasDebugClass =
-        document.documentElement.classList.contains("standard-debug");
+        document.documentElement.classList.contains("stnd-debug");
 
       if (isBlueprint && !hasDebugClass) {
         // Blueprint theme activated - show grid overlays
@@ -1098,9 +1098,9 @@
         ) {
           e.preventDefault();
 
-          document.documentElement.classList.toggle("standard-debug");
+          document.documentElement.classList.toggle("stnd-debug");
           const isActive =
-            document.documentElement.classList.contains("standard-debug");
+            document.documentElement.classList.contains("stnd-debug");
 
           // UPDATED: Save debug mode to sessionStorage
           this.saveDebugMode(isActive);
@@ -1179,7 +1179,7 @@
       .standard-lab-badge { font-family: var(--standard-lab-font-family); position: fixed; width: var(--space-half); height: var(--space-half); border-radius: 50%; background: var(--color-surface); border: var(--border); box-shadow: var(--shadow); backdrop-filter: var(--blur); cursor: pointer; z-index: var(--z-toast); line-height:1.5; display: flex; align-items: baseline; justify-content: center; color: var(--color-foreground); transition: all 0.2s ease; padding: 0; margin:0; }
       .standard-lab-badge:hover { box-shadow: var(--shadow); transform: scale(1.05); color: var(--color-dark-accent); }
       .standard-lab-badge:active { transform: scale(0.95); }
-      .standard-lab-badge[data-modified]::after { content: attr(data-modified); position: absolute; top: -4px; right: -4px; width: 20px; height: 20px; border-radius: 50%; background: var(--color-accent); color: var(--color-background); font-size: var(--scale-d3); display: flex; align-items: center; justify-content: center; font-weight: 600; border: var(--border); box-shadow:var(--shadow); }
+      .standard-lab-badge[data-modified]::after { content: attr(data-modified); position: absolute; top: -4px; right: -4px; width: 20px; height: 20px; border-radius: 50%; background: var(--color-accent); color: var(--color-background); font-size: var(--size-xs); display: flex; align-items: center; justify-content: center; font-weight: 600; border: var(--border); box-shadow:var(--shadow); }
       .standard-lab-panel { position: fixed; background: var(--standard-lab-bg); color: var(--standard-lab-text); font-size: var(--standard-lab-text-size); border: var(--standard-lab-border); border-radius: 6px; box-shadow: var(--standard-lab-shadow); backdrop-filter: var(--standard-lab-blur); z-index: var(--z-toast); opacity: 0; transform: translateY(10px); transition: opacity 0.2s ease, transform 0.2s ease; display: flex; flex-direction: column; }
       .standard-lab-panel * { font-family: var(--standard-lab-font-family) !important; font-size: inherit; line-height:1.5; margin:0; }
       .standard-lab-panel :is(label, input) { margin:0; }
@@ -1329,7 +1329,7 @@
       window.StandardLab.restoreDebugMode();
 
       // Re-inject debug overlays if needed
-      if (document.documentElement.classList.contains("standard-debug")) {
+      if (document.documentElement.classList.contains("stnd-debug")) {
         window.StandardLab.injectGridDebugOverlays();
       }
     });

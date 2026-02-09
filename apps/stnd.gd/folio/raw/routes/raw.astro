@@ -14,7 +14,7 @@ if (!slug) {
 const notePath = slug;
 
 // Authorization + fetch handled by Note.load (returns null if unauthorized or missing)
-import { Note } from "folio/spine/models/Note";
+import { Note } from "folio/base/models/Note";
 const note = await Note.load(root, notePath);
 
 if (!note) {

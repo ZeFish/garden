@@ -204,7 +204,7 @@
       return;
     }
 
-    const log = (window.standard && window.standard.log) || console;
+    const log = window.log || console;
 
     const events = [
       "astro:before-preparation",
@@ -256,7 +256,7 @@
     const { usePageLoad = false, debug = false, restoreScroll = false } = options;
 
     if (typeof document === "undefined") {
-      const l = (window.standard && window.standard.log) || console;
+      const l = window.log || console;
       l.warn(
         "[Standard Astro] Document not available - running in non-browser environment"
       );
@@ -266,7 +266,7 @@
     // Check if View Transitions are actually enabled
     const viewTransitionsEnabled = supportsViewTransitions();
 
-    const log = (window.standard && window.standard.log) || console;
+    const log = window.log || console;
 
     if (debug) {
       log.info("[Standard Astro] Initializing...", {

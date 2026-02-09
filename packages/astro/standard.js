@@ -60,8 +60,25 @@ export default function standard(options = {}) {
         injectRoute,
         addMiddleware,
         addWatchFile,
+        addDevToolbarApp,
       }) => {
         log.info("Phase: [config:setup] starting...");
+
+        // Register Standard Debug Toggle in Astro Dev Bar
+        addDevToolbarApp({
+          id: "stnd-debug",
+          name: "Standard Debug",
+          entrypoint: fileURLToPath(
+            new URL("./src/dev-toolbar/debug-toggle.js", import.meta.url),
+          ),
+        });
+        addDevToolbarApp({
+          id: "stnd-lab",
+          name: "Standard Lab",
+          entrypoint: fileURLToPath(
+            new URL("./src/dev-toolbar/lab-toggle.js", import.meta.url),
+          ),
+        });
 
         // 1. Prepare Base Configuration
         const safeConfig = {};
@@ -82,7 +99,7 @@ export default function standard(options = {}) {
         const baseOptions = {
           pluginFolder: "folio",
           pluginLoad: [
-            "@stnd/folio/design",
+            "@stnd/folio/styles",
             "@stnd/folio/robots",
             "@stnd/folio/headers",
             "@stnd/folio/manifest",
@@ -151,12 +168,12 @@ export default function standard(options = {}) {
         // 4. Vite & Workspace Aliases (Universal Resolution)
         const require = createRequire(import.meta.url);
         const packages = [
-          "design",
+          "styles",
           "utils",
           "log",
           "themes",
           "fonts",
-          "compo",
+          "ui",
           "layout",
           "md",
           "folio",
@@ -289,6 +306,7 @@ export default function standard(options = {}) {
         if (styleExtensions.length > 0) {
           injectScript("page-ssr", 'import "virtual:stnd/styles";');
           injectScript("page", 'import "virtual:stnd/styles";');
+          injectScript("page", 'import "@stnd/client/standard.lab.js";');
         }
 
         [...new Set(scriptExtensions)].forEach((s) => {

@@ -12,8 +12,8 @@
   - @stnd/ai@0.3.0
   - @stnd/client@0.3.0
   - @stnd/cloudflare@0.3.0
-  - @stnd/compo@0.3.0
-  - @stnd/design@0.3.0
+  - @stnd/ui@0.3.0
+  - @stnd/styles@0.3.0
   - @stnd/fonts@0.3.0
   - @stnd/lab@0.3.0
   - @stnd/layout@0.3.0
@@ -32,11 +32,11 @@
 ### Patch Changes
 
 - Updated dependencies [6d8888a]
-  - @stnd/design@0.2.0
+  - @stnd/styles@0.2.0
   - @stnd/ai@0.2.0
   - @stnd/client@0.2.0
   - @stnd/cloudflare@0.2.0
-  - @stnd/compo@0.2.0
+  - @stnd/ui@0.2.0
   - @stnd/fonts@0.2.0
   - @stnd/lab@0.2.0
   - @stnd/layout@0.2.0

@@ -6,7 +6,7 @@
  * with proper caching headers (ETag, Cache-Control) for CDN/browser caching
  */
 
-import Author from "folio/spine/models/Author";
+import Author from "folio/base/models/Author";
 import Log from "@stnd/log";
 
 const log = Log({ scope: "api/users/custom.css" });

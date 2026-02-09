@@ -10,7 +10,7 @@
 | :--- | :--- |
 | **`@stnd/log`** | Scoped, colorful logging utility for server and client side. |
 | **`@stnd/utils`** | Pure utility functions: strings, dates, slugs, CSS sanitization. No business logic. |
-| **`@stnd/design`** | CSS fine-art typography framework, tokens, and golden-ratio-based design system. |
+| **`@stnd/styles`** | CSS fine-art typography framework, tokens, and golden-ratio-based design system. |
 | **`@stnd/fonts`** | Curated collection of high-quality open-source typefaces. |
 | **`@stnd/themes`** | Theme variations (academic, editorial, humanist, technical, etc.). |
 
@@ -28,7 +28,7 @@
 | :--- | :--- |
 | **`@stnd/press`** | Content processing: Markdown rendering, typography transforms, document conversion (DOCX/PDF/HTML → Markdown). |
 | **`@stnd/client`** | Client-side utilities: keyboard shortcuts, gestures, clipboard, stores (nanostores), e-ink detection. |
-| **`@stnd/compo`** | Reusable UI components (Astro + Svelte). |
+| **`@stnd/ui`** | Reusable UI components (Astro + Svelte). |
 | **`@stnd/layout`** | Base layouts: Meta, Base, Encrypted. |
 | **`@stnd/launcher`** | Universal command palette engine (Svelte). |
 | **`@stnd/cloudflare`** | Cloudflare integration: image optimization, Pages Functions deployment. |
@@ -231,7 +231,7 @@ import { detectLanguage, getSupportedLanguages } from "@stnd/core/i18n";
 
 ---
 
-## 🎨 @stnd/design
+## 🎨 @stnd/styles
 
 The design system is based on **classical typography** and the **golden ratio**.
 

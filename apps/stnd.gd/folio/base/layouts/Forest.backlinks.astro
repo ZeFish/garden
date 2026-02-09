@@ -1,0 +1,103 @@
+---
+/**
+ * NoteBacklinks Component - Server Island
+ *
+ * Displays notes that link to the current note.
+ * Uses server:defer to load backlinks without blocking page load.
+ */
+
+import { timeAgo } from "@stnd/utils";
+
+export interface Props {
+  noteMeta: any; // Note metadata with ID
+  embedded?: boolean;
+}
+
+const { noteMeta, embedded = false } = Astro.props;
+
+if (!noteMeta) {
+  throw new Error("NoteBacklinks: Note metadata is required");
+}
+
+// Fetch backlinks using garden and note
+let backlinks: any[] = [];
+let hasBacklinks = false;
+
+try {
+  // Server islands are invoked via a separate endpoint and may not have the
+  // Garden context available at `Astro.locals`. Use Garden when available,
+  // otherwise use Action fallback so islands still render backlinks.
+  const root = (Astro.locals as any)?.root;
+  const garden = root?.garden;
+
+  if (garden) {
+    const identifier =
+      noteMeta?.nano_id || noteMeta?.slug || (noteMeta?.raw && noteMeta.raw.slug);
+
+    const { Note: NoteModel } = await import("@folio/base/models/Note");
+    const note = identifier
+      ? await NoteModel.load(root, String(identifier), {
+          incrementViews: false,
+          applyThemeDefaults: false,
+        })
+      : null;
+
+    if (note) {
+      const notes = await note.getBacklinks();
+      backlinks = notes.map((n: any) => n.raw);
+    } else {
+      backlinks = [];
+    }
+  } else {
+    // Fallback: Use Astro Action instead of raw API call
+    const { actions } = await import("astro:actions");
+    const identifier =
+      noteMeta?.nano_id || noteMeta?.slug || (noteMeta?.raw && noteMeta.raw.slug);
+    if (!identifier) {
+      throw new Error("NoteBacklinks: Missing identifier for note");
+    }
+
+    const result = await actions.getNote({
+      slug: String(identifier),
+      includeBacklinks: true,
+    });
+
+    if (result.data?.backlinks) {
+      // Action already returns raw data
+      backlinks = result.data.backlinks;
+    } else {
+      backlinks = [];
+    }
+  }
+
+  hasBacklinks = backlinks.length > 0;
+} catch (err) {
+  console.error("NoteBacklinks: Failed to fetch backlinks", err);
+}
+
+// Construct URLs for backlink notes (backlinks is now always raw data)
+const backlinksWithUrls = backlinks.map((item) => ({
+  ...item,
+  url: `${Astro.url.origin}/@${item.username || `user-${item.owner_id}`}/${item.slug}`,
+  timeAgo: timeAgo(item.created_at),
+}));
+---
+
+{
+  hasBacklinks && (
+    <div class={`backlinks-section mt-0 ${embedded ? "embedded" : ""}`}>
+      <ul>
+        {backlinksWithUrls.map((item) => (
+          <li>
+              <a href={item.url} class="no-underline" data-astro-prefetch>
+              {item.title || item.slug}
+              <!--span class="backlink-meta">
+                by {item.username || "Anonymous"} • {item.timeAgo}
+              </span-->
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}

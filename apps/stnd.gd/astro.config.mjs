@@ -32,7 +32,7 @@ export default defineConfig({
       logLevel: "DEBUG",
       pluginFolder: "folio",
       pluginLoad: [
-        "@stnd/folio/design",
+        "@stnd/folio/styles",
         "@stnd/folio/robots",
         "@stnd/folio/headers",
         "@stnd/folio/manifest",

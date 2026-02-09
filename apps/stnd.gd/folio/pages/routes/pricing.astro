@@ -2,7 +2,7 @@
 // @ts-nocheck
 export const prerender = false;
 
-import Forest from "@folio/spine/layouts/Forest.content.astro";
+import Forest from "@folio/base/layouts/Forest.content.astro";
 import Base from "../../spine/layouts/Base.astro";
 
 const { root } = Astro.locals;
@@ -373,9 +373,9 @@ const { root } = Astro.locals;
     transform: translateX(-50%) translateY(-50%);
     background: var(--color-accent);
     color: var(--color-on-accent);
-    padding: var(--space-half) var(--space);
+    padding: var(--size-xs) var(--space);
     border-radius: var(--radius);
-    font-size: var(--scale-d2);
+    font-size: var(--size-sm);
     font-family: var(--font-interface);
     text-transform: uppercase;
     letter-spacing: 0.05em;
@@ -391,7 +391,7 @@ const { root } = Astro.locals;
 
   .tier-name {
     margin: 0 0 var(--space) 0;
-    font-size: var(--scale-2);
+    font-size: var(--size-lg);
     font-weight: var(--font-weight-bold);
   }
 
@@ -399,32 +399,32 @@ const { root } = Astro.locals;
     display: flex;
     align-items: baseline;
     justify-content: center;
-    gap: var(--trim);
+    gap: var(--size-2xs);
     margin-bottom: 0;
   }
 
   .price-currency {
-    font-size: var(--scale);
+    font-size: var(--size-base);
     font-weight: var(--font-weight-bold);
     /* Slightly muted to de-emphasize currency symbol vs amount */
     color: var(--color-muted);
   }
 
   .price-amount {
-    font-size: var(--scale-2);
+    font-size: var(--size-lg);
     font-weight: var(--font-weight-bold);
     line-height: 1;
   }
 
   .price-period {
-    font-size: var(--scale-d2);
+    font-size: var(--size-sm);
     color: var(--color-muted);
   }
 
   .tier-tagline {
-    margin-top: var(--space-half);
+    margin-top: var(--size-xs);
     color: var(--color-muted);
-    font-size: var(--scale-d2);
+    font-size: var(--size-sm);
   }
 
   /* Pricing Body */
@@ -444,15 +444,15 @@ const { root } = Astro.locals;
   .feature-item {
     display: flex;
     align-items: flex-start;
-    gap: var(--space-half);
-    margin-bottom: calc(var(--space-half) + var(--trim));
-    font-size: var(--scale-d2);
+    gap: var(--size-xs);
+    margin-bottom: calc(var(--size-xs) + var(--size-2xs));
+    font-size: var(--size-sm);
   }
 
   .feature-icon {
     flex-shrink: 0;
     width: var(--space);
-    height: var(--space-half);
+    height: var(--size-xs);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -489,7 +489,7 @@ const { root } = Astro.locals;
   .faq-question {
     font-weight: var(--font-weight-bold);
     cursor: pointer;
-    padding: var(--space-half) 0;
+    padding: var(--size-xs) 0;
     list-style: none;
     display: flex;
     align-items: center;

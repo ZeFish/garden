@@ -66,10 +66,10 @@
   "dependencies": {
     "@stnd/log": "workspace:*",
     "@stnd/utils": "workspace:*",
-    "@stnd/design": "workspace:*",
+    "@stnd/styles": "workspace:*",
     "@stnd/themes": "workspace:*",
     "@stnd/fonts": "workspace:*",
-    "@stnd/compo": "workspace:*",
+    "@stnd/ui": "workspace:*",
     "@stnd/folio": "workspace:*",
     "@stnd/layout": "workspace:*",
     "@stnd/press": "workspace:*",

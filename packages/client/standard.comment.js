@@ -26,7 +26,7 @@
       this.pollTimer = null;
       this.onLoad = options.onLoad || null;
       this.onRender = options.onRender || null;
-      this.log = (window.standard && window.standard.log) || console;
+      this.log = window.log || console;
     }
 
     async load() {
@@ -481,7 +481,7 @@
 
     render() {
       if (!_instance) {
-        const l = (window.standard && window.standard.log) || console;
+        const l = window.log || console;
         if (l.error) l.error("comments: not initialized");
         return;
       }
@@ -490,7 +490,7 @@
 
     attachFormHandler(selector) {
       if (!_instance) {
-        const l = (window.standard && window.standard.log) || console;
+        const l = window.log || console;
         if (l.error) l.error("comments: not initialized");
         return;
       }
@@ -506,7 +506,7 @@
 
     startPolling() {
       if (!_instance) {
-        const l = (window.standard && window.standard.log) || console;
+        const l = window.log || console;
         if (l.error) l.error("comments: not initialized");
         return;
       }

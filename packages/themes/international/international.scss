@@ -41,7 +41,7 @@
   }
   h2,
   h3 {
-    font-size: var(--scale-4);
+    font-size: var(--size-2xl);
     margin-block-start: var(--space-8);
     margin-block-end: var(--space-4);
     font-weight: 800;
@@ -77,7 +77,7 @@
   .callout {
     background: none;
     border: 0;
-    font-size: var(--scale-d2);
+    font-size: var(--size-sm);
     padding-inline: var(--space);
   }
   .callout-title {
@@ -110,7 +110,7 @@
     color: var(--color-foreground);
     border-left: var(--border);
     padding: var(--space) var(--space);
-    font-size: var(--scale-2);
+    font-size: var(--size-lg);
   }
 
   aside {
@@ -151,7 +151,7 @@
     border: 0;
     padding-block: var(--space);
     padding-inline: 0;
-    font-size: var(--scale-3);
+    font-size: var(--size-xl);
     font-family: var(--font-header);
     font-weight: var(--font-header-weight);
     letter-spacing: var(--font-header-letter-spacing);
@@ -165,7 +165,7 @@
   table th,
   table td,
   table td code {
-    font-size: var(--scale-d3);
+    font-size: var(--size-xs);
     font-family: var(--font-monospace);
     word-break: keep-all;
   }

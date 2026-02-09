@@ -6,7 +6,7 @@
  */
 
 import Log from "@stnd/log";
-import Author from "folio/spine/models/Author";
+import Author from "folio/base/models/Author";
 
 const log = Log({ scope: "RSS-Feed" });
 

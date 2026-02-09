@@ -13,7 +13,7 @@ const debugActions = [
     },
     action: () => {
       const html = document.documentElement;
-      html.classList.toggle("standard-debug");
+      html.classList.toggle("stnd-debug");
     },
   },
 ];

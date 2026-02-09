@@ -1,9 +1,9 @@
 <script>
-  import { getCurrentShortUrl } from "@folio/spine/client/urls";
+  import { getCurrentShortUrl } from "@folio/base/client/urls";
   import { copyToClipboard } from "@stnd/client/copy-to-clipboard";
   import { navigate } from "astro:transitions/client";
   import { launcherView } from "@stnd/launcher/launcher";
-  import Icon from "@stnd/compo/ui/Icon.svelte";
+  import Icon from "@stnd/ui/ui/Icon.svelte";
 
   // Props
   let { close, back } = $props();
@@ -166,7 +166,7 @@
   }
 
   .share-icon {
-    font-size: var(--scale-2);
+    font-size: var(--size-lg);
     line-height: 1;
     flex-shrink: 0;
   }
@@ -180,7 +180,7 @@
     color: var(--color-background);
     border: none;
     border-radius: var(--radius);
-    padding: var(--space-half);
+    padding: var(--size-xs);
     cursor: pointer;
     display: flex;
     align-items: center;
@@ -204,7 +204,7 @@
   .copy-btn.small {
     width: 1.75rem;
     height: 1.75rem;
-    padding: var(--trim);
+    padding: var(--size-2xs);
   }
 
   .join-card {
@@ -224,18 +224,18 @@
   }
 
   .benefit-list li {
-    padding: var(--trim) 0;
+    padding: var(--size-2xs) 0;
     margin: 0;
   }
 
   .btn.primary {
-    margin-top: var(--space-half);
+    margin-top: var(--size-xs);
   }
 
   /* Responsive */
   @media (max-width: 640px) {
     .url-display code {
-      font-size: var(--scale-d2);
+      font-size: var(--size-sm);
     }
   }
 </style>

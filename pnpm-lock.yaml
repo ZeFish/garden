@@ -69,12 +69,6 @@ importers:
       '@stnd/cloudflare':
         specifier: workspace:*
         version: link:../../packages/cloudflare
-      '@stnd/compo':
-        specifier: workspace:*
-        version: link:../../packages/compo
-      '@stnd/design':
-        specifier: workspace:*
-        version: link:../../packages/design
       '@stnd/folio':
         specifier: workspace:*
         version: link:../../packages/folio
@@ -96,9 +90,15 @@ importers:
       '@stnd/press':
         specifier: workspace:*
         version: link:../../packages/press
+      '@stnd/styles':
+        specifier: workspace:*
+        version: link:../../packages/styles
       '@stnd/themes':
         specifier: workspace:*
         version: link:../../packages/themes
+      '@stnd/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
       '@stnd/utils':
         specifier: workspace:*
         version: link:../../packages/utils
@@ -179,9 +179,6 @@ importers:
       '@stnd/astro':
         specifier: workspace:*
         version: link:../../packages/astro
-      '@stnd/design':
-        specifier: workspace:*
-        version: link:../../packages/design
       '@stnd/folio':
         specifier: workspace:*
         version: link:../../packages/folio
@@ -191,6 +188,9 @@ importers:
       '@stnd/log':
         specifier: workspace:*
         version: link:../../packages/log
+      '@stnd/styles':
+        specifier: workspace:*
+        version: link:../../packages/styles
       '@stnd/utils':
         specifier: workspace:*
         version: link:../../packages/utils
@@ -269,15 +269,9 @@ importers:
       '@stnd/cloudflare':
         specifier: workspace:*
         version: link:../../packages/cloudflare
-      '@stnd/compo':
-        specifier: workspace:*
-        version: link:../../packages/compo
       '@stnd/core':
         specifier: workspace:*
         version: link:../../packages/core
-      '@stnd/design':
-        specifier: workspace:*
-        version: link:../../packages/design
       '@stnd/folio':
         specifier: workspace:*
         version: link:../../packages/folio
@@ -302,9 +296,15 @@ importers:
       '@stnd/press':
         specifier: workspace:*
         version: link:../../packages/press
+      '@stnd/styles':
+        specifier: workspace:*
+        version: link:../../packages/styles
       '@stnd/themes':
         specifier: workspace:*
         version: link:../../packages/themes
+      '@stnd/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
       '@stnd/utils':
         specifier: workspace:*
         version: link:../../packages/utils
@@ -547,12 +547,6 @@ importers:
       '@stnd/cloudflare':
         specifier: workspace:*
         version: link:../cloudflare
-      '@stnd/compo':
-        specifier: workspace:*
-        version: link:../compo
-      '@stnd/design':
-        specifier: workspace:*
-        version: link:../design
       '@stnd/folio':
         specifier: workspace:*
         version: link:../folio
@@ -574,9 +568,15 @@ importers:
       '@stnd/press':
         specifier: workspace:*
         version: link:../press
+      '@stnd/styles':
+        specifier: workspace:*
+        version: link:../styles
       '@stnd/themes':
         specifier: workspace:*
         version: link:../themes
+      '@stnd/ui':
+        specifier: workspace:*
+        version: link:../ui
       '@stnd/utils':
         specifier: workspace:*
         version: link:../utils
@@ -699,15 +699,6 @@ importers:
         specifier: workspace:*
         version: link:../utils
 
-  packages/compo:
-    dependencies:
-      '@iconify/svelte':
-        specifier: ^5.2.1
-        version: 5.2.1(svelte@5.48.5)
-      astro:
-        specifier: '>=5.0.0'
-        version: 5.16.15(@types/node@25.0.10)(jiti@2.6.1)(rollup@4.57.0)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(typescript@5.9.3)(yaml@2.8.2)
-
   packages/core:
     dependencies:
       '@stnd/log':
@@ -724,19 +715,17 @@ importers:
         specifier: '>=5.0.0'
         version: 5.16.15(@types/node@20.19.30)(jiti@2.6.1)(rollup@4.57.0)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(typescript@5.9.3)(yaml@2.8.2)
 
-  packages/design: {}
-
   packages/folio:
     dependencies:
       '@astrojs/sitemap':
         specifier: ^3.7.0
         version: 3.7.0
-      '@stnd/design':
-        specifier: workspace:*
-        version: link:../design
       '@stnd/log':
         specifier: workspace:*
         version: link:../log
+      '@stnd/styles':
+        specifier: workspace:*
+        version: link:../styles
       '@stnd/utils':
         specifier: workspace:*
         version: link:../utils
@@ -816,7 +805,18 @@ importers:
         specifier: ^2.8.2
         version: 2.8.2
 
+  packages/styles: {}
+
   packages/themes: {}
+
+  packages/ui:
+    dependencies:
+      '@iconify/svelte':
+        specifier: ^5.2.1
+        version: 5.2.1(svelte@5.48.5)
+      astro:
+        specifier: '>=5.0.0'
+        version: 5.16.15(@types/node@25.0.10)(jiti@2.6.1)(rollup@4.57.0)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(typescript@5.9.3)(yaml@2.8.2)
 
   packages/utils:
     dependencies:
@@ -8265,7 +8265,7 @@ snapshots:
       sirv: 3.0.2
       tinyglobby: 0.2.15
       tinyrainbow: 3.0.3
-      vitest: 4.0.18(@types/node@25.0.10)(@vitest/ui@4.0.18)(happy-dom@20.4.0)(jiti@2.6.1)(jsdom@27.4.0)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(yaml@2.8.2)
+      vitest: 4.0.18(@types/node@25.0.10)(@vitest/ui@4.0.18)(happy-dom@15.11.7)(jiti@2.6.1)(jsdom@27.4.0)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(yaml@2.8.2)
 
   '@vitest/utils@4.0.18':
     dependencies:
