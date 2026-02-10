@@ -1,5 +1,5 @@
 /**
- * Typography Plugin: Orphan Prevention
+ * Typography Folio: Orphan Prevention
  * 
  * Prevents orphans—short words left alone at the end of a line.
  * Uses non-breaking spaces after common short words.
@@ -14,7 +14,7 @@
  * 
  * **Locale-aware**: Each language has its own set of orphan words.
  * 
- * @plugin typography-orphans
+ * @folio typography-orphans
  * @stage post
  */
 

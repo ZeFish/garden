@@ -1,12 +1,12 @@
-# Academic Math Plugin - LaTeX/KaTeX Support
+# Academic Math Folio - LaTeX/KaTeX Support
 
 ## Overview
 
-The Academic Math plugin enables beautiful mathematical notation rendering using [KaTeX](https://katex.org/), a fast, easy-to-use JavaScript library for TeX math rendering on the web.
+The Academic Math folio enables beautiful mathematical notation rendering using [KaTeX](https://katex.org/), a fast, easy-to-use JavaScript library for TeX math rendering on the web.
 
 ## Status: ✅ ACTIVE
 
-The LaTeX plugin is **fully functional** and automatically activates when mathematical notation is detected in your notes.
+The LaTeX folio is **fully functional** and automatically activates when mathematical notation is detected in your notes.
 
 ## Features
 
@@ -31,7 +31,7 @@ type: math
 
 ### Method 2: Automatic Detection
 
-The plugin automatically activates when it detects:
+The folio automatically activates when it detects:
 
 1. **Inline math delimiters**: `$E = mc^2$`
 2. **Display math delimiters**: `$$x = \frac{-b \pm \sqrt{b^2-4ac}}{2a}$$`
@@ -104,14 +104,14 @@ Integral: $\int_0^\infty e^{-x^2} dx = \frac{\sqrt{\pi}}{2}$
 
 ### Implementation
 
-The plugin consists of three components:
+The folio consists of three components:
 
-1. **Plugin Definition** (`apps/web/src/press/plugins/academic-math/index.js`)
+1. **Folio Definition** (`apps/web/src/press/folios/academic-math/index.js`)
    - Detection logic
    - Library references
    - Configuration
 
-2. **Initialization Script** (`apps/web/public/plugins/katex-init.js`)
+2. **Initialization Script** (`apps/web/public/folios/katex-init.js`)
    - Waits for KaTeX and auto-render to load
    - Calls `renderMathInElement()` with configuration
    - Uses exponential backoff for reliability
@@ -123,7 +123,7 @@ The plugin consists of three components:
 
 ### Configuration
 
-The plugin uses these KaTeX options:
+The folio uses these KaTeX options:
 
 ```javascript
 {
@@ -143,7 +143,7 @@ The plugin uses these KaTeX options:
 
 ### Performance
 
-- **Without math**: 0 bytes loaded (plugin doesn't activate)
+- **Without math**: 0 bytes loaded (folio doesn't activate)
 - **With math**: ~300KB total (KaTeX + auto-render + CSS)
 - **Rendering speed**: Near-instant for typical equations
 - **Server-side**: No server processing needed (client-side only)
@@ -152,7 +152,7 @@ The plugin uses these KaTeX options:
 
 ### Test File
 
-Visit `/plugins/test-katex.html` in your browser to test the plugin with various math expressions.
+Visit `/folios/test-katex.html` in your browser to test the folio with various math expressions.
 
 ### Example Note
 
@@ -173,7 +173,7 @@ See `/apps/web/content/examples/math-example.md` for a comprehensive example of 
 **Symptoms**: You see `$E = mc^2$` instead of rendered equation.
 
 **Possible Causes**:
-1. Plugin didn't detect math content (add `type: math` to frontmatter)
+1. Folio didn't detect math content (add `type: math` to frontmatter)
 2. JavaScript disabled in browser
 3. CDN blocked by firewall/ad blocker
 4. Invalid LaTeX syntax
@@ -229,13 +229,13 @@ Standard Garden uses **KaTeX** instead of MathJax for these reasons:
 ## Version History
 
 - **v1.1.0** (2026-01-02): Added initialization script for proper rendering
-- **v1.0.0** (2026-01-01): Initial plugin structure
+- **v1.0.0** (2026-01-01): Initial folio structure
 
 ## Credits
 
 - **KaTeX**: Developed by Khan Academy ([GitHub](https://github.com/KaTeX/KaTeX))
-- **Standard Garden**: Plugin implementation and integration
-- **Plugin Pattern**: Based on the Mermaid plugin's initialization approach
+- **Standard Garden**: Folio implementation and integration
+- **Folio Pattern**: Based on the Mermaid folio's initialization approach
 
 ---
 

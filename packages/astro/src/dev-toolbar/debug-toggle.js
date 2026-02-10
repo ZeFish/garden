@@ -1,13 +1,21 @@
-export default {
-  id: 'stnd-debug',
-  name: 'Standard Debug',
-  icon: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/><path d="M9 3v18"/><path d="M15 3v18"/></svg>',
-  init(canvas, eventTarget) {
-    eventTarget.addEventListener('click', () => {
-      console.log('[Standard Debug] Toggle Clicked');
-      const isDebug = document.documentElement.classList.toggle('stnd-debug');
-      console.log('[Standard Debug] Debug mode:', isDebug);
-      sessionStorage.setItem('stnd-debug-mode', isDebug.toString());
+import { defineToolbarApp } from "astro/toolbar";
+
+export default defineToolbarApp({
+  init(canvas, app) {
+    // Restore previous debug state
+    const wasActive = sessionStorage.getItem("stnd-debug-mode") === "true";
+    if (wasActive) {
+      document.documentElement.classList.add("stnd-debug");
+    }
+
+    app.onToggled(({ state }) => {
+      if (state) {
+        document.documentElement.classList.add("stnd-debug");
+        sessionStorage.setItem("stnd-debug-mode", "true");
+      } else {
+        document.documentElement.classList.remove("stnd-debug");
+        sessionStorage.setItem("stnd-debug-mode", "false");
+      }
     });
   },
-};
+});

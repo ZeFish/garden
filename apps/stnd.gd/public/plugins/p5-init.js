@@ -12,7 +12,7 @@
  * - Code is from the note author (authenticated user), not external input
  * - Standard Garden's authentication controls who can create/edit notes
  * - Content Security Policy (CSP) should be configured to restrict network access
- * - This plugin should only be enabled in environments where authors are trusted
+ * - This folio should only be enabled in environments where authors are trusted
  * - The code executes in the browser context, not on the server
  */
 

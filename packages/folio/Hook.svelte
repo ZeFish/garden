@@ -6,7 +6,7 @@
   const entries = $derived(extensions[id] || []);
 </script>
 
-{#each entries as entry (entry.pluginId)}
+{#each entries as entry (entry.folioId)}
   {#if entry.component}
     <entry.component {...props} {...entry.meta || {}} />
   {/if}

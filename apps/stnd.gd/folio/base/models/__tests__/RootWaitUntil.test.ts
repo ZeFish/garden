@@ -8,7 +8,7 @@ vi.mock("cloudflare:workers", () => ({
 }));
 
 // Mock virtual modules
-vi.mock("virtual:stnd/plugins", () => ({
+vi.mock("virtual:stnd/folios", () => ({
   modules: [],
 }));
 

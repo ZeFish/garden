@@ -1,13 +1,13 @@
 /**
- * @component Eleventy Shortcode Plugin
- * @category 11ty Plugins
+ * @component Eleventy Shortcode Folio
+ * @category 11ty Folios
  * @description Provides template shortcodes for including Standard Framework assets,
  * fonts, mobile meta tags, calculating reading time estimates, and initializing the
  * GitHub comments system. Integrates with Nunjucks templates for easy asset inclusion
  * and content utilities.
  *
  * @prop {shortcode} standardFonts Include Inter and Source Serif 4 fonts
- * @prop {shortcode} standardAssets Include CSS and JS (in main plugin)
+ * @prop {shortcode} standardAssets Include CSS and JS (in main folio)
  * @prop {shortcode} metaMobile Include mobile viewport meta tags
  * @prop {shortcode} readingTime Calculate and display reading time estimate
  * @prop {shortcode} standardComment Render semantic HTML comment form (auto-initializes)

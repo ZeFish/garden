@@ -1,8 +1,8 @@
 <script>
   /**
-   * StandardPlugin.svelte
+   * StandardFolio.svelte
    *
-   * A Svelte-based proxy for rendering plugin components.
+   * A Svelte-based proxy for rendering folio components.
    * This solves the Astro "NoMatchingImport" issue with dynamic hydration
    * by providing a statically analyzable entry point for Astro.
    */
@@ -14,13 +14,13 @@
   const entries = $derived(extensions[zone] || []);
 </script>
 
-{#each entries as entry (entry.pluginId)}
+{#each entries as entry (entry.folioId)}
   {#if entry.component}
     <entry.component
       {...props}
       {...entry.meta || {}}
       data-extension-zone={zone}
-      data-extension-plugin={entry.pluginId}
+      data-extension-folio={entry.folioId}
     />
   {/if}
 {/each}

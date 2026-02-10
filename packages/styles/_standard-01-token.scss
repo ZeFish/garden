@@ -27,7 +27,7 @@
   --nl: calc(var(--leading) * var(--line-height));
   --trim: calc(var(--leading) / 2);
 
-  --gap-body: var(--space-3);
+  --gap-body: clamp(var(--space), 0.5vi + 0.5rlh, var(--space-3));
   --gap-grid: 0.25lh;
 
   --mobile: #{$mobile};
@@ -81,9 +81,15 @@
 
   /* Optical harmony scale */
   --scale-d5: max(calc(var(--font-size) * pow(var(--optical-ratio), -2)), 9px);
-  --scale-d4: max(calc(var(--font-size) * pow(var(--optical-ratio), -1.5)), 9px);
+  --scale-d4: max(
+    calc(var(--font-size) * pow(var(--optical-ratio), -1.5)),
+    9px
+  );
   --scale-d3: max(calc(var(--font-size) * pow(var(--optical-ratio), -1)), 9px);
-  --scale-d2: max(calc(var(--font-size) * pow(var(--optical-ratio), -0.5)), 9px);
+  --scale-d2: max(
+    calc(var(--font-size) * pow(var(--optical-ratio), -0.5)),
+    9px
+  );
   --scale: var(--font-size);
   --scale-2: calc(var(--font-size) * pow(var(--optical-ratio), 1));
   --scale-3: calc(var(--font-size) * pow(var(--optical-ratio), 2));
@@ -135,8 +141,6 @@ a {
 @media only screen and (max-width: #{$small}) {
   :root {
     --gap: var(--mobile-gap);
-    --gap-body: var(--mobile-gap-body) !important;
-    --font-size: var(--mobile-font-size) !important;
     --scale-d2: var(--scale-d3);
     --scale-d3: var(--scale-d4);
   }

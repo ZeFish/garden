@@ -1,7 +1,7 @@
 ---
 /**
  * Dynamic content route for markdown files
- * Provided via the content-route plugin.
+ * Provided via the content-route folio.
  *
  * It handles all markdown content from the 'docs' collection
  * and generates pages based on their permalink.
@@ -16,7 +16,7 @@ export async function getStaticPaths() {
 
   return content.map((entry: any) => {
     // Get permalink from frontmatter OR generate it using shared utility
-    // (Remark plugins run too late for getStaticPaths, so we must ensure it exists here)
+    // (Remark folios run too late for getStaticPaths, so we must ensure it exists here)
     const permalink = entry.data.permalink || generatePermalink(entry.id);
 
     // Convert permalink to a valid Astro slug (remove leading/trailing slashes)
@@ -33,12 +33,12 @@ export async function getStaticPaths() {
 const { entry } = Astro.props;
 const rendered = await render(entry);
 // @ts-ignore
-const { Content: ContentComponent, remarkPluginFrontmatter } = rendered;
+const { Content: ContentComponent, remarkFolioFrontmatter } = rendered;
 
-// Merge schema data with data injected by remark plugins (like backlinks)
+// Merge schema data with data injected by remark folios (like backlinks)
 const frontmatter = {
   ...entry.data,
-  ...remarkPluginFrontmatter,
+  ...remarkFolioFrontmatter,
 };
 
 // Ensure backlinks are present

@@ -68,7 +68,7 @@ Free Account (10 notes):
 ↓ need more? upgrade
 Paid Account ($4/month, unlimited):
 ↓ power user? use advanced tools
-Obsidian Plugin + CLI
+Obsidian Folio + CLI
 ```
 
 Each step is **optional**. Each step adds value. No pressure.

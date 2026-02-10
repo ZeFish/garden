@@ -4,7 +4,7 @@
 
 ### Minor Changes
 
-- Plugin Load order
+- Folio Load order
 
 ### Patch Changes
 
@@ -19,7 +19,7 @@
   - @stnd/layout@0.5.0
   - @stnd/log@0.5.0
   - @stnd/md@0.5.0
-  - @stnd/plugins@0.5.0
+  - @stnd/folios@0.5.0
   - @stnd/themes@0.5.0
   - @stnd/utils@0.5.0
 
@@ -27,7 +27,7 @@
 
 ### Minor Changes
 
-- Plugin order
+- Folio order
 
 ### Patch Changes
 
@@ -42,6 +42,6 @@
   - @stnd/layout@0.4.0
   - @stnd/log@0.4.0
   - @stnd/md@0.4.0
-  - @stnd/plugins@0.4.0
+  - @stnd/folios@0.4.0
   - @stnd/themes@0.4.0
   - @stnd/utils@0.4.0

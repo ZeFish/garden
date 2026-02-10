@@ -1,7 +1,7 @@
 /**
  * @stnd/astro Astro Integration
  *
- * The core orchestration layer that bootstraps the Standard plugin system,
+ * The core orchestration layer that bootstraps the Standard folio system,
  * manages assets, virtual modules, and proxies lifecycle hooks.
  */
 import { fileURLToPath, pathToFileURL } from "url";
@@ -9,11 +9,11 @@ import * as path from "path";
 import { createRequire } from "module";
 import Log from "@stnd/log";
 import { deepMerge } from "@stnd/utils";
-import { loadPlugins } from "@stnd/folio/loader";
+import { loadFolios } from "@stnd/folio/loader";
 import {
   generateConfigModule,
-  generatePluginsModule,
-  generatePluginsMetadataModule,
+  generateFoliosModule,
+  generateFoliosMetadataModule,
   generateStylesModule,
   generateComponentsModule,
   generateMiddlewareModule,
@@ -34,7 +34,7 @@ export default function standard(options = {}) {
     return allLifecycleExtensions.filter((e) => e.hook === name);
   };
 
-  /** Helper to import and execute a hook from a plugin */
+  /** Helper to import and execute a hook from a folio */
   const proxyHook = async (hookExt, args) => {
     try {
       const runner = await import(pathToFileURL(hookExt.entrypoint).href);
@@ -44,7 +44,7 @@ export default function standard(options = {}) {
       }
     } catch (e) {
       log.error(
-        `Failed to execute plugin hook [${hookExt.hook}] from [${hookExt.pluginId}]:`,
+        `Failed to execute folio hook [${hookExt.hook}] from [${hookExt.folioId}]:`,
         e,
       );
     }
@@ -97,8 +97,8 @@ export default function standard(options = {}) {
         }
 
         const baseOptions = {
-          pluginFolder: "folio",
-          pluginLoad: [
+          folioFolder: "folio",
+          folioLoad: [
             "@stnd/folio/styles",
             "@stnd/folio/robots",
             "@stnd/folio/headers",
@@ -108,14 +108,14 @@ export default function standard(options = {}) {
           ],
         };
 
-        if (options && options.pluginLoad) {
-          baseOptions.pluginLoad = [];
+        if (options && options.folioLoad) {
+          baseOptions.folioLoad = [];
         }
 
         const finalConfig = deepMerge({}, baseOptions, safeConfig, options);
         globalThis.__STANDARD_CONFIG__ = finalConfig;
 
-        // 2. Load Plugins and Assets
+        // 2. Load Folios and Assets
         const {
           runtimeModules,
           componentExtensions,
@@ -129,7 +129,7 @@ export default function standard(options = {}) {
           scriptExtensions,
           headExtensions,
           loadedPaths,
-        } = await loadPlugins({
+        } = await loadFolios({
           config,
           finalConfig,
           injectRoute,
@@ -141,13 +141,13 @@ export default function standard(options = {}) {
           addWatchFile(p);
         });
 
-        // Watch System: Watch the plugin folder for new additions
-        if (finalConfig.pluginFolder) {
-          const pluginRoot = path.resolve(
+        // Watch System: Watch the folio folder for new additions
+        if (finalConfig.folioFolder) {
+          const folioRoot = path.resolve(
             fileURLToPath(config.root),
-            finalConfig.pluginFolder,
+            finalConfig.folioFolder,
           );
-          addWatchFile(pluginRoot);
+          addWatchFile(folioRoot);
         }
 
         allLifecycleExtensions = lifecycleExtensions;
@@ -206,10 +206,10 @@ export default function standard(options = {}) {
 
         // @folio — canonical alias for the app's vertical slice folder
         // Every @stnd/astro app gets this for free. No configuration needed.
-        if (finalConfig.pluginFolder) {
+        if (finalConfig.folioFolder) {
           const folioRoot = path.resolve(
             fileURLToPath(config.root),
-            finalConfig.pluginFolder,
+            finalConfig.folioFolder,
           );
           aliases["@folio"] = folioRoot;
           aliases["@folio/"] = folioRoot + "/";
@@ -233,9 +233,9 @@ export default function standard(options = {}) {
         }
 
         // 5. Virtual Modules — must be registered via updateConfig so the
-        // plugin lands in the actual merged Vite config, not a stale reference.
-        const virtualModulePlugin = {
-          name: "vite-plugin-stnd",
+        // folio lands in the actual merged Vite config, not a stale reference.
+        const virtualModuleFolio = {
+          name: "vite-folio-stnd",
           resolveId(id) {
             if (id.startsWith("virtual:stnd/"))
               return "\0" + id.replace("virtual:", "virtual-");
@@ -246,10 +246,10 @@ export default function standard(options = {}) {
             );
             if (id === "\0virtual-stnd/config")
               return generateConfigModule(finalConfig);
-            if (id === "\0virtual-stnd/plugins")
-              return generatePluginsModule(runtimeModules);
-            if (id === "\0virtual-stnd/plugins-metadata")
-              return generatePluginsMetadataModule(runtimeModules);
+            if (id === "\0virtual-stnd/folios")
+              return generateFoliosModule(runtimeModules);
+            if (id === "\0virtual-stnd/folios-metadata")
+              return generateFoliosMetadataModule(runtimeModules);
             if (id === "\0virtual-stnd/components")
               return generateComponentsModule(componentExtensions);
             if (id === "\0virtual-stnd/middleware")
@@ -267,7 +267,7 @@ export default function standard(options = {}) {
 
         updateConfig({
           vite: {
-            plugins: [virtualModulePlugin],
+            plugins: [virtualModuleFolio],
             resolve: {
               alias: aliases,
               // Indispensable en Monorepo pour que @stnd/* reste @stnd/* et soit bundlé

@@ -4,13 +4,13 @@
 
 ### Minor Changes
 
-- Plugin Load order
+- Folio Load order
 
 ## 0.2.0
 
 ### Minor Changes
 
-- Plugin order
+- Folio order
 
 ## 0.1.0
 

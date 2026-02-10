@@ -1,9 +1,9 @@
 /**
  * Client URL helpers (browser-only, no Note model dependency)
  *
- * Moved out of the Compass/Launcher plugin * Location: plugins/core/client/urls.tso browser-only
+ * Moved out of the Compass/Launcher folio * Location: folios/core/client/urls.tso browser-only
  * utilities live with other client concerns and are available to any client
- * island without pulling plugin code.
+ * island without pulling folio code.
  *
  * Keep client bundles light by isolating window/path parsing here.
  */

@@ -1,5 +1,5 @@
 /**
- * Typography Plugin: Spacing
+ * Typography Folio: Spacing
  * 
  * Applies locale-specific spacing rules, particularly important for French typography.
  * 
@@ -10,9 +10,9 @@
  * **Why this matters**: French typography has specific spacing requirements
  * that differ from English. Ignoring them looks unprofessional to French readers.
  * 
- * **English/Other**: No special spacing rules (this plugin is mostly transparent)
+ * **English/Other**: No special spacing rules (this folio is mostly transparent)
  * 
- * @plugin typography-spacing
+ * @folio typography-spacing
  * @stage post
  */
 

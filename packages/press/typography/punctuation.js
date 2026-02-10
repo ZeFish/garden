@@ -1,5 +1,5 @@
 /**
- * Typography Plugin: Punctuation
+ * Typography Folio: Punctuation
  * 
  * Transforms ASCII punctuation into proper typographic characters.
  * This is the foundation of professional typography.
@@ -13,7 +13,7 @@
  * **Why this matters**: Proper punctuation respects 500 years of printing tradition.
  * An em dash (—) is semantically different from two hyphens (--).
  * 
- * @plugin typography-punctuation
+ * @folio typography-punctuation
  * @stage post
  */
 

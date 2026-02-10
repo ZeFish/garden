@@ -22,6 +22,7 @@
     "standard-init": "bin/init.js"
   },
   "exports": {
+    "./src/dev-toolbar/*": "./src/dev-toolbar/*",
     ".": "./standard.js",
     "./types/*": "./types/*",
     "./loader/notion": "./loaders/notion.ts"
@@ -114,8 +115,8 @@
     "auto-changelog": "^2.5.0",
     "knip": "^5.82.1",
     "prettier": "^3.8.0",
-    "prettier-plugin-astro": "^0.14.1",
-    "prettier-plugin-svelte": "^3.4.1",
+    "prettier-folio-astro": "^0.14.1",
+    "prettier-folio-svelte": "^3.4.1",
     "happy-dom": "^15.11.7",
     "typescript": "^5.9.3",
     "vitest": "^4.0.17"

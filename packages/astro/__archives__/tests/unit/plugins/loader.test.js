@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { loadPlugins, buildPluginPatterns, discoverPluginFiles } from '../../../plugins/loader';
+import { loadFolios, buildFolioPatterns, discoverFolioFiles } from '../../../folios/loader';
 import { pathToFileURL, fileURLToPath } from 'url';
 import path from 'path';
 import { dirname } from 'path';
@@ -7,35 +7,35 @@ import { dirname } from 'path';
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const fixturesPath = path.resolve(__dirname, 'fixtures');
 
-describe('buildPluginPatterns', () => {
+describe('buildFolioPatterns', () => {
     it('returns default patterns when no config provided', () => {
-        const patterns = buildPluginPatterns({});
-        expect(patterns).toEqual(['src/plugins/**/*.plugin.{ts,js}']);
+        const patterns = buildFolioPatterns({});
+        expect(patterns).toEqual(['src/folios/**/*.folio.{ts,js}']);
     });
 
-    it('uses custom pluginFolder when provided', () => {
-        const patterns = buildPluginPatterns({ pluginFolder: 'src/spores' });
-        expect(patterns).toEqual(['src/spores/**/*.plugin.{ts,js}']);
+    it('uses custom folioFolder when provided', () => {
+        const patterns = buildFolioPatterns({ folioFolder: 'src/spores' });
+        expect(patterns).toEqual(['src/spores/**/*.folio.{ts,js}']);
     });
 
-    it('supports array of plugin folders', () => {
-        const patterns = buildPluginPatterns({ pluginFolder: ['src/spores', 'src/plugins'] });
+    it('supports array of folio folders', () => {
+        const patterns = buildFolioPatterns({ folioFolder: ['src/spores', 'src/folios'] });
         expect(patterns).toHaveLength(2);
-        expect(patterns).toContain('src/spores/**/*.plugin.{ts,js}');
-        expect(patterns).toContain('src/plugins/**/*.plugin.{ts,js}');
+        expect(patterns).toContain('src/spores/**/*.folio.{ts,js}');
+        expect(patterns).toContain('src/folios/**/*.folio.{ts,js}');
     });
 });
 
-describe('discoverPluginFiles', () => {
-    it('discovers plugin files in fixtures directory', () => {
-        const files = discoverPluginFiles(fixturesPath, ['*.plugin.js']);
+describe('discoverFolioFiles', () => {
+    it('discovers folio files in fixtures directory', () => {
+        const files = discoverFolioFiles(fixturesPath, ['*.folio.js']);
         expect(files.length).toBeGreaterThan(0);
-        expect(files.some(f => f.includes('plugin-a.plugin.js'))).toBe(true);
-        expect(files.some(f => f.includes('plugin-b.plugin.js'))).toBe(true);
+        expect(files.some(f => f.includes('folio-a.folio.js'))).toBe(true);
+        expect(files.some(f => f.includes('folio-b.folio.js'))).toBe(true);
     });
 });
 
-describe('loadPlugins', () => {
+describe('loadFolios', () => {
     const mockInjectRoute = vi.fn();
     const mockInjectScript = vi.fn();
 
@@ -44,8 +44,8 @@ describe('loadPlugins', () => {
     });
 
     const createFinalConfig = () => ({
-        pluginFolder: '.',
-        pluginLoad: [],
+        folioFolder: '.',
+        folioLoad: [],
     });
 
     beforeEach(() => {
@@ -53,8 +53,8 @@ describe('loadPlugins', () => {
         mockInjectScript.mockClear();
     });
 
-    it('loads plugins and returns runtime modules', async () => {
-        const result = await loadPlugins({
+    it('loads folios and returns runtime modules', async () => {
+        const result = await loadFolios({
             config: createMockConfig(),
             finalConfig: createFinalConfig(),
             injectRoute: mockInjectRoute,
@@ -66,7 +66,7 @@ describe('loadPlugins', () => {
     });
 
     it('resolves dependencies in correct order (B before A)', async () => {
-        const result = await loadPlugins({
+        const result = await loadFolios({
             config: createMockConfig(),
             finalConfig: createFinalConfig(),
             injectRoute: mockInjectRoute,
@@ -75,9 +75,9 @@ describe('loadPlugins', () => {
 
         const ids = result.runtimeModules.map(m => m.id || m.__importPath);
 
-        // Find positions - we need to check if plugin-b appears before plugin-a
-        const indexB = ids.findIndex(id => id && id.includes('plugin-b'));
-        const indexA = ids.findIndex(id => id && id.includes('plugin-a'));
+        // Find positions - we need to check if folio-b appears before folio-a
+        const indexB = ids.findIndex(id => id && id.includes('folio-b'));
+        const indexA = ids.findIndex(id => id && id.includes('folio-a'));
 
         // B should come before A since A depends on B
         if (indexB !== -1 && indexA !== -1) {
@@ -86,7 +86,7 @@ describe('loadPlugins', () => {
     });
 
     it('handles chain dependencies (B -> A -> C)', async () => {
-        const result = await loadPlugins({
+        const result = await loadFolios({
             config: createMockConfig(),
             finalConfig: createFinalConfig(),
             injectRoute: mockInjectRoute,
@@ -95,9 +95,9 @@ describe('loadPlugins', () => {
 
         const ids = result.runtimeModules.map(m => m.id || m.__importPath);
 
-        const indexB = ids.findIndex(id => id && id.includes('plugin-b'));
-        const indexA = ids.findIndex(id => id && id.includes('plugin-a'));
-        const indexC = ids.findIndex(id => id && id.includes('plugin-c'));
+        const indexB = ids.findIndex(id => id && id.includes('folio-b'));
+        const indexA = ids.findIndex(id => id && id.includes('folio-a'));
+        const indexC = ids.findIndex(id => id && id.includes('folio-c'));
 
         // Order should be: B, A, C
         if (indexB !== -1 && indexA !== -1 && indexC !== -1) {
@@ -107,7 +107,7 @@ describe('loadPlugins', () => {
     });
 
     it('returns correct extension arrays', async () => {
-        const result = await loadPlugins({
+        const result = await loadFolios({
             config: createMockConfig(),
             finalConfig: createFinalConfig(),
             injectRoute: mockInjectRoute,

@@ -1,8 +1,8 @@
 /**
- * Navigation Menu Plugin
+ * Navigation Menu Folio
  *
  * @component Navigation Menu System
- * @category 11ty Plugins
+ * @category 11ty Folios
  * @author Francis Fontaine
  * @since 0.11.0
  *
@@ -20,7 +20,7 @@
  * the 1980s, but mobile rediscovered it). Now we had a new problem: how do
  * you make navigation that works on both a 320px phone and a 2560px monitor?
  *
- * This plugin solves it with a simple principle: **semantic HTML first,
+ * This folio solves it with a simple principle: **semantic HTML first,
  * progressive enhancement second**. Your navigation is a list of links.
  * Nothing more, nothing less. It works without JavaScript. It works without
  * CSS. It's accessible by default. Then we layer on responsive behavior,
@@ -30,14 +30,14 @@
  *
  * **How It Works:**
  *
- * You provide an array of links. The plugin generates semantic HTML with
+ * You provide an array of links. The folio generates semantic HTML with
  * proper ARIA labels, active states, and external link detection. It uses
  * your existing utility classes (`.no-bullet`, spacing tokens) so everything
  * aligns with your design system. No custom CSS required.
  *
  * **Active State Detection:**
  *
- * The plugin compares the current page URL with each menu item's URL. For
+ * The folio compares the current page URL with each menu item's URL. For
  * exact matches (homepage), it uses exact comparison. For section pages
  * (like /blog/post-1), it uses prefix matching (so /blog is active when
  * viewing /blog/post-1). This gives you "breadcrumb-style" active states.
@@ -76,7 +76,7 @@
  *   import Standard from "@stnd/build";
  *
  *   export default function (eleventyConfig) {
- *     eleventyConfig.addPlugin(Standard, {
+ *     eleventyConfig.addFolio(Standard, {
  *       menu: {
  *         enabled: true,
  *         ariaLabel: "Main navigation",
@@ -141,7 +141,7 @@
  *   </nav>
  *
  * @param {object} options Configuration options
- * @param {boolean} options.enabled Enable menu plugin (default: true)
+ * @param {boolean} options.enabled Enable menu folio (default: true)
  * @param {string} options.ariaLabel Default ARIA label for navigation
  * @param {string} options.class Default CSS class for menu
  * @param {number} options.limit Maximum number of items to show (default: unlimited)
@@ -170,7 +170,7 @@ function isActive(itemUrl, currentUrl, exact = false) {
   return exact ? a === b : b.startsWith(a);
 }
 
-export default function MenuPlugin(eleventyConfig, site = {}) {
+export default function MenuFolio(eleventyConfig, site = {}) {
   const defaults = {
     enabled: true,
     ariaLabel: "Navigation",

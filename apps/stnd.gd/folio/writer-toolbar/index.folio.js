@@ -3,7 +3,7 @@
  *
  * Exposes design controls as an extension for the editor toolbar slot.
  * Components are declared under the "editor-toolbar" zone and rendered
- * via the StandardPlugin mechanism.
+ * via the StandardFolio mechanism.
  *
  * Components expected in this spore folder:
  * - ./DesignControls.astro (implements ratio/measure/color/font controls)

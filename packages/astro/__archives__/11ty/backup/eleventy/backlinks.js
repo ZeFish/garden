@@ -2,8 +2,8 @@ import fs from "fs";
 import Logger from "./logger.js";
 
 /**
- * @component Backlinks Plugin
- * @category 11ty Plugins
+ * @component Backlinks Folio
+ * @category 11ty Folios
  * @description Implements wiki-style bidirectional backlinks for knowledge graph
  * and content interconnection. Automatically discovers internal links and creates
  * a backlinks map showing which pages link to each page. Supports wiki-style link

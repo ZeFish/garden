@@ -1,5 +1,5 @@
 /**
- * Typography Plugin: Tags
+ * Typography Folio: Tags
  * 
  * Wraps #tags in HTML spans for styling and interaction.
  * 
@@ -16,15 +16,15 @@
  * **Tag format**: Alphanumeric, hyphens, underscores, and forward slashes
  * for hierarchical tags (#work/projects/2024)
  * 
- * @plugin typography-tags
+ * @folio typography-tags
  * @stage markdown
  */
 
 /**
- * Markdown-it plugin function
+ * Markdown-it folio function
  * Integrates with markdown-it parser as a core.ruler
  */
-export function markdownPlugin(md) {
+export function markdownFolio(md) {
   const tagRegex = /#([a-zA-Z][a-zA-Z0-9_-]*(?:\/[a-zA-Z][a-zA-Z0-9_-]*)*)/g;
 
   function processTextToken(state) {

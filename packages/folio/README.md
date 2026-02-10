@@ -4,7 +4,7 @@
 
 `@stnd/folio` is the discovery engine and runtime loader for the Standard vertical slice architecture. Each `*.folio.js` manifest declares a self-contained section of your application — routes, styles, components, middleware, and actions in one folder.
 
-The name comes from typography and bookbinding: a **folio** is a gathering of pages that form a self-contained unit of a bound publication. Remove one, and the binding weakens. These are not optional plugins — they are the application.
+The name comes from typography and bookbinding: a **folio** is a gathering of pages that form a self-contained unit of a bound publication. Remove one, and the binding weakens. These are not optional folios — they are the application.
 
 ## Manifest Schema
 
@@ -200,7 +200,7 @@ export const collections = {
 ```javascript
 import { Note } from '@folio/spine/models/Note';
 import Author from '@folio/spine/models/Author';
-import Base from '@folio/spine/layouts/Base.astro';
+import Base from '@folio/base/layouts/Base.astro';
 ```
 
 The corresponding `tsconfig.json` path (for editor intellisense):
@@ -233,8 +233,8 @@ pnpm boundaries:ade   # Check L'art d'enseigner
 
 ## Loader Behavior
 
-- Discovers `**/*.folio.{js,ts}` in the configured `pluginFolder` (default: `folio`).
-- `pluginLoad` in `astro.config` accepts:
+- Discovers `**/*.folio.{js,ts}` in the configured `folioFolder` (default: `folio`).
+- `folioLoad` in `astro.config` accepts:
   - Bare names (auto-prefixed): `"launcher"`, `"design"`, etc.
   - Explicit specifiers: `"@stnd/folio/design"` or `"./local/feature"`.
 - Routes, styles, scripts, head, middleware are injected per manifest.
@@ -255,7 +255,7 @@ The loader skips any folders starting with `_`.
 
 ## Shipped Folios
 
-These built-in folios come with `@stnd/folio` and can be loaded via `pluginLoad`:
+These built-in folios come with `@stnd/folio` and can be loaded via `folioLoad`:
 
 | Folio | ID | What it does |
 |:------|:---|:-------------|
@@ -278,8 +278,8 @@ import standard from "@stnd/astro";
 export default defineConfig({
   integrations: [
     standard({
-      pluginFolder: "folio",  // This is the default
-      pluginLoad: [
+      folioFolder: "folio",  // This is the default
+      folioLoad: [
         "@stnd/folio/design",
         "@stnd/folio/robots",
         "@stnd/folio/headers",

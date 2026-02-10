@@ -1,5 +1,5 @@
 /**
- * Typography Plugin: Arrows & Symbols
+ * Typography Folio: Arrows & Symbols
  * 
  * Replaces ASCII arrow sequences and common symbols with proper Unicode characters.
  * 
@@ -13,7 +13,7 @@
  * **Why this matters**: ASCII arrows are programmer conveniences. Proper arrows
  * and symbols are semantically correct and visually clearer.
  * 
- * @plugin typography-arrows
+ * @folio typography-arrows
  * @stage post
  */
 

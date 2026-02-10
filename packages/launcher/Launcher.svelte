@@ -31,7 +31,7 @@
     uiLang = "en",
     userStore = null,
     searchNotes = null,
-    // Optional default component if none are provided by plugins
+    // Optional default component if none are provided by folios
     WelcomeView = null,
     // Load specific commands/views only (string or array). If empty, loads all.
     load = null,
@@ -235,7 +235,7 @@
   );
 
   let ActiveViewComponent = $derived.by(() => {
-    // 1. Check if it's a plugin-provided view
+    // 1. Check if it's a folio-provided view
     if (registryState.views[pState.view]) {
       return registryState.views[pState.view];
     }

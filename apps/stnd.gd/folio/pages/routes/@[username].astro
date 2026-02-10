@@ -3,7 +3,7 @@ import Forest from "@folio/base/layouts/Forest.content.astro";
 import NoteCard from "@folio/base/layouts/Forest.card.astro";
 import BoringAvatar from "@folio/base/layouts/stones/BoringAvatar.svelte";
 import Log from '@stnd/log';
-import Base from "../../spine/layouts/Base.astro";
+import Base from "../../base/layouts/Base.astro";
 import type { Note as NoteType } from "folio/base/models/Note";
 
 const log = Log({ scope: 'Profile' });
@@ -84,7 +84,7 @@ try {
                 const { Note } = await import('folio/base/models/Note');
                 const profileNote = await Note.load(root, `${normalizedUsername}/profile.standard`);
                 // Note instances expose their row as `.raw`. Also, Note.render() returns an object
-                // with `{ html, css, meta, plugins, injectedCSS }` — we only want the HTML string.
+                // with `{ html, css, meta, folios, injectedCSS }` — we only want the HTML string.
                 if (profileNote && profileNote.raw?.visibility === 'public') {
                     // Render the profile note content as HTML
                     const rendered = await profileNote.render();

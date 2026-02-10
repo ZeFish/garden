@@ -1,19 +1,15 @@
----
-// sToastSystem.astro - Zero-dependency notification system
----
-
 <div id="toast-container" aria-live="polite" aria-atomic="true"></div>
 
 <style>
   #toast-container {
     position: fixed;
-    top: var(--space-2);
+    top: var(--size-lg);
     left: 50%;
     transform: translateX(-50%);
-    z-index: 9999999;
+    z-index: var(--z-toast);
     display: flex;
     flex-direction: column;
-    gap: var(--space-half);
+    gap: var(--size-xs);
     pointer-events: none;
   }
 
@@ -22,17 +18,15 @@
     color: var(--color-foreground);
     border: var(--border);
     border-radius: var(--radius);
-    padding: var(--space-half) var(--space-half);
+    padding: var(--size-xs) var(--size-sm);
     font-family: var(--font-interface);
     font-size: var(--size-xs);
     pointer-events: auto;
     box-shadow: var(--shadow-l);
     backdrop-filter: var(--blur);
-
-    /* Animation setup */
     opacity: 0;
     transform: translateY(10px);
-    transition: all 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+    transition: all var(--transition);
   }
 
   :global(.toast-item.show) {
@@ -40,147 +34,41 @@
     transform: translateY(0);
   }
 
-  /* Mobile adjustments */
   @media (max-width: 640px) {
     #toast-container {
-      left: var(--space);
-      right: var(--space);
-      bottom: var(--space);
+      left: var(--size-base);
+      right: var(--size-base);
+      bottom: var(--size-base);
       transform: none;
-    }
-
-    :global(.toast-item) {
-      min-width: auto;
     }
   }
 </style>
 
 <script>
-  import { navigate } from "astro:transitions/client";
-
   function initToastSystem() {
-    // Prevent duplicate listeners across re-renders
-    if ((window as any)._toastListenerAdded) return;
+    if (window._toastListenerAdded) return;
 
     const container = document.getElementById("toast-container");
     if (!container) return;
 
-    // Listen for custom 'toast' events (only add once)
-    window.addEventListener("toast", ((e: CustomEvent) => {
-      const { message, type = "default", duration = 4000, action } = e.detail;
-
-      // Create toast element
+    window.addEventListener("toast", ((e) => {
+      const { message, type = "default", duration = 4000 } = e.detail;
       const toast = document.createElement("div");
       toast.className = `toast-item ${type}`;
+      toast.textContent = message;
 
-      const messageSpan = document.createElement("span");
-      messageSpan.className = "toast-message";
-      messageSpan.textContent = message;
-      toast.appendChild(messageSpan);
-
-      // If an action was provided, render a button
-      if (action && action.label) {
-        const btn = document.createElement("button");
-        btn.className = "toast-action";
-        btn.type = "button";
-        btn.textContent = action.label;
-        btn.addEventListener("click", (ev) => {
-          ev.stopPropagation();
-          // Optionally close toast immediately
-          toast.classList.remove("show");
-
-          // Use declarative data-gate attributes so StandardGate handles it
-          if (action && action.view) {
-            try {
-              // If the view looks like a command (starts with ::), use data-gate-trigger
-              if (String(action.view).startsWith("::")) {
-                const tmp = document.createElement("button");
-                tmp.setAttribute("data-gate-trigger", action.view);
-                tmp.style.display = "none";
-                document.body.appendChild(tmp);
-                tmp.click();
-                tmp.remove();
-              } else {
-                // Otherwise treat as a prompt (initial query)
-                const tmp = document.createElement("button");
-                tmp.setAttribute("data-gate-prompt", action.view);
-                tmp.style.display = "none";
-                document.body.appendChild(tmp);
-                tmp.click();
-                tmp.remove();
-              }
-            } catch (err) {
-              console.warn("toast action view failed", err);
-            }
-          } else if (
-            action &&
-            action.onClick &&
-            typeof window[action.onClick] === "function"
-          ) {
-            try {
-              window[action.onClick]();
-            } catch (err) {
-              console.warn("toast action failed", err);
-            }
-          }
-        });
-        toast.appendChild(btn);
-      }
-
-      // Add to DOM
       container.appendChild(toast);
+      requestAnimationFrame(() => toast.classList.add("show"));
 
-      // Trigger animation (next frame)
-      requestAnimationFrame(() => {
-        toast.classList.add("show");
-      });
-
-      // Remove after duration
       setTimeout(() => {
         toast.classList.remove("show");
-        toast.style.opacity = "0";
-
-        // Wait for CSS transition before removing from DOM
         setTimeout(() => toast.remove(), 400);
       }, duration);
-    }) as EventListener);
+    }));
 
-    (window as any)._toastListenerAdded = true;
+    window._toastListenerAdded = true;
   }
 
-  // Initialize
   initToastSystem();
-
-  // Global helpers for non-module scripts
-  const win = window as any;
-
-  win.toast = (
-    message: string,
-    type: string = "default",
-    duration: number = 3000,
-    action: { label?: string; view?: string; onClick?: string } | null = null,
-  ) => {
-    const detail = { message, type, duration };
-    if (action) detail.action = action;
-    window.dispatchEvent(new CustomEvent("toast", { detail }));
-  };
-
-  win.redirect = (url: string, options: any = {}) => {
-    navigate(url, options);
-  };
-
-  win.standardGateView = (viewTrigger: string) => {
-    window.dispatchEvent(
-      new CustomEvent("open-view", { detail: { viewTrigger } }),
-    );
-  };
-
-  win.standardGatePrompt = (initialQuery: string) => {
-    window.dispatchEvent(
-      new CustomEvent("toggle-gate", { detail: { initialQuery } }),
-    );
-  };
-
-  // Re-initialize after Astro view transitions (but only add listener once)
   document.addEventListener("astro:page-load", initToastSystem);
 </script>

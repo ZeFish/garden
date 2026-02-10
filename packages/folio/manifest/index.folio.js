@@ -1,7 +1,7 @@
 /**
- * Web Manifest core plugin
+ * Web Manifest core folio
  *
- * Exposes the /site.webmanifest route via the Standard plugin system.
+ * Exposes the /site.webmanifest route via the Standard folio system.
  */
 export default {
   id: "stnd-manifest",

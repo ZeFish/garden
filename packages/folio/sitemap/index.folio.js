@@ -1,7 +1,7 @@
 /**
- * Sitemap core plugin
+ * Sitemap core folio
  *
- * Registers the @astrojs/sitemap integration via the Standard plugin system.
+ * Registers the @astrojs/sitemap integration via the Standard folio system.
  * Uses global Standard config (if present) to allow consumers to override options.
  */
 import sitemap from "@astrojs/sitemap";
@@ -17,6 +17,6 @@ const sitemapOptions = {
 export default {
   id: "stnd-sitemap",
   name: "Sitemap Integration",
-  description: "Adds sitemap generation via the Standard plugin system.",
+  description: "Adds sitemap generation via the Standard folio system.",
   integrations: [sitemap(sitemapOptions)],
 };

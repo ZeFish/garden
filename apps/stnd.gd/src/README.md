@@ -9,7 +9,7 @@ This is the working shop. Everything in here either renders the interface, handl
 - `layouts/` — Page shells and global structure.
 - `garden/` — Domain models. Root, Garden, Note, Author, Visitor.
 - `press/` — Rendering engine and typography helpers.
-- `spores/` — Plugin system features. Optional, removable, contained.
+- `spores/` — Folio system features. Optional, removable, contained.
 - `shared/` and `shed/` — Pure utilities and small helpers.
 - `actions/` — Astro Actions (server mutations).
 

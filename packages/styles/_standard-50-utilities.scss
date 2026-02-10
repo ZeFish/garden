@@ -3,8 +3,8 @@
 /**
  * @component Utility Classes
  * @category Utilities
- * @description Standardized utility classes following an industrial naming pattern.
- * Sizes map to the mathematical modular scale: 3xs, 2xs, xs, sm, base, lg, xl, 2xl...
+ * @description Hybrid utility system supporting both Industrial T-shirt sizes 
+ * and Mathematical units (1-12).
  */
 
 /* =========================== */
@@ -16,6 +16,8 @@
     "full": 100%,
     "0": 0,
     "auto": auto,
+    
+    /* Industrial T-shirt Scale */
     "3xs": var(--size-3xs),
     "2xs": var(--size-2xs),
     "xs": var(--size-xs),
@@ -28,12 +30,25 @@
     "4xl": var(--size-4xl),
     "5xl": var(--size-5xl),
     "6xl": var(--size-6xl),
-    /* Muscle Memory Numbers */
-    "1": var(--size-base),
-    "2": var(--size-lg),
-    "3": var(--size-xl),
-    "4": var(--size-2xl),
-    "5": var(--size-3xl)
+
+    /* Mathematical Unit Scale (1-12) */
+    "1": var(--space-1),
+    "2": var(--space-2),
+    "3": var(--space-3),
+    "4": var(--space-4),
+    "5": var(--space-5),
+    "6": var(--space-6),
+    "7": var(--space-7),
+    "8": var(--space-8),
+    "9": var(--space-9),
+    "10": var(--space-10),
+    "11": var(--space-11),
+    "12": var(--space-12),
+
+    /* Legacy / Precision Aliases */
+    "half": var(--space-half),
+    "trim": var(--size-2xs),
+    "leading": var(--size-xs)
   );
 
   @each $suffix, $value in $scales {
@@ -44,7 +59,7 @@
 }
 
 /* =========================== */
-/* SPACING                     */
+/* SPACING GENERATION          */
 /* =========================== */
 
 /* Margins */
@@ -52,8 +67,8 @@
 @include generate-scale(mr, margin-right);
 @include generate-scale(mb, margin-bottom);
 @include generate-scale(ml, margin-left);
-@include generate-scale(mx, margin-inline);
 @include generate-scale(my, margin-block);
+@include generate-scale(mx, margin-inline);
 @include generate-scale(m, margin);
 
 /* Paddings */
@@ -61,8 +76,8 @@
 @include generate-scale(pr, padding-right);
 @include generate-scale(pb, padding-bottom);
 @include generate-scale(pl, padding-left);
-@include generate-scale(px, padding-inline);
 @include generate-scale(py, padding-block);
+@include generate-scale(px, padding-inline);
 @include generate-scale(p, padding);
 
 /* Gaps */
@@ -71,7 +86,7 @@
 @include generate-scale(gap-y, row-gap);
 
 /* =========================== */
-/* LAYOUT                      */
+/* LAYOUT & VISIBILITY         */
 /* =========================== */
 
 .w-full { width: 100% !important; }
@@ -119,7 +134,7 @@
 .capitalize { text-transform: capitalize !important; }
 
 /* =========================== */
-/* COLORS                      */
+/* COLORS & BORDERS            */
 /* =========================== */
 
 .text-primary { color: var(--color-foreground) !important; }
@@ -132,24 +147,13 @@
 .bg-secondary  { background-color: var(--color-secondary) !important; }
 .bg-accent     { background-color: var(--color-accent) !important; }
 
-/* =========================== */
-/* BORDERS                     */
-/* =========================== */
-
 .border-0 { border: 0 !important; }
 .border   { border: var(--border) !important; }
-.border-t { border-top: var(--border) !important; }
-.border-b { border-bottom: var(--border) !important; }
-.border-l { border-left: var(--border) !important; }
-.border-r { border-right: var(--border) !important; }
+.border-accent { border: var(--border-accent) !important; }
 
 .rounded-none { border-radius: 0 !important; }
 .rounded      { border-radius: var(--radius) !important; }
 .rounded-full { border-radius: 9999px !important; }
-
-/* =========================== */
-/* VISIBILITY                  */
-/* =========================== */
 
 .visually-hidden {
   position: absolute;

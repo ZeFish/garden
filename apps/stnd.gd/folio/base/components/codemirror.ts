@@ -14,14 +14,14 @@ import {
   EditorView,
   keymap,
   Decoration,
-  ViewPlugin,
+  ViewFolio,
   WidgetType,
 } from "@codemirror/view";
 import { EditorState, StateField, StateEffect } from "@codemirror/state";
 import { syntaxTree } from "@codemirror/language";
 import { markdown, markdownLanguage } from "@codemirror/lang-markdown";
 import { yaml } from "@codemirror/lang-yaml";
-import { smartPasteExtension } from "./smart-paste.js";
+import { smartPasteExtension } from "@folio/base/components/smart-paste.js";
 
 /* ==========================================================================
    PART 1: THE CHAMELEON THEME
@@ -239,7 +239,7 @@ export const standardTheme = EditorView.theme({
  * Creates decorations that hide markdown syntax markers
  * when the cursor is not on that line
  */
-const hideMarkdownSyntax = ViewPlugin.fromClass(
+const hideMarkdownSyntax = ViewFolio.fromClass(
   class {
     decorations;
 
@@ -406,7 +406,7 @@ const typewriterScrolling = EditorView.domEventHandlers({
    Fades out all paragraphs except the active one
    ========================================================================== */
 
-const zenFocusMode = ViewPlugin.fromClass(
+const zenFocusMode = ViewFolio.fromClass(
   class {
     decorations;
 
@@ -472,7 +472,7 @@ const zenFocusMode = ViewPlugin.fromClass(
  * Detects frontmatter blocks and applies code-like styling
  * Frontmatter is the YAML block between --- delimiters at the start of the document
  */
-const frontmatterStyling = ViewPlugin.fromClass(
+const frontmatterStyling = ViewFolio.fromClass(
   class {
     decorations;
 

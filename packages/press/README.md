@@ -36,7 +36,7 @@ await press.parse();
 ## What it does
 
 1. **Pre-processing** — `::syntax` patterns, Obsidian comment stripping
-2. **Folio plugins** — Custom `::patterns` from your `index.folio.js` (passed explicitly)
+2. **Folio folios** — Custom `::patterns` from your `index.folio.js` (passed explicitly)
 3. **Markdown rendering** — CommonMark via `markdown-it` with callouts, footnotes, and Prism syntax highlighting
 4. **Post-processing** — Smart quotes, em dashes, ellipses, fractions, orphan prevention, locale-aware spacing
 5. **Sanitization** — DOMPurify (opt-in, off by default)
@@ -49,7 +49,7 @@ const press = new Press(content, {
   sanitize: false,          // DOMPurify sanitization (default: false)
   renderHtmlAsRaw: false,   // Render ```html blocks as raw HTML
   frontmatter: entry.data,  // Pre-parsed frontmatter (skip re-parsing)
-  plugins: [],              // Folio press plugins from index.folio.js
+  folios: [],              // Folio press folios from index.folio.js
   checkSyntax: true,        // Warn about unprocessed ::patterns
   html: true,               // Allow HTML in markdown
   breaks: true,             // Convert \n to <br>
@@ -66,8 +66,8 @@ const press = new Press(content, options);
 await press.parse();
 
 press.html          // Rendered HTML
-press.css           // Injected CSS from plugins
-press.head          // Injected <head> content from plugins
+press.css           // Injected CSS from folios
+press.head          // Injected <head> content from folios
 press.frontmatter   // Parsed (or pre-provided) frontmatter
 press.title         // Extracted title
 press.readingTime   // "3 mins"
@@ -200,11 +200,11 @@ Raw file (DOCX, PDF, etc.)
 ### 0.6.0
 
 - **Breaking**: Removed `document-converter.js` → moved to `@stnd/ingest`
-- **Breaking**: Removed `rehype-markdown/` plugins (use markdown-it pipeline instead)
+- **Breaking**: Removed `rehype-markdown/` folios (use markdown-it pipeline instead)
 - **Breaking**: Sanitization now **opt-in** (`sanitize: false` by default)
 - Added `frontmatter` option to skip re-parsing
 - Added `locale` option (replaces `lang`)
-- Lazy-initialize typography plugins (no side effects on import)
+- Lazy-initialize typography folios (no side effects on import)
 - Removed dead dependencies: `cheerio`, `mammoth`, `pdfjs-dist`, `html-to-md`
 - Removed `@stnd/utils` dependency
 - Added `<video>`, `<section>`, `<aside>`, `<nav>`, `style` to sanitization allowlist

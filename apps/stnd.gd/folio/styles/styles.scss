@@ -1,0 +1,99 @@
+/**
+ * STANDARD GARDEN - APPLICATION OVERRIDES
+ * App-specific temperaments and visual nuances.
+ */
+
+:root[data-theme="garden"] {
+  /* Garden Palette (Custom Temperament) */
+  --color-light-background: #f4f1ea;
+  --color-light-foreground: #2b2b2b;
+  --color-accent: #d65d0e;
+
+  --color-dark-background: #231e1a;
+  --color-dark-foreground: #e6cfb3;
+  --color-dark-accent: #bb927d;
+
+  --font-text: "Instrument Sans", sans-serif;
+  --font-header: "Kalice", "Inter Variable", sans-serif;
+
+  --stroke-width: 2px;
+  --gap-body: var(--size-xl);
+}
+
+:root[data-theme="garden"] h1 {
+  text-align: center;
+}
+
+main > h1:first-of-type,
+main > h2:first-of-type,
+main > h3:first-of-type {
+  margin-block-end: var(--size-2xl);
+}
+
+/* Custom Scrollbar */
+html {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-subtle) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-thumb {
+  background-color: var(--color-secondary);
+  border-radius: 99px;
+  &:hover {
+    background-color: var(--color-accent);
+  }
+}
+
+/* Branded Components */
+.logo_text {
+  font-family: var(--font-monospace);
+  font-weight: 800;
+}
+.logo_icon {
+  font-family: var(--font-monospace);
+  color: var(--color-accent);
+  letter-spacing: -0.2em;
+  font-weight: 700;
+}
+
+blockquote {
+  border-left: var(--stroke-width-l) solid var(--color-accent);
+  padding-block: var(--size-lg);
+  margin-block: var(--size-lg) var(--size-base);
+  font-size: var(--size-lg);
+  font-family: var(--font-serif);
+}
+
+/* Viewport Logic */
+main {
+  min-height: 45vh;
+}
+main header:first-of-type {
+  text-align: center;
+}
+
+.prose > section {
+  margin-block: 10vh;
+}
+.prose > section:first-of-type {
+  margin-top: 50vh;
+}
+
+/* Inky Deep Linking Override */
+html[data-theme="swiss"]:after {
+  display: none;
+}
+html[data-theme="swiss"] * {
+  text-shadow: none;
+}
+
+@media only screen and (max-width: 768px) {
+  body {
+    padding-top: calc(var(--size-3xl) + env(safe-area-inset-top, 0px));
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+}

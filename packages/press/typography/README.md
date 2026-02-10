@@ -1,4 +1,4 @@
-# Typography Plugins
+# Typography Folios
 
 The Typography system transforms raw markdown text into professionally typeset content using classical publishing rules.
 
@@ -6,11 +6,11 @@ The Typography system transforms raw markdown text into professionally typeset c
 
 **Beauty by Default**: Every typography rule is a vote for respect. We apply 500 years of typographic refinement automatically—no configuration required.
 
-## 🔧 Plugin Architecture
+## 🔧 Folio Architecture
 
-Typography plugins are **text transformation rules** that run on content before or after markdown-it processing.
+Typography folios are **text transformation rules** that run on content before or after markdown-it processing.
 
-### Plugin Types:
+### Folio Types:
 
 1. **Pre-processing** (`stage: 'pre'`): Runs on raw markdown before parsing
    - Used for: Stripping comments, protecting content
@@ -21,17 +21,17 @@ Typography plugins are **text transformation rules** that run on content before 
 3. **Markdown-it Rules** (`stage: 'markdown'`): Integrates with markdown-it parser
    - Used for: Custom syntax (wikilinks, tags)
 
-## 📦 Plugin Structure
+## 📦 Folio Structure
 
-Each typography plugin must export:
+Each typography folio must export:
 
 ```javascript
 /**
- * Detector: Determines if plugin should run
+ * Detector: Determines if folio should run
  * @returns {boolean} - true to run, false to skip
  */
 export const detect = (frontmatter, content) => {
-  // Return true if plugin should be active
+  // Return true if folio should be active
   return true; // Most typography rules are always active
 };
 
@@ -48,7 +48,7 @@ export const transform = (text, context = {}) => {
 };
 
 /**
- * Plugin metadata
+ * Folio metadata
  */
 export const metadata = {
   name: 'Typography Rule Name',
@@ -61,12 +61,12 @@ export const metadata = {
 };
 ```
 
-## 🚀 Creating a Simple Plugin
+## 🚀 Creating a Simple Folio
 
 **Example: Strip Obsidian Comments**
 
 ```javascript
-// plugins/typography/obsidian-comments.js
+// folios/typography/obsidian-comments.js
 
 export const detect = () => true;
 
@@ -91,7 +91,7 @@ That's it! Drop this file in the typography folder and register it.
 
 ### Core Rules (Always Active)
 
-| Plugin | Stage | Priority | What It Does |
+| Folio | Stage | Priority | What It Does |
 |--------|-------|----------|--------------|
 | punctuation | post | 10 | -- → —, ... → …, smart dashes |
 | quotes | post | 15 | "text" → "text", 'text' → 'text' |
@@ -104,20 +104,20 @@ That's it! Drop this file in the typography folder and register it.
 
 ### Syntax Rules (markdown-it integration)
 
-| Plugin | Stage | What It Does |
+| Folio | Stage | What It Does |
 |--------|-------|--------------|
 | **syntax** | **pre** | **::pattern layout directives (NEW!)** |
 | wikilinks | markdown | [[Link]] → `<a href>` |
 | tags | markdown | #tag → `<span class="tag">` |
 | obsidian-comments | pre | Strip %% comments |
 
-### 🆕 The Syntax Plugin (::syntax)
+### 🆕 The Syntax Folio (::syntax)
 
 **Location:** `syntax.js`  
 **Stage:** `pre` (runs before markdown parsing)  
 **Priority:** `10` (runs very early)
 
-The syntax plugin brings **layout primitives** to markdown through the `::pattern` notation. It supports three pattern types:
+The syntax folio brings **layout primitives** to markdown through the `::pattern` notation. It supports three pattern types:
 
 #### 1. Smart Paragraph Patterns
 ```markdown
@@ -166,7 +166,7 @@ export const metadata = {
 
 ## 🎯 Priority System
 
-Plugins run in priority order (0-100):
+Folios run in priority order (0-100):
 - **0-20**: Critical preprocessing (comments, protection)
 - **20-50**: Core typography (punctuation, quotes)
 - **50-80**: Enhancement (fractions, arrows)
@@ -182,13 +182,13 @@ DEBUG=User,Typography npm run dev
 
 ## 📚 Best Practices
 
-1. **Keep plugins simple**: One rule, one file
+1. **Keep folios simple**: One rule, one file
 2. **Use descriptive IDs**: `typography-french-spacing` not `spacing-fix`
 3. **Document the "why"**: Explain the typographic reasoning
 4. **Respect the context**: Check locale before applying rules
 5. **Be performant**: Avoid complex regex, cache when possible
 
-## 🌟 Examples of Future Plugins
+## 🌟 Examples of Future Folios
 
 Ideas to explore:
 

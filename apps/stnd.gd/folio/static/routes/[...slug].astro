@@ -1,7 +1,7 @@
 ---
 export const prerender = false;
 
-import Base from "../../spine/layouts/Base.astro";
+import Base from "../../base/layouts/Base.astro";
 import { Note } from "folio/base/models/Note";
 import Log from "@stnd/log";
 
@@ -14,7 +14,7 @@ if (!root) {
   return new Response("Service unavailable", { status: 503 });
 }
 
-// Load all content files from the plugin's content directory
+// Load all content files from the folio's content directory
 const contentFiles = import.meta.glob("../content/**/*.md", {
   query: "?raw",
   import: "default",

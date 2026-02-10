@@ -10,7 +10,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
     // const env = context.locals?.runtime?.env || import.meta.env;
     // const isMaintenance = env.MAINTENANCE_MODE === "true";
 
-    // Mode Maintenance "ON" par défaut si ce plugin est chargé.
+    // Mode Maintenance "ON" par défaut si ce folio est chargé.
     const isMaintenance = true;
 
     // 2. Allow access to the maintenance page itself and assets

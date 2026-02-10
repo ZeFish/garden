@@ -1,8 +1,8 @@
 /**
- * Standard Framework OpenRouter AI Plugin
+ * Standard Framework OpenRouter AI Folio
  *
  * @component OpenRouter AI Integration
- * @category 11ty Plugins
+ * @category 11ty Folios
  * @author ...
  */
 
@@ -268,7 +268,7 @@ export default function (eleventyConfig, site = {}) {
     });
   }
 
-  // Make an AI call helper available to other plugins (e.g., Syntax)
+  // Make an AI call helper available to other folios (e.g., Syntax)
   eleventyConfig.stdAI = {
     enabled: config.enabled && !!config.apiKey,
     call: async (prompt, opts = {}) => callOpenRouter(prompt, opts),

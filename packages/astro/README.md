@@ -1,6 +1,6 @@
 # @stnd/astro 🌿
 
-L'intégration **Standard** est le socle technologique de l'écosystème **Standard Garden**. Elle fournit un framework cohérent pour le design, le rendu des contenus, la gestion des plugins ("spores") et des utilitaires serveurs.
+L'intégration **Standard** est le socle technologique de l'écosystème **Standard Garden**. Elle fournit un framework cohérent pour le design, le rendu des contenus, la gestion des folios ("spores") et des utilitaires serveurs.
 
 Ce document sert de référence technique pour les développeurs et les agents IA travaillant sur le projet.
 
@@ -8,25 +8,25 @@ Ce document sert de référence technique pour les développeurs et les agents I
 
 ## 🏗 Structure de l'Architecture
 
-Le concept repose sur une séparation stricte entre le **Core** (statique, testé) et les **Plugins/Spores** (dynamiques, spécifiques au projet).
+Le concept repose sur une séparation stricte entre le **Core** (statique, testé) et les **Folios/Spores** (dynamiques, spécifiques au projet).
 
-- **Standard Integration (`standard.js`)** : L'orchestrateur. Il gère l'auto-discovery des plugins, injecte les routes, les styles et configure les modules virtuels.
+- **Standard Integration (`standard.js`)** : L'orchestrateur. Il gère l'auto-discovery des folios, injecte les routes, les styles et configure les modules virtuels.
 - **Core Helpers (`core/`)** : Bibliothèques de fonctions pures pour l'authentification, le formatage, la journalisation et les manipulations de données.
 - **Press Engine (`md/`)** : Moteur de rendu Markdown haut de gamme (basé sur `markdown-it`) avec support des runes, callouts Obsidian et typographie fine.
 - **Design System (`design/`)** : Tokens de design mathématiques, échelles typographiques et système de couleurs OKLCH.
 
 ---
 
-## 🔌 Système de Plugins (Spores)
+## 🔌 Système de Folios (Spores)
 
-Les plugins sont auto-découverts et orchestrent à la fois la logique et l'interface via un système de **Hooks Unifiés**.
+Les folios sont auto-découverts et orchestrent à la fois la logique et l'interface via un système de **Hooks Unifiés**.
 
-### Anatomie d'un plugin (`index.folio.js`) :
+### Anatomie d'un folio (`index.folio.js`) :
 ```javascript
 export default {
-  id: "nom-du-plugin",
+  id: "nom-du-folio",
   
-  // Hooks : Le cerveau du plugin
+  // Hooks : Le cerveau du folio
   // - .js, .ts -> LOGIQUE (ex: astro hooks, app events)
   // - .astro, .svelte, .md -> INTERFACE (ex: header, footer)
   hooks: {
@@ -144,7 +144,7 @@ Système basé sur **OKLCH** générant une harmonie à partir de `--color-accen
 ---
 
 ## 💡 Notes pour l'IA
-- **Plugin Integration**: Standardized on "Plugin" terminology (formerly Spores).
-- **Actions**: Core actions are now fully decanted into their respective plugins and aggregated via `virtual:standard/actions`.
+- **Folio Integration**: Standardized on "Folio" terminology (formerly Spores).
+- **Actions**: Core actions are now fully decanted into their respective folios and aggregated via `virtual:standard/actions`.
 - **Modèle de Données** : La logique métier doit être dans les modèles (`model/`) ou les helpers `core/`. Les composants Astro sont réservés à l'affichage.
 - **Typographie** : Respectez le rythme vertical en utilisant `var(--space-*)` pour les marges et `var(--scale-*)` pour les tailles de police.

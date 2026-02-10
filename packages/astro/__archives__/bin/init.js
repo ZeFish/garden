@@ -421,7 +421,7 @@ dev:
  * @since 0.15.0
  *
  * Creates astro.config.mjs with Standard Framework integration. This file
- * configures Astro to use Standard Framework's plugins, components, and
+ * configures Astro to use Standard Framework's folios, components, and
  * layouts. The configuration enables markdown processing, syntax highlighting,
  * and integrates Standard Framework's typography and layout systems.
  *
@@ -555,7 +555,7 @@ function generatePackageJson() {
       "@astro/check": "^0.8.0",
       typescript: "^5.0.0",
       prettier: "^3.0.0",
-      "prettier-plugin-astro": "^0.14.0",
+      "prettier-folio-astro": "^0.14.0",
     },
     engines: {
       node: ">=18.0.0",

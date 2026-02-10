@@ -14,8 +14,8 @@ import Hook from "@stnd/folio/Hook";
 import Toast from "@stnd/ui/Toast";
 import { visitorStore } from "@folio/base/models/Visitor.js";
 import Launcher from "@stnd/launcher/Launcher.svelte";
-import DynamicWelcomeView from "../../launcher/views/DynamicWelcomeView.svelte";
-import { searchNotes } from "../../launcher/search.js";
+import DynamicWelcomeView from "@folio/launcher/views/DynamicWelcomeView.svelte";
+import { searchNotes } from "@folio/launcher/search.js";
 
 import { ClientRouter } from "astro:transitions";
 
@@ -135,7 +135,7 @@ const {
         WelcomeView={DynamicWelcomeView}
       />
 
-      <!-- BACKPACK ZONE: Global System Plugins (e.g. DropZone, AudioPlayer) -->
+      <!-- BACKPACK ZONE: Global System Folios (e.g. DropZone, AudioPlayer) -->
       <Hook zone="backpack" hydrated={true} />
     </div>
 

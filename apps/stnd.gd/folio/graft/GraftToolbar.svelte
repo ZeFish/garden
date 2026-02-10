@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import { modules as plugins } from "virtual:stnd/plugins";
-  import { isPluginAllowed } from "@folio/base/models/plugin-utils";
+  import { modules as folios } from "virtual:stnd/folios";
+  import { isFolioAllowed } from "@folio/base/models/folio-utils";
   import { visitorStore } from "@folio/base/models/Visitor";
   import Icon from "@stnd/ui/ui/Icon.svelte";
 
@@ -12,7 +12,7 @@
 
   let selection = $state<string | null>(null);
   let coords = $state({ x: 0, y: 0 });
-  let activePlugins = $state<any[]>([]);
+  let activeFolios = $state<any[]>([]);
   let visitor = $state(visitorStore.get());
 
   const handleSelect = () => {
@@ -29,14 +29,14 @@
       return;
     }
 
-    // 2. Ask the Plugins: "Who wants this text?"
-    // Filter plugins using standard permission check and graft capability
-    const graftPlugins = plugins
-      .filter((s) => isPluginAllowed(s, visitor || {}))
+    // 2. Ask the Folios: "Who wants this text?"
+    // Filter folios using standard permission check and graft capability
+    const graftFolios = folios
+      .filter((s) => isFolioAllowed(s, visitor || {}))
       .filter((s) => s.graft && (!s.graft.filter || s.graft.filter(text)))
       .map((s) => ({ ...s.graft, id: s.id }));
 
-    if (graftPlugins.length === 0) {
+    if (graftFolios.length === 0) {
       selection = null;
       return;
     }
@@ -53,7 +53,7 @@
       };
 
       selection = text;
-      activePlugins = graftPlugins;
+      activeFolios = graftFolios;
     } catch (e) {
       selection = null;
     }
@@ -80,21 +80,21 @@
     class="standard-graft-toolbar"
     style="top: {coords.y}px; left: {coords.x}px;"
   >
-    {#each activePlugins as plugin (plugin.id)}
+    {#each activeFolios as folio (folio.id)}
       <button
         class="graft-button"
         onclick={(e) => {
           e.preventDefault();
           e.stopPropagation();
-          plugin.action(selection);
+          folio.action(selection);
           selection = null;
           window.getSelection()?.removeAllRanges();
         }}
       >
-        {#if plugin.icon}
-          <Icon icon={plugin.icon} class="graft-icon" />
+        {#if folio.icon}
+          <Icon icon={folio.icon} class="graft-icon" />
         {/if}
-        <span class="graft-label">{plugin.label}</span>
+        <span class="graft-label">{folio.label}</span>
       </button>
     {/each}
   </div>

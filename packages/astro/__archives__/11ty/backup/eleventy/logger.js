@@ -1,9 +1,9 @@
 /**
  * @component Logger Utility
- * @category 11ty Plugins
+ * @category 11ty Folios
  * @description Centralized logging system for Standard Framework with color
  * support and verbosity control. Provides consistent, branded log messages
- * throughout the plugin with debug-level filtering.
+ * throughout the folio with debug-level filtering.
  *
  * @param {object} options Configuration options
  * @param {boolean} options.verbose Enable verbose logging (default: false)

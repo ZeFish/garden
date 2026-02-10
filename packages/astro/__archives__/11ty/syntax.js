@@ -2,7 +2,7 @@
 
 /**
  * @component friendly-layout-syntax
- * @category 11ty-plugins/content-authoring
+ * @category 11ty-folios/content-authoring
  * @author Francis Fontaine
  * @since 0.11.0
  *
@@ -749,7 +749,7 @@ function evaluateCondition(condition, pageData) {
 }
 
 /**
- * Syntax Plugin Export (default)
+ * Syntax Folio Export (default)
  */
 export default function Syntax(eleventyConfig, site = {}) {
   const processor = new SyntaxProcessor(site);

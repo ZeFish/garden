@@ -598,15 +598,15 @@ export class Note extends StandardModel<NoteData, Root> {
     }
 
     // 1. PRESS THE CONTENT
-    // Load plugins dynamically to avoid virtual module resolution during build config
+    // Load folios dynamically to avoid virtual module resolution during build config
     // @ts-ignore
-    const { modules: plugins } = await import("virtual:stnd/plugins");
+    const { modules: folios } = await import("virtual:stnd/folios");
 
     const { Press } = await import("@stnd/press");
     const press = new Press(content, {
       locale: options.locale || "en",
       sanitize: true, // User-generated content — must sanitize
-      plugins: plugins,
+      folios: folios,
     });
 
     // Render HTML (Action)
@@ -654,7 +654,7 @@ export class Note extends StandardModel<NoteData, Root> {
               }
             : undefined,
       },
-      plugins: {
+      folios: {
         scripts: frontmatterTyped.scripts || [],
         styles: frontmatterTyped.styles || [],
       },

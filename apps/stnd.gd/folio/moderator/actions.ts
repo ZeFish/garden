@@ -1,5 +1,5 @@
 /**
- * Moderator Plugin Actions
+ * Moderator Folio Actions
  */
 import { defineAction } from "astro:actions";
 

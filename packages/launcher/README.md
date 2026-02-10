@@ -9,7 +9,7 @@ The Universal Command Palette engine for the Standard Garden OS.
 The Launcher follows a **Reactive Core** pattern:
 - **Engine (`launcher.ts`)**: Manages state (registry, palette, views), search logic, and public API.
 - **UI (`Launcher.svelte`)**: A "dumb" view component that subscribes to the engine state and renders the appropriate interface.
-- **Plugins**: Extend the launcher by registering commands and views via `virtual:standard/components`.
+- **Folios**: Extend the launcher by registering commands and views via `virtual:standard/components`.
 
 ## Usage
 

@@ -1,5 +1,5 @@
 /**
- * Standard Framework OpenRouter AI Plugin for Astro
+ * Standard Framework OpenRouter AI Folio for Astro
  *
  * @component OpenRouter AI Integration
  * @category Astro Integrations

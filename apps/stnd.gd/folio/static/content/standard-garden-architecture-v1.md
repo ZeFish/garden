@@ -105,5 +105,5 @@ Stores **ONLY** explicit Wiki Links found during ingestion.
 
 1.  **Database Migration:** Add `edges` table and `content_score` column.
 2.  **Ingestion Worker:** Build the "Title Inference" and "Drop Handler".
-3.  **Markdown Parser:** Implement `markdown-it` plugin for Silent Resolution of `[[...]]`.
+3.  **Markdown Parser:** Implement `markdown-it` folio for Silent Resolution of `[[...]]`.
 4.  **Vector Pipeline:** Connect `workers-ai` to generate embeddings on save.

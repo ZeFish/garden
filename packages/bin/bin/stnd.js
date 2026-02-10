@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-import { createPlugin } from '../src/commands/create-folio.js';
+import { createFolio } from '../src/commands/create-folio.js';
 import { createGarden } from '../src/commands/create-garden.js';
 
 // process.argv looks like: [node_path, bin_path, command, ...args]
@@ -8,9 +8,9 @@ const [, , command, ...args] = process.argv;
 
 async function main() {
   switch (command) {
-    case 'plugin':
+    case 'folio':
     case 'create': // Alias: stnd create <name>
-      await createPlugin(args);
+      await createFolio(args);
       break;
 
     case 'build':
@@ -24,7 +24,7 @@ async function main() {
 🌿 Standard Garden CLI
 ----------------------
 Usage:
-  stnd plugin <name>   Create a new vertical slice
+  stnd folio <name>   Create a new vertical slice
       `);
       break;
 

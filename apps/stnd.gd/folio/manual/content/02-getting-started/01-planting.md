@@ -73,6 +73,6 @@ Available themes:
 ## What's Next?
 
 - Learn about [Command Protocols](/manual/03-protocols/01-commands)
-- Explore [The Obsidian Plugin](/manual/02-getting-started/02-obsidian)
+- Explore [The Obsidian Folio](/manual/02-getting-started/02-obsidian)
 - Read the [API Documentation](/manual/04-api-reference/01-api)
 - View the [Frontmatter Schema Reference](/docs/frontmatter-schema)

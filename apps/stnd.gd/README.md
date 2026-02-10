@@ -45,8 +45,8 @@ import {
 - Automatic graph generation
 - Mycelium network for related notes
 
-### Plugin Architecture
-- Modular, auto-discovering plugins
+### Folio Architecture
+- Modular, auto-discovering folios
 - Routes, styles, fonts, scripts all in one place
 - True feature isolation
 
@@ -94,10 +94,10 @@ We use **physical metaphors** instead of abstract programmer naming:
 | **`src/garden/`** | The Domain | Business logic, entities | Standard utils (slugify, excerpt) |
 | **`src/shed/`** | The Tools | Shared utilities | Standard logger, i18n |
 | **`src/press/`** | The Printer | Typography engine | Standard typography, backlinks |
-| **`src/atelier/`** | The Workshop | Editor tools | Standard markdown plugins |
+| **`src/atelier/`** | The Workshop | Editor tools | Standard markdown folios |
 | **`src/layouts/`** | The Terrain | UI system | Standard components, layouts |
 | **`src/compass/`** | Navigation | Command palette | Standard utilities |
-| **`plugins/`** | Growth | Plugins | Standard plugin architecture |
+| **`folios/`** | Growth | Folios | Standard folio architecture |
 
 ---
 
@@ -148,7 +148,7 @@ npm run test
 
 ```typescript
 // Standard's typography engine runs automatically
-// on all rendered content via rehype plugins
+// on all rendered content via rehype folios
 
 // Transforms:
 "Hello" → "Hello"    // Smart quotes (locale-aware)
@@ -171,7 +171,7 @@ export default defineConfig({
         enableWidowPrevention: true,
         defaultLocale: 'en'
       },
-      pluginFolder: 'plugins'
+      folioFolder: 'folios'
     })
   ]
 })
@@ -216,12 +216,12 @@ const date = formatDate(created, 'dot')        // "25.01.08"
 const images = extractImageUrls(content)       // ["img1.jpg", "img2.png"]
 ```
 
-### 4. **Standard Plugins**
+### 4. **Standard Folios**
 
-Standard Garden uses Standard's plugin architecture for modular features:
+Standard Garden uses Standard's folio architecture for modular features:
 
 ```typescript
-// plugins/editor/editor.folio.ts
+// folios/editor/editor.folio.ts
 export default {
   id: "editor",
   roots: {
@@ -263,7 +263,7 @@ All built on Standard's CSS variables:
 
 ## 🛠️ Standard Framework Integration
 
-### Remark/Rehype Plugins Used
+### Remark/Rehype Folios Used
 
 ```javascript
 // Automatically configured by Standard integration
@@ -399,9 +399,9 @@ npm run test:ui
 
 **Alternative considered**: Building our own → Rejected (reinventing the wheel)
 
-### 2. **Plugin Architecture**
+### 2. **Folio Architecture**
 
-**Why**: Standard's plugin system allows true modular features. Each plugin is:
+**Why**: Standard's folio system allows true modular features. Each folio is:
 - Self-contained (routes, styles, fonts, scripts)
 - Auto-discovered (no manual config)
 - Removable without breaking others

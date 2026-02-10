@@ -1,5 +1,5 @@
 /**
- * Typography Plugin: Smart Quotes
+ * Typography Folio: Smart Quotes
  * 
  * Replaces straight quotes with proper curly quotes based on context and locale.
  * 
@@ -16,7 +16,7 @@
  * - French: «text» and 'text'
  * - German: „text" and ‚text'
  * 
- * @plugin typography-quotes
+ * @folio typography-quotes
  * @stage post
  */
 

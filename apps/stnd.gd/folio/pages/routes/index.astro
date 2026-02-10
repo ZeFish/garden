@@ -1,6 +1,6 @@
 ---
 export const prerender = false;
-import Base from "../../spine/layouts/Base.astro";
+import Base from "../../base/layouts/Base.astro";
 
 import Visitor from "folio/base/models/Visitor";
 import Author from "folio/base/models/Author";
@@ -42,7 +42,7 @@ const titleOverride = "Standard Garden - Thoughts safe space";
         <a class="btn ghost small mr-half" href="#garden-writer">Write</a>
         <button class="ghost small mr-half" data-launcher-toggle>Search</button>
         <!--a class="btn ghost small mr-half" id="upload-btn">Upload</a-->
-        <!-- Upload handled via GlobalDropZone (plugin: upload-system) -->
+        <!-- Upload handled via GlobalDropZone (folio: upload-system) -->
         <!--a class="btn ghost small mr-half" href="/pricing" data-astro-prefetch
           >Pricing</a
         -->

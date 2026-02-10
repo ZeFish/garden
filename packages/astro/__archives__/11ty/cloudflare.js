@@ -66,7 +66,7 @@ export default function Cloudflare(eleventyConfig, site = {}) {
 	}
 	// Internal guard
 	if (!config.functions.enabled && !config.images.enabled) {
-		logger.warn("Cloudflare plugin disabled (no features enabled)");
+		logger.warn("Cloudflare folio disabled (no features enabled)");
 		return;
 	}
 

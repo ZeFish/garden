@@ -1,17 +1,17 @@
 /**
- * Typography Plugin: Obsidian Comments
+ * Typography Folio: Obsidian Comments
  * 
  * Removes Obsidian-style %% comments from markdown content.
  * 
  * **Why this matters**: Obsidian users use %%...%% for inline comments and notes
- * that should not appear in published content. This plugin strips them cleanly
+ * that should not appear in published content. This folio strips them cleanly
  * before rendering, maintaining the flow of published text.
  * 
  * **Example**:
  * Input:  "This is public %%this is private%% text"
  * Output: "This is public  text"
  * 
- * @plugin typography-obsidian-comments
+ * @folio typography-obsidian-comments
  * @stage pre
  */
 
@@ -33,7 +33,7 @@ export const transform = (text) => {
 };
 
 /**
- * Plugin metadata
+ * Folio metadata
  */
 export const metadata = {
   name: 'Obsidian Comments',

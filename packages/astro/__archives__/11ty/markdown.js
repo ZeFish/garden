@@ -1,5 +1,5 @@
-import { InputPathToUrlTransformPlugin } from "@11ty/eleventy";
-import syntaxHighlight from "@11ty/eleventy-plugin-syntaxhighlight";
+import { InputPathToUrlTransformFolio } from "@11ty/eleventy";
+import syntaxHighlight from "@11ty/eleventy-folio-syntaxhighlight";
 import markdownIt from "markdown-it";
 import markdown_it_obsidian_callouts from "markdown-it-obsidian-callouts";
 import markdownItFootnote from "markdown-it-footnote";
@@ -7,7 +7,7 @@ import { JSDOM } from "jsdom";
 import Logger from "../../core/logger";
 
 /**
- * Tag Wrapper Plugin for markdown-it
+ * Tag Wrapper Folio for markdown-it
  *
  * @group markdown-enhancement
  * @author Francis Fontaine
@@ -19,7 +19,7 @@ import Logger from "../../core/logger";
  * Tags aren't just metadata—they're how humans naturally categorize and
  * connect ideas across the noise of information overload.
  *
- * This plugin brings that same organizational power to your markdown content.
+ * This folio brings that same organizational power to your markdown content.
  * It scans text for hashtag patterns (#tag, #design-systems, #typography-2024)
  * and wraps them in semantic spans, making them styleable, clickable, or
  * filterable. Unlike regex-based approaches that break inside code blocks,
@@ -85,7 +85,7 @@ import Logger from "../../core/logger";
  * @param {Object} md - markdown-it instance
  * @returns {void} Modifies markdown-it instance with inline rule
  */
-function tagWrapperPlugin(md) {
+function tagWrapperFolio(md) {
   // Regular expression to match hashtags
   // Matches: #word, #word-with-dashes, #word_with_underscores, #word123
   // Does NOT match: # alone, #123 (must start with letter)
@@ -190,9 +190,9 @@ function tagWrapperPlugin(md) {
 }
 
 /**
- * @component Markdown Plugin with Fine-Art Typography
- * @category 11ty Plugins
- * @description Configures markdown-it parser with plugins for syntax highlighting,
+ * @component Markdown Folio with Fine-Art Typography
+ * @category 11ty Folios
+ * @description Configures markdown-it parser with folios for syntax highlighting,
  * callout blocks, footnotes, and classical typography enhancements applied at build time.
  *
  * Typography features (build-time):
@@ -244,10 +244,10 @@ export default function (eleventyConfig, site = {}) {
   })
     .use(markdown_it_obsidian_callouts)
     .use(markdownItFootnote)
-    .use(tagWrapperPlugin);
+    .use(tagWrapperFolio);
 
   /* not used, here for the future */
-  function codeBlockPlugin(md) {
+  function codeBlockFolio(md) {
     const defaultFence = md.renderer.rules.fence;
     md.renderer.rules.fence = (tokens, idx, options, env, self) => {
       const token = tokens[idx];
@@ -967,8 +967,8 @@ export default function (eleventyConfig, site = {}) {
     return html;
   };
 
-  eleventyConfig.addPlugin(InputPathToUrlTransformPlugin);
-  eleventyConfig.addPlugin(syntaxHighlight);
+  eleventyConfig.addFolio(InputPathToUrlTransformFolio);
+  eleventyConfig.addFolio(syntaxHighlight);
   eleventyConfig.setLibrary("md", mdParser);
 
   eleventyConfig.addFilter("typography", function (content, locale) {

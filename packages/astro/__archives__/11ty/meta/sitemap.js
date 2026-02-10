@@ -3,8 +3,8 @@
 /**
  * Sitemap XML Generator
  *
- * @component Standard Framework Sitemap Plugin
- * @category 11ty Plugins
+ * @component Standard Framework Sitemap Folio
+ * @category 11ty Folios
  */
 
 import Logger from "../../core/logger";

@@ -1,5 +1,5 @@
 /**
- * Typography Plugin: Fractions
+ * Typography Folio: Fractions
  * 
  * Replaces ASCII fractions with proper Unicode fraction characters.
  * 
@@ -15,7 +15,7 @@
  * tokens (surrounded by whitespace or punctuation) to avoid false positives
  * like dates (1/2/2024) or file paths.
  * 
- * @plugin typography-fractions
+ * @folio typography-fractions
  * @stage post
  */
 

@@ -1,5 +1,5 @@
 export default {
-  id: "design",
+  id: "styles",
   dependencies: ["@stnd/folio/design"],
   styles: ["./styles.scss"],
 };

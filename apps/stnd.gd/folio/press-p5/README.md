@@ -1,4 +1,4 @@
-# Creative p5.js Plugin
+# Creative p5.js Folio
 
 Enables interactive creative coding sketches using [p5.js](https://p5js.org/) in Standard Garden notes.
 
@@ -8,13 +8,13 @@ Transforms p5.js code blocks into live, interactive canvas sketches. Turn static
 
 ## 📦 Files
 
-- `index.js` - Plugin configuration and detection logic
-- `/apps/web/public/plugins/p5-init.js` - Client-side initialization script  
-- `/apps/web/public/plugins/p5.css` - Styling for sketch containers
+- `index.js` - Folio configuration and detection logic
+- `/apps/web/public/folios/p5-init.js` - Client-side initialization script  
+- `/apps/web/public/folios/p5.css` - Styling for sketch containers
 
 ## 🔍 Detection Strategy
 
-The plugin activates when ANY of these conditions are met:
+The folio activates when ANY of these conditions are met:
 
 ### 1. Frontmatter Declaration
 ```markdown
@@ -46,7 +46,7 @@ function draw() {
 ````
 
 ### 3. Auto-Detection
-If your note contains both `setup()` and `draw()` functions, the plugin may auto-detect (conservative to avoid false positives).
+If your note contains both `setup()` and `draw()` functions, the folio may auto-detect (conservative to avoid false positives).
 
 ## 💡 Usage Examples
 
@@ -192,7 +192,7 @@ Override styles by targeting:
 
 ## 🔒 Security Considerations
 
-**Code Execution**: This plugin intentionally executes user-provided JavaScript code to enable p5.js sketches. Security is ensured through:
+**Code Execution**: This folio intentionally executes user-provided JavaScript code to enable p5.js sketches. Security is ensured through:
 
 - **Author Authentication**: Code originates from authenticated note authors, not external/untrusted sources
 - **Client-Side Only**: Code executes in the user's browser, not on the server
@@ -201,15 +201,15 @@ Override styles by targeting:
 - **CSP Ready**: Works with Content Security Policy restrictions to limit network access
 
 **Best Practices**:
-- Only enable this plugin in environments where note authors are trusted
+- Only enable this folio in environments where note authors are trusted
 - Configure CSP headers to restrict what sketch code can access
-- Anonymous/untrusted users should not have write access to notes with this plugin enabled
+- Anonymous/untrusted users should not have write access to notes with this folio enabled
 
 **Not Sanitized**: Code is not sanitized or sandboxed beyond p5.js instance isolation, as this would break legitimate p5.js functionality. The security model relies on authenticating and trusting note authors.
 
 ## 🔧 Configuration
 
-Plugin exports a `config` object (currently for documentation/future use):
+Folio exports a `config` object (currently for documentation/future use):
 
 ```javascript
 export const config = {
@@ -222,7 +222,7 @@ export const config = {
 };
 ```
 
-## 📋 Plugin Metadata
+## 📋 Folio Metadata
 
 ```javascript
 {
@@ -268,7 +268,7 @@ See `/apps/web/content/examples/p5-example.md` for a complete working example.
 
 ### How It Works
 
-1. **Detection**: Plugin checks frontmatter and content for p5.js indicators
+1. **Detection**: Folio checks frontmatter and content for p5.js indicators
 2. **Script Injection**: If detected, adds p5.js CDN and initialization script to page
 3. **Style Loading**: Injects p5.css for container styling
 4. **Initialization**: On DOM ready, p5-init.js:
@@ -311,7 +311,7 @@ Gets transformed to:
 
 ## 🎓 For Educators
 
-This plugin makes Standard Garden perfect for:
+This folio makes Standard Garden perfect for:
 - Creative coding courses
 - Interactive tutorials
 - Generative art portfolios
@@ -323,5 +323,5 @@ Students can share sketches with a single URL. No sign-up required. Beautiful re
 ---
 
 **Last Updated**: 2026-01-01  
-**Plugin Version**: 1.0.0  
+**Folio Version**: 1.0.0  
 **p5.js Version**: 1.7.0

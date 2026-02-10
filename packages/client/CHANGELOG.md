@@ -4,7 +4,7 @@
 
 ### Minor Changes
 
-- Plugin Load order
+- Folio Load order
 
 ### Patch Changes
 
@@ -16,7 +16,7 @@
 
 ### Minor Changes
 
-- Plugin order
+- Folio order
 
 ### Patch Changes
 

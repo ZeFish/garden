@@ -3,7 +3,7 @@ import Garden from "../Garden";
 import { Note, NoteRepo } from "../Note";
 
 // Mock virtual module
-vi.mock("virtual:stnd/plugins", () => {
+vi.mock("virtual:stnd/folios", () => {
   return {
     modules: [],
   };

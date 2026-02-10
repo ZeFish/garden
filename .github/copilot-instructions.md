@@ -35,7 +35,7 @@ import Author from '@folio/spine/models/Author';
 import { visitorStore } from '@folio/spine/models/Visitor';
 
 // Spine layouts and utilities
-import Base from '@folio/spine/layouts/Base.astro';
+import Base from '@folio/base/layouts/Base.astro';
 import { getCurrentSlug } from '@folio/spine/client/urls';
 
 // Framework packages

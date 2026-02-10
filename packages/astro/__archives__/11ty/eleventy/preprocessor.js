@@ -1,20 +1,20 @@
 /**
- * Markdown Preprocessor Plugin - Content Pipeline Orchestrator
+ * Markdown Preprocessor Folio - Content Pipeline Orchestrator
  *
- * @group 11ty-plugins
+ * @group 11ty-folios
  * @author Francis Fontaine
  * @since 0.1.0
  *
  * When Donald Knuth wrote about "literate programming" in 1984, he proposed
  * something radical: that code should read like prose, woven together with human
- * explanation. This plugin embraces that philosophy for your markdown content.
+ * explanation. This folio embraces that philosophy for your markdown content.
  *
  * Before your markdown reaches the renderer, it passes through a series of
  * transformations. Think of it like an editor's desk—each pass removes clutter,
  * adds emphasis, normalizes format quirks. The preprocessor runs these passes
  * automatically, turning raw markdown into polished content.
  *
- * The plugin works as a content pipeline: comments are stripped (keeping only
+ * The folio works as a content pipeline: comments are stripped (keeping only
  * your public words), semantic highlights are transformed into HTML markup,
  * fragile code blocks are protected, and temporal metadata is converted to
  * proper Date objects. It's invisible work—the reader never sees it, but
@@ -24,13 +24,13 @@
  *
  * - [ ] Add syntax for inline code escaping
  * - [ ] Support conditional preprocessing based on content type
- * - [ ] Add plugin-level performance metrics
+ * - [ ] Add folio-level performance metrics
  * - [ ] Create preprocessor chaining for complex pipelines
  *
  * ### Related
  *
  * @see {function} addPreprocessor - 11ty's preprocessor registration system
- * @see {file} markdown-preprocessor-plugin.md - Generated documentation
+ * @see {file} markdown-preprocessor-folio.md - Generated documentation
  *
  * @link https://en.wikipedia.org/wiki/Literate_programming Knuth's Literate Programming
  */
@@ -178,7 +178,7 @@ export default function (eleventyConfig, site = {}) {
    * This preprocessor protects fragile code blocks by removing their markdown
    * code fence markers (the backticks), rendering them as raw text. This prevents
    * accidental transformations. The language is configured per-document via front
-   * matter (`escapeCodeBlocks: ["html", "xml"]`), or globally when the plugin loads.
+   * matter (`escapeCodeBlocks: ["html", "xml"]`), or globally when the folio loads.
    * Document settings take precedence—you can override global behavior on a
    * per-file basis for maximum control.
    *

@@ -1,7 +1,7 @@
 /**
- * Robots.txt core plugin
+ * Robots.txt core folio
  *
- * Exposes the /robots.txt route via the Standard plugin system.
+ * Exposes the /robots.txt route via the Standard folio system.
  */
 export default {
   id: "stnd-robots",

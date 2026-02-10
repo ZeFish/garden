@@ -1,5 +1,5 @@
 /**
- * Core Lab plugin
+ * Core Lab folio
  * Injects the StandardLab bundle for design token inspection and debugging.
  */
 export default {

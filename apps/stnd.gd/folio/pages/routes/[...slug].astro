@@ -14,7 +14,7 @@ import Forest from "@folio/base/layouts/Forest.content.astro";
 import ForestMetadata from "@folio/base/layouts/Forest.metadata.astro";
 import ForestBacklinks from "@folio/base/layouts/Forest.backlinks.astro";
 import ForestRelated from "@folio/base/layouts/Forest.related.astro";
-import Base from "../../spine/layouts/Base.astro";
+import Base from "../../base/layouts/Base.astro";
 import Log from "@stnd/log";
 import type { Note as NoteType } from "folio/base/models/Note";
 
@@ -73,7 +73,7 @@ if (
 // Ensure we have head extras even for database notes
 let headExtras = "";
 if (note) {
-  // For database notes, we need to run render() to get plugin head extensions
+  // For database notes, we need to run render() to get folio head extensions
   // even if the body is deferred. This ensures scripts load in the <head>.
   const rendered = await note.render({ root });
   headExtras = rendered.head || "";

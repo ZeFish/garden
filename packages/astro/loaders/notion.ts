@@ -2,11 +2,15 @@ import { Client } from "@notionhq/client";
 import { NotionToMarkdown } from "notion-to-md";
 import type { Loader, LoaderContext } from "astro/loaders";
 import { slugify as toSlug } from "@stnd/utils";
+import Log from "@stnd/log";
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import https from "node:https";
 import http from "node:http";
 import crypto from "node:crypto";
+
+const log = Log({ scope: "Notion" });
 
 // --- Helpers ---
 
@@ -191,7 +195,6 @@ async function saveNotionImage(
   prefix: string,
   imagesDir: string,
   publicPath: string,
-  logger: any,
 ) {
   if (imageCache.has(url)) return imageCache.get(url);
 
@@ -212,19 +215,241 @@ async function saveNotionImage(
     // 3. Rename or reuse
     if (fs.existsSync(finalPath)) {
       fs.unlinkSync(destPath); // Remove temp
-      // logger.info(`Image cached: ${finalName}`);
     } else {
       fs.renameSync(destPath, finalPath);
-      logger.info(`Downloaded image: ${finalName}`);
+      log.debug(`Downloaded image: ${finalName}`);
     }
 
     const webPath = path.posix.join(publicPath, finalName);
     imageCache.set(url, webPath);
     return webPath;
   } catch (e: any) {
-    logger.warn(`Failed to download image ${url}: ${e.message}`);
+    log.warn(`Failed to download image ${url}: ${e.message}`);
     return url; // Fallback to remote URL
   }
+}
+
+// --- Notion API Fetcher ---
+
+async function fetchPages(
+  token: string,
+  databaseId: string,
+  filter: any,
+  sorts: any[] | undefined,
+): Promise<any[]> {
+  const pages: any[] = [];
+  let cursor: string | undefined = undefined;
+  let hasMore = true;
+  const formattedId = formatUuid(databaseId);
+
+  // Try SDK first, fall back to native fetch
+  let useNativeFetch = false;
+  let notion: Client | null = null;
+
+  try {
+    notion = new Client({ auth: token });
+    if (!notion.databases || typeof notion.databases.query !== "function") {
+      useNativeFetch = true;
+    }
+  } catch {
+    useNativeFetch = true;
+  }
+
+  while (hasMore) {
+    let response: any = null;
+
+    if (!useNativeFetch && notion) {
+      try {
+        response = await notion.databases.query({
+          database_id: formattedId,
+          start_cursor: cursor,
+          filter,
+          sorts,
+        });
+      } catch (e: any) {
+        log.warn(`SDK query failed, switching to native fetch: ${e.message}`);
+        useNativeFetch = true;
+      }
+    }
+
+    if (!response) {
+      log.debug(`Using native fetch for DB ${formattedId}...`);
+      const fetchResponse = await fetch(
+        `https://api.notion.com/v1/databases/${formattedId}/query`,
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Notion-Version": "2022-06-28",
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            filter,
+            sorts,
+            start_cursor: cursor,
+          }),
+        },
+      );
+
+      if (!fetchResponse.ok) {
+        const errorText = await fetchResponse.text();
+        throw new Error(
+          `Notion API error ${fetchResponse.status}: ${errorText}`,
+        );
+      }
+
+      response = await fetchResponse.json();
+    }
+
+    pages.push(...response.results);
+    hasMore = response.has_more;
+    cursor = response.next_cursor || undefined;
+  }
+
+  return pages;
+}
+
+// --- Process a Single Page ---
+
+async function processPage(
+  page: any,
+  context: any,
+  n2m: NotionToMarkdown,
+  imagesDir: string,
+  webPathPrefix: string,
+): Promise<{ pageId: string; slug: string; updated: boolean }> {
+  const pageId = page.id;
+  const lastEdited = page.last_edited_time;
+
+  // Extract properties
+  const props: Record<string, any> = {};
+  for (const [key, val] of Object.entries(page.properties)) {
+    const extracted = extractPropValue(val);
+    if (extracted !== null) props[key] = extracted;
+  }
+
+  // Title and Slug
+  let title = extractPropValue(
+    Object.values(page.properties).find((p: any) => p.type === "title"),
+  );
+  if (!title) title = "Untitled";
+
+  let slugStr = props["slug"] || props["Slug"] || title;
+  const slug = toSlug(slugStr);
+
+  // Process Metadata Images
+  if (page.cover) {
+    const coverUrl =
+      page.cover.type === "external"
+        ? page.cover.external?.url
+        : page.cover.file?.url;
+    if (coverUrl) {
+      props.coverImage = await saveNotionImage(
+        coverUrl,
+        `${slug}-cover`,
+        imagesDir,
+        webPathPrefix,
+      );
+    }
+  }
+  if (page.icon) {
+    const iconUrl =
+      page.icon.type === "external"
+        ? page.icon.external?.url
+        : page.icon.file?.url;
+    if (iconUrl) {
+      props.iconImage = await saveNotionImage(
+        iconUrl,
+        `${slug}-icon`,
+        imagesDir,
+        webPathPrefix,
+      );
+    }
+  }
+
+  // Process Markdown Body
+  let mdContent = "";
+  try {
+    const mdBlocks = await n2m.pageToMarkdown(pageId);
+    const mdString = n2m.toMarkdownString(mdBlocks);
+    mdContent = mdString.parent || "";
+
+    // Post-process Markdown: Download embedded images
+    const linkRegex = /!\[([^\]]*)\]\(([^)]+)\)/g;
+    const replacements: { original: string; replacement: string }[] = [];
+    let match;
+    while ((match = linkRegex.exec(mdContent)) !== null) {
+      const [fullMatch, alt, url] = match;
+      if (url.includes("notion.so") || url.includes("amazonaws.com")) {
+        const localPath = await saveNotionImage(
+          url,
+          `${slug}-${replacements.length}`,
+          imagesDir,
+          webPathPrefix,
+        );
+        replacements.push({
+          original: fullMatch,
+          replacement: `![${alt}](${localPath})`,
+        });
+      }
+    }
+
+    for (const rep of replacements) {
+      mdContent = mdContent.replace(rep.original, rep.replacement);
+    }
+  } catch (e: any) {
+    log.error(`Markdown error for "${slug}": ${e.message}`);
+  }
+
+  // Normalize date-like properties
+  if (!props.date) {
+    for (const k of Object.keys(props)) {
+      const ln = String(k).toLowerCase();
+      if (
+        ln === "date" ||
+        ln.includes("publish") ||
+        ln.includes("publication") ||
+        (ln.includes("date") && ln !== "date")
+      ) {
+        props.date = props[k];
+        break;
+      }
+    }
+  }
+
+  // Normalize updated/last-edited fields
+  if (!props.updated) {
+    for (const k of Object.keys(props)) {
+      const ln = String(k).toLowerCase();
+      if (
+        ln === "updated" ||
+        ln.includes("updated") ||
+        (ln.includes("last") && ln.includes("edit"))
+      ) {
+        props.updated = props[k];
+        break;
+      }
+    }
+    if (!props.updated && lastEdited) {
+      props.updated = lastEdited;
+    }
+  }
+
+  const data = {
+    ...props,
+    title,
+    id: pageId,
+    permalink: props.permalink || props.Permalink || slug,
+  };
+
+  context.store.set({
+    id: pageId,
+    data,
+    body: mdContent,
+    digest: lastEdited,
+  });
+
+  return { pageId, slug, updated: true };
 }
 
 // --- Loader Implementation ---
@@ -240,24 +465,164 @@ export interface NotionLoaderOptions {
   sorts?: any[];
   /** Where to save downloaded images (relative to public/) */
   assetsDir?: string;
+  /**
+   * Cache TTL in milliseconds. If the last sync was within this window,
+   * skip fetching entirely and use persisted data. Default: 5 minutes.
+   * Set to 0 to always fetch.
+   */
+  cacheTtl?: number;
 }
+
+/** Default cache TTL: 5 minutes */
+const DEFAULT_CACHE_TTL = 5 * 60 * 1000;
 
 export function notionLoader(options: NotionLoaderOptions): Loader {
   return {
     name: "notion-loader",
     load: async (context: any) => {
-      const token = options.token || import.meta.env.NOTION_TOKEN;
+      const token =
+        options.token ||
+        import.meta.env.NOTION_TOKEN ||
+        process.env.NOTION_TOKEN;
       if (!token) {
-        context.logger.error("Missing NOTION_TOKEN in options or environment.");
+        log.error("Missing NOTION_TOKEN in options or environment.");
         return;
       }
 
-      // Setup directories for images
-      // Default: public/assets/notion/<databaseId>
+      const forceSync =
+        process.env.FORCE_NOTION_SYNC === "true" ||
+        import.meta.env.FORCE_NOTION_SYNC === "true";
+
+      const cacheTtl = options.cacheTtl ?? DEFAULT_CACHE_TTL;
+      const dbShortId = options.databaseId.substring(0, 8);
+
+      // --- Resolve lastSync: prefer context.meta, fall back to disk ---
+      let root: string;
+      try {
+        const configRoot = context.config?.root;
+        if (configRoot instanceof URL) {
+          root = fileURLToPath(configRoot);
+        } else if (typeof configRoot === "string") {
+          root = configRoot.startsWith("file://")
+            ? fileURLToPath(configRoot)
+            : configRoot;
+        } else {
+          root = process.cwd();
+        }
+      } catch {
+        root = process.cwd();
+      }
+      const cacheDir = path.resolve(
+        root,
+        "node_modules",
+        ".cache",
+        "stnd-notion",
+      );
+      const syncFilePath = path.resolve(
+        cacheDir,
+        `notion-sync-${options.databaseId}.json`,
+      );
+      log.debug(`[${dbShortId}] Sync file: ${syncFilePath}`);
+
+      let lastSync: string | undefined;
+
+      // Try context.meta first (Astro's built-in persistence)
+      try {
+        lastSync = context.meta?.get("lastSync") ?? undefined;
+      } catch {
+        lastSync = undefined;
+      }
+
+      // Fallback: read from disk if meta didn't have it
+      if (!lastSync) {
+        const fileExists = fs.existsSync(syncFilePath);
+        log.debug(`[${dbShortId}] Disk fallback: exists=${fileExists}`);
+        if (fileExists) {
+          try {
+            const rawText = fs.readFileSync(syncFilePath, "utf-8");
+            log.debug(`[${dbShortId}] Disk file content: ${rawText}`);
+            const raw = JSON.parse(rawText);
+            lastSync = raw.lastSync;
+            log.debug(
+              `[${dbShortId}] Restored lastSync from disk: ${lastSync}`,
+            );
+          } catch (e: any) {
+            log.error(`[${dbShortId}] Disk read/parse failed: ${e.message}`);
+          }
+        }
+      }
+
+      const storeKeys = context.store.keys();
+      const storeHasData = Array.isArray(storeKeys)
+        ? storeKeys.length > 0
+        : false;
+
+      log.debug(
+        `[${dbShortId}] Cache state: lastSync=${lastSync ?? "none"}, storeHasData=${storeHasData}, forceSync=${forceSync}`,
+      );
+
+      // ---------------------------------------------------------------
+      // 1. TTL Gate — skip entirely if synced recently
+      //    Note: Astro may clear the store between runs, so we rely on
+      //    lastSync alone (not storeHasData) to decide whether to skip.
+      // ---------------------------------------------------------------
+      if (lastSync && !forceSync && cacheTtl > 0) {
+        const elapsed = Date.now() - new Date(lastSync).getTime();
+        if (elapsed < cacheTtl) {
+          const ago = Math.round(elapsed / 1000);
+          log.info(
+            `[${dbShortId}] Cache hit — synced ${ago}s ago (TTL ${Math.round(cacheTtl / 1000)}s). Skipping.`,
+          );
+          return;
+        }
+      }
+
+      // ---------------------------------------------------------------
+      // 2. Determine sync mode — incremental vs full
+      // ---------------------------------------------------------------
+      const isIncremental = !!(lastSync && !forceSync);
+
+      let queryFilter = options.filter;
+      if (isIncremental) {
+        const incrementalFilter = {
+          timestamp: "last_edited_time",
+          last_edited_time: { after: lastSync },
+        };
+        queryFilter = options.filter
+          ? { and: [options.filter, incrementalFilter] }
+          : incrementalFilter;
+        log.info(`[${dbShortId}] Incremental sync (changes since ${lastSync})`);
+      } else {
+        log.info(`[${dbShortId}] Full sync${forceSync ? " (forced)" : ""}`);
+      }
+
+      // ---------------------------------------------------------------
+      // 3. Fetch pages from Notion
+      // ---------------------------------------------------------------
+      let pages: any[];
+      try {
+        pages = await fetchPages(
+          token,
+          options.databaseId,
+          queryFilter,
+          options.sorts,
+        );
+      } catch (e: any) {
+        log.error(`[${dbShortId}] Fetch failed — ${e.message}`);
+        if (storeHasData) {
+          log.warn(
+            `[${dbShortId}] Using stale cache (${context.store.keys().length} entries).`,
+          );
+        }
+        return;
+      }
+
+      // ---------------------------------------------------------------
+      // 4. Process pages
+      // ---------------------------------------------------------------
       const assetsRelDir =
         options.assetsDir ||
         `assets/notion/${options.databaseId.substring(0, 6)}`;
-      // We need absolute path for fs operations
       const publicDir = path.resolve("public");
       const imagesDir = path.join(publicDir, assetsRelDir);
       const webPathPrefix = "/" + assetsRelDir.replace(/^\//, "");
@@ -265,228 +630,70 @@ export function notionLoader(options: NotionLoaderOptions): Loader {
       const notion = new Client({ auth: token });
       const n2m = new NotionToMarkdown({ notionClient: notion });
 
-      // 1. Fetch pages
-      const pages = [];
-      let cursor: string | undefined = undefined;
-      let hasMore = true;
+      let updated = 0;
+      let skipped = 0;
 
-      context.logger.info(`Notion: Fetching from DB ${options.databaseId}...`);
-
-      while (hasMore) {
-        let response;
-
-        // Try standard method first
-        if (notion.databases && typeof notion.databases.query === "function") {
-          try {
-            const formattedId = formatUuid(options.databaseId);
-            response = (await notion.databases.query({
-              database_id: formattedId,
-              start_cursor: cursor,
-              filter: options.filter,
-              sorts: options.sorts,
-            })) as any;
-          } catch (e: any) {
-            context.logger.warn(
-              `Standard Notion query failed, trying fetch fallback: ${e.message}`,
-            );
-            // Don't throw, let it fall through to fetch fallback
-          }
-        }
-
-        if (!response) {
-          // NUCLEAR OPTION: Direct native fetch
-          // Because the SDK is acting weird in the bundle
-          const dbId = formatUuid(options.databaseId);
-          context.logger.info(
-            `Notion: Using native fetch fallback for DB ${dbId}...`,
-          );
-
-          try {
-            const fetchResponse = await fetch(
-              `https://api.notion.com/v1/databases/${dbId}/query`,
-              {
-                method: "POST",
-                headers: {
-                  Authorization: `Bearer ${token}`,
-                  "Notion-Version": "2022-06-28",
-                  "Content-Type": "application/json",
-                },
-                body: JSON.stringify({
-                  filter: options.filter,
-                  sorts: options.sorts,
-                  start_cursor: cursor,
-                }),
-              },
-            );
-
-            if (!fetchResponse.ok) {
-              const errorText = await fetchResponse.text();
-              throw new Error(
-                `Notion API error ${fetchResponse.status}: ${errorText}`,
-              );
-            }
-
-            response = await fetchResponse.json();
-          } catch (e: any) {
-            context.logger.error(`Notion fallback fetch failed: ${e.message}`);
-            throw e;
-          }
-        }
-
-        pages.push(...response.results);
-        hasMore = response.has_more;
-        cursor = response.next_cursor || undefined;
-      }
-
-      context.logger.info(`Notion: Found ${pages.length} pages.`);
-
-      // 2. Process
       for (const page of pages) {
         if (!("properties" in page)) continue;
+
         const pageId = page.id;
         const lastEdited = page.last_edited_time;
 
-        // Helper to get raw notion props extracted
-        const props: Record<string, any> = {};
-        for (const [key, val] of Object.entries(page.properties)) {
-          const extracted = extractPropValue(val);
-          if (extracted !== null) props[key] = extracted;
-        }
-
-        // Title and Slug
-        let title = extractPropValue(
-          Object.values(page.properties).find((p: any) => p.type === "title"),
-        );
-        if (!title) title = "Untitled";
-
-        // Slug strategy
-        let slugStr = props["slug"] || props["Slug"] || title;
-        const slug = toSlug(slugStr);
-
-        // Check cache digest
+        // Digest check — skip if unchanged even within fetched results
         const existing = context.store.get(pageId);
         if (existing && existing.digest === lastEdited) {
-          continue; // Skip processing
+          skipped++;
+          continue;
         }
 
-        // Process Metadata Images
-        if (page.cover) {
-          const coverUrl =
-            page.cover.type === "external"
-              ? page.cover.external?.url
-              : page.cover.file?.url;
-          if (coverUrl) {
-            props.coverImage = await saveNotionImage(
-              coverUrl,
-              `${slug}-cover`,
-              imagesDir,
-              webPathPrefix,
-              context.logger,
-            );
+        await processPage(page, context, n2m, imagesDir, webPathPrefix);
+        updated++;
+      }
+
+      // ---------------------------------------------------------------
+      // 5. Full sync: clean up deleted pages
+      // ---------------------------------------------------------------
+      if (!isIncremental && pages.length > 0) {
+        const fetchedIds = new Set(pages.map((p: any) => p.id));
+        let deleted = 0;
+        for (const key of context.store.keys()) {
+          if (!fetchedIds.has(key)) {
+            context.store.delete(key);
+            deleted++;
           }
         }
-        if (page.icon) {
-          const iconUrl =
-            page.icon.type === "external"
-              ? page.icon.external?.url
-              : page.icon.file?.url;
-          if (iconUrl) {
-            props.iconImage = await saveNotionImage(
-              iconUrl,
-              `${slug}-icon`,
-              imagesDir,
-              webPathPrefix,
-              context.logger,
-            );
-          }
-        }
-
-        // Process Markdown Body
-        let mdContent = "";
-        try {
-          const mdBlocks = await n2m.pageToMarkdown(pageId);
-          const mdString = n2m.toMarkdownString(mdBlocks);
-          mdContent = mdString.parent || "";
-
-          // Post-process Markdown: Download embedded images
-          const linkRegex = /!\[([^\]]*)\]\(([^)]+)\)/g;
-          const replacements: { original: string; replacement: string }[] = [];
-          let match;
-          while ((match = linkRegex.exec(mdContent)) !== null) {
-            const [fullMatch, alt, url] = match;
-            if (url.includes("notion.so") || url.includes("amazonaws.com")) {
-              const localPath = await saveNotionImage(
-                url,
-                `${slug}-${replacements.length}`,
-                imagesDir,
-                webPathPrefix,
-                context.logger,
-              );
-              replacements.push({
-                original: fullMatch,
-                replacement: `![${alt}](${localPath})`,
-              });
-            }
-          }
-
-          for (const rep of replacements) {
-            mdContent = mdContent.replace(rep.original, rep.replacement);
-          }
-        } catch (e: any) {
-          context.logger.error(
-            `Error processing markdown for ${slug}: ${e.message}`,
+        if (deleted > 0) {
+          log.info(
+            `[${dbShortId}] Removed ${deleted} deleted page(s) from cache.`,
           );
         }
-
-        // Normalize date-like properties (e.g. 'Date', 'Published', 'Publié le') to canonical `date` key
-        if (!props.date) {
-          for (const k of Object.keys(props)) {
-            const ln = String(k).toLowerCase();
-            if (
-              ln === "date" ||
-              ln.includes("publish") ||
-              ln.includes("publication") ||
-              (ln.includes("date") && ln !== "date")
-            ) {
-              props.date = props[k];
-              break;
-            }
-          }
-        }
-
-        // Normalize `updated`/last-edited fields to canonical `updated` key.
-        if (!props.updated) {
-          for (const k of Object.keys(props)) {
-            const ln = String(k).toLowerCase();
-            if (
-              ln === "updated" ||
-              ln.includes("updated") ||
-              (ln.includes("last") && ln.includes("edit"))
-            ) {
-              props.updated = props[k];
-              break;
-            }
-          }
-          // Fallback to page last edited timestamp
-          if (!props.updated && lastEdited) {
-            props.updated = lastEdited;
-          }
-        }
-
-        const data = {
-          ...props,
-          title,
-          id: pageId,
-          permalink: props.permalink || props.Permalink || slug,
-        };
-
-        context.store.set({
-          id: pageId,
-          data,
-          body: mdContent,
-          digest: lastEdited,
-        });
       }
+
+      // ---------------------------------------------------------------
+      // 6. Persist sync timestamp
+      // ---------------------------------------------------------------
+      const nowIso = new Date().toISOString();
+      try {
+        context.meta.set("lastSync", nowIso);
+      } catch (e: any) {
+        log.debug(`[${dbShortId}] context.meta.set failed: ${e.message}`);
+      }
+      // Always persist to disk as fallback
+      try {
+        ensureDir(cacheDir);
+        fs.writeFileSync(
+          syncFilePath,
+          JSON.stringify({ lastSync: nowIso }),
+          "utf-8",
+        );
+      } catch (e: any) {
+        log.debug(`[${dbShortId}] Disk sync file write failed: ${e.message}`);
+      }
+
+      const total = context.store.keys().length;
+      log.success(
+        `[${dbShortId}] ✓ ${updated} updated, ${skipped} unchanged, ${total} total.`,
+      );
     },
   };
 }

@@ -4,7 +4,7 @@
 
 A **Folio** is a vertical slice — a self-contained feature unit. Instead of scattering logic across 5 different folders (components, logic, styles, api), a Folio consolidates a feature into a **single folder** that contains all related files and a `.folio.js` manifest that expresses itself across all layers of the application.
 
-The name comes from typography and bookbinding: a **folio** is a section of a bound publication — a gathering of pages that form a self-contained unit of the whole book. Remove one, and the binding falls apart. These are not optional plugins. They ARE the application.
+The name comes from typography and bookbinding: a **folio** is a section of a bound publication — a gathering of pages that form a self-contained unit of the whole book. Remove one, and the binding falls apart. These are not optional folios. They ARE the application.
 
 ## 📍 Where do they live?
 
@@ -140,14 +140,14 @@ The configuration in `astro.config.mjs` points to the `folio` folder:
 
 ```javascript
 standard({
-  pluginFolder: 'folio', // Discover all folios (this is the default)
+  folioFolder: 'folio', // Discover all folios (this is the default)
 })
 ```
 
-Your folios are then available via the `virtual:standard/plugins` module:
+Your folios are then available via the `virtual:standard/folios` module:
 
 ```javascript
-import { modules as plugins } from 'virtual:standard/plugins';
+import { modules as folios } from 'virtual:standard/folios';
 ```
 
 Just create the folder and manifest, and it lives.
@@ -198,7 +198,7 @@ The application-specific hooks (Launcher, Atelier, Press, Graft) are **Standard 
 
 The framework itself (`@stnd/astro`) provides:
 - Folio discovery via glob patterns (configured in `astro.config.mjs`)
-- Virtual module generation (`virtual:standard/plugins`)
+- Virtual module generation (`virtual:standard/folios`)
 - The `@folio` import alias (auto-registered)
 - Middleware chaining from folio manifests
 

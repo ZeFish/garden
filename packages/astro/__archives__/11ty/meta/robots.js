@@ -3,8 +3,8 @@
 /**
  * Robots.txt Generator
  *
- * @component Standard Framework Robots Plugin
- * @category 11ty Plugins
+ * @component Standard Framework Robots Folio
+ * @category 11ty Folios
  */
 
 import Logger from "../../core/logger";

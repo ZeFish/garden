@@ -5,31 +5,31 @@
  */
 export interface StandardConfig {
   /**
-   * Custom base folder for plugin discovery.
+   * Custom base folder for folio discovery.
    * 
-   * @example 'src/features' - Will scan src/features/** for plugins
-   * @example 'lib/extensions' - Will scan lib/extensions/** for plugins
+   * @example 'src/features' - Will scan src/features/** for folios
+   * @example 'lib/extensions' - Will scan lib/extensions/** for folios
    * 
    * If not provided, defaults to scanning both:
    * - src/spores/** (legacy)
-   * - src/plugins/**
+   * - src/folios/**
    * 
-   * Note: If pluginPatterns is provided, it takes precedence over pluginFolder.
+   * Note: If folioPatterns is provided, it takes precedence over folioFolder.
    */
-  pluginFolder?: string;
+  folioFolder?: string;
 
   /**
-   * Full control over plugin discovery patterns using glob syntax.
+   * Full control over folio discovery patterns using glob syntax.
    * 
    * @example ['src/features/**\/*.feature.{ts,js}', 'src/extensions/**\/*.ext.{ts,js}']
    * 
-   * If provided, this takes precedence over pluginFolder.
+   * If provided, this takes precedence over folioFolder.
    * 
    * Default patterns:
    * - 'src/spores/**\/!(_)*.spore.{ts,js}' (legacy)
-   * - 'src/plugins/**\/!(_)*.plugin.{ts,js}'
+   * - 'src/folios/**\/!(_)*.folio.{ts,js}'
    */
-  pluginPatterns?: string[];
+  folioPatterns?: string[];
 
   /**
    * Enable verbose logging during build
@@ -43,18 +43,18 @@ export interface StandardConfig {
 }
 
 /**
- * Generic Plugin Interface for Standard Framework
+ * Generic Folio Interface for Standard Framework
  * 
- * This interface defines the base structure for plugins in the Standard framework.
+ * This interface defines the base structure for folios in the Standard framework.
  * The framework itself is agnostic to specific hook types - those are defined by
  * the consuming application (e.g., apps/web).
  * 
- * A plugin can define:
+ * A folio can define:
  * 1. Build-time infrastructure (roots) - processed during build
  * 2. Runtime hooks (any additional properties) - passed to the client
  */
-export interface Plugin {
-  /** Unique identifier (slug) for the plugin. e.g. "gallery-core" */
+export interface Folio {
+  /** Unique identifier (slug) for the folio. e.g. "gallery-core" */
   id: string;
   
   /** Human readable name. e.g. "Standard Gallery" */
@@ -65,13 +65,13 @@ export interface Plugin {
    * Processed by Astro at Build Time
    * 
    * These are framework-level capabilities that are handled during the build process.
-   * They allow plugins to inject routes, styles, scripts, and fonts into the application.
+   * They allow folios to inject routes, styles, scripts, and fonts into the application.
    */
   roots?: {
     /** API Routes to inject */
     routes?: Array<{
       path: string;       // e.g. "/api/upload"
-      entrypoint: string; // e.g. "./api/upload.ts" (Relative to plugin file)
+      entrypoint: string; // e.g. "./api/upload.ts" (Relative to folio file)
     }>;
     
     /** Global Styles to inject (SSR) */
@@ -91,7 +91,7 @@ export interface Plugin {
       /** 
        * Source of the font.
        * - "google": Google Fonts (auto-download or CDN)
-       * - "local": Local files in the plugin directory
+       * - "local": Local files in the folio directory
        * - "package": NPM package (e.g. @fontsource/inter)
        */
       source: "local" | "package" | "google";
@@ -132,6 +132,6 @@ export interface Plugin {
 
 /**
  * Legacy alias for backward compatibility within Standard package
- * @deprecated Use Plugin instead
+ * @deprecated Use Folio instead
  */
-export type Spore = Plugin;
+export type Spore = Folio;

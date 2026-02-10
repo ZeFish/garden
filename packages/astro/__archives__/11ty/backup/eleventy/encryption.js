@@ -6,8 +6,8 @@ import { readFile } from "fs/promises";
 import Logger from "./logger.js";
 
 /**
- * @component Content Encryption Plugin
- * @category 11ty Plugins
+ * @component Content Encryption Folio
+ * @category 11ty Folios
  * @description Encrypts sensitive page content with password protection.
  * Uses SHA256-based XOR encryption for client-side decryption. Supports
  * password-protected pages via front matter configuration. Encrypted content

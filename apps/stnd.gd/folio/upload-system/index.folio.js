@@ -1,5 +1,5 @@
 /**
- * Upload System Plugin
+ * Upload System Folio
  *
  * Global drag and drop zone for file uploads.
  */

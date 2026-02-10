@@ -15,9 +15,9 @@
 const MERMAID_VERSION = "10";
 
 const headMarkup = `
-<link rel="stylesheet" href="/plugins/mermaid.css">
+<link rel="stylesheet" href="/folios/mermaid.css">
 <script defer src="https://cdn.jsdelivr.net/npm/mermaid@${MERMAID_VERSION}/dist/mermaid.min.js"></script>
-<script defer src="/plugins/mermaid-init.js"></script>
+<script defer src="/folios/mermaid-init.js"></script>
 `;
 
 function containsMermaid(frontmatter = {}, content = "") {

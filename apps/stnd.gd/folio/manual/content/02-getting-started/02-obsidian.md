@@ -21,7 +21,7 @@ The recommended way to publish to Standard Garden is through Obsidian, the markd
 
 ### Setup
 
-1. Install the Standard Garden plugin from Obsidian Community Plugins
+1. Install the Standard Garden folio from Obsidian Community Folios
 2. Open Settings → Standard Garden
 3. Enter your API key (get it from `::account` in the Command Palette)
 4. Set your garden name (e.g., `your-name`)
@@ -42,7 +42,7 @@ private: false
 Your content here...
 ```
 
-The plugin will automatically sync your notes to Standard Garden.
+The folio will automatically sync your notes to Standard Garden.
 
 ### Frontmatter Options
 

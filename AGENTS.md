@@ -12,7 +12,7 @@ Welcome back. This file is your map to the entire Standard Garden monorepo.
 
 This monorepo contains **two things**:
 
-1. **The Standard Framework** (`packages/`) — A modular Astro framework (`@stnd/*`) providing classical typography, a plugin system, and edge-first infrastructure.
+1. **The Standard Framework** (`packages/`) — A modular Astro framework (`@stnd/*`) providing classical typography, a folio system, and edge-first infrastructure.
 2. **Applications** (`apps/`) — Websites and tools built on Standard.
 
 ### Projects & Domains
@@ -22,7 +22,7 @@ This monorepo contains **two things**:
 | Standard Framework | `packages/` | stnd.build (landing page, future) |
 | Standard Garden | `apps/stnd.gd/` | standard.garden, stnd.gd |
 | L'art d'enseigner | `apps/ade/` | lartdenseigner.com |
-| Obsidian Plugin | `apps/obsidian/` | — |
+| Obsidian Folio | `apps/obsidian/` | — |
 | Desktop App | `apps/desktop/` | — |
 | macOS App | `apps/macos/` | — |
 
@@ -75,7 +75,7 @@ These are non-negotiable. Every commit must honor them.
 │  STANDARD FRAMEWORK (packages/)                     │
 │  @stnd/astro orchestrates everything                │
 │  @stnd/core provides StandardRoot + auth + errors   │
-│  @stnd/folio provides the plugin system           │
+│  @stnd/folio provides the folio system           │
 │  @stnd/styles provides the CSS framework            │
 │  + press, client, launcher, compo, layout, etc.     │
 ├─────────────────────────────────────────────────────┤
@@ -95,7 +95,7 @@ These are non-negotiable. Every commit must honor them.
 | `@stnd/utils` | Pure functions: slugify, deepMerge, formatDate, excerptWords, validateEmail, etc. |
 | `@stnd/log` | Scoped structured logging (server + client) |
 | `@stnd/styles` | CSS framework: golden ratio, Swiss grid, OKLCH color system, typographic scale |
-| `@stnd/fonts` | Self-hosted typeface plugins (Inter, Kalice, IBM Plex Mono, etc.) |
+| `@stnd/fonts` | Self-hosted typeface folios (Inter, Kalice, IBM Plex Mono, etc.) |
 | `@stnd/themes` | Temperaments: humanist, technical, editorial, academic, gallery, international |
 
 #### CORE Layer (infrastructure — imports SHARED only)
@@ -103,8 +103,8 @@ These are non-negotiable. Every commit must honor them.
 | Package | What it does |
 |:--------|:-------------|
 | `@stnd/core` | `StandardRoot`, `StandardModel`, auth (JWT/sessions), CORS, errors, i18n |
-| `@stnd/folio` | Plugin loader, virtual module generators, Hook component, content collections |
-| `@stnd/astro` | **THE ORCHESTRATOR** — bootstraps plugins, Vite aliases, virtual modules, middleware |
+| `@stnd/folio` | Folio loader, virtual module generators, Hook component, content collections |
+| `@stnd/astro` | **THE ORCHESTRATOR** — bootstraps folios, Vite aliases, virtual modules, middleware |
 
 #### FEATURE Layer (capabilities — imports CORE + SHARED, never each other)
 
@@ -228,7 +228,7 @@ import { getCurrentSlug } from '@folio/base/client/urls';
 ```
 HTTP Request hits Cloudflare Edge
   │
-  ├─ Plugin middleware runs (ordered by priority)
+  ├─ Folio middleware runs (ordered by priority)
   │   ├─ Asset skip (static files bypass Root — performance)
   │   └─ Root.enter(context)
   │       ├─ Resolves env (cloudflare:workers or runtime fallback)
@@ -321,7 +321,7 @@ Pastebin for prose. The fastest way from thought to beautiful URL.
 | `writer` | Note editor (CodeMirror-based) |
 | `launcher` | Command palette actions and views |
 | `design` | Garden-specific CSS overrides |
-| `graft` | Obsidian plugin sync / import |
+| `graft` | Obsidian folio sync / import |
 | `cdn` | Image and asset delivery |
 | `upload-system` | File upload handling |
 | `user-feed` | RSS and feed generation |
@@ -575,7 +575,7 @@ This is collaborative. "We implemented..." not "I implemented..."
 ```
 feat: add drag-and-drop image upload
 fix: resolve auth token expiration bug
-refactor: move middleware from src/ to plugin system
+refactor: move middleware from src/ to folio system
 docs: update AGENTS.md with current architecture
 ```
 
@@ -606,7 +606,7 @@ When in doubt, choose simplicity. A well-made tool doesn't need to justify itsel
 - `pnpm-workspace.yaml` — Workspace configuration
 
 ### Standard Garden (`apps/stnd.gd/`)
-- `astro.config.mjs` — Framework + plugin configuration
+- `astro.config.mjs` — Framework + folio configuration
 - `wrangler.toml` — Cloudflare bindings (D1, R2, Vectorize)
 - `folio/base/index.folio.js` — Base manifest (the foundation)
 - `folio/base/models/Root.ts` — The domain root (extends StandardRoot)
@@ -620,7 +620,7 @@ When in doubt, choose simplicity. A well-made tool doesn't need to justify itsel
 - `folio/README.md` — Folio system documentation
 
 ### L'art d'enseigner (`apps/ade/`)
-- `astro.config.js` — Framework + plugin configuration
+- `astro.config.js` — Framework + folio configuration
 - `wrangler.toml` — Cloudflare bindings (D1, KV)
 - `folio/base/index.folio.js` — Base manifest (the foundation)
 - `folio/base/models/Root.ts` — Domain root (does NOT extend StandardRoot yet)

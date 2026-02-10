@@ -1,5 +1,5 @@
 /**
- * Launcher Plugin
+ * Launcher Folio
  *
  * The universal control interface for Standard Garden.
  */

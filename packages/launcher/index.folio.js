@@ -1,5 +1,5 @@
 /**
- * @stnd/launcher Plugin Manifest
+ * @stnd/launcher Folio Manifest
  * 
  * Provides the core launcher engine and UI hooks.
  */
@@ -22,7 +22,7 @@ export default {
     // Export the UI component for apps to import
     // (Optional: we could also inject it automatically into a hook zone if we had a "body:end" hook)
     components: {
-        // If we want to allow other plugins to inject into the launcher itself
+        // If we want to allow other folios to inject into the launcher itself
         // "launcher:overlay": [ ... ]
     }
 };

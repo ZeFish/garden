@@ -3,7 +3,7 @@ import path from "path";
 import { fileURLToPath } from "url";
 import { readFileSync, existsSync } from "fs";
 import yaml from "js-yaml";
-import EleventyNavigationPlugin from "@11ty/eleventy-navigation";
+import EleventyNavigationFolio from "@11ty/eleventy-navigation";
 
 import Backlinks from "./backlinks.js";
 import Markdown from "./markdown.js";
@@ -13,7 +13,7 @@ import PreProcessor from "./eleventy/preprocessor.js";
 import Transform from "./eleventy/transform.js";
 import OpenRouter from "./openrouter.js";
 import CloudflarePages from "./cloudflare.js";
-import MenuPlugin from "./menu.js";
+import MenuFolio from "./menu.js";
 import Syntax from "./syntax.js";
 import Logger from "./logger.js";
 import Encryption from "./encryption.js";
@@ -134,25 +134,25 @@ export default function (eleventyConfig, options = {}) {
     eleventyConfig.addWatchTarget("src/js/");
   }
 
-  // 8) Plugins
-  eleventyConfig.addPlugin(OpenRouter, site);
-  eleventyConfig.addPlugin(PreProcessor, site);
-  eleventyConfig.addPlugin(Transform);
-  eleventyConfig.addPlugin(Filter);
-  eleventyConfig.addPlugin(Backlinks, site);
-  eleventyConfig.addPlugin(Markdown, site);
-  eleventyConfig.addPlugin(EleventyNavigationPlugin);
-  eleventyConfig.addPlugin(Feed, site);
-  eleventyConfig.addPlugin(Manifest, site);
-  eleventyConfig.addPlugin(Sitemap, site);
-  eleventyConfig.addPlugin(Robots, site);
-  eleventyConfig.addPlugin(Security, site);
-  eleventyConfig.addPlugin(ShortCode, site);
-  eleventyConfig.addPlugin(MenuPlugin, site);
-  eleventyConfig.addPlugin(Syntax, site);
-  eleventyConfig.addPlugin(Encryption, site);
+  // 8) Folios
+  eleventyConfig.addFolio(OpenRouter, site);
+  eleventyConfig.addFolio(PreProcessor, site);
+  eleventyConfig.addFolio(Transform);
+  eleventyConfig.addFolio(Filter);
+  eleventyConfig.addFolio(Backlinks, site);
+  eleventyConfig.addFolio(Markdown, site);
+  eleventyConfig.addFolio(EleventyNavigationFolio);
+  eleventyConfig.addFolio(Feed, site);
+  eleventyConfig.addFolio(Manifest, site);
+  eleventyConfig.addFolio(Sitemap, site);
+  eleventyConfig.addFolio(Robots, site);
+  eleventyConfig.addFolio(Security, site);
+  eleventyConfig.addFolio(ShortCode, site);
+  eleventyConfig.addFolio(MenuFolio, site);
+  eleventyConfig.addFolio(Syntax, site);
+  eleventyConfig.addFolio(Encryption, site);
 
-  eleventyConfig.addPlugin(CloudflarePages, site); // self-guarded
+  eleventyConfig.addFolio(CloudflarePages, site); // self-guarded
 
   // 9) Nunjucks
   eleventyConfig.setUseGitIgnore(false);

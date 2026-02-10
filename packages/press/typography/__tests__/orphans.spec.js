@@ -1,12 +1,12 @@
 /**
- * Unit tests for orphan prevention typography plugin
- * Validates that the plugin correctly prevents orphans while not breaking HTML tags
+ * Unit tests for orphan prevention typography folio
+ * Validates that the folio correctly prevents orphans while not breaking HTML tags
  */
 
 import { describe, it, expect } from 'vitest';
 import { transform } from '../orphans.js';
 
-describe('Orphan Prevention Plugin', () => {
+describe('Orphan Prevention Folio', () => {
   const context = { locale: 'en' };
 
   describe('Basic orphan prevention', () => {

@@ -1,8 +1,8 @@
 /**
- * Content Route Plugin
+ * Content Route Folio
  *
  * Injects the dynamic markdown content route so it can be opt-in
- * via the Standard plugin system.
+ * via the Standard folio system.
  */
 export default {
   id: "content-route",

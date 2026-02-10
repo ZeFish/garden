@@ -15,7 +15,7 @@ export default function (eleventyConfig) {
   // - publicDir: "../public" (copies to _site/ root)
   // - Watches: src/scss/, src/js/, .trigger
   // - Server: Hot-reloads _site/assets/**
-  eleventyConfig.addPlugin(Standard, {
+  eleventyConfig.addFolio(Standard, {
     verbose: true,
   });
   /*
@@ -32,7 +32,7 @@ ai: {
   eleventyConfig.watchIgnores.add("_site/assets/**/*");
 
   // ===== AUTO-DOCUMENTATION GENERATOR =====
-  eleventyConfig.addPlugin(DocGenerator, {
+  eleventyConfig.addFolio(DocGenerator, {
     sourceDir: "11ty",
     patterns: [
       "styles/**/*.scss",
@@ -86,7 +86,7 @@ ai: {
     },
   });
   // ===== RETURN CONFIG =====
-  // Standard plugin already returns these, but explicit is fine
+  // Standard folio already returns these, but explicit is fine
   return {
     markdownTemplateEngine: false, // Disable Nunjucks in Markdown
     htmlTemplateEngine: "njk",

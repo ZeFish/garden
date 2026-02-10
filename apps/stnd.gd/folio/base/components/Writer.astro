@@ -7,8 +7,8 @@
 import { Icon } from "astro-icon/components";
 import FontComboBox from "@folio/base/layouts/stones/FontComboBox.svelte";
 // @ts-ignore
-import Base from "../spine/layouts/Base.astro";
-import StandardPlugin from "@stnd/ui/StandardPlugin";
+import Base from "../base/layouts/Base.astro";
+import StandardFolio from "@stnd/ui/StandardFolio";
 
 interface Props {
   class?: string;
@@ -428,14 +428,14 @@ const initialData = (Astro.props && Astro.props.initialData) ?? {
   } from "@codemirror/view";
   import { autocompletion } from "@codemirror/autocomplete";
   import { actions } from "astro:actions";
-  import { modules as plugins } from "virtual:stnd/plugins";
-  import { isPluginAllowed } from "@folio/base/models/plugin-utils";
+  import { modules as folios } from "virtual:stnd/folios";
+  import { isFolioAllowed } from "@folio/base/models/folio-utils";
 
   import { navigate } from "astro:transitions/client";
 
   // Import the Standard Editor system
-  import { weaverPreset, toggleViewMode, viewModeField } from "./codemirror";
-  import { imageUploadExtension } from "./image-upload.js";
+  import { weaverPreset, toggleViewMode, viewModeField } from "@folio/base/components/codemirror";
+  import { imageUploadExtension } from "@folio/base/components/image-upload.js";
   // Essential SVG paths for the editor bubble (from legacy ph:bold)
   const EMOJI_TO_SVG = {
     "text-b-bold":
@@ -955,22 +955,22 @@ const initialData = (Astro.props && Astro.props.initialData) ?? {
               if (!word) return null;
               if (word.from === word.to && !context.explicit) return null;
 
-              const writerPlugins = plugins
-                .filter((p) => isPluginAllowed(p, visitor))
+              const writerFolios = folios
+                .filter((p) => isFolioAllowed(p, visitor))
                 .filter((p) => p.atelier)
                 .map((p) => ({ ...p.atelier, id: p.id }));
 
               return {
                 from: word.from,
-                options: writerPlugins.map((plugin) => ({
-                  label: "/" + plugin.slashCommand,
-                  displayLabel: plugin.slashCommand,
-                  detail: "Plugin",
+                options: writerFolios.map((folio) => ({
+                  label: "/" + folio.slashCommand,
+                  displayLabel: folio.slashCommand,
+                  detail: "Folio",
                   apply: (view, completion, from, to) => {
                     const insertText =
-                      typeof plugin.insert === "function"
-                        ? plugin.insert()
-                        : plugin.insert;
+                      typeof folio.insert === "function"
+                        ? folio.insert()
+                        : folio.insert;
                     view.dispatch({
                       changes: { from, to, insert: insertText },
                     });

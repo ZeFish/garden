@@ -234,7 +234,7 @@ function escapeRegex(str) {
 }
 
 /**
- * 11ty plugin for generating documentation from JSDoc comments
+ * 11ty folio for generating documentation from JSDoc comments
  */
 export default function (eleventyConfig, options = {}) {
   const {

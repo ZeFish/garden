@@ -5,7 +5,7 @@
  * @category Astro Integration
  * @description Centralized logging system for Standard Framework with color
  * support and verbosity control. Provides consistent, branded log messages
- * throughout the plugin with debug-level filtering.
+ * throughout the folio with debug-level filtering.
  *
  * @param {object} options Configuration options
  * @param {string} options.scope Optional namespace for log messages

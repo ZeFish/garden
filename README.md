@@ -6,7 +6,7 @@
 
 This repository holds two things:
 
-1. **Standard** (`@stnd/*`) — A modular Astro framework for building beautiful websites with classical typography, a plugin system, and edge-first architecture.
+1. **Standard** (`@stnd/*`) — A modular Astro framework for building beautiful websites with classical typography, a folio system, and edge-first architecture.
 2. **Applications** — The websites and tools built on Standard.
 
 ---
@@ -29,7 +29,7 @@ Standard-Garden/
 │   ├── ai/                # @stnd/ai — AI integration (OpenRouter)
 │   ├── utils/             # @stnd/utils — Pure utility functions (slugify, dates, deep merge)
 │   ├── log/               # @stnd/log — Structured scoped logging
-│   ├── fonts/             # @stnd/fonts — Self-hosted typeface plugins
+│   ├── fonts/             # @stnd/fonts — Self-hosted typeface folios
 │   ├── themes/            # @stnd/themes — Temperaments (humanist, technical, editorial, etc.)
 │   ├── lab/               # @stnd/lab — Dev tools (live CSS inspector)
 │   └── bin/               # @stnd/cli — Terminal publishing command
@@ -37,7 +37,7 @@ Standard-Garden/
 ├── apps/                  # Applications built on Standard
 │   ├── stnd.gd/           # Standard Garden (standard.garden / stnd.gd)
 │   ├── ade/               # L'art d'enseigner (lartdenseigner.com)
-│   ├── obsidian/          # Standard Garden Obsidian plugin
+│   ├── obsidian/          # Standard Garden Obsidian folio
 │   ├── desktop/           # Desktop app (experimental)
 │   └── macos/             # macOS app (experimental)
 │
@@ -51,7 +51,7 @@ Standard-Garden/
 
 ## 📦 The Standard Framework (`packages/`)
 
-Standard is a framework that gives you classical typography, a plugin system, and edge-ready infrastructure out of the box. The goal: add `@stnd/astro` to any Astro project and immediately get a beautiful, well-architected website where you only write the HTML structure and domain logic.
+Standard is a framework that gives you classical typography, a folio system, and edge-ready infrastructure out of the box. The goal: add `@stnd/astro` to any Astro project and immediately get a beautiful, well-architected website where you only write the HTML structure and domain logic.
 
 **Full documentation**: [`packages/README.md`](./packages/README.md)
 
@@ -78,8 +78,8 @@ import standard from "@stnd/astro";
 export default defineConfig({
   integrations: [
     standard({
-      pluginFolder: "folio",
-      pluginLoad: [
+      folioFolder: "folio",
+      folioLoad: [
         "@stnd/folio/design",
         "@stnd/folio/robots",
         "@stnd/folio/headers",
@@ -116,7 +116,7 @@ export default {
 // Any file in any folio can import from the spine (foundation) via @folio
 import { Note } from '@folio/spine/models/Note';
 import Author from '@folio/spine/models/Author';
-import Base from '@folio/spine/layouts/Base.astro';
+import Base from '@folio/base/layouts/Base.astro';
 ```
 
 If you delete the folder, the feature disappears. The app still runs. That's the litmus test.
@@ -145,7 +145,7 @@ An enterprise website for helping parents with homeschooling. Built by Francis a
 - **Architecture**: Same folio-based pattern as stnd.gd. Core folio handles middleware, Root, User model, layouts, and routes. Feature folios: chroniques, services, formations, FAQs, testimonials, stripe, video player.
 - **Fully independent**: ADE's code is entirely about its own domain — no shared Garden logic leaks in.
 
-### Obsidian Plugin — `apps/obsidian/`
+### Obsidian Folio — `apps/obsidian/`
 
 One-click publish from Obsidian to Standard Garden. Includes CSS snippet manager (Standard Chisel).
 

@@ -1,5 +1,5 @@
 /**
- * Core Themes plugin
+ * Core Themes folio
  * Injects the Standard theme stylesheet that defines temperament palettes and variables.
  */
 export default {

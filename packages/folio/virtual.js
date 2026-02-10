@@ -21,54 +21,54 @@ export function generateConfigModule(finalConfig) {
   return `export default ${JSON.stringify(cleanConfig)}`;
 }
 
-export function generatePluginsModule(runtimeModules) {
+export function generateFoliosModule(runtimeModules) {
   // Build a sanitized client payload with functions removed (safe for JSON serialization)
-  const sanitizedPlugins = runtimeModules.map((m) => {
+  const sanitizedFolios = runtimeModules.map((m) => {
     const copy = JSON.parse(JSON.stringify(m));
     // Remove internal import path from the public payload
     delete copy.__importPath;
     return copy;
   });
 
-  // Generate import statements for the actual plugin modules so their functions
+  // Generate import statements for the actual folio modules so their functions
   // are available at runtime (useful for SSR route handlers, etc.)
   let importStatements = "";
-  const pluginNames = [];
+  const folioNames = [];
   runtimeModules.forEach((m, i) => {
     if (m.__importPath) {
-      const name = `__plugin_${i}`;
+      const name = `__folio_${i}`;
       importStatements += `import ${name} from ${JSON.stringify(m.__importPath)};\n`;
-      pluginNames.push(name);
+      folioNames.push(name);
     } else {
-      pluginNames.push("undefined");
+      folioNames.push("undefined");
     }
   });
 
   // Compose and return the virtual module source:
-  // - Import plugin modules (preserves functions)
-  // - Export `plugins` (sanitized metadata) for client-side usage
+  // - Import folio modules (preserves functions)
+  // - Export `folios` (sanitized metadata) for client-side usage
   // - Export `modules` as the actual imported modules for server/runtime use
   return (
     importStatements +
-    `\nexport const plugins = ${JSON.stringify(sanitizedPlugins)};\n` +
-    `export const modules = [${pluginNames.join(", ")}];`
+    `\nexport const folios = ${JSON.stringify(sanitizedFolios)};\n` +
+    `export const modules = [${folioNames.join(", ")}];`
   );
 }
 
-export function generatePluginsMetadataModule(runtimeModules) {
+export function generateFoliosMetadataModule(runtimeModules) {
   // Build a sanitized client payload with functions removed (safe for JSON serialization)
-  const sanitizedPlugins = runtimeModules.map((m) => {
+  const sanitizedFolios = runtimeModules.map((m) => {
     const copy = JSON.parse(JSON.stringify(m));
     // Remove internal import path from the public payload
     delete copy.__importPath;
     return copy;
   });
 
-  return `export const plugins = ${JSON.stringify(sanitizedPlugins)};`;
+  return `export const folios = ${JSON.stringify(sanitizedFolios)};`;
 }
 
 /**
- * Generate a virtual module that statically imports all plugin styles.
+ * Generate a virtual module that statically imports all folio styles.
  * This guarantees styles are included at build time (works for both
  * `output: "server"` and `output: "static"`) and avoids relying on
  * injectScript runtime quirks.
@@ -111,7 +111,7 @@ export function generateComponentsModule(componentExtensions) {
       }
 
       body += `extensions[${JSON.stringify(zone)}] = extensions[${JSON.stringify(zone)}] || [];\n`;
-      body += `extensions[${JSON.stringify(zone)}].push({ pluginId: ${JSON.stringify(entry.pluginId)}, trigger: ${entry.trigger ? JSON.stringify(entry.trigger) : "undefined"}, meta: ${JSON.stringify(entry.meta || {})}, component: ${componentName}, action: ${actionName} });\n`;
+      body += `extensions[${JSON.stringify(zone)}].push({ folioId: ${JSON.stringify(entry.folioId)}, trigger: ${entry.trigger ? JSON.stringify(entry.trigger) : "undefined"}, meta: ${JSON.stringify(entry.meta || {})}, component: ${componentName}, action: ${actionName} });\n`;
 
       counter += 1;
     });
@@ -145,7 +145,7 @@ export function generateMiddlewareModule(middlewareExtensions) {
 export function generateActionsModule(actionsExtensions) {
   let importStatements = "";
   let body = "export const actions = {};\n";
-  // Aggregate all actions from plugins
+  // Aggregate all actions from folios
   (actionsExtensions || []).forEach((entry, index) => {
     if (entry.entrypoint && entry.entrypoint.trim().length > 0) {
       const importName = `__act_${index}`;
@@ -220,7 +220,7 @@ export function generateContentModule(contentExtensions) {
     importStatements += `import * as ${importName} from ${JSON.stringify(entry.entrypoint)};\n`;
 
     if (entry.type === "inline") {
-      // Inline: content is defined in plugin.default.content
+      // Inline: content is defined in folio.default.content
       body += `
             if (${importName}.default && ${importName}.default.content && typeof ${importName}.default.content === 'object') {
                Object.assign(collections, ${importName}.default.content);
@@ -235,10 +235,10 @@ export function generateContentModule(contentExtensions) {
                   collections[key] = ${importName}[key];
                }
             });
-            // If default export exists and looks like a collection map (and is not the plugin def itself, which it shouldn't be for external content file)
+            // If default export exists and looks like a collection map (and is not the folio def itself, which it shouldn't be for external content file)
             // We can optionally support export default { home: ... }
             if (${importName}.default && typeof ${importName}.default === 'object') {
-               // Verify it's not a plugin manifest by checking for 'id' + 'name'?
+               // Verify it's not a folio manifest by checking for 'id' + 'name'?
                // Or just assume content file is pure content.
                Object.assign(collections, ${importName}.default);
             }

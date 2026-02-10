@@ -1,6 +1,6 @@
 /**
- * @component Eleventy Filter Plugin
- * @category 11ty Plugins
+ * @component Eleventy Filter Folio
+ * @category 11ty Folios
  * @description Provides template filters for content processing including excerpt
  * generation, image extraction, HTML manipulation, date formatting, and data filtering.
  * All filters handle both Markdown and HTML input gracefully.

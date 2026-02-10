@@ -1,7 +1,7 @@
 /**
- * Transform Plugin - Post-Render HTML Enhancement Pipeline
+ * Transform Folio - Post-Render HTML Enhancement Pipeline
  *
- * @group 11ty-plugins
+ * @group 11ty-folios
  * @author Francis Fontaine
  * @since 0.11.0
  *
@@ -33,7 +33,7 @@
  *
  * @see {function} addTransform - 11ty's transform registration system
  * @see {file} preprocessor.js - Pre-render content pipeline
- * @see {file} transform-plugin.md - Generated documentation
+ * @see {file} transform-folio.md - Generated documentation
  *
  * @link https://www.11ty.dev/docs/config/#transforms 11ty Transform Documentation
  */
@@ -117,8 +117,8 @@ export default function (eleventyConfig, options = {}) {
    *     </table>
    *   </div>
    *
-   * @example javascript - Plugin configuration
-   *   eleventyConfig.addPlugin(TransformPlugin, {
+   * @example javascript - Folio configuration
+   *   eleventyConfig.addFolio(TransformFolio, {
    *     wrapperClass: "table-wrapper",     // Custom class name
    *     onlyHtml: true,                     // Only process .html files
    *     skipWrappedTables: true            // Prevent double-wrapping
@@ -223,8 +223,8 @@ export default function (eleventyConfig, options = {}) {
    *   <a href="/concepts/vertical-rhythm/" rel="prefetch">Vertical Rhythm</a>
    *   <a href="https://external-site.com">External Link</a>
    *
-   * @example javascript - Plugin configuration
-   *   eleventyConfig.addPlugin(TransformPlugin, {
+   * @example javascript - Folio configuration
+   *   eleventyConfig.addFolio(TransformFolio, {
    *     // No additional options needed - works automatically
    *   });
    *

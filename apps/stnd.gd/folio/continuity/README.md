@@ -1,10 +1,10 @@
-# Continuity Plugin 🔄
+# Continuity Folio 🔄
 
-A removable plugin that provides page continuity tracking and restoration for Standard Garden.
+A removable folio that provides page continuity tracking and restoration for Standard Garden.
 
 ## What It Does
 
-The Continuity plugin tracks which pages users visit and provides a `/resume` endpoint to return to the last visited page. It's like a "Where was I?" feature that works across sessions.
+The Continuity folio tracks which pages users visit and provides a `/resume` endpoint to return to the last visited page. It's like a "Where was I?" feature that works across sessions.
 
 ## Features
 
@@ -17,7 +17,7 @@ The Continuity plugin tracks which pages users visit and provides a `/resume` en
 
 ## Architecture
 
-This spore demonstrates the full plugin architecture:
+This spore demonstrates the full folio architecture:
 
 ### 1. Roots Layer (Build-Time)
 ```javascript
@@ -53,7 +53,7 @@ launcher: {
 **Scope**: Entire site (`path=/`)  
 **Security**: `Secure` flag enabled, `SameSite=Lax`
 
-The `continuity:` prefix follows the "plugin:setting" naming convention, making it clear this cookie belongs to a plugin.
+The `continuity:` prefix follows the "folio:setting" naming convention, making it clear this cookie belongs to a folio.
 
 ## Usage Examples
 
@@ -66,9 +66,9 @@ The `continuity:` prefix follows the "plugin:setting" naming convention, making 
 
 ### For Developers
 
-**Remove the plugin**:
+**Remove the folio**:
 ```bash
-rm -rf apps/web/src/plugins/continuity/
+rm -rf apps/web/src/folios/continuity/
 ```
 The site will continue to work - no dependencies on core systems.
 
@@ -127,7 +127,7 @@ Debug logging removed from production code to avoid console clutter and potentia
 - Couldn't be removed without breaking site
 
 ### After (Spore-based)
-- Self-contained plugin
+- Self-contained folio
 - Cookie: `continuity:last-page`
 - Manual opt-in via `/resume` endpoint
 - Removable without side effects

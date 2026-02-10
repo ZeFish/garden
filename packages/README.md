@@ -1,6 +1,6 @@
 # Standard Garden OS Scope
 
-> **@stnd** is the modular ecosystem that powers the Standard Garden OS. It provides a comprehensive suite of packages for aesthetic web development, plugin management, and fine-art typography.
+> **@stnd** is the modular ecosystem that powers the Standard Garden OS. It provides a comprehensive suite of packages for aesthetic web development, folio management, and fine-art typography.
 
 ## 📦 Package Architecture
 
@@ -19,8 +19,8 @@
 | Package | Description |
 | :--- | :--- |
 | **`@stnd/core`** | Server infrastructure: StandardRoot, StandardModel, auth (JWT/sessions), CORS, errors, i18n. |
-| **`@stnd/folio`** | Plugin system: loader, virtual module generators, Hook component, content collections helper. |
-| **`@stnd/astro`** | The Astro integration orchestrator. Bootstraps plugins, virtual modules, and configuration injection. |
+| **`@stnd/folio`** | Folio system: loader, virtual module generators, Hook component, content collections helper. |
+| **`@stnd/astro`** | The Astro integration orchestrator. Bootstraps folios, virtual modules, and configuration injection. |
 
 ### FEATURE Layer (Capabilities — imports CORE + SHARED)
 
@@ -150,11 +150,11 @@ export default defineConfig({
       // 1. Log Level
       logLevel: "DEBUG", // 'INFO', 'WARN', 'ERROR', 'SILENT'
 
-      // 2. Plugin Discovery
-      pluginFolder: "plugins",
+      // 2. Folio Discovery
+      folioFolder: "folios",
 
-      // 3. Manual Plugin Loading
-      pluginLoad: [
+      // 3. Manual Folio Loading
+      folioLoad: [
         "@stnd/folio/robots",
         "@stnd/folio/headers",
         "@stnd/folio/manifest",
@@ -165,10 +165,10 @@ export default defineConfig({
 ```
 
 This single integration:
-1.  **Bootstraps the Plugin System**: Scans `plugins/` and loads definitions.
+1.  **Bootstraps the Folio System**: Scans `folios/` and loads definitions.
 2.  **Configures Vite**: Sets up aliases (`@stnd/*`), virtual modules, and styling.
 3.  **Injects Globals**: Makes the Design System available.
-4.  **Orchestrates Middleware**: Chains middleware from all loaded plugins.
+4.  **Orchestrates Middleware**: Chains middleware from all loaded folios.
 
 ---
 
@@ -267,14 +267,14 @@ One seed color generates the entire palette:
 
 ## 🧩 @stnd/folio
 
-The Standard Plugin System enables vertical-slice architecture.
+The Standard Folio System enables vertical-slice architecture.
 
-### Anatomy of a Plugin
+### Anatomy of a Folio
 
 ```javascript
 export default {
-  id: "my-plugin",
-  name: "Plugin Name",
+  id: "my-folio",
+  name: "Folio Name",
 
   hooks: {
     "astro:config:setup": "./hooks/setup.js",
@@ -339,11 +339,11 @@ Client-side utilities and enhancements.
 
 ## 🔠 @stnd/fonts
 
-Self-hosting font plugins. Each font is an `index.folio.js`.
+Self-hosting font folios. Each font is an `index.folio.js`.
 
 ```javascript
-// In astro.config.mjs pluginLoad:
-pluginLoad: [
+// In astro.config.mjs folioLoad:
+folioLoad: [
   "@stnd/fonts/inter",
   "@stnd/fonts/instrument-serif",
   "@stnd/fonts/ibm-plex-mono",

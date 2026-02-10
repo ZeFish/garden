@@ -1,15 +1,15 @@
 /**
- * Typography Plugins Index
+ * Typography Folios Index
  * 
- * Central registry for all typography transformation plugins.
+ * Central registry for all typography transformation folios.
  * Import this file to initialize the typography system.
  * 
  * @module typography
  */
 
-import { registerTypographyPlugin } from './manager.js';
+import { registerTypographyFolio } from './manager.js';
 
-// Import all typography plugins
+// Import all typography folios
 import * as Syntax from './syntax.js';
 import * as ObsidianComments from './obsidian-comments.js';
 import * as Tags from './tags.js';
@@ -22,42 +22,41 @@ import * as Spacing from './spacing.js';
 import * as Orphans from './orphans.js';
 
 /**
- * Initialize all typography plugins
+ * Initialize all typography folios
  * This should be called once at application startup
  * 
  * @returns {void}
  */
-export function initializeTypographyPlugins() {
+export function initializeTypographyFolios() {
   // Pre-processing (runs before markdown parsing)
-  registerTypographyPlugin('typography-syntax', Syntax); // ::syntax patterns (must run first)
-  registerTypographyPlugin('typography-obsidian-comments', ObsidianComments);
+  registerTypographyFolio('typography-syntax', Syntax); // ::syntax patterns (must run first)
+  registerTypographyFolio('typography-obsidian-comments', ObsidianComments);
 
   // Markdown-it integration (custom syntax)
-  registerTypographyPlugin('typography-tags', Tags);
-  registerTypographyPlugin('typography-wikilinks', Wikilinks);
+  registerTypographyFolio('typography-tags', Tags);
+  registerTypographyFolio('typography-wikilinks', Wikilinks);
 
   // Post-processing (runs after HTML generation)
-  registerTypographyPlugin('typography-punctuation', Punctuation);
-  registerTypographyPlugin('typography-quotes', Quotes);
-  registerTypographyPlugin('typography-fractions', Fractions);
-  registerTypographyPlugin('typography-arrows', Arrows);
-  registerTypographyPlugin('typography-spacing', Spacing);
-  registerTypographyPlugin('typography-orphans', Orphans);
+  registerTypographyFolio('typography-punctuation', Punctuation);
+  registerTypographyFolio('typography-quotes', Quotes);
+  registerTypographyFolio('typography-fractions', Fractions);
+  registerTypographyFolio('typography-arrows', Arrows);
+  registerTypographyFolio('typography-spacing', Spacing);
+  registerTypographyFolio('typography-orphans', Orphans);
 }
 
 // Re-export manager functions for external use
 export {
-  registerTypographyPlugin,
+  registerTypographyFolio,
   runPreProcessing,
   runPostProcessing,
-  getMarkdownItPlugins,
-  getAllTypographyPlugins,
-  clearTypographyPlugins,
+  getMarkdownItFolios,
+  getAllTypographyFolios,
+  clearTypographyFolios,
 } from './manager.js';
 
 // Re-export specific syntax utilities
 // Re-export specific syntax utilities
-export { findUnprocessedPatterns } from './syntax.js';
 
 // Re-export configuration
 export {

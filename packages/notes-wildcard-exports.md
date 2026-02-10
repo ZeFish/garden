@@ -34,7 +34,7 @@ This maps:
 - `@stnd/fonts/<font>` → `./<font>/index.folio.js`
 - `@stnd/fonts/<font>/<asset>` → `./<font>/<asset>`
 
-- `packages/plugins/package.json` — consolidated repetitive plugin exports while keeping explicit top-level files:
+- `packages/folios/package.json` — consolidated repetitive folio exports while keeping explicit top-level files:
 ```json
 "exports": {
   ".": "./loader.js",
@@ -49,13 +49,13 @@ We kept explicit mappings for top-level files (e.g., `./loader.js`, `./virtual.j
 ## Key files modified
 
 - `packages/fonts/package.json`
-- `packages/plugins/package.json`
+- `packages/folios/package.json`
 
 (Committed on branch `chore/wildcard-exports`, PR linked above.)
 
 ## Rationale & Decisions
 
-- DRY: minimizing repeated declarations makes adding/removing fonts/plugins trivial.
+- DRY: minimizing repeated declarations makes adding/removing fonts/folios trivial.
 - Predictable: `@stnd/<pkg>/<name>` will now consistently resolve to `./<name>/index.*`.
 - Safe: we added `./*/*` to keep nested asset imports intact (e.g. `@stnd/fonts/inter/inter.css` remains accessible).
 - Conservative with top-level files: when packages had meaningful top-level files (e.g. `loader.js`), we retained explicit exports for them.
@@ -71,7 +71,7 @@ If a submodule does not follow the `index.*` convention (rare), we should add an
   - `node -e "import('@stnd/folio/robots').then(m => console.log('ok')).catch(e => console.error(e))"`
 - [ ] Verify nested asset access:
   - Ensure `@stnd/fonts/inter/inter.css` or similar resolves when the package is consumed by an app.
-- [ ] Run the dev server(s) that rely on fonts/plugins and ensure there are no module-not-found errors:
+- [ ] Run the dev server(s) that rely on fonts/folios and ensure there are no module-not-found errors:
   - `pnpm -w run dev` or run the relevant app (e.g., `pnpm -C apps/ade dev`, `pnpm -C apps/web dev`)
 - [ ] Run the test-suite / build step: `pnpm -w build` / `pnpm -w test`
 

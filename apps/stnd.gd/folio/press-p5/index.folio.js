@@ -15,9 +15,9 @@
 const P5_VERSION = "1.7.0";
 
 const headMarkup = `
-<link rel="stylesheet" href="/plugins/p5.css">
+<link rel="stylesheet" href="/folios/p5.css">
 <script defer src="https://cdn.jsdelivr.net/npm/p5@${P5_VERSION}/lib/p5.min.js"></script>
-<script defer src="/plugins/p5-init.js"></script>
+<script defer src="/folios/p5-init.js"></script>
 `;
 
 function containsP5(frontmatter = {}, content = "") {

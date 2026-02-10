@@ -1,6 +1,6 @@
 // @ts-nocheck
 /**
- * Garden Plugin Actions
+ * Garden Folio Actions
  */
 import { defineAction } from "astro:actions";
 import { z } from "zod";

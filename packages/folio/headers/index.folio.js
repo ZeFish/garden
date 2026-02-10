@@ -1,7 +1,7 @@
 /**
- * Security Headers core plugin
+ * Security Headers core folio
  *
- * Exposes the /_headers route via the Standard plugin system.
+ * Exposes the /_headers route via the Standard folio system.
  */
 export default {
   id: "stnd-headers",

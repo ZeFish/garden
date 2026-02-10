@@ -16,7 +16,7 @@
   - @stnd/layout@0.5.0
   - @stnd/log@0.5.0
   - @stnd/md@0.5.0
-  - @stnd/plugins@0.5.0
+  - @stnd/folios@0.5.0
   - @stnd/themes@0.5.0
   - @stnd/utils@0.5.0
 
@@ -36,7 +36,7 @@
   - @stnd/layout@0.4.0
   - @stnd/log@0.4.0
   - @stnd/md@0.4.0
-  - @stnd/plugins@0.4.0
+  - @stnd/folios@0.4.0
   - @stnd/themes@0.4.0
   - @stnd/utils@0.4.0
 
@@ -60,7 +60,7 @@
   - @stnd/layout@0.3.0
   - @stnd/log@0.3.0
   - @stnd/md@0.3.0
-  - @stnd/plugins@0.3.0
+  - @stnd/folios@0.3.0
   - @stnd/themes@0.3.0
   - @stnd/utils@0.3.0
 
@@ -84,6 +84,6 @@
   - @stnd/layout@0.2.0
   - @stnd/log@0.2.0
   - @stnd/md@0.2.0
-  - @stnd/plugins@0.2.0
+  - @stnd/folios@0.2.0
   - @stnd/themes@0.2.0
   - @stnd/utils@0.2.0

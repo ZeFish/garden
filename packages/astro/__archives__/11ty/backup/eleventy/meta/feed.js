@@ -3,12 +3,12 @@
 /**
  * RSS/Atom Feed Generator
  *
- * @component Standard Framework Feed Plugin
- * @category 11ty Plugins
+ * @component Standard Framework Feed Folio
+ * @category 11ty Folios
  */
 
 import Logger from "../core/logger";
-import pluginRss from "@11ty/eleventy-plugin-rss";
+import folioRss from "@11ty/eleventy-folio-rss";
 import path from "path";
 import { fileURLToPath } from "url";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -62,8 +62,8 @@ export default function Feed(eleventyConfig, site = {}) {
   const language = user.language ?? siteLanguage;
   const baseUrl = user.baseUrl ?? siteUrl;
 
-  // Register official RSS plugin (provides filters)
-  eleventyConfig.addPlugin(pluginRss);
+  // Register official RSS folio (provides filters)
+  eleventyConfig.addFolio(folioRss);
 
   // Copy XSL if used
   if (stylesheet) {

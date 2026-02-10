@@ -2,7 +2,7 @@
  * @stnd/press — Markdown → Beautiful HTML
  *
  * A focused markdown rendering engine with classical typography.
- * Built on markdown-it, enhanced with a typography plugin pipeline.
+ * Built on markdown-it, enhanced with a typography folio pipeline.
  *
  * Designed for Cloudflare Workers / edge environments.
  *
@@ -63,7 +63,8 @@ import "prismjs/components/prism-css.js";
 // ─── Typography (lazy-initialized) ──────────────────────────────
 
 let typographyInitialized = false;
-let typoPre, typoPost, typoRules, typoMdPlugins, typoFindUnprocessed;
+import { findUnprocessedPatterns as typoFindUnprocessed } from "./typography/syntax.js";
+let typoPre, typoPost, typoRules, typoMdFolios;
 
 function ensureTypography() {
   if (typographyInitialized) return;
@@ -72,7 +73,7 @@ function ensureTypography() {
   // These are synchronous imports (already in the bundle), but we defer
   // the initialization call so it only happens when Press is actually used.
   const typo = require_typography();
-  typo.initializeTypographyPlugins();
+  typo.initializeTypographyFolios();
 }
 
 /** Inline require so the module body doesn't execute on import */
@@ -83,20 +84,19 @@ function require_typography() {
   typoPre = mod.runPreProcessing;
   typoPost = mod.runPostProcessing;
   typoRules = mod.getRulesForLocale;
-  typoMdPlugins = mod.getMarkdownItPlugins;
-  typoFindUnprocessed = mod.findUnprocessedPatterns;
+  typoMdFolios = mod.getMarkdownItFolios;
   return mod;
 }
 
-// We use a real import but store it. The plugins only register when
-// initializeTypographyPlugins() is called (which we defer).
+// We use a real import but store it. The folios only register when
+// initializeTypographyFolios() is called (which we defer).
 import * as _typoModuleRef from "./typography/index.js";
 function _typoModule() {
   return _typoModuleRef;
 }
 
 // Re-export for consumers who need direct typography access
-export { initializeTypographyPlugins } from "./typography/index.js";
+export { initializeTypographyFolios } from "./typography/index.js";
 
 // ─── Sanitization (opt-in, lazy-loaded) ──────────────────────────
 
@@ -247,7 +247,7 @@ const DEFAULT_OPTIONS = {
   sanitize: false, // Opt-in. Astro/frameworks handle this. Enable for user-generated content.
   renderHtmlAsRaw: false,
   checkSyntax: true,
-  plugins: null, // Folio press plugins (from index.folio.js). Pass explicitly.
+  folios: null, // Folio press folios (from index.folio.js). Pass explicitly.
   frontmatter: null, // Pre-parsed frontmatter. Skips re-parsing from content.
 };
 
@@ -305,10 +305,10 @@ function createParser(options = {}) {
   parser.renderer.rules.footnote_block_open = () =>
     '<section class="footnotes">\n<ol class="footnotes-list">\n';
 
-  // Register typography markdown-it plugins (tags, wikilinks, etc.)
+  // Register typography markdown-it folios (tags, wikilinks, etc.)
   ensureTypography();
-  const mdPlugins = typoMdPlugins();
-  mdPlugins.forEach((p) => {
+  const mdFolios = typoMdFolios();
+  mdFolios.forEach((p) => {
     if (p.fn) parser.use(p.fn);
   });
 
@@ -337,7 +337,7 @@ function getCachedParser(options) {
  * @param {boolean} [options.sanitize=false] - Enable DOMPurify sanitization
  * @param {boolean} [options.renderHtmlAsRaw=false] - Render ```html blocks as raw HTML
  * @param {object} [options.frontmatter] - Pre-parsed frontmatter (skip re-parsing)
- * @param {Array} [options.plugins] - Folio press plugins from index.folio.js
+ * @param {Array} [options.folios] - Folio press folios from index.folio.js
  */
 export class Press {
   constructor(content, options = {}) {
@@ -417,7 +417,7 @@ export class Press {
    *
    * Pipeline:
    *   1. Pre-processing (typography: ::syntax, obsidian comments)
-   *   2. Folio press plugins (::patterns from index.folio.js)
+   *   2. Folio press folios (::patterns from index.folio.js)
    *   3. Markdown-it rendering
    *   4. Post-processing (typography: punctuation, quotes, fractions, arrows, spacing, orphans)
    *   5. Sanitization (opt-in)
@@ -428,7 +428,7 @@ export class Press {
     ensureTypography();
 
     const locale = this.options.locale || "en";
-    const plugins = this.options.plugins || [];
+    const folios = this.options.folios || [];
 
     // Extract body (without frontmatter)
     const { body } = parseFrontmatter(this.content);
@@ -442,17 +442,17 @@ export class Press {
     let processed = typoPre(body, {
       locale,
       frontmatter: fm,
-      checkSyntax: false, // Defer until after plugins
+      checkSyntax: false, // Defer until after folios
     });
 
-    // ── STAGE 2: Folio press plugins ────────────────────────
+    // ── STAGE 2: Folio press folios ────────────────────────
     // These come from index.folio.js `press` config. Passed explicitly.
-    const pressPlugins = (plugins || []).filter((p) => !!p.press);
+    const pressFolios = (folios || []).filter((p) => !!p.press);
 
-    for (const plugin of pressPlugins) {
-      const press = plugin.press;
+    for (const folio of pressFolios) {
+      const press = folio.press;
 
-      // Check if plugin should activate
+      // Check if folio should activate
       const shouldActivate =
         typeof press.match === "function"
           ? press.match({ frontmatter: fm, content: processed })
@@ -466,8 +466,8 @@ export class Press {
       }
 
       // Collect head entries
-      if (Array.isArray(plugin.head)) {
-        for (const entry of plugin.head) {
+      if (Array.isArray(folio.head)) {
+        for (const entry of folio.head) {
           if (typeof entry === "object" && entry.inline) {
             this._head += entry.inline + "\n";
           }

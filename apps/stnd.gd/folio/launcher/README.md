@@ -244,7 +244,7 @@ register(
 - **Context Filtering**: `getPageState()`, `getContextualCommands()`
 - **Event Helpers**: `launcherView()`, `launcherOpenWithPrompt()`, `launcherPrompt()`, `launcherToggle()`
 - **Svelte Actions**: `openLauncher()`, `toggleLauncher()`
-- **Plugin Registration**: `initActions()`, `initViews()` (internal)
+- **Folio Registration**: `initActions()`, `initViews()` (internal)
 - **Boot Function**: `bootLauncher()`
 
 **All exports from a single file:**
@@ -278,7 +278,7 @@ await bootLauncher();
 - Command list with filtering
 - View rendering system
 - Context-aware command display
-- Integration with plugin system
+- Integration with folio system
 
 ---
 
@@ -429,7 +429,7 @@ launcherToggle();
 
 - [ ] Command history (recently used commands)
 - [ ] Command aliases (e.g., `::h` for `::home`)
-- [ ] Plugin system (register commands from external packages)
+- [ ] Folio system (register commands from external packages)
 - [ ] Command chaining (e.g., `::theme-swiss && ::dark`)
 - [ ] AI-powered command suggestions
 - [ ] Command palette theming (match note themes)
