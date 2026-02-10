@@ -74,6 +74,9 @@ export interface NoteData {
   author?: AuthorData;
   // Serialized Frontmatter (JSON)
   frontmatter?: Record<string, any>;
+  // Display
+  theme?: string;
+  pinned?: boolean;
   // Legacy/Internal
   authorDefaults?: any;
 }
@@ -497,7 +500,7 @@ export class Note extends StandardModel<NoteData, Root> {
           )
           .bind(sourceId, link.targetSlug, targetOwnerId)
           .run();
-      } catch (e) { }
+      } catch (e) {}
     }
   }
 
@@ -648,9 +651,9 @@ export class Note extends StandardModel<NoteData, Root> {
         expiration:
           this.raw.daysRemaining !== undefined
             ? {
-              expiresAt: this.raw.expires_at,
-              daysRemaining: this.raw.daysRemaining,
-            }
+                expiresAt: this.raw.expires_at,
+                daysRemaining: this.raw.daysRemaining,
+              }
             : undefined,
       },
       folios: {
@@ -947,7 +950,7 @@ export class Note extends StandardModel<NoteData, Root> {
     let normalized = target.trim();
     try {
       normalized = decodeURIComponent(normalized);
-    } catch (e) { }
+    } catch (e) {}
     normalized = normalized.replace(/\.mdx?$/i, "");
     normalized = normalized.replace(/\.html?$/i, "");
     normalized = normalized.replace(/^\.\.\//g, "");

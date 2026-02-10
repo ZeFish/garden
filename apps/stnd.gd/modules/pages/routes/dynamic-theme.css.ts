@@ -1,18 +1,18 @@
 /**
  * Dynamic CSS Endpoint - Server-Side CSS Generation
  * GET /dynamic-theme.css
- * 
+ *
  * This endpoint demonstrates how to generate CSS dynamically using:
  * 1. Server-side data from D1 (user preferences)
  * 2. Environment variables (brand colors, feature flags)
  * 3. Cloudflare KV/D1 (theme configurations)
  * 4. Request context (user agent, cookies, headers)
- * 
+ *
  * The CSS is generated on the Cloudflare Edge for each request,
  * allowing personalization without client-side JavaScript.
- * 
+ *
  * Philosophy: "Every request creates a world" - Root Architecture
- * 
+ *
  * @see AGENTS.md - "CSS in SSR the dream" pattern
  */
 
@@ -31,25 +31,22 @@ export const GET: APIRoute = async ({ locals, request }) => {
     // SAFETY: Return minimal CSS if Garden isn't available
     if (!root?.garden) {
       log.warn("Garden context not available, returning fallback CSS");
-      return new Response(
-        `:root { --dynamic-status: "unavailable"; }`,
-        {
-          status: 200,
-          headers: {
-            "Content-Type": "text/css; charset=utf-8",
-            "Cache-Control": "public, max-age=300", // 5 minutes
-          },
+      return new Response(`:root { --dynamic-status: "unavailable"; }`, {
+        status: 200,
+        headers: {
+          "Content-Type": "text/css; charset=utf-8",
+          "Cache-Control": "public, max-age=300", // 5 minutes
         },
-      );
+      });
     }
 
     // =========================================================================
     // 1. ACCESS SERVER-SIDE DATA
     // =========================================================================
 
-    const visitor = root.garden.visitor.raw;
+    const visitor = root.visitor.raw;
     const isAnonymous = visitor.isAnonymous;
-    const preferences = visitor.preferences || {};
+    const preferences: Record<string, any> = visitor.preferences || {};
 
     // Environment variables (safe - never exposed to client)
     // These come from Cloudflare bindings (configured in wrangler.toml or dashboard).
@@ -58,9 +55,10 @@ export const GET: APIRoute = async ({ locals, request }) => {
     //   to the current default "#e6005c".
     // - ENABLE_EXPERIMENTAL_FEATURES: feature flag ("true"/"false") toggling experimental
     //   CSS behavior. If unset or not "true", experimental branches remain disabled.
-    const env = root.garden.services.env;
+    const env = root.env || {};
     const BRAND_COLOR = env.BRAND_COLOR || "#e6005c"; // Default to magenta
-    const ENABLE_EXPERIMENTAL_FEATURES = env.ENABLE_EXPERIMENTAL_FEATURES === "true";
+    const ENABLE_EXPERIMENTAL_FEATURES =
+      env.ENABLE_EXPERIMENTAL_FEATURES === "true";
 
     // Theme from user preferences (set via ::theme-<name> command)
     const userTheme = preferences.theme || "default";
@@ -108,7 +106,7 @@ export const GET: APIRoute = async ({ locals, request }) => {
       .experimental-feature {
         animation: pulse 2s ease-in-out infinite;
       }
-      
+
       @keyframes pulse {
         0%, 100% { opacity: 1; }
         50% { opacity: 0.7; }
@@ -151,14 +149,14 @@ export const GET: APIRoute = async ({ locals, request }) => {
 :root {
   /* Brand colors from environment variables */
   --dynamic-brand: ${BRAND_COLOR};
-  
+
   /* Theme-specific variables */
   ${themeVariables}
-  
+
   /* User context */
-  --dynamic-user-tier: "${visitor.tier || 'anonymous'}";
+  --dynamic-user-tier: "${visitor.tier || "anonymous"}";
   --dynamic-theme-name: "${userTheme}";
-  
+
   /* Feature flags */
   --dynamic-experimental: ${ENABLE_EXPERIMENTAL_FEATURES ? '"enabled"' : '"disabled"'};
 }
@@ -248,16 +246,13 @@ ${userCustomStyles}
     log.error("Failed to generate dynamic CSS:", error);
 
     // Return minimal CSS on error to avoid breaking the page
-    return new Response(
-      `:root { --dynamic-status: "error"; }`,
-      {
-        status: 200, // Return 200 to avoid breaking page load
-        headers: {
-          "Content-Type": "text/css; charset=utf-8",
-          "Cache-Control": "no-store, max-age=0", // Don't cache errors
-        },
+    return new Response(`:root { --dynamic-status: "error"; }`, {
+      status: 200, // Return 200 to avoid breaking page load
+      headers: {
+        "Content-Type": "text/css; charset=utf-8",
+        "Cache-Control": "no-store, max-age=0", // Don't cache errors
       },
-    );
+    });
   }
 };
 

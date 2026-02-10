@@ -34,7 +34,7 @@ const possiblePaths = [
 let note = null;
 let html = "";
 let headExtras = "";
-let frontmatter = {};
+let frontmatter: Record<string, any> = {};
 
 for (const path of possiblePaths) {
   if (contentFiles[path]) {

@@ -5,9 +5,12 @@
   "scripts": {
     "build": "turbo run build",
     "dev": "turbo run dev",
+    "outdated": "node scripts/outdated.mjs",
+    "outdated:all": "node scripts/outdated.mjs --all",
+    "upgrade": "pnpm update --interactive --recursive --latest",
     "boundaries": "depcruise --config .dependency-cruiser.cjs",
-    "boundaries:gd": "cd apps/stnd.gd && npx depcruise --config ../../.dependency-cruiser.cjs folio/",
-    "boundaries:ade": "cd apps/ade && npx depcruise --config ../../.dependency-cruiser.cjs folio/",
+    "boundaries:gd": "cd apps/stnd.gd && npx depcruise --config ../../.dependency-cruiser.cjs modules/",
+    "boundaries:ade": "cd apps/ade && npx depcruise --config ../../.dependency-cruiser.cjs modules/",
     "dev:desktop": "cd apps/desktop && pnpm run tauri:dev",
     "build:desktop": "cd apps/desktop && pnpm run tauri:build",
     "build:macos": "cd apps/macos && ./build.sh release",
@@ -26,11 +29,17 @@
     "@changesets/cli": "^2.29.8",
     "dependency-cruiser": "^17.3.8",
     "prettier": "^3.8.1",
-    "turbo": "^2.7.6"
+    "turbo": "^2.8.4"
   },
   "overrides": {
     "cookie": "^0.7.0",
     "@notionhq/client": "^5.9.0"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild",
+      "workerd"
+    ]
   },
   "packageManager": "pnpm@10.28.2",
   "dependencies": {

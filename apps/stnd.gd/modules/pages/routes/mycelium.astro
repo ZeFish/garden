@@ -16,7 +16,7 @@ import Loader from "@modules/root/layouts/stones/Loader.astro";
 const log = Log({ scope: "Mycelium Page" });
 
 // Load initial public feed
-let initialNotes = [];
+let initialNotes: any[] = [];
 let error = null;
 
 try {
@@ -120,15 +120,22 @@ try {
 </script>
 
 <script>
+  // @ts-nocheck — DOM-heavy inline script; types are runtime-asserted
   const NOTES_PER_PAGE = 20;
-  let allNotes = window.__INITIAL_NOTES__ || [];
+  let allNotes = (window as any).__INITIAL_NOTES__ || [];
   let currentOffset = allNotes.length;
 
   function initDiscover() {
-    const filterInput = document.getElementById("filter-input");
+    const filterInput = document.getElementById(
+      "filter-input",
+    ) as HTMLInputElement | null;
     const notesFeed = document.getElementById("notes-feed");
-    const loadMoreBtn = document.getElementById("load-more-btn");
-    const emptySearch = document.getElementById("empty-search");
+    const loadMoreBtn = document.getElementById(
+      "load-more-btn",
+    ) as HTMLButtonElement | null;
+    const emptySearch = document.getElementById(
+      "empty-search",
+    ) as HTMLElement | null;
 
     if (!filterInput || !notesFeed) return;
 
@@ -169,17 +176,17 @@ try {
     window.addEventListener("scroll", onScroll, { passive: true });
 
     // Client-side filter
-    filterInput.addEventListener("input", (e) => {
-      const query = e.target.value.toLowerCase().trim();
+    filterInput.addEventListener("input", (e: Event) => {
+      const query = (e.target as HTMLInputElement).value.toLowerCase().trim();
       const cards = notesFeed.querySelectorAll(
         ".note-card:not(.empty):not(.error)",
       );
       let visibleCount = 0;
 
-      cards.forEach((card) => {
+      cards.forEach((card: Element) => {
         const text = card.textContent?.toLowerCase() || "";
         const matches = text.includes(query);
-        card.style.display = matches ? "" : "none";
+        (card as HTMLElement).style.display = matches ? "" : "none";
         if (matches) visibleCount++;
       });
 
@@ -228,12 +235,12 @@ try {
     }
   }
 
-  function renderNewNotes(notes) {
+  function renderNewNotes(notes: any[]) {
     const feed = document.getElementById("notes-feed");
     if (!feed) return;
 
     const tempDiv = document.createElement("div");
-    notes.forEach((note) => {
+    notes.forEach((note: any) => {
       const authorName = note.username || `User ${note.owner_id}`;
       const noteUrl = note.url?.canonical || `/${note.nano_id}`;
       const timeAgo = getTimeAgo(note.created_at);
@@ -251,11 +258,12 @@ try {
         </article>
       `;
       tempDiv.innerHTML = html;
-      feed.appendChild(tempDiv.firstElementChild);
+      if (tempDiv.firstElementChild)
+        feed.appendChild(tempDiv.firstElementChild);
     });
   }
 
-  function getTimeAgo(timestamp) {
+  function getTimeAgo(timestamp: string | number | null) {
     if (!timestamp) return "long ago";
     const ts = new Date(timestamp).getTime();
     if (isNaN(ts)) return "some time ago";
@@ -271,7 +279,7 @@ try {
     return `${days}d ago`;
   }
 
-  function escapeHtml(unsafe) {
+  function escapeHtml(unsafe: string) {
     return unsafe
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")

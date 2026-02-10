@@ -53,7 +53,6 @@
 
 // The Root Context (contains everything)
 export { default as Root } from "./Root";
-export type { RootServices } from "./Root";
 
 // Core domain models
 export { default as Visitor, ANONYMOUS_CONSTANTS } from "./Visitor";

@@ -29,7 +29,10 @@
  * @param {URL|string} [context.url] - Request URL for hostname detection
  * @returns {"development"|"preview"|"production"}
  */
-export function detectEnv({ env, url } = {}) {
+export function detectEnv({
+  env,
+  url,
+}: { env?: any; url?: URL | string } = {}) {
   if (env?.ENVIRONMENT) {
     const val = env.ENVIRONMENT.toLowerCase();
     if (val === "preview") return "preview";
@@ -42,7 +45,8 @@ export function detectEnv({ env, url } = {}) {
   } catch {}
 
   if (url) {
-    const hostname = typeof url === "string" ? new URL(url).hostname : url.hostname;
+    const hostname =
+      typeof url === "string" ? new URL(url).hostname : url.hostname;
     if (hostname.includes(".pages.dev")) return "preview";
   }
 
@@ -54,7 +58,7 @@ export function detectEnv({ env, url } = {}) {
  * @param {object} [context] - See detectEnv
  * @returns {boolean}
  */
-export function isDev(context) {
+export function isDev(context?: { env?: any; url?: URL | string }) {
   return detectEnv(context) === "development";
 }
 
@@ -63,7 +67,7 @@ export function isDev(context) {
  * @param {object} [context] - See detectEnv
  * @returns {boolean}
  */
-export function isPreview(context) {
+export function isPreview(context?: { env?: any; url?: URL | string }) {
   return detectEnv(context) === "preview";
 }
 
@@ -72,7 +76,7 @@ export function isPreview(context) {
  * @param {object} [context] - See detectEnv
  * @returns {boolean}
  */
-export function isProduction(context) {
+export function isProduction(context?: { env?: any; url?: URL | string }) {
   return detectEnv(context) === "production";
 }
 
@@ -82,6 +86,6 @@ export function isProduction(context) {
  * @param {object} [context] - See detectEnv
  * @returns {boolean}
  */
-export function isNonProduction(context) {
+export function isNonProduction(context?: { env?: any; url?: URL | string }) {
   return detectEnv(context) !== "production";
 }

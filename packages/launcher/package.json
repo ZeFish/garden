@@ -12,7 +12,7 @@
   },
   "dependencies": {
     "@stnd/log": "workspace:*",
-    "svelte": ">=5.0.0"
+    "svelte": "^5.50.1"
   },
   "peerDependencies": {
     "astro": ">=5.0.0"

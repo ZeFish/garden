@@ -3,7 +3,7 @@
  */
 import { defineAction } from "astro:actions";
 import { z } from "zod";
-import Author from "@modules/root/models/Author";
+import Author, { type AuthorData } from "@modules/root/models/Author";
 import Log from "@stnd/log";
 
 const log = Log({ scope: "domain-actions" });
@@ -16,7 +16,7 @@ export const actions = {
       const { root } = context.locals;
       if (!root?.visitor || root.visitor.raw.isAnonymous)
         throw new Error("Auth required");
-      const author = new Author(root, root.visitor.raw);
+      const author = new Author(root, root.visitor.raw as AuthorData);
       const isVerified = !!author.raw.custom_domain_verified;
       return {
         success: true,
@@ -39,7 +39,7 @@ export const actions = {
       const { root } = context.locals;
       if (!root?.visitor || root.visitor.raw.isAnonymous)
         throw new Error("Auth required");
-      const author = new Author(root, root.visitor.raw);
+      const author = new Author(root, root.visitor.raw as AuthorData);
       if (!author.raw.isPaying) throw new Error("Paid feature only");
       const result = await author.setCustomDomain(input.domain);
       log.info("Custom domain set", {
@@ -56,10 +56,10 @@ export const actions = {
       const { root } = context.locals;
       if (!root?.visitor || root.visitor.raw.isAnonymous)
         throw new Error("Auth required");
-      const user = root.visitor.raw;
+      const user = root.visitor.raw as AuthorData;
       if (!user.custom_domain || !user.custom_domain_verification_token)
         throw new Error("No domain pending");
-      if (user.custom_domain_verified === 1)
+      if (user.custom_domain_verified)
         return { success: true, message: "Already verified" };
       const author = new Author(root, user);
       await author.verifyCustomDomain();
@@ -76,7 +76,7 @@ export const actions = {
       const { root } = context.locals;
       if (!root?.visitor || root.visitor.raw.isAnonymous)
         throw new Error("Auth required");
-      const author = new Author(root, root.visitor.raw);
+      const author = new Author(root, root.visitor.raw as AuthorData);
       await author.removeCustomDomain();
       return { success: true };
     },
@@ -89,7 +89,7 @@ export const actions = {
       const { root } = context.locals;
       if (!root?.visitor || root.visitor.raw.isAnonymous)
         throw new Error("Auth required");
-      const author = new Author(root, root.visitor.raw);
+      const author = new Author(root, root.visitor.raw as AuthorData);
       const result = await author.getOrCreateEmailAddress();
       return { success: true, data: { email_address: result.emailAddress } };
     },
@@ -101,7 +101,7 @@ export const actions = {
       const { root } = context.locals;
       if (!root?.visitor || root.visitor.raw.isAnonymous)
         throw new Error("Auth required");
-      const author = new Author(root, root.visitor.raw);
+      const author = new Author(root, root.visitor.raw as AuthorData);
       const result = await author.regenerateEmailAddress();
       return { success: true, data: { email_address: result.emailAddress } };
     },
