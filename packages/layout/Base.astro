@@ -1,57 +1,42 @@
 ---
 import "virtual:stnd/styles";
+import config from "virtual:stnd/config";
 import Meta from "./Meta.astro";
 import Menu from "@stnd/ui/Menu.astro";
 import Logo from "@stnd/ui/Logo.astro";
 import Toast from "@stnd/ui/Toast.astro";
 import Log from "@stnd/log";
 
-// Create logger for this layout
 const log = Log({ scope: "Base Layout" });
-
-// Access site configuration from global
-const config = (globalThis["__STANDARD_CONFIG__"] as any) || {};
 
 // ========================================
 // PROPS INTERFACE
 // ========================================
 
 interface Props {
-  frontmatter?: {
-    title?: string;
-    description?: string;
-    image?: string;
-    created?: string;
-    modified?: string;
-    tags?: string[];
-    securityHeaders?: boolean;
-    backlinks?: {
-      inbound?: string[];
-      outbound?: string[];
-      meta?: Record<string, any>;
-    };
-  };
-  site?: any;
   title?: string;
   description?: string;
   image?: string;
   created?: string;
   modified?: string;
   tags?: string[];
-  securityHeaders?: boolean;
+  securityHeaders?: {
+    csp?: string;
+    referrerPolicy?: string;
+    permissions?: string;
+    xContentTypeOptions?: string;
+  };
   class?: string;
 }
 
 const {
-  frontmatter,
-  site = config || {},
-  title = frontmatter?.title || config?.title,
-  description = frontmatter?.description || config?.description,
-  image = frontmatter?.image,
-  created = frontmatter?.created,
-  modified = frontmatter?.modified,
-  tags = frontmatter?.tags || config?.tags || [],
-  securityHeaders = frontmatter?.securityHeaders,
+  title = config?.title,
+  description = config?.description,
+  image,
+  created,
+  modified,
+  tags,
+  securityHeaders,
   class: className,
 } = Astro.props as Props;
 
@@ -61,14 +46,13 @@ const year = new Date().getFullYear();
 <!doctype html>
 <html
   class="rhythm"
-  lang={site.language || config?.language || "en"}
-  data-standard-version={site.version || config?.version}
+  lang={config?.language || "en"}
+  data-standard-version={config?.version}
   data-theme="system"
 >
   <head>
     <meta name="astro-view-transitions-enabled" content="true" />
     <Meta
-      site={site}
       title={title}
       description={description}
       image={image}
@@ -83,7 +67,7 @@ const year = new Date().getFullYear();
       src="/assets/standard/standard.bundle.full.js"
       transition:persist></script>
     {
-      config.lab ? (
+      config?.lab ? (
         <script
           is:inline
           src="/assets/standard/standard.lab.js"
@@ -102,7 +86,7 @@ const year = new Date().getFullYear();
         <a href="/" class="no-underline"><Logo /></a>
       </p>
       <Menu
-        items={site.nav?.header || config?.nav?.header || []}
+        items={config?.nav?.header || []}
         class="horizontal"
       />
     </header>
@@ -116,8 +100,8 @@ const year = new Date().getFullYear();
     <footer class="smaller font-interface">
       <p>
         &copy; {year}
-        {site.author?.name || site.author || config?.author?.name} &middot;
-        <a href="/">{site.title || config?.title}</a>
+        {config?.author?.name || config?.author} &middot;
+        <a href="/">{config?.title}</a>
       </p>
     </footer>
 

@@ -1,14 +1,19 @@
 ---
 /**
- * Meta.astro — Universal Meta Tags
+ * Meta.astro — Universal <head> Meta Tags
  *
- * Clean, prop-driven. No phantom config objects.
- * Pass what you need, everything else has sane defaults.
+ * Self-contained, zero-config. Reads site defaults from virtual:stnd/config
+ * (same pattern as manifest/robots/headers folios). Per-page props override.
+ *
+ * Usage:
+ *   <Meta />                              — site defaults from config
+ *   <Meta title="My Page" />              — override title
+ *   <Meta title="Article" type="article" created="2024-01-01" />
  */
-import { getExcerpt } from "@stnd/utils";
+import config from "virtual:stnd/config";
 
 interface Props {
-  // Core
+  // Per-page metadata (overrides config defaults)
   title?: string;
   description?: string;
   image?: string;
@@ -18,28 +23,30 @@ interface Props {
   modified?: string;
   tags?: string[];
 
-  // Content source (object with toViewModel() for dynamic pages)
-  frontmatter?: any;
-  dataSource?: any;
-  page?: any;
+  // Page type (controls og:type and Schema.org @type)
+  type?: "website" | "article" | "profile";
 
-  // Security
-  securityHeaders?: any;
+  // Appearance
+  themeColor?: string | { light: string; dark: string };
+  tileColor?: string;
+
+  // Security & visibility
+  securityHeaders?: {
+    csp?: string;
+    referrerPolicy?: string;
+    permissions?: string;
+    xContentTypeOptions?: string;
+  };
   visibility?: "public" | "private" | "unlisted";
 
-  // Features
+  // Optional features
   rssFeedUrl?: string | null;
   rssFeedTitle?: string;
-  enableClientRouter?: boolean;
-  injectState?: boolean;
   faviconPath?: string;
-  fontsUrl?: string;
   headExtensions?: string | string[];
 }
 
 const {
-  frontmatter,
-  page = {},
   title: propsTitle,
   description: propsDescription,
   image: propsImage,
@@ -48,54 +55,34 @@ const {
   created: propsCreated,
   modified: propsModified,
   tags: propsTags,
+  type = "website",
+  themeColor,
+  tileColor,
   securityHeaders,
   visibility = "public",
-  dataSource,
   rssFeedUrl,
   rssFeedTitle,
-  enableClientRouter = false,
-  injectState = false,
   faviconPath,
-  fontsUrl,
   headExtensions,
 } = Astro.props as Props;
 
-// Context data (framework-agnostic — works with or without a Root)
-const contextData =
-  (Astro.locals as any)?.garden || (Astro.locals as any)?.context;
-const dataView =
-  dataSource && typeof dataSource.toViewModel === "function"
-    ? await dataSource.toViewModel()
-    : null;
+// ── Site defaults from standard() config ──
+const siteTitle = config.title || "";
+const siteDescription = config.description || "";
+const siteAuthor = config.author?.name || "";
+const siteLanguage = config.language || "en";
 
-// User preferences (if context available)
-const userPrefs = contextData?.visitor?.raw?.preferences ||
-  contextData?.preferences || {
-    colorMode: "light",
-    uiLanguage: "en",
-  };
+// ── Resolved metadata — props override config ──
+const title = propsTitle || siteTitle;
+const description = propsDescription || siteDescription;
+const authorName = propsAuthor || siteAuthor;
+const pageLanguage = propsLanguage || siteLanguage;
+const image = propsImage;
+const created = propsCreated;
+const modified = propsModified;
+const tags = propsTags;
 
-// Frontmatter merge (props override dataSource override frontmatter)
-const sourceFrontmatter =
-  dataView?.frontmatter || dataSource?.raw?.frontmatter || {};
-const effectiveFrontmatter = { ...frontmatter, ...sourceFrontmatter };
-
-// Resolved metadata — explicit props win, then dataSource, then frontmatter
-const ogData = dataView?.og || {};
-const title = propsTitle || ogData.title || effectiveFrontmatter?.title || "";
-const description =
-  propsDescription ||
-  ogData.description ||
-  effectiveFrontmatter?.description ||
-  "";
-const image = propsImage || ogData.image || effectiveFrontmatter?.image;
-const created = propsCreated || effectiveFrontmatter?.created;
-const modified = propsModified || effectiveFrontmatter?.modified;
-const tags = propsTags || effectiveFrontmatter?.tags;
-const authorName = propsAuthor || ogData.author || "";
-const pageLanguage = propsLanguage || userPrefs.uiLanguage || "en";
-
-// URL construction — Astro.site is the canonical source
+// ── URL construction ──
 const baseUrl = Astro.site?.toString().replace(/\/$/, "") || "";
 const pageUrl = new URL(Astro.url.pathname, baseUrl || "http://localhost:4321");
 const canonicalUrl = new URL(
@@ -103,41 +90,44 @@ const canonicalUrl = new URL(
   baseUrl || "http://localhost:4321",
 );
 
-// Description
-const pageExcerpt = page.rawInput ? String(page.rawInput) : "";
-const metaDescription = (
-  description ||
-  getExcerpt(pageExcerpt, { maxChars: 150 }) ||
-  ""
-).toString();
+// ── Description ──
+const metaDescription = (description || "").toString();
 
-// Image
+// ── Image ──
 const imageUrl = image
   ? image.startsWith("http")
     ? image
     : `${baseUrl}/assets/img/${image}`
-  : ogData.image ||
-    (baseUrl ? `${baseUrl}/assets/img/default.png` : "/assets/img/default.png");
+  : baseUrl
+    ? `${baseUrl}/assets/img/default.png`
+    : "/assets/img/default.png";
 const imageAlt = title || "";
 
-// Dates
-const datePublished = ogData.date
-  ? new Date(ogData.date).toISOString()
-  : created
-    ? new Date(created).toISOString()
-    : dataView?.date
-      ? new Date(dataView.date).toISOString()
-      : null;
+// ── Dates ──
+const datePublished = created ? new Date(created).toISOString() : null;
 const dateModified =
   modified || created ? new Date(modified || created).toISOString() : null;
 
-// Favicon
-const usesAssetsFavicon =
-  faviconPath === "/assets/favicon" || (contextData && !faviconPath);
-const faviconBasePath =
-  faviconPath || (usesAssetsFavicon ? "/assets/favicon" : "/favicons");
+// ── Favicon ──
+const faviconBase = faviconPath || "/assets/favicon";
 
-// Head extensions
+// ── Theme colors ──
+const resolvedThemeColor =
+  typeof themeColor === "string"
+    ? { light: themeColor, dark: themeColor }
+    : themeColor || { light: "#ffffff", dark: "#1a1a1a" };
+const resolvedTileColor = tileColor || "#ffffff";
+
+// ── OG & Schema.org types ──
+const ogType = type;
+const schemaType =
+  type === "article"
+    ? "BlogPosting"
+    : type === "profile"
+      ? "ProfilePage"
+      : "WebSite";
+
+// ── Head extensions ──
 const headExtraHtml = Array.isArray(headExtensions)
   ? headExtensions.join("\n")
   : headExtensions || "";
@@ -150,20 +140,6 @@ const headExtraHtml = Array.isArray(headExtensions)
   name="viewport"
   content="width=device-width, initial-scale=1, viewport-fit=cover"
 />
-
-{
-  contextData && (
-    <>
-      <meta name="mobile-web-app-capable" content="yes" />
-      <meta
-        name="apple-mobile-web-app-status-bar-style"
-        content="black-translucent"
-      />
-    </>
-  )
-}
-
-{fontsUrl && <link rel="stylesheet" href={fontsUrl} />}
 
 <title>{title}</title>
 <meta name="description" content={metaDescription} />
@@ -239,9 +215,9 @@ const headExtraHtml = Array.isArray(headExtensions)
 
 <!-- Open Graph -->
 <meta property="og:title" content={title} />
-<meta property="og:type" content={title ? "article" : "website"} />
+<meta property="og:type" content={ogType} />
 <meta property="og:locale" content={pageLanguage} />
-{title && <meta property="og:site_name" content={title} />}
+{siteTitle && <meta property="og:site_name" content={siteTitle} />}
 <meta property="og:url" content={pageUrl} />
 <meta property="og:description" content={metaDescription} />
 
@@ -251,7 +227,7 @@ const headExtraHtml = Array.isArray(headExtensions)
 <meta property="og:image:height" content="630" />
 
 {
-  datePublished && (
+  type === "article" && datePublished && (
     <>
       <meta property="article:published_time" content={datePublished} />
       {authorName && <meta property="article:author" content={authorName} />}
@@ -275,8 +251,8 @@ const headExtraHtml = Array.isArray(headExtensions)
   type="application/ld+json"
   set:html={JSON.stringify({
     "@context": "https://schema.org",
-    "@type": title ? "BlogPosting" : "WebSite",
-    ...(title
+    "@type": schemaType,
+    ...(type === "article"
       ? {
           headline: title,
           description: metaDescription,
@@ -297,7 +273,7 @@ const headExtraHtml = Array.isArray(headExtensions)
           mainEntityOfPage: { "@type": "WebPage", "@id": pageUrl },
         }
       : {
-          name: title,
+          name: siteTitle || title,
           description: metaDescription,
           url: baseUrl,
           ...(authorName
@@ -310,68 +286,35 @@ const headExtraHtml = Array.isArray(headExtensions)
 />
 
 <!-- Favicons -->
-{
-  usesAssetsFavicon ? (
-    <>
-      <link
-        rel="icon"
-        type="image/png"
-        href={`${faviconBasePath}/favicon-96x96.png`}
-        sizes="96x96"
-      />
-      <link
-        rel="icon"
-        type="image/svg+xml"
-        href={`${faviconBasePath}/favicon.svg`}
-      />
-      <link rel="shortcut icon" href={`${faviconBasePath}/favicon.ico`} />
-      <link
-        rel="apple-touch-icon"
-        sizes="180x180"
-        href={`${faviconBasePath}/apple-touch-icon.png`}
-      />
-      {title && <meta name="apple-mobile-web-app-title" content={title} />}
-      <link rel="manifest" href={`${faviconBasePath}/site.webmanifest`} />
-    </>
-  ) : (
-    <>
-      <link
-        rel="apple-touch-icon"
-        sizes="180x180"
-        href={`${faviconBasePath}/apple-touch-icon.png`}
-      />
-      <link
-        rel="icon"
-        type="image/png"
-        sizes="32x32"
-        href={`${faviconBasePath}/favicon-32x32.png`}
-      />
-      <link
-        rel="icon"
-        type="image/png"
-        sizes="16x16"
-        href={`${faviconBasePath}/favicon-16x16.png`}
-      />
-      <link rel="manifest" href="/site.webmanifest" />
-      <link
-        rel="mask-icon"
-        href={`${faviconBasePath}/safari-pinned-tab.svg`}
-        color="#000000"
-      />
-      <link rel="shortcut icon" href={`${faviconBasePath}/favicon.ico`} />
-    </>
-  )
-}
+<link
+  rel="icon"
+  type="image/png"
+  href={`${faviconBase}/favicon-96x96.png`}
+  sizes="96x96"
+/>
+<link
+  rel="icon"
+  type="image/svg+xml"
+  href={`${faviconBase}/favicon.svg`}
+/>
+<link rel="shortcut icon" href={`${faviconBase}/favicon.ico`} />
+<link
+  rel="apple-touch-icon"
+  sizes="180x180"
+  href={`${faviconBase}/apple-touch-icon.png`}
+/>
+<meta name="apple-mobile-web-app-title" content={siteTitle || title || ""} />
+<link rel="manifest" href={`${faviconBase}/site.webmanifest`} />
 
 <!-- Mobile -->
 <meta
   name="theme-color"
-  content="#ff0000"
+  content={resolvedThemeColor.light}
   media="(prefers-color-scheme: light)"
 />
 <meta
   name="theme-color"
-  content="#0000ff"
+  content={resolvedThemeColor.dark}
   media="(prefers-color-scheme: dark)"
 />
 <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -381,8 +324,8 @@ const headExtraHtml = Array.isArray(headExtensions)
 />
 
 <!-- Windows Tiles -->
-<meta name="msapplication-TileColor" content="#000000" />
+<meta name="msapplication-TileColor" content={resolvedTileColor} />
 <meta
   name="msapplication-config"
-  content={`${baseUrl || ""}/favicons/browserconfig.xml`}
+  content={`${faviconBase}/browserconfig.xml`}
 />

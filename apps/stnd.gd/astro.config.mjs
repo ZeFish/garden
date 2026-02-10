@@ -28,7 +28,7 @@ export default defineConfig({
   },
   integrations: [
     standard({
-      // Standard integration options (defaults noted)
+      title: "Standard Garden",
       logLevel: "DEBUG",
       pluginFolder: "folio",
       pluginLoad: [

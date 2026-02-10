@@ -73,14 +73,16 @@ const {
 <head>
     <ClientRouter />
     <Meta
-      dataSource={note}
       title={title}
+      description={note?.raw?.frontmatter?.description}
+      image={note?.raw?.frontmatter?.image}
+      created={note?.raw?.frontmatter?.created}
+      modified={note?.raw?.frontmatter?.modified}
+      tags={note?.raw?.frontmatter?.tags}
+      type={note ? "article" : "website"}
       rssFeedUrl={rssFeedUrl}
       rssFeedTitle={rssFeedTitle}
-      enableClientRouter={true}
-      injectState={true}
       faviconPath="/assets/favicon"
-      fontsUrl="https://use.typekit.net/epz8pgr.css"
       headExtensions={headExtras}
     />
 
