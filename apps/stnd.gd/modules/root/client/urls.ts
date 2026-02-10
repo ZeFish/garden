@@ -8,11 +8,14 @@
  * Keep client bundles light by isolating window/path parsing here.
  */
 
-const SHORT_DOMAIN = "https://stdn.gd";
+const SHORT_DOMAIN = "https://stnd.gd";
 
 function getPathParts(): string[] {
   if (typeof window === "undefined") return [];
-  return window.location.pathname.replace(/^\/+|\/+$/g, "").split("/").filter(Boolean);
+  return window.location.pathname
+    .replace(/^\/+|\/+$/g, "")
+    .split("/")
+    .filter(Boolean);
 }
 
 /**
@@ -119,7 +122,11 @@ export function noteToUrl(note: any): string {
   const slug = raw.slug;
 
   const isAnonymous = !ownerId || ownerId === 1;
-  const prefix = isAnonymous ? "/a" : username ? `/@${username}` : `/@${ownerId}`;
+  const prefix = isAnonymous
+    ? "/a"
+    : username
+      ? `/@${username}`
+      : `/@${ownerId}`;
   const identifier = isAnonymous ? nanoId : slug || nanoId;
   return identifier ? `${prefix}/${identifier}` : prefix;
 }

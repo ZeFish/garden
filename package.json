@@ -5,6 +5,7 @@
   "scripts": {
     "build": "turbo run build",
     "dev": "turbo run dev",
+    "deploy": "turbo run deploy --filter=artdenseigner --filter=stnd-build --filter=stnd-gd-web",
     "outdated": "node scripts/outdated.mjs",
     "outdated:all": "node scripts/outdated.mjs --all",
     "upgrade": "pnpm update --interactive --recursive --latest",
