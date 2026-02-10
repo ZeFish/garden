@@ -1,0 +1,149 @@
+/* =========================================================
+   Theme: Claude
+   A calm, serif-forward temperament with a restrained,
+   high-contrast palette tuned for typographic clarity.
+   Imports shared SASS variables so compile-time tokens
+   (e.g. $rhythm-elements) are available inside this file.
+   ========================================================= */
+
+[data-theme="claude"] {
+  /* Light theme foundations (OKLCH tuned) */
+  --color-light-background: oklch(0.98 0.01 95.1);
+  --color-light-foreground: oklch(0.34 0.03 95.72);
+  --color-light-accent: oklch(0.62 0.14 39.04);
+
+  /* Dark theme counterparts (kept expressive, slightly muted) */
+  --color-dark-foreground: oklch(0.81 0.01 93.01);
+  --color-dark-background: oklch(0.27 0 106.64);
+  --color-dark-accent: oklch(0.67 0.13 38.76);
+
+  /* Semantic / alias tokens */
+  --color-accent: var(--color-light-accent);
+  --color-code: var(--color-foreground);
+  --color-bold: var(--color-light-accent);
+  --color-italic: color-mix(
+    in srgb,
+    var(--color-accent) 65%,
+    var(--color-foreground)
+  );
+
+  /* Typographic voice */
+  --font-serif: "Ibarra Real Nova", Georgia, "Times New Roman", serif;
+  --font-monospace:
+    "MonoLisa", ui-monospace, SFMono-Regular, Menlo, Monaco, "Roboto Mono",
+    monospace;
+  --optical-ratio: 1.414;
+
+  /* Utility */
+  --claude-opacity: 18%;
+  --color-border: color-mix(in srgb, var(--color-foreground) 6%, transparent);
+
+  .dark {
+    --color-accent: var(--color-dark-accent);
+    --color-bold: var(--color-dark-accent);
+  }
+
+  /* ===== Visual debug helpers (uses compile-time rhythm selectors) ===== */
+  :is(#{$rhythm-elements}) {
+    outline: 1px dashed
+      color-mix(
+        in srgb,
+        var(--color-foreground) var(--claude-opacity),
+        transparent
+      );
+    outline-offset: var(--space);
+    border-radius: var(--radius);
+  }
+
+  :is(#{$rhythm-block-elements}) {
+    position: relative;
+    outline-offset: var(--space-2);
+  }
+
+  :is(#{$rhythm-block-elements})::before {
+    content: "Block";
+    position: absolute;
+    opacity: var(--claude-opacity);
+    font-size: var(--size-sm);
+    font-family: var(--font-monospace);
+    color: var(--color-foreground);
+    font-style: italic;
+    top: 0;
+    left: calc(var(--space) * -1);
+    transform: translateX(-100%);
+    z-index: 999999;
+  }
+
+  :is(#{$rhythm-block-small}) {
+    position: relative;
+    border: none;
+  }
+
+  :is(#{$rhythm-block-small})::before {
+    content: "Small";
+    opacity: var(--claude-opacity);
+    font-size: var(--size-sm);
+    color: var(--color-foreground);
+    font-style: italic;
+    font-family: var(--font-monospace);
+    position: absolute;
+    top: 0;
+    left: calc(var(--space) * -1);
+    transform: translateX(-100%);
+  }
+
+  /* Headings labeled for quick theme debugging */
+  :is(h1, h2, h3, h4, h5, h6) {
+    position: relative;
+    border: none;
+  }
+
+  :is(h1, h2, h3, h4, h5, h6)::before {
+    content: "";
+    opacity: var(--claude-opacity);
+    font-size: var(--size-sm);
+    color: var(--color-foreground);
+    font-weight: 400;
+    font-style: italic;
+    font-family: var(--font-monospace);
+    position: absolute;
+    top: 0;
+    left: calc(var(--space) * -1);
+    transform: translateX(-100%);
+  }
+
+  h1::before {
+    content: "h1";
+  }
+  h2::before {
+    content: "h2";
+  }
+  h3::before {
+    content: "h3";
+  }
+  h4::before {
+    content: "h4";
+  }
+  h5::before {
+    content: "h5";
+  }
+  h6::before {
+    content: "h6";
+  }
+
+  /* Prose niceties */
+  :is(article, .prose) {
+    background: transparent;
+    color: var(--color-foreground);
+    line-height: calc(var(--optical-ratio) + 0.25);
+  }
+
+  /* Small interactive touches */
+  a {
+    color: var(--color-accent);
+    text-decoration: underline dotted;
+    &:hover {
+      text-decoration-style: solid;
+    }
+  }
+}

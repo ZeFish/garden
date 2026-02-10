@@ -58,39 +58,45 @@ const siteUrl = Astro.site ? Astro.site.toString() : "";
       <span></span>
     </button>
 
-    {safeItems.length > 0 && (
-      <ul class="stnd-header-menu" data-stnd-menu>
-        {safeItems.map((item) => {
-          const href = item.url || "#";
-          const active = isActive(href);
-          const isAbsolute = /^https?:\/\//i.test(href);
-          const external = item.external || (isAbsolute && !href.startsWith(normalizePath(siteUrl)));
-          const rel = external ? "noopener noreferrer" : undefined;
-          const target = external ? "_blank" : undefined;
+    {
+      safeItems.length > 0 && (
+        <ul class="stnd-header-menu" data-stnd-menu>
+          {safeItems.map((item) => {
+            const href = item.url || "#";
+            const active = isActive(href);
+            const isAbsolute = /^https?:\/\//i.test(href);
+            const external =
+              item.external ||
+              (isAbsolute && !href.startsWith(normalizePath(siteUrl)));
+            const rel = external ? "noopener noreferrer" : undefined;
+            const target = external ? "_blank" : undefined;
 
-          return (
-            <li>
-              <a
-                href={href}
-                class:list={[{ "is-active": active }]}
-                aria-current={active ? "page" : undefined}
-                target={target}
-                rel={rel}
-              >
-                {item.title || "Untitled"}
-              </a>
-            </li>
-          );
-        })}
-      </ul>
-    )}
+            return (
+              <li>
+                <a
+                  href={href}
+                  class:list={[{ "is-active": active }]}
+                  aria-current={active ? "page" : undefined}
+                  target={target}
+                  rel={rel}
+                >
+                  {item.title || "Untitled"}
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      )
+    }
   </nav>
 </header>
 
 <script>
   document.addEventListener("astro:page-load", () => {
     const header = document.querySelector("[data-stnd-header]") as HTMLElement;
-    const burger = document.querySelector("[data-stnd-burger]") as HTMLButtonElement;
+    const burger = document.querySelector(
+      "[data-stnd-burger]",
+    ) as HTMLButtonElement;
     const menu = document.querySelector("[data-stnd-menu]") as HTMLElement;
     if (!header) return;
 
@@ -112,9 +118,9 @@ const siteUrl = Astro.site ? Astro.site.toString() : "";
     burger?.addEventListener("click", toggle);
 
     // Close menu when a link is clicked (mobile)
-    menu?.querySelectorAll("a").forEach((a) =>
-      a.addEventListener("click", close)
-    );
+    menu
+      ?.querySelectorAll("a")
+      .forEach((a) => a.addEventListener("click", close));
 
     // ── Scroll behavior ──
     let lastY = window.scrollY;
@@ -159,7 +165,7 @@ const siteUrl = Astro.site ? Astro.site.toString() : "";
         window.removeEventListener("scroll", onScroll);
         close();
       },
-      { once: true }
+      { once: true },
     );
   });
 </script>
@@ -234,9 +240,9 @@ const siteUrl = Astro.site ? Astro.site.toString() : "";
 
   /* ── Brand ── */
   .stnd-header-brand {
-    font-family: var(--font-header);
+    font-family: var(--font-interface);
     font-size: var(--size-base);
-    font-weight: 700;
+    font-weight: var(--font-header-weight);
     text-decoration: none;
     color: var(--color-foreground);
     z-index: 10;
@@ -249,13 +255,19 @@ const siteUrl = Astro.site ? Astro.site.toString() : "";
     list-style: none;
     margin: 0;
     padding: 0;
+    list-style: none;
+    padding-inline-start: 0;
+    li::before {
+      display: none;
+    }
   }
 
   .stnd-header-menu a {
     font-size: var(--size-sm);
     text-decoration: none;
     color: var(--color-muted);
-    transition: color 0.2s ease;
+    font-family: var(--font-interface);
+    transition: color var(--transition);
   }
   .stnd-header-menu a:hover,
   .stnd-header-menu a.is-active {
@@ -284,9 +296,16 @@ const siteUrl = Astro.site ? Astro.site.toString() : "";
     background-color: var(--color-foreground);
     transition: all 0.3s ease;
   }
-  .stnd-header-burger span:nth-child(1) { top: 0; }
-  .stnd-header-burger span:nth-child(2) { top: 0.45rem; width: 70%; }
-  .stnd-header-burger span:nth-child(3) { top: 0.9rem; }
+  .stnd-header-burger span:nth-child(1) {
+    top: 0;
+  }
+  .stnd-header-burger span:nth-child(2) {
+    top: 0.45rem;
+    width: 70%;
+  }
+  .stnd-header-burger span:nth-child(3) {
+    top: 0.9rem;
+  }
 
   /* Burger → X animation */
   .stnd-header-burger.is-active span:nth-child(1) {

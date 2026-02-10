@@ -26,7 +26,10 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 export default function standard(options = {}) {
-  const log = Log({ scope: "Core" });
+  const log = Log({
+    scope: "Core",
+    level: options?.debug ? "DEBUG" : undefined,
+  });
   let allLifecycleExtensions = [];
 
   /** Helper to filter registered hooks by name */
@@ -62,12 +65,13 @@ export default function standard(options = {}) {
         addWatchFile,
         addDevToolbarApp,
       }) => {
-        log.info("Phase: [config:setup] starting...");
+        log.debug("Phase: [config:setup] starting...");
 
         // Register Standard Debug Toggle in Astro Dev Bar
         addDevToolbarApp({
           id: "stnd-debug",
           name: "Standard Debug",
+          icon: "puzzle",
           entrypoint: fileURLToPath(
             new URL("./src/dev-toolbar/debug-toggle.js", import.meta.url),
           ),
@@ -75,6 +79,7 @@ export default function standard(options = {}) {
         addDevToolbarApp({
           id: "stnd-lab",
           name: "Standard Lab",
+          icon: "robot",
           entrypoint: fileURLToPath(
             new URL("./src/dev-toolbar/lab-toggle.js", import.meta.url),
           ),
@@ -308,8 +313,9 @@ export default function standard(options = {}) {
         if (modules.styles.length > 0) {
           injectScript("page-ssr", 'import "virtual:stnd/styles";');
           injectScript("page", 'import "virtual:stnd/styles";');
-          injectScript("page", 'import "@stnd/client/standard.lab.js";');
         }
+        // Ensure Standard Lab client is always available so the dev toolbar Lab button works
+        injectScript("page", 'import "@stnd/client/standard.lab.js";');
 
         [...new Set(modules.scripts)].forEach((s) => {
           injectScript("page", `import ${JSON.stringify(s)};`);
@@ -323,7 +329,7 @@ export default function standard(options = {}) {
           }
         });
 
-        log.info("Phase: [config:setup] success");
+        log.debug("Phase: [config:setup] success");
       },
 
       // --- Hook Proxying ---

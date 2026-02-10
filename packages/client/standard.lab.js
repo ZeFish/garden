@@ -223,6 +223,25 @@
       }
     }
 
+    // Emit a window event when the panel state changes so external clients
+    // (for example the dev toolbar) can stay in sync with the Lab visibility.
+    dispatchStateEvent() {
+      try {
+        if (
+          typeof window !== "undefined" &&
+          typeof window.dispatchEvent === "function"
+        ) {
+          window.dispatchEvent(
+            new CustomEvent("standardlab:state", {
+              detail: { state: this.state },
+            }),
+          );
+        }
+      } catch (e) {
+        console.warn("[StandardLab] dispatchStateEvent failed", e);
+      }
+    }
+
     /**
      * Add a custom theme to the theme selector
      * @param {string} value - Theme attribute value (e.g., "custom_dark")
@@ -384,12 +403,14 @@
       this.state = "quick";
       this.savePanelState("quick");
       this.createQuickPanel();
+      this.dispatchStateEvent();
     }
 
     openFull() {
       this.state = "full";
       this.savePanelState("full");
       this.createFullPanel();
+      this.dispatchStateEvent();
     }
 
     close() {
@@ -405,6 +426,7 @@
       }
       this.state = "dormant";
       this.savePanelState("dormant");
+      this.dispatchStateEvent();
     }
 
     /**
@@ -547,10 +569,7 @@
         .querySelector('[data-toggle="debug"]')
         ?.addEventListener("change", (e) => {
           const isEnabled = e.target.checked;
-          document.documentElement.classList.toggle(
-            "stnd-debug",
-            isEnabled,
-          );
+          document.documentElement.classList.toggle("stnd-debug", isEnabled);
 
           // UPDATED: Save debug mode to sessionStorage
           this.saveDebugMode(isEnabled);

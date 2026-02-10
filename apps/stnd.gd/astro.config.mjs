@@ -8,19 +8,10 @@ import icon from "astro-icon";
 export default defineConfig({
   site: "https://standard.garden",
   output: "server",
-  devToolbar: { enabled: false },
   adapter: cloudflare({
     imageService: "compile",
   }),
   vite: {
-    server: {
-      fs: {
-        allow: ["../.."],
-      },
-      watch: {
-        ignored: ["!**/packages/**"],
-      },
-    },
     build: {
       chunkSizeWarningLimit: 1500,
     },
