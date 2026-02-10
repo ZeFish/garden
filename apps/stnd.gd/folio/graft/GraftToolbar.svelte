@@ -3,7 +3,7 @@
   import { modules as folios } from "virtual:stnd/folios";
   import { isFolioAllowed } from "@folio/base/models/folio-utils";
   import { visitorStore } from "@folio/base/models/Visitor";
-  import Icon from "@stnd/ui/ui/Icon.svelte";
+  import Icon from "@stnd/ui/Icon.svelte";
 
   /**
    * THE GRAFT TOOLBAR (Layer 4) - Svelte 5 Edition

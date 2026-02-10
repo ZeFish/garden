@@ -4,7 +4,7 @@
    *
    * Integrated with the Standard Garden OS aesthetic.
    */
-  import Icon from "@stnd/ui/ui/Icon.svelte";
+  import Icon from "@stnd/ui/Icon.svelte";
   import {
     registry,
     palette,

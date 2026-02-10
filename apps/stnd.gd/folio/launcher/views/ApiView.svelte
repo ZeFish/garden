@@ -6,7 +6,7 @@
     setVisitor,
     ANONYMOUS_CONSTANTS,
   } from "@folio/base/models/Visitor";
-  import Icon from "@stnd/ui/ui/Icon.svelte";
+  import Icon from "@stnd/ui/Icon.svelte";
   import { actions } from "astro:actions";
 
   // Props using Svelte 5 runes

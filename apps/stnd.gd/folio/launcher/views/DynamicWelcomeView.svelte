@@ -1,5 +1,5 @@
 <script>
-  import Icon from "@stnd/ui/ui/Icon.svelte";
+  import Icon from "@stnd/ui/Icon.svelte";
   import { launcherView, getPageState } from "@stnd/launcher/launcher";
   import { navigate } from "astro:transitions/client";
   import { visitorStore } from "@folio/base/models/Visitor";

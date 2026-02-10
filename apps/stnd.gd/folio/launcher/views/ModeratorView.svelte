@@ -1,5 +1,5 @@
 <script>
-  import Icon from "@stnd/ui/ui/Icon.svelte";
+  import Icon from "@stnd/ui/Icon.svelte";
   import Loader from "@folio/base/layouts/stones/Loader.svelte";
   import { actions } from "astro:actions";
   import { launcherView } from "@stnd/launcher/launcher";

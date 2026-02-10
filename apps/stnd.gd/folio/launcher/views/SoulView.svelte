@@ -1,5 +1,5 @@
 <script>
-  import Icon from "@stnd/ui/ui/Icon.svelte";
+  import Icon from "@stnd/ui/Icon.svelte";
   import BoringAvatar from "@folio/base/layouts/stones/BoringAvatar.svelte";
   import { visitorStore } from "@folio/base/models/Visitor";
   import { actions } from "astro:actions";

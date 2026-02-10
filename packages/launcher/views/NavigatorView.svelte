@@ -1,5 +1,5 @@
 <script>
-    import Icon from "@stnd/ui/ui/Icon.svelte";
+    import Icon from "@stnd/ui/Icon.svelte";
     import { onMount } from "svelte";
 
     let { back, close, url = null, setSize } = $props();
