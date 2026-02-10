@@ -1,0 +1,166 @@
+---
+/**
+ * Footer.astro — Generic and highly flexible site footer.
+ * 
+ * Key Features:
+ * - Reads site defaults from virtual:stnd/config (title, navigation).
+ * - Multi-column layout using grid-8 (3 columns for brand/info, 5 for custom links).
+ * - Responsive out of the box (stacks on mobile).
+ * - Supports slots for brand, description, copyright, and custom link columns.
+ * 
+ * Usage:
+ *   <Footer />
+ *   <Footer title="My Garden">
+ *     <div class="col-1">
+ *        <h4>Section</h4>
+ *        <ul><li><a href="/">Home</a></li></ul>
+ *     </div>
+ *   </Footer>
+ */
+import config from "virtual:stnd/config";
+
+interface Props {
+  title?: string;
+  class?: string;
+}
+
+const {
+  title = config.title || "Standard Garden",
+  class: className,
+} = Astro.props;
+
+const footerNav = config.nav?.footer ?? [];
+const year = new Date().getFullYear();
+---
+
+<footer class:list={["stnd-footer rhythm pt-12 pb-12 sm:pb-8", className]}>
+  <div class="grid-8 sm:grid-1">
+    
+    <!-- Brand & Info Section -->
+    <div class="col-3 sm:col-1">
+      <div class="footer-brand-section">
+        <slot name="brand">
+          <h3 class="footer-title mb-2">
+            <a href="/" class="no-underline">{title}</a>
+          </h3>
+        </slot>
+        
+        <div class="footer-info text-xs opacity-70 mt-4 leading-relaxed">
+          <slot name="description">
+             {config.description && <p class="mb-4">{config.description}</p>}
+          </slot>
+          
+          <slot name="copyright">
+            <p>&copy; {year} {title}. Tous droits réservés.</p>
+          </slot>
+        </div>
+      </div>
+    </div>
+
+    <!-- Links Section -->
+    <div class="col-5 sm:col-1 grid-3 sm:grid-1 gap-12 mt-4 sm:mt-12">
+      <slot>
+        {/* If no slots provided, try to render footerNav if it exists */}
+        {footerNav.length > 0 && (
+          <div class="footer-nav-default">
+            <h4>Navigation</h4>
+            <ul class="no-bullet">
+              {footerNav.map((item: any) => (
+                <li><a href={item.url}>{item.title}</a></li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </slot>
+    </div>
+  </div>
+  
+  {/* Bottom Bar (Optional) */}
+  {(Astro.slots.has("bottom-left") || Astro.slots.has("bottom-right")) && (
+    <div class="footer-bottom mt-16 pt-8 flex justify-between items-center sm:flex-col sm:items-start gap-4 text-xs opacity-50">
+       <div class="footer-bottom-left">
+         <slot name="bottom-left" />
+       </div>
+       <div class="footer-bottom-right flex gap-6">
+         <slot name="bottom-right" />
+       </div>
+    </div>
+  )}
+</footer>
+
+<style>
+  .stnd-footer {
+    --footer-border-color: var(--color-subtle-border, color-mix(in srgb, var(--color-foreground) 10%, transparent));
+    
+    font-family: var(--font-interface);
+    color: var(--color-subtle);
+    border-top: 1px solid var(--footer-border-color);
+    margin-block-start: var(--space-20);
+    line-height: 1.5;
+  }
+
+  .footer-title {
+    font-family: var(--font-heading);
+    font-size: var(--size-base);
+    font-weight: 700;
+    color: var(--color-foreground);
+    margin: 0;
+  }
+
+  .stnd-footer a {
+    color: inherit;
+    text-decoration: none;
+    transition: color 0.2s ease, opacity 0.2s ease;
+  }
+
+  .stnd-footer a:hover {
+    color: var(--color-accent, var(--color-foreground));
+    opacity: 1;
+  }
+
+  /* Styling for headings inside footer columns (h4) */
+  :global(.stnd-footer h4) {
+    font-size: var(--size-xs);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--color-foreground);
+    margin-bottom: var(--space-4) !important;
+    margin-top: 0 !important;
+  }
+
+  /* Styling for link lists inside footer */
+  :global(.stnd-footer ul) {
+    list-style: none;
+    padding: 0;
+    margin: 0 !important;
+  }
+
+  :global(.stnd-footer ul li) {
+    font-size: var(--size-xs);
+    margin-bottom: var(--space-2);
+    padding-inline-start: 0;
+    margin-top: 0 !important;
+  }
+  
+  :global(.stnd-footer ul li::before) {
+    display: none;
+  }
+
+  .footer-bottom {
+    border-top: 1px solid var(--footer-border-color);
+  }
+
+  /* Responsiveness & Refinements */
+  @media (max-width: 600px) {
+    .stnd-footer {
+       margin-block-start: var(--space-12);
+    }
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .stnd-footer {
+        --footer-border-color: rgba(255, 255, 255, 0.05);
+    }
+  }
+</style>

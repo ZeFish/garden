@@ -1,17 +1,18 @@
 ---
+/**
+ * @stnd/layout/Base.astro
+ *
+ * The definitive root layout for all Standard Garden websites.
+ */
+
 import "virtual:stnd/styles";
 import config from "virtual:stnd/config";
 import Meta from "./Meta.astro";
-import Menu from "@stnd/ui/Menu.astro";
-import Logo from "@stnd/ui/Logo.astro";
+import Header from "@stnd/ui/Header.astro";
+import Footer from "@stnd/ui/Footer.astro";
+import Hook from "@stnd/folio/Hook.astro";
 import Toast from "@stnd/ui/Toast.astro";
-import Log from "@stnd/log";
-
-const log = Log({ scope: "Base Layout" });
-
-// ========================================
-// PROPS INTERFACE
-// ========================================
+import { ClientRouter } from "astro:transitions";
 
 interface Props {
   title?: string;
@@ -20,15 +21,22 @@ interface Props {
   created?: string;
   modified?: string;
   tags?: string[];
-  securityHeaders?: {
-    csp?: string;
-    referrerPolicy?: string;
-    permissions?: string;
-    xContentTypeOptions?: string;
-  };
+  theme?: string;
+  lang?: string;
+  hideLayout?: boolean;
   class?: string;
+  inlineStyle?: string;
+  headExtras?: string;
+
+  // Component Configs
+  header?: {
+    brand?: string;
+    brandHref?: string;
+    items?: Array<{ title: string; url: string; external?: boolean }>;
+  };
 }
 
+const { root } = Astro.locals as any;
 const {
   title = config?.title,
   description = config?.description,
@@ -36,22 +44,25 @@ const {
   created,
   modified,
   tags,
-  securityHeaders,
+  theme = "garden",
+  lang = root?.visitor?.raw?.preferences?.uiLanguage || "en",
+  hideLayout = false,
   class: className,
+  inlineStyle,
+  headExtras,
+  header = {},
 } = Astro.props as Props;
-
-const year = new Date().getFullYear();
 ---
 
 <!doctype html>
 <html
-  class="rhythm"
-  lang={config?.language || "en"}
-  data-standard-version={config?.version}
-  data-theme="system"
+  lang={lang}
+  data-theme={theme}
+  data-color-mode={root?.visitor?.raw?.preferences?.colorMode || "auto"}
+  style={inlineStyle}
 >
   <head>
-    <meta name="astro-view-transitions-enabled" content="true" />
+    <ClientRouter />
     <Meta
       title={title}
       description={description}
@@ -59,52 +70,50 @@ const year = new Date().getFullYear();
       created={created}
       modified={modified}
       tags={tags}
-      securityHeaders={securityHeaders}
+      headExtensions={headExtras}
     />
-    <script
-      is:inline
-      data-astro-rerun
-      src="/assets/standard/standard.bundle.full.js"
-      transition:persist></script>
-    {
-      config?.lab ? (
-        <script
-          is:inline
-          src="/assets/standard/standard.lab.js"
-          transition:persist
-        />
-      ) : null
-    }
+    <slot name="head" />
   </head>
+  <body class:list={[className]}>
+    {
+      !hideLayout && (
+        <slot name="header">
+          <Header {...header}>
+            <slot name="header-actions" slot="actions" />
+          </Header>
+        </slot>
+      )
+    }
 
-  <body>
-    <header
-      class="flex font-interface"
-      style="justify-content: space-between; max-width: 100%;"
-    >
-      <p>
-        <a href="/" class="no-underline"><Logo /></a>
-      </p>
-      <Menu
-        items={config?.nav?.header || []}
-        class="horizontal"
-      />
-    </header>
-
-    <main id="main" class="rhythm prose mt-6">
+    <main class="rhythm">
       <slot />
     </main>
 
-    <hr />
+    {
+      !hideLayout && (
+        <slot name="footer">
+          <Footer>
+            <slot name="footer-brand" slot="brand" />
+            <slot name="footer-description" slot="description" />
+            <slot name="footer-copyright" slot="copyright" />
+            <slot name="footer-bottom-left" slot="bottom-left" />
+            <slot name="footer-bottom-right" slot="bottom-right" />
+          </Footer>
+        </slot>
+      )
+    }
 
-    <footer class="smaller font-interface">
-      <p>
-        &copy; {year}
-        {config?.author?.name || config?.author} &middot;
-        <a href="/">{config?.title}</a>
-      </p>
-    </footer>
+    <!-- SYSTEM LAYER -->
+    <div id="standard-os" transition:persist="standard-os">
+      <Toast />
+      <Hook zone="backpack" hydrated={true} />
+    </div>
 
-    <Toast />
+    <!-- THE BOOTLOADER -->
+    <script>
+      document.addEventListener("astro:page-load", () => {
+        window.dispatchEvent(new CustomEvent("standard:ready"));
+      });
+    </script>
   </body>
 </html>
