@@ -5,7 +5,10 @@
 /* =========================== */
 
 html {
-  background: var(--color-background);
+  /* Use the explicit background-color longhand so transitions target
+     the color property directly (avoids shorthand incompatibilities).
+     Keep font-smoothing here for consistent rendering across color modes. */
+  background-color: var(--color-background);
   color: var(--color-foreground);
 
   scroll-behavior: smooth;
@@ -34,12 +37,21 @@ html {
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  /* Smoothly transition global surfaces and text color together.
+     Add `will-change` to hint the UA for smoother repainting on theme toggles.
+     Keep motion-reduced users in mind via media query above.
+  */
   html,
   body,
   [data-theme] {
     transition:
       background-color var(--transition),
-      color var(--transition);
+      color var(--transition),
+      border-color var(--transition);
+    will-change: background-color, color;
+    /* Ensure consistent font smoothing during theme switches */
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
   a {
     transition: color var(--transition);
