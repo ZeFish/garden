@@ -1,0 +1,23 @@
+---
+export const prerender = false;
+
+import Forest from "@modules/root/layouts/Forest.content.astro";
+import Base from "@modules/root/layouts/Base.astro";
+---
+
+<Base title="Page Not Found">
+  <main class="rhythm prose mt-4">
+    <header>
+      <h1>Page Not Found</h1>
+      <p class="badge ghost">The page you're looking for doesn't exist.</p>
+    </header>
+    <div class="flex-col gap-leading">
+      <a href="/mycelium" class="btn outline mx-auto small" data-astro-prefetch
+        >Explore the mycelium</a
+      >
+      <a href="/#home" class="btn outline mx-auto small" data-astro-prefetch
+        >Home</a
+      >
+    </div>
+  </main>
+</Base>

@@ -1,6 +1,5 @@
 import { defineConfig } from "astro/config";
 import cloudflare from "@astrojs/cloudflare";
-import sitemap from "@astrojs/sitemap";
 import standard from "@stnd/astro";
 import svelte, { vitePreprocess } from "@astrojs/svelte";
 import icon from "astro-icon";
@@ -30,15 +29,13 @@ export default defineConfig({
     standard({
       title: "Standard Garden",
       logLevel: "DEBUG",
-      pluginFolder: "folio",
-      pluginLoad: [
-        "@stnd/folio/styles",
-        "@stnd/folio/robots",
-        "@stnd/folio/headers",
-        "@stnd/folio/manifest",
+      moduleFolder: "modules",
+      moduleLoad: [
+        "@stnd/modules/rss",
+        "@stnd/modules/humans",
+        "@stnd/modules/security-txt",
         "@stnd/fonts/kalice",
         "@stnd/fonts/cargo-diatype",
-        "@stnd/fonts/inter",
         "@stnd/fonts/instrument-sans",
         "@stnd/fonts/ibm-plex-mono",
         "@stnd/themes/humanist",
@@ -48,9 +45,6 @@ export default defineConfig({
         "@stnd/themes/international",
         "@stnd/themes/academic",
       ],
-    }),
-    sitemap({
-      filter: (page) => !page.includes("/_") && !page.includes("/api/"),
     }),
     svelte(),
     icon(),

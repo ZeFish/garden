@@ -1,6 +1,6 @@
 # Standard Garden OS Scope
 
-> **@stnd** is the modular ecosystem that powers the Standard Garden OS. It provides a comprehensive suite of packages for aesthetic web development, folio management, and fine-art typography.
+> **@stnd** is the modular ecosystem that powers the Standard Garden OS. It provides a comprehensive suite of packages for aesthetic web development, module management, and fine-art typography.
 
 ## 📦 Package Architecture
 
@@ -19,8 +19,8 @@
 | Package | Description |
 | :--- | :--- |
 | **`@stnd/core`** | Server infrastructure: StandardRoot, StandardModel, auth (JWT/sessions), CORS, errors, i18n. |
-| **`@stnd/folio`** | Folio system: loader, virtual module generators, Hook component, content collections helper. |
-| **`@stnd/astro`** | The Astro integration orchestrator. Bootstraps folios, virtual modules, and configuration injection. |
+| **`@stnd/modules`** | Module system: loader, virtual module generators, Hook component, content collections helper. |
+| **`@stnd/astro`** | The Astro integration orchestrator. Bootstraps modules, virtual modules, and configuration injection. |
 
 ### FEATURE Layer (Capabilities — imports CORE + SHARED)
 
@@ -77,7 +77,7 @@ The following files were relocated to their proper architectural homes:
 | `@stnd/utils/stores.js` | **`@stnd/client/stores`** | Client-side state management (nanostores) |
 | `@stnd/utils/eink.js` | **`@stnd/client/eink`** | 100% client-side (window, document, navigator) |
 | `@stnd/utils/document-converter.js` | **`@stnd/press/document-converter`** | Content transformation with heavy deps (mammoth, pdfjs-dist) |
-| `@stnd/utils/collections.js` | **`@stnd/folio/collections`** | Astro-specific content collection helper |
+| `@stnd/utils/collections.js` | **`@stnd/modules/collections`** | Astro-specific content collection helper |
 
 ### Deleted (stale code)
 
@@ -129,7 +129,7 @@ import { convertDocumentToMarkdown } from "@stnd/press/document-converter";
 // Collections
 // OLD: import { defineStandardCollection } from "@stnd/utils/collections"
 // NEW:
-import { defineStandardCollection } from "@stnd/folio/collections";
+import { defineStandardCollection } from "@stnd/modules/collections";
 ```
 
 ---
@@ -150,25 +150,27 @@ export default defineConfig({
       // 1. Log Level
       logLevel: "DEBUG", // 'INFO', 'WARN', 'ERROR', 'SILENT'
 
-      // 2. Folio Discovery
-      folioFolder: "folios",
-
-      // 3. Manual Folio Loading
-      folioLoad: [
-        "@stnd/folio/robots",
-        "@stnd/folio/headers",
-        "@stnd/folio/manifest",
+      // Gold standard modules load automatically:
+      //   styles, robots, headers, manifest, sitemap, @stnd/fonts/inter
+      // Just add your own on top:
+      moduleLoad: [
+        "@stnd/modules/rss",
+        "@stnd/modules/humans",
+        "@stnd/fonts/kalice",
+        "@stnd/themes/editorial",
       ],
+      // Opt out of specific defaults:
+      // moduleExclude: ["@stnd/modules/sitemap"],
     }),
   ],
 });
 ```
 
 This single integration:
-1.  **Bootstraps the Folio System**: Scans `folios/` and loads definitions.
-2.  **Configures Vite**: Sets up aliases (`@stnd/*`), virtual modules, and styling.
-3.  **Injects Globals**: Makes the Design System available.
-4.  **Orchestrates Middleware**: Chains middleware from all loaded folios.
+1.  **Bootstraps the Module System**: Scans `modules/` and loads definitions.
+2.  **Configures Vite**: Sets up aliases (`@stnd/*`, `@modules`), virtual modules, and styling.
+3.  **Injects the Gold Standard**: Security headers, robots.txt, sitemap, manifest — all automatic.
+4.  **Orchestrates Middleware**: Chains middleware from all loaded modules.
 
 ---
 
@@ -265,16 +267,16 @@ One seed color generates the entire palette:
 
 ---
 
-## 🧩 @stnd/folio
+## 🧩 @stnd/modules
 
-The Standard Folio System enables vertical-slice architecture.
+The Standard Module System enables vertical-slice architecture.
 
-### Anatomy of a Folio
+### Anatomy of a Module
 
 ```javascript
 export default {
-  id: "my-folio",
-  name: "Folio Name",
+  id: "my-module",
+  name: "Module Name",
 
   hooks: {
     "astro:config:setup": "./hooks/setup.js",
@@ -298,7 +300,7 @@ export default {
 
 ```astro
 ---
-import Hook from "@stnd/folio/Hook.astro";
+import Hook from "@stnd/modules/Hook.astro";
 ---
 <header>
   <Hook id="header:top" props={{ user: data }} />
@@ -339,15 +341,15 @@ Client-side utilities and enhancements.
 
 ## 🔠 @stnd/fonts
 
-Self-hosting font folios. Each font is an `index.folio.js`.
+Self-hosting font modules. Each font is an `index.module.js`.
 
 ```javascript
-// In astro.config.mjs folioLoad:
-folioLoad: [
-  "@stnd/fonts/inter",
+// In astro.config.mjs moduleLoad:
+moduleLoad: [
   "@stnd/fonts/instrument-serif",
   "@stnd/fonts/ibm-plex-mono",
 ]
+// Note: @stnd/fonts/inter is included in the gold standard defaults
 ```
 
 ---

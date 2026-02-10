@@ -1,0 +1,220 @@
+---
+import Forest from "@modules/root/layouts/Forest.content.astro";
+import NoteCard from "@modules/root/layouts/Forest.card.astro";
+import BoringAvatar from "@modules/root/layouts/stones/BoringAvatar.svelte";
+import Log from '@stnd/log';
+import Base from "@modules/root/layouts/Base.astro";
+import type { Note as NoteType } from "@modules/root/models/Note";
+
+const log = Log({ scope: 'Profile' });
+
+export const prerender = false;
+
+const { username } = Astro.params;
+const normalizedUsername = username ? String(username).replace(/^@/, '') : username;
+const { root } = Astro.locals;
+
+// Check if root is available
+if (!root) {
+  return new Response("Service temporarily unavailable", { status: 503 });
+}
+
+// Extract garden for easier access (root stays the source of truth for DB/services)
+const garden = root.garden;
+
+// SERVER-SIDE DATA FETCHING
+let user: any = null;
+let notes: any[] = [];
+let error: string | null = null;
+let profileHtml: string | undefined = undefined;
+
+try {
+    // Check if this is a custom domain owner (use normalizedUsername for lookups)
+    if ((Astro.locals as any).user?.username === normalizedUsername) {
+        user = (Astro.locals as any).user;
+
+        // DEV-only: show the param and the locals user used
+        if (import.meta.env.DEV) {
+            log.debug('username param:', username, 'normalized:', normalizedUsername);
+            log.debug('using locals user:', (Astro.locals as any).user);
+        }
+    } else if (normalizedUsername) {
+        // Fetch author by normalized username using the garden context
+        const { default: Author } = await import('@modules/root/models/Author');
+
+        if (normalizedUsername && garden) {
+            const gardener = await Author.findByUsername(root, normalizedUsername);
+            // Author instances expose their DB row as `.raw` (not `.data`).
+            // Be defensive in case the returned object shape changes.
+            if (gardener && gardener.raw) {
+                user = gardener.raw;
+            } else if (gardener && !gardener.raw) {
+                // gardener returned but missing profile data — log in dev, don't throw
+                if (import.meta.env.DEV) {
+                    log.debug('gardener lookup returned unexpected shape:', gardener);
+                }
+            }
+
+            // DEV-only debug: show lookup result and resolved user (minimal fields)
+            if (import.meta.env.DEV) {
+                log.debug('username param:', username, 'normalized:', normalizedUsername);
+                log.debug('looked up author:', gardener ? { id: gardener?.raw?.id ?? null, username: gardener?.raw?.username ?? null } : null);
+                log.debug('resolved user id:', user?.id ?? null);
+                // Avoid accessing private garden.db directly (TS error). Use a runtime check instead.
+                log.debug('garden/db present:', !!garden, !!(garden && (garden as any).db));
+            }
+        } else {
+            // DEV-only log when garden context isn't available for lookup
+            if (import.meta.env.DEV) {
+                log.debug('username param:', username, 'normalized:', normalizedUsername, 'but garden context is missing');
+            }
+        }
+    }
+
+    if (!user) {
+        error = "User not found";
+    } else {
+        // Fetch user's public notes using the garden context
+        if (garden) {
+            const { default: Author } = await import('@modules/root/models/Author');
+            notes = await Author.getPublicNotes(root, user.id, 50);
+
+            // Check for custom profile page (profile.standard.md note) using the normalized username
+            if (normalizedUsername) {
+                const { Note } = await import('@modules/root/models/Note');
+                const profileNote = await Note.load(root, `${normalizedUsername}/profile.standard`);
+                // Note instances expose their row as `.raw`. Also, Note.render() returns an object
+                // with `{ html, css, meta, folios, injectedCSS }` — we only want the HTML string.
+                if (profileNote && profileNote.raw?.visibility === 'public') {
+                    // Render the profile note content as HTML
+                    const rendered = await profileNote.render();
+                    // Use the rendered HTML (string) for insertion
+                    profileHtml = rendered?.html || undefined;
+                }
+            }
+        }
+    }
+} catch (e) {
+    log.error("Profile fetch error:", e);
+    error = "Error fetching profile";
+}
+
+const title = user ? `${user.username}'s Garden` : "User Not Found";
+const feedUrl = user ? `/feed/@${user.username}` : null;
+---
+
+<Base
+  title={title}
+  rssFeedUrl={feedUrl}
+  rssFeedTitle={user ? `${user.username}'s RSS Feed` : undefined}
+>
+    <main class="prose rhythm">
+        {error ? (
+              <h1>404</h1>
+              <p>{error}</p>
+              <a href="/" class="btn" data-astro-prefetch>Go Home</a>
+        ) : user ? (
+            <>
+            {profileHtml ? (
+                <!-- Custom profile page from profile.standard note -->
+                <Fragment set:html={profileHtml} />
+            ) : (
+                <!-- Default profile view -->
+                <>
+                <header class="user-header center">
+                    <div class="flex-col items-center mx-auto">
+                        <BoringAvatar name={user.username} size={64} client:only="svelte" />
+                        <h3 class="mb shadow-l" style="margin-top:calc(var(--space) * -1.5);" >@{user.username}</h3>
+                        <div class="badges">
+                            <!--span class={`badge small subtle outline ${user.tier?.toLowerCase() || 'free'}`}>{user.tier || 'free'} planter</span>
+                            <span class="badge small subtle outline">Joined {new Date(user.created_at).getFullYear()}</span-->
+                            {feedUrl && (
+                                <a href={feedUrl} class="badge small subtle outline rss-link icon" title="Subscribe to RSS feed" aria-label="RSS feed">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M4 11a9 9 0 0 1 9 9"></path>
+                                        <path d="M4 4a16 16 0 0 1 16 16"></path>
+                                        <circle cx="5" cy="19" r="1"></circle>
+                                    </svg>
+                                    RSS
+                                </a>
+                            )}
+                        </div>
+                    </div>
+                </header>
+
+                {notes.length === 0 ? (
+                    <div class="empty-garden">
+                        <p>This garden hasn't sprouted yet.</p>
+                    </div>
+                 ) : (
+                     <NoteCard
+                         notes={notes}
+                         containerClass="full no-rhythm mt-0 masonry-grid"
+                         hideMeta={true}
+                     />
+                 )}
+                </>
+            )}
+            </>
+        ) : null}
+    </main>
+</Base>
+
+<style>
+    .user-header {
+        display: flex;
+        align-items: center;
+        padding-bottom: var(--space-2);
+        h3 { font-size: var(--size-base); }
+    }
+
+
+
+    .avatar-circle {
+        width: var(--space-2);
+        height: var(--space-2);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        box-shadow: var(--shadow);
+        border: var(--border);
+    }
+
+    .rss-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+        text-decoration: none;
+        transition: opacity 0.2s;
+    }
+
+    .rss-link:hover {
+        opacity: 0.7;
+    }
+
+    .rss-link svg {
+        display: inline-block;
+        vertical-align: middle;
+    }
+
+    .empty-garden {
+        text-align: center;
+        padding: var(--space-2) 0;
+        opacity: 0.6;
+    }
+
+    .error-state {
+        text-align: center;
+        padding: var(--space-2) 0;
+    }
+
+    .badges {
+        display: flex;
+        gap: var(--space-xs);
+        flex-wrap: wrap;
+        justify-content: center;
+        margin-top: var(--space-s);
+    }
+</style>

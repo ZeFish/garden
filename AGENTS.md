@@ -70,12 +70,12 @@ These are non-negotiable. Every commit must honor them.
 ┌─────────────────────────────────────────────────────┐
 │  APPS (apps/)                                       │
 │  Standard Garden, L'art d'enseigner, Obsidian, etc. │
-│  Each app: astro.config + folio/ + minimal src/   │
+│  Each app: astro.config + modules/ + minimal src/ │
 ├─────────────────────────────────────────────────────┤
 │  STANDARD FRAMEWORK (packages/)                     │
 │  @stnd/astro orchestrates everything                │
 │  @stnd/core provides StandardRoot + auth + errors   │
-│  @stnd/folio provides the folio system           │
+│  @stnd/modules provides the module system         │
 │  @stnd/styles provides the CSS framework            │
 │  + press, client, launcher, compo, layout, etc.     │
 ├─────────────────────────────────────────────────────┤
@@ -95,7 +95,7 @@ These are non-negotiable. Every commit must honor them.
 | `@stnd/utils` | Pure functions: slugify, deepMerge, formatDate, excerptWords, validateEmail, etc. |
 | `@stnd/log` | Scoped structured logging (server + client) |
 | `@stnd/styles` | CSS framework: golden ratio, Swiss grid, OKLCH color system, typographic scale |
-| `@stnd/fonts` | Self-hosted typeface folios (Inter, Kalice, IBM Plex Mono, etc.) |
+| `@stnd/fonts` | Self-hosted typeface modules (Inter, Kalice, IBM Plex Mono, etc.) |
 | `@stnd/themes` | Temperaments: humanist, technical, editorial, academic, gallery, international |
 
 #### CORE Layer (infrastructure — imports SHARED only)
@@ -103,8 +103,8 @@ These are non-negotiable. Every commit must honor them.
 | Package | What it does |
 |:--------|:-------------|
 | `@stnd/core` | `StandardRoot`, `StandardModel`, auth (JWT/sessions), CORS, errors, i18n |
-| `@stnd/folio` | Folio loader, virtual module generators, Hook component, content collections |
-| `@stnd/astro` | **THE ORCHESTRATOR** — bootstraps folios, Vite aliases, virtual modules, middleware |
+| `@stnd/modules` | Module loader, virtual module generators, Hook component, content collections |
+| `@stnd/astro` | **THE ORCHESTRATOR** — bootstraps modules, Vite aliases, virtual modules, middleware |
 
 #### FEATURE Layer (capabilities — imports CORE + SHARED, never each other)
 
@@ -138,11 +138,11 @@ Both `stnd.gd` and `ade` follow the same pattern:
 
 ```
 apps/my-app/
-├── astro.config.mjs          # Imports @stnd/astro with folio config
+├── astro.config.mjs          # Imports @stnd/astro with module config
 ├── wrangler.toml              # Cloudflare bindings (D1, R2, KV, etc.)
-├── folio/                     # ALL application code lives here (@folio/ alias)
-│   ├── base/                 # 🦴 The Base — foundation folio (the binding)
-│   │   ├── index.folio.js    # Base manifest (middleware, actions, aliases)
+├── modules/                   # ALL application code lives here (@modules/ alias)
+│   ├── root/                 # 🦴 The Root — foundation module (the binding)
+│   │   ├── index.module.js   # Root manifest (middleware, actions, aliases)
 │   │   ├── models/            # Domain models (Root, Visitor, Author, Note, Garden)
 │   │   │   ├── Root.ts        # Request context — extends StandardRoot
 │   │   │   ├── middleware.ts  # Asset skip + Root initialization (order: -100)
@@ -151,9 +151,9 @@ apps/my-app/
 │   │   ├── layouts/           # App layouts (Base, Forest views, Header, Footer)
 │   │   ├── components/        # App-wide components (Logo, etc.)
 │   │   └── client/            # Client-side boot and URL utilities
-│   ├── feature-a/             # Feature folio (vertical slice)
-│   ├── feature-b/             # Another feature folio
-│   └── launcher/              # Launcher folio (command palette)
+│   ├── feature-a/             # Feature module (vertical slice)
+│   ├── feature-b/             # Another feature module
+│   └── launcher/              # Launcher module (command palette)
 ├── src/                       # MINIMAL — only Astro-mandated files
 │   ├── content.config.ts      # Content collections (required by Astro)
 │   ├── env.d.ts               # TypeScript declarations (required by Astro)
@@ -162,16 +162,16 @@ apps/my-app/
 └── public/                    # Static assets (images, fonts, favicon)
 ```
 
-> **The Base:** Every app has one foundation folio called `base/`. It contains the domain models, core layouts, and client boot — the binding that holds every other folio together. Feature folios import from the base; the base never imports from features. This is enforced by `dependency-cruiser`.
+> **The Root Module:** Every app has one foundation module (typically `root/`). It contains the domain models, core layouts, and client boot — the binding that holds every other module together. Feature modules import from the root; the root never imports from features. This is enforced by `dependency-cruiser`.
 
-### The Folio Manifest
+### The Module Manifest
 
 ```javascript
-// folio/my-feature/index.folio.js — every folio has one
+// modules/my-feature/index.module.js — every module has one
 export default {
   id: "my-feature",
   name: "My Feature",
-  description: "What this folio does",
+  description: "What this module does",
 
   // Routes (Astro pages)
   routes: [
@@ -193,32 +193,32 @@ export default {
   // Vite aliases
   aliases: { "@my-feature": "." },
 
-  // Dependencies (other folios this one needs)
-  dependencies: ["base"],
+  // Dependencies (other modules this one needs)
+  dependencies: ["root"],
 };
 ```
 
 ### The Litmus Test
 
-**"If I delete this folio folder, does the site crash?"**
-- **YES** → It belongs in the **base**. Be careful.
-- **NO** → It's a **feature folio**. It should be removable without breaking anything else.
+**"If I delete this module folder, does the site crash?"**
+- **YES** → It belongs in the **root module**. Be careful.
+- **NO** → It's a **feature module**. It should be removable without breaking anything else.
 
-### Import Rules Within `folio/`
+### Import Rules Within `modules/`
 
 ```
-base/         → imports @stnd/* packages only (never feature folios)
-feature-a/     → imports base/ and @stnd/* packages
-feature-b/     → imports base/ and @stnd/* packages
-feature-a/ ✗   → NEVER imports feature-b/ (no cross-folio imports)
+root/         → imports @stnd/* packages only (never feature modules)
+feature-a/     → imports root/ and @stnd/* packages
+feature-b/     → imports root/ and @stnd/* packages
+feature-a/ ✗   → NEVER imports feature-b/ (no cross-module imports)
 ```
 
-All cross-folio imports use the `@folio/` alias:
+All cross-module imports use the `@modules/` alias:
 ```javascript
-import { Note } from '@folio/base/models/Note';
-import Author from '@folio/base/models/Author';
-import Base from '@folio/base/layouts/Base.astro';
-import { getCurrentSlug } from '@folio/base/client/urls';
+import { Note } from '@modules/root/models/Note';
+import Author from '@modules/root/models/Author';
+import Base from '@modules/root/layouts/Base.astro';
+import { getCurrentSlug } from '@modules/root/client/urls';
 ```
 
 ---
@@ -602,30 +602,29 @@ When in doubt, choose simplicity. A well-made tool doesn't need to justify itsel
 - `ATLAS.md` — The poetic framework (how the system *feels*)
 - `README.md` — Public-facing project overview
 - `packages/README.md` — Full Standard Framework documentation
-- `.dependency-cruiser.cjs` — Enforces folio boundary rules
+- `.dependency-cruiser.cjs` — Enforces module boundary rules
 - `pnpm-workspace.yaml` — Workspace configuration
 
 ### Standard Garden (`apps/stnd.gd/`)
-- `astro.config.mjs` — Framework + folio configuration
+- `astro.config.mjs` — Framework + module configuration
 - `wrangler.toml` — Cloudflare bindings (D1, R2, Vectorize)
-- `folio/base/index.folio.js` — Base manifest (the foundation)
-- `folio/base/models/Root.ts` — The domain root (extends StandardRoot)
-- `folio/base/models/Visitor.ts` — User/session model
-- `folio/base/models/middleware.ts` — Request lifecycle (asset skip + Root init)
-- `folio/base/models/Note.ts` — Content model (extends StandardModel)
-- `folio/base/models/Garden.ts` — Content space (commons vs personal)
-- `folio/base/models/Author.ts` — Content owner (identity, settings, custom CSS)
-- `folio/base/layouts/Base.astro` — Root HTML layout
-- `folio/base/client/boot.js` — Client-side initialization
-- `folio/README.md` — Folio system documentation
+- `modules/root/index.module.js` — Root manifest (the foundation)
+- `modules/root/models/Root.ts` — The domain root (extends StandardRoot)
+- `modules/root/models/Visitor.ts` — User/session model
+- `modules/root/models/middleware.ts` — Request lifecycle (asset skip + Root init)
+- `modules/root/models/Note.ts` — Content model (extends StandardModel)
+- `modules/root/models/Garden.ts` — Content space (commons vs personal)
+- `modules/root/models/Author.ts` — Content owner (identity, settings, custom CSS)
+- `modules/root/layouts/Base.astro` — Root HTML layout
+- `modules/root/client/boot.js` — Client-side initialization
 
 ### L'art d'enseigner (`apps/ade/`)
-- `astro.config.js` — Framework + folio configuration
+- `astro.config.js` — Framework + module configuration
 - `wrangler.toml` — Cloudflare bindings (D1, KV)
-- `folio/base/index.folio.js` — Base manifest (the foundation)
-- `folio/base/models/Root.ts` — Domain root (does NOT extend StandardRoot yet)
-- `folio/base/models/User.ts` — User model (magic link auth)
-- `folio/base/middleware.ts` — Request lifecycle
+- `modules/root/index.module.js` — Root manifest (the foundation)
+- `modules/root/models/Root.ts` — Domain root (does NOT extend StandardRoot yet)
+- `modules/root/models/User.ts` — User model (magic link auth)
+- `modules/root/middleware.ts` — Request lifecycle
 
 ### Standard Framework (`packages/`)
 - `packages/astro/standard.js` — The orchestrator integration
@@ -633,8 +632,8 @@ When in doubt, choose simplicity. A well-made tool doesn't need to justify itsel
 - `packages/core/src/StandardModel.ts` — Abstract model with KV caching
 - `packages/core/src/auth.ts` — JWT + session management
 - `packages/core/src/errors.ts` — Error handling framework
-- `packages/folio/loader.js` — Folio discovery and loading
-- `packages/folio/virtual.js` — Virtual module generators
+- `packages/modules/loader.js` — Module discovery and loading
+- `packages/modules/virtual.js` — Virtual module generators
 - `packages/styles/` — CSS framework source
 
 ---
@@ -644,18 +643,18 @@ When in doubt, choose simplicity. A well-made tool doesn't need to justify itsel
 ```
 Want to...                          → Look in...
 ──────────────────────────────────────────────────────────────
-Change how a request is bootstrapped → folio/base/models/Root.ts
-Change auth / session logic         → folio/base/models/Visitor.ts
-Add a new domain model              → folio/base/models/
-Change the base HTML layout         → folio/base/layouts/Base.astro
-Add a new page route                → folio/<feature>/routes/
-Add a launcher command              → folio/launcher/actions/
-Add a writer toolbar extension      → folio/writer-toolbar/
+Change how a request is bootstrapped → modules/root/models/Root.ts
+Change auth / session logic         → modules/root/models/Visitor.ts
+Add a new domain model              → modules/root/models/
+Change the base HTML layout         → modules/root/layouts/Base.astro
+Add a new page route                → modules/<feature>/routes/
+Add a launcher command              → modules/launcher/actions/
+Add a writer toolbar extension      → modules/writer-toolbar/
 Change CSS framework tokens         → packages/styles/
 Change markdown rendering           → packages/press/
-Change how folios are discovered    → packages/folio/loader.js
+Change how modules are discovered   → packages/modules/loader.js
 Change Vite aliases / virtual mods  → packages/astro/standard.js
-Run boundary checks                 → npx depcruise --config ../../.dependency-cruiser.cjs folio/
+Run boundary checks                 → npx depcruise --config ../../.dependency-cruiser.cjs modules/
 ```
 
 ---

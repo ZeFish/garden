@@ -10,8 +10,8 @@ Everything you need — architecture, rules, patterns, file locations, vocabular
 1. **No backward compatibility. No shims. No legacy code.** We are pre-release.
 2. **DRY code.** Check for existing helpers before writing new ones.
 3. **`.astro` files contain no logic.** Only model usage and template rendering.
-4. **Folio vertical slices.** All app code lives in `folio/`. The `spine/` folio is the foundation.
-5. **Import hierarchy is strict.** Features → spine → `@stnd/*`. Never cross-import between feature folios.
+4. **Module vertical slices.** All app code lives in `modules/`. The `root/` module is the foundation.
+5. **Import hierarchy is strict.** Features → root → `@stnd/*`. Never cross-import between feature modules.
 6. **Files marked `// @agents lock true` cannot be modified** without explicit user permission.
 7. **Always verify with `pnpm build`** in the relevant app after changes.
 
@@ -22,21 +22,21 @@ Everything you need — architecture, rules, patterns, file locations, vocabular
 | `AGENTS.md` | **Start here.** Full architecture, rules, patterns, file map. |
 | `ATLAS.md` | The poetic framework — how the system *feels*. |
 | `README.md` | Public-facing project overview. |
-| `.dependency-cruiser.cjs` | Enforces folio boundary rules. |
-| `apps/stnd.gd/folio/spine/` | 🦴 Foundation folio — domain models, layouts, client boot. |
+| `.dependency-cruiser.cjs` | Enforces module boundary rules. |
+| `apps/stnd.gd/modules/root/` | 🦴 Foundation module — domain models, layouts, client boot. |
 | `packages/astro/standard.js` | The orchestrator integration. |
 
 ## Quick Import Reference
 
 ```javascript
-// Domain models (from the spine)
-import { Note } from '@folio/spine/models/Note';
-import Author from '@folio/spine/models/Author';
-import { visitorStore } from '@folio/spine/models/Visitor';
+// Domain models (from the root module)
+import { Note } from '@modules/root/models/Note';
+import Author from '@modules/root/models/Author';
+import { visitorStore } from '@modules/root/models/Visitor';
 
-// Spine layouts and utilities
-import Base from '@folio/base/layouts/Base.astro';
-import { getCurrentSlug } from '@folio/spine/client/urls';
+// Root layouts and utilities
+import Base from '@modules/root/layouts/Base.astro';
+import { getCurrentSlug } from '@modules/root/client/urls';
 
 // Framework packages
 import Log from '@stnd/log';

@@ -1,20 +1,20 @@
 {
-    "name": "@stnd/launcher",
-    "version": "1.0.0",
-    "type": "module",
-    "main": "index.folio.js",
-    "exports": {
-        ".": "./index.folio.js",
-        "./launcher": "./launcher.ts",
-        "./Launcher.svelte": "./Launcher.svelte",
-        "./transitions": "./transitions.js",
-        "./*": "./*"
-    },
-    "dependencies": {
-        "@stnd/log": "workspace:*",
-        "svelte": ">=5.0.0"
-    },
-    "peerDependencies": {
-        "astro": ">=5.0.0"
-    }
+  "name": "@stnd/launcher",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "index.module.js",
+  "exports": {
+    ".": "./index.module.js",
+    "./launcher": "./launcher.ts",
+    "./Launcher.svelte": "./Launcher.svelte",
+    "./transitions": "./transitions.js",
+    "./*": "./*"
+  },
+  "dependencies": {
+    "@stnd/log": "workspace:*",
+    "svelte": ">=5.0.0"
+  },
+  "peerDependencies": {
+    "astro": ">=5.0.0"
+  }
 }

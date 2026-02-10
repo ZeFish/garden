@@ -4,7 +4,7 @@
   "version": "0.3.2",
   "private": true,
   "scripts": {
-    "boundaries": "npx depcruise --config ../../.dependency-cruiser.cjs folio/",
+    "boundaries": "npx depcruise --config ../../.dependency-cruiser.cjs modules/",
     "check": "pnpm run build",
     "dev": "WRANGLER_LOG=error pnpm run clean:ports && rm -rf .astro node_modules/.vite && pnpm astro dev --port 8089 --force",
     "dev:test": "WRANGLER_LOG=error TEST_MODE=true astro dev --port 8089",
@@ -61,7 +61,7 @@
     "@stnd/launcher": "workspace:*",
     "@stnd/layout": "workspace:*",
     "@stnd/log": "workspace:*",
-    "@stnd/folio": "workspace:*",
+    "@stnd/modules": "workspace:*",
     "@stnd/ingest": "workspace:*",
     "@stnd/press": "workspace:*",
     "@stnd/themes": "workspace:*",

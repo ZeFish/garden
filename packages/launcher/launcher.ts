@@ -1,15 +1,15 @@
 /**
  * @stnd/launcher - The Universal Command Palette Engine
  *
- * Aggregates actions and views from the @stnd folio system.
+ * Aggregates actions and views from the @stnd module system.
  * Uses virtual:stnd/components to discover extensions.
  */
 
 import { writable, derived, get } from "svelte/store";
 import Log from "@stnd/log";
 
-// @ts-ignore - virtual folio system
-import { folios } from "virtual:stnd/folios-metadata";
+// @ts-ignore - virtual module system
+import { modules } from "virtual:stnd/modules-metadata";
 // @ts-ignore
 import { extensions as componentExtensions } from "virtual:stnd/components";
 // @ts-ignore
@@ -169,7 +169,7 @@ export function register(
 }
 
 /**
- * Boot the Launcher system by collecting extensions from the folio system
+ * Boot the Launcher system by collecting extensions from the module system
  */
 export async function bootLauncher() {
   log.info("Booting Launcher Engine...");

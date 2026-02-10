@@ -1,0 +1,18 @@
+---
+import { Note } from "@modules/root/models/Note";
+// random.astro - Redirect to a random note
+export const prerender = false;
+
+const { root } = Astro.locals;
+
+// "Garden, I want to wander..."
+const note = await Note.wander(root);
+
+// Redirect for both authenticated and anonymous notes
+if (note) {
+  return Astro.redirect(note.raw.url.canonical);
+}
+
+// Friendly empty state when no notes exist
+return new Response("No notes yet — plant the first one!", { status: 404 });
+---

@@ -6,7 +6,7 @@
 
 This repository holds two things:
 
-1. **Standard** (`@stnd/*`) — A modular Astro framework for building beautiful websites with classical typography, a folio system, and edge-first architecture.
+1. **Standard** (`@stnd/*`) — A modular Astro framework for building beautiful websites with classical typography, a module system, and edge-first architecture.
 2. **Applications** — The websites and tools built on Standard.
 
 ---
@@ -18,7 +18,7 @@ Standard-Garden/
 ├── packages/              # The Standard Framework (@stnd/*)
 │   ├── astro/             # @stnd/astro — The Astro integration orchestrator
 │   ├── core/              # @stnd/core — StandardRoot, StandardModel, auth, CORS, errors, i18n
-│   ├── folio/             # @stnd/folio — Folio system (loader, virtual modules, Hook)
+│   ├── modules/           # @stnd/modules — Module system (loader, virtual modules, Hook)
 │   ├── design/            # @stnd/styles — CSS framework (golden ratio, Swiss grid, OKLCH)
 │   ├── press/             # @stnd/press — Markdown rendering + typography engine
 │   ├── client/            # @stnd/client — Browser utilities (keyboard, gestures, clipboard, stores)
@@ -29,7 +29,7 @@ Standard-Garden/
 │   ├── ai/                # @stnd/ai — AI integration (OpenRouter)
 │   ├── utils/             # @stnd/utils — Pure utility functions (slugify, dates, deep merge)
 │   ├── log/               # @stnd/log — Structured scoped logging
-│   ├── fonts/             # @stnd/fonts — Self-hosted typeface folios
+│   ├── fonts/             # @stnd/fonts — Self-hosted typeface modules
 │   ├── themes/            # @stnd/themes — Temperaments (humanist, technical, editorial, etc.)
 │   ├── lab/               # @stnd/lab — Dev tools (live CSS inspector)
 │   └── bin/               # @stnd/cli — Terminal publishing command
@@ -37,7 +37,7 @@ Standard-Garden/
 ├── apps/                  # Applications built on Standard
 │   ├── stnd.gd/           # Standard Garden (standard.garden / stnd.gd)
 │   ├── ade/               # L'art d'enseigner (lartdenseigner.com)
-│   ├── obsidian/          # Standard Garden Obsidian folio
+│   ├── obsidian/          # Standard Garden Obsidian plugin
 │   ├── desktop/           # Desktop app (experimental)
 │   └── macos/             # macOS app (experimental)
 │
@@ -51,7 +51,7 @@ Standard-Garden/
 
 ## 📦 The Standard Framework (`packages/`)
 
-Standard is a framework that gives you classical typography, a folio system, and edge-ready infrastructure out of the box. The goal: add `@stnd/astro` to any Astro project and immediately get a beautiful, well-architected website where you only write the HTML structure and domain logic.
+Standard is a framework that gives you classical typography, a module system, and edge-ready infrastructure out of the box. The goal: add `@stnd/astro` to any Astro project and immediately get a beautiful, well-architected website where you only write the HTML structure and domain logic.
 
 **Full documentation**: [`packages/README.md`](./packages/README.md)
 
@@ -62,7 +62,7 @@ SHARED (pure utilities — imports nothing)
   @stnd/utils, @stnd/log, @stnd/styles, @stnd/fonts, @stnd/themes
 
 CORE (infrastructure — imports SHARED only)
-  @stnd/core, @stnd/folio, @stnd/astro
+  @stnd/core, @stnd/modules, @stnd/astro
 
 FEATURES (capabilities — imports CORE + SHARED, never each other)
   @stnd/press, @stnd/client, @stnd/launcher, @stnd/ui,
@@ -78,12 +78,13 @@ import standard from "@stnd/astro";
 export default defineConfig({
   integrations: [
     standard({
-      folioFolder: "folio",
-      folioLoad: [
-        "@stnd/folio/design",
-        "@stnd/folio/robots",
-        "@stnd/folio/headers",
-        "@stnd/fonts/inter",
+      // Gold standard modules load automatically:
+      //   styles, robots, headers, manifest, sitemap, @stnd/fonts/inter
+      // Just add your own on top:
+      moduleLoad: [
+        "@stnd/modules/rss",
+        "@stnd/fonts/kalice",
+        "@stnd/themes/editorial",
       ],
     }),
   ],
@@ -91,17 +92,17 @@ export default defineConfig({
 ```
 
 This single integration:
-1. **Bootstraps the folio system** — Scans `folio/` and loads definitions
-2. **Configures Vite** — Sets up `@stnd/*` and `@folio` aliases, virtual modules, and styling
+1. **Bootstraps the module system** — Scans `modules/` and loads definitions
+2. **Configures Vite** — Sets up `@stnd/*` and `@modules` aliases, virtual modules, and styling
 3. **Injects the design system** — Makes CSS tokens, typography, and grid available
-4. **Orchestrates middleware** — Chains middleware from all loaded folios
+4. **Orchestrates middleware** — Chains middleware from all loaded modules
 
-### The Folio System
+### The Module System
 
-Every feature is a **vertical slice** — a *folio* (from typography: a self-contained section of a bound publication). Routes, styles, components, middleware, and actions live in one folder, importable via the `@folio` alias:
+Every feature is a **vertical slice** — a *module* (a self-contained section of the application). Routes, styles, components, middleware, and actions live in one folder, importable via the `@modules` alias:
 
 ```javascript
-// folio/my-feature/index.folio.js
+// modules/my-feature/index.module.js
 export default {
   id: "my-feature",
   name: "My Feature",
@@ -113,10 +114,10 @@ export default {
 ```
 
 ```javascript
-// Any file in any folio can import from the spine (foundation) via @folio
-import { Note } from '@folio/spine/models/Note';
-import Author from '@folio/spine/models/Author';
-import Base from '@folio/base/layouts/Base.astro';
+// Any file in any module can import from the root (foundation) via @modules
+import { Note } from '@modules/root/models/Note';
+import Author from '@modules/root/models/Author';
+import Base from '@modules/root/layouts/Base.astro';
 ```
 
 If you delete the folder, the feature disappears. The app still runs. That's the litmus test.

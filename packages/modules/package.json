@@ -1,0 +1,36 @@
+{
+  "name": "@stnd/modules",
+  "version": "0.5.0",
+  "type": "module",
+  "author": "Francis Fontaine",
+  "license": "MIT",
+  "main": "./loader.js",
+  "exports": {
+    ".": "./loader.js",
+    "./loader": "./loader.js",
+    "./loader.js": "./loader.js",
+    "./virtual": "./virtual.js",
+    "./virtual.js": "./virtual.js",
+    "./collections": "./collections.js",
+    "./*": {
+      "astro": "./*.astro",
+      "svelte": "./*.svelte",
+      "js": "./*.js",
+      "default": "./*/index.module.js"
+    },
+    "./*/*": "./*/*"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.0",
+    "@stnd/log": "workspace:*",
+    "@stnd/utils": "workspace:*",
+    "@stnd/styles": "workspace:*"
+  },
+  "peerDependencies": {
+    "astro": ">=5.0.0",
+    "glob": ">=11.0.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

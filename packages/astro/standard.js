@@ -1,7 +1,7 @@
 /**
  * @stnd/astro Astro Integration
  *
- * The core orchestration layer that bootstraps the Standard folio system,
+ * The core orchestration layer that bootstraps the Standard module system,
  * manages assets, virtual modules, and proxies lifecycle hooks.
  */
 import { fileURLToPath, pathToFileURL } from "url";
@@ -9,18 +9,18 @@ import * as path from "path";
 import { createRequire } from "module";
 import Log from "@stnd/log";
 import { deepMerge } from "@stnd/utils";
-import { loadFolios } from "@stnd/folio/loader";
+import { loadModules } from "@stnd/modules/loader";
 import {
   generateConfigModule,
-  generateFoliosModule,
-  generateFoliosMetadataModule,
+  generateModulesModule,
+  generateModulesMetadataModule,
   generateStylesModule,
   generateComponentsModule,
   generateMiddlewareModule,
   generateActionsModule,
   generateHooksModule,
   generateContentModule,
-} from "@stnd/folio/virtual";
+} from "@stnd/modules/virtual";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -34,7 +34,7 @@ export default function standard(options = {}) {
     return allLifecycleExtensions.filter((e) => e.hook === name);
   };
 
-  /** Helper to import and execute a hook from a folio */
+  /** Helper to import and execute a hook from a module */
   const proxyHook = async (hookExt, args) => {
     try {
       const runner = await import(pathToFileURL(hookExt.entrypoint).href);
@@ -44,7 +44,7 @@ export default function standard(options = {}) {
       }
     } catch (e) {
       log.error(
-        `Failed to execute folio hook [${hookExt.hook}] from [${hookExt.folioId}]:`,
+        `Failed to execute module hook [${hookExt.hook}] from [${hookExt.moduleId}]:`,
         e,
       );
     }
@@ -96,40 +96,41 @@ export default function standard(options = {}) {
           if (!unsafeKeys.includes(key)) safeConfig[key] = config[key];
         }
 
+        // Gold Standard defaults — every @stnd site ships with these.
+        // Users extend via `moduleLoad`, opt-out via `moduleExclude`.
+        const GOLD_STANDARD_MODULES = [
+          "@stnd/modules/styles",
+          "@stnd/modules/robots",
+          "@stnd/modules/headers",
+          "@stnd/modules/manifest",
+          "@stnd/modules/sitemap",
+          "@stnd/fonts/inter",
+        ];
+
         const baseOptions = {
-          folioFolder: "folio",
-          folioLoad: [
-            "@stnd/folio/styles",
-            "@stnd/folio/robots",
-            "@stnd/folio/headers",
-            "@stnd/folio/manifest",
-            "@stnd/folio/sitemap",
-            "@stnd/fonts/inter",
-          ],
+          moduleFolder: "modules",
         };
 
-        if (options && options.folioLoad) {
-          baseOptions.folioLoad = [];
-        }
+        // Merge everything except moduleLoad (we handle that ourselves)
+        const {
+          moduleLoad: userModuleLoad,
+          moduleExclude: userModuleExclude,
+          ...restOptions
+        } = options || {};
+        const finalConfig = deepMerge({}, baseOptions, safeConfig, restOptions);
 
-        const finalConfig = deepMerge({}, baseOptions, safeConfig, options);
+        // Build the final module list: gold standard + user additions - exclusions
+        const excludeSet = new Set(userModuleExclude || []);
+        const goldModules = GOLD_STANDARD_MODULES.filter(
+          (m) => !excludeSet.has(m),
+        );
+        const userModules = (userModuleLoad || []).filter(
+          (m) => !GOLD_STANDARD_MODULES.includes(m),
+        );
+        finalConfig.moduleLoad = [...goldModules, ...userModules];
         globalThis.__STANDARD_CONFIG__ = finalConfig;
 
-        // 2. Load Folios and Assets
-        const {
-          runtimeModules,
-          componentExtensions,
-          middlewareExtensions,
-          integrationExtensions,
-          actionsExtensions,
-          lifecycleExtensions,
-          contentExtensions,
-          aliasExtensions,
-          styleExtensions,
-          scriptExtensions,
-          headExtensions,
-          loadedPaths,
-        } = await loadFolios({
+        const { modules, loadedPaths } = await loadModules({
           config,
           finalConfig,
           injectRoute,
@@ -141,20 +142,20 @@ export default function standard(options = {}) {
           addWatchFile(p);
         });
 
-        // Watch System: Watch the folio folder for new additions
-        if (finalConfig.folioFolder) {
-          const folioRoot = path.resolve(
+        // Watch System: Watch the module folder for new additions
+        if (finalConfig.moduleFolder) {
+          const moduleRoot = path.resolve(
             fileURLToPath(config.root),
-            finalConfig.folioFolder,
+            finalConfig.moduleFolder,
           );
-          addWatchFile(folioRoot);
+          addWatchFile(moduleRoot);
         }
 
-        allLifecycleExtensions = lifecycleExtensions;
+        allLifecycleExtensions = modules.hooks;
 
         // 3. Register Middlewares
-        if (addMiddleware && middlewareExtensions.length > 0) {
-          const sortedMiddleware = [...middlewareExtensions].sort(
+        if (addMiddleware && modules.middleware.length > 0) {
+          const sortedMiddleware = [...modules.middleware].sort(
             (a, b) => (a.order || 0) - (b.order || 0),
           );
           sortedMiddleware.forEach((mw) => {
@@ -175,8 +176,9 @@ export default function standard(options = {}) {
           "fonts",
           "ui",
           "layout",
+          "hook",
           "md",
-          "folio",
+          "modules",
           "client",
           "cloudflare",
           "ai",
@@ -202,17 +204,17 @@ export default function standard(options = {}) {
           return acc;
         }, {});
 
-        Object.assign(aliases, aliasExtensions || {});
+        Object.assign(aliases, modules.aliases || {});
 
-        // @folio — canonical alias for the app's vertical slice folder
+        // @modules — canonical alias for the app's vertical slice folder
         // Every @stnd/astro app gets this for free. No configuration needed.
-        if (finalConfig.folioFolder) {
-          const folioRoot = path.resolve(
+        if (finalConfig.moduleFolder) {
+          const moduleRoot = path.resolve(
             fileURLToPath(config.root),
-            finalConfig.folioFolder,
+            finalConfig.moduleFolder,
           );
-          aliases["@folio"] = folioRoot;
-          aliases["@folio/"] = folioRoot + "/";
+          aliases["@modules"] = moduleRoot;
+          aliases["@modules/"] = moduleRoot + "/";
         }
 
         // Fix for @iconify/svelte/dist/functions resolution in monorepo
@@ -233,41 +235,41 @@ export default function standard(options = {}) {
         }
 
         // 5. Virtual Modules — must be registered via updateConfig so the
-        // folio lands in the actual merged Vite config, not a stale reference.
-        const virtualModuleFolio = {
-          name: "vite-folio-stnd",
+        // module lands in the actual merged Vite config, not a stale reference.
+        const virtualModuleStnd = {
+          name: "vite-module-stnd",
           resolveId(id) {
             if (id.startsWith("virtual:stnd/"))
               return "\0" + id.replace("virtual:", "virtual-");
           },
           load(id) {
-            const appHooks = lifecycleExtensions.filter(
+            const appHooks = modules.hooks.filter(
               (e) => !e.hook.startsWith("astro:"),
             );
             if (id === "\0virtual-stnd/config")
               return generateConfigModule(finalConfig);
-            if (id === "\0virtual-stnd/folios")
-              return generateFoliosModule(runtimeModules);
-            if (id === "\0virtual-stnd/folios-metadata")
-              return generateFoliosMetadataModule(runtimeModules);
+            if (id === "\0virtual-stnd/modules")
+              return generateModulesModule(modules.runtime);
+            if (id === "\0virtual-stnd/modules-metadata")
+              return generateModulesMetadataModule(modules.runtime);
             if (id === "\0virtual-stnd/components")
-              return generateComponentsModule(componentExtensions);
+              return generateComponentsModule(modules.components);
             if (id === "\0virtual-stnd/middleware")
-              return generateMiddlewareModule(middlewareExtensions);
+              return generateMiddlewareModule(modules.middleware);
             if (id === "\0virtual-stnd/actions")
-              return generateActionsModule(actionsExtensions);
+              return generateActionsModule(modules.actions);
             if (id === "\0virtual-stnd/hooks")
               return generateHooksModule(appHooks);
             if (id === "\0virtual-stnd/styles")
-              return generateStylesModule(styleExtensions);
+              return generateStylesModule(modules.styles);
             if (id === "\0virtual-stnd/content")
-              return generateContentModule(contentExtensions);
+              return generateContentModule(modules.content);
           },
         };
 
         updateConfig({
           vite: {
-            plugins: [virtualModuleFolio],
+            plugins: [virtualModuleStnd],
             resolve: {
               alias: aliases,
               // Indispensable en Monorepo pour que @stnd/* reste @stnd/* et soit bundlé
@@ -283,7 +285,7 @@ export default function standard(options = {}) {
               ],
             },
             optimizeDeps: {
-              entries: (runtimeModules || [])
+              entries: (modules.runtime || [])
                 .map((m) =>
                   m.__importPath ? fileURLToPath(m.__importPath) : null,
                 )
@@ -299,21 +301,21 @@ export default function standard(options = {}) {
 
         // 6. Asset Injection (Virtual Style Module + Individual Scripts)
         log.debug(
-          `Assets: ${styleExtensions.length} styles, ${scriptExtensions.length} scripts, ${headExtensions.length} head tags`,
+          `Assets: ${modules.styles.length} styles, ${modules.scripts.length} scripts, ${modules.head.length} head tags`,
         );
 
         // Inject the virtual styles module automatically (Clean & SSR-Safe)
-        if (styleExtensions.length > 0) {
+        if (modules.styles.length > 0) {
           injectScript("page-ssr", 'import "virtual:stnd/styles";');
           injectScript("page", 'import "virtual:stnd/styles";');
           injectScript("page", 'import "@stnd/client/standard.lab.js";');
         }
 
-        [...new Set(scriptExtensions)].forEach((s) => {
+        [...new Set(modules.scripts)].forEach((s) => {
           injectScript("page", `import ${JSON.stringify(s)};`);
         });
 
-        headExtensions.forEach((h) => {
+        modules.head.forEach((h) => {
           if (h.type === "script") {
             injectScript("page-ssr", `import ${JSON.stringify(h.content)};`);
           } else if (h.type === "inline") {

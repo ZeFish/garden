@@ -1,15 +1,33 @@
 {
   "extends": "astro/tsconfigs/strict",
-  "include": [".astro/types.d.ts", "**/*"],
-  "exclude": ["dist"],
+  "include": [
+    ".astro/types.d.ts",
+    "**/*"
+  ],
+  "exclude": [
+    "dist"
+  ],
   "compilerOptions": {
     "baseUrl": ".",
     "paths": {
-      "@/*": ["src/*"],
-      "@folio/*": ["folio/*"],
-      "@stnd/core": ["../../packages/core/src/index.ts"],
-      "@stnd/launcher": ["../../packages/launcher/index.folio.js"],
-      "@stnd/launcher/*": ["../../packages/launcher/*"],
+      "@/*": [
+        "src/*"
+      ],
+      "@modules/*": [
+        "modules/*"
+      ],
+      "@stnd/core": [
+        "../../packages/core/src/index.ts"
+      ],
+      "@stnd/launcher": [
+        "../../packages/launcher/index.module.js"
+      ],
+      "@stnd/launcher/*": [
+        "../../packages/launcher/*"
+      ],
+      "@stnd/*": [
+        "../../packages/*"
+      ],
     },
   },
 }

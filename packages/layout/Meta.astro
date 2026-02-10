@@ -30,13 +30,7 @@ interface Props {
   themeColor?: string | { light: string; dark: string };
   tileColor?: string;
 
-  // Security & visibility
-  securityHeaders?: {
-    csp?: string;
-    referrerPolicy?: string;
-    permissions?: string;
-    xContentTypeOptions?: string;
-  };
+  // Visibility
   visibility?: "public" | "private" | "unlisted";
 
   // Optional features
@@ -58,7 +52,6 @@ const {
   type = "website",
   themeColor,
   tileColor,
-  securityHeaders,
   visibility = "public",
   rssFeedUrl,
   rssFeedTitle,
@@ -105,8 +98,11 @@ const imageAlt = title || "";
 
 // ── Dates ──
 const datePublished = created ? new Date(created).toISOString() : null;
-const dateModified =
-  modified || created ? new Date(modified || created).toISOString() : null;
+const dateModified = modified
+  ? new Date(modified).toISOString()
+  : created
+    ? new Date(created).toISOString()
+    : null;
 
 // ── Favicon ──
 const faviconBase = faviconPath || "/assets/favicon";
@@ -171,36 +167,7 @@ const headExtraHtml = Array.isArray(headExtensions)
   )
 }
 
-{
-  securityHeaders && (
-    <>
-      {securityHeaders.csp && (
-        <meta
-          http-equiv="Content-Security-Policy"
-          content={securityHeaders.csp}
-        />
-      )}
-      {securityHeaders.referrerPolicy && (
-        <meta
-          http-equiv="Referrer-Policy"
-          content={securityHeaders.referrerPolicy}
-        />
-      )}
-      {securityHeaders.permissions && (
-        <meta
-          http-equiv="Permissions-Policy"
-          content={securityHeaders.permissions}
-        />
-      )}
-      {securityHeaders.xContentTypeOptions && (
-        <meta
-          http-equiv="X-Content-Type-Options"
-          content={securityHeaders.xContentTypeOptions}
-        />
-      )}
-    </>
-  )
-}
+<!-- CSP is handled natively by Astro 6 via security.csp config -->
 
 {
   visibility === "private" ? (
@@ -292,11 +259,7 @@ const headExtraHtml = Array.isArray(headExtensions)
   href={`${faviconBase}/favicon-96x96.png`}
   sizes="96x96"
 />
-<link
-  rel="icon"
-  type="image/svg+xml"
-  href={`${faviconBase}/favicon.svg`}
-/>
+<link rel="icon" type="image/svg+xml" href={`${faviconBase}/favicon.svg`} />
 <link rel="shortcut icon" href={`${faviconBase}/favicon.ico`} />
 <link
   rel="apple-touch-icon"
