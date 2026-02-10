@@ -8,7 +8,7 @@ name = "garden"
 main = "@astrojs/cloudflare/entrypoints/server"
 compatibility_date = "2025-12-09"
 # disable_nodejs_process_v2 -> Needed or we get Object, Object error in the html
-compatibility_flags = ["nodejs_compat", "disable_nodejs_process_v2"]
+compatibility_flags = ["nodejs_compat", "disable_nodejs_process_v2", "no_handle_cross_request_promise_resolution"]
 
 [assets]
 directory = "./dist"

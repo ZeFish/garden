@@ -299,7 +299,7 @@ export default function standard(options = {}) {
               exclude: packages.map((p) => `@stnd/${p}`),
             },
             ssr: {
-              noExternal: ["@stnd/*"],
+              noExternal: ["@stnd/*", "@iconify/svelte"],
             },
           },
         });
