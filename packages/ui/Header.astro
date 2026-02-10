@@ -1,0 +1,335 @@
+---
+/**
+ * Header.astro — Minimalist Responsive Header
+ *
+ * Brand on the left, menu on the right, hamburger on mobile.
+ * Reads site defaults from virtual:stnd/config.
+ *
+ * Usage:
+ *   <Header />
+ *   <Header brand="@stnd" items={[{ title: "Docs", url: "/docs" }]} />
+ */
+import config from "virtual:stnd/config";
+
+interface Props {
+  brand?: string;
+  brandHref?: string;
+  items?: Array<{ title: string; url: string; external?: boolean }>;
+  class?: string;
+}
+
+const {
+  brand = config.title || "Home",
+  brandHref = "/",
+  items = config.nav?.header ?? [],
+  class: className,
+} = Astro.props;
+
+const currentUrl = Astro.url?.pathname || "/";
+
+function normalizePath(p = "") {
+  if (!p) return "/";
+  const s = String(p).replace(/\/+$/, "");
+  return s === "" ? "/" : s;
+}
+
+function isActive(itemUrl: string) {
+  const a = normalizePath(itemUrl);
+  const b = normalizePath(currentUrl);
+  return a === "/" ? b === "/" : b.startsWith(a);
+}
+
+const safeItems = Array.isArray(items) ? items : [];
+const siteUrl = Astro.site ? Astro.site.toString() : "";
+---
+
+<header class:list={["stnd-header", "is-at-top", className]} data-stnd-header>
+  <nav>
+    <a href={brandHref} class="stnd-header-brand">{brand}</a>
+
+    <button
+      class="stnd-header-burger"
+      aria-label="Menu"
+      aria-expanded="false"
+      data-stnd-burger
+    >
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+
+    {safeItems.length > 0 && (
+      <ul class="stnd-header-menu" data-stnd-menu>
+        {safeItems.map((item) => {
+          const href = item.url || "#";
+          const active = isActive(href);
+          const isAbsolute = /^https?:\/\//i.test(href);
+          const external = item.external || (isAbsolute && !href.startsWith(normalizePath(siteUrl)));
+          const rel = external ? "noopener noreferrer" : undefined;
+          const target = external ? "_blank" : undefined;
+
+          return (
+            <li>
+              <a
+                href={href}
+                class:list={[{ "is-active": active }]}
+                aria-current={active ? "page" : undefined}
+                target={target}
+                rel={rel}
+              >
+                {item.title || "Untitled"}
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    )}
+  </nav>
+</header>
+
+<script>
+  document.addEventListener("astro:page-load", () => {
+    const header = document.querySelector("[data-stnd-header]") as HTMLElement;
+    const burger = document.querySelector("[data-stnd-burger]") as HTMLButtonElement;
+    const menu = document.querySelector("[data-stnd-menu]") as HTMLElement;
+    if (!header) return;
+
+    // ── Burger toggle ──
+    function toggle() {
+      const isOpen = header.classList.toggle("is-open");
+      burger?.classList.toggle("is-active", isOpen);
+      burger?.setAttribute("aria-expanded", String(isOpen));
+      document.body.classList.toggle("no-scroll", isOpen);
+    }
+
+    function close() {
+      header.classList.remove("is-open");
+      burger?.classList.remove("is-active");
+      burger?.setAttribute("aria-expanded", "false");
+      document.body.classList.remove("no-scroll");
+    }
+
+    burger?.addEventListener("click", toggle);
+
+    // Close menu when a link is clicked (mobile)
+    menu?.querySelectorAll("a").forEach((a) =>
+      a.addEventListener("click", close)
+    );
+
+    // ── Scroll behavior ──
+    let lastY = window.scrollY;
+    let ticking = false;
+
+    function onScroll() {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        const y = window.scrollY;
+
+        // At top — transparent
+        if (y < 10) {
+          header.classList.add("is-at-top");
+          header.classList.remove("is-hidden", "is-scrolled");
+        } else {
+          header.classList.remove("is-at-top");
+
+          // Scrolling down past 100px — hide
+          if (y > lastY && y > 100) {
+            header.classList.add("is-hidden");
+            header.classList.remove("is-scrolled");
+          }
+          // Scrolling up — show with backdrop
+          else if (y < lastY) {
+            header.classList.remove("is-hidden");
+            header.classList.add("is-scrolled");
+          }
+        }
+
+        lastY = y <= 0 ? 0 : y;
+        ticking = false;
+      });
+    }
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+
+    // ── Cleanup for View Transitions ──
+    document.addEventListener(
+      "astro:before-swap",
+      () => {
+        window.removeEventListener("scroll", onScroll);
+        close();
+      },
+      { once: true }
+    );
+  });
+</script>
+
+<style is:global>
+  body.no-scroll {
+    overflow: hidden;
+  }
+</style>
+
+<style>
+  /* ── Header shell ── */
+  .stnd-header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 300;
+    padding-inline: var(--gap-body);
+    padding-block: var(--space);
+    background: var(--modal-background);
+    backdrop-filter: var(--blur);
+    border-bottom: var(--border);
+    transition:
+      transform 0.5s ease-in-out,
+      background 0.5s ease-in-out,
+      backdrop-filter 0.5s ease-in-out,
+      border-bottom 0.5s ease-in-out,
+      box-shadow 0.5s ease-in-out;
+  }
+
+  .stnd-header.is-at-top {
+    background: none;
+    backdrop-filter: none;
+    border-bottom-color: transparent;
+    box-shadow: none;
+  }
+
+  .stnd-header.is-scrolled {
+    box-shadow: var(--shadow);
+  }
+
+  .stnd-header.is-hidden {
+    transform: translateY(-100%);
+  }
+
+  /* Mobile menu open: frosted overlay */
+  .stnd-header.is-open {
+    background: transparent;
+    backdrop-filter: none;
+    border-bottom-color: transparent;
+    box-shadow: none;
+  }
+  .stnd-header.is-open::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    height: 100dvh;
+    background: var(--modal-background);
+    backdrop-filter: var(--blur);
+    pointer-events: none;
+    z-index: -1;
+  }
+
+  /* ── Nav layout ── */
+  nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 0;
+  }
+
+  /* ── Brand ── */
+  .stnd-header-brand {
+    font-family: var(--font-header);
+    font-size: var(--size-base);
+    font-weight: 700;
+    text-decoration: none;
+    color: var(--color-foreground);
+    z-index: 10;
+  }
+
+  /* ── Menu (desktop) ── */
+  .stnd-header-menu {
+    display: flex;
+    gap: var(--space);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .stnd-header-menu a {
+    font-size: var(--size-sm);
+    text-decoration: none;
+    color: var(--color-muted);
+    transition: color 0.2s ease;
+  }
+  .stnd-header-menu a:hover,
+  .stnd-header-menu a.is-active {
+    color: var(--color-foreground);
+  }
+
+  /* ── Burger (hidden on desktop) ── */
+  .stnd-header-burger {
+    display: none;
+    position: relative;
+    z-index: 10;
+    width: 1.25rem;
+    height: 1rem;
+    padding: 0;
+    border: none;
+    background: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .stnd-header-burger span {
+    position: absolute;
+    display: block;
+    right: 0;
+    width: 100%;
+    height: 2px;
+    background-color: var(--color-foreground);
+    transition: all 0.3s ease;
+  }
+  .stnd-header-burger span:nth-child(1) { top: 0; }
+  .stnd-header-burger span:nth-child(2) { top: 0.45rem; width: 70%; }
+  .stnd-header-burger span:nth-child(3) { top: 0.9rem; }
+
+  /* Burger → X animation */
+  .stnd-header-burger.is-active span:nth-child(1) {
+    top: 0.45rem;
+    rotate: 135deg;
+  }
+  .stnd-header-burger.is-active span:nth-child(2) {
+    opacity: 0;
+  }
+  .stnd-header-burger.is-active span:nth-child(3) {
+    top: 0.45rem;
+    rotate: -135deg;
+  }
+
+  /* ── Mobile ── */
+  @media screen and (max-width: 600px) {
+    .stnd-header-burger {
+      display: block;
+    }
+
+    .stnd-header-menu {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 100dvh;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-2);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--transition);
+      z-index: 5;
+    }
+
+    .stnd-header.is-open .stnd-header-menu {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .stnd-header-menu a {
+      font-size: var(--size-2xl);
+    }
+  }
+</style>
