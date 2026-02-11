@@ -128,7 +128,7 @@ html.image-zoomed-active {
   inset: 0;
   z-index: var(--z-image-zoom);
   background: var(--modal-background);
-  backdrop-filter: var(--blur);
+  backdrop-filter: var(--filter-blur);
   display: flex;
   align-items: center;
   justify-content: center;

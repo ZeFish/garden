@@ -315,7 +315,7 @@
 		background: transparent;
 		color: var(--color-on-accent);
 		border: var(--border);
-		box-shadow: var(--shadow-l);
+		box-shadow: var(--shadow-lg);
 		color: var(--color-subtle);
 		cursor: pointer;
 		display: flex;
@@ -332,7 +332,7 @@
 		position: fixed;
 		inset: 0;
 		background: transparent;
-		backdrop-filter: var(--blur);
+		backdrop-filter: var(--filter-blur);
 		z-index: 200;
 		animation: fade-in var(--transition);
 	}

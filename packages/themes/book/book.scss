@@ -27,13 +27,13 @@
   --gap-body: var(--space-3);
 
   /* Mobile */
-  --mobile-font-size: 1.2em;
+  --font-size-mobile: 1.2em;
   --mobile-optical-ratio: 1.414;
   --mobile-line-height: 1.8;
-  --mobile-gap-body: 1rlh;
-  --mobile-gap: 1rlh;
+  --gap-body-mobile: 1rlh;
+  --gap-mobile: 1rlh;
   /* Space between standard block like paragraph */
-  --mobile-gap-block: 1rlh;
+  --gap-mobile-block: 1rlh;
 
   --font-size: 1em;
   --font-text: "Source Serif 4", "EB Garamond", "newsreader";
@@ -118,7 +118,7 @@
   }
 
   p+p {
-    margin-block-start: var(--space-half);
+    margin-block-start: var(--space-d2);
   }
 
   :is(h2, h3)+p::first-letter {
@@ -146,7 +146,7 @@
     display: block;
 
     nav {
-      margin-block-start: var(--space-half);
+      margin-block-start: var(--space-d2);
     }
   }
 

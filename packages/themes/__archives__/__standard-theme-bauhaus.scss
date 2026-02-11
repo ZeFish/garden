@@ -16,7 +16,7 @@
 
   --line-height: 1.1;
   --font-size: 0.9em;
-  --line-width: var(--line-width-s);
+  --line-width: var(--line-width-sm);
   --gap-nl: var(--space);
 
   p {
@@ -34,7 +34,7 @@
     text-indent: var(--space);
   }
   p:has(+ p) {
-    margin-block-end: var(--space-half);
+    margin-block-end: var(--space-d2);
   }
 
   h1 {

@@ -63,9 +63,9 @@
         layout: [
           "--line-width",
           "--line-width-xs",
-          "--line-width-s",
-          "--line-width-m",
-          "--line-width-l",
+          "--line-width-sm",
+          "--line-width-md",
+          "--line-width-lg",
           "--line-width-xl",
           "--base",
           "--base-gap",
@@ -81,7 +81,7 @@
           "--ratio-wholestep",
           "--ratio-halfstep",
           "--radius",
-          "--blur",
+          "--filter-blur",
           "--transition",
           "--line-width",
           "--shadow",
@@ -100,7 +100,7 @@
         "--standard-lab-accent": "var(--color-accent)",
         "--standard-lab-border": "var(--border)",
         "--standard-lab-shadow": "var(--shadow)",
-        "--standard-lab-blur": "var(--blur)",
+        "--standard-lab-blur": "var(--filter-blur)",
         "--standard-lab-font-family": "var(--font-monospace)",
       };
 
@@ -1183,7 +1183,7 @@
       const styles = document.createElement("style");
       styles.id = "standard-lab-styles";
       styles.textContent = `
-      .standard-lab-badge { font-family: var(--standard-lab-font-family); position: fixed; width: var(--space-half); height: var(--space-half); border-radius: 50%; background: var(--color-surface); border: var(--border); box-shadow: var(--shadow); backdrop-filter: var(--blur); cursor: pointer; z-index: var(--z-toast); line-height:1.5; display: flex; align-items: baseline; justify-content: center; color: var(--color-foreground); transition: all 0.2s ease; padding: 0; margin:0; }
+      .standard-lab-badge { font-family: var(--standard-lab-font-family); position: fixed; width: var(--space-d2); height: var(--space-d2); border-radius: 50%; background: var(--color-surface); border: var(--border); box-shadow: var(--shadow); backdrop-filter: var(--filter-blur); cursor: pointer; z-index: var(--z-toast); line-height:1.5; display: flex; align-items: baseline; justify-content: center; color: var(--color-foreground); transition: all 0.2s ease; padding: 0; margin:0; }
       .standard-lab-badge:hover { box-shadow: var(--shadow); transform: scale(1.05); color: var(--color-dark-accent); }
       .standard-lab-badge:active { transform: scale(0.95); }
       .standard-lab-badge[data-modified]::after { content: attr(data-modified); position: absolute; top: -4px; right: -4px; width: 20px; height: 20px; border-radius: 50%; background: var(--color-accent); color: var(--color-background); font-size: var(--size-xs); display: flex; align-items: center; justify-content: center; font-weight: 600; border: var(--border); box-shadow:var(--shadow); }

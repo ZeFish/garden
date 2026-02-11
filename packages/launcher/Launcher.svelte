@@ -514,7 +514,7 @@
   .std-launcher-header {
     display: flex;
     align-items: center;
-    padding: var(--leading, 1rem) var(--space-half, 0.5rem);
+    padding: var(--leading, 1rem) var(--space-d2, 0.5rem);
     border-bottom: var(--border, 1px solid #eee);
   }
 
@@ -549,7 +549,7 @@
   .std-launcher-item {
     display: flex;
     align-items: center;
-    gap: var(--space-half);
+    gap: var(--space-d2);
     width: 100%;
     padding: var(--leading);
     background: transparent;
@@ -637,7 +637,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: calc(var(--leading, 1rem) * 2) var(--space-half, 0.5rem);
+    padding: calc(var(--leading, 1rem) * 2) var(--space-d2, 0.5rem);
     font-size: var(--scale-d4, 0.75rem);
     border-top: var(--border, 1px solid #eee);
     color: var(--color-muted, #666);

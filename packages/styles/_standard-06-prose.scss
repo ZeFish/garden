@@ -14,9 +14,9 @@
  * @prop {class} .feature Featured content with larger spacing
  * @prop {class} .hero Full-width container
  * @prop {variable} --line-width-xs Extra small (24rem / 384px)
- * @prop {variable} --line-width-s Small (32rem / 512px)
- * @prop {variable} --line-width-m Medium (42rem / 672px) - default
- * @prop {variable} --line-width-l Large (50rem / 800px)
+ * @prop {variable} --line-width-sm Small (32rem / 512px)
+ * @prop {variable} --line-width-md Medium (42rem / 672px) - default
+ * @prop {variable} --line-width-lg Large (50rem / 800px)
  * @prop {variable} --line-width-xl Extra large (60rem / 960px)
  *
  * @example
@@ -43,12 +43,11 @@
 /* Prose Layout Design Tokens - Using logical properties */
 :root {
   /* Layout grid tokens */
-  --content: min(var(--line-width), 100%);
-  /* ← FIXED */
-  --content-small: max(calc(var(--space-2) - var(--space)), var(--space));
-  --content-editorial: minmax(0, var(--space-2));
-  --content-feature: minmax(0, var(--space-4));
-  --content-hero: minmax(0, 1fr);
+  --content-width: min(var(--line-width), 100%);
+  --content-width-sm: max(calc(var(--space-2) - var(--space)), var(--space));
+  --content-width-editorial: minmax(0, var(--space-2));
+  --content-width-feature: minmax(0, var(--space-4));
+  --content-width-hero: minmax(0, 1fr);
 }
 
 /* Prose Layout System - Article content grid and positioning */
@@ -59,12 +58,12 @@
   align-content: start;
   margin-inline: auto;
   grid-template-columns:
-    [hero-start] var(--content-hero) [feature-start] var(--content-feature)
-    [editorial-start] var(--content-editorial) [content-start] var(--content)
-    [content-end] var(--content-editorial) [editorial-end] var(
-      --content-feature
+    [hero-start] var(--content-width-hero) [feature-start] var(--content-width-feature)
+    [editorial-start] var(--content-width-editorial) [content-start] var(--content-width)
+    [content-end] var(--content-width-editorial) [editorial-end] var(
+      --content-width-feature
     )
-    [feature-end] var(--content-hero) [hero-end];
+    [feature-end] var(--content-width-hero) [hero-end];
 
   transition: grid-template-columns var(--transition);
 
@@ -82,7 +81,7 @@
 
   .container-small {
     grid-column: content;
-    margin-inline: var(--content-small);
+    margin-inline: var(--content-width-sm);
   }
 
   table,

@@ -191,8 +191,8 @@
       padding-block-start: var(--space-6);
       background: var(--color-surface);
       z-index: 99;
-      box-shadow: var(--shadow-l);
-      backdrop-filter: var(--blur);
+      box-shadow: var(--shadow-lg);
+      backdrop-filter: var(--filter-blur);
     }
 
     .manual-nav.open {

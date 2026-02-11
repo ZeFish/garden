@@ -117,7 +117,7 @@
     .btn-icon {
         background: transparent;
         border: none;
-        padding: var(--space-half);
+        padding: var(--space-d2);
         cursor: pointer;
         color: var(--color-foreground);
         border-radius: var(--radius);
@@ -137,7 +137,7 @@
 
     .url-input {
         width: 100%;
-        padding: var(--space-half) var(--space);
+        padding: var(--space-d2) var(--space);
         /* padding-right: var(--space-2); */
         border-radius: var(--radius);
         border: 1px solid var(--color-border);
@@ -153,7 +153,7 @@
 
     .loader-icon {
         position: absolute;
-        right: var(--space-half);
+        right: var(--space-d2);
         color: var(--color-muted);
         pointer-events: none;
     }

@@ -106,12 +106,12 @@
     transform: translate(-50%, -100%);
     z-index: var(--z-popover);
     background: var(--color-surface);
-    backdrop-filter: var(--blur);
+    backdrop-filter: var(--filter-blur);
     border: var(--border);
     padding: var(--space-d2);
     display: flex;
     gap: var(--space-d2);
-    box-shadow: var(--shadow-l);
+    box-shadow: var(--shadow-lg);
     border-radius: var(--radius);
     animation: scaleIn 0.15s ease-out;
   }

@@ -145,7 +145,7 @@
   color-scheme: light dark;
 
   /* Tooltip variables */
-  --tooltip-bg: #1a1a1a;
+  --tooltip-background: #1a1a1a;
   --tooltip-text: #ffffff;
   --tooltip-ease: cubic-bezier(0.25, 1, 0.5, 1);
 
@@ -175,38 +175,26 @@
   /* blueprint - separated from accent for links */
 
   /* ===== DARK MODE PALETTE ===== */
-  /* Soft-glow, night-usable, retro tech inspired */
+  /* Auto-derived from light palette. Themes can override individual values. */
   --color-dark-background: #0f0f0f;
-  /* #111 */
   --color-dark-foreground: #dbdbdb;
-  /* #aaa */
-  --color-dark-accent: var(--color-red);
+  --color-dark-accent: var(--color-light-accent);
 
-  --color-dark-red: #db6057;
-  /* ember red */
-  --color-dark-orange: #e58f5c;
-  /* lantern orange */
-  --color-dark-yellow: #dcb757;
-  /* candlelight gold */
-  --color-dark-green: #74ba98;
-  /* forest mint glow */
-  --color-dark-cyan: #7db9c8;
-  /* creek frost */
-  --color-dark-blue: #6d96b8;
-  /* twilight blueprint */
-  --color-dark-magenta: #a18db6;
-  /* smoky violet dusk */
+  /* Each hue: lighten the light version for dark-mode readability */
+  --color-dark-red: color-mix(in oklch, var(--color-light-red) 80%, white);
+  --color-dark-orange: color-mix(in oklch, var(--color-light-orange) 80%, white);
+  --color-dark-yellow: color-mix(in oklch, var(--color-light-yellow) 80%, white);
+  --color-dark-green: color-mix(in oklch, var(--color-light-green) 80%, white);
+  --color-dark-cyan: color-mix(in oklch, var(--color-light-cyan) 80%, white);
+  --color-dark-blue: color-mix(in oklch, var(--color-light-blue) 80%, white);
+  --color-dark-magenta: color-mix(in oklch, var(--color-light-magenta) 80%, white);
 
-  --color-dark-link: #6d96b8;
-  /* twilight blueprint - separated from accent for links */
+  --color-dark-link: color-mix(in oklch, var(--color-light-link) 80%, white);
   --color-dark-on-accent: var(--color-dark-background);
-  /* blueprint - separated from accent for links */
 
   /* ===== SEMANTIC COLOR TOKENS (Default to Light) ===== */
   --color-background: var(--color-light-background);
-  --color-paper: var(--color-background);
   --color-foreground: var(--color-light-foreground);
-  --color-ink: var(--color-foreground);
   --color-accent: var(--color-light-accent);
 
   --color-header: var(--color-light-header, var(--color-foreground));
@@ -250,108 +238,35 @@
     transparent
   );
 
-  --color-pop: color-mix(in srgb, var(--color-foreground) 22%, transparent);
-  --color-lighter: color-mix(in srgb, var(--color-light) 15%, transparent);
   --color-darker: color-mix(in srgb, var(--color-dark) 15%, transparent);
   --color-light: var(--color-light-background);
   --color-dark: var(--color-light-foreground);
 
-  --color-background-accent: color-mix(
-    in srgb,
-    var(--color-accent) 7%,
-    transparent
-  );
-  --color-modal-background: color-mix(
-    in srgb,
-    color-mix(in srgb, var(--color-foreground) 10%, var(--color-background)) 60%,
-    transparent
-  );
-
-  --color-1: color-mix(
-    in srgb,
-    var(--color-foreground) 3%,
-    var(--color-background)
-  );
-  --color-2: color-mix(
-    in srgb,
-    var(--color-foreground) 5%,
-    var(--color-background)
-  );
-  --color-3: color-mix(
-    in srgb,
-    var(--color-foreground) 7%,
-    var(--color-background)
-  );
-  --color-4: color-mix(
-    in srgb,
-    var(--color-foreground) 10%,
-    var(--color-background)
-  );
-  --color-5: color-mix(
-    in srgb,
-    var(--color-foreground) 20%,
-    var(--color-background)
-  );
-  --color-6: color-mix(
-    in srgb,
-    var(--color-background) 3%,
-    var(--color-foreground)
-  );
-  --color-7: color-mix(
-    in srgb,
-    var(--color-background) 5%,
-    var(--color-foreground)
-  );
-  --color-8: color-mix(
-    in srgb,
-    var(--color-background) 7%,
-    var(--color-foreground)
-  );
-  --color-9: color-mix(
-    in srgb,
-    var(--color-background) 10%,
-    var(--color-foreground)
-  );
-  --color-10: color-mix(
-    in srgb,
-    var(--color-background) 20%,
-    var(--color-foreground)
-  );
-
-  /* Interactive states */
-  --color-hover: color-mix(in srgb, var(--color-accent) 35%, transparent);
-  --color-active: color-mix(in srgb, var(--color-accent) 20%, transparent);
-
-  /* ===== SHADOWS AND EFFECTS ===== */
+  /* ===== SHADOWS (Layered System) ===== */
   --color-shadow: color-mix(in srgb, var(--color-dark) 5%, transparent);
-  --shadow: 0 1px 2px var(--color-shadow);
-  --shadow-l:
-    0 4px 6px -1px var(--color-darker), 0 2px 4px -2px var(--color-darker);
-  --shadow-xl:
-    0 4px var(--space) color-mix(in srgb, var(--color-accent) 5%, transparent),
-    0 4px 6px -1px var(--color-darker), 0 2px 4px -2px var(--color-darker);
 
-  --shadow-ui:
-    inset 0px 1px 1px var(--color-border),
-    inset 1px 0px 1px var(--color-border),
-    inset -1px 0px 1px var(--color-border),
-    inset 0px -1px 1px var(--color-border),
-    inset 0px 2px 1px var(--color-lighter),
-    inset 2px 0px 1px var(--color-lighter),
-    inset -2px 0px 1px var(--color-lighter),
-    0 4px var(--space) color-mix(in srgb, var(--color-darker) 5%, transparent),
-    0 4px 6px -1px var(--color-darker), 0 2px 4px -2px var(--color-darker);
+  /* Shadow building blocks — compose freely */
+  --shadow-ambient: 0 1px 2px var(--color-shadow);
+  --shadow-lift: 0 4px 6px -1px var(--color-shadow),
+                 0 2px 4px -2px var(--color-shadow);
+  --shadow-glow: 0 4px var(--space) color-mix(in srgb, var(--color-accent) 5%, transparent);
+  --shadow-inset: inset 0 1px 3px var(--color-shadow);
+  --shadow-ring: inset 0px 1px 1px var(--color-border),
+                 inset 1px 0px 1px var(--color-border),
+                 inset -1px 0px 1px var(--color-border),
+                 inset 0px -1px 1px var(--color-border);
 
-  --shadow-ui-hover:
-    inset 0px 1px 1px var(--color-border),
-    inset 1px 0px 1px var(--color-border),
-    inset -1px 0px 1px var(--color-border),
-    inset 0px -1px 1px var(--color-border),
-    inset 0px 2px 1px var(--color-lighter),
-    inset 2px 0px 1px var(--color-lighter),
-    inset -2px 0px 1px var(--color-lighter),
-    0 4px var(--space) color-mix(in srgb, var(--color-darker) 5%, transparent),
-    0 4px 6px -1px var(--color-darker), 0 2px 4px -2px var(--color-darker);
+  /* Composed presets */
+  --shadow: var(--shadow-ambient);
+  --shadow-lg: var(--shadow-ambient), var(--shadow-lift);
+  --shadow-xl: var(--shadow-ambient), var(--shadow-lift), var(--shadow-glow);
+
+  /* ===== SURFACE ELEVATION ===== */
+  --surface: var(--color-background);
+  --surface-low: color-mix(in srgb, var(--color-foreground) 3%, var(--color-background));
+  --surface-mid: color-mix(in srgb, var(--color-foreground) 5%, var(--color-background));
+  --surface-high: color-mix(in srgb, var(--color-foreground) 7%, var(--color-background));
+  --surface-highest: color-mix(in srgb, var(--color-foreground) 10%, var(--color-background));
 
   /* ===== DESIGN TOKENS ===== */
   --border: var(--stroke-width) solid var(--color-border);
@@ -365,14 +280,12 @@
   :root {
     /* Override semantic tokens to use dark palette */
     --color-background: var(--color-dark-background);
-    --color-paper: var(--color-background);
     --color-foreground: var(--color-dark-foreground);
-    --color-ink: var(--color-foreground);
     --color-accent: var(--color-dark-accent);
     --color-light: var(--color-dark-foreground);
     --color-dark: var(--color-dark-background);
 
-    --color-header: var(--color-dark-header), var(--color-foreground);
+    --color-header: var(--color-dark-header, var(--color-foreground));
 
     --color-red: var(--color-dark-red);
     --color-orange: var(--color-dark-orange);
@@ -402,7 +315,6 @@
     --color-secondary: color-mix(in srgb, black 3%, var(--color-background));
 
     --color-surface: color-mix(in srgb, black 10%, transparent);
-    --color-modal-background: color-mix(in srgb, black 40%, transparent);
   }
 }
 
@@ -417,8 +329,3 @@
   }
 }
 
-/* ===== BASE HTML STYLING ===== */
-html {
-  color: var(--color-foreground);
-  background: var(--color-background);
-}

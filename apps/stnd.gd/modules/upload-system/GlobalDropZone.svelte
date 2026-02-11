@@ -305,7 +305,7 @@
     inset: 0;
     z-index: var(--z-modal);
     background: color-mix(in srgb, var(--color-background) 80%, transparent);
-    backdrop-filter: var(--blur);
+    backdrop-filter: var(--filter-blur);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -327,10 +327,10 @@
     border: var(--border);
     border-radius: var(--radius);
     background: var(--color-surface);
-    box-shadow: var(--shadow-l);
+    box-shadow: var(--shadow-lg);
     transform: scale(0.9);
     transition: transform var(--transition);
-    max-width: var(--line-width-s);
+    max-width: var(--line-width-sm);
   }
 
   .global-drop-zone.visible .drop-zone-content {
