@@ -1,5 +1,5 @@
 /**
- * Standard Garden OS: Keyboard Module
+ * @stnd/client: Keyboard Module
  * Handles global keyboard shortcuts and input management
  */
 

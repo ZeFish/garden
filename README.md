@@ -1,8 +1,8 @@
-# Standard Garden
+# Utopie
 
 > **🤖 AI Agents:** Read [`AGENTS.md`](./AGENTS.md) first. It is the single source of truth for this entire project — architecture, rules, patterns, file locations, everything.
 
-**A monorepo containing the Standard Framework and every application built upon it.**
+**The creative studio monorepo — containing the Standard Framework and every application built upon it.**
 
 This repository holds two things:
 
@@ -14,7 +14,7 @@ This repository holds two things:
 ## 🗂️ Repository Structure
 
 ```
-Standard-Garden/
+utopie/
 ├── packages/              # The Standard Framework (@stnd/*)
 │   ├── astro/             # @stnd/astro — The Astro integration orchestrator
 │   ├── core/              # @stnd/core — StandardRoot, StandardModel, auth, CORS, errors, i18n
@@ -36,10 +36,11 @@ Standard-Garden/
 │
 ├── apps/                  # Applications built on Standard
 │   ├── stnd.gd/           # Standard Garden (standard.garden / stnd.gd)
+│   ├── stnd.build/        # Standard Framework landing page (stnd.build)
 │   ├── ade/               # L'art d'enseigner (lartdenseigner.com)
 │   ├── obsidian/          # Standard Garden Obsidian plugin
-│   ├── desktop/           # Desktop app (experimental)
-│   └── macos/             # macOS app (experimental)
+│   ├── desktop/           # Desktop app (Tauri)
+│   └── macos/             # macOS app (Swift)
 │
 ├── scripts/               # Monorepo-level dev scripts
 ├── AGENTS.md              # AI agent collaboration guide
@@ -133,26 +134,33 @@ If you delete the folder, the feature disappears. The app still runs. That's the
 Pastebin for prose. The fastest way from thought to beautiful URL. Paste text, get a gorgeous webpage in 10 seconds. No account needed.
 
 - **Tech**: Astro + Svelte 5 + Cloudflare (D1, R2, Vectorize, Workers)
-- **Architecture**: Everything lives in `folio/` (accessible via `@folio/`) — the spine (foundation: models, layouts, client boot), feature folios (API, writer, launcher, pages), and extension folios. The `src/` folder contains only Astro-mandated config files and dev artifacts (tests, migrations, scripts).
-- **Key folios**: `spine` 🦴 (Root, Visitor, Garden, Author, Note, layouts, client boot — the foundation), `pages` (routes), `api` (REST endpoints), `writer` (editor), `launcher` (command palette), `press-math/mermaid/p5` (content extensions)
+- **Architecture**: Everything lives in `modules/` as vertical slices. The `root/` module is the foundation (models, layouts, client boot). Feature modules handle API, writer, launcher, pages, and content extensions.
+
+### Standard Framework Landing — `apps/stnd.build/`
+
+**Domain**: stnd.build
+
+The documentation and landing page for the Standard Framework itself.
+
+- **Tech**: Astro + Svelte 5 + Cloudflare Workers
+- **Architecture**: Lightweight — minimal Cloudflare bindings, focused on presenting the framework.
 
 ### L'art d'enseigner — `apps/ade/`
 
 **Domain**: lartdenseigner.com
 
-An enterprise website for helping parents with homeschooling. Built by Francis and his wife — an orthopédagogue in Québec. Features chroniques (blog), services pages, a boutique (Gumroad initially, Stripe later), and e-learning (formations).
+An enterprise website for helping parents with homeschooling. Built by Francis and his wife — an orthopédagogue in Québec. Features chroniques (blog), services pages, a boutique, and e-learning (formations).
 
 - **Tech**: Astro + Svelte 5 + Cloudflare (D1, KV)
-- **Architecture**: Same folio-based pattern as stnd.gd. Core folio handles middleware, Root, User model, layouts, and routes. Feature folios: chroniques, services, formations, FAQs, testimonials, stripe, video player.
-- **Fully independent**: ADE's code is entirely about its own domain — no shared Garden logic leaks in.
+- **Architecture**: Same module-based pattern as stnd.gd. Fully independent — ADE's code is entirely about its own domain.
 
-### Obsidian Folio — `apps/obsidian/`
+### Obsidian Plugin — `apps/obsidian/`
 
 One-click publish from Obsidian to Standard Garden. Includes CSS snippet manager (Standard Chisel).
 
 ### Desktop & macOS — `apps/desktop/`, `apps/macos/`
 
-Experimental native shells. Early stage.
+Experimental native shells. Desktop uses Tauri 2.0, macOS uses Swift.
 
 ---
 
@@ -185,41 +193,23 @@ cd apps/stnd.gd && pnpm db:reset:local
 
 ## 🏗️ How Apps Are Built on Standard
 
-Both apps follow the same pattern:
+All apps follow the same pattern:
 
-1. **`astro.config`** — Imports `@stnd/astro` with folio configuration
-2. **`folio/`** — ALL application code lives here as vertical slices (accessible via `@folio/`)
+1. **`astro.config`** — Imports `@stnd/astro` with module configuration
+2. **`modules/`** — ALL application code lives here as vertical slices (accessible via `@modules/`)
 3. **`src/`** — Only Astro-mandated files (`content.config.ts`, `env.d.ts`) and dev artifacts (tests, scripts, migrations)
 
 ### The Request Lifecycle
 
 ```
 HTTP Request
-  → Folio middleware (ordered by priority)
+  → Module middleware (ordered by priority)
     → Root.enter(context)      # Resolves env, db, user session
       → context.locals.root    # Attached for all downstream code
         → Astro page / API endpoint renders
-          → Folio hooks fire where needed
 ```
 
-Each app defines its own `Root` class (extending `StandardRoot` from `@stnd/core`) and its own user model. The Standard Framework provides the scaffolding; the app provides the domain.
-
-### StandardRoot → App Root
-
-```typescript
-// App-specific Root extends the framework's StandardRoot
-import { StandardRoot } from "@stnd/core";
-
-class Root extends StandardRoot {
-  static async enter(context) {
-    const root = await super.enter(context);   // env, db, ctx
-    root.bucket = root.env?.GARDEN_BUCKET;     // app-specific services
-    root.visitor = await Visitor.fromUrl(root, context);  // app-specific user model
-    root.garden = await Garden.resolve(root);  // app-specific domain
-    return root;
-  }
-}
-```
+Each app defines its own `Root` class (extending `StandardRoot` from `@stnd/core`) and its own user model. The Standard Framework provides the scaffolding; the app provides the soul.
 
 ---
 
@@ -259,14 +249,13 @@ Content-aware design systems applied automatically:
 | [`AGENTS.md`](./AGENTS.md) | **🤖 Start here.** Single source of truth — rules, architecture, patterns, file map. |
 | [`ATLAS.md`](./ATLAS.md) | The poetic framework — how the system *feels* |
 | [`packages/README.md`](./packages/README.md) | Full Standard Framework documentation |
-| [`apps/stnd.gd/folio/README.md`](./apps/stnd.gd/folio/README.md) | Folio system documentation |
 | [`apps/stnd.gd/README.md`](./apps/stnd.gd/README.md) | Standard Garden app documentation |
 
 ---
 
 ## 📄 License
 
-This project is part of the Standard ecosystem.
+This project is part of the Utopie studio ecosystem.
 
 ---
 

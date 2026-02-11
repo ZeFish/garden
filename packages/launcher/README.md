@@ -1,6 +1,6 @@
 # @stnd/launcher
 
-The Universal Command Palette engine for the Standard Garden OS.
+The Universal Command Palette engine for the Standard Framework.
 
 `@stnd/launcher` provides a centralized interface for command execution, navigation, and view management. It adheres to the "Standard" design philosophy: clean, keyboard-centric, and extensible.
 

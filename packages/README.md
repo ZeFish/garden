@@ -1,6 +1,6 @@
-# Standard Garden OS Scope
+# The Standard Framework
 
-> **@stnd** is the modular ecosystem that powers the Standard Garden OS. It provides a comprehensive suite of packages for aesthetic web development, module management, and fine-art typography.
+> **@stnd** is a modular Astro framework for building beautiful websites with classical typography, a module system, and edge-first architecture. It provides a comprehensive suite of packages for aesthetic web development, module management, and fine-art typography.
 
 ## 📦 Package Architecture
 

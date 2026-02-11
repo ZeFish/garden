@@ -4,13 +4,13 @@
 > Every other doc in the repo (`.github/copilot-instructions.md`, `ATLAS.md`, `README.md`) defers to this file.
 > If anything contradicts what's written here, **this file wins.**
 
-Welcome back. This file is your map to the entire Standard Garden monorepo.
+Welcome back. This file is your map to the entire Utopie monorepo.
 
 ---
 
 ## 🗂️ What Is This Repository?
 
-This monorepo contains **two things**:
+This is the **Utopie** monorepo — the creative studio behind every project. It contains **two things**:
 
 1. **The Standard Framework** (`packages/`) — A modular Astro framework (`@stnd/*`) providing classical typography, a folio system, and edge-first infrastructure.
 2. **Applications** (`apps/`) — Websites and tools built on Standard.
@@ -19,7 +19,8 @@ This monorepo contains **two things**:
 
 | Project | Location | Domain(s) |
 |:--------|:---------|:----------|
-| Standard Framework | `packages/` | stnd.build (landing page, future) |
+| Standard Framework | `packages/` | — (npm: `@stnd/*`) |
+| Standard Framework Landing | `apps/stnd.build/` | stnd.build |
 | Standard Garden | `apps/stnd.gd/` | standard.garden, stnd.gd |
 | L'art d'enseigner | `apps/ade/` | lartdenseigner.com |
 | Obsidian Folio | `apps/obsidian/` | — |
@@ -35,6 +36,8 @@ Standard Garden is a **utility** — Pastebin for prose. Paste text, get a beaut
 L'art d'enseigner is a teaching enterprise website built by Francis and his wife (an orthopédagogue in Québec) to help parents with homeschooling. It shares the Standard Framework but has its own domain models, its own content, its own world.
 
 Both apps prove the same thesis: Standard provides the foundation, the app provides the soul.
+
+**Utopie** (`utopie.studio`) is the creative studio umbrella — the monorepo that houses the framework and every project built on it.
 
 ---
 
@@ -597,7 +600,7 @@ When in doubt, choose simplicity. A well-made tool doesn't need to justify itsel
 
 ## 🔗 Essential Files
 
-### Monorepo Root
+### Utopie Monorepo Root
 - `AGENTS.md` — **You are here. The single source of truth for AI agents.**
 - `ATLAS.md` — The poetic framework (how the system *feels*)
 - `README.md` — Public-facing project overview

@@ -1,4 +1,4 @@
-# Standard Garden — AI Agent Instructions
+# Utopie — AI Agent Instructions
 
 > **Read [`AGENTS.md`](../AGENTS.md) at the repository root. That is the single source of truth.**
 

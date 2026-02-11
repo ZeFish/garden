@@ -1,6 +1,6 @@
 # @stnd/ingest
 
-**Document-to-Markdown converter for Standard Garden.**
+**Document-to-Markdown converter for the Standard Framework.**
 
 Converts DOCX, PDF, HTML, and RTF files into clean Markdown — ready for `@stnd/press` to render beautifully.
 

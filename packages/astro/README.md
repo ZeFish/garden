@@ -1,6 +1,6 @@
 # @stnd/astro 🌿
 
-L'intégration **Standard** est le socle technologique de l'écosystème **Standard Garden**. Elle fournit un framework cohérent pour le design, le rendu des contenus, la gestion des folios ("spores") et des utilitaires serveurs.
+L'intégration **Standard** est le socle technologique de l'écosystème **Utopie**. Elle fournit un framework cohérent pour le design, le rendu des contenus, la gestion des modules et des utilitaires serveurs.
 
 Ce document sert de référence technique pour les développeurs et les agents IA travaillant sur le projet.
 

@@ -1,5 +1,5 @@
 /**
- * Standard Garden OS: Gesture Module
+ * @stnd/client: Gesture Module
  * Handles gestures for navigation and system actions
  *
  * Features:
