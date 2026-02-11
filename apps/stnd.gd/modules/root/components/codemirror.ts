@@ -64,7 +64,7 @@ export const standardTheme = EditorView.theme({
 
   ".cm-cursor, .cm-dropCursor": {
     borderBottomColor: "var(--color-accent)",
-    borderBottomWidth: "var(--stroke-width-l)", // Thick, visible caret
+    borderBottomWidth: "var(--stroke-width-lg)", // Thick, visible caret
   },
 
   ".cm-selectionBackground, .cm-focused .cm-selectionBackground": {

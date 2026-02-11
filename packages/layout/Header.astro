@@ -181,7 +181,7 @@ const siteUrl = Astro.site ? Astro.site.toString() : "";
     padding-inline: var(--gap-body);
     padding-block: var(--space);
     background: var(--modal-background);
-    backdrop-filter: var(--blur);
+    backdrop-filter: var(--filter-blur);
     border-bottom: var(--border);
     transition:
       transform 0.5s ease-in-out,
@@ -219,7 +219,7 @@ const siteUrl = Astro.site ? Astro.site.toString() : "";
     inset: 0;
     height: 100dvh;
     background: var(--modal-background);
-    backdrop-filter: var(--blur);
+    backdrop-filter: var(--filter-blur);
     pointer-events: none;
     z-index: -1;
   }

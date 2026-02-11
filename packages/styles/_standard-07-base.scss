@@ -137,7 +137,7 @@ body > header.no-body-margin:first-of-type {
   padding-inline: calc(var(--gap-body) * 1);
 
   @media (max-width: #{$small}) {
-    margin-inline: calc(var(--mobile-gap-body) * -1);
+    margin-inline: calc(var(--gap-body-mobile) * -1);
   }
 }
 
@@ -150,7 +150,7 @@ body > footer.no-body-margin:last-of-type {
   margin-block-end: calc(var(--gap-body) * -1.5);
 
   @media (max-width: #{$small}) {
-    margin-block-end: calc(var(--mobile-gap-body) * -1.5);
+    margin-block-end: calc(var(--gap-body-mobile) * -1.5);
   }
 }
 
@@ -158,6 +158,6 @@ body > header.no-body-margin:first-of-type {
   margin-block-start: calc(var(--gap-body) * -1);
 
   @media (max-width: #{$small}) {
-    margin-block-end: calc(var(--mobile-gap-body) * -1);
+    margin-block-end: calc(var(--gap-body-mobile) * -1);
   }
 }

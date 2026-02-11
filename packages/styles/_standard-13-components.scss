@@ -904,7 +904,7 @@ a.skip-link {
   left: 50%;
   transform: translateX(-50%) translateY(10px) scale(0.95);
 
-  background: var(--tooltip-bg);
+  background: var(--tooltip-background);
   color: var(--tooltip-text);
   padding: 6px 12px;
   border-radius: 4px;
@@ -928,7 +928,7 @@ a.skip-link {
   left: 50%;
   transform: translateX(-50%) translateY(10px);
   border: 5px solid transparent;
-  border-top-color: var(--tooltip-bg);
+  border-top-color: var(--tooltip-background);
   margin-bottom: -10px;
   opacity: 0;
   visibility: hidden;
@@ -955,7 +955,7 @@ a.skip-link {
   bottom: auto;
   top: 100%;
   border-top-color: transparent;
-  border-bottom-color: var(--tooltip-bg);
+  border-bottom-color: var(--tooltip-background);
   margin-bottom: 0;
   margin-top: -10px;
 }

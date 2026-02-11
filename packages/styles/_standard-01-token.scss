@@ -8,12 +8,6 @@
  */
 
 :root {
-  /* Branded Aliases (The Garden Protocol) */
-  --paper: var(--color-background);
-  --ink: var(--color-foreground);
-  --signal: var(--color-accent);
-  --rule: var(--color-border);
-
   /* Base measurements & ratios */
   --font-size: 1rem;
   --optical-ratio: var(--ratio-silver);
@@ -30,22 +24,19 @@
   --gap-body: clamp(var(--space), 0.5vi + 0.5rlh, var(--space-3));
   --gap-grid: 0.25lh;
 
-  --mobile: #{$mobile};
-  --small: #{$small};
-  --large: #{$large};
-  --wide: #{$wide};
+  --breakpoint-mobile: #{$mobile};
+  --breakpoint-sm: #{$small};
+  --breakpoint-lg: #{$large};
+  --breakpoint-wide: #{$wide};
 
   /* Design system tokens */
-  --blur: blur(8px);
-  --noise-overlay-opacity: 0.08;
-  --noise-overlay-blend: multiply;
+  --filter-blur: blur(8px);
   --stroke-width: max(1px, 0.06rem);
-  --stroke-width-l: calc(var(--stroke-width) * 2);
+  --stroke-width-lg: calc(var(--stroke-width) * 2);
   --radius: var(--corner, var(--leading));
 
   /* Golden Ratio & Mathematical Precision */
   --ratio-golden: 1.618;
-  --ratio-wholestep: 1.618;
   --ratio-silver: 1.414;
   --ratio-halfstep: 1.272;
   --ratio-quarterstep: 1.128;
@@ -53,12 +44,12 @@
 
   /* Content area tokens */
   --line-width-xs: 24rem;
-  --line-width-s: 32rem;
-  --line-width-m: 42rem;
-  --line-width-l: 50rem;
+  --line-width-sm: 32rem;
+  --line-width-md: 42rem;
+  --line-width-lg: 50rem;
   --line-width-xl: 60rem;
   --line-width-full: calc(100vw - (var(--space) * 2));
-  --line-width: var(--measure, var(--line-width-m));
+  --line-width: var(--measure, var(--line-width-md));
 
   --line-height-compact: calc(1 + (var(--line-height) - 1) / 2);
   --line-height-relaxed: calc(1 + (var(--line-height) - 1) * 1.5);
@@ -74,7 +65,6 @@
   @for $i from 1 through 12 {
     --space-#{$i}: calc(var(--space) * #{$i});
   }
-  --space-half: calc(var(--space) / 2);
   --space-d2: calc(var(--space) / 2);
   --space-d3: calc(var(--space) / 3);
   --space-d4: calc(var(--space) / 4);
@@ -114,21 +104,22 @@
   --size-6xl: var(--scale-8);
 
   /* Mobile settings */
-  --mobile-font-size: 1.1rem;
-  --mobile-gap-body: var(--space);
-  --mobile-gap: 1rlh;
+  --font-size-mobile: 1.1rem;
+  --gap-body-mobile: var(--space);
+  --gap-mobile: 1rlh;
 
   /* Z-index scale */
   --z-base: 1;
   --z-dropdown: 1000;
+  --z-modal: 1060;
   --z-toast: 1090;
   --z-image-zoom: 9999;
 
   /* Animation */
   --duration-fast: 0.2s;
   --duration: 0.5s;
-  --bezier: cubic-bezier(0.5, 0, 0.5, 1);
-  --transition: var(--duration) var(--bezier);
+  --ease: cubic-bezier(0.5, 0, 0.5, 1);
+  --transition: var(--duration) var(--ease);
 }
 
 #{$text-elements},
@@ -140,7 +131,7 @@ a {
 /* Responsive adjustments */
 @media only screen and (max-width: #{$small}) {
   :root {
-    --gap: var(--mobile-gap);
+    --gap: var(--gap-mobile);
     --scale-d2: var(--scale-d3);
     --scale-d3: var(--scale-d4);
   }

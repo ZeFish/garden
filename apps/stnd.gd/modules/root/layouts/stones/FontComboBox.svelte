@@ -306,7 +306,7 @@
     background: var(--color-background, white);
     border: var(--border);
     border-radius: var(--radius);
-    box-shadow: var(--shadow-l);
+    box-shadow: var(--shadow-lg);
     z-index: 1000;
     padding: var(--size-2xs);
   }
@@ -344,7 +344,7 @@
   .combobox-option-custom {
     display: flex;
     align-items: center;
-    gap: var(--space-half, 0.5rem);
+    gap: var(--space-d2, 0.5rem);
     background: color-mix(
       in srgb,
       var(--color-background) 95%,

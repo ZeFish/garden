@@ -149,12 +149,12 @@
     
     /* Disable shadows and blur effects */
     --shadow: none !important;
-    --blur: none !important;
+    --filter-blur: none !important;
     
     /* Simplify borders */
     --border: var(--stroke-width) solid black !important;
     --stroke-width: 2px !important;
-    --stroke-width-l: 3px !important;
+    --stroke-width-lg: 3px !important;
   }
 
   @include eink-styles;
@@ -176,7 +176,7 @@
   --color-surface: white !important;
   
   --shadow: none !important;
-  --blur: none !important;
+  --filter-blur: none !important;
   --border: var(--stroke-width) solid black !important;
 
   @include eink-styles;
