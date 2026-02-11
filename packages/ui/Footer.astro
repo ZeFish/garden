@@ -1,0 +1,148 @@
+---
+/**
+ * Footer.astro — Generic Responsive Footer
+ *
+ * Brand heading, nav links, copyright line. Zero-config via virtual:stnd/config.
+ *
+ * Usage:
+ *   <Footer />
+ *   <Footer brand="My Site" links={[{ title: "About", url: "/about" }]} />
+ */
+import config from "virtual:stnd/config";
+
+interface Props {
+  brand?: string;
+  brandHref?: string;
+  copyright?: string;
+  links?: Array<{ title: string; url: string; external?: boolean }>;
+  class?: string;
+}
+
+const {
+  brand = config.title || "",
+  brandHref = "/",
+  copyright,
+  links = config.nav?.footer ?? [],
+  class: className,
+} = Astro.props;
+
+const safeLinks = Array.isArray(links) ? links : [];
+const siteUrl = Astro.site ? Astro.site.toString() : "";
+const year = new Date().getFullYear();
+const authorName = config.author?.name || config.author || "";
+
+function normalizePath(p = "") {
+  if (!p) return "/";
+  const s = String(p).replace(/\/+$/, "");
+  return s === "" ? "/" : s;
+}
+
+const defaultCopyright = authorName
+  ? `\u00A9 ${year} ${authorName}`
+  : `\u00A9 ${year}`;
+
+const copyrightText = copyright || defaultCopyright;
+const hasSlot = Astro.slots.has("default");
+---
+
+<footer class:list={["stnd-footer", className]}>
+  <div class="stnd-footer-inner">
+    {brand && (
+      <a href={brandHref} class="stnd-footer-brand">{brand}</a>
+    )}
+
+    {safeLinks.length > 0 && (
+      <nav aria-label="Footer Navigation">
+        <ul class="stnd-footer-links">
+          {safeLinks.map((item) => {
+            const href = item.url || "#";
+            const isAbsolute = /^https?:\/\//i.test(href);
+            const external = item.external || (isAbsolute && !href.startsWith(normalizePath(siteUrl)));
+            const rel = external ? "noopener noreferrer" : undefined;
+            const target = external ? "_blank" : undefined;
+
+            return (
+              <li>
+                <a href={href} target={target} rel={rel}>
+                  {item.title || "Untitled"}
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+    )}
+
+    {hasSlot && (
+      <div class="stnd-footer-slot">
+        <slot />
+      </div>
+    )}
+
+    <p class="stnd-footer-copyright">{copyrightText}</p>
+  </div>
+</footer>
+
+<style>
+  .stnd-footer {
+    border-top: var(--border);
+    margin-block-start: var(--space-10);
+    padding-block: var(--space) var(--space-2);
+    padding-inline: var(--gap-body);
+    font-family: var(--font-interface);
+    color: var(--color-muted);
+  }
+
+  .stnd-footer-inner {
+    margin-inline: auto;
+  }
+
+  .stnd-footer-inner * {
+    font-size: var(--size-xs);
+  }
+
+  /* ── Brand ── */
+  .stnd-footer-brand {
+    display: inline-block;
+    font-weight: 700;
+    font-size: var(--size-sm);
+    color: var(--color-foreground);
+    text-decoration: none;
+    margin-block-end: var(--space);
+  }
+  .stnd-footer-brand:hover {
+    color: var(--color-accent);
+  }
+
+  /* ── Links ── */
+  .stnd-footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    margin-block-end: var(--space);
+  }
+
+  .stnd-footer-links a {
+    text-decoration: none;
+    color: var(--color-muted);
+    transition: color 0.2s ease;
+  }
+  .stnd-footer-links a:hover {
+    color: var(--color-foreground);
+  }
+
+  /* ── Slot ── */
+  .stnd-footer-slot {
+    margin-block-end: var(--space);
+  }
+
+  /* ── Copyright ── */
+  .stnd-footer-copyright {
+    margin: 0;
+    margin-block-start: var(--space);
+    color: var(--color-subtle);
+  }
+</style>
