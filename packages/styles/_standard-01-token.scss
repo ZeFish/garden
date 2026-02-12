@@ -22,6 +22,7 @@
   --nl: calc(var(--leading) * var(--line-height));
 
   --gap-body: clamp(var(--space), 0.5vi + 0.5rlh, var(--space-3));
+  --gap-body: var(--space);
   --gap-grid: 0.25lh;
 
   --breakpoint-mobile: #{$mobile};
@@ -68,6 +69,10 @@
   --space-d2: calc(var(--space) / 2);
   --space-d3: calc(var(--space) / 3);
   --space-d4: calc(var(--space) / 4);
+  --space-d5: calc(var(--space) / 5);
+  --space-d6: calc(var(--space) / 6);
+  --space-d7: calc(var(--space) / 7);
+  --space-d8: calc(var(--space) / 8);
 
   /* Optical harmony scale */
   --scale-d5: max(calc(var(--font-size) * pow(var(--optical-ratio), -2)), 9px);

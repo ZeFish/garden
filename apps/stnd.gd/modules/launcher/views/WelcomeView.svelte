@@ -19,7 +19,7 @@
 
 <div class="rhythm">
   <!-- Welcome Message -->
-  <section class="center mb-half">
+  <section class="text-center mb-half">
     <p class="my">Welcome to Standard::Garden</p>
 
     <!-- Quick Actions Grid -->

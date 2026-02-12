@@ -155,13 +155,13 @@ const initialData = (Astro.props && Astro.props.initialData) ?? {
   /* DESIGN TOOLBAR - Sleek & Isolated */
   .editor__design-toolbar {
     position: sticky;
-    top: var(--size-xs);
+    top: var(--space);
     z-index: 1000; /* Must clear Canopy (2) and stay integrated with Writer layers */
     display: flex;
     align-items: center;
     justify-items: center;
-    gap: var(--size-xs);
-    padding: var(--size-2xs) var(--size-xs);
+    gap: var(--space);
+    padding: var(--space) var(--space-half);
     background: var(--color-secondary);
     border: var(--border);
     border-radius: 999px;
@@ -171,14 +171,15 @@ const initialData = (Astro.props && Astro.props.initialData) ?? {
   .toolbar__section {
     display: flex;
     align-items: center;
-    gap: var(--size-2xs);
+    gap: var(--space-half);
   }
 
   .toolbar__item {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: var(--size-2xs);
+    gap: var(--space-half);
+    padding: var(--space-d3);
   }
 
   .toolbar__label {
@@ -187,7 +188,7 @@ const initialData = (Astro.props && Astro.props.initialData) ?? {
     text-transform: uppercase;
     color: var(--color-accent);
     font-weight: bold;
-    margin-top: var(--size-2xs);
+    margin-top: 0;
   }
 
   .toolbar__divider {
@@ -219,8 +220,8 @@ const initialData = (Astro.props && Astro.props.initialData) ?? {
   /* COLOR PICKERS */
   .color-trigger {
     position: relative;
-    width: var(--space);
-    height: var(--space);
+    width: var(--space-2);
+    height: var(--space-2);
   }
 
   .color-preview {

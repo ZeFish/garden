@@ -222,8 +222,8 @@
 
 <div class="rhythm mb">
   {#if step === "email"}
-    <div class="center px">
-      <h4 class="center mt mb-leading">
+    <div class="text-center px">
+      <h4 class="text-center mt mb-leading">
         What's your email so you can have your code?
       </h4>
 
@@ -241,7 +241,7 @@
       </button>
     </div>
   {:else if step === "code"}
-    <div class="box p center">
+    <div class="box p text-center">
       <p class="muted small mb-half">
         Enter the 6-digit code sent to <strong class="accent">{email}</strong>.
       </p>
@@ -313,7 +313,7 @@
       </p>
     </div>
   {:else if step === "success"}
-    <div class="box p center">
+    <div class="box p text-center">
       <div class="success-icon display mb-half">🌱</div>
       <h3 class="mb-half">Welcome!</h3>
       <p class="muted small mb-0">You are now logged in.</p>

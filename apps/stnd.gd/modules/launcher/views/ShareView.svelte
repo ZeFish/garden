@@ -90,7 +90,7 @@
   {#if !isValidPage}
     <!-- Empty State -->
     <div class="center-content py-3">
-      <div class="center rhythm-compact">
+      <div class="text-center rhythm-compact">
         <div class="display warning">⚠️</div>
         <h3 class="mb-half">No Note to Share</h3>
         <p class="muted small mb-0">Navigate to a note page to share it.</p>
@@ -151,7 +151,7 @@
 
     <!-- Native Share Button -->
     {#if navigator.share}
-      <div class="center mt-half">
+      <div class="text-center mt-half">
         <button class="secondary" onclick={shareNative}>
           <Icon icon="ph:share-network" />
           <span>Share via...</span>

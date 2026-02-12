@@ -95,7 +95,8 @@ button.small,
 a.btn.small,
 button.smaller,
 a.btn.smaller {
-  padding: var(--size-3xs) var(--size-xs);
+  padding: var(--space-d5) var(--space-d3);
+  font-size: var(--size-sm);
 }
 a.btn:visited,
 a.btn {
@@ -170,7 +171,7 @@ a.btn.icon {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: var(--size-xs);
+  padding: var(--space-d5) var(--space-d8);
   margin: 0;
 }
 button.ghost,

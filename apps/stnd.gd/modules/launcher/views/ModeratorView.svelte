@@ -91,14 +91,14 @@
 
 <div class="p">
   <!-- Header -->
-  <header class="center mt mb-2">
+  <header class="text-center mt mb-2">
     <div class="accent micro uppercase bold">Moderation Panel</div>
     <h3 class="large my-half">Garden Oversight</h3>
     <p class="muted small">Monitor and manage the Standard Garden ecosystem.</p>
   </header>
 
   {#if isLoading}
-    <div class="center my-2">
+    <div class="text-center my-2">
       <p class="muted">Loading moderator dashboard...</p>
     </div>
   {:else}
@@ -171,7 +171,7 @@
 
     <!-- Moderator Info -->
     <section class="my-2">
-      <div class="small muted center">
+      <div class="small muted text-center">
         You are logged in as <strong class="accent"
           >{user?.username || user?.email || "Moderator"}</strong
         >

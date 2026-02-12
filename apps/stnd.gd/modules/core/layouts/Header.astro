@@ -184,7 +184,7 @@ const isProfile = primaryTitle === "";
 
   <div
     class="flex gap-trim"
-    style="align-items: flex-end;position:relative;top:var(--size-xs);"
+    style="align-items: flex-end;position:relative;top:var(--space);"
   >
     <slot name="actions" />
     <button
@@ -201,15 +201,17 @@ const isProfile = primaryTitle === "";
   :root {
     --safe-area-inset-top: env(safe-area-inset-top);
     --safe-area-inset-top: 60px;
+    --safe-area-inset-top: var(--gap-body);
   }
   nav.std-nav {
     position: fixed;
-    top: -60px;
+    top: var(--space);
     left: 0;
     right: 0;
     z-index: 2;
     /* Add safe-area padding to push content below the status bar */
-    padding-top: var(--safe-area-inset-top) !important;
+    padding-top: var(--space);
+    padding-bottom: var(--space);
     padding-inline: var(--gap-body);
     box-shadow: none;
     backdrop-filter: var(--filter-blur);
@@ -225,8 +227,7 @@ const isProfile = primaryTitle === "";
   nav.std-nav.nav-scrolled {
     /* Maintain safe-area padding when scrolled */
     --safe-area-inset-top: env(safe-area-inset-top);
-    top: calc(var(--safe-area-inset-top) * -1);
-    padding-top: var(--safe-area-inset-top) !important;
+    top: calc(var(--space) * -1);
     padding-inline: var(--gap-body);
     margin-inline: 0;
     box-shadow: var(--shadow);

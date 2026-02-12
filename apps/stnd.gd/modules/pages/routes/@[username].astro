@@ -121,7 +121,7 @@ const feedUrl = user ? `/feed/@${user.username}` : null;
             ) : (
                 <!-- Default profile view -->
                 <>
-                <header class="user-header center">
+                <header class="user-header text-center">
                     <div class="flex-col items-center mx-auto">
                         <BoringAvatar name={user.username} size={64} client:only="svelte" />
                         <h3 class="mb shadow-l" style="margin-top:calc(var(--space) * -1.5);" >@{user.username}</h3>

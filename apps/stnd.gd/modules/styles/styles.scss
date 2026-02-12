@@ -15,9 +15,10 @@
 
   --font-text: "Instrument Sans", sans-serif;
   --font-header: "Kalice", "Inter Variable", sans-serif;
+  --font-header-weight: 400;
 
   --stroke-width: 2px;
-  --gap-body: var(--size-xl);
+  --gap-body: var(--space-2);
 }
 
 :root[data-theme="garden"] h1 {

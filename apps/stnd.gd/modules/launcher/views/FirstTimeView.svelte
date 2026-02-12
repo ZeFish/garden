@@ -66,7 +66,7 @@
 
   <!-- Welcome Message -->
   <div class="center-content">
-    <div class="center rhythm-compact mb">
+    <div class="text-center rhythm-compact mb">
       <p class="bold mb-0">Welcome to Standard Garden!</p>
       <p class="muted small mb-0">
         Your note is now live and ready to share. Here's what you need to know:
@@ -111,7 +111,7 @@
 
   <!-- Join Us Section -->
   <div class="card join-card">
-    <div class="center rhythm-compact">
+    <div class="text-center rhythm-compact">
       <h3 class="small bold mb-half">Become one of us</h3>
       <p class="muted small mb">
         Sign up for a <strong>free account</strong> to:

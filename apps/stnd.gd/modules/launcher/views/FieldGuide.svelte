@@ -65,7 +65,7 @@
 
 <div class="p-leading">
   <!-- Header -->
-  <header class="center mt mb-2">
+  <header class="text-center mt mb-2">
     <div class="accent micro uppercase bold">Essential Knowledge</div>
     <h3 class="large my-half">The Field Guide</h3>
     <p class="muted small">

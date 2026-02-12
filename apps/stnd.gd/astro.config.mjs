@@ -15,6 +15,7 @@ export default defineConfig({
     build: {
       chunkSizeWarningLimit: 1500,
     },
+    plugins: [adeSsrDeps()],
   },
   integrations: [
     standard({
@@ -41,3 +42,84 @@ export default defineConfig({
     icon(),
   ],
 });
+
+/**
+ * Vite plugin that pre-declares SSR dependencies for the Cloudflare Workers
+ * module runner. Without this, Vite discovers deps one-by-one during the first
+ * request, each discovery triggers a re-optimization that replaces chunk files,
+ * and any in-flight request crashes with "The file does not exist" because the
+ * chunk it was loading just got deleted.
+ *
+ * The Cloudflare adapter already includes Astro internals (astro, astro/runtime/**,
+ * etc.) but not app-specific dependencies. We add them here so everything is
+ * pre-bundled before the first request hits the worker.
+ */
+function adeSsrDeps() {
+  return {
+    name: "ade-ssr-deps",
+    apply: "serve",
+    configEnvironment(name) {
+      const isServer = ["ssr", "astro", "prerender"].includes(name);
+      if (isServer) {
+        return {
+          optimizeDeps: {
+            include: [
+              // --- Svelte ---
+              "svelte",
+              "svelte/store",
+              "svelte/internal",
+              "svelte/internal/server",
+
+              // --- App deps ---
+              "nanostores",
+
+              // --- Astro virtual modules (discovered at runtime otherwise) ---
+              "astro/virtual-modules/transitions.js",
+              "astro/virtual-modules/transitions-router.js",
+              "astro/virtual-modules/transitions-types.js",
+              "astro/virtual-modules/transitions-events.js",
+              "astro/virtual-modules/transitions-swap-functions.js",
+              "astro/virtual-modules/middleware.js",
+              "astro/content/runtime",
+              "astro/zod",
+              "astro/toolbar",
+
+              // --- @stnd/press transitive deps ---
+              "markdown-it",
+              "markdown-it-obsidian-callouts",
+              "markdown-it-footnote",
+              "prismjs",
+              "prismjs/components/prism-bash.js",
+              "prismjs/components/prism-yaml.js",
+              "prismjs/components/prism-json.js",
+              "prismjs/components/prism-markdown.js",
+              "prismjs/components/prism-javascript.js",
+              "prismjs/components/prism-typescript.js",
+              "prismjs/components/prism-css.js",
+              "yaml",
+              "linkedom",
+              "dompurify",
+            ],
+          },
+        };
+      }
+
+      if (name === "client") {
+        return {
+          optimizeDeps: {
+            include: [
+              "svelte",
+              "svelte/store",
+              "nanostores",
+              "@iconify/svelte",
+              "astro/virtual-modules/transitions-router.js",
+              "astro/virtual-modules/transitions-types.js",
+              "astro/virtual-modules/transitions-events.js",
+              "astro/virtual-modules/transitions-swap-functions.js",
+            ],
+          },
+        };
+      }
+    },
+  };
+}
