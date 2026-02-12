@@ -229,7 +229,9 @@ try {
         } catch (e) {
           console.error("Load more failed:", e);
           loadMoreBtn.textContent = "Error";
+          //loadMoreBtn.classList.add("error");
           loadMoreBtn.disabled = false;
+          window.toast("Error");
         }
       });
     }

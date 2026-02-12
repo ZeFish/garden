@@ -183,7 +183,7 @@ export const standardTheme = EditorView.theme({
   ".cm-header-1": {
     fontFamily: "var(--font-header)",
     fontSize: "var(--size-2xl)",
-    fontWeight: "var(--font-header-weight)",
+    fontWeight: "var(--font-weight-header)",
     letterSpacing: "var(--font-header-letter-spacing)",
     color: "var(--color-header)",
     lineHeight: "1.2",
@@ -192,7 +192,7 @@ export const standardTheme = EditorView.theme({
   ".cm-header-2": {
     fontFamily: "var(--font-header)",
     fontSize: "var(--size-xl)",
-    fontWeight: "var(--font-header-weight, 700)",
+    fontWeight: "var(--font-weight-header, 700)",
     letterSpacing: "var(--font-header-letter-spacing, -0.01em)",
     color: "var(--color-header)",
     lineHeight: "1.3",
@@ -201,7 +201,7 @@ export const standardTheme = EditorView.theme({
   ".cm-header-3": {
     fontFamily: "var(--font-header)",
     fontSize: "var(--size-lg)",
-    fontWeight: "var(--font-header-weight)",
+    fontWeight: "var(--font-weight-header)",
     color: "var(--color-header)",
     lineHeight: "1.4",
   },

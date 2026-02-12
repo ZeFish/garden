@@ -122,7 +122,7 @@
     border: none;
     font-family: var(--font-text);
     font-size: var(--size-sm);
-    padding: var(--space-d3) var(--size-xs);
+    padding: var(--space-d3) var(--space-d2);
     display: flex;
     align-items: center;
     gap: var(--space-d4);

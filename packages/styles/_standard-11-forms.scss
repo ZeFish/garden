@@ -35,8 +35,8 @@ fieldset :last-child {
 
 legend {
   font-weight: var(--font-weight-bold, bold);
-  margin-inline-start: calc(var(--size-xs) * -1);
-  padding-inline: var(--size-xs);
+  margin-inline-start: calc(var(--space-d2) * -1);
+  padding-inline: var(--space-d2);
 }
 
 /* Inputs */
@@ -82,13 +82,13 @@ select:focus {
 }
 
 label + :is(input, textarea, select) {
-  margin-block-start: var(--size-xs);
+  margin-block-start: var(--space-d2);
 }
 
 label {
   display: flex;
   align-items: center;
-  gap: var(--size-xs);
+  gap: var(--space-d2);
 }
 
 fieldset *:not(legend) + :is(label, select, button, .btn-group) {
@@ -99,7 +99,7 @@ fieldset *:not(legend) + .btn-group {
 }
 
 input + :is(button, .btn-group) {
-  margin-block-start: var(--size-xs);
+  margin-block-start: var(--space-d2);
 }
 
 fieldset label:has(input[type="checkbox"], input[type="radio"]) {
@@ -111,7 +111,7 @@ input[type="radio"] {
   appearance: none;
   -webkit-appearance: none;
   width: 0px;
-  height: calc(1em + var(--size-xs));
+  height: calc(1em + var(--space-d2));
   top: 50%;
   border: var(--border);
   border-radius: var(--radius);
@@ -162,7 +162,7 @@ input[type="radio"] {
 input[type="checkbox"][role="switch"] {
   top: 0;
   /* --- 1. DEFINE DIMENSIONS --- */
-  --switch-height: calc(var(--space) - var(--size-2xs));
+  --switch-height: calc(var(--space) - var(--space-d3));
   --switch-width: calc(
     var(--switch-height) * 1.8
   ); /* Try changing 1.5 to 3, it works! */

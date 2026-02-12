@@ -272,7 +272,7 @@
 
   .email-display {
     background: var(--color-background);
-    padding: var(--size-xs);
+    padding: var(--space-d2);
     border-radius: var(--radius);
     border: 1px solid var(--color-border);
     word-break: break-all;
@@ -280,7 +280,7 @@
 
   .btn {
     display: inline-block;
-    padding: var(--size-xs) var(--space);
+    padding: var(--space-d2) var(--space);
     border: none;
     border-radius: var(--radius);
     cursor: pointer;

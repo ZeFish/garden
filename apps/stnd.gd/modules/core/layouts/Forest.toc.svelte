@@ -225,7 +225,7 @@
 	.index-nav {
 		display: flex;
 		flex-direction: column;
-		gap: var(--size-xs);
+		gap: var(--space-d2);
 	}
 
 	.index-list {
@@ -246,10 +246,10 @@
 		display: flex;
 		align-items: center;
 		justify-content: flex-start;
-		gap: var(--size-xs);
+		gap: var(--space-d2);
 		background: none;
 		border: none;
-		padding: var(--size-xs);
+		padding: var(--space-d2);
 		margin: 0;
 		color: var(--color-subtle);
 		cursor: pointer;
@@ -273,7 +273,7 @@
 	.index-link::before {
 		content: "";
 		position: absolute;
-		left: calc(var(--size-xs) * -1);
+		left: calc(var(--space-d2) * -1);
 		top: 0;
 		bottom: 0;
 		width: var(--stroke-width);
@@ -285,19 +285,19 @@
 
 	/* Indentation for nested headings */
 	.level-2 {
-		padding-left: var(--size-xs);
+		padding-left: var(--space-d2);
 	}
 	.level-3 {
-		padding-left: var(--size-xs);
+		padding-left: var(--space-d2);
 	}
 	.level-4 {
-		padding-left: var(--size-xs);
+		padding-left: var(--space-d2);
 	}
 	.level-5 {
-		padding-left: var(--size-xs);
+		padding-left: var(--space-d2);
 	}
 	.level-6 {
-		padding-left: var(--size-xs);
+		padding-left: var(--space-d2);
 	}
 
 	/* Mobile Bottom Sheet */

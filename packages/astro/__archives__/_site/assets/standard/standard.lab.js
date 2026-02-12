@@ -58,7 +58,7 @@
           "--bold-weight",
           "--font-letter-spacing",
           "--font-header-letter-spacing",
-          "--font-header-weight",
+          "--font-weight-header",
         ],
         layout: [
           "--line-width",
@@ -547,10 +547,7 @@
         .querySelector('[data-toggle="debug"]')
         ?.addEventListener("change", (e) => {
           const isEnabled = e.target.checked;
-          document.documentElement.classList.toggle(
-            "stnd-debug",
-            isEnabled,
-          );
+          document.documentElement.classList.toggle("stnd-debug", isEnabled);
 
           // UPDATED: Save debug mode to sessionStorage
           this.saveDebugMode(isEnabled);

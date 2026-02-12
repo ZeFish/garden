@@ -244,7 +244,7 @@
     position: relative;
     display: flex;
     flex-direction: column;
-    gap: var(--size-2xs);
+    gap: var(--space-d3);
   }
 
   .combobox-label {
@@ -296,7 +296,7 @@
 
   .combobox-dropdown {
     position: absolute;
-    top: calc(100% + var(--size-xs));
+    top: calc(100% + var(--space-d2));
     left: 50%;
     transform: translateX(-50%);
     min-width: 200px;
@@ -308,14 +308,14 @@
     border-radius: var(--radius);
     box-shadow: var(--shadow-lg);
     z-index: 1000;
-    padding: var(--size-2xs);
+    padding: var(--space-d3);
   }
 
   .combobox-group {
-    margin: var(--size-xs) 0;
+    margin: var(--space-d2) 0;
   }
   .combobox-group + .combobox-group {
-    margin-top: var(--size-xs);
+    margin-top: var(--space-d2);
   }
 
   .combobox-group-label {
@@ -324,12 +324,12 @@
     text-transform: uppercase;
     color: var(--color-subtle);
     font-weight: bold;
-    padding: var(--size-2xs) var(--size-xs);
+    padding: var(--space-d3) var(--space-d2);
     letter-spacing: 0.05em;
   }
 
   .combobox-option {
-    padding: var(--size-xs) var(--size-xs);
+    padding: var(--space-d2);
     cursor: pointer;
     border-radius: var(--radius);
     transition: background var(--transition);
@@ -360,7 +360,7 @@
   .combobox-divider {
     height: var(--stroke-width);
     background: var(--color-secondary);
-    margin: var(--size-2xs) 0;
+    margin: var(--space-d3) 0;
   }
 
   .combobox-empty {

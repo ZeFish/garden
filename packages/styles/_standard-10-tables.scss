@@ -18,7 +18,7 @@ th, td {
   text-align: left;
   border: var(--border);
   line-height: var(--line-height-compact);
-  padding: var(--size-xs);
+  padding: var(--space-d2);
   font-size: var(--size-sm);
   min-height: var(--line-height);
 }
@@ -33,7 +33,7 @@ th {
 caption {
   font-weight: var(--font-weight-bold, bold);
   text-align: left;
-  margin-block-end: var(--size-xs);
+  margin-block-end: var(--space-d2);
 }
 
 /* Numeric alignment (Tabular Nums) */

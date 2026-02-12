@@ -10,16 +10,22 @@
   --color-light-accent: #7a5a2e;
   --color-header: color-mix(in srgb, var(--color-foreground) 100%, #000 15%);
 
-  --color-dark-accent: color-mix(in srgb,
-      var(--color-dark-foreground) 25%,
-      #b08a4b);
+  --color-dark-accent: color-mix(
+    in srgb,
+    var(--color-dark-foreground) 25%,
+    #b08a4b
+  );
 
-  --color-surface: color-mix(in srgb,
-      var(--color-foreground) 2%,
-      var(--color-background));
-  --color-border: color-mix(in srgb,
-      var(--color-foreground) 7%,
-      var(--color-background));
+  --color-surface: color-mix(
+    in srgb,
+    var(--color-foreground) 2%,
+    var(--color-background)
+  );
+  --color-border: color-mix(
+    in srgb,
+    var(--color-foreground) 7%,
+    var(--color-background)
+  );
   --color-muted: color-mix(in srgb, var(--color-foreground) 60%, transparent);
 
   --optical-ratio: var(--ratio-silver);
@@ -41,7 +47,7 @@
   --font-header: "Fern", "Futura Now Var", "Sohne", "Fern";
   --font-weight-bold: 500;
   --font-monospace: "Sohne Mono";
-  --font-header-weight: 400;
+  --font-weight-header: 400;
   --font-header-letter-spacing: 0em;
   --font-header-line-height: 1;
 
@@ -58,9 +64,11 @@
 
   --color-accent: var(--color-red);
   --color-italic: var(--color-foreground);
-  --color-bold: color-mix(in srgb,
-      var(--color-foreground) 85%,
-      var(--color-background));
+  --color-bold: color-mix(
+    in srgb,
+    var(--color-foreground) 85%,
+    var(--color-background)
+  );
 
   /*--font-weight-bold: 300;*/
 
@@ -113,15 +121,15 @@
     text-box-edge: cap ex;
   }
 
-  p:not(:has(img))+p {
+  p:not(:has(img)) + p {
     text-indent: var(--space);
   }
 
-  p+p {
+  p + p {
     margin-block-start: var(--space-d2);
   }
 
-  :is(h2, h3)+p::first-letter {
+  :is(h2, h3) + p::first-letter {
     --drop-cap-size: 3.25;
     float: inline-start;
     line-height: 1;
@@ -154,7 +162,7 @@
     display: block;
   }
 
-  .prose>* {
+  .prose > * {
     max-width: var(--line-width);
     margin-inline: 0;
   }
@@ -224,7 +232,7 @@
     padding-block: var(--leading);
   }
 
-  .prose>h1:first-child {
+  .prose > h1:first-child {
     text-align: left;
     grid-column: feature;
     margin-block-end: var(--space-6);

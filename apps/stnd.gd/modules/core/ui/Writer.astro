@@ -267,7 +267,7 @@ const initialData = (Astro.props && Astro.props.initialData) ?? {
   .editor__title {
     font-family: var(--font-header);
     font-size: var(--size-lg);
-    font-weight: var(--font-header-weight);
+    font-weight: var(--font-weight-header);
     padding: 0;
     background: transparent;
     border: none;
@@ -333,7 +333,7 @@ const initialData = (Astro.props && Astro.props.initialData) ?? {
   }
   :global(.ͼ7) {
     font-family: var(--font-header) !important;
-    font-weight: var(--font-header-weight);
+    font-weight: var(--font-weight-header);
     text-decoration: none;
   }
   :global(.ͼ8) {
@@ -349,8 +349,8 @@ const initialData = (Astro.props && Astro.props.initialData) ?? {
     display: flex;
     position: relative;
     top: 0;
-    gap: var(--size-2xs);
-    padding: var(--size-2xs);
+    gap: var(--space-d3);
+    padding: var(--space-d3);
     border: var(--border) !important;
     border-radius: var(--radius) !important;
     box-shadow: var(--shadow) !important;
@@ -361,7 +361,7 @@ const initialData = (Astro.props && Astro.props.initialData) ?? {
     background: transparent;
     border: var(--stroke-width) solid transparent;
     color: var(--color-foreground);
-    padding: var(--size-xs);
+    padding: var(--space-d2);
     cursor: pointer;
     border-radius: var(--radius);
     display: flex;
@@ -399,7 +399,7 @@ const initialData = (Astro.props && Astro.props.initialData) ?? {
 
   .editor__footer-container {
     display: flex;
-    gap: var(--size-xs);
+    gap: var(--space-d2);
     border-radius: 999px;
     padding-inline-end: var(--space);
   }

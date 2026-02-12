@@ -37,7 +37,7 @@
   --font-letter-spacing: normal;
   --font-header-letter-spacing: normal;
   --font-header-line-height: 1;
-  --font-header-weight: 700;
+  --font-weight-header: 700;
 
   /* Interface Tokens */
   --font-interface-feature: "dlig", "zero";
@@ -46,9 +46,15 @@
   --font-list-variation: "";
 
   /* Heading Weight Hierarchy */
-  --font-weight-h1: var(--font-header-weight);
-  --font-weight-h2: max(calc(var(--font-header-weight) * 0.85), var(--font-weight));
-  --font-weight-h3: max(calc(var(--font-header-weight) * 0.85), var(--font-weight));
+  --font-weight-h1: var(--font-weight-header);
+  --font-weight-h2: max(
+    calc(var(--font-weight-header) * 0.85),
+    var(--font-weight)
+  );
+  --font-weight-h3: max(
+    calc(var(--font-weight-header) * 0.85),
+    var(--font-weight)
+  );
   --font-weight-h4: var(--font-weight);
   --font-weight-h5: var(--font-weight);
   --font-weight-h6: var(--font-weight);
@@ -60,7 +66,9 @@
 /* CORE ELEMENT STYLING        */
 /* =========================== */
 
-b, strong, .bold {
+b,
+strong,
+.bold {
   font-weight: var(--font-weight-bold, 600);
 }
 
@@ -69,7 +77,12 @@ b, strong, .bold {
 }
 
 /* Headings Hierarchy */
-h1, h2, h3, h4, h5, h6 {
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
   font-family: var(--font-header), system-ui, sans-serif;
   color: var(--color-header);
   text-wrap: balance;
@@ -128,7 +141,8 @@ h6 + p {
 }
 
 /* Interaction */
-a, a:visited {
+a,
+a:visited {
   color: inherit;
   text-decoration: underline;
   text-decoration-thickness: var(--stroke-width);
@@ -152,7 +166,10 @@ a.external-link::after {
 /* INTERFACE & CODE            */
 /* =========================== */
 
-.menu, .ui, .interface, .font-interface {
+.menu,
+.ui,
+.interface,
+.font-interface {
   font-family: var(--font-interface), system-ui, sans-serif;
   font-variation-settings: var(--font-interface-variation);
   font-feature-settings: var(--font-interface-feature);
@@ -160,7 +177,9 @@ a.external-link::after {
   font-size: var(--size-xs);
 }
 
-code, pre, .font-mono {
+code,
+pre,
+.font-mono {
   font-family: var(--font-monospace), monospace;
   font-feature-settings: var(--font-monospace-feature);
   font-variation-settings: var(--font-monospace-variation);
@@ -176,11 +195,106 @@ pre {
   line-height: var(--line-height-compact);
   overflow-x: auto;
 
-  code { opacity: 0.75; }
-  &:hover code { opacity: 1; }
+  code {
+    opacity: 0.75;
+  }
+  &:hover code {
+    opacity: 1;
+  }
+  .copy-button {
+    position: sticky;
+    float: right;
+    top: calc(var(--trim) * 1.5);
+    right: calc(var(--trim) * 1.5);
+    margin-top: calc(var(--trim) * 1.5);
+    margin-right: calc(var(--trim) * 1.5);
+    background-color: var(--color-surface);
+    color: var(--color-muted);
+    padding: var(--trim);
+    min-width: 44px;
+    min-height: 44px;
+    opacity: 0;
+    font-family: var(--font-interface);
+    border: var(--border);
+    border-radius: var(--radius);
+    cursor: pointer;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    // Ensure icon inherits size
+    svg {
+      width: 1em;
+      height: 1em;
+      display: block;
+    }
+  }
+
+  &:hover .copy-button {
+    opacity: 0.5;
+  }
+
+  .copy-button:hover {
+    opacity: 1;
+    color: var(--color-on-accent);
+  }
+}
+
+blockquote {
+  font-style: italic;
+  color: var(--color-muted);
+  padding: var(--space);
+  border-left: var(--stroke-width-l) solid var(--color-border);
+
+  cite {
+    display: block;
+    margin-top: var(--space);
+    font-size: var(--scale-d2);
+  }
 }
 
 /* Utilities */
-small { font-size: var(--size-sm); }
-sub, sup { font-size: var(--size-xs); line-height: 0; }
-em { color: var(--color-italic); font-style: italic; }
+small {
+  font-size: var(--scale-d2);
+}
+
+sub,
+sup {
+  font-size: var(--scale-d3);
+  line-height: 0;
+}
+
+sub {
+  vertical-align: sub;
+}
+
+sup {
+  vertical-align: super;
+}
+
+em {
+  color: var(--color-italic);
+  font-style: italic;
+}
+
+.font-interface {
+  font-family: var(--font-interface), system-ui, sans-serif;
+  font-variation-settings: var(--font-interface-variation);
+  font-feature-settings: var(--font-interface-feature);
+  font-size: 12px;
+}
+
+/* Utilities */
+small {
+  font-size: var(--size-sm);
+}
+sub,
+sup {
+  font-size: var(--size-xs);
+  line-height: 0;
+}
+em {
+  color: var(--color-italic);
+  font-style: italic;
+}

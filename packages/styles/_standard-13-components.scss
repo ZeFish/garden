@@ -7,7 +7,7 @@
 .loader {
   width: var(--size-lg);
   height: var(--size-lg);
-  border: var(--size-2xs) solid transparent;
+  border: var(--space-d3) solid transparent;
   border-bottom-color: color-mix(in srgb, var(--color-accent) 85%, transparent);
   background: transparent;
   border-radius: 50%;
@@ -46,7 +46,7 @@ kbd {
   border: var(--border);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
-  padding: var(--size-xs);
+  padding: var(--space-d2);
   font-family: var(--font-monospace);
   font-size: var(--size-xs);
   color: var(--color-foreground);
@@ -67,7 +67,7 @@ a.btn {
   background: var(--color-accent);
   color: var(--color-on-accent);
   cursor: pointer;
-  gap: var(--size-2xs);
+  gap: var(--space-d3);
 
   transition: all var(--transition);
 
@@ -205,15 +205,15 @@ a.btn.ghost {
 
 .badge {
   @extend %padding-text;
-  padding: var(--size-3xs) var(--size-xs);
+  padding: var(--space-d4) var(--space-d2);
   background-color: var(--color-accent);
   color: var(--color-on-accent);
-  border-radius: var(--size-xs);
+  border-radius: var(--space-d2);
   border: var(--border);
   font-size: var(--size-xs);
   display: inline-flex;
   align-items: center;
-  gap: calc(var(--size-xs) + var(--size-2xs));
+  gap: var(--space-d2);
   text-box-trim: trim-both;
   text-box-edge: cap alphabetic;
   text-decoration: none;
@@ -225,7 +225,7 @@ a.btn.ghost {
 
   svg {
     max-height: var(--size-xs);
-    margin-inline: calc(var(--size-2xs) * -2);
+    margin-inline: calc(var(--space-d3) * -2);
   }
 
   ::selection {
@@ -257,7 +257,7 @@ a.badge.secondary {
   color: var(--color-foreground);
   svg {
     max-height: var(--size-xs);
-    margin-inline: calc(var(--size-2xs) * -2);
+    margin-inline: calc(var(--space-d3) * -2);
   }
 }
 a.badge.secondary:hover,
@@ -270,7 +270,7 @@ a.badge.secondary:hover,
   color: var(--color-muted);
   svg {
     max-height: var(--size-xs);
-    margin-inline: calc(var(--size-2xs) * -2);
+    margin-inline: calc(var(--space-d3) * -2);
   }
   &:hover,
   a:hover {
@@ -285,7 +285,7 @@ a.badge.secondary:hover,
   color: var(--color-muted);
   svg {
     max-height: var(--size-xs);
-    margin-inline: calc(var(--size-2xs) * -2);
+    margin-inline: calc(var(--space-d3) * -2);
   }
   &:hover {
     color: var(--color-foreground);
@@ -299,7 +299,7 @@ a.badge.secondary:hover,
   color: var(--color-error);
   svg {
     max-height: var(--size-xs);
-    margin-inline: calc(var(--size-2xs) * -2);
+    margin-inline: calc(var(--space-d3) * -2);
   }
   &:hover,
   a:hover {
@@ -450,7 +450,7 @@ a.badge.secondary:hover,
   }
 
   p {
-    margin-top: var(--size-xs);
+    margin-top: var(--space-d2);
     color: var(--color-muted);
     font-size: var(--size-sm);
   }
@@ -461,7 +461,7 @@ a.badge.secondary:hover,
   justify-content: space-between;
 }
 .card > footer:last-child {
-  margin-top: var(--size-xs);
+  margin-top: var(--space-d2);
 }
 
 .card.clickable {
@@ -501,7 +501,7 @@ card.inset {
   background: var(--color-surface);
   border: var(--border);
   border-radius: var(--radius);
-  padding: var(--size-2xs);
+  padding: var(--space-d3);
   padding-top: 0;
   --color-callout: var(--color-surface);
   --color-border: color-mix(in srgb, var(--color-callout) 15%, transparent);
@@ -520,7 +520,7 @@ card.inset {
     font-weight: var(--font-weight-bold, bold);
 
     user-select: none;
-    padding: var(--size-xs);
+    padding: var(--space-d2);
     margin: 0 !important;
     .callout-title-inner {
       margin: 0;
@@ -537,7 +537,7 @@ card.inset {
     line-height: var(--line-height-compact);
     box-shadow: inset var(--shadow);
     border-radius: var(--radius);
-    padding: var(--size-xs);
+    padding: var(--space-d2);
     margin-top: 0;
     margin-left: 0;
     border: var(--border);
@@ -553,12 +553,12 @@ card.inset {
 
     ul,
     ol {
-      padding: 0 calc(var(--size-xs));
+      padding: 0 var(--space-d2);
       list-style: none;
     }
 
     pre {
-      margin: var(--size-xs) 0;
+      margin: var(--space-d2) 0;
     }
 
     > .callout {
@@ -604,7 +604,7 @@ details .callout-title::before {
   content: "▸";
   display: inline-block;
   transform: rotate(0deg);
-  margin-right: var(--size-xs);
+  margin-right: var(--space-d2);
   text-align: center;
   text-box-trim: trim-both;
   text-box-edge: cap alphabetic;
@@ -626,7 +626,7 @@ p:has(img) + .callout[data-callout="caption" i] {
   border: none;
   margin: 0 var(--space);
   position: relative;
-  top: calc(var(--size-xs) * -1);
+  top: calc(var(--space-d2) * -1);
   box-shadow: none;
 
   .callout-title {
@@ -657,7 +657,7 @@ p:has(img) + .callout[data-callout="caption" i] {
 .alert {
   font-family: var(--font-interface);
   --color-alert: var(--color-accent);
-  padding: var(--size-xs);
+  padding: var(--space-d2);
   color: color-mix(
     in srgb,
     var(--color-alert) 10%,
@@ -699,13 +699,13 @@ p:has(img) + .callout[data-callout="caption" i] {
     box-shadow: var(--shadow);
     border-radius: var(--radius);
     background: var(--color-surface);
-    padding: calc(var(--size-xs) + var(--size-xs)) var(--size-xs);
+    padding: var(--space) var(--space-d2);
     margin-block-end: var(--space);
 
     .comment-header {
       display: flex;
       align-items: baseline;
-      gap: var(--size-xs);
+      gap: var(--space-d2);
 
       .comment-author {
         font-weight: var(--font-weight-bold);
@@ -724,10 +724,10 @@ p:has(img) + .callout[data-callout="caption" i] {
     }
 
     .comment-content {
-      margin-inline: var(--size-xs);
-      margin-block-start: var(--size-xs);
+      margin-inline: var(--space-d2);
+      margin-block-start: var(--space-d2);
       border-left: var(--border);
-      padding: var(--size-xs);
+      padding: var(--space-d2);
       color: var(--color-muted);
       font-size: var(--size-sm);
       line-height: var(--line-height-compact);
@@ -762,15 +762,15 @@ p:has(img) + .callout[data-callout="caption" i] {
 a.skip-link {
   /* Positioning - absolute to top-left corner */
   position: absolute;
-  top: var(--size-2xs);
-  left: var(--size-2xs);
+  top: var(--space-d3);
+  left: var(--space-d3);
   z-index: var(--z-modal);
   /* Above everything else */
 
   /* Styling - high contrast, unmissable */
   background: var(--color-accent);
   color: var(--color-background);
-  padding: var(--size-2xs) var(--size-2xs);
+  padding: var(--space-d3);
   border-radius: var(--radius);
   font-weight: var(--font-weight-bold);
   font-size: var(--size-sm);
@@ -815,7 +815,7 @@ a.skip-link {
   display: flex;
   flex-direction: column;
   gap: var(--space);
-  padding: var(--size-2xs);
+  padding: var(--space-d3);
 }
 
 .scroll {

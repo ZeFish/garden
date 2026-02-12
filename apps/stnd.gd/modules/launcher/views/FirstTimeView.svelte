@@ -180,7 +180,7 @@
     color: var(--color-background);
     border: none;
     border-radius: var(--radius);
-    padding: var(--size-xs);
+    padding: var(--space-d2);
     cursor: pointer;
     display: flex;
     align-items: center;
@@ -204,7 +204,7 @@
   .copy-btn.small {
     width: 1.75rem;
     height: 1.75rem;
-    padding: var(--size-2xs);
+    padding: var(--space-d3);
   }
 
   .join-card {
@@ -224,12 +224,12 @@
   }
 
   .benefit-list li {
-    padding: var(--size-2xs) 0;
+    padding: var(--space-d3) 0;
     margin: 0;
   }
 
   .btn.primary {
-    margin-top: var(--size-xs);
+    margin-top: var(--space-d2);
   }
 
   /* Responsive */

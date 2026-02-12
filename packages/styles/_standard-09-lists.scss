@@ -25,7 +25,7 @@ li {
 }
 
 li + li {
-  margin-block-start: var(--size-xs);
+  margin-block-start: var(--space-d2);
 }
 
 /* Unordered list bullets */
@@ -51,8 +51,8 @@ ol > li {
 ol > li::before {
   content: counter(ol-counter) ".";
   position: absolute;
-  top: var(--size-2xs);
-  left: calc((1rlh * -1) - var(--size-xs));
+  top: var(--space-d3);
+  left: calc((1rlh * -1) - var(--space-d2));
   text-align: right;
   color: var(--color-subtle);
   font-variant-numeric: tabular-nums;
@@ -78,16 +78,16 @@ ol:where(.display-flex, [style*="display: flex"], [style*="display:flex"]) li {
 }
 
 .compact {
-  --base-gap: var(--size-xs);
+  --base-gap: var(--space-d2);
   li + li { margin-block-start: var(--leading); }
 }
 
 .tight {
-  --base-gap: var(--size-2xs);
-  li { margin-block-end: var(--size-2xs); }
+  --base-gap: var(--space-d3);
+  li { margin-block-end: var(--space-d3); }
 }
 
 .relaxed {
-  --base-gap: var(--size-lg);
-  li { margin-block-end: var(--size-lg); }
+  --base-gap: var(--space-2);
+  li { margin-block-end: var(--space-2); }
 }

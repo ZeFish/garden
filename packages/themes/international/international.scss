@@ -20,7 +20,7 @@
   --mobile-font-ratio: var(--ratio-golden);
   --font-monospace: "Sohne Mono", monospace;
   --font-text: Diatype;
-  --font-header-weight: 900;
+  --font-weight-header: 900;
   --font-header-letter-spacing: -0.065em;
   --line-height: 1.2;
   --body-padding: var(--space);
@@ -153,7 +153,7 @@
     padding-inline: 0;
     font-size: var(--size-xl);
     font-family: var(--font-header);
-    font-weight: var(--font-header-weight);
+    font-weight: var(--font-weight-header);
     letter-spacing: var(--font-header-letter-spacing);
     font-style: normal;
   }

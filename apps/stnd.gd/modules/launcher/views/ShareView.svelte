@@ -204,7 +204,7 @@
     color: var(--color-paper);
     border: none;
     border-radius: var(--radius);
-    padding: var(--size-xs);
+    padding: var(--space-d2);
     cursor: pointer;
     display: flex;
     align-items: center;
@@ -228,7 +228,7 @@
   button.secondary {
     display: flex;
     align-items: center;
-    gap: var(--size-xs);
+    gap: var(--space-d2);
   }
 
   /* Responsive */

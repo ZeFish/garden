@@ -110,11 +110,11 @@
   }
 
   .manual-nav-toggle .hamburger::before {
-    top: calc(var(--size-2xs) * -1);
+    top: calc(var(--space-d3) * -1);
   }
 
   .manual-nav-toggle .hamburger::after {
-    bottom: calc(var(--size-2xs) * -1);
+    bottom: calc(var(--space-d3) * -1);
   }
 
   .manual-nav-toggle.open .hamburger {
@@ -153,7 +153,7 @@
 
   .section-title {
     font-size: var(--size-sm);
-    margin-bottom: var(--size-xs);
+    margin-bottom: var(--space-d2);
   }
 
   .page-list {
@@ -165,8 +165,8 @@
   .page-list li {
     font-family: var(--font-interface);
     font-size: var(--size-sm);
-    margin-left: var(--size-xs);
-    margin-bottom: var(--size-xs);
+    margin-left: var(--space-d2);
+    margin-bottom: var(--space-d2);
   }
   .page-list li.active a {
     color: var(--color-accent);

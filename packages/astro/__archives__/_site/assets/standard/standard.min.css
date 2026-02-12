@@ -597,20 +597,20 @@ html {
   --font-letter-spacing: normal;
   --font-header-letter-spacing: normal; 
   --font-header-line-height: 1;
-  --font-header-weight: 700;
+  --font-weight-header: 700;
   
   --font-interface-feature: "dlig", "zero";
   --font-interface-variation: "";
   --font-list-feature: "dlig", "tnum", "zero";
   --font-list-variation: "";
   
-  --font-weight-h1: var(--font-header-weight);
+  --font-weight-h1: var(--font-weight-header);
   --font-weight-h2: max(
-    calc(var(--font-header-weight) * 0.85),
+    calc(var(--font-weight-header) * 0.85),
     var(--font-weight)
   );
   --font-weight-h3: max(
-    calc(var(--font-header-weight) * 0.85),
+    calc(var(--font-weight-header) * 0.85),
     var(--font-weight)
   );
   --font-weight-h4: var(--font-weight);

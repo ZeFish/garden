@@ -63,6 +63,7 @@
 
   /* Spacing scale (derived from baseline) */
   --space: var(--baseline);
+  --space-half: calc(var(--baseline)/2);
   @for $i from 1 through 12 {
     --space-#{$i}: calc(var(--space) * #{$i});
   }
