@@ -5,7 +5,7 @@ This is the working shop. Everything in here either renders the interface, handl
 ## What lives here
 
 - `pages/` — Routes and API endpoints. Public face and edge logic.
-- `components/` — Astro and Svelte components. UI parts, no business logic.
+- `modules/root/ui/` — Astro and Svelte components. UI parts, no business logic. (Formerly `components/`)
 - `layouts/` — Page shells and global structure.
 - `garden/` — Domain models. Root, Garden, Note, Author, Visitor.
 - `press/` — Rendering engine and typography helpers.

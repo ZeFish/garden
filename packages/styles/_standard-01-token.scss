@@ -16,10 +16,10 @@
   /* Baseline: the official rhythm unit */
   --baseline: 1rlh;
 
+  --trim: calc(var(--leading) / 2);
   /* Leading: the space between cap-height and next baseline */
   --leading: calc((var(--line-height) - 1) * var(--font-size));
   --nl: calc(var(--leading) * var(--line-height));
-  --trim: calc(var(--leading) / 2);
 
   --gap-body: clamp(var(--space), 0.5vi + 0.5rlh, var(--space-3));
   --gap-grid: 0.25lh;
