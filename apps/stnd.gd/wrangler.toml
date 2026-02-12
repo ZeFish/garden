@@ -151,7 +151,7 @@ PUBLIC_API_URL = "/api" # Relative API path for local dev
 # STRIPE_WEBHOOK_SECRET = "whsec_..." # Stripe test webhook secret
 
 [observability.logs]
-enabled = true
+enabled = false
 head_sampling_rate = 1
 persist = true
 invocation_logs = true

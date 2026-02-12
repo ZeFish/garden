@@ -75,26 +75,6 @@ export default {
         },
       },
       {
-        trigger: "::midcentury",
-        component: "./views/MidcenturyView.svelte",
-        meta: {
-          title: "Midcentury Garden",
-          desc: "Generative organic art view",
-          icon: "ph:flower",
-          size: { width: "standard", height: "standard" },
-        },
-      },
-      {
-        trigger: "::molds",
-        component: "./views/Molds.svelte",
-        meta: {
-          title: "Slime Molds",
-          desc: "Physarum polycephalum simulation",
-          icon: "ph:virus",
-          size: { width: "standard", height: "standard" },
-        },
-      },
-      {
         trigger: "::moderator",
         component: "./views/ModeratorView.svelte",
         meta: {

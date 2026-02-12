@@ -3,7 +3,7 @@
 /**
  * @component Utility Classes
  * @category Utilities
- * @description Hybrid utility system supporting both Industrial T-shirt sizes 
+ * @description Hybrid utility system supporting both Industrial T-shirt sizes
  * and Mathematical units (1-12).
  */
 
@@ -16,9 +16,8 @@
     "full": 100%,
     "0": 0,
     "auto": auto,
-    
-    /* Industrial T-shirt Scale */
-    "3xs": var(--size-3xs),
+
+    /* Industrial T-shirt Scale */ "3xs": var(--size-3xs),
     "2xs": var(--size-2xs),
     "xs": var(--size-xs),
     "sm": var(--size-sm),
@@ -30,9 +29,7 @@
     "4xl": var(--size-4xl),
     "5xl": var(--size-5xl),
     "6xl": var(--size-6xl),
-
-    /* Mathematical Unit Scale (1-12) */
-    "1": var(--space-1),
+    /* Mathematical Unit Scale (1-12) */ "1": var(--space-1),
     "2": var(--space-2),
     "3": var(--space-3),
     "4": var(--space-4),
@@ -44,11 +41,9 @@
     "10": var(--space-10),
     "11": var(--space-11),
     "12": var(--space-12),
-
-    /* Legacy / Precision Aliases */
-    "half": var(--space-d2),
+    /* Legacy / Precision Aliases */ "half": var(--space-d2),
     "trim": var(--size-2xs),
-    "leading": var(--size-xs)
+    "leading": var(--size-xs),
   );
 
   @each $suffix, $value in $scales {
@@ -89,71 +84,168 @@
 /* LAYOUT & VISIBILITY         */
 /* =========================== */
 
-.w-full { width: 100% !important; }
-.w-auto { width: auto !important; }
-.w-screen { width: 100vw !important; }
-.h-full { height: 100% !important; }
-.h-auto { height: auto !important; }
-.h-screen { height: 100vh !important; }
+.w-full {
+  width: 100% !important;
+}
+.w-auto {
+  width: auto !important;
+}
+.w-screen {
+  width: 100vw !important;
+}
+.h-full {
+  height: 100% !important;
+}
+.h-auto {
+  height: auto !important;
+}
+.h-screen {
+  height: 100vh !important;
+}
 
-.block { display: block !important; }
-.inline { display: inline !important; }
-.inline-block { display: inline-block !important; }
-.flex { display: flex !important; }
-.grid { display: grid !important; }
-.hidden { display: none !important; }
+.block {
+  display: block !important;
+}
+.inline {
+  display: inline !important;
+}
+.inline-block {
+  display: inline-block !important;
+}
+.flex {
+  display: flex !important;
+}
+.grid {
+  display: grid !important;
+}
+.hidden {
+  display: none !important;
+}
 
-.relative { position: relative !important; }
-.absolute { position: absolute !important; }
-.fixed { position: fixed !important; }
+.relative {
+  position: relative !important;
+}
+.absolute {
+  position: absolute !important;
+}
+.fixed {
+  position: fixed !important;
+}
 
 /* =========================== */
 /* TYPOGRAPHY                  */
 /* =========================== */
 
-.text-3xs { font-size: var(--size-3xs) !important; }
-.text-2xs { font-size: var(--size-2xs) !important; }
-.text-xs  { font-size: var(--size-xs) !important; }
-.text-sm  { font-size: var(--size-sm) !important; }
-.text-base { font-size: var(--size-base) !important; }
-.text-lg  { font-size: var(--size-lg) !important; }
-.text-xl  { font-size: var(--size-xl) !important; }
-.text-2xl { font-size: var(--size-2xl) !important; }
-.text-3xl { font-size: var(--size-3xl) !important; }
-.text-4xl { font-size: var(--size-4xl) !important; }
-.text-5xl { font-size: var(--size-5xl) !important; }
-.text-6xl { font-size: var(--size-6xl) !important; }
+.text-3xs {
+  font-size: var(--size-3xs) !important;
+}
+.text-2xs {
+  font-size: var(--size-2xs) !important;
+}
+.text-xs {
+  font-size: var(--size-xs) !important;
+}
+.text-sm {
+  font-size: var(--size-sm) !important;
+}
+.text-base {
+  font-size: var(--size-base) !important;
+}
+.text-lg {
+  font-size: var(--size-lg) !important;
+}
+.text-xl {
+  font-size: var(--size-xl) !important;
+}
+.text-2xl {
+  font-size: var(--size-2xl) !important;
+}
+.text-3xl {
+  font-size: var(--size-3xl) !important;
+}
+.text-4xl {
+  font-size: var(--size-4xl) !important;
+}
+.text-5xl {
+  font-size: var(--size-5xl) !important;
+}
+.text-6xl {
+  font-size: var(--size-6xl) !important;
+}
 
-.text-left { text-align: left !important; }
-.text-center { text-align: center !important; }
-.text-right { text-align: right !important; }
-.text-justify { text-align: justify !important; }
+.text-left {
+  text-align: left !important;
+}
+.text-center {
+  text-align: center !important;
+}
+.text-right {
+  text-align: right !important;
+}
+.text-justify {
+  text-align: justify !important;
+}
 
-.uppercase { text-transform: uppercase !important; letter-spacing: 0.05em; }
-.lowercase { text-transform: lowercase !important; }
-.capitalize { text-transform: capitalize !important; }
+.uppercase {
+  text-transform: uppercase !important;
+  letter-spacing: 0.05em;
+}
+.lowercase {
+  text-transform: lowercase !important;
+}
+.capitalize {
+  text-transform: capitalize !important;
+}
 
 /* =========================== */
 /* COLORS & BORDERS            */
 /* =========================== */
 
-.text-primary { color: var(--color-foreground) !important; }
-.text-muted   { color: var(--color-muted) !important; }
-.text-subtle  { color: var(--color-subtle) !important; }
-.text-accent  { color: var(--color-accent) !important; }
+.text-primary {
+  color: var(--color-foreground) !important;
+}
+.text-muted {
+  color: var(--color-muted) !important;
+}
+.text-subtle {
+  color: var(--color-subtle) !important;
+}
+.text-accent {
+  color: var(--color-accent) !important;
+}
 
-.bg-background { background-color: var(--color-background) !important; }
-.bg-surface    { background-color: var(--color-surface) !important; }
-.bg-secondary  { background-color: var(--color-secondary) !important; }
-.bg-accent     { background-color: var(--color-accent) !important; }
+.bg-background {
+  background-color: var(--color-background) !important;
+}
+.bg-surface {
+  background-color: var(--color-surface) !important;
+}
+.bg-secondary {
+  background-color: var(--color-secondary) !important;
+}
+.bg-accent {
+  background-color: var(--color-accent) !important;
+}
 
-.border-0 { border: 0 !important; }
-.border   { border: var(--border) !important; }
-.border-accent { border: var(--border-accent) !important; }
+.border-0 {
+  border: 0 !important;
+}
+.border {
+  border: var(--border) !important;
+}
+.border-accent {
+  border: var(--border-accent) !important;
+}
 
-.rounded-none { border-radius: 0 !important; }
-.rounded      { border-radius: var(--radius) !important; }
-.rounded-full { border-radius: 9999px !important; }
+.rounded-none {
+  border-radius: 0 !important;
+}
+.rounded {
+  border-radius: var(--radius) !important;
+}
+.rounded-full {
+  border-radius: 9999px !important;
+}
 
 .visually-hidden {
   position: absolute;
@@ -167,5 +259,17 @@
   border-width: 0;
 }
 
-.no-mouse { pointer-events: none; user-select: none; }
-.no-bullet { list-style: none; padding-inline-start: 0; li::before { display: none; } }
+.no-underline {
+  text-decoration: none !important;
+}
+.no-mouse {
+  pointer-events: none;
+  user-select: none;
+}
+.no-bullet {
+  list-style: none;
+  padding-inline-start: 0;
+  li::before {
+    display: none;
+  }
+}
