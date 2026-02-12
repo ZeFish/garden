@@ -16,13 +16,13 @@
  * inseparable.
  */
 export default {
-  id: "root",
-  name: "Root",
+  id: "core",
+  name: "Core",
   description:
     "Foundation folio — domain models, core layouts, client boot. The binding that holds all folios together.",
 
   aliases: {
-    "@root": ".",
+    "@core": ".",
   },
 
   middleware: [{ entrypoint: "./models/middleware.ts", order: -100 }],

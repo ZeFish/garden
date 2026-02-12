@@ -39,7 +39,7 @@ export default {
       const { sanitizeFilename, makeUniqueFilename, downloadBlob } =
         await import("./utils.js");
       const { zipSync, strToU8 } = await import("fflate");
-      const { getCurrentSlug } = await import("@modules/root/client/urls");
+      const { getCurrentSlug } = await import("@modules/core/client/urls");
 
       const exportCurrentMarkdown = async () => {
         const slug = getCurrentSlug();
@@ -96,7 +96,7 @@ export default {
       };
 
       const exportGarden = async () => {
-        const { visitorStore } = await import("@modules/root/models/Visitor");
+        const { visitorStore } = await import("@modules/core/models/Visitor");
         const currentUser = visitorStore.get();
         if (!currentUser) {
           window.toast("Please log in to export your garden", "error");

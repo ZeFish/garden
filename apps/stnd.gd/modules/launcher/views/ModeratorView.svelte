@@ -1,9 +1,9 @@
 <script>
   import Icon from "@stnd/ui/Icon.svelte";
-  import Loader from "@modules/root/layouts/stones/Loader.svelte";
+  import Loader from "@modules/core/layouts/stones/Loader.svelte";
   import { actions } from "astro:actions";
   import { launcherView } from "@stnd/launcher/launcher";
-  import { visitorStore } from "@modules/root/models/Visitor";
+  import { visitorStore } from "@modules/core/models/Visitor";
 
   let { close, back } = $props();
   let user = $state(visitorStore.get());

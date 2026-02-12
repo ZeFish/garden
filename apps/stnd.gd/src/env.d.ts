@@ -112,7 +112,7 @@ declare module "virtual:stnd/config" {
   export default config;
 }
 
-declare module "virtual:stnd/styles" {}
+declare module "virtual:stnd/styles" { }
 
 declare module "virtual:stnd/hooks" {
   export function runHook(name: string, ...args: any[]): Promise<any[]>;
@@ -141,13 +141,13 @@ declare module "cloudflare:workers" {
 declare namespace App {
   interface Locals {
     // The "Root" Context - Your main entry point
-    root: import("../modules/root/models/Root").default;
+    root: import("../modules/core/models/Root").default;
 
     // The Visitor - the person viewing (could be anonymous or authenticated)
-    visitor?: import("../modules/root/models/Visitor").default;
+    visitor?: import("../modules/core/models/Visitor").default;
 
     // The Author - the owner of this content (if on a custom domain)
-    author?: import("../modules/root/models/Author").default;
+    author?: import("../modules/core/models/Author").default;
 
     // Cloudflare Context (Astro 6)
     cfContext?: import("@cloudflare/workers-types").ExecutionContext;

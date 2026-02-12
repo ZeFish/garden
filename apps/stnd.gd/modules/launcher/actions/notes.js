@@ -4,13 +4,13 @@
  */
 
 import { navigate } from "astro:transitions/client";
-import { visitorStore } from "@modules/root/models/Visitor";
+import { visitorStore } from "@modules/core/models/Visitor";
 import {
   getCurrentSlug,
   getCurrentWriterPath,
   getCurrentShortUrl,
-} from "@modules/root/client/urls";
-import { Note } from "@modules/root/models/Note";
+} from "@modules/core/client/urls";
+import { Note } from "@modules/core/models/Note";
 import { copyToClipboard } from "@stnd/client/copy-to-clipboard";
 import Log from "@stnd/log";
 

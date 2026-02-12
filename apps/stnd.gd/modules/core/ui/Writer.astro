@@ -5,7 +5,7 @@
  * Supports sticky design toolbars, CodeMirror editing, and formatting bubbles.
  */
 import { Icon } from "astro-icon/components";
-import FontComboBox from "@modules/root/layouts/stones/FontComboBox.svelte";
+import FontComboBox from "@modules/core/layouts/stones/FontComboBox.svelte";
 // @ts-ignore
 import Base from "../../layouts/Base.astro";
 
@@ -428,7 +428,7 @@ const initialData = (Astro.props && Astro.props.initialData) ?? {
   import { autocompletion } from "@codemirror/autocomplete";
 
   import { modules as folios } from "virtual:stnd/modules-metadata";
-  import { isModuleAllowed } from "@modules/root/models/plugin-utils";
+  import { isModuleAllowed } from "@modules/core/models/plugin-utils";
 
   import { navigate } from "astro:transitions/client";
 
@@ -437,8 +437,8 @@ const initialData = (Astro.props && Astro.props.initialData) ?? {
     weaverPreset,
     toggleViewMode,
     viewModeField,
-  } from "@modules/root/ui/codemirror";
-  import { imageUploadExtension } from "@modules/root/ui/image-upload.js";
+  } from "@modules/core/ui/codemirror";
+  import { imageUploadExtension } from "@modules/core/ui/image-upload.js";
   // Essential SVG paths for the editor bubble (from legacy ph:bold)
   const EMOJI_TO_SVG = {
     "text-b-bold":

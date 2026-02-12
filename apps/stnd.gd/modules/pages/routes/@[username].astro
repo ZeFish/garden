@@ -1,10 +1,10 @@
 ---
-import Forest from "@modules/root/layouts/Forest.content.astro";
-import NoteCard from "@modules/root/layouts/Forest.card.astro";
-import BoringAvatar from "@modules/root/layouts/stones/BoringAvatar.svelte";
+import Forest from "@modules/core/layouts/Forest.content.astro";
+import NoteCard from "@modules/core/layouts/Forest.card.astro";
+import BoringAvatar from "@modules/core/layouts/stones/BoringAvatar.svelte";
 import Log from '@stnd/log';
-import Base from "@modules/root/layouts/Base.astro";
-import type { Note as NoteType } from "@modules/root/models/Note";
+import Base from "@modules/core/layouts/Base.astro";
+import type { Note as NoteType } from "@modules/core/models/Note";
 
 const log = Log({ scope: 'Profile' });
 
@@ -40,7 +40,7 @@ try {
         }
     } else if (normalizedUsername) {
         // Fetch author by normalized username using the garden context
-        const { default: Author } = await import('@modules/root/models/Author');
+        const { default: Author } = await import('@modules/core/models/Author');
 
         if (normalizedUsername && garden) {
             const gardener = await Author.findByUsername(root, normalizedUsername);
@@ -76,12 +76,12 @@ try {
     } else {
         // Fetch user's public notes using the garden context
         if (garden) {
-            const { default: Author } = await import('@modules/root/models/Author');
+            const { default: Author } = await import('@modules/core/models/Author');
             notes = await Author.getPublicNotes(root, user.id, 50);
 
             // Check for custom profile page (profile.standard.md note) using the normalized username
             if (normalizedUsername) {
-                const { Note } = await import('@modules/root/models/Note');
+                const { Note } = await import('@modules/core/models/Note');
                 const profileNote = await Note.load(root, `${normalizedUsername}/profile.standard`);
                 // Note instances expose their row as `.raw`. Also, Note.render() returns an object
                 // with `{ html, css, meta, folios, injectedCSS }` — we only want the HTML string.

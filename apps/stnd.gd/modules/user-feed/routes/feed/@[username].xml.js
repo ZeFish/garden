@@ -6,7 +6,7 @@
  */
 
 import Log from "@stnd/log";
-import Author from "@modules/root/models/Author";
+import Author from "@modules/core/models/Author";
 
 const log = Log({ scope: "RSS-Feed" });
 

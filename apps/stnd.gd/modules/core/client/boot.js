@@ -18,7 +18,7 @@ import {
   visitorStore,
   setVisitor,
   clearVisitor,
-} from "@modules/root/models/Visitor.js";
+} from "@modules/core/models/Visitor.js";
 import { launcherToggle } from "@stnd/launcher/launcher";
 
 import { initKeyboard, registerShortcut } from "@stnd/client/keyboard";

@@ -18,15 +18,15 @@ import {
   WidgetType,
 } from "@codemirror/view";
 import { EditorState, StateField, StateEffect } from "@codemirror/state";
-import { isModuleAllowed } from "@modules/root/models/plugin-utils";
+import { isModuleAllowed } from "@modules/core/models/plugin-utils";
 
 import { navigate } from "astro:transitions/client";
 
-import { imageUploadExtension } from "@modules/root/ui/image-upload.js";
+import { imageUploadExtension } from "@modules/core/ui/image-upload.js";
 import { syntaxTree } from "@codemirror/language";
 import { markdown, markdownLanguage } from "@codemirror/lang-markdown";
 import { yaml } from "@codemirror/lang-yaml";
-import { smartPasteExtension } from "@modules/root/ui/smart-paste.js";
+import { smartPasteExtension } from "@modules/core/ui/smart-paste.js";
 
 /* ==========================================================================
    PART 1: THE CHAMELEON THEME

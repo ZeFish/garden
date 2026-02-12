@@ -1,9 +1,9 @@
 ---
 export const prerender = false;
-import Base from "@modules/root/layouts/Base.astro";
+import Base from "@modules/core/layouts/Base.astro";
 
-import Visitor from "@modules/root/models/Visitor";
-import Author from "@modules/root/models/Author";
+import Visitor from "@modules/core/models/Visitor";
+import Author from "@modules/core/models/Author";
 import Log from "@stnd/log";
 
 const log = Log({ scope: "IndexPage", level: "DEBUG" });
@@ -20,7 +20,7 @@ const { root } = Astro.locals;
 //  );
 //}
 
-import Writer from "@modules/root/ui/Writer.astro";
+import Writer from "@modules/core/ui/Writer.astro";
 
 // Title override for Earth; Earth will compute the atmosphere inline
 const titleOverride = "Standard Garden - Thoughts safe space";

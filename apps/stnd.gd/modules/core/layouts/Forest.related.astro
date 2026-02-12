@@ -36,7 +36,7 @@ try {
       noteMeta?.slug ||
       (noteMeta?.raw && noteMeta.raw.slug);
 
-    const { Note: NoteModel } = await import("@modules/root/models/Note");
+    const { Note: NoteModel } = await import("@modules/core/models/Note");
     const note = identifier
       ? await NoteModel.load(root, String(identifier), {
           incrementViews: false,
