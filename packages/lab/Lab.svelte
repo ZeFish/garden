@@ -2,9 +2,9 @@
   /**
    * @stnd/lab — The Design Lab
    *
-   * Svelte 5 island that replaces the vanilla StandardLab.
-   * Provides a floating badge + quick design panel for live-editing
+   * Svelte 5 island: full-height side panel for live-editing
    * the seed-first color system, typography, and scale tokens.
+   * Inspired by https://rsms.me/inter/lab/
    *
    * Integration: <Lab client:load /> inside a transition:persist zone.
    * Keyboard: ⇧⌘S toggle · ⇧⌘D debug · Esc close
@@ -45,11 +45,20 @@
   // =========================================================================
   // STATE
   // =========================================================================
-  let view = $state("dormant"); // dormant | quick
-  let pos = $state({ bottom: 16, right: 16 });
+  let view = $state("dormant"); // dormant | open
   let modified = $state(new Set());
   let version = $state("");
   let viewportW = $state(0);
+
+  // Collapsible sections
+  let sectionsOpen = $state({
+    theme: true,
+    colors: true,
+    typography: true,
+    scale: true,
+    spacing: true,
+    debug: true,
+  });
 
   // Color scheme detection
   let scheme = $state(
@@ -81,10 +90,6 @@
   let gapBody = $state(1);
   let debug = $state(false);
   let theme = $state("");
-
-  // Drag state
-  let dragging = false;
-  let dragOrigin = { x: 0, y: 0, bottom: 0, right: 0 };
 
   // Google Fonts tracking
   const fontsLoaded = new Set();
@@ -146,7 +151,7 @@
     return "#000000";
   }
 
-  /** Sync all state from computed styles (after theme change or mount) */
+  /** Read all token values from the current DOM cascade */
   function syncFromDOM() {
     // Detect current scheme
     scheme = window.matchMedia?.("(prefers-color-scheme: dark)").matches
@@ -199,31 +204,37 @@
     }
   }
 
-  /** Load a Google Font by name */
-  function loadGoogleFont(name) {
-    const clean = name.split(",")[0].trim().replace(/['"]/g, "");
+  /** Load a Google Font by family name */
+  function loadGoogleFont(family) {
+    const clean = family.trim();
     const system = [
       "system-ui",
       "sans-serif",
       "serif",
       "monospace",
       "cursive",
-      "-apple-system",
-      "BlinkMacSystemFont",
+      "ui-monospace",
+      "ui-sans-serif",
+      "ui-serif",
+      "ui-rounded",
+      "Georgia",
+      "Times New Roman",
+      "Arial",
     ];
-    if (system.includes(clean) || fontsLoaded.has(clean) || !clean) return;
-
-    const encoded = clean.replace(/ /g, "+");
-    if (!document.querySelector(`link[href*="${encoded}"]`)) {
+    if (!clean || system.includes(clean) || fontsLoaded.has(clean)) return;
+    fontsLoaded.add(clean);
+    const encoded = encodeURIComponent(clean);
+    try {
       const link = document.createElement("link");
       link.rel = "stylesheet";
-      link.href = `https://fonts.googleapis.com/css2?family=${encoded}:wght@300;400;500;600;700;900&display=swap`;
+      link.href = `https://fonts.googleapis.com/css2?family=${encoded}:wght@100..900&display=swap`;
       document.head.appendChild(link);
-      fontsLoaded.add(clean);
+    } catch {
+      /* noop */
     }
   }
 
-  /** Copy current seed values as CSS */
+  /** Copy current overrides as CSS to clipboard */
   function copyCSS() {
     const tokens = [
       "--color-light-background",
@@ -240,29 +251,35 @@
       "--gap-body",
       "--rhythm-gap",
     ];
-    const css = `:root {\n${tokens.map((t) => `  ${t}: ${readVar(t)};`).join("\n")}\n}`;
-    navigator.clipboard.writeText(css).then(
-      () => window.toast?.success("CSS copied!"),
-      () => window.toast?.error("Copy failed"),
-    );
+    const css = tokens
+      .filter((t) => modified.has(t))
+      .map(
+        (t) =>
+          `  ${t}: ${document.documentElement.style.getPropertyValue(t).trim()};`,
+      )
+      .join("\n");
+    if (css) {
+      navigator.clipboard?.writeText(`:root {\n${css}\n}`);
+      window.toast?.success("CSS copied");
+    } else {
+      window.toast?.info("No overrides to copy");
+    }
   }
 
-  /** Inject / remove debug overlays in .prose containers */
-  function syncDebugOverlays(enabled) {
-    if (enabled) {
-      document.querySelectorAll(".prose").forEach((prose) => {
-        if (prose.querySelector(".grid-debug-overlay")) return;
-        const overlay = document.createElement("div");
-        overlay.className = "grid-debug-overlay";
-        overlay.setAttribute("aria-hidden", "true");
-        for (let i = 0; i < 7; i++)
-          overlay.appendChild(document.createElement("span"));
-        prose.insertBefore(overlay, prose.firstChild);
-      });
-    } else {
-      document
-        .querySelectorAll(".grid-debug-overlay")
-        .forEach((el) => el.remove());
+  /** Toggle debug overlay panels */
+  function syncDebugOverlays(on) {
+    document.querySelectorAll("[data-debug-overlay]").forEach((el) => {
+      el.style.display = on ? "" : "none";
+    });
+
+    const overlay = document.getElementById("stnd-debug-overlay");
+    if (overlay) {
+      overlay.style.display = on ? "" : "none";
+    } else if (on) {
+      const div = document.createElement("div");
+      div.id = "stnd-debug-overlay";
+      div.setAttribute("data-debug-overlay", "");
+      document.body.appendChild(div);
     }
   }
 
@@ -290,15 +307,8 @@
     if (savedDebug === "true")
       document.documentElement.classList.add("stnd-debug");
 
-    try {
-      const savedPos = localStorage.getItem("standard-lab-position");
-      if (savedPos) pos = JSON.parse(savedPos);
-    } catch {
-      /* ignore */
-    }
-
     const savedPanel = sessionStorage.getItem("stnd-panel-state");
-    if (savedPanel === "quick") view = "quick";
+    if (savedPanel === "open") view = "open";
 
     // Read current values from cascade
     syncFromDOM();
@@ -314,11 +324,14 @@
       get state() {
         return view;
       },
-      openQuick() {
-        view = "quick";
+      open() {
+        view = "open";
       },
       close() {
         view = "dormant";
+      },
+      toggle() {
+        view = view === "dormant" ? "open" : "dormant";
       },
       refresh: syncFromDOM,
     };
@@ -329,7 +342,7 @@
 
       if (e.shiftKey && mod && e.key.toLowerCase() === "s") {
         e.preventDefault();
-        view = view === "dormant" ? "quick" : "dormant";
+        view = view === "dormant" ? "open" : "dormant";
       }
       if (e.shiftKey && mod && e.key.toLowerCase() === "d") {
         e.preventDefault();
@@ -364,6 +377,17 @@
   // =========================================================================
 
   // Persist panel state + dispatch event for dev toolbar
+  // Shrink the page when the sidebar is open (like DevTools)
+  $effect(() => {
+    if (typeof document === "undefined") return;
+    const el = document.documentElement;
+    if (view === "open") {
+      el.classList.add("lab-open");
+    } else {
+      el.classList.remove("lab-open");
+    }
+  });
+
   $effect(() => {
     if (typeof window === "undefined") return;
     if (view === "dormant") {
@@ -378,12 +402,6 @@
     } catch {
       /* SSR guard */
     }
-  });
-
-  // Persist badge position
-  $effect(() => {
-    if (typeof localStorage === "undefined") return;
-    localStorage.setItem("standard-lab-position", JSON.stringify(pos));
   });
 
   // =========================================================================
@@ -470,16 +488,17 @@
   // =========================================================================
   function onFontInput(token, e) {
     const val = e.target.value;
+    writeVar(token, val);
+    loadGoogleFont(val);
+    // Re-read the specific font state
     if (token === "--font-text") fontText = val;
     else if (token === "--font-header") fontHeader = val;
     else if (token === "--font-interface") fontInterface = val;
     else if (token === "--font-monospace") fontMono = val;
-    writeVar(token, val);
-    loadGoogleFont(val);
   }
 
   // =========================================================================
-  // HANDLERS — Sliders
+  // HANDLERS — Scale
   // =========================================================================
   function onFontSizeInput(e) {
     fontSize = parseFloat(e.target.value);
@@ -522,7 +541,15 @@
   // =========================================================================
   function resetAll() {
     document.documentElement.removeAttribute("style");
+    document.documentElement.removeAttribute("data-theme");
+    document.documentElement.classList.remove("stnd-debug");
+    sessionStorage.removeItem("stnd-theme");
+    sessionStorage.removeItem("stnd-debug-mode");
+    sessionStorage.removeItem("stnd-panel-state");
     modified = new Set();
+    theme = "";
+    debug = false;
+    syncDebugOverlays(false);
     requestAnimationFrame(() => {
       syncFromDOM();
       storeDefaults();
@@ -530,38 +557,8 @@
     window.toast?.info("All tokens reset");
   }
 
-  // =========================================================================
-  // HANDLERS — Badge Drag
-  // =========================================================================
-  function onBadgeDown(e) {
-    dragging = true;
-    const rect = e.currentTarget.getBoundingClientRect();
-    dragOrigin = {
-      x: e.clientX,
-      y: e.clientY,
-      bottom: window.innerHeight - rect.bottom,
-      right: window.innerWidth - rect.right,
-    };
-    e.currentTarget.setPointerCapture(e.pointerId);
-  }
-
-  function onBadgeMove(e) {
-    if (!dragging) return;
-    pos = {
-      right: Math.max(0, dragOrigin.right + (dragOrigin.x - e.clientX)),
-      bottom: Math.max(0, dragOrigin.bottom - (e.clientY - dragOrigin.y)),
-    };
-  }
-
-  function onBadgeUp(e) {
-    if (!dragging) return;
-    dragging = false;
-    // If barely moved, treat as click
-    const dx = Math.abs(e.clientX - dragOrigin.x);
-    const dy = Math.abs(e.clientY - dragOrigin.y);
-    if (dx < 4 && dy < 4) {
-      view = view === "dormant" ? "quick" : "dormant";
-    }
+  function toggleSection(key) {
+    sectionsOpen = { ...sectionsOpen, [key]: !sectionsOpen[key] };
   }
 
   // =========================================================================
@@ -571,449 +568,653 @@
 </script>
 
 <!-- ======================================================================
-     BADGE
+     TAB / TRIGGER
      ====================================================================== -->
 <button
-  class="lab-badge"
-  style:bottom="{pos.bottom}px"
-  style:right="{pos.right}px"
-  title="Standard Lab (⇧⌘S)"
-  aria-label="Toggle Standard Lab"
-  onpointerdown={onBadgeDown}
-  onpointermove={onBadgeMove}
-  onpointerup={onBadgeUp}
+  class="lab-tab"
+  title="Design Lab (⇧⌘S)"
+  aria-label="Toggle Design Lab"
+  onclick={() => (view = view === "dormant" ? "open" : "dormant")}
 >
+  <span class="lab-tab-icon">⚗</span>
   {#if modCount > 0}
-    <span class="lab-badge-count">{modCount}</span>
+    <span class="lab-tab-count">{modCount}</span>
   {/if}
 </button>
 
 <!-- ======================================================================
-     QUICK PANEL
+     SIDE PANEL
      ====================================================================== -->
-{#if view === "quick"}
-  <div
-    class="lab-panel"
-    style:bottom="calc({pos.bottom}px + 2.5rem)"
-    style:right="{pos.right}px"
-  >
-    <!-- Header -->
+{#if view === "open"}
+  <div class="lab-sidebar" role="dialog" aria-label="Design Lab">
+    <!-- ═══════════ HEADER ═══════════ -->
     <header class="lab-header">
-      <div class="lab-header-left">
+      <div class="lab-header-title">
+        <span class="lab-logo">⚗</span>
         <h2>Lab</h2>
-        <span class="lab-dim">{version ? `v${version}` : ""}</span>
-        <span class="lab-dim">{viewportW}px</span>
+        {#if version}<span class="lab-version">v{version}</span>{/if}
       </div>
-      <button
-        class="lab-icon-btn"
-        onclick={() => (view = "dormant")}
-        title="Close (Esc)"
-        aria-label="Close panel"
-      >
-        ×
-      </button>
+      <div class="lab-header-meta">
+        <span class="lab-meta-item">{viewportW}px</span>
+        <span class="lab-meta-item lab-scheme-pill">{scheme}</span>
+        {#if modCount > 0}
+          <span class="lab-meta-item lab-mod-pill"
+            >{modCount} mod{modCount !== 1 ? "s" : ""}</span
+          >
+        {/if}
+      </div>
     </header>
 
-    <!-- Theme -->
-    <section class="lab-section">
-      <label class="lab-label">Theme</label>
-      <select class="lab-select" value={theme} onchange={onThemeChange}>
-        {#each THEMES as t (t.value)}
-          <option value={t.value} selected={t.value === theme}>{t.label}</option
+    <!-- ═══════════ SCROLLABLE BODY ═══════════ -->
+    <div class="lab-body">
+      <!-- ─── THEME ─── -->
+      <section class="lab-section">
+        <button class="lab-section-head" onclick={() => toggleSection("theme")}>
+          <span class="lab-section-arrow" class:open={sectionsOpen.theme}
+            >▶</span
           >
-        {/each}
-      </select>
-    </section>
-
-    <!-- Colors -->
-    <section class="lab-section">
-      <label class="lab-label"
-        >Colors <span class="lab-scheme-badge">{scheme}</span></label
-      >
-      <div class="lab-seed-row">
-        <input
-          type="color"
-          class="lab-swatch"
-          value={seedBgHex}
-          title="{scheme} background seed"
-          oninput={(e) => onColorSwatch("bg", e)}
-        />
-        <input
-          type="text"
-          class="lab-input"
-          value={seedBg}
-          spellcheck="false"
-          placeholder="background"
-          oninput={(e) => onColorText("bg", e)}
-        />
-        <span class="lab-tag">bg</span>
-      </div>
-      <div class="lab-seed-row">
-        <input
-          type="color"
-          class="lab-swatch"
-          value={seedFgHex}
-          title="{scheme} foreground seed"
-          oninput={(e) => onColorSwatch("fg", e)}
-        />
-        <input
-          type="text"
-          class="lab-input"
-          value={seedFg}
-          spellcheck="false"
-          placeholder="foreground"
-          oninput={(e) => onColorText("fg", e)}
-        />
-        <span class="lab-tag">fg</span>
-      </div>
-    </section>
-
-    <!-- Typography -->
-    <section class="lab-section">
-      <label class="lab-label">Typography</label>
-      <div class="lab-font-row">
-        <span class="lab-tag wide">Body</span>
-        <input
-          type="text"
-          class="lab-input"
-          value={fontText}
-          spellcheck="false"
-          placeholder="Font family"
-          oninput={(e) => onFontInput("--font-text", e)}
-        />
-      </div>
-      <div class="lab-font-row">
-        <span class="lab-tag wide">Head</span>
-        <input
-          type="text"
-          class="lab-input"
-          value={fontHeader}
-          spellcheck="false"
-          placeholder="Font family"
-          oninput={(e) => onFontInput("--font-header", e)}
-        />
-      </div>
-      <div class="lab-font-row">
-        <span class="lab-tag wide">UI</span>
-        <input
-          type="text"
-          class="lab-input"
-          value={fontInterface}
-          spellcheck="false"
-          placeholder="Interface font"
-          oninput={(e) => onFontInput("--font-interface", e)}
-        />
-      </div>
-      <div class="lab-font-row">
-        <span class="lab-tag wide">Mono</span>
-        <input
-          type="text"
-          class="lab-input"
-          value={fontMono}
-          spellcheck="false"
-          placeholder="Monospace font"
-          oninput={(e) => onFontInput("--font-monospace", e)}
-        />
-      </div>
-    </section>
-
-    <!-- Scale -->
-    <section class="lab-section">
-      <label class="lab-label">Scale</label>
-      <div class="lab-slider-row">
-        <span class="lab-tag wide">Size</span>
-        <input
-          type="range"
-          class="lab-range"
-          value={fontSize}
-          min="0.75"
-          max="1.5"
-          step="0.05"
-          oninput={onFontSizeInput}
-        />
-        <span class="lab-readout">{fontSize.toFixed(2)}rem</span>
-      </div>
-      <div class="lab-slider-row">
-        <span class="lab-tag wide">Lead</span>
-        <input
-          type="range"
-          class="lab-range"
-          value={lineHeight}
-          min="1"
-          max="2"
-          step="0.05"
-          oninput={onLineHeightInput}
-        />
-        <span class="lab-readout">{lineHeight.toFixed(2)}</span>
-      </div>
-      <div class="lab-slider-row">
-        <span class="lab-tag wide">Ratio</span>
-        <input
-          type="range"
-          class="lab-range"
-          value={ratio}
-          min="1"
-          max="2"
-          step="0.01"
-          oninput={onRatioInput}
-        />
-        <span class="lab-readout">{ratio.toFixed(2)}</span>
-      </div>
-      <div class="lab-slider-row">
-        <span class="lab-tag wide">Gap</span>
-        <input
-          type="range"
-          class="lab-range"
-          value={gapBody}
-          min="0"
-          max="4"
-          step="0.25"
-          oninput={onGapInput}
-        />
-        <span class="lab-readout">{gapBody}rem</span>
-      </div>
-      <div class="lab-slider-row">
-        <span class="lab-tag wide">Rhythm</span>
-        <input
-          type="range"
-          class="lab-range"
-          value={rhythmGap}
-          min="0"
-          max="4"
-          step="0.25"
-          oninput={onRhythmGapInput}
-        />
-        <span class="lab-readout">{rhythmGap.toFixed(2)}rem</span>
-      </div>
-    </section>
-
-    <!-- Debug -->
-    <section class="lab-section">
-      <label class="lab-toggle">
-        <input type="checkbox" checked={debug} onchange={onDebugToggle} />
-        <span>Debug Mode</span>
-        <kbd>⇧⌘D</kbd>
-      </label>
-    </section>
-
-    <!-- Actions -->
-    <footer class="lab-actions">
-      {#if modCount > 0}
-        <button class="lab-btn secondary" onclick={resetAll}>
-          Reset ({modCount})
+          <span class="lab-section-title">Theme</span>
         </button>
-      {/if}
-      <button class="lab-btn primary" onclick={copyCSS}>Copy CSS</button>
+        {#if sectionsOpen.theme}
+          <div class="lab-section-body">
+            <div class="lab-field">
+              <select class="lab-select" value={theme} onchange={onThemeChange}>
+                {#each THEMES as t (t.value)}
+                  <option value={t.value} selected={t.value === theme}
+                    >{t.label}</option
+                  >
+                {/each}
+              </select>
+            </div>
+          </div>
+        {/if}
+      </section>
+
+      <!-- ─── COLORS ─── -->
+      <section class="lab-section">
+        <button
+          class="lab-section-head"
+          onclick={() => toggleSection("colors")}
+        >
+          <span class="lab-section-arrow" class:open={sectionsOpen.colors}
+            >▶</span
+          >
+          <span class="lab-section-title">Colors</span>
+        </button>
+        {#if sectionsOpen.colors}
+          <div class="lab-section-body">
+            <div class="lab-field">
+              <label class="lab-field-label" for="lab-bg-text">Background</label
+              >
+              <div class="lab-color-row">
+                <input
+                  type="color"
+                  class="lab-swatch"
+                  value={seedBgHex}
+                  title="{scheme} background seed"
+                  oninput={(e) => onColorSwatch("bg", e)}
+                />
+                <input
+                  id="lab-bg-text"
+                  type="text"
+                  class="lab-text-input"
+                  value={seedBg}
+                  spellcheck="false"
+                  placeholder="e.g. #fafafa"
+                  oninput={(e) => onColorText("bg", e)}
+                />
+              </div>
+            </div>
+            <div class="lab-field">
+              <label class="lab-field-label" for="lab-fg-text">Foreground</label
+              >
+              <div class="lab-color-row">
+                <input
+                  type="color"
+                  class="lab-swatch"
+                  value={seedFgHex}
+                  title="{scheme} foreground seed"
+                  oninput={(e) => onColorSwatch("fg", e)}
+                />
+                <input
+                  id="lab-fg-text"
+                  type="text"
+                  class="lab-text-input"
+                  value={seedFg}
+                  spellcheck="false"
+                  placeholder="e.g. #1a1a1a"
+                  oninput={(e) => onColorText("fg", e)}
+                />
+              </div>
+            </div>
+          </div>
+        {/if}
+      </section>
+
+      <!-- ─── TYPOGRAPHY ─── -->
+      <section class="lab-section">
+        <button
+          class="lab-section-head"
+          onclick={() => toggleSection("typography")}
+        >
+          <span class="lab-section-arrow" class:open={sectionsOpen.typography}
+            >▶</span
+          >
+          <span class="lab-section-title">Typography</span>
+        </button>
+        {#if sectionsOpen.typography}
+          <div class="lab-section-body">
+            <div class="lab-field">
+              <label class="lab-field-label" for="lab-font-body">Body</label>
+              <input
+                id="lab-font-body"
+                type="text"
+                class="lab-text-input"
+                value={fontText}
+                spellcheck="false"
+                placeholder="Font family"
+                oninput={(e) => onFontInput("--font-text", e)}
+              />
+            </div>
+            <div class="lab-field">
+              <label class="lab-field-label" for="lab-font-head">Headings</label
+              >
+              <input
+                id="lab-font-head"
+                type="text"
+                class="lab-text-input"
+                value={fontHeader}
+                spellcheck="false"
+                placeholder="Font family"
+                oninput={(e) => onFontInput("--font-header", e)}
+              />
+            </div>
+            <div class="lab-field">
+              <label class="lab-field-label" for="lab-font-ui">Interface</label>
+              <input
+                id="lab-font-ui"
+                type="text"
+                class="lab-text-input"
+                value={fontInterface}
+                spellcheck="false"
+                placeholder="Font family"
+                oninput={(e) => onFontInput("--font-interface", e)}
+              />
+            </div>
+            <div class="lab-field">
+              <label class="lab-field-label" for="lab-font-mono"
+                >Monospace</label
+              >
+              <input
+                id="lab-font-mono"
+                type="text"
+                class="lab-text-input"
+                value={fontMono}
+                spellcheck="false"
+                placeholder="Font family"
+                oninput={(e) => onFontInput("--font-monospace", e)}
+              />
+            </div>
+          </div>
+        {/if}
+      </section>
+
+      <!-- ─── SCALE ─── -->
+      <section class="lab-section">
+        <button class="lab-section-head" onclick={() => toggleSection("scale")}>
+          <span class="lab-section-arrow" class:open={sectionsOpen.scale}
+            >▶</span
+          >
+          <span class="lab-section-title">Scale</span>
+        </button>
+        {#if sectionsOpen.scale}
+          <div class="lab-section-body">
+            <div class="lab-field">
+              <div class="lab-slider-label">
+                <label class="lab-field-label" for="lab-font-size"
+                  >Font Size</label
+                >
+                <span class="lab-readout">{fontSize.toFixed(2)}rem</span>
+              </div>
+              <input
+                id="lab-font-size"
+                type="range"
+                class="lab-range"
+                value={fontSize}
+                min="0.75"
+                max="1.5"
+                step="0.05"
+                oninput={onFontSizeInput}
+              />
+            </div>
+            <div class="lab-field">
+              <div class="lab-slider-label">
+                <label class="lab-field-label" for="lab-line-height"
+                  >Line Height</label
+                >
+                <span class="lab-readout">{lineHeight.toFixed(2)}</span>
+              </div>
+              <input
+                id="lab-line-height"
+                type="range"
+                class="lab-range"
+                value={lineHeight}
+                min="1"
+                max="2"
+                step="0.05"
+                oninput={onLineHeightInput}
+              />
+            </div>
+            <div class="lab-field">
+              <div class="lab-slider-label">
+                <label class="lab-field-label" for="lab-ratio"
+                  >Optical Ratio</label
+                >
+                <span class="lab-readout">{ratio.toFixed(2)}</span>
+              </div>
+              <input
+                id="lab-ratio"
+                type="range"
+                class="lab-range"
+                value={ratio}
+                min="1"
+                max="2"
+                step="0.01"
+                oninput={onRatioInput}
+              />
+            </div>
+          </div>
+        {/if}
+      </section>
+
+      <!-- ─── SPACING ─── -->
+      <section class="lab-section">
+        <button
+          class="lab-section-head"
+          onclick={() => toggleSection("spacing")}
+        >
+          <span class="lab-section-arrow" class:open={sectionsOpen.spacing}
+            >▶</span
+          >
+          <span class="lab-section-title">Spacing</span>
+        </button>
+        {#if sectionsOpen.spacing}
+          <div class="lab-section-body">
+            <div class="lab-field">
+              <div class="lab-slider-label">
+                <label class="lab-field-label" for="lab-gap-body"
+                  >Body Gap</label
+                >
+                <span class="lab-readout">{gapBody.toFixed(2)}rem</span>
+              </div>
+              <input
+                id="lab-gap-body"
+                type="range"
+                class="lab-range"
+                value={gapBody}
+                min="0"
+                max="4"
+                step="0.25"
+                oninput={onGapInput}
+              />
+            </div>
+            <div class="lab-field">
+              <div class="lab-slider-label">
+                <label class="lab-field-label" for="lab-rhythm-gap"
+                  >Rhythm Gap</label
+                >
+                <span class="lab-readout">{rhythmGap.toFixed(2)}rem</span>
+              </div>
+              <input
+                id="lab-rhythm-gap"
+                type="range"
+                class="lab-range"
+                value={rhythmGap}
+                min="0"
+                max="4"
+                step="0.25"
+                oninput={onRhythmGapInput}
+              />
+            </div>
+          </div>
+        {/if}
+      </section>
+
+      <!-- ─── DEBUG ─── -->
+      <section class="lab-section">
+        <button class="lab-section-head" onclick={() => toggleSection("debug")}>
+          <span class="lab-section-arrow" class:open={sectionsOpen.debug}
+            >▶</span
+          >
+          <span class="lab-section-title">Debug</span>
+        </button>
+        {#if sectionsOpen.debug}
+          <div class="lab-section-body">
+            <label class="lab-toggle">
+              <input type="checkbox" checked={debug} onchange={onDebugToggle} />
+              <span>Debug Overlays</span>
+              <kbd>⇧⌘D</kbd>
+            </label>
+          </div>
+        {/if}
+      </section>
+    </div>
+
+    <!-- ═══════════ FOOTER ═══════════ -->
+    <footer class="lab-footer">
+      <button class="lab-btn lab-btn-secondary" onclick={resetAll}>
+        Reset{modCount > 0 ? ` (${modCount})` : ""}
+      </button>
+      <button class="lab-btn lab-btn-primary" onclick={copyCSS}>
+        Copy CSS
+      </button>
     </footer>
   </div>
 {/if}
 
 <!-- ======================================================================
-     STYLES — Scoped, isolated from design tokens
+     STYLES — Fully scoped, isolated from design tokens
      ====================================================================== -->
 <style>
-  /* === DESIGN CONSTANTS (not design tokens — isolated from the page) === */
+  /* ═══════════ PAGE SHRINK (like DevTools) ═══════════ */
+  :global(html.lab-open) {
+    margin-right: var(--lab-sidebar-w, 320px);
+    transition: margin-right 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  :global(html:not(.lab-open)) {
+    transition: margin-right 0.2s ease;
+  }
+
+  /* ═══════════ DESIGN CONSTANTS ═══════════ */
   :root {
     --lab-bg: color-mix(
       in srgb,
-      var(--color-dark-background, #1a1a1a) 92%,
+      var(--color-dark-background, #111) 95%,
+      var(--color-dark-foreground, #ddd)
+    );
+    --lab-surface: color-mix(
+      in srgb,
+      var(--color-dark-background, #111) 88%,
       var(--color-dark-foreground, #ddd)
     );
     --lab-text: color-mix(
       in srgb,
       var(--color-dark-foreground, #ddd) 90%,
-      var(--color-dark-background, #1a1a1a)
+      var(--color-dark-background, #111)
     );
-    --lab-dim: color-mix(in srgb, var(--lab-text) 50%, transparent);
+    --lab-dim: color-mix(in srgb, var(--lab-text) 45%, transparent);
     --lab-accent: var(--color-accent, #6a9fca);
-    --lab-border: 1px solid color-mix(in srgb, var(--lab-text) 12%, transparent);
-    --lab-radius: 6px;
+    --lab-border: 1px solid color-mix(in srgb, var(--lab-text) 10%, transparent);
+    --lab-border-strong: 1px solid
+      color-mix(in srgb, var(--lab-text) 18%, transparent);
+    --lab-radius: 4px;
     --lab-font:
       ui-monospace, "SF Mono", "Cascadia Code", "Fira Code", monospace;
     --lab-font-size: 12px;
+    --lab-sidebar-w: 320px;
   }
 
-  /* === BADGE === */
-  .lab-badge {
+  /* ═══════════ TAB TRIGGER ═══════════ */
+  .lab-tab {
     all: unset;
     position: fixed;
-    z-index: 9990;
-    width: 20px;
-    height: 20px;
+    z-index: 9993;
+    bottom: 16px;
+    right: 16px;
+    width: 36px;
+    height: 36px;
     border-radius: 50%;
-    background: var(--color-surface, rgba(0, 0, 0, 0.03));
-    border: var(--lab-border);
-    box-shadow: var(--shadow, 0 1px 3px rgba(0, 0, 0, 0.12));
-    backdrop-filter: blur(8px);
+    background: var(--lab-bg);
+    border: var(--lab-border-strong);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
-    touch-action: none;
+    font-size: 16px;
     transition:
-      transform 0.15s ease,
+      background 0.15s ease,
       box-shadow 0.15s ease;
   }
-  .lab-badge:hover {
-    transform: scale(1.1);
-    box-shadow: var(--shadow-lg, 0 4px 12px rgba(0, 0, 0, 0.15));
+  .lab-tab:hover {
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+    background: var(--lab-surface);
   }
-  .lab-badge:active {
-    transform: scale(0.95);
+  .lab-tab:active {
+    opacity: 0.8;
   }
-  .lab-badge-count {
+  .lab-tab-icon {
+    line-height: 1;
+    filter: grayscale(1) brightness(1.5);
+  }
+  .lab-tab-count {
     position: absolute;
-    top: -5px;
-    right: -5px;
+    top: -4px;
+    right: -4px;
     min-width: 16px;
     height: 16px;
     border-radius: 8px;
     background: var(--lab-accent);
     color: var(--lab-bg);
-    font: 600 10px/16px var(--lab-font);
+    font: 600 9px/16px var(--lab-font);
     text-align: center;
     padding: 0 4px;
-    border: var(--lab-border);
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
     pointer-events: none;
   }
 
-  /* === PANEL === */
-  .lab-panel {
+  /* ═══════════ SIDEBAR ═══════════ */
+  .lab-sidebar {
     position: fixed;
-    z-index: 9991;
-    width: 300px;
-    max-height: 80vh;
-    overflow-y: auto;
+    z-index: 9992;
+    top: 0;
+    right: 0;
+    width: var(--lab-sidebar-w);
+    height: 100dvh;
     background: var(--lab-bg);
     color: var(--lab-text);
     font: var(--lab-font-size) / 1.5 var(--lab-font);
-    border: var(--lab-border);
-    border-radius: var(--lab-radius);
-    box-shadow:
-      0 8px 30px rgba(0, 0, 0, 0.35),
-      0 2px 8px rgba(0, 0, 0, 0.2);
-    backdrop-filter: blur(12px);
+    border-left: var(--lab-border-strong);
     display: flex;
     flex-direction: column;
-    animation: lab-slide-in 0.2s ease-out;
+    animation: lab-slide-in 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    border-left: var(--lab-border-strong);
+    box-shadow: -2px 0 12px rgba(0, 0, 0, 0.15);
   }
+
   @keyframes lab-slide-in {
     from {
-      opacity: 0;
-      transform: translateY(8px);
+      transform: translateX(100%);
     }
     to {
-      opacity: 1;
-      transform: translateY(0);
+      transform: translateX(0);
     }
   }
 
-  /* Reset all children to Lab's own font */
-  .lab-panel * {
+  /* Reset children to Lab font */
+  .lab-sidebar * {
     font-family: var(--lab-font) !important;
-    font-size: inherit;
-    line-height: 1.5;
     margin: 0;
     box-sizing: border-box;
   }
 
-  /* === HEADER === */
+  /* ═══════════ HEADER ═══════════ */
   .lab-header {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
-    padding: 6px 8px;
-    border-bottom: var(--lab-border);
+    gap: 8px;
+    padding: 12px 14px 10px;
+    border-bottom: var(--lab-border-strong);
+    flex-shrink: 0;
   }
-  .lab-header-left {
+  .lab-header-title {
     display: flex;
     align-items: center;
     gap: 6px;
+    flex: 1;
+    min-width: 0;
+  }
+  .lab-logo {
+    font-size: 16px;
+    filter: grayscale(1) brightness(1.5);
+    line-height: 1;
   }
   .lab-header h2 {
-    font-size: 13px;
+    font-size: 14px !important;
     font-weight: 700;
     letter-spacing: -0.02em;
+    line-height: 1 !important;
   }
-  .lab-dim {
-    font-size: 11px;
+  .lab-version {
+    font-size: 10px !important;
     color: var(--lab-dim);
   }
-
-  /* === ICON BUTTON === */
-  .lab-icon-btn {
-    all: unset;
-    width: 22px;
-    height: 22px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 18px;
-    line-height: 1;
-    border-radius: 4px;
-    cursor: pointer;
-    color: var(--lab-dim);
-    transition:
-      background 0.15s,
-      color 0.15s;
-  }
-  .lab-icon-btn:hover {
-    background: color-mix(in srgb, var(--lab-text) 10%, transparent);
-    color: var(--lab-text);
-  }
-
-  /* === SECTION === */
-  .lab-section {
-    padding: 6px 8px;
-    border-bottom: var(--lab-border);
-  }
-  .lab-section:last-of-type {
-    border-bottom: none;
-  }
-  .lab-label {
+  .lab-header-meta {
     display: flex;
     align-items: center;
     gap: 6px;
+  }
+  .lab-meta-item {
     font-size: 10px !important;
+    color: var(--lab-dim);
+  }
+  .lab-scheme-pill {
+    padding: 1px 6px;
+    border-radius: 3px;
+    background: color-mix(in srgb, var(--lab-accent) 18%, transparent);
+    color: var(--lab-accent) !important;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-size: 9px !important;
+  }
+  .lab-mod-pill {
+    padding: 1px 6px;
+    border-radius: 3px;
+    background: color-mix(in srgb, var(--lab-text) 10%, transparent);
+    font-size: 9px !important;
+  }
+  /* ═══════════ SCROLLABLE BODY ═══════════ */
+  .lab-body {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+  .lab-body::-webkit-scrollbar {
+    width: 4px;
+  }
+  .lab-body::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .lab-body::-webkit-scrollbar-thumb {
+    background: color-mix(in srgb, var(--lab-text) 15%, transparent);
+    border-radius: 2px;
+  }
+
+  /* ═══════════ SECTIONS ═══════════ */
+  .lab-section {
+    border-bottom: var(--lab-border);
+  }
+  .lab-section:last-child {
+    border-bottom: none;
+  }
+
+  .lab-section-head {
+    all: unset;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 8px 14px;
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.1s;
+  }
+  .lab-section-head:hover {
+    background: color-mix(in srgb, var(--lab-text) 4%, transparent);
+  }
+
+  .lab-section-arrow {
+    font-size: 8px !important;
+    color: var(--lab-dim);
+    transition: transform 0.15s ease;
+    flex-shrink: 0;
+    width: 10px;
+    display: inline-flex;
+    justify-content: center;
+  }
+  .lab-section-arrow.open {
+    transform: rotate(90deg);
+  }
+
+  .lab-section-title {
+    font-size: 11px !important;
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.08em;
     color: var(--lab-dim);
-    padding: 0 8px;
-    margin-bottom: 4px;
-  }
-  .lab-scheme-badge {
-    font-size: 9px !important;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    padding: 1px 5px;
-    border-radius: 3px;
-    background: color-mix(in srgb, var(--lab-accent) 20%, transparent);
-    color: var(--lab-accent);
   }
 
-  /* === SEED ROW (color picker + text input) === */
-  .lab-seed-row {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    margin-bottom: 4px;
+  .lab-section-body {
+    padding: 4px 14px 12px;
   }
-  .lab-seed-row:last-child {
+
+  /* ═══════════ FIELDS ═══════════ */
+  .lab-field {
+    margin-bottom: 10px;
+  }
+  .lab-field:last-child {
     margin-bottom: 0;
   }
 
-  /* === COLOR SWATCH === */
-  .lab-swatch {
-    width: 26px;
-    height: 26px;
+  .lab-field-label {
+    display: block;
+    font-size: 10px !important;
+    font-weight: 500;
+    color: var(--lab-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 4px;
+  }
+
+  /* ═══════════ TEXT INPUT ═══════════ */
+  .lab-text-input {
+    width: 100%;
+    padding: 5px 8px;
+    background: var(--lab-surface);
     border: var(--lab-border);
-    border-radius: 4px;
+    border-radius: var(--lab-radius);
+    color: var(--lab-text);
+    font-size: 12px !important;
+    line-height: 1.4 !important;
+    transition:
+      border-color 0.15s,
+      background 0.15s;
+    outline: none;
+  }
+  .lab-text-input:focus {
+    border-color: var(--lab-accent);
+    background: color-mix(in srgb, var(--lab-surface) 80%, var(--lab-accent));
+  }
+  .lab-text-input::placeholder {
+    color: var(--lab-dim);
+    font-size: 11px !important;
+  }
+
+  /* ═══════════ COLOR ROW ═══════════ */
+  .lab-color-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .lab-swatch {
+    width: 32px;
+    height: 32px;
+    border: var(--lab-border-strong);
+    border-radius: var(--lab-radius);
     cursor: pointer;
     padding: 2px;
-    background: color-mix(in srgb, var(--lab-text) 5%, transparent);
+    background: var(--lab-surface);
     flex-shrink: 0;
   }
   .lab-swatch::-webkit-color-swatch-wrapper {
@@ -1023,63 +1224,41 @@
     border: none;
     border-radius: 2px;
   }
-
-  /* === TEXT INPUT === */
-  .lab-input {
+  .lab-color-row .lab-text-input {
     flex: 1;
     min-width: 0;
-    padding: 2px 4px;
-    background: transparent;
-    border: 1px solid transparent;
-    border-radius: 4px;
-    color: var(--lab-text);
-    transition: border-color 0.15s;
   }
-  .lab-input:focus {
+
+  /* ═══════════ SELECT ═══════════ */
+  .lab-select {
+    width: 100%;
+    padding: 5px 8px;
+    background: var(--lab-surface);
+    border: var(--lab-border);
+    border-radius: var(--lab-radius);
+    color: var(--lab-text);
+    font-size: 12px !important;
+    cursor: pointer;
     outline: none;
-    background: color-mix(in srgb, var(--lab-text) 5%, transparent);
+  }
+  .lab-select:focus {
     border-color: var(--lab-accent);
   }
 
-  /* === TAGS === */
-  .lab-tag {
-    font-size: 10px;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
+  /* ═══════════ SLIDERS ═══════════ */
+  .lab-slider-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 4px;
+  }
+  .lab-readout {
+    font-size: 11px !important;
     color: var(--lab-dim);
-    flex-shrink: 0;
-    width: 18px;
-    text-align: right;
+    font-variant-numeric: tabular-nums;
   }
-  .lab-tag.wide {
-    width: 32px;
-    text-align: left;
-  }
-
-  /* === FONT ROW === */
-  .lab-font-row {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    margin-bottom: 4px;
-  }
-  .lab-font-row:last-child {
-    margin-bottom: 0;
-  }
-
-  /* === SLIDER ROW === */
-  .lab-slider-row {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    margin-bottom: 4px;
-  }
-  .lab-slider-row:last-child {
-    margin-bottom: 0;
-  }
-
   .lab-range {
-    flex: 1;
+    width: 100%;
     height: 4px;
     -webkit-appearance: none;
     appearance: none;
@@ -1100,7 +1279,7 @@
   }
   .lab-range::-webkit-slider-thumb:active {
     cursor: grabbing;
-    transform: scale(1.25);
+    transform: scale(1.3);
   }
   .lab-range::-moz-range-thumb {
     width: 14px;
@@ -1111,31 +1290,11 @@
     cursor: grab;
   }
 
-  .lab-readout {
-    font-size: 11px;
-    color: var(--lab-dim);
-    flex-shrink: 0;
-    width: 44px;
-    text-align: right;
-  }
-
-  /* === SELECT === */
-  .lab-select {
-    width: 100%;
-    padding: 4px;
-    background: var(--lab-bg);
-    border: var(--lab-border);
-    border-radius: 4px;
-    color: var(--lab-text);
-    cursor: pointer;
-    font-size: 12px;
-  }
-
-  /* === TOGGLE === */
+  /* ═══════════ TOGGLE ═══════════ */
   .lab-toggle {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
     cursor: pointer;
     user-select: none;
   }
@@ -1148,31 +1307,32 @@
   }
   .lab-toggle span {
     flex: 1;
-    font-size: 12px;
+    font-size: 12px !important;
   }
   .lab-toggle kbd {
-    font-size: 10px;
+    font-size: 10px !important;
     color: var(--lab-dim);
-    padding: 1px 5px;
+    padding: 1px 6px;
     background: color-mix(in srgb, var(--lab-text) 8%, transparent);
     border-radius: 4px;
   }
 
-  /* === ACTIONS === */
-  .lab-actions {
-    padding: 6px 8px;
-    border-top: var(--lab-border);
+  /* ═══════════ FOOTER ═══════════ */
+  .lab-footer {
     display: flex;
-    gap: 6px;
+    gap: 8px;
+    padding: 10px 14px;
+    border-top: var(--lab-border-strong);
+    flex-shrink: 0;
   }
 
   .lab-btn {
     all: unset;
     flex: 1;
     text-align: center;
-    padding: 5px 8px;
-    border-radius: 4px;
-    font-size: 12px;
+    padding: 6px 10px;
+    border-radius: var(--lab-radius);
+    font-size: 12px !important;
     font-weight: 600;
     cursor: pointer;
     transition:
@@ -1185,38 +1345,25 @@
   .lab-btn:active {
     opacity: 0.7;
   }
-  .lab-btn.primary {
+  .lab-btn-primary {
     background: var(--lab-accent);
     color: var(--lab-bg);
   }
-  .lab-btn.secondary {
+  .lab-btn-secondary {
     background: color-mix(in srgb, var(--lab-text) 10%, transparent);
     color: var(--lab-text);
   }
 
-  /* === RESPONSIVE === */
-  @media (max-width: 768px) {
-    .lab-panel {
-      width: calc(100vw - 32px);
-      max-width: 340px;
+  /* ═══════════ RESPONSIVE ═══════════ */
+  @media (max-width: 480px) {
+    .lab-sidebar {
+      width: 100vw;
     }
   }
   @media print {
-    .lab-badge,
-    .lab-panel {
+    .lab-tab,
+    .lab-sidebar {
       display: none !important;
     }
-  }
-
-  /* === SCROLLBAR === */
-  .lab-panel::-webkit-scrollbar {
-    width: 4px;
-  }
-  .lab-panel::-webkit-scrollbar-track {
-    background: transparent;
-  }
-  .lab-panel::-webkit-scrollbar-thumb {
-    background: color-mix(in srgb, var(--lab-text) 20%, transparent);
-    border-radius: 2px;
   }
 </style>
