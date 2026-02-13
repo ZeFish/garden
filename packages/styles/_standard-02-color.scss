@@ -11,13 +11,35 @@
   /* Default: Derived from --color-accent above */
 
   /* 2. THE DNA EXTRACTION
-     We pull the lightness (l), chroma (c), and hue (h) from the signal.
+     We pull the lightness (l), chroma (c), and hue (h) from the foreground.
+     This ensures the color palette always derives from the theme's base colors,
+     not an optional accent. Using foreground guarantees the palette inherits
+     the warmth/coolness of your overall color scheme.
      NOTE: This requires OKLCH support in the browser (Safari 16.4+, Chrome 111+, Firefox 113+)
      The relative color syntax automatically converts any color format to OKLCH.
   */
-  --dna-l: oklch(from var(--color-accent) l);
-  --dna-c: oklch(from var(--color-accent) c);
-  --dna-h: oklch(from var(--color-accent) h);
+  --dna-l: oklch(from var(--color-foreground) l);
+  --dna-c: oklch(from var(--color-foreground) c);
+  --dna-h: oklch(from var(--color-foreground) h);
+
+  /* 2B. AUTO-GENERATED ACCENT (The Cherry on Top 🍒)
+     If no accent is defined, we generate one automatically using:
+     - Background's complementary hue (180° rotation)
+     - Foreground's proven lightness (guaranteed contrast)
+     - Foreground's chroma (guaranteed visibility)
+
+     Example: Cream background (hue 60°) + brown text (L 0.25, C 0.08)
+     → Generates a medium-dark blue accent (hue 240°, L 0.25, C 0.12)
+
+     This creates visual interest while maintaining proven accessibility.
+  */
+  --bg-h: oklch(from var(--color-background) h);
+
+  --color-accent-auto: oklch(
+    var(--dna-l)                    /* Foreground's proven lightness */,
+    max(0.12, var(--dna-c))         /* Foreground's chroma, min 0.12 for pop */,
+    calc(var(--bg-h) + 180)         /* Background's complementary hue */
+  );
 
   /* 3. THE SAFETY CHECKS (The "Apple" Polish)
      If user picks white/black, Chroma is 0. We need *some* color for alerts.
@@ -36,32 +58,42 @@
   --safe-l: clamp(0.4, var(--dna-l), 0.7);
 
   /* 4. THE GENERATED SPECTRUM
-     We keep the Vibe (Lightness/Chroma) but rotate the Hue (h).
-     This creates a harmonious color family from one seed.
+     We keep the Vibe (Lightness/Chroma) AND inherit the Hue shift.
+     This creates a harmonious color family that maintains the warmth/coolness
+     of your foreground color. If your text is warm brown (hue ~30), all colors
+     shift warm. If your text is cool blue (hue ~210), all colors shift cool.
+
+     Hue offsets from foreground:
+     - Red: 25° (reddish direction)
+     - Yellow: 85° (yellowish direction)
+     - Green: 145° (greenish direction)
+     - Cyan: 190° (cyan direction)
+     - Blue: 240° (bluish direction)
+     - Purple: 300° (magenta direction)
   */
 
-  /* Error: Rotate to ~25deg (Red/Orange) */
-  --pigment-red: oklch(var(--safe-l) var(--safe-c) 25);
+  /* Error: Foreground hue + 25deg (Red/Orange) */
+  --pigment-red: oklch(var(--safe-l) var(--safe-c) calc(var(--dna-h) + 25));
   --color-red: var(--pigment-red);
 
-  /* Warning: Rotate to ~85deg (Yellow/Amber) */
-  --pigment-yellow: oklch(var(--safe-l) var(--safe-c) 85);
+  /* Warning: Foreground hue + 85deg (Yellow/Amber) */
+  --pigment-yellow: oklch(var(--safe-l) var(--safe-c) calc(var(--dna-h) + 85));
   --color-yellow: var(--pigment-yellow);
 
-  /* Success: Rotate to ~145deg (Green) */
-  --pigment-green: oklch(var(--safe-l) var(--safe-c) 145);
+  /* Success: Foreground hue + 145deg (Green) */
+  --pigment-green: oklch(var(--safe-l) var(--safe-c) calc(var(--dna-h) + 145));
   --color-green: var(--pigment-green);
 
-  /* Info/Cyan: Rotate to ~190deg (Cyan) */
-  --pigment-cyan: oklch(var(--safe-l) var(--safe-c) 190);
+  /* Info/Cyan: Foreground hue + 190deg (Cyan) */
+  --pigment-cyan: oklch(var(--safe-l) var(--safe-c) calc(var(--dna-h) + 190));
   --color-cyan: var(--pigment-cyan);
 
-  /* Links/Blue: Rotate to ~240deg (Blue) */
-  --pigment-blue: oklch(var(--safe-l) var(--safe-c) 240);
+  /* Links/Blue: Foreground hue + 240deg (Blue) */
+  --pigment-blue: oklch(var(--safe-l) var(--safe-c) calc(var(--dna-h) + 240));
   --color-blue: var(--pigment-blue);
 
-  /* Magic/AI: Rotate to ~300deg (Purple/Magenta) */
-  --pigment-purple: oklch(var(--safe-l) var(--safe-c) 300);
+  /* Magic/AI: Foreground hue + 300deg (Purple/Magenta) */
+  --pigment-purple: oklch(var(--safe-l) var(--safe-c) calc(var(--dna-h) + 300));
   --color-magenta: var(--pigment-purple);
 }
 
@@ -154,7 +186,7 @@
 
   --color-light-background: var(--color-background, white);
   --color-light-foreground: var(--color-foreground, #262626);
-  --color-light-accent: var(--color-accent, var(--color-light-foreground));
+  --color-light-accent: var(--color-accent, var(--color-accent-auto));
 
   --color-light-red: #b14c42;
   /* dusty red clay */
@@ -219,42 +251,56 @@
   /* blueprint - separated from accent for links */
 
   /* ===== COMPUTED SEMANTIC COLORS ===== */
-  --color-muted: color-mix(in srgb, var(--color-foreground) 60%, transparent);
-  --color-subtle: color-mix(in srgb, var(--color-foreground) 40%, transparent);
+  /* OKLCH-based for perceptually uniform opacity */
+  --color-muted: oklch(from var(--color-foreground) l c h / 0.6);
+  --color-subtle: oklch(from var(--color-foreground) l c h / 0.4);
   --color-border: var(
     --color-light-border,
-    color-mix(in srgb, var(--color-foreground) 10%, transparent)
+    oklch(from var(--color-foreground) l c h / 0.1)
   );
-  --color-surface: color-mix(in srgb, var(--color-foreground) 3%, transparent);
+  --color-surface: oklch(from var(--color-foreground) l c h / 0.03);
   --color-secondary: color-mix(
-    in srgb,
+    in oklch,
     var(--color-foreground) 3%,
     var(--color-background)
   );
 
-  --color-background-hover: color-mix(
-    in srgb,
-    var(--color-foreground) 5%,
-    transparent
-  );
+  --color-background-hover: oklch(from var(--color-foreground) l c h / 0.05);
 
-  --color-darker: color-mix(in srgb, var(--color-dark) 15%, transparent);
+  --color-darker: oklch(from var(--color-dark) l c h / 0.15);
   --color-light: var(--color-light-background);
   --color-dark: var(--color-light-foreground);
 
   /* ===== SHADOWS (Layered System) ===== */
-  --color-shadow: color-mix(in srgb, var(--color-dark) 5%, transparent);
+  /* OKLCH-based shadow: derives from background, darkens intelligently */
+  --color-shadow: oklch(from var(--color-background)
+    calc(l * 0.25)  /* 25% of background lightness */
+    calc(c * 0.5)   /* reduce saturation by half */
+    calc(h - 15)    /* slight cool shift (more realistic) */
+    / 0.25);        /* 25% opacity */
+
+  /* Inner highlight for raised effect (shadcn-style) */
+  --color-highlight: oklch(from var(--color-background)
+    min(1, calc(l + 0.05))  /* slightly lighter, cap at 1 */
+    c
+    h
+    / 0.6);  /* subtle opacity */
 
   /* Shadow building blocks — compose freely */
   --shadow-ambient: 0 1px 2px var(--color-shadow);
   --shadow-lift: 0 4px 6px -1px var(--color-shadow),
                  0 2px 4px -2px var(--color-shadow);
-  --shadow-glow: 0 4px var(--space) color-mix(in srgb, var(--color-accent) 5%, transparent);
+  --shadow-glow: 0 4px var(--space) oklch(from var(--color-accent) l c h / 0.15);
   --shadow-inset: inset 0 1px 3px var(--color-shadow);
   --shadow-ring: inset 0px 1px 1px var(--color-border),
                  inset 1px 0px 1px var(--color-border),
                  inset -1px 0px 1px var(--color-border),
                  inset 0px -1px 1px var(--color-border);
+
+  /* shadcn-style raised effect: inner highlight + border + shadow */
+  --shadow-raised: inset 0 1px 0 0 var(--color-highlight),
+                   0 0 0 1px var(--color-border),
+                   var(--shadow-ambient);
 
   /* Composed presets */
   --shadow: var(--shadow-ambient);
@@ -262,17 +308,18 @@
   --shadow-xl: var(--shadow-ambient), var(--shadow-lift), var(--shadow-glow);
 
   /* ===== SURFACE ELEVATION ===== */
+  /* OKLCH-based for perceptually uniform elevation */
   --surface: var(--color-background);
-  --surface-low: color-mix(in srgb, var(--color-foreground) 3%, var(--color-background));
-  --surface-mid: color-mix(in srgb, var(--color-foreground) 5%, var(--color-background));
-  --surface-high: color-mix(in srgb, var(--color-foreground) 7%, var(--color-background));
-  --surface-highest: color-mix(in srgb, var(--color-foreground) 10%, var(--color-background));
+  --surface-low: color-mix(in oklch, var(--color-foreground) 3%, var(--color-background));
+  --surface-mid: color-mix(in oklch, var(--color-foreground) 5%, var(--color-background));
+  --surface-high: color-mix(in oklch, var(--color-foreground) 7%, var(--color-background));
+  --surface-highest: color-mix(in oklch, var(--color-foreground) 10%, var(--color-background));
 
   /* ===== DESIGN TOKENS ===== */
   --border: var(--stroke-width) solid var(--color-border);
   --border-transparent: var(--stroke-width) solid transparent;
   --border-accent: var(--stroke-width) solid
-    color-mix(in srgb, var(--color-accent) 7%, transparent);
+    oklch(from var(--color-accent) l c h / 0.07);
 }
 
 /* ===== AUTOMATIC DARK MODE (System Preference) ===== */
@@ -299,22 +346,18 @@
     --color-italic: var(--color-dark-italic, var(--color-foreground));
     --color-bold: var(--color-dark-bold, var(--color-foreground));
 
-    /* Adjusted computed colors for dark mode */
-    --color-subtle: color-mix(
-      in srgb,
-      var(--color-foreground) 45%,
-      transparent
-    );
-    --color-muted: color-mix(in srgb, var(--color-foreground) 65%, transparent);
+    /* Adjusted computed colors for dark mode (OKLCH) */
+    --color-subtle: oklch(from var(--color-foreground) l c h / 0.45);
+    --color-muted: oklch(from var(--color-foreground) l c h / 0.65);
 
     --color-border: var(
       --color-dark-border,
-      color-mix(in srgb, var(--color-foreground) 5%, var(--color-background))
+      color-mix(in oklch, var(--color-foreground) 5%, var(--color-background))
     );
 
-    --color-secondary: color-mix(in srgb, black 3%, var(--color-background));
+    --color-secondary: color-mix(in oklch, black 3%, var(--color-background));
 
-    --color-surface: color-mix(in srgb, black 10%, transparent);
+    --color-surface: oklch(0 0 0 / 0.1);
   }
 }
 
@@ -328,4 +371,3 @@
     --color-muted: GrayText;
   }
 }
-

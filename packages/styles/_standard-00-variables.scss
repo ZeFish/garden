@@ -1,50 +1,41 @@
-/**
- * @component SCSS Variables & Mixins
- * @category Foundation
- * @description Responsive breakpoints and rhythm application mixins for consistent
- * vertical rhythm and spacing across all elements. These mixins ensure proper
- * spacing application for rhythm-aware components.
- *
- * @prop {variable} $mobile Mobile breakpoint (480px)
- * @prop {variable} $small Small screen breakpoint (768px)
- * @prop {variable} $large Large screen breakpoint (1024px)
- * @prop {variable} $wide Wide screen breakpoint (1440px)
- *
- * @example
- * // Using breakpoint variables
- * @media (min-width: $small) {
- *   font-size: 1.2rem;
- * }
- *
- * // Using rhythm mixin
- * @include apply-rhythm {
- *   margin-bottom: var(--space);
- * }
- *
- * @since 0.1.0
- * @see standard-01-token.scss
- */
+/* =========================== */
+/* STANDARD VARIABLES          */
+/* Shared values, extends      */
+/* =========================== */
 
-$mobile: 600px;
-$small: 768px;
-$large: 1024px;
-$wide: 1440px;
+// ========================================================================= //
+// PRIMITIVES
+// Raw design values (no component awareness)
+// ========================================================================= //
 
-$text-elements: "a, kbd, div, span, mark, callout-title::before, span, li::before, button, legend, fieldset, label, li, h1, h2, h3, h4, h5, h6, p:not(:has(img)), figcaption, dt, dd, label, td, th, .callout, code, .lined, aside";
+// Typography
+$font-weight: 400;
+$font-weight-bold: 700;
+$font-weight-header: 900;
 
-$rhythm-elements: ".alert, #comments, h1, h2, h3, h4, h5, h6, blockquote, ul, ol, dl, p, blockquote, pre, dt, dd, table, figure, form, fieldset, aside, .callout";
+// Spacing
 $rhythm-block-elements: "#comments, .callout,  pre, figure, p:has(img), section, .box, .card, .container-small, .container-accent, .containe-feature, .container-hero, .scroll, hr, aside";
 $rhythm-block-small: ".container-small, .callout,  pre, figure, p:has(img)";
 
 $elements-boxed: "blockquote, pre, .alert, aside, .card, .callout, img, iframe, .outset";
 
-%surface {
-  border: var(--border);
-  box-shadow: var(--shadow);
-  background: var(--color-background-secondary);
-  border-radius: var(--radius);
+// ========================================================================= //
+// EXTENDS
+// Shared property sets (used via @extend in component sheets)
+// ========================================================================= //
+
+// PADDING: Consistent padding for text inputs and buttons.
+// Ensures vertical centering and balanced feel.
+%padding-text {
+  padding: var(--space-d3) var(--space-d2);
 }
 
-%padding-text {
-  padding: var(--space-d4) var(--space-d2);
+// SURFACE: The base treatment for elevated/interactive boxes.
+// Cards, callouts, and similar components extend this.
+%surface {
+  border: none;
+  /* Raised effect for all surfaces */
+  box-shadow: var(--shadow-raised);
+  background: var(--color-background-secondary);
+  border-radius: var(--radius);
 }
