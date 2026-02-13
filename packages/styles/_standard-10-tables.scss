@@ -14,7 +14,8 @@ tr {
   margin: 0;
 }
 
-th, td {
+th,
+td {
   text-align: left;
   border: var(--border);
   line-height: var(--line-height-compact);
@@ -44,5 +45,5 @@ caption {
 
 /* Zebra striping */
 .striped tbody tr:nth-child(even) {
-  background: color-mix(in srgb, var(--color-foreground) 3%, transparent);
+  background: oklch(from var(--color-foreground) l c h / 0.03);
 }

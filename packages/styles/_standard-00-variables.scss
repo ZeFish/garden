@@ -39,8 +39,9 @@ $rhythm-block-small: ".container-small, .callout,  pre, figure, p:has(img)";
 $elements-boxed: "blockquote, pre, .alert, aside, .card, .callout, img, iframe, .outset";
 
 %surface {
-  border: var(--border);
-  box-shadow: var(--shadow);
+  border: none;
+  /* Raised effect for all surfaces */
+  box-shadow: var(--shadow-raised);
   background: var(--color-background-secondary);
   border-radius: var(--radius);
 }

@@ -8,7 +8,6 @@
   width: var(--size-lg);
   height: var(--size-lg);
   border: var(--space-d3) solid transparent;
-  border-bottom-color: color-mix(in srgb, var(--color-accent) 85%, transparent);
   background: transparent;
   border-radius: 50%;
   display: inline-block;
@@ -16,17 +15,9 @@
   filter: blur(0.3px);
   animation: rotation 0.25s linear infinite;
 
-  --color-loading-mix: color-mix(in srgb, var(--color-accent) 100%, black);
-  --color-loading: color-mix(
-    in srgb,
-    var(--color-loading-mix) 25%,
-    transparent
-  );
-  border-bottom-color: color-mix(
-    in srgb,
-    var(--color-loading) 100%,
-    transparent
-  );
+  --color-loading-mix: color-mix(in oklch, var(--color-accent) 100%, black);
+  --color-loading: oklch(from var(--color-loading-mix) l c h / 0.25);
+  border-bottom-color: var(--color-loading);
   box-shadow:
     0px 4px 6px -2px var(--color-loading),
     inset 0px -4px 6px -2px var(--color-loading);
@@ -43,9 +34,10 @@
 
 kbd {
   background: var(--color-surface);
-  border: var(--border);
+  border: none;
   border-radius: var(--radius);
-  box-shadow: var(--shadow);
+  /* Button-like raised effect */
+  box-shadow: var(--shadow-raised);
   padding: var(--space-d2);
   font-family: var(--font-monospace);
   font-size: var(--size-xs);
@@ -69,6 +61,10 @@ a.btn {
   cursor: pointer;
   gap: var(--space-d3);
 
+  /* shadcn-style raised effect */
+  box-shadow: var(--shadow-raised);
+  border: none;
+
   transition: all var(--transition);
 
   text-box-trim: trim-both;
@@ -76,11 +72,21 @@ a.btn {
 
   &:hover {
     color: var(--color-on-accent);
-    background: color-mix(in srgb, var(--color-accent) 95%, var(--color-dark));
+    background: color-mix(in oklch, var(--color-accent) 95%, var(--color-dark));
+    /* Lift shadow slightly on hover */
+    box-shadow:
+      inset 0 1px 0 0 var(--color-highlight),
+      0 0 0 1px var(--color-border),
+      var(--shadow-lift);
   }
 
   &:active {
-    background: color-mix(in srgb, var(--color-accent) 70%, var(--color-dark));
+    background: color-mix(in oklch, var(--color-accent) 70%, var(--color-dark));
+    /* Flatten shadow on press */
+    box-shadow:
+      inset 0 1px 0 0 var(--color-highlight),
+      0 0 0 1px var(--color-border),
+      inset 0 1px 2px var(--color-shadow);
   }
   /* Loop through the list to create .badge-outline, .badge-ghost, etc. */
   @each $type in $types {
@@ -112,15 +118,18 @@ a.btn {
 
 button:focus-visible,
 a.btn:focus-visible {
-  outline: 1px solid color-mix(in srgb, var(--color-accent) 0%, transparent);
+  outline: 2px solid var(--color-accent);
   outline-offset: 2px;
-  color: var(--color-background);
 }
 
 button.destructive,
 a.btn-destructive {
   background-color: var(--color-surface);
-  border-color: color-mix(in srgb, var(--color-error) 10%, var(--color-border));
+  border-color: color-mix(
+    in oklch,
+    var(--color-error) 10%,
+    var(--color-border)
+  );
   color: var(--color-error);
   &:hover {
     background: var(--color-error);
@@ -140,7 +149,7 @@ a.btn.secondary {
   background: var(--color-surface);
   color: var(--color-foreground);
   &:hover {
-    background: color-mix(in srgb, currentColor 5%, var(--color-surface));
+    background: color-mix(in oklch, currentColor 5%, var(--color-surface));
   }
 }
 
@@ -149,7 +158,7 @@ a.btn.link {
   background: var(--color-surface);
   color: var(--color-link);
   &:hover {
-    background: color-mix(in srgb, currentColor 10%, var(--color-surface));
+    background: color-mix(in oklch, currentColor 10%, var(--color-surface));
   }
 }
 
@@ -164,7 +173,7 @@ a.btn.outline {
 }
 button.outline:hover,
 a.btn.outline:hover {
-  background: color-mix(in srgb, currentColor 5%, var(--color-surface));
+  background: color-mix(in oklch, currentColor 5%, var(--color-surface));
 }
 button.icon,
 a.btn.icon {
@@ -234,7 +243,7 @@ a.btn.ghost {
   }
 
   a {
-    text-decoration-color: color-mix(in srgb, currentColor 50%, transparent);
+    text-decoration-color: oklch(from currentColor l c h / 0.5);
     text-decoration-thickness: 0.112em;
   }
 
@@ -249,7 +258,11 @@ a.btn.ghost {
 a.badge:hover,
 .badge a:hover {
   color: var(--color-on-accent);
-  background: color-mix(in srgb, var(--color-accent) 70%, var(--color-surface));
+  background: color-mix(
+    in oklch,
+    var(--color-accent) 70%,
+    var(--color-surface)
+  );
 }
 .badge.secondary,
 a.badge.secondary {
@@ -263,7 +276,7 @@ a.badge.secondary {
 a.badge.secondary:hover,
 .badge.secondary a:hover {
   color: var(--color-accent);
-  background: color-mix(in srgb, currentColor 5%, var(--color-surface));
+  background: color-mix(in oklch, currentColor 5%, var(--color-surface));
 }
 .badge.outline {
   background-color: transparent;
@@ -295,7 +308,11 @@ a.badge.secondary:hover,
 
 .badge.destructive {
   background-color: var(--color-surface);
-  border-color: color-mix(in srgb, var(--color-error) 10%, var(--color-border));
+  border-color: color-mix(
+    in oklch,
+    var(--color-error) 10%,
+    var(--color-border)
+  );
   color: var(--color-error);
   svg {
     max-height: var(--size-xs);
@@ -474,9 +491,8 @@ a.badge.secondary:hover,
 
   &:hover {
     transform: translateY(-2px);
-    /* Subtle lift */
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-    /* Enhanced shadow */
+    /* Subtle lift with shadow preset */
+    box-shadow: var(--shadow-lg);
   }
 
   &:focus-visible {
@@ -490,29 +506,33 @@ a.badge.secondary:hover,
   }
 }
 
-pre,
 .inset,
 card.inset {
   box-shadow: inset var(--shadow) !important;
 }
 
 .callout {
-  box-shadow: var(--shadow);
+  /* Raised effect for callout cards */
+  box-shadow: var(--shadow-raised);
   background: var(--color-surface);
-  border: var(--border);
+  border: none;
   border-radius: var(--radius);
   padding: var(--space-d3);
   padding-top: 0;
   --color-callout: var(--color-surface);
-  --color-border: color-mix(in srgb, var(--color-callout) 15%, transparent);
-  background: color-mix(in srgb, var(--color-callout) 5%, var(--color-surface));
+  --color-border: oklch(from var(--color-callout) l c h / 0.15);
+  background: color-mix(
+    in oklch,
+    var(--color-callout) 5%,
+    var(--color-surface)
+  );
   font-size: var(--size-sm);
 
   .callout-title,
   > summary {
     position: relative;
     color: color-mix(
-      in srgb,
+      in oklch,
       var(--color-callout) 50%,
       var(--color-foreground)
     );
@@ -530,9 +550,9 @@ card.inset {
   .callout-content {
     color: var(--color-foreground);
     background: color-mix(
-      in srgb,
+      in oklch,
       var(--color-callout) 0.5%,
-      color-mix(in srgb, var(--color-surface) 25%, var(--color-background))
+      color-mix(in oklch, var(--color-surface) 25%, var(--color-background))
     );
     line-height: var(--line-height-compact);
     box-shadow: inset var(--shadow);
@@ -659,13 +679,13 @@ p:has(img) + .callout[data-callout="caption" i] {
   --color-alert: var(--color-accent);
   padding: var(--space-d2);
   color: color-mix(
-    in srgb,
+    in oklch,
     var(--color-alert) 10%,
     var(--color-foreground)
   ) !important;
-  background: color-mix(in srgb, var(--color-alert) 10%, var(--color-surface));
+  background: color-mix(in oklch, var(--color-alert) 10%, var(--color-surface));
   border-left: var(--stroke-width) solid
-    color-mix(in srgb, var(--color-alert) 50%, var(--color-border));
+    oklch(from var(--color-alert) l c h / 0.5);
 }
 
 // Callout Color Variants
@@ -775,7 +795,7 @@ a.skip-link {
   font-weight: var(--font-weight-bold);
   font-size: var(--size-sm);
   text-decoration: none;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  box-shadow: var(--shadow-xl);
 
   /* Animation */
 
@@ -914,7 +934,7 @@ a.skip-link {
   white-space: nowrap;
   pointer-events: none;
   z-index: 1000;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  box-shadow: var(--shadow-lg);
 
   /* Hidden state */
   opacity: 0;
