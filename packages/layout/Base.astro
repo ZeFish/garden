@@ -11,6 +11,7 @@ import Meta from "./Meta.astro";
 import Header from "./Header.astro";
 import Footer from "./Footer.astro";
 import Hook from "@stnd/hook/Hook";
+
 import Toast from "@stnd/ui/Toast.astro";
 import Lab from "@stnd/lab";
 import { ClientRouter } from "astro:transitions";
@@ -74,6 +75,17 @@ const {
       headExtensions={headExtras}
     />
     <slot name="head" />
+    {
+      /* External CDN scripts declared by modules (e.g. canvas-confetti).
+        Rendered directly in <head> because Astro 6 beta's injectScript
+        pipeline is bypassed by the NonRunnablePipeline used with the
+        Cloudflare adapter in dev mode. This is the only reliable path. */
+    }
+    {
+      (config._externalScripts || []).map((src: string) => (
+        <script is:inline src={src} />
+      ))
+    }
   </head>
   <body class:list={[className]}>
     {
@@ -86,7 +98,7 @@ const {
       )
     }
 
-    <main class="rhythm">
+    <main class="rhythm prose">
       <slot />
     </main>
 
@@ -94,12 +106,20 @@ const {
       !hideLayout && (
         <slot name="footer">
           <Footer>
-            <slot name="footer-brand" slot="brand" />
-            <slot name="footer-description" slot="description" />
-            <slot name="footer-copyright" slot="copyright" />
+            {Astro.slots.has("footer-brand") && (
+              <slot name="footer-brand" slot="brand" />
+            )}
+            {Astro.slots.has("footer-description") && (
+              <slot name="footer-description" slot="description" />
+            )}
+            {Astro.slots.has("footer-copyright") && (
+              <slot name="footer-copyright" slot="copyright" />
+            )}
             <slot name="footer-bottom-left" slot="bottom-left" />
             <slot name="footer-bottom-right" slot="bottom-right" />
-            <slot name="footer-links" />
+            <Fragment>
+              <slot name="footer-links" />
+            </Fragment>
           </Footer>
         </slot>
       )
@@ -112,10 +132,35 @@ const {
       <Hook zone="backpack" hydrated={true} />
     </div>
 
+    <!-- MODULE SCRIPTS (bypasses broken injectScript pipeline) -->
+    <script>
+      import "virtual:stnd/scripts";
+    </script>
+
     <!-- THE BOOTLOADER -->
     <script>
       document.addEventListener("astro:page-load", () => {
         window.dispatchEvent(new CustomEvent("standard:ready"));
+
+        // 🎉
+        if (typeof window.confetti === "function") {
+          window.confetti({
+            particleCount: 150,
+            spread: 90,
+            origin: { y: 0.7 },
+          });
+        } else {
+          // CDN script may still be loading — one retry
+          setTimeout(() => {
+            if (typeof window.confetti === "function") {
+              window.confetti({
+                particleCount: 150,
+                spread: 90,
+                origin: { y: 0.7 },
+              });
+            }
+          }, 600);
+        }
       });
     </script>
   </body>

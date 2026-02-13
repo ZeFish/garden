@@ -15,7 +15,7 @@
   let copied = $state(false);
   let isRotating = $state(false);
 
-  import { launcherView } from "@stnd/launcher/launcher";
+  import { launcherView } from "@stnd/ui/launcher";
 
   let currentUser = $state(visitorStore.get());
   onMount(() => {

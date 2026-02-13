@@ -201,15 +201,16 @@ const isProfile = primaryTitle === "";
   }
   nav.std-nav {
     position: fixed;
-    top: -60px;
+    top: 0;
     left: 0;
     right: 0;
     z-index: 2;
     /* Add safe-area padding to push content below the status bar */
-    padding-top: var(--safe-area-inset-top) !important;
+    padding-block-start: var(--gap-body);
+    padding-block-end: var(--space);
     padding-inline: var(--gap-body);
     box-shadow: none;
-    backdrop-filter: var(--blur);
+    backdrop-filter: var(--filter-blur);
     /* Ensure backdrop covers the entire header including safe area */
     /* Simple approach: Use paper with reduced opacity via alpha channel */
     background-color: transparent;
@@ -217,13 +218,15 @@ const isProfile = primaryTitle === "";
     transition: all var(--transition);
 
     will-change: transform;
+    * {
+      margin: 0;
+    }
   }
 
   nav.std-nav.nav-scrolled {
     /* Maintain safe-area padding when scrolled */
     --safe-area-inset-top: env(safe-area-inset-top);
-    top: calc(var(--safe-area-inset-top) * -1);
-    padding-top: var(--safe-area-inset-top) !important;
+    padding-block-start: var(--space);
     padding-inline: var(--gap-body);
     margin-inline: 0;
     box-shadow: var(--shadow);
@@ -231,11 +234,6 @@ const isProfile = primaryTitle === "";
 
   nav.std-nav.nav-hidden {
     transform: translateY(-100%);
-    --safe-area-inset-top: env(safe-area-inset-top);
-    padding-bottom: var(--safe-area-inset-top) !important;
-    padding-inline: var(--gap-body);
-    margin-inline: 0;
-    box-shadow: var(--shadow);
   }
 
   .subtitle .author-link {

@@ -18,6 +18,7 @@
       "js": "./*.js",
       "default": "./*/index.module.js"
     },
+    "./enhance/client.js": "./enhance/client.js",
     "./*/*": "./*/*"
   },
   "dependencies": {

@@ -2,7 +2,7 @@
   import Icon from "@stnd/ui/Icon.svelte";
   import Loader from "@modules/core/layouts/stones/Loader.svelte";
   import { actions } from "astro:actions";
-  import { launcherView } from "@stnd/launcher/launcher";
+  import { launcherView } from "@stnd/ui/launcher";
   import { visitorStore } from "@modules/core/models/Visitor";
 
   let { close, back } = $props();
@@ -179,52 +179,3 @@
     </section>
   {/if}
 </div>
-
-<style>
-  .grid-row {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
-  }
-
-  .flex-col {
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-  }
-
-  .flex {
-    display: flex;
-  }
-
-  .items-center {
-    align-items: center;
-  }
-
-  .justify-between {
-    justify-content: space-between;
-  }
-
-  .gap {
-    gap: 1rem;
-  }
-
-  .gap-half {
-    gap: 0.5rem;
-  }
-
-  .btn {
-    padding: 0.5rem 1rem;
-    border-radius: 0.25rem;
-    cursor: pointer;
-    transition: background-color 0.2s;
-  }
-
-  .btn-secondary {
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-  }
-
-  .btn:hover {
-    opacity: 0.8;
-  }
-</style>

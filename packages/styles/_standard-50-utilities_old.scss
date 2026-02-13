@@ -643,7 +643,7 @@
   background: var(--color-background);
 }
 .bg-glass {
-  backdrop-filter: var(--blur);
+  backdrop-filter: var(--filter-blur);
   background-color: var(--color-modal-background);
 }
 .bg-transparent {

@@ -88,6 +88,35 @@ export function generateStylesModule(styleExtensions = []) {
   return imports.join("\n") + (imports.length ? "\n" : "");
 }
 
+/**
+ * Generate a virtual module that statically imports all local module scripts.
+ * Mirrors generateStylesModule but for client-side JS declared in module
+ * manifests via `scripts: [...]`.
+ *
+ * External CDN URLs (https://) are excluded — they are handled separately
+ * via config._externalScripts and rendered as <script src="..."> by Base.astro.
+ *
+ * Base.astro imports this virtual module inside a <script> tag so it always
+ * runs on the client, bypassing Astro's injectScript("page") pipeline which
+ * is broken in Astro 6 beta + Cloudflare adapter dev mode.
+ *
+ * @param {string[]} scriptPaths
+ * @returns {string} module source
+ */
+export function generateScriptsModule(scriptPaths = []) {
+  const seen = new Set();
+  const imports = [];
+  for (const s of scriptPaths || []) {
+    if (!s) continue;
+    if (seen.has(s)) continue;
+    // Skip external URLs — handled by config._externalScripts in Base.astro
+    if (/^https?:\/\//.test(s)) continue;
+    seen.add(s);
+    imports.push(`import ${JSON.stringify(s)};`);
+  }
+  return imports.join("\n") + (imports.length ? "\n" : "");
+}
+
 export function generateComponentsModule(componentExtensions) {
   let importStatements = "";
   let body = "export const extensions = {};\n";

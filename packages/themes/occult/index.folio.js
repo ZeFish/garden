@@ -4,9 +4,9 @@ export default {
   description: "Registers the Occult theme.",
   styles: ["./occult.scss"],
   dependencies: [
-    "@stnd/fonts/font-tc-jimmy-serif-pro",
-    "@stnd/fonts/font-brixton-tc",
-    "@stnd/fonts/font-monaspace",
+    "@stnd/fonts/tc-jimmy-serif-pro",
+    "@stnd/fonts/brixton-tc",
+    "@stnd/fonts/monaspace",
   ],
   hooks: {
     "app:theme:register": "./register.js",

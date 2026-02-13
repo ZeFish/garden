@@ -10,6 +10,8 @@
    * Keyboard: ⇧⌘S toggle · ⇧⌘D debug · Esc close
    */
   import { onMount } from "svelte";
+  import { fly } from "svelte/transition";
+  import { cubicInOut } from "svelte/easing";
 
   // =========================================================================
   // THEMES
@@ -46,6 +48,24 @@
   // STATE
   // =========================================================================
   let view = $state("dormant"); // dormant | open
+  let closeTimer;
+
+  function openLab() {
+    clearTimeout(closeTimer);
+    view = "open";
+  }
+
+  function requestCloseLab() {
+    clearTimeout(closeTimer);
+    closeTimer = setTimeout(() => {
+      view = "dormant";
+    }, 100);
+  }
+
+  function cancelCloseLab() {
+    clearTimeout(closeTimer);
+  }
+
   let modified = $state(new Set());
   let version = $state("");
   let viewportW = $state(0);
@@ -174,7 +194,7 @@
     const rawGap = readVar("--gap-body");
     gapBody = parseFloat(rawGap) || 1;
 
-    const rawRhythm = readVar("--rhythm-gap");
+    const rawRhythm = readVar("--rhythm-gap-new-line");
     rhythmGap = parseFloat(rawRhythm) || 1;
 
     debug = document.documentElement.classList.contains("stnd-debug");
@@ -197,7 +217,7 @@
       "--line-height",
       "--optical-ratio",
       "--gap-body",
-      "--rhythm-gap",
+      "--rhythm-gap-new-line",
     ];
     for (const t of tokens) {
       defaults[t] = readVar(t);
@@ -249,7 +269,7 @@
       "--line-height",
       "--optical-ratio",
       "--gap-body",
-      "--rhythm-gap",
+      "--rhythm-gap-new-line",
     ];
     const css = tokens
       .filter((t) => modified.has(t))
@@ -425,7 +445,7 @@
       "--line-height",
       "--optical-ratio",
       "--gap-body",
-      "--rhythm-gap",
+      "--rhythm-gap-new-line",
     ];
     for (const tok of tokensToClear) {
       document.documentElement.style.removeProperty(tok);
@@ -522,7 +542,7 @@
 
   function onRhythmGapInput(e) {
     rhythmGap = parseFloat(e.target.value);
-    writeVar("--rhythm-gap", `${rhythmGap}rem`);
+    writeVar("--rhythm-gap-new-line", `${rhythmGap}rem`);
   }
 
   // =========================================================================
@@ -568,25 +588,37 @@
 </script>
 
 <!-- ======================================================================
-     TAB / TRIGGER
+     TRIGGER / HANDLER
      ====================================================================== -->
-<button
-  class="lab-tab"
-  title="Design Lab (⇧⌘S)"
-  aria-label="Toggle Design Lab"
+<div
+  class="lab-handler"
+  onmouseenter={openLab}
+  onmouseleave={requestCloseLab}
+  role="button"
+  tabindex="0"
+  aria-label="Open Design Lab"
   onclick={() => (view = view === "dormant" ? "open" : "dormant")}
+  onkeydown={(e) => e.key === "Enter" && (view = "open")}
 >
-  <span class="lab-tab-icon">⚗</span>
+  <div class="lab-handler-bar"></div>
   {#if modCount > 0}
-    <span class="lab-tab-count">{modCount}</span>
+    <span class="lab-handler-count">{modCount}</span>
   {/if}
-</button>
+</div>
 
 <!-- ======================================================================
      SIDE PANEL
      ====================================================================== -->
 {#if view === "open"}
-  <div class="lab-sidebar" role="dialog" aria-label="Design Lab">
+  <div
+    transition:fly={{ x: 320, duration: 500, easing: cubicInOut }}
+    class="lab-sidebar"
+    role="dialog"
+    tabindex="-1"
+    aria-label="Design Lab"
+    onmouseenter={cancelCloseLab}
+    onmouseleave={requestCloseLab}
+  >
     <!-- ═══════════ HEADER ═══════════ -->
     <header class="lab-header">
       <div class="lab-header-title">
@@ -919,10 +951,10 @@
   /* ═══════════ PAGE SHRINK (like DevTools) ═══════════ */
   :global(html.lab-open) {
     margin-right: var(--lab-sidebar-w, 320px);
-    transition: margin-right 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: margin-right 0.2s ease-in-out;
   }
   :global(html:not(.lab-open)) {
-    transition: margin-right 0.2s ease;
+    transition: margin-right 0.2s ease-in-out;
   }
 
   /* ═══════════ DESIGN CONSTANTS ═══════════ */
@@ -954,43 +986,43 @@
     --lab-sidebar-w: 320px;
   }
 
-  /* ═══════════ TAB TRIGGER ═══════════ */
-  .lab-tab {
-    all: unset;
+  /* ═══════════ HANDLER TRIGGER ═══════════ */
+  .lab-handler {
     position: fixed;
     z-index: 9993;
-    bottom: 16px;
-    right: 16px;
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    background: var(--lab-bg);
-    border: var(--lab-border-strong);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    top: 50%;
+    right: 0;
+    transform: translateY(-50%);
+    padding: 32px 8px 32px 12px; /* Bigger hit area */
     cursor: pointer;
     display: flex;
+    flex-direction: row;
     align-items: center;
-    justify-content: center;
-    font-size: 16px;
+    transition: transform 0.2s ease-in-out;
+  }
+  .lab-handler:hover {
+    transform: translateY(-50%) translateX(-2px);
+  }
+  .lab-handler-bar {
+    width: 4px;
+    height: 48px;
+    background: var(--lab-accent);
+    border-radius: 2px 0 0 2px;
+    opacity: 0.35;
     transition:
-      background 0.15s ease,
-      box-shadow 0.15s ease;
+      opacity 0.2s ease-in-out,
+      width 0.2s ease-in-out,
+      height 0.2s ease-in-out;
   }
-  .lab-tab:hover {
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
-    background: var(--lab-surface);
+  .lab-handler:hover .lab-handler-bar {
+    opacity: 1;
+    width: 6px;
+    height: 64px;
   }
-  .lab-tab:active {
-    opacity: 0.8;
-  }
-  .lab-tab-icon {
-    line-height: 1;
-    filter: grayscale(1) brightness(1.5);
-  }
-  .lab-tab-count {
+  .lab-handler-count {
     position: absolute;
-    top: -4px;
-    right: -4px;
+    top: 20px;
+    right: 4px;
     min-width: 16px;
     height: 16px;
     border-radius: 8px;
@@ -1000,6 +1032,7 @@
     text-align: center;
     padding: 0 4px;
     pointer-events: none;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
   }
 
   /* ═══════════ SIDEBAR ═══════════ */
@@ -1016,18 +1049,8 @@
     border-left: var(--lab-border-strong);
     display: flex;
     flex-direction: column;
-    animation: lab-slide-in 0.25s cubic-bezier(0.16, 1, 0.3, 1);
     border-left: var(--lab-border-strong);
     box-shadow: -2px 0 12px rgba(0, 0, 0, 0.15);
-  }
-
-  @keyframes lab-slide-in {
-    from {
-      transform: translateX(100%);
-    }
-    to {
-      transform: translateX(0);
-    }
   }
 
   /* Reset children to Lab font */
@@ -1361,7 +1384,7 @@
     }
   }
   @media print {
-    .lab-tab,
+    .lab-handler,
     .lab-sidebar {
       display: none !important;
     }

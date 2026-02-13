@@ -261,6 +261,46 @@ export function generateOgImageUrl(params) {
   return `${prefix}/api/og.png?${urlParams.toString()}`;
 }
 
+// ─── Slug Derivation ─────────────────────────────────────────────
+
+/**
+ * Derive a URL slug from a markdown file path and frontmatter.
+ *
+ * Priority: frontmatter.permalink → file path relative to content/.
+ * Returns `undefined` for root pages (index), a clean slug string otherwise.
+ *
+ * @param {string} filepath - The file path (e.g. "./content/docs/intro.md")
+ * @param {object} [frontmatter] - Parsed frontmatter object
+ * @returns {string|undefined}
+ *
+ * @example
+ *   deriveSlug("./content/guides/setup.md")        // "guides/setup"
+ *   deriveSlug("./content/index.md")                // undefined (root)
+ *   deriveSlug("./content/about.md", { permalink: "/a-propos" }) // "a-propos"
+ */
+export function deriveSlug(filepath, frontmatter = {}) {
+  let slug = frontmatter.permalink;
+
+  if (!slug) {
+    const relativePath = filepath
+      .replace(/^.*content\//, "")
+      .replace(/\/index\.md$/, "")
+      .replace(/\.md$/, "");
+
+    if (relativePath === "" || relativePath === "index") {
+      slug = undefined;
+    } else {
+      slug = relativePath;
+    }
+  }
+
+  if (slug) {
+    slug = slug.replace(/^\/+|\/+$/g, "");
+  }
+
+  return slug;
+}
+
 // ─── Heading Index ───────────────────────────────────────────────
 
 /**

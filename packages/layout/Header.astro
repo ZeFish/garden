@@ -18,10 +18,13 @@ interface Props {
   class?: string;
 }
 
+const defaultNav =
+  config.nav?.header ?? (Array.isArray(config.nav) ? config.nav : []);
+
 const {
   brand = config.title || "Home",
   brandHref = "/",
-  items = config.nav?.header ?? [],
+  items = defaultNav,
   class: className,
 } = Astro.props;
 
@@ -170,12 +173,6 @@ const siteUrl = Astro.site ? Astro.site.toString() : "";
   });
 </script>
 
-<style is:global>
-  body.no-scroll {
-    overflow: hidden;
-  }
-</style>
-
 <style>
   /* ── Header shell ── */
   .stnd-header {
@@ -185,7 +182,7 @@ const siteUrl = Astro.site ? Astro.site.toString() : "";
     right: 0;
     z-index: 300;
     padding-inline: var(--gap-body);
-    padding-block: var(--gap-body);
+    padding-block: var(--space);
     background: var(--modal-background);
     backdrop-filter: var(--filter-blur);
     border-bottom: var(--border);
@@ -194,7 +191,9 @@ const siteUrl = Astro.site ? Astro.site.toString() : "";
       background 0.5s ease-in-out,
       backdrop-filter 0.5s ease-in-out,
       border-bottom 0.5s ease-in-out,
-      box-shadow 0.5s ease-in-out;
+      box-shadow 0.5s ease-in-out,
+      padding var(--transition);
+    max-width: 100%;
   }
 
   .stnd-header.is-at-top {
@@ -202,6 +201,7 @@ const siteUrl = Astro.site ? Astro.site.toString() : "";
     backdrop-filter: none;
     border-bottom-color: transparent;
     box-shadow: none;
+    padding-block-start: var(--gap-body);
   }
 
   .stnd-header.is-scrolled {

@@ -3,7 +3,7 @@
   import BoringAvatar from "@modules/core/layouts/stones/BoringAvatar.svelte";
   import { visitorStore } from "@modules/core/models/Visitor";
   import { actions } from "astro:actions";
-  import { openLauncher } from "@stnd/launcher/launcher";
+  import { openLauncher } from "@stnd/ui/launcher";
   import Author from "@modules/core/models/Author";
   import { navigate } from "astro:transitions/client";
 

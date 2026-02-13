@@ -267,7 +267,7 @@ const headExtraHtml = Array.isArray(headExtensions)
   href={`${faviconBase}/apple-touch-icon.png`}
 />
 <meta name="apple-mobile-web-app-title" content={siteTitle || title || ""} />
-<link rel="manifest" href={`${faviconBase}/site.webmanifest`} />
+<link rel="manifest" href="/site.webmanifest" />
 
 <!-- Mobile -->
 <meta
@@ -280,6 +280,7 @@ const headExtraHtml = Array.isArray(headExtensions)
   content={resolvedThemeColor.dark}
   media="(prefers-color-scheme: dark)"
 />
+<meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta
   name="apple-mobile-web-app-status-bar-style"

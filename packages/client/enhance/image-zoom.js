@@ -188,14 +188,23 @@ export class ImageZoom {
     window.removeEventListener("scroll", this._onClose);
 
     this.overlay.classList.remove("is-visible");
+    this.overlay.style.pointerEvents = "none"; // Stop blocking clicks immediately
+
+    // Safety: Ensure it gets removed even if transitionend doesn't fire
+    const cleanup = () => {
+      if (this.overlay) {
+        this.overlay.remove();
+        this.overlay = null;
+      }
+    };
+
+    const timer = setTimeout(cleanup, 600); // Slightly longer than 0.5s transition
 
     this.overlay.addEventListener(
       "transitionend",
       () => {
-        if (this.overlay) {
-          this.overlay.remove();
-          this.overlay = null;
-        }
+        clearTimeout(timer);
+        cleanup();
       },
       { once: true },
     );

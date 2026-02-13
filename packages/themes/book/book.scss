@@ -36,8 +36,6 @@
   --font-size-mobile: 1.2em;
   --mobile-optical-ratio: 1.414;
   --mobile-line-height: 1.8;
-  --gap-body-mobile: 1rlh;
-  --gap-mobile: 1rlh;
   /* Space between standard block like paragraph */
   --gap-mobile-block: 1rlh;
 
@@ -148,14 +146,6 @@
   .prose {
     margin-left: 10vw;
     transition: margin-left var(--transition);
-  }
-
-  header {
-    display: block;
-
-    nav {
-      margin-block-start: var(--space-d2);
-    }
   }
 
   .prose {

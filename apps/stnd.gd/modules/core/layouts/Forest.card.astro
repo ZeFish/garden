@@ -43,12 +43,12 @@ const noteList = notes || (note ? [note] : []);
       const authorName = isAnonymous ? "" : raw.username || "";
 
       return (
-        <article class="note-card">
+        <article class="note-card no-underline">
           <h3 class="note-title">
             <a href={noteUrl}>{title}</a>
           </h3>
           {!hideMeta && (
-            <div class="note-meta muted smaller">
+            <div class="note-meta muted text-xs">
               {authorName && (
                 <a href={`/@${authorName}`} class="note-author">
                   {authorName}
@@ -93,7 +93,7 @@ const noteList = notes || (note ? [note] : []);
     background: transparent;
     border-radius: var(--radius);
     margin-block: 0;
-    padding: var(--space-2);
+    padding: var(--space);
     transition: all var(--transition);
     border: var(--stroke-width) solid transparent;
     box-shadow: var(--shadow-none);

@@ -3,10 +3,7 @@ export default {
   name: "Theme: Botanist",
   description: "Registers the Botanist theme.",
   styles: ["./botanist.scss"],
-  dependencies: [
-    "@stnd/fonts/font-tc-jimmy-serif-pro",
-    "@stnd/fonts/font-brixton-tc",
-  ],
+  dependencies: ["@stnd/fonts/tc-jimmy-serif-pro", "@stnd/fonts/brixton-tc"],
   hooks: {
     "app:theme:register": "./register.js",
   },

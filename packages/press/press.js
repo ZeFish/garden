@@ -36,6 +36,7 @@ export {
   extractCssVariables,
   generateOgImageUrl,
   shouldShowIndex,
+  deriveSlug,
 } from "./helpers.js";
 
 import {
@@ -44,6 +45,7 @@ import {
   createPreview,
   getReadingTime,
   applyFrontmatterEnrichment,
+  deriveSlug,
 } from "./helpers.js";
 
 const log = Log({ scope: "Press" });
@@ -249,6 +251,7 @@ const DEFAULT_OPTIONS = {
   checkSyntax: true,
   folios: null, // Folio press folios (from index.folio.js). Pass explicitly.
   frontmatter: null, // Pre-parsed frontmatter. Skips re-parsing from content.
+  filepath: null, // Source file path. Enables lazy slug derivation via press.slug.
 };
 
 function escapeHtml(str) {
@@ -349,6 +352,8 @@ export class Press {
     this._css = null;
     this._frontmatter = options.frontmatter || null;
     this._title = null;
+    this._slug = null; // null = not computed, undefined = root page
+    this._slugComputed = false;
     this._readingTime = null;
     this._wordCount = null;
     this._head = "";
@@ -362,6 +367,14 @@ export class Press {
       this._frontmatter = frontmatter;
     }
     return this._frontmatter;
+  }
+
+  get slug() {
+    if (!this._slugComputed) {
+      this._slug = deriveSlug(this.options.filepath, this.frontmatter);
+      this._slugComputed = true;
+    }
+    return this._slug;
   }
 
   get title() {
@@ -541,6 +554,50 @@ export class Press {
   }
 
   // ─── Static Utilities ────────────────────────────────────────
+
+  /**
+   * Create Press instances from an import.meta.glob result.
+   *
+   * Expects the glob to use `{ query: "?raw", import: "default", eager: true }`
+   * so that each entry is a raw markdown string keyed by file path.
+   *
+   * @param {Record<string, string>} globResult - The import.meta.glob result
+   * @param {object} [options] - Shared options forwarded to each Press instance
+   * @returns {Press[]} Array of Press instances with filepath set
+   *
+   * @example
+   *   const glob = import.meta.glob("./content/**\/*.md", {
+   *     query: "?raw", import: "default", eager: true,
+   *   });
+   *   const pages = Press.fromGlob(glob);
+   *   // pages[0].slug, pages[0].title, pages[0].frontmatter — all available
+   */
+  static fromGlob(globResult, options = {}) {
+    return Object.entries(globResult).map(([filepath, entry]) => {
+      let raw;
+
+      if (typeof entry === "string") {
+        // import.meta.glob with { query: "?raw", import: "default" }
+        raw = entry;
+      } else if (entry && typeof entry === "object") {
+        // Module object (e.g. Astro's .md import without ?raw)
+        if (typeof entry.rawContent === "function") {
+          raw = entry.rawContent();
+        } else if (typeof entry.default === "string") {
+          raw = entry.default;
+        }
+      }
+
+      if (typeof raw !== "string") {
+        throw new Error(
+          `Press.fromGlob: could not extract content from "${filepath}". ` +
+            `Use { query: "?raw", import: "default", eager: true } in your glob.`,
+        );
+      }
+
+      return new Press(raw, { ...options, filepath });
+    });
+  }
 
   static extractTitle = extractTitleFromContent;
   static getReadingTime = getReadingTime;

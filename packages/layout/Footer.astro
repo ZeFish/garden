@@ -26,61 +26,62 @@ interface Props {
 
 const { title = config.title || "Home", class: className } = Astro.props;
 
-const footerNav = config.nav?.footer ?? [];
+const footerNav =
+  config.nav?.footer ??
+  config.nav?.header ??
+  (Array.isArray(config.nav) ? config.nav : []);
 const year = new Date().getFullYear();
 ---
 
-<footer class:list={["stnd-footer mt-4 pt-4 prose", className]}>
-  <div class="grid-8 sm:grid-1 gap-1">
-    <!-- Brand & Info Section -->
-    <div class="col-3 sm:col-1">
+<footer class:list={["stnd-footer mt-8", className]}>
+  <div class="grid-8 sm:grid-1 feature relaxed items-baseline">
+    <!-- Column 1: Brand & Info (Always Visible) -->
+    <div class="col-2 sm:col-1">
       <div class="footer-brand-section">
         <h3 class="footer-title mb-2">
           <a href="/" class="no-underline">{title}</a>
         </h3>
 
         <div class="footer-info text-xs">
-          <slot name="description">
-            {config.description && <p class="mb-4">{config.description}</p>}
-          </slot>
+          {
+            config.description && (
+              <p class="text-2xs mb">{config.description}</p>
+            )
+          }
 
-          <slot name="copyright">
-            <p>&copy; {year} {title}. Tous droits réservés.</p>
-          </slot>
+          <p class="text-2xs">&copy; {year} {title}.</p>
         </div>
       </div>
     </div>
 
-    <!-- Links Section -->
-    <div class="col-5 sm:col-1 grid-3 sm:grid-1">
-      <slot>
-        {/* If no slots provided, try to render footerNav if it exists */}
-        {
-          footerNav.length > 0 && (
-            <div class="footer-nav-default">
-              <h3>Navigation</h3>
-              <ul class="no-bullet">
-                {footerNav.map((item: any) => (
-                  <li>
-                    <a href={item.url}>{item.title}</a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )
-        }
-      </slot>
-    </div>
+    <!-- Column 2: Navigation -->
+    {
+      footerNav.length > 0 && (
+        <div class="col-1">
+          <h4>Navigation</h4>
+          <ul class="no-bullet">
+            {footerNav.map((item: any) => (
+              <li>
+                <a href={item.url}>{item.title}</a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )
+    }
+
+    <!-- Column 3, 4, etc. -->
+    <slot />
   </div>
 
   {/* Bottom Bar (Optional) */}
   {
     (Astro.slots.has("bottom-left") || Astro.slots.has("bottom-right")) && (
-      <div class="footer-bottom mt-16 pt-8 flex justify-between items-center sm:flex-col sm:items-start gap-4 text-xs opacity-50">
+      <div class="footer-bottom  mt-4 flex-far justify-between items-center no-underline sm:flex-col sm:items-start text-2xs">
         <div class="footer-bottom-left">
           <slot name="bottom-left" />
         </div>
-        <div class="footer-bottom-right flex gap-6">
+        <div class="footer-bottom-right flex">
           <slot name="bottom-right" />
         </div>
       </div>
@@ -92,16 +93,49 @@ const year = new Date().getFullYear();
   .stnd-footer {
     font-family: var(--font-interface);
     color: var(--color-subtle);
+    border-top: var(--border);
+    padding-block-start: var(--gap-footer) !important;
     h1,
     h2,
     h3,
     h4,
     h5,
     h6 {
+      font-size: var(--size-base);
+      font-family: var(--font-interface);
       margin-block-end: var(--space-half) !important;
+      font-weight: var(--font-weight-header);
+      margin-top: 0 !important;
+    }
+    h4 {
+      color: var(--color-subtle);
+      font-size: var(--size-sm);
     }
     li {
       margin-block-end: var(--leading) !important;
+    }
+
+    /* Styling for link lists inside footer */
+    ul {
+      list-style: none;
+      padding: 0;
+      margin: 0 !important;
+    }
+
+    ul li {
+      font-size: var(--size-xs);
+      margin-bottom: var(--space-2);
+      padding-inline-start: 0;
+      margin-top: 0 !important;
+    }
+
+    ul li a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    ul li::before {
+      display: none;
     }
   }
 
@@ -121,34 +155,5 @@ const year = new Date().getFullYear();
   .stnd-footer a:hover {
     color: var(--color-accent, var(--color-foreground));
     opacity: 1;
-  }
-
-  /* Styling for headings inside footer columns (h4) */
-  :global(.stnd-footer h4) {
-    font-size: var(--size-xs);
-    font-weight: var(--font-weight-header);
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-    color: var(--color-foreground);
-    margin-bottom: var(--space-4) !important;
-    margin-top: 0 !important;
-  }
-
-  /* Styling for link lists inside footer */
-  :global(.stnd-footer ul) {
-    list-style: none;
-    padding: 0;
-    margin: 0 !important;
-  }
-
-  :global(.stnd-footer ul li) {
-    font-size: var(--size-xs);
-    margin-bottom: var(--space-2);
-    padding-inline-start: 0;
-    margin-top: 0 !important;
-  }
-
-  :global(.stnd-footer ul li::before) {
-    display: none;
   }
 </style>

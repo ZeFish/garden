@@ -15,6 +15,7 @@ import {
   generateModulesModule,
   generateModulesMetadataModule,
   generateStylesModule,
+  generateScriptsModule,
   generateComponentsModule,
   generateMiddlewareModule,
   generateActionsModule,
@@ -111,6 +112,8 @@ export default function standard(options = {}) {
           "@stnd/modules/manifest",
           "@stnd/modules/sitemap",
           "@stnd/fonts/inter",
+          "@stnd/fonts/source-serif-4",
+          "@stnd/fonts/ibm-plex-mono",
         ];
 
         const baseOptions = {
@@ -136,12 +139,27 @@ export default function standard(options = {}) {
         finalConfig.moduleLoad = [...goldModules, ...userModules];
         globalThis.__STANDARD_CONFIG__ = finalConfig;
 
+        // Keep user-level config separate so it can override module contributions
+        const userConfig = { ...restOptions };
+
         const { modules, loadedPaths } = await loadModules({
           config,
           finalConfig,
           injectRoute,
           injectScript,
         });
+
+        // Merge module config contributions (in load order), then user config on top.
+        // deepMerge concatenates arrays (e.g. nav items) and recurses objects.
+        if (modules.config.length > 0) {
+          const moduleConfigs = modules.config.map((c) => c.value);
+          const merged = deepMerge(finalConfig, ...moduleConfigs, userConfig);
+          Object.assign(finalConfig, merged);
+          globalThis.__STANDARD_CONFIG__ = finalConfig;
+          log.debug(
+            `Config: merged contributions from ${modules.config.length} module(s)`,
+          );
+        }
 
         // Watch System: Trigger reload when manifest modify
         loadedPaths.forEach((p) => {
@@ -245,8 +263,14 @@ export default function standard(options = {}) {
         const virtualModuleStnd = {
           name: "vite-module-stnd",
           resolveId(id) {
-            if (id.startsWith("virtual:stnd/"))
-              return "\0" + id.replace("virtual:", "virtual-");
+            if (!id.startsWith("virtual:stnd/")) return;
+            // virtual:stnd/scripts is imported from a <script> tag in Base.astro,
+            // so the browser fetches the URL directly in dev mode.  The \0 prefix
+            // gets encoded as __x00__ in the URL and the dev server doesn't decode
+            // it back → 404.  All other virtual modules are imported from the
+            // frontmatter (SSR/Vite context) where \0 works fine.
+            if (id === "virtual:stnd/scripts") return "virtual-stnd/scripts";
+            return "\0" + id.replace("virtual:", "virtual-");
           },
           load(id) {
             const appHooks = modules.hooks.filter(
@@ -268,6 +292,8 @@ export default function standard(options = {}) {
               return generateHooksModule(appHooks);
             if (id === "\0virtual-stnd/styles")
               return generateStylesModule(modules.styles);
+            if (id === "virtual-stnd/scripts")
+              return generateScriptsModule(modules.scripts);
             if (id === "\0virtual-stnd/content")
               return generateContentModule(modules.content);
           },
@@ -306,6 +332,21 @@ export default function standard(options = {}) {
         });
 
         // 6. Asset Injection (Virtual Style Module + Individual Scripts)
+        // Collect external CDN script URLs into finalConfig so the virtual
+        // config module exposes them.  Base.astro renders them as <script>
+        // tags directly in <head>, which is the only reliable path in
+        // Astro 6 beta + Cloudflare adapter dev mode (where the injectScript
+        // API's pipeline is bypassed entirely by the NonRunnablePipeline).
+        const externalScripts = [
+          ...new Set(
+            (modules.scripts || []).filter((s) => /^https?:\/\//.test(s)),
+          ),
+        ];
+        if (externalScripts.length > 0) {
+          finalConfig._externalScripts = externalScripts;
+          globalThis.__STANDARD_CONFIG__ = finalConfig;
+        }
+
         log.debug(
           `Assets: ${modules.styles.length} styles, ${modules.scripts.length} scripts, ${modules.head.length} head tags`,
         );
@@ -318,8 +359,21 @@ export default function standard(options = {}) {
         // Ensure Standard Lab client is always available so the dev toolbar Lab button works
         injectScript("page", 'import "@stnd/client/standard.lab.js";');
 
-        [...new Set(modules.scripts)].forEach((s) => {
-          injectScript("page", `import ${JSON.stringify(s)};`);
+        const allScripts = [...new Set(modules.scripts)];
+        allScripts.forEach((s) => {
+          if (/^https?:\/\//.test(s)) {
+            // External CDN scripts can't go through Vite's bundler (import).
+            // Inject via `head-inline` — unlike the `page` stage, `head-inline`
+            // is NOT gated by Astro's `isPage()` check, so it renders for ALL
+            // routes including injected ones in dev mode (where `isPage()` can
+            // return false due to path-normalization mismatches).
+            injectScript(
+              "head-inline",
+              `{const _s=document.createElement("script");_s.src=${JSON.stringify(s)};document.head.appendChild(_s);}`,
+            );
+          } else {
+            injectScript("page", `import ${JSON.stringify(s)};`);
+          }
         });
 
         modules.head.forEach((h) => {

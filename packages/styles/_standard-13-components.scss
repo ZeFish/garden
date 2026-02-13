@@ -27,6 +27,7 @@
   0% {
     transform: rotate(0deg);
   }
+
   100% {
     transform: rotate(360deg);
   }
@@ -88,6 +89,7 @@ a.btn {
       0 0 0 1px var(--color-border),
       inset 0 1px 2px var(--color-shadow);
   }
+
   /* Loop through the list to create .badge-outline, .badge-ghost, etc. */
   @each $type in $types {
     &.#{$type} {
@@ -104,6 +106,7 @@ a.btn.smaller {
   padding: var(--space-d5) var(--space-d3);
   font-size: var(--size-sm);
 }
+
 a.btn:visited,
 a.btn {
   --stroke-width: 1px;
@@ -125,12 +128,11 @@ a.btn:focus-visible {
 button.destructive,
 a.btn-destructive {
   background-color: var(--color-surface);
-  border-color: color-mix(
-    in oklch,
-    var(--color-error) 10%,
-    var(--color-border)
-  );
+  border-color: color-mix(in oklch,
+      var(--color-error) 10%,
+      var(--color-border));
   color: var(--color-error);
+
   &:hover {
     background: var(--color-error);
     color: var(--color-on-accent);
@@ -148,6 +150,7 @@ button.secondary,
 a.btn.secondary {
   background: var(--color-surface);
   color: var(--color-foreground);
+
   &:hover {
     background: color-mix(in oklch, currentColor 5%, var(--color-surface));
   }
@@ -157,6 +160,7 @@ button.link,
 a.btn.link {
   background: var(--color-surface);
   color: var(--color-link);
+
   &:hover {
     background: color-mix(in oklch, currentColor 10%, var(--color-surface));
   }
@@ -166,29 +170,34 @@ button.outline,
 a.btn.outline {
   background: transparent;
   color: var(--color-subtle);
+
   &:hover {
     color: var(--color-foreground);
     background-color: var(--color-surface);
   }
 }
+
 button.outline:hover,
 a.btn.outline:hover {
   background: color-mix(in oklch, currentColor 5%, var(--color-surface));
 }
+
 button.icon,
 a.btn.icon {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: var(--space-d5) var(--space-d8);
+  padding: var(--trim);
   margin: 0;
 }
+
 button.ghost,
 a.btn.ghost {
   background: none;
   border: none;
   box-shadow: none;
   color: var(--color-muted);
+
   &:hover {
     color: var(--color-foreground);
     background: var(--color-background-hover);
@@ -258,33 +267,37 @@ a.btn.ghost {
 a.badge:hover,
 .badge a:hover {
   color: var(--color-on-accent);
-  background: color-mix(
-    in oklch,
-    var(--color-accent) 70%,
-    var(--color-surface)
-  );
+  background: color-mix(in oklch,
+      var(--color-accent) 70%,
+      var(--color-surface));
 }
+
 .badge.secondary,
 a.badge.secondary {
   background-color: var(--color-surface);
   color: var(--color-foreground);
+
   svg {
     max-height: var(--size-xs);
     margin-inline: calc(var(--space-d3) * -2);
   }
 }
+
 a.badge.secondary:hover,
 .badge.secondary a:hover {
   color: var(--color-accent);
   background: color-mix(in oklch, currentColor 5%, var(--color-surface));
 }
+
 .badge.outline {
   background-color: transparent;
   color: var(--color-muted);
+
   svg {
     max-height: var(--size-xs);
     margin-inline: calc(var(--space-d3) * -2);
   }
+
   &:hover,
   a:hover {
     color: var(--color-foreground);
@@ -296,10 +309,12 @@ a.badge.secondary:hover,
   background-color: transparent;
   border-color: transparent;
   color: var(--color-muted);
+
   svg {
     max-height: var(--size-xs);
     margin-inline: calc(var(--space-d3) * -2);
   }
+
   &:hover {
     color: var(--color-foreground);
     background: var(--color-surface);
@@ -308,16 +323,16 @@ a.badge.secondary:hover,
 
 .badge.destructive {
   background-color: var(--color-surface);
-  border-color: color-mix(
-    in oklch,
-    var(--color-error) 10%,
-    var(--color-border)
-  );
+  border-color: color-mix(in oklch,
+      var(--color-error) 10%,
+      var(--color-border));
   color: var(--color-error);
+
   svg {
     max-height: var(--size-xs);
     margin-inline: calc(var(--space-d3) * -2);
   }
+
   &:hover,
   a:hover {
     background-color: var(--color-error);
@@ -451,11 +466,25 @@ a.badge.secondary:hover,
 
   padding: var(--space);
   overflow: hidden;
+
+  h3 {
+    font-size: var(--scale-2);
+  }
+
+  h2 {
+    font-size: var(--scale-3);
+  }
+
+  h1 {
+    font-size: var(--scale-4);
+  }
 }
-.card > * + * {
+
+.card>*+* {
   padding-block-start: var(--space);
 }
-.card > header:first-child {
+
+.card>header:first-child {
   padding: var(--space);
   margin: calc(var(--space) * -1);
 
@@ -472,12 +501,14 @@ a.badge.secondary:hover,
     font-size: var(--size-sm);
   }
 }
-.card.icon > header:first-child {
+
+.card.icon>header:first-child {
   display: flex;
   align-items: center;
   justify-content: space-between;
 }
-.card > footer:last-child {
+
+.card>footer:last-child {
   margin-top: var(--space-d2);
 }
 
@@ -521,27 +552,24 @@ card.inset {
   padding-top: 0;
   --color-callout: var(--color-surface);
   --color-border: oklch(from var(--color-callout) l c h / 0.15);
-  background: color-mix(
-    in oklch,
-    var(--color-callout) 5%,
-    var(--color-surface)
-  );
+  background: color-mix(in oklch,
+      var(--color-callout) 5%,
+      var(--color-surface));
   font-size: var(--size-sm);
 
   .callout-title,
-  > summary {
+  >summary {
     position: relative;
-    color: color-mix(
-      in oklch,
-      var(--color-callout) 50%,
-      var(--color-foreground)
-    );
+    color: color-mix(in oklch,
+        var(--color-callout) 50%,
+        var(--color-foreground));
     display: flex;
     font-weight: var(--font-weight-bold, bold);
 
     user-select: none;
     padding: var(--space-d2);
     margin: 0 !important;
+
     .callout-title-inner {
       margin: 0;
     }
@@ -549,11 +577,9 @@ card.inset {
 
   .callout-content {
     color: var(--color-foreground);
-    background: color-mix(
-      in oklch,
-      var(--color-callout) 0.5%,
-      color-mix(in oklch, var(--color-surface) 25%, var(--color-background))
-    );
+    background: color-mix(in oklch,
+        var(--color-callout) 0.5%,
+        color-mix(in oklch, var(--color-surface) 25%, var(--color-background)));
     line-height: var(--line-height-compact);
     box-shadow: inset var(--shadow);
     border-radius: var(--radius);
@@ -581,7 +607,7 @@ card.inset {
       margin: var(--space-d2) 0;
     }
 
-    > .callout {
+    >.callout {
       margin: calc(var(--space) * -1);
 
       .callout-content {
@@ -615,7 +641,7 @@ card.inset {
 }
 
 // Details/Summary specific callout styles
-details > summary {
+details>summary {
   list-style: none;
   /* removes marker in Firefox */
 }
@@ -640,7 +666,7 @@ details .callout-title-inner {
 }
 
 // Caption Callout (after an image)
-p:has(img) + .callout[data-callout="caption" i] {
+p:has(img)+.callout[data-callout="caption" i] {
   padding: 0;
   background: none;
   border: none;
@@ -678,14 +704,13 @@ p:has(img) + .callout[data-callout="caption" i] {
   font-family: var(--font-interface);
   --color-alert: var(--color-accent);
   padding: var(--space-d2);
-  color: color-mix(
-    in oklch,
-    var(--color-alert) 10%,
-    var(--color-foreground)
-  ) !important;
-  background: color-mix(in oklch, var(--color-alert) 10%, var(--color-surface));
-  border-left: var(--stroke-width) solid
-    oklch(from var(--color-alert) l c h / 0.5);
+  color: color-mix(in oklch,
+      var(--color-alert) 25%,
+      var(--color-foreground)) !important;
+  /* Alpha overlay works consistently on both light and dark backgrounds:
+     light bg → pale tint, dark bg → visible colored tint */
+  background: oklch(from var(--color-alert) l c h / 0.1);
+  border-left: var(--stroke-width) solid oklch(from var(--color-alert) l c h / 0.5);
 }
 
 // Callout Color Variants
@@ -813,11 +838,9 @@ a.skip-link {
 
   /* Hover state (if user moves mouse while focused) */
   &:hover {
-    background: color-mix(
-      in srgb,
-      var(--color-accent) 90%,
-      var(--color-background)
-    );
+    background: color-mix(in srgb,
+        var(--color-accent) 90%,
+        var(--color-background));
     color: var(--color-background);
   }
 
@@ -861,21 +884,17 @@ a.skip-link {
 
   &::before {
     left: 0;
-    background: linear-gradient(
-      to right,
-      var(--color-background) 25%,
-      transparent 100%
-    );
+    background: linear-gradient(to right,
+        var(--color-background) 25%,
+        transparent 100%);
   }
 
   /* Define the Right Shadow (initially visible) */
   &::after {
     right: 0;
-    background: linear-gradient(
-      to left,
-      var(--color-background) 25%,
-      transparent 100%
-    );
+    background: linear-gradient(to left,
+        var(--color-background) 25%,
+        transparent 100%);
   }
 
   /* When this class is added, the left shadow fades in. */
@@ -888,7 +907,7 @@ a.skip-link {
     opacity: 1;
   }
 
-  & > * {
+  &>* {
     margin-block-end: 0;
     /* Remove table's own margin */
     min-width: 100%;

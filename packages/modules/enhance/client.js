@@ -15,10 +15,12 @@
 
 import { initEnhancements, refreshEnhancements } from "@stnd/client/enhance";
 
-// Initial page load — enhance everything on the page
-initEnhancements();
+if (typeof window !== "undefined") {
+  // Initial page load — enhance everything on the page
+  initEnhancements();
 
-// After View Transition navigation — enhance new content
-document.addEventListener("astro:after-swap", () => {
-  refreshEnhancements();
-});
+  // After View Transition navigation — enhance new content
+  document.addEventListener("astro:after-swap", () => {
+    refreshEnhancements();
+  });
+}

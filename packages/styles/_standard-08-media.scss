@@ -52,8 +52,9 @@ figcaption {
  * these base styles inside a `.rhythm` or `<html>` context.
  */
 :where(html:not(.no-rhythm), .rhythm) {
+
   /* Basic image reset */
-  * + img,
+  *+img,
   img,
   img:first-child,
   img:last-child {
@@ -62,10 +63,9 @@ figcaption {
     block-size: auto;
   }
 
-  /* Default styles for a zoomable image */
-  img {
+  /* Default styles for a zoomable image reset */
+  img:not([data-no-zoom]) {
     max-width: 100%;
-    cursor: zoom-in;
   }
 
   /* Your cosmetic classes for adding/removing borders are preserved */
@@ -73,6 +73,7 @@ figcaption {
     border-radius: var(--radius);
     border: var(--border);
   }
+
   img.nofx {
     border-radius: unset;
     border: unset;
@@ -134,12 +135,14 @@ html.image-zoomed-active {
   justify-content: center;
   padding: var(--space);
   opacity: 0;
-  cursor: zoom-out;
+  cursor: zoom-out !important;
+  transition: all var(--transition);
 }
 
 /* The class added by JS to fade the overlay in */
 .image-zoom-overlay.is-visible {
   opacity: 1;
+  backdrop-filter: var(--filter-blur);
 }
 
 /* The image element inside the JS overlay */
@@ -149,5 +152,10 @@ html.image-zoomed-active {
   max-height: 100%;
   object-fit: contain;
   user-select: none;
-  cursor: default; /* The overlay already has the zoom-out cursor */
+  cursor: zoom-out !important;
+}
+
+/* Global zoomable image cursor */
+img:not([data-no-zoom]) {
+  cursor: zoom-in !important;
 }

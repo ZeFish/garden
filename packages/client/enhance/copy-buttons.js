@@ -42,7 +42,7 @@ function enhancePre(pre) {
   if (pre.querySelector(".copy-button")) return;
 
   const btn = document.createElement("button");
-  btn.className = "copy-button";
+  btn.className = "copy-button icon outline";
   btn.innerHTML = ICON_COPY;
   btn.setAttribute("aria-label", "Copy code to clipboard");
 
@@ -69,7 +69,13 @@ function enhancePre(pre) {
     }
   });
 
-  pre.append(btn);
+  // Wrap pre in a container to allow absolute positioning of the button
+  // that doesn't scroll with the code content.
+  const wrapper = document.createElement("div");
+  wrapper.className = "stnd-code-block";
+  pre.parentNode.insertBefore(wrapper, pre);
+  wrapper.appendChild(pre);
+  wrapper.appendChild(btn);
 }
 
 /**

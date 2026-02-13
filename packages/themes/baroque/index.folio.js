@@ -4,10 +4,10 @@ export default {
   description: "Registers the Baroque theme.",
   styles: ["./baroque.scss"],
   dependencies: [
-    "@stnd/fonts/font-tc-jimmy-serif-pro",
-    "@stnd/fonts/font-brixton-tc",
-    "@stnd/fonts/font-monolisa",
-    "@stnd/fonts/font-fraunces",
+    "@stnd/fonts/tc-jimmy-serif-pro",
+    "@stnd/fonts/brixton-tc",
+    "@stnd/fonts/monolisa",
+    "@stnd/fonts/fraunces",
   ],
   hooks: {
     "app:theme:register": "./register.js",

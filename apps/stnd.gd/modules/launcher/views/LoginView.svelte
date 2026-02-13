@@ -1,6 +1,5 @@
 <script>
   import { visitorStore } from "@modules/core/models/Visitor";
-  import { palette } from "@stnd/launcher/launcher";
 
   // Props
   let { close, back } = $props();

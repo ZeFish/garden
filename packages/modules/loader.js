@@ -44,7 +44,7 @@ export async function loadModules({
   injectRoute,
   injectScript,
 }) {
-  const log = Log({ scope: "Loader" });
+  const log = Log({ scope: "Modules" });
   const appRoot = fileURLToPath(config.root);
   log.success("Initializing module engine...");
 
@@ -216,6 +216,7 @@ export async function loadModules({
   // 3. Process
   const modules = {
     runtime: [],
+    config: [],
     aliases: {},
     components: {},
     middleware: [],
@@ -235,11 +236,17 @@ export async function loadModules({
 
     if (def.status === "disabled") continue;
 
-    log.success(`✓ [${def.name}]`);
+    log.success(`[${def.name}]`);
+
+    if (def.config) {
+      modules.config.push({ moduleId: def.id, value: def.config });
+    }
 
     if (def.routes) {
       def.routes.forEach((route) => {
-        const entrypoint = path.resolve(moduleDir, route.entrypoint);
+        const entrypoint = pathToFileURL(
+          path.resolve(moduleDir, route.entrypoint),
+        ).href;
         injectRoute({ pattern: route.path, entrypoint });
       });
     }
@@ -255,10 +262,16 @@ export async function loadModules({
 
     if (def.scripts) {
       def.scripts.forEach((script) => {
-        const pathRef = script.startsWith("@")
-          ? script
-          : path.resolve(moduleDir, script);
-        modules.scripts.push(pathRef);
+        if (/^https?:\/\//.test(script)) {
+          // External URLs are kept as-is — no path.resolve, no aliasing.
+          // standard.js handles them with createElement instead of import.
+          modules.scripts.push(script);
+        } else {
+          const pathRef = script.startsWith("@")
+            ? script
+            : path.resolve(moduleDir, script);
+          modules.scripts.push(pathRef);
+        }
       });
     }
 
