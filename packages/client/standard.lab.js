@@ -41,6 +41,7 @@
         "--base-gap": { min: 0, max: 3, step: 0.05, unit: "rem" },
         "--base-block-gap": { min: 0, max: 3, step: 0.05, unit: "rem" },
         "--body-padding": { min: 0, max: 5, step: 0.25, unit: "rem" },
+        "--gap-body": { min: 0, max: 4, step: 0.25, unit: "rem" },
         "--gap": { min: 0, max: 3, step: 0.05, unit: "rem" },
         "--grid-gap": { min: 0, max: 3, step: 0.05, unit: "rem" },
       };
@@ -292,8 +293,7 @@
         `--color-${scheme}-green`,
         `--color-${scheme}-cyan`,
         `--color-${scheme}-blue`,
-        `--color-${scheme}-purple`,
-        `--color-${scheme}-pink`,
+        `--color-${scheme}-magenta`,
       ];
     }
 
@@ -470,6 +470,16 @@
       }
     }
 
+    /** Read current seed / token value, resolving computed style */
+    _seedValue(token) {
+      return (
+        document.documentElement.style.getPropertyValue(token).trim() ||
+        getComputedStyle(document.documentElement)
+          .getPropertyValue(token)
+          .trim()
+      );
+    }
+
     createQuickPanel() {
       if (this.panel) this.panel.remove();
       this.panel = document.createElement("div");
@@ -477,17 +487,90 @@
       this.panel.className = "standard-lab-panel standard-lab-panel-quick";
       this.panel.style.bottom = `calc(${this.position.bottom}px + var(--space-2))`;
       this.panel.style.right = `${this.position.right}px`;
+
       const debugActive =
         document.documentElement.classList.contains("stnd-debug");
       const modifiedCount = this.modifiedTokens.size;
+
+      // Current seed colors
+      const lightBg = this._seedValue("--color-light-background");
+      const lightFg = this._seedValue("--color-light-foreground");
+      const lightBgHex = this.extractHexColor(lightBg);
+      const lightFgHex = this.extractHexColor(lightFg);
+
+      // Current fonts
+      const fontText = this._seedValue("--font-text");
+      const fontHeader = this._seedValue("--font-header");
+
+      // Current ratio & padding
+      const ratio = this._seedValue("--optical-ratio");
+      const ratioNum = this.extractNumericValue(ratio) || 1.414;
+      const gapBody = this._seedValue("--gap-body");
+      const gapNum = this.extractNumericValue(gapBody) || 1;
+
       this.panel.innerHTML = `
       <header class="standard-lab-panel-header">
-          <div style="display:inline-block;">
-            <h2 style="color: var(--color-dark-foreground);display:inline-block;">Inspector v${this.version}</h2>
-            <div style="display:inline-block;" class="standard-lab-viewport-info">${window.innerWidth}px</div>
-          </div>
-          <button class="standard-lab-btn-icon" data-action="close" title="Close (Esc)">×</button>
-        </header>
+        <div style="display:inline-flex;align-items:center;gap:6px;">
+          <h2 style="color:var(--color-dark-foreground);display:inline-block;">Lab v${this.version}</h2>
+          <div class="standard-lab-viewport-info" style="display:inline-block;">${window.innerWidth}px</div>
+        </div>
+        <button class="standard-lab-btn-icon" data-action="close" title="Close (Esc)">×</button>
+      </header>
+
+      <!-- Theme -->
+      <section class="standard-lab-section">
+        <label class="standard-lab-label">Theme</label>
+        <select class="standard-lab-select" data-action="theme">
+          ${this.getThemeOptions()}
+        </select>
+      </section>
+
+      <!-- Seed Colors -->
+      <section class="standard-lab-section">
+        <label class="standard-lab-label">Colors</label>
+        <div class="standard-lab-seed-row">
+          <input type="color" class="standard-lab-color-swatch" data-seed="--color-light-background" value="${lightBgHex}" title="Light background">
+          <input type="text" class="standard-lab-seed-input" data-seed="--color-light-background" value="${lightBg}" spellcheck="false" placeholder="background">
+          <span class="standard-lab-seed-tag">bg</span>
+        </div>
+        <div class="standard-lab-seed-row">
+          <input type="color" class="standard-lab-color-swatch" data-seed="--color-light-foreground" value="${lightFgHex}" title="Light foreground">
+          <input type="text" class="standard-lab-seed-input" data-seed="--color-light-foreground" value="${lightFg}" spellcheck="false" placeholder="foreground">
+          <span class="standard-lab-seed-tag">fg</span>
+        </div>
+      </section>
+
+      <!-- Typography -->
+      <section class="standard-lab-section">
+        <label class="standard-lab-label">Typography</label>
+        <div class="standard-lab-font-row">
+          <span class="standard-lab-font-tag">Body</span>
+          <input type="text" class="standard-lab-seed-input" data-seed="--font-text" value="${fontText}" spellcheck="false" placeholder="Font family">
+        </div>
+        <div class="standard-lab-font-row">
+          <span class="standard-lab-font-tag">Head</span>
+          <input type="text" class="standard-lab-seed-input" data-seed="--font-header" value="${fontHeader}" spellcheck="false" placeholder="Font family">
+        </div>
+      </section>
+
+      <!-- Scale -->
+      <section class="standard-lab-section">
+        <label class="standard-lab-label">Scale</label>
+        <div class="standard-lab-quick-slider">
+          <span class="standard-lab-font-tag">Ratio</span>
+          <input type="range" class="standard-lab-slider-input" data-seed="--optical-ratio"
+            value="${ratioNum}" min="1" max="2" step="0.01">
+          <span class="standard-lab-slider-readout" data-readout="--optical-ratio">${ratioNum}</span>
+        </div>
+        <div class="standard-lab-quick-slider">
+          <span class="standard-lab-font-tag">Gap</span>
+          <input type="range" class="standard-lab-slider-input" data-seed="--gap-body"
+            value="${gapNum}" min="0" max="4" step="0.25">
+          <span class="standard-lab-slider-readout" data-readout="--gap-body">${gapNum}rem</span>
+        </div>
+      </section>
+
+      <!-- Debug -->
       <section class="standard-lab-section">
         <label class="standard-lab-toggle">
           <input type="checkbox" ${debugActive ? "checked" : ""} data-toggle="debug">
@@ -495,15 +578,11 @@
           <kbd>⇧⌘D</kbd>
         </label>
       </section>
-      <section class="standard-lab-section">
-        <label class="standard-lab-label">Theme</label>
-        <select class="standard-lab-select" data-action="theme">
-          ${this.getThemeOptions()}
-        </select>
-      </section>
+
+      <!-- Actions -->
       <div class="standard-lab-actions">
         <button class="standard-lab-btn" data-action="edit-tokens">
-          ${modifiedCount > 0 ? `Edit Tokens (${modifiedCount})` : "Edit Tokens"}
+          ${modifiedCount > 0 ? `All Tokens (${modifiedCount})` : "All Tokens"}
         </button>
         ${modifiedCount > 0 ? `<button class="standard-lab-btn standard-lab-btn-secondary" data-action="reset">Reset</button>` : ""}
         <button class="standard-lab-btn standard-lab-btn-secondary" data-action="copy">Copy CSS</button>
@@ -562,16 +641,26 @@
     }
 
     attachQuickPanelListeners() {
+      // Close / minimize / full-panel
       this.panel
         .querySelector('[data-action="close"]')
         ?.addEventListener("click", () => this.close());
+      this.panel
+        .querySelector('[data-action="edit-tokens"]')
+        ?.addEventListener("click", () => this.openFull());
+      this.panel
+        .querySelector('[data-action="reset"]')
+        ?.addEventListener("click", () => this.resetAll());
+      this.panel
+        .querySelector('[data-action="copy"]')
+        ?.addEventListener("click", () => this.copyCSS());
+
+      // Debug toggle
       this.panel
         .querySelector('[data-toggle="debug"]')
         ?.addEventListener("change", (e) => {
           const isEnabled = e.target.checked;
           document.documentElement.classList.toggle("stnd-debug", isEnabled);
-
-          // UPDATED: Save debug mode to sessionStorage
           this.saveDebugMode(isEnabled);
 
           const currentTheme =
@@ -587,6 +676,8 @@
             `Debug mode ${e.target.checked ? "enabled" : "disabled"}`,
           );
         });
+
+      // Theme selector
       this.panel
         .querySelector('[data-action="theme"]')
         ?.addEventListener("change", (e) => {
@@ -597,21 +688,124 @@
             document.documentElement.removeAttribute("data-theme");
           }
           sessionStorage.setItem("stnd-theme", theme);
-
-          // Handle blueprint exception for debug mode
           this.handleBlueprintDebugException(theme);
 
+          // Re-read seed values after theme switch and update controls
+          this._syncQuickSeedInputs();
           window.toast?.info(`Theme: ${theme || "Default"}`);
         });
+
+      // Seed color pickers (swatch)
       this.panel
-        .querySelector('[data-action="edit-tokens"]')
-        ?.addEventListener("click", () => this.openFull());
+        .querySelectorAll(".standard-lab-color-swatch")
+        .forEach((swatch) => {
+          swatch.addEventListener("input", (e) => {
+            const token = e.target.dataset.seed;
+            const color = e.target.value;
+            this.updateToken(token, color);
+            // Sync companion text input
+            const textInput = this.panel.querySelector(
+              `.standard-lab-seed-input[data-seed="${token}"]`,
+            );
+            if (textInput) textInput.value = color;
+          });
+        });
+
+      // Seed color text inputs
       this.panel
-        .querySelector('[data-action="reset"]')
-        ?.addEventListener("click", () => this.resetAll());
+        .querySelectorAll(
+          '.standard-lab-seed-input[data-seed^="--color-light-"]',
+        )
+        .forEach((input) => {
+          input.addEventListener("input", (e) => {
+            const token = e.target.dataset.seed;
+            const value = e.target.value;
+            this.updateToken(token, value);
+            // Sync companion swatch
+            const swatch = this.panel.querySelector(
+              `.standard-lab-color-swatch[data-seed="${token}"]`,
+            );
+            if (swatch && this.isColorValue(value)) {
+              swatch.value = this.extractHexColor(value);
+            }
+          });
+        });
+
+      // Font family inputs
       this.panel
-        .querySelector('[data-action="copy"]')
-        ?.addEventListener("click", () => this.copyCSS());
+        .querySelectorAll('.standard-lab-seed-input[data-seed^="--font-"]')
+        .forEach((input) => {
+          input.addEventListener("input", (e) => {
+            const token = e.target.dataset.seed;
+            const value = e.target.value;
+            this.updateToken(token, value);
+            this.loadGoogleFont(value);
+          });
+        });
+
+      // Quick sliders (ratio, gap)
+      this.panel
+        .querySelectorAll(
+          ".standard-lab-quick-slider .standard-lab-slider-input",
+        )
+        .forEach((slider) => {
+          slider.addEventListener("input", (e) => {
+            const token = e.target.dataset.seed;
+            const num = e.target.value;
+            const config = this.sliderConfig[token];
+            const unit = config?.unit || "";
+            const fullValue = `${num}${unit}`;
+            this.updateToken(token, fullValue);
+            // Sync readout
+            const readout = this.panel.querySelector(
+              `.standard-lab-slider-readout[data-readout="${token}"]`,
+            );
+            if (readout) readout.textContent = fullValue || num;
+          });
+        });
+    }
+
+    /** Re-read seed values from computed style and sync quick-panel inputs */
+    _syncQuickSeedInputs() {
+      if (!this.panel) return;
+      // Small delay so theme CSS cascades before we read computed values
+      requestAnimationFrame(() => {
+        const seeds = [
+          "--color-light-background",
+          "--color-light-foreground",
+          "--font-text",
+          "--font-header",
+        ];
+        seeds.forEach((token) => {
+          const val = this._seedValue(token);
+          const textInput = this.panel?.querySelector(
+            `.standard-lab-seed-input[data-seed="${token}"]`,
+          );
+          if (textInput) textInput.value = val;
+          const swatch = this.panel?.querySelector(
+            `.standard-lab-color-swatch[data-seed="${token}"]`,
+          );
+          if (swatch && this.isColorValue(val)) {
+            swatch.value = this.extractHexColor(val);
+          }
+        });
+        // Sliders
+        ["--optical-ratio", "--gap-body"].forEach((token) => {
+          const val = this._seedValue(token);
+          const num = this.extractNumericValue(val);
+          const slider = this.panel?.querySelector(
+            `.standard-lab-slider-input[data-seed="${token}"]`,
+          );
+          if (slider) slider.value = num;
+          const readout = this.panel?.querySelector(
+            `.standard-lab-slider-readout[data-readout="${token}"]`,
+          );
+          if (readout) {
+            const config = this.sliderConfig[token];
+            readout.textContent = `${num}${config?.unit || ""}`;
+          }
+        });
+      });
     }
     /**
      * Handle the blueprint theme exception for debug grid overlay
@@ -1190,7 +1384,7 @@
       .standard-lab-panel { position: fixed; background: var(--standard-lab-bg); color: var(--standard-lab-text); font-size: var(--standard-lab-text-size); border: var(--standard-lab-border); border-radius: 6px; box-shadow: var(--standard-lab-shadow); backdrop-filter: var(--standard-lab-blur); z-index: var(--z-toast); opacity: 0; transform: translateY(10px); transition: opacity 0.2s ease, transform 0.2s ease; display: flex; flex-direction: column; }
       .standard-lab-panel * { font-family: var(--standard-lab-font-family) !important; font-size: inherit; line-height:1.5; margin:0; }
       .standard-lab-panel :is(label, input) { margin:0; }
-      .standard-lab-panel-quick { max-width: 280px; max-height: 400px; }
+      .standard-lab-panel-quick { max-width: 300px; max-height: 80vh; overflow-y: auto; }
       .standard-lab-panel-full { max-width: 360px; max-height: 600px; }
       .standard-lab-panel-header { padding: 6px; border-bottom: var(--standard-lab-border); display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
       .standard-lab-panel-header h2 { margin: 0; font-size: calc(var(--standard-lab-text-size) * 1.167); font-weight: 600; letter-spacing: -0.02em; }
@@ -1248,6 +1442,21 @@
       .standard-lab-btn-reset { opacity: 0; transition: opacity 0.2s ease; }
       .standard-lab-token-row:hover .standard-lab-btn-reset:not(:disabled) { opacity: 1; }
       .standard-lab-btn-reset:disabled { opacity: 0; cursor: not-allowed; }
+      .standard-lab-seed-row { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+      .standard-lab-seed-row:last-child { margin-bottom: 0; }
+      .standard-lab-color-swatch { width: 28px; height: 28px; border: var(--standard-lab-border); border-radius: 4px; cursor: pointer; padding: 2px; background: rgba(255,255,255,0.05); flex-shrink: 0; }
+      .standard-lab-color-swatch::-webkit-color-swatch-wrapper { padding: 0; }
+      .standard-lab-color-swatch::-webkit-color-swatch { border: none; border-radius: 2px; }
+      .standard-lab-seed-input { flex: 1; min-width: 0; padding: 2px 4px; background: transparent; border: 1px solid transparent; border-radius: 4px; font-family: var(--standard-lab-font-family); font-size: var(--standard-lab-text-size); color: var(--standard-lab-text); transition: border-color 0.2s ease; }
+      .standard-lab-seed-input:focus { outline: none; background: rgba(255,255,255,0.05); border-color: var(--standard-lab-accent); }
+      .standard-lab-seed-tag { font-size: calc(var(--standard-lab-text-size) * 0.833); text-transform: uppercase; letter-spacing: 0.05em; opacity: 0.5; flex-shrink: 0; width: 20px; text-align: right; }
+      .standard-lab-font-row { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+      .standard-lab-font-row:last-child { margin-bottom: 0; }
+      .standard-lab-font-tag { font-size: calc(var(--standard-lab-text-size) * 0.833); text-transform: uppercase; letter-spacing: 0.05em; opacity: 0.5; flex-shrink: 0; width: 32px; }
+      .standard-lab-quick-slider { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+      .standard-lab-quick-slider:last-child { margin-bottom: 0; }
+      .standard-lab-quick-slider .standard-lab-slider-input { flex: 1; }
+      .standard-lab-slider-readout { font-family: var(--standard-lab-font-family); font-size: var(--standard-lab-text-size); opacity: 0.8; flex-shrink: 0; width: 48px; text-align: right; }
       .standard-lab-empty { padding: 6px; text-align: center; color: var(--standard-lab-text); opacity: 0.6; font-size: calc(var(--standard-lab-text-size) * 1.167); }
       .standard-lab-notification { position: fixed; top: 6px; left: 50%; transform: translateX(-50%) translateY(-10px); background: var(--standard-lab-bg); border: var(--standard-lab-border); border-radius: 6px; padding: 8px 16px; box-shadow: var(--standard-lab-shadow); z-index: calc(var(--z-toast) + 1); font-size: calc(var(--standard-lab-text-size) * 1.167); opacity: 0; transition: opacity 0.2s ease, transform 0.2s ease; pointer-events: none; }
       .standard-lab-notification-success { background: var(--standard-lab-accent); color: var(--standard-lab-bg); border-color: var(--standard-lab-accent); }

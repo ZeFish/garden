@@ -12,6 +12,7 @@ import Header from "./Header.astro";
 import Footer from "./Footer.astro";
 import Hook from "@stnd/hook/Hook";
 import Toast from "@stnd/ui/Toast.astro";
+import Lab from "@stnd/lab";
 import { ClientRouter } from "astro:transitions";
 
 interface Props {
@@ -107,6 +108,7 @@ const {
     <!-- SYSTEM LAYER -->
     <div id="standard-os" transition:persist="standard-os">
       <Toast />
+      <Lab client:load />
       <Hook zone="backpack" hydrated={true} />
     </div>
 

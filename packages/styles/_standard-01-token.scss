@@ -8,6 +8,34 @@
  */
 
 :root {
+  /* ===== COLOR SEEDS =====
+     The two primary seeds from which everything grows.
+     Set these and the color file (_standard-02-color.scss) does the rest:
+       • Extracts OKLCH DNA from each foreground seed
+       • Generates a full hue palette per scheme
+       • Derives dark seeds automatically (inheriting the light vibe)
+
+     Override --color-dark-background / --color-dark-foreground in a
+     theme to give dark mode its own distinct mood.
+
+     Analog-inspired reference palette (uncomment to pin specific hues):
+     --color-light-red:     #b14c42;    dusty red clay
+     --color-light-orange:  #d78a5a;    trail-worn orange
+     --color-light-yellow:  #c8a840;    parchment mustard
+     --color-light-green:   #5e9d80;    sage green
+     --color-light-cyan:    #6ba4b6;    glacier teal
+     --color-light-blue:    #4f81a4;    faded blueprint
+     --color-light-magenta: #7a6c91;    dusk lavender
+  */
+  --color-light-background: white;
+  --color-light-foreground: #262626;
+  /* Dark seeds are computed in _standard-02-color.scss from the light
+     foreground's OKLCH hue — warm ink begets warm dark mode. */
+
+  /* Tooltip defaults */
+  --tooltip-background: #1a1a1a;
+  --tooltip-text: #ffffff;
+
   /* Base measurements & ratios */
   --font-size: 1rem;
   --optical-ratio: var(--ratio-silver);

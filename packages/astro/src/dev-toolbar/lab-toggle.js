@@ -99,38 +99,29 @@ export default defineToolbarApp({
       if (state) {
         (async () => {
           try {
-            // If already initialized, open right away
+            // The Svelte Lab island (<Lab client:load />) provides
+            // window.StandardLab automatically. If it hasn't hydrated
+            // yet, wait briefly for it.
+            if (
+              !window.StandardLab ||
+              typeof window.StandardLab.openQuick !== "function"
+            ) {
+              await waitForStandardLab(3000, 100);
+            }
+
             if (
               window.StandardLab &&
               typeof window.StandardLab.openQuick === "function"
             ) {
               window.StandardLab.openQuick();
             } else {
-              // Try to load the client module (best-effort)
-              try {
-                await import("@stnd/client/standard.lab.js");
-              } catch (err) {
-                console.warn("[Standard Lab] dynamic import failed:", err);
-              }
-
-              // Wait briefly for the client to initialize and expose the global object
-              await waitForStandardLab(3000, 100);
-
-              if (
-                window.StandardLab &&
-                typeof window.StandardLab.openQuick === "function"
-              ) {
-                window.StandardLab.openQuick();
-              } else {
-                console.warn(
-                  "[Standard Lab] Instance not available after import/wait.",
-                );
-                // If we couldn't open the lab, don't leave the toolbar toggled on
-                suppressToggleHandler = true;
-                app.toggleState({ state: false });
-                setTimeout(() => (suppressToggleHandler = false), 0);
-                return;
-              }
+              console.warn(
+                "[Standard Lab] Instance not available. Ensure <Lab client:load /> is mounted.",
+              );
+              suppressToggleHandler = true;
+              app.toggleState({ state: false });
+              setTimeout(() => (suppressToggleHandler = false), 0);
+              return;
             }
 
             // Ensure we keep the toolbar toggled while the lab is open

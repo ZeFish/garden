@@ -12,6 +12,7 @@
     }
   },
   "dependencies": {
+    "@stnd/lab": "workspace:*",
     "@stnd/log": "workspace:*"
   },
   "peerDependencies": {

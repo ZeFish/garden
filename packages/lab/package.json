@@ -1,13 +1,19 @@
 {
   "name": "@stnd/lab",
-  "version": "0.5.0",
+  "version": "1.0.0",
   "type": "module",
   "author": "Francis Fontaine",
   "license": "MIT",
-  "main": "./lab.js",
   "exports": {
-    ".": "./lab.js",
-    "./*": "./*.js"
+    ".": "./Lab.svelte",
+    "./Lab.svelte": "./Lab.svelte",
+    "./*": "./*"
+  },
+  "dependencies": {
+    "svelte": "^5.50.1"
+  },
+  "peerDependencies": {
+    "astro": ">=5.0.0"
   },
   "publishConfig": {
     "access": "public"

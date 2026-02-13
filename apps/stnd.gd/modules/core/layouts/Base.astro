@@ -14,6 +14,7 @@ import Hook from "@stnd/hook/Hook";
 import Toast from "@stnd/ui/Toast";
 import { visitorStore } from "@modules/core/models/Visitor.js";
 import Launcher from "@stnd/launcher/Launcher.svelte";
+import Lab from "@stnd/lab";
 import DynamicWelcomeView from "@modules/launcher/views/DynamicWelcomeView.svelte";
 import { searchNotes } from "@modules/launcher/search.js";
 
@@ -129,6 +130,7 @@ const {
     <!-- SYSTEM LAYER (Persists across navigation) -->
     <div id="standard-os" transition:persist="standard-os">
       <Toast />
+      <Lab client:load />
       <Launcher
         client:load
         uiLang={uiLang}
