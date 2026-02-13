@@ -23,6 +23,7 @@ export default defineConfig({
       logLevel: "DEBUG",
       moduleFolder: "modules",
       moduleLoad: [
+        "@stnd/modules/enhance",
         "@stnd/modules/rss",
         "@stnd/modules/humans",
         "@stnd/modules/security-txt",
