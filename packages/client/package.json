@@ -5,6 +5,8 @@
   "author": "Francis Fontaine",
   "license": "MIT",
   "exports": {
+    "./enhance": "./enhance/index.js",
+    "./enhance/*": "./enhance/*.js",
     "./*.svelte": "./*.svelte",
     "./*.js": "./*.js",
     "./*.ts": "./*.ts",

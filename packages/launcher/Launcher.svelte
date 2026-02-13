@@ -600,14 +600,6 @@
     min-width: 0;
   }
 
-  /* flex-far utility used in item content */
-  :global(.flex-far) {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 1rem;
-  }
-
   .std-launcher-item-username {
     color: var(--color-accent, #007bff);
     font-size: var(--scale-d3, 0.85rem);

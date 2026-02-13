@@ -104,6 +104,7 @@ export default function standard(options = {}) {
         // Gold Standard defaults — every @stnd site ships with these.
         // Users extend via `moduleLoad`, opt-out via `moduleExclude`.
         const GOLD_STANDARD_MODULES = [
+          "@stnd/modules/enhance",
           "@stnd/modules/styles",
           "@stnd/modules/robots",
           "@stnd/modules/headers",
