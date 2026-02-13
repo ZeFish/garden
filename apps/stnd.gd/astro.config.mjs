@@ -84,6 +84,9 @@ function adeSsrDeps() {
               "astro/zod",
               "astro/toolbar",
 
+              // --- Astro actions (discovered at first request otherwise) ---
+              "astro/actions/runtime/entrypoints/server.js",
+
               // --- @stnd/press transitive deps ---
               "markdown-it",
               "markdown-it-obsidian-callouts",
@@ -112,10 +115,32 @@ function adeSsrDeps() {
               "svelte/store",
               "nanostores",
               "@iconify/svelte",
+              "@iconify/svelte/dist/functions",
+
+              // --- Astro dev toolbar + actions client entrypoint ---
+              "astro/toolbar",
+              "astro/actions/runtime/entrypoints/client.js",
+
+              // --- Astro transitions ---
               "astro/virtual-modules/transitions-router.js",
               "astro/virtual-modules/transitions-types.js",
               "astro/virtual-modules/transitions-events.js",
               "astro/virtual-modules/transitions-swap-functions.js",
+
+              // --- CodeMirror (editor) ---
+              "codemirror",
+              "@codemirror/state",
+              "@codemirror/view",
+              "@codemirror/autocomplete",
+              "@codemirror/language",
+              "@codemirror/lang-markdown",
+              "@codemirror/lang-yaml",
+
+              // --- Export / compression ---
+              "fflate",
+
+              // --- YAML front-matter parsing ---
+              "yaml",
             ],
           },
         };
