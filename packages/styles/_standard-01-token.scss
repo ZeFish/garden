@@ -50,7 +50,7 @@
   --nl: calc(var(--leading) * var(--line-height));
 
   --gap-body: clamp(var(--space), 0.5vi + 0.5rlh, var(--space-3));
-  --gap-body: var(--space);
+  --gap-body: var(--space-2);
   --gap-grid: 0.25lh;
 
   --breakpoint-mobile: #{$mobile};

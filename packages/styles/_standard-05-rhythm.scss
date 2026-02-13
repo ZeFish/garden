@@ -8,9 +8,9 @@ $rhythm-participants: $content-tags + ", " + $wrapper-tags;
 /* Applied to any container — cascades to children via margin-block-start */
 :where(.rhythm) {
   --rhythm-gap-new-line: var(--space-d2);
-  --rhythm-gap: calc(var(--space) + var(--space-d2));
-  --rhythm-gap-2: calc((var(--space) * 2) + var(--space-d2));
-  --rhythm-gap-3: calc((var(--space) * 3) + var(--space-d2));
+  --rhythm-gap: calc(var(--space) + var(--rhythm-gap-new-line));
+  --rhythm-gap-2: calc((var(--space) * 2) + var(--rhythm-gap-new-line));
+  --rhythm-gap-3: calc((var(--space) * 3) + var(--rhythm-gap-new-line));
 
   /* flow-root creates a new Block Formatting Context (BFC).
      This contains child margins — they won't collapse out of .rhythm.

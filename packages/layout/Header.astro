@@ -60,7 +60,7 @@ const siteUrl = Astro.site ? Astro.site.toString() : "";
 
     {
       safeItems.length > 0 && (
-        <ul class="stnd-header-menu" data-stnd-menu>
+        <ul class="stnd-header-menu no-rhythm" data-stnd-menu>
           {safeItems.map((item) => {
             const href = item.url || "#";
             const active = isActive(href);
@@ -185,7 +185,7 @@ const siteUrl = Astro.site ? Astro.site.toString() : "";
     right: 0;
     z-index: 300;
     padding-inline: var(--gap-body);
-    padding-block: var(--space);
+    padding-block: var(--gap-body);
     background: var(--modal-background);
     backdrop-filter: var(--filter-blur);
     border-bottom: var(--border);
