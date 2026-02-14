@@ -1,33 +1,16 @@
 {
   "extends": "astro/tsconfigs/strict",
-  "include": [
-    ".astro/types.d.ts",
-    "**/*"
-  ],
-  "exclude": [
-    "dist"
-  ],
+  "include": [".astro/types.d.ts", "**/*"],
+  "exclude": ["dist"],
   "compilerOptions": {
     "baseUrl": ".",
     "paths": {
-      "@/*": [
-        "src/*"
-      ],
-      "@modules/*": [
-        "modules/*"
-      ],
-      "@stnd/core": [
-        "../../packages/core/src/index.ts"
-      ],
-      "@stnd/launcher": [
-        "../../packages/launcher/index.module.js"
-      ],
-      "@stnd/launcher/*": [
-        "../../packages/launcher/*"
-      ],
-      "@stnd/*": [
-        "../../packages/*"
-      ],
+      "@/*": ["src/*"],
+      "@modules/*": ["modules/*"],
+      "@stnd/core": ["../../packages/core/src/index.ts"],
+      "@stnd/ui/launcher": ["../../packages/ui/launcher/index.module.js"],
+      "@stnd/ui/launcher/*": ["../../packages/ui/launcher/*"],
+      "@stnd/*": ["../../packages/*"],
     },
   },
 }

@@ -552,10 +552,8 @@ export function notionLoader(options: NotionLoaderOptions): Loader {
         }
       }
 
-      const storeKeys = context.store.keys();
-      const storeHasData = Array.isArray(storeKeys)
-        ? storeKeys.length > 0
-        : false;
+      const storeKeys = Array.from(context.store.keys());
+      const storeHasData = storeKeys.length > 0;
 
       log.debug(
         `[${dbShortId}] Cache state: lastSync=${lastSync ?? "none"}, storeHasData=${storeHasData}, forceSync=${forceSync}`,
@@ -566,7 +564,7 @@ export function notionLoader(options: NotionLoaderOptions): Loader {
       //    Note: Astro may clear the store between runs, so we rely on
       //    lastSync alone (not storeHasData) to decide whether to skip.
       // ---------------------------------------------------------------
-      if (lastSync && !forceSync && cacheTtl > 0) {
+      if (lastSync && !forceSync && cacheTtl > 0 && storeHasData) {
         const elapsed = Date.now() - new Date(lastSync).getTime();
         if (elapsed < cacheTtl) {
           const ago = Math.round(elapsed / 1000);
@@ -580,7 +578,7 @@ export function notionLoader(options: NotionLoaderOptions): Loader {
       // ---------------------------------------------------------------
       // 2. Determine sync mode — incremental vs full
       // ---------------------------------------------------------------
-      const isIncremental = !!(lastSync && !forceSync);
+      const isIncremental = !!(lastSync && !forceSync && storeHasData);
 
       let queryFilter = options.filter;
       if (isIncremental) {

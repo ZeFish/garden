@@ -1,6 +1,6 @@
 <script>
   /**
-   * @stnd/launcher - The Universal Command Palette UI
+   * @stnd/ui/launcher - The Universal Command Palette UI
    *
    * Integrated with the Standard Garden OS aesthetic.
    */

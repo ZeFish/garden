@@ -1,8 +1,8 @@
-# @stnd/launcher
+# @stnd/ui/launcher
 
 The Universal Command Palette engine for the Standard Framework.
 
-`@stnd/launcher` provides a centralized interface for command execution, navigation, and view management. It adheres to the "Standard" design philosophy: clean, keyboard-centric, and extensible.
+`@stnd/ui/launcher` provides a centralized interface for command execution, navigation, and view management. It adheres to the "Standard" design philosophy: clean, keyboard-centric, and extensible.
 
 ## Architecture
 
@@ -17,7 +17,7 @@ Import and mount the `<Launcher />` component in your layout:
 
 ```svelte
 <script>
-  import Launcher from "@stnd/launcher/Launcher.svelte";
+  import Launcher from "@stnd/ui/launcher/Launcher.svelte";
 </script>
 
 <!-- 
@@ -86,7 +86,7 @@ import {
   launcherView, 
   launcherToggle, 
   setSize 
-} from "@stnd/launcher";
+} from "@stnd/ui/launcher";
 ```
 
 ### `initLauncher(options)`

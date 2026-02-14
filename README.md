@@ -22,7 +22,7 @@ utopie/
 │   ├── design/            # @stnd/styles — CSS framework (golden ratio, Swiss grid, OKLCH)
 │   ├── press/             # @stnd/press — Markdown rendering + typography engine
 │   ├── client/            # @stnd/client — Browser utilities (keyboard, gestures, clipboard, stores)
-│   ├── launcher/          # @stnd/launcher — Universal command palette (Svelte 5)
+│   ├── launcher/          # @stnd/ui/launcher — Universal command palette (Svelte 5)
 │   ├── compo/             # @stnd/ui — Shared Astro/Svelte components
 │   ├── layout/            # @stnd/layout — Base layouts (Base.astro, Meta.astro)
 │   ├── cloudflare/        # @stnd/cloudflare — Cloudflare integration
@@ -66,7 +66,7 @@ CORE (infrastructure — imports SHARED only)
   @stnd/core, @stnd/modules, @stnd/astro
 
 FEATURES (capabilities — imports CORE + SHARED, never each other)
-  @stnd/press, @stnd/client, @stnd/launcher, @stnd/ui,
+  @stnd/press, @stnd/client, @stnd/ui/launcher, @stnd/ui,
   @stnd/layout, @stnd/cloudflare, @stnd/ai
 ```
 

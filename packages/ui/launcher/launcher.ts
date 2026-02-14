@@ -1,5 +1,5 @@
 /**
- * @stnd/launcher - The Universal Command Palette Engine
+ * @stnd/ui/launcher - The Universal Command Palette Engine
  *
  * Aggregates actions and views from the @stnd module system.
  * Uses virtual:stnd/components to discover extensions.

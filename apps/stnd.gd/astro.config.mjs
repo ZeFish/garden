@@ -20,7 +20,7 @@ export default defineConfig({
   integrations: [
     standard({
       title: "Standard Garden",
-      logLevel: "DEBUG",
+      logLevel: "INFO",
       moduleFolder: "modules",
       moduleLoad: [
         "@stnd/modules/enhance",

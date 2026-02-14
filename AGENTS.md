@@ -115,7 +115,7 @@ These are non-negotiable. Every commit must honor them.
 |:--------|:-------------|
 | `@stnd/press` | Markdown → HTML, typography transforms, document conversion (DOCX/PDF) |
 | `@stnd/client` | Browser utilities: keyboard, gestures, clipboard, stores, e-ink detection |
-| `@stnd/launcher` | Universal command palette engine (Svelte 5) |
+| `@stnd/ui/launcher` | Universal command palette engine (Svelte 5) |
 | `@stnd/ui` | Shared Astro/Svelte components (Logo, Menu, Toast, Dropdown, etc.) |
 | `@stnd/layout` | Base layouts: Base.astro, Meta.astro, Encrypted.astro |
 | `@stnd/cloudflare` | Cloudflare integration (image optimization, deployment) |

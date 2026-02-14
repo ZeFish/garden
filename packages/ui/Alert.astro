@@ -1,6 +1,37 @@
-<section id="alert" class="card p-0">
-  <header class="border-b p flex items-center justify-between">
-    <h2 class="small">Alert</h2>
+<style>
+  .alert {
+    font-family: var(--font-interface);
+    --color-alert: var(--color-accent);
+    padding: var(--space-d2);
+    color: color-mix(
+      in oklch,
+      var(--color-alert) 25%,
+      var(--color-foreground)
+    ) !important;
+    /* Alpha overlay works consistently on both light and dark backgrounds:
+     light bg → pale tint, dark bg → visible colored tint */
+    background: oklch(from var(--color-alert) l c h / 0.1);
+    border-left: var(--stroke-width) solid
+      oklch(from var(--color-alert) l c h / 0.5);
+  }
+
+  // Callout Color Variants
+  .alert.warning {
+    --color-alert: var(--color-warning);
+  }
+
+  .alert.error {
+    --color-alert: var(--color-error);
+  }
+
+  .alert.success {
+    --color-alert: var(--color-success);
+  }
+</style>
+
+<section id="alert" class="card icon">
+  <header>
+    <h2>Alert</h2>
     <a
       href="/components/alert"
       class="text-muted-foreground hover:text-foreground"
@@ -26,7 +57,7 @@
   </header>
   <div class="p">
     <div class="grid-row">
-      <div class="alert flow">
+      <div class="alert">
         <svg
           xmlns="http://www.w3.org/2000/svg"
           width="24"

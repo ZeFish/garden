@@ -3,6 +3,12 @@
  * @stnd/layout/Base.astro
  *
  * The definitive root layout for all Standard Garden websites.
+ *
+ * Edit purpose:
+ * - Ensure `Launcher` is included by default in the system layer so every app
+ *   benefits from the command palette.
+ * - Add a global keyboard shortcut (Cmd/Ctrl+K) to open the launcher.
+ * - Guard access to `confetti` to avoid runtime/type issues when the CDN isn't present.
  */
 
 import "virtual:stnd/styles";
@@ -14,6 +20,8 @@ import Hook from "@stnd/hook/Hook";
 
 import Toast from "@stnd/ui/Toast.astro";
 import Lab from "@stnd/lab";
+import Launcher from "@stnd/ui/launcher/Launcher.svelte";
+import LauncherHint from "@stnd/ui/LauncherHint.astro";
 import { ClientRouter } from "astro:transitions";
 
 interface Props {
@@ -77,9 +85,9 @@ const {
     <slot name="head" />
     {
       /* External CDN scripts declared by modules (e.g. canvas-confetti).
-        Rendered directly in <head> because Astro 6 beta's injectScript
-        pipeline is bypassed by the NonRunnablePipeline used with the
-        Cloudflare adapter in dev mode. This is the only reliable path. */
+         Rendered directly in <head> because Astro 6 beta's injectScript
+         pipeline is bypassed by the NonRunnablePipeline used with the
+         Cloudflare adapter in dev mode. This is the only reliable path. */
     }
     {
       (config._externalScripts || []).map((src: string) => (
@@ -129,7 +137,12 @@ const {
     <div id="standard-os" transition:persist="standard-os">
       <Toast />
       <Lab client:load />
+      <!-- Launcher included by default so apps have the command palette and the standard shortcut -->
+      <Launcher client:load uiLang={lang} />
       <Hook zone="backpack" hydrated={true} />
+
+      <!-- Launcher hint (bottom-right) - moved to ui/LauncherHint.astro -->
+      <LauncherHint client:load uiLang={lang} />
     </div>
 
     <!-- MODULE SCRIPTS (bypasses broken injectScript pipeline) -->
@@ -137,31 +150,82 @@ const {
       import "virtual:stnd/scripts";
     </script>
 
-    <!-- THE BOOTLOADER -->
-    <script>
+    <!-- Global inline client script: boot behavior, guarded confetti, and Cmd/Ctrl+K shortcut -->
+    <script is:inline>
+      // Fire standard ready event on page load and attempt a guarded confetti burst.
       document.addEventListener("astro:page-load", () => {
-        window.dispatchEvent(new CustomEvent("standard:ready"));
+        try {
+          window.dispatchEvent(new CustomEvent("standard:ready"));
+        } catch (e) {
+          // ignore
+        }
 
-        // 🎉
-        if (typeof window.confetti === "function") {
-          window.confetti({
-            particleCount: 150,
-            spread: 90,
-            origin: { y: 0.7 },
-          });
-        } else {
-          // CDN script may still be loading — one retry
-          setTimeout(() => {
-            if (typeof window.confetti === "function") {
-              window.confetti({
-                particleCount: 150,
-                spread: 90,
-                origin: { y: 0.7 },
-              });
-            }
-          }, 600);
+        try {
+          // Use bracket access to avoid TypeScript/linters complaining about unknown properties.
+          if (
+            typeof window !== "undefined" &&
+            typeof window["confetti"] === "function"
+          ) {
+            window["confetti"]({
+              particleCount: 150,
+              spread: 90,
+              origin: { y: 0.7 },
+            });
+          } else {
+            // CDN script may still be loading — one retry
+            setTimeout(() => {
+              if (
+                typeof window !== "undefined" &&
+                typeof window["confetti"] === "function"
+              ) {
+                window["confetti"]({
+                  particleCount: 150,
+                  spread: 90,
+                  origin: { y: 0.7 },
+                });
+              }
+            }, 600);
+          }
+        } catch (err) {
+          // Swallow any errors — confetti is non-critical.
         }
       });
+
+      // Global keyboard shortcut to open the Launcher: Cmd/Ctrl+K
+      // Uses a dynamic import so we don't force the launcher engine into every bundle.
+      (function () {
+        try {
+          window.addEventListener("keydown", (e) => {
+            try {
+              const key = (e.key || "").toLowerCase();
+              if ((e.ctrlKey || e.metaKey) && key === "k") {
+                e.preventDefault();
+                // dynamic import of the launcher runtime API
+                import("@stnd/ui/launcher/launcher")
+                  .then((m) => {
+                    if (m && typeof m.launcherToggle === "function") {
+                      // call with empty query to simply toggle the palette
+                      m.launcherToggle("");
+                    }
+                  })
+                  .catch(() => {
+                    // ignore -- best-effort only
+                  });
+              }
+            } catch (inner) {
+              // ignore
+            }
+          });
+        } catch (outer) {
+          // ignore
+        }
+      })();
+    </script>
+
+    <!-- THE BOOTLOADER (kept last) -->
+    <script>
+      // Kept as a plain script tag so the server-side tooling can remain simple.
+      // The 'astro:page-load' handling above is the preferred/modern hook.
     </script>
   </body>
 </html>

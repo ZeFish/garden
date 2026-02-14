@@ -1,5 +1,5 @@
 {
-  "name": "@stnd/launcher",
+  "name": "@stnd/ui/launcher",
   "version": "1.0.0",
   "type": "module",
   "main": "index.module.js",

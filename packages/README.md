@@ -30,7 +30,7 @@
 | **`@stnd/client`** | Client-side utilities: keyboard shortcuts, gestures, clipboard, stores (nanostores), e-ink detection. |
 | **`@stnd/ui`** | Reusable UI components (Astro + Svelte). |
 | **`@stnd/layout`** | Base layouts: Meta, Base, Encrypted. |
-| **`@stnd/launcher`** | Universal command palette engine (Svelte). |
+| **`@stnd/ui/launcher`** | Universal command palette engine (Svelte). |
 | **`@stnd/cloudflare`** | Cloudflare integration: image optimization, Pages Functions deployment. |
 | **`@stnd/ai`** | OpenRouter AI integration for Astro. |
 

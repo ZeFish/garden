@@ -47,7 +47,7 @@
     "@stnd/fonts": "workspace:*",
     "@stnd/ingest": "workspace:*",
     "@stnd/lab": "workspace:*",
-    "@stnd/launcher": "workspace:*",
+    "@stnd/ui/launcher": "workspace:*",
     "@stnd/layout": "workspace:*",
     "@stnd/log": "workspace:*",
     "@stnd/modules": "workspace:*",
