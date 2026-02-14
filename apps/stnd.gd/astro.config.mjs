@@ -23,6 +23,7 @@ export default defineConfig({
       logLevel: "INFO",
       moduleFolder: "modules",
       moduleLoad: [
+        "@stnd/modules/confetti",
         "@stnd/modules/enhance",
         "@stnd/modules/rss",
         "@stnd/modules/humans",

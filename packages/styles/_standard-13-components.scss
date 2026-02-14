@@ -34,15 +34,16 @@
 }
 
 kbd {
-  background: var(--color-surface);
+  background: var(--surface-high);
   border: none;
   border-radius: var(--radius);
   /* Button-like raised effect */
   box-shadow: var(--shadow-raised);
-  padding: var(--space-d2);
+  padding: var(--space-d6) var(--space-d3);
   font-family: var(--font-monospace);
   font-size: var(--size-xs);
-  color: var(--color-foreground);
+  color: var(--color-muted);
+  pointer-events: none;
 }
 
 $types: "secondary", "outline", "destructive", "ghost", "icon";
@@ -51,7 +52,7 @@ button,
 a.btn {
   @extend %surface;
   @extend %padding-text;
-  padding: var(--space-d4) var(--space-d2) !important;
+  padding: var(--space-d6) var(--space-d2) !important;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -104,7 +105,7 @@ button.small,
 a.btn.small,
 button.smaller,
 a.btn.smaller {
-  padding: var(--space-d5) var(--space-d3) !important;
+  padding: var(--space-d6) var(--space-d3) !important;
   font-size: var(--size-sm);
 }
 
@@ -129,12 +130,9 @@ a.btn:focus-visible {
 button.destructive,
 a.btn-destructive {
   background-color: var(--color-surface);
-  border-color: color-mix(
-    in oklch,
-    var(--color-error) 10%,
-    var(--color-border)
-  );
-  color: var(--color-error);
+  border: 1px solid transparent;
+  border-color: color-mix(in oklch, var(--color-error) 25%, transparent);
+  color: color-mix(in oklch, var(--color-error) 75%, transparent);
 
   &:hover {
     background: var(--color-error);
@@ -226,12 +224,12 @@ a.btn.ghost {
 
 .badge {
   @extend %padding-text;
-  padding: var(--space-d4) var(--space-d2);
+  padding: 0 var(--space-d3);
   background-color: var(--color-accent);
   color: var(--color-on-accent);
-  border-radius: var(--space-d2);
+  border-radius: 999px;
   border: var(--border);
-  font-size: var(--size-xs);
+  font-size: var(--size-sm);
   display: inline-flex;
   align-items: center;
   gap: var(--space-d2);

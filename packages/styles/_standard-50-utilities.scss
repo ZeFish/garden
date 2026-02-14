@@ -347,6 +347,9 @@
 .justify-around {
   justify-content: space-around !important;
 }
+.justify-evenly {
+  justify-content: space-evenly !important;
+}
 
 /* ============================================================ */
 /*  LAYOUT HELPERS                                              */
@@ -692,8 +695,11 @@
 /* ============================================================ */
 
 .invert {
-  color: var(--color-background) !important;
-  background: var(--color-foreground) !important;
+  color: var(--color-background);
+  background: var(--color-foreground);
+  * {
+    color: var(--color-background) !important;
+  }
 }
 
 @media (prefers-color-scheme: dark) {

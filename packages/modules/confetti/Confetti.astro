@@ -1,0 +1,42 @@
+---
+/**
+ * @stnd/modules/confetti/Confetti.astro
+ *
+ * A standalone component that triggers a confetti explosion on page load.
+ *
+ * It is safe to include even if the confetti script is not loaded; it will gracefully fail.
+ */
+---
+
+<script>
+  // Fire standard ready event on page load and attempt a guarded confetti burst.
+  document.addEventListener("astro:page-load", () => {
+    try {
+      // Use bracket access to avoid TypeScript/linters complaining about unknown properties.
+      // @ts-ignore
+      if (typeof window !== "undefined" && typeof window["confetti"] === "function") {
+         // @ts-ignore
+        window["confetti"]({
+          particleCount: 150,
+          spread: 90,
+          origin: { y: 0.7 },
+        });
+      } else {
+        // CDN script may still be loading — one retry
+        setTimeout(() => {
+           // @ts-ignore
+          if (typeof window !== "undefined" && typeof window["confetti"] === "function") {
+             // @ts-ignore
+            window["confetti"]({
+              particleCount: 150,
+              spread: 90,
+              origin: { y: 0.7 },
+            });
+          }
+        }, 600);
+      }
+    } catch (err) {
+      // Swallow any errors — confetti is non-critical.
+    }
+  });
+</script>

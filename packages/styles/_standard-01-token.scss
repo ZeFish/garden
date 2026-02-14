@@ -52,7 +52,7 @@
   --gap-body: var(--space-2);
   --gap-header: var(--space-8);
   --gap-footer: calc(var(--gap-body) * 1.5);
-  --gap-grid: 0.25lh;
+  --gap-grid: var(--space);
 
   --breakpoint-mobile: #{$mobile};
   --breakpoint-sm: #{$small};
@@ -165,12 +165,64 @@
   /* The *“Emphasis”* - has a tiny bit of weight/anticipation */
   --ease-emphasis: cubic-bezier(0.34, 1.56, 0.64, 1);
 
-  /* Animation */
+  /* Special Effects */
+  --ease-aggressive: cubic-bezier(0.7, 0, 0.3, 1);
+
+  --ease-stnd: cubic-bezier(0.5, 0, 0, 1);
+
+  --ease-invisibolt: cubic-bezier(1, 0, 0, 1);
+
+  /* Animation
+  a {
+    text-decoration-color: rgba(0,0,0,0);
+    transition: text-decoration-color 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    Soft Fade Out
+  }
+  a:hover {
+    text-decoration-color: rgba(0,0,0,1);
+    transition: text-decoration-color 0.15s ease-out;
+    Snappy Fade In
+  }
+  Intent	Variable Name	Value	Recommended Duration
+  Reaction	--ease-react	cubic-bezier(0.2, 1, 0.4, 1)	0.15s
+  Exit	--ease-out-soft	cubic-bezier(0.4, 0, 1, 1)	0.3s
+  .stnd-button {
+    transition:
+      background-color 0.2s cubic-bezier(0.25, 1, 0.5, 1),
+      transform 0.15s cubic-bezier(0.25, 1, 0.5, 1);
+  }
+
+  .stnd-button:active {
+    transform: scale(0.98); Tiny physical feedback
+  }
+  */
+
   --duration-instant: 100ms;
   --duration-fast: 200ms;
   --duration-standard: 350ms;
   --duration-slow: 500ms;
-  --transition: var(--duration-slow) var(--ease-emphasis);
+  --transition: var(--duration-slow) var(--ease-stnd);
+  --transition-btn:
+    background-color 0.2s cubic-bezier(0.25, 1, 0.5, 1),
+    transform 0.15s cubic-bezier(0.25, 1, 0.5, 1);
+
+  /* Shape Aliases */
+  --ease-shape-snappy: cubic-bezier(0.2, 0, 0, 1);
+  --ease-shape-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-shape-soft: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Interaction (Buttons, Links, Toggles) */
+  --ease-interaction: var(--duration-fast) var(--ease-shape-snappy);
+
+  /* Feedback (Success/Error states, validation) */
+  --ease-feedback: var(--duration-standard) var(--ease-shape-bounce);
+
+  /* Layout (Sidebars, expanding cards, Digital Garden navigation) */
+  --ease-surface: var(--duration-slow) var(--ease-shape-soft);
+
+  /* Enter/Exit (Modals, tooltips) */
+  --ease-enter: var(--duration-fast) ease-out;
+  --ease-exit: var(--duration-standard) ease-in;
 }
 
 #{$text-elements},

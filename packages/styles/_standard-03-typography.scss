@@ -50,10 +50,14 @@
 
   /* Heading Weight Hierarchy */
   --font-weight-h1: var(--font-weight-header);
-  --font-weight-h2: max(calc(var(--font-weight-header) * 0.85),
-      var(--font-weight));
-  --font-weight-h3: max(calc(var(--font-weight-header) * 0.85),
-      var(--font-weight));
+  --font-weight-h2: max(
+    calc(var(--font-weight-header) * 0.85),
+    var(--font-weight)
+  );
+  --font-weight-h3: max(
+    calc(var(--font-weight-header) * 0.85),
+    var(--font-weight)
+  );
   --font-weight-h4: var(--font-weight);
   --font-weight-h5: var(--font-weight);
   --font-weight-h6: var(--font-weight);
@@ -125,7 +129,7 @@ h6 {
   font-weight: 600;
 }
 
-h6+p {
+h6 + p {
   display: inline;
 }
 
@@ -145,13 +149,18 @@ a:visited {
   color: inherit;
   text-decoration: underline;
   text-decoration-thickness: var(--stroke-width);
-  text-decoration-color: var(--color-subtle);
-  transition: all var(--transition);
+  text-decoration-color: transparent;
+  transition:
+    text-decoration-color 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+    color var(--transition);
 }
 
 a:hover {
   color: var(--color-accent);
   text-decoration-color: var(--color-accent);
+  transition:
+    text-decoration-color 0.15s ease-out,
+    color var(--transition);
 }
 
 a.external-link::after {
@@ -229,7 +238,6 @@ pre,
     opacity var(--transition),
     color var(--transition),
     background-color var(--transition);
-
 
   &:hover {
     opacity: 1 !important;

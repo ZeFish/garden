@@ -171,6 +171,23 @@
     return "#000000";
   }
 
+  /** Resolve a CSS length (var, calc, unit) to pixels */
+  function resolvePx(value) {
+    if (typeof document === "undefined" || !value) return 0;
+    try {
+      const el = document.createElement("div");
+      el.style.position = "absolute";
+      el.style.visibility = "hidden";
+      el.style.width = value;
+      document.body.appendChild(el);
+      const px = parseFloat(getComputedStyle(el).width);
+      el.remove();
+      return isNaN(px) ? 0 : px;
+    } catch {
+      return 0;
+    }
+  }
+
   /** Read all token values from the current DOM cascade */
   function syncFromDOM() {
     // Detect current scheme
@@ -192,10 +209,15 @@
     ratio = parseFloat(readVar("--optical-ratio")) || 1.414;
 
     const rawGap = readVar("--gap-body");
-    gapBody = parseFloat(rawGap) || 1;
+    const pxSpace = resolvePx("var(--space)");
 
-    const rawRhythm = readVar("--rhythm-gap-new-line");
-    rhythmGap = parseFloat(rawRhythm) || 1;
+    // Calculate body gap multiplier
+    const pxGap = resolvePx(rawGap);
+    gapBody = pxSpace ? pxGap / pxSpace : 1;
+
+    // Calculate rhythm gap multiplier
+    const pxRhythm = resolvePx("var(--rhythm-gap-new-line)");
+    rhythmGap = pxSpace ? pxRhythm / pxSpace : 0.5;
 
     debug = document.documentElement.classList.contains("stnd-debug");
     theme = document.documentElement.getAttribute("data-theme") || "";
@@ -537,12 +559,12 @@
 
   function onGapInput(e) {
     gapBody = parseFloat(e.target.value);
-    writeVar("--gap-body", `${gapBody}rem`);
+    writeVar("--gap-body", `calc(var(--space) * ${gapBody})`);
   }
 
   function onRhythmGapInput(e) {
     rhythmGap = parseFloat(e.target.value);
-    writeVar("--rhythm-gap-new-line", `${rhythmGap}rem`);
+    writeVar("--rhythm-gap-new-line", `calc(var(--space) * ${rhythmGap})`);
   }
 
   // =========================================================================
@@ -634,6 +656,13 @@
             >{modCount} mod{modCount !== 1 ? "s" : ""}</span
           >
         {/if}
+        <button
+          class="lab-close-btn"
+          onclick={() => (view = "dormant")}
+          aria-label="Close Lab"
+        >
+          ✕
+        </button>
       </div>
     </header>
 
@@ -650,6 +679,7 @@
         {#if sectionsOpen.theme}
           <div class="lab-section-body">
             <div class="lab-field">
+              <label class="lab-field-label">Preset</label>
               <select class="lab-select" value={theme} onchange={onThemeChange}>
                 {#each THEMES as t (t.value)}
                   <option value={t.value} selected={t.value === theme}
@@ -802,58 +832,58 @@
         {#if sectionsOpen.scale}
           <div class="lab-section-body">
             <div class="lab-field">
-              <div class="lab-slider-label">
-                <label class="lab-field-label" for="lab-font-size"
-                  >Font Size</label
-                >
+              <label class="lab-field-label" for="lab-font-size"
+                >Font Size</label
+              >
+              <div class="lab-slider-wrapper">
+                <input
+                  id="lab-font-size"
+                  type="range"
+                  class="lab-range"
+                  value={fontSize}
+                  min="0.75"
+                  max="1.5"
+                  step="0.05"
+                  oninput={onFontSizeInput}
+                />
                 <span class="lab-readout">{fontSize.toFixed(2)}rem</span>
               </div>
-              <input
-                id="lab-font-size"
-                type="range"
-                class="lab-range"
-                value={fontSize}
-                min="0.75"
-                max="1.5"
-                step="0.05"
-                oninput={onFontSizeInput}
-              />
             </div>
             <div class="lab-field">
-              <div class="lab-slider-label">
-                <label class="lab-field-label" for="lab-line-height"
-                  >Line Height</label
-                >
+              <label class="lab-field-label" for="lab-line-height"
+                >Line Height</label
+              >
+              <div class="lab-slider-wrapper">
+                <input
+                  id="lab-line-height"
+                  type="range"
+                  class="lab-range"
+                  value={lineHeight}
+                  min="1"
+                  max="2"
+                  step="0.05"
+                  oninput={onLineHeightInput}
+                />
                 <span class="lab-readout">{lineHeight.toFixed(2)}</span>
               </div>
-              <input
-                id="lab-line-height"
-                type="range"
-                class="lab-range"
-                value={lineHeight}
-                min="1"
-                max="2"
-                step="0.05"
-                oninput={onLineHeightInput}
-              />
             </div>
             <div class="lab-field">
-              <div class="lab-slider-label">
-                <label class="lab-field-label" for="lab-ratio"
-                  >Optical Ratio</label
-                >
+              <label class="lab-field-label" for="lab-ratio"
+                >Optical Ratio</label
+              >
+              <div class="lab-slider-wrapper">
+                <input
+                  id="lab-ratio"
+                  type="range"
+                  class="lab-range"
+                  value={ratio}
+                  min="1"
+                  max="2"
+                  step="0.01"
+                  oninput={onRatioInput}
+                />
                 <span class="lab-readout">{ratio.toFixed(2)}</span>
               </div>
-              <input
-                id="lab-ratio"
-                type="range"
-                class="lab-range"
-                value={ratio}
-                min="1"
-                max="2"
-                step="0.01"
-                oninput={onRatioInput}
-              />
             </div>
           </div>
         {/if}
@@ -873,40 +903,38 @@
         {#if sectionsOpen.spacing}
           <div class="lab-section-body">
             <div class="lab-field">
-              <div class="lab-slider-label">
-                <label class="lab-field-label" for="lab-gap-body"
-                  >Body Gap</label
-                >
-                <span class="lab-readout">{gapBody.toFixed(2)}rem</span>
+              <label class="lab-field-label" for="lab-gap-body">Body Gap</label>
+              <div class="lab-slider-wrapper">
+                <input
+                  id="lab-gap-body"
+                  type="range"
+                  class="lab-range"
+                  value={gapBody}
+                  min="0"
+                  max="4"
+                  step="0.25"
+                  oninput={onGapInput}
+                />
+                <span class="lab-readout">{gapBody.toFixed(2)}x</span>
               </div>
-              <input
-                id="lab-gap-body"
-                type="range"
-                class="lab-range"
-                value={gapBody}
-                min="0"
-                max="4"
-                step="0.25"
-                oninput={onGapInput}
-              />
             </div>
             <div class="lab-field">
-              <div class="lab-slider-label">
-                <label class="lab-field-label" for="lab-rhythm-gap"
-                  >Rhythm Gap</label
-                >
-                <span class="lab-readout">{rhythmGap.toFixed(2)}rem</span>
+              <label class="lab-field-label" for="lab-rhythm-gap"
+                >Rhythm Gap</label
+              >
+              <div class="lab-slider-wrapper">
+                <input
+                  id="lab-rhythm-gap"
+                  type="range"
+                  class="lab-range"
+                  value={rhythmGap}
+                  min="0"
+                  max="4"
+                  step="0.25"
+                  oninput={onRhythmGapInput}
+                />
+                <span class="lab-readout">{rhythmGap.toFixed(2)}x</span>
               </div>
-              <input
-                id="lab-rhythm-gap"
-                type="range"
-                class="lab-range"
-                value={rhythmGap}
-                min="0"
-                max="4"
-                step="0.25"
-                oninput={onRhythmGapInput}
-              />
             </div>
           </div>
         {/if}
@@ -1117,6 +1145,26 @@
     background: color-mix(in srgb, var(--lab-text) 10%, transparent);
     font-size: 9px !important;
   }
+  .lab-close-btn {
+    all: unset;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 4px;
+    margin-left: 4px;
+    cursor: pointer;
+    color: var(--lab-dim);
+    font-size: 10px !important;
+    transition:
+      background 0.15s,
+      color 0.15s;
+  }
+  .lab-close-btn:hover {
+    background: color-mix(in srgb, var(--lab-text) 10%, transparent);
+    color: var(--lab-text);
+  }
   /* ═══════════ SCROLLABLE BODY ═══════════ */
   .lab-body {
     flex: 1;
@@ -1184,7 +1232,11 @@
 
   /* ═══════════ FIELDS ═══════════ */
   .lab-field {
-    margin-bottom: 10px;
+    margin-bottom: 8px;
+    display: grid;
+    grid-template-columns: 80px 1fr;
+    gap: 8px;
+    align-items: center;
   }
   .lab-field:last-child {
     margin-bottom: 0;
@@ -1197,7 +1249,7 @@
     color: var(--lab-dim);
     text-transform: uppercase;
     letter-spacing: 0.05em;
-    margin-bottom: 4px;
+    line-height: 1;
   }
 
   /* ═══════════ TEXT INPUT ═══════════ */
@@ -1269,19 +1321,23 @@
   }
 
   /* ═══════════ SLIDERS ═══════════ */
-  .lab-slider-label {
+  .lab-slider-wrapper {
     display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    margin-bottom: 4px;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
   }
   .lab-readout {
     font-size: 11px !important;
     color: var(--lab-dim);
     font-variant-numeric: tabular-nums;
+    width: 3.5em; /* Fixed width for alignment */
+    text-align: right;
+    flex-shrink: 0;
   }
   .lab-range {
-    width: 100%;
+    flex: 1;
+    min-width: 0;
     height: 4px;
     -webkit-appearance: none;
     appearance: none;

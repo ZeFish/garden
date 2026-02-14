@@ -26,8 +26,5 @@ export default {
   description:
     "Copy buttons, image zoom, scroll wrappers — client-side DOM enhancements for the reading experience.",
 
-  scripts: [
-    "@stnd/modules/enhance/client.js",
-    "https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js" // Test external script
-  ],
+  scripts: ["@stnd/modules/enhance/client.js"],
 };

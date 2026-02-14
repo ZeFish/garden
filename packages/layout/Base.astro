@@ -8,7 +8,6 @@
  * - Ensure `Launcher` is included by default in the system layer so every app
  *   benefits from the command palette.
  * - Add a global keyboard shortcut (Cmd/Ctrl+K) to open the launcher.
- * - Guard access to `confetti` to avoid runtime/type issues when the CDN isn't present.
  */
 
 import "virtual:stnd/styles";
@@ -19,6 +18,7 @@ import Footer from "./Footer.astro";
 import Hook from "@stnd/hook/Hook";
 
 import Toast from "@stnd/ui/Toast.astro";
+import Confetti from "@stnd/modules/confetti/Confetti.astro";
 import Lab from "@stnd/lab";
 import Launcher from "@stnd/ui/launcher/Launcher.svelte";
 import LauncherHint from "@stnd/ui/LauncherHint.astro";
@@ -136,6 +136,7 @@ const {
     <!-- SYSTEM LAYER -->
     <div id="standard-os" transition:persist="standard-os">
       <Toast />
+      <Confetti />
       <Lab client:load />
       <!-- Launcher included by default so apps have the command palette and the standard shortcut -->
       <Launcher client:load uiLang={lang} />
@@ -150,44 +151,14 @@ const {
       import "virtual:stnd/scripts";
     </script>
 
-    <!-- Global inline client script: boot behavior, guarded confetti, and Cmd/Ctrl+K shortcut -->
+    <!-- Global inline client script: boot behavior and Cmd/Ctrl+K shortcut -->
     <script is:inline>
-      // Fire standard ready event on page load and attempt a guarded confetti burst.
+      // Fire standard ready event on page load.
       document.addEventListener("astro:page-load", () => {
         try {
           window.dispatchEvent(new CustomEvent("standard:ready"));
         } catch (e) {
           // ignore
-        }
-
-        try {
-          // Use bracket access to avoid TypeScript/linters complaining about unknown properties.
-          if (
-            typeof window !== "undefined" &&
-            typeof window["confetti"] === "function"
-          ) {
-            window["confetti"]({
-              particleCount: 150,
-              spread: 90,
-              origin: { y: 0.7 },
-            });
-          } else {
-            // CDN script may still be loading — one retry
-            setTimeout(() => {
-              if (
-                typeof window !== "undefined" &&
-                typeof window["confetti"] === "function"
-              ) {
-                window["confetti"]({
-                  particleCount: 150,
-                  spread: 90,
-                  origin: { y: 0.7 },
-                });
-              }
-            }, 600);
-          }
-        } catch (err) {
-          // Swallow any errors — confetti is non-critical.
         }
       });
 

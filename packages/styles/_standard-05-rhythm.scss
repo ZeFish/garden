@@ -4,10 +4,13 @@ $content-tags: "h1, h2, h3, h4, h5, h6, p, ul, ol, li, dl, blockquote, pre, figu
 $wrapper-tags: "section, article, header, footer";
 $rhythm-participants: $content-tags + ", " + $wrapper-tags;
 
+:root {
+  --rhythm-gap-new-line: var(--space-d2);
+}
+
 /* ===== BULLETPROOF RHYTHM SYSTEM ===== */
 /* Applied to any container — cascades to children via margin-block-start */
 :where(.rhythm) {
-  --rhythm-gap-new-line: var(--space-d2);
   --rhythm-gap: calc(var(--space) + var(--rhythm-gap-new-line));
   --rhythm-gap-2: calc((var(--space) * 2) + var(--rhythm-gap-new-line));
   --rhythm-gap-3: calc((var(--space) * 3) + var(--rhythm-gap-new-line));
