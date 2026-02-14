@@ -7,6 +7,8 @@
   --noise-overlay: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='2' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='1'/%3E%3C/svg%3E");
   --noise-overlay-opacity: 0.08;
   --noise-overlay-blend: multiply;
+  
+  --effect-grain: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.05'/%3E%3C/svg%3E");
 }
 
 html.noise::after {
@@ -31,8 +33,249 @@ html.noise::after {
   z-index: 99999999;
 }
 
-.inky * {
+.ink * {
   /* filter: contrast(10%);*/
   /* Blurs the edges slightly, then high contrast makes them crisp but organic */
   text-shadow: 0 0 1px oklch(from currentColor l c h / 0.25);
+   }
+   
+   /* Enhancing high-DPI screens */
+@media (-webkit-min-device-pixel-ratio: 2) {
+  h1, h2, h3, p {
+    /* On Retina screens, we can afford a slightly tighter bleed */
+    text-shadow: 0 0 0.5px rgba(0,0,0,0.2); 
+  }
 }
+
+
+/* Apply it to the body */
+body {
+  background-color: var(--color-background);
+  /* This overlays the noise on top of your background color */
+  background-image: var(--effect-grain);
+  /* This ensures it doesn't look like a pattern, just texture */
+  background-attachment: fixed;
+}
+
+
+:root {
+  /* … existing noise-overlay … */
+  
+  /* Smart Blending:
+     - Light Mode: 'multiply' (Ink sinks into paper)
+     - Dark Mode:  'overlay'  (Texture sits on top of ink)
+  */
+  --effect-blend-mode: multiply;
+  --effect-opacity: 0.05;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --effect-blend-mode: overlay;
+    --effect-opacity: 0.15; /* Needs to be stronger to show on dark */
+  }
+}
+
+/* 1. Global Atmosphere (The Desk) */
+html::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 9999; /* Top layer */
+  background-image: var(--noise-overlay);
+  opacity: var(--effect-opacity);
+  mix-blend-mode: var(--effect-blend-mode);
+  pointer-events: none;
+}
+
+/* 2. The "Inky" Utility (refined) */
+.inky, 
+.prose p, 
+.prose li {
+  /* We use a transparent version of the current text color.
+     This ensures that if text is Red, the bleed is Red (not black).
+  */
+  --ink-bleed: oklch(from currentColor l c h / 0.15);
+  
+  /* A tighter shadow (0.35px) prevents the text from looking blurry/bold */
+  text-shadow: 0 0 0.35px var(--ink-bleed);
+  
+  /* Optional: "Rough" rendering for that letterpress feel */
+  -webkit-font-smoothing: auto; 
+}
+
+
+:root {
+  /* 1. Your Base Definition (Already exists) */
+  --optical-ratio: var(--ratio-silver); /* Currently 1.414 */
+  
+  /* 2. The Fluid Limits */
+  --font-size-min: 1rem;
+  --font-size-max: 1.35rem; /* A bit larger to let the slope work */
+
+  /* 3. The "Meta" Slope Calculation 
+     We take the ratio (e.g., 1.618), subtract 1 (0.618), 
+     and multiply by 1vw to turn it into a viewport unit.
+     
+     Golden (1.618) → 0.618vw slope (Aggressive, cinematic)
+     Silver (1.414) → 0.414vw slope (Subtle, book-like)
+  */
+  --font-slope: calc( (var(--optical-ratio) - 1) * 1vw );
+
+  /* 4. The Formula */
+  --font-size-fluid: clamp(
+    var(--font-size-min),
+    1rem + var(--font-slope), 
+    var(--font-size-max)
+  );
+
+  /* Apply it */
+  --font-size: var(--font-size-fluid);
+}
+
+@use "standard-00-variables" as *;
+
+/**
+ * @component Design Tokens
+ * @category Foundation
+ * @description Primitive design tokens forming the foundation of the design system.
+ * Includes "Self-Aware" fluid typography that scales based on the Optical Ratio.
+ */
+
+:root {
+  /* ===== 1. THE DNA (Optical Ratio) =====
+     Change this ONE variable, and the entire physics of the site changes.
+     - Golden (1.618): Dramatic, expressive, tightens up at size.
+     - Silver (1.414): Balanced, classic book feel.
+     - Major Second (1.125): Functional, dashboard-like, steady.
+  */
+  --ratio-golden: 1.618;
+  --ratio-silver: 1.414;
+  --ratio-halfstep: 1.272;
+  --ratio-quarterstep: 1.128;
+  
+  --optical-ratio: var(--ratio-silver);
+
+  /* ===== 2. THE META-COGNITION (Fluid Slopes) =====
+     Instead of magic numbers, we use the Ratio to determine "Physics".
+     
+     Slope: (Ratio - 1). 
+     - Golden (0.618) -> steep slope (fast growth).
+     - Silver (0.414) -> moderate slope.
+  */
+  --physics-slope: calc(var(--optical-ratio) - 1);
+
+  /* Growth Factor: How aggressive is the resizing?
+     We multiply the slope by 1vw to create a viewport-relative unit. */
+  --fluid-growth: calc(var(--physics-slope) * 0.8vw);
+
+  /* Tension Factor: How much do we tighten leading as we grow?
+     Higher ratios need more tension to keep large text readable. */
+  --fluid-tension: calc(var(--physics-slope) * 0.3vw);
+
+  /* ===== 3. FLUID TYPOGRAPHY ===== 
+     Base size starts at 1rem and grows according to the Physics Slope.
+  */
+  --font-size-min: 1rem;
+  --font-size-max: 1.35rem;
+
+  --font-size: clamp(
+    var(--font-size-min), 
+    1rem + var(--fluid-growth), 
+    var(--font-size-max)
+  );
+
+  /* ===== 4. FLUID LINE HEIGHT ===== 
+     This is the "Next Level" logic.
+     Start with the Optical Ratio as the base breathing room (in ems).
+     As the screen (and font) grows, SUBTRACT the Tension Factor.
+     
+     Why? Large text (Desktop) needs TIGHTER leading than small text (Mobile).
+     A steep ratio (Golden) creates huge text, so it applies MORE tension.
+  */
+  --line-height: clamp(
+    1.15em, 
+    calc(var(--optical-ratio) * 1em - var(--fluid-tension)), 
+    1.65em
+  );
+
+  /* Baseline for spacing calculations (still relative to unitless ratio for math) */
+  --baseline: 1rlh; 
+
+  /* … [Rest of your existing color seeds and spacing tokens] … */
+  --color-light-background: white;
+  --color-light-foreground: #262626;
+  --tooltip-background: #1a1a1a;
+  --tooltip-text: #ffffff;
+
+  /* Spacing logic derived from the new fluid line-height */
+  --trim: calc(0.5em - (1em / 2)); /* Rough cap-height trim estimate */
+  
+  /* … [Keep your existing Spacing Scale & Z-Index] … */
+  --gap-body: var(--space-2);
+  --gap-header: var(--space-8);
+  --gap-footer: calc(var(--gap-body) * 1.5);
+  
+  /* … [Keep your existing Breakpoints & Motion] … */
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --duration-standard: 350ms;
+}
+
+/* _standard-03-typography.scss */
+
+h1, h2, h3, h4, h5, h6 {
+  /* … existing styles … */
+  
+  /* 1. Define the "Ideal" breathing room.
+     Headers need tighter leading than body text. 
+     As text gets bigger, the ratio gets smaller (1.1 vs 1.5).
+  */
+  --leading-ideal: calc(1em + 0.5rem); 
+
+  /* 2. The QUANTUM SNAP
+     We take that ideal value and round it to the nearest baseline unit.
+     If your baseline is 24px:
+     - Ideal 40px -> Snaps to 48px (2 lines)
+     - Ideal 20px -> Snaps to 24px (1 line)
+  */
+  line-height: round(nearest, var(--leading-ideal), var(--baseline));
+
+  /* 3. The Cap-Height Trim (The "Trim-Both" standard)
+     Since we are snapping line-height, we must trim the extra space 
+     from the top/bottom of the text box so it sits flush on the grid lines.
+     (You already have this in your tokens, but ensure it's here)
+  */
+  text-box-trim: trim-both;
+  text-box-edge: cap alphabetic;
+}
+
+@mixin grid-line-height($tightness: 1.1) {
+  /* The "Target" is simply the font-size * tightness */
+  --target-lh: calc(1em * #{$tightness});
+  
+  /* The Snap: Force it to be a multiple of --baseline */
+  line-height: round(up, var(--target-lh), var(--baseline));
+  
+  /* Why 'up'? 
+     'nearest' might snap down and cause letters to clash. 
+     'up' ensures we always have *at least* enough room. */
+}
+
+/* Usage in your Header sizes */
+h1 {
+  /* Giant text needs very tight leading (1.05x), then snap up */
+  @include grid-line-height(1.05); 
+}
+
+h2, h3 {
+  /* Medium headers breathe a bit more (1.15x), then snap up */
+  @include grid-line-height(1.15);
+}
+
+h4, h5, h6 {
+  /* Small headers need body-like leading (1.3x), then snap up */
+  @include grid-line-height(1.3);
+}
+
+
+

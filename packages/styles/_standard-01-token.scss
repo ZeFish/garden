@@ -171,6 +171,9 @@
   --ease-stnd: cubic-bezier(0.5, 0, 0, 1);
 
   --ease-invisibolt: cubic-bezier(1, 0, 0, 1);
+  
+  /* Analog : It starts with a burst of energy (the push) and spends 80% of its time slowly losing that energy. */
+  --ease-friction: cubic-bezier(0.22, 1, 0.36, 1);
 
   /* Animation
   a {
