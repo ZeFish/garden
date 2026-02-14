@@ -51,6 +51,7 @@ button,
 a.btn {
   @extend %surface;
   @extend %padding-text;
+  padding: var(--space-d4) var(--space-d2) !important;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -103,7 +104,7 @@ button.small,
 a.btn.small,
 button.smaller,
 a.btn.smaller {
-  padding: var(--space-d5) var(--space-d3);
+  padding: var(--space-d5) var(--space-d3) !important;
   font-size: var(--size-sm);
 }
 
