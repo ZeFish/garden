@@ -92,7 +92,7 @@ const relatedWithUrls = relatedNotes.map((item) => {
       <ul>
         {relatedWithUrls.map((item) => (
           <li>
-            <a href={item.url} class="no-underline" data-astro-prefetch>
+            <a href={item.url} class="no-decoration" data-astro-prefetch>
               {item.title || item.slug}
             </a>
           </li>

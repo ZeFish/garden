@@ -52,6 +52,7 @@ const siteUrl = Astro.site ? Astro.site.toString() : "";
 
     <button
       class="stnd-header-burger"
+      style="box-shadow:none;"
       aria-label="Menu"
       aria-expanded="false"
       data-stnd-burger
@@ -94,6 +95,13 @@ const siteUrl = Astro.site ? Astro.site.toString() : "";
   </nav>
 </header>
 
+<div class="stnd-slot-bl" data-stnd-bl>
+  <slot name="bottom-left" />
+</div>
+<div class="stnd-slot-br" data-stnd-br>
+  <slot name="bottom-right" />
+</div>
+
 <script>
   document.addEventListener("astro:page-load", () => {
     const header = document.querySelector("[data-stnd-header]") as HTMLElement;
@@ -125,6 +133,21 @@ const siteUrl = Astro.site ? Astro.site.toString() : "";
       ?.querySelectorAll("a")
       .forEach((a) => a.addEventListener("click", close));
 
+    // Close menu when clicking backdrop (the ul itself)
+    menu?.addEventListener("click", (e) => {
+      if (e.target === menu) {
+        close();
+      }
+    });
+
+    // Close menu on resize if switching to desktop
+    function onResize() {
+      if (window.innerWidth > 600 && header.classList.contains("is-open")) {
+        close();
+      }
+    }
+    window.addEventListener("resize", onResize);
+
     // ── Scroll behavior ──
     let lastY = window.scrollY;
     let ticking = false;
@@ -147,10 +170,13 @@ const siteUrl = Astro.site ? Astro.site.toString() : "";
             header.classList.add("is-hidden");
             header.classList.remove("is-scrolled");
           }
-          // Scrolling up — show with backdrop
+          // Scrolling up — show with backdrop (require minimum delta)
           else if (y < lastY) {
-            header.classList.remove("is-hidden");
-            header.classList.add("is-scrolled");
+            const deltaUp = lastY - y;
+            if (deltaUp > 50) {
+              header.classList.remove("is-hidden");
+              header.classList.add("is-scrolled");
+            }
           }
         }
 
@@ -161,11 +187,18 @@ const siteUrl = Astro.site ? Astro.site.toString() : "";
 
     window.addEventListener("scroll", onScroll, { passive: true });
 
+    // Initial check
+    if (window.scrollY > 10) {
+      header.classList.remove("is-at-top");
+      header.classList.add("is-scrolled");
+    }
+
     // ── Cleanup for View Transitions ──
     document.addEventListener(
       "astro:before-swap",
       () => {
         window.removeEventListener("scroll", onScroll);
+        window.removeEventListener("resize", onResize);
         close();
       },
       { once: true },
@@ -181,17 +214,19 @@ const siteUrl = Astro.site ? Astro.site.toString() : "";
     left: 0;
     right: 0;
     z-index: 300;
+    min-height: 0;
     padding-inline: var(--gap-body);
     padding-block: var(--space);
     background: var(--modal-background);
     backdrop-filter: var(--filter-blur);
     border-bottom: var(--border);
     transition:
-      transform 0.5s ease-in-out,
-      background 0.5s ease-in-out,
-      backdrop-filter 0.5s ease-in-out,
-      border-bottom 0.5s ease-in-out,
-      box-shadow 0.5s ease-in-out,
+      transform var(--duration-standard) var(--ease-stnd),
+      background var(--duration-standard) var(--ease-stnd),
+      backdrop-filter var(--duration-standard) var(--ease-stnd),
+      border-bottom var(--duration-standard) var(--ease-stnd),
+      box-shadow var(--duration-standard) var(--ease-stnd),
+      min-height var(--duration-standard) var(--ease-stnd),
       padding var(--transition);
     max-width: 100%;
   }
@@ -214,20 +249,7 @@ const siteUrl = Astro.site ? Astro.site.toString() : "";
 
   /* Mobile menu open: frosted overlay */
   .stnd-header.is-open {
-    background: transparent;
-    backdrop-filter: none;
-    border-bottom-color: transparent;
-    box-shadow: none;
-  }
-  .stnd-header.is-open::after {
-    content: "";
-    position: fixed;
-    inset: 0;
-    height: 100dvh;
-    background: var(--modal-background);
-    backdrop-filter: var(--filter-blur);
-    pointer-events: none;
-    z-index: -1;
+    min-height: 100vh;
   }
 
   /* ── Nav layout ── */
@@ -260,6 +282,7 @@ const siteUrl = Astro.site ? Astro.site.toString() : "";
     li::before {
       display: none;
     }
+    transition: none;
   }
 
   .stnd-header-menu a {
@@ -279,8 +302,8 @@ const siteUrl = Astro.site ? Astro.site.toString() : "";
     display: none;
     position: relative;
     z-index: 10;
-    width: 1.25rem;
-    height: 1rem;
+    width: var(--space-half);
+    height: var(--space-half);
     padding: 0;
     border: none;
     background: none;
@@ -297,14 +320,17 @@ const siteUrl = Astro.site ? Astro.site.toString() : "";
     transition: all 0.3s ease;
   }
   .stnd-header-burger span:nth-child(1) {
-    top: 0;
-  }
-  .stnd-header-burger span:nth-child(2) {
-    top: 0.45rem;
+    top: 0rem;
     width: 70%;
   }
+  .stnd-header-burger span:nth-child(2) {
+    top: 0.4rem;
+    width: 50%;
+    display: none;
+  }
   .stnd-header-burger span:nth-child(3) {
-    top: 0.9rem;
+    top: 0.4rem;
+    width: 70%;
   }
 
   /* Burger → X animation */
@@ -335,11 +361,17 @@ const siteUrl = Astro.site ? Astro.site.toString() : "";
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: var(--space-2);
+      gap: var(--space-3);
       opacity: 0;
       pointer-events: none;
-      transition: opacity var(--transition);
+      transition: opacity var(--duration-slow) var(--ease-stnd);
       z-index: 5;
+      will-change: opacity;
+      background: radial-gradient(
+        at 50% 50%,
+        var(--color-background) 0px,
+        transparent 100%
+      );
     }
 
     .stnd-header.is-open .stnd-header-menu {
@@ -349,6 +381,38 @@ const siteUrl = Astro.site ? Astro.site.toString() : "";
 
     .stnd-header-menu a {
       font-size: var(--size-2xl);
+      font-weight: var(--font-weight-header);
     }
+  }
+
+  /* ── Bottom Slots ── */
+  .stnd-slot-bl,
+  .stnd-slot-br {
+    position: fixed;
+    z-index: 290;
+    bottom: var(--gap-body);
+    transition:
+      transform var(--duration-slow) var(--ease-stnd),
+      opacity var(--duration-slow) var(--ease-stnd);
+    /* Default state: Visible */
+    transform: translateY(0);
+    opacity: 1;
+    will-change: transform, opacity;
+  }
+
+  .stnd-slot-bl {
+    left: var(--gap-body);
+  }
+
+  .stnd-slot-br {
+    right: var(--gap-body);
+  }
+
+  /* Hidden state controlled by Header sibling */
+  .stnd-header.is-hidden ~ .stnd-slot-bl,
+  .stnd-header.is-hidden ~ .stnd-slot-br {
+    transform: translateY(var(--space));
+    opacity: 0;
+    pointer-events: none;
   }
 </style>

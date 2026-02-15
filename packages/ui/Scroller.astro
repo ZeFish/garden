@@ -1,0 +1,11 @@
+---
+/**
+ * Scroller.astro
+ *
+ * Astro wrapper for Scroller.svelte that ensures it always hydrates on load.
+ * Usage: <Scroller /> (no client:load needed)
+ */
+import SvelteScroller from "./Scroller.svelte";
+---
+
+<SvelteScroller client:load />

@@ -259,6 +259,8 @@
   --color-dark: var(--color-light-foreground);
   --color-darker: oklch(from var(--color-dark) l c h / 0.15);
 
+  --color-glass: oklch(from var(--color-background) l c h / 0.1);
+
   /* Tooltip ease (bg/text defaults live in _standard-01-token.scss) */
   --tooltip-ease: cubic-bezier(0.25, 1, 0.5, 1);
 

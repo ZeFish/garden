@@ -18,9 +18,9 @@
 
   let activeCategory = $state("general");
 
-    onMount(() => {
-        setSize({ width: "wide", height: "tall" });
-    });
+  onMount(() => {
+    setSize({ width: "wide", height: "tall" });
+  });
 
   // ─── Mock State ─────────────────────────────────────────────
   let startupView = $state("dashboard");

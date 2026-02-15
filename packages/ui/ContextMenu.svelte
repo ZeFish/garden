@@ -93,7 +93,7 @@
 {#if open}
   <div
     bind:this={menuElement}
-    class="context-menu-content"
+    class="context-menu-content m-0 no-rhythm"
     style:left="{x}px"
     style:top="{y}px"
     style:visibility={positioned ? "visible" : "hidden"}
@@ -113,17 +113,21 @@
     position: fixed;
     z-index: var(--z-dropdown);
     min-width: 12rem;
-    padding: var(--space-d4);
-    background: oklch(from var(--color-background) l c h / 0.75);
-    backdrop-filter: var(--filter-blur);
+    padding: var(--space-d8);
+    background: var(--color-glass);
+    backdrop-filter: var(--filter-glass);
     border: var(--border);
     border-radius: var(--radius);
-    box-shadow: var(--shadow-lg), var(--shadow-ring);
+    box-shadow: var(--shadow-raised), var(--shadow-glow);
     display: flex;
     flex-direction: column;
     gap: 2px;
-    animation: menu-in var(--duration-fast) var(--bezier);
+    animation: menu-in var(--duration-fast) var(--ease-stnd);
     transform-origin: top left;
+    background-image: var(--effect-grain);
+    * {
+      text-shadow: none !important;
+    }
   }
 
   @keyframes menu-in {

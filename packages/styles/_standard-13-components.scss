@@ -101,11 +101,15 @@ a.btn {
 }
 
 button.small,
-a.btn.small,
+a.btn.small {
+  padding: var(--space-d6) var(--space-d3) !important;
+  font-size: var(--size-sm);
+}
+
 button.smaller,
 a.btn.smaller {
   padding: var(--space-d6) var(--space-d3) !important;
-  font-size: var(--size-sm);
+  font-size: var(--size-xs);
 }
 
 button:focus-visible,
@@ -233,8 +237,18 @@ a.btn.ghost {
   font-weight: 600;
   font-family: var(--font-interface);
   user-select: none;
+  transition: all var(--transition);
 
   font-variation-settings: "wdth" 900;
+
+  &.small {
+    padding: 0 var(--space-d4) !important;
+    font-size: var(--size-xs);
+  }
+  &.smaller {
+    padding: 0 var(--space-d4) !important;
+    font-size: var(--size-2xs);
+  }
 
   svg {
     max-height: var(--size-xs);
@@ -512,7 +526,7 @@ a.badge.secondary:hover,
 }
 
 .card > * + * {
-  padding-block-start: var(--space);
+  margin-block-start: var(--space);
 }
 
 .card > header:first-child {

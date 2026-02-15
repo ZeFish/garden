@@ -2,35 +2,21 @@
 /**
  * LauncherHint.astro
  *
- * Renders a small floating launcher hint button (⌘K) that:
- * - is visible only when the window is scrolled to the top (configurable threshold)
- * - respects prefers-reduced-motion
- * - toggles the launcher via a dynamic import on click
- *
- * Usage:
- * <LauncherHint client:load threshold={0} />
- *
- * Props:
- * - threshold: number (pixels from top to consider "at top"; default 0)
- * - class: string (additional classes)
- * - title: string (button title)
+ * Renders a small launcher hint button (⌘K).
+ * Logic for visibility/positioning is now handled by the container (e.g. Header slots).
  */
 const {
-  threshold = 0,
-  class: className = "",
   title = "Open Launcher — Cmd/Ctrl+K",
   kbd = "⌘K",
+  class: className = "",
 } = Astro.props;
 ---
 
 <button
-  id="launcher-hint"
-  class={`launcher-hint kbd ghost subtle ${className}`}
+  class={`smaller ghost text-subtle ${className}`}
   aria-label={title}
   title={title}
-  data-threshold={String(threshold)}
   type="button"
-  aria-hidden="true"
   onclick="(function(){ try{ import('@stnd/ui/launcher/launcher').then(function(m){ if(m && typeof m.launcherToggle==='function') m.launcherToggle(''); }).catch(function(){}); }catch(e){} })()"
 >
   <span class="launcher-kbd" aria-hidden="true">{kbd}</span>
@@ -38,119 +24,11 @@ const {
 
 <style>
   .launcher-hint {
-    position: fixed;
-    right: var(--gap-body);
-    bottom: var(--gap-footer);
-    z-index: 9999;
-
     cursor: pointer;
     user-select: none;
-
-    /* Hidden by default; script will toggle the class */
-    opacity: 0;
-    pointer-events: none;
-    transform: translateY(calc(var(--space) * -1));
-  }
-
-  .launcher-hint:not(.lh-hidden) {
-    opacity: 0.5;
-    pointer-events: auto;
-    transform: translateY(0);
+    /* Ensure it behaves as a simple button */
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
   }
 </style>
-
-<script is:inline>
-  // Mirror Header.astro: batch scroll work via requestAnimationFrame and
-  // show/hide the hint depending on scroll direction:
-  // - visible at top
-  // - hide when scrolling down past 100px
-  // - show when scrolling up
-  document.addEventListener("astro:page-load", () => {
-    const btn = document.getElementById("launcher-hint");
-    if (!btn) return;
-
-    // Per-element init guard
-    if (btn.dataset.lhInitialized === "true") return;
-    btn.dataset.lhInitialized = "true";
-
-    // threshold (pixels from top to consider 'at top')
-    const thresholdAttr = parseInt(
-      btn.getAttribute("data-threshold") || "0",
-      10,
-    );
-    const threshold = Number.isFinite(thresholdAttr) ? thresholdAttr : 0;
-
-    let lastY = window.scrollY || 0;
-    let ticking = false;
-
-    function applyTopState() {
-      btn.classList.add("is-at-top");
-      btn.classList.remove("is-hidden", "is-scrolled", "lh-hidden");
-      btn.setAttribute("aria-hidden", "false");
-    }
-
-    function applyHiddenState() {
-      btn.classList.remove("is-at-top", "is-scrolled");
-      btn.classList.add("is-hidden", "lh-hidden");
-      btn.setAttribute("aria-hidden", "true");
-    }
-
-    function applyScrolledState() {
-      btn.classList.remove("is-at-top", "is-hidden");
-      btn.classList.add("is-scrolled");
-      btn.classList.remove("lh-hidden");
-      btn.setAttribute("aria-hidden", "false");
-    }
-
-    function onScroll() {
-      if (ticking) return;
-      ticking = true;
-      requestAnimationFrame(() => {
-        const y = window.scrollY || 0;
-
-        // At top — visible
-        if (y < 10 && y <= threshold) {
-          applyTopState();
-        } else {
-          btn.classList.remove("is-at-top");
-
-          // Scrolling down past 100px — hide
-          if (y > lastY && y > 100) {
-            applyHiddenState();
-          }
-          // Scrolling up — show with scrolled style
-          else if (y < lastY) {
-            applyScrolledState();
-          }
-        }
-
-        lastY = y <= 0 ? 0 : y;
-        ticking = false;
-      });
-    }
-
-    // Attach listeners (passive where appropriate)
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-
-    // Cleanup for view transitions (match Header.astro behavior)
-    document.addEventListener(
-      "astro:before-swap",
-      () => {
-        window.removeEventListener("scroll", onScroll);
-        window.removeEventListener("resize", onScroll);
-      },
-      { once: true },
-    );
-
-    // Initial evaluation
-    try {
-      const initY = window.scrollY || 0;
-      if (initY < 10 && initY <= threshold) applyTopState();
-      else if (initY > 100) applyHiddenState();
-      else applyScrolledState();
-    } catch (e) {
-      // ignore
-    }
-  });
-</script>

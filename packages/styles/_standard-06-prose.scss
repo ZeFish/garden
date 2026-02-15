@@ -189,11 +189,12 @@
     p:has(img) {
       margin-inline: 0;
     }
-
-    .accent,
-    .feature,
-    .editorial,
-    .full {
+  }
+  @media (max-width: #{$small}) {
+    .card.accent,
+    .card.feature,
+    .card.editorial,
+    .card.full {
       margin-inline: calc(var(--space) * -1);
       border-radius: 0;
     }

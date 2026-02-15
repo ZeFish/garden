@@ -2,7 +2,6 @@
   let progress = $state(0);
 
   function updateProgress() {
-    alert("hoila");
     const scrollTop = window.scrollY;
     const docHeight =
       document.documentElement.scrollHeight - window.innerHeight;
@@ -20,7 +19,6 @@
 <div class="progress-container">
   <div class="progress-bar" style="width: {progress}%"></div>
 </div>
-awda
 
 <style>
   .progress-container {
@@ -28,15 +26,17 @@ awda
     top: 0;
     left: 0;
     width: 100%;
-    height: var(--space);
+    height: var(--stroke-width-lg);
     z-index: 999999999;
     pointer-events: none;
   }
 
   .progress-bar {
     height: 100%;
-    background-color: var(--color-accent, #ff3e00);
-    box-shadow: var(--shadow);
-    transition: width var(--transition);
+    background-color: oklch(from var(--color-foreground) l c h / 0.15);
+    backdrop-filter: var(--filter-glass);
+    box-shadow: var(--shadow-lg) !important;
+    transition: width var(--duration-instant) var(--ease-standard);
+    border-radius: var(--radius);
   }
 </style>

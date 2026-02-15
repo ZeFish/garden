@@ -10,8 +10,8 @@
    * Keyboard: ⇧⌘S toggle · ⇧⌘D debug · Esc close
    */
   import { onMount } from "svelte";
-  import { fly } from "svelte/transition";
-  import { cubicInOut } from "svelte/easing";
+  import { fly, slide } from "svelte/transition";
+  import { circInOut } from "svelte/easing";
 
   // =========================================================================
   // THEMES
@@ -52,6 +52,7 @@
   let isScrolling = $state(false);
   let pinned = $state(false);
   let scrollTimer;
+  let sidebarEl;
 
   function openLab() {
     clearTimeout(closeTimer);
@@ -60,10 +61,19 @@
 
   function requestCloseLab() {
     if (pinned) return;
+    // Keep open if user is interacting with inputs inside
+    if (
+      sidebarEl &&
+      typeof document !== "undefined" &&
+      sidebarEl.contains(document.activeElement)
+    ) {
+      return;
+    }
+
     clearTimeout(closeTimer);
     closeTimer = setTimeout(() => {
       view = "dormant";
-    }, 100);
+    }, 100); // Increased delay for smoother transitions
   }
 
   function cancelCloseLab() {
@@ -98,6 +108,7 @@
     if (typeof sessionStorage !== "undefined") {
       sessionStorage.setItem("stnd-scheme", userScheme);
       sessionStorage.setItem("stnd-pinned", String(pinned));
+      sessionStorage.setItem("stnd-sections", JSON.stringify(sectionsOpen));
     }
     if (typeof document !== "undefined") {
       if (userScheme === "auto") {
@@ -128,6 +139,7 @@
   let rhythmGap = $state(1);
   let ratio = $state(1.414);
   let gapBody = $state(1);
+  let radius = $state(0);
   let debug = $state(false);
   let theme = $state("");
 
@@ -159,6 +171,17 @@
   function writeVar(token, value) {
     document.documentElement.style.setProperty(token, value);
     modified = new Set([...modified, token]);
+
+    // Persist to session
+    try {
+      const overrides = JSON.parse(
+        sessionStorage.getItem("stnd-overrides") || "{}",
+      );
+      overrides[token] = value;
+      sessionStorage.setItem("stnd-overrides", JSON.stringify(overrides));
+    } catch {
+      /* noop */
+    }
   }
 
   /** Convert any CSS color to #hex for <input type="color"> */
@@ -239,6 +262,11 @@
     const pxRhythm = resolvePx("var(--rhythm-gap-new-line)");
     rhythmGap = pxSpace ? pxRhythm / pxSpace : 0.5;
 
+    // Calculate radius multiplier
+    const rawRadius = readVar("--radius");
+    const pxRadius = resolvePx(rawRadius);
+    radius = pxSpace ? pxRadius / pxSpace : 0;
+
     debug = document.documentElement.classList.contains("stnd-debug");
     theme = document.documentElement.getAttribute("data-theme") || "";
     viewportW = window.innerWidth;
@@ -260,6 +288,7 @@
       "--optical-ratio",
       "--gap-body",
       "--rhythm-gap-new-line",
+      "--radius",
     ];
     for (const t of tokens) {
       defaults[t] = readVar(t);
@@ -312,6 +341,7 @@
       "--optical-ratio",
       "--gap-body",
       "--rhythm-gap-new-line",
+      "--radius",
     ];
     const css = tokens
       .filter((t) => modified.has(t))
@@ -322,9 +352,9 @@
       .join("\n");
     if (css) {
       navigator.clipboard?.writeText(`:root {\n${css}\n}`);
-      window.toast?.success("CSS copied");
+      window.toast?.("CSS copied", "success");
     } else {
-      window.toast?.info("No overrides to copy");
+      window.toast?.("No overrides to copy", "info");
     }
   }
 
@@ -388,6 +418,33 @@
     const savedPanel = sessionStorage.getItem("stnd-panel-state");
     if (savedPanel === "open") view = "open";
 
+    // Restore sections
+    try {
+      const savedSections = JSON.parse(
+        sessionStorage.getItem("stnd-sections") || "{}",
+      );
+      if (Object.keys(savedSections).length > 0) {
+        sectionsOpen = { ...sectionsOpen, ...savedSections };
+      }
+    } catch {
+      /* noop */
+    }
+
+    // Restore overrides
+    try {
+      const savedOverrides = JSON.parse(
+        sessionStorage.getItem("stnd-overrides") || "{}",
+      );
+      if (Object.keys(savedOverrides).length > 0) {
+        for (const [token, value] of Object.entries(savedOverrides)) {
+          document.documentElement.style.setProperty(token, value);
+        }
+        modified = new Set([...modified, ...Object.keys(savedOverrides)]);
+      }
+    } catch {
+      /* noop */
+    }
+
     // Read current values from cascade
     syncFromDOM();
     storeDefaults();
@@ -428,7 +485,7 @@
         document.documentElement.classList.toggle("stnd-debug", debug);
         sessionStorage.setItem("stnd-debug-mode", String(debug));
         syncDebugOverlays(debug);
-        window.toast?.info(`Debug ${debug ? "on" : "off"}`);
+        window.toast?.(`Debug ${debug ? "on" : "off"}`, "info");
       }
       if (e.key === "Escape" && view !== "dormant") {
         view = "dormant";
@@ -447,12 +504,21 @@
       }, 500);
     }
 
+    function onGlobalClick(e) {
+      if (view !== "open" || pinned) return;
+      if (sidebarEl && sidebarEl.contains(e.target)) return;
+      if (e.target.closest(".lab-handler")) return;
+      view = "dormant";
+    }
+
     document.addEventListener("keydown", onKey);
+    document.addEventListener("click", onGlobalClick);
     window.addEventListener("resize", onResize);
     window.addEventListener("scroll", onScroll, { passive: true });
 
     return () => {
       document.removeEventListener("keydown", onKey);
+      document.removeEventListener("click", onGlobalClick);
       window.removeEventListener("resize", onResize);
       window.removeEventListener("scroll", onScroll);
       mql.removeEventListener("change", onSchemeChange);
@@ -514,6 +580,7 @@
       "--optical-ratio",
       "--gap-body",
       "--rhythm-gap-new-line",
+      "--radius",
     ];
     for (const tok of tokensToClear) {
       document.documentElement.style.removeProperty(tok);
@@ -527,19 +594,12 @@
     }
     sessionStorage.setItem("stnd-theme", t);
 
-    // Blueprint theme auto-enables debug overlays
-    if (t === "blueprint") {
-      syncDebugOverlays(true);
-    } else if (!debug) {
-      syncDebugOverlays(false);
-    }
-
     // Re-read all values after cascade settles
     requestAnimationFrame(() => {
       syncFromDOM();
       storeDefaults();
     });
-    window.toast?.info(`Theme: ${t || "None"}`);
+    window.toast?.(`Theme: ${t || "None"}`, "info");
   }
 
   // =========================================================================
@@ -613,6 +673,11 @@
     writeVar("--rhythm-gap-new-line", `calc(var(--space) * ${rhythmGap})`);
   }
 
+  function onRadiusInput(e) {
+    radius = parseFloat(e.target.value);
+    writeVar("--radius", `calc(var(--space) * ${radius})`);
+  }
+
   // =========================================================================
   // HANDLERS — Debug
   // =========================================================================
@@ -621,7 +686,7 @@
     document.documentElement.classList.toggle("stnd-debug", debug);
     sessionStorage.setItem("stnd-debug-mode", String(debug));
     syncDebugOverlays(debug);
-    window.toast?.info(`Debug ${debug ? "on" : "off"}`);
+    window.toast?.(`Debug ${debug ? "on" : "off"}`, "info");
   }
 
   // =========================================================================
@@ -634,6 +699,8 @@
     sessionStorage.removeItem("stnd-theme");
     sessionStorage.removeItem("stnd-debug-mode");
     sessionStorage.removeItem("stnd-panel-state");
+    sessionStorage.removeItem("stnd-overrides");
+    sessionStorage.removeItem("stnd-sections");
     modified = new Set();
     theme = "";
     debug = false;
@@ -678,7 +745,8 @@
      ====================================================================== -->
 {#if view === "open"}
   <div
-    transition:fly={{ x: 320, duration: 500, easing: cubicInOut }}
+    bind:this={sidebarEl}
+    transition:fly={{ x: 320, duration: 500, easing: circInOut }}
     class="lab-sidebar"
     role="dialog"
     tabindex="-1"
@@ -689,16 +757,18 @@
     <!-- ═══════════ HEADER ═══════════ -->
     <header class="lab-header">
       <div class="lab-header-title">
-        <span class="lab-logo">⚗</span>
-        <h2>Lab</h2>
+        <h2>stnd</h2>
         {#if version}<span class="lab-version">v{version}</span>{/if}
       </div>
       <div class="lab-header-meta">
-        <span class="lab-meta-item" title="Viewport Width">
-          {viewportW}px <span class="lab-bp">{getBreakpoint(viewportW)}</span>
+        <span class="badge ghost small text-subtle" title="Viewport Width">
+          {viewportW}px
         </span>
+        <span class="badge ghost small text-subtle"
+          >{getBreakpoint(viewportW)}</span
+        >
         <button
-          class="lab-meta-item lab-scheme-pill"
+          class="smaller ghost"
           onclick={() => {
             const modes = ["auto", "light", "dark"];
             userScheme = modes[(modes.indexOf(userScheme) + 1) % modes.length];
@@ -707,13 +777,9 @@
         >
           {userScheme === "auto" ? "auto" : scheme}
         </button>
-        {#if modCount > 0}
-          <span class="lab-meta-item lab-mod-pill"
-            >{modCount} mod{modCount !== 1 ? "s" : ""}</span
-          >
-        {/if}
+
         <button
-          class="lab-pin-btn"
+          class="smaller icon ghost"
           onclick={() => (pinned = !pinned)}
           aria-label={pinned ? "Unpin Lab" : "Pin Lab"}
           title={pinned ? "Unpin Lab" : "Pin Lab"}
@@ -721,7 +787,7 @@
           {pinned ? "●" : "○"}
         </button>
         <button
-          class="lab-close-btn"
+          class="smaller icon ghost"
           onclick={() => (view = "dormant")}
           aria-label="Close Lab"
         >
@@ -741,7 +807,10 @@
           <span class="lab-section-title">Theme</span>
         </button>
         {#if sectionsOpen.theme}
-          <div class="lab-section-body">
+          <div
+            class="lab-section-body"
+            transition:slide={{ duration: 200, easing: circInOut }}
+          >
             <div class="lab-field">
               <label class="lab-field-label">Preset</label>
               <select class="lab-select" value={theme} onchange={onThemeChange}>
@@ -768,7 +837,10 @@
           <span class="lab-section-title">Colors</span>
         </button>
         {#if sectionsOpen.colors}
-          <div class="lab-section-body">
+          <div
+            class="lab-section-body"
+            transition:slide={{ duration: 500, easing: circInOut }}
+          >
             <div class="lab-field">
               <label class="lab-field-label" for="lab-bg-text">Background</label
               >
@@ -829,7 +901,10 @@
           <span class="lab-section-title">Typography</span>
         </button>
         {#if sectionsOpen.typography}
-          <div class="lab-section-body">
+          <div
+            class="lab-section-body"
+            transition:slide={{ duration: 500, easing: circInOut }}
+          >
             <div class="lab-field">
               <label class="lab-field-label" for="lab-font-body">Body</label>
               <input
@@ -894,7 +969,10 @@
           <span class="lab-section-title">Scale</span>
         </button>
         {#if sectionsOpen.scale}
-          <div class="lab-section-body">
+          <div
+            class="lab-section-body"
+            transition:slide={{ duration: 500, easing: circInOut }}
+          >
             <div class="lab-field">
               <label class="lab-field-label" for="lab-font-size"
                 >Font Size</label
@@ -903,7 +981,7 @@
                 <input
                   id="lab-font-size"
                   type="range"
-                  class="lab-range"
+                  class="lab-rangess"
                   value={fontSize}
                   min="0.75"
                   max="1.5"
@@ -965,7 +1043,10 @@
           <span class="lab-section-title">Spacing</span>
         </button>
         {#if sectionsOpen.spacing}
-          <div class="lab-section-body">
+          <div
+            class="lab-section-body"
+            transition:slide={{ duration: 500, easing: circInOut }}
+          >
             <div class="lab-field">
               <label class="lab-field-label" for="lab-gap-body">Body Gap</label>
               <div class="lab-slider-wrapper">
@@ -1000,6 +1081,22 @@
                 <span class="lab-readout">{rhythmGap.toFixed(2)}x</span>
               </div>
             </div>
+            <div class="lab-field">
+              <label class="lab-field-label" for="lab-radius">Radius</label>
+              <div class="lab-slider-wrapper">
+                <input
+                  id="lab-radius"
+                  type="range"
+                  class="lab-range"
+                  value={radius}
+                  min="0"
+                  max="4"
+                  step="0.25"
+                  oninput={onRadiusInput}
+                />
+                <span class="lab-readout">{radius.toFixed(2)}x</span>
+              </div>
+            </div>
           </div>
         {/if}
       </section>
@@ -1013,7 +1110,10 @@
           <span class="lab-section-title">Debug</span>
         </button>
         {#if sectionsOpen.debug}
-          <div class="lab-section-body">
+          <div
+            class="lab-section-body"
+            transition:slide={{ duration: 500, easing: circInOut }}
+          >
             <label class="lab-toggle">
               <input type="checkbox" checked={debug} onchange={onDebugToggle} />
               <span>Debug Overlays</span>
@@ -1051,30 +1151,6 @@
 
   /* ═══════════ DESIGN CONSTANTS ═══════════ */
   :root {
-    --lab-bg: color-mix(
-      in srgb,
-      var(--color-dark-background, #111) 95%,
-      var(--color-dark-foreground, #ddd)
-    );
-    --lab-surface: color-mix(
-      in srgb,
-      var(--color-dark-background, #111) 88%,
-      var(--color-dark-foreground, #ddd)
-    );
-
-    --lab-text: color-mix(
-      in srgb,
-      var(--color-dark-foreground, #ddd) 90%,
-      var(--color-dark-background, #111)
-    );
-    --lab-dim: color-mix(in srgb, var(--lab-text) 45%, transparent);
-    --lab-accent: var(--color-accent, #6a9fca);
-    --lab-border: 1px solid color-mix(in srgb, var(--lab-text) 10%, transparent);
-    --lab-border-strong: 1px solid
-      color-mix(in srgb, var(--lab-text) 18%, transparent);
-    --lab-radius: 4px;
-    --lab-font:
-      ui-monospace, "SF Mono", "Cascadia Code", "Fira Code", monospace;
     --lab-font-size: 12px;
     --lab-sidebar-w: 320px;
   }
@@ -1082,19 +1158,17 @@
   /* ═══════════ HANDLER TRIGGER ═══════════ */
   .lab-handler {
     position: fixed;
-    z-index: 9991;
+    z-index: 200;
     top: 50%;
     right: 0;
     transform: translateY(-50%);
-    padding: var(--space-d2); /* Bigger hit area */
+    padding: var(--space); /* Bigger hit area */
+    padding-right: 20px;
     cursor: normal;
     display: flex;
     flex-direction: row;
     align-items: center;
     transition: all var(--transition);
-  }
-  .lab-handler:hover {
-    transform: translateY(-50%) translateX(-2px);
   }
   .lab-handler.scrolling .lab-handler-bar {
     background: oklch(from var(--color-foreground) l c h / 0.3);
@@ -1102,7 +1176,7 @@
   .lab-handler-bar {
     width: var(--space-d4);
     height: var(--space-2);
-    background: oklch(from var(--color-foreground) l c h / 0.1);
+    background: oklch(from var(--color-foreground) l c h / 0);
     border-radius: var(--radius);
     box-shadow: var(--shadow-inset) var(--shadow-ring);
     transition: all var(--transition);
@@ -1121,20 +1195,21 @@
     right: 0;
     width: var(--lab-sidebar-w);
     height: 100dvh;
-    background: var(--lab-bg);
-    color: var(--lab-text);
-    font: var(--lab-font-size) / 1.5 var(--lab-font);
-    border-left: var(--lab-border-strong);
+
+    color: var(--color-foreground);
+    font: var(--lab-font-size) / 1.5 var(--font-monospace);
+    border-left: var(--border);
     display: flex;
     flex-direction: column;
-    border-left: var(--lab-border-strong);
+    border-left: var(--border);
     box-shadow: var(--shadow-lg);
+    background-color: var(--color-background);
+    background: var(--effect-grain);
   }
 
   /* Reset children to Lab font */
   .lab-sidebar * {
-    font-family: var(--lab-font) !important;
-    margin: 0;
+    font-family: var(--font-monospace) !important;
     box-sizing: border-box;
   }
 
@@ -1143,91 +1218,40 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 8px;
-    padding: 12px 14px 10px;
-    border-bottom: var(--lab-border-strong);
+    gap: 0;
+    padding: var(--space-d6) var(--space-d2);
+    border-bottom: var(--border);
     flex-shrink: 0;
+
+    background: var(--surface-low);
   }
   .lab-header-title {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 0px;
     flex: 1;
     min-width: 0;
   }
-  .lab-logo {
-    font-size: 16px;
-    filter: grayscale(1) brightness(1.5);
-    line-height: 1;
-  }
   .lab-header h2 {
-    font-size: 14px !important;
-    font-weight: 700;
-    letter-spacing: -0.02em;
+    font-size: var(--size-sm) !important;
     line-height: 1 !important;
   }
   .lab-version {
-    font-size: 10px !important;
-    color: var(--lab-dim);
+    font-size: var(--size-xs) !important;
+    color: var(--text-muted);
   }
   .lab-header-meta {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: var(--trim);
   }
-  .lab-meta-item {
-    font-size: 10px !important;
-    color: var(--lab-dim);
-  }
-  .lab-scheme-pill {
-    padding: 1px 6px;
-    border-radius: 3px;
-    background: color-mix(in srgb, var(--lab-accent) 18%, transparent);
-    color: var(--lab-accent) !important;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    font-size: 9px !important;
-    cursor: pointer;
-    border: none;
-    transition: background 0.15s;
-  }
-  .lab-scheme-pill:hover {
-    background: color-mix(in srgb, var(--lab-accent) 25%, transparent);
-  }
-  .lab-mod-pill {
-    padding: 1px 6px;
-    border-radius: 3px;
-    background: color-mix(in srgb, var(--lab-text) 10%, transparent);
-    font-size: 9px !important;
-  }
-  .lab-pin-btn,
-  .lab-close-btn {
-    all: unset;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 20px;
-    height: 20px;
-    border-radius: 4px;
-    margin-left: 4px;
-    cursor: pointer;
-    color: var(--lab-dim);
-    font-size: 10px !important;
-    transition:
-      background 0.15s,
-      color 0.15s;
-  }
-  .lab-pin-btn:hover,
-  .lab-close-btn:hover {
-    background: color-mix(in srgb, var(--lab-text) 10%, transparent);
-    color: var(--lab-text);
-  }
+
   /* ═══════════ SCROLLABLE BODY ═══════════ */
   .lab-body {
     flex: 1;
     overflow-y: auto;
     overflow-x: hidden;
+    gap: 0;
   }
   .lab-body::-webkit-scrollbar {
     width: 4px;
@@ -1236,39 +1260,37 @@
     background: transparent;
   }
   .lab-body::-webkit-scrollbar-thumb {
-    background: color-mix(in srgb, var(--lab-text) 15%, transparent);
+    background: color-mix(in srgb, var(--color-foreground) 15%, transparent);
     border-radius: 2px;
   }
 
   /* ═══════════ SECTIONS ═══════════ */
   .lab-section {
-    border-bottom: var(--lab-border);
+    box-shadow: var(--shadow-ring);
   }
-  .lab-section:last-child {
-    border-bottom: none;
-  }
-
   .lab-section-head {
     all: unset;
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 0;
     width: 100%;
-    padding: 8px 14px;
+    padding: var(--space-d6) 0;
     cursor: pointer;
     user-select: none;
-    transition: background 0.1s;
+    transition: background var(--transition);
+    background: var(--surface-highest);
+    box-shadow: var(--shadow-raised);
   }
   .lab-section-head:hover {
-    background: color-mix(in srgb, var(--lab-text) 4%, transparent);
+    background: var(--surface-high);
   }
 
   .lab-section-arrow {
-    font-size: 8px !important;
-    color: var(--lab-dim);
-    transition: transform 0.15s ease;
+    font-size: var(--size-2xs) !important;
+    color: var(--text-subtle);
+    transition: transform var(--transition);
     flex-shrink: 0;
-    width: 10px;
+    width: var(--space);
     display: inline-flex;
     justify-content: center;
   }
@@ -1277,23 +1299,26 @@
   }
 
   .lab-section-title {
-    font-size: 11px !important;
+    font-size: var(--size-2xs) !important;
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.08em;
-    color: var(--lab-dim);
+    color: var(--text-muted);
   }
 
   .lab-section-body {
-    padding: 4px 14px 12px;
+    padding: var(--space-d2) var(--space);
+    background: var(--surface-low);
+    box-shadow: var(--shadow);
   }
 
   /* ═══════════ FIELDS ═══════════ */
   .lab-field {
-    margin-bottom: 8px;
+    margin-bottom: var(--space-half);
     display: grid;
+    min-height: var(--space);
     grid-template-columns: 80px 1fr;
-    gap: 8px;
+    gap: 0;
     align-items: center;
   }
   .lab-field:last-child {
@@ -1302,52 +1327,35 @@
 
   .lab-field-label {
     display: block;
-    font-size: 10px !important;
-    font-weight: 500;
-    color: var(--lab-dim);
+    font-size: var(--size-3xs) !important;
+    color: var(--color-muted);
     text-transform: uppercase;
-    letter-spacing: 0.05em;
     line-height: 1;
   }
 
   /* ═══════════ TEXT INPUT ═══════════ */
   .lab-text-input {
     width: 100%;
-    padding: 5px 8px;
-    background: var(--lab-surface);
-    border: var(--lab-border);
-    border-radius: var(--lab-radius);
-    color: var(--lab-text);
-    font-size: 12px !important;
-    line-height: 1.4 !important;
-    transition:
-      border-color 0.15s,
-      background 0.15s;
-    outline: none;
-  }
-  .lab-text-input:focus {
-    border-color: var(--lab-accent);
-    background: color-mix(in srgb, var(--lab-surface) 80%, var(--lab-accent));
-  }
-  .lab-text-input::placeholder {
-    color: var(--lab-dim);
-    font-size: 11px !important;
+    font-size: var(--size-2xs) !important;
+    line-height: 1 !important;
+    transition: all var(--transition);
+    margin: 0 !important;
   }
 
   /* ═══════════ COLOR ROW ═══════════ */
   .lab-color-row {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--trim);
   }
   .lab-swatch {
-    width: 32px;
-    height: 32px;
-    border: var(--lab-border-strong);
-    border-radius: var(--lab-radius);
+    width: var(--space);
+    height: var(--space);
+    border: var(--border);
+    border-radius: var(--radius);
     cursor: pointer;
-    padding: 2px;
-    background: var(--lab-surface);
+    padding: 0px;
+    background: var(--surface);
     flex-shrink: 0;
   }
   .lab-swatch::-webkit-color-swatch-wrapper {
@@ -1355,7 +1363,7 @@
   }
   .lab-swatch::-webkit-color-swatch {
     border: none;
-    border-radius: 2px;
+    border-radius: var(--radius);
   }
   .lab-color-row .lab-text-input {
     flex: 1;
@@ -1364,131 +1372,29 @@
 
   /* ═══════════ SELECT ═══════════ */
   .lab-select {
-    width: 100%;
-    padding: 5px 8px;
-    background: var(--lab-surface);
-    border: var(--lab-border);
-    border-radius: var(--lab-radius);
-    color: var(--lab-text);
-    font-size: 12px !important;
-    cursor: pointer;
-    outline: none;
+    font-size: var(--size-2xs) !important;
   }
   .lab-select:focus {
-    border-color: var(--lab-accent);
+    border-color: var(--color-accent);
   }
 
   /* ═══════════ SLIDERS ═══════════ */
   .lab-slider-wrapper {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--space-half);
     width: 100%;
-  }
-  .lab-readout {
-    font-size: 11px !important;
-    color: var(--lab-dim);
-    font-variant-numeric: tabular-nums;
-    width: 3.5em; /* Fixed width for alignment */
-    text-align: right;
-    flex-shrink: 0;
-  }
-  .lab-range {
-    flex: 1;
-    min-width: 0;
-    height: 4px;
-    -webkit-appearance: none;
-    appearance: none;
-    background: color-mix(in srgb, var(--lab-text) 12%, transparent);
-    border-radius: 2px;
-    outline: none;
-    cursor: pointer;
-  }
-  .lab-range::-webkit-slider-thumb {
-    -webkit-appearance: none;
-    appearance: none;
-    width: 14px;
-    height: 14px;
-    background: var(--lab-accent);
-    border-radius: 50%;
-    cursor: grab;
-    transition: transform 0.1s;
-  }
-  .lab-range::-webkit-slider-thumb:active {
-    cursor: grabbing;
-    transform: scale(1.3);
-  }
-  .lab-range::-moz-range-thumb {
-    width: 14px;
-    height: 14px;
-    background: var(--lab-accent);
-    border-radius: 50%;
-    border: none;
-    cursor: grab;
-  }
-
-  /* ═══════════ TOGGLE ═══════════ */
-  .lab-toggle {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    cursor: pointer;
-    user-select: none;
-  }
-  .lab-toggle input[type="checkbox"] {
-    width: 14px;
-    height: 14px;
-    cursor: pointer;
-    margin: 0;
-    accent-color: var(--lab-accent);
-  }
-  .lab-toggle span {
-    flex: 1;
-    font-size: 12px !important;
-  }
-  .lab-toggle kbd {
-    font-size: 10px !important;
-    color: var(--lab-dim);
-    padding: 1px 6px;
-    background: color-mix(in srgb, var(--lab-text) 8%, transparent);
-    border-radius: 4px;
   }
 
   /* ═══════════ FOOTER ═══════════ */
   .lab-footer {
     display: flex;
-    gap: 8px;
-    padding: 10px 14px;
-    border-top: var(--lab-border-strong);
+    justify-content: space-evenly;
+    gap: var(--space-half);
+    padding: var(--space);
+    box-shadow: var(--shadow-raised);
     flex-shrink: 0;
-  }
-
-  .lab-btn {
-    all: unset;
-    flex: 1;
-    text-align: center;
-    padding: 6px 10px;
-    border-radius: var(--lab-radius);
-    font-size: 12px !important;
-    font-weight: 600;
-    cursor: pointer;
-    transition:
-      opacity 0.15s,
-      background 0.15s;
-  }
-  .lab-btn:hover {
-    opacity: 0.85;
-  }
-  .lab-btn:active {
-    opacity: 0.7;
-  }
-  .lab-btn-primary {
-    background: var(--lab-accent);
-    color: var(--lab-bg);
-  }
-  .lab-btn-secondary {
-    background: color-mix(in srgb, var(--lab-text) 10%, transparent);
-    color: var(--lab-text);
+    background: var(--surface-low);
   }
 
   /* ═══════════ RESPONSIVE ═══════════ */
@@ -1526,12 +1432,5 @@
       var(--color-background) 100%,
       transparent
     );
-  }
-
-  /* ═══════════ VIEWPORT SELECT ═══════════ */
-  .lab-bp {
-    opacity: 0.6;
-    margin-left: 4px;
-    font-weight: normal;
   }
 </style>

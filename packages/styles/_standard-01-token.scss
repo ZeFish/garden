@@ -209,9 +209,9 @@
   */
 
   --duration-instant: 100ms;
-  --duration-fast: 200ms;
-  --duration-standard: 350ms;
-  --duration-slow: 500ms;
+  --duration-fast: 350ms;
+  --duration-standard: 500ms;
+  --duration-slow: 1000ms;
   --transition: var(--duration-slow) var(--ease-stnd);
   --transition-btn:
     background-color 0.2s cubic-bezier(0.25, 1, 0.5, 1),

@@ -84,6 +84,15 @@ select:focus {
   box-shadow: var(--shadow-lift), var(--shadow-ring), var(--shadow-glow);
 }
 
+select {
+  appearance: none; /* Remove default arrow */
+  background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="%23666666" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>');
+  background-repeat: no-repeat;
+
+  background-position: right 10px center; /* 10px from right, centered vertically */
+  padding-right: var(--space-half); /* Make space for the icon */
+}
+
 label + :is(input, textarea, select) {
   margin-block-start: var(--space-d2);
 }
@@ -257,16 +266,16 @@ input[type="checkbox"][role="switch"] {
 input[type="range"] {
   -webkit-appearance: none; /* Webkit/Blink */
   appearance: none;
-  background: transparent;
   cursor: pointer;
   /* Dimensions */
-  height: 0.25em; /* Adjust track height */
+  height: var(--space-d4); /* Adjust track height */
+  padding: var(--space-2);
   width: 100%;
   border-radius: 9999px;
   border: var(--border);
   outline: none;
   padding: 0;
-  box-shadow: inset var(--shadow);
+  box-shadow: var(--shadow-ring);
 
   padding: 0; /* Crucial: allows thumb to touch edges */
   border: none; /* Crucial: removes text-input borders */
@@ -278,22 +287,24 @@ input[type="range"] {
    */
   background: linear-gradient(
     to right,
-    var(--color-primary, var(--color-accent)) 0%,
-    var(--color-primary, var(--color-accent)) var(--slider-value),
-    var(--color-track, var(--color-surface)) var(--slider-value),
-    var(--color-track, var(--color-surface)) 100%
+    var(--color-background, var(--color-accent)) 0%,
+    var(--color-background, var(--color-accent)) var(--slider-value),
+    var(--color-red, var(--color-surface)) var(--slider-value),
+    var(--color-red, var(--color-surface)) 100%
   );
+  background: var(--surface-highest);
 }
 input[type="range"]::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  height: 1.25rem;
-  width: 1.25rem;
+  height: calc(var(--space) * 0.7);
+  width: calc(var(--space) * 0.7);
   border-radius: 50%;
   border: none;
-  background: var(--color-background);
+
+  background: var(--color-subtle);
   /* Raised effect for better grip affordance */
-  box-shadow: var(--shadow-raised);
+  box-shadow: var(--shadow-raised), var(--shadow-ring);
 
   /* Vertical alignment logic for Webkit:
      (Thumb Height / 2) - (Track Height / 2) * -1
@@ -301,6 +312,7 @@ input[type="range"]::-webkit-slider-thumb {
   margin-top: 0;
 }
 input[type="range"]:hover::-webkit-slider-thumb {
-  background: var(--color-secondary);
-  border-color: var(--color-subtle);
+  background: var(--color-foreground);
+  box-shadow: var(--shadow-raised), var(--shadow-ring), var(--shadow-lg);
+  cursor: pointer;
 }

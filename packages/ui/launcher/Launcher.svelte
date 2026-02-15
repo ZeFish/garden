@@ -119,6 +119,14 @@
 
     window.addEventListener("keydown", handleInternalKey);
 
+    const handleGlobalKey = (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        launcherToggle();
+      }
+    };
+    window.addEventListener("keydown", handleGlobalKey);
+
     // ===================================
     // GLOBAL EVENTS & DELEGATION
     // (Restored for legacy compatibility)
@@ -206,6 +214,7 @@
 
     return () => {
       window.removeEventListener("keydown", handleInternalKey);
+      window.removeEventListener("keydown", handleGlobalKey);
       window.removeEventListener("toggle-launcher", toggleLauncherHandler);
       window.removeEventListener("open-launcher", launcherViewHandler);
       window.removeEventListener(
@@ -432,13 +441,13 @@
         <div>
           {#if currentUser && currentUser.id !== 1}
             <div class="std-launcher-user inline">
-              <a href="/@{currentUser.username}" class="no-underline">
+              <a href="/@{currentUser.username}" class="no-decoration">
                 {currentUser.email}
               </a>
             </div>
           {:else}
             <button
-              class="no-underline smaller ghost"
+              class="no-decoration smaller ghost"
               onclick={() => launcherView("::login")}
             >
               Login
@@ -474,8 +483,8 @@
   .std-launcher-backdrop {
     position: absolute;
     inset: 0;
-    background: var(--color-glass, rgba(0, 0, 0, 0.4));
-    backdrop-filter: var(--filter-blur, blur(10px));
+    background: var(--color-glass);
+    backdrop-filter: var(--filter-blur);
     overflow: hidden;
   }
 
@@ -501,21 +510,26 @@
     position: relative;
     width: 100%;
     max-width: 600px;
-    font-family: var(--font-interface, sans-serif);
-    background: var(--color-background, #fff);
-    border-radius: var(--radius, 12px);
-    border: var(--border, 1px solid #eee);
-    box-shadow: var(--shadow, 0 4px 6px rgba(0, 0, 0, 0.1));
-    transition: all var(--transition, 0.2s);
+    font-family: var(--font-interface);
+    background: var(--color-background);
+    border-radius: var(--radius);
+    border: 0;
+    box-shadow: var(--shadow-raised), var(--shadow-glow);
+    transition: all var(--duration-slow) var(--ease-stnd);
     overflow: hidden;
+    * {
+      text-shadow: none !important;
+    }
   }
 
   /* Header */
   .std-launcher-header {
     display: flex;
     align-items: center;
-    padding: var(--leading, 1rem) var(--space-d2, 0.5rem);
-    border-bottom: var(--border, 1px solid #eee);
+    padding: var(--space-d2) max(var(--space-d4), var(--radius));
+    box-shadow: var(--shadow);
+    background: var(--surface-mid);
+    text-shadow: none !important;
   }
 
   .std-launcher-input {
@@ -524,12 +538,14 @@
     border: none;
     outline: none !important;
     font-family: var(--font-interface, sans-serif);
-    font-size: var(--scale-d2, 1rem);
-    color: var(--color-foreground, #111);
-    caret-color: var(--color-accent, #007bff);
+    font-size: var(--size-sm);
+    color: var(--color-foreground);
+    caret-color: var(--color-accent);
     margin: 0;
-    padding: var(--trim, 0.25rem) 0;
+    padding: 0;
     box-shadow: none;
+    border-radius: 0 !important;
+    text-shadow: none !important;
   }
 
   /* Body */
@@ -537,8 +553,9 @@
     min-height: auto;
     max-height: calc(var(--space) * 10);
     overflow-y: auto;
-    padding: var(--leading, 1rem);
+    padding: var(--trim);
     transition: all var(--transition);
+    box-shadow: var(--shadow-inset);
   }
 
   .std-launcher-body.tall {
@@ -548,51 +565,44 @@
   /* List Items */
   .std-launcher-item {
     display: flex;
+    min-height: var(--space);
     align-items: center;
-    gap: var(--space-d2);
+    gap: var(--trim);
     width: 100%;
-    padding: var(--leading);
+    padding: 0;
     background: transparent;
     margin: 0;
     border: none;
     border-radius: var(--radius);
     cursor: pointer;
     text-align: left;
-    transition: all var(--transition);
+    transition: all var(--duration-fast) var(--ease-snappy);
     box-shadow: none;
   }
 
-  .std-launcher-item + .std-launcher-item {
-    margin-top: var(--trim, 0.25rem);
-  }
-
   .std-launcher-item-title {
-    color: var(--color-muted, #666);
-    font-size: var(--scale-d2, 1rem);
-    overflow: hidden;
+    color: var(--color-muted);
+    font-size: var(--size-sm);
     text-overflow: ellipsis;
     white-space: nowrap;
+    overflow: hidden;
+    text-box-trim: none;
+    text-shadow: none !important;
   }
 
   .std-launcher-item-desc {
-    font-size: var(--scale-d3, 0.85rem);
-    color: var(--color-subtle, #999);
+    font-size: var(--size-xs);
+    color: var(--color-subtle);
     text-align: right;
+    text-shadow: none !important;
   }
 
   .std-launcher-item:hover,
   .std-launcher-item.active {
-    background: var(--color-background-hover, #f5f5f5);
-  }
-
-  .std-launcher-item.active {
-    background: var(--color-accent, #007bff);
-    color: #fff;
-  }
-
-  .std-launcher-item.active .std-launcher-item-title,
-  .std-launcher-item.active .std-launcher-item-desc {
-    color: #fff;
+    background: var(--surface-mid);
+    .std-launcher-item-icon {
+      color: var(--color-foreground);
+    }
   }
 
   .std-launcher-item-content {
@@ -612,8 +622,9 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    min-width: 1.5rem;
-    color: inherit;
+    width: var(--space-d2);
+    color: var(--color-muted);
+    transition: all var(--duration-fast) var(--ease-snappy);
   }
 
   .std-launcher-empty {
@@ -629,12 +640,11 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: calc(var(--leading, 1rem) * 2) var(--space-d2, 0.5rem);
-    font-size: var(--scale-d4, 0.75rem);
-    border-top: var(--border, 1px solid #eee);
-    color: var(--color-muted, #666);
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
+    padding: var(--space-d3) max(var(--space-d4), var(--radius));
+    font-size: var(--size-xs);
+    color: var(--color-muted);
+    background: var(--surface-mid);
+    box-shadow: var(--shadow-raised);
   }
 
   .std-launcher-user {

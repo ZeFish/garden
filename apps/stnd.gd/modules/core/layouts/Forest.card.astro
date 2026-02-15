@@ -43,7 +43,7 @@ const noteList = notes || (note ? [note] : []);
       const authorName = isAnonymous ? "" : raw.username || "";
 
       return (
-        <article class="note-card no-underline">
+        <article class="note-card no-decoration">
           <h3 class="note-title">
             <a href={noteUrl}>{title}</a>
           </h3>

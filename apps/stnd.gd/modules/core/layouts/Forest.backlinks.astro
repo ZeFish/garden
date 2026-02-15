@@ -89,7 +89,7 @@ const backlinksWithUrls = backlinks.map((item) => ({
       <ul>
         {backlinksWithUrls.map((item) => (
           <li>
-              <a href={item.url} class="no-underline" data-astro-prefetch>
+              <a href={item.url} class="no-decoration" data-astro-prefetch>
               {item.title || item.slug}
               <!--span class="backlink-meta">
                 by {item.username || "Anonymous"} • {item.timeAgo}

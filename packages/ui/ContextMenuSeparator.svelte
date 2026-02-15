@@ -1,12 +1,16 @@
 <hr class="context-menu-separator" />
 
 <style>
-    .context-menu-separator {
-        all: unset;
-        display: block;
-        height: 1px;
-        background: var(--color-border);
-        margin: var(--space-d4) calc(var(--space-d4) * -1);
-        opacity: 0.5;
+  .context-menu-separator {
+    all: unset;
+    display: block;
+    height: var(--stroke-width);
+    background: var(--color-border) !important;
+    margin-block: var(--space-d8);
+    margin-inline: var(--space-d4);
+    opacity: 1;
+    &::after {
+      display: none;
     }
+  }
 </style>

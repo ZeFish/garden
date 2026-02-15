@@ -101,6 +101,12 @@ const {
         <slot name="header">
           <Header {...header}>
             <slot name="header-actions" slot="actions" />
+            <div slot="bottom-left" class="text-2xs text-subtle">
+              <a class=" no-decoration" href="https://stnd.build/">
+                stnd.build
+              </a>
+            </div>
+            <LauncherHint slot="bottom-right" />
           </Header>
         </slot>
       )
@@ -141,9 +147,6 @@ const {
       <!-- Launcher included by default so apps have the command palette and the standard shortcut -->
       <Launcher client:load uiLang={lang} />
       <Hook zone="backpack" hydrated={true} />
-
-      <!-- Launcher hint (bottom-right) - moved to ui/LauncherHint.astro -->
-      <LauncherHint uiLang={lang} />
     </div>
 
     <!-- MODULE SCRIPTS (bypasses broken injectScript pipeline) -->
@@ -151,7 +154,7 @@ const {
       import "virtual:stnd/scripts";
     </script>
 
-    <!-- Global inline client script: boot behavior and Cmd/Ctrl+K shortcut -->
+    <!-- Global inline client script: boot behavior -->
     <script is:inline>
       // Fire standard ready event on page load.
       document.addEventListener("astro:page-load", () => {
@@ -161,36 +164,6 @@ const {
           // ignore
         }
       });
-
-      // Global keyboard shortcut to open the Launcher: Cmd/Ctrl+K
-      // Uses a dynamic import so we don't force the launcher engine into every bundle.
-      (function () {
-        try {
-          window.addEventListener("keydown", (e) => {
-            try {
-              const key = (e.key || "").toLowerCase();
-              if ((e.ctrlKey || e.metaKey) && key === "k") {
-                e.preventDefault();
-                // dynamic import of the launcher runtime API
-                import("@stnd/ui/launcher/launcher")
-                  .then((m) => {
-                    if (m && typeof m.launcherToggle === "function") {
-                      // call with empty query to simply toggle the palette
-                      m.launcherToggle("");
-                    }
-                  })
-                  .catch(() => {
-                    // ignore -- best-effort only
-                  });
-              }
-            } catch (inner) {
-              // ignore
-            }
-          });
-        } catch (outer) {
-          // ignore
-        }
-      })();
     </script>
 
     <!-- THE BOOTLOADER (kept last) -->

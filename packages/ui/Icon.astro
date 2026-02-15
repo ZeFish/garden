@@ -1,0 +1,12 @@
+---
+/**
+ * Icon.astro
+ *
+ * Astro wrapper for Icon.svelte that ensures it always hydrates on load.
+ * Usage: <Icon icon="..." /> (no client:load needed)
+ */
+import SvelteIcon from "./Icon.svelte";
+const props = Astro.props;
+---
+
+<SvelteIcon client:load {...props} />
