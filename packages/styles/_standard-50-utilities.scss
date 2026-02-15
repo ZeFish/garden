@@ -561,6 +561,22 @@
   color: var(--color-accent) !important;
 }
 
+.font-text {
+  font-family: var(--font-text) !important;
+}
+
+.font-monospace {
+  font-family: var(--font-monospace) !important;
+}
+
+.font-serif {
+  font-family: var(--font-serif) !important;
+}
+
+.font-sans {
+  font-family: var(--font-sans) !important;
+}
+
 /* ============================================================ */
 /*  COLORS — Status                                             */
 /* ============================================================ */
@@ -721,20 +737,27 @@
   box-shadow: var(--shadow) !important;
 }
 
-.shadow-inset {
-  box-shadow: inset var(--shadow) !important;
+.shadow-raised {
+  box-shadow: var(--shadow-raised) !important;
 }
 
-.shadow-l {
-  box-shadow: var(--shadow-l) !important;
+.shadow-inset {
+  box-shadow: inset var(--shadow-inset) !important;
+}
+
+.shadow-lg {
+  box-shadow: var(--shadow-lg) !important;
 }
 
 .shadow-xl {
   box-shadow: var(--shadow-xl) !important;
 }
 
-.shadow-ui {
-  box-shadow: var(--shadow-ui) !important;
+.shadow-glow {
+  box-shadow: var(--shadow-glow) !important;
+}
+.shadow-ring {
+  box-shadow: var(--shadow-ring) !important;
 }
 
 /* ============================================================ */

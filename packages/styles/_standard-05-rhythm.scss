@@ -1,20 +1,19 @@
 @use "standard-00-variables" as *;
 
 $content-tags: "h1, h2, h3, h4, h5, h6, p, ul, ol, li, dl, blockquote, pre, figure, table, hr, .callout, .card, .box, form, fieldset, button, .btn";
-$wrapper-tags: "section, article, header, footer";
+$wrapper-tags: "section, article, header, footer, hr";
 $rhythm-participants: $content-tags + ", " + $wrapper-tags;
 
 :root {
   --rhythm-gap-new-line: var(--space-d2);
+  --rhythm-gap: calc(var(--space) + var(--rhythm-gap-new-line));
+  --rhythm-gap-2: calc((var(--space) * 2) + var(--rhythm-gap-new-line));
+  --rhythm-gap-3: calc((var(--space) * 3) + var(--rhythm-gap-new-line));
 }
 
 /* ===== BULLETPROOF RHYTHM SYSTEM ===== */
 /* Applied to any container — cascades to children via margin-block-start */
 :where(.rhythm) {
-  --rhythm-gap: calc(var(--space) + var(--rhythm-gap-new-line));
-  --rhythm-gap-2: calc((var(--space) * 2) + var(--rhythm-gap-new-line));
-  --rhythm-gap-3: calc((var(--space) * 3) + var(--rhythm-gap-new-line));
-
   /* flow-root creates a new Block Formatting Context (BFC).
      This contains child margins — they won't collapse out of .rhythm.
      Think of it as "overflow: hidden" but without clipping content. */

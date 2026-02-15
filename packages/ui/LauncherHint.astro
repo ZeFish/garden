@@ -49,15 +49,13 @@ const {
     /* Hidden by default; script will toggle the class */
     opacity: 0;
     pointer-events: none;
-    transform: translateY(calc(var(--space)*-1));
+    transform: translateY(calc(var(--space) * -1));
   }
 
   .launcher-hint:not(.lh-hidden) {
     opacity: 0.5;
     pointer-events: auto;
     transform: translateY(0);
-  }
-
   }
 </style>
 
@@ -76,7 +74,10 @@ const {
     btn.dataset.lhInitialized = "true";
 
     // threshold (pixels from top to consider 'at top')
-    const thresholdAttr = parseInt(btn.getAttribute("data-threshold") || "0", 10);
+    const thresholdAttr = parseInt(
+      btn.getAttribute("data-threshold") || "0",
+      10,
+    );
     const threshold = Number.isFinite(thresholdAttr) ? thresholdAttr : 0;
 
     let lastY = window.scrollY || 0;

@@ -119,18 +119,18 @@ h4 {
   font-weight: var(--font-weight);
   font-size: var(--size-base);
   line-height: var(--line-height);
-  letter-spacing: 0.06em;
+}
+
+h5 {
+  font-weight: var(--font-weight);
+  font-size: var(--size-sm);
+  line-height: var(--line-height);
 }
 
 h6 {
-  display: inline;
-  margin: 0;
-  font-size: var(--size-base);
-  font-weight: 600;
-}
-
-h6 + p {
-  display: inline;
+  font-weight: var(--font-weight);
+  font-size: var(--size-xs);
+  line-height: var(--line-height);
 }
 
 /* Typography Patterns */
@@ -309,4 +309,113 @@ em {
   font-variation-settings: var(--font-interface-variation);
   font-feature-settings: var(--font-interface-feature);
   font-size: 12px;
+}
+
+/**
+ * @component Design Tokens
+ * @category Foundation
+ * @description Primitive design tokens forming the foundation of the design system.
+ * Includes "Self-Aware" fluid typography that scales based on the Optical Ratio.
+ */
+
+:root {
+  /* ===== 2. THE META-COGNITION (Fluid Slopes) =====
+     Instead of magic numbers, we use the Ratio to determine "Physics".
+
+     Slope: (Ratio - 1).
+     - Golden (0.618) -> steep slope (fast growth).
+     - Silver (0.414) -> moderate slope.
+  */
+  --physics-slope: calc(var(--optical-ratio) - 1);
+
+  /* Growth Factor: How aggressive is the resizing?
+     We multiply the slope by 1vw to create a viewport-relative unit. */
+  --fluid-growth: calc(var(--physics-slope) * 0.8vw);
+
+  /* Tension Factor: How much do we tighten leading as we grow?
+     Higher ratios need more tension to keep large text readable. */
+  --fluid-tension: calc(var(--physics-slope) * 0.3vw);
+
+  /* ===== 3. FLUID TYPOGRAPHY =====
+     Base size starts at 1rem and grows according to the Physics Slope.
+  */
+  --font-size-min: 1rem;
+  --font-size-max: 1.5rem;
+
+  /* --font-size: clamp(
+    var(--font-size-min),
+    1rem + var(--fluid-growth),
+    var(--font-size-max)
+  ); */
+
+  /* ===== 4. FLUID LINE HEIGHT =====
+     This is the "Next Level" logic.
+     Start with the Optical Ratio as the base breathing room (in ems).
+     As the screen (and font) grows, SUBTRACT the Tension Factor.
+
+     Why? Large text (Desktop) needs TIGHTER leading than small text (Mobile).
+     A steep ratio (Golden) creates huge text, so it applies MORE tension.
+  */
+  /* --line-height: clamp(
+    1.15em,
+    calc(var(--optical-ratio) * 1em - var(--fluid-tension)),
+    1.65em
+  ); */
+}
+
+/* _standard-03-typography.scss */
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  /* … existing styles … */
+
+  /* 1. Define the "Ideal" breathing room.
+     Headers need tighter leading than body text.
+     As text gets bigger, the ratio gets smaller (1.1 vs 1.5).
+  */
+  --leading-ideal: calc(1em + 0.5rem);
+
+  /* 2. The QUANTUM SNAP
+     We take that ideal value and round it to the nearest baseline unit.
+     If your baseline is 24px:
+     - Ideal 40px -> Snaps to 48px (2 lines)
+     - Ideal 20px -> Snaps to 24px (1 line)
+  */
+
+  /* line-height: round(nearest, var(--leading-ideal), var(--baseline)) !important; */
+}
+
+@mixin grid-line-height($tightness: 1.1) {
+  /* The "Target" is simply the font-size * tightness */
+  --target-lh: calc(1em * #{$tightness});
+
+  /* The Snap: Force it to be a multiple of --baseline */
+  /* line-height: round(up, var(--target-lh), var(--baseline)) !important; */
+
+  /* Why 'up'?
+     'nearest' might snap down and cause letters to clash.
+     'up' ensures we always have *at least* enough room. */
+}
+
+/* Usage in your Header sizes */
+h1 {
+  /* Giant text needs very tight leading (1.05x), then snap up */
+  @include grid-line-height(1.05);
+}
+
+h2,
+h3 {
+  /* Medium headers breathe a bit more (1.15x), then snap up */
+  @include grid-line-height(1.15);
+}
+
+h4,
+h5,
+h6 {
+  /* Small headers need body-like leading (1.3x), then snap up */
+  @include grid-line-height(1.3);
 }

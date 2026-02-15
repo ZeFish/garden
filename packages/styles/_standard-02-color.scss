@@ -285,8 +285,9 @@
   --shadow-ambient: 0 1px 1px var(--color-shadow);
   --shadow-lift:
     0 4px 6px -1px var(--color-shadow), 0 2px 4px -2px var(--color-shadow);
-  --shadow-glow: 0 4px var(--space) oklch(from var(--color-accent) l c h / 0.15);
-  --shadow-inset: inset 0 1px 3px var(--color-shadow);
+  --shadow-glow: 0 4px var(--space) oklch(from var(--color-shadow) l c h / 0.15);
+  --shadow-inset:
+    inset 0 1px 3px var(--color-shadow), inset 0 -1px 0 0 var(--color-highlight);
   --shadow-ring:
     inset 0px 1px 1px var(--color-border),
     inset 1px 0px 1px var(--color-border),
@@ -384,14 +385,16 @@
     --color-shadow: oklch(
       from var(--color-dark) calc(l * 0.25) /* 25% of background lightness */
         calc(c * 0.5) /* reduce saturation by half */ calc(h - 15)
-        /* slight cool shift (more realistic) */ / 0.35 /* 25% opacity */
+        /* slight cool shift (more realistic) */ / 0.25 /* 25% opacity */
     );
 
     /* Inner highlight for raised effect (shadcn-style) */
     --color-highlight: oklch(
       from var(--color-light) min(1, calc(l + 0.05))
-        /* slightly lighter, cap at 1 */ c h / 0.2 /* subtle opacity */
+        /* slightly lighter, cap at 1 */ c h / 0.11 /* subtle opacity */
     );
+    --shadow-glow: 0 4px var(--space)
+      oklch(from var(--color-shadow) l c h / 0.45);
   }
 }
 

@@ -34,7 +34,7 @@
 }
 
 kbd {
-  background: var(--surface-high);
+  background: var(--color-surface);
   border: none;
   border-radius: var(--radius);
   /* Button-like raised effect */
@@ -42,7 +42,6 @@ kbd {
   padding: var(--space-d6) var(--space-d3);
   font-family: var(--font-monospace);
   font-size: var(--size-xs);
-  color: var(--color-muted);
   pointer-events: none;
 }
 
@@ -59,8 +58,9 @@ a.btn {
   font-family: var(--font-interface);
   font-weight: var(--font-weight-bold);
   line-height: var(--line-height);
-  background: var(--color-accent);
-  color: var(--color-on-accent);
+
+  background: var(--color-surface);
+  color: var(--color-foreground);
   cursor: pointer;
   gap: var(--space-d3);
 
@@ -74,8 +74,7 @@ a.btn {
   text-box-edge: cap alphabetic;
 
   &:hover {
-    color: var(--color-on-accent);
-    background: color-mix(in oklch, var(--color-accent) 95%, var(--color-dark));
+    background: color-mix(in oklch, currentColor 5%, var(--color-surface));
     /* Lift shadow slightly on hover */
     box-shadow:
       inset 0 1px 0 0 var(--color-highlight),
@@ -84,7 +83,7 @@ a.btn {
   }
 
   &:active {
-    background: color-mix(in oklch, var(--color-accent) 70%, var(--color-dark));
+    background: color-mix(in oklch, currentColor 10%, var(--color-surface));
     /* Flatten shadow on press */
     box-shadow:
       inset 0 1px 0 0 var(--color-highlight),
@@ -109,18 +108,6 @@ a.btn.smaller {
   font-size: var(--size-sm);
 }
 
-a.btn:visited,
-a.btn {
-  --stroke-width: 1px;
-  display: inline-block;
-  width: fit-content;
-  user-select: none;
-  margin-inline: auto;
-  text-decoration: none;
-  text-align: center;
-  box-sizing: border-box;
-}
-
 button:focus-visible,
 a.btn:focus-visible {
   outline: 2px solid var(--color-accent);
@@ -129,9 +116,6 @@ a.btn:focus-visible {
 
 button.destructive,
 a.btn-destructive {
-  background-color: var(--color-surface);
-  border: 1px solid transparent;
-  border-color: color-mix(in oklch, var(--color-error) 25%, transparent);
   color: color-mix(in oklch, var(--color-error) 75%, transparent);
 
   &:hover {
@@ -149,11 +133,12 @@ a.btn:disabled {
 
 button.secondary,
 a.btn.secondary {
-  background: var(--color-surface);
-  color: var(--color-foreground);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
 
   &:hover {
-    background: color-mix(in oklch, currentColor 5%, var(--color-surface));
+    color: var(--color-accent);
+    background: var(--color-surface);
   }
 }
 
@@ -202,7 +187,16 @@ a.btn.ghost {
   &:hover {
     color: var(--color-foreground);
     background: var(--color-background-hover);
-    box-shadow: none;
+  }
+  &:active {
+    background: color-mix(
+      in oklch,
+      currentColor 5%,
+      var(--color-background-hover)
+    );
+    box-shadow:
+      inset 0 1px 0 0 var(--color-highlight),
+      inset 0 1px 2px var(--color-shadow);
   }
 }
 
@@ -345,6 +339,36 @@ a.badge.secondary:hover,
   }
 }
 
+.alert {
+  font-family: var(--font-interface);
+  --color-alert: var(--color-accent);
+  padding: var(--space-d2);
+  color: color-mix(
+    in oklch,
+    var(--color-alert) 25%,
+    var(--color-foreground)
+  ) !important;
+  /* Alpha overlay works consistently on both light and dark backgrounds:
+   light bg → pale tint, dark bg → visible colored tint */
+  background: oklch(from var(--color-alert) l c h / 0.1);
+  border-left: var(--stroke-width) solid
+    oklch(from var(--color-alert) l c h / 0.5);
+  box-shadow: var(--shadow-raised);
+}
+
+// Callout Color Variants
+.alert.warning {
+  --color-alert: var(--color-warning);
+}
+
+.alert.error {
+  --color-alert: var(--color-error);
+}
+
+.alert.success {
+  --color-alert: var(--color-success);
+}
+
 /**
  * @name Card Component
  * @group components-layout
@@ -463,14 +487,16 @@ a.badge.secondary:hover,
 .card {
   @extend %surface;
   padding: var(--space);
-  box-shadow: var(--shadow);
+  box-shadow: var(--shadow-raised);
+  overflow: hidden;
+
+  &.hero {
+    border-radius: 0;
+  }
 
   svg {
     max-height: var(--size-base);
   }
-
-  padding: var(--space);
-  overflow: hidden;
 
   h3 {
     font-size: var(--scale-2);
@@ -490,8 +516,11 @@ a.badge.secondary:hover,
 }
 
 .card > header:first-child {
+  background: var(--surface-mid);
+  box-shadow: var(--shadow);
   padding: var(--space);
   margin: calc(var(--space) * -1);
+  margin-block-end: 0;
 
   &.surface {
     margin-bottom: 0;

@@ -52,7 +52,7 @@
   --gap-body: var(--space-2);
   --gap-header: var(--space-8);
   --gap-footer: calc(var(--gap-body) * 1.5);
-  --gap-grid: var(--space);
+  --gap-grid: var(--rhythm-gap);
 
   --breakpoint-mobile: #{$mobile};
   --breakpoint-sm: #{$small};
@@ -171,7 +171,7 @@
   --ease-stnd: cubic-bezier(0.5, 0, 0, 1);
 
   --ease-invisibolt: cubic-bezier(1, 0, 0, 1);
-  
+
   /* Analog : It starts with a burst of energy (the push) and spends 80% of its time slowly losing that energy. */
   --ease-friction: cubic-bezier(0.22, 1, 0.36, 1);
 
@@ -242,5 +242,6 @@ a {
     --gap: var(--gap-mobile) !important;
     --scale-d2: var(--scale-d3) !important;
     --scale-d3: var(--scale-d4) !important;
+    /*--font-size: var(--font-size-mobile) !important;*/
   }
 }

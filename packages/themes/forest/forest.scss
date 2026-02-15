@@ -97,11 +97,6 @@
     font-feature-settings: "swsh", "dlig", "clig", "kern", "onum" !important;
   }
 
-  h1,
-  h2 {
-    opacity: 0.85;
-  }
-
   hr,
   hr:not(:first-child) {
     font-size: var(--h1-size);
