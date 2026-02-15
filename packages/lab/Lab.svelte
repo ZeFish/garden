@@ -49,6 +49,9 @@
   // =========================================================================
   let view = $state("dormant"); // dormant | open
   let closeTimer;
+  let isScrolling = $state(false);
+  let pinned = $state(false);
+  let scrollTimer;
 
   function openLab() {
     clearTimeout(closeTimer);
@@ -56,6 +59,7 @@
   }
 
   function requestCloseLab() {
+    if (pinned) return;
     clearTimeout(closeTimer);
     closeTimer = setTimeout(() => {
       view = "dormant";
@@ -81,12 +85,28 @@
   });
 
   // Color scheme detection
-  let scheme = $state(
+  let systemScheme = $state(
     typeof window !== "undefined" &&
       window.matchMedia?.("(prefers-color-scheme: dark)").matches
       ? "dark"
       : "light",
   );
+  let userScheme = $state("auto");
+  let scheme = $derived(userScheme === "auto" ? systemScheme : userScheme);
+
+  $effect(() => {
+    if (typeof sessionStorage !== "undefined") {
+      sessionStorage.setItem("stnd-scheme", userScheme);
+      sessionStorage.setItem("stnd-pinned", String(pinned));
+    }
+    if (typeof document !== "undefined") {
+      if (userScheme === "auto") {
+        document.documentElement.removeAttribute("data-lab-scheme");
+      } else {
+        document.documentElement.setAttribute("data-lab-scheme", userScheme);
+      }
+    }
+  });
   let bgToken = $derived(
     scheme === "dark" ? "--color-dark-background" : "--color-light-background",
   );
@@ -191,7 +211,7 @@
   /** Read all token values from the current DOM cascade */
   function syncFromDOM() {
     // Detect current scheme
-    scheme = window.matchMedia?.("(prefers-color-scheme: dark)").matches
+    systemScheme = window.matchMedia?.("(prefers-color-scheme: dark)").matches
       ? "dark"
       : "light";
 
@@ -308,6 +328,14 @@
     }
   }
 
+  function getBreakpoint(w) {
+    if (w < 640) return "Mobile";
+    if (w < 768) return "Small";
+    if (w < 1024) return "Medium";
+    if (w < 1280) return "Large";
+    return "X-Large";
+  }
+
   /** Toggle debug overlay panels */
   function syncDebugOverlays(on) {
     document.querySelectorAll("[data-debug-overlay]").forEach((el) => {
@@ -335,15 +363,23 @@
     // Listen for system color scheme changes
     const mql = window.matchMedia("(prefers-color-scheme: dark)");
     const onSchemeChange = (e) => {
-      scheme = e.matches ? "dark" : "light";
+      systemScheme = e.matches ? "dark" : "light";
       requestAnimationFrame(syncFromDOM);
     };
     mql.addEventListener("change", onSchemeChange);
 
     // Restore session state
+    const savedScheme = sessionStorage.getItem("stnd-scheme");
+    if (savedScheme && ["auto", "light", "dark"].includes(savedScheme)) {
+      userScheme = savedScheme;
+    }
+
     const savedTheme = sessionStorage.getItem("stnd-theme");
     if (savedTheme)
       document.documentElement.setAttribute("data-theme", savedTheme);
+
+    const savedPinned = sessionStorage.getItem("stnd-pinned");
+    if (savedPinned === "true") pinned = true;
 
     const savedDebug = sessionStorage.getItem("stnd-debug-mode");
     if (savedDebug === "true")
@@ -403,12 +439,22 @@
       viewportW = window.innerWidth;
     }
 
+    function onScroll() {
+      isScrolling = true;
+      clearTimeout(scrollTimer);
+      scrollTimer = setTimeout(() => {
+        isScrolling = false;
+      }, 500);
+    }
+
     document.addEventListener("keydown", onKey);
     window.addEventListener("resize", onResize);
+    window.addEventListener("scroll", onScroll, { passive: true });
 
     return () => {
       document.removeEventListener("keydown", onKey);
       window.removeEventListener("resize", onResize);
+      window.removeEventListener("scroll", onScroll);
       mql.removeEventListener("change", onSchemeChange);
       delete window.StandardLab;
     };
@@ -614,6 +660,8 @@
      ====================================================================== -->
 <div
   class="lab-handler"
+  class:scrolling={isScrolling}
+  class:modified={modCount > 0}
   onmouseenter={openLab}
   onmouseleave={requestCloseLab}
   role="button"
@@ -623,9 +671,6 @@
   onkeydown={(e) => e.key === "Enter" && (view = "open")}
 >
   <div class="lab-handler-bar"></div>
-  {#if modCount > 0}
-    <span class="lab-handler-count">{modCount}</span>
-  {/if}
 </div>
 
 <!-- ======================================================================
@@ -649,13 +694,32 @@
         {#if version}<span class="lab-version">v{version}</span>{/if}
       </div>
       <div class="lab-header-meta">
-        <span class="lab-meta-item">{viewportW}px</span>
-        <span class="lab-meta-item lab-scheme-pill">{scheme}</span>
+        <span class="lab-meta-item" title="Viewport Width">
+          {viewportW}px <span class="lab-bp">{getBreakpoint(viewportW)}</span>
+        </span>
+        <button
+          class="lab-meta-item lab-scheme-pill"
+          onclick={() => {
+            const modes = ["auto", "light", "dark"];
+            userScheme = modes[(modes.indexOf(userScheme) + 1) % modes.length];
+          }}
+          title="Toggle Theme (Auto / Light / Dark)"
+        >
+          {userScheme === "auto" ? "auto" : scheme}
+        </button>
         {#if modCount > 0}
           <span class="lab-meta-item lab-mod-pill"
             >{modCount} mod{modCount !== 1 ? "s" : ""}</span
           >
         {/if}
+        <button
+          class="lab-pin-btn"
+          onclick={() => (pinned = !pinned)}
+          aria-label={pinned ? "Unpin Lab" : "Pin Lab"}
+          title={pinned ? "Unpin Lab" : "Pin Lab"}
+        >
+          {pinned ? "●" : "○"}
+        </button>
         <button
           class="lab-close-btn"
           onclick={() => (view = "dormant")}
@@ -979,10 +1043,10 @@
   /* ═══════════ PAGE SHRINK (like DevTools) ═══════════ */
   :global(html.lab-open) {
     margin-right: var(--lab-sidebar-w, 320px);
-    transition: margin-right 0.2s ease-in-out;
+    transition: margin-right var(--transition);
   }
   :global(html:not(.lab-open)) {
-    transition: margin-right 0.2s ease-in-out;
+    transition: margin-right var(--transition);
   }
 
   /* ═══════════ DESIGN CONSTANTS ═══════════ */
@@ -997,6 +1061,7 @@
       var(--color-dark-background, #111) 88%,
       var(--color-dark-foreground, #ddd)
     );
+
     --lab-text: color-mix(
       in srgb,
       var(--color-dark-foreground, #ddd) 90%,
@@ -1017,50 +1082,35 @@
   /* ═══════════ HANDLER TRIGGER ═══════════ */
   .lab-handler {
     position: fixed;
-    z-index: 9993;
+    z-index: 9991;
     top: 50%;
     right: 0;
     transform: translateY(-50%);
-    padding: 32px 8px 32px 12px; /* Bigger hit area */
-    cursor: pointer;
+    padding: var(--space-d2); /* Bigger hit area */
+    cursor: normal;
     display: flex;
     flex-direction: row;
     align-items: center;
-    transition: transform 0.2s ease-in-out;
+    transition: all var(--transition);
   }
   .lab-handler:hover {
     transform: translateY(-50%) translateX(-2px);
   }
+  .lab-handler.scrolling .lab-handler-bar {
+    background: oklch(from var(--color-foreground) l c h / 0.3);
+  }
   .lab-handler-bar {
-    width: 4px;
-    height: 48px;
-    background: var(--lab-accent);
-    border-radius: 2px 0 0 2px;
-    opacity: 0.35;
-    transition:
-      opacity 0.2s ease-in-out,
-      width 0.2s ease-in-out,
-      height 0.2s ease-in-out;
+    width: var(--space-d4);
+    height: var(--space-2);
+    background: oklch(from var(--color-foreground) l c h / 0.1);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-inset) var(--shadow-ring);
+    transition: all var(--transition);
+    cursor: normal;
+    backdrop-filter: var(--filter-glass);
   }
-  .lab-handler:hover .lab-handler-bar {
-    opacity: 1;
-    width: 6px;
-    height: 64px;
-  }
-  .lab-handler-count {
-    position: absolute;
-    top: 20px;
-    right: 4px;
-    min-width: 16px;
-    height: 16px;
-    border-radius: 8px;
-    background: var(--lab-accent);
-    color: var(--lab-bg);
-    font: 600 9px/16px var(--lab-font);
-    text-align: center;
-    padding: 0 4px;
-    pointer-events: none;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  .lab-handler.modified .lab-handler-bar {
+    background: oklch(from var(--color-accent) l c h / 0.1);
   }
 
   /* ═══════════ SIDEBAR ═══════════ */
@@ -1078,7 +1128,7 @@
     display: flex;
     flex-direction: column;
     border-left: var(--lab-border-strong);
-    box-shadow: -2px 0 12px rgba(0, 0, 0, 0.15);
+    box-shadow: var(--shadow-lg);
   }
 
   /* Reset children to Lab font */
@@ -1138,6 +1188,12 @@
     text-transform: uppercase;
     letter-spacing: 0.04em;
     font-size: 9px !important;
+    cursor: pointer;
+    border: none;
+    transition: background 0.15s;
+  }
+  .lab-scheme-pill:hover {
+    background: color-mix(in srgb, var(--lab-accent) 25%, transparent);
   }
   .lab-mod-pill {
     padding: 1px 6px;
@@ -1145,6 +1201,7 @@
     background: color-mix(in srgb, var(--lab-text) 10%, transparent);
     font-size: 9px !important;
   }
+  .lab-pin-btn,
   .lab-close-btn {
     all: unset;
     display: inline-flex;
@@ -1161,6 +1218,7 @@
       background 0.15s,
       color 0.15s;
   }
+  .lab-pin-btn:hover,
   .lab-close-btn:hover {
     background: color-mix(in srgb, var(--lab-text) 10%, transparent);
     color: var(--lab-text);
@@ -1444,5 +1502,36 @@
     .lab-sidebar {
       display: none !important;
     }
+  }
+
+  /* ═══════════ GLOBAL SCHEME OVERRIDES ═══════════ */
+  :global(:root[data-lab-scheme="dark"]) {
+    --color-background: var(--color-dark-background);
+    --color-foreground: var(--color-dark-foreground);
+    --color-accent: var(--color-dark-accent);
+    --color-header: var(--color-dark-header, var(--color-foreground));
+    --color-surface: color-mix(
+      in srgb,
+      var(--color-background) 100%,
+      transparent
+    );
+  }
+  :global(:root[data-lab-scheme="light"]) {
+    --color-background: var(--color-light-background);
+    --color-foreground: var(--color-light-foreground);
+    --color-accent: var(--color-light-accent);
+    --color-header: var(--color-light-header, var(--color-foreground));
+    --color-surface: color-mix(
+      in srgb,
+      var(--color-background) 100%,
+      transparent
+    );
+  }
+
+  /* ═══════════ VIEWPORT SELECT ═══════════ */
+  .lab-bp {
+    opacity: 0.6;
+    margin-left: 4px;
+    font-weight: normal;
   }
 </style>

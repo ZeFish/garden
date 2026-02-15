@@ -41,14 +41,6 @@
  */
 
 /* Prose Layout Design Tokens - Using logical properties */
-:root {
-  /* Layout grid tokens */
-  --content-width: min(var(--line-width), 100%);
-  --content-width-sm: max(calc(var(--space-2) - var(--space)), var(--space));
-  --content-width-editorial: minmax(0, var(--space-2));
-  --content-width-feature: minmax(0, var(--space-4));
-  --content-width-hero: minmax(0, 1fr);
-}
 
 /* Prose Layout System - Article content grid and positioning */
 /* Inspired by fine-art typography and book design principles */
@@ -58,8 +50,12 @@
   align-content: start;
   margin-inline: auto;
   grid-template-columns:
-    [hero-start] var(--content-width-hero) [feature-start] var(--content-width-feature)
-    [editorial-start] var(--content-width-editorial) [content-start] var(--content-width)
+    [hero-start] var(--content-width-hero) [feature-start] var(
+      --content-width-feature
+    )
+    [editorial-start] var(--content-width-editorial) [content-start] var(
+      --content-width
+    )
     [content-end] var(--content-width-editorial) [editorial-end] var(
       --content-width-feature
     )
@@ -118,7 +114,7 @@
     p:has(img),
     p:has(video) {
       display: flex;
-      gap: var(--gap-grid-img, 0.5rlh);
+      gap: var(--gap-grid-img);
       border-radius: var(--radius);
 
       > * {
@@ -148,7 +144,7 @@
 
     /* Adjacent images get reduced spacing  + var(--img-gap)    */
     p:has(img) + p:has(img) {
-      margin-block-start: var(--gap-grid-img, 0.5rlh) !important;
+      margin-block-start: var(--gap-grid-img) !important;
     }
   }
 
@@ -192,6 +188,14 @@
     figure,
     p:has(img) {
       margin-inline: 0;
+    }
+
+    .accent,
+    .feature,
+    .editorial,
+    .full {
+      margin-inline: calc(var(--space) * -1);
+      border-radius: 0;
     }
   }
 

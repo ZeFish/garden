@@ -666,8 +666,8 @@
 }
 
 .bg-glass {
-  backdrop-filter: var(--filter-blur);
-  background-color: var(--color-modal-background);
+  backdrop-filter: var(--filter-glass);
+  background-color: var(--color-glass);
 }
 
 /* ============================================================ */
@@ -742,7 +742,7 @@
 }
 
 .shadow-inset {
-  box-shadow: inset var(--shadow-inset) !important;
+  box-shadow: var(--shadow-inset) !important;
 }
 
 .shadow-lg {
@@ -758,6 +758,9 @@
 }
 .shadow-ring {
   box-shadow: var(--shadow-ring) !important;
+}
+.shadow-inset-ring {
+  box-shadow: var(--shadow-inset), var(--shadow-ring) !important;
 }
 
 /* ============================================================ */

@@ -38,7 +38,8 @@ body * {
 }
 
 body,
-.card {
+.card,
+.std-launcher-overlay {
   /* This overlays the noise on top of your background color */
   background-image: var(--effect-grain);
   /* This ensures it doesn't look like a pattern, just texture */

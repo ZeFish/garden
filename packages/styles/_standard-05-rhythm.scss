@@ -1,6 +1,6 @@
 @use "standard-00-variables" as *;
 
-$content-tags: "h1, h2, h3, h4, h5, h6, p, ul, ol, li, dl, blockquote, pre, figure, table, hr, .callout, .card, .box, form, fieldset, button, .btn";
+$content-tags: "h1, h2, h3, h4, h5, h6, p, ul, ol, li, dl, div, blockquote, pre, figure, table, hr, .callout, .card, .box, form, fieldset, button, .btn, .grid";
 $wrapper-tags: "section, article, header, footer, hr";
 $rhythm-participants: $content-tags + ", " + $wrapper-tags;
 

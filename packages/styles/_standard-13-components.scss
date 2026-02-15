@@ -582,7 +582,7 @@ card.inset {
   background: var(--color-surface);
   border: none;
   border-radius: var(--radius);
-  padding: var(--space-d3);
+  padding: var(--space-d8);
   padding-top: 0;
   --color-callout: var(--color-surface);
   --color-border: oklch(from var(--color-callout) l c h / 0.15);
@@ -602,6 +602,7 @@ card.inset {
       var(--color-foreground)
     );
     display: flex;
+    gap: var(--leading);
     font-weight: var(--font-weight-bold, bold);
 
     user-select: none;

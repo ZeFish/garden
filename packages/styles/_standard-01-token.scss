@@ -53,14 +53,22 @@
   --gap-header: var(--space-8);
   --gap-footer: calc(var(--gap-body) * 1.5);
   --gap-grid: var(--rhythm-gap);
+  --gap-grid-img: var(--space-d4);
 
   --breakpoint-mobile: #{$mobile};
   --breakpoint-sm: #{$small};
   --breakpoint-lg: #{$large};
   --breakpoint-wide: #{$wide};
 
+  --content-width: min(var(--line-width), 100%);
+  --content-width-sm: max(calc(var(--space-2) - var(--space)), var(--space));
+  --content-width-editorial: minmax(0, var(--space-2));
+  --content-width-feature: minmax(0, var(--space-4));
+  --content-width-hero: minmax(0, 1fr);
+
   /* Design system tokens */
   --filter-blur: blur(8px);
+  --filter-glass: blur(20px);
   --stroke-width: max(1px, 0.06rem);
   --stroke-width-lg: calc(var(--stroke-width) * 2);
   --radius: var(--corner, var(--leading));

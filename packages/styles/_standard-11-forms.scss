@@ -52,7 +52,7 @@ select {
   background: var(--color-surface);
   /* shadcn-style raised effect */
   border: none;
-  box-shadow: var(--shadow-raised);
+  box-shadow: var(--shadow-raised), var(--shadow-ring);
   outline: var(--stroke-width) solid transparent;
   outline-offset: var(--stroke-width);
   transition: all var(--transition);
@@ -81,10 +81,7 @@ select:focus {
   );
 
   /* Lift shadow on focus for interactivity */
-  box-shadow:
-    inset 0 1px 0 0 var(--color-highlight),
-    0 0 0 1px var(--color-accent),
-    var(--shadow-lift);
+  box-shadow: var(--shadow-lift), var(--shadow-ring), var(--shadow-glow);
 }
 
 label + :is(input, textarea, select) {
@@ -116,8 +113,8 @@ input[type="checkbox"],
 input[type="radio"] {
   appearance: none;
   -webkit-appearance: none;
-  width: 0px;
-  height: calc(1em + var(--space-d2));
+  width: var(--space);
+  height: var(--space);
   top: 50%;
   border: none;
   border-radius: var(--radius);
@@ -126,21 +123,17 @@ input[type="radio"] {
   position: relative;
 
   /* Subtle inset with border */
-  box-shadow:
-    inset 0 1px 2px var(--color-shadow),
-    0 0 0 1px var(--color-border);
+  box-shadow: var(--shadow-inset), var(--shadow-ring);
   outline: 0;
+  transition: all var(--transition);
 
   &:hover {
     /* Add subtle glow on hover */
-    box-shadow:
-      inset 0 1px 2px var(--color-shadow),
-      0 0 0 1px var(--color-accent),
-      var(--shadow-ambient);
+    box-shadow: var(--shadow-inset), var(--shadow-ring), var(--shadow-glow);
   }
   &:focus-visible {
-    outline: 2px solid var(--color-blue);
-    outline-offset: 2px;
+    outline: var(--stroke-width) solid var(--color-accent);
+    outline-offset: var(--stroke-width);
   }
   /* Checked state */
   &:checked {
@@ -150,20 +143,17 @@ input[type="radio"] {
       var(--color-surface)
     );
     /* Raised effect when checked, with accent border for clarity */
-    box-shadow:
-      inset 0 1px 0 0 var(--color-highlight),
-      0 0 0 1px var(--color-accent),
-      var(--shadow-ambient);
+    box-shadow: var(--shadow-raised), var(--shadow-ring), var(--shadow-ambient);
   }
   /* Checkmark using pseudo-element */
   &:checked::after {
     content: "";
     position: absolute;
-    left: 0.57em;
-    top: 0.35em;
+    left: 40%;
+    top: 30%;
     width: 0.4em;
     height: 0.7em;
-    border: var(--stroke-width) solid var(--color-surface);
+    border: var(--stroke-width) solid var(--color-on-accent);
     border-width: 0 2px 2px 0;
     transform: rotate(45deg);
   }

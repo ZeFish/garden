@@ -474,8 +474,8 @@
   .std-launcher-backdrop {
     position: absolute;
     inset: 0;
-    background: var(--color-modal-background, rgba(0, 0, 0, 0.4));
-    backdrop-filter: var(--blur, blur(4px));
+    background: var(--color-glass, rgba(0, 0, 0, 0.4));
+    backdrop-filter: var(--filter-blur, blur(10px));
     overflow: hidden;
   }
 
