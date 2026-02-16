@@ -47,15 +47,18 @@ select {
   font-family: var(--font-interface), system-ui, sans-serif;
   @extend %padding-text;
 
-  border-radius: var(--radius);
+  border-radius: 4px;
   color: var(--color-foreground);
-  background: var(--color-surface);
+  background: var(--surface-high);
   /* shadcn-style raised effect */
   border: none;
-  box-shadow: var(--shadow-raised), var(--shadow-ring);
+  box-shadow: var(--shadow-inset);
   outline: var(--stroke-width) solid transparent;
   outline-offset: var(--stroke-width);
   transition: all var(--transition-fast);
+  &:hover {
+    background: var(--surface-highest);
+  }
 }
 
 textarea {
@@ -73,15 +76,8 @@ textarea:focus,
 select:focus {
   outline: var(--stroke-width) solid
     oklch(from var(--color-accent) l c h / 0.25);
-  outline-offset: var(--stroke-width);
-  background-color: color-mix(
-    in oklch,
-    var(--color-accent) 5%,
-    var(--color-background)
-  );
-
-  /* Lift shadow on focus for interactivity */
-  box-shadow: var(--shadow-lift), var(--shadow-ring), var(--shadow-glow);
+  outline-offset: 0;
+  background: var(--surface-highest);
 }
 
 select {
@@ -127,18 +123,19 @@ input[type="radio"] {
   top: 50%;
   border: none;
   border-radius: var(--radius);
-  background-color: var(--color-surface);
+  background-color: var(--surface-high);
   cursor: pointer;
   position: relative;
 
   /* Subtle inset with border */
-  box-shadow: var(--shadow-inset), var(--shadow-ring);
+  box-shadow: var(--shadow-inset);
   outline: 0;
   transition: all var(--transition-fast);
 
   &:hover {
     /* Add subtle glow on hover */
-    box-shadow: var(--shadow-inset), var(--shadow-ring), var(--shadow-glow);
+    background-color: var(--surface-highest);
+    box-shadow: var(--shadow-inset), var(--shadow-ring);
   }
   &:focus-visible {
     outline: var(--stroke-width) solid var(--color-accent);
@@ -146,13 +143,9 @@ input[type="radio"] {
   }
   /* Checked state */
   &:checked {
-    background-color: color-mix(
-      in oklch,
-      var(--color-accent) 70%,
-      var(--color-surface)
-    );
+    background-color: var(--color-accent);
     /* Raised effect when checked, with accent border for clarity */
-    box-shadow: var(--shadow-raised), var(--shadow-ring), var(--shadow-ambient);
+    box-shadow: var(--shadow-raised), var(--shadow-ring);
   }
   /* Checkmark using pseudo-element */
   &:checked::after {
@@ -160,10 +153,10 @@ input[type="radio"] {
     position: absolute;
     left: 40%;
     top: 30%;
-    width: 0.4em;
-    height: 0.7em;
+    width: 25%;
+    height: 40%;
     border: var(--stroke-width) solid var(--color-on-accent);
-    border-width: 0 2px 2px 0;
+    border-width: 0 1px 1px 0;
     transform: rotate(45deg);
   }
 }
@@ -205,16 +198,13 @@ input[type="checkbox"][role="switch"] {
   width: var(--switch-width);
 
   border-radius: 9999px;
-  border: 1px solid transparent;
-  border: var(--border);
+  border: none;
   cursor: pointer;
 
   /* Colors */
-  background-color: var(--color-surface);
+  background: var(--surface-high);
   /* Better inset depth */
-  box-shadow:
-    inset 0 1px 2px var(--color-shadow),
-    inset 0 0 0 1px var(--color-border);
+  box-shadow: var(--shadow-inset);
 
   &:focus-visible {
     outline: 0px solid var(--color-accent);
@@ -268,18 +258,17 @@ input[type="range"] {
   appearance: none;
   cursor: pointer;
   /* Dimensions */
-  height: var(--space-d4); /* Adjust track height */
-  padding: var(--space-2);
+  height: var(--space-half); /* Adjust track height */
   width: 100%;
   border-radius: 9999px;
-  border: var(--border);
   outline: none;
   padding: 0;
-  box-shadow: var(--shadow-ring);
+  box-shadow: var(--shadow-inset), var(--shadow-ring);
 
   padding: 0; /* Crucial: allows thumb to touch edges */
   border: none; /* Crucial: removes text-input borders */
   background-origin: border-box;
+  overflow: hidden;
 
   /*
    * THE FILL MAGIC
@@ -292,17 +281,17 @@ input[type="range"] {
     var(--color-red, var(--color-surface)) var(--slider-value),
     var(--color-red, var(--color-surface)) 100%
   );
-  background: var(--surface-highest);
+  background: var(--surface-high);
 }
 input[type="range"]::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  height: calc(var(--space) * 0.7);
-  width: calc(var(--space) * 0.7);
+  height: var(--space-half);
+  width: var(--space-half);
   border-radius: 50%;
   border: none;
 
-  background: var(--color-subtle);
+  background: var(--color-muted);
   /* Raised effect for better grip affordance */
   box-shadow: var(--shadow-raised), var(--shadow-ring);
 
@@ -312,7 +301,7 @@ input[type="range"]::-webkit-slider-thumb {
   margin-top: 0;
 }
 input[type="range"]:hover::-webkit-slider-thumb {
-  background: var(--color-foreground);
+  background: var(--color-accent);
   box-shadow: var(--shadow-raised), var(--shadow-ring), var(--shadow-lg);
   cursor: pointer;
 }

@@ -54,7 +54,7 @@ const siteUrl = Astro.site ? Astro.site.toString() : "";
 
 <header
   class:list={[
-    "stnd-header",
+    "stnd-header no-rhythm mt-0 no-decoration",
     { "is-at-top": !startHidden, "is-hidden": startHidden },
     className,
   ]}
@@ -291,7 +291,6 @@ const siteUrl = Astro.site ? Astro.site.toString() : "";
 
   /* ── Brand ── */
   .stnd-header-brand {
-    font-family: var(--font-interface);
     font-size: var(--size-base);
     font-weight: var(--font-weight-header);
     text-decoration: none;

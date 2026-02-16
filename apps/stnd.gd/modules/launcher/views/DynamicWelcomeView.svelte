@@ -1,6 +1,6 @@
 <script>
   import Icon from "@stnd/ui/Icon.svelte";
-  import { launcherView, getPageState } from "@stnd/ui/launcher/launcher";
+  import { launcherView, getPageState } from "@stnd/launcher/launcher";
   import { navigate } from "astro:transitions/client";
   import { visitorStore } from "@modules/core/models/Visitor";
   import { onMount } from "svelte";

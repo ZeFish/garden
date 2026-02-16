@@ -68,7 +68,7 @@ a.btn {
   box-shadow: var(--shadow-raised);
   border: none;
 
-  transition: all var(--transition);
+  transition: all var(--transition-fast);
 
   text-box-trim: trim-both;
   text-box-edge: cap alphabetic;
@@ -76,21 +76,15 @@ a.btn {
   text-decoration: none !important;
 
   &:hover {
-    background: color-mix(in oklch, currentColor 5%, var(--color-surface));
+    background: var(--surface-low);
     /* Lift shadow slightly on hover */
-    box-shadow:
-      inset 0 1px 0 0 var(--color-highlight),
-      0 0 0 1px var(--color-border),
-      var(--shadow-lift);
+    box-shadow: var(--shadow-raised), var(--shadow-lift);
   }
 
   &:active {
-    background: color-mix(in oklch, currentColor 10%, var(--color-surface));
+    background: var(--surface-mid);
     /* Flatten shadow on press */
-    box-shadow:
-      inset 0 1px 0 0 var(--color-highlight),
-      0 0 0 1px var(--color-border),
-      inset 0 1px 2px var(--color-shadow);
+    box-shadow: var(--shadow-inset), var(--shadow-ring);
   }
 
   /* Loop through the list to create .badge-outline, .badge-ghost, etc. */
@@ -179,7 +173,7 @@ a.btn.icon {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: var(--trim);
+  padding: var(--leading) !important;
   margin: 0;
 }
 
@@ -191,7 +185,7 @@ a.btn.ghost {
   color: var(--color-muted);
 
   &:hover {
-    color: var(--color-foreground);
+    color: var(--color-foreground) !important;
     background: var(--color-background-hover);
   }
   &:active {
@@ -239,7 +233,7 @@ a.btn.ghost {
   font-weight: 600;
   font-family: var(--font-interface);
   user-select: none;
-  transition: all var(--transition);
+  transition: all var(--transition-fast);
 
   font-variation-settings: "wdth" 900;
 
@@ -525,10 +519,6 @@ a.badge.secondary:hover,
   h1 {
     font-size: var(--scale-4);
   }
-}
-
-.card > * + * {
-  margin-block-start: var(--space);
 }
 
 .card > header:first-child {

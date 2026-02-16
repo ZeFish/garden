@@ -227,6 +227,9 @@ importers:
       '@stnd/lab':
         specifier: workspace:*
         version: link:../../packages/lab
+      '@stnd/launcher':
+        specifier: workspace:*
+        version: link:../../packages/launcher
       '@stnd/layout':
         specifier: workspace:*
         version: link:../../packages/layout
@@ -248,9 +251,6 @@ importers:
       '@stnd/ui':
         specifier: workspace:*
         version: link:../../packages/ui
-      '@stnd/ui/launcher':
-        specifier: workspace:*
-        version: link:../../packages/ui/launcher
       '@stnd/utils':
         specifier: workspace:*
         version: link:../../packages/utils
@@ -478,6 +478,9 @@ importers:
       '@stnd/lab':
         specifier: workspace:*
         version: link:../lab
+      '@stnd/launcher':
+        specifier: workspace:*
+        version: link:../launcher
       '@stnd/layout':
         specifier: workspace:*
         version: link:../layout
@@ -499,9 +502,6 @@ importers:
       '@stnd/ui':
         specifier: workspace:*
         version: link:../ui
-      '@stnd/ui/launcher':
-        specifier: workspace:*
-        version: link:../ui/launcher
       '@stnd/utils':
         specifier: workspace:*
         version: link:../utils
@@ -785,18 +785,6 @@ importers:
       astro:
         specifier: '>=5.0.0'
         version: 5.16.15(@types/node@25.0.10)(jiti@2.6.1)(rollup@4.57.1)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(typescript@5.9.3)(yaml@2.8.2)
-
-  packages/ui/launcher:
-    dependencies:
-      '@stnd/log':
-        specifier: workspace:*
-        version: link:../../log
-      astro:
-        specifier: '>=5.0.0'
-        version: 5.17.1(@types/node@25.0.10)(jiti@2.6.1)(rollup@4.57.1)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(typescript@5.9.3)(yaml@2.8.2)
-      svelte:
-        specifier: ^5.50.1
-        version: 5.50.1
 
   packages/utils:
     dependencies:

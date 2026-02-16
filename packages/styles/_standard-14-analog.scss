@@ -31,7 +31,7 @@ html::after {
   pointer-events: none;
 }
 
-body * {
+.prose * {
   /* filter: contrast(10%);*/
   /* Blurs the edges slightly, then high contrast makes them crisp but organic */
   text-shadow: 0 0 1.5px oklch(from currentColor l c h / 0.25);

@@ -76,7 +76,7 @@
     "@stnd/cloudflare": "workspace:*",
     "@stnd/fonts": "workspace:*",
     "@stnd/lab": "workspace:*",
-    "@stnd/ui/launcher": "workspace:*",
+    "@stnd/launcher": "workspace:*",
     "@stnd/layout": "workspace:*",
     "@stnd/log": "workspace:*",
     "@stnd/modules": "workspace:*",

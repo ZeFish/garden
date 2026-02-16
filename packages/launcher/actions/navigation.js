@@ -1,5 +1,5 @@
 /**
- * Core navigation actions for the @stnd/ui/launcher
+ * Core navigation actions for the @stnd/launcher
  */
 
 export default [

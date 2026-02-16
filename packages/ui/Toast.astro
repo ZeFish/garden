@@ -15,6 +15,7 @@
     flex-direction: column;
     gap: var(--space-half);
     pointer-events: none;
+    margin: 0;
   }
 
   :global(.toast-item) {
@@ -28,16 +29,18 @@
     pointer-events: auto;
     box-shadow: var(--shadow-l);
     backdrop-filter: var(--filter-blur);
+    margin: 0;
 
     /* Animation setup */
     opacity: 0;
     transform: translateY(10px);
-    transition: all 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+    transition: all var(--transition);
   }
 
   :global(.toast-item.show) {
     opacity: 1;
     transform: translateY(0);
+    transition: all var(--transition);
   }
 
   /* Mobile adjustments */

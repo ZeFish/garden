@@ -1,17 +1,17 @@
 /**
- * @stnd/ui/launcher Module Manifest
+ * @stnd/launcher Module Manifest
  *
  * Provides the core launcher engine and UI hooks.
  *
  * NOTE: This manifest also re-exports the runtime API from `./launcher`
- * so consumers that import the package manifest (e.g. `@stnd/ui/launcher`)
+ * so consumers that import the package manifest (e.g. `@stnd/launcher`)
  * can access runtime helpers like `initLauncher`, `launcherToggle`, etc.
  */
 
 import * as runtime from "./launcher";
 
 /* Re-export commonly used runtime API so existing imports like:
-   import { initLauncher, launcherToggle } from "@stnd/ui/launcher";
+   import { initLauncher, launcherToggle } from "@stnd/launcher";
    continue to work when the app resolves this module manifest.
 */
 export const initLauncher = runtime.initLauncher;
@@ -35,7 +35,7 @@ export const windowSize = runtime.windowSize;
 export default {
   id: "launcher",
   name: "Launcher",
-  description: "Standard Garden Universal Launcher Engine",
+  description: "Universal Command Palette Engine",
 
   // Register the core views and actions
   hooks: {
@@ -48,9 +48,5 @@ export default {
   },
 
   // Export the UI component for apps to import
-  // (Optional: we could also inject it automatically into a hook zone if we had a "body:end" hook)
-  components: {
-    // If we want to allow other modules to inject into the launcher itself
-    // "launcher:overlay": [ ... ]
-  },
+  components: {},
 };

@@ -17,7 +17,7 @@ const {
   aria-label={title}
   title={title}
   type="button"
-  onclick="(function(){ try{ import('@stnd/ui/launcher/launcher').then(function(m){ if(m && typeof m.launcherToggle==='function') m.launcherToggle(''); }).catch(function(){}); }catch(e){} })()"
+  onclick="(function(){ try{ import('@stnd/launcher/launcher').then(function(m){ if(m && typeof m.launcherToggle==='function') m.launcherToggle(''); }).catch(function(){}); }catch(e){} })()"
 >
   <span class="launcher-kbd" aria-hidden="true">{kbd}</span>
 </button>

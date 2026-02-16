@@ -1407,7 +1407,7 @@
     border-left: var(--border);
     box-shadow: var(--shadow-lg);
     background-color: var(--color-background);
-    background: var(--effect-grain);
+    background: var(--surface-low);
   }
 
   /* Reset children to Lab font */

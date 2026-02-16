@@ -2,7 +2,7 @@
   import { getCurrentShortUrl } from "@modules/core/client/urls";
   import { copyToClipboard } from "@stnd/client/copy-to-clipboard";
   import { navigate } from "astro:transitions/client";
-  import { launcherView } from "@stnd/ui/launcher/launcher";
+  import { launcherView } from "@stnd/launcher/launcher";
   import Icon from "@stnd/ui/Icon.svelte";
 
   // Props
