@@ -10,10 +10,10 @@
  * - Idempotent — skips already-enhanced blocks
  * - Works with View Transitions (call refresh after navigation)
  *
- * @module @stnd/client/enhance/copy-buttons
+ * @module @stnd/client/copy-buttons
  */
 
-import copyToClipboard from "../copy-to-clipboard.js";
+import copyToClipboard from "./copy-to-clipboard.js";
 import Log from "@stnd/log";
 
 const log = Log({ scope: "CopyButtons" });

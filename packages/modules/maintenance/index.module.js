@@ -6,7 +6,7 @@
  */
 export default {
   id: "stnd-maintenance",
-  name: "Mode Maintenance",
+  name: "Stnd :: Mode Maintenance",
   description: "Affiche une page de construction et restreint l'accès au site.",
   routes: [
     {

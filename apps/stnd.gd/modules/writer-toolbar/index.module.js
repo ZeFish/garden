@@ -1,11 +1,11 @@
 /**
- * EDITOR TOOLBAR SPORE
+ * EDITOR TOOLBAR MODULE
  *
  * Exposes design controls as an extension for the editor toolbar slot.
- * Components are declared under the "editor-toolbar" zone and rendered
- * via the StandardFolio mechanism.
+ * UI declared under the "editor-toolbar" zone and rendered
+ * via the Hook mechanism.
  *
- * Components expected in this spore folder:
+ * UI expected in this module folder:
  * - ./DesignControls.astro (implements ratio/measure/color/font controls)
  */
 export default {
@@ -13,10 +13,10 @@ export default {
   name: "Writer Toolbar Controls",
   description: "Design controls for the editor toolbar.",
 
-  components: {
+  hooks: {
     "editor-toolbar": [
       {
-        component: "./DesignControls.astro",
+        ui: "./DesignControls.astro",
         meta: {
           label: "Design Controls",
         },

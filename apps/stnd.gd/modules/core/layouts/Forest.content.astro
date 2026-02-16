@@ -25,46 +25,20 @@ let showIndex = false;
 
 try {
   // Get garden and fetch note
-  // NOTE: Server Islands are invoked via a separate endpoint and may not have
-  // the Garden context available on `Astro.locals`. Try to use Note.load() when
-  // present, otherwise fall back to Action so islands render correctly.
+  // Root is required — server islands that lack it cannot safely call actions
+  // without triggering cross-request I/O errors in the Cloudflare dev runtime
+  // (SpanParent). Render a graceful fallback instead of crashing the pipeline.
   const root = (Astro.locals as any)?.root;
   let note: any = null;
 
-  if (root) {
-    // Prefer direct Note.load() when root is available (faster, full API)
-    const { Note } = await import("@modules/core/models/Note");
-    note = await Note.load(root, noteMeta.nano_id);
-  } else {
-    // Fallback: Use Astro Action instead of raw API call
-    const { actions } = await import("astro:actions");
-    const identifier =
-      noteMeta?.nano_id ||
-      noteMeta?.slug ||
-      (noteMeta?.raw && noteMeta.raw.slug);
-    if (!identifier) {
-      throw new Error("NoteContent: Missing identifier for note");
-    }
-
-    const result = await actions.getNote({
-      slug: String(identifier),
-      includeHtml: true,
-    });
-
-    if (!result.data) {
-      throw new Error(`Note not found: ${String(identifier)}`);
-    }
-
-    const noteData = result.data;
-    // Create a minimal note-like object from action response
-    note = {
-      raw: noteData,
-      render: async () => ({ html: noteData.html ?? "" }),
-      getVitality: noteData.vitality
-        ? async () => noteData.vitality
-        : undefined,
-    };
+  if (!root) {
+    throw new Error(
+      "NoteContent: Root context unavailable — cannot render note island",
+    );
   }
+
+  const { Note } = await import("@modules/core/models/Note");
+  note = await Note.load(root, noteMeta.nano_id);
 
   if (!note) {
     throw new Error(`Note not found: ${noteMeta.nano_id || noteMeta.slug}`);

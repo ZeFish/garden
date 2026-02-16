@@ -1,9 +1,4 @@
 import type { APIContext } from "astro";
-// Static import: resolved natively by workerd, bypasses the Vite module runner.
-// Dynamic import("cloudflare:workers") goes through the runner pipeline and can
-// deadlock across request contexts in dev (the infamous SpanParent / hung-worker error).
-// This file is server-only (middleware, .astro frontmatter, API routes) so static is safe.
-import { env as cfEnv } from "cloudflare:workers";
 import { StandardRoot } from "@stnd/core";
 import Garden from "./Garden";
 import Visitor from "./Visitor";
@@ -43,30 +38,41 @@ export default class Root extends StandardRoot {
   static async enter(context: APIContext): Promise<Root> {
     const { locals, request } = context;
 
-    // ── Environment resolution (static import first, no dynamic import) ──
+    // ── Environment resolution (request-scoped first, with safe CF fallback) ──
     // Priority:
-    //   1. Static cloudflare:workers import (works in both dev & prod)
-    //   2. locals.env (adapter-injected)
-    //   3. locals.cfContext env
-    //   4. import.meta.env (bare fallback)
+    //   1. locals.env (adapter-injected per request)
+    //   2. locals.cfContext.env (adapter/runtime per request)
+    //   3. context.platform.env (adapter/runtime per request)
+    //   4. cloudflare:workers env (lazy import inside request)
+    //   5. import.meta.env (non-worker fallback only)
     let env: any = null;
 
-    // 1. Static import — the canonical Astro v6 / Cloudflare approach
-    if (cfEnv && (cfEnv as any).DB) {
-      env = cfEnv;
-    }
-
-    // 2. Adapter injects env on locals
-    if (!env && (locals as any).env) {
+    // 1. Adapter injects env on locals (request-scoped)
+    if ((locals as any).env) {
       env = (locals as any).env;
     }
 
-    // 3. cfContext (some adapter versions)
+    // 2. cfContext env (request-scoped)
     if (!env && (locals as any).cfContext?.env) {
       env = (locals as any).cfContext.env;
     }
 
-    // 4. Final fallback
+    // 3. platform env (request-scoped)
+    if (!env && (context as any).platform?.env) {
+      env = (context as any).platform.env;
+    }
+
+    // 4. Cloudflare Workers env fallback (lazy + request-time)
+    if (!env) {
+      try {
+        const cf = (await import("cloudflare:workers")) as any;
+        if (cf?.env) env = cf.env;
+      } catch {
+        // ignore: not running in a cloudflare:workers-capable runtime
+      }
+    }
+
+    // 5. Final fallback for non-worker contexts
     if (!env) {
       env = import.meta.env || {};
     }

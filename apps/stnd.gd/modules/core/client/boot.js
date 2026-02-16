@@ -1,16 +1,15 @@
 /**
  * Standard Garden OS: Boot Kernel
- * Orchestrates the system initialization sequence
  *
- * This is the heart of the Standard Garden OS - it coordinates:
- * 1. Auth hydration (session management)
- * 2. Environment initialization (theme, color mode, continuity)
- * 3. Icon system configuration (Iconify API)
- * 4. Command registration (the Compass system)
- * 5. Input handlers (keyboard shortcuts)
- * 6. Deep linking (text fragment anchors)
+ * Self-executing module script — registered via `scripts:` in the
+ * core module manifest. The module system injects it on every page
+ * automatically. No manual <script> import in the layout needed.
  *
- * Note: URL parameters like ?compass=::login are handled by Compass.svelte automatically
+ * Orchestrates:
+ *   1. Auth hydration (trust the server session)
+ *   2. Environment init (e-ink, Iconify)
+ *   3. Input handlers (keyboard shortcuts, gestures)
+ *   4. Deep linking (text fragment anchors)
  */
 
 import { navigate } from "astro:transitions/client";
@@ -32,11 +31,9 @@ import Log from "@stnd/log";
 const log = Log({ scope: "Boot" });
 let isBooted = false;
 
-/**
- * Boot the Standard Garden OS
- * This function should only be called once on initial page load
- */
-export async function boot() {
+// ─── Boot ───────────────────────────────────────────────────────────────
+
+async function boot() {
   if (isBooted) {
     log.warn("OS already booted, skipping...");
     return;
@@ -50,45 +47,28 @@ export async function boot() {
 
     // 2. Environment Initialization (Parallel for speed)
     await Promise.all([
-      initEInk({ storageKey: "standard-garden:eink-mode" }), // E-ink detection and mode application
+      initEInk({ storageKey: "standard-garden:eink-mode" }),
       initIconify({
         preload: [
-          // UI Controls
           "ph:x",
           "ph:list",
           "ph:magnifying-glass",
           "ph:plant",
-          // Common actions
           "ph:pencil-simple",
           "ph:floppy-disk",
           "ph:share-network",
-          // Content types
           "ph:file-text",
           "ph:folder",
-          // Loading states
           "ph:spinner",
           "ph:spinner-gap",
         ],
       }),
     ]);
 
-    // 3. Register Commands (The Launcher)
-    // NOTE: Launcher initialization is now handled by the <Launcher /> component in Backpack.astro
-    // This prevents double-initialization race conditions.
-    // initLauncher({ userStore: visitorStore, searchNotes });
-    log.info("🧭 Launcher system ready (waiting for UI mount)");
-
-    // 4. Register Input Handlers
+    // 3. Input Handlers
     initKeyboard({
       onTypeSearch: (key) => launcherToggle(key),
     });
-
-    // Register Default Shortcuts
-    // Cmd/Ctrl+K is intentionally not registered here because the Launcher UI
-    // handles this shortcut itself (it installs its own global key listener).
-    // Keeping a duplicate registration could cause the launcher to toggle
-    // twice or compete with the Launcher component's built-in behavior.
-    // If you need to override this globally, do so in a single central place.
 
     registerShortcut({
       key: "p",
@@ -122,8 +102,7 @@ export async function boot() {
         const parts = rawPath ? rawPath.split("/") : [];
         if (parts[0] === "press") {
           const rest = parts.slice(1).join("/");
-          const target = rest ? `/${rest}` : "/";
-          navigate(target);
+          navigate(rest ? `/${rest}` : "/");
         } else {
           launcherToggle("::edit");
         }
@@ -134,9 +113,7 @@ export async function boot() {
       key: "f",
       meta: true,
       action: () => {
-        if (window.location.pathname !== "/") {
-          launcherToggle();
-        }
+        if (window.location.pathname !== "/") launcherToggle();
       },
     });
 
@@ -153,9 +130,9 @@ export async function boot() {
       onDoubleClick: () => launcherToggle(),
     });
 
-    // 5. Initialize Deep Linking (Text Fragment Anchors)
+    // 4. Deep Linking (Text Fragment Anchors)
     initTextFragments({
-      onSuccess: (url) => window.toast?.success("Link to highlight copied"),
+      onSuccess: () => window.toast?.success("Link to highlight copied"),
       onError: (msg) => window.toast?.error(msg ?? "Failed to copy link"),
     });
     log.info("🔗 Deep linking initialized");
@@ -164,39 +141,31 @@ export async function boot() {
     log.success("Standard Garden OS Ready");
   } catch (error) {
     log.error("OS Boot failed:", error);
-    // Don't mark as booted so retry is possible
   }
 }
 
-/**
- * Re-initialize necessary logic after navigation
- * Called by Astro's View Transitions
- *
- * The server renders fresh __INITIAL_VISITOR__ on every page.
- * On View Transitions navigation, the new page's inline script updates that global,
- * but nobody re-reads it unless we do it here.
- */
-export function afterNavigation() {
-  hydrateAuthFromServer();
-}
-/**
- * Hydrate visitor state from server-provided data
- * This is the primary auth mechanism - trust the server.
- * Called on initial boot AND after every View Transitions navigation
- * to keep the client store in sync with the server session.
- */
+// ─── Auth Hydration ─────────────────────────────────────────────────────
+
 function hydrateAuthFromServer() {
   const initialVisitor = window.__INITIAL_VISITOR__;
-
   if (initialVisitor) {
     setVisitor(initialVisitor);
     log.info(
-      "⚡️ Session hydrated from server for:",
+      "⚡️ Session hydrated:",
       initialVisitor.email || initialVisitor.username || initialVisitor.id,
     );
-    return true;
+  } else {
+    clearVisitor();
   }
-
-  clearVisitor();
-  return false;
 }
+
+// ─── Self-Execute ───────────────────────────────────────────────────────
+// This module is injected by the core module manifest via `scripts:`.
+// It runs once (ES modules are cached), boots the OS, and registers
+// the View Transitions listener for auth re-hydration.
+
+boot();
+
+document.addEventListener("astro:after-swap", () => {
+  hydrateAuthFromServer();
+});

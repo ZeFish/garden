@@ -20,6 +20,18 @@ export default {
   name: "Core",
   description:
     "Foundation folio — domain models, core layouts, client boot. The binding that holds all folios together.",
+  dependencies: [
+    "@stnd/modules/confetti",
+    "@stnd/fonts/kalice",
+    "@stnd/fonts/cargo-diatype",
+    "@stnd/fonts/instrument-sans",
+    "@stnd/modules/themes",
+  ],
+  store: {
+    user: "./models/Visitor.js#visitorStore",
+  },
+
+  scripts: ["./client/boot.js"],
 
   aliases: {
     "@core": ".",

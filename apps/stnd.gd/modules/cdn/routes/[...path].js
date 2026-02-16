@@ -1,10 +1,11 @@
-import { env as cfEnv } from "cloudflare:workers";
-
 export const prerender = false;
 
 export async function GET({ params, locals }) {
   try {
-    const env = cfEnv;
+    const env =
+      locals?.env ??
+      locals?.cfContext?.env ??
+      (await import("cloudflare:workers")).env;
     const path = params.path;
 
     if (!path) {

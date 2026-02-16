@@ -21,6 +21,7 @@ import {
   generateActionsModule,
   generateHooksModule,
   generateContentModule,
+  generateStoreModule,
 } from "@stnd/modules/virtual";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -105,15 +106,28 @@ export default function standard(options = {}) {
         // Gold Standard defaults — every @stnd site ships with these.
         // Users extend via `moduleLoad`, opt-out via `moduleExclude`.
         const GOLD_STANDARD_MODULES = [
-          "@stnd/modules/enhance",
+          // System UI — every page gets these
+          "@stnd/ui/modules/toast",
+          "@stnd/modules/confetti",
+          "@stnd/lab/module",
+          "@stnd/launcher",
+
+          // Styles & fonts
           "@stnd/modules/styles",
+          "@stnd/fonts/inter",
+          "@stnd/fonts/source-serif-4",
+          "@stnd/fonts/ibm-plex-mono",
+
+          // Client enhancements
+          "@stnd/client/modules/copy-buttons",
+          "@stnd/client/modules/image-zoom",
+          "@stnd/client/modules/scroll-wrappers",
+
+          // SEO & web standards
           "@stnd/modules/robots",
           "@stnd/modules/headers",
           "@stnd/modules/manifest",
           "@stnd/modules/sitemap",
-          "@stnd/fonts/inter",
-          "@stnd/fonts/source-serif-4",
-          "@stnd/fonts/ibm-plex-mono",
         ];
 
         const baseOptions = {
@@ -264,12 +278,14 @@ export default function standard(options = {}) {
           name: "vite-module-stnd",
           resolveId(id) {
             if (!id.startsWith("virtual:stnd/")) return;
-            // virtual:stnd/scripts is imported from a <script> tag in Base.astro,
-            // so the browser fetches the URL directly in dev mode.  The \0 prefix
-            // gets encoded as __x00__ in the URL and the dev server doesn't decode
-            // it back → 404.  All other virtual modules are imported from the
-            // frontmatter (SSR/Vite context) where \0 works fine.
+            // virtual:stnd/scripts and virtual:stnd/store are imported from
+            // <script> tags (client-side), so the browser fetches the URL
+            // directly in dev mode.  The \0 prefix gets encoded as __x00__
+            // in the URL and the dev server doesn't decode it back → 404.
+            // All other virtual modules are imported from the frontmatter
+            // (SSR/Vite context) where \0 works fine.
             if (id === "virtual:stnd/scripts") return "virtual-stnd/scripts";
+            if (id === "virtual:stnd/store") return "virtual-stnd/store";
             return "\0" + id.replace("virtual:", "virtual-");
           },
           load(id) {
@@ -294,6 +310,8 @@ export default function standard(options = {}) {
               return generateStylesModule(modules.styles);
             if (id === "virtual-stnd/scripts")
               return generateScriptsModule(modules.scripts);
+            if (id === "virtual-stnd/store")
+              return generateStoreModule(modules.store);
             if (id === "\0virtual-stnd/content")
               return generateContentModule(modules.content);
           },
@@ -356,6 +374,13 @@ export default function standard(options = {}) {
           injectScript("page-ssr", 'import "virtual:stnd/styles";');
           injectScript("page", 'import "virtual:stnd/styles";');
         }
+
+        // Inject the Standard OS runtime store (provide/inject)
+        // Must run before components mount so inject() calls find their values.
+        if (modules.store.length > 0) {
+          injectScript("page", 'import "virtual:stnd/store";');
+        }
+
         // Ensure Standard Lab client is always available so the dev toolbar Lab button works
         injectScript("page", 'import "@stnd/client/standard.lab.js";');
 

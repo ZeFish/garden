@@ -1,6 +1,7 @@
 export default {
-    id: "font-gorton",
-    name: "Font: Gorton Perfected",
-    description: "Registers Gorton Perfected font family.",
-    styles: ["./gorton.css"],
+  id: "font-gorton",
+  name: "Stnd :: Font :: Gorton Perfected",
+  description: "Registers Gorton Perfected font family.",
+  meta: { type: "font", label: "Gorton Perfected" },
+  styles: ["./gorton.css"],
 };

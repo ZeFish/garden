@@ -13,41 +13,28 @@
   import { fly, slide } from "svelte/transition";
   import { circInOut } from "svelte/easing";
   import bezier from "bezier-easing";
+  import { modules as loadedModules } from "virtual:stnd/modules-metadata";
 
   // Sidebar transition parameters (defaults)
-  let sidebarDuration = $state(500); // milliseconds
-  let customEasing = $state(bezier(0.25, 0.1, 0.25, 1.0));
+  let sidebarDuration = $state(2000); // milliseconds
+  let customEasing = $state(bezier(0.5, 0, 0, 1));
 
   // =========================================================================
-  // THEMES
+  // MODULE METADATA — dynamic theme & font discovery
   // =========================================================================
   const THEMES = [
     { value: "", label: "None" },
     { value: "default", label: "Default" },
-    { value: "system", label: "System" },
-    { value: "claude", label: "Claude" },
-    { value: "paper", label: "Paper" },
-    { value: "swiss", label: "Swiss" },
-    { value: "forest", label: "Forest" },
-    { value: "book", label: "Book" },
-    { value: "kernel", label: "Kernel" },
-    { value: "frank", label: "Frank" },
-    { value: "clean", label: "Clean" },
-    { value: "blueprint", label: "Blueprint" },
-    { value: "newspaper", label: "Newspaper" },
-    { value: "venetian", label: "Venetian" },
-    { value: "baroque", label: "Baroque" },
-    { value: "botanist", label: "Botanist" },
-    { value: "chalky", label: "Chalky" },
-    { value: "occult", label: "Occult" },
-    { value: "eink", label: "E-Ink" },
-    { value: "gallery", label: "Gallery" },
-    { value: "editorial", label: "Editorial" },
-    { value: "academic", label: "Academic" },
-    { value: "humanist", label: "Humanist" },
-    { value: "international", label: "International" },
-    { value: "technical", label: "Technical" },
+    ...loadedModules
+      .filter((m) => m.meta?.type === "theme")
+      .map((m) => ({ value: m.meta.themeId, label: m.meta.label }))
+      .sort((a, b) => a.label.localeCompare(b.label)),
   ];
+
+  const FONTS = loadedModules
+    .filter((m) => m.meta?.type === "font")
+    .map((m) => m.meta.label)
+    .sort((a, b) => a.localeCompare(b));
 
   // =========================================================================
   // STATE
@@ -58,6 +45,55 @@
   let pinned = $state(false);
   let scrollTimer;
   let sidebarEl = $state();
+
+  // Font dropdown state: tracks which font field is showing the picker
+  let fontDropdown = $state(null); // null | "--font-text" | "--font-header" | ...
+  let fontSearch = $state("");
+  let fontHighlight = $state(-1);
+
+  let filteredFonts = $derived(
+    fontSearch.trim() === ""
+      ? FONTS
+      : FONTS.filter((f) => f.toLowerCase().includes(fontSearch.toLowerCase())),
+  );
+
+  function openFontDropdown(token) {
+    fontDropdown = token;
+    fontSearch = "";
+    fontHighlight = -1;
+  }
+
+  function closeFontDropdown() {
+    fontDropdown = null;
+    fontSearch = "";
+    fontHighlight = -1;
+  }
+
+  function selectFont(token, name) {
+    const val = name.includes(" ") && !name.startsWith('"') ? `"${name}"` : name;
+    writeVar(token, val);
+    loadGoogleFont(name);
+    if (token === "--font-text") fontText = val;
+    else if (token === "--font-header") fontHeader = val;
+    else if (token === "--font-interface") fontInterface = val;
+    else if (token === "--font-monospace") fontMono = val;
+    closeFontDropdown();
+  }
+
+  function onFontKeydown(token, e) {
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      fontHighlight = Math.min(fontHighlight + 1, filteredFonts.length - 1);
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      fontHighlight = Math.max(fontHighlight - 1, -1);
+    } else if (e.key === "Enter" && fontHighlight >= 0) {
+      e.preventDefault();
+      selectFont(token, filteredFonts[fontHighlight]);
+    } else if (e.key === "Escape") {
+      closeFontDropdown();
+    }
+  }
 
   function openLab() {
     clearTimeout(closeTimer);
@@ -402,22 +438,25 @@
     version = document.documentElement.dataset.standardVersion || "";
     viewportW = window.innerWidth;
 
-    // Attempt to read CSS transition variables so JS transitions match CSS.
-    // Expected CSS vars (examples):
-    //   --duration-slow: 0.5s | 500ms
-    //   --ease-stnd: cubic-bezier(0.25, 0.1, 0.25, 1.0)
+    // Attempt to read CSS transition variables so the Svelte fly transition
+    // matches the CSS page margin transition (--transition-slow: 2s ease-stnd-heavy).
+    // We read --transition-slow for duration and --ease-stnd-heavy for easing.
     try {
       const cs = getComputedStyle(document.documentElement);
-      const durRaw = (cs.getPropertyValue("--duration-slow") || "").trim();
-      if (durRaw) {
-        if (durRaw.endsWith("ms")) {
-          sidebarDuration = parseFloat(durRaw);
-        } else if (durRaw.endsWith("s")) {
-          sidebarDuration = parseFloat(durRaw) * 1000;
+
+      // Parse duration from --transition-slow (e.g. "2s cubic-bezier(…)")
+      const transRaw = (cs.getPropertyValue("--transition-slow") || "").trim();
+      if (transRaw) {
+        const durMatch = transRaw.match(/([\d.]+)(ms|s)/);
+        if (durMatch) {
+          sidebarDuration = durMatch[2] === "ms"
+            ? parseFloat(durMatch[1])
+            : parseFloat(durMatch[1]) * 1000;
         }
       }
 
-      const easeRaw = (cs.getPropertyValue("--ease-stnd") || "").trim();
+      // Parse easing from --ease-stnd-heavy (the same curve used in --transition-slow)
+      const easeRaw = (cs.getPropertyValue("--ease-stnd-heavy") || "").trim();
       const m = easeRaw.match(/cubic-bezier\(([^)]+)\)/);
       if (m && m[1]) {
         const nums = m[1].split(",").map((n) => parseFloat(n.trim()));
@@ -544,6 +583,10 @@
       const mod = navigator.platform.includes("Mac") ? e.metaKey : e.ctrlKey;
 
       if (e.shiftKey && mod && e.key.toLowerCase() === "s") {
+        e.preventDefault();
+        view = view === "dormant" ? "open" : "dormant";
+      }
+      if (mod && !e.shiftKey && e.key.toLowerCase() === "d") {
         e.preventDefault();
         view = view === "dormant" ? "open" : "dormant";
       }
@@ -707,14 +750,18 @@
   // HANDLERS — Fonts
   // =========================================================================
   function onFontInput(token, e) {
-    const val = e.target.value;
+    const raw = e.target.value;
+    // Wrap multi-word font names in quotes for valid CSS font-family
+    const val = raw.includes(" ") && !raw.startsWith('"') ? `"${raw}"` : raw;
     writeVar(token, val);
-    loadGoogleFont(val);
+    loadGoogleFont(raw);
     // Re-read the specific font state
     if (token === "--font-text") fontText = val;
     else if (token === "--font-header") fontHeader = val;
     else if (token === "--font-interface") fontInterface = val;
     else if (token === "--font-monospace") fontMono = val;
+    // Update search to match typed value for filtering
+    fontSearch = raw;
   }
 
   // =========================================================================
@@ -1024,57 +1071,42 @@
             class="lab-section-body"
             transition:slide={{ duration: 500, easing: circInOut }}
           >
-            <div class="lab-field">
-              <label class="lab-field-label" for="lab-font-body">Body</label>
-              <input
-                id="lab-font-body"
-                type="text"
-                class="lab-text-input"
-                value={fontText}
-                spellcheck="false"
-                placeholder="Font family"
-                oninput={(e) => onFontInput("--font-text", e)}
-              />
-            </div>
-            <div class="lab-field">
-              <label class="lab-field-label" for="lab-font-head">Headings</label
-              >
-              <input
-                id="lab-font-head"
-                type="text"
-                class="lab-text-input"
-                value={fontHeader}
-                spellcheck="false"
-                placeholder="Font family"
-                oninput={(e) => onFontInput("--font-header", e)}
-              />
-            </div>
-            <div class="lab-field">
-              <label class="lab-field-label" for="lab-font-ui">Interface</label>
-              <input
-                id="lab-font-ui"
-                type="text"
-                class="lab-text-input"
-                value={fontInterface}
-                spellcheck="false"
-                placeholder="Font family"
-                oninput={(e) => onFontInput("--font-interface", e)}
-              />
-            </div>
-            <div class="lab-field">
-              <label class="lab-field-label" for="lab-font-mono"
-                >Monospace</label
-              >
-              <input
-                id="lab-font-mono"
-                type="text"
-                class="lab-text-input"
-                value={fontMono}
-                spellcheck="false"
-                placeholder="Font family"
-                oninput={(e) => onFontInput("--font-monospace", e)}
-              />
-            </div>
+            {#snippet fontField(inputId, labelText, token, currentValue)}
+              <div class="lab-field lab-font-field">
+                <label class="lab-field-label" for={inputId}>{labelText}</label>
+                <input
+                  id={inputId}
+                  type="text"
+                  class="lab-text-input"
+                  value={currentValue}
+                  spellcheck="false"
+                  placeholder="Font family or Google Font"
+                  onfocus={() => openFontDropdown(token)}
+                  onblur={() => closeFontDropdown()}
+                  oninput={(e) => onFontInput(token, e)}
+                  onkeydown={(e) => onFontKeydown(token, e)}
+                />
+                {#if fontDropdown === token && filteredFonts.length > 0}
+                  <div class="lab-font-dropdown">
+                    {#each filteredFonts as f, i}
+                      <button
+                        class="lab-font-option"
+                        class:highlighted={i === fontHighlight}
+                        style="font-family: '{f}', sans-serif;"
+                        onmousedown={(e) => { e.preventDefault(); selectFont(token, f); }}
+                      >
+                        {f}
+                      </button>
+                    {/each}
+                  </div>
+                {/if}
+              </div>
+            {/snippet}
+
+            {@render fontField("lab-font-body", "Body", "--font-text", fontText)}
+            {@render fontField("lab-font-head", "Headings", "--font-header", fontHeader)}
+            {@render fontField("lab-font-ui", "Interface", "--font-interface", fontInterface)}
+            {@render fontField("lab-font-mono", "Monospace", "--font-monospace", fontMono)}
           </div>
         {/if}
       </section>
@@ -1326,10 +1358,10 @@
   /* ═══════════ PAGE SHRINK (like DevTools) ═══════════ */
   :global(html.lab-open) {
     margin-right: var(--lab-sidebar-w, 320px);
-    transition: margin-right var(--transition);
+    transition: margin-right var(--transition-slow);
   }
   :global(html:not(.lab-open)) {
-    transition: margin-right var(--transition);
+    transition: margin-right var(--transition-slow);
   }
 
   /* ═══════════ DESIGN CONSTANTS ═══════════ */
@@ -1347,7 +1379,8 @@
     padding: var(--space-2);
     cursor: pointer;
     opacity: 0.1;
-    transition: opacity var(--transition);
+    transition: opacity var(--transition-slow);
+    display:none;
   }
   .lab-handler-top:hover {
     opacity: 1;
@@ -1371,7 +1404,7 @@
     display: flex;
     flex-direction: row;
     align-items: center;
-    transition: all var(--transition);
+    transition: all var(--transition-slow);
   }
   .lab-handler.scrolling .lab-handler-bar {
     background: oklch(from var(--color-foreground) l c h / 0.3);
@@ -1382,7 +1415,7 @@
     background: oklch(from var(--color-foreground) l c h / 0);
     border-radius: var(--radius);
     box-shadow: var(--shadow-inset) var(--shadow-ring);
-    transition: all var(--transition);
+    transition: all var(--transition-slow);
     cursor: normal;
     backdrop-filter: var(--filter-glass);
   }
@@ -1491,7 +1524,7 @@
   .lab-section-arrow {
     font-size: var(--size-2xs) !important;
     color: var(--text-subtle);
-    transition: transform var(--transition);
+    transition: transform var(--transition-slow);
     flex-shrink: 0;
     width: var(--space);
     display: inline-flex;
@@ -1541,7 +1574,7 @@
     width: 100%;
     font-size: var(--size-2xs) !important;
     line-height: 1 !important;
-    transition: all var(--transition);
+    transition: all var(--transition-slow);
     margin: 0 !important;
   }
 
@@ -1582,6 +1615,47 @@
   }
 
   /* ═══════════ SLIDERS ═══════════ */
+  /* ═══════════ FONT DROPDOWN ═══════════ */
+  .lab-font-field {
+    position: relative;
+  }
+
+  .lab-font-dropdown {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    max-height: 200px;
+    overflow-y: auto;
+    background: var(--surface, var(--color-background));
+    border: var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-lg, 0 4px 12px rgba(0, 0, 0, 0.15));
+    z-index: 100;
+    padding: 2px 0;
+    scrollbar-width: thin;
+  }
+
+  .lab-font-option {
+    display: block;
+    width: 100%;
+    padding: 4px 8px;
+    border: none;
+    background: transparent;
+    color: inherit;
+    font-size: var(--size-2xs) !important;
+    text-align: left;
+    cursor: pointer;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .lab-font-option:hover,
+  .lab-font-option.highlighted {
+    background: color-mix(in srgb, var(--color-foreground) 10%, transparent);
+  }
+
   .lab-slider-wrapper {
     display: flex;
     align-items: center;

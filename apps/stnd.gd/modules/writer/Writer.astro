@@ -4,10 +4,9 @@
  * Writer Component - Reusable editor for creating and editing notes.
  * Supports sticky design toolbars, CodeMirror editing, and formatting bubbles.
  */
-import { Icon } from "astro-icon/components";
+import Icon from "@stnd/ui/Icon.astro";
 import FontComboBox from "@modules/core/ui/FontComboBox.svelte";
 // @ts-ignore
-import Base from "../../layouts/Base.astro";
 
 interface Props {
   class?: string;
@@ -87,12 +86,12 @@ const initialData = (Astro.props && Astro.props.initialData) ?? {
 
     <div class="toolbar__section">
       <div class="toolbar__item color-trigger">
-        <div class="color-preview" id="color-ink-preview"></div>
-        <input type="color" id="color-ink" value="#2b2b2b" />
+        <div class="color-preview" id="color-foreground-preview"></div>
+        <input type="color" id="color-foreground" value="#2b2b2b" />
       </div>
       <div class="toolbar__item color-trigger">
-        <div class="color-preview" id="color-paper-preview"></div>
-        <input type="color" id="color-paper" value="#f0f0f0" />
+        <div class="color-preview" id="color-background-preview"></div>
+        <input type="color" id="color-background" value="#f0f0f0" />
       </div>
     </div>
   </div>
@@ -551,29 +550,50 @@ const initialData = (Astro.props && Astro.props.initialData) ?? {
     }
 
     // --- DESIGN SYNC ---
+    const THEME_KEY_CANONICAL = {
+      "theme_font-body": "theme_font-text",
+      theme_font_body: "theme_font-text",
+      theme_color_foreground: "theme_color-foreground",
+      theme_color_background: "theme_color-background",
+    } as const;
+
+    const LEGACY_KEYS_BY_CANONICAL = {
+      "theme_font-text": ["theme_font-body", "theme_font_body"],
+      "theme_color-foreground": ["theme_color_foreground"],
+      "theme_color-background": ["theme_color_background"],
+    } as const;
+
+    const escapeKey = (k: string) => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
     // Updates frontmatter with theme_* flat format
     function updateFrontmatter(key: string, value: string) {
+      const canonicalKey = THEME_KEY_CANONICAL[key] ?? key;
+      const searchKeys = [
+        canonicalKey,
+        ...(LEGACY_KEYS_BY_CANONICAL[canonicalKey] ?? []),
+      ];
+
       const content = editorView?.state.doc.toString() || "";
       const fmMatch = content.match(/^---[\s\S]*?\n---/);
-
-      // Extract the property name (e.g., "theme_color_foreground" -> "ink")
-      const propName = key.replace(/^theme_/, "");
-
-      // Escape special regex characters in property name
-      const escapedPropName = propName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
       if (fmMatch) {
         const inner = fmMatch[0];
 
-        // Check if theme_* property already exists
-        const themeKeyRegex = new RegExp(
-          `^theme_${escapedPropName}:\\s*.*$`,
-          "m",
+        // Check if theme_* property already exists (supporting legacy aliases)
+        const existingKey = searchKeys.find((candidateKey) =>
+          new RegExp(`^${escapeKey(candidateKey)}:\\s*.*$`, "m").test(inner),
         );
 
-        if (themeKeyRegex.test(inner)) {
-          // theme_* key exists, update it
-          const newInner = inner.replace(themeKeyRegex, `${key}: ${value}`);
+        if (existingKey) {
+          // theme_* key exists (legacy or canonical), update it and normalize to canonical
+          const themeKeyRegex = new RegExp(
+            `^${escapeKey(existingKey)}:\\s*.*$`,
+            "m",
+          );
+          const newInner = inner.replace(
+            themeKeyRegex,
+            `${canonicalKey}: ${value}`,
+          );
           editorView?.dispatch({
             changes: {
               from: 0,
@@ -583,7 +603,10 @@ const initialData = (Astro.props && Astro.props.initialData) ?? {
           });
         } else {
           // Key doesn't exist, add new theme_* key
-          const newInner = inner.replace(/\n---$/, `\n${key}: ${value}\n---`);
+          const newInner = inner.replace(
+            /\n---$/,
+            `\n${canonicalKey}: ${value}\n---`,
+          );
           editorView?.dispatch({
             changes: {
               from: 0,
@@ -598,11 +621,12 @@ const initialData = (Astro.props && Astro.props.initialData) ?? {
           changes: {
             from: 0,
             to: 0,
-            insert: `---\n${key}: ${value}\n---\n\n`,
+            insert: `---\n${canonicalKey}: ${value}\n---\n\n`,
           },
         });
       }
     }
+
     function loadFont(font: string) {
       // Check if font is already loaded
       const fontId = `google-font-${font.replace(/\s+/g, "-").toLowerCase()}`;
@@ -670,35 +694,136 @@ const initialData = (Astro.props && Astro.props.initialData) ?? {
       )
         return;
       const val = target.value;
-      if (target.id === "color-ink") {
-        const preview = document.getElementById("color-ink-preview");
+      if (target.id === "color-foreground") {
+        const preview = document.getElementById("color-foreground-preview");
         if (preview) preview.style.backgroundColor = val;
-        updateFrontmatter("theme_color_foreground", val);
-      } else if (target.id === "color-paper") {
-        const preview = document.getElementById("color-paper-preview");
+        updateFrontmatter("theme_color-foreground", val);
+      } else if (target.id === "color-background") {
+        const preview = document.getElementById("color-background-preview");
         if (preview) preview.style.backgroundColor = val;
-        updateFrontmatter("theme_color_background", val);
+        updateFrontmatter("theme_color-background", val);
       }
     }
     // Use delegated input listener so late-mounted inputs are handled
     document.addEventListener("input", handleColorInput);
 
-    // Initialize previews from inputs' current values (useful on hydrate)
-    const inkInput = document.getElementById(
-      "color-ink",
-    ) as HTMLInputElement | null;
-    if (inkInput) {
-      const v = inkInput.value;
-      const p = document.getElementById("color-ink-preview");
-      if (p) p.style.backgroundColor = v;
+    // --- SYNC TOOLBAR FROM PAGE CSS TOKENS ---
+    // Read the page's current computed CSS custom properties and initialize
+    // toolbar controls to match, so the Writer opens reflecting the live page.
+    const rootStyles = getComputedStyle(document.documentElement);
+
+    function cssVar(name: string): string {
+      return rootStyles.getPropertyValue(name).trim();
     }
-    const paperInput = document.getElementById(
-      "color-paper",
+
+    // Helper: convert any CSS color to a hex value for <input type="color">
+    function toHex(cssColor: string): string | null {
+      if (!cssColor) return null;
+      // Already hex
+      if (/^#[0-9a-f]{6}$/i.test(cssColor)) return cssColor;
+      // Use a temporary element to resolve computed color
+      const tmp = document.createElement("div");
+      tmp.style.color = cssColor;
+      tmp.style.display = "none";
+      document.body.appendChild(tmp);
+      const resolved = getComputedStyle(tmp).color;
+      document.body.removeChild(tmp);
+      const m = resolved.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+      if (!m) return null;
+      const hex =
+        "#" +
+        [m[1], m[2], m[3]]
+          .map((c) => Number(c).toString(16).padStart(2, "0"))
+          .join("");
+      return hex;
+    }
+
+    // Sync ratio select
+    const ratioVal = cssVar("--optical-ratio");
+    if (ratioVal) {
+      const ratioSelect = document.getElementById(
+        "select-optical-ratio",
+      ) as HTMLSelectElement | null;
+      if (ratioSelect) {
+        // Find closest matching option
+        const opts = Array.from(ratioSelect.options);
+        const numVal = parseFloat(ratioVal);
+        const match = opts.find(
+          (o) => Math.abs(parseFloat(o.value) - numVal) < 0.005,
+        );
+        if (match) ratioSelect.value = match.value;
+      }
+    }
+
+    // Sync measure select
+    const measureVal = cssVar("--line-width") || cssVar("--measure");
+    if (measureVal) {
+      const measureSelect = document.getElementById(
+        "select-line-width",
+      ) as HTMLSelectElement | null;
+      if (measureSelect) {
+        const opts = Array.from(measureSelect.options);
+        const match = opts.find((o) => o.value === measureVal);
+        if (match) measureSelect.value = match.value;
+      }
+    }
+
+    // Sync color inputs + previews from computed page tokens
+    const fgHex = toHex(cssVar("--color-foreground"));
+    const foregroundInput = document.getElementById(
+      "color-foreground",
     ) as HTMLInputElement | null;
-    if (paperInput) {
-      const v = paperInput.value;
-      const p = document.getElementById("color-paper-preview");
-      if (p) p.style.backgroundColor = v;
+    if (foregroundInput && fgHex) {
+      foregroundInput.value = fgHex;
+    }
+    const fgPreview = document.getElementById("color-foreground-preview");
+    if (fgPreview)
+      fgPreview.style.backgroundColor = foregroundInput?.value || "";
+
+    const bgHex = toHex(cssVar("--color-background"));
+    const backgroundInput = document.getElementById(
+      "color-background",
+    ) as HTMLInputElement | null;
+    if (backgroundInput && bgHex) {
+      backgroundInput.value = bgHex;
+    }
+    const bgPreview = document.getElementById("color-background-preview");
+    if (bgPreview)
+      bgPreview.style.backgroundColor = backgroundInput?.value || "";
+
+    // Sync FontComboBox components by dispatching initial values
+    // FontComboBox reads its `value` prop on mount, but if already mounted
+    // we update via a custom event. The font family string from CSS may include
+    // fallbacks ("Inter Variable", system-ui, …) — extract the first family.
+    function primaryFont(cssFont: string): string {
+      if (!cssFont) return "";
+      const first = cssFont
+        .split(",")[0]
+        .trim()
+        .replace(/^["']|["']$/g, "");
+      return first;
+    }
+
+    const headerFont = primaryFont(cssVar("--font-header"));
+    const bodyFont = primaryFont(cssVar("--font-text"));
+
+    if (headerFont) {
+      const headerEl = document.getElementById("select-font-header");
+      if (headerEl) {
+        headerEl.setAttribute("data-initial-value", headerFont);
+        headerEl.dispatchEvent(
+          new CustomEvent("setvalue", { detail: { value: headerFont } }),
+        );
+      }
+    }
+    if (bodyFont) {
+      const bodyEl = document.getElementById("select-font-body");
+      if (bodyEl) {
+        bodyEl.setAttribute("data-initial-value", bodyFont);
+        bodyEl.dispatchEvent(
+          new CustomEvent("setvalue", { detail: { value: bodyFont } }),
+        );
+      }
     }
 
     // --- RENDER PREVIEW ---

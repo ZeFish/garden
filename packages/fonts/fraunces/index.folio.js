@@ -1,6 +1,7 @@
 export default {
-    id: "font-fraunces",
-    name: "Font: Fraunces",
-    description: "Registers Fraunces font family.",
-    styles: ["./fraunces.css"],
+  id: "font-fraunces",
+  name: "Stnd :: Font :: Fraunces",
+  description: "Registers Fraunces font family.",
+  meta: { type: "font", label: "Fraunces" },
+  styles: ["./fraunces.css"],
 };

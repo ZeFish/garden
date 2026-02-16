@@ -5,7 +5,7 @@
  */
 export default {
   id: "stnd-headers",
-  name: "Headers Route",
+  name: "Stnd :: Headers",
   description: "Emits security headers (_headers) from site configuration.",
   routes: [
     {

@@ -1,15 +1,13 @@
 ---
+import StandardFooter from "@stnd/layout/Footer.astro";
 const { root } = Astro.locals;
 ---
 
-<!-- Footer Links -->
-<footer class="rhythm grid-8 sm:grid-1 no-decoration no-bullet ellipsis compact">
-  {Astro.slots.has("trail-1") && <slot name="trail-1" />}
-  {Astro.slots.has("trail-2") && <slot name="trail-2" />}
-  {Astro.slots.has("trail-3") && <slot name="trail-3" />}
-
-  <nav aria-label="Footer Navigation">
-    <ul class="no-bullet display-flex mt-2">
+<StandardFooter>
+  <!-- Column 2: Specific Navigation for stnd.gd -->
+  <div class="col-1">
+    <h4>Navigation</h4>
+    <ul class="no-bullet">
       {
         root?.visitor?.raw?.isAnonymous && (
           <li>
@@ -19,7 +17,6 @@ const { root } = Astro.locals;
           </li>
         )
       }
-      <!-- .no-bullet is a Standard utility -->
       <li><a href="/manual" data-astro-prefetch>Manual</a></li>
       <li><a href="/standard" data-astro-prefetch>The Standard</a></li>
       <li><a href="/pricing" data-astro-prefetch>Pricing</a></li>
@@ -28,23 +25,32 @@ const { root } = Astro.locals;
       <li><a href="/random" data-astro-prefetch>Random</a></li>
       <li><a href="/daily" data-astro-prefetch>Daily</a></li>
     </ul>
-  </nav>
-</footer>
+  </div>
 
-<style>
-  footer {
-    font-family: var(--font-interface);
-    color: var(--color-subtle);
-    text-align: left;
-    border-top: var(--border);
-    margin-block-start: calc(var(--space) * 12);
-    margin-inline: auto;
-    padding-block-start: 0;
-    * {
-      font-size: var(--size-xs);
-    }
+  <!-- Column 3: Trail 1 -->
+  {
+    Astro.slots.has("trail-1") && (
+      <div class="col-1">
+        <slot name="trail-1" />
+      </div>
+    )
   }
-  a {
-    text-decoration: none;
+
+  <!-- Column 4: Trail 2 -->
+  {
+    Astro.slots.has("trail-2") && (
+      <div class="col-1">
+        <slot name="trail-2" />
+      </div>
+    )
   }
-</style>
+
+  <!-- Column 5: Trail 3 -->
+  {
+    Astro.slots.has("trail-3") && (
+      <div class="col-1">
+        <slot name="trail-3" />
+      </div>
+    )
+  }
+</StandardFooter>

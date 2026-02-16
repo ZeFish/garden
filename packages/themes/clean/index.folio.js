@@ -1,7 +1,8 @@
 export default {
   id: "theme-clean",
-  name: "Theme: Clean",
+  name: "Stnd :: Theme :: Clean",
   description: "Registers the Clean theme.",
+  meta: { type: "theme", themeId: "clean", label: "Clean" },
   dependencies: [
     "@stnd/fonts/kalice",
     "@stnd/fonts/cargo-diatype",

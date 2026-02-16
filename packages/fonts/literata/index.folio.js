@@ -1,6 +1,7 @@
 export default {
-    id: "font-literata",
-    name: "Font: Literata",
-    description: "Registers Literata font family.",
-    styles: ["./literata.css"],
+  id: "font-literata",
+  name: "Stnd :: Font :: Literata",
+  description: "Registers Literata font family.",
+  meta: { type: "font", label: "Literata" },
+  styles: ["./literata.css"],
 };

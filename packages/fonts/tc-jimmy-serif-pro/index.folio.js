@@ -1,6 +1,6 @@
 export default {
   id: "font-tc-jimmy-serif-pro",
-  name: "Font: Jimmy Serif Pro",
-  type: "font",
+  name: "Stnd :: Font :: Jimmy Serif Pro",
+  meta: { type: "font", label: "Jimmy Serif Pro" },
   styles: ["./font-tc-jimmy-serif-pro.css"],
 };

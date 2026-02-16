@@ -1,7 +1,8 @@
 export default {
   id: "theme-eink",
-  name: "Theme: E-Ink",
+  name: "Stnd :: Theme :: E-Ink",
   description: "Registers the E-Ink theme.",
+  meta: { type: "theme", themeId: "eink", label: "E-Ink" },
   styles: ["./eink.scss"],
   hooks: {
     "app:theme:register": "./register.js",

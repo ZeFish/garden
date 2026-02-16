@@ -173,8 +173,7 @@ const hideLayout = !!(gardenLayout === false || gardenLayout === 'false');
 
   <main class="rhythm prose note">
     <!-- Database Note Content (deferred) -->
-    <Forest noteMeta={note.raw} server:defer>
-      <div slot="fallback" class="content-loading"></div>
+    <Forest noteMeta={note.raw}>
     </Forest>
   </main>
 
@@ -183,10 +182,8 @@ const hideLayout = !!(gardenLayout === false || gardenLayout === 'false');
 
 
     <div slot="footer-col-1">
-      <ForestMetadata noteMeta={note.raw} server:defer>
-        <div slot="fallback" class="metadata-skeleton">
-          <div class="skeleton-line"></div>
-        </div>
+
+      <ForestMetadata noteMeta={note.raw}>
       </ForestMetadata>
     </div>
 
@@ -198,8 +195,8 @@ const hideLayout = !!(gardenLayout === false || gardenLayout === 'false');
 
     <!-- Right: Citations (Backlinks) - Only for database notes -->
     <div slot="footer-col-2">
-      <ForestBacklinks noteMeta={note.raw} embedded={true} server:defer>
-        <div slot="fallback" class="backlinks-loading"></div>
+
+      <ForestBacklinks noteMeta={note.raw} embedded={true}>
       </ForestBacklinks>
     </div>
 
@@ -209,8 +206,8 @@ const hideLayout = !!(gardenLayout === false || gardenLayout === 'false');
 
     <!-- Related Notes (deferred) - Only for database notes -->
     <div slot="footer-col-3">
-      <ForestRelated noteMeta={note.raw} server:defer>
-        <div slot="fallback" class="related-loading"></div>
+
+      <ForestRelated noteMeta={note.raw}>
       </ForestRelated>
     </div>
 

@@ -5,7 +5,7 @@
  */
 export default {
   id: "stnd-manifest",
-  name: "Manifest Route",
+  name: "Stnd :: Manifest",
   routes: [
     {
       path: "/site.webmanifest",

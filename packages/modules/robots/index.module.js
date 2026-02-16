@@ -5,7 +5,7 @@
  */
 export default {
   id: "stnd-robots",
-  name: "Robots Route",
+  name: "Stnd :: Robots",
   routes: [
     {
       path: "/robots.txt",

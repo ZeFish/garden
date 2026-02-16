@@ -4,10 +4,15 @@
  *
  * The definitive root layout for all Standard Garden websites.
  *
- * Edit purpose:
- * - Ensure `Launcher` is included by default in the system layer so every app
- *   benefits from the command palette.
- * - Add a global keyboard shortcut (Cmd/Ctrl+K) to open the launcher.
+ * System-layer components (Toast, Confetti, Lab) are no longer hardcoded here.
+ * They are registered as Gold Standard modules and injected via hook zones:
+ *
+ *   stnd:base    — Static Astro components (Toast, Confetti). No hydration.
+ *   stnd:client  — Hydrated Svelte components (Lab). Client-side interactivity.
+ *   backpack     — App-level extensions (DropZone, Graft, etc.). Hydrated.
+ *
+ * To exclude any of these, use `moduleExclude` in your astro.config:
+ *   standard({ moduleExclude: ["@stnd/modules/confetti"] })
  */
 
 import "virtual:stnd/styles";
@@ -16,11 +21,6 @@ import Meta from "./Meta.astro";
 import Header from "./Header.astro";
 import Footer from "./Footer.astro";
 import Hook from "@stnd/hook/Hook";
-
-import Toast from "@stnd/ui/Toast.astro";
-import Confetti from "@stnd/modules/confetti/Confetti.astro";
-import Lab from "@stnd/lab";
-import Launcher from "@stnd/launcher/Launcher.svelte";
 import LauncherHint from "@stnd/ui/LauncherHint.astro";
 import { ClientRouter } from "astro:transitions";
 
@@ -139,14 +139,13 @@ const {
       )
     }
 
-    <!-- SYSTEM LAYER -->
-    <div id="standard-os" transition:persist="standard-os">
-      <Toast />
-      <Confetti />
-      <Lab client:load />
-      <!-- Launcher included by default so apps have the command palette and the standard shortcut -->
-      <!--Launcher client:load uiLang={lang} /-->
-      <Hook zone="backpack" hydrated={true} />
+    <!-- SYSTEM LAYER — Components injected by Gold Standard modules -->
+    <div id="stnd-os" transition:persist="stnd-os">
+      <!-- Static system components: Toast, Confetti (Astro SSR, zero JS overhead) -->
+      <Hook zone="stnd:base" />
+
+      <!-- Hydrated system components: Lab, DropZone, Graft, etc. (Svelte, client-side) -->
+      <Hook zone="stnd:client" hydrated={true} />
     </div>
 
     <!-- MODULE SCRIPTS (bypasses broken injectScript pipeline) -->
@@ -164,12 +163,6 @@ const {
           // ignore
         }
       });
-    </script>
-
-    <!-- THE BOOTLOADER (kept last) -->
-    <script>
-      // Kept as a plain script tag so the server-side tooling can remain simple.
-      // The 'astro:page-load' handling above is the preferred/modern hook.
     </script>
   </body>
 </html>

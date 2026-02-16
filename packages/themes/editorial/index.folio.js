@@ -1,7 +1,8 @@
 export default {
   id: "theme-editorial",
-  name: "Theme: Editorial",
+  name: "Stnd :: Theme :: Editorial",
   description: "Registers the Editorial theme.",
+  meta: { type: "theme", themeId: "editorial", label: "Editorial" },
   styles: ["./editorial.scss"],
   hooks: {
     "app:theme:register": "./register.js",

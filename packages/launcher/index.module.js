@@ -2,43 +2,32 @@
  * @stnd/launcher Module Manifest
  *
  * Provides the core launcher engine and UI hooks.
+ * Registers the Launcher UI in the stnd:client hook zone so it
+ * auto-injects into every page via <Hook zone="stnd:client" />.
  *
- * NOTE: This manifest also re-exports the runtime API from `./launcher`
- * so consumers that import the package manifest (e.g. `@stnd/launcher`)
- * can access runtime helpers like `initLauncher`, `launcherToggle`, etc.
+ * Runtime API (initLauncher, configureLauncher, launcherToggle, etc.)
+ * should be imported from "@stnd/launcher/launcher" — not from this file.
  */
 
-import * as runtime from "./launcher";
-
-/* Re-export commonly used runtime API so existing imports like:
-   import { initLauncher, launcherToggle } from "@stnd/launcher";
-   continue to work when the app resolves this module manifest.
-*/
-export const initLauncher = runtime.initLauncher;
-export const launcherToggle = runtime.launcherToggle;
-export const launcherView = runtime.launcherView;
-export const openLauncher = runtime.openLauncher;
-export const register = runtime.register;
-export const setSize = runtime.setSize;
-export const palette = runtime.palette;
-export const registry = runtime.registry;
-export const activeView = runtime.activeView;
-export const execute = runtime.execute;
-export const getPageState = runtime.getPageState;
-export const search = runtime.search;
-export const computeMatches = runtime.computeMatches;
-export const bootLauncher = runtime.bootLauncher;
-export const launcherClose = runtime.launcherClose;
-export const windowSize = runtime.windowSize;
-
-// Preserve the manifest default export for module discovery
 export default {
-  id: "launcher",
-  name: "Launcher",
+  id: "stnd::launcher",
+  name: "Stnd :: Launcher",
   description: "Universal Command Palette Engine",
 
-  // Register the core views and actions
   hooks: {
+    // Inject the Launcher UI into the hydrated system layer.
+    // Zero props required — the component self-boots from engine state.
+    // Apps configure it via configureLauncher() in their boot script.
+    "stnd:client": [
+      {
+        ui: "./Launcher.svelte",
+        meta: {
+          "client:load": true,
+        },
+      },
+    ],
+
+    // Core actions available in every app
     "launcher:action": [
       {
         action: "./actions/navigation.js",
@@ -46,7 +35,4 @@ export default {
       },
     ],
   },
-
-  // Export the UI component for apps to import
-  components: {},
 };

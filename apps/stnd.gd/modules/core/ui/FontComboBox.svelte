@@ -3,30 +3,38 @@
   Allows users to select from popular fonts or type any Google Font name
 -->
 <script>
+  import { modules as loadedModules } from "virtual:stnd/modules-metadata";
+
+  // Build font list dynamically from loaded font modules
+  const moduleFonts = loadedModules
+    .filter((m) => m.meta?.type === "font")
+    .map((m) => ({ name: m.meta.label, category: "Loaded" }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+
   let {
     id = "",
     label = "Font",
     value = "",
     placeholder = "Type or select a font...",
-    popularFonts = [
-      // Sans Serif
-      { name: "Inter", category: "Sans" },
-      { name: "Instrument Sans", category: "Sans" },
-      { name: "Work Sans", category: "Sans" },
-      { name: "Roboto", category: "Sans" },
-      { name: "Open Sans", category: "Sans" },
-      // Serif
-      { name: "Lora", category: "Serif" },
-      { name: "Playfair Display", category: "Serif" },
-      { name: "EB Garamond", category: "Serif" },
-      { name: "Merriweather", category: "Serif" },
-      { name: "Crimson Text", category: "Serif" },
-      // Monospace
-      { name: "IBM Plex Mono", category: "Mono" },
-      { name: "Space Mono", category: "Mono" },
-      { name: "JetBrains Mono", category: "Mono" },
-      { name: "Fira Code", category: "Mono" },
-    ],
+    popularFonts = moduleFonts.length > 0
+      ? moduleFonts
+      : [
+          // Fallback when no font modules are loaded
+          { name: "Inter", category: "Sans" },
+          { name: "Instrument Sans", category: "Sans" },
+          { name: "Work Sans", category: "Sans" },
+          { name: "Roboto", category: "Sans" },
+          { name: "Open Sans", category: "Sans" },
+          { name: "Lora", category: "Serif" },
+          { name: "Playfair Display", category: "Serif" },
+          { name: "EB Garamond", category: "Serif" },
+          { name: "Merriweather", category: "Serif" },
+          { name: "Crimson Text", category: "Serif" },
+          { name: "IBM Plex Mono", category: "Mono" },
+          { name: "Space Mono", category: "Mono" },
+          { name: "JetBrains Mono", category: "Mono" },
+          { name: "Fira Code", category: "Mono" },
+        ],
   } = $props();
 
   let isOpen = $state(false);
@@ -35,6 +43,20 @@
   let inputElement = $state(null);
   let containerElement = $state(null);
   let isMouseDownOnOption = $state(false);
+
+  // Allow external code (e.g. Writer toolbar init) to set the value after mount
+  $effect(() => {
+    if (!containerElement) return;
+    function handleSetValue(e) {
+      const incoming = e.detail?.value;
+      if (incoming) value = incoming;
+    }
+    containerElement.addEventListener("setvalue", handleSetValue);
+    // Also check data-initial-value attribute set before mount
+    const initial = containerElement.getAttribute("data-initial-value");
+    if (initial && !value) value = initial;
+    return () => containerElement.removeEventListener("setvalue", handleSetValue);
+  });
 
   // Filter fonts based on search query
   let filteredFonts = $derived(

@@ -88,7 +88,7 @@ const relatedWithUrls = relatedNotes.map((item) => {
 
 {
   hasRelated && (
-    <div class={`related-section ${embedded ? "embedded" : ""}`}>
+  <h4>Related Notes</h4>
       <ul>
         {relatedWithUrls.map((item) => (
           <li>
@@ -98,6 +98,5 @@ const relatedWithUrls = relatedNotes.map((item) => {
           </li>
         ))}
       </ul>
-    </div>
   )
 }

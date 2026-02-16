@@ -7,7 +7,8 @@
   "exports": {
     ".": "./Lab.svelte",
     "./Lab.svelte": "./Lab.svelte",
-    "./*": "./*"
+    "./*": "./*",
+    "./module": "./module/index.module.js"
   },
   "dependencies": {
     "svelte": "^5.50.1"

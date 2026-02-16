@@ -1,6 +1,7 @@
 export default {
-    id: "font-maple",
-    name: "Font: Maple",
-    description: "Registers Maple Mono font family.",
-    styles: ["./maple.css"],
+  id: "font-maple",
+  name: "Stnd :: Font :: Maple",
+  description: "Registers Maple Mono font family.",
+  meta: { type: "font", label: "Maple" },
+  styles: ["./maple.css"],
 };

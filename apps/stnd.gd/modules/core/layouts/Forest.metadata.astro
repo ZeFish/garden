@@ -113,33 +113,30 @@ if (expiresAt && note && typeof note.getDaysUntilNoteExpires === "function") {
 }
 ---
 
-<div class="note-metadata mt-2 flex-row flex-wrap gap-half">
-  <ul>
-    <li>
-      <a
-        class="no-decoration"
-        href={`/@${note?.raw?.author?.username || note?.raw?.author || "standard"}`}
-      >
-        {note?.raw?.author?.username || note?.raw?.author || "Standard"}</a
-      >
-    </li>
-    <li>
-      {formatDate(planted || new Date())}
-    </li>
-    <li>
-      {citations} citations
-    </li>
-    <li>
-      {!isPublic && <span class="block badge secondary">Private</span>}
-    </li>
+<h4>Metadata</h4>
+<ul>
+  <li>
+    <a
+      class="no-decoration"
+      href={`/@${note?.raw?.author?.username || note?.raw?.author || "standard"}`}
+    >
+      {note?.raw?.author?.username || note?.raw?.author || "Standard"}</a
+    >
+  </li>
+  <li>
+    {formatDate(planted || new Date())}
+  </li>
+  <li>
+    {citations} citations
+  </li>
+  <li>
+    {!isPublic && <span class="block badge secondary">Private</span>}
+  </li>
 
-    <!-- Expiration Timer (for anonymous notes) -->
-    {
-      daysRemaining !== null && daysRemaining >= 0 && (
-        <li>
-          Expires in {daysRemaining === 0 ? "today" : `${daysRemaining}d`}
-        </li>
-      )
-    }
-  </ul>
-</div>
+  <!-- Expiration Timer (for anonymous notes) -->
+  {
+    daysRemaining !== null && daysRemaining >= 0 && (
+      <li>Expires in {daysRemaining === 0 ? "today" : `${daysRemaining}d`}</li>
+    )
+  }
+</ul>

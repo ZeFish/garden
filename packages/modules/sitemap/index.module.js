@@ -16,7 +16,7 @@ const sitemapOptions = {
 
 export default {
   id: "stnd-sitemap",
-  name: "Sitemap Integration",
+  name: "Stnd :: Sitemap",
   description: "Adds sitemap generation via the Standard module system.",
   integrations: [sitemap(sitemapOptions)],
 };

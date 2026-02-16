@@ -6,8 +6,9 @@
  */
 export default {
   id: "stnd-rss",
-  name: "RSS Feed",
-  description: "Generates an RSS/Atom feed from site content and configuration.",
+  name: "Stnd :: RSS",
+  description:
+    "Generates an RSS/Atom feed from site content and configuration.",
   routes: [
     {
       path: "/rss.xml",

@@ -5,8 +5,7 @@
   "author": "Francis Fontaine",
   "license": "MIT",
   "exports": {
-    "./enhance": "./enhance/index.js",
-    "./enhance/*": "./enhance/*.js",
+    "./modules/*": "./modules/*/index.module.js",
     "./*.svelte": "./*.svelte",
     "./*.js": "./*.js",
     "./*.ts": "./*.ts",
@@ -15,8 +14,7 @@
   "dependencies": {
     "@iconify/svelte": "^5.1.0",
     "@stnd/log": "workspace:*",
-    "@stnd/utils": "workspace:*",
-    "nanostores": "^1.1.0"
+    "@stnd/utils": "workspace:*"
   },
   "publishConfig": {
     "access": "public"

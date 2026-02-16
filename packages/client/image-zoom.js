@@ -12,7 +12,7 @@
  * - Idempotent — safe to call init multiple times
  * - Works with View Transitions (call rescan after navigation)
  *
- * @module @stnd/client/enhance/image-zoom
+ * @module @stnd/client/image-zoom
  */
 
 import Log from "@stnd/log";

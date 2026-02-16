@@ -9,14 +9,14 @@ export default {
   description: "Global floating toolbar for graft-enabled folios (Layer 4)",
   status: "enabled",
 
-  components: {
-    "backpack": [
+  hooks: {
+    "stnd:client": [
       {
-        component: "./GraftToolbar.svelte",
+        ui: "./GraftToolbar.svelte",
         meta: {
-          "client:load": true
-        }
-      }
-    ]
+          "client:load": true,
+        },
+      },
+    ],
   },
 };

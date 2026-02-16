@@ -6,7 +6,7 @@
  */
 export default {
   id: "stnd-humans",
-  name: "Humans Route",
+  name: "Stnd :: humans.txt",
   description: "Serves humans.txt — the people and tools behind the site.",
   routes: [
     {

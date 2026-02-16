@@ -1,12 +1,53 @@
 ---
 /**
- * Icon.astro
+ * Icon.astro — Zero-JS icon component
  *
- * Astro wrapper for Icon.svelte that ensures it always hydrates on load.
- * Usage: <Icon icon="..." /> (no client:load needed)
+ * Resolves any Iconify icon at build time and inlines the SVG directly.
+ * No JavaScript shipped. No hydration. Instant first paint.
+ *
+ * Usage:
+ *   <Icon icon="ph:house" />              — any prefix:name from iconify.design
+ *   <Icon icon="lucide:search" />          — mix libraries freely
+ *   <Icon icon="search" />                 — short token (see icons/tokens.js)
+ *   <Icon icon="mdi:account" width="2em" /> — custom sizing
+ *
+ * Resolution order:
+ *   1. Installed `@iconify-json/{prefix}` package (offline, fast)
+ *   2. Iconify API fetch at build time (any icon set, no install needed)
+ *
+ * No library declarations required — just use any prefix from https://icon-sets.iconify.design
  */
-import SvelteIcon from "./Icon.svelte";
-const props = Astro.props;
+import { normalizeIcon } from "./icons/normalize.js";
+import { resolveIcon } from "./icons/resolve.server.js";
+
+interface Props {
+  icon: string;
+  width?: string;
+  height?: string;
+  class?: string;
+  [key: string]: any;
+}
+
+const {
+  icon,
+  width = "1.2em",
+  height = "1.2em",
+  class: className,
+  ...rest
+} = Astro.props;
+
+const resolved = normalizeIcon(icon);
+const svg = resolved ? await resolveIcon(resolved, { width, height }) : null;
 ---
 
-<SvelteIcon client:load {...props} />
+{
+  svg ? (
+    <span class:list={["stnd-icon", className]} set:html={svg} {...rest} />
+  ) : (
+    <span
+      class:list={["stnd-icon stnd-icon--missing", className]}
+      title={`Missing icon: ${icon}`}
+      {...rest}
+    />
+  )
+}

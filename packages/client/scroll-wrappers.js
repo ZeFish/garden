@@ -13,7 +13,7 @@
  * - Responds to window resize
  * - Works with View Transitions (call refresh after navigation)
  *
- * @module @stnd/client/enhance/scroll-wrappers
+ * @module @stnd/client/scroll-wrappers
  */
 
 import Log from "@stnd/log";

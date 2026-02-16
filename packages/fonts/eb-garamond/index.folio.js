@@ -1,6 +1,7 @@
 export default {
-    id: "font-eb-garamond",
-    name: "Font: EB Garamond",
-    description: "Registers EB Garamond variable font family.",
-    styles: ["./eb-garamond.css"],
+  id: "font-eb-garamond",
+  name: "Stnd :: Font :: EB Garamond",
+  description: "Registers EB Garamond variable font family.",
+  meta: { type: "font", label: "EB Garamond" },
+  styles: ["./eb-garamond.css"],
 };

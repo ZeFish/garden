@@ -6,7 +6,7 @@
  */
 export default {
   id: "stnd-security-txt",
-  name: "Security.txt",
+  name: "Stnd :: security.txt",
   description: "Serves /.well-known/security.txt per RFC 9116.",
   routes: [
     {

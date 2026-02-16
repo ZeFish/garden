@@ -1,7 +1,8 @@
 export default {
   id: "theme-baroque",
-  name: "Theme: Baroque",
+  name: "Stnd :: Theme :: Baroque",
   description: "Registers the Baroque theme.",
+  meta: { type: "theme", themeId: "baroque", label: "Baroque" },
   styles: ["./baroque.scss"],
   dependencies: [
     "@stnd/fonts/tc-jimmy-serif-pro",

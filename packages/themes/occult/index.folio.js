@@ -1,7 +1,8 @@
 export default {
   id: "theme-occult",
-  name: "Theme: Occult",
+  name: "Stnd :: Theme :: Occult",
   description: "Registers the Occult theme.",
+  meta: { type: "theme", themeId: "occult", label: "Occult" },
   styles: ["./occult.scss"],
   dependencies: [
     "@stnd/fonts/tc-jimmy-serif-pro",

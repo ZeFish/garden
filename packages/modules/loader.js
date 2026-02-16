@@ -224,6 +224,7 @@ export async function loadModules({
     actions: [],
     hooks: [], // formerly lifecycleExtensions
     content: [],
+    store: [],
     styles: [],
     scripts: [],
     head: [],
@@ -240,6 +241,43 @@ export async function loadModules({
 
     if (def.config) {
       modules.config.push({ moduleId: def.id, value: def.config });
+    }
+
+    // ── def.store ──────────────────────────────────────────────
+    // Declarative provide/inject for the Standard OS runtime store.
+    //
+    //   store: {
+    //     user:   "./models/Visitor.js#visitorStore",
+    //     search: "./search.js#searchNotes",
+    //     locale: "./i18n.js",              // default export
+    //   }
+    //
+    // The loader resolves file paths and parses the #exportName suffix.
+    // The virtual module system generates the import + provide() calls.
+    if (def.store) {
+      Object.entries(def.store).forEach(([key, value]) => {
+        let filePath, exportName;
+        if (typeof value === "string") {
+          const hashIndex = value.lastIndexOf("#");
+          if (hashIndex > 0) {
+            filePath = value.slice(0, hashIndex);
+            exportName = value.slice(hashIndex + 1);
+          } else {
+            filePath = value;
+            exportName = null;
+          }
+        } else if (value && typeof value === "object") {
+          filePath = value.from || value.path;
+          exportName = value.export || null;
+        }
+
+        if (filePath) {
+          const resolved = filePath.startsWith("@")
+            ? filePath
+            : path.resolve(moduleDir, filePath);
+          modules.store.push({ key, path: resolved, export: exportName });
+        }
+      });
     }
 
     if (def.routes) {
@@ -293,36 +331,64 @@ export async function loadModules({
       });
     }
 
+    // ── def.hooks ───────────────────────────────────────────────
+    // The single unified API for all module contributions:
+    //
+    //   hooks: {
+    //     // UI into zones (use `ui` key)
+    //     "stnd:base":   ["./Toast.astro"],
+    //     "stnd:client": [{ ui: "@stnd/lab/Lab.svelte", meta: { "client:load": true } }],
+    //
+    //     // Lifecycle hooks and JS action handlers
+    //     "astro:build:done": [{ action: "./on-build.js" }],
+    //     "launcher:action":  [{ action: "./actions/nav.js" }],
+    //
+    //     // Launcher views (ui entries in custom hook names)
+    //     "launcher:view": [{ ui: "./views/ShareView.svelte", trigger: "::share", meta: {...} }],
+    //   }
+    //
+    // Resolution rules:
+    //   - astro:* hooks OR .js/.ts entries → runtime lifecycle hooks
+    //   - Everything else → UI zone contributions (rendered by Hook.astro)
+    //   - Paths starting with "@" are kept as Vite aliases
+    //   - Plain strings are shorthand for { ui: "path" }
+    //   - `ui` is preferred, `component` accepted for backward compat
     if (def.hooks) {
+      const resolvePath = (p) =>
+        p && p.startsWith("@") ? p : p ? path.resolve(moduleDir, p) : null;
+
       Object.entries(def.hooks).forEach(([hookName, value]) => {
         const entries = Array.isArray(value) ? value : [value];
         entries.forEach((entry) => {
           if (!entry) return;
+
+          // Normalize: plain string → { ui: "path" }
+          const normalized = typeof entry === "string" ? { ui: entry } : entry;
+
           const entryPath =
-            typeof entry === "string" ? entry : entry.component || entry.action;
-          const absolutePath = path.resolve(moduleDir, entryPath);
-          if (
+            normalized.ui || normalized.component || normalized.action;
+          if (!entryPath) return;
+
+          const isLifecycleOrAction =
             hookName.startsWith("astro:") ||
-            entryPath.match(/\.(js|ts|mjs|cjs)$/i)
-          ) {
+            entryPath.match(/\.(js|ts|mjs|cjs)$/i);
+
+          if (isLifecycleOrAction) {
             modules.hooks.push({
               moduleId: def.id,
               hook: hookName,
-              entrypoint: absolutePath,
+              entrypoint: path.resolve(moduleDir, entryPath),
             });
           } else {
+            // UI zone contribution
             if (!modules.components[hookName])
               modules.components[hookName] = [];
             modules.components[hookName].push({
               moduleId: def.id,
-              component: entry.component
-                ? path.resolve(moduleDir, entry.component)
-                : absolutePath,
-              action: entry.action
-                ? path.resolve(moduleDir, entry.action)
-                : null,
-              meta: entry.meta || {},
-              trigger: entry.trigger,
+              component: resolvePath(normalized.ui || normalized.component),
+              action: resolvePath(normalized.action),
+              meta: normalized.meta || {},
+              trigger: normalized.trigger,
             });
           }
         });
@@ -353,6 +419,7 @@ export async function loadModules({
       scripts,
       head,
       middleware,
+
       integrations,
       hooks,
       dependencies,

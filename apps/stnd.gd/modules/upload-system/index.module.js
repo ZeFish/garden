@@ -1,5 +1,5 @@
 /**
- * Upload System Folio
+ * Upload System Module
  *
  * Global drag and drop zone for file uploads.
  */
@@ -8,10 +8,10 @@ export default {
   name: "Upload System",
   description: "Global drag and drop zone for file uploads.",
   status: "enabled",
-  components: {
-    backpack: [
+  hooks: {
+    "stnd:client": [
       {
-        component: "./GlobalDropZone.svelte",
+        ui: "./GlobalDropZone.svelte",
         meta: {
           "client:load": true,
         },

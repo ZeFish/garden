@@ -3,9 +3,12 @@
  *
  * Aggregates actions and views from the @stnd module system.
  * Uses virtual:stnd/components to discover extensions.
+ * Reads app-specific services (user store, search) from the
+ * Standard OS runtime store via provide/inject.
  */
 
 import { writable, derived, get } from "svelte/store";
+import { inject, provide } from "@stnd/utils/store";
 import Log from "@stnd/log";
 
 // @ts-ignore - virtual module system
@@ -97,15 +100,33 @@ export const palette = writable<PaletteState>({
   context: "global",
 });
 
-// App-specific hooks (to be set during init)
-let appSearchNotes: (
-  query: string,
-) => Promise<LauncherResult[]> = async () => [];
-let appUserStore: any = null;
+// App-specific filter (still module-scoped — not worth a store key)
 let appFilter: ((trigger: string, meta: CommandMeta) => boolean) | null = null;
 
 /**
- * Initialize the Launcher with app-specific logic
+ * Configure app-specific launcher options without booting.
+ *
+ * Prefer the Standard OS runtime store (provide/inject) for userStore
+ * and searchNotes. This function remains for the filter option and
+ * backward compatibility.
+ */
+export function configureLauncher(
+  options: {
+    searchNotes?: (query: string) => Promise<LauncherResult[]>;
+    userStore?: any;
+    filter?: (trigger: string, meta: CommandMeta) => boolean;
+  } = {},
+) {
+  // Legacy compat: if callers still pass these, push them into the runtime store
+  if (options.searchNotes) provide("search", options.searchNotes);
+  if (options.userStore) provide("user", options.userStore);
+  if (options.filter) appFilter = options.filter;
+}
+
+/**
+ * Initialize the Launcher with app-specific logic and boot immediately.
+ *
+ * Shorthand for `configureLauncher(options)` + `bootLauncher()`.
  */
 export function initLauncher(
   options: {
@@ -114,9 +135,7 @@ export function initLauncher(
     filter?: (trigger: string, meta: CommandMeta) => boolean;
   } = {},
 ) {
-  if (options.searchNotes) appSearchNotes = options.searchNotes;
-  if (options.userStore) appUserStore = options.userStore;
-  if (options.filter) appFilter = options.filter;
+  configureLauncher(options);
 
   // Initial registry boot
   bootLauncher();
@@ -269,7 +288,8 @@ export async function bootLauncher() {
 // =============================================================================
 
 export async function search(query: string): Promise<LauncherResult[]> {
-  return appSearchNotes(query);
+  const searchFn = inject("search", async () => []);
+  return searchFn(query);
 }
 
 export function computeMatches(

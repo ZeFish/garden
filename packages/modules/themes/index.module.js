@@ -8,7 +8,7 @@
  */
 export default {
   id: "stnd-themes",
-  name: "Themes Core",
+  name: "Stnd :: Themes",
   description:
     "Loads all shipped theme folios so each can register styles & font dependencies.",
 

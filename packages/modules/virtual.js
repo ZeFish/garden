@@ -16,6 +16,47 @@ export function sanitizeConfig(config) {
   );
 }
 
+/**
+ * Generate a virtual module that wires the Standard OS runtime store.
+ *
+ * Module manifests declare `store:` entries as key → import path mappings:
+ *
+ *   store: {
+ *     user:   "./models/Visitor.js#visitorStore",
+ *     search: "./search.js#searchNotes",
+ *     locale: "./i18n.js",              // default export
+ *   }
+ *
+ * The loader resolves the file paths and parses the `#exportName` suffix.
+ * This generator produces a module that imports each value and calls
+ * `provide(key, value)` from the Standard OS runtime store.
+ *
+ * @param {{ key: string, path: string, export: string|null }[]} storeEntries
+ * @returns {string} module source
+ */
+export function generateStoreModule(storeEntries = []) {
+  if (!storeEntries || storeEntries.length === 0) {
+    return "// No store entries registered.\n";
+  }
+
+  let importStatements = 'import { provide } from "@stnd/utils/store";\n';
+  let provideStatements = "";
+
+  storeEntries.forEach((entry, i) => {
+    const alias = `__store_${i}`;
+    if (entry.export) {
+      // Named export: import { visitorStore as __store_0 } from "...";
+      importStatements += `import { ${entry.export} as ${alias} } from ${JSON.stringify(entry.path)};\n`;
+    } else {
+      // Default export: import __store_0 from "...";
+      importStatements += `import ${alias} from ${JSON.stringify(entry.path)};\n`;
+    }
+    provideStatements += `provide(${JSON.stringify(entry.key)}, ${alias});\n`;
+  });
+
+  return importStatements + "\n" + provideStatements;
+}
+
 export function generateConfigModule(finalConfig) {
   const cleanConfig = sanitizeConfig(finalConfig);
   return `export default ${JSON.stringify(cleanConfig)}`;

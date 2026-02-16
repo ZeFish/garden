@@ -6,7 +6,7 @@
  */
 export default {
   id: "stnd-content",
-  name: "Content Route",
+  name: "Stnd :: Content Route",
   description:
     "Renders markdown content from the 'content' collection using generated permalinks.",
   routes: [

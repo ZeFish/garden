@@ -85,7 +85,7 @@ const backlinksWithUrls = backlinks.map((item) => ({
 
 {
   hasBacklinks && (
-    <div class={`backlinks-section mt-0 ${embedded ? "embedded" : ""}`}>
+        <h4>Citations</h4>
       <ul>
         {backlinksWithUrls.map((item) => (
           <li>
@@ -98,6 +98,5 @@ const backlinksWithUrls = backlinks.map((item) => ({
           </li>
         ))}
       </ul>
-    </div>
   )
 }

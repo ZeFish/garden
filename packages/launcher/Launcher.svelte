@@ -14,7 +14,7 @@
     launcherToggle,
     launcherView,
     launcherClose,
-    initLauncher,
+    bootLauncher,
     setSize,
     activeView,
     windowSize,
@@ -22,18 +22,16 @@
 
   import { onMount, tick } from "svelte";
   import { blurFade, scaleBlurFade } from "./transitions.js";
+  import { inject } from "@stnd/utils/store";
   import Log from "@stnd/log";
 
   const log = Log({ scope: "Launcher" });
 
-  // --- PROPS ---
+  // --- PROPS (all optional — the Launcher is fully self-booting) ---
+  // Apps wire services via provide/inject (the Standard OS runtime store).
+  // Props exist only for backward compat or one-off overrides.
   let {
-    uiLang = "en",
-    userStore = null,
-    searchNotes = null,
-    // Optional default component if none are provided by folios
     WelcomeView = null,
-    // Load specific commands/views only (string or array). If empty, loads all.
     load = null,
   } = $props();
 
@@ -51,10 +49,11 @@
   let coreActiveView = $state(null);
   let coreWindowSize = $state({ width: "standard", height: "standard" });
 
-  // Safe subscription to userStore prop
+  // Subscribe to user store from the Standard OS runtime store
   $effect(() => {
-    if (userStore && typeof userStore.subscribe === "function") {
-      const unsub = userStore.subscribe((u) => (currentUser = u));
+    const store = inject("user");
+    if (store && typeof store.subscribe === "function") {
+      const unsub = store.subscribe((u) => (currentUser = u));
       return unsub;
     } else {
       currentUser = null;
@@ -63,12 +62,10 @@
 
   // --- SYNC WITH ENGINE ---
   onMount(() => {
-    // 1. Initialize engine with app-specific logic
-    initLauncher({
-      userStore,
-      searchNotes,
-      filter: resolveFilter(load),
-    });
+    // 1. Boot the engine — discovers extensions, registers commands/views.
+    //    App-specific services (user store, search) are already available
+    //    via inject() from the Standard OS runtime store.
+    bootLauncher();
 
     // 2. Subscribe to palette state (open, view, query)
     const unsubPalette = palette.subscribe((v) => {
@@ -248,9 +245,9 @@
     if (registryState.views[pState.view]) {
       return registryState.views[pState.view];
     }
-    // 2. Fallback to WelcomeView for search home
+    // 2. Fallback for search home: prop → ::welcome from registry → null
     if (pState.view === "search" && !pState.query) {
-      return WelcomeView;
+      return WelcomeView || registryState.views["::welcome"] || null;
     }
     return null;
   });

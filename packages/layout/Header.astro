@@ -248,12 +248,12 @@ const siteUrl = Astro.site ? Astro.site.toString() : "";
     backdrop-filter: var(--filter-blur);
     border-bottom: var(--border);
     transition:
-      transform var(--duration-standard) var(--ease-stnd),
-      background var(--duration-standard) var(--ease-stnd),
-      backdrop-filter var(--duration-standard) var(--ease-stnd),
-      border-bottom var(--duration-standard) var(--ease-stnd),
-      box-shadow var(--duration-standard) var(--ease-stnd),
-      min-height var(--duration-standard) var(--ease-stnd),
+      transform var(--transition-slow),
+      background var(--transition-slow),
+      backdrop-filter var(--transition-slow),
+      border-bottom var(--transition-slow),
+      box-shadow var(--transition-slow),
+      min-height var(--transition-slow),
       padding var(--transition);
     max-width: 100%;
     pointer-events: none;
@@ -269,6 +269,13 @@ const siteUrl = Astro.site ? Astro.site.toString() : "";
 
   .stnd-header.is-scrolled {
     box-shadow: var(--shadow);
+    transition:
+      transform var(--transition-fast),
+      background var(--transition-fast),
+      backdrop-filter var(--transition-fast),
+      border-bottom var(--transition-fast),
+      box-shadow var(--transition-fast),
+      min-height var(--transition-fast);
   }
 
   .stnd-header.is-hidden {

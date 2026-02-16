@@ -15,6 +15,9 @@ export default defineConfig({
     build: {
       chunkSizeWarningLimit: 1500,
     },
+    ssr: {
+      external: ["cloudflare:workers"],
+    },
     plugins: [adeSsrDeps()],
   },
   integrations: [
@@ -22,23 +25,6 @@ export default defineConfig({
       title: "Standard Garden",
       logLevel: "INFO",
       moduleFolder: "modules",
-      moduleLoad: [
-        "@stnd/modules/confetti",
-        "@stnd/modules/enhance",
-        "@stnd/modules/rss",
-        "@stnd/modules/humans",
-        "@stnd/modules/security-txt",
-        "@stnd/fonts/kalice",
-        "@stnd/fonts/cargo-diatype",
-        "@stnd/fonts/instrument-sans",
-        "@stnd/fonts/ibm-plex-mono",
-        "@stnd/themes/humanist",
-        "@stnd/themes/technical",
-        "@stnd/themes/gallery",
-        "@stnd/themes/editorial",
-        "@stnd/themes/international",
-        "@stnd/themes/academic",
-      ],
     }),
     svelte(),
     icon(),
@@ -71,6 +57,10 @@ function adeSsrDeps() {
               "svelte/store",
               "svelte/internal",
               "svelte/internal/server",
+
+              "svelte/transition",
+              "svelte/easing",
+              "bezier-easing",
 
               // --- App deps ---
               "nanostores",
@@ -137,6 +127,13 @@ function adeSsrDeps() {
               "@codemirror/language",
               "@codemirror/lang-markdown",
               "@codemirror/lang-yaml",
+
+              // --- Svelte runtime modules ---
+              "svelte/transition",
+              "svelte/easing",
+
+              // --- Animation ---
+              "bezier-easing",
 
               // --- Export / compression ---
               "fflate",

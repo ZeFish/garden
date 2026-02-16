@@ -1,6 +1,7 @@
 export default {
-    id: "font-monaspace",
-    name: "Font: Monaspace",
-    description: "Registers Monaspace Xenon font family.",
-    styles: ["./monaspace.css"],
+  id: "font-monaspace",
+  name: "Stnd :: Font :: Monaspace",
+  description: "Registers Monaspace Xenon font family.",
+  meta: { type: "font", label: "Monaspace" },
+  styles: ["./monaspace.css"],
 };

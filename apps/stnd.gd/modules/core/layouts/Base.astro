@@ -11,12 +11,6 @@ import Meta from "@stnd/layout/Meta";
 import Header from "./Header.astro";
 import Footer from "./Footer.astro";
 import Hook from "@stnd/hook/Hook";
-import Toast from "@stnd/ui/Toast";
-import { visitorStore } from "@modules/core/models/Visitor.js";
-import Launcher from "@stnd/launcher/Launcher.svelte";
-import Lab from "@stnd/lab";
-import DynamicWelcomeView from "@modules/launcher/views/DynamicWelcomeView.svelte";
-import { searchNotes } from "@modules/launcher/search.js";
 
 import { ClientRouter } from "astro:transitions";
 
@@ -129,31 +123,11 @@ const {
 
     <!-- SYSTEM LAYER (Persists across navigation) -->
     <div id="standard-os" transition:persist="standard-os">
-      <Toast />
-      <Lab client:load />
-      <Launcher
-        client:load
-        uiLang={uiLang}
-        userStore={visitorStore}
-        searchNotes={searchNotes}
-        WelcomeView={DynamicWelcomeView}
-      />
+      <!-- Static system components: Toast, Confetti (Astro SSR, zero JS overhead) -->
+      <Hook zone="stnd:base" />
 
-      <!-- BACKPACK ZONE: Global System Folios (e.g. DropZone, AudioPlayer) -->
-      <Hook zone="backpack" hydrated={true} />
+      <!-- Hydrated system components: Lab, Launcher, DropZone, Graft, etc. (Svelte, client-side) -->
+      <Hook zone="stnd:client" hydrated={true} />
     </div>
-
-    <!-- THE BOOTLOADER -->
-    <script>
-      import { boot, afterNavigation } from "../client/boot.js";
-
-      // Run on initial load
-      boot();
-
-      // Re-run necessary logic on navigation
-      document.addEventListener("astro:after-swap", () => {
-        afterNavigation();
-      });
-    </script>
   </body>
 </html>

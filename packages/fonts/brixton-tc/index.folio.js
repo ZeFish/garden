@@ -1,6 +1,6 @@
 export default {
   id: "font-brixton-tc",
-  name: "Font: Brixton TC",
-  type: "font",
+  name: "Stnd :: Font :: Brixton TC",
+  meta: { type: "font", label: "Brixton TC" },
   styles: ["./font-brixton-tc.css"],
 };
