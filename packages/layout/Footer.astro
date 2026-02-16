@@ -33,7 +33,7 @@ const footerNav =
 const year = new Date().getFullYear();
 ---
 
-<footer class:list={["stnd-footer mt-8", className]}>
+<footer class:list={["stnd-footer", className]}>
   <div class="grid-8 sm:grid-1 feature relaxed items-baseline">
     <!-- Column 1: Brand & Info (Always Visible) -->
     <div class="col-2 sm:col-1">
@@ -77,7 +77,7 @@ const year = new Date().getFullYear();
   {/* Bottom Bar (Optional) */}
   {
     (Astro.slots.has("bottom-left") || Astro.slots.has("bottom-right")) && (
-      <div class="footer-bottom  mt-4 flex-far justify-between items-center no-decoration sm:flex-col sm:items-start text-2xs">
+      <div class="footer-bottom  flex-far justify-between items-center no-decoration sm:flex-col sm:items-start text-2xs">
         <div class="footer-bottom-left">
           <slot name="bottom-left" />
         </div>
@@ -94,6 +94,7 @@ const year = new Date().getFullYear();
     font-family: var(--font-interface);
     color: var(--color-subtle);
     border-top: var(--border);
+    margin-top: calc(var(--space) * 12);
     padding-block-start: var(--gap-footer) !important;
     h1,
     h2,
@@ -108,7 +109,6 @@ const year = new Date().getFullYear();
       margin-top: 0 !important;
     }
     h4 {
-      color: var(--color-subtle);
       font-size: var(--size-sm);
     }
     li {
@@ -155,5 +155,10 @@ const year = new Date().getFullYear();
   .stnd-footer a:hover {
     color: var(--color-accent, var(--color-foreground));
     opacity: 1;
+  }
+
+  .footer-bottom {
+    margin-top: calc(var(--space) * 8);
+    margin-bottom: calc((var(--gap-footer) * -1) + var(--space));
   }
 </style>
