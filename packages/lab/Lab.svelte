@@ -12,6 +12,11 @@
   import { onMount } from "svelte";
   import { fly, slide } from "svelte/transition";
   import { circInOut } from "svelte/easing";
+  import bezier from "bezier-easing";
+
+  // Sidebar transition parameters (defaults)
+  let sidebarDuration = $state(500); // milliseconds
+  let customEasing = $state(bezier(0.25, 0.1, 0.25, 1.0));
 
   // =========================================================================
   // THEMES
@@ -52,7 +57,7 @@
   let isScrolling = $state(false);
   let pinned = $state(false);
   let scrollTimer;
-  let sidebarEl;
+  let sidebarEl = $state();
 
   function openLab() {
     clearTimeout(closeTimer);
@@ -141,6 +146,12 @@
   let gapBody = $state(1);
   let radius = $state(0);
   let debug = $state(false);
+  let eink = $state(false);
+  let ink = $state(false);
+  let texture = $state(false);
+  let stnd1 = $state(false);
+  let stnd2 = $state(false);
+  let stnd3 = $state(false);
   let theme = $state("");
 
   // Google Fonts tracking
@@ -268,6 +279,7 @@
     radius = pxSpace ? pxRadius / pxSpace : 0;
 
     debug = document.documentElement.classList.contains("stnd-debug");
+    eink = document.documentElement.classList.contains("standard-eink");
     theme = document.documentElement.getAttribute("data-theme") || "";
     viewportW = window.innerWidth;
   }
@@ -390,6 +402,33 @@
     version = document.documentElement.dataset.standardVersion || "";
     viewportW = window.innerWidth;
 
+    // Attempt to read CSS transition variables so JS transitions match CSS.
+    // Expected CSS vars (examples):
+    //   --duration-slow: 0.5s | 500ms
+    //   --ease-stnd: cubic-bezier(0.25, 0.1, 0.25, 1.0)
+    try {
+      const cs = getComputedStyle(document.documentElement);
+      const durRaw = (cs.getPropertyValue("--duration-slow") || "").trim();
+      if (durRaw) {
+        if (durRaw.endsWith("ms")) {
+          sidebarDuration = parseFloat(durRaw);
+        } else if (durRaw.endsWith("s")) {
+          sidebarDuration = parseFloat(durRaw) * 1000;
+        }
+      }
+
+      const easeRaw = (cs.getPropertyValue("--ease-stnd") || "").trim();
+      const m = easeRaw.match(/cubic-bezier\(([^)]+)\)/);
+      if (m && m[1]) {
+        const nums = m[1].split(",").map((n) => parseFloat(n.trim()));
+        if (nums.length === 4 && nums.every((v) => !Number.isNaN(v))) {
+          customEasing = bezier(nums[0], nums[1], nums[2], nums[3]);
+        }
+      }
+    } catch (err) {
+      // If anything goes wrong (SSR, missing vars, parsing), fall back to defaults.
+    }
+
     // Listen for system color scheme changes
     const mql = window.matchMedia("(prefers-color-scheme: dark)");
     const onSchemeChange = (e) => {
@@ -412,8 +451,37 @@
     if (savedPinned === "true") pinned = true;
 
     const savedDebug = sessionStorage.getItem("stnd-debug-mode");
-    if (savedDebug === "true")
+    if (savedDebug === "true") {
       document.documentElement.classList.add("stnd-debug");
+      debug = true;
+    }
+
+    // Restore debug class toggles (.ink, .texture, .stnd-1/2/3)
+    const savedInk = sessionStorage.getItem("stnd-class-ink");
+    if (savedInk === "true") {
+      document.documentElement.classList.add("ink");
+      ink = true;
+    }
+    const savedTexture = sessionStorage.getItem("stnd-class-texture");
+    if (savedTexture === "true") {
+      document.documentElement.classList.add("texture");
+      texture = true;
+    }
+    const savedStnd1 = sessionStorage.getItem("stnd-class-stnd-1");
+    if (savedStnd1 === "true") {
+      document.documentElement.classList.add("stnd-1");
+      stnd1 = true;
+    }
+    const savedStnd2 = sessionStorage.getItem("stnd-class-stnd-2");
+    if (savedStnd2 === "true") {
+      document.documentElement.classList.add("stnd-2");
+      stnd2 = true;
+    }
+    const savedStnd3 = sessionStorage.getItem("stnd-class-stnd-3");
+    if (savedStnd3 === "true") {
+      document.documentElement.classList.add("stnd-3");
+      stnd3 = true;
+    }
 
     const savedPanel = sessionStorage.getItem("stnd-panel-state");
     if (savedPanel === "open") view = "open";
@@ -507,7 +575,11 @@
     function onGlobalClick(e) {
       if (view !== "open" || pinned) return;
       if (sidebarEl && sidebarEl.contains(e.target)) return;
-      if (e.target.closest(".lab-handler")) return;
+      if (
+        e.target.closest(".lab-handler") ||
+        e.target.closest(".lab-handler-top")
+      )
+        return;
       view = "dormant";
     }
 
@@ -689,6 +761,35 @@
     window.toast?.(`Debug ${debug ? "on" : "off"}`, "info");
   }
 
+  function onEinkToggle(e) {
+    eink = e.target.checked;
+    document.documentElement.classList.toggle("standard-eink", eink);
+    // E-ink state is often auto-detected or managed by client/eink.js
+    // but here we allow manual override. We don't persist it to session
+    // to avoid conflict with auto-detection on reload, or we could if desired.
+    // For now, let's treat it as a temporary override in the Lab.
+    window.toast?.(`E-Ink Mode ${eink ? "on" : "off"}`, "info");
+  }
+
+  /** Toggle a global debug class and persist to sessionStorage */
+  function onClassToggle(className, storageKey, e) {
+    const checked = e.target.checked;
+    // Update corresponding local state
+    if (className === "ink") ink = checked;
+    else if (className === "texture") texture = checked;
+    else if (className === "stnd-1") stnd1 = checked;
+    else if (className === "stnd-2") stnd2 = checked;
+    else if (className === "stnd-3") stnd3 = checked;
+
+    document.documentElement.classList.toggle(className, checked);
+    try {
+      sessionStorage.setItem(storageKey, String(checked));
+    } catch {
+      /* noop */
+    }
+    window.toast?.(`${className} ${checked ? "on" : "off"}`, "info");
+  }
+
   // =========================================================================
   // HANDLERS — Reset
   // =========================================================================
@@ -726,7 +827,20 @@
      TRIGGER / HANDLER
      ====================================================================== -->
 <div
-  class="lab-handler"
+  class="lab-handler-top m-0"
+  role="button"
+  tabindex="0"
+  aria-label="Open Design Lab"
+  onmouseenter={openLab}
+  onmouseleave={requestCloseLab}
+  onclick={() => (view = view === "dormant" ? "open" : "dormant")}
+  onkeydown={(e) => e.key === "Enter" && (view = "open")}
+>
+  <div class="lab-dot"></div>
+</div>
+
+<div
+  class="lab-handler m-0"
   class:scrolling={isScrolling}
   class:modified={modCount > 0}
   onmouseenter={openLab}
@@ -746,8 +860,8 @@
 {#if view === "open"}
   <div
     bind:this={sidebarEl}
-    transition:fly={{ x: 320, duration: 500, easing: circInOut }}
-    class="lab-sidebar"
+    transition:fly={{ x: 320, duration: sidebarDuration, easing: customEasing }}
+    class="lab-sidebar no-rhythm mt-0"
     role="dialog"
     tabindex="-1"
     aria-label="Design Lab"
@@ -812,8 +926,13 @@
             transition:slide={{ duration: 200, easing: circInOut }}
           >
             <div class="lab-field">
-              <label class="lab-field-label">Preset</label>
-              <select class="lab-select" value={theme} onchange={onThemeChange}>
+              <label class="lab-field-label" for="lab-preset">Preset</label>
+              <select
+                id="lab-preset"
+                class="lab-select"
+                value={theme}
+                onchange={onThemeChange}
+              >
                 {#each THEMES as t (t.value)}
                   <option value={t.value} selected={t.value === theme}
                     >{t.label}</option
@@ -1114,10 +1233,74 @@
             class="lab-section-body"
             transition:slide={{ duration: 500, easing: circInOut }}
           >
-            <label class="lab-toggle">
-              <input type="checkbox" checked={debug} onchange={onDebugToggle} />
+            <label class="lab-toggle" for="lab-debug-overlays">
+              <input
+                id="lab-debug-overlays"
+                type="checkbox"
+                checked={debug}
+                onchange={onDebugToggle}
+              />
               <span>Debug Overlays</span>
               <kbd>⇧⌘D</kbd>
+            </label>
+            <label class="lab-toggle" for="lab-eink">
+              <input
+                id="lab-eink"
+                type="checkbox"
+                checked={eink}
+                onchange={onEinkToggle}
+              />
+              <span>E-Ink Mode</span>
+            </label>
+
+            <label class="lab-toggle" for="lab-ink">
+              <input
+                id="lab-ink"
+                type="checkbox"
+                checked={ink}
+                onchange={(e) => onClassToggle("ink", "stnd-class-ink", e)}
+              />
+              <span>.ink</span>
+            </label>
+            <label class="lab-toggle" for="lab-texture">
+              <input
+                id="lab-texture"
+                type="checkbox"
+                checked={texture}
+                onchange={(e) =>
+                  onClassToggle("texture", "stnd-class-texture", e)}
+              />
+              <span>.texture</span>
+            </label>
+            <label class="lab-toggle" for="lab-stnd-1">
+              <input
+                id="lab-stnd-1"
+                type="checkbox"
+                checked={stnd1}
+                onchange={(e) =>
+                  onClassToggle("stnd-1", "stnd-class-stnd-1", e)}
+              />
+              <span>.stnd-1</span>
+            </label>
+            <label class="lab-toggle" for="lab-stnd-2">
+              <input
+                id="lab-stnd-2"
+                type="checkbox"
+                checked={stnd2}
+                onchange={(e) =>
+                  onClassToggle("stnd-2", "stnd-class-stnd-2", e)}
+              />
+              <span>.stnd-2</span>
+            </label>
+            <label class="lab-toggle" for="lab-stnd-3">
+              <input
+                id="lab-stnd-3"
+                type="checkbox"
+                checked={stnd3}
+                onchange={(e) =>
+                  onClassToggle("stnd-3", "stnd-class-stnd-3", e)}
+              />
+              <span>.stnd-3</span>
             </label>
           </div>
         {/if}
@@ -1156,6 +1339,26 @@
   }
 
   /* ═══════════ HANDLER TRIGGER ═══════════ */
+  .lab-handler-top {
+    position: fixed;
+    z-index: 200;
+    top: 0;
+    right: 0;
+    padding: var(--space-2);
+    cursor: pointer;
+    opacity: 0.1;
+    transition: opacity var(--transition);
+  }
+  .lab-handler-top:hover {
+    opacity: 1;
+  }
+  .lab-dot {
+    width: var(--space-d4);
+    height: var(--space-d4);
+    background: var(--color-foreground);
+    border-radius: 50%;
+  }
+
   .lab-handler {
     position: fixed;
     z-index: 200;
@@ -1252,6 +1455,7 @@
     overflow-y: auto;
     overflow-x: hidden;
     gap: 0;
+    backdrop-filter: var(--filter-blur);
   }
   .lab-body::-webkit-scrollbar {
     width: 4px;
@@ -1277,7 +1481,6 @@
     padding: var(--space-d6) 0;
     cursor: pointer;
     user-select: none;
-    transition: background var(--transition);
     background: var(--surface-highest);
     box-shadow: var(--shadow-raised);
   }

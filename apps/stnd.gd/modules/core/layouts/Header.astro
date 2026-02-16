@@ -1,8 +1,11 @@
 ---
 /**
- * Canopy.astro - Header Navigation
- * Computes titles from note or visitor.
+ * Header.astro — stnd.gd Header
+ *
+ * Wraps the framework Header with menu disabled.
+ * Brand (Logo) on the left, actions + launcher toggle on the right.
  */
+import FrameworkHeader from "@stnd/layout/Header";
 import Logo from "../ui/logo.astro";
 import LogoIcon from "../ui/logo_icon.astro";
 
@@ -29,16 +32,11 @@ const {
   hideMenu = false,
   hideLogo = false,
 } = Astro.props;
-const { root } = Astro.locals;
 
-// 1. Resolve Props with Defaults
-// (Properties already destructured above)
-
-// 2. Default Primary Title Logic (if not provided)
-
-// 2. Default Primary Title Logic (if not provided)
+// Resolve primary title from visitor if needed
 let calculatedPrimary = primaryTitle;
 if (calculatedPrimary === undefined) {
+  const { root } = Astro.locals;
   const username = root?.visitor?.raw?.username;
   calculatedPrimary =
     (!username || username.toLowerCase() === "anonymous"
@@ -46,63 +44,10 @@ if (calculatedPrimary === undefined) {
       : username) || "Standard";
 }
 
-const view = {
-  primary: calculatedPrimary,
-  secondary: secondaryTitle,
-  context: subTitle,
-  href,
-  icon: showIcon,
-};
-
-const { primary, secondary, context, icon } = view;
-
 const isProfile = primaryTitle === "";
 ---
 
-<script define:vars={{ hideMenu, primary, isProfile }}>
-  // Hide/show nav on scroll
-  function initScrollBehavior() {
-    let lastScrollY = window.scrollY;
-    let ticking = false;
-    const nav = document.querySelector(".std-nav");
-    const scrollThreshold = 0;
-
-    let hasScrolled = false;
-
-    function updateNav() {
-      const currentScrollY = window.scrollY;
-      if (!hasScrolled && currentScrollY > 0) hasScrolled = true;
-
-      if (currentScrollY < 10 && (hasScrolled || !hideMenu)) {
-        nav?.classList.remove("nav-hidden");
-        nav?.classList.remove("nav-scrolled");
-      } else if (Math.abs(currentScrollY - lastScrollY) > scrollThreshold) {
-        if (hasScrolled || !hideMenu) {
-          if (currentScrollY > lastScrollY) {
-            nav?.classList.add("nav-hidden");
-          } else {
-            nav?.classList.add("nav-scrolled");
-            nav?.classList.remove("nav-hidden");
-          }
-        }
-      }
-      lastScrollY = currentScrollY;
-      ticking = false;
-    }
-
-    function onScroll() {
-      if (!ticking) {
-        window.requestAnimationFrame(updateNav);
-        ticking = true;
-      }
-    }
-
-    // Always remove first to avoid stacking during SPA navigation
-    window.removeEventListener("scroll", onScroll);
-    window.addEventListener("scroll", onScroll, { passive: true });
-  }
-
-  // Default primary title (from server-side prop or fallback)
+<script define:vars={{ hideMenu, primary: calculatedPrimary, isProfile }}>
   const DEFAULT_PRIMARY = primary || "Standard";
 
   function updatePrimaryTitle() {
@@ -132,10 +77,7 @@ const isProfile = primaryTitle === "";
   }
 
   function init() {
-    // Only run if the element exists in current DOM
-    if (!document.querySelector(".std-nav")) return;
-
-    initScrollBehavior();
+    if (!document.querySelector("[data-stnd-header]")) return;
     updatePrimaryTitle();
 
     if (!window.__headerEventsRegistered) {
@@ -145,10 +87,8 @@ const isProfile = primaryTitle === "";
     }
   }
 
-  // Consistent initialization for View Transitions
   document.addEventListener("astro:page-load", init);
 
-  // Run once immediately if script is loaded after page-load (fallback)
   if (
     document.readyState === "complete" ||
     document.readyState === "interactive"
@@ -156,33 +96,24 @@ const isProfile = primaryTitle === "";
     init();
   }
 </script>
-<nav
-  class:list={[
-    "std-nav",
-    "flex-far",
-    "pb",
-    "border-b",
-    { "nav-hidden": hideMenu, "nav-scrolled": hideMenu },
-  ]}
-  style="align-items: flex-end;"
->
-  <!-- Logo/Home Link -->
-  <div class="flex">
+
+<FrameworkHeader menu={false} startHidden={hideMenu}>
+  <Fragment slot="brand">
     {
       !hideLogo && (
         <a href={href} class="small no-decoration">
           <Logo
-            primaryTitle={primary}
-            secondaryTitle={secondary}
-            showIcon={icon}
+            primaryTitle={calculatedPrimary}
+            secondaryTitle={secondaryTitle}
+            showIcon={showIcon}
           />
         </a>
       )
     }
-    <span class="smaller muted" set:html={context} />
-  </div>
+    {subTitle && <span class="smaller muted" set:html={subTitle} />}
+  </Fragment>
 
-  <div class="flex gap-trim" style="align-items: flex-end;">
+  <div slot="right" class="flex gap-trim" style="align-items: flex-end;">
     <slot name="actions" />
     <button
       class="ghost icon"
@@ -192,57 +123,4 @@ const isProfile = primaryTitle === "";
       <LogoIcon />
     </button>
   </div>
-</nav>
-
-<style>
-  :root {
-    --safe-area-inset-top: env(safe-area-inset-top);
-    --safe-area-inset-top: 60px;
-  }
-  nav.std-nav {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    z-index: 2;
-    /* Add safe-area padding to push content below the status bar */
-    padding-block-start: var(--gap-body);
-    padding-block-end: var(--space);
-    padding-inline: var(--gap-body);
-    box-shadow: none;
-    backdrop-filter: var(--filter-blur);
-    /* Ensure backdrop covers the entire header including safe area */
-    /* Simple approach: Use paper with reduced opacity via alpha channel */
-    background-color: transparent;
-
-    transition: all var(--transition);
-
-    will-change: transform;
-    * {
-      margin: 0;
-    }
-  }
-
-  nav.std-nav.nav-scrolled {
-    /* Maintain safe-area padding when scrolled */
-    --safe-area-inset-top: env(safe-area-inset-top);
-    padding-block-start: var(--space);
-    padding-inline: var(--gap-body);
-    margin-inline: 0;
-    box-shadow: var(--shadow);
-  }
-
-  nav.std-nav.nav-hidden {
-    transform: translateY(-100%);
-  }
-
-  .subtitle .author-link {
-    color: var(--color-subtle);
-    text-decoration: none;
-  }
-
-  .subtitle .author-link:hover {
-    color: var(--color-accent);
-    text-decoration: underline;
-  }
-</style>
+</FrameworkHeader>

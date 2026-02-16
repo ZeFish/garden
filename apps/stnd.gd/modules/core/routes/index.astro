@@ -20,7 +20,7 @@ const { root } = Astro.locals;
 //  );
 //}
 
-import Writer from "@modules/core/ui/Writer.astro";
+import Writer from "@modules/writer/Writer.astro";
 
 // Title override for Earth; Earth will compute the atmosphere inline
 const titleOverride = "Standard Garden - Thoughts safe space";
@@ -72,7 +72,7 @@ const titleOverride = "Standard Garden - Thoughts safe space";
     </section>
 
     <!-- The Actual Writer -->
-    <section id="garden-writer" class="hero mt-6 mb-0 no-body-margin">
+    <section id="garden-writer" class="hero mt-6 mb-0">
       <div class="text-center mb-2">
         <h2>Plant a thought</h2>
         <p class="mt-half muted">
@@ -81,7 +81,7 @@ const titleOverride = "Standard Garden - Thoughts safe space";
           >.
         </p>
       </div>
-      <Writer class="shadow-inset border-t border-b" />
+      <Writer class="shadow-inset shadow-ring" />
     </section>
     <section class="mt-8 sm:mt-2 text-center">
       <h2>
@@ -89,7 +89,7 @@ const titleOverride = "Standard Garden - Thoughts safe space";
       </h2>
     </section>
     <!-- Features -->
-    <section class="full mt-2 sm:mt-2">
+    <section class="feature mt-2 sm:mt-2">
       <div class="container">
         <div class="grid-3 sm:grid-1 gap-2 text-center">
           <div>

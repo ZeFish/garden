@@ -213,9 +213,7 @@
   --duration-standard: 500ms;
   --duration-slow: 1000ms;
   --transition: var(--duration-slow) var(--ease-stnd);
-  --transition-btn:
-    background-color 0.2s cubic-bezier(0.25, 1, 0.5, 1),
-    transform 0.15s cubic-bezier(0.25, 1, 0.5, 1);
+  --transition-fast: 0.2s cubic-bezier(0.25, 1, 0.5, 1);
 
   /* Shape Aliases */
   --ease-shape-snappy: cubic-bezier(0.2, 0, 0, 1);
@@ -251,5 +249,36 @@ a {
     --scale-d2: var(--scale-d3) !important;
     --scale-d3: var(--scale-d4) !important;
     /*--font-size: var(--font-size-mobile) !important;*/
+  }
+}
+
+:root {
+  --ease-aggressive: cubic-bezier(0.7, 0, 0.3, 1);
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 200ms;
+  animation-timing-function: var(--ease-aggressive);
+}
+
+/* If you want to customize the actual movement */
+::view-transition-old(root) {
+  animation-name: fade-out;
+}
+
+::view-transition-new(root) {
+  animation-name: fade-in;
+}
+
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
   }
 }

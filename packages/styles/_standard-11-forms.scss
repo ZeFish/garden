@@ -55,7 +55,7 @@ select {
   box-shadow: var(--shadow-raised), var(--shadow-ring);
   outline: var(--stroke-width) solid transparent;
   outline-offset: var(--stroke-width);
-  transition: all var(--transition);
+  transition: all var(--transition-fast);
 }
 
 textarea {
@@ -134,7 +134,7 @@ input[type="radio"] {
   /* Subtle inset with border */
   box-shadow: var(--shadow-inset), var(--shadow-ring);
   outline: 0;
-  transition: all var(--transition);
+  transition: all var(--transition-fast);
 
   &:hover {
     /* Add subtle glow on hover */

@@ -5,7 +5,7 @@
  * Supports sticky design toolbars, CodeMirror editing, and formatting bubbles.
  */
 import { Icon } from "astro-icon/components";
-import FontComboBox from "@modules/core/layouts/ui/FontComboBox.svelte";
+import FontComboBox from "@modules/core/ui/FontComboBox.svelte";
 // @ts-ignore
 import Base from "../../layouts/Base.astro";
 
@@ -34,7 +34,7 @@ const initialData = (Astro.props && Astro.props.initialData) ?? {
 
 <div class:list={["editor-container sm:px-0", className]}>
   <!-- STICKY DESIGN TOOLBAR (Floating outside the form) -->
-  <div class="editor__design-toolbar">
+  <div class="editor__design-toolbar no-rhythm">
     <div class="toolbar__section">
       <div class="toolbar__item">
         <span class="toolbar__label">Ratio</span>
@@ -76,10 +76,10 @@ const initialData = (Astro.props && Astro.props.initialData) ?? {
 
     <div class="toolbar__section">
       <div class="toolbar__item">
-        <!--FontComboBox id="select-font-header" label="Header" client:load />-->
+        <FontComboBox id="select-font-header" label="Header" client:load />
       </div>
       <div class="toolbar__item">
-        <!--FontComboBox id="select-font-body" label="Body" client:load />-->
+        <FontComboBox id="select-font-body" label="Body" client:load />
       </div>
     </div>
 
@@ -112,7 +112,7 @@ const initialData = (Astro.props && Astro.props.initialData) ?? {
     >
 
     <!-- CODEMIRROR CONTAINER -->
-    <div id="cm-editor" class="editor__codemirror"></div>
+    <div id="cm-editor" class="editor__codemirror no-rhythm"></div>
 
     <!-- HIDDEN SOURCE OF TRUTH (Synced with CM) -->
     <textarea
@@ -145,8 +145,8 @@ const initialData = (Astro.props && Astro.props.initialData) ?? {
     flex-direction: column;
     align-items: center;
     width: 100%;
-    gap: var(--space);
-    padding: var(--space);
+    gap: 0;
+    padding: var(--space-8);
     background: color-mix(in srgb, var(--color-background) 90%, black);
     border-radius: var(--radius);
     /*padding-bottom: 8rem;  Space for the floating footer */
@@ -160,12 +160,11 @@ const initialData = (Astro.props && Astro.props.initialData) ?? {
     display: flex;
     align-items: center;
     justify-items: center;
-    gap: var(--space);
-    padding: var(--space) var(--space-half);
+    gap: 0;
+    padding: 0;
     background: var(--color-secondary);
-    border: var(--border);
     border-radius: 999px;
-    box-shadow: var(--shadow-lg);
+    box-shadow: var(--shadow-raised), var(--shadow-lg);
   }
 
   .toolbar__section {
@@ -251,12 +250,11 @@ const initialData = (Astro.props && Astro.props.initialData) ?? {
     align-items: center;
     background: var(--color-background);
     padding: var(--space-2) 0;
-    border: var(--border);
     border-radius: var(--radius);
-    box-shadow: var(--shadow-lg);
+    box-shadow: var(--shadow-raised), var(--shadow-lg);
     display: flex;
     flex-direction: column;
-    gap: var(--space);
+    gap: 0;
   }
   @media (max-width: 768px) {
     .editor__form {
@@ -266,7 +264,7 @@ const initialData = (Astro.props && Astro.props.initialData) ?? {
 
   .editor__title {
     font-family: var(--font-header);
-    font-size: var(--size-lg);
+    font-size: var(--size-xl);
     font-weight: var(--font-weight-header);
     padding: 0;
     background: transparent;
@@ -279,6 +277,8 @@ const initialData = (Astro.props && Astro.props.initialData) ?? {
     resize: none;
     overflow: hidden;
     line-height: var(--line-height);
+    box-shadow: none !important;
+    margin-block-end: var(--space);
   }
 
   /* CodeMirror Container Fixes */
@@ -618,7 +618,8 @@ const initialData = (Astro.props && Astro.props.initialData) ?? {
     }
 
     // Listeners for regular select dropdowns
-    ["optical-ratio", "line-height", "line-width"].forEach((id) => {
+    // Only wire controls that actually exist in the DOM for this toolbar
+    ["optical-ratio", "line-width"].forEach((id) => {
       document
         .getElementById(`select-${id}`)
         ?.addEventListener("change", (e) => {
@@ -628,7 +629,28 @@ const initialData = (Astro.props && Astro.props.initialData) ?? {
     });
 
     // Listeners for FontComboBox components
-    ["font-header", "font-text"].forEach((id) => {
+    // Use delegated handling for `fontchange` so client-loaded Svelte combo boxes
+    // are always picked up even if they mount after this script runs.
+    function handleDelegatedFontChange(e) {
+      // The FontComboBox dispatches the event from its container element which includes the id.
+      const target = e.target as HTMLElement | null;
+      if (!target || typeof e !== "object") return;
+      const detail = (e as CustomEvent<{ value: string }>).detail;
+      if (!detail || !detail.value) return;
+      // Expected container id: select-font-header or select-font-body
+      const containerId =
+        target.id || (target.getAttribute && target.getAttribute("id"));
+      if (!containerId) return;
+      const key = containerId.replace(/^select-/, ""); // yields 'font-header' or 'font-body'
+      const val = detail.value;
+      loadFont(val);
+      updateFrontmatter(`theme_${key}`, val);
+    }
+    // Delegated listener on document (bubbles)
+    document.addEventListener("fontchange", handleDelegatedFontChange);
+
+    // Also attach directly to any elements already present (no-op if absent)
+    ["font-header", "font-body"].forEach((id) => {
       document
         .getElementById(`select-${id}`)
         ?.addEventListener("fontchange", (e) => {
@@ -638,18 +660,46 @@ const initialData = (Astro.props && Astro.props.initialData) ?? {
         });
     });
 
-    document.getElementById("color-ink")?.addEventListener("input", (e) => {
-      const val = (e.target as HTMLInputElement).value;
-      document.getElementById("color-ink-preview")!.style.backgroundColor = val;
-      updateFrontmatter("theme_color_foreground", val);
-    });
+    // Color picker wiring — delegated + initial preview sync
+    function handleColorInput(e) {
+      const target = e.target as HTMLInputElement | null;
+      if (
+        !target ||
+        target.tagName.toLowerCase() !== "input" ||
+        target.type !== "color"
+      )
+        return;
+      const val = target.value;
+      if (target.id === "color-ink") {
+        const preview = document.getElementById("color-ink-preview");
+        if (preview) preview.style.backgroundColor = val;
+        updateFrontmatter("theme_color_foreground", val);
+      } else if (target.id === "color-paper") {
+        const preview = document.getElementById("color-paper-preview");
+        if (preview) preview.style.backgroundColor = val;
+        updateFrontmatter("theme_color_background", val);
+      }
+    }
+    // Use delegated input listener so late-mounted inputs are handled
+    document.addEventListener("input", handleColorInput);
 
-    document.getElementById("color-paper")?.addEventListener("input", (e) => {
-      const val = (e.target as HTMLInputElement).value;
-      document.getElementById("color-paper-preview")!.style.backgroundColor =
-        val;
-      updateFrontmatter("theme_color_background", val);
-    });
+    // Initialize previews from inputs' current values (useful on hydrate)
+    const inkInput = document.getElementById(
+      "color-ink",
+    ) as HTMLInputElement | null;
+    if (inkInput) {
+      const v = inkInput.value;
+      const p = document.getElementById("color-ink-preview");
+      if (p) p.style.backgroundColor = v;
+    }
+    const paperInput = document.getElementById(
+      "color-paper",
+    ) as HTMLInputElement | null;
+    if (paperInput) {
+      const v = paperInput.value;
+      const p = document.getElementById("color-paper-preview");
+      if (p) p.style.backgroundColor = v;
+    }
 
     // --- RENDER PREVIEW ---
     function updatePreview(content: string) {

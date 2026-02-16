@@ -84,11 +84,11 @@ export async function boot() {
     });
 
     // Register Default Shortcuts
-    registerShortcut({
-      key: "k",
-      meta: true,
-      action: () => launcherToggle(),
-    });
+    // Cmd/Ctrl+K is intentionally not registered here because the Launcher UI
+    // handles this shortcut itself (it installs its own global key listener).
+    // Keeping a duplicate registration could cause the launcher to toggle
+    // twice or compete with the Launcher component's built-in behavior.
+    // If you need to override this globally, do so in a single central place.
 
     registerShortcut({
       key: "p",

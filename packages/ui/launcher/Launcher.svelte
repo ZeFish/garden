@@ -335,7 +335,7 @@
 
 {#if pState.open}
   <div
-    class="std-launcher-overlay"
+    class="std-launcher-overlay no-rhythm"
     transition:blurFade={{ duration: 200, maxBlur: 8 }}
   >
     <!-- Backdrop -->
@@ -550,7 +550,7 @@
 
   /* Body */
   .std-launcher-body {
-    min-height: auto;
+    min-height: var(--space-8);
     max-height: calc(var(--space) * 10);
     overflow-y: auto;
     padding: var(--trim);

@@ -15,6 +15,10 @@ interface Props {
   brand?: string;
   brandHref?: string;
   items?: Array<{ title: string; url: string; external?: boolean }>;
+  /** When false, the burger button and nav menu are not rendered. Default: true */
+  menu?: boolean;
+  /** When true, the header starts hidden and only appears on scroll-up. Default: false */
+  startHidden?: boolean;
   class?: string;
 }
 
@@ -25,6 +29,8 @@ const {
   brand = config.title || "Home",
   brandHref = "/",
   items = defaultNav,
+  menu: menuEnabled = true,
+  startHidden = false,
   class: className,
 } = Astro.props;
 
@@ -46,24 +52,38 @@ const safeItems = Array.isArray(items) ? items : [];
 const siteUrl = Astro.site ? Astro.site.toString() : "";
 ---
 
-<header class:list={["stnd-header", "is-at-top", className]} data-stnd-header>
+<header
+  class:list={[
+    "stnd-header",
+    { "is-at-top": !startHidden, "is-hidden": startHidden },
+    className,
+  ]}
+  data-stnd-header
+  data-start-hidden={startHidden ? "" : undefined}
+>
   <nav>
-    <a href={brandHref} class="stnd-header-brand">{brand}</a>
-
-    <button
-      class="stnd-header-burger"
-      style="box-shadow:none;"
-      aria-label="Menu"
-      aria-expanded="false"
-      data-stnd-burger
-    >
-      <span></span>
-      <span></span>
-      <span></span>
-    </button>
+    <slot name="brand">
+      <a href={brandHref} class="stnd-header-brand">{brand}</a>
+    </slot>
 
     {
-      safeItems.length > 0 && (
+      menuEnabled && (
+        <button
+          class="stnd-header-burger"
+          style="box-shadow:none;"
+          aria-label="Menu"
+          aria-expanded="false"
+          data-stnd-burger
+        >
+          <span />
+          <span />
+          <span />
+        </button>
+      )
+    }
+
+    {
+      menuEnabled && safeItems.length > 0 && (
         <ul class="stnd-header-menu no-rhythm" data-stnd-menu>
           {safeItems.map((item) => {
             const href = item.url || "#";
@@ -92,6 +112,8 @@ const siteUrl = Astro.site ? Astro.site.toString() : "";
         </ul>
       )
     }
+
+    <slot name="right" />
   </nav>
 </header>
 
@@ -149,6 +171,8 @@ const siteUrl = Astro.site ? Astro.site.toString() : "";
     window.addEventListener("resize", onResize);
 
     // ── Scroll behavior ──
+    const isStartHidden = header.hasAttribute("data-start-hidden");
+    let hasScrolled = false;
     let lastY = window.scrollY;
     let ticking = false;
 
@@ -158,8 +182,11 @@ const siteUrl = Astro.site ? Astro.site.toString() : "";
       requestAnimationFrame(() => {
         const y = window.scrollY;
 
-        // At top — transparent
-        if (y < 10) {
+        // Track first scroll for startHidden mode
+        if (!hasScrolled && y > 0) hasScrolled = true;
+
+        // At top — transparent (only if we've scrolled at least once, or not startHidden)
+        if (y < 10 && (hasScrolled || !isStartHidden)) {
           header.classList.add("is-at-top");
           header.classList.remove("is-hidden", "is-scrolled");
         } else {
@@ -170,8 +197,8 @@ const siteUrl = Astro.site ? Astro.site.toString() : "";
             header.classList.add("is-hidden");
             header.classList.remove("is-scrolled");
           }
-          // Scrolling up — show with backdrop (require minimum delta)
-          else if (y < lastY) {
+          // Scrolling up — show with backdrop
+          else if (y < lastY && (hasScrolled || !isStartHidden)) {
             const deltaUp = lastY - y;
             if (deltaUp > 50) {
               header.classList.remove("is-hidden");
@@ -187,8 +214,8 @@ const siteUrl = Astro.site ? Astro.site.toString() : "";
 
     window.addEventListener("scroll", onScroll, { passive: true });
 
-    // Initial check
-    if (window.scrollY > 10) {
+    // Initial check (skip if startHidden — it already has is-hidden)
+    if (!isStartHidden && window.scrollY > 10) {
       header.classList.remove("is-at-top");
       header.classList.add("is-scrolled");
     }
@@ -229,6 +256,7 @@ const siteUrl = Astro.site ? Astro.site.toString() : "";
       min-height var(--duration-standard) var(--ease-stnd),
       padding var(--transition);
     max-width: 100%;
+    pointer-events: none;
   }
 
   .stnd-header.is-at-top {
@@ -258,6 +286,7 @@ const siteUrl = Astro.site ? Astro.site.toString() : "";
     align-items: center;
     justify-content: space-between;
     margin: 0;
+    pointer-events: auto;
   }
 
   /* ── Brand ── */
@@ -273,7 +302,7 @@ const siteUrl = Astro.site ? Astro.site.toString() : "";
   /* ── Menu (desktop) ── */
   .stnd-header-menu {
     display: flex;
-    gap: var(--space);
+    gap: var(--space-half);
     list-style: none;
     margin: 0;
     padding: 0;
@@ -290,7 +319,6 @@ const siteUrl = Astro.site ? Astro.site.toString() : "";
     text-decoration: none;
     color: var(--color-muted);
     font-family: var(--font-interface);
-    transition: color var(--transition);
   }
   .stnd-header-menu a:hover,
   .stnd-header-menu a.is-active {

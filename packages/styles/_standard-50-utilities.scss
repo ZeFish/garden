@@ -220,6 +220,19 @@
   max-height: 100vh !important;
 }
 
+.m-gap-header {
+  margin-top: var(--gap-header);
+}
+.p-gap-header {
+  padding-top: var(--gap-header);
+}
+
+.m-gap-footer {
+  margin-bottom: var(--gap-footer);
+}
+.p-gap-footer {
+  padding-bottom: var(--gap-footer);
+}
 /* ============================================================ */
 /*  DISPLAY                                                     */
 /* ============================================================ */
