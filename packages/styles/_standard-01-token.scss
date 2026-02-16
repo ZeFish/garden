@@ -103,16 +103,9 @@
   --space-half: calc(var(--baseline)/2);
 
   @for $i from 1 through 12 {
+    --space-d#{$i}: calc(var(--space) / #{$i});
     --space-#{$i}: calc(var(--space) * #{$i});
   }
-
-  --space-d2: calc(var(--space) / 2);
-  --space-d3: calc(var(--space) / 3);
-  --space-d4: calc(var(--space) / 4);
-  --space-d5: calc(var(--space) / 5);
-  --space-d6: calc(var(--space) / 6);
-  --space-d7: calc(var(--space) / 7);
-  --space-d8: calc(var(--space) / 8);
 
   /* Optical harmony scale */
   --scale-d5: max(calc(var(--font-size) * pow(var(--optical-ratio), -2)), 9px);
@@ -156,9 +149,11 @@
 
   /* Z-index scale */
   --z-base: 1;
-  --z-dropdown: 1000;
-  --z-modal: 1060;
-  --z-toast: 1090;
+  --z-dropdown: 1100;
+  --z-modal: 1200;
+  --z-toast: 2000;
+  --z-header: 900;
+  --z-launher: 1000;
   --z-image-zoom: 9999;
 
   /* The *“Snappy”* - for small icons or toggles (Short duration) */
@@ -175,8 +170,10 @@
 
   /* Special Effects */
   --ease-aggressive: cubic-bezier(0.7, 0, 0.3, 1);
-
-  --ease-stnd: cubic-bezier(0.5, 0, 0, 1);
+  
+  
+  --ease-stnd: cubic-bezier(0, 0.3, 0, 1);
+  --ease-stnd-heavy: cubic-bezier(0.5, 0, 0, 1);
 
   --ease-invisibolt: cubic-bezier(1, 0, 0, 1);
 
@@ -212,8 +209,10 @@
   --duration-fast: 350ms;
   --duration-standard: 500ms;
   --duration-slow: 1000ms;
-  --transition: var(--duration-slow) var(--ease-stnd);
-  --transition-fast: 0.2s cubic-bezier(0.25, 1, 0.5, 1);
+  --transition: 1s cubic-bezier(0, 0.3, 0, 1);
+  --transition-fast: 0.2s var(--ease-stnd);
+  --transition-fast: 0.5s var(--ease-stnd);
+  --transition-slow: 2s var(--ease-stnd-heavy);
 
   /* Shape Aliases */
   --ease-shape-snappy: cubic-bezier(0.2, 0, 0, 1);
@@ -259,7 +258,7 @@ a {
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation-duration: 200ms;
-  animation-timing-function: var(--ease-aggressive);
+  animation-timing-function: var(--ease-stdn);
 }
 
 /* If you want to customize the actual movement */
