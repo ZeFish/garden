@@ -1,6 +1,5 @@
 <script>
   import Icon from "@stnd/ui/Icon.svelte";
-  import Loader from "@modules/core/layouts/stones/Loader.svelte";
   import { copyToClipboard } from "@stnd/client/copy-to-clipboard";
   import {
     getCurrentSlug,

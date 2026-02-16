@@ -1,6 +1,6 @@
 <script>
   import Icon from "@stnd/ui/Icon.svelte";
-  import BoringAvatar from "@modules/core/layouts/stones/BoringAvatar.svelte";
+  import BoringAvatar from "@modules/core/ui/BoringAvatar.svelte";
   import { visitorStore } from "@modules/core/models/Visitor";
   import { actions } from "astro:actions";
   import { openLauncher } from "@stnd/ui/launcher/launcher";

@@ -19,11 +19,6 @@
     "baseUrl": ".",
     "paths": {
       "@stnd/*": ["packages/*"],
-      "@landscape/*": ["apps/stnd.gd/src/folios/landscape/*"],
-      "@garden/*": ["apps/stnd.gd/src/folios/garden/*"],
-      "@launcher/*": ["apps/stnd.gd/src/folios/launcher/*"],
-      "@writer/*": ["apps/stnd.gd/src/folios/writer/*"],
-      "@/*": ["apps/stnd.gd/src/*"],
     },
     "jsx": "react-jsx",
     "jsxImportSource": "react",

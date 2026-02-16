@@ -1,8 +1,5 @@
 <script>
   import Icon from "@stnd/ui/Icon.svelte";
-  import Loader from "@modules/core/layouts/stones/Loader.svelte";
-  import { actions } from "astro:actions";
-  import { launcherView } from "@stnd/ui/launcher/launcher";
   import { visitorStore } from "@modules/core/models/Visitor";
 
   let { close, back } = $props();

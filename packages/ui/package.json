@@ -10,6 +10,7 @@
       "svelte": "./ui/*.svelte",
       "default": "./ui/*.astro"
     },
+    "./launcher": "./launcher/Launcher.svelte",
     "./*.astro": "./*.astro",
     "./*.svelte": "./*.svelte",
     "./*": {

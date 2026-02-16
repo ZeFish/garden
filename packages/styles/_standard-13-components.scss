@@ -73,6 +73,8 @@ a.btn {
   text-box-trim: trim-both;
   text-box-edge: cap alphabetic;
 
+  text-decoration: none !important;
+
   &:hover {
     background: color-mix(in oklch, currentColor 5%, var(--color-surface));
     /* Lift shadow slightly on hover */
