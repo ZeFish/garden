@@ -170,8 +170,7 @@
 
   /* Special Effects */
   --ease-aggressive: cubic-bezier(0.7, 0, 0.3, 1);
-  
-  
+
   --ease-stnd: cubic-bezier(0, 0.3, 0, 1);
   --ease-stnd-heavy: cubic-bezier(0.5, 0, 0, 1);
 
@@ -211,7 +210,7 @@
   --duration-slow: 1000ms;
   --transition: 1s cubic-bezier(0, 0.3, 0, 1);
   --transition-fast: 0.2s var(--ease-stnd);
-  --transition-fast: 0.5s var(--ease-stnd);
+  --transition-fast: 1.5s var(--ease-stnd);
   --transition-slow: 2s var(--ease-stnd-heavy);
 
   /* Shape Aliases */

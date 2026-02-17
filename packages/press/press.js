@@ -20,6 +20,7 @@
 import MarkdownIt from "markdown-it";
 import markdown_it_obsidian_callouts from "markdown-it-obsidian-callouts";
 import markdownItFootnote from "markdown-it-footnote";
+import markdownItAnchor from "markdown-it-anchor";
 import Prism from "prismjs";
 import { parse as parseYAML } from "yaml";
 import { parseHTML } from "linkedom";
@@ -287,7 +288,18 @@ function createParser(options = {}) {
     },
   })
     .use(markdown_it_obsidian_callouts)
-    .use(markdownItFootnote);
+    .use(markdownItFootnote)
+    .use(markdownItAnchor, {
+      slugify: (s) =>
+        s
+          .toLowerCase()
+          .replace(/[^\w\s-]/g, "")
+          .trim()
+          .replace(/\s+/g, "-")
+          .replace(/-+/g, "-"),
+      permalink: false,
+      level: [1, 2, 3, 4, 5, 6],
+    });
 
   // Raw HTML code blocks: ```html blocks render as raw HTML when enabled
   const defaultFence =
@@ -602,7 +614,7 @@ export class Press {
   static extractTitle = extractTitleFromContent;
   static getReadingTime = getReadingTime;
   static createPreview = createPreview;
-  static extractHeadings = extractHeadings;
+
   static applyFrontmatterEnrichment = applyFrontmatterEnrichment;
 }
 
@@ -621,52 +633,4 @@ export function runPostProcessing(html, context = {}) {
 export function getRulesForLocale(locale) {
   ensureTypography();
   return typoRules(locale);
-}
-
-// ─── Heading Extraction ──────────────────────────────────────────
-
-/**
- * Extract headings from rendered HTML and inject `id` attributes.
- * Uses linkedom for server-side DOM parsing.
- */
-export async function extractHeadings(html) {
-  if (!html || typeof html !== "string") {
-    return { headings: [], html };
-  }
-
-  try {
-    const { document } = parseHTML(`<html><body>${html}</body></html>`);
-    const headingElements = document.querySelectorAll("h1, h2, h3, h4, h5, h6");
-    const headings = [];
-
-    headingElements.forEach((element, index) => {
-      const level = parseInt(element.tagName.substring(1));
-      const text = element.textContent.trim();
-
-      if (!text) return;
-
-      const slug = text
-        .toLowerCase()
-        .replace(/[^\w\s-]/g, "")
-        .replace(/\s+/g, "-")
-        .replace(/-+/g, "-")
-        .trim();
-
-      const id = element.getAttribute("id") || `heading-${slug}-${index}`;
-
-      if (!element.getAttribute("id")) {
-        element.setAttribute("id", id);
-      }
-
-      headings.push({ level, text, id, slug });
-    });
-
-    return {
-      headings,
-      html: document.body.innerHTML,
-    };
-  } catch (error) {
-    log.error("Error extracting headings:", error);
-    return { headings: [], html };
-  }
 }

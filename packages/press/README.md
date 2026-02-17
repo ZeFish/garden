@@ -37,7 +37,7 @@ await press.parse();
 
 1. **Pre-processing** — `::syntax` patterns, Obsidian comment stripping
 2. **Folio folios** — Custom `::patterns` from your `index.folio.js` (passed explicitly)
-3. **Markdown rendering** — CommonMark via `markdown-it` with callouts, footnotes, and Prism syntax highlighting
+3. **Markdown rendering** — CommonMark via `markdown-it` with callouts, footnotes, heading anchors, and Prism syntax highlighting
 4. **Post-processing** — Smart quotes, em dashes, ellipses, fractions, orphan prevention, locale-aware spacing
 5. **Sanitization** — DOMPurify (opt-in, off by default)
 
@@ -65,7 +65,7 @@ const press = new Press(content, {
 const press = new Press(content, options);
 await press.parse();
 
-press.html          // Rendered HTML
+press.html          // Rendered HTML (headings include id attributes)
 press.css           // Injected CSS from folios
 press.head          // Injected <head> content from folios
 press.frontmatter   // Parsed (or pre-provided) frontmatter
@@ -102,14 +102,17 @@ import { runPreProcessing, runPostProcessing, getRulesForLocale } from "@stnd/pr
 import { typographyRules, orphanWords, fractionMap } from "@stnd/press/typography/config.js";
 ```
 
-### Heading Extraction
+### Heading Anchors
 
-```js
-import { extractHeadings } from "@stnd/press";
+All headings in rendered HTML automatically receive `id` attributes via `markdown-it-anchor`.
+Fragment links like `#my-heading` work out of the box — no post-processing needed.
 
-const { headings, html } = await extractHeadings(renderedHtml);
-// headings: [{ level: 2, text: "Introduction", id: "heading-introduction-0", slug: "introduction" }]
-// html: Same HTML but with id attributes injected into headings
+```html
+<!-- Input -->
+## My Heading
+
+<!-- Output -->
+<h2 id="my-heading">My Heading</h2>
 ```
 
 ## Typography

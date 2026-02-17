@@ -8,7 +8,7 @@ import { fileURLToPath, pathToFileURL } from "url";
 import * as path from "path";
 import { createRequire } from "module";
 import Log from "@stnd/log";
-import { deepMerge } from "@stnd/utils";
+import { deepMerge, mergeModuleConfigs } from "@stnd/utils";
 import { loadModules } from "@stnd/modules/loader";
 import {
   generateConfigModule,
@@ -166,8 +166,7 @@ export default function standard(options = {}) {
         // Merge module config contributions (in load order), then user config on top.
         // deepMerge concatenates arrays (e.g. nav items) and recurses objects.
         if (modules.config.length > 0) {
-          const moduleConfigs = modules.config.map((c) => c.value);
-          const merged = deepMerge(finalConfig, ...moduleConfigs, userConfig);
+          const merged = mergeModuleConfigs(finalConfig, modules.config, userConfig);
           Object.assign(finalConfig, merged);
           globalThis.__STANDARD_CONFIG__ = finalConfig;
           log.debug(

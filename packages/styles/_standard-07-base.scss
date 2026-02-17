@@ -65,18 +65,22 @@ body {
   padding-top: var(--gap-header);
   padding-bottom: var(--gap-footer);
 
-  transition: padding var(--transition);
+  transition:
+    background-color var(--transition),
+    color var(--transition),
+    border-color var(--transition),
+    padding var(--transition);
 
   [id] {
-    scroll-margin-top: calc(var(--space-2) + var(--gap-body));
+    scroll-margin-top: calc(var(--space-2) + var(--gap-header));
     /* Adjust value as needed background: var(--surface-highest); background: var(--surface-highest); background: var(--surface-highest); background: var(--surface-highest); */
   }
 }
 
 /* Selection highlight */
 ::selection {
-  background: oklch(from var(--color-yellow) l c h / 0.25);
-  color: var(--color-yellow);
+  background: oklch(from var(--color-yellow) l c h / 0.15);
+  color: var(--color-accent);
 }
 
 /* Horizontal rules */

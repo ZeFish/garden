@@ -532,6 +532,79 @@ export function deepMerge(target = {}, ...sources) {
 }
 
 /**
+ * Merge module config contributions with scalar conflict detection.
+ * Arrays are concatenated (deduped), objects are recursed deeply,
+ * but two modules setting the same scalar key at any depth is a hard error.
+ * User config is applied last with no conflict check (user always wins).
+ *
+ * @param {Object} base          - Current finalConfig
+ * @param {Array}  moduleEntries - Array of { moduleId: string, value: object }
+ * @param {Object} userConfig    - Applied on top after all modules, no conflict check
+ * @returns {Object}
+ */
+export function mergeModuleConfigs(base, moduleEntries, userConfig = {}) {
+  const scalarOwners = new Map(); // dot-path → moduleId
+  let acc = { ...base };
+
+  for (const { moduleId, value } of moduleEntries) {
+    acc = _mergeWithConflictCheck(acc, value, moduleId, scalarOwners, "");
+  }
+
+  return deepMerge(acc, userConfig); // user config wins silently, no check
+}
+
+function _mergeWithConflictCheck(target, source, moduleId, scalarOwners, pathPrefix) {
+  const result = { ...target };
+
+  for (const key of Object.keys(source)) {
+    const fullPath = pathPrefix ? `${pathPrefix}.${key}` : key;
+    const sourceValue = source[key];
+    const targetValue = result[key];
+
+    const srcIsObj =
+      sourceValue !== null &&
+      typeof sourceValue === "object" &&
+      !Array.isArray(sourceValue);
+    const tgtIsObj =
+      targetValue !== null &&
+      typeof targetValue === "object" &&
+      !Array.isArray(targetValue);
+
+    if (srcIsObj && tgtIsObj) {
+      // Both objects: recurse — conflict detection applies to their scalar leaves
+      result[key] = _mergeWithConflictCheck(
+        targetValue,
+        sourceValue,
+        moduleId,
+        scalarOwners,
+        fullPath,
+      );
+    } else if (Array.isArray(sourceValue) && Array.isArray(targetValue)) {
+      // Both arrays: concat + dedup (same behavior as deepMerge)
+      result[key] = [...new Set([...targetValue, ...sourceValue])];
+    } else if (srcIsObj || Array.isArray(sourceValue)) {
+      // Source is object/array, target was scalar/undefined: just assign
+      result[key] = sourceValue;
+    } else {
+      // Scalar — enforce single-owner rule
+      if (scalarOwners.has(fullPath)) {
+        const prior = scalarOwners.get(fullPath);
+        throw new Error(
+          `Config Conflict: Key "${fullPath}" was claimed by both ` +
+            `"${prior}" and "${moduleId}". ` +
+            `Only one module may define a scalar config value. ` +
+            `Use arrays or nested objects for multi-module contributions.`,
+        );
+      }
+      scalarOwners.set(fullPath, moduleId);
+      result[key] = sourceValue;
+    }
+  }
+
+  return result;
+}
+
+/**
  * Filename Utilities
  */
 export {

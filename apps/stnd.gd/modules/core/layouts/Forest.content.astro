@@ -5,7 +5,7 @@
  * Simple island that renders note content with metadata + R2 content loading.
  */
 
-import { extractHeadings, shouldShowIndex } from "@stnd/press";
+import { shouldShowIndex } from "@stnd/press";
 import ForestTOC from "./Forest.toc.svelte";
 
 export interface Props {
@@ -52,9 +52,18 @@ try {
   let frontmatter = {};
 
   if (contentHtml) {
-    const result = await extractHeadings(contentHtml);
-    headings = result.headings;
-    // contentHtml = result.html; // Optional: use the HTML with IDs injected
+    // Headings already have id attributes from markdown-it-anchor in @stnd/press.
+    // Extract them directly from the rendered HTML.
+    const headingRegex = /<h([1-6])\s[^>]*id="([^"]*)"[^>]*>(.*?)<\/h\1>/gi;
+    let m;
+    while ((m = headingRegex.exec(contentHtml)) !== null) {
+      headings.push({
+        level: parseInt(m[1]),
+        text: m[3].replace(/<[^>]+>/g, "").trim(),
+        id: m[2],
+        slug: m[2],
+      });
+    }
     showIndex = shouldShowIndex(headings);
   }
 } catch (err) {

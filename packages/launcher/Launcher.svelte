@@ -481,7 +481,7 @@
     position: absolute;
     inset: 0;
     background: var(--color-glass);
-    backdrop-filter: var(--filter-blur);
+    backdrop-filter: var(--filter-glass);
     overflow: hidden;
   }
 
@@ -508,7 +508,7 @@
     width: 100%;
     max-width: 600px;
     font-family: var(--font-interface);
-    background: var(--color-background);
+    background: var(--surface-mid);
     border-radius: var(--radius);
     border: 0;
     box-shadow: var(--shadow-raised), var(--shadow-glow);
@@ -539,7 +539,7 @@
     color: var(--color-foreground);
     caret-color: var(--color-accent);
     margin: 0;
-    padding: 0;
+    padding: 0 var(--space-half);
     box-shadow: none;
     border-radius: 0 !important;
     text-shadow: none !important;
@@ -552,7 +552,6 @@
     overflow-y: auto;
     padding: var(--trim);
     transition: all var(--transition);
-    box-shadow: var(--shadow-inset);
   }
 
   .std-launcher-body.tall {
@@ -573,7 +572,7 @@
     border-radius: var(--radius);
     cursor: pointer;
     text-align: left;
-    transition: all var(--duration-fast) var(--ease-snappy);
+    transition: all var(--transition-fast);
     box-shadow: none;
   }
 
@@ -596,9 +595,12 @@
 
   .std-launcher-item:hover,
   .std-launcher-item.active {
-    background: var(--surface-mid);
+    background: var(--surface-highest);
     .std-launcher-item-icon {
       color: var(--color-foreground);
+    }
+    .std-launcher-item-title, .std-launcher-item-desc {
+      color: var(--color-accent);
     }
   }
 
@@ -637,7 +639,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: var(--space-d3) max(var(--space-d4), var(--radius));
+    padding: var(--space-d2) max(var(--space-d4), var(--radius));
     font-size: var(--size-xs);
     color: var(--color-muted);
     background: var(--surface-mid);
