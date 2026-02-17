@@ -69,12 +69,23 @@ body {
     background-color var(--transition),
     color var(--transition),
     border-color var(--transition),
-    padding var(--transition);
+    padding var(--transition),
+    margin var(--transition);
 
   [id] {
     scroll-margin-top: calc(var(--space-2) + var(--gap-header));
     /* Adjust value as needed background: var(--surface-highest); background: var(--surface-highest); background: var(--surface-highest); background: var(--surface-highest); */
   }
+}
+
+main {
+  transition:
+    background-color var(--transition),
+    color var(--transition),
+    border-color var(--transition),
+    box-shadow var(--transition),
+    padding var(--transition),
+    margin var(--transition);
 }
 
 /* Selection highlight */

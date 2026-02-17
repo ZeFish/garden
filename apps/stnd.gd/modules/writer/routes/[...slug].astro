@@ -51,10 +51,18 @@ if (slug) {
   }
 }
 ---
-
-<Base title={pageTitle}>
+<style>
+:root {
+    --line-width: var(--line-width-xl);
+    --max-width:100%;
+}
+  html {
+    background: var(--surface-highest);
+  }
+</style>
+<Base title={pageTitle} hideMenu={true}>
   <main class="writer_page rhythm prose">
-    <Writer class="feature mt-2" slug={slug} initialData={initialData} />
+    <Writer class="feature mt-0" slug={slug} initialData={initialData} />
     {
       noteNotFound && (
         <script is:inline>
@@ -71,9 +79,3 @@ if (slug) {
     }
   </main>
 </Base>
-
-<style is:global>
-  html:has(.writer_page) {
-    background: color-mix(in srgb, var(--color-background) 90%, black) !important;
-  }
-</style>

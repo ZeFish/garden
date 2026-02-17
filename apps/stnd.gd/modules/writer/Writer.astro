@@ -75,6 +75,10 @@ const initialData = (Astro.props && Astro.props.initialData) ?? {
 
     <div class="toolbar__section">
       <div class="toolbar__item">
+        <span class="toolbar__label">Theme</span>
+        <select id="select-theme"></select>
+      </div>
+      <div class="toolbar__item">
         <FontComboBox id="select-font-header" label="Header" client:load />
       </div>
       <div class="toolbar__item">
@@ -84,7 +88,7 @@ const initialData = (Astro.props && Astro.props.initialData) ?? {
 
     <div class="toolbar__divider"></div>
 
-    <div class="toolbar__section">
+    <div class="toolbar__section flex-col pr-half" style="gap: 4px;">
       <div class="toolbar__item color-trigger">
         <div class="color-preview" id="color-foreground-preview"></div>
         <input type="color" id="color-foreground" value="#2b2b2b" />
@@ -145,8 +149,7 @@ const initialData = (Astro.props && Astro.props.initialData) ?? {
     align-items: center;
     width: 100%;
     gap: 0;
-    padding: var(--space-8);
-    background: color-mix(in srgb, var(--color-background) 90%, black);
+    padding: var(--gap-body);
     border-radius: var(--radius);
     /*padding-bottom: 8rem;  Space for the floating footer */
   }
@@ -160,8 +163,8 @@ const initialData = (Astro.props && Astro.props.initialData) ?? {
     align-items: center;
     justify-items: center;
     gap: 0;
-    padding: 0;
-    background: var(--color-secondary);
+    padding: var(--trim);
+    background: var(--surface-mid);
     border-radius: 999px;
     box-shadow: var(--shadow-raised), var(--shadow-lg);
   }
@@ -176,8 +179,7 @@ const initialData = (Astro.props && Astro.props.initialData) ?? {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: var(--space-half);
-    padding: var(--space-d3);
+    gap: var(--trim);
   }
 
   .toolbar__label {
@@ -192,6 +194,7 @@ const initialData = (Astro.props && Astro.props.initialData) ?? {
   .toolbar__divider {
     width: var(--stroke-width);
     height: var(--space);
+    margin-inline: var(--space-half);
     background: var(--color-border);
   }
 
@@ -200,7 +203,7 @@ const initialData = (Astro.props && Astro.props.initialData) ?? {
     border: none;
     color: var(--color-foreground);
     font-family: var(--font-monospace);
-    font-size: var(--size-xs);
+    font-size: var(--size-2xs);
     padding: 0;
     cursor: pointer;
     outline: none;
@@ -218,15 +221,15 @@ const initialData = (Astro.props && Astro.props.initialData) ?? {
   /* COLOR PICKERS */
   .color-trigger {
     position: relative;
-    width: var(--space-2);
-    height: var(--space-2);
+    width: var(--space-d2);
+    height: var(--space-d2);
   }
 
   .color-preview {
     width: 100%;
     height: 100%;
     border-radius: 50%;
-    border: var(--border);
+    box-shadow: var(--shadow-raised);
     cursor: pointer;
   }
 
@@ -639,6 +642,45 @@ const initialData = (Astro.props && Astro.props.initialData) ?? {
       link.rel = "stylesheet";
       link.href = `https://fonts.googleapis.com/css2?family=${font.replace(/ /g, "+")}:wght@400;700;900&display=swap`;
       document.head.appendChild(link);
+    }
+
+    // --- THEME PRESET SELECT ---
+    // Build theme list from loaded modules (same approach as Lab.svelte)
+    const THEMES = [
+      { value: "", label: "None" },
+      { value: "default", label: "Default" },
+      ...folios
+        .filter((m) => m.meta?.type === "theme")
+        .map((m) => ({ value: m.meta.themeId, label: m.meta.label }))
+        .sort((a, b) => a.label.localeCompare(b.label)),
+    ];
+
+    const themeSelect = document.getElementById(
+      "select-theme",
+    ) as HTMLSelectElement | null;
+    if (themeSelect) {
+      // Populate options
+      for (const t of THEMES) {
+        const opt = document.createElement("option");
+        opt.value = t.value;
+        opt.textContent = t.label;
+        themeSelect.appendChild(opt);
+      }
+
+      // Sync from current data-theme attribute
+      const currentTheme =
+        document.documentElement.getAttribute("data-theme") || "";
+      themeSelect.value = currentTheme;
+
+      themeSelect.addEventListener("change", (e) => {
+        const val = (e.target as HTMLSelectElement).value;
+        if (val) {
+          document.documentElement.setAttribute("data-theme", val);
+        } else {
+          document.documentElement.removeAttribute("data-theme");
+        }
+        updateFrontmatter("theme_preset", val);
+      });
     }
 
     // Listeners for regular select dropdowns
