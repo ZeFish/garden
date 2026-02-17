@@ -34,7 +34,8 @@
 }
 
 kbd {
-  background: var(--color-surface);
+  background-color: var(--color-surface);
+  background-image: var(--effect-grain);
   border: none;
   border-radius: var(--radius);
   /* Button-like raised effect */
@@ -59,7 +60,7 @@ a.btn {
   font-weight: var(--font-weight-bold);
   line-height: var(--line-height);
 
-  background: var(--color-surface);
+  background-color: var(--color-surface);
   color: var(--color-foreground);
   cursor: pointer;
   gap: var(--space-d3);
@@ -76,13 +77,13 @@ a.btn {
   text-decoration: none !important;
 
   &:hover {
-    background: var(--surface-low);
+    background-color: var(--surface-low);
     /* Lift shadow slightly on hover */
-    box-shadow: var(--shadow-raised), var(--shadow-lift);
+    box-shadow: var(--shadow-raised), var(--shadow-lg);
   }
 
   &:active {
-    background: var(--surface-mid);
+    background-color: var(--surface-mid);
     /* Flatten shadow on press */
     box-shadow: var(--shadow-inset), var(--shadow-ring);
   }
@@ -119,7 +120,7 @@ a.btn-destructive {
   color: color-mix(in oklch, var(--color-error) 75%, transparent);
 
   &:hover {
-    background: var(--color-error);
+    background-color: var(--color-error);
     color: var(--color-on-accent);
   }
 }
@@ -133,18 +134,18 @@ a.btn:disabled {
 
 button.secondary,
 a.btn.secondary {
-  background: var(--color-accent);
+  background-color: var(--color-accent);
   color: var(--color-on-accent);
 
   &:hover {
     color: var(--color-accent);
-    background: var(--color-surface);
+    background-color: var(--color-surface);
   }
 }
 
 button.link,
 a.btn.link {
-  background: var(--color-surface);
+  background-color: var(--color-surface);
   color: var(--color-link);
 
   &:hover {
@@ -165,7 +166,7 @@ a.btn.outline {
 
 button.outline:hover,
 a.btn.outline:hover {
-  background: color-mix(in oklch, currentColor 5%, var(--color-surface));
+  background-color: color-mix(in oklch, currentColor 5%, var(--color-surface));
 }
 
 button.icon,
@@ -186,17 +187,15 @@ a.btn.ghost {
 
   &:hover {
     color: var(--color-foreground) !important;
-    background: var(--color-background-hover);
+    background-color: var(--color-background-hover);
+    box-shadow: var(--shadow-raised), var(--shadow-lg);
   }
   &:active {
-    background: color-mix(
+    background-color: color-mix(
       in oklch,
       currentColor 5%,
       var(--color-background-hover)
     );
-    box-shadow:
-      inset 0 1px 0 0 var(--color-highlight),
-      inset 0 1px 2px var(--color-shadow);
   }
 }
 
@@ -364,6 +363,7 @@ a.badge.secondary:hover,
   border-left: var(--stroke-width) solid
     oklch(from var(--color-alert) l c h / 0.5);
   box-shadow: var(--shadow-raised);
+  text-shadow: none !important;
 }
 
 // Callout Color Variants
@@ -498,7 +498,8 @@ a.badge.secondary:hover,
   @extend %surface;
   padding: var(--space);
   box-shadow: var(--shadow-raised);
-  overflow: hidden;
+  background-color: var(--surface-low);
+  transition: all var(--transition);
 
   &.hero {
     border-radius: 0;
@@ -527,18 +528,23 @@ a.badge.secondary:hover,
   padding: var(--space);
   margin: calc(var(--space) * -1);
   margin-block-end: 0;
+  background-image: var(--effect-grain);
 
   &.surface {
     margin-bottom: 0;
     border-bottom: var(--border);
     box-shadow: var(--shadow);
-    background-color: var(--color-surface);
+    background-color: var(--surface-mid);
   }
 
   p {
     margin-top: var(--space-d2);
     color: var(--color-muted);
     font-size: var(--size-sm);
+  }
+
+  + * {
+    margin-block-start: var(--space);
   }
 }
 
@@ -585,18 +591,13 @@ card.inset {
 .callout {
   /* Raised effect for callout cards */
   box-shadow: var(--shadow-raised);
-  background: var(--color-surface);
-  border: none;
-  border-radius: var(--radius);
+  background: var(--surface-high);
+  border-radius: min(8px, var(--radius));
   padding: var(--space-d8);
   padding-top: 0;
   --color-callout: var(--color-surface);
   --color-border: oklch(from var(--color-callout) l c h / 0.15);
-  background: color-mix(
-    in oklch,
-    var(--color-callout) 5%,
-    var(--color-surface)
-  );
+  background: color-mix(in oklch, var(--color-callout) 5%, var(--surface-mid));
   font-size: var(--size-sm);
 
   .callout-title,
@@ -620,20 +621,23 @@ card.inset {
     }
   }
 
+  .callout-content:has(> p:empty:only-child) {
+    display: none;
+  }
+
   .callout-content {
     color: var(--color-foreground);
     background: color-mix(
       in oklch,
       var(--color-callout) 0.5%,
-      color-mix(in oklch, var(--color-surface) 25%, var(--color-background))
+      color-mix(in oklch, var(--surface-low) 25%, var(--color-background))
     );
     line-height: var(--line-height-compact);
-    box-shadow: inset var(--shadow);
-    border-radius: var(--radius);
+    box-shadow: var(--shadow-inset), var(--shadow-ring);
+    border-radius: min(8px, var(--radius));
     padding: var(--space-d2);
     margin-top: 0;
     margin-left: 0;
-    border: var(--border);
     text-align: left;
 
     p:first-child {
@@ -687,6 +691,41 @@ card.inset {
   --color-callout: var(--color-orange);
 }
 
+// Notion Color Variants
+.callout[data-callout*="gray" i] {
+  --color-callout: var(--color-foreground);
+}
+.callout[data-callout*="red" i] {
+  --color-callout: var(--color-red);
+}
+.callout[data-callout*="brown" i] {
+  --color-callout: var(--color-brown);
+}
+.callout[data-callout*="orange" i] {
+  --color-callout: var(--color-orange);
+}
+.callout[data-callout*="yellow" i] {
+  --color-callout: var(--color-yellow);
+}
+.callout[data-callout*="green" i] {
+  --color-callout: var(--color-green);
+}
+.callout[data-callout*="cyan" i] {
+  --color-callout: var(--color-cyan);
+}
+.callout[data-callout*="blue" i] {
+  --color-callout: var(--color-blue);
+}
+.callout[data-callout*="magenta" i] {
+  --color-callout: var(--color-magenta);
+}
+.callout[data-callout*="purple" i] {
+  --color-callout: var(--color-purple);
+}
+.callout[data-callout*="pink" i] {
+  --color-callout: var(--color-pink);
+}
+
 // Details/Summary specific callout styles
 details > summary {
   list-style: none;
@@ -697,11 +736,12 @@ details .callout-title::before {
   content: "▸";
   display: inline-block;
   transform: rotate(0deg);
-  margin-right: var(--space-d2);
+  margin-right: 0;
   text-align: center;
   text-box-trim: trim-both;
   text-box-edge: cap alphabetic;
   transform-origin: center;
+  transition: all var(--transition);
 }
 
 details[open] .callout-title::before {
@@ -710,6 +750,26 @@ details[open] .callout-title::before {
 
 details .callout-title-inner {
   display: inline;
+}
+
+details.callout {
+  interpolate-size: allow-keywords;
+
+  &::details-content {
+    height: 0;
+    overflow: hidden;
+    transition:
+      height var(--transition),
+      content-visibility var(--transition) allow-discrete;
+  }
+
+  &[open]::details-content {
+    height: auto;
+  }
+}
+
+details .callout-fold {
+  margin: 0;
 }
 
 // Caption Callout (after an image)
@@ -735,6 +795,27 @@ p:has(img) + .callout[data-callout="caption" i] {
     text-align: center !important;
     text-wrap: balance !important;
   }
+}
+details .callout-title-inner {
+  display: inline;
+}
+
+details .callout-content {
+  max-height: 0;
+  opacity: 0;
+  overflow: hidden;
+  transition:
+    max-height var(--transition),
+    opacity var(--transition);
+}
+
+details[open] .callout-content {
+  max-height: 1000px;
+  opacity: 1;
+}
+
+details .callout-fold {
+  margin: 0;
 }
 
 .mermaid {
@@ -903,25 +984,17 @@ a.skip-link {
     pointer-events: none;
     width: var(--space);
     opacity: 0;
+    box-shadow: var(--shadow-ring), var(--shadow-glow);
+    transition: box-shadow var(--transition);
   }
 
   &::before {
-    left: 0;
-    background: linear-gradient(
-      to right,
-      var(--color-background) 25%,
-      transparent 100%
-    );
+    left: calc((var(--space) * -1) + 1px);
   }
 
   /* Define the Right Shadow (initially visible) */
   &::after {
-    right: 0;
-    background: linear-gradient(
-      to left,
-      var(--color-background) 25%,
-      transparent 100%
-    );
+    right: calc((var(--space) * -1) + 1px);
   }
 
   /* When this class is added, the left shadow fades in. */
@@ -977,7 +1050,7 @@ a.skip-link {
   border-radius: 4px;
   font-size: 0.75rem;
   font-weight: 500;
-  white-space: nowrap;
+  white-space: normal;
   pointer-events: none;
   z-index: 1000;
   box-shadow: var(--shadow-lg);
@@ -985,6 +1058,8 @@ a.skip-link {
   /* Hidden state */
   opacity: 0;
   visibility: hidden;
+  width: 200px;
+  transition: opacity var(--transition);
 }
 
 /* The arrow */
@@ -1001,6 +1076,7 @@ a.skip-link {
   visibility: hidden;
   pointer-events: none;
   z-index: 1000;
+  transition: opacity var(--transition);
 }
 
 /* Hover state */

@@ -235,6 +235,7 @@ const siteUrl = Astro.site ? Astro.site.toString() : "";
 
 <style>
   /* ── Header shell ── */
+
   .stnd-header {
     position: fixed;
     top: 0;
@@ -257,6 +258,7 @@ const siteUrl = Astro.site ? Astro.site.toString() : "";
       padding var(--transition);
     max-width: 100%;
     pointer-events: none;
+    font-family: var(--font-interface);
   }
 
   .stnd-header.is-at-top {
@@ -269,13 +271,6 @@ const siteUrl = Astro.site ? Astro.site.toString() : "";
 
   .stnd-header.is-scrolled {
     box-shadow: var(--shadow);
-    transition:
-      transform var(--transition-fast),
-      background var(--transition-fast),
-      backdrop-filter var(--transition-fast),
-      border-bottom var(--transition-fast),
-      box-shadow var(--transition-fast),
-      min-height var(--transition-fast);
   }
 
   .stnd-header.is-hidden {
@@ -324,7 +319,6 @@ const siteUrl = Astro.site ? Astro.site.toString() : "";
     font-size: var(--size-sm);
     text-decoration: none;
     color: var(--color-muted);
-    font-family: var(--font-interface);
   }
   .stnd-header-menu a:hover,
   .stnd-header-menu a.is-active {

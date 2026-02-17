@@ -8,7 +8,7 @@
  */
 export default {
   id: "stnd-confetti",
-  name: "Confetti",
+  name: "Stnd :: Confetti",
   description: "A fun confetti explosion on page load.",
 
   scripts: [

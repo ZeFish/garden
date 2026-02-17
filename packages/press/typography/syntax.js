@@ -22,7 +22,7 @@ import Log from "@stnd/log";
 const log = Log({ scope: "Syntax" });
 
 /**
- * Folio Metadata
+ * Plugin Metadata
  */
 export const metadata = {
   id: "syntax-processor",

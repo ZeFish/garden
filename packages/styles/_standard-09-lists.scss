@@ -4,16 +4,17 @@
 /* LISTS                       */
 /* =========================== */
 
-ul, ol {
+ul,
+ol {
   list-style: none;
-  padding-inline: 1rlh;
+  padding-inline: var(--space);
 }
 
 /* Nested lists */
 li > ul,
 li > ol {
-  padding-inline-start: 1rlh;
-  margin-block-start: var(--leading);
+  padding-inline-start: var(--space);
+  margin-block-start: var(--space-d2);
   margin-block-end: 0;
 }
 
@@ -25,7 +26,7 @@ li {
 }
 
 li + li {
-  margin-block-start: var(--space-d2);
+  margin-block-start: var(--space);
 }
 
 /* Unordered list bullets */
@@ -33,7 +34,7 @@ ul > li::before {
   content: "•";
   position: absolute;
   top: 0;
-  left: calc(1rlh * -1);
+  left: calc(var(--space) * -1);
   width: var(--space);
   text-align: center;
   color: var(--color-subtle);
@@ -51,8 +52,8 @@ ol > li {
 ol > li::before {
   content: counter(ol-counter) ".";
   position: absolute;
-  top: var(--space-d3);
-  left: calc((1rlh * -1) - var(--space-d2));
+  top: 0.1em;
+  left: calc(var(--space) * -1);
   text-align: right;
   color: var(--color-subtle);
   font-variant-numeric: tabular-nums;
@@ -70,24 +71,33 @@ ol:where(.display-flex, [style*="display: flex"], [style*="display:flex"]) li {
 /* LIST UTILITIES              */
 /* =========================== */
 
+ul:not(.prose ul),
 .no-bullet,
 .no-bullet ul {
   list-style: none;
   padding-inline-start: 0;
-  li::before { display: none; }
+  li::before {
+    display: none;
+  }
 }
 
 .compact {
   --base-gap: var(--space-d2);
-  li + li { margin-block-start: var(--leading); }
+  li + li {
+    margin-block-start: var(--leading);
+  }
 }
 
 .tight {
   --base-gap: var(--space-d3);
-  li { margin-block-end: var(--space-d3); }
+  li {
+    margin-block-end: var(--space-d3);
+  }
 }
 
 .relaxed {
   --base-gap: var(--space-2);
-  li { margin-block-end: var(--space-2); }
+  li {
+    margin-block-end: var(--space-2);
+  }
 }

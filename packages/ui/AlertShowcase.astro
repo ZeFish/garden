@@ -1,0 +1,247 @@
+<section id="alert" class="card icon">
+  <header>
+    <h2>Alert</h2>
+    <a
+      href="/components/alert"
+      class="text-muted-foreground hover:text-foreground"
+      data-tooltip="See documentation"
+      data-side="left"
+    >
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="24"
+        height="24"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        class="size-4"
+        ><path d="M12 7v14"></path><path
+          d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"
+        ></path></svg
+      >
+    </a>
+  </header>
+  <div class="p">
+    <div class="grid-row">
+      <!-- Basic alert with icon, title and description -->
+      <div class="alert flex gap-trim pt-trim">
+        <span
+          class="flex items-center justify-center text-sm flex-shrink-0"
+          style="color: var(--color-success);"
+        >
+          ✓
+        </span>
+        <div class="flex flex-col gap-0">
+          <strong class="text-sm">Success! Your changes have been saved</strong>
+          <p class="text-sm text-muted compact">
+            This is an alert with icon, title and description.
+          </p>
+        </div>
+      </div>
+
+      <!-- Alert with icon and description only -->
+      <div class="alert flex gap-trim pt-trim">
+        <span
+          class="flex items-center justify-center text-sm flex-shrink-0"
+          style="color: var(--color-info);"
+        >
+          ℹ
+        </span>
+        <div class="flex flex-col gap-0">
+          <p class="text-sm text-muted compact">
+            This is an alert with icon, description and no title.
+          </p>
+        </div>
+      </div>
+
+      <!-- Alert description only -->
+      <div class="alert flex gap-trim pt-trim">
+        <div class="flex flex-col gap-0">
+          <p class="text-sm text-muted compact">
+            This one has a description only. No title. No icon.
+          </p>
+        </div>
+      </div>
+
+      <!-- Alert with icon and title -->
+      <div class="alert flex gap-trim pt-trim">
+        <span
+          class="flex items-center justify-center text-sm flex-shrink-0"
+          style="color: var(--color-warning);"
+        >
+          ⚠
+        </span>
+        <div class="flex flex-col gap-0">
+          <strong class="text-sm">Let's try one with icon and title.</strong>
+        </div>
+      </div>
+
+      <!-- Alert with error variant and icon, title, description -->
+      <div class="alert alert-destructive flex gap-trim pt-trim">
+        <span class="flex items-center justify-center text-sm flex-shrink-0">
+          ✕
+        </span>
+        <div class="flex flex-col gap-0">
+          <strong class="text-sm">Something went wrong!</strong>
+          <p class="text-sm opacity-80 compact">
+            Your session has expired. Please log in again.
+          </p>
+        </div>
+      </div>
+
+      <!-- Alert with complex content -->
+      <div class="alert alert-destructive flex gap-trim pt-trim">
+        <span class="flex items-center justify-center text-sm flex-shrink-0">
+          ✕
+        </span>
+        <div class="flex flex-col gap-0">
+          <strong class="text-sm">Something went wrong!</strong>
+          <div class="text-sm opacity-80 compact">
+            <p>Please verify your billing information and try again.</p>
+            <ul>
+              <li>Check your card details</li>
+              <li>Ensure sufficient funds</li>
+              <li>Verify billing address</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Alert with custom colors (amber) -->
+      <div
+        class="alert flex gap-trim pt-trim border-amber-50 bg-amber-50 text-amber-900 dark:border-amber-950 dark:bg-amber-950 dark:text-amber-100"
+      >
+        <span
+          class="flex items-center justify-center text-sm flex-shrink-0"
+          style="color: var(--color-warning);"
+        >
+          ✓
+        </span>
+        <div class="flex flex-col gap-0">
+          <strong class="text-sm"
+            >Plot Twist: This Alert is Actually Amber!</strong
+          >
+          <p class="text-sm opacity-80 compact">
+            This one has custom colors for light and dark mode.
+          </p>
+        </div>
+      </div>
+
+      <!-- Notification cards -->
+      <h3 style="grid-column: 1 / -1;">Notification cards</h3>
+
+      <div class="alert flex gap-trim pt-trim">
+        <span
+          class="flex items-center justify-center text-sm flex-shrink-0"
+          style="color: var(--color-success);"
+        >
+          ✓
+        </span>
+        <div class="flex flex-col gap-0">
+          <strong class="text-sm">Payment received</strong>
+          <p class="text-sm text-muted compact">
+            Invoice #1042 — $49.00 has been processed.
+          </p>
+        </div>
+      </div>
+
+      <div class="alert flex gap-trim pt-trim">
+        <span
+          class="flex items-center justify-center text-sm flex-shrink-0"
+          style="color: var(--color-warning);"
+        >
+          ⚠
+        </span>
+        <div class="flex flex-col gap-0">
+          <strong class="text-sm">Storage almost full</strong>
+          <p class="text-sm text-muted compact">
+            You've used 92% of your 10 GB storage quota.
+          </p>
+        </div>
+      </div>
+
+      <div class="alert flex gap-trim pt-trim">
+        <span
+          class="flex items-center justify-center text-sm flex-shrink-0"
+          style="color: var(--color-error);"
+        >
+          ✕
+        </span>
+        <div class="flex flex-col gap-0">
+          <strong class="text-sm">Build failed</strong>
+          <p class="text-sm text-muted compact">
+            main branch — TypeError at line 42 in utils.ts
+          </p>
+        </div>
+      </div>
+
+      <div class="alert flex gap-trim pt-trim">
+        <span
+          class="flex items-center justify-center text-sm flex-shrink-0"
+          style="color: var(--color-info);"
+        >
+          ℹ
+        </span>
+        <div class="flex flex-col gap-0">
+          <strong class="text-sm">New feature available</strong>
+          <p class="text-sm text-muted compact">
+            Try the redesigned dashboard with improved analytics.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .alert {
+    display: flex;
+    gap: var(--space-trim, 0.5rem);
+    padding-top: var(--space-trim, 0.5rem);
+    align-items: flex-start;
+    padding: 1rem;
+    border-radius: var(--radius, 0.5rem);
+    border: 1px solid var(--color-border, #e5e7eb);
+    background-color: var(--color-background-subtle, #f9fafb);
+    color: var(--color-foreground, #1f2937);
+  }
+
+  .alert-destructive {
+    border-color: var(--color-destructive-border, #fecaca);
+    background-color: var(--color-destructive-background, #fee2e2);
+    color: var(--color-destructive-foreground, #991b1b);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .alert {
+      border-color: var(--color-border-dark, #374151);
+      background-color: var(--color-background-subtle-dark, #111827);
+      color: var(--color-foreground-dark, #f3f4f6);
+    }
+
+    .alert-destructive {
+      border-color: var(--color-destructive-border-dark, #7f1d1d);
+      background-color: var(--color-destructive-background-dark, #7f1d1d);
+      color: var(--color-destructive-foreground-dark, #fecaca);
+    }
+  }
+
+  h3 {
+    font-size: 1rem;
+    font-weight: 600;
+    margin-top: 1.5rem;
+    margin-bottom: 1rem;
+  }
+
+  ul {
+    margin: 0.5rem 0 0 1.25rem;
+    padding: 0;
+  }
+
+  li {
+    margin: 0.25rem 0;
+  }
+</style>

@@ -208,10 +208,10 @@
   --duration-fast: 350ms;
   --duration-standard: 500ms;
   --duration-slow: 1000ms;
-  --transition: 1s cubic-bezier(0, 0.3, 0, 1);
+  --transition: 1s var(--ease-friction);
   --transition-fast: 0.2s var(--ease-stnd);
-  --transition-fast: 1.5s var(--ease-stnd);
-  --transition-slow: 2s var(--ease-stnd-heavy);
+  --transition-fast: 1.5s var(--ease-friction);
+  --transition-slow: 2s var(--ease-friction);
 
   /* Shape Aliases */
   --ease-shape-snappy: cubic-bezier(0.2, 0, 0, 1);

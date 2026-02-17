@@ -48,6 +48,7 @@ export interface Command {
   desc?: string;
   type: "action" | "view";
   icon?: string;
+  component?: any;
   context?: string | string[];
   requireRole?: string | string[];
   requireOwner?: boolean;
@@ -159,31 +160,32 @@ export function register(
   }
 
   registry.update((r) => {
-    if (meta.type === "view") {
-      return {
-        ...r,
-        views: { ...r.views, [trigger]: handler },
-      };
-    } else {
-      const cmd: Command = {
-        trigger,
-        title: meta.title,
-        desc: meta.desc,
-        type: "action",
-        icon: meta.icon,
-        context: meta.context,
-        requireRole: meta.requireRole,
-        requireOwner: meta.requireOwner,
-        action: handler,
-      };
+    let updates: any = { ...r };
 
-      // Prevent duplicates
-      const filtered = r.commands.filter((c) => c.trigger !== trigger);
-      return {
-        ...r,
-        commands: [...filtered, cmd],
-      };
+    // Register as view if type is "view"
+    if (meta.type === "view") {
+      updates.views = { ...r.views, [trigger]: handler };
     }
+
+    // Create a command (either for actions or for views as launcher shortcuts)
+    const cmd: Command = {
+      trigger,
+      title: meta.title,
+      desc: meta.desc,
+      type: meta.type === "view" ? "view" : "action",
+      icon: meta.icon,
+      context: meta.context,
+      requireRole: meta.requireRole,
+      requireOwner: meta.requireOwner,
+      action: meta.type === "view" ? () => launcherView(trigger) : handler,
+      component: meta.type === "view" ? handler : undefined,
+    };
+
+    // Prevent duplicates
+    const filtered = r.commands.filter((c) => c.trigger !== trigger);
+    updates.commands = [...filtered, cmd];
+
+    return updates;
   });
 }
 
@@ -202,6 +204,7 @@ export async function bootLauncher() {
     {
       title: "Navigator",
       desc: "Browse the web",
+      type: "view",
       icon: "globe",
       size: { width: "standard", height: "standard" },
     },
@@ -213,6 +216,7 @@ export async function bootLauncher() {
     {
       title: "Settings",
       desc: "Manage system preferences",
+      type: "view",
       icon: "gear",
       size: { width: "wide", height: "tall" },
     },
@@ -368,12 +372,15 @@ export const windowSize = derived(
 // =============================================================================
 
 export function launcherToggle(query: string = "") {
-  palette.update((p) => ({
-    ...p,
-    open: !p.open,
-    query,
-    view: query ? "search" : p.view,
-  }));
+  palette.update((p) => {
+    const willBeOpen = !p.open;
+    return {
+      ...p,
+      open: willBeOpen,
+      query,
+      view: willBeOpen ? "search" : p.view,
+    };
+  });
 }
 
 export function launcherView(view: string, props: any = {}) {
@@ -398,7 +405,10 @@ export function launcherClose() {
 export function execute(item: LauncherResult) {
   if (item.action) {
     item.action();
-    launcherClose();
+    // Don't close launcher for view commands - they handle their own state
+    if (item.type !== "view") {
+      launcherClose();
+    }
   } else if (item.url) {
     import("astro:transitions/client").then((m) =>
       m.navigate(item.url as string),

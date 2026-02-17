@@ -9,11 +9,10 @@ video,
 audio,
 iframe {
   max-width: 100%;
-  height: auto;
   border-radius: var(--radius);
-  border: var(--border);
-  box-shadow: var(--shadow);
-  background: var(--color-surface);
+  box-shadow: var(--shadow-raised);
+  background: var(--surface-mid);
+  max-height: 90vh;
 }
 
 /* Reset padding for images specifically */
@@ -52,9 +51,8 @@ figcaption {
  * these base styles inside a `.rhythm` or `<html>` context.
  */
 :where(html:not(.no-rhythm), .rhythm) {
-
   /* Basic image reset */
-  *+img,
+  * + img,
   img,
   img:first-child,
   img:last-child {
@@ -128,12 +126,13 @@ html.image-zoomed-active {
   position: fixed;
   inset: 0;
   z-index: var(--z-image-zoom);
-  background: var(--modal-background);
-  backdrop-filter: var(--filter-blur);
+  background: var(--color-glass);
+  backdrop-filter: var(--filter-glass);
   display: flex;
   align-items: center;
   justify-content: center;
   padding: var(--space);
+  margin: 0;
   opacity: 0;
   cursor: zoom-out !important;
   transition: all var(--transition);
@@ -142,7 +141,7 @@ html.image-zoomed-active {
 /* The class added by JS to fade the overlay in */
 .image-zoom-overlay.is-visible {
   opacity: 1;
-  backdrop-filter: var(--filter-blur);
+  backdrop-filter: var(--filter-glass);
 }
 
 /* The image element inside the JS overlay */
@@ -153,6 +152,7 @@ html.image-zoomed-active {
   object-fit: contain;
   user-select: none;
   cursor: zoom-out !important;
+  box-shadow: var(--shadow-raised), var(--shadow-glow);
 }
 
 /* Global zoomable image cursor */

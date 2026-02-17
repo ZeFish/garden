@@ -1,0 +1,43 @@
+---
+import config from "virtual:stnd/config";
+import Hook from "@stnd/hook/Hook";
+---
+
+<head>
+  {
+    /* External CDN scripts declared by modules (e.g. canvas-confetti).
+       Rendered directly in <head> because Astro 6 beta's injectScript
+       pipeline is bypassed by the NonRunnablePipeline used with the
+       Cloudflare adapter in dev mode. This is the only reliable path. */
+  }
+  {
+    (config._externalScripts || []).map((src: string) => (
+      <script is:inline src={src} />
+    ))
+  }
+</head>
+<!-- SYSTEM LAYER — Components injected by Gold Standard modules -->
+<div id="stnd-os" transition:persist="stnd-os">
+  <!-- Static system components: Toast, Confetti (Astro SSR, zero JS overhead) -->
+  <Hook zone="stnd:base" />
+
+  <!-- Hydrated system components: Lab, DropZone, Graft, etc. (Svelte, client-side) -->
+  <Hook zone="stnd:client" hydrated={true} />
+</div>
+
+<!-- MODULE SCRIPTS (bypasses broken injectScript pipeline) -->
+<script>
+  import "virtual:stnd/scripts";
+</script>
+
+<!-- Global inline client script: boot behavior -->
+<script is:inline>
+  // Fire standard ready event on page load.
+  document.addEventListener("astro:page-load", () => {
+    try {
+      window.dispatchEvent(new CustomEvent("standard:ready"));
+    } catch (e) {
+      // ignore
+    }
+  });
+</script>

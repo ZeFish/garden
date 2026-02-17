@@ -36,7 +36,7 @@ await press.parse();
 ## What it does
 
 1. **Pre-processing** — `::syntax` patterns, Obsidian comment stripping
-2. **Folio folios** — Custom `::patterns` from your `index.folio.js` (passed explicitly)
+2. **Module plugins** — Custom `::patterns` from your `index.module.js` (passed explicitly)
 3. **Markdown rendering** — CommonMark via `markdown-it` with callouts, footnotes, heading anchors, and Prism syntax highlighting
 4. **Post-processing** — Smart quotes, em dashes, ellipses, fractions, orphan prevention, locale-aware spacing
 5. **Sanitization** — DOMPurify (opt-in, off by default)
@@ -49,7 +49,7 @@ const press = new Press(content, {
   sanitize: false,          // DOMPurify sanitization (default: false)
   renderHtmlAsRaw: false,   // Render ```html blocks as raw HTML
   frontmatter: entry.data,  // Pre-parsed frontmatter (skip re-parsing)
-  folios: [],              // Folio press folios from index.folio.js
+  plugins: [],              // Module press plugins from index.module.js
   checkSyntax: true,        // Warn about unprocessed ::patterns
   html: true,               // Allow HTML in markdown
   breaks: true,             // Convert \n to <br>
@@ -66,8 +66,8 @@ const press = new Press(content, options);
 await press.parse();
 
 press.html          // Rendered HTML (headings include id attributes)
-press.css           // Injected CSS from folios
-press.head          // Injected <head> content from folios
+press.css           // Injected CSS from plugins
+press.head          // Injected <head> content from plugins
 press.frontmatter   // Parsed (or pre-provided) frontmatter
 press.title         // Extracted title
 press.readingTime   // "3 mins"
@@ -200,14 +200,26 @@ Raw file (DOCX, PDF, etc.)
 
 ## Changelog
 
+### 0.7.0
+
+- **Breaking**: Renamed `folios` option → `plugins` (aligns with module architecture rename)
+- **Breaking**: Renamed all internal typography "folio" terminology → "plugin"
+- Renamed `initializeTypographyFolios` → `initializeTypographyPlugins`
+- Renamed `registerTypographyFolio` → `registerTypographyPlugin`
+- Renamed `getMarkdownItFolios` → `getMarkdownItPlugins`
+- Renamed `getAllTypographyFolios` → `getAllTypographyPlugins`
+- Renamed `clearTypographyFolios` → `clearTypographyPlugins`
+- Renamed `markdownFolio` export → `markdownPlugin` (in tags.js, wikilinks.js)
+- Updated all references from `index.folio.js` → `index.module.js`
+
 ### 0.6.0
 
 - **Breaking**: Removed `document-converter.js` → moved to `@stnd/ingest`
-- **Breaking**: Removed `rehype-markdown/` folios (use markdown-it pipeline instead)
+- **Breaking**: Removed `rehype-markdown/` plugins (use markdown-it pipeline instead)
 - **Breaking**: Sanitization now **opt-in** (`sanitize: false` by default)
 - Added `frontmatter` option to skip re-parsing
 - Added `locale` option (replaces `lang`)
-- Lazy-initialize typography folios (no side effects on import)
+- Lazy-initialize typography plugins (no side effects on import)
 - Removed dead dependencies: `cheerio`, `mammoth`, `pdfjs-dist`, `html-to-md`
 - Removed `@stnd/utils` dependency
 - Added `<video>`, `<section>`, `<aside>`, `<nav>`, `style` to sanitization allowlist

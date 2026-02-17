@@ -7,7 +7,7 @@
       opacity='0.05' makes it subtle.
    */
   --effect-noise: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='5' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0.33 0.33 0.33 0 0 0.33 0.33 0.33 0 0 0.33 0.33 0.33 0 0 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='1'/%3E%3C/svg%3E");
-  --effect-grain: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='2' numOctaves='1' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0.33 0.33 0.33 0 0 0.33 0.33 0.33 0 0 0.33 0.33 0.33 0 0 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.02'/%3E%3C/svg%3E");
+  --effect-grain: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.4' numOctaves='1' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0.33 0.33 0.33 0 0 0.33 0.33 0.33 0 0 0.33 0.33 0.33 0 0 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.1'/%3E%3C/svg%3E");
   --effect-blend-mode: multiply;
   --effect-opacity: 0.1;
 }
@@ -25,24 +25,15 @@ html::after {
   position: fixed;
   inset: 0;
   z-index: 9999; /* Top layer */
-  background-image: var(--effect-noise);
-  opacity: var(--effect-opacity);
+  background-image: var(--effect-grain);
+  opacity: 1;
   mix-blend-mode: var(--effect-blend-mode);
   pointer-events: none;
+  background-size: 200px 200px;
 }
 
 .prose * {
   /* filter: contrast(10%);*/
   /* Blurs the edges slightly, then high contrast makes them crisp but organic */
-  text-shadow: 0 0 1.5px oklch(from currentColor l c h / 0.25);
-}
-
-body,
-.card,
-.std-launcher-overlay,
-.std-launcher-body {
-  /* This overlays the noise on top of your background color */
-  background-image: var(--effect-grain);
-  /* This ensures it doesn't look like a pattern, just texture */
-  /* background-attachment: fixed; */
+  text-shadow: 0 0 1px oklch(from currentColor l c h / 0.15);
 }

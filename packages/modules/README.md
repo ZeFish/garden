@@ -16,6 +16,13 @@ id: string                // unique folio id (e.g., "my-feature")
 name: string              // human-friendly label
 description?: string      // human-friendly description
 
+// Conditional Loading
+status?: "disabled"       // skip this folio entirely
+environment?: string | string[]
+  // Restrict to specific Astro commands: "dev", "build", "preview"
+  // Accepts a single string or an array (e.g., ["dev", "preview"])
+  // Omit to load in all environments (default)
+
 // Unified Hooks (Logic & Interface)
 // ---------------------------------------------------------------------------
 // Standard automatically routes hooks based on their file extension:
@@ -252,6 +259,28 @@ mv folio/_export/ folio/export/    # Re-enabled
 ```
 
 The loader skips any folders starting with `_`.
+
+## Environment-Gated Folios
+
+Restrict a folio to specific Astro commands (`dev`, `build`, or `preview`) using the `environment` field. The folio is skipped entirely when the current command doesn't match.
+
+```javascript
+// Only loaded during `astro dev`
+export default {
+  id: "dev-tools",
+  name: "Dev Tools",
+  environment: "dev",
+};
+
+// Loaded during `astro dev` and `astro preview`, but not `astro build`
+export default {
+  id: "staging-tools",
+  name: "Staging Tools",
+  environment: ["dev", "preview"],
+};
+```
+
+Omit the field to load in all environments (the default). When a folio is skipped, its routes, styles, scripts, middleware, and hooks are completely absent from the build — as if the folio didn't exist.
 
 ## Shipped Modules
 

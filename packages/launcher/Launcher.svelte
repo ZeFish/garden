@@ -21,6 +21,7 @@
   } from "./launcher";
 
   import { onMount, tick } from "svelte";
+  import { get } from "svelte/store";
   import { blurFade, scaleBlurFade } from "./transitions.js";
   import { inject } from "@stnd/utils/store";
   import Log from "@stnd/log";
@@ -42,6 +43,7 @@
   let isSearching = $state(false);
   let activeIndex = $state(0);
   let inputEl = $state();
+  let launcherEl = $state();
   let debounceTimer;
   let currentUser = $state(null);
   let dynamicSize = $state(null);
@@ -209,6 +211,15 @@
 
     document.addEventListener("astro:before-swap", closeOnNavigationHandler);
 
+    // Close on outside mousedown — handles iframes that swallow click events
+    const handleOutsideMousedown = (e) => {
+      if (!get(palette).open) return;
+      if (launcherEl && !launcherEl.contains(e.target)) {
+        launcherClose();
+      }
+    };
+    document.addEventListener("mousedown", handleOutsideMousedown);
+
     return () => {
       window.removeEventListener("keydown", handleInternalKey);
       window.removeEventListener("keydown", handleGlobalKey);
@@ -219,6 +230,7 @@
         executeLauncherHandler,
       );
       document.removeEventListener("click", dataAttributeHandler);
+      document.removeEventListener("mousedown", handleOutsideMousedown);
       document.removeEventListener(
         "astro:before-swap",
         closeOnNavigationHandler,
@@ -347,12 +359,15 @@
 
     <!-- Main Window -->
     <div
+      bind:this={launcherEl}
       class="std-launcher {coreWindowSize.width}"
+      role="presentation"
       transition:scaleBlurFade={{
         duration: 200,
         maxBlur: 8,
         start: 0.95,
       }}
+      onclick={(e) => e.stopPropagation()}
     >
       <!-- Header -->
       <header class="std-launcher-header">
@@ -475,6 +490,7 @@
     z-index: 5000;
     padding-top: var(--launcher-top, 15vh);
     font-family: var(--font-interface, sans-serif);
+    background-image: var(--effect-grain);
   }
 
   .std-launcher-backdrop {
@@ -511,9 +527,10 @@
     background: var(--surface-mid);
     border-radius: var(--radius);
     border: 0;
-    box-shadow: var(--shadow-raised), var(--shadow-glow);
+    box-shadow: var(--shadow-raised), var(--shadow-xl);
     transition: all var(--duration-slow) var(--ease-stnd);
     overflow: hidden;
+    background-image: var(--effect-grain);
     * {
       text-shadow: none !important;
     }
@@ -525,8 +542,10 @@
     align-items: center;
     padding: var(--space-d2) max(var(--space-d4), var(--radius));
     box-shadow: var(--shadow);
-    background: var(--surface-mid);
+    background-color: var(--surface-mid);
+    background-image: var(--effect-grain);
     text-shadow: none !important;
+
   }
 
   .std-launcher-input {
@@ -552,6 +571,8 @@
     overflow-y: auto;
     padding: var(--trim);
     transition: all var(--transition);
+    box-shadow: var(--shadow-inset);
+
   }
 
   .std-launcher-body.tall {
@@ -642,7 +663,8 @@
     padding: var(--space-d2) max(var(--space-d4), var(--radius));
     font-size: var(--size-xs);
     color: var(--color-muted);
-    background: var(--surface-mid);
+    background-color: var(--surface-mid);
+    background-image: var(--effect-grain);
     box-shadow: var(--shadow-raised);
   }
 

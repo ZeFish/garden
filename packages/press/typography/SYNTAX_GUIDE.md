@@ -353,10 +353,10 @@ Same applies to `::feature` and `::feature-block`.
 
 ## Technical Details
 
-**Location:** `apps/web/src/lib/press/folios/typography/syntax.js`  
+**Location:** `packages/press/typography/syntax.js`  
 **Stage:** `pre` (runs before markdown parsing)  
 **Priority:** `10` (runs very early)  
-**Integration:** Registered in typography folio system
+**Integration:** Registered in typography plugin system
 
 The processor uses regex-based pattern matching with three handlers:
 - `processSmartParagraph()` — Matches `^::name$\n+paragraph`

@@ -12,6 +12,65 @@ import crypto from "node:crypto";
 
 const log = Log({ scope: "Notion" });
 
+// --- Notion block → extended markdown helpers ---
+
+/**
+ * Extract a YouTube video ID from common URL formats.
+ * Returns `null` when the URL is not a recognised YouTube link.
+ */
+function extractYouTubeId(url: string): string | null {
+  try {
+    const u = new URL(url);
+    // https://www.youtube.com/watch?v=ID
+    if (
+      (u.hostname === "www.youtube.com" || u.hostname === "youtube.com") &&
+      u.searchParams.has("v")
+    )
+      return u.searchParams.get("v");
+    // https://youtu.be/ID
+    if (u.hostname === "youtu.be")
+      return u.pathname.slice(1).split("/")[0] || null;
+    // https://www.youtube.com/embed/ID
+    if (
+      (u.hostname === "www.youtube.com" || u.hostname === "youtube.com") &&
+      u.pathname.startsWith("/embed/")
+    )
+      return u.pathname.split("/")[2] || null;
+  } catch {}
+  return null;
+}
+
+/**
+ * Extract a Vimeo video ID from common URL formats.
+ */
+function extractVimeoId(url: string): string | null {
+  try {
+    const u = new URL(url);
+    if (u.hostname === "vimeo.com" || u.hostname === "www.vimeo.com") {
+      const segments = u.pathname.split("/").filter(Boolean);
+      // vimeo.com/12345 or vimeo.com/channels/xxx/12345
+      const last = segments[segments.length - 1];
+      if (last && /^\d+$/.test(last)) return last;
+    }
+    if (u.hostname === "player.vimeo.com" && u.pathname.startsWith("/video/"))
+      return u.pathname.split("/")[2] || null;
+  } catch {}
+  return null;
+}
+
+/**
+ * Use the n2m instance to convert the children of a given block into a
+ * single markdown string.  Returns the trimmed `parent` output.
+ */
+async function renderChildrenMd(
+  n2m: import("notion-to-md").NotionToMarkdown,
+  blockId: string,
+): Promise<string> {
+  const childBlocks = await n2m.pageToMarkdown(blockId);
+  const childStr = n2m.toMarkdownString(childBlocks);
+  return (childStr.parent || "").trimEnd();
+}
+
 // --- Helpers ---
 
 // Format UUID with dashes if missing
@@ -561,10 +620,12 @@ export function notionLoader(options: NotionLoaderOptions): Loader {
 
       // ---------------------------------------------------------------
       // 1. TTL Gate — skip entirely if synced recently
-      //    Note: Astro may clear the store between runs, so we rely on
-      //    lastSync alone (not storeHasData) to decide whether to skip.
+      //    Astro persists the content store to disk (.astro/data-store.json)
+      //    and restores it on reload, so we trust lastSync alone.
+      //    storeHasData may be false if Astro hasn't hydrated yet, but the
+      //    data is still on disk and will be available for rendering.
       // ---------------------------------------------------------------
-      if (lastSync && !forceSync && cacheTtl > 0 && storeHasData) {
+      if (lastSync && !forceSync && cacheTtl > 0) {
         const elapsed = Date.now() - new Date(lastSync).getTime();
         if (elapsed < cacheTtl) {
           const ago = Math.round(elapsed / 1000);
@@ -577,6 +638,9 @@ export function notionLoader(options: NotionLoaderOptions): Loader {
 
       // ---------------------------------------------------------------
       // 2. Determine sync mode — incremental vs full
+      //    Use incremental when we have both a lastSync timestamp AND
+      //    existing store data. If the store is empty (e.g. .astro/ was
+      //    wiped), fall back to full sync so all pages are re-populated.
       // ---------------------------------------------------------------
       const isIncremental = !!(lastSync && !forceSync && storeHasData);
 
@@ -627,6 +691,187 @@ export function notionLoader(options: NotionLoaderOptions): Loader {
 
       const notion = new Client({ auth: token });
       const n2m = new NotionToMarkdown({ notionClient: notion });
+
+      // Render Notion callout blocks as Obsidian-style callouts (> [!type])
+      n2m.setCustomTransformer("callout", async (block: any) => {
+        const { callout } = block;
+        const icon = callout.icon?.emoji || "";
+        const type = callout.color || "default";
+        const title = normalizeRichText(callout.rich_text);
+
+        // Process nested children inside the callout
+        let childContent = "";
+        if (block.has_children) {
+          const childBlocks = await n2m.pageToMarkdown(block.id);
+          const childStr = n2m.toMarkdownString(childBlocks);
+          childContent = (childStr.parent || "")
+            .trimEnd()
+            .split("\n")
+            .map((line: string) => `> ${line}`)
+            .join("\n");
+        }
+
+        const header = icon
+          ? `> [!${type}] ${icon} ${title}`.trimEnd()
+          : `> [!${type}] ${title}`.trimEnd();
+
+        if (childContent) {
+          return `${header}\n${childContent}`;
+        }
+        if (title) {
+          return header;
+        }
+        return `> [!${type}]`;
+      });
+
+      // ─── Columns → ::columns N ... --- ... ::end ──────────────
+      // Notion column_list contains column children. Each column holds
+      // content blocks. We fetch them, render each to markdown, and
+      // join with `---` separators for the Press ::columns pattern.
+      n2m.setCustomTransformer("column_list", async (block: any) => {
+        const columnsRes = await notion.blocks.children.list({
+          block_id: block.id,
+        });
+        const columns = (columnsRes.results || []).filter(
+          (b: any) => b.type === "column",
+        );
+        if (columns.length === 0) return "";
+
+        const parts: string[] = [];
+        for (const col of columns) {
+          const md = await renderChildrenMd(n2m, col.id);
+          parts.push(md || "");
+        }
+
+        // Single column — no need for the ::columns wrapper
+        if (parts.length === 1) return parts[0];
+
+        return `::grid ${parts.length}\n${parts.join("\n---\n")}\n::end`;
+      });
+
+      // Column blocks are fully handled inside column_list above
+      n2m.setCustomTransformer("column", async () => "");
+
+      // ─── Toggle → HTML details element (collapsible block) ──────
+      // Renders Notion toggles as native HTML <details> elements.
+      // This provides proper browser-native collapsible behavior.
+      n2m.setCustomTransformer("toggle", async (block: any) => {
+        const title = normalizeRichText(block.toggle.rich_text);
+        let childContent = "";
+
+        if (block.has_children) {
+          childContent = await renderChildrenMd(n2m, block.id);
+        }
+
+        // Use HTML details element - Press will preserve this through markdown parsing
+        // because it's valid HTML and markdown-it is configured with html: true
+        const detailsHtml = `<details class="toggle-block">
+<summary>${title}</summary>
+
+${childContent}
+
+</details>`;
+
+        log.debug(`Toggle block rendered: title="${title}", hasChildren=${block.has_children}, contentLength=${childContent.length}`);
+        return detailsHtml;
+      });
+
+      // ─── Video → responsive iframe (YouTube/Vimeo) or <video> ─
+      n2m.setCustomTransformer("video", async (block: any) => {
+        const v = block.video;
+        const url = v.type === "external" ? v.external?.url : v.file?.url;
+        if (!url) return "";
+        const caption = normalizeRichText(v.caption || []);
+
+        const ytId = extractYouTubeId(url);
+        if (ytId) {
+          return `<div class="video-container"><iframe src="https://www.youtube-nocookie.com/embed/${ytId}" title="${caption || "YouTube video"}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe></div>${caption ? `\n\n*${caption}*` : ""}`;
+        }
+
+        const vimeoId = extractVimeoId(url);
+        if (vimeoId) {
+          return `<div class="video-container"><iframe src="https://player.vimeo.com/video/${vimeoId}?dnt=1" title="${caption || "Vimeo video"}" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>${caption ? `\n\n*${caption}*` : ""}`;
+        }
+
+        // Generic / self-hosted video
+        return `<video controls preload="metadata" src="${url}">${caption || ""}</video>${caption ? `\n\n*${caption}*` : ""}`;
+      });
+
+      // ─── Bookmark → styled link card ──────────────────────────
+      n2m.setCustomTransformer("bookmark", async (block: any) => {
+        const url = block.bookmark?.url || "";
+        if (!url) return "";
+        const caption = normalizeRichText(block.bookmark?.caption || []);
+        const label = caption || url;
+        let hostname = "";
+        try {
+          hostname = new URL(url).hostname;
+        } catch {}
+        return `<a class="bookmark" href="${url}" target="_blank" rel="noopener noreferrer"><span class="bookmark-title">${label}</span><span class="bookmark-url">${hostname}</span></a>`;
+      });
+
+      // ─── Embed → iframe ───────────────────────────────────────
+      n2m.setCustomTransformer("embed", async (block: any) => {
+        const url = block.embed?.url || "";
+        if (!url) return "";
+        const caption = normalizeRichText(block.embed?.caption || []);
+
+        // Check if it's a video embed (YouTube/Vimeo via embed block)
+        const ytId = extractYouTubeId(url);
+        if (ytId) {
+          return `<div class="video-container"><iframe src="https://www.youtube-nocookie.com/embed/${ytId}" title="${caption || "YouTube video"}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe></div>${caption ? `\n\n*${caption}*` : ""}`;
+        }
+        const vimeoId = extractVimeoId(url);
+        if (vimeoId) {
+          return `<div class="video-container"><iframe src="https://player.vimeo.com/video/${vimeoId}?dnt=1" title="${caption || "Vimeo video"}" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>${caption ? `\n\n*${caption}*` : ""}`;
+        }
+
+        // Generic embed
+        return `<iframe src="${url}" title="${caption || "Embedded content"}" frameborder="0" loading="lazy" class="notion-embed"></iframe>${caption ? `\n\n*${caption}*` : ""}`;
+      });
+
+      // ─── File / PDF → download link with icon ─────────────────
+      n2m.setCustomTransformer("file", async (block: any) => {
+        const f = block.file;
+        const url = f.type === "external" ? f.external?.url : f.file?.url;
+        if (!url) return "";
+        const caption = normalizeRichText(f.caption || []);
+        const filename =
+          caption ||
+          decodeURIComponent(url.split("/").pop()?.split("?")[0] || "file");
+        return `<a class="file-download" href="${url}" target="_blank" rel="noopener noreferrer">📎 ${filename}</a>`;
+      });
+
+      n2m.setCustomTransformer("pdf", async (block: any) => {
+        const p = block.pdf;
+        const url = p.type === "external" ? p.external?.url : p.file?.url;
+        if (!url) return "";
+        const caption = normalizeRichText(p.caption || []);
+        const filename =
+          caption ||
+          decodeURIComponent(
+            url.split("/").pop()?.split("?")[0] || "document.pdf",
+          );
+        return `<a class="file-download" href="${url}" target="_blank" rel="noopener noreferrer">📄 ${filename}</a>`;
+      });
+
+      // ─── Audio → <audio> element ──────────────────────────────
+      n2m.setCustomTransformer("audio", async (block: any) => {
+        const a = block.audio;
+        const url = a.type === "external" ? a.external?.url : a.file?.url;
+        if (!url) return "";
+        const caption = normalizeRichText(a.caption || []);
+        return `<figure class="audio-player"><audio controls preload="metadata" src="${url}"></audio>${caption ? `<figcaption>${caption}</figcaption>` : ""}</figure>`;
+      });
+
+      // ─── To-do → HTML checkboxes ──────────────────────────────
+      n2m.setCustomTransformer("to_do", async (block: any) => {
+        const todo = block.to_do;
+        const text = normalizeRichText(todo.rich_text);
+        const checked = todo.checked;
+        const attr = checked ? " checked" : "";
+        return `<div class="task-item"><input type="checkbox" disabled${attr}> ${text}</div>`;
+      });
 
       let updated = 0;
       let skipped = 0;

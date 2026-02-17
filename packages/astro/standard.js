@@ -59,6 +59,7 @@ export default function standard(options = {}) {
     name: "@stnd/astro",
     hooks: {
       "astro:config:setup": async ({
+        command,
         config,
         updateConfig,
         injectScript,
@@ -157,6 +158,7 @@ export default function standard(options = {}) {
         const userConfig = { ...restOptions };
 
         const { modules, loadedPaths } = await loadModules({
+          command,
           config,
           finalConfig,
           injectRoute,

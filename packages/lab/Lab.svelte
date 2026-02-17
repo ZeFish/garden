@@ -17,7 +17,7 @@
 
   // Sidebar transition parameters (defaults)
   let sidebarDuration = $state(2000); // milliseconds
-  let customEasing = $state(bezier(0.5, 0, 0, 1));
+  let customEasing = $state(bezier(0.22, 1, 0.36, 1));
 
   // =========================================================================
   // MODULE METADATA — dynamic theme & font discovery
@@ -439,29 +439,28 @@
     viewportW = window.innerWidth;
 
     // Attempt to read CSS transition variables so the Svelte fly transition
-    // matches the CSS page margin transition (--transition-slow: 2s ease-stnd-heavy).
-    // We read --transition-slow for duration and --ease-stnd-heavy for easing.
+    // matches the CSS page margin transition (--transition-slow: 2s var(--ease-friction)).
     try {
       const cs = getComputedStyle(document.documentElement);
 
-      // Parse duration from --transition-slow (e.g. "2s cubic-bezier(…)")
+      // Parse duration and easing from --transition-slow (e.g. "2s cubic-bezier(…)")
       const transRaw = (cs.getPropertyValue("--transition-slow") || "").trim();
       if (transRaw) {
+        // Extract duration
         const durMatch = transRaw.match(/([\d.]+)(ms|s)/);
         if (durMatch) {
           sidebarDuration = durMatch[2] === "ms"
             ? parseFloat(durMatch[1])
             : parseFloat(durMatch[1]) * 1000;
         }
-      }
 
-      // Parse easing from --ease-stnd-heavy (the same curve used in --transition-slow)
-      const easeRaw = (cs.getPropertyValue("--ease-stnd-heavy") || "").trim();
-      const m = easeRaw.match(/cubic-bezier\(([^)]+)\)/);
-      if (m && m[1]) {
-        const nums = m[1].split(",").map((n) => parseFloat(n.trim()));
-        if (nums.length === 4 && nums.every((v) => !Number.isNaN(v))) {
-          customEasing = bezier(nums[0], nums[1], nums[2], nums[3]);
+        // Extract easing curve from the same variable
+        const easeMatch = transRaw.match(/cubic-bezier\(([^)]+)\)/);
+        if (easeMatch && easeMatch[1]) {
+          const nums = easeMatch[1].split(",").map((n) => parseFloat(n.trim()));
+          if (nums.length === 4 && nums.every((v) => !Number.isNaN(v))) {
+            customEasing = bezier(nums[0], nums[1], nums[2], nums[3]);
+          }
         }
       }
     } catch (err) {
@@ -907,7 +906,7 @@
 {#if view === "open"}
   <div
     bind:this={sidebarEl}
-    transition:fly={{ x: 320, duration: sidebarDuration, easing: customEasing }}
+    transition:fly={{ x: 320, duration: sidebarDuration, easing: customEasing, opacity: false }}
     class="lab-sidebar no-rhythm mt-0"
     role="dialog"
     tabindex="-1"
@@ -1359,9 +1358,11 @@
   :global(html.lab-open) {
     margin-right: var(--lab-sidebar-w, 320px);
     transition: margin-right var(--transition-slow);
+    opacity: 1;
   }
   :global(html:not(.lab-open)) {
     transition: margin-right var(--transition-slow);
+    opacity: 1;
   }
 
   /* ═══════════ DESIGN CONSTANTS ═══════════ */
@@ -1441,6 +1442,7 @@
     box-shadow: var(--shadow-lg);
     background-color: var(--color-background);
     background: var(--surface-low);
+    opacity: 1;
   }
 
   /* Reset children to Lab font */

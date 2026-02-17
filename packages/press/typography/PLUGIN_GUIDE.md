@@ -1,10 +1,10 @@
-# Creating Custom Typography Folios
+# Creating Custom Typography Plugins
 
-This guide shows you how to create your own typography folios for Standard Garden's Press system.
+This guide shows you how to create your own typography plugins for Standard Garden's Press system.
 
 ## 🎯 Philosophy
 
-A well-made folio is like a well-made hand tool—simple, focused, and does one thing exceptionally well. If you can't explain what your folio does in one sentence, it's trying to do too much.
+A well-made plugin is like a well-made hand tool—simple, focused, and does one thing exceptionally well. If you can't explain what your plugin does in one sentence, it's trying to do too much.
 
 ## 🚀 Quick Start
 
@@ -14,16 +14,16 @@ Want to add a new typography rule? Create a single file. That's it.
 
 **Goal**: Strip HTML-style comments `<!-- ... -->` from markdown before rendering.
 
-**File**: `folios/typography/html-comments.js`
+**File**: `typography/html-comments.js`
 
 ```javascript
 /**
- * Typography Folio: HTML Comments
- * 
+ * Typography Plugin: HTML Comments
+ *
  * Removes HTML-style <!-- comments --> from markdown content.
  * Useful for notes with inline TODO items or private annotations.
- * 
- * @folio typography-html-comments
+ *
+ * @plugin typography-html-comments
  * @stage pre
  */
 
@@ -45,27 +45,27 @@ export const metadata = {
 };
 ```
 
-**Register**: Add to `folios/typography/index.js`
+**Register**: Add to `typography/index.js`
 
 ```javascript
 import * as HtmlComments from './html-comments.js';
 
-export function initializeTypographyFolios() {
+export function initializeTypographyPlugins() {
   // ...
-  registerTypographyFolio('typography-html-comments', HtmlComments);
+  registerTypographyPlugin('typography-html-comments', HtmlComments);
   // ...
 }
 ```
 
-**Done.** Your folio is now active.
+**Done.** Your plugin is now active.
 
-## 📦 Folio Structure
+## 📦 Plugin Structure
 
-Every folio exports three things:
+Every plugin exports three things:
 
 ### 1. `detect(frontmatter, content)` → boolean
 
-Determines if this folio should run for a given note.
+Determines if this plugin should run for a given note.
 
 ```javascript
 // Always run
@@ -96,7 +96,7 @@ The actual transformation function.
  */
 export const transform = (text, context = {}) => {
   const { locale = 'en', rules = {} } = context;
-  
+
   // Your transformation logic here
   return text;
 };
@@ -104,12 +104,12 @@ export const transform = (text, context = {}) => {
 
 ### 3. `metadata` object
 
-Folio metadata and configuration.
+Plugin metadata and configuration.
 
 ```javascript
 export const metadata = {
-  name: 'Folio Name',           // Human-readable name
-  id: 'typography-folio-id',    // Unique identifier (kebab-case)
+  name: 'Plugin Name',           // Human-readable name
+  id: 'typography-plugin-id',    // Unique identifier (kebab-case)
   description: 'What it does',   // One-sentence description
   version: '1.0.0',              // Semantic version
   stage: 'post',                 // 'pre', 'markdown', or 'post'
@@ -120,7 +120,7 @@ export const metadata = {
 
 ## 🌊 Three Stages
 
-Folios run in one of three stages:
+Plugins run in one of three stages:
 
 ### Stage 1: Pre-Processing (`stage: 'pre'`)
 
@@ -131,7 +131,7 @@ Runs on **raw markdown** before parsing.
 - Protecting content from transformation
 - Preprocessing custom syntax
 
-**Example folios:**
+**Example plugins:**
 - `obsidian-comments.js` - Remove `%%...%%`
 - Content protection (URLs, emails, dates)
 
@@ -145,17 +145,17 @@ Runs on **raw markdown** before parsing.
 
 ### Stage 2: Markdown Parsing (`stage: 'markdown'`)
 
-Runs during markdown-it parsing as a **markdown-it folio**.
+Runs during markdown-it parsing as a **markdown-it plugin**.
 
 **Use for:**
 - Custom syntax (wikilinks, tags, etc.)
 - Markdown extensions
 - Token manipulation
 
-**Special**: Must export `markdownFolio` function instead of `transform`:
+**Special**: Must export `markdownPlugin` function instead of `transform`:
 
 ```javascript
-export function markdownFolio(md) {
+export function markdownPlugin(md) {
   md.core.ruler.push('my_rule', function (state) {
     // Manipulate markdown-it tokens
   });
@@ -167,7 +167,7 @@ export const metadata = {
 };
 ```
 
-**Example folios:**
+**Example plugins:**
 - `wikilinks.js` - Transform `[[links]]`
 - `tags.js` - Wrap `#tags` in spans
 
@@ -180,7 +180,7 @@ Runs on **rendered HTML** after markdown parsing.
 - Symbol replacement
 - HTML cleanup
 
-**Example folios:**
+**Example plugins:**
 - `punctuation.js` - `--` → `—`
 - `quotes.js` - `"text"` → `"text"`
 - `fractions.js` - `1/2` → `½`
@@ -195,7 +195,7 @@ Runs on **rendered HTML** after markdown parsing.
 
 ## 🎯 Priority System
 
-Folios execute in priority order (0-100):
+Plugins execute in priority order (0-100):
 
 | Priority | Stage | Purpose |
 |----------|-------|---------|
@@ -217,7 +217,7 @@ Lower priority = runs first.
 
 ## 🌍 Locale Support
 
-Make your folio locale-aware:
+Make your plugin locale-aware:
 
 ```javascript
 export const metadata = {
@@ -231,12 +231,12 @@ Or handle multiple locales in the transform:
 ```javascript
 export const transform = (text, context = {}) => {
   const { locale = 'en' } = context;
-  
+
   if (locale === 'fr') {
     // French-specific transformation
     return text.replace(/\s+:/g, '\u2009:'); // Thin space before colon
   }
-  
+
   // Other locales
   return text;
 };
@@ -286,7 +286,7 @@ export const transform = (text) => {
 export const transform = (html) => {
   // Split on HTML tags, only transform text between tags
   const parts = html.split(/(<[^>]+>)/g);
-  
+
   return parts.map(part => {
     if (part.startsWith('<')) return part; // Skip tags
     return part.replace(/old/g, 'new');    // Transform text
@@ -302,35 +302,36 @@ import { getRulesForLocale } from './config.js';
 export const transform = (text, context = {}) => {
   const { locale = 'en' } = context;
   const rules = getRulesForLocale(locale);
-  
+
   // Use locale-specific characters
   return text.replace(/--/g, rules.emDash);
 };
 ```
 
-## 🧪 Testing Your Folio
+## 🧪 Testing Your Plugin
 
 Create a test file:
 
 ```javascript
-// test-my-folio.mjs
-import { StandardPress } from './src/lib/press/engine.js';
+// test-my-plugin.mjs
+import { Press } from '@stnd/press';
 
-const result = await StandardPress('Input text');
-console.log(result.html);
+const press = new Press('Input text');
+await press.parse();
+console.log(press.html);
 
 // Verify transformation
-if (result.html.includes('expected output')) {
-  console.log('✅ Folio works!');
+if (press.html.includes('expected output')) {
+  console.log('✅ Plugin works!');
 } else {
-  console.log('❌ Folio failed');
-  console.log('Output:', result.html);
+  console.log('❌ Plugin failed');
+  console.log('Output:', press.html);
 }
 ```
 
 Run with:
 ```bash
-node test-my-folio.mjs
+node test-my-plugin.mjs
 ```
 
 ## 📚 Real-World Examples
@@ -388,7 +389,7 @@ export const transform = (html) => {
 ## ⚠️ Best Practices
 
 ### DO:
-- ✅ Keep folios simple (one responsibility)
+- ✅ Keep plugins simple (one responsibility)
 - ✅ Use descriptive IDs (`typography-french-spacing`)
 - ✅ Document the "why" in comments
 - ✅ Test with real content
@@ -400,7 +401,7 @@ export const transform = (html) => {
 ### DON'T:
 - ❌ Transform HTML attributes (use tag-aware parsing)
 - ❌ Hardcode values (use locale rules from config)
-- ❌ Make folios depend on each other
+- ❌ Make plugins depend on each other
 - ❌ Mutate the input (always return new string)
 - ❌ Use global state
 - ❌ Forget to handle HTML entities (`&quot;`, `&lt;`, etc.)
@@ -414,35 +415,35 @@ Enable debug logs:
 DEBUG=Typography npm run dev
 ```
 
-View active folios:
+View active plugins:
 
 ```javascript
-import { getAllTypographyFolios } from './folios/typography/index.js';
-console.log(getAllTypographyFolios());
+import { getAllTypographyPlugins } from '@stnd/press/typography';
+console.log(getAllTypographyPlugins());
 ```
 
-Test individual folio:
+Test individual plugin:
 
 ```javascript
-import * as MyFolio from './folios/typography/my-folio.js';
+import * as MyPlugin from './typography/my-plugin.js';
 
 const input = 'test text';
-const output = MyFolio.transform(input, { locale: 'en' });
+const output = MyPlugin.transform(input, { locale: 'en' });
 console.log('Input:', input);
 console.log('Output:', output);
 ```
 
 ## 🎯 Next Steps
 
-1. **Read existing folios**: See `folios/typography/*.js` for patterns
+1. **Read existing plugins**: See `typography/*.js` for patterns
 2. **Identify a need**: What typography rule is missing?
-3. **Create your folio**: Follow the structure above
+3. **Create your plugin**: Follow the structure above
 4. **Test thoroughly**: Run against real content
 5. **Document**: Explain the "why" in comments
 6. **Share**: Submit a PR if it's generally useful!
 
 ---
 
-Remember: A well-made folio doesn't apologize for its purpose. It simply serves it with quiet dignity.
+Remember: A well-made plugin doesn't apologize for its purpose. It simply serves it with quiet dignity.
 
 **Happy coding, craftsperson.** 🪓

@@ -31,6 +31,7 @@ export default {
     "@stnd/themes/humanist",
     "@stnd/themes/international",
     "@stnd/themes/technical",
+    "@stnd/themes/dev",
     // Experimental variants (now promoted into the main themes folder)
     "@stnd/themes/blueprint",
     "@stnd/themes/claude",

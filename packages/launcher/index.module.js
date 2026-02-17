@@ -26,13 +26,5 @@ export default {
         },
       },
     ],
-
-    // Core actions available in every app
-    "launcher:action": [
-      {
-        action: "./actions/navigation.js",
-        meta: { label: "Core Navigation" },
-      },
-    ],
   },
 };

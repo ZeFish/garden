@@ -1,24 +1,16 @@
 /**
- * Visual Mermaid Spore
+ * Visual Mermaid Module
  *
  * Purpose:
  * - Detect notes that define Mermaid diagrams.
- * - Inject Mermaid library + local initializer via <head> (no core changes).
+ * - Inject Mermaid initializer via module `scripts` pipeline (no core changes).
  * - Leave rendering to client-side (initializer transforms code fences).
  *
- * Detection:
+ * Detection (for Press plugin matching):
  * - Frontmatter: type: diagram OR mermaid: true
  * - Code fences: ```mermaid or ```diagram
  * - Common keywords: graph TD/LR, sequenceDiagram, classDiagram, stateDiagram
  */
-
-const MERMAID_VERSION = "10";
-
-const headMarkup = `
-<link rel="stylesheet" href="/folios/mermaid.css">
-<script defer src="https://cdn.jsdelivr.net/npm/mermaid@${MERMAID_VERSION}/dist/mermaid.min.js"></script>
-<script defer src="/folios/mermaid-init.js"></script>
-`;
 
 function containsMermaid(frontmatter = {}, content = "") {
   if (
@@ -50,13 +42,21 @@ export default {
   id: "press-mermaid",
   name: "Press Mermaid",
   description: "Diagram and flowchart rendering with Mermaid.js",
-  head: [{ inline: headMarkup }],
+
+  // Self-contained client script that:
+  // 1. Detects `pre code.language-mermaid` blocks on the page
+  // 2. Dynamically imports Mermaid from CDN only when diagrams exist
+  // 3. Renders diagrams and replaces code blocks with SVGs
+  // 4. Re-runs on Astro view-transition page swaps
+  scripts: ["./mermaid-init.js"],
+
   press: {
     match: ({ frontmatter, content }) => containsMermaid(frontmatter, content),
     render: (html) => html, // pass-through; mermaid-init handles client rendering
   },
+
   metadata: {
-    version: "2.0.0",
+    version: "3.0.0",
     tags: ["diagram", "mermaid", "flowchart", "visualization"],
   },
 };

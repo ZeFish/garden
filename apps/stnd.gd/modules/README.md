@@ -166,6 +166,27 @@ mv _export/ export/
 
 The loader automatically skips any folders that start with `_`.
 
+## 🔀 Environment-Gated Modules
+
+Restrict a module to specific Astro commands (`dev`, `build`, or `preview`) using the `environment` field in the manifest. The module is skipped entirely when the current command doesn't match.
+
+```javascript
+export default {
+  id: "dev-tools",
+  name: "Dev Tools",
+  environment: "dev",           // Only during `astro dev`
+  // ...
+};
+```
+
+Accepts a string or an array of strings:
+
+```javascript
+environment: ["dev", "preview"] // Dev and preview, but not production build
+```
+
+Omit the field to load in all environments (the default).
+
 ## 📂 Current Modules
 
 | Module | Purpose |
@@ -184,8 +205,8 @@ The loader automatically skips any folders that start with `_`.
 | **graft** | Graft toolbar (text selection actions) |
 | **manual** | Manual/documentation routes |
 | **moderator** | Moderation dashboard |
-| **press-math** | Math rendering (KaTeX) |
-| **press-mermaid** | Diagram rendering (Mermaid) |
+| **press-math** | Math rendering (KaTeX) — moved to `@stnd/modules` |
+| **press-mermaid** | Diagram rendering (Mermaid) — moved to `@stnd/modules` |
 | **press-p5** | Creative coding (p5.js) |
 | **raw** | Raw markdown endpoint |
 | **static** | Static page rendering |

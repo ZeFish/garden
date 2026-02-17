@@ -89,6 +89,7 @@
         class="w-full h-full border-none"
         onload={() => (loading = false)}
         sandbox="allow-same-origin allow-scripts allow-forms allow-popups"
+        style="pointer-events: none;"
       ></iframe>
     {:else}
       <div class="placeholder flex-center h-full muted">
@@ -182,4 +183,4 @@
   .icon-large {
     font-size: var(--size-2xl);
   }
-</style>
+ </style>

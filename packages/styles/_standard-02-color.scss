@@ -118,6 +118,21 @@
     from var(--color-light-foreground) clamp(0.65, l, 0.7) max(0.12, c)
       calc(h + 300)
   );
+  /* Purple — foreground hue + 270° */
+  --color-light-purple: oklch(
+    from var(--color-light-foreground) clamp(0.65, l, 0.7) max(0.12, c)
+      calc(h + 270)
+  );
+  /* Pink — foreground hue + 350° */
+  --color-light-pink: oklch(
+    from var(--color-light-foreground) clamp(0.65, l, 0.7) max(0.12, c)
+      calc(h + 350)
+  );
+  /* Brown — foreground hue - 15° */
+  --color-light-brown: oklch(
+    from var(--color-light-foreground) clamp(0.65, l, 0.7) max(0.12, c)
+      calc(h - 15)
+  );
 
   /* Link color defaults to blue */
   --color-light-link: var(--color-light-blue);
@@ -181,6 +196,21 @@
     from var(--color-dark-foreground) clamp(0.55, l, 0.7) max(0.1, c)
       calc(h + 300)
   );
+  /* Purple — dark foreground hue + 270° */
+  --color-dark-purple: oklch(
+    from var(--color-dark-foreground) clamp(0.55, l, 0.7) max(0.1, c)
+      calc(h + 270)
+  );
+  /* Pink — dark foreground hue + 350° */
+  --color-dark-pink: oklch(
+    from var(--color-dark-foreground) clamp(0.55, l, 0.7) max(0.1, c)
+      calc(h + 350)
+  );
+  /* Brown — dark foreground hue - 15° */
+  --color-dark-brown: oklch(
+    from var(--color-dark-foreground) clamp(0.55, l, 0.7) max(0.1, c)
+      calc(h - 15)
+  );
 
   /* Link color defaults to blue */
   --color-dark-link: var(--color-dark-blue);
@@ -214,6 +244,9 @@
   --color-cyan: var(--color-light-cyan);
   --color-blue: var(--color-light-blue);
   --color-magenta: var(--color-light-magenta);
+  --color-purple: var(--color-light-purple);
+  --color-pink: var(--color-light-pink);
+  --color-brown: var(--color-light-brown);
 
   /* Semantic status aliases */
   --color-success: var(--color-green);
@@ -381,13 +414,6 @@
           calc(c * 0.5) /* reduce saturation by half */ calc(h - 15)
           /* slight cool shift (more realistic) */ / 0.1 /* 25% opacity */
       )
-    );
-
-    /* Shadow color: darkened background with slight cool shift */
-    --color-shadow: oklch(
-      from var(--color-dark) calc(l * 0.25) /* 25% of background lightness */
-        calc(c * 0.5) /* reduce saturation by half */ calc(h - 15)
-        /* slight cool shift (more realistic) */ / 0.25 /* 25% opacity */
     );
 
     /* Inner highlight for raised effect (shadcn-style) */

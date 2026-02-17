@@ -1,0 +1,26 @@
+/*!
+ * Theme: Newspaper
+ * - Miller / editorial aesthetic
+ * - High-contrast headlines, neutral paper background, restrained ink tones.
+ *
+ * This file imports the shared SASS variables so compile-time tokens (eg.
+ * $rhythm-elements, $rhythm-block-elements) are available for selector
+ * interpolation and theme debug helpers.
+ */
+
+[data-theme="dev"] {
+  /* Core palette */
+  --color-light-background: #fff; /* newsprint hint */
+  --color-light-foreground: #000; /* deep ink */
+  --color-light-accent: #1f4f82; /* headline blue */
+  --optical-ratio: 1.414;
+
+  /* Fonts */
+  --font-serif: "Merriweather", Georgia, "Times New Roman", serif;
+  --font-sans:
+    "Inter Variable", system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial;
+  --font-monospace:
+    "Berkeley Mono", "MonoLisa", ui-monospace, SFMono-Regular, Menlo, Monaco,
+    "Roboto Mono", monospace;
+}

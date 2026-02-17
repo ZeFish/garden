@@ -39,6 +39,7 @@ export function discoverModuleFiles(appRoot, patterns) {
 }
 
 export async function loadModules({
+  command,
   config,
   finalConfig,
   injectRoute,
@@ -236,6 +237,16 @@ export async function loadModules({
     const moduleDir = path.dirname(filePath);
 
     if (def.status === "disabled") continue;
+
+    // Environment-gated modules: skip if command doesn't match.
+    // Supports string ("dev") or array (["dev", "preview"]).
+    if (def.environment) {
+      const envs = Array.isArray(def.environment) ? def.environment : [def.environment];
+      if (!envs.includes(command)) {
+        log.debug(`[${def.name}] skipped (environment: ${def.environment}, command: ${command})`);
+        continue;
+      }
+    }
 
     log.success(`[${def.name}]`);
 

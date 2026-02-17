@@ -1,5 +1,5 @@
 /**
- * Typography Folio: Wikilinks
+ * Typography Plugin: Wikilinks
  *
  * Handles [[wikilinks]] in markdown, resolving them against valid links
  * found in the garden.
@@ -11,7 +11,7 @@
 
 import { slugify } from "../../utils/utils.js";
 
-export function markdownFolio(md) {
+export function markdownPlugin(md) {
   const wikiRegex = /\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g;
 
   function processWikiLinks(state) {

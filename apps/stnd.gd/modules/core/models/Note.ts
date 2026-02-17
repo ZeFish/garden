@@ -608,7 +608,7 @@ export class Note extends StandardModel<NoteData, Root> {
     const press = new Press(content, {
       locale: options.locale || "en",
       sanitize: true, // User-generated content — must sanitize
-      folios: modules,
+      plugins: modules,
     });
 
     // Render HTML (Action)
