@@ -10,22 +10,16 @@
   --color-light-accent: #7a5a2e;
   --color-header: color-mix(in srgb, var(--color-foreground) 100%, #000 15%);
 
-  --color-dark-accent: color-mix(
-    in srgb,
-    var(--color-dark-foreground) 25%,
-    #b08a4b
-  );
+  --color-dark-accent: color-mix(in srgb,
+      var(--color-dark-foreground) 25%,
+      #b08a4b);
 
-  --color-surface: color-mix(
-    in srgb,
-    var(--color-foreground) 2%,
-    var(--color-background)
-  );
-  --color-border: color-mix(
-    in srgb,
-    var(--color-foreground) 7%,
-    var(--color-background)
-  );
+  --color-surface: color-mix(in srgb,
+      var(--color-foreground) 2%,
+      var(--color-background));
+  --color-border: color-mix(in srgb,
+      var(--color-foreground) 7%,
+      var(--color-background));
   --color-muted: color-mix(in srgb, var(--color-foreground) 60%, transparent);
 
   --optical-ratio: var(--ratio-silver);
@@ -33,13 +27,13 @@
   --gap-body: var(--space-3);
 
   /* Mobile */
-  --font-size-mobile: 1.2em;
+  --font-size-mobile: 1.2rem;
   --mobile-optical-ratio: 1.414;
   --mobile-line-height: 1.8;
   /* Space between standard block like paragraph */
   --gap-mobile-block: 1rlh;
 
-  --font-size: 1em;
+  --font-size: 1rem;
   --font-text: "Source Serif 4", "EB Garamond", "newsreader";
   --font-interface: "Fern";
   --font-header: "Fern", "Futura Now Var", "Sohne", "Fern";
@@ -62,11 +56,9 @@
 
   --color-accent: var(--color-red);
   --color-italic: var(--color-foreground);
-  --color-bold: color-mix(
-    in srgb,
-    var(--color-foreground) 85%,
-    var(--color-background)
-  );
+  --color-bold: color-mix(in srgb,
+      var(--color-foreground) 85%,
+      var(--color-background));
 
   /*--font-weight-bold: 300;*/
 
@@ -119,15 +111,15 @@
     text-box-edge: cap ex;
   }
 
-  p:not(:has(img)) + p {
+  p:not(:has(img))+p {
     text-indent: var(--space);
   }
 
-  p + p {
+  p+p {
     margin-block-start: var(--space-d2);
   }
 
-  :is(h2, h3) + p::first-letter {
+  :is(h2, h3)+p::first-letter {
     --drop-cap-size: 3.25;
     float: inline-start;
     line-height: 1;
@@ -152,7 +144,7 @@
     display: block;
   }
 
-  .prose > * {
+  .prose>* {
     max-width: var(--line-width);
     margin-inline: 0;
   }
@@ -222,7 +214,7 @@
     padding-block: var(--leading);
   }
 
-  .prose > h1:first-child {
+  .prose>h1:first-child {
     text-align: left;
     grid-column: feature;
     margin-block-end: var(--space-6);

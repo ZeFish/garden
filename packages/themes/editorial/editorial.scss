@@ -2,12 +2,16 @@
 :root[data-theme="editorial"],
 [data-theme="editorial"] {
   --color-light-foreground: #292827;
-  --color-light-background: #f7f6f4; /* newsprint hint */
-  --color-light-accent: #1f4f82; /* headline blue */
-  --shadow: none; /* flat, ink on paper */
+  --color-light-background: #f7f6f4;
+  /* newsprint hint */
+  --color-light-accent: #1f4f82;
+  /* headline blue */
+  --shadow: none;
+  /* flat, ink on paper */
   --optical-ratio: 1.414;
 
-  --color-dark-background: #292827; /* news-on-dark */
+  --color-dark-background: #292827;
+  /* news-on-dark */
   --color-dark-foreground: #f7f6f4;
   --color-dark-accent: #8fb4ff;
 
@@ -17,7 +21,7 @@
   --font-header-letter-spacing: "0";
   --font-display: "miller-display";
   --font-banner: "miller-banner";
-  --font-size: 1.1em;
+  --font-size: 1.1rem;
   --line-height: 1.5;
   --line-width: 27rlh;
 
@@ -25,11 +29,9 @@
   --mobile-line-height: 1.2;
   --gap-nl: var(--leading);
 
-  --color-muted: color-mix(
-    in srgb,
-    var(--color-foreground) 75%,
-    var(--color-background)
-  );
+  --color-muted: color-mix(in srgb,
+      var(--color-foreground) 75%,
+      var(--color-background));
 
   main {
     margin-block-start: var(--space-8) !important;
@@ -37,7 +39,8 @@
 
   p {
     text-align: justify;
-    text-align-last: left; /* Don't justify the last line */
+    text-align-last: left;
+    /* Don't justify the last line */
     /* Enable hyphenation */
     text-justify: inter-word;
     hyphens: auto;
@@ -50,7 +53,7 @@
     overflow-wrap: anywhere;
   }
 
-  p:not(:has(img)) + p {
+  p:not(:has(img))+p {
     text-indent: 0;
   }
 
@@ -58,6 +61,7 @@
     grid-column: feature;
     border-bottom: 1px solid var(--color-foreground);
     padding-block-end: var(--trim);
+
     * {
       margin-block-end: var(--leading);
     }

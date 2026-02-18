@@ -14,6 +14,7 @@
   }
 
   html {
+
     .no-print,
     .no-print * {
       /* Also hide children */
@@ -36,7 +37,7 @@
     /* Show link URLs */
     a[href^="http"]::after {
       content: " (" attr(href) ")";
-      font-size: 0.8em;
+      font-size: 0.8rem;
       color: #666;
     }
 
@@ -52,11 +53,15 @@
     h4,
     h5,
     h6 {
-      margin-block: var(--space-2); /* Remove !important */
-      break-after: avoid; /* Keep with following content */
+      margin-block: var(--space-2);
+      /* Remove !important */
+      break-after: avoid;
+      /* Keep with following content */
     }
+
     hr {
-      margin-block: var(--space); /* Remove !important */
+      margin-block: var(--space);
+      /* Remove !important */
     }
 
     html::before,
