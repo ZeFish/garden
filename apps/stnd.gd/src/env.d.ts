@@ -1,8 +1,8 @@
 /// <reference path="../.astro/types.d.ts" />
 /// <reference types="astro/client" />
 
-declare module "@stnd/astro";
-declare module "@stnd/astro/*";
+declare module "@stnd/core";
+declare module "@stnd/core/*";
 
 declare module "@cloudflare/workers-types" {
   export interface D1Database {
@@ -89,7 +89,7 @@ declare module "@cloudflare/workers-types" {
   }
 }
 
-declare module "@stnd/hook/Hook" {
+declare module "@stnd/core/Hook" {
   const Hook: any;
   export default Hook;
 }

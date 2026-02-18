@@ -2,9 +2,9 @@
   "name": "@stnd/launcher",
   "version": "1.0.0",
   "type": "module",
-  "main": "index.module.js",
+  "main": "launcher.ts",
   "exports": {
-    ".": "./index.module.js",
+    ".": "./launcher.ts",
     "./launcher": "./launcher.ts",
     "./Launcher.svelte": "./Launcher.svelte",
     "./transitions": "./transitions.js",

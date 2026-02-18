@@ -33,21 +33,21 @@ const footerNav =
 const year = new Date().getFullYear();
 ---
 
-<footer class:list={["stnd-footer", "no-rhthm", className]}>
-  <div class="grid-8 sm:grid-1 feature relaxed items-baseline">
+<footer class:list={["stnd-footer", "compact", className]}>
+  <div class="grid-8 sm:grid-1">
     <!-- Column 1: Brand & Info (Always Visible) -->
     <div class="col-2 sm:col-1">
-      <div class="footer-brand-section">
-        <h3 class="footer-title mb-2">
-          <a href="/" class="no-decoration">{title}</a>
-        </h3>
+      <h3 class="footer-title mb-2">
+        <a href="/" class="no-decoration">{title}</a>
+      </h3>
 
-        <div class="footer-info text-xs">
-          {config.description && <p class="text-2xs">{config.description}</p>}
+      {
+        config.description && (
+          <p class="text-2xs compact">{config.description}</p>
+        )
+      }
 
-          <p class="text-2xs">&copy; {year} {title}.</p>
-        </div>
-      </div>
+      <p class="text-2xs mt-half">&copy; {year} {title}.</p>
     </div>
 
     <!-- Column 2: Navigation -->

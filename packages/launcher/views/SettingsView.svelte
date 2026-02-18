@@ -90,6 +90,8 @@
 
   <!-- Content -->
   <div class="sv-content">
+
+
     {#if activeCategory === "general"}
       <header class="sv-header">
         <h2>General</h2>
@@ -172,6 +174,9 @@
           </div>
         {/if}
       </div>
+
+
+
     {:else if activeCategory === "appearance"}
       <header class="sv-header">
         <h2>Appearance</h2>
@@ -247,6 +252,9 @@
           </div>
         </div>
       </div>
+
+
+
     {:else if activeCategory === "typography"}
       <header class="sv-header">
         <h2>Typography</h2>
@@ -327,6 +335,9 @@
           </div>
         </div>
       </div>
+
+
+
     {:else if activeCategory === "accessibility"}
       <header class="sv-header">
         <h2>Accessibility</h2>
@@ -382,6 +393,10 @@
           </label>
         </div>
       </div>
+
+
+
+
     {:else if activeCategory === "notifications"}
       <header class="sv-header">
         <h2>Notifications</h2>
@@ -424,6 +439,10 @@
           </select>
         </div>
       </div>
+
+
+
+
     {:else if activeCategory === "privacy"}
       <header class="sv-header">
         <h2>Privacy</h2>
@@ -464,6 +483,9 @@
           <button class="sv-btn sv-btn-danger">Delete Account</button>
         </div>
       </div>
+
+
+
     {:else if activeCategory === "language"}
       <header class="sv-header">
         <h2>Language &amp; Region</h2>
@@ -498,6 +520,9 @@
           </select>
         </div>
       </div>
+
+
+
     {:else if activeCategory === "advanced"}
       <header class="sv-header">
         <h2>Advanced</h2>
@@ -553,7 +578,7 @@
   </div>
 </div>
 
-<style>
+<!--style>
   /* ─── Root Layout ───────────────────────────────────────── */
   .sv-root {
     display: flex;
@@ -936,4 +961,4 @@
   .sv-btn-danger:hover {
     opacity: 0.9;
   }
-</style>
+</style-->

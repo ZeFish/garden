@@ -7,7 +7,7 @@ export default {
       '@stnd/themes/standard.theme.scss'
     ],
     scripts: [
-      '@stnd/astro/js'
+      '@stnd/core/js'
     ]
   }
 };

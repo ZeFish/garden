@@ -3,14 +3,14 @@
  * Earth.astro - Root HTML Container
  *
  * Minimal layout that wraps the garden. Each component pulls its own data from locals.
- * Uses the unified Meta layout from @stnd/astro which supports both generic
+ * Uses the unified Meta layout from @stnd/core which supports both generic
  * and Garden-specific features (auto-detected via Astro.locals.root).
  */
 
 import Meta from "@stnd/layout/Meta";
 import Header from "./Header.astro";
 import Footer from "./Footer.astro";
-import Hook from "@stnd/hook/Hook";
+import Hook from "@stnd/core/Hook";
 
 
 import { ClientRouter } from "astro:transitions";

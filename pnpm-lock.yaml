@@ -45,21 +45,27 @@ importers:
       '@stnd/ai':
         specifier: workspace:*
         version: link:../../packages/ai
-      '@stnd/astro':
-        specifier: workspace:*
-        version: link:../../packages/astro
       '@stnd/client':
         specifier: workspace:*
         version: link:../../packages/client
+      '@stnd/core':
+        specifier: workspace:*
+        version: link:../../packages/core
       '@stnd/fonts':
         specifier: workspace:*
         version: link:../../packages/fonts
       '@stnd/lab':
         specifier: workspace:*
         version: link:../../packages/lab
+      '@stnd/loader/notion':
+        specifier: workspace:*
+        version: link:../../packages/loader/notion
       '@stnd/log':
         specifier: workspace:*
         version: link:../../packages/log
+      '@stnd/server':
+        specifier: workspace:*
+        version: link:../../packages/server
       '@stnd/styles':
         specifier: workspace:*
         version: link:../../packages/styles
@@ -116,9 +122,9 @@ importers:
       '@astrojs/svelte':
         specifier: 8.0.0-beta.2
         version: 8.0.0-beta.2(@types/node@25.0.10)(astro@6.0.0-beta.12(@types/node@25.0.10)(jiti@2.6.1)(rollup@4.57.1)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(typescript@5.9.3)(yaml@2.8.2))(jiti@2.6.1)(sass-embedded@1.97.3)(sass@1.97.3)(svelte@5.50.1)(terser@5.46.0)(typescript@5.9.3)(yaml@2.8.2)
-      '@stnd/astro':
+      '@stnd/core':
         specifier: workspace:*
-        version: link:../../packages/astro
+        version: link:../../packages/core
       '@stnd/fonts':
         specifier: workspace:*
         version: link:../../packages/fonts
@@ -206,9 +212,6 @@ importers:
       '@stnd/ai':
         specifier: workspace:*
         version: link:../../packages/ai
-      '@stnd/astro':
-        specifier: workspace:*
-        version: link:../../packages/astro
       '@stnd/client':
         specifier: workspace:*
         version: link:../../packages/client
@@ -242,6 +245,9 @@ importers:
       '@stnd/press':
         specifier: workspace:*
         version: link:../../packages/press
+      '@stnd/server':
+        specifier: workspace:*
+        version: link:../../packages/server
       '@stnd/styles':
         specifier: workspace:*
         version: link:../../packages/styles
@@ -431,7 +437,52 @@ importers:
         specifier: workspace:*
         version: link:../utils
 
-  packages/astro:
+  packages/bin:
+    dependencies:
+      enquirer:
+        specifier: ^2.4.1
+        version: 2.4.1
+
+  packages/bin/templates/garden:
+    dependencies:
+      '@astrojs/svelte':
+        specifier: ^8.0.0-beta.2
+        version: 8.0.0-beta.2(@types/node@25.0.10)(astro@6.0.0-beta.10(@types/node@25.0.10)(jiti@2.6.1)(rollup@4.57.1)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(typescript@5.9.3)(yaml@2.8.2))(jiti@2.6.1)(sass-embedded@1.97.3)(sass@1.97.3)(svelte@5.50.1)(terser@5.46.0)(typescript@5.9.3)(yaml@2.8.2)
+      '@stnd/core':
+        specifier: workspace:*
+        version: link:../../../core
+      '@stnd/styles':
+        specifier: workspace:*
+        version: link:../../../styles
+      astro:
+        specifier: ^6.0.0-beta.6
+        version: 6.0.0-beta.10(@types/node@25.0.10)(jiti@2.6.1)(rollup@4.57.1)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(typescript@5.9.3)(yaml@2.8.2)
+      svelte:
+        specifier: ^5.48.5
+        version: 5.50.1
+
+  packages/client:
+    dependencies:
+      '@iconify/svelte':
+        specifier: ^5.1.0
+        version: 5.2.1(svelte@5.50.1)
+      '@stnd/log':
+        specifier: workspace:*
+        version: link:../log
+      '@stnd/utils':
+        specifier: workspace:*
+        version: link:../utils
+
+  packages/cloudflare:
+    dependencies:
+      '@stnd/log':
+        specifier: workspace:*
+        version: link:../log
+      '@stnd/utils':
+        specifier: workspace:*
+        version: link:../utils
+
+  packages/core:
     dependencies:
       '@astrojs/check':
         specifier: ^0.9.6
@@ -460,9 +511,6 @@ importers:
       '@fontsource/instrument-serif':
         specifier: ^5.2.8
         version: 5.2.8
-      '@notionhq/client':
-        specifier: ^5.9.0
-        version: 5.9.0
       '@stnd/ai':
         specifier: workspace:*
         version: link:../ai
@@ -511,9 +559,6 @@ importers:
       astro-icon:
         specifier: ^1.1.5
         version: 1.1.5
-      cheerio:
-        specifier: ^1.1.2
-        version: 1.1.2
       dompurify:
         specifier: ^3.3.1
         version: 3.3.1
@@ -523,9 +568,6 @@ importers:
       glob:
         specifier: ^11.0.1
         version: 11.1.0
-      heic-convert:
-        specifier: ^2.1.0
-        version: 2.1.0
       html-to-md:
         specifier: ^0.8.8
         version: 0.8.8
@@ -544,18 +586,12 @@ importers:
       modern-normalize:
         specifier: ^3.0.1
         version: 3.0.1
-      notion-to-md:
-        specifier: ^3.1.9
-        version: 3.1.9
       pdfjs-dist:
         specifier: ^5.4.530
         version: 5.4.530
       prismjs:
         specifier: ^1.30.0
         version: 1.30.0
-      sharp:
-        specifier: ^0.34.5
-        version: 0.34.5
       svelte:
         specifier: ^5.50.1
         version: 5.50.1
@@ -600,86 +636,7 @@ importers:
         specifier: ^4.0.17
         version: 4.0.18(@types/node@25.0.10)(@vitest/ui@4.0.18)(happy-dom@15.11.7)(jiti@2.6.1)(jsdom@27.4.0)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(yaml@2.8.2)
 
-  packages/astro/__archives__/_site/assets/fonts/fraunces: {}
-
-  packages/astro/__archives__/_site/assets/fonts/ibm-plex-mono: {}
-
-  packages/astro/__archives__/_site/assets/fonts/instrument-sans: {}
-
-  packages/astro/__archives__/_site/assets/fonts/instrument-serif: {}
-
-  packages/astro/__archives__/_site/assets/fonts/inter: {}
-
-  packages/astro/__archives__/_site/assets/fonts/newsreader: {}
-
-  packages/bin:
-    dependencies:
-      enquirer:
-        specifier: ^2.4.1
-        version: 2.4.1
-
-  packages/bin/templates/garden:
-    dependencies:
-      '@astrojs/svelte':
-        specifier: ^8.0.0-beta.2
-        version: 8.0.0-beta.2(@types/node@25.0.10)(astro@6.0.0-beta.10(@types/node@25.0.10)(jiti@2.6.1)(rollup@4.57.1)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(typescript@5.9.3)(yaml@2.8.2))(jiti@2.6.1)(sass-embedded@1.97.3)(sass@1.97.3)(svelte@5.50.1)(terser@5.46.0)(typescript@5.9.3)(yaml@2.8.2)
-      '@stnd/astro':
-        specifier: workspace:*
-        version: link:../../../astro
-      '@stnd/styles':
-        specifier: workspace:*
-        version: link:../../../styles
-      astro:
-        specifier: ^6.0.0-beta.6
-        version: 6.0.0-beta.10(@types/node@25.0.10)(jiti@2.6.1)(rollup@4.57.1)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(typescript@5.9.3)(yaml@2.8.2)
-      svelte:
-        specifier: ^5.48.5
-        version: 5.50.1
-
-  packages/client:
-    dependencies:
-      '@iconify/svelte':
-        specifier: ^5.1.0
-        version: 5.2.1(svelte@5.50.1)
-      '@stnd/log':
-        specifier: workspace:*
-        version: link:../log
-      '@stnd/utils':
-        specifier: workspace:*
-        version: link:../utils
-
-  packages/cloudflare:
-    dependencies:
-      '@stnd/log':
-        specifier: workspace:*
-        version: link:../log
-      '@stnd/utils':
-        specifier: workspace:*
-        version: link:../utils
-
-  packages/core:
-    dependencies:
-      '@stnd/log':
-        specifier: workspace:*
-        version: link:../log
-      '@stnd/utils':
-        specifier: workspace:*
-        version: link:../utils
-    devDependencies:
-      '@types/node':
-        specifier: ^20.0.0
-        version: 20.19.30
-      astro:
-        specifier: ^5.17.1
-        version: 5.17.1(@types/node@20.19.30)(jiti@2.6.1)(rollup@4.57.1)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(typescript@5.9.3)(yaml@2.8.2)
-
   packages/fonts: {}
-
-  packages/hook:
-    dependencies:
-      astro:
-        specifier: '>=5.0.0'
-        version: 5.16.15(@types/node@25.0.10)(jiti@2.6.1)(rollup@4.57.1)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(typescript@5.9.3)(yaml@2.8.2)
 
   packages/ingest:
     dependencies:
@@ -725,6 +682,30 @@ importers:
       astro:
         specifier: '>=5.0.0'
         version: 5.16.15(@types/node@25.0.10)(jiti@2.6.1)(rollup@4.57.1)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(typescript@5.9.3)(yaml@2.8.2)
+
+  packages/loader/notion:
+    dependencies:
+      '@notionhq/client':
+        specifier: ^5.9.0
+        version: 5.9.0
+      '@stnd/log':
+        specifier: workspace:*
+        version: link:../../log
+      astro:
+        specifier: '>=5.0.0'
+        version: 5.17.1(@types/node@25.0.10)(jiti@2.6.1)(rollup@4.57.1)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(typescript@5.9.3)(yaml@2.8.2)
+      cheerio:
+        specifier: ^1.1.2
+        version: 1.1.2
+      heic-convert:
+        specifier: ^2.1.0
+        version: 2.1.0
+      notion-to-md:
+        specifier: ^3.1.9
+        version: 3.1.9
+      sharp:
+        specifier: ^0.34.5
+        version: 0.34.5
 
   packages/log: {}
 
@@ -778,6 +759,22 @@ importers:
       yaml:
         specifier: ^2.8.2
         version: 2.8.2
+
+  packages/server:
+    dependencies:
+      '@stnd/log':
+        specifier: workspace:*
+        version: link:../log
+      '@stnd/utils':
+        specifier: workspace:*
+        version: link:../utils
+    devDependencies:
+      '@types/node':
+        specifier: ^20.0.0
+        version: 20.19.30
+      astro:
+        specifier: '>=5.0.0'
+        version: 5.17.1(@types/node@20.19.30)(jiti@2.6.1)(rollup@4.57.1)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(typescript@5.9.3)(yaml@2.8.2)
 
   packages/styles: {}
 
@@ -7782,7 +7779,7 @@ snapshots:
 
   '@types/sax@1.2.7':
     dependencies:
-      '@types/node': 17.0.45
+      '@types/node': 25.0.10
 
   '@types/trusted-types@2.0.7': {}
 
@@ -8490,7 +8487,7 @@ snapshots:
       import-cwd: 3.0.0
       node-fetch: 2.7.0
       parse-github-url: 1.0.3
-      semver: 7.7.3
+      semver: 7.7.4
     transitivePeerDependencies:
       - encoding
 
@@ -10662,7 +10659,7 @@ snapshots:
 
   prettier-plugin-astro@0.14.1:
     dependencies:
-      '@astrojs/compiler': 2.13.0
+      '@astrojs/compiler': 2.13.1
       prettier: 3.8.1
       sass-formatter: 0.7.9
 

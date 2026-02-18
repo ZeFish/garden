@@ -1,5 +1,5 @@
 import { defineConfig } from "astro/config";
-import standard from "@stnd/astro";
+import standard from "@stnd/core";
 import svelte from "@astrojs/svelte";
 
 // https://astro.build/config

@@ -1,6 +1,6 @@
-# @stnd/core
+# @stnd/astro
 
-## 0.4.0
+## 0.22.0
 
 ### Minor Changes
 
@@ -9,10 +9,21 @@
 ### Patch Changes
 
 - Updated dependencies
+  - @stnd/ai@0.5.0
+  - @stnd/client@0.5.0
+  - @stnd/cloudflare@0.5.0
+  - @stnd/ui@0.5.0
+  - @stnd/styles@0.5.0
+  - @stnd/fonts@0.5.0
+  - @stnd/lab@0.5.0
+  - @stnd/layout@0.5.0
   - @stnd/log@0.5.0
+  - @stnd/md@0.5.0
+  - @stnd/folios@0.5.0
+  - @stnd/themes@0.5.0
   - @stnd/utils@0.5.0
 
-## 0.3.0
+## 0.21.0
 
 ### Minor Changes
 
@@ -21,29 +32,16 @@
 ### Patch Changes
 
 - Updated dependencies
+  - @stnd/ai@0.4.0
+  - @stnd/client@0.4.0
+  - @stnd/cloudflare@0.4.0
+  - @stnd/ui@0.4.0
+  - @stnd/styles@0.4.0
+  - @stnd/fonts@0.4.0
+  - @stnd/lab@0.4.0
+  - @stnd/layout@0.4.0
   - @stnd/log@0.4.0
+  - @stnd/md@0.4.0
+  - @stnd/folios@0.4.0
+  - @stnd/themes@0.4.0
   - @stnd/utils@0.4.0
-
-## 0.2.0
-
-### Minor Changes
-
-- 2d0ae02: NPM Test
-
-### Patch Changes
-
-- Updated dependencies [2d0ae02]
-  - @stnd/log@0.3.0
-  - @stnd/utils@0.3.0
-
-## 0.1.0
-
-### Minor Changes
-
-- 6d8888a: First release
-
-### Patch Changes
-
-- Updated dependencies [6d8888a]
-  - @stnd/log@0.2.0
-  - @stnd/utils@0.2.0

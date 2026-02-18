@@ -462,11 +462,11 @@
 /* ============================================================ */
 
 .compact {
-  line-height: var(--line-height-compact);
+  line-height: var(--line-height-compact) !important;
 }
 
 .relaxed {
-  line-height: var(--line-height-relaxed);
+  line-height: var(--line-height-relaxed) !important;
 }
 
 /* ============================================================ */

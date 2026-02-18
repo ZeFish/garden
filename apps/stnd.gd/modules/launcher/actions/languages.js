@@ -3,7 +3,7 @@
  * Provides UI language switching commands as spore-owned actions.
  */
 
-import { getSupportedLanguages, getLanguageName } from "@stnd/core/i18n";
+import { getSupportedLanguages, getLanguageName } from "@stnd/server/i18n";
 
 const languages = getSupportedLanguages();
 

@@ -7,8 +7,8 @@ import type Root from "./Root";
 import type { Note } from "./Note";
 import type { APIContext, AstroCookies } from "astro";
 import { atom } from "nanostores";
-import { getSession, signJWT } from "@stnd/core/auth";
-import { isDev, isProduction } from "@stnd/core/env";
+import { getSession, signJWT } from "@stnd/server/auth";
+import { isDev, isProduction } from "@stnd/server/env";
 import { validateEmail } from "@stnd/utils";
 import Log from "@stnd/log";
 

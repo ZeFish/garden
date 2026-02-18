@@ -8,7 +8,7 @@ export default {
   id: "launcher",
   name: "Launcher",
   description: "Standard Garden OS Launcher",
-  dependencies: ["@stnd/launcher/module"],
+  dependencies: ["stnd::launcher"],
 
   store: {
     search: "./search.js#searchNotes",

@@ -1,6 +1,6 @@
 import { defineConfig } from "astro/config";
 import cloudflare from "@astrojs/cloudflare";
-import standard from "@stnd/astro";
+import standard from "@stnd/core";
 import svelte, { vitePreprocess } from "@astrojs/svelte";
 import icon from "astro-icon";
 

@@ -10,7 +10,7 @@ import type { D1Database } from "@cloudflare/workers-types";
 import type Root from "./Root";
 import type Garden from "./Garden";
 import Author, { type AuthorData } from "./Author";
-import { StandardModel } from "@stnd/core";
+import { StandardModel } from "@stnd/server";
 import {
   slugify,
   isNanoId,

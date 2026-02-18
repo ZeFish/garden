@@ -1,7 +1,7 @@
 /**
  * Standard Framework Logger
  *
- * @module @stnd/astro/logger
+ * @module @stnd/core/logger
  * @category Astro Integration
  * @description Centralized logging system for Standard Framework with color
  * support and verbosity control. Provides consistent, branded log messages
@@ -13,7 +13,7 @@
  * @returns {object} Logger instance with methods: info, success, warn, error, debug, banner
  *
  * @example
- * import logger from '@stnd/astro/logger';
+ * import logger from '@stnd/core/logger';
  *
  * const log = logger({ scope: 'Markdown' });
  * log.info('Processing markdown files...');
