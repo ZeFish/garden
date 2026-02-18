@@ -25,6 +25,7 @@ import Prism from "prismjs";
 import { parse as parseYAML } from "yaml";
 import { parseHTML } from "linkedom";
 import Log from "@stnd/log";
+import { builtinFeatures } from "./features/index.js";
 
 // Re-export lightweight helpers for convenience.
 // For bundle-conscious consumers, import from "@stnd/press/helpers" directly.
@@ -250,7 +251,8 @@ const DEFAULT_OPTIONS = {
   sanitize: false, // Opt-in. Astro/frameworks handle this. Enable for user-generated content.
   renderHtmlAsRaw: false,
   checkSyntax: true,
-  plugins: null, // Module press plugins (from index.module.js). Pass explicitly.
+  builtinFeatures: true, // Auto-load built-in features (mermaid, katex). Set false to disable.
+  plugins: null, // Additional press plugins (from index.module.js). Pass explicitly.
   frontmatter: null, // Pre-parsed frontmatter. Skips re-parsing from content.
   filepath: null, // Source file path. Enables lazy slug derivation via press.slug.
 };
@@ -471,11 +473,16 @@ export class Press {
       checkSyntax: false, // Defer until after plugins
     });
 
-    // ── STAGE 2: Module press plugins ──────────────────────
-    // These come from index.module.js `press` config. Passed explicitly.
-    const pressPlugins = (plugins || []).filter((p) => !!p.press);
+    // ── STAGE 2: Feature & module press plugins ────────────
+    // Built-in features (mermaid, katex) are prepended automatically.
+    // External plugins from index.module.js can still be passed via options.
+    const builtins =
+      this.options.builtinFeatures !== false ? builtinFeatures : [];
+    const allPlugins = [...builtins, ...(plugins || [])].filter(
+      (p) => !!p.press,
+    );
 
-    for (const plugin of pressPlugins) {
+    for (const plugin of allPlugins) {
       const press = plugin.press;
 
       // Check if plugin should activate

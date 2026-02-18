@@ -1,59 +1,20 @@
 /**
- * Visual Mermaid Module
+ * Mermaid Module — Thin wrapper around @stnd/press/features/mermaid.
  *
- * Purpose:
- * - Detect notes that define Mermaid diagrams.
- * - Inject Mermaid initializer via module `scripts` pipeline (no core changes).
- * - Leave rendering to client-side (initializer transforms code fences).
- *
- * Detection (for Press plugin matching):
- * - Frontmatter: type: diagram OR mermaid: true
- * - Code fences: ```mermaid or ```diagram
- * - Common keywords: graph TD/LR, sequenceDiagram, classDiagram, stateDiagram
+ * Detection logic and feature descriptor live in Press.
+ * This module manifest wires the client script into the StndInit pipeline.
  */
 
-function containsMermaid(frontmatter = {}, content = "") {
-  if (
-    frontmatter.type === "diagram" ||
-    frontmatter.mermaid === true ||
-    frontmatter.mermaid === "true"
-  ) {
-    return true;
-  }
-
-  if (typeof content !== "string") return false;
-
-  if (content.includes("```mermaid") || content.includes("```diagram")) {
-    return true;
-  }
-
-  const keywords = [
-    "graph TD",
-    "graph LR",
-    "sequenceDiagram",
-    "classDiagram",
-    "stateDiagram",
-  ];
-
-  return keywords.some((kw) => content.includes(kw));
-}
+import mermaid from "@stnd/press/features/mermaid";
 
 export default {
   id: "press-mermaid",
   name: "Press Mermaid",
   description: "Diagram and flowchart rendering with Mermaid.js",
 
-  // Self-contained client script that:
-  // 1. Detects `pre code.language-mermaid` blocks on the page
-  // 2. Dynamically imports Mermaid from CDN only when diagrams exist
-  // 3. Renders diagrams and replaces code blocks with SVGs
-  // 4. Re-runs on Astro view-transition page swaps
-  scripts: ["./mermaid-init.js"],
+  scripts: ["@stnd/press/features/mermaid/client"],
 
-  press: {
-    match: ({ frontmatter, content }) => containsMermaid(frontmatter, content),
-    render: (html) => html, // pass-through; mermaid-init handles client rendering
-  },
+  press: mermaid.press,
 
   metadata: {
     version: "3.0.0",

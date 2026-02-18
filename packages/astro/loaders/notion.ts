@@ -38,7 +38,7 @@ function extractYouTubeId(url: string): string | null {
       u.pathname.startsWith("/embed/")
     )
       return u.pathname.split("/")[2] || null;
-  } catch { }
+  } catch {}
   return null;
 }
 
@@ -56,7 +56,7 @@ function extractVimeoId(url: string): string | null {
     }
     if (u.hostname === "player.vimeo.com" && u.pathname.startsWith("/video/"))
       return u.pathname.split("/")[2] || null;
-  } catch { }
+  } catch {}
   return null;
 }
 
@@ -226,11 +226,11 @@ async function downloadImage(
     });
 
     req.on("error", (err) => {
-      fs.unlink(destPath, () => { });
+      fs.unlink(destPath, () => {});
       reject(err);
     });
     file.on("error", (err) => {
-      fs.unlink(destPath, () => { });
+      fs.unlink(destPath, () => {});
       reject(err);
     });
   });
@@ -255,14 +255,16 @@ async function convertHeicToWebP(inputPath: string, outputPath: string) {
     const inputBuffer = fs.readFileSync(inputPath);
     const outputBuffer = await heicConvert({
       buffer: inputBuffer, // the HEIC file buffer
-      format: "JPEG",      // output format
-      quality: 1           // the jpeg compression quality, between 0 and 1
+      format: "JPEG", // output format
+      quality: 1, // the jpeg compression quality, between 0 and 1
     });
 
     await sharp(outputBuffer).webp({ quality: 80 }).toFile(outputPath);
     return true;
   } catch (err: any) {
-    log.error(`Failed to convert HEIC to WebP with heic-convert: ${err.message}`);
+    log.error(
+      `Failed to convert HEIC to WebP with heic-convert: ${err.message}`,
+    );
     // Fallback or retry logic if needed
     return false;
   }
@@ -314,7 +316,9 @@ async function saveNotionImage(
           } else {
             // Fallback: keep original HEIC if conversion fails
             fs.renameSync(destPath, finalPath);
-            log.warn(`Kept original HEIC due to conversion failure: ${finalName}`);
+            log.warn(
+              `Kept original HEIC due to conversion failure: ${finalName}`,
+            );
           }
         }
       } else {
@@ -583,18 +587,19 @@ export function notionLoader(options: NotionLoaderOptions): Loader {
   return {
     name: "notion-loader",
     load: async (context: any) => {
+      const forceSync =
+        process.env.FORCE_NOTION_SYNC === "true" ||
+        import.meta.env.FORCE_NOTION_SYNC === "true";
+
       const token =
         options.token ||
         import.meta.env.NOTION_TOKEN ||
         process.env.NOTION_TOKEN;
+
       if (!token) {
         log.error("Missing NOTION_TOKEN in options or environment.");
         return;
       }
-
-      const forceSync =
-        process.env.FORCE_NOTION_SYNC === "true" ||
-        import.meta.env.FORCE_NOTION_SYNC === "true";
 
       const cacheTtl = options.cacheTtl ?? DEFAULT_CACHE_TTL;
       const dbShortId = options.databaseId.substring(0, 8);
@@ -658,6 +663,23 @@ export function notionLoader(options: NotionLoaderOptions): Loader {
       const storeKeys = Array.from(context.store.keys());
       const storeHasData = storeKeys.length > 0;
 
+      const skipNotion =
+        process.env.SKIP_NOTION === "true" ||
+        import.meta.env.SKIP_NOTION === "true";
+
+      if (skipNotion && !forceSync) {
+        if (!storeHasData) {
+          log.warn(
+            `[${dbShortId}] SKIP_NOTION=true but cache is empty. Content will be missing. Run with FORCE_NOTION_SYNC=true once to populate.`,
+          );
+        } else {
+          log.info(
+            `[${dbShortId}] SKIP_NOTION=true. Using cached data (${storeKeys.length} items).`,
+          );
+        }
+        return;
+      }
+
       log.debug(
         `[${dbShortId}] Cache state: lastSync=${lastSync ?? "none"}, storeHasData=${storeHasData}, forceSync=${forceSync}`,
       );
@@ -669,7 +691,7 @@ export function notionLoader(options: NotionLoaderOptions): Loader {
       //    storeHasData may be false if Astro hasn't hydrated yet, but the
       //    data is still on disk and will be available for rendering.
       // ---------------------------------------------------------------
-      if (lastSync && !forceSync && cacheTtl > 0) {
+      if (lastSync && !forceSync && cacheTtl > 0 && storeHasData) {
         const elapsed = Date.now() - new Date(lastSync).getTime();
         if (elapsed < cacheTtl) {
           const ago = Math.round(elapsed / 1000);
@@ -816,7 +838,9 @@ ${childContent}
 
 </details>`;
 
-        log.debug(`Toggle block rendered: title="${title}", hasChildren=${block.has_children}, contentLength=${childContent.length}`);
+        log.debug(
+          `Toggle block rendered: title="${title}", hasChildren=${block.has_children}, contentLength=${childContent.length}`,
+        );
         return detailsHtml;
       });
 
@@ -850,7 +874,7 @@ ${childContent}
         let hostname = "";
         try {
           hostname = new URL(url).hostname;
-        } catch { }
+        } catch {}
         return `<a class="bookmark" href="${url}" target="_blank" rel="noopener noreferrer"><span class="bookmark-title">${label}</span><span class="bookmark-url">${hostname}</span></a>`;
       });
 

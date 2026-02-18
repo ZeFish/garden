@@ -11,6 +11,10 @@
     "./helpers": "./helpers.js",
     "./typography": "./typography/index.js",
     "./typography/*": "./typography/*.js",
+    "./features": "./features/index.js",
+    "./features/*": "./features/*/index.js",
+    "./features/mermaid/client": "./features/mermaid/mermaid-init.js",
+    "./features/katex/client": "./features/katex/katex-init.js",
     "./*.js": "./*.js",
     "./*": "./*.js"
   },

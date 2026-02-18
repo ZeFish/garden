@@ -85,6 +85,7 @@ function adeSsrDeps() {
               "@iconify-json/lucide",
               "@iconify-json/mdi",
               "@iconify-json/ph",
+              "@iconify/svelte",
 
               // --- @stnd/press transitive deps ---
               "markdown-it",

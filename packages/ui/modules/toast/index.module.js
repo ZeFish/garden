@@ -8,7 +8,7 @@
  */
 export default {
   id: "stnd-toast",
-  name: "Toast Notifications",
+  name: "Stnd :: Toast",
   description: "Zero-dependency global notification system.",
 
   hooks: {
