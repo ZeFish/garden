@@ -183,7 +183,6 @@ function getLogLevel(explicitLevel) {
  *
  * @param {Object} [options={}] - Configuration options
  * @param {string|number} [options.level] - Log level: 'DEBUG', 'INFO', 'WARN', 'ERROR', 'NONE'
- * @param {boolean} [options.verbose] - Legacy: if true, sets level to DEBUG
  * @param {string} [options.scope] - Optional namespace/scope for Log messages
  * @returns {Object} Log instance
  */
@@ -277,6 +276,22 @@ function Log(options = {}) {
     },
 
     /**
+     * Log error message and throw — halts the build.
+     * @param {...any} args - Arguments to log (joined into the Error message)
+     * @throws {Error} Always throws after logging
+     */
+    fatal(...args) {
+      console.error(
+        `${prefix}${errorScope} ${colors.red.bg}✖${colors.reset}${colors.red.fg}`,
+        ...args,
+        `${colors.reset}`,
+      );
+      throw new Error(
+        args.map((a) => (typeof a === "string" ? a : String(a))).join(" "),
+      );
+    },
+
+    /**
      * Log banner message (always shown unless NONE)
      * @param {string} version - Version string to display
      * @param {string} url - URL to display (default: https://stnd.build)
@@ -327,5 +342,32 @@ function Log(options = {}) {
 
 // Export LOG_LEVELS for external use
 Log.LEVELS = LOG_LEVELS;
+
+// Static methods — if multiple args, first is treated as scope
+const _cache = new Map();
+function _scoped(scope) {
+  if (!scope) return _default;
+  let instance = _cache.get(scope);
+  if (!instance) {
+    instance = Log({ scope });
+    _cache.set(scope, instance);
+  }
+  return instance;
+}
+
+const _default = Log();
+
+for (const method of ["debug", "info", "success", "warn", "error", "fatal"]) {
+  Log[method] = (first, ...rest) => {
+    if (rest.length > 0 && typeof first === "string") {
+      _scoped(first)[method](...rest);
+    } else {
+      _default[method](first, ...rest);
+    }
+  };
+}
+
+Log.banner = (version, url) => _default.banner(version, url);
+Log.bannerSuccess = (...args) => _default.bannerSuccess(...args);
 
 export default Log;

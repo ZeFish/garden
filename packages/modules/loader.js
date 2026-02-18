@@ -116,29 +116,26 @@ export async function loadModules({
     results.forEach((result, index) => {
       const task = tasks[index];
       if (result.status === "rejected") {
-        log.error(`Failed to load module: ${task.resolvedPath}`, result.reason);
-        return;
+        log.fatal(`Failed to load module: ${task.resolvedPath}`, result.reason);
       }
 
       const { moduleDef, resolvedPath, origin } = result.value;
       const def = moduleDef.default;
 
       if (!def || !def.id) {
-        log.error(`Invalid module manifest (missing ID): ${resolvedPath}`);
-        return;
+        log.fatal(`Invalid module manifest (missing ID): ${resolvedPath}`);
       }
 
       // STRICT ID CHECKING
       if (idToPath.has(def.id)) {
         const existingPath = idToPath.get(def.id);
         if (existingPath !== resolvedPath) {
-          log.error(
-            `CRITICAL ARCHITECTURAL CONFLICT: Duplicate module ID "${def.id}" detected.` +
+          log.fatal(
+            `Duplicate module ID "${def.id}" detected.` +
               `\n  Path 1: ${existingPath}` +
               `\n  Path 2: ${resolvedPath}` +
-              `\n  INDUSTRIAL RULE: Every module must have a unique ID.`,
+              `\n  Every module must have a unique ID.`,
           );
-          throw new Error(`Module ID Conflict: ${def.id}`);
         }
       }
 
@@ -183,10 +180,9 @@ export async function loadModules({
       }
 
       if (!idToPath.has(depId)) {
-        log.error(
+        log.fatal(
           `Module "${moduleId}" has unresolved dependency: "${rawDep}"`,
         );
-        continue;
       }
 
       if (!adjacency.has(depId)) adjacency.set(depId, new Set());
@@ -210,8 +206,7 @@ export async function loadModules({
   }
 
   if (sortedIds.length !== allIds.length) {
-    log.error("Circular dependency detected in module graph.");
-    throw new Error("Circular Dependency");
+    log.fatal("Circular dependency detected in module graph.");
   }
 
   // 3. Process
