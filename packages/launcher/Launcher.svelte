@@ -369,7 +369,7 @@
 {#if pState.open}
   <div
     class="std-launcher-overlay no-rhythm"
-    transition:blurFade={{ duration: 200, maxBlur: 8, easing: quintOut }}
+    transition:blurFade={{ duration: 500, maxBlur: 20, easing: quintOut }}
   >
     <!-- Backdrop -->
     <div
@@ -387,8 +387,8 @@
       class="std-launcher {coreWindowSize.width}"
       role="presentation"
       transition:scaleBlurFade={{
-        duration: 200,
-        maxBlur: 8,
+        duration: 500,
+        maxBlur: 20,
         start: 0.95,
         easing: quintOut,
       }}
@@ -417,7 +417,7 @@
         {#if ActiveViewComponent}
           <div
             class="std-launcher-view"
-            in:scaleBlurFade={{ duration: 400, easing: quintOut }}
+            in:scaleBlurFade={{ duration: 500, easing: quintOut }}
           >
             <ActiveViewComponent
               close={launcherClose}
@@ -518,7 +518,7 @@
     z-index: 5000;
     padding-top: var(--launcher-top, 15vh);
     font-family: var(--font-interface, sans-serif);
-    background-image: var(--effect-grain);
+
   }
 
   .std-launcher-backdrop {
@@ -533,17 +533,10 @@
     content: "";
     position: absolute;
     inset: 0;
-    background-image: var(--noise-overlay);
-    background-repeat: repeat;
-    background-position: 0 0;
-    mix-blend-mode: var(--noise-overlay-blend, multiply);
-    opacity: var(
-      --noise-overlay-opacity-modal,
-      calc(var(--noise-overlay-opacity, 0.08) * 0.5)
-    );
     pointer-events: none;
     transform: translateZ(0);
     will-change: opacity;
+
   }
 
   /* Main Container */
@@ -558,7 +551,7 @@
     box-shadow: var(--shadow-raised), var(--shadow-xl);
     transition: all var(--duration-slow) var(--ease-stnd);
     overflow: hidden;
-    background-image: var(--effect-grain);
+
     * {
       text-shadow: none !important;
     }
@@ -571,7 +564,7 @@
     padding: var(--space-d2) max(var(--space-d4), var(--radius));
     box-shadow: var(--shadow);
     background-color: var(--surface-mid);
-    background-image: var(--effect-grain);
+
     text-shadow: none !important;
     position: relative;
     z-index: 1;
@@ -693,7 +686,7 @@
     font-size: var(--size-xs);
     color: var(--color-muted);
     background-color: var(--surface-mid);
-    background-image: var(--effect-grain);
+
     box-shadow: var(--shadow-raised);
   }
 
