@@ -190,12 +190,11 @@ a.btn.ghost {
     background-color: var(--color-background-hover);
     box-shadow: var(--shadow-raised), var(--shadow-lg);
   }
+
   &:active {
-    background-color: color-mix(
-      in oklch,
-      currentColor 5%,
-      var(--color-background-hover)
-    );
+    background-color: color-mix(in oklch,
+        currentColor 5%,
+        var(--color-background-hover));
   }
 }
 
@@ -240,6 +239,7 @@ a.btn.ghost {
     padding: 0 var(--space-d4) !important;
     font-size: var(--size-xs);
   }
+
   &.smaller {
     padding: 0 var(--space-d4) !important;
     font-size: var(--size-2xs);
@@ -271,11 +271,9 @@ a.btn.ghost {
 a.badge:hover,
 .badge a:hover {
   color: var(--color-on-accent);
-  background: color-mix(
-    in oklch,
-    var(--color-accent) 70%,
-    var(--color-surface)
-  );
+  background: color-mix(in oklch,
+      var(--color-accent) 70%,
+      var(--color-surface));
 }
 
 .badge.secondary,
@@ -329,11 +327,9 @@ a.badge.secondary:hover,
 
 .badge.destructive {
   background-color: var(--color-surface);
-  border-color: color-mix(
-    in oklch,
-    var(--color-error) 10%,
-    var(--color-border)
-  );
+  border-color: color-mix(in oklch,
+      var(--color-error) 10%,
+      var(--color-border));
   color: var(--color-error);
 
   svg {
@@ -352,16 +348,13 @@ a.badge.secondary:hover,
   font-family: var(--font-interface);
   --color-alert: var(--color-accent);
   padding: var(--space-d2);
-  color: color-mix(
-    in oklch,
-    var(--color-alert) 25%,
-    var(--color-foreground)
-  ) !important;
+  color: color-mix(in oklch,
+      var(--color-alert) 25%,
+      var(--color-foreground)) !important;
   /* Alpha overlay works consistently on both light and dark backgrounds:
    light bg → pale tint, dark bg → visible colored tint */
   background: oklch(from var(--color-alert) l c h / 0.1);
-  border-left: var(--stroke-width) solid
-    oklch(from var(--color-alert) l c h / 0.5);
+  border-left: var(--stroke-width) solid oklch(from var(--color-alert) l c h / 0.5);
   box-shadow: var(--shadow-raised);
   text-shadow: none !important;
 }
@@ -522,7 +515,7 @@ a.badge.secondary:hover,
   }
 }
 
-.card > header:first-child {
+.card>header:first-child {
   background: var(--surface-mid);
   box-shadow: var(--shadow);
   padding: var(--space);
@@ -543,18 +536,18 @@ a.badge.secondary:hover,
     font-size: var(--size-sm);
   }
 
-  + * {
+  +* {
     margin-block-start: var(--space);
   }
 }
 
-.card.icon > header:first-child {
+.card.icon>header:first-child {
   display: flex;
   align-items: center;
   justify-content: space-between;
 }
 
-.card > footer:last-child {
+.card>footer:last-child {
   margin-top: var(--space-d2);
 }
 
@@ -601,13 +594,11 @@ card.inset {
   font-size: var(--size-sm);
 
   .callout-title,
-  > summary {
+  >summary {
     position: relative;
-    color: color-mix(
-      in oklch,
-      var(--color-callout) 50%,
-      var(--color-foreground)
-    );
+    color: color-mix(in oklch,
+        var(--color-callout) 50%,
+        var(--color-foreground));
     display: flex;
     gap: var(--leading);
     font-weight: var(--font-weight-bold, bold);
@@ -627,11 +618,9 @@ card.inset {
 
   .callout-content {
     color: var(--color-foreground);
-    background: color-mix(
-      in oklch,
-      var(--color-callout) 0.5%,
-      color-mix(in oklch, var(--surface-low) 25%, var(--color-background))
-    );
+    background: color-mix(in oklch,
+        var(--color-callout) 0.5%,
+        color-mix(in oklch, var(--surface-low) 25%, var(--color-background)));
     line-height: var(--line-height-compact);
     box-shadow: var(--shadow-inset), var(--shadow-ring);
     border-radius: min(8px, var(--radius));
@@ -658,7 +647,7 @@ card.inset {
       margin: var(--space-d2) 0;
     }
 
-    > .callout {
+    >.callout {
       margin: calc(var(--space) * -1);
 
       .callout-content {
@@ -695,39 +684,49 @@ card.inset {
 .callout[data-callout*="gray" i] {
   --color-callout: var(--color-foreground);
 }
+
 .callout[data-callout*="red" i] {
   --color-callout: var(--color-red);
 }
+
 .callout[data-callout*="brown" i] {
   --color-callout: var(--color-brown);
 }
+
 .callout[data-callout*="orange" i] {
   --color-callout: var(--color-orange);
 }
+
 .callout[data-callout*="yellow" i] {
   --color-callout: var(--color-yellow);
 }
+
 .callout[data-callout*="green" i] {
   --color-callout: var(--color-green);
 }
+
 .callout[data-callout*="cyan" i] {
   --color-callout: var(--color-cyan);
 }
+
 .callout[data-callout*="blue" i] {
   --color-callout: var(--color-blue);
 }
+
 .callout[data-callout*="magenta" i] {
   --color-callout: var(--color-magenta);
 }
+
 .callout[data-callout*="purple" i] {
   --color-callout: var(--color-purple);
 }
+
 .callout[data-callout*="pink" i] {
   --color-callout: var(--color-pink);
 }
 
 // Details/Summary specific callout styles
-details > summary {
+details>summary {
   list-style: none;
   /* removes marker in Firefox */
 }
@@ -773,7 +772,7 @@ details .callout-fold {
 }
 
 // Caption Callout (after an image)
-p:has(img) + .callout[data-callout="caption" i] {
+p:has(img)+.callout[data-callout="caption" i] {
   padding: 0;
   background: none;
   border: none;
@@ -796,6 +795,7 @@ p:has(img) + .callout[data-callout="caption" i] {
     text-wrap: balance !important;
   }
 }
+
 details .callout-title-inner {
   display: inline;
 }
@@ -940,11 +940,9 @@ a.skip-link {
 
   /* Hover state (if user moves mouse while focused) */
   &:hover {
-    background: color-mix(
-      in srgb,
-      var(--color-accent) 90%,
-      var(--color-background)
-    );
+    background: color-mix(in srgb,
+        var(--color-accent) 90%,
+        var(--color-background));
     color: var(--color-background);
   }
 
@@ -1007,7 +1005,7 @@ a.skip-link {
     opacity: 1;
   }
 
-  & > * {
+  &>* {
     margin-block-end: 0;
     /* Remove table's own margin */
     min-width: 100%;
@@ -1053,7 +1051,7 @@ a.skip-link {
   white-space: normal;
   pointer-events: none;
   z-index: 1000;
-  box-shadow: var(--shadow-lg);
+  box-shadow: var(--shadow-lg), var(--shadow-glow);
 
   /* Hidden state */
   opacity: 0;

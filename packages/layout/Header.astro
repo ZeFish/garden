@@ -200,7 +200,7 @@ const siteUrl = Astro.site ? Astro.site.toString() : "";
           // Scrolling up — show with backdrop
           else if (y < lastY && (hasScrolled || !isStartHidden)) {
             const deltaUp = lastY - y;
-            if (deltaUp > 50) {
+            if (deltaUp > 40) {
               header.classList.remove("is-hidden");
               header.classList.add("is-scrolled");
             }

@@ -8,7 +8,7 @@ $rhythm-participants: $content-tags + ", " + $wrapper-tags;
   --rhythm-gap-new-line: var(--space-d2);
   --rhythm-gap: calc(var(--space) + var(--rhythm-gap-new-line));
   --rhythm-gap-2: calc((var(--space) * 2) + var(--rhythm-gap-new-line));
-  --rhythm-gap-3: calc((var(--space) * 3) + var(--rhythm-gap-new-line));
+  --rhythm-gap-3: calc((var(--space) * 6) + var(--rhythm-gap-new-line));
 }
 
 /* ===== BULLETPROOF RHYTHM SYSTEM ===== */
@@ -33,16 +33,16 @@ $rhythm-participants: $content-tags + ", " + $wrapper-tags;
   }
 
   // EXCEPTIONS
-  * + :is(h1, h2, h3) {
-    margin-block-start: var(--rhythm-gap-3);
+  * + :is(h1, h2) {
+    margin-block-start: var(--space-6);
   }
 
-  * + :is(h4, h5, h6) {
-    margin-block-start: var(--rhythm-gap-2);
+  * + :is(h3, h4, h5, h6) {
+    margin-block-start: var(--space-2);
   }
 
   :is(h1, h2, h3, h4) + :is(h2, h3, h4, h5, h6) {
-    margin-block-start: var(--rhythm-gap);
+    margin-block-start: var(--space);
   }
 
   :is(h4, h5, h6) + * {
@@ -54,7 +54,6 @@ $rhythm-participants: $content-tags + ", " + $wrapper-tags;
   }
 
   hr + * {
-    margin-block-start: var(--rhythm-gap);
     margin-block-start: 0;
   }
 

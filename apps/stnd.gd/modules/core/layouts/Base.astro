@@ -12,6 +12,7 @@ import Header from "./Header.astro";
 import Footer from "./Footer.astro";
 import Hook from "@stnd/hook/Hook";
 
+
 import { ClientRouter } from "astro:transitions";
 
 const { root } = Astro.locals;
@@ -105,9 +106,14 @@ const {
           hideLogo={hideLogo}
         >
           <slot name="header-actions" slot="actions" />
+
         </Header>
       )
     }
+
+
+
+
 
     <slot />
 

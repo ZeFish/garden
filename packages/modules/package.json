@@ -23,8 +23,8 @@
   "dependencies": {
     "@astrojs/sitemap": "^3.7.0",
     "@stnd/log": "workspace:*",
-    "@stnd/utils": "workspace:*",
-    "@stnd/styles": "workspace:*"
+    "@stnd/styles": "workspace:*",
+    "@stnd/utils": "workspace:*"
   },
   "peerDependencies": {
     "astro": ">=5.0.0",

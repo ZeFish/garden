@@ -91,8 +91,8 @@ html:not(.js-image-zoom-enabled) img:active {
   display: block;
   position: fixed;
   z-index: var(--z-image-zoom);
-  max-height: calc(100vh - (var(--space) * 2));
-  max-width: calc(100vw - (var(--space) * 2));
+  max-height: calc(100vh);
+  max-width: calc(100vw);
   object-fit: contain;
   margin: 0 auto;
   top: 50%;
@@ -131,7 +131,8 @@ html.image-zoomed-active {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: var(--space);
+  padding: var(--gap-body);
+  padding: var(--space-4);
   margin: 0;
   opacity: 0;
   cursor: zoom-out !important;

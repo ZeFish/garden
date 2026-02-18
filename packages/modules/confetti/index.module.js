@@ -10,6 +10,7 @@ export default {
   id: "stnd-confetti",
   name: "Stnd :: Confetti",
   description: "A fun confetti explosion on page load.",
+  environment: ["dev"],
 
   scripts: [
     "https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js",

@@ -3,8 +3,7 @@
  *
  * Self-contained script loaded via the module `scripts` pipeline.
  * - Detects `pre code.language-mermaid` blocks on the page
- * - Dynamically loads Mermaid via a classic script tag (avoids ESM import
- *   chain that crashes the browser with dozens of CDN sub-fetches)
+ * - Dynamically imports Mermaid from CDN only when diagrams exist
  * - Renders diagrams client-side, replacing code blocks with SVGs
  * - Integrates with Standard's design-system CSS custom properties
  * - Re-runs on Astro view-transition page swaps
@@ -13,53 +12,18 @@
  */
 
 const MERMAID_CDN =
-  "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js";
+  "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+
+let mermaidLib = null;
 
 /**
- * Pre-configure mermaid BEFORE the UMD script loads. The UMD's IIFE runs
- * synchronously on load and reads `window.mermaidConfig` (or its internal
- * default of `startOnLoad: true`). By setting this first, we prevent
- * mermaid from scanning the DOM on its own and potentially looping.
+ * Lazily import Mermaid from CDN (ESM). Cached after first call.
  */
-if (typeof window !== "undefined") {
-  window.mermaid = window.mermaid || {};
-  window.mermaid.startOnLoad = false;
-}
-
-/**
- * Load Mermaid via a classic <script> tag. The UMD build sets window.mermaid
- * and is a single file (~1.5 MB) — no ESM import chain that causes dozens of
- * sub-fetches and can crash the renderer.
- */
-function loadMermaidScript() {
-  return new Promise((resolve, reject) => {
-    // Already loaded from a previous call
-    if (window.mermaid && typeof window.mermaid.initialize === "function") {
-      resolve(window.mermaid);
-      return;
-    }
-    // Already loading — wait for the existing script
-    const existing = document.querySelector(`script[src="${MERMAID_CDN}"]`);
-    if (existing) {
-      existing.addEventListener("load", () => resolve(window.mermaid));
-      existing.addEventListener("error", () =>
-        reject(new Error("Failed to load Mermaid from CDN")),
-      );
-      return;
-    }
-    const script = document.createElement("script");
-    script.src = MERMAID_CDN;
-    script.onload = () => {
-      if (window.mermaid && typeof window.mermaid.initialize === "function") {
-        resolve(window.mermaid);
-      } else {
-        reject(new Error("Mermaid global not found after script load"));
-      }
-    };
-    script.onerror = () =>
-      reject(new Error("Failed to load Mermaid from CDN"));
-    document.head.appendChild(script);
-  });
+async function loadMermaid() {
+  if (mermaidLib) return mermaidLib;
+  const mod = await import(/* @vite-ignore */ MERMAID_CDN);
+  mermaidLib = mod.default;
+  return mermaidLib;
 }
 
 /**
@@ -101,68 +65,57 @@ async function renderMermaidDiagrams() {
   );
   if (blocks.length === 0) return;
 
-  let mermaidLib;
+  let lib;
   try {
-    mermaidLib = await loadMermaidScript();
+    lib = await loadMermaid();
   } catch (err) {
     console.error("[Mermaid] Failed to load library:", err);
     return;
   }
 
   if (!initialized) {
-    // Read Standard design-system tokens and resolve to hex
     const cs = getComputedStyle(document.documentElement);
     const v = (name, fallback) => {
       const raw = cs.getPropertyValue(name).trim() || fallback;
       return resolveToHex(raw, fallback);
     };
 
-    const colorAccent = v("--color-accent", "#3b82f6");
-    const colorFg = v("--color-foreground", "#1a1a1a");
-    const colorBorder = v("--color-border", "#e5e7eb");
-    const colorMuted = v("--color-muted", "#6b7280");
-    const colorBg = v("--color-background", "#ffffff");
-
-    mermaidLib.initialize({
+    lib.initialize({
       startOnLoad: false,
       theme: "base",
       securityLevel: "loose",
       fontFamily: "inherit",
       themeVariables: {
-        primaryColor: colorAccent,
-        primaryTextColor: colorFg,
-        primaryBorderColor: colorBorder,
-        lineColor: colorBorder,
-        secondaryColor: colorMuted,
-        tertiaryColor: colorBg,
-        background: colorBg,
-        mainBkg: colorBg,
-        textColor: colorFg,
-        nodeBorder: colorBorder,
-        clusterBkg: colorBg,
-        clusterBorder: colorBorder,
-        titleColor: colorFg,
-        edgeLabelBackground: colorBg,
+        primaryColor: v("--color-accent", "#3b82f6"),
+        primaryTextColor: v("--color-foreground", "#1a1a1a"),
+        primaryBorderColor: v("--color-border", "#e5e7eb"),
+        lineColor: v("--color-border", "#e5e7eb"),
+        secondaryColor: v("--color-muted", "#6b7280"),
+        tertiaryColor: v("--color-background", "#ffffff"),
+        background: v("--color-background", "#ffffff"),
+        mainBkg: v("--color-background", "#ffffff"),
+        textColor: v("--color-foreground", "#1a1a1a"),
+        nodeBorder: v("--color-border", "#e5e7eb"),
+        clusterBkg: v("--color-background", "#ffffff"),
+        clusterBorder: v("--color-border", "#e5e7eb"),
+        titleColor: v("--color-foreground", "#1a1a1a"),
+        edgeLabelBackground: v("--color-background", "#ffffff"),
         fontFamily: "inherit",
       },
     });
     initialized = true;
   }
 
-  for (let index = 0; index < blocks.length; index++) {
-    const block = blocks[index];
+  for (let i = 0; i < blocks.length; i++) {
+    const block = blocks[i];
     block.setAttribute("data-mermaid-processed", "true");
 
     const code = (block.textContent || "").trim();
     if (!code) continue;
 
-    const id = `mermaid-diagram-${Date.now()}-${index}`;
-
     try {
-      const { svg } = await mermaidLib.render(id, code);
+      const { svg } = await lib.render(`mmd-${Date.now()}-${i}`, code);
 
-      // Use "mermaid-rendered" class — NOT "mermaid" — to avoid triggering
-      // mermaid's auto-detection which can cause an infinite render loop.
       const container = document.createElement("div");
       container.className = "mermaid-rendered";
       container.innerHTML = svg;
@@ -170,13 +123,10 @@ async function renderMermaidDiagrams() {
       const pre = block.closest("pre");
       const wrapper = pre?.closest(".stnd-code-block");
       const target = wrapper || pre;
-      if (target) {
-        target.replaceWith(container);
-      } else {
-        block.replaceWith(container);
-      }
+      if (target) target.replaceWith(container);
+      else block.replaceWith(container);
     } catch (err) {
-      console.error(`[Mermaid] Render error (diagram ${index}):`, err);
+      console.error(`[Mermaid] Render error (diagram ${i}):`, err);
     }
   }
 }

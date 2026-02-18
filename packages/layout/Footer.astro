@@ -43,11 +43,7 @@ const year = new Date().getFullYear();
         </h3>
 
         <div class="footer-info text-xs">
-          {
-            config.description && (
-              <p class="text-2xs">{config.description}</p>
-            )
-          }
+          {config.description && <p class="text-2xs">{config.description}</p>}
 
           <p class="text-2xs">&copy; {year} {title}.</p>
         </div>
@@ -158,7 +154,7 @@ const year = new Date().getFullYear();
   }
 
   .footer-bottom {
-    margin-top: calc(var(--space) * 8);
+    margin-top: calc(var(--space) * 6);
     margin-bottom: calc((var(--gap-footer) * -1) + var(--space));
   }
 </style>

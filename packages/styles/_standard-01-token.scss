@@ -256,8 +256,8 @@ a {
 
 ::view-transition-old(root),
 ::view-transition-new(root) {
-  animation-duration: 200ms;
-  animation-timing-function: var(--ease-stdn);
+  animation-duration: 250ms;
+  animation-timing-function: var(--ease-friction);
 }
 
 /* If you want to customize the actual movement */

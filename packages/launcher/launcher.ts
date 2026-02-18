@@ -229,10 +229,18 @@ export async function bootLauncher() {
     if (!entry) return;
 
     // Support both single action and bundled actions
-    const bundledActions =
-      entry.actions ||
-      entry.action?.actions ||
-      (Array.isArray(entry.action) ? entry.action : null);
+    let actionSource = entry.actions || entry.action?.actions || entry.action;
+
+    // Handle Module Namespace (default export)
+    if (
+      actionSource &&
+      typeof actionSource === "object" &&
+      "default" in actionSource
+    ) {
+      actionSource = actionSource.default;
+    }
+
+    const bundledActions = Array.isArray(actionSource) ? actionSource : null;
 
     if (Array.isArray(bundledActions)) {
       bundledActions.forEach((item: any) => {
@@ -320,13 +328,13 @@ export function computeMatches(
       .filter((c) =>
         c.trigger.replace(/^::/, "").toLowerCase().includes(searchTerm),
       )
-      .map((c) => ({ ...c, type: "command" as const }));
+      .map((c) => ({ ...c }));
   }
 
   // Regular search
   const matches = contextualCommands
     .filter((c) => c.title.toLowerCase().includes(query.toLowerCase()))
-    .map((c) => ({ ...c, type: "command" as const }));
+    .map((c) => ({ ...c }));
 
   return [...matches, ...searchResults];
 }

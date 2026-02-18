@@ -8,6 +8,7 @@
 import FrameworkHeader from "@stnd/layout/Header";
 import Logo from "../ui/logo.astro";
 import LogoIcon from "../ui/logo_icon.astro";
+import LauncherHint from "@stnd/ui/LauncherHint.astro";
 
 interface Props {
   primaryTitle?: string;
@@ -112,7 +113,7 @@ const isProfile = primaryTitle === "";
     }
     {subTitle && <span class="smaller muted" set:html={subTitle} />}
   </Fragment>
-
+  <LauncherHint slot="bottom-right" />
   <div slot="right" class="flex gap-trim" style="align-items: flex-end;">
     <slot name="actions" />
     <button

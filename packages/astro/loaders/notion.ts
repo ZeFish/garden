@@ -1,5 +1,6 @@
 import { Client } from "@notionhq/client";
 import { NotionToMarkdown } from "notion-to-md";
+import heicConvert from "heic-convert";
 import type { Loader, LoaderContext } from "astro/loaders";
 import { slugify as toSlug } from "@stnd/utils";
 import Log from "@stnd/log";
@@ -9,6 +10,7 @@ import { fileURLToPath } from "node:url";
 import https from "node:https";
 import http from "node:http";
 import crypto from "node:crypto";
+import sharp from "sharp";
 
 const log = Log({ scope: "Notion" });
 
@@ -36,7 +38,7 @@ function extractYouTubeId(url: string): string | null {
       u.pathname.startsWith("/embed/")
     )
       return u.pathname.split("/")[2] || null;
-  } catch {}
+  } catch { }
   return null;
 }
 
@@ -54,7 +56,7 @@ function extractVimeoId(url: string): string | null {
     }
     if (u.hostname === "player.vimeo.com" && u.pathname.startsWith("/video/"))
       return u.pathname.split("/")[2] || null;
-  } catch {}
+  } catch { }
   return null;
 }
 
@@ -224,11 +226,11 @@ async function downloadImage(
     });
 
     req.on("error", (err) => {
-      fs.unlink(destPath, () => {});
+      fs.unlink(destPath, () => { });
       reject(err);
     });
     file.on("error", (err) => {
-      fs.unlink(destPath, () => {});
+      fs.unlink(destPath, () => { });
       reject(err);
     });
   });
@@ -244,8 +246,26 @@ function ensureDir(dir: string) {
 
 function getImageExtension(url: string) {
   const urlWithoutQuery = url.split("?")[0];
-  const match = urlWithoutQuery.match(/\.(jpg|jpeg|png|gif|webp|svg)$/i);
+  const match = urlWithoutQuery.match(/\.(jpg|jpeg|png|gif|webp|svg|heic)$/i);
   return match ? match[1].toLowerCase() : "jpg";
+}
+
+async function convertHeicToWebP(inputPath: string, outputPath: string) {
+  try {
+    const inputBuffer = fs.readFileSync(inputPath);
+    const outputBuffer = await heicConvert({
+      buffer: inputBuffer, // the HEIC file buffer
+      format: "JPEG",      // output format
+      quality: 1           // the jpeg compression quality, between 0 and 1
+    });
+
+    await sharp(outputBuffer).webp({ quality: 80 }).toFile(outputPath);
+    return true;
+  } catch (err: any) {
+    log.error(`Failed to convert HEIC to WebP with heic-convert: ${err.message}`);
+    // Fallback or retry logic if needed
+    return false;
+  }
 }
 
 // Download image and return local public path
@@ -271,12 +291,36 @@ async function saveNotionImage(
     const finalName = `${prefix}-${contentHash}.${ext}`;
     const finalPath = path.join(imagesDir, finalName);
 
-    // 3. Rename or reuse
+    // 3. Rename, convert or reuse
     if (fs.existsSync(finalPath)) {
-      fs.unlinkSync(destPath); // Remove temp
+      if (fs.existsSync(destPath)) fs.unlinkSync(destPath); // Remove temp
     } else {
-      fs.renameSync(destPath, finalPath);
-      log.debug(`Downloaded image: ${finalName}`);
+      if (ext === "heic") {
+        // Convert HEIC to WebP
+        const webpName = finalName.replace(/\.heic$/i, ".webp");
+        const webpPath = path.join(imagesDir, webpName);
+
+        if (fs.existsSync(webpPath)) {
+          fs.unlinkSync(destPath);
+        } else {
+          log.debug(`Converting HEIC to WebP: ${finalName} -> ${webpName}`);
+          const success = await convertHeicToWebP(destPath, webpPath);
+          if (success) {
+            fs.unlinkSync(destPath); // Remove original HEIC
+            // Return new path
+            const webPath = path.posix.join(publicPath, webpName);
+            imageCache.set(url, webPath);
+            return webPath;
+          } else {
+            // Fallback: keep original HEIC if conversion fails
+            fs.renameSync(destPath, finalPath);
+            log.warn(`Kept original HEIC due to conversion failure: ${finalName}`);
+          }
+        }
+      } else {
+        fs.renameSync(destPath, finalPath);
+        log.debug(`Downloaded image: ${finalName}`);
+      }
     }
 
     const webPath = path.posix.join(publicPath, finalName);
@@ -806,7 +850,7 @@ ${childContent}
         let hostname = "";
         try {
           hostname = new URL(url).hostname;
-        } catch {}
+        } catch { }
         return `<a class="bookmark" href="${url}" target="_blank" rel="noopener noreferrer"><span class="bookmark-title">${label}</span><span class="bookmark-url">${hostname}</span></a>`;
       });
 

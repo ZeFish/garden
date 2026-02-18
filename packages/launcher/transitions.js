@@ -12,9 +12,10 @@
  * @param {number} options.maxBlur - Maximum blur amount in px (default: 8)
  * @returns {Object} Svelte transition object
  */
-export function blurFade(node, { duration = 500, maxBlur = 20 } = {}) {
+export function blurFade(node, { duration = 500, maxBlur = 20, easing } = {}) {
   return {
     duration,
+    easing,
     css: (t) => `
             opacity: ${t};
             backdrop-filter: blur(${t * maxBlur}px);
@@ -34,10 +35,11 @@ export function blurFade(node, { duration = 500, maxBlur = 20 } = {}) {
  */
 export function scaleBlurFade(
   node,
-  { duration = 500, maxBlur = 20, start = 0.9 } = {},
+  { duration = 500, maxBlur = 20, start = 0.9, easing } = {},
 ) {
   return {
     duration,
+    easing,
     css: (t) => `
             opacity: ${t};
             transform: scale(${start + (1 - start) * t});
@@ -54,9 +56,10 @@ export function scaleBlurFade(
  * @param {number} options.maxBlur - Maximum blur amount in px (default: 8)
  * @returns {Object} Svelte transition object
  */
-export function blur(node, { duration = 500, maxBlur = 8 } = {}) {
+export function blur(node, { duration = 500, maxBlur = 8, easing } = {}) {
   return {
     duration,
+    easing,
     css: (t) => `backdrop-filter: blur(${t * maxBlur}px);`,
   };
 }

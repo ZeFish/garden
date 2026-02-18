@@ -25,6 +25,7 @@
   import { blurFade, scaleBlurFade } from "./transitions.js";
   import { inject } from "@stnd/utils/store";
   import Log from "@stnd/log";
+  import { quintOut } from "svelte/easing";
 
   const log = Log({ scope: "Launcher" });
 
@@ -122,6 +123,26 @@
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         launcherToggle();
+      }
+
+      // Shift + : to open launcher in command mode
+      if (
+        e.key === ":" &&
+        !e.metaKey &&
+        !e.ctrlKey &&
+        !e.altKey &&
+        !pState.open
+      ) {
+        const target = e.target;
+        const isInput =
+          target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.isContentEditable;
+
+        if (!isInput) {
+          e.preventDefault();
+          launcherToggle("::");
+        }
       }
     };
     window.addEventListener("keydown", handleGlobalKey);
@@ -345,7 +366,7 @@
 {#if pState.open}
   <div
     class="std-launcher-overlay no-rhythm"
-    transition:blurFade={{ duration: 200, maxBlur: 8 }}
+    transition:blurFade={{ duration: 200, maxBlur: 8, easing: quintOut }}
   >
     <!-- Backdrop -->
     <div
@@ -366,6 +387,7 @@
         duration: 200,
         maxBlur: 8,
         start: 0.95,
+        easing: quintOut,
       }}
       onclick={(e) => e.stopPropagation()}
     >
@@ -390,7 +412,7 @@
       <!-- Body -->
       <div class="std-launcher-body {coreWindowSize.height}">
         {#if ActiveViewComponent}
-          <div class="std-launcher-view" in:scaleBlurFade={{ duration: 400 }}>
+          <div class="std-launcher-view" in:scaleBlurFade={{ duration: 400, easing: quintOut }}>
             <ActiveViewComponent
               close={launcherClose}
               back={() => launcherView("search")}
@@ -545,6 +567,8 @@
     background-color: var(--surface-mid);
     background-image: var(--effect-grain);
     text-shadow: none !important;
+    position:relative;
+    z-index:1;
 
   }
 

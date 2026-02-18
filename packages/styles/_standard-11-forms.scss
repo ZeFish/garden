@@ -12,11 +12,9 @@ fieldset {
   border: var(--border);
   border-radius: var(--radius);
   padding: var(--space) !important;
-  background: color-mix(
-    in oklch,
-    var(--color-surface) 25%,
-    var(--color-background)
-  );
+  background: color-mix(in oklch,
+      var(--color-surface) 25%,
+      var(--color-background));
 }
 
 fieldset div,
@@ -25,7 +23,7 @@ fieldset p {
   padding: 0;
 }
 
-fieldset + button {
+fieldset+button {
   margin-block-start: var(--space);
 }
 
@@ -60,10 +58,12 @@ select {
     color var(--transition),
     background-color var(--transition),
     box-shadow var(--transition);
+
   &:hover {
     background-color: var(--surface-mid);
     box-shadow: var(--shadow-inset), var(--shadow-ring), var(--shadow-lg);
   }
+
   text-shadow: none !important;
 }
 
@@ -74,29 +74,32 @@ textarea {
 
 input::placeholder,
 textarea::placeholder {
-  color: var(--color-subtle); /* Change to your desired color */
+  color: var(--color-subtle);
+  /* Change to your desired color */
 }
 
 input:focus,
 textarea:focus,
 select:focus {
-  outline: var(--stroke-width) solid
-    oklch(from var(--color-accent) l c h / 0.25);
+  outline: var(--stroke-width) solid oklch(from var(--color-accent) l c h / 0.25);
   outline-offset: 0;
   background: var(--surface-mid);
   box-shadow: var(--shadow-inset), var(--shadow-ring), var(--shadow-glow);
 }
 
 select {
-  appearance: none; /* Remove default arrow */
+  appearance: none;
+  /* Remove default arrow */
   background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="%23666666" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>');
   background-repeat: no-repeat;
 
-  background-position: right 10px center; /* 10px from right, centered vertically */
-  padding-right: var(--space-half); /* Make space for the icon */
+  background-position: right 10px center;
+  /* 10px from right, centered vertically */
+  padding-right: var(--space-half);
+  /* Make space for the icon */
 }
 
-label + :is(input, textarea, select) {
+label+ :is(input, textarea, select) {
   margin-block-start: var(--space-d2);
 }
 
@@ -106,20 +109,22 @@ label {
   gap: var(--space-d2);
 }
 
-fieldset *:not(legend) + :is(label, select, button, .btn-group) {
+fieldset *:not(legend)+ :is(label, select, button, .btn-group) {
   margin-block-start: var(--space);
 }
-fieldset *:not(legend) + .btn-group {
+
+fieldset *:not(legend)+.btn-group {
   margin-block-start: var(--space-2);
 }
 
-input + :is(button, .btn-group) {
+input+ :is(button, .btn-group) {
   margin-block-start: var(--space-d2);
 }
 
 fieldset label:has(input[type="checkbox"], input[type="radio"]) {
   margin-block-start: var(--space);
 }
+
 /* Checkbox/Radio */
 input[type="checkbox"],
 input[type="radio"] {
@@ -146,19 +151,23 @@ input[type="radio"] {
     background-color: var(--surface-highest);
     box-shadow: var(--shadow-inset), var(--shadow-ring), var(--shadow-glow);
   }
+
   &:focus-visible {
     outline: var(--stroke-width) solid var(--color-accent);
     outline-offset: var(--stroke-width);
   }
+
   /* Checked state */
   &:checked {
     background-color: var(--color-accent);
     /* Raised effect when checked, with accent border for clarity */
     box-shadow: var(--shadow-raised), var(--shadow-lift);
   }
+
   &:checked:hover {
     box-shadow: var(--shadow-raised), var(--shadow-lift), var(--shadow-glow);
   }
+
   /* Checkmark using pseudo-element */
   &:checked::after {
     content: "";
@@ -183,9 +192,8 @@ input[type="checkbox"][role="switch"] {
   top: 0;
   /* --- 1. DEFINE DIMENSIONS --- */
   --switch-height: calc(var(--space) - var(--space-d3));
-  --switch-width: calc(
-    var(--switch-height) * 1.8
-  ); /* Try changing 1.5 to 3, it works! */
+  --switch-width: calc(var(--switch-height) * 1.8);
+  /* Try changing 1.5 to 3, it works! */
   --switch-padding: 2px;
 
   /* Thumb is height minus top/bottom padding */
@@ -200,10 +208,13 @@ input[type="checkbox"][role="switch"] {
   /* --- 2. CONTAINER SETUP --- */
   appearance: none;
   display: inline-flex;
-  align-items: center; /* Center vertical */
-  justify-content: flex-start; /* Force thumb to start at left */
+  align-items: center;
+  /* Center vertical */
+  justify-content: flex-start;
+  /* Force thumb to start at left */
 
-  box-sizing: border-box; /* Crucial: Includes padding in width calculation */
+  box-sizing: border-box;
+  /* Crucial: Includes padding in width calculation */
   padding: var(--switch-padding);
 
   height: var(--switch-height);
@@ -266,35 +277,38 @@ input[type="checkbox"][role="switch"] {
 }
 
 input[type="range"] {
-  -webkit-appearance: none; /* Webkit/Blink */
+  -webkit-appearance: none;
+  /* Webkit/Blink */
   appearance: none;
   cursor: pointer;
   /* Dimensions */
-  height: var(--space-half); /* Adjust track height */
+  height: var(--space-half);
+  /* Adjust track height */
   width: 100%;
   border-radius: 9999px;
   outline: none;
   padding: 0;
   box-shadow: var(--shadow-inset), var(--shadow-ring);
 
-  padding: 0; /* Crucial: allows thumb to touch edges */
-  border: none; /* Crucial: removes text-input borders */
+  padding: 0;
+  /* Crucial: allows thumb to touch edges */
+  border: none;
+  /* Crucial: removes text-input borders */
   background-origin: border-box;
-  overflow: hidden;
+
 
   /*
    * THE FILL MAGIC
    * uses the --slider-value variable passed in the style attribute
    */
-  background: linear-gradient(
-    to right,
-    var(--color-background, var(--color-accent)) 0%,
-    var(--color-background, var(--color-accent)) var(--slider-value),
-    var(--color-red, var(--color-surface)) var(--slider-value),
-    var(--color-red, var(--color-surface)) 100%
-  );
+  background: linear-gradient(to right,
+      var(--color-background, var(--color-accent)) 0%,
+      var(--color-background, var(--color-accent)) var(--slider-value),
+      var(--color-red, var(--color-surface)) var(--slider-value),
+      var(--color-red, var(--color-surface)) 100%);
   background: var(--surface-high);
 }
+
 input[type="range"]::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
@@ -312,6 +326,7 @@ input[type="range"]::-webkit-slider-thumb {
   */
   margin-top: 0;
 }
+
 input[type="range"]:hover::-webkit-slider-thumb {
   background: var(--color-accent);
   box-shadow: var(--shadow-raised), var(--shadow-ring), var(--shadow-lg);
