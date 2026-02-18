@@ -32,13 +32,16 @@
   // --- PROPS (all optional — the Launcher is fully self-booting) ---
   // Apps wire services via provide/inject (the Standard OS runtime store).
   // Props exist only for backward compat or one-off overrides.
-  let {
-    WelcomeView = null,
-    load = null,
-  } = $props();
+  let { WelcomeView = null, load = null } = $props();
 
   // --- STATE (Synced with Engine) ---
-  let pState = $state({ open: false, view: "search", query: "", props: {} });
+  let pState = $state({
+    open: false,
+    view: "search",
+    query: "",
+    contexts: ["global"],
+    props: {},
+  });
   let registryState = $state({ commands: [], views: {} });
   let searchResults = $state([]);
   let isSearching = $state(false);
@@ -412,7 +415,10 @@
       <!-- Body -->
       <div class="std-launcher-body {coreWindowSize.height}">
         {#if ActiveViewComponent}
-          <div class="std-launcher-view" in:scaleBlurFade={{ duration: 400, easing: quintOut }}>
+          <div
+            class="std-launcher-view"
+            in:scaleBlurFade={{ duration: 400, easing: quintOut }}
+          >
             <ActiveViewComponent
               close={launcherClose}
               back={() => launcherView("search")}
@@ -567,9 +573,8 @@
     background-color: var(--surface-mid);
     background-image: var(--effect-grain);
     text-shadow: none !important;
-    position:relative;
-    z-index:1;
-
+    position: relative;
+    z-index: 1;
   }
 
   .std-launcher-input {
@@ -596,7 +601,6 @@
     padding: var(--trim);
     transition: all var(--transition);
     box-shadow: var(--shadow-inset);
-
   }
 
   .std-launcher-body.tall {
@@ -644,7 +648,8 @@
     .std-launcher-item-icon {
       color: var(--color-foreground);
     }
-    .std-launcher-item-title, .std-launcher-item-desc {
+    .std-launcher-item-title,
+    .std-launcher-item-desc {
       color: var(--color-accent);
     }
   }

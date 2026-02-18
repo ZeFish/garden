@@ -46,8 +46,7 @@ const noteActions = [
       title: "Edit Current Note",
       desc: "Edit note you're currently viewing",
       icon: "ph:pencil-simple",
-      context: "note",
-      requireOwner: true,
+      context: ["note", "owner"],
     },
     action: async () => {
       const currentUser = visitorStore.get();
@@ -147,8 +146,7 @@ const noteActions = [
       title: "Delete Current Note",
       desc: "Permanently remove this note",
       icon: "ph:trash",
-      context: "note",
-      requireOwner: true,
+      context: ["note", "owner"],
     },
     action: async () => {
       const slug = getCurrentSlug();
@@ -180,6 +178,7 @@ const noteActions = [
       title: "Copy Short Link",
       desc: "Copy short link (stdn.gd) to clipboard",
       icon: "copy",
+      context: "note",
     },
     action: async () => {
       const slug = getCurrentSlug();
@@ -210,6 +209,7 @@ const noteActions = [
       title: "Copy Content",
       desc: "Copy raw markdown content to clipboard",
       icon: "ph:clipboard-text",
+      context: "note",
     },
     action: async () => {
       const slug = getCurrentSlug();

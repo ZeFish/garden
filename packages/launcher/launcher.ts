@@ -32,26 +32,14 @@ export type ViewTrigger = string;
 export type PromptText = string;
 
 export interface CommandMeta {
-  title: string;
-  desc?: string;
-  type?: "action" | "view";
-  icon?: string;
   context?: string | string[];
   requireRole?: string | string[];
-  requireOwner?: boolean;
   size?: { width: string; height: string };
 }
 
 export interface Command {
-  trigger: string;
-  title: string;
-  desc?: string;
-  type: "action" | "view";
-  icon?: string;
-  component?: any;
   context?: string | string[];
   requireRole?: string | string[];
-  requireOwner?: boolean;
   action?: () => void;
   size?: { width: string; height: string };
 }
@@ -79,7 +67,7 @@ export interface PaletteState {
   view: string;
   returnTo: string | null;
   query: string;
-  context: string;
+  contexts: string[];
   props?: any;
   dynamicSize?: { width: string; height: string } | null;
 }
@@ -98,7 +86,7 @@ export const palette = writable<PaletteState>({
   view: "search",
   returnTo: null,
   query: "",
-  context: "global",
+  contexts: ["global"],
 });
 
 // App-specific filter (still module-scoped — not worth a store key)
@@ -176,7 +164,6 @@ export function register(
       icon: meta.icon,
       context: meta.context,
       requireRole: meta.requireRole,
-      requireOwner: meta.requireOwner,
       action: meta.type === "view" ? () => launcherView(trigger) : handler,
       component: meta.type === "view" ? handler : undefined,
     };
@@ -312,14 +299,28 @@ export function computeMatches(
 ): LauncherResult[] {
   const isCommand = query.startsWith("::");
   const contextualCommands = registryCommands.filter((cmd) => {
-    // Basic role filtering if store is available
+    // 1. Role filtering
     if (cmd.requireRole && currentUser) {
       const roles = Array.isArray(cmd.requireRole)
         ? cmd.requireRole
         : [cmd.requireRole];
       if (!roles.includes(currentUser.role)) return false;
     }
-    return true; // Simplified for now
+
+    // 2. Context filtering
+    // If command defines a context, the palette must have it.
+    // context: "note" means palette.contexts must contain "note"
+    // context: ["note", "owner"] means palette.contexts must contain BOTH "note" and "owner"
+    if (cmd.context) {
+      const activeContexts = get(palette).contexts || [];
+      const requiredContexts = Array.isArray(cmd.context) ? cmd.context : [cmd.context];
+
+      // Every required context must be present in active contexts
+      const hasRequiredContexts = requiredContexts.every(c => activeContexts.includes(c));
+      if (!hasRequiredContexts) return false;
+    }
+
+    return true;
   });
 
   if (isCommand) {
@@ -406,6 +407,10 @@ export function setSize(size: { width: string; height: string } | null) {
   palette.update((p) => ({ ...p, dynamicSize: size }));
 }
 
+export function setContexts(contexts: string[]) {
+  palette.update((p) => ({ ...p, contexts }));
+}
+
 export function launcherClose() {
   palette.update((p) => ({ ...p, open: false }));
 }
@@ -430,31 +435,29 @@ export function execute(item: LauncherResult) {
 }
 export function getPageState(user: any = null): any {
   if (typeof window === "undefined") {
-    return { context: "global", noteSlug: null, isOwnNote: false };
+    return { contexts: ["global"] };
   }
 
   const path = window.location.pathname;
   const state: any = {
-    context: "global",
+    contexts: ["global"],
     noteSlug: null,
-    isOwnNote: false,
   };
 
   if (path.startsWith("/writer") || path.startsWith("/editor")) {
-    state.context = "editor";
+    state.contexts.push("editor");
     return state;
   }
 
   // Common pattern for notes
   const noteMatch = path.match(/^\/([^/]+)$/);
   if (noteMatch) {
-    state.context = "note";
+    state.contexts.push("note");
     state.noteSlug = noteMatch[1];
-    // isOwnNote logic would require user ID comparison, can be refined in apps
   }
 
   if (path === "/") {
-    state.context = "home";
+    state.contexts.push("home");
   }
   return state;
 }

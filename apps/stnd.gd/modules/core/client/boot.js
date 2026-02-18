@@ -18,7 +18,7 @@ import {
   setVisitor,
   clearVisitor,
 } from "@modules/core/models/Visitor.js";
-import { launcherToggle } from "@stnd/launcher/launcher";
+import { launcherToggle, setContexts } from "@stnd/launcher/launcher";
 
 import { initKeyboard, registerShortcut } from "@stnd/client/keyboard";
 import { initGestures } from "@stnd/client/gestures";
@@ -44,6 +44,7 @@ async function boot() {
   try {
     // 1. Auth Hydration (Trust the Server)
     hydrateAuthFromServer();
+    updateContexts();
 
     // 2. Environment Initialization (Parallel for speed)
     await Promise.all([
@@ -159,6 +160,28 @@ function hydrateAuthFromServer() {
   }
 }
 
+function updateContexts() {
+  const visitor = window.__INITIAL_VISITOR__;
+  const note = window.__INITIAL_NOTE__;
+  const path = window.location.pathname;
+
+  const contexts = ["global"];
+
+  if (path === "/") contexts.push("home");
+  if (path.startsWith("/writer")) contexts.push("editor");
+
+  if (note) {
+    contexts.push("note");
+    // Check if current visitor is the owner (or admin)
+    if (visitor && (visitor.id === note.owner_id || visitor.role === "admin") && !visitor.isAnonymous) {
+      contexts.push("owner");
+    }
+  }
+
+  log.info("🎯 Page Contexts:", contexts);
+  setContexts(contexts);
+}
+
 // ─── Self-Execute ───────────────────────────────────────────────────────
 // This module is injected by the core module manifest via `scripts:`.
 // It runs once (ES modules are cached), boots the OS, and registers
@@ -168,4 +191,5 @@ boot();
 
 document.addEventListener("astro:after-swap", () => {
   hydrateAuthFromServer();
+  updateContexts();
 });
