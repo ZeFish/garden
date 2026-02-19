@@ -91,7 +91,7 @@ export function registerShortcut({
   action,
   id,
 }) {
-  log.info("registerShortcut", key, meta, shift, action, id);
+  log.debug("registerShortcut", key, meta, shift, action, id);
   const shortcutId =
     id || `${meta ? "Meta+" : ""}${shift ? "Shift+" : ""}${key}`;
 
@@ -111,7 +111,6 @@ export function registerShortcut({
  * @param {Function} [options.onTypeSearch] - Callback for typing to search
  */
 export function initKeyboard({ onTypeSearch } = {}) {
-  log.warn("FUCKER");
   if (isInitialized) {
     return;
   }
@@ -134,7 +133,7 @@ function handleGlobalKeyboard(e, { onTypeSearch }) {
   // Using log.debug so you can control verbosity via your Log config
   try {
     // Some log implementations may throw on complex objects; keep it simple
-    log.info(
+    log.debug(
       "[Keyboard] key:",
       String(e.key),
       "meta:",
