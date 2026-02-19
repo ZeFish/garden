@@ -36,7 +36,7 @@
     background-color: oklch(from var(--color-foreground) l c h / 0.15);
     backdrop-filter: var(--filter-glass);
     box-shadow: var(--shadow-lg) !important;
-    transition: width var(--duration-instant) var(--ease-standard);
+    transition: width var(--transition-fast);
     border-radius: var(--radius);
   }
 </style>

@@ -17,7 +17,7 @@
 
 import Log from "@stnd/log";
 
-const log = Log({ scope: "ImageZoom" });
+const log = Log({ scope: "Image Zoom" });
 
 /** @type {ImageZoom | null} */
 let instance = null;
@@ -76,7 +76,7 @@ export class ImageZoom {
     document.removeEventListener("click", this._onClick);
     document.addEventListener("click", this._onClick);
 
-    log.info(`Rescanned — ${this.images.length} zoomable image(s)`);
+    log.debug(`Rescanned — ${this.images.length} zoomable image(s)`);
     return this.images.length;
   }
 
@@ -91,9 +91,7 @@ export class ImageZoom {
 
   /** Refresh the cached list of zoomable images. */
   _refreshImages() {
-    this.images = Array.from(
-      document.querySelectorAll(this.options.selector),
-    );
+    this.images = Array.from(document.querySelectorAll(this.options.selector));
   }
 
   /**
@@ -229,8 +227,7 @@ export class ImageZoom {
     const idx = this.images.indexOf(this.originalImage);
     if (idx === -1) return;
 
-    const next =
-      (idx + direction + this.images.length) % this.images.length;
+    const next = (idx + direction + this.images.length) % this.images.length;
     const nextImg = this.images[next];
 
     if (nextImg && this.overlay) {
@@ -256,7 +253,7 @@ export class ImageZoom {
 export function initImageZoom(options) {
   if (!instance) {
     instance = new ImageZoom(options);
-    log.info("Initialized");
+    log.debug("Initialized");
   }
   return instance;
 }

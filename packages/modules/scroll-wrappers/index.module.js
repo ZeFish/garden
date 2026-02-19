@@ -5,5 +5,5 @@
 export default {
   id: "stnd-scroll-wrappers",
   name: "Stnd :: Client :: Scroll Wrappers",
-  scripts: ["@stnd/client/modules/scroll-wrappers/client"],
+  scripts: ["@stnd/modules/scroll-wrappers/client"],
 };

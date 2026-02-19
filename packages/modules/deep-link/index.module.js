@@ -5,5 +5,5 @@
 export default {
   id: "stnd-deep-link",
   name: "Stnd :: Client :: Deep Link",
-  scripts: ["@stnd/client/modules/deep-link/client"],
+  scripts: ["@stnd/modules/deep-link/client"],
 };

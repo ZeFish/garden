@@ -3,8 +3,8 @@
  *
  * Auto-detects e-ink displays and applies optimized styling.
  */
-import { initEInk } from "../../eink.js";
+import { initEInk } from "@stnd/client/eink.js";
 
 if (typeof window !== "undefined") {
-    initEInk();
+  initEInk();
 }

@@ -3,10 +3,10 @@
  *
  * Enables swipe-back navigation and double-click actions with sensible defaults.
  */
-import { initGestures } from "../../gestures.js";
+import { initGestures } from "@stnd/client/gestures.js";
 
 if (typeof window !== "undefined") {
-    initGestures({
-        onSwipeBack: () => window.history.back(),
-    });
+  initGestures({
+    onSwipeBack: () => window.history.back(),
+  });
 }

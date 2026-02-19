@@ -180,8 +180,6 @@ export function register(
  * Boot the Launcher system by collecting extensions from the module system
  */
 export async function bootLauncher() {
-  log.info("Booting Launcher Engine...");
-
   // 1. Clear registry
   registry.set({ commands: [], views: {} });
 
@@ -279,7 +277,7 @@ export async function bootLauncher() {
     log.debug("No themes discovered via hook");
   }
 
-  log.success("Engine Bootstrapped");
+  log.debug("Initialized");
 }
 
 // =============================================================================
@@ -313,10 +311,14 @@ export function computeMatches(
     // context: ["note", "owner"] means palette.contexts must contain BOTH "note" and "owner"
     if (cmd.context) {
       const activeContexts = get(palette).contexts || [];
-      const requiredContexts = Array.isArray(cmd.context) ? cmd.context : [cmd.context];
+      const requiredContexts = Array.isArray(cmd.context)
+        ? cmd.context
+        : [cmd.context];
 
       // Every required context must be present in active contexts
-      const hasRequiredContexts = requiredContexts.every(c => activeContexts.includes(c));
+      const hasRequiredContexts = requiredContexts.every((c) =>
+        activeContexts.includes(c),
+      );
       if (!hasRequiredContexts) return false;
     }
 

@@ -96,7 +96,7 @@ export function initCopyButtons(root = document) {
   }
 
   if (count > 0) {
-    log.info(`Enhanced ${count} code block(s)`);
+    log.debug(`Enhanced ${count} code block(s)`);
   }
 
   return count;

@@ -5,5 +5,5 @@
 export default {
   id: "stnd-gestures",
   name: "Stnd :: Client :: Gestures",
-  scripts: ["@stnd/client/modules/gestures/client"],
+  scripts: ["@stnd/modules/gestures/client"],
 };

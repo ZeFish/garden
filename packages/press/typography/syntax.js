@@ -257,9 +257,26 @@ ${match.content}
 </div>`;
 });
 
+registerPattern("full", { type: "smart", priority: 50 }, (match) => {
+  return `<div class="full">
+
+${match.content}
+
+</div>`;
+});
+
 // Feature sizing - wraps in div to allow markdown processing
 registerPattern("feature", { type: "smart", priority: 50 }, (match) => {
   return `<div class="feature">
+
+${match.content}
+
+</div>`;
+});
+
+// Feature sizing - wraps in div to allow markdown processing
+registerPattern("editorial", { type: "smart", priority: 50 }, (match) => {
+  return `<div class="editorial">
 
 ${match.content}
 
@@ -403,7 +420,7 @@ ${match.content}
 });
 
 // Card container
-registerPattern("card", { type: "block", priority: 40 }, (match) => {
+registerPattern("card", { type: "smart", priority: 40 }, (match) => {
   return `<div class="card">
 
 ${match.content}

@@ -56,7 +56,7 @@
     "@stnd/themes": "workspace:*",
     "@stnd/ui": "workspace:*",
     "@stnd/utils": "workspace:*",
-    "astro": "6.0.0-beta.12",
+    "astro": "6.0.0-beta.14",
     "astro-icon": "^1.1.5",
     "codemirror": "^6.0.2",
     "dompurify": "^3.3.1",

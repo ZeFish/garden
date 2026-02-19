@@ -91,6 +91,7 @@ export function registerShortcut({
   action,
   id,
 }) {
+  log.info("registerShortcut", key, meta, shift, action, id);
   const shortcutId =
     id || `${meta ? "Meta+" : ""}${shift ? "Shift+" : ""}${key}`;
 
@@ -110,12 +111,16 @@ export function registerShortcut({
  * @param {Function} [options.onTypeSearch] - Callback for typing to search
  */
 export function initKeyboard({ onTypeSearch } = {}) {
+  log.warn("FUCKER");
   if (isInitialized) {
     return;
   }
   isInitialized = true;
-  window.addEventListener("keydown", (e) =>
-    handleGlobalKeyboard(e, { onTypeSearch }),
+  // Use capture so the keyboard handler runs early in the event phase
+  window.addEventListener(
+    "keydown",
+    (e) => handleGlobalKeyboard(e, { onTypeSearch }),
+    true,
   );
 }
 
@@ -125,13 +130,35 @@ export function initKeyboard({ onTypeSearch } = {}) {
  * @param {object} options
  */
 function handleGlobalKeyboard(e, { onTypeSearch }) {
+  // DEBUG: show what events arrive here
+  // Using log.debug so you can control verbosity via your Log config
+  try {
+    // Some log implementations may throw on complex objects; keep it simple
+    log.info(
+      "[Keyboard] key:",
+      String(e.key),
+      "meta:",
+      !!e.metaKey,
+      "ctrl:",
+      !!e.ctrlKey,
+      "target:",
+      e.target && e.target.tagName ? e.target.tagName : String(e.target),
+    );
+  } catch (err) {
+    // Swallow logging errors to avoid breaking keyboard handling
+    // eslint-disable-next-line no-empty
+  }
+
   const target = e.target;
   const isMac = /Mac|iPhone|iPad|iPod/.test(navigator.userAgent);
   const isCmd = isMac ? e.metaKey : e.ctrlKey;
 
   // Don't trigger other shortcuts when typing in inputs or contentEditable
   const isTypingInField =
-    ["INPUT", "TEXTAREA"].includes(target.tagName) || target.isContentEditable;
+    target &&
+    typeof target === "object" &&
+    (["INPUT", "TEXTAREA"].includes(target.tagName) ||
+      target.isContentEditable);
 
   if (isTypingInField) {
     return;
@@ -139,32 +166,40 @@ function handleGlobalKeyboard(e, { onTypeSearch }) {
 
   // Check registered shortcuts
   for (const shortcut of shortcutRegistry.values()) {
-    const keyMatch = e.key.toLowerCase() === shortcut.key.toLowerCase();
-    const metaMatch = shortcut.meta ? isCmd : !isCmd; // Exact match on meta modifier
-    const shiftMatch = shortcut.shift ? e.shiftKey : !e.shiftKey; // Exact match on shift modifier
+    const keyMatch =
+      typeof e.key === "string" &&
+      e.key.toLowerCase() === String(shortcut.key).toLowerCase();
+    // Keep the matching logic explicit
+    const metaMatches = !!shortcut.meta === !!isCmd;
+    const shiftMatches = !!shortcut.shift === !!e.shiftKey;
 
-    // Loose check: If meta is NOT required, we don't strictly forbid it unless it's a typing scenario
-    // But for shortcuts, we usually want precision.
-    // Let's stick to the previous behavior logic:
-    // If the shortcut definition says "meta: true", we need isCmd.
-    // If "meta: false" (default), we usually don't care if cmd is pressed OR we explicitly don't want it.
-    // To match typical app behavior: if I press Cmd+K, it shouldn't trigger a 'k' shortcut.
-
-    // Strict matching protocol:
-    if (
-      keyMatch &&
-      shortcut.meta === isCmd &&
-      shortcut.shift === !!e.shiftKey
-    ) {
-      e.preventDefault();
-      shortcut.action(e);
+    if (keyMatch && metaMatches && shiftMatches) {
+      // Prevent default browser action (if any) and run the action
+      try {
+        e.preventDefault();
+      } catch (err) {
+        // ignore if preventDefault fails in weird environments
+      }
+      try {
+        shortcut.action(e);
+      } catch (err) {
+        log.error("Error executing shortcut action", err);
+      }
       return;
     }
   }
 
   // Handle Type-to-Search (if configured)
   if (onTypeSearch && shouldInitiateSearch(e)) {
-    e.preventDefault();
-    onTypeSearch(e.key);
+    try {
+      e.preventDefault();
+    } catch (err) {
+      // ignore
+    }
+    try {
+      onTypeSearch(e.key);
+    } catch (err) {
+      log.error("Error in onTypeSearch handler", err);
+    }
   }
 }

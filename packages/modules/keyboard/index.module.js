@@ -5,5 +5,5 @@
 export default {
   id: "stnd-keyboard",
   name: "Stnd :: Client :: Keyboard",
-  scripts: ["@stnd/client/modules/keyboard/client"],
+  scripts: ["client.js"],
 };
