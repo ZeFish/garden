@@ -7,5 +7,9 @@ export default {
             path: "/api/users/[id]/custom.css",
             entrypoint: "routes/api/users/[id]/custom.css.ts",
         },
+        {
+            path: "/api/publish/[slug]",
+            entrypoint: "routes/api/publish/[slug].ts",
+        },
     ],
 };
