@@ -106,7 +106,9 @@
 }
 
 .language-markdown .token.heading,
-.language-md .token.heading {
+.language-md .token.heading,
+.language-markdown .token.title,
+.language-md .token.title {
   color: var(--color-header);
   font-weight: bold;
 }

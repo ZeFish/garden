@@ -1,0 +1,137 @@
+---
+/**
+ * Pagination.astro — Zero-JS pagination nav
+ *
+ * Renders a previous / page numbers / next navigation bar.
+ * Uses standard button classes (ghost, outline) from @stnd/styles.
+ *
+ * Usage:
+ *   <Pagination currentPage={2} totalPages={5} baseUrl="/chroniques/page" firstPageUrl="/chroniques" />
+ *
+ * URL pattern:
+ *   Page 1 → firstPageUrl (or baseUrl if omitted)
+ *   Page N → baseUrl/N   (e.g. /chroniques/page/2)
+ */
+import Icon from "./Icon.astro";
+
+interface Props {
+  currentPage: number;
+  totalPages: number;
+  baseUrl: string;
+  /** URL for page 1 when it differs from baseUrl (e.g. "/chroniques" vs "/chroniques/page") */
+  firstPageUrl?: string;
+  class?: string;
+}
+
+const { currentPage, totalPages, baseUrl, firstPageUrl, class: className } = Astro.props;
+
+function pageUrl(page: number) {
+  return page === 1 ? (firstPageUrl ?? baseUrl) : `${baseUrl}/${page}`;
+}
+
+/** Build the list of page numbers to show, with ellipsis gaps. */
+function getPageNumbers(current: number, total: number): (number | "ellipsis")[] {
+  if (total <= 7) {
+    return Array.from({ length: total }, (_, i) => i + 1);
+  }
+  const pages: (number | "ellipsis")[] = [1];
+  if (current > 3) pages.push("ellipsis");
+  for (let i = Math.max(2, current - 1); i <= Math.min(total - 1, current + 1); i++) {
+    pages.push(i);
+  }
+  if (current < total - 2) pages.push("ellipsis");
+  pages.push(total);
+  return pages;
+}
+
+const pages = getPageNumbers(currentPage, totalPages);
+const hasPrev = currentPage > 1;
+const hasNext = currentPage < totalPages;
+---
+
+{totalPages > 1 && (
+  <nav
+    role="navigation"
+    aria-label="pagination"
+    class:list={["stnd-pagination", className]}
+  >
+    <ul>
+      <li>
+        {hasPrev ? (
+          <a href={pageUrl(currentPage - 1)} class="btn ghost">
+            <Icon icon="lucide:chevron-left" width="1em" height="1em" />
+            Précédent
+          </a>
+        ) : (
+          <span class="btn ghost" aria-disabled="true">
+            <Icon icon="lucide:chevron-left" width="1em" height="1em" />
+            Précédent
+          </span>
+        )}
+      </li>
+
+      {pages.map((p) =>
+        p === "ellipsis" ? (
+          <li aria-hidden="true">
+            <span class="btn ghost icon ellipsis">
+              <Icon icon="lucide:ellipsis" width="1em" height="1em" />
+            </span>
+          </li>
+        ) : (
+          <li>
+            <a
+              href={pageUrl(p)}
+              class:list={["btn page-number", p === currentPage ? "outline" : "ghost"]}
+              aria-current={p === currentPage ? "page" : undefined}
+            >
+              {p}
+            </a>
+          </li>
+        )
+      )}
+
+      <li>
+        {hasNext ? (
+          <a href={pageUrl(currentPage + 1)} class="btn ghost">
+            Suivant
+            <Icon icon="lucide:chevron-right" width="1em" height="1em" />
+          </a>
+        ) : (
+          <span class="btn ghost" aria-disabled="true">
+            Suivant
+            <Icon icon="lucide:chevron-right" width="1em" height="1em" />
+          </span>
+        )}
+      </li>
+    </ul>
+  </nav>
+)}
+
+<style>
+  .stnd-pagination {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+  }
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-d6, 0.25rem);
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .page-number {
+    min-width: 2.25rem;
+    justify-content: center;
+  }
+  .ellipsis {
+    pointer-events: none;
+    opacity: 0.5;
+  }
+  [aria-disabled="true"] {
+    opacity: 0.4;
+    pointer-events: none;
+  }
+</style>

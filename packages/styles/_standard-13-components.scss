@@ -192,9 +192,11 @@ a.btn.ghost {
   }
 
   &:active {
-    background-color: color-mix(in oklch,
-        currentColor 5%,
-        var(--color-background-hover));
+    background-color: color-mix(
+      in oklch,
+      currentColor 5%,
+      var(--color-background-hover)
+    );
   }
 }
 
@@ -215,16 +217,15 @@ a.btn.ghost {
 }
 
 .badge {
-  @extend %padding-text;
-  padding: 0 var(--space-d3);
+  padding: 0 var(--space-d3) var(--space-d12) var(--space-d3);
   background-color: var(--color-accent);
   color: var(--color-on-accent);
   border-radius: 999px;
-  border: var(--border);
+  border: none;
   font-size: var(--size-sm);
   display: inline-flex;
   align-items: center;
-  gap: var(--space-d2);
+  gap: var(--space-d3);
   text-box-trim: trim-both;
   text-box-edge: cap alphabetic;
   text-decoration: none;
@@ -232,8 +233,13 @@ a.btn.ghost {
   font-family: var(--font-interface);
   user-select: none;
   transition: all var(--transition-fast);
+  box-shadow: var(--shadow-ring);
 
   font-variation-settings: "wdth" 900;
+
+  svg {
+    vertical-align: middle;
+  }
 
   &.small {
     padding: 0 var(--space-d4) !important;
@@ -243,11 +249,6 @@ a.btn.ghost {
   &.smaller {
     padding: 0 var(--space-d4) !important;
     font-size: var(--size-2xs);
-  }
-
-  svg {
-    max-height: var(--size-xs);
-    margin-inline: calc(var(--space-d3) * -2);
   }
 
   ::selection {
@@ -271,20 +272,17 @@ a.btn.ghost {
 a.badge:hover,
 .badge a:hover {
   color: var(--color-on-accent);
-  background: color-mix(in oklch,
-      var(--color-accent) 70%,
-      var(--color-surface));
+  background: color-mix(
+    in oklch,
+    var(--color-accent) 70%,
+    var(--color-surface)
+  );
 }
 
 .badge.secondary,
 a.badge.secondary {
   background-color: var(--color-surface);
   color: var(--color-foreground);
-
-  svg {
-    max-height: var(--size-xs);
-    margin-inline: calc(var(--space-d3) * -2);
-  }
 }
 
 a.badge.secondary:hover,
@@ -296,11 +294,6 @@ a.badge.secondary:hover,
 .badge.outline {
   background-color: transparent;
   color: var(--color-muted);
-
-  svg {
-    max-height: var(--size-xs);
-    margin-inline: calc(var(--space-d3) * -2);
-  }
 
   &:hover,
   a:hover {
@@ -314,11 +307,6 @@ a.badge.secondary:hover,
   border-color: transparent;
   color: var(--color-muted);
 
-  svg {
-    max-height: var(--size-xs);
-    margin-inline: calc(var(--space-d3) * -2);
-  }
-
   &:hover {
     color: var(--color-foreground);
     background: var(--color-surface);
@@ -327,15 +315,12 @@ a.badge.secondary:hover,
 
 .badge.destructive {
   background-color: var(--color-surface);
-  border-color: color-mix(in oklch,
-      var(--color-error) 10%,
-      var(--color-border));
+  border-color: color-mix(
+    in oklch,
+    var(--color-error) 10%,
+    var(--color-border)
+  );
   color: var(--color-error);
-
-  svg {
-    max-height: var(--size-xs);
-    margin-inline: calc(var(--space-d3) * -2);
-  }
 
   &:hover,
   a:hover {
@@ -348,13 +333,16 @@ a.badge.secondary:hover,
   font-family: var(--font-interface);
   --color-alert: var(--color-accent);
   padding: var(--space-d2);
-  color: color-mix(in oklch,
-      var(--color-alert) 25%,
-      var(--color-foreground)) !important;
+  color: color-mix(
+    in oklch,
+    var(--color-alert) 25%,
+    var(--color-foreground)
+  ) !important;
   /* Alpha overlay works consistently on both light and dark backgrounds:
    light bg → pale tint, dark bg → visible colored tint */
   background: oklch(from var(--color-alert) l c h / 0.1);
-  border-left: var(--stroke-width) solid oklch(from var(--color-alert) l c h / 0.5);
+  border-left: var(--stroke-width) solid
+    oklch(from var(--color-alert) l c h / 0.5);
   box-shadow: var(--shadow-raised);
   text-shadow: none !important;
 }
@@ -498,10 +486,6 @@ a.badge.secondary:hover,
     border-radius: 0;
   }
 
-  svg {
-    max-height: var(--size-base);
-  }
-
   h3 {
     font-size: var(--scale-2);
   }
@@ -515,7 +499,7 @@ a.badge.secondary:hover,
   }
 }
 
-.card>header:first-child {
+.card > header:first-child {
   background: var(--surface-mid);
   box-shadow: var(--shadow);
   padding: var(--space);
@@ -536,18 +520,18 @@ a.badge.secondary:hover,
     font-size: var(--size-sm);
   }
 
-  +* {
+  + * {
     margin-block-start: var(--space);
   }
 }
 
-.card.icon>header:first-child {
+.card.icon > header:first-child {
   display: flex;
   align-items: center;
   justify-content: space-between;
 }
 
-.card>footer:last-child {
+.card > footer:last-child {
   margin-top: var(--space-d2);
 }
 
@@ -594,11 +578,13 @@ card.inset {
   font-size: var(--size-sm);
 
   .callout-title,
-  >summary {
+  > summary {
     position: relative;
-    color: color-mix(in oklch,
-        var(--color-callout) 50%,
-        var(--color-foreground));
+    color: color-mix(
+      in oklch,
+      var(--color-callout) 50%,
+      var(--color-foreground)
+    );
     display: flex;
     gap: var(--leading);
     font-weight: var(--font-weight-bold, bold);
@@ -618,9 +604,11 @@ card.inset {
 
   .callout-content {
     color: var(--color-foreground);
-    background: color-mix(in oklch,
-        var(--color-callout) 0.5%,
-        color-mix(in oklch, var(--surface-low) 25%, var(--color-background)));
+    background: color-mix(
+      in oklch,
+      var(--color-callout) 0.5%,
+      color-mix(in oklch, var(--surface-low) 25%, var(--color-background))
+    );
     line-height: var(--line-height-compact);
     box-shadow: var(--shadow-inset), var(--shadow-ring);
     border-radius: min(8px, var(--radius));
@@ -647,7 +635,7 @@ card.inset {
       margin: var(--space-d2) 0;
     }
 
-    >.callout {
+    > .callout {
       margin: calc(var(--space) * -1);
 
       .callout-content {
@@ -726,7 +714,7 @@ card.inset {
 }
 
 // Details/Summary specific callout styles
-details>summary {
+details > summary {
   list-style: none;
   /* removes marker in Firefox */
 }
@@ -772,7 +760,7 @@ details .callout-fold {
 }
 
 // Caption Callout (after an image)
-p:has(img)+.callout[data-callout="caption" i] {
+p:has(img) + .callout[data-callout="caption" i] {
   padding: 0;
   background: none;
   border: none;
@@ -940,9 +928,11 @@ a.skip-link {
 
   /* Hover state (if user moves mouse while focused) */
   &:hover {
-    background: color-mix(in srgb,
-        var(--color-accent) 90%,
-        var(--color-background));
+    background: color-mix(
+      in srgb,
+      var(--color-accent) 90%,
+      var(--color-background)
+    );
     color: var(--color-background);
   }
 
@@ -984,6 +974,9 @@ a.skip-link {
     opacity: 0;
     box-shadow: var(--shadow-ring), var(--shadow-glow);
     transition: box-shadow var(--transition);
+
+    /* Not sure if I like the whole idea but dont want to lose the code so I've hidden it for now  */
+    display: none;
   }
 
   &::before {
@@ -1005,7 +998,7 @@ a.skip-link {
     opacity: 1;
   }
 
-  &>* {
+  & > * {
     margin-block-end: 0;
     /* Remove table's own margin */
     min-width: 100%;

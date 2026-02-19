@@ -127,6 +127,15 @@ section.container-hero {
   }
 }
 
+dt {
+  color: var(--color-header);
+  font-weight: var(--font-weight-bold);
+  & + dd {
+    margin-block-start: var(--space-half);
+    line-height: var(--line-height-compact);
+  }
+}
+
 /* =========================== */
 /* BODY PADDING NEGATION       */
 /* =========================== */

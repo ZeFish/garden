@@ -133,6 +133,63 @@ export async function PUT({ params, request, locals }: any) {
 }
 
 /**
+ * DELETE handler - Unpublish a note
+ * DELETE /api/publish/:slug
+ */
+export async function DELETE({ params, request, locals }: any) {
+  try {
+    const { root } = locals;
+    if (!root?.db) {
+      return json({ error: "Service unavailable" }, 503);
+    }
+
+    const apiKey = request.headers.get("x-api-key");
+    if (!apiKey) {
+      return json({ error: "Missing x-api-key header" }, 401);
+    }
+
+    const user = await authenticateApiKey(root.db, apiKey);
+    if (!user) {
+      return json({ error: "Invalid API key" }, 401);
+    }
+
+    const slug = params.slug;
+    if (!slug) {
+      return json({ error: "Missing slug parameter" }, 400);
+    }
+
+    // Find the note for this user + slug
+    const existing = await root.db
+      .prepare("SELECT nano_id FROM notes WHERE slug = ? AND owner_id = ?")
+      .bind(slug, user.id)
+      .first();
+
+    if (!existing) {
+      return json({ error: "Note not found" }, 404);
+    }
+
+    // Impersonate user so Note.uproot permission checks pass
+    const Visitor = (await import("@modules/core/models/Visitor")).default;
+    root.visitor = new Visitor({
+      id: user.id,
+      username: user.username,
+      email: user.email,
+      role: user.role,
+      tier: user.tier,
+    });
+
+    const { Note } = await import("@modules/core/models/Note");
+    await Note.uproot(root, existing.nano_id);
+
+    log.info(`Note deleted via API: ${slug} by ${user.username}`);
+    return json({ success: true, slug }, 200);
+  } catch (error: any) {
+    log.error("Delete API error:", error);
+    return json({ error: error.message || "Internal server error" }, 500);
+  }
+}
+
+/**
  * OPTIONS handler - CORS preflight
  */
 export async function OPTIONS() {
@@ -159,7 +216,7 @@ function json(data: any, status = 200) {
 function corsHeaders(): Record<string, string> {
   return {
     "Access-Control-Allow-Origin": "*",
-    "Access-Control-Allow-Methods": "PUT, OPTIONS",
+    "Access-Control-Allow-Methods": "PUT, DELETE, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type, x-api-key",
   };
 }

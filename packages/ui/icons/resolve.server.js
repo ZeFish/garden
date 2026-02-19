@@ -1,5 +1,20 @@
 import { getIconData, iconToSVG, iconToHTML, replaceIDs } from "@iconify/utils";
 
+// Static imports for known icon sets
+import phIcons from "@iconify-json/ph/icons.json";
+import lucideIcons from "@iconify-json/lucide/icons.json";
+import mdiIcons from "@iconify-json/mdi/icons.json";
+import bxIcons from "@iconify-json/bx/icons.json";
+import iconoirIcons from "@iconify-json/iconoir/icons.json";
+
+const staticIconSets = {
+  ph: phIcons,
+  lucide: lucideIcons,
+  mdi: mdiIcons,
+  bx: bxIcons,
+  iconoir: iconoirIcons,
+};
+
 /** @type {Map<string, string | null>} */
 const cache = new Map();
 
@@ -79,51 +94,13 @@ async function loadIconSet(prefix) {
     return cached === false ? null : cached;
   }
 
-  // Each @iconify-json package ships a lookup function that returns
-  // the full icon set data. This is the recommended import path and
-  // avoids JSON assertion issues across runtimes.
-  try {
-    const mod = await import(/* @vite-ignore */ `@iconify-json/${prefix}`);
-    if (typeof mod.icons === "function") {
-      const iconSet = mod.icons();
-      setCache.set(prefix, iconSet);
-      return iconSet;
-    }
-    // Some versions export the data directly
-    if (mod.default && typeof mod.default === "object" && mod.default.icons) {
-      setCache.set(prefix, mod.default);
-      return mod.default;
-    }
-    // Try the icons property as a plain object
-    if (
-      mod.icons &&
-      typeof mod.icons === "object" &&
-      !Array.isArray(mod.icons)
-    ) {
-      setCache.set(prefix, mod.icons);
-      return mod.icons;
-    }
-  } catch {
-    // Package not installed — fall through
+  // Static icon set resolution
+  const iconSet = staticIconSets[prefix];
+  if (iconSet && iconSet.icons) {
+    setCache.set(prefix, iconSet);
+    return iconSet;
   }
 
-  // Fallback: try importing the JSON file directly.
-  // Wrapped in its own try/catch because some bundlers cannot
-  // resolve the deep path even when the package exists.
-  try {
-    const mod = await import(
-      /* @vite-ignore */ `@iconify-json/${prefix}/icons.json`
-    );
-    const iconSet = mod.default || mod;
-    if (iconSet && iconSet.icons) {
-      setCache.set(prefix, iconSet);
-      return iconSet;
-    }
-  } catch {
-    // Package not installed or JSON import unsupported
-  }
-
-  // Mark as unavailable so we don't retry
   setCache.set(prefix, false);
   return null;
 }

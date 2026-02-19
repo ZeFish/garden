@@ -30,7 +30,6 @@ menu {
 }
 
 img,
-svg,
 video,
 canvas,
 audio,
@@ -38,6 +37,10 @@ iframe,
 embed,
 object {
   display: block;
+  vertical-align: middle;
+}
+svg {
+  display: inline-block;
   vertical-align: middle;
 }
 
