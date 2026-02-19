@@ -27,7 +27,7 @@
   import { registerShortcut } from "@stnd/client/keyboard";
   import Log from "@stnd/log";
   import { quintOut } from "svelte/easing";
-  import { fade } from 'svelte/transition';
+  import { fade } from "svelte/transition";
 
   const log = Log({ scope: "Launcher" });
 
@@ -86,7 +86,9 @@
     // Dependency on activeIndex to trigger
     activeIndex;
     if (itemsContainer) {
-      const activeEl = itemsContainer.querySelector(".std-launcher-item.active");
+      const activeEl = itemsContainer.querySelector(
+        ".std-launcher-item.active",
+      );
       if (activeEl) {
         activeEl.scrollIntoView({ block: "nearest", behavior: "smooth" });
       }
@@ -129,6 +131,15 @@
       shift: true,
       id: "launcher-toggle-command-mode",
       action: () => launcherToggle("::"),
+    });
+
+    registerShortcut({
+      key: "Escape",
+      action: () => {
+        // Only go back if not in a modal/launcher (handled by their own listeners)
+        // But for now, simple history back is the standard behavior
+        window.history.back();
+      },
     });
 
     // 4. Keyboard Shortcuts for internal navigation
@@ -409,7 +420,11 @@
     >
       <!-- Header -->
       <header class="std-launcher-header">
-        <div class="std-launcher-header-inner" role="presentation" data-has-title={currentViewTitle ? 'true' : 'false'}>
+        <div
+          class="std-launcher-header-inner"
+          role="presentation"
+          data-has-title={currentViewTitle ? "true" : "false"}
+        >
           <input
             bind:this={inputEl}
             value={pState.query}
@@ -427,7 +442,13 @@
             aria-label="Search commands or signals"
           />
           {#if currentViewTitle}
-            <div class="std-launcher-title" role="heading" aria-level="1" in:fade={{ duration: 250 }} out:fade={{ duration: 200 }}>
+            <div
+              class="std-launcher-title"
+              role="heading"
+              aria-level="1"
+              in:fade={{ duration: 250 }}
+              out:fade={{ duration: 200 }}
+            >
               {currentViewTitle}
             </div>
           {/if}
@@ -460,45 +481,47 @@
         {:else if isSearching}
           <div class="std-launcher-empty">Searching signals...</div>
         {:else if matches.length > 0}
-        <div class="no-rhythm flex-col gap-0" style="margin:calc(var(--space)*-0.5);">
-          {#each matches as item, i (item.id || item.trigger || i)}
+          <div
+            class="no-rhythm flex-col gap-0"
+            style="margin:calc(var(--space)*-0.5);"
+          >
+            {#each matches as item, i (item.id || item.trigger || i)}
+              <button
+                class="std-launcher-item ghost"
+                class:active={i === activeIndex}
+                onclick={() => execute(item)}
+                onmouseenter={() => (activeIndex = i)}
+              >
+                <span class="std-launcher-item-icon">
+                  {#if item.icon}
+                    <Icon icon={item.icon} />
+                  {:else}
+                    <Icon icon="ph:terminal-window" />
+                  {/if}
+                </span>
 
-            <button
-              class="std-launcher-item ghost"
-              class:active={i === activeIndex}
-              onclick={() => execute(item)}
-              onmouseenter={() => (activeIndex = i)}
-            >
-              <span class="std-launcher-item-icon">
-                {#if item.icon}
-                  <Icon icon={item.icon} />
-                {:else}
-                  <Icon icon="ph:terminal-window" />
-                {/if}
-              </span>
-
-              <div class="std-launcher-item-content flex-far">
-                <div class="std-launcher-item-title">
-                  {item.title}
+                <div class="std-launcher-item-content flex-far">
+                  <div class="std-launcher-item-title">
+                    {item.title}
+                  </div>
+                  {#if item.desc}
+                    <div class="std-launcher-item-desc">{item.desc}</div>
+                  {/if}
                 </div>
-                {#if item.desc}
-                  <div class="std-launcher-item-desc">{item.desc}</div>
+
+                {#if item.username && item.type === "search-result"}
+                  <a
+                    href="/@{item.username}"
+                    class="std-launcher-item-username"
+                    aria-label="View {item.username}'s profile"
+                    onclick={(e) => e.stopPropagation()}
+                  >
+                    @{item.username}
+                  </a>
                 {/if}
-              </div>
-
-              {#if item.username && item.type === "search-result"}
-                <a
-                  href="/@{item.username}"
-                  class="std-launcher-item-username"
-                  aria-label="View {item.username}'s profile"
-                  onclick={(e) => e.stopPropagation()}
-                >
-                  @{item.username}
-                </a>
-              {/if}
-            </button>
-
-          {/each}</div>
+              </button>
+            {/each}
+          </div>
         {:else if pState.query}
           <div class="std-launcher-empty">No signals found in the garden.</div>
         {/if}
@@ -546,7 +569,6 @@
     z-index: 5000;
     padding-top: var(--launcher-top, 15vh);
     font-family: var(--font-interface, sans-serif);
-
   }
 
   .std-launcher-backdrop {
@@ -564,7 +586,6 @@
     pointer-events: none;
     transform: translateZ(0);
     will-change: opacity;
-
   }
 
   /* Main Container */
@@ -591,8 +612,6 @@
     &.standard {
       max-width: 70vh;
     }
-
-
   }
 
   /* Header */
@@ -662,9 +681,8 @@
     max-height: calc(var(--space) * 10);
     overflow-y: auto;
     padding: var(--space);
-    padding-bottom:0;
+    padding-bottom: 0;
     transition: all var(--transition);
-
   }
 
   .std-launcher-body.standard {

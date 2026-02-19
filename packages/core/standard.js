@@ -405,9 +405,6 @@ export default function standard(options = {}) {
           injectScript("page", 'import "virtual:stnd/store";');
         }
 
-        // Ensure Standard Lab client is always available so the dev toolbar Lab button works
-        injectScript("page", 'import "@stnd/client/standard.lab.js";');
-
         const allScripts = [...new Set(modules.scripts)];
         allScripts.forEach((s) => {
           if (/^https?:\/\//.test(s)) {

@@ -1,9 +1,0 @@
-@font-face {
-    font-family: "Gorton Perfected";
-    src: url("./fonts/GortonPerfectedVF.woff2") format("woff2"),
-        url("./fonts/GortonPerfectedVF.woff") format("woff"),
-        url("./fonts/GortonPerfectedVF.ttf") format("truetype");
-    font-weight: 100 900;
-    font-style: normal;
-    font-display: swap;
-}

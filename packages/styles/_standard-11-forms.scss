@@ -12,9 +12,11 @@ fieldset {
   border: var(--border);
   border-radius: var(--radius);
   padding: var(--space) !important;
-  background: color-mix(in oklch,
-      var(--color-surface) 25%,
-      var(--color-background));
+  background: color-mix(
+    in oklch,
+    var(--color-surface) 25%,
+    var(--color-background)
+  );
 }
 
 fieldset div,
@@ -23,7 +25,7 @@ fieldset p {
   padding: 0;
 }
 
-fieldset+button {
+fieldset + button {
   margin-block-start: var(--space);
 }
 
@@ -81,7 +83,8 @@ textarea::placeholder {
 input:focus,
 textarea:focus,
 select:focus {
-  outline: var(--stroke-width) solid oklch(from var(--color-accent) l c h / 0.25);
+  outline: var(--stroke-width) solid
+    oklch(from var(--color-accent) l c h / 0.25);
   outline-offset: 0;
   background: var(--surface-mid);
   box-shadow: var(--shadow-inset), var(--shadow-ring), var(--shadow-glow);
@@ -99,8 +102,12 @@ select {
   /* Make space for the icon */
 }
 
-label+ :is(input, textarea, select) {
-  margin-block-start: var(--space-d2);
+label {
+  margin-block-start: var(--space);
+}
+
+label + :is(input, textarea, select) {
+  margin-block-start: 0;
 }
 
 label {
@@ -109,15 +116,15 @@ label {
   gap: var(--space-d2);
 }
 
-fieldset *:not(legend)+ :is(label, select, button, .btn-group) {
+fieldset *:not(legend) + :is(label, select, button, .btn-group) {
   margin-block-start: var(--space);
 }
 
-fieldset *:not(legend)+.btn-group {
+fieldset *:not(legend) + .btn-group {
   margin-block-start: var(--space-2);
 }
 
-input+ :is(button, .btn-group) {
+input + :is(button, .btn-group) {
   margin-block-start: var(--space-d2);
 }
 
@@ -296,16 +303,17 @@ input[type="range"] {
   /* Crucial: removes text-input borders */
   background-origin: border-box;
 
-
   /*
    * THE FILL MAGIC
    * uses the --slider-value variable passed in the style attribute
    */
-  background: linear-gradient(to right,
-      var(--color-background, var(--color-accent)) 0%,
-      var(--color-background, var(--color-accent)) var(--slider-value),
-      var(--color-red, var(--color-surface)) var(--slider-value),
-      var(--color-red, var(--color-surface)) 100%);
+  background: linear-gradient(
+    to right,
+    var(--color-background, var(--color-accent)) 0%,
+    var(--color-background, var(--color-accent)) var(--slider-value),
+    var(--color-red, var(--color-surface)) var(--slider-value),
+    var(--color-red, var(--color-surface)) 100%
+  );
   background: var(--surface-high);
 }
 

@@ -5,7 +5,7 @@ export default {
   meta: { type: "theme", themeId: "forest", label: "Forest" },
   dependencies: [
     "@stnd/fonts/forrest",
-    "@stnd/fonts/monaspace",
+    "@stnd/fonts/monaspace-xenon",
     "@stnd/fonts/national-park",
   ],
   styles: ["./forest.scss"],

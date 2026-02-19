@@ -7,7 +7,7 @@ export default {
   dependencies: [
     "@stnd/fonts/tc-jimmy-serif-pro",
     "@stnd/fonts/brixton-tc",
-    "@stnd/fonts/monaspace",
+    "@stnd/fonts/monaspace-xenon",
   ],
   hooks: {
     "app:theme:register": "./register.js",
