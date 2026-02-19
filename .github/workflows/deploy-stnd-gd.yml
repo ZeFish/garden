@@ -34,8 +34,11 @@ jobs:
       - name: Install dependencies
         run: pnpm install --no-frozen-lockfile
 
+      - name: Astro build
+        run: npx astro build
+
       - name: Deploy with Wrangler
-        working-directory: apps/stnd.gd
+        working-directory: apps/stnd.gd/.dist
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CF_API_TOKEN_STND_GD }}
         run: npx wrangler deploy
