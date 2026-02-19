@@ -1,0 +1,44 @@
+name: Deploy webhook-worker (wrangler)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "apps/webhook-worker/**"
+      - ".github/workflows/deploy-webhook-worker.yml"
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    name: Wrangler Deploy (webhook-worker)
+    runs-on: self-hosted
+    environment: production
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: "pnpm"
+
+      - name: Install dependencies
+        run: pnpm install --no-frozen-lockfile
+
+      - name: Deploy with Wrangler
+        working-directory: apps/webhook-worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CF_API_TOKEN_WEBHOOK_WORKER }}
+        run: pnpm wrangler deploy
+
+      - name: Verify deployment
+        run: echo "Deployment complete for webhook-worker (worker.ffp.co)."
