@@ -236,14 +236,18 @@ export async function loadModules({
     // Environment-gated modules: skip if command doesn't match.
     // Supports string ("dev") or array (["dev", "preview"]).
     if (def.environment) {
-      const envs = Array.isArray(def.environment) ? def.environment : [def.environment];
+      const envs = Array.isArray(def.environment)
+        ? def.environment
+        : [def.environment];
       if (!envs.includes(command)) {
-        log.debug(`[${def.name}] skipped (environment: ${def.environment}, command: ${command})`);
+        log.debug(
+          `[${def.name}] skipped (environment: ${def.environment}, command: ${command})`,
+        );
         continue;
       }
     }
 
-    log.success(`[${def.name}]`);
+    Log.success(def.name, "");
 
     if (def.config) {
       modules.config.push({ moduleId: def.id, value: def.config });
