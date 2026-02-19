@@ -4,8 +4,8 @@ on:
   push:
     branches: [main]
     paths:
-      - 'apps/stnd.gd/**'
-      - '.github/workflows/deploy-stnd-gd.yml'
+      - "apps/stnd.gd/**"
+      - ".github/workflows/deploy-stnd-gd.yml"
   workflow_dispatch:
 
 jobs:
@@ -27,7 +27,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: 'pnpm'
+          cache: "pnpm"
 
       - name: Install pnpm
         uses: pnpm/action-setup@v4
