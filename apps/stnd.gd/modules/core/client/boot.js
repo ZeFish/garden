@@ -131,13 +131,6 @@ async function boot() {
       action: () => navigate("/mycelium"),
     });
 
-    // Random: Cmd+R
-    registerShortcut({
-      key: "r",
-      meta: true,
-      action: () => navigate("/random"),
-    });
-
     // Search/Find: Cmd+F
     registerShortcut({
       key: "f",

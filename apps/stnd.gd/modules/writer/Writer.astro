@@ -678,8 +678,42 @@ const initialData = (Astro.props && Astro.props.initialData) ?? {
         } else {
           document.documentElement.removeAttribute("data-theme");
         }
-        updateFrontmatter("theme_preset", val);
+        updateFrontmatter("theme", val);
       });
+
+      // Keep the theme select in sync with frontmatter present in the editor content.
+      // This will read the YAML frontmatter and set the select + data-theme accordingly.
+      function syncThemeFromContent(content) {
+        try {
+          if (!content || typeof content !== "string") return;
+          const fmMatch = content.match(/^---[\s\S]*?\n---/);
+          if (!fmMatch) return;
+          const lines = fmMatch[0].split("\n");
+          for (const line of lines) {
+            const trimmed = line.trim();
+            const m = trimmed.match(/^theme:\s*(.*)$/);
+            if (m) {
+              const val = (m[1] || "").trim();
+              if (themeSelect) {
+                try {
+                  themeSelect.value = val;
+                } catch (e) {
+                  /* ignore invalid value */
+                }
+              }
+              if (val) {
+                document.documentElement.setAttribute("data-theme", val);
+              } else {
+                document.documentElement.removeAttribute("data-theme");
+              }
+              break;
+            }
+          }
+        } catch (err) {
+          // defensive - do not break editor on parse errors
+          console.warn("syncThemeFromContent failed:", err);
+        }
+      }
     }
 
     // Listeners for regular select dropdowns
@@ -929,7 +963,11 @@ const initialData = (Astro.props && Astro.props.initialData) ?? {
       //  - "@username/slug"  -> user-scoped note (use the slug part)
       //  - "username/slug"   -> legacy (use second segment)
       //  - "slug"            -> already correct
-      const rawNoteId = form.getAttribute("data-note-id");
+      const rawNoteId =
+        form.getAttribute("data-note-id") ||
+        form.getAttribute("data-slug") ||
+        form.getAttribute("data-public-slug") ||
+        null;
       const normalizeNoteId = (raw) => {
         if (!raw) return null;
         const s = String(raw).trim();
@@ -962,6 +1000,10 @@ const initialData = (Astro.props && Astro.props.initialData) ?? {
       try {
         if (import.meta.env.DEV)
           console.debug("[Writer] submit start", { noteId });
+
+        // Ensure astro actions are available on the client-side before calling them.
+        const { actions } = await import("astro:actions");
+
         let actionResult;
         if (noteId) {
           // Use normalized noteId for update requests so the server can resolve the note
@@ -1003,15 +1045,26 @@ const initialData = (Astro.props && Astro.props.initialData) ?? {
         if (data?.success !== false) {
           window.toast(noteId ? "Plant updated" : "Note planted!", "success");
 
-          let targetUrl = data?.url;
+          let targetUrl =
+            data?.url ||
+            (data?.note && (data.note.url?.canonical || data.note.url)) ||
+            null;
 
           const resolvedNoteId =
-            data?.newSlug || data?.slug || data?.noteId || noteId;
+            data?.newSlug ||
+            data?.slug ||
+            (data?.note && (data.note.nano_id || data.note.slug)) ||
+            data?.noteId ||
+            noteId;
           if (resolvedNoteId) {
             form.setAttribute("data-note-id", resolvedNoteId);
           }
 
-          const resolvedPublicSlug = data?.newSlug || data?.slug || noteId;
+          const resolvedPublicSlug =
+            data?.newSlug ||
+            data?.slug ||
+            (data?.note && (data.note.slug || data.note.nano_id)) ||
+            noteId;
           if (resolvedPublicSlug) {
             form.setAttribute("data-public-slug", resolvedPublicSlug);
           }
@@ -1204,6 +1257,12 @@ const initialData = (Astro.props && Astro.props.initialData) ?? {
           if (u.docChanged) {
             contentInput.value = u.state.doc.toString();
             updatePreview(contentInput.value);
+            // Keep theme select in sync with any frontmatter edits
+            try {
+              syncThemeFromContent(contentInput.value);
+            } catch (e) {
+              // ignore sync failures
+            }
             isDirty = true; // mark dirty on document change
           }
         }),

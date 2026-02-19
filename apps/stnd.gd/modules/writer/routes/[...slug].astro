@@ -61,7 +61,7 @@ if (slug) {
   }
 </style>
 <Base title={pageTitle} hideMenu={true}>
-  <main class="writer_page rhythm prose">
+    <main class="writer_page rhythm prose" style="margin-top:calc(var(--space) * -6);">
     <Writer class="feature mt-0" slug={slug} initialData={initialData} />
     {
       noteNotFound && (
