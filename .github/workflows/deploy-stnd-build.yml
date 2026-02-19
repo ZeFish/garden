@@ -38,7 +38,7 @@ jobs:
         working-directory: apps/stnd.build
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CF_API_TOKEN_STND_BUILD }}
-        run: npx wrangler deploy
+        run: pnpm wrangler deploy
 
       - name: Verify deployment
         run: echo "Deployment complete for stnd.build."

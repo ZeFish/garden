@@ -11,21 +11,30 @@ jobs:
     name: Module Boundaries
     runs-on: self-hosted
 
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
-          persist-credentials: false
+      build:
+        name: Build
+        runs-on: self-hosted
+        needs: boundaries
 
-      - name: Install pnpm
-        uses: pnpm/action-setup@v4
+        steps:
+          - uses: actions/checkout@v4
+            with:
+              ref: ${{ github.event.pull_request.head.sha || github.sha }}
+              persist-credentials: false
 
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: "pnpm"
+          - name: Install pnpm
+            uses: pnpm/action-setup@v4
 
-      - name: Install dependencies
+          - uses: actions/setup-node@v4
+            with:
+              node-version: 22
+              cache: "pnpm"
+
+          - name: Install dependencies
+            run: pnpm install --no-frozen-lockfile
+
+          - name: Build
+            run: pnpm run build
         run: pnpm install --no-frozen-lockfile
 
       # ── Module boundary enforcement ─────────────────────────────

@@ -38,7 +38,7 @@ jobs:
         working-directory: apps/ade
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CF_API_TOKEN_ADE }}
-        run: npx wrangler deploy
+        run: pnpm wrangler deploy
 
       - name: Verify deployment
         run: echo "Deployment complete for ADE."
