@@ -13,7 +13,8 @@ $rhythm-participants: $content-tags + ", " + $wrapper-tags;
 
 /* ===== BULLETPROOF RHYTHM SYSTEM ===== */
 /* Applied to any container — cascades to children via margin-block-start */
-:where(.rhythm) {
+:where(.rhythm),
+.no-rhythm .rhythm {
   /* flow-root creates a new Block Formatting Context (BFC).
      This contains child margins — they won't collapse out of .rhythm.
      Think of it as "overflow: hidden" but without clipping content. */

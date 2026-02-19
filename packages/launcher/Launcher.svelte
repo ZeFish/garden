@@ -24,8 +24,10 @@
   import { get } from "svelte/store";
   import { blurFade, scaleBlurFade } from "./transitions.js";
   import { inject } from "@stnd/utils/store";
+  import { registerShortcut } from "@stnd/client/keyboard";
   import Log from "@stnd/log";
   import { quintOut } from "svelte/easing";
+  import { fade } from 'svelte/transition';
 
   const log = Log({ scope: "Launcher" });
 
@@ -48,9 +50,22 @@
   let activeIndex = $state(0);
   let inputEl = $state();
   let launcherEl = $state();
+  let itemsContainer = $state();
   let debounceTimer;
   let currentUser = $state(null);
   let dynamicSize = $state(null);
+  // --- UI State for header hover ---
+  let isHeaderHovered = $state(false);
+
+  // --- Derived: Current View Title ---
+  let currentViewTitle = $derived.by(() => {
+    if (pState.view === "search") return "";
+    const view = registryState.views[pState.view];
+    if (view && view.meta && view.meta.title) return view.meta.title;
+    const cmd = registryState.commands.find((c) => c.trigger === pState.view);
+    if (cmd && cmd.title) return cmd.title;
+    return pState.view || "";
+  });
   // Remote state sync
   let coreActiveView = $state(null);
   let coreWindowSize = $state({ width: "standard", height: "standard" });
@@ -63,6 +78,18 @@
       return unsub;
     } else {
       currentUser = null;
+    }
+  });
+
+  // Scroll active item into view
+  $effect(() => {
+    // Dependency on activeIndex to trigger
+    activeIndex;
+    if (itemsContainer) {
+      const activeEl = itemsContainer.querySelector(".std-launcher-item.active");
+      if (activeEl) {
+        activeEl.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      }
     }
   });
 
@@ -88,6 +115,21 @@
 
     const unsubAV = activeView.subscribe((v) => (coreActiveView = v));
     const unsubWS = windowSize.subscribe((v) => (coreWindowSize = v));
+
+    // 3. Register Default Shortcuts
+    registerShortcut({
+      key: "k",
+      meta: true,
+      id: "launcher-toggle-cmd-k",
+      action: () => launcherToggle(),
+    });
+
+    registerShortcut({
+      key: ":",
+      shift: true,
+      id: "launcher-toggle-command-mode",
+      action: () => launcherToggle("::"),
+    });
 
     // 4. Keyboard Shortcuts for internal navigation
     const handleInternalKey = (e) => {
@@ -121,34 +163,6 @@
     };
 
     window.addEventListener("keydown", handleInternalKey);
-
-    const handleGlobalKey = (e) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
-        e.preventDefault();
-        launcherToggle();
-      }
-
-      // Shift + : to open launcher in command mode
-      if (
-        e.key === ":" &&
-        !e.metaKey &&
-        !e.ctrlKey &&
-        !e.altKey &&
-        !pState.open
-      ) {
-        const target = e.target;
-        const isInput =
-          target.tagName === "INPUT" ||
-          target.tagName === "TEXTAREA" ||
-          target.isContentEditable;
-
-        if (!isInput) {
-          e.preventDefault();
-          launcherToggle("::");
-        }
-      }
-    };
-    window.addEventListener("keydown", handleGlobalKey);
 
     // ===================================
     // GLOBAL EVENTS & DELEGATION
@@ -246,7 +260,6 @@
 
     return () => {
       window.removeEventListener("keydown", handleInternalKey);
-      window.removeEventListener("keydown", handleGlobalKey);
       window.removeEventListener("toggle-launcher", toggleLauncherHandler);
       window.removeEventListener("open-launcher", launcherViewHandler);
       window.removeEventListener(
@@ -396,24 +409,36 @@
     >
       <!-- Header -->
       <header class="std-launcher-header">
-        <input
-          bind:this={inputEl}
-          value={pState.query}
-          oninput={(e) =>
-            palette.update((s) => ({
-              ...s,
-              query: e.target.value,
-              view: e.target.value ? "search" : s.view,
-            }))}
-          class="std-launcher-input"
-          placeholder="Type a command or search..."
-          autocomplete="off"
-          spellcheck="false"
-        />
+        <div class="std-launcher-header-inner" role="presentation" data-has-title={currentViewTitle ? 'true' : 'false'}>
+          <input
+            bind:this={inputEl}
+            value={pState.query}
+            oninput={(e) =>
+              palette.update((s) => ({
+                ...s,
+                query: e.target.value,
+                view: e.target.value ? "search" : s.view,
+              }))}
+            class="std-launcher-input"
+            placeholder="Type a command or search..."
+            autocomplete="off"
+            spellcheck="false"
+            tabindex="0"
+            aria-label="Search commands or signals"
+          />
+          {#if currentViewTitle}
+            <div class="std-launcher-title" role="heading" aria-level="1" in:fade={{ duration: 250 }} out:fade={{ duration: 200 }}>
+              {currentViewTitle}
+            </div>
+          {/if}
+        </div>
       </header>
 
       <!-- Body -->
-      <div class="std-launcher-body {coreWindowSize.height}">
+      <div
+        bind:this={itemsContainer}
+        class="std-launcher-body rhythm {coreWindowSize.height}"
+      >
         {#if ActiveViewComponent}
           <div
             class="std-launcher-view"
@@ -435,7 +460,9 @@
         {:else if isSearching}
           <div class="std-launcher-empty">Searching signals...</div>
         {:else if matches.length > 0}
+        <div class="no-rhythm flex-col gap-0" style="margin:calc(var(--space)*-0.5);">
           {#each matches as item, i (item.id || item.trigger || i)}
+
             <button
               class="std-launcher-item ghost"
               class:active={i === activeIndex}
@@ -470,7 +497,8 @@
                 </a>
               {/if}
             </button>
-          {/each}
+
+          {/each}</div>
         {:else if pState.query}
           <div class="std-launcher-empty">No signals found in the garden.</div>
         {/if}
@@ -555,19 +583,57 @@
     * {
       text-shadow: none !important;
     }
+
+    &.compact {
+      max-width: 50vh;
+    }
+
+    &.standard {
+      max-width: 70vh;
+    }
+
+
   }
 
   /* Header */
   .std-launcher-header {
-    display: flex;
-    align-items: center;
-    padding: var(--space-d2) max(var(--space-d4), var(--radius));
+    padding: 0;
     box-shadow: var(--shadow);
     background-color: var(--surface-mid);
-
     text-shadow: none !important;
+    box-shadow: var(--shadow-raised), var(--shadow-glow);
     position: relative;
     z-index: 1;
+    transition: all var(--transition);
+  }
+
+  .std-launcher-header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    width: 100%;
+    min-height: 2.5em;
+  }
+  .std-launcher-title {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: var(--size-sm);
+    color: var(--color-muted);
+    font-weight: 600;
+    font-family: var(--font-interface, sans-serif);
+    pointer-events: none;
+    white-space: nowrap;
+    z-index: 2;
+  }
+  .std-launcher-header-inner[data-has-title="true"] .std-launcher-input {
+    opacity: 0.1;
+    transition: opacity var(--transition);
+  }
+  .std-launcher-header-inner[data-has-title="false"] .std-launcher-input {
+    opacity: 1;
+    transition: opacity var(--transition);
   }
 
   .std-launcher-input {
@@ -575,29 +641,38 @@
     background: transparent;
     border: none;
     outline: none !important;
+    font-weight: 600;
     font-family: var(--font-interface, sans-serif);
     font-size: var(--size-sm);
-    color: var(--color-foreground);
+    color: var(--color-muted);
     caret-color: var(--color-accent);
     margin: 0;
-    padding: 0 var(--space-half);
+    padding: 0 var(--space-d2);
     box-shadow: none;
     border-radius: 0 !important;
     text-shadow: none !important;
+    z-index: 3;
+    min-width: 0;
+    opacity: 1;
+    transition: opacity var(--transition);
   }
 
   /* Body */
   .std-launcher-body {
-    min-height: var(--space-8);
     max-height: calc(var(--space) * 10);
     overflow-y: auto;
-    padding: var(--trim);
+    padding: var(--space);
+    padding-bottom:0;
     transition: all var(--transition);
-    box-shadow: var(--shadow-inset);
+
+  }
+
+  .std-launcher-body.standard {
+    max-height: 50vh;
   }
 
   .std-launcher-body.tall {
-    max-height: 80vh;
+    max-height: 70vh;
   }
 
   /* List Items */
@@ -638,6 +713,7 @@
   .std-launcher-item:hover,
   .std-launcher-item.active {
     background: var(--surface-highest);
+    box-shadow: var(--shadow);
     .std-launcher-item-icon {
       color: var(--color-foreground);
     }
@@ -682,7 +758,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: var(--space-d2) max(var(--space-d4), var(--radius));
+    padding: var(--space-d2) var(--space-d2);
     font-size: var(--size-xs);
     color: var(--color-muted);
     background-color: var(--surface-mid);

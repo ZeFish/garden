@@ -63,7 +63,7 @@
   ];
 </script>
 
-<div class="p-leading">
+<div class="p">
   <!-- Header -->
   <header class="text-center mt mb-2">
     <div class="accent micro uppercase bold">Essential Knowledge</div>
@@ -74,14 +74,14 @@
   </header>
 
   <!-- The Soul -->
-  <section class="card bg-secondary my">
+  <section class="card bg-secondary my rhythm">
     <h4>What is this place?</h4>
-    <p class="small">
+    <p class="text-sm">
       Standard Garden is a <strong>utility for prose</strong>. We believe the
       distance between a thought and a beautiful URL should be exactly 10
       seconds.
     </p>
-    <p class="small">
+    <p class="text-sm">
       We apply 500 years of typographic tradition automatically. Whether it's a
       snowmobile repair manual or a poem, we ensure your words carry the weight
       and beauty they deserve.
@@ -109,7 +109,7 @@
   <!-- The Mycelium -->
   <section class="card bg-secondary my">
     <h4>The Mycelium Network</h4>
-    <p class="small">
+    <p class="text-sm">
       Your notes aren't isolated islands. Beneath the surface, the <strong
         >mycelium</strong
       > connects related ideas across gardens. Discovery here is organic and serendipitous—finding
@@ -130,7 +130,7 @@
             <div
               class="flex justify-between items-center py-quarter border-bottom border-subtle"
             >
-              <span class="small">{item.label}</span>
+              <span class="text-sm">{item.label}</span>
               <div class="flex gap-quarter">
                 {#each item.keys as key}
                   <kbd>{key}</kbd>

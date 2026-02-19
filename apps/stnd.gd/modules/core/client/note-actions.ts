@@ -14,6 +14,7 @@ import {
   getCurrentShortUrl,
 } from "./urls";
 import { copyToClipboard } from "@stnd/client/copy-to-clipboard";
+import { confirm } from "@stnd/ui/dialog.js";
 import Log from "@stnd/log";
 
 const log = Log({ scope: "NoteActions" });
@@ -84,11 +85,15 @@ export async function deleteCurrentNote() {
     return;
   }
 
-  if (
-    !confirm(
-      "Are you sure you want to delete this note? This action cannot be undone.",
-    )
-  ) {
+  const confirmed = await confirm({
+    title: "Delete Note?",
+    description:
+      "This action cannot be undone. The note will be permanently removed.",
+    confirmLabel: "Delete",
+    intent: "danger",
+  });
+
+  if (!confirmed) {
     return;
   }
 

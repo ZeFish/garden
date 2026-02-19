@@ -75,9 +75,7 @@ declare module "@cloudflare/workers-types" {
       options?: Record<string, any>,
     ): Promise<void>;
     delete(key: string): Promise<void>;
-    list(
-      options?: Record<string, any>,
-    ): Promise<{
+    list(options?: Record<string, any>): Promise<{
       keys: { name: string }[];
       list_complete: boolean;
       cursor?: string;
@@ -112,12 +110,16 @@ declare module "virtual:stnd/config" {
   export default config;
 }
 
-declare module "virtual:stnd/styles" { }
+declare module "virtual:stnd/styles" {}
 
 declare module "virtual:stnd/hooks" {
   export function runHook(name: string, ...args: any[]): Promise<any[]>;
   const hooks: Record<string, any[]>;
   export default hooks;
+}
+
+declare module "virtual:stnd/actions" {
+  export const actions: Record<string, any>;
 }
 
 interface Env {

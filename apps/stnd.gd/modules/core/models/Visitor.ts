@@ -506,7 +506,24 @@ export default class Visitor {
 
     if (!emailResponse.ok) {
       const errorData = await emailResponse.text();
-      log.error(`[Email Error] Failed to send email: ${errorData}`);
+      let errorMessage = errorData;
+
+      // Try to parse JSON error (Resend standard)
+      try {
+        const json = JSON.parse(errorData);
+        if (json.message) {
+          errorMessage = json.message;
+        }
+      } catch (e) {
+        // If it's HTML (likely an upstream error or proxy issue), sanitize it
+        if (errorData.trim().startsWith("<")) {
+          errorMessage = `Email service error (${emailResponse.status})`;
+        }
+      }
+
+      log.error(`[Email Error] Failed to send email: ${errorMessage}`, {
+        fullError: errorData,
+      });
 
       // In development, ignore email failures so we can still login via console code
       if (isDev({ env })) {
@@ -516,7 +533,7 @@ export default class Visitor {
         return;
       }
 
-      throw new Error(`Failed to send email: ${errorData}`);
+      throw new Error(errorMessage);
     }
   }
 

@@ -14,6 +14,7 @@
   import { circInOut } from "svelte/easing";
   import bezier from "bezier-easing";
   import { modules as loadedModules } from "virtual:stnd/modules-metadata";
+  import { confirm } from "@stnd/ui/dialog.js";
 
   // Sidebar transition parameters (defaults)
   let sidebarDuration = $state(2000); // milliseconds
@@ -1333,6 +1334,26 @@
               />
               <span>.stnd-3</span>
             </label>
+
+            <div class="lab-field mt-half">
+              <button
+                class="lab-btn lab-btn-secondary w-full"
+                onclick={() => {
+                  (async () => {
+                    const result = await confirm({
+                      title: "Test Alert",
+                      description:
+                        "This is a test of the Standard UI Alert Dialog system.",
+                      confirmLabel: "Confirm",
+                      intent: "neutral",
+                    });
+                    window.toast?.(result ? "Confirmed" : "Cancelled", "info");
+                  })();
+                }}
+              >
+                Test Alert Dialog
+              </button>
+            </div>
           </div>
         {/if}
       </section>
@@ -1439,10 +1460,12 @@
     display: flex;
     flex-direction: column;
     border-left: var(--border);
-    box-shadow: var(--shadow-lg);
+    box-shadow: var(--shadow-ring), var(--shadow-glow);
     background-color: var(--color-background);
     background: var(--surface-low);
     opacity: 1;
+
+    h2 {margin:0 !important;}
   }
 
   /* Reset children to Lab font */

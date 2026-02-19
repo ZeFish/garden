@@ -127,7 +127,7 @@
   }
 </script>
 
-<div class="rhythm">
+<div class="rhythm m">
   <!-- Welcome Message -->
   <section class="text-center mb-half">
     <h4 class="mt mb-2">{welcomeMessage}</h4>

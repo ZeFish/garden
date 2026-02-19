@@ -62,6 +62,7 @@ These are non-negotiable. Every commit must honor them.
 7. **Files marked with `// @agents lock true`** cannot be modified without explicit user permission.
 8. **If you detect anything violating these rules, add it to your task list.** Clean architecture is what keeps this project alive.
 9. **Always test with `pnpm build`** in the relevant app after making changes.
+10. **Document Fatal Errors.** Every fatal error or major configuration issue must have a dedicated documentation page in `apps/stnd.build`. The error message in the log must include a link to this specific page (e.g., `https://stnd.build/actions-not-found`) explaining the "What", "Why", and "How" of the problem.
 
 ---
 

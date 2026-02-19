@@ -17,7 +17,7 @@
   let y = $state(0);
   let menuElement = $state();
 
-  async function onContextMenu(e) {
+  function onContextMenu(e) {
     if (e.ctrlKey) return;
     e.preventDefault();
 

@@ -17,13 +17,13 @@
   ];
 </script>
 
-<div class="rhythm">
+<div class="no-rhythm p">
   <!-- Welcome Message -->
   <section class="text-center mb-half">
-    <p class="my">Welcome to Standard::Garden</p>
+    <h3 class="mb-2 text-muted">Welcome to Standard::Garden</h3>
 
     <!-- Quick Actions Grid -->
-    <div class="grid-2 gap-half">
+    <div class="grid-2 gap-half mx-4">
       {#each quickActions as action}
         <button
           class="flex items-center justify-center ghost"

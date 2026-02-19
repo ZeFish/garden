@@ -99,6 +99,7 @@
 
   .hero {
     margin-inline: calc(var(--gap-body) * -1);
+    border-radius: 0 !important;
 
     > * {
       margin-inline: 0;

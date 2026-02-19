@@ -78,12 +78,6 @@ async function boot() {
     });
 
     registerShortcut({
-      key: ":",
-      shift: true,
-      action: () => launcherToggle("::"),
-    });
-
-    registerShortcut({
       key: "Escape",
       action: () => window.history.back(),
     });
@@ -95,33 +89,62 @@ async function boot() {
       action: () => launcherToggle("::new"),
     });
 
+    // --- Navigation & Actions ---
+
+    // Edit: Cmd+E / Shift+Cmd+E
+    const editAction = async () => {
+      const rawPath = window.location.pathname.replace(/^\/+|\/+$/g, "");
+      const parts = rawPath ? rawPath.split("/") : [];
+      if (parts[0] === "press") {
+        const rest = parts.slice(1).join("/");
+        navigate(rest ? `/${rest}` : "/");
+      } else {
+        // Direct Action
+        const { editCurrentNote } =
+          await import("@modules/core/client/note-actions");
+        editCurrentNote();
+      }
+    };
+
+    registerShortcut({ key: "e", meta: true, action: editAction });
+    registerShortcut({ key: "e", meta: true, shift: true, action: editAction });
+
+    // Delete: Cmd+D / Shift+Cmd+D
+    const deleteAction = async () => {
+      // Direct Action
+      const { deleteCurrentNote } =
+        await import("@modules/core/client/note-actions");
+      deleteCurrentNote();
+    };
+    registerShortcut({ key: "d", meta: true, action: deleteAction });
     registerShortcut({
-      key: "e",
+      key: "d",
       meta: true,
-      action: () => {
-        const rawPath = window.location.pathname.replace(/^\/+|\/+$/g, "");
-        const parts = rawPath ? rawPath.split("/") : [];
-        if (parts[0] === "press") {
-          const rest = parts.slice(1).join("/");
-          navigate(rest ? `/${rest}` : "/");
-        } else {
-          launcherToggle("::edit");
-        }
-      },
+      shift: true,
+      action: deleteAction,
     });
 
+    // Mycelium: Cmd+M
+    registerShortcut({
+      key: "m",
+      meta: true,
+      action: () => navigate("/mycelium"),
+    });
+
+    // Random: Cmd+R
+    registerShortcut({
+      key: "r",
+      meta: true,
+      action: () => navigate("/random"),
+    });
+
+    // Search/Find: Cmd+F
     registerShortcut({
       key: "f",
       meta: true,
       action: () => {
         if (window.location.pathname !== "/") launcherToggle();
       },
-    });
-
-    registerShortcut({
-      key: "m",
-      meta: true,
-      action: () => navigate("/mycelium"),
     });
 
     log.info("⌨️ Keyboard shortcuts initialized");
@@ -173,7 +196,11 @@ function updateContexts() {
   if (note) {
     contexts.push("note");
     // Check if current visitor is the owner (or admin)
-    if (visitor && (visitor.id === note.owner_id || visitor.role === "admin") && !visitor.isAnonymous) {
+    if (
+      visitor &&
+      (visitor.id === note.owner_id || visitor.role === "admin") &&
+      !visitor.isAnonymous
+    ) {
       contexts.push("owner");
     }
   }

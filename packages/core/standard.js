@@ -6,6 +6,7 @@
  */
 import { fileURLToPath, pathToFileURL } from "url";
 import * as path from "path";
+import * as fs from "fs";
 import { createRequire } from "module";
 import Log from "@stnd/log";
 import { deepMerge, mergeModuleConfigs } from "@stnd/utils";
@@ -28,6 +29,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 export default function standard(options = {}) {
+  const startTime = performance.now();
   const log = Log({
     scope: "Core",
     level: options?.debug ? "DEBUG" : undefined,
@@ -168,12 +170,33 @@ export default function standard(options = {}) {
         // Merge module config contributions (in load order), then user config on top.
         // deepMerge concatenates arrays (e.g. nav items) and recurses objects.
         if (modules.config.length > 0) {
-          const merged = mergeModuleConfigs(finalConfig, modules.config, userConfig);
+          const merged = mergeModuleConfigs(
+            finalConfig,
+            modules.config,
+            userConfig,
+          );
           Object.assign(finalConfig, merged);
           globalThis.__STANDARD_CONFIG__ = finalConfig;
           log.debug(
             `Config: merged contributions from ${modules.config.length} module(s)`,
           );
+        }
+
+        // Actions Check: If modules provide actions, ensure the project has the bridge file
+        if (modules.actions.length > 0) {
+          const rootPath = fileURLToPath(config.root);
+          // Check for index.ts, index.js or index.mjs
+          const hasActionsFile = [".ts", ".js", ".mjs"].some((ext) =>
+            fs.existsSync(path.resolve(rootPath, `src/actions/index${ext}`)),
+          );
+
+          if (!hasActionsFile) {
+            log.warn(
+              `Modules define actions but 'src/actions/index.ts' is missing.\n` +
+                `      Actions will trigger 404 errors without this bridge file.\n` +
+                `      See fix: https://stnd.build/actions-404`,
+            );
+          }
         }
 
         // Watch System: Trigger reload when manifest modify
@@ -423,7 +446,10 @@ export default function standard(options = {}) {
           await proxyHook(h, args);
       },
       "astro:server:start": async (args) => {
-        log.success("Kernel Ready (dev)!");
+        const { address } = args;
+        const elapsed = Math.round(performance.now() - startTime);
+        const url = `http://${address.address === "0.0.0.0" || address.address === "::" ? "localhost" : address.address}:${address.port}`;
+        log.bannerSuccess(`Kernel Ready: ${url} (${elapsed}ms)`);
         for (const h of activeHooks("astro:server:start"))
           await proxyHook(h, args);
       },

@@ -245,20 +245,22 @@
     );
   }
 
-  async function handleFileInputChange(e) {
+  function handleFileInputChange(e) {
     const target = e.target;
     const files = Array.from(target.files || []);
     if (files.length === 0) return;
 
-    // Reuse existing drop handling by synthesizing an event-like object
-    await handleDrop({
-      preventDefault() {},
-      stopPropagation() {},
-      dataTransfer: { files },
-    });
+    (async () => {
+      // Reuse existing drop handling by synthesizing an event-like object
+      await handleDrop({
+        preventDefault() {},
+        stopPropagation() {},
+        dataTransfer: { files },
+      });
 
-    // Reset input so the same file(s) can be picked again
-    target.value = "";
+      // Reset input so the same file(s) can be picked again
+      target.value = "";
+    })();
   }
 
   const showDropZone = $derived(isDragging || isOpen);

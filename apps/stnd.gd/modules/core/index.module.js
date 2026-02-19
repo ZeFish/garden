@@ -40,6 +40,9 @@ export default {
 
   middleware: [{ entrypoint: "./models/middleware.ts", order: -100 }],
   actions: "./models/actions.ts",
+  hooks: {
+    "stnd:client": ["@stnd/ui/DialogManager.svelte"],
+  },
   routes: [
     { path: "/@[username]", entrypoint: "routes/@[username].astro" },
     { path: "/", entrypoint: "routes/index.astro" },

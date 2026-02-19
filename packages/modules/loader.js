@@ -116,14 +116,19 @@ export async function loadModules({
     results.forEach((result, index) => {
       const task = tasks[index];
       if (result.status === "rejected") {
-        log.fatal(`Failed to load module: ${task.resolvedPath}`, result.reason);
+        log.fatal(
+          `Failed to load module: ${task.resolvedPath}\nSee: https://stnd.build/module-load-failure`,
+          result.reason,
+        );
       }
 
       const { moduleDef, resolvedPath, origin } = result.value;
       const def = moduleDef.default;
 
       if (!def || !def.id) {
-        log.fatal(`Invalid module manifest (missing ID): ${resolvedPath}`);
+        log.fatal(
+          `Invalid module manifest (missing ID): ${resolvedPath}\nSee: https://stnd.build/module-missing-id`,
+        );
       }
 
       // STRICT ID CHECKING
@@ -134,7 +139,8 @@ export async function loadModules({
             `Duplicate module ID "${def.id}" detected.` +
               `\n  Path 1: ${existingPath}` +
               `\n  Path 2: ${resolvedPath}` +
-              `\n  Every module must have a unique ID.`,
+              `\n  Every module must have a unique ID.` +
+              `\n  See: https://stnd.build/module-duplicate-id`,
           );
         }
       }
@@ -181,7 +187,7 @@ export async function loadModules({
 
       if (!idToPath.has(depId)) {
         log.fatal(
-          `Module "${moduleId}" has unresolved dependency: "${rawDep}"`,
+          `Module "${moduleId}" has unresolved dependency: "${rawDep}"\nSee: https://stnd.build/module-dependency-unresolved`,
         );
       }
 
@@ -206,7 +212,9 @@ export async function loadModules({
   }
 
   if (sortedIds.length !== allIds.length) {
-    log.fatal("Circular dependency detected in module graph.");
+    log.fatal(
+      "Circular dependency detected in module graph.\nSee: https://stnd.build/module-dependency-circular",
+    );
   }
 
   // 3. Process

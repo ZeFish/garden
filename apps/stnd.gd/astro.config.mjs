@@ -75,6 +75,9 @@ function adeSsrDeps() {
               "astro/content/runtime",
               "astro/zod",
               "astro/toolbar",
+              "zod",
+              "resend",
+              "stripe",
 
               // --- Astro actions (discovered at first request otherwise) ---
               "astro/actions/runtime/entrypoints/server.js",
@@ -89,6 +92,7 @@ function adeSsrDeps() {
 
               // --- @stnd/press transitive deps ---
               "markdown-it",
+              "markdown-it-anchor",
               "markdown-it-obsidian-callouts",
               "markdown-it-footnote",
               "prismjs",
