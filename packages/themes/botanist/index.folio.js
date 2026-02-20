@@ -6,6 +6,6 @@ export default {
   styles: ["./botanist.scss"],
   dependencies: ["@stnd/fonts/tc-jimmy-serif-pro", "@stnd/fonts/brixton-tc"],
   hooks: {
-    "app:theme:register": "./register.js",
+    "stnd:launcher:theme:register": "./register.js",
   },
 };

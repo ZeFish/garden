@@ -1,5 +1,5 @@
-import { initAuth } from "@account/auth";
-import { env } from "cloudflare:workers";
+import { initAuth } from "@stnd/account/auth";
+import { env as cfEnv } from "cloudflare:workers";
 
 /**
  * Mock Checkout API Route Handler
@@ -8,9 +8,11 @@ import { env } from "cloudflare:workers";
  * the user's `access_rights` JSON directly.
  */
 export const POST = async (context) => {
-    const { request } = context;
+    const { request, locals } = context;
 
     try {
+        // Safe environment discovery for Astro v6 / Cloudflare
+        const env = cfEnv || locals?.env || locals?.cfContext?.env || {};
         const auth = initAuth(env);
 
         // 1. Verify user session
@@ -43,13 +45,15 @@ export const POST = async (context) => {
             source: "mock_stripe",
         };
 
-        // 4. Update User with BetterAuth
-        await auth.api.updateUser({
-            userId: user.id,
-            data: {
-                access_rights: JSON.stringify(rights)
-            }
-        });
+        // 4. Update User directly in DB
+        const db = env.ADE_DB || env.DB || env.Garden;
+        if (!db) {
+            throw new Error("Database not available for update");
+        }
+
+        await db.prepare("UPDATE user SET access_rights = ?, updatedAt = ? WHERE id = ?")
+            .bind(JSON.stringify(rights), Date.now(), user.id)
+            .run();
 
         return new Response(JSON.stringify({ success: true, message: `Access granted for ${formationSlug}` }), { status: 200 });
 

@@ -5,6 +5,6 @@ export default {
   meta: { type: "theme", themeId: "venetian", label: "Venetian" },
   styles: ["./venetian.scss"],
   hooks: {
-    "app:theme:register": "./register.js",
+    "stnd:launcher:theme:register": "./register.js",
   },
 };

@@ -65,55 +65,56 @@ const siteUrl = Astro.site ? Astro.site.toString() : "";
     <slot name="brand">
       <a href={brandHref} class="stnd-header-brand">{brand}</a>
     </slot>
+    <div class="flex">
+      {
+        menuEnabled && (
+          <button
+            class="stnd-header-burger"
+            style="box-shadow:none;"
+            aria-label="Menu"
+            aria-expanded="false"
+            data-stnd-burger
+          >
+            <span />
+            <span />
+            <span />
+          </button>
+        )
+      }
 
-    {
-      menuEnabled && (
-        <button
-          class="stnd-header-burger"
-          style="box-shadow:none;"
-          aria-label="Menu"
-          aria-expanded="false"
-          data-stnd-burger
-        >
-          <span />
-          <span />
-          <span />
-        </button>
-      )
-    }
+      {
+        menuEnabled && safeItems.length > 0 && (
+          <ul class="stnd-header-menu no-rhythm" data-stnd-menu>
+            {safeItems.map((item) => {
+              const href = item.url || "#";
+              const active = isActive(href);
+              const isAbsolute = /^https?:\/\//i.test(href);
+              const external =
+                item.external ||
+                (isAbsolute && !href.startsWith(normalizePath(siteUrl)));
+              const rel = external ? "noopener noreferrer" : undefined;
+              const target = external ? "_blank" : undefined;
 
-    {
-      menuEnabled && safeItems.length > 0 && (
-        <ul class="stnd-header-menu no-rhythm" data-stnd-menu>
-          {safeItems.map((item) => {
-            const href = item.url || "#";
-            const active = isActive(href);
-            const isAbsolute = /^https?:\/\//i.test(href);
-            const external =
-              item.external ||
-              (isAbsolute && !href.startsWith(normalizePath(siteUrl)));
-            const rel = external ? "noopener noreferrer" : undefined;
-            const target = external ? "_blank" : undefined;
+              return (
+                <li>
+                  <a
+                    href={href}
+                    class:list={[{ "is-active": active }]}
+                    aria-current={active ? "page" : undefined}
+                    target={target}
+                    rel={rel}
+                  >
+                    {item.title || "Untitled"}
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        )
+      }
 
-            return (
-              <li>
-                <a
-                  href={href}
-                  class:list={[{ "is-active": active }]}
-                  aria-current={active ? "page" : undefined}
-                  target={target}
-                  rel={rel}
-                >
-                  {item.title || "Untitled"}
-                </a>
-              </li>
-            );
-          })}
-        </ul>
-      )
-    }
-
-    <slot name="right" />
+      <slot name="right" />
+    </div>
   </nav>
 </header>
 

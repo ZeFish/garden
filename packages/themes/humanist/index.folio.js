@@ -5,6 +5,6 @@ export default {
   meta: { type: "theme", themeId: "humanist", label: "Humanist" },
   styles: ["./humanist.scss"],
   hooks: {
-    "app:theme:register": "./register.js",
+    "stnd:launcher:theme:register": "./register.js",
   },
 };

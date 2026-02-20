@@ -6,6 +6,6 @@ export default {
   styles: ["./blueprint.scss"],
   dependencies: ["@stnd/fonts/monolisa"],
   hooks: {
-    "app:theme:register": "./register.js",
+    "stnd:launcher:theme:register": "./register.js",
   },
 };

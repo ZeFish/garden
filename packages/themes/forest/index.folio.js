@@ -10,6 +10,6 @@ export default {
   ],
   styles: ["./forest.scss"],
   hooks: {
-    "app:theme:register": "./register.js",
+    "stnd:launcher:theme:register": "./register.js",
   },
 };

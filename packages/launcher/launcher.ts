@@ -255,16 +255,17 @@ export async function bootLauncher() {
 
   // 4. Load Themes (via hook)
   try {
-    const themeResults = await runHook("app:theme:register");
+    const themeResults = await runHook("stnd:launcher:theme:register");
     const themes = themeResults?.flat().filter(Boolean) || [];
     themes.forEach((theme: any) => {
       if (!theme.id) return;
       register(
         `::theme ${theme.id}`,
         {
-          title: `Theme: ${theme.name || theme.id}`,
+          title: `${theme.name || theme.id}`,
           type: "action",
           icon: "ph:palette",
+          description: `${theme.description || "Theme"}`,
         },
         () => {
           document.documentElement.setAttribute("data-theme", theme.id);

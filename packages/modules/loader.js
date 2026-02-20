@@ -137,10 +137,10 @@ export async function loadModules({
         if (existingPath !== resolvedPath) {
           log.fatal(
             `Duplicate module ID "${def.id}" detected.` +
-              `\n  Path 1: ${existingPath}` +
-              `\n  Path 2: ${resolvedPath}` +
-              `\n  Every module must have a unique ID.` +
-              `\n  See: https://stnd.build/module-duplicate-id`,
+            `\n  Path 1: ${existingPath}` +
+            `\n  Path 2: ${resolvedPath}` +
+            `\n  Every module must have a unique ID.` +
+            `\n  See: https://stnd.build/module-duplicate-id`,
           );
         }
       }
@@ -232,6 +232,7 @@ export async function loadModules({
     styles: [],
     scripts: [],
     head: [],
+    optimizeDeps: [],
   };
 
   for (const moduleId of sortedIds) {
@@ -429,6 +430,10 @@ export async function loadModules({
             ? path.resolve(moduleDir, def.content)
             : filePath,
       });
+    }
+
+    if (def.optimizeDeps) {
+      modules.optimizeDeps.push(...def.optimizeDeps);
     }
 
     const {

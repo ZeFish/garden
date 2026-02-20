@@ -1,5 +1,5 @@
 <script>
-    import { signIn } from "@account/client";
+    import { signIn } from "@stnd/account/client";
 
     // Props
     let { close, back } = $props();

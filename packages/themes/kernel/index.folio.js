@@ -6,6 +6,6 @@ export default {
   dependencies: ["@stnd/fonts/monolisa", "@stnd/fonts/fraunces"],
   styles: ["./kernel.scss"],
   hooks: {
-    "app:theme:register": "./register.js",
+    "stnd:launcher:theme:register": "./register.js",
   },
 };

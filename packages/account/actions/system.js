@@ -1,7 +1,7 @@
 /**
  * System actions bundle for Account Module embedded in Launcher.
  */
-import { signOut } from "@account/client";
+import { signOut } from "@stnd/account/client";
 
 const systemActions = [
     {

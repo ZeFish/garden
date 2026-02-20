@@ -6,6 +6,6 @@ export default {
   styles: ["./international.scss"],
   dependencies: ["@stnd/fonts/cargo-diatype"],
   hooks: {
-    "app:theme:register": "./register.js",
+    "stnd:launcher:theme:register": "./register.js",
   },
 };

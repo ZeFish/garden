@@ -6,6 +6,6 @@ export default {
   styles: ["./technical.scss"],
   dependencies: ["@stnd/fonts/berkeley-mono"],
   hooks: {
-    "app:theme:register": "./register.js",
+    "stnd:launcher:theme:register": "./register.js",
   },
 };

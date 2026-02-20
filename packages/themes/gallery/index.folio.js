@@ -5,6 +5,6 @@ export default {
   meta: { type: "theme", themeId: "gallery", label: "Gallery" },
   styles: ["./gallery.scss"],
   hooks: {
-    "app:theme:register": "./register.js",
+    "stnd:launcher:theme:register": "./register.js",
   },
 };

@@ -1,4 +1,5 @@
 import Log from "@stnd/log";
+import { env as cfEnv } from "cloudflare:workers";
 
 const log = Log({ scope: "Root" });
 
@@ -45,27 +46,8 @@ export class StandardRoot {
       env = (locals as any).env;
     }
 
-    // Fallback: dynamic import of cloudflare:workers.
-    // In the Vite module runner (dev), this import goes through the runner
-    // pipeline and can deadlock across request contexts (SpanParent / hung-worker).
-    // We race it against a timeout so it never blocks the request forever.
-    if (!env) {
-      try {
-        const cf = (await Promise.race([
-          import("cloudflare:workers"),
-          new Promise((_, reject) =>
-            setTimeout(
-              () => reject(new Error("cloudflare:workers import timed out")),
-              3000,
-            ),
-          ),
-        ])) as { env?: any };
-        if (cf?.env) {
-          env = cf.env;
-        }
-      } catch (e) {
-        // Timeout, or not running in a Cloudflare context — both expected
-      }
+    if (!env && cfEnv) {
+      env = cfEnv;
     }
 
     const services: RootServices = { db: env?.DB, env, ctx };

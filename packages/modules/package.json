@@ -22,11 +22,9 @@
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.0",
-    "@better-auth/passkey": "^1.4.18",
     "@stnd/log": "workspace:*",
     "@stnd/styles": "workspace:*",
-    "@stnd/utils": "workspace:*",
-    "better-auth": "^1.4.18"
+    "@stnd/utils": "workspace:*"
   },
   "peerDependencies": {
     "astro": ">=5.0.0",

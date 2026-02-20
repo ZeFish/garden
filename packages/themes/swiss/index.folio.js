@@ -11,6 +11,6 @@ export default {
   ],
   styles: ["./swiss.scss"],
   hooks: {
-    "app:theme:register": "./register.js",
+    "stnd:launcher:theme:register": "./register.js",
   },
 };

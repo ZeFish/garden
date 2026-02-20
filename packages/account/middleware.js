@@ -1,7 +1,7 @@
 import { defineMiddleware } from "astro:middleware";
 import { initAuth } from "./auth.js";
 import Log from "@stnd/log";
-import { env } from "cloudflare:workers";
+import { env as cfEnv } from "cloudflare:workers";
 
 const log = Log({ scope: "AccountMiddleware" });
 
@@ -12,9 +12,32 @@ const log = Log({ scope: "AccountMiddleware" });
  * `context.locals.user` and `context.locals.session` for downstream endpoints.
  */
 export const onRequest = defineMiddleware(async (context, next) => {
-    const auth = initAuth(env);
+    let env = null;
+
+    if (cfEnv && (cfEnv.ADE_DB || cfEnv.DB || cfEnv.Garden)) {
+        env = cfEnv;
+    }
+
+    if (!env && context.locals?.runtime?.env) {
+        env = context.locals.runtime.env;
+    }
+    if (!env && context.locals?.cfContext?.env) {
+        env = context.locals.cfContext.env;
+    }
+    if (!env && context.locals?.env) {
+        env = context.locals.env;
+    }
+    if (!env) {
+        env = {};
+    }
 
     try {
+        const auth = initAuth(env);
+
+        if (!auth) {
+            throw new Error("initAuth returned null or undefined");
+        }
+
         const isAuthed = await auth.api.getSession({
             headers: context.request.headers,
         });

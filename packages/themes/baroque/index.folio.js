@@ -11,6 +11,6 @@ export default {
     "@stnd/fonts/fraunces",
   ],
   hooks: {
-    "app:theme:register": "./register.js",
+    "stnd:launcher:theme:register": "./register.js",
   },
 };

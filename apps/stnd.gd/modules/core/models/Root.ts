@@ -62,7 +62,7 @@ export default class Root extends StandardRoot {
       env = (context as any).platform.env;
     }
 
-    // 4. Cloudflare Workers env fallback (lazy + request-time)
+    // 4. Astro Cloudflare runtime env (standard for @astrojs/cloudflare)
     if (!env) {
       try {
         const cf = (await import("cloudflare:workers")) as any;

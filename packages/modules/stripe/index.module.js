@@ -18,4 +18,16 @@ export default {
         "@stripe/client": "./client.js",
         "@stripe/components": "./components",
     },
+    hooks: {
+        "launcher:view": [
+            {
+                trigger: "::checkout",
+                component: "./views/CheckoutView.svelte",
+                meta: {
+                    title: "Checkout",
+                    size: { width: "standard", height: "auto" }
+                }
+            }
+        ]
+    }
 };

@@ -144,7 +144,7 @@ PUBLIC_API_URL = "/api" # Relative API path for preview
 [vars]
 RESEND_API_KEY = "REMOVED-SECRET"
 PUBLIC_API_URL = "/api" # Relative API path for local dev
-
+#stnd.gd GOOGLE_CLIENT_ID="1039549655008-p7srsgbb9mudpvimg486peoi7hioo422.apps.googleusercontent.com"
 # Stripe keys for local development (use test keys)
 # STRIPE_SECRET_KEY = "sk_test_..." # Stripe test secret key
 # STRIPE_PRICE_ID = "price_..." # Stripe test price ID

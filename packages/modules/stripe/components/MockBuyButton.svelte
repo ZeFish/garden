@@ -1,6 +1,7 @@
 <script>
-    import { stripeClient } from "@stripe/client";
-    import { useSession } from "@account/client";
+    import { useSession } from "@stnd/account/client";
+    import { launcherView } from "@stnd/launcher/launcher";
+    import Icon from "@stnd/ui/Icon.svelte";
 
     let { formationSlug, title = "Mock Buy" } = $props();
     let loading = $state(false);
@@ -11,25 +12,27 @@
     async function handleMockBuy() {
         if (!$session?.data?.user) {
             window.toast("You need to login first before buying.", "error");
+            window.dispatchEvent(
+                new CustomEvent("open-launcher", {
+                    detail: { viewTrigger: "::login" },
+                }),
+            );
             return;
         }
 
-        loading = true;
-        try {
-            await stripeClient.mockCheckout(formationSlug);
-            window.toast(`Successfully unlocked: ${formationSlug}`, "success");
-
-            // Forcing a hard reload to fetch fresh access_rights after buying.
-            // In a fully reactive setup, we could refetch BetterAuth token/session.
-            window.location.reload();
-        } catch (e) {
-            window.toast(e.message, "error");
-        } finally {
-            loading = false;
-        }
+        launcherView("::checkout", {
+            slug: formationSlug,
+            title: title.replace("Acheter : ", ""),
+            price: 97, // Hardcoded demo price
+        });
     }
 </script>
 
-<button onclick={handleMockBuy} disabled={loading} class="primary">
-    {loading ? "Processing..." : title}
+<button
+    onclick={handleMockBuy}
+    disabled={loading}
+    class="primary shadow-ui flex gap items-center"
+>
+    <Icon icon="ph:credit-card" />
+    <span>{title}</span>
 </button>

@@ -5,6 +5,6 @@ export default {
   meta: { type: "theme", themeId: "claude", label: "Claude" },
   styles: ["./claude.scss"],
   hooks: {
-    "app:theme:register": "./register.js",
+    "stnd:launcher:theme:register": "./register.js",
   },
 };

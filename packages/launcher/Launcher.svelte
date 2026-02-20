@@ -5,6 +5,7 @@
    * Integrated with the Standard Garden OS aesthetic.
    */
   import Icon from "@stnd/ui/Icon.svelte";
+  import Avatar from "@stnd/account/ui/Avatar.svelte";
   import {
     registry,
     palette,
@@ -504,8 +505,8 @@
                   <div class="std-launcher-item-title">
                     {item.title}
                   </div>
-                  {#if item.desc}
-                    <div class="std-launcher-item-desc">{item.desc}</div>
+                  {#if item.description}
+                    <div class="std-launcher-item-desc">{item.description}</div>
                   {/if}
                 </div>
 
@@ -530,11 +531,18 @@
       <!-- Footer -->
       <footer class="std-launcher-footer">
         <div>
-          {#if currentUser && currentUser.id !== 1}
-            <div class="std-launcher-user inline">
-              <a href="/@{currentUser.username}" class="no-decoration">
-                {currentUser.email}
-              </a>
+          {#if currentUser && currentUser.isAuthenticated}
+            <div class="std-launcher-user flex items-center gap-xs">
+              <Avatar
+                src={currentUser.image}
+                name={currentUser.name}
+                email={currentUser.email}
+                size="18px"
+                border={false}
+              />
+              <span class="smaller muted">
+                {currentUser.name || currentUser.email}
+              </span>
             </div>
           {:else}
             <button
@@ -567,6 +575,7 @@
     align-items: flex-start;
     justify-content: center;
     z-index: 5000;
+    margin: 0;
     padding-top: var(--launcher-top, 15vh);
     font-family: var(--font-interface, sans-serif);
   }
@@ -785,7 +794,17 @@
   }
 
   .std-launcher-user {
-    color: var(--color-accent, #007bff);
+    display: flex;
+    align-items: center;
+    gap: var(--space-d4);
+    color: var(--color-foreground-muted);
+  }
+
+  .std-launcher-user span {
+    max-width: 150px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .std-launcher-hints {

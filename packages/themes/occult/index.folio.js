@@ -10,6 +10,6 @@ export default {
     "@stnd/fonts/monaspace-xenon",
   ],
   hooks: {
-    "app:theme:register": "./register.js",
+    "stnd:launcher:theme:register": "./register.js",
   },
 };

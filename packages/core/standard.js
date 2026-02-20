@@ -193,8 +193,8 @@ export default function standard(options = {}) {
           if (!hasActionsFile) {
             log.warn(
               `Modules define actions but 'src/actions/index.ts' is missing.\n` +
-                `      Actions will trigger 404 errors without this bridge file.\n` +
-                `      See fix: https://stnd.build/actions-404`,
+              `      Actions will trigger 404 errors without this bridge file.\n` +
+              `      See fix: https://stnd.build/actions-404`,
             );
           }
         }
@@ -245,6 +245,8 @@ export default function standard(options = {}) {
           "cloudflare",
           "ai",
           "launcher",
+          "account",
+          "press",
         ];
 
         const aliases = packages.reduce((acc, pkg) => {
@@ -364,6 +366,7 @@ export default function standard(options = {}) {
                   m.__importPath ? fileURLToPath(m.__importPath) : null,
                 )
                 .filter(Boolean),
+              include: modules.optimizeDeps || [],
               // On exclut uniquement le Standard Garden de l'optimisation
               exclude: packages.map((p) => `@stnd/${p}`),
             },
