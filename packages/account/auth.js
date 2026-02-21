@@ -37,12 +37,12 @@ export function initAuth(env) {
   // Svelte/Astro usually relies on an adapter package like better-sqlite3 or d1
   let database = accountConfig.db || env?.DB || env?.ADE_DB || env?.Garden;
 
-  log.info(
+  log.debug(
     `[initAuth] Determining database. Have ADE_DB? ${!!env?.ADE_DB}. Have DB? ${!!env?.DB}. Have Garden? ${!!env?.Garden}`,
   );
-  log.info(`[initAuth] database Type: ${typeof database}`);
+  log.debug(`[initAuth] database Type: ${typeof database}`);
   if (database) {
-    log.info(`[initAuth] database keys: ${Object.keys(database).join(", ")}`);
+    log.debug(`[initAuth] database keys: ${Object.keys(database).join(", ")}`);
   } else {
     log.warn(
       "No database connection provided to Account module in config.account.db",
@@ -50,7 +50,7 @@ export function initAuth(env) {
   }
 
   try {
-    log.info("[initAuth] Calling betterAuth(...)");
+    log.debug("[initAuth] Calling betterAuth(...)");
     const auth = betterAuth({
       baseURL:
         accountConfig.baseURL ||
@@ -115,7 +115,7 @@ export function initAuth(env) {
         }),
       ],
     });
-    log.info("[initAuth] betterAuth successfully initialized");
+    log.debug("[initAuth] betterAuth successfully initialized");
     return auth;
   } catch (e) {
     log.error("[initAuth] FATAL: betterAuth failed to initialize", e);

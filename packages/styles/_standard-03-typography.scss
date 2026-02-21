@@ -77,6 +77,11 @@ b,
 strong,
 .bold {
   font-weight: var(--font-weight-bold, 600);
+  color: var(--color-bold);
+}
+
+em {
+  color: var(--color-italic);
 }
 
 :is(h1, h2, h3, h4, h5, h6) :is(b, strong, .bold) {
