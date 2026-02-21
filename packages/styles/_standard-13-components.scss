@@ -60,7 +60,7 @@ a.btn {
   font-weight: var(--font-weight-bold);
   line-height: var(--line-height);
 
-  background-color: var(--surface-mid);
+  background-color: var(--surface-high);
   color: var(--color-foreground);
   cursor: pointer;
   gap: var(--space-d3);
@@ -495,7 +495,7 @@ a.badge.secondary:hover,
   @extend %surface;
   padding: var(--space);
   box-shadow: var(--shadow-raised);
-  background-color: var(--surface-low);
+  background-color: var(--surface-high);
   transition: all var(--transition);
 
   &.hero {
@@ -516,7 +516,7 @@ a.badge.secondary:hover,
 }
 
 .card > header:first-child {
-  background: var(--surface-mid);
+  background: var(--surface-high);
   box-shadow: var(--shadow);
   padding: var(--space);
   margin: calc(var(--space) * -1);
@@ -584,13 +584,13 @@ card.inset {
 .callout {
   /* Raised effect for callout cards */
   box-shadow: var(--shadow-raised);
-  background: var(--surface-high);
+
   border-radius: min(8px, var(--radius));
   padding: var(--space-d8);
   padding-top: 0;
   --color-callout: var(--color-surface);
   --color-border: oklch(from var(--color-callout) l c h / 0.15);
-  background: color-mix(in oklch, var(--color-callout) 5%, var(--surface-mid));
+  background: color-mix(in oklch, var(--color-callout) 5%, var(--surface-high));
   font-size: var(--size-sm);
 
   .callout-title,
@@ -623,7 +623,7 @@ card.inset {
     background: color-mix(
       in oklch,
       var(--color-callout) 0.5%,
-      color-mix(in oklch, var(--surface-low) 25%, var(--color-background))
+      color-mix(in oklch, var(--surface-lowest) 25%, var(--color-background))
     );
     line-height: var(--line-height-compact);
     box-shadow: var(--shadow-inset), var(--shadow-ring);

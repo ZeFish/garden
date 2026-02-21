@@ -71,7 +71,8 @@
   }
 
   function selectFont(token, name) {
-    const val = name.includes(" ") && !name.startsWith('"') ? `"${name}"` : name;
+    const val =
+      name.includes(" ") && !name.startsWith('"') ? `"${name}"` : name;
     writeVar(token, val);
     loadGoogleFont(name);
     if (token === "--font-text") fontText = val;
@@ -450,9 +451,10 @@
         // Extract duration
         const durMatch = transRaw.match(/([\d.]+)(ms|s)/);
         if (durMatch) {
-          sidebarDuration = durMatch[2] === "ms"
-            ? parseFloat(durMatch[1])
-            : parseFloat(durMatch[1]) * 1000;
+          sidebarDuration =
+            durMatch[2] === "ms"
+              ? parseFloat(durMatch[1])
+              : parseFloat(durMatch[1]) * 1000;
         }
 
         // Extract easing curve from the same variable
@@ -907,7 +909,12 @@
 {#if view === "open"}
   <div
     bind:this={sidebarEl}
-    transition:fly={{ x: 320, duration: sidebarDuration, easing: customEasing, opacity: false }}
+    transition:fly={{
+      x: 320,
+      duration: sidebarDuration,
+      easing: customEasing,
+      opacity: false,
+    }}
     class="lab-sidebar no-rhythm mt-0"
     role="dialog"
     tabindex="-1"
@@ -970,7 +977,7 @@
         {#if sectionsOpen.theme}
           <div
             class="lab-section-body"
-            transition:slide={{ duration: 200, easing: circInOut }}
+            transition:slide={{ duration: 250, easing: circInOut }}
           >
             <div class="lab-field">
               <label class="lab-field-label" for="lab-preset">Preset</label>
@@ -1005,7 +1012,7 @@
         {#if sectionsOpen.colors}
           <div
             class="lab-section-body"
-            transition:slide={{ duration: 500, easing: circInOut }}
+            transition:slide={{ duration: 250, easing: circInOut }}
           >
             <div class="lab-field">
               <label class="lab-field-label" for="lab-bg-text">Background</label
@@ -1069,7 +1076,7 @@
         {#if sectionsOpen.typography}
           <div
             class="lab-section-body"
-            transition:slide={{ duration: 500, easing: circInOut }}
+            transition:slide={{ duration: 250, easing: circInOut }}
           >
             {#snippet fontField(inputId, labelText, token, currentValue)}
               <div class="lab-field lab-font-field">
@@ -1093,7 +1100,10 @@
                         class="lab-font-option"
                         class:highlighted={i === fontHighlight}
                         style="font-family: '{f}', sans-serif;"
-                        onmousedown={(e) => { e.preventDefault(); selectFont(token, f); }}
+                        onmousedown={(e) => {
+                          e.preventDefault();
+                          selectFont(token, f);
+                        }}
                       >
                         {f}
                       </button>
@@ -1103,10 +1113,30 @@
               </div>
             {/snippet}
 
-            {@render fontField("lab-font-body", "Body", "--font-text", fontText)}
-            {@render fontField("lab-font-head", "Headings", "--font-header", fontHeader)}
-            {@render fontField("lab-font-ui", "Interface", "--font-interface", fontInterface)}
-            {@render fontField("lab-font-mono", "Monospace", "--font-monospace", fontMono)}
+            {@render fontField(
+              "lab-font-body",
+              "Body",
+              "--font-text",
+              fontText,
+            )}
+            {@render fontField(
+              "lab-font-head",
+              "Headings",
+              "--font-header",
+              fontHeader,
+            )}
+            {@render fontField(
+              "lab-font-ui",
+              "Interface",
+              "--font-interface",
+              fontInterface,
+            )}
+            {@render fontField(
+              "lab-font-mono",
+              "Monospace",
+              "--font-monospace",
+              fontMono,
+            )}
           </div>
         {/if}
       </section>
@@ -1122,7 +1152,7 @@
         {#if sectionsOpen.scale}
           <div
             class="lab-section-body"
-            transition:slide={{ duration: 500, easing: circInOut }}
+            transition:slide={{ duration: 250, easing: circInOut }}
           >
             <div class="lab-field">
               <label class="lab-field-label" for="lab-font-size"
@@ -1196,7 +1226,7 @@
         {#if sectionsOpen.spacing}
           <div
             class="lab-section-body"
-            transition:slide={{ duration: 500, easing: circInOut }}
+            transition:slide={{ duration: 250, easing: circInOut }}
           >
             <div class="lab-field">
               <label class="lab-field-label" for="lab-gap-body">Body Gap</label>
@@ -1263,7 +1293,7 @@
         {#if sectionsOpen.debug}
           <div
             class="lab-section-body"
-            transition:slide={{ duration: 500, easing: circInOut }}
+            transition:slide={{ duration: 250, easing: circInOut }}
           >
             <label class="lab-toggle" for="lab-debug-overlays">
               <input
@@ -1378,11 +1408,11 @@
   /* ═══════════ PAGE SHRINK (like DevTools) ═══════════ */
   :global(html.lab-open) {
     margin-right: var(--lab-sidebar-w, 320px);
-    transition: margin-right var(--transition-slow);
+    transition: margin-right var(--transition);
     opacity: 1;
   }
   :global(html:not(.lab-open)) {
-    transition: margin-right var(--transition-slow);
+    transition: margin-right var(--transition);
     opacity: 1;
   }
 
@@ -1401,8 +1431,8 @@
     padding: var(--space-2);
     cursor: pointer;
     opacity: 0.1;
-    transition: opacity var(--transition-slow);
-    display:none;
+    transition: opacity var(--transition);
+    display: none;
   }
   .lab-handler-top:hover {
     opacity: 1;
@@ -1426,7 +1456,7 @@
     display: flex;
     flex-direction: row;
     align-items: center;
-    transition: all var(--transition-slow);
+    transition: all var(--transition);
   }
   .lab-handler.scrolling .lab-handler-bar {
     background: oklch(from var(--color-foreground) l c h / 0.3);
@@ -1437,7 +1467,7 @@
     background: oklch(from var(--color-foreground) l c h / 0);
     border-radius: var(--radius);
     box-shadow: var(--shadow-inset) var(--shadow-ring);
-    transition: all var(--transition-slow);
+    transition: all var(--transition);
     cursor: normal;
     backdrop-filter: var(--filter-glass);
   }
@@ -1459,13 +1489,14 @@
     border-left: var(--border);
     display: flex;
     flex-direction: column;
-    border-left: var(--border);
     box-shadow: var(--shadow-ring), var(--shadow-glow);
-    background-color: var(--color-background);
     background: var(--surface-low);
+    backdrop-filter: var(--filter-blur);
     opacity: 1;
 
-    h2 {margin:0 !important;}
+    h2 {
+      margin: 0 !important;
+    }
   }
 
   /* Reset children to Lab font */
@@ -1484,7 +1515,7 @@
     border-bottom: var(--border);
     flex-shrink: 0;
 
-    background: var(--surface-low);
+    background: var(--surface-highest);
   }
   .lab-header-title {
     display: flex;
@@ -1513,7 +1544,6 @@
     overflow-y: auto;
     overflow-x: hidden;
     gap: 0;
-    backdrop-filter: var(--filter-blur);
   }
   .lab-body::-webkit-scrollbar {
     width: 4px;
@@ -1539,17 +1569,17 @@
     padding: var(--space-d6) 0;
     cursor: pointer;
     user-select: none;
-    background: var(--surface-highest);
+    background: var(--surface-high);
     box-shadow: var(--shadow-raised);
   }
   .lab-section-head:hover {
-    background: var(--surface-high);
+    background: var(--surface-highest);
   }
 
   .lab-section-arrow {
     font-size: var(--size-2xs) !important;
     color: var(--text-subtle);
-    transition: transform var(--transition-slow);
+    transition: transform var(--transition);
     flex-shrink: 0;
     width: var(--space);
     display: inline-flex;
@@ -1569,7 +1599,7 @@
 
   .lab-section-body {
     padding: var(--space-d2) var(--space);
-    background: var(--surface-low);
+    background: var(--surface-high);
     box-shadow: var(--shadow);
   }
 
@@ -1599,7 +1629,7 @@
     width: 100%;
     font-size: var(--size-2xs) !important;
     line-height: 1 !important;
-    transition: all var(--transition-slow);
+    transition: all var(--transition);
     margin: 0 !important;
   }
 

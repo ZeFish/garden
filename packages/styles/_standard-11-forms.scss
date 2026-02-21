@@ -49,7 +49,7 @@ select {
 
   border-radius: 4px;
   color: var(--color-foreground);
-  background-color: var(--color-surface);
+  background-color: var(--surface-low);
   background-image: var(--effect-grain);
   /* shadcn-style raised effect */
   border: none;
@@ -62,7 +62,7 @@ select {
     box-shadow var(--transition);
 
   &:hover {
-    background-color: var(--surface-mid);
+    background-color: var(--surface-high);
     box-shadow: var(--shadow-inset), var(--shadow-ring), var(--shadow-lg);
   }
 
@@ -86,7 +86,7 @@ select:focus {
   outline: var(--stroke-width) solid
     oklch(from var(--color-accent) l c h / 0.25);
   outline-offset: 0;
-  background: var(--surface-mid);
+  background: var(--surface-highest);
   box-shadow: var(--shadow-inset), var(--shadow-ring), var(--shadow-glow);
 }
 
@@ -143,7 +143,7 @@ input[type="radio"] {
   top: 50%;
   border: none;
   border-radius: var(--radius);
-  background-color: var(--surface-high);
+  background-color: var(--surface-low);
   cursor: pointer;
   position: relative;
   margin-inline-end: var(--space-d2);
@@ -314,7 +314,7 @@ input[type="range"] {
     var(--color-red, var(--color-surface)) var(--slider-value),
     var(--color-red, var(--color-surface)) 100%
   );
-  background: var(--surface-high);
+  background: var(--surface-low);
 }
 
 input[type="range"]::-webkit-slider-thumb {
@@ -325,7 +325,7 @@ input[type="range"]::-webkit-slider-thumb {
   border-radius: 50%;
   border: none;
 
-  background: var(--color-muted);
+  background: var(--surface-high);
   /* Raised effect for better grip affordance */
   box-shadow: var(--shadow-raised), var(--shadow-ring);
 

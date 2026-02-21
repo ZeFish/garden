@@ -341,14 +341,14 @@
 
   /* Surface elevation scale */
   --surface: var(--color-background);
-  --surface-low: color-mix(
+  --surface-lowest: color-mix(
     in oklch,
-    var(--color-foreground) 3%,
+    var(--color-foreground) 13%,
     var(--color-background)
   );
-  --surface-mid: color-mix(
+  --surface-low: color-mix(
     in oklch,
-    var(--color-foreground) 5%,
+    var(--color-foreground) 10%,
     var(--color-background)
   );
   --surface-high: color-mix(
@@ -358,7 +358,7 @@
   );
   --surface-highest: color-mix(
     in oklch,
-    var(--color-foreground) 10%,
+    var(--color-foreground) 3%,
     var(--color-background)
   );
 
@@ -423,6 +423,30 @@
     );
     --shadow-glow: 0 4px var(--space)
       oklch(from var(--color-shadow) l c h / 0.45);
+
+    /* scemantic... test */
+    --surface: var(--color-background);
+    --surface-lowest: color-mix(
+      in oklch,
+      var(--color-foreground) 12%,
+      var(--color-background)
+    );
+    --surface-low: color-mix(
+      in oklch,
+      var(--color-foreground) 6%,
+      var(--color-background)
+    );
+    --surface-mid: var(--color-red);
+    --surface-high: color-mix(
+      in oklch,
+      var(--color-light) 6%,
+      var(--color-background)
+    );
+    --surface-highest: color-mix(
+      in oklch,
+      var(--color-light) 12%,
+      var(--color-background)
+    );
   }
 }
 

@@ -812,7 +812,7 @@ export function notionLoader(options: NotionLoaderOptions): Loader {
         // Single column — no need for the ::columns wrapper
         if (parts.length === 1) return parts[0];
 
-        return `::grid ${parts.length}\n${parts.join("\n---\n")}\n::end`;
+        return `::grid ${parts.length}${parts.join("\n---\n")}\n::end`;
       });
 
       // Column blocks are fully handled inside column_list above

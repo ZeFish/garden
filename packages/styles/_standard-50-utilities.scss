@@ -288,7 +288,7 @@
   align-items: baseline;
   gap: var(--space);
 
-  * {
+  &:not(.rhythm) * {
     margin-top: 0;
   }
 }
