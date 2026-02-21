@@ -43,16 +43,16 @@
     {#if !success}
         <header class="flex-between items-start">
             <div>
-                <h2 class="h3 mb-0">{title}</h2>
-                <p class="small muted">Accès immédiat et à vie</p>
+                <h2 class="mb-0">{title}</h2>
+                <p class="text-sm text-muted">Accès immédiat et à vie</p>
             </div>
-            <div class="price-badge h2 accent mb-0">
+            <div class="badge accent mb-0">
                 {price}$
             </div>
         </header>
 
         <form onsubmit={handlePayment} class="rhythm">
-            <div class="form-group border radius p-3 bg-surface shadow-sm">
+            <div class="card">
                 <label
                     for="card-details"
                     class="small bold uppercase muted mb-2 block"
@@ -97,32 +97,32 @@
             <button
                 type="submit"
                 disabled={loading}
-                class="primary w-full h-large shadow-ui"
+                class="secondary"
             >
                 {#if loading}
-                    <Icon icon="ph:circle-notch" class="animate-spin h4" />
+                    <Icon icon="ph:circle-notch" class="animate-spin" />
                     Traitement...
                 {:else}
-                    <Icon icon="ph:lock-key" class="h4" />
+                    <Icon icon="ph:lock-key" />
                     Payer {price}$
                 {/if}
             </button>
 
-            <p class="center small muted italic">
+            <em class="text-center text-sm text-muted">
                 <Icon icon="ph:shield-check" class="inline mb-0" /> Paiement sécurisé
                 par Stripe (Mode Test)
-            </p>
+            </em>
         </form>
     {:else}
-        <div class="success-screen center rhythm py-6">
-            <div class="success-icon p-4 bg-success-soft radius-full mb-4">
-                <Icon icon="ph:check-circle-fill" class="h1 success" />
-            </div>
-            <h2 class="h2">Paiement Partout !</h2>
-            <p class="muted">
+        <div class="success-screen rhythm">
+            
+                <Icon icon="ph:check-circle-fill" class="h-2 w-2" />
+            
+            <h2>Paiement Partout !</h2>
+            <p class="text-muted">
                 Votre accès à <strong>{title}</strong> a été activé.
             </p>
-            <p class="small italic">Redirection dans quelques secondes...</p>
+            <em class="text-sm">Redirection dans quelques secondes...</em>
         </div>
     {/if}
 </div>
