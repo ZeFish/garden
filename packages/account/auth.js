@@ -10,6 +10,27 @@ import Log from "@stnd/log";
 const log = Log({ scope: "Account" });
 
 /**
+ * Resolves a configuration value based on the current environment.
+ * Accepts either a direct value (string/array) or an object with
+ * 'dev', 'preview', and 'production' keys.
+ */
+function resolveConfigValue(value, env) {
+  if (!value) return undefined;
+  if (typeof value === "string" || Array.isArray(value)) return value;
+
+  const isDev = import.meta.env.DEV;
+  const isPreview = !!env?.CF_PAGES && env?.CF_PAGES_BRANCH !== "main";
+
+  if (isDev) {
+    return value.dev || value.preview || value.production;
+  } else if (isPreview) {
+    return value.preview || value.production || value.dev;
+  } else {
+    return value.production || value.preview || value.dev;
+  }
+}
+
+/**
  * Creates the BetterAuth instance relying on standard config overrides
  * if available (e.g., config.account.db). Let's lazily initialize this to
  * avoid top-level await that can crash some environments.
@@ -51,9 +72,23 @@ export function initAuth(env) {
 
   try {
     log.debug("[initAuth] Calling betterAuth(...)");
+
+    const resolvedBaseURL = resolveConfigValue(accountConfig.baseURL, env);
+    const resolvedTrustedOrigins = resolveConfigValue(
+      accountConfig.trustedOrigins,
+      env,
+    ) || [
+      "https://www.lartdenseigner.com",
+      "https://www.standard.garden",
+      "https://www.stnd.build",
+      "http://localhost:8083",
+      "http://localhost:8084",
+      "http://localhost:8089",
+    ];
+
     const auth = betterAuth({
       baseURL:
-        accountConfig.baseURL ||
+        resolvedBaseURL ||
         (env.BASE_URL ? env.BASE_URL : "http://localhost:8083"),
       secret:
         accountConfig.secret ||
@@ -61,14 +96,7 @@ export function initAuth(env) {
         env.JWT_SECRET ||
         "dev-secret-key",
       advanced: {
-        trustedOrigins: [
-          "https://www.lartdenseigner.com",
-          "https://www.standard.garden",
-          "https://www.stnd.build",
-          "http://localhost:8083",
-          "http://localhost:8084",
-          "http://localhost:8089",
-        ],
+        trustedOrigins: resolvedTrustedOrigins,
         checkOrigin: false,
       },
       database: {

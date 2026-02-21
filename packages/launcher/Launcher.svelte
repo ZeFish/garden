@@ -453,6 +453,14 @@
               {currentViewTitle}
             </div>
           {/if}
+          <button
+            class="small ghost"
+            onclick={launcherClose}
+            aria-label="Close launcher"
+            title="Close"
+          >
+            <Icon icon="ph:x" />
+          </button>
         </div>
       </header>
 
@@ -675,7 +683,7 @@
     color: var(--color-muted);
     caret-color: var(--color-accent);
     margin: 0;
-    padding: 0 var(--space-d2);
+    padding: 0 var(--space) 0 var(--space-d2);
     box-shadow: none;
     border-radius: 0 !important;
     text-shadow: none !important;
@@ -683,6 +691,26 @@
     min-width: 0;
     opacity: 1;
     transition: opacity var(--transition);
+  }
+
+  .std-launcher-close-btn {
+    position: absolute;
+    right: var(--space-d3, 0.5rem);
+    background: transparent;
+    border: none;
+    color: var(--color-muted);
+    cursor: pointer;
+    padding: var(--space-d4, 0.25rem);
+    border-radius: var(--radius);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all var(--transition-fast, 0.15s ease);
+    z-index: 4;
+  }
+  .std-launcher-close-btn:hover {
+    color: var(--color-foreground);
+    background: var(--surface-highest);
   }
 
   /* Body */
