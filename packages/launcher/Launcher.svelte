@@ -436,12 +436,13 @@
                 view: e.target.value ? "search" : s.view,
               }))}
             class="std-launcher-input"
-            placeholder="Type a command or search..."
+            placeholder="Search..."
             autocomplete="off"
             spellcheck="false"
             tabindex="0"
             aria-label="Search commands or signals"
           />
+          <Icon icon="ph:search" />
           {#if currentViewTitle}
             <div
               class="std-launcher-title"
@@ -663,14 +664,19 @@
     white-space: nowrap;
     z-index: 2;
   }
-  .std-launcher-header-inner[data-has-title="true"] .std-launcher-input {
-    opacity: 0.1;
+  .std-launcher-header-inner[data-has-title="true"] {
+  .std-launcher-input {
+    opacity: o;
     transition: opacity var(--transition);
+
   }
-  .std-launcher-header-inner[data-has-title="false"] .std-launcher-input {
+  .std-launcher-input {opacity: 1;}
+  }
+  .std-launcher-header-inner[data-has-title="false"] {
+  .std-launcher-input {
     opacity: 1;
     transition: opacity var(--transition);
-  }
+  }}
 
   .std-launcher-input {
     flex: 1;
