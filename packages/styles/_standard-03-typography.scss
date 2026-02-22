@@ -204,10 +204,9 @@ pre,
 
 .stnd-code-block {
   position: relative;
-  background: var(--surface-mid);
+  background: var(--surface-low);
   border-radius: min(var(--space-d2), var(--radius));
   box-shadow: var(--shadow-inset), var(--shadow-ring);
-  margin-block: var(--space);
   transition: all var(--transition);
 
   pre {

@@ -4,13 +4,6 @@ $content-tags: "h1, h2, h3, h4, h5, h6, p, ul, ol, li, dl, dt, dd, div, blockquo
 $wrapper-tags: "section, article, header, footer, hr";
 $rhythm-participants: $content-tags + ", " + $wrapper-tags;
 
-:root {
-  --rhythm-gap-new-line: var(--space-d2);
-  --rhythm-gap: calc(var(--space) + var(--rhythm-gap-new-line));
-  --rhythm-gap-2: calc((var(--space) * 2) + var(--rhythm-gap-new-line));
-  --rhythm-gap-3: calc((var(--space) * 6) + var(--rhythm-gap-new-line));
-}
-
 /* ===== BULLETPROOF RHYTHM SYSTEM ===== */
 /* Applied to any container — cascades to children via margin-block-start */
 :where(.rhythm),
@@ -22,11 +15,11 @@ $rhythm-participants: $content-tags + ", " + $wrapper-tags;
 
   > * + *,
   :where(:is(#{$rhythm-participants}) + :is(#{$rhythm-participants})) {
-    margin-block-start: var(--rhythm-gap);
+    margin-block-start: calc(var(--gap) * 0.5);
   }
 
   > * + :is(#{$wrapper-tags}) {
-    margin-block-start: calc(var(--rhythm-gap) * 4);
+    margin-block-start: calc(var(--gap) * 3);
   }
 
   > .flex > * {
@@ -35,19 +28,19 @@ $rhythm-participants: $content-tags + ", " + $wrapper-tags;
 
   // EXCEPTIONS
   * + :is(h1, h2) {
-    margin-block-start: var(--space-6);
+    margin-block-start: calc(var(--gap) * 3);
   }
 
   * + :is(h3, h4, h5, h6) {
-    margin-block-start: var(--space-2);
+    margin-block-start: calc(var(--gap) * 2);
   }
 
   :is(h1, h2, h3, h4) + :is(h2, h3, h4, h5, h6) {
-    margin-block-start: var(--space);
+    margin-block-start: var(--gap);
   }
 
   :is(h4, h5, h6) + * {
-    margin-block-start: var(--rhythm-gap-new-line);
+    margin-block-start: calc(var(--gap) * 0.5);
   }
 
   *:has(+ hr) {

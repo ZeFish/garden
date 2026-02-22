@@ -49,10 +49,12 @@
   --leading: calc((var(--line-height) - 1) * var(--font-size));
   --nl: calc(var(--leading) * var(--line-height));
 
+  /* Gap, space between blocks in rhythm, goes to --space in mobile */
+  --gap: var(--space-2);
   --gap-body: var(--space-2);
   --gap-header: var(--space-8);
   --gap-footer: calc(var(--gap-body) * 1.5);
-  --gap-grid: var(--rhythm-gap);
+  --gap-grid: var(--gap);
   --gap-grid-img: var(--space-d4);
 
   --breakpoint-mobile: #{$mobile};
