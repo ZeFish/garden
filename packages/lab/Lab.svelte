@@ -1490,7 +1490,7 @@
     display: flex;
     flex-direction: column;
     box-shadow: var(--shadow-ring), var(--shadow-glow);
-    background: var(--surface-low);
+    background: var(--surface);
     backdrop-filter: var(--filter-blur);
     opacity: 1;
 
@@ -1515,7 +1515,7 @@
     border-bottom: var(--border);
     flex-shrink: 0;
 
-    background: var(--surface-highest);
+    background: var(--surface-low);
   }
   .lab-header-title {
     display: flex;
@@ -1569,11 +1569,11 @@
     padding: var(--space-d6) 0;
     cursor: pointer;
     user-select: none;
-    background: var(--surface-high);
+    background: var(--surface);
     box-shadow: var(--shadow-raised);
   }
   .lab-section-head:hover {
-    background: var(--surface-highest);
+    background: var(--surface);
   }
 
   .lab-section-arrow {
@@ -1599,7 +1599,7 @@
 
   .lab-section-body {
     padding: var(--space-d2) var(--space);
-    background: var(--surface-high);
+    background: var(--surface);
     box-shadow: var(--shadow);
   }
 
@@ -1677,38 +1677,40 @@
 
   .lab-font-dropdown {
     position: absolute;
-    top: 100%;
+    top: 125%;
     left: 0;
     right: 0;
     max-height: 200px;
     overflow-y: auto;
     background: var(--surface, var(--color-background));
     border: var(--border);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow-lg, 0 4px 12px rgba(0, 0, 0, 0.15));
+    border-radius: min(8px, var(--radius));
+    box-shadow: var(--shadow-xl), var(--shadow-ring);
     z-index: 100;
-    padding: 2px 0;
+    padding: var(--space-d4);
     scrollbar-width: thin;
   }
 
   .lab-font-option {
     display: block;
     width: 100%;
-    padding: 4px 8px;
+    padding: var(--trim) 0 !important;
     border: none;
     background: transparent;
     color: inherit;
-    font-size: var(--size-2xs) !important;
+    font-size: var(--size-sm) !important;
     text-align: left;
     cursor: pointer;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    transition: all var(--transition-fast);
+    box-shadow: none;
   }
 
   .lab-font-option:hover,
   .lab-font-option.highlighted {
-    background: color-mix(in srgb, var(--color-foreground) 10%, transparent);
+    background: var(--surface-lowest);
   }
 
   .lab-slider-wrapper {
@@ -1723,7 +1725,7 @@
     display: flex;
     justify-content: space-evenly;
     gap: var(--space-half);
-    padding: var(--space);
+    padding: var(--space-half) var(--space);
     box-shadow: var(--shadow-raised);
     flex-shrink: 0;
     background: var(--surface-low);

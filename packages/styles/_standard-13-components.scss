@@ -633,12 +633,13 @@ card.inset {
     margin-left: 0;
     text-align: left;
 
-    p:first-child {
-      margin-top: 0;
+    p:first-child,
+    p:first-child:empty + p {
+      margin-top: 0 !important;
     }
 
     p:last-child {
-      margin-bottom: 0;
+      margin-bottom: 0 !important;
     }
 
     ul,

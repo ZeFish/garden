@@ -35,6 +35,10 @@ $rhythm-participants: $content-tags + ", " + $wrapper-tags;
     margin-block-start: calc(var(--gap) * 2);
   }
 
+  h1:first-of-type + * {
+    margin-block-start: 0 !important;
+  }
+
   :is(h1, h2, h3, h4) + :is(h2, h3, h4, h5, h6) {
     margin-block-start: var(--gap);
   }
