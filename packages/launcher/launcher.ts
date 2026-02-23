@@ -32,16 +32,27 @@ export type ViewTrigger = string;
 export type PromptText = string;
 
 export interface CommandMeta {
+  title: string;
+  desc?: string;
+  type?: "action" | "view";
+  icon?: string;
   context?: string | string[];
   requireRole?: string | string[];
   size?: { width: string; height: string };
 }
 
 export interface Command {
+  trigger: string;
+  title: string;
+  desc?: string;
+  type: "action" | "view";
+  icon?: string;
   context?: string | string[];
   requireRole?: string | string[];
   action?: () => void;
+  component?: any;
   size?: { width: string; height: string };
+  moduleId?: string;
 }
 
 export interface RegistryState {
@@ -139,7 +150,7 @@ export function initLauncher(
  */
 export function register(
   trigger: string,
-  meta: CommandMeta,
+  meta: CommandMeta & { moduleId?: string },
   handler: (() => void) | any,
 ) {
   // Apply global filter if set
@@ -148,29 +159,39 @@ export function register(
   }
 
   registry.update((r) => {
+    // Check for collisions in existing commands
+    const existing = r.commands.find((c) => c.trigger === trigger);
+    if (existing) {
+      const errorMsg = `[Launcher] Fatal Collision: Trigger "${trigger}" already registered by "${existing.moduleId || "core"}". ` +
+        `Attempting to register again from "${meta.moduleId || "unknown"}". ` +
+        `See: https://stnd.build/launcher-trigger-collision`;
+      log.error(errorMsg);
+      throw new Error(errorMsg);
+    }
+
+    const m = meta as any;
     let updates: any = { ...r };
 
     // Register as view if type is "view"
-    if (meta.type === "view") {
+    if (m.type === "view") {
       updates.views = { ...r.views, [trigger]: handler };
     }
 
     // Create a command (either for actions or for views as launcher shortcuts)
     const cmd: Command = {
       trigger,
-      title: meta.title,
-      desc: meta.desc,
-      type: meta.type === "view" ? "view" : "action",
-      icon: meta.icon,
-      context: meta.context,
-      requireRole: meta.requireRole,
-      action: meta.type === "view" ? () => launcherView(trigger) : handler,
-      component: meta.type === "view" ? handler : undefined,
+      title: m.title,
+      desc: m.desc,
+      type: m.type === "view" ? "view" : "action",
+      icon: m.icon,
+      context: m.context,
+      requireRole: m.requireRole,
+      action: m.type === "view" ? () => launcherView(trigger) : handler,
+      component: m.type === "view" ? handler : undefined,
+      moduleId: meta.moduleId || "core",
     };
 
-    // Prevent duplicates
-    const filtered = r.commands.filter((c) => c.trigger !== trigger);
-    updates.commands = [...filtered, cmd];
+    updates.commands = [...r.commands, cmd];
 
     return updates;
   });
@@ -192,6 +213,7 @@ export async function bootLauncher() {
       type: "view",
       icon: "globe",
       size: { width: "standard", height: "standard" },
+      moduleId: "core",
     },
     NavigatorView,
   );
@@ -204,6 +226,7 @@ export async function bootLauncher() {
       type: "view",
       icon: "gear",
       size: { width: "wide", height: "tall" },
+      moduleId: "core",
     },
     SettingsView,
   );
@@ -232,14 +255,19 @@ export async function bootLauncher() {
         if (!item?.trigger || typeof item.action !== "function") return;
         register(
           item.trigger,
-          { ...(entry.meta || {}), ...(item.meta || {}), type: "action" },
+          {
+            ...(entry.meta || {}),
+            ...(item.meta || {}),
+            type: "action",
+            moduleId: entry.moduleId,
+          },
           item.action,
         );
       });
     } else if (entry.trigger && typeof entry.action === "function") {
       register(
         entry.trigger,
-        { ...(entry.meta || {}), type: "action" },
+        { ...(entry.meta || {}), type: "action", moduleId: entry.moduleId },
         entry.action,
       );
     }
@@ -249,7 +277,11 @@ export async function bootLauncher() {
   const views = componentExtensions?.["launcher:view"] || [];
   views.forEach((entry: any) => {
     if (entry.trigger && entry.component) {
-      register(entry.trigger, { ...entry.meta, type: "view" }, entry.component);
+      register(
+        entry.trigger,
+        { ...entry.meta, type: "view", moduleId: entry.moduleId },
+        entry.component,
+      );
     }
   });
 
@@ -265,7 +297,8 @@ export async function bootLauncher() {
           title: `${theme.name || theme.id}`,
           type: "action",
           icon: "ph:palette",
-          description: `${theme.description || "Theme"}`,
+          desc: `${theme.description || "Theme"}`,
+          moduleId: "core:themes",
         },
         () => {
           document.documentElement.setAttribute("data-theme", theme.id);

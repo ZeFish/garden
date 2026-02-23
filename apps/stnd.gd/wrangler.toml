@@ -38,14 +38,7 @@ index_name = "standard-garden-embeddings"
 binding = "AI"
 # remote = true
 
-# KV namespace for OTP codes and rate limiting
-[[kv_namespaces]]
-binding = "GARDEN_KV"
-id = "REMOVED-SECRET"
 
-[[kv_namespaces]]
-binding = "SESSION"
-id = "df42a4accf0b4efc9dd03f1c855017ee"
 
 # Production configuration
 [env.production]
@@ -72,14 +65,7 @@ index_name = "standard-garden-embeddings"
 [env.production.ai]
 binding = "AI"
 
-# KV namespace for OTP codes and rate limiting
-[[env.production.kv_namespaces]]
-binding = "GARDEN_KV"
-id = "REMOVED-SECRET"
 
-[[env.production.kv_namespaces]]
-binding = "SESSION"
-id = "df42a4accf0b4efc9dd03f1c855017ee"
 
 # Environment variables
 [env.production.vars]
@@ -120,15 +106,6 @@ index_name = "standard-garden-embeddings"
 [env.preview.ai]
 binding = "AI"
 
-# KV namespace for OTP codes and rate limiting
-[[env.preview.kv_namespaces]]
-binding = "GARDEN_KV"
-id = "REMOVED-SECRET"
-
-[[env.preview.kv_namespaces]]
-binding = "SESSION"
-id = "df42a4accf0b4efc9dd03f1c855017ee"
-
 # Environment variables for preview
 [env.preview.vars]
 ENVIRONMENT = "preview"
@@ -143,7 +120,9 @@ PUBLIC_API_URL = "/api" # Relative API path for preview
 
 [vars]
 RESEND_API_KEY = "REMOVED-SECRET"
-PUBLIC_API_URL = "/api" # Relative API path for local dev
+PUBLIC_API_URL = "/api"
+# Relative API path for local dev
+BETTER_AUTH_SECRET = "REMOVED-SECRET"
 #stnd.gd GOOGLE_CLIENT_ID="1039549655008-p7srsgbb9mudpvimg486peoi7hioo422.apps.googleusercontent.com"
 # Stripe keys for local development (use test keys)
 # STRIPE_SECRET_KEY = "sk_test_..." # Stripe test secret key

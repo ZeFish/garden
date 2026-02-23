@@ -1,7 +1,7 @@
 ---
 import Forest from "@modules/core/layouts/Forest.content.astro";
 import NoteCard from "@modules/core/layouts/Forest.card.astro";
-import BoringAvatar from "@modules/core/ui/BoringAvatar.svelte";
+import Avatar from "@stnd/account/ui/Avatar.svelte";
 import Log from '@stnd/log';
 import Base from "@modules/core/layouts/Base.astro";
 import type { Note as NoteType } from "@modules/core/models/Note";
@@ -123,7 +123,7 @@ const feedUrl = user ? `/feed/@${user.username}` : null;
                 <>
                 <header class="user-header text-center">
                     <div class="flex-col items-center mx-auto">
-                        <BoringAvatar name={user.username} size={64} client:only="svelte" />
+                        <Avatar name={user.username} size="64px" client:only="svelte" />
                         <h3 class="mb shadow-l" style="margin-top:calc(var(--space) * -1.5);" >@{user.username}</h3>
                         <div class="badges">
                             <!--span class={`badge small subtle outline ${user.tier?.toLowerCase() || 'free'}`}>{user.tier || 'free'} planter</span>

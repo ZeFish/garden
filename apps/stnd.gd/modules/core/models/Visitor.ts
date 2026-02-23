@@ -18,7 +18,7 @@ import Log from "@stnd/log";
 const log = Log({ scope: "Visitor" });
 
 // Anonymous user ID constant
-const ANONYMOUS_ID = 1;
+const ANONYMOUS_ID = "anonymous-system-user";
 
 // Cookie name for preferences
 const PREFS_COOKIE_NAME = "std_prefs";
@@ -40,7 +40,7 @@ export type Permission = "view" | "edit" | "delete" | "create" | "admin";
  * Core identity data for a Visitor.
  */
 export interface VisitorData {
-  id: number;
+  id: string;
   username?: string;
   email?: string;
   role?: string;
@@ -69,7 +69,7 @@ const DEFAULT_PREFERENCES: VisitorPreferences = {
  * Visitor interface for auth store
  */
 interface VisitorAuth {
-  id: number;
+  id: string;
   email: string;
   username?: string;
   tier?: string;
@@ -255,7 +255,7 @@ export default class Visitor {
     if (session?.id) {
       const row = (await db
         .prepare(
-          "SELECT id, username, email, role, tier, settings FROM users WHERE id = ?",
+          'SELECT id, username, email, role, tier, settings FROM "user" WHERE id = ?',
         )
         .bind(session.id)
         .first()) as VisitorData;
@@ -355,10 +355,10 @@ export default class Visitor {
   /**
    * Find a user by ID
    */
-  static async findById(garden: Garden | any, id: number): Promise<any> {
+  static async findById(garden: Garden | any, id: string): Promise<any> {
     const db = garden.db;
     const row = await db
-      .prepare("SELECT * FROM users WHERE id = ?")
+      .prepare('SELECT * FROM "user" WHERE id = ?')
       .bind(id)
       .first();
 
@@ -372,7 +372,7 @@ export default class Visitor {
     const db = garden.db;
     const normalized = email.toLowerCase().trim();
     const row = await db
-      .prepare("SELECT * FROM users WHERE LOWER(email) = LOWER(?)")
+      .prepare('SELECT * FROM "user" WHERE LOWER(email) = LOWER(?)')
       .bind(normalized)
       .first();
 
@@ -391,9 +391,10 @@ export default class Visitor {
 
     const result = await db
       .prepare(
-        "INSERT INTO users (email, tier, lang, created_at, updated_at) VALUES (?, 'anonymous', 'en', datetime('now'), datetime('now'))",
+        `INSERT INTO "user" (id, name, email, emailVerified, tier, lang, createdAt, updatedAt) 
+         VALUES (?, 'Anonymous', ?, 1, 'anonymous', 'en', strftime('%s', 'now') * 1000, strftime('%s', 'now') * 1000)`
       )
-      .bind(normalizedEmail)
+      .bind(crypto.randomUUID(), normalizedEmail)
       .run();
 
     if (!result.success) {
@@ -401,189 +402,18 @@ export default class Visitor {
     }
 
     const userId = result.meta?.last_row_id;
-    if (!userId) {
-      throw new Error("Failed to get user ID after creation");
-    }
+    // Note: D1 might not return exactly the UUID we inserted via last_row_id.
+    // In actual practice, it's better to fetch by the email since it's unique.
 
-    return await Visitor.findById(garden, userId);
+    return await Visitor.findByEmail(garden, normalizedEmail);
   }
 
   // ============================================================================
   // AUTHENTICATION FLOWS
   // ============================================================================
 
-  /**
-   * Request authentication challenge (send OTP code via email)
-   * Uses KV for OTP storage with automatic TTL expiration
-   */
-  static async requestAuthChallenge(
-    garden: Garden | any,
-    email: string,
-  ): Promise<void> {
-    const db = garden.db;
-    const env = garden.env;
-
-    if (!env || !env.GARDEN_KV) {
-      log.error("GARDEN_KV missing in Visitor.requestAuthChallenge", {
-        envKeys: env ? Object.keys(env) : "env is null",
-      });
-      throw new Error(
-        "Authentication service unavailable (KV configuration error)",
-      );
-    }
-
-    const normalizedEmail = validateEmail(email);
-
-    // Check if user exists, create if not
-    let user = await Visitor.findByEmail(garden, normalizedEmail);
-    if (!user) {
-      user = await Visitor.createAnonymous(garden, { email: normalizedEmail });
-    }
-
-    // Rate limiting: Check if they already requested a code recently
-    const rateLimitKey = `rate_limit:${normalizedEmail}`;
-    const lastRequest = await env.GARDEN_KV.get(rateLimitKey);
-
-    if (lastRequest) {
-      throw new Error("Please wait 60 seconds before requesting another code.");
-    }
-
-    // Generate 6-digit OTP code
-    const code = Math.floor(100000 + Math.random() * 900000).toString();
-
-    // Store OTP in KV with 10-minute TTL
-    const otpKey = `otp:${normalizedEmail}`;
-    await env.GARDEN_KV.put(otpKey, code, {
-      expirationTtl: 600, // 10 minutes in seconds
-    });
-
-    // Set rate limit cooldown (60 seconds) with metadata for monitoring
-    await env.GARDEN_KV.put(
-      rateLimitKey,
-      JSON.stringify({
-        firstRequestAt: Date.now(),
-        attempts: 1,
-      }),
-      {
-        expirationTtl: 60,
-      },
-    );
-
-    // DEV: Log code to console for easy access during local development
-    log.info(`🔐 OTP Code for ${normalizedEmail}: ${code}`);
-
-    // Send email via Resend
-    if (!env.RESEND_API_KEY) {
-      // In development without a key, we just return success (code is in console)
-      if (isDev({ env })) {
-        return;
-      }
-      throw new Error("Email service not configured");
-    }
-
-    const emailResponse = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${env.RESEND_API_KEY}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        from: "Standard Garden <auth@standard.garden>",
-        to: normalizedEmail,
-        subject: `Your login code: ${code}`,
-        html: `
-          <div style="font-family: system-ui, sans-serif; max-width: 600px; margin: 0 auto;">
-            <h1 style="color: #ff3b30;">Welcome to Standard Garden</h1>
-            <p>Your login code is:</p>
-            <div style="font-size: 32px; font-weight: bold; color: #ff3b30; letter-spacing: 4px; text-align: center; padding: 20px; border: 2px solid #ff3b30; border-radius: 8px; margin: 20px 0;">
-              ${code}
-            </div>
-            <p>This code will expire in 10 minutes.</p>
-          </div>
-        `,
-      }),
-    });
-
-    if (!emailResponse.ok) {
-      const errorData = await emailResponse.text();
-      let errorMessage = errorData;
-
-      // Try to parse JSON error (Resend standard)
-      try {
-        const json = JSON.parse(errorData);
-        if (json.message) {
-          errorMessage = json.message;
-        }
-      } catch (e) {
-        // If it's HTML (likely an upstream error or proxy issue), sanitize it
-        if (errorData.trim().startsWith("<")) {
-          errorMessage = `Email service error (${emailResponse.status})`;
-        }
-      }
-
-      log.error(`[Email Error] Failed to send email: ${errorMessage}`, {
-        fullError: errorData,
-      });
-
-      // In development, ignore email failures so we can still login via console code
-      if (isDev({ env })) {
-        log.warn(
-          "[DEV] Ignoring email failure. Proceed with code from console.",
-        );
-        return;
-      }
-
-      throw new Error(errorMessage);
-    }
-  }
-
-  /**
-   * Verify authentication code and create JWT session
-   * Uses @stnd/utils/auth.js for token generation
-   * Retrieves OTP from KV and deletes after verification
-   */
-  static async verifyAuthCode(
-    garden: Garden | any,
-    email: string,
-    code: string,
-  ): Promise<{ user: any; token: string }> {
-    const db = garden.db;
-    const env = garden.env;
-    const normalizedEmail = validateEmail(email);
-
-    // Get OTP from KV (automatically expired if > 10 minutes)
-    const otpKey = `otp:${normalizedEmail}`;
-    const storedCode = await env.GARDEN_KV.get(otpKey);
-
-    if (!storedCode || storedCode !== code) {
-      throw new Error("Invalid or expired code");
-    }
-
-    // Delete OTP from KV immediately (prevent replay attacks)
-    await env.GARDEN_KV.delete(otpKey);
-
-    // Find or create user
-    let user = await Visitor.findByEmail(garden, normalizedEmail);
-    if (!user) {
-      user = await Visitor.createAnonymous(garden, { email: normalizedEmail });
-    }
-
-    // Create session token using Standard Auth
-    const payload = {
-      id: user.id,
-      email: user.email,
-      iat: Math.floor(Date.now() / 1000),
-      // 30 days expiration
-      exp: Math.floor(Date.now() / 1000) + 30 * 24 * 60 * 60,
-    };
-
-    const token = await signJWT(
-      payload,
-      env.JWT_SECRET || "dev-secret-key-change-me",
-    );
-
-    return { user, token };
-  }
+  // Methods `requestAuthChallenge` and `verifyAuthCode` have been removed 
+  // and are now handled entirely by the @stnd/account module using BetterAuth
 
   // ============================================================================
   // PREFERENCES MANAGEMENT
@@ -602,18 +432,18 @@ export default class Visitor {
     const updatedPrefs: VisitorPreferences = {
       theme: String(
         newPrefs.theme ??
-          this.raw.preferences?.theme ??
-          DEFAULT_PREFERENCES.theme,
+        this.raw.preferences?.theme ??
+        DEFAULT_PREFERENCES.theme,
       ),
       colorMode: String(
         newPrefs.colorMode ??
-          this.raw.preferences?.colorMode ??
-          DEFAULT_PREFERENCES.colorMode,
+        this.raw.preferences?.colorMode ??
+        DEFAULT_PREFERENCES.colorMode,
       ),
       uiLanguage: String(
         newPrefs.uiLanguage ??
-          this.raw.preferences?.uiLanguage ??
-          DEFAULT_PREFERENCES.uiLanguage,
+        this.raw.preferences?.uiLanguage ??
+        DEFAULT_PREFERENCES.uiLanguage,
       ),
     };
 
@@ -635,7 +465,7 @@ export default class Visitor {
     if (!this.raw.isAnonymous && this.db) {
       try {
         const currentUser = (await this.db
-          .prepare("SELECT settings FROM users WHERE id = ?")
+          .prepare('SELECT settings FROM "user" WHERE id = ?')
           .bind(this.raw.id)
           .first()) as { settings: string };
 
@@ -660,8 +490,8 @@ export default class Visitor {
         const result = await this.db
           .prepare(
             `
-            UPDATE users
-            SET settings = ?, updated_at = datetime('now')
+            UPDATE "user"
+            SET settings = ?, updatedAt = strftime('%s', 'now') * 1000
             WHERE id = ? AND (settings = ? OR settings IS NULL)
           `,
           )
@@ -672,7 +502,7 @@ export default class Visitor {
           log.warn("Settings changed during update, retrying...");
 
           const retryUser = (await this.db
-            .prepare("SELECT settings FROM users WHERE id = ?")
+            .prepare('SELECT settings FROM "user" WHERE id = ?')
             .bind(this.raw.id)
             .first()) as { settings: string };
 
@@ -696,8 +526,8 @@ export default class Visitor {
           await this.db
             .prepare(
               `
-              UPDATE users
-              SET settings = ?, updated_at = datetime('now')
+              UPDATE "user"
+              SET settings = ?, updatedAt = strftime('%s', 'now') * 1000
               WHERE id = ?
             `,
             )
@@ -739,9 +569,9 @@ export default class Visitor {
     const noteData =
       "raw" in note ? note.raw : "data" in note ? (note as any).data : note;
 
-    if (noteData.id === 1) {
-      log.debug("canView: Note is id 1 (profile?), allowing.");
-      return { allowed: true, reason: "Special case id 1" };
+    if (noteData.id === "anonymous-system-user") {
+      log.debug("canView: Note is id anonymous-system-user (profile?), allowing.");
+      return { allowed: true, reason: "Special case anonymous ID" };
     }
 
     log.debug("canView Check:", {

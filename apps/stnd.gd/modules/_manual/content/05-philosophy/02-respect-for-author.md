@@ -99,9 +99,9 @@ Becomes:
 - Optimal line breaks
 - Mathematical precision in spacing
 
-### The @stnd/astro Framework
+### The @stnd/core Framework
 
-Our CSS framework (`@stnd/astro`) provides:
+Our CSS framework (`@stnd/core`) provides:
 
 - **OKLCH Color Space** - Perceptually uniform, future-proof
 - **CSS Custom Properties** - Standard Framework tokens (`--color-foreground`, `--color-background`, `--color-border`)

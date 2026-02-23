@@ -231,6 +231,7 @@ export async function loadModules({
     store: [],
     styles: [],
     scripts: [],
+    client: [],
     head: [],
     optimizeDeps: [],
   };
@@ -329,6 +330,15 @@ export async function loadModules({
             : path.resolve(moduleDir, script);
           modules.scripts.push(pathRef);
         }
+      });
+    }
+
+    if (def.client) {
+      def.client.forEach((clientScript) => {
+        const pathRef = clientScript.startsWith("@")
+          ? clientScript
+          : path.resolve(moduleDir, clientScript);
+        modules.client.push(pathRef);
       });
     }
 
@@ -440,6 +450,7 @@ export async function loadModules({
       routes,
       styles,
       scripts,
+      client,
       head,
       middleware,
 

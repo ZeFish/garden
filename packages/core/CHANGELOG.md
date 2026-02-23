@@ -1,4 +1,4 @@
-# @stnd/astro
+# @stnd/core
 
 ## 0.22.0
 

@@ -11,20 +11,20 @@ import { glob } from "astro/loaders";
  * @param {object} [options.loader] - Additional loader options passed to glob().
  */
 export function defineStandardCollection(options = {}) {
-    const {
-        base = "./content",
-        pattern = "**/*.{md,mdx}",
-        schema,
-        loader: loaderOptions = {},
-    } = options;
+  const {
+    base = "./content",
+    pattern = "**/*.{md,mdx}",
+    schema,
+    loader: loaderOptions = {},
+  } = options;
 
-    return defineCollection({
-        type: "content",
-        schema,
-        loader: glob({
-            base,
-            pattern,
-            ...loaderOptions,
-        }),
-    });
+  return defineCollection({
+    type: "content",
+    schema,
+    loader: glob({
+      base,
+      pattern,
+      ...loaderOptions,
+    }),
+  });
 }

@@ -159,8 +159,8 @@ if (isLocal) {
 log.info("Verifying database setup...");
 try {
   const verifyCommand = isLocal
-    ? `cd "${webDir}" && npx wrangler d1 execute standard-garden --local --command="SELECT COUNT(*) as user_count FROM users; SELECT COUNT(*) as note_count FROM notes;"`
-    : `cd "${webDir}" && npx wrangler d1 execute standard-garden --remote --command="SELECT COUNT(*) as user_count FROM users; SELECT COUNT(*) as note_count FROM notes;"`;
+    ? `cd "${webDir}" && npx wrangler d1 execute standard-garden --local --command="SELECT COUNT(*) as user_count FROM \\"user\\"; SELECT COUNT(*) as note_count FROM notes;"`
+    : `cd "${webDir}" && npx wrangler d1 execute standard-garden --remote --command="SELECT COUNT(*) as user_count FROM \\"user\\"; SELECT COUNT(*) as note_count FROM notes;"`;
 
   execSync(verifyCommand, { stdio: "inherit" });
 } catch (verifyError) {

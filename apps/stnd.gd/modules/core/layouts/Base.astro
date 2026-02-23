@@ -10,6 +10,7 @@
 import Meta from "@stnd/layout/Meta";
 import Header from "./Header.astro";
 import Footer from "./Footer.astro";
+import StndInit from "@stnd/layout/StndInit.astro";
 import Hook from "@stnd/core/Hook";
 
 
@@ -128,13 +129,6 @@ const {
       )
     }
 
-    <!-- SYSTEM LAYER (Persists across navigation) -->
-    <div id="standard-os" transition:persist="standard-os">
-      <!-- Static system components: Toast, Confetti (Astro SSR, zero JS overhead) -->
-      <Hook zone="stnd:base" />
-
-      <!-- Hydrated system components: Lab, Launcher, DropZone, Graft, etc. (Svelte, client-side) -->
-      <Hook zone="stnd:client" hydrated={true} />
-    </div>
+    <StndInit />
   </body>
 </html>

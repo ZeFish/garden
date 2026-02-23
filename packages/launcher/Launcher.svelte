@@ -57,6 +57,11 @@
   let dynamicSize = $state(null);
   // --- UI State for header hover ---
   let isHeaderHovered = $state(false);
+  let isSearchHovered = $state(false);
+  let isInputFocused = $state(false);
+  let contentHeight = $state(0);
+
+
 
   // --- Derived: Current View Title ---
   let currentViewTitle = $derived.by(() => {
@@ -67,6 +72,9 @@
     if (cmd && cmd.title) return cmd.title;
     return pState.view || "";
   });
+  let showInput = $derived(
+    !currentViewTitle || isSearchHovered || isInputFocused,
+  );
   // Remote state sync
   let coreActiveView = $state(null);
   let coreWindowSize = $state({ width: "standard", height: "standard" });
@@ -120,28 +128,29 @@
     const unsubWS = windowSize.subscribe((v) => (coreWindowSize = v));
 
     // 3. Register Default Shortcuts
-    registerShortcut({
-      key: "k",
-      meta: true,
-      id: "launcher-toggle-cmd-k",
-      action: () => launcherToggle(),
-    });
-
-    registerShortcut({
-      key: ":",
-      shift: true,
-      id: "launcher-toggle-command-mode",
-      action: () => launcherToggle("::"),
-    });
-
-    registerShortcut({
-      key: "Escape",
-      action: () => {
-        // Only go back if not in a modal/launcher (handled by their own listeners)
-        // But for now, simple history back is the standard behavior
-        window.history.back();
-      },
-    });
+    const shortcuts = [
+      registerShortcut({
+        key: "k",
+        meta: true,
+        id: "launcher-toggle-cmd-k",
+        action: () => launcherToggle(),
+      }),
+      registerShortcut({
+        key: ":",
+        shift: true,
+        id: "launcher-toggle-command-mode",
+        action: () => launcherToggle("::"),
+      }),
+      registerShortcut({
+        key: "Escape",
+        id: "launcher-escape",
+        action: () => {
+          // Only go back if not in a modal/launcher (handled by their own listeners)
+          // But for now, simple history back is the standard behavior
+          window.history.back();
+        },
+      }),
+    ];
 
     // 4. Keyboard Shortcuts for internal navigation
     const handleInternalKey = (e) => {
@@ -288,6 +297,7 @@
       unsubRegistry();
       unsubAV();
       unsubWS();
+      shortcuts.forEach((unsub) => unsub && unsub());
     };
   });
 
@@ -426,36 +436,62 @@
           role="presentation"
           data-has-title={currentViewTitle ? "true" : "false"}
         >
-          <input
-            bind:this={inputEl}
-            value={pState.query}
-            oninput={(e) =>
-              palette.update((s) => ({
-                ...s,
-                query: e.target.value,
-                view: e.target.value ? "search" : s.view,
-              }))}
-            class="std-launcher-input"
-            placeholder="Search..."
-            autocomplete="off"
-            spellcheck="false"
-            tabindex="0"
-            aria-label="Search commands or signals"
-          />
-          <Icon icon="ph:search" />
+          <div
+            class="std-launcher-search-area"
+            onmouseenter={() => (isSearchHovered = true)}
+            onmouseleave={() => (isSearchHovered = false)}
+          >
+            {#if !showInput}
+              <button class="std-launcher-search-icon icon ghost">
+                <Icon icon="ph:magnifying-glass" class="text-xs" />
+              </button>
+            {/if}
+
+            <input
+              bind:this={inputEl}
+              value={pState.query}
+              oninput={(e) =>
+                palette.update((s) => ({
+                  ...s,
+                  query: e.target.value,
+                  view: e.target.value ? "search" : s.view,
+                }))}
+              onfocus={() => (isInputFocused = true)}
+              onblur={() => (isInputFocused = false)}
+              class="std-launcher-input"
+              class:hidden={!showInput}
+              placeholder="Search..."
+              autocomplete="off"
+              spellcheck="false"
+              tabindex="0"
+              aria-label="Search commands or signals"
+            />
+          </div>
           {#if currentViewTitle}
             <div
               class="std-launcher-title"
               role="heading"
               aria-level="1"
-              in:fade={{ duration: 250 }}
-              out:fade={{ duration: 200 }}
+              class:opacity-0={showInput}
+              in:fade={{ duration: 500 }}
+              out:fade={{ duration: 500 }}
             >
               {currentViewTitle}
             </div>
           {/if}
+          {#if pState.view !== "search"}
+            <button
+              class="std-launcher-back-btn smaller ghost icon text-subtle"
+              onclick={() => launcherView("search")}
+              aria-label="Go back"
+              transition:fade={{ duration: 500 }}
+            >
+              <Icon icon="ph:arrow-left" />
+            </button>
+          {/if}
           <button
-            class="small ghost"
+            class="std-launcher-close-btn smaller ghost icon mt-0 mr-half text-subtle"
+            style="padding:var(--trim) !important;"
             onclick={launcherClose}
             aria-label="Close launcher"
             title="Close"
@@ -469,72 +505,82 @@
       <div
         bind:this={itemsContainer}
         class="std-launcher-body rhythm {coreWindowSize.height}"
+        style="height: {contentHeight}px"
       >
-        {#if ActiveViewComponent}
-          <div
-            class="std-launcher-view"
-            in:scaleBlurFade={{ duration: 500, easing: quintOut }}
-          >
-            <ActiveViewComponent
-              close={launcherClose}
-              back={() => launcherView("search")}
-              onStartTyping={(val) => {
-                if (val) {
-                  palette.update((s) => ({ ...s, query: val }));
-                }
-                inputEl?.focus();
-              }}
-              {...pState.props}
-              {setSize}
-            />
-          </div>
-        {:else if isSearching}
-          <div class="std-launcher-empty">Searching signals...</div>
-        {:else if matches.length > 0}
-          <div
-            class="no-rhythm flex-col gap-0"
-            style="margin:calc(var(--space)*-0.5);"
-          >
-            {#each matches as item, i (item.id || item.trigger || i)}
-              <button
-                class="std-launcher-item ghost"
-                class:active={i === activeIndex}
-                onclick={() => execute(item)}
-                onmouseenter={() => (activeIndex = i)}
-              >
-                <span class="std-launcher-item-icon">
-                  {#if item.icon}
-                    <Icon icon={item.icon} />
-                  {:else}
-                    <Icon icon="ph:terminal-window" />
-                  {/if}
-                </span>
+        <div
+          class="std-launcher-content-wrapper"
+          bind:clientHeight={contentHeight}
+        >
+          {#if ActiveViewComponent}
+            <div
+              class="std-launcher-view"
+              in:scaleBlurFade={{ duration: 500, easing: quintOut }}
+            >
+              <ActiveViewComponent
+                close={launcherClose}
+                back={() => launcherView("search")}
+                onStartTyping={(val) => {
+                  if (val) {
+                    palette.update((s) => ({ ...s, query: val }));
+                  }
+                  inputEl?.focus();
+                }}
+                {...pState.props}
+                {setSize}
+              />
+            </div>
+          {:else if isSearching}
+            <div class="std-launcher-empty">Searching signals...</div>
+          {:else if matches.length > 0}
+            <div
+              class="no-rhythm flex-col gap-0"
+              style="margin:calc(var(--space)*-0.5);"
+            >
+              {#each matches as item, i (item.id || item.trigger || i)}
+                <button
+                  class="std-launcher-item ghost"
+                  class:active={i === activeIndex}
+                  onclick={() => execute(item)}
+                  onmouseenter={() => (activeIndex = i)}
+                >
+                  <span class="std-launcher-item-icon">
+                    {#if item.icon}
+                      <Icon icon={item.icon} />
+                    {:else}
+                      <Icon icon="ph:terminal-window" />
+                    {/if}
+                  </span>
 
-                <div class="std-launcher-item-content flex-far">
-                  <div class="std-launcher-item-title">
-                    {item.title}
+                  <div class="std-launcher-item-content flex-far">
+                    <div class="std-launcher-item-title">
+                      {item.title}
+                    </div>
+                    {#if item.description}
+                      <div class="std-launcher-item-desc">
+                        {item.description}
+                      </div>
+                    {/if}
                   </div>
-                  {#if item.description}
-                    <div class="std-launcher-item-desc">{item.description}</div>
-                  {/if}
-                </div>
 
-                {#if item.username && item.type === "search-result"}
-                  <a
-                    href="/@{item.username}"
-                    class="std-launcher-item-username"
-                    aria-label="View {item.username}'s profile"
-                    onclick={(e) => e.stopPropagation()}
-                  >
-                    @{item.username}
-                  </a>
-                {/if}
-              </button>
-            {/each}
-          </div>
-        {:else if pState.query}
-          <div class="std-launcher-empty">No signals found in the garden.</div>
-        {/if}
+                  {#if item.username && item.type === "search-result"}
+                    <a
+                      href="/@{item.username}"
+                      class="std-launcher-item-username"
+                      aria-label="View {item.username}'s profile"
+                      onclick={(e) => e.stopPropagation()}
+                    >
+                      @{item.username}
+                    </a>
+                  {/if}
+                </button>
+              {/each}
+            </div>
+          {:else if pState.query}
+            <div class="std-launcher-empty">
+              No signals found in the garden.
+            </div>
+          {/if}
+        </div>
       </div>
 
       <!-- Footer -->
@@ -555,7 +601,7 @@
             </div>
           {:else}
             <button
-              class="no-decoration smaller ghost"
+              class="no-decoration smaller ghost text-subtle"
               onclick={() => launcherView("::login")}
             >
               Login
@@ -612,11 +658,11 @@
     width: 100%;
     max-width: 600px;
     font-family: var(--font-interface);
-    background: var(--surface-mid);
+    background: var(--surface-low);
     border-radius: var(--radius);
     border: 0;
     box-shadow: var(--shadow-raised), var(--shadow-xl);
-    transition: all var(--duration-slow) var(--ease-stnd);
+    transition: all var(--transition-fast);
     overflow: hidden;
 
     * {
@@ -641,17 +687,64 @@
     box-shadow: var(--shadow-raised), var(--shadow-glow);
     position: relative;
     z-index: 1;
-    transition: all var(--transition);
+    transition: all var(--transition-fast);
   }
 
   .std-launcher-header-inner {
     display: flex;
     align-items: center;
-    justify-content: center;
+    justify-content: flex-start;
     position: relative;
     width: 100%;
     min-height: 2.5em;
   }
+
+  .std-launcher-back-btn {
+    position: absolute;
+    right: 2.5rem;
+    top: 50%;
+    transform: translateY(-50%);
+    background: transparent;
+    border: none;
+    color: var(--color-muted);
+    cursor: pointer;
+    padding: var(--space-d4, 0.25rem);
+    border-radius: var(--radius);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all var(--transition-fast, 0.15s ease);
+    z-index: 4;
+  }
+  .std-launcher-back-btn:hover {
+    color: var(--color-foreground);
+    background: var(--surface-highest);
+  }
+
+  .std-launcher-search-icon {
+    margin-left: var(--space-d2);
+  }
+
+  .std-launcher-search-area {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    position: relative;
+    z-index: 3;
+    /* Ensure it takes full height to capture hover */
+    align-self: stretch;
+  }
+
+  .std-launcher-input.hidden {
+    display: none;
+  }
+
+  .opacity-0 {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--transition-fast);
+  }
+
   .std-launcher-title {
     position: absolute;
     left: 50%;
@@ -663,20 +756,12 @@
     pointer-events: none;
     white-space: nowrap;
     z-index: 2;
+    transition: opacity var(--transition-fast);
   }
-  .std-launcher-header-inner[data-has-title="true"] {
-  .std-launcher-input {
-    opacity: o;
-    transition: opacity var(--transition);
 
+  .std-launcher-search-area .std-launcher-input {
+    width: 100%;
   }
-  .std-launcher-input {opacity: 1;}
-  }
-  .std-launcher-header-inner[data-has-title="false"] {
-  .std-launcher-input {
-    opacity: 1;
-    transition: opacity var(--transition);
-  }}
 
   .std-launcher-input {
     flex: 1;
@@ -696,7 +781,7 @@
     z-index: 3;
     min-width: 0;
     opacity: 1;
-    transition: opacity var(--transition);
+    transition: opacity var(--transition-fast);
   }
 
   .std-launcher-close-btn {
@@ -721,11 +806,13 @@
 
   /* Body */
   .std-launcher-body {
-    max-height: calc(var(--space) * 10);
+    max-height: calc(var(--space) * 4);
     overflow-y: auto;
+    transition: all var(--transition-fast);
+  }
+
+  .std-launcher-content-wrapper {
     padding: var(--space);
-    padding-bottom: 0;
-    transition: all var(--transition);
   }
 
   .std-launcher-body.standard {

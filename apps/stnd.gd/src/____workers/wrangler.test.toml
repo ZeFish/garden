@@ -17,13 +17,6 @@ migrations_dir = "../migrations"
 binding = "GARDEN_BUCKET"
 bucket_name = "standard-garden-content"
 
-[[kv_namespaces]]
-binding = "GARDEN_KV"
-id = "REMOVED-SECRET"
-
-[[kv_namespaces]]
-binding = "SESSION"
-id = "df42a4accf0b4efc9dd03f1c855017ee"
 
 [vars]
 RESEND_API_KEY = "REMOVED-SECRET"

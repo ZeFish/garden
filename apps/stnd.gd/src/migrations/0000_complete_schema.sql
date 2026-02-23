@@ -18,54 +18,106 @@
 -- USERS & AUTHENTICATION
 -- ============================================================================
 
--- Users table with hashed API keys and all feature columns
-CREATE TABLE IF NOT EXISTS users (
-    id INTEGER PRIMARY KEY,
-    email TEXT UNIQUE NOT NULL,
-    username TEXT UNIQUE,
-    api_key_hash TEXT UNIQUE, -- SHA-256 hashed API keys
-    api_key_updated_at TEXT, -- Track when API key was last rotated
-    tier TEXT DEFAULT 'anonymous' CHECK (tier IN ('anonymous', 'free', 'paid')),
-    lang TEXT DEFAULT 'en', -- User language preference
-    settings TEXT DEFAULT '{}', -- JSON column for user preferences (theme, colorMode, etc.)
-    custom_css TEXT, -- User-provided CSS from standard.profile.md (max 100KB enforced at app level)
-    custom_css_etag TEXT, -- SHA-256 hex digest for cache invalidation
+-- Users table managed natively by BetterAuth with custom application columns
+CREATE TABLE IF NOT EXISTS "user" (
+    "id" TEXT NOT NULL PRIMARY KEY,
+    "name" TEXT NOT NULL,
+    "email" TEXT NOT NULL UNIQUE,
+    "emailVerified" INTEGER NOT NULL,
+    "image" TEXT,
+    "createdAt" INTEGER NOT NULL,
+    "updatedAt" INTEGER NOT NULL,
+    "banned" INTEGER,
+    "banReason" TEXT,
+    "banExpires" INTEGER,
 
-    -- Email-to-note feature (from 0001_add_email_address.sql)
-    email_address TEXT, -- Unique email address for sending notes
-    email_token TEXT, -- Token for email authentication
+    -- Custom standard.gd columns
+    "username" TEXT UNIQUE,
+    "api_key_hash" TEXT UNIQUE, -- SHA-256 hashed API keys
+    "api_key_updated_at" TEXT, -- Track when API key was last rotated
+    "tier" TEXT DEFAULT 'anonymous' CHECK (tier IN ('anonymous', 'free', 'paid')),
+    "lang" TEXT DEFAULT 'en', -- User language preference
+    "settings" TEXT DEFAULT '{}', -- JSON column for user preferences (theme, colorMode, etc.)
+    "custom_css" TEXT, -- User-provided CSS from standard.profile.md (max 100KB enforced at app level)
+    "custom_css_etag" TEXT, -- SHA-256 hex digest for cache invalidation
+    "access_rights" TEXT DEFAULT '{}',
 
-    -- Stripe subscription fields (from 0001_add_stripe_fields.sql)
-    stripe_customer_id TEXT, -- Stripe customer ID
-    stripe_subscription_id TEXT, -- Stripe subscription ID
-    subscription_status TEXT CHECK (subscription_status IN ('active', 'canceled', 'past_due', 'trialing', 'incomplete', 'incomplete_expired', 'unpaid')),
-    subscription_start_date TEXT,
-    subscription_end_date TEXT,
+    -- Email-to-note feature
+    "email_address" TEXT, -- Unique email address for sending notes
+    "email_token" TEXT, -- Token for email authentication
 
-    -- Custom domain support (from 0002_add_custom_domain_fields.sql)
-    custom_domain TEXT, -- Custom domain name (e.g., "myblog.com")
-    custom_domain_verified INTEGER DEFAULT 0, -- 0 = unverified, 1 = verified
-    custom_domain_verification_token TEXT, -- DNS TXT record verification token
-    custom_domain_verified_at TEXT, -- Timestamp when domain was verified
+    -- Stripe subscription fields
+    "stripe_customer_id" TEXT, -- Stripe customer ID
+    "stripe_subscription_id" TEXT, -- Stripe subscription ID
+    "subscription_status" TEXT CHECK (subscription_status IN ('active', 'canceled', 'past_due', 'trialing', 'incomplete', 'incomplete_expired', 'unpaid')),
+    "subscription_start_date" TEXT,
+    "subscription_end_date" TEXT,
 
-    -- User role for moderation (from 0007_add_user_role.sql)
-    role TEXT DEFAULT 'user' CHECK (role IN ('user', 'moderator', 'admin')),
+    -- Custom domain support
+    "custom_domain" TEXT, -- Custom domain name (e.g., "myblog.com")
+    "custom_domain_verified" INTEGER DEFAULT 0, -- 0 = unverified, 1 = verified
+    "custom_domain_verification_token" TEXT, -- DNS TXT record verification token
+    "custom_domain_verified_at" TEXT, -- Timestamp when domain was verified
 
-    created_at TEXT DEFAULT (datetime('now')),
-    updated_at TEXT DEFAULT (datetime('now')),
-    token_version INTEGER DEFAULT 0
+    -- User role for moderation
+    "role" TEXT DEFAULT 'user' CHECK (role IN ('user', 'moderator', 'admin')),
+    "token_version" INTEGER DEFAULT 0
 );
 
--- NOTE: OTP codes table removed - now using Cloudflare KV with automatic TTL
--- See migration 0010_drop_otp_codes_table.sql and docs/MIGRATION_OTP_KV.md
+-- User sessions managed natively by BetterAuth
+CREATE TABLE IF NOT EXISTS "session" (
+    "id" TEXT NOT NULL PRIMARY KEY,
+    "expiresAt" INTEGER NOT NULL,
+    "token" TEXT NOT NULL UNIQUE,
+    "createdAt" INTEGER NOT NULL,
+    "updatedAt" INTEGER NOT NULL,
+    "ipAddress" TEXT,
+    "userAgent" TEXT,
+    "userId" TEXT NOT NULL,
+    FOREIGN KEY ("userId") REFERENCES "user" ("id") ON DELETE CASCADE
+);
 
--- User sessions
-CREATE TABLE IF NOT EXISTS sessions (
-    id TEXT PRIMARY KEY,
-    user_id INTEGER NOT NULL,
-    expires_at TEXT NOT NULL,
-    created_at TEXT DEFAULT (datetime('now')),
-    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+-- OAuth Accounts managed natively by BetterAuth
+CREATE TABLE IF NOT EXISTS "account" (
+    "id" TEXT NOT NULL PRIMARY KEY,
+    "accountId" TEXT NOT NULL,
+    "providerId" TEXT NOT NULL,
+    "userId" TEXT NOT NULL,
+    "accessToken" TEXT,
+    "refreshToken" TEXT,
+    "idToken" TEXT,
+    "accessTokenExpiresAt" INTEGER,
+    "refreshTokenExpiresAt" INTEGER,
+    "scope" TEXT,
+    "password" TEXT,
+    "createdAt" INTEGER NOT NULL,
+    "updatedAt" INTEGER NOT NULL,
+    FOREIGN KEY ("userId") REFERENCES "user" ("id") ON DELETE CASCADE
+);
+
+-- Verification logic (Emails / OTP) managed natively by BetterAuth
+CREATE TABLE IF NOT EXISTS "verification" (
+    "id" TEXT NOT NULL PRIMARY KEY,
+    "identifier" TEXT NOT NULL,
+    "value" TEXT NOT NULL,
+    "expiresAt" INTEGER NOT NULL,
+    "createdAt" INTEGER,
+    "updatedAt" INTEGER
+);
+
+-- Passkeys managed natively by BetterAuth
+CREATE TABLE IF NOT EXISTS "passkey" (
+    "id" TEXT NOT NULL PRIMARY KEY,
+    "name" TEXT,
+    "publicKey" TEXT NOT NULL,
+    "userId" TEXT NOT NULL,
+    "webauthnUserID" TEXT NOT NULL,
+    "counter" INTEGER NOT NULL,
+    "deviceType" TEXT NOT NULL,
+    "backedUp" INTEGER NOT NULL,
+    "transports" TEXT,
+    "createdAt" INTEGER,
+    FOREIGN KEY ("userId") REFERENCES "user" ("id") ON DELETE CASCADE
 );
 
 -- ============================================================================
@@ -76,7 +128,7 @@ CREATE TABLE IF NOT EXISTS sessions (
 CREATE TABLE IF NOT EXISTS notes (
     nano_id TEXT PRIMARY KEY,  -- Short ID (7 chars) is the PRIMARY KEY
     slug TEXT,                  -- URL-friendly name (for authenticated users)
-    owner_id INTEGER NOT NULL,
+    owner_id TEXT NOT NULL,
     title TEXT,
     excerpt TEXT,
     content TEXT,
@@ -101,7 +153,7 @@ CREATE TABLE IF NOT EXISTS notes (
     -- Frontmatter Protocol (Serialized JSON for instant theme/customization)
     frontmatter TEXT,           -- Serialized JSON frontmatter for instant access
 
-    FOREIGN KEY (owner_id) REFERENCES users(id) ON DELETE CASCADE
+    FOREIGN KEY (owner_id) REFERENCES "user"("id") ON DELETE CASCADE
 );
 
 -- Attachments (images, files linked to notes)
@@ -120,7 +172,7 @@ CREATE TABLE IF NOT EXISTS attachments (
 CREATE TABLE IF NOT EXISTS edges (
     source_id TEXT NOT NULL,       -- The note containing the link
     target_slug TEXT NOT NULL,     -- The resolved slug of the target
-    target_owner_id INTEGER,       -- The user ID of the target (NULL if local link)
+    target_owner_id TEXT,       -- The user ID of the target (NULL if local link)
     is_valid INTEGER DEFAULT 0,    -- 1 if target exists, 0 if ghost link
     created_at TEXT DEFAULT (datetime('now')),
     updated_at TEXT DEFAULT (datetime('now')),
@@ -165,31 +217,30 @@ CREATE VIRTUAL TABLE IF NOT EXISTS search_index USING fts5(
 -- INDEXES FOR PERFORMANCE
 -- ============================================================================
 
--- User indexes
-CREATE INDEX IF NOT EXISTS idx_users_email ON users(email);
-CREATE INDEX IF NOT EXISTS idx_users_username ON users(username);
-CREATE INDEX IF NOT EXISTS idx_users_api_key_hash ON users(api_key_hash);
-CREATE INDEX IF NOT EXISTS idx_users_tier ON users(tier);
+CREATE INDEX IF NOT EXISTS idx_users_email ON "user"(email);
+CREATE INDEX IF NOT EXISTS idx_users_username ON "user"(username);
+CREATE INDEX IF NOT EXISTS idx_users_api_key_hash ON "user"(api_key_hash);
+CREATE INDEX IF NOT EXISTS idx_users_tier ON "user"(tier);
 
 -- User email-to-note indexes (from 0001_add_email_address.sql)
-CREATE UNIQUE INDEX IF NOT EXISTS idx_users_email_address_unique ON users(email_address) WHERE email_address IS NOT NULL;
-CREATE UNIQUE INDEX IF NOT EXISTS idx_users_email_token_unique ON users(email_token) WHERE email_token IS NOT NULL;
-CREATE INDEX IF NOT EXISTS idx_users_email_address ON users(email_address);
-CREATE INDEX IF NOT EXISTS idx_users_email_token ON users(email_token);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_users_email_address_unique ON "user"(email_address) WHERE email_address IS NOT NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS idx_users_email_token_unique ON "user"(email_token) WHERE email_token IS NOT NULL;
+CREATE INDEX IF NOT EXISTS idx_users_email_address ON "user"(email_address);
+CREATE INDEX IF NOT EXISTS idx_users_email_token ON "user"(email_token);
 
 -- User Stripe indexes (from 0001_add_stripe_fields.sql)
-CREATE UNIQUE INDEX IF NOT EXISTS idx_users_stripe_customer_id_unique ON users(stripe_customer_id) WHERE stripe_customer_id IS NOT NULL;
-CREATE INDEX IF NOT EXISTS idx_users_subscription_status ON users(subscription_status);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_users_stripe_customer_id_unique ON "user"(stripe_customer_id) WHERE stripe_customer_id IS NOT NULL;
+CREATE INDEX IF NOT EXISTS idx_users_subscription_status ON "user"(subscription_status);
 
 -- User custom domain indexes (from 0002_add_custom_domain_fields.sql)
-CREATE UNIQUE INDEX IF NOT EXISTS idx_users_custom_domain_unique ON users(custom_domain) WHERE custom_domain IS NOT NULL;
-CREATE INDEX IF NOT EXISTS idx_users_custom_domain_verified ON users(custom_domain_verified);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_users_custom_domain_unique ON "user"(custom_domain) WHERE custom_domain IS NOT NULL;
+CREATE INDEX IF NOT EXISTS idx_users_custom_domain_verified ON "user"(custom_domain_verified);
 
 -- NOTE: OTP indexes removed - OTP codes now stored in Cloudflare KV
 
 -- Session indexes
-CREATE INDEX IF NOT EXISTS idx_sessions_user_id ON sessions(user_id);
-CREATE INDEX IF NOT EXISTS idx_sessions_expires ON sessions(expires_at);
+CREATE INDEX IF NOT EXISTS idx_sessions_user_id ON "session"("userId");
+CREATE INDEX IF NOT EXISTS idx_sessions_expires ON "session"("expiresAt");
 
 -- Note indexes
 CREATE INDEX IF NOT EXISTS idx_notes_owner_id ON notes(owner_id);
@@ -251,7 +302,7 @@ END;
 -- Trigger: Automatically set expires_at for new anonymous notes
 CREATE TRIGGER IF NOT EXISTS set_anonymous_note_expiry
 AFTER INSERT ON notes
-WHEN NEW.owner_id IN (SELECT id FROM users WHERE tier = 'anonymous')
+WHEN NEW.owner_id IN (SELECT id FROM "user" WHERE tier = 'anonymous')
 BEGIN
     UPDATE notes
     SET expires_at = datetime(NEW.created_at, '+7 days')
@@ -260,7 +311,7 @@ END;
 
 -- Trigger: Clear expires_at when user upgrades from anonymous to paid
 CREATE TRIGGER IF NOT EXISTS clear_expiry_on_upgrade
-AFTER UPDATE OF tier ON users
+AFTER UPDATE OF tier ON "user"
 WHEN OLD.tier = 'anonymous' AND NEW.tier != 'anonymous'
 BEGIN
     UPDATE notes
@@ -272,25 +323,33 @@ END;
 -- DEFAULT DATA (ANONYMOUS USER + TEST USER)
 -- ============================================================================
 
--- Insert default anonymous user (owner_id = 1)
-INSERT OR IGNORE INTO users (id, email, username, tier, created_at)
+-- Insert default anonymous user (owner_id = 'anonymous-system-user')
+INSERT OR IGNORE INTO "user" (id, name, email, emailVerified, createdAt, updatedAt, username, tier, role)
 VALUES (
-    1,
+    'anonymous-system-user',
+    'Anonymous',
     'anonymous@standard.garden',
+    1,
+    strftime('%s', 'now') * 1000,
+    strftime('%s', 'now') * 1000,
     'anonymous',
     'anonymous',
-    datetime('now')
+    'user'
 );
 
--- Insert test user for development/testing (owner_id = 2)
-INSERT OR IGNORE INTO users (id, email, username, tier, api_key_hash, created_at)
+-- Insert test user for development/testing (owner_id = 'test-system-user')
+INSERT OR IGNORE INTO "user" (id, name, email, emailVerified, createdAt, updatedAt, username, tier, api_key_hash, role)
 VALUES (
-    2,
+    'test-system-user',
+    'Test User',
     'test@standard.garden',
+    1,
+    strftime('%s', 'now') * 1000,
+    strftime('%s', 'now') * 1000,
     'testuser',
     'free',
     'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855', -- SHA-256 hash of empty string (placeholder)
-    datetime('now')
+    'user'
 );
 
 -- ============================================================================
@@ -302,7 +361,7 @@ INSERT OR IGNORE INTO notes (nano_id, slug, owner_id, title, excerpt, content, v
 VALUES (
     'W3lc0m1',
     'W3lc0m1',
-    1,
+    'anonymous-system-user',
     'Welcome to Standard Garden',
     'A simple digital garden for your thoughts.',
     '# Welcome to Standard Garden
@@ -335,7 +394,7 @@ INSERT OR IGNORE INTO notes (nano_id, slug, owner_id, title, excerpt, content, v
 VALUES (
     'X9tH7cL',
     'my-test-note',
-    2,
+    'test-system-user',
     'Test Note',
     'A permanent note owned by a registered user.',
     '# My Test Note
@@ -368,7 +427,7 @@ INSERT OR IGNORE INTO notes (nano_id, slug, owner_id, title, excerpt, content, v
 VALUES (
     'Q4mN2zP',
     'private-note',
-    2,
+    'test-system-user',
     'Private Test Note',
     'This note is private and should only be visible to the owner.',
     '# Private Test Note
@@ -393,7 +452,7 @@ INSERT OR IGNORE INTO notes (nano_id, slug, owner_id, title, excerpt, content, v
 VALUES (
     'Z8rK3Vo',
     'featured-note',
-    2,
+    'test-system-user',
     'Today''s Featured Note',
     'This note has been featured as today''s inspiration.',
     '# Today''s Featured Note

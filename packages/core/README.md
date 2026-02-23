@@ -1,4 +1,4 @@
-# @stnd/astro 🌿
+# @stnd/core 🌿
 
 L'intégration **Standard** est le socle technologique de l'écosystème **Utopie**. Elle fournit un framework cohérent pour le design, le rendu des contenus, la gestion des modules et des utilitaires serveurs.
 
@@ -8,25 +8,25 @@ Ce document sert de référence technique pour les développeurs et les agents I
 
 ## 🏗 Structure de l'Architecture
 
-Le concept repose sur une séparation stricte entre le **Core** (statique, testé) et les **Folios/Spores** (dynamiques, spécifiques au projet).
+Le concept repose sur une séparation stricte entre le **Core** (statique, testé) et les **Modules/Spores** (dynamiques, spécifiques au projet).
 
-- **Standard Integration (`standard.js`)** : L'orchestrateur. Il gère l'auto-discovery des folios, injecte les routes, les styles et configure les modules virtuels.
+- **Standard Integration (`standard.js`)** : L'orchestrateur. Il gère l'auto-discovery des modules, injecte les routes, les styles et configure les modules virtuels.
 - **Core Helpers (`core/`)** : Bibliothèques de fonctions pures pour l'authentification, le formatage, la journalisation et les manipulations de données.
-- **Press Engine (`md/`)** : Moteur de rendu Markdown haut de gamme (basé sur `markdown-it`) avec support des runes, callouts Obsidian et typographie fine.
-- **Design System (`design/`)** : Tokens de design mathématiques, échelles typographiques et système de couleurs OKLCH.
+- **Press Engine (`@stnd/press`)** : Moteur de rendu Markdown haut de gamme (basé sur `markdown-it`) avec support des runes, callouts Obsidian et typographie fine.
+- **Design System (`@stnd/styles`)** : Tokens de design mathématiques, échelles typographiques et système de couleurs OKLCH.
 
 ---
 
-## 🔌 Système de Folios (Spores)
+## 🔌 Système de Modules (Spores)
 
-Les folios sont auto-découverts et orchestrent à la fois la logique et l'interface via un système de **Hooks Unifiés**.
+Les modules sont auto-découverts et orchestrent à la fois la logique et l'interface via un système de **Hooks Unifiés**.
 
-### Anatomie d'un folio (`index.folio.js`) :
+### Anatomie d'un module (`index.module.js`) :
 ```javascript
 export default {
-  id: "nom-du-folio",
+  id: "nom-du-module",
   
-  // Hooks : Le cerveau du folio
+  // Hooks : Le cerveau du module
   // - .js, .ts -> LOGIQUE (ex: astro hooks, app events)
   // - .astro, .svelte, .md -> INTERFACE (ex: header, footer)
   hooks: {
@@ -48,17 +48,17 @@ export default {
 
 **Consommation UI :**
 ```astro
-import Hook from "@stnd/folio/Hook.astro";
+import Hook from "@stnd/core/Hook.astro";
 <Hook id="header:top" />
 ```
 
 ---
 
-## 🛠 Référence des Helpers (Core)
+## 🛠 Référence des Helpers (Core & Server)
 
-Importables via `@stnd/utils/[nom_du_fichier]`.
+Importables via `@stnd/server/[nom_du_fichier]` ou `@stnd/utils/[nom_du_fichier]`.
 
-### Authentification (`core/auth.js`)
+### Authentification (`@stnd/server/auth.js`)
 | Fonction | Signature | Description |
 | :--- | :--- | :--- |
 | `signJWT` | `signJWT(payload, secret)` | Signe un token JWT via Web Crypto API. |
@@ -66,7 +66,7 @@ Importables via `@stnd/utils/[nom_du_fichier]`.
 | `getSession` | `getSession(request, secret)` | Extrait la session depuis les cookies. |
 | `createSession` | `createSession(payload, secret)` | Génère le header `Set-Cookie`. |
 
-### Browser & Client (`core/browser.js` & `core/client.js`)
+### Browser & Client (`@stnd/client`)
 | Fonction | Signature | Description |
 | :--- | :--- | :--- |
 | `copyToClipboard` | `copyToClipboard(text)` | Copie dans le presse-papier (avec fallback). |
@@ -75,19 +75,19 @@ Importables via `@stnd/utils/[nom_du_fichier]`.
 | `standardGateView` | `standardGateView(view)` | Ouvre une vue spécifique dans le Gate. |
 | `standardGatePrompt` | `standardGatePrompt(text)`| Ouvre le Gate avec un texte pré-rempli. |
 
-### Document Converter (`core/document-converter.js`)
+### Document Converter (`@stnd/server/document-converter.js`)
 | Fonction | Signature | Description |
 | :--- | :--- | :--- |
 | `convertDocumentToMarkdown` | `convertDocumentToMarkdown(file)` | Convertit DOCX, PDF, HTML ou RTF en Markdown. |
 | `isSupportedDocument` | `isSupportedDocument(file)` | Vérifie si le fichier est convertible. |
 
-### E-Ink Optimization (`core/eink.js`)
+### E-Ink Optimization (`@stnd/client/eink.js`)
 | Fonction | Signature | Description |
 | :--- | :--- | :--- |
 | `initEInk` | `initEInk(options)` | Initialise la détection et les styles E-Ink. |
 | `toggleEInkMode` | `toggleEInkMode()` | Bascule manuellement le mode E-Ink. |
 
-### Utils & Data (`core/utils.js` & `core/slugify.js`)
+### Utils & Data (`@stnd/utils/index.js` & `@stnd/utils/slugify.js`)
 | Fonction | Signature | Description |
 | :--- | :--- | :--- |
 | `slugify` | `slugify(text)` | Slug robuste et universel. |
@@ -98,11 +98,11 @@ Importables via `@stnd/utils/[nom_du_fichier]`.
 | `validateEmail` | `validateEmail(email)` | Validation d'email simplifiée. |
 
 ### Autres Helpers :
-- `core/cors.js` : `getCorsHeaders`, `handleCorsPreFlight`.
-- `core/errors.js` : Classes d'erreurs standardisées (`StandardError`, `AuthError`, etc.).
-- `core/filename.js` : `sanitizeFilename`, `makeUniqueFilename`.
-- `core/logger.js` : Système de log coloré (`log.info`, `log.success`, `log.banner`).
-- `core/collections.js` : `defineStandardCollection` (Astro Content Layer helper).
+- `@stnd/server/cors.js` : `getCorsHeaders`, `handleCorsPreFlight`.
+- `@stnd/server/errors.js` : Classes d'erreurs standardisées (`StandardError`, `AuthError`, etc.).
+- `@stnd/server/filename.js` : `sanitizeFilename`, `makeUniqueFilename`.
+- `@stnd/log` : Système de log coloré (`log.info`, `log.success`, `log.banner`).
+- `@stnd/core/src/collections.js` : `defineStandardCollection` (Astro Content Layer helper).
 
 ---
 
@@ -110,7 +110,7 @@ Importables via `@stnd/utils/[nom_du_fichier]`.
 
 Le système utilise des variables CSS (`--stnd-*` ou variables racines `:root`) pour la cohérence.
 
-### 📐 Géométrie & Rythme (design/_standard-01-token.scss)
+### 📐 Géométrie & Rythme (`packages/styles/_standard-01-token.scss`)
 | Variable | Valeur par défaut | Description |
 | :--- | :--- | :--- |
 | `--ratio-golden` | `1.618` | Proportion d'or pour les mises en page. |
@@ -122,7 +122,7 @@ Le système utilise des variables CSS (`--stnd-*` ou variables racines `:root`) 
 | `--line-width` | `~42rem` | Largeur de lecture optimale (mesure). |
 | `--radius` | `--leading` | Rayon de bordure cohérent avec le rythme. |
 
-### 🎨 Couleurs (design/_standard-02-color.scss)
+### 🎨 Couleurs (`packages/styles/_standard-02-color.scss`)
 Système basé sur **OKLCH** générant une harmonie à partir de `--color-accent`.
 
 | Token Sémantique | Description |
@@ -144,7 +144,7 @@ Système basé sur **OKLCH** générant une harmonie à partir de `--color-accen
 ---
 
 ## 💡 Notes pour l'IA
-- **Folio Integration**: Standardized on "Folio" terminology (formerly Spores).
-- **Actions**: Core actions are now fully decanted into their respective folios and aggregated via `virtual:standard/actions`.
+- **Module Integration**: Standardized on "Module" terminology (formerly Folios/Spores).
+- **Actions**: Core actions are now fully decanted into their respective modules and aggregated via `virtual:standard/actions`.
 - **Modèle de Données** : La logique métier doit être dans les modèles (`model/`) ou les helpers `core/`. Les composants Astro sont réservés à l'affichage.
 - **Typographie** : Respectez le rythme vertical en utilisant `var(--space-*)` pour les marges et `var(--scale-*)` pour les tailles de police.

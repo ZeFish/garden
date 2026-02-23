@@ -1,23 +1,23 @@
-# @stnd/folio
+# @stnd/modules
 
-> _The spine of the Standard publication._
+> _The spine of the Standard application._
 
-`@stnd/folio` is the discovery engine and runtime loader for the Standard vertical slice architecture. Each `*.folio.js` manifest declares a self-contained section of your application — routes, styles, components, middleware, and actions in one folder.
+`@stnd/modules` is the discovery engine and runtime loader for the Standard vertical slice architecture. Each `*.module.js` manifest declares a self-contained section of your application — routes, styles, components, middleware, and actions in one folder.
 
-The name comes from typography and bookbinding: a **folio** is a gathering of pages that form a self-contained unit of a bound publication. Remove one, and the binding weakens. These are not optional folios — they are the application.
+The name reflects the modular, self-contained units of the application. Remove one, and that feature disappears cleanly.
 
 ## Manifest Schema
 
-A folio manifest must be named `*.folio.{js,ts}` (convention: `index.folio.js`) and `export default { ... }` with this shape:
+A module manifest must be named `*.module.{js,ts}` (convention: `index.module.js`) and `export default { ... }` with this shape:
 
 ```javascript
 // REQUIRED
-id: string                // unique folio id (e.g., "my-feature")
+id: string                // unique module id (e.g., "my-feature")
 name: string              // human-friendly label
 description?: string      // human-friendly description
 
 // Conditional Loading
-status?: "disabled"       // skip this folio entirely
+status?: "disabled"       // skip this module entirely
 environment?: string | string[]
   // Restrict to specific Astro commands: "dev", "build", "preview"
   // Accepts a single string or an array (e.g., ["dev", "preview"])
@@ -42,12 +42,12 @@ routes?: Array<{
 
 // Styles
 // - starts with "@" → imported as-is (package import)
-// - else resolved relative to folio dir and injected via injectScript("page-ssr")
+// - else resolved relative to module dir and injected via injectScript("page-ssr")
 styles?: string[]
 
 // Scripts
 // - starts with "@" → imported as-is
-// - else resolved relative to folio dir and injected on the client page
+// - else resolved relative to module dir and injected on the client page
 scripts?: string[]
 
 // Head entries
@@ -71,20 +71,20 @@ actions?: string
 // - string → path to file exporting collections (e.g., "./content.ts")
 content?: string
 
-// Dependencies (other folios this one requires)
+// Dependencies (other modules this one requires)
 dependencies?: string[]
 ```
 
 ## Unified Hooks Architecture
 
-The `hooks` object is the brain of your folio. It handles both system events and UI injection.
+The `hooks` object is the brain of your module. It handles both system events and UI injection.
 
 ### 1. Integration Hooks (Logic)
 
 If the hook name starts with `astro:` or the entry ends in `.js`/`.ts`, it's treated as logic.
 
 ```javascript
-// index.folio.js
+// index.module.js
 export default {
   id: "my-feature",
   hooks: {
@@ -99,7 +99,7 @@ export default {
 If the entry ends in `.astro`, `.svelte`, `.md`, or any other format, it's treated as a UI component.
 
 ```javascript
-// index.folio.js
+// index.module.js
 export default {
   id: "my-feature",
   hooks: {
@@ -117,7 +117,7 @@ In your Layout or components, use the `<Hook />` component to render all registe
 
 ```astro
 ---
-import Hook from "@stnd/folio/Hook.astro";
+import Hook from "@stnd/core/Hook.astro";
 ---
 
 <header>
@@ -137,10 +137,10 @@ await runHook("app:init", { some: "data" });
 
 ### Middleware
 
-Folio middlewares are native Astro Middlewares. They must follow the `(context, next)` signature and call `next()` to continue the chain.
+Module middlewares are native Astro Middlewares. They must follow the `(context, next)` signature and call `next()` to continue the chain.
 
 ```javascript
-// index.folio.js
+// index.module.js
 export default {
   id: "auth",
   middleware: [{ entrypoint: "./middleware.js", order: -100 }]
@@ -159,10 +159,10 @@ export const onRequest = defineMiddleware(async (context, next) => {
 
 ### Content Extensions
 
-Folios can define Astro Content Collections.
+Modules can define Astro Content Collections.
 
 ```javascript
-// index.folio.js
+// index.module.js
 export default {
   id: "my-feature",
   content: "./content.ts"
@@ -183,10 +183,10 @@ export const myCollection = defineCollection({
 The application's `src/content.config.ts` imports and merges these collections:
 
 ```typescript
-import { collections as folioCollections } from "virtual:standard/content";
+import { collections as moduleCollections } from "virtual:standard/content";
 
 export const collections = {
-  ...folioCollections,
+  ...moduleCollections,
 };
 ```
 
@@ -194,20 +194,20 @@ export const collections = {
 
 ## Authoring Guide
 
-1. Place folios under `folio/<name>/index.folio.js` at the project root.
-2. Keep logic inside the folio; `.astro` files should only consume model instances.
-3. Import from sibling folios via `@folio/<name>` — this alias is auto-registered by `@stnd/astro`.
+1. Place modules under `modules/<name>/index.module.js` at the project root.
+2. Keep logic inside the module; `.astro` files should only consume model instances.
+3. Import from sibling modules via `@modules/<name>` — this alias is auto-registered by `@stnd/core`.
 4. Prefer OKLCH and Standard tokens for styles; avoid one-off CSS.
 5. No backward compatibility — ship only the current shape.
 
-## The `@folio` Import Alias
+## The `@modules` Import Alias
 
-`@stnd/astro` automatically registers `@folio` as a Vite alias pointing to the app's `folio/` directory. Every app gets this for free — no manual tsconfig or Vite config needed.
+`@stnd/core` automatically registers `@modules` as a Vite alias pointing to the app's `modules/` directory. Every app gets this for free — no manual tsconfig or Vite config needed.
 
 ```javascript
-import { Note } from '@folio/spine/models/Note';
-import Author from '@folio/spine/models/Author';
-import Base from '@folio/base/layouts/Base.astro';
+import { Note } from '@modules/spine/models/Note';
+import Author from '@modules/spine/models/Author';
+import Base from '@modules/base/layouts/Base.astro';
 ```
 
 The corresponding `tsconfig.json` path (for editor intellisense):
@@ -216,7 +216,7 @@ The corresponding `tsconfig.json` path (for editor intellisense):
 {
   "compilerOptions": {
     "paths": {
-      "@folio/*": ["folio/*"]
+      "@modules/*": ["modules/*"]
     }
   }
 }
@@ -224,12 +224,12 @@ The corresponding `tsconfig.json` path (for editor intellisense):
 
 ## Boundary Rules
 
-Folios follow strict vertical slice isolation enforced by `dependency-cruiser`:
+Modules follow strict vertical slice isolation enforced by `dependency-cruiser`:
 
-- **Foundation folios** (`models`, `core`) — importable by any folio
-- **Feature folios** (everything else) — must NOT import from sibling feature folios
+- **Foundation modules** (`models`, `core`) — importable by any module
+- **Feature modules** (everything else) — must NOT import from sibling feature modules
 - **One-way dependencies** — features → foundation → `@stnd/*` packages, never reversed
-- **No circular deps** — within or across folios
+- **No circular deps** — within or across modules
 
 Run the boundary check:
 
@@ -240,29 +240,29 @@ pnpm boundaries:ade   # Check L'art d'enseigner
 
 ## Loader Behavior
 
-- Discovers `**/*.folio.{js,ts}` in the configured `folioFolder` (default: `folio`).
-- `folioLoad` in `astro.config` accepts:
+- Discovers `**/*.module.{js,ts}` in the configured `moduleFolder` (default: `modules`).
+- `moduleLoad` in `astro.config` accepts:
   - Bare names (auto-prefixed): `"launcher"`, `"design"`, etc.
-  - Explicit specifiers: `"@stnd/folio/design"` or `"./local/feature"`.
+  - Explicit specifiers: `"@stnd/modules/design"` or `"./local/feature"`.
 - Routes, styles, scripts, head, middleware are injected per manifest.
 - Integrations are forwarded to Astro via `updateConfig`.
 - UI/Component extensions are exposed via `virtual:standard/components`.
 - Client payload strips infrastructure keys; keeps `__importPath` for server use.
 
-## Disabling a Folio
+## Disabling a Module
 
 Prefix the folder name with `_` to temporarily disable without deleting:
 
 ```bash
-mv folio/export/ folio/_export/    # Disabled
-mv folio/_export/ folio/export/    # Re-enabled
+mv modules/export/ modules/_export/    # Disabled
+mv modules/_export/ modules/export/    # Re-enabled
 ```
 
 The loader skips any folders starting with `_`.
 
-## Environment-Gated Folios
+## Environment-Gated Modules
 
-Restrict a folio to specific Astro commands (`dev`, `build`, or `preview`) using the `environment` field. The folio is skipped entirely when the current command doesn't match.
+Restrict a module to specific Astro commands (`dev`, `build`, or `preview`) using the `environment` field. The module is skipped entirely when the current command doesn't match.
 
 ```javascript
 // Only loaded during `astro dev`
@@ -280,7 +280,7 @@ export default {
 };
 ```
 
-Omit the field to load in all environments (the default). When a folio is skipped, its routes, styles, scripts, middleware, and hooks are completely absent from the build — as if the folio didn't exist.
+Omit the field to load in all environments (the default). When a module is skipped, its routes, styles, scripts, middleware, and hooks are completely absent from the build — as if the module didn't exist.
 
 ## Shipped Modules
 
@@ -318,7 +318,7 @@ Gold standard modules load automatically — just add your fonts, themes, and fe
 
 ```javascript
 // astro.config.mjs
-import standard from "@stnd/astro";
+import standard from "@stnd/core";
 
 export default defineConfig({
   integrations: [
@@ -353,12 +353,10 @@ standard({
 
 ## Philosophy
 
-- **Vertical slice**: each folio is self-contained — a section of the publication.
+- **Vertical slice**: each module is self-contained — a section of the application.
 - **Strict boundaries**: features don't cross-import. Dependencies flow one way.
 - **Zero shims**: no legacy flags, no backward compatibility layers.
 - **Performance and clarity**: small, explicit manifests; no hidden magic.
-- **Typography heritage**: the name honors 500 years of bookbinding tradition.
 
 ---
-
-*"A well-bound book holds together not because of glue, but because every folio knows its place."*
+*"A well-bound app holds together not because of glue, but because every module knows its place."*

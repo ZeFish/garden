@@ -90,7 +90,7 @@ export class Mycelium {
           `SELECT DISTINCT n.*, u.username
            FROM edges e
            JOIN notes n ON e.source_id = n.nano_id
-           LEFT JOIN users u ON n.owner_id = u.id
+           LEFT JOIN \"user\" u ON n.owner_id = u.id
            WHERE e.target_slug = ?
            AND (e.target_owner_id IS NULL OR e.target_owner_id = ?)
            AND n.visibility = 'public'
@@ -162,7 +162,7 @@ export class Mycelium {
         .prepare(
           `SELECT n.*, u.username
            FROM notes n
-           LEFT JOIN users u ON n.owner_id = u.id
+           LEFT JOIN \"user\" u ON n.owner_id = u.id
            WHERE n.nano_id IN (${placeholders})
            AND n.visibility = 'public'
            AND (n.expires_at IS NULL OR n.expires_at > datetime('now'))`,

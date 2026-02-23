@@ -48,7 +48,7 @@ const CDN_PREFIX = "/cdn/";
 
 export interface NoteData {
   nano_id: string;
-  owner_id: number | null;
+  owner_id: string | null;
   username?: string;
   slug: string;
   title?: string;
@@ -149,7 +149,7 @@ export class Note extends StandardModel<NoteData, Root> {
         .prepare(
           `
             SELECT n.*, u.username FROM notes n
-            JOIN users u ON n.owner_id = u.id
+            JOIN "user" u ON n.owner_id = u.id
             WHERE n.slug = ? AND u.username = ?
         `,
         )
@@ -159,14 +159,14 @@ export class Note extends StandardModel<NoteData, Root> {
       const nanoId = rawId.substring(2);
       row = await db
         .prepare(
-          "SELECT n.*, u.username FROM notes n LEFT JOIN users u ON n.owner_id = u.id WHERE n.nano_id = ?",
+          'SELECT n.*, u.username FROM notes n LEFT JOIN "user" u ON n.owner_id = u.id WHERE n.nano_id = ?',
         )
         .bind(nanoId)
         .first();
     } else {
       row = await db
         .prepare(
-          "SELECT n.*, u.username FROM notes n LEFT JOIN users u ON n.owner_id = u.id WHERE n.nano_id = ? OR n.slug = ?",
+          'SELECT n.*, u.username FROM notes n LEFT JOIN "user" u ON n.owner_id = u.id WHERE n.nano_id = ? OR n.slug = ?',
         )
         .bind(rawId, rawId)
         .first();
@@ -468,7 +468,7 @@ export class Note extends StandardModel<NoteData, Root> {
   static async _storeEdges(
     db: D1Database,
     sourceId: string,
-    sourceOwnerId: number | null,
+    sourceOwnerId: string | null,
     content: string,
   ) {
     await db
@@ -480,10 +480,10 @@ export class Note extends StandardModel<NoteData, Root> {
 
     for (const link of links) {
       try {
-        let targetOwnerId: number | null = null;
+        let targetOwnerId: string | null = null;
         if (link.targetOwner) {
           const userRow = await db
-            .prepare("SELECT id FROM users WHERE username = ?")
+            .prepare('SELECT id FROM "user" WHERE username = ?')
             .bind(link.targetOwner)
             .first();
           targetOwnerId = (userRow as any)?.id || null;
@@ -500,7 +500,7 @@ export class Note extends StandardModel<NoteData, Root> {
           )
           .bind(sourceId, link.targetSlug, targetOwnerId)
           .run();
-      } catch (e) {}
+      } catch (e) { }
     }
   }
 
@@ -556,7 +556,7 @@ export class Note extends StandardModel<NoteData, Root> {
     // 4. Default Author Sync
     if (!this.raw.author) {
       this.raw.author = {
-        id: ownerId || 1,
+        id: ownerId || "1",
         username: username || (isAnonymous ? "anonymous" : `user-${ownerId}`),
         created_at: this.raw.created_at || new Date().toISOString(),
         updated_at: this.raw.updated_at || new Date().toISOString(),
@@ -651,9 +651,9 @@ export class Note extends StandardModel<NoteData, Root> {
         expiration:
           this.raw.daysRemaining !== undefined
             ? {
-                expiresAt: this.raw.expires_at,
-                daysRemaining: this.raw.daysRemaining,
-              }
+              expiresAt: this.raw.expires_at,
+              daysRemaining: this.raw.daysRemaining,
+            }
             : undefined,
       },
       folios: {
@@ -668,7 +668,7 @@ export class Note extends StandardModel<NoteData, Root> {
   // HIGH-LEVEL QUERIES (The Gardeners)
   // ===========================================================================
 
-  static async wander(root: Root, ownerId?: number): Promise<Note | null> {
+  static async wander(root: Root, ownerId?: string): Promise<Note | null> {
     try {
       // Get random note
       // Algorithm: Get min/max ID or use random offset?
@@ -676,7 +676,7 @@ export class Note extends StandardModel<NoteData, Root> {
       // Better: Get random offset.
       const params: any[] = [];
       let query =
-        "SELECT n.*, u.username FROM notes n LEFT JOIN users u ON n.owner_id = u.id WHERE n.visibility = 'public' AND (n.expires_at IS NULL OR n.expires_at > datetime('now'))";
+        'SELECT n.*, u.username FROM notes n LEFT JOIN "user" u ON n.owner_id = u.id WHERE n.visibility = \'public\' AND (n.expires_at IS NULL OR n.expires_at > datetime(\'now\'))';
 
       if (ownerId) {
         query += " AND n.owner_id = ?";
@@ -734,7 +734,7 @@ export class Note extends StandardModel<NoteData, Root> {
       const sql = `
         SELECT n.*, u.username
         FROM notes n
-        LEFT JOIN users u ON n.owner_id = u.id
+        LEFT JOIN "user" u ON n.owner_id = u.id
         WHERE n.visibility = 'public'
         AND (n.expires_at IS NULL OR n.expires_at > datetime('now'))
         ${authorFilter}
@@ -759,7 +759,7 @@ export class Note extends StandardModel<NoteData, Root> {
   static async browse(
     root: Root,
     options: {
-      ownerId?: number;
+      ownerId?: string;
       visibility?: "public" | "private" | "unlisted";
       limit?: number;
       offset?: number;
@@ -791,7 +791,7 @@ export class Note extends StandardModel<NoteData, Root> {
       const sql = `
         SELECT n.*, u.username
         FROM notes n
-        LEFT JOIN users u ON n.owner_id = u.id
+        LEFT JOIN "user" u ON n.owner_id = u.id
         WHERE ${conditions.join(" AND ")}
         ORDER BY n.created_at DESC
         LIMIT ? OFFSET ?
@@ -818,7 +818,7 @@ export class Note extends StandardModel<NoteData, Root> {
         .prepare(
           `SELECT n.*, u.username
            FROM notes n
-           LEFT JOIN users u ON n.owner_id = u.id
+           LEFT JOIN \"user\" u ON n.owner_id = u.id
            WHERE n.visibility = 'public'
            AND date(n.created_at) = date('now')
            AND (n.expires_at IS NULL OR n.expires_at > datetime('now'))
@@ -833,7 +833,7 @@ export class Note extends StandardModel<NoteData, Root> {
           .prepare(
             `SELECT n.*, u.username
              FROM notes n
-             LEFT JOIN users u ON n.owner_id = u.id
+             LEFT JOIN \"user\" u ON n.owner_id = u.id
              WHERE n.visibility = 'public'
              AND date(n.created_at) = date('now')
              AND (n.expires_at IS NULL OR n.expires_at > datetime('now'))
@@ -912,7 +912,7 @@ export class Note extends StandardModel<NoteData, Root> {
       const sql = `
         SELECT n.*, u.username
         FROM notes n
-        LEFT JOIN users u ON n.owner_id = u.id
+        LEFT JOIN \"user\" u ON n.owner_id = u.id
         WHERE (n.title LIKE ? OR n.content LIKE ?)
         ${ownerCondition}
         AND n.visibility = 'public'
@@ -950,7 +950,7 @@ export class Note extends StandardModel<NoteData, Root> {
     let normalized = target.trim();
     try {
       normalized = decodeURIComponent(normalized);
-    } catch (e) {}
+    } catch (e) { }
     normalized = normalized.replace(/\.mdx?$/i, "");
     normalized = normalized.replace(/\.html?$/i, "");
     normalized = normalized.replace(/^\.\.\//g, "");
@@ -1095,7 +1095,7 @@ export class Note extends StandardModel<NoteData, Root> {
   static async resolveLinks(
     root: Root,
     links: string[],
-    ownerId: number | null,
+    ownerId: string | null,
   ): Promise<Map<string, string>> {
     const { db } = root;
     if (!links || links.length === 0) return new Map();

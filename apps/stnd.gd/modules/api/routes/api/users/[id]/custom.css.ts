@@ -26,8 +26,8 @@ export async function GET({ params, request, locals }: any) {
     }
 
     // Get user ID from URL params
-    const userId = parseInt(params.id, 10);
-    if (isNaN(userId)) {
+    const userId = params.id;
+    if (!userId) {
       return new Response("Invalid user ID", { status: 400 });
     }
 

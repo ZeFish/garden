@@ -15,13 +15,13 @@ export const actions = {
             if (role !== "admin" && role !== "moderator") throw new Error("Forbidden");
 
             const [totalUsers, totalNotes, publicNotes, recentActivity] = await Promise.all([
-                root.db.prepare("SELECT COUNT(*) as count FROM users").first(),
+                root.db.prepare("SELECT COUNT(*) as count FROM \"user\"").first(),
                 root.db.prepare("SELECT COUNT(*) as count FROM notes WHERE composted = 0").first(),
                 root.db.prepare("SELECT COUNT(*) as count FROM notes WHERE visibility = 'public' AND composted = 0").first(),
                 root.db.prepare(`
           SELECT n.title, n.created_at, u.username, n.visibility
           FROM notes n
-          LEFT JOIN users u ON n.owner_id = u.id
+          LEFT JOIN \"user\" u ON n.owner_id = u.id
           WHERE n.composted = 0
           ORDER BY n.created_at DESC
           LIMIT 10

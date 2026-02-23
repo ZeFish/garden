@@ -110,7 +110,7 @@ declare module "virtual:stnd/config" {
   export default config;
 }
 
-declare module "virtual:stnd/styles" {}
+declare module "virtual:stnd/styles" { }
 
 declare module "virtual:stnd/hooks" {
   export function runHook(name: string, ...args: any[]): Promise<any[]>;
@@ -125,7 +125,6 @@ declare module "virtual:stnd/actions" {
 interface Env {
   DB: import("@cloudflare/workers-types").D1Database;
   GARDEN_BUCKET: import("@cloudflare/workers-types").R2Bucket;
-  GARDEN_KV: import("@cloudflare/workers-types").KVNamespace;
   VECTORIZE?: any;
   AI?: any;
   RESEND_API_KEY?: string;

@@ -45,6 +45,14 @@ export default defineConfig({
         "@stnd/account",
         // ... other modules
       ],
+      account: {
+        // Optional Configuration overrides (defaults fallback to env vars)
+        // db: env.DB, // D1 database binding
+        // rpName: "My Custom App", // Passkey Relying Party Name
+        // rpID: "my-app.com",      // Passkey Relying Party ID
+        // baseURL: "https://auth.my-app.com",
+        // trustedOrigins: ["https://my-app.com"]
+      }
     }),
   ],
 });
@@ -65,8 +73,8 @@ To enable Google Login, you must configure a project in the [Google Cloud Consol
 5. **Passkey (WebAuthn) Setup**
 Passkeys require a secure context (HTTPS or Localhost).
 
-- **Development**: Use `http://localhost:8083`. Note that some browsers require the `rpID` to match the exact hostname. The module defaults to `localhost`.
-- **Production**: Ensure `env.RP_ID` is set to your domain (e.g., `ade.stnd.build`).
+- **Development**: Use `http://localhost:8083` or your local port. Note that some browsers require the `rpID` to match the exact hostname. The module defaults to `localhost`.
+- **Production**: Ensure `env.RP_ID` (or `account.rpID` in `astro.config.js`) is set to your domain (e.g., `ade.stnd.build`). You should also configure `env.RP_NAME` (or `account.rpName`) for the prompt display.
 
 ### 6. Client Usage
 In your Svelte frontend components, you can import the pre-configured better-auth clients:

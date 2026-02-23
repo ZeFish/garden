@@ -1,6 +1,6 @@
 import { betterAuth } from "better-auth";
 import { passkey } from "@better-auth/passkey";
-import { magicLink } from "better-auth/plugins";
+import { magicLink, emailOTP } from "better-auth/plugins";
 import { Kysely } from "kysely";
 import { D1Dialect } from "kysely-d1";
 import { createKyselyAdapter } from "@better-auth/kysely-adapter";
@@ -78,18 +78,18 @@ export function initAuth(env) {
       accountConfig.trustedOrigins,
       env,
     ) || [
-      "https://www.lartdenseigner.com",
-      "https://www.standard.garden",
-      "https://www.stnd.build",
-      "http://localhost:8083",
-      "http://localhost:8084",
-      "http://localhost:8089",
-    ];
+        "https://www.lartdenseigner.com",
+        "https://www.standard.garden",
+        "https://www.stnd.build",
+        "http://localhost:8083",
+        "http://localhost:8084",
+        "http://localhost:8089",
+      ];
 
     const auth = betterAuth({
       baseURL:
         resolvedBaseURL ||
-        (env.BASE_URL ? env.BASE_URL : "http://localhost:8083"),
+        (env.BASE_URL ? env.BASE_URL : "http://localhost:8089"),
       secret:
         accountConfig.secret ||
         env.BETTER_AUTH_SECRET ||
@@ -124,22 +124,93 @@ export function initAuth(env) {
           },
         },
       },
-      socialProviders: {
+      socialProviders: (accountConfig.googleClientId || env?.GOOGLE_CLIENT_ID) ? {
         google: {
-          clientId: accountConfig.googleClientId || env.GOOGLE_CLIENT_ID || "",
+          clientId: accountConfig.googleClientId || env?.GOOGLE_CLIENT_ID || "",
           clientSecret:
-            accountConfig.googleClientSecret || env.GOOGLE_CLIENT_SECRET || "",
+            accountConfig.googleClientSecret || env?.GOOGLE_CLIENT_SECRET || "",
         },
-      },
+      } : undefined,
       plugins: [
         passkey({
-          rpID: env.RP_ID || "localhost",
-          rpName: "L'art d'enseigner",
+          rpID: accountConfig.rpID || env.RP_ID || "localhost",
+          rpName: accountConfig.rpName || env.RP_NAME || "Standard Account",
         }),
         magicLink({
           sendMagicLink: async ({ email, token, url }) => {
             log.info(`Mock sending Magic Link to ${email}: ${url}`);
+
+            if (!env.RESEND_API_KEY) {
+              if (import.meta.env.DEV) return;
+              log.warn("RESEND_API_KEY is not set. Magic Link not sent.");
+              return;
+            }
+
+            try {
+              const res = await fetch("https://api.resend.com/emails", {
+                method: "POST",
+                headers: {
+                  Authorization: `Bearer ${env.RESEND_API_KEY}`,
+                  "Content-Type": "application/json",
+                },
+                body: JSON.stringify({
+                  from: accountConfig.emailFrom || "auth@standard.garden",
+                  to: email,
+                  subject: `Your login link to ${accountConfig.rpName || "Standard App"}`,
+                  html: `
+                    <div style="font-family: system-ui, sans-serif; max-width: 600px; margin: 0 auto; color: #111;">
+                      <h1>Welcome!</h1>
+                      <p>Click the link below to sign in:</p>
+                      <a href="${url}" style="display:inline-block; padding:12px 24px; background:#111; color:#fff; text-decoration:none; border-radius:4px; font-weight:bold;">Sign In</a>
+                      <p style="margin-top:24px; color:#666; font-size:14px;">This link expires in 15 minutes.</p>
+                    </div>
+                  `,
+                }),
+              });
+              if (!res.ok) throw new Error(await res.text());
+            } catch (e) {
+              log.error("Failed to send Magic Link email:", e);
+            }
           },
+        }),
+        emailOTP({
+          async sendVerificationOTP({ email, otp, type }) {
+            log.info(`Mock sending OTP ${otp} to ${email}`);
+
+            if (!env.RESEND_API_KEY) {
+              if (import.meta.env.DEV) return;
+              log.warn("RESEND_API_KEY is not set. OTP not sent.");
+              return;
+            }
+
+            try {
+              const res = await fetch("https://api.resend.com/emails", {
+                method: "POST",
+                headers: {
+                  Authorization: `Bearer ${env.RESEND_API_KEY}`,
+                  "Content-Type": "application/json",
+                },
+                body: JSON.stringify({
+                  from: accountConfig.emailFrom || "auth@standard.garden",
+                  to: email,
+                  subject: `Your login code: ${otp}`,
+                  html: `
+                    <div style="font-family: system-ui, sans-serif; max-width: 600px; margin: 0 auto; color: #111;">
+                      <h1>Your Login Code</h1>
+                      <p>Use the following code to sign in to ${accountConfig.rpName || "Standard App"}:</p>
+                      <div style="font-size: 32px; font-weight: bold; letter-spacing: 4px; padding: 20px; background: #f4f4f5; text-align: center; border-radius: 8px; margin: 24px 0;">
+                        ${otp}
+                      </div>
+                      <p style="color:#666; font-size:14px;">This code expires in 10 minutes.</p>
+                    </div>
+                  `,
+                }),
+              });
+              if (!res.ok) throw new Error(await res.text());
+            } catch (e) {
+              log.error("Failed to send OTP email:", e);
+            }
+          }
         }),
       ],
     });

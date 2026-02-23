@@ -184,7 +184,7 @@ export default class Garden {
         `
         SELECT n.*, u.username
         FROM notes n
-        LEFT JOIN users u ON n.owner_id = u.id
+        LEFT JOIN \"user\" u ON n.owner_id = u.id
         ${whereClause}
         ${orderClause}
         LIMIT ? OFFSET ?

@@ -16,11 +16,9 @@
 
 ### CORE Layer (Infrastructure — imports SHARED only)
 
-| Package | Description |
-| :--- | :--- |
-| **`@stnd/core`** | Server infrastructure: StandardRoot, StandardModel, auth (JWT/sessions), CORS, errors, i18n. |
+| **`@stnd/server`** | Server infrastructure: StandardRoot, StandardModel, auth (JWT/sessions), CORS, errors, i18n. |
+| **`@stnd/core`** | The Astro integration orchestrator. Bootstraps modules, virtual modules, and configuration injection. |
 | **`@stnd/modules`** | Module system: loader, virtual module generators, Hook component, content collections helper. |
-| **`@stnd/astro`** | The Astro integration orchestrator. Bootstraps modules, virtual modules, and configuration injection. |
 
 ### FEATURE Layer (Capabilities — imports CORE + SHARED)
 
@@ -70,10 +68,10 @@ The following files were relocated to their proper architectural homes:
 
 | Old Location | New Location | Reason |
 | :--- | :--- | :--- |
-| `@stnd/utils/auth.js` | **`@stnd/core/auth`** | Server infrastructure, not a pure utility |
-| `@stnd/utils/cors.js` | **`@stnd/core/cors`** | Server middleware concern |
-| `@stnd/utils/errors.js` | **`@stnd/core/errors`** | Full error framework with HTTP semantics |
-| `@stnd/utils/i18n.js` | **`@stnd/core/i18n`** | Server-side language detection from requests |
+| `@stnd/utils/auth.js` | **`@stnd/server/auth`** | Server infrastructure, not a pure utility |
+| `@stnd/utils/cors.js` | **`@stnd/server/cors`** | Server middleware concern |
+| `@stnd/utils/errors.js` | **`@stnd/server/errors`** | Full error framework with HTTP semantics |
+| `@stnd/utils/i18n.js` | **`@stnd/server/i18n`** | Server-side language detection from requests |
 | `@stnd/utils/stores.js` | **`@stnd/client/stores`** | Client-side state management (nanostores) |
 | `@stnd/utils/eink.js` | **`@stnd/client/eink`** | 100% client-side (window, document, navigator) |
 | `@stnd/utils/document-converter.js` | **`@stnd/press/document-converter`** | Content transformation with heavy deps (mammoth, pdfjs-dist) |
@@ -94,22 +92,22 @@ The following files were relocated to their proper architectural homes:
 // Auth (JWT, sessions)
 // OLD: import { signJWT, getSession } from "@stnd/utils/auth"
 // NEW:
-import { signJWT, getSession } from "@stnd/core/auth";
+import { signJWT, getSession } from "@stnd/server/auth";
 
 // CORS
 // OLD: import { getCorsHeaders } from "@stnd/utils/cors"
 // NEW:
-import { getCorsHeaders } from "@stnd/core/cors";
+import { getCorsHeaders } from "@stnd/server/cors";
 
 // Errors
 // OLD: import { AppError, handleError } from "@stnd/utils/errors"
 // NEW:
-import { AppError, handleError } from "@stnd/core/errors";
+import { AppError, handleError } from "@stnd/server/errors";
 
 // i18n
 // OLD: import { detectLanguage } from "@stnd/utils/i18n"
 // NEW:
-import { detectLanguage } from "@stnd/core/i18n";
+import { detectLanguage } from "@stnd/server/i18n";
 
 // E-ink
 // OLD: import { initEInk } from "@stnd/utils/eink"
@@ -134,7 +132,7 @@ import { defineStandardCollection } from "@stnd/modules/collections";
 
 ---
 
-## 🚀 @stnd/astro
+## 🚀 @stnd/core
 
 The core integration that brings everything together.
 
@@ -142,7 +140,7 @@ The core integration that brings everything together.
 
 ```javascript
 import { defineConfig } from "astro/config";
-import standard from "@stnd/astro";
+import standard from "@stnd/core";
 
 export default defineConfig({
   integrations: [
@@ -174,14 +172,14 @@ This single integration:
 
 ---
 
-## 🧱 @stnd/core
+## 🧱 @stnd/server
 
 Server-side foundation shared across all Standard projects.
 
 ### StandardRoot & StandardModel
 
 ```typescript
-import { StandardRoot, StandardModel } from "@stnd/core";
+import { StandardRoot, StandardModel } from "@stnd/server";
 
 // Extend in your app:
 class Root extends StandardRoot {
@@ -199,7 +197,7 @@ class Root extends StandardRoot {
 ### Auth (JWT + Sessions)
 
 ```javascript
-import { signJWT, verifyJWT, getSession, createSession } from "@stnd/core/auth";
+import { signJWT, verifyJWT, getSession, createSession } from "@stnd/server/auth";
 
 const token = await signJWT({ id: 1, email: "user@example.com" }, secret);
 const payload = await verifyJWT(token, secret);
@@ -209,7 +207,7 @@ const session = await getSession(request, secret, "my-session");
 ### Error Handling
 
 ```javascript
-import { Errors, handleError, withErrorHandling } from "@stnd/core/errors";
+import { Errors, handleError, withErrorHandling } from "@stnd/server/errors";
 
 // Wrap API handlers automatically
 export const POST = withErrorHandling(async ({ request, locals }) => {
@@ -222,13 +220,13 @@ export const POST = withErrorHandling(async ({ request, locals }) => {
 ### CORS
 
 ```javascript
-import { getCorsHeaders, handleCorsPreFlight } from "@stnd/core/cors";
+import { getCorsHeaders, handleCorsPreFlight } from "@stnd/server/cors";
 ```
 
 ### i18n
 
 ```javascript
-import { detectLanguage, getSupportedLanguages } from "@stnd/core/i18n";
+import { detectLanguage, getSupportedLanguages } from "@stnd/server/i18n";
 ```
 
 ---

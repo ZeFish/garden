@@ -210,9 +210,9 @@
   --duration-fast: 350ms;
   --duration-standard: 500ms;
   --duration-slow: 1000ms;
+
+  --transition-fast: 0.5s var(--ease-friction);
   --transition: 1s var(--ease-friction);
-  --transition-fast: 0.2s var(--ease-stnd);
-  --transition-fast: 1s var(--ease-friction);
   --transition-slow: 2s var(--ease-friction);
 
   /* Shape Aliases */

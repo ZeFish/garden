@@ -26,7 +26,11 @@ export default class User {
     // Maintains compatibility with existing User flows logic (e.g. from apps/ade)
 
     /**
-     * Check if user has access to a specific formation or resource.
+     * Check if user has access to a specific resource (e.g. formation slug).
+     * 
+     * This uses the generic `access_rights` JSON field stored on the User model.
+     * While originally implemented for standard.gd and ade, this is a generic
+     * pattern applicable to any Standard framework app.
      */
     hasAccessTo(slug) {
         if (this.raw?.role === "admin") return true;

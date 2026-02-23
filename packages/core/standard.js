@@ -10,20 +10,21 @@ import * as fs from "fs";
 import { createRequire } from "module";
 import Log from "@stnd/log";
 import { deepMerge, mergeModuleConfigs } from "@stnd/utils";
-import { loadModules } from "@stnd/modules/loader";
+import { loadModules } from "./src/loader.js";
 import {
   generateConfigModule,
   generateModulesModule,
   generateModulesMetadataModule,
   generateStylesModule,
   generateScriptsModule,
+  generateClientInitModule,
   generateComponentsModule,
   generateMiddlewareModule,
   generateActionsModule,
   generateHooksModule,
   generateContentModule,
   generateStoreModule,
-} from "@stnd/modules/virtual";
+} from "./src/virtual.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -238,8 +239,6 @@ export default function standard(options = {}) {
           "fonts",
           "ui",
           "layout",
-          "hook",
-          "md",
           "modules",
           "client",
           "cloudflare",
@@ -311,6 +310,7 @@ export default function standard(options = {}) {
             // All other virtual modules are imported from the frontmatter
             // (SSR/Vite context) where \0 works fine.
             if (id === "virtual:stnd/scripts") return "virtual-stnd/scripts";
+            if (id === "virtual:stnd/client-init") return "virtual-stnd/client-init";
             if (id === "virtual:stnd/store") return "virtual-stnd/store";
             return "\0" + id.replace("virtual:", "virtual-");
           },
@@ -336,6 +336,8 @@ export default function standard(options = {}) {
               return generateStylesModule(modules.styles);
             if (id === "virtual-stnd/scripts")
               return generateScriptsModule(modules.scripts);
+            if (id === "virtual-stnd/client-init")
+              return generateClientInitModule(modules.client);
             if (id === "virtual-stnd/store")
               return generateStoreModule(modules.store);
             if (id === "\0virtual-stnd/content")
@@ -406,6 +408,11 @@ export default function standard(options = {}) {
         // Must run before components mount so inject() calls find their values.
         if (modules.store.length > 0) {
           injectScript("page", 'import "virtual:stnd/store";');
+        }
+
+        // Inject the client initialization script (auto-init and navigation refresh)
+        if (modules.client.length > 0) {
+          injectScript("page", 'import "virtual:stnd/client-init";');
         }
 
         const allScripts = [...new Set(modules.scripts)];

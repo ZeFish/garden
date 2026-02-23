@@ -5,5 +5,12 @@
 export default {
   id: "stnd-prism",
   name: "Stnd :: Prism Syntax Highlighting",
-  scripts: ["@stnd/modules/prism/client"],
+  client: ["@stnd/client/prism"],
+  scripts: [
+    "https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js",
+    "https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-autoloader.min.js",
+  ],
+  styles: [
+    "https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css",
+  ],
 };

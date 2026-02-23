@@ -10,7 +10,7 @@
  * Exits with status 0 on success, non-zero on failure.
  */
 
-import { generateStylesModule } from "../packages/plugins/virtual.js";
+import { generateStylesModule } from "../packages/core/src/virtual.js";
 import path from "path";
 import fs from "fs";
 

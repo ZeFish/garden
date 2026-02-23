@@ -5,5 +5,5 @@
 export default {
   id: "stnd-copy-buttons",
   name: "Stnd :: Client :: Copy Buttons",
-  scripts: ["@stnd/modules/copy-buttons/client"],
+  client: ["@stnd/client/copy-buttons"],
 };

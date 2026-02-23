@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * Note Actions — Client-side edit/delete/copy for stnd.gd
  *

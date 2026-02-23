@@ -351,8 +351,8 @@
     var(--color-foreground) 3%,
     var(--color-background)
   );
-  --surface-high: color-mix(in oklch, white 3%, var(--color-background));
-  --surface-highest: color-mix(in oklch, white 7%, var(--color-background));
+  --surface-high: color-mix(in srgb, white 3%, var(--color-background));
+  --surface-highest: color-mix(in srgb, white 7%, var(--color-background));
 
   /* ===================================================================
      STAGE 6: DESIGN TOKENS (Border Shorthands)
@@ -418,8 +418,8 @@
 
     /* scemantic... test */
     --surface: var(--color-background);
-    --surface-lowest: color-mix(in oklch, black 7%, var(--color-background));
-    --surface-low: color-mix(in oklch, black 3%, var(--color-background));
+    --surface-lowest: color-mix(in srgb, black 7%, var(--color-background));
+    --surface-low: color-mix(in srgb, black 3%, var(--color-background));
     --surface-mid: var(--surface);
     --surface-high: color-mix(
       in oklch,

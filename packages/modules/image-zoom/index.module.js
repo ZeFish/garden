@@ -5,5 +5,5 @@
 export default {
   id: "stnd-image-zoom",
   name: "Stnd :: Client :: Image Zoom",
-  scripts: ["@stnd/modules/image-zoom/client"],
+  client: ["@stnd/client/image-zoom"],
 };

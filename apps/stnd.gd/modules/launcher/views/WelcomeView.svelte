@@ -17,10 +17,10 @@
   ];
 </script>
 
-<div class="no-rhythm p">
+<div class="no-rhythm">
   <!-- Welcome Message -->
   <section class="text-center mb-half">
-    <h3 class="mb-2 text-muted">Welcome to Standard::Garden</h3>
+    <h3 class="mb-2 mt text-muted">Welcome to Standard::Garden</h3>
 
     <!-- Quick Actions Grid -->
     <div class="grid-2 gap-half mx-4">

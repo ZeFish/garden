@@ -2,7 +2,7 @@
 
 **Pastebin for Prose. Built on the Standard Framework.**
 
-Standard Garden is the fastest way from thought to beautiful URL. It's a digital utility powered by [**@stnd/astro**](../../apps/standard/README.md)—a comprehensive design system implementing 500 years of typographic tradition, Swiss grid systems, and mathematical precision.
+Standard Garden is the fastest way from thought to beautiful URL. It's a digital utility powered by [**@stnd/core**](../../packages/README.md)—a comprehensive design system implementing 500 years of typographic tradition, Swiss grid systems, and mathematical precision.
 
 ---
 
@@ -24,7 +24,7 @@ Standard Garden is the fastest way from thought to beautiful URL. It's a digital
 
 ## 🎨 Powered by Standard Framework
 
-Standard Garden is built on **@stnd/astro** v0.18.68—a comprehensive content framework that provides:
+Standard Garden is built on **@stnd/core** v0.18.68—a comprehensive content framework that provides:
 
 ### Typography Engine (5 Locales)
 - Smart quotes with locale awareness (EN, FR, DE, ES, IT)
@@ -45,8 +45,8 @@ import {
 - Automatic graph generation
 - Mycelium network for related notes
 
-### Folio Architecture
-- Modular, auto-discovering folios
+### Module Architecture
+- Modular, auto-discovering modules
 - Routes, styles, fonts, scripts all in one place
 - True feature isolation
 
@@ -56,7 +56,7 @@ import {
 - Automatic light/dark theming
 - 15KB CSS + 2KB JS (gzipped)
 
-**📖 Full Standard Framework documentation**: [apps/standard/README.md](../../apps/standard/README.md)
+**📖 Full Standard Framework documentation**: [packages/README.md](../../packages/README.md)
 
 ---
 
@@ -94,10 +94,10 @@ We use **physical metaphors** instead of abstract programmer naming:
 | **`src/garden/`** | The Domain | Business logic, entities | Standard utils (slugify, excerpt) |
 | **`src/shed/`** | The Tools | Shared utilities | Standard logger, i18n |
 | **`src/press/`** | The Printer | Typography engine | Standard typography, backlinks |
-| **`src/atelier/`** | The Workshop | Editor tools | Standard markdown folios |
+| **`src/atelier/`** | The Workshop | Editor tools | Standard markdown modules |
 | **`src/layouts/`** | The Terrain | UI system | Standard components, layouts |
 | **`src/compass/`** | Navigation | Command palette | Standard utilities |
-| **`folios/`** | Growth | Folios | Standard folio architecture |
+| **`modules/`** | Growth | Modules | Standard module architecture |
 
 ---
 
@@ -161,9 +161,7 @@ npm run test
 
 Configured in `astro.config.mjs`:
 ```javascript
-import standard from '@stnd/astro'
-
-export default defineConfig({
+### 2. **Bidirectional Backlinks**
   integrations: [
     standard({
       typography: {
@@ -171,7 +169,7 @@ export default defineConfig({
         enableWidowPrevention: true,
         defaultLocale: 'en'
       },
-      folioFolder: 'folios'
+      moduleFolder: 'modules'
     })
   ]
 })
@@ -191,7 +189,7 @@ Those pages automatically show this note in their backlinks!
 Rendered with Standard's components:
 ```astro
 ---
-import Backlinks from '@stnd/astro/components/Backlinks'
+import Backlinks from '@stnd/modules/components/Backlinks'
 ---
 
 <Backlinks />
@@ -216,12 +214,12 @@ const date = formatDate(created, 'dot')        // "25.01.08"
 const images = extractImageUrls(content)       // ["img1.jpg", "img2.png"]
 ```
 
-### 4. **Standard Folios**
+### 4. **Standard Modules**
 
-Standard Garden uses Standard's folio architecture for modular features:
+Standard Garden uses Standard's module architecture for modular features:
 
 ```typescript
-// folios/editor/editor.folio.ts
+// modules/editor/editor.module.ts
 export default {
   id: "editor",
   roots: {
@@ -263,24 +261,24 @@ All built on Standard's CSS variables:
 
 ## 🛠️ Standard Framework Integration
 
-### Remark/Rehype Folios Used
+### Remark/Rehype Modules Used
 
 ```javascript
 // Automatically configured by Standard integration
-import remarkBacklinks from '@stnd/astro/remark/backlinks'
-import remarkTags from '@stnd/astro/remark/tags'
-import remarkObsidianLinks from '@stnd/astro/remark/obsidian-links'
-import rehypeTypography from '@stnd/astro/rehype/typography'
+import remarkBacklinks from '@stnd/press/remark/backlinks'
+import remarkTags from '@stnd/press/remark/tags'
+import remarkObsidianLinks from '@stnd/press/remark/obsidian-links'
+import rehypeTypography from '@stnd/press/rehype/typography'
 ```
 
 ### Components Available
 
 ```astro
 ---
-import Menu from '@stnd/astro/components/Menu'
-import Backlinks from '@stnd/astro/components/Backlinks'
-import ReadingTime from '@stnd/astro/components/ReadingTime'
-import Base from '@stnd/astro/layouts/Base'
+import Menu from '@stnd/ui/Menu'
+import Backlinks from '@stnd/ui/Backlinks'
+import ReadingTime from '@stnd/ui/ReadingTime'
+import Base from '@stnd/layout/Base'
 ---
 
 <Base>
@@ -319,7 +317,7 @@ Over **80 utility functions** from Standard:
 **Data**:
 - `deepMerge()`, `splitText()`, `filterData()`
 
-**See full API**: [apps/standard/README.md](../../apps/standard/README.md)
+**See full API**: [packages/README.md](../../packages/README.md)
 
 ---
 
@@ -399,9 +397,9 @@ npm run test:ui
 
 **Alternative considered**: Building our own → Rejected (reinventing the wheel)
 
-### 2. **Folio Architecture**
+### 2. **Module Architecture**
 
-**Why**: Standard's folio system allows true modular features. Each folio is:
+**Why**: Standard's module system allows true modular features. Each module is:
 - Self-contained (routes, styles, fonts, scripts)
 - Auto-discovered (no manual config)
 - Removable without breaking others
@@ -472,7 +470,7 @@ npm run commit
 
 - **Svelte 5 Runes only** - Use `$state`, `$derived`, `$effect`
 - **Physical metaphors** - Never create `utils/`, use `shed/`
-- **Standard utilities** - Import from `@stnd/astro/utils` before writing custom
+- **Standard utilities** - Import from `@stnd/utils` before writing custom
 - **Document "why"** - Explain reasoning in comments
 
 ---
@@ -511,7 +509,7 @@ Part of the Standard Garden ecosystem.
 - **Standard Framework**: [apps/standard/README.md](../../apps/standard/README.md)
 - **Standard Website**: [standard.ffp.co](https://standard.ffp.co)
 - **Standard GitHub**: [github.com/ZeFish/Standard](https://github.com/ZeFish/Standard)
-- **Standard npm**: [@stnd/astro](https://www.npmjs.com/package/@stnd/astro)
+- **Standard npm**: [@stnd/core](https://www.npmjs.com/package/@stnd/core)
 
 ---
 

@@ -4,14 +4,8 @@
   "type": "module",
   "author": "Francis Fontaine",
   "license": "MIT",
-  "main": "./loader.js",
   "exports": {
-    ".": "./loader.js",
-    "./loader": "./loader.js",
-    "./loader.js": "./loader.js",
-    "./virtual": "./virtual.js",
-    "./virtual.js": "./virtual.js",
-    "./collections": "./collections.js",
+    ".": "./toast/index.module.js",
     "./*": {
       "astro": "./*.astro",
       "svelte": "./*.svelte",
@@ -27,8 +21,7 @@
     "@stnd/utils": "workspace:*"
   },
   "peerDependencies": {
-    "astro": ">=5.0.0",
-    "glob": ">=11.0.0"
+    "astro": ">=5.0.0"
   },
   "publishConfig": {
     "access": "public"

@@ -1,6 +1,6 @@
 <script>
   import Icon from "@stnd/ui/Icon.svelte";
-  import BoringAvatar from "@modules/core/ui/BoringAvatar.svelte";
+  import UserMenu from "@stnd/account/ui/UserMenu.svelte";
   import { visitorStore } from "@modules/core/models/Visitor";
   import { actions } from "astro:actions";
   import { openLauncher } from "@stnd/launcher/launcher";
@@ -138,8 +138,8 @@
 <div class="p mb">
   <!-- Soul Identity Card -->
   <header class="card flex items-center gap bg-secondary">
-    <div class="soul-avatar">
-      <BoringAvatar name={user?.username || "anonymous"} size={64} />
+    <div class="soul-avatar" style="overflow: visible;">
+      <UserMenu {user} />
     </div>
     <div>
       <div class="my-half bold">

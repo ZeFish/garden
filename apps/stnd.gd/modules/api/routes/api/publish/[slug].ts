@@ -30,7 +30,7 @@ async function authenticateApiKey(db: any, apiKey: string) {
   if (!apiKey || typeof apiKey !== "string") return null;
 
   const row = await db
-    .prepare("SELECT id, username, email, role, tier FROM users WHERE api_key = ?")
+    .prepare("SELECT id, username, email, role, tier FROM \"user\" WHERE api_key = ?")
     .bind(apiKey)
     .first();
 

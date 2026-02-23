@@ -1,6 +1,6 @@
 import { createAuthClient } from "better-auth/svelte";
 import { passkeyClient } from "@better-auth/passkey/client";
-import { magicLinkClient } from "better-auth/client/plugins";
+import { magicLinkClient, emailOTPClient } from "better-auth/client/plugins";
 
 /**
  * Creates a configured BetterAuth client tailored for the Standard framework.
@@ -10,9 +10,10 @@ import { magicLinkClient } from "better-auth/client/plugins";
 export const accountClient = createAuthClient({
     plugins: [
         passkeyClient(),
-        magicLinkClient()
+        magicLinkClient(),
+        emailOTPClient()
     ]
 });
 
 // Re-export common client capabilities
-export const { signIn, signUp, useSession, signOut } = accountClient;
+export const { signIn, signUp, useSession, signOut, emailOtp } = accountClient;

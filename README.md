@@ -16,8 +16,7 @@ This repository holds two things:
 ```
 utopie/
 ├── packages/              # The Standard Framework (@stnd/*)
-│   ├── astro/             # @stnd/astro — The Astro integration orchestrator
-│   ├── core/              # @stnd/core — StandardRoot, StandardModel, auth, CORS, errors, i18n
+│   ├── core/              # @stnd/core — The Astro integration orchestrator, StandardRoot, auth, CORS, errors, i18n
 │   ├── modules/           # @stnd/modules — Module system (loader, virtual modules, Hook)
 │   ├── design/            # @stnd/styles — CSS framework (golden ratio, Swiss grid, OKLCH)
 │   ├── press/             # @stnd/press — Markdown rendering + typography engine
@@ -52,7 +51,7 @@ utopie/
 
 ## 📦 The Standard Framework (`packages/`)
 
-Standard is a framework that gives you classical typography, a module system, and edge-ready infrastructure out of the box. The goal: add `@stnd/astro` to any Astro project and immediately get a beautiful, well-architected website where you only write the HTML structure and domain logic.
+Standard is a framework that gives you classical typography, a module system, and edge-ready infrastructure out of the box. The goal: add `@stnd/core` to any Astro project and immediately get a beautiful, well-architected website where you only write the HTML structure and domain logic.
 
 **Full documentation**: [`packages/README.md`](./packages/README.md)
 
@@ -63,7 +62,7 @@ SHARED (pure utilities — imports nothing)
   @stnd/utils, @stnd/log, @stnd/styles, @stnd/fonts, @stnd/themes
 
 CORE (infrastructure — imports SHARED only)
-  @stnd/core, @stnd/modules, @stnd/astro
+  @stnd/core, @stnd/modules
 
 FEATURES (capabilities — imports CORE + SHARED, never each other)
   @stnd/press, @stnd/client, @stnd/launcher, @stnd/ui,
@@ -74,7 +73,7 @@ FEATURES (capabilities — imports CORE + SHARED, never each other)
 
 ```javascript
 // astro.config.mjs — This is all you need to start
-import standard from "@stnd/astro";
+import standard from "@stnd/core";
 
 export default defineConfig({
   integrations: [
@@ -195,7 +194,7 @@ cd apps/stnd.gd && pnpm db:reset:local
 
 All apps follow the same pattern:
 
-1. **`astro.config`** — Imports `@stnd/astro` with module configuration
+1. **`astro.config`** — Imports `@stnd/core` with module configuration
 2. **`modules/`** — ALL application code lives here as vertical slices (accessible via `@modules/`)
 3. **`src/`** — Only Astro-mandated files (`content.config.ts`, `env.d.ts`) and dev artifacts (tests, scripts, migrations)
 

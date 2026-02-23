@@ -24,60 +24,8 @@ function sanitizeInput(input: string) {
 }
 
 export const actions = {
-    // --- AUTH ---
-    requestAuthChallenge: defineAction({
-        accept: "json",
-        input: z.object({ email: z.string().email() }),
-        handler: async (input, context) => {
-            const { email } = input;
-            const { locals } = context;
-            const root = locals.root;
-            if (!root || !root.db) throw new Error("Service unavailable");
-            try {
-                await Visitor.requestAuthChallenge(root, email);
-                return { success: true, message: "Code sent successfully" };
-            } catch (error: any) {
-                log.error("Request auth challenge failed:", error);
-                throw error;
-            }
-        },
-    }),
-
-    verifyAuthCode: defineAction({
-        accept: "json",
-        input: z.object({
-            email: z.string().email(),
-            code: z.string().length(6),
-        }),
-        handler: async (input, context) => {
-            const { email, code } = input;
-            const { locals, cookies } = context;
-            const root = locals.root;
-            if (!root || !root.db) throw new Error("Service unavailable");
-            try {
-                const { user, token } = await Visitor.verifyAuthCode(root, email, code);
-                cookies.set("std_session", token, {
-                    httpOnly: true,
-                    secure: true,
-                    sameSite: "lax",
-                    maxAge: 30 * 24 * 60 * 60,
-                    path: "/",
-                });
-                return { success: true, user, token };
-            } catch (error) {
-                log.error("Verify auth code failed:", error);
-                throw error;
-            }
-        },
-    }),
-
-    logout: defineAction({
-        accept: "json",
-        handler: async (input, context) => {
-            context.cookies.delete("std_session", { path: "/" });
-            return { success: true };
-        },
-    }),
+    // Auth is handled entirely by @stnd/account now. You can safely rely on its 
+    // generated endpoints (/api/auth/sign-in/email-otp, etc) instead.
 
     // --- NOTES ---
     createNote: defineAction({
@@ -232,7 +180,7 @@ export const actions = {
         handler: async (input, context) => {
             const { root } = context.locals;
             const results = await root.db.prepare(
-                "SELECT n.nano_id, n.slug, n.owner_id, n.title, n.excerpt, u.username FROM search_index si JOIN notes n ON si.nano_id = n.nano_id LEFT JOIN users u ON n.owner_id = u.id WHERE search_index MATCH ? AND n.visibility = 'public' LIMIT ?"
+                "SELECT n.nano_id, n.slug, n.owner_id, n.title, n.excerpt, u.username FROM search_index si JOIN notes n ON si.nano_id = n.nano_id LEFT JOIN \"user\" u ON n.owner_id = u.id WHERE search_index MATCH ? AND n.visibility = 'public' LIMIT ?"
             ).bind(input.q, input.limit).all();
             return { success: true, data: results.results || [] };
         },

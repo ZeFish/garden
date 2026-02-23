@@ -25,6 +25,7 @@ export default defineConfig({
       title: "Standard Garden",
       logLevel: "INFO",
       moduleFolder: "modules",
+      moduleLoad: ["@stnd/account"],
     }),
     svelte(),
     icon(),

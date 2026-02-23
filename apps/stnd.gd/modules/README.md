@@ -19,7 +19,7 @@ import Author from '@module/core/models/Author';
 import { getCurrentSlug } from '@module/core/client/urls';
 ```
 
-This alias is auto-registered by `@stnd/astro` — no manual Vite or tsconfig wiring needed.
+This alias is auto-registered by `@stnd/core` — no manual Vite or tsconfig wiring needed.
 
 Each module is in its own folder to make it easy to:
 - **Add**: Create a new folder with an `index.module.js` file
@@ -28,7 +28,7 @@ Each module is in its own folder to make it easy to:
 
 ## 🧬 Anatomy of a Module
 
-Standard Garden extends the generic `@stnd/astro` module architecture with **application-specific hooks**. A Module can manifest in up to **5 Dimensions** simultaneously. It does not need to use all of them.
+Standard Garden extends the generic `@stnd/core` module architecture with **application-specific hooks**. A Module can manifest in up to **5 Dimensions** simultaneously. It does not need to use all of them.
 
 ### 1. The Launcher (Navigation)
 
@@ -134,7 +134,7 @@ export default {
 
 ## 🌪 The Wind (Auto-Loader)
 
-You do not need to manually import your module anywhere. The system uses the **discovery system** from `@stnd/astro` to automatically find all `.module.js` files at build time.
+You do not need to manually import your module anywhere. The system uses the **discovery system** from `@stnd/core` to automatically find all `.module.js` files at build time.
 
 The configuration in `astro.config.mjs` points to the `module` folder:
 
@@ -215,9 +215,9 @@ Omit the field to load in all environments (the default).
 
 ## 🏗️ Architecture Note
 
-The application-specific hooks (Launcher, Atelier, Press, Graft) are **Standard Garden specific**. They extend the generic module interface from `@stnd/astro`.
+The application-specific hooks (Launcher, Atelier, Press, Graft) are **Standard Garden specific**. They extend the generic module interface from `@stnd/core`.
 
-The framework itself (`@stnd/astro`) provides:
+The framework itself (`@stnd/core`) provides:
 - Module discovery via glob patterns (configured in `astro.config.mjs`)
 - Virtual module generation (`virtual:standard/modules`)
 - The `@module` import alias (auto-registered)

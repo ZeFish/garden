@@ -10,7 +10,7 @@ const authorLog = Log({ scope: "Author" });
  * Author data (full profile and settings)
  */
 export interface AuthorData {
-  id: number;
+  id: string;
   username: string;
   email?: string;
   role?: string;
@@ -26,8 +26,8 @@ export interface AuthorData {
   custom_css?: string;
   custom_css_etag?: string;
   settings?: string;
-  created_at: string;
-  updated_at: string;
+  createdAt: number | string;
+  updatedAt: number | string;
   // Computed fields
   url?: {
     profile: string;
@@ -46,10 +46,10 @@ export default class Author {
 
   /**
    * Anonymous User ID
-   * User ID 1 is reserved for anonymous/temporary notes.
+   * User ID "anonymous-system-user" is reserved for anonymous/temporary notes.
    * These notes expire after 7 days unless claimed by a user.
    */
-  static readonly ANONYMOUS_ID = 1;
+  static readonly ANONYMOUS_ID = "anonymous-system-user";
 
   // ============================================================================
   // VALIDATION
@@ -141,7 +141,7 @@ export default class Author {
   /**
    * Get author ID (convenience accessor)
    */
-  get id(): number {
+  get id(): string {
     return this.raw.id;
   }
 
@@ -157,7 +157,7 @@ export default class Author {
    */
   static constructProfileUrl(
     username?: string,
-    id?: number,
+    id?: string,
     baseUrl: string = "",
   ): string {
     let uname = username || `user-${id}`;
@@ -198,7 +198,7 @@ export default class Author {
 
     await this.root.db
       .prepare(
-        "UPDATE users SET settings = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?",
+        'UPDATE "user" SET settings = ?, updatedAt = strftime(\'%s\', \'now\') * 1000 WHERE id = ?',
       )
       .bind(settingsJson, this.id)
       .run();
@@ -229,7 +229,7 @@ export default class Author {
 
     await this.root.db
       .prepare(
-        "UPDATE users SET custom_css = ?, custom_css_etag = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?",
+        'UPDATE "user" SET custom_css = ?, custom_css_etag = ?, updatedAt = strftime(\'%s\', \'now\') * 1000 WHERE id = ?',
       )
       .bind(sanitized, etag, this.id)
       .run();
@@ -289,7 +289,7 @@ export default class Author {
 
     await this.root.db
       .prepare(
-        "UPDATE users SET custom_domain = ?, custom_domain_verified = 0, custom_domain_verification_token = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?",
+        'UPDATE "user" SET custom_domain = ?, custom_domain_verified = 0, custom_domain_verification_token = ?, updatedAt = strftime(\'%s\', \'now\') * 1000 WHERE id = ?',
       )
       .bind(normalized, verificationToken, this.id)
       .run();
@@ -313,7 +313,7 @@ export default class Author {
     const now = new Date().toISOString();
     await this.root.db
       .prepare(
-        "UPDATE users SET custom_domain_verified = 1, custom_domain_verified_at = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?",
+        'UPDATE "user" SET custom_domain_verified = 1, custom_domain_verified_at = ?, updatedAt = strftime(\'%s\', \'now\') * 1000 WHERE id = ?',
       )
       .bind(now, this.id)
       .run();
@@ -332,7 +332,7 @@ export default class Author {
 
     await this.root.db
       .prepare(
-        "UPDATE users SET custom_domain = NULL, custom_domain_verified = 0, custom_domain_verification_token = NULL, custom_domain_verified_at = NULL, updated_at = CURRENT_TIMESTAMP WHERE id = ?",
+        'UPDATE "user" SET custom_domain = NULL, custom_domain_verified = 0, custom_domain_verification_token = NULL, custom_domain_verified_at = NULL, updatedAt = strftime(\'%s\', \'now\') * 1000 WHERE id = ?',
       )
       .bind(this.id)
       .run();
@@ -365,7 +365,7 @@ export default class Author {
 
     await this.root.db
       .prepare(
-        "UPDATE users SET email_address = ?, email_token = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?",
+        'UPDATE "user" SET email_address = ?, email_token = ?, updatedAt = strftime(\'%s\', \'now\') * 1000 WHERE id = ?',
       )
       .bind(emailAddress, token, this.id)
       .run();
@@ -389,7 +389,7 @@ export default class Author {
 
     await this.root.db
       .prepare(
-        "UPDATE users SET email_address = ?, email_token = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?",
+        'UPDATE "user" SET email_address = ?, email_token = ?, updatedAt = strftime(\'%s\', \'now\') * 1000 WHERE id = ?',
       )
       .bind(emailAddress, token, this.id)
       .run();
@@ -414,7 +414,7 @@ export default class Author {
 
     await this.root.db
       .prepare(
-        "UPDATE users SET api_key = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?",
+        'UPDATE "user" SET api_key = ?, updatedAt = strftime(\'%s\', \'now\') * 1000 WHERE id = ?',
       )
       .bind(newApiKey, this.id)
       .run();
@@ -435,7 +435,7 @@ export default class Author {
     // Check availability
     const existingRow = await this.root.db
       .prepare(
-        "SELECT id FROM users WHERE LOWER(username) = LOWER(?) AND id != ?",
+        'SELECT id FROM "user" WHERE LOWER(username) = LOWER(?) AND id != ?',
       )
       .bind(newUsername, this.id)
       .first();
@@ -446,7 +446,7 @@ export default class Author {
 
     await this.root.db
       .prepare(
-        "UPDATE users SET username = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?",
+        'UPDATE "user" SET username = ?, updatedAt = strftime(\'%s\', \'now\') * 1000 WHERE id = ?',
       )
       .bind(newUsername, this.id)
       .run();
@@ -473,7 +473,7 @@ export default class Author {
    */
   static async getPublicNotes(
     root: Root,
-    authorId: number,
+    authorId: string,
     limit: number = 50,
   ): Promise<Note[]> {
     // Dynamic import replaced with NoteDefault
@@ -481,7 +481,7 @@ export default class Author {
     const query = `
       SELECT n.*, u.username
       FROM notes n
-      LEFT JOIN users u ON n.owner_id = u.id
+      LEFT JOIN "user" u ON n.owner_id = u.id
       WHERE n.owner_id = ? AND n.visibility = 'public'
         AND (n.expires_at IS NULL OR n.expires_at > datetime('now'))
       ORDER BY n.updated_at DESC
@@ -503,16 +503,16 @@ export default class Author {
     username: string,
   ): Promise<Author | null> {
     const row = (await root.db
-      .prepare("SELECT * FROM users WHERE LOWER(username) = LOWER(?)")
+      .prepare('SELECT * FROM "user" WHERE LOWER(username) = LOWER(?)')
       .bind(username)
       .first()) as AuthorData | null;
 
     return row ? new Author(root, row) : null;
   }
 
-  static async findById(root: Root, id: number): Promise<Author | null> {
+  static async findById(root: Root, id: string): Promise<Author | null> {
     const row = (await root.db
-      .prepare("SELECT * FROM users WHERE id = ?")
+      .prepare('SELECT * FROM "user" WHERE id = ?')
       .bind(id)
       .first()) as AuthorData | null;
 
@@ -526,7 +526,7 @@ export default class Author {
     const normalized = domain.toLowerCase().trim();
     const row = (await root.db
       .prepare(
-        "SELECT * FROM users WHERE custom_domain = ? AND custom_domain_verified = 1",
+        'SELECT * FROM "user" WHERE custom_domain = ? AND custom_domain_verified = 1',
       )
       .bind(normalized)
       .first()) as AuthorData | null;

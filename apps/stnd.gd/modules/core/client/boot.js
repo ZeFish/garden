@@ -77,10 +77,6 @@ async function boot() {
       action: () => launcherToggle(),
     });
 
-    registerShortcut({
-      key: "Escape",
-      action: () => window.history.back(),
-    });
 
     registerShortcut({
       key: "n",

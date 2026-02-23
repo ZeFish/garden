@@ -36,16 +36,6 @@ export default {
         },
       },
       {
-        trigger: "::login",
-        component: "./views/LoginView.svelte",
-        meta: {
-          title: "Login",
-          desc: "Open login view",
-          icon: "ph:sign-in",
-          size: { width: "standard", height: "standard" },
-        },
-      },
-      {
         trigger: "::soul",
         component: "./views/SoulView.svelte",
         meta: {

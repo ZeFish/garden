@@ -158,6 +158,73 @@ export function generateScriptsModule(scriptPaths = []) {
   return imports.join("\n") + (imports.length ? "\n" : "");
 }
 
+/**
+ * Generate a virtual module that automatically initializes client-side scripts.
+ *
+ * Manifests declare:
+ *   client: ["@stnd/client/copy-buttons"]
+ *
+ * The generator produces a script that:
+ * 1. Imports each script.
+ * 2. Calls its `init` function (shorthand names like `initImageZoom` or `initCopyButtons` are supported by looking for named exports starting with `init`).
+ * 3. Re-runs initialization on `astro:after-swap`.
+ *
+ * @param {string[]} clientPaths
+ * @returns {string} module source
+ */
+export function generateClientInitModule(clientPaths = []) {
+  if (!clientPaths || clientPaths.length === 0) {
+    return "// No client initialization scripts registered.\n";
+  }
+
+  let importStatements = "";
+  let registerStatements = "const registry = [];\n";
+
+  clientPaths.forEach((path, i) => {
+    const alias = `__client_${i}`;
+    importStatements += `import * as ${alias} from ${JSON.stringify(path)};\n`;
+    registerStatements += `registry.push({ name: ${JSON.stringify(path)}, module: ${alias} });\n`;
+  });
+
+  const runner = `
+function runAll() {
+  registry.forEach(entry => {
+    try {
+      // Look for:
+      // 1. Explicit 'init' or 'refresh' export
+      // 2. Named export starting with 'init' (e.g. 'initCopyButtons') or 'refresh/rescan'
+      // 3. Default export (if it's a function)
+      const mod = entry.module;
+      const keys = Object.keys(mod);
+      
+      const initKey = mod.init ? 'init' : keys.find(k => k.startsWith('init') && typeof mod[k] === 'function');
+      const refreshKey = mod.refresh ? 'refresh' : keys.find(k => (k.startsWith('refresh') || k.startsWith('rescan')) && typeof mod[k] === 'function');
+
+      // On navigation (after-swap), prefer refresh/rescan if it exists, otherwise fallback to init
+      const isSwap = document.documentElement.hasAttribute('data-astro-transition');
+      const targetKey = (isSwap && refreshKey) ? refreshKey : initKey;
+      const fn = targetKey ? mod[targetKey] : (typeof mod.default === 'function' ? mod.default : null);
+
+      if (typeof fn === 'function') {
+        fn();
+      }
+    } catch (err) {
+      console.error(\`[Standard] Failed to initialize client module: \${entry.name}\`, err);
+    }
+  });
+}
+
+if (typeof window !== 'undefined') {
+  // Initial run
+  runAll();
+  // Refresh on View Transitions
+  document.addEventListener('astro:after-swap', runAll);
+}
+`;
+
+  return importStatements + "\n" + registerStatements + "\n" + runner;
+}
+
 export function generateComponentsModule(componentExtensions) {
   let importStatements = "";
   let body = "export const extensions = {};\n";

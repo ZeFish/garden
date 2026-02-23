@@ -103,6 +103,19 @@ export function registerShortcut({
   }
 
   shortcutRegistry.set(shortcutId, { key, meta, shift, action });
+
+  return () => unregisterShortcut(shortcutId);
+}
+
+/**
+ * Unregister a keyboard shortcut
+ * @param {string} shortcutId - The ID of the shortcut to remove
+ */
+export function unregisterShortcut(shortcutId) {
+  if (shortcutRegistry.has(shortcutId)) {
+    shortcutRegistry.delete(shortcutId);
+    log.debug(`Unregistered shortcut: ${shortcutId}`);
+  }
 }
 
 /**

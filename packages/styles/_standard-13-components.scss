@@ -77,7 +77,7 @@ a.btn {
   text-decoration: none !important;
 
   &:hover {
-    color: var(--color-on-accent);
+    color: var(--color-on-accent) !important;
     background-color: var(--color-accent);
     /* Lift shadow slightly on hover */
     box-shadow: var(--shadow-raised), var(--shadow-lg);
@@ -196,7 +196,7 @@ a.btn.icon {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: var(--leading) !important;
+  padding: var(--trim) var(--leading) !important;
   margin: 0;
 }
 

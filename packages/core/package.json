@@ -25,6 +25,9 @@
       "svelte": "./Hook.svelte",
       "default": "./Hook.astro"
     },
+    "./loader": "./src/loader.js",
+    "./virtual": "./src/virtual.js",
+    "./collections": "./src/collections.js",
     "./src/dev-toolbar/*": "./src/dev-toolbar/*",
     "./types/*": "./types/*"
   },

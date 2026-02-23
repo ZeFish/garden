@@ -19,16 +19,16 @@ CREATE TABLE IF NOT EXISTS migrations_audit (
 -- Guarded update:
 -- Only update user with id = 2 if no other user (different id) already has
 -- the desired username or email. This prevents clobbering another account.
-UPDATE users
+UPDATE "user"
 SET
   username = 'francis',
   email = 'francisfontaine@gmail.com',
-  updated_at = datetime('now')
-WHERE id = 2
+  updatedAt = strftime('%s', 'now') * 1000
+WHERE id = 'test-system-user'
   AND NOT EXISTS (
-    SELECT 1 FROM users u
+    SELECT 1 FROM "user" u
     WHERE (u.username = 'francis' OR u.email = 'francisfontaine@gmail.com')
-      AND u.id != 2
+      AND u.id != 'test-system-user'
   );
 
 -- Record result in migrations_audit.
@@ -41,16 +41,16 @@ VALUES (
   '0005_update_test_user',
   CASE
     WHEN (SELECT changes()) > 0 THEN 'updated'
-    WHEN EXISTS (SELECT 1 FROM users WHERE id = 2) THEN 'conflict'
+    WHEN EXISTS (SELECT 1 FROM "user" WHERE id = 'test-system-user') THEN 'conflict'
     ELSE 'no_target'
   END,
   -- notes: include target id and whether a conflicting account exists
   json_object(
-    'target_id', (SELECT id FROM users WHERE id = 2),
+    'target_id', (SELECT id FROM "user" WHERE id = 'test-system-user'),
     'conflict_exists', CASE WHEN EXISTS (
-        SELECT 1 FROM users u
+        SELECT 1 FROM "user" u
         WHERE (u.username = 'francis' OR u.email = 'francisfontaine@gmail.com')
-          AND u.id != 2
+          AND u.id != 'test-system-user'
       ) THEN 1 ELSE 0 END
   )
 );

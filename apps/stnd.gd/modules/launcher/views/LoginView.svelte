@@ -1,5 +1,6 @@
 <script>
   import { visitorStore } from "@modules/core/models/Visitor";
+  import { signIn } from "@stnd/account/client";
 
   // Props
   let { close, back } = $props();
@@ -9,6 +10,8 @@
   let code = $state("");
   let step = $state("email"); // email | code | success | username
   let loading = $state(false);
+
+  // Custom stnd.gd Username registration
   let username = $state("");
   let usernameStatus = $state(""); // "checking" | "available" | "taken" | "invalid"
   let usernameMessage = $state("");
@@ -34,7 +37,7 @@
     };
   });
 
-  // Step 1: Send Code
+  // Step 1: Send Code via @stnd/account emailOTP
   async function sendCode() {
     if (!email.includes("@")) {
       window.toast(
@@ -47,9 +50,10 @@
     loading = true;
 
     try {
-      // Use Astro Action
-      const { actions } = await import("astro:actions");
-      const { data, error } = await actions.requestAuthChallenge({ email });
+      const { data, error } = await signIn.emailOtp({
+        email,
+        type: "sign-in",
+      });
 
       if (error) {
         window.toast(error.message || "Failed to send code", "error");
@@ -66,7 +70,7 @@
     }
   }
 
-  // Step 2: Verify Code
+  // Step 2: Verify Code via @stnd/account emailOTP
   async function verifyCode() {
     if (code.length < 6) {
       window.toast("Code must be 6 digits", "error");
@@ -76,14 +80,17 @@
     loading = true;
 
     try {
-      // Use Astro Action
-      const { actions } = await import("astro:actions");
-      const { data, error } = await actions.verifyAuthCode({ email, code });
+      const { data, error } = await signIn.emailOtp({
+        email,
+        otp: code,
+        type: "sign-in",
+        callbackURL: window.location.href,
+      });
 
       if (error) {
         window.toast(error.message || "Invalid code", "error");
       } else {
-        // Check if user needs to set username
+        // Because BetterAuth handles session, data.user has the standard info
         if (!data.user.username) {
           step = "username";
           visitorStore.set(data.user); // Update global store
@@ -101,6 +108,64 @@
       window.toast("Verification failed.", "error");
       console.error(e);
     } finally {
+      loading = false;
+    }
+  }
+
+  // Alternative: Passkey Login
+  async function handlePasskeyLogin() {
+    loading = true;
+    try {
+      const { data, error } = await signIn.passkey({
+        fetchOptions: {
+          onSuccess: (data) => {
+            const ctx = data?.context;
+            if (ctx && ctx.user && !ctx.user.username) {
+              step = "username";
+              visitorStore.set(ctx.user);
+              console.info("Passkey login successful, username required");
+            } else {
+              step = "success";
+              if (ctx?.user) visitorStore.set(ctx.user);
+              window.toast("Passkey verification successful!", "success");
+              setTimeout(() => {
+                close();
+              }, 1000);
+            }
+          },
+        },
+      });
+
+      if (error) {
+        window.toast("Passkey login failed.", "error");
+      }
+    } catch (e) {
+      window.toast("Network error. Please try again.", "error");
+      console.error(e);
+    } finally {
+      loading = false;
+    }
+  }
+
+  // Alternative: Google Login
+  async function handleGoogleLogin() {
+    loading = true;
+    try {
+      const { data, error } = await signIn.social({
+        provider: "google",
+        callbackURL: window.location.href, // This will auto-redirect so the frontend logic doesn't strictly matter until after redirect
+      });
+
+      if (error) {
+        window.toast(
+          error.message || "Failed to initiate Google login",
+          "error",
+        );
+        loading = false;
+      }
+    } catch (e) {
+      window.toast("Network error. Please try again.", "error");
+      console.error(e);
       loading = false;
     }
   }
@@ -235,9 +300,34 @@
         disabled={loading}
         class="mb-0"
       />
-      <button onclick={sendCode} disabled={loading} class="mx-auto secondary">
-        {loading ? "Sending..." : "Send Code"}
+      <button
+        onclick={sendCode}
+        disabled={loading}
+        class="mx-auto secondary mt"
+      >
+        {loading ? "Sending..." : "Continue with Email"}
       </button>
+
+      <hr class="dim mb-half mt-half" />
+      <div class="text-center">
+        <button
+          onclick={handlePasskeyLogin}
+          disabled={loading}
+          class="mx-auto primary"
+        >
+          Passkey (FaceID / TouchID)
+        </button>
+      </div>
+
+      <div class="text-center mt-half">
+        <button
+          onclick={handleGoogleLogin}
+          disabled={loading}
+          class="mx-auto secondary outline"
+        >
+          Sign in with Google
+        </button>
+      </div>
     </div>
   {:else if step === "code"}
     <div class="box p text-center">

@@ -5,7 +5,7 @@
   "author": "Francis Fontaine",
   "license": "MIT",
   "exports": {
-    "./*": "./*/index.folio.js"
+    "./*": "./*/index.module.js"
   },
   "publishConfig": {
     "access": "public"

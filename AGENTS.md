@@ -12,7 +12,7 @@ Welcome back. This file is your map to the entire Utopie monorepo.
 
 This is the **Utopie** monorepo — the creative studio behind every project. It contains **two things**:
 
-1. **The Standard Framework** (`packages/`) — A modular Astro framework (`@stnd/*`) providing classical typography, a folio system, and edge-first infrastructure.
+1. **The Standard Framework** (`packages/`) — A modular Astro framework (`@stnd/*`) providing classical typography, a module system, and edge-first infrastructure.
 2. **Applications** (`apps/`) — Websites and tools built on Standard.
 
 ### Projects & Domains
@@ -29,7 +29,7 @@ This is the **Utopie** monorepo — the creative studio behind every project. It
 
 ### The Story
 
-Standard started as a CSS framework built on classical theory — golden ratio, Swiss grid, baseline rhythm. Then Astro came along and offered a way to package not just design but also server-side logic, JavaScript, and components into one integration. So Standard became `@stnd/astro`.
+Standard started as a CSS framework built on classical theory — golden ratio, Swiss grid, baseline rhythm. Then Astro came along and offered a way to package not just design but also server-side logic, JavaScript, and components into one integration. So Standard became `@stnd/core`.
 
 Standard Garden is a **utility** — Pastebin for prose. Paste text, get a beautiful URL in 10 seconds. No account needed. It runs "standard" — meaning the framework renders content with almost no CSS overrides.
 
@@ -47,7 +47,7 @@ Both apps prove the same thesis: Standard provides the foundation, the app provi
 
 We follow the **"Universal vs. Unique"** naming philosophy:
 
-1. **Unique Concept? Give it a Proper Name.** If a package creates a new experience or unique product category (e.g., `folio`, `garden`), give it a poetic, branded name.
+1. **Unique Concept? Give it a Proper Name.** If a package creates a new experience or unique product category (e.g., `module`, `garden`), give it a poetic, branded name.
 2. **Technical Utility? Use Industry Standards.** If a package performs a standard technical function, use the universal industry name (e.g., `@stnd/styles` instead of `design`, `@stnd/ui` instead of `compo`). This makes the DX invisible and predictable.
 
 
@@ -57,8 +57,8 @@ These are non-negotiable. Every commit must honor them.
 2. **DRY code.** Before writing any method or helper, check if one already exists. If you must create one, put it in the proper file — not inline.
 3. **Use Astro native features** as much as possible.
 4. **`.astro` files contain no logic.** Only model instance usage and template rendering. Server-side logic lives in model classes and helper files.
-5. **Folio architecture follows vertical slice.** Each folio (feature unit) is self-contained in its own folder under `folio/`. The `@folio` import alias is auto-registered by `@stnd/astro` — always use `@folio/` for cross-folio imports, never relative paths that climb out of a folio.
-6. **The `src/` folder is minimal.** Only Astro-mandated files (`content.config.ts`, `env.d.ts`) and dev artifacts (tests, scripts, migrations). ALL application code — routes, layouts, components, middleware, models, styles — lives in `folio/`.
+5. **Module architecture follows vertical slice.** Each module (feature unit) is self-contained in its own folder under `modules/`. The `@modules` import alias is auto-registered by `@stnd/core` — always use `@modules/` for cross-module imports, never relative paths that climb out of a module.
+6. **The `src/` folder is minimal.** Only Astro-mandated files (`content.config.ts`, `env.d.ts`) and dev artifacts (tests, scripts, migrations). ALL application code — routes, layouts, components, middleware, models, styles — lives in `modules/`.
 7. **Files marked with `// @agents lock true`** cannot be modified without explicit user permission.
 8. **If you detect anything violating these rules, add it to your task list.** Clean architecture is what keeps this project alive.
 9. **Always test with `pnpm build`** in the relevant app after making changes.
@@ -123,9 +123,9 @@ Utiliser ces outils au lieu de leurs équivalents POSIX classiques :
 │  Each app: astro.config + modules/ + minimal src/ │
 ├─────────────────────────────────────────────────────┤
 │  STANDARD FRAMEWORK (packages/)                     │
-│  @stnd/astro orchestrates everything                │
-│  @stnd/core provides StandardRoot + auth + errors   │
-│  @stnd/modules provides the module system         │
+│  @stnd/core orchestrates everything                 │
+│  @stnd/core provides module engine + StandardRoot    │
+│  @stnd/modules provides built-in modules (catalog)  │
 │  @stnd/styles provides the CSS framework            │
 │  + press, client, launcher, compo, layout, etc.     │
 ├─────────────────────────────────────────────────────┤
@@ -152,9 +152,9 @@ Utiliser ces outils au lieu de leurs équivalents POSIX classiques :
 
 | Package | What it does |
 |:--------|:-------------|
-| `@stnd/core` | `StandardRoot`, `StandardModel`, auth (JWT/sessions), CORS, errors, i18n |
-| `@stnd/modules` | Module loader, virtual module generators, Hook component, content collections |
-| `@stnd/astro` | **THE ORCHESTRATOR** — bootstraps modules, Vite aliases, virtual modules, middleware |
+| `@stnd/server` | `StandardRoot`, `StandardModel`, auth (JWT/sessions), CORS, errors, i18n |
+| `@stnd/core` | **THE ORCHESTRATOR** — bootstraps modules, Vite aliases, virtual modules, middleware |
+| `@stnd/modules` | Built-in modules (toast, confetti, lab, launcher, styles, etc.) |
 
 #### FEATURE Layer (capabilities — imports CORE + SHARED, never each other)
 
@@ -188,7 +188,7 @@ Both `stnd.gd` and `ade` follow the same pattern:
 
 ```
 apps/my-app/
-├── astro.config.mjs          # Imports @stnd/astro with module config
+├── astro.config.mjs          # Imports @stnd/core with module config
 ├── wrangler.toml              # Cloudflare bindings (D1, R2, KV, etc.)
 ├── modules/                   # ALL application code lives here (@modules/ alias)
 │   ├── root/                 # 🦴 The Root — foundation module (the binding)
@@ -278,7 +278,7 @@ import { getCurrentSlug } from '@modules/root/client/urls';
 ```
 HTTP Request hits Cloudflare Edge
   │
-  ├─ Folio middleware runs (ordered by priority)
+  ├─ Module middleware runs (ordered by priority)
   │   ├─ Asset skip (static files bypass Root — performance)
   │   └─ Root.enter(context)
   │       ├─ Resolves env (cloudflare:workers or runtime fallback)
@@ -295,10 +295,10 @@ HTTP Request hits Cloudflare Edge
 
 ### StandardRoot → App Root
 
-Each app extends `StandardRoot` from `@stnd/core`:
+Each app extends `StandardRoot` from `@stnd/server`:
 
 ```typescript
-// StandardRoot (packages/core) provides: env, db, kv, url, ctx, waitUntil()
+// StandardRoot (packages/server) provides: env, db, kv, url, ctx, waitUntil()
 // App Root adds: domain-specific models and services
 
 class Root extends StandardRoot {
@@ -371,7 +371,7 @@ Pastebin for prose. The fastest way from thought to beautiful URL.
 | `writer` | Note editor (CodeMirror-based) |
 | `launcher` | Command palette actions and views |
 | `design` | Garden-specific CSS overrides |
-| `graft` | Obsidian folio sync / import |
+| `graft` | Obsidian module sync / import |
 | `cdn` | Image and asset delivery |
 | `upload-system` | File upload handling |
 | `user-feed` | RSS and feed generation |
@@ -515,7 +515,7 @@ log.error("Failed to process", { error, stack: error.stack });
 ### Error Handling in API Endpoints
 
 ```javascript
-import { withErrorHandling, Errors } from "@stnd/core/errors";
+import { withErrorHandling, Errors } from "@stnd/server/errors";
 
 export const POST = withErrorHandling(async ({ request, locals }) => {
   const root = locals.root;
@@ -530,7 +530,7 @@ export const POST = withErrorHandling(async ({ request, locals }) => {
 ### Auth Utilities
 
 ```javascript
-import { signJWT, verifyJWT, getSession, createSession } from "@stnd/core/auth";
+import { signJWT, verifyJWT, getSession, createSession } from "@stnd/server/auth";
 
 const token = await signJWT({ id: user.id, email: user.email }, secret);
 const session = await getSession(request, secret, "my-session");
@@ -677,13 +677,13 @@ When in doubt, choose simplicity. A well-made tool doesn't need to justify itsel
 - `modules/root/middleware.ts` — Request lifecycle
 
 ### Standard Framework (`packages/`)
-- `packages/astro/standard.js` — The orchestrator integration
-- `packages/core/src/StandardRoot.ts` — Base request context class
-- `packages/core/src/StandardModel.ts` — Abstract model with KV caching
-- `packages/core/src/auth.ts` — JWT + session management
-- `packages/core/src/errors.ts` — Error handling framework
-- `packages/modules/loader.js` — Module discovery and loading
-- `packages/modules/virtual.js` — Virtual module generators
+- `packages/core/standard.js` — The orchestrator integration
+- `packages/server/src/StandardRoot.ts` — Base request context class
+- `packages/server/src/StandardModel.ts` — Abstract model with KV caching
+- `packages/server/src/auth.ts` — JWT + session management
+- `packages/server/src/errors.ts` — Error handling framework
+- `packages/core/src/loader.js` — Module discovery and loading
+- `packages/core/src/virtual.js` — Virtual module generators
 - `packages/styles/` — CSS framework source
 
 ---
@@ -702,8 +702,8 @@ Add a launcher command              → modules/launcher/actions/
 Add a writer toolbar extension      → modules/writer-toolbar/
 Change CSS framework tokens         → packages/styles/
 Change markdown rendering           → packages/press/
-Change how modules are discovered   → packages/modules/loader.js
-Change Vite aliases / virtual mods  → packages/astro/standard.js
+Change how modules are discovered   → packages/core/src/loader.js
+Change Vite aliases / virtual mods   → packages/core/standard.js
 Run boundary checks                 → npx depcruise --config ../../.dependency-cruiser.cjs modules/
 ```
 
