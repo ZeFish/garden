@@ -1,0 +1,25 @@
+.katex,
+.katex-display {
+  text-box-trim: none !important;
+}
+
+/*
+  Fix Chromium "Aw, Snap! Error code 11"
+  Chromium crashes when a block-level element is injected inside a <p> tag
+  that has text-box-trim applied.
+  1. We turn off text-box-trim on the parent paragraph.
+  2. We force the display math to be inline-block instead of block, preventing the illegal DOM structure.
+*/
+p:has(.katex-display) {
+  padding-block: var(--space-2);
+  font-size: var(--size-lg);
+  * {
+    text-box-trim: none !important;
+  }
+}
+
+.katex-display {
+  display: inline-block !important;
+  width: 100%;
+  text-align: center;
+}

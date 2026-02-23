@@ -122,6 +122,8 @@ export function generateStylesModule(styleExtensions = []) {
   const imports = [];
   for (const s of styleExtensions || []) {
     if (!s) continue;
+    // Skip external URLs — handled separately via config._externalScripts/Base.astro
+    if (/^https?:\/\//.test(s) || /^\/\//.test(s)) continue;
     if (seen.has(s)) continue;
     seen.add(s);
     imports.push(`import ${JSON.stringify(s)};`);
@@ -196,7 +198,7 @@ function runAll() {
       // 3. Default export (if it's a function)
       const mod = entry.module;
       const keys = Object.keys(mod);
-      
+
       const initKey = mod.init ? 'init' : keys.find(k => k.startsWith('init') && typeof mod[k] === 'function');
       const refreshKey = mod.refresh ? 'refresh' : keys.find(k => (k.startsWith('refresh') || k.startsWith('rescan')) && typeof mod[k] === 'function');
 

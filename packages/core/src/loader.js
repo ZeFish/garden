@@ -137,10 +137,10 @@ export async function loadModules({
         if (existingPath !== resolvedPath) {
           log.fatal(
             `Duplicate module ID "${def.id}" detected.` +
-            `\n  Path 1: ${existingPath}` +
-            `\n  Path 2: ${resolvedPath}` +
-            `\n  Every module must have a unique ID.` +
-            `\n  See: https://stnd.build/module-duplicate-id`,
+              `\n  Path 1: ${existingPath}` +
+              `\n  Path 2: ${resolvedPath}` +
+              `\n  Every module must have a unique ID.` +
+              `\n  See: https://stnd.build/module-duplicate-id`,
           );
         }
       }
@@ -311,10 +311,15 @@ export async function loadModules({
 
     if (def.styles) {
       def.styles.forEach((style) => {
-        const pathRef = style.startsWith("@")
-          ? style
-          : path.resolve(moduleDir, style);
-        modules.styles.push(pathRef);
+        // Preserve external URLs (https:// or protocol-relative //) as-is so they don't get path-resolved into local files.
+        if (/^https?:\/\//.test(style) || /^\/\//.test(style)) {
+          modules.styles.push(style);
+        } else {
+          const pathRef = style.startsWith("@")
+            ? style
+            : path.resolve(moduleDir, style);
+          modules.styles.push(pathRef);
+        }
       });
     }
 

@@ -159,9 +159,10 @@ a:visited {
   text-decoration: underline;
   text-decoration-thickness: var(--stroke-width);
   text-decoration-color: transparent;
+  box-shadow: none;
   transition:
-    text-decoration-color 0.4s cubic-bezier(0.4, 0, 0.2, 1),
-    color var(--transition);
+    all var(--transition-fast),
+    text-decoration-color 0.4s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 a:hover {

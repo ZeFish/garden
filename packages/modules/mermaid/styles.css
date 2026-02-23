@@ -1,0 +1,103 @@
+.stnd-code-block:has(.mermaid-rendered),
+.mermaid-rendered {
+  text-box-trim: none !important;
+  background: transparent;
+  box-shadow: none;
+}
+
+.mermaid-rendered {
+  text-box-trim: none !important;
+  text-align: center;
+
+  foreignObject {
+    overflow: visible;
+  }
+  /* Mermaid Theme Variables */
+  --mermaid-darkMode: initial;
+  --mermaid-background: initial;
+  --mermaid-fontFamily: var(--font-monospace);
+  --mermaid-fontSize: initial;
+  --mermaid-primaryColor: red !important;
+  --mermaid-primaryTextColor: red !important;
+  --mermaid-secondaryColor: initial;
+  --mermaid-primaryBorderColor: initial;
+  --mermaid-secondaryBorderColor: initial;
+  --mermaid-secondaryTextColor: initial;
+  --mermaid-tertiaryColor: initial;
+  --mermaid-tertiaryBorderColor: initial;
+  --mermaid-tertiaryTextColor: initial;
+  --mermaid-noteBkgColor: initial;
+  --mermaid-noteTextColor: initial;
+  --mermaid-noteBorderColor: initial;
+  --mermaid-lineColor: initial;
+  --mermaid-textColor: initial;
+  --mermaid-mainBkg: initial;
+  --mermaid-errorBkgColor: initial;
+  --mermaid-errorTextColor: initial;
+
+  /* Flowchart Variables */
+  --mermaid-nodeBorder: initial;
+  --mermaid-clusterBkg: initial;
+  --mermaid-clusterBorder: initial;
+  --mermaid-defaultLinkColor: initial;
+  --mermaid-titleColor: initial;
+  --mermaid-edgeLabelBackground: initial;
+  --mermaid-nodeTextColor: initial;
+
+  /* Sequence Diagram Variables */
+  --mermaid-actorBkg: initial;
+  --mermaid-actorBorder: initial;
+  --mermaid-actorTextColor: initial;
+  --mermaid-actorLineColor: initial;
+  --mermaid-signalColor: initial;
+  --mermaid-signalTextColor: initial;
+  --mermaid-labelBoxBkgColor: initial;
+  --mermaid-labelBoxBorderColor: initial;
+  --mermaid-labelTextColor: initial;
+  --mermaid-loopTextColor: initial;
+  --mermaid-activationBorderColor: initial;
+  --mermaid-activationBkgColor: initial;
+  --mermaid-sequenceNumberColor: initial;
+
+  /* Pie Diagram Variables */
+  --mermaid-pie1: initial;
+  --mermaid-pie2: initial;
+  --mermaid-pie3: initial;
+  --mermaid-pie4: initial;
+  --mermaid-pie5: initial;
+  --mermaid-pie6: initial;
+  --mermaid-pie7: initial;
+  --mermaid-pie8: initial;
+  --mermaid-pie9: initial;
+  --mermaid-pie10: initial;
+  --mermaid-pie11: initial;
+  --mermaid-pie12: initial;
+  --mermaid-pieTitleTextSize: initial;
+  --mermaid-pieTitleTextColor: initial;
+  --mermaid-pieSectionTextSize: initial;
+  --mermaid-pieSectionTextColor: initial;
+  --mermaid-pieLegendTextSize: initial;
+  --mermaid-pieLegendTextColor: initial;
+  --mermaid-pieStrokeColor: initial;
+  --mermaid-pieStrokeWidth: initial;
+  --mermaid-pieOuterStrokeWidth: initial;
+  --mermaid-pieOuterStrokeColor: initial;
+  --mermaid-pieOpacity: initial;
+
+  /* State Colors */
+  --mermaid-labelColor: initial;
+  --mermaid-altBackground: initial;
+
+  /* Class Colors */
+  --mermaid-classText: initial;
+
+  /* User Journey Colors */
+  --mermaid-fillType0: initial;
+  --mermaid-fillType1: initial;
+  --mermaid-fillType2: initial;
+  --mermaid-fillType3: initial;
+  --mermaid-fillType4: initial;
+  --mermaid-fillType5: initial;
+  --mermaid-fillType6: initial;
+  --mermaid-fillType7: initial;
+}

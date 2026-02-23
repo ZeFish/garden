@@ -18,6 +18,7 @@
  */
 
 import Log from "@stnd/log";
+import { extractYouTubeId, extractVimeoId } from "../helpers.js";
 
 const log = Log({ scope: "Syntax" });
 
@@ -39,8 +40,8 @@ export const metadata = {
 export function detect(frontmatter, content) {
   if (!content || typeof content !== "string") return false;
 
-  // Check for any ::pattern at line start
-  return /^::[a-zA-Z]/m.test(content);
+  // Check for any ::pattern at line start (allowing optional indent or blockquote markers)
+  return /^[ \t>]*::[a-zA-Z]/m.test(content);
 }
 
 /**
@@ -87,8 +88,13 @@ function registerPattern(name, options, handler) {
 function processSmartParagraph(content, name, handler) {
   // Match ::name at line start, followed by newlines and paragraph content
   // The paragraph continues until a blank line (two newlines in a row)
+  // Regex explains:
+  // 1. ^[ \t>]* -> Start of line, optional spaces or blockquote markers
+  // 2. ::${name} -> The pattern name
+  // 3. [ \t]*\r?\n+ -> Optional spaces, then one or more newlines (handling \r)
+  // 4. ([^\n]+(?:\r?\n(?!\r?\n)[^\n]+)*) -> The paragraph: anything until a double newline
   const regex = new RegExp(
-    `^::${name}\\s*$\\n+([^\\n]+(?:\\n(?!\\n)[^\\n]+)*)`,
+    `^[ \t>]*::${name}[ \t]*\\r?\\n+([^\\n]+(?:\\r?\\n(?!\\r?\\n)[^\\n]+)*)`,
     "gm",
   );
 
@@ -117,7 +123,7 @@ function processSmartParagraph(content, name, handler) {
  * @returns {string} - Processed content
  */
 function processInline(content, name, handler) {
-  const regex = new RegExp(`^::${name}\\s+([^\\n]+)`, "gm");
+  const regex = new RegExp(`^[ \t>]*::${name}\\s+([^\\n]+)`, "gm");
 
   return content.replace(regex, (fullMatch, value) => {
     try {
@@ -145,7 +151,14 @@ function processInline(content, name, handler) {
  * @returns {string} - Processed content
  */
 function processBlock(content, name, handler) {
-  const regex = new RegExp(`^::${name}([^\\n]*)\\n([\\s\\S]*?)^::end`, "gm");
+  // Regex explains:
+  // 1. ^[ \t>]* -> Start of line, optional spaces/quotes
+  // 2. ::${name} -> Pattern start
+  // 3. ([^\n]*) -> Args on the same line
+  // 4. \r?\n -> Newline after header
+  // 5. ([\s\S]*?) -> Content (non-greedy)
+  // 6. ^[ \t>]*::end -> End marker at start of line
+  const regex = new RegExp(`^[ \t>]*::${name}([^\\n]*)\\r?\\n([\\s\\S]*?)^[ \t>]*::end[ \t>]*$`, "gm");
 
   return content.replace(regex, (fullMatch, args, innerContent) => {
     try {
@@ -229,7 +242,7 @@ export function transform(content, context = {}) {
  */
 export function findUnprocessedPatterns(content) {
   const patterns = [];
-  const regex = /^::([\w-]+)/gm;
+  const regex = /^[ \t>]*::([\w-]+)/gm;
   let match;
 
   while ((match = regex.exec(content)) !== null) {
@@ -428,6 +441,19 @@ ${match.content}
 </div>\n`;
 });
 
+// Toggle / Collapsible block
+registerPattern("toggle", { type: "block", priority: 40 }, (match) => {
+  const title = String(match.args || "Détails").trim();
+  return `<details class="toggle-block">
+<summary>${title}</summary>
+<div class="toggle-content">
+
+${match.content}
+
+</div>
+</details>\n`;
+});
+
 // Cards grid (auto-detect count from --- separators)
 registerPattern("cards", { type: "block", priority: 40 }, (match) => {
   const cards = splitContent(match.content);
@@ -574,6 +600,31 @@ registerPattern("button", { type: "block", priority: 40 }, (match) => {
   }
 
   return match.raw;
+});
+
+// Video embed
+registerPattern("video", { type: "inline", priority: 40 }, (match) => {
+  const url = String(match.value || "").trim();
+  if (!url) return "";
+
+  const ytId = extractYouTubeId(url);
+  if (ytId) {
+    return `<div class="video-container">
+  <iframe src="https://www.youtube-nocookie.com/embed/${ytId}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+</div>\n`;
+  }
+
+  const vimeoId = extractVimeoId(url);
+  if (vimeoId) {
+    return `<div class="video-container">
+  <iframe src="https://player.vimeo.com/video/${vimeoId}" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
+</div>\n`;
+  }
+
+  // Fallback to native video tag
+  return `<div class="video-container">
+  <video src="${url}" controls preload="metadata"></video>
+</div>\n`;
 });
 
 // Form

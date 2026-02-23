@@ -65,7 +65,7 @@ const siteUrl = Astro.site ? Astro.site.toString() : "";
     <slot name="brand">
       <a href={brandHref} class="stnd-header-brand">{brand}</a>
     </slot>
-    <div class="flex">
+    <div class="flex items-center gap-half">
       {
         menuEnabled && (
           <button
@@ -323,7 +323,9 @@ const siteUrl = Astro.site ? Astro.site.toString() : "";
     text-decoration: none;
     color: var(--color-muted);
   }
-  .stnd-header-menu a:hover,
+  .stnd-header-menu a:hover {
+    color: var(--color-accent);
+  }
   .stnd-header-menu a.is-active {
     color: var(--color-foreground);
   }

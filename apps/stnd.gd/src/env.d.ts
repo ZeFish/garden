@@ -145,7 +145,7 @@ declare namespace App {
     root: import("../modules/core/models/Root").default;
 
     // The Visitor - the person viewing (could be anonymous or authenticated)
-    visitor?: import("../modules/core/models/Visitor").default;
+    visitor?: import("../modules/core/models/User").default;
 
     // The Author - the owner of this content (if on a custom domain)
     author?: import("../modules/core/models/Author").default;

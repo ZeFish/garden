@@ -272,17 +272,17 @@
     oklch(from var(--color-foreground) l c h / 0.1)
   );
   --color-surface: color-mix(
-    in oklch,
+    in srgb,
     var(--color-foreground) 3%,
     var(--color-background)
   );
   --color-secondary: color-mix(
-    in oklch,
+    in srgb,
     var(--color-foreground) 3%,
     var(--color-background)
   );
   --color-background-hover: color-mix(
-    in oklch,
+    in srgb,
     var(--color-foreground) 5%,
     var(--color-background)
   );
@@ -341,19 +341,20 @@
 
   /* Surface elevation scale */
   --surface: var(--color-background);
+  --surface-lower: color-mix(in srgb, var(--color-foreground) 7%, transparent);
   --surface-lowest: color-mix(
-    in oklch,
+    in srgb,
     var(--color-foreground) 7%,
     var(--color-background)
   );
   --surface-low: color-mix(
-    in oklch,
+    in srgb,
     var(--color-foreground) 3%,
     var(--color-background)
   );
   --surface-high: color-mix(in srgb, white 3%, var(--color-background));
   --surface-highest: color-mix(in srgb, white 7%, var(--color-background));
-
+  --surface-higher: color-mix(in srgb, white 7%, transparent);
   /* ===================================================================
      STAGE 6: DESIGN TOKENS (Border Shorthands)
      =================================================================== */
@@ -401,7 +402,7 @@
     --color-muted: oklch(from var(--color-foreground) l c h / 0.65);
     --color-border: var(
       --color-dark-border,
-      oklch(
+      srgb(
         from black calc(l * 0.25) /* 25% of background lightness */
           calc(c * 0.5) /* reduce saturation by half */ calc(h - 15)
           /* slight cool shift (more realistic) */ / 0.1 /* 25% opacity */
@@ -418,19 +419,21 @@
 
     /* scemantic... test */
     --surface: var(--color-background);
+    --surface-lower: color-mix(in srgb, black 7%, transparent);
     --surface-lowest: color-mix(in srgb, black 7%, var(--color-background));
     --surface-low: color-mix(in srgb, black 3%, var(--color-background));
     --surface-mid: var(--surface);
     --surface-high: color-mix(
-      in oklch,
+      in srgb,
       var(--color-light) 6%,
       var(--color-background)
     );
     --surface-highest: color-mix(
-      in oklch,
+      in srgb,
       var(--color-light) 12%,
       var(--color-background)
     );
+    --surface-higher: color-mix(in srgb, var(--color-light) 6%, transparent);
   }
 }
 

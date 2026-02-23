@@ -1,12 +1,11 @@
 // ============================================================================
-// VISITOR DOMAIN MODEL
+// USER DOMAIN MODEL (stnd.gd)
 // ============================================================================
 
 import type Garden from "./Garden";
 import type Root from "./Root";
 import type { Note } from "./Note";
 import type { APIContext, AstroCookies } from "astro";
-import { atom } from "nanostores";
 import { getSession, signJWT } from "@stnd/server/auth";
 import { isDev, isProduction } from "@stnd/server/env";
 import { validateEmail } from "@stnd/utils";
@@ -88,33 +87,14 @@ export const ANONYMOUS_CONSTANTS = {
 } as const;
 
 // ============================================================================
-// AUTH STORE
+// AUTH STORE — Delegates to canonical @stnd/account store
 // ============================================================================
 
-export const visitorStore = atom<VisitorAuth | null>(null);
-
-export function setVisitor(visitorData: VisitorAuth): void {
-  log.info("🔄 Setting visitor store:", visitorData);
-  visitorStore.set(visitorData);
-  if (typeof window !== "undefined") {
-    (window as any).setVisitor = setVisitor;
-    window.dispatchEvent(new CustomEvent("visitor-login"));
-  }
-}
-
-export function clearVisitor(): void {
-  visitorStore.set(null);
-  if (typeof window !== "undefined") {
-    (window as any).clearVisitor = clearVisitor;
-    window.dispatchEvent(new CustomEvent("visitor-logout"));
-  }
-}
-
-// Ensure functions are available on window immediately upon module load if in browser
-if (typeof window !== "undefined") {
-  (window as any).setVisitor = setVisitor;
-  (window as any).clearVisitor = clearVisitor;
-}
+export {
+  userStore as visitorStore,
+  setUser as setVisitor,
+  clearUser as clearVisitor,
+} from "@stnd/account/models/User.js";
 
 export function getVisitorPreferences(): VisitorPreferences {
   if (typeof document === "undefined") {
@@ -201,12 +181,14 @@ export default class Visitor {
   // Hold reference to cookies for writing preferences
   private cookies?: AstroCookies;
   private db?: any;
+  private kv?: any;
   public raw: VisitorData;
 
-  constructor(raw: VisitorData, cookies?: AstroCookies, db?: any) {
+  constructor(raw: VisitorData, cookies?: AstroCookies, db?: any, kv?: any) {
     this.raw = raw;
     this.cookies = cookies;
     this.db = db;
+    this.kv = kv;
 
     if (!this.raw.preferences) {
       this.raw.preferences = { ...DEFAULT_PREFERENCES };
@@ -321,7 +303,7 @@ export default class Visitor {
           }
         }
 
-        return new Visitor(row, cookies, db);
+        return new Visitor(row, cookies, db, env.GARDEN_KV || env.KV);
       }
     }
 
@@ -335,6 +317,7 @@ export default class Visitor {
       },
       cookies,
       db,
+      env.GARDEN_KV || env.KV,
     );
 
     return anonVisitor;
@@ -535,10 +518,27 @@ export default class Visitor {
             .run();
         }
       } catch (error) {
-        log.error(
-          "Failed to sync preferences to DB (cookie still updated):",
-          error,
-        );
+        log.error("Failed to sync preferences to DB (cookie still updated):", error);
+      }
+    }
+
+    // 4. Write to KV (Sync for high-performance retrieval)
+    if (!this.raw.isAnonymous && this.kv) {
+      const key = `prefs:${this.raw.id}`;
+      try {
+        const currentRaw = await this.kv.get(key);
+        let current: Record<string, any> = {};
+        if (currentRaw) {
+          try {
+            current = JSON.parse(currentRaw) || {};
+          } catch {
+            current = {};
+          }
+        }
+        const next = { ...current, ...newPrefs };
+        await this.kv.put(key, JSON.stringify(next));
+      } catch (e) {
+        log.warn("Failed to sync preferences to KV:", e);
       }
     }
   }

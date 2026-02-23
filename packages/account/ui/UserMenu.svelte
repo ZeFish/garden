@@ -113,36 +113,27 @@
     .user-avatar-wrapper {
         position: relative;
         display: flex;
-        align-items: center;
     }
 
     .user-avatar-trigger {
         width: var(--space);
         height: var(--space);
-        border-radius: 50%;
-        position: relative;
-        top: var(--space-d8);
-        overflow: hidden;
-        background: var(--color-background);
         display: flex;
         align-items: center;
         justify-content: center;
         cursor: pointer;
         transition: all var(--transition);
-        box-shadow: var(--shadow-raised);
+
+        box-shadow: var(--shadow-lg), var(--shadow),var(--shadow-ring);
+        border-radius: var(--radius);
         padding: 0 !important;
         margin: 0;
     }
 
     .user-avatar-trigger:hover {
         transform: translateY(-1px);
-        box-shadow: var(--shadow);
-        border-color: var(--color-accent);
-    }
-
-    .user-avatar-trigger[aria-expanded="true"] {
-        border-color: var(--color-accent);
         box-shadow: var(--shadow-glow);
+        border-color: var(--color-accent);
     }
 
     .user-dropdown {

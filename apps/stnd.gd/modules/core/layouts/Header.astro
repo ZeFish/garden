@@ -7,8 +7,9 @@
  */
 import FrameworkHeader from "@stnd/layout/Header";
 import Logo from "../ui/logo.astro";
-import LogoIcon from "../ui/logo_icon.astro";
+import LogoIcon from "../ui/LogoIcon.astro";
 import LauncherHint from "@stnd/ui/LauncherHint.astro";
+import UserAvatar from "../ui/UserAvatar.svelte";
 
 interface Props {
   primaryTitle?: string;
@@ -116,8 +117,9 @@ const isProfile = primaryTitle === "";
   <LauncherHint slot="bottom-right" />
   <div slot="right" class="flex gap-trim" style="align-items: flex-end;">
     <slot name="actions" />
+    <UserAvatar client:load />
     <button
-      class="ghost icon"
+      class="ghost icon smaller p-0"
       aria-label="Open Command Palette"
       data-launcher-toggle
     >

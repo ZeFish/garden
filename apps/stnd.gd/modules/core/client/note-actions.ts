@@ -8,7 +8,7 @@
  */
 
 import { navigate } from "astro:transitions/client";
-import { visitorStore } from "@modules/core/models/Visitor";
+import { visitorStore } from "@modules/core/models/User";
 import {
   getCurrentSlug,
   getCurrentWriterPath,

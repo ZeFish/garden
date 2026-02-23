@@ -127,6 +127,10 @@ export default function standard(options = {}) {
           "@stnd/modules/image-zoom",
           "@stnd/modules/scroll-wrappers",
 
+          // Content enhancements
+          "@stnd/modules/mermaid",
+          "@stnd/modules/math",
+
           // SEO & web standards
           "@stnd/modules/robots",
           "@stnd/modules/headers",
@@ -194,8 +198,8 @@ export default function standard(options = {}) {
           if (!hasActionsFile) {
             log.warn(
               `Modules define actions but 'src/actions/index.ts' is missing.\n` +
-              `      Actions will trigger 404 errors without this bridge file.\n` +
-              `      See fix: https://stnd.build/actions-404`,
+                `      Actions will trigger 404 errors without this bridge file.\n` +
+                `      See fix: https://stnd.build/actions-404`,
             );
           }
         }
@@ -310,7 +314,8 @@ export default function standard(options = {}) {
             // All other virtual modules are imported from the frontmatter
             // (SSR/Vite context) where \0 works fine.
             if (id === "virtual:stnd/scripts") return "virtual-stnd/scripts";
-            if (id === "virtual:stnd/client-init") return "virtual-stnd/client-init";
+            if (id === "virtual:stnd/client-init")
+              return "virtual-stnd/client-init";
             if (id === "virtual:stnd/store") return "virtual-stnd/store";
             return "\0" + id.replace("virtual:", "virtual-");
           },
@@ -380,7 +385,7 @@ export default function standard(options = {}) {
 
         // 6. Asset Injection (Virtual Style Module + Individual Scripts)
         // Collect external CDN script URLs into finalConfig so the virtual
-        // config module exposes them.  Base.astro renders them as <script>
+        // config module exposes them. Base.astro renders them as <script> / <link>
         // tags directly in <head>, which is the only reliable path in
         // Astro 6 beta + Cloudflare adapter dev mode (where the injectScript
         // API's pipeline is bypassed entirely by the NonRunnablePipeline).
@@ -389,8 +394,24 @@ export default function standard(options = {}) {
             (modules.scripts || []).filter((s) => /^https?:\/\//.test(s)),
           ),
         ];
+        const externalStyles = [
+          ...new Set(
+            (modules.styles || []).filter((s) => /^https?:\/\//.test(s)),
+          ),
+        ];
+        // Keep only local styles for static imports — external styles will be rendered via <link> tags in head.
+        const localStyles = (modules.styles || []).filter(
+          (s) => !/^https?:\/\//.test(s),
+        );
+        modules.styles = localStyles;
+
         if (externalScripts.length > 0) {
           finalConfig._externalScripts = externalScripts;
+        }
+        if (externalStyles.length > 0) {
+          finalConfig._externalStyles = externalStyles;
+        }
+        if (externalScripts.length > 0 || externalStyles.length > 0) {
           globalThis.__STANDARD_CONFIG__ = finalConfig;
         }
 

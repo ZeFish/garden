@@ -16,49 +16,7 @@ const log = Log({ scope: "Notion" });
 
 // --- Notion block → extended markdown helpers ---
 
-/**
- * Extract a YouTube video ID from common URL formats.
- * Returns `null` when the URL is not a recognised YouTube link.
- */
-function extractYouTubeId(url: string): string | null {
-  try {
-    const u = new URL(url);
-    // https://www.youtube.com/watch?v=ID
-    if (
-      (u.hostname === "www.youtube.com" || u.hostname === "youtube.com") &&
-      u.searchParams.has("v")
-    )
-      return u.searchParams.get("v");
-    // https://youtu.be/ID
-    if (u.hostname === "youtu.be")
-      return u.pathname.slice(1).split("/")[0] || null;
-    // https://www.youtube.com/embed/ID
-    if (
-      (u.hostname === "www.youtube.com" || u.hostname === "youtube.com") &&
-      u.pathname.startsWith("/embed/")
-    )
-      return u.pathname.split("/")[2] || null;
-  } catch {}
-  return null;
-}
 
-/**
- * Extract a Vimeo video ID from common URL formats.
- */
-function extractVimeoId(url: string): string | null {
-  try {
-    const u = new URL(url);
-    if (u.hostname === "vimeo.com" || u.hostname === "www.vimeo.com") {
-      const segments = u.pathname.split("/").filter(Boolean);
-      // vimeo.com/12345 or vimeo.com/channels/xxx/12345
-      const last = segments[segments.length - 1];
-      if (last && /^\d+$/.test(last)) return last;
-    }
-    if (u.hostname === "player.vimeo.com" && u.pathname.startsWith("/video/"))
-      return u.pathname.split("/")[2] || null;
-  } catch {}
-  return null;
-}
 
 /**
  * Use the n2m instance to convert the children of a given block into a
@@ -70,7 +28,7 @@ async function renderChildrenMd(
 ): Promise<string> {
   const childBlocks = await n2m.pageToMarkdown(blockId);
   const childStr = n2m.toMarkdownString(childBlocks);
-  return (childStr.parent || "").trimEnd();
+  return (childStr.parent || "").trim();
 }
 
 // --- Helpers ---
@@ -226,11 +184,11 @@ async function downloadImage(
     });
 
     req.on("error", (err) => {
-      fs.unlink(destPath, () => {});
+      fs.unlink(destPath, () => { });
       reject(err);
     });
     file.on("error", (err) => {
-      fs.unlink(destPath, () => {});
+      fs.unlink(destPath, () => { });
       reject(err);
     });
   });
@@ -818,51 +776,46 @@ export function notionLoader(options: NotionLoaderOptions): Loader {
       // Column blocks are fully handled inside column_list above
       n2m.setCustomTransformer("column", async () => "");
 
-      // ─── Toggle → HTML details element (collapsible block) ──────
-      // Renders Notion toggles as native HTML <details> elements.
-      // This provides proper browser-native collapsible behavior.
-      n2m.setCustomTransformer("toggle", async (block: any) => {
-        const title = normalizeRichText(block.toggle.rich_text);
+      // ─── Toggle → Collapsible block (uses ::toggle syntax) ──────
+      const toggleTransformer = async (block: any) => {
+        const type = block.type;
+        const toggleObj = block[type];
+
+        // Handle Heading Toggles differently
+        const isHeading = type.startsWith("heading_");
+        const isToggleable = toggleObj.is_toggleable;
+
+        // If it's a heading but NOT toggleable, we should return false to use default n2m behavior
+        if (isHeading && !isToggleable) return false;
+
+        const title = normalizeRichText(toggleObj.rich_text) || "Détails";
         let childContent = "";
 
         if (block.has_children) {
           childContent = await renderChildrenMd(n2m, block.id);
         }
 
-        // Use HTML details element - Press will preserve this through markdown parsing
-        // because it's valid HTML and markdown-it is configured with html: true
-        const detailsHtml = `<details class="toggle-block">
-<summary>${title}</summary>
+        // Use a distinctive marker for heading toggles if we want different styling later
+        const toggleType = isHeading ? `toggle ${title}` : `toggle ${title}`;
 
-${childContent}
+        return `\n::${toggleType}\n${childContent}\n::end\n`;
+      };
 
-</details>`;
+      n2m.setCustomTransformer("toggle", toggleTransformer);
+      n2m.setCustomTransformer("heading_1", toggleTransformer);
+      n2m.setCustomTransformer("heading_2", toggleTransformer);
+      n2m.setCustomTransformer("heading_3", toggleTransformer);
 
-        log.debug(
-          `Toggle block rendered: title="${title}", hasChildren=${block.has_children}, contentLength=${childContent.length}`,
-        );
-        return detailsHtml;
-      });
-
-      // ─── Video → responsive iframe (YouTube/Vimeo) or <video> ─
+      // ─── Video → use ::video syntax ───────────────────────────
       n2m.setCustomTransformer("video", async (block: any) => {
         const v = block.video;
         const url = v.type === "external" ? v.external?.url : v.file?.url;
         if (!url) return "";
         const caption = normalizeRichText(v.caption || []);
 
-        const ytId = extractYouTubeId(url);
-        if (ytId) {
-          return `<div class="video-container"><iframe src="https://www.youtube-nocookie.com/embed/${ytId}" title="${caption || "YouTube video"}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe></div>${caption ? `\n\n*${caption}*` : ""}`;
-        }
-
-        const vimeoId = extractVimeoId(url);
-        if (vimeoId) {
-          return `<div class="video-container"><iframe src="https://player.vimeo.com/video/${vimeoId}?dnt=1" title="${caption || "Vimeo video"}" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>${caption ? `\n\n*${caption}*` : ""}`;
-        }
-
-        // Generic / self-hosted video
-        return `<video controls preload="metadata" src="${url}">${caption || ""}</video>${caption ? `\n\n*${caption}*` : ""}`;
+        // Use the Standard ::video syntax.
+        // The Press parser will handle ID extraction and responsive wrapping.
+        return `\n::video ${url}\n${caption ? `\n\n*${caption}*` : ""}`;
       });
 
       // ─── Bookmark → styled link card ──────────────────────────
@@ -874,28 +827,19 @@ ${childContent}
         let hostname = "";
         try {
           hostname = new URL(url).hostname;
-        } catch {}
+        } catch { }
         return `<a class="bookmark" href="${url}" target="_blank" rel="noopener noreferrer"><span class="bookmark-title">${label}</span><span class="bookmark-url">${hostname}</span></a>`;
       });
 
-      // ─── Embed → iframe ───────────────────────────────────────
+      // ─── Embed → use ::video if applicable, otherwise iframe ──
       n2m.setCustomTransformer("embed", async (block: any) => {
         const url = block.embed?.url || "";
         if (!url) return "";
         const caption = normalizeRichText(block.embed?.caption || []);
 
-        // Check if it's a video embed (YouTube/Vimeo via embed block)
-        const ytId = extractYouTubeId(url);
-        if (ytId) {
-          return `<div class="video-container"><iframe src="https://www.youtube-nocookie.com/embed/${ytId}" title="${caption || "YouTube video"}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe></div>${caption ? `\n\n*${caption}*` : ""}`;
-        }
-        const vimeoId = extractVimeoId(url);
-        if (vimeoId) {
-          return `<div class="video-container"><iframe src="https://player.vimeo.com/video/${vimeoId}?dnt=1" title="${caption || "Vimeo video"}" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>${caption ? `\n\n*${caption}*` : ""}`;
-        }
-
-        // Generic embed
-        return `<iframe src="${url}" title="${caption || "Embedded content"}" frameborder="0" loading="lazy" class="notion-embed"></iframe>${caption ? `\n\n*${caption}*` : ""}`;
+        // Use standard ::video syntax.
+        // It's agnostic to whether it came from a 'video' block or an 'embed' block.
+        return `\n::video ${url}\n${caption ? `\n\n*${caption}*` : ""}`;
       });
 
       // ─── File / PDF → download link with icon ─────────────────

@@ -302,10 +302,49 @@ export function deriveSlug(filepath, frontmatter = {}) {
 }
 
 // ─── Heading Index ───────────────────────────────────────────────
-
-/**
- * Check if content should display a table of contents.
- */
 export function shouldShowIndex(headings) {
   return headings && headings.length > 3;
+}
+// ─── Video Helpers ───────────────────────────────────────────────
+
+/**
+ * Extract a YouTube video ID from common URL formats.
+ * Returns `null` when the URL is not a recognised YouTube link.
+ */
+export function extractYouTubeId(url) {
+  if (!url) return null;
+  try {
+    const u = new URL(url);
+    if (
+      (u.hostname === "www.youtube.com" || u.hostname === "youtube.com") &&
+      u.searchParams.has("v")
+    )
+      return u.searchParams.get("v");
+    if (u.hostname === "youtu.be")
+      return u.pathname.slice(1).split("/")[0] || null;
+    if (
+      (u.hostname === "www.youtube.com" || u.hostname === "youtube.com") &&
+      u.pathname.startsWith("/embed/")
+    )
+      return u.pathname.split("/")[2] || null;
+  } catch {}
+  return null;
+}
+
+/**
+ * Extract a Vimeo video ID from common URL formats.
+ */
+export function extractVimeoId(url) {
+  if (!url) return null;
+  try {
+    const u = new URL(url);
+    if (u.hostname === "vimeo.com" || u.hostname === "www.vimeo.com") {
+      const segments = u.pathname.split("/").filter(Boolean);
+      const last = segments[segments.length - 1];
+      if (last && /^\d+$/.test(last)) return last;
+    }
+    if (u.hostname === "player.vimeo.com" && u.pathname.startsWith("/video/"))
+      return u.pathname.split("/")[2] || null;
+  } catch {}
+  return null;
 }

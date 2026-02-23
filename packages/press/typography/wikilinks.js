@@ -65,7 +65,7 @@ export function markdownPlugin(md) {
           }
 
           // Resolve target
-          const targetSlug = slugify(m.target);
+          const targetSlug = m.target.split("/").map(s => slugify(s)).filter(Boolean).join("/");
           const resolvedPath = validLinks.get(targetSlug);
 
           if (resolvedPath) {

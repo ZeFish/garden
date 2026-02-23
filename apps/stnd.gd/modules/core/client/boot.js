@@ -13,11 +13,7 @@
  */
 
 import { navigate } from "astro:transitions/client";
-import {
-  visitorStore,
-  setVisitor,
-  clearVisitor,
-} from "@modules/core/models/Visitor.js";
+import { userStore, setUser, clearUser } from "@stnd/account/models/User.js";
 import { launcherToggle, setContexts } from "@stnd/launcher/launcher";
 
 import { initKeyboard, registerShortcut } from "@stnd/client/keyboard";
@@ -162,13 +158,13 @@ async function boot() {
 function hydrateAuthFromServer() {
   const initialVisitor = window.__INITIAL_VISITOR__;
   if (initialVisitor) {
-    setVisitor(initialVisitor);
+    setUser(initialVisitor);
     log.info(
       "⚡️ Session hydrated:",
       initialVisitor.email || initialVisitor.username || initialVisitor.id,
     );
   } else {
-    clearVisitor();
+    clearUser();
   }
 }
 

@@ -4,7 +4,7 @@
  */
 import { defineAction } from "astro:actions";
 import { z } from "zod";
-import { ANONYMOUS_CONSTANTS } from "@modules/core/models/Visitor";
+import { ANONYMOUS_CONSTANTS } from "@modules/core/models/User";
 
 export const actions = {
   uploadImage: defineAction({

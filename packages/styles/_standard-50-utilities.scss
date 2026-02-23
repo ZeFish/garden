@@ -41,7 +41,7 @@
     "10": var(--space-10),
     "11": var(--space-11),
     "12": var(--space-12),
-    /* Legacy / Precision Aliases */ "half": var(--space-d2),
+    "half": var(--space-d2),
     "trim": var(--size-2xs),
     "leading": var(--size-xs),
   );
@@ -64,25 +64,25 @@
 /*  SPACING — Margins                                           */
 /* ============================================================ */
 
+@include generate-scale(m, margin);
+@include generate-scale(my, margin-block);
+@include generate-scale(mx, margin-inline);
 @include generate-scale(mt, margin-top);
 @include generate-scale(mr, margin-right);
 @include generate-scale(mb, margin-bottom);
 @include generate-scale(ml, margin-left);
-@include generate-scale(my, margin-block);
-@include generate-scale(mx, margin-inline);
-@include generate-scale(m, margin);
 
 /* ============================================================ */
 /*  SPACING — Paddings                                          */
 /* ============================================================ */
 
+@include generate-scale(p, padding);
+@include generate-scale(py, padding-block);
+@include generate-scale(px, padding-inline);
 @include generate-scale(pt, padding-top);
 @include generate-scale(pr, padding-right);
 @include generate-scale(pb, padding-bottom);
 @include generate-scale(pl, padding-left);
-@include generate-scale(py, padding-block);
-@include generate-scale(px, padding-inline);
-@include generate-scale(p, padding);
 
 /* ============================================================ */
 /*  SPACING — Gaps                                              */
@@ -285,7 +285,6 @@
 .flex-row,
 .flex-col {
   display: flex !important;
-  align-items: baseline;
   gap: var(--space);
 
   &:not(.rhythm) * {
@@ -791,6 +790,9 @@
 .shadow-inset-ring {
   box-shadow: var(--shadow-inset), var(--shadow-ring) !important;
 }
+.no-shadow {
+  box-shadow: none !important;
+}
 
 /* ============================================================ */
 /*  BORDERS                                                     */
@@ -828,10 +830,6 @@
 /*  BORDER RADIUS                                               */
 /* ============================================================ */
 
-.rounded-none {
-  border-radius: 0 !important;
-}
-
 .rounded-sm {
   border-radius: calc(var(--radius) / 2) !important;
 }
@@ -855,6 +853,9 @@
 .rounded-50,
 .rounded-50 img {
   border-radius: 50%;
+}
+.no-rounded {
+  border-radius: 0 !important;
 }
 
 /* ============================================================ */

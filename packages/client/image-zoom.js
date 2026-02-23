@@ -32,7 +32,7 @@ export class ImageZoom {
   /** @param {{ selector?: string, enableKeyboardNav?: boolean }} [options] */
   constructor(options = {}) {
     this.options = {
-      selector: "img:not([data-no-zoom])",
+      selector: ".prose img:not([data-no-zoom])",
       enableKeyboardNav: true,
       ...options,
     };

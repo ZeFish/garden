@@ -130,14 +130,17 @@
     justify-content: center;
     background: var(--color-background);
     flex-shrink: 0;
-    box-shadow: var(--shadow), var(--shadow-ring);
   }
 
   img {
     width: 100%;
     height: 100%;
     object-fit: cover;
+    filter: saturate(0.9);
     display: block;
+  }
+  img:hover {
+    filter: saturate(1);
   }
 
   .avatar-art {

@@ -8,7 +8,7 @@ import Log from "@stnd/log";
 
 import type { Note } from "./Note";
 import Author from "./Author";
-import Visitor, { ANONYMOUS_CONSTANTS } from "./Visitor";
+import Visitor, { ANONYMOUS_CONSTANTS } from "./User";
 
 const log = Log({ scope: "garden-actions" });
 
@@ -190,26 +190,74 @@ export const actions = {
     getPreferences: defineAction({
         accept: "json",
         handler: async (_, context) => {
-            return { success: true, data: context.locals.root?.visitor?.raw?.preferences || {} };
+            const { root } = context.locals;
+            const env = root?.env || {};
+            const kv = env.GARDEN_KV || env.KV;
+
+            if (!kv) {
+                log.warn("GARDEN_KV not available in getPreferences, falling back to Visitor");
+                return { preferences: root?.visitor?.raw?.preferences || {} };
+            }
+
+            const visitor = root?.visitor;
+            if (!visitor || visitor.raw.isAnonymous) {
+                // Anonymous: preferences are device-only (localStorage/cookies), nothing in KV.
+                return { preferences: visitor?.raw?.preferences || {} };
+            }
+
+            const key = `prefs:${visitor.raw.id}`;
+            try {
+                const stored = await kv.get(key);
+                if (!stored) return { preferences: visitor.raw.preferences || {} };
+                const parsed = JSON.parse(stored);
+                return { preferences: parsed || {} };
+            } catch (e) {
+                log.warn("Failed to read preferences from KV", e);
+                return { preferences: visitor.raw.preferences || {} };
+            }
         },
     }),
 
-    updatePreferences: defineAction({
+    setPreferences: defineAction({
         accept: "json",
         input: z.object({
-            theme: z.string().max(100).optional(),
-            colorMode: z.enum(["light", "dark", "auto"]).optional(),
-            uiLanguage: z.enum(["en", "fr", "de", "it", "es"]).optional(),
+            patch: z.record(z.any()),
         }),
-        handler: async (input, context) => {
-            const visitor = context.locals.root?.visitor;
+        handler: async ({ patch }, context) => {
+            const { root } = context.locals;
+            const env = root?.env || {};
+            const kv = env.GARDEN_KV || env.KV;
+
+            const visitor = root?.visitor;
             if (!visitor) throw new Error("Service unavailable");
-            const updates = {};
-            if (input.theme !== undefined) updates.theme = sanitizeInput(input.theme);
-            if (input.colorMode !== undefined) updates.colorMode = input.colorMode;
-            if (input.uiLanguage !== undefined) updates.uiLanguage = input.uiLanguage;
-            await visitor.updatePreferences(updates);
-            return { success: true, data: updates };
+
+            // 1. Update Visitor (D1 + Cookies fallback)
+            await visitor.updatePreferences(patch);
+
+            // 2. Sync to KV (if available and not anonymous)
+            if (kv && !visitor.raw.isAnonymous) {
+                const key = `prefs:${visitor.raw.id}`;
+                try {
+                    const currentRaw = await kv.get(key);
+                    let current: Record<string, any> = {};
+                    if (currentRaw) {
+                        try {
+                            current = JSON.parse(currentRaw) || {};
+                        } catch {
+                            current = {};
+                        }
+                    }
+
+                    const next = { ...current, ...patch };
+                    await kv.put(key, JSON.stringify(next));
+                } catch (e) {
+                    log.warn("Failed to write preferences to KV", e);
+                    // We don't fail the whole action if KV sync fails, 
+                    // since updatePreferences (D1/Cookies) already succeeded.
+                }
+            }
+
+            return { success: true };
         },
     }),
 };

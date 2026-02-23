@@ -28,7 +28,7 @@ export default {
     "@stnd/modules/themes",
   ],
   store: {
-    user: "./models/Visitor.js#visitorStore",
+    user: "@stnd/account/models/User.js#userStore",
   },
 
   scripts: ["./client/boot.js"],
@@ -58,4 +58,27 @@ export default {
     { path: "/favicon.ico", entrypoint: "routes/favicon.ico.js" },
     { path: "/[...slug]", entrypoint: "routes/[...slug].astro" },
   ],
+  config: {
+    title: "Standard :: Garden",
+    description: "Prose for thoughts.",
+    account: {
+      baseURL: {
+        dev: "http://localhost:8089",
+        preview: "https://preview.standard.garden",
+        production: "https://standard.garden",
+      },
+      trustedOrigins: {
+        dev: [
+          "http://localhost:8089",
+        ],
+        preview: [
+          "https://preview.standard.garden"
+        ],
+        production: [
+          "https://standard.garden",
+        ],
+      },
+    },
+
+  },
 };

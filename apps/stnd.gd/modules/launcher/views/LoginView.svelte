@@ -1,5 +1,5 @@
 <script>
-  import { visitorStore } from "@modules/core/models/Visitor";
+  import { visitorStore } from "@modules/core/models/User";
   import { signIn } from "@stnd/account/client";
 
   // Props

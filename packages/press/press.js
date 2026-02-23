@@ -25,7 +25,6 @@ import Prism from "prismjs";
 import { parse as parseYAML } from "yaml";
 import { parseHTML } from "linkedom";
 import Log from "@stnd/log";
-import { builtinFeatures } from "./features/index.js";
 
 // Re-export lightweight helpers for convenience.
 // For bundle-conscious consumers, import from "@stnd/press/helpers" directly.
@@ -48,6 +47,7 @@ import {
   getReadingTime,
   applyFrontmatterEnrichment,
   deriveSlug,
+  shouldShowIndex,
 } from "./helpers.js";
 
 const log = Log({ scope: "Press" });
@@ -56,6 +56,7 @@ const log = Log({ scope: "Press" });
 // Default languages. Consumers can import additional prismjs/components
 // before creating a Press instance to add more languages.
 
+/*
 import "prismjs/components/prism-bash.js";
 import "prismjs/components/prism-yaml.js";
 import "prismjs/components/prism-json.js";
@@ -63,6 +64,7 @@ import "prismjs/components/prism-markdown.js";
 import "prismjs/components/prism-javascript.js";
 import "prismjs/components/prism-typescript.js";
 import "prismjs/components/prism-css.js";
+*/
 
 // ─── Typography (lazy-initialized) ──────────────────────────────
 
@@ -251,10 +253,10 @@ const DEFAULT_OPTIONS = {
   sanitize: false, // Opt-in. Astro/frameworks handle this. Enable for user-generated content.
   renderHtmlAsRaw: false,
   checkSyntax: true,
-  builtinFeatures: true, // Auto-load built-in features (mermaid, katex). Set false to disable.
   plugins: null, // Additional press plugins (from index.module.js). Pass explicitly.
   frontmatter: null, // Pre-parsed frontmatter. Skips re-parsing from content.
   filepath: null, // Source file path. Enables lazy slug derivation via press.slug.
+  validLinks: null, // Map of slug -> url for resolving wikilinks
 };
 
 function escapeHtml(str) {
@@ -291,6 +293,7 @@ function createParser(options = {}) {
     },
   })
     .use(markdown_it_obsidian_callouts)
+    .disable("code")
     .use(markdownItFootnote)
     .use(markdownItAnchor, {
       slugify: (s) =>
@@ -506,14 +509,9 @@ export class Press {
       checkSyntax: false, // Defer until after plugins
     });
 
-    // ── STAGE 2: Feature & module press plugins ────────────
-    // Built-in features (mermaid, katex) are prepended automatically.
+    // ── STAGE 2: Module press plugins ────────────
     // External plugins from index.module.js can still be passed via options.
-    const builtins =
-      this.options.builtinFeatures !== false ? builtinFeatures : [];
-    const allPlugins = [...builtins, ...(plugins || [])].filter(
-      (p) => !!p.press,
-    );
+    const allPlugins = (plugins || []).filter((p) => !!p.press);
 
     for (const plugin of allPlugins) {
       const press = plugin.press;
@@ -557,21 +555,24 @@ export class Press {
       }
     }
 
-    // ── STAGE 2.9: Protect math blocks from breaks:true ─────
-    // When breaks:true, markdown-it converts newlines to <br>, splitting
-    // $$...$$ blocks across text nodes so KaTeX auto-render can't match
-    // the delimiters. Collapse multi-line display math onto one line.
-    processed = processed.replace(
-      /\$\$([\s\S]*?)\$\$/g,
-      (_, expr) => `$$${expr.replace(/\n/g, " ").trim()}$$`
-    );
-
     // ── STAGE 3: Markdown rendering ─────────────────────────
     const parser = getCachedParser(this.options);
     let html = parser.render(processed, {
       locale,
       frontmatter: fm,
+      validLinks: this.options.validLinks,
     });
+
+    // ── STAGE 3.1: Math block cleanup ───────────────────────
+    // If breaks: true is enabled, the markdown parser injects <br> tags
+    // inside $$ blocks, which breaks KaTeX auto-render. We surgically
+    // remove them from the generated HTML.
+    html = html.replace(
+      /<p>\s*\$\$([\s\S]*?)\$\$\s*<\/p>/g,
+      (match, content) => {
+        return `<p>$$${content.replace(/<br\s*\/?>/gi, " ")}$$</p>`;
+      },
+    );
 
     // ── STAGE 4: Typography post-processing ─────────────────
     const rules = typoRules(locale);
@@ -653,7 +654,7 @@ export class Press {
       if (typeof raw !== "string") {
         throw new Error(
           `Press.fromGlob: could not extract content from "${filepath}". ` +
-          `Use { query: "?raw", import: "default", eager: true } in your glob.`,
+            `Use { query: "?raw", import: "default", eager: true } in your glob.`,
         );
       }
 

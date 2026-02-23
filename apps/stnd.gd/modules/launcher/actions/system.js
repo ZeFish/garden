@@ -5,7 +5,7 @@
 
 import { navigate } from "astro:transitions/client";
 import Author from "@modules/core/models/Author";
-import { visitorStore } from "@modules/core/models/Visitor";
+import { visitorStore } from "@modules/core/models/User";
 import Log from "@stnd/log";
 const log = Log({ scope: "LauncherSystem" });
 

@@ -1,7 +1,7 @@
 import type { APIContext } from "astro";
 import { StandardRoot } from "@stnd/server";
 import Garden from "./Garden";
-import Visitor from "./Visitor";
+import Visitor from "./User";
 import Author from "./Author";
 import Log from "@stnd/log";
 

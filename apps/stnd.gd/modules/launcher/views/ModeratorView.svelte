@@ -1,6 +1,6 @@
 <script>
   import Icon from "@stnd/ui/Icon.svelte";
-  import { visitorStore } from "@modules/core/models/Visitor";
+  import { visitorStore } from "@modules/core/models/User";
 
   let { close, back } = $props();
   let user = $state(visitorStore.get());

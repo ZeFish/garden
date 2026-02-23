@@ -26,7 +26,7 @@
 
 import type Root from "./Root";
 import type Author from "./Author";
-import type Visitor from "./Visitor";
+import type Visitor from "./User";
 import AuthorModel from "./Author";
 import type { Note } from "./Note";
 import type { APIContext } from "astro";

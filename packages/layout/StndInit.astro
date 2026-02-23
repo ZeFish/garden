@@ -5,10 +5,15 @@ import Hook from "@stnd/core/Hook";
 
 <head>
   {
-    /* External CDN scripts declared by modules (e.g. canvas-confetti).
+    /* External CDN assets declared by modules (styles & scripts).
        Rendered directly in <head> because Astro 6 beta's injectScript
        pipeline is bypassed by the NonRunnablePipeline used with the
        Cloudflare adapter in dev mode. This is the only reliable path. */
+  }
+  {
+    (config._externalStyles || []).map((href: string) => (
+      <link rel="stylesheet" href={href} />
+    ))
   }
   {
     (config._externalScripts || []).map((src: string) => (
@@ -28,6 +33,7 @@ import Hook from "@stnd/core/Hook";
 <!-- MODULE SCRIPTS (bypasses broken injectScript pipeline) -->
 <script>
   import "virtual:stnd/scripts";
+  import "virtual:stnd/client-init";
 </script>
 
 <!-- Global inline client script: boot behavior -->

@@ -2,7 +2,7 @@
   import { onMount } from "svelte";
   import { modules as folios } from "virtual:stnd/modules-metadata";
   import { isModuleAllowed } from "@modules/core/models/plugin-utils";
-  import { visitorStore } from "@modules/core/models/Visitor";
+  import { visitorStore } from "@modules/core/models/User";
   import Icon from "@stnd/ui/Icon.svelte";
 
   /**

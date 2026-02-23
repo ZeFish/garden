@@ -1,7 +1,7 @@
 <script>
   import Icon from "@stnd/ui/Icon.svelte";
   import UserMenu from "@stnd/account/ui/UserMenu.svelte";
-  import { visitorStore } from "@modules/core/models/Visitor";
+  import { visitorStore } from "@modules/core/models/User";
   import { actions } from "astro:actions";
   import { openLauncher } from "@stnd/launcher/launcher";
   import Author from "@modules/core/models/Author";

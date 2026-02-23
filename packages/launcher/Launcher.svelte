@@ -490,7 +490,7 @@
             </button>
           {/if}
           <button
-            class="std-launcher-close-btn smaller ghost icon mt-0 mr-half text-subtle"
+            class="std-launcher-close-btn smaller ghost icon mt-0  text-subtle"
             style="padding:var(--trim) !important;"
             onclick={launcherClose}
             aria-label="Close launcher"
@@ -505,12 +505,8 @@
       <div
         bind:this={itemsContainer}
         class="std-launcher-body rhythm {coreWindowSize.height}"
-        style="height: {contentHeight}px"
+
       >
-        <div
-          class="std-launcher-content-wrapper"
-          bind:clientHeight={contentHeight}
-        >
           {#if ActiveViewComponent}
             <div
               class="std-launcher-view"
@@ -533,8 +529,8 @@
             <div class="std-launcher-empty">Searching signals...</div>
           {:else if matches.length > 0}
             <div
-              class="no-rhythm flex-col gap-0"
-              style="margin:calc(var(--space)*-0.5);"
+              class="no-rhythm flex-col gap-0 p-0 my-half mx-trim"
+
             >
               {#each matches as item, i (item.id || item.trigger || i)}
                 <button
@@ -577,16 +573,15 @@
             </div>
           {:else if pState.query}
             <div class="std-launcher-empty">
-              No signals found in the garden.
+              Nothing came up.
             </div>
           {/if}
-        </div>
       </div>
 
       <!-- Footer -->
       <footer class="std-launcher-footer">
         <div>
-          {#if currentUser && currentUser.isAuthenticated}
+          {#if currentUser && (currentUser.isAuthenticated || (currentUser.id && currentUser.id !== "anonymous-system-user"))}
             <div class="std-launcher-user flex items-center gap-xs">
               <Avatar
                 src={currentUser.image}
@@ -701,7 +696,7 @@
 
   .std-launcher-back-btn {
     position: absolute;
-    right: 2.5rem;
+    right: calc(var(--space) * 1.25);
     top: 50%;
     transform: translateY(-50%);
     background: transparent;
@@ -806,13 +801,13 @@
 
   /* Body */
   .std-launcher-body {
-    max-height: calc(var(--space) * 4);
     overflow-y: auto;
     transition: all var(--transition-fast);
+
   }
 
-  .std-launcher-content-wrapper {
-    padding: var(--space);
+  .std-launcher-view > :first-child {
+      padding:var(--space);
   }
 
   .std-launcher-body.standard {
@@ -828,9 +823,9 @@
     display: flex;
     min-height: var(--space);
     align-items: center;
-    gap: var(--trim);
+    gap: var(--leading);
     width: 100%;
-    padding: 0;
+    padding: var(--trim) var(--leading) !important;
     background: transparent;
     margin: 0;
     border: none;
@@ -863,7 +858,7 @@
     background: var(--surface-highest);
     box-shadow: var(--shadow);
     .std-launcher-item-icon {
-      color: var(--color-foreground);
+      color: var(--color-accent);
     }
     .std-launcher-item-title,
     .std-launcher-item-desc {

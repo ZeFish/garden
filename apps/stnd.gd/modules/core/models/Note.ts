@@ -558,8 +558,8 @@ export class Note extends StandardModel<NoteData, Root> {
       this.raw.author = {
         id: ownerId || "1",
         username: username || (isAnonymous ? "anonymous" : `user-${ownerId}`),
-        created_at: this.raw.created_at || new Date().toISOString(),
-        updated_at: this.raw.updated_at || new Date().toISOString(),
+        createdAt: this.raw.created_at || new Date().toISOString(),
+        updatedAt: this.raw.updated_at || new Date().toISOString(),
       };
     }
 
@@ -609,6 +609,7 @@ export class Note extends StandardModel<NoteData, Root> {
       locale: options.locale || "en",
       sanitize: true, // User-generated content — must sanitize
       plugins: modules,
+      validLinks,
     });
 
     // Render HTML (Action)
@@ -1110,10 +1111,11 @@ export class Note extends StandardModel<NoteData, Root> {
     try {
       const placeholders = uniqueSlugs.map(() => "?").join(",");
       const query = `
-        SELECT nano_id, slug, owner_id
-        FROM notes
-        WHERE slug IN (${placeholders})
-        AND (owner_id = ? OR visibility = 'public')
+        SELECT n.nano_id, n.slug, n.owner_id, u.username
+        FROM notes n
+        LEFT JOIN "user" u ON n.owner_id = u.id
+        WHERE n.slug IN (${placeholders})
+        AND (n.owner_id = ? OR n.visibility = 'public')
       `;
 
       const { results } = await db
@@ -1124,7 +1126,15 @@ export class Note extends StandardModel<NoteData, Root> {
       if (results && results.length > 0) {
         for (const row of results) {
           const r = row as any;
-          validLinks.set(r.slug, `/${r.nano_id}`);
+          const isAnonymous = !r.owner_id || r.owner_id === Author.ANONYMOUS_ID;
+
+          if (isAnonymous) {
+            validLinks.set(r.slug, `/a/${r.nano_id}`);
+          } else {
+            const username = r.username || r.owner_id;
+            const cleanUsername = username.replace("@", "");
+            validLinks.set(r.slug, `/@${cleanUsername}/${r.slug}`);
+          }
         }
       }
     } catch (err) {

@@ -7,7 +7,7 @@
     getCurrentShortUrl,
     isLikelyNotePage,
   } from "@modules/core/client/urls";
-  import { visitorStore } from "@modules/core/models/Visitor";
+  import { visitorStore } from "@modules/core/models/User";
 
   // Props
   let { close, back } = $props();
