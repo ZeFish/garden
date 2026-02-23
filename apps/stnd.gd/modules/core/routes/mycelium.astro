@@ -44,7 +44,9 @@ try {
   <main class="discover rhythm prose">
     <header>
       <h1>The Mycelium</h1>
-      <p class="small muted">The living network of public gardens.</p>
+      <p class="text-small text-muted mt">
+        The living network of public gardens.
+      </p>
     </header>
 
     <!-- Filter Bar -->
@@ -65,7 +67,7 @@ try {
     <!-- Error State -->
     {
       error && (
-        <div class="center">
+        <div class="text-center">
           <p class="badge outline error mx-auto">{error}</p>
         </div>
       )
@@ -74,8 +76,8 @@ try {
     <!-- Empty State -->
     {
       initialNotes.length === 0 && !error && (
-        <div class="center">
-          <p class="badge outlinemx-auto">
+        <div class="text-center">
+          <p class="badge outline mx-auto">
             No notes in the garden yet. Be the first to plant one!
           </p>
         </div>
@@ -92,12 +94,8 @@ try {
     </div>
 
     <!-- Empty Search State (Hidden) -->
-    <div
-      id="empty-search"
-      class="discover__empty small interface subtle text-center"
-      style="display: none; column-span: all;"
-    >
-      <p>No matches found.</p>
+    <div id="empty-search" class="text-center" style="display: none;">
+      <p class="badge outline mx-auto">No matches found.</p>
     </div>
 
     <!-- Load More Button -->

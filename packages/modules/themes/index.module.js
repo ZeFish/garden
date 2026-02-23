@@ -33,6 +33,7 @@ export default {
     "@stnd/themes/technical",
     "@stnd/themes/dev",
     "@stnd/themes/adrien",
+    "@stnd/themes/mono",
     // Experimental variants (now promoted into the main themes folder)
     "@stnd/themes/blueprint",
     "@stnd/themes/claude",
