@@ -63,7 +63,7 @@ export default {
           title: "Account Settings",
           desc: "Manage your profile and security",
           icon: "ph:user-circle-gear",
-          size: { width: "wide", height: "tall" },
+          size: { width: "large", height: "large" },
         },
       },
     ],

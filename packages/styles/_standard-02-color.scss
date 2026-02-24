@@ -354,7 +354,7 @@
   );
   --surface-high: color-mix(in srgb, white 3%, var(--color-background));
   --surface-highest: color-mix(in srgb, white 7%, var(--color-background));
-  --surface-higher: color-mix(in srgb, white 7%, transparent);
+  --surface-higher: color-mix(in srgb, white 10%, transparent);
   /* ===================================================================
      STAGE 6: DESIGN TOKENS (Border Shorthands)
      =================================================================== */
@@ -402,20 +402,25 @@
     --color-muted: oklch(from var(--color-foreground) l c h / 0.65);
     --color-border: var(
       --color-dark-border,
-      srgb(
-        from black calc(l * 0.25) /* 25% of background lightness */
+      oklch(
+        from var(--color-dark) calc(l * 0.25) /* 25% of background lightness */
           calc(c * 0.5) /* reduce saturation by half */ calc(h - 15)
-          /* slight cool shift (more realistic) */ / 0.1 /* 25% opacity */
+          /* slight cool shift (more realistic) */ / 0.25 /* 25% opacity */
       )
     );
-
     /* Inner highlight for raised effect (shadcn-style) */
     --color-highlight: oklch(
       from var(--color-light) min(1, calc(l + 0.05))
         /* slightly lighter, cap at 1 */ c h / 0.11 /* subtle opacity */
     );
-    --shadow-glow: 0 4px var(--space)
-      oklch(from var(--color-shadow) l c h / 0.45);
+    /* Shadow color: darkened background with slight cool shift */
+    --color-shadow: oklch(
+      from var(--color-dark) calc(l * 0.25) /* 25% of background lightness */
+        calc(c * 0.5) /* reduce saturation by half */ calc(h - 15)
+        /* slight cool shift (more realistic) */ / 0.5 /* 25% opacity */
+    );
+
+    --shadow-xl: var(--shadow-glow);
 
     /* scemantic... test */
     --surface: var(--color-background);

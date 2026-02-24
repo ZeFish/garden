@@ -47,7 +47,6 @@ import {
   getReadingTime,
   applyFrontmatterEnrichment,
   deriveSlug,
-  shouldShowIndex,
 } from "./helpers.js";
 
 const log = Log({ scope: "Press" });

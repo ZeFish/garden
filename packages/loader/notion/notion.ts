@@ -764,7 +764,9 @@ export function notionLoader(options: NotionLoaderOptions): Loader {
         const parts: string[] = [];
         for (const col of columns) {
           const md = await renderChildrenMd(n2m, col.id);
-          parts.push(md || "");
+          // Remove all HTML code blocks and surrounding whitespace from column content
+          const cleaned = (md || "").replace(/\n*```html[\s\S]*?```\n*/g, "").trim();
+          parts.push(cleaned || "");
         }
 
         // Single column — no need for the ::columns wrapper

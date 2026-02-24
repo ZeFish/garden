@@ -41,40 +41,28 @@
 /* =========================== */
 
 :root {
-  --standard-lab-bg: color-mix(
+  --stnd-lab-bg: color-mix(
     in srgb,
     var(--color-dark-background) 90%,
     var(--color-dark-foreground)
   );
-  --standard-lab-text: color-mix(
+  --stnd-lab-text: color-mix(
     in srgb,
     var(--color-dark-background) 10%,
     var(--color-dark-foreground)
   );
-  --standard-lab-text-size: 12px;
-  --standard-lab-opacity: 1;
-  --standard-lab-accent: var(--color-accent);
-  --standard-lab-border: var(--border);
-  --standard-lab-shadow: var(--shadow);
-  --standard-lab-blur: var(--filter-blur);
-  --standard-lab-font-family: var(--font-monospace);
+  --stnd-lab-text-size: 12px;
+  --stnd-lab-opacity: 1;
+  --stnd-lab-accent: var(--color-accent);
+  --stnd-lab-border: var(--border);
+  --stnd-lab-shadow: var(--shadow);
+  --stnd-lab-blur: var(--filter-blur);
+  --stnd-lab-font-family: var(--font-monospace);
 }
 
 /* Single class to enable all debug features */
 .debug {
   display: none;
-}
-
-.stnd-debug {
-  position: relative;
-
-  h1,
-  h2,
-  h3,
-  p,
-  ul {
-    border-radius: var(--radius);
-  }
 }
 
 .stnd-debug .debug {
@@ -87,26 +75,10 @@
   --debug-color: var(--color-cyan);
 }
 
-.stnd-debug::before,
-.stnd-debug::after,
-.stnd-debug :is(#{$rhythm-block-elements})::before,
-.stnd-debug :is(#{$rhythm-block-small})::before {
-  content: "";
-  color: var(--debug-color);
-  opacity: var(--debug-opacity);
-  border-radius: var(--radius);
-  font-family: var(--font-monospace);
-  font-size: var(--size-sm);
-
-  padding: var(--space);
-  z-index: var(--z-toast);
-  pointer-events: none;
-  white-space: pre;
-}
 /* Baseline Grid Overlay */
 .stnd-debug::before {
   --color-grid: var(--color-cyan);
-  --percent-grid: calc(var(--debug-opacity) / 2);
+  --percent-grid: calc(var(--debug-opacity) / 8);
   --grid-unit: 1rlh;
   content: "";
   position: absolute;
@@ -123,53 +95,121 @@
   pointer-events: none;
   z-index: 10000;
 }
-.stnd-debug :is(#{$rhythm-elements}, hr) {
+
+html.stnd-debug .rhythm > * {
+  position: relative;
+}
+html.stnd-debug .rhythm > * + *::after {
+  content: "";
+  position: absolute;
+  border-radius: var(--radius);
+  top: calc(var(--gap) * -0.5);
+  right: 0;
+  left: 0;
+  bottom: 0;
+  background: color-mix(in srgb, var(--color-cyan) 5%, transparent);
+  outline: 1px dashed color-mix(in srgb, var(--color-cyan) 25%, transparent);
+
+  font-family: var(--font-monospace);
+  font-size: var(--size-sm);
+  z-index: 1; // Push it behind the content
+  pointer-events: none; // So it doesn't interfere with interactions
+}
+
+.stnd-debug .rhythm > * + *::after {
+  top: calc(var(--gap) * -0.5);
+}
+.stnd-debug .rhythm > * + :is(#{$gap-margin-tags})::after {
+  top: calc(var(--gap) * -1);
+}
+
+.stnd-debug
+  .rhythm
+  > :is(#{$gap-margin-tags})
+  + :is(#{$gap-margin-tags})::after {
+  top: calc(var(--gap) * -0.5);
+}
+
+.stnd-debug .rhythm > :is(#{$gap-margin-tags}) + *::after {
+  top: calc(var(--gap) * -1);
+}
+
+.stnd-debug .rhythm > * + :is(h1, h2)::after {
+  top: calc(var(--gap) * -3);
+}
+.stnd-debug .rhythm > * + :is(h3, h4, h5, h6)::after {
+  top: calc(var(--gap) * -2);
+}
+.stnd-debug .rhythm > :is(h1, h2, h3, h4) + :is(h2, h3, h4, h5, h6)::after {
+  top: calc(var(--gap) * -1);
+}
+.stnd-debug .rhythm > :is(h1, h2, h3) + *::after {
+  top: calc(var(--gap) * -1);
+}
+
+.stnd-debug .rhythm > :is(h4, h5, h6) + *::after {
+  top: calc(var(--gap) * -0.5);
+}
+/*
+.stnd-debug
+  .rhythm
+  > :is(#{$gap-margin-tags})
+  + :is(#{$gap-margin-tags})::after {
+  top: calc(var(--space) * -1);
+  bottom: calc(var(--gap) * -1);
+  background: blue;
+}
+
+.stnd-debug .rhythm > :is(h1, h2, h3, h4, h5, h6)::after {
+  content: "";
+  position: absolute;
+  border-radius: var(--radius);
+  inset: calc(var(--gap) * -1); // Shorthand for top/right/bottom/left: 0
+  background: orange;
   outline: 1px dashed
     color-mix(
       in srgb,
       var(--color-cyan) calc(var(--debug-opacity) / 1.2),
       transparent
     );
-  outline-offset: var(--space);
-  border-radius: var(--radius);
+  z-index: -1; // Push it behind the content
+  pointer-events: none; // So it doesn't interfere with interactions
 }
+*/
 
-.stnd-debug
-  :is(#{$rhythm-elements}, #{$rhythm-block-elements}, #{$rhythm-block-small}) {
-  position: relative;
-  outline-offset: var(--space);
-}
-.stnd-debug
-  :is(
-    #{$rhythm-elements},
-    #{$rhythm-block-elements},
-    #{$rhythm-block-small}
-  )::before {
+/* Text*/
+.stnd-debug .rhythm > *::before {
   content: attr(class);
   position: absolute;
   top: 0;
-  left: calc(var(--space) * -1);
+  left: calc(var(--gap) * -1);
   transform: translateX(-100%);
-  z-index: 999999999;
+  color: var(--color-cyan);
+  opacity: var(--debug-opacity);
+  font-family: var(--font-monospace);
+  font-size: var(--size-sm);
 }
 .stnd-debug {
   h1::before {
-    content: "h1";
+    content: "h1" !important;
   }
   h2::before {
-    content: "h2";
+    content: "h2" !important;
   }
   h3::before {
-    content: "h3";
+    content: "h3" !important;
   }
   h4::before {
-    content: "h4";
+    content: "h4" !important;
   }
   h5::before {
-    content: "h5";
+    content: "h5" !important;
   }
   h6::before {
-    content: "h6";
+    content: "h6" !important;
+  }
+  hr::before {
+    content: "hr" !important;
   }
 }
 
@@ -191,7 +231,7 @@
     grid-column: hero-start / feature-start;
   }
   span:nth-child(2) {
-    grid-column: feature-start / accent-start;
+    grid-column: feature-start / editorial-start;
     border-inline-start: 1px dotted
       color-mix(
         in srgb,
@@ -200,7 +240,7 @@
       );
   }
   span:nth-child(3) {
-    grid-column: accent-start / content-start;
+    grid-column: editorial-start / content-start;
     border-inline-start: 1px dotted
       color-mix(
         in srgb,
@@ -218,7 +258,7 @@
       );
   }
   span:nth-child(5) {
-    grid-column: content-end / accent-end;
+    grid-column: content-end / editorial-end;
     border-inline-end: 1px dotted
       color-mix(
         in srgb,
@@ -227,7 +267,7 @@
       );
   }
   span:nth-child(6) {
-    grid-column: accent-end / feature-end;
+    grid-column: editorial-end / feature-end;
     border-inline-end: 1px dotted
       color-mix(
         in srgb,
@@ -402,16 +442,6 @@
   opacity: var(--debug-opacity);
   z-index: var(--z-tooltip);
   white-space: nowrap;
-}
-
-/* Debug Info Panel */
-.stnd-debug::after {
-  content: "Debug : " attr(data-standard-version);
-  position: fixed;
-  top: var(--space);
-  left: var(--space);
-  color: var(--debug-color);
-  opacity: var(--debug-opacity);
 }
 
 @media (max-width: #{$small}) {

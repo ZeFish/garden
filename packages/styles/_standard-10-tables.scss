@@ -26,16 +26,11 @@ td {
 
 th {
   font-weight: var(--font-weight-bold, 600);
-  background: var(--color-surface);
+  transition: background var(--transition);
+  background: var(--surface-low);
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
-
-thead th {
-  background: var(--surface-mid);
-  transition: background var(--transition);
-}
-
 caption {
   font-weight: var(--font-weight-bold, bold);
   text-align: left;

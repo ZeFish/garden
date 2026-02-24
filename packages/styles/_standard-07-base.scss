@@ -100,7 +100,6 @@ hr {
   background: var(--color-border);
   border: none;
   block-size: var(--stroke-width, 1px);
-  margin-block: var(--space-4);
 }
 
 /* Mark highlighting */
@@ -125,6 +124,10 @@ section.container-hero {
     max-width: var(--line-width);
     margin-inline: auto !important;
   }
+}
+
+svg {
+  color: var(--color-subtle);
 }
 
 dt {

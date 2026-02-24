@@ -52,7 +52,7 @@ button,
 a.btn {
   @extend %surface;
   @extend %padding-text;
-  padding: var(--space-d6) var(--space-d2) !important;
+  padding: var(--space-d6) var(--space-d2);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -64,6 +64,7 @@ a.btn {
   color: var(--color-foreground);
   cursor: pointer;
   gap: var(--space-d3);
+  text-align: center;
 
   /* shadcn-style raised effect */
   box-shadow: var(--shadow-raised);
@@ -77,17 +78,13 @@ a.btn {
   text-decoration: none !important;
 
   &:hover {
-    background-color: color-mix(
-      in srgb,
-      var(--color-accent) 50%,
-      var(--surface-lowest)
-    );
+    background-color: var(--surface-highest);
     /* Lift shadow slightly on hover */
     box-shadow: var(--shadow-raised), var(--shadow-lg);
   }
 
   &:active {
-    background-color: var(--surface);
+    background-color: var(--surface-low);
     /* Flatten shadow on press */
     box-shadow: var(--shadow-inset), var(--shadow-ring);
   }
@@ -99,24 +96,6 @@ a.btn {
       @extend button;
     }
   }
-}
-
-button.large,
-a.btn.large {
-  padding: var(--space) var(--space-2) !important;
-  font-size: var(--size-base);
-}
-
-button.small,
-a.btn.small {
-  padding: var(--space-d6) var(--space-d3) !important;
-  font-size: var(--size-xs) !important;
-}
-
-button.smaller,
-a.btn.smaller {
-  padding: var(--space-d6) var(--space-d3) !important;
-  font-size: var(--size-xs);
 }
 
 button:focus-visible,
@@ -135,26 +114,14 @@ a.btn-destructive {
   }
 }
 
-button:disabled,
-a.btn:disabled {
-  opacity: 0.5;
-  color: var(--color-subtle);
-  cursor: not-allowed;
-  pointer-events: none;
-}
-
 button.secondary,
 a.btn.secondary {
   background-color: var(--color-accent);
   color: var(--color-on-accent);
 
   &:hover {
-    color: var(--color-foreground) !important;
-    background-color: color-mix(
-      in srgb,
-      var(--color-accent) 50%,
-      var(--surface-lowest)
-    ) !important;
+    color: var(--color-foreground);
+    background-color: var(--color-accent);
   }
 
   &:active {
@@ -182,34 +149,20 @@ a.btn.link {
 
 button.outline,
 a.btn.outline {
-  background: transparent;
+  background-color: transparent;
   color: var(--color-subtle);
 
   &:hover {
     color: var(--color-foreground);
-    background-color: var(--color-surface);
+    background-color: var(--surface-higher);
   }
 
   &:active {
-    color: var(--color-foreground) !important;
-    background-color: var(--surface);
+    color: var(--color-foreground);
+    background-color: var(--surface-lower);
     /* Flatten shadow on press */
     box-shadow: var(--shadow-inset), var(--shadow-ring);
   }
-}
-
-button.outline:hover,
-a.btn.outline:hover {
-  background-color: color-mix(in srgb, currentColor 5%, var(--color-surface));
-}
-
-button.icon,
-a.btn.icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: var(--trim) var(--leading) !important;
-  margin: 0;
 }
 
 button.ghost,
@@ -220,7 +173,7 @@ a.btn.ghost {
   color: var(--color-muted);
 
   &:hover {
-    color: var(--color-foreground) !important;
+    color: var(--color-foreground);
     background-color: var(--surface-higher);
     box-shadow: var(--shadow-raised), var(--shadow-lg);
   }
@@ -232,6 +185,42 @@ a.btn.ghost {
   }
 }
 
+button.large,
+a.btn.large {
+  padding: var(--space) var(--space-2);
+  font-size: var(--size-base);
+}
+
+button.small,
+a.btn.small {
+  padding: var(--space-d6) var(--space-d2);
+  font-size: var(--size-xs);
+}
+
+button.smaller,
+a.btn.smaller {
+  padding: var(--space-d6) var(--space-d3);
+  font-size: var(--size-xs);
+}
+
+button.icon,
+a.btn.icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--trim) var(--leading);
+  margin: 0;
+}
+
+button.disabled,
+button:disabled,
+a.btn.disabled,
+a.btn:disabled {
+  opacity: 0.5 !important;
+  color: var(--color-subtle) !important;
+  cursor: not-allowed !important;
+  pointer-events: none !important;
+}
 /*
 :is(button, .btn) svg {
   height: 100%;
@@ -595,7 +584,7 @@ card.inset {
 
 .callout {
   /* Raised effect for callout cards */
-  box-shadow: var(--shadow-raised);
+  box-shadow: var(--shadow-raised), var(--shadow-ring);
 
   border-radius: min(8px, var(--radius));
   padding: var(--space-d8);
@@ -686,6 +675,11 @@ card.inset {
     margin-left: 0;
     margin-right: 0;
   }
+}
+
+.callout:has(.callout-content p:first-child:empty) .callout-title {
+  padding: var(--space);
+  font-weight: var(--font-weight);
 }
 
 // Callout Color Variants

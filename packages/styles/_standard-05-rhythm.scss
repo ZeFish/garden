@@ -1,11 +1,8 @@
 @use "standard-00-variables" as *;
 
-$content-tags: "h1, h2, h3, h4, h5, h6, p, ul, ol, li, dl, dt, dd, div, blockquote, pre, figure, table, hr, .callout, .card, .box, form, fieldset, button, .btn, .grid";
-$wrapper-tags: "section, article, header, footer, hr";
-$rhythm-participants: $content-tags + ", " + $wrapper-tags;
-
 /* ===== BULLETPROOF RHYTHM SYSTEM ===== */
 /* Applied to any container — cascades to children via margin-block-start */
+
 :where(.rhythm),
 .no-rhythm .rhythm {
   /* flow-root creates a new Block Formatting Context (BFC).
@@ -14,12 +11,21 @@ $rhythm-participants: $content-tags + ", " + $wrapper-tags;
   display: flow-root;
 
   > * + *,
-  :where(:is(#{$rhythm-participants}) + :is(#{$rhythm-participants})) {
+  :where(:is(#{$tags}) + :is(#{$tags})) {
     margin-block-start: calc(var(--gap) * 0.5);
   }
 
-  > * + :is(#{$wrapper-tags}) {
-    margin-block-start: calc(var(--gap) * 3);
+  > * + :is(#{$gap-margin-tags}) {
+    margin-block-start: calc(var(--gap));
+  }
+
+  /* :is(#{$gap-margin-tags}) + */
+  > :is(#{$gap-margin-tags}) + :is(#{$gap-margin-tags}) {
+    margin-block-start: calc(var(--gap) * 0.5);
+  }
+
+  > :is(#{$gap-margin-tags}) + * {
+    margin-block-start: calc(var(--gap));
   }
 
   > .flex > * {
@@ -27,11 +33,11 @@ $rhythm-participants: $content-tags + ", " + $wrapper-tags;
   }
 
   // EXCEPTIONS
-  * + :is(h1, h2) {
+  > * + :is(h1, h2) {
     margin-block-start: calc(var(--gap) * 3);
   }
 
-  * + :is(h3, h4, h5, h6) {
+  > * + :is(h3, h4, h5, h6) {
     margin-block-start: calc(var(--gap) * 2);
   }
 
@@ -43,24 +49,16 @@ $rhythm-participants: $content-tags + ", " + $wrapper-tags;
     margin-block-start: var(--gap);
   }
 
+  :is(h1, h2, h3) + * {
+    margin-block-start: calc(var(--gap));
+  }
+
   :is(h4, h5, h6) + * {
     margin-block-start: calc(var(--gap) * 0.5);
   }
 
-  *:has(+ hr) {
-    margin-block-end: 0;
-  }
-
-  .callout + .callout {
-    margin-block-start: 0 !important;
-  }
-  .grid,
-  [class^="grid-"] .callout {
-      margin-block:var(--gap) 0 !important;
-  }
-
-  hr + * {
-    margin-block-start: 0;
+  > hr + :is(#{$gap-margin-tags}) {
+    margin-block-start: var(--gap);
   }
 
   .no-rhythm * {

@@ -153,8 +153,7 @@ h6 {
 }
 
 /* Interaction */
-a,
-a:visited {
+a {
   color: inherit;
   text-decoration: underline;
   text-decoration-thickness: var(--stroke-width);

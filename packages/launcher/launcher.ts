@@ -162,7 +162,8 @@ export function register(
     // Check for collisions in existing commands
     const existing = r.commands.find((c) => c.trigger === trigger);
     if (existing) {
-      const errorMsg = `[Launcher] Fatal Collision: Trigger "${trigger}" already registered by "${existing.moduleId || "core"}". ` +
+      const errorMsg =
+        `[Launcher] Fatal Collision: Trigger "${trigger}" already registered by "${existing.moduleId || "core"}". ` +
         `Attempting to register again from "${meta.moduleId || "unknown"}". ` +
         `See: https://stnd.build/launcher-trigger-collision`;
       log.error(errorMsg);
@@ -186,6 +187,7 @@ export function register(
       icon: m.icon,
       context: m.context,
       requireRole: m.requireRole,
+      size: m.size,
       action: m.type === "view" ? () => launcherView(trigger) : handler,
       component: m.type === "view" ? handler : undefined,
       moduleId: meta.moduleId || "core",
@@ -203,33 +205,6 @@ export function register(
 export async function bootLauncher() {
   // 1. Clear registry
   registry.set({ commands: [], views: {} });
-
-  // 1.5 Register Core Views
-  register(
-    "::navigator",
-    {
-      title: "Navigator",
-      desc: "Browse the web",
-      type: "view",
-      icon: "globe",
-      size: { width: "standard", height: "standard" },
-      moduleId: "core",
-    },
-    NavigatorView,
-  );
-
-  register(
-    "::settings",
-    {
-      title: "Settings",
-      desc: "Manage system preferences",
-      type: "view",
-      icon: "gear",
-      size: { width: "wide", height: "tall" },
-      moduleId: "core",
-    },
-    SettingsView,
-  );
 
   // 2. Load Actions from extensions
   const actions = componentExtensions?.["launcher:action"] || [];

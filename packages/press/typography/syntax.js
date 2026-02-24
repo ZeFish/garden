@@ -524,9 +524,11 @@ registerPattern("grid", { type: "block", priority: 40 }, (match) => {
 
   let html = `<div class="grid-${count}">\n`;
   items.forEach((item) => {
+    // Strip empty div tags that may result from removed HTML code blocks
+    const cleanedItem = item.replace(/<div>\s*<\/div>/g, "").trim();
     html += `<div class="sm:row">
 
-${item}
+${cleanedItem}
 
 </div>\n`;
   });
