@@ -5,7 +5,7 @@ export default {
     meta: { type: "theme", themeId: "calm", label: "Calme (Anti-Surcharge)" },
     dependencies: [
         "@stnd/fonts/oktah",
-        "@stnd/fonts/cargo-diatype",
+        "@stnd/fonts/quicksand",
     ],
     styles: ["./calm.scss"],
 };
