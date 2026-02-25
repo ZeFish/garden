@@ -219,12 +219,14 @@ export const actions = {
         },
     }),
 
-    setPreferences: defineAction({
+    updatePreferences: defineAction({
         accept: "json",
         input: z.object({
-            patch: z.record(z.any()),
-        }),
-        handler: async ({ patch }, context) => {
+            theme: z.string().optional(),
+            colorMode: z.string().optional(),
+            uiLanguage: z.string().optional(),
+        }).passthrough(),
+        handler: async (input, context) => {
             const { root } = context.locals;
             const env = root?.env || {};
             const kv = env.GARDEN_KV || env.KV;
@@ -233,7 +235,7 @@ export const actions = {
             if (!user) throw new Error("Service unavailable");
 
             // 1. Update User (D1 + Cookies fallback)
-            await user.updatePreferences(patch);
+            await user.updatePreferences(input);
 
             // 2. Sync to KV (if available and not anonymous)
             if (kv && user.raw.isAuthenticated) {
@@ -249,7 +251,7 @@ export const actions = {
                         }
                     }
 
-                    const next = { ...current, ...patch };
+                    const next = { ...current, ...input };
                     await kv.put(key, JSON.stringify(next));
                 } catch (e) {
                     log.warn("Failed to write preferences to KV", e);

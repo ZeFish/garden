@@ -274,10 +274,20 @@ export async function bootLauncher() {
           desc: `${theme.description || "Theme"}`,
           moduleId: "core:themes",
         },
-        () => {
+        async () => {
           document.documentElement.setAttribute("data-theme", theme.id);
           if (typeof localStorage !== "undefined")
             localStorage.setItem("std_theme", theme.id);
+
+          // Persistence Tier: Save to preferences (Session/DB)
+          try {
+            const save = inject("savePreference");
+            if (typeof save === "function") {
+              await save({ theme: theme.id });
+            }
+          } catch (e) {
+            log.debug("No preference saver availabe, theme saved locally only");
+          }
         },
       );
     });

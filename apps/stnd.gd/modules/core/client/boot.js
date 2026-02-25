@@ -13,8 +13,9 @@
  */
 
 import { navigate } from "astro:transitions/client";
-import { userStore, setUser, clearUser } from "@stnd/account/models/User.js";
-import { launcherToggle, setContexts } from "@stnd/launcher/launcher";
+import { userStore, setUser, clearUser, saveUserPreferences } from "@modules/core/models/User.ts";
+import { launcherToggle, setContexts, configureLauncher } from "@stnd/launcher/launcher";
+import { provide } from "@stnd/store";
 
 import { initKeyboard, registerShortcut } from "@stnd/client/keyboard";
 import { initGestures } from "@stnd/client/gestures";
@@ -36,6 +37,9 @@ async function boot() {
   }
 
   log.info("🌱 Standard Garden OS: Booting...");
+
+  // Register preference saver for the launcher and other components
+  provide("savePreference", saveUserPreferences);
 
   try {
     // 1. Auth Hydration (Trust the Server)

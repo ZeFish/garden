@@ -48,13 +48,16 @@ const {
   title,
   rssFeedUrl,
   rssFeedTitle,
-  theme = "garden",
+  theme: propTheme,
   inlineStyle,
   hideLayout = false,
   hideLogo = false,
   headExtras,
   class: className,
 } = Astro.props;
+
+// Determine theme: explicit prop > user preference > default
+const theme = propTheme || root?.user?.raw?.preferences?.theme || "garden";
 ---
 
 <!doctype html>

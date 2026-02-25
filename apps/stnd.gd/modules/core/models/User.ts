@@ -420,22 +420,9 @@ export default class User {
     newPrefs: Partial<UserPreferences>,
   ): Promise<void> {
     const updatedPrefs: UserPreferences = {
-      theme: String(
-        newPrefs.theme ??
-        this.raw.preferences?.theme ??
-        DEFAULT_PREFERENCES.theme,
-      ),
-      colorMode: String(
-        newPrefs.colorMode ??
-        this.raw.preferences?.colorMode ??
-        DEFAULT_PREFERENCES.colorMode,
-      ),
-      uiLanguage: String(
-        newPrefs.uiLanguage ??
-        this.raw.preferences?.uiLanguage ??
-        DEFAULT_PREFERENCES.uiLanguage,
-      ),
-    };
+      ...(this.raw.preferences || DEFAULT_PREFERENCES),
+      ...newPrefs,
+    } as UserPreferences;
 
     // 1. Update In-Memory
     this.raw.preferences = updatedPrefs;
