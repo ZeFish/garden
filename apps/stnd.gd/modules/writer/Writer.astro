@@ -314,59 +314,6 @@ const bubbleIcons = Object.fromEntries(
     outline: none;
   }
 
-  :global(.cm-editor) {
-    height: 100%;
-    font-family: var(--font-text);
-    background: transparent !important;
-    outline: none;
-    min-height: var(--space-10);
-    padding-bottom: var(--space);
-    min-width: 0;
-  }
-
-  :global(.cm-scroller) {
-    font-family: var(--font-text) !important;
-    min-width: 0;
-  }
-
-  /* COMPREHENSIVE OUTLINE REMOVAL FOR ALL CODEMIRROR ELEMENTS */
-  :global(.cm-editor),
-  :global(.cm-editor *) {
-    outline: none !important;
-  }
-
-  :global(.cm-focused) {
-    outline: none !important;
-  }
-
-  :global(.cm-content) {
-    outline: none !important;
-    white-space: pre-wrap !important;
-    word-break: break-word !important;
-    overflow-wrap: anywhere !important;
-    flex-shrink: 1 !important;
-    min-width: 0 !important;
-  }
-
-  :global(.cm-line) {
-    white-space: pre-wrap !important;
-    word-break: break-word !important;
-    overflow-wrap: anywhere !important;
-    min-width: 0 !important;
-  }
-
-  /* Minimal placeholder styles */
-  :global(.cm-placeholder, .cm-widgetBuffer) {
-    vertical-align: baseline !important;
-    color: var(--color-subtle) !important;
-  }
-    vertical-align: baseline !important;
-    color: var(--color-subtle) !important;
-  }
-  :global(.cm-widgetBuffer) {
-    display: none !important;
-  }
-
   /* Sticky footer toolbar */
   .editor__footer-toolbar {
     position: sticky;
@@ -1158,7 +1105,7 @@ const bubbleIcons = Object.fromEntries(
     const extensions = [
       ...editorPreset({
         frontmatterStyling: true,
-        livePreview: true
+        livePreview: true,
       }),
       placeholder("Start planting..."),
       imageUploadExtension,
