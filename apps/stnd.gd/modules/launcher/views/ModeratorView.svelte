@@ -127,7 +127,7 @@
           onclick={viewAllNotes}
           type="button"
         >
-          <Icon icon="ph:note" width="18" />
+          <Icon icon="note" width="18" />
           <span>View All Notes</span>
         </button>
 
@@ -136,7 +136,7 @@
           onclick={viewAllUsers}
           type="button"
         >
-          <Icon icon="ph:users" width="18" />
+          <Icon icon="users" width="18" />
           <span>Manage Users</span>
         </button>
 
@@ -145,7 +145,6 @@
           onclick={viewActivityLog}
           type="button"
         >
-          <Icon icon="ph:activity" width="18" />
           <span>Activity Log</span>
         </button>
       </div>

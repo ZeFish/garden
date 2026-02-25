@@ -519,7 +519,7 @@ import { withErrorHandling, Errors } from "@stnd/server/errors";
 
 export const POST = withErrorHandling(async ({ request, locals }) => {
   const root = locals.root;
-  if (!root.visitor || root.visitor.raw.isAnonymous) {
+  if (!root.visitor || !root.visitor.raw.isAuthenticated) {
     throw Errors.authRequired();
   }
   // ... your logic

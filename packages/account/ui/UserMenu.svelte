@@ -94,12 +94,12 @@
           data-launcher-view="::account-settings"
           onclick={() => (isOpen = false)}
         >
-          <Icon icon="ph:gear-six" />
+          <Icon icon="settings" />
           <span>Settings</span>
         </button>
 
         <button class="ghost logout" onclick={handleLogout}>
-          <Icon icon="ph:sign-out" />
+          <Icon icon="logout" />
           <span>Log Out</span>
         </button>
       </div>

@@ -22,7 +22,7 @@ export default {
           title: "Share Note",
           desc: "Get shareable links for this note",
           icon: "share",
-          size: { width: "compact", height: "small" },
+          size: { width: "standard", height: "standard" },
         },
       },
       {
@@ -32,17 +32,7 @@ export default {
           title: "API Key",
           desc: "View your personal API key",
           icon: "key",
-          size: { width: "compact", height: "small" },
-        },
-      },
-      {
-        trigger: "::soul",
-        component: "./views/SoulView.svelte",
-        meta: {
-          title: "The Soul",
-          desc: "Identity, boundaries, and essence",
-          icon: "ph:ghost",
-          size: { width: "compact", height: "small" },
+          size: { width: "standard", height: "standard" },
         },
       },
       {
@@ -62,7 +52,7 @@ export default {
           title: "Field Guide",
           desc: "The essential guide to the garden's soul and utility",
           icon: "ph:book-open",
-          size: { width: "standard", height: "standard" },
+          size: { width: "standard", height: "large" },
         },
       },
       {
@@ -71,8 +61,8 @@ export default {
         meta: {
           title: "Moderator Panel",
           desc: "Garden oversight and moderation tools",
-          icon: "ph:shield-check",
-          size: { width: "standard", height: "standard" },
+          icon: "admin",
+          size: { width: "large", height: "large" },
           requireRole: ["moderator", "admin"],
         },
       },
@@ -83,7 +73,7 @@ export default {
           title: "Welcome to the Garden",
           desc: "First time experience for new anonymous users",
           icon: "ph:plant",
-          size: { width: "standard", height: "tall" },
+          size: { width: "standard", height: "standard" },
         },
       },
     ],

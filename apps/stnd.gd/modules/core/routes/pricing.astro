@@ -312,7 +312,7 @@ const { root } = Astro.locals;
       </p>
       <div class="mt-2">
         {
-          !root?.garden?.user?.raw?.isAnonymous ? (
+          root?.garden?.user?.raw?.isAuthenticated ? (
             <a href="/writer" class="btn primary" data-astro-prefetch>
               Start Writing
             </a>

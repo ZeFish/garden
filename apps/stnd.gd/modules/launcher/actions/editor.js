@@ -116,42 +116,7 @@ const editorActions = [
     },
     action: () => insertMarkdown("\n---\n\n"),
   },
-  {
-    trigger: "::view-raw",
-    meta: {
-      title: "Raw Mode",
-      desc: "Switch to raw markdown view (Mechanic mode)",
-      icon: "ph:code-bold",
-      context: "editor",
-    },
-    action: () => {
-      window.dispatchEvent(new CustomEvent("standard:toggle-view-mode"));
-    },
-  },
-  {
-    trigger: "::view-formatted",
-    meta: {
-      title: "Formatted Mode",
-      desc: "Switch to formatted view (Weaver mode)",
-      icon: "ph:text-aa",
-      context: "editor",
-    },
-    action: () => {
-      window.dispatchEvent(new CustomEvent("standard:toggle-view-mode"));
-    },
-  },
-  {
-    trigger: "::view",
-    meta: {
-      title: "Toggle View Mode",
-      desc: "Switch between raw and formatted editor modes",
-      icon: "ph:eye",
-      context: "editor",
-    },
-    action: () => {
-      window.dispatchEvent(new CustomEvent("standard:toggle-view-mode"));
-    },
-  },
+
 ];
 
 export default editorActions;

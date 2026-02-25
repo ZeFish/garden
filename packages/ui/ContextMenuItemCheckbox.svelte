@@ -46,7 +46,7 @@
 >
   <div class="item-check">
     {#if checked}
-      <Icon icon="ph:check" width="0.8rem" height="0.8rem" />
+      <Icon icon="check" width="0.8rem" height="0.8rem" />
     {/if}
   </div>
 

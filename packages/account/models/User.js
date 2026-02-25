@@ -15,6 +15,9 @@ export const sessionStore = atom(null);
  * Dispatches "user-login" + legacy "visitor-login" events.
  */
 export function setUser(user, session = null) {
+    if (user && user.isAuthenticated === undefined) {
+        user.isAuthenticated = true;
+    }
     log.info("Set user:", user?.email || user?.username || user?.id);
     userStore.set(user);
     sessionStore.set(session);
@@ -42,15 +45,11 @@ export function clearUser() {
 
 /**
  * Check if the current store holds an authenticated user.
- * Works for both stnd.gd shape (id !== "anonymous-system-user")
- * and ADE shape (isAuthenticated === true).
  */
 export function isAuthenticated() {
     const user = userStore.get();
     if (!user) return false;
-    if (user.isAuthenticated === true) return true;
-    if (user.id && user.id !== "anonymous-system-user") return true;
-    return false;
+    return user.isAuthenticated === true;
 }
 
 // Expose on window for backward compat and debugging

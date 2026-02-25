@@ -115,10 +115,3 @@ html[data-theme="swiss"]:after {
 html[data-theme="swiss"] * {
   text-shadow: none;
 }
-
-@media only screen and (max-width: 768px) {
-  body {
-    padding-top: calc(var(--space-4) + env(safe-area-inset-top, 0px));
-    padding-bottom: env(safe-area-inset-bottom, 0px);
-  }
-}

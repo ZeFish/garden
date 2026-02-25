@@ -17,7 +17,8 @@
     "0": 0,
     "auto": auto,
 
-    /* Industrial T-shirt Scale */ "3xs": var(--size-3xs),
+    /* Industrial T-shirt Scale */
+    "3xs": var(--size-3xs),
     "2xs": var(--size-2xs),
     "xs": var(--size-xs),
     "sm": var(--size-sm),
@@ -29,7 +30,8 @@
     "4xl": var(--size-4xl),
     "5xl": var(--size-5xl),
     "6xl": var(--size-6xl),
-    /* Mathematical Unit Scale (1-12) */ "": var(--space),
+    /* Mathematical Unit Scale (1-12) */
+    "": var(--space),
     "2": var(--space-2),
     "3": var(--space-3),
     "4": var(--space-4),
@@ -46,18 +48,20 @@
     "leading": var(--size-xs),
   );
 
-  // Loop through and generate classes
-  @each $suffix, $value in $scales {
-    @if $suffix == "" {
-      .#{$prefix} {
-        #{$property}: $value !important;
-      }
-    } @else {
-      .#{$prefix}-#{$suffix} {
-        #{$property}: $value !important;
-      }
+// Loop through and generate classes
+@each $suffix, $value in $scales {
+  @if $suffix =="" {
+    .#{$prefix} {
+      #{$property}: $value !important;
     }
   }
+
+  @else {
+    .#{$prefix}-#{$suffix} {
+      #{$property}: $value !important;
+    }
+  }
+}
 }
 
 /* ============================================================ */
@@ -223,6 +227,7 @@
 .m-gap-header {
   margin-top: var(--gap-header);
 }
+
 .p-gap-header {
   padding-top: var(--gap-header);
 }
@@ -230,9 +235,11 @@
 .m-gap-footer {
   margin-bottom: var(--gap-footer);
 }
+
 .p-gap-footer {
   padding-bottom: var(--gap-footer);
 }
+
 /* ============================================================ */
 /*  DISPLAY                                                     */
 /* ============================================================ */
@@ -359,6 +366,7 @@
 .justify-around {
   justify-content: space-around !important;
 }
+
 .justify-evenly {
   justify-content: space-evenly !important;
 }
@@ -515,6 +523,14 @@
 
 .no-wrap {
   white-space: nowrap !important;
+}
+
+.no-trim {
+  text-box-trim: none !important;
+
+  * {
+    text-box-trim: none !important;
+  }
 }
 
 .ellipsis,
@@ -685,15 +701,19 @@
 .bg-surface-lowest {
   background-color: var(--surface-lowest) !important;
 }
+
 .bg-surface-low {
   background-color: var(--surface-low) !important;
 }
+
 .bg-surface {
   background-color: var(--surface) !important;
 }
+
 .bg-surface-high {
   background-color: var(--surface-high) !important;
 }
+
 .bg-surface-highest {
   background-color: var(--surface-highest) !important;
 }
@@ -741,6 +761,7 @@
 .invert {
   color: var(--color-background);
   background: var(--color-foreground);
+
   * {
     color: var(--color-background) !important;
   }
@@ -749,11 +770,9 @@
 @media (prefers-color-scheme: dark) {
   .invert {
     color: var(--color-foreground) !important;
-    background: color-mix(
-      in srgb,
-      var(--color-foreground) 15%,
-      transparent
-    ) !important;
+    background: color-mix(in srgb,
+        var(--color-foreground) 15%,
+        transparent) !important;
   }
 }
 
@@ -784,12 +803,15 @@
 .shadow-glow {
   box-shadow: var(--shadow-glow) !important;
 }
+
 .shadow-ring {
   box-shadow: var(--shadow-ring) !important;
 }
+
 .shadow-inset-ring {
   box-shadow: var(--shadow-inset), var(--shadow-ring) !important;
 }
+
 .no-shadow {
   box-shadow: none !important;
 }
@@ -854,6 +876,7 @@
 .rounded-50 img {
   border-radius: 50%;
 }
+
 .no-rounded {
   border-radius: 0 !important;
 }
@@ -874,7 +897,7 @@
   .rhythm {
     display: block;
 
-    > * {
+    >* {
       margin-block-end: calc(var(--space-block-gap) * var(--space-gap));
     }
 
@@ -940,6 +963,7 @@
 }
 
 @media (max-width: $small) {
+
   .columns-2,
   .columns-3,
   .columns-4 {
@@ -948,6 +972,7 @@
 }
 
 @media (min-width: calc($small + 1px)) and (max-width: $large) {
+
   .columns-3,
   .columns-4 {
     columns: 2;

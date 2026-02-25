@@ -10,7 +10,7 @@ export const actions = {
             const { root } = context.locals;
             if (!root) throw new Error("Service unavailable");
             const user = root.user;
-            if (!user || user.raw.isAnonymous) throw new Error("Auth required");
+            if (!user || !user.raw.isAuthenticated) throw new Error("Auth required");
             const role = user.raw.role;
             if (role !== "admin" && role !== "moderator") throw new Error("Forbidden");
 

@@ -60,7 +60,7 @@
 
     <div class="sidebar-footer">
       <button class="logout" onclick={handleSignOut}>
-        <Icon icon="ph:sign-out" />
+        <Icon icon="logout" />
         <span>Log Out</span>
       </button>
     </div>
@@ -111,7 +111,7 @@
             <!-- Map through access rights if available -->
             {#each Object.entries($userStore.access_rights) as [key, val]}
               <div class="access-item">
-                <Icon icon="ph:check-circle" />
+                <Icon icon="check" />
                 <span>{key}</span>
               </div>
             {/each}

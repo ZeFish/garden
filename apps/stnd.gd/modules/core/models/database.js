@@ -99,8 +99,8 @@ class MockVectorize {
     if (!this._hasWarned) {
       console.warn(
         `[MockVectorize] Using mock for AI search. ` +
-          `Method: ${method}. ` +
-          `Enable Vectorize in wrangler.toml for real semantic search.`,
+        `Method: ${method}. ` +
+        `Enable Vectorize in wrangler.toml for real semantic search.`,
       );
       this._hasWarned = true;
     }
@@ -157,8 +157,8 @@ class MockAI {
     if (!this._hasWarned) {
       console.warn(
         `[MockAI] Using mock for embeddings. ` +
-          `Model: ${model}. ` +
-          `Enable AI in wrangler.toml for real embeddings.`,
+        `Model: ${model}. ` +
+        `Enable AI in wrangler.toml for real embeddings.`,
       );
       this._hasWarned = true;
     }
@@ -204,27 +204,27 @@ class MockVisitor {
       email: data.email || null,
       role: data.role || "user",
       tier: data.tier || "free",
-      isAnonymous: data.id ? false : true,
+      isAuthenticated: data.id ? true : false,
       ...data,
     };
   }
 
-  isAnonymous() {
-    return this.raw.isAnonymous;
+  isAuthenticated() {
+    return this.raw.isAuthenticated;
   }
 
   canView(note) {
     if (note.visibility === "public") return true;
-    if (this.raw.isAnonymous) return false;
+    if (!this.raw.isAuthenticated) return false;
     return note.owner_id === this.raw.id;
   }
 
   canEdit(note) {
-    return !this.raw.isAnonymous && note.owner_id === this.raw.id;
+    return this.raw.isAuthenticated && note.owner_id === this.raw.id;
   }
 
   canDelete(note) {
-    return !this.raw.isAnonymous && note.owner_id === this.raw.id;
+    return this.raw.isAuthenticated && note.owner_id === this.raw.id;
   }
 }
 

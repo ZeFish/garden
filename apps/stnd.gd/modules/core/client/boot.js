@@ -184,7 +184,7 @@ function updateContexts() {
     if (
       user &&
       (user.id === note.owner_id || user.role === "admin") &&
-      !user.isAnonymous
+      user.isAuthenticated
     ) {
       contexts.push("owner");
     }

@@ -37,17 +37,21 @@ const initialData = (Astro.props && Astro.props.initialData) ?? {
 const bubbleIcons = Object.fromEntries(
   await Promise.all(
     [
-      ["bold",   tokens.bold],
+      ["bold", tokens.bold],
       ["italic", tokens.italic],
-      ["link",   tokens["link-add"]],
-      ["code",   tokens.code],
-    ].map(async ([key, iconId]) => [key, await resolveIcon(iconId) ?? ""])
-  )
+      ["link", tokens["link-add"]],
+      ["code", tokens.code],
+    ].map(async ([key, iconId]) => [key, (await resolveIcon(iconId)) ?? ""]),
+  ),
 );
 ---
 
 <div class:list={["editor-container sm:px-0", className]}>
-  <script type="application/json" id="writer-icons" set:html={JSON.stringify(bubbleIcons)}></script>
+  <script
+    type="application/json"
+    id="writer-icons"
+    set:html={JSON.stringify(bubbleIcons)}
+  />
   <!-- STICKY DESIGN TOOLBAR (Floating outside the form) -->
   <div class="editor__design-toolbar no-rhythm">
     <div class="toolbar__section">
@@ -124,14 +128,14 @@ const bubbleIcons = Object.fromEntries(
     <!-- Title Input -->
     <textarea
       id="title-input"
-      class="editor__title"
+      class="editor__title m-0"
       placeholder="Title"
       rows="1"
       required>{initialData.title}</textarea
     >
 
     <!-- CODEMIRROR CONTAINER -->
-    <div id="cm-editor" class="editor__codemirror no-rhythm"></div>
+    <div id="cm-editor" class="editor__codemirror no-rhythm no-trim"></div>
 
     <!-- HIDDEN SOURCE OF TRUTH (Synced with CM) -->
     <textarea
@@ -262,11 +266,12 @@ const bubbleIcons = Object.fromEntries(
   .editor__form {
     position: relative; /* Anchor for sticky children */
     width: 100%;
+    box-sizing: border-box;
 
     max-width: var(--line-width, 65ch);
-    align-items: center;
+    align-items: stretch;
     background: var(--color-background);
-    padding: var(--space-2) 0;
+    padding: var(--space-2);
     border-radius: var(--radius);
     box-shadow: var(--shadow-raised), var(--shadow-lg);
     display: flex;
@@ -301,11 +306,11 @@ const bubbleIcons = Object.fromEntries(
   /* CodeMirror Container Fixes */
   .editor__codemirror {
     font-family: var(--font-text);
-    font-size: var(--size-sm);
+    font-size: var(--size-base, var(--space-base, 1rem));
     flex-grow: 1;
     width: 100%;
+    min-width: 0;
     min-height: 30vh;
-    overflow: visible !important; /* CRITICAL FOR BUBBLE */
     outline: none;
   }
 
@@ -316,11 +321,12 @@ const bubbleIcons = Object.fromEntries(
     outline: none;
     min-height: var(--space-10);
     padding-bottom: var(--space);
+    min-width: 0;
   }
 
   :global(.cm-scroller) {
-    overflow: visible !important;
     font-family: var(--font-text) !important;
+    min-width: 0;
   }
 
   /* COMPREHENSIVE OUTLINE REMOVAL FOR ALL CODEMIRROR ELEMENTS */
@@ -335,74 +341,33 @@ const bubbleIcons = Object.fromEntries(
 
   :global(.cm-content) {
     outline: none !important;
+    white-space: pre-wrap !important;
+    word-break: break-word !important;
+    overflow-wrap: anywhere !important;
+    flex-shrink: 1 !important;
+    min-width: 0 !important;
   }
 
+  :global(.cm-line) {
+    white-space: pre-wrap !important;
+    word-break: break-word !important;
+    overflow-wrap: anywhere !important;
+    min-width: 0 !important;
+  }
+
+  /* Minimal placeholder styles */
   :global(.cm-placeholder, .cm-widgetBuffer) {
+    vertical-align: baseline !important;
+    color: var(--color-subtle) !important;
+  }
     vertical-align: baseline !important;
     color: var(--color-subtle) !important;
   }
   :global(.cm-widgetBuffer) {
     display: none !important;
   }
-  :global(.ͼ5, .ͼc) {
-    color: var(--color-subtle) !important;
-    font-family: var(--font-monospace) !important;
-  }
-  :global(.ͼ7) {
-    font-family: var(--font-header) !important;
-    font-weight: var(--font-weight-header);
-    text-decoration: none;
-  }
-  :global(.ͼ8) {
-    color: var(--color-italic) !important;
-  }
 
-  /* SELECTION BUBBLE - The "Floating Truth" */
-  :global(.cm-tooltip) {
-    z-index: 10000;
-  }
-
-  :global(.editor__selection-bubble) {
-    display: flex;
-    position: relative;
-    top: 0;
-    gap: var(--space-d3);
-    padding: var(--space-d3);
-    border: var(--border) !important;
-    border-radius: var(--radius) !important;
-    box-shadow: var(--shadow) !important;
-    background: var(--color-background) !important;
-  }
-
-  :global(.editor__selection-bubble button) {
-    background: transparent;
-    border: var(--stroke-width) solid transparent;
-    color: var(--color-foreground);
-    padding: var(--space-d2);
-    cursor: pointer;
-    border-radius: var(--radius);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin: 0;
-    width: var(--space);
-    height: var(--space);
-  }
-
-  :global(.editor__selection-bubble button svg) {
-    width: var(--soace);
-    height: var(--space);
-    display: block;
-  }
-
-  :global(.editor__selection-bubble button:hover) {
-    background: var(--color-surface);
-    border: var(--border);
-    box-shadow: var(--shadow);
-    color: var(--color-accent);
-  }
-
-  /* SMART STICKY FOOTER TOOLBAR */
+  /* Sticky footer toolbar */
   .editor__footer-toolbar {
     position: sticky;
     bottom: var(--space);
@@ -435,7 +400,7 @@ const bubbleIcons = Object.fromEntries(
 
 <script>
   // @ts-nocheck
-  import { EditorView, minimalSetup } from "codemirror";
+  import { EditorView } from "@codemirror/view";
   import { EditorState } from "@codemirror/state";
   import {
     placeholder,
@@ -451,19 +416,14 @@ const bubbleIcons = Object.fromEntries(
   import { navigate } from "astro:transitions/client";
 
   // Import the Standard Editor system
-  import {
-    weaverPreset,
-    toggleViewMode,
-    viewModeField,
-  } from "@modules/core/ui/codemirror";
-  import { imageUploadExtension } from "@modules/core/ui/image-upload.js";
+  import { editorPreset } from "@modules/writer/ui/codemirror";
+  import { imageUploadExtension } from "@modules/writer/ui/image-upload.js";
   // Load bubble icons resolved at build time by the Astro frontmatter.
   const iconSvgData = JSON.parse(
-    document.getElementById("writer-icons")?.textContent ?? "{}"
+    document.getElementById("writer-icons")?.textContent ?? "{}",
   );
 
   let editorView: EditorView | null = null;
-  let currentMode: "weaver" | "mechanic" = "weaver"; // Default to Weaver mode
 
   function initEditor() {
     const user = (window as any).__INITIAL_USER__ || {
@@ -492,10 +452,10 @@ const bubbleIcons = Object.fromEntries(
     // Icons are resolved at build time by the Astro frontmatter and injected
     // as JSON — no hardcoded SVG paths needed here.
     const iconSvgs = {
-      bold:   iconSvgData.bold   ?? "",
+      bold: iconSvgData.bold ?? "",
       italic: iconSvgData.italic ?? "",
-      link:   iconSvgData.link   ?? "",
-      code:   iconSvgData.code   ?? "",
+      link: iconSvgData.link ?? "",
+      code: iconSvgData.code ?? "",
     };
 
     const selectionTooltip = (state: EditorState): Tooltip | null => {
@@ -936,24 +896,6 @@ const bubbleIcons = Object.fromEntries(
       });
     }
 
-    // --- VIEW MODE TOGGLE ---
-    // Listen for ::view commands from Standard Gate
-    window.addEventListener("standard:toggle-view-mode", () => {
-      if (editorView) {
-        currentMode = toggleViewMode(editorView);
-        const modeLabel = currentMode === "weaver" ? "Formatted" : "Raw";
-        window.toast(`Switched to ${modeLabel} mode`, "info");
-      }
-    });
-
-    // Listen for raw YAML toggle
-    window.addEventListener("standard:toggle-raw", () => {
-      if (editorView) {
-        currentMode = toggleViewMode(editorView);
-        window.toast("Toggled raw mode", "info");
-      }
-    });
-
     // --- SUBMIT LOGIC ---
     form.onsubmit = async (e) => {
       e.preventDefault();
@@ -1072,7 +1014,7 @@ const bubbleIcons = Object.fromEntries(
           }
 
           // If this is a new anonymous note, add welcome parameter
-          if (!noteId && data?.isAnonymous && targetUrl) {
+          if (!noteId && !data?.isAuthenticated && targetUrl) {
             const url = new URL(targetUrl, window.location.origin);
             url.searchParams.set("welcome", "true");
             targetUrl = url.pathname + url.search;
@@ -1213,72 +1155,32 @@ const bubbleIcons = Object.fromEntries(
       },
     ]);
 
-    const weaverExtensions = weaverPreset({
-      livePreview: true,
-      frontmatterStyling: true,
-      typewriterScrolling: false, // Can be enabled later
-      zenMode: false, // Can be enabled later
-      extensions: [
-        minimalSetup,
-        placeholder("Start planting..."),
-        showTooltip.compute(["selection"], selectionTooltip),
-        imageUploadExtension, // Add image upload support
-        autocompletion({
-          override: [
-            (context) => {
-              let word = context.matchBefore(/\/[\w]*/);
-              if (!word) return null;
-              if (word.from === word.to && !context.explicit) return null;
-
-              const writerFolios = folios
-                .filter((p) => isModuleAllowed(p, user))
-                .filter((p) => p.atelier)
-                .map((p) => ({ ...p.atelier, id: p.id }));
-
-              return {
-                from: word.from,
-                options: writerFolios.map((folio) => ({
-                  label: "/" + folio.slashCommand,
-                  displayLabel: folio.slashCommand,
-                  detail: "Folio",
-                  apply: (view, completion, from, to) => {
-                    const insertText =
-                      typeof folio.insert === "function"
-                        ? folio.insert()
-                        : folio.insert;
-                    view.dispatch({
-                      changes: { from, to, insert: insertText },
-                    });
-                  },
-                })),
-              };
-            },
-          ],
-        }),
-        EditorView.updateListener.of((u) => {
-          if (u.docChanged) {
-            contentInput.value = u.state.doc.toString();
-            updatePreview(contentInput.value);
-            // Keep theme select in sync with any frontmatter edits
-            try {
-              syncThemeFromContent(contentInput.value);
-            } catch (e) {
-              // ignore sync failures
-            }
-            isDirty = true; // mark dirty on document change
+    const extensions = [
+      ...editorPreset({
+        frontmatterStyling: true,
+        livePreview: true
+      }),
+      placeholder("Start planting..."),
+      imageUploadExtension,
+      EditorView.updateListener.of((u) => {
+        if (u.docChanged) {
+          contentInput.value = u.state.doc.toString();
+          updatePreview(contentInput.value);
+          try {
+            syncThemeFromContent(contentInput.value);
+          } catch (e) {
+            // ignore
           }
-        }),
-        editorKeymap,
-      ],
-    });
+          isDirty = true;
+        }
+      }),
+      editorKeymap,
+    ];
 
     editorView = new EditorView({
       state: EditorState.create({
         doc: contentInput.value,
-        extensions: [
-          ...weaverExtensions,
-          viewModeField, // Track current view mode
-        ],
+        extensions: [...extensions],
       }),
       parent: cmContainer,
     });

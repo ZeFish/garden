@@ -46,6 +46,7 @@ export interface UserData {
   tier?: string;
   settings?: string | unknown; // JSON column for user preferences
   isAnonymous?: boolean;
+  isAuthenticated?: boolean;
   preferences?: UserPreferences;
 }
 
@@ -194,6 +195,7 @@ export default class User {
       this.raw.preferences = { ...DEFAULT_PREFERENCES };
     }
     this.raw.isAnonymous = this.raw.id === ANONYMOUS_ID;
+    this.raw.isAuthenticated = !this.raw.isAnonymous;
   }
 
   /**
@@ -226,20 +228,25 @@ export default class User {
     }
 
     // 2. Technical Heavy Lifting (Standard Framework)
-    const session = await getSession(request, secret, "std_session");
+    let sessionId = context.locals?.user?.id;
+    if (!sessionId) {
+      const legacySession = await getSession(request, secret, "std_session");
+      if (legacySession?.id) {
+        sessionId = legacySession.id;
+      }
+    }
 
-    if (session) {
-    } else {
+    if (!sessionId) {
       log.info("    Nice to meet you!");
     }
 
     // 3. Resolve Domain Identity
-    if (session?.id) {
+    if (sessionId) {
       const row = (await db
         .prepare(
           'SELECT id, username, email, role, tier, settings FROM "user" WHERE id = ?',
         )
-        .bind(session.id)
+        .bind(sessionId)
         .first()) as UserData;
 
       if (row) {
@@ -445,7 +452,7 @@ export default class User {
     }
 
     // 3. Write to DB (If Authenticated)
-    if (!this.raw.isAnonymous && this.db) {
+    if (this.raw.isAuthenticated && this.db) {
       try {
         const currentUser = (await this.db
           .prepare('SELECT settings FROM "user" WHERE id = ?')
@@ -523,7 +530,7 @@ export default class User {
     }
 
     // 4. Write to KV (Sync for high-performance retrieval)
-    if (!this.raw.isAnonymous && this.kv) {
+    if (this.raw.isAuthenticated && this.kv) {
       const key = `prefs:${this.raw.id}`;
       try {
         const currentRaw = await this.kv.get(key);
@@ -588,7 +595,7 @@ export default class User {
       return { allowed: true, reason: "Public/Unlisted content" };
     }
 
-    if (this.raw.isAnonymous) {
+    if (!this.raw.isAuthenticated) {
       return { allowed: false, reason: "Private content requires identity" };
     }
 
@@ -601,12 +608,12 @@ export default class User {
 
   canEdit(note: Note | { raw: any } | { data: any }): PermissionResult {
     log.debug("Checking edit permission:", {
-      isAnonymous: this.raw.isAnonymous,
+      isAnonymous: !this.raw.isAuthenticated,
       visitorId: this.raw.id,
       visitorUsername: this.raw.username,
     });
 
-    if (this.raw.isAnonymous)
+    if (!this.raw.isAuthenticated)
       return { allowed: false, reason: "Anonymous cannot edit" };
     const noteData =
       "raw" in note ? note.raw : "data" in note ? (note as any).data : note;
@@ -625,7 +632,7 @@ export default class User {
   }
 
   canDelete(note: Note | { raw: any } | { data: any }): PermissionResult {
-    if (this.raw.isAnonymous)
+    if (!this.raw.isAuthenticated)
       return { allowed: false, reason: "Anonymous cannot delete" };
     const noteData =
       "raw" in note ? note.raw : "data" in note ? (note as any).data : note;

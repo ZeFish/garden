@@ -82,7 +82,7 @@
   <div class="flex justify-between items-center mb border-b pb">
     <h2 class="mb-0">Share Note</h2>
     <button class="ghost icon" onclick={close} aria-label="Close">
-      <Icon icon="ph:x" />
+      <Icon icon="close" />
     </button>
   </div>
 
@@ -116,9 +116,9 @@
           aria-label="Copy short link"
         >
           {#if copiedShort}
-            <Icon icon="ph:check-bold" />
+            <Icon icon="check" />
           {:else}
-            <Icon icon="ph:copy" />
+            <Icon icon="copy" />
           {/if}
         </button>
       </div>
@@ -140,9 +140,9 @@
         <code class="font-mono small flex-1 ellipsis">{longUrl}</code>
         <button class="copy-btn" onclick={copyLong} aria-label="Copy full link">
           {#if copiedLong}
-            <Icon icon="ph:check-bold" />
+            <Icon icon="check" />
           {:else}
-            <Icon icon="ph:copy" />
+            <Icon icon="copy" />
           {/if}
         </button>
       </div>
@@ -152,7 +152,7 @@
     {#if navigator.share}
       <div class="text-center mt-half">
         <button class="secondary" onclick={shareNative}>
-          <Icon icon="ph:share-network" />
+          <Icon icon="share" />
           <span>Share via...</span>
         </button>
       </div>

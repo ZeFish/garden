@@ -80,7 +80,7 @@ if (note) {
 }
 
 // Check ownership (only for database notes)
-const isOwner = root?.user?.raw?.id === note?.raw?.owner_id && !root?.user?.raw?.isAnonymous;
+const isOwner = root?.user?.raw?.id === note?.raw?.owner_id && root?.user?.raw?.isAuthenticated;
 
 // Resolve Identity
 const username = note?.raw?.username;

@@ -12,14 +12,13 @@
     });
     return () => unsub();
   });
-
 </script>
 
-{#if currentUser?.id && !currentUser?.isAnonymous}
+{#if currentUser?.id && currentUser?.isAuthenticated}
   <UserMenu user={currentUser}>
     {#if currentUser.role === "admin"}
       <button class="ghost" data-launcher-view="::admin">
-        <Icon icon="ph:shield-chevron" class="secondary" />
+        <Icon icon="admin" class="secondary" />
         <span>Administration</span>
       </button>
       <div class="dropdown-divider"></div>

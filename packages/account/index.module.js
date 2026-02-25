@@ -51,7 +51,7 @@ export default {
           title: "Login / Register",
           desc: "Open authentication view",
           icon: "ph:sign-in",
-          size: { width: "standard", height: "standard" },
+          size: { width: "standard", height: "large" },
         },
       },
       {

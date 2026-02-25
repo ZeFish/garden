@@ -60,7 +60,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 
     log.debug("Root context created", {
       visitorId: root.user.raw.id,
-      isAnonymous: root.user.raw.isAnonymous,
+      isAuthenticated: root.user.raw.isAuthenticated,
       hasAuthor: !!root.author,
       author: root.author?.raw.username || null,
     });

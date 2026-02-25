@@ -14,7 +14,7 @@ export const actions = {
     accept: "json",
     handler: async (_, context) => {
       const { root } = context.locals;
-      if (!root?.user || root.user.raw.isAnonymous)
+      if (!root?.user || !root.user.raw.isAuthenticated)
         throw new Error("Auth required");
       const author = new Author(root, root.user.raw as AuthorData);
       const isVerified = !!author.raw.custom_domain_verified;
@@ -37,7 +37,7 @@ export const actions = {
     input: z.object({ domain: z.string().min(1) }),
     handler: async (input, context) => {
       const { root } = context.locals;
-      if (!root?.user || root.user.raw.isAnonymous)
+      if (!root?.user || !root.user.raw.isAuthenticated)
         throw new Error("Auth required");
       const author = new Author(root, root.user.raw as AuthorData);
       if (!author.raw.isPaying) throw new Error("Paid feature only");
@@ -54,7 +54,7 @@ export const actions = {
     accept: "json",
     handler: async (_, context) => {
       const { root } = context.locals;
-      if (!root?.user || root.user.raw.isAnonymous)
+      if (!root?.user || !root.user.raw.isAuthenticated)
         throw new Error("Auth required");
       const user = root.user.raw as AuthorData;
       if (!user.custom_domain || !user.custom_domain_verification_token)
@@ -74,7 +74,7 @@ export const actions = {
     accept: "json",
     handler: async (_, context) => {
       const { root } = context.locals;
-      if (!root?.user || root.user.raw.isAnonymous)
+      if (!root?.user || !root.user.raw.isAuthenticated)
         throw new Error("Auth required");
       const author = new Author(root, root.user.raw as AuthorData);
       await author.removeCustomDomain();
@@ -87,7 +87,7 @@ export const actions = {
     accept: "json",
     handler: async (_, context) => {
       const { root } = context.locals;
-      if (!root?.user || root.user.raw.isAnonymous)
+      if (!root?.user || !root.user.raw.isAuthenticated)
         throw new Error("Auth required");
       const author = new Author(root, root.user.raw as AuthorData);
       const result = await author.getOrCreateEmailAddress();
@@ -99,7 +99,7 @@ export const actions = {
     accept: "json",
     handler: async (_, context) => {
       const { root } = context.locals;
-      if (!root?.user || root.user.raw.isAnonymous)
+      if (!root?.user || !root.user.raw.isAuthenticated)
         throw new Error("Auth required");
       const author = new Author(root, root.user.raw as AuthorData);
       const result = await author.regenerateEmailAddress();

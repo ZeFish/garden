@@ -442,7 +442,7 @@
           >
             {#if !showInput}
               <button class="std-launcher-search-icon icon ghost">
-                <Icon icon="ph:magnifying-glass" class="text-xs" />
+                <Icon icon="search" class="text-xs" />
               </button>
             {/if}
 
@@ -485,7 +485,7 @@
               aria-label="Go back"
               transition:fade={{ duration: 500 }}
             >
-              <Icon icon="ph:arrow-left" />
+              <Icon icon="back" />
             </button>
           {/if}
           <button
@@ -495,7 +495,7 @@
             aria-label="Close launcher"
             title="Close"
           >
-            <Icon icon="ph:x" />
+            <Icon icon="close" />
           </button>
         </div>
       </header>
@@ -538,7 +538,7 @@
                   {#if item.icon}
                     <Icon icon={item.icon} />
                   {:else}
-                    <Icon icon="ph:tree" />
+                    <Icon icon="note" />
                   {/if}
                 </span>
 
@@ -574,7 +574,7 @@
       <!-- Footer -->
       <footer class="std-launcher-footer">
         <div>
-          {#if currentUser && (currentUser.isAuthenticated || (currentUser.id && currentUser.id !== "anonymous-system-user"))}
+          {#if currentUser && currentUser.isAuthenticated}
             <div class="std-launcher-user flex items-center gap-xs">
               <Avatar
                 src={currentUser.image}
@@ -621,6 +621,9 @@
     margin: 0;
     padding-top: var(--launcher-top, 15vh);
     font-family: var(--font-interface, sans-serif);
+    &:has(.std-launcher-body.fill) {
+      padding-top: var(--gap-body);
+    }
   }
 
   .std-launcher-backdrop {
@@ -658,14 +661,17 @@
     }
 
     &.compact {
-      max-width: 50vh;
+      max-width: 50vw;
     }
     &.standard {
-      max-width: 60vh;
+      max-width: 60vw;
     }
 
     &.large {
-      max-width: 70vh;
+      max-width: 70vw;
+    }
+    &.fill {
+      max-width: calc(100% - (var(--gap-body) * 2));
     }
   }
 
@@ -710,10 +716,6 @@
   .std-launcher-back-btn:hover {
     color: var(--color-foreground);
     background: var(--surface-highest);
-  }
-
-  .std-launcher-search-icon {
-    margin-left: var(--space-d2);
   }
 
   .std-launcher-search-area {
@@ -765,7 +767,7 @@
     color: var(--color-muted);
     caret-color: var(--color-accent);
     margin: 0;
-    padding: 0 var(--space) 0 var(--space-d2);
+    padding: 0 var(--space) 0 0;
     box-shadow: none;
     border-radius: 0 !important;
     text-shadow: none !important;
@@ -811,6 +813,10 @@
 
   .std-launcher-body.large {
     max-height: 70vh;
+  }
+
+  .std-launcher-body.fill {
+    max-height: calc(100% - (var(--gap-body) * 2)) !important;
   }
 
   /* List Items */
@@ -932,6 +938,7 @@
     }
     .std-launcher {
       margin-inline: 1rem;
+      max-width: 100% !important;
     }
   }
 </style>

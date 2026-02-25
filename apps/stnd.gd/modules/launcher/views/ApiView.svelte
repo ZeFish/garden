@@ -112,7 +112,7 @@
   <!-- Header -->
   <div class="flex items-center gap mb border-b pb">
     <button class="back-btn ghost icon" onclick={back}>
-      <Icon icon="ph:arrow-left" />
+      <Icon icon="back" />
     </button>
     <h2 class="mb-0">API Key</h2>
   </div>
@@ -160,9 +160,9 @@
                 : "Copy Key"}
             >
               {#if copied}
-                <Icon icon="ph:check" />
+                <Icon icon="check" />
               {:else}
-                <Icon icon="ph:copy" />
+                <Icon icon="copy" />
               {/if}
             </button>
             <button

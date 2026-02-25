@@ -59,6 +59,13 @@ export default function standard(options = {}) {
 
   const integration = {
     name: "@stnd/core",
+    prefetch: {
+      prefetchAll: true,
+      defaultStrategy: "viewport",
+    },
+    experimental: {
+      clientPrerender: true,
+    },
     hooks: {
       "astro:config:setup": async ({
         command,

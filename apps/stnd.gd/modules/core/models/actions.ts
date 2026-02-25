@@ -51,6 +51,7 @@ export const actions = {
                     noteId: note.raw.nano_id,
                     slug: note.raw.slug,
                     note: note.raw,
+                    isAuthenticated: locals.root.user.raw.isAuthenticated,
                 };
             } catch (error) {
                 log.error("Create note failed:", error);
@@ -69,7 +70,7 @@ export const actions = {
         }),
         handler: async (input, context) => {
             const { locals } = context;
-            if (!locals.root?.user || locals.root.user.raw.isAnonymous)
+            if (!locals.root?.user || !locals.root.user.raw.isAuthenticated)
                 throw new Error("Authentication required");
             try {
                 const { Note: NoteModel } = await import("./Note");
@@ -91,7 +92,7 @@ export const actions = {
         input: z.object({ slug: z.string() }),
         handler: async (input, context) => {
             const { locals } = context;
-            if (!locals.root?.user || locals.root.user.raw.isAnonymous)
+            if (!locals.root?.user || !locals.root.user.raw.isAuthenticated)
                 throw new Error("Authentication required");
             const { Note: NoteModel } = await import("./Note");
             await NoteModel.uproot(locals.root, input.slug);
@@ -131,7 +132,7 @@ export const actions = {
         input: z.object({ username: z.string().min(3).max(30) }),
         handler: async (input, context) => {
             const { root } = context.locals;
-            if (!root?.user || root.user.raw.isAnonymous) throw new Error("Auth required");
+            if (!root?.user || !root.user.raw.isAuthenticated) throw new Error("Auth required");
             const user = new Author(root, root.user.raw as any);
             await user.setUsername(sanitizeInput(input.username));
             return { success: true, user: user.raw };
@@ -142,7 +143,7 @@ export const actions = {
         accept: "json",
         handler: async (_, context) => {
             const { root } = context.locals;
-            if (!root?.user || root.user.raw.isAnonymous) throw new Error("Auth required");
+            if (!root?.user || !root.user.raw.isAuthenticated) throw new Error("Auth required");
             const user = new Author(root, root.user.raw as any);
             const newApiKey = await user.rotateApiKey();
             return { success: true, apiKey: newApiKey };
@@ -153,7 +154,7 @@ export const actions = {
         accept: "json",
         handler: async (_, context) => {
             const user = context.locals.root?.user;
-            return !user?.raw.isAnonymous ? {
+            return root.user?.raw.isAuthenticated ? {
                 id: user.raw.id, email: user.raw.email, username: user.raw.username
             } : null;
         },
@@ -200,7 +201,7 @@ export const actions = {
             }
 
             const user = root?.user;
-            if (!user || user.raw.isAnonymous) {
+            if (!user || !user.raw.isAuthenticated) {
                 // Anonymous: preferences are device-only (localStorage/cookies), nothing in KV.
                 return { preferences: user?.raw?.preferences || {} };
             }
@@ -235,7 +236,7 @@ export const actions = {
             await user.updatePreferences(patch);
 
             // 2. Sync to KV (if available and not anonymous)
-            if (kv && !user.raw.isAnonymous) {
+            if (kv && user.raw.isAuthenticated) {
                 const key = `prefs:${user.raw.id}`;
                 try {
                     const currentRaw = await kv.get(key);

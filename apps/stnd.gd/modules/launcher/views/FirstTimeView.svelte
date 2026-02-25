@@ -60,7 +60,7 @@
   <div class="flex justify-between items-center mb border-b pb">
     <h2 class="mb-0">🌱 Your thought is planted!</h2>
     <button class="ghost icon" onclick={close} aria-label="Close">
-      <Icon icon="ph:x" />
+      <Icon icon="close" />
     </button>
   </div>
 
@@ -88,9 +88,9 @@
       <code class="font-mono small flex-1 ellipsis">{shortUrl}</code>
       <button class="copy-btn" onclick={copyShort} aria-label="Copy short link">
         {#if copiedShort}
-          <Icon icon="ph:check-bold" />
+          <Icon icon="check" />
         {:else}
-          <Icon icon="ph:copy" />
+          <Icon icon="copy" />
         {/if}
       </button>
     </div>
@@ -144,9 +144,9 @@
         aria-label="Copy full link"
       >
         {#if copiedLong}
-          <Icon icon="ph:check-bold" />
+          <Icon icon="check" />
         {:else}
-          <Icon icon="ph:copy" />
+          <Icon icon="copy" />
         {/if}
       </button>
     </div>

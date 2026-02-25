@@ -16,8 +16,6 @@ const log = Log({ scope: "Notion" });
 
 // --- Notion block → extended markdown helpers ---
 
-
-
 /**
  * Use the n2m instance to convert the children of a given block into a
  * single markdown string.  Returns the trimmed `parent` output.
@@ -27,6 +25,16 @@ async function renderChildrenMd(
   blockId: string,
 ): Promise<string> {
   const childBlocks = await n2m.pageToMarkdown(blockId);
+
+  // HACK: prevent notion-to-md from dropping toggle blocks with empty children
+  const fixToggles = (blocks: any[]) => {
+    for (const b of blocks) {
+      if (b.type === "toggle") b.type = "custom_toggle";
+      if (b.children) fixToggles(b.children);
+    }
+  };
+  fixToggles(childBlocks);
+
   const childStr = n2m.toMarkdownString(childBlocks);
   return (childStr.parent || "").trim();
 }
@@ -184,11 +192,11 @@ async function downloadImage(
     });
 
     req.on("error", (err) => {
-      fs.unlink(destPath, () => { });
+      fs.unlink(destPath, () => {});
       reject(err);
     });
     file.on("error", (err) => {
-      fs.unlink(destPath, () => { });
+      fs.unlink(destPath, () => {});
       reject(err);
     });
   });
@@ -436,6 +444,16 @@ async function processPage(
   let mdContent = "";
   try {
     const mdBlocks = await n2m.pageToMarkdown(pageId);
+
+    // HACK: prevent notion-to-md from dropping toggle blocks with empty children
+    const fixToggles = (blocks: any[]) => {
+      for (const b of blocks) {
+        if (b.type === "toggle") b.type = "custom_toggle";
+        if (b.children) fixToggles(b.children);
+      }
+    };
+    fixToggles(mdBlocks);
+
     const mdString = n2m.toMarkdownString(mdBlocks);
     mdContent = mdString.parent || "";
 
@@ -726,9 +744,8 @@ export function notionLoader(options: NotionLoaderOptions): Loader {
         // Process nested children inside the callout
         let childContent = "";
         if (block.has_children) {
-          const childBlocks = await n2m.pageToMarkdown(block.id);
-          const childStr = n2m.toMarkdownString(childBlocks);
-          childContent = (childStr.parent || "")
+          const rawChildStr = await renderChildrenMd(n2m, block.id);
+          childContent = rawChildStr
             .trimEnd()
             .split("\n")
             .map((line: string) => `> ${line}`)
@@ -765,7 +782,9 @@ export function notionLoader(options: NotionLoaderOptions): Loader {
         for (const col of columns) {
           const md = await renderChildrenMd(n2m, col.id);
           // Remove all HTML code blocks and surrounding whitespace from column content
-          const cleaned = (md || "").replace(/\n*```html[\s\S]*?```\n*/g, "").trim();
+          const cleaned = (md || "")
+            .replace(/\n*```html[\s\S]*?```\n*/g, "")
+            .trim();
           parts.push(cleaned || "");
         }
 
@@ -829,7 +848,7 @@ export function notionLoader(options: NotionLoaderOptions): Loader {
         let hostname = "";
         try {
           hostname = new URL(url).hostname;
-        } catch { }
+        } catch {}
         return `<a class="bookmark" href="${url}" target="_blank" rel="noopener noreferrer"><span class="bookmark-title">${label}</span><span class="bookmark-url">${hostname}</span></a>`;
       });
 

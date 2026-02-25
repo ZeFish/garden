@@ -45,7 +45,7 @@ export const GET: APIRoute = async ({ locals, request }) => {
     // =========================================================================
 
     const user = root.user.raw;
-    const isAnonymous = user.isAnonymous;
+    const isAnonymous = !user.isAuthenticated;
     const preferences: Record<string, any> = user.preferences || {};
 
     // Environment variables (safe - never exposed to client)

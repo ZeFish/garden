@@ -131,7 +131,7 @@
     <div class="text-center">
       <h3 class="text-center">Log in to your account</h3>
 
-      <div class="flex justify-center">
+      <div class="flex justify-center no-rhythm">
         <button onclick={handleGoogleLogin} disabled={loading} class="h-2 px">
           Sign in with Google
         </button>
@@ -141,7 +141,7 @@
       </div>
       <hr class="my" />
 
-      <div class="flex justify-center">
+      <div class="flex justify-center no-rhythm">
         <input
           type="email"
           bind:value={email}

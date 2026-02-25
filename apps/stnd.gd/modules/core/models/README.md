@@ -39,7 +39,7 @@ const env = root.env;
 const bucket = root.bucket;
 
 // Check who's viewing
-if (root.user.raw.isAnonymous) {
+if (!root.user.raw.isAuthenticated) {
   console.log("Welcome, stranger");
 } else {
   console.log(`Logged in as ${root.user.raw.username}`);
@@ -262,7 +262,7 @@ const root = await Root.enter(context);
 const user = root.user;
 
 // Check status
-if (user.raw.isAnonymous) {
+if (!user.raw.isAuthenticated) {
   console.log("Not logged in");
 } else {
   console.log(`Logged in as ${user.raw.username}`);
