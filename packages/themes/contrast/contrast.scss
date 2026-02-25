@@ -1,0 +1,82 @@
+[data-theme="contrast"] {
+    /* High contrast strictly limits grayscales and relies on #000 and #fff */
+    --color-light-background: #ffffff;
+    --color-light-foreground: #000000;
+
+    --color-dark-background: #000000;
+    --color-dark-foreground: #ffffff;
+
+    /* Use bright, pure colors for accents for maximum visibility */
+    --color-light-accent: #0050ff;
+    /* Bright Blue */
+    --color-dark-accent: #ffff00;
+    /* Pure Yellow */
+
+    --color-border: var(--color-foreground);
+    /* Borders match text! */
+
+    /* Highly legible font pairings */
+    --font-text: "Atkinson Hyperlegible Next", sans-serif;
+    --font-header: "Oktah Round", sans-serif;
+
+    --font-weight-text: 500;
+    /* Slightly thicker base weight */
+    --font-weight-header: 800;
+    /* Max boldness */
+    --font-header-letter-spacing: 0.02em;
+
+    --line-height: 1.5;
+    --optical-ratio: 1.414;
+
+    /* High contrast elements must have distinct outlines */
+    :focus-visible {
+        outline: 4px solid var(--color-accent);
+        outline-offset: 4px;
+        border-radius: 4px;
+    }
+
+    button,
+    input,
+    select,
+    textarea,
+    .module-card,
+    blockquote,
+    pre {
+        border: 3px solid var(--color-foreground) !important;
+        border-radius: var(--radius-sm);
+    }
+
+    /* Text elements get stronger treatment */
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
+        text-transform: uppercase;
+        text-decoration: underline;
+        text-decoration-thickness: 3px;
+        text-underline-offset: 4px;
+    }
+
+    img {
+        filter: contrast(1.2);
+        /* Slightly increase image contrast */
+    }
+
+    a {
+        color: var(--color-accent);
+        text-decoration: underline;
+        text-decoration-thickness: 3px;
+        font-weight: 700;
+    }
+
+    /* Ensure text over accent background is readable (like buttons) */
+    .action-button.primary,
+    button.primary {
+        background: var(--color-accent);
+        color: var(--color-background);
+        border: 3px solid var(--color-background) !important;
+        box-shadow: 0 0 0 3px var(--color-accent);
+    }
+}

@@ -1,0 +1,56 @@
+[data-theme="calm"] {
+    /* Soft, earthy, desaturated pastel tokens to reduce visual fatigue */
+    --color-light-background: #eeebe5;
+    /* Soft taupe/sand */
+    --color-light-foreground: #4a4743;
+    /* Warm, low-contrast dark gray */
+
+    --color-dark-background: #1e1d1b;
+    /* Soft warm dark */
+    --color-dark-foreground: #cdcac4;
+    /* Muted light gray */
+
+    --color-accent: #6f8c7e;
+    /* Desaturated sage green */
+    --color-border: transparent;
+    /* Remove harsh lines */
+    --color-subtle: color-mix(in srgb, var(--color-foreground) 4%, transparent);
+
+    /* Soft, rounded typography */
+    --font-text: "Cargo Diatype", sans-serif;
+    --font-header: "Oktah Round", sans-serif;
+
+    --font-weight-text: 400;
+    --font-weight-header: 600;
+    /* Avoid aggressive boldness */
+    --font-header-letter-spacing: 0em;
+
+    --line-height: 1.6;
+    --optical-ratio: 1.333;
+    /* Softer scale increment limit */
+
+    /* Override structural tokens */
+    --radius-base: 16px;
+    --radius-md: 24px;
+    --radius-lg: 32px;
+
+    /* Universal overstimulation reducers */
+    * {
+        /* Globally soften transitions and shadows */
+        box-shadow: none !important;
+        transition-duration: 0.8s !important;
+        /* Make what little animation exists feel relaxed, or just slow it */
+    }
+
+    button,
+    .module-card,
+    a {
+        /* No sharp borders, rely purely on soft surface backgrounds */
+        border: none !important;
+    }
+
+    /* Specific softening for cards */
+    .module-card {
+        background: var(--color-subtle) !important;
+    }
+}
