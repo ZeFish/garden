@@ -57,17 +57,6 @@ export async function resolveIcon(iconName, attrs = {}) {
 
 // ── Installed package resolver ──────────────────────────────────
 
-/**
- * Try loading icon data from an installed `@iconify-json/{prefix}` package.
- * Uses dynamic import() for compatibility with Node.js, Cloudflare Workers,
- * and any other runtime that supports ESM.
- *
- * @param {string} prefix  Icon set prefix (e.g. "ph", "lucide", "mdi")
- * @param {string} name    Icon name within the set
- * @param {string} width
- * @param {string} height
- * @returns {Promise<string | null>}
- */
 async function fromPackage(prefix, name, width, height) {
   const iconSet = await loadIconSet(prefix);
   if (!iconSet) return null;
@@ -78,23 +67,12 @@ async function fromPackage(prefix, name, width, height) {
   return buildSvg(data, width, height);
 }
 
-/**
- * Load an icon set from the installed `@iconify-json/{prefix}` package.
- * Result is cached so each set is loaded at most once per build.
- *
- * Uses dynamic import() which works in Node.js, Cloudflare Workers,
- * and Vite SSR without requiring `node:module` or `createRequire`.
- *
- * @param {string} prefix
- * @returns {Promise<object | null>}
- */
 async function loadIconSet(prefix) {
   if (setCache.has(prefix)) {
     const cached = setCache.get(prefix);
     return cached === false ? null : cached;
   }
 
-  // Static icon set resolution
   const iconSet = staticIconSets[prefix];
   if (iconSet && iconSet.icons) {
     setCache.set(prefix, iconSet);
@@ -107,17 +85,6 @@ async function loadIconSet(prefix) {
 
 // ── Iconify API fallback ────────────────────────────────────────
 
-/**
- * Fetch an icon from the public Iconify API.
- * Works for any of the 150+ icon sets — no install required.
- * Only runs at build time (Astro SSR/SSG), never shipped to the client.
- *
- * @param {string} prefix
- * @param {string} name
- * @param {string} width
- * @param {string} height
- * @returns {Promise<string | null>}
- */
 async function fromApi(prefix, name, width, height) {
   try {
     const url = `https://api.iconify.design/${prefix}/${name}.svg?width=${encodeURIComponent(width)}&height=${encodeURIComponent(height)}`;
@@ -125,7 +92,6 @@ async function fromApi(prefix, name, width, height) {
     if (!res.ok) return null;
 
     const svg = await res.text();
-    // Quick sanity check — the API returns SVG markup
     if (!svg.startsWith("<svg")) return null;
     return svg;
   } catch {
@@ -135,14 +101,6 @@ async function fromApi(prefix, name, width, height) {
 
 // ── SVG builder ─────────────────────────────────────────────────
 
-/**
- * Convert parsed icon data into a complete SVG string.
- *
- * @param {object} data  Icon data from `getIconData()`
- * @param {string} width
- * @param {string} height
- * @returns {string}
- */
 function buildSvg(data, width, height) {
   const rendered = iconToSVG(data, {});
   const attributes = {

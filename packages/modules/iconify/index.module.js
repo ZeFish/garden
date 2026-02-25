@@ -5,5 +5,5 @@
 export default {
   id: "stnd-iconify",
   name: "Stnd :: Client :: Iconify",
-  scripts: ["@stnd/modules/iconify/client"],
+  scripts: [{ src: "@stnd/icon/client", init: "initIconify" }],
 };

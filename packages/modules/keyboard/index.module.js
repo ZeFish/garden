@@ -5,5 +5,5 @@
 export default {
   id: "stnd-keyboard",
   name: "Stnd :: Client :: Keyboard",
-  client: ["@stnd/client/keyboard"],
+  scripts: [{ src: "@stnd/client/keyboard", init: "initKeyboard" }],
 };

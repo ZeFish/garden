@@ -2,7 +2,7 @@
  * 🦴 The Spine — Foundation Folio
  *
  * The spine is the binding of the book. It holds together:
- *   - Domain models (Root, Visitor, Author, Note, Garden)
+ *   - Domain models (Root, User, Author, Note, Garden)
  *   - Core layouts (Base, Forest, Header, Footer)
  *   - Shared components (Logo, stones)
  *   - Client-side boot and URL utilities
@@ -27,10 +27,6 @@ export default {
     "@stnd/fonts/instrument-sans",
     "@stnd/modules/themes",
   ],
-  store: {
-    user: "@stnd/account/models/User.js#userStore",
-  },
-
   scripts: ["./client/boot.js"],
 
   aliases: {

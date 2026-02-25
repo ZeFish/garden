@@ -1,23 +1,25 @@
 /**
- * Standard OS Runtime Store
+ * @stnd/store — Standard Runtime Store
  *
- * A tiny provide/inject service registry for the Standard framework.
+ * A typed provide/inject service registry for the Standard framework.
  * Any module can provide a service (store, function, value), and any
  * module can inject it — no props, no config serialization, no coupling.
  *
  * This is the framework's nervous system: a shared Map that lives for
- * the lifetime of the page. Modules write to it in their boot scripts,
- * components read from it when they mount.
+ * the lifetime of the page. Modules write to it in their boot scripts
+ * (or via the `store:` field in module manifests), components read from
+ * it when they mount.
  *
  * @example
- *   // In your app's boot script (e.g. modules/core/client/boot.js):
- *   import { provide } from "@stnd/utils/store";
- *   import { visitorStore } from "@modules/core/models/Visitor.js";
- *   provide("user", visitorStore);
+ *   // Provided automatically via module manifest store: field.
+ *   // Or manually in a boot script:
+ *   import { provide } from "@stnd/store";
+ *   import { userStore } from "@stnd/account/models/User.js";
+ *   provide("user", userStore);
  *
  * @example
  *   // In any component or module:
- *   import { inject } from "@stnd/utils/store";
+ *   import { inject } from "@stnd/store";
  *   const userStore = inject("user");
  *
  * @example
@@ -25,14 +27,18 @@
  *   const search = inject("search", async () => []);
  *
  * @example
- *   // Check what's registered (dev/debug):
- *   import { entries } from "@stnd/utils/store";
- *   console.log(entries()); // [["user", ...], ["search", ...]]
+ *   // Inspect what's registered (dev/debug):
+ *   import { entries } from "@stnd/store";
+ *   console.log(entries()); // [["user", ...], ["search", ...], ...]
  *
- * @module @stnd/utils/store
+ * @module @stnd/store
  */
 
-const store = new Map();
+import Log from "@stnd/log";
+
+const log = Log({ scope: "store" });
+
+const _store = new Map();
 
 /**
  * Register a service in the runtime store.
@@ -40,11 +46,16 @@ const store = new Map();
  * Call this in boot scripts or module init code — before consumers mount.
  * Calling provide twice with the same key overwrites the previous value.
  *
- * @param {string} key   — A well-known key (e.g. "user", "search", "locale")
+ * @param {string} key   — A well-known key (e.g. "user", "search", "dialog")
  * @param {*}      value — Anything: a Svelte store, a function, a primitive, an object
  */
 export function provide(key, value) {
-  store.set(key, value);
+  if (_store.has(key)) {
+    log.warn(`[provide] overwriting existing key: "${key}"`);
+  } else {
+    log.debug(`[provide] "${key}"`);
+  }
+  _store.set(key, value);
 }
 
 /**
@@ -57,7 +68,16 @@ export function provide(key, value) {
  * @returns {*}
  */
 export function inject(key, fallback = null) {
-  return store.has(key) ? store.get(key) : fallback;
+  if (!_store.has(key)) {
+    if (fallback === null) {
+      log.warn(`[inject] "${key}" not found — returning null`);
+    } else {
+      log.debug(`[inject] "${key}" not found — returning fallback`);
+    }
+    return fallback;
+  }
+  log.debug(`[inject] "${key}"`);
+  return _store.get(key);
 }
 
 /**
@@ -67,7 +87,7 @@ export function inject(key, fallback = null) {
  * @returns {boolean}
  */
 export function has(key) {
-  return store.has(key);
+  return _store.has(key);
 }
 
 /**
@@ -77,7 +97,11 @@ export function has(key) {
  * @returns {boolean} — true if the key existed
  */
 export function revoke(key) {
-  return store.delete(key);
+  const existed = _store.delete(key);
+  if (existed) {
+    log.debug(`[revoke] "${key}"`);
+  }
+  return existed;
 }
 
 /**
@@ -86,12 +110,13 @@ export function revoke(key) {
  * @returns {[string, *][]}
  */
 export function entries() {
-  return [...store.entries()];
+  return [..._store.entries()];
 }
 
 /**
  * Clear the entire store. Use with caution — mainly for tests.
  */
 export function clear() {
-  store.clear();
+  log.warn("[clear] store wiped");
+  _store.clear();
 }

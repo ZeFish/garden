@@ -32,7 +32,7 @@ export const actions = {
       const { db, bucket } = root;
       const ext = file.name.split(".").pop()?.toLowerCase();
       const isTempNote = noteId.startsWith("temp-");
-      let userId = root?.visitor?.raw?.id || ANONYMOUS_CONSTANTS.USER_ID;
+      let userId = root?.user?.raw?.id || ANONYMOUS_CONSTANTS.USER_ID;
 
       const hash = crypto.randomUUID();
       const filename = `${userId}/${noteId}/${hash}.${ext}`;

@@ -1,0 +1,17 @@
+{
+  "name": "@stnd/store",
+  "version": "0.5.0",
+  "type": "module",
+  "author": "Francis Fontaine",
+  "license": "MIT",
+  "main": "./index.js",
+  "exports": {
+    ".": "./index.js"
+  },
+  "dependencies": {
+    "@stnd/log": "workspace:*"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

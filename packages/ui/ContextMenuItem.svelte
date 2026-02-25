@@ -1,6 +1,6 @@
 <script>
   import { getContext } from "svelte";
-  import Icon from "./Icon.svelte";
+  import Icon from "@stnd/icon/Icon.svelte";
 
   /**
    * @typedef {Object} ContextMenuItemProps

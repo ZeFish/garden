@@ -31,7 +31,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
   // ──────────────────────────────────────────────
   // 1. ASSET SKIP
   // Static files don't need a database connection,
-  // a visitor session, or a garden context.
+  // a user session, or a garden context.
   // ──────────────────────────────────────────────
   const isDynamicCSSEndpoint =
     url.pathname.endsWith(".css") &&
@@ -51,7 +51,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
   // ──────────────────────────────────────────────
   // 2. ROOT INITIALIZATION
   // "Every request creates a root."
-  // Root.enter() resolves env → db → Visitor → Garden
+  // Root.enter() resolves env → db → User → Garden
   // and attaches everything to context.locals.root
   // ──────────────────────────────────────────────
   try {
@@ -59,8 +59,8 @@ export const onRequest = defineMiddleware(async (context, next) => {
     (context.locals as any).root = root;
 
     log.debug("Root context created", {
-      visitorId: root.visitor.raw.id,
-      isAnonymous: root.visitor.raw.isAnonymous,
+      visitorId: root.user.raw.id,
+      isAnonymous: root.user.raw.isAnonymous,
       hasAuthor: !!root.author,
       author: root.author?.raw.username || null,
     });

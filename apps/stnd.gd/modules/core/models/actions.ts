@@ -8,7 +8,7 @@ import Log from "@stnd/log";
 
 import type { Note } from "./Note";
 import Author from "./Author";
-import Visitor, { ANONYMOUS_CONSTANTS } from "./User";
+import User, { ANONYMOUS_CONSTANTS } from "./User";
 
 const log = Log({ scope: "garden-actions" });
 
@@ -38,8 +38,8 @@ export const actions = {
         }),
         handler: async (input, context) => {
             const { locals } = context;
-            if (!locals.root?.visitor)
-                throw new Error("Visitor required");
+            if (!locals.root?.user)
+                throw new Error("User required");
             try {
                 const { Note: NoteModel } = await import("./Note");
                 const title = input.title ? sanitizeInput(input.title) : undefined;
@@ -69,7 +69,7 @@ export const actions = {
         }),
         handler: async (input, context) => {
             const { locals } = context;
-            if (!locals.root?.visitor || locals.root.visitor.raw.isAnonymous)
+            if (!locals.root?.user || locals.root.user.raw.isAnonymous)
                 throw new Error("Authentication required");
             try {
                 const { Note: NoteModel } = await import("./Note");
@@ -91,7 +91,7 @@ export const actions = {
         input: z.object({ slug: z.string() }),
         handler: async (input, context) => {
             const { locals } = context;
-            if (!locals.root?.visitor || locals.root.visitor.raw.isAnonymous)
+            if (!locals.root?.user || locals.root.user.raw.isAnonymous)
                 throw new Error("Authentication required");
             const { Note: NoteModel } = await import("./Note");
             await NoteModel.uproot(locals.root, input.slug);
@@ -120,7 +120,7 @@ export const actions = {
                 input.includeRelated ? note.getRelated() : null,
                 input.includeVitality ? note.getVitality() : null,
             ]);
-            const canEdit = root.visitor.canEdit(note).allowed;
+            const canEdit = root.user.canEdit(note).allowed;
             return note.serialize({ html, backlinks, related, vitality, canEdit });
         },
     }),
@@ -131,8 +131,8 @@ export const actions = {
         input: z.object({ username: z.string().min(3).max(30) }),
         handler: async (input, context) => {
             const { root } = context.locals;
-            if (!root?.visitor || root.visitor.raw.isAnonymous) throw new Error("Auth required");
-            const user = new Author(root, root.visitor.raw as any);
+            if (!root?.user || root.user.raw.isAnonymous) throw new Error("Auth required");
+            const user = new Author(root, root.user.raw as any);
             await user.setUsername(sanitizeInput(input.username));
             return { success: true, user: user.raw };
         },
@@ -142,8 +142,8 @@ export const actions = {
         accept: "json",
         handler: async (_, context) => {
             const { root } = context.locals;
-            if (!root?.visitor || root.visitor.raw.isAnonymous) throw new Error("Auth required");
-            const user = new Author(root, root.visitor.raw as any);
+            if (!root?.user || root.user.raw.isAnonymous) throw new Error("Auth required");
+            const user = new Author(root, root.user.raw as any);
             const newApiKey = await user.rotateApiKey();
             return { success: true, apiKey: newApiKey };
         },
@@ -152,9 +152,9 @@ export const actions = {
     getCurrentGardener: defineAction({
         accept: "json",
         handler: async (_, context) => {
-            const visitor = context.locals.root?.visitor;
-            return !visitor?.raw.isAnonymous ? {
-                id: visitor.raw.id, email: visitor.raw.email, username: visitor.raw.username
+            const user = context.locals.root?.user;
+            return !user?.raw.isAnonymous ? {
+                id: user.raw.id, email: user.raw.email, username: user.raw.username
             } : null;
         },
     }),
@@ -195,25 +195,25 @@ export const actions = {
             const kv = env.GARDEN_KV || env.KV;
 
             if (!kv) {
-                log.warn("GARDEN_KV not available in getPreferences, falling back to Visitor");
-                return { preferences: root?.visitor?.raw?.preferences || {} };
+                log.warn("GARDEN_KV not available in getPreferences, falling back to User");
+                return { preferences: root?.user?.raw?.preferences || {} };
             }
 
-            const visitor = root?.visitor;
-            if (!visitor || visitor.raw.isAnonymous) {
+            const user = root?.user;
+            if (!user || user.raw.isAnonymous) {
                 // Anonymous: preferences are device-only (localStorage/cookies), nothing in KV.
-                return { preferences: visitor?.raw?.preferences || {} };
+                return { preferences: user?.raw?.preferences || {} };
             }
 
-            const key = `prefs:${visitor.raw.id}`;
+            const key = `prefs:${user.raw.id}`;
             try {
                 const stored = await kv.get(key);
-                if (!stored) return { preferences: visitor.raw.preferences || {} };
+                if (!stored) return { preferences: user.raw.preferences || {} };
                 const parsed = JSON.parse(stored);
                 return { preferences: parsed || {} };
             } catch (e) {
                 log.warn("Failed to read preferences from KV", e);
-                return { preferences: visitor.raw.preferences || {} };
+                return { preferences: user.raw.preferences || {} };
             }
         },
     }),
@@ -228,15 +228,15 @@ export const actions = {
             const env = root?.env || {};
             const kv = env.GARDEN_KV || env.KV;
 
-            const visitor = root?.visitor;
-            if (!visitor) throw new Error("Service unavailable");
+            const user = root?.user;
+            if (!user) throw new Error("Service unavailable");
 
-            // 1. Update Visitor (D1 + Cookies fallback)
-            await visitor.updatePreferences(patch);
+            // 1. Update User (D1 + Cookies fallback)
+            await user.updatePreferences(patch);
 
             // 2. Sync to KV (if available and not anonymous)
-            if (kv && !visitor.raw.isAnonymous) {
-                const key = `prefs:${visitor.raw.id}`;
+            if (kv && !user.raw.isAnonymous) {
+                const key = `prefs:${user.raw.id}`;
                 try {
                     const currentRaw = await kv.get(key);
                     let current: Record<string, any> = {};

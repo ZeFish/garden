@@ -5,5 +5,5 @@
 export default {
   id: "stnd-copy-buttons",
   name: "Stnd :: Client :: Copy Buttons",
-  client: ["@stnd/client/copy-buttons"],
+  scripts: [{ src: "@stnd/client/copy-buttons", init: "initCopyButtons", refresh: "refreshCopyButtons" }],
 };

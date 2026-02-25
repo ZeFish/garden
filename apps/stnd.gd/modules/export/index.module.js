@@ -96,8 +96,8 @@ export default {
       };
 
       const exportGarden = async () => {
-        const { visitorStore } = await import("@modules/core/models/User");
-        const currentUser = visitorStore.get();
+        const { userStore } = await import("@modules/core/models/User");
+        const currentUser = userStore.get();
         if (!currentUser) {
           window.toast("Please log in to export your garden", "error");
           return;

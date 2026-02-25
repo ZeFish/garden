@@ -11,7 +11,9 @@
     "./*": "./*"
   },
   "dependencies": {
+    "@stnd/icon": "workspace:*",
     "@stnd/log": "workspace:*",
+    "@stnd/store": "workspace:*",
     "svelte": "^5.50.1"
   },
   "peerDependencies": {

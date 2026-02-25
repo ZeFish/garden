@@ -7,7 +7,7 @@ This is the working shop. Everything in here either renders the interface, handl
 - `pages/` — Routes and API endpoints. Public face and edge logic.
 - `modules/core/ui/` — Astro and Svelte components. UI parts, no business logic. (Formerly `components/`)
 - `layouts/` — Page shells and global structure.
-- `garden/` — Domain models. Root, Garden, Note, Author, Visitor.
+- `garden/` — Domain models. Root, Garden, Note, Author, User.
 - `press/` — Rendering engine and typography helpers.
 - `spores/` — Folio system features. Optional, removable, contained.
 - `shared/` and `shed/` — Pure utilities and small helpers.

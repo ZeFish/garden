@@ -144,8 +144,8 @@ declare namespace App {
     // The "Root" Context - Your main entry point
     root: import("../modules/core/models/Root").default;
 
-    // The Visitor - the person viewing (could be anonymous or authenticated)
-    visitor?: import("../modules/core/models/User").default;
+    // The User - the person viewing (could be anonymous or authenticated)
+    user?: import("../modules/core/models/User").default;
 
     // The Author - the owner of this content (if on a custom domain)
     author?: import("../modules/core/models/Author").default;
@@ -159,7 +159,7 @@ declare namespace App {
 }
 
 interface Window {
-  __INITIAL_VISITOR__: App.Locals["visitor"];
-  clearVisitor: () => void;
-  setVisitor: (visitor: any) => void;
+  __INITIAL_USER__: App.Locals["user"];
+  clearUser: () => void;
+  setUser: (user: any) => void;
 }

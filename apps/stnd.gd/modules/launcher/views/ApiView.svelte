@@ -2,11 +2,11 @@
   import { onMount } from "svelte";
 
   import {
-    visitorStore,
-    setVisitor,
+    userStore,
+    setUser,
     ANONYMOUS_CONSTANTS,
   } from "@modules/core/models/User";
-  import Icon from "@stnd/ui/Icon.svelte";
+  import Icon from "@stnd/icon/Icon.svelte";
   import { actions } from "astro:actions";
 
   // Props using Svelte 5 runes
@@ -17,9 +17,9 @@
 
   import { launcherView } from "@stnd/launcher/launcher";
 
-  let currentUser = $state(visitorStore.get());
+  let currentUser = $state(userStore.get());
   onMount(() => {
-    const unsubscribe = visitorStore.subscribe((value) => {
+    const unsubscribe = userStore.subscribe((value) => {
       currentUser = value;
     });
     return unsubscribe;
@@ -78,7 +78,7 @@
       if (data.success && data.apiKey) {
         // Update local store immediately
         const updatedUser = { ...currentUser, api_key: data.apiKey };
-        setVisitor(updatedUser);
+        setUser(updatedUser);
 
         // Show success toast (using global event)
         window.dispatchEvent(

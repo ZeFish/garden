@@ -110,8 +110,8 @@ const { root } = Astro.locals;
           </ul>
 
           {
-            root?.garden?.visitor?.raw ? (
-              root?.garden?.visitor?.raw?.tier === "free" ? (
+            root?.garden?.user?.raw ? (
+              root?.garden?.user?.raw?.tier === "free" ? (
                 <button class="btn ghost w-full mt-2" disabled>
                   Current Tier
                 </button>
@@ -184,8 +184,8 @@ const { root } = Astro.locals;
           </ul>
 
           {
-            root?.garden?.visitor?.raw ? (
-              root?.garden?.visitor?.raw?.tier === "paid" ? (
+            root?.garden?.user?.raw ? (
+              root?.garden?.user?.raw?.tier === "paid" ? (
                 <button class="btn ghost w-full mt-2" disabled>
                   Current Tier
                 </button>
@@ -312,7 +312,7 @@ const { root } = Astro.locals;
       </p>
       <div class="mt-2">
         {
-          !root?.garden?.visitor?.raw?.isAnonymous ? (
+          !root?.garden?.user?.raw?.isAnonymous ? (
             <a href="/writer" class="btn primary" data-astro-prefetch>
               Start Writing
             </a>

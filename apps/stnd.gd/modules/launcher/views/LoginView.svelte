@@ -1,5 +1,5 @@
 <script>
-  import { visitorStore } from "@modules/core/models/User";
+  import { userStore } from "@modules/core/models/User";
   import { signIn } from "@stnd/account/client";
 
   // Props
@@ -93,11 +93,11 @@
         // Because BetterAuth handles session, data.user has the standard info
         if (!data.user.username) {
           step = "username";
-          visitorStore.set(data.user); // Update global store
+          userStore.set(data.user); // Update global store
           console.info("Login successful, username required", data.user);
         } else {
           step = "success";
-          visitorStore.set(data.user); // Update global store
+          userStore.set(data.user); // Update global store
           console.info("Login successful", data.user);
           setTimeout(() => {
             close(); // Close gate on success
@@ -122,11 +122,11 @@
             const ctx = data?.context;
             if (ctx && ctx.user && !ctx.user.username) {
               step = "username";
-              visitorStore.set(ctx.user);
+              userStore.set(ctx.user);
               console.info("Passkey login successful, username required");
             } else {
               step = "success";
-              if (ctx?.user) visitorStore.set(ctx.user);
+              if (ctx?.user) userStore.set(ctx.user);
               window.toast("Passkey verification successful!", "success");
               setTimeout(() => {
                 close();
@@ -257,7 +257,7 @@
         window.toast(error.message || "Failed to set username", "error");
       } else if (data.success) {
         step = "success";
-        visitorStore.set(data.user); // Update with new username
+        userStore.set(data.user); // Update with new username
         window.toast("Username set successfully!", "success");
         console.info("You now have your identity!", data.user);
         setTimeout(() => {

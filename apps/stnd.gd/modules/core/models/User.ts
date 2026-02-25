@@ -14,7 +14,7 @@ import Log from "@stnd/log";
 // Removed static import to avoid vite bundling for client
 // import { env as cfEnv } from "cloudflare:workers";
 
-const log = Log({ scope: "Visitor" });
+const log = Log({ scope: "User" });
 
 // Anonymous user ID constant
 const ANONYMOUS_ID = "anonymous-system-user";
@@ -36,9 +36,9 @@ export interface PermissionResult {
 export type Permission = "view" | "edit" | "delete" | "create" | "admin";
 
 /**
- * Core identity data for a Visitor.
+ * Core identity data for a User.
  */
-export interface VisitorData {
+export interface UserData {
   id: string;
   username?: string;
   email?: string;
@@ -46,26 +46,26 @@ export interface VisitorData {
   tier?: string;
   settings?: string | unknown; // JSON column for user preferences
   isAnonymous?: boolean;
-  preferences?: VisitorPreferences;
+  preferences?: UserPreferences;
 }
 
 /**
  * User preferences resolved from cookies/headers.
  */
-export interface VisitorPreferences {
+export interface UserPreferences {
   theme: string;
   colorMode: string;
   uiLanguage: string;
 }
 
-const DEFAULT_PREFERENCES: VisitorPreferences = {
+const DEFAULT_PREFERENCES: UserPreferences = {
   theme: "",
   colorMode: "light",
   uiLanguage: "en",
 };
 
 /**
- * Visitor interface for auth store
+ * User interface for auth store
  */
 interface VisitorAuth {
   id: string;
@@ -91,12 +91,12 @@ export const ANONYMOUS_CONSTANTS = {
 // ============================================================================
 
 export {
-  userStore as visitorStore,
-  setUser as setVisitor,
-  clearUser as clearVisitor,
+  userStore,
+  setUser,
+  clearUser,
 } from "@stnd/account/models/User.js";
 
-export function getVisitorPreferences(): VisitorPreferences {
+export function getUserPreferences(): UserPreferences {
   if (typeof document === "undefined") {
     return { ...DEFAULT_PREFERENCES };
   }
@@ -114,12 +114,12 @@ export function getVisitorPreferences(): VisitorPreferences {
 
     return { ...DEFAULT_PREFERENCES, ...parsed };
   } catch (error) {
-    log.warn("Failed to read visitor preferences cookie:", error);
+    log.warn("Failed to read user preferences cookie:", error);
     return { ...DEFAULT_PREFERENCES };
   }
 }
 
-export async function fetchVisitorPreferences(): Promise<VisitorPreferences> {
+export async function fetchUserPreferences(): Promise<UserPreferences> {
   if (typeof window === "undefined") {
     log.warn("Preference fetch requires browser environment.");
     return { ...DEFAULT_PREFERENCES };
@@ -135,13 +135,13 @@ export async function fetchVisitorPreferences(): Promise<VisitorPreferences> {
 
     return { ...DEFAULT_PREFERENCES, ...(data?.data || {}) };
   } catch (error) {
-    log.warn("Failed to fetch visitor preferences:", error);
+    log.warn("Failed to fetch user preferences:", error);
     return { ...DEFAULT_PREFERENCES };
   }
 }
 
-export async function saveVisitorPreferences(
-  newPrefs: Partial<VisitorPreferences>,
+export async function saveUserPreferences(
+  newPrefs: Partial<UserPreferences>,
 ): Promise<boolean> {
   if (typeof window === "undefined") {
     log.warn("Preference save requires browser environment.");
@@ -164,7 +164,7 @@ export async function saveVisitorPreferences(
 
     return true;
   } catch (error) {
-    log.warn("Failed to save visitor preferences:", error);
+    log.warn("Failed to save user preferences:", error);
     return false;
   }
 }
@@ -177,14 +177,14 @@ export async function saveVisitorPreferences(
  * THE VISITOR
  * Represents the actor currently interacting with the garden.
  */
-export default class Visitor {
+export default class User {
   // Hold reference to cookies for writing preferences
   private cookies?: AstroCookies;
   private db?: any;
   private kv?: any;
-  public raw: VisitorData;
+  public raw: UserData;
 
-  constructor(raw: VisitorData, cookies?: AstroCookies, db?: any, kv?: any) {
+  constructor(raw: UserData, cookies?: AstroCookies, db?: any, kv?: any) {
     this.raw = raw;
     this.cookies = cookies;
     this.db = db;
@@ -197,18 +197,18 @@ export default class Visitor {
   }
 
   /**
-   * FACTORY: Create a Visitor within the Root context
+   * FACTORY: Create a User within the Root context
    *
    * @param root The Root context
    * @param context Astro APIContext (for cookies/headers)
    */
-  static async fromUrl(root: Root, context: APIContext): Promise<Visitor> {
+  static async fromUrl(root: Root, context: APIContext): Promise<User> {
     const { request, cookies } = context;
     const { db, env } = root;
     const secret = env.JWT_SECRET || "dev-secret-key-change-me";
 
     // Default preferences
-    const DEFAULT_PREFS: VisitorPreferences = { ...DEFAULT_PREFERENCES };
+    const DEFAULT_PREFS: UserPreferences = { ...DEFAULT_PREFERENCES };
 
     // 1. READ COOKIE PREFERENCES (The "Device" State)
     let cookiePrefs = { ...DEFAULT_PREFS };
@@ -240,13 +240,13 @@ export default class Visitor {
           'SELECT id, username, email, role, tier, settings FROM "user" WHERE id = ?',
         )
         .bind(session.id)
-        .first()) as VisitorData;
+        .first()) as UserData;
 
       if (row) {
         log.info(`    ${row.role}: ${row.username} <${row.email}>`);
 
         // 4. Load DB preferences from settings JSON column
-        const dbPrefs: Partial<VisitorPreferences> = {};
+        const dbPrefs: Partial<UserPreferences> = {};
 
         if (row.settings) {
           try {
@@ -272,7 +272,7 @@ export default class Visitor {
 
         // 5. MERGE STRATEGY: DB wins conflicts, Cookie fills gaps
         // This ensures: Account state > Device state > Defaults
-        const finalPrefs: VisitorPreferences = {
+        const finalPrefs: UserPreferences = {
           theme: dbPrefs.theme ?? cookiePrefs.theme ?? DEFAULT_PREFS.theme,
           colorMode:
             dbPrefs.colorMode ??
@@ -303,12 +303,12 @@ export default class Visitor {
           }
         }
 
-        return new Visitor(row, cookies, db, env.GARDEN_KV || env.KV);
+        return new User(row, cookies, db, env.GARDEN_KV || env.KV);
       }
     }
 
     // Anonymous user - use cookie preferences
-    const anonVisitor = new Visitor(
+    const anonVisitor = new User(
       {
         id: ANONYMOUS_ID,
         username: ANONYMOUS_CONSTANTS.USERNAME,
@@ -323,8 +323,8 @@ export default class Visitor {
     return anonVisitor;
   }
 
-  static anonymous(): Visitor {
-    return new Visitor({
+  static anonymous(): User {
+    return new User({
       id: ANONYMOUS_ID,
       username: ANONYMOUS_CONSTANTS.USERNAME,
       tier: "anonymous",
@@ -368,7 +368,7 @@ export default class Visitor {
   static async createAnonymous(
     garden: Garden | any,
     data: { email: string },
-  ): Promise<VisitorData | null> {
+  ): Promise<UserData | null> {
     const db = garden.db;
     const normalizedEmail = validateEmail(data.email);
 
@@ -388,7 +388,7 @@ export default class Visitor {
     // Note: D1 might not return exactly the UUID we inserted via last_row_id.
     // In actual practice, it's better to fetch by the email since it's unique.
 
-    return await Visitor.findByEmail(garden, normalizedEmail);
+    return await User.findByEmail(garden, normalizedEmail);
   }
 
   // ============================================================================
@@ -403,16 +403,16 @@ export default class Visitor {
   // ============================================================================
 
   /**
-   * Update visitor preferences.
+   * Update user preferences.
    * Handles Cookie writing AND Database syncing automatically.
    *
    * For authenticated users: Updates both cookie (instant feedback) and DB (persistence)
    * For anonymous users: Updates cookie only
    */
   async updatePreferences(
-    newPrefs: Partial<VisitorPreferences>,
+    newPrefs: Partial<UserPreferences>,
   ): Promise<void> {
-    const updatedPrefs: VisitorPreferences = {
+    const updatedPrefs: UserPreferences = {
       theme: String(
         newPrefs.theme ??
         this.raw.preferences?.theme ??

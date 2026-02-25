@@ -44,6 +44,7 @@
     "@stnd/cloudflare": "workspace:*",
     "@stnd/core": "workspace:*",
     "@stnd/fonts": "workspace:*",
+    "@stnd/icon": "workspace:*",
     "@stnd/ingest": "workspace:*",
     "@stnd/lab": "workspace:*",
     "@stnd/launcher": "workspace:*",

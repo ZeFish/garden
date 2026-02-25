@@ -1,5 +1,5 @@
 <script>
-  import Icon from "@stnd/ui/Icon.svelte";
+  import Icon from "@stnd/icon/Icon.svelte";
   import { copyToClipboard } from "@stnd/client/copy-to-clipboard";
   import {
     getCurrentSlug,
@@ -7,7 +7,7 @@
     getCurrentShortUrl,
     isLikelyNotePage,
   } from "@modules/core/client/urls";
-  import { visitorStore } from "@modules/core/models/User";
+  import { userStore } from "@modules/core/models/User";
 
   // Props
   let { close, back } = $props();

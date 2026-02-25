@@ -1,4 +1,5 @@
 import { writable } from "svelte/store";
+import { provide } from "@stnd/store";
 
 /**
  * @typedef {Object} DialogOptions
@@ -45,3 +46,8 @@ export function confirm(options) {
     });
   });
 }
+
+// Register the confirm function and dialogState in the runtime store so any
+// module can trigger a dialog via inject("dialog").confirm(...) or
+// subscribe to inject("dialog").state.
+provide("dialog", { confirm, state: dialogState });

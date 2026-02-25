@@ -75,9 +75,9 @@ export async function PUT({ params, request, locals }: any) {
     }
 
     // 4. Impersonate user on Root so Note methods check ownership correctly
-    //    We create a lightweight visitor override for the API caller.
-    const Visitor = (await import("@modules/core/models/User")).default;
-    root.visitor = new Visitor({
+    //    We create a lightweight user override for the API caller.
+    const User = (await import("@modules/core/models/User")).default;
+    root.user = new User({
       id: user.id,
       username: user.username,
       email: user.email,
@@ -169,8 +169,8 @@ export async function DELETE({ params, request, locals }: any) {
     }
 
     // Impersonate user so Note.uproot permission checks pass
-    const Visitor = (await import("@modules/core/models/User")).default;
-    root.visitor = new Visitor({
+    const User = (await import("@modules/core/models/User")).default;
+    root.user = new User({
       id: user.id,
       username: user.username,
       email: user.email,

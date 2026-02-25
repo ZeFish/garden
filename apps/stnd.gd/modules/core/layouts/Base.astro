@@ -13,11 +13,10 @@ import Footer from "./Footer.astro";
 import StndInit from "@stnd/layout/StndInit.astro";
 import Hook from "@stnd/core/Hook";
 
-
 import { ClientRouter } from "astro:transitions";
 
 const { root } = Astro.locals;
-const uiLang = root?.visitor?.raw?.preferences?.uiLanguage || "en";
+const uiLang = root?.user?.raw?.preferences?.uiLanguage || "en";
 
 interface Props {
   note?: any;
@@ -60,10 +59,10 @@ const {
 
 <!doctype html>
 <html
-  lang={root?.visitor?.raw?.preferences?.uiLanguage}
+  lang={root?.user?.raw?.preferences?.uiLanguage}
   data-time={new Date().toISOString()}
   data-theme={theme}
-  data-color-mode={root?.visitor?.raw?.preferences?.colorMode}
+  data-color-mode={root?.user?.raw?.preferences?.colorMode}
   data-standard-version="0.1.0"
   style={inlineStyle}
 >
@@ -83,11 +82,11 @@ const {
       headExtensions={headExtras}
     />
 
-    <!-- Inject visitor state for client-side hydration -->
-    {root?.visitor?.raw && (
-      <script is:inline define:vars={{ visitor: root.visitor.raw, noteId: note?.raw?.nano_id, ownerId: note?.raw?.owner_id }}>
-        if (visitor) {
-          window.__INITIAL_VISITOR__ = visitor;
+    <!-- Inject user state for client-side hydration -->
+    {root?.user?.raw && (
+      <script is:inline define:vars={{ user: root.user.raw, noteId: note?.raw?.nano_id, ownerId: note?.raw?.owner_id }}>
+        if (user) {
+          window.__INITIAL_USER__ = user;
         }
         if (noteId) {
           window.__INITIAL_NOTE__ = { id: noteId, owner_id: ownerId };
@@ -108,7 +107,6 @@ const {
           hideLogo={hideLogo}
         >
           <slot name="header-actions" slot="actions" />
-
         </Header>
       )
     }

@@ -4,8 +4,10 @@
  * Writer Component - Reusable editor for creating and editing notes.
  * Supports sticky design toolbars, CodeMirror editing, and formatting bubbles.
  */
-import Icon from "@stnd/ui/Icon.astro";
+import Icon from "@stnd/icon/Icon.astro";
 import FontComboBox from "@modules/core/ui/FontComboBox.svelte";
+import { resolveIcon } from "@stnd/icon/resolve.server";
+import { tokens } from "@stnd/icon/tokens";
 // @ts-ignore
 
 interface Props {
@@ -29,9 +31,23 @@ const initialData = (Astro.props && Astro.props.initialData) ?? {
   pinned: false,
   visibility: "public",
 };
+
+// Resolve bubble icons at build time so the client script doesn't need
+// hardcoded SVG paths or a runtime fetch.
+const bubbleIcons = Object.fromEntries(
+  await Promise.all(
+    [
+      ["bold",   tokens.bold],
+      ["italic", tokens.italic],
+      ["link",   tokens["link-add"]],
+      ["code",   tokens.code],
+    ].map(async ([key, iconId]) => [key, await resolveIcon(iconId) ?? ""])
+  )
+);
 ---
 
 <div class:list={["editor-container sm:px-0", className]}>
+  <script type="application/json" id="writer-icons" set:html={JSON.stringify(bubbleIcons)}></script>
   <!-- STICKY DESIGN TOOLBAR (Floating outside the form) -->
   <div class="editor__design-toolbar no-rhythm">
     <div class="toolbar__section">
@@ -441,29 +457,16 @@ const initialData = (Astro.props && Astro.props.initialData) ?? {
     viewModeField,
   } from "@modules/core/ui/codemirror";
   import { imageUploadExtension } from "@modules/core/ui/image-upload.js";
-  // Essential SVG paths for the editor bubble (from legacy ph:bold)
-  const EMOJI_TO_SVG = {
-    "text-b-bold":
-      '<path fill="currentColor" d="M178.48,115.7A44,44,0,0,0,148,36H72A12,12,0,0,0,60,48V200a12,12,0,0,0,12,12h84a48,48,0,0,0,22.48-90.3ZM84,60h64a20,20,0,0,1,0,40H84Zm72,128H84V124h72a24,24,0,0,1,0,48Z"/>',
-    "text-italic-bold":
-      '<path fill="currentColor" d="M200,48a12,12,0,0,1-12,12H157.83l-41.71,136H144a12,12,0,0,1,0,24H64a12,12,0,0,1,0-24H98.17l41.71-136H112a12,12,0,0,1,0-24h76A12,12,0,0,1,200,48Z"/>',
-    "link-bold":
-      '<path fill="currentColor" d="M208.49,152.49l-50,50a12,12,0,0,1-17-17L188,139a12,12,0,0,0,0-17L171,105a12,12,0,0,0-17,0l-46.49,46.49a12,12,0,0,1-17-17l50-50a36,36,0,0,1,50.92,50.91ZM105,151.51a12,12,0,0,0-17,0L68,171a12,12,0,0,1-17,0L34,154a12,12,0,0,1,0-17l46.49-46.49a12,12,0,0,0,0-17,12,12,0,0,0-17,0l-50,50a36,36,0,0,0,50.92,50.91L105,134.48A12,12,0,0,0,105,151.51Z"/>',
-    "code-bold":
-      '<path fill="currentColor" d="M71.68,97.22,34.74,128l36.94,30.78a12,12,0,1,1-15.36,18.44l-48-40a12,12,0,0,1,0-18.44l48-40A12,12,0,0,1,71.68,97.22Zm176,21.56-48-40a12,12,0,1,0-15.36,18.44L221.26,128l-36.94,30.78a12,12,0,1,0,15.36,18.44l48-40a12,12,0,0,0,0-18.44ZM164.1,28.72a12,12,0,0,0-15.38,7.18l-64,176a12,12,0,0,0,7.18,15.37A11.79,11.79,0,0,0,96,228a12,12,0,0,0,11.28-7.9l64-176A12,12,0,0,0,164.1,28.72Z"/>',
-  };
-
-  function getSvgMarkup(iconKey) {
-    const path = EMOJI_TO_SVG[iconKey];
-    if (!path) return "";
-    return `<svg xmlns="http://www.w3.org/2000/svg" width="1.2em" height="1.2em" viewBox="0 0 256 256" fill="currentColor">${path}</svg>`;
-  }
+  // Load bubble icons resolved at build time by the Astro frontmatter.
+  const iconSvgData = JSON.parse(
+    document.getElementById("writer-icons")?.textContent ?? "{}"
+  );
 
   let editorView: EditorView | null = null;
   let currentMode: "weaver" | "mechanic" = "weaver"; // Default to Weaver mode
 
   function initEditor() {
-    const visitor = (window as any).__INITIAL_VISITOR__ || {
+    const user = (window as any).__INITIAL_USER__ || {
       tier: "anonymous",
     };
 
@@ -485,15 +488,14 @@ const initialData = (Astro.props && Astro.props.initialData) ?? {
       return;
     form.setAttribute("data-initialized", "true");
 
-    // --- BUBBLE LOGIC (Keep existing formatting bubble) ---
-    // Using inline SVGs here because this code runs in a plain script tag and dynamically
-    // creates DOM elements for CodeMirror tooltips, where the Icon.svelte component cannot be used.
-    // SVG paths are centralized in src/icons.js to maintain a single source of truth.
+    // --- BUBBLE LOGIC ---
+    // Icons are resolved at build time by the Astro frontmatter and injected
+    // as JSON — no hardcoded SVG paths needed here.
     const iconSvgs = {
-      bold: getSvgMarkup("text-b-bold"),
-      italic: getSvgMarkup("text-italic-bold"),
-      link: getSvgMarkup("link-bold"),
-      code: getSvgMarkup("code-bold"),
+      bold:   iconSvgData.bold   ?? "",
+      italic: iconSvgData.italic ?? "",
+      link:   iconSvgData.link   ?? "",
+      code:   iconSvgData.code   ?? "",
     };
 
     const selectionTooltip = (state: EditorState): Tooltip | null => {
@@ -1229,7 +1231,7 @@ const initialData = (Astro.props && Astro.props.initialData) ?? {
               if (word.from === word.to && !context.explicit) return null;
 
               const writerFolios = folios
-                .filter((p) => isModuleAllowed(p, visitor))
+                .filter((p) => isModuleAllowed(p, user))
                 .filter((p) => p.atelier)
                 .map((p) => ({ ...p.atelier, id: p.id }));
 

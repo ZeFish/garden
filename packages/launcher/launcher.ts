@@ -8,7 +8,7 @@
  */
 
 import { writable, derived, get } from "svelte/store";
-import { inject, provide } from "@stnd/utils/store";
+import { inject, provide } from "@stnd/store";
 import Log from "@stnd/log";
 
 // @ts-ignore - virtual module system

@@ -79,9 +79,9 @@ export default class ThemeResolver {
             }
 
             // 3. Permission Check
-            // Visitor must be allowed to view the profile note to inherit its theme
+            // User must be allowed to view the profile note to inherit its theme
             const canViewProfile =
-                profileNote && garden.root.visitor.canView(profileNote).allowed;
+                profileNote && garden.root.user.canView(profileNote).allowed;
 
             if (canViewProfile && profileNote?.raw?.content) {
                 // 4. Parse & Merge

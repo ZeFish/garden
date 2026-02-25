@@ -11,9 +11,9 @@
 export default {
   id: "stnd-prism",
   name: "Stnd :: Prism Syntax Highlighting",
-  client: ["@stnd/client/prism"],
   scripts: [
     "https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js",
     "https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-autoloader.min.js",
+    { src: "@stnd/client/prism", init: "initPrism", refresh: "refreshPrism" },
   ],
 };

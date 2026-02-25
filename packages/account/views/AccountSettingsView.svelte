@@ -1,5 +1,5 @@
 <script>
-  import Icon from "@stnd/ui/Icon.svelte";
+  import Icon from "@stnd/icon/Icon.svelte";
   import Avatar from "../ui/Avatar.svelte";
   import { userStore } from "../models/User";
   import { signOut } from "../client";

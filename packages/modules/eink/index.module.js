@@ -5,5 +5,5 @@
 export default {
   id: "stnd-eink",
   name: "Stnd :: Client :: E-Ink",
-  scripts: ["@stnd/modules/eink/client"],
+  scripts: [{ src: "@stnd/client/eink", init: "initEInk" }],
 };

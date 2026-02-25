@@ -80,7 +80,7 @@ if (note) {
 }
 
 // Check ownership (only for database notes)
-const isOwner = root?.visitor?.raw?.id === note?.raw?.owner_id && !root?.visitor?.raw?.isAnonymous;
+const isOwner = root?.user?.raw?.id === note?.raw?.owner_id && !root?.user?.raw?.isAnonymous;
 
 // Resolve Identity
 const username = note?.raw?.username;
@@ -99,9 +99,9 @@ const authorLink = username && username !== 'anonymous'
 // ============================================================================
 
 // Extract theme from note's frontmatter (instant access from D1)
-// Falls back to visitor preferences if note has no theme
+// Falls back to user preferences if note has no theme
 const noteTheme = note?.raw?.frontmatter?.theme;
-const effectiveTheme = noteTheme || root?.visitor?.raw?.preferences?.theme;
+const effectiveTheme = noteTheme || root?.user?.raw?.preferences?.theme;
 
 // Use Note's computed inline styles
 const inlineStyle = note?.inlineStyle || "";

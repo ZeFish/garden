@@ -9,9 +9,9 @@ export const actions = {
         handler: async (_, context) => {
             const { root } = context.locals;
             if (!root) throw new Error("Service unavailable");
-            const visitor = root.visitor;
-            if (!visitor || visitor.raw.isAnonymous) throw new Error("Auth required");
-            const role = visitor.raw.role;
+            const user = root.user;
+            if (!user || user.raw.isAnonymous) throw new Error("Auth required");
+            const role = user.raw.role;
             if (role !== "admin" && role !== "moderator") throw new Error("Forbidden");
 
             const [totalUsers, totalNotes, publicNotes, recentActivity] = await Promise.all([

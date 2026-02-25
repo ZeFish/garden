@@ -5,7 +5,7 @@
 
 import { navigate } from "astro:transitions/client";
 import Author from "@modules/core/models/Author";
-import { visitorStore } from "@modules/core/models/User";
+import { userStore } from "@modules/core/models/User";
 import Log from "@stnd/log";
 const log = Log({ scope: "LauncherSystem" });
 
@@ -49,7 +49,7 @@ const systemActions = [
 
         await actions.logout();
 
-        visitorStore.set(null);
+        userStore.set(null);
 
         if (typeof localStorage !== "undefined") {
           localStorage.removeItem("std_session");

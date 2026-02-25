@@ -32,9 +32,7 @@ export default {
     "@better-auth/kysely-adapter",
   ],
   store: {
-    // Allows `import { User } from "virtual:standard/store"` if needed
-    // Assuming we'll export it from models/User.js
-    User: "./models/User.js",
+    user: "./models/User.js#userStore",
   },
   aliases: {
     // Allows `import { auth } from "@stnd/account/auth"`

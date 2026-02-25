@@ -2,7 +2,7 @@
   // GlobalDropZone.svelte - Drag and drop file uploads anywhere
   import { onMount } from "svelte";
   import { actions } from "astro:actions";
-  import Icon from "@stnd/ui/Icon.svelte";
+  import Icon from "@stnd/icon/Icon.svelte";
   import Loader from "@modules/core/ui/Loader.svelte";
 
   let isDragging = $state(false);

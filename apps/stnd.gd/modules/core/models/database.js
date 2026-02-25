@@ -9,7 +9,7 @@
  * ```typescript
  * import { createMockGarden } from './database.js';
  * const mockGarden = createMockGarden();
- * const user = await Visitor.findById(mockGarden, 1);
+ * const user = await User.findById(mockGarden, 1);
  * ```
  */
 
@@ -193,7 +193,7 @@ class MockAI {
 // ============================================================================
 
 /**
- * Mock Visitor for testing
+ * Mock User for testing
  * Represents an anonymous or test user
  */
 class MockVisitor {
@@ -238,16 +238,16 @@ class MockVisitor {
  * Usage in tests:
  * ```typescript
  * const mockGarden = createMockGarden({
- *   visitor: { id: 123, username: 'alice' },
+ *   user: { id: 123, username: 'alice' },
  * });
  * const user = await Author.findById(mockGarden, 123);
  * ```
  */
 export function createMockGarden(options = {}) {
-  const { visitor: visitorData, db, bucket, ai, vectorize } = options;
+  const { user: visitorData, db, bucket, ai, vectorize } = options;
 
-  // Create visitor (anonymous by default)
-  const visitor = new MockVisitor(visitorData);
+  // Create user (anonymous by default)
+  const user = new MockVisitor(visitorData);
 
   // Create garden-like object with all services
   return {
@@ -255,7 +255,7 @@ export function createMockGarden(options = {}) {
     bucket: bucket || new MockR2Bucket(),
     ai: ai || new MockAI(),
     vectorize: vectorize || new MockVectorize(),
-    visitor,
+    user,
     author: null, // Personal garden owner (null for common garden)
     mycelium: null, // Will be initialized by real Garden
     env: {

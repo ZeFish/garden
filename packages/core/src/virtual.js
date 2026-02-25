@@ -39,7 +39,7 @@ export function generateStoreModule(storeEntries = []) {
     return "// No store entries registered.\n";
   }
 
-  let importStatements = 'import { provide } from "@stnd/utils/store";\n';
+  let importStatements = 'import { provide } from "@stnd/store";\n';
   let provideStatements = "";
 
   storeEntries.forEach((entry, i) => {
@@ -132,99 +132,100 @@ export function generateStylesModule(styleExtensions = []) {
 }
 
 /**
- * Generate a virtual module that statically imports all local module scripts.
- * Mirrors generateStylesModule but for client-side JS declared in module
- * manifests via `scripts: [...]`.
+ * Generate a unified virtual module for all module scripts.
  *
- * External CDN URLs (https://) are excluded — they are handled separately
- * via config._externalScripts and rendered as <script src="..."> by Base.astro.
+ * Manifests declare scripts as a mixed array of strings and descriptor objects:
  *
- * Base.astro imports this virtual module inside a <script> tag so it always
- * runs on the client, bypassing Astro's injectScript("page") pipeline which
- * is broken in Astro 6 beta + Cloudflare adapter dev mode.
+ *   scripts: [
+ *     "boot.js",                               // string → fire-and-forget, runs once
+ *     "https://cdn.../lib.min.js",             // string → external CDN, skipped here
+ *     { src: "@stnd/client/copy-buttons",      // object → lifecycle-managed
+ *       init: "initCopyButtons",               //   called on first load
+ *       refresh: "refreshCopyButtons" },       //   called on astro:after-swap
+ *     { src: "@stnd/client/image-zoom",
+ *       init: "initImageZoom" },               //   no refresh → init reruns on swap too
+ *   ]
  *
- * @param {string[]} scriptPaths
+ * Fire-and-forget strings are imported statically (side-effect only, once).
+ * Object entries with `init` are registered in a lifecycle runner that calls
+ * init on load and refresh (or init again) on every astro:after-swap.
+ *
+ * External CDN URLs in string form are excluded — handled via
+ * config._externalScripts and rendered as <script src="..."> by Base.astro.
+ *
+ * @param {(string | { src: string, init?: string, refresh?: string })[]} scriptEntries
  * @returns {string} module source
  */
-export function generateScriptsModule(scriptPaths = []) {
-  const seen = new Set();
-  const imports = [];
-  for (const s of scriptPaths || []) {
-    if (!s) continue;
-    if (seen.has(s)) continue;
-    // Skip external URLs — handled by config._externalScripts in Base.astro
-    if (/^https?:\/\//.test(s)) continue;
-    seen.add(s);
-    imports.push(`import ${JSON.stringify(s)};`);
-  }
-  return imports.join("\n") + (imports.length ? "\n" : "");
-}
+export function generateScriptsModule(scriptEntries = []) {
+  const seenPaths = new Set();
+  const fireAndForget = [];
+  const lifecycle = [];
 
-/**
- * Generate a virtual module that automatically initializes client-side scripts.
- *
- * Manifests declare:
- *   client: ["@stnd/client/copy-buttons"]
- *
- * The generator produces a script that:
- * 1. Imports each script.
- * 2. Calls its `init` function (shorthand names like `initImageZoom` or `initCopyButtons` are supported by looking for named exports starting with `init`).
- * 3. Re-runs initialization on `astro:after-swap`.
- *
- * @param {string[]} clientPaths
- * @returns {string} module source
- */
-export function generateClientInitModule(clientPaths = []) {
-  if (!clientPaths || clientPaths.length === 0) {
-    return "// No client initialization scripts registered.\n";
+  for (const entry of scriptEntries || []) {
+    if (!entry) continue;
+
+    if (typeof entry === "string") {
+      if (/^https?:\/\//.test(entry) || /^\/\//.test(entry)) continue;
+      if (seenPaths.has(entry)) continue;
+      seenPaths.add(entry);
+      fireAndForget.push(entry);
+    } else if (typeof entry === "object" && entry.src) {
+      if (seenPaths.has(entry.src)) continue;
+      seenPaths.add(entry.src);
+      lifecycle.push(entry);
+    }
   }
 
-  let importStatements = "";
-  let registerStatements = "const registry = [];\n";
+  if (fireAndForget.length === 0 && lifecycle.length === 0) {
+    return "// No scripts registered.\n";
+  }
 
-  clientPaths.forEach((path, i) => {
-    const alias = `__client_${i}`;
-    importStatements += `import * as ${alias} from ${JSON.stringify(path)};\n`;
-    registerStatements += `registry.push({ name: ${JSON.stringify(path)}, module: ${alias} });\n`;
+  let out = "";
+
+  // Fire-and-forget: static imports, side-effect only, run once
+  for (const p of fireAndForget) {
+    out += `import ${JSON.stringify(p)};\n`;
+  }
+
+  if (lifecycle.length === 0) return out;
+
+  // Lifecycle-managed: import as namespace, register in runner
+  out += "\n";
+  const registrations = [];
+  lifecycle.forEach((entry, i) => {
+    const alias = `__script_${i}`;
+    out += `import * as ${alias} from ${JSON.stringify(entry.src)};\n`;
+    registrations.push(
+      `{ src: ${JSON.stringify(entry.src)}, mod: ${alias}` +
+        (entry.init ? `, init: ${JSON.stringify(entry.init)}` : "") +
+        (entry.refresh ? `, refresh: ${JSON.stringify(entry.refresh)}` : "") +
+        ` }`,
+    );
   });
 
-  const runner = `
-function runAll() {
-  registry.forEach(entry => {
+  out += `
+var __scripts = [${registrations.join(", ")}];
+
+function __runScripts(isSwap) {
+  __scripts.forEach(function(entry) {
     try {
-      // Look for:
-      // 1. Explicit 'init' or 'refresh' export
-      // 2. Named export starting with 'init' (e.g. 'initCopyButtons') or 'refresh/rescan'
-      // 3. Default export (if it's a function)
-      const mod = entry.module;
-      const keys = Object.keys(mod);
-
-      const initKey = mod.init ? 'init' : keys.find(k => k.startsWith('init') && typeof mod[k] === 'function');
-      const refreshKey = mod.refresh ? 'refresh' : keys.find(k => (k.startsWith('refresh') || k.startsWith('rescan')) && typeof mod[k] === 'function');
-
-      // On navigation (after-swap), prefer refresh/rescan if it exists, otherwise fallback to init
-      const isSwap = document.documentElement.hasAttribute('data-astro-transition');
-      const targetKey = (isSwap && refreshKey) ? refreshKey : initKey;
-      const fn = targetKey ? mod[targetKey] : (typeof mod.default === 'function' ? mod.default : null);
-
-      if (typeof fn === 'function') {
-        fn();
-      }
+      var fn = isSwap
+        ? (entry.refresh ? entry.mod[entry.refresh] : (entry.init ? entry.mod[entry.init] : null))
+        : (entry.init ? entry.mod[entry.init] : null);
+      if (typeof fn === "function") fn();
     } catch (err) {
-      console.error(\`[Standard] Failed to initialize client module: \${entry.name}\`, err);
+      console.error("[stnd] script init failed: " + entry.src, err);
     }
   });
 }
 
-if (typeof window !== 'undefined') {
-  // Initial run
-  runAll();
-  // Refresh on View Transitions
-  document.addEventListener('astro:after-swap', runAll);
+if (typeof window !== "undefined") {
+  __runScripts(false);
+  document.addEventListener("astro:after-swap", function() { __runScripts(true); });
 }
 `;
 
-  return importStatements + "\n" + registerStatements + "\n" + runner;
+  return out;
 }
 
 export function generateComponentsModule(componentExtensions) {

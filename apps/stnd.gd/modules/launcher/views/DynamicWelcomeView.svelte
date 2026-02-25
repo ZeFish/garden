@@ -1,8 +1,8 @@
 <script>
-  import Icon from "@stnd/ui/Icon.svelte";
+  import Icon from "@stnd/icon/Icon.svelte";
   import { launcherView, getPageState } from "@stnd/launcher/launcher";
   import { navigate } from "astro:transitions/client";
-  import { visitorStore } from "@modules/core/models/User";
+  import { userStore } from "@modules/core/models/User";
   import { onMount } from "svelte";
 
   // Props
@@ -106,8 +106,8 @@
   });
 
   onMount(() => {
-    // Subscribe to visitor store
-    const unsubscribe = visitorStore.subscribe((user) => {
+    // Subscribe to user store
+    const unsubscribe = userStore.subscribe((user) => {
       currentUser = user;
       // Update page state when user changes
       pageState = getPageState(user);

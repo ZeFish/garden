@@ -17,7 +17,6 @@ import {
   generateModulesMetadataModule,
   generateStylesModule,
   generateScriptsModule,
-  generateClientInitModule,
   generateComponentsModule,
   generateMiddlewareModule,
   generateActionsModule,
@@ -314,8 +313,6 @@ export default function standard(options = {}) {
             // All other virtual modules are imported from the frontmatter
             // (SSR/Vite context) where \0 works fine.
             if (id === "virtual:stnd/scripts") return "virtual-stnd/scripts";
-            if (id === "virtual:stnd/client-init")
-              return "virtual-stnd/client-init";
             if (id === "virtual:stnd/store") return "virtual-stnd/store";
             return "\0" + id.replace("virtual:", "virtual-");
           },
@@ -341,8 +338,6 @@ export default function standard(options = {}) {
               return generateStylesModule(modules.styles);
             if (id === "virtual-stnd/scripts")
               return generateScriptsModule(modules.scripts);
-            if (id === "virtual-stnd/client-init")
-              return generateClientInitModule(modules.client);
             if (id === "virtual-stnd/store")
               return generateStoreModule(modules.store);
             if (id === "\0virtual-stnd/content")
@@ -389,9 +384,14 @@ export default function standard(options = {}) {
         // tags directly in <head>, which is the only reliable path in
         // Astro 6 beta + Cloudflare adapter dev mode (where the injectScript
         // API's pipeline is bypassed entirely by the NonRunnablePipeline).
+        // Separate external CDN string URLs from local/object entries.
+        // External strings become <script src> tags via Base.astro.
+        // Everything else (local strings + objects) goes into virtual:stnd/scripts.
         const externalScripts = [
           ...new Set(
-            (modules.scripts || []).filter((s) => /^https?:\/\//.test(s)),
+            (modules.scripts || []).filter(
+              (s) => typeof s === "string" && /^https?:\/\//.test(s),
+            ),
           ),
         ];
         const externalStyles = [
@@ -399,7 +399,7 @@ export default function standard(options = {}) {
             (modules.styles || []).filter((s) => /^https?:\/\//.test(s)),
           ),
         ];
-        // Keep only local styles for static imports — external styles will be rendered via <link> tags in head.
+        // Keep only local styles for static imports — external styles via <link> tags in head.
         const localStyles = (modules.styles || []).filter(
           (s) => !/^https?:\/\//.test(s),
         );
@@ -431,26 +431,19 @@ export default function standard(options = {}) {
           injectScript("page", 'import "virtual:stnd/store";');
         }
 
-        // Inject the client initialization script (auto-init and navigation refresh)
-        if (modules.client.length > 0) {
-          injectScript("page", 'import "virtual:stnd/client-init";');
+        // Inject virtual:stnd/scripts once — it handles both fire-and-forget
+        // string imports and lifecycle-managed object entries in one bundle.
+        if (modules.scripts.length > 0) {
+          injectScript("page", 'import "virtual:stnd/scripts";');
         }
 
-        const allScripts = [...new Set(modules.scripts)];
-        allScripts.forEach((s) => {
-          if (/^https?:\/\//.test(s)) {
-            // External CDN scripts can't go through Vite's bundler (import).
-            // Inject via `head-inline` — unlike the `page` stage, `head-inline`
-            // is NOT gated by Astro's `isPage()` check, so it renders for ALL
-            // routes including injected ones in dev mode (where `isPage()` can
-            // return false due to path-normalization mismatches).
-            injectScript(
-              "head-inline",
-              `{const _s=document.createElement("script");_s.src=${JSON.stringify(s)};document.head.appendChild(_s);}`,
-            );
-          } else {
-            injectScript("page", `import ${JSON.stringify(s)};`);
-          }
+        // External CDN scripts can't go through Vite's bundler.
+        // Inject via `head-inline` so they render for ALL routes.
+        externalScripts.forEach((s) => {
+          injectScript(
+            "head-inline",
+            `{const _s=document.createElement("script");_s.src=${JSON.stringify(s)};document.head.appendChild(_s);}`,
+          );
         });
 
         modules.head.forEach((h) => {

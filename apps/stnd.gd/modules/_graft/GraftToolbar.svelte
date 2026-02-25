@@ -2,8 +2,8 @@
   import { onMount } from "svelte";
   import { modules as folios } from "virtual:stnd/modules-metadata";
   import { isModuleAllowed } from "@modules/core/models/plugin-utils";
-  import { visitorStore } from "@modules/core/models/User";
-  import Icon from "@stnd/ui/Icon.svelte";
+  import { userStore } from "@modules/core/models/User";
+  import Icon from "@stnd/icon/Icon.svelte";
 
   /**
    * THE GRAFT TOOLBAR (Layer 4) - Svelte 5 Edition
@@ -13,7 +13,7 @@
   let selection = $state<string | null>(null);
   let coords = $state({ x: 0, y: 0 });
   let activeFolios = $state<any[]>([]);
-  let visitor = $state(visitorStore.get());
+  let user = $state(userStore.get());
 
   const handleSelect = () => {
     // 1. Get Selection
@@ -32,7 +32,7 @@
     // 2. Ask the Folios: "Who wants this text?"
     // Filter folios using standard permission check and graft capability
     const graftFolios = folios
-      .filter((s) => isModuleAllowed(s, visitor || {}))
+      .filter((s) => isModuleAllowed(s, user || {}))
       .filter((s) => s.graft && (!s.graft.filter || s.graft.filter(text)))
       .map((s) => ({ ...s.graft, id: s.id }));
 
@@ -60,8 +60,8 @@
   };
 
   onMount(() => {
-    const unsubscribe = visitorStore.subscribe((value) => {
-      visitor = value;
+    const unsubscribe = userStore.subscribe((value) => {
+      user = value;
     });
 
     document.addEventListener("selectionchange", handleSelect);

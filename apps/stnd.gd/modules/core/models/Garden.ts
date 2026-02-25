@@ -6,7 +6,7 @@
  * It provides scoped access to notes and operations within that context.
  *
  * Philosophy:
- * - Root = The REQUEST CONTEXT (holds db, env, visitor, services)
+ * - Root = The REQUEST CONTEXT (holds db, env, user, services)
  * - Garden = The CONTENT SPACE (commons or author-specific, collections)
  * - Note = The THING (one item, handles its own loading via Note.load())
  * - Author = The OWNER (who owns the garden/content)
@@ -26,7 +26,7 @@
 
 import type Root from "./Root";
 import type Author from "./Author";
-import type Visitor from "./User";
+import type User from "./User";
 import AuthorModel from "./Author";
 import type { Note } from "./Note";
 import type { APIContext } from "astro";
@@ -68,12 +68,12 @@ export default class Garden {
   public root: Root;
   public type: "commons" | "user";
   private _author: Author | null;
-  // Visitor is now accessed via root.visitor
+  // User is now accessed via root.user
   private _harvestCache: Map<string, Note> = new Map(); // Request-scoped cache
 
   /**
    * Create a new Garden instance
-   * @param root - The root context (services, visitor, etc.)
+   * @param root - The root context (services, user, etc.)
    * @param author - Optional author (if null, this is the commons garden)
    * @param type - The type of garden (commons or user)
    */

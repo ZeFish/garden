@@ -14,7 +14,7 @@ Every module is accessible via the `@module` import alias:
 
 ```javascript
 import { Root } from '@module/core/models';
-import { Visitor } from '@module/core/models/Visitor';
+import { User } from '@module/core/models/User';
 import Author from '@module/core/models/Author';
 import { getCurrentSlug } from '@module/core/client/urls';
 ```
@@ -63,7 +63,7 @@ Standard Garden extends the generic `@stnd/core` module architecture with **appl
 - **Role:** Content-aware metadata enrichment.
 - **Where:** Runs after frontmatter parsing, before rendering decisions.
 - **Use Case:** Derive `theme`, `temperament`, or token defaults from content context.
-- **Contract:** `module.frontmatter.enrich({ frontmatter, content, locale, visitor }) -> partial frontmatter`.
+- **Contract:** `module.frontmatter.enrich({ frontmatter, content, locale, user }) -> partial frontmatter`.
 
 ---
 
@@ -120,7 +120,7 @@ export default {
 
   // Layer 5: Frontmatter Enrichment
   // frontmatter: {
-  //   enrich: ({ frontmatter, content, locale, visitor }) => {
+  //   enrich: ({ frontmatter, content, locale, user }) => {
   //     return {};
   //   }
   // },
@@ -191,7 +191,7 @@ Omit the field to load in all environments (the default).
 
 | Module | Purpose |
 | :--- | :--- |
-| **core** 🦴 | **Foundation** — Domain models (Root, Visitor, Author, Note, Garden), core layouts (Base, Forest, Header, Footer), client boot, stones (shared UI). The binding that holds all modules together. |
+| **core** 🦴 | **Foundation** — Domain models (Root, User, Author, Note, Garden), core layouts (Base, Forest, Header, Footer), client boot, stones (shared UI). The binding that holds all modules together. |
 | **pages** | Route pages: index, slug, profile, daily, random, mycelium, pricing |
 | **launcher** | Launcher views: Login, Soul, Share, API, Welcome, Moderator |
 | **writer** | The Writer (note editor) |

@@ -194,11 +194,11 @@ export class Note extends StandardModel<NoteData, Root> {
     }
 
     // E. Permissions
-    const permissionResult = root.visitor.canView(note);
+    const permissionResult = root.user.canView(note);
     if (checkPermissions && !permissionResult.allowed) {
       noteLog.warn("Access denied", {
         identifier,
-        visitor: root.visitor.raw.id,
+        user: root.user.raw.id,
         noteVisibility: note.raw.visibility,
         reason: permissionResult.reason,
       });
@@ -227,14 +227,14 @@ export class Note extends StandardModel<NoteData, Root> {
   ): Promise<Note> {
     noteLog.debug("Attempting to plant a new note.");
     const { db, bucket } = root;
-    const visitor = root.visitor;
+    const user = root.user;
 
-    if (!visitor) {
-      noteLog.error("Visitor required to plant a note.");
-      throw new Error("Visitor required to plant a note.");
+    if (!user) {
+      noteLog.error("User required to plant a note.");
+      throw new Error("User required to plant a note.");
     }
 
-    const userId = visitor.raw.id;
+    const userId = user.raw.id;
     const { Press } = await import("@stnd/press");
     const press = new Press(data.content || "");
     const frontmatter = press.frontmatter as any;
@@ -255,7 +255,7 @@ export class Note extends StandardModel<NoteData, Root> {
     if (existing) slug = `${slug}-${generateShortId()}`;
 
     const now = new Date().toISOString();
-    const isAnonUser = visitor.raw.tier === "anonymous"; // Or check visitor.raw.isAnonymous logic
+    const isAnonUser = user.raw.tier === "anonymous"; // Or check user.raw.isAnonymous logic
     const expiresAt = isAnonUser
       ? new Date(Date.now() + Note.ANONYMOUS_LIFETIME_MS).toISOString()
       : null;
@@ -310,7 +310,7 @@ export class Note extends StandardModel<NoteData, Root> {
       owner_id: userId,
       title,
       content: data.content,
-      username: visitor.raw.username,
+      username: user.raw.username,
       created_at: now,
       updated_at: now,
       expires_at: expiresAt,
@@ -331,7 +331,7 @@ export class Note extends StandardModel<NoteData, Root> {
     const note = await Note.load(root, slugOrId);
     if (!note) return null;
 
-    if (note.raw.owner_id !== root.visitor.raw.id) {
+    if (note.raw.owner_id !== root.user.raw.id) {
       throw new Error("Permission denied");
     }
 
@@ -399,8 +399,8 @@ export class Note extends StandardModel<NoteData, Root> {
     const note = await Note.load(root, noteId);
     if (!note) return;
     if (
-      note.raw.owner_id !== root.visitor.raw.id &&
-      root.visitor.raw.role !== "admin"
+      note.raw.owner_id !== root.user.raw.id &&
+      root.user.raw.role !== "admin"
     ) {
       throw new Error("Permission denied");
     }

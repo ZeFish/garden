@@ -8,17 +8,17 @@
  * Usage:
  *   <Icon icon="ph:house" />              — any prefix:name from iconify.design
  *   <Icon icon="lucide:search" />          — mix libraries freely
- *   <Icon icon="search" />                 — short token (see icons/tokens.js)
+ *   <Icon icon="search" />                 — short token (see tokens.js)
  *   <Icon icon="mdi:account" width="2em" /> — custom sizing
  *
  * Resolution order:
  *   1. Installed `@iconify-json/{prefix}` package (offline, fast)
  *   2. Iconify API fetch at build time (any icon set, no install needed)
- *
- * No library declarations required — just use any prefix from https://icon-sets.iconify.design
  */
-import { normalizeIcon } from "./icons/normalize.js";
-import { resolveIcon } from "./icons/resolve.server.js";
+import { normalizeIcon } from "./normalize.js";
+import { resolveIcon } from "./resolve.server.js";
+import { tokens } from "./tokens.js";
+import config from "virtual:stnd/config";
 
 interface Props {
   icon: string;
@@ -36,7 +36,10 @@ const {
   ...rest
 } = Astro.props;
 
-const resolved = normalizeIcon(icon);
+const appTokens = config?.icon?.tokens ?? {};
+const tokenMap = { ...tokens, ...appTokens };
+const library = config?.icon?.library ?? "";
+const resolved = normalizeIcon(icon, tokenMap, library);
 const svg = resolved ? await resolveIcon(resolved, { width, height }) : null;
 ---
 

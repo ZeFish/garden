@@ -5,5 +5,5 @@
 export default {
   id: "stnd-deep-link",
   name: "Stnd :: Client :: Deep Link",
-  scripts: ["@stnd/modules/deep-link/client"],
+  scripts: [{ src: "./init.js", init: "init" }],
 };

@@ -18,7 +18,7 @@ import { launcherToggle, setContexts } from "@stnd/launcher/launcher";
 
 import { initKeyboard, registerShortcut } from "@stnd/client/keyboard";
 import { initGestures } from "@stnd/client/gestures";
-import { initIconify } from "@stnd/client/iconify";
+import { initIconify } from "@stnd/icon/client";
 import { initTextFragments } from "@stnd/client/deep-link";
 import { initEInk } from "@stnd/client/eink";
 
@@ -156,7 +156,7 @@ async function boot() {
 // ─── Auth Hydration ─────────────────────────────────────────────────────
 
 function hydrateAuthFromServer() {
-  const initialVisitor = window.__INITIAL_VISITOR__;
+  const initialVisitor = window.__INITIAL_USER__;
   if (initialVisitor) {
     setUser(initialVisitor);
     log.info(
@@ -169,7 +169,7 @@ function hydrateAuthFromServer() {
 }
 
 function updateContexts() {
-  const visitor = window.__INITIAL_VISITOR__;
+  const user = window.__INITIAL_USER__;
   const note = window.__INITIAL_NOTE__;
   const path = window.location.pathname;
 
@@ -180,11 +180,11 @@ function updateContexts() {
 
   if (note) {
     contexts.push("note");
-    // Check if current visitor is the owner (or admin)
+    // Check if current user is the owner (or admin)
     if (
-      visitor &&
-      (visitor.id === note.owner_id || visitor.role === "admin") &&
-      !visitor.isAnonymous
+      user &&
+      (user.id === note.owner_id || user.role === "admin") &&
+      !user.isAnonymous
     ) {
       contexts.push("owner");
     }

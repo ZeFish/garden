@@ -35,11 +35,11 @@ const {
   hideLogo = false,
 } = Astro.props;
 
-// Resolve primary title from visitor if needed
+// Resolve primary title from user if needed
 let calculatedPrimary = primaryTitle;
 if (calculatedPrimary === undefined) {
   const { root } = Astro.locals;
-  const username = root?.visitor?.raw?.username;
+  const username = root?.user?.raw?.username;
   calculatedPrimary =
     (!username || username.toLowerCase() === "anonymous"
       ? "Standard"
@@ -57,8 +57,8 @@ const isProfile = primaryTitle === "";
     const logoPrimary = document.querySelector("[data-logo-primary]");
     if (!logoPrimary) return;
 
-    if (typeof window !== "undefined" && window.__INITIAL_VISITOR__) {
-      const user = window.__INITIAL_VISITOR__;
+    if (typeof window !== "undefined" && window.__INITIAL_USER__) {
+      const user = window.__INITIAL_USER__;
       if (
         user &&
         user.username &&
@@ -83,8 +83,8 @@ const isProfile = primaryTitle === "";
     updatePrimaryTitle();
 
     if (!window.__headerEventsRegistered) {
-      window.addEventListener("visitor-login", updatePrimaryTitle);
-      window.addEventListener("visitor-logout", handleLogout);
+      window.addEventListener("user-login", updatePrimaryTitle);
+      window.addEventListener("user-logout", handleLogout);
       window.__headerEventsRegistered = true;
     }
   }

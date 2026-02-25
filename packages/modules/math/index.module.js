@@ -10,7 +10,7 @@ export default {
   description: "Mathematical notation rendering with KaTeX",
 
   styles: ["./styles.css"],
-  client: ["./client.js"],
+  scripts: [{ src: "./client.js", init: "init", refresh: "refresh" }],
 
   metadata: {
     version: "1.0.0",

@@ -1,7 +1,7 @@
 <script>
     import { useSession } from "@stnd/account/client";
     import { launcherView } from "@stnd/launcher/launcher";
-    import Icon from "@stnd/ui/Icon.svelte";
+    import Icon from "@stnd/icon/Icon.svelte";
 
     let { formationSlug, title = "Mock Buy" } = $props();
     let loading = $state(false);

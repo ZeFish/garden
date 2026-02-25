@@ -8,7 +8,7 @@
  */
 
 import { navigate } from "astro:transitions/client";
-import { visitorStore } from "@modules/core/models/User";
+import { userStore } from "@modules/core/models/User";
 import {
   getCurrentSlug,
   getCurrentWriterPath,
@@ -25,7 +25,7 @@ const log = Log({ scope: "NoteActions" });
 // =============================================================================
 
 export async function editCurrentNote() {
-  const currentUser = visitorStore.get();
+  const currentUser = userStore.get();
 
   if (!currentUser) {
     window.toast?.("Please log in to edit notes", "error");

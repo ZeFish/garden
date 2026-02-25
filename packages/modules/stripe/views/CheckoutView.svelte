@@ -1,7 +1,7 @@
 <script>
     import { stripeClient } from "@stripe/client";
     import { launcherClose } from "@stnd/launcher/launcher";
-    import Icon from "@stnd/ui/Icon.svelte";
+    import Icon from "@stnd/icon/Icon.svelte";
 
     let { slug, title = "Formation", price = 97 } = $props();
     let loading = $state(false);

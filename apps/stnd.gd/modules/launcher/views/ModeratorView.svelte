@@ -1,9 +1,9 @@
 <script>
-  import Icon from "@stnd/ui/Icon.svelte";
-  import { visitorStore } from "@modules/core/models/User";
+  import Icon from "@stnd/icon/Icon.svelte";
+  import { userStore } from "@modules/core/models/User";
 
   let { close, back } = $props();
-  let user = $state(visitorStore.get());
+  let user = $state(userStore.get());
 
   // Stats for moderator dashboard
   let stats = $state({

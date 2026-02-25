@@ -5,5 +5,5 @@
 export default {
   id: "stnd-image-zoom",
   name: "Stnd :: Client :: Image Zoom",
-  client: ["@stnd/client/image-zoom"],
+  scripts: [{ src: "@stnd/client/image-zoom", init: "initImageZoom", refresh: "rescanImages" }],
 };

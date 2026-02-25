@@ -44,9 +44,9 @@ export const GET: APIRoute = async ({ locals, request }) => {
     // 1. ACCESS SERVER-SIDE DATA
     // =========================================================================
 
-    const visitor = root.visitor.raw;
-    const isAnonymous = visitor.isAnonymous;
-    const preferences: Record<string, any> = visitor.preferences || {};
+    const user = root.user.raw;
+    const isAnonymous = user.isAnonymous;
+    const preferences: Record<string, any> = user.preferences || {};
 
     // Environment variables (safe - never exposed to client)
     // These come from Cloudflare bindings (configured in wrangler.toml or dashboard).
@@ -65,7 +65,7 @@ export const GET: APIRoute = async ({ locals, request }) => {
     const colorMode = preferences.colorMode || "auto";
 
     log.info("Generating dynamic CSS", {
-      userId: visitor.id,
+      userId: user.id,
       isAnonymous,
       theme: userTheme,
       colorMode,
@@ -140,7 +140,7 @@ export const GET: APIRoute = async ({ locals, request }) => {
 /* ============================================================================
  * DYNAMIC THEME CSS
  * Generated server-side on Cloudflare Edge
- * User: ${isAnonymous ? "anonymous" : visitor.username || visitor.id}
+ * User: ${isAnonymous ? "anonymous" : user.username || user.id}
  * Theme: ${userTheme}
  * Color Mode: ${colorMode}
  * Generated: ${new Date().toISOString()}
@@ -154,7 +154,7 @@ export const GET: APIRoute = async ({ locals, request }) => {
   ${themeVariables}
 
   /* User context */
-  --dynamic-user-tier: "${visitor.tier || "anonymous"}";
+  --dynamic-user-tier: "${user.tier || "anonymous"}";
   --dynamic-theme-name: "${userTheme}";
 
   /* Feature flags */

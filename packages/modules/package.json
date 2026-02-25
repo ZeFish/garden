@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.0",
+    "@stnd/icon": "workspace:*",
     "@stnd/log": "workspace:*",
     "@stnd/styles": "workspace:*",
     "@stnd/utils": "workspace:*"

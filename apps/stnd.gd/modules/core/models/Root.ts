@@ -1,7 +1,7 @@
 import type { APIContext } from "astro";
 import { StandardRoot } from "@stnd/server";
 import Garden from "./Garden";
-import Visitor from "./User";
+import User from "./User";
 import Author from "./Author";
 import Log from "@stnd/log";
 
@@ -12,11 +12,11 @@ const log = Log({ scope: "Root" }) as any;
  *
  * Encapsulates all request context in one place.
  * StandardRoot provides env/db/ctx scaffolding.
- * Root owns the full lifecycle: Visitor → Garden.
+ * Root owns the full lifecycle: User → Garden.
  */
 export default class Root extends StandardRoot {
   // Actors & Spaces (App Specific)
-  declare public visitor: Visitor;
+  declare public user: User;
   public garden!: Garden;
 
   // Services (Extended)
@@ -33,7 +33,7 @@ export default class Root extends StandardRoot {
    * Initialize the Root context (Async Factory)
    *
    * StandardRoot.enter() resolves env, db, ctx and creates the instance.
-   * Root owns the full lifecycle: Visitor, then Garden.
+   * Root owns the full lifecycle: User, then Garden.
    */
   static async enter(context: APIContext): Promise<Root> {
     const { locals, request } = context;
@@ -86,7 +86,7 @@ export default class Root extends StandardRoot {
     const root = new Root(services, new URL(request.url)) as Root;
 
     // Guard: If env or db failed to resolve, stop here with a clear message
-    // instead of a cryptic TypeError deep inside Visitor.fromUrl().
+    // instead of a cryptic TypeError deep inside User.fromUrl().
     if (!root.env || !root.db) {
       throw new Error(
         "Runtime environment not available — env or DB binding missing",
@@ -98,8 +98,8 @@ export default class Root extends StandardRoot {
     root.ai = root.env.AI;
     root.vectorize = root.env.VECTORIZE;
 
-    // 3. Visitor — Root is the single authority
-    root.visitor = await Visitor.fromUrl(root, context);
+    // 3. User — Root is the single authority
+    root.user = await User.fromUrl(root, context);
 
     // 4. Garden resolves itself from Root
     root.garden = await Garden.resolve(root);

@@ -4,7 +4,7 @@
    *
    * Integrated with the Standard Garden OS aesthetic.
    */
-  import Icon from "@stnd/ui/Icon.svelte";
+  import Icon from "@stnd/icon/Icon.svelte";
   import Avatar from "@stnd/account/ui/Avatar.svelte";
   import {
     registry,
@@ -24,7 +24,7 @@
   import { onMount, tick } from "svelte";
   import { get } from "svelte/store";
   import { blurFade, scaleBlurFade } from "./transitions.js";
-  import { inject } from "@stnd/utils/store";
+  import { inject } from "@stnd/store";
   import { registerShortcut } from "@stnd/client/keyboard";
   import Log from "@stnd/log";
   import { quintOut } from "svelte/easing";

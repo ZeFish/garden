@@ -1,11 +1,12 @@
 /**
- * Deep Link - Self-initializing Module
+ * Deep Link — Configured initializer
  *
- * Enables Cmd/Ctrl+Shift+L to copy a text fragment link for the current selection.
+ * Wraps initTextFragments with app-specific callbacks (toast notifications).
+ * Called by the @stnd/store script runner on load and after View Transitions.
  */
 import { initTextFragments } from "@stnd/client/deep-link.js";
 
-if (typeof window !== "undefined") {
+export function init() {
   initTextFragments({
     onSuccess: () => window.toast?.("Link to highlight copied"),
     onError: (msg) => window.toast?.(msg ?? "Failed to copy link", "error"),

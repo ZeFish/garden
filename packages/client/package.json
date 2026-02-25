@@ -11,7 +11,6 @@
     "./modules/deep-link/client": "./modules/deep-link/client.js",
     "./modules/eink/client": "./modules/eink/client.js",
     "./modules/gestures/client": "./modules/gestures/client.js",
-    "./modules/iconify/client": "./modules/iconify/client.js",
     "./modules/keyboard/client": "./modules/keyboard/client.js",
     "./modules/toast/client": "./modules/toast/client.js",
     "./*.svelte": "./*.svelte",
@@ -20,7 +19,6 @@
     "./*": "./*.js"
   },
   "dependencies": {
-    "@iconify/svelte": "^5.1.0",
     "@stnd/log": "workspace:*",
     "@stnd/utils": "workspace:*"
   },

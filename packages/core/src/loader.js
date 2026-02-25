@@ -231,7 +231,6 @@ export async function loadModules({
     store: [],
     styles: [],
     scripts: [],
-    client: [],
     head: [],
     optimizeDeps: [],
   };
@@ -325,25 +324,24 @@ export async function loadModules({
 
     if (def.scripts) {
       def.scripts.forEach((script) => {
-        if (/^https?:\/\//.test(script)) {
-          // External URLs are kept as-is — no path.resolve, no aliasing.
-          // standard.js handles them with createElement instead of import.
-          modules.scripts.push(script);
-        } else {
-          const pathRef = script.startsWith("@")
-            ? script
-            : path.resolve(moduleDir, script);
-          modules.scripts.push(pathRef);
+        if (typeof script === "string") {
+          if (/^https?:\/\//.test(script)) {
+            // External CDN URLs are kept as-is.
+            // standard.js handles them with a <script src> tag.
+            modules.scripts.push(script);
+          } else {
+            const pathRef = script.startsWith("@")
+              ? script
+              : path.resolve(moduleDir, script);
+            modules.scripts.push(pathRef);
+          }
+        } else if (typeof script === "object" && script.src) {
+          // Lifecycle-managed: { src, init?, refresh? }
+          const resolvedSrc = script.src.startsWith("@")
+            ? script.src
+            : path.resolve(moduleDir, script.src);
+          modules.scripts.push({ ...script, src: resolvedSrc });
         }
-      });
-    }
-
-    if (def.client) {
-      def.client.forEach((clientScript) => {
-        const pathRef = clientScript.startsWith("@")
-          ? clientScript
-          : path.resolve(moduleDir, clientScript);
-        modules.client.push(pathRef);
       });
     }
 
@@ -455,7 +453,6 @@ export async function loadModules({
       routes,
       styles,
       scripts,
-      client,
       head,
       middleware,
 

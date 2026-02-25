@@ -1,7 +1,7 @@
 <script>
-  import Icon from "@stnd/ui/Icon.svelte";
+  import Icon from "@stnd/icon/Icon.svelte";
   import UserMenu from "@stnd/account/ui/UserMenu.svelte";
-  import { visitorStore } from "@modules/core/models/User";
+  import { userStore } from "@modules/core/models/User";
   import { actions } from "astro:actions";
   import { openLauncher } from "@stnd/launcher/launcher";
   import Author from "@modules/core/models/Author";
@@ -9,7 +9,7 @@
 
   // Component runes / reactive state (Svelte 5 runes)
   let { back, close } = $props();
-  let user = $state(visitorStore.get());
+  let user = $state(userStore.get());
   let isUpgrading = $state(false);
   let emailAddress = $state(null);
   let isLoadingEmail = $state(false);
@@ -25,7 +25,7 @@
       }
 
       // Clear local state
-      visitorStore.set(null);
+      userStore.set(null);
       if (typeof localStorage !== "undefined") {
         localStorage.removeItem("std_session");
       }

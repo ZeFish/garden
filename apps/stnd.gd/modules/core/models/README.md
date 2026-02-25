@@ -10,18 +10,18 @@ Standard Garden follows a **Root Context Architecture** where each request creat
 
 ### The Three Pillars
 
-1. **Root** - The CONTEXT (contains db, env, services, visitor, author, mycelium)
-2. **Visitor** - The ACTOR viewing (who is looking now)
+1. **Root** - The CONTEXT (contains db, env, services, user, author, mycelium)
+2. **User** - The ACTOR viewing (who is looking now)
 3. **Author** - The ACTOR owning (who owns content)
 
-### Key Distinction: Visitor vs Author
+### Key Distinction: User vs Author
 
-- **Visitor** = WHO IS VIEWING (request context, session-based, can be anonymous)
+- **User** = WHO IS VIEWING (request context, session-based, can be anonymous)
 - **Author** = WHO OWNS CONTENT (persistent identity, the creator)
-- A Visitor CAN BE the same person as an Author, but they're different roles
+- A User CAN BE the same person as an Author, but they're different roles
 
-Example: Alice (Visitor) viewing Bob's content
-- `root.visitor.raw.id = 2` (Alice is viewing)
+Example: Alice (User) viewing Bob's content
+- `root.user.raw.id = 2` (Alice is viewing)
 - `root.author.raw.id = 3` (Bob owns the content)
 - Alice and Bob are different people in this request
 
@@ -39,10 +39,10 @@ const env = root.env;
 const bucket = root.bucket;
 
 // Check who's viewing
-if (root.visitor.raw.isAnonymous) {
+if (root.user.raw.isAnonymous) {
   console.log("Welcome, stranger");
 } else {
-  console.log(`Logged in as ${root.visitor.raw.username}`);
+  console.log(`Logged in as ${root.user.raw.username}`);
 }
 
 // Check who owns this content
@@ -77,10 +77,10 @@ const { notes, total } = await Note.search(root, "my search");
 
 Standard Garden's domain layer follows a clear separation of concerns:
 
-- **Root** = The CONTEXT (contains db, env, visitor, author, mycelium)
+- **Root** = The CONTEXT (contains db, env, user, author, mycelium)
 - **Note** = The THING (one item, one piece of content)
 - **Mycelium** = The NETWORK (finding many, connections)
-- **Visitor** = The ACTOR viewing (permissions, session identity)
+- **User** = The ACTOR viewing (permissions, session identity)
 - **Author** = The ACTOR owning (profile, content creator)
 - **Garden** = Context for content (root-scoped)
 
@@ -99,13 +99,13 @@ Root is the centralized context for each request. It contains all services and a
 ```typescript
 // Primary factory method (used in middleware)
 const root = await Root.enter(context);
-// Returns Root instance with: db, env, bucket, visitor, author, mycelium
+// Returns Root instance with: db, env, bucket, user, author, mycelium
 
 // Create a global root (for system operations)
 const root = await Root.global(services);
 
 // Create a personal root (when you know the owner)
-const root = await Root.personal(services, visitor, author);
+const root = await Root.personal(services, user, author);
 
 
 ```
@@ -113,7 +113,7 @@ const root = await Root.personal(services, visitor, author);
 **What Root Contains:**
 1. Services: db, bucket, ai, vectorize, env
 2. Connects to services (DB, Bucket, AI)
-3. Creates the Visitor (who is viewing)
+3. Creates the User (who is viewing)
 4. Resolves the Author (who owns the garden, if applicable)
 5. Initializes the Garden (the complete context with Mycelium)
 
@@ -163,7 +163,7 @@ const { notes } = await Note.feed(root);
 ```
 
 **Key Responsibilities:**
-- Holds the **visitor** (authenticated user) and **owner** (if personal)
+- Holds the **user** (authenticated user) and **owner** (if personal)
 - Provides **context** for all operations (Commons vs Author-specific)
 - Check if a note **belongs** to this garden context (`garden.contains("slug")`)
 
@@ -250,28 +250,28 @@ await Note.uproot(root, 'nano_id');
 
 ---
 
-### **Visitor** - The Viewing Actor
+### **User** - The Viewing Actor
 
 > *"The person currently looking at the screen."*
 
-The Visitor model represents WHO IS VIEWING—the session-scoped identity. Can be anonymous or authenticated.
+The User model represents WHO IS VIEWING—the session-scoped identity. Can be anonymous or authenticated.
 
 ```typescript
-// ✅ Visitor is created by Root
+// ✅ User is created by Root
 const root = await Root.enter(context);
-const visitor = root.visitor;
+const user = root.user;
 
 // Check status
-if (visitor.raw.isAnonymous) {
+if (user.raw.isAnonymous) {
   console.log("Not logged in");
 } else {
-  console.log(`Logged in as ${visitor.raw.username}`);
+  console.log(`Logged in as ${user.raw.username}`);
 }
 
 // Permission checks (returns { allowed: boolean, reason: string })
-const canView = visitor.canView(note);
-const canEdit = visitor.canEdit(note);
-const canDelete = visitor.canDelete(note);
+const canView = user.canView(note);
+const canEdit = user.canEdit(note);
+const canDelete = user.canDelete(note);
 
 if (canEdit.allowed) {
   // Edit the note
@@ -280,16 +280,16 @@ if (canEdit.allowed) {
 }
 
 // Assert permission (throws if not allowed)
-visitor.assert("edit", note); // Throws error if can't edit
+user.assert("edit", note); // Throws error if can't edit
 
 // Update preferences (cookie + DB for authenticated)
-await visitor.updatePreferences({
+await user.updatePreferences({
   theme: "technical",
   colorMode: "dark"
 });
 
 // Note expiration (for anonymous notes)
-const daysLeft = visitor.getDaysUntilNoteExpires(note.created_at);
+const daysLeft = user.getDaysUntilNoteExpires(note.created_at);
 ```
 
 **Key Responsibilities:**
@@ -336,10 +336,10 @@ const notes = await Author.getPublicNotes(garden, author.id, 50);
 - **Ownership**: Notes belong to authors
 - **Profile**: Display name, URLs, tier status
 
-**Visitor vs Author:**
+**User vs Author:**
 - Same person CAN be both (Alice viewing her own garden)
 - But they serve different roles in the architecture
-- Visitor = request context (session)
+- User = request context (session)
 - Author = persistent identity (ownership)
 
 ---
@@ -383,7 +383,7 @@ export async function GET(context) {
   const { slug } = context.params;
   
   const root = await Root.enter(context);
-  const { visitor } = root;
+  const { user } = root;
   
   // Load a single note
   const note = await Note.load(root, slug);
@@ -393,7 +393,7 @@ export async function GET(context) {
   }
   
   // Check permissions 
-  if (!visitor.canView(note).allowed) {
+  if (!user.canView(note).allowed) {
     return new Response(JSON.stringify({ error: "Forbidden" }), { status: 403 });
   }
   
@@ -501,7 +501,7 @@ const stats = await Note.getStats(root);
 ```typescript
 // ✅ NEW: Root factory creates the world
 const root = await Root.enter(context);
-const { garden, visitor, author } = root;
+const { garden, user, author } = root;
 
 // Loading: Note.load
 const note = await Note.load(root, slug);
@@ -512,12 +512,12 @@ const feed = await Note.feed(root, { limit: 20 });
 const random = await Note.wander(root);
 const stats = await Note.stats(root);
 
-// Check permissions: Visitor
-const canEdit = visitor.canEdit(note);
+// Check permissions: User
+const canEdit = user.canEdit(note);
 
 // Check ownership: Author
 const author = await note.author(); 
-if (author.raw.id === visitor.raw.id) {
+if (author.raw.id === user.raw.id) {
   console.log("You're viewing your own note");
 }
 ```
@@ -525,15 +525,15 @@ if (author.raw.id === visitor.raw.id) {
 ### Key Changes
 
 1. **Root.create() replaces Garden.enter()**
-   - Returns a Root instance with `root.garden`, `root.visitor`, `root.author`
+   - Returns a Root instance with `root.garden`, `root.user`, `root.author`
    - Garden.enter() removed
 
-2. **Visitor vs Author distinction**
-   - Visitor = WHO IS VIEWING (session context)
+2. **User vs Author distinction**
+   - User = WHO IS VIEWING (session context)
    - Author = WHO OWNS CONTENT (persistent identity)
 
 3. **All data in .raw property**
-   - `visitor.raw` = serializable visitor data
+   - `user.raw` = serializable user data
    - `author.raw` = serializable author data
    - `note.raw` = serializable note data
    - Async accessors: `await note.author()` returns Author instance
@@ -545,7 +545,7 @@ if (author.raw.id === visitor.raw.id) {
 ### 1. Separation of Concerns
 
 **Garden** = Context (lightweight, glue)
-- Holds actors (visitor, author)
+- Holds actors (user, author)
 - Coordinates features
 - Delegates heavy lifting
 
@@ -638,7 +638,7 @@ describe("Root.create", () => {
     const garden = root.garden;
     
     expect(garden.mycelium).toBeDefined();
-    expect(garden.visitor).toBeDefined();
+    expect(garden.user).toBeDefined();
   });
   
   it("should detect custom domain author", async () => {
@@ -672,7 +672,7 @@ This architecture is about **clarity** and **intent**:
 
 - When you see `garden.harvest()`, you know you're getting **one note**
 - When you see `garden.mycelium.search()`, you know you're querying **many notes**
-- When you see `garden.visitor.canEdit()`, you know you're checking **permissions**
+- When you see `garden.user.canEdit()`, you know you're checking **permissions**
 
 The code reads like a story. The metaphors ground the abstractions in reality.
 

@@ -1,6 +1,6 @@
 <script>
   import Avatar from "./Avatar.svelte";
-  import Icon from "@stnd/ui/Icon.svelte";
+  import Icon from "@stnd/icon/Icon.svelte";
   import { onMount } from "svelte";
   import { signOut } from "../client.js";
 

@@ -87,6 +87,7 @@
     "@stnd/styles": "workspace:*",
     "@stnd/themes": "workspace:*",
     "@stnd/ui": "workspace:*",
+    "@stnd/store": "workspace:*",
     "@stnd/utils": "workspace:*",
     "astro": "6.0.0-beta.10",
     "astro-icon": "^1.1.5",
