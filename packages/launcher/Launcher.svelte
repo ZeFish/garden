@@ -81,8 +81,16 @@
   $effect(() => {
     const store = inject("user");
     if (store && typeof store.subscribe === "function") {
-      const unsub = store.subscribe((u) => (currentUser = u));
+      const unsub = store.subscribe((u) => {
+        currentUser = u;
+      });
       return unsub;
+    } else if (typeof window !== "undefined" && window.__INITIAL_USER__) {
+      // Fallback to initial user state while store is booting
+      currentUser = window.__INITIAL_USER__;
+      if (currentUser && currentUser.isAuthenticated === undefined) {
+        currentUser.isAuthenticated = true;
+      }
     } else {
       currentUser = null;
     }
@@ -214,6 +222,24 @@
     window.addEventListener("open-launcher", launcherViewHandler);
     window.addEventListener("launcher-execute-command", executeLauncherHandler);
 
+    // Sync user state via events (in case of store collision or lazy init)
+    const handleLogin = (e) => {
+      currentUser = e.detail;
+    };
+    const handleLogout = () => {
+      currentUser = null;
+    };
+    window.addEventListener("user-login", handleLogin);
+    window.addEventListener("user-logout", handleLogout);
+    window.addEventListener("visitor-login", () => {
+      if (window.__INITIAL_USER__) {
+        currentUser = window.__INITIAL_USER__;
+        if (currentUser && currentUser.isAuthenticated === undefined) {
+          currentUser.isAuthenticated = true;
+        }
+      }
+    });
+
     // Global Click Delegation (data-launcher-*)
     const dataAttributeHandler = (e) => {
       // Find closest element with data-launcher attributes
@@ -285,6 +311,8 @@
         "launcher-execute-command",
         executeLauncherHandler,
       );
+      window.removeEventListener("user-login", handleLogin);
+      window.removeEventListener("user-logout", handleLogout);
       document.removeEventListener("click", dataAttributeHandler);
       document.removeEventListener("mousedown", handleOutsideMousedown);
       document.removeEventListener(
@@ -584,7 +612,7 @@
                 border={false}
               />
               <span class="smaller muted">
-                {currentUser.name || currentUser.email}
+                {currentUser.name || currentUser.username || currentUser.email}
               </span>
             </div>
           {:else}

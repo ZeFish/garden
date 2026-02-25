@@ -538,6 +538,8 @@ const bubbleIcons = Object.fromEntries(
       }
     }
 
+    syncToolbarToComputed();
+
     function loadFont(font: string) {
       // Check if font is already loaded
       const fontId = `google-font-${font.replace(/\s+/g, "-").toLowerCase()}`;
@@ -575,11 +577,6 @@ const bubbleIcons = Object.fromEntries(
         themeSelect.appendChild(opt);
       }
 
-      // Sync from current data-theme attribute
-      const currentTheme =
-        document.documentElement.getAttribute("data-theme") || "";
-      themeSelect.value = currentTheme;
-
       themeSelect.addEventListener("change", (e) => {
         const val = (e.target as HTMLSelectElement).value;
         if (val) {
@@ -589,39 +586,53 @@ const bubbleIcons = Object.fromEntries(
         }
         updateFrontmatter("theme", val);
       });
+    }
 
-      // Keep the theme select in sync with frontmatter present in the editor content.
-      // This will read the YAML frontmatter and set the select + data-theme accordingly.
-      function syncThemeFromContent(content) {
-        try {
-          if (!content || typeof content !== "string") return;
-          const fmMatch = content.match(/^---[\s\S]*?\n---/);
-          if (!fmMatch) return;
-          const lines = fmMatch[0].split("\n");
-          for (const line of lines) {
-            const trimmed = line.trim();
-            const m = trimmed.match(/^theme:\s*(.*)$/);
-            if (m) {
-              const val = (m[1] || "").trim();
-              if (themeSelect) {
-                try {
-                  themeSelect.value = val;
-                } catch (e) {
-                  /* ignore invalid value */
-                }
-              }
-              if (val) {
-                document.documentElement.setAttribute("data-theme", val);
-              } else {
-                document.documentElement.removeAttribute("data-theme");
-              }
-              break;
-            }
-          }
-        } catch (err) {
-          // defensive - do not break editor on parse errors
-          console.warn("syncThemeFromContent failed:", err);
+    /**
+     * Unified Design Sync: Reads content, applies theme/variables to document,
+     * and optionally updates toolbar controls to match.
+     */
+    function syncDesignFromContent(content: string, updateToolbar = true) {
+      if (!content || typeof content !== "string") return;
+      const fmMatch = content.match(/^---([\s\S]*?)\n---/);
+      if (!fmMatch) return;
+
+      // 1. Parse Frontmatter
+      const frontmatter: Record<string, string> = {};
+      const lines = fmMatch[1].split("\n");
+      for (const line of lines) {
+        const trimmed = line.trim();
+        const m = trimmed.match(/^([^:]+):\s*(.*)$/);
+        if (m) {
+          frontmatter[m[1].trim()] = m[2].trim();
         }
+      }
+
+      // 2. Apply Theme Preset (data-theme)
+      const themeVal = frontmatter.theme || "";
+      if (themeVal) {
+        document.documentElement.setAttribute("data-theme", themeVal);
+      } else {
+        document.documentElement.removeAttribute("data-theme");
+      }
+
+      // 3. Apply Design Tokens (CSS Variables)
+      Object.entries(frontmatter).forEach(([key, value]) => {
+        if (key.startsWith("theme_")) {
+          const varName = `--${key.slice(6)}`;
+          document.documentElement.style.setProperty(varName, value);
+        }
+      });
+
+      // 4. Update Toolbar Controls
+      if (updateToolbar) {
+        // Theme Select
+        if (themeSelect) themeSelect.value = themeVal;
+
+        // Wait a frame for CSS variables to apply to document before reading computed styles
+        requestAnimationFrame(() => {
+          syncToolbarToComputed();
+        });
       }
     }
 
@@ -691,156 +702,122 @@ const bubbleIcons = Object.fromEntries(
     // Use delegated input listener so late-mounted inputs are handled
     document.addEventListener("input", handleColorInput);
 
-    // --- SYNC TOOLBAR FROM PAGE CSS TOKENS ---
-    // Read the page's current computed CSS custom properties and initialize
-    // toolbar controls to match, so the Writer opens reflecting the live page.
-    const rootStyles = getComputedStyle(document.documentElement);
+    function syncToolbarToComputed() {
+      const rootStyles = getComputedStyle(document.documentElement);
 
-    function cssVar(name: string): string {
-      return rootStyles.getPropertyValue(name).trim();
-    }
-
-    // Helper: convert any CSS color to a hex value for <input type="color">
-    function toHex(cssColor: string): string | null {
-      if (!cssColor) return null;
-      // Already hex
-      if (/^#[0-9a-f]{6}$/i.test(cssColor)) return cssColor;
-      // Use a temporary element to resolve computed color
-      const tmp = document.createElement("div");
-      tmp.style.color = cssColor;
-      tmp.style.display = "none";
-      document.body.appendChild(tmp);
-      const resolved = getComputedStyle(tmp).color;
-      document.body.removeChild(tmp);
-      const m = resolved.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
-      if (!m) return null;
-      const hex =
-        "#" +
-        [m[1], m[2], m[3]]
-          .map((c) => Number(c).toString(16).padStart(2, "0"))
-          .join("");
-      return hex;
-    }
-
-    // Sync ratio select
-    const ratioVal = cssVar("--optical-ratio");
-    if (ratioVal) {
-      const ratioSelect = document.getElementById(
-        "select-optical-ratio",
-      ) as HTMLSelectElement | null;
-      if (ratioSelect) {
-        // Find closest matching option
-        const opts = Array.from(ratioSelect.options);
-        const numVal = parseFloat(ratioVal);
-        const match = opts.find(
-          (o) => Math.abs(parseFloat(o.value) - numVal) < 0.005,
-        );
-        if (match) ratioSelect.value = match.value;
+      function cssVar(name: string): string {
+        return rootStyles.getPropertyValue(name).trim();
       }
-    }
 
-    // Sync measure select
-    const measureVal = cssVar("--line-width") || cssVar("--measure");
-    if (measureVal) {
-      const measureSelect = document.getElementById(
-        "select-line-width",
-      ) as HTMLSelectElement | null;
-      if (measureSelect) {
-        const opts = Array.from(measureSelect.options);
-        const match = opts.find((o) => o.value === measureVal);
-        if (match) measureSelect.value = match.value;
+      // Helper: convert any CSS color to a hex value for <input type="color">
+      function toHex(cssColor: string): string | null {
+        if (!cssColor) return null;
+        // Already hex
+        if (/^#[0-9a-f]{6}$/i.test(cssColor)) return cssColor;
+        // Use a temporary element to resolve computed color
+        const tmp = document.createElement("div");
+        tmp.style.color = cssColor;
+        tmp.style.display = "none";
+        document.body.appendChild(tmp);
+        const resolved = getComputedStyle(tmp).color;
+        document.body.removeChild(tmp);
+        const m = resolved.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+        if (!m) return null;
+        const hex =
+          "#" +
+          [m[1], m[2], m[3]]
+            .map((c) => Number(c).toString(16).padStart(2, "0"))
+            .join("");
+        return hex;
       }
-    }
 
-    // Sync color inputs + previews from computed page tokens
-    const fgHex = toHex(cssVar("--color-foreground"));
-    const foregroundInput = document.getElementById(
-      "color-foreground",
-    ) as HTMLInputElement | null;
-    if (foregroundInput && fgHex) {
-      foregroundInput.value = fgHex;
-    }
-    const fgPreview = document.getElementById("color-foreground-preview");
-    if (fgPreview)
-      fgPreview.style.backgroundColor = foregroundInput?.value || "";
-
-    const bgHex = toHex(cssVar("--color-background"));
-    const backgroundInput = document.getElementById(
-      "color-background",
-    ) as HTMLInputElement | null;
-    if (backgroundInput && bgHex) {
-      backgroundInput.value = bgHex;
-    }
-    const bgPreview = document.getElementById("color-background-preview");
-    if (bgPreview)
-      bgPreview.style.backgroundColor = backgroundInput?.value || "";
-
-    // Sync FontComboBox components by dispatching initial values
-    // FontComboBox reads its `value` prop on mount, but if already mounted
-    // we update via a custom event. The font family string from CSS may include
-    // fallbacks ("Inter Variable", system-ui, …) — extract the first family.
-    function primaryFont(cssFont: string): string {
-      if (!cssFont) return "";
-      const first = cssFont
-        .split(",")[0]
-        .trim()
-        .replace(/^["']|["']$/g, "");
-      return first;
-    }
-
-    const headerFont = primaryFont(cssVar("--font-header"));
-    const bodyFont = primaryFont(cssVar("--font-text"));
-
-    if (headerFont) {
-      const headerEl = document.getElementById("select-font-header");
-      if (headerEl) {
-        headerEl.setAttribute("data-initial-value", headerFont);
-        headerEl.dispatchEvent(
-          new CustomEvent("setvalue", { detail: { value: headerFont } }),
-        );
-      }
-    }
-    if (bodyFont) {
-      const bodyEl = document.getElementById("select-font-body");
-      if (bodyEl) {
-        bodyEl.setAttribute("data-initial-value", bodyFont);
-        bodyEl.dispatchEvent(
-          new CustomEvent("setvalue", { detail: { value: bodyFont } }),
-        );
-      }
-    }
-
-    // --- RENDER PREVIEW ---
-    function updatePreview(content: string) {
-      const fmMatch = content.match(/^---([\s\S]*?)\n---/);
-      if (!fmMatch) return;
-
-      // Parse YAML frontmatter (simplified parser for flat key-value pairs only)
-      const frontmatter = {};
-      const lines = fmMatch[1].split("\n");
-
-      for (let i = 0; i < lines.length; i++) {
-        const line = lines[i];
-        const trimmed = line.trim();
-
-        if (!trimmed) continue;
-
-        // Parse flat key-value pairs only (nested objects no longer supported)
-        const match = trimmed.match(/^([^:]+):\s*(.*)$/);
-        if (match) {
-          const key = match[1].trim();
-          const value = match[2].trim();
-          frontmatter[key] = value;
+      // Sync ratio select
+      const ratioVal = cssVar("--optical-ratio");
+      if (ratioVal) {
+        const ratioSelect = document.getElementById(
+          "select-optical-ratio",
+        ) as HTMLSelectElement | null;
+        if (ratioSelect) {
+          // Find closest matching option
+          const opts = Array.from(ratioSelect.options);
+          const numVal = parseFloat(ratioVal);
+          const match = opts.find(
+            (o) => Math.abs(parseFloat(o.value) - numVal) < 0.005,
+          );
+          if (match) ratioSelect.value = match.value;
         }
       }
 
-      // Apply theme_* CSS variables to document
-      Object.entries(frontmatter).forEach(([key, value]) => {
-        if (key.startsWith("theme_")) {
-          const varName = `--${key.slice(6)}`;
-          document.documentElement.style.setProperty(varName, String(value));
+      // Sync measure select
+      const measureVal = cssVar("--line-width") || cssVar("--measure");
+      if (measureVal) {
+        const measureSelect = document.getElementById(
+          "select-line-width",
+        ) as HTMLSelectElement | null;
+        if (measureSelect) {
+          const opts = Array.from(measureSelect.options);
+          const match = opts.find((o) => o.value === measureVal);
+          if (match) measureSelect.value = match.value;
         }
-      });
+      }
+
+      // Sync color inputs + previews from computed page tokens
+      const fgHex = toHex(cssVar("--color-foreground"));
+      const foregroundInput = document.getElementById(
+        "color-foreground",
+      ) as HTMLInputElement | null;
+      if (foregroundInput && fgHex) {
+        foregroundInput.value = fgHex;
+      }
+      const fgPreview = document.getElementById("color-foreground-preview");
+      if (fgPreview)
+        fgPreview.style.backgroundColor = foregroundInput?.value || "";
+
+      const bgHex = toHex(cssVar("--color-background"));
+      const backgroundInput = document.getElementById(
+        "color-background",
+      ) as HTMLInputElement | null;
+      if (backgroundInput && bgHex) {
+        backgroundInput.value = bgHex;
+      }
+      const bgPreview = document.getElementById("color-background-preview");
+      if (bgPreview)
+        bgPreview.style.backgroundColor = backgroundInput?.value || "";
+
+      // Sync FontComboBox components by dispatching initial values
+      // FontComboBox reads its `value` prop on mount, but if already mounted
+      // we update via a custom event. The font family string from CSS may include
+      // fallbacks ("Inter Variable", system-ui, …) — extract the first family.
+      function primaryFont(cssFont: string): string {
+        if (!cssFont) return "";
+        const first = cssFont
+          .split(",")[0]
+          .trim()
+          .replace(/^["']|["']$/g, "");
+        return first;
+      }
+
+      const headerFont = primaryFont(cssVar("--font-header"));
+      const bodyFont = primaryFont(cssVar("--font-text"));
+
+      if (headerFont) {
+        const headerEl = document.getElementById("select-font-header");
+        if (headerEl) {
+          headerEl.setAttribute("data-initial-value", headerFont);
+          headerEl.dispatchEvent(
+            new CustomEvent("setvalue", { detail: { value: headerFont } }),
+          );
+        }
+      }
+      if (bodyFont) {
+        const bodyEl = document.getElementById("select-font-body");
+        if (bodyEl) {
+          bodyEl.setAttribute("data-initial-value", bodyFont);
+          bodyEl.dispatchEvent(
+            new CustomEvent("setvalue", { detail: { value: bodyFont } }),
+          );
+        }
+      }
     }
 
     // --- SUBMIT LOGIC ---
@@ -1112,12 +1089,8 @@ const bubbleIcons = Object.fromEntries(
       EditorView.updateListener.of((u) => {
         if (u.docChanged) {
           contentInput.value = u.state.doc.toString();
-          updatePreview(contentInput.value);
-          try {
-            syncThemeFromContent(contentInput.value);
-          } catch (e) {
-            // ignore
-          }
+          // Apply tokens but don't force toolbar sync on every keystroke (perf)
+          syncDesignFromContent(contentInput.value, false);
           isDirty = true;
         }
       }),
@@ -1133,7 +1106,7 @@ const bubbleIcons = Object.fromEntries(
     });
 
     (window as any).editorView = editorView;
-    updatePreview(contentInput.value);
+    syncDesignFromContent(contentInput.value, true);
 
     // --- SMART FOCUS ---
     // Only autofocus if we are NOT on the homepage to prevent scrolling on landing

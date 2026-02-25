@@ -55,8 +55,6 @@ export async function editCurrentNote() {
       return;
     }
 
-    window.toast?.("Opening editor...", "info", 1500);
-
     try {
       await navigate(writerPath);
     } catch (navErr: any) {

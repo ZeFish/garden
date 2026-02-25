@@ -35,69 +35,8 @@ const {
   hideLogo = false,
 } = Astro.props;
 
-// Resolve primary title from user if needed
-let calculatedPrimary = primaryTitle;
-if (calculatedPrimary === undefined) {
-  const { root } = Astro.locals;
-  const username = root?.user?.raw?.username;
-  calculatedPrimary =
-    (!username || username.toLowerCase() === "anonymous"
-      ? "Standard"
-      : username) || "Standard";
-}
-
 const isProfile = primaryTitle === "";
 ---
-
-<script define:vars={{ hideMenu, primary: calculatedPrimary, isProfile }}>
-  const DEFAULT_PRIMARY = primary || "Standard";
-
-  function updatePrimaryTitle() {
-    if (isProfile) return;
-    const logoPrimary = document.querySelector("[data-logo-primary]");
-    if (!logoPrimary) return;
-
-    if (typeof window !== "undefined" && window.__INITIAL_USER__) {
-      const user = window.__INITIAL_USER__;
-      if (
-        user &&
-        user.username &&
-        user.username.toLowerCase() !== "anonymous"
-      ) {
-        const username = user.username;
-        logoPrimary.textContent =
-          username.charAt(0).toUpperCase() + username.slice(1);
-        return;
-      }
-    }
-    logoPrimary.textContent = DEFAULT_PRIMARY;
-  }
-
-  function handleLogout() {
-    const logoPrimary = document.querySelector("[data-logo-primary]");
-    if (logoPrimary) logoPrimary.textContent = DEFAULT_PRIMARY;
-  }
-
-  function init() {
-    if (!document.querySelector("[data-stnd-header]")) return;
-    updatePrimaryTitle();
-
-    if (!window.__headerEventsRegistered) {
-      window.addEventListener("user-login", updatePrimaryTitle);
-      window.addEventListener("user-logout", handleLogout);
-      window.__headerEventsRegistered = true;
-    }
-  }
-
-  document.addEventListener("astro:page-load", init);
-
-  if (
-    document.readyState === "complete" ||
-    document.readyState === "interactive"
-  ) {
-    init();
-  }
-</script>
 
 <FrameworkHeader menu={false} startHidden={hideMenu}>
   <Fragment slot="brand">
@@ -105,7 +44,7 @@ const isProfile = primaryTitle === "";
       !hideLogo && (
         <a href={href} class="small no-decoration">
           <Logo
-            primaryTitle={calculatedPrimary}
+            primaryTitle={primaryTitle}
             secondaryTitle={secondaryTitle}
             showIcon={showIcon}
           />

@@ -1,18 +1,12 @@
 import { getIconData, iconToSVG, iconToHTML, replaceIDs } from "@iconify/utils";
 
-// Static imports for known icon sets
-import phIcons from "@iconify-json/ph/icons.json";
-import lucideIcons from "@iconify-json/lucide/icons.json";
-import mdiIcons from "@iconify-json/mdi/icons.json";
-import bxIcons from "@iconify-json/bx/icons.json";
-import iconoirIcons from "@iconify-json/iconoir/icons.json";
-
-const staticIconSets = {
-  ph: phIcons,
-  lucide: lucideIcons,
-  mdi: mdiIcons,
-  bx: bxIcons,
-  iconoir: iconoirIcons,
+// Mapping of prefixes to their package entry points for dynamic import
+const ICON_PACKAGES = {
+  ph: "@iconify-json/ph/icons.json",
+  lucide: "@iconify-json/lucide/icons.json",
+  mdi: "@iconify-json/mdi/icons.json",
+  bx: "@iconify-json/bx/icons.json",
+  iconoir: "@iconify-json/iconoir/icons.json",
 };
 
 /** @type {Map<string, string | null>} */
@@ -73,10 +67,20 @@ async function loadIconSet(prefix) {
     return cached === false ? null : cached;
   }
 
-  const iconSet = staticIconSets[prefix];
-  if (iconSet && iconSet.icons) {
-    setCache.set(prefix, iconSet);
-    return iconSet;
+  const packagePath = ICON_PACKAGES[prefix];
+  if (packagePath) {
+    try {
+      // Dynamic import allows Vite to separate these massive JSONs into chunks
+      // OR prune them if not hit during specific path rendering.
+      const mod = await import(packagePath, { assert: { type: "json" } });
+      const iconSet = mod.default || mod;
+      if (iconSet && iconSet.icons) {
+        setCache.set(prefix, iconSet);
+        return iconSet;
+      }
+    } catch (e) {
+      console.warn(`[Icon] Failed to dynamically load icon set: ${prefix}`, e.message);
+    }
   }
 
   setCache.set(prefix, false);

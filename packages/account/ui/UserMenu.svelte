@@ -62,8 +62,9 @@
     role="none"
   >
     <button
-      class="user-avatar-trigger"
+      class="user-avatar-trigger no-shadow"
       onclick={toggleMenu}
+      data-launcher-toggle
       title={user.name || user.username || user.email}
       aria-expanded={isOpen}
       aria-haspopup="true"
