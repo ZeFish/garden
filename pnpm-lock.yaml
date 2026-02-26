@@ -323,6 +323,9 @@ importers:
       '@stnd/icon':
         specifier: workspace:*
         version: link:../../packages/icon
+      '@stnd/lab':
+        specifier: workspace:*
+        version: link:../../packages/lab
       '@stnd/log':
         specifier: workspace:*
         version: link:../../packages/log
@@ -332,6 +335,9 @@ importers:
       '@stnd/styles':
         specifier: workspace:*
         version: link:../../packages/styles
+      '@stnd/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
       '@stnd/utils':
         specifier: workspace:*
         version: link:../../packages/utils

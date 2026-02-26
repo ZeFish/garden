@@ -3,10 +3,7 @@ import { getIconData, iconToSVG, iconToHTML, replaceIDs } from "@iconify/utils";
 // Mapping of prefixes to their package entry points for dynamic import
 const ICON_PACKAGES = {
   ph: "@iconify-json/ph/icons.json",
-  lucide: "@iconify-json/lucide/icons.json",
-  mdi: "@iconify-json/mdi/icons.json",
   bx: "@iconify-json/bx/icons.json",
-  iconoir: "@iconify-json/iconoir/icons.json",
 };
 
 /** @type {Map<string, string | null>} */
@@ -76,23 +73,8 @@ async function loadIconSet(prefix) {
             with: { type: "json" },
           });
           break;
-        case "lucide":
-          mod = await import("@iconify-json/lucide/icons.json", {
-            with: { type: "json" },
-          });
-          break;
-        case "mdi":
-          mod = await import("@iconify-json/mdi/icons.json", {
-            with: { type: "json" },
-          });
-          break;
         case "bx":
           mod = await import("@iconify-json/bx/icons.json", {
-            with: { type: "json" },
-          });
-          break;
-        case "iconoir":
-          mod = await import("@iconify-json/iconoir/icons.json", {
             with: { type: "json" },
           });
           break;

@@ -1,0 +1,52 @@
+---
+/**
+ * Accordion.astro
+ *
+ * Renders an accordion container that ensures only one child details is open at a time.
+ *
+ * Usage:
+ *   <Accordion>
+ *     <AccordionItem title="Item 1">Content</AccordionItem>
+ *     <AccordionItem title="Item 2">Content</AccordionItem>
+ *   </Accordion>
+ */
+
+interface Props {
+  class?: string;
+  id?: string;
+}
+
+const { class: className, id } = Astro.props;
+---
+
+<div id={id} class:list={["stnd-accordion group grid-row", className]}>
+  <slot />
+</div>
+
+<script>
+  (() => {
+    const accordions = document.querySelectorAll(".stnd-accordion");
+    accordions.forEach((accordion) => {
+      accordion.addEventListener("click", (event) => {
+        const target = event.target as Element | null;
+        if (!target) return;
+        const summary = target.closest("summary");
+        if (!summary) return;
+        const details = summary.closest("details");
+        if (!details) return;
+        accordion.querySelectorAll("details").forEach((detailsEl) => {
+          if (detailsEl !== details) {
+            detailsEl.removeAttribute("open");
+          }
+        });
+      });
+    });
+  })();
+</script>
+
+<style>
+  .stnd-accordion {
+    display: flex;
+    flex-direction: column;
+  }
+</style>

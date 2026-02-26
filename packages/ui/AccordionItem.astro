@@ -1,0 +1,68 @@
+---
+/**
+ * AccordionItem.astro
+ *
+ * Renders an individual accordion section.
+ *
+ * Usage:
+ *   <AccordionItem title="Is it accessible?" headingLevel="h3">
+ *     <p>Yes. It adheres to the WAI-ARIA design pattern.</p>
+ *   </AccordionItem>
+ */
+import Icon from "@stnd/icon/Icon.astro";
+
+interface Props {
+  title?: string;
+  headingLevel?: 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | 'div';
+  open?: boolean;
+  class?: string;
+}
+
+const {
+  title,
+  headingLevel: Heading = 'h3',
+  open = false,
+  class: className,
+} = Astro.props;
+---
+
+<details class:list={["group stnd-accordion-item", className]} open={open}>
+  <summary class="w-full">
+    <Heading class="stnd-accordion-heading">
+      <slot name="title">{title}</slot>
+      <Icon
+        icon="lucide:chevron-down"
+        class="text-muted-foreground pointer-events-none size-4 shrink-0 translate-y-0.5 transition-transform duration-200 group-open:rotate-180"
+      />
+    </Heading>
+  </summary>
+  <section class="stnd-accordion-content">
+    <slot />
+  </section>
+</details>
+
+<style>
+  .stnd-accordion-item {
+    box-shadow: var(--shadow-ambient);
+    padding-bottom: var(--space);
+    padding-inline: var(--space);
+    margin-inline: calc(var(--space) * -1);
+  }
+
+  .stnd-accordion-item + .stnd-accordion-item {
+    margin-top: var(--space);
+  }
+
+  .stnd-accordion-heading {
+    margin: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    vertical-align: middle;
+    padding: 0;
+  }
+
+  .stnd-accordion-content {
+    margin-block-start: var(--space);
+  }
+</style>

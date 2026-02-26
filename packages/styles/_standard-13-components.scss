@@ -495,9 +495,10 @@ a.badge.secondary:hover,
 .card {
   @extend %surface;
   padding: var(--space);
-  box-shadow: var(--shadow-raised);
+  box-shadow: var(--shadow-lift);
   background-color: var(--surface-higher);
   transition: all var(--transition);
+  border-radius: var(--radius);
 
   &.hero {
     border-radius: 0;
@@ -518,7 +519,8 @@ a.badge.secondary:hover,
 
 .card > header:first-child {
   background: var(--surface-high);
-  box-shadow: var(--shadow);
+  box-shadow: var(--shadow-lift);
+  border-radius: var(--radius) var(--radius) 0 0;
   padding: var(--space);
   margin: calc(var(--space) * -1);
   margin-block-end: 0;
@@ -527,6 +529,7 @@ a.badge.secondary:hover,
   &.surface {
     margin-bottom: 0;
     border-bottom: var(--border);
+
     box-shadow: var(--shadow);
     background-color: var(--surface-mid);
   }
@@ -546,6 +549,9 @@ a.badge.secondary:hover,
   display: flex;
   align-items: center;
   justify-content: space-between;
+  a {
+    margin-top: 0;
+  }
 }
 
 .card > footer:last-child {
