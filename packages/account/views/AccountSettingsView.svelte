@@ -49,6 +49,7 @@
     <nav class="nav-list">
       {#each categories as cat}
         <button
+          class="nav-item"
           class:active={activeCategory === cat.id}
           onclick={() => (activeCategory = cat.id)}
         >

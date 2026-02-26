@@ -67,19 +67,45 @@ async function loadIconSet(prefix) {
     return cached === false ? null : cached;
   }
 
-  const packagePath = ICON_PACKAGES[prefix];
-  if (packagePath) {
+  if (ICON_PACKAGES[prefix]) {
     try {
-      // Dynamic import allows Vite to separate these massive JSONs into chunks
-      // OR prune them if not hit during specific path rendering.
-      const mod = await import(/* @vite-ignore */ packagePath, { with: { type: "json" } });
-      const iconSet = mod.default || mod;
-      if (iconSet && iconSet.icons) {
-        setCache.set(prefix, iconSet);
-        return iconSet;
+      let mod;
+      switch (prefix) {
+        case "ph":
+          mod = await import("@iconify-json/ph/icons.json", {
+            with: { type: "json" },
+          });
+          break;
+        case "lucide":
+          mod = await import("@iconify-json/lucide/icons.json", {
+            with: { type: "json" },
+          });
+          break;
+        case "mdi":
+          mod = await import("@iconify-json/mdi/icons.json", {
+            with: { type: "json" },
+          });
+          break;
+        case "bx":
+          mod = await import("@iconify-json/bx/icons.json", {
+            with: { type: "json" },
+          });
+          break;
+        case "iconoir":
+          mod = await import("@iconify-json/iconoir/icons.json", {
+            with: { type: "json" },
+          });
+          break;
+      }
+      if (mod) {
+        const iconSet = mod.default || mod;
+        if (iconSet && iconSet.icons) {
+          setCache.set(prefix, iconSet);
+          return iconSet;
+        }
       }
     } catch (e) {
-      console.warn(`[Icon] Failed to dynamically load icon set: ${prefix}`, e.message);
+      console.warn(`[Icon] Failed to dynamically load icon set: ${prefix}`, e.message || e);
     }
   }
 

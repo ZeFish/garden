@@ -83,14 +83,6 @@ function adeSsrDeps() {
               // --- Astro actions (discovered at first request otherwise) ---
               "astro/actions/runtime/entrypoints/server.js",
 
-              // --- Iconify JSON packages (needed for icon resolution) ---
-              "@iconify-json/bx",
-              "@iconify-json/iconoir",
-              "@iconify-json/lucide",
-              "@iconify-json/mdi",
-              "@iconify-json/ph",
-              "@iconify/svelte",
-
               // --- @stnd/press transitive deps ---
               "markdown-it",
               "markdown-it-anchor",

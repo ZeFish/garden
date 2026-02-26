@@ -464,6 +464,7 @@
         >
           <div
             class="std-launcher-search-area"
+            role="search"
             onmouseenter={() => (isSearchHovered = true)}
             onmouseleave={() => (isSearchHovered = false)}
             aria-label="Toggle launcher"
