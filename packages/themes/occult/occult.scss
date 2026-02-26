@@ -7,12 +7,16 @@
 
 [data-theme="occult"] {
   /* === Core palette (light) === */
-  --color-light-background: #f8f5f1; /* warm paper */
-  --color-light-foreground: #1c1c1b; /* faded ink */
-  --color-light-accent: #be9c63; /* antique gold */
+  --color-light-background: #f8f5f1;
+  /* warm paper */
+  --color-light-foreground: #1c1c1b;
+  /* faded ink */
+  --color-light-accent: #be9c63;
+  /* antique gold */
 
   /* Ancillary accents */
-  --color-light-red: #8a3324; /* dried blood / sealing wax */
+  --color-light-red: #8a3324;
+  /* dried blood / sealing wax */
   --color-light-orange: #c1742d;
   --color-light-green: #4a7a49;
   --color-light-cyan: #3b8d8a;
@@ -22,26 +26,18 @@
   /* === Dark mode counterparts === */
   --color-dark-background: #0f0f0f;
   --color-dark-foreground: #efeae3;
-  --color-dark-accent: color-mix(
-    in srgb,
-    var(--color-light-accent) 60%,
-    #000 40%
-  );
+  --color-dark-accent: color-mix(in srgb,
+      var(--color-light-accent) 60%,
+      #000 40%);
 
   /* Semantic aliases */
-  --color-accent: var(--color-light-accent);
-  --color-code: var(--color-foreground);
-  --color-bold: var(--color-light-red);
-  --color-italic: var(--color-light-green);
+  --color-bold: var(--color-red);
+  --color-italic: var(--color-green);
 
   /* Typography & tokens */
-  --font-serif: "TC Jimmy Serif Pro", "Ibarra Real Nova", Georgia, serif;
-  --font-monospace:
-    "MonoLisa", ui-monospace, SFMono-Regular, Menlo, Monaco, "Roboto Mono",
-    monospace;
-  --optical-ratio: 1.425;
-  --shadow: 0 2px 0 rgba(0, 0, 0, 0.06);
-  --color-border: color-mix(in srgb, var(--color-foreground) 8%, transparent);
+  --font-text: "Fern";
+  --font-header: "Fern";
+  --font-monospace: "Monaspace Xenon";
 
   .dark {
     --color-accent: var(--color-dark-accent);
@@ -63,18 +59,23 @@
   h1::before {
     content: "h1";
   }
+
   h2::before {
     content: "h2";
   }
+
   h3::before {
     content: "h3";
   }
+
   h4::before {
     content: "h4";
   }
+
   h5::before {
     content: "h5";
   }
+
   h6::before {
     content: "h6";
   }

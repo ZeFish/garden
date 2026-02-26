@@ -5,8 +5,8 @@ export default {
   meta: { type: "theme", themeId: "baroque", label: "Baroque" },
   styles: ["./baroque.scss"],
   dependencies: [
-    "@stnd/fonts/tc-jimmy-serif-pro",
-    "@stnd/fonts/brixton-tc",
+    "@stnd/fonts/jimmy",
+    "@stnd/fonts/brixton",
     "@stnd/fonts/monolisa",
     "@stnd/fonts/fraunces",
   ],

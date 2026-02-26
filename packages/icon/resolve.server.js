@@ -72,7 +72,7 @@ async function loadIconSet(prefix) {
     try {
       // Dynamic import allows Vite to separate these massive JSONs into chunks
       // OR prune them if not hit during specific path rendering.
-      const mod = await import(packagePath, { assert: { type: "json" } });
+      const mod = await import(/* @vite-ignore */ packagePath, { with: { type: "json" } });
       const iconSet = mod.default || mod;
       if (iconSet && iconSet.icons) {
         setCache.set(prefix, iconSet);

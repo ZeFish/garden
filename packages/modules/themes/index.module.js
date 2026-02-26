@@ -43,5 +43,8 @@ export default {
     "@stnd/themes/chalky",
     "@stnd/themes/occult",
     "@stnd/themes/system",
+    "@stnd/themes/calm",
+    "@stnd/themes/dyslexia",
+    "@stnd/themes/contrast",
   ],
 };
