@@ -62,7 +62,7 @@
 {#if href && !disabled}
   <a
     {href}
-    class="std-dropdown-item"
+    class="std-menu-item"
     class:destructive
     onclick={handleClick}
     role="menuitem"
@@ -73,7 +73,7 @@
 {:else}
   <button
     type="button"
-    class="std-dropdown-item"
+    class="std-menu-item"
     class:disabled
     class:destructive
     onclick={handleClick}
@@ -85,69 +85,3 @@
     {@render content()}
   </button>
 {/if}
-
-<style>
-  .std-dropdown-item {
-    all: unset;
-    display: flex;
-    width: 100%;
-    box-sizing: border-box;
-    align-items: center;
-    gap: 0;
-    padding: 0 var(--space-d4);
-    border-radius: var(--radius-sm);
-    font-size: var(--size-sm);
-    font-family: var(--font-interface);
-    color: var(--color-foreground);
-    cursor: pointer;
-    user-select: none;
-    transition: all var(--transition-fast);
-    min-height: var(--space);
-    text-decoration: none;
-  }
-
-  .std-dropdown-item:hover:not(.disabled) {
-    background: var(--surface-high);
-    box-shadow: var(--shadow-raised);
-  }
-  .std-dropdown-item:active:not(.disabled) {
-    background: var(--surface-lowest);
-    box-shadow: var(--shadow-inset);
-  }
-
-  .std-dropdown-item.disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-  }
-
-  .std-dropdown-item.destructive {
-    color: var(--color-red);
-  }
-  .std-dropdown-item:hover.destructive {
-    background: var(--color-red);
-    color: var(--color-on-accent);
-  }
-
-  .item-icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--color-muted);
-  }
-
-  .std-dropdown-item:hover .item-icon {
-    color: var(--color-foreground);
-  }
-
-  .item-label {
-    flex: 1;
-    white-space: nowrap;
-  }
-
-  .item-shortcut {
-    font-size: var(--size-3xs);
-    color: var(--color-muted);
-    letter-spacing: 0.1em;
-    padding-left: var(--space);
-  }
-</style>

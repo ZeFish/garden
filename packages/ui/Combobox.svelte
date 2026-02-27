@@ -119,7 +119,11 @@
   </button>
 
   {#if open}
-    <div class="std-combobox-popover" role="dialog" aria-label="Options">
+    <div
+      class="std-menu-content std-combobox-popover"
+      role="dialog"
+      aria-label="Options"
+    >
       <header class="std-combobox-header">
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -221,12 +225,12 @@
   .std-combobox-trigger:hover,
   .std-combobox-trigger:focus {
     border-color: var(--color-subtle);
-    background: var(--color-background-hover);
+    background: var(--color-surface);
     color: var(--color-foreground);
   }
 
   .std-combobox-trigger .truncate {
-    overflow: hidden;
+    /*overflow: hidden;*/
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -239,17 +243,8 @@
     position: absolute;
     top: 100%;
     left: 0;
-    padding: var(--space-d4);
     margin-top: var(--space-d2);
-    z-index: var(--z-dropdown);
     width: 100%;
-    background: var(--surface-low);
-    border: none;
-    border-radius: var(--radius-sm);
-    box-shadow: var(--shadow-raised), var(--shadow-glow);
-    display: flex;
-    flex-direction: column;
-    animation: slide-in var(--transition-fast);
     overflow: hidden;
   }
 
@@ -318,13 +313,13 @@
 
   .std-combobox-option:hover,
   .std-combobox-option:focus {
-    background: var(--surface-high);
+    background: var(--color-surface-high);
     box-shadow: var(--shadow-raised);
     outline: none;
   }
 
   .std-combobox-option:active:not(.disabled) {
-    background: var(--surface-lowest);
+    background: var(--color-surface-lowest);
     box-shadow: var(--shadow-inset);
   }
 
@@ -339,16 +334,5 @@
 
   .check-icon {
     opacity: 1;
-  }
-
-  @keyframes slide-in {
-    from {
-      opacity: 0;
-      transform: scale(0.95) translateY(-5px);
-    }
-    to {
-      opacity: 1;
-      transform: scale(1) translateY(0);
-    }
   }
 </style>

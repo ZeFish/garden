@@ -128,7 +128,7 @@
   }
 
   .btn-icon:hover {
-    background: var(--color-background-hover);
+    background: var(--color-surface);
   }
 
   .url-bar {
@@ -183,4 +183,4 @@
   .icon-large {
     font-size: var(--size-2xl);
   }
- </style>
+</style>

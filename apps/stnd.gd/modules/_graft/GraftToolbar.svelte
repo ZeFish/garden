@@ -133,7 +133,7 @@
   }
 
   .graft-button:hover {
-    background: var(--color-background-hover);
+    background: var(--color-surface);
     color: var(--color-accent);
   }
 

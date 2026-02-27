@@ -46,7 +46,7 @@
       </div>
     </div>
 
-    <nav class="nav-list">
+    <nav class="nav-list no-rhythm">
       {#each categories as cat}
         <button
           class="nav-item"
@@ -150,7 +150,7 @@
     display: flex;
     flex-direction: column;
     padding: var(--space);
-    background: var(--surface-high);
+    background: var(--color-surface);
     align-self: stretch;
   }
 
@@ -165,115 +165,16 @@
     margin-bottom: var(--space);
   }
 
-  .user-info h3 {
-    font-size: var(--size-sm);
-    margin: 0;
-    color: var(--color-foreground);
-  }
-
-  .user-info p {
-    font-size: var(--size-xs);
-    color: var(--color-muted);
-    margin: 0;
-  }
-
   .nav-list {
     flex: 1;
     display: flex;
     flex-direction: column;
-    gap: 2px;
-  }
-
-  .nav-item {
-    display: flex;
-    align-items: center;
-    gap: var(--space-half);
-    padding: var(--space-half);
-    border-radius: var(--radius-sm);
-    background: transparent;
-    border: none;
-    cursor: pointer;
-    color: var(--color-muted);
-    font-size: var(--size-xs);
-    text-align: left;
-    transition: all var(--transition-fast);
-  }
-
-  .nav-item:hover {
-    background: var(--color-subtle);
-    color: var(--color-foreground);
-  }
-
-  .nav-item.active {
-    background: var(--color-accent);
-    color: white;
-  }
-
-  .logout {
-    margin-top: auto;
-    color: var(--color-red, #e5484d);
+    gap: var(--space-d8);
   }
 
   .content-area {
     flex: 1;
-    padding: var(--space-2);
-    overflow-y: auto;
-  }
-
-  .section h2 {
-    font-size: var(--size-base);
-    font-weight: 700;
-    margin-bottom: var(--space);
-    border-bottom: 1px solid var(--color-border);
-    padding-bottom: var(--space-half);
-  }
-
-  .field-group {
-    margin-bottom: var(--space);
-  }
-
-  .field-group label {
-    display: block;
-    font-size: var(--size-xs);
-    font-weight: 600;
-    color: var(--color-muted);
-    margin-bottom: 4px;
-  }
-
-  .hint {
-    font-size: var(--size-xs);
-    color: var(--color-subtle);
-    font-style: italic;
-  }
-
-  .action-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
     padding: var(--space);
-    background: var(--color-subtle);
-    border-radius: var(--radius);
-  }
-
-  .action-row h3 {
-    font-size: var(--size-sm);
-    margin: 0;
-  }
-
-  .action-row p {
-    font-size: var(--size-xs);
-    color: var(--color-muted);
-    margin: 0;
-  }
-
-  .access-item {
-    display: flex;
-    align-items: center;
-    gap: var(--space-half);
-    padding: var(--space-half);
-    background: var(--color-subtle);
-    border-radius: var(--radius-sm);
-    margin-bottom: 4px;
-    font-size: var(--size-sm);
+    overflow-y: auto;
   }
 </style>

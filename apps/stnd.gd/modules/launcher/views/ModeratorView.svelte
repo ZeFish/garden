@@ -100,7 +100,7 @@
     </div>
   {:else}
     <!-- Stats Overview -->
-    <section class="card bg-secondary my">
+    <section class="card bg-surface my">
       <h4>Garden Statistics</h4>
       <div class="grid-row gap my">
         <div class="flex-col">
@@ -119,7 +119,7 @@
     </section>
 
     <!-- Quick Actions -->
-    <section class="card bg-secondary my">
+    <section class="card bg-surface my">
       <h4>Moderator Actions</h4>
       <div class="flex-col gap-half my">
         <button
@@ -152,7 +152,7 @@
 
     <!-- Recent Activity -->
     {#if stats.recentActivity && stats.recentActivity.length > 0}
-      <section class="card bg-secondary my">
+      <section class="card bg-surface my">
         <h4>Recent Activity</h4>
         <div class="flex-col gap-half my">
           {#each stats.recentActivity.slice(0, 5) as activity}

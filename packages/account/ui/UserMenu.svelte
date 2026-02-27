@@ -142,7 +142,7 @@
     font-size: var(--size-sm);
     right: 0;
     width: 200px;
-    background: var(--surface-high);
+    background: var(--color-surface-high);
     border-radius: var(--radius);
     box-shadow: var(--shadow-lift), var(--shadow-raised);
     z-index: 1000;
@@ -192,13 +192,6 @@
     margin-inline: auto;
     text-align: center;
     margin-bottom: var(--space-d2);
-  }
-
-  :global(.truncate) {
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    text-transform: capitalize;
   }
 
   .dropdown-divider,

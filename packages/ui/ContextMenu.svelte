@@ -93,7 +93,7 @@
 {#if open}
   <div
     bind:this={menuElement}
-    class="context-menu-content m-0 no-rhythm"
+    class="std-menu-content context-menu-content m-0 no-rhythm"
     style:left="{x}px"
     style:top="{y}px"
     style:visibility={positioned ? "visible" : "hidden"}
@@ -111,32 +111,7 @@
 
   .context-menu-content {
     position: fixed;
-    z-index: var(--z-dropdown);
     min-width: var(--space-6);
-    padding: var(--space-d4);
-    background: var(--surface-low);
-    border: none;
-    border-radius: var(--radius-sm);
-    box-shadow: var(--shadow-raised), var(--shadow-glow);
-    display: flex;
-    flex-direction: column;
-    gap: 0;
-    animation: menu-in var(--transition-fast);
-    transform-origin: top left;
-    * {
-      text-shadow: none !important;
-    }
-  }
-
-  @keyframes menu-in {
-    from {
-      opacity: 0;
-      transform: scale(0.95) translateY(-10px);
-    }
-    to {
-      opacity: 1;
-      transform: scale(1) translateY(0);
-    }
   }
 
   :global(.context-menu-content > *) {

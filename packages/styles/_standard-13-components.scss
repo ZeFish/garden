@@ -59,8 +59,8 @@ a.btn {
   font-family: var(--font-interface);
   font-weight: var(--font-weight-bold);
   line-height: var(--line-height);
-
-  background-color: var(--surface-high);
+  user-select: none;
+  background-color: var(--color-surface-high);
   color: var(--color-foreground);
   cursor: pointer;
   gap: var(--space-d3);
@@ -78,13 +78,13 @@ a.btn {
   text-decoration: none !important;
 
   &:hover {
-    background-color: var(--surface-highest);
+    background-color: var(--color-surface-highest);
     /* Lift shadow slightly on hover */
     box-shadow: var(--shadow-raised), var(--shadow-lg);
   }
 
   &:active {
-    background-color: var(--surface-low);
+    background-color: var(--color-surface-low);
     /* Flatten shadow on press */
     box-shadow: var(--shadow-inset), var(--shadow-ring);
   }
@@ -125,7 +125,7 @@ a.btn.secondary {
   }
 
   &:active {
-    background-color: var(--surface-mid);
+    background-color: var(--color-surface);
     /* Flatten shadow on press */
     box-shadow: var(--shadow-inset), var(--shadow-ring);
   }
@@ -141,7 +141,7 @@ a.btn.link {
   }
 
   &:active {
-    background-color: var(--surface-mid);
+    background-color: var(--color-surface);
     /* Flatten shadow on press */
     box-shadow: var(--shadow-inset), var(--shadow-ring);
   }
@@ -154,12 +154,12 @@ a.btn.outline {
 
   &:hover {
     color: var(--color-foreground);
-    background-color: var(--surface-higher);
+    background-color: var(--color-surface-higher);
   }
 
   &:active {
     color: var(--color-foreground);
-    background-color: var(--surface-lower);
+    background-color: var(--color-surface-lower);
     /* Flatten shadow on press */
     box-shadow: var(--shadow-inset), var(--shadow-ring);
   }
@@ -174,12 +174,12 @@ a.btn.ghost {
 
   &:hover {
     color: var(--color-foreground);
-    background-color: var(--surface-higher);
+    background-color: var(--color-surface-higher);
     box-shadow: var(--shadow-raised), var(--shadow-lg);
   }
 
   &:active {
-    background-color: var(--surface-mid);
+    background-color: var(--color-surface);
     /* Flatten shadow on press */
     box-shadow: var(--shadow-inset), var(--shadow-ring);
   }
@@ -522,8 +522,9 @@ a.badge.secondary:hover,
 }
 
 .card > header:first-child {
-  background: var(--surface-low);
+  background: var(--color-surface-low);
   box-shadow: var(--shadow-lift);
+  border-bottom: var(--border);
   border-radius: var(--radius) var(--radius) 0 0;
   padding: var(--space);
   margin: calc(var(--space) * -1);
@@ -538,7 +539,7 @@ a.badge.secondary:hover,
     border-bottom: var(--border);
 
     box-shadow: var(--shadow);
-    background-color: var(--surface-mid);
+    background-color: var(--color-surface);
   }
 
   p {
@@ -562,7 +563,13 @@ a.badge.secondary:hover,
 }
 
 .card > footer:last-child {
-  margin-top: var(--space-d2);
+  background: var(--color-surface-low);
+  border-top: var(--border);
+  border-radius: 0 0 var(--radius) var(--radius);
+  padding: var(--space-d2) var(--space);
+  font-size: var(--size-sm);
+  margin: calc(var(--space) * -1);
+  margin-top: var(--space);
 }
 
 .card.clickable {
@@ -604,7 +611,11 @@ card.inset {
   padding-top: 0;
   --color-callout: var(--color-surface);
   --color-border: oklch(from var(--color-callout) l c h / 0.15);
-  background: color-mix(in srgb, var(--color-callout) 10%, var(--surface-high));
+  background: color-mix(
+    in srgb,
+    var(--color-callout) 10%,
+    var(--color-surface-high)
+  );
   font-size: var(--size-sm);
 
   .callout-title,
@@ -637,7 +648,7 @@ card.inset {
     background: color-mix(
       in srgb,
       var(--color-callout) 10%,
-      var(--surface-low)
+      var(--color-surface-low)
     );
     line-height: var(--line-height-compact);
     box-shadow: var(--shadow-inset), var(--shadow-ring);
@@ -977,6 +988,104 @@ a.skip-link {
   flex-direction: column;
   gap: var(--space);
   padding: var(--space-d3);
+}
+
+/* =========================== */
+/* MENUS / POPOVERS            */
+/* =========================== */
+
+@keyframes std-menu-in {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(-5px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.std-menu-content {
+  padding: var(--space-d4);
+  background: var(--color-surface-high);
+  border: none;
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-raised), var(--shadow-glow);
+  display: flex;
+  flex-direction: column;
+  z-index: var(--z-dropdown);
+  animation: std-menu-in var(--transition-fast);
+  transform-origin: top left;
+
+  * {
+    text-shadow: none !important;
+  }
+}
+
+.std-menu-item {
+  all: unset;
+  display: flex;
+  width: 100%;
+  box-sizing: border-box;
+  align-items: center;
+  gap: var(--space-d4);
+  padding: 0 var(--space-d4);
+  border-radius: var(--radius-sm);
+  font-size: var(--size-sm);
+  font-family: var(--font-interface);
+  color: var(--color-foreground);
+  cursor: pointer;
+  user-select: none;
+  transition: all var(--transition-fast);
+  min-height: var(--space);
+  text-decoration: none;
+
+  &:hover:not(.disabled) {
+    background: var(--color-surface-highest);
+    box-shadow: var(--shadow-raised);
+  }
+
+  &:active:not(.disabled) {
+    background: var(--color-surface-low);
+    box-shadow: var(--shadow-inset);
+  }
+
+  &.disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  &.destructive {
+    color: var(--color-red);
+
+    &:hover {
+      background: var(--color-red);
+      color: var(--color-on-accent);
+    }
+  }
+
+  .item-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-muted);
+  }
+
+  &:hover .item-icon {
+    color: var(--color-foreground);
+  }
+
+  .item-label {
+    flex: 1;
+    white-space: nowrap;
+  }
+
+  .item-shortcut {
+    font-size: var(--size-3xs);
+    color: var(--color-muted);
+    letter-spacing: 0.1em;
+    padding-left: var(--space);
+  }
 }
 
 .scroll {

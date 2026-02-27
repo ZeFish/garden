@@ -145,7 +145,7 @@
   .bg {
     background-color: var(--color-background);
   }
-  .bg-secondary {
+  .bg-surface {
     background-color: var(--color-surface);
   }
 
@@ -629,8 +629,8 @@
   background-color: var(--color-accent) !important;
 }
 
-.bg-secondary {
-  background: var(--color-secondary) !important;
+.bg-surface {
+  background: var(--color-surface) !important;
 }
 .bg-surface {
   background: var(--color-surface) !important;

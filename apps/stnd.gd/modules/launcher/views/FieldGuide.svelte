@@ -74,7 +74,7 @@
   </header>
 
   <!-- The Soul -->
-  <section class="card bg-secondary my rhythm">
+  <section class="card bg-surface my rhythm">
     <h4>What is this place?</h4>
     <p class="text-sm">
       Standard Garden is a <strong>utility for prose</strong>. We believe the
@@ -89,7 +89,7 @@
   </section>
 
   <!-- The Protocols -->
-  <section class="card bg-secondary my">
+  <section class="card bg-surface my">
     <h4>Ways to Publish</h4>
     <div class="grid-row gap">
       {#each protocols as protocol}
@@ -107,7 +107,7 @@
   </section>
 
   <!-- The Mycelium -->
-  <section class="card bg-secondary my">
+  <section class="card bg-surface my">
     <h4>The Mycelium Network</h4>
     <p class="text-sm">
       Your notes aren't isolated islands. Beneath the surface, the <strong
@@ -118,7 +118,7 @@
   </section>
 
   <!-- Keyboard Shortcuts -->
-  <section class="card bg-secondary sm:hidden mb">
+  <section class="card bg-surface sm:hidden mb">
     <h4>Keyboard Power</h4>
     <div class="grid-2 gap-half">
       {#each shortcuts as section}

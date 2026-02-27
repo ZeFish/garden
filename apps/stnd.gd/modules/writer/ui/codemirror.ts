@@ -176,7 +176,7 @@ export const standardHighlightStyle = HighlightStyle.define([
   {
     tag: t.monospace,
     fontFamily: "var(--font-monospace)",
-    backgroundColor: "var(--color-secondary)",
+    backgroundColor: "var(--color-surface)",
     borderRadius: "var(--radius)",
   },
 ]);

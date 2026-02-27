@@ -17,8 +17,7 @@
     "0": 0,
     "auto": auto,
 
-    /* Industrial T-shirt Scale */
-    "3xs": var(--size-3xs),
+    /* Industrial T-shirt Scale */ "3xs": var(--size-3xs),
     "2xs": var(--size-2xs),
     "xs": var(--size-xs),
     "sm": var(--size-sm),
@@ -30,8 +29,7 @@
     "4xl": var(--size-4xl),
     "5xl": var(--size-5xl),
     "6xl": var(--size-6xl),
-    /* Mathematical Unit Scale (1-12) */
-    "": var(--space),
+    /* Mathematical Unit Scale (1-12) */ "": var(--space),
     "2": var(--space-2),
     "3": var(--space-3),
     "4": var(--space-4),
@@ -48,20 +46,18 @@
     "leading": var(--size-xs),
   );
 
-// Loop through and generate classes
-@each $suffix, $value in $scales {
-  @if $suffix =="" {
-    .#{$prefix} {
-      #{$property}: $value !important;
+  // Loop through and generate classes
+  @each $suffix, $value in $scales {
+    @if $suffix == "" {
+      .#{$prefix} {
+        #{$property}: $value !important;
+      }
+    } @else {
+      .#{$prefix}-#{$suffix} {
+        #{$property}: $value !important;
+      }
     }
   }
-
-  @else {
-    .#{$prefix}-#{$suffix} {
-      #{$property}: $value !important;
-    }
-  }
-}
 }
 
 /* ============================================================ */
@@ -677,8 +673,8 @@
   background-color: var(--color-surface) !important;
 }
 
-.bg-secondary {
-  background-color: var(--color-secondary) !important;
+.bg-surface {
+  background-color: var(--color-surface) !important;
 }
 
 .bg-accent {
@@ -699,23 +695,23 @@
 }
 
 .bg-surface-lowest {
-  background-color: var(--surface-lowest) !important;
+  background-color: var(--color-surface-lowest) !important;
 }
 
 .bg-surface-low {
-  background-color: var(--surface-low) !important;
+  background-color: var(--color-surface-low) !important;
 }
 
 .bg-surface {
-  background-color: var(--surface) !important;
+  background-color: var(--color-surface) !important;
 }
 
 .bg-surface-high {
-  background-color: var(--surface-high) !important;
+  background-color: var(--color-surface-high) !important;
 }
 
 .bg-surface-highest {
-  background-color: var(--surface-highest) !important;
+  background-color: var(--color-surface-highest) !important;
 }
 
 /* ============================================================ */
@@ -770,9 +766,11 @@
 @media (prefers-color-scheme: dark) {
   .invert {
     color: var(--color-foreground) !important;
-    background: color-mix(in srgb,
-        var(--color-foreground) 15%,
-        transparent) !important;
+    background: color-mix(
+      in srgb,
+      var(--color-foreground) 15%,
+      transparent
+    ) !important;
   }
 }
 
@@ -897,7 +895,7 @@
   .rhythm {
     display: block;
 
-    >* {
+    > * {
       margin-block-end: calc(var(--space-block-gap) * var(--space-gap));
     }
 
@@ -963,7 +961,6 @@
 }
 
 @media (max-width: $small) {
-
   .columns-2,
   .columns-3,
   .columns-4 {
@@ -972,7 +969,6 @@
 }
 
 @media (min-width: calc($small + 1px)) and (max-width: $large) {
-
   .columns-3,
   .columns-4 {
     columns: 2;

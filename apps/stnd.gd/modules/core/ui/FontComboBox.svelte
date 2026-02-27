@@ -361,7 +361,7 @@
 
   .combobox-option:hover,
   .combobox-option.highlighted {
-    background: var(--color-background-hover);
+    background: var(--color-surface);
   }
 
   .combobox-option-custom {
@@ -382,7 +382,7 @@
 
   .combobox-divider {
     height: var(--stroke-width);
-    background: var(--color-secondary);
+    background: var(--color-surface);
     margin: var(--space-d3) 0;
   }
 
@@ -396,7 +396,7 @@
   /* Scrollbar styling */
   .combobox-dropdown {
     scrollbar-width: thin;
-    scrollbar-color: var(--color-secondary) transparent;
+    scrollbar-color: var(--color-surface) transparent;
   }
 
   .combobox-dropdown::-webkit-scrollbar {
@@ -408,7 +408,7 @@
   }
 
   .combobox-dropdown::-webkit-scrollbar-thumb {
-    background: var(--color-secondary);
+    background: var(--color-surface);
     border-radius: 3px;
   }
 

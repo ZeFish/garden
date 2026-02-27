@@ -65,7 +65,7 @@ html {
   height: 6px;
 }
 ::-webkit-scrollbar-thumb {
-  background-color: var(--color-secondary);
+  background-color: var(--color-surface);
   border-radius: 99px;
   &:hover {
     background-color: var(--color-accent);

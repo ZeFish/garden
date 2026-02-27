@@ -22,7 +22,7 @@
 | `--font-size` | `1rem` | Root font size |
 | `--optical-ratio` | `var(--ratio-silver)` | Ratio driving the modular scale |
 | `--line-height` | `var(--optical-ratio)` | Base line height |
-| `--baseline` | `1rlh` | Official rhythm unit |
+| `--space` | `1rlh` | Official rhythm unit |
 | `--leading` | `calc((line-height - 1) * font-size)` | Space between cap-height and next baseline |
 | `--nl` | `calc(leading * line-height)` | Newline — full vertical unit |
 | `--trim` | `calc(leading / 2)` | Half-leading trim |
@@ -237,9 +237,9 @@ Active tokens that resolve to light or dark palette.
 | `--color-muted` | `foreground 60%` | Muted text |
 | `--color-subtle` | `foreground 40%` | Subtle text / decoration |
 | `--color-border` | `foreground 10%` | Default border |
-| `--color-surface` | `foreground 3%` transparent | Slight surface tint |
-| `--color-secondary` | `foreground 3%` opaque | Secondary background |
-| `--color-background-hover` | `foreground 5%` transparent | Hover state |
+| `--color-surface-low` | `foreground 3%` opaque | Slight surface tint |
+| `--color-surface` | `foreground 3%` opaque | Secondary background |
+| `--color-surface-high` | `foreground 5%` transparent | Hover state |
 | `--color-darker` | `dark 15%` transparent | Shadow helper |
 | `--color-light` | light background | Pole light |
 | `--color-dark` | light foreground | Pole dark |
@@ -251,11 +251,11 @@ Progressive foreground tinting for depth. Pairs with shadow presets.
 
 | Token | Tint | Shadow | Use case |
 |---|---|---|---|
-| `--surface` | 0% (background) | none | Page background |
-| `--surface-low` | 3% | `--shadow` | Cards, inputs |
-| `--surface-mid` | 5% | `--shadow-lg` | Raised panels, popovers |
-| `--surface-high` | 7% | `--shadow-xl` | Overlays, drawers |
-| `--surface-highest` | 10% | `--shadow-xl` | Modals, toasts |
+| `--color-surface` | 0% (background) | none | Page background |
+| `--color-surface-low` | 3% | `--shadow` | Cards, inputs |
+| `--color-surface-mid` | 5% | `--shadow-lg` | Raised panels, popovers |
+| `--color-surface-high` | 7% | `--shadow-xl` | Overlays, drawers |
+| `--color-surface-highest` | 10% | `--shadow-xl` | Modals, toasts |
 
 ## Shadows (Layered System)
 

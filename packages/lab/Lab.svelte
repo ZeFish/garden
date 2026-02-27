@@ -1490,7 +1490,7 @@
     display: flex;
     flex-direction: column;
     box-shadow: var(--shadow-ring), var(--shadow-glow);
-    background: var(--surface);
+    background: var(--color-surface);
     backdrop-filter: var(--filter-blur);
     opacity: 1;
 
@@ -1515,7 +1515,7 @@
     border-bottom: var(--border);
     flex-shrink: 0;
 
-    background: var(--surface-low);
+    background: var(--color-surface-low);
   }
   .lab-header-title {
     display: flex;
@@ -1569,11 +1569,11 @@
     padding: var(--space-d6) 0;
     cursor: pointer;
     user-select: none;
-    background: var(--surface);
+    background: var(--color-surface);
     box-shadow: var(--shadow-raised);
   }
   .lab-section-head:hover {
-    background: var(--surface);
+    background: var(--color-surface);
   }
 
   .lab-section-arrow {
@@ -1599,7 +1599,7 @@
 
   .lab-section-body {
     padding: var(--space-d2) var(--space);
-    background: var(--surface);
+    background: var(--color-surface);
     box-shadow: var(--shadow);
   }
 
@@ -1646,7 +1646,7 @@
     border-radius: var(--radius);
     cursor: pointer;
     padding: 0px;
-    background: var(--surface);
+    background: var(--color-surface);
     flex-shrink: 0;
   }
   .lab-swatch::-webkit-color-swatch-wrapper {
@@ -1682,7 +1682,7 @@
     right: 0;
     max-height: 200px;
     overflow-y: auto;
-    background: var(--surface, var(--color-background));
+    background: var(--color-surface, var(--color-background));
     border: var(--border);
     border-radius: var(--radius-sm);
     box-shadow: var(--shadow-xl), var(--shadow-ring);
@@ -1710,7 +1710,7 @@
 
   .lab-font-option:hover,
   .lab-font-option.highlighted {
-    background: var(--surface-lowest);
+    background: var(--color-surface-lowest);
   }
 
   .lab-slider-wrapper {
@@ -1728,7 +1728,7 @@
     padding: var(--space-half) var(--space);
     box-shadow: var(--shadow-raised);
     flex-shrink: 0;
-    background: var(--surface-low);
+    background: var(--color-surface-low);
   }
 
   /* ═══════════ RESPONSIVE ═══════════ */

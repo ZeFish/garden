@@ -79,11 +79,11 @@
   }
 
   .context-menu-item:hover:not(.disabled) {
-    background: var(--surface-high);
+    background: var(--color-surface-high);
     box-shadow: var(--shadow-raised);
   }
   .context-menu-item:active:not(.disabled) {
-    background: var(--surface-low);
+    background: var(--color-surface-low);
     box-shadow: var(--shadow-inset);
   }
 

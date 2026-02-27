@@ -678,7 +678,7 @@
     width: 100%;
     max-width: 400px;
     font-family: var(--font-interface);
-    background: var(--surface-low);
+    background: var(--color-surface-high);
     border-radius: var(--radius);
     border: 0;
     box-shadow: var(--shadow-raised), var(--shadow-xl);
@@ -708,7 +708,7 @@
   .std-launcher-header {
     padding: 0 var(--space-d2);
     box-shadow: var(--shadow);
-    background-color: var(--surface-mid);
+    background-color: var(--color-surface-high);
     text-shadow: none !important;
     box-shadow: var(--shadow-raised), var(--shadow-glow);
     position: relative;
@@ -744,7 +744,7 @@
   }
   .std-launcher-back-btn:hover {
     color: var(--color-foreground);
-    background: var(--surface-highest);
+    background: var(--color-surface-highest);
   }
 
   .std-launcher-search-area {
@@ -823,7 +823,7 @@
   }
   .std-launcher-close-btn:hover {
     color: var(--color-foreground);
-    background: var(--surface-highest);
+    background: var(--color-surface-highest);
   }
 
   /* Body */
@@ -837,7 +837,7 @@
   }
 
   .std-launcher-body.standard {
-    max-height: 21vh;
+    max-height: 30vh;
   }
 
   .std-launcher-body.large {
@@ -886,7 +886,7 @@
 
   .std-launcher-item:hover,
   .std-launcher-item.active {
-    background: var(--surface-highest);
+    background: var(--color-surface-highest);
     box-shadow: var(--shadow);
     .std-launcher-item-icon {
       color: var(--color-accent);
@@ -897,6 +897,10 @@
     }
   }
 
+  .std-launcher-item:active {
+    box-shadow: var(--shadow-inset);
+    background: var(--color-surface-low);
+  }
   .std-launcher-item-content {
     flex: 1;
     min-width: 0;
@@ -920,11 +924,11 @@
   }
 
   .std-launcher-empty {
-    padding: var(--space-2, 2rem) 0;
+    padding: var(--space-2) 0;
     text-align: center;
-    color: var(--color-subtle, #999);
+    color: var(--color-subtle);
     font-style: italic;
-    font-size: var(--scale-d2, 1rem);
+    font-size: var(--scale-d2);
   }
 
   /* Footer */
@@ -935,7 +939,8 @@
     padding: var(--space-d2) var(--space-d2);
     font-size: var(--size-xs);
     color: var(--color-muted);
-    background-color: var(--surface-mid);
+    border-top: var(--border);
+    background-color: var(--color-surface-high);
 
     box-shadow: var(--shadow-raised);
   }

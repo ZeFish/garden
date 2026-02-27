@@ -92,8 +92,8 @@
     max-width: 90vw;
     width: 400px;
     color: var(--color-foreground);
-
-    background: var(--surface-low);
+    user-select: none;
+    background: var(--color-surface-high);
     backdrop-filter: var(--filter-glass);
     border-radius: var(--radius);
     box-shadow: var(--shadow-glow), var(--shadow-raised);

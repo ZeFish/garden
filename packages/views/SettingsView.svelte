@@ -617,7 +617,7 @@
   }
 
   .sv-sidebar-item:hover {
-    background: var(--color-background-hover, rgba(0, 0, 0, 0.04));
+    background: var(--color-surface, rgba(0, 0, 0, 0.04));
     color: var(--color-foreground);
   }
 
@@ -924,7 +924,7 @@
   }
 
   .sv-btn-outline:hover {
-    background: var(--color-background-hover, rgba(0, 0, 0, 0.04));
+    background: var(--color-surface, rgba(0, 0, 0, 0.04));
   }
 
   .sv-btn-danger {

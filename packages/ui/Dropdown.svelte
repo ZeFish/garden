@@ -73,7 +73,7 @@
   {#if open}
     <div
       bind:this={menuElement}
-      class="std-dropdown-content no-rhythm"
+      class="std-menu-content std-dropdown-content no-rhythm"
       class:align-end={align === "end"}
       role="menu"
     >
@@ -97,38 +97,11 @@
     position: absolute;
     top: 100%;
     margin-top: var(--space-d2);
-    padding: var(--space-d4);
-    z-index: var(--z-dropdown);
     min-width: var(--space-6);
-    background: var(--surface-low);
-    backdrop-filter: var(--filter-glass);
-    border: none;
-    border-radius: var(--radius-sm);
-    box-shadow: var(--shadow-glow), var(--shadow-raised), var(--shadow-ring);
-    display: flex;
-    flex-direction: column;
-    animation: slide-in var(--transition-fast);
-    transform-origin: top left;
-    background-image: var(--effect-grain);
 
     &.align-end {
       right: 0;
       transform-origin: top right;
-    }
-
-    * {
-      text-shadow: none !important;
-    }
-  }
-
-  @keyframes slide-in {
-    from {
-      opacity: 0;
-      transform: scale(0.95) translateY(-5px);
-    }
-    to {
-      opacity: 1;
-      transform: scale(1) translateY(0);
     }
   }
 </style>

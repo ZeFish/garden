@@ -239,16 +239,6 @@
     var(--color-light-foreground) 3%,
     var(--color-light-background)
   );
-  --color-light-secondary: color-mix(
-    in srgb,
-    var(--color-light-foreground) 3%,
-    var(--color-light-background)
-  );
-  --color-light-background-hover: color-mix(
-    in srgb,
-    var(--color-light-foreground) 5%,
-    var(--color-light-background)
-  );
   --color-light-on-accent: var(--color-light-background);
 
   /* Dark Computed Palette */
@@ -258,15 +248,9 @@
     from var(--color-dark-background) calc(l * 0.25) calc(c * 0.5)
       calc(h - 15) / 0.25
   );
-  --color-dark-surface: var(--color-dark-background);
-  --color-dark-secondary: color-mix(
+  --color-dark-surface: color-mix(
     in srgb,
     var(--color-dark-foreground) 3%,
-    var(--color-dark-background)
-  );
-  --color-dark-background-hover: color-mix(
-    in srgb,
-    var(--color-dark-foreground) 5%,
     var(--color-dark-background)
   );
 
@@ -331,8 +315,6 @@
   --color-subtle: var(--color-light-subtle);
   --color-border: var(--color-light-border);
   --color-surface: var(--color-light-surface);
-  --color-secondary: var(--color-light-secondary);
-  --color-background-hover: var(--color-light-background-hover);
 
   /* Light/dark polarity aliases — always "the lighter" and "the darker" */
   --color-light: var(--color-light-background);
@@ -381,21 +363,28 @@
   --shadow-xl: var(--shadow-ambient), var(--shadow-lift), var(--shadow-glow);
 
   /* Surface elevation scale */
-  --surface: var(--color-background);
-  --surface-lower: color-mix(in srgb, var(--color-foreground) 7%, transparent);
-  --surface-lowest: color-mix(
+  --color-surface-lower: color-mix(
+    in srgb,
+    var(--color-foreground) 3%,
+    transparent
+  );
+  --color-surface-lowest: color-mix(
     in srgb,
     var(--color-foreground) 7%,
     var(--color-background)
   );
-  --surface-low: color-mix(
+  --color-surface-low: color-mix(
     in srgb,
     var(--color-foreground) 3%,
     var(--color-background)
   );
-  --surface-high: color-mix(in srgb, white 3%, var(--color-background));
-  --surface-highest: color-mix(in srgb, white 7%, var(--color-background));
-  --surface-higher: color-mix(in srgb, white 10%, transparent);
+  --color-surface-high: color-mix(in srgb, white 25%, var(--color-background));
+  --color-surface-highest: color-mix(
+    in srgb,
+    white 50%,
+    var(--color-background)
+  );
+  --color-surface-higher: color-mix(in srgb, white 25%, transparent);
   /* ===================================================================
      STAGE 6: DESIGN TOKENS (Border Shorthands)
      =================================================================== */
@@ -443,8 +432,6 @@
     --color-muted: var(--color-dark-muted);
     --color-border: var(--color-dark-border);
     --color-surface: var(--color-dark-surface);
-    --color-secondary: var(--color-dark-secondary);
-    --color-background-hover: var(--color-dark-background-hover);
 
     --color-shadow: var(--color-dark-shadow-base);
     --color-highlight: var(--color-dark-highlight);
@@ -452,35 +439,27 @@
     --shadow-xl: var(--shadow-glow);
 
     /* Surface elevation scale */
-    --surface-lower: color-mix(
+    --color-surface-lower: color-mix(in srgb, black 7%, transparent);
+    --color-surface-lowest: color-mix(
+      in srgb,
+      black 14%,
+      var(--color-background)
+    );
+    --color-surface-low: color-mix(in srgb, black 7%, var(--color-background));
+    --color-surface-mid: var(--color-surface);
+    --color-surface-high: color-mix(
       in srgb,
       var(--color-dark-foreground) 7%,
-      transparent
+      var(--color-background)
     );
-    --surface-lowest: color-mix(
+    --color-surface-highest: color-mix(
+      in srgb,
+      var(--color-dark-foreground) 14%,
+      var(--color-background)
+    );
+    --color-surface-higher: color-mix(
       in srgb,
       var(--color-dark-foreground) 7%,
-      var(--color-background)
-    );
-    --surface-low: color-mix(
-      in srgb,
-      var(--color-dark-foreground) 3%,
-      var(--color-background)
-    );
-    --surface-mid: var(--surface);
-    --surface-high: color-mix(
-      in srgb,
-      var(--color-dark-foreground) 6%,
-      var(--color-background)
-    );
-    --surface-highest: color-mix(
-      in srgb,
-      var(--color-dark-foreground) 12%,
-      var(--color-background)
-    );
-    --surface-higher: color-mix(
-      in srgb,
-      var(--color-dark-foreground) 6%,
       transparent
     );
   }
@@ -499,8 +478,6 @@
   --color-subtle: var(--color-light-subtle);
   --color-border: var(--color-light-border);
   --color-surface: var(--color-light-surface);
-  --color-secondary: var(--color-light-secondary);
-  --color-background-hover: var(--color-light-background-hover);
   --color-shadow: var(--color-light-shadow-base);
   --color-highlight: var(--color-light-highlight);
   --color-light: var(--color-light-background);
@@ -516,8 +493,6 @@
   --color-subtle: var(--color-dark-subtle);
   --color-border: var(--color-dark-border);
   --color-surface: var(--color-dark-surface);
-  --color-secondary: var(--color-dark-secondary);
-  --color-background-hover: var(--color-dark-background-hover);
   --color-shadow: var(--color-dark-shadow-base);
   --color-highlight: var(--color-dark-highlight);
   --color-light: var(--color-dark-foreground);
@@ -569,7 +544,6 @@
     --color-subtle: rgba(0, 0, 0, 0.4);
     --color-border: rgba(0, 0, 0, 0.1);
     --color-surface: rgba(0, 0, 0, 0.03);
-    --color-secondary: #f5f5f5;
     --color-shadow: rgba(0, 0, 0, 0.25);
     --color-highlight: rgba(255, 255, 255, 0.6);
   }

@@ -36,7 +36,7 @@
 
 <button
   type="button"
-  class="context-menu-item"
+  class="std-menu-item"
   class:disabled
   class:destructive
   onclick={handleClick}
@@ -62,70 +62,3 @@
     <span class="item-shortcut">{shortcut}</span>
   {/if}
 </button>
-
-<style>
-  .context-menu-item {
-    all: unset;
-    display: flex;
-    width: 100%;
-    box-sizing: border-box;
-    align-items: center;
-    gap: 0;
-    padding: 0 var(--space-d4);
-    border-radius: var(--radius-sm);
-    font-size: var(--size-sm);
-    font-family: var(--font-interface);
-    color: var(--color-foreground);
-    cursor: pointer;
-    user-select: none;
-    transition: all var(--transition-fast);
-    min-height: var(--space);
-  }
-
-  .context-menu-item:hover:not(.disabled) {
-    background: var(--surface-high);
-    box-shadow: var(--shadow-raised);
-  }
-  .context-menu-item:active:not(.disabled) {
-    background: var(--surface-low);
-    box-shadow: var(--shadow-inset);
-  }
-
-  .context-menu-item.disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-  }
-
-  .context-menu-item.destructive {
-    color: var(--color-red);
-  }
-  .context-menu-item:hover.destructive {
-    background: var(--color-red);
-    color: var(--color-on-accent);
-  }
-
-  .item-icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    max-width: var(--space-half);
-    max-height: var(--space-half);
-    color: var(--color-muted);
-  }
-
-  .context-menu-item:hover .item-icon {
-    color: var(--color-foreground);
-  }
-
-  .item-label {
-    flex: 1;
-    white-space: nowrap;
-  }
-
-  .item-shortcut {
-    font-size: var(--size-3xs);
-    color: var(--color-muted);
-    letter-spacing: 0.1em;
-    padding-left: var(--space);
-  }
-</style>
