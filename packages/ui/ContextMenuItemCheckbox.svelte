@@ -46,7 +46,7 @@
 >
   <div class="item-check">
     {#if checked}
-      <Icon icon="check" width="0.8rem" height="0.8rem" />
+      <Icon icon="check" />
     {/if}
   </div>
 
@@ -66,20 +66,25 @@
     width: 100%;
     box-sizing: border-box;
     align-items: center;
-    gap: var(--trim);
-    padding: var(--space-d3) var(--space-half);
-    border-radius: var(--radius);
+    gap: 0;
+    padding: 0 var(--space-d4);
+    border-radius: var(--radius-sm);
     font-size: var(--size-sm);
     font-family: var(--font-interface);
     color: var(--color-foreground);
     cursor: pointer;
     user-select: none;
-    transition: all var(--duration-fast) var(--ease-standard);
-    height: var(--space);
+    transition: all var(--transition-fast);
+    min-height: var(--space);
   }
 
   .context-menu-item:hover:not(.disabled) {
     background: var(--surface-high);
+    box-shadow: var(--shadow-raised);
+  }
+  .context-menu-item:active:not(.disabled) {
+    background: var(--surface-low);
+    box-shadow: var(--shadow-inset);
   }
 
   .context-menu-item.disabled {
@@ -91,8 +96,6 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    max-width: var(--space-half);
-    max-height: var(--space-half);
   }
 
   .item-label {

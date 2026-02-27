@@ -63,19 +63,18 @@
     onclick={(e) => e.stopPropagation()}
     role="document"
   >
-    <header class="std-dialog-header">
-      <h3 class="std-dialog-title mb-half">{title}</h3>
-      {#if description}
-        <p class="std-dialog-desc muted small mb-0">{description}</p>
-      {/if}
-    </header>
+    <h4 class="std-dialog-title">{title}</h4>
+
+    {#if description}
+      <p class="std-dialog-desc">{description}</p>
+    {/if}
 
     <footer class="std-dialog-footer">
       <button class="ghost" onclick={handleClose}>
         {cancelLabel}
       </button>
       <button
-        class={intent === "danger" ? "danger" : "primary"}
+        class={intent === "danger" ? "destructive" : ""}
         onclick={handleConfirm}
       >
         {confirmLabel}
@@ -88,12 +87,16 @@
   .std-dialog {
     background: transparent;
     border: none;
-    padding: 0;
+    padding: var(--space);
     margin: auto;
     max-width: 90vw;
     width: 400px;
     color: var(--color-foreground);
+
+    background: var(--surface-low);
+    backdrop-filter: var(--filter-glass);
     border-radius: var(--radius);
+    box-shadow: var(--shadow-glow), var(--shadow-raised);
 
     &::backdrop {
       background: var(--color-glass);
@@ -106,33 +109,28 @@
     }
   }
 
-  .std-dialog-content {
-    background: var(--surface-mid);
-    border: var(--border);
-    border-radius: var(--radius);
-    padding: var(--space);
-    box-shadow: var(--shadow-raised), var(--shadow-glow);
-  }
-
-  .std-dialog-header {
-    margin-bottom: var(--space);
-  }
-
   .std-dialog-title {
-    font-size: var(--size-lg);
-    font-weight: 500;
-    line-height: 1.2;
+    font-weight: var(--font-weight-bold);
   }
-
+  .std-dialog-desc {
+    margin-block-start: var(--space-half);
+    color: var(--color-muted);
+    font-size: var(--size-sm);
+  }
   .std-dialog-footer {
     display: flex;
     justify-content: flex-end;
     gap: var(--space-half);
+    margin-block-start: var(--space);
   }
 
   @keyframes fade-in {
-    from { opacity: 0; }
-    to { opacity: 1; }
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
   }
 
   @keyframes scale-in {

@@ -3,7 +3,7 @@
 <style>
   .std-dropdown-separator {
     height: 1px;
-    background: var(--border);
-    margin: var(--space-d2) 0;
+    background: var(--color-border);
+    margin: var(--space-d4) 0;
   }
 </style>

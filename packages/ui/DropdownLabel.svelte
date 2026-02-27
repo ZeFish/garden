@@ -12,10 +12,11 @@
 
 <style>
   .std-dropdown-label {
-    padding: var(--space-half) var(--space-half) var(--space-d2);
-    font-size: var(--size-xs);
-    font-weight: 500;
-    color: var(--color-muted);
+    padding: var(--space-d4);
+    font-size: var(--size-2xs);
+    font-weight: var(--font-weight);
+    color: var(--color-subtle);
+    font-family: var(--font-interface);
     user-select: none;
   }
 </style>

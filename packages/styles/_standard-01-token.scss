@@ -74,6 +74,7 @@
   --stroke-width: max(1px, 0.06rem);
   --stroke-width-lg: calc(var(--stroke-width) * 2);
   --radius: var(--corner, var(--leading));
+  --radius-sm: min(8px, var(--radius));
 
   /* Golden Ratio & Mathematical Precision */
   --ratio-golden: 1.618;

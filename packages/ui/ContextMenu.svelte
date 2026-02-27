@@ -112,19 +112,17 @@
   .context-menu-content {
     position: fixed;
     z-index: var(--z-dropdown);
-    min-width: 12rem;
-    padding: var(--space-d8);
-    background: var(--color-glass);
-    backdrop-filter: var(--filter-glass);
-    border: var(--border);
-    border-radius: var(--radius);
+    min-width: var(--space-6);
+    padding: var(--space-d4);
+    background: var(--surface-low);
+    border: none;
+    border-radius: var(--radius-sm);
     box-shadow: var(--shadow-raised), var(--shadow-glow);
     display: flex;
     flex-direction: column;
-    gap: 2px;
-    animation: menu-in var(--duration-fast) var(--ease-stnd);
+    gap: 0;
+    animation: menu-in var(--transition-fast);
     transform-origin: top left;
-    background-image: var(--effect-grain);
     * {
       text-shadow: none !important;
     }

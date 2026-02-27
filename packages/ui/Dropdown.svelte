@@ -96,19 +96,18 @@
   .std-dropdown-content {
     position: absolute;
     top: 100%;
-    margin-top: var(--space-d8);
+    margin-top: var(--space-d2);
+    padding: var(--space-d4);
     z-index: var(--z-dropdown);
-    min-width: 12rem;
-    padding: var(--space-d8);
-    background: var(--color-glass);
+    min-width: var(--space-6);
+    background: var(--surface-low);
     backdrop-filter: var(--filter-glass);
-    border: var(--border);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow-raised), var(--shadow-glow);
+    border: none;
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-glow), var(--shadow-raised), var(--shadow-ring);
     display: flex;
     flex-direction: column;
-    gap: 2px;
-    animation: slide-in var(--duration-fast) var(--ease-stnd);
+    animation: slide-in var(--transition-fast);
     transform-origin: top left;
     background-image: var(--effect-grain);
 

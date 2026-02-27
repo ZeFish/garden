@@ -377,6 +377,10 @@ a.badge.secondary:hover,
   --color-alert: var(--color-success);
 }
 
+.alert.info {
+  --color-alert: var(--color-info);
+}
+
 /**
  * @name Card Component
  * @group components-layout
@@ -495,8 +499,8 @@ a.badge.secondary:hover,
 .card {
   @extend %surface;
   padding: var(--space);
-  box-shadow: var(--shadow-lift);
-  background-color: var(--surface-higher);
+  box-shadow: var(--shadow-raised), var(--shadow-lift);
+  background-color: var(--color-background);
   transition: all var(--transition);
   border-radius: var(--radius);
 
@@ -518,13 +522,16 @@ a.badge.secondary:hover,
 }
 
 .card > header:first-child {
-  background: var(--surface-high);
+  background: var(--surface-low);
   box-shadow: var(--shadow-lift);
   border-radius: var(--radius) var(--radius) 0 0;
   padding: var(--space);
   margin: calc(var(--space) * -1);
   margin-block-end: 0;
-  background-image: var(--effect-grain);
+
+  :is(h1, h2, h3, h4, h5, h6) {
+    margin-block: 0;
+  }
 
   &.surface {
     margin-bottom: 0;
@@ -545,7 +552,7 @@ a.badge.secondary:hover,
   }
 }
 
-.card.icon > header:first-child {
+.card > header:has(svg):first-child {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -592,7 +599,7 @@ card.inset {
   /* Raised effect for callout cards */
   box-shadow: var(--shadow-raised), var(--shadow-ring);
 
-  border-radius: min(8px, var(--radius));
+  border-radius: var(--radius-sm);
   padding: var(--space-d8);
   padding-top: 0;
   --color-callout: var(--color-surface);
@@ -634,7 +641,7 @@ card.inset {
     );
     line-height: var(--line-height-compact);
     box-shadow: var(--shadow-inset), var(--shadow-ring);
-    border-radius: min(8px, var(--radius));
+    border-radius: var(--radius-sm);
     padding: var(--space-d2);
     margin-top: 0;
     margin-left: 0;

@@ -19,11 +19,11 @@
 
 <style>
   .context-menu-label {
-    padding: var(--space-d3) var(--space-half);
+    padding: var(--space-d4);
     font-family: var(--font-interface);
-    font-size: var(--size-xs);
-    font-weight: var(--font-weight-bold);
-    color: var(--color-muted);
+    font-size: var(--size-2xs);
+    font-weight: var(--font-weight);
+    color: var(--color-subtle);
     user-select: none;
   }
 </style>

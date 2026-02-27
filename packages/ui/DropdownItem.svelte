@@ -42,7 +42,7 @@
 {#snippet content()}
   {#if icon}
     <div class="item-icon">
-      <Icon {icon} width="1rem" height="1rem" />
+      <Icon {icon} width="1em" height="1em" />
     </div>
   {/if}
 
@@ -79,7 +79,7 @@
     onclick={handleClick}
     role="menuitem"
     aria-disabled={disabled}
-    disabled={disabled}
+    {disabled}
     {...props}
   >
     {@render content()}
@@ -93,21 +93,26 @@
     width: 100%;
     box-sizing: border-box;
     align-items: center;
-    gap: var(--trim);
-    padding: var(--space-d3) var(--space-half);
-    border-radius: var(--radius);
+    gap: 0;
+    padding: 0 var(--space-d4);
+    border-radius: var(--radius-sm);
     font-size: var(--size-sm);
     font-family: var(--font-interface);
     color: var(--color-foreground);
     cursor: pointer;
     user-select: none;
-    transition: all var(--duration-fast) var(--ease-standard);
+    transition: all var(--transition-fast);
     min-height: var(--space);
     text-decoration: none;
   }
 
   .std-dropdown-item:hover:not(.disabled) {
     background: var(--surface-high);
+    box-shadow: var(--shadow-raised);
+  }
+  .std-dropdown-item:active:not(.disabled) {
+    background: var(--surface-lowest);
+    box-shadow: var(--shadow-inset);
   }
 
   .std-dropdown-item.disabled {
@@ -127,8 +132,6 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    max-width: var(--space-half);
-    max-height: var(--space-half);
     color: var(--color-muted);
   }
 

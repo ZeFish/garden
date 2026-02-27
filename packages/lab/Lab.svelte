@@ -1684,7 +1684,7 @@
     overflow-y: auto;
     background: var(--surface, var(--color-background));
     border: var(--border);
-    border-radius: min(8px, var(--radius));
+    border-radius: var(--radius-sm);
     box-shadow: var(--shadow-xl), var(--shadow-ring);
     z-index: 100;
     padding: var(--space-d4);

@@ -21,11 +21,24 @@ export const tokens = {
   bookmark: "ph:bookmark",
   admin: "ph:shield-chevron",
   cart: "ph:shopping-cart-simple",
-  down: "ph:caret-down",
+
   users: "ph:users",
+
+  // ── Items ─────────────────────────────────────────────────
+  book: "ph:book",
+  "book-open": "ph:book-open",
+
+  "caret-down": "ph:caret-down",
+  "caret-left": "ph:caret-left",
+  "caret-right": "ph:caret-right",
+
+  "arrow-left": "ph:arrow-left",
+  "arrow-right": "ph:arrow-right",
+  check: "ph:check",
 
   // ── Actions ─────────────────────────────────────────────────
   save: "ph:floppy-disk",
+  send: "ph:paper-plane-tilt",
   edit: "ph:pencil-simple",
   trash: "ph:trash",
   share: "ph:share-network",
@@ -40,6 +53,13 @@ export const tokens = {
   download: "ph:download-simple",
   upload: "ph:upload-simple",
   refresh: "ph:arrows-clockwise",
+  mouse: "ph:mouse",
+  import: "ph:download-simple",
+  export: "ph:upload-simple",
+  "dots-three": "ph:dots-three",
+  "mouse-left-click": "ph:mouse-left-click",
+  "mouse-center-click": "ph:mouse-center-click",
+  "mouse-right-click": "ph:mouse-right-click",
 
   // ── Status ──────────────────────────────────────────────────
   warning: "ph:warning",

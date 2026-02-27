@@ -55,7 +55,8 @@
     // Also check data-initial-value attribute set before mount
     const initial = containerElement.getAttribute("data-initial-value");
     if (initial && !value) value = initial;
-    return () => containerElement.removeEventListener("setvalue", handleSetValue);
+    return () =>
+      containerElement.removeEventListener("setvalue", handleSetValue);
   });
 
   // Filter fonts based on search query
@@ -325,7 +326,7 @@
     max-width: 300px;
     max-height: 300px;
     overflow-y: auto;
-    background: var(--color-background, white);
+    background: var(--color-background);
     border: var(--border);
     border-radius: var(--radius);
     box-shadow: var(--shadow-lg);
