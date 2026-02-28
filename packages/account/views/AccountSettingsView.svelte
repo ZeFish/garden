@@ -11,10 +11,10 @@
 
   // Categories
   const categories = [
-    { id: "profile", label: "Profile", icon: "ph:user-circle" },
-    { id: "security", label: "Security", icon: "ph:shield-check" },
-    { id: "access", label: "Access Rights", icon: "ph:key" },
-    { id: "appearance", label: "Appearance", icon: "ph:palette" },
+    { id: "profile", label: "Profile", icon: "users" },
+    { id: "security", label: "Security", icon: "admin" },
+    { id: "access", label: "Access Rights", icon: "key" },
+    { id: "appearance", label: "Appearance", icon: "palette" },
   ];
 
   let activeCategory = $state("profile");

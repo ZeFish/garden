@@ -567,7 +567,7 @@
                   {#if item.icon}
                     <Icon icon={item.icon} />
                   {:else}
-                    <Icon icon="note" />
+                    <Icon icon="note" width="100%" height="100%" />
                   {/if}
                 </span>
 
@@ -919,6 +919,8 @@
     align-items: center;
     justify-content: center;
     width: 1rem;
+    height: 1rem;
+    flex-shrink: 0;
     color: var(--color-muted);
     transition: all var(--duration-fast) var(--ease-snappy);
   }

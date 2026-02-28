@@ -39,8 +39,8 @@ interface Props {
 
 const {
   icon,
-  width = "1em",
-  height = "1em",
+  width = "1.2em",
+  height = "1.2em",
   class: className,
   mode: modeProp,
   ...rest
@@ -74,16 +74,15 @@ const fileSrc = `/icons/${filePrefix}/${fileName}.svg`;
 
 {
   mode === "file" && resolved ? (
-    <span class:list={["stnd-icon", className]} {...rest}>
-      <img
-        src={fileSrc}
-        role="img"
-        aria-hidden="true"
-        width={width}
-        height={height}
-        alt=""
-      />
-    </span>
+    <img
+      src={fileSrc}
+      class:list={["stnd-icon", className]}
+      style={`width:${width};height:${height};`}
+      role="img"
+      aria-hidden="true"
+      alt=""
+      {...rest}
+    />
   ) : svg ? (
     <span class:list={["stnd-icon", className]} set:html={svg} {...rest} />
   ) : (

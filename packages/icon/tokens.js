@@ -21,6 +21,8 @@ export const tokens = {
   bookmark: "ph:bookmark",
   admin: "ph:shield-chevron",
   cart: "ph:shopping-cart-simple",
+  palette: "ph:palette",
+  access: "ph:key",
 
   users: "ph:users",
 

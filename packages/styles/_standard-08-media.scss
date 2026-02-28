@@ -16,6 +16,16 @@ iframe,
   max-height: 90vh;
 }
 
+.stnd-icon,
+.stnd-icon img,
+.stnd-icon svg {
+  box-shadow: none;
+  background: transparent;
+  border: none;
+  color: var(--color-foreground);
+  fill: currentColor;
+}
+
 /* Reset padding for images specifically */
 img {
   padding: 0;

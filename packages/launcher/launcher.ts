@@ -270,7 +270,7 @@ export async function bootLauncher() {
         {
           title: `${theme.name || theme.id}`,
           type: "action",
-          icon: "ph:palette",
+          icon: "palette",
           desc: `${theme.description || "Theme"}`,
           moduleId: "core:themes",
         },
