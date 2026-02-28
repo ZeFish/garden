@@ -2,7 +2,6 @@ import { defineConfig } from "astro/config";
 import cloudflare from "@astrojs/cloudflare";
 import standard from "@stnd/core";
 import svelte, { vitePreprocess } from "@astrojs/svelte";
-import icon from "astro-icon";
 
 // https://astro.build/config
 export default defineConfig({
@@ -28,7 +27,6 @@ export default defineConfig({
       moduleLoad: ["@stnd/account"],
     }),
     svelte(),
-    icon(),
   ],
 });
 
@@ -111,9 +109,6 @@ function adeSsrDeps() {
               "svelte",
               "svelte/store",
               "nanostores",
-              "@iconify/svelte",
-              "@iconify/svelte/dist/functions",
-
               // --- Astro dev toolbar + actions client entrypoint ---
               "astro/toolbar",
               "astro/actions/runtime/entrypoints/client.js",

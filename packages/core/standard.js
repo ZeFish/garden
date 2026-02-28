@@ -11,6 +11,7 @@ import { createRequire } from "module";
 import Log from "@stnd/log";
 import { deepMerge, mergeModuleConfigs } from "@stnd/utils";
 import { loadModules } from "./src/loader.js";
+import iconAssets from "@stnd/icon/integration";
 import {
   generateConfigModule,
   generateModulesModule,
@@ -247,6 +248,7 @@ export default function standard(options = {}) {
           "log",
           "themes",
           "fonts",
+          "icon",
           "ui",
           "layout",
           "modules",
@@ -288,23 +290,6 @@ export default function standard(options = {}) {
           );
           aliases["@modules"] = moduleRoot;
           aliases["@modules/"] = moduleRoot + "/";
-        }
-
-        // Fix for @iconify/svelte/dist/functions resolution in monorepo
-        try {
-          const iconifyRoot = path.dirname(
-            require.resolve("@iconify/svelte/package.json"),
-          );
-          aliases["@iconify/svelte/dist/functions"] = path.join(
-            iconifyRoot,
-            "dist/functions.js",
-          );
-          aliases["@iconify/svelte/dist/functions/"] = path.join(
-            iconifyRoot,
-            "dist/",
-          );
-        } catch (e) {
-          // Ignore if not found
         }
 
         // 5. Virtual Modules — must be registered via updateConfig so the
@@ -353,6 +338,7 @@ export default function standard(options = {}) {
         };
 
         updateConfig({
+          integrations: [iconAssets(finalConfig?.icon)],
           vite: {
             plugins: [virtualModuleStnd],
             resolve: {
@@ -380,7 +366,7 @@ export default function standard(options = {}) {
               exclude: packages.map((p) => `@stnd/${p}`),
             },
             ssr: {
-              noExternal: ["@stnd/*", "@iconify/svelte"],
+              noExternal: ["@stnd/*"],
             },
           },
         });

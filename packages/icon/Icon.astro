@@ -2,21 +2,29 @@
 /**
  * Icon.astro — Zero-JS icon component
  *
- * Resolves any Iconify icon at build time and inlines the SVG directly.
- * No JavaScript shipped. No hydration. Instant first paint.
+ * Resolves any icon at build time and either inlines the SVG directly (inline
+ * mode) or renders a lightweight <img> reference (file mode).
  *
  * Usage:
- *   <Icon icon="ph:house" />              — any prefix:name from iconify.design
- *   <Icon icon="lucide:search" />          — mix libraries freely
- *   <Icon icon="search" />                 — short token (see tokens.js)
- *   <Icon icon="mdi:account" width="2em" /> — custom sizing
+ *   <Icon icon="ph:house" />              — any prefix:name
+ *   <Icon icon="lucide:search" />
+ *   <Icon icon="search" />                — short token (see tokens.js)
+ *   <Icon icon="mdi:account" width="2em" />
+ *   <Icon icon="ph:house" mode="file" />  — explicit file mode (for SSR/Workers)
  *
- * Resolution order:
- *   1. Installed `@iconify-json/{prefix}` package (offline, fast)
- *   2. Iconify API fetch at build time (any icon set, no install needed)
+ * Modes:
+ *   inline (default) — SVG markup inlined in HTML at build/SSR time
+ *   file             — <img src="/icons/{prefix}/{name}.svg"> — no server bundle cost
+ *
+ * Mode priority: prop > config.icon.mode > "inline"
+ *
+ * Resolution order (inline mode):
+ *   1. Local SVG file in packages/icon/icons/{prefix}/{name}.svg
+ *   2. Installed `@iconify-json/{prefix}` package (fallback)
+ *   3. Iconify API fetch (last resort)
  */
 import { normalizeIcon } from "./normalize.js";
-import { resolveIcon } from "./resolve.server.js";
+import { resolveIcon, usedIcons } from "./resolve.server.js";
 import { tokens } from "./tokens.js";
 import config from "virtual:stnd/config";
 
@@ -25,6 +33,7 @@ interface Props {
   width?: string;
   height?: string;
   class?: string;
+  mode?: "inline" | "file";
   [key: string]: any;
 }
 
@@ -33,6 +42,7 @@ const {
   width = "1em",
   height = "1em",
   class: className,
+  mode: modeProp,
   ...rest
 } = Astro.props;
 
@@ -40,11 +50,41 @@ const appTokens = config?.icon?.tokens ?? {};
 const tokenMap = { ...tokens, ...appTokens };
 const library = config?.icon?.library ?? "";
 const resolved = normalizeIcon(icon, tokenMap, library);
-const svg = resolved ? await resolveIcon(resolved, { width, height }) : null;
+
+const mode = modeProp ?? config?.icon?.mode ?? "inline";
+
+// Always track the icon so integration.js can copy it to the output folder,
+// even in file mode where we don't need the SVG markup itself.
+let svg: string | null = null;
+if (resolved) {
+  if (mode === "inline") {
+    svg = await resolveIcon(resolved, { width, height });
+  } else {
+    // file mode: just register the icon for the build copy step
+    usedIcons.add(resolved);
+  }
+}
+
+// Derive the public path for file mode
+const colonIdx = resolved ? resolved.indexOf(":") : -1;
+const filePrefix = colonIdx !== -1 ? resolved.substring(0, colonIdx) : "";
+const fileName = colonIdx !== -1 ? resolved.substring(colonIdx + 1) : "";
+const fileSrc = `/icons/${filePrefix}/${fileName}.svg`;
 ---
 
 {
-  svg ? (
+  mode === "file" && resolved ? (
+    <span class:list={["stnd-icon", className]} {...rest}>
+      <img
+        src={fileSrc}
+        role="img"
+        aria-hidden="true"
+        width={width}
+        height={height}
+        alt=""
+      />
+    </span>
+  ) : svg ? (
     <span class:list={["stnd-icon", className]} set:html={svg} {...rest} />
   ) : (
     <span

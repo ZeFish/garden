@@ -1,61 +1,24 @@
 /**
- * ICONIFY CONFIGURATION
- * Optimizes icon loading for client-side Svelte components.
+ * @stnd/icon — Client stub
  *
- * Configures the Iconify API to:
- * 1. Use reliable CDN endpoints
- * 2. Cache icons aggressively
- * 3. Preload critical icons for instant display
+ * Icons are now served as static SVG files from /icons/{prefix}/{name}.svg.
+ * No runtime Iconify library is needed. These functions are kept as no-ops
+ * for backwards compatibility with any boot scripts that import them.
  */
-
-import Log from "@stnd/log";
-
-const log = Log({ scope: "Iconify" });
 
 /**
- * Configure Iconify globally
- * @param {object} options
- * @param {string[]} options.preload - List of icons to preload
+ * No-op. Icons are static files — no runtime configuration needed.
+ * @param {object} [_options]
  */
-export async function initIconify({ preload = [] } = {}) {
-  if (typeof window === "undefined") return; // SSR guard
-
-  try {
-    const { addAPIProvider, loadIcons } =
-      await import("@iconify/svelte/dist/functions");
-
-    addAPIProvider("", {
-      resources: [
-        "https://api.iconify.design",
-        "https://api.simplesvg.com",
-        "https://api.unisvg.com",
-      ],
-      rotate: 750,
-      timeout: 5000,
-    });
-
-    if (preload.length > 0) {
-      log.info(`Preloading ${preload.length} critical icons...`);
-      await loadIcons(preload);
-    }
-
-    log.success("Iconify initialized");
-  } catch (error) {
-    log.warn("Failed to load Iconify configuration:", error);
-  }
+export async function initIconify(_options = {}) {
+  // Static file icons need no initialization
 }
 
 /**
- * Preload additional icons on-demand
+ * No-op. Icons are loaded by the browser as regular <img> requests.
+ * @param {string[]} [_iconList]
  */
-export async function preloadIcons(iconList) {
-  if (typeof window === "undefined") return Promise.resolve();
-
-  try {
-    const { loadIcons } = await import("@iconify/svelte/dist/functions");
-    return loadIcons(iconList);
-  } catch (error) {
-    log.warn("Failed to preload icons:", error);
-    return Promise.resolve();
-  }
+export async function preloadIcons(_iconList = []) {
+  // Optionally, this could hint the browser to prefetch the SVG files.
+  // For now it is a no-op to keep the API compatible.
 }
