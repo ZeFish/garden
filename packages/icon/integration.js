@@ -22,6 +22,7 @@
 import { fileURLToPath } from "url";
 import * as path from "path";
 import * as fs from "fs/promises";
+import { tokens as defaultTokens } from "./tokens.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -50,7 +51,7 @@ export default function iconAssets(iconConfig = {}) {
                 transform(code, id) {
                   if (!/\.(astro|svelte|tsx?|jsx?|mdx?)$/.test(id)) return;
                   const matches = code.matchAll(
-                    /icon=["'`]([a-z0-9-]+:[a-z0-9-]+)["'`]/g
+                    /icon=["'`]([a-z0-9-]+:[a-z0-9-]+)["'`]/g,
                   );
                   for (const match of matches) {
                     collectedIcons.add(match[1]);
@@ -69,7 +70,10 @@ export default function iconAssets(iconConfig = {}) {
                       try {
                         const content = await fs.readFile(filePath);
                         res.setHeader("Content-Type", "image/svg+xml");
-                        res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+                        res.setHeader(
+                          "Cache-Control",
+                          "public, max-age=31536000, immutable",
+                        );
                         res.end(content);
                         return;
                       } catch {
@@ -83,7 +87,10 @@ export default function iconAssets(iconConfig = {}) {
                       try {
                         const content = await fs.readFile(filePath);
                         res.setHeader("Content-Type", "application/json");
-                        res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+                        res.setHeader(
+                          "Cache-Control",
+                          "public, max-age=31536000, immutable",
+                        );
                         res.end(content);
                         return;
                       } catch {
@@ -113,7 +120,11 @@ export default function iconAssets(iconConfig = {}) {
         // Resolve app-level token overrides → their target icon IDs must also be copied.
         // e.g. tokens: { search: 'lucide:search' } → 'lucide:search' must be in dist.
         const tokenTargets = Object.values(iconConfig?.tokens ?? {}).filter(
-          (v) => typeof v === "string" && v.includes(":")
+          (v) => typeof v === "string" && v.includes(":"),
+        );
+
+        const defaultTokenTargets = Object.values(defaultTokens).filter(
+          (v) => typeof v === "string" && v.includes(":"),
         );
 
         // Union all four sources
@@ -123,6 +134,7 @@ export default function iconAssets(iconConfig = {}) {
           ...collectedIcons,
           ...preloadIcons,
           ...tokenTargets,
+          ...defaultTokenTargets,
         ]);
 
         const outBase = fileURLToPath(dir);
@@ -151,7 +163,7 @@ export default function iconAssets(iconConfig = {}) {
           }
 
           console.log(
-            `[@stnd/icon] Copied ${copied} icon(s) to dist/icons/${missing > 0 ? ` (${missing} missing from local library — check packages/icon/icons/)` : ""}`
+            `[@stnd/icon] Copied ${copied} icon(s) to dist/icons/${missing > 0 ? ` (${missing} missing from local library — check packages/icon/icons/)` : ""}`,
           );
         } else {
           console.log("[@stnd/icon] No icons to copy.");
@@ -168,10 +180,12 @@ export default function iconAssets(iconConfig = {}) {
             for (const file of jsonFiles) {
               await fs.copyFile(
                 path.join(LOTTIE_SOURCE, file),
-                path.join(lottieOut, file)
+                path.join(lottieOut, file),
               );
             }
-            console.log(`[@stnd/icon] Copied ${jsonFiles.length} Lottie file(s) to dist/lottie/`);
+            console.log(
+              `[@stnd/icon] Copied ${jsonFiles.length} Lottie file(s) to dist/lottie/`,
+            );
           }
         } catch {
           // lottie dir doesn't exist yet — that's fine
