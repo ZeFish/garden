@@ -110,12 +110,19 @@ export default function iconAssets(iconConfig = {}) {
           // resolve.server may not be loaded if no Icon.astro components were rendered
         }
 
-        // Union all three sources
+        // Resolve app-level token overrides → their target icon IDs must also be copied.
+        // e.g. tokens: { search: 'lucide:search' } → 'lucide:search' must be in dist.
+        const tokenTargets = Object.values(iconConfig?.tokens ?? {}).filter(
+          (v) => typeof v === "string" && v.includes(":")
+        );
+
+        // Union all four sources
         const preloadIcons = new Set(iconConfig?.preload ?? []);
         const allIconIds = new Set([
           ...runtimeIcons,
           ...collectedIcons,
           ...preloadIcons,
+          ...tokenTargets,
         ]);
 
         const outBase = fileURLToPath(dir);

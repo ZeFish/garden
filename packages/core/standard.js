@@ -194,6 +194,24 @@ export default function standard(options = {}) {
           );
         }
 
+        // Merge module icon token contributions.
+        // Module tokens are the base layer; user-level tokens (from standard() config) win on top.
+        // Resolution priority: user tokens > module tokens > built-in tokens.js defaults
+        if (
+          modules.icon &&
+          (Object.keys(modules.icon.tokens).length > 0 || modules.icon.library)
+        ) {
+          finalConfig.icon = finalConfig.icon ?? {};
+          finalConfig.icon.tokens = {
+            ...modules.icon.tokens,         // module contributions (base)
+            ...(finalConfig.icon.tokens ?? {}), // user-level overrides win
+          };
+          if (modules.icon.library && !finalConfig.icon.library) {
+            finalConfig.icon.library = modules.icon.library;
+          }
+          globalThis.__STANDARD_CONFIG__ = finalConfig;
+        }
+
         // Actions Check: If modules provide actions, ensure the project has the bridge file
         if (modules.actions.length > 0) {
           const rootPath = fileURLToPath(config.root);

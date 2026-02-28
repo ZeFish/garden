@@ -233,6 +233,7 @@ export async function loadModules({
     scripts: [],
     head: [],
     optimizeDeps: [],
+    icon: { tokens: {}, library: null }, // merged token contributions from modules
   };
 
   for (const moduleId of sortedIds) {
@@ -449,18 +450,41 @@ export async function loadModules({
       modules.optimizeDeps.push(...def.optimizeDeps);
     }
 
+    // ── def.icon ────────────────────────────────────────────────
+    // Module-level icon token contributions.
+    //
+    //   icon: {
+    //     library: "lucide",
+    //     tokens: {
+    //       search: "lucide:search",
+    //       home:   "lucide:house",
+    //     },
+    //   }
+    //
+    // Tokens are merged in module resolution order (later modules win).
+    // Apps can ship a *.module.js that sets their preferred icon library
+    // without touching astro.config.mjs.
+    if (def.icon) {
+      if (def.icon.tokens && typeof def.icon.tokens === "object") {
+        Object.assign(modules.icon.tokens, def.icon.tokens);
+      }
+      if (def.icon.library) {
+        modules.icon.library = def.icon.library;
+      }
+    }
+
     const {
       routes,
       styles,
       scripts,
       head,
       middleware,
-
       integrations,
       hooks,
       dependencies,
       aliases,
       content,
+      icon,
       ...clientPayload
     } = def;
     // Only include in runtime if the module has client-usable properties beyond pure metadata.
