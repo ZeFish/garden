@@ -1,4 +1,11 @@
+import { fileURLToPath } from "url";
+import * as path from "path";
+import * as fs from "fs/promises";
 import { getIconData, iconToSVG, iconToHTML, replaceIDs } from "@iconify/utils";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const LOCAL_ICONS_DIR = path.join(__dirname, "icons");
 
 // Mapping of prefixes to their package entry points for dynamic import
 const ICON_PACKAGES = {
@@ -13,12 +20,20 @@ const cache = new Map();
 const setCache = new Map();
 
 /**
+ * All icon identifiers resolved during this build / server session.
+ * Consumed by integration.js at astro:build:done to copy only used SVGs.
+ * @type {Set<string>}
+ */
+export const usedIcons = new Set();
+
+/**
  * Resolve an Iconify icon to an inline SVG string at build time.
  *
  * Resolution order:
  *   1. In-memory cache (instant)
- *   2. Installed `@iconify-json/{prefix}` package (offline, fast)
- *   3. Iconify API fetch (any icon set, no install needed)
+ *   2. Local SVG file in packages/icon/icons/{prefix}/{name}.svg (offline, curated library)
+ *   3. Installed `@iconify-json/{prefix}` package (offline, fallback)
+ *   4. Iconify API fetch (any icon set, last resort)
  *
  * @param {string} iconName  Fully qualified icon name, e.g. "ph:house"
  * @param {{ width?: string, height?: string }} [attrs]
@@ -39,14 +54,41 @@ export async function resolveIcon(iconName, attrs = {}) {
   const prefix = iconName.substring(0, colonIndex);
   const name = iconName.substring(colonIndex + 1);
 
-  let svg = await fromPackage(prefix, name, width, height);
+  // Track every icon resolved — used by integration.js to copy only needed SVGs
+  usedIcons.add(iconName);
+
+  let svg = await fromLocalFile(prefix, name, width, height);
+  if (!svg) svg = await fromPackage(prefix, name, width, height);
   if (!svg) svg = await fromApi(prefix, name, width, height);
 
   cache.set(cacheKey, svg);
   return svg;
 }
 
-// ── Installed package resolver ──────────────────────────────────
+// ── Local SVG file resolver ──────────────────────────────────────────────────
+
+async function fromLocalFile(prefix, name, width, height) {
+  const filePath = path.join(LOCAL_ICONS_DIR, prefix, `${name}.svg`);
+  try {
+    let svg = await fs.readFile(filePath, "utf8");
+    // Apply requested dimensions to the <svg> element
+    svg = svg.replace(
+      /^<svg([^>]*)>/,
+      (_, attrs) => {
+        // Replace or add width/height attributes
+        let updated = attrs
+          .replace(/\s*width="[^"]*"/, "")
+          .replace(/\s*height="[^"]*"/, "");
+        return `<svg${updated} width="${width}" height="${height}">`;
+      }
+    );
+    return svg;
+  } catch {
+    return null;
+  }
+}
+
+// ── Installed package resolver ───────────────────────────────────────────────
 
 async function fromPackage(prefix, name, width, height) {
   const iconSet = await loadIconSet(prefix);
@@ -95,7 +137,7 @@ async function loadIconSet(prefix) {
   return null;
 }
 
-// ── Iconify API fallback ────────────────────────────────────────
+// ── Iconify API fallback ─────────────────────────────────────────────────────
 
 async function fromApi(prefix, name, width, height) {
   try {
@@ -111,7 +153,7 @@ async function fromApi(prefix, name, width, height) {
   }
 }
 
-// ── SVG builder ─────────────────────────────────────────────────
+// ── SVG builder ──────────────────────────────────────────────────────────────
 
 function buildSvg(data, width, height) {
   const rendered = iconToSVG(data, {});

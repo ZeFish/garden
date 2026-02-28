@@ -11,6 +11,7 @@ import { createRequire } from "module";
 import Log from "@stnd/log";
 import { deepMerge, mergeModuleConfigs } from "@stnd/utils";
 import { loadModules } from "./src/loader.js";
+import iconAssets from "@stnd/icon/integration";
 import {
   generateConfigModule,
   generateModulesModule,
@@ -193,6 +194,24 @@ export default function standard(options = {}) {
           );
         }
 
+        // Merge module icon token contributions.
+        // Module tokens are the base layer; user-level tokens (from standard() config) win on top.
+        // Resolution priority: user tokens > module tokens > built-in tokens.js defaults
+        if (
+          modules.icon &&
+          (Object.keys(modules.icon.tokens).length > 0 || modules.icon.library)
+        ) {
+          finalConfig.icon = finalConfig.icon ?? {};
+          finalConfig.icon.tokens = {
+            ...modules.icon.tokens,         // module contributions (base)
+            ...(finalConfig.icon.tokens ?? {}), // user-level overrides win
+          };
+          if (modules.icon.library && !finalConfig.icon.library) {
+            finalConfig.icon.library = modules.icon.library;
+          }
+          globalThis.__STANDARD_CONFIG__ = finalConfig;
+        }
+
         // Actions Check: If modules provide actions, ensure the project has the bridge file
         if (modules.actions.length > 0) {
           const rootPath = fileURLToPath(config.root);
@@ -247,6 +266,7 @@ export default function standard(options = {}) {
           "log",
           "themes",
           "fonts",
+          "icon",
           "ui",
           "layout",
           "modules",
@@ -288,23 +308,6 @@ export default function standard(options = {}) {
           );
           aliases["@modules"] = moduleRoot;
           aliases["@modules/"] = moduleRoot + "/";
-        }
-
-        // Fix for @iconify/svelte/dist/functions resolution in monorepo
-        try {
-          const iconifyRoot = path.dirname(
-            require.resolve("@iconify/svelte/package.json"),
-          );
-          aliases["@iconify/svelte/dist/functions"] = path.join(
-            iconifyRoot,
-            "dist/functions.js",
-          );
-          aliases["@iconify/svelte/dist/functions/"] = path.join(
-            iconifyRoot,
-            "dist/",
-          );
-        } catch (e) {
-          // Ignore if not found
         }
 
         // 5. Virtual Modules — must be registered via updateConfig so the
@@ -353,6 +356,7 @@ export default function standard(options = {}) {
         };
 
         updateConfig({
+          integrations: [iconAssets(finalConfig?.icon)],
           vite: {
             plugins: [virtualModuleStnd],
             resolve: {
@@ -380,7 +384,7 @@ export default function standard(options = {}) {
               exclude: packages.map((p) => `@stnd/${p}`),
             },
             ssr: {
-              noExternal: ["@stnd/*", "@iconify/svelte"],
+              noExternal: ["@stnd/*"],
             },
           },
         });
