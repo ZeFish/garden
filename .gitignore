@@ -47,3 +47,4 @@ test-user-link-fix.js
 test-upload.md
 apps/web/test-raw-mode.mjs
 *.DS_Store
+/apps/dashboard/src-tauri/target/debug
