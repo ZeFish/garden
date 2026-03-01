@@ -12,7 +12,8 @@
     "./Icon.svelte": "./Icon.svelte",
     "./Lottie.astro": "./Lottie.astro",
     "./Lottie.svelte": "./Lottie.svelte",
-    "./ph-tokens": "./ph-tokens.module.js"
+    "./ph-tokens": "./ph-tokens.module.js",
+    "./module": "./index.module.js"
   },
   "dependencies": {
     "@iconify/utils": "^2.3.0",

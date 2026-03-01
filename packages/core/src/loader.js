@@ -473,6 +473,17 @@ export async function loadModules({
       }
     }
 
+    // Collect integrations: supports an array of Astro integrations or a
+    // factory function (config) => AstroIntegration[]. Factory functions are
+    // resolved in standard.js after finalConfig is fully merged.
+    if (def.integrations) {
+      if (typeof def.integrations === "function") {
+        modules.integrations.push(def.integrations);
+      } else if (Array.isArray(def.integrations)) {
+        modules.integrations.push(...def.integrations);
+      }
+    }
+
     const {
       routes,
       styles,

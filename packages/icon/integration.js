@@ -15,7 +15,7 @@
  *    - Copies only the used SVGs to {outDir}/icons/{prefix}/{name}.svg
  *    - Copies all Lottie JSON files to {outDir}/lottie/*.json (small files)
  *
- * Auto-registered by @stnd/core standard() integration.
+ * Registered via the Standard Garden module system (@stnd/icon/module).
  * Can also be added manually to astro.config integrations array.
  */
 

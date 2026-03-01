@@ -11,7 +11,6 @@ import { createRequire } from "module";
 import Log from "@stnd/log";
 import { deepMerge, mergeModuleConfigs } from "@stnd/utils";
 import { loadModules } from "./src/loader.js";
-import iconAssets from "@stnd/icon/integration";
 import {
   generateConfigModule,
   generateModulesModule,
@@ -143,6 +142,9 @@ export default function standard(options = {}) {
           "@stnd/modules/headers",
           "@stnd/modules/manifest",
           "@stnd/modules/sitemap",
+
+          // Icon & Lottie asset delivery
+          "@stnd/icon/module",
         ];
 
         const baseOptions = {
@@ -355,8 +357,17 @@ export default function standard(options = {}) {
           },
         };
 
+        // Resolve module integrations: factory functions receive the fully merged
+        // finalConfig (including all icon token contributions); plain integration
+        // objects are used as-is.
+        const moduleIntegrations = modules.integrations
+          .flatMap((entry) =>
+            typeof entry === "function" ? entry(finalConfig) : [entry],
+          )
+          .filter(Boolean);
+
         updateConfig({
-          integrations: [iconAssets(finalConfig?.icon)],
+          integrations: moduleIntegrations,
           vite: {
             plugins: [virtualModuleStnd],
             resolve: {

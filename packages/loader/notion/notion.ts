@@ -394,11 +394,23 @@ async function processPage(
   const pageId = page.id;
   const lastEdited = page.last_edited_time;
 
-  // Extract properties
+  // Extract properties — normalize keys to snake_case ASCII so callers
+  // don't have to deal with accented/spaced Notion column names.
+  // e.g. "Âges cibles" → "ages_cibles", "Matière" → "matiere"
+  function normalizeKey(key: string): string {
+    return key
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "_")
+      .replace(/_{2,}/g, "_")
+      .replace(/^_|_$/g, "");
+  }
+
   const props: Record<string, any> = {};
   for (const [key, val] of Object.entries(page.properties)) {
     const extracted = extractPropValue(val);
-    if (extracted !== null) props[key] = extracted;
+    if (extracted !== null) props[normalizeKey(key)] = extracted;
   }
 
   // Title and Slug
