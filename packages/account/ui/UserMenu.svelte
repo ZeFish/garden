@@ -71,7 +71,7 @@
     >
       <Avatar
         src={user.image}
-        name={user.name || user.username}
+        name={user.username || user.name}
         email={user.email}
         size="100%"
         border={false}

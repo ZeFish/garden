@@ -38,7 +38,8 @@ async function boot() {
 
   log.info("🌱 Standard Garden OS: Booting...");
 
-  // Register preference saver for the launcher and other components
+  // Register services for the launcher and other components
+  provide("user", userStore);
   provide("savePreference", saveUserPreferences);
 
   try {

@@ -86,11 +86,13 @@
       });
       return unsub;
     } else if (typeof window !== "undefined" && window.__INITIAL_USER__) {
-      // Fallback to initial user state while store is booting
-      currentUser = window.__INITIAL_USER__;
-      if (currentUser && currentUser.isAuthenticated === undefined) {
-        currentUser.isAuthenticated = true;
+      // Fallback: mutate plain object before assigning to avoid reading
+      // the reactive $state proxy inside the effect (would cause a loop)
+      const initialUser = window.__INITIAL_USER__;
+      if (initialUser && initialUser.isAuthenticated === undefined) {
+        initialUser.isAuthenticated = true;
       }
+      currentUser = initialUser;
     } else {
       currentUser = null;
     }
@@ -607,7 +609,7 @@
             <div class="std-launcher-user flex items-center gap-xs">
               <Avatar
                 src={currentUser.image}
-                name={currentUser.name}
+                name={currentUser.username || currentUser.name}
                 email={currentUser.email}
                 size="18px"
                 border={false}

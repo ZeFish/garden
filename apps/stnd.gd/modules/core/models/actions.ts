@@ -44,7 +44,7 @@ export const actions = {
                 const { Note: NoteModel } = await import("./Note");
                 const title = input.title ? sanitizeInput(input.title) : undefined;
                 const content = NoteModel.validateContent ? NoteModel.validateContent(sanitizeInput(input.content)) : sanitizeInput(input.content);
-                const note = await NoteModel.plant(locals.root, { ...input, title, content });
+                const note = await NoteModel.create(locals.root, { ...input, title, content });
                 return {
                     success: true,
                     url: note.raw.url?.canonical,
@@ -78,7 +78,7 @@ export const actions = {
                 if (input.title !== undefined) updates.title = sanitizeInput(input.title);
                 if (input.content !== undefined) updates.content = sanitizeInput(input.content);
                 if (input.visibility !== undefined) updates.visibility = input.visibility;
-                const note = await NoteModel.water(locals.root, input.slug, updates);
+                const note = await NoteModel.update(locals.root, input.slug, updates);
                 return { success: true, note: note?.raw };
             } catch (error) {
                 log.error("Update note failed:", error);
@@ -95,7 +95,7 @@ export const actions = {
             if (!locals.root?.user || !locals.root.user.raw.isAuthenticated)
                 throw new Error("Authentication required");
             const { Note: NoteModel } = await import("./Note");
-            await NoteModel.uproot(locals.root, input.slug);
+            await NoteModel.destroy(locals.root, input.slug);
             return { success: true };
         },
     }),
@@ -154,7 +154,7 @@ export const actions = {
         accept: "json",
         handler: async (_, context) => {
             const user = context.locals.root?.user;
-            return root.user?.raw.isAuthenticated ? {
+            return user?.raw.isAuthenticated ? {
                 id: user.raw.id, email: user.raw.email, username: user.raw.username
             } : null;
         },

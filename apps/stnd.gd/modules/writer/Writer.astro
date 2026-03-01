@@ -5,9 +5,10 @@
  * Supports sticky design toolbars, CodeMirror editing, and formatting bubbles.
  */
 import Icon from "@stnd/icon/Icon.astro";
-import FontComboBox from "@modules/core/ui/FontComboBox.svelte";
+import Combobox from "@stnd/ui/Combobox.svelte";
 import { resolveIcon } from "@stnd/icon/resolve.server";
 import { tokens } from "@stnd/icon/tokens";
+import { modules as loadedModules } from "virtual:stnd/modules-metadata";
 // @ts-ignore
 
 interface Props {
@@ -31,6 +32,30 @@ const initialData = (Astro.props && Astro.props.initialData) ?? {
   pinned: false,
   visibility: "public",
 };
+
+const moduleFonts = loadedModules
+  .filter((m) => m.meta?.type === "font")
+  .map((m) => ({ label: m.meta.label, value: m.meta.label }))
+  .sort((a, b) => a.label.localeCompare(b.label));
+
+const defaultFonts = [
+  { label: "Inter", value: "Inter" },
+  { label: "Instrument Sans", value: "Instrument Sans" },
+  { label: "Work Sans", value: "Work Sans" },
+  { label: "Roboto", value: "Roboto" },
+  { label: "Open Sans", value: "Open Sans" },
+  { label: "Lora", value: "Lora" },
+  { label: "Playfair Display", value: "Playfair Display" },
+  { label: "EB Garamond", value: "EB Garamond" },
+  { label: "Merriweather", value: "Merriweather" },
+  { label: "Crimson Text", value: "Crimson Text" },
+  { label: "IBM Plex Mono", value: "IBM Plex Mono" },
+  { label: "Space Mono", value: "Space Mono" },
+  { label: "JetBrains Mono", value: "JetBrains Mono" },
+  { label: "Fira Code", value: "Fira Code" },
+];
+
+const fontOptions = moduleFonts.length > 0 ? moduleFonts : defaultFonts;
 
 // Resolve bubble icons at build time so the client script doesn't need
 // hardcoded SVG paths or a runtime fetch.
@@ -98,11 +123,25 @@ const bubbleIcons = Object.fromEntries(
         <span class="toolbar__label">Theme</span>
         <select id="select-theme"></select>
       </div>
-      <div class="toolbar__item">
-        <FontComboBox id="select-font-header" label="Header" client:load />
+      <div class="toolbar__item flex-col items-start gap-half">
+        <span class="toolbar__label">Header</span>
+        <Combobox
+          id="select-font-header"
+          options={fontOptions}
+          allowCustom={true}
+          placeholder="Select font..."
+          client:load
+        />
       </div>
-      <div class="toolbar__item">
-        <FontComboBox id="select-font-body" label="Body" client:load />
+      <div class="toolbar__item flex-col items-start gap-half">
+        <span class="toolbar__label">Body</span>
+        <Combobox
+          id="select-font-body"
+          options={fontOptions}
+          allowCustom={true}
+          placeholder="Select font..."
+          client:load
+        />
       </div>
     </div>
 
@@ -218,17 +257,9 @@ const bubbleIcons = Object.fromEntries(
   }
 
   .editor__design-toolbar select {
-    background: transparent;
-    border: none;
-    color: var(--color-foreground);
     font-family: var(--font-monospace);
     font-size: var(--size-2xs);
-    padding: 0;
-    cursor: pointer;
-    outline: none;
-    appearance: none;
     text-align: center;
-    box-shadow: none;
   }
 
   .font-select {
@@ -647,11 +678,11 @@ const bubbleIcons = Object.fromEntries(
         });
     });
 
-    // Listeners for FontComboBox components
-    // Use delegated handling for `fontchange` so client-loaded Svelte combo boxes
+    // Listeners for Combobox components
+    // Use delegated handling for `change` so client-loaded Svelte combo boxes
     // are always picked up even if they mount after this script runs.
     function handleDelegatedFontChange(e) {
-      // The FontComboBox dispatches the event from its container element which includes the id.
+      // The Combobox dispatches the event from its container element which includes the id.
       const target = e.target as HTMLElement | null;
       if (!target || typeof e !== "object") return;
       const detail = (e as CustomEvent<{ value: string }>).detail;
@@ -659,14 +690,20 @@ const bubbleIcons = Object.fromEntries(
       // Expected container id: select-font-header or select-font-body
       const containerId =
         target.id || (target.getAttribute && target.getAttribute("id"));
-      if (!containerId) return;
+      if (
+        !containerId ||
+        (!containerId.startsWith("select-font-header") &&
+          !containerId.startsWith("select-font-body"))
+      )
+        return;
+
       const key = containerId.replace(/^select-/, ""); // yields 'font-header' or 'font-body'
       const val = detail.value;
       loadFont(val);
       updateFrontmatter(`theme_${key}`, val);
     }
     // Delegated listener on document (bubbles)
-    document.addEventListener("fontchange", handleDelegatedFontChange);
+    document.addEventListener("change", handleDelegatedFontChange);
 
     // Also attach directly to any elements already present (no-op if absent)
     ["font-header", "font-body"].forEach((id) => {
@@ -784,8 +821,8 @@ const bubbleIcons = Object.fromEntries(
       if (bgPreview)
         bgPreview.style.backgroundColor = backgroundInput?.value || "";
 
-      // Sync FontComboBox components by dispatching initial values
-      // FontComboBox reads its `value` prop on mount, but if already mounted
+      // Sync Combobox components by dispatching initial values
+      // Combobox reads its `value` prop on mount, but if already mounted
       // we update via a custom event. The font family string from CSS may include
       // fallbacks ("Inter Variable", system-ui, …) — extract the first family.
       function primaryFont(cssFont: string): string {

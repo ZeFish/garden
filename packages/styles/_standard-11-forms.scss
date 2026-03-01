@@ -41,8 +41,7 @@ legend {
 
 /* Inputs */
 input,
-textarea,
-select {
+textarea {
   width: 100%;
   font-family: var(--font-interface), system-ui, sans-serif;
   @extend %padding-text;
@@ -67,6 +66,37 @@ select {
   text-shadow: none !important;
 }
 
+select {
+  width: 100%;
+  font-family: var(--font-interface), system-ui, sans-serif;
+  padding: var(--space-d4) var(--space-d2);
+
+  border-radius: var(--radius-sm);
+  color: var(--color-foreground);
+  background-color: transparent;
+  border: none;
+  box-shadow: var(--shadow-raised);
+  outline: none;
+  transition: all var(--transition-fast);
+  cursor: pointer;
+  text-shadow: none !important;
+
+  appearance: none;
+  /* Remove default arrow */
+  background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="%23666666" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>');
+  background-repeat: no-repeat;
+  background-position: right var(--space-half) center;
+  background-size: 16px;
+  padding-right: var(--space-2); /* Make space for the icon */
+
+  &:hover,
+  &:focus {
+    background-color: var(--color-surface);
+    color: var(--color-foreground);
+    border-color: var(--color-subtle);
+  }
+}
+
 textarea {
   resize: vertical;
   min-height: var(--space-2);
@@ -79,25 +109,12 @@ textarea::placeholder {
 }
 
 input:focus,
-textarea:focus,
-select:focus {
+textarea:focus {
   outline: var(--stroke-width) solid
     oklch(from var(--color-accent) l c h / 0.25);
   outline-offset: 0;
   background: var(--color-surface);
   box-shadow: var(--shadow-inset), var(--shadow-ring);
-}
-
-select {
-  appearance: none;
-  /* Remove default arrow */
-  background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="%23666666" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>');
-  background-repeat: no-repeat;
-
-  background-position: right 10px center;
-  /* 10px from right, centered vertically */
-  padding-right: var(--space-half);
-  /* Make space for the icon */
 }
 
 label {

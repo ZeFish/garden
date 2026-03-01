@@ -15,7 +15,7 @@ export interface AuthorData {
   email?: string;
   role?: string;
   tier?: string;
-  api_key?: string;
+  api_key_hash?: string;
   stripe_customer_id?: string;
   custom_domain?: string;
   custom_domain_verified?: boolean;
@@ -405,23 +405,43 @@ export default class Author {
   // ============================================================================
 
   /**
-   * Rotate the user's API key
+   * Rotate the user's API key.
+   * Generates a new plaintext key, hashes it with SHA-256, stores only the
+   * hash in `api_key_hash`, and returns the plaintext key to the caller so
+   * the UI can display it once.
    */
   async rotateApiKey(): Promise<string> {
     if (!this.root?.db) throw new Error("Database required to rotate API key");
 
     const newApiKey = `sg_${generateShortId(32)}`;
 
+    // Hash the plaintext key — only the hash is persisted
+    const keyHash = await Author.hashApiKey(newApiKey);
+
     await this.root.db
       .prepare(
-        'UPDATE "user" SET api_key = ?, updatedAt = strftime(\'%s\', \'now\') * 1000 WHERE id = ?',
+        'UPDATE "user" SET api_key_hash = ?, updatedAt = strftime(\'%s\', \'now\') * 1000 WHERE id = ?',
       )
-      .bind(newApiKey, this.id)
+      .bind(keyHash, this.id)
       .run();
 
-    this.raw.api_key = newApiKey;
+    this.raw.api_key_hash = keyHash;
     authorLog.info("API key rotated", { userId: this.id });
+
+    // Return the plaintext key — caller must show it to the user exactly once
     return newApiKey;
+  }
+
+  /**
+   * Compute a hex-encoded SHA-256 hash of an API key string.
+   * Shared by rotateApiKey() and any authentication path that needs to
+   * verify an incoming key against the stored hash.
+   */
+  static async hashApiKey(key: string): Promise<string> {
+    const msgUint8 = new TextEncoder().encode(key);
+    const hashBuffer = await crypto.subtle.digest("SHA-256", msgUint8);
+    const hashArray = Array.from(new Uint8Array(hashBuffer));
+    return hashArray.map((b) => b.toString(16).padStart(2, "0")).join("");
   }
 
   /**

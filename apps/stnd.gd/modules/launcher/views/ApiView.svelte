@@ -212,7 +212,7 @@
       <h3 class="small bold mb-half">Usage</h3>
       <p class="muted micro mb">Include your API key in request headers:</p>
       <pre class="compact"><code class="small"
-          >Authorization: Bearer YOUR_API_KEY</code
+          >x-api-key: YOUR_API_KEY</code
         ></pre>
       <p class="muted micro mb-0">
         See the <a href="/api-docs" class="accent">API documentation</a> for complete

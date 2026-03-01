@@ -45,6 +45,7 @@ export interface UserData {
   role?: string;
   tier?: string;
   settings?: string | unknown; // JSON column for user preferences
+  api_key_hash?: string;       // SHA-256 hash of the user's API key (never plaintext)
   isAnonymous?: boolean;
   isAuthenticated?: boolean;
   preferences?: UserPreferences;
@@ -244,7 +245,7 @@ export default class User {
     if (sessionId) {
       const row = (await db
         .prepare(
-          'SELECT id, username, email, role, tier, settings FROM "user" WHERE id = ?',
+          'SELECT id, username, email, role, tier, settings, api_key_hash FROM "user" WHERE id = ?',
         )
         .bind(sessionId)
         .first()) as UserData;
@@ -586,7 +587,7 @@ export default class User {
       return { allowed: false, reason: "Private content requires identity" };
     }
 
-    if (Number(this.raw.id) === Number(noteData.owner_id)) {
+    if (String(this.raw.id) === String(noteData.owner_id)) {
       return { allowed: true, reason: "Owner" };
     }
 
@@ -605,7 +606,7 @@ export default class User {
     const noteData =
       "raw" in note ? note.raw : "data" in note ? (note as any).data : note;
 
-    const canEdit = this.raw.id === noteData.owner_id;
+    const canEdit = String(this.raw.id) === String(noteData.owner_id);
     log.debug("Edit permission result:", {
       canEdit,
       visitorId: this.raw.id,
@@ -623,7 +624,7 @@ export default class User {
       return { allowed: false, reason: "Anonymous cannot delete" };
     const noteData =
       "raw" in note ? note.raw : "data" in note ? (note as any).data : note;
-    return Number(this.raw.id) === Number(noteData.owner_id) ||
+    return String(this.raw.id) === String(noteData.owner_id) ||
       this.raw.role === "admin"
       ? { allowed: true, reason: "Owner/Admin" }
       : { allowed: false, reason: "Permission denied" };

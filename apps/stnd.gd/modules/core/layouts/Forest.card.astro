@@ -14,6 +14,7 @@ export interface Props {
   containerClass?: string;
   containerId?: string;
   hideMeta?: boolean;
+  showVisibility?: boolean; // Show visibility state (for owner view)
 }
 
 const {
@@ -22,6 +23,7 @@ const {
   containerClass = "",
   containerId,
   hideMeta = false,
+  showVisibility = false,
 } = Astro.props;
 
 const noteList = notes || (note ? [note] : []);
@@ -42,8 +44,11 @@ const noteList = notes || (note ? [note] : []);
       const isAnonymous = raw.owner_id === Author.ANONYMOUS_ID;
       const authorName = isAnonymous ? "" : raw.username || "";
 
+      const visibility = raw.visibility || "public";
+      const isPrivate = showVisibility && visibility !== "public";
+
       return (
-        <article class="note-card no-decoration">
+        <article class={`note-card no-decoration${isPrivate ? ` ${visibility}` : ""}`}>
           <h3 class="note-title">
             <a href={noteUrl}>{title}</a>
           </h3>
@@ -149,6 +154,19 @@ const noteList = notes || (note ? [note] : []);
         inset 0 4px 6px -1px var(--color-darker),
         inset 0 2px 4px -2px var(--color-darker);
     }
+  }
+
+  .note-card.private,
+  .note-card.unlisted {
+    opacity: 0.6;
+    border-style: dashed !important;
+    .note-title a::before {
+      content: "🔒 ";
+      font-style: normal;
+    }
+  }
+  .note-card.unlisted .note-title a::before {
+    content: "🔗 ";
   }
 
   .masonry-grid {

@@ -1022,6 +1022,28 @@ a.skip-link {
   }
 }
 
+.std-menu-label {
+  padding: var(--space-d4);
+  font-family: var(--font-interface);
+  font-size: var(--size-2xs);
+  font-weight: var(--font-weight);
+  color: var(--color-subtle);
+  user-select: none;
+}
+
+.std-menu-separator {
+  all: unset;
+  display: block;
+  height: var(--stroke-width);
+  background: var(--color-border) !important;
+  margin: var(--space-d4) 0;
+  opacity: 1;
+
+  &::after {
+    display: none;
+  }
+}
+
 .std-menu-item {
   all: unset;
   display: flex;

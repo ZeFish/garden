@@ -215,13 +215,15 @@ export class Note extends StandardModel<NoteData, Root> {
   }
 
   /**
-   * PLANT: Create a new note
+   * Create a new note.
+   * @alias plant
    */
-  static async plant(
+  static async create(
     root: Root,
     data: {
       title?: string;
       content: string;
+      slug?: string;
       visibility?: "public" | "private" | "unlisted";
     },
   ): Promise<Note> {
@@ -245,7 +247,7 @@ export class Note extends StandardModel<NoteData, Root> {
       extractTitleFromContent(data.content || "") ||
       "Untitled";
     const nanoId = generateShortId();
-    let slug = frontmatter.slug || slugify(title) || nanoId;
+    let slug = frontmatter.slug || data.slug || slugify(title) || nanoId;
 
     // Ensure Unique Slug
     const existing = await db
@@ -264,8 +266,9 @@ export class Note extends StandardModel<NoteData, Root> {
     // R2
     if (bucket) await bucket.put(contentKey, data.content);
 
+    // data.visibility takes precedence over frontmatter — explicit callers win.
     const requestedVisibility =
-      frontmatter.visibility || data.visibility || "public";
+      data.visibility || frontmatter.visibility || "public";
     const visibility =
       isAnonUser && requestedVisibility === "private"
         ? "unlisted"
@@ -320,15 +323,20 @@ export class Note extends StandardModel<NoteData, Root> {
   }
 
   /**
-   * WATER: Update an existing note
+   * Update an existing note.
+   * @alias water
    */
-  static async water(
+  static async update(
     root: Root,
-    slugOrId: string, // Accept slug because old API used slug, but we usually look up first
+    slugOrId: string,
     updates: any,
   ): Promise<Note | null> {
-    // 1. Resolve first to ensure ownership
-    const note = await Note.load(root, slugOrId);
+    // 1. Resolve first to ensure ownership.
+    //    Skip view increment and theme defaults — not needed for a save operation.
+    const note = await Note.load(root, slugOrId, {
+      incrementViews: false,
+      applyThemeDefaults: false,
+    });
     if (!note) return null;
 
     if (note.raw.owner_id !== root.user.raw.id) {
@@ -387,14 +395,18 @@ export class Note extends StandardModel<NoteData, Root> {
       .bind(...values)
       .run();
 
-    // Return reloaded note
-    return Note.load(root, nanoId);
+    // Return reloaded note, skipping side-effects not relevant to a save.
+    return Note.load(root, nanoId, {
+      incrementViews: false,
+      applyThemeDefaults: false,
+    });
   }
 
   /**
-   * UPROOT: Delete a note
+   * Delete a note.
+   * @alias uproot
    */
-  static async uproot(root: Root, noteId: string): Promise<void> {
+  static async destroy(root: Root, noteId: string): Promise<void> {
     // Resolve & check permission
     const note = await Note.load(root, noteId);
     if (!note) return;
@@ -761,7 +773,7 @@ export class Note extends StandardModel<NoteData, Root> {
     root: Root,
     options: {
       ownerId?: string;
-      visibility?: "public" | "private" | "unlisted";
+      visibility?: "public" | "private" | "unlisted" | "all";
       limit?: number;
       offset?: number;
     } = {},
@@ -778,7 +790,9 @@ export class Note extends StandardModel<NoteData, Root> {
         params.push(ownerId);
       }
 
-      if (visibility) {
+      if (visibility === "all") {
+        // no visibility filter — caller is responsible for ensuring access rights
+      } else if (visibility) {
         conditions.push("n.visibility = ?");
         params.push(visibility);
       } else {
@@ -1281,4 +1295,9 @@ export class Note extends StandardModel<NoteData, Root> {
 
     return parts.join("; ");
   }
+
+  // ── Backward-compatible aliases (garden metaphors → CRUD names) ──────────
+  static readonly plant  = Note.create;
+  static readonly water  = Note.update;
+  static readonly uproot = Note.destroy;
 }

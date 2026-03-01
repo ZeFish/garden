@@ -27,6 +27,7 @@ let user: any = null;
 let notes: any[] = [];
 let error: string | null = null;
 let profileHtml: string | undefined = undefined;
+let isOwner = false;
 
 try {
     // Check if this is a custom domain owner (use normalizedUsername for lookups)
@@ -74,10 +75,18 @@ try {
     if (!user) {
         error = "User not found";
     } else {
-        // Fetch user's public notes using the garden context
+        // Fetch notes — all visibilities for the owner, only public for others
         if (garden) {
-            const { default: Author } = await import('@modules/core/models/Author');
-            notes = await Author.getPublicNotes(root, user.id, 50);
+            isOwner = root.user?.raw?.isAuthenticated &&
+                String(root.user.raw.id) === String(user.id);
+
+            if (isOwner) {
+                const { Note } = await import('@modules/core/models/Note');
+                notes = await Note.browse(root, { ownerId: user.id, visibility: "all", limit: 50 });
+            } else {
+                const { default: Author } = await import('@modules/core/models/Author');
+                notes = await Author.getPublicNotes(root, user.id, 50);
+            }
 
             // Check for custom profile page (profile.standard.md note) using the normalized username
             if (normalizedUsername) {
@@ -151,6 +160,7 @@ const feedUrl = user ? `/feed/@${user.username}` : null;
                          notes={notes}
                          containerClass="full no-rhythm mt-0 masonry-grid"
                          hideMeta={true}
+                         showVisibility={isOwner}
                      />
                  )}
                 </>

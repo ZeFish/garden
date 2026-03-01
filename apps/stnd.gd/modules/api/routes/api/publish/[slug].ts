@@ -23,15 +23,30 @@ import Log from "@stnd/log";
 const log = Log({ scope: "api/publish" });
 
 /**
+ * Compute a hex-encoded SHA-256 hash of an API key string.
+ * Mirrors Author.hashApiKey() — keys are never stored in plaintext.
+ */
+async function hashApiKey(key: string): Promise<string> {
+  const msgUint8 = new TextEncoder().encode(key);
+  const hashBuffer = await crypto.subtle.digest("SHA-256", msgUint8);
+  const hashArray = Array.from(new Uint8Array(hashBuffer));
+  return hashArray.map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+/**
  * Resolve a user from an x-api-key header value.
+ * The incoming key is plaintext; we hash it before the DB lookup so that
+ * only the hash is ever compared (matching what rotateApiKey() stores).
  * Returns the full user row or null.
  */
 async function authenticateApiKey(db: any, apiKey: string) {
   if (!apiKey || typeof apiKey !== "string") return null;
 
+  const keyHash = await hashApiKey(apiKey);
+
   const row = await db
-    .prepare("SELECT id, username, email, role, tier FROM \"user\" WHERE api_key = ?")
-    .bind(apiKey)
+    .prepare("SELECT id, username, email, role, tier FROM \"user\" WHERE api_key_hash = ?")
+    .bind(keyHash)
     .first();
 
   return row || null;
@@ -88,40 +103,40 @@ export async function PUT({ params, request, locals }: any) {
     const { Note } = await import("@modules/core/models/Note");
 
     // 5. Check if note already exists for this user + slug
-    const existing = await root.db
-      .prepare("SELECT nano_id FROM notes WHERE slug = ? AND owner_id = ?")
-      .bind(slug, user.id)
-      .first();
+    const existing = await Note.load(root, `@${user.username}/${slug}`, {
+      incrementViews: false,
+      checkPermissions: false,
+      applyThemeDefaults: false,
+    });
 
-    if (existing) {
-      // UPDATE
-      const updates: any = { content };
-      if (title) updates.title = title;
+    if (existing && existing.raw.owner_id === user.id) {
+      // UPDATE via model — Note.update now skips view increment and theme defaults
+      const updated = await Note.update(root, existing.raw.nano_id, { content, title });
 
-      const note = await Note.water(root, slug, updates);
-      if (!note) {
+      if (!updated) {
         return json({ error: "Failed to update note" }, 500);
       }
 
       log.info(`Note updated via API: ${slug} by ${user.username}`);
       return json({
         success: true,
-        url: note.raw.url?.canonical,
-        slug: note.raw.slug,
-        nano_id: note.raw.nano_id,
+        url: `/@${user.username}/${slug}`,
+        slug,
+        nano_id: updated.raw.nano_id,
       }, 200);
     } else {
-      // CREATE
-      const note = await Note.plant(root, {
+      // CREATE — Note.create now accepts slug so the URL parameter is used exactly
+      const note = await Note.create(root, {
         title: title || slug,
         content,
+        slug,
         visibility: "public",
       });
 
       log.info(`Note created via API: ${note.raw.slug} by ${user.username}`);
       return json({
         success: true,
-        url: note.raw.url?.canonical,
+        url: `/@${user.username}/${note.raw.slug}`,
         slug: note.raw.slug,
         nano_id: note.raw.nano_id,
       }, 201);
@@ -158,17 +173,7 @@ export async function DELETE({ params, request, locals }: any) {
       return json({ error: "Missing slug parameter" }, 400);
     }
 
-    // Find the note for this user + slug
-    const existing = await root.db
-      .prepare("SELECT nano_id FROM notes WHERE slug = ? AND owner_id = ?")
-      .bind(slug, user.id)
-      .first();
-
-    if (!existing) {
-      return json({ error: "Note not found" }, 404);
-    }
-
-    // Impersonate user so Note.uproot permission checks pass
+    // Impersonate user so Note model permission checks pass
     const User = (await import("@modules/core/models/User")).default;
     root.user = new User({
       id: user.id,
@@ -179,7 +184,18 @@ export async function DELETE({ params, request, locals }: any) {
     });
 
     const { Note } = await import("@modules/core/models/Note");
-    await Note.uproot(root, existing.nano_id);
+
+    const existing = await Note.load(root, `@${user.username}/${slug}`, {
+      incrementViews: false,
+      checkPermissions: false,
+      applyThemeDefaults: false,
+    });
+
+    if (!existing || existing.raw.owner_id !== user.id) {
+      return json({ error: "Note not found" }, 404);
+    }
+
+    await Note.destroy(root, existing.raw.nano_id);
 
     log.info(`Note deleted via API: ${slug} by ${user.username}`);
     return json({ success: true, slug }, 200);

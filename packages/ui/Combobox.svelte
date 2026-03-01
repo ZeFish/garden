@@ -14,8 +14,10 @@
    * @property {string} [placeholder]
    * @property {string} [searchPlaceholder]
    * @property {string} [emptyText]
+   * @property {boolean} [allowCustom]
    * @property {string} [class]
    * @property {string} [name]
+   * @property {string} [id]
    */
 
   /** @type {ComboboxProps} */
@@ -25,8 +27,10 @@
     placeholder = "Sélectionnez une option...",
     searchPlaceholder = "Rechercher...",
     emptyText = "Aucun résultat trouvé.",
+    allowCustom = false,
     class: className = "",
     name = "",
+    id = "",
     ...props
   } = $props();
 
@@ -35,13 +39,45 @@
   let containerElement = $state();
   let inputElement = $state();
 
-  let filteredOptions = $derived(
-    options.filter((opt) =>
+  let filteredOptions = $derived.by(() => {
+    let filtered = options.filter((opt) =>
       opt.label.toLowerCase().includes(searchQuery.toLowerCase()),
-    ),
+    );
+    if (
+      allowCustom &&
+      searchQuery.trim() &&
+      !options.some(
+        (opt) =>
+          opt.value.toLowerCase() === searchQuery.trim().toLowerCase() ||
+          opt.label.toLowerCase() === searchQuery.trim().toLowerCase(),
+      )
+    ) {
+      filtered.push({
+        value: searchQuery.trim(),
+        label: `Ajouter "${searchQuery.trim()}"`,
+        isCustom: true,
+      });
+    }
+    return filtered;
+  });
+
+  let selectedOption = $derived(
+    options.find((opt) => opt.value === value) ||
+      (allowCustom && value ? { label: value, value } : undefined),
   );
 
-  let selectedOption = $derived(options.find((opt) => opt.value === value));
+  $effect(() => {
+    if (!containerElement) return;
+    function handleSetValue(e) {
+      const incoming = e.detail?.value;
+      if (incoming) value = incoming;
+    }
+    containerElement.addEventListener("setvalue", handleSetValue);
+    const initial = containerElement.getAttribute("data-initial-value");
+    if (initial && !value) value = initial;
+    return () =>
+      containerElement.removeEventListener("setvalue", handleSetValue);
+  });
 
   function toggle() {
     open = !open;
@@ -58,6 +94,14 @@
   function selectOption(optValue) {
     value = optValue;
     close();
+    if (containerElement) {
+      containerElement.dispatchEvent(
+        new CustomEvent("change", {
+          detail: { value: optValue },
+          bubbles: true,
+        }),
+      );
+    }
   }
 
   function handleWindowClick(e) {
@@ -77,6 +121,15 @@
 
     if (e.key === "Escape") {
       close();
+    } else if (
+      e.key === "Enter" &&
+      allowCustom &&
+      searchQuery.trim() &&
+      filteredOptions.length > 0 &&
+      filteredOptions[0].isCustom
+    ) {
+      e.preventDefault();
+      selectOption(searchQuery.trim());
     }
   }
 </script>
@@ -86,6 +139,7 @@
 <div
   bind:this={containerElement}
   class="std-combobox {className}"
+  {id}
   onkeydown={handleKeydown}
   {...props}
 >
@@ -162,13 +216,13 @@
           {#each filteredOptions as opt (opt.value)}
             <button
               type="button"
-              class="std-combobox-option"
+              class="std-menu-item std-combobox-option"
               class:selected={value === opt.value}
               role="option"
               aria-selected={value === opt.value}
               onclick={() => selectOption(opt.value)}
             >
-              <span class="truncate">{opt.label}</span>
+              <span class="item-label truncate">{opt.label}</span>
               {#if value === opt.value}
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
@@ -180,7 +234,7 @@
                   stroke-width="2"
                   stroke-linecap="round"
                   stroke-linejoin="round"
-                  class="icon check-icon"
+                  class="item-icon check-icon"
                 >
                   <polyline points="20 6 9 17 4 12"></polyline>
                 </svg>
@@ -290,39 +344,6 @@
     padding: var(--space-d2);
   }
 
-  .std-combobox-option {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    width: 100%;
-    background: transparent;
-    border: none;
-    cursor: pointer;
-    box-shadow: none;
-
-    border-radius: var(--radius-sm);
-    gap: 0;
-    padding: var(--space-d4);
-    font-weight: var(--font-weight);
-    font-size: var(--size-sm);
-    font-family: var(--font-interface);
-    user-select: none;
-    transition: all var(--transition-fast);
-    min-height: var(--space);
-  }
-
-  .std-combobox-option:hover,
-  .std-combobox-option:focus {
-    background: var(--color-surface-high);
-    box-shadow: var(--shadow-raised);
-    outline: none;
-  }
-
-  .std-combobox-option:active:not(.disabled) {
-    background: var(--color-surface-lowest);
-    box-shadow: var(--shadow-inset);
-  }
-
   .std-combobox-option.selected {
     background: var(--color-surface-low);
   }
@@ -334,5 +355,6 @@
 
   .check-icon {
     opacity: 1;
+    color: var(--color-foreground);
   }
 </style>
