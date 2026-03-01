@@ -69,23 +69,25 @@ textarea {
 select {
   width: 100%;
   font-family: var(--font-interface), system-ui, sans-serif;
+  font-weight: var(--font-weight);
   padding: var(--space-d4) var(--space-d2);
 
   border-radius: var(--radius-sm);
-  color: var(--color-foreground);
+  color: var(--color-muted);
   background-color: transparent;
   border: none;
   box-shadow: var(--shadow-raised);
   outline: none;
   transition: all var(--transition-fast);
   cursor: pointer;
+  text-align: left;
   text-shadow: none !important;
 
   appearance: none;
-  /* Remove default arrow */
-  background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="%23666666" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>');
+  /* Match Combobox double-chevron */
+  background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="rgba(150,150,150,0.5)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></svg>');
   background-repeat: no-repeat;
-  background-position: right var(--space-half) center;
+  background-position: right var(--space-d2) center;
   background-size: 16px;
   padding-right: var(--space-2); /* Make space for the icon */
 
