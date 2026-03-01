@@ -86,7 +86,6 @@
     {src}
     style="width:{width};height:{height};"
     class="stnd-icon {className}"
-    role="img"
     aria-hidden="true"
     alt=""
     {...props}
