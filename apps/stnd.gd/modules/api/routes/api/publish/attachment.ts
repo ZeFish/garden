@@ -1,0 +1,124 @@
+/**
+ * API Endpoint: Upload an attachment (image) for publishing
+ * POST /api/publish/attachment
+ *
+ * Authenticates via x-api-key header.
+ * Accepts multipart form data with a single file + optional note slug.
+ * Stores the file in R2 and returns the public CDN URL.
+ *
+ * Used by: Obsidian plugin (before publishing a note, to upload embedded images).
+ *
+ * Request:
+ *   Headers: { "x-api-key": "sg_..." }
+ *   Body (multipart): { file: <binary>, slug: "my-note" }
+ *
+ * Response:
+ *   200: { "url": "/cdn/...", "filename": "..." }
+ *   401: { "error": "..." }
+ *   400: { "error": "..." }
+ */
+
+import Log from "@stnd/log";
+
+const log = Log({ scope: "api/publish/attachment" });
+
+const ALLOWED_IMAGE_TYPES = [
+  "image/jpeg",
+  "image/jpg",
+  "image/png",
+  "image/gif",
+  "image/webp",
+  "image/svg+xml",
+  "image/avif",
+];
+
+async function hashApiKey(key: string): Promise<string> {
+  const msgUint8 = new TextEncoder().encode(key);
+  const hashBuffer = await crypto.subtle.digest("SHA-256", msgUint8);
+  const hashArray = Array.from(new Uint8Array(hashBuffer));
+  return hashArray.map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+export async function POST({ request, locals }: any) {
+  try {
+    const { root } = locals;
+    if (!root?.db || !root?.bucket) {
+      return json({ error: "Service unavailable" }, 503);
+    }
+
+    // 1. Authenticate
+    const apiKey = request.headers.get("x-api-key");
+    if (!apiKey) {
+      return json({ error: "Missing x-api-key header" }, 401);
+    }
+
+    const keyHash = await hashApiKey(apiKey);
+    const user = await root.db
+      .prepare('SELECT id, username FROM "user" WHERE api_key_hash = ?')
+      .bind(keyHash)
+      .first();
+
+    if (!user) {
+      return json({ error: "Invalid API key" }, 401);
+    }
+
+    // 2. Parse multipart form
+    let formData: FormData;
+    try {
+      formData = await request.formData();
+    } catch {
+      return json({ error: "Expected multipart form data" }, 400);
+    }
+
+    const file = formData.get("file") as File | null;
+    const slug = (formData.get("slug") as string | null) || "attachments";
+
+    if (!file || !(file instanceof File)) {
+      return json({ error: "Missing 'file' field" }, 400);
+    }
+
+    if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+      return json({ error: `Unsupported file type: ${file.type}` }, 400);
+    }
+
+    // 3. Upload to R2
+    const ext = file.name.split(".").pop()?.toLowerCase() || "bin";
+    const hash = crypto.randomUUID();
+    const r2Key = `${user.id}/obsidian/${slug}/${hash}.${ext}`;
+
+    await root.bucket.put(r2Key, file.stream(), {
+      httpMetadata: { contentType: file.type },
+    });
+
+    const cdnUrl = `/cdn/${r2Key}`;
+
+    log.info(`Attachment uploaded: ${cdnUrl} by ${user.username}`);
+
+    return json({ url: cdnUrl, filename: `${hash}.${ext}` }, 200);
+  } catch (error: any) {
+    log.error("Attachment upload error:", error);
+    return json({ error: error.message || "Internal server error" }, 500);
+  }
+}
+
+export async function OPTIONS() {
+  return new Response(null, {
+    status: 204,
+    headers: corsHeaders(),
+  });
+}
+
+function json(data: any, status = 200) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { "Content-Type": "application/json", ...corsHeaders() },
+  });
+}
+
+function corsHeaders(): Record<string, string> {
+  return {
+    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Allow-Headers": "x-api-key",
+  };
+}
