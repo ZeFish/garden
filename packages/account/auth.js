@@ -84,6 +84,9 @@ export function initAuth(env) {
         "http://localhost:8083",
         "http://localhost:8084",
         "http://localhost:8089",
+        // ADE Desktop — Vite dev server and Tauri WebView
+        "http://localhost:1420",
+        "tauri://localhost",
       ];
 
     const auth = betterAuth({

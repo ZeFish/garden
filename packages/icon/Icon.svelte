@@ -5,8 +5,8 @@
 
   let {
     icon = "",
-    width = "100%",
-    height = "100%",
+    width = "1em",
+    height = "1em",
     class: className = "",
     ...props
   } = $props();
@@ -92,13 +92,13 @@
   />
 {/if}
 
-<style>
+<!--style>
   span.stnd-icon :global(svg) {
-    width: 100% !important;
-    height: 100% !important;
-    max-width: 100% !important;
-    max-height: 100% !important;
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    max-height: 100%;
     fill: currentColor;
     display: block;
   }
-</style>
+</style-->
