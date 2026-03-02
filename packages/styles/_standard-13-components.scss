@@ -239,23 +239,25 @@ a.btn:disabled {
 }
 
 .badge {
-  padding: 0 var(--space-d3) var(--space-d12) var(--space-d3);
-  background-color: var(--color-accent);
-  color: var(--color-on-accent);
+  padding: var(--space-d8) var(--space-half);
+  background-color: color-mix(in oklch, var(--color-accent) 15%, transparent);
+  color: var(--color-accent);
   border-radius: 999px;
-  border: none;
-  font-size: var(--size-sm);
+  border: var(--stroke-width) solid
+    color-mix(in oklch, var(--color-accent) 30%, transparent);
+  font-size: var(--size-xs);
   display: inline-flex;
   align-items: center;
   gap: var(--space-d3);
   text-box-trim: trim-both;
   text-box-edge: cap alphabetic;
   text-decoration: none;
-  font-weight: 600;
+  font-weight: 500;
   font-family: var(--font-interface);
   user-select: none;
   transition: all var(--transition-fast);
   box-shadow: var(--shadow-ring);
+  width: fit-content;
 
   font-variation-settings: "wdth" 900;
 
