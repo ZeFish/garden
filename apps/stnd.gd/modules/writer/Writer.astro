@@ -78,7 +78,7 @@ const bubbleIcons = Object.fromEntries(
     set:html={JSON.stringify(bubbleIcons)}
   />
   <!-- STICKY DESIGN TOOLBAR (Floating outside the form) -->
-  <div class="editor__design-toolbar no-rhythm">
+  <div class="editor__design-toolbar no-rhythm sm:hidden">
     <div class="toolbar__section">
       <div class="toolbar__item">
         <span class="toolbar__label">Ratio</span>
@@ -123,7 +123,12 @@ const bubbleIcons = Object.fromEntries(
         <span class="toolbar__label">Theme</span>
         <select id="select-theme"></select>
       </div>
-      <div class="toolbar__item flex-col items-start gap-half">
+    </div>
+
+    <div class="toolbar__divider"></div>
+
+    <div class="toolbar__section">
+      <div class="toolbar__item">
         <span class="toolbar__label">Header</span>
         <Combobox
           id="select-font-header"
@@ -133,7 +138,7 @@ const bubbleIcons = Object.fromEntries(
           client:load
         />
       </div>
-      <div class="toolbar__item flex-col items-start gap-half">
+      <div class="toolbar__item">
         <span class="toolbar__label">Body</span>
         <Combobox
           id="select-font-body"
@@ -221,7 +226,7 @@ const bubbleIcons = Object.fromEntries(
     align-items: center;
     justify-items: center;
     gap: 0;
-    padding: var(--trim);
+    padding: var(--space-d4) var(--space-d4) var(--space-d4) var(--space);
     background: var(--color-surface-low);
     border-radius: 999px;
     box-shadow: var(--shadow-raised), var(--shadow-lg);
@@ -244,9 +249,9 @@ const bubbleIcons = Object.fromEntries(
     font-family: var(--font-monospace);
     font-size: var(--size-2xs);
     text-transform: uppercase;
-    color: var(--color-accent);
-    font-weight: bold;
+    color: var(--color-muted);
     margin-top: 0;
+    margin-bottom: var(--space-d6);
   }
 
   .toolbar__divider {
@@ -254,18 +259,6 @@ const bubbleIcons = Object.fromEntries(
     height: var(--space);
     margin-inline: var(--space-half);
     background: var(--color-border);
-  }
-
-  .editor__design-toolbar select {
-    font-family: var(--font-monospace);
-    font-size: var(--size-2xs);
-    text-align: center;
-  }
-
-  .font-select {
-    max-width: var(--space-4);
-    overflow: hidden;
-    text-overflow: ellipsis;
   }
 
   /* COLOR PICKERS */

@@ -69,8 +69,10 @@ textarea {
 select {
   width: 100%;
   font-family: var(--font-interface), system-ui, sans-serif;
+  font-family: var(--font-interface), system-ui, sans-serif;
   font-weight: var(--font-weight);
-  padding: var(--space-d4) var(--space-d2);
+  padding: var(--space-d8) var(--space-d4);
+  font-size: 1em;
 
   border-radius: var(--radius-sm);
   color: var(--color-muted);
@@ -82,14 +84,15 @@ select {
   cursor: pointer;
   text-align: left;
   text-shadow: none !important;
+  text-box-trim: none;
 
   appearance: none;
   /* Match Combobox double-chevron */
   background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="rgba(150,150,150,0.5)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></svg>');
   background-repeat: no-repeat;
-  background-position: right var(--space-d2) center;
-  background-size: 16px;
-  padding-right: var(--space-2); /* Make space for the icon */
+  background-position: right var(--space-d8) center;
+  background-size: 1em;
+  padding-right: var(--space); /* Make space for the icon */
 
   &:hover,
   &:focus {

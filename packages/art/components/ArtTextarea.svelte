@@ -1,0 +1,84 @@
+<!--
+  ArtTextarea.svelte — Textarea with generative art background.
+
+  Art fades in on focus. Reads identity from context.
+
+  Usage:
+    <ArtTextarea field="bio" placeholder="About you..." bind:value={bio} />
+-->
+<script>
+  import { getContext } from "svelte";
+  import GenerativeArt from "./GenerativeArt.svelte";
+
+  const getIdentity = getContext("identity");
+
+  let {
+    field = "textarea",
+    value = $bindable(""),
+    placeholder = "",
+    intensity = 0.2,
+    rows = 4,
+  } = $props();
+
+  const id = $derived(getIdentity());
+  let focused = $state(false);
+</script>
+
+<div
+  class="art-textarea"
+  class:focused
+  style:--intensity={focused ? intensity * 2.5 : intensity}
+>
+  <GenerativeArt
+    seed={id.seed(field)}
+    variant={id.signatureStyle}
+    resolution={400}
+    grain={false}
+  >
+    <textarea
+      bind:value
+      {placeholder}
+      {rows}
+      onfocus={() => (focused = true)}
+      onblur={() => (focused = false)}
+    ></textarea>
+  </GenerativeArt>
+</div>
+
+<style>
+  .art-textarea {
+    border-radius: 12px;
+    overflow: hidden;
+    outline: 2px solid transparent;
+    transition: all 0.3s;
+  }
+
+  .art-textarea.focused {
+    outline-color: var(--identity-primary);
+    box-shadow: 0 0 24px var(--identity-glow);
+  }
+
+  .art-textarea :global(.canvas-layer) {
+    opacity: var(--intensity);
+    transition: opacity 0.4s ease;
+  }
+
+  textarea {
+    width: 100%;
+    height: 100%;
+    background: transparent;
+    border: none;
+    outline: none;
+    padding: 12px 16px;
+    font-size: 15px;
+    color: var(--color-text, white);
+    font-family: var(--font-interface);
+    resize: vertical;
+    position: relative;
+    z-index: 1;
+  }
+
+  textarea::placeholder {
+    color: oklch(80% 0 0 / 0.5);
+  }
+</style>

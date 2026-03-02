@@ -573,12 +573,12 @@
                   {/if}
                 </span>
 
-                <div class="std-launcher-item-content flex-far">
+                <div class="std-launcher-item-content flex items-center gap-xs">
                   <div class="std-launcher-item-title">
                     {item.title}
                   </div>
                   {#if item.desc}
-                    <div class="std-launcher-item-desc">
+                    <div class="std-launcher-item-desc sm:hidden">
                       {item.desc}
                     </div>
                   {/if}
@@ -857,12 +857,14 @@
     align-items: center;
     gap: var(--leading);
     width: 100%;
+
     padding: var(--trim) var(--leading) !important;
     background: transparent;
-    margin: 0;
+    margin: var(--trim) 0 !important;
     border: none;
     border-radius: var(--radius);
     cursor: pointer;
+
     text-align: left;
     transition: all var(--transition-fast);
     box-shadow: none;
@@ -879,11 +881,20 @@
   }
 
   .std-launcher-item-desc {
-    font-size: var(--size-xs);
+    font-size: var(--size-2xs);
     color: var(--color-subtle);
     font-weight: 400;
-    text-align: right;
+    text-align: left;
     text-shadow: none !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  @media (max-width: 640px) {
+    .std-launcher-item-desc {
+      display: none;
+    }
   }
 
   .std-launcher-item:hover,
@@ -893,9 +904,12 @@
     .std-launcher-item-icon {
       color: var(--color-accent);
     }
-    .std-launcher-item-title,
-    .std-launcher-item-desc {
+    .std-launcher-item-title {
       color: var(--color-accent);
+    }
+
+    .std-launcher-item-desc {
+      color: var(--color-foreground);
     }
   }
 
@@ -923,7 +937,9 @@
     width: 1rem;
     height: 1rem;
     flex-shrink: 0;
-    color: var(--color-muted);
+    opacity: 0.5;
+
+    filter: blur(0.2px);
     transition: all var(--duration-fast) var(--ease-snappy);
   }
 

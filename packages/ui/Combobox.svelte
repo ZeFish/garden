@@ -157,8 +157,8 @@
 
     <svg
       xmlns="http://www.w3.org/2000/svg"
-      width="16"
-      height="16"
+      width="1em"
+      height="1em"
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
@@ -181,8 +181,8 @@
       <header class="std-combobox-header">
         <svg
           xmlns="http://www.w3.org/2000/svg"
-          width="16"
-          height="16"
+          width="1em"
+          height="1em"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
@@ -226,8 +226,8 @@
               {#if value === opt.value}
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
-                  width="16"
-                  height="16"
+                  width="1em"
+                  height="1em"
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
@@ -255,6 +255,7 @@
     position: relative;
     display: inline-block;
     font-family: var(--font-interface);
+    text-box-trim: none;
   }
 
   .std-combobox-trigger {
@@ -262,9 +263,11 @@
     align-items: center;
     justify-content: space-between;
     width: 100%;
-    padding: var(--space-d4) var(--space-d2);
+    padding: var(--space-d4) var(--space-d4);
     background: transparent;
     font-weight: var(--font-weight);
+    font-size: 1em;
+    text-box-trim: none;
 
     border: none;
     border-radius: var(--radius-sm);
@@ -274,6 +277,10 @@
     outline: none;
     transition: all var(--transition-fast);
     box-shadow: var(--shadow-raised);
+
+    cursor: pointer;
+    text-align: left;
+    text-shadow: none !important;
   }
 
   .std-combobox-trigger:hover,
@@ -284,7 +291,7 @@
   }
 
   .std-combobox-trigger .truncate {
-    /*overflow: hidden;*/
+    overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -298,7 +305,9 @@
     top: 100%;
     left: 0;
     margin-top: var(--space-d2);
-    width: 100%;
+    min-width: 100%;
+    width: max-content;
+    max-width: 300px;
     overflow: hidden;
   }
 
@@ -335,6 +344,20 @@
     display: flex;
     flex-direction: column;
     gap: 0;
+    overflow-y: auto;
+  }
+
+  .std-combobox-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+  }
+
+  .std-combobox-option .truncate {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .std-combobox-empty {

@@ -100,18 +100,3 @@ main {
 main header:first-of-type {
   text-align: center;
 }
-
-.prose > section {
-  margin-block: 10vh;
-}
-.prose > section:first-of-type {
-  margin-top: 50vh;
-}
-
-/* Inky Deep Linking Override */
-html[data-theme="swiss"]:after {
-  display: none;
-}
-html[data-theme="swiss"] * {
-  text-shadow: none;
-}

@@ -61,10 +61,9 @@
     onmouseleave={handleMouseLeave}
     role="none"
   >
-    <button
-      class="user-avatar-trigger no-shadow"
-      onclick={toggleMenu}
-      data-launcher-toggle
+    <a
+      href="/@{user.username}"
+      class="user-avatar-trigger no-shadow no-decoration"
       title={user.name || user.username || user.email}
       aria-expanded={isOpen}
       aria-haspopup="true"
@@ -77,7 +76,7 @@
         border={false}
         shadow={false}
       />
-    </button>
+    </a>
 
     {#if isOpen}
       <div class="user-dropdown">

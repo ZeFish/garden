@@ -15,7 +15,6 @@ interface Props {
   primaryTitle?: string;
   secondaryTitle?: string;
   subTitle?: string;
-  href?: string;
   showIcon?: boolean;
   /**
    * hideMenu: If true, header starts hidden on page load.
@@ -29,7 +28,6 @@ const {
   primaryTitle = "Standard",
   secondaryTitle = "Garden",
   subTitle = "",
-  href = "/#home",
   showIcon = true,
   hideMenu = false,
   hideLogo = false,
@@ -42,7 +40,7 @@ const isProfile = primaryTitle === "";
   <Fragment slot="brand">
     {
       !hideLogo && (
-        <a href={href} class="small no-decoration">
+        <a href={"/"} class="small no-decoration">
           <Logo
             primaryTitle={primaryTitle}
             secondaryTitle={secondaryTitle}

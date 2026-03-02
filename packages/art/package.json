@@ -1,0 +1,17 @@
+{
+  "name": "@stnd/art",
+  "version": "0.1.0",
+  "type": "module",
+  "main": "./index.js",
+  "exports": {
+    ".": "./index.js",
+    "./lib/*": "./lib/*",
+    "./components/*": "./components/*"
+  },
+  "peerDependencies": {
+    "p5": ">=1.0.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

@@ -1,5 +1,7 @@
 @use "standard-00-variables" as *;
 
+$visual: ":where(:not([hidden], script, style, meta, link, template))";
+
 /* ===== BULLETPROOF RHYTHM SYSTEM ===== */
 /* Applied to any container — cascades to children via margin-block-start */
 
@@ -10,12 +12,12 @@
      Think of it as "overflow: hidden" but without clipping content. */
   display: flow-root;
 
-  > * + *,
+  > #{$visual} ~ #{$visual},
   :where(:is(#{$tags}) + :is(#{$tags})) {
     margin-block-start: calc(var(--gap) * 0.5);
   }
 
-  > * + :is(#{$gap-margin-tags}) {
+  > #{$visual} ~ :is(#{$gap-margin-tags}) {
     margin-block-start: calc(var(--gap));
   }
 
@@ -33,11 +35,11 @@
   }
 
   // EXCEPTIONS
-  > * + :is(h1, h2) {
+  > #{$visual} ~ :is(h1, h2) {
     margin-block-start: calc(var(--gap) * 3);
   }
 
-  > * + :is(h3, h4, h5, h6) {
+  > #{$visual} ~ :is(h3, h4, h5, h6) {
     margin-block-start: calc(var(--gap) * 2);
   }
 

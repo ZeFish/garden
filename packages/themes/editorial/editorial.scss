@@ -29,13 +29,11 @@
   --mobile-line-height: 1.2;
   --gap-nl: var(--leading);
 
-  --color-muted: color-mix(in srgb,
-      var(--color-foreground) 75%,
-      var(--color-background));
-
-  main {
-    margin-block-start: var(--space-8) !important;
-  }
+  --color-muted: color-mix(
+    in srgb,
+    var(--color-foreground) 75%,
+    var(--color-background)
+  );
 
   p {
     text-align: justify;
@@ -53,7 +51,7 @@
     overflow-wrap: anywhere;
   }
 
-  p:not(:has(img))+p {
+  p:not(:has(img)) + p {
     text-indent: 0;
   }
 
