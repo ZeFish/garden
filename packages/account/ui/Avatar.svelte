@@ -1,6 +1,7 @@
+
 <script>
   /**
-   * Standard Avatar — A premium, reusable avatar component.
+   * Standard Avatar -- A premium, reusable avatar component.
    * Handles:
    * 1. Profile Image (src)
    * 2. Artistic "Standard" Fallback (generative pattern)
@@ -14,6 +15,9 @@
     border = false,
     shadow = false,
   } = $props();
+
+  // Safe modulo -- always returns positive
+  const mod = (n, m) => ((n % m) + m) % m;
 
   // Simple hash for determinism
   function hashCode(str) {
@@ -31,12 +35,11 @@
     const hash = hashCode(seed);
     const hue = hash % 360;
 
-    // We create a harmonious triadic/analogous range in OKLCH
     return [
-      `oklch(70% 0.12 ${hue})`, // Base
-      `oklch(85% 0.15 ${(hue + 40) % 360})`, // Accent 1
-      `oklch(60% 0.2 ${(hue - 30) % 360})`, // Accent 2
-      `oklch(95% 0.05 ${hue})`, // Highlight
+      `oklch(70% 0.12 ${mod(hue, 360)})`,        // Base
+      `oklch(85% 0.15 ${mod(hue + 40, 360)})`,   // Accent 1 -- triadic shift
+      `oklch(60% 0.20 ${mod(hue - 30, 360)})`,   // Accent 2 -- ✅ safe negative hue
+      `oklch(95% 0.05 ${mod(hue, 360)})`,         // Highlight
     ];
   }
 
@@ -67,6 +70,7 @@
     <div class="avatar-art">
       <svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice">
         <defs>
+          <!-- Grain overlay -->
           <filter id="grain">
             <feTurbulence
               type="fractalNoise"
@@ -82,25 +86,32 @@
             </feComponentTransfer>
             <feBlend mode="overlay" in2="SourceGraphic" />
           </filter>
+
+          <!-- Soft blob blur -->
+          <filter id="blob-blur">
+            <feGaussianBlur stdDeviation="10" />
+          </filter>
         </defs>
 
         <!-- Background -->
         <rect width="100" height="100" fill={colors[0]} />
 
-        <!-- Organic Blobs -->
+        <!-- Organic Blobs -- now soft and glowy ✨ -->
         <circle
           cx={20 + (hash % 60)}
           cy={20 + ((hash >> 2) % 60)}
           r={40 + (hash % 30)}
           fill={colors[1]}
-          opacity="0.6"
+          opacity="0.75"
+          filter="url(#blob-blur)"
         />
         <circle
           cx={80 - (hash % 50)}
           cy={80 - ((hash >> 4) % 50)}
           r={30 + (hash % 40)}
           fill={colors[2]}
-          opacity="0.5"
+          opacity="0.65"
+          filter="url(#blob-blur)"
         />
 
         <!-- Grain Overlay -->
@@ -132,6 +143,15 @@
     flex-shrink: 0;
   }
 
+  .has-border {
+    outline: 2px solid oklch(100% 0 0 / 0.3);
+    outline-offset: -2px;
+  }
+
+  .has-shadow {
+    box-shadow: 0 2px 8px oklch(0% 0 0 / 0.25);
+  }
+
   img {
     width: 100%;
     height: 100%;
@@ -139,6 +159,7 @@
     filter: saturate(0.9);
     display: block;
   }
+
   img:hover {
     filter: saturate(1);
   }
@@ -157,7 +178,7 @@
     inset: 0;
     width: 100%;
     height: 100%;
-    filter: saturate(1.2);
+    filter: saturate(1.5) contrast(1.1); /* 👈 vivid + crisp to compensate blur */
   }
 
   .initials {
@@ -167,7 +188,7 @@
     font-weight: 700;
     letter-spacing: -0.02em;
     color: var(--color-on-accent);
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.3); /* 👈 slightly stronger for legibility */
     font-family: var(--font-interface);
   }
 </style>
