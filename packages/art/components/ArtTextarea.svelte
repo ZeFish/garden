@@ -29,12 +29,7 @@
   class:focused
   style:--intensity={focused ? intensity * 2.5 : intensity}
 >
-  <GenerativeArt
-    seed={id.seed(field)}
-    variant={id.signatureStyle}
-    resolution={400}
-    grain={false}
-  >
+  <GenerativeArt seed={id.seed(field)} variant={id.signatureStyle} resolution={400} grain={false}>
     <textarea
       bind:value
       {placeholder}

@@ -41,7 +41,7 @@
 
       // Pick style — explicit or deterministic from seed
       const styleFn = variant
-        ? (allStyles.find((s) => s.name === variant)?.draw ?? allStyles[0].draw)
+        ? allStyles.find((s) => s.name === variant)?.draw ?? allStyles[0].draw
         : allStyles[u.randInt(0, allStyles.length - 1)].draw;
 
       const baseHue = u.rand(0, 360);
@@ -72,9 +72,7 @@
         // Grain overlay
         if (grain) {
           const grainRng = createRng(
-            typeof seed === "object"
-              ? JSON.stringify(seed) + "-grain"
-              : seed + "-grain",
+            typeof seed === "object" ? JSON.stringify(seed) + "-grain" : seed + "-grain",
           );
           artBuffer.loadPixels();
           for (let i = 0; i < artBuffer.pixels.length; i += 4) {
@@ -116,7 +114,7 @@
 
   // Recreate on seed or style change
   $effect(() => {
-    variant; // Reference variant to ensure reactivity
+    variant;
     if (sketch && p5Module && seed) {
       sketch.remove();
       sketch = new p5Module(createP5(p5Module, seed), container);

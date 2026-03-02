@@ -857,7 +857,6 @@
     align-items: center;
     gap: var(--leading);
     width: 100%;
-
     padding: var(--trim) var(--leading) !important;
     background: transparent;
     margin: var(--trim) 0 !important;

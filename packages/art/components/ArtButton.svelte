@@ -41,12 +41,7 @@
   onpointerup={() => (pressed = false)}
   style:--intensity={pressed ? 1 : hovered ? 0.75 : intensity}
 >
-  <GenerativeArt
-    seed={id.seed(field)}
-    variant={id.signatureStyle}
-    resolution={200}
-    grain={false}
-  >
+  <GenerativeArt seed={id.seed(field)} variant={id.signatureStyle} resolution={200} grain={false}>
     <span class="label">{@render children()}</span>
   </GenerativeArt>
 </button>
@@ -61,9 +56,7 @@
     height: 48px;
     min-width: 120px;
     position: relative;
-    transition:
-      transform 0.15s,
-      box-shadow 0.3s;
+    transition: transform 0.15s, box-shadow 0.3s;
   }
 
   .art-btn :global(.generative-art) {

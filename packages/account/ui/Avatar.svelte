@@ -1,6 +1,6 @@
 <script>
   /**
-   * Standard Avatar -- A premium, reusable avatar component.
+   * Standard Avatar — A premium, reusable avatar component.
    * Handles:
    * 1. Profile Image (src)
    * 2. Generative Art Fallback (via @stnd/art)
@@ -33,7 +33,9 @@
   const localStyle = $derived(allStyles[localHash % allStyles.length].name);
 
   // Use identity context if available, otherwise derive locally
-  const seed = $derived(getIdentity ? getIdentity().seed("avatar") : localSeed);
+  const seed = $derived(
+    getIdentity ? getIdentity().seed("avatar") : localSeed,
+  );
   const style = $derived(
     getIdentity ? getIdentity().signatureStyle : localStyle,
   );

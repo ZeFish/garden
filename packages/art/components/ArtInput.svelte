@@ -31,12 +31,7 @@
   class:focused
   style:--intensity={focused ? Math.min(intensity * 2.5, 1) : intensity}
 >
-  <GenerativeArt
-    seed={id.seed(field)}
-    variant={id.signatureStyle}
-    resolution={256}
-    grain={false}
-  >
+  <GenerativeArt seed={id.seed(field)} variant={id.signatureStyle} resolution={256} grain={false}>
     <input
       {type}
       {placeholder}

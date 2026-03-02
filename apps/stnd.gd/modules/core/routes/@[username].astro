@@ -133,8 +133,8 @@ const feedUrl = user ? `/feed/@${user.username}` : null;
                 <>
                 <header class="user-header text-center">
                     <div class="flex-col items-center mx-auto">
-                        <Avatar name={user.username} size="20rem"  client:only="svelte" />
-                        <!--h3 class="mb shadow-l" style="margin-top:calc(var(--space) * -1.5);" >@{user.username}</h3-->
+                        <Avatar name={user.username} size="20rem" client:only="svelte" />
+                        <h3 class="mb shadow-l" style="margin-top:calc(var(--space) * -1.5);" >@{user.username}</h3>
                         <div class="badges">
                             <!--span class={`badge small subtle outline ${user.tier?.toLowerCase() || 'free'}`}>{user.tier || 'free'} planter</span>
                             <span class="badge small subtle outline">Joined {new Date(user.created_at).getFullYear()}</span-->
