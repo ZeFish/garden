@@ -13,29 +13,13 @@ Welcome back. This file is your map to the entire Utopie monorepo.
 This is the **Utopie** monorepo — the creative studio behind every project. It contains **two things**:
 
 1. **The Standard Framework** (`packages/`) — A modular Astro framework (`@stnd/*`) providing classical typography, a module system, and edge-first infrastructure.
-2. **Applications** (`apps/`) — Websites and tools built on Standard.
-
-### Projects & Domains
-
-| Project | Location | Domain(s) |
-|:--------|:---------|:----------|
-| Standard Framework | `packages/` | — (npm: `@stnd/*`) |
-| Standard Framework Landing | `apps/stnd.build/` | stnd.build |
-| Standard Garden | `apps/stnd.gd/` | standard.garden, stnd.gd |
-| L'art d'enseigner | `apps/ade/` | lartdenseigner.com |
-| Obsidian Folio | `apps/obsidian/` | — |
-| Desktop App | `apps/desktop/` | — |
-| macOS App | `apps/macos/` | — |
+2. **Applications** (`apps/`) — Websites, desktop apps, plugins, and experiments — some built on Standard, some standalone.
 
 ### The Story
 
-Standard started as a CSS framework built on classical theory — golden ratio, Swiss grid, baseline rhythm. Then Astro came along and offered a way to package not just design but also server-side logic, JavaScript, and components into one integration. So Standard became `@stnd/core`.
+Francis is a former PHP/ActionScript web dev who spent 15 years as a freelance photographer and never lost the geek inside (automated the house with ESP32s along the way). He and his wife — an orthopédagogue in Québec — are building **L'art d'enseigner**, a homeschooling enterprise to help parents understand how their children learn.
 
-Standard Garden is a **utility** — Pastebin for prose. Paste text, get a beautiful URL in 10 seconds. No account needed. It runs "standard" — meaning the framework renders content with almost no CSS overrides.
-
-L'art d'enseigner is a teaching enterprise website built by Francis and his wife (an orthopédagogue in Québec) to help parents with homeschooling. It shares the Standard Framework but has its own domain models, its own content, its own world.
-
-Both apps prove the same thesis: Standard provides the foundation, the app provides the soul.
+The website came first. Then a personal digital garden project (Standard Garden) demanded better tools. So a framework was born — **Standard** — because building with it feels like Lego bricks: modular, composable, and fun. And because it makes the whole thing scale beyond what one person could endure alone.
 
 **Utopie** (`utopie.studio`) is the creative studio umbrella — the monorepo that houses the framework and every project built on it.
 
@@ -50,6 +34,7 @@ We follow the **"Universal vs. Unique"** naming philosophy:
 1. **Unique Concept? Give it a Proper Name.** If a package creates a new experience or unique product category (e.g., `module`, `garden`), give it a poetic, branded name.
 2. **Technical Utility? Use Industry Standards.** If a package performs a standard technical function, use the universal industry name (e.g., `@stnd/styles` instead of `design`, `@stnd/ui` instead of `compo`). This makes the DX invisible and predictable.
 
+### Core Architecture Rules
 
 These are non-negotiable. Every commit must honor them.
 
@@ -64,51 +49,107 @@ These are non-negotiable. Every commit must honor them.
 9. **Always test with `pnpm build`** in the relevant app after making changes.
 10. **Document Fatal Errors.** Every fatal error or major configuration issue must have a dedicated documentation page in `apps/stnd.build`. The error message in the log must include a link to this specific page (e.g., `https://stnd.build/actions-not-found`) explaining the "What", "Why", and "How" of the problem.
 
+---
+
+## 🔧 Tech Stack & Infrastructure
+
+### Frontend Stack
+
+| Layer | Technology | Use |
+|:------|:-----------|:----|
+| **Rendering** | Astro | App framework (SSR, static generation, content collections) |
+| **Interactive Islands** | Svelte 5 (Runes only) | Client-side interactivity on Astro islands |
+| **Styling** | Sass + CSS custom properties | Framework CSS + app-specific styles |
+| **Builds** | Vite | Module bundling and dev server |
+
+### Backend & Infrastructure
+
+| Component | Technology | Use |
+|:----------|:-----------|:----|
+| **Hosting** | Cloudflare Pages | Astro app deployment (SSR + static) |
+| **Edge Compute** | Cloudflare Workers | Serverless API functions + middleware |
+| **Database** | Cloudflare D1 (SQLite) | Primary data store (full-text search with FTS5) |
+| **Object Storage** | Cloudflare R2 | File uploads, images, documents (zero egress fees) |
+| **Key-Value Store** | Cloudflare KV | Session caching, feature flags, distributed state |
+| **Vector Search** | Cloudflare Vectorize | AI-powered semantic search (backlinks, related notes) |
+
+### Headless CMS & Content
+
+| Component | Technology | Use |
+|:----------|:-----------|:----|
+| **Headless CMS** | Notion API | Content source for ADE (`apps/ade/`) via `@stnd/loader` |
+| **Markdown Processing** | Remark + Rehype | Markdown → HTML with custom plugins |
+| **Document Conversion** | pandoc | DOCX, PDF, HTML, RTF → Markdown |
+
+### Automation & Email
+
+| Component | Technology | Use |
+|:----------|:-----------|:----|
+| **Workflow Automation** | n8n (self-hosted) | `mycelium.ffp.co` — orchestration, integrations, backups, data sync |
+| **Email Service** | Resend API | Transactional emails (magic links, notifications, digests) |
+
+### Self-Hosted Infrastructure
+
+| Server | Hardware | Purpose |
+|:-------|:---------|:---------|
+| **pine.ffp.co** | Synology DiskStation DS1821+ | Primary NAS — backups, content storage, media server |
+| **deck.ffp.co** | Synology DiskStation DS220+ | Secondary NAS — failover, load balancing, archival |
+
+Both NAS units run n8n automation services and are connected for redundancy.
+
+### Desktop & Mobile Apps
+
+| App | Technology | Use |
+|:----|:-----------|:----|
+| **Desktop (Experimental)** | Tauri 2.0 + Svelte | Cross-platform desktop shell for dashboard + ade-desktop |
+| **macOS Native (Experimental)** | Swift | Native macOS tray app for Standard::Garden uploads |
+| **Obsidian Plugin** | JavaScript + Obsidian API | Official publishing bridge for Standard Garden |
+
+### Services & APIs
+
+| Service | Use |
+|:--------|:----|
+| **Cloudflare AI** | LLM capabilities (avatar generation, semantic search) |
+| **OpenRouter** | LLM provider fallback (`@stnd/ai` — not currently used) |
+| **Stripe** | Payment processing (ADE boutique, future subscriptions) |
+| **Resend** | Email delivery (magic links, newsletters) |
 
 ---
 
-# 🛠️ System Tooling & Environment (Golden Setup)
-Ce fichier documente les outils et la configuration système optimisés pour les agents IA sur cette machine. L'agent doit prioriser l'utilisation de ces outils pour une performance et une fiabilité maximales.
-## 🚀 Runtimes & Core Tools (Homebrew)
-Les exécutables suivants sont verrouillés sur les versions Homebrew (configurés via alias dans `config.fish`) :
+## 🛠️ System Tooling & Environment (Golden Setup)
+
+Cette section documente les outils et la configuration système optimisés pour les agents IA sur cette machine.
+
+### 🚀 Runtimes & Core Tools (Homebrew)
+
 - **Node.js** : `v25.6.1` (Commandes : `node`, `npm`, `npx`)
 - **Package Manager** : `pnpm` `v10.28.1` (Chemin forcé : `/opt/homebrew/bin/pnpm`)
 - **Python** : `v3.14.2` (Commandes : `python` et `python3` pointent vers Homebrew)
-## 📝 Editors & Note Taking
-- **Editeur principal** : **Zed**. L'agent doit savoir que c'est l'environnement privilégié.
-- **`szed`** : Fonction Fish pour éditer des fichiers système avec les droits `sudo` via Zed (`szed /etc/hosts`).
-- **`obsidian`** : Commande personnalisée pour manipuler et ajouter des notes dans le "Digital Garden". Indispensable pour la gestion de la connaissance.
-## 🎨 Visual Aliases & Navigation
-Le shell `fish` est configuré avec les alias suivants pour une meilleure visibilité :
-- **`ll`** : `eza -l --icons --git -a` (Liste détaillée avec icônes et état Git)
-- **`ls`** : `eza --icons` (Liste simple avec icônes)
-- **`lt`** : `eza --tree --level=2` (Vue en arborescence)
-- **`cat`** : `bat` (Lecture avec coloration syntaxique)
-- **`z` / `zi`** : `zoxide` (Saut intelligent entre les répertoires)
-- **`p`** : Alias pour `pnpm`
-- **`y`** : `yazi` (Explorateur de fichiers terminal ultra-rapide)
-## 🔍 Modern CLI Utilities (Preferred)
-Utiliser ces outils au lieu de leurs équivalents POSIX classiques :
-### Exploration & Recherche
-- **`fd`** : Recherche de fichiers (remplace `find`).
-- **`rg`** (ripgrep) : Recherche de contenu (beaucoup plus rapide que `grep`).
-- **`fzf`** : Fuzzy finder pour les sélections interactives.
-- **`yazi`** : Gestionnaire de fichiers terminal moderne.
-### Git & Développement
-- **`lazygit`** : Interface TUI pour Git (à privilégier pour les commits complexes et le debug d'historique).
-- **`gh`** : GitHub CLI pour gérer les PR, issues et dépôts.
-- **`shellcheck`** : Analyseur statique pour garantir la qualité des scripts shell.
-- **`tldr`** : Aide simplifiée pour les commandes (plus rapide que `man`).
-### Monitoring & Réseau
-- **`jq`** : Manipulation et formatage de fichiers JSON.
-- **`httpie`** (`http`) : Client HTTP moderne et coloré (remplace `curl` pour les tests API).
-- **`btm`** (bottom) : Monitoring système (CPU, RAM, Processus).
-## 🛠️ Autres outils disponibles (Brew)
-- **Images/Vidéo** : `ffmpeg`, `imagemagick`, `libheif`.
-- **Extraction de texte** : `tesseract` (OCR).
-- **Développement** : `rustup` (Rust), `cmake`, `platformio`, `cocoapods`.
-- **Sécurité** : `1password-cli`.
 
+### 📝 Editors & Note Taking
+
+- **Editeur principal** : **Zed**. L'agent doit savoir que c'est l'environnement privilégié.
+- **`szed`** : Fonction Fish pour éditer des fichiers système avec les droits `sudo` via Zed.
+- **`obsidian`** : Commande personnalisée pour manipuler et ajouter des notes dans le "Digital Garden".
+
+### 🎨 Visual Aliases & Navigation
+
+Le shell `fish` est configuré avec les alias suivants :
+
+- **`ll`** : `eza -l --icons --git -a`
+- **`ls`** : `eza --icons`
+- **`lt`** : `eza --tree --level=2`
+- **`cat`** : `bat` (avec coloration syntaxique)
+- **`z` / `zi`** : `zoxide` (navigation intelligente)
+- **`p`** : Alias pour `pnpm`
+- **`y`** : `yazi` (gestionnaire de fichiers ultra-rapide)
+
+### 🔍 Modern CLI Utilities (À Préférer)
+
+**Exploration & Recherche** : `fd` (find), `rg` (grep), `fzf` (fuzzy), `yazi` (file manager)
+**Git & Dev** : `lazygit`, `gh`, `shellcheck`, `tldr`
+**Monitoring** : `jq`, `httpie`, `btm` (bottom)
+**Media** : `ffmpeg`, `imagemagick`, `tesseract` (OCR)
 
 ---
 
@@ -117,102 +158,172 @@ Utiliser ces outils au lieu de leurs équivalents POSIX classiques :
 ### The Three Layers
 
 ```
-┌─────────────────────────────────────────────────────┐
-│  APPS (apps/)                                       │
-│  Standard Garden, L'art d'enseigner, Obsidian, etc. │
-│  Each app: astro.config + modules/ + minimal src/ │
-├─────────────────────────────────────────────────────┤
-│  STANDARD FRAMEWORK (packages/)                     │
-│  @stnd/core orchestrates everything                 │
-│  @stnd/core provides module engine + StandardRoot    │
-│  @stnd/modules provides built-in modules (catalog)  │
-│  @stnd/styles provides the CSS framework            │
-│  + press, client, launcher, compo, layout, etc.     │
-├─────────────────────────────────────────────────────┤
-│  INFRASTRUCTURE                                     │
-│  Cloudflare (Pages, D1, R2, KV, Vectorize, Workers) │
-│  Astro (SSR, View Transitions, Content Collections) │
-│  Svelte 5 (Runes mode for interactive islands)      │
-└─────────────────────────────────────────────────────┘
+┌─────────────────────────────────────────────────────────┐
+│  APPS (apps/)                                           │
+│  stnd.gd, ade, stnd.build, ade-desktop, stnd-obsidian  │
+│  dashboard, stnd-mac, webhook-worker                    │
+│  Each Astro app: astro.config + modules/ + minimal src/ │
+├─────────────────────────────────────────────────────────┤
+│  STANDARD FRAMEWORK (packages/)                         │
+│  @stnd/core — the orchestrator integration              │
+│  @stnd/styles — the CSS framework                       │
+│  @stnd/press — the content engine                       │
+│  @stnd/server — server infrastructure                   │
+│  + account, ui, launcher, fonts, themes, icon, etc.     │
+├─────────────────────────────────────────────────────────┤
+│  INFRASTRUCTURE                                         │
+│  Cloudflare (Pages, D1, R2, KV, Vectorize, Workers)     │
+│  Astro (SSR, View Transitions, Content Collections)     │
+│  Svelte 5 (Runes mode for interactive islands)          │
+│  Tauri 2.0 (Desktop shells)                             │
+│  Swift (macOS native experiments)                       │
+└─────────────────────────────────────────────────────────┘
 ```
 
-### Package Map (`packages/`)
+---
 
-#### SHARED Layer (pure utilities — imports nothing)
+## 📦 Package Map (`packages/`)
 
-| Package | What it does |
-|:--------|:-------------|
-| `@stnd/utils` | Pure functions: slugify, deepMerge, formatDate, excerptWords, validateEmail, etc. |
-| `@stnd/log` | Scoped structured logging (server + client) |
-| `@stnd/styles` | CSS framework: golden ratio, Swiss grid, OKLCH color system, typographic scale |
-| `@stnd/fonts` | Self-hosted typeface modules (Inter, Kalice, IBM Plex Mono, etc.) |
-| `@stnd/themes` | Temperaments: humanist, technical, editorial, academic, gallery, international |
+### The Pillars (⭐ = deserves its own documentation)
 
-#### CORE Layer (infrastructure — imports SHARED only)
+| Package | What it does | Status |
+|:--------|:-------------|:-------|
+| `@stnd/core` ⭐ | **THE ORCHESTRATOR.** Astro integration. Bootstraps the module system, registers Vite aliases, injects styles, orchestrates middleware, provides the Hook portal system. | **Core** |
+| `@stnd/styles` ⭐ | **THE DESIGN SYSTEM.** Golden ratio, Swiss grid, OKLCH color system, typographic scale, baseline rhythm, prose layout, dark mode, print styles, e-ink support. | **Core** |
+| `@stnd/press` ⭐ | **THE CONTENT ENGINE.** Markdown → HTML with typography transforms. Smart quotes, proper dashes, fractions. Document conversion from DOCX, PDF, HTML, RTF. | **Core** |
+| `@stnd/server` | Server infrastructure. `StandardRoot`, `StandardModel`, JWT auth, sessions, CORS, error handling, i18n. | **Core** |
 
-| Package | What it does |
-|:--------|:-------------|
-| `@stnd/server` | `StandardRoot`, `StandardModel`, auth (JWT/sessions), CORS, errors, i18n |
-| `@stnd/core` | **THE ORCHESTRATOR** — bootstraps modules, Vite aliases, virtual modules, middleware |
-| `@stnd/modules` | Built-in modules (toast, confetti, lab, launcher, styles, etc.) |
+### Authentication & Identity
 
-#### FEATURE Layer (capabilities — imports CORE + SHARED, never each other)
+| Package | What it does | Status |
+|:--------|:-------------|:-------|
+| `@stnd/account` | Better Auth wrapper. Account management, passkeys, Kysely D1 adapter. Uses `@stnd/art` for avatar generation. | **Active** |
 
-| Package | What it does |
-|:--------|:-------------|
-| `@stnd/press` | Markdown → HTML, typography transforms, document conversion (DOCX/PDF) |
-| `@stnd/client` | Browser utilities: keyboard, gestures, clipboard, stores, e-ink detection |
-| `@stnd/launcher` | Universal command palette engine (Svelte 5) |
-| `@stnd/ui` | Shared Astro/Svelte components (Logo, Menu, Toast, Dropdown, etc.) |
-| `@stnd/layout` | Base layouts: Base.astro, Meta.astro, Encrypted.astro |
-| `@stnd/cloudflare` | Cloudflare integration (image optimization, deployment) |
-| `@stnd/ai` | AI integration (OpenRouter) |
-| `@stnd/lab` | Dev tool: live CSS token inspector |
+### UI & Presentation
 
-#### Import Hierarchy (Strict — violate this and we will find you)
+| Package | What it does | Status |
+|:--------|:-------------|:-------|
+| `@stnd/ui` | UI component library. Dropdown, combobox, dialog manager, shared Astro/Svelte components. | **Active** |
+| `@stnd/layout` | Base boilerplate layouts with everything initialized. Meta tags, Open Graph, Schema.org, favicons — the invisible infrastructure of a well-made page. | **Active** |
+| `@stnd/launcher` | Universal command palette engine (Svelte 5 runes). A shared launcher used everywhere across apps. | **Active** |
+| `@stnd/views` | Different views for the launcher. Might merge into `@stnd/launcher` as a subfolder eventually. | **Active** — May merge |
+| `@stnd/icon` | Icon system. Phosphor (`ph`) by default, MingCute for ADE. File-based SVGs with Iconify fallback. | **WIP** |
+| `@stnd/fonts` | Self-hosted typefaces as module manifests. Inter, Instrument Sans, IBM Plex Mono, Kalice, Cargo Diatype, and many more. Our curated collection. | **Active** |
+| `@stnd/themes` | Temperaments: Humanist, Technical, Editorial, Academic, International, Gallery. Each a complete design system. A real playground. | **Active** |
+
+### Browser & Client
+
+| Package | What it does | Status |
+|:--------|:-------------|:-------|
+| `@stnd/client` | Browser utilities. Keyboard shortcuts, touch gestures, clipboard, deep links, stores, e-ink detection. | **Active** |
+| `@stnd/store` | Framework store helpers and utilities (nanostores). | **Active** |
+
+### Content & Data
+
+| Package | What it does | Status |
+|:--------|:-------------|:-------|
+| `@stnd/modules` | All built-in modules the framework offers: confetti, toast, lab, launcher, themes, fonts, keyboard, gestures, math, mermaid, p5, image-zoom, sitemap, robots, RSS, scroll-wrappers, copy-buttons, and more. | **Active** |
+| `@stnd/loader` | Custom content collection loader. Currently only supports Notion as a source. | **Active** |
+| `@stnd/ingest` | Utilities to import anything and convert to Markdown. Feels more like an app need than a framework feature — might move into `stnd.gd`. | **Active** — May relocate |
+
+### Tooling & Dev
+
+| Package | What it does | Status |
+|:--------|:-------------|:-------|
+| `@stnd/bin` | CLI helper for creating new websites and modules from templates. | **Active** |
+| `@stnd/log` | Framework's scoped structured logging (server + client). | **Active** |
+| `@stnd/lab` | The lab panel — a live CSS token inspector we love to play with. | **Active** |
+| `@stnd/utils` | Shared pure utility functions: slugify, deepMerge, formatDate, excerptWords, validateEmail, and 80+ more. | **Active** |
+
+### Creative
+
+| Package | What it does | Status |
+|:--------|:-------------|:-------|
+| `@stnd/art` | New kid in town. Modular generative art (p5.js). Used for avatar creation, but has much more potential. | **New** — Growing |
+
+### Legacy / Under Review
+
+| Package | What it does | Status |
+|:--------|:-------------|:-------|
+| `@stnd/ai` | OpenRouter AI integration module. Not currently used. | **Unused** — May remove |
+| `@stnd/cloudflare` | Old Cloudflare integration utilities. | **Legacy** — Remove after audit |
+
+### Import Hierarchy (Strict)
 
 ```
 SHARED  → imports nothing
+          @stnd/utils, @stnd/log, @stnd/styles, @stnd/fonts,
+          @stnd/themes, @stnd/icon, @stnd/store
+
 CORE    → imports SHARED only
-FEATURE → imports CORE + SHARED
-          NEVER imports other FEATURE packages
+          @stnd/core, @stnd/server, @stnd/modules, @stnd/account
+
+FEATURE → imports CORE + SHARED, NEVER imports other FEATURE packages
+          @stnd/press, @stnd/client, @stnd/launcher, @stnd/ui,
+          @stnd/layout, @stnd/art, @stnd/lab, @stnd/views
 ```
+
+---
+
+## 🗺️ Application Map (`apps/`)
+
+### L'art d'enseigner — The Business
+
+| App | Tech | What | Status |
+|:----|:-----|:-----|:-------|
+| `apps/ade/` | Astro + Svelte 5 + CF | The actual business website for the homeschooling enterprise. | **Production** |
+| `apps/ade-desktop/` | Svelte + Tauri 2.0 | Offline version for parents — traveling families, bad internet, parental controls. | **Experimental** |
+
+### Standard::Garden — The Platform
+
+| App | Tech | What | Status |
+|:----|:-----|:-----|:-------|
+| `apps/stnd.gd/` | Astro + Svelte 5 + CF | Digital garden platform. Paste text, get a beautiful URL. No dopamine traps. | **Production** |
+| `apps/stnd-obsidian/` | Obsidian Plugin | The "official app" and first funnel. Removes friction to publish. Includes Chisel (CSS snippets). | **Active** |
+| `apps/stnd-mac/` | Swift | macOS tray icon — drag-and-drop uploads to Standard::Garden. | **Experimental** |
+
+### Standard Framework
+
+| App | Tech | What | Status |
+|:----|:-----|:-----|:-------|
+| `apps/stnd.build/` | Astro + `@stnd/core` | Framework homepage + playground + error documentation pages. | **Active** |
+
+### Personal & Utility
+
+| App | Tech | What | Status |
+|:----|:-----|:-----|:-------|
+| `apps/dashboard/` | Tauri + Svelte | Personal dashboard experiment — transparency, desktop UI beyond browser constraints. | **Experimental** |
+| `apps/webhook-worker/` | CF Worker | "Deploy" button for Notion — so Francis's wife can update the site without code. | **Experimental** |
 
 ---
 
 ## 🌿 How Apps Work
 
-Both `stnd.gd` and `ade` follow the same pattern:
+The Astro-based apps (`stnd.gd`, `ade`, `stnd.build`) all follow the same module pattern. The Tauri, Swift, and Worker apps are standalone and do not use `@stnd/core`.
 
-### File Structure
+### File Structure (Astro Apps)
 
 ```
 apps/my-app/
 ├── astro.config.mjs          # Imports @stnd/core with module config
 ├── wrangler.toml              # Cloudflare bindings (D1, R2, KV, etc.)
 ├── modules/                   # ALL application code lives here (@modules/ alias)
-│   ├── root/                 # 🦴 The Root — foundation module (the binding)
-│   │   ├── index.module.js   # Root manifest (middleware, actions, aliases)
-│   │   ├── models/            # Domain models (Root, Visitor, Author, Note, Garden)
-│   │   │   ├── Root.ts        # Request context — extends StandardRoot
-│   │   │   ├── middleware.ts  # Asset skip + Root initialization (order: -100)
-│   │   │   ├── actions.ts     # Astro server actions
-│   │   │   └── ...            # Visitor, Author, Note, Garden, etc.
-│   │   ├── layouts/           # App layouts (Base, Forest views, Header, Footer)
-│   │   ├── components/        # App-wide components (Logo, etc.)
-│   │   └── client/            # Client-side boot and URL utilities
+│   ├── core/                  # 🦴 The Core — foundation module
+│   │   ├── index.module.js    # Module manifest (middleware, actions, aliases)
+│   │   ├── models/            # Domain models (Root, User, Visitor, etc.)
+│   │   ├── layouts/           # App layouts (Base.astro, Header, Footer)
+│   │   ├── routes/            # Core routes (index, 404, catch-all)
+│   │   ├── components/        # App-wide components
+│   │   ├── styles/            # App styles
+│   │   └── client/            # Client-side boot and utilities
 │   ├── feature-a/             # Feature module (vertical slice)
-│   ├── feature-b/             # Another feature module
-│   └── launcher/              # Launcher module (command palette)
+│   └── feature-b/             # Another feature module
 ├── src/                       # MINIMAL — only Astro-mandated files
 │   ├── content.config.ts      # Content collections (required by Astro)
-│   ├── env.d.ts               # TypeScript declarations (required by Astro)
-│   └── [tests, scripts, migrations — dev artifacts only]
-├── content/                   # Static content files (markdown, MDX)
-└── public/                    # Static assets (images, fonts, favicon)
+│   └── env.d.ts               # TypeScript declarations (required by Astro)
+├── content/                   # Static content files (markdown)
+└── public/                    # Static assets
 ```
-
-> **The Root Module:** Every app has one foundation module (typically `root/`). It contains the domain models, core layouts, and client boot — the binding that holds every other module together. Feature modules import from the root; the root never imports from features. This is enforced by `dependency-cruiser`.
 
 ### The Module Manifest
 
@@ -223,57 +334,44 @@ export default {
   name: "My Feature",
   description: "What this module does",
 
-  // Routes (Astro pages)
   routes: [
     { path: "/feature", entrypoint: "./routes/index.astro" },
     { path: "/feature/[slug]", entrypoint: "./routes/[slug].astro" },
   ],
 
-  // Middleware (order < 0 = runs first, 0+ = runs after)
-  middleware: [
-    { entrypoint: "./middleware.ts", order: -100 },
-  ],
-
-  // Styles
+  middleware: [{ entrypoint: "./middleware.ts", order: -100 }],
   styles: ["./styles/feature.scss"],
-
-  // Actions (Astro server actions)
   actions: "./actions.ts",
-
-  // Vite aliases
   aliases: { "@my-feature": "." },
-
-  // Dependencies (other modules this one needs)
-  dependencies: ["root"],
+  dependencies: ["core"],
 };
 ```
 
 ### The Litmus Test
 
 **"If I delete this module folder, does the site crash?"**
-- **YES** → It belongs in the **root module**. Be careful.
+- **YES** → It belongs in the **core module**. Be careful.
 - **NO** → It's a **feature module**. It should be removable without breaking anything else.
 
 ### Import Rules Within `modules/`
 
 ```
-root/         → imports @stnd/* packages only (never feature modules)
-feature-a/     → imports root/ and @stnd/* packages
-feature-b/     → imports root/ and @stnd/* packages
+core/          → imports @stnd/* packages only (never feature modules)
+feature-a/     → imports core/ and @stnd/* packages
+feature-b/     → imports core/ and @stnd/* packages
 feature-a/ ✗   → NEVER imports feature-b/ (no cross-module imports)
 ```
 
 All cross-module imports use the `@modules/` alias:
 ```javascript
-import { Note } from '@modules/root/models/Note';
-import Author from '@modules/root/models/Author';
-import Base from '@modules/root/layouts/Base.astro';
-import { getCurrentSlug } from '@modules/root/client/urls';
+import { Note } from '@modules/core/models/Note';
+import { User } from '@modules/core/models/User';
+import Base from '@modules/core/layouts/Base.astro';
 ```
 
 ---
 
-## ⚙️ The Request Lifecycle
+## ⚙️ The Request Lifecycle (Astro Apps)
 
 ```
 HTTP Request hits Cloudflare Edge
@@ -283,8 +381,8 @@ HTTP Request hits Cloudflare Edge
   │   └─ Root.enter(context)
   │       ├─ Resolves env (cloudflare:workers or runtime fallback)
   │       ├─ Extracts DB, Bucket, KV bindings
-  │       ├─ Hydrates Visitor/User from JWT session cookie
-  │       ├─ Resolves Garden context (commons vs personal)
+  │       ├─ Hydrates User/Visitor from session
+  │       ├─ Resolves domain context
   │       └─ Attaches to context.locals.root
   │
   ├─ Astro page / API endpoint renders
@@ -298,26 +396,18 @@ HTTP Request hits Cloudflare Edge
 Each app extends `StandardRoot` from `@stnd/server`:
 
 ```typescript
-// StandardRoot (packages/server) provides: env, db, kv, url, ctx, waitUntil()
-// App Root adds: domain-specific models and services
-
 class Root extends StandardRoot {
-  declare public visitor: Visitor;   // App-specific user model
-  public garden!: Garden;            // App-specific domain context
+  declare public visitor: Visitor;
+  public garden!: Garden;
 
   static async enter(context: APIContext): Promise<Root> {
     const root = await super.enter(context) as Root;
-
-    // Guard: fail loud if bindings are missing
     if (!root.env || !root.db) {
       throw new Error("Runtime environment not available");
     }
-
-    // Wire app-specific services
     root.bucket = root.env.GARDEN_BUCKET;
     root.visitor = await Visitor.fromUrl(root, context);
     root.garden = await Garden.resolve(root);
-
     return root;
   }
 }
@@ -326,7 +416,6 @@ class Root extends StandardRoot {
 ### StandardModel (Caching)
 
 ```typescript
-// Any domain model can extend StandardModel for automatic KV caching
 class Note extends StandardModel<NoteData, Root> {
   static async load(root: Root, slug: string) {
     return this.withCache(root, `note:${slug}`, async () => {
@@ -343,48 +432,47 @@ class Note extends StandardModel<NoteData, Root> {
 
 ### What It Is
 
-Pastebin for prose. The fastest way from thought to beautiful URL.
+Pastebin for prose. The app that started everything — born from doing a personal digital garden in Obsidian and finding that no tool on the market respects the author. Every platform fills the brain with dopamine. Standard Garden just shows a note.
 
-- Anonymous users paste text → get a `/a/nano_id` URL (expires in 7 days)
-- Free accounts → 10 permanent notes at `/@username/slug`
-- Paid accounts ($4/month) → unlimited notes, private notes, custom domain
+- Anonymous paste → `/a/nano_id` (7-day expiry)
+- Free account → 10 permanent notes at `/@username/slug`
+- Paid ($4/month) → Unlimited, private notes, custom domain
 
-### Domain Models (`@folio/base/models/`)
+### Domain Models (`modules/core/models/`)
 
 | Model | Purpose |
 |:------|:--------|
 | `Root` | Request context — extends StandardRoot, owns Visitor + Garden |
 | `Visitor` | The person making the request (authenticated or anonymous) |
 | `Garden` | Content space — commons (standard.garden) or personal (subdomain/custom domain) |
-| `Author` | The owner of content — identity, settings, custom CSS, custom domain |
-| `Note` | A piece of content — extends StandardModel for caching |
-| `ThemeResolver` | Resolves which Temperament to apply based on frontmatter + author defaults |
+| `Author` | Content owner — identity, settings, custom CSS, custom domain |
+| `Note` | A piece of content — extends StandardModel for KV caching |
+| `ThemeResolver` | Resolves which Temperament to apply (frontmatter + author defaults) |
 | `Mycelium` | Discovery network — backlinks, semantic search, related notes |
 
-### Key Folios
+### Modules
 
-| Folio | What it does |
+| Module | What it does |
 |:------|:-------------|
-| `base` 🦴 | **Foundation** — domain models (Root, Visitor, Author, Note, Garden), layouts (Base, Forest, Header, Footer), client boot, stones (shared UI). Middleware at order -100. |
-| `pages` | Static pages and dynamic note rendering |
+| `core` 🦴 | Foundation — models, layouts (Base, Header, Footer), client boot, routes (home, /@user, /pricing, /daily, /random, /mycelium, 404, catch-all slug) |
 | `api` | REST API endpoints |
 | `writer` | Note editor (CodeMirror-based) |
+| `writer-toolbar` | Writer toolbar extensions |
 | `launcher` | Command palette actions and views |
-| `design` | Garden-specific CSS overrides |
-| `graft` | Obsidian module sync / import |
 | `cdn` | Image and asset delivery |
 | `upload-system` | File upload handling |
 | `user-feed` | RSS and feed generation |
-| `press-math/mermaid/p5` | Content extension folios |
+| `raw` | Minimal "raw" note rendering |
+| `static` | Static page routes |
+| `continuity` | Session and user continuity |
+| `export` | Note export formats |
+| `_domain-extended` | Extended domain features (prefixed `_` = disabled/WIP) |
+| `_graft` | Obsidian sync/import (WIP) |
+| `_graft-cite` | Citation grafting (WIP) |
+| `_manual` | Manual/documentation (WIP) |
+| `_moderator` | Moderation tools (WIP) |
 
-### Middleware Flow
-
-The base registers middleware at order -100 (runs first):
-
-1. **Asset check** — Static files (.css, .js, .png, etc.) skip Root initialization
-2. **Root.enter()** — Creates the full request context (env → db → Visitor → Garden)
-3. **Attach** — `context.locals.root` available to all downstream code
-4. **Fail loud** — If Root fails, returns 503 immediately
+> **Convention**: Modules prefixed with `_` are disabled or work-in-progress. They exist in the codebase but are not loaded by the module system.
 
 ---
 
@@ -392,39 +480,90 @@ The base registers middleware at order -100 (runs first):
 
 ### What It Is
 
-A website for Francis and his wife's homeschooling enterprise. Orthopédagogie + parent empowerment.
+The actual business website. Orthopédagogie + parent empowerment + homeschooling resources.
 
-### Domain Models (`@folio/base/models/`)
+Features:
+- Chroniques (blog articles about learning and parenting)
+- Services pages (consulting offerings)
+- Formations (e-learning courses)
+- Boutique (purchasable resources and exercises)
+- Video hosting (Vidstack-based)
+- Testimonials
+- Better Auth authentication
+
+### Domain Models (`modules/core/models/`)
 
 | Model | Purpose |
 |:------|:--------|
-| `Root` | Request context (env, db, user) — does NOT extend StandardRoot yet (migration planned) |
-| `User` | Authenticated user with access_rights for formations, magic link auth |
+| `Root` | Request context (env, db, user) |
+| `User` | Authenticated user with access_rights for formations and admin |
 
-### Key Folios
+### Modules
 
-| Folio | What it does |
+| Module | What it does |
 |:------|:-------------|
-| `base` 🦴 | **Foundation** — Middleware, Root, User, layouts (Header/Footer/Base), components (Card, CTA), styles, home route |
-| `chronique` | Blog-style articles |
-| `services` | Service pages |
-| `formation` | E-learning courses (early stage) |
-| `langagier` | Language-specific formation |
+| `core` 🦴 | Foundation — Root, User, layouts (Base), middleware, styles, home route, contact, search index, 404, admin views (launcher hook) |
+| `chronique` | Blog articles and archive |
+| `services` | Service/consulting pages |
+| `formation` | E-learning courses |
+| `boutique` | Course and resource shop |
 | `faqs` | FAQ sections |
 | `testimonials` | Client testimonials |
-| `stripe` | Payment integration |
-| `launcher` | Command palette |
-| `video_player` | Video player component |
+| `video_player` | Video streaming (Vidstack) |
+| `marauder` | SEO and indexing tools |
+| `marketing` | Marketing pages and funnels |
+| `apps` | Mini-apps / interactive resources that will become products parents can buy (exercises for kids). Experimental but the concept is validated. |
 | `ambiant` | Ambient/mood features |
+| `style-original` | Original style overrides |
+| `_conte` | Story/tale feature (WIP) |
+| `_langagier` | Language-specific formation (WIP) |
+| `_ressources` | Resource library (WIP) |
 
 ### Auth Flow
 
-ADE uses magic links (email-based):
-1. User enters email → OTP code + magic link sent via Resend
-2. Magic link → one-click login (JWT session cookie)
-3. OTP code → manual entry fallback
-4. Session stored in `ade_session` cookie (30-day expiry)
-5. `User.fromRequest()` resolves user from session on every request
+ADE uses `@stnd/account` (Better Auth wrapper):
+
+1. User initiates login → Better Auth session created
+2. Session stored in auth cookie
+3. `User.fromRequest()` resolves user from session on every request
+4. Roles and permissions control access to formations and admin tools
+
+### Icon System
+
+ADE uses **MingCute** as its icon library (3,324 icons, all `-line` variants). Every icon token is mapped in `modules/core/index.module.js`:
+
+```javascript
+config: {
+  icon: {
+    library: "mingcute",
+    tokens: {
+      search: "mingcute:search-line",
+      close: "mingcute:close-medium-line",
+      menu: "mingcute:menu-line",
+      // ~77 tokens mapped
+    }
+  }
+}
+```
+
+---
+
+## 📂 stnd.build (`apps/stnd.build/`) — Detail
+
+### What It Is
+
+The homepage for the Standard Framework. Three purposes:
+
+1. **Landing page** — Presenting the framework for eventual open-source release
+2. **Playground** — Testing components and features of the framework
+3. **Error documentation** — When the framework throws a fatal error, the log includes a link to a page here explaining the What, Why, and How
+
+### Modules
+
+| Module | What it does |
+|:------|:-------------|
+| `core` | Foundation — framework showcase routes and layouts |
+| `content` | Documentation content and error explanation pages |
 
 ---
 
@@ -452,7 +591,7 @@ We use physical metaphors, not abstract programmer terms:
 
 ### The Six Temperaments
 
-1. **International** — Swiss minimalism (Helvetica/Inter)
+1. **International** — Swiss minimalism (Inter)
 2. **Technical** — Graph paper, monospace, safety orange (IBM Plex Mono)
 3. **Humanist** — Warm serifs, cream paper (Garamond/Jenson)
 4. **Editorial** — Newspaper authority, drop caps (Source Serif)
@@ -478,6 +617,19 @@ One seed color generates the entire harmonious palette:
 
 Pastel stays pastel. Neon stays neon. Military stays military.
 
+### Icon System
+
+Two curated icon libraries, unified API:
+
+| Library | Icons | Default for | Notes |
+|:--------|:------|:------------|:------|
+| **ph** (Phosphor) | 1,512 | Standard Garden | Local files + `@iconify-json` fallback + API fallback |
+| **mingcute** | 3,324 | L'art d'enseigner | Local files only (no npm package). All `-line` variants, kebab-case, `currentColor`. |
+
+**Resolution order**: Local SVG → Iconify JSON package → Iconify API
+
+Each app declares its library + token map in `modules/core/index.module.js`.
+
 ---
 
 ## 🔧 Common Patterns
@@ -485,11 +637,8 @@ Pastel stays pastel. Neon stays neon. Military stays military.
 ### API Response Format
 
 ```javascript
-// Success
-{ success: true, data: {...}, message: "Optional" }
-
-// Error
-{ success: false, error: "User-friendly message", details: "Technical details" }
+{ success: true, data: {...}, message: "Optional" }    // Success
+{ success: false, error: "User-friendly message" }     // Error
 ```
 
 ### Database Queries (Always Prepared)
@@ -508,8 +657,7 @@ import Log from "@stnd/log";
 const log = Log({ scope: "FeatureName" });
 
 log.info("Operation started", { userId, noteId });
-log.warn("Something unexpected", { context });
-log.error("Failed to process", { error, stack: error.stack });
+log.error("Failed", { error, stack: error.stack });
 ```
 
 ### Error Handling in API Endpoints
@@ -519,21 +667,11 @@ import { withErrorHandling, Errors } from "@stnd/server/errors";
 
 export const POST = withErrorHandling(async ({ request, locals }) => {
   const root = locals.root;
-  if (!root.visitor || !root.visitor.raw.isAuthenticated) {
+  if (!root.visitor?.raw?.isAuthenticated) {
     throw Errors.authRequired();
   }
-  // ... your logic
   return new Response(JSON.stringify({ success: true, data }));
 });
-```
-
-### Auth Utilities
-
-```javascript
-import { signJWT, verifyJWT, getSession, createSession } from "@stnd/server/auth";
-
-const token = await signJWT({ id: user.id, email: user.email }, secret);
-const session = await getSession(request, secret, "my-session");
 ```
 
 ### Svelte 5 (Runes Only)
@@ -560,19 +698,22 @@ No old Svelte 3/4 patterns. No `$:` reactive statements. Runes only.
 ```bash
 # Standard Garden
 cd apps/stnd.gd
-pnpm dev          # Dev server on port 8089
-pnpm build        # Production build
-pnpm db:reset:local  # Reset local D1 database
+pnpm dev              # Dev server on port 8089
+pnpm build            # Production build
+pnpm db:reset:local   # Reset local D1 database
 
 # L'art d'enseigner
 cd apps/ade
-pnpm dev          # Dev server on port 8083
-pnpm build        # Production build
+pnpm dev              # Dev server on port 8083
+pnpm build            # Production build
 
-# Run tests (stnd.gd)
-cd apps/stnd.gd
-pnpm test:unit    # Vitest
-pnpm test:e2e     # Playwright
+# stnd.build
+cd apps/stnd.build
+pnpm dev              # Framework homepage dev
+
+# Tests (stnd.gd)
+pnpm test:unit        # Vitest
+pnpm test:e2e         # Playwright
 ```
 
 ### Environment Variables
@@ -590,11 +731,11 @@ PUBLIC_API_URL=/api
 Access via `locals.runtime.env` or `import("cloudflare:workers")`:
 
 ```javascript
-const db = env.DB;              // D1 database
+const db = env.DB;                 // D1 database
 const bucket = env.GARDEN_BUCKET;  // R2 storage
 const kv = env.GARDEN_KV;         // KV store
-const ai = env.AI;                 // Cloudflare AI
-const vectorize = env.VECTORIZE;   // Vectorize index
+const ai = env.AI;                // Cloudflare AI
+const vectorize = env.VECTORIZE;  // Vectorize index
 ```
 
 ---
@@ -625,7 +766,7 @@ This is collaborative. "We implemented..." not "I implemented..."
 ```
 feat: add drag-and-drop image upload
 fix: resolve auth token expiration bug
-refactor: move middleware from src/ to folio system
+refactor: move middleware from src/ to module system
 docs: update AGENTS.md with current architecture
 ```
 
@@ -639,7 +780,7 @@ When facing a choice, ask:
 2. **Does it waste time?** → Reject it
 3. **Does it waste resources?** → Reject it
 4. **Is it a tool or a trap?** → Tools let users leave. Traps keep them.
-5. **Does it belong in the framework or the app?** → If two apps need it, it's framework. If one app needs it, it's a folio.
+5. **Does it belong in the framework or the app?** → If two apps need it, it's framework. If one app needs it, it's a module.
 
 When in doubt, choose simplicity. A well-made tool doesn't need to justify itself.
 
@@ -648,68 +789,72 @@ When in doubt, choose simplicity. A well-made tool doesn't need to justify itsel
 ## 🔗 Essential Files
 
 ### Utopie Monorepo Root
-- `AGENTS.md` — **You are here. The single source of truth for AI agents.**
+
+- `AGENTS.md` — **You are here.**
 - `ATLAS.md` — The poetic framework (how the system *feels*)
 - `README.md` — Public-facing project overview
 - `packages/README.md` — Full Standard Framework documentation
-- `.dependency-cruiser.cjs` — Enforces module boundary rules
+- `.dependency-cruiser.cjs` — Module boundary enforcement
 - `pnpm-workspace.yaml` — Workspace configuration
 
 ### Standard Garden (`apps/stnd.gd/`)
+
 - `astro.config.mjs` — Framework + module configuration
-- `wrangler.toml` — Cloudflare bindings (D1, R2, Vectorize)
-- `modules/root/index.module.js` — Root manifest (the foundation)
-- `modules/root/models/Root.ts` — The domain root (extends StandardRoot)
-- `modules/root/models/Visitor.ts` — User/session model
-- `modules/root/models/middleware.ts` — Request lifecycle (asset skip + Root init)
-- `modules/root/models/Note.ts` — Content model (extends StandardModel)
-- `modules/root/models/Garden.ts` — Content space (commons vs personal)
-- `modules/root/models/Author.ts` — Content owner (identity, settings, custom CSS)
-- `modules/root/layouts/Base.astro` — Root HTML layout
-- `modules/root/client/boot.js` — Client-side initialization
+- `wrangler.toml` — Cloudflare bindings
+- `modules/core/index.module.js` — Core manifest
+- `modules/core/models/Root.ts` — Domain root (extends StandardRoot)
+- `modules/core/models/Visitor.ts` — User/session model
+- `modules/core/models/middleware.ts` — Request lifecycle
+- `modules/core/models/Note.ts` — Content model
+- `modules/core/models/Garden.ts` — Content space
+- `modules/core/models/Author.ts` — Content owner
 
 ### L'art d'enseigner (`apps/ade/`)
+
 - `astro.config.js` — Framework + module configuration
-- `wrangler.toml` — Cloudflare bindings (D1, KV)
-- `modules/root/index.module.js` — Root manifest (the foundation)
-- `modules/root/models/Root.ts` — Domain root (does NOT extend StandardRoot yet)
-- `modules/root/models/User.ts` — User model (magic link auth)
-- `modules/root/middleware.ts` — Request lifecycle
+- `wrangler.toml` — Cloudflare bindings
+- `modules/core/index.module.js` — Core manifest (includes icon token map)
+- `modules/core/models/Root.ts` — Domain root
+- `modules/core/models/User.ts` — User model (Better Auth)
 
 ### Standard Framework (`packages/`)
-- `packages/core/standard.js` — The orchestrator integration
-- `packages/server/src/StandardRoot.ts` — Base request context class
-- `packages/server/src/StandardModel.ts` — Abstract model with KV caching
-- `packages/server/src/auth.ts` — JWT + session management
-- `packages/server/src/errors.ts` — Error handling framework
-- `packages/core/src/loader.js` — Module discovery and loading
-- `packages/core/src/virtual.js` — Virtual module generators
+
+- `packages/core/` — The orchestrator integration
+- `packages/server/src/StandardRoot.ts` — Base request context
+- `packages/server/src/StandardModel.ts` — Abstract model with caching
+- `packages/account/` — Better Auth wrapper
 - `packages/styles/` — CSS framework source
+- `packages/press/` — Content engine
+- `packages/icon/` — Icon system
 
 ---
 
-## 🧭 Quick Reference: Where Things Live (Cheat Sheet)
+## 🧭 Quick Reference: Where Things Live
 
 ```
 Want to...                          → Look in...
 ──────────────────────────────────────────────────────────────
-Change how a request is bootstrapped → modules/root/models/Root.ts
-Change auth / session logic         → modules/root/models/Visitor.ts
-Add a new domain model              → modules/root/models/
-Change the base HTML layout         → modules/root/layouts/Base.astro
+Change how a request is bootstrapped → modules/core/models/Root.ts
+Change auth / session logic         → modules/core/models/User.ts (ADE)
+                                    → modules/core/models/Visitor.ts (Garden)
+Add a new domain model              → modules/core/models/
+Change the base HTML layout         → modules/core/layouts/Base.astro
 Add a new page route                → modules/<feature>/routes/
-Add a launcher command              → modules/launcher/actions/
-Add a writer toolbar extension      → modules/writer-toolbar/
+Add a launcher command              → modules/launcher/
 Change CSS framework tokens         → packages/styles/
 Change markdown rendering           → packages/press/
-Change how modules are discovered   → packages/core/src/loader.js
-Change Vite aliases / virtual mods   → packages/core/standard.js
+Change how modules are discovered   → packages/core/
+Change icon library mapping         → modules/core/index.module.js (config.icon.tokens)
+Add a new built-in module           → packages/modules/
+Add a new font                      → packages/fonts/
+Test a framework component          → apps/stnd.build/ (playground pages)
+Document a framework error          → apps/stnd.build/ (error pages)
 Run boundary checks                 → npx depcruise --config ../../.dependency-cruiser.cjs modules/
 ```
 
 ---
 
-**Last Updated**: 2025-02-08
+**Last Updated**: 2026-03-02
 **Maintained With**: Care, craft, and a healthy respect for typography
 
 *"A well-made tool doesn't apologize for its purpose. It simply serves it with quiet dignity."*

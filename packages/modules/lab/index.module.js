@@ -10,7 +10,6 @@ export default {
   id: "stnd-lab",
   name: "Stnd :: Lab",
   description: "Loads the StandardLab bundle for inspector/debug tools.",
-  environment: ["dev", "preview"],
 
   scripts: ["@stnd/lab"],
 
