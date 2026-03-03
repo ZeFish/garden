@@ -25,6 +25,7 @@ import Prism from "prismjs";
 import { parse as parseYAML } from "yaml";
 import { parseHTML } from "linkedom";
 import Log from "@stnd/log";
+import { getAppConfig, cfImage, cfImageSrcset } from "@stnd/utils";
 
 // Re-export lightweight helpers for convenience.
 // For bundle-conscious consumers, import from "@stnd/press/helpers" directly.
@@ -443,6 +444,47 @@ export class Press {
   // ─── Utilities ───────────────────────────────────────────────
 
   /**
+   * Transform all <img /> src attributes in the rendered HTML using a callback.
+   * @param {(src: string) => string} fn - Receives the original src, returns the new src.
+   * @returns {Press} this (chainable)
+   */
+  transformImages(fn) {
+    if (!this.isProcessed) return this;
+
+    const { document } = parseHTML(this._html);
+    for (const img of document.querySelectorAll("img")) {
+      const src = img.getAttribute("src");
+      if (src) img.setAttribute("src", fn(src));
+    }
+    this._html = document.toString();
+    return this;
+  }
+
+  /**
+   * Enhance all <img /> elements — callback returns { src?, srcset?, sizes? }.
+   * Use this when you need to set multiple attributes (e.g. for responsive images).
+   * For simple src-only rewrites, use transformImages().
+   * @param {(src: string) => { src?: string, srcset?: string, sizes?: string }} fn
+   * @returns {Press} this (chainable)
+   */
+  enhanceImages(fn) {
+    if (!this.isProcessed) return this;
+
+    const { document } = parseHTML(this._html);
+    for (const img of document.querySelectorAll("img")) {
+      const src = img.getAttribute("src");
+      if (!src) continue;
+      const result = fn(src);
+      if (!result) continue;
+      if (result.src) img.setAttribute("src", result.src);
+      if (result.srcset) img.setAttribute("srcset", result.srcset);
+      if (result.sizes) img.setAttribute("sizes", result.sizes);
+    }
+    this._html = document.toString();
+    return this;
+  }
+
+  /**
    * Extract all <img /> tags from the rendered HTML.
    * Modifies the internal HTML by removing the images (and empty parent <p> tags).
    * @returns {Array<{src: string, alt: string}>} Array of extracted images.
@@ -490,7 +532,7 @@ export class Press {
 
     ensureTypography();
 
-    const locale = this.options.locale || "en";
+    const locale = this.options.locale || getAppConfig("press")?.locale || "en";
     const plugins = this.options.plugins || [];
 
     // Extract body (without frontmatter)
@@ -598,6 +640,17 @@ export class Press {
       locale,
     });
     Object.assign(this._frontmatter, enriched);
+
+    // ── Global image transform (from app config) ─────────────
+    const pressAppConfig = getAppConfig("press");
+    if (pressAppConfig?.cfImage && process.env.NODE_ENV === "production") {
+      const opts = pressAppConfig.cfImage;
+      this.enhanceImages((src) => ({
+        src: cfImage(src, opts),
+        srcset: cfImageSrcset(src, opts),
+        sizes: "100vw",
+      }));
+    }
 
     return this;
   }

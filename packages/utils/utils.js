@@ -605,6 +605,113 @@ function _mergeWithConflictCheck(target, source, moduleId, scalarOwners, pathPre
 }
 
 /**
+ * Generate a Cloudflare Image Transformation URL.
+ *
+ * Requires "Image Transformations" enabled in the Cloudflare dashboard.
+ * Free tier: 5,000 unique transformations / month (cached — repeat requests
+ * for the same src+options don't count against the limit).
+ *
+ * Pass `enabled: false` to return the original src (useful in dev where
+ * Cloudflare isn't running and /cdn-cgi/image/ would 404).
+ *
+ * @example
+ * // In an Astro component:
+ * import { cfImage } from "@stnd/utils";
+ * const src = cfImage(rawSrc, { width: 800 }, !import.meta.env.DEV);
+ *
+ * @param {string} src     - Original image path or absolute URL
+ * @param {Object} opts    - Cloudflare transformation options
+ * @param {boolean} [enabled=true] - Set false to bypass (dev mode)
+ */
+export function cfImage(src, opts = {}, enabled = true) {
+  if (!src || !enabled) return src;
+  // SVGs don't benefit from transformation
+  if (src.endsWith(".svg")) return src;
+  // Already transformed — prevent double-wrapping (e.g. extractImages() after parse())
+  if (src.startsWith("/cdn-cgi/image/")) return src;
+  // External URLs require Cloudflare "remote source" policy — skip by default
+  if (src.startsWith("http://") || src.startsWith("https://") || src.startsWith("//")) return src;
+
+  const {
+    width,
+    height,
+    quality = 85,
+    format = "auto",
+    fit,
+    ...rest
+  } = opts;
+
+  const params = [];
+  if (format) params.push(`format=${format}`);
+  if (quality != null) params.push(`quality=${quality}`);
+  if (width) params.push(`width=${width}`);
+  if (height) params.push(`height=${height}`);
+  if (fit) params.push(`fit=${fit}`);
+  for (const [k, v] of Object.entries(rest)) {
+    if (v != null) params.push(`${k}=${v}`);
+  }
+
+  if (params.length === 0) return src;
+
+  // Strip leading slash for the path component so the URL is well-formed
+  const path = src.startsWith("/") ? src.slice(1) : src;
+  return `/cdn-cgi/image/${params.join(",")}/${path}`;
+}
+
+/**
+ * Generate a Cloudflare Image Transformations srcset string.
+ *
+ * @param {string} src
+ * @param {Object} opts
+ * @param {number[]} [opts.widths=[640,960,1280,1920]] - Breakpoint widths
+ * @param {number}   [opts.quality=85]
+ * @param {string}   [opts.format="auto"]
+ * @param {number}   [opts.sharpen]
+ * @param {boolean} [enabled=true]
+ * @returns {string} srcset attribute value
+ *
+ * @example
+ *   cfImageSrcset("/img/hero.jpg", { widths: [640, 960, 1280], quality: 80 })
+ *   // "/cdn-cgi/image/format=auto,quality=80,width=640/img/hero.jpg 640w, ..."
+ */
+export function cfImageSrcset(src, opts = {}, enabled = true) {
+  if (!src || !enabled || src.endsWith(".svg")) return "";
+  const { widths = [640, 960, 1280, 1920], ...rest } = opts;
+  return widths
+    .map((w) => `${cfImage(src, { ...rest, width: w })} ${w}w`)
+    .join(", ");
+}
+
+// ─── App Config Store ────────────────────────────────────────────────────────
+
+/**
+ * Simple key/namespace config store for @stnd utilities.
+ *
+ * Populated by @stnd/core after merging module configs (via module.config.*).
+ * Any utility can read from it with getAppConfig(namespace).
+ *
+ * @example Module declaration:
+ *   config: { cfImage: { widths: [640, 960, 1280, 1920], quality: 85 } }
+ *
+ * @example Utility reads:
+ *   import { getAppConfig } from "@stnd/utils";
+ *   const opts = getAppConfig("press")?.cfImage;
+ */
+const _appConfig = {};
+
+export function setAppConfig(namespace, config) {
+  if (config && typeof config === "object" && !Array.isArray(config)) {
+    _appConfig[namespace] = { ...(_appConfig[namespace] ?? {}), ...config };
+  } else {
+    _appConfig[namespace] = config;
+  }
+}
+
+export function getAppConfig(namespace) {
+  return _appConfig[namespace];
+}
+
+/**
  * Filename Utilities
  */
 export {

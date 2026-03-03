@@ -8,4 +8,7 @@ export default {
         "@stnd/fonts/atkinson-hyperlegible-mono",
     ],
     styles: ["./dyslexia.scss"],
+    hooks: {
+        "stnd:launcher:theme:register": "./register.js",
+    },
 };

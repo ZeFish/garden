@@ -8,4 +8,7 @@ export default {
         "@stnd/fonts/quicksand",
     ],
     styles: ["./calm.scss"],
+    hooks: {
+        "stnd:launcher:theme:register": "./register.js",
+    },
 };

@@ -135,6 +135,7 @@
     scale: true,
     spacing: true,
     debug: true,
+    links: true,
   });
 
   // Color scheme detection
@@ -1305,84 +1306,69 @@
               <span>Debug Overlays</span>
               <kbd>⇧⌘D</kbd>
             </label>
-            <label class="lab-toggle" for="lab-eink">
-              <input
-                id="lab-eink"
-                type="checkbox"
-                checked={eink}
-                onchange={onEinkToggle}
-              />
-              <span>E-Ink Mode</span>
-            </label>
-
-            <label class="lab-toggle" for="lab-ink">
-              <input
-                id="lab-ink"
-                type="checkbox"
-                checked={ink}
-                onchange={(e) => onClassToggle("ink", "stnd-class-ink", e)}
-              />
-              <span>.ink</span>
-            </label>
-            <label class="lab-toggle" for="lab-texture">
-              <input
-                id="lab-texture"
-                type="checkbox"
-                checked={texture}
-                onchange={(e) =>
-                  onClassToggle("texture", "stnd-class-texture", e)}
-              />
-              <span>.texture</span>
-            </label>
-            <label class="lab-toggle" for="lab-stnd-1">
-              <input
-                id="lab-stnd-1"
-                type="checkbox"
-                checked={stnd1}
-                onchange={(e) =>
-                  onClassToggle("stnd-1", "stnd-class-stnd-1", e)}
-              />
-              <span>.stnd-1</span>
-            </label>
-            <label class="lab-toggle" for="lab-stnd-2">
-              <input
-                id="lab-stnd-2"
-                type="checkbox"
-                checked={stnd2}
-                onchange={(e) =>
-                  onClassToggle("stnd-2", "stnd-class-stnd-2", e)}
-              />
-              <span>.stnd-2</span>
-            </label>
-            <label class="lab-toggle" for="lab-stnd-3">
-              <input
-                id="lab-stnd-3"
-                type="checkbox"
-                checked={stnd3}
-                onchange={(e) =>
-                  onClassToggle("stnd-3", "stnd-class-stnd-3", e)}
-              />
-              <span>.stnd-3</span>
-            </label>
-
             <div class="lab-field mt-half">
               <button
                 class="lab-btn lab-btn-secondary w-full"
                 onclick={() => {
-                  (async () => {
-                    const result = await confirm({
-                      title: "Test Alert",
-                      description:
-                        "This is a test of the Standard UI Alert Dialog system.",
-                      confirmLabel: "Confirm",
-                      intent: "neutral",
-                    });
-                    window.toast?.(result ? "Confirmed" : "Cancelled", "info");
-                  })();
+                  document.cookie = "std_prefs=; Max-Age=0; path=/";
+                  sessionStorage.removeItem("stnd-theme");
+                  sessionStorage.removeItem("stnd-scheme");
+                  sessionStorage.removeItem("stnd-overrides");
+                  theme = "";
+                  userScheme = "auto";
+                  modified = new Set();
+                  document.documentElement.removeAttribute("data-theme");
+                  document.documentElement.removeAttribute("data-lab-scheme");
+                  document.documentElement.removeAttribute("style");
+                  requestAnimationFrame(syncFromDOM);
+                  window.toast?.("Preferences cleared", "info");
                 }}
               >
-                Test Alert Dialog
+                Clear Preferences
               </button>
+            </div>
+          </div>
+        {/if}
+      </section>
+
+      <!-- ─── LINKS ─── -->
+      <section class="lab-section">
+        <button class="lab-section-head" onclick={() => toggleSection("links")}>
+          <span class="lab-section-arrow" class:open={sectionsOpen.links}
+            >▶</span
+          >
+          <span class="lab-section-title">Links</span>
+        </button>
+        {#if sectionsOpen.links}
+          <div
+            class="lab-section-body"
+            transition:slide={{ duration: 250, easing: circInOut }}
+          >
+            <div class="lab-links">
+              <a
+                href="https://stnd.build/playground"
+                target="_blank"
+                rel="noopener"
+                class="lab-link"
+              >
+                ↗ Playground
+              </a>
+              <a
+                href="https://stnd.build"
+                target="_blank"
+                rel="noopener"
+                class="lab-link"
+              >
+                ↗ Manual
+              </a>
+              <a
+                href="https://stnd.build/icons"
+                target="_blank"
+                rel="noopener"
+                class="lab-link"
+              >
+                ↗ Icons
+              </a>
             </div>
           </div>
         {/if}
@@ -1718,6 +1704,25 @@
     align-items: center;
     gap: var(--space-half);
     width: 100%;
+  }
+
+  /* ═══════════ LINKS ═══════════ */
+  .lab-links {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-d4);
+  }
+
+  .lab-link {
+    font-size: var(--size-2xs) !important;
+    color: var(--color-accent);
+    text-decoration: none;
+    padding: var(--space-d4) 0;
+    transition: opacity var(--transition-fast);
+
+    &:hover {
+      opacity: 0.7;
+    }
   }
 
   /* ═══════════ FOOTER ═══════════ */

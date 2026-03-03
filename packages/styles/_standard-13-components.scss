@@ -66,6 +66,7 @@ a.btn {
   cursor: pointer;
   gap: var(--space-d3);
   text-align: center;
+  min-height: 1em;
 
   /* shadcn-style raised effect */
   box-shadow: var(--shadow-raised);
@@ -81,6 +82,7 @@ a.btn {
   &:hover {
     background-color: var(--color-surface-highest);
     /* Lift shadow slightly on hover */
+    color: var(--color-foreground);
     box-shadow: var(--shadow-raised), var(--shadow-lg);
   }
 
@@ -121,14 +123,15 @@ a.btn.secondary {
   color: var(--color-on-accent);
 
   &:hover {
-    color: var(--color-foreground);
-    background-color: var(--color-accent);
+    color: var(--color-accent);
+    background-color: var(--color-background);
+    box-shadow: var(--shadow-raised), var(--shadow-glow);
   }
 
   &:active {
     background-color: var(--color-surface);
     /* Flatten shadow on press */
-    box-shadow: var(--shadow-inset), var(--shadow-ring);
+    box-shadow: var(--shadow-inset), var(--shadow-ring), var(--shadow-glow);
   }
 }
 
@@ -209,8 +212,9 @@ a.btn.icon {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: var(--trim) var(--leading);
+  padding: var(--leading);
   margin: 0;
+  aspect-ratio: 1/1;
 }
 
 button.disabled,

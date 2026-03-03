@@ -26,6 +26,7 @@
   },
   "dependencies": {
     "@stnd/icon": "workspace:*",
-    "@stnd/store": "workspace:*"
+    "@stnd/store": "workspace:*",
+    "@stnd/utils": "workspace:*"
   }
 }

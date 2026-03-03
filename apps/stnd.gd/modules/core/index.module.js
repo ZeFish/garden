@@ -55,6 +55,14 @@ export default {
     { path: "/[...slug]", entrypoint: "routes/[...slug].astro" },
   ],
   config: {
+    press: {
+      cfImage: {
+        widths: [640, 960, 1280, 1920],
+        quality: 85,
+        format: "auto",
+        sharpen: 0.5,
+      },
+    },
     title: "Standard :: Garden",
     description: "Prose for thoughts.",
     account: {

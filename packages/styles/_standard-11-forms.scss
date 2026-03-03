@@ -45,22 +45,22 @@ textarea {
   width: 100%;
   font-family: var(--font-interface), system-ui, sans-serif;
   @extend %padding-text;
-
+  font-size: 1em;
   border-radius: var(--radius-sm);
   color: var(--color-foreground);
-  background-color: var(--color-surface-lower);
+  background-color: var(--color-surface);
   /* shadcn-style raised effect */
   border: none;
-  box-shadow: var(--shadow-inset), var(--shadow-ring);
+  box-shadow: var(--shadow-raised);
   outline: var(--stroke-width) solid transparent;
   outline-offset: var(--stroke-width);
   transition:
-    color var(--transition),
-    background-color var(--transition),
-    box-shadow var(--transition);
+    color var(--transition-fast),
+    background-color var(--transition-fast),
+    box-shadow var(--transition-fast);
 
   &:hover {
-    background-color: var(--color-surface);
+    background-color: var(--color-surface-high);
   }
 
   text-shadow: none !important;
@@ -76,7 +76,7 @@ select {
 
   border-radius: var(--radius-sm);
   color: var(--color-muted);
-  background-color: transparent;
+  background-color: var(--color-surface);
   border: none;
   box-shadow: var(--shadow-raised);
   outline: none;
@@ -96,7 +96,7 @@ select {
 
   &:hover,
   &:focus {
-    background-color: var(--color-surface);
+    background-color: var(--color-surface-high);
     color: var(--color-foreground);
     border-color: var(--color-subtle);
   }
@@ -117,9 +117,8 @@ input:focus,
 textarea:focus {
   outline: var(--stroke-width) solid
     oklch(from var(--color-accent) l c h / 0.25);
-  outline-offset: 0;
-  background: var(--color-surface);
-  box-shadow: var(--shadow-inset), var(--shadow-ring);
+  outline-offset: calc(var(--stroke-width) * 2);
+  background: var(--color-surface-high);
 }
 
 label {
@@ -163,20 +162,26 @@ input[type="radio"] {
   top: 50%;
   border: none;
   border-radius: var(--radius);
-  background-color: var(--color-surface-low);
+  background-color: var(--color-surface);
   cursor: pointer;
   position: relative;
   margin-inline-end: var(--space-d2);
 
   /* Subtle inset with border */
-  box-shadow: var(--shadow-inset);
+  box-shadow: var(--shadow-raised);
   outline: 0;
   transition: all var(--transition-fast);
 
   &:hover {
     /* Add subtle glow on hover */
-    background-color: var(--color-surface);
-    box-shadow: var(--shadow-inset), var(--shadow-ring), var(--shadow-glow);
+    background-color: var(--color-surface-high);
+    box-shadow: var(--shadow-raised);
+  }
+
+  &:active {
+    /* Add subtle glow on hover */
+    background-color: var(--color-surface-low);
+    box-shadow: var(--shadow-inset);
   }
 
   &:focus-visible {
@@ -188,23 +193,23 @@ input[type="radio"] {
   &:checked {
     background-color: var(--color-accent);
     /* Raised effect when checked, with accent border for clarity */
-    box-shadow: var(--shadow-raised), var(--shadow-lift);
+    box-shadow: var(--shadow-raised);
   }
 
   &:checked:hover {
-    box-shadow: var(--shadow-raised), var(--shadow-lift), var(--shadow-glow);
+    box-shadow: var(--shadow-raised);
   }
 
   /* Checkmark using pseudo-element */
   &:checked::after {
     content: "";
     position: absolute;
-    left: 40%;
-    top: 25%;
+    left: 38%;
+    top: 23%;
     width: 25%;
-    height: 40%;
+    height: 45%;
     border: var(--stroke-width) solid var(--color-on-accent);
-    border-width: 0 2px 2px 0;
+    border-width: 0 var(--stroke-width-lg) var(--stroke-width-lg) 0;
     transform: rotate(45deg);
   }
 }
@@ -213,52 +218,27 @@ input[type="radio"] {
   border-radius: 50%;
 }
 
-/* Hover state */
-
 input[type="checkbox"][role="switch"] {
-  top: 0;
-  /* --- 1. DEFINE DIMENSIONS --- */
   --switch-height: calc(var(--space) - var(--space-d3));
   --switch-width: calc(var(--switch-height) * 1.8);
-  /* Try changing 1.5 to 3, it works! */
   --switch-padding: 2px;
 
-  /* Thumb is height minus top/bottom padding */
-  --switch-thumb-size: calc(var(--switch-height) - (var(--switch-padding) * 2));
-
-  /*
-     CALCULATE TRAVEL DISTANCE AUTOMATICALLY:
-     Total Width - Thumb Width - (Left Padding + Right Padding)
-  */
-  --switch-travel: calc(var(--switch-width) - (var(--switch-thumb-size) * 2));
-
-  /* --- 2. CONTAINER SETUP --- */
   appearance: none;
-  display: inline-flex;
-  align-items: center;
-  /* Center vertical */
-  justify-content: flex-start;
-  /* Force thumb to start at left */
-
-  box-sizing: border-box;
-  /* Crucial: Includes padding in width calculation */
-  padding: var(--switch-padding);
-
-  height: var(--switch-height);
+  box-sizing: border-box; /* Reset content-box from base checkbox rule */
+  position: relative;
+  top: 0; /* Reset top: 50% from base checkbox rule */
   width: var(--switch-width);
-
+  height: var(--switch-height);
   border-radius: 9999px;
   border: none;
   cursor: pointer;
-
-  /* Colors */
-  background: var(--color-surface-low);
-  /* Better inset depth */
+  background: var(--color-surface-lowest);
   box-shadow: var(--shadow-inset);
+  transition: background 0.2s;
 
   &:focus-visible {
-    outline: 0px solid var(--color-accent);
-    outline-offset: 0px;
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
   }
 
   &:disabled {
@@ -266,40 +246,32 @@ input[type="checkbox"][role="switch"] {
     opacity: 0.5;
   }
 
-  /* --- 3. THE THUMB --- */
+  /* Thumb */
   &::before {
     content: "";
-    display: block;
-
-    /* Fix the squeeze: Prevent thumb from shrinking or growing */
-    flex-shrink: 0;
-    flex-grow: 0;
-
-    width: var(--switch-thumb-size);
-    height: var(--switch-thumb-size);
-
+    position: absolute;
+    top: var(--switch-padding);
+    left: var(--switch-padding);
+    width: calc(var(--switch-height) - var(--switch-padding) * 2);
+    height: calc(var(--switch-height) - var(--switch-padding) * 2);
     border-radius: 50%;
-    background-color: var(--color-surface);
-    /* Raised button-like effect */
+    background: var(--color-surface-high);
     box-shadow: var(--shadow-raised);
-
-    /* Start at 0 (relative to the padding we set on parent) */
-    transform: translateX(calc(-50% - (var(--switch-padding) * 0.5)));
-
-    /* Ensure pointer events don't interfere */
-    pointer-events: none;
+    transition: transform 0.2s;
   }
 
-  /* --- 4. CHECKED STATE --- */
+  /* Suppress the checkmark ::after from the base checkbox rule */
+  &:checked::after {
+    content: none;
+  }
+
+  /* Travel = width - height. Always correct regardless of thumb size. */
   &:checked {
-    background-color: var(--color-accent);
-    box-shadow: inset var(--shadow);
-    border-color: transparent;
-  }
-
-  &:checked::before {
-    /* Move exactly the calculated empty space distance */
-    transform: translateX(var(--switch-travel));
+    background: var(--color-accent);
+    &::before {
+      background: var(--color-surface-high);
+      transform: translateX(calc(var(--switch-width) - var(--switch-height)));
+    }
   }
 }
 
@@ -315,7 +287,7 @@ input[type="range"] {
   border-radius: 9999px;
   outline: none;
   padding: 0;
-  box-shadow: var(--shadow-inset), var(--shadow-ring);
+  box-shadow: var(--shadow-inset);
 
   padding: 0;
   /* Crucial: allows thumb to touch edges */
@@ -334,20 +306,21 @@ input[type="range"] {
     var(--color-red, var(--color-surface)) var(--slider-value),
     var(--color-red, var(--color-surface)) 100%
   );
-  background: var(--color-surface-low);
+  background: var(--color-surface-lowest);
 }
 
 input[type="range"]::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  height: var(--space-half);
-  width: var(--space-half);
+  height: calc(var(--space-half) + 2px);
+  width: calc(var(--space-half) + 2px);
   border-radius: 50%;
   border: none;
+  transition: var(--transition-fast);
 
-  background: var(--color-surface);
+  background: var(--color-surface-high);
   /* Raised effect for better grip affordance */
-  box-shadow: var(--shadow-raised), var(--shadow-ring);
+  box-shadow: var(--shadow-raised);
 
   /* Vertical alignment logic for Webkit:
      (Thumb Height / 2) - (Track Height / 2) * -1
@@ -357,6 +330,6 @@ input[type="range"]::-webkit-slider-thumb {
 
 input[type="range"]:hover::-webkit-slider-thumb {
   background: var(--color-accent);
-  box-shadow: var(--shadow-raised), var(--shadow-ring), var(--shadow-lg);
+  box-shadow: var(--shadow-raised), var(--shadow-lg);
   cursor: pointer;
 }

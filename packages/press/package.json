@@ -20,6 +20,7 @@
   },
   "dependencies": {
     "@stnd/log": "workspace:*",
+    "@stnd/utils": "workspace:*",
     "dompurify": "^3.3.1",
     "linkedom": "^0.18.12",
     "markdown-it": "^14.1.0",

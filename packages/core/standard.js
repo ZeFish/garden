@@ -9,7 +9,7 @@ import * as path from "path";
 import * as fs from "fs";
 import { createRequire } from "module";
 import Log from "@stnd/log";
-import { deepMerge, mergeModuleConfigs } from "@stnd/utils";
+import { deepMerge, mergeModuleConfigs, setAppConfig } from "@stnd/utils";
 import { loadModules } from "./src/loader.js";
 import {
   generateConfigModule,
@@ -194,6 +194,16 @@ export default function standard(options = {}) {
           log.debug(
             `Config: merged contributions from ${modules.config.length} module(s)`,
           );
+        }
+
+        // Feed utility namespaces from the merged config into the global app config store.
+        // Any key in finalConfig that is a plain object (and not a reserved system key)
+        // can be read by utilities via getAppConfig(namespace).
+        const RESERVED_KEYS = new Set(["moduleLoad", "moduleExclude", "title", "language", "logLevel", "moduleFolder", "nav", "account", "icon"]);
+        for (const [key, value] of Object.entries(finalConfig)) {
+          if (!RESERVED_KEYS.has(key) && value && typeof value === "object" && !Array.isArray(value)) {
+            setAppConfig(key, value);
+          }
         }
 
         // Merge module icon token contributions.
