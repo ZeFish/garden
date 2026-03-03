@@ -1,0 +1,359 @@
+---
+import Base from "@stnd/layout/Base.astro";
+
+// Manuel des Normes Graphiques - Définitions des Tokens
+const colors = [
+  { name: "Fond (Background)", token: "var(--color-background)" },
+  { name: "Premier plan (Foreground)", token: "var(--color-foreground)" },
+  { name: "Accentuation", token: "var(--color-accent)" },
+  { name: "Rouge", token: "var(--color-red)" },
+  { name: "Orange", token: "var(--color-orange)" },
+  { name: "Jaune", token: "var(--color-yellow)" },
+  { name: "Vert", token: "var(--color-green)" },
+  { name: "Cyan", token: "var(--color-cyan)" },
+  { name: "Bleu", token: "var(--color-blue)" },
+  { name: "Magenta", token: "var(--color-magenta)" },
+  { name: "Atténué (Muted)", token: "var(--color-muted)" },
+  { name: "Surface", token: "var(--color-surface)" },
+];
+
+const typography = [
+  {
+    name: "Sans empattement (Sans)",
+    token: "var(--font-sans)",
+    fallback: "system-ui, sans-serif",
+  },
+  {
+    name: "Avec empattement (Serif)",
+    token: "var(--font-serif)",
+    fallback: "Georgia, serif",
+  },
+  {
+    name: "Chasse fixe (Monospace)",
+    token: "var(--font-monospace)",
+    fallback: "monospace",
+  },
+];
+
+const scales = [
+  { name: "Le plus petit", token: "--scale-d5" },
+  { name: "Plus petit", token: "--scale-d2" },
+  { name: "Base", token: "--scale" },
+  { name: "Moyen", token: "--scale-2" },
+  { name: "Grand", token: "--scale-4" },
+  { name: "Le plus grand", token: "--scale-8" },
+];
+---
+
+<Base
+  title="Manuel des Normes Graphiques"
+  description="Lignes directrices de la marque & Tokens du système de design"
+>
+  <header class="manual-header">
+    <h1>Manuel des Normes Graphiques</h1>
+    <p>Lignes directrices de la marque & Tokens du système de design</p>
+  </header>
+
+  <section class="manual-section">
+    <h2>1.0 Palette de Couleurs</h2>
+    <div class="color-grid">
+      {
+        colors.map((color) => (
+          <div class="color-swatch-container">
+            <div
+              class="color-swatch"
+              style={`background-color: ${color.token}; border: 1px solid var(--color-border);`}
+            />
+            <div class="color-info">
+              <strong>{color.name}</strong>
+              <code>{color.token.replace("var(", "").replace(")", "")}</code>
+              <code class="hex-value" data-token={color.token}></code>
+            </div>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="manual-section">
+    <h2>2.0 Typographie</h2>
+    <div class="typography-list">
+      {
+        typography.map((font) => (
+          <div class="typography-item">
+            <div
+              class="typography-sample"
+              style={`font-family: ${font.token}, ${font.fallback};`}
+            >
+              Aa
+            </div>
+            <div class="typography-info">
+              <div class="typography-meta">
+                <strong>{font.name}</strong>
+                <code>{font.token.replace("var(", "").replace(")", "")}</code>
+              </div>
+              <div
+                class="typography-preview"
+                style={`font-family: ${font.token}, ${font.fallback};`}
+              >
+                Une application bien construite tient ensemble non pas par
+                magie, mais parce que chaque module connaît sa place.
+              </div>
+            </div>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="manual-section">
+    <h2>3.0 Échelle & Rythme</h2>
+    <div class="scale-list">
+      {
+        scales.map((scale) => (
+          <div class="scale-item">
+            <div class="scale-label">
+              <code>{scale.token}</code>
+            </div>
+            <div
+              class="scale-preview"
+              style={`font-size: var(${scale.token});`}
+            >
+              Tokens de Design
+            </div>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="manual-section">
+    <h2>4.0 Élévations & Ombres</h2>
+    <div class="shadow-grid">
+      <div class="shadow-box" style="box-shadow: var(--shadow);">
+        <code>--shadow</code>
+      </div>
+      <div class="shadow-box" style="box-shadow: var(--shadow-lg);">
+        <code>--shadow-lg</code>
+      </div>
+      <div class="shadow-box" style="box-shadow: var(--shadow-xl);">
+        <code>--shadow-xl</code>
+      </div>
+    </div>
+  </section>
+
+<script>
+  // Get all hex-value elements
+  const hexElements = document.querySelectorAll('.hex-value');
+  
+  // Calculate computed color for each token
+  hexElements.forEach(el => {
+    const token = el.getAttribute('data-token');
+    if(token) {
+      // Create a temporary element to compute the style
+      const tempDiv = document.createElement('div');
+      tempDiv.style.color = token;
+      document.body.appendChild(tempDiv);
+      
+      const computedColor = window.getComputedStyle(tempDiv).color;
+      document.body.removeChild(tempDiv);
+      
+      // Convert rgb/rgba to hex
+      const match = computedColor.match(/^rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)$/);
+      if (match) {
+        const r = parseInt(match[1], 10).toString(16).padStart(2, '0');
+        const g = parseInt(match[2], 10).toString(16).padStart(2, '0');
+        const b = parseInt(match[3], 10).toString(16).padStart(2, '0');
+        const a = match[4] ? Math.round(parseFloat(match[4]) * 255).toString(16).padStart(2, '0') : '';
+        el.textContent = '#' + r + g + b + a;
+      } else {
+        el.textContent = computedColor;
+      }
+    }
+  });
+</script>
+</Base>
+
+
+<style>
+  .manual-header {
+    border-bottom: 4px solid var(--color-foreground);
+    padding-bottom: var(--space-3);
+    margin-bottom: var(--space-6);
+  }
+
+  .manual-header h1 {
+    font-size: var(--scale-6, 3rem);
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: -0.02em;
+    margin: 0 0 var(--space-d2) 0;
+    line-height: 1.1;
+  }
+
+  .manual-header p {
+    color: var(--color-muted);
+    font-size: var(--scale-2, 1.25rem);
+    margin: 0;
+  }
+
+  .manual-section {
+    margin-bottom: var(--space-8);
+  }
+
+  .manual-section h2 {
+    font-size: var(--scale-3, 1.5rem);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    border-bottom: 1px solid var(--color-border);
+    padding-bottom: var(--space);
+    margin-bottom: var(--space-4);
+    color: var(--color-foreground);
+  }
+
+  /* Colors */
+  .color-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: var(--space-3);
+  }
+
+  .color-swatch-container {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space);
+  }
+
+  .color-swatch {
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: var(--radius, 8px);
+  }
+
+  .color-info {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--space) / 4);
+  }
+
+  .color-info strong {
+    font-weight: 600;
+    font-size: var(--scale);
+  }
+
+  .color-info code {
+    font-size: var(--scale-d2);
+    color: var(--color-muted);
+    font-family: var(--font-monospace, monospace);
+  }
+
+  /* Typography */
+  .typography-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+  }
+
+  .typography-item {
+    display: flex;
+    gap: var(--space-4);
+    align-items: center;
+    border-bottom: 1px dashed var(--color-border);
+    padding-bottom: var(--space-4);
+  }
+
+  .typography-item:last-child {
+    border-bottom: none;
+  }
+
+  .typography-sample {
+    font-size: var(--scale-8, 6rem);
+    line-height: 1;
+    min-width: 120px;
+    text-align: center;
+    font-weight: 400;
+  }
+
+  .typography-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space);
+  }
+
+  .typography-meta {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space);
+  }
+
+  .typography-meta strong {
+    font-weight: 600;
+    font-size: var(--scale-2);
+  }
+
+  .typography-meta code {
+    font-size: var(--scale-d1);
+    color: var(--color-muted);
+  }
+
+  .typography-preview {
+    font-size: var(--scale-3, 1.5rem);
+    line-height: var(--line-height, 1.5);
+  }
+
+  /* Scale */
+  .scale-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .scale-item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space) 0;
+  }
+
+  .scale-label {
+    min-width: 120px;
+  }
+
+  .scale-label code {
+    font-family: var(--font-monospace, monospace);
+    color: var(--color-muted);
+    font-size: var(--scale-d1);
+  }
+
+  .scale-preview {
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Shadows */
+  .shadow-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: var(--space-4);
+  }
+
+  .shadow-box {
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--color-surface);
+    border-radius: var(--radius);
+    border: 1px solid var(--color-border);
+  }
+
+  .shadow-box code {
+    font-size: var(--scale-d1);
+    color: var(--color-muted);
+  }
+</style>
