@@ -198,19 +198,26 @@ const scales = [
             try {
               await navigator.clipboard.writeText(hexColor);
 
-              // Visual feedback
-              const originalText = el.textContent;
-              el.textContent = "Copié !";
-              el.style.color = "var(--color-green)";
-              el.style.fontWeight = "bold";
+              if (window.toast) {
+                window.toast(`Couleur copiée: ${hexColor}`, "success", 2000);
+              } else {
+                // Fallback visual feedback if toast is not available
+                const originalText = el.textContent;
+                el.textContent = "Copié !";
+                el.style.color = "var(--color-green)";
+                el.style.fontWeight = "bold";
 
-              setTimeout(() => {
-                el.textContent = originalText;
-                el.style.color = "";
-                el.style.fontWeight = "";
-              }, 1500);
+                setTimeout(() => {
+                  el.textContent = originalText;
+                  el.style.color = "";
+                  el.style.fontWeight = "";
+                }, 1500);
+              }
             } catch (err) {
               console.error("Failed to copy text: ", err);
+              if (window.toast) {
+                window.toast("Erreur lors de la copie", "error");
+              }
             }
           });
         }
@@ -232,12 +239,12 @@ const scales = [
     text-transform: uppercase;
     letter-spacing: -0.04em;
     margin: 0 0 var(--space-d2) 0;
-    line-height: 0.9;
+    line-height: 0.8;
   }
 
   .manual-header p {
     color: var(--color-muted);
-    font-size: var(--scale-2, 1.25rem);
+    font-size: var(--size-lg);
     margin: 0;
   }
 
