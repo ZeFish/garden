@@ -215,9 +215,10 @@
   /* Link color defaults to blue */
   --color-dark-link: var(--color-dark-blue);
 
-  /* Auto-accent: same adaptive logic as light, from dark foreground seed */
+  /* Auto-accent: same adaptive logic as light, from dark foreground seed
+     BUT lightness shifts toward a vibrant 0.70 to remain visible on dark backgrounds */
   --color-dark-accent-auto: oklch(
-    from var(--color-dark-foreground) calc(l + (0.65 - l) * min(1, c * 10))
+    from var(--color-dark-foreground) calc(l + (0.7 - l) * min(1, c * 10))
       min(0.2, c * 2) calc(h + 180)
   );
   --color-dark-accent: var(--color-dark-accent-auto);
@@ -321,7 +322,7 @@
   --color-dark: var(--color-light-foreground);
   --color-darker: oklch(from var(--color-dark) l c h / 0.15);
 
-  --color-glass: oklch(from var(--color-background) l c h / 0.1);
+  --color-glass: oklch(from var(--color-background) l c h / 0.5);
 
   /* Tooltip ease (bg/text defaults live in _standard-01-token.scss) */
   --tooltip-ease: cubic-bezier(0.25, 1, 0.5, 1);
