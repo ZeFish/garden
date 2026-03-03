@@ -137,19 +137,29 @@
   /* Link color defaults to blue */
   --color-light-link: var(--color-light-blue);
 
-  /* Auto-accent: adapts to the foreground's chromaticity.
-     • Achromatic fg (c ≈ 0) → accent = foreground itself (same L, no color).
-     • As fg gains chroma → accent ramps toward a vibrant complementary:
-       - Lightness lerps from fg's own L → 0.65 (driven by min(1, c * 10))
-       - Chroma = 2× foreground's chroma, capped at 0.2
-       - Hue flips to complement (h + 180°)
-     This means a pure-black seed produces a black accent (no accent color),
-     a warm brown gets a noticeably saturated cool complement, and a
-     saturated seed maxes out at a full vibrant accent. */
-  --color-light-accent-auto: oklch(
+  /* Auto-accent strategies */
+  /* 1. Complementary (Opposite side of color wheel, +180°) - High contrast */
+  --color-light-accent-complementary: oklch(
     from var(--color-light-foreground) calc(l + (0.65 - l) * min(1, c * 10))
       min(0.2, c * 2) calc(h + 180)
   );
+
+  /* 2. Analogous (Next to the seed color, +30°) - Harmonious, less jarring */
+  --color-light-accent-analogous: oklch(
+    from var(--color-light-foreground) calc(l + (0.65 - l) * min(1, c * 10))
+      min(0.2, c * 2) calc(h + 30)
+  );
+
+  /* 3. Triadic (Third of the way around, +120°) - Balanced contrast */
+  --color-light-accent-triadic: oklch(
+    from var(--color-light-foreground) calc(l + (0.65 - l) * min(1, c * 10))
+      min(0.2, c * 2) calc(h + 120)
+  );
+
+  /* Default to a slightly shifted analogous/triadic blend instead of pure 180 opposite
+     which can be jarring if the foreground is highly saturated.
+     +120 gives a strong but often more pleasing result than +180. */
+  --color-light-accent-auto: var(--color-light-accent-triadic);
   --color-light-accent: var(--color-light-accent-auto);
 
   /* ===================================================================
@@ -215,14 +225,24 @@
   /* Link color defaults to blue */
   --color-dark-link: var(--color-dark-blue);
 
-  /* Auto-accent: same adaptive logic as light, from dark foreground seed
-     BUT lightness shifts toward a vibrant 0.70 to remain visible on dark backgrounds */
-  --color-dark-accent-auto: oklch(
+  /* Auto-accent strategies for dark mode */
+  --color-dark-accent-complementary: oklch(
     from var(--color-dark-foreground) calc(l + (0.7 - l) * min(1, c * 10))
       min(0.2, c * 2) calc(h + 180)
   );
-  --color-dark-accent: var(--color-dark-accent-auto);
 
+  --color-dark-accent-analogous: oklch(
+    from var(--color-dark-foreground) calc(l + (0.7 - l) * min(1, c * 10))
+      min(0.2, c * 2) calc(h + 30)
+  );
+
+  --color-dark-accent-triadic: oklch(
+    from var(--color-dark-foreground) calc(l + (0.7 - l) * min(1, c * 10))
+      min(0.2, c * 2) calc(h + 120)
+  );
+
+  --color-dark-accent-auto: var(--color-dark-accent-triadic);
+  --color-dark-accent: var(--color-dark-accent-auto);
   /* On-accent (text drawn on accent surfaces) */
   --color-dark-on-accent: var(--color-dark-background);
 
