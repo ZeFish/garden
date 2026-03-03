@@ -163,52 +163,52 @@
 
   /* Error / Red — dark foreground hue + 25° */
   --color-dark-red: oklch(
-    from var(--color-dark-background) clamp(0.35, l, 0.7) max(0.12, c)
-      calc(h + 0)
+    from var(--color-dark-foreground) clamp(0.55, l, 0.7) max(0.12, c)
+      calc(h + 25)
   );
   /* Attention / Orange — dark foreground hue + 55° */
   --color-dark-orange: oklch(
-    from var(--color-dark-background) clamp(0.45, l, 0.7) max(0.1, c)
-      calc(h + 15)
+    from var(--color-dark-foreground) clamp(0.55, l, 0.7) max(0.12, c)
+      calc(h + 55)
   );
   /* Warning / Yellow — dark foreground hue + 85° */
   --color-dark-yellow: oklch(
-    from var(--color-dark-background) clamp(0.5, l, 0.7) max(0.3, c)
-      calc(h + 55)
+    from var(--color-dark-foreground) clamp(0.55, l, 0.7) max(0.12, c)
+      calc(h + 85)
   );
   /* Success / Green — dark foreground hue + 145° */
   --color-dark-green: oklch(
-    from var(--color-dark-background) clamp(0.45, l, 0.7) max(0.12, c)
-      calc(h + 90)
+    from var(--color-dark-foreground) clamp(0.55, l, 0.7) max(0.12, c)
+      calc(h + 145)
   );
   /* Info / Cyan — dark foreground hue + 190° */
   --color-dark-cyan: oklch(
-    from var(--color-dark-background) clamp(0.55, l, 0.7) max(0.1, c)
-      calc(h + 130)
+    from var(--color-dark-foreground) clamp(0.55, l, 0.7) max(0.12, c)
+      calc(h + 190)
   );
   /* Link / Blue — dark foreground hue + 240° */
   --color-dark-blue: oklch(
-    from var(--color-dark-background) clamp(0.45, l, 0.7) max(0.12, c)
-      calc(h + 200)
+    from var(--color-dark-foreground) clamp(0.55, l, 0.7) max(0.12, c)
+      calc(h + 240)
   );
   /* Magic / Magenta — dark foreground hue + 300° */
   --color-dark-magenta: oklch(
-    from var(--color-dark-background) clamp(0.45, l, 0.7) max(0.1, c)
-      calc(h + 270)
+    from var(--color-dark-foreground) clamp(0.55, l, 0.7) max(0.12, c)
+      calc(h + 300)
   );
   /* Purple — dark foreground hue + 270° */
   --color-dark-purple: oklch(
-    from var(--color-dark-background) clamp(0.55, l, 0.7) max(0.12, c)
+    from var(--color-dark-foreground) clamp(0.55, l, 0.7) max(0.12, c)
       calc(h + 270)
   );
   /* Pink — dark foreground hue + 350° */
   --color-dark-pink: oklch(
-    from var(--color-dark-background) clamp(0.55, l, 0.7) max(0.1, c)
+    from var(--color-dark-foreground) clamp(0.55, l, 0.7) max(0.12, c)
       calc(h + 350)
   );
   /* Brown — dark foreground hue - 15° */
   --color-dark-brown: oklch(
-    from var(--color-dark-background) clamp(0.55, l, 0.7) max(0.1, c)
+    from var(--color-dark-foreground) clamp(0.55, l, 0.7) max(0.12, c)
       calc(h - 15)
   );
 
@@ -413,6 +413,7 @@
     --color-dark: var(--color-dark-background);
 
     --color-header: var(--color-dark-header, var(--color-foreground));
+    --color-on-accent: var(--color-foreground);
 
     /* Hue tokens → dark palette */
     --color-red: var(--color-dark-red);
