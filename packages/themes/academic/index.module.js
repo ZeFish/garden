@@ -7,4 +7,6 @@ export default {
   hooks: {
     "stnd:launcher:theme:register": "./register.js",
   },
+
+  dependencies: ["@stnd/fonts/source-serif-4", "@stnd/fonts/ibm-plex-mono"]
 };

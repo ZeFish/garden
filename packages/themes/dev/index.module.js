@@ -7,4 +7,6 @@ export default {
   hooks: {
     "stnd:launcher:theme:register": "./register.js",
   },
+
+  dependencies: ["@stnd/fonts/inter", "@stnd/fonts/berkeley-mono", "@stnd/fonts/monolisa"]
 };
