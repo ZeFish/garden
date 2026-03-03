@@ -54,9 +54,9 @@ const scales = [
     <p>Lignes directrices de la marque & Tokens du système de design</p>
   </header>
 
-  <section class="manual-section">
+  <section class="manual-section full">
     <h2>1.0 Palette de Couleurs</h2>
-    <div class="color-grid">
+    <div class="grid-6 sm:grid-2 gap">
       {
         colors.map((color) => (
           <div class="color-swatch-container">
@@ -75,7 +75,7 @@ const scales = [
     </div>
   </section>
 
-  <section class="manual-section">
+  <section class="manual-section full">
     <h2>2.0 Typographie</h2>
     <div class="typography-list">
       {
@@ -91,6 +91,7 @@ const scales = [
               <div class="typography-meta">
                 <strong>{font.name}</strong>
                 <code>{font.token.replace("var(", "").replace(")", "")}</code>
+                <code class="font-value" data-token={font.token} />
               </div>
               <div
                 class="typography-preview"
@@ -103,42 +104,6 @@ const scales = [
           </div>
         ))
       }
-    </div>
-  </section>
-
-  <section class="manual-section">
-    <h2>3.0 Échelle & Rythme</h2>
-    <div class="scale-list">
-      {
-        scales.map((scale) => (
-          <div class="scale-item">
-            <div class="scale-label">
-              <code>{scale.token}</code>
-            </div>
-            <div
-              class="scale-preview"
-              style={`font-size: var(${scale.token});`}
-            >
-              Tokens de Design
-            </div>
-          </div>
-        ))
-      }
-    </div>
-  </section>
-
-  <section class="manual-section">
-    <h2>4.0 Élévations & Ombres</h2>
-    <div class="shadow-grid">
-      <div class="shadow-box" style="box-shadow: var(--shadow);">
-        <code>--shadow</code>
-      </div>
-      <div class="shadow-box" style="box-shadow: var(--shadow-lg);">
-        <code>--shadow-lg</code>
-      </div>
-      <div class="shadow-box" style="box-shadow: var(--shadow-xl);">
-        <code>--shadow-xl</code>
-      </div>
     </div>
   </section>
 
@@ -223,6 +188,33 @@ const scales = [
         }
       }
     });
+
+    // Calculate computed font-family for each token
+    const fontElements = document.querySelectorAll(".font-value");
+    fontElements.forEach((el) => {
+      const token = el.getAttribute("data-token");
+      if (token) {
+        const tempDiv = document.createElement("div");
+        tempDiv.style.fontFamily = token;
+        tempDiv.style.display = "none";
+        document.body.appendChild(tempDiv);
+
+        // Get computed font-family and clean it up
+        let computedFont = window.getComputedStyle(tempDiv).fontFamily;
+        document.body.removeChild(tempDiv);
+
+        // Remove quotes around font names for cleaner display
+        computedFont = computedFont.replace(/['"]/g, "");
+
+        // Display only the primary font (first one in the stack) if it's long, or the whole stack
+        const fonts = computedFont.split(",");
+        el.textContent = fonts[0].trim();
+
+        if (fonts.length > 1) {
+          el.title = computedFont; // Show full stack on hover
+        }
+      }
+    });
   </script>
 </Base>
 
@@ -264,28 +256,17 @@ const scales = [
   }
 
   /* Colors */
-  .color-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-    gap: var(--space-3);
-  }
-
-  .color-swatch-container {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space);
-  }
 
   .color-swatch {
     width: 100%;
     aspect-ratio: 1;
-    border-radius: var(--radius, 8px);
+    border-radius: var(--radius);
   }
 
   .color-info {
     display: flex;
     flex-direction: column;
-    gap: calc(var(--space) / 4);
+    gap: var(--space-d4);
   }
 
   .color-info strong {
