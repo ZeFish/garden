@@ -165,6 +165,8 @@ const scales = [
         const computedColor = window.getComputedStyle(tempDiv).color;
         document.body.removeChild(tempDiv);
 
+        let hexColor = computedColor;
+
         if (ctx) {
           // Draw the color onto our 1x1 canvas
           ctx.clearRect(0, 0, 1, 1);
@@ -180,11 +182,37 @@ const scales = [
             hex += toHex(a);
           }
 
-          // Display the computed Hex code
-          el.textContent = hex.toUpperCase();
-        } else {
-          // Fallback if canvas isn't supported for some reason
-          el.textContent = computedColor;
+          hexColor = hex.toUpperCase();
+        }
+
+        // Display the computed Hex code
+        el.textContent = hexColor;
+
+        // Click to copy functionality
+        const container = el.closest(".color-swatch-container");
+        if (container) {
+          container.style.cursor = "pointer";
+          container.title = "Cliquez pour copier";
+
+          container.addEventListener("click", async () => {
+            try {
+              await navigator.clipboard.writeText(hexColor);
+
+              // Visual feedback
+              const originalText = el.textContent;
+              el.textContent = "Copié !";
+              el.style.color = "var(--color-green)";
+              el.style.fontWeight = "bold";
+
+              setTimeout(() => {
+                el.textContent = originalText;
+                el.style.color = "";
+                el.style.fontWeight = "";
+              }, 1500);
+            } catch (err) {
+              console.error("Failed to copy text: ", err);
+            }
+          });
         }
       }
     });
@@ -199,11 +227,12 @@ const scales = [
   }
 
   .manual-header h1 {
-    font-weight: 800;
+    font-size: var(--size-4xl);
+    font-weight: var(--font-weight-header);
     text-transform: uppercase;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.04em;
     margin: 0 0 var(--space-d2) 0;
-    line-height: 1.1;
+    line-height: 0.9;
   }
 
   .manual-header p {
