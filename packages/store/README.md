@@ -11,11 +11,13 @@ Any module can **provide** a value (a Svelte store, a function, a primitive). An
 Astro's architecture separates server rendering from client-side islands. In a multi-module system, you have many independent components that need access to the same runtime state (who's logged in, the search function, the dialog controller) without knowing about each other.
 
 You cannot:
+
 - Pass props across Astro's server/client boundary to every island
 - Import a singleton store directly (it would work, but bypasses the module system and makes testing and overriding impossible)
 - Use Svelte context (only works within a component tree)
 
 `@stnd/store` solves this with a simple contract:
+
 - Something that **knows** the value registers it with `provide(key, value)` — once, at boot
 - Everything that **needs** it reads it with `inject(key)` — anywhere, anytime
 
@@ -54,7 +56,7 @@ Retrieve a registered value. Returns the value, or `fallback` (default: `null`) 
 import { inject } from "@stnd/store";
 
 const userStore = inject("user");
-const search    = inject("search", async () => []);
+const search = inject("search", async () => []);
 ```
 
 Injecting a missing key with no fallback logs a warning. This is intentional — it helps you catch timing issues where a consumer mounts before the provider has run.
@@ -274,7 +276,7 @@ async function loadIndex() {
 async function searchContent(query) {
   if (!index) await loadIndex();
   return index.filter((item) =>
-    item.title.toLowerCase().includes(query.toLowerCase())
+    item.title.toLowerCase().includes(query.toLowerCase()),
   );
 }
 
@@ -359,11 +361,11 @@ This is your first clue when something is provided twice (a module manifest and 
 
 These keys are registered by `@stnd` packages and should not be reused:
 
-| Key | Type | Provided by |
-|---|---|---|
-| `"user"` | `nanostores atom` | `@stnd/account` via module manifest |
-| `"search"` | `async (query: string) => Result[]` | App-specific launcher module |
-| `"dialog"` | `{ confirm, state }` | `@stnd/ui/dialog.js` on import |
+| Key        | Type                                | Provided by                         |
+| ---------- | ----------------------------------- | ----------------------------------- |
+| `"user"`   | `nanostores atom`                   | `@stnd/account` via module manifest |
+| `"search"` | `async (query: string) => Result[]` | App-specific launcher module        |
+| `"dialog"` | `{ confirm, state }`                | `@stnd/ui/dialog.js` on import      |
 
 ---
 

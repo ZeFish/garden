@@ -6,13 +6,13 @@
 
 ### SHARED Layer (Pure utilities — imports nothing with opinions)
 
-| Package | Description |
-| :--- | :--- |
-| **`@stnd/log`** | Scoped, colorful logging utility for server and client side. |
-| **`@stnd/utils`** | Pure utility functions: strings, dates, slugs, CSS sanitization. No business logic. |
-| **`@stnd/styles`** | CSS fine-art typography framework, tokens, and golden-ratio-based design system. |
-| **`@stnd/fonts`** | Curated collection of high-quality open-source typefaces. |
-| **`@stnd/themes`** | Theme variations (academic, editorial, humanist, technical, etc.). |
+| Package            | Description                                                                         |
+| :----------------- | :---------------------------------------------------------------------------------- |
+| **`@stnd/log`**    | Scoped, colorful logging utility for server and client side.                        |
+| **`@stnd/utils`**  | Pure utility functions: strings, dates, slugs, CSS sanitization. No business logic. |
+| **`@stnd/styles`** | CSS fine-art typography framework, tokens, and golden-ratio-based design system.    |
+| **`@stnd/fonts`**  | Curated collection of high-quality open-source typefaces.                           |
+| **`@stnd/themes`** | Theme variations (academic, editorial, humanist, technical, etc.).                  |
 
 ### CORE Layer (Infrastructure — imports SHARED only)
 
@@ -22,26 +22,26 @@
 
 ### FEATURE Layer (Capabilities — imports CORE + SHARED)
 
-| Package | Description |
-| :--- | :--- |
-| **`@stnd/press`** | Content processing: Markdown rendering, typography transforms, document conversion (DOCX/PDF/HTML → Markdown). |
-| **`@stnd/client`** | Client-side utilities: keyboard shortcuts, gestures, clipboard, stores (nanostores), e-ink detection. |
-| **`@stnd/ui`** | Reusable UI components (Astro + Svelte). |
-| **`@stnd/layout`** | Base layouts: Meta, Base, Encrypted. |
-| **`@stnd/launcher`** | Universal command palette engine (Svelte). |
-| **`@stnd/cloudflare`** | Cloudflare integration: image optimization, Pages Functions deployment. |
-| **`@stnd/ai`** | OpenRouter AI integration for Astro. |
+| Package                | Description                                                                                                    |
+| :--------------------- | :------------------------------------------------------------------------------------------------------------- |
+| **`@stnd/press`**      | Content processing: Markdown rendering, typography transforms, document conversion (DOCX/PDF/HTML → Markdown). |
+| **`@stnd/client`**     | Client-side utilities: keyboard shortcuts, gestures, clipboard, stores (nanostores), e-ink detection.          |
+| **`@stnd/ui`**         | Reusable UI components (Astro + Svelte).                                                                       |
+| **`@stnd/layout`**     | Base layouts: Meta, Base, Encrypted.                                                                           |
+| **`@stnd/launcher`**   | Universal command palette engine (Svelte).                                                                     |
+| **`@stnd/cloudflare`** | Cloudflare integration: image optimization, Pages Functions deployment.                                        |
+| **`@stnd/ai`**         | OpenRouter AI integration for Astro.                                                                           |
 
 ### DEV Layer
 
-| Package | Description |
-| :--- | :--- |
+| Package         | Description                                            |
+| :-------------- | :----------------------------------------------------- |
 | **`@stnd/lab`** | Development tool: live CSS token inspector and editor. |
 
 ### APP Layer
 
-| Package | Description |
-| :--- | :--- |
+| Package         | Description                                 |
+| :-------------- | :------------------------------------------ |
 | **`@stnd/cli`** | `stnd` CLI command for terminal publishing. |
 
 ---
@@ -66,25 +66,25 @@ FEATURES (top layer — the details)
 
 The following files were relocated to their proper architectural homes:
 
-| Old Location | New Location | Reason |
-| :--- | :--- | :--- |
-| `@stnd/utils/auth.js` | **`@stnd/server/auth`** | Server infrastructure, not a pure utility |
-| `@stnd/utils/cors.js` | **`@stnd/server/cors`** | Server middleware concern |
-| `@stnd/utils/errors.js` | **`@stnd/server/errors`** | Full error framework with HTTP semantics |
-| `@stnd/utils/i18n.js` | **`@stnd/server/i18n`** | Server-side language detection from requests |
-| `@stnd/utils/stores.js` | **`@stnd/client/stores`** | Client-side state management (nanostores) |
-| `@stnd/utils/eink.js` | **`@stnd/client/eink`** | 100% client-side (window, document, navigator) |
+| Old Location                        | New Location                         | Reason                                                       |
+| :---------------------------------- | :----------------------------------- | :----------------------------------------------------------- |
+| `@stnd/utils/auth.js`               | **`@stnd/server/auth`**              | Server infrastructure, not a pure utility                    |
+| `@stnd/utils/cors.js`               | **`@stnd/server/cors`**              | Server middleware concern                                    |
+| `@stnd/utils/errors.js`             | **`@stnd/server/errors`**            | Full error framework with HTTP semantics                     |
+| `@stnd/utils/i18n.js`               | **`@stnd/server/i18n`**              | Server-side language detection from requests                 |
+| `@stnd/utils/stores.js`             | **`@stnd/client/stores`**            | Client-side state management (nanostores)                    |
+| `@stnd/utils/eink.js`               | **`@stnd/client/eink`**              | 100% client-side (window, document, navigator)               |
 | `@stnd/utils/document-converter.js` | **`@stnd/press/document-converter`** | Content transformation with heavy deps (mammoth, pdfjs-dist) |
-| `@stnd/utils/collections.js` | **`@stnd/modules/collections`** | Astro-specific content collection helper |
+| `@stnd/utils/collections.js`        | **`@stnd/modules/collections`**      | Astro-specific content collection helper                     |
 
 ### Deleted (stale code)
 
-| File | Reason |
-| :--- | :--- |
-| `@stnd/utils/permalink.js` | Duplicated `slugify()` and `generatePermalink()` already in `utils.js` |
-| `@stnd/cloudflare/api/comments.js` | 11ty-era GitHub-backed comments — not the D1 architecture |
-| `@stnd/cloudflare/api/contact.js` | Stub endpoint returning plain text — dead code |
-| `@stnd/cloudflare/api/ai-search.js` | App-specific endpoint with old domain references |
+| File                                | Reason                                                                 |
+| :---------------------------------- | :--------------------------------------------------------------------- |
+| `@stnd/utils/permalink.js`          | Duplicated `slugify()` and `generatePermalink()` already in `utils.js` |
+| `@stnd/cloudflare/api/comments.js`  | 11ty-era GitHub-backed comments — not the D1 architecture              |
+| `@stnd/cloudflare/api/contact.js`   | Stub endpoint returning plain text — dead code                         |
+| `@stnd/cloudflare/api/ai-search.js` | App-specific endpoint with old domain references                       |
 
 ### Import Path Updates for Consumers
 
@@ -165,6 +165,7 @@ export default defineConfig({
 ```
 
 This single integration:
+
 1.  **Bootstraps the Module System**: Scans `modules/` and loads definitions.
 2.  **Configures Vite**: Sets up aliases (`@stnd/*`, `@modules`), virtual modules, and styling.
 3.  **Injects the Gold Standard**: Security headers, robots.txt, sitemap, manifest — all automatic.
@@ -197,7 +198,12 @@ class Root extends StandardRoot {
 ### Auth (JWT + Sessions)
 
 ```javascript
-import { signJWT, verifyJWT, getSession, createSession } from "@stnd/server/auth";
+import {
+  signJWT,
+  verifyJWT,
+  getSession,
+  createSession,
+} from "@stnd/server/auth";
 
 const token = await signJWT({ id: 1, email: "user@example.com" }, secret);
 const payload = await verifyJWT(token, secret);
@@ -236,32 +242,33 @@ import { detectLanguage, getSupportedLanguages } from "@stnd/server/i18n";
 The design system is based on **classical typography** and the **golden ratio**.
 
 ### Ratios
-*   **Golden Ratio** (`1.618`): Used for major layout blocks.
-*   **Silver Ratio** (`1.414`): Used for font scaling and line heights.
-*   **Halfstep** (`1.272`): Square root of Golden Ratio.
+
+- **Golden Ratio** (`1.618`): Used for major layout blocks.
+- **Silver Ratio** (`1.414`): Used for font scaling and line heights.
+- **Halfstep** (`1.272`): Square root of Golden Ratio.
 
 ### Typographic Scale
 
-| Token | Class | Description |
-| :--- | :--- | :--- |
-| `--scale-8` | `.scale-8` | Massive Display |
-| `--scale-2` | `.large` | Subheading |
-| **`--scale`** | `body` | **Base Size** |
-| `--scale-d2` | `.small` | Small Text |
-| `--scale-d3` | `.smaller` | Footnotes |
-| `--scale-d4` | `.micro` | Metadata |
-| `--scale-d5` | `.nano` | Tiny labels |
+| Token         | Class      | Description     |
+| :------------ | :--------- | :-------------- |
+| `--scale-8`   | `.scale-8` | Massive Display |
+| `--scale-2`   | `.large`   | Subheading      |
+| **`--scale`** | `body`     | **Base Size**   |
+| `--scale-d2`  | `.small`   | Small Text      |
+| `--scale-d3`  | `.smaller` | Footnotes       |
+| `--scale-d4`  | `.micro`   | Metadata        |
+| `--scale-d5`  | `.nano`    | Tiny labels     |
 
 ### Color System (OKLCH)
 
 One seed color generates the entire palette:
 
-*   `--color-background` / `--color-foreground`
-*   `--color-accent`: Primary brand color.
-*   `--color-muted` / `--color-subtle`: Lower contrast text.
-*   `--color-border`: Automatically calculated.
-*   `--color-surface`: Card/panel backgrounds.
-*   `--color-success` / `warning` / `error` / `info`.
+- `--color-background` / `--color-foreground`
+- `--color-accent`: Primary brand color.
+- `--color-muted` / `--color-subtle`: Lower contrast text.
+- `--color-border`: Automatically calculated.
+- `--color-surface`: Card/panel backgrounds.
+- `--color-success` / `warning` / `error` / `info`.
 
 ---
 
@@ -281,16 +288,12 @@ export default {
     "header:top": "./components/Banner.astro",
   },
 
-  routes: [
-    { path: "/feature", entrypoint: "./routes/index.astro" }
-  ],
+  routes: [{ path: "/feature", entrypoint: "./routes/index.astro" }],
 
   styles: ["./styles/main.scss"],
   scripts: ["./scripts/client.js"],
 
-  middleware: [
-    { entrypoint: "./middleware.js", order: 0 }
-  ],
+  middleware: [{ entrypoint: "./middleware.js", order: 0 }],
 };
 ```
 
@@ -311,9 +314,9 @@ import Hook from "@stnd/modules/Hook.astro";
 
 Content processing engine.
 
-*   **Markdown → HTML** rendering with typography
-*   **Document conversion**: DOCX, PDF, HTML, RTF → Markdown
-*   **Typography transforms**: Smart quotes, hanging punctuation, etc.
+- **Markdown → HTML** rendering with typography
+- **Document conversion**: DOCX, PDF, HTML, RTF → Markdown
+- **Typography transforms**: Smart quotes, hanging punctuation, etc.
 
 ```javascript
 import { convertDocumentToMarkdown } from "@stnd/press/document-converter";
@@ -327,13 +330,13 @@ const markdown = await convertDocumentToMarkdown(file);
 
 Client-side utilities and enhancements.
 
-*   `keyboard.js` — Keyboard shortcut management
-*   `gestures.js` — Touch gesture detection
-*   `copy-to-clipboard.js` — Clipboard operations
-*   `deep-link.js` — Text fragment URL generation
-*   `eink.js` — E-ink display detection and mode switching
-*   `stores.js` — Nanostores (toast, theme) for UI state
-*   `iconify.js` — Icon management
+- `keyboard.js` — Keyboard shortcut management
+- `gestures.js` — Touch gesture detection
+- `copy-to-clipboard.js` — Clipboard operations
+- `deep-link.js` — Text fragment URL generation
+- `eink.js` — E-ink display detection and mode switching
+- `stores.js` — Nanostores (toast, theme) for UI state
+- `iconify.js` — Icon management
 
 ---
 
@@ -343,10 +346,7 @@ Self-hosting font modules. Each font is an `index.module.js`.
 
 ```javascript
 // In astro.config.mjs moduleLoad:
-moduleLoad: [
-  "@stnd/fonts/instrument-serif",
-  "@stnd/fonts/ibm-plex-mono",
-]
+moduleLoad: ["@stnd/fonts/instrument-serif", "@stnd/fonts/ibm-plex-mono"];
 // Note: @stnd/fonts/inter is included in the gold standard defaults
 ```
 
@@ -357,33 +357,38 @@ moduleLoad: [
 Pure utility functions. **No business logic, no opinions, no side effects.**
 
 ### String & Content
-*   `slugify(text)` — Robust slug generation
-*   `excerptWords(content, maxWords)` — Markdown-aware excerpts
-*   `firstParagraph(content)` — Extract first paragraph
-*   `getReadingTime(text)` — Reading time estimation
-*   `numberOfWords(text)` — Word count
+
+- `slugify(text)` — Robust slug generation
+- `excerptWords(content, maxWords)` — Markdown-aware excerpts
+- `firstParagraph(content)` — Extract first paragraph
+- `getReadingTime(text)` — Reading time estimation
+- `numberOfWords(text)` — Word count
 
 ### Filenames & IDs
-*   `isNanoId(str)` — Validate Nano ID format
-*   `generateShortId(length)` — Random short ID
-*   `sanitizeFilename(name, fallback)` — Safe filename string
-*   `makeUniqueFilename(base, usedSet)` — Ensure unique filename
+
+- `isNanoId(str)` — Validate Nano ID format
+- `generateShortId(length)` — Random short ID
+- `sanitizeFilename(name, fallback)` — Safe filename string
+- `makeUniqueFilename(base, usedSet)` — Ensure unique filename
 
 ### CSS Sanitization
-*   `sanitizeCssColor(value)` — Validates CSS color strings
-*   `sanitizeCssFontFamily(value)` — Validates font family strings
-*   `sanitizeCssNumber(value)` — Validates numeric values with units
+
+- `sanitizeCssColor(value)` — Validates CSS color strings
+- `sanitizeCssFontFamily(value)` — Validates font family strings
+- `sanitizeCssNumber(value)` — Validates numeric values with units
 
 ### Date & Time
-*   `formatDate(date, format)` — ISO, HTML, dot, or locale
-*   `getYear(date)` — Extract year
-*   `timeAgo(timestamp)` — Relative time ("5m ago")
+
+- `formatDate(date, format)` — ISO, HTML, dot, or locale
+- `getYear(date)` — Extract year
+- `timeAgo(timestamp)` — Relative time ("5m ago")
 
 ### Data & Logic
-*   `deepMerge(target, ...sources)` — Deep object merging
-*   `validateEmail(email)` — Basic email validation
-*   `generateApiKey()` — Secure random API key
-*   `filterData(arr, path, value)` — Filter by nested property
+
+- `deepMerge(target, ...sources)` — Deep object merging
+- `validateEmail(email)` — Basic email validation
+- `generateApiKey()` — Secure random API key
+- `filterData(arr, path, value)` — Filter by nested property
 
 ---
 

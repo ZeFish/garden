@@ -17,30 +17,30 @@ Everything you need — architecture, rules, patterns, file locations, vocabular
 
 ## Key Files
 
-| File | What it is |
-|:-----|:-----------|
-| `AGENTS.md` | **Start here.** Full architecture, rules, patterns, file map. |
-| `ATLAS.md` | The poetic framework — how the system *feels*. |
-| `README.md` | Public-facing project overview. |
-| `.dependency-cruiser.cjs` | Enforces module boundary rules. |
-| `apps/stnd.gd/modules/root/` | 🦴 Foundation module — domain models, layouts, client boot. |
-| `packages/astro/standard.js` | The orchestrator integration. |
+| File                         | What it is                                                    |
+| :--------------------------- | :------------------------------------------------------------ |
+| `AGENTS.md`                  | **Start here.** Full architecture, rules, patterns, file map. |
+| `ATLAS.md`                   | The poetic framework — how the system _feels_.                |
+| `README.md`                  | Public-facing project overview.                               |
+| `.dependency-cruiser.cjs`    | Enforces module boundary rules.                               |
+| `apps/stnd.gd/modules/root/` | 🦴 Foundation module — domain models, layouts, client boot.   |
+| `packages/astro/standard.js` | The orchestrator integration.                                 |
 
 ## Quick Import Reference
 
 ```javascript
 // Domain models (from the root module)
-import { Note } from '@modules/root/models/Note';
-import Author from '@modules/root/models/Author';
-import { visitorStore } from '@modules/root/models/Visitor';
+import { Note } from "@modules/root/models/Note";
+import Author from "@modules/root/models/Author";
+import { visitorStore } from "@modules/root/models/Visitor";
 
 // Root layouts and utilities
-import Base from '@modules/root/layouts/Base.astro';
-import { getCurrentSlug } from '@modules/root/client/urls';
+import Base from "@modules/root/layouts/Base.astro";
+import { getCurrentSlug } from "@modules/root/client/urls";
 
 // Framework packages
-import Log from '@stnd/log';
-import { slugify } from '@stnd/utils';
+import Log from "@stnd/log";
+import { slugify } from "@stnd/utils";
 ```
 
 For everything else, read `AGENTS.md`.

@@ -27,30 +27,39 @@ Standard Garden is the fastest way from thought to beautiful URL. It's a digital
 Standard Garden is built on **@stnd/core** v0.18.68—a comprehensive content framework that provides:
 
 ### Typography Engine (5 Locales)
+
 - Smart quotes with locale awareness (EN, FR, DE, ES, IT)
 - Proper dashes, fractions, symbols
 - Orphan/widow prevention
 - Automatic punctuation enhancement
 
 ### 80+ Utility Functions
+
 ```javascript
-import { 
-  slugify, getExcerpt, formatDate, 
-  timeAgo, getReadingTime, validateEmail 
-} from '@stnd/utils'
+import {
+  slugify,
+  getExcerpt,
+  formatDate,
+  timeAgo,
+  getReadingTime,
+  validateEmail,
+} from "@stnd/utils";
 ```
 
 ### Bidirectional Backlinks
+
 - Wiki-style `[[linking]]`
 - Automatic graph generation
 - Mycelium network for related notes
 
 ### Module Architecture
+
 - Modular, auto-discovering modules
 - Routes, styles, fonts, scripts all in one place
 - True feature isolation
 
 ### Grid & Design System
+
 - 12-column Swiss grid
 - Golden ratio (φ = 1.618) proportions
 - Automatic light/dark theming
@@ -65,23 +74,28 @@ import {
 ### Tech Stack
 
 **Frontend**: Astro + Svelte 5 + **Standard Framework**
+
 - Static-first with islands of interactivity
 - View Transitions API for smooth navigation
 - Standard's typography engine for classical design
 
 **Backend**: Cloudflare Pages Functions
+
 - Edge compute with zero cold starts
 - Serverless API routes at `/api/*`
 
 **Database**: Cloudflare D1 (SQLite)
+
 - Full-text search with FTS5
 - Self-healing indexes
 
 **Storage**: Cloudflare R2
+
 - Markdown files as objects
 - Zero egress fees
 
 **Search**: Cloudflare Vectorize
+
 - AI-powered semantic search
 - Mycelium network connections
 
@@ -89,15 +103,15 @@ import {
 
 We use **physical metaphors** instead of abstract programmer naming:
 
-| Directory | Metaphor | Responsibility | Standard Features Used |
-|-----------|----------|----------------|------------------------|
-| **`src/garden/`** | The Domain | Business logic, entities | Standard utils (slugify, excerpt) |
-| **`src/shed/`** | The Tools | Shared utilities | Standard logger, i18n |
-| **`src/press/`** | The Printer | Typography engine | Standard typography, backlinks |
-| **`src/atelier/`** | The Workshop | Editor tools | Standard markdown modules |
-| **`src/layouts/`** | The Terrain | UI system | Standard components, layouts |
-| **`src/compass/`** | Navigation | Command palette | Standard utilities |
-| **`modules/`** | Growth | Modules | Standard module architecture |
+| Directory          | Metaphor     | Responsibility           | Standard Features Used            |
+| ------------------ | ------------ | ------------------------ | --------------------------------- |
+| **`src/garden/`**  | The Domain   | Business logic, entities | Standard utils (slugify, excerpt) |
+| **`src/shed/`**    | The Tools    | Shared utilities         | Standard logger, i18n             |
+| **`src/press/`**   | The Printer  | Typography engine        | Standard typography, backlinks    |
+| **`src/atelier/`** | The Workshop | Editor tools             | Standard markdown modules         |
+| **`src/layouts/`** | The Terrain  | UI system                | Standard components, layouts      |
+| **`src/compass/`** | Navigation   | Command palette          | Standard utilities                |
+| **`modules/`**     | Growth       | Modules                  | Standard module architecture      |
 
 ---
 
@@ -153,13 +167,14 @@ npm run test
 // Transforms:
 "Hello" → "Hello"    // Smart quotes (locale-aware)
 -- → –               // En-dash
---- → —              // Em-dash  
+--- → —              // Em-dash
 1/2 → ½             // Unicode fractions
 -> → →              // Arrows
 (c) → ©             // Symbols
 ```
 
 Configured in `astro.config.mjs`:
+
 ```javascript
 ### 2. **Bidirectional Backlinks**
   integrations: [
@@ -187,6 +202,7 @@ Those pages automatically show this note in their backlinks!
 ```
 
 Rendered with Standard's components:
+
 ```astro
 ---
 import Backlinks from '@stnd/modules/components/Backlinks'
@@ -198,20 +214,20 @@ import Backlinks from '@stnd/modules/components/Backlinks'
 ### 3. **Content Utilities**
 
 ```typescript
-import { 
-  slugify, 
-  getExcerpt, 
+import {
+  slugify,
+  getExcerpt,
   formatDate,
   getReadingTime,
-  extractImageUrls 
-} from '@stnd/utils'
+  extractImageUrls,
+} from "@stnd/utils";
 
 // Process notes
-const slug = slugify(title)                    // "my-note"
-const excerpt = getExcerpt(body, { maxWords: 50 })
-const time = getReadingTime(body)              // "5 minutes"
-const date = formatDate(created, 'dot')        // "25.01.08"
-const images = extractImageUrls(content)       // ["img1.jpg", "img2.png"]
+const slug = slugify(title); // "my-note"
+const excerpt = getExcerpt(body, { maxWords: 50 });
+const time = getReadingTime(body); // "5 minutes"
+const date = formatDate(created, "dot"); // "25.01.08"
+const images = extractImageUrls(content); // ["img1.jpg", "img2.png"]
 ```
 
 ### 4. **Standard Modules**
@@ -223,15 +239,11 @@ Standard Garden uses Standard's module architecture for modular features:
 export default {
   id: "editor",
   roots: {
-    routes: [
-      { path: "/edit", entrypoint: "./pages/edit.astro" }
-    ],
+    routes: [{ path: "/edit", entrypoint: "./pages/edit.astro" }],
     styles: ["./editor.css"],
-    fonts: [
-      { source: 'package', files: ['@fontsource-variable/inter'] }
-    ]
-  }
-}
+    fonts: [{ source: "package", files: ["@fontsource-variable/inter"] }],
+  },
+};
 ```
 
 **Auto-discovered** on build—no manual configuration!
@@ -248,12 +260,13 @@ Standard Garden extends Standard's design tokens with six content-aware themes:
 6. **The Exhibit (Gallery)** - Museum minimalism
 
 All built on Standard's CSS variables:
+
 ```css
 :root {
-  --color-background: ...;            /* Page background (Standard token) */
-  --color-foreground: ...;            /* Text color (Standard token) */
-  --color-accent: ...;                /* Primary action color (Standard token) */
-  --measure: 60rem;                   /* Standard's optimal reading width */
+  --color-background: ...; /* Page background (Standard token) */
+  --color-foreground: ...; /* Text color (Standard token) */
+  --color-accent: ...; /* Primary action color (Standard token) */
+  --measure: 60rem; /* Standard's optimal reading width */
 }
 ```
 
@@ -265,10 +278,10 @@ All built on Standard's CSS variables:
 
 ```javascript
 // Automatically configured by Standard integration
-import remarkBacklinks from '@stnd/press/remark/backlinks'
-import remarkTags from '@stnd/press/remark/tags'
-import remarkObsidianLinks from '@stnd/press/remark/obsidian-links'
-import rehypeTypography from '@stnd/press/rehype/typography'
+import remarkBacklinks from "@stnd/press/remark/backlinks";
+import remarkTags from "@stnd/press/remark/tags";
+import remarkObsidianLinks from "@stnd/press/remark/obsidian-links";
+import rehypeTypography from "@stnd/press/rehype/typography";
 ```
 
 ### Components Available
@@ -296,25 +309,32 @@ import Base from '@stnd/layout/Base'
 Over **80 utility functions** from Standard:
 
 **Text Processing**:
+
 - `slugify()`, `sanitizeSlugForFilename()`, `generateShortId()`
 
 **Content Extraction**:
+
 - `getExcerpt()`, `firstParagraph()`, `excerptWords()`
 - `extractFirstImage()`, `extractImageUrls()`
 
 **HTML Manipulation**:
+
 - `removeTags()`, `filterTags()`, `keepParagraphsWithImages()`
 
 **Date & Time**:
+
 - `formatDate()`, `getYear()`, `timeAgo()`
 
 **Analytics**:
+
 - `getReadingTime()`, `numberOfWords()`
 
 **Validation**:
+
 - `validateEmail()`, `isNanoId()`, `isExternal()`
 
 **Data**:
+
 - `deepMerge()`, `splitText()`, `filterData()`
 
 **See full API**: [packages/README.md](../../packages/README.md)
@@ -389,6 +409,7 @@ npm run test:ui
 ### 1. **Standard Framework for Typography**
 
 **Why**: 500 years of typographic tradition implemented in 15KB CSS + 2KB JS. We get:
+
 - Smart quotes, proper punctuation (automatic)
 - Golden ratio proportions
 - Swiss grid system
@@ -400,11 +421,13 @@ npm run test:ui
 ### 2. **Module Architecture**
 
 **Why**: Standard's module system allows true modular features. Each module is:
+
 - Self-contained (routes, styles, fonts, scripts)
 - Auto-discovered (no manual config)
 - Removable without breaking others
 
 **Pattern**:
+
 ```typescript
 // One file describes the entire feature
 export default {
@@ -416,6 +439,7 @@ export default {
 ### 3. **Physical Metaphors**
 
 **Why**: Code reads like a place you visit, not abstract computer science.
+
 - `garden/` not `domain/`
 - `shed/` not `utils/`
 - `press/` not `renderer/`
@@ -426,6 +450,7 @@ Makes onboarding intuitive—even non-programmers understand the structure.
 ### 4. **Cloudflare Edge Stack**
 
 **Why**: Standard Framework + Cloudflare = perfect match:
+
 - Edge delivery (Standard's static output)
 - Zero cold starts (Standard's minimal JS)
 - D1/R2 storage (Standard's content collections)
@@ -480,18 +505,21 @@ npm run commit
 Standard Garden is **not just a codebase**—it's a statement about what the web should be.
 
 Every line of code votes for:
+
 - **Beauty** over expediency
-- **Simplicity** over feature bloat  
+- **Simplicity** over feature bloat
 - **Sustainability** over growth-at-all-costs
 - **Craft** over convenience
 
 We build on the **shoulders of giants**:
+
 - Johannes Gutenberg (baseline grid, 1455)
 - Aldus Manutius (optimal line height, 1501)
 - Josef Müller-Brockmann (Swiss grid systems)
 - Robert Bringhurst (typographic wisdom)
 
 And we extend their principles with modern tools:
+
 - **Standard Framework** (classical design meets modern web)
 - **Cloudflare Edge** (sustainable infrastructure)
 - **Astro + Svelte** (minimal JavaScript, maximum performance)

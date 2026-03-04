@@ -43,19 +43,19 @@ await press.parse();
 
 ## Options
 
-```js
+````js
 const press = new Press(content, {
-  locale: "fr",             // Typography locale (en, fr, de, es, it)
-  sanitize: false,          // DOMPurify sanitization (default: false)
-  renderHtmlAsRaw: false,   // Render ```html blocks as raw HTML
-  frontmatter: entry.data,  // Pre-parsed frontmatter (skip re-parsing)
-  plugins: [],              // Module press plugins from index.module.js
-  checkSyntax: true,        // Warn about unprocessed ::patterns
-  html: true,               // Allow HTML in markdown
-  breaks: true,             // Convert \n to <br>
-  linkify: true,            // Auto-link URLs
+  locale: "fr", // Typography locale (en, fr, de, es, it)
+  sanitize: false, // DOMPurify sanitization (default: false)
+  renderHtmlAsRaw: false, // Render ```html blocks as raw HTML
+  frontmatter: entry.data, // Pre-parsed frontmatter (skip re-parsing)
+  plugins: [], // Module press plugins from index.module.js
+  checkSyntax: true, // Warn about unprocessed ::patterns
+  html: true, // Allow HTML in markdown
+  breaks: true, // Convert \n to <br>
+  linkify: true, // Auto-link URLs
 });
-```
+````
 
 ## API
 
@@ -65,15 +65,15 @@ const press = new Press(content, {
 const press = new Press(content, options);
 await press.parse();
 
-press.html          // Rendered HTML (headings include id attributes)
-press.css           // Injected CSS from plugins
-press.head          // Injected <head> content from plugins
-press.frontmatter   // Parsed (or pre-provided) frontmatter
-press.title         // Extracted title
-press.readingTime   // "3 mins"
-press.wordCount     // 450
-press.preview       // Plain-text excerpt
-press.isProcessed   // true after parse()
+press.html; // Rendered HTML (headings include id attributes)
+press.css; // Injected CSS from plugins
+press.head; // Injected <head> content from plugins
+press.frontmatter; // Parsed (or pre-provided) frontmatter
+press.title; // Extracted title
+press.readingTime; // "3 mins"
+press.wordCount; // 450
+press.preview; // Plain-text excerpt
+press.isProcessed; // true after parse()
 ```
 
 ### Lightweight Helpers
@@ -82,24 +82,32 @@ Import from `@stnd/press/helpers` to avoid pulling in the rendering engine:
 
 ```js
 import {
-  parseFrontmatter,          // Parse YAML frontmatter from markdown
-  extractTitleFromContent,   // Extract title from headings or first line
-  createPreview,             // Generate plain-text excerpt
-  getReadingTime,            // Estimate reading time
-  applyFrontmatterEnrichment,// Add computed metadata to frontmatter
-  extractCssVariables,       // Convert theme_* keys to CSS custom properties
-  generateOgImageUrl,        // Build OG image URL from metadata
-  shouldShowIndex,           // Check if content needs a table of contents
+  parseFrontmatter, // Parse YAML frontmatter from markdown
+  extractTitleFromContent, // Extract title from headings or first line
+  createPreview, // Generate plain-text excerpt
+  getReadingTime, // Estimate reading time
+  applyFrontmatterEnrichment, // Add computed metadata to frontmatter
+  extractCssVariables, // Convert theme_* keys to CSS custom properties
+  generateOgImageUrl, // Build OG image URL from metadata
+  shouldShowIndex, // Check if content needs a table of contents
 } from "@stnd/press/helpers";
 ```
 
 ### Typography (direct access)
 
 ```js
-import { runPreProcessing, runPostProcessing, getRulesForLocale } from "@stnd/press";
+import {
+  runPreProcessing,
+  runPostProcessing,
+  getRulesForLocale,
+} from "@stnd/press";
 
 // Or access configuration directly
-import { typographyRules, orphanWords, fractionMap } from "@stnd/press/typography/config.js";
+import {
+  typographyRules,
+  orphanWords,
+  fractionMap,
+} from "@stnd/press/typography/config.js";
 ```
 
 ### Heading Anchors
@@ -119,15 +127,15 @@ Fragment links like `#my-heading` work out of the box — no post-processing nee
 
 Press applies locale-aware typographic rules automatically:
 
-| Rule | Example | Result |
-|:-----|:--------|:-------|
-| Em dash | `--` | — |
-| Ellipsis | `...` | … |
-| Smart quotes | `"hello"` | "hello" |
-| Fractions | `1/2` | ½ |
-| Arrows | `->` | → |
-| Orphan prevention | `a cat` | `a` + non-breaking space + `cat` |
-| French spacing | `Bonjour !` | Thin space before `!` |
+| Rule              | Example     | Result                           |
+| :---------------- | :---------- | :------------------------------- |
+| Em dash           | `--`        | —                                |
+| Ellipsis          | `...`       | …                                |
+| Smart quotes      | `"hello"`   | "hello"                          |
+| Fractions         | `1/2`       | ½                                |
+| Arrows            | `->`        | →                                |
+| Orphan prevention | `a cat`     | `a` + non-breaking space + `cat` |
+| French spacing    | `Bonjour !` | Thin space before `!`            |
 
 ### Supported Locales
 
@@ -151,7 +159,9 @@ This is a tip callout with an icon.
 
 ::columns 2
 Left column content.
+
 ---
+
 Right column content.
 ::end
 

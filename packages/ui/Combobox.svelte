@@ -31,6 +31,14 @@
     class: className = "",
     name = "",
     id = "",
+    // Preview-related options (optional)
+    preview = false,
+    previewOnHover = true,
+    previewOnSelect = true,
+    // Optional callback: parent can pass a function to load a font (e.g. loadGoogleFont)
+    loadFont = null,
+    // Debounce delay (ms) before invoking preview loader on hover
+    previewDebounce = 100,
     ...props
   } = $props();
 
@@ -38,6 +46,46 @@
   let searchQuery = $state("");
   let containerElement = $state();
   let inputElement = $state();
+
+  // Preview helpers (font previewing / lazy loading)
+  let _previewTimer = null;
+
+  function cancelPreview() {
+    if (_previewTimer) {
+      clearTimeout(_previewTimer);
+      _previewTimer = null;
+    }
+  }
+
+  function triggerPreview(optValue) {
+    if (!preview) return;
+    // call provided loader callback if available
+    try {
+      if (typeof loadFont === "function") {
+        loadFont(optValue);
+      }
+    } catch (err) {
+      // swallow loader errors
+    }
+    // Dispatch a DOM-level preview event for parents to listen if desired
+    if (containerElement) {
+      containerElement.dispatchEvent(
+        new CustomEvent("preview", {
+          detail: { value: optValue },
+          bubbles: true,
+        }),
+      );
+    }
+  }
+
+  function schedulePreview(optValue) {
+    cancelPreview();
+    if (!preview || !previewOnHover) return;
+    _previewTimer = setTimeout(() => {
+      triggerPreview(optValue);
+      _previewTimer = null;
+    }, previewDebounce);
+  }
 
   let filteredOptions = $derived.by(() => {
     let filtered = options.filter((opt) =>
@@ -93,7 +141,28 @@
 
   function selectOption(optValue) {
     value = optValue;
+    // Trigger preview-on-select if enabled
+    if (preview && previewOnSelect) {
+      try {
+        if (typeof loadFont === "function") {
+          loadFont(optValue);
+        }
+      } catch (err) {
+        // ignore
+      }
+      if (containerElement) {
+        containerElement.dispatchEvent(
+          new CustomEvent("preview", {
+            detail: { value: optValue },
+            bubbles: true,
+          }),
+        );
+      }
+    }
+
     close();
+    cancelPreview();
+
     if (containerElement) {
       containerElement.dispatchEvent(
         new CustomEvent("change", {
@@ -220,6 +289,8 @@
               class:selected={value === opt.value}
               role="option"
               aria-selected={value === opt.value}
+              onmouseenter={() => schedulePreview(opt.value)}
+              onmouseleave={cancelPreview}
               onclick={() => selectOption(opt.value)}
             >
               <span class="item-label truncate">{opt.label}</span>

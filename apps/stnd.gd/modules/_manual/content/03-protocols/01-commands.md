@@ -9,6 +9,7 @@ Standard Garden features a powerful command palette system (called **The Gate**)
 ## Accessing the Gate
 
 Open the command palette in any of these ways:
+
 - Press `Cmd+K` (Mac) or `Ctrl+K` (Windows/Linux)
 - Click the **☰** hamburger menu in the header
 - Type `::` anywhere on the page
@@ -20,30 +21,37 @@ Open the command palette in any of these ways:
 Navigate the garden with instant keyboard-driven shortcuts.
 
 ### `::home`
+
 **Return to the root**  
 Navigate to the homepage.
 
 ### `::mycelium`
+
 **Discover connections across gardens**  
 Explore the network graph showing connections between notes and discover related content.
 
 ### `::daily`
+
 **Today's inspiration**  
 View today's curated content and recent activity.
 
 ### `::random`
+
 **I'm Feeling Lucky**  
 Navigate to a random public note in the garden.
 
 ### `::standard`
+
 **The manifesto**  
 View the Standard Garden manifesto and philosophy.
 
 ### `::manual`
+
 **The Manual**  
 Access documentation and operating instructions (you are here).
 
 ### `::documentations`
+
 **Documentations**  
 View the Standard manifesto and philosophy (navigates to the same page as `::standard`).
 
@@ -83,14 +91,17 @@ All 20 available themes:
 Control light/dark mode independently from theme:
 
 ### `::light`
+
 **Force light color scheme**  
 Switch to light mode regardless of system preference.
 
 ### `::dark`
+
 **Force dark color scheme**  
 Switch to dark mode regardless of system preference.
 
 ### `::auto`
+
 **Follow system color scheme preference**  
 Automatically switch between light and dark based on your OS settings.
 
@@ -101,46 +112,57 @@ Automatically switch between light and dark based on your OS settings.
 Markdown formatting helpers. **Context**: Only available in `/press` (the editor).
 
 ### `::heading`
+
 **Insert markdown heading**  
 Insert `## ` for a heading (H1: `#`, H2: `##`, H3: `###`, etc.)
 
 ### `::code`
+
 **Insert fenced code block**  
 Insert triple backticks code block with cursor positioned inside.
 
 ### `::bold`
+
 **Insert bold text**  
 Insert `****` with cursor positioned between asterisks.
 
 ### `::italic`
+
 **Insert italic text**  
 Insert `**` with cursor positioned between asterisks.
 
 ### `::link`
+
 **Insert markdown link**  
 Insert `[text](url)` template with cursor in the text position.
 
 ### `::list`
+
 **Insert bulleted list**  
 Insert `- ` for a list item.
 
 ### `::quote`
+
 **Insert blockquote**  
 Insert `> ` for a blockquote.
 
 ### `::hr`
+
 **Insert horizontal rule**  
 Insert `---` divider line.
 
 ### `::view-raw`
+
 **Raw Mode (Mechanic mode)**  
 Switch to raw markdown view for precise editing.
 
 ### `::view-formatted`
+
 **Formatted Mode (Weaver mode)**  
 Switch to formatted/preview view.
 
 ### `::view`
+
 **Toggle View Mode**  
 Toggle between raw and formatted editor modes.
 
@@ -151,10 +173,12 @@ Toggle between raw and formatted editor modes.
 Authentication and account management.
 
 ### `::profile`
+
 **View your public profile page**  
 Navigate to your profile at `/@username`.
 
 ### `::logout`
+
 **End your session and log out**  
 Sign out of your current session and return to the homepage.
 
@@ -165,34 +189,42 @@ Sign out of your current session and return to the homepage.
 Create, edit, and manage your notes.
 
 ### `::new`
+
 **Create a new note**  
 Open the Press (editor) to write a new note.
 
 ### `::edit`
+
 **Edit note you're currently viewing**  
 Open the current note in the editor. If not viewing a note, opens a blank editor.
 
 ### `::delete`
+
 **Permanently remove this note**  
 Delete the current note (with confirmation prompt). This action cannot be undone.
 
 ### `::copy`
+
 **Copy short link to clipboard**  
 Copy the short URL (`stdn.gd/...`) for the current note to your clipboard.
 
 ### `::export`
+
 **Download current note as markdown file**  
 Export the note as a `.md` file for local storage or use in other tools.
 
 ### `::export-with-attachments`
+
 **Download current note as ZIP including all attachments**  
 Export the note and all its attachments (images, files) as a ZIP archive.
 
 ### `::export-my-garden`
+
 **Download all your notes with attachments as ZIP**  
 Export your entire garden (all notes and attachments) as a single ZIP file.
 
 ### `::copy-content`
+
 **Copy raw markdown content to clipboard**  
 Copy the raw markdown source of the current note to your clipboard.
 
@@ -203,8 +235,10 @@ Copy the raw markdown source of the current note to your clipboard.
 Open complex UI screens and information panels within the Gate.
 
 ### `::login`
+
 **Open login view**  
 Sign in or create a new account via email authentication:
+
 1. Enter your email address
 2. Check your email for a 6-digit code
 3. Enter the code
@@ -213,18 +247,22 @@ Sign in or create a new account via email authentication:
 **Size**: Standard width, standard height
 
 ### `::share`
+
 **Get shareable links for this note**  
 View and copy various share links (canonical URL, short link, etc.)  
 **Size**: Compact width, small height
 
 ### `::api`
+
 **View your personal API key**  
 Display your API key for programmatic access to Standard Garden.  
 **Size**: Compact width, small height
 
 ### `::soul`
+
 **Identity, boundaries, and essence**  
 View and manage your identity in the garden:
+
 - **Identity**: Username, email, unique soul ID
 - **Expression**: Theme customization
 - **Boundaries**: Privacy settings
@@ -236,21 +274,25 @@ This isn't administration—it's **essence**. This machine has a ghost.
 **Size**: Compact width, small height
 
 ### `::welcome`
+
 **Original welcome screen**  
 View the welcome introduction to Standard Garden.  
 **Size**: Standard width, standard height
 
 ### `::help`
+
 **The essential guide to the garden's soul and utility**  
 View the Field Guide with comprehensive documentation.  
 **Size**: Standard width, standard height
 
 ### `::midcentury`
+
 **Generative organic art view**  
 Experience the Midcentury Garden with generative art.  
 **Size**: Standard width, standard height
 
 ### `::molds`
+
 **Physarum polycephalum simulation**  
 Watch a simulation of slime molds exploring space.  
 **Size**: Standard width, standard height
@@ -262,6 +304,7 @@ Watch a simulation of slime molds exploring space.
 Switch the interface language (UI only, not content language).
 
 ### `::language`
+
 **Change Language**  
 Display available language options: `::lang-en`, `::lang-fr`, `::lang-de`, `::lang-it`, `::lang-es`
 
@@ -282,6 +325,7 @@ Display available language options: `::lang-en`, `::lang-fr`, `::lang-de`, `::la
 Development and diagnostic tools.
 
 ### `::debug`
+
 **Toggle Debug Mode**  
 Enable/disable debug overlays and logging for development purposes.
 
@@ -291,26 +335,28 @@ Enable/disable debug overlays and logging for development purposes.
 
 Some commands are only available in specific contexts:
 
-| Context | Description | Available Commands |
-|---------|-------------|-------------------|
-| **Global** | Available everywhere | Most commands (navigation, themes, system) |
-| **Editor** | Only in `/press` | `::heading`, `::code`, `::bold`, `::italic`, `::link`, `::list`, `::quote`, `::hr`, `::view-raw`, `::view-formatted`, `::view` |
-| **Note** | Only on note pages | `::edit`, `::delete`, `::copy`, `::export*`, `::copy-content` |
-| **Profile** | Only on user profiles | Profile-specific commands |
-| **Mycelium** | Only on mycelium page | Network-specific commands |
-| **Home** | Only on homepage | Homepage-specific commands |
+| Context      | Description           | Available Commands                                                                                                             |
+| ------------ | --------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| **Global**   | Available everywhere  | Most commands (navigation, themes, system)                                                                                     |
+| **Editor**   | Only in `/press`      | `::heading`, `::code`, `::bold`, `::italic`, `::link`, `::list`, `::quote`, `::hr`, `::view-raw`, `::view-formatted`, `::view` |
+| **Note**     | Only on note pages    | `::edit`, `::delete`, `::copy`, `::export*`, `::copy-content`                                                                  |
+| **Profile**  | Only on user profiles | Profile-specific commands                                                                                                      |
+| **Mycelium** | Only on mycelium page | Network-specific commands                                                                                                      |
+| **Home**     | Only on homepage      | Homepage-specific commands                                                                                                     |
 
 ---
 
 ## Usage Tips
 
 ### Quick Search
+
 - Type `::` to see all available commands
 - Start typing to filter commands by name
 - Use arrow keys to navigate
 - Press `Enter` to execute
 
 ### Keyboard Navigation
+
 - `↑` / `↓` - Navigate through commands
 - `Enter` - Execute selected command
 - `Esc` - Close the Gate

@@ -20,6 +20,7 @@ The Continuity folio tracks which pages users visit and provides a `/resume` end
 This spore demonstrates the full folio architecture:
 
 ### 1. Roots Layer (Build-Time)
+
 ```javascript
 roots: {
   routes: [
@@ -33,6 +34,7 @@ roots: {
 - Injects client-side tracking script on every page
 
 ### 2. Runtime Layer (Client-Side)
+
 ```javascript
 launcher: {
   label: "Resume Last Page",
@@ -67,12 +69,15 @@ The `continuity:` prefix follows the "folio:setting" naming convention, making i
 ### For Developers
 
 **Remove the folio**:
+
 ```bash
 rm -rf apps/web/src/folios/continuity/
 ```
+
 The site will continue to work - no dependencies on core systems.
 
 **Test the endpoint**:
+
 ```bash
 # Visit a page (sets cookie)
 curl -c cookies.txt http://localhost:8089/@alice/some-note
@@ -85,6 +90,7 @@ curl -b cookies.txt -L http://localhost:8089/resume
 ## Excluded Paths
 
 The tracker skips these paths to avoid noise:
+
 - Homepage (`/`)
 - Resume endpoint itself (`/resume`)
 - API routes (`/api/*`)
@@ -94,6 +100,7 @@ The tracker skips these paths to avoid noise:
 ## Why a Cookie, Not localStorage?
 
 Cookies work both client-side (JavaScript) and server-side (endpoint). This lets us:
+
 1. **Track on client**: No server roundtrip for tracking
 2. **Read on server**: `/resume` endpoint can read the value
 3. **Persist across sessions**: Works even if you close the tab
@@ -103,7 +110,9 @@ Cookies work both client-side (JavaScript) and server-side (endpoint). This lets
 The spore includes multiple security measures:
 
 ### Open Redirect Prevention
+
 The `/resume` endpoint validates all redirect paths to prevent open redirect vulnerabilities:
+
 - ✅ Allows: Valid relative paths like `/@alice/note`
 - ❌ Rejects: Protocol-relative URLs like `//evil.com`
 - ❌ Rejects: Absolute URLs like `http://evil.com`
@@ -111,22 +120,26 @@ The `/resume` endpoint validates all redirect paths to prevent open redirect vul
 - ❌ Rejects: Data URLs like `data:text/html,...`
 
 ### Cookie Security
+
 - `Secure` flag ensures cookies only transmit over HTTPS in production
 - `SameSite=Lax` prevents CSRF attacks
 - 7-day expiration limits exposure window
 
 ### No Production Logging
+
 Debug logging removed from production code to avoid console clutter and potential information leakage.
 
 ## Comparison to Old System
 
 ### Before (Middleware-based)
+
 - Hardcoded in `middleware.js`
 - Cookie: `stdn_last_path`
 - Automatic redirect from `/` → last page
 - Couldn't be removed without breaking site
 
 ### After (Spore-based)
+
 - Self-contained folio
 - Cookie: `continuity:last-page`
 - Manual opt-in via `/resume` endpoint
@@ -137,6 +150,7 @@ Debug logging removed from production code to avoid console clutter and potentia
 This spore embodies Standard Garden's principle: **Features should be removable.**
 
 Page continuity is nice-to-have, not need-to-have. By making it a spore:
+
 - New users don't need to learn it
 - Power users can discover it organically
 - Developers can remove it if it doesn't fit their use case

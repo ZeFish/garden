@@ -13,15 +13,16 @@ All modules live in: **`module/[feature-name]/index.module.js`**
 Every module is accessible via the `@module` import alias:
 
 ```javascript
-import { Root } from '@module/core/models';
-import { User } from '@module/core/models/User';
-import Author from '@module/core/models/Author';
-import { getCurrentSlug } from '@module/core/client/urls';
+import { Root } from "@module/core/models";
+import { User } from "@module/core/models/User";
+import Author from "@module/core/models/Author";
+import { getCurrentSlug } from "@module/core/client/urls";
 ```
 
 This alias is auto-registered by `@stnd/core` — no manual Vite or tsconfig wiring needed.
 
 Each module is in its own folder to make it easy to:
+
 - **Add**: Create a new folder with an `index.module.js` file
 - **Disable**: Prefix the folder name with `_` (e.g., `_disabled-feature/`)
 - **Remove**: Delete the entire folder
@@ -80,13 +81,13 @@ export default {
   roots: {
     routes: [{ path: "/my-feature", entrypoint: "./feature.endpoint.js" }],
     styles: ["./feature.scss"],
-    scripts: ["./feature.js"]
+    scripts: ["./feature.js"],
   },
 
   // Restrictions (optional)
   restrictions: {
     tiers: ["free", "pro"],
-    roles: ["admin"]
+    roles: ["admin"],
   },
 
   // RUNTIME: Standard Garden Hooks (all optional)
@@ -115,7 +116,7 @@ export default {
   graft: {
     label: "Apply Feature",
     filter: (selection) => selection.length > 0,
-    action: (selection) => console.log("Selected:", selection)
+    action: (selection) => console.log("Selected:", selection),
   },
 
   // Layer 5: Frontmatter Enrichment
@@ -126,9 +127,7 @@ export default {
   // },
 
   // Middleware (optional — runs in the Astro request pipeline)
-  middleware: [
-    { entrypoint: "./middleware.ts", order: -100 }
-  ],
+  middleware: [{ entrypoint: "./middleware.ts", order: -100 }],
 };
 ```
 
@@ -140,14 +139,14 @@ The configuration in `astro.config.mjs` points to the `module` folder:
 
 ```javascript
 standard({
-  moduleFolder: 'module', // Discover all modules (this is the default)
-})
+  moduleFolder: "module", // Discover all modules (this is the default)
+});
 ```
 
 Your modules are then available via the `virtual:standard/modules` module:
 
 ```javascript
-import { modules as modules } from 'virtual:standard/modules';
+import { modules as modules } from "virtual:standard/modules";
 ```
 
 Just create the folder and manifest, and it lives.
@@ -174,7 +173,7 @@ Restrict a module to specific Astro commands (`dev`, `build`, or `preview`) usin
 export default {
   id: "dev-tools",
   name: "Dev Tools",
-  environment: "dev",           // Only during `astro dev`
+  environment: "dev", // Only during `astro dev`
   // ...
 };
 ```
@@ -182,42 +181,43 @@ export default {
 Accepts a string or an array of strings:
 
 ```javascript
-environment: ["dev", "preview"] // Dev and preview, but not production build
+environment: ["dev", "preview"]; // Dev and preview, but not production build
 ```
 
 Omit the field to load in all environments (the default).
 
 ## 📂 Current Modules
 
-| Module | Purpose |
-| :--- | :--- |
-| **core** 🦴 | **Foundation** — Domain models (Root, User, Author, Note, Garden), core layouts (Base, Forest, Header, Footer), client boot, stones (shared UI). The binding that holds all modules together. |
-| **pages** | Route pages: index, slug, profile, daily, random, mycelium, pricing |
-| **launcher** | Launcher views: Login, Soul, Share, API, Welcome, Moderator |
-| **writer** | The Writer (note editor) |
-| **writer-toolbar** | Toolbar extensions for the Writer |
-| **api** | API route endpoints |
-| **cdn** | CDN/asset handling |
-| **continuity** | State continuity across navigation |
-| **design** | Design system extensions |
-| **domain-extended** | Custom domain actions |
-| **export** | Note export (markdown, garden zip) |
-| **graft** | Graft toolbar (text selection actions) |
-| **manual** | Manual/documentation routes |
-| **moderator** | Moderation dashboard |
-| **press-math** | Math rendering (KaTeX) — moved to `@stnd/modules` |
-| **press-mermaid** | Diagram rendering (Mermaid) — moved to `@stnd/modules` |
-| **press-p5** | Creative coding (p5.js) |
-| **raw** | Raw markdown endpoint |
-| **static** | Static page rendering |
-| **upload-system** | Drag & drop file uploads |
-| **user-feed** | RSS feed generation |
+| Module              | Purpose                                                                                                                                                                                       |
+| :------------------ | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **core** 🦴         | **Foundation** — Domain models (Root, User, Author, Note, Garden), core layouts (Base, Forest, Header, Footer), client boot, stones (shared UI). The binding that holds all modules together. |
+| **pages**           | Route pages: index, slug, profile, daily, random, mycelium, pricing                                                                                                                           |
+| **launcher**        | Launcher views: Login, Soul, Share, API, Welcome, Moderator                                                                                                                                   |
+| **writer**          | The Writer (note editor)                                                                                                                                                                      |
+| **writer-toolbar**  | Toolbar extensions for the Writer                                                                                                                                                             |
+| **api**             | API route endpoints                                                                                                                                                                           |
+| **cdn**             | CDN/asset handling                                                                                                                                                                            |
+| **continuity**      | State continuity across navigation                                                                                                                                                            |
+| **design**          | Design system extensions                                                                                                                                                                      |
+| **domain-extended** | Custom domain actions                                                                                                                                                                         |
+| **export**          | Note export (markdown, garden zip)                                                                                                                                                            |
+| **graft**           | Graft toolbar (text selection actions)                                                                                                                                                        |
+| **manual**          | Manual/documentation routes                                                                                                                                                                   |
+| **moderator**       | Moderation dashboard                                                                                                                                                                          |
+| **press-math**      | Math rendering (KaTeX) — moved to `@stnd/modules`                                                                                                                                             |
+| **press-mermaid**   | Diagram rendering (Mermaid) — moved to `@stnd/modules`                                                                                                                                        |
+| **press-p5**        | Creative coding (p5.js)                                                                                                                                                                       |
+| **raw**             | Raw markdown endpoint                                                                                                                                                                         |
+| **static**          | Static page rendering                                                                                                                                                                         |
+| **upload-system**   | Drag & drop file uploads                                                                                                                                                                      |
+| **user-feed**       | RSS feed generation                                                                                                                                                                           |
 
 ## 🏗️ Architecture Note
 
 The application-specific hooks (Launcher, Atelier, Press, Graft) are **Standard Garden specific**. They extend the generic module interface from `@stnd/core`.
 
 The framework itself (`@stnd/core`) provides:
+
 - Module discovery via glob patterns (configured in `astro.config.mjs`)
 - Virtual module generation (`virtual:standard/modules`)
 - The `@module` import alias (auto-registered)

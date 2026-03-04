@@ -55,7 +55,7 @@ const scales = [
   </header>
 
   <section class="manual-section full">
-    <h2>1.0 Palette de Couleurs</h2>
+      <h2 class="brand-header">1.0 Palette de Couleurs</h2>
     <div class="grid-6 sm:grid-2 gap">
       {
         colors.map((color) => (
@@ -76,7 +76,7 @@ const scales = [
   </section>
 
   <section class="manual-section full">
-    <h2>2.0 Typographie</h2>
+      <h2 class="brand-header">2.0 Typographie</h2>
     <div class="typography-list">
       {
         typography.map((font) => (
@@ -90,15 +90,17 @@ const scales = [
             <div class="typography-info">
               <div class="typography-meta">
                 <strong>{font.name}</strong>
-                <code>{font.token.replace("var(", "").replace(")", "")}</code>
-                <code class="font-value" data-token={font.token} />
+                <span class="font-value" data-token={font.token} />
+                <!--code>{font.token.replace("var(", "").replace(")", "")}</code-->
+
               </div>
               <div
                 class="typography-preview"
                 style={`font-family: ${font.token}, ${font.fallback};`}
               >
-                Une application bien construite tient ensemble non pas par
-                magie, mais parce que chaque module connaît sa place.
+                  <h2>Whereas recognition of the inherent dignity</h2>
+                  <p>No one shall be subjected to arbitrary arrest, detention or exile. Everyone is entitled in full equality to a fair and public hearing by an independent and impartial tribunal, in the determination of his rights and obligations and of any criminal charge against him. No one shall be subjected to arbitrary interference with his privacy, family, home or correspondence, nor to attacks upon his honour and reputation. Everyone has the right to the protection of the law against such interference or attacks.</p>
+                  <p>Everyone has the right to freedom of thought, conscience and religion; this right includes freedom to change his religion or belief, and freedom, either alone or in community with others and in public or private, to manifest his religion or belief in teaching, practice, worship and observance. Everyone has the right to freedom of opinion and expression; this right includes freedom to hold opinions without interference and to seek, receive and impart information and ideas through any media and regardless of frontiers. Everyone has the right to rest and leisure, including reasonable limitation of working hours and periodic holidays with pay.</p>
               </div>
             </div>
           </div>
@@ -244,7 +246,7 @@ const scales = [
     margin-bottom: var(--space-8);
   }
 
-  .manual-section h2 {
+  .manual-section .brand-header {
     font-size: var(--scale-3, 1.5rem);
     font-weight: 700;
     text-transform: uppercase;
@@ -300,7 +302,7 @@ const scales = [
   }
 
   .typography-sample {
-    font-size: var(--scale-8, 6rem);
+    font-size: var(--scale-8);
     line-height: 1;
     min-width: 120px;
     text-align: center;
@@ -317,75 +319,23 @@ const scales = [
   .typography-meta {
     display: flex;
     align-items: baseline;
-    gap: var(--space);
+    gap: var(--space-half);
   }
 
   .typography-meta strong {
     font-weight: 600;
-    font-size: var(--scale-2);
+    font-size: var(--size-lg);
   }
 
   .typography-meta code {
-    font-size: var(--scale-d1);
-    color: var(--color-muted);
+    font-size: var(--size-xs);
+    color: var(--color-subtle);
   }
 
   .typography-preview {
-    font-size: var(--scale-3, 1.5rem);
-    line-height: var(--line-height, 1.5);
-  }
-
-  /* Scale */
-  .scale-list {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-  }
-
-  .scale-item {
-    display: flex;
-    align-items: center;
-    gap: var(--space-3);
-    padding: var(--space) 0;
-  }
-
-  .scale-label {
-    min-width: 120px;
-  }
-
-  .scale-label code {
-    font-family: var(--font-monospace, monospace);
-    color: var(--color-muted);
-    font-size: var(--scale-d1);
-  }
-
-  .scale-preview {
-    font-weight: 500;
-    line-height: 1;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  /* Shadows */
-  .shadow-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-    gap: var(--space-4);
-  }
-
-  .shadow-box {
-    aspect-ratio: 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background-color: var(--color-surface);
-    border-radius: var(--radius);
-    border: 1px solid var(--color-border);
-  }
-
-  .shadow-box code {
-    font-size: var(--scale-d1);
-    color: var(--color-muted);
+    font-size: var(--scale-base);
+    h2 {
+        font-family:inherit;
+    }
   }
 </style>

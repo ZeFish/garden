@@ -88,10 +88,10 @@ If the hook name starts with `astro:` or the entry ends in `.js`/`.ts`, it's tre
 export default {
   id: "my-feature",
   hooks: {
-    "astro:config:setup": "./hooks/setup.js",  // Astro native hook
-    "app:init": "./hooks/init.ts"              // Custom app hook
-  }
-}
+    "astro:config:setup": "./hooks/setup.js", // Astro native hook
+    "app:init": "./hooks/init.ts", // Custom app hook
+  },
+};
 ```
 
 ### 2. Interface Hooks (UI Plugs)
@@ -104,9 +104,9 @@ export default {
   id: "my-feature",
   hooks: {
     "header:top": ["./components/Banner.astro"],
-    "footer:bottom": "./components/Copyright.astro"
-  }
-}
+    "footer:bottom": "./components/Copyright.astro",
+  },
+};
 ```
 
 ### Consuming Hooks
@@ -143,8 +143,8 @@ Module middlewares are native Astro Middlewares. They must follow the `(context,
 // index.module.js
 export default {
   id: "auth",
-  middleware: [{ entrypoint: "./middleware.js", order: -100 }]
-}
+  middleware: [{ entrypoint: "./middleware.js", order: -100 }],
+};
 ```
 
 ```javascript
@@ -165,8 +165,8 @@ Modules can define Astro Content Collections.
 // index.module.js
 export default {
   id: "my-feature",
-  content: "./content.ts"
-}
+  content: "./content.ts",
+};
 ```
 
 ```typescript
@@ -176,7 +176,9 @@ import { glob } from "astro/loaders";
 
 export const myCollection = defineCollection({
   loader: glob({ pattern: "*.md", base: "./content/my-collection" }),
-  schema: z.object({ /* ... */ }),
+  schema: z.object({
+    /* ... */
+  }),
 });
 ```
 
@@ -205,9 +207,9 @@ export const collections = {
 `@stnd/core` automatically registers `@modules` as a Vite alias pointing to the app's `modules/` directory. Every app gets this for free — no manual tsconfig or Vite config needed.
 
 ```javascript
-import { Note } from '@modules/spine/models/Note';
-import Author from '@modules/spine/models/Author';
-import Base from '@modules/base/layouts/Base.astro';
+import { Note } from "@modules/spine/models/Note";
+import Author from "@modules/spine/models/Author";
+import Base from "@modules/base/layouts/Base.astro";
 ```
 
 The corresponding `tsconfig.json` path (for editor intellisense):
@@ -290,27 +292,27 @@ These built-in modules come with `@stnd/modules` and can be loaded via `moduleLo
 
 Every `@stnd` site ships with these. Opt out via `moduleExclude`.
 
-| Module | ID | Route | What it does |
-|:-------|:---|:------|:-------------|
-| `@stnd/modules/styles` | `stnd-styles` | — | Injects the Standard design stylesheet |
-| `@stnd/modules/robots` | `stnd-robots` | `/robots.txt` | Generates `robots.txt` from site config |
-| `@stnd/modules/headers` | `stnd-headers` | `/_headers` | Emits security headers (HSTS, X-Frame-Options, Permissions-Policy) |
-| `@stnd/modules/manifest` | `stnd-manifest` | `/site.webmanifest` | Serves the web app manifest |
-| `@stnd/modules/sitemap` | `stnd-sitemap` | — | Sitemap generation via `@astrojs/sitemap` |
+| Module                   | ID              | Route               | What it does                                                       |
+| :----------------------- | :-------------- | :------------------ | :----------------------------------------------------------------- |
+| `@stnd/modules/styles`   | `stnd-styles`   | —                   | Injects the Standard design stylesheet                             |
+| `@stnd/modules/robots`   | `stnd-robots`   | `/robots.txt`       | Generates `robots.txt` from site config                            |
+| `@stnd/modules/headers`  | `stnd-headers`  | `/_headers`         | Emits security headers (HSTS, X-Frame-Options, Permissions-Policy) |
+| `@stnd/modules/manifest` | `stnd-manifest` | `/site.webmanifest` | Serves the web app manifest                                        |
+| `@stnd/modules/sitemap`  | `stnd-sitemap`  | —                   | Sitemap generation via `@astrojs/sitemap`                          |
 
 ### Opt-In Modules
 
 Load these explicitly via `moduleLoad` when your site needs them.
 
-| Module | ID | Route | What it does |
-|:-------|:---|:------|:-------------|
-| `@stnd/modules/rss` | `stnd-rss` | `/rss.xml` | Generates an RSS 2.0 feed from site content and config |
-| `@stnd/modules/security-txt` | `stnd-security-txt` | `/.well-known/security.txt` | RFC 9116 security contact disclosure |
-| `@stnd/modules/humans` | `stnd-humans` | `/humans.txt` | The people and tools behind the site |
-| `@stnd/modules/themes` | `stnd-themes` | — | Theme/temperament stylesheet injection |
-| `@stnd/modules/lab` | `stnd-lab` | — | StandardLab CSS inspector (dev tool) |
-| `@stnd/modules/content` | `stnd-content` | `/[...slug]` | Content collection catch-all route |
-| `@stnd/modules/maintenance` | `stnd-maintenance` | `/maintenance` | Maintenance mode with redirect middleware |
+| Module                       | ID                  | Route                       | What it does                                           |
+| :--------------------------- | :------------------ | :-------------------------- | :----------------------------------------------------- |
+| `@stnd/modules/rss`          | `stnd-rss`          | `/rss.xml`                  | Generates an RSS 2.0 feed from site content and config |
+| `@stnd/modules/security-txt` | `stnd-security-txt` | `/.well-known/security.txt` | RFC 9116 security contact disclosure                   |
+| `@stnd/modules/humans`       | `stnd-humans`       | `/humans.txt`               | The people and tools behind the site                   |
+| `@stnd/modules/themes`       | `stnd-themes`       | —                           | Theme/temperament stylesheet injection                 |
+| `@stnd/modules/lab`          | `stnd-lab`          | —                           | StandardLab CSS inspector (dev tool)                   |
+| `@stnd/modules/content`      | `stnd-content`      | `/[...slug]`                | Content collection catch-all route                     |
+| `@stnd/modules/maintenance`  | `stnd-maintenance`  | `/maintenance`              | Maintenance mode with redirect middleware              |
 
 ## Usage in an App
 
@@ -345,10 +347,8 @@ To opt out of a specific default, use `moduleExclude`:
 standard({
   // Everything except the sitemap
   moduleExclude: ["@stnd/modules/sitemap"],
-  moduleLoad: [
-    "@stnd/modules/rss",
-  ],
-})
+  moduleLoad: ["@stnd/modules/rss"],
+});
 ```
 
 ## Philosophy
@@ -359,4 +359,5 @@ standard({
 - **Performance and clarity**: small, explicit manifests; no hidden magic.
 
 ---
-*"A well-bound app holds together not because of glue, but because every module knows its place."*
+
+_"A well-bound app holds together not because of glue, but because every module knows its place."_

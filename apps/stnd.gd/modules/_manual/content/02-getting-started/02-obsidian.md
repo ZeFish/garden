@@ -98,11 +98,13 @@ Standard Garden supports extended Markdown syntax for rich content.
 
 ```markdown
 # Heading 1
+
 ## Heading 2
+
 ### Heading 3
 
 **Bold text**
-*Italic text*
+_Italic text_
 
 - List item
 - Another item
@@ -137,7 +139,7 @@ This is a beautiful quote.
 
 ```javascript
 function hello() {
-  console.log('Hello, Standard Garden!');
+  console.log("Hello, Standard Garden!");
 }
 ```
 

@@ -13,15 +13,19 @@ A comprehensive, self-contained authentication module for the Standard Garden fr
 ## Getting Started
 
 ### 1. Database Setup
-This module requires specific tables in your Cloudflare D1 database. A `schema.sql` file is provided in this directory. 
+
+This module requires specific tables in your Cloudflare D1 database. A `schema.sql` file is provided in this directory.
 
 When you're ready to test locally or deploy, apply the schema using Wrangler:
+
 ```bash
 wrangler d1 execute <YOUR_DB_NAME> --local --file=packages/account/schema.sql
 ```
-*(Remove `--local` when applying to your production database).*
+
+_(Remove `--local` when applying to your production database)._
 
 ### 2. Environment Variables
+
 Ensure your application's `.dev.vars` (for local development) and Cloudflare environment secrets contain the following:
 
 ```env
@@ -33,6 +37,7 @@ GOOGLE_CLIENT_SECRET="your-google-client-secret"
 > **Note:** Generate a secure secret using `npx @better-auth/cli secret` or `openssl rand -base64 32`.
 
 ### 3. Application Integration
+
 In your app's `astro.config.js` (e.g., `apps/ade/astro.config.js`), ensure the module is loaded:
 
 ```javascript
@@ -52,13 +57,14 @@ export default defineConfig({
         // rpID: "my-app.com",      // Passkey Relying Party ID
         // baseURL: "https://auth.my-app.com",
         // trustedOrigins: ["https://my-app.com"]
-      }
+      },
     }),
   ],
 });
 ```
 
 ### 4. Google OAuth Setup
+
 To enable Google Login, you must configure a project in the [Google Cloud Console](https://console.cloud.google.com/):
 
 1. **Create Project**: Start a new project (e.g., `Utopie-ADE`).
@@ -71,23 +77,26 @@ To enable Google Login, you must configure a project in the [Google Cloud Consol
    - **Authorized redirect URIs**: `http://localhost:8083/api/auth/callback/google` (and `https://your-domain.com/api/auth/callback/google`).
 4. **Copy IDs**: Paste the Client ID and Secret into your `.env` or `.dev.vars`.
 5. **Passkey (WebAuthn) Setup**
-Passkeys require a secure context (HTTPS or Localhost).
+   Passkeys require a secure context (HTTPS or Localhost).
 
 - **Development**: Use `http://localhost:8083` or your local port. Note that some browsers require the `rpID` to match the exact hostname. The module defaults to `localhost`.
 - **Production**: Ensure `env.RP_ID` (or `account.rpID` in `astro.config.js`) is set to your domain (e.g., `ade.stnd.build`). You should also configure `env.RP_NAME` (or `account.rpName`) for the prompt display.
 
 ### 6. Client Usage
+
 In your Svelte frontend components, you can import the pre-configured better-auth clients:
 
 ```javascript
 import { signIn, signUp, useSession, signOut } from "@stnd/account/client";
 ```
+
 // Example Sign In
 const handleSignIn = async () => {
-  await signIn.social({
-    provider: "google"
-  });
+await signIn.social({
+provider: "google"
+});
 };
+
 ```
 
 ## Maintenance & Troubleshooting
@@ -97,3 +106,4 @@ If you see `Failed to initialize database adapter` or `db.insertInto is not a fu
 
 ### Origin Mismatch (403 Forbidden)
 Ensure `baseURL` in `auth.js` matches the port your app is actually running on (e.g., `8083` for ADE). BetterAuth's CSRF protection is strict about port numbers.
+```

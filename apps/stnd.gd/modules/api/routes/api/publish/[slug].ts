@@ -45,7 +45,9 @@ async function authenticateApiKey(db: any, apiKey: string) {
   const keyHash = await hashApiKey(apiKey);
 
   const row = await db
-    .prepare("SELECT id, username, email, role, tier FROM \"user\" WHERE api_key_hash = ?")
+    .prepare(
+      'SELECT id, username, email, role, tier FROM "user" WHERE api_key_hash = ?',
+    )
     .bind(keyHash)
     .first();
 
@@ -111,19 +113,25 @@ export async function PUT({ params, request, locals }: any) {
 
     if (existing && existing.raw.owner_id === user.id) {
       // UPDATE via model — Note.update now skips view increment and theme defaults
-      const updated = await Note.update(root, existing.raw.nano_id, { content, title });
+      const updated = await Note.update(root, existing.raw.nano_id, {
+        content,
+        title,
+      });
 
       if (!updated) {
         return json({ error: "Failed to update note" }, 500);
       }
 
       log.info(`Note updated via API: ${slug} by ${user.username}`);
-      return json({
-        success: true,
-        url: `/@${user.username}/${slug}`,
-        slug,
-        nano_id: updated.raw.nano_id,
-      }, 200);
+      return json(
+        {
+          success: true,
+          url: `/@${user.username}/${slug}`,
+          slug,
+          nano_id: updated.raw.nano_id,
+        },
+        200,
+      );
     } else {
       // CREATE — Note.create now accepts slug so the URL parameter is used exactly
       const note = await Note.create(root, {
@@ -134,12 +142,15 @@ export async function PUT({ params, request, locals }: any) {
       });
 
       log.info(`Note created via API: ${note.raw.slug} by ${user.username}`);
-      return json({
-        success: true,
-        url: `/@${user.username}/${note.raw.slug}`,
-        slug: note.raw.slug,
-        nano_id: note.raw.nano_id,
-      }, 201);
+      return json(
+        {
+          success: true,
+          url: `/@${user.username}/${note.raw.slug}`,
+          slug: note.raw.slug,
+          nano_id: note.raw.nano_id,
+        },
+        201,
+      );
     }
   } catch (error: any) {
     log.error("Publish API error:", error);

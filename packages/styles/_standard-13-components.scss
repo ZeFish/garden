@@ -70,7 +70,7 @@ a.btn {
 
   /* shadcn-style raised effect */
   box-shadow: var(--shadow-raised);
-  border: none;
+  border: var(--border);
 
   transition: all var(--transition-fast);
 
@@ -124,7 +124,7 @@ a.btn.secondary {
 
   &:hover {
     color: var(--color-accent);
-    background-color: var(--color-background);
+    background-color: var(--color-surface-high);
     box-shadow: var(--shadow-raised), var(--shadow-glow);
   }
 
@@ -215,6 +215,10 @@ a.btn.icon {
   padding: var(--leading);
   margin: 0;
   aspect-ratio: 1/1;
+  .stnd-icon {
+    position: relative;
+    top: -2px;
+  }
 }
 
 button.disabled,
@@ -510,6 +514,7 @@ a.badge.secondary:hover,
   background-color: var(--color-background);
   transition: all var(--transition);
   border-radius: var(--radius);
+  border: var(--border);
 
   &.hero {
     border-radius: 0;

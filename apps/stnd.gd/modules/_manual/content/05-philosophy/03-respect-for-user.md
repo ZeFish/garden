@@ -284,4 +284,4 @@ Speed is not a feature—it's **respect**.
 
 ---
 
-*Every second wasted is an apology we owe. We refuse to apologize.*
+_Every second wasted is an apology we owe. We refuse to apologize._

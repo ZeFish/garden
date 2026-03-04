@@ -41,6 +41,7 @@ If your note has a share button with text selection support:
 ## Example Usage
 
 ### Before
+
 ```
 "Check out my note about typography:"
 https://standard.garden/@alice/typography-basics
@@ -49,6 +50,7 @@ https://standard.garden/@alice/typography-basics
 ```
 
 ### After
+
 ```
 "Check out this key insight about kerning:"
 https://standard.garden/@alice/typography-basics#:~:text=Kerning%20is%20the%20space
@@ -59,16 +61,19 @@ https://standard.garden/@alice/typography-basics#:~:text=Kerning%20is%20the%20sp
 ## What URLs Look Like
 
 ### Regular Link
+
 ```
 https://standard.garden/@username/note-slug
 ```
 
 ### Deep Link (Short Selection)
+
 ```
 https://standard.garden/@username/note-slug#:~:text=selected%20text
 ```
 
 ### Deep Link (Long Selection)
+
 ```
 https://standard.garden/@username/note-slug#:~:text=beginning%20text,ending%20text
 ```
@@ -76,6 +81,7 @@ https://standard.garden/@username/note-slug#:~:text=beginning%20text,ending%20te
 ## When to Use Deep Links
 
 ✅ **Great for:**
+
 - Academic citations
 - Referencing specific arguments
 - Sharing key insights
@@ -84,35 +90,40 @@ https://standard.garden/@username/note-slug#:~:text=beginning%20text,ending%20te
 - Definitions or explanations
 
 ❌ **Not ideal for:**
+
 - Very long selections (use a summary instead)
 - Text that might change frequently
 - When you want readers to see full context first
 
 ## Browser Support
 
-| Browser | Support | Notes |
-|---------|---------|-------|
-| **Chrome** | ✅ Full | Version 89+ |
-| **Edge** | ✅ Full | Version 89+ |
-| **Safari** | ✅ Full | Version 16.1+ |
-| **Firefox** | ⚠️ Limited | Requires flag in about:config |
-| **Mobile Safari** | ✅ Full | iOS 16.1+ |
-| **Mobile Chrome** | ✅ Full | Android Chrome 89+ |
+| Browser           | Support    | Notes                         |
+| ----------------- | ---------- | ----------------------------- |
+| **Chrome**        | ✅ Full    | Version 89+                   |
+| **Edge**          | ✅ Full    | Version 89+                   |
+| **Safari**        | ✅ Full    | Version 16.1+                 |
+| **Firefox**       | ⚠️ Limited | Requires flag in about:config |
+| **Mobile Safari** | ✅ Full    | iOS 16.1+                     |
+| **Mobile Chrome** | ✅ Full    | Android Chrome 89+            |
 
 **Note:** On unsupported browsers, the link still works—it just won't highlight the text.
 
 ## Tips & Tricks
 
 ### 1. Keep Selections Moderate
+
 Select complete sentences or short paragraphs for best results. Very short selections (1-2 words) might match multiple places in the document.
 
 ### 2. Include Context
+
 If your selection is part of a larger argument, consider selecting a slightly longer passage that provides context.
 
 ### 3. Test Your Links
+
 Before sharing important deep links, test them in a different browser or incognito window to ensure they work as expected.
 
 ### 4. Use Descriptive Text
+
 When sharing, provide context about what the link points to:
 
 Good: "Here's the section on color theory: [link]"
@@ -121,12 +132,14 @@ Better: "Check out the explanation of OKLCH color space: [link]"
 ## Privacy & Security
 
 ✅ **Safe to use:**
+
 - Text fragments are read-only
 - They cannot modify page content
 - They cannot execute code
 - URLs are properly encoded
 
 ✅ **Privacy-friendly:**
+
 - The fragment is removed from the URL bar after highlighting
 - No tracking or analytics on fragment usage
 - Works without server-side processing
@@ -162,16 +175,19 @@ https://example.com/page#:~:text=[prefix-,]start[,end][,-suffix]
 ## Troubleshooting
 
 ### "Link doesn't highlight anything"
+
 - Browser might not support Text Fragments (check browser version)
 - Text might have changed since the link was created
 - Try selecting more specific text
 
 ### "Can't copy link"
+
 - Browser might not support Clipboard API
 - Check browser permissions for clipboard access
 - Try using the Gate command instead of keyboard shortcut
 
 ### "Selection is gone after pressing shortcut"
+
 - This is normal—the link is still copied correctly
 - The selection is cleared as part of the copy process
 

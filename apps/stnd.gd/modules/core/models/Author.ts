@@ -198,7 +198,7 @@ export default class Author {
 
     await this.root.db
       .prepare(
-        'UPDATE "user" SET settings = ?, updatedAt = strftime(\'%s\', \'now\') * 1000 WHERE id = ?',
+        "UPDATE \"user\" SET settings = ?, updatedAt = strftime('%s', 'now') * 1000 WHERE id = ?",
       )
       .bind(settingsJson, this.id)
       .run();
@@ -229,7 +229,7 @@ export default class Author {
 
     await this.root.db
       .prepare(
-        'UPDATE "user" SET custom_css = ?, custom_css_etag = ?, updatedAt = strftime(\'%s\', \'now\') * 1000 WHERE id = ?',
+        "UPDATE \"user\" SET custom_css = ?, custom_css_etag = ?, updatedAt = strftime('%s', 'now') * 1000 WHERE id = ?",
       )
       .bind(sanitized, etag, this.id)
       .run();
@@ -289,7 +289,7 @@ export default class Author {
 
     await this.root.db
       .prepare(
-        'UPDATE "user" SET custom_domain = ?, custom_domain_verified = 0, custom_domain_verification_token = ?, updatedAt = strftime(\'%s\', \'now\') * 1000 WHERE id = ?',
+        "UPDATE \"user\" SET custom_domain = ?, custom_domain_verified = 0, custom_domain_verification_token = ?, updatedAt = strftime('%s', 'now') * 1000 WHERE id = ?",
       )
       .bind(normalized, verificationToken, this.id)
       .run();
@@ -313,7 +313,7 @@ export default class Author {
     const now = new Date().toISOString();
     await this.root.db
       .prepare(
-        'UPDATE "user" SET custom_domain_verified = 1, custom_domain_verified_at = ?, updatedAt = strftime(\'%s\', \'now\') * 1000 WHERE id = ?',
+        "UPDATE \"user\" SET custom_domain_verified = 1, custom_domain_verified_at = ?, updatedAt = strftime('%s', 'now') * 1000 WHERE id = ?",
       )
       .bind(now, this.id)
       .run();
@@ -332,7 +332,7 @@ export default class Author {
 
     await this.root.db
       .prepare(
-        'UPDATE "user" SET custom_domain = NULL, custom_domain_verified = 0, custom_domain_verification_token = NULL, custom_domain_verified_at = NULL, updatedAt = strftime(\'%s\', \'now\') * 1000 WHERE id = ?',
+        "UPDATE \"user\" SET custom_domain = NULL, custom_domain_verified = 0, custom_domain_verification_token = NULL, custom_domain_verified_at = NULL, updatedAt = strftime('%s', 'now') * 1000 WHERE id = ?",
       )
       .bind(this.id)
       .run();
@@ -365,7 +365,7 @@ export default class Author {
 
     await this.root.db
       .prepare(
-        'UPDATE "user" SET email_address = ?, email_token = ?, updatedAt = strftime(\'%s\', \'now\') * 1000 WHERE id = ?',
+        "UPDATE \"user\" SET email_address = ?, email_token = ?, updatedAt = strftime('%s', 'now') * 1000 WHERE id = ?",
       )
       .bind(emailAddress, token, this.id)
       .run();
@@ -389,7 +389,7 @@ export default class Author {
 
     await this.root.db
       .prepare(
-        'UPDATE "user" SET email_address = ?, email_token = ?, updatedAt = strftime(\'%s\', \'now\') * 1000 WHERE id = ?',
+        "UPDATE \"user\" SET email_address = ?, email_token = ?, updatedAt = strftime('%s', 'now') * 1000 WHERE id = ?",
       )
       .bind(emailAddress, token, this.id)
       .run();
@@ -420,7 +420,7 @@ export default class Author {
 
     await this.root.db
       .prepare(
-        'UPDATE "user" SET api_key_hash = ?, updatedAt = strftime(\'%s\', \'now\') * 1000 WHERE id = ?',
+        "UPDATE \"user\" SET api_key_hash = ?, updatedAt = strftime('%s', 'now') * 1000 WHERE id = ?",
       )
       .bind(keyHash, this.id)
       .run();
@@ -466,7 +466,7 @@ export default class Author {
 
     await this.root.db
       .prepare(
-        'UPDATE "user" SET username = ?, updatedAt = strftime(\'%s\', \'now\') * 1000 WHERE id = ?',
+        "UPDATE \"user\" SET username = ?, updatedAt = strftime('%s', 'now') * 1000 WHERE id = ?",
       )
       .bind(newUsername, this.id)
       .run();

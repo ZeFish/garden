@@ -42,7 +42,7 @@ export const detect = (frontmatter, content) => {
  * @returns {string} - Transformed text
  */
 export const transform = (text, context = {}) => {
-  const { locale = 'en', rules = {} } = context;
+  const { locale = "en", rules = {} } = context;
   // Apply transformation
   return text;
 };
@@ -51,13 +51,13 @@ export const transform = (text, context = {}) => {
  * Plugin metadata
  */
 export const metadata = {
-  name: 'Typography Rule Name',
-  id: 'typography-rule-id',
-  description: 'What this rule does',
-  version: '1.0.0',
-  stage: 'post', // 'pre', 'post', or 'markdown'
+  name: "Typography Rule Name",
+  id: "typography-rule-id",
+  description: "What this rule does",
+  version: "1.0.0",
+  stage: "post", // 'pre', 'post', or 'markdown'
   priority: 50, // Lower = runs first (0-100)
-  locale: 'all', // 'all', 'en', 'fr', etc.
+  locale: "all", // 'all', 'en', 'fr', etc.
 };
 ```
 
@@ -72,16 +72,16 @@ export const detect = () => true;
 
 export const transform = (text) => {
   // Remove %%comments%% from content
-  return text.replace(/%%[\s\S]*?%%/g, '');
+  return text.replace(/%%[\s\S]*?%%/g, "");
 };
 
 export const metadata = {
-  name: 'Obsidian Comments',
-  id: 'typography-obsidian-comments',
-  description: 'Removes Obsidian-style %% comments from content',
-  version: '1.0.0',
-  stage: 'pre', // Run before markdown parsing
-  priority: 5,  // Run early
+  name: "Obsidian Comments",
+  id: "typography-obsidian-comments",
+  description: "Removes Obsidian-style %% comments from content",
+  version: "1.0.0",
+  stage: "pre", // Run before markdown parsing
+  priority: 5, // Run early
 };
 ```
 
@@ -91,25 +91,25 @@ That's it! Drop this file in the typography folder and register it.
 
 ### Core Rules (Always Active)
 
-| Plugin | Stage | Priority | What It Does |
-|--------|-------|----------|--------------|
-| punctuation | post | 10 | -- → —, ... → …, smart dashes |
-| quotes | post | 15 | "text" → "text", 'text' → 'text' |
-| fractions | post | 20 | 1/2 → ½, 3/4 → ¾ |
-| arrows | post | 25 | -> → →, <- → ← |
-| spacing | post | 30 | French spacing (thin space before :;!?) |
-| orphans | post | 40 | Prevent single words (non-breaking spaces) |
-| widows | post | 45 | Prevent last-line single words |
-| emojis | post | 90 | Replace text emojis with SVG icons |
+| Plugin      | Stage | Priority | What It Does                               |
+| ----------- | ----- | -------- | ------------------------------------------ |
+| punctuation | post  | 10       | -- → —, ... → …, smart dashes              |
+| quotes      | post  | 15       | "text" → "text", 'text' → 'text'           |
+| fractions   | post  | 20       | 1/2 → ½, 3/4 → ¾                           |
+| arrows      | post  | 25       | -> → →, <- → ←                             |
+| spacing     | post  | 30       | French spacing (thin space before :;!?)    |
+| orphans     | post  | 40       | Prevent single words (non-breaking spaces) |
+| widows      | post  | 45       | Prevent last-line single words             |
+| emojis      | post  | 90       | Replace text emojis with SVG icons         |
 
 ### Syntax Rules (markdown-it integration)
 
-| Plugin | Stage | What It Does |
-|--------|-------|--------------|
-| **syntax** | **pre** | **::pattern layout directives** |
-| wikilinks | markdown | [[Link]] → `<a href>` |
-| tags | markdown | #tag → `<span class="tag">` |
-| obsidian-comments | pre | Strip %% comments |
+| Plugin            | Stage    | What It Does                    |
+| ----------------- | -------- | ------------------------------- |
+| **syntax**        | **pre**  | **::pattern layout directives** |
+| wikilinks         | markdown | [[Link]] → `<a href>`           |
+| tags              | markdown | #tag → `<span class="tag">`     |
+| obsidian-comments | pre      | Strip %% comments               |
 
 ### The Syntax Plugin (::syntax)
 
@@ -120,6 +120,7 @@ That's it! Drop this file in the typography folder and register it.
 The syntax plugin brings **layout primitives** to markdown through the `::pattern` notation. It supports three pattern types:
 
 #### 1. Smart Paragraph Patterns
+
 ```markdown
 ::hero
 
@@ -127,11 +128,13 @@ This paragraph will be rendered with hero styling.
 ```
 
 #### 2. Inline Patterns
+
 ```markdown
 ::note This is an important reminder.
 ```
 
 #### 3. Block Patterns
+
 ```markdown
 ::callout tip
 This is a helpful tip.
@@ -140,6 +143,7 @@ Can span multiple lines with **markdown** support.
 ```
 
 **Available Patterns:**
+
 - Layout: `::columns`, `::split`, `::grid`, `::cards`
 - Containers: `::hero-block`, `::small`, `::accent`, `::feature-block`, `::center`
 - Callouts: `::callout [+-]? type` (Obsidian-style with 13+ types)
@@ -158,7 +162,7 @@ Typography rules respect the `locale` metadata field:
 ```javascript
 export const metadata = {
   // ...
-  locale: 'fr', // Only run for French content
+  locale: "fr", // Only run for French content
 };
 ```
 
@@ -167,6 +171,7 @@ export const metadata = {
 ## 🎯 Priority System
 
 Plugins run in priority order (0-100):
+
 - **0-20**: Critical preprocessing (comments, protection)
 - **20-50**: Core typography (punctuation, quotes)
 - **50-80**: Enhancement (fractions, arrows)

@@ -45,7 +45,7 @@ export interface UserData {
   role?: string;
   tier?: string;
   settings?: string | unknown; // JSON column for user preferences
-  api_key_hash?: string;       // SHA-256 hash of the user's API key (never plaintext)
+  api_key_hash?: string; // SHA-256 hash of the user's API key (never plaintext)
   isAnonymous?: boolean;
   isAuthenticated?: boolean;
   preferences?: UserPreferences;
@@ -92,11 +92,7 @@ export const ANONYMOUS_CONSTANTS = {
 // AUTH STORE — Delegates to canonical @stnd/account store
 // ============================================================================
 
-export {
-  userStore,
-  setUser,
-  clearUser,
-} from "@stnd/account/models/User.js";
+export { userStore, setUser, clearUser } from "@stnd/account/models/User.js";
 
 export function getUserPreferences(): UserPreferences {
   if (typeof document === "undefined") {
@@ -383,7 +379,7 @@ export default class User {
     const result = await db
       .prepare(
         `INSERT INTO "user" (id, name, email, emailVerified, tier, lang, createdAt, updatedAt) 
-         VALUES (?, 'Anonymous', ?, 1, 'anonymous', 'en', strftime('%s', 'now') * 1000, strftime('%s', 'now') * 1000)`
+         VALUES (?, 'Anonymous', ?, 1, 'anonymous', 'en', strftime('%s', 'now') * 1000, strftime('%s', 'now') * 1000)`,
       )
       .bind(crypto.randomUUID(), normalizedEmail)
       .run();
@@ -403,7 +399,7 @@ export default class User {
   // AUTHENTICATION FLOWS
   // ============================================================================
 
-  // Methods `requestAuthChallenge` and `verifyAuthCode` have been removed 
+  // Methods `requestAuthChallenge` and `verifyAuthCode` have been removed
   // and are now handled entirely by the @stnd/account module using BetterAuth
 
   // ============================================================================
@@ -417,9 +413,7 @@ export default class User {
    * For authenticated users: Updates both cookie (instant feedback) and DB (persistence)
    * For anonymous users: Updates cookie only
    */
-  async updatePreferences(
-    newPrefs: Partial<UserPreferences>,
-  ): Promise<void> {
+  async updatePreferences(newPrefs: Partial<UserPreferences>): Promise<void> {
     const updatedPrefs: UserPreferences = {
       ...(this.raw.preferences || DEFAULT_PREFERENCES),
       ...newPrefs,
@@ -513,7 +507,10 @@ export default class User {
             .run();
         }
       } catch (error) {
-        log.error("Failed to sync preferences to DB (cookie still updated):", error);
+        log.error(
+          "Failed to sync preferences to DB (cookie still updated):",
+          error,
+        );
       }
     }
 
@@ -565,7 +562,9 @@ export default class User {
       "raw" in note ? note.raw : "data" in note ? (note as any).data : note;
 
     if (noteData.id === "anonymous-system-user") {
-      log.debug("canView: Note is id anonymous-system-user (profile?), allowing.");
+      log.debug(
+        "canView: Note is id anonymous-system-user (profile?), allowing.",
+      );
       return { allowed: true, reason: "Special case anonymous ID" };
     }
 

@@ -31,32 +31,32 @@ This monorepo holds **two things**:
 
 ### L'art d'enseigner — The Business
 
-| App | What | Status |
-|:----|:-----|:-------|
-| **`apps/ade/`** | The actual business website. Services, chroniques (blog), formations (courses), boutique, testimonials. Built on `@stnd/core`. | **Active** — Production |
-| **`apps/ade-desktop/`** | Svelte + Tauri offline version. Parents can download content when internet is poor — traveling families, parental controls, WiFi down. | **Experimental** |
-| **`apps/ade/modules/apps/`** | Mini-apps inside ADE that will become purchasable resources and exercises for parents. | **Experimental** — Concept validated |
+| App                          | What                                                                                                                                   | Status                               |
+| :--------------------------- | :------------------------------------------------------------------------------------------------------------------------------------- | :----------------------------------- |
+| **`apps/ade/`**              | The actual business website. Services, chroniques (blog), formations (courses), boutique, testimonials. Built on `@stnd/core`.         | **Active** — Production              |
+| **`apps/ade-desktop/`**      | Svelte + Tauri offline version. Parents can download content when internet is poor — traveling families, parental controls, WiFi down. | **Experimental**                     |
+| **`apps/ade/modules/apps/`** | Mini-apps inside ADE that will become purchasable resources and exercises for parents.                                                 | **Experimental** — Concept validated |
 
 ### Standard::Garden — The Platform
 
-| App | What | Status |
-|:----|:-----|:-------|
-| **`apps/stnd.gd/`** | The app that started everything. A digital garden platform born from Obsidian frustration — no tool in the market respects the author and just shows a note without filling the brain with dopamine. Paste text, get a beautiful URL in 10 seconds. | **Active** — Production |
-| **`apps/stnd-obsidian/`** | The Obsidian plugin for Standard::Garden. Currently the **"official app"** — the bridge that removes friction to publish online. First funnel. Notion funnel planned next. Includes Standard Chisel (CSS snippet manager). | **Active** |
-| **`apps/stnd-mac/`** | A Swift tray icon experiment. Drag-and-drop files onto the macOS menu bar to upload to Standard::Garden. | **Experimental** |
+| App                       | What                                                                                                                                                                                                                                                | Status                  |
+| :------------------------ | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :---------------------- |
+| **`apps/stnd.gd/`**       | The app that started everything. A digital garden platform born from Obsidian frustration — no tool in the market respects the author and just shows a note without filling the brain with dopamine. Paste text, get a beautiful URL in 10 seconds. | **Active** — Production |
+| **`apps/stnd-obsidian/`** | The Obsidian plugin for Standard::Garden. Currently the **"official app"** — the bridge that removes friction to publish online. First funnel. Notion funnel planned next. Includes Standard Chisel (CSS snippet manager).                          | **Active**              |
+| **`apps/stnd-mac/`**      | A Swift tray icon experiment. Drag-and-drop files onto the macOS menu bar to upload to Standard::Garden.                                                                                                                                            | **Experimental**        |
 
 ### Standard Framework — The Homepage
 
-| App | What | Status |
-|:----|:-----|:-------|
+| App                    | What                                                                                                                                                                                                                                                                    | Status     |
+| :--------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :--------- |
 | **`apps/stnd.build/`** | Homepage for the `@stnd/*` framework. Eventually open source, so having a proper home matters. Also serves as: playground pages for testing components, and documentation for fatal errors (each error logs a link to an explanation page with the what, why, and how). | **Active** |
 
 ### Personal & Utility
 
-| App | What | Status |
-|:----|:-----|:-------|
-| **`apps/dashboard/`** | Personal Tauri + Svelte experiment. A dashboard app to play with window transparency and desktop UI — exploring how far you can chisel an app to look and feel beyond the browser sandbox. | **Experimental** — Personal |
-| **`apps/webhook-worker/`** | A Cloudflare Worker to eventually give a "Deploy" button inside Notion, so Francis's wife can update the site without touching code. | **Experimental** |
+| App                        | What                                                                                                                                                                                       | Status                      |
+| :------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :-------------------------- |
+| **`apps/dashboard/`**      | Personal Tauri + Svelte experiment. A dashboard app to play with window transparency and desktop UI — exploring how far you can chisel an app to look and feel beyond the browser sandbox. | **Experimental** — Personal |
+| **`apps/webhook-worker/`** | A Cloudflare Worker to eventually give a "Deploy" button inside Notion, so Francis's wife can update the site without touching code.                                                       | **Experimental**            |
 
 ---
 
@@ -66,67 +66,67 @@ Standard is a **modular Astro framework for building beautiful websites**. It pr
 
 ### The Pillars
 
-| Package | What | Status | Notes |
-|:--------|:-----|:-------|:------|
-| **`@stnd/core`** | **THE ORCHESTRATOR.** The Astro integration that bootstraps the module system, registers Vite aliases, injects styles, orchestrates middleware, and provides the Hook portal system. | **Core** | ⭐ Deserves its own documentation |
-| **`@stnd/styles`** | **THE DESIGN SYSTEM.** Golden ratio, Swiss grid, OKLCH color, typographic scale, baseline rhythm, prose layout, dark mode, print styles, e-ink support. | **Core** | ⭐ Deserves its own documentation |
-| **`@stnd/press`** | **THE CONTENT ENGINE.** Markdown rendering with typography transforms. Document conversion from DOCX, PDF, HTML, and RTF. Smart quotes, proper dashes, fractions — 500 years of typographic tradition. | **Core** | ⭐ Deserves its own documentation |
-| **`@stnd/server`** | Server infrastructure. `StandardRoot`, `StandardModel`, JWT authentication, sessions, CORS, error handling, i18n. | **Core** | |
+| Package            | What                                                                                                                                                                                                   | Status   | Notes                             |
+| :----------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------- | :-------------------------------- |
+| **`@stnd/core`**   | **THE ORCHESTRATOR.** The Astro integration that bootstraps the module system, registers Vite aliases, injects styles, orchestrates middleware, and provides the Hook portal system.                   | **Core** | ⭐ Deserves its own documentation |
+| **`@stnd/styles`** | **THE DESIGN SYSTEM.** Golden ratio, Swiss grid, OKLCH color, typographic scale, baseline rhythm, prose layout, dark mode, print styles, e-ink support.                                                | **Core** | ⭐ Deserves its own documentation |
+| **`@stnd/press`**  | **THE CONTENT ENGINE.** Markdown rendering with typography transforms. Document conversion from DOCX, PDF, HTML, and RTF. Smart quotes, proper dashes, fractions — 500 years of typographic tradition. | **Core** | ⭐ Deserves its own documentation |
+| **`@stnd/server`** | Server infrastructure. `StandardRoot`, `StandardModel`, JWT authentication, sessions, CORS, error handling, i18n.                                                                                      | **Core** |                                   |
 
 ### Authentication & Identity
 
-| Package | What | Status |
-|:--------|:-----|:-------|
+| Package             | What                                                                                              | Status     |
+| :------------------ | :------------------------------------------------------------------------------------------------ | :--------- |
 | **`@stnd/account`** | Better Auth wrapper. Account management, passkeys, Kysely D1 adapter. The framework's auth layer. | **Active** |
 
 ### UI & Presentation
 
-| Package | What | Status |
-|:--------|:-----|:-------|
-| **`@stnd/ui`** | UI component library. Dropdown, combobox, dialog manager, shared Astro/Svelte components. | **Active** |
-| **`@stnd/layout`** | Base boilerplate layouts. Meta tags, Open Graph, Schema.org, favicons — the invisible infrastructure of a well-made page. | **Active** |
-| **`@stnd/launcher`** | Universal command palette engine (Svelte 5 runes). Used everywhere across apps. | **Active** |
-| **`@stnd/views`** | Different views for the launcher. Might eventually merge into `@stnd/launcher` as a subfolder. | **Active** — May merge |
-| **`@stnd/icon`** | Icon system. Phosphor (`ph`) by default, MingCute for ADE. File-based SVGs with Iconify fallback. | **Work in progress** |
-| **`@stnd/fonts`** | Self-hosted typefaces as module manifests. Inter, Instrument Sans, IBM Plex Mono, Kalice, Cargo Diatype, and many more. A curated collection to play with. | **Active** |
-| **`@stnd/themes`** | Temperaments: Humanist, Technical, Editorial, Academic, International, Gallery. Each a complete design system. A real playground. | **Active** |
+| Package              | What                                                                                                                                                       | Status                 |
+| :------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------- | :--------------------- |
+| **`@stnd/ui`**       | UI component library. Dropdown, combobox, dialog manager, shared Astro/Svelte components.                                                                  | **Active**             |
+| **`@stnd/layout`**   | Base boilerplate layouts. Meta tags, Open Graph, Schema.org, favicons — the invisible infrastructure of a well-made page.                                  | **Active**             |
+| **`@stnd/launcher`** | Universal command palette engine (Svelte 5 runes). Used everywhere across apps.                                                                            | **Active**             |
+| **`@stnd/views`**    | Different views for the launcher. Might eventually merge into `@stnd/launcher` as a subfolder.                                                             | **Active** — May merge |
+| **`@stnd/icon`**     | Icon system. Phosphor (`ph`) by default, MingCute for ADE. File-based SVGs with Iconify fallback.                                                          | **Work in progress**   |
+| **`@stnd/fonts`**    | Self-hosted typefaces as module manifests. Inter, Instrument Sans, IBM Plex Mono, Kalice, Cargo Diatype, and many more. A curated collection to play with. | **Active**             |
+| **`@stnd/themes`**   | Temperaments: Humanist, Technical, Editorial, Academic, International, Gallery. Each a complete design system. A real playground.                          | **Active**             |
 
 ### Browser & Client
 
-| Package | What | Status |
-|:--------|:-----|:-------|
+| Package            | What                                                                                                   | Status     |
+| :----------------- | :----------------------------------------------------------------------------------------------------- | :--------- |
 | **`@stnd/client`** | Browser utilities. Keyboard shortcuts, touch gestures, clipboard, deep links, stores, e-ink detection. | **Active** |
-| **`@stnd/store`** | Framework store helpers and utilities. | **Active** |
+| **`@stnd/store`**  | Framework store helpers and utilities.                                                                 | **Active** |
 
 ### Content & Data
 
-| Package | What | Status |
-|:--------|:-----|:-------|
-| **`@stnd/modules`** | All built-in modules the framework offers: confetti, toast, lab, launcher, themes, fonts, keyboard, gestures, math, mermaid, p5, image-zoom, sitemap, robots, RSS, and more. | **Active** |
-| **`@stnd/loader`** | Custom content collection loader. Currently only supports Notion as a source. | **Active** |
-| **`@stnd/ingest`** | Utilities to import anything and convert to Markdown. Feels more like an app need than a framework feature — might move into `stnd.gd`. | **Active** — May relocate |
+| Package             | What                                                                                                                                                                         | Status                    |
+| :------------------ | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------ |
+| **`@stnd/modules`** | All built-in modules the framework offers: confetti, toast, lab, launcher, themes, fonts, keyboard, gestures, math, mermaid, p5, image-zoom, sitemap, robots, RSS, and more. | **Active**                |
+| **`@stnd/loader`**  | Custom content collection loader. Currently only supports Notion as a source.                                                                                                | **Active**                |
+| **`@stnd/ingest`**  | Utilities to import anything and convert to Markdown. Feels more like an app need than a framework feature — might move into `stnd.gd`.                                      | **Active** — May relocate |
 
 ### Tooling & Dev
 
-| Package | What | Status |
-|:--------|:-----|:-------|
-| **`@stnd/bin`** | CLI helper for creating new websites and modules from templates. | **Active** |
-| **`@stnd/log`** | Framework's scoped structured logging (server + client). | **Active** |
-| **`@stnd/lab`** | The lab panel. A live CSS token inspector that we love to play with. | **Active** |
+| Package           | What                                                                                                      | Status     |
+| :---------------- | :-------------------------------------------------------------------------------------------------------- | :--------- |
+| **`@stnd/bin`**   | CLI helper for creating new websites and modules from templates.                                          | **Active** |
+| **`@stnd/log`**   | Framework's scoped structured logging (server + client).                                                  | **Active** |
+| **`@stnd/lab`**   | The lab panel. A live CSS token inspector that we love to play with.                                      | **Active** |
 | **`@stnd/utils`** | Shared pure utility functions: slugify, deepMerge, formatDate, excerptWords, validateEmail, and 80+ more. | **Active** |
 
 ### Creative
 
-| Package | What | Status |
-|:--------|:-----|:-------|
+| Package         | What                                                                                                              | Status            |
+| :-------------- | :---------------------------------------------------------------------------------------------------------------- | :---------------- |
 | **`@stnd/art`** | New kid in town. Modular generative art (p5.js). Currently used for avatar creation, but has much more potential. | **New** — Growing |
 
 ### Legacy / Under Review
 
-| Package | What | Status |
-|:--------|:-----|:-------|
-| **`@stnd/ai`** | OpenRouter AI integration module. Not currently used. | **Unused** — May remove |
-| **`@stnd/cloudflare`** | Old Cloudflare integration utilities. | **Legacy** — Will remove after audit |
+| Package                | What                                                  | Status                               |
+| :--------------------- | :---------------------------------------------------- | :----------------------------------- |
+| **`@stnd/ai`**         | OpenRouter AI integration module. Not currently used. | **Unused** — May remove              |
+| **`@stnd/cloudflare`** | Old Cloudflare integration utilities.                 | **Legacy** — Will remove after audit |
 
 ---
 
@@ -175,6 +175,7 @@ export default defineConfig({
 ```
 
 This single integration:
+
 1. **Scans `modules/`** — Discovers and loads all module manifests
 2. **Configures Vite** — Sets up `@stnd/*` and `@modules/` aliases
 3. **Injects the design system** — CSS tokens, typography, grid
@@ -200,6 +201,7 @@ apps/my-app/modules/
 ```
 
 **Litmus test**: Delete the folder — does the site crash?
+
 - **YES** → Core module. Handle with care.
 - **NO** → Feature module. Should be safely removable.
 
@@ -217,13 +219,13 @@ apps/my-app/modules/
 
 We talk about code like a place you visit, not abstract computer science:
 
-| Code | Metaphor | Why |
-|:-----|:---------|:----|
-| Background | **Paper** | The surface where thoughts rest |
-| Text color | **Ink** | The permanent mark of content |
-| Accent | **Signal** | Where attention flows |
-| Border | **Rule** | Structural division |
-| Theme | **Temperament** | The DNA of content |
+| Code       | Metaphor        | Why                             |
+| :--------- | :-------------- | :------------------------------ |
+| Background | **Paper**       | The surface where thoughts rest |
+| Text color | **Ink**         | The permanent mark of content   |
+| Accent     | **Signal**      | Where attention flows           |
+| Border     | **Rule**        | Structural division             |
+| Theme      | **Temperament** | The DNA of content              |
 
 ### The Six Temperaments
 
@@ -260,12 +262,12 @@ cd apps/stnd.gd && pnpm build
 
 ## 📚 Documentation
 
-| File | What |
-|:-----|:-----|
-| [`AGENTS.md`](./AGENTS.md) | **AI agents start here.** Architecture, rules, patterns, every file location. |
-| [`ATLAS.md`](./ATLAS.md) | The poetic framework — how the system *feels*. |
-| [`packages/README.md`](./packages/README.md) | Full Standard Framework documentation. |
+| File                                         | What                                                                          |
+| :------------------------------------------- | :---------------------------------------------------------------------------- |
+| [`AGENTS.md`](./AGENTS.md)                   | **AI agents start here.** Architecture, rules, patterns, every file location. |
+| [`ATLAS.md`](./ATLAS.md)                     | The poetic framework — how the system _feels_.                                |
+| [`packages/README.md`](./packages/README.md) | Full Standard Framework documentation.                                        |
 
 ---
 
-> *"A well-made tool doesn't apologize for its purpose. It simply serves it with quiet dignity."*
+> _"A well-made tool doesn't apologize for its purpose. It simply serves it with quiet dignity."_

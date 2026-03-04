@@ -18,9 +18,11 @@ All protected endpoints require an API Key. You can find your API Key in the Sta
 ### User
 
 #### `GET /me`
+
 Returns the currently authenticated user's profile.
 
 **Response**:
+
 ```json
 {
   "id": 1,
@@ -34,34 +36,42 @@ Returns the currently authenticated user's profile.
 ### Notes
 
 #### `POST /notes`
+
 Create a new note.
 
 **Body**: `{"content": "Markdown content"}`
 
 #### `PUT /notes/:id`
+
 Edit a note.
 
 **Body**: `{"content": "Updated content"}`
 
 #### `DELETE /notes/:id`
+
 Delete a note.
 
 #### `GET /notes/latest`
+
 Get the most recently created note.
 
 #### `GET /notes/search?q=query`
+
 Search notes by content. Returns a list of matching notes.
 
 #### `GET /notes/random`
+
 Get a random note.
 
 ### Publishing & Uploads
 
 #### `POST /upload`
+
 Upload a file (e.g., image) to the Garden's storage (R2).
 
 **Format**: `multipart/form-data` with field `file`.
 **Response**:
+
 ```json
 {
   "success": true,
@@ -71,6 +81,7 @@ Upload a file (e.g., image) to the Garden's storage (R2).
 ```
 
 #### `PUT /publish/:slug`
+
 Sync or publish a note using a slug/filename as the identifier. This is useful for "one-way sync" from tools like Obsidian.
 
 **Body**: `{"content": "Markdown...", "title": "Optional Title"}`

@@ -47,6 +47,7 @@ We run on **Cloudflare's edge network**:
 - <50ms latency globally (fast = efficient)
 
 Traditional serverless:
+
 ```
 User in Tokyo → US-East server → 200ms latency
 Server spins up → 500ms cold start
@@ -55,6 +56,7 @@ Total: ~800ms + energy waste
 ```
 
 Standard Garden (edge):
+
 ```
 User in Tokyo → Tokyo edge node → 20ms latency
 Already running → 0ms cold start
@@ -200,13 +202,15 @@ Every feature must justify its weight:
 
 ```javascript
 // ❌ Bad: Import entire library
-import _ from 'lodash'; // 70kb
+import _ from "lodash"; // 70kb
 
 // ✅ Good: Import specific function
-import debounce from 'lodash-es/debounce'; // 3kb
+import debounce from "lodash-es/debounce"; // 3kb
 
 // ✅ Better: Write it yourself if simple
-function debounce(fn, ms) { /* 10 lines */ } // 0.1kb
+function debounce(fn, ms) {
+  /* 10 lines */
+} // 0.1kb
 ```
 
 ### Performance Budget
@@ -251,12 +255,14 @@ for (const user of users) {
 // ✅ Good: Single query with JOIN
 const placeholders = userIds.map(() => "?").join(", ");
 const notes = await db
-  .prepare(`
+  .prepare(
+    `
     SELECT users.*, notes.*
     FROM users
     LEFT JOIN notes ON notes.owner_id = users.id
     WHERE users.id IN (${placeholders})
-  `)
+  `,
+  )
   .bind(...userIds)
   .all();
 ```
@@ -415,4 +421,4 @@ Efficiency isn't about cost-cutting. It's about:
 
 ---
 
-*Efficiency is kindness to the world. We practice it without compromise.*
+_Efficiency is kindness to the world. We practice it without compromise._

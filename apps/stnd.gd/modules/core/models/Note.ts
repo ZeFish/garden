@@ -512,7 +512,7 @@ export class Note extends StandardModel<NoteData, Root> {
           )
           .bind(sourceId, link.targetSlug, targetOwnerId)
           .run();
-      } catch (e) { }
+      } catch (e) {}
     }
   }
 
@@ -664,9 +664,9 @@ export class Note extends StandardModel<NoteData, Root> {
         expiration:
           this.raw.daysRemaining !== undefined
             ? {
-              expiresAt: this.raw.expires_at,
-              daysRemaining: this.raw.daysRemaining,
-            }
+                expiresAt: this.raw.expires_at,
+                daysRemaining: this.raw.daysRemaining,
+              }
             : undefined,
       },
       folios: {
@@ -689,7 +689,7 @@ export class Note extends StandardModel<NoteData, Root> {
       // Better: Get random offset.
       const params: any[] = [];
       let query =
-        'SELECT n.*, u.username FROM notes n LEFT JOIN "user" u ON n.owner_id = u.id WHERE n.visibility = \'public\' AND (n.expires_at IS NULL OR n.expires_at > datetime(\'now\'))';
+        "SELECT n.*, u.username FROM notes n LEFT JOIN \"user\" u ON n.owner_id = u.id WHERE n.visibility = 'public' AND (n.expires_at IS NULL OR n.expires_at > datetime('now'))";
 
       if (ownerId) {
         query += " AND n.owner_id = ?";
@@ -965,7 +965,7 @@ export class Note extends StandardModel<NoteData, Root> {
     let normalized = target.trim();
     try {
       normalized = decodeURIComponent(normalized);
-    } catch (e) { }
+    } catch (e) {}
     normalized = normalized.replace(/\.mdx?$/i, "");
     normalized = normalized.replace(/\.html?$/i, "");
     normalized = normalized.replace(/^\.\.\//g, "");
@@ -1297,7 +1297,7 @@ export class Note extends StandardModel<NoteData, Root> {
   }
 
   // ── Backward-compatible aliases (garden metaphors → CRUD names) ──────────
-  static readonly plant  = Note.create;
-  static readonly water  = Note.update;
+  static readonly plant = Note.create;
+  static readonly water = Note.update;
   static readonly uproot = Note.destroy;
 }

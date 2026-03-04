@@ -89,4 +89,4 @@ When in doubt, choose **simplicity**. A well-made tool doesn't need to justify i
 
 ---
 
-*This philosophy guides everything we build. It's not aspirational—it's operational.*
+_This philosophy guides everything we build. It's not aspirational—it's operational._

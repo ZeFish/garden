@@ -22,31 +22,34 @@ Le concept repose sur une séparation stricte entre le **Core** (statique, test�
 Les modules sont auto-découverts et orchestrent à la fois la logique et l'interface via un système de **Hooks Unifiés**.
 
 ### Anatomie d'un module (`index.module.js`) :
+
 ```javascript
 export default {
   id: "nom-du-module",
-  
+
   // Hooks : Le cerveau du module
   // - .js, .ts -> LOGIQUE (ex: astro hooks, app events)
   // - .astro, .svelte, .md -> INTERFACE (ex: header, footer)
   hooks: {
     "astro:config:setup": "./hooks/setup.js", // Logique Astro
     "header:top": "./components/Banner.astro", // Point d'injection UI
-    "app:init": ["./init.ts", "./Widget.astro"] // Mixte possible
+    "app:init": ["./init.ts", "./Widget.astro"], // Mixte possible
   },
 
   routes: [{ path: "/ma-route", entrypoint: "./routes/index.astro" }],
-  styles: ["./styles.scss"], 
+  styles: ["./styles.scss"],
   scripts: ["./client-side.js"],
-  middleware: "./middleware.js"
+  middleware: "./middleware.js",
 };
 ```
 
 ### Modules Virtuels & Rendu :
+
 - `virtual:standard/hooks` : Pour exécuter la logique (`runHook`).
 - `virtual:standard/components` : Utilisé par le composant `<Hook />` pour le rendu UI.
 
 **Consommation UI :**
+
 ```astro
 import Hook from "@stnd/core/Hook.astro";
 <Hook id="header:top" />
@@ -59,45 +62,51 @@ import Hook from "@stnd/core/Hook.astro";
 Importables via `@stnd/server/[nom_du_fichier]` ou `@stnd/utils/[nom_du_fichier]`.
 
 ### Authentification (`@stnd/server/auth.js`)
-| Fonction | Signature | Description |
-| :--- | :--- | :--- |
-| `signJWT` | `signJWT(payload, secret)` | Signe un token JWT via Web Crypto API. |
-| `verifyJWT` | `verifyJWT(token, secret)` | Vérifie et décode un JWT. |
-| `getSession` | `getSession(request, secret)` | Extrait la session depuis les cookies. |
-| `createSession` | `createSession(payload, secret)` | Génère le header `Set-Cookie`. |
+
+| Fonction        | Signature                        | Description                            |
+| :-------------- | :------------------------------- | :------------------------------------- |
+| `signJWT`       | `signJWT(payload, secret)`       | Signe un token JWT via Web Crypto API. |
+| `verifyJWT`     | `verifyJWT(token, secret)`       | Vérifie et décode un JWT.              |
+| `getSession`    | `getSession(request, secret)`    | Extrait la session depuis les cookies. |
+| `createSession` | `createSession(payload, secret)` | Génère le header `Set-Cookie`.         |
 
 ### Browser & Client (`@stnd/client`)
-| Fonction | Signature | Description |
-| :--- | :--- | :--- |
-| `copyToClipboard` | `copyToClipboard(text)` | Copie dans le presse-papier (avec fallback). |
-| `emit` | `emit(name, detail)` | Bus d'événements global (`window.dispatchEvent`). |
-| `on` | `on(name, callback)` | Écouteur d'événements global. |
-| `standardGateView` | `standardGateView(view)` | Ouvre une vue spécifique dans le Gate. |
-| `standardGatePrompt` | `standardGatePrompt(text)`| Ouvre le Gate avec un texte pré-rempli. |
+
+| Fonction             | Signature                  | Description                                       |
+| :------------------- | :------------------------- | :------------------------------------------------ |
+| `copyToClipboard`    | `copyToClipboard(text)`    | Copie dans le presse-papier (avec fallback).      |
+| `emit`               | `emit(name, detail)`       | Bus d'événements global (`window.dispatchEvent`). |
+| `on`                 | `on(name, callback)`       | Écouteur d'événements global.                     |
+| `standardGateView`   | `standardGateView(view)`   | Ouvre une vue spécifique dans le Gate.            |
+| `standardGatePrompt` | `standardGatePrompt(text)` | Ouvre le Gate avec un texte pré-rempli.           |
 
 ### Document Converter (`@stnd/server/document-converter.js`)
-| Fonction | Signature | Description |
-| :--- | :--- | :--- |
+
+| Fonction                    | Signature                         | Description                                   |
+| :-------------------------- | :-------------------------------- | :-------------------------------------------- |
 | `convertDocumentToMarkdown` | `convertDocumentToMarkdown(file)` | Convertit DOCX, PDF, HTML ou RTF en Markdown. |
-| `isSupportedDocument` | `isSupportedDocument(file)` | Vérifie si le fichier est convertible. |
+| `isSupportedDocument`       | `isSupportedDocument(file)`       | Vérifie si le fichier est convertible.        |
 
 ### E-Ink Optimization (`@stnd/client/eink.js`)
-| Fonction | Signature | Description |
-| :--- | :--- | :--- |
-| `initEInk` | `initEInk(options)` | Initialise la détection et les styles E-Ink. |
-| `toggleEInkMode` | `toggleEInkMode()` | Bascule manuellement le mode E-Ink. |
+
+| Fonction         | Signature           | Description                                  |
+| :--------------- | :------------------ | :------------------------------------------- |
+| `initEInk`       | `initEInk(options)` | Initialise la détection et les styles E-Ink. |
+| `toggleEInkMode` | `toggleEInkMode()`  | Bascule manuellement le mode E-Ink.          |
 
 ### Utils & Data (`@stnd/utils/index.js` & `@stnd/utils/slugify.js`)
-| Fonction | Signature | Description |
-| :--- | :--- | :--- |
-| `slugify` | `slugify(text)` | Slug robuste et universel. |
-| `deepMerge` | `deepMerge(target, source)` | Fusion profonde d'objets. |
-| `getExcerpt` | `getExcerpt(content, opts)` | Extrait un résumé (HTML/MD). |
-| `formatDate` | `formatDate(date, format)` | Formatage de dates multilingue. |
-| `getReadingTime` | `getReadingTime(text)` | Temps de lecture estimé. |
-| `validateEmail` | `validateEmail(email)` | Validation d'email simplifiée. |
+
+| Fonction         | Signature                   | Description                     |
+| :--------------- | :-------------------------- | :------------------------------ |
+| `slugify`        | `slugify(text)`             | Slug robuste et universel.      |
+| `deepMerge`      | `deepMerge(target, source)` | Fusion profonde d'objets.       |
+| `getExcerpt`     | `getExcerpt(content, opts)` | Extrait un résumé (HTML/MD).    |
+| `formatDate`     | `formatDate(date, format)`  | Formatage de dates multilingue. |
+| `getReadingTime` | `getReadingTime(text)`      | Temps de lecture estimé.        |
+| `validateEmail`  | `validateEmail(email)`      | Validation d'email simplifiée.  |
 
 ### Autres Helpers :
+
 - `@stnd/server/cors.js` : `getCorsHeaders`, `handleCorsPreFlight`.
 - `@stnd/server/errors.js` : Classes d'erreurs standardisées (`StandardError`, `AuthError`, etc.).
 - `@stnd/server/filename.js` : `sanitizeFilename`, `makeUniqueFilename`.
@@ -111,31 +120,34 @@ Importables via `@stnd/server/[nom_du_fichier]` ou `@stnd/utils/[nom_du_fichier]
 Le système utilise des variables CSS (`--stnd-*` ou variables racines `:root`) pour la cohérence.
 
 ### 📐 Géométrie & Rythme (`packages/styles/_standard-01-token.scss`)
-| Variable | Valeur par défaut | Description |
-| :--- | :--- | :--- |
-| `--ratio-golden` | `1.618` | Proportion d'or pour les mises en page. |
-| `--ratio-silver` | `1.414` | Proportion d'argent pour les échelles. |
-| `--baseline` | `1rlh` | L'unité de base du rythme vertical. |
-| `--space` | `var(--baseline)` | Espacement de base. |
-| `--space-[1-12]` | `var(--space) * n` | Échelle d'espacement modulaire. |
-| `--scale-[2-8]` | `modular scale` | Échelle typographique exponentielle. |
-| `--line-width` | `~42rem` | Largeur de lecture optimale (mesure). |
-| `--radius` | `--leading` | Rayon de bordure cohérent avec le rythme. |
+
+| Variable         | Valeur par défaut  | Description                               |
+| :--------------- | :----------------- | :---------------------------------------- |
+| `--ratio-golden` | `1.618`            | Proportion d'or pour les mises en page.   |
+| `--ratio-silver` | `1.414`            | Proportion d'argent pour les échelles.    |
+| `--baseline`     | `1rlh`             | L'unité de base du rythme vertical.       |
+| `--space`        | `var(--baseline)`  | Espacement de base.                       |
+| `--space-[1-12]` | `var(--space) * n` | Échelle d'espacement modulaire.           |
+| `--scale-[2-8]`  | `modular scale`    | Échelle typographique exponentielle.      |
+| `--line-width`   | `~42rem`           | Largeur de lecture optimale (mesure).     |
+| `--radius`       | `--leading`        | Rayon de bordure cohérent avec le rythme. |
 
 ### 🎨 Couleurs (`packages/styles/_standard-02-color.scss`)
+
 Système basé sur **OKLCH** générant une harmonie à partir de `--color-accent`.
 
-| Token Sémantique | Description |
-| :--- | :--- |
-| `--color-background` | Fond de page (papier en clair, noir retro en sombre). |
-| `--color-foreground` | Couleur de texte principale. |
-| `--color-accent` | Couleur de marque/action (génère tout le reste). |
-| `--color-surface` | Couleur pour les cartes/conteneurs. |
-| `--color-border` | Bordures subtiles. |
-| `--color-[green\|red\|yellow\|blue]` | Couleurs pigmentaires dérivées de l'accent. |
-| `--color-success\|error\|warning` | États sémantiques. |
+| Token Sémantique                     | Description                                           |
+| :----------------------------------- | :---------------------------------------------------- |
+| `--color-background`                 | Fond de page (papier en clair, noir retro en sombre). |
+| `--color-foreground`                 | Couleur de texte principale.                          |
+| `--color-accent`                     | Couleur de marque/action (génère tout le reste).      |
+| `--color-surface`                    | Couleur pour les cartes/conteneurs.                   |
+| `--color-border`                     | Bordures subtiles.                                    |
+| `--color-[green\|red\|yellow\|blue]` | Couleurs pigmentaires dérivées de l'accent.           |
+| `--color-success\|error\|warning`    | États sémantiques.                                    |
 
 ### 🛠 Breakpoints SCSS
+
 - `$mobile` : 600px
 - `$small` : 768px
 - `$large` : 1024px
@@ -144,6 +156,7 @@ Système basé sur **OKLCH** générant une harmonie à partir de `--color-accen
 ---
 
 ## 💡 Notes pour l'IA
+
 - **Module Integration**: Standardized on "Module" terminology (formerly Folios/Spores).
 - **Actions**: Core actions are now fully decanted into their respective modules and aggregated via `virtual:standard/actions`.
 - **Modèle de Données** : La logique métier doit être dans les modèles (`model/`) ou les helpers `core/`. Les composants Astro sont réservés à l'affichage.

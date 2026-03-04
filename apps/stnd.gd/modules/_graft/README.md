@@ -9,6 +9,7 @@ This folio registers the `GraftToolbar.svelte` component into the `backpack` zon
 - Renders available graft actions from folios (label, icon, action)
 
 Design notes:
+
 - This is a system-level component and should stay lightweight
 - Use folio `graft` hook to expose an action (see `apps/web/folios/README.md` for folio anatomy)
 

@@ -153,7 +153,12 @@ For complex logic or conditional opening.
 
 ```javascript
 // Canonical imports
-import { launcherView, launcherOpenWithPrompt, launcherPrompt, launcherToggle } from "../launcher/launcher";
+import {
+  launcherView,
+  launcherOpenWithPrompt,
+  launcherPrompt,
+  launcherToggle,
+} from "../launcher/launcher";
 
 // Open a specific view
 launcherView("::login");
@@ -249,13 +254,13 @@ register(
 
 **All exports from a single file:**
 
-```typescript
-import { 
-  bootLauncher, 
-  register, 
-  registry, 
-  launcherView, 
-  launcherOpenWithPrompt, 
+````typescript
+import {
+  bootLauncher,
+  register,
+  registry,
+  launcherView,
+  launcherOpenWithPrompt,
   launcherPrompt,
   launcherToggle,
   openLauncher,
@@ -311,7 +316,7 @@ Commands can be restricted to specific contexts:
 register("::bold", { title: "Bold", context: "editor" }, () => {
   /* only available in /writer */
 });
-```
+````
 
 ---
 
@@ -367,7 +372,7 @@ register("::bold", { title: "Bold", context: "editor" }, () => {
 **Current Usage:**
 
 ```javascript
-import { 
+import {
   bootLauncher,
   launcherView,
   launcherOpenWithPrompt,
@@ -397,8 +402,6 @@ launcherToggle();
 - ✅ Better TypeScript support
 - ✅ Simpler imports (one source of truth)
 
-
-
 ## Troubleshooting
 
 **Launcher doesn't open:**
@@ -406,7 +409,6 @@ launcherToggle();
 - Check keyboard shortcut isn't overridden by browser/OS
 - Verify `bootLauncher()` is called in `client/boot.js`
 - Check console for initialization errors
-
 
 **Command not showing:**
 
@@ -420,8 +422,6 @@ launcherToggle();
 - Verify view component exports `default`
 - Check view registration in `modules/views.js`
 - Ensure view component is valid Svelte 5 (with runes)
-
-
 
 ---
 

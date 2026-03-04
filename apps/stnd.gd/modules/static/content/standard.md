@@ -39,10 +39,10 @@ We charge $4 because free products make you the product. We don't want your data
 
 $4/month covers:
 
--  Permanent storage (no composting)
--  Custom domain (yourdomain.com)
--  Priority support
--  API access for automation
+- Permanent storage (no composting)
+- Custom domain (yourdomain.com)
+- Priority support
+- API access for automation
 
 This is not a subscription to a service. This is rent for digital land. You plant. We maintain the soil.
 

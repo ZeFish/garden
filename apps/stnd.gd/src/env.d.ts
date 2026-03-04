@@ -110,7 +110,7 @@ declare module "virtual:stnd/config" {
   export default config;
 }
 
-declare module "virtual:stnd/styles" { }
+declare module "virtual:stnd/styles" {}
 
 declare module "virtual:stnd/hooks" {
   export function runHook(name: string, ...args: any[]): Promise<any[]>;

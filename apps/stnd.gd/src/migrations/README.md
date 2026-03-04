@@ -7,9 +7,11 @@ This directory contains the database migration files for Standard Garden. The mi
 ## Migration Structure
 
 ### 0000_complete_schema.sql - Baseline Schema (v1.0)
+
 **Purpose**: Complete baseline database schema with all tables, columns, indexes, triggers, and sample data.
 
 **Includes**:
+
 - Core tables: `users`, `sessions`, `notes`, `attachments`, `edges`, `note_views`, `referrers`
 - Full-text search: `search_index` (FTS5)
 - All user columns:
@@ -30,30 +32,36 @@ This directory contains the database migration files for Standard Garden. The mi
 **Important**: This is the ONLY migration required for a fresh database. It contains everything needed to run Standard Garden.
 
 ### 0001_update_test_user.sql - Test User Update
+
 **Purpose**: Updates the default test user (id=2) credentials.
 
 **Changes**:
+
 - Sets username to 'francis'
 - Sets email to 'francisfontaine@gmail.com'
 - Creates `migrations_audit` table for tracking
 - Idempotent and safe to run multiple times
 
 ### 0002_seed_garden.sql - Development Seed Data
+
 **Purpose**: Populates the database with 20 interconnected notes for testing.
 
 **Creates**:
+
 - Rich graph of notes with wiki-style backlinks
 - Examples of all six Temperaments (themes)
 - Interconnected content for testing Mycelium (discovery network)
 - All owned by testuser (id=2)
 
 **Use Cases**:
+
 - Local development and testing
 - Demonstrating backlinks and related notes
 - Testing theme rendering
 - Validating search and discovery features
 
 ### 0003_drop_otp_codes_table.sql - OTP Migration
+
 **Purpose**: Removes the legacy `otp_codes` table.
 
 **Reason**: OTP codes are now stored in Cloudflare KV with automatic TTL expiration instead of D1 database.
@@ -65,7 +73,9 @@ This directory contains the database migration files for Standard Garden. The mi
 ## Migration History
 
 ### Consolidated (2026-01-16)
+
 The following migrations were **consolidated into 0000_complete_schema.sql**:
+
 - ~~`0001_add_email_address.sql`~~ - Email-to-note columns (now in baseline)
 - ~~`0001_add_stripe_fields.sql`~~ - Stripe subscription columns (now in baseline)
 - ~~`0001_performance_indexes.sql`~~ - Performance indexes (now in baseline)
@@ -80,6 +90,7 @@ The following migrations were **consolidated into 0000_complete_schema.sql**:
 ## Applying Migrations
 
 ### Local Development
+
 ```bash
 # Reset local database (drops and recreates)
 npm run db:reset:local
@@ -90,6 +101,7 @@ npx wrangler d1 migrations apply standard-garden --local
 ```
 
 ### Production
+
 ```bash
 # Apply migrations to remote database
 cd apps/web
@@ -97,7 +109,9 @@ npx wrangler d1 migrations apply standard-garden --remote
 ```
 
 ### Fresh Database Setup
+
 For a new database, only `0000_complete_schema.sql` is required. The other migrations are optional:
+
 - `0001_update_test_user.sql` - Only needed if you want custom test user credentials
 - `0002_seed_garden.sql` - Only needed for development/testing with sample data
 - `0003_drop_otp_codes_table.sql` - Only needed if upgrading from old schema with otp_codes table
@@ -105,6 +119,7 @@ For a new database, only `0000_complete_schema.sql` is required. The other migra
 ## Best Practices
 
 ### Creating New Migrations
+
 1. **Never modify existing migrations** - They may have already been applied
 2. **Use sequential numbering** - Next migration should be `0004_description.sql`
 3. **Include metadata** - Add migration number, date, and purpose as comments
@@ -113,12 +128,14 @@ For a new database, only `0000_complete_schema.sql` is required. The other migra
 6. **Document changes** - Update this README when adding migrations
 
 ### Migration Types
+
 - **Schema Changes**: Add/modify tables, columns, indexes
 - **Data Migrations**: Update existing data (use with caution)
 - **Seed Data**: Insert test/example data (local development only)
 - **Cleanup**: Remove obsolete tables/columns (document why)
 
 ### SQLite Limitations
+
 - Cannot `ALTER COLUMN` directly - must recreate table
 - Cannot `DROP COLUMN` - must recreate table
 - Cannot add `UNIQUE` constraint via `ALTER TABLE` - use unique index instead
@@ -127,30 +144,38 @@ For a new database, only `0000_complete_schema.sql` is required. The other migra
 ## Troubleshooting
 
 ### Migration Already Applied
+
 If a migration is already applied, Wrangler will skip it. Check with:
+
 ```bash
 npx wrangler d1 migrations list standard-garden --local
 ```
 
 ### Reset Required
+
 If migrations are out of sync, reset the database:
+
 ```bash
 npm run db:reset:local  # Local
 npm run db:reset        # Remote (⚠️ DESTRUCTIVE)
 ```
 
 ### Manual SQL Execution
+
 For testing or one-off queries:
+
 ```bash
 npx wrangler d1 execute standard-garden --local --command="SELECT * FROM users;"
 ```
 
 ## Related Documentation
+
 - `/docs/MIGRATION_OTP_KV.md` - Details on OTP code migration to Cloudflare KV
 - `wrangler.toml` - Database configuration and bindings
 - `scripts/reset-database.js` - Database reset automation
 
 ## Version History
+
 - **v1.0** (2026-01-16): Consolidated baseline schema with all features
 - **v0.9** (2025-01-20): Initial modular migrations
 

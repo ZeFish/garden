@@ -85,6 +85,8 @@ const theme = propTheme || root?.user?.raw?.preferences?.theme || "garden";
       headExtensions={headExtras}
     />
 
+    <script defer data-domain="standard.garden" src="https://plausible.ffp.co/js/script.js"></script>
+
     <!-- Inject user state for client-side hydration -->
     {root?.user?.raw && (
       <script is:inline define:vars={{ user: root.user.raw, noteId: note?.raw?.nano_id, ownerId: note?.raw?.owner_id }}>

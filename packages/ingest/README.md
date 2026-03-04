@@ -10,13 +10,13 @@ Strip everything that isn't content. No formatting noise. The Press will apply b
 
 ## Supported Formats
 
-| Format | Extensions | Engine |
-|:-------|:-----------|:-------|
-| Plain text / Markdown | `.txt`, `.md` | Pass-through |
-| Microsoft Word | `.docx`, `.doc` | [mammoth](https://github.com/mwilliamson/mammoth.js) (lazy-loaded) |
-| HTML | `.html`, `.htm` | [html-to-md](https://github.com/nicholasgasior/html-to-md) |
-| PDF | `.pdf` | [pdfjs-dist](https://github.com/nicholasgasior/html-to-md) (lazy-loaded) |
-| Rich Text Format | `.rtf` | Basic text extraction |
+| Format                | Extensions      | Engine                                                                   |
+| :-------------------- | :-------------- | :----------------------------------------------------------------------- |
+| Plain text / Markdown | `.txt`, `.md`   | Pass-through                                                             |
+| Microsoft Word        | `.docx`, `.doc` | [mammoth](https://github.com/mwilliamson/mammoth.js) (lazy-loaded)       |
+| HTML                  | `.html`, `.htm` | [html-to-md](https://github.com/nicholasgasior/html-to-md)               |
+| PDF                   | `.pdf`          | [pdfjs-dist](https://github.com/nicholasgasior/html-to-md) (lazy-loaded) |
+| Rich Text Format      | `.rtf`          | Basic text extraction                                                    |
 
 Heavy dependencies (`mammoth`, `pdfjs-dist`) are **lazy-loaded** — they only get imported when you actually convert that format.
 

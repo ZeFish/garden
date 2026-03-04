@@ -21,6 +21,7 @@ Standard Garden follows a **Root Context Architecture** where each request creat
 - A User CAN BE the same person as an Author, but they're different roles
 
 Example: Alice (User) viewing Bob's content
+
 - `root.user.raw.id = 2` (Alice is viewing)
 - `root.author.raw.id = 3` (Bob owns the content)
 - Alice and Bob are different people in this request
@@ -28,7 +29,7 @@ Example: Alice (User) viewing Bob's content
 ### Basic Usage
 
 ```typescript
-import { Root } from '../garden';
+import { Root } from "../garden";
 
 // 🌍 CREATE ROOT: The central context for this request
 const root = await Root.enter(context);
@@ -56,8 +57,8 @@ if (root.author) {
 const note = await Note.load(root, "my-note");
 if (note) {
   const author = await note.author();
-  console.log(`Note by: ${author.raw.username}`); 
-  
+  console.log(`Note by: ${author.raw.username}`);
+
   // Instance methods
   const html = await note.getHtml();
   const related = await note.getRelated();
@@ -92,7 +93,7 @@ This architecture provides a single, clear entry point for all request context.
 
 ### **Root** - The Context
 
-> *"Every request creates a root context."*
+> _"Every request creates a root context."_
 
 Root is the centralized context for each request. It contains all services and actors.
 
@@ -106,11 +107,10 @@ const root = await Root.global(services);
 
 // Create a personal root (when you know the owner)
 const root = await Root.personal(services, user, author);
-
-
 ```
 
 **What Root Contains:**
+
 1. Services: db, bucket, ai, vectorize, env
 2. Connects to services (DB, Bucket, AI)
 3. Creates the User (who is viewing)
@@ -119,20 +119,20 @@ const root = await Root.personal(services, user, author);
 
 **The Storage Strategy:**
 
-| Data Type | Storage | Why? |
-|-----------|---------|------|
-| Identity | Cookie (JWT) | Stateless, instant, free |
-| Preferences | Cookie (JSON) | Instant UI without DB lag |
-| Metadata | D1 (SQLite) | Fast queries, filtering, sorting |
-| Frontmatter | D1 (JSON) | Instant styling before R2 loads |
-| Content | R2 (Object) | Cheap storage for large text |
-| OTP Codes | KV (TTL) | Auto-expiring for security |
+| Data Type   | Storage       | Why?                             |
+| ----------- | ------------- | -------------------------------- |
+| Identity    | Cookie (JWT)  | Stateless, instant, free         |
+| Preferences | Cookie (JSON) | Instant UI without DB lag        |
+| Metadata    | D1 (SQLite)   | Fast queries, filtering, sorting |
+| Frontmatter | D1 (JSON)     | Instant styling before R2 loads  |
+| Content     | R2 (Object)   | Cheap storage for large text     |
+| OTP Codes   | KV (TTL)      | Auto-expiring for security       |
 
 ---
 
 ### **Garden** - The Context
 
-> *"The plot of land where everything happens."*
+> _"The plot of land where everything happens."_
 
 The Garden is lightweight—it holds the **actors** and provides **context**, but delegates heavy lifting to others.
 
@@ -163,11 +163,13 @@ const { notes } = await Note.feed(root);
 ```
 
 **Key Responsibilities:**
+
 - Holds the **user** (authenticated user) and **owner** (if personal)
 - Provides **context** for all operations (Commons vs Author-specific)
 - Check if a note **belongs** to this garden context (`garden.contains("slug")`)
 
 **What it DOESN'T do:**
+
 - ❌ Heavy SQL queries (that's Mycelium's job)
 - ❌ Business logic (that's Note's job)
 - ❌ Permission logic (that's User's job)
@@ -176,7 +178,7 @@ const { notes } = await Note.feed(root);
 
 ### **Mycelium** - The Network
 
-> *"The fungal threads that connect all the flowers underground."*
+> _"The fungal threads that connect all the flowers underground."_
 
 Mycelium is the **query engine**—the repository for connections. It is used internally by `Note` but can be used directly for specific network queries.
 
@@ -185,7 +187,7 @@ Mycelium is the **query engine**—the repository for connections. It is used in
 const connections = await Mycelium.connections(garden, noteId, {
   limit: 10,
   includeBacklinks: true,
-  includeRelated: true
+  includeRelated: true,
 });
 ```
 
@@ -193,7 +195,7 @@ const connections = await Mycelium.connections(garden, noteId, {
 
 ### **Note** - The Thing
 
-> *"A single flower in the garden."*
+> _"A single flower in the garden."_
 
 The Note model represents **one note**—a single document. It knows how to save itself, render itself, and find its connections.
 
@@ -215,25 +217,27 @@ if (note) {
 
 // Create a note
 const newNote = await Note.plant(root, {
-  title: 'My Note',
-  content: '# Hello World',
+  title: "My Note",
+  content: "# Hello World",
 });
 
 // Update a note
-const updated = await Note.water(root, 'slug', {
-  content: '# New Content'
+const updated = await Note.water(root, "slug", {
+  content: "# New Content",
 });
 
 // Delete a note
-await Note.uproot(root, 'nano_id');
+await Note.uproot(root, "nano_id");
 ```
 
 **Key Responsibilities:**
+
 - **Load** a single note from DB
 - **Find** related notes and backlinks
 - **CRUD** operations (create, update, delete)
 
 **Instance Methods** (work on loaded note):
+
 - `author()` - Resolve Author instance
 - `getRelated()` - AI-powered related notes
 - `getBacklinks()` - Notes that link here
@@ -241,6 +245,7 @@ await Note.uproot(root, 'nano_id');
 - `render()` - Full HTML rendering
 
 **Static Methods** (factory and queries):
+
 - `load()` - Load from DB
 - `create()`, `update()`, `delete()` - CRUD
 - `getBacklinks()` - Backlinks by target note
@@ -252,7 +257,7 @@ await Note.uproot(root, 'nano_id');
 
 ### **User** - The Viewing Actor
 
-> *"The person currently looking at the screen."*
+> _"The person currently looking at the screen."_
 
 The User model represents WHO IS VIEWING—the session-scoped identity. Can be anonymous or authenticated.
 
@@ -285,7 +290,7 @@ user.assert("edit", note); // Throws error if can't edit
 // Update preferences (cookie + DB for authenticated)
 await user.updatePreferences({
   theme: "technical",
-  colorMode: "dark"
+  colorMode: "dark",
 });
 
 // Note expiration (for anonymous notes)
@@ -293,6 +298,7 @@ const daysLeft = user.getDaysUntilNoteExpires(note.created_at);
 ```
 
 **Key Responsibilities:**
+
 - **Authentication**: Verify JWT tokens from session
 - **Permissions**: Check what viewer can do
 - **Preferences**: Theme, color mode, language
@@ -302,7 +308,7 @@ const daysLeft = user.getDaysUntilNoteExpires(note.created_at);
 
 ### **Author** - The Owning Actor
 
-> *"The creator who planted the flowers."*
+> _"The creator who planted the flowers."_
 
 Author represents WHO OWNS CONTENT—the persistent identity.
 
@@ -322,21 +328,23 @@ const author = await note.author(); // The Author who created it
 console.log(`Written by: ${author.raw.displayName}`);
 
 // Find authors
-const alice = await Author.findByUsername(root, 'alice');
+const alice = await Author.findByUsername(root, "alice");
 const byId = await Author.findById(root, 2);
-const byDomain = await Author.findByCustomDomain(root, 'alice.com');
+const byDomain = await Author.findByCustomDomain(root, "alice.com");
 
 // Get author's public notes
 const notes = await Author.getPublicNotes(garden, author.id, 50);
 ```
 
 **Key Responsibilities:**
+
 - **Identity**: Persistent user profile
 - **Settings**: Custom CSS, domain, API keys
 - **Ownership**: Notes belong to authors
 - **Profile**: Display name, URLs, tier status
 
 **User vs Author:**
+
 - Same person CAN be both (Alice viewing her own garden)
 - But they serve different roles in the architecture
 - User = request context (session)
@@ -347,16 +355,18 @@ const notes = await Author.getPublicNotes(garden, author.id, 50);
 ## 📐 The Philosophy: One vs Many
 
 The old problem:
+
 ```typescript
 // How do I get ONE note?
 const note = await Note.load(root, slug);
 
 // How do I get MANY notes?
 const notes = await Note.search(root, query); // Logic scattered?
-const random = await Note.wander(root); 
+const random = await Note.wander(root);
 ```
 
 The new solution:
+
 ```typescript
 // ONE note? note = await Note.load(root, slug)
 // MANY notes? Use Note static methods which use Garden context
@@ -367,6 +377,7 @@ const random = await Note.wander(root);
 ```
 
 **The mental model:**
+
 - **Note** = Working with a **specific flower** you're holding
 - **Mycelium** = Finding flowers **across the network**
 - **Garden** = The **context** that holds everything together
@@ -381,35 +392,42 @@ const random = await Note.wander(root);
 // apps/web/src/pages/api/notes/[slug].js
 export async function GET(context) {
   const { slug } = context.params;
-  
+
   const root = await Root.enter(context);
   const { user } = root;
-  
+
   // Load a single note
   const note = await Note.load(root, slug);
-  
+
   if (!note) {
-    return new Response(JSON.stringify({ error: "Not found" }), { status: 404 });
+    return new Response(JSON.stringify({ error: "Not found" }), {
+      status: 404,
+    });
   }
-  
-  // Check permissions 
+
+  // Check permissions
   if (!user.canView(note).allowed) {
-    return new Response(JSON.stringify({ error: "Forbidden" }), { status: 403 });
+    return new Response(JSON.stringify({ error: "Forbidden" }), {
+      status: 403,
+    });
   }
-  
+
   // Get note author
-  const author = await note.author(); 
-  
+  const author = await note.author();
+
   // Get related notes
   const related = await note.getRelated(5);
-  
-  return new Response(JSON.stringify({
-    note: note.raw, 
-    author: author.raw, 
-    related: related.map(r => r.raw)
-  }), {
-    headers: { "Content-Type": "application/json" }
-  });
+
+  return new Response(
+    JSON.stringify({
+      note: note.raw,
+      author: author.raw,
+      related: related.map((r) => r.raw),
+    }),
+    {
+      headers: { "Content-Type": "application/json" },
+    },
+  );
 }
 ```
 
@@ -419,19 +437,22 @@ export async function GET(context) {
 // apps/web/src/pages/api/search.js
 export async function GET(context) {
   const root = await Root.enter(context);
-  
-  const query = context.url.searchParams.get('q');
-  
+
+  const query = context.url.searchParams.get("q");
+
   // Search via Note static method
   const notes = await Note.search(root, query, {
-    limit: 20
+    limit: 20,
   });
-  
-  return new Response(JSON.stringify({
-    results: notes.map(n => n.raw)
-  }), {
-    headers: { "Content-Type": "application/json" }
-  });
+
+  return new Response(
+    JSON.stringify({
+      results: notes.map((n) => n.raw),
+    }),
+    {
+      headers: { "Content-Type": "application/json" },
+    },
+  );
 }
 ```
 
@@ -441,20 +462,23 @@ export async function GET(context) {
 // apps/web/src/pages/api/feed.js
 export async function GET(context) {
   const root = await Root.enter(context);
-  
+
   // Get the public feed via Note static method
   const { notes, total, hasMore } = await Note.feed(root, {
     sort: "recent",
-    limit: 20
+    limit: 20,
   });
-  
-  return new Response(JSON.stringify({
-    notes: notes.map(n => n.raw),
-    total,
-    hasMore
-  }), {
-    headers: { "Content-Type": "application/json" }
-  });
+
+  return new Response(
+    JSON.stringify({
+      notes: notes.map((n) => n.raw),
+      total,
+      hasMore,
+    }),
+    {
+      headers: { "Content-Type": "application/json" },
+    },
+  );
 }
 ```
 
@@ -464,13 +488,13 @@ export async function GET(context) {
 <script>
   // Note: Client-side doesn't create Garden instances
   // It calls API endpoints that use Garden internally
-  
+
   async function searchNotes(query) {
     const response = await fetch(`/api/search?q=${encodeURIComponent(query)}`);
     const data = await response.json();
     return data.results;
   }
-  
+
   async function getRelated(noteId) {
     const response = await fetch(`/api/notes/${noteId}/related`);
     const data = await response.json();
@@ -516,7 +540,7 @@ const stats = await Note.stats(root);
 const canEdit = user.canEdit(note);
 
 // Check ownership: Author
-const author = await note.author(); 
+const author = await note.author();
 if (author.raw.id === user.raw.id) {
   console.log("You're viewing your own note");
 }
@@ -545,21 +569,25 @@ if (author.raw.id === user.raw.id) {
 ### 1. Separation of Concerns
 
 **Garden** = Context (lightweight, glue)
+
 - Holds actors (user, author)
 - Coordinates features
 - Delegates heavy lifting
 
 **Mycelium** = Network (heavy lifting)
+
 - All collection queries
 - Search, feeds, discovery
 - Statistics
 
 **Note** = Item (self-contained)
+
 - One note's data and behavior
 - Knows how to render itself
 - Knows its connections
 
 **User** = Actor (permissions)
+
 - Identity and authentication
 - Permission checks
 - Display logic
@@ -612,7 +640,7 @@ describe("Mycelium.search", () => {
   it("should return Note instances", async () => {
     const mycelium = new Mycelium({ db: mockDb });
     const notes = await mycelium.search("test");
-    
+
     expect(notes).toBeInstanceOf(Array);
     expect(notes[0]).toBeInstanceOf(Note);
   });
@@ -622,7 +650,7 @@ describe("User.canEdit", () => {
   it("should allow owner to edit", () => {
     const user = new User({ id: 1, username: "alice" });
     const note = { data: { owner_id: 1 } };
-    
+
     const result = user.canEdit(note);
     expect(result.allowed).toBe(true);
   });
@@ -636,16 +664,16 @@ describe("Root.create", () => {
   it("should initialize mycelium", async () => {
     const root = await Root.create(mockContext);
     const garden = root.garden;
-    
+
     expect(garden.mycelium).toBeDefined();
     expect(garden.user).toBeDefined();
   });
-  
+
   it("should detect custom domain author", async () => {
     const context = createMockContext("alice.com");
     const root = await Root.enter(context);
     const { garden } = root;
-    
+
     expect(garden.owner).toBeDefined();
     expect(garden.owner.username).toBe("alice");
   });
@@ -678,4 +706,4 @@ The code reads like a story. The metaphors ground the abstractions in reality.
 
 **This is how Standard Garden grows.**
 
-*"The Garden is the place. The Note is the flower. The Mycelium is the network underneath."*
+_"The Garden is the place. The Note is the flower. The Mycelium is the network underneath."_

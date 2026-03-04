@@ -152,6 +152,7 @@ Your mom's recipe on Standard Garden:
 Typography isn't decoration—it's **respect**.
 
 When you make text beautiful, you're saying:
+
 - "This is worth reading"
 - "The author's time matters"
 - "This deserves attention"
@@ -186,4 +187,4 @@ The author's words are the star. We're just the stage.
 
 ---
 
-*Beautiful typography is a form of kindness. We practice it religiously.*
+_Beautiful typography is a form of kindness. We practice it religiously._

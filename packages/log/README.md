@@ -13,13 +13,13 @@ npm install @stnd/log
 ### Static methods (quick & easy)
 
 ```js
-import Log from '@stnd/log';
+import Log from "@stnd/log";
 
-Log.info('Server started on port 3000');
-Log.success('Build complete');
-Log.warn('Deprecated API usage');
-Log.error('Connection failed');
-Log.debug('Raw payload:', data);
+Log.info("Server started on port 3000");
+Log.success("Build complete");
+Log.warn("Deprecated API usage");
+Log.error("Connection failed");
+Log.debug("Raw payload:", data);
 ```
 
 ### Static methods with scope
@@ -27,9 +27,9 @@ Log.debug('Raw payload:', data);
 When multiple arguments are passed, the first is treated as a scope:
 
 ```js
-Log.info('Markdown', 'Processing 42 files...');
-Log.warn('Build', 'Missing config, using defaults');
-Log.error('Auth', 'Token expired');
+Log.info("Markdown", "Processing 42 files...");
+Log.warn("Build", "Missing config, using defaults");
+Log.error("Auth", "Token expired");
 ```
 
 ### Instance-based (persistent scope)
@@ -37,38 +37,38 @@ Log.error('Auth', 'Token expired');
 Create a scoped instance when logging repeatedly from the same module:
 
 ```js
-const log = Log({ scope: 'Markdown' });
+const log = Log({ scope: "Markdown" });
 
-log.info('Processing files...');
-log.success('Compiled 42 files');
-log.warn('Missing frontmatter in post.md');
-log.error('Failed to parse YAML', error);
-log.debug('Raw block data:', blockData);
+log.info("Processing files...");
+log.success("Compiled 42 files");
+log.warn("Missing frontmatter in post.md");
+log.error("Failed to parse YAML", error);
+log.debug("Raw block data:", blockData);
 ```
 
 ### Banner
 
 ```js
-Log.banner('0.18.0');
-Log.banner('0.18.0', 'https://custom.url');
-Log.bannerSuccess('Build complete!');
+Log.banner("0.18.0");
+Log.banner("0.18.0", "https://custom.url");
+Log.bannerSuccess("Build complete!");
 ```
 
 ### Fatal (throws)
 
 ```js
-log.fatal('Missing required config'); // logs then throws Error
+log.fatal("Missing required config"); // logs then throws Error
 ```
 
 ## Log levels
 
-| Level | Value | Description |
-|-------|-------|-------------|
-| `DEBUG` | 0 | Development debugging |
-| `INFO` | 1 | General information (default in dev) |
-| `WARN` | 2 | Warnings (default in production) |
-| `ERROR` | 3 | Errors only |
-| `NONE` | 4 | Silent |
+| Level   | Value | Description                          |
+| ------- | ----- | ------------------------------------ |
+| `DEBUG` | 0     | Development debugging                |
+| `INFO`  | 1     | General information (default in dev) |
+| `WARN`  | 2     | Warnings (default in production)     |
+| `ERROR` | 3     | Errors only                          |
+| `NONE`  | 4     | Silent                               |
 
 ### Setting the level
 
@@ -81,7 +81,7 @@ Priority order (highest wins):
 
 ```js
 // Instance with explicit level
-const log = Log({ level: 'DEBUG', scope: 'Loader' });
+const log = Log({ level: "DEBUG", scope: "Loader" });
 
 // Or via environment
 // STND_LOG_LEVEL=DEBUG node build.js
@@ -90,11 +90,11 @@ const log = Log({ level: 'DEBUG', scope: 'Loader' });
 ### Accessing levels programmatically
 
 ```js
-Log.LEVELS.DEBUG // 0
-Log.LEVELS.INFO  // 1
-Log.LEVELS.WARN  // 2
-Log.LEVELS.ERROR // 3
-Log.LEVELS.NONE  // 4
+Log.LEVELS.DEBUG; // 0
+Log.LEVELS.INFO; // 1
+Log.LEVELS.WARN; // 2
+Log.LEVELS.ERROR; // 3
+Log.LEVELS.NONE; // 4
 ```
 
 ## License

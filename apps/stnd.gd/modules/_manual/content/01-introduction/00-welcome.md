@@ -17,12 +17,15 @@ Standard Garden is a **utility**, not a platform. Like WeTransfer for files or P
 ## Core Principles
 
 ### Speed is Respect
+
 The web makes sharing text too hard. Open Google Docs, format, set sharing, copy link, explain permissions. We say: paste, click, done. 10 seconds from thought to beautiful URL.
 
 ### Beauty is Default
+
 500 years of typographic refinement (Gutenberg's baseline grid, Aldus Manutius's proportions, Josef Müller-Brockmann's Swiss precision) applied automatically. Your mom's recipe looks like a cookbook. Your brother's snowmobile fix looks like a manual.
 
 ### Friction is the Enemy
+
 No account required to start. No configuration. No "set up your blog." Just paste and share. Like Pastebin, but your content looks professional.
 
 ## The Six Temperaments
@@ -56,4 +59,4 @@ That's it. No account needed.
 
 ---
 
-*This is a living document. The manual improves as the garden grows.*
+_This is a living document. The manual improves as the garden grows._

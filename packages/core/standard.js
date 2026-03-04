@@ -9,7 +9,7 @@ import * as path from "path";
 import * as fs from "fs";
 import { createRequire } from "module";
 import Log from "@stnd/log";
-import { deepMerge, mergeModuleConfigs, setAppConfig } from "@stnd/utils";
+import { deepMerge, mergeModuleConfigs } from "@stnd/utils";
 import { loadModules } from "./src/loader.js";
 import {
   generateConfigModule,
@@ -196,16 +196,6 @@ export default function standard(options = {}) {
           );
         }
 
-        // Feed utility namespaces from the merged config into the global app config store.
-        // Any key in finalConfig that is a plain object (and not a reserved system key)
-        // can be read by utilities via getAppConfig(namespace).
-        const RESERVED_KEYS = new Set(["moduleLoad", "moduleExclude", "title", "language", "logLevel", "moduleFolder", "nav", "account", "icon"]);
-        for (const [key, value] of Object.entries(finalConfig)) {
-          if (!RESERVED_KEYS.has(key) && value && typeof value === "object" && !Array.isArray(value)) {
-            setAppConfig(key, value);
-          }
-        }
-
         // Merge module icon token contributions.
         // Module tokens are the base layer; user-level tokens (from standard() config) win on top.
         // Resolution priority: user tokens > module tokens > built-in tokens.js defaults
@@ -215,7 +205,7 @@ export default function standard(options = {}) {
         ) {
           finalConfig.icon = finalConfig.icon ?? {};
           finalConfig.icon.tokens = {
-            ...modules.icon.tokens,         // module contributions (base)
+            ...modules.icon.tokens, // module contributions (base)
             ...(finalConfig.icon.tokens ?? {}), // user-level overrides win
           };
           if (modules.icon.library && !finalConfig.icon.library) {

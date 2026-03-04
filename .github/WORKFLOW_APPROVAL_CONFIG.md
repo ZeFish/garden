@@ -35,11 +35,13 @@ Our configuration is safe because:
 #### 1. Main CI Workflow (`.github/workflows/main.yml`)
 
 **Changes:**
+
 - Added `pull_request_target` trigger for the `main` branch
 - Modified checkout step to explicitly reference PR's HEAD: `ref: ${{ github.event.pull_request.head.sha || github.sha }}`
 - Set `persist-credentials: false` for security
 
 **What it does:**
+
 - Runs builds and tests on every PR (including from forks)
 - Validates that the PR doesn't break existing functionality
 - Uploads test results and traces
@@ -47,21 +49,23 @@ Our configuration is safe because:
 #### 2. Copilot Setup Steps Workflow (`.github/workflows/copilot-setup-steps.yml`)
 
 **Changes:**
+
 - Added `pull_request_target` trigger with path filter
 - Modified checkout step to explicitly reference PR's HEAD
 - Set `persist-credentials: false` for security
 
 **What it does:**
+
 - Pre-installs dependencies for GitHub Copilot coding agent
 - Only runs when the workflow file itself is modified
 - Ensures Copilot has a properly configured environment
 
 ### Event Comparison
 
-| Event | Workflow Source | Code Tested | Secrets Access | Manual Approval |
-|-------|----------------|-------------|----------------|-----------------|
-| `pull_request` | PR branch | PR code | ❌ No | ✅ Required for forks |
-| `pull_request_target` | Base branch | PR code (with explicit checkout) | ✅ Yes (if configured) | ❌ Not required |
+| Event                 | Workflow Source | Code Tested                      | Secrets Access         | Manual Approval       |
+| --------------------- | --------------- | -------------------------------- | ---------------------- | --------------------- |
+| `pull_request`        | PR branch       | PR code                          | ❌ No                  | ✅ Required for forks |
+| `pull_request_target` | Base branch     | PR code (with explicit checkout) | ✅ Yes (if configured) | ❌ Not required       |
 
 ### Best Practices
 
@@ -108,6 +112,7 @@ When adding new workflows:
 ## Support
 
 For questions or issues with this configuration, please:
+
 - Review the GitHub Actions logs for detailed error messages
 - Check the GitHub Docs for the latest best practices
 - Open an issue in this repository for assistance

@@ -20,7 +20,7 @@ This note tests the new `theme_*` flat frontmatter format.
 
 ## Typography Test
 
-This is a paragraph with *italic text*, **bold text**, and `inline code`.
+This is a paragraph with _italic text_, **bold text**, and `inline code`.
 
 > This is a blockquote to test the styling.
 

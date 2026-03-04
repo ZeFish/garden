@@ -5,10 +5,12 @@ This folder contains small repository-level helper scripts. The main one is the 
 - `scripts/journal.mjs` — small CLI for daily journaling (creates `logs/YYMMDD.md`).
 
 Why have a repo-level journal?
+
 - Provides a single canonical place to log small progress notes for the whole monorepo
 - Useful to share decisions, small experiments, and file-level notes without needing to create a full dev database note
 
 Quick reference
+
 - Append an entry to today's log
 
 ```bash

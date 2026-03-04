@@ -37,10 +37,11 @@ Standard Garden uses Markdown for formatting:
 
 ```markdown
 # Heading 1
+
 ## Heading 2
 
 **Bold text**
-*Italic text*
+_Italic text_
 
 - List item
 - Another item
@@ -63,6 +64,7 @@ theme: technical
 ```
 
 Available themes:
+
 - `garden` - Default, balanced design
 - `technical` - Monospace, grid-based (like this page)
 - `humanist` - Warm, serif typography

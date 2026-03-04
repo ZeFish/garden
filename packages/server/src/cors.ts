@@ -10,12 +10,16 @@
  * @param {boolean} credentials - Whether to allow credentials
  * @returns {object} CORS headers object
  */
-export function getCorsHeaders(request, allowedOrigins = [], credentials = true) {
+export function getCorsHeaders(
+  request,
+  allowedOrigins = [],
+  credentials = true,
+) {
   const origin = request.headers.get("origin");
   const isAllowed = allowedOrigins.includes(origin);
 
   // Use the origin if allowed, otherwise use the first allowed origin (if any)
-  const allowedOrigin = isAllowed ? origin : (allowedOrigins[0] || "*");
+  const allowedOrigin = isAllowed ? origin : allowedOrigins[0] || "*";
 
   return {
     "Access-Control-Allow-Origin": allowedOrigin,

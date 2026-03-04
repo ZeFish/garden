@@ -15,6 +15,7 @@
   import bezier from "bezier-easing";
   import { modules as loadedModules } from "virtual:stnd/modules-metadata";
   import { confirm } from "@stnd/ui/dialog.js";
+  import Combobox from "../ui/Combobox.svelte";
 
   // Sidebar transition parameters (defaults)
   let sidebarDuration = $state(2000); // milliseconds
@@ -129,13 +130,13 @@
 
   // Collapsible sections
   let sectionsOpen = $state({
-    theme: true,
-    colors: true,
-    typography: true,
-    scale: true,
-    spacing: true,
-    debug: true,
-    links: true,
+    theme: false,
+    colors: false,
+    typography: false,
+    scale: false,
+    spacing: false,
+    debug: false,
+    links: false,
   });
 
   // Color scheme detection
@@ -442,14 +443,19 @@
     viewportW = window.innerWidth;
 
     // Attempt to read CSS transition variables so the Svelte fly transition
-    // matches the CSS page margin transition (--transition-slow: 2s var(--ease-friction)).
+    // matches the CSS page margin transition. Use the single trusted token
+    // `--transition` first and fall back to `--transition-slow` if not present.
     try {
       const cs = getComputedStyle(document.documentElement);
 
-      // Parse duration and easing from --transition-slow (e.g. "2s cubic-bezier(…)")
-      const transRaw = (cs.getPropertyValue("--transition-slow") || "").trim();
+      // Prefer --transition; fall back to --transition-slow if missing.
+      let transRaw = (cs.getPropertyValue("--transition") || "").trim();
+      if (!transRaw) {
+        transRaw = (cs.getPropertyValue("--transition-slow") || "").trim();
+      }
+
       if (transRaw) {
-        // Extract duration
+        // Extract duration (e.g. "1s cubic-bezier(...)" or "200ms ease")
         const durMatch = transRaw.match(/([\d.]+)(ms|s)/);
         if (durMatch) {
           sidebarDuration =
@@ -458,7 +464,7 @@
               : parseFloat(durMatch[1]) * 1000;
         }
 
-        // Extract easing curve from the same variable
+        // Extract easing curve from the same variable (cubic-bezier)
         const easeMatch = transRaw.match(/cubic-bezier\(([^)]+)\)/);
         if (easeMatch && easeMatch[1]) {
           const nums = easeMatch[1].split(",").map((n) => parseFloat(n.trim()));
@@ -479,90 +485,96 @@
     };
     mql.addEventListener("change", onSchemeChange);
 
-    // Restore session state
-    const savedScheme = sessionStorage.getItem("stnd-scheme");
-    if (savedScheme && ["auto", "light", "dark"].includes(savedScheme)) {
-      userScheme = savedScheme;
-    }
+    const restoreLabState = () => {
+      if (typeof document === "undefined") return;
 
-    const savedTheme = sessionStorage.getItem("stnd-theme");
-    if (savedTheme)
-      document.documentElement.setAttribute("data-theme", savedTheme);
-
-    const savedPinned = sessionStorage.getItem("stnd-pinned");
-    if (savedPinned === "true") pinned = true;
-
-    const savedDebug = sessionStorage.getItem("stnd-debug-mode");
-    if (savedDebug === "true") {
-      document.documentElement.classList.add("stnd-debug");
-      debug = true;
-    }
-
-    // Restore debug class toggles (.ink, .texture, .stnd-1/2/3)
-    const savedInk = sessionStorage.getItem("stnd-class-ink");
-    if (savedInk === "true") {
-      document.documentElement.classList.add("ink");
-      ink = true;
-    }
-    const savedTexture = sessionStorage.getItem("stnd-class-texture");
-    if (savedTexture === "true") {
-      document.documentElement.classList.add("texture");
-      texture = true;
-    }
-    const savedStnd1 = sessionStorage.getItem("stnd-class-stnd-1");
-    if (savedStnd1 === "true") {
-      document.documentElement.classList.add("stnd-1");
-      stnd1 = true;
-    }
-    const savedStnd2 = sessionStorage.getItem("stnd-class-stnd-2");
-    if (savedStnd2 === "true") {
-      document.documentElement.classList.add("stnd-2");
-      stnd2 = true;
-    }
-    const savedStnd3 = sessionStorage.getItem("stnd-class-stnd-3");
-    if (savedStnd3 === "true") {
-      document.documentElement.classList.add("stnd-3");
-      stnd3 = true;
-    }
-
-    const savedPanel = sessionStorage.getItem("stnd-panel-state");
-    if (savedPanel === "open") view = "open";
-
-    // Restore sections
-    try {
-      const savedSections = JSON.parse(
-        sessionStorage.getItem("stnd-sections") || "{}",
-      );
-      if (Object.keys(savedSections).length > 0) {
-        sectionsOpen = { ...sectionsOpen, ...savedSections };
+      const savedScheme = sessionStorage.getItem("stnd-scheme");
+      if (savedScheme && ["auto", "light", "dark"].includes(savedScheme)) {
+        userScheme = savedScheme;
       }
-    } catch {
-      /* noop */
-    }
+      if (userScheme !== "auto") {
+        document.documentElement.setAttribute("data-lab-scheme", userScheme);
+      }
 
-    // Restore overrides
-    try {
-      const savedOverrides = JSON.parse(
-        sessionStorage.getItem("stnd-overrides") || "{}",
-      );
-      if (Object.keys(savedOverrides).length > 0) {
-        for (const [token, value] of Object.entries(savedOverrides)) {
-          document.documentElement.style.setProperty(token, value);
+      // Re-apply Lab theme (last word)
+      const savedTheme = sessionStorage.getItem("stnd-theme");
+      if (savedTheme !== null) {
+        if (savedTheme) {
+          document.documentElement.setAttribute("data-theme", savedTheme);
+        } else {
+          document.documentElement.removeAttribute("data-theme");
         }
-        modified = new Set([...modified, ...Object.keys(savedOverrides)]);
       }
-    } catch {
-      /* noop */
-    }
 
-    // Read current values from cascade
-    syncFromDOM();
-    storeDefaults();
+      const savedPinned = sessionStorage.getItem("stnd-pinned");
+      if (savedPinned === "true") pinned = true;
 
-    // Sync debug overlays
-    if (document.documentElement.classList.contains("stnd-debug")) {
-      syncDebugOverlays(true);
-    }
+      const savedDebug = sessionStorage.getItem("stnd-debug-mode");
+      if (savedDebug === "true") {
+        document.documentElement.classList.add("stnd-debug");
+        debug = true;
+      } else {
+        document.documentElement.classList.remove("stnd-debug");
+        debug = false;
+      }
+
+      // Restore debug class toggles (.ink, .texture, .stnd-1/2/3)
+      const classes = [
+        { k: "stnd-class-ink", c: "ink", s: (v) => (ink = v) },
+        { k: "stnd-class-texture", c: "texture", s: (v) => (texture = v) },
+        { k: "stnd-class-stnd-1", c: "stnd-1", s: (v) => (stnd1 = v) },
+        { k: "stnd-class-stnd-2", c: "stnd-2", s: (v) => (stnd2 = v) },
+        { k: "stnd-class-stnd-3", c: "stnd-3", s: (v) => (stnd3 = v) },
+      ];
+
+      classes.forEach(({ k, c, s }) => {
+        const val = sessionStorage.getItem(k) === "true";
+        document.documentElement.classList.toggle(c, val);
+        s(val);
+      });
+
+      const savedPanel = sessionStorage.getItem("stnd-panel-state");
+      if (savedPanel === "open") view = "open";
+
+      // Restore sections
+      try {
+        const savedSections = JSON.parse(
+          sessionStorage.getItem("stnd-sections") || "{}",
+        );
+        if (Object.keys(savedSections).length > 0) {
+          sectionsOpen = { ...sectionsOpen, ...savedSections };
+        }
+      } catch {
+        /* noop */
+      }
+
+      // Restore overrides
+      try {
+        const savedOverrides = JSON.parse(
+          sessionStorage.getItem("stnd-overrides") || "{}",
+        );
+        if (Object.keys(savedOverrides).length > 0) {
+          for (const [token, value] of Object.entries(savedOverrides)) {
+            document.documentElement.style.setProperty(token, value);
+          }
+          modified = new Set([...Object.keys(savedOverrides)]);
+        } else {
+          modified = new Set();
+        }
+      } catch {
+        /* noop */
+      }
+
+      // Read current values from cascade
+      syncFromDOM();
+      storeDefaults();
+      syncDebugOverlays(
+        document.documentElement.classList.contains("stnd-debug"),
+      );
+    };
+
+    restoreLabState();
+    document.addEventListener("astro:after-swap", restoreLabState);
 
     // Global API for dev toolbar compatibility
     window.StandardLab = {
@@ -584,6 +596,12 @@
     // Keyboard shortcuts
     function onKey(e) {
       const mod = navigator.platform.includes("Mac") ? e.metaKey : e.ctrlKey;
+
+      // Toggle lab with Cmd/Ctrl+S (override default save shortcut)
+      if (mod && !e.shiftKey && e.key.toLowerCase() === "s") {
+        e.preventDefault();
+        view = view === "dormant" ? "open" : "dormant";
+      }
 
       if (e.shiftKey && mod && e.key.toLowerCase() === "s") {
         e.preventDefault();
@@ -637,6 +655,7 @@
     return () => {
       document.removeEventListener("keydown", onKey);
       document.removeEventListener("click", onGlobalClick);
+      document.removeEventListener("astro:after-swap", restoreLabState);
       window.removeEventListener("resize", onResize);
       window.removeEventListener("scroll", onScroll);
       mql.removeEventListener("change", onSchemeChange);
@@ -1082,35 +1101,28 @@
             {#snippet fontField(inputId, labelText, token, currentValue)}
               <div class="lab-field lab-font-field">
                 <label class="lab-field-label" for={inputId}>{labelText}</label>
-                <input
-                  id={inputId}
-                  type="text"
-                  class="lab-text-input"
-                  value={currentValue}
-                  spellcheck="false"
+
+                <Combobox
+                  options={FONTS.map((f) => ({ label: f, value: f }))}
+                  value={(currentValue || "")
+                    .split(",")[0]
+                    .trim()
+                    .replace(/^"|"$/g, "")}
                   placeholder="Font family or Google Font"
-                  onfocus={() => openFontDropdown(token)}
-                  onblur={() => closeFontDropdown()}
-                  oninput={(e) => onFontInput(token, e)}
-                  onkeydown={(e) => onFontKeydown(token, e)}
+                  searchPlaceholder="Search fonts..."
+                  emptyText="No fonts found."
+                  allowCustom={true}
+                  preview={true}
+                  previewDebounce={120}
+                  loadFont={(name) => loadGoogleFont(name)}
+                  class="lab-font-combobox"
+                  aria-controls={inputId}
+                  on:preview={(e) => loadGoogleFont(e.detail?.value)}
+                  on:change={(e) => {
+                    // Combobox dispatches change with detail.value (base font name)
+                    selectFont(token, e.detail?.value);
+                  }}
                 />
-                {#if fontDropdown === token && filteredFonts.length > 0}
-                  <div class="lab-font-dropdown">
-                    {#each filteredFonts as f, i}
-                      <button
-                        class="lab-font-option"
-                        class:highlighted={i === fontHighlight}
-                        style="font-family: '{f}', sans-serif;"
-                        onmousedown={(e) => {
-                          e.preventDefault();
-                          selectFont(token, f);
-                        }}
-                      >
-                        {f}
-                      </button>
-                    {/each}
-                  </div>
-                {/if}
               </div>
             {/snippet}
 
@@ -1395,11 +1407,9 @@
   :global(html.lab-open) {
     margin-right: var(--lab-sidebar-w, 320px);
     transition: margin-right var(--transition);
-    opacity: 1;
   }
   :global(html:not(.lab-open)) {
     transition: margin-right var(--transition);
-    opacity: 1;
   }
 
   /* ═══════════ DESIGN CONSTANTS ═══════════ */
@@ -1478,7 +1488,14 @@
     box-shadow: var(--shadow-ring), var(--shadow-glow);
     background: var(--color-surface);
     backdrop-filter: var(--filter-blur);
-    opacity: 1;
+    /* Ensure the sidebar stays fully opaque and never animates opacity */
+    opacity: 1 !important;
+    /* Explicitly disable opacity animation while preserving other transitions */
+    transition:
+      transform var(--transition),
+      box-shadow var(--transition),
+      background var(--transition),
+      opacity 0s;
 
     h2 {
       margin: 0 !important;
@@ -1489,6 +1506,9 @@
   .lab-sidebar * {
     font-family: var(--font-monospace) !important;
     box-sizing: border-box;
+    /* Disable opacity transitions on child elements to prevent fading when opening the lab.
+       Other property transitions for children remain allowed outside of opacity. */
+    transition: opacity 0s !important;
   }
 
   /* ═══════════ HEADER ═══════════ */
@@ -1772,4 +1792,61 @@
       transparent
     );
   }
+  /* Combobox styles tuned for the Lab panel — make the combobox visually match lab inputs */
+  .lab-font-combobox .std-combobox-trigger {
+    width: 100%;
+    padding: calc(var(--space-d3) - 2px) var(--space-d4);
+    font-size: var(--size-2xs);
+    line-height: 1;
+    background: transparent;
+    border: var(--border);
+    border-radius: var(--radius);
+    color: var(--color-foreground);
+    box-shadow: var(--shadow-raised);
+    text-align: left;
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .lab-font-combobox .std-combobox-trigger .truncate {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .lab-font-combobox .std-combobox-popover {
+    left: 0;
+    right: 0;
+    min-width: 100%;
+    max-width: none;
+    margin-top: var(--space-d2);
+    border: var(--border);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-xl), var(--shadow-ring);
+    background: var(--color-surface, var(--color-background));
+    z-index: 120;
+  }
+
+  /* Make the search input inside the popover feel compact like lab inputs */
+  .lab-font-combobox .std-combobox-header {
+    padding: 0 var(--space-d4) var(--space-d3);
+    margin-bottom: var(--space-d2);
+  }
+  .lab-font-combobox .std-combobox-header input {
+    font-size: var(--size-sm);
+    padding: var(--space-half) 0;
+    width: 100%;
+    background: transparent;
+    border: none;
+    outline: none;
+  }
+
+  /* Ensure options are comfortably spaced in the Lab */
+  .lab-font-combobox .std-combobox-listbox .std-menu-item {
+    padding: var(--space-d2) var(--space-d4);
+    font-size: var(--size-sm);
+  }
+
+  /* Preserve the rest of the stylesheet closing tag */
 </style>

@@ -12,7 +12,18 @@
   /* Core palette */
   --color-light-background: #fff; /* newsprint hint */
   --color-light-foreground: #000; /* deep ink */
-  --color-light-accent: #1f4f82; /* headline blue */
+
+  --color-dark-background: #1c1c1b; /* newsprint hint */
+  --color-dark-foreground: #dbcd93; /* deep ink */
+
+  --color-dark-red: #971d1d;
+  --color-dark-orange: #c48745;
+  --color-dark-yellow: #c7a540;
+  --color-dark-green: #919300;
+  --color-dark-cyan: #549b88;
+  --color-dark-blue: #277d9e;
+  --color-dark-magenta: #7a5ba8;
+
   --optical-ratio: 1.414;
 
   /* Fonts */
@@ -23,4 +34,11 @@
   --font-monospace:
     "Berkeley Mono", "MonoLisa", ui-monospace, SFMono-Regular, Menlo, Monaco,
     "Roboto Mono", monospace;
+
+  --border: 2px solid red;
+  --color-shadow: green;
+
+  img {
+    mix-blend-mode: multiply;
+  }
 }

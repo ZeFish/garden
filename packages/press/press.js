@@ -25,7 +25,7 @@ import Prism from "prismjs";
 import { parse as parseYAML } from "yaml";
 import { parseHTML } from "linkedom";
 import Log from "@stnd/log";
-import { getAppConfig, cfImage, cfImageSrcset } from "@stnd/utils";
+import { cfImage, cfImageSrcset } from "@stnd/utils";
 
 // Re-export lightweight helpers for convenience.
 // For bundle-conscious consumers, import from "@stnd/press/helpers" directly.
@@ -532,7 +532,13 @@ export class Press {
 
     ensureTypography();
 
-    const locale = this.options.locale || getAppConfig("press")?.locale || "en";
+    let pressAppConfig;
+    try {
+      const { default: stndConfig } = await import("virtual:stnd/config");
+      pressAppConfig = stndConfig?.press;
+    } catch {}
+
+    const locale = this.options.locale || pressAppConfig?.locale || "en";
     const plugins = this.options.plugins || [];
 
     // Extract body (without frontmatter)
@@ -642,8 +648,7 @@ export class Press {
     Object.assign(this._frontmatter, enriched);
 
     // ── Global image transform (from app config) ─────────────
-    const pressAppConfig = getAppConfig("press");
-    if (pressAppConfig?.cfImage && process.env.NODE_ENV === "production") {
+    if (pressAppConfig?.cfImage && !import.meta.env.DEV) {
       const opts = pressAppConfig.cfImage;
       this.enhanceImages((src) => ({
         src: cfImage(src, opts),

@@ -553,7 +553,13 @@ export function mergeModuleConfigs(base, moduleEntries, userConfig = {}) {
   return deepMerge(acc, userConfig); // user config wins silently, no check
 }
 
-function _mergeWithConflictCheck(target, source, moduleId, scalarOwners, pathPrefix) {
+function _mergeWithConflictCheck(
+  target,
+  source,
+  moduleId,
+  scalarOwners,
+  pathPrefix,
+) {
   const result = { ...target };
 
   for (const key of Object.keys(source)) {
@@ -630,16 +636,14 @@ export function cfImage(src, opts = {}, enabled = true) {
   // Already transformed — prevent double-wrapping (e.g. extractImages() after parse())
   if (src.startsWith("/cdn-cgi/image/")) return src;
   // External URLs require Cloudflare "remote source" policy — skip by default
-  if (src.startsWith("http://") || src.startsWith("https://") || src.startsWith("//")) return src;
+  if (
+    src.startsWith("http://") ||
+    src.startsWith("https://") ||
+    src.startsWith("//")
+  )
+    return src;
 
-  const {
-    width,
-    height,
-    quality = 85,
-    format = "auto",
-    fit,
-    ...rest
-  } = opts;
+  const { width, height, quality = 85, format = "auto", fit, ...rest } = opts;
 
   const params = [];
   if (format) params.push(`format=${format}`);
@@ -683,33 +687,6 @@ export function cfImageSrcset(src, opts = {}, enabled = true) {
 }
 
 // ─── App Config Store ────────────────────────────────────────────────────────
-
-/**
- * Simple key/namespace config store for @stnd utilities.
- *
- * Populated by @stnd/core after merging module configs (via module.config.*).
- * Any utility can read from it with getAppConfig(namespace).
- *
- * @example Module declaration:
- *   config: { cfImage: { widths: [640, 960, 1280, 1920], quality: 85 } }
- *
- * @example Utility reads:
- *   import { getAppConfig } from "@stnd/utils";
- *   const opts = getAppConfig("press")?.cfImage;
- */
-const _appConfig = {};
-
-export function setAppConfig(namespace, config) {
-  if (config && typeof config === "object" && !Array.isArray(config)) {
-    _appConfig[namespace] = { ...(_appConfig[namespace] ?? {}), ...config };
-  } else {
-    _appConfig[namespace] = config;
-  }
-}
-
-export function getAppConfig(namespace) {
-  return _appConfig[namespace];
-}
 
 /**
  * Filename Utilities

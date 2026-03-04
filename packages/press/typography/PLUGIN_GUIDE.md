@@ -31,28 +31,28 @@ export const detect = () => true; // Always run
 
 export const transform = (text) => {
   // Remove <!-- ... --> patterns (including multiline)
-  return text.replace(/<!--[\s\S]*?-->/g, '');
+  return text.replace(/<!--[\s\S]*?-->/g, "");
 };
 
 export const metadata = {
-  name: 'HTML Comments',
-  id: 'typography-html-comments',
-  description: 'Removes HTML comments from content before rendering',
-  version: '1.0.0',
-  stage: 'pre',     // Run before markdown parsing
-  priority: 5,      // Run early
-  locale: 'all',    // Works for all languages
+  name: "HTML Comments",
+  id: "typography-html-comments",
+  description: "Removes HTML comments from content before rendering",
+  version: "1.0.0",
+  stage: "pre", // Run before markdown parsing
+  priority: 5, // Run early
+  locale: "all", // Works for all languages
 };
 ```
 
 **Register**: Add to `typography/index.js`
 
 ```javascript
-import * as HtmlComments from './html-comments.js';
+import * as HtmlComments from "./html-comments.js";
 
 export function initializeTypographyPlugins() {
   // ...
-  registerTypographyPlugin('typography-html-comments', HtmlComments);
+  registerTypographyPlugin("typography-html-comments", HtmlComments);
   // ...
 }
 ```
@@ -67,19 +67,19 @@ Every plugin exports three things:
 
 Determines if this plugin should run for a given note.
 
-```javascript
+````javascript
 // Always run
 export const detect = () => true;
 
 // Run only for French content
-export const detect = (frontmatter) => frontmatter.locale === 'fr';
+export const detect = (frontmatter) => frontmatter.locale === "fr";
 
 // Run only if content contains code blocks
-export const detect = (_, content) => content.includes('```');
+export const detect = (_, content) => content.includes("```");
 
 // Run based on frontmatter flag
 export const detect = (frontmatter) => frontmatter.useSmartQuotes !== false;
-```
+````
 
 ### 2. `transform(text, context)` → string
 
@@ -95,7 +95,7 @@ The actual transformation function.
  * @returns {string} - Transformed text
  */
 export const transform = (text, context = {}) => {
-  const { locale = 'en', rules = {} } = context;
+  const { locale = "en", rules = {} } = context;
 
   // Your transformation logic here
   return text;
@@ -108,13 +108,13 @@ Plugin metadata and configuration.
 
 ```javascript
 export const metadata = {
-  name: 'Plugin Name',           // Human-readable name
-  id: 'typography-plugin-id',    // Unique identifier (kebab-case)
-  description: 'What it does',   // One-sentence description
-  version: '1.0.0',              // Semantic version
-  stage: 'post',                 // 'pre', 'markdown', or 'post'
-  priority: 50,                  // Execution order (0-100, lower = first)
-  locale: 'all',                 // 'all', 'en', 'fr', 'de', etc.
+  name: "Plugin Name", // Human-readable name
+  id: "typography-plugin-id", // Unique identifier (kebab-case)
+  description: "What it does", // One-sentence description
+  version: "1.0.0", // Semantic version
+  stage: "post", // 'pre', 'markdown', or 'post'
+  priority: 50, // Execution order (0-100, lower = first)
+  locale: "all", // 'all', 'en', 'fr', 'de', etc.
 };
 ```
 
@@ -127,20 +127,22 @@ Plugins run in one of three stages:
 Runs on **raw markdown** before parsing.
 
 **Use for:**
+
 - Stripping comments (`%%...%%`, `<!--...-->`)
 - Protecting content from transformation
 - Preprocessing custom syntax
 
 **Example plugins:**
+
 - `obsidian-comments.js` - Remove `%%...%%`
 - Content protection (URLs, emails, dates)
 
 ```javascript
 // Input: raw markdown
-"This is %%private%% text"
+"This is %%private%% text";
 
 // Output: cleaned markdown
-"This is  text"
+"This is  text";
 ```
 
 ### Stage 2: Markdown Parsing (`stage: 'markdown'`)
@@ -148,6 +150,7 @@ Runs on **raw markdown** before parsing.
 Runs during markdown-it parsing as a **markdown-it plugin**.
 
 **Use for:**
+
 - Custom syntax (wikilinks, tags, etc.)
 - Markdown extensions
 - Token manipulation
@@ -156,18 +159,19 @@ Runs during markdown-it parsing as a **markdown-it plugin**.
 
 ```javascript
 export function markdownPlugin(md) {
-  md.core.ruler.push('my_rule', function (state) {
+  md.core.ruler.push("my_rule", function (state) {
     // Manipulate markdown-it tokens
   });
 }
 
 export const metadata = {
   // ...
-  stage: 'markdown',
+  stage: "markdown",
 };
 ```
 
 **Example plugins:**
+
 - `wikilinks.js` - Transform `[[links]]`
 - `tags.js` - Wrap `#tags` in spans
 
@@ -176,43 +180,53 @@ export const metadata = {
 Runs on **rendered HTML** after markdown parsing.
 
 **Use for:**
+
 - Typography rules (quotes, dashes, spaces)
 - Symbol replacement
 - HTML cleanup
 
 **Example plugins:**
+
 - `punctuation.js` - `--` → `—`
 - `quotes.js` - `"text"` → `"text"`
 - `fractions.js` - `1/2` → `½`
 
 ```javascript
 // Input: rendered HTML
-"<p>This is a -- test.</p>"
+"<p>This is a -- test.</p>";
 
 // Output: improved HTML
-"<p>This is a — test.</p>"
+"<p>This is a — test.</p>";
 ```
 
 ## 🎯 Priority System
 
 Plugins execute in priority order (0-100):
 
-| Priority | Stage | Purpose |
-|----------|-------|---------|
-| 0-10 | `pre` | Critical preprocessing (comments, protection) |
-| 10-30 | `post` | Core typography (punctuation, quotes) |
-| 30-50 | `post` | Enhancement (fractions, spacing) |
-| 50-80 | `post` | Polish (orphans, arrows) |
-| 80-100 | `post` | Final touches (emojis) |
+| Priority | Stage  | Purpose                                       |
+| -------- | ------ | --------------------------------------------- |
+| 0-10     | `pre`  | Critical preprocessing (comments, protection) |
+| 10-30    | `post` | Core typography (punctuation, quotes)         |
+| 30-50    | `post` | Enhancement (fractions, spacing)              |
+| 50-80    | `post` | Polish (orphans, arrows)                      |
+| 80-100   | `post` | Final touches (emojis)                        |
 
 Lower priority = runs first.
 
 ```javascript
 // These run in order:
-{ priority: 5 }   // First
-{ priority: 10 }  // Second
-{ priority: 50 }  // Third
-{ priority: 90 }  // Last
+{
+  priority: 5;
+} // First
+{
+  priority: 10;
+} // Second
+{
+  priority: 50;
+} // Third
+{
+  priority: 90;
+} // Last
 ```
 
 ## 🌍 Locale Support
@@ -222,7 +236,7 @@ Make your plugin locale-aware:
 ```javascript
 export const metadata = {
   // ...
-  locale: 'fr', // Only run for French content
+  locale: "fr", // Only run for French content
 };
 ```
 
@@ -230,11 +244,11 @@ Or handle multiple locales in the transform:
 
 ```javascript
 export const transform = (text, context = {}) => {
-  const { locale = 'en' } = context;
+  const { locale = "en" } = context;
 
-  if (locale === 'fr') {
+  if (locale === "fr") {
     // French-specific transformation
-    return text.replace(/\s+:/g, '\u2009:'); // Thin space before colon
+    return text.replace(/\s+:/g, "\u2009:"); // Thin space before colon
   }
 
   // Other locales
@@ -242,7 +256,7 @@ export const transform = (text, context = {}) => {
 };
 
 export const metadata = {
-  locale: 'all', // Runs for all, but transforms conditionally
+  locale: "all", // Runs for all, but transforms conditionally
 };
 ```
 
@@ -253,9 +267,9 @@ export const metadata = {
 ```javascript
 export const transform = (text) => {
   return text
-    .replace(/\(c\)/gi, '©')
-    .replace(/\(r\)/gi, '®')
-    .replace(/\(tm\)/gi, '™');
+    .replace(/\(c\)/gi, "©")
+    .replace(/\(r\)/gi, "®")
+    .replace(/\(tm\)/gi, "™");
 };
 ```
 
@@ -267,7 +281,7 @@ export const detect = (frontmatter) => {
 };
 
 export const transform = (text) => {
-  return text.replace(/--/g, '—');
+  return text.replace(/--/g, "—");
 };
 ```
 
@@ -276,7 +290,7 @@ export const transform = (text) => {
 ```javascript
 export const transform = (text) => {
   // Only replace fractions when surrounded by word boundaries
-  return text.replace(/\b1\/2\b/g, '½');
+  return text.replace(/\b1\/2\b/g, "½");
 };
 ```
 
@@ -287,20 +301,22 @@ export const transform = (html) => {
   // Split on HTML tags, only transform text between tags
   const parts = html.split(/(<[^>]+>)/g);
 
-  return parts.map(part => {
-    if (part.startsWith('<')) return part; // Skip tags
-    return part.replace(/old/g, 'new');    // Transform text
-  }).join('');
+  return parts
+    .map((part) => {
+      if (part.startsWith("<")) return part; // Skip tags
+      return part.replace(/old/g, "new"); // Transform text
+    })
+    .join("");
 };
 ```
 
 ### Pattern 5: Use Locale Rules
 
 ```javascript
-import { getRulesForLocale } from './config.js';
+import { getRulesForLocale } from "./config.js";
 
 export const transform = (text, context = {}) => {
-  const { locale = 'en' } = context;
+  const { locale = "en" } = context;
   const rules = getRulesForLocale(locale);
 
   // Use locale-specific characters
@@ -314,22 +330,23 @@ Create a test file:
 
 ```javascript
 // test-my-plugin.mjs
-import { Press } from '@stnd/press';
+import { Press } from "@stnd/press";
 
-const press = new Press('Input text');
+const press = new Press("Input text");
 await press.parse();
 console.log(press.html);
 
 // Verify transformation
-if (press.html.includes('expected output')) {
-  console.log('✅ Plugin works!');
+if (press.html.includes("expected output")) {
+  console.log("✅ Plugin works!");
 } else {
-  console.log('❌ Plugin failed');
-  console.log('Output:', press.html);
+  console.log("❌ Plugin failed");
+  console.log("Output:", press.html);
 }
 ```
 
 Run with:
+
 ```bash
 node test-my-plugin.mjs
 ```
@@ -345,12 +362,12 @@ Transform keyboard shortcuts into proper notation.
 export const transform = (html) => {
   return html.replace(
     /\b(Ctrl|Cmd|Alt|Shift)\+([A-Z])\b/g,
-    '<kbd>$1</kbd>+<kbd>$2</kbd>'
+    "<kbd>$1</kbd>+<kbd>$2</kbd>",
   );
 };
 
 export const metadata = {
-  stage: 'post',
+  stage: "post",
   priority: 70,
 };
 ```
@@ -362,11 +379,11 @@ Replace ASCII math with proper symbols.
 ```javascript
 export const transform = (text) => {
   return text
-    .replace(/\+-/g, '±')
-    .replace(/!=/g, '≠')
-    .replace(/<=/g, '≤')
-    .replace(/>=/g, '≥')
-    .replace(/~=/g, '≈');
+    .replace(/\+-/g, "±")
+    .replace(/!=/g, "≠")
+    .replace(/<=/g, "≤")
+    .replace(/>=/g, "≥")
+    .replace(/~=/g, "≈");
 };
 ```
 
@@ -376,7 +393,7 @@ Only apply to notes with specific frontmatter.
 
 ```javascript
 export const detect = (frontmatter) => {
-  return frontmatter.typography === 'academic';
+  return frontmatter.typography === "academic";
 };
 
 export const transform = (html) => {
@@ -389,6 +406,7 @@ export const transform = (html) => {
 ## ⚠️ Best Practices
 
 ### DO:
+
 - ✅ Keep plugins simple (one responsibility)
 - ✅ Use descriptive IDs (`typography-french-spacing`)
 - ✅ Document the "why" in comments
@@ -399,6 +417,7 @@ export const transform = (html) => {
 - ✅ Be performant (avoid complex regex on large text)
 
 ### DON'T:
+
 - ❌ Transform HTML attributes (use tag-aware parsing)
 - ❌ Hardcode values (use locale rules from config)
 - ❌ Make plugins depend on each other
@@ -418,19 +437,19 @@ DEBUG=Typography npm run dev
 View active plugins:
 
 ```javascript
-import { getAllTypographyPlugins } from '@stnd/press/typography';
+import { getAllTypographyPlugins } from "@stnd/press/typography";
 console.log(getAllTypographyPlugins());
 ```
 
 Test individual plugin:
 
 ```javascript
-import * as MyPlugin from './typography/my-plugin.js';
+import * as MyPlugin from "./typography/my-plugin.js";
 
-const input = 'test text';
-const output = MyPlugin.transform(input, { locale: 'en' });
-console.log('Input:', input);
-console.log('Output:', output);
+const input = "test text";
+const output = MyPlugin.transform(input, { locale: "en" });
+console.log("Input:", input);
+console.log("Output:", output);
 ```
 
 ## 🎯 Next Steps

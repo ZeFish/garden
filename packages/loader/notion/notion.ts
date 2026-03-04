@@ -1,6 +1,5 @@
 import { Client } from "@notionhq/client";
 import { NotionToMarkdown } from "notion-to-md";
-import heicConvert from "heic-convert";
 import type { Loader, LoaderContext } from "astro/loaders";
 import { slugify as toSlug } from "@stnd/utils";
 import Log from "@stnd/log";
@@ -10,7 +9,6 @@ import { fileURLToPath } from "node:url";
 import https from "node:https";
 import http from "node:http";
 import crypto from "node:crypto";
-import sharp from "sharp";
 
 const log = Log({ scope: "Notion" });
 
@@ -216,26 +214,6 @@ function getImageExtension(url: string) {
   return match ? match[1].toLowerCase() : "jpg";
 }
 
-async function convertHeicToWebP(inputPath: string, outputPath: string) {
-  try {
-    const inputBuffer = fs.readFileSync(inputPath);
-    const outputBuffer = await heicConvert({
-      buffer: inputBuffer, // the HEIC file buffer
-      format: "JPEG", // output format
-      quality: 1, // the jpeg compression quality, between 0 and 1
-    });
-
-    await sharp(outputBuffer).webp({ quality: 80 }).toFile(outputPath);
-    return true;
-  } catch (err: any) {
-    log.error(
-      `Failed to convert HEIC to WebP with heic-convert: ${err.message}`,
-    );
-    // Fallback or retry logic if needed
-    return false;
-  }
-}
-
 // Download image and return local public path
 async function saveNotionImage(
   url: string,
@@ -263,34 +241,8 @@ async function saveNotionImage(
     if (fs.existsSync(finalPath)) {
       if (fs.existsSync(destPath)) fs.unlinkSync(destPath); // Remove temp
     } else {
-      if (ext === "heic") {
-        // Convert HEIC to WebP
-        const webpName = finalName.replace(/\.heic$/i, ".webp");
-        const webpPath = path.join(imagesDir, webpName);
-
-        if (fs.existsSync(webpPath)) {
-          fs.unlinkSync(destPath);
-        } else {
-          log.debug(`Converting HEIC to WebP: ${finalName} -> ${webpName}`);
-          const success = await convertHeicToWebP(destPath, webpPath);
-          if (success) {
-            fs.unlinkSync(destPath); // Remove original HEIC
-            // Return new path
-            const webPath = path.posix.join(publicPath, webpName);
-            imageCache.set(url, webPath);
-            return webPath;
-          } else {
-            // Fallback: keep original HEIC if conversion fails
-            fs.renameSync(destPath, finalPath);
-            log.warn(
-              `Kept original HEIC due to conversion failure: ${finalName}`,
-            );
-          }
-        }
-      } else {
-        fs.renameSync(destPath, finalPath);
-        log.debug(`Downloaded image: ${finalName}`);
-      }
+      fs.renameSync(destPath, finalPath);
+      log.debug(`Downloaded image: ${finalName}`);
     }
 
     const webPath = path.posix.join(publicPath, finalName);

@@ -101,7 +101,9 @@ export class Mycelium {
         .all();
 
       const { Note: NoteModel } = await import("./Note");
-      return (backlinksResult.results || []).map((row: any) => new NoteModel(garden.root, row));
+      return (backlinksResult.results || []).map(
+        (row: any) => new NoteModel(garden.root, row),
+      );
     } catch (error: any) {
       log.error("Backlink fetch failed", {
         error: error.message,
@@ -171,7 +173,9 @@ export class Mycelium {
         .all();
 
       const { Note: NoteModel } = await import("./Note");
-      return (result.results || []).map((row: any) => new NoteModel(garden.root, row));
+      return (result.results || []).map(
+        (row: any) => new NoteModel(garden.root, row),
+      );
     } catch (error: any) {
       // If Vectorize binding is not available locally, log as debug to avoid noisy errors.
       if (

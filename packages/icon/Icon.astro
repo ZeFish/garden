@@ -29,7 +29,8 @@ import { tokens } from "./tokens.js";
 import config from "virtual:stnd/config";
 
 interface Props {
-  icon: string;
+  icon?: string;
+  name?: string;
   width?: string;
   height?: string;
   class?: string;
@@ -38,7 +39,8 @@ interface Props {
 }
 
 const {
-  icon,
+  icon: iconProp,
+  name: nameProp,
   width = "1em",
   height = "1em",
   class: className,
@@ -46,6 +48,7 @@ const {
   ...rest
 } = Astro.props;
 
+const icon = iconProp || nameProp;
 const appTokens = config?.icon?.tokens ?? {};
 const tokenMap = { ...tokens, ...appTokens };
 const library = config?.icon?.library ?? "";

@@ -25,13 +25,15 @@ This paragraph will be rendered with hero styling (larger text).
 ```
 
 **Renders as:**
+
 ```html
 <p class="hero">
-This paragraph will be rendered with hero styling (larger text).
+  This paragraph will be rendered with hero styling (larger text).
 </p>
 ```
 
 **Available Smart Patterns:**
+
 - `::hero` — Hero-sized paragraph (extra large)
 - `::feature` — Feature-sized paragraph (large)
 
@@ -44,11 +46,13 @@ Single-line directives with immediate content.
 ```
 
 **Renders as:**
+
 ```html
 <aside class="note">This is an important reminder for later.</aside>
 ```
 
 **Available Inline Patterns:**
+
 - `::note` — Inline note with aside styling
 - `::alert` — General alert box
 - `::warning` — Warning alert
@@ -70,6 +74,7 @@ You can include **markdown** inside!
 ```
 
 **Renders as:**
+
 ```html
 <div class="callout" data-callout="tip">
   <div class="callout-title">
@@ -77,8 +82,10 @@ You can include **markdown** inside!
     <span class="callout-title-inner">Tip</span>
   </div>
   <div class="callout-content">
-    <p>This is a helpful tip that can span multiple lines.
-    You can include <strong>markdown</strong> inside!</p>
+    <p>
+      This is a helpful tip that can span multiple lines. You can include
+      <strong>markdown</strong> inside!
+    </p>
   </div>
 </div>
 ```
@@ -102,6 +109,7 @@ Collapsible callout that starts closed (- indicator)
 ```
 
 **Callout Types:**
+
 - `note` (📝) — General notes
 - `tip` (💡) — Helpful tips
 - `info` (ℹ️) — Informational
@@ -120,7 +128,9 @@ Collapsible callout that starts closed (- indicator)
 
 ```markdown
 ::hero center
+
 # Welcome to Standard Garden
+
 Beautiful typography meets Swiss grid systems.
 ::end
 
@@ -149,7 +159,9 @@ This content will be centered on the page.
 ```markdown
 ::columns 2
 Left column content with **markdown** support.
+
 ---
+
 Right column content with images and links.
 ::end
 ```
@@ -159,7 +171,9 @@ Right column content with images and links.
 ```markdown
 ::split 8/4
 Main content area (8/12 width).
+
 ---
+
 Sidebar content (4/12 width).
 ::end
 ```
@@ -168,13 +182,17 @@ Sidebar content (4/12 width).
 
 ```markdown
 ::cards
+
 ## Card One
-Content for the first card.
----
+
+## Content for the first card.
+
 ## Card Two
-Content for the second card.
----
+
+## Content for the second card.
+
 ## Card Three
+
 Content for the third card.
 ::end
 ```
@@ -186,9 +204,11 @@ The grid automatically detects the number of cards and distributes them evenly.
 ```markdown
 ::grid
 Item 1 content
+
 ---
-Item 2 content
----
+
+## Item 2 content
+
 Item 3 content
 ::end
 ```
@@ -211,9 +231,11 @@ This is the image caption that appears below.
 ```markdown
 ::gallery
 /images/photo1.jpg
+
 ---
-/images/photo2.jpg
----
+
+## /images/photo2.jpg
+
 /images/photo3.jpg
 ::end
 ```
@@ -239,6 +261,7 @@ Message
 ```
 
 Creates a form with the specified fields. Automatically detects field types:
+
 - Email fields → `type="email"`
 - Message fields → `<textarea>`
 - Others → `type="text"`
@@ -291,6 +314,7 @@ Check your pattern name matches a registered pattern.
 ::hero center
 
 # The Art of Typography
+
 ## A journey through 500 years of printing tradition
 
 ::end
@@ -310,11 +334,13 @@ Use the `--ink` CSS variable instead of `--color-foreground` for better semantic
 ::split 8/4
 
 ## Main Content
+
 Your documentation content here with **markdown**.
 
 ---
 
 ## Table of Contents
+
 - [Section 1](#section-1)
 - [Section 2](#section-2)
 
@@ -327,16 +353,19 @@ Your documentation content here with **markdown**.
 ::cards
 
 ## Fast
+
 Lightning-fast edge rendering with Cloudflare Workers.
 
 ---
 
 ## Beautiful
+
 Swiss typography applied automatically.
 
 ---
 
 ## Sustainable
+
 $200/month for 10,000 users.
 
 ::end
@@ -359,6 +388,7 @@ Same applies to `::feature` and `::feature-block`.
 **Integration:** Registered in typography plugin system
 
 The processor uses regex-based pattern matching with three handlers:
+
 - `processSmartParagraph()` — Matches `^::name$\n+paragraph`
 - `processInline()` — Matches `^::name content$`
 - `processBlock()` — Matches `^::name args\ncontent\n^::end`

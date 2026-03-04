@@ -50,7 +50,7 @@ textarea {
   color: var(--color-foreground);
   background-color: var(--color-surface);
   /* shadcn-style raised effect */
-  border: none;
+  border: var(--border);
   box-shadow: var(--shadow-raised);
   outline: var(--stroke-width) solid transparent;
   outline-offset: var(--stroke-width);
@@ -77,7 +77,7 @@ select {
   border-radius: var(--radius-sm);
   color: var(--color-muted);
   background-color: var(--color-surface);
-  border: none;
+  border: var(--border);
   box-shadow: var(--shadow-raised);
   outline: none;
   transition: all var(--transition-fast);
@@ -160,7 +160,7 @@ input[type="radio"] {
   width: calc(var(--space-d8));
   height: calc(var(--space-d2));
   top: 50%;
-  border: none;
+  border: var(--border);
   border-radius: var(--radius);
   background-color: var(--color-surface);
   cursor: pointer;
@@ -230,7 +230,7 @@ input[type="checkbox"][role="switch"] {
   width: var(--switch-width);
   height: var(--switch-height);
   border-radius: 9999px;
-  border: none;
+  border: var(--border);
   cursor: pointer;
   background: var(--color-surface-lowest);
   box-shadow: var(--shadow-inset);
@@ -291,7 +291,7 @@ input[type="range"] {
 
   padding: 0;
   /* Crucial: allows thumb to touch edges */
-  border: none;
+  border: var(--border);
   /* Crucial: removes text-input borders */
   background-origin: border-box;
 
