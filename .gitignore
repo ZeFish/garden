@@ -50,3 +50,4 @@ apps/web/test-raw-mode.mjs
 /apps/dashboard/src-tauri/target/debug
 /apps/ade-desktop/src-tauri/target/debug
 /apps/ade-desktop/src-tauri/target
+/apps/ade/public/assets/notion
