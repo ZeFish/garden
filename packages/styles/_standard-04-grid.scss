@@ -127,6 +127,13 @@
 /* Responsive spans/starts: md ≥ #{$small}, lg ≥ #{$large} */
 @media (max-width: #{$small}) {
   @for $i from 1 through 12 {
+    /* Experimental.. default all grid to be 1 on mobile */
+    .grid-#{$i} {
+      grid-auto-columns: unset;
+      grid-auto-flow: unset;
+      grid-template-columns: repeat(1, 1fr) !important;
+    }
+
     .sm\:grid-#{$i} {
       grid-auto-columns: unset;
       grid-auto-flow: unset;

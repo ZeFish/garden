@@ -247,7 +247,7 @@ a.btn:disabled {
 }
 
 .badge {
-  padding: var(--space-d8) var(--space-half);
+  padding: 0 var(--space-d3);
   background-color: color-mix(in oklch, var(--color-accent) 15%, transparent);
   color: var(--color-accent);
   border-radius: 999px;

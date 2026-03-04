@@ -67,26 +67,37 @@ async function fromLocalFile(prefix, name, width, height) {
   try {
     let svg = await fs.readFile(filePath, "utf8");
 
-    // Ensure SVG scales properly by injecting a viewBox if missing
-    if (!svg.includes("viewBox=")) {
-      const widthMatch = svg.match(/<svg[^>]*\swidth="([^"]+)"/);
-      const heightMatch = svg.match(/<svg[^>]*\sheight="([^"]+)"/);
+    // Ensure SVG scales properly by injecting a viewBox if missing (case-insensitive)
+    // This handles files that may include XML prologs, comments, or different quote styles.
+    if (!/viewBox=/i.test(svg)) {
+      const widthMatch = svg.match(
+        /<svg[^>]*\swidth\s*=\s*["']?([^"'\s>]+)["']?/i,
+      );
+      const heightMatch = svg.match(
+        /<svg[^>]*\sheight\s*=\s*["']?([^"'\s>]+)["']?/i,
+      );
       if (widthMatch && heightMatch) {
         const w = parseFloat(widthMatch[1]);
         const h = parseFloat(heightMatch[1]);
         if (!isNaN(w) && !isNaN(h)) {
-          svg = svg.replace("<svg", `<svg viewBox="0 0 ${w} ${h}"`);
+          // Insert viewBox after the <svg tag name. Use a case-insensitive match so it works for varied files.
+          svg = svg.replace(/<svg\b/i, (m) => `${m} viewBox="0 0 ${w} ${h}"`);
         }
       }
     }
 
     // Apply requested dimensions to the <svg> element
-    svg = svg.replace(/^<svg([^>]*)>/, (_, attrs) => {
-      // Replace or add width/height attributes
+    // Use a non-anchored, case-insensitive match so we find the opening <svg> even if there
+    // is an XML prolog or whitespace before it.
+    svg = svg.replace(/<svg([^>]*)>/i, (_, attrs) => {
+      // Replace or add width/height attributes (handle single or double quotes and optional spaces)
       let updated = attrs
-        .replace(/\s*width="[^"]*"/, "")
-        .replace(/\s*height="[^"]*"/, "");
-      return `<svg${updated} width="${width}" height="${height}">`;
+        .replace(/\s*width\s*=\s*["']?[^"'\s>]+["']?/i, "")
+        .replace(/\s*height\s*=\s*["']?[^"'\s>]+["']?/i, "");
+
+      // Normalize spacing inside the tag to avoid accidental double spaces
+      updated = updated.replace(/\s+/g, " ").trim();
+      return `<svg${updated ? " " + updated : ""} width="${width}" height="${height}">`;
     });
     return svg;
   } catch {

@@ -47,15 +47,31 @@ export default function iconAssets(iconConfig = {}) {
               {
                 name: "vite-plugin-stnd-icons",
 
-                // Static analysis: scan source files for icon="prefix:name" literals
+                // Static analysis: scan source files for attribute-style, property-style, and literal icon usages
                 transform(code, id) {
                   if (!/\.(astro|svelte|tsx?|jsx?|mdx?)$/.test(id)) return;
-                  const matches = code.matchAll(
-                    /icon=["'`]([a-z0-9-]+:[a-z0-9-]+)["'`]/g,
-                  );
-                  for (const match of matches) {
+
+                  // Attribute forms: icon="prefix:name" and name="prefix:name"
+                  for (const match of code.matchAll(
+                    /(?:icon|name)=["'`]([a-z0-9-]+:[a-z0-9-]+)["'`]/gi,
+                  )) {
                     collectedIcons.add(match[1]);
                   }
+
+                  // Property-style forms: icon: "prefix:name" or icon:"prefix:name" (with optional spaces)
+                  for (const match of code.matchAll(
+                    /(?:icon)\s*:\s*["'`]([a-z0-9-]+:[a-z0-9-]+)["'`]/gi,
+                  )) {
+                    collectedIcons.add(match[1]);
+                  }
+
+                  // Also collect plain quoted icon literals that may appear inside arrays/objects
+                  for (const match of code.matchAll(
+                    /["'`]([a-z0-9-]+:[a-z0-9-]+)["'`]/gi,
+                  )) {
+                    collectedIcons.add(match[1]);
+                  }
+
                   return null; // no transform, just collect
                 },
 
