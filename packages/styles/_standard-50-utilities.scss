@@ -288,7 +288,7 @@
 .flex-row,
 .flex-col {
   display: flex !important;
-  gap: var(--space);
+  gap: var(--gap);
 
   & :not(.rhythm) * {
     margin-top: 0;
