@@ -154,6 +154,7 @@ a.btn.link {
 button.outline,
 a.btn.outline {
   background-color: transparent;
+  backdrop-filter: var(--filter-blur);
   color: var(--color-subtle);
 
   &:hover {

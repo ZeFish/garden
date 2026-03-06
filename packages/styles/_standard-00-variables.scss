@@ -33,7 +33,7 @@ $wide: 1440px;
 $text-elements: "a, kbd, div, span, mark, callout-title::before, span, li::before, button, legend, fieldset, label, li, h1, h2, h3, h4, h5, h6, p:not(:has(img)), figcaption, dt, dd, label, td, th, .callout, code, .lined, aside";
 
 $space-margin-tags: ".alert, #comments, h1, h2, h3, h4, h5, h6, blockquote, ul, ol, li, dl, dt, dd, p, pre, figure, table, hr, form, fieldset, button, aside, .callout, .card, .box, .btn, .grid, div";
-$gap-margin-tags: "blockquote, .scroll, div:has(.video), div:has(table), section, article, header, footer, hr, #comments, .callout,  pre, figure, p:has(img), section, .box, .card, .small, .editorial, .feature, .hero, .full, .scroll, hr, aside";
+$gap-margin-tags: "blockquote, .scroll, div:has(.video), div:has(table), section, article, header, footer, hr, #comments, .callout,  pre, figure, p:has(img), section, .box, .card, .small, .editorial, .feature, .hero, .full, .scroll, hr, aside, .stnd-code-block";
 $tags: $space-margin-tags + ", " + $gap-margin-tags;
 
 $elements-boxed: "blockquote, pre, .alert, aside, .card, .callout, img, iframe, .outset";

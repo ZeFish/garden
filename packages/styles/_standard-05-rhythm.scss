@@ -12,22 +12,16 @@ $visual: ":where(:not([hidden], script, style, meta, link, template))";
      Think of it as "overflow: hidden" but without clipping content. */
   display: flow-root;
 
-  > #{$visual} ~ #{$visual},
-  :where(:is(#{$tags}) + :is(#{$tags})) {
-    margin-block-start: calc(var(--gap) * 0.5);
-  }
-
-  > #{$visual} ~ :is(#{$gap-margin-tags}) {
-    margin-block-start: calc(var(--gap));
-  }
-
-  /* :is(#{$gap-margin-tags}) + */
-  > :is(#{$gap-margin-tags}) + :is(#{$gap-margin-tags}) {
-    margin-block-start: calc(var(--gap) * 0.5);
-  }
-
+  > #{$visual} ~ :is(#{$gap-margin-tags}),
   > :is(#{$gap-margin-tags}) + * {
-    margin-block-start: calc(var(--gap));
+    margin-block-start: calc(var(--gap) * 2);
+  }
+
+  > #{$visual} ~ #{$visual},
+  :where(:is(#{$tags}) + :is(#{$tags})),
+  > :is(#{$gap-margin-tags}) + :is(#{$gap-margin-tags}),
+  > hr + :is(#{$gap-margin-tags}) {
+    margin-block-start: calc(var(--gap) * 1);
   }
 
   > .flex > * {
@@ -43,24 +37,20 @@ $visual: ":where(:not([hidden], script, style, meta, link, template))";
     margin-block-start: calc(var(--gap) * 2);
   }
 
-  h1:first-of-type + * {
-    margin-block-start: 0;
-  }
-
   :is(h1, h2, h3, h4) + :is(h2, h3, h4, h5, h6) {
     margin-block-start: var(--gap);
   }
 
   :is(h1, h2, h3) + * {
-    margin-block-start: calc(var(--gap));
+    margin-block-start: calc(var(--gap) * 1);
   }
 
   :is(h4, h5, h6) + * {
     margin-block-start: calc(var(--gap) * 0.5);
   }
 
-  > hr + :is(#{$gap-margin-tags}) {
-    margin-block-start: var(--gap);
+  h1:first-of-type + * {
+    margin-block-start: 0;
   }
 
   .no-rhythm * {

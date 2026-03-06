@@ -220,7 +220,7 @@ pre,
   }
 
   &:hover .copy-button {
-    opacity: 0.5;
+    opacity: 1;
   }
 }
 
@@ -228,25 +228,7 @@ pre,
   position: absolute;
   top: var(--leading);
   right: var(--leading);
-  background-color: var(--color-red);
-  color: var(--color-muted);
-  padding: var(--trim);
-  min-width: var(--space);
-  min-height: var(--space);
   opacity: 0;
-  font-family: var(--font-interface);
-  border: var(--border);
-  border-radius: var(--radius);
-  cursor: pointer;
-  line-height: 1;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 10;
-  transition:
-    opacity var(--transition),
-    color var(--transition),
-    background-color var(--transition);
 
   &:hover {
     opacity: 1 !important;
