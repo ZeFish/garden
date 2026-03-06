@@ -159,7 +159,6 @@ input[type="radio"] {
   box-sizing: content-box;
   width: calc(var(--space-d8));
   height: calc(var(--space-d2));
-  top: 50%;
   border: var(--border);
   border-radius: var(--radius);
   background-color: var(--color-surface);
@@ -220,7 +219,7 @@ input[type="radio"] {
 
 input[type="checkbox"][role="switch"] {
   --switch-height: calc(var(--space) - var(--space-d3));
-  --switch-width: calc(var(--switch-height) * 1.8);
+  --switch-width: calc(var(--switch-height) * 2);
   --switch-padding: 2px;
 
   appearance: none;
@@ -230,11 +229,18 @@ input[type="checkbox"][role="switch"] {
   width: var(--switch-width);
   height: var(--switch-height);
   border-radius: 9999px;
-  border: var(--border);
+  border: none;
   cursor: pointer;
   background: var(--color-surface-lowest);
-  box-shadow: var(--shadow-inset);
+  box-shadow: var(--shadow-ring), var(--shadow-inset);
   transition: background 0.2s;
+
+  &:hover {
+    box-shadow: var(--shadow-ring), var(--shadow-inset);
+    &::before {
+      background: var(--color-accent);
+    }
+  }
 
   &:focus-visible {
     outline: 2px solid var(--color-accent);
@@ -257,7 +263,7 @@ input[type="checkbox"][role="switch"] {
     border-radius: 50%;
     background: var(--color-surface-high);
     box-shadow: var(--shadow-raised);
-    transition: transform 0.2s;
+    transition: all var(--transition-fast);
   }
 
   /* Suppress the checkmark ::after from the base checkbox rule */
@@ -265,12 +271,17 @@ input[type="checkbox"][role="switch"] {
     content: none;
   }
 
-  /* Travel = width - height. Always correct regardless of thumb size. */
   &:checked {
     background: var(--color-accent);
     &::before {
       background: var(--color-surface-high);
       transform: translateX(calc(var(--switch-width) - var(--switch-height)));
+    }
+  }
+
+  &:checked:hover {
+    &::before {
+      background: var(--color-on-cce) !important;
     }
   }
 }

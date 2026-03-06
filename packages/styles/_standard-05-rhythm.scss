@@ -14,14 +14,14 @@ $visual: ":where(:not([hidden], script, style, meta, link, template))";
 
   > #{$visual} ~ :is(#{$gap-margin-tags}),
   > :is(#{$gap-margin-tags}) + * {
-    margin-block-start: calc(var(--gap) * 2);
+    margin-block-start: calc(var(--gap) * 1);
   }
 
   > #{$visual} ~ #{$visual},
   :where(:is(#{$tags}) + :is(#{$tags})),
   > :is(#{$gap-margin-tags}) + :is(#{$gap-margin-tags}),
   > hr + :is(#{$gap-margin-tags}) {
-    margin-block-start: calc(var(--gap) * 1);
+    margin-block-start: calc(var(--gap) * 0.5);
   }
 
   > .flex > * {

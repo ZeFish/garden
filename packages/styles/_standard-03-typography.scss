@@ -237,11 +237,11 @@ pre,
   }
 
   &.copied {
-    color: var(--color-success, #22c55e);
+    color: var(--color-success, #22c55e) !important;
   }
 
   &.failed {
-    color: var(--color-error, #ef4444);
+    color: var(--color-error, #ef4444) !important;
   }
 }
 

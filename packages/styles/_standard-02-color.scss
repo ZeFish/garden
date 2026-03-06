@@ -434,7 +434,7 @@
     --color-dark: var(--color-dark-background);
 
     --color-header: var(--color-dark-header, var(--color-foreground));
-    --color-on-accent: var(--color-foreground);
+    --color-on-accent: var(--color-background);
 
     /* Hue tokens → dark palette */
     --color-red: var(--color-dark-red);
