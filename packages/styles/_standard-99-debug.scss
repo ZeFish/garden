@@ -119,18 +119,18 @@ html.stnd-debug .rhythm > * + *::after {
 .stnd-debug .rhythm > * + *::after {
   top: calc(var(--gap) * -0.5);
 }
-.stnd-debug .rhythm > * + :is(#{$gap-margin-tags})::after {
+.stnd-debug .rhythm > * + :is(#{$rhythm-double-tags})::after {
   top: calc(var(--gap) * -1);
 }
 
 .stnd-debug
   .rhythm
-  > :is(#{$gap-margin-tags})
-  + :is(#{$gap-margin-tags})::after {
+  > :is(#{$rhythm-double-tags})
+  + :is(#{$rhythm-double-tags})::after {
   top: calc(var(--gap) * -0.5);
 }
 
-.stnd-debug .rhythm > :is(#{$gap-margin-tags}) + *::after {
+.stnd-debug .rhythm > :is(#{$rhythm-double-tags}) + *::after {
   top: calc(var(--gap) * -1);
 }
 
@@ -153,8 +153,8 @@ html.stnd-debug .rhythm > * + *::after {
 /*
 .stnd-debug
   .rhythm
-  > :is(#{$gap-margin-tags})
-  + :is(#{$gap-margin-tags})::after {
+  > :is(#{$rhythm-double-tags})
+  + :is(#{$rhythm-double-tags})::after {
   top: calc(var(--space) * -1);
   bottom: calc(var(--gap) * -1);
   background: blue;

@@ -1,66 +1,55 @@
 @use "standard-00-variables" as *;
 
-$visual: ":where(:not([hidden], script, style, meta, link, template))";
-
 /* ===== BULLETPROOF RHYTHM SYSTEM ===== */
 /* Applied to any container — cascades to children via margin-block-start */
 
-:where(.rhythm),
-.no-rhythm .rhythm {
+:where(.rhythm) {
   /* flow-root creates a new Block Formatting Context (BFC).
      This contains child margins — they won't collapse out of .rhythm.
      Think of it as "overflow: hidden" but without clipping content. */
   display: flow-root;
 
-  > #{$visual} ~ :is(#{$gap-margin-tags}),
-  > :is(#{$gap-margin-tags}) + * {
-    margin-block-start: calc(var(--gap) * 1);
-  }
-
-  > #{$visual} ~ #{$visual},
-  :where(:is(#{$tags}) + :is(#{$tags})),
-  > :is(#{$gap-margin-tags}) + :is(#{$gap-margin-tags}),
-  > hr + :is(#{$gap-margin-tags}) {
+  :where(:is(#{$rhythm-tags})) + :where(:is(#{$rhythm-tags})) {
     margin-block-start: calc(var(--gap) * 0.5);
   }
 
-  > .flex > * {
-    margin-top: 0;
+  > :where(:is(#{$rhythm-double-tags})) + :where(:is(#{$rhythm-tags})) {
+    margin-block-start: calc(var(--gap) * 1);
   }
 
   // EXCEPTIONS
-  > #{$visual} ~ :is(h1, h2) {
-    margin-block-start: calc(var(--gap) * 3);
-  }
-
-  > #{$visual} ~ :is(h3, h4, h5, h6) {
+  //*
+  > :where(:is(#{$rhythm-tags})) ~ :where(:is(h1, h2)) {
     margin-block-start: calc(var(--gap) * 2);
   }
 
-  :is(h1, h2, h3, h4) + :is(h2, h3, h4, h5, h6) {
+  > :where(:is(#{$rhythm-tags})) ~ :where(:is(h3, h4, h5, h6)) {
+    margin-block-start: calc(var(--gap) * 2);
+  }
+
+  > :where(:is(h1, h2, h3, h4)) + :where(:is(h2, h3, h4, h5, h6)) {
     margin-block-start: var(--gap);
   }
 
-  :is(h1, h2, h3) + * {
+  > :where(:is(h1, h2, h3)) + * {
     margin-block-start: calc(var(--gap) * 1);
   }
 
-  :is(h4, h5, h6) + * {
+  > :where(:is(h4, h5, h6)) + * {
     margin-block-start: calc(var(--gap) * 0.5);
   }
 
-  h1:first-of-type + * {
+  //*/
+
+  > .flex > * {
     margin-block-start: 0;
   }
-
-  .no-rhythm * {
-    margin: 0;
+  .no-rhythm :is(#{$rhythm-tags}) {
+    margin-block-start: 0;
   }
 }
 
 /* Individual element overrides */
-.no-rhythm *,
-.flex *,
-.grid * {
-  margin: 0;
+.no-rhythm * {
+  margin-block-start: 0;
 }

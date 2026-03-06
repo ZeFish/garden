@@ -53,7 +53,7 @@ ol > li::before {
   content: counter(ol-counter) ".";
   position: absolute;
   top: 0.1em;
-  left: calc(var(--space) * -1);
+  left: calc(var(--space) * -1.25);
   text-align: right;
   color: var(--color-subtle);
   font-variant-numeric: tabular-nums;

@@ -50,6 +50,24 @@ function isActive(itemUrl: string) {
 
 const safeItems = Array.isArray(items) ? items : [];
 const siteUrl = Astro.site ? Astro.site.toString() : "";
+
+const renderedItems = safeItems.map((item) => {
+  const href = item.url || "#";
+  const active = isActive(href);
+  const isAbsolute = /^https?:\/\//i.test(href);
+  const external =
+    item.external || (isAbsolute && !href.startsWith(normalizePath(siteUrl)));
+  const rel = external ? "noopener noreferrer" : undefined;
+  const target = external ? "_blank" : undefined;
+
+  return {
+    href,
+    active,
+    rel,
+    target,
+    title: item.title || "Untitled",
+  };
+});
 ---
 
 <header
@@ -83,19 +101,13 @@ const siteUrl = Astro.site ? Astro.site.toString() : "";
       }
 
       {
-        menuEnabled && safeItems.length > 0 && (
-          <ul class="stnd-header-menu no-rhythm" data-stnd-menu>
-            {safeItems.map((item) => {
-              const href = item.url || "#";
-              const active = isActive(href);
-              const isAbsolute = /^https?:\/\//i.test(href);
-              const external =
-                item.external ||
-                (isAbsolute && !href.startsWith(normalizePath(siteUrl)));
-              const rel = external ? "noopener noreferrer" : undefined;
-              const target = external ? "_blank" : undefined;
-
-              return (
+        menuEnabled && renderedItems.length > 0 && (
+          <>
+            <ul
+              class="stnd-header-menu-desktop no-rhythm"
+              data-stnd-menu-desktop
+            >
+              {renderedItems.map(({ href, active, target, rel, title }) => (
                 <li>
                   <a
                     href={href}
@@ -104,12 +116,27 @@ const siteUrl = Astro.site ? Astro.site.toString() : "";
                     target={target}
                     rel={rel}
                   >
-                    {item.title || "Untitled"}
+                    {title}
                   </a>
                 </li>
-              );
-            })}
-          </ul>
+              ))}
+            </ul>
+            <ul class="stnd-header-menu-mobile no-rhythm" data-stnd-menu-mobile>
+              {renderedItems.map(({ href, active, target, rel, title }) => (
+                <li>
+                  <a
+                    href={href}
+                    class:list={[{ "is-active": active }]}
+                    aria-current={active ? "page" : undefined}
+                    target={target}
+                    rel={rel}
+                  >
+                    {title}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </>
         )
       }
 
@@ -131,7 +158,9 @@ const siteUrl = Astro.site ? Astro.site.toString() : "";
     const burger = document.querySelector(
       "[data-stnd-burger]",
     ) as HTMLButtonElement;
-    const menu = document.querySelector("[data-stnd-menu]") as HTMLElement;
+    const mobileMenu = document.querySelector(
+      "[data-stnd-menu-mobile]",
+    ) as HTMLElement;
     if (!header) return;
 
     // ── Burger toggle ──
@@ -152,13 +181,13 @@ const siteUrl = Astro.site ? Astro.site.toString() : "";
     burger?.addEventListener("click", toggle);
 
     // Close menu when a link is clicked (mobile)
-    menu
+    mobileMenu
       ?.querySelectorAll("a")
       .forEach((a) => a.addEventListener("click", close));
 
     // Close menu when clicking backdrop (the ul itself)
-    menu?.addEventListener("click", (e) => {
-      if (e.target === menu) {
+    mobileMenu?.addEventListener("click", (e) => {
+      if (e.target === mobileMenu) {
         close();
       }
     });
@@ -235,6 +264,10 @@ const siteUrl = Astro.site ? Astro.site.toString() : "";
 </script>
 
 <style>
+  :global(body.no-scroll) {
+    overflow: hidden;
+  }
+
   /* ── Header shell ── */
 
   .stnd-header {
@@ -278,12 +311,7 @@ const siteUrl = Astro.site ? Astro.site.toString() : "";
     transform: translateY(-100%);
   }
 
-  /* Mobile menu open: frosted overlay */
-  .stnd-header.is-open {
-    min-height: 100vh;
-    background: var(--color-glass);
-    backdrop-filter: var(--filter-glass);
-  }
+  /* Mobile menu open (handled by mobile menu background now) */
 
   /* ── Nav layout ── */
   nav {
@@ -304,30 +332,34 @@ const siteUrl = Astro.site ? Astro.site.toString() : "";
   }
 
   /* ── Menu (desktop) ── */
-  .stnd-header-menu {
+  .stnd-header-menu-desktop {
     display: flex;
     gap: var(--space-half);
     list-style: none;
     margin: 0;
     padding: 0;
-    list-style: none;
     padding-inline-start: 0;
-    li::before {
-      display: none;
-    }
     transition: none;
   }
 
-  .stnd-header-menu a {
+  .stnd-header-menu-desktop li::before {
+    display: none;
+  }
+
+  .stnd-header-menu-desktop a {
     font-size: var(--size-sm);
     text-decoration: none;
     color: var(--color-muted);
   }
-  .stnd-header-menu a:hover {
+  .stnd-header-menu-desktop a:hover {
     color: var(--color-accent);
   }
-  .stnd-header-menu a.is-active {
+  .stnd-header-menu-desktop a.is-active {
     color: var(--color-foreground);
+  }
+
+  .stnd-header-menu-mobile {
+    display: none;
   }
 
   /* ── Burger (hidden on desktop) ── */
@@ -354,28 +386,27 @@ const siteUrl = Astro.site ? Astro.site.toString() : "";
   }
   .stnd-header-burger span:nth-child(1) {
     top: 0rem;
-    width: 70%;
+    width: 100%;
   }
   .stnd-header-burger span:nth-child(2) {
-    top: 0.4rem;
-    width: 50%;
-    display: none;
+    top: 0.3rem;
+    width: 100%;
   }
   .stnd-header-burger span:nth-child(3) {
-    top: 0.4rem;
-    width: 70%;
+    top: 0.6rem;
+    width: 100%;
   }
 
   /* Burger → X animation */
   .stnd-header-burger.is-active span:nth-child(1) {
-    top: 0.45rem;
+    top: 0.3rem;
     rotate: 135deg;
   }
   .stnd-header-burger.is-active span:nth-child(2) {
     opacity: 0;
   }
   .stnd-header-burger.is-active span:nth-child(3) {
-    top: 0.45rem;
+    top: 0.3rem;
     rotate: -135deg;
   }
 
@@ -385,8 +416,13 @@ const siteUrl = Astro.site ? Astro.site.toString() : "";
       display: block;
     }
 
-    .stnd-header-menu {
+    .stnd-header-menu-desktop {
+      display: none;
+    }
+
+    .stnd-header-menu-mobile {
       position: fixed;
+      display: flex;
       top: 0;
       left: 0;
       right: 0;
@@ -400,25 +436,33 @@ const siteUrl = Astro.site ? Astro.site.toString() : "";
       transition: all var(--transition-slow);
       z-index: 5;
       will-change: opacity;
-      background: radial-gradient(
-        at 50% 50%,
-        var(--color-background) 0%,
-        transparent 100%
-      );
+      background: var(--color-glass);
+      backdrop-filter: var(--filter-glass);
+      margin: 0;
+      padding: 0;
+      list-style: none;
     }
 
-    .stnd-header.is-open .stnd-header-menu {
+    .stnd-header-menu-mobile li::before {
+      display: none;
+    }
+
+    .stnd-header.is-open .stnd-header-menu-mobile {
       opacity: 1;
       pointer-events: auto;
     }
 
-    .stnd-header-menu a {
+    .stnd-header-menu-mobile a {
       font-size: var(--size-2xl);
       font-weight: var(--font-weight-header);
       color: var(--color-foreground);
+      text-decoration: none;
     }
-    .stnd-header-menu a:hover {
+    .stnd-header-menu-mobile a:hover {
       color: var(--color-accent);
+    }
+    .stnd-header-menu-mobile a.is-active {
+      color: var(--color-foreground);
     }
   }
 

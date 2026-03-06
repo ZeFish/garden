@@ -29,6 +29,7 @@
     height: var(--stroke-width-lg);
     z-index: 999999999;
     pointer-events: none;
+    margin-top: 0 !important;
   }
 
   .progress-bar {
@@ -38,5 +39,6 @@
     box-shadow: var(--shadow-lg) !important;
     transition: width var(--transition-fast);
     border-radius: var(--radius);
+    margin-top: 0 !important;
   }
 </style>
