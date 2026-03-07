@@ -93,11 +93,11 @@
 
 /* Gap variants aligned to rhythm */
 :is(.grid, [class^="grid-"]).compact {
-  --gap-grid: var(--trim);
+  --gap: var(--trim);
 }
 
 :is(.grid, [class^="grid-"]).relaxed {
-  --gap-grid: var(--space);
+  --gap: var(--space);
 }
 
 /* Spans 1..12 */
@@ -107,8 +107,8 @@
     grid-auto-columns: unset;
     grid-auto-flow: unset;
     grid-template-columns: repeat(#{$i}, minmax(0, 1fr));
-    column-gap: var(--gap-grid);
-    row-gap: var(--gap-grid-row, var(--gap-grid));
+    column-gap: var(--gap);
+    row-gap: var(--gap);
   }
 }
 
@@ -159,8 +159,8 @@
     .lg\:grid-#{$i} {
       display: grid;
       grid-template-columns: repeat(#{$i}, 1fr);
-      column-gap: var(--gap-grid);
-      row-gap: var(--gap-grid-row, var(--gap-grid));
+      column-gap: var(--gap);
+      row-gap: var(--gap);
     }
 
     .lg\:col-#{$i} {

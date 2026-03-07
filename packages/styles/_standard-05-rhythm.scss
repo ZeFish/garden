@@ -13,7 +13,8 @@
     margin-block-start: calc(var(--gap) * 0.5);
   }
 
-  > :where(:is(#{$rhythm-double-tags})) + :where(:is(#{$rhythm-tags})) {
+  > :where(:is(#{$rhythm-double-tags})) + :where(:is(#{$rhythm-tags})),
+  > :where(:is(#{$rhythm-tags})) + :where(:is(#{$rhythm-double-tags})) {
     margin-block-start: calc(var(--gap) * 1);
   }
 

@@ -431,7 +431,7 @@
 
 {#if pState.open}
   <div
-    class="std-launcher-overlay no-rhythm"
+    class="std-launcher-overlay"
     transition:blurFade={{ duration: 500, maxBlur: 20, easing: quintOut }}
   >
     <!-- Backdrop -->

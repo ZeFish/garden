@@ -413,6 +413,7 @@
   --border-transparent: var(--stroke-width) solid transparent;
   --border-accent: var(--stroke-width) solid
     oklch(from var(--color-accent) l c h / 0.07);
+  --border: none;
 }
 
 /* =====================================================================
