@@ -245,11 +245,11 @@ a.btn:disabled {
 
 .badge {
   padding: 0 var(--space-d3);
-  background-color: color-mix(in oklch, var(--color-accent) 15%, transparent);
+  background-color: color-mix(in oklch, currentColor 15%, transparent);
   color: var(--color-accent);
   border-radius: 999px;
   border: var(--stroke-width) solid
-    color-mix(in oklch, var(--color-accent) 30%, transparent);
+    color-mix(in oklch, currentColor 30%, transparent);
   font-size: var(--size-xs);
   display: inline-flex;
   align-items: center;
@@ -508,7 +508,7 @@ a.badge.secondary:hover,
   @extend %surface;
   padding: var(--space);
   box-shadow: var(--shadow-raised), var(--shadow-lift);
-  background-color: var(--color-background);
+  background-color: var(--color-surface);
   transition: all var(--transition);
   border-radius: var(--radius);
   border: var(--border);
@@ -531,7 +531,7 @@ a.badge.secondary:hover,
 }
 
 .card > header:first-child {
-  background: var(--color-surface-low);
+  background: var(--color-surface);
   box-shadow: var(--shadow-lift);
   border-bottom: var(--border);
   border-radius: var(--radius) var(--radius) 0 0;

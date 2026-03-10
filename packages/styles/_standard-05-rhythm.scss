@@ -42,7 +42,7 @@
 
   //*/
 
-  > .flex > * {
+  .flex > * {
     margin-block-start: 0;
   }
   .no-rhythm :is(#{$rhythm-tags}) {

@@ -55,6 +55,16 @@ export default {
         },
       },
       {
+        trigger: "::my-space",
+        component: "./views/MySpaceView.svelte",
+        meta: {
+          title: "Mon Espace",
+          desc: "Your content and access",
+          icon: "mingcute:user-3-line",
+          size: { width: "large", height: "large" },
+        },
+      },
+      {
         trigger: "::account-settings",
         component: "./views/AccountSettingsView.svelte",
         meta: {

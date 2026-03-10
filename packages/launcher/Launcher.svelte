@@ -534,7 +534,7 @@
       <!-- Body -->
       <div
         bind:this={itemsContainer}
-        class="std-launcher-body rhythm {coreWindowSize.height}"
+        class="std-launcher-body rhythm mt-0 {coreWindowSize.height}"
       >
         {#if ActiveViewComponent}
           <div
@@ -603,10 +603,17 @@
       </div>
 
       <!-- Footer -->
-      <footer class="std-launcher-footer">
+      <footer class="std-launcher-footer mt-0">
         <div>
           {#if currentUser && currentUser.isAuthenticated}
-            <div class="std-launcher-user flex items-center gap-xs">
+            <div
+              class="std-launcher-user flex items-center gap-xs"
+              role="button"
+              tabindex="0"
+              onclick={() => launcherView("::my-space")}
+              onkeydown={(e) => (e.key === "Enter" || e.key === " ") && launcherView("::my-space")}
+              style="cursor: pointer;"
+            >
               <Avatar
                 src={currentUser.image}
                 name={currentUser.username || currentUser.name}
@@ -969,6 +976,14 @@
     align-items: center;
     gap: var(--space-d4);
     color: var(--color-foreground-muted);
+    padding: var(--space-d4);
+    border-radius: var(--radius);
+    transition: all var(--transition-fast);
+  }
+
+  .std-launcher-user:hover {
+    background: var(--color-surface-highest);
+    color: var(--color-foreground);
   }
 
   .std-launcher-user span {

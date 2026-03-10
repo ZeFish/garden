@@ -149,6 +149,10 @@
     }
   }
 
+  .sm\:last {
+    order: 999;
+  }
+
   .sm\:row {
     grid-column: 1 / -1;
   }
