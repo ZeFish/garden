@@ -23,12 +23,11 @@
 
   import { onMount, tick } from "svelte";
   import { get } from "svelte/store";
-  import { blurFade, scaleBlurFade } from "./transitions.js";
+  import { fade, blurFade, scaleBlurFade } from "@stnd/ui/transitions.js";
+  import { quintOut } from "svelte/easing";
   import { inject } from "@stnd/store";
   import { registerShortcut } from "@stnd/client/keyboard";
   import Log from "@stnd/log";
-  import { quintOut } from "svelte/easing";
-  import { fade } from "svelte/transition";
 
   const log = Log({ scope: "Launcher" });
 
@@ -280,21 +279,36 @@
 
     // Close on navigation (Astro View Transitions)
     const closeOnNavigationHandler = () => {
-      if (pState.open) {
-        // Reset state on navigation
-        palette.update((s) => ({
-          ...s,
+      // Always reset on navigation, regardless of open state
+      palette.set({
+        open: false,
+        query: "",
+        view: "search",
+        returnTo: null,
+        contexts: ["global"],
+      });
+      // Also ensure body scroll is unlocked
+      document.body.style.overflow = "";
+    };
+
+    document.addEventListener("astro:before-swap", closeOnNavigationHandler);
+
+    // Additional cleanup after swap completes
+    const afterSwapHandler = () => {
+      const current = get(palette);
+      if (current.open) {
+        palette.set({
           open: false,
           query: "",
           view: "search",
           returnTo: null,
-        }));
-        // Also ensure body scroll is unlocked
-        document.body.style.overflow = "";
+          contexts: ["global"],
+        });
       }
+      document.body.style.overflow = "";
     };
 
-    document.addEventListener("astro:before-swap", closeOnNavigationHandler);
+    document.addEventListener("astro:after-swap", afterSwapHandler);
 
     // Close on outside mousedown — handles iframes that swallow click events
     const handleOutsideMousedown = (e) => {
@@ -321,6 +335,7 @@
         "astro:before-swap",
         closeOnNavigationHandler,
       );
+      document.removeEventListener("astro:after-swap", afterSwapHandler);
       unsubPalette();
       unsubRegistry();
       unsubAV();
