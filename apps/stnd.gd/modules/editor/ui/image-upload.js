@@ -16,19 +16,34 @@ import { actions } from "astro:actions";
  */
 async function uploadImage(file, noteId) {
   try {
+    console.log("uploadImage: Starting upload", { fileName: file.name, fileSize: file.size, fileType: file.type, noteId });
+
     // Create FormData for the action
     const formData = new FormData();
     formData.append("file", file);
     formData.append("noteId", noteId);
 
+    console.log("uploadImage: FormData created, calling action");
+
     // Call the Astro action with FormData
     const result = await actions.uploadImage(formData);
 
-    if (!result.success) {
-      throw new Error(result.error || "Upload failed");
+    console.log("uploadImage: Action response received", result);
+
+    if (!result || typeof result !== "object") {
+      throw new Error("Invalid response from upload action");
     }
 
-    return result.url;
+    if (result.data && !result.data.success) {
+      throw new Error(result.data.error || "Upload failed");
+    }
+
+    if (!result.data?.url) {
+      throw new Error("No URL in response: " + JSON.stringify(result));
+    }
+
+    console.log("uploadImage: Success", result.data.url);
+    return result.data.url;
   } catch (error) {
     console.error("Image upload error:", error);
     throw error;
