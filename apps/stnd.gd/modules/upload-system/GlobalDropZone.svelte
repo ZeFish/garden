@@ -188,10 +188,10 @@
 
     const uploadPromises = images.map(async (file) => {
       try {
-        const { data, error } = await actions.uploadImage({
-          file,
-          noteId: tempNoteId,
-        });
+        const formData = new FormData();
+        formData.append("file", file);
+        formData.append("noteId", tempNoteId);
+        const { data, error } = await actions.uploadImage(formData);
         if (error) throw new Error(error.message || "Upload failed");
         return `![${file.name}](${data.url})`;
       } catch (err) {
