@@ -37,7 +37,10 @@ export const actions = {
       const hash = crypto.randomUUID();
       const filename = `${userId}/${noteId}/${hash}.${ext}`;
 
-      await bucket.put(filename, file.stream(), {
+      // Convert file to bytes (Cloudflare Workers can't use streams across request contexts)
+      const fileBytes = await file.arrayBuffer();
+
+      await bucket.put(filename, fileBytes, {
         httpMetadata: { contentType: file.type },
       });
 
