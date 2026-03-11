@@ -499,7 +499,7 @@
           </div>
           {#if currentViewTitle}
             <div
-              class="std-launcher-title"
+              class="std-launcher-title mt-0"
               role="heading"
               aria-level="1"
               class:opacity-0={showInput}
@@ -511,7 +511,7 @@
           {/if}
           {#if pState.view !== "search"}
             <button
-              class="std-launcher-back-btn smaller ghost icon text-subtle"
+              class="std-launcher-back-btn smaller ghost icon text-subtle m-0"
               onclick={() => launcherView("search")}
               aria-label="Go back"
               transition:fade={{ duration: 500 }}
@@ -611,7 +611,9 @@
               role="button"
               tabindex="0"
               onclick={() => launcherView("::my-space")}
-              onkeydown={(e) => (e.key === "Enter" || e.key === " ") && launcherView("::my-space")}
+              onkeydown={(e) =>
+                (e.key === "Enter" || e.key === " ") &&
+                launcherView("::my-space")}
               style="cursor: pointer;"
             >
               <Avatar

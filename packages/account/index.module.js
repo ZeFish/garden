@@ -52,6 +52,7 @@ export default {
           desc: "Open authentication view",
           icon: "ph:sign-in",
           size: { width: "standard", height: "large" },
+          requireGuest: true,
         },
       },
       {
@@ -62,6 +63,7 @@ export default {
           desc: "Your content and access",
           icon: "mingcute:user-3-line",
           size: { width: "large", height: "large" },
+          requireAuth: true,
         },
       },
       {
@@ -72,6 +74,7 @@ export default {
           desc: "Manage your profile and security",
           icon: "ph:user-circle-gear",
           size: { width: "large", height: "large" },
+          requireAuth: true,
         },
       },
     ],

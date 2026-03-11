@@ -37,6 +37,8 @@ export interface CommandMeta {
   icon?: string;
   context?: string | string[];
   requireRole?: string | string[];
+  requireAuth?: boolean;
+  requireGuest?: boolean;
   size?: { width: string; height: string };
 }
 
@@ -48,6 +50,8 @@ export interface Command {
   icon?: string;
   context?: string | string[];
   requireRole?: string | string[];
+  requireAuth?: boolean;
+  requireGuest?: boolean;
   action?: () => void;
   component?: any;
   size?: { width: string; height: string };
@@ -186,6 +190,8 @@ export function register(
       icon: m.icon,
       context: m.context,
       requireRole: m.requireRole,
+      requireAuth: m.requireAuth,
+      requireGuest: m.requireGuest,
       size: m.size,
       action: m.type === "view" ? () => launcherView(trigger) : handler,
       component: m.type === "view" ? handler : undefined,
@@ -295,6 +301,32 @@ export async function bootLauncher() {
     log.debug("No themes discovered via hook");
   }
 
+  // 5. Load Content entries (via hook)
+  try {
+    const contentResults = await runHook("stnd:launcher:content:register");
+    const entries = contentResults?.flat().filter(Boolean) || [];
+    entries.forEach((entry: any) => {
+      if (!entry.id || !entry.url) return;
+      register(
+        `::go ${entry.type || "page"} ${entry.id}`,
+        {
+          title: entry.title,
+          type: "action",
+          icon: entry.icon || "note",
+          desc: entry.desc || "",
+          moduleId: entry.moduleId || "core:content",
+        },
+        () => {
+          import("astro:transitions/client").then((m) => m.navigate(entry.url));
+        },
+      );
+    });
+    if (entries.length)
+      log.debug(`Registered ${entries.length} content entries`);
+  } catch (e) {
+    log.debug("No content entries discovered via hook");
+  }
+
   log.debug("Initialized");
 }
 
@@ -315,8 +347,14 @@ export function computeMatches(
 ): LauncherResult[] {
   const isCommand = query.startsWith("::");
   const contextualCommands = registryCommands.filter((cmd) => {
+    // 0. Auth state filtering
+    const isAuthenticated = currentUser?.isAuthenticated || !!currentUser?.id;
+    if (cmd.requireAuth && !isAuthenticated) return false;
+    if (cmd.requireGuest && isAuthenticated) return false;
+
     // 1. Role filtering
-    if (cmd.requireRole && currentUser) {
+    if (cmd.requireRole) {
+      if (!isAuthenticated) return false;
       const roles = Array.isArray(cmd.requireRole)
         ? cmd.requireRole
         : [cmd.requireRole];

@@ -1755,7 +1755,7 @@
     );
   }
   /* Combobox styles tuned for the Lab panel — make the combobox visually match lab inputs */
-  .lab-font-combobox :global(.std-combobox-trigger) {
+  :global(.lab-font-combobox .std-combobox-trigger) {
     width: 100%;
     padding: calc(var(--space-d3) - 2px) var(--space-d4);
     font-size: var(--size-2xs);
@@ -1771,13 +1771,13 @@
     justify-content: space-between;
   }
 
-  .lab-font-combobox :global(.std-combobox-trigger .truncate) {
+  :global(.lab-font-combobox .std-combobox-trigger .truncate) {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
-  .lab-font-combobox :global(.std-combobox-popover) {
+  :global(.lab-font-combobox .std-combobox-popover) {
     left: 0;
     right: 0;
     min-width: 100%;
@@ -1791,11 +1791,11 @@
   }
 
   /* Make the search input inside the popover feel compact like lab inputs */
-  .lab-font-combobox :global(.std-combobox-header) {
+  :global(.lab-font-combobox .std-combobox-header) {
     padding: 0 var(--space-d4) var(--space-d3);
     margin-bottom: var(--space-d2);
   }
-  .lab-font-combobox :global(.std-combobox-header input) {
+  :global(.lab-font-combobox .std-combobox-header input) {
     font-size: var(--size-sm);
     padding: var(--space-half) 0;
     width: 100%;
@@ -1805,7 +1805,7 @@
   }
 
   /* Ensure options are comfortably spaced in the Lab */
-  .lab-font-combobox :global(.std-combobox-listbox .std-menu-item) {
+  :global(.lab-font-combobox .std-combobox-listbox .std-menu-item) {
     padding: var(--space-d2) var(--space-d4);
     font-size: var(--size-sm);
   }

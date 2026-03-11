@@ -108,8 +108,16 @@ Initialize the engine with app-specific logic.
 Register a new command or view.
 
 - **trigger**: Unique ID (e.g., `::my-view`).
-- **meta**: `{ title, desc, icon, size }`.
-- **handler**: Function (action) or Component (view).
+- **meta**: Configuration object for the command/view.
+  - `title` (string): Display name.
+  - `desc` (string): Short description.
+  - `icon` (string): Icon identifier.
+  - `size` (object): Window dimensions `{ width, height }`.
+  - `requireAuth` (boolean): If `true`, only shown to authenticated users.
+  - `requireGuest` (boolean): If `true`, only shown to unauthenticated users.
+  - `requireRole` (string | string[]): Restricts visibility to users with specific roles (e.g., `"admin"`).
+  - `context` (string | string[]): Restricts visibility to specific application states (e.g., `"editor"`).
+- **handler**: Function (action) or Svelte Component (view).
 
 ### `launcherView(view, props)`
 
