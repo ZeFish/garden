@@ -16,8 +16,13 @@ import { actions } from "astro:actions";
  */
 async function uploadImage(file, noteId) {
   try {
-    // Call the Astro action with the file and noteId
-    const result = await actions.uploadImage({ file, noteId });
+    // Create FormData for the action
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append("noteId", noteId);
+
+    // Call the Astro action with FormData
+    const result = await actions.uploadImage(formData);
 
     if (!result.success) {
       throw new Error(result.error || "Upload failed");
