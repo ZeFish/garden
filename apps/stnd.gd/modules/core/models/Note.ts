@@ -1273,12 +1273,12 @@ export class Note extends StandardModel<NoteData, Root> {
     const customForeground = sanitizeCssColor(fm.foreground);
     const customBackground = sanitizeCssColor(fm.background);
 
-    const themeInk = sanitizeCssColor(fm["theme_color_foreground"]);
-    const themePaper = sanitizeCssColor(fm["theme_color_background"]);
-    const themeOpticalRatio = sanitizeCssNumber(fm["theme_optical-ratio"]);
-    const themeLineWidth = sanitizeCssNumber(fm["theme_line-width"]);
-    const themeFontHeader = sanitizeCssFontFamily(fm["theme_font_text-header"]);
-    const themeFontText = sanitizeCssFontFamily(fm["theme_font_text-text"]);
+    const themeInk = sanitizeCssColor(fm["stnd_color_foreground"]);
+    const themePaper = sanitizeCssColor(fm["stnd_color_background"]);
+    const themeOpticalRatio = sanitizeCssNumber(fm["stnd_optical-ratio"]);
+    const themeLineWidth = sanitizeCssNumber(fm["stnd_line-width"]);
+    const themeFontHeader = sanitizeCssFontFamily(fm["stnd_font_text-header"]);
+    const themeFontText = sanitizeCssFontFamily(fm["stnd_font_text-text"]);
 
     const parts = [
       customAccent ? `--color-accent: ${customAccent}` : null,

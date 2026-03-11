@@ -10,6 +10,7 @@
   --effect-grain: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.4' numOctaves='1' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0.33 0.33 0.33 0 0 0.33 0.33 0.33 0 0 0.33 0.33 0.33 0 0 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.1'/%3E%3C/svg%3E");
   --effect-blend-mode: multiply;
   --effect-opacity: 0.1;
+  --effect-ink: 0 0 1px oklch(from currentColor l c h / 0.15);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -20,7 +21,8 @@
 }
 
 /* 1. Global Atmosphere (The Desk) */
-html::after {
+html::after,
+.grain::after {
   content: "";
   position: fixed;
   inset: 0;
@@ -32,8 +34,9 @@ html::after {
   background-size: 200px 200px;
 }
 
-.prose * {
+.prose *,
+.ink * {
   /* filter: contrast(10%);*/
   /* Blurs the edges slightly, then high contrast makes them crisp but organic */
-  text-shadow: 0 0 1px oklch(from currentColor l c h / 0.15);
+  text-shadow: var(--effect-ink);
 }

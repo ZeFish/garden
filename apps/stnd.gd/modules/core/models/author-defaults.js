@@ -66,14 +66,14 @@ function mapCssVarsToFrontmatter(vars) {
     if (key === "--color-foreground") mapped.foreground = value;
     if (key === "--color-background") mapped.background = value;
 
-    if (key === "--color-foreground") mapped["theme_color_foreground"] = value;
-    if (key === "--color-background") mapped["theme_color_background"] = value;
+    if (key === "--color-foreground") mapped["stnd_color_foreground"] = value;
+    if (key === "--color-background") mapped["stnd_color_background"] = value;
 
-    if (key === "--font-header") mapped["theme_font_text_header"] = value;
-    if (key === "--font-text") mapped["theme_font_text_text"] = value;
+    if (key === "--font-header") mapped["stnd_font_text_header"] = value;
+    if (key === "--font-text") mapped["stnd_font_text_text"] = value;
 
-    if (key === "--optical-ratio") mapped["theme_optical_ratio"] = value;
-    if (key === "--line-width") mapped["theme_line_width"] = value;
+    if (key === "--optical-ratio") mapped["stnd_optical_ratio"] = value;
+    if (key === "--line-width") mapped["stnd_line_width"] = value;
   });
 
   return mapped;

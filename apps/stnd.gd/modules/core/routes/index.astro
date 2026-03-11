@@ -20,7 +20,7 @@ const { root } = Astro.locals;
 //  );
 //}
 
-import Writer from "@modules/writer/Writer.astro";
+import Writer from "@modules/editor/layouts/Writer.astro";
 
 // Title override for Earth; Earth will compute the atmosphere inline
 const titleOverride = "Standard Garden - Thoughts safe space";
@@ -35,21 +35,21 @@ const titleOverride = "Standard Garden - Thoughts safe space";
         Beautiful, Minimal, Sustainable.
       </h1>
 
-      <p class="mt-8 text-center no-rhythm">
+      <p class="mt-4 text-center no-rhythm">
         <!--a class="btn ghost small mr-half" data-launcher-view="::login"
           >Sign Up / Login</a
         -->
-        <a class="btn ghost mr-half" href="#garden-writer">Write</a>
-        <button class="ghost mr-half" data-launcher-toggle>Search</button>
+        <a class="btn outline mr-half" href="#garden-writer">Write</a>
+        <button class="outline mr-half" data-launcher-toggle>Search</button>
         <!--a class="btn ghost small mr-half" id="upload-btn">Upload</a-->
         <!-- Upload handled via GlobalDropZone (folio: upload-system) -->
         <!--a class="btn ghost small mr-half" href="/pricing" data-astro-prefetch
           >Pricing</a
         -->
-        <a class="btn ghost mr-half" href="/mycelium" data-astro-prefetch
+        <a class="btn outline mr-half" href="/mycelium" data-astro-prefetch
           >Mycelium</a
         >
-        <a class="btn ghost" href="/daily" data-astro-prefetch>Daily</a>
+        <a class="btn outline" href="/daily" data-astro-prefetch>Daily</a>
       </p>
     </section>
 

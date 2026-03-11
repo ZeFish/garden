@@ -52,7 +52,6 @@ export default {
       entrypoint: "routes/dynamic-theme.css.ts",
     },
     { path: "/favicon.ico", entrypoint: "routes/favicon.ico.js" },
-    { path: "/[...slug]", entrypoint: "routes/[...slug].astro" },
   ],
   config: {
     press: {

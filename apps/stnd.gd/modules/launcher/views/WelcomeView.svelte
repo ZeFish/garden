@@ -1,6 +1,7 @@
 <script>
   import Icon from "@stnd/icon/Icon.svelte";
   import { launcherView } from "@stnd/launcher/launcher";
+  import { navigate } from "astro:transitions/client";
 
   // Props
   let { close = () => {}, onStartTyping = (query) => {} } = $props();

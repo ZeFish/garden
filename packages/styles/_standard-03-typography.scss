@@ -157,6 +157,7 @@ a {
   color: inherit;
   text-decoration: underline;
   text-decoration-thickness: var(--stroke-width);
+  text-underline-offset: auto;
   text-decoration-color: transparent;
   box-shadow: none;
   transition:
@@ -170,6 +171,13 @@ a:hover {
   transition:
     text-decoration-color 0.15s ease-out,
     color var(--transition);
+}
+
+a.internal-link::after {
+  content: "↗";
+  font-size: var(--size-xs);
+  color: var(--color-subtle);
+  margin-inline-start: 0.2em;
 }
 
 a.external-link::after {

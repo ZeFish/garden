@@ -1,6 +1,7 @@
 <script>
   // GlobalDropZone.svelte - Drag and drop file uploads anywhere
   import { onMount } from "svelte";
+  import { fade } from "@stnd/ui/transitions.js";
   import { actions } from "astro:actions";
   import Icon from "@stnd/icon/Icon.svelte";
   import Loader from "@modules/core/ui/Loader.svelte";
@@ -280,6 +281,7 @@
     class="global-drop-zone"
     class:visible={showDropZone}
     class:processing={isProcessing}
+    transition:fade={{ duration: 250 }}
   >
     <div class="drop-zone-content">
       {#if isProcessing}
@@ -290,7 +292,7 @@
         <div class="drop-zone-subtext">Architecting your contribution</div>
       {:else}
         <div class="drop-zone-icon">
-          <Icon icon="ph:plant-duotone" />
+          <Icon icon="ph:plant" />
         </div>
         <div class="drop-zone-text">Plant in the Garden</div>
         <div class="drop-zone-subtext">
@@ -311,14 +313,11 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    opacity: 0;
     pointer-events: none;
-    transition: opacity var(--transition);
   }
 
   .global-drop-zone.visible,
   .global-drop-zone.processing {
-    opacity: 1;
     pointer-events: all;
   }
 

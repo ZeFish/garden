@@ -243,6 +243,7 @@ const bubbleIcons = Object.fromEntries(
     flex-direction: column;
     align-items: center;
     gap: var(--trim);
+    font-size: var(--size-xs);
   }
 
   .toolbar__label {
@@ -387,8 +388,8 @@ const bubbleIcons = Object.fromEntries(
   import { navigate } from "astro:transitions/client";
 
   // Import the Standard Editor system
-  import { editorPreset } from "@modules/writer/ui/codemirror";
-  import { imageUploadExtension } from "@modules/writer/ui/image-upload.js";
+  import { editorPreset } from "@modules/editor/ui/codemirror";
+  import { imageUploadExtension } from "@modules/editor/ui/image-upload.js";
   // Load bubble icons resolved at build time by the Astro frontmatter.
   const iconSvgData = JSON.parse(
     document.getElementById("writer-icons")?.textContent ?? "{}",
@@ -486,21 +487,21 @@ const bubbleIcons = Object.fromEntries(
 
     // --- DESIGN SYNC ---
     const THEME_KEY_CANONICAL = {
-      "theme_font-body": "theme_font-text",
-      theme_font_body: "theme_font-text",
-      theme_color_foreground: "theme_color-foreground",
-      theme_color_background: "theme_color-background",
+      "stnd_font-body": "stnd_font-text",
+      stnd_font_body: "stnd_font-text",
+      stnd_color_foreground: "stnd_color-foreground",
+      stnd_color_background: "stnd_color-background",
     } as const;
 
     const LEGACY_KEYS_BY_CANONICAL = {
-      "theme_font-text": ["theme_font-body", "theme_font_body"],
-      "theme_color-foreground": ["theme_color_foreground"],
-      "theme_color-background": ["theme_color_background"],
+      "stnd_font-text": ["stnd_font-body", "stnd_font_body"],
+      "stnd_color-foreground": ["stnd_color_foreground"],
+      "stnd_color-background": ["stnd_color_background"],
     } as const;
 
     const escapeKey = (k: string) => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-    // Updates frontmatter with theme_* flat format
+    // Updates frontmatter with stnd_* flat format
     function updateFrontmatter(key: string, value: string) {
       const canonicalKey = THEME_KEY_CANONICAL[key] ?? key;
       const searchKeys = [
@@ -514,13 +515,13 @@ const bubbleIcons = Object.fromEntries(
       if (fmMatch) {
         const inner = fmMatch[0];
 
-        // Check if theme_* property already exists (supporting legacy aliases)
+        // Check if stnd_* property already exists (supporting legacy aliases)
         const existingKey = searchKeys.find((candidateKey) =>
           new RegExp(`^${escapeKey(candidateKey)}:\\s*.*$`, "m").test(inner),
         );
 
         if (existingKey) {
-          // theme_* key exists (legacy or canonical), update it and normalize to canonical
+          // stnd_* key exists (legacy or canonical), update it and normalize to canonical
           const themeKeyRegex = new RegExp(
             `^${escapeKey(existingKey)}:\\s*.*$`,
             "m",
@@ -537,7 +538,7 @@ const bubbleIcons = Object.fromEntries(
             },
           });
         } else {
-          // Key doesn't exist, add new theme_* key
+          // Key doesn't exist, add new stnd_* key
           const newInner = inner.replace(
             /\n---$/,
             `\n${canonicalKey}: ${value}\n---`,
@@ -551,7 +552,7 @@ const bubbleIcons = Object.fromEntries(
           });
         }
       } else {
-        // No frontmatter exists, create with theme_* flat format
+        // No frontmatter exists, create with stnd_* flat format
         editorView?.dispatch({
           changes: {
             from: 0,
@@ -642,8 +643,8 @@ const bubbleIcons = Object.fromEntries(
 
       // 3. Apply Design Tokens (CSS Variables)
       Object.entries(frontmatter).forEach(([key, value]) => {
-        if (key.startsWith("theme_")) {
-          const varName = `--${key.slice(6)}`;
+        if (key.startsWith("stnd_")) {
+          const varName = `--${key.slice(5)}`;
           document.documentElement.style.setProperty(varName, value);
         }
       });
@@ -667,7 +668,7 @@ const bubbleIcons = Object.fromEntries(
         .getElementById(`select-${id}`)
         ?.addEventListener("change", (e) => {
           const val = (e.target as HTMLSelectElement).value;
-          updateFrontmatter(`theme_${id}`, val);
+          updateFrontmatter(`stnd_${id}`, val);
         });
     });
 
@@ -693,7 +694,7 @@ const bubbleIcons = Object.fromEntries(
       const key = containerId.replace(/^select-/, ""); // yields 'font-header' or 'font-body'
       const val = detail.value;
       loadFont(val);
-      updateFrontmatter(`theme_${key}`, val);
+      updateFrontmatter(`stnd_${key}`, val);
     }
     // Delegated listener on document (bubbles)
     document.addEventListener("change", handleDelegatedFontChange);
@@ -705,7 +706,7 @@ const bubbleIcons = Object.fromEntries(
         ?.addEventListener("fontchange", (e) => {
           const val = (e as CustomEvent<{ value: string }>).detail.value;
           loadFont(val);
-          updateFrontmatter(`theme_${id}`, val);
+          updateFrontmatter(`stnd_${id}`, val);
         });
     });
 
@@ -722,11 +723,11 @@ const bubbleIcons = Object.fromEntries(
       if (target.id === "color-foreground") {
         const preview = document.getElementById("color-foreground-preview");
         if (preview) preview.style.backgroundColor = val;
-        updateFrontmatter("theme_color-foreground", val);
+        updateFrontmatter("stnd_color-foreground", val);
       } else if (target.id === "color-background") {
         const preview = document.getElementById("color-background-preview");
         if (preview) preview.style.backgroundColor = val;
-        updateFrontmatter("theme_color-background", val);
+        updateFrontmatter("stnd_color-background", val);
       }
     }
     // Use delegated input listener so late-mounted inputs are handled

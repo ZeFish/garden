@@ -48,19 +48,16 @@ textarea {
   font-size: 1em;
   border-radius: var(--radius-sm);
   color: var(--color-foreground);
-  background-color: var(--color-surface);
+  background: var(--color-surface);
   /* shadcn-style raised effect */
   border: var(--border);
   box-shadow: var(--shadow-raised);
   outline: var(--stroke-width) solid transparent;
   outline-offset: var(--stroke-width);
-  transition:
-    color var(--transition-fast),
-    background-color var(--transition-fast),
-    box-shadow var(--transition-fast);
+  transition: all var(--transition-fast);
 
   &:hover {
-    background-color: var(--color-surface-high);
+    background: var(--color-surface-high);
   }
 
   text-shadow: none !important;

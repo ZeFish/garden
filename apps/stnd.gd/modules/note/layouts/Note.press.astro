@@ -6,7 +6,7 @@
  */
 
 import { shouldShowIndex } from "@stnd/press";
-import ForestTOC from "./Forest.toc.svelte";
+import NoteTOC from "./Note.toc.svelte";
 
 export interface Props {
   noteMeta: any; // Note metadata with ID
@@ -75,7 +75,7 @@ try {
 
 <!-- Table of Contents (if applicable) -->{
   showIndex && headings.length > 0 && (
-    <ForestTOC headings={headings} client:only="svelte" />
+    <NoteTOC headings={headings} client:only="svelte" />
   )
 }
 

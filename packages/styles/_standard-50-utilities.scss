@@ -1010,6 +1010,16 @@
   }
 }
 
+.no-wrap {
+  white-space: nowrap;
+}
+.keep-words {
+  word-break: keep-all;
+}
+.no-hyphen {
+  hyphens: none;
+}
+
 /* ============================================================ */
 /*  RESPONSIVE BREAKPOINTS                                      */
 /* ============================================================ */

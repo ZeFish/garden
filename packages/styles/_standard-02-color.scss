@@ -256,7 +256,7 @@
   --color-light-subtle: oklch(from var(--color-light-foreground) l c h / 0.4);
   --color-light-border: oklch(from var(--color-light-foreground) l c h / 0.1);
   --color-light-surface: color-mix(
-    in oklch,
+    in srgb,
     var(--color-light-foreground) 3%,
     var(--color-light-background)
   );
@@ -270,7 +270,7 @@
       calc(h - 15) / 0.25
   );
   --color-dark-surface: color-mix(
-    in oklch,
+    in srgb,
     var(--color-dark-foreground) 3%,
     var(--color-dark-background)
   );
@@ -344,9 +344,6 @@
 
   --color-glass: oklch(from var(--color-background) l c h / 0.5);
 
-  /* Tooltip ease (bg/text defaults live in _standard-01-token.scss) */
-  --tooltip-ease: cubic-bezier(0.25, 1, 0.5, 1);
-
   /* ===================================================================
      STAGE 5: SHADOWS & SURFACES
      OKLCH-based for perceptually uniform elevation.
@@ -384,32 +381,33 @@
   --shadow-xl: var(--shadow-ambient), var(--shadow-lift), var(--shadow-glow);
 
   /* Surface elevation scale */
+  --color-surface-low: color-mix(
+    in srgb,
+    var(--color-foreground) 3%,
+    var(--color-surface)
+  );
+  --color-surface-lowest: color-mix(
+    in srgb,
+    var(--color-foreground) 3%,
+    var(--color-surface-low)
+  );
   --color-surface-lower: color-mix(
     in srgb,
     var(--color-foreground) 3%,
     transparent
   );
-  --color-surface-lowest: color-mix(
-    in srgb,
-    var(--color-foreground) 7%,
-    var(--color-background)
-  );
-  --color-surface-low: color-mix(
-    in srgb,
-    var(--color-foreground) 3%,
-    var(--color-background)
-  );
-  --color-surface-high: color-mix(in srgb, white 25%, var(--color-background));
+
+  --color-surface-high: color-mix(in srgb, white 50%, var(--color-surface));
   --color-surface-highest: color-mix(
     in srgb,
     white 50%,
-    var(--color-background)
+    var(--color-surface-high)
   );
-  --color-surface-higher: color-mix(in srgb, white 25%, transparent);
+  --color-surface-higher: color-mix(in srgb, white 50%, transparent);
   /* ===================================================================
      STAGE 6: DESIGN TOKENS (Border Shorthands)
      =================================================================== */
-  --border: var(--stroke-width) solid var(--color-border);
+  --border: 0 solid transparent;
   --border-transparent: var(--stroke-width) solid transparent;
   --border-accent: var(--stroke-width) solid
     oklch(from var(--color-accent) l c h / 0.07);
@@ -462,27 +460,28 @@
     --shadow-xl: var(--shadow-glow);
 
     /* Surface elevation scale */
-    --color-surface-lower: color-mix(in srgb, black 7%, transparent);
+
+    --color-surface-low: color-mix(in srgb, black 3%, var(--color-surface));
     --color-surface-lowest: color-mix(
       in srgb,
-      black 14%,
-      var(--color-background)
+      black 7%,
+      var(--color-surface-low)
     );
-    --color-surface-low: color-mix(in srgb, black 7%, var(--color-background));
-    --color-surface-mid: var(--color-surface);
+    --color-surface-lower: color-mix(in srgb, black 7%, transparent);
+
     --color-surface-high: color-mix(
       in srgb,
-      var(--color-dark-foreground) 7%,
-      var(--color-background)
+      var(--color-dark-foreground) 3%,
+      var(--color-surface)
     );
     --color-surface-highest: color-mix(
       in srgb,
-      var(--color-dark-foreground) 14%,
-      var(--color-background)
+      var(--color-dark-foreground) 3%,
+      var(--color-surface-high)
     );
     --color-surface-higher: color-mix(
       in srgb,
-      var(--color-dark-foreground) 7%,
+      var(--color-dark-foreground) 3%,
       transparent
     );
   }

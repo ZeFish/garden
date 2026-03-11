@@ -3,6 +3,7 @@
   "version": "0.5.0",
   "type": "module",
   "exports": {
+    "./transitions.js": "./transitions.js",
     "./ui/*.astro": "./ui/*.astro",
     "./ui/*.svelte": "./ui/*.svelte",
     "./ui/*": {

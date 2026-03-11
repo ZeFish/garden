@@ -52,7 +52,7 @@ const isProfile = primaryTitle === "";
     {subTitle && <span class="smaller muted" set:html={subTitle} />}
   </Fragment>
   <LauncherHint slot="bottom-right" />
-  <div slot="right" class="flex gap-trim" style="align-items: flex-end;">
+  <div slot="right" class="flex gap-trim" style="align-items: center;">
     <slot name="actions" />
     <UserAvatar client:load />
     <button

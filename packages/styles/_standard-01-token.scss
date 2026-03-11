@@ -94,7 +94,7 @@
   --line-height-compact: calc(1 + (var(--line-height) - 1) / 2);
   --line-height-relaxed: calc(1 + (var(--line-height) - 1) * 1.5);
 
-  --max-width: #{$large};
+  --max-width: 1400px;
 
   --tracking-tight: -0.01em;
   --tracking-neutral: 0em;

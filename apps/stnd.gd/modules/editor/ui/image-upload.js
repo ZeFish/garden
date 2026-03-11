@@ -13,28 +13,19 @@ import { EditorView } from "@codemirror/view";
 /**
  * Uploads image to server and returns the URL
  */
-async function uploadImage(file) {
-  const formData = new FormData();
-  formData.append("image", file);
-
+async function uploadImage(file, noteId) {
   try {
-    const response = await fetch("/api/upload-image", {
-      method: "POST",
-      body: formData,
-      credentials: "same-origin",
-    });
+    // Import Astro actions client
+    const { actions } = await import("astro:actions");
 
-    if (!response.ok) {
-      throw new Error(`Upload failed: ${response.statusText}`);
+    // Call the Astro action with the file and noteId
+    const result = await actions.uploadImage({ file, noteId });
+
+    if (!result.success) {
+      throw new Error(result.error || "Upload failed");
     }
 
-    const data = await response.json();
-
-    if (!data.success) {
-      throw new Error(data.error || "Upload failed");
-    }
-
-    return data.url;
+    return result.url;
   } catch (error) {
     console.error("Image upload error:", error);
     throw error;
@@ -44,7 +35,7 @@ async function uploadImage(file) {
 /**
  * Handles image drop or paste events
  */
-export function handleImageUpload(view, files, position) {
+export function handleImageUpload(view, files, position, noteId = "temp-default") {
   if (!files || files.length === 0) return false;
 
   // Filter for image files only
@@ -67,7 +58,7 @@ export function handleImageUpload(view, files, position) {
 
     try {
       // Upload the image in the background
-      const url = await uploadImage(file);
+      const url = await uploadImage(file, noteId);
 
       // Replace placeholder with actual image markdown
       const doc = view.state.doc.toString();
@@ -125,48 +116,49 @@ export function handleImageUpload(view, files, position) {
 }
 
 /**
- * Extension for drag and drop image upload
+ * Create image upload extensions with optional noteId
  */
-export const imageDropExtension = EditorView.domEventHandlers({
-  drop(event, view) {
-    if (!event.dataTransfer?.files) return false;
+export function createImageUploadExtension(noteId = "temp-default") {
+  const imageDropExtension = EditorView.domEventHandlers({
+    drop(event, view) {
+      if (!event.dataTransfer?.files) return false;
 
-    const files = event.dataTransfer.files;
-    const coords = view.posAtCoords({ x: event.clientX, y: event.clientY });
+      const files = event.dataTransfer.files;
+      const coords = view.posAtCoords({ x: event.clientX, y: event.clientY });
 
-    if (coords && handleImageUpload(view, files, coords.pos)) {
+      if (coords && handleImageUpload(view, files, coords.pos, noteId)) {
+        event.preventDefault();
+        return true;
+      }
+
+      return false;
+    },
+
+    dragover(event) {
+      // Prevent default to allow drop
       event.preventDefault();
-      return true;
-    }
+    },
+  });
 
-    return false;
-  },
+  const imagePasteExtension = EditorView.domEventHandlers({
+    paste(event, view) {
+      if (!event.clipboardData?.files) return false;
 
-  dragover(event) {
-    // Prevent default to allow drop
-    event.preventDefault();
-  },
-});
+      const files = event.clipboardData.files;
+
+      if (handleImageUpload(view, files, undefined, noteId)) {
+        event.preventDefault();
+        return true;
+      }
+
+      return false;
+    },
+  });
+
+  return [imageDropExtension, imagePasteExtension];
+}
 
 /**
- * Extension for paste image upload
+ * Default extension for image upload (no noteId)
  */
-export const imagePasteExtension = EditorView.domEventHandlers({
-  paste(event, view) {
-    if (!event.clipboardData?.files) return false;
-
-    const files = event.clipboardData.files;
-
-    if (handleImageUpload(view, files)) {
-      event.preventDefault();
-      return true;
-    }
-
-    return false;
-  },
-});
-
-/**
- * Combined extension for all image upload features
- */
-export const imageUploadExtension = [imageDropExtension, imagePasteExtension];
+export const imageUploadExtension = createImageUploadExtension();

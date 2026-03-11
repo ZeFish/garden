@@ -10,10 +10,10 @@
  */
 export const prerender = false;
 
-import Forest from "@modules/core/layouts/Forest.content.astro";
-import ForestMetadata from "@modules/core/layouts/Forest.metadata.astro";
-import ForestBacklinks from "@modules/core/layouts/Forest.backlinks.astro";
-import ForestRelated from "@modules/core/layouts/Forest.related.astro";
+import Forest from "@modules/note/layouts/Note.press.astro";
+import NoteMetadata from "@modules/note/layouts/Note.metadata.astro";
+import NoteBacklinks from "@modules/note/layouts/Note.backlinks.astro";
+import NoteRelated from "@modules/note/layouts/Note.related.astro";
 import Base from "@modules/core/layouts/Base.astro";
 import Log from "@stnd/log";
 import type { Note as NoteType } from "@modules/core/models/Note";
@@ -198,8 +198,8 @@ const hideLayout = !!(gardenLayout === false || gardenLayout === 'false');
 
     <div slot="footer-col-1">
 
-      <ForestMetadata noteMeta={note.raw}>
-      </ForestMetadata>
+      <NoteMetadata noteMeta={note.raw}>
+      </NoteMetadata>
     </div>
 
 
@@ -211,8 +211,8 @@ const hideLayout = !!(gardenLayout === false || gardenLayout === 'false');
     <!-- Right: Citations (Backlinks) - Only for database notes -->
     <div slot="footer-col-2">
 
-      <ForestBacklinks noteMeta={note.raw} embedded={true}>
-      </ForestBacklinks>
+      <NoteBacklinks noteMeta={note.raw} embedded={true}>
+      </NoteBacklinks>
     </div>
 
 
@@ -222,8 +222,8 @@ const hideLayout = !!(gardenLayout === false || gardenLayout === 'false');
     <!-- Related Notes (deferred) - Only for database notes -->
     <div slot="footer-col-3">
 
-      <ForestRelated noteMeta={note.raw}>
-      </ForestRelated>
+      <NoteRelated noteMeta={note.raw}>
+      </NoteRelated>
     </div>
 
 

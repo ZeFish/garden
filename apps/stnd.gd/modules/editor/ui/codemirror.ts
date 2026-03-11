@@ -319,6 +319,7 @@ export function editorPreset(options = {}) {
     options.frontmatterStyling !== false ? frontmatterStyling : [],
     options.livePreview !== false ? hideMarkdownSyntax : [],
     smartPasteExtension,
+    imageUploadExtension,
 
     // Keymaps
     keymap.of([...defaultKeymap, ...historyKeymap]),

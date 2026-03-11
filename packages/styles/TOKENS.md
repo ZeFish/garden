@@ -3,6 +3,12 @@
 > Canonical reference for all CSS custom properties exposed by `@stnd/styles`.
 > Source files: `_standard-01-token.scss`, `_standard-02-color.scss`, `_standard-03-typography.scss`, `_standard-06-prose.scss`, `_standard-14-analog.scss`.
 
+## Frontmatter Configuration
+
+Standard Garden maps document-level frontmatter directly into these CSS custom properties. Any frontmatter key prefixed with `stnd_` is automatically converted into its corresponding CSS variable on the document root. 
+
+For example, `stnd_color_foreground: "#1a1a1a"` becomes `--color-foreground: #1a1a1a`. The underscores are converted to dashes automatically.
+
 ---
 
 ## Ratios
@@ -261,11 +267,11 @@ Progressive foreground tinting for depth. Pairs with shadow presets.
 
 | Token                     | Tint            | Shadow        | Use case                |
 | ------------------------- | --------------- | ------------- | ----------------------- |
-| `--color-surface`         | 0% (background) | none          | Page background         |
-| `--color-surface-low`     | 3%              | `--shadow`    | Cards, inputs           |
-| `--color-surface-mid`     | 5%              | `--shadow-lg` | Raised panels, popovers |
+| `--color-surface-lowest`  | 14% (background) | none          | Page background         |
+| `--color-surface-low`     | 7%              | `--shadow`    | Cards, inputs           |
+| `--color-surface`         | 3%              | `--shadow-lg` | Raised panels, popovers |
 | `--color-surface-high`    | 7%              | `--shadow-xl` | Overlays, drawers       |
-| `--color-surface-highest` | 10%             | `--shadow-xl` | Modals, toasts          |
+| `--color-surface-highest` | 14%             | `--shadow-xl` | Modals, toasts          |
 
 ## Shadows (Layered System)
 

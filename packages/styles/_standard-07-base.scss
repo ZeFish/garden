@@ -64,6 +64,8 @@ body {
   padding: var(--gap-body);
   padding-top: var(--gap-header);
   padding-bottom: var(--gap-footer);
+  max-width: var(--max-width);
+  margin-inline: auto;
 
   transition:
     background-color var(--transition),

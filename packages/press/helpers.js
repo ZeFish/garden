@@ -218,16 +218,16 @@ export function applyFrontmatterEnrichment({
 // ─── CSS Bridge ──────────────────────────────────────────────────
 
 /**
- * Convert frontmatter `theme_*` keys to CSS custom properties.
- * e.g. `theme_font_size: "18px"` → `{ "--font-size": "18px" }`
+ * Convert frontmatter `stnd_*` keys to CSS custom properties.
+ * e.g. `stnd_font_size: "18px"` → `{ "--font-size": "18px" }`
  */
 export function extractCssVariables(frontmatter = {}) {
   const cssVars = {};
   if (!frontmatter) return cssVars;
 
   Object.entries(frontmatter).forEach(([key, value]) => {
-    if (key.startsWith("theme_")) {
-      const varName = `--${key.slice(6).replace(/_/g, "-")}`;
+    if (key.startsWith("stnd_")) {
+      const varName = `--${key.slice(5).replace(/_/g, "-")}`;
       cssVars[varName] = String(value);
     }
   });

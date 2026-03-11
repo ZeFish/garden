@@ -64,6 +64,7 @@
   transition: grid-template-columns var(--transition);
 
   position: relative;
+  max-width: var(--max-width);
   /*z-index: var(--z-base);*/
   /* Default content positioning */
 

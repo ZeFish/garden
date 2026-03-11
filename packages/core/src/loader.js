@@ -126,9 +126,12 @@ export async function loadModules({
       const def = moduleDef.default;
 
       if (!def || !def.id) {
-        log.fatal(
-          `Invalid module manifest (missing ID): ${resolvedPath}\nSee: https://stnd.build/module-missing-id`,
-        );
+        let errorMsg = `Invalid module manifest (missing ID): ${resolvedPath}`;
+        if (task.sourceModule) {
+          errorMsg += `\n  Required by: "${task.sourceModule}" module`;
+        }
+        errorMsg += `\nSee: https://stnd.build/docs/modules/dependency-resolution`;
+        log.fatal(errorMsg);
       }
 
       // STRICT ID CHECKING
@@ -152,7 +155,7 @@ export async function loadModules({
       if (Array.isArray(def.dependencies)) {
         for (const depId of def.dependencies) {
           if (!idToPath.has(depId)) {
-            loadQueue.push({ rawId: depId, origin: "dependency" });
+            loadQueue.push({ rawId: depId, origin: "dependency", sourceModule: def.id });
           }
         }
       }

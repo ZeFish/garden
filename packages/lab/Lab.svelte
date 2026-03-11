@@ -10,8 +10,7 @@
    * Keyboard: ⇧⌘S toggle · ⇧⌘D debug · Esc close
    */
   import { onMount } from "svelte";
-  import { fly, slide } from "svelte/transition";
-  import { circInOut } from "svelte/easing";
+  import { fly, slide } from "@stnd/ui/transitions.js";
   import bezier from "bezier-easing";
   import { modules as loadedModules } from "virtual:stnd/modules-metadata";
   import { confirm } from "@stnd/ui/dialog.js";
@@ -995,10 +994,7 @@
           <span class="lab-section-title">Theme</span>
         </button>
         {#if sectionsOpen.theme}
-          <div
-            class="lab-section-body"
-            transition:slide={{ duration: 250, easing: circInOut }}
-          >
+          <div class="lab-section-body" transition:slide>
             <div class="lab-field">
               <label class="lab-field-label" for="lab-preset">Preset</label>
               <select
@@ -1030,10 +1026,7 @@
           <span class="lab-section-title">Colors</span>
         </button>
         {#if sectionsOpen.colors}
-          <div
-            class="lab-section-body"
-            transition:slide={{ duration: 250, easing: circInOut }}
-          >
+          <div class="lab-section-body" transition:slide>
             <div class="lab-field">
               <label class="lab-field-label" for="lab-bg-text">Background</label
               >
@@ -1094,10 +1087,7 @@
           <span class="lab-section-title">Typography</span>
         </button>
         {#if sectionsOpen.typography}
-          <div
-            class="lab-section-body"
-            transition:slide={{ duration: 250, easing: circInOut }}
-          >
+          <div class="lab-section-body" transition:slide>
             {#snippet fontField(inputId, labelText, token, currentValue)}
               <div class="lab-field lab-font-field">
                 <label class="lab-field-label" for={inputId}>{labelText}</label>
@@ -1163,10 +1153,7 @@
           <span class="lab-section-title">Scale</span>
         </button>
         {#if sectionsOpen.scale}
-          <div
-            class="lab-section-body"
-            transition:slide={{ duration: 250, easing: circInOut }}
-          >
+          <div class="lab-section-body" transition:slide>
             <div class="lab-field">
               <label class="lab-field-label" for="lab-font-size"
                 >Font Size</label
@@ -1237,10 +1224,7 @@
           <span class="lab-section-title">Spacing</span>
         </button>
         {#if sectionsOpen.spacing}
-          <div
-            class="lab-section-body"
-            transition:slide={{ duration: 250, easing: circInOut }}
-          >
+          <div class="lab-section-body" transition:slide>
             <div class="lab-field">
               <label class="lab-field-label" for="lab-gap-body">Body Gap</label>
               <div class="lab-slider-wrapper">
@@ -1304,10 +1288,7 @@
           <span class="lab-section-title">Debug</span>
         </button>
         {#if sectionsOpen.debug}
-          <div
-            class="lab-section-body"
-            transition:slide={{ duration: 250, easing: circInOut }}
-          >
+          <div class="lab-section-body" transition:slide>
             <label class="lab-toggle" for="lab-debug-overlays">
               <input
                 id="lab-debug-overlays"
@@ -1352,10 +1333,7 @@
           <span class="lab-section-title">Links</span>
         </button>
         {#if sectionsOpen.links}
-          <div
-            class="lab-section-body"
-            transition:slide={{ duration: 250, easing: circInOut }}
-          >
+          <div class="lab-section-body" transition:slide>
             <div class="lab-links">
               <a
                 href="https://stnd.build/playground"

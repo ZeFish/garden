@@ -1,22 +1,22 @@
 ---
 title: "Theme Test - New Format"
 theme: humanist
-theme_color_foreground: "#1a1a1a"
-theme_color_background: "#fffef9"
-theme_color_accent: "#d65d0e"
-theme_font_text: "Georgia"
+stnd_color_foreground: "#1a1a1a"
+stnd_color_background: "#fffef9"
+stnd_color_accent: "#d65d0e"
+stnd_font_text: "Georgia"
 ---
 
 # Theme Test: New Flat Format
 
-This note tests the new `theme_*` flat frontmatter format.
+This note tests the new `stnd_*` flat frontmatter format.
 
 ## Features
 
-- **theme_color_foreground**: Custom text color (#1a1a1a)
-- **theme_color_background**: Custom background (#fffef9)
-- **theme_color_accent**: Custom accent color (#d65d0e - Safety Orange)
-- **theme_font_text**: Custom font (Georgia)
+- **stnd_color_foreground**: Custom text color (#1a1a1a)
+- **stnd_color_background**: Custom background (#fffef9)
+- **stnd_color_accent**: Custom accent color (#d65d0e - Safety Orange)
+- **stnd_font_text**: Custom font (Georgia)
 
 ## Typography Test
 

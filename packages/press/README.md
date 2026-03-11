@@ -87,7 +87,7 @@ import {
   createPreview, // Generate plain-text excerpt
   getReadingTime, // Estimate reading time
   applyFrontmatterEnrichment, // Add computed metadata to frontmatter
-  extractCssVariables, // Convert theme_* keys to CSS custom properties
+  extractCssVariables, // Convert stnd_* keys to CSS custom properties
   generateOgImageUrl, // Build OG image URL from metadata
   shouldShowIndex, // Check if content needs a table of contents
 } from "@stnd/press/helpers";
