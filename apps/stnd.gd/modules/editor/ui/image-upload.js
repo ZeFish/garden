@@ -9,15 +9,13 @@
  */
 
 import { EditorView } from "@codemirror/view";
+import { actions } from "astro:actions";
 
 /**
  * Uploads image to server and returns the URL
  */
 async function uploadImage(file, noteId) {
   try {
-    // Import Astro actions client
-    const { actions } = await import("astro:actions");
-
     // Call the Astro action with the file and noteId
     const result = await actions.uploadImage({ file, noteId });
 
