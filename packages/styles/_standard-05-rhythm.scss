@@ -45,9 +45,7 @@
   .flex > * {
     margin-block-start: 0;
   }
-  .no-rhythm :is(#{$rhythm-tags}) {
-    margin-block-start: 0;
-  }
+
 }
 
 /* Individual element overrides */

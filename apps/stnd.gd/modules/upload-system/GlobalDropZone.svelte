@@ -22,6 +22,10 @@
   }
 
   onMount(() => {
+    // Pre-warm @stnd/ingest so Vite bundles its deps before the first drop.
+    // Without this, the first drop triggers a dep-optimization reload mid-request.
+    import("@stnd/ingest").catch(() => {});
+
     // Check initial state
     isDisabled = shouldDisableDropZone();
 

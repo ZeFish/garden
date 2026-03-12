@@ -45,7 +45,7 @@
 </button>
 
 <!-- Navigation sidebar -->
-<nav class="manual-nav mt-3" class:open={isOpen}>
+<nav class="manual-nav mt-0" class:open={isOpen}>
   <!--div class="manual-nav-header">
     <h2><a href="/manual">The Standard Manual</a></h2>
   </div-->
@@ -74,15 +74,15 @@
 <style>
   .manual-nav-toggle {
     position: fixed;
-    top: var(--space-4);
+    top: calc(var(--space) * 3);
     left: var(--gap-body);
     z-index: 100;
-    width: var(--space);
-    height: var(--space);
+    width: var(--space-2);
+    height: var(--space-2);
     padding: 0;
     background: var(--color-surface);
 
-    box-shadow: none;
+    box-shadow: var(--shadow-raised);
     border-radius: var(--radius);
     cursor: pointer;
     display: none;
@@ -137,14 +137,13 @@
     position: sticky;
     top: 0;
     left: 0;
-    width: 0;
+    width: 220px;
+    flex-shrink: 0;
     max-height: calc(100vh - var(--stdn-header-height, 4rem) - 2rem);
     overflow-y: auto;
     margin-inline-end: var(--space);
-    padding-inline-end: var(--space-6);
-    padding-block-start: var(--space-2);
-    background: transparent;
-    border-right: var(--border);
+    padding-inline-end: 0;
+    padding-block-start: 0;
   }
 
   .manual-section {
@@ -152,8 +151,12 @@
   }
 
   .section-title {
-    font-size: var(--size-sm);
-    margin-bottom: var(--space-d2);
+    font-size: var(--size-lg);
+    margin-top: var(--space-2);
+    margin-bottom: var(--space);
+    font-family: var(--font-header);
+    font-weight: var(--font-weight-header);
+    text-align: left;
   }
 
   .page-list {
@@ -164,12 +167,15 @@
 
   .page-list li {
     font-family: var(--font-interface);
-    font-size: var(--size-sm);
-    margin-left: var(--space-d2);
+    font-size: var(--size-xs);
+    margin-left: 0;
     margin-bottom: var(--space-d2);
   }
+  .page-list li a {
+    color: var(--color-foreground);
+  }
   .page-list li.active a {
-    color: var(--color-accent);
+    color: var(--color-foreground);
   }
 
   /* Mobile styles */
@@ -191,8 +197,8 @@
       padding-block-start: var(--space-6);
       background: var(--color-surface);
       z-index: 99;
-      box-shadow: var(--shadow-lg);
       backdrop-filter: var(--filter-blur);
+      box-shadow: var(--shadow-raised), var(--shadow-glow);
     }
 
     .manual-nav.open {

@@ -66,17 +66,17 @@
   }
 
   h1 {
-    margin-block-start: calc(var(--space) * -4);
-    position: relative;
-    top: calc(var(--space) * 1.5);
-    margin-block-end: var(--space-4);
-    text-align: center;
+  margin-block-start: var(--space-7);
+  margin-block-end: 0;
+  text-align: center;
+  letter-spacing: 0em;
     font-family: var(--font-display);
   }
 
   h2,
   h3 {
     margin-block-start: var(--space-10);
+
   }
 
   h4,

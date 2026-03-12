@@ -531,6 +531,86 @@
 }
 
 /* =====================================================================
+   STAGE 7C: CONTAINER THEMING
+   Re-resolves semantic tokens at element level so any element with
+   [data-theme] gets full color resolution — not just <html>.
+   Enables: themed cards, themed panels, side-by-side theme comparisons,
+   and scoped theme previews without changing the page chrome.
+   ===================================================================== */
+
+[data-theme] {
+  @include theme-light-tokens;
+
+  /* Hue tokens (not in the mixin) */
+  --color-header: var(--color-light-header, var(--color-foreground));
+  --color-red:     var(--color-light-red);
+  --color-orange:  var(--color-light-orange);
+  --color-yellow:  var(--color-light-yellow);
+  --color-green:   var(--color-light-green);
+  --color-cyan:    var(--color-light-cyan);
+  --color-blue:    var(--color-light-blue);
+  --color-magenta: var(--color-light-magenta);
+  --color-purple:  var(--color-light-purple);
+  --color-pink:    var(--color-light-pink);
+  --color-brown:   var(--color-light-brown);
+  --color-link:    var(--color-light-link);
+  --color-italic:  var(--color-light-italic, var(--color-foreground));
+  --color-bold:    var(--color-light-bold, var(--color-foreground));
+}
+
+@media (prefers-color-scheme: dark) {
+  [data-theme]:not([data-color-mode="light"]) {
+    @include theme-dark-tokens;
+
+    --color-header:  var(--color-dark-header, var(--color-foreground));
+    --color-red:     var(--color-dark-red);
+    --color-orange:  var(--color-dark-orange);
+    --color-yellow:  var(--color-dark-yellow);
+    --color-green:   var(--color-dark-green);
+    --color-cyan:    var(--color-dark-cyan);
+    --color-blue:    var(--color-dark-blue);
+    --color-magenta: var(--color-dark-magenta);
+    --color-link:    var(--color-dark-link);
+    --color-italic:  var(--color-dark-italic, var(--color-foreground));
+    --color-bold:    var(--color-dark-bold, var(--color-foreground));
+  }
+}
+
+[data-color-mode="dark"] [data-theme],
+[data-color-mode="dark"][data-theme] {
+  @include theme-dark-tokens;
+
+  --color-header:  var(--color-dark-header, var(--color-foreground));
+  --color-red:     var(--color-dark-red);
+  --color-orange:  var(--color-dark-orange);
+  --color-yellow:  var(--color-dark-yellow);
+  --color-green:   var(--color-dark-green);
+  --color-cyan:    var(--color-dark-cyan);
+  --color-blue:    var(--color-dark-blue);
+  --color-magenta: var(--color-dark-magenta);
+  --color-link:    var(--color-dark-link);
+  --color-italic:  var(--color-dark-italic, var(--color-foreground));
+  --color-bold:    var(--color-dark-bold, var(--color-foreground));
+}
+
+[data-color-mode="light"] [data-theme],
+[data-color-mode="light"][data-theme] {
+  @include theme-light-tokens;
+
+  --color-header: var(--color-light-header, var(--color-foreground));
+  --color-red:     var(--color-light-red);
+  --color-orange:  var(--color-light-orange);
+  --color-yellow:  var(--color-light-yellow);
+  --color-green:   var(--color-light-green);
+  --color-cyan:    var(--color-light-cyan);
+  --color-blue:    var(--color-light-blue);
+  --color-magenta: var(--color-light-magenta);
+  --color-link:    var(--color-light-link);
+  --color-italic:  var(--color-light-italic, var(--color-foreground));
+  --color-bold:    var(--color-light-bold, var(--color-foreground));
+}
+
+/* =====================================================================
    STAGE 8: FALLBACKS — Graceful Degradation
    Browsers without OKLCH support (Safari <16.4, Chrome <111, FF <113)
    get concrete color values so the UI remains usable.

@@ -16,8 +16,8 @@
   /* Borders match text! */
 
   /* Highly legible font pairings */
-  --font-text: "Atkinson Hyperlegible Next", sans-serif;
-  --font-header: "Oktah Round", sans-serif;
+  --font-text: "Sohne", sans-serif;
+  --font-header: "Inter Variable", sans-serif;
 
   --font-weight-text: 500;
   /* Slightly thicker base weight */
@@ -56,8 +56,6 @@
   h4,
   h5,
   h6 {
-    text-transform: uppercase;
-    text-decoration: underline;
     text-decoration-thickness: calc(var(--stroke-width) * 3);
     text-underline-offset: calc(var(--stroke-width) * 3);
   }

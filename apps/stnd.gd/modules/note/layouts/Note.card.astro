@@ -50,6 +50,7 @@ const noteList = notes || (note ? [note] : []);
       return (
         <article
           class={`note-card no-decoration${isPrivate ? ` ${visibility}` : ""}`}
+          data-note-slug={noteUrl.replace(/^\//, "")}
         >
           <h3 class="note-title">
             <a href={noteUrl}>{title}</a>
@@ -72,43 +73,19 @@ const noteList = notes || (note ? [note] : []);
 </div>
 
 <style is:global>
-  @keyframes cardFadeIn {
-    from {
-      opacity: 0;
-      transform: translateY(10px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-
   .note-card {
-    --shadow-none:
-      0 4px var(--space) transparent, 0 4px 6px -1px transparent,
-      0 2px 4px -2px transparent, inset 0 4px var(--space) transparent,
-      inset 0 4px 6px -1px transparent, inset 0 2px 4px -2px transparent;
-
-    --shadow-out:
-      0 4px var(--space) color-mix(in srgb, var(--color-accent) 5%, transparent),
-      0 4px 6px -1px var(--color-darker), 0 2px 4px -2px var(--color-darker),
-      inset 0 4px var(--space) transparent, inset 0 4px 6px -1px transparent,
-      inset 0 2px 4px -2px transparent;
-
     position: relative;
     display: block;
     background: transparent;
     border-radius: var(--radius);
-    margin-block: 0;
+    margin: 0;
     padding: var(--space);
     transition: all var(--transition);
     border: 0 solid transparent;
-    box-shadow: var(--shadow-none);
+    box-shadow: none;
     width: 100%;
     break-inside: avoid;
 
-    /* Animation */
-    animation: cardFadeIn 0.3s ease-out forwards;
     .note-meta {
       margin-block-start: var(--space-d2);
       font-family: var(--font-interface);
@@ -120,7 +97,12 @@ const noteList = notes || (note ? [note] : []);
     }
     .note-title {
       font-size: var(--size-lg);
+
       margin-block: 0;
+      margin-block-end: var(--space-d2);
+
+      a { color:var(--color-foreground); }
+
       a:after {
         content: "";
         position: absolute;
@@ -130,30 +112,25 @@ const noteList = notes || (note ? [note] : []);
       }
     }
     p {
-      font-size: var(--size-sm);
+      font-size: var(--size-xs);
       color: var(--color-muted);
       margin-top: var(--space);
       padding-top: 0;
     }
 
-    &:has(.note-title a:hover) {
-      background-color: var(--color-surface); /* Or your hover style */
-      /*transform: translateY(-2px);*/
-      box-shadow:
-        0 4px var(--space)
-          color-mix(in srgb, var(--color-accent) 5%, transparent),
-        0 4px 6px -1px var(--color-darker),
-        0 2px 4px -2px var(--color-darker);
+    &:hover {
+      background-color: var(--color-surface);
+      box-shadow: var(--shadow-raised), var(--shadow-glow);
     }
     &:has(.note-title a:active) {
-      background-color: var(--color-surface); /* Or your hover style */
-      transform: translateY(calc(var(--space-d2) * -1));
-      box-shadow:
-        inset 0 4px var(--space)
-          color-mix(in srgb, var(--color-accent) 5%, transparent),
-        inset 0 4px 6px -1px var(--color-darker),
-        inset 0 2px 4px -2px var(--color-darker);
+      background-color: var(--color-surface-low); /* Or your hover style */
+      box-shadow: var(--shadow-ring), var(--shadow-glow), var(--shadow-inset);
     }
+  }
+
+  .note-card.selected {
+    background-color: var(--color-surface-lower);
+    box-shadow: var(--shadow-inset);
   }
 
   .note-card.private,

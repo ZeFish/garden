@@ -25,11 +25,11 @@ export function draw(p, S, hue, u) {
 
     p.beginShape();
     for (let j = 0; j < 30; j++) {
-      p.curveVertex(px(x), px(y));
+      p.vertex(px(x), px(y));
       const angle =
         Math.sin(x * scale + off) *
         Math.cos(y * scale + off) *
-        p.TWO_PI * 2;
+        Math.PI * 4;
       x += Math.cos(angle) * 0.01;
       y += Math.sin(angle) * 0.01;
     }

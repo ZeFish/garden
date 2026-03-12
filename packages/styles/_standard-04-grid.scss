@@ -133,7 +133,10 @@
       grid-auto-flow: unset;
       grid-template-columns: repeat(1, 1fr) !important;
     }
-
+  }
+  }
+  @media (max-width: #{$small}) {
+@for $i from 1 through 12 {
     .sm\:grid-#{$i} {
       grid-auto-columns: unset;
       grid-auto-flow: unset;

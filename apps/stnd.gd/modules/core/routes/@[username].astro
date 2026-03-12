@@ -160,6 +160,80 @@ const feedUrl = user ? `/feed/@${user.username}` : null;
                          showVisibility={isOwner}
                      />
                  )}
+
+                {isOwner && (
+                  <>
+                    <div id="selection-bar" hidden aria-live="polite">
+                      <span id="selection-count"></span>
+                      <div class="selection-actions">
+                        <button id="selection-delete" class="btn danger smaller">Delete</button>
+                        <button id="selection-cancel" class="btn ghost smaller">Cancel</button>
+                      </div>
+                    </div>
+
+                    <script>
+                      (() => {
+                        const selected = new Set();
+                        const bar = document.getElementById('selection-bar');
+                        const countEl = document.getElementById('selection-count');
+                        const deleteBtn = document.getElementById('selection-delete');
+                        const cancelBtn = document.getElementById('selection-cancel');
+
+                        function updateBar() {
+                          const n = selected.size;
+                          bar.hidden = n === 0;
+                          countEl.textContent = `${n} note${n > 1 ? 's' : ''} selected`;
+                        }
+
+                        function clearSelection() {
+                          document.querySelectorAll('.note-card.selected').forEach(el => el.classList.remove('selected'));
+                          selected.clear();
+                          updateBar();
+                        }
+
+                        document.addEventListener('click', (e) => {
+                          if (!e.metaKey && !e.ctrlKey) return;
+                          const card = e.target.closest('.note-card[data-note-slug]');
+                          if (!card) return;
+                          e.preventDefault();
+                          const slug = card.dataset.noteSlug;
+                          if (selected.has(slug)) {
+                            selected.delete(slug);
+                            card.classList.remove('selected');
+                          } else {
+                            selected.add(slug);
+                            card.classList.add('selected');
+                          }
+                          updateBar();
+                        });
+
+                        deleteBtn.addEventListener('click', async () => {
+                          if (selected.size === 0) return;
+                          const n = selected.size;
+                          const confirmed = await window?.confirm?.(`Delete ${n} note${n > 1 ? 's' : ''}? This cannot be undone.`);
+                          if (!confirmed) return;
+                          deleteBtn.disabled = true;
+                          deleteBtn.textContent = 'Deleting…';
+                          const { actions } = await import('astro:actions');
+                          const results = await Promise.allSettled(
+                            [...selected].map(slug => actions.deleteNote({ slug }))
+                          );
+                          const failed = results.filter(r => r.status === 'rejected').length;
+                          if (failed > 0) window.dispatchEvent(new CustomEvent('toast', { detail: { message: `${failed} deletion(s) failed`, type: 'error' } }));
+                          clearSelection();
+                          window.location.reload();
+                        });
+
+                        cancelBtn.addEventListener('click', clearSelection);
+
+                        // Esc key also clears
+                        document.addEventListener('keydown', (e) => {
+                          if (e.key === 'Escape' && selected.size > 0) clearSelection();
+                        });
+                      })();
+                    </script>
+                  </>
+                )}
                 </>
             )}
             </>
@@ -215,6 +289,27 @@ const feedUrl = user ? `/feed/@${user.username}` : null;
         padding: var(--space-2) 0;
         opacity: 0.6;
     }
+
+    #selection-bar {
+        position: fixed;
+        bottom: var(--space-4);
+        left: 50%;
+        translate: -50% 0;
+        z-index: var(--z-modal);
+        display: flex;
+        align-items: center;
+        gap: var(--space-2);
+        padding: var(--space) var(--space-2);
+        background: var(--color-surface);
+        border: var(--border);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-lg);
+        white-space: nowrap;
+        font-size: var(--size-sm);
+        font-family: var(--font-interface);
+        &[hidden] { display: none; }
+    }
+    .selection-actions { display: flex; gap: var(--space); }
 
     .error-state {
         text-align: center;

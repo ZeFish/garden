@@ -123,7 +123,9 @@
     transition: all var(--transition);
 
     box-shadow: var(--shadow-lg), var(--shadow), var(--shadow-ring);
-    border-radius: var(--radius);
+    border-radius: 50%;
+    overflow: hidden;
+    flex-shrink: 0;
     padding: 0 !important;
     margin: 0;
   }
@@ -182,16 +184,15 @@
     text-align: center;
   }
 
-  :global(.section-title) {
+  /*:global(.section-title) {
     font-size: var(--size-xs);
-    text-transform: uppercase;
     letter-spacing: 0.05em;
     font-weight: 800;
     color: var(--color-muted);
     margin-inline: auto;
     text-align: center;
     margin-bottom: var(--space-d2);
-  }
+  }*/
 
   .dropdown-divider,
   :global(.dropdown-divider) {

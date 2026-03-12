@@ -10,7 +10,6 @@ import { draw as blobs } from "./Blobs.js";
 import { draw as waves } from "./Waves.js";
 import { draw as geo } from "./Geo.js";
 import { draw as field } from "./Field.js";
-
 export { blobs, waves, geo, field };
 
 /** All styles as an array for random picking */

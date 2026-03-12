@@ -154,37 +154,36 @@ h6 {
 
 /* Interaction */
 a {
-  color: inherit;
+  color: var(--color-link);
   text-decoration: underline;
   text-decoration-thickness: var(--stroke-width);
-  text-underline-offset: auto;
+  text-underline-offset: var(--stroke-width);
   text-decoration-color: transparent;
   box-shadow: none;
   transition:
     all var(--transition-fast),
-    text-decoration-color 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    text-decoration-color 0.5s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 a:hover {
   color: var(--color-accent);
   text-decoration-color: var(--color-accent);
   transition:
-    text-decoration-color 0.15s ease-out,
+    text-decoration-color var(--transition-fast),
     color var(--transition);
 }
 
-a.internal-link::after {
-  content: "↗";
-  font-size: var(--size-xs);
-  color: var(--color-subtle);
-  margin-inline-start: 0.2em;
-}
 
-a.external-link::after {
+
+a[target="_blank"]::after {
   content: "↗";
   font-size: var(--size-xs);
   color: var(--color-subtle);
   margin-inline-start: 0.2em;
+  transition:all var(--transition-fast);
+}
+a[target="_blank"]:hover::after {
+  color: var(--color-link);
 }
 
 /* =========================== */

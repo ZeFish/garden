@@ -81,6 +81,22 @@ function adeSsrDeps() {
               // --- Astro actions (discovered at first request otherwise) ---
               "astro/actions/runtime/entrypoints/server.js",
 
+              // --- Better Auth ---
+              "better-auth",
+              "better-auth/plugins",
+              "@better-auth/passkey",
+              "@better-auth/kysely-adapter",
+
+              // --- Database ---
+              "kysely",
+              "kysely-d1",
+
+              // --- Icon utils ---
+              "@iconify/utils",
+
+              // --- Compression (used by @stnd/ingest) ---
+              "fflate",
+
               // --- @stnd/press transitive deps ---
               "markdown-it",
               "markdown-it-anchor",
@@ -127,6 +143,14 @@ function adeSsrDeps() {
               "@codemirror/language",
               "@codemirror/lang-markdown",
               "@codemirror/lang-yaml",
+
+              // --- Better Auth (client) ---
+              "better-auth/svelte",
+              "@better-auth/passkey/client",
+              "better-auth/client/plugins",
+
+              // --- p5.js ---
+              "p5",
 
               // --- Svelte runtime modules ---
               "svelte/transition",

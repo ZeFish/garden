@@ -54,6 +54,8 @@ main > h3:first-of-type {
   margin-block-end: var(--space-3);
 }
 
+
+
 /* Custom Scrollbar */
 html {
   scrollbar-width: thin;
@@ -95,7 +97,7 @@ blockquote {
 
 /* Viewport Logic */
 main {
-  min-height: 45vh;
+  min-height: calc(100vh - (var(--space) * 20));
 }
 main header:first-of-type {
   text-align: center;

@@ -119,7 +119,10 @@ export async function copyNoteLink() {
   }
 
   try {
-    const shortUrl = getCurrentShortUrl();
+    // Prefer nano_id from the Share button (server-rendered) for a reliable short URL.
+    // getCurrentShortUrl() only works when the nano_id is in the URL path (anonymous notes).
+    const nanoId = document.querySelector<HTMLElement>("[data-nano-id]")?.dataset.nanoId;
+    const shortUrl = nanoId ? `https://stnd.gd/${nanoId}` : getCurrentShortUrl();
     const success = await copyToClipboard(shortUrl);
 
     if (success) {

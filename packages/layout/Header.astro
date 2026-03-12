@@ -250,12 +250,37 @@ const renderedItems = safeItems.map((item) => {
       header.classList.add("is-scrolled");
     }
 
+    // ── Auto-hide after inactivity ──
+    let hideTimeout: number | undefined;
+
+    function resetHideTimeout() {
+      if (hideTimeout) {
+        clearTimeout(hideTimeout);
+      }
+      hideTimeout = window.setTimeout(() => {
+        header.classList.add("is-hidden");
+      }, 5000); // 5 seconds
+    }
+
+    // Reset timeout on mousemove or scroll
+    window.addEventListener("mousemove", resetHideTimeout);
+    window.addEventListener("scroll", resetHideTimeout);
+
+    // Ensure the header reappears on mouse movement
+    window.addEventListener("mousemove", () => {
+      header.classList.remove("is-hidden");
+    });
+
     // ── Cleanup for View Transitions ──
     document.addEventListener(
       "astro:before-swap",
       () => {
         window.removeEventListener("scroll", onScroll);
         window.removeEventListener("resize", onResize);
+        window.removeEventListener("mousemove", resetHideTimeout);
+        window.removeEventListener("mousemove", () => {
+          header.classList.remove("is-hidden");
+        });
         close();
       },
       { once: true },
@@ -320,6 +345,7 @@ const renderedItems = safeItems.map((item) => {
     justify-content: space-between;
     margin: 0;
     pointer-events: auto;
+
   }
 
   /* ── Brand ── */
@@ -350,6 +376,7 @@ const renderedItems = safeItems.map((item) => {
     font-size: var(--size-sm);
     text-decoration: none;
     color: var(--color-muted);
+
   }
   .stnd-header-menu-desktop a:hover {
     color: var(--color-accent);
@@ -472,6 +499,7 @@ const renderedItems = safeItems.map((item) => {
     position: fixed;
     z-index: 290;
     bottom: var(--gap-body);
+
     transition:
       transform var(--duration-slow) var(--ease-stnd),
       opacity var(--duration-slow) var(--ease-stnd);
@@ -487,6 +515,16 @@ const renderedItems = safeItems.map((item) => {
 
   .stnd-slot-br {
     right: var(--gap-body);
+  }
+
+  :global(:is(.stnd-slot-bl, .stnd-slot-bl) a) {
+      color:inherit;
+  }
+  :global(:is(.stnd-slot-bl, .stnd-slot-bl) strong) {
+      color:inherit;
+  }
+  :global(:is(.stnd-slot-bl, .stnd-slot-bl) em) {
+      color:inherit;
   }
 
   /* Hidden state controlled by Header sibling */

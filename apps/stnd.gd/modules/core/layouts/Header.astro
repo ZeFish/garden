@@ -40,7 +40,7 @@ const isProfile = primaryTitle === "";
   <Fragment slot="brand">
     {
       !hideLogo && (
-        <a href={"/"} class="small no-decoration">
+        <a href={"/"} class="logo small no-decoration">
           <Logo
             primaryTitle={primaryTitle}
             secondaryTitle={secondaryTitle}
@@ -64,3 +64,8 @@ const isProfile = primaryTitle === "";
     </button>
   </div>
 </FrameworkHeader>
+<style>
+
+a.logo {color:inherit;}
+
+</style>

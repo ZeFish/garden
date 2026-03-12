@@ -40,7 +40,9 @@ function generateRss({
 
   const items = notes
     .map((note) => {
-      const noteUrl = `${baseUrl}/@${username}/${note.slug}`;
+      const canonical = note.url?.canonical || (note.slug ? `/@${username}/${note.slug}` : null);
+      if (!canonical) return null;
+      const noteUrl = `${baseUrl}${canonical}`;
       let description = note.excerpt || "";
 
       if (!description && note.content) {
@@ -59,6 +61,7 @@ function generateRss({
       <description>${escapeXml(description)}</description>
     </item>`;
     })
+    .filter(Boolean)
     .join("\n");
 
   return `<?xml version="1.0" encoding="UTF-8"?>
@@ -96,7 +99,9 @@ export async function GET({ params, locals, url }) {
     }
 
     // Load user's public notes
-    const notes = await Author.getPublicNotes(locals.root, author.raw.id, 50);
+    const noteInstances = await Author.getPublicNotes(locals.root, author.raw.id, 50);
+    // Note instances expose data via .raw — normalize to plain objects for the feed
+    const notes = noteInstances.map((n) => n.raw ?? n);
     const baseUrl = `${url.protocol}//${url.host}`;
     const profileUrl = `${baseUrl}/@${username}`;
     const feedUrl = `${baseUrl}/feed/@${username}`;

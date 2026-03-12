@@ -616,8 +616,19 @@ export class Note extends StandardModel<NoteData, Root> {
     // @ts-ignore
     const { modules } = await import("virtual:stnd/modules");
 
+    // Inject title as h1 if the body doesn't already start with a heading
+    const bodyContent = content.replace(/^---[\s\S]*?---\s*/, "");
+    const noteTitle = this.raw.title;
+    let contentToRender = content;
+    if (noteTitle && !/^#{1,6}\s/.test(bodyContent.trimStart())) {
+      const hasFrontmatter = /^---/.test(content.trimStart());
+      contentToRender = hasFrontmatter
+        ? content.replace(/^(---[\s\S]*?---\n*)/, `$1\n# ${noteTitle}\n\n`)
+        : `# ${noteTitle}\n\n${content}`;
+    }
+
     const { Press } = await import("@stnd/press");
-    const press = new Press(content, {
+    const press = new Press(contentToRender, {
       locale: options.locale || "en",
       sanitize: true, // User-generated content — must sanitize
       plugins: modules,

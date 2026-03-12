@@ -29,7 +29,7 @@ export function draw(p, S, hue, u) {
         (l / layers) * 0.6 +
         Math.sin(nx * freq * Math.PI * 2 + off) * amp +
         Math.cos(nx * freq * 1.5 * Math.PI * 2 + off * 0.7) * amp * 0.5;
-      p.curveVertex(px(nx), px(ny));
+      p.vertex(px(nx), px(ny));
     }
     p.endShape();
   }
