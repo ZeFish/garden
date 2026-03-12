@@ -862,6 +862,7 @@
   // HANDLERS — Reset
   // =========================================================================
   function resetAll() {
+    console.log("[Lab] Resetting all preferences...");
     document.documentElement.removeAttribute("style");
     document.documentElement.removeAttribute("data-theme");
     document.documentElement.classList.remove("stnd-debug");
@@ -870,6 +871,10 @@
     sessionStorage.removeItem("stnd-panel-state");
     sessionStorage.removeItem("stnd-overrides");
     sessionStorage.removeItem("stnd-sections");
+    // Clear theme preferences from storage
+    localStorage.removeItem("stnd-theme-global"); // theme-utils persistence
+    console.log("[Lab] localStorage after clear:", localStorage.getItem("stnd-theme-global"));
+    document.cookie = "std_prefs=; path=/; expires=Thu, 01 Jan 1970 00:00:00 UTC;";
     modified = new Set();
     theme = "";
     debug = false;
@@ -879,6 +884,7 @@
       storeDefaults();
     });
     window.toast?.info("All tokens reset");
+    console.log("[Lab] Reset complete");
   }
 
   function toggleSection(key) {
@@ -1307,6 +1313,7 @@
                   sessionStorage.removeItem("stnd-theme");
                   sessionStorage.removeItem("stnd-scheme");
                   sessionStorage.removeItem("stnd-overrides");
+                  localStorage.removeItem("stnd-theme-global");
                   theme = "";
                   userScheme = "auto";
                   modified = new Set();
@@ -1421,9 +1428,8 @@
   .lab-handler {
     position: fixed;
     z-index: 200;
-    top: 50%;
+    top:80%;
     right: 0;
-    transform: translateY(-50%);
     padding: var(--space); /* Bigger hit area */
     padding-right: 20px;
     cursor: normal;

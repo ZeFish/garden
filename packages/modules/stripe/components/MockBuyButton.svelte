@@ -31,7 +31,7 @@
 <button
   onclick={handleMockBuy}
   disabled={loading}
-  class="primary shadow-ui flex gap items-center"
+  class="secondary flex-far mx-auto"
 >
   <Icon icon="cart" />
   <span>{title}</span>

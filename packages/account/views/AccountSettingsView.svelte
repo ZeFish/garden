@@ -2,9 +2,28 @@
   import Icon from "@stnd/icon/Icon.svelte";
   import Avatar from "../ui/Avatar.svelte";
   import { userStore } from "../models/User";
-  import { signOut } from "../client";
+  import { signOut, accountClient } from "../client";
 
   let { setSize, close, back } = $props();
+
+  let passkeyLoading = $state(false);
+
+  async function handleAddPasskey() {
+    passkeyLoading = true;
+    try {
+      const { data, error } = await accountClient.passkey.addPasskey();
+      if (error) {
+        window.toast(error.message || "Failed to register passkey.", "error");
+      } else {
+        localStorage.setItem("stnd:hasPasskey", "1");
+        window.toast("Passkey registered! You can now log in with FaceID / TouchID.", "success", 5000);
+      }
+    } catch (e) {
+      window.toast("Passkey registration failed.", "error");
+    } finally {
+      passkeyLoading = false;
+    }
+  }
 
   // The userStore is now directly available and its value can be accessed with $userStore
   // No need for a separate 'user' variable if using $userStore directly in the template.
@@ -100,7 +119,9 @@
             <h3>Passkeys</h3>
             <p>Manage your biometric login methods.</p>
           </div>
-          <button class="secondary">Manage</button>
+          <button class="secondary" onclick={handleAddPasskey} disabled={passkeyLoading}>
+            {passkeyLoading ? "Registering..." : "Add Passkey"}
+          </button>
         </div>
       </section>
     {:else if activeCategory === "access"}

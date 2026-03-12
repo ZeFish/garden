@@ -226,7 +226,7 @@ export default function standard(options = {}) {
             log.warn(
               `Modules define actions but 'src/actions/index.ts' is missing.\n` +
                 `      Actions will trigger 404 errors without this bridge file.\n` +
-                `      See fix: https://stnd.build/actions-404`,
+                `      See fix: https://stnd.build/manual/actions-404`,
             );
           }
         }
@@ -339,7 +339,7 @@ export default function standard(options = {}) {
             if (id === "\0virtual-stnd/modules-metadata")
               return generateModulesMetadataModule(modules.runtime);
             if (id === "\0virtual-stnd/components")
-              return generateComponentsModule(modules.components);
+              return generateComponentsModule(modules.ui);
             if (id === "\0virtual-stnd/middleware")
               return generateMiddlewareModule(modules.middleware);
             if (id === "\0virtual-stnd/actions")

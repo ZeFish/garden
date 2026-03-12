@@ -1,0 +1,217 @@
+---
+/**
+ * @component TableOfContents
+ * @description Subtle Notion-style TOC — small lines fixed to the right side
+ * that expand with heading labels on hover and highlight the current section.
+ *
+ * Usage:
+ *   import TableOfContents from "@stnd/ui/TableOfContents.astro";
+ *   <TableOfContents {headings} />
+ *
+ * Extract headings from rendered HTML:
+ *   const headings = [];
+ *   const headingRegex = /<h([23])\s[^>]*id="([^"]*)"[^>]*>(.*?)<\/h\1>/gi;
+ *   let m;
+ *   while ((m = headingRegex.exec(html)) !== null) {
+ *     headings.push({ depth: parseInt(m[1]), text: m[3].replace(/<[^>]+>/g, "").trim(), slug: m[2] });
+ *   }
+ */
+
+interface Heading {
+  depth: number;
+  text: string;
+  slug: string;
+}
+
+interface Props {
+  headings: Heading[];
+  /** Minimum headings to show the TOC. Default: 2 */
+  minHeadings?: number;
+  /** Breakpoint to hide on mobile. Default: 1100 */
+  breakpoint?: number;
+}
+
+const { headings, minHeadings = 2 } = Astro.props;
+const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
+---
+
+{
+  tocHeadings.length >= minHeadings && (
+    <nav class="stnd-toc" aria-label="Table des matières">
+      {tocHeadings.map((h) => (
+        <a
+          href={`#${h.slug}`}
+          class="toc-item"
+          data-slug={h.slug}
+          data-depth={h.depth}
+          aria-label={h.text}
+        >
+          <span class="toc-label">{h.text}</span>
+          <span class="toc-bar" />
+        </a>
+      ))}
+    </nav>
+  )
+}
+
+<style>
+  .stnd-toc {
+    position: fixed;
+    right: var(--space);
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-d8);
+    z-index: 10;
+    padding: var(--space-d2);
+    align-items: flex-end;
+    opacity: 0;
+    transition: all var(--transition);
+  }
+
+  .stnd-toc[data-visible],
+  .stnd-toc:hover {
+    opacity: 1;
+  }
+
+  .stnd-toc:hover {
+    gap: var(--space);
+  }
+
+  .toc-item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-d4);
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .toc-label {
+    font-size: var(--size-sm);
+    color: var(--color-foreground);
+    font-family: var(--font-interface);
+    font-weight: var(--font-weight-bold);
+
+    white-space: nowrap;
+    max-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    opacity: 0;
+    transition: all var(--transition-fast);
+  }
+
+  .toc-bar {
+    display: block;
+    height: var(--space-d6);
+    border-radius: var(--radius);
+    background: var(--color-subtle);
+    opacity: 0.35;
+    transition: all var(--transition);
+    flex-shrink: 0;
+  }
+
+  .toc-item[data-depth="2"] .toc-bar {
+    width: var(--space);
+  }
+
+  .toc-item[data-depth="3"] .toc-label {
+    margin-right: var(--space-d2);
+  }
+  .toc-item[data-depth="3"] .toc-bar {
+    width: var(--space-d2);
+  }
+
+  /* Hover: expand labels, brighten bars */
+  .stnd-toc:hover .toc-label {
+    max-width: 16em;
+    opacity: 0.6;
+  }
+
+  .stnd-toc:hover .toc-item:hover .toc-label {
+    opacity: 1;
+  }
+
+  .stnd-toc:hover .toc-bar {
+    opacity: 1;
+    background: var(--color-muted);
+  }
+
+  .toc-item:hover .toc-bar {
+    opacity: 1 !important;
+  }
+
+  /* Active section */
+  .toc-item[data-active] .toc-bar {
+    opacity: 1;
+    background: var(--color-foreground);
+
+  }
+
+  .toc-item[data-active] .toc-label {
+    opacity: 1 !important;
+  }
+
+  @media (max-width: 1100px) {
+    .stnd-toc {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  document.addEventListener("astro:page-load", () => {
+    const toc = document.querySelector<HTMLElement>(".stnd-toc");
+    const tocLinks = document.querySelectorAll<HTMLElement>(".toc-item[data-slug]");
+    if (tocLinks.length === 0) return;
+
+    // Show on scroll or mouse move, hide after inactivity
+    let hideTimer: ReturnType<typeof setTimeout>;
+    const show = () => {
+      toc?.setAttribute("data-visible", "");
+      clearTimeout(hideTimer);
+      hideTimer = setTimeout(() => toc?.removeAttribute("data-visible"), 2500);
+    };
+    window.addEventListener("scroll", show, { passive: true });
+    window.addEventListener("mousemove", show, { passive: true });
+    toc?.addEventListener("mouseenter", () => {
+      clearTimeout(hideTimer);
+      toc.setAttribute("data-visible", "");
+    });
+    toc?.addEventListener("mouseleave", () => {
+      hideTimer = setTimeout(() => toc.removeAttribute("data-visible"), 2500);
+    });
+
+    const ids = [...tocLinks].map((a) => a.dataset.slug!);
+    const targets = ids
+      .map((id) => document.getElementById(id))
+      .filter(Boolean) as HTMLElement[];
+
+    if (targets.length === 0) return;
+
+    let current = ids[0];
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+
+        if (visible.length > 0) {
+          current = visible[0].target.id;
+        }
+
+        tocLinks.forEach((link) => {
+          if (link.dataset.slug === current) {
+            link.setAttribute("data-active", "");
+          } else {
+            link.removeAttribute("data-active");
+          }
+        });
+      },
+      { rootMargin: "0px 0px -65% 0px", threshold: 0 },
+    );
+
+    targets.forEach((el) => observer.observe(el));
+  });
+</script>

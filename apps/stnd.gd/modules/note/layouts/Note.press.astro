@@ -5,8 +5,7 @@
  * Simple island that renders note content with metadata + R2 content loading.
  */
 
-import { shouldShowIndex } from "@stnd/press";
-import NoteTOC from "./Note.toc.svelte";
+import TableOfContents from "@stnd/ui/TableOfContents.astro";
 
 export interface Props {
   noteMeta: any; // Note metadata with ID
@@ -21,7 +20,6 @@ if (!noteMeta) {
 // Simple static rendering - just get content and render
 let contentHtml = '<div class="error">Failed to render content</div>';
 let headings: any[] = [];
-let showIndex = false;
 
 try {
   // Get garden and fetch note
@@ -58,13 +56,10 @@ try {
     let m;
     while ((m = headingRegex.exec(contentHtml)) !== null) {
       headings.push({
-        level: parseInt(m[1]),
+        depth: parseInt(m[1]),
         text: m[3].replace(/<[^>]+>/g, "").trim(),
-        id: m[2],
         slug: m[2],
       });
-    }
-    showIndex = shouldShowIndex(headings);
   }
 } catch (err) {
   console.error("NoteContent: Failed to render note", err);
@@ -73,11 +68,7 @@ try {
 }
 ---
 
-<!-- Table of Contents (if applicable) -->{
-  showIndex && headings.length > 0 && (
-    <NoteTOC headings={headings} client:only="svelte" />
-  )
-}
+<TableOfContents {headings} />
 
 <!-- Main Content -->
 <Fragment set:html={contentHtml} />

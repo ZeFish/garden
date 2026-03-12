@@ -127,13 +127,22 @@ export function initAuth(env) {
           },
         },
       },
-      socialProviders: (accountConfig.googleClientId || env?.GOOGLE_CLIENT_ID) ? {
-        google: {
-          clientId: accountConfig.googleClientId || env?.GOOGLE_CLIENT_ID || "",
-          clientSecret:
-            accountConfig.googleClientSecret || env?.GOOGLE_CLIENT_SECRET || "",
-        },
-      } : undefined,
+      socialProviders: {
+        ...(accountConfig.googleClientId || env?.GOOGLE_CLIENT_ID ? {
+          google: {
+            clientId: accountConfig.googleClientId || env?.GOOGLE_CLIENT_ID || "",
+            clientSecret: accountConfig.googleClientSecret || env?.GOOGLE_CLIENT_SECRET || "",
+          },
+        } : {}),
+        // Apple Sign In — requires Apple Developer Program ($99/year)
+        // Uncomment and set APPLE_CLIENT_ID + APPLE_CLIENT_SECRET when ready
+        // ...(accountConfig.appleClientId || env?.APPLE_CLIENT_ID ? {
+        //   apple: {
+        //     clientId: accountConfig.appleClientId || env?.APPLE_CLIENT_ID || "",
+        //     clientSecret: accountConfig.appleClientSecret || env?.APPLE_CLIENT_SECRET || "",
+        //   },
+        // } : {}),
+      },
       plugins: [
         passkey({
           rpID: accountConfig.rpID || env.RP_ID || "localhost",

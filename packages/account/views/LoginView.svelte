@@ -1,5 +1,6 @@
 <script>
   import { accountClient } from "@stnd/account/client";
+  import { setUser } from "@stnd/account/models/User.js";
 
   // Props
   let { close, back } = $props();
@@ -10,6 +11,43 @@
   let loading = $state(false);
   let step = $state("email"); // "email" | "otp"
 
+  // Show passkey button only if user has previously set one up on this device
+  const hasPasskey = $state(
+    typeof localStorage !== "undefined" &&
+      !!localStorage.getItem("stnd:hasPasskey"),
+  );
+
+  async function hydrateUserStore() {
+    try {
+      const { data } = await accountClient.getSession();
+      if (data?.user) {
+        setUser({ ...data.user, isAuthenticated: true }, data.session);
+      }
+    } catch {
+      // silently ignore — page reload will fix it
+    }
+  }
+
+  async function suggestPasskeyIfNone() {
+    try {
+      const { data } = await accountClient.passkey.listPasskeys();
+      if (!data || data.length === 0) {
+        setTimeout(() => {
+          window.toast(
+            "Tip: Set up a passkey (FaceID / TouchID) for instant login next time.",
+            "info",
+            8000,
+            { label: "Set up", view: "::account-settings" },
+          );
+        }, 1500);
+      } else {
+        localStorage.setItem("stnd:hasPasskey", "1");
+      }
+    } catch {
+      // silently ignore
+    }
+  }
+
   async function handleEmailLogin() {
     if (!email.includes("@")) {
       window.toast("Please enter a valid email address.", "error");
@@ -18,7 +56,6 @@
 
     loading = true;
     try {
-      // Trigger BOTH Magic Link and OTP email using the emailOTP plugin's magic-link feature.
       const { data, error } = await accountClient.emailOtp.sendVerificationOtp({
         email,
         type: "sign-in",
@@ -46,7 +83,6 @@
 
     loading = true;
     try {
-      // We pass callbackURL so BetterAuth resolves the session correctly if needed
       const { data, error } = await accountClient.signIn.emailOtp({
         email,
         otp,
@@ -58,6 +94,8 @@
         window.toast(error.message || "Invalid code.", "error");
       } else {
         window.toast("Login successful!", "success");
+        hydrateUserStore();
+        suggestPasskeyIfNone();
         setTimeout(() => close(), 1000);
       }
     } catch (e) {
@@ -68,21 +106,19 @@
     }
   }
 
-  async function handleGoogleLogin() {
+  async function handleSocialLogin(provider) {
     loading = true;
     try {
       const { data, error } = await accountClient.signIn.social({
-        provider: "google",
+        provider,
         callbackURL: window.location.href,
       });
 
       if (error) {
-        window.toast(
-          error.message || "Failed to initiate Google login",
-          "error",
-        );
+        window.toast(error.message || `Failed to initiate ${provider} login`, "error");
         loading = false;
       }
+      // Social providers redirect — passkey suggestion handled on page reload
     } catch (e) {
       window.toast("Network error. Please try again.", "error");
       console.error(e);
@@ -96,7 +132,9 @@
       const { data, error } = await accountClient.signIn.passkey({
         fetchOptions: {
           onSuccess: () => {
+            localStorage.setItem("stnd:hasPasskey", "1");
             window.toast("Passkey verification successful!", "success");
+            hydrateUserStore();
             setTimeout(() => {
               close();
             }, 1000);
@@ -132,12 +170,14 @@
       <h3 class="text-center">Log in to your account</h3>
 
       <div class="flex justify-center no-rhythm">
-        <button onclick={handleGoogleLogin} disabled={loading} class="h-2 px">
+        <button onclick={() => handleSocialLogin("google")} disabled={loading} class="h-2 px">
           Sign in with Google
         </button>
-        <button onclick={handlePasskeyLogin} disabled={loading} class="h-2 px">
-          Passkey (FaceID / TouchID)
-        </button>
+{#if hasPasskey}
+          <button onclick={handlePasskeyLogin} disabled={loading} class="h-2 px">
+            Passkey (FaceID / TouchID)
+          </button>
+        {/if}
       </div>
       <hr class="my" />
 

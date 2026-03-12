@@ -111,11 +111,12 @@ CREATE TABLE IF NOT EXISTS "passkey" (
     "name" TEXT,
     "publicKey" TEXT NOT NULL,
     "userId" TEXT NOT NULL,
-    "webauthnUserID" TEXT NOT NULL,
+    "credentialID" TEXT,
     "counter" INTEGER NOT NULL,
     "deviceType" TEXT NOT NULL,
     "backedUp" INTEGER NOT NULL,
     "transports" TEXT,
+    "aaguid" TEXT,
     "createdAt" INTEGER,
     FOREIGN KEY ("userId") REFERENCES "user" ("id") ON DELETE CASCADE
 );

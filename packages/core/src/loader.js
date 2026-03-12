@@ -117,7 +117,7 @@ export async function loadModules({
       const task = tasks[index];
       if (result.status === "rejected") {
         log.fatal(
-          `Failed to load module: ${task.resolvedPath}\nSee: https://stnd.build/module-load-failure`,
+          `Failed to load module: ${task.resolvedPath}\nSee: https://stnd.build/manual/module-load-failure`,
           result.reason,
         );
       }
@@ -130,7 +130,7 @@ export async function loadModules({
         if (task.sourceModule) {
           errorMsg += `\n  Required by: "${task.sourceModule}" module`;
         }
-        errorMsg += `\nSee: https://stnd.build/docs/modules/dependency-resolution`;
+        errorMsg += `\nSee: https://stnd.build/manual/modules`;
         log.fatal(errorMsg);
       }
 
@@ -143,7 +143,7 @@ export async function loadModules({
               `\n  Path 1: ${existingPath}` +
               `\n  Path 2: ${resolvedPath}` +
               `\n  Every module must have a unique ID.` +
-              `\n  See: https://stnd.build/module-duplicate-id`,
+              `\n  See: https://stnd.build/manual/module-duplicate-id`,
           );
         }
       }
@@ -190,7 +190,7 @@ export async function loadModules({
 
       if (!idToPath.has(depId)) {
         log.fatal(
-          `Module "${moduleId}" has unresolved dependency: "${rawDep}"\nSee: https://stnd.build/module-dependency-unresolved`,
+          `Module "${moduleId}" has unresolved dependency: "${rawDep}"\nSee: https://stnd.build/manual/module-dependency-unresolved`,
         );
       }
 
@@ -216,7 +216,7 @@ export async function loadModules({
 
   if (sortedIds.length !== allIds.length) {
     log.fatal(
-      "Circular dependency detected in module graph.\nSee: https://stnd.build/module-dependency-circular",
+      "Circular dependency detected in module graph.\nSee: https://stnd.build/manual/module-dependency-circular",
     );
   }
 
@@ -225,7 +225,7 @@ export async function loadModules({
     runtime: [],
     config: [],
     aliases: {},
-    components: {},
+    ui: {},
     middleware: [],
     integrations: [],
     actions: [],
@@ -407,7 +407,8 @@ export async function loadModules({
 
           const isLifecycleOrAction =
             hookName.startsWith("astro:") ||
-            entryPath.match(/\.(js|ts|mjs|cjs)$/i);
+            (!hookName.startsWith("launcher:") &&
+              entryPath.match(/\.(js|ts|mjs|cjs)$/i));
 
           if (isLifecycleOrAction) {
             modules.hooks.push({
@@ -417,9 +418,9 @@ export async function loadModules({
             });
           } else {
             // UI zone contribution
-            if (!modules.components[hookName])
-              modules.components[hookName] = [];
-            modules.components[hookName].push({
+            if (!modules.ui[hookName])
+              modules.ui[hookName] = [];
+            modules.ui[hookName].push({
               moduleId: def.id,
               component: resolvePath(normalized.ui || normalized.component),
               action: resolvePath(normalized.action),
