@@ -60,6 +60,7 @@ try {
         text: m[3].replace(/<[^>]+>/g, "").trim(),
         slug: m[2],
       });
+    }
   }
 } catch (err) {
   console.error("NoteContent: Failed to render note", err);

@@ -59,8 +59,7 @@
     text-decoration-thickness: calc(var(--stroke-width) * 3);
     text-underline-offset: calc(var(--stroke-width) * 3);
   }
-
-  img {
+  :img {
     filter: contrast(1.2);
     /* Slightly increase image contrast */
   }
