@@ -9,7 +9,7 @@ const systemActions = [
     meta: {
       title: "Logout",
       desc: "End your session and log out",
-      icon: "ph:sign-out",
+      icon: "logout",
       requireAuth: true,
     },
     action: async () => {

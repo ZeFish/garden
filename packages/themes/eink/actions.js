@@ -20,7 +20,7 @@ const einkAction = {
   meta: {
     title: "E-Ink Theme",
     desc: "Optimized for E-Ink displays: high legibility, low contrast.",
-    icon: "ph:palette",
+    icon: "palette",
   },
   action: async () => {
     // Apply immediately for instant feedback (guard for server-side)

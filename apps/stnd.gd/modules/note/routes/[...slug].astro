@@ -344,9 +344,18 @@ const hideLayout = !!(gardenLayout === false || gardenLayout === 'false');
 )}
 
 {!note && (
-  <div class="container mx-auto px-4 py-8 text-center">
-    <h1 class="text-2xl font-bold mb-4">Note Not Found</h1>
-    <p class="text-muted mb-6">The note you're looking for doesn't exist or has been composted.</p>
-    <a href="/" class="button primary">Return to Garden</a>
-  </div>
+  <Base title="Note Not Found">
+    <main class="prose rhythm">
+      <section class="hero text-center mt-8 mb-4">
+        <p class="smaller muted font-monospace">404</p>
+        <h1 class="mt-0">Note Not Found</h1>
+        <p class="muted">
+          The note you're looking for doesn't exist or has been composted.
+        </p>
+        <div class="flex flex-wrap gap-half justify-center mt-2 no-rhythm">
+          <a href="/" class="btn" data-astro-prefetch>Return to Garden</a>
+        </div>
+      </section>
+    </main>
+  </Base>
 )}

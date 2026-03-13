@@ -21,7 +21,7 @@ const internationalAction = {
   meta: {
     title: "International Theme",
     desc: "Switch to the International (Swiss) temperament: clean, grid-based, neutral",
-    icon: "ph:palette",
+    icon: "palette",
   },
   action: async () => {
     // Apply locally for immediate feedback (guard for server-side environments)

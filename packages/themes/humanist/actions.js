@@ -20,7 +20,7 @@ const humanistAction = {
   meta: {
     title: "Humanist Theme",
     desc: "Switch to Humanist theme",
-    icon: "ph:palette",
+    icon: "palette",
   },
   action: async () => {
     // Apply locally for instant feedback

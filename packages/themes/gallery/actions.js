@@ -21,7 +21,7 @@ export default [
     meta: {
       title: "Gallery Theme",
       desc: "Minimal, visual-first temperament suitable for images and art",
-      icon: "ph:palette",
+      icon: "palette",
     },
     action: async () => {
       // Apply immediately for instant feedback (guard for server-side)

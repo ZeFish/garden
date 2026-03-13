@@ -6,14 +6,14 @@
 
   // ─── Categories ─────────────────────────────────────────────
   const categories = [
-    { id: "general", label: "General", icon: "ph:sliders-horizontal" },
-    { id: "appearance", label: "Appearance", icon: "ph:palette" },
-    { id: "typography", label: "Typography", icon: "ph:text-aa" },
-    { id: "accessibility", label: "Accessibility", icon: "ph:eye" },
-    { id: "notifications", label: "Notifications", icon: "ph:bell" },
-    { id: "privacy", label: "Privacy", icon: "ph:shield-check" },
-    { id: "language", label: "Language", icon: "ph:translate" },
-    { id: "advanced", label: "Advanced", icon: "ph:code" },
+    { id: "general", label: "General", icon: "settings" },
+    { id: "appearance", label: "Appearance", icon: "palette" },
+    { id: "typography", label: "Typography", icon: "text" },
+    { id: "accessibility", label: "Accessibility", icon: "eye" },
+    { id: "notifications", label: "Notifications", icon: "bell" },
+    { id: "privacy", label: "Privacy", icon: "shield" },
+    { id: "language", label: "Language", icon: "globe" },
+    { id: "advanced", label: "Advanced", icon: "code" },
   ];
 
   let activeCategory = $state("general");
@@ -181,7 +181,7 @@
       <div class="sv-section">
         <div class="sv-row-label">Theme</div>
         <div class="sv-theme-grid">
-          {#each [{ id: "system", label: "System", icon: "ph:monitor" }, { id: "light", label: "Light", icon: "ph:sun" }, { id: "dark", label: "Dark", icon: "ph:moon" }] as t}
+          {#each [{ id: "system", label: "System", icon: "monitor" }, { id: "light", label: "Light", icon: "sun" }, { id: "dark", label: "Dark", icon: "moon" }] as t}
             <button
               class="sv-theme-card"
               class:active={themeMode === t.id}

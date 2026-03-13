@@ -20,7 +20,7 @@ const technicalAction = {
   meta: {
     title: "Technical Theme",
     desc: "Monospace-first, utility-focused temperament for manuals and code",
-    icon: "ph:palette",
+    icon: "palette",
   },
   action: async () => {
     // Apply locally for instant feedback (guard for server-side environments)

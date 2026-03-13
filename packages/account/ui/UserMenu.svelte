@@ -8,6 +8,8 @@
     user,
     children,
     onLogoutCallback = () => window.location.reload(),
+    avatarHref,
+    avatarLauncherView,
   } = $props();
 
   let isOpen = $state(false);
@@ -61,22 +63,42 @@
     onmouseleave={handleMouseLeave}
     role="none"
   >
-    <a
-      href="/@{user.username}"
-      class="user-avatar-trigger no-shadow no-decoration"
-      title={user.name || user.username || user.email}
-      aria-expanded={isOpen}
-      aria-haspopup="true"
-    >
-      <Avatar
-        src={user.image}
-        name={user.username || user.name}
-        email={user.email}
-        size="100%"
-        border={false}
-        shadow={false}
-      />
-    </a>
+    {#if avatarLauncherView}
+      <button
+        data-launcher-view={avatarLauncherView}
+        class="user-avatar-trigger no-shadow no-decoration"
+        title={user.name || user.username || user.email}
+        aria-expanded={isOpen}
+        aria-haspopup="true"
+        style="background: transparent; border: none; padding: 0;"
+      >
+        <Avatar
+          src={user.image}
+          name={user.username || user.name}
+          email={user.email}
+          size="100%"
+          border={false}
+          shadow={false}
+        />
+      </button>
+    {:else}
+      <a
+        href={avatarHref || `/@${user.username}`}
+        class="user-avatar-trigger no-shadow no-decoration"
+        title={user.name || user.username || user.email}
+        aria-expanded={isOpen}
+        aria-haspopup="true"
+      >
+        <Avatar
+          src={user.image}
+          name={user.username || user.name}
+          email={user.email}
+          size="100%"
+          border={false}
+          shadow={false}
+        />
+      </a>
+    {/if}
 
     {#if isOpen}
       <div class="user-dropdown">

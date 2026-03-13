@@ -20,7 +20,7 @@ const editorialAction = {
   meta: {
     title: "Editorial Theme",
     desc: "Switch to the Editorial temperament (newspaper, authoritative)",
-    icon: "ph:palette",
+    icon: "palette",
   },
   action: async () => {
     // Apply locally for instant feedback (guard for server-side environments)
