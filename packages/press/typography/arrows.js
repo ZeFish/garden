@@ -22,20 +22,31 @@ import { globalSymbols } from "./config.js";
 export const detect = () => true;
 
 export const transform = (html) => {
-  let result = html;
+  // Split HTML into tags and text
+  const parts = html.split(/(<[^>]+>)/g);
 
-  // Arrows (handle both plain and HTML entities)
-  result = result.replace(/-&gt;/g, globalSymbols.rightArrow); // HTML entity version
-  result = result.replace(/->/g, globalSymbols.rightArrow); // Plain version
-  result = result.replace(/&lt;-/g, globalSymbols.leftArrow); // HTML entity version
-  result = result.replace(/<-/g, globalSymbols.leftArrow); // Plain version
+  return parts
+    .map((part) => {
+      // Skip HTML tags
+      if (part.startsWith("<") && part.endsWith(">")) {
+        return part;
+      }
 
-  // Legal symbols (case-insensitive)
-  result = result.replace(/\(c\)/gi, globalSymbols.copyright);
-  result = result.replace(/\(r\)/gi, globalSymbols.registered);
-  result = result.replace(/\(tm\)/gi, globalSymbols.trademark);
+      let text = part;
+      // Arrows (handle both plain and HTML entities)
+      text = text.replace(/-&gt;/g, globalSymbols.rightArrow); // HTML entity version
+      text = text.replace(/->/g, globalSymbols.rightArrow); // Plain version
+      text = text.replace(/&lt;-/g, globalSymbols.leftArrow); // HTML entity version
+      text = text.replace(/<-/g, globalSymbols.leftArrow); // Plain version
 
-  return result;
+      // Legal symbols (case-insensitive)
+      text = text.replace(/\(c\)/gi, globalSymbols.copyright);
+      text = text.replace(/\(r\)/gi, globalSymbols.registered);
+      text = text.replace(/\(tm\)/gi, globalSymbols.trademark);
+
+      return text;
+    })
+    .join("");
 };
 
 export const metadata = {

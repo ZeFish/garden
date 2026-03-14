@@ -1,0 +1,16 @@
+{
+  "name": "@stnd/loader/vault",
+  "version": "0.1.0",
+  "type": "module",
+  "main": "./vault.ts",
+  "exports": {
+    ".": "./vault.ts"
+  },
+  "dependencies": {
+    "glob": "^11.0.0",
+    "yaml": "^2.7.0"
+  },
+  "peerDependencies": {
+    "astro": ">=5.0.0"
+  }
+}

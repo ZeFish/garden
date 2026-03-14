@@ -12,6 +12,7 @@ import { registerTypographyPlugin } from "./manager.js";
 // Import all typography plugins
 import * as Syntax from "./syntax.js";
 import * as ObsidianComments from "./obsidian-comments.js";
+import * as Images from "./images.js";
 import * as Tags from "./tags.js";
 import * as Wikilinks from "./wikilinks.js";
 import * as Punctuation from "./punctuation.js";
@@ -33,6 +34,7 @@ export function initializeTypographyPlugins() {
   registerTypographyPlugin("typography-obsidian-comments", ObsidianComments);
 
   // Markdown-it integration (custom syntax)
+  registerTypographyPlugin("typography-images", Images);
   registerTypographyPlugin("typography-tags", Tags);
   registerTypographyPlugin("typography-wikilinks", Wikilinks);
 

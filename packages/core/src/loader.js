@@ -96,11 +96,11 @@ export async function loadModules({
   while (loadQueue.length > 0) {
     const batch = loadQueue.splice(0, loadQueue.length);
     const tasks = batch
-      .map(({ rawId, origin }) => {
+      .map(({ rawId, origin, sourceModule }) => {
         const resolvedPath = resolveModulePath(rawId);
         if (!resolvedPath || processedPaths.has(resolvedPath)) return null;
         processedPaths.add(resolvedPath);
-        return { rawId, origin, resolvedPath };
+        return { rawId, origin, sourceModule, resolvedPath };
       })
       .filter(Boolean);
 
@@ -126,6 +126,15 @@ export async function loadModules({
       const def = moduleDef.default;
 
       if (!def || !def.id) {
+        if (task.rawId === "core" || task.rawId === "@stnd/core") {
+          let errorMsg = `Invalid dependency: "@stnd/core" is the orchestration engine, not a module.`;
+          if (task.sourceModule) {
+            errorMsg += `\n  Required by: "${task.sourceModule}" module`;
+          }
+          errorMsg += `\nSee: https://stnd.build/manual/core-is-not-a-module`;
+          log.fatal(errorMsg);
+        }
+
         let errorMsg = `Invalid module manifest (missing ID): ${resolvedPath}`;
         if (task.sourceModule) {
           errorMsg += `\n  Required by: "${task.sourceModule}" module`;
@@ -155,7 +164,11 @@ export async function loadModules({
       if (Array.isArray(def.dependencies)) {
         for (const depId of def.dependencies) {
           if (!idToPath.has(depId)) {
-            loadQueue.push({ rawId: depId, origin: "dependency", sourceModule: def.id });
+            loadQueue.push({
+              rawId: depId,
+              origin: "dependency",
+              sourceModule: def.id,
+            });
           }
         }
       }
@@ -418,8 +431,7 @@ export async function loadModules({
             });
           } else {
             // UI zone contribution
-            if (!modules.ui[hookName])
-              modules.ui[hookName] = [];
+            if (!modules.ui[hookName]) modules.ui[hookName] = [];
             modules.ui[hookName].push({
               moduleId: def.id,
               component: resolvePath(normalized.ui || normalized.component),

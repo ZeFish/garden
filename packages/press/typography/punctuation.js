@@ -25,21 +25,30 @@ export const transform = (html, context = {}) => {
   const { locale = "en" } = context;
   const rules = getRulesForLocale(locale);
 
-  let result = html;
+  // Split HTML into tags and text
+  // We only want to transform punctuation in text, not in HTML attributes
+  const parts = html.split(/(<[^>]+>)/g);
 
-  // --- to em dash
-  result = result.replace(/---/g, rules.emDash);
+  return parts
+    .map((part) => {
+      // Skip HTML tags
+      if (part.startsWith("<") && part.endsWith(">")) {
+        return part;
+      }
 
-  // -- to em dash (Standard Garden preference)
-  result = result.replace(/--/g, rules.emDash);
+      let text = part;
+      // --- to em dash
+      text = text.replace(/---/g, rules.emDash);
+      // -- to em dash (Standard Garden preference)
+      text = text.replace(/--/g, rules.emDash);
+      // ... to ellipsis
+      text = text.replace(/\.\.\./g, rules.ellipsis);
+      // Spaced dash to en dash
+      text = text.replace(/\s+-\s+/g, ` ${rules.enDash} `);
 
-  // ... to ellipsis
-  result = result.replace(/\.\.\./g, rules.ellipsis);
-
-  // Spaced dash to en dash
-  result = result.replace(/\s+-\s+/g, ` ${rules.enDash} `);
-
-  return result;
+      return text;
+    })
+    .join("");
 };
 
 export const metadata = {

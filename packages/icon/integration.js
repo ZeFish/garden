@@ -23,6 +23,7 @@ import { fileURLToPath } from "url";
 import * as path from "path";
 import * as fs from "fs/promises";
 import { tokens as defaultTokens } from "./tokens.js";
+import Log from "@stnd/log";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -34,6 +35,7 @@ const LOTTIE_SOURCE = path.join(__dirname, "lottie");
  * @param {{ preload?: string[] }} [iconConfig]
  */
 export default function iconAssets(iconConfig = {}) {
+  const log = Log({ scope: "Icon" });
   /** @type {Set<string>} Icons collected via static source analysis */
   const collectedIcons = new Set();
 
@@ -178,11 +180,11 @@ export default function iconAssets(iconConfig = {}) {
             }
           }
 
-          console.log(
-            `[@stnd/icon] Copied ${copied} icon(s) to dist/icons/${missing > 0 ? ` (${missing} missing from local library — check packages/icon/icons/)` : ""}`,
+          log.info(
+            `Copied ${copied} icon(s) to dist/icons/${missing > 0 ? ` (${missing} missing from local library — check packages/icon/icons/)` : ""}`,
           );
         } else {
-          console.log("[@stnd/icon] No icons to copy.");
+          log.info("No icons to copy.");
         }
 
         // ── Copy all Lottie files ────────────────────────────────────────────
@@ -199,8 +201,8 @@ export default function iconAssets(iconConfig = {}) {
                 path.join(lottieOut, file),
               );
             }
-            console.log(
-              `[@stnd/icon] Copied ${jsonFiles.length} Lottie file(s) to dist/lottie/`,
+            log.info(
+              `Copied ${jsonFiles.length} Lottie file(s) to dist/lottie/`,
             );
           }
         } catch {

@@ -7,6 +7,9 @@ import svelte, { vitePreprocess } from "@astrojs/svelte";
 export default defineConfig({
   site: "https://standard.garden",
   output: "server",
+  security: {
+    checkOrigin: false,
+  },
   adapter: cloudflare({
     imageService: "compile",
   }),

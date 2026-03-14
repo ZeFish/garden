@@ -24,20 +24,31 @@ import { fractionMap } from "./config.js";
 export const detect = () => true;
 
 export const transform = (html) => {
-  let result = html;
+  // Split HTML into tags and text
+  const parts = html.split(/(<[^>]+>)/g);
 
-  // Replace each fraction from our map
-  // Use word boundaries to avoid matching dates or paths
-  Object.entries(fractionMap).forEach(([ascii, unicode]) => {
-    // Match fraction only when surrounded by word boundaries or punctuation
-    const regex = new RegExp(
-      `(?<=^|\\s)${ascii.replace("/", "\\/")}(?=\\s|$|[,.;:!?])`,
-      "g",
-    );
-    result = result.replace(regex, unicode);
-  });
+  return parts
+    .map((part) => {
+      // Skip HTML tags
+      if (part.startsWith("<") && part.endsWith(">")) {
+        return part;
+      }
 
-  return result;
+      let text = part;
+      // Replace each fraction from our map
+      // Use word boundaries to avoid matching dates or paths
+      Object.entries(fractionMap).forEach(([ascii, unicode]) => {
+        // Match fraction only when surrounded by word boundaries or punctuation
+        const regex = new RegExp(
+          `(?<=^|\\s)${ascii.replace("/", "\\/")}(?=\\s|$|[,.;:!?])`,
+          "g",
+        );
+        text = text.replace(regex, unicode);
+      });
+
+      return text;
+    })
+    .join("");
 };
 
 export const metadata = {

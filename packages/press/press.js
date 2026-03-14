@@ -25,7 +25,7 @@ import Prism from "prismjs";
 import { parse as parseYAML } from "yaml";
 import { parseHTML } from "linkedom";
 import Log from "@stnd/log";
-import { cfImage, cfImageSrcset } from "@stnd/utils";
+import { cfImage, cfImageSrcset, slugify } from "@stnd/utils";
 
 // Re-export lightweight helpers for convenience.
 // For bundle-conscious consumers, import from "@stnd/press/helpers" directly.
@@ -296,13 +296,7 @@ function createParser(options = {}) {
     .disable("code")
     .use(markdownItFootnote)
     .use(markdownItAnchor, {
-      slugify: (s) =>
-        s
-          .toLowerCase()
-          .replace(/[^\w\s-]/g, "")
-          .trim()
-          .replace(/\s+/g, "-")
-          .replace(/-+/g, "-"),
+      slugify,
       permalink: false,
       level: [1, 2, 3, 4, 5, 6],
     });

@@ -4,23 +4,25 @@
  */
 
 /**
- * Standard Slugify (Robust)
+ * Standard Slugify — canonical implementation for the entire @stnd ecosystem.
  *
- * Input: "It's --- a   day & night!"
+ * Input:  "It's --- a   day & night!"
  * Output: "its-a-day-night"
+ *
+ * Input:  "Manuel d'instruction"
+ * Output: "manuel-dinstruction"
  */
-export function slugify(text) {
-  if (!text) return "";
+export function slugify(str) {
+  if (!str) return "";
 
-  return text
-    .toString()
+  return String(str)
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "") // strip accents
     .toLowerCase()
-    .normalize("NFD") // 1. Split accents
-    .replace(/[\u0300-\u036f]/g, "") // 2. Remove accent marks
-    .replace(/['’‘]/g, "") // 3. Remove apostrophes (It's -> Its)
-    .replace(/[^a-z0-9]+/g, "-") // 4. Replace ALL non-alphanumeric chars with hyphen
-    .replace(/^-+|-+$/g, "") // 5. Trim hyphens from start and end
-    .replace(/-{2,}/g, "-"); // 6. Collapse multiple hyphens into one
+    .replace(/[''']/g, "") // strip apostrophes (d'humain → dhumain)
+    .replace(/[^a-z0-9]+/g, "-") // replace non-alphanumeric with dash
+    .replace(/^-+|-+$/g, "") // trim leading/trailing dashes
+    .replace(/-{2,}/g, "-"); // collapse consecutive dashes
 }
 
 /**

@@ -51,3 +51,6 @@ apps/web/test-raw-mode.mjs
 /apps/ade-desktop/src-tauri/target/debug
 /apps/ade-desktop/src-tauri/target
 /apps/ade/public/assets/notion
+
+# auto-generated package docs (sync-docs.js)
+apps/stnd.build/modules/manual/content/pkg-*.md
