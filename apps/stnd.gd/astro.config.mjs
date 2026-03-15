@@ -1,7 +1,6 @@
 import { defineConfig } from "astro/config";
 import cloudflare from "@astrojs/cloudflare";
 import standard from "@stnd/core";
-import svelte, { vitePreprocess } from "@astrojs/svelte";
 
 // https://astro.build/config
 export default defineConfig({
@@ -29,7 +28,6 @@ export default defineConfig({
       moduleFolder: "modules",
       moduleLoad: ["@stnd/account"],
     }),
-    svelte(),
   ],
 });
 
