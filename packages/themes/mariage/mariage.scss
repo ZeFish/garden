@@ -1,0 +1,19 @@
+[data-theme="mariage"] {
+    --color-light-foreground: #1c1a19;
+    --color-light-background: #f4f1eb;
+
+    --color-dark-foreground: #f4f1eb;
+    --color-dark-background: #1c1a19;
+
+    --color-light-accent: var(--color-light-foreground);
+    --color-dark-accent: var(--color-dark-foreground);
+
+    --font-text: "Instrument Sans", system-ui, sans-serif;
+    --font-header: "Kalice", serif;
+    --font-interface: "Instrument Sans", system-ui, sans-serif;
+    --font-monospace: monospace;
+
+    --font-header-weight: 400;
+    --font-header-line-height: 1.1;
+    --optical-ratio: 1.614;
+}

@@ -1,0 +1,18 @@
+[data-theme="reflexion"] {
+    --color-light-background: #f5f2ec;
+    --color-light-foreground: #2e2a25;
+    --color-light-accent: #7a6455;
+
+    --color-dark-background: #1e1b18;
+    --color-dark-foreground: #d4cec5;
+    --color-dark-accent: #b09e8c;
+
+    --font-text: "Source Serif 4", serif;
+    --font-header: "Source Serif 4", serif;
+    --font-interface: "InterVariable", system-ui, sans-serif;
+    --font-monospace: "IBM Plex Mono", monospace;
+
+    --font-header-weight: 600;
+    --font-header-letter-spacing: -0.02em;
+    --font-header-line-height: 1.2;
+}

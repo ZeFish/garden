@@ -12,6 +12,7 @@ import { registerTypographyPlugin } from "./manager.js";
 // Import all typography plugins
 import * as Syntax from "./syntax.js";
 import * as ObsidianComments from "./obsidian-comments.js";
+import * as CalloutComments from "./callout-comments.js";
 import * as Images from "./images.js";
 import * as Tags from "./tags.js";
 import * as Wikilinks from "./wikilinks.js";
@@ -32,6 +33,7 @@ export function initializeTypographyPlugins() {
   // Pre-processing (runs before markdown parsing)
   registerTypographyPlugin("typography-syntax", Syntax); // ::syntax patterns (must run first)
   registerTypographyPlugin("typography-obsidian-comments", ObsidianComments);
+  registerTypographyPlugin("typography-callout-comments", CalloutComments);
 
   // Markdown-it integration (custom syntax)
   registerTypographyPlugin("typography-images", Images);

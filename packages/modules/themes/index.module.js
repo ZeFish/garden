@@ -46,5 +46,11 @@ export default {
     "@stnd/themes/calm",
     "@stnd/themes/dyslexia",
     "@stnd/themes/contrast",
+    // Vault-originated themes (migrated from cssclasses)
+    "@stnd/themes/apex",
+    "@stnd/themes/avantgarde",
+    "@stnd/themes/manifeste",
+    "@stnd/themes/mariage",
+    "@stnd/themes/reflexion",
   ],
 };
