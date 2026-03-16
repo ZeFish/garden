@@ -77,6 +77,13 @@ if (note) {
   // even if the body is deferred. This ensures scripts load in the <head>.
   const rendered = await note.render({ root });
   headExtras = rendered.head || "";
+
+  // Inject author CSS defaults (parsed by ThemeResolver from profile.standard)
+  // Loads BEFORE press plugin CSS (which is in rendered.head) but AFTER theme stylesheet
+  const authorCSS = note.raw.authorDefaults?.css;
+  if (authorCSS) {
+    headExtras = `<style id="author-defaults">${authorCSS}</style>\n` + headExtras;
+  }
 }
 
 // Check ownership (only for database notes)

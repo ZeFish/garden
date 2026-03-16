@@ -31,6 +31,7 @@ import {
   sanitizeCssColor,
   sanitizeCssFontFamily,
   sanitizeCssNumber,
+  sanitizeCssValue,
 } from "@stnd/utils";
 
 export interface WikiLinkToken {
@@ -1277,32 +1278,158 @@ export class Note extends StandardModel<NoteData, Root> {
     return Math.min(100, score);
   }
 
+  // ── Inline style token mapping ─────────────────────────────────
+  //
+  // Data-driven mapping from frontmatter keys → CSS custom properties.
+  // Ported from the portfolio app's TOKEN_MAP system.
+  //
+  // Design principle: FM key === CSS property name minus the `--` prefix.
+  // Legacy keys with different names are aliased below.
+  //
+  // Each token carries a sanitizer tag so we apply the right security
+  // filter — this is user-generated content running on Cloudflare Workers.
+
+  /** Frontmatter keys that map 1:1 to --{key}, with their sanitizer type */
+  private static readonly TOKEN_MAP_RAW: Array<
+    [key: string, sanitizer: "color" | "number" | "value"]
+  > = [
+    // Tier 1 — Color seeds
+    ["accent", "color"],
+    ["foreground", "color"],
+    ["background", "color"],
+    // Tier 1 — Light mode
+    ["color-light-background", "color"],
+    ["color-light-foreground", "color"],
+    ["color-light-accent", "color"],
+    // Tier 1 — Dark mode
+    ["color-dark-background", "color"],
+    ["color-dark-foreground", "color"],
+    ["color-dark-accent", "color"],
+    // Tier 2 — Typography weights & metrics
+    ["font-header-weight", "value"],
+    ["font-header-letter-spacing", "number"],
+    ["font-header-line-height", "number"],
+    ["font-header-style", "value"],
+    ["font-header-feature", "value"],
+    ["font-header-variation", "value"],
+    ["font-weight", "value"],
+    ["font-weight-bold", "value"],
+    ["font-feature", "value"],
+    ["font-variation", "value"],
+    ["optical-ratio", "number"],
+    ["font-density", "number"],
+    // Tier 3 — Fine color control
+    ["color-header", "color"],
+    ["color-bold", "color"],
+    ["color-italic", "color"],
+    // Tier 3 — Layout
+    ["line-width", "number"],
+  ];
+
+  /** Frontmatter keys whose values are font-family names (quoted in output) */
+  private static readonly TOKEN_MAP_QUOTED: string[] = [
+    "font-header",
+    "font-text",
+    "font-interface",
+    "font-monospace",
+  ];
+
+  /**
+   * Legacy aliases: FM key → canonical CSS property name (without --).
+   * Includes old `stnd_*` underscore-prefixed keys and Obsidian-era naming.
+   * The sanitizer type is inferred from the canonical target.
+   */
+  private static readonly LEGACY_ALIASES: Record<string, string> = {
+    // Old stnd_* underscore keys (hyphen & underscore variants)
+    stnd_color_foreground: "foreground",
+    stnd_color_background: "background",
+    "stnd_font_text-header": "font-header",
+    "stnd_font_text-text": "font-text",
+    "stnd_optical-ratio": "optical-ratio",
+    "stnd_line-width": "line-width",
+    stnd_optical_ratio: "optical-ratio",
+    stnd_line_width: "line-width",
+    stnd_font_text_header: "font-header",
+    stnd_font_text_text: "font-text",
+    // Old Obsidian-era naming → @stnd canonical
+    "light-background-color": "color-light-background",
+    "light-foreground-color": "color-light-foreground",
+    "light-accent-color": "color-light-accent",
+    "dark-background-color": "color-dark-background",
+    "dark-foreground-color": "color-dark-foreground",
+    "dark-accent-color": "color-dark-accent",
+    // font-content was the old name for font-text
+    "font-content": "font-text",
+  };
+
+  /** Set of all canonical quoted (font-family) token names */
+  private static readonly _QUOTED_SET = new Set(Note.TOKEN_MAP_QUOTED);
+
+  /** Lookup canonical key → sanitizer type from TOKEN_MAP_RAW */
+  private static readonly _RAW_SANITIZER_MAP = new Map(Note.TOKEN_MAP_RAW);
+
+  /** Sanitize a value based on the token type */
+  private static _sanitize(
+    value: unknown,
+    canonicalKey: string,
+  ): string | null {
+    if (value == null || value === "") return null;
+
+    // Quoted tokens (font families)
+    if (Note._QUOTED_SET.has(canonicalKey)) {
+      return sanitizeCssFontFamily(String(value));
+    }
+
+    // Raw tokens — look up sanitizer type
+    const sanitizer = Note._RAW_SANITIZER_MAP.get(canonicalKey);
+    switch (sanitizer) {
+      case "color":
+        return sanitizeCssColor(String(value));
+      case "number":
+        return sanitizeCssNumber(value as string | number);
+      case "value":
+        return sanitizeCssValue(value as string | number);
+      default:
+        // Unknown canonical key (shouldn't happen) — reject for safety
+        return null;
+    }
+  }
+
   get inlineStyle(): string {
     const fm = this.raw.frontmatter || {};
+    const seen = new Set<string>();
+    const parts: string[] = [];
 
-    const customAccent = sanitizeCssColor(fm.accent);
-    const customForeground = sanitizeCssColor(fm.foreground);
-    const customBackground = sanitizeCssColor(fm.background);
+    // Helper: emit a CSS declaration if the value passes sanitization
+    const emit = (canonicalKey: string, rawValue: unknown) => {
+      if (seen.has(canonicalKey)) return; // first writer wins
+      const safe = Note._sanitize(rawValue, canonicalKey);
+      if (!safe) return;
 
-    const themeInk = sanitizeCssColor(fm["stnd_color_foreground"]);
-    const themePaper = sanitizeCssColor(fm["stnd_color_background"]);
-    const themeOpticalRatio = sanitizeCssNumber(fm["stnd_optical-ratio"]);
-    const themeLineWidth = sanitizeCssNumber(fm["stnd_line-width"]);
-    const themeFontHeader = sanitizeCssFontFamily(fm["stnd_font_text-header"]);
-    const themeFontText = sanitizeCssFontFamily(fm["stnd_font_text-text"]);
+      // Font families get quoted in output
+      if (Note._QUOTED_SET.has(canonicalKey)) {
+        const clean = String(safe).replace(/^["']|["']$/g, "");
+        parts.push(`--${canonicalKey}: "${clean}"`);
+      } else {
+        parts.push(`--${canonicalKey}: ${safe}`);
+      }
+      seen.add(canonicalKey);
+    };
 
-    const parts = [
-      customAccent ? `--color-accent: ${customAccent}` : null,
-      customForeground ? `--color-foreground: ${customForeground}` : null,
-      customBackground ? `--color-background: ${customBackground}` : null,
+    // 1. Raw tokens (1:1 mapping, canonical names)
+    for (const [key] of Note.TOKEN_MAP_RAW) {
+      emit(key, fm[key]);
+    }
 
-      themeInk ? `--color-foreground: ${themeInk}` : null,
-      themePaper ? `--color-background: ${themePaper}` : null,
-      themeOpticalRatio ? `--optical-ratio: ${themeOpticalRatio}` : null,
-      themeLineWidth ? `--line-width: ${themeLineWidth}` : null,
-      themeFontHeader ? `--font-header: ${themeFontHeader}` : null,
-      themeFontText ? `--font-text: ${themeFontText}` : null,
-    ].filter(Boolean);
+    // 2. Quoted tokens (font families)
+    for (const key of Note.TOKEN_MAP_QUOTED) {
+      emit(key, fm[key]);
+    }
+
+    // 3. Legacy aliases — only if the canonical key wasn't already emitted
+    for (const [oldKey, canonical] of Object.entries(Note.LEGACY_ALIASES)) {
+      emit(canonical, fm[oldKey]);
+    }
 
     return parts.join("; ");
   }

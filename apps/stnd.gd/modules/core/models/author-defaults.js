@@ -62,16 +62,34 @@ function mapCssVarsToFrontmatter(vars) {
   const mapped = {};
 
   Object.entries(vars).forEach(([key, value]) => {
+    // ── Clean canonical keys (preferred by new inlineStyle getter) ──────
     if (key === "--color-accent") mapped.accent = value;
     if (key === "--color-foreground") mapped.foreground = value;
     if (key === "--color-background") mapped.background = value;
+    if (key === "--font-header") mapped["font-header"] = value;
+    if (key === "--font-text") mapped["font-text"] = value;
+    if (key === "--optical-ratio") mapped["optical-ratio"] = value;
+    if (key === "--line-width") mapped["font-line-width"] = value;
+    if (key === "--color-light-background")
+      mapped["color-light-background"] = value;
+    if (key === "--color-light-foreground")
+      mapped["color-light-foreground"] = value;
+    if (key === "--color-light-accent") mapped["color-light-accent"] = value;
+    if (key === "--color-dark-background")
+      mapped["color-dark-background"] = value;
+    if (key === "--color-dark-foreground")
+      mapped["color-dark-foreground"] = value;
+    if (key === "--color-dark-accent") mapped["color-dark-accent"] = value;
+    if (key === "--font-header-weight") mapped["font-header-weight"] = value;
+    if (key === "--font-header-letter-spacing")
+      mapped["font-header-letter-spacing"] = value;
+    if (key === "--font-density") mapped["font-density"] = value;
 
+    // ── Legacy stnd_* keys (backward compat with existing data) ────────
     if (key === "--color-foreground") mapped["stnd_color_foreground"] = value;
     if (key === "--color-background") mapped["stnd_color_background"] = value;
-
     if (key === "--font-header") mapped["stnd_font_text_header"] = value;
     if (key === "--font-text") mapped["stnd_font_text_text"] = value;
-
     if (key === "--optical-ratio") mapped["stnd_optical_ratio"] = value;
     if (key === "--line-width") mapped["stnd_line_width"] = value;
   });

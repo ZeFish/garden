@@ -40,7 +40,7 @@
   --font-letter-spacing: normal;
   --font-header-letter-spacing: normal;
   --font-header-line-height: 1;
-  --font-weight-header: 700;
+  --font-header-weight: 700;
 
   /* Interface Tokens */
   --font-interface-feature: "dlig", "zero";
@@ -49,13 +49,13 @@
   --font-list-variation: "";
 
   /* Heading Weight Hierarchy */
-  --font-weight-h1: var(--font-weight-header);
+  --font-weight-h1: var(--font-header-weight);
   --font-weight-h2: max(
-    calc(var(--font-weight-header) * 0.85),
+    calc(var(--font-header-weight) * 0.85),
     var(--font-weight)
   );
   --font-weight-h3: max(
-    calc(var(--font-weight-header) * 0.85),
+    calc(var(--font-header-weight) * 0.85),
     var(--font-weight)
   );
   --font-weight-h4: var(--font-weight);
@@ -173,14 +173,12 @@ a:hover {
     color var(--transition);
 }
 
-
-
 a[target="_blank"]::after {
   content: "↗";
   font-size: var(--size-xs);
   color: var(--color-subtle);
   margin-inline-start: 0.2em;
-  transition:all var(--transition-fast);
+  transition: all var(--transition-fast);
 }
 a[target="_blank"]:hover::after {
   color: var(--color-link);

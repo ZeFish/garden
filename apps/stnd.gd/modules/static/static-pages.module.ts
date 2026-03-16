@@ -12,5 +12,6 @@ export default {
     { path: "/toc-test", entrypoint: "routes/[...slug].astro" },
     { path: "/readme", entrypoint: "routes/[...slug].astro" },
     { path: "/architecture", entrypoint: "routes/[...slug].astro" },
+    { path: "/obsidian", entrypoint: "routes/[...slug].astro" },
   ],
 };

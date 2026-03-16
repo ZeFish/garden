@@ -15,12 +15,7 @@
 
   const getIdentity = getContext("identity");
 
-  let {
-    src = null,
-    size = 128,
-    border = false,
-    shadow = false,
-  } = $props();
+  let { src = null, size = 128, border = false, shadow = false } = $props();
 
   const id = $derived(getIdentity());
 
@@ -44,7 +39,11 @@
   {#if src}
     <img {src} alt={id.username} loading="lazy" />
   {:else}
-    <GenerativeArt seed={id.seed("avatar")} variant={id.signatureStyle} resolution={200}>
+    <GenerativeArt
+      seed={id.seed("avatar")}
+      variant={id.signatureStyle}
+      resolution={200}
+    >
       <span class="initials">{initial}</span>
     </GenerativeArt>
   {/if}
@@ -77,7 +76,7 @@
 
   .initials {
     font-size: calc(var(--size) * 0.35);
-    font-weight: var(--font-weight-header);
+    font-weight: var(--font-header-weight);
     color: var(--color-background);
     text-shadow: var(--shadow-inset);
     font-family: var(--font-interface);

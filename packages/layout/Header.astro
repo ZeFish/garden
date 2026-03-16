@@ -346,13 +346,12 @@ const renderedItems = safeItems.map((item) => {
     justify-content: space-between;
     margin: 0;
     pointer-events: auto;
-
   }
 
   /* ── Brand ── */
   .stnd-header-brand {
     font-size: var(--size-base);
-    font-weight: var(--font-weight-header);
+    font-weight: var(--font-header-weight);
     text-decoration: none;
     color: var(--color-foreground);
     z-index: 10;
@@ -377,7 +376,6 @@ const renderedItems = safeItems.map((item) => {
     font-size: var(--size-sm);
     text-decoration: none;
     color: var(--color-muted);
-
   }
   .stnd-header-menu-desktop a:hover {
     color: var(--color-accent);
@@ -482,7 +480,7 @@ const renderedItems = safeItems.map((item) => {
 
     .stnd-header-menu-mobile a {
       font-size: var(--size-2xl);
-      font-weight: var(--font-weight-header);
+      font-weight: var(--font-header-weight);
       color: var(--color-foreground);
       text-decoration: none;
     }
@@ -519,13 +517,13 @@ const renderedItems = safeItems.map((item) => {
   }
 
   :global(:is(.stnd-slot-bl, .stnd-slot-bl) a) {
-      color:inherit;
+    color: inherit;
   }
   :global(:is(.stnd-slot-bl, .stnd-slot-bl) strong) {
-      color:inherit;
+    color: inherit;
   }
   :global(:is(.stnd-slot-bl, .stnd-slot-bl) em) {
-      color:inherit;
+    color: inherit;
   }
 
   /* Hidden state controlled by Header sibling */

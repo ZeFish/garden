@@ -17,7 +17,7 @@
 
   --font-text: "miller-text", "Instrument Sans";
   --font-header: "miller-text";
-  --font-weight-header: "400";
+  --font-header-weight: "400";
   --font-header-letter-spacing: "0";
   --font-display: "miller-display";
   --font-banner: "miller-banner";
@@ -66,17 +66,16 @@
   }
 
   h1 {
-  margin-block-start: var(--space-7);
-  margin-block-end: 0;
-  text-align: center;
-  letter-spacing: 0em;
+    margin-block-start: var(--space-7);
+    margin-block-end: 0;
+    text-align: center;
+    letter-spacing: 0em;
     font-family: var(--font-display);
   }
 
   h2,
   h3 {
     margin-block-start: var(--space-10);
-
   }
 
   h4,
