@@ -56,43 +56,38 @@ function extractCssVariables(css) {
   return vars;
 }
 
-/** @param {Record<string, string>} vars */
+/**
+ * Map CSS custom properties (--key: value) to frontmatter keys.
+ * Uses canonical token names only — no legacy aliases.
+ *
+ * Special cases: --color-accent → "accent", --color-foreground → "foreground",
+ * --color-background → "background" (the CSS var has a "color-" prefix that
+ * the frontmatter key drops).
+ *
+ * @param {Record<string, string>} vars
+ */
 function mapCssVarsToFrontmatter(vars) {
   /** @type {Record<string, any>} */
   const mapped = {};
 
-  Object.entries(vars).forEach(([key, value]) => {
-    // ── Clean canonical keys (preferred by new inlineStyle getter) ──────
-    if (key === "--color-accent") mapped.accent = value;
-    if (key === "--color-foreground") mapped.foreground = value;
-    if (key === "--color-background") mapped.background = value;
-    if (key === "--font-header") mapped["font-header"] = value;
-    if (key === "--font-text") mapped["font-text"] = value;
-    if (key === "--optical-ratio") mapped["optical-ratio"] = value;
-    if (key === "--line-width") mapped["font-line-width"] = value;
-    if (key === "--color-light-background")
-      mapped["color-light-background"] = value;
-    if (key === "--color-light-foreground")
-      mapped["color-light-foreground"] = value;
-    if (key === "--color-light-accent") mapped["color-light-accent"] = value;
-    if (key === "--color-dark-background")
-      mapped["color-dark-background"] = value;
-    if (key === "--color-dark-foreground")
-      mapped["color-dark-foreground"] = value;
-    if (key === "--color-dark-accent") mapped["color-dark-accent"] = value;
-    if (key === "--font-header-weight") mapped["font-header-weight"] = value;
-    if (key === "--font-header-letter-spacing")
-      mapped["font-header-letter-spacing"] = value;
-    if (key === "--font-density") mapped["font-density"] = value;
+  // CSS var name prefixes that get dropped for the frontmatter key
+  const PREFIX_RENAMES = {
+    "--color-accent": "accent",
+    "--color-foreground": "foreground",
+    "--color-background": "background",
+  };
 
-    // ── Legacy stnd_* keys (backward compat with existing data) ────────
-    if (key === "--color-foreground") mapped["stnd_color_foreground"] = value;
-    if (key === "--color-background") mapped["stnd_color_background"] = value;
-    if (key === "--font-header") mapped["stnd_font_text_header"] = value;
-    if (key === "--font-text") mapped["stnd_font_text_text"] = value;
-    if (key === "--optical-ratio") mapped["stnd_optical_ratio"] = value;
-    if (key === "--line-width") mapped["stnd_line_width"] = value;
-  });
+  for (const [key, value] of Object.entries(vars)) {
+    if (!key.startsWith("--") || !value) continue;
+
+    // Check for special prefix renames first
+    if (PREFIX_RENAMES[key]) {
+      mapped[PREFIX_RENAMES[key]] = value;
+    } else {
+      // Generic: --{token-name} → "{token-name}" frontmatter key
+      mapped[key.slice(2)] = value;
+    }
+  }
 
   return mapped;
 }

@@ -37,6 +37,7 @@ ul > li::before {
   left: calc(var(--space) * -1);
   width: var(--space);
   text-align: center;
+  font-size: 0.7em;
   color: var(--color-subtle);
 }
 
@@ -71,7 +72,6 @@ ol:where(.display-flex, [style*="display: flex"], [style*="display:flex"]) li {
 /* LIST UTILITIES              */
 /* =========================== */
 
-ul:not(.prose ul),
 .no-bullet,
 .no-bullet ul {
   list-style: none;
@@ -84,7 +84,7 @@ ul:not(.prose ul),
 .compact {
   --base-gap: var(--space-d2);
   li + li {
-    margin-block-start: var(--leading);
+    margin-block-start: var(--space-d2);
   }
 }
 

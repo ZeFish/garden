@@ -1,3 +1,10 @@
+/* Mermaid Module Styles
+ *
+ * Mermaid renders SVGs with inline styles using themeVariables from client.js.
+ * These CSS rules handle layout and container cleanup, and override colors
+ * with CSS custom properties so that theme transitions are instant and native.
+ */
+
 .stnd-code-block:has(.mermaid-rendered),
 .mermaid-rendered {
   text-box-trim: none !important;
@@ -12,92 +19,96 @@
   foreignObject {
     overflow: visible;
   }
-  /* Mermaid Theme Variables */
-  --mermaid-darkMode: initial;
-  --mermaid-background: initial;
-  --mermaid-fontFamily: var(--font-monospace);
-  --mermaid-fontSize: initial;
-  --mermaid-primaryColor: red !important;
-  --mermaid-primaryTextColor: red !important;
-  --mermaid-secondaryColor: initial;
-  --mermaid-primaryBorderColor: initial;
-  --mermaid-secondaryBorderColor: initial;
-  --mermaid-secondaryTextColor: initial;
-  --mermaid-tertiaryColor: initial;
-  --mermaid-tertiaryBorderColor: initial;
-  --mermaid-tertiaryTextColor: initial;
-  --mermaid-noteBkgColor: initial;
-  --mermaid-noteTextColor: initial;
-  --mermaid-noteBorderColor: initial;
-  --mermaid-lineColor: initial;
-  --mermaid-textColor: initial;
-  --mermaid-mainBkg: initial;
-  --mermaid-errorBkgColor: initial;
-  --mermaid-errorTextColor: initial;
+}
 
-  /* Flowchart Variables */
-  --mermaid-nodeBorder: initial;
-  --mermaid-clusterBkg: initial;
-  --mermaid-clusterBorder: initial;
-  --mermaid-defaultLinkColor: initial;
-  --mermaid-titleColor: initial;
-  --mermaid-edgeLabelBackground: initial;
-  --mermaid-nodeTextColor: initial;
+/* ── Instant CSS Variable Overrides ─────────────────────────────────────── */
+/* Node fills and borders */
+.mermaid-rendered svg .node rect,
+.mermaid-rendered svg .node circle,
+.mermaid-rendered svg .node ellipse,
+.mermaid-rendered svg .node polygon,
+.mermaid-rendered svg .node path {
+  fill: var(--color-surface) !important;
+  stroke: var(--color-border) !important;
+}
 
-  /* Sequence Diagram Variables */
-  --mermaid-actorBkg: initial;
-  --mermaid-actorBorder: initial;
-  --mermaid-actorTextColor: initial;
-  --mermaid-actorLineColor: initial;
-  --mermaid-signalColor: initial;
-  --mermaid-signalTextColor: initial;
-  --mermaid-labelBoxBkgColor: initial;
-  --mermaid-labelBoxBorderColor: initial;
-  --mermaid-labelTextColor: initial;
-  --mermaid-loopTextColor: initial;
-  --mermaid-activationBorderColor: initial;
-  --mermaid-activationBkgColor: initial;
-  --mermaid-sequenceNumberColor: initial;
+/* Cluster/subgraph backgrounds */
+.mermaid-rendered svg .cluster rect {
+  fill: var(--color-background) !important;
+  stroke: var(--color-border) !important;
+}
 
-  /* Pie Diagram Variables */
-  --mermaid-pie1: initial;
-  --mermaid-pie2: initial;
-  --mermaid-pie3: initial;
-  --mermaid-pie4: initial;
-  --mermaid-pie5: initial;
-  --mermaid-pie6: initial;
-  --mermaid-pie7: initial;
-  --mermaid-pie8: initial;
-  --mermaid-pie9: initial;
-  --mermaid-pie10: initial;
-  --mermaid-pie11: initial;
-  --mermaid-pie12: initial;
-  --mermaid-pieTitleTextSize: initial;
-  --mermaid-pieTitleTextColor: initial;
-  --mermaid-pieSectionTextSize: initial;
-  --mermaid-pieSectionTextColor: initial;
-  --mermaid-pieLegendTextSize: initial;
-  --mermaid-pieLegendTextColor: initial;
-  --mermaid-pieStrokeColor: initial;
-  --mermaid-pieStrokeWidth: initial;
-  --mermaid-pieOuterStrokeWidth: initial;
-  --mermaid-pieOuterStrokeColor: initial;
-  --mermaid-pieOpacity: initial;
+/* Edges and lines */
+.mermaid-rendered svg .edgePath .path,
+.mermaid-rendered svg .flowchart-link {
+  stroke: var(--color-border) !important;
+}
 
-  /* State Colors */
-  --mermaid-labelColor: initial;
-  --mermaid-altBackground: initial;
+/* Arrowheads/markers */
+.mermaid-rendered svg marker path {
+  fill: var(--color-border) !important;
+  stroke: var(--color-border) !important;
+}
 
-  /* Class Colors */
-  --mermaid-classText: initial;
+/* Text / labels */
+.mermaid-rendered svg .label text,
+.mermaid-rendered svg .nodeLabel,
+.mermaid-rendered svg .edgeLabel,
+.mermaid-rendered svg .cluster-label text,
+.mermaid-rendered svg .edgeLabel p,
+.mermaid-rendered svg .edgeLabel span,
+.mermaid-rendered svg .nodeLabel p,
+.mermaid-rendered svg .nodeLabel span {
+  fill: var(--color-foreground) !important;
+  color: var(--color-foreground) !important;
+}
 
-  /* User Journey Colors */
-  --mermaid-fillType0: initial;
-  --mermaid-fillType1: initial;
-  --mermaid-fillType2: initial;
-  --mermaid-fillType3: initial;
-  --mermaid-fillType4: initial;
-  --mermaid-fillType5: initial;
-  --mermaid-fillType6: initial;
-  --mermaid-fillType7: initial;
+.mermaid-rendered svg .edgeLabel,
+.mermaid-rendered svg .edgeLabel div,
+.mermaid-rendered svg .edgeLabel span,
+.mermaid-rendered svg .edgeLabel p,
+.mermaid-rendered svg .edgeTerminals {
+  background-color: var(--color-background) !important;
+}
+
+.mermaid-rendered svg .edgeLabel rect {
+  fill: var(--color-background) !important;
+}
+
+/* Sequence diagrams */
+.mermaid-rendered svg .actor {
+  fill: var(--color-surface) !important;
+  stroke: var(--color-border) !important;
+}
+.mermaid-rendered svg text.actor > tspan {
+  fill: var(--color-foreground) !important;
+}
+.mermaid-rendered svg .actor-line {
+  stroke: var(--color-border) !important;
+}
+.mermaid-rendered svg .messageLine0,
+.mermaid-rendered svg .messageLine1 {
+  stroke: var(--color-border) !important;
+}
+.mermaid-rendered svg #arrowhead path,
+.mermaid-rendered svg #crosshead path,
+.mermaid-rendered svg #filled-head path {
+  fill: var(--color-border) !important;
+  stroke: none !important;
+}
+.mermaid-rendered svg .messageText {
+  fill: var(--color-foreground) !important;
+  stroke: none !important;
+}
+.mermaid-rendered svg .note {
+  fill: var(--color-surface) !important;
+  stroke: var(--color-border) !important;
+}
+.mermaid-rendered svg .noteText > tspan {
+  fill: var(--color-foreground) !important;
+}
+
+/* Default SVG text fallback */
+.mermaid-rendered svg text {
+  fill: var(--color-foreground) !important;
 }

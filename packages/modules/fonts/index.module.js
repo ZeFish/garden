@@ -16,6 +16,7 @@ export default {
   // (e.g. font folios) and should be loaded via `dependencies` here.
   dependencies: [
     // Fonts
+    "@stnd/fonts/andika",
     "@stnd/fonts/atkinson-hyperlegible-mono",
     "@stnd/fonts/atkinson-hyperlegible-next",
     "@stnd/fonts/avant-garde-pro",
@@ -47,8 +48,10 @@ export default {
     "@stnd/fonts/instrument-sans",
     "@stnd/fonts/instrument-serif",
     "@stnd/fonts/inter",
+    "@stnd/fonts/jimmy",
     "@stnd/fonts/joly",
     "@stnd/fonts/kalice",
+    "@stnd/fonts/lexend",
     "@stnd/fonts/literata",
     "@stnd/fonts/maine",
     "@stnd/fonts/maple",
@@ -59,10 +62,11 @@ export default {
     "@stnd/fonts/national-park",
     "@stnd/fonts/newsreader",
     "@stnd/fonts/oktah",
+    "@stnd/fonts/opendyslexic",
+    "@stnd/fonts/quicksand",
     "@stnd/fonts/sohne",
     "@stnd/fonts/source-serif-4",
     "@stnd/fonts/souvenir-mono",
-    "@stnd/fonts/jimmy",
     "@stnd/fonts/tiempos-headline",
     "@stnd/fonts/univers-next",
     "@stnd/fonts/wonder",

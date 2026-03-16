@@ -18,35 +18,25 @@
  */
 
 import { globalSymbols } from "./config.js";
+import { transformSafeText } from "./utils.js";
 
 export const detect = () => true;
 
 export const transform = (html) => {
-  // Split HTML into tags and text
-  const parts = html.split(/(<[^>]+>)/g);
+  return transformSafeText(html, (text) => {
+    // Arrows (handle both plain and HTML entities)
+    text = text.replace(/-&gt;/g, globalSymbols.rightArrow); // HTML entity version
+    text = text.replace(/->/g, globalSymbols.rightArrow); // Plain version
+    text = text.replace(/&lt;-/g, globalSymbols.leftArrow); // HTML entity version
+    text = text.replace(/<-/g, globalSymbols.leftArrow); // Plain version
 
-  return parts
-    .map((part) => {
-      // Skip HTML tags
-      if (part.startsWith("<") && part.endsWith(">")) {
-        return part;
-      }
+    // Legal symbols (case-insensitive)
+    text = text.replace(/\(c\)/gi, globalSymbols.copyright);
+    text = text.replace(/\(r\)/gi, globalSymbols.registered);
+    text = text.replace(/\(tm\)/gi, globalSymbols.trademark);
 
-      let text = part;
-      // Arrows (handle both plain and HTML entities)
-      text = text.replace(/-&gt;/g, globalSymbols.rightArrow); // HTML entity version
-      text = text.replace(/->/g, globalSymbols.rightArrow); // Plain version
-      text = text.replace(/&lt;-/g, globalSymbols.leftArrow); // HTML entity version
-      text = text.replace(/<-/g, globalSymbols.leftArrow); // Plain version
-
-      // Legal symbols (case-insensitive)
-      text = text.replace(/\(c\)/gi, globalSymbols.copyright);
-      text = text.replace(/\(r\)/gi, globalSymbols.registered);
-      text = text.replace(/\(tm\)/gi, globalSymbols.trademark);
-
-      return text;
-    })
-    .join("");
+    return text;
+  });
 };
 
 export const metadata = {

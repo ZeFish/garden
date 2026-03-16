@@ -20,35 +20,23 @@
  */
 
 import { fractionMap } from "./config.js";
+import { transformSafeText } from "./utils.js";
 
 export const detect = () => true;
 
 export const transform = (html) => {
-  // Split HTML into tags and text
-  const parts = html.split(/(<[^>]+>)/g);
-
-  return parts
-    .map((part) => {
-      // Skip HTML tags
-      if (part.startsWith("<") && part.endsWith(">")) {
-        return part;
-      }
-
-      let text = part;
-      // Replace each fraction from our map
-      // Use word boundaries to avoid matching dates or paths
-      Object.entries(fractionMap).forEach(([ascii, unicode]) => {
-        // Match fraction only when surrounded by word boundaries or punctuation
-        const regex = new RegExp(
-          `(?<=^|\\s)${ascii.replace("/", "\\/")}(?=\\s|$|[,.;:!?])`,
-          "g",
-        );
-        text = text.replace(regex, unicode);
-      });
-
-      return text;
-    })
-    .join("");
+  return transformSafeText(html, (text) => {
+    // Replace each fraction from our map
+    // Use word boundaries to avoid matching dates or paths
+    Object.entries(fractionMap).forEach(([ascii, unicode]) => {
+      const regex = new RegExp(
+        `(?<=^|\\s)${ascii.replace("/", "\\/")}(?=\\s|$|[,.;:!?])`,
+        "g",
+      );
+      text = text.replace(regex, unicode);
+    });
+    return text;
+  });
 };
 
 export const metadata = {

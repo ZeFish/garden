@@ -111,6 +111,10 @@ export async function PUT({ params, request, locals }: any) {
       applyThemeDefaults: false,
     });
 
+    let nanoId: string;
+    let statusCode: number;
+    let responseSlug: string;
+
     if (existing && existing.raw.owner_id === user.id) {
       // UPDATE via model — Note.update now skips view increment and theme defaults
       const updated = await Note.update(root, existing.raw.nano_id, {
@@ -122,16 +126,10 @@ export async function PUT({ params, request, locals }: any) {
         return json({ error: "Failed to update note" }, 500);
       }
 
+      nanoId = updated.raw.nano_id;
+      responseSlug = slug;
+      statusCode = 200;
       log.info(`Note updated via API: ${slug} by ${user.username}`);
-      return json(
-        {
-          success: true,
-          url: `/@${user.username}/${slug}`,
-          slug,
-          nano_id: updated.raw.nano_id,
-        },
-        200,
-      );
     } else {
       // CREATE — Note.create now accepts slug so the URL parameter is used exactly
       const note = await Note.create(root, {
@@ -141,21 +139,117 @@ export async function PUT({ params, request, locals }: any) {
         visibility: "public",
       });
 
-      log.info(`Note created via API: ${note.raw.slug} by ${user.username}`);
-      return json(
-        {
-          success: true,
-          url: `/@${user.username}/${note.raw.slug}`,
-          slug: note.raw.slug,
-          nano_id: note.raw.nano_id,
-        },
-        201,
-      );
+      nanoId = note.raw.nano_id;
+      responseSlug = note.raw.slug;
+      statusCode = 201;
+      log.info(`Note created via API: ${responseSlug} by ${user.username}`);
     }
+
+    // 6. Backfill attachment records for CDN URLs in content.
+    //    Attachments uploaded before the note existed have R2 objects but no DB row.
+    //    Scan the content for /cdn/{userId}/obsidian/{slug}/... URLs and insert
+    //    any missing rows so Note.destroy() can clean them up later.
+    try {
+      await backfillAttachments(root.db, content, user.id, responseSlug, nanoId);
+    } catch (err) {
+      // Non-fatal — don't fail the publish over a bookkeeping error
+      log.warn("Attachment backfill failed:", err);
+    }
+
+    return json(
+      {
+        success: true,
+        url: `/@${user.username}/${responseSlug}`,
+        slug: responseSlug,
+        nano_id: nanoId,
+      },
+      statusCode,
+    );
   } catch (error: any) {
     log.error("Publish API error:", error);
     return json({ error: error.message || "Internal server error" }, 500);
   }
+}
+
+/**
+ * Backfill attachment DB rows for CDN URLs found in the note content.
+ *
+ * When the Obsidian plugin uploads images before the note exists, the upload
+ * endpoint can't link them to a nano_id. After publish creates/updates the
+ * note, we scan the content for those CDN URLs and insert any missing rows
+ * so that Note.destroy() can clean up R2 objects later.
+ */
+async function backfillAttachments(
+  db: any,
+  content: string,
+  userId: string,
+  slug: string,
+  nanoId: string,
+) {
+  // Match CDN URLs for this user + slug: /cdn/{userId}/obsidian/{slug}/{uuid}.{ext}
+  const cdnPattern = new RegExp(
+    `/cdn/(${escapeRegExp(userId)}/obsidian/${escapeRegExp(slug)}/[^)\\s"']+)`,
+    "g",
+  );
+
+  const r2Keys = new Set<string>();
+  let match: RegExpExecArray | null;
+  while ((match = cdnPattern.exec(content)) !== null) {
+    r2Keys.add(match[1]);
+  }
+
+  if (r2Keys.size === 0) return;
+
+  // Check which keys already have attachment rows (id = r2Key)
+  const placeholders = [...r2Keys].map(() => "?").join(",");
+  const { results: existing } = await db
+    .prepare(`SELECT id FROM attachments WHERE id IN (${placeholders})`)
+    .bind(...r2Keys)
+    .all();
+
+  const existingIds = new Set((existing || []).map((r: any) => r.id));
+
+  // Insert missing rows
+  for (const r2Key of r2Keys) {
+    if (existingIds.has(r2Key)) continue;
+
+    const filename = r2Key.split("/").pop() || r2Key;
+    const ext = filename.split(".").pop()?.toLowerCase() || "";
+    const contentType = extToMime(ext);
+
+    await db
+      .prepare(
+        "INSERT INTO attachments (id, nano_id, filename, content_type, url, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+      )
+      .bind(
+        r2Key,
+        nanoId,
+        filename,
+        contentType,
+        `/cdn/${r2Key}`,
+        new Date().toISOString(),
+      )
+      .run();
+  }
+
+  log.info(`Backfilled ${r2Keys.size - existingIds.size} attachment(s) for ${slug}`);
+}
+
+function escapeRegExp(s: string): string {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function extToMime(ext: string): string {
+  const map: Record<string, string> = {
+    jpg: "image/jpeg",
+    jpeg: "image/jpeg",
+    png: "image/png",
+    gif: "image/gif",
+    webp: "image/webp",
+    svg: "image/svg+xml",
+    avif: "image/avif",
+  };
+  return map[ext] || "application/octet-stream";
 }
 
 /**

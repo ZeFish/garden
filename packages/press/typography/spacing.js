@@ -17,6 +17,7 @@
  */
 
 import { getRulesForLocale } from "./config.js";
+import { transformSafeText } from "./utils.js";
 
 export const detect = () => true;
 
@@ -24,30 +25,18 @@ export const transform = (html, context = {}) => {
   const { locale = "en" } = context;
   const rules = getRulesForLocale(locale);
 
-  // Split HTML into tags and text
-  const parts = html.split(/(<[^>]+>)/g);
+  return transformSafeText(html, (text) => {
+    // French-specific spacing
+    if (locale === "fr") {
+      // Add thin space before high punctuation (:;!?)
+      text = text.replace(/\s*([:;!?])/g, `${rules.thinSpace}$1`);
 
-  return parts
-    .map((part) => {
-      // Skip HTML tags
-      if (part.startsWith("<") && part.endsWith(">")) {
-        return part;
-      }
-
-      let text = part;
-      // French-specific spacing
-      if (locale === "fr") {
-        // Add thin space before high punctuation (:;!?)
-        text = text.replace(/\s*([:;!?])/g, `${rules.thinSpace}$1`);
-
-        // Add thin space inside guillemets
-        text = text.replace(/«\s*/g, `«${rules.thinSpace}`);
-        text = text.replace(/\s*»/g, `${rules.thinSpace}»`);
-      }
-
-      return text;
-    })
-    .join("");
+      // Add thin space inside guillemets
+      text = text.replace(/«\s*/g, `«${rules.thinSpace}`);
+      text = text.replace(/\s*»/g, `${rules.thinSpace}»`);
+    }
+    return text;
+  });
 };
 
 export const metadata = {

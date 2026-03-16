@@ -74,10 +74,15 @@ export function extractTitleFromContent(content) {
 
     if (inFrontmatter) {
       if (line.startsWith("title:")) {
-        return line
+        const titleValue = line
           .substring(6)
           .replace(/^['"]|['"]$/g, "")
           .trim();
+        if (titleValue) {
+          return titleValue;
+        }
+        // an empty title in frontmatter is a signal to not generate a title from content
+        return null;
       }
     } else {
       contentLines.push(line);
@@ -205,7 +210,7 @@ export function applyFrontmatterEnrichment({
   }
 
   if (!enriched.title) {
-    enriched.title = extractTitleFromContent(content) || "Untitled";
+    enriched.title = extractTitleFromContent(content);
   }
 
   if (!enriched.lang) {

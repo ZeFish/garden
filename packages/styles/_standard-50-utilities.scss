@@ -531,10 +531,12 @@
 
 .ellipsis,
 .ellipsis li {
+  overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  max-width: 100%;
-  overflow: hidden;
+  display: block;
+  text-box-trim: inherit;
+  text-box-edge: inherit;
 }
 
 /* ============================================================ */

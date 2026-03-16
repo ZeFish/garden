@@ -184,6 +184,17 @@ a[target="_blank"]:hover::after {
   color: var(--color-link);
 }
 
+[data-env="dev"] span.broken-link {
+  color: var(--color-error);
+  transition: all var(--transition-fast);
+  &::after {
+    content: "⊗";
+    font-size: var(--size-xs);
+    color: var(--color-error);
+    margin-inline-start: 0.2em;
+  }
+}
+
 /* =========================== */
 /* INTERFACE & CODE            */
 /* =========================== */

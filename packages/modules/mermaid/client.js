@@ -3,6 +3,8 @@
  *
  * Standalone module that detects and renders Mermaid diagrams.
  * Decoupled from the markdown renderer.
+ *
+ * Theme-aware: Uses native CSS variables via styles.css for instant color transitions.
  */
 
 const MERMAID_CDN =
@@ -11,51 +13,19 @@ const MERMAID_CDN =
 let mermaidLib = null;
 
 async function loadMermaid() {
-  if (window.mermaid) return window.mermaid;
+  if (mermaidLib) return mermaidLib;
+  if (window.mermaid) {
+    mermaidLib = window.mermaid;
+    return mermaidLib;
+  }
   try {
     const mod = await import(/* @vite-ignore */ MERMAID_CDN);
-    window.mermaid = mod.default;
-    return mod.default;
+    mermaidLib = mod.default;
+    window.mermaid = mermaidLib;
+    return mermaidLib;
   } catch (err) {
     console.error("[Mermaid] Failed to load from CDN:", err);
     throw err;
-  }
-}
-
-function resolveColor(name, fallback) {
-  if (typeof window === "undefined") return fallback;
-
-  // 1. Resolve the CSS variable to a concrete color string (e.g. oklch)
-  const el = document.createElement("div");
-  el.style.color = `var(${name}, ${fallback})`;
-  el.style.display = "none";
-  document.documentElement.appendChild(el);
-  const computedColor = getComputedStyle(el).color;
-  document.documentElement.removeChild(el);
-
-  // 2. Force conversion to RGBA using a Canvas, since Mermaid only supports hex/rgb/rgba/hsl
-  try {
-    const canvas = document.createElement("canvas");
-    canvas.width = 1;
-    canvas.height = 1;
-    const ctx = canvas.getContext("2d", { willReadFrequently: true });
-    if (!ctx) return computedColor;
-
-    ctx.globalCompositeOperation = "copy"; // Overwrite instead of blending
-    ctx.fillStyle = computedColor;
-    ctx.fillRect(0, 0, 1, 1);
-    const data = ctx.getImageData(0, 0, 1, 1).data;
-
-    // data is [R, G, B, A] where A is 0-255
-    const r = data[0];
-    const g = data[1];
-    const b = data[2];
-    const a = +(data[3] / 255).toFixed(3);
-
-    return `rgba(${r}, ${g}, ${b}, ${a})`;
-  } catch (err) {
-    // Fallback if canvas fails for some reason
-    return computedColor;
   }
 }
 
@@ -64,13 +34,52 @@ function resolveFont(name, fallback) {
   const raw = getComputedStyle(document.documentElement)
     .getPropertyValue(name)
     .trim();
-  return raw ? raw : fallback;
+  return raw || fallback;
 }
 
-let initialized = false;
+/**
+ * Clean up characters corrupted by typography post-processing or editors.
+ */
+function cleanMermaidCode(raw) {
+  return raw
+    .trim()
+    .replace(/[\u201C\u201D]/g, '"')
+    .replace(/[\u2018\u2019]/g, "'")
+    .replace(/\u2192/g, "->")
+    .replace(/\u2190/g, "<-")
+    .replace(/\u2014>/g, "-->")
+    .replace(/\u2014/g, "--")
+    .replace(/\u2013/g, "-")
+    .replace(/\u2026/g, "...")
+    .replace(/-&gt;/g, "->")
+    .replace(/&lt;-/g, "<-")
+    .replace(/&amp;/g, "&")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'");
+}
 
+/**
+ * Render a single diagram into a container.
+ * Returns the container element (or null on failure).
+ */
+async function renderOne(lib, code, index) {
+  try {
+    const { svg } = await lib.render(`mmd-${Date.now()}-${index}`, code);
+    const container = document.createElement("div");
+    container.className = "mermaid-rendered";
+    container.dataset.mermaidSource = code;
+    container.innerHTML = svg;
+    return container;
+  } catch (err) {
+    console.error("[Mermaid] Render error:", err);
+    return null;
+  }
+}
+
+/**
+ * First-pass render: find unprocessed code blocks and render them.
+ */
 async function renderMermaid() {
-  // Support .mermaid class and language-mermaid in code blocks
   const blocks = document.querySelectorAll(
     ".mermaid:not([data-mermaid-processed]), pre code.language-mermaid:not([data-mermaid-processed])",
   );
@@ -83,54 +92,34 @@ async function renderMermaid() {
     return;
   }
 
-  if (!initialized) {
-    lib.initialize({
-      startOnLoad: false,
-      theme: "base",
-      securityLevel: "loose",
-      fontFamily: resolveFont("--font-monospace", "sans-serif"),
-      themeVariables: {
-        primaryColor: resolveColor("--color-accent", "#3b82f6"),
-        primaryTextColor: resolveColor("--color-foreground", "#000"),
-        primaryBorderColor: resolveColor("--color-border", "#ccc"),
-        lineColor: resolveColor("--color-border", "#ccc"),
-        background: resolveColor("--color-background", "#fff"),
-        mainBkg: resolveColor("--color-background"),
-        textColor: resolveColor("--color-foreground", "#000"),
-      },
-    });
-    initialized = true;
-  }
+  lib.initialize({
+    startOnLoad: false,
+    theme: "base",
+    securityLevel: "loose",
+    fontFamily: resolveFont("--font-monospace", "sans-serif"),
+  });
 
   for (let i = 0; i < blocks.length; i++) {
     const block = blocks[i];
     block.setAttribute("data-mermaid-processed", "true");
 
-    // Clean up "smart" characters corrupted by typography rules or editors
-    let code = (block.textContent || "")
-      .trim()
-      .replace(/[“”]/g, '"')
-      .replace(/[‘’]/g, "'")
-      .replace(/—>/g, "-->")
-      .replace(/—/g, "-");
-
+    const code = cleanMermaidCode(block.textContent || "");
     if (!code) continue;
 
-    try {
-      const { svg } = await lib.render(`mmd-${Date.now()}-${i}`, code);
-      const container = document.createElement("div");
-      container.className = "mermaid-rendered";
-      container.innerHTML = svg;
-
-      // Replace the block (and its pre wrapper if it exists)
+    const container = await renderOne(lib, code, i);
+    if (container) {
       const pre = block.closest("pre");
-      const target = pre || block;
-      target.replaceWith(container);
-    } catch (err) {
-      console.error("[Mermaid] Render error:", err);
+      (pre || block).replaceWith(container);
     }
   }
 }
 
-export const init = renderMermaid;
-export const refresh = renderMermaid;
+// ── Exports ──────────────────────────────────────────────────────
+
+export function init() {
+  renderMermaid();
+}
+
+export function refresh() {
+  renderMermaid();
+}

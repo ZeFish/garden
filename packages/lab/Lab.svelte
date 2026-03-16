@@ -873,8 +873,12 @@
     sessionStorage.removeItem("stnd-sections");
     // Clear theme preferences from storage
     localStorage.removeItem("stnd-theme-global"); // theme-utils persistence
-    console.log("[Lab] localStorage after clear:", localStorage.getItem("stnd-theme-global"));
-    document.cookie = "std_prefs=; path=/; expires=Thu, 01 Jan 1970 00:00:00 UTC;";
+    console.log(
+      "[Lab] localStorage after clear:",
+      localStorage.getItem("stnd-theme-global"),
+    );
+    document.cookie =
+      "std_prefs=; path=/; expires=Thu, 01 Jan 1970 00:00:00 UTC;";
     modified = new Set();
     theme = "";
     debug = false;
@@ -1428,7 +1432,7 @@
   .lab-handler {
     position: fixed;
     z-index: 200;
-    top:80%;
+    top: 20%;
     right: 0;
     padding: var(--space); /* Bigger hit area */
     padding-right: 20px;

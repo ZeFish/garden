@@ -12,7 +12,7 @@ export default {
   id: "stnd::launcher",
   name: "Stnd :: Launcher",
   description: "Universal Command Palette Engine",
-  dependencies: ["@stnd/modules/keyboard"],
+  dependencies: ["@stnd/modules/keyboard", "@stnd/icon/module"],
 
   hooks: {
     "stnd:client": [

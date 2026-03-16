@@ -19,6 +19,7 @@
  */
 
 import { getRulesForLocale, getOrphanWordsForLocale } from "./config.js";
+import { transformSafeText } from "./utils.js";
 
 export const detect = () => true;
 
@@ -30,32 +31,13 @@ export const transform = (html, context = {}) => {
   let result = html;
 
   // For each orphan word, replace space after it with non-breaking space
-  // BUT: Only in text content, not inside HTML tags
-  //
-  // Strategy: Split on HTML tags, process text segments only, then reassemble
   orphanWordList.forEach((word) => {
-    // Split HTML into tags and text segments
-    // This regex captures everything: text between tags and the tags themselves
-    const segments = result.split(/(<[^>]+>)/g);
-
-    // Process only the text segments (odd indices after split)
-    for (let i = 0; i < segments.length; i++) {
-      // Skip HTML tag segments (they contain < and >)
-      if (segments[i].startsWith("<") && segments[i].endsWith(">")) {
-        continue;
-      }
-
-      // Apply orphan prevention to text segments only
-      // Match word boundary, the word (case-insensitive), and following space
-      // Use a replacer function to preserve the original case of the matched word
+    result = transformSafeText(result, (text) => {
       const regex = new RegExp(`\\b(${word})\\s+`, "gi");
-      segments[i] = segments[i].replace(regex, (match, capturedWord) => {
-        // capturedWord preserves the original case (e.g., "A" vs "a")
+      return text.replace(regex, (match, capturedWord) => {
         return capturedWord + rules.nonBreakingSpace;
       });
-    }
-
-    result = segments.join("");
+    });
   });
 
   return result;

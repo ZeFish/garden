@@ -56,12 +56,15 @@ Your note content starts here.
 | `accent` | CSS color | — | Accent color for this note |
 | `foreground` | CSS color | — | Text/ink color |
 | `background` | CSS color | — | Background/paper color |
-| `stnd_color_foreground` | CSS color | — | Maps to `--color-foreground` |
-| `stnd_color_background` | CSS color | — | Maps to `--color-background` |
-| `stnd_font_text_header` | font-family string | — | Header font stack |
-| `stnd_font_text_text` | font-family string | — | Body text font stack |
-| `stnd_optical_ratio` | number | — | Optical scaling ratio |
-| `stnd_line_width` | number | — | Reading line width |
+| `font-header` | font-family string | — | Header font stack |
+| `font-text` | font-family string | — | Body text font stack |
+| `optical-ratio` | number | — | Modular type scale ratio |
+| `font-density` | number | — | Line height multiplier |
+| `line-width` | CSS length | — | Reading line width |
+| `color-light-background` | CSS color | — | Light mode background |
+| `color-light-foreground` | CSS color | — | Light mode text color |
+| `color-dark-background` | CSS color | — | Dark mode background |
+| `color-dark-foreground` | CSS color | — | Dark mode text color |
 | `garden-layout` | boolean | `true` | `false` hides header/footer (paid users only) |
 | `scripts` | array of URLs | `[]` | Scripts injected in `<head>` |
 | `styles` | array of URLs | `[]` | Stylesheets injected in `<head>` |
@@ -98,21 +101,21 @@ Any valid CSS font stack works as a value:
 
 ```yaml
 ---
-stnd_font_text_header: "Georgia, serif"
-stnd_font_text_text: "Georgia, serif"
+font-header: "Georgia, serif"
+font-text: "Georgia, serif"
 ---
 ```
 
 ### Google Fonts
 
-Load Google Fonts via the `styles` or `scripts` frontmatter key, then reference the font name in `stnd_font_text_*`:
+Load Google Fonts via the `styles` or `scripts` frontmatter key, then reference the font name:
 
 ```yaml
 ---
 styles:
   - "https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;1,400&display=swap"
-stnd_font_text_text: "Lora, serif"
-stnd_font_text_header: "Lora, serif"
+font-text: "Lora, serif"
+font-header: "Lora, serif"
 ---
 ```
 
@@ -155,15 +158,6 @@ Override any color per note with CSS color values (hex, oklch, rgb, named colors
 accent: "#e85d04"
 foreground: "#1a1a1a"
 background: "#fffdf7"
----
-```
-
-Or use the explicit design system keys:
-
-```yaml
----
-stnd_color_foreground: "oklch(15% 0.02 250)"
-stnd_color_background: "oklch(97% 0.01 80)"
 ---
 ```
 
@@ -475,10 +469,10 @@ Create a note with the slug `profile.standard`. Its content controls:
 ````markdown
 ---
 visibility: public
-stnd_color_foreground: "#1a1a1a"
-stnd_color_background: "#fffdf7"
-stnd_font_text_header: "Georgia, serif"
-stnd_font_text_text: "Georgia, serif"
+foreground: "#1a1a1a"
+background: "#fffdf7"
+font-header: "Georgia, serif"
+font-text: "Georgia, serif"
 accent: "#e85d04"
 ---
 
@@ -502,7 +496,7 @@ Welcome to my little corner of the internet.
 | Feature | How |
 |---------|-----|
 | Default colors for all notes | Frontmatter color keys |
-| Default fonts for all notes | `stnd_font_text_*` frontmatter |
+| Default fonts for all notes | `font-header` / `font-text` frontmatter |
 | Global custom CSS | First ` ```css ``` ` code block |
 | Google Fonts (global) | `@import` inside the CSS block |
 | Your public profile page at `/@username` | The rendered note content |
@@ -615,8 +609,8 @@ visibility: public           # public | unlisted | private
 accent: "#e85d04"
 foreground: "#1a1a1a"
 background: "#fffdf7"
-stnd_font_text_header: "Georgia, serif"
-stnd_font_text_text: "Georgia, serif"
+font-header: "Georgia, serif"
+font-text: "Georgia, serif"
 
 # Layout
 lang: en

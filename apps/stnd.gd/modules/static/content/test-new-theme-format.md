@@ -1,22 +1,22 @@
 ---
-title: "Theme Test - New Format"
+title: "Theme Test - Canonical Tokens"
 theme: humanist
-stnd_color_foreground: "#1a1a1a"
-stnd_color_background: "#fffef9"
-stnd_color_accent: "#d65d0e"
-stnd_font_text: "Georgia"
+foreground: "#1a1a1a"
+background: "#fffef9"
+accent: "#d65d0e"
+font-text: "Georgia"
 ---
 
-# Theme Test: New Flat Format
+# Theme Test: Canonical Token Format
 
-This note tests the new `stnd_*` flat frontmatter format.
+This note tests the canonical frontmatter token format.
 
 ## Features
 
-- **stnd_color_foreground**: Custom text color (#1a1a1a)
-- **stnd_color_background**: Custom background (#fffef9)
-- **stnd_color_accent**: Custom accent color (#d65d0e - Safety Orange)
-- **stnd_font_text**: Custom font (Georgia)
+- **foreground**: Custom text color (#1a1a1a)
+- **background**: Custom background (#fffef9)
+- **accent**: Custom accent color (#d65d0e - Safety Orange)
+- **font-text**: Custom font (Georgia)
 
 ## Typography Test
 

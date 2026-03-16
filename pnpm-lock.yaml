@@ -225,6 +225,18 @@ importers:
       '@stnd/fonts':
         specifier: workspace:*
         version: link:../../packages/fonts
+      '@stnd/icon':
+        specifier: workspace:*
+        version: link:../../packages/icon
+      '@stnd/lab':
+        specifier: workspace:*
+        version: link:../../packages/lab
+      '@stnd/launcher':
+        specifier: workspace:*
+        version: link:../../packages/launcher
+      '@stnd/layout':
+        specifier: workspace:*
+        version: link:../../packages/layout
       '@stnd/log':
         specifier: workspace:*
         version: link:../../packages/log
@@ -234,12 +246,18 @@ importers:
       '@stnd/press':
         specifier: workspace:*
         version: link:../../packages/press
+      '@stnd/store':
+        specifier: workspace:*
+        version: link:../../packages/store
       '@stnd/styles':
         specifier: workspace:*
         version: link:../../packages/styles
       '@stnd/themes':
         specifier: workspace:*
         version: link:../../packages/themes
+      '@stnd/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
       '@stnd/utils':
         specifier: workspace:*
         version: link:../../packages/utils

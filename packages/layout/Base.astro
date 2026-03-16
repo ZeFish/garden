@@ -48,6 +48,13 @@ interface Props {
 }
 
 const { root } = Astro.locals as any;
+const userTheme = root?.visitor?.raw?.preferences?.theme;
+const systemDefaultTheme = "garden";
+
+// If a specific theme was explicitly requested via props, force it.
+// Otherwise, fall back to the visitor's preference, or the system default.
+const activeTheme = Astro.props.theme || userTheme || systemDefaultTheme;
+
 const {
   title = config?.title,
   description = config?.description,
@@ -55,7 +62,7 @@ const {
   created,
   modified,
   tags,
-  theme = "garden",
+  theme = activeTheme,
   lang = root?.visitor?.raw?.preferences?.uiLanguage || "en",
   hideLayout = false,
   class: className,
@@ -69,6 +76,7 @@ const {
 <html
   lang={lang}
   data-theme={theme}
+  data-env={import.meta.env.DEV ? "dev" : "prod"}
   data-color-mode={root?.visitor?.raw?.preferences?.colorMode || "auto"}
   style={inlineStyle}
 >

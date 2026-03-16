@@ -33,6 +33,12 @@ import {
   sanitizeCssNumber,
   sanitizeCssValue,
 } from "@stnd/utils";
+import {
+  TOKEN_MAP_RAW,
+  TOKEN_MAP_QUOTED,
+  RAW_SANITIZER_MAP,
+  QUOTED_TOKEN_SET,
+} from "@stnd/utils/theme-tokens";
 
 export interface WikiLinkToken {
   slug: string;
@@ -1312,84 +1318,7 @@ export class Note extends StandardModel<NoteData, Root> {
   // Each token carries a sanitizer tag so we apply the right security
   // filter — this is user-generated content running on Cloudflare Workers.
 
-  /** Frontmatter keys that map 1:1 to --{key}, with their sanitizer type */
-  private static readonly TOKEN_MAP_RAW: Array<
-    [key: string, sanitizer: "color" | "number" | "value"]
-  > = [
-    // Tier 1 — Color seeds
-    ["accent", "color"],
-    ["foreground", "color"],
-    ["background", "color"],
-    // Tier 1 — Light mode
-    ["color-light-background", "color"],
-    ["color-light-foreground", "color"],
-    ["color-light-accent", "color"],
-    // Tier 1 — Dark mode
-    ["color-dark-background", "color"],
-    ["color-dark-foreground", "color"],
-    ["color-dark-accent", "color"],
-    // Tier 2 — Typography weights & metrics
-    ["font-header-weight", "value"],
-    ["font-header-letter-spacing", "number"],
-    ["font-header-line-height", "number"],
-    ["font-header-style", "value"],
-    ["font-header-feature", "value"],
-    ["font-header-variation", "value"],
-    ["font-weight", "value"],
-    ["font-weight-bold", "value"],
-    ["font-feature", "value"],
-    ["font-variation", "value"],
-    ["optical-ratio", "number"],
-    ["font-density", "number"],
-    // Tier 3 — Fine color control
-    ["color-header", "color"],
-    ["color-bold", "color"],
-    ["color-italic", "color"],
-    // Tier 3 — Layout
-    ["line-width", "number"],
-  ];
-
-  /** Frontmatter keys whose values are font-family names (quoted in output) */
-  private static readonly TOKEN_MAP_QUOTED: string[] = [
-    "font-header",
-    "font-text",
-    "font-interface",
-    "font-monospace",
-  ];
-
-  /**
-   * Legacy aliases: FM key → canonical CSS property name (without --).
-   * Includes old `stnd_*` underscore-prefixed keys and Obsidian-era naming.
-   * The sanitizer type is inferred from the canonical target.
-   */
-  private static readonly LEGACY_ALIASES: Record<string, string> = {
-    // Old stnd_* underscore keys (hyphen & underscore variants)
-    stnd_color_foreground: "foreground",
-    stnd_color_background: "background",
-    "stnd_font_text-header": "font-header",
-    "stnd_font_text-text": "font-text",
-    "stnd_optical-ratio": "optical-ratio",
-    "stnd_line-width": "line-width",
-    stnd_optical_ratio: "optical-ratio",
-    stnd_line_width: "line-width",
-    stnd_font_text_header: "font-header",
-    stnd_font_text_text: "font-text",
-    // Old Obsidian-era naming → @stnd canonical
-    "light-background-color": "color-light-background",
-    "light-foreground-color": "color-light-foreground",
-    "light-accent-color": "color-light-accent",
-    "dark-background-color": "color-dark-background",
-    "dark-foreground-color": "color-dark-foreground",
-    "dark-accent-color": "color-dark-accent",
-    // font-content was the old name for font-text
-    "font-content": "font-text",
-  };
-
-  /** Set of all canonical quoted (font-family) token names */
-  private static readonly _QUOTED_SET = new Set(Note.TOKEN_MAP_QUOTED);
-
-  /** Lookup canonical key → sanitizer type from TOKEN_MAP_RAW */
-  private static readonly _RAW_SANITIZER_MAP = new Map(Note.TOKEN_MAP_RAW);
+  // Token definitions imported from @stnd/utils/theme-tokens (single source of truth)
 
   /** Sanitize a value based on the token type */
   private static _sanitize(
@@ -1399,12 +1328,12 @@ export class Note extends StandardModel<NoteData, Root> {
     if (value == null || value === "") return null;
 
     // Quoted tokens (font families)
-    if (Note._QUOTED_SET.has(canonicalKey)) {
+    if (QUOTED_TOKEN_SET.has(canonicalKey)) {
       return sanitizeCssFontFamily(String(value));
     }
 
     // Raw tokens — look up sanitizer type
-    const sanitizer = Note._RAW_SANITIZER_MAP.get(canonicalKey);
+    const sanitizer = RAW_SANITIZER_MAP.get(canonicalKey);
     switch (sanitizer) {
       case "color":
         return sanitizeCssColor(String(value));
@@ -1430,7 +1359,7 @@ export class Note extends StandardModel<NoteData, Root> {
       if (!safe) return;
 
       // Font families get quoted in output
-      if (Note._QUOTED_SET.has(canonicalKey)) {
+      if (QUOTED_TOKEN_SET.has(canonicalKey)) {
         const clean = String(safe).replace(/^["']|["']$/g, "");
         parts.push(`--${canonicalKey}: "${clean}"`);
       } else {
@@ -1440,18 +1369,13 @@ export class Note extends StandardModel<NoteData, Root> {
     };
 
     // 1. Raw tokens (1:1 mapping, canonical names)
-    for (const [key] of Note.TOKEN_MAP_RAW) {
+    for (const [key] of TOKEN_MAP_RAW) {
       emit(key, fm[key]);
     }
 
     // 2. Quoted tokens (font families)
-    for (const key of Note.TOKEN_MAP_QUOTED) {
+    for (const key of TOKEN_MAP_QUOTED) {
       emit(key, fm[key]);
-    }
-
-    // 3. Legacy aliases — only if the canonical key wasn't already emitted
-    for (const [oldKey, canonical] of Object.entries(Note.LEGACY_ALIASES)) {
-      emit(canonical, fm[oldKey]);
     }
 
     return parts.join("; ");

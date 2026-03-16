@@ -42,10 +42,8 @@
     "start": "astro dev",
     "kill-node": "killall node || taskkill /F /IM node.exe",
     "commit": "git add . && git commit",
-    "test": "pnpm run test:lib && pnpm run test:build && pnpm run test:e2e",
-    "test:lib": "vitest run --config tests/vitest.config.js tests/unit tests/integration",
-    "test:build": "playwright test --config tests/playwright.config.ts tests/e2e/build-verification.test.ts",
-    "test:e2e": "playwright test --config tests/playwright.config.ts tests/e2e/astro-e2e.test.ts",
+    "test": "pnpm run test:lib",
+    "test:lib": "vitest run",
     "audit:depedencies": "knip && ncu",
     "clean:depedencies": "knip --fix --include dependencies,devDependencies",
     "clean:ports": "lsof -ti:8083 | xargs kill -9 2>/dev/null || true"

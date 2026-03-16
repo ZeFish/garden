@@ -81,24 +81,6 @@ export default function standard(options = {}) {
       }) => {
         log.debug("Phase: [config:setup] starting...");
 
-        // Register Standard Debug Toggle in Astro Dev Bar
-        addDevToolbarApp({
-          id: "stnd-debug",
-          name: "Standard Debug",
-          icon: "puzzle",
-          entrypoint: fileURLToPath(
-            new URL("./src/dev-toolbar/debug-toggle.js", import.meta.url),
-          ),
-        });
-        addDevToolbarApp({
-          id: "stnd-lab",
-          name: "Standard Lab",
-          icon: "robot",
-          entrypoint: fileURLToPath(
-            new URL("./src/dev-toolbar/lab-toggle.js", import.meta.url),
-          ),
-        });
-
         // 1. Prepare Base Configuration
         const safeConfig = {};
         const unsafeKeys = [
@@ -159,10 +141,33 @@ export default function standard(options = {}) {
           moduleExclude: userModuleExclude,
           ...restOptions
         } = options || {};
+
+        // Create excludeSet early to conditionally register toolbar apps
+        const excludeSet = new Set(userModuleExclude || []);
+
+        // Register Standard Debug Toggle in Astro Dev Bar
+        addDevToolbarApp({
+          id: "stnd-debug",
+          name: "Standard Debug",
+          icon: "puzzle",
+          entrypoint: fileURLToPath(
+            new URL("./src/dev-toolbar/debug-toggle.js", import.meta.url),
+          ),
+        });
+        // Only register Lab toggle if lab module is loaded
+        if (!excludeSet.has("@stnd/modules/lab")) {
+          addDevToolbarApp({
+            id: "stnd-lab",
+            name: "Standard Lab",
+            icon: "robot",
+            entrypoint: fileURLToPath(
+              new URL("./src/dev-toolbar/lab-toggle.js", import.meta.url),
+            ),
+          });
+        }
         const finalConfig = deepMerge({}, baseOptions, safeConfig, restOptions);
 
         // Build the final module list: gold standard + user additions - exclusions
-        const excludeSet = new Set(userModuleExclude || []);
         const goldModules = GOLD_STANDARD_MODULES.filter(
           (m) => !excludeSet.has(m),
         );

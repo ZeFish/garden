@@ -34,7 +34,12 @@
   // --- PROPS (all optional — the Launcher is fully self-booting) ---
   // Apps wire services via provide/inject (the Standard OS runtime store).
   // Props exist only for backward compat or one-off overrides.
-  let { WelcomeView = null, load = null } = $props();
+  let { WelcomeView = null, load = null, hideLogin = false } = $props();
+
+  // Check global window variable as fallback (set via window.__HIDE_LAUNCHER_LOGIN__)
+  let shouldHideLogin = $derived(
+    hideLogin || (typeof window !== "undefined" && window.__HIDE_LAUNCHER_LOGIN__),
+  );
 
   // --- STATE (Synced with Engine) ---
   let pState = $state({
@@ -642,7 +647,7 @@
                 {currentUser.name || currentUser.username || currentUser.email}
               </span>
             </div>
-          {:else}
+          {:else if !shouldHideLogin}
             <button
               class="no-decoration smaller ghost text-subtle"
               onclick={() => launcherView("::login")}

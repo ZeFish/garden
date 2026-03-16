@@ -18,6 +18,7 @@
  */
 
 import { getRulesForLocale } from "./config.js";
+import { transformSafeText } from "./utils.js";
 
 export const detect = () => true;
 
@@ -25,30 +26,17 @@ export const transform = (html, context = {}) => {
   const { locale = "en" } = context;
   const rules = getRulesForLocale(locale);
 
-  // Split HTML into tags and text
-  // We only want to transform punctuation in text, not in HTML attributes
-  const parts = html.split(/(<[^>]+>)/g);
-
-  return parts
-    .map((part) => {
-      // Skip HTML tags
-      if (part.startsWith("<") && part.endsWith(">")) {
-        return part;
-      }
-
-      let text = part;
-      // --- to em dash
-      text = text.replace(/---/g, rules.emDash);
-      // -- to em dash (Standard Garden preference)
-      text = text.replace(/--/g, rules.emDash);
-      // ... to ellipsis
-      text = text.replace(/\.\.\./g, rules.ellipsis);
-      // Spaced dash to en dash
-      text = text.replace(/\s+-\s+/g, ` ${rules.enDash} `);
-
-      return text;
-    })
-    .join("");
+  return transformSafeText(html, (text) => {
+    // --- to em dash
+    text = text.replace(/---/g, rules.emDash);
+    // -- to em dash (Standard Garden preference)
+    text = text.replace(/--/g, rules.emDash);
+    // ... to ellipsis
+    text = text.replace(/\.\.\./g, rules.ellipsis);
+    // Spaced dash to en dash
+    text = text.replace(/\s+-\s+/g, ` ${rules.enDash} `);
+    return text;
+  });
 };
 
 export const metadata = {

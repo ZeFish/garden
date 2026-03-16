@@ -486,79 +486,34 @@ const bubbleIcons = Object.fromEntries(
     }
 
     // --- DESIGN SYNC ---
-    const THEME_KEY_CANONICAL = {
-      "stnd_font-body": "stnd_font-text",
-      stnd_font_body: "stnd_font-text",
-      stnd_color_foreground: "stnd_color-foreground",
-      stnd_color_background: "stnd_color-background",
-    } as const;
-
-    const LEGACY_KEYS_BY_CANONICAL = {
-      "stnd_font-text": ["stnd_font-body", "stnd_font_body"],
-      "stnd_color-foreground": ["stnd_color_foreground"],
-      "stnd_color-background": ["stnd_color_background"],
-    } as const;
-
     const escapeKey = (k: string) => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-    // Updates frontmatter with stnd_* flat format
+    // Updates frontmatter with canonical token names
     function updateFrontmatter(key: string, value: string) {
-      const canonicalKey = THEME_KEY_CANONICAL[key] ?? key;
-      const searchKeys = [
-        canonicalKey,
-        ...(LEGACY_KEYS_BY_CANONICAL[canonicalKey] ?? []),
-      ];
-
       const content = editorView?.state.doc.toString() || "";
       const fmMatch = content.match(/^---[\s\S]*?\n---/);
 
       if (fmMatch) {
         const inner = fmMatch[0];
+        const keyRegex = new RegExp(`^${escapeKey(key)}:\\s*.*$`, "m");
 
-        // Check if stnd_* property already exists (supporting legacy aliases)
-        const existingKey = searchKeys.find((candidateKey) =>
-          new RegExp(`^${escapeKey(candidateKey)}:\\s*.*$`, "m").test(inner),
-        );
-
-        if (existingKey) {
-          // stnd_* key exists (legacy or canonical), update it and normalize to canonical
-          const themeKeyRegex = new RegExp(
-            `^${escapeKey(existingKey)}:\\s*.*$`,
-            "m",
-          );
-          const newInner = inner.replace(
-            themeKeyRegex,
-            `${canonicalKey}: ${value}`,
-          );
+        if (keyRegex.test(inner)) {
+          const newInner = inner.replace(keyRegex, `${key}: ${value}`);
           editorView?.dispatch({
-            changes: {
-              from: 0,
-              to: fmMatch[0].length,
-              insert: newInner,
-            },
+            changes: { from: 0, to: fmMatch[0].length, insert: newInner },
           });
         } else {
-          // Key doesn't exist, add new stnd_* key
           const newInner = inner.replace(
             /\n---$/,
-            `\n${canonicalKey}: ${value}\n---`,
+            `\n${key}: ${value}\n---`,
           );
           editorView?.dispatch({
-            changes: {
-              from: 0,
-              to: fmMatch[0].length,
-              insert: newInner,
-            },
+            changes: { from: 0, to: fmMatch[0].length, insert: newInner },
           });
         }
       } else {
-        // No frontmatter exists, create with stnd_* flat format
         editorView?.dispatch({
-          changes: {
-            from: 0,
-            to: 0,
-            insert: `---\n${canonicalKey}: ${value}\n---\n\n`,
-          },
+          changes: { from: 0, to: 0, insert: `---\n${key}: ${value}\n---\n\n` },
         });
       }
     }
@@ -723,11 +678,11 @@ const bubbleIcons = Object.fromEntries(
       if (target.id === "color-foreground") {
         const preview = document.getElementById("color-foreground-preview");
         if (preview) preview.style.backgroundColor = val;
-        updateFrontmatter("stnd_color-foreground", val);
+        updateFrontmatter("foreground", val);
       } else if (target.id === "color-background") {
         const preview = document.getElementById("color-background-preview");
         if (preview) preview.style.backgroundColor = val;
-        updateFrontmatter("stnd_color-background", val);
+        updateFrontmatter("background", val);
       }
     }
     // Use delegated input listener so late-mounted inputs are handled

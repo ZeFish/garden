@@ -58,8 +58,8 @@ export const transform = (text) => {
   while (i < lines.length) {
     const line = lines[i];
 
-    // Detect the start of a [!comment] callout (case-insensitive)
-    if (/^>\s*\[!comment\b/i.test(line)) {
+    // Detect the start of a [!comment] or [!comments] callout (case-insensitive)
+    if (/^>\s*\[!comments?\b/.test(line.toLowerCase())) {
       // Skip the opening line
       i++;
 

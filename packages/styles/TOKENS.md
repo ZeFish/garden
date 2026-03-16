@@ -5,9 +5,9 @@
 
 ## Frontmatter Configuration
 
-Standard Garden maps document-level frontmatter directly into these CSS custom properties. Any frontmatter key prefixed with `stnd_` is automatically converted into its corresponding CSS variable on the document root. 
+Standard Garden maps document-level frontmatter directly into CSS custom properties on the document root. The frontmatter key is the CSS property name without the `--` prefix.
 
-For example, `stnd_color_foreground: "#1a1a1a"` becomes `--color-foreground: #1a1a1a`. The underscores are converted to dashes automatically.
+For example, `foreground: "#1a1a1a"` becomes `--foreground: #1a1a1a`. See `packages/utils/theme-tokens.js` for the canonical token list.
 
 ---
 
