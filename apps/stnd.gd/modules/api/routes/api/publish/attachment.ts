@@ -92,6 +92,38 @@ export async function POST({ request, locals }: any) {
 
     const cdnUrl = `/cdn/${r2Key}`;
 
+    // 4. Try to record this attachment in the attachments table when possible.
+    // We can't know the note's nano_id yet (the note may not exist), so we
+    // optimistically look up a note owned by this user with the given slug.
+    try {
+      const noteRow = await root.db
+        .prepare(
+          "SELECT nano_id FROM notes WHERE owner_id = ? AND slug = ? LIMIT 1",
+        )
+        .bind(user.id, slug)
+        .first();
+
+      if (noteRow && noteRow.nano_id) {
+        await root.db
+          .prepare(
+            "INSERT INTO attachments (id, nano_id, filename, content_type, size, url, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+          )
+          .bind(
+            r2Key,
+            noteRow.nano_id,
+            `${hash}.${ext}`,
+            file.type,
+            file.size,
+            cdnUrl,
+            new Date().toISOString(),
+          )
+          .run();
+      }
+    } catch (err) {
+      // Failing to record the attachment in the DB should not break upload.
+      log.warn("Failed to record attachment metadata:", err);
+    }
+
     log.info(`Attachment uploaded: ${cdnUrl} by ${user.username}`);
 
     return json({ url: cdnUrl, filename: `${hash}.${ext}` }, 200);

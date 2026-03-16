@@ -421,8 +421,31 @@ export class Note extends StandardModel<NoteData, Root> {
     const { db, bucket } = root;
     const nanoId = note.raw.nano_id;
 
+    // Delete note content from R2 (if stored there)
     if (note.raw.content_r2_key && bucket) {
       await bucket.delete(note.raw.content_r2_key);
+    }
+
+    // Delete all attachment objects from R2 for this note
+    if (bucket) {
+      try {
+        const attachments = await db
+          .prepare("SELECT id FROM attachments WHERE nano_id = ?")
+          .bind(nanoId)
+          .all();
+
+        if (attachments && attachments.results?.length) {
+          for (const row of attachments.results) {
+            const r2Key = row.id as string;
+            if (r2Key) {
+              await bucket.delete(r2Key);
+            }
+          }
+        }
+      } catch (err) {
+        // Attachment cleanup failure should not block note deletion
+        console.warn("Failed to delete attachment objects from R2:", err);
+      }
     }
 
     await db.batch([
