@@ -14,6 +14,7 @@ import * as Syntax from "./syntax.js";
 import * as ObsidianComments from "./obsidian-comments.js";
 import * as CalloutComments from "./callout-comments.js";
 import * as Images from "./images.js";
+import * as CfImages from "./cf-images.js";
 import * as Tags from "./tags.js";
 import * as Wikilinks from "./wikilinks.js";
 import * as Punctuation from "./punctuation.js";
@@ -37,6 +38,7 @@ export function initializeTypographyPlugins() {
 
   // Markdown-it integration (custom syntax)
   registerTypographyPlugin("typography-images", Images);
+  registerTypographyPlugin("typography-cf-images", CfImages);
   registerTypographyPlugin("typography-tags", Tags);
   registerTypographyPlugin("typography-wikilinks", Wikilinks);
 

@@ -252,6 +252,16 @@ export function vaultLoader(options: VaultLoaderOptions): Loader {
         validLinks.set(slugify(filename), url);
         validLinks.set(filename.toLowerCase(), url);
 
+        // Also index by relative path (e.g., "platform/photographie" for Platform/Photographie.md)
+        const relPath = path.relative(vaultPath, filepath).replace(/\.md$/, "");
+        const slugifiedPath = relPath
+          .split(path.sep)
+          .map((s) => slugify(s))
+          .join("/");
+        if (slugifiedPath && slugifiedPath !== slug) {
+          validLinks.set(slugifiedPath, url);
+        }
+
         published++;
       }
 

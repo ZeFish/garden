@@ -7,7 +7,7 @@
  * Features:
  * - Click any image to open a full-screen overlay
  * - Arrow keys to navigate between images
- * - Escape or click backdrop to close
+ * - Escape, Space, or click backdrop to close
  * - Auto-closes on scroll
  * - Idempotent — safe to call init multiple times
  * - Works with View Transitions (call rescan after navigation)
@@ -127,6 +127,7 @@ export class ImageZoom {
 
     switch (e.key) {
       case "Escape":
+      case " ":
         e.preventDefault();
         this.close();
         break;
