@@ -41,9 +41,9 @@ async function copyHighlightLink() {
 
 const sharingActions = [
   {
-    trigger: "::share",
+    trigger: "::copy-link",
     meta: {
-      title: "Share Page",
+      title: "Copy Link",
       desc: "Copy link to this page",
       icon: "ph:link",
     },

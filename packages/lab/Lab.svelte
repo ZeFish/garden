@@ -861,7 +861,7 @@
   // =========================================================================
   // HANDLERS — Reset
   // =========================================================================
-  function resetAll() {
+  async function resetAll() {
     console.log("[Lab] Resetting all preferences...");
     document.documentElement.removeAttribute("style");
     document.documentElement.removeAttribute("data-theme");
@@ -879,6 +879,13 @@
     );
     document.cookie =
       "std_prefs=; path=/; expires=Thu, 01 Jan 1970 00:00:00 UTC;";
+    document.documentElement.removeAttribute("data-color-mode");
+    userScheme = "auto";
+    // Reset server-side colorMode preference so page reloads don't re-apply it
+    try {
+      const { actions } = await import("astro:actions");
+      await actions.updatePreferences({ colorMode: "auto" });
+    } catch {}
     modified = new Set();
     theme = "";
     debug = false;
