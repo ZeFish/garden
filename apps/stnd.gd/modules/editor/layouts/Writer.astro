@@ -398,6 +398,65 @@ const bubbleIcons = Object.fromEntries(
   let editorView: EditorView | null = null;
 
   function initEditor() {
+    const KNOWN_TOKENS = new Set([
+      "accent",
+      "foreground",
+      "background",
+      "color-light-background",
+      "color-light-foreground",
+      "color-light-accent",
+      "color-light-red",
+      "color-light-orange",
+      "color-light-yellow",
+      "color-light-green",
+      "color-light-cyan",
+      "color-light-blue",
+      "color-light-purple",
+      "color-light-pink",
+      "color-light-bold",
+      "color-light-italic",
+      "color-dark-background",
+      "color-dark-foreground",
+      "color-dark-accent",
+      "color-dark-red",
+      "color-dark-orange",
+      "color-dark-yellow",
+      "color-dark-green",
+      "color-dark-cyan",
+      "color-dark-blue",
+      "color-dark-purple",
+      "color-dark-pink",
+      "color-dark-bold",
+      "color-dark-italic",
+      "font-header-weight",
+      "font-header-letter-spacing",
+      "font-header-line-height",
+      "font-header-style",
+      "font-header-feature",
+      "font-header-variation",
+      "font-weight",
+      "font-weight-bold",
+      "font-feature",
+      "font-variation",
+      "font-monospace-feature",
+      "font-monospace-variation",
+      "font-interface-feature",
+      "font-interface-variation",
+      "optical-ratio",
+      "font-density",
+      "color-header",
+      "color-bold",
+      "color-italic",
+      "color-accent",
+      "line-width",
+      "margin",
+      "margin-block",
+      "font-header",
+      "font-text",
+      "font-interface",
+      "font-monospace",
+    ]);
+
     const user = (window as any).__INITIAL_USER__ || {
       tier: "anonymous",
     };
@@ -503,10 +562,7 @@ const bubbleIcons = Object.fromEntries(
             changes: { from: 0, to: fmMatch[0].length, insert: newInner },
           });
         } else {
-          const newInner = inner.replace(
-            /\n---$/,
-            `\n${key}: ${value}\n---`,
-          );
+          const newInner = inner.replace(/\n---$/, `\n${key}: ${value}\n---`);
           editorView?.dispatch({
             changes: { from: 0, to: fmMatch[0].length, insert: newInner },
           });
@@ -598,8 +654,8 @@ const bubbleIcons = Object.fromEntries(
 
       // 3. Apply Design Tokens (CSS Variables)
       Object.entries(frontmatter).forEach(([key, value]) => {
-        if (key.startsWith("stnd_")) {
-          const varName = `--${key.slice(5)}`;
+        if (KNOWN_TOKENS.has(key)) {
+          const varName = `--${key}`;
           document.documentElement.style.setProperty(varName, value);
         }
       });
@@ -623,7 +679,7 @@ const bubbleIcons = Object.fromEntries(
         .getElementById(`select-${id}`)
         ?.addEventListener("change", (e) => {
           const val = (e.target as HTMLSelectElement).value;
-          updateFrontmatter(`stnd_${id}`, val);
+          updateFrontmatter(id, val);
         });
     });
 
@@ -649,7 +705,7 @@ const bubbleIcons = Object.fromEntries(
       const key = containerId.replace(/^select-/, ""); // yields 'font-header' or 'font-body'
       const val = detail.value;
       loadFont(val);
-      updateFrontmatter(`stnd_${key}`, val);
+      updateFrontmatter(key, val);
     }
     // Delegated listener on document (bubbles)
     document.addEventListener("change", handleDelegatedFontChange);
@@ -661,7 +717,7 @@ const bubbleIcons = Object.fromEntries(
         ?.addEventListener("fontchange", (e) => {
           const val = (e as CustomEvent<{ value: string }>).detail.value;
           loadFont(val);
-          updateFrontmatter(`stnd_${id}`, val);
+          updateFrontmatter(id, val);
         });
     });
 

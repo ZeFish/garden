@@ -22,9 +22,7 @@ export default {
     "Foundation folio — domain models, core layouts, client boot. The binding that holds all folios together.",
   dependencies: [
     "@stnd/modules/confetti",
-    "@stnd/fonts/kalice",
-    "@stnd/fonts/cargo-diatype",
-    "@stnd/fonts/instrument-sans",
+    "@stnd/modules/fonts",
     "@stnd/modules/themes",
   ],
   scripts: ["./client/boot.js"],
@@ -71,17 +69,10 @@ export default {
         production: "https://standard.garden",
       },
       trustedOrigins: {
-        dev: [
-          "http://localhost:8089",
-        ],
-        preview: [
-          "https://preview.standard.garden"
-        ],
-        production: [
-          "https://standard.garden",
-        ],
+        dev: ["http://localhost:8089"],
+        preview: ["https://preview.standard.garden"],
+        production: ["https://standard.garden"],
       },
     },
-
   },
 };
