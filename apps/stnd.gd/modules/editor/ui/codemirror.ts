@@ -33,6 +33,7 @@ import { tags as t } from "@lezer/highlight";
 
 import { imageUploadExtension } from "./image-upload.js";
 import { smartPasteExtension } from "./smart-paste.js";
+import { tokenBarExtension } from "./token-bar.js";
 
 /* ==========================================================================
    PART 1: THE THEME
@@ -112,6 +113,135 @@ export const standardTheme = EditorView.theme({
     fontFamily: "var(--font-monospace) !important",
     fontSize: "var(--size-sm) !important",
     fontWeight: "normal !important",
+  },
+
+  // ── Token Bar: Color Swatches ──
+  ".cm-token-swatch": {
+    display: "inline-flex",
+    alignItems: "center",
+    marginLeft: "var(--space-d4)",
+    verticalAlign: "middle",
+  },
+  ".cm-token-swatch-dot": {
+    display: "inline-block",
+    width: "10px",
+    height: "10px",
+    borderRadius: "50%",
+    border: "1px solid color-mix(in srgb, var(--color-foreground) 20%, transparent)",
+    cursor: "pointer",
+    verticalAlign: "middle",
+    transition: "transform 0.1s ease",
+  },
+  ".cm-token-swatch-dot:hover": {
+    transform: "scale(1.3)",
+  },
+  ".cm-token-swatch-input": {
+    position: "absolute",
+    opacity: "0",
+    width: "0",
+    height: "0",
+    overflow: "hidden",
+    pointerEvents: "none",
+  },
+
+  // ── Token Bar: Add Button ──
+  ".cm-token-add": {
+    display: "inline-block",
+    marginLeft: "var(--space-d3)",
+  },
+  ".cm-token-add button": {
+    background: "transparent",
+    border: "1px dashed color-mix(in srgb, var(--color-foreground) 15%, transparent)",
+    borderRadius: "var(--radius)",
+    color: "var(--color-muted)",
+    cursor: "pointer",
+    fontSize: "var(--size-2xs)",
+    fontFamily: "var(--font-monospace)",
+    padding: "1px var(--space-d4)",
+    lineHeight: "1.4",
+    opacity: "0.5",
+    transition: "opacity 0.15s ease, border-color 0.15s ease, color 0.15s ease",
+  },
+  ".cm-token-add button:hover": {
+    opacity: "1",
+    borderColor: "var(--color-accent)",
+    color: "var(--color-accent)",
+  },
+
+  // ── Token Bar: Dropdown ──
+  ".cm-token-dropdown": {
+    position: "fixed",
+    zIndex: "10000",
+    background: "var(--color-background)",
+    border: "var(--border)",
+    borderRadius: "var(--radius)",
+    boxShadow: "var(--shadow-lg)",
+    padding: "var(--space-d4)",
+    maxHeight: "320px",
+    overflowY: "auto",
+    minWidth: "200px",
+    fontFamily: "var(--font-monospace)",
+    fontSize: "var(--size-xs)",
+  },
+  ".cm-token-group-title": {
+    fontSize: "var(--size-2xs)",
+    textTransform: "uppercase",
+    color: "var(--color-muted)",
+    padding: "var(--space-d3) var(--space-d3) var(--space-d4)",
+    letterSpacing: "0.05em",
+    marginTop: "var(--space-d4)",
+  },
+  ".cm-token-group-title:first-child": {
+    marginTop: "0",
+  },
+  ".cm-token-option": {
+    display: "flex",
+    alignItems: "center",
+    gap: "var(--space-d4)",
+    width: "100%",
+    textAlign: "left",
+    background: "transparent",
+    border: "none",
+    padding: "var(--space-d4) var(--space-d3)",
+    cursor: "pointer",
+    color: "var(--color-foreground)",
+    borderRadius: "var(--radius)",
+    fontFamily: "inherit",
+    fontSize: "inherit",
+  },
+  ".cm-token-option:hover": {
+    background: "var(--color-surface)",
+    color: "var(--color-accent)",
+  },
+  ".cm-token-option-dot": {
+    fontSize: "8px",
+    lineHeight: "1",
+    color: "var(--color-accent)",
+    opacity: "0.6",
+  },
+
+  // ── Token Bar: Reset Button (matches + token style) ──
+  ".cm-token-reset": {
+    display: "inline-block",
+    marginLeft: "var(--space-d4)",
+  },
+  ".cm-token-reset button": {
+    background: "transparent",
+    border: "1px dashed color-mix(in srgb, var(--color-foreground) 15%, transparent)",
+    borderRadius: "var(--radius)",
+    color: "var(--color-muted)",
+    cursor: "pointer",
+    fontSize: "var(--size-2xs)",
+    fontFamily: "var(--font-monospace)",
+    padding: "1px var(--space-d4)",
+    lineHeight: "1.4",
+    opacity: "0.5",
+    transition: "opacity 0.15s ease, border-color 0.15s ease, color 0.15s ease",
+  },
+  ".cm-token-reset button:hover": {
+    opacity: "1",
+    borderColor: "var(--color-foreground)",
+    color: "var(--color-foreground)",
   },
 
   // Selection Bubble Styles (Integrated into theme)
@@ -318,6 +448,7 @@ export function editorPreset(options = {}) {
     // Extensions
     options.frontmatterStyling !== false ? frontmatterStyling : [],
     options.livePreview !== false ? hideMarkdownSyntax : [],
+    options.tokenBar !== false ? tokenBarExtension : [],
     smartPasteExtension,
     imageUploadExtension,
 

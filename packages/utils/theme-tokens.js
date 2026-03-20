@@ -100,3 +100,67 @@ export const RAW_SANITIZER_MAP = new Map(TOKEN_MAP_RAW);
 
 /** Set of quoted (font-family) token names */
 export const QUOTED_TOKEN_SET = new Set(TOKEN_MAP_QUOTED);
+
+// ── Grouped tokens (for UI dropdowns / token pickers) ────────────
+
+/** @type {Array<{title: string, keys: string[], defaults?: Record<string, string>}>} */
+export const TOKEN_GROUPS = [
+  {
+    title: "Color Seeds",
+    keys: ["foreground", "background", "accent"],
+    defaults: { foreground: '"#1c1917"', background: '"#faf7f2"', accent: '"#b45309"' },
+  },
+  {
+    title: "Colors — Light",
+    keys: [
+      "color-light-foreground", "color-light-background", "color-light-accent",
+      "color-light-red", "color-light-orange", "color-light-yellow",
+      "color-light-green", "color-light-cyan", "color-light-blue",
+      "color-light-purple", "color-light-pink",
+      "color-light-bold", "color-light-italic",
+    ],
+  },
+  {
+    title: "Colors — Dark",
+    keys: [
+      "color-dark-foreground", "color-dark-background", "color-dark-accent",
+      "color-dark-red", "color-dark-orange", "color-dark-yellow",
+      "color-dark-green", "color-dark-cyan", "color-dark-blue",
+      "color-dark-purple", "color-dark-pink",
+      "color-dark-bold", "color-dark-italic",
+    ],
+  },
+  {
+    title: "Colors — Semantic",
+    keys: ["color-accent", "color-header", "color-bold", "color-italic"],
+  },
+  {
+    title: "Typography — Fonts",
+    keys: ["font-header", "font-text", "font-monospace", "font-interface"],
+    defaults: { "font-header": '"Inter"', "font-text": '"Inter"', "font-monospace": '"JetBrains Mono"', "font-interface": '"Inter"' },
+  },
+  {
+    title: "Typography — Metrics",
+    keys: [
+      "optical-ratio", "font-density", "line-width",
+      "font-weight", "font-weight-bold",
+      "font-header-weight", "font-header-letter-spacing",
+      "font-header-line-height", "font-header-style",
+    ],
+    defaults: { "optical-ratio": "1.414", "font-density": "1.5", "line-width": "65ch", "font-weight": "400", "font-weight-bold": "700", "font-header-weight": "700" },
+  },
+  {
+    title: "Typography — Advanced",
+    keys: [
+      "font-feature", "font-variation",
+      "font-header-feature", "font-header-variation",
+      "font-monospace-feature", "font-monospace-variation",
+      "font-interface-feature", "font-interface-variation",
+    ],
+  },
+  {
+    title: "Vertical Rhythm",
+    keys: ["margin", "margin-block"],
+    defaults: { margin: "1rlh", "margin-block": "2" },
+  },
+];
