@@ -48,6 +48,7 @@ import { glob } from "glob";
 import path from "node:path";
 import { parse as parseYAML } from "yaml";
 import crypto from "node:crypto";
+import { slugify } from "@stnd/utils";
 
 // ─── Types ───────────────────────────────────────────────────────
 
@@ -120,18 +121,6 @@ export function getVaultEntries(): VaultEntry[] {
     );
   }
   return globalThis.__vaultEntries ?? [];
-}
-
-// ─── Slugify ─────────────────────────────────────────────────────
-
-function slugify(str: string): string {
-  return str
-    .toString()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
 }
 
 // ─── Slug Resolution ─────────────────────────────────────────────
