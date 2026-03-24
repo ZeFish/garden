@@ -40,10 +40,12 @@ export function markdownPlugin(md) {
         wikiRegex.lastIndex = 0;
 
         while ((match = wikiRegex.exec(text)) !== null) {
+          const target = match[1].trim();
+          const lastSegment = target.split("/").pop() || target;
           matches.push({
             raw: match[0],
-            target: match[1].trim(),
-            display: match[2] ? match[2].trim() : match[1].trim(),
+            target,
+            display: match[2] ? match[2].trim() : lastSegment,
             index: match.index,
             length: match[0].length,
           });

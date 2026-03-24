@@ -49,12 +49,20 @@ import path from "node:path";
 import { parse as parseYAML } from "yaml";
 import crypto from "node:crypto";
 import { slugify } from "@stnd/utils";
+import Log from "@stnd/log";
 
 // ─── Types ───────────────────────────────────────────────────────
 
 export interface VaultLoaderOptions {
   /** Path to the Obsidian vault directory (relative to project root). */
   path: string;
+
+  /**
+   * If true, the `id` of each entry will just be its filename (e.g. `index.md`),
+   * ignoring its directory structure within the vault.
+   * Defaults to false.
+   */
+  flattenDirectories?: boolean;
 
   /**
    * Directories to skip inside the vault.
@@ -146,7 +154,7 @@ function parseFrontmatter(raw: string): {
   const match = raw.match(/^---\r?\n([\s\S]*?)\r?\n---/);
   if (!match) return { frontmatter: {}, body: raw };
   try {
-    const parsed = parseYAML(match[1], { uniqueKeys: false });
+    const parsed = parseYAML(match[1], { uniqueKeys: false, logLevel: "error" });
     return {
       frontmatter: parsed && typeof parsed === "object" ? parsed : {},
       body: raw.slice(match[0].length).trimStart(),
@@ -167,12 +175,13 @@ function digest(content: string): string {
 export function vaultLoader(options: VaultLoaderOptions): Loader {
   const ignoreDirs = options.ignore ?? [".obsidian", ".trash", ".agent"];
   const pattern = options.pattern ?? "**/*.md";
+  const log = Log({ scope: "vault-loader" });
 
   return {
     name: "vault-loader",
 
     async load(context) {
-      const { store, logger } = context;
+      const { store } = context;
       const vaultPath = path.resolve(process.cwd(), options.path);
       const ignorePatterns = ignoreDirs.map((d) => `${d}/**`);
 
@@ -185,7 +194,7 @@ export function vaultLoader(options: VaultLoaderOptions): Loader {
         follow: true,
       });
 
-      logger.info(`Scanning ${mdFiles.length} files in vault...`);
+      log.info(`Scanning ${mdFiles.length} files in vault...`);
       store.clear();
 
       // ── 2. Collect published entries + build validLinks ──────
@@ -215,7 +224,10 @@ export function vaultLoader(options: VaultLoaderOptions): Loader {
           continue;
         }
 
-        const id = path.relative(vaultPath, filepath);
+        const id = options.flattenDirectories
+          ? path.basename(filepath)
+          : path.relative(vaultPath, filepath);
+
         const slug = resolveSlug(frontmatter, filepath);
         const url = `/${slug}`;
 
@@ -268,7 +280,8 @@ export function vaultLoader(options: VaultLoaderOptions): Loader {
 
       const imageIndex = new Map<string, string>();
       for (const filepath of imageFiles) {
-        const filename = path.basename(filepath);
+        // Vault paths might have url-encoded parts when written via markdown
+        const filename = decodeURIComponent(path.basename(filepath));
         if (!imageIndex.has(filename)) imageIndex.set(filename, filepath);
       }
 
@@ -277,10 +290,10 @@ export function vaultLoader(options: VaultLoaderOptions): Loader {
       globalThis.__vaultMeta = { validLinks, imageIndex, vaultPath };
       globalThis.__vaultEntries = entries;
 
-      logger.info(
+      log.info(
         `Ready — ${published} published, ${skipped} skipped, ${imageIndex.size} images`,
       );
-      logger.warn(
+      log.warn(
         `⚠ getCollection("vault") returns [] in dev mode (Astro 6 limitation with custom loaders + injected routes). ` +
           `Use getVaultEntries() / getVaultMeta() instead. ` +
           `Details: https://stnd.build/manual/04-api-reference/03-vault-loader`,

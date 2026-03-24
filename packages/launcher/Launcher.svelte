@@ -83,7 +83,7 @@
 
   // Subscribe to user store from the Standard OS runtime store
   $effect(() => {
-    const store = inject("user");
+    const store = inject("user", false);
     if (store && typeof store.subscribe === "function") {
       const unsub = store.subscribe((u) => {
         currentUser = u;

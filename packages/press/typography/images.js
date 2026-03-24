@@ -36,10 +36,12 @@ export function markdownPlugin(md) {
         imageRegex.lastIndex = 0;
 
         while ((match = imageRegex.exec(text)) !== null) {
+          const src = match[1].trim();
+          const lastSegment = src.split("/").pop() || src;
           matches.push({
             raw: match[0],
-            src: match[1].trim(),
-            alt: match[2] ? match[2].trim() : match[1].trim(),
+            src,
+            alt: match[2] ? match[2].trim() : lastSegment,
             index: match.index,
             length: match[0].length,
           });

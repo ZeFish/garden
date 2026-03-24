@@ -11,7 +11,8 @@
 import { cfImage, cfImageSrcset } from "@stnd/utils";
 
 export function markdownPlugin(md) {
-  const defaultImageRenderer = md.renderer.rules.image ||
+  const defaultImageRenderer =
+    md.renderer.rules.image ||
     function (tokens, idx, opts, env, self) {
       return self.renderToken(tokens, idx, opts);
     };
@@ -19,17 +20,22 @@ export function markdownPlugin(md) {
   md.renderer.rules.image = function (tokens, idx, opts, env, self) {
     const token = tokens[idx];
     const src = token.attrGet("src");
-    const alt = token.attrGet("alt") || "";
+    const rawAlt = token.attrGet("alt") || "";
+    const alt = rawAlt.split("/").pop() || rawAlt;
 
     if (!src) {
       return defaultImageRenderer(tokens, idx, opts, env, self);
     }
 
-    // Generate optimized srcset
+    // Generate optimized srcset using only the filename (flattened structure)
+    // The images will be moved to /assets/vault/ by the app's transformImages pass
+    const filename = src.split("/").pop() || src;
+    const finalSrc = `/assets/vault/${filename}`;
+
     const defaultWidth = 1280;
     const widths = [640, 960, 1280, 1920];
-    const imgSrc = cfImage(src, { width: defaultWidth, quality: 85 });
-    const srcset = cfImageSrcset(src, { widths, quality: 85 });
+    const imgSrc = cfImage(finalSrc, { width: defaultWidth, quality: 85 });
+    const srcset = cfImageSrcset(finalSrc, { widths, quality: 85 });
 
     // Build img tag with srcset
     const attrs = [

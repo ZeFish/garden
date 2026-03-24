@@ -34,8 +34,10 @@ export function transformSafeText(html, fn) {
   // We use a single regex that matches any opening or closing protected tag,
   // plus any other HTML tag. Between matches is text content.
 
+  // Matches protected tags, all other tags, AND HTML entities (&amp; &#42; etc.)
+  // Entities are passed through verbatim so plugins never see the raw `;` inside them.
   const TAG_RE =
-    /<(\/?)(?:pre|code|script|style|kbd|samp|var|math|svg)\b[^>]*>|<[^>]+>/gi;
+    /<(\/?)(?:pre|code|script|style|kbd|samp|var|math|svg)\b[^>]*>|<[^>]+>|&(?:[a-zA-Z][a-zA-Z0-9]*|#[0-9]+|#x[0-9a-fA-F]+);/gi;
 
   let depth = 0;
   let lastIndex = 0;
@@ -45,28 +47,32 @@ export function transformSafeText(html, fn) {
   while ((match = TAG_RE.exec(html)) !== null) {
     const before = html.slice(lastIndex, match.index);
 
-    // Text before this tag
+    // Text before this token
     if (before) {
       result += depth === 0 ? fn(before) : before;
     }
 
-    const tag = match[0];
-    const isClose = match[1] === "/";
-    const isProtected =
-      /^<\/?(pre|code|script|style|kbd|samp|var|math|svg)\b/i.test(tag);
+    const token = match[0];
+    const isEntity = token.startsWith("&");
 
-    if (isProtected) {
-      if (isClose) {
-        depth = Math.max(0, depth - 1);
-      } else {
-        // Self-closing tags (e.g. <code />) don't increase depth
-        if (!tag.endsWith("/>")) {
-          depth++;
+    if (!isEntity) {
+      const isClose = match[1] === "/";
+      const isProtected =
+        /^<\/?(pre|code|script|style|kbd|samp|var|math|svg)\b/i.test(token);
+
+      if (isProtected) {
+        if (isClose) {
+          depth = Math.max(0, depth - 1);
+        } else {
+          if (!token.endsWith("/>")) {
+            depth++;
+          }
         }
       }
     }
 
-    result += tag;
+    // Entities and tags always pass through verbatim
+    result += token;
     lastIndex = TAG_RE.lastIndex;
   }
 

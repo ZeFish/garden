@@ -302,35 +302,18 @@ function createParser(options = {}) {
     });
 
   // Raw HTML code blocks: ```html blocks render as raw HTML when enabled
-  const defaultFence =
-    parser.renderer.rules.fence ||
-    function (tokens, idx, opts, env, self) {
-      return self.renderToken(tokens, idx, opts);
+  if (options.renderHtmlAsRaw) {
+    const defaultFence =
+      parser.renderer.rules.fence ||
+      function (tokens, idx, opts, env, self) {
+        return self.renderToken(tokens, idx, opts);
+      };
+    parser.renderer.rules.fence = function (tokens, idx, opts, env, self) {
+      const token = tokens[idx];
+      if (token.info.trim().toLowerCase() === "html") return token.content;
+      return defaultFence(tokens, idx, opts, env, self);
     };
-
-  parser.renderer.rules.fence = function (tokens, idx, opts, env, self) {
-    const token = tokens[idx];
-    if (token.info.trim() === "html" && options.renderHtmlAsRaw) {
-      return token.content;
-    }
-    return defaultFence(tokens, idx, opts, env, self);
-  };
-
-  // External links: open in new tab with security attributes
-  const defaultLinkOpen =
-    parser.renderer.rules.link_open ||
-    function (tokens, idx, opts, env, self) {
-      return self.renderToken(tokens, idx, opts);
-    };
-  parser.renderer.rules.link_open = function (tokens, idx, opts, env, self) {
-    const token = tokens[idx];
-    const href = token.attrGet("href") || "";
-    if (href.startsWith("http://") || href.startsWith("https://")) {
-      token.attrSet("target", "_blank");
-      token.attrSet("rel", "noopener noreferrer");
-    }
-    return defaultLinkOpen(tokens, idx, opts, env, self);
-  };
+  }
 
   // Footnote block styling
   parser.renderer.rules.footnote_block_open = () =>

@@ -157,7 +157,7 @@ a {
   color: var(--color-link);
   text-decoration: underline;
   text-decoration-thickness: var(--stroke-width);
-  text-underline-offset: var(--stroke-width);
+  text-underline-offset: calc(var(--stroke-width) * 2);
   text-decoration-color: transparent;
   box-shadow: none;
   transition:

@@ -81,8 +81,13 @@ export const transform = (text) => {
           while (peek < lines.length && lines[peek].trim() === "") {
             peek++;
           }
-          if (peek < lines.length && /^>/.test(lines[peek])) {
-            // Blank line(s) followed by more blockquote — still inside callout
+          if (
+            peek < lines.length &&
+            /^>/.test(lines[peek]) &&
+            !/^>\s*\[!/.test(lines[peek])
+          ) {
+            // Blank line(s) followed by more blockquote content (not a new
+            // callout) — still inside the comment block
             i++;
             continue;
           }

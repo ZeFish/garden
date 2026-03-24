@@ -121,35 +121,33 @@ export const globalSymbols = {
  */
 export const orphanWords = {
   en: [
-    'a', 'an', 'at', 'be', 'by', 'do', 'go', 'he', 'if', 'in', 'is', 'it',
-    'me', 'my', 'no', 'of', 'on', 'or', 'so', 'to', 'up', 'us', 'we',
+    // ≤2 char words are handled by the blanket rule in orphans.js
     'the', 'and', 'but', 'for', 'nor', 'yet', 'was', 'are', 'has', 'had',
     'can', 'may', 'will',
   ],
   fr: [
-    'à', 'a', 'y', 'un', 'le', 'la', 'de', 'du', 'en', 'ce', 'et', 'ou',
-    'où', 'il', 'on', 'je', 'tu', 'me', 'te', 'se', 'ne', 'si', 'ça',
-    'au', 'aux', 'les', 'des', 'une', 'son', 'sa', 'ses', 'ton', 'ta',
-    'tes', 'mon', 'ma', 'mes', 'nos', 'vos', 'par', 'sur', 'pour', 'dans',
+    // ≤2 char words are handled by the blanket rule in orphans.js
+    'aux', 'les', 'des', 'une', 'son', 'ses', 'ton',
+    'tes', 'mon', 'mes', 'nos', 'vos', 'par', 'sur', 'pour', 'dans',
     'avec', 'sans', 'mais', 'donc', 'car', 'qui', 'que', 'quoi', 'dont',
     'est', 'sont', 'ont',
   ],
   de: [
-    'an', 'am', 'im', 'in', 'um', 'zu', 'ob', 'da', 'ab', 'der', 'die',
-    'das', 'den', 'dem', 'des', 'ein', 'eine', 'und', 'oder', 'aber',
+    // ≤2 char words are handled by the blanket rule in orphans.js
+    'der', 'die', 'das', 'den', 'dem', 'des', 'ein', 'eine', 'und', 'oder', 'aber',
     'denn', 'wenn', 'weil', 'dass', 'als', 'bis', 'für', 'mit', 'nach',
     'seit', 'von', 'vor', 'bei', 'aus', 'über', 'unter', 'ist', 'sind',
     'war', 'hat', 'wird',
   ],
   es: [
-    'a', 'y', 'o', 'u', 'e', 'el', 'la', 'lo', 'un', 'en', 'de', 'al',
+    // ≤2 char words are handled by the blanket rule in orphans.js
     'del', 'por', 'con', 'sin', 'los', 'las', 'una', 'pero', 'para',
     'como', 'más', 'muy', 'qué', 'que', 'quien', 'cual', 'son', 'está',
     'han', 'hay', 'fue', 'ser',
   ],
   it: [
-    'a', 'e', 'o', 'è', 'i', 'il', 'lo', 'la', 'un', 'in', 'di', 'da',
-    'su', 'al', 'del', 'per', 'con', 'gli', 'una', 'dei', 'delle', 'nel',
+    // ≤2 char words are handled by the blanket rule in orphans.js
+    'del', 'per', 'con', 'gli', 'una', 'dei', 'delle', 'nel',
     'alla', 'dalla', 'sulla', 'come', 'più', 'che', 'chi', 'cui', 'dove',
     'sono', 'hanno', 'stato',
   ],

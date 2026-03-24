@@ -13,6 +13,8 @@ import { registerTypographyPlugin } from "./manager.js";
 import * as Syntax from "./syntax.js";
 import * as ObsidianComments from "./obsidian-comments.js";
 import * as CalloutComments from "./callout-comments.js";
+import * as ObsidianBlocks from "./obsidian-blocks.js";
+import * as ExternalLinks from "./external-links.js";
 import * as Images from "./images.js";
 import * as CfImages from "./cf-images.js";
 import * as Tags from "./tags.js";
@@ -23,6 +25,7 @@ import * as Fractions from "./fractions.js";
 import * as Arrows from "./arrows.js";
 import * as Spacing from "./spacing.js";
 import * as Orphans from "./orphans.js";
+import * as Cleanup from "./cleanup.js";
 
 /**
  * Initialize all typography plugins
@@ -37,6 +40,8 @@ export function initializeTypographyPlugins() {
   registerTypographyPlugin("typography-callout-comments", CalloutComments);
 
   // Markdown-it integration (custom syntax)
+  registerTypographyPlugin("typography-obsidian-blocks", ObsidianBlocks);
+  registerTypographyPlugin("typography-external-links", ExternalLinks);
   registerTypographyPlugin("typography-images", Images);
   registerTypographyPlugin("typography-cf-images", CfImages);
   registerTypographyPlugin("typography-tags", Tags);
@@ -49,6 +54,7 @@ export function initializeTypographyPlugins() {
   registerTypographyPlugin("typography-arrows", Arrows);
   registerTypographyPlugin("typography-spacing", Spacing);
   registerTypographyPlugin("typography-orphans", Orphans);
+  registerTypographyPlugin("typography-cleanup", Cleanup);
 }
 
 // Re-export manager functions for external use

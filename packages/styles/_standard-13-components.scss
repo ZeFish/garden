@@ -389,8 +389,6 @@ a.badge.secondary:hover,
   --color-alert: var(--color-info);
 }
 
-
-
 /**
  * @name Card Component
  * @group components-layout
@@ -710,11 +708,6 @@ card.inset {
     margin-left: 0;
     margin-right: 0;
   }
-}
-
-.callout:has(.callout-content p:first-child:empty) .callout-title {
-  padding: var(--space);
-  font-weight: var(--font-weight);
 }
 
 // Callout Color Variants

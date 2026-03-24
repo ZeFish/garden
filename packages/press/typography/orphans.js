@@ -30,12 +30,28 @@ export const transform = (html, context = {}) => {
 
   let result = html;
 
-  // For each orphan word, replace space after it with non-breaking space
+  // Blanket rule: any standalone word of 1-2 characters binds to the next
+  // word with a non-breaking space. At that length, words are virtually
+  // always function words (articles, prepositions, conjunctions) in any
+  // language — there is no meaningful content word that short.
+  result = transformSafeText(result, (text) =>
+    text.replace(
+      /(^|[\s\u00A0])([^\s\u00A0]{1,2})[\s\u00A0]+/g,
+      (match, before, word) => before + word + rules.nonBreakingSpace,
+    ),
+  );
+
+  // Dictionary-based rule: longer function words (les, avec, dans, pour…)
   orphanWordList.forEach((word) => {
     result = transformSafeText(result, (text) => {
-      const regex = new RegExp(`\\b(${word})\\s+`, "gi");
-      return text.replace(regex, (match, capturedWord) => {
-        return capturedWord + rules.nonBreakingSpace;
+      // Use (^|[\s\u00A0]) instead of \b — \b only works with ASCII word
+      // characters and misses accented words like "à", "où", "un", etc.
+      const regex = new RegExp(
+        `(^|[\\s\\u00A0])(${word})[\\s\\u00A0]+`,
+        "gi",
+      );
+      return text.replace(regex, (match, before, capturedWord) => {
+        return before + capturedWord + rules.nonBreakingSpace;
       });
     });
   });
