@@ -32,9 +32,9 @@ $wide: 1440px;
 
 $text-elements: "a, kbd, div, span, mark, callout-title::before, span, li::before, button, legend, fieldset, label, li, h1, h2, h3, h4, h5, h6, p:not(:has(img)), figcaption, dt, dd, label, td, th, .callout, code, .lined, aside";
 
-$rhythm-simple-tags: ".alert, #comments, h1, h2, h3, h4, h5, h6, blockquote, ul, ol, li, dl, dt, dd, p, pre, figure, hr, form, fieldset, button, aside, .callout, .card, .box, .btn, .grid, div";
+$rhythm-simple-tags: ".alert, #comments, h1, h2, h3, h4, h5, h6, blockquote, ul, ol, li, dl, dt, dd, p, pre, figure, hr, form, fieldset, button, aside, .callout, .card, .box, .btn, .grid";
 $rhythm-double-tags: " blockquote, div:has(.video), section, article, header, footer, hr, #comments, .callout,  pre, figure, p:has(img), section, .box, .card, .small, .editorial, .feature, .hero, .full, .scroll, hr, aside, .stnd-code-block";
-$rhythm-tags: $rhythm-simple-tags + ", " + $rhythm-double-tags;
+$rhythm-tags: $rhythm-simple-tags + ", div, " + $rhythm-double-tags;
 
 $elements-boxed: "blockquote, pre, .alert, aside, .card, .callout, img, iframe, .outset";
 

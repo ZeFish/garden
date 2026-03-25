@@ -414,8 +414,37 @@ export class Press {
     return this._wordCount;
   }
 
+  get excerpt() {
+    // Return cached excerpt if parse() populated it; otherwise compute lazily.
+    if (this._excerpt !== undefined) return this._excerpt;
+    try {
+      // `createPreview` is a backward-compatible helper exported from helpers.js
+      // (it delegates to the newer excerpt implementation there). Use it to
+      // compute the plain-text excerpt when needed.
+      if (typeof createPreview === "function") {
+        this._excerpt = createPreview(this.content);
+      } else {
+        // Fallback: simple first-paragraph trim
+        const text = String(this.content || "")
+          .replace(/^---[\s\S]*?---/, "")
+          .trim();
+        const m = text.match(/\n\s*\n/);
+        const first = m ? text.substring(0, m.index) : text;
+        this._excerpt = first
+          .replace(/\s+/g, " ")
+          .trim()
+          .split(" ")
+          .slice(0, 100)
+          .join(" ");
+      }
+    } catch (err) {
+      this._excerpt = "";
+    }
+    return this._excerpt;
+  }
+
   get preview() {
-    return createPreview(this.content);
+    return this.excerpt;
   }
 
   get html() {
@@ -508,6 +537,38 @@ export class Press {
     return images;
   }
 
+  /**
+   * Extract heading elements from the rendered HTML.
+   * Modifies the internal HTML by removing the matched headings.
+   *
+   * @param {number|number[]} [level] - Heading level(s) to extract (1–6).
+   *   Omit to extract all headings.
+   * @returns {Array<{level: number, text: string, id: string}>} Extracted headings.
+   */
+  extractHeadings(level) {
+    if (!this.isProcessed) return [];
+
+    const levels = level === undefined
+      ? [1, 2, 3, 4, 5, 6]
+      : Array.isArray(level) ? level : [level];
+
+    const selector = levels.map((l) => `h${l}`).join(", ");
+    const { document } = parseHTML(this._html);
+    const headings = [];
+
+    for (const el of Array.from(document.querySelectorAll(selector))) {
+      headings.push({
+        level: parseInt(el.tagName.slice(1), 10),
+        text: el.textContent || "",
+        id: el.getAttribute("id") || "",
+      });
+      el.remove();
+    }
+
+    this._html = document.toString();
+    return headings;
+  }
+
   // ─── Rendering Pipeline ──────────────────────────────────────
 
   /**
@@ -535,7 +596,10 @@ export class Press {
     const plugins = this.options.plugins || [];
 
     // Extract body (without frontmatter)
-    const { body } = parseFrontmatter(this.content);
+    let { body } = parseFrontmatter(this.content);
+
+    // Strip ::excerpt marker before processing
+    body = body.replace(/^[ \t>]*::\s*excerpt\s*$/gm, "");
 
     // Ensure frontmatter is populated
     const fm = this.frontmatter;

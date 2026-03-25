@@ -9,7 +9,4 @@ export default {
     "@stnd/fonts/national-park",
   ],
   styles: ["./forest.scss"],
-  hooks: {
-    "stnd:launcher:theme:register": "./register.js",
-  },
 };

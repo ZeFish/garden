@@ -10,7 +10,4 @@ export default {
     "@stnd/fonts/graveur",
   ],
   styles: ["./book.scss"],
-  hooks: {
-    "stnd:launcher:theme:register": "./register.js",
-  },
 };

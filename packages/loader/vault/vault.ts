@@ -4,14 +4,28 @@
  * Pre-filters published notes and computes all derived data at load
  * time so route files never need to re-derive slugs or indexes.
  *
- * Stores in each entry.data:
- *   _slug     — canonical URL segment (e.g. "explorer")
- *   _url      — absolute path (e.g. "/explorer")
- *   _filepath — absolute path to the source .md file
+ * ## Usage (routes)
  *
- * Builds two shared indexes (accessible via getVaultMeta()):
- *   validLinks — Map<string, string> for Press wikilink resolution
- *   imageIndex — Map<string, string> for Press image resolution
+ *   import { vault } from "@stnd/loader/vault";
+ *
+ *   const entries = vault.entries;
+ *   const { validLinks, imageIndex } = vault.meta;
+ *   const entry = vault.getEntry("my-slug");
+ *
+ * The `vault` singleton is the only API. Import it and use
+ * `vault.entries`, `vault.meta`, `vault.getEntry(slug)`, etc.
+ *
+ * ## Architecture
+ *
+ * The `Vault` class owns entries and meta indexes. A single instance
+ * lives on `globalThis.__vaultInstance` so it survives Vite's SSR
+ * code-splitting boundaries and is available to injected routes in
+ * both dev and build modes.
+ *
+ * The loader calls `vault.init(...)` once after scanning the vault.
+ * Routes can safely access `vault.entries` / `vault.meta` — if the
+ * loader hasn't run yet, the properties return safe empty defaults
+ * and a warning is logged.
  *
  * ⚠️  KNOWN LIMITATION — getCollection() is empty in dev mode
  * ─────────────────────────────────────────────────────────────────
@@ -20,11 +34,7 @@
  * IS stored correctly, but the astro:data-layer-content virtual
  * module fails to resolve in Vite's SSR context for injected routes.
  *
- * WORKAROUND: This loader stores entries on globalThis so routes
- * can read them via getVaultEntries() and getVaultMeta() instead
- * of getCollection(). Do NOT use getCollection() in route files.
- *
- * Observed on Astro 6.0.2 / Vite 7.x. May be fixed upstream.
+ * Observed on Astro 6.0.8 / Vite 7.x. Still not fixed upstream.
  * Full documentation:
  *   https://stnd.build/manual/04-api-reference/03-vault-loader
  * ─────────────────────────────────────────────────────────────────
@@ -37,13 +47,15 @@
  *     schema: z.object({ ... }).passthrough(),
  *   });
  *
- *   // [...slug].astro — use getVaultEntries(), NOT getCollection()
- *   import { getVaultMeta, getVaultEntries } from "@stnd/loader/vault";
- *   const entries = getVaultEntries();
- *   const { validLinks, imageIndex, vaultPath } = getVaultMeta();
+ *   // [...slug].astro
+ *   import { vault } from "@stnd/loader/vault";
+ *
+ *   const entries  = vault.entries;
+ *   const meta     = vault.meta;
+ *   const entry    = vault.getEntry("my-slug");
  */
 import type { Loader } from "astro/loaders";
-import { readFile } from "node:fs/promises";
+import { readFile, copyFile, mkdir } from "node:fs/promises";
 import { glob } from "glob";
 import path from "node:path";
 import { parse as parseYAML } from "yaml";
@@ -80,56 +92,274 @@ export interface VaultMeta {
   vaultPath: string;
 }
 
-// ─── Published Entry ─────────────────────────────────────────────
-
 export interface VaultEntry {
   id: string;
+  /** Display title — resolved once at load time (frontmatter title → filename). */
+  title: string;
+  /** Plain-text excerpt — first paragraph of body, trimmed to ~160 chars. */
+  excerpt: string;
   slug: string;
   url: string;
   body: string;
   data: Record<string, any>;
   filepath: string;
+  /** Rendered Press instance — set by the route after `press.parse()`. */
+  press?: any;
 }
 
-// ─── Shared state (globalThis survives Vite code-splitting) ──────
+// ─── Vault Class ─────────────────────────────────────────────────
 
 declare global {
-  var __vaultMeta: VaultMeta | undefined;
-  var __vaultEntries: VaultEntry[] | undefined;
+  var __vaultInstance: Vault | undefined;
 }
 
-/**
- * Access the vault indexes built during content loading.
- *
- * Use this instead of getCollection("vault") — see known limitation:
- * https://stnd.build/manual/04-api-reference/03-vault-loader
- */
-export function getVaultMeta(): VaultMeta {
-  if (!globalThis.__vaultMeta)
-    throw new Error("Vault not loaded yet — is vaultLoader configured?");
-  return globalThis.__vaultMeta;
-}
+const _log = Log({ scope: "vault" });
 
 /**
- * Access all published vault entries — works in both build and dev.
+ * The Vault — single instance that owns all published entries and
+ * computed indexes for an Obsidian vault.
  *
- * ⚠️  Use this instead of getCollection("vault") in route files.
- * getCollection() returns [] in dev mode due to a virtual module
- * resolution issue with custom loaders + injected routes.
- *
- * Full details: https://stnd.build/manual/04-api-reference/03-vault-loader
+ * Initialized by the loader at content-sync time.
+ * Consumed by routes via the exported `vault` singleton.
  */
-export function getVaultEntries(): VaultEntry[] {
-  if (globalThis.__vaultEntries === undefined) {
-    console.warn(
-      `[@stnd/loader/vault] getVaultEntries() called before vault loaded.\n` +
-        `If you're seeing this in dev mode, ensure vaultLoader is configured in content.config.ts.\n` +
-        `Do NOT use getCollection("vault") — it returns [] in dev with custom loaders.\n` +
-        `See: https://stnd.build/manual/04-api-reference/03-vault-loader`,
-    );
+export class Vault {
+  // ── Internal state ───────────────────────────────────────────
+
+  private _entries: VaultEntry[] = [];
+  private _meta: VaultMeta | null = null;
+  private _loaded = false;
+
+  // A promise that resolves once init() has been called. Useful if
+  // a route somehow evaluates before the loader finishes (edge case
+  // in dev hot-reload). Most routes won't need this.
+  private _readyResolve!: () => void;
+  private _ready: Promise<void>;
+
+  constructor() {
+    this._ready = new Promise<void>((resolve) => {
+      this._readyResolve = resolve;
+    });
   }
-  return globalThis.__vaultEntries ?? [];
+
+  // ── Initialization (called by the loader) ────────────────────
+
+  /**
+   * Populate the vault with scanned entries and computed indexes.
+   * Called once by `vaultLoader` after scanning the vault directory.
+   */
+  init(entries: VaultEntry[], meta: VaultMeta): void {
+    this._entries = entries;
+    this._meta = meta;
+    this._loaded = true;
+
+    // Resolve any pending ensureLoaded() callers
+    this._readyResolve();
+  }
+
+  // ── Public API ───────────────────────────────────────────────
+
+  /** Whether the vault has been initialized by the loader. */
+  get loaded(): boolean {
+    return this._loaded;
+  }
+
+  /** All published vault entries. */
+  get entries(): VaultEntry[] {
+    if (!this._loaded) {
+      _log.warn(
+        "vault.entries accessed before loader ran. " +
+          "Ensure vaultLoader is configured in content.config.ts.",
+      );
+    }
+    return this._entries;
+  }
+
+  /** Vault indexes: validLinks, imageIndex, vaultPath. */
+  get meta(): VaultMeta {
+    if (!this._meta) {
+      throw new Error(
+        "Vault not loaded yet — is vaultLoader configured in content.config.ts?",
+      );
+    }
+    return this._meta;
+  }
+
+  /**
+   * Convenience: find an entry by slug.
+   * Returns undefined if not found.
+   */
+  getEntry(slug: string): VaultEntry | undefined {
+    return this._entries.find((e) => e.slug === slug);
+  }
+
+  /**
+   * Convenience: find an entry by id.
+   * Returns undefined if not found.
+   */
+  getEntryById(id: string): VaultEntry | undefined {
+    return this._entries.find((e) => e.id === id);
+  }
+
+  /**
+   * Wait until the vault is loaded. Returns the vault instance.
+   *
+   * Useful in edge cases where a route might evaluate before the
+   * loader finishes (rare — mostly during dev hot-reload).
+   *
+   * @param timeoutMs - Maximum wait time (default: 5000ms). Set to 0 for no timeout.
+   */
+  async ensureLoaded(timeoutMs = 5000): Promise<this> {
+    if (this._loaded) return this;
+
+    if (timeoutMs <= 0) {
+      await this._ready;
+      return this;
+    }
+
+    await Promise.race([
+      this._ready,
+      new Promise<never>((_, reject) =>
+        setTimeout(
+          () =>
+            reject(
+              new Error(
+                `Vault not ready after ${timeoutMs}ms — is vaultLoader configured?`,
+              ),
+            ),
+          timeoutMs,
+        ),
+      ),
+    ]);
+
+    return this;
+  }
+
+  /** Number of published entries. */
+  get size(): number {
+    return this._entries.length;
+  }
+
+  // ── Queries ────────────────────────────────────────────────
+
+  /**
+   * Find all entries that link back to the given entry via wikilinks.
+   * Checks for `[[slug]]`, `[[slug|`, `[[title]]`, and `[[title|` patterns.
+   *
+   * @param entry - The entry to find backlinks for.
+   * @returns Array of `{ title, url }` for each linking entry.
+   */
+  backlinksFor(entry: VaultEntry): Array<{ title: string; url: string }> {
+    if (entry.data.show_backlinks === false) return [];
+
+    const backlinks: Array<{ title: string; url: string }> = [];
+    const entryTitle = entry.data.title || "";
+
+    for (const p of this._entries) {
+      if (p.slug === entry.slug) continue;
+      const body = p.body || "";
+      const has =
+        body.includes(`[[${entry.slug}]]`) ||
+        body.includes(`[[${entry.slug}|`) ||
+        (entryTitle &&
+          (body.includes(`[[${entryTitle}]]`) ||
+            body.includes(`[[${entryTitle}|`)));
+      if (has) {
+        backlinks.push({ title: p.title, url: p.url });
+      }
+    }
+
+    return backlinks;
+  }
+
+  /**
+   * Most recently created public entries.
+   *
+   * @param n - Number of entries to return (default: 5).
+   */
+  recent(n = 5): Array<{ title: string; url: string }> {
+    return this._entries
+      .filter((p) => p.data.visibility === "public" && p.data.created)
+      .sort(
+        (a, b) =>
+          new Date(b.data.created).getTime() -
+          new Date(a.data.created).getTime(),
+      )
+      .slice(0, n)
+      .map((p) => ({ title: p.title, url: p.url }));
+  }
+
+  /**
+   * Most recently modified public entries.
+   *
+   * @param n - Number of entries to return (default: 5).
+   */
+  recentlyModified(n = 5): Array<{ title: string; url: string }> {
+    return this._entries
+      .filter((p) => p.data.visibility === "public" && p.data.modified)
+      .sort(
+        (a, b) =>
+          new Date(b.data.modified).getTime() -
+          new Date(a.data.modified).getTime(),
+      )
+      .slice(0, n)
+      .map((p) => ({ title: p.title, url: p.url }));
+  }
+
+  // ── Image Pipeline ─────────────────────────────────────────
+
+  /**
+   * Resolve vault images in a parsed Press instance: rewrite `<img>` src
+   * attributes to `/assets/vault/…` and copy the source files into both
+   * `public/` and `dist/` so they're available in dev and build.
+   *
+   * Replaces the manual `press.transformImages` + `copyFile` block that
+   * routes previously had to do themselves.
+   *
+   * @param press - A Press instance that has already been parsed (`await press.parse()`).
+   * @returns Promise that resolves once all file copies are complete.
+   *
+   * @example
+   *   const press = new Press(entry.body, { validLinks: vault.validLinks, ... });
+   *   await press.parse();
+   *   await vault.processImages(press);
+   */
+  async processImages(press: {
+    transformImages: (fn: (src: string) => string) => any;
+    isProcessed?: boolean;
+  }): Promise<void> {
+    const { imageIndex } = this.meta;
+    const publicPath = path.resolve(process.cwd(), "public");
+    const distPath = path.resolve(process.cwd(), "dist");
+    const copyPromises: Promise<void>[] = [];
+
+    press.transformImages((src: string) => {
+      const filename = decodeURIComponent(path.basename(src));
+      const resolved = imageIndex.get(filename);
+
+      if (resolved) {
+        const copyTo = (dir: string) =>
+          mkdir(path.join(dir, "assets/vault"), { recursive: true }).then(() =>
+            copyFile(resolved, path.join(dir, "assets/vault", filename)),
+          );
+
+        copyPromises.push(
+          Promise.all([copyTo(publicPath), copyTo(distPath)]).then(() => {}),
+        );
+      }
+
+      return `/assets/vault/${encodeURIComponent(filename)}`;
+    });
+
+    await Promise.all(copyPromises);
+  }
 }
+
+// ─── Singleton ───────────────────────────────────────────────────
+// Reuse any existing instance on globalThis (survives Vite HMR and
+// SSR code-splitting boundaries). Create a fresh one otherwise.
+
+export const vault: Vault =
+  globalThis.__vaultInstance ?? (globalThis.__vaultInstance = new Vault());
 
 // ─── Slug Resolution ─────────────────────────────────────────────
 // Priority: permalink → slug → slugify(title) → slugify(filename)
@@ -154,7 +384,10 @@ function parseFrontmatter(raw: string): {
   const match = raw.match(/^---\r?\n([\s\S]*?)\r?\n---/);
   if (!match) return { frontmatter: {}, body: raw };
   try {
-    const parsed = parseYAML(match[1], { uniqueKeys: false, logLevel: "error" });
+    const parsed = parseYAML(match[1], {
+      uniqueKeys: false,
+      logLevel: "error",
+    });
     return {
       frontmatter: parsed && typeof parsed === "object" ? parsed : {},
       body: raw.slice(match[0].length).trimStart(),
@@ -168,6 +401,30 @@ function parseFrontmatter(raw: string): {
 
 function digest(content: string): string {
   return crypto.createHash("md5").update(content).digest("hex").slice(0, 12);
+}
+
+// ─── Excerpt ─────────────────────────────────────────────────────
+
+function createExcerpt(body: string, maxLength = 160): string {
+  // Strip common markdown/obsidian syntax, grab first paragraph
+  const clean = body
+    .replace(/^---[\s\S]*?---/, "") // frontmatter (shouldn't be here, but safety)
+    .replace(/^[ \t>]*::\s*\w+.*$/gm, "") // ::syntax blocks
+    .replace(/%%[\s\S]*?%%/g, "") // obsidian comments
+    .replace(/!\[\[.*?\]\]/g, "") // embedded images/files
+    .replace(/\[\[([^\]|]+\|)?([^\]]+)\]\]/g, "$2") // wikilinks → display text
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1") // markdown links → text
+    .replace(/[#*_~`>]/g, "") // formatting chars
+    .trim();
+
+  // First non-empty paragraph
+  const paragraphs = clean.split(/\n\s*\n/);
+  const first = paragraphs.find((p) => p.trim().length > 0)?.trim() || "";
+
+  // Collapse whitespace and trim to max length at word boundary
+  const collapsed = first.replace(/\s+/g, " ");
+  if (collapsed.length <= maxLength) return collapsed;
+  return collapsed.slice(0, maxLength).replace(/\s+\S*$/, "") + "…";
 }
 
 // ─── Loader ──────────────────────────────────────────────────────
@@ -231,6 +488,11 @@ export function vaultLoader(options: VaultLoaderOptions): Loader {
         const slug = resolveSlug(frontmatter, filepath);
         const url = `/${slug}`;
 
+        // Resolve display title and excerpt once
+        const title =
+          frontmatter.title || path.basename(filepath, path.extname(filepath));
+        const excerpt = frontmatter.description || createExcerpt(body);
+
         // Inject computed fields so routes never need to re-derive
         frontmatter._slug = slug;
         frontmatter._url = url;
@@ -238,8 +500,16 @@ export function vaultLoader(options: VaultLoaderOptions): Loader {
 
         store.set({ id, data: frontmatter, body, digest: digest(raw) });
 
-        // Also store in globalThis for route access (bypasses getCollection)
-        entries.push({ id, slug, url, body, data: frontmatter, filepath });
+        entries.push({
+          id,
+          title,
+          excerpt,
+          slug,
+          url,
+          body,
+          data: frontmatter,
+          filepath,
+        });
 
         // ── validLinks for wikilink resolution ────────────────
         validLinks.set(slug, url);
@@ -253,7 +523,7 @@ export function vaultLoader(options: VaultLoaderOptions): Loader {
         validLinks.set(slugify(filename), url);
         validLinks.set(filename.toLowerCase(), url);
 
-        // Also index by relative path (e.g., "platform/photographie" for Platform/Photographie.md)
+        // Also index by relative path (e.g. "platform/photographie")
         const relPath = path.relative(vaultPath, filepath).replace(/\.md$/, "");
         const slugifiedPath = relPath
           .split(path.sep)
@@ -280,22 +550,21 @@ export function vaultLoader(options: VaultLoaderOptions): Loader {
 
       const imageIndex = new Map<string, string>();
       for (const filepath of imageFiles) {
-        // Vault paths might have url-encoded parts when written via markdown
         const filename = decodeURIComponent(path.basename(filepath));
         if (!imageIndex.has(filename)) imageIndex.set(filename, filepath);
       }
 
-      // ── 4. Store shared meta for route consumption ───────────
+      // ── 4. Initialize the vault singleton ────────────────────
 
-      globalThis.__vaultMeta = { validLinks, imageIndex, vaultPath };
-      globalThis.__vaultEntries = entries;
+      const meta: VaultMeta = { validLinks, imageIndex, vaultPath };
+      vault.init(entries, meta);
 
       log.info(
         `Ready — ${published} published, ${skipped} skipped, ${imageIndex.size} images`,
       );
       log.warn(
         `⚠ getCollection("vault") returns [] in dev mode (Astro 6 limitation with custom loaders + injected routes). ` +
-          `Use getVaultEntries() / getVaultMeta() instead. ` +
+          `Use \`import { vault } from "@stnd/loader/vault"\` instead. ` +
           `Details: https://stnd.build/manual/04-api-reference/03-vault-loader`,
       );
     },

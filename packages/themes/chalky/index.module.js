@@ -5,7 +5,4 @@ export default {
   meta: { type: "theme", themeId: "chalky", label: "Chalky" },
   styles: ["./chalky.scss"],
   dependencies: ["@stnd/fonts/jimmy", "@stnd/fonts/brixton"],
-  hooks: {
-    "stnd:launcher:theme:register": "./register.js",
-  },
 };

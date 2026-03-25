@@ -49,6 +49,16 @@
   display: grid;
   align-content: start;
   margin-inline: auto;
+
+  /* Left-aligned variant — content hugs the left edge */
+  &.left {
+    margin-inline: 0;
+    grid-template-columns:
+      [hero-start feature-start editorial-start content-start] var(
+        --content-width
+      )
+      [content-end editorial-end feature-end] 1fr [hero-end];
+  }
   grid-template-columns:
     [hero-start] var(--content-width-hero) [feature-start] var(
       --content-width-feature
@@ -64,14 +74,14 @@
   transition: grid-template-columns var(--transition);
 
   position: relative;
-  max-width: var(--max-width);
+  max-width: var(--prose-max-width, var(--max-width));
   /*z-index: var(--z-base);*/
   /* Default content positioning */
 
   > * {
     grid-column: content;
     min-width: 0; /* Prevents grid blowout from code blocks and tables */
-    max-width: var(--max-width);
+    max-width: var(--prose-max-width, var(--max-width));
     transition:
       margin-inline var(--transition),
       padding-inline var(--transition);

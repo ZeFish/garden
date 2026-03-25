@@ -59,7 +59,7 @@ press.transformImages((src) => {
 
 const fm = page.frontmatter;
 const title = press.title;
-const description = press.preview;
+const description = new Press(page.raw).excerpt;
 ---
 
 <Base title={title} description={description}>

@@ -64,7 +64,7 @@ body {
   padding: var(--gap-body);
   padding-top: var(--gap-header);
   padding-bottom: var(--gap-footer);
-  max-width: var(--max-width);
+  max-width: var(--body-max-width, var(--max-width));
   margin-inline: auto;
 
   transition:
@@ -94,6 +94,24 @@ main {
 ::selection {
   background: oklch(from var(--color-yellow) l c h / 0.15);
   color: var(--color-accent);
+}
+
+/* =========================== */
+/* TEXT LINE WIDTH              */
+/* =========================== */
+/* Comfortable reading length for text elements — works everywhere,
+   not just inside .prose. Images, tables, code blocks are not affected. */
+
+p,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+li,
+blockquote {
+  max-width: var(--line-width);
 }
 
 /* Horizontal rules */

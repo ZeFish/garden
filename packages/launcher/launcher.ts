@@ -304,9 +304,16 @@ export async function bootLauncher() {
   // 5. Load Content entries (via hook)
   try {
     const contentResults = await runHook("stnd:launcher:content:register");
-    const entries = contentResults?.flat().filter(Boolean) || [];
+    const allEntries = contentResults?.flat().filter(Boolean) || [];
+    // Deduplicate by id (runHook may call the same handler multiple times)
+    const seen = new Set();
+    const entries = allEntries.filter((entry: any) => {
+      if (!entry.id || seen.has(entry.id)) return false;
+      seen.add(entry.id);
+      return true;
+    });
     entries.forEach((entry: any) => {
-      if (!entry.id || !entry.url) return;
+      if (!entry.url) return;
       register(
         `::go ${entry.type || "page"} ${entry.id}`,
         {

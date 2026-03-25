@@ -10,7 +10,4 @@ export default {
     "@stnd/fonts/ibm-plex-mono",
   ],
   styles: ["./paper.scss"],
-  hooks: {
-    "stnd:launcher:theme:register": "./register.js",
-  },
 };

@@ -4,9 +4,6 @@ export default {
   description: "Registers the Adrien theme.",
   meta: { type: "theme", themeId: "adrien", label: "Adrien" },
   styles: ["./adrien.scss"],
-  hooks: {
-    "stnd:launcher:theme:register": "./register.js",
-  },
 
   dependencies: ["@stnd/fonts/quicksand"]
 };

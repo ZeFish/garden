@@ -38,7 +38,8 @@
 
   // Check global window variable as fallback (set via window.__HIDE_LAUNCHER_LOGIN__)
   let shouldHideLogin = $derived(
-    hideLogin || (typeof window !== "undefined" && window.__HIDE_LAUNCHER_LOGIN__),
+    hideLogin ||
+      (typeof window !== "undefined" && window.__HIDE_LAUNCHER_LOGIN__),
   );
 
   // --- STATE (Synced with Engine) ---
@@ -582,7 +583,7 @@
               <button
                 class="std-launcher-item ghost"
                 class:active={i === activeIndex}
-                onclick={() => execute(item)}
+                onclickcapture={() => execute(item)}
                 onmouseenter={() => (activeIndex = i)}
               >
                 <span class="std-launcher-item-icon">
@@ -888,7 +889,7 @@
     width: 100%;
     padding: var(--trim) var(--leading) !important;
     background: transparent;
-    margin: var(--trim) 0 !important;
+    margin: 0 !important;
     border: none;
     border-radius: var(--radius);
     cursor: pointer;

@@ -9,7 +9,4 @@ export default {
     "@stnd/fonts/calsans",
   ],
   styles: ["./clean.scss"],
-  hooks: {
-    "stnd:launcher:theme:register": "./register.js",
-  },
 };

@@ -116,7 +116,7 @@ export function extractTitleFromContent(content) {
  * - Combined multiple regex replacements into single passes
  * - Optimized paragraph extraction (avoid split, use match)
  */
-export function createPreview(content, options = {}) {
+export function createExcerpt(content, options = {}) {
   if (!content) return "";
 
   const config = {
@@ -128,15 +128,11 @@ export function createPreview(content, options = {}) {
   let text = String(content);
   text = text.replace(/^---[\s\S]*?---/, "");
 
-  // Combined directive removal
-  text = text.replace(
-    /^::[a-zA-Z][\w-]*[^\n]*\n[\s\S]*?^::end|^::[a-zA-Z][\w-]*.*$/gm,
-    "",
-  );
-
-  const excerptIndex = text.search(/^::excerpt\s*$/m);
+  let hasExplicitExcerpt = false;
+  const excerptIndex = text.search(/^[ \t>]*::\s*excerpt\s*$/m);
   if (excerptIndex !== -1) {
     text = text.substring(0, excerptIndex).trim();
+    hasExplicitExcerpt = true;
   } else {
     text = text.trimStart();
     const match = text.match(/\n\s*\n/);
@@ -144,6 +140,12 @@ export function createPreview(content, options = {}) {
       text = text.substring(0, match.index);
     }
   }
+
+  // Combined directive removal
+  text = text.replace(
+    /^::[a-zA-Z][\w-]*[^\n]*\n[\s\S]*?^::end|^::[a-zA-Z][\w-]*.*$/gm,
+    "",
+  );
 
   // Combined stripping (code blocks, images, headings, horizontal rules)
   text = text.replace(
@@ -166,11 +168,22 @@ export function createPreview(content, options = {}) {
   text = text.replace(/<[^>]*>/g, "");
   text = text.replace(/\s+/g, " ").trim();
 
+  if (hasExplicitExcerpt) {
+    return text;
+  }
+
   const words = text.split(" ");
   if (words.length <= config.length) return text;
 
   return words.slice(0, config.length).join(" ") + config.ellipsis;
 }
+
+export const createPreview = createExcerpt;
+export const excerpt = createExcerpt;
+
+export const press = {
+  excerpt: createExcerpt,
+};
 
 // ─── Reading Time ────────────────────────────────────────────────
 

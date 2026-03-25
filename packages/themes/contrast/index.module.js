@@ -8,7 +8,4 @@ export default {
         "@stnd/fonts/oktah",
     ],
     styles: ["./contrast.scss"],
-    hooks: {
-        "stnd:launcher:theme:register": "./register.js",
-    },
 };

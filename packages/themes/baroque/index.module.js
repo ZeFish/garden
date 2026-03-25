@@ -10,7 +10,4 @@ export default {
     "@stnd/fonts/monolisa",
     "@stnd/fonts/fraunces",
   ],
-  hooks: {
-    "stnd:launcher:theme:register": "./register.js",
-  },
 };

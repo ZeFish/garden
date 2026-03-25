@@ -4,9 +4,6 @@ export default {
   description: "Registers the Manifeste theme.",
   meta: { type: "theme", themeId: "manifeste", label: "Manifeste" },
   styles: ["./manifeste.scss"],
-  hooks: {
-    "stnd:launcher:theme:register": "./register.js",
-  },
   dependencies: [
     "@stnd/fonts/tiempos-headline",
     "@stnd/fonts/joly",

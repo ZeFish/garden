@@ -9,7 +9,4 @@ export default {
     "@stnd/fonts/brixton",
     "@stnd/fonts/monaspace-xenon",
   ],
-  hooks: {
-    "stnd:launcher:theme:register": "./register.js",
-  },
 };

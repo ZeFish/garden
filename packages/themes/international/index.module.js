@@ -5,7 +5,4 @@ export default {
   meta: { type: "theme", themeId: "international", label: "International" },
   styles: ["./international.scss"],
   dependencies: ["@stnd/fonts/cargo-diatype"],
-  hooks: {
-    "stnd:launcher:theme:register": "./register.js",
-  },
 };

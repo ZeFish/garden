@@ -10,7 +10,4 @@ export default {
     "@stnd/fonts/helvetica-mono",
   ],
   styles: ["./swiss.scss"],
-  hooks: {
-    "stnd:launcher:theme:register": "./register.js",
-  },
 };

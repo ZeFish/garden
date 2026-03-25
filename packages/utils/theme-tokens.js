@@ -68,6 +68,8 @@ export const TOKEN_MAP_RAW = [
   ["color-italic", "color"],
   ["color-accent", "color"],
   // Tier 3 — Layout
+  ["body-max-width", "value"],
+  ["prose-max-width", "value"],
   ["line-width", "number"],
   // Vertical rhythm
   ["margin", "number"],
@@ -101,6 +103,54 @@ export const RAW_SANITIZER_MAP = new Map(TOKEN_MAP_RAW);
 /** Set of quoted (font-family) token names */
 export const QUOTED_TOKEN_SET = new Set(TOKEN_MAP_QUOTED);
 
+// ── Frontmatter → CSS custom properties ────────────────────────────
+
+/**
+ * Convert a frontmatter object into a CSS inline style string of
+ * custom properties (e.g. `--accent: #b45309; --font-text: "Inter"`).
+ *
+ * Only keys that match known token names are emitted. Null / empty
+ * values are skipped. Quoted tokens (font families) are wrapped in
+ * double quotes; raw tokens are passed through as-is.
+ *
+ * @param {Record<string, unknown>} frontmatter
+ * @returns {string | undefined} The inline style string, or undefined if no tokens matched.
+ *
+ * @example
+ *   import { buildTokenStyle } from "@stnd/utils/theme-tokens";
+ *   const style = buildTokenStyle(entry.data);
+ *   // → "--accent: #b45309; --font-text: \"Inter\""
+ */
+export function buildTokenStyle(frontmatter) {
+  if (!frontmatter || typeof frontmatter !== "object") return undefined;
+
+  const parts = [];
+  const seen = new Set();
+
+  const emit = (key, val) => {
+    if (seen.has(key)) return;
+    if (val == null || val === "") return;
+
+    if (QUOTED_TOKEN_SET.has(key)) {
+      const clean = String(val).replace(/^["']|["']$/g, "");
+      parts.push(`--${key}: "${clean}"`);
+    } else {
+      parts.push(`--${key}: ${val}`);
+    }
+    seen.add(key);
+  };
+
+  for (const [key] of TOKEN_MAP_RAW) {
+    emit(key, frontmatter[key]);
+  }
+
+  for (const key of TOKEN_MAP_QUOTED) {
+    emit(key, frontmatter[key]);
+  }
+
+  return parts.length > 0 ? parts.join("; ") : undefined;
+}
+
 // ── Grouped tokens (for UI dropdowns / token pickers) ────────────
 
 /** @type {Array<{title: string, keys: string[], defaults?: Record<string, string>}>} */
@@ -108,26 +158,46 @@ export const TOKEN_GROUPS = [
   {
     title: "Color Seeds",
     keys: ["foreground", "background", "accent"],
-    defaults: { foreground: '"#1c1917"', background: '"#faf7f2"', accent: '"#b45309"' },
+    defaults: {
+      foreground: '"#1c1917"',
+      background: '"#faf7f2"',
+      accent: '"#b45309"',
+    },
   },
   {
     title: "Colors — Light",
     keys: [
-      "color-light-foreground", "color-light-background", "color-light-accent",
-      "color-light-red", "color-light-orange", "color-light-yellow",
-      "color-light-green", "color-light-cyan", "color-light-blue",
-      "color-light-purple", "color-light-pink",
-      "color-light-bold", "color-light-italic",
+      "color-light-foreground",
+      "color-light-background",
+      "color-light-accent",
+      "color-light-red",
+      "color-light-orange",
+      "color-light-yellow",
+      "color-light-green",
+      "color-light-cyan",
+      "color-light-blue",
+      "color-light-purple",
+      "color-light-pink",
+      "color-light-bold",
+      "color-light-italic",
     ],
   },
   {
     title: "Colors — Dark",
     keys: [
-      "color-dark-foreground", "color-dark-background", "color-dark-accent",
-      "color-dark-red", "color-dark-orange", "color-dark-yellow",
-      "color-dark-green", "color-dark-cyan", "color-dark-blue",
-      "color-dark-purple", "color-dark-pink",
-      "color-dark-bold", "color-dark-italic",
+      "color-dark-foreground",
+      "color-dark-background",
+      "color-dark-accent",
+      "color-dark-red",
+      "color-dark-orange",
+      "color-dark-yellow",
+      "color-dark-green",
+      "color-dark-cyan",
+      "color-dark-blue",
+      "color-dark-purple",
+      "color-dark-pink",
+      "color-dark-bold",
+      "color-dark-italic",
     ],
   },
   {
@@ -137,25 +207,46 @@ export const TOKEN_GROUPS = [
   {
     title: "Typography — Fonts",
     keys: ["font-header", "font-text", "font-monospace", "font-interface"],
-    defaults: { "font-header": '"Inter"', "font-text": '"Inter"', "font-monospace": '"JetBrains Mono"', "font-interface": '"Inter"' },
+    defaults: {
+      "font-header": '"Inter"',
+      "font-text": '"Inter"',
+      "font-monospace": '"JetBrains Mono"',
+      "font-interface": '"Inter"',
+    },
   },
   {
     title: "Typography — Metrics",
     keys: [
-      "optical-ratio", "font-density", "line-width",
-      "font-weight", "font-weight-bold",
-      "font-header-weight", "font-header-letter-spacing",
-      "font-header-line-height", "font-header-style",
+      "optical-ratio",
+      "font-density",
+      "line-width",
+      "font-weight",
+      "font-weight-bold",
+      "font-header-weight",
+      "font-header-letter-spacing",
+      "font-header-line-height",
+      "font-header-style",
     ],
-    defaults: { "optical-ratio": "1.414", "font-density": "1.5", "line-width": "65ch", "font-weight": "400", "font-weight-bold": "700", "font-header-weight": "700" },
+    defaults: {
+      "optical-ratio": "1.414",
+      "font-density": "1.5",
+      "line-width": "65ch",
+      "font-weight": "400",
+      "font-weight-bold": "700",
+      "font-header-weight": "700",
+    },
   },
   {
     title: "Typography — Advanced",
     keys: [
-      "font-feature", "font-variation",
-      "font-header-feature", "font-header-variation",
-      "font-monospace-feature", "font-monospace-variation",
-      "font-interface-feature", "font-interface-variation",
+      "font-feature",
+      "font-variation",
+      "font-header-feature",
+      "font-header-variation",
+      "font-monospace-feature",
+      "font-monospace-variation",
+      "font-interface-feature",
+      "font-interface-variation",
     ],
   },
   {

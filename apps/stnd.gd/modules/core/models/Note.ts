@@ -21,7 +21,7 @@ import {
 import Log from "@stnd/log";
 import {
   extractTitleFromContent,
-  createPreview,
+  press,
   applyFrontmatterEnrichment,
   extractCssVariables,
   generateOgImageUrl,
@@ -295,7 +295,7 @@ export class Note extends StandardModel<NoteData, Root> {
         userId,
         title,
         data.content,
-        createPreview(data.content || ""),
+        new Press(data.content || "").excerpt,
         visibility,
         now,
         now,
@@ -369,7 +369,7 @@ export class Note extends StandardModel<NoteData, Root> {
       );
       values.push(
         updates.content,
-        createPreview(updates.content),
+        new Press(updates.content).excerpt,
         JSON.stringify(frontmatter),
         Note.calculateContentScore(
           updates.content,
@@ -690,7 +690,7 @@ export class Note extends StandardModel<NoteData, Root> {
       head: press.head || "",
       meta: {
         title: press.title,
-        description: press.preview,
+        description: new Press(contentToRender).excerpt,
         image: imageUrl,
         score: Note.calculateContentScore(content, press.title),
         readingTime: press.readingTime,

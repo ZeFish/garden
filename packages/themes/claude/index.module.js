@@ -4,9 +4,6 @@ export default {
   description: "Registers the Claude theme.",
   meta: { type: "theme", themeId: "claude", label: "Claude" },
   styles: ["./claude.scss"],
-  hooks: {
-    "stnd:launcher:theme:register": "./register.js",
-  },
 
   dependencies: ["@stnd/fonts/monolisa"]
 };

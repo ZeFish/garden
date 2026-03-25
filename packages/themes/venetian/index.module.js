@@ -4,9 +4,6 @@ export default {
   description: "Registers the Venetian theme.",
   meta: { type: "theme", themeId: "venetian", label: "Venetian" },
   styles: ["./venetian.scss"],
-  hooks: {
-    "stnd:launcher:theme:register": "./register.js",
-  },
 
   dependencies: ["@stnd/fonts/eb-garamond"]
 };

@@ -84,12 +84,13 @@ Import from `@stnd/press/helpers` to avoid pulling in the rendering engine:
 import {
   parseFrontmatter, // Parse YAML frontmatter from markdown
   extractTitleFromContent, // Extract title from headings or first line
-  createPreview, // Generate plain-text excerpt
+  excerpt, // Generate plain-text excerpt (alias) — prefer `press.excerpt`
   getReadingTime, // Estimate reading time
   applyFrontmatterEnrichment, // Add computed metadata to frontmatter
   extractCssVariables, // Convert stnd_* keys to CSS custom properties
   generateOgImageUrl, // Build OG image URL from metadata
   shouldShowIndex, // Check if content needs a table of contents
+  press, // small bridge object — use `press.excerpt(...)` as the preferred API
 } from "@stnd/press/helpers";
 ```
 

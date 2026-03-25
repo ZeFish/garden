@@ -55,6 +55,7 @@
   --gap-header: var(--space-8);
   --gap-footer: calc(var(--gap-body) * 1.5);
   --gap-grid-img: var(--space-d4);
+  --gap-multiplicator: 2;
 
   --breakpoint-mobile: #{$mobile};
   --breakpoint-sm: #{$small};
@@ -95,6 +96,10 @@
   --line-height-relaxed: calc(1 + (var(--line-height) - 1) * 1.5);
 
   --max-width: 1400px;
+
+  /* Named width tokens */
+  --body-max-width: var(--max-width);
+  --prose-max-width: var(--max-width);
 
   --tracking-tight: -0.01em;
   --tracking-neutral: 0em;

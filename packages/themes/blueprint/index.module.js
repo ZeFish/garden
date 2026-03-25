@@ -5,7 +5,4 @@ export default {
   meta: { type: "theme", themeId: "blueprint", label: "Blueprint" },
   styles: ["./blueprint.scss"],
   dependencies: ["@stnd/fonts/monolisa"],
-  hooks: {
-    "stnd:launcher:theme:register": "./register.js",
-  },
 };

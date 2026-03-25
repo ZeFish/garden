@@ -5,7 +5,4 @@ export default {
   meta: { type: "theme", themeId: "kernel", label: "Kernel" },
   dependencies: ["@stnd/fonts/monolisa", "@stnd/fonts/fraunces"],
   styles: ["./kernel.scss"],
-  hooks: {
-    "stnd:launcher:theme:register": "./register.js",
-  },
 };
