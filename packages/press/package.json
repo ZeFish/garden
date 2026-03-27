@@ -19,6 +19,7 @@
     "./*": "./*.js"
   },
   "dependencies": {
+    "@stnd/dom": "workspace:*",
     "@stnd/log": "workspace:*",
     "@stnd/utils": "workspace:*",
     "dompurify": "^3.3.1",

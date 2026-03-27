@@ -315,7 +315,6 @@ const renderedItems = safeItems.map((item) => {
       box-shadow var(--transition-slow),
       min-height var(--transition-slow),
       padding var(--transition);
-    max-width: 100%;
     pointer-events: none;
     font-family: var(--font-interface);
   }
@@ -344,7 +343,8 @@ const renderedItems = safeItems.map((item) => {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin: 0;
+    max-width: var(--body-max-width, 100%);
+    margin-inline: auto;
     pointer-events: auto;
   }
 

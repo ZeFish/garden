@@ -48,7 +48,6 @@
 :where(.prose) {
   display: grid;
   align-content: start;
-  margin-inline: auto;
 
   /* Left-aligned variant — content hugs the left edge */
   &.left {
@@ -59,17 +58,19 @@
       )
       [content-end editorial-end feature-end] 1fr [hero-end];
   }
+
   grid-template-columns:
-    [hero-start] var(--content-width-hero) [feature-start] var(
-      --content-width-feature
+    [hero-start] var(--content-width-hero)
+    [feature-start] var(--content-width-feature) [editorial-start] var(
+      --content-width-editorial
     )
-    [editorial-start] var(--content-width-editorial) [content-start] var(
-      --content-width
+    [content-start] var(--content-width) [content-end] var(
+      --content-width-editorial
     )
-    [content-end] var(--content-width-editorial) [editorial-end] var(
-      --content-width-feature
+    [editorial-end] var(--content-width-feature) [feature-end] var(
+      --content-width-hero
     )
-    [feature-end] var(--content-width-hero) [hero-end];
+    [hero-end];
 
   transition: grid-template-columns var(--transition);
 
@@ -80,8 +81,8 @@
 
   > * {
     grid-column: content;
-    min-width: 0; /* Prevents grid blowout from code blocks and tables */
-    max-width: var(--prose-max-width, var(--max-width));
+    min-width: 0;
+    /* Prevents grid blowout from code blocks and tables */
     transition:
       margin-inline var(--transition),
       padding-inline var(--transition);
@@ -97,12 +98,15 @@
   .editorial {
     grid-column: editorial;
     margin-inline: 0;
+    max-width: none;
   }
 
   .feature {
     grid-column: feature;
     margin-inline: 0;
+    max-width: none;
   }
+
   .full,
   .hero {
     grid-column: hero;
@@ -123,7 +127,8 @@
   /* =========================== */
   .video-container {
     position: relative;
-    padding-bottom: 56.25%; /* 16:9 aspect ratio */
+    padding-bottom: 56.25%;
+    /* 16:9 aspect ratio */
     height: 0;
     overflow: hidden;
     border-radius: var(--radius);
@@ -177,6 +182,12 @@
       margin-block-start: var(--gap-grid-img) !important;
     }
   }
+  /* Left-aligned variant — content hugs the left edge */
+  &:not(.no-grid).left p:has(img) img,
+  &:not(.no-grid).left p:has(img) img:first-child,
+  &:not(.no-grid).left p:has(img) img:last-child {
+    margin-inline: 0 !important;
+  }
 
   /* Note: Page's main title h1:first-child retains spacing via direct child selector */
   /* The > h1:first-child selector in h1 rule ensures it overrides rhythm's > * margin-reset */
@@ -215,6 +226,7 @@
       margin-inline: 0 !important;
     }
   }
+
   @media (max-width: #{$small}) {
     .card.accent,
     .card.feature,

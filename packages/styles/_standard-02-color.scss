@@ -342,7 +342,7 @@
   --color-dark: var(--color-light-foreground);
   --color-darker: oklch(from var(--color-dark) l c h / 0.15);
 
-  --color-glass: oklch(from var(--color-background) l c h / 0.5);
+  --color-glass: oklch(from var(--color-background) l c h / 0.8);
 
   /* ===================================================================
      STAGE 5: SHADOWS & SURFACES

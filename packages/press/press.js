@@ -26,6 +26,15 @@ import { parse as parseYAML } from "yaml";
 import { parseHTML } from "linkedom";
 import Log from "@stnd/log";
 import { cfImage, cfImageSrcset, slugify } from "@stnd/utils";
+import {
+  transformImages as _transformImages,
+  enhanceImages as _enhanceImages,
+  extractImages as _extractImages,
+  extractHeadings as _extractHeadings,
+  extractElements as _extractElements,
+  removeElements as _removeElements,
+  partition as _partition,
+} from "@stnd/dom";
 
 // Re-export lightweight helpers for convenience.
 // For bundle-conscious consumers, import from "@stnd/press/helpers" directly.
@@ -257,6 +266,8 @@ const DEFAULT_OPTIONS = {
   frontmatter: null, // Pre-parsed frontmatter. Skips re-parsing from content.
   filepath: null, // Source file path. Enables lazy slug derivation via press.slug.
   validLinks: null, // Map of slug -> url for resolving wikilinks
+  slug: null, // Override slug derivation (e.g. vault-resolved slug)
+  id: null, // Identifier (e.g. vault entry id)
 };
 
 function escapeHtml(str) {
@@ -368,6 +379,7 @@ export class Press {
     this._readingTime = null;
     this._wordCount = null;
     this._head = "";
+    this._body = undefined; // undefined = not computed
   }
 
   // ─── Computed Properties ─────────────────────────────────────
@@ -380,12 +392,32 @@ export class Press {
     return this._frontmatter;
   }
 
+  get id() {
+    return this.options.id || this.slug;
+  }
+
   get slug() {
     if (!this._slugComputed) {
-      this._slug = deriveSlug(this.options.filepath, this.frontmatter);
+      this._slug = this.options.slug ?? deriveSlug(this.options.filepath, this.frontmatter);
       this._slugComputed = true;
     }
     return this._slug;
+  }
+
+  get url() {
+    return `/${this.slug}`;
+  }
+
+  get body() {
+    if (this._body === undefined) {
+      const { body } = parseFrontmatter(this.content);
+      this._body = body;
+    }
+    return this._body;
+  }
+
+  get filepath() {
+    return this.options.filepath || null;
   }
 
   get title() {
@@ -463,110 +495,103 @@ export class Press {
     return this._html !== null;
   }
 
+  /**
+   * Replace the rendered HTML. Use after external transformations
+   * (e.g. vault.processImages) that return a new HTML string.
+   * @param {string} html - New HTML content
+   * @returns {Press} this (chainable)
+   */
+  setHtml(html) {
+    this._html = html;
+    return this;
+  }
+
   // ─── Utilities ───────────────────────────────────────────────
 
   /**
    * Transform all <img /> src attributes in the rendered HTML using a callback.
+   * @deprecated Use `transformImages` from `@stnd/dom` directly.
    * @param {(src: string) => string} fn - Receives the original src, returns the new src.
    * @returns {Press} this (chainable)
    */
   transformImages(fn) {
     if (!this.isProcessed) return this;
-
-    const { document } = parseHTML(this._html);
-    for (const img of document.querySelectorAll("img")) {
-      const src = img.getAttribute("src");
-      if (src) img.setAttribute("src", fn(src));
-    }
-    this._html = document.toString();
+    this._html = _transformImages(this._html, fn);
     return this;
   }
 
   /**
    * Enhance all <img /> elements — callback returns { src?, srcset?, sizes? }.
-   * Use this when you need to set multiple attributes (e.g. for responsive images).
-   * For simple src-only rewrites, use transformImages().
+   * @deprecated Use `enhanceImages` from `@stnd/dom` directly.
    * @param {(src: string) => { src?: string, srcset?: string, sizes?: string }} fn
    * @returns {Press} this (chainable)
    */
   enhanceImages(fn) {
     if (!this.isProcessed) return this;
-
-    const { document } = parseHTML(this._html);
-    for (const img of document.querySelectorAll("img")) {
-      const src = img.getAttribute("src");
-      if (!src) continue;
-      const result = fn(src);
-      if (!result) continue;
-      if (result.src) img.setAttribute("src", result.src);
-      if (result.srcset) img.setAttribute("srcset", result.srcset);
-      if (result.sizes) img.setAttribute("sizes", result.sizes);
-    }
-    this._html = document.toString();
+    this._html = _enhanceImages(this._html, fn);
     return this;
   }
 
   /**
    * Extract all <img /> tags from the rendered HTML.
-   * Modifies the internal HTML by removing the images (and empty parent <p> tags).
+   * @deprecated Use `extractImages` from `@stnd/dom` directly.
    * @returns {Array<{src: string, alt: string}>} Array of extracted images.
    */
   extractImages() {
     if (!this.isProcessed) return [];
-
-    const { document } = parseHTML(this._html);
-    const imgEls = Array.from(document.querySelectorAll("img"));
-    const images = [];
-
-    for (const img of imgEls) {
-      images.push({
-        src: img.getAttribute("src"),
-        alt: img.getAttribute("alt") || "",
-      });
-
-      const parent = img.parentElement;
-      img.remove();
-
-      // Clean up empty wrapping paragraphs (often generated by markdown-it)
-      if (parent && parent.tagName === "P" && parent.innerHTML.trim() === "") {
-        parent.remove();
-      }
-    }
-
-    this._html = document.toString();
+    const { images, html } = _extractImages(this._html);
+    this._html = html;
     return images;
   }
 
   /**
    * Extract heading elements from the rendered HTML.
-   * Modifies the internal HTML by removing the matched headings.
-   *
-   * @param {number|number[]} [level] - Heading level(s) to extract (1–6).
-   *   Omit to extract all headings.
+   * @deprecated Use `extractHeadings` from `@stnd/dom` directly.
+   * @param {number|number[]} [level] - Heading level(s) to extract (1-6).
    * @returns {Array<{level: number, text: string, id: string}>} Extracted headings.
    */
   extractHeadings(level) {
     if (!this.isProcessed) return [];
-
-    const levels = level === undefined
-      ? [1, 2, 3, 4, 5, 6]
-      : Array.isArray(level) ? level : [level];
-
-    const selector = levels.map((l) => `h${l}`).join(", ");
-    const { document } = parseHTML(this._html);
-    const headings = [];
-
-    for (const el of Array.from(document.querySelectorAll(selector))) {
-      headings.push({
-        level: parseInt(el.tagName.slice(1), 10),
-        text: el.textContent || "",
-        id: el.getAttribute("id") || "",
-      });
-      el.remove();
-    }
-
-    this._html = document.toString();
+    const { headings, html } = _extractHeadings(this._html, level);
+    this._html = html;
     return headings;
+  }
+
+  /**
+   * Extract all elements matching a tag name from the rendered HTML.
+   * @deprecated Use `extractElements` from `@stnd/dom` directly.
+   * @param {string} tag - HTML tag name (e.g. "ul", "table", "blockquote")
+   * @returns {string[]} Array of outerHTML strings for each extracted element.
+   */
+  extractElements(tag) {
+    if (!this.isProcessed) return [];
+    const { extracted, html } = _extractElements(this._html, tag);
+    this._html = html;
+    return extracted;
+  }
+
+  /**
+   * Remove all elements matching tag names or simple patterns from the rendered HTML.
+   * @deprecated Use `removeElements` from `@stnd/dom` directly.
+   * @param {string} pattern - Comma-separated tags with optional attribute selectors
+   * @returns {Press} this (chainable)
+   */
+  removeElements(pattern) {
+    if (!this.isProcessed) return this;
+    this._html = _removeElements(this._html, pattern);
+    return this;
+  }
+
+  /**
+   * Split the rendered HTML at the first occurrence of an element containing
+   * the given tag. Non-mutating.
+   * @deprecated Use `partition` from `@stnd/dom` directly.
+   * @param {string} tag - HTML tag to split at (e.g. "img", "table")
+   * @returns {{ before: string, after: string }}
+   */
+  partition(tag) {
+    if (!this.isProcessed) return { before: this._html, after: "" };
+    return _partition(this._html, tag);
   }
 
   // ─── Rendering Pipeline ──────────────────────────────────────

@@ -296,6 +296,15 @@ ${match.content}
 </div>`;
 });
 
+// Excerpt block - wraps in div to allow markdown processing
+registerPattern("excerpt", { type: "smart", priority: 50 }, (match) => {
+  return `<div class="excerpt">
+
+${match.content}
+
+</div>`;
+});
+
 /**
  * Register Inline Patterns
  * Single-line directives with immediate content

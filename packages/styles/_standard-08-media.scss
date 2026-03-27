@@ -198,6 +198,14 @@ html.image-zoomed-active {
   user-select: none;
   cursor: zoom-out !important;
   box-shadow: var(--shadow-raised), var(--shadow-glow);
+  opacity: 0;
+  transform: scale(0.96);
+  transition: opacity var(--transition), transform var(--transition);
+}
+
+.image-zoom-overlay.is-visible img {
+  opacity: 1;
+  transform: scale(1);
 }
 
 /* Global zoomable image cursor */

@@ -1,0 +1,19 @@
+{
+  "name": "@stnd/dom",
+  "version": "0.1.0",
+  "description": "Pure HTML DOM manipulation utilities. Extract, remove, partition, and transform elements from HTML strings.",
+  "type": "module",
+  "author": "Francis Fontaine",
+  "license": "MIT",
+  "main": "./dom.js",
+  "exports": {
+    ".": "./dom.js",
+    "./*": "./*.js"
+  },
+  "dependencies": {
+    "linkedom": "^0.18.12"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

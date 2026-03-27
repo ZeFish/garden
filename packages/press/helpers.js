@@ -141,6 +141,13 @@ export function createExcerpt(content, options = {}) {
     }
   }
 
+  // Obsidian callouts (until blank line)
+  text = text.replace(/^[ \t]*>?[ \t]*\[!.*?\][\s\S]*?(?=\n\s*\n|$)/gm, "");
+
+  // Obsidian comments and embedded files
+  text = text.replace(/%%[\s\S]*?%%/g, "");
+  text = text.replace(/!\[\[.*?\]\]/g, "");
+
   // Combined directive removal
   text = text.replace(
     /^::[a-zA-Z][\w-]*[^\n]*\n[\s\S]*?^::end|^::[a-zA-Z][\w-]*.*$/gm,
@@ -169,7 +176,12 @@ export function createExcerpt(content, options = {}) {
   text = text.replace(/\s+/g, " ").trim();
 
   if (hasExplicitExcerpt) {
-    return text;
+    // Preserve paragraph structure for explicit excerpts
+    return text
+      .split(/\n\s*\n/)
+      .map(p => p.trim().replace(/\s+/g, " "))
+      .filter(Boolean)
+      .join("\n\n");
   }
 
   const words = text.split(" ");

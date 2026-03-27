@@ -40,7 +40,7 @@
   --font-feature: "liga", "onum", "kern";
   --font-variation: "";
 
-  --font-interface: "Fern Variable";
+  --font-interface: "Fern";
 
   --font-monospace: "Monolisa";
   --font-mono-feature: "onum" off;
@@ -70,7 +70,7 @@
     word-spacing: -0.05em;
     text-box-edge: cap ex;
   }
-
+  /*
   p:not(:has(img)) + p {
     text-indent: var(--space);
   }
@@ -94,6 +94,7 @@
     display: flex;
     align-self: flex-start;
   }
+   */
 
   .prose {
     margin-left: 10vw;

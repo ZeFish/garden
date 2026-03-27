@@ -110,8 +110,13 @@ h4,
 h5,
 h6,
 li,
-blockquote {
+div.callout,
+summary {
   max-width: var(--line-width);
+}
+p:has(img),
+blockquote p {
+  max-width: unset;
 }
 
 /* Horizontal rules */
@@ -149,6 +154,7 @@ section.container-hero {
 dt {
   color: var(--color-header);
   font-weight: var(--font-weight-bold);
+
   & + dd {
     margin-block-start: var(--space-half);
     line-height: var(--line-height-compact);

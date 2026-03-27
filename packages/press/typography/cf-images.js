@@ -30,12 +30,16 @@ export function markdownPlugin(md) {
     // Generate optimized srcset using only the filename (flattened structure)
     // The images will be moved to /assets/vault/ by the app's transformImages pass
     const filename = src.split("/").pop() || src;
-    const finalSrc = `/assets/vault/${filename}`;
+    const finalSrc = `/assets/vault/${encodeURIComponent(decodeURIComponent(filename))}`;
 
     const defaultWidth = 1280;
     const widths = [640, 960, 1280, 1920];
-    const imgSrc = cfImage(finalSrc, { width: defaultWidth, quality: 85 });
-    const srcset = cfImageSrcset(finalSrc, { widths, quality: 85 });
+    
+    // Check if we are running in development or production.
+    const isProd = import.meta.env ? import.meta.env.PROD : process.env.NODE_ENV === "production";
+    
+    const imgSrc = cfImage(finalSrc, { width: defaultWidth, quality: 85 }, isProd);
+    const srcset = cfImageSrcset(finalSrc, { widths, quality: 85 }, isProd);
 
     // Build img tag with srcset
     const attrs = [
