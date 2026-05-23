@@ -49,14 +49,14 @@ const isProfile = primaryTitle === "";
         </a>
       )
     }
-    {subTitle && <span class="smaller muted" set:html={subTitle} />}
+    {subTitle && <span class="small muted" set:html={subTitle} />}
   </Fragment>
   <LauncherHint slot="bottom-right" />
   <div slot="right" class="flex gap-trim" style="align-items: center;">
     <slot name="actions" />
     <UserAvatar client:load />
     <button
-      class="ghost icon smaller"
+      class="ghost icon small"
       aria-label="Open Command Palette"
       data-launcher-toggle
     >
@@ -65,7 +65,7 @@ const isProfile = primaryTitle === "";
   </div>
 </FrameworkHeader>
 <style>
-
-a.logo {color:inherit;}
-
+  a.logo {
+    color: inherit;
+  }
 </style>

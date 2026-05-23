@@ -1,6 +1,12 @@
 [data-theme="frank"] {
   --color-dark-foreground: oklch(0.7721 0.0228 96.47);
   --color-dark-background: oklch(0.2308 0.0023 67.73);
+  --color-dark-foreground: oklch(
+    84% 0.0276 80.72
+  ); /*oklch(0.7721 0.0228 96.47);*/
+  --color-dark-background: oklch(
+    9.76% 0.012 90.93
+  ) !important; /*oklch(0.2308 0.0023 67.73);*/
   --font-header: "Inter Variable";
   --font-header-weight: 900;
   --font-header-letter-spacing: -0.065em;

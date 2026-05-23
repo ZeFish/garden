@@ -115,15 +115,15 @@
   }
 
   /* Optical harmony scale */
-  --scale-d5: max(calc(var(--font-size) * pow(var(--optical-ratio), -2)), 9px);
+  --scale-d5: max(calc(var(--font-size) * pow(var(--optical-ratio), -2)), 11px);
   --scale-d4: max(
     calc(var(--font-size) * pow(var(--optical-ratio), -1.5)),
-    9px
+    11px
   );
-  --scale-d3: max(calc(var(--font-size) * pow(var(--optical-ratio), -1)), 9px);
+  --scale-d3: max(calc(var(--font-size) * pow(var(--optical-ratio), -1)), 11px);
   --scale-d2: max(
     calc(var(--font-size) * pow(var(--optical-ratio), -0.5)),
-    9px
+    11px
   );
   --scale: var(--font-size);
   --scale-2: calc(var(--font-size) * pow(var(--optical-ratio), 1));
