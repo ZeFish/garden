@@ -7,7 +7,7 @@ export default {
     "@stnd/fonts/futura-now",
     "@stnd/fonts/courier-prime",
     "@stnd/fonts/monosten",
-    "@stnd/fonts/ibm-plex-mono",
+    "@stnd/fonts/ibm-plex",
   ],
   styles: ["./paper.scss"],
 };

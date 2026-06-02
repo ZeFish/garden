@@ -346,7 +346,7 @@ Self-hosting font modules. Each font is an `index.module.js`.
 
 ```javascript
 // In astro.config.mjs moduleLoad:
-moduleLoad: ["@stnd/fonts/instrument-serif", "@stnd/fonts/ibm-plex-mono"];
+moduleLoad: ["@stnd/fonts/instrument-serif", "@stnd/fonts/ibm-plex"];
 // Note: @stnd/fonts/inter is included in the gold standard defaults
 ```
 

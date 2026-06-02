@@ -55,3 +55,4 @@ apps/web/test-raw-mode.mjs
 # auto-generated package docs (sync-docs.js)
 apps/stnd.build/modules/manual/content/pkg-*.md
 apps/portfolio/public/assets/vault
+/apps/emulsion/.build

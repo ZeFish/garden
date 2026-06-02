@@ -1,5 +1,12 @@
 # @stnd/fonts
 
+## 0.6.0
+
+### Minor Changes
+
+- Rename IBM Plex Mono to IBM Plex (now includes Sans, Serif and Mono)
+- Add iA Writer (Mono, Duo, Quattro)
+
 ## 0.5.0
 
 ### Minor Changes

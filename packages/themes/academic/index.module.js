@@ -5,5 +5,5 @@ export default {
   meta: { type: "theme", themeId: "academic", label: "Academic" },
   styles: ["./academic.scss"],
 
-  dependencies: ["@stnd/fonts/source-serif-4", "@stnd/fonts/ibm-plex-mono"]
+  dependencies: ["@stnd/fonts/source-serif-4", "@stnd/fonts/ibm-plex"],
 };

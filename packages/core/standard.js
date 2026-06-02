@@ -110,7 +110,7 @@ export default function standard(options = {}) {
           "@stnd/modules/styles",
           "@stnd/fonts/inter",
           "@stnd/fonts/source-serif-4",
-          "@stnd/fonts/ibm-plex-mono",
+          "@stnd/fonts/ibm-plex",
 
           // Client enhancements
           "@stnd/modules/copy-buttons",
@@ -450,7 +450,10 @@ export default function standard(options = {}) {
         updateConfig({
           integrations: moduleIntegrations,
           vite: {
-            plugins: [virtualModuleStnd, ...(vaultVitePlugin ? [vaultVitePlugin] : [])],
+            plugins: [
+              virtualModuleStnd,
+              ...(vaultVitePlugin ? [vaultVitePlugin] : []),
+            ],
             resolve: {
               alias: aliases,
               // Indispensable en Monorepo pour que @stnd/* reste @stnd/* et soit bundlé
