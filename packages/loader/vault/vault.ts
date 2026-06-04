@@ -60,6 +60,7 @@ import { existsSync } from "node:fs";
 import { glob } from "glob";
 import path from "node:path";
 import { parse as parseYAML } from "yaml";
+import { createExcerpt } from "@stnd/utils/excerpt";
 import crypto from "node:crypto";
 import { slugify } from "@stnd/utils";
 import Log from "@stnd/log";
@@ -169,7 +170,7 @@ export class Vault {
     if (!this._loaded) {
       _log.warn(
         "vault.entries accessed before loader ran. " +
-        "Ensure vaultLoader is configured in content.config.ts.",
+          "Ensure vaultLoader is configured in content.config.ts.",
       );
     }
     return this._entries;
@@ -347,13 +348,13 @@ export class Vault {
         const copyTo = (dir: string) => {
           const dest = path.join(dir, "assets/vault", safeFilename);
           if (existsSync(dest)) return Promise.resolve();
-          return mkdir(path.join(dir, "assets/vault"), { recursive: true }).then(
-            () => copyFile(resolved, dest),
-          );
+          return mkdir(path.join(dir, "assets/vault"), {
+            recursive: true,
+          }).then(() => copyFile(resolved, dest));
         };
 
         copyPromises.push(
-          Promise.all([copyTo(publicPath), copyTo(distPath)]).then(() => { }),
+          Promise.all([copyTo(publicPath), copyTo(distPath)]).then(() => {}),
         );
 
         return `/assets/vault/${safeFilename}`;
@@ -416,47 +417,6 @@ function digest(content: string): string {
 }
 
 // ─── Excerpt ─────────────────────────────────────────────────────
-
-function createExcerpt(body: string): string {
-  let sourceText = body;
-  let isExplicit = false;
-
-  const excerptMatch = sourceText.match(/^[ \t>]*::\s*excerpt(?:[ \t]+.*)?$/im);
-  if (excerptMatch && excerptMatch.index !== undefined) {
-    // Grab everything BEFORE the ::excerpt marker
-    sourceText = sourceText.slice(0, excerptMatch.index);
-    isExplicit = true;
-  }
-
-  // Strip common markdown/obsidian syntax
-  const clean = sourceText
-    .replace(/^---[\s\S]*?---/, "") // frontmatter
-    .replace(/^[ \t>]*::\s*\w+.*$/gm, "") // ::syntax blocks
-    // Strip obsidian callouts completely out of excerpts (until blank line)
-    .replace(/^[ \t]*>?[ \t]*\[!.*?\][\s\S]*?(?=\n\s*\n|$)/gm, "") 
-    .replace(/%%[\s\S]*?%%/g, "") // obsidian comments
-    .replace(/!\[\[.*?\]\]/g, "") // embedded images/files
-    .replace(/\[\[([^\]|]+\|)?([^\]]+)\]\]/g, "$2") // wikilinks
-    .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1") // markdown links
-    .replace(/[#*_~`>]/g, "") // formatting chars
-    .trim();
-
-  if (isExplicit) {
-    // Return the text block preserving paragraph breaks
-    return clean
-      .split(/\n\s*\n/)
-      .map(p => p.trim().replace(/\s+/g, " "))
-      .filter(Boolean)
-      .join("\n\n");
-  }
-
-  // First non-empty paragraph (default behavior)
-  const paragraphs = clean.split(/\n\s*\n/);
-  const first = paragraphs.find((p) => p.trim().length > 0)?.trim() || "";
-
-  // Return the full first paragraph with collapsed whitespace
-  return first.replace(/\s+/g, " ");
-}
 
 // ─── Loader ──────────────────────────────────────────────────────
 
@@ -590,13 +550,54 @@ export function vaultLoader(options: VaultLoaderOptions): Loader {
       const meta: VaultMeta = { validLinks, imageIndex, vaultPath };
       vault.init(entries, meta);
 
+      // FAIL-SAFE: Prevent silent failures (e.g. YAML parse errors) from wiping out the site
+      if (published === 0 && skipped > 0) {
+        log.fatal(
+          `CRITICAL FAILURE: Scanned ${skipped} files but 0 were published.\n` +
+            `This usually indicates a fatal error parsing frontmatter (e.g., corrupted YAML parser).\n` +
+            `See: https://stnd.build/manual/vault-empty\n` +
+            `Aborting build to prevent deploying an empty site.`,
+        );
+        process.exit(1);
+      }
+
+      // FAIL-SAFE: Broken link detector
+      let brokenLinks = [];
+      const linkRegex = /\[\[([^\]|]+)(?:\|[^\]]+)?\]\]/g;
+      for (const entry of entries) {
+        let match;
+        while ((match = linkRegex.exec(entry.body)) !== null) {
+          const target = match[1].trim();
+          if (
+            !validLinks.has(slugify(target)) &&
+            !validLinks.has(target.toLowerCase())
+          ) {
+            brokenLinks.push({ file: entry.filepath, link: target });
+          }
+        }
+      }
+
+      if (brokenLinks.length > 0) {
+        let errorMsg = `CRITICAL FAILURE: Broken links detected in ${brokenLinks.length} files:\n`;
+        brokenLinks
+          .slice(0, 5)
+          .forEach((b) => (errorMsg += `  - ${b.file} -> [[${b.link}]]\n`));
+        if (brokenLinks.length > 5)
+          errorMsg += `  ... and ${brokenLinks.length - 5} more.\n`;
+        errorMsg +=
+          `\nSee: https://stnd.build/manual/broken-link\n` +
+          `Aborting build to maintain content integrity.`;
+        log.fatal(errorMsg);
+        process.exit(1);
+      }
+
       log.info(
         `Ready — ${published} published, ${skipped} skipped, ${imageIndex.size} images`,
       );
       log.warn(
         `⚠ getCollection("vault") returns [] in dev mode (Astro 6 limitation with custom loaders + injected routes). ` +
-        `Use \`import { vault } from "@stnd/loader/vault"\` instead. ` +
-        `Details: https://stnd.build/manual/04-api-reference/03-vault-loader`,
+          `Use \`import { vault } from "@stnd/loader/vault"\` instead. ` +
+          `Details: https://stnd.build/manual/04-api-reference/03-vault-loader`,
       );
     },
   };

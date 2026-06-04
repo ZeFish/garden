@@ -9,7 +9,8 @@
     ".": "./index.js"
   },
   "dependencies": {
-    "@stnd/log": "workspace:*"
+    "@stnd/log": "workspace:*",
+    "wrangler": "^4.97.0"
   },
   "publishConfig": {
     "access": "public"

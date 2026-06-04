@@ -13,6 +13,9 @@
  */
 
 import { parse as parseYAML } from "yaml";
+import { createExcerpt } from "@stnd/utils/excerpt";
+
+export { createExcerpt };
 
 // ─── Frontmatter ─────────────────────────────────────────────────
 
@@ -116,79 +119,6 @@ export function extractTitleFromContent(content) {
  * - Combined multiple regex replacements into single passes
  * - Optimized paragraph extraction (avoid split, use match)
  */
-export function createExcerpt(content, options = {}) {
-  if (!content) return "";
-
-  const config = {
-    length: 100,
-    ellipsis: "...",
-    ...options,
-  };
-
-  let text = String(content);
-  text = text.replace(/^---[\s\S]*?---/, "");
-
-  let hasExplicitExcerpt = false;
-  const excerptIndex = text.search(/^[ \t>]*::\s*excerpt\s*$/m);
-  if (excerptIndex !== -1) {
-    text = text.substring(0, excerptIndex).trim();
-    hasExplicitExcerpt = true;
-  } else {
-    text = text.trimStart();
-    const match = text.match(/\n\s*\n/);
-    if (match) {
-      text = text.substring(0, match.index);
-    }
-  }
-
-  // Obsidian callouts (until blank line)
-  text = text.replace(/^[ \t]*>?[ \t]*\[!.*?\][\s\S]*?(?=\n\s*\n|$)/gm, "");
-
-  // Obsidian comments and embedded files
-  text = text.replace(/%%[\s\S]*?%%/g, "");
-  text = text.replace(/!\[\[.*?\]\]/g, "");
-
-  // Combined directive removal
-  text = text.replace(
-    /^::[a-zA-Z][\w-]*[^\n]*\n[\s\S]*?^::end|^::[a-zA-Z][\w-]*.*$/gm,
-    "",
-  );
-
-  // Combined stripping (code blocks, images, headings, horizontal rules)
-  text = text.replace(
-    /```[\s\S]*?```|!\[.*?\]\(.*?\)|<img[^>]*>|^#+\s+|^[-*_]{3,}\s*$/gm,
-    "",
-  );
-
-  // Combined wikilinks
-  text = text.replace(/\[\[([^\]|]*)(?:\|[^\]]*)?\]\]/g, "$1");
-
-  text = text
-    .replace(/\[([^\]]+)\]\([^\)]+\)/g, "$1")
-    .replace(/(\*\*|__)(.*?)\1/g, "$2")
-    .replace(/(\*|_)(.*?)\1/g, "$2")
-    .replace(/(`+)(.*?)\1/g, "$2");
-
-  // Combined blockquotes and lists
-  text = text.replace(/^>\s?|^[\*\-\+]\s|^\d+\.\s/gm, "");
-
-  text = text.replace(/<[^>]*>/g, "");
-  text = text.replace(/\s+/g, " ").trim();
-
-  if (hasExplicitExcerpt) {
-    // Preserve paragraph structure for explicit excerpts
-    return text
-      .split(/\n\s*\n/)
-      .map(p => p.trim().replace(/\s+/g, " "))
-      .filter(Boolean)
-      .join("\n\n");
-  }
-
-  const words = text.split(" ");
-  if (words.length <= config.length) return text;
-
-  return words.slice(0, config.length).join(" ") + config.ellipsis;
-}
 
 export const createPreview = createExcerpt;
 export const excerpt = createExcerpt;

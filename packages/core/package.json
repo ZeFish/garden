@@ -103,7 +103,9 @@
     "svelte": "^5.50.1",
     "toposort": "^2.0.2",
     "unist-util-visit": "^5.0.0",
-    "yaml": "^2.8.2"
+    "wrangler": "^4.97.0",
+    "yaml": "^2.8.2",
+    "zod": "^4.4.3"
   },
   "devDependencies": {
     "@playwright/test": "^1.57.0",

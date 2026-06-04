@@ -10,7 +10,8 @@
     "./*": "./*"
   },
   "dependencies": {
-    "svelte": "^5.50.1"
+    "svelte": "^5.50.1",
+    "wrangler": "^4.97.0"
   },
   "peerDependencies": {
     "astro": ">=5.0.0"

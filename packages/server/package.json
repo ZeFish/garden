@@ -15,7 +15,8 @@
   },
   "dependencies": {
     "@stnd/log": "workspace:*",
-    "@stnd/utils": "workspace:*"
+    "@stnd/utils": "workspace:*",
+    "wrangler": "^4.97.0"
   },
   "devDependencies": {
     "@types/node": "^20.0.0",

@@ -14,6 +14,7 @@
     "@stnd/core": "workspace:*",
     "@stnd/styles": "workspace:*",
     "astro": "6.0.4",
-    "svelte": "^5.48.5"
+    "svelte": "^5.48.5",
+    "wrangler": "^4.97.0"
   }
 }

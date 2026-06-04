@@ -34,7 +34,8 @@
     "test": "node bin/stnd.js --help"
   },
   "dependencies": {
-    "enquirer": "^2.4.1"
+    "enquirer": "^2.4.1",
+    "wrangler": "^4.97.0"
   },
   "publishConfig": {
     "access": "public"

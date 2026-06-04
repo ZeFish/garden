@@ -28,6 +28,7 @@
   "dependencies": {
     "@stnd/icon": "workspace:*",
     "@stnd/store": "workspace:*",
-    "@stnd/utils": "workspace:*"
+    "@stnd/utils": "workspace:*",
+    "wrangler": "^4.97.0"
   }
 }

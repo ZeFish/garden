@@ -52,5 +52,6 @@ export default {
     "@stnd/themes/manifeste",
     "@stnd/themes/mariage",
     "@stnd/themes/reflexion",
+    "@stnd/themes/documentation",
   ],
 };

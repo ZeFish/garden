@@ -29,6 +29,7 @@
     "markdown-it-footnote": "^4.0.0",
     "markdown-it-obsidian-callouts": "^0.3.3",
     "prismjs": "^1.30.0",
+    "wrangler": "^4.97.0",
     "yaml": "^2.8.2"
   },
   "publishConfig": {

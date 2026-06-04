@@ -296,23 +296,24 @@ export function generateActionsModule(actionsExtensions) {
   return importStatements + "\n" + body;
 }
 
-export function generateHooksModule(customHooks) {
+export function generateHooksModule(customHooks = [], options = { ssr: true }) {
   // Runtime Hooks Generator
+  // Filter hooks based on environment (SSR vs Client)
+  // If we are NOT in SSR, skip hooks marked as server-only
+  const filteredHooks = customHooks.filter((ext) => {
+    if (!options.ssr && ext.server) return false;
+    return true;
+  });
+
   // Group custom hooks by hook name
   const hooksMap = {};
-  (customHooks || []).forEach((ext) => {
+  filteredHooks.forEach((ext) => {
     hooksMap[ext.hook] = hooksMap[ext.hook] || [];
     hooksMap[ext.hook].push(ext);
   });
 
   let importStatements = "";
   let body = "const hooks = {};\n";
-
-  // We'll use dynamic imports inside the runHook function handlers
-  // or static imports if we want them bundled.
-  // Since hooks might only be used occasionally, static imports are safer for bundling
-  // but might increase bundle size if unused.
-  // Let's use static imports for reliability.
 
   let hookIndex = 0;
   Object.entries(hooksMap).forEach(([hookName, listeners]) => {

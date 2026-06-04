@@ -13,7 +13,8 @@
   },
   "dependencies": {
     "@stnd/lab": "workspace:*",
-    "@stnd/log": "workspace:*"
+    "@stnd/log": "workspace:*",
+    "wrangler": "^4.97.0"
   },
   "peerDependencies": {
     "astro": ">=5.0.0"

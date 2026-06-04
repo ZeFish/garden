@@ -394,7 +394,7 @@ export default function standard(options = {}) {
         // module lands in the actual merged Vite config, not a stale reference.
         const virtualModuleStnd = {
           name: "vite-module-stnd",
-          resolveId(id) {
+          resolveId(id, importer, options) {
             if (!id.startsWith("virtual:stnd/")) return;
             // virtual:stnd/scripts and virtual:stnd/store are imported from
             // <script> tags (client-side), so the browser fetches the URL
@@ -404,6 +404,14 @@ export default function standard(options = {}) {
             // (SSR/Vite context) where \0 works fine.
             if (id === "virtual:stnd/scripts") return "virtual-stnd/scripts";
             if (id === "virtual:stnd/store") return "virtual-stnd/store";
+
+            // Hooks need environment-specific IDs so we can filter server-only hooks
+            if (id === "virtual:stnd/hooks") {
+              return options?.ssr
+                ? "\0virtual-stnd/hooks-server"
+                : "\0virtual-stnd/hooks-client";
+            }
+
             return "\0" + id.replace("virtual:", "virtual-");
           },
           load(id) {
@@ -422,8 +430,10 @@ export default function standard(options = {}) {
               return generateMiddlewareModule(modules.middleware);
             if (id === "\0virtual-stnd/actions")
               return generateActionsModule(modules.actions);
-            if (id === "\0virtual-stnd/hooks")
-              return generateHooksModule(appHooks);
+            if (id === "\0virtual-stnd/hooks-server")
+              return generateHooksModule(appHooks, { ssr: true });
+            if (id === "\0virtual-stnd/hooks-client")
+              return generateHooksModule(appHooks, { ssr: false });
             if (id === "\0virtual-stnd/styles")
               return generateStylesModule(modules.styles);
             if (id === "virtual-stnd/scripts")

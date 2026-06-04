@@ -1,15 +1,15 @@
-# @stdn.gd
+# @stnd/cli
 
-A command-line interface for managing your Standard Garden notes.
+A command-line interface for managing your Standard Garden ecosystem.
 
-[![npm version](https://badge.fury.io/js/%40stdn.gd.svg)](https://badge.fury.io/js/%40stdn.gd)
+[![npm version](https://badge.fury.io/js/%40stnd%2Fcli.svg)](https://badge.fury.io/js/%40stnd%2Fcli)
 
 ## Installation
 
 ```bash
-npm install -g @stdn.gd
+npm install -g @stnd/cli
 # or
-npx @stdn.gd
+npx @stnd/cli
 ```
 
 ## Setup
@@ -27,10 +27,10 @@ npx @stdn.gd
 
 ## Configuration
 
-Set the API URL (optional, defaults to `http://localhost:8090`):
+Set the API URL (optional, defaults to `https://api.standard.garden`):
 
 ```bash
-export STANDARD_API_URL=http://localhost:8090
+export STANDARD_API_URL=https://api.standard.garden
 ```
 
 ## Authentication
@@ -38,7 +38,7 @@ export STANDARD_API_URL=http://localhost:8090
 Before using the CLI, you need to authenticate with your API key:
 
 ```bash
-standard login
+stnd login
 ```
 
 You'll be prompted to enter your API key (available from your user profile).
@@ -48,19 +48,19 @@ You'll be prompted to enter your API key (available from your user profile).
 ### Authentication
 
 ```bash
-standard login          # Authenticate with API key
-standard whoami         # Check current user
+stnd login          # Authenticate with API key
+stnd whoami         # Check current user
 ```
 
 ### Note Management
 
 ```bash
-standard note send "Your note content"    # Create a new note
-standard note read                        # Read your latest note
-standard note search "keyword"            # Search notes
-standard note random                      # Get a random note
-standard note edit <id> "New content"     # Edit a note
-standard note delete <id>                 # Delete a note
+stnd note send "Your note content"    # Create a new note
+stnd note read                        # Read your latest note
+stnd note search "keyword"            # Search notes
+stnd note random                      # Get a random note
+stnd note edit <id> "New content"     # Edit a note
+stnd note delete <id>                 # Delete a note
 ```
 
 ## API Compatibility

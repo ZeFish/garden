@@ -12,7 +12,8 @@
   "dependencies": {
     "html-to-md": "^0.8.8",
     "mammoth": "^1.11.0",
-    "pdfjs-dist": "^5.4.530"
+    "pdfjs-dist": "^5.4.530",
+    "wrangler": "^4.97.0"
   },
   "publishConfig": {
     "access": "public"

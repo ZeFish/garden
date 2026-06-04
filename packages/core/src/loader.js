@@ -9,6 +9,72 @@ import { globSync } from "glob";
 import * as path from "path";
 import { createRequire } from "module";
 import Log from "@stnd/log";
+import { z } from "zod";
+
+const RouteSchema = z.object({
+  path: z.string(),
+  entrypoint: z.string(),
+  methods: z.array(z.string()).optional(),
+  priority: z.number().optional(),
+});
+
+const HookSchema = z.union([
+  z.string(),
+  z
+    .object({
+      ui: z.string().optional(),
+      action: z.string().optional(),
+      server: z.boolean().optional(),
+      meta: z.record(z.any()).optional(),
+    })
+    .passthrough(),
+]);
+
+const ScriptSchema = z.union([
+  z.string(),
+  z
+    .object({
+      src: z.string(),
+      init: z.string().optional(),
+      inline: z.boolean().optional(),
+    })
+    .passthrough(),
+]);
+
+const MiddlewareSchema = z.union([
+  z.string(),
+  z
+    .object({
+      entrypoint: z.string(),
+      order: z.number().optional(),
+    })
+    .passthrough(),
+]);
+
+const ModuleManifestSchema = z
+  .object({
+    id: z.string().min(1, "A module must have an 'id'"),
+    name: z.string().optional(),
+    description: z.string().optional(),
+    icon: z.string().optional(),
+    dependencies: z.array(z.string()).optional(),
+    config: z.record(z.any()).optional(),
+    routes: z.array(RouteSchema).optional(),
+    hooks: z.record(z.union([HookSchema, z.array(HookSchema)])).optional(),
+    styles: z.array(z.string()).optional(),
+    scripts: z.array(ScriptSchema).optional(),
+    middleware: z.array(MiddlewareSchema).optional(),
+    integrations: z
+      .union([z.array(z.any()), z.custom((val) => typeof val === "function")])
+      .optional(),
+    aliases: z.record(z.string()).optional(),
+    actions: z.union([z.string(), z.record(z.string())]).optional(),
+    store: z.record(z.string()).optional(),
+    content: z.union([z.string(), z.record(z.string())]).optional(),
+    head: z.array(z.any()).optional(),
+    vite: z.any().optional(), // Escape hatch for vite config
+  })
+  .passthrough();
 
 const DEFAULT_MODULE_PATTERNS = ["./modules/**/*.module.{ts,js}"];
 
@@ -123,25 +189,32 @@ export async function loadModules({
       }
 
       const { moduleDef, resolvedPath, origin } = result.value;
-      const def = moduleDef.default;
+      const rawDef = moduleDef.default;
 
-      if (!def || !def.id) {
-        if (task.rawId === "core" || task.rawId === "@stnd/core") {
-          let errorMsg = `Invalid dependency: "@stnd/core" is the orchestration engine, not a module.`;
-          if (task.sourceModule) {
-            errorMsg += `\n  Required by: "${task.sourceModule}" module`;
-          }
-          errorMsg += `\nSee: https://stnd.build/manual/core-is-not-a-module`;
-          log.fatal(errorMsg);
-        }
-
-        let errorMsg = `Invalid module manifest (missing ID): ${resolvedPath}`;
+      if (task.rawId === "core" || task.rawId === "@stnd/core") {
+        let errorMsg = `Invalid dependency: "@stnd/core" is the orchestration engine, not a module.`;
         if (task.sourceModule) {
           errorMsg += `\n  Required by: "${task.sourceModule}" module`;
         }
-        errorMsg += `\nSee: https://stnd.build/manual/modules`;
+        errorMsg += `\nSee: https://stnd.build/manual/core-is-not-a-module`;
         log.fatal(errorMsg);
       }
+
+      // STRICT MANIFEST VALIDATION
+      const parsedDef = ModuleManifestSchema.safeParse(rawDef);
+      if (!parsedDef.success) {
+        let errorMsg = `Invalid module manifest format: ${resolvedPath}\n`;
+        parsedDef.error.issues.forEach((err) => {
+          errorMsg += `  - [${err.path.join(".")}] ${err.message}\n`;
+        });
+        if (task.sourceModule) {
+          errorMsg += `  Required by: "${task.sourceModule}" module\n`;
+        }
+        errorMsg += `See: https://stnd.build/manual/content-validation`;
+        log.fatal(errorMsg);
+      }
+
+      const def = parsedDef.data;
 
       // STRICT ID CHECKING
       if (idToPath.has(def.id)) {
@@ -428,6 +501,7 @@ export async function loadModules({
               moduleId: def.id,
               hook: hookName,
               entrypoint: path.resolve(moduleDir, entryPath),
+              server: !!normalized.server,
             });
           } else {
             // UI zone contribution

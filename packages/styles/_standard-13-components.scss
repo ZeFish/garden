@@ -814,6 +814,7 @@ details .callout-fold {
 p:has(img) + .callout[data-callout="caption" i] {
   padding: 0;
   background: none;
+  padding-block-start: var(--gap);
   border: none;
   margin: 0 var(--space);
   position: relative;
@@ -827,6 +828,7 @@ p:has(img) + .callout[data-callout="caption" i] {
   .callout-content {
     padding: 0;
     background: none;
+    color: var(--color-muted);
     border: none;
 
     box-shadow: none;
