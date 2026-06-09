@@ -243,7 +243,7 @@ export function deriveSlug(filepath, frontmatter = {}) {
 
   if (!slug) {
     const relativePath = filepath
-      .replace(/^.*content\//, "")
+      .replace(/^.*(?:content|Manual)\//, "")
       .replace(/\/index\.md$/, "")
       .replace(/\.md$/, "");
 
