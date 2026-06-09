@@ -796,6 +796,24 @@ When in doubt, choose simplicity. A well-made tool doesn't need to justify itsel
 
 ---
 
+## 🛠️ Skills
+
+Reusable scripts any agent can run, with a one-line trigger for *when* to use them.
+The source of truth is the top-level **`skills/`** folder (see `skills/README.md`).
+Claude auto-discovers them via `.claude/skills/` symlinks; **every other agent
+(Gemini, Cursor, Copilot, Codex) should read this section** and run the command
+when the trigger matches.
+
+| Skill | Use it when the user… | Run |
+| :---- | :-------------------- | :-- |
+| `vault-append-daily` | wants to log something / write to their journal / add to today's Obsidian daily note | `node skills/vault-append-daily/scripts/append.js "message"` |
+| `vault-cleanup` | wants to clean up notes / strip emojis from headers / standardize markdown formatting | `node skills/vault-cleanup/scripts/cleanup.js <file-or-dir>` |
+
+To add a skill: drop it in `skills/<name>/` (a `SKILL.md` + `scripts/`), symlink it
+into `.claude/skills/`, and add a row here. Full conventions in `skills/README.md`.
+
+---
+
 ## 🔗 Essential Files
 
 ### Utopie Monorepo Root
