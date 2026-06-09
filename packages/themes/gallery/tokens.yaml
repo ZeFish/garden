@@ -1,0 +1,22 @@
+# gallery — canonical design tokens (SINGLE SOURCE OF TRUTH)
+# Token VALUES only. Web-only structural CSS stays in gallery.scss.
+# Edit here; run: node packages/themes/tools/build-tokens.mjs
+
+meta:
+  id: gallery
+  label: Gallery
+  selector: '[data-theme="gallery"]'
+  fonts:
+    - "@stnd/fonts/cargo-diatype"
+tokens:
+  color-dark-foreground: "#ccc"
+  optical-ratio: var(--ratio-golden)
+  mobile-font-ratio: var(--ratio-golden)
+  shadow: none
+  radius: "0"
+  font-monospace: monospace
+  font-text: Diatype
+  font-header: Diatype
+  font-header-letter-spacing: -0.065em
+  line-height: "1.2"
+  gap-body: var(--space)

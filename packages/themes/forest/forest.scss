@@ -1,61 +1,8 @@
+// forest theme — token VALUES live in tokens.yaml (single source of truth).
+// This file keeps only web-only structural CSS.
+@use "./tokens.generated";
+
 [data-theme="forest"] {
-  --color-light-background: hsl(35, 36%, 95%);
-  --color-light-foreground: hsl(31, 45%, 20%);
-  --color-light-accent: var(--color-light-yellow);
-  --color-light-header: var(--color-light-foreground);
-
-  --color-light-red: hsl(4, 72%, 55%);
-  --color-light-orange: hsl(21, 82%, 55%);
-  --color-light-yellow: hsl(43, 100%, 42%);
-  --color-light-green: hsl(154, 47%, 49%);
-  --color-light-cyan: hsl(205, 66%, 46%);
-  --color-light-blue: hsl(205, 66%, 46%);
-  --color-light-purple: hsl(266, 31%, 57%);
-  --color-light-pink: hsl(266, 31%, 57%);
-
-  --color-dark-background: hsla(30, 19%, 14%, 1);
-  --color-dark-foreground: hsl(34, 50%, 80%);
-  --color-dark-accent: var(--color-dark-yellow);
-  --color-dark-header: var(--color-dark-foreground);
-
-  --color-dark-red: hsl(4, 65%, 60%);
-  --color-dark-orange: hsl(22, 92%, 57%);
-  --color-dark-yellow: hsl(43, 100%, 42%);
-  --color-dark-green: hsl(154, 52%, 46%);
-  --color-dark-cyan: hsl(198, 62%, 57%);
-  --color-dark-blue: hsl(198, 62%, 57%);
-  --color-dark-purple: hsl(263, 60%, 67%);
-  --color-dark-pink: hsl(263, 60%, 67%);
-
-  --font-weight-h1: 900;
-  --font-weight-h2: 850;
-  --font-weight-h3: 850;
-  --font-weight-h4: 800;
-  --font-weight-h5: 700;
-  --font-weight-h6: 600;
-
-  --font-text: "Forrest";
-  --font-header: "Forrest";
-  --font-monospace: "Monaspace Xenon";
-  --font-interface: "National Park";
-  --font-interface-weight: 600;
-
-  --color-accent: var(--color-yellow);
-  --color-code: var(--color-red);
-  --color-bold: var(--color-foreground);
-  --color-italic: var(--color-foreground);
-
-  --optical-ratio: var(--ratio-golden);
-  --line-height: var(--optical-ratio);
-  --line-width: 100%;
-  --font-weight: 400;
-  --font-weight-bold: 500;
-
-  --radius: var(--space);
-  --stroke-width: 1.5px;
-
-  --font-header-letter-spacing: -0.035em;
-  --font-header-line-height: 1em;
 
   blockquote,
   pre {

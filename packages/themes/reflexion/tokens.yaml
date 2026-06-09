@@ -1,0 +1,26 @@
+# reflexion — canonical design tokens (SINGLE SOURCE OF TRUTH)
+# Token VALUES only. Web-only structural CSS stays in reflexion.scss.
+# Edit here; run: node packages/themes/tools/build-tokens.mjs
+
+meta:
+  id: reflexion
+  label: Réflexion
+  selector: '[data-theme="reflexion"]'
+  fonts:
+    - "@stnd/fonts/source-serif-4"
+    - "@stnd/fonts/inter"
+    - "@stnd/fonts/ibm-plex"
+tokens:
+  color-light-background: "#f5f2ec"
+  color-light-foreground: "#2e2a25"
+  color-light-accent: "#7a6455"
+  color-dark-background: "#1e1b18"
+  color-dark-foreground: "#d4cec5"
+  color-dark-accent: "#b09e8c"
+  font-text: '"Source Serif 4", serif'
+  font-header: '"Source Serif 4", serif'
+  font-interface: '"Inter Variable", system-ui, sans-serif'
+  font-monospace: '"IBM Plex Mono", monospace'
+  font-header-weight: "600"
+  font-header-letter-spacing: -0.02em
+  font-header-line-height: "1.2"

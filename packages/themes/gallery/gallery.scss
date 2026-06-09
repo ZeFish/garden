@@ -1,17 +1,8 @@
+// gallery theme — token VALUES live in tokens.yaml (single source of truth).
+// This file keeps only web-only structural CSS.
+@use "./tokens.generated";
+
 [data-theme="gallery"] {
-  --color-dark-foreground: #ccc;
-
-  --optical-ratio: var(--ratio-golden);
-  --mobile-font-ratio: var(--ratio-golden);
-  --shadow: none;
-  --radius: 0;
-
-  --font-monospace: monospace;
-  --font-text: Diatype;
-  --font-header: Diatype;
-  --font-header-letter-spacing: -0.065em;
-  --line-height: 1.2;
-  --gap-body: var(--space);
 
   .prose {
     display: block;

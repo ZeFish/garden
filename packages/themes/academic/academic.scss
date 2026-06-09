@@ -1,15 +1,10 @@
+// academic theme — token VALUES live in tokens.yaml (single source of truth).
+// This file keeps only web-only structural CSS.
+@use "./tokens.generated";
+
 /* src/press/theme/academic.scss */
 :root[data-theme="academic"],
 [data-theme="academic"] {
-  --color-light-background: #f7f6f4;
-  --color-light-foreground: #292827;
-  --color-accent: #0f5a7d;
-
-  --font-text: "Source Serif 4", "Georgia", "Times New Roman", serif;
-  --font-header: "Source Serif 4", "Georgia", "Times New Roman", serif;
-  --font-monospace: "IBM Plex Mono", "Menlo", monospace;
-
-  --sidenote-width: 18rem;
 
   h1 {
     margin-inline: auto;

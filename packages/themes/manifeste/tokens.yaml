@@ -1,0 +1,28 @@
+# manifeste — canonical design tokens (SINGLE SOURCE OF TRUTH)
+# Token VALUES only. Web-only structural CSS stays in manifeste.scss.
+# Edit here; run: node packages/themes/tools/build-tokens.mjs
+
+meta:
+  id: manifeste
+  label: Manifeste
+  selector: '[data-theme="manifeste"]'
+  fonts:
+    - "@stnd/fonts/tiempos-headline"
+    - "@stnd/fonts/joly"
+    - "@stnd/fonts/futura-now"
+    - "@stnd/fonts/sohne"
+tokens:
+  color-light-background: "#f4f1e9"
+  color-light-foreground: "#191911"
+  color-light-accent: "#a14e3d"
+  color-light-bold: "#a14e3d"
+  color-dark-background: "#1b1a18"
+  color-dark-foreground: oklch(0.825 0.0153 90.24)
+  color-dark-accent: "#9ecaa3"
+  font-header: '"Tiempos Headline", serif'
+  font-text: '"Joly", serif'
+  font-interface: '"Futura Now", sans-serif'
+  font-monospace: '"Sohne Mono", monospace'
+  font-header-weight: "300"
+  font-header-letter-spacing: 0.01em
+  font-header-line-height: 1.2em

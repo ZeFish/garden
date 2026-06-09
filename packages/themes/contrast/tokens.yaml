@@ -1,0 +1,28 @@
+# contrast — canonical design tokens (SINGLE SOURCE OF TRUTH)
+# Token VALUES only. Web-only structural CSS stays in contrast.scss.
+# Edit here; run: node packages/themes/tools/build-tokens.mjs
+
+meta:
+  id: contrast
+  label: Contraste Élevé
+  selector: '[data-theme="contrast"]'
+  fonts:
+    - "@stnd/fonts/atkinson-hyperlegible-next"
+    - "@stnd/fonts/oktah"
+tokens:
+  color-light-background: "#ffffff"
+  color-light-foreground: "#000000"
+  color-dark-background: "#000000"
+  color-dark-foreground: "#ffffff"
+  color-light-accent: "#0050ff"
+  color-dark-accent: "#ffff00"
+  color-border: var(--color-foreground)
+  font-text: '"Sohne", sans-serif'
+  font-header: '"Inter Variable", sans-serif'
+  font-weight-text: "500"
+  font-header-weight: "800"
+  font-header-letter-spacing: 0.02em
+  line-height: "1.5"
+  optical-ratio: "1.414"
+  color-muted: var(--color-foreground)
+  color-subtle: var(--color-foreground)

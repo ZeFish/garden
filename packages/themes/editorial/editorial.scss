@@ -1,39 +1,14 @@
+// editorial theme — token VALUES live in tokens.yaml (single source of truth).
+// This file keeps only web-only structural CSS.
+@use "./tokens.generated";
+
 /* Miller Text - Helvetica now */
 :root[data-theme="editorial"],
 [data-theme="editorial"] {
-  --color-light-foreground: #292827;
-  --color-light-background: #f7f6f4;
   /* newsprint hint */
-  --color-light-accent: #1f4f82;
   /* headline blue */
-  --shadow: none;
   /* flat, ink on paper */
-  --optical-ratio: 1.414;
-
-  --color-dark-background: #292827;
   /* news-on-dark */
-  --color-dark-foreground: #f7f6f4;
-  --color-dark-accent: #8fb4ff;
-
-  --font-text: "miller-text", "Instrument Sans";
-  --font-header: "miller-text";
-  --font-header-weight: "400";
-  --font-header-letter-spacing: "0";
-  --font-display: "miller-display";
-  --font-banner: "miller-banner";
-  --font-size: 1.1rem;
-  --line-height: 1.5;
-  --line-width: 27rlh;
-
-  --gap-body-mobile: var(--space);
-  --mobile-line-height: 1.2;
-  --gap-nl: var(--leading);
-
-  --color-muted: color-mix(
-    in srgb,
-    var(--color-foreground) 75%,
-    var(--color-background)
-  );
 
   p {
     text-align: justify;

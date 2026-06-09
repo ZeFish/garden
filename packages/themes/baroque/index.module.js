@@ -8,6 +8,5 @@ export default {
     "@stnd/fonts/jimmy",
     "@stnd/fonts/brixton",
     "@stnd/fonts/monolisa",
-    "@stnd/fonts/fraunces",
   ],
 };

@@ -1,3 +1,7 @@
+// botanist theme — token VALUES live in tokens.yaml (single source of truth).
+// This file keeps only web-only structural CSS.
+@use "./tokens.generated";
+
 /* Botanist Theme
  *
  * Natural, plant-inspired palette and small UI niceties.
@@ -6,37 +10,15 @@
  */
 
 [data-theme="botanist"] {
-  /* Base tones */
-  --color-light-background: #f6fbf2; /* soft green-tinged paper */
-  --color-light-foreground: #0b2f19; /* deep forest ink */
-  --color-dark-foreground: var(--color-light-foreground);
-  --color-dark-background: var(--color-light-background);
+  /* Base tones */ /* soft green-tinged paper */ /* deep forest ink */
 
-  /* Accent system */
-  --color-light-green: #2f6f3f; /* primary botanical accent */
-  --color-light-accent: var(--color-light-green);
-  --color-light-yellow: #c9b77f; /* dried leaf highlight */
-  --color-light-brown: #8b5a3c; /* soil / stem accent */
-  --color-light-cyan: #2a8576; /* water/teal note */
-  --color-light-blue: #2e6d8f; /* airy cool accent */
+  /* Accent system */ /* primary botanical accent */ /* dried leaf highlight */ /* soil / stem accent */ /* water/teal note */ /* airy cool accent */
 
   /* Semantic aliases */
-  --color-accent: var(--color-light-accent);
-  --color-code: var(--color-foreground);
-  --color-bold: var(--color-light-brown);
-  --color-italic: var(--color-light-green);
 
   /* Typography */
-  --font-sans:
-    "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
-    Arial;
-  --font-serif: "Merriweather", Georgia, "Times New Roman", serif;
-  --font-monospace: "MonoLisa";
 
   /* Utility tokens */
-  --optical-ratio: 1.414;
-  --shadow: 0 1px 0 rgba(0, 0, 0, 0.04);
-  --color-border: color-mix(in srgb, var(--color-foreground) 8%, transparent);
 
   /* Dark tweaks */
   .dark {

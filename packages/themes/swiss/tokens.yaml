@@ -1,0 +1,40 @@
+# swiss — canonical design tokens (SINGLE SOURCE OF TRUTH)
+# Token VALUES only. Web-only structural CSS stays in swiss.scss.
+# Edit here; run: node packages/themes/tools/build-tokens.mjs
+
+meta:
+  id: swiss
+  label: Swiss
+  selector: '[data-theme="swiss"]'
+  fonts:
+    - "@stnd/fonts/cargo-diatype"
+    - "@stnd/fonts/inter"
+    - "@stnd/fonts/sohne"
+    - "@stnd/fonts/helvetica-mono"
+tokens:
+  color-light-red: "#e03030"
+  color-dark-red: "#db6057"
+  color-green: var(--color-red)
+  color-blue: "#2b5aa0"
+  color-yellow: var(--color-red)
+  color-magenta: var(--color-red)
+  color-orange: var(--color-red)
+  color-accent: var(--color-red)
+  shadow: none
+  radius: "0"
+  color-border: none
+  color-muted: var(--color-foreground)
+  font-header-weight: "900"
+  color-dark-foreground: "#ccc"
+  optical-ratio: var(--ratio-golden)
+  mobile-font-ratio: var(--ratio-golden)
+  font-monospace: '"Sohne Mono", monospace'
+  font-text: '"Cargo Diatype"'
+  line-height: "1.2"
+  font-size: 1rem
+  scale-d2: 0.75rem
+  body-padding: var(--space)
+  color-surface: var(--color-background)
+  font-header: '"Inter Variable"'
+  font-interface: '"Inter Variable"'
+  line-width: var(--line-width-xs)

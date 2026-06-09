@@ -1,0 +1,21 @@
+# academic — canonical design tokens (SINGLE SOURCE OF TRUTH)
+# Token VALUES only. Web-only structural CSS stays in academic.scss.
+# Edit here; run: node packages/themes/tools/build-tokens.mjs
+
+meta:
+  id: academic
+  label: Academic
+  selector: |-
+    :root[data-theme="academic"],
+    [data-theme="academic"]
+  fonts:
+    - "@stnd/fonts/source-serif-4"
+    - "@stnd/fonts/ibm-plex"
+tokens:
+  color-light-background: "#f7f6f4"
+  color-light-foreground: "#292827"
+  color-accent: "#0f5a7d"
+  font-text: '"Source Serif 4", "Georgia", "Times New Roman", serif'
+  font-header: '"Source Serif 4", "Georgia", "Times New Roman", serif'
+  font-monospace: '"IBM Plex Mono", "Menlo", monospace'
+  sidenote-width: 18rem

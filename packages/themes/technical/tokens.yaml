@@ -1,0 +1,25 @@
+# technical — canonical design tokens (SINGLE SOURCE OF TRUTH)
+# Token VALUES only. Web-only structural CSS stays in technical.scss.
+# Edit here; run: node packages/themes/tools/build-tokens.mjs
+
+meta:
+  id: technical
+  label: Technical
+  selector: |-
+    :root[data-theme="technical"],
+    [data-theme="technical"]
+  fonts:
+    - "@stnd/fonts/berkeley-mono"
+tokens:
+  color-light-background: "#f9f7f5"
+  color-light-foreground: "#212121"
+  color-light-border: "#aed0ff"
+  color-dark-background: "#1a1a1a"
+  color-dark-foreground: "#e0e0e0"
+  color-dark-border: "#333333"
+  color-accent: "#e28400"
+  font-text: '"Berkeley Mono", "IBM Plex Mono", "Menlo", "Consolas", monospace'
+  font-header: '"Berkeley Mono", "IBM Plex Mono", "Menlo", "Consolas", monospace'
+  font-monospace: '"Berkeley Mono", "IBM Plex Mono", "Menlo", "Consolas", monospace'
+  font-serif: '"Source Serif 4"'
+  line-height: "1.25"

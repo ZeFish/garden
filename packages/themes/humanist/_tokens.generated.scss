@@ -1,0 +1,25 @@
+/* AUTO-GENERATED from tokens.yaml — do not edit by hand. */
+/* Regenerate: node packages/themes/tools/build-tokens.mjs */
+:root[data-theme="humanist"],
+[data-theme="humanist"] {
+  --color-light-background: #f4f1ea;
+  --color-light-foreground: #2b2b2b;
+  --color-light-accent: oklch(0.62 0.14 39.04);
+  --color-accent: #d65d0e;
+  --color-dark-foreground: oklch(0.81 0.01 93.01);
+  --color-dark-background: oklch(0.27 0 106.64);
+  --color-dark-accent: oklch(0.67 0.13 38.76);
+  --color-italic: var(--color-blue);
+  --font-sans: "Instrument Sans";
+  --font-text: "Instrument Sans";
+  --font-feature: "ss01", "ss02";
+  --font-serif: Kalice;
+  --font-header: Kalice, Newsreader;
+  --font-interface: "Inter Variable";
+  --font-header-weight: 400;
+  --font-header-line-height: 1.1;
+  --font-header-letter-spacing: 0em;
+  --font-weight-bold: 600;
+  --stroke-width: 2px;
+  --gap-body: var(--space-3);
+}

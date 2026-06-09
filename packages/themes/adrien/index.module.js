@@ -5,5 +5,10 @@ export default {
   meta: { type: "theme", themeId: "adrien", label: "Adrien" },
   styles: ["./adrien.scss"],
 
-  dependencies: ["@stnd/fonts/quicksand"]
+  dependencies: [
+    "@stnd/fonts/quicksand",
+    "@stnd/fonts/oktah",
+    "@stnd/fonts/hello-headline",
+    "@stnd/fonts/heyam",
+  ]
 };

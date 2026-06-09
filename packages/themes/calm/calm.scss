@@ -1,38 +1,21 @@
+// calm theme — token VALUES live in tokens.yaml (single source of truth).
+// This file keeps only web-only structural CSS.
+@use "./tokens.generated";
+
 [data-theme="calm"] {
   /* Soft, earthy, desaturated pastel tokens to reduce visual fatigue */
-  --color-light-background: #eeebe5;
   /* Soft taupe/sand */
-  --color-light-foreground: #4a4743;
   /* Warm, low-contrast dark gray */
-
-  --color-dark-background: #1e1d1b;
   /* Soft warm dark */
-  --color-dark-foreground: #cdcac4;
   /* Muted light gray */
-
-  --color-accent: #6f8c7e;
   /* Desaturated sage green */
-  --color-border: transparent;
   /* Remove harsh lines */
-  --color-subtle: color-mix(in srgb, var(--color-foreground) 4%, transparent);
 
   /* Soft, rounded typography */
-  --font-text: "Quicksand", sans-serif;
-  --font-header: "Quicksand", sans-serif;
-
-  --font-weight-text: 400;
-  --font-header-weight: 600;
   /* Avoid aggressive boldness */
-  --font-header-letter-spacing: 0em;
-
-  --line-height: 1.6;
-  --optical-ratio: 1.333;
   /* Softer scale increment limit */
 
   /* Override structural tokens */
-  --radius-base: 16px;
-  --radius-md: 24px;
-  --radius-lg: 32px;
 
   /* Universal overstimulation reducers */
   * {

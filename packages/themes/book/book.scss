@@ -1,62 +1,12 @@
+// book theme — token VALUES live in tokens.yaml (single source of truth).
+// This file keeps only web-only structural CSS.
+@use "./tokens.generated";
+
 [data-theme="book"] {
-  --color-light-background: #fefdf9;
-  --color-light-foreground: #282726;
 
-  --color-dark-background: oklch(19.28% 0.0101 70.89);
-  --color-dark-foreground: oklch(80% 0.0227 74.79);
+  /* Light Mode Accent Colors */ /* like aged brick or red clay */ /* terra cotta */ /* mustard parchment */ /* sage green */ /* antique blue-grey */ /* faded denim */ /* dusk lavender */ /* soft mauve rose */
 
-  /* Light Mode Accent Colors */
-  --color-light-red: #a12314; /* like aged brick or red clay */
-  --color-light-orange: #c86a3d; /* terra cotta */
-  --color-light-yellow: #c2a84a; /* mustard parchment */
-  --color-light-green: #5e9d80; /* sage green */
-  --color-light-cyan: #6ba4b6; /* antique blue-grey */
-  --color-light-blue: #3b6d90; /* faded denim */
-  --color-light-purple: #7a6c91; /* dusk lavender */
-  --color-light-pink: #b97aa0; /* soft mauve rose */
-
-  /* Dark Mode Accent Colors */
-  --color-dark-red: #d95547; /* warm ember glow */
-  --color-dark-orange: #b35f37; /* baked clay at dusk */
-  --color-dark-yellow: #e0c168; /* candlelight gold */
-  --color-dark-green: #7eb79c; /* moonlit sage */
-  --color-dark-cyan: #84c3d6; /* cool teal mist */
-  --color-dark-blue: #5a86a5; /* twilight lake */
-  --color-dark-purple: #a58fc0; /* smoky lilac */
-  --color-dark-pink: #e6a3d1; /* fading rose light */
-
-  --color-light-accent: var(--color-red);
-  --color-dark-accent: var(--color-red);
-  --color-light-link: var(--color-red);
-  --color-dark-link: var(--color-red);
-
-  --font-ratio: 1.2;
-  --marge-block: 1.5;
-  --font-density: 1.5;
-  --font-line-width: 35rem;
-
-  --font-text: "Fern", "Graveur Variable", Bookerly;
-  --font-weight: 450;
-  --font-feature: "liga", "onum", "kern";
-  --font-variation: "";
-
-  --font-interface: "Fern";
-
-  --font-monospace: "Monolisa";
-  --font-mono-feature: "onum" off;
-  --font-mono-variation: "";
-
-  --font-header: "Fern";
-  --font-header-feature: "liga", "onum", "kern";
-  --font-header-variation: "";
-  --font-header-weight: 400;
-  --font-header-line-height: 1;
-
-  --color-bold: var(--color-red);
-  --bold-weight: 550;
-
-  --border: 0;
-  --callout-default: var(--color-base-30);
+  /* Dark Mode Accent Colors */ /* warm ember glow */ /* baked clay at dusk */ /* candlelight gold */ /* moonlit sage */ /* cool teal mist */ /* twilight lake */ /* smoky lilac */ /* fading rose light */
 
   p {
     text-align: justify;

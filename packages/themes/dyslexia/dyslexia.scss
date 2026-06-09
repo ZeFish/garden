@@ -1,35 +1,23 @@
+// dyslexia theme — token VALUES live in tokens.yaml (single source of truth).
+// This file keeps only web-only structural CSS.
+@use "./tokens.generated";
+
 [data-theme="dyslexia"] {
   /* Reduce visual stress: Never pure white or pure black */
-  --color-light-background: #fdfaf6;
   /* Warm off-white/cream */
-  --color-light-foreground: #2b2b2b;
   /* Dark charcoal instead of black */
-
-  --color-dark-background: #242526;
   /* Soft dark */
-  --color-dark-foreground: #e4e2de;
   /* Soft light */
-
-  --color-accent: #1f6690;
   /* Accessible, calm blue */
 
   /* Dedicated highly-legible fonts */
-  --font-text: "Atkinson Hyperlegible Next", sans-serif;
-  --font-header: "Atkinson Hyperlegible Next", sans-serif;
-  --font-mono: "Atkinson Hyperlegible Mono", monospace;
 
   /* Typographic tweaks for Dyslexia */
-  --font-weight-text: 400;
-  --font-header-weight: 700;
 
   /* Increased spacing to prevent letters/sentences from crowding */
-  --font-header-letter-spacing: 0.03em;
-  --line-height: 1.6;
   /* Higher leading for better tracking */
 
   /* Ratios */
-  --optical-ratio: 1.414;
-  --line-width: var(--line-width-base);
 
   /* Mixins or utilities can use these to force better reading patterns */
   p,

@@ -1,0 +1,24 @@
+# system — canonical design tokens (SINGLE SOURCE OF TRUTH)
+# Token VALUES only. Web-only structural CSS stays in system.scss.
+# Edit here; run: node packages/themes/tools/build-tokens.mjs
+
+meta:
+  id: system
+  label: System
+  selector: '[data-theme="system"]'
+  fonts:
+    - "@stnd/fonts/ibm-plex"
+    - "@stnd/fonts/instrument-sans"
+tokens:
+  color-light-background: "#f9f7f2"
+  color-light-foreground: "#1a1a1a"
+  color-light-accent: "#d65d0e"
+  color-dark-foreground: "#f9f7f2"
+  color-dark-background: "#1a1a1a"
+  color-dark-accent: "#d65d0e"
+  color-link: var(--color-accent)
+  font-text: '"Instrument Sans"'
+  font-header: Kalice
+  font-interface: '"IBM Plex Mono", monospace'
+  font-monospace: '"IBM Plex Mono", monospace'
+  radius: "0"

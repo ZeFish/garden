@@ -56,3 +56,4 @@ apps/web/test-raw-mode.mjs
 apps/stnd.build/modules/manual/content/pkg-*.md
 apps/portfolio/public/assets/vault
 /apps/emulsion/.build
+/apps/emulsion/.build
