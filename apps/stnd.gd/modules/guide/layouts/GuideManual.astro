@@ -1,0 +1,448 @@
+---
+/**
+ * Manual.astro — Standard Manual Layout for Standard Garden
+ *
+ * A technical documentation layout styled as a proper spec document.
+ * Ported from stnd.build to provide a consistent look across the ecosystem.
+ */
+
+import Base from "@modules/core/layouts/Base.astro";
+import { Press } from "@stnd/press";
+
+interface Heading {
+  depth: number;
+  text: string;
+  slug: string;
+}
+
+interface Props {
+  title: string;
+  description?: string;
+  headings?: Heading[];
+  docId?: string;
+  section?: string;
+  currentSlug?: string;
+}
+
+const {
+  title,
+  description,
+  headings = [],
+  docId,
+  section = "GDN",
+  currentSlug
+} = Astro.props;
+
+// Build a stable document reference from the title slug
+const slug = title
+  .toLowerCase()
+  .replace(/[^a-z0-9]+/g, "-")
+  .replace(/^-|-$/g, "");
+
+const ref = docId ?? `${section}-${slug.toUpperCase().slice(0, 8)}`;
+
+const now = new Date();
+const dateStr = now.toISOString().split("T")[0];
+
+// Collect content docs for sidebar navigation
+const glob = import.meta.glob("../../../../portfolio/vault/Kernel/Guide/**/*.md", {
+  query: "?raw",
+  import: "default",
+  eager: true,
+});
+const allPages = Press.fromGlob(glob);
+const pageList = allPages.map((p) => ({ title: p.title, slug: p.slug }));
+
+// Only render headings depth 2 and 3 in the TOC
+const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
+---
+
+<style>
+  /* ─── Document shell ──────────────────────────────────────────── */
+
+  :root {
+    --gap-header: var(--gap-body) !important;
+    --line-width: 100% !important;
+    --max-width: 100% !important;
+    --font-monospace: "Berkeley Mono", "IBM Plex Mono", monospace;
+    --font-text: var(--font-monospace);
+    --font-header: var(--font-monospace);
+    --font-interface: var(--font-monospace);
+
+    --stroke-width: var(--space-d7);
+    --radius: 0;
+    --shadow: none;
+    --shadow-inset: none;
+    --shadow-raised: none;
+    --border: 1px solid var(--color-surface);
+  }
+
+  /* ─── Document header strip ───────────────────────────────────── */
+
+  .manual-header {
+    border-bottom: var(--border);
+    padding-block: var(--space-d4);
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: var(--space);
+    font-family: var(--font-monospace);
+    font-size: var(--size-2xs);
+    color: var(--color-foreground);
+    letter-spacing: 0.12em;
+    font-weight: 600;
+    text-transform: uppercase;
+    word-break: keep-all;
+    hyphens: none;
+    padding-inline: var(--gap-body);
+  }
+
+  .manual-header .center {
+    text-align: center;
+  }
+
+  .manual-header .right {
+    text-align: right;
+  }
+
+  /* ─── Two-column shell ────────────────────────────────────────── */
+
+  .manual-shell {
+    margin-top: 0;
+    display: grid;
+    grid-template-columns: 18em 1fr;
+    grid-template-areas: "sidebar content";
+    gap: 0;
+    min-height: calc(100dvh - var(--space-4));
+    align-items: start;
+    padding-inline: var(--gap-body);
+  }
+
+  /* ─── Sidebar ─────────────────────────────────────────────────── */
+
+  .manual-sidebar {
+    grid-area: sidebar;
+    position: sticky;
+    top: 0;
+    max-height: 100dvh;
+    min-height: 100dvh;
+    overflow-y: auto;
+    border-right: var(--border);
+    overscroll-behavior: contain;
+    padding-top: calc(var(--gap-body) + var(--space));
+    padding-right: var(--space);
+  }
+
+  .sidebar-label {
+    font-family: var(--font-monospace);
+    font-size: var(--size-3xs);
+    color: var(--color-muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding-bottom: var(--space-half);
+    margin-bottom: var(--space-half);
+    border-bottom: var(--border);
+  }
+
+  .sidebar-nav {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .sidebar-nav li {
+    margin: 0;
+  }
+
+  /* Document pages list */
+  .sidebar-pages {
+    margin-bottom: var(--space-2);
+  }
+
+  .sidebar-pages a {
+    display: block;
+    font-size: var(--size-2xs);
+    font-family: var(--font-monospace);
+    color: var(--color-muted);
+    text-decoration: none;
+    padding-block: var(--space-d6);
+    letter-spacing: 0.04em;
+    transition: color var(--transition);
+  }
+
+  .sidebar-pages a:hover,
+  .sidebar-pages a[data-active] {
+    color: var(--color-foreground);
+  }
+
+  .sidebar-pages a[data-active] {
+    font-weight: 600;
+  }
+
+  /* TOC within current doc */
+  .toc-heading {
+    font-family: var(--font-monospace);
+    font-size: var(--size-3xs);
+    color: var(--color-muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-top: var(--space-2);
+    padding-bottom: var(--space-half);
+    margin-bottom: var(--space-half);
+    border-bottom: var(--border);
+  }
+
+  .toc-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .toc-list a {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: block;
+    font-size: var(--size-2xs);
+    font-family: var(--font-monospace);
+    color: var(--color-muted);
+    text-decoration: none;
+    padding-block: var(--space-d8);
+    letter-spacing: 0.03em;
+    transition: color var(--transition);
+    line-height: var(--line-height);
+  }
+
+  .toc-list a:hover,
+  .toc-list a[data-active] {
+    color: var(--color-foreground);
+  }
+
+  .toc-list a[data-active] {
+    font-weight: 600;
+  }
+
+  .toc-list [data-depth="3"] {
+    padding-left: var(--space-d2);
+    font-size: var(--size-3xs);
+    opacity: 0.7;
+  }
+
+  /* ─── Content area ────────────────────────────────────────────── */
+
+  .manual-content {
+    min-width: 0;
+    grid-area: content;
+    max-width: var(--line-width-lg);
+    padding-top: calc(var(--gap-body) + var(--space));
+    padding-left: var(--gap-body);
+  }
+
+  /* Document title block */
+  .manual-title-block {
+    border-bottom: var(--border);
+    margin-bottom: var(--space-3);
+    padding-bottom: var(--space);
+    padding-top: var(--gap-body);
+  }
+
+  .manual-doc-ref {
+    font-family: var(--font-monospace);
+    font-size: var(--size-3xs);
+    color: var(--color-muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: var(--space);
+  }
+
+  .manual-title-block h1 {
+    font-size: var(--size-2xl);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+    margin: 0 0 var(--space-d2);
+  }
+
+  .manual-title-block .manual-description {
+    font-size: var(--size-sm);
+    color: var(--color-muted);
+    margin: 0;
+    font-family: var(--font-monospace);
+  }
+
+  /* Prose content */
+  .manual-prose :global(h1) {
+    display: none;
+  }
+
+  .manual-prose :global(h2) {
+    font-size: var(--size-base);
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    text-transform: uppercase;
+    padding-bottom: var(--space-d4);
+    border-bottom: var(--border);
+    font-family: var(--font-monospace);
+  }
+
+  .manual-prose :global(h3) {
+    font-size: var(--size-sm);
+    font-weight: 600;
+    font-family: var(--font-monospace);
+    letter-spacing: 0.02em;
+  }
+
+  /* ─── Document footer ─────────────────────────────────────────── */
+
+  .manual-footer {
+    border-top: var(--border);
+    margin-block: var(--space-12);
+    padding-top: var(--space);
+    font-weight: 700;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: var(--font-monospace);
+    font-size: var(--size-2xs);
+    letter-spacing: 0.012em;
+    padding-inline: var(--gap-body);
+  }
+
+  /* ─── Responsive ──────────────────────────────────────────────── */
+
+  @media (max-width: 768px) {
+    .manual-shell {
+      grid-template-columns: 1fr;
+      grid-template-areas: "content" "sidebar";
+    }
+
+    .manual-sidebar {
+      position: static;
+      max-height: none;
+      min-height: auto;
+      border-right: none;
+      border-bottom: var(--border);
+      padding-right: 0;
+    }
+
+    .manual-content {
+      padding-left: 0;
+    }
+  }
+</style>
+
+<Base {title} {description} hideLayout={true} theme="technical">
+  <div class="manual-layout grain ink">
+    <!-- ── Document header strip ──────────────────────────── -->
+    <div class="manual-header">
+      <span class="left"><a href="/">standard.garden</a> · Guide</span>
+      <span class="center">SYSTEM GUIDE</span>
+      <span class="right">{ref} · {dateStr}</span>
+    </div>
+
+    <!-- ── Two-column shell ───────────────────────────────── -->
+    <div class="manual-shell">
+      <!-- ── Sidebar ──────────────────────────────────────── -->
+      <aside class="manual-sidebar">
+        <div class="sidebar-label">Guides</div>
+        <nav aria-label="Guide pages">
+          <ul class="sidebar-nav sidebar-pages no-bullet no-rhythm">
+            {
+              pageList.map((p) => (
+                <li>
+                  <a
+                    href={`/docs/${p.slug}`}
+                    data-active={p.slug === currentSlug ? "" : undefined}
+                  >
+                    {p.title}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
+
+        {
+          tocHeadings.length > 0 && (
+            <>
+              <div class="toc-heading">On this page</div>
+              <nav aria-label="Table of contents">
+                <ul class="toc-list no-bullet no-rhythm">
+                  {tocHeadings.map((h) => (
+                    <li>
+                      <a href={`#${h.slug}`} data-depth={h.depth}>
+                        {h.text}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            </>
+          )
+        }
+      </aside>
+
+      <!-- ── Main content ──────────────────────────────────── -->
+      <main class="manual-content">
+        <div class="manual-title-block">
+          <div class="manual-doc-ref">{ref}</div>
+          <h1>{title}</h1>
+          {description && <p class="manual-description">{description}</p>}
+        </div>
+
+        <article class="manual-prose prose rhythm">
+          <slot />
+        </article>
+      </main>
+    </div>
+
+    <footer class="manual-footer">
+      <span>Standard Garden — <a href="https://standard.garden/">standard.garden</a></span>
+      <span>{ref} · rev. {dateStr}</span>
+    </footer>
+  </div>
+
+  {tocHeadings.length > 0 && (
+    <script is:inline>
+      (function () {
+        const tocLinks = document.querySelectorAll('.toc-list a[href^="#"]');
+        if (tocLinks.length === 0) return;
+
+        const ids = [...tocLinks].map((a) => a.getAttribute('href').slice(1));
+        const targets = ids
+          .map((id) => document.getElementById(id))
+          .filter(Boolean);
+
+        if (targets.length === 0) return;
+
+        let current = ids[0];
+
+        const observer = new IntersectionObserver(
+          (entries) => {
+            const visible = entries
+              .filter((e) => e.isIntersecting)
+              .sort(
+                (a, b) =>
+                  a.boundingClientRect.top - b.boundingClientRect.top,
+              );
+
+            if (visible.length > 0) {
+              current = visible[0].target.id;
+            }
+
+            tocLinks.forEach((link) => {
+              if (link.getAttribute('href') === `#${current}`) {
+                link.setAttribute('data-active', '');
+              } else {
+                link.removeAttribute('data-active');
+              }
+            });
+          },
+          { rootMargin: '0px 0px -75% 0px', threshold: 0 },
+        );
+
+        targets.forEach((el) => observer.observe(el));
+      })();
+    </script>
+  )}
+</Base>

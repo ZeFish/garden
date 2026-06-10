@@ -1,0 +1,107 @@
+---
+/**
+ * Guide Index Page
+ * Lists all available user documentation pages using the Manual look.
+ */
+
+import GuideManual from "../layouts/GuideManual.astro";
+import { Press } from "@stnd/press";
+
+export const prerender = false;
+
+const glob = import.meta.glob(
+  "../../../../portfolio/vault/Kernel/Guide/**/*.md",
+  {
+    query: "?raw",
+    import: "default",
+    eager: true,
+  },
+);
+
+const allPages = Press.fromGlob(glob);
+
+// Group by category (first part of permalink)
+const grouped = allPages.reduce(
+  (acc, page) => {
+    const permalink = page.slug;
+    const category = permalink.includes("/")
+      ? permalink.split("/")[0]
+      : "General";
+    const catKey = category.charAt(0).toUpperCase() + category.slice(1);
+
+    if (!acc[catKey]) acc[catKey] = [];
+    acc[catKey].push(page);
+    return acc;
+  },
+  {} as Record<string, any[]>,
+);
+
+const categories = Object.keys(grouped).sort();
+---
+
+<GuideManual
+  title="Standard Garden Guide"
+  description="Everything you need to know about using and publishing on Standard Garden."
+>
+  {
+    categories.map((cat) => (
+      <section class="guide-section">
+        <h2 class="cat-title">{cat}</h2>
+        <div class="guide-grid-simple">
+          {grouped[cat].map((page) => (
+            <a href={`/docs/${page.slug}`} class="guide-card no-decoration">
+              <h3 class="guide-card-title">{page.title}</h3>
+              {page.description && (
+                <p class="guide-card-desc">{page.description}</p>
+              )}
+            </a>
+          ))}
+        </div>
+      </section>
+    ))
+  }
+</GuideManual>
+
+<style>
+  .guide-section {
+    margin-bottom: var(--space-2);
+  }
+  .cat-title {
+    border-bottom: var(--border);
+    padding-bottom: var(--space-d4);
+    margin-bottom: var(--space-half);
+    font-family: var(--font-monospace);
+    font-size: var(--size-base);
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+  .guide-grid-simple {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+    gap: var(--space);
+  }
+  .guide-card {
+    padding: var(--space-half);
+    border: var(--border);
+    background: var(--color-surface-low);
+    transition:
+      transform var(--transition),
+      border-color var(--transition);
+  }
+  .guide-card:hover {
+    border-color: var(--color-accent);
+    transform: translateY(-2px);
+  }
+  .guide-card-title {
+    font-family: var(--font-monospace);
+    font-size: var(--size-xs);
+    font-weight: 600;
+    margin: 0 0 var(--space-d4) 0;
+  }
+  .guide-card-desc {
+    font-family: var(--font-monospace);
+    font-size: var(--size-2xs);
+    color: var(--color-muted);
+    margin: 0;
+  }
+</style>

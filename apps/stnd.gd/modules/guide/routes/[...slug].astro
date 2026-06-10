@@ -1,0 +1,58 @@
+---
+/**
+ * Dynamic content route for the Standard Garden Guide.
+ * Renders files from Kernel/Guide using a minimalist, theme-aware layout.
+ */
+
+import GuideLayout from "../layouts/GuideLayout.astro";
+import { Press } from "@stnd/press";
+
+export const prerender = false;
+
+// The slug from the URL
+const { slug } = Astro.params;
+
+// Load all guide content from the vault
+const glob = import.meta.glob(
+  "../../../../portfolio/vault/Kernel/Guide/**/*.md",
+  {
+    query: "?raw",
+    import: "default",
+    eager: true,
+  },
+);
+
+const allPages = Press.fromGlob(glob);
+
+// Find the page matching the slug
+const page = allPages.find((p) => p.slug === slug);
+
+if (!page) {
+  return Astro.redirect("/404");
+}
+
+const press = new Press(page.content);
+await press.parse();
+
+const title = press.frontmatter.title || press.title;
+const description = press.frontmatter.description;
+
+// Extract headings for the TOC
+const headings: { depth: number; text: string; slug: string }[] = [];
+const headingRegex = /<h([23])\s[^>]*id="([^"]*)"[^>]*>(.*?)<\/h\1>/gi;
+let match;
+while ((match = headingRegex.exec(press.html)) !== null) {
+  const depth = parseInt(match[1]);
+  const text = match[3].replace(/<[^>]+>/g, "").trim();
+  headings.push({ depth, text, slug: match[2] });
+}
+---
+
+<GuideLayout 
+  {title} 
+  {description} 
+  {headings} 
+  currentSlug={slug}
+>
+  <Fragment set:html={press.html} />
+</GuideLayout>

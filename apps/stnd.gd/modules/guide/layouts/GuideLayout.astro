@@ -1,0 +1,248 @@
+---
+/**
+ * GuideLayout - Minimalist User Documentation Layout
+ *
+ * Integrated with Standard Garden's theme system.
+ * Provides a clean, focused reading experience without technical clutter.
+ */
+
+import Base from "@modules/core/layouts/Base.astro";
+import { Press } from "@stnd/press";
+
+interface Heading {
+  depth: number;
+  text: string;
+  slug: string;
+}
+
+interface Props {
+  title: string;
+  description?: string;
+  headings?: Heading[];
+  currentSlug?: string;
+}
+
+const { title, description, headings = [], currentSlug } = Astro.props;
+
+// Load all guide content for the navigation
+const glob = import.meta.glob(
+  "../../../../portfolio/vault/Kernel/Guide/**/*.md",
+  {
+    query: "?raw",
+    import: "default",
+    eager: true,
+  },
+);
+const allPages = Press.fromGlob(glob);
+
+// Group by category for the sidebar
+const grouped = allPages.reduce(
+  (acc, page) => {
+    const permalink = page.slug;
+    const category = permalink.includes("/")
+      ? permalink.split("/")[0]
+      : "General";
+    const catKey = category.charAt(0).toUpperCase() + category.slice(1);
+
+    if (!acc[catKey]) acc[catKey] = [];
+    acc[catKey].push({ title: page.title, slug: page.slug });
+    return acc;
+  },
+  {} as Record<string, { title: string; slug: string }[]>,
+);
+
+const categories = Object.keys(grouped).sort();
+
+// Filter for page-specific TOC (depth 2 only for minimalism)
+const tocHeadings = headings.filter((h) => h.depth === 2);
+---
+
+<Base title={title} subTitle={description}>
+  <div class="guide-shell">
+    <aside class="guide-nav-sidebar">
+      <nav class="nav-content no-scrollbar">
+        {
+          categories.map((cat) => (
+            <div class="nav-section">
+              <h4 class="nav-section-title">{cat}</h4>
+              <ul class="nav-list no-bullet no-rhythm">
+                {grouped[cat].map((p) => (
+                  <li class="nav-item">
+                    <a
+                      href={`/docs/${p.slug}`}
+                      data-active={p.slug === currentSlug ? "" : undefined}
+                      class="nav-link"
+                    >
+                      {p.title}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </nav>
+    </aside>
+
+    <main class="guide-main">
+      <header class="guide-header">
+        <h1 class="guide-title">{title}</h1>
+        {description && <p class="guide-description">{description}</p>}
+      </header>
+
+      <div class="guide-content-grid">
+        <article class="guide-article prose rhythm">
+          <slot />
+        </article>
+
+        {
+          tocHeadings.length > 0 && (
+            <aside class="guide-toc">
+              <nav class="toc-sticky">
+                <h5 class="toc-label">On this page</h5>
+                <ul class="toc-list no-bullet no-rhythm">
+                  {tocHeadings.map((h) => (
+                    <li class="toc-item">
+                      <a href={`#${h.slug}`} class="toc-link">
+                        {h.text}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            </aside>
+          )
+        }
+      </div>
+    </main>
+  </div>
+</Base>
+
+<style>
+  .guide-shell {
+    display: grid;
+    grid-template-columns: 16rem 1fr;
+    gap: var(--space-2);
+    max-width: var(--max-width);
+    margin: 0 auto;
+    align-items: start;
+  }
+
+  /* --- Sidebar Navigation --- */
+  .guide-nav-sidebar {
+    position: sticky;
+    top: var(--stdn-header-height, 4rem);
+    height: calc(100vh - var(--stdn-header-height, 4rem));
+    padding-top: var(--space-2);
+    overflow-y: auto;
+    border-right: 1px solid var(--color-surface);
+  }
+
+  .nav-section {
+    margin-bottom: var(--space-1);
+  }
+
+  .nav-section-title {
+    font-size: var(--size-3xs);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--color-subtle);
+    margin-bottom: var(--space-d4);
+  }
+
+  .nav-link {
+    display: block;
+    font-size: var(--size-2xs);
+    color: var(--color-muted);
+    text-decoration: none;
+    padding-block: var(--space-d8);
+    transition: color var(--transition);
+  }
+
+  .nav-link:hover,
+  .nav-link[data-active] {
+    color: var(--color-foreground);
+  }
+
+  .nav-link[data-active] {
+    font-weight: 600;
+  }
+
+  /* --- Main Content --- */
+  .guide-main {
+    padding-top: var(--space-2);
+    padding-bottom: var(--space-4);
+    min-width: 0;
+  }
+
+  .guide-header {
+    margin-bottom: var(--space-3);
+    border-bottom: 1px solid var(--color-surface);
+    padding-bottom: var(--space);
+  }
+
+  .guide-title {
+    font-size: var(--size-2xl);
+    line-height: 1.1;
+    margin: 0 0 var(--space-d4);
+  }
+
+  .guide-description {
+    font-size: var(--size-base);
+    color: var(--color-subtle);
+    margin: 0;
+  }
+
+  .guide-content-grid {
+    display: grid;
+    grid-template-columns: 1fr 14rem;
+    gap: var(--space-2);
+    align-items: start;
+  }
+
+  /* --- TOC --- */
+  .guide-toc {
+    position: sticky;
+    top: calc(var(--stdn-header-height, 4rem) + var(--space-2));
+  }
+
+  .toc-label {
+    font-size: var(--size-3xs);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--color-faint);
+    margin-bottom: var(--space-half);
+  }
+
+  .toc-link {
+    display: block;
+    font-size: var(--size-2xs);
+    color: var(--color-muted);
+    text-decoration: none;
+    padding-block: var(--space-d8);
+    transition: color var(--transition);
+  }
+
+  .toc-link:hover {
+    color: var(--color-accent);
+  }
+
+  /* --- Responsive --- */
+  @media (max-width: 1200px) {
+    .guide-content-grid {
+      grid-template-columns: 1fr;
+    }
+    .guide-toc {
+      display: none;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .guide-shell {
+      grid-template-columns: 1fr;
+    }
+    .guide-nav-sidebar {
+      display: none; /* We can add a mobile menu later if needed */
+    }
+  }
+</style>
