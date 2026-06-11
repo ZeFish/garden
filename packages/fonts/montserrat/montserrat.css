@@ -1,0 +1,17 @@
+/* Montserrat Font Family */
+
+@font-face {
+  font-family: "Montserrat";
+  src: url("./fonts/Montserrat-Italic-VariableFont_wght.woff2") format("woff2");
+  font-weight: 400; /* Auto-generated, please adjust */
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Montserrat";
+  src: url("./fonts/Montserrat-VariableFont_wght.woff2") format("woff2");
+  font-weight: 400; /* Auto-generated, please adjust */
+  font-style: normal;
+  font-display: swap;
+}

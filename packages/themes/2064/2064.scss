@@ -1,0 +1,67 @@
+// 2064 theme — token VALUES live in tokens.yaml (single source of truth).
+// This file keeps only web-only structural CSS.
+@use "./tokens.generated";
+
+[data-theme="2064"] {
+
+  blockquote,
+  pre {
+    background: color-mix(in oklch, var(--color-background), var(--color-foreground) 5%);
+    border: 1px solid color-mix(in oklch, var(--color-background), var(--color-foreground) 15%);
+    border-radius: var(--radius);
+    padding: var(--space);
+    font-family: var(--font-monospace);
+    position: relative;
+    overflow: hidden;
+  }
+
+  blockquote::before {
+    content: "SYSTEM :: DATA";
+    position: absolute;
+    top: 0;
+    right: 0;
+    font-size: 0.6rem;
+    padding: 2px 6px;
+    background: var(--color-accent);
+    color: var(--color-background);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-weight: 700;
+  }
+
+  .operator,
+  .punctuation {
+    color: var(--color-accent);
+    opacity: 0.8;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-family: var(--font-header);
+  }
+
+  h1 {
+    border-bottom: 2px solid var(--color-accent);
+    padding-bottom: 0.2em;
+    margin-bottom: 1em;
+  }
+
+  // Scanline effect on background (subtle)
+  &::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(
+      rgba(18, 16, 16, 0) 50%,
+      rgba(0, 0, 0, 0.05) 50%
+    );
+    background-size: 100% 4px;
+    z-index: 9999;
+    pointer-events: none;
+    opacity: 0.3;
+  }
+}

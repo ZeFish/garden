@@ -1,0 +1,17 @@
+/* Baskerville Font Family */
+
+@font-face {
+  font-family: "Baskerville";
+  src: url("./fonts/libre-baskerville-italic-variable.woff2") format("woff2");
+  font-weight: 400; /* Auto-generated, please adjust */
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Baskerville";
+  src: url("./fonts/libre-baskerville-regular-variable.woff2") format("woff2");
+  font-weight: 400; /* Auto-generated, please adjust */
+  font-style: normal;
+  font-display: swap;
+}
