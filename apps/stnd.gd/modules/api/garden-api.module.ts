@@ -19,5 +19,9 @@ export default {
       path: "/api/publish/attachment",
       entrypoint: "routes/api/publish/attachment.ts",
     },
+    {
+      path: "/api/ai/theme",
+      entrypoint: "routes/api/ai/theme.ts",
+    },
   ],
 };

@@ -1,5 +1,11 @@
 # Wrangler configuration for Standard Garden Website (Cloudflare Pages)
 # This is for the Astro website deployment
+#
+# ⚠️ SECRETS: no secret values in this file, ever — it is committed to git.
+#   Local dev    → .dev.vars (gitignored)
+#   Production   → `wrangler secret put <NAME>`  (see docs/secret-rotation.md)
+# Secret names used by the app: RESEND_API_KEY, JWT_SECRET, BETTER_AUTH_SECRET,
+# GOOGLE_CLIENT_SECRET, ANTHROPIC_API_KEY.
 
 name = "garden"
 # account_id = "ed75b6e6d045cf3c5c66f55f784c1769"
@@ -67,18 +73,14 @@ binding = "AI"
 
 
 
-# Environment variables
+# Environment variables (PUBLIC values only — secrets via `wrangler secret put`)
 [env.production.vars]
 ENVIRONMENT = "production"
-# CLOUDFLARE_API_TOKEN removed from repository for security. Set via environment/CI secrets.
 CLOUDFLARE_ACCOUNT_ID = "ed75b6e6d045cf3c5c66f55f784c1769"
 ASTRO_SITE_URL = "https://standard.garden"
 PUBLIC_API_URL = "https://standard.garden/api" # Relative API path for production
-RESEND_API_KEY = "REMOVED-SECRET"
-JWT_SECRET = "REMOVED-SECRET"
-# STRIPE_SECRET_KEY = "sk_live_..." # Set via: wrangler secret put STRIPE_SECRET_KEY
-# STRIPE_PRICE_ID = "price_..." # Stripe Price ID for $4/month subscription
-# STRIPE_WEBHOOK_SECRET = "whsec_..." # Set via: wrangler secret put STRIPE_WEBHOOK_SECRET
+GOOGLE_CLIENT_ID = "1039549655008-p7srsgbb9mudpvimg486peoi7hioo422.apps.googleusercontent.com"
+# STRIPE_PRICE_ID = "price_..." # Stripe Price ID for $4/month subscription (public id)
 
 
 # Preview configuration
@@ -112,23 +114,17 @@ ENVIRONMENT = "preview"
 CLOUDFLARE_ACCOUNT_ID = "ed75b6e6d045cf3c5c66f55f784c1769"
 ASTRO_SITE_URL = "https://standard-garden-preview.pages.dev"
 PUBLIC_API_URL = "/api" # Relative API path for preview
-# CLOUDFLARE_API_TOKEN removed from repository for security. Set via environment/CI secrets.
 
 # Development configuration (local development uses top-level bindings)
 # Note: Pages only supports "preview" and "production" environments
 # Local development uses the top-level configuration below
+# Local secrets (RESEND_API_KEY, JWT_SECRET, BETTER_AUTH_SECRET,
+# GOOGLE_CLIENT_SECRET, ANTHROPIC_API_KEY) live in .dev.vars — gitignored.
 
 [vars]
-RESEND_API_KEY = "REMOVED-SECRET"
 PUBLIC_API_URL = "/api"
 # Relative API path for local dev
-BETTER_AUTH_SECRET = "REMOVED-SECRET"
-GOOGLE_CLIENT_ID="1039549655008-p7srsgbb9mudpvimg486peoi7hioo422.apps.googleusercontent.com"
-GOOGLE_CLIENT_SECRET="REMOVED-SECRET"
-# Stripe keys for local development (use test keys)
-# STRIPE_SECRET_KEY = "sk_test_..." # Stripe test secret key
-# STRIPE_PRICE_ID = "price_..." # Stripe test price ID
-# STRIPE_WEBHOOK_SECRET = "whsec_..." # Stripe test webhook secret
+GOOGLE_CLIENT_ID = "1039549655008-p7srsgbb9mudpvimg486peoi7hioo422.apps.googleusercontent.com"
 
 [observability.logs]
 enabled = true

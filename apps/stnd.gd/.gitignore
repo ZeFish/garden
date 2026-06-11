@@ -1,2 +1,5 @@
 test-raw-mode.mjs
 
+# Local secrets — never commit (see docs/secret-rotation.md)
+.dev.vars
+.dev.vars.*
