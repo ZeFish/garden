@@ -199,14 +199,39 @@ function updateContexts() {
   setContexts(contexts);
 }
 
+// ─── Living Commands ────────────────────────────────────────────────────
+// Any inline `::command` in rendered content (docs, notes) becomes a trigger
+// that opens the Gate pre-filled with that command. The Launcher's global
+// click delegation handles [data-launcher-prompt] — we only decorate.
+// Pre-filling (not executing) keeps destructive commands like ::delete safe
+// and teaches the palette at the same time.
+
+function decorateLauncherTriggers() {
+  const COMMAND_RE = /^::[a-z][a-z0-9-]*$/;
+  document.querySelectorAll("main code, article code").forEach((code) => {
+    if (code.closest("pre")) return; // fenced blocks stay plain text
+    if (code.hasAttribute("data-launcher-prompt")) return; // already decorated
+    if (code.closest("[data-launcher-prompt],[data-launcher-view]")) return;
+    const text = code.textContent.trim();
+    if (!COMMAND_RE.test(text)) return;
+    code.setAttribute("data-launcher-prompt", text);
+    code.classList.add("launcher-trigger");
+    code.setAttribute("role", "button");
+    code.setAttribute("tabindex", "0");
+    code.setAttribute("title", `Open the Gate with ${text}`);
+  });
+}
+
 // ─── Self-Execute ───────────────────────────────────────────────────────
 // This module is injected by the core module manifest via `scripts:`.
 // It runs once (ES modules are cached), boots the OS, and registers
 // the View Transitions listener for auth re-hydration.
 
 boot();
+decorateLauncherTriggers();
 
 document.addEventListener("astro:after-swap", () => {
   hydrateAuthFromServer();
   updateContexts();
+  decorateLauncherTriggers();
 });

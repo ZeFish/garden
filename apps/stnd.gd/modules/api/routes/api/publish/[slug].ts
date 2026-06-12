@@ -19,8 +19,14 @@
  */
 
 import Log from "@stnd/log";
+import { rateLimit } from "../../../rate-limit";
 
 const log = Log({ scope: "api/publish" });
+
+// 60/min is roomy enough for "Sync all published" on a large vault while
+// still capping what a leaked key can write per minute.
+const PUBLISH_RATE_LIMIT = 60;
+const PUBLISH_RATE_WINDOW = 60;
 
 /**
  * Compute a hex-encoded SHA-256 hash of an API key string.
@@ -71,6 +77,14 @@ export async function PUT({ params, request, locals }: any) {
     if (!user) {
       return json({ error: "Invalid API key" }, 401);
     }
+
+    const limited = await rateLimit(
+      root.db,
+      `publish:${user.id}`,
+      PUBLISH_RATE_LIMIT,
+      PUBLISH_RATE_WINDOW,
+    );
+    if (limited) return limited;
 
     // 2. Parse body
     let body: any;
@@ -272,6 +286,14 @@ export async function DELETE({ params, request, locals }: any) {
     if (!user) {
       return json({ error: "Invalid API key" }, 401);
     }
+
+    const limited = await rateLimit(
+      root.db,
+      `publish:${user.id}`,
+      PUBLISH_RATE_LIMIT,
+      PUBLISH_RATE_WINDOW,
+    );
+    if (limited) return limited;
 
     const slug = params.slug;
     if (!slug) {

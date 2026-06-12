@@ -24,4 +24,7 @@
       <div class="dropdown-divider"></div>
     {/if}
   </UserMenu>
+{:else if currentUser !== null}
+  <!-- Hydrated and definitely logged out (null = still hydrating, no flash) -->
+  <button class="ghost small" data-launcher-view="::login">Sign in</button>
 {/if}

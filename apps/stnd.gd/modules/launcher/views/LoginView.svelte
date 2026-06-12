@@ -1,6 +1,7 @@
 <script>
   import { userStore, setUser } from "@modules/core/models/User";
   import { signIn } from "@stnd/account/client";
+  import { launcherView } from "@stnd/launcher/launcher";
 
   // Props
   let { close, back } = $props();
@@ -260,9 +261,12 @@
         setUser(data.user); // Update with new username
         window.toast("Username set successfully!", "success");
         console.info("You now have your identity!", data.user);
+        // A username was just chosen = the account is brand new. There is no
+        // dashboard — hand over the API key right away (it unlocks Obsidian,
+        // the CLI and the API; ApiView offers Rotate + Copy).
         setTimeout(() => {
-          close(); // Close gate on success
-        }, 1500);
+          launcherView("::api");
+        }, 1200);
       } else {
         window.toast(data.error || "Failed to set username", "error");
       }

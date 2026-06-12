@@ -19,8 +19,12 @@
  */
 
 import Log from "@stnd/log";
+import { rateLimit } from "../../../rate-limit";
 
 const log = Log({ scope: "api/publish/attachment" });
+
+// Platform standard (mirrors Obsidian Sync's per-file cap): 200 MB max.
+const MAX_ATTACHMENT_BYTES = 200 * 1024 * 1024;
 
 const ALLOWED_IMAGE_TYPES = [
   "image/jpeg",
@@ -62,6 +66,9 @@ export async function POST({ request, locals }: any) {
       return json({ error: "Invalid API key" }, 401);
     }
 
+    const limited = await rateLimit(root.db, `attach:${user.id}`, 30, 60);
+    if (limited) return limited;
+
     // 2. Parse multipart form
     let formData: FormData;
     try {
@@ -79,6 +86,15 @@ export async function POST({ request, locals }: any) {
 
     if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
       return json({ error: `Unsupported file type: ${file.type}` }, 400);
+    }
+
+    if (file.size > MAX_ATTACHMENT_BYTES) {
+      return json(
+        {
+          error: `File too large (${Math.round(file.size / 1024 / 1024)}MB). Max is ${MAX_ATTACHMENT_BYTES / 1024 / 1024}MB.`,
+        },
+        413,
+      );
     }
 
     // 3. Upload to R2

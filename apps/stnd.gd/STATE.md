@@ -1,6 +1,7 @@
 # Standard Garden — State of the Project
-> Last updated: 2026-05-24. Written from a full read of the codebase and the vault.
+> Last updated: 2026-06-11 (post-audit, Horizon 0 security pass). Previous full read: 2026-05-24.
 > This is the "you are here" marker. Read this before touching any code.
+> Companion note: « Standard — Audit global et feuille de route » (Atelier vault) — the master roadmap.
 
 ---
 
@@ -55,6 +56,8 @@ When you sit down to work, know which track you are on. Progress on one is not p
 
 | Module | What it does | Status |
 |---|---|---|
+| \`billing\` | Stripe subscriptions: createCheckoutSession/createPortalSession actions + /api/webhooks/stripe (tier flips) | Built 2026-06-11 — needs Stripe keys (docs/stripe-setup.md) |
+| \`moderator\` | Moderator panel actions (::moderator launcher view) — admin/moderator gated | Reactivated 2026-06-11 (was \`_moderator\`) |
 | \`core\` | Spine. Domain models, base layouts, middleware, routes: /, /@username, /mycelium, /pricing, /daily, /random | Solid |
 | \`note\` | Dynamic note viewer \`/[...slug]\` — rendering, TOC, backlinks, related | Functional |
 | \`editor\` | Writer interface \`/writer/[...slug]\`, GlobalDropZone, DesignControls | Functional |
@@ -74,10 +77,15 @@ When you sit down to work, know which track you are on. Progress on one is not p
 
 | Module | What it does | Unlock when |
 |---|---|---|
-| \`_graft\` | Floating selection toolbar — shows graft actions on text select | UX is stable |
-| \`_graft-cite\` | Creates new note with wikilink citation to current note (::cite) | After _graft |
 | \`_domain-extended\` | Custom domain + email features | Perennial tier + billing complete |
-| \`_moderator\` | Moderator panel (accessible via ::moderator in launcher) | Before public launch |
+
+(\`_moderator\` → \`moderator\` on 2026-06-11. \`_graft\` → \`graft\` and \`_graft-cite\` → \`graft-cite\` on 2026-06-12 — stale \`@/client/urls\` imports fixed; ::cite + selection toolbar live, documented in the Guide.)
+
+### UX pass (2026-06-12)
+- First signup → \`::api\` view opens automatically (the key IS the dashboard)
+- "Sign in" button in header when logged out (UserAvatar else-branch)
+- **Living commands**: any inline \`::command\` in docs/notes opens the Gate pre-filled (boot.js \`decorateLauncherTriggers\` + \`data-launcher-prompt\`)
+- Obsidian: "Unpublish current note" command; frontmatter stamp simplified to \`url_public\` only (legacy \`published\` still read, cleaned on republish)
 
 ---
 
@@ -88,8 +96,11 @@ When you sit down to work, know which track you are on. Progress on one is not p
 | Database | Cloudflare D1 | 8 migrations applied. Schema in \`/src/migrations/\` |
 | Object storage | Cloudflare R2 | Note attachments + CDN assets |
 | Vectors | Cloudflare Vectorize | Wired in Mycelium.ts — verify binding is active in wrangler.toml |
-| AI | OpenRouter via \`@stnd/ai\` | Package exists — verify active use |
-| Auth | JWT + sessions, email OTP | Working. Passkey columns exist (migrations 0006/0007) — feature state unknown |
+| AI | OpenRouter via \`@stnd/ai\` + Anthropic direct (\`/api/ai/theme\`, Haiku) | Theme generation live, rate-limited 10/min/user |
+| Auth | \`@stnd/account\` (better-auth): email OTP, Google OAuth | Working. Passkey table exists (migrations 0006/0007) — feature state unknown |
+| Rate limiting | D1 \`rate_limits\` table (migration 0008) + \`modules/api/rate-limit.ts\` | ai/theme 10/min, publish 60/min, attachment 30/min — fail-open |
+| Compost | Standalone cron Worker \`workers/compost/\` (04:00 UTC daily) | Code ready — deploy with \`wrangler deploy\` from that dir |
+| Secrets | \`.dev.vars\` (local) + \`wrangler secret put\` (prod) | ⚠️ Old values compromised in git history — see \`docs/secret-rotation.md\` |
 
 ---
 
@@ -139,14 +150,22 @@ When you sit down to work, know which track you are on. Progress on one is not p
 - [x] In-app manual / documentation
 
 ### Missing
-- [ ] **Perennial billing (/mo)** — Stripe integration. Not started.
-- [ ] **Compost cron job** — schema has \`expires_at\`, but is there a scheduled Worker actually running?
-- [ ] **Custom domains** — \`_domain-extended\` is disabled
-- [ ] **Passkeys** — columns in DB, feature state unknown
+- [x] **Perennial billing ($4/mo)** — \`modules/billing/\` built 2026-06-11: Checkout + Customer Portal actions, signature-verified webhook (the only place tier flips), pricing page wired. Ships safely unconfigured (503/clear errors). **To activate:** create the Stripe product + set keys — \`docs/stripe-setup.md\`
+- [x] **Compost cron job** — \`workers/compost/\` written 2026-06-11; deploy it (\`wrangler deploy\` from that dir), then verify with \`wrangler tail standard-garden-compost\`
+- [ ] **Custom domains** — \`_domain-extended\` has get/set actions + verification tokens written; missing: Host-header routing middleware, DNS TXT verification flow, Cloudflare custom-hostname provisioning. Gate on billing being live.
+- [x] **Passkeys** — fully implemented (better-auth passkey plugin in \`@stnd/account\`, login UI with device-aware suggestion flow). Needs one manual FaceID/TouchID test on a real device to call done.
 - [ ] **\`stnd.build\` landing page** — framework's public face, completion state unclear
 - [ ] **Graft toolbar** — disabled
 - [ ] **Profile auto-cluster** — AI topic grouping on /@username page
-- [ ] **Obsidian plugin publish flow** — CSS injection works; verify publish-to-garden end-to-end
+- [x] **Obsidian plugin publish flow** — verified end-to-end June 2026 (plugin refactored, mobile-safe, AI theme generation wired)
+
+### Security (Horizon 0 — 2026-06-11)
+- [x] Secrets removed from \`wrangler.toml\` → \`.dev.vars\` (local) — **rotation still TODO**, see \`docs/secret-rotation.md\`
+- [x] Rate limiting on costly endpoints (ai/theme, publish, attachment) — apply migration 0008
+- [x] 200MB upload cap on attachments
+- [ ] Rotate the 4 compromised secrets (Resend, Google, JWT, better-auth) — user action, runbook ready
+- [ ] Deploy compost worker + apply migration 0008 remote
+- [x] \`deploy:prod\` ambiguity resolved — worker "garden" (top-level) is the only one that exists = production; dead \`[env.production]\`/\`[env.preview]\` blocks removed from wrangler.toml
 
 ---
 

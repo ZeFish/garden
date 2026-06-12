@@ -36,7 +36,23 @@ const grouped = allPages.reduce(
   {} as Record<string, any[]>,
 );
 
-const categories = Object.keys(grouped).sort();
+// Reader's journey first, reference last (matches the manual's pattern)
+const CATEGORY_ORDER = [
+  "Introduction",
+  "Getting-started",
+  "Protocols",
+  "Philosophy",
+  "Api-reference",
+  "General",
+];
+const categories = Object.keys(grouped).sort((a, b) => {
+  const ia = CATEGORY_ORDER.indexOf(a);
+  const ib = CATEGORY_ORDER.indexOf(b);
+  if (ia !== -1 && ib !== -1) return ia - ib;
+  if (ia !== -1) return -1;
+  if (ib !== -1) return 1;
+  return a.localeCompare(b);
+});
 ---
 
 <GuideManual

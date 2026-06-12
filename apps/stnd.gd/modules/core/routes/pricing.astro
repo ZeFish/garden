@@ -186,8 +186,8 @@ const { root } = Astro.locals;
           {
             root?.garden?.user?.raw ? (
               root?.garden?.user?.raw?.tier === "paid" ? (
-                <button class="btn ghost w-full mt-2" disabled>
-                  Current Tier
+                <button class="btn ghost w-full mt-2" id="portal-btn">
+                  Manage subscription
                 </button>
               ) : (
                 <button class="btn signal w-full mt-2" id="upgrade-btn">
@@ -537,56 +537,56 @@ const { root } = Astro.locals;
 </style>
 
 <script>
+  import { actions } from "astro:actions";
+
+  async function redirectToBilling(btn, action, idleLabel) {
+    btn.textContent = "Loading…";
+    btn.disabled = true;
+    try {
+      const { data, error } = await action();
+      if (error) throw new Error(error.message || "Request failed");
+      if (!data?.url) throw new Error("No URL returned");
+      window.location.href = data.url;
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      console.error("Billing action failed", err);
+      window.dispatchEvent(
+        new CustomEvent("toast", { detail: { message, type: "error" } }),
+      );
+      btn.textContent = idleLabel;
+      btn.disabled = false;
+    }
+  }
+
   function initPricingPage() {
-    // Signup buttons are now handled by data-compass-view
     const upgradeBtn = document.getElementById("upgrade-btn");
+    if (upgradeBtn instanceof HTMLButtonElement) {
+      upgradeBtn.addEventListener("click", () =>
+        redirectToBilling(upgradeBtn, actions.createCheckoutSession, "Upgrade Now"),
+      );
+    }
 
-    // Handle upgrade button click (safely typed, resilient import usage)
-    if (upgradeBtn) {
-      const btn = /** @type {HTMLButtonElement} */ (upgradeBtn);
-      btn.addEventListener("click", async () => {
-        btn.textContent = "Loading...";
-        if (btn instanceof HTMLButtonElement) btn.disabled = true;
+    const portalBtn = document.getElementById("portal-btn");
+    if (portalBtn instanceof HTMLButtonElement) {
+      portalBtn.addEventListener("click", () =>
+        redirectToBilling(portalBtn, actions.createPortalSession, "Manage subscription"),
+      );
+    }
 
-        try {
-          // Import actions module and defensively call createCheckoutSession
-          const actionsModule = await import("astro:actions");
-          const result = await (actionsModule &&
-          (actionsModule as any).createCheckoutSession
-            ? (actionsModule as any).createCheckoutSession()
-            : Promise.resolve(null));
-
-          if (result && result.error) {
-            throw new Error(
-              (result.error && result.error.message) ||
-                "Failed to create checkout session",
-            );
-          }
-
-          if (result && result.data && result.data.url) {
-            window.location.href = result.data.url;
-          } else {
-            throw new Error("No checkout URL returned");
-          }
-        } catch (err) {
-          // Best-effort message extraction for unknown error shapes
-          const message =
-            err && err instanceof Error
-              ? err.message
-              : String(err || "Upgrade failed");
-          console.error("Upgrade failed", err);
-          window.dispatchEvent(
-            new CustomEvent("toast", {
-              detail: {
-                message,
-                type: "error",
-              },
-            }),
-          );
-          btn.textContent = "Upgrade Now";
-          if (btn instanceof HTMLButtonElement) btn.disabled = false;
-        }
-      });
+    // Back from Stripe Checkout
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("checkout") === "success") {
+      window.dispatchEvent(
+        new CustomEvent("toast", {
+          detail: {
+            message: "Welcome to the Paid tier — your garden is perennial now.",
+            type: "success",
+          },
+        }),
+      );
+      history.replaceState(null, "", "/pricing");
+    } else if (params.get("checkout") === "cancelled") {
+      history.replaceState(null, "", "/pricing");
     }
   }
 

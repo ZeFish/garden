@@ -16,6 +16,7 @@
  */
 
 import { ALL_TOKEN_NAMES } from "@stnd/utils/theme-tokens";
+import { rateLimit } from "../../../rate-limit";
 
 async function hashApiKey(key: string): Promise<string> {
   const msgUint8 = new TextEncoder().encode(key);
@@ -44,6 +45,10 @@ export async function POST({ request, locals }: any) {
   if (!row) {
     return json({ error: "Invalid API key" }, 401);
   }
+
+  // Each call costs real Anthropic tokens — keep a tight per-user budget.
+  const limited = await rateLimit(root.db, `ai:${row.id}`, 10, 60);
+  if (limited) return limited;
 
   const anthropicKey = root.env?.ANTHROPIC_API_KEY;
   if (!anthropicKey) {

@@ -102,3 +102,16 @@ main {
 main header:first-of-type {
   text-align: center;
 }
+
+/* ─── Living commands (boot.js decorateLauncherTriggers) ─────────────────
+   Inline ::commands in content open the Gate pre-filled. */
+code.launcher-trigger {
+  cursor: pointer;
+  text-decoration: underline dotted var(--color-accent, currentColor);
+  text-underline-offset: 0.2em;
+  transition: opacity 120ms ease;
+}
+code.launcher-trigger:hover,
+code.launcher-trigger:focus-visible {
+  opacity: 0.75;
+}
