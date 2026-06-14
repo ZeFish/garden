@@ -55,10 +55,20 @@ SHARED (bottom layer — the foundation)
 CORE (middle layer — the frame)
   ↓ can import: SHARED
 
-FEATURES (top layer — the details)
+UI-PRIMITIVES (icon, ui) — a sub-tier within FEATURES
   ↓ can import: CORE, SHARED
-  ✗ NEVER import: other features
+  Visual building blocks (Icon, Avatar, Dropdown) meant to be composed.
+
+FEATURES (top layer — the details)
+  ↓ can import: CORE, SHARED, UI-PRIMITIVES
+  ✗ NEVER import: another feature's LOGIC
 ```
+
+> **On UI primitives.** `icon` and `ui` are the one sanctioned exception to
+> "features never import features": they're composable visual primitives, so a
+> feature UI importing `@stnd/icon`'s `Icon` or `@stnd/ui`'s `Avatar` is reuse,
+> not coupling. The rule that still holds absolutely: never reach into another
+> feature's *logic*. Composing a component ≠ depending on a feature.
 
 ---
 
