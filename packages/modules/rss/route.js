@@ -85,7 +85,7 @@ export async function GET(context) {
     <language>${escapeXml(language)}</language>
     <lastBuildDate>${lastBuildDate}</lastBuildDate>
     <atom:link href="${escapeXml(feedUrl)}" rel="self" type="application/rss+xml" />
-    <generator>Standard Garden OS</generator>
+    <generator>Standard Framework</generator>
     <ttl>${ttl}</ttl>
 `;
 

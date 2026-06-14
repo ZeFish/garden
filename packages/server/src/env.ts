@@ -1,5 +1,5 @@
 /**
- * Environment detection for Standard Garden
+ * Environment detection for the Standard framework
  *
  * Three environments:
  *   "development" — local dev server (astro dev / wrangler dev)

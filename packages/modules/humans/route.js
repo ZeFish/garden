@@ -7,7 +7,7 @@ export async function GET() {
   }
 
   const site = config.site || "";
-  const title = config.title || "A Standard Garden Site";
+  const title = config.title || "A Standard Framework Site";
   const language = config.language || "en";
   const author = config.author || {};
 
@@ -42,7 +42,7 @@ export async function GET() {
   content += `
 /* THANKS */
   Astro — https://astro.build
-  Standard Garden — https://standard.garden
+  Standard Framework — https://stnd.build
 `;
 
   if (Array.isArray(humans.thanks)) {
