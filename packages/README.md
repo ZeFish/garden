@@ -260,7 +260,7 @@ export const POST = withErrorHandling(async ({ request, locals }) => {
 ### CORS
 
 ```javascript
-import { getCorsHeaders, handleCorsPreFlight } from "@stnd/server/cors";
+import { getCorsHeaders, handleCorsPreflight } from "@stnd/server/cors";
 ```
 
 ### i18n

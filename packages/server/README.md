@@ -30,7 +30,7 @@ A robust error framework with HTTP semantics.
 ### CORS (`/cors`)
 Middleware utilities for handling Cross-Origin Resource Sharing.
 - `getCorsHeaders(origin)`
-- `handleCorsPreFlight(request)`
+- `handleCorsPreflight(request)`
 
 ### i18n (`/i18n`)
 Server-side language detection and management.

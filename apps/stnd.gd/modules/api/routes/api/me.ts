@@ -14,6 +14,13 @@
  *   401: { "error": "..." }
  */
 
+import { getCorsHeaders } from "@stnd/server/cors";
+
+const CORS = getCorsHeaders(undefined, {
+  methods: ["GET", "OPTIONS"],
+  headers: ["x-api-key", "Content-Type"],
+});
+
 async function hashApiKey(key: string): Promise<string> {
   const msgUint8 = new TextEncoder().encode(key);
   const hashBuffer = await crypto.subtle.digest("SHA-256", msgUint8);
@@ -46,22 +53,12 @@ export async function GET({ request, locals }: any) {
 }
 
 export async function OPTIONS() {
-  return new Response(null, {
-    status: 204,
-    headers: {
-      "Access-Control-Allow-Origin": "*",
-      "Access-Control-Allow-Methods": "GET, OPTIONS",
-      "Access-Control-Allow-Headers": "x-api-key, Content-Type",
-    },
-  });
+  return new Response(null, { status: 204, headers: CORS });
 }
 
 function json(data: any, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
-    headers: {
-      "Content-Type": "application/json",
-      "Access-Control-Allow-Origin": "*",
-    },
+    headers: { "Content-Type": "application/json", ...CORS },
   });
 }

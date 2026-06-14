@@ -107,7 +107,7 @@ Importables via `@stnd/server/[nom_du_fichier]` ou `@stnd/utils/[nom_du_fichier]
 
 ### Autres Helpers :
 
-- `@stnd/server/cors.js` : `getCorsHeaders`, `handleCorsPreFlight`.
+- `@stnd/server/cors.js` : `getCorsHeaders`, `handleCorsPreflight`.
 - `@stnd/server/errors.js` : Classes d'erreurs standardisées (`StandardError`, `AuthError`, etc.).
 - `@stnd/server/filename.js` : `sanitizeFilename`, `makeUniqueFilename`.
 - `@stnd/log` : Système de log coloré (`log.info`, `log.success`, `log.banner`).

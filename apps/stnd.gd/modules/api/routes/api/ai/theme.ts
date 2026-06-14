@@ -16,7 +16,13 @@
  */
 
 import { ALL_TOKEN_NAMES } from "@stnd/utils/theme-tokens";
+import { getCorsHeaders } from "@stnd/server/cors";
 import { rateLimit } from "../../../rate-limit";
+
+const CORS = getCorsHeaders(undefined, {
+  methods: ["POST", "OPTIONS"],
+  headers: ["x-api-key", "Content-Type"],
+});
 
 async function hashApiKey(key: string): Promise<string> {
   const msgUint8 = new TextEncoder().encode(key);
@@ -143,22 +149,12 @@ Contextual Guidance:
 }
 
 export async function OPTIONS() {
-  return new Response(null, {
-    status: 204,
-    headers: {
-      "Access-Control-Allow-Origin": "*",
-      "Access-Control-Allow-Methods": "POST, OPTIONS",
-      "Access-Control-Allow-Headers": "x-api-key, Content-Type",
-    },
-  });
+  return new Response(null, { status: 204, headers: CORS });
 }
 
 function json(data: any, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
-    headers: {
-      "Content-Type": "application/json",
-      "Access-Control-Allow-Origin": "*",
-    },
+    headers: { "Content-Type": "application/json", ...CORS },
   });
 }

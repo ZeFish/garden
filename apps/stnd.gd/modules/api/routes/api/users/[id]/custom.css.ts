@@ -8,6 +8,13 @@
 
 import Author from "@modules/core/models/Author";
 import Log from "@stnd/log";
+import { getCorsHeaders } from "@stnd/server/cors";
+
+const CORS = getCorsHeaders(undefined, {
+  methods: ["GET", "OPTIONS"],
+  headers: ["If-None-Match", "Content-Type"],
+  maxAge: 86400,
+});
 
 const log = Log({ scope: "api/users/custom.css" });
 
@@ -72,10 +79,8 @@ export async function GET({ params, request, locals }: any) {
         "Content-Type": "text/css; charset=utf-8",
         "Cache-Control": "public, max-age=3600, stale-while-revalidate=86400",
         ETag: etag ? `"${etag}"` : "",
-        // CORS headers for cross-origin requests
-        "Access-Control-Allow-Origin": "*",
-        "Access-Control-Allow-Methods": "GET, OPTIONS",
-        "Access-Control-Allow-Headers": "If-None-Match",
+        // CORS (shared owner — @stnd/server/cors)
+        ...CORS,
       },
     });
   } catch (error: any) {
@@ -94,13 +99,5 @@ export async function GET({ params, request, locals }: any) {
  * OPTIONS handler - Handle CORS preflight requests
  */
 export async function OPTIONS() {
-  return new Response(null, {
-    status: 204,
-    headers: {
-      "Access-Control-Allow-Origin": "*",
-      "Access-Control-Allow-Methods": "GET, OPTIONS",
-      "Access-Control-Allow-Headers": "If-None-Match, Content-Type",
-      "Access-Control-Max-Age": "86400",
-    },
-  });
+  return new Response(null, { status: 204, headers: CORS });
 }

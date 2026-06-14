@@ -19,6 +19,7 @@
  */
 
 import Log from "@stnd/log";
+import { getCorsHeaders } from "@stnd/server/cors";
 import { rateLimit } from "../../../rate-limit";
 
 const log = Log({ scope: "api/publish/attachment" });
@@ -164,9 +165,8 @@ function json(data: any, status = 200) {
 }
 
 function corsHeaders(): Record<string, string> {
-  return {
-    "Access-Control-Allow-Origin": "*",
-    "Access-Control-Allow-Methods": "POST, OPTIONS",
-    "Access-Control-Allow-Headers": "x-api-key, Content-Type",
-  };
+  return getCorsHeaders(undefined, {
+    methods: ["POST", "OPTIONS"],
+    headers: ["x-api-key", "Content-Type"],
+  });
 }

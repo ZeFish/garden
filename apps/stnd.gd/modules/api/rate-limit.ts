@@ -10,6 +10,8 @@
  * protects cost — it must never take the API down.
  */
 
+import { getCorsHeaders } from "@stnd/server/cors";
+
 export async function rateLimit(
   db: any,
   key: string,
@@ -45,7 +47,7 @@ export async function rateLimit(
           headers: {
             "Content-Type": "application/json",
             "Retry-After": String(retryAfter),
-            "Access-Control-Allow-Origin": "*",
+            ...getCorsHeaders(),
           },
         },
       );
