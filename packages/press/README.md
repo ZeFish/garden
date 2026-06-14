@@ -57,6 +57,46 @@ const press = new Press(content, {
 });
 ````
 
+## Images
+
+Image handling is **one pipeline**, driven entirely by `config.press.images`
+(read from the app's module config). It is deliberately source-agnostic: Press
+processes the URLs it's given and never assumes where one app's bytes live —
+that assumption is the app's to declare. (See the framework's
+[No Assumption Bleed](../README.md#-no-assumption-bleed-behavioral-isolation)
+rule and [ADR-0001](https://stnd.build/manual/adr/0001-image-pipeline).)
+
+Two orthogonal layers, each switched on by the **presence of its data**:
+
+```js
+// app/modules/core/index.module.js
+config: {
+  press: {
+    images: {
+      // Layer A · Resolution — where do the bytes live?
+      //   from + to set  → "local-assets": copy loose files referenced by
+      //                     basename into `to`, rewrite their <img> src.
+      //   neither set     → "passthrough": src is already final (/cdn/…, remote).
+      //   exactly one set → fatal config error (stnd.build/manual/press-images-incomplete).
+      from: "vault",
+      to: "/assets/vault",
+
+      // Layer B · Delivery — wrap the resolved URL for Cloudflare resizing.
+      cfImage: { widths: [640, 960, 1280, 1920], quality: 85, format: "auto" },
+    },
+  },
+}
+```
+
+| App shape | `from`/`to` | `cfImage` | Mode |
+| :-------- | :---------- | :-------- | :--- |
+| File-vault site (loose image files) | both | optional | local-assets + CF resize |
+| Edge / database site (`/cdn/…`, remote URLs) | omit | optional | passthrough + CF resize |
+
+Layer A's `local-assets` strategy is Node-only (it copies files at build time);
+it is dynamically imported and `SSR`-gated, so it never reaches client or edge
+bundles. Passthrough apps load none of it.
+
 ## API
 
 ### `Press` class

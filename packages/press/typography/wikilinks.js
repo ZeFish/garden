@@ -9,12 +9,9 @@
  * - [[note-slug|Display Name]] → <a href="/NANO_ID" class="internal-link">Display Name</a>
  */
 
-import { slugify } from "@stnd/utils";
+import { slugify, parseWikilinks } from "@stnd/utils";
 
 export function markdownPlugin(md) {
-  // Match [[...]] but not ![[...]]
-  const wikiRegex = /(?<!!)\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g;
-
   function processWikiLinks(state) {
     const blockTokens = state.tokens;
     // The environment passed to parser.render is available here
@@ -35,21 +32,7 @@ export function markdownPlugin(md) {
         }
 
         const text = token.content;
-        const matches = [];
-        let match;
-        wikiRegex.lastIndex = 0;
-
-        while ((match = wikiRegex.exec(text)) !== null) {
-          const target = match[1].trim();
-          const lastSegment = target.split("/").pop() || target;
-          matches.push({
-            raw: match[0],
-            target,
-            display: match[2] ? match[2].trim() : lastSegment,
-            index: match.index,
-            length: match[0].length,
-          });
-        }
+        const matches = parseWikilinks(text);
 
         if (matches.length === 0) {
           j++;

@@ -16,7 +16,6 @@ import * as CalloutComments from "./callout-comments.js";
 import * as ObsidianBlocks from "./obsidian-blocks.js";
 import * as ExternalLinks from "./external-links.js";
 import * as Images from "./images.js";
-import * as CfImages from "./cf-images.js";
 import * as Tags from "./tags.js";
 import * as Wikilinks from "./wikilinks.js";
 import * as Punctuation from "./punctuation.js";
@@ -43,7 +42,6 @@ export function initializeTypographyPlugins() {
   registerTypographyPlugin("typography-obsidian-blocks", ObsidianBlocks);
   registerTypographyPlugin("typography-external-links", ExternalLinks);
   registerTypographyPlugin("typography-images", Images);
-  registerTypographyPlugin("typography-cf-images", CfImages);
   registerTypographyPlugin("typography-tags", Tags);
   registerTypographyPlugin("typography-wikilinks", Wikilinks);
 

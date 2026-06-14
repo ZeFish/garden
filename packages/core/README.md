@@ -80,7 +80,7 @@ Importables via `@stnd/server/[nom_du_fichier]` ou `@stnd/utils/[nom_du_fichier]
 | `standardGateView`   | `standardGateView(view)`   | Ouvre une vue spécifique dans le Gate.            |
 | `standardGatePrompt` | `standardGatePrompt(text)` | Ouvre le Gate avec un texte pré-rempli.           |
 
-### Document Converter (`@stnd/server/document-converter.js`)
+### Document Converter (`@stnd/ingest`)
 
 | Fonction                    | Signature                         | Description                                   |
 | :-------------------------- | :-------------------------------- | :-------------------------------------------- |

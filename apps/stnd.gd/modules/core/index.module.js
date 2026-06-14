@@ -53,11 +53,15 @@ export default {
   ],
   config: {
     press: {
-      cfImage: {
-        widths: [640, 960, 1280, 1920],
-        quality: 85,
-        format: "auto",
-        sharpen: 0.5,
+      images: {
+        // Passthrough: published images are already final URLs (/cdn/… from R2).
+        // No from/to → no local-assets resolution. cfImage adds CF resizing.
+        cfImage: {
+          widths: [640, 960, 1280, 1920],
+          quality: 85,
+          format: "auto",
+          sharpen: 0.5,
+        },
       },
     },
     title: "Standard :: Garden",

@@ -729,12 +729,51 @@ export class Press {
     });
     Object.assign(this._frontmatter, enriched);
 
-    // ── Global image transform (from app config) ─────────────
-    if (pressAppConfig?.cfImage && !import.meta.env.DEV) {
-      const opts = pressAppConfig.cfImage;
+    // ── Image pipeline (from app config) ─────────────────────
+    // Two orthogonal layers, both driven by config.press.images:
+    //   A · Resolution — where do the bytes live? Declaring both `from`
+    //       and `to` switches on "local-assets" (copy referenced files to a
+    //       served path); declaring neither is passthrough (the src is
+    //       already a final URL, e.g. /cdn/… from R2 or a remote URL).
+    //   B · Delivery — `cfImage` wraps the resolved URL for Cloudflare
+    //       resizing. Its presence switches it on.
+    // The presence of the data IS the mode — no separate selector.
+    const images = pressAppConfig?.images ?? {};
+    const hasFrom = images.from != null;
+    const hasTo = images.to != null;
+
+    // Layer A — Resolution
+    if (hasFrom !== hasTo) {
+      // Half-declared config is ambiguous — fail fast with a guided link.
+      throw new Error(
+        `press.images: "${hasFrom ? "from" : "to"}" is set but ` +
+          `"${hasFrom ? "to" : "from"}" is missing.\n` +
+          `Declare both (local-assets mode) or neither (passthrough).\n` +
+          `See: https://stnd.build/manual/press-images-incomplete`,
+      );
+    }
+    if (hasFrom && hasTo && import.meta.env?.SSR) {
+      // Node-only file copy. The SSR guard lets Vite tree-shake this whole
+      // branch (and its node:fs chunk) out of client bundles; the dynamic
+      // import keeps it lazy so passthrough/edge apps never load it.
+      const { resolveLocalAssets } = await import("./images-local.js");
+      this._html = await resolveLocalAssets(this._html, images.from, images.to);
+    }
+
+    // Layer B — Delivery (cfImage), once, on the already-resolved URLs.
+    // cfImage wants a single `width` for the src; cfImageSrcset wants the
+    // `widths` array. Split them so the no-srcset `src` fallback stays
+    // well-formed (passing `widths` to cfImage leaks it into the URL).
+    if (images.cfImage && !import.meta.env.DEV) {
+      const { widths, ...cfOpts } = images.cfImage;
+      const srcWidth =
+        cfOpts.width ??
+        (Array.isArray(widths) && widths.length
+          ? Math.max(...widths)
+          : undefined);
       this.enhanceImages((src) => ({
-        src: cfImage(src, opts),
-        srcset: cfImageSrcset(src, opts),
+        src: cfImage(src, { ...cfOpts, width: srcWidth }),
+        srcset: cfImageSrcset(src, { ...cfOpts, widths }),
         sizes: "100vw",
       }));
     }

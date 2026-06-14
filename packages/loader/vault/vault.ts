@@ -55,14 +55,13 @@
  *   const entry    = vault.getEntry("my-slug");
  */
 import type { Loader } from "astro/loaders";
-import { readFile, copyFile, mkdir } from "node:fs/promises";
-import { existsSync } from "node:fs";
+import { readFile } from "node:fs/promises";
 import { glob } from "glob";
 import path from "node:path";
 import { parse as parseYAML } from "yaml";
 import { createExcerpt } from "@stnd/utils/excerpt";
 import crypto from "node:crypto";
-import { slugify } from "@stnd/utils";
+import { slugify, parseWikilinks } from "@stnd/utils";
 import Log from "@stnd/log";
 
 // ─── Types ───────────────────────────────────────────────────────
@@ -255,16 +254,19 @@ export class Vault {
 
     const backlinks: Array<{ title: string; url: string }> = [];
     const entryTitle = entry.data.title || "";
+    // Match a wikilink whose target is this entry's slug or title (the shared
+    // parser also drops image embeds and handles `|alias` forms).
+    const targets = new Set(
+      [entry.slug, entryTitle]
+        .filter(Boolean)
+        .map((t) => String(t).toLowerCase()),
+    );
 
     for (const p of this._entries) {
       if (p.slug === entry.slug) continue;
-      const body = p.body || "";
-      const has =
-        body.includes(`[[${entry.slug}]]`) ||
-        body.includes(`[[${entry.slug}|`) ||
-        (entryTitle &&
-          (body.includes(`[[${entryTitle}]]`) ||
-            body.includes(`[[${entryTitle}|`)));
+      const has = parseWikilinks(p.body || "").some((l) =>
+        targets.has(l.target.toLowerCase()),
+      );
       if (has) {
         backlinks.push({ title: p.title, url: p.url });
       }
@@ -307,64 +309,10 @@ export class Vault {
       .map((p) => ({ title: p.title, url: p.url }));
   }
 
-  // ── Image Pipeline ─────────────────────────────────────────
-
-  /**
-   * Resolve vault images in a parsed Press instance: rewrite `<img>` src
-   * attributes to `/assets/vault/…` and copy the source files into both
-   * `public/` and `dist/` so they're available in dev and build.
-   *
-   * Replaces the manual `press.transformImages` + `copyFile` block that
-   * routes previously had to do themselves.
-   *
-   * @param press - A Press instance that has already been parsed (`await press.parse()`).
-   * @returns Promise that resolves once all file copies are complete.
-   *
-   * @example
-   *   const press = new Press(entry.body, { validLinks: vault.validLinks, ... });
-   *   await press.parse();
-   *   await vault.processImages(press);
-   */
-  async processImages(press: {
-    transformImages: (fn: (src: string) => string) => any;
-    isProcessed?: boolean;
-  }): Promise<void> {
-    const { imageIndex } = this.meta;
-    const publicPath = path.resolve(process.cwd(), "public");
-    const distPath = path.resolve(process.cwd(), "dist");
-    const copyPromises: Promise<void>[] = [];
-
-    press.transformImages((src: string) => {
-      const filename = decodeURIComponent(path.basename(src));
-      const resolved = imageIndex.get(filename);
-
-      if (resolved) {
-        // Sanitize filename for filesystem: replace spaces and special chars with underscores
-        // but preserve the extension
-        const ext = path.extname(filename);
-        const name = path.basename(filename, ext);
-        const safeFilename = name.replace(/[^\w\-]/g, "_") + ext;
-
-        const copyTo = (dir: string) => {
-          const dest = path.join(dir, "assets/vault", safeFilename);
-          if (existsSync(dest)) return Promise.resolve();
-          return mkdir(path.join(dir, "assets/vault"), {
-            recursive: true,
-          }).then(() => copyFile(resolved, dest));
-        };
-
-        copyPromises.push(
-          Promise.all([copyTo(publicPath), copyTo(distPath)]).then(() => {}),
-        );
-
-        return `/assets/vault/${safeFilename}`;
-      }
-
-      return `/assets/vault/${encodeURIComponent(filename)}`;
-    });
-
-    await Promise.all(copyPromises);
-  }
+  // Image resolution lives in @stnd/press (config.press.images), not here.
+  // The vault loader's job is content — loading notes, wikilinks, indexes.
+  // Apps that serve loose vault image files declare `from`/`to` in their
+  // press config; Press copies + rewrites them at render time.
 }
 
 // ─── Singleton ───────────────────────────────────────────────────
@@ -561,13 +509,12 @@ export function vaultLoader(options: VaultLoaderOptions): Loader {
         process.exit(1);
       }
 
-      // FAIL-SAFE: Broken link detector
+      // Broken link detector — note wikilinks only. parseWikilinks excludes
+      // image embeds `![[image.jpg]]`, whose targets are files (resolved by
+      // Press), never notes in validLinks.
       let brokenLinks = [];
-      const linkRegex = /\[\[([^\]|]+)(?:\|[^\]]+)?\]\]/g;
       for (const entry of entries) {
-        let match;
-        while ((match = linkRegex.exec(entry.body)) !== null) {
-          const target = match[1].trim();
+        for (const { target } of parseWikilinks(entry.body)) {
           if (
             !validLinks.has(slugify(target)) &&
             !validLinks.has(target.toLowerCase())
@@ -578,17 +525,16 @@ export function vaultLoader(options: VaultLoaderOptions): Loader {
       }
 
       if (brokenLinks.length > 0) {
-        let errorMsg = `CRITICAL FAILURE: Broken links detected in ${brokenLinks.length} files:\n`;
+        // A garden naturally links to notes not yet published — warn, don't
+        // abort. (Strict-fail and a rendered status page are future options.)
+        let warnMsg = `${brokenLinks.length} broken note link(s) — targets resolve to no published note:\n`;
         brokenLinks
           .slice(0, 5)
-          .forEach((b) => (errorMsg += `  - ${b.file} -> [[${b.link}]]\n`));
+          .forEach((b) => (warnMsg += `  - ${b.file} -> [[${b.link}]]\n`));
         if (brokenLinks.length > 5)
-          errorMsg += `  ... and ${brokenLinks.length - 5} more.\n`;
-        errorMsg +=
-          `\nSee: https://stnd.build/manual/broken-link\n` +
-          `Aborting build to maintain content integrity.`;
-        log.fatal(errorMsg);
-        process.exit(1);
+          warnMsg += `  ... and ${brokenLinks.length - 5} more.\n`;
+        warnMsg += `See: https://stnd.build/manual/broken-link`;
+        log.warn(warnMsg);
       }
 
       log.info(

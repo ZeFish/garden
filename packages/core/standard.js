@@ -12,7 +12,6 @@ import svelte from "@astrojs/svelte";
 import Log from "@stnd/log";
 import { deepMerge, mergeModuleConfigs } from "@stnd/utils";
 import { loadModules } from "./src/loader.js";
-import { buildVaultIndex } from "./src/vault/index.js";
 import {
   generateConfigModule,
   generateModulesModule,
@@ -254,76 +253,9 @@ export default function standard(options = {}) {
 
         allLifecycleExtensions = modules.hooks;
 
-        // 2b. Vault: first-class static site generation from Obsidian vault
-        // Enabled by setting `vault: "./vault"` (or `vault: { path: "./vault" }`)
-        // in the standard() config. Injects a catch-all route and a Vite plugin
-        // that populates globalThis.__vault at build/dev time.
-        let vaultVitePlugin = null;
-        if (options.vault) {
-          const vaultRelPath =
-            typeof options.vault === "string"
-              ? options.vault
-              : options.vault.path;
-          const appRoot = fileURLToPath(config.root);
-          const vaultPath = path.resolve(appRoot, vaultRelPath);
-          const publicPath = path.resolve(appRoot, "public");
-
-          // Inject the vault catch-all route from packages/core/src/vault/
-          const vaultRouteEntry = fileURLToPath(
-            new URL("./src/vault/[...slug].astro", import.meta.url),
-          );
-          injectRoute({
-            pattern: "[...slug]",
-            entrypoint: pathToFileURL(vaultRouteEntry).href,
-          });
-
-          const vaultLog = Log({ scope: "Vault" });
-
-          vaultVitePlugin = {
-            name: "stnd-vault-index-builder",
-
-            async buildStart() {
-              if (globalThis.__vault) return; // prevent multiple runs in same process
-
-              vaultLog.info("Building index...");
-              const { pages, validLinks, imageIndex } =
-                await buildVaultIndex(vaultPath);
-
-              globalThis.__vault = {
-                pages,
-                validLinks,
-                imageIndex,
-                path: vaultPath,
-                publicPath,
-              };
-
-              vaultLog.success(
-                `Ready — ${pages.size} pages, ${imageIndex.size} images`,
-              );
-            },
-
-            // Also run in dev mode (configureServer fires before buildStart in dev)
-            async configureServer() {
-              if (globalThis.__vault) return; // prevent multiple runs in same process
-
-              vaultLog.info("Building index (dev)...");
-              const { pages, validLinks, imageIndex } =
-                await buildVaultIndex(vaultPath);
-
-              globalThis.__vault = {
-                pages,
-                validLinks,
-                imageIndex,
-                path: vaultPath,
-                publicPath,
-              };
-
-              vaultLog.success(
-                `Ready — ${pages.size} pages, ${imageIndex.size} images`,
-              );
-            },
-          };
-        }
+        // Vault support is owned by @stnd/loader/vault (the content-collection
+        // loader apps actually use). Core's old `vault:` option built a second,
+        // parallel index — removed. One vault owner. See ADR-0001 context.
 
         // 3. Register Middlewares
         if (addMiddleware && modules.middleware.length > 0) {
@@ -460,10 +392,7 @@ export default function standard(options = {}) {
         updateConfig({
           integrations: moduleIntegrations,
           vite: {
-            plugins: [
-              virtualModuleStnd,
-              ...(vaultVitePlugin ? [vaultVitePlugin] : []),
-            ],
+            plugins: [virtualModuleStnd],
             resolve: {
               alias: aliases,
               // Indispensable en Monorepo pour que @stnd/* reste @stnd/* et soit bundlé

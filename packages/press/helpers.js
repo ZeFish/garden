@@ -226,6 +226,11 @@ export function generateOgImageUrl(params) {
 /**
  * Derive a URL slug from a markdown file path and frontmatter.
  *
+ * FALLBACK only — used when no slug is passed via `new Press(body, { slug })`.
+ * When a content system already knows a note's slug (the vault loader, a DB),
+ * it must pass it in; this path-based derivation is for loose globs (e.g. the
+ * manual) and would otherwise diverge from a loader's flat/title-based slug.
+ *
  * Priority: frontmatter.permalink → file path relative to content/.
  * Returns `undefined` for root pages (index), a clean slug string otherwise.
  *

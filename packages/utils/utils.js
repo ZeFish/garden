@@ -26,6 +26,36 @@ export function slugify(str) {
 }
 
 /**
+ * Parse Obsidian-style wikilinks `[[target]]` / `[[target|display]]` from text.
+ *
+ * The single source of truth for the wikilink pattern across the framework
+ * (Press rendering, the vault loader's link checks, backlinks). The negative
+ * lookbehind `(?<!!)` excludes image embeds `![[image.jpg]]`, whose targets are
+ * files, not notes — getting this wrong is what flagged every image as a broken
+ * link. Note links go through here; image embeds are handled separately.
+ *
+ * @param {string} text - Markdown/source text to scan.
+ * @returns {Array<{raw: string, target: string, display: string, index: number, length: number}>}
+ */
+export function parseWikilinks(text) {
+  if (!text) return [];
+  const re = /(?<!!)\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g;
+  const links = [];
+  let match;
+  while ((match = re.exec(text)) !== null) {
+    const target = match[1].trim();
+    links.push({
+      raw: match[0],
+      target,
+      display: match[2] ? match[2].trim() : target.split("/").pop() || target,
+      index: match.index,
+      length: match[0].length,
+    });
+  }
+  return links;
+}
+
+/**
  * Check if a string is a valid nano_id format (7 chars, alphanumeric)
  */
 export function isNanoId(str) {

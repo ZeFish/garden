@@ -62,6 +62,40 @@ FEATURES (top layer — the details)
 
 ---
 
+## 🚧 No Assumption Bleed (behavioral isolation)
+
+The import hierarchy above prevents **static** coupling. This rule prevents the
+**behavioral** kind — the leak that import rules don't catch.
+
+> **A shared code path must not bake an assumption that is true for only one app
+> or one content source.** Per-app intent is declared in that app's config;
+> shared code stays source-agnostic.
+
+The smell: a global plugin, a default, or a registry entry that "knows" where
+files live, what a URL looks like, or how one app is wired — and then runs for
+everyone. It works for the app it was written against and silently corrupts the
+others. (See [ADR-0001](https://stnd.build/manual/adr/0001-image-pipeline): a
+global image plugin assumed every image was a loose vault file and rewrote
+Standard Garden's `/cdn/…` URLs into dead `/assets/vault/…` paths.)
+
+How to stay clean:
+
+- **Declare, don't assume.** If behavior differs per app, it's config the app
+  sets — not a branch a shared module guesses. Prefer *presence of data = mode*
+  over a module silently activating.
+- **Source-agnostic shared code.** A package processes what it's given; it does
+  not encode where one app's bytes live or how one app serves them.
+- **One owner per concern.** Two passes doing the same job in different places is
+  a bleed waiting to happen — collapse them.
+- **Fail loud on ambiguity.** A half-declared intent throws with a
+  `stnd.build/manual/<slug>` link, never degrades to a silent wrong default.
+
+Litmus test: *would this code do the wrong thing if a different app — with a
+different content source — imported it unchanged?* If yes, the per-source part
+belongs in config, not in the shared path.
+
+---
+
 ## 📋 Migration Map (v0.5.0)
 
 The following files were relocated to their proper architectural homes:
@@ -74,7 +108,7 @@ The following files were relocated to their proper architectural homes:
 | `@stnd/utils/i18n.js`               | **`@stnd/server/i18n`**              | Server-side language detection from requests                 |
 | `@stnd/utils/stores.js`             | **`@stnd/client/stores`**            | Client-side state management (nanostores)                    |
 | `@stnd/utils/eink.js`               | **`@stnd/client/eink`**              | 100% client-side (window, document, navigator)               |
-| `@stnd/utils/document-converter.js` | **`@stnd/press/document-converter`** | Content transformation with heavy deps (mammoth, pdfjs-dist) |
+| `@stnd/utils/document-converter.js` | **`@stnd/ingest`** | Content transformation with heavy deps (mammoth, pdfjs-dist) |
 | `@stnd/utils/collections.js`        | **`@stnd/modules/collections`**      | Astro-specific content collection helper                     |
 
 ### Deleted (stale code)
@@ -122,7 +156,7 @@ import { toastStore, themeStore } from "@stnd/client/stores";
 // Document conversion
 // OLD: import { convertDocumentToMarkdown } from "@stnd/utils/document-converter"
 // NEW:
-import { convertDocumentToMarkdown } from "@stnd/press/document-converter";
+import { convertDocumentToMarkdown } from "@stnd/ingest";
 
 // Collections
 // OLD: import { defineStandardCollection } from "@stnd/utils/collections"
@@ -315,14 +349,14 @@ import Hook from "@stnd/modules/Hook.astro";
 Content processing engine.
 
 - **Markdown → HTML** rendering with typography
-- **Document conversion**: DOCX, PDF, HTML, RTF → Markdown
 - **Typography transforms**: Smart quotes, hanging punctuation, etc.
 
-```javascript
-import { convertDocumentToMarkdown } from "@stnd/press/document-converter";
-
-const markdown = await convertDocumentToMarkdown(file);
-```
+> Document conversion (DOCX, PDF, HTML, RTF → Markdown) lives in **`@stnd/ingest`**:
+>
+> ```javascript
+> import { convertDocumentToMarkdown } from "@stnd/ingest";
+> const markdown = await convertDocumentToMarkdown(file);
+> ```
 
 ---
 
