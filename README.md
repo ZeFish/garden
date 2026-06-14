@@ -1,8 +1,11 @@
 # Utopie
 
-> **🤖 AI Agents:** Read [`AGENTS.md`](./AGENTS.md) first. It is the single source of truth — architecture, rules, patterns, file locations, everything.
+> **Start here — whether you are a human or an AI.** This README is the one
+> entry point to the monorepo: what's inside, the conventions, and where to go
+> next. `CLAUDE.md`, `AGENTS.md`, and `.github/copilot-instructions.md` are just
+> tool-specific filenames that point back to this file. One maman, everyone reads it.
 
-**A creative studio monorepo — containing the Standard Framework and every project built upon it.**
+**A creative studio monorepo — the Standard Framework and every project built upon it.**
 
 ---
 
@@ -24,6 +27,39 @@ This monorepo holds **two things**:
 
 1. **The Standard Framework** (`packages/`) — A modular Astro framework providing classical typography, a module system, and edge-first architecture.
 2. **Applications** (`apps/`) — Websites, desktop apps, plugins, and experiments built on (or alongside) Standard.
+
+---
+
+## Conventions (humans + agents)
+
+The rules that keep this place coherent. Agents honor them; humans see exactly
+what I ask of the agents — transparency by design.
+
+**Working with Francis**
+
+- **Français** with Francis; code and published docs in **English**.
+- **Document only what exists** — verify each claim in the code before writing it.
+- **No naming spirals**: one product (the Garden); `::` names chapters, never products.
+- Test every idea against the **four invariants**: beauty is default · friction is the enemy · the file is yours · sustainable by architecture.
+- End of a significant session: `pnpm journal "summary"`, then update the touched app's `STATE.md`.
+
+**The Golden Rule of Naming** — _Universal vs. Unique_
+
+- Unique concept (a new experience) → a proper, poetic name (`module`, `garden`).
+- Technical utility → the industry-standard name (`@stnd/styles`, not `design`).
+
+**Architecture (non-negotiable)**
+
+1. No backward compatibility, no shims, no legacy aliases — we are pre-release.
+2. DRY — reuse before you write; helpers go in the proper file, never inline.
+3. `.astro` files hold no logic — only model usage and template rendering.
+4. Vertical-slice modules: every feature self-contained under `modules/`; cross-module imports use the `@modules/` alias, never relative climbs.
+5. `src/` is minimal — only Astro-mandated files + dev artifacts; all app code lives in `modules/`.
+6. Files marked `// @agents lock true` need explicit permission to change.
+7. Every fatal error gets a doc page on stnd.build, linked from its log message.
+8. Verify with `pnpm build` in the touched app. **Never** put secrets in `wrangler.toml` (tracked) — `.dev.vars` local, `wrangler secret put` prod.
+
+For any **Standard** project task, the "you are here" lives in `vault/Atelier/Standard/IA — Onboarding.md` (the project map, FR) and `apps/stnd.gd/STATE.md` (the app's current state).
 
 ---
 
@@ -260,13 +296,33 @@ cd apps/stnd.gd && pnpm build
 
 ---
 
-## 📚 Documentation
+## 🛠️ Dev environment (this machine)
 
-| File                                         | What                                                                          |
-| :------------------------------------------- | :---------------------------------------------------------------------------- |
-| [`AGENTS.md`](./AGENTS.md)                   | **AI agents start here.** Architecture, rules, patterns, every file location. |
-| [`ATLAS.md`](./ATLAS.md)                     | The poetic framework — how the system _feels_.                                |
-| [`packages/README.md`](./packages/README.md) | Full Standard Framework documentation.                                        |
+For agents working here: Node `v25`, **pnpm** (`/opt/homebrew/bin/pnpm`, aliased `p`),
+Python 3.14. Editor: **Zed**. Shell: **fish** with `eza` (`ll`/`ls`/`lt`), `bat` (`cat`),
+`zoxide` (`z`), `yazi` (`y`). Prefer modern CLIs: `fd`, `rg`, `fzf`, `jq`, `gh`,
+`lazygit`, `httpie`, `ffmpeg`, `imagemagick`, `tesseract`. The `obsidian` command
+adds notes to the vault.
+
+---
+
+## 📚 Where to go next
+
+This repo has **one kind of entry point: the nearest `README.md`.** Start there,
+it routes you onward. Everything else is either a pointer (the AI-tool filenames)
+or one of these:
+
+| Need | Go to |
+| :--- | :--- |
+| **What does this package/app do, and how?** | that folder's `README.md` — start at the nearest one |
+| **Where is an app's work _right now_?** | `apps/<app>/STATE.md` — the volatile snapshot. (Packages have none: they're stable, so a README is enough. Apps churn, so they get a STATE.) |
+| **What got done lately?** | the journal — `pnpm journal "…"` appends to the vault's daily notes |
+| **The Standard project map (FR, the warm version)** | `vault/Atelier/Standard/IA — Onboarding.md` |
+| **Framework manual, architecture, the story** | published at **stnd.build** — source in `vault/Atelier/Kernel/Manual/` |
+
+> `AGENTS.md` / `CLAUDE.md` / `.github/copilot-instructions.md` only exist because
+> AI tools auto-load those exact filenames. They point here. Never put real
+> content in them — one source, zero drift.
 
 ---
 

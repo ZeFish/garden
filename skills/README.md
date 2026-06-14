@@ -10,6 +10,7 @@ auto-discovers them; other agents are pointed here from their own config files.
 |---|---|---|
 | `vault-append-daily/` | Append a timestamped entry to today's Obsidian daily note (`Logs/YYMMDD.md`) — creates the file if missing, stamps time + git status. | `node skills/vault-append-daily/scripts/append.js "message"` |
 | `vault-cleanup/` | Strip emojis from markdown headers (H1–H6) and trim trailing whitespace, on a file or a directory (recursive). | `node skills/vault-cleanup/scripts/cleanup.js <path>` |
+| `note-design/` | Restyle a single note via the stnd-obsidian token engine — apply a named `theme:`, fonts, colors, rhythm; knows the ~36 themes + local fonts. Safe frontmatter merge (backs up, never duplicates keys). | `node skills/note-design/scripts/set-tokens.mjs <note.md> theme=book accent=#b45309` |
 | `*.skill` | The same skills packaged as zip bundles — a portable/distributable export. | unzip to install elsewhere |
 
 > Both scripts run from the repo root and locate the vault at `apps/portfolio/vault`

@@ -1,12 +1,78 @@
 // academic theme — token VALUES live in tokens.yaml (single source of truth).
 // This file keeps only web-only structural CSS.
+//
+// Treatise — The Scholar. Journal restraint: numbered sections, justified
+// text with oldstyle figures, sidenotes, captions that cite.
 @use "./tokens.generated";
 
-/* src/press/theme/academic.scss */
 :root[data-theme="academic"],
 [data-theme="academic"] {
-
   h1 {
     margin-inline: auto;
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  /* Numbered sections — 1. / 1.1 — the journal convention */
+  .prose {
+    counter-reset: sec;
+  }
+  .prose h2 {
+    counter-increment: sec;
+    counter-reset: subsec;
+  }
+  .prose h2::before {
+    content: counter(sec) ".\2002";
+    color: var(--color-accent);
+    font-variant-numeric: lining-nums;
+  }
+  .prose h3 {
+    counter-increment: subsec;
+  }
+  .prose h3::before {
+    content: counter(sec) "." counter(subsec) "\2002";
+    color: var(--color-accent);
+    font-variant-numeric: lining-nums;
+  }
+
+  p {
+    text-align: justify;
+    text-align-last: left;
+    hyphens: auto;
+    -webkit-hyphens: auto;
+    text-wrap: pretty;
+  }
+
+  /* The abstract: an opening blockquote reads as the epigraph/abstract */
+  .prose > blockquote:first-of-type {
+    border: 0;
+    font-style: italic;
+    font-size: var(--size-sm);
+    padding-inline: var(--space-4);
+  }
+
+  /* Sidenote voice for asides */
+  aside {
+    font-size: var(--size-sm);
+    line-height: 1.4;
+    border-left: 2px solid var(--color-accent);
+    background: none;
+  }
+
+  /* Footnote references in accent, lining figures */
+  sup {
+    color: var(--color-accent);
+    font-variant-numeric: lining-nums;
+  }
+
+  figcaption {
+    font-size: var(--size-xs);
+    text-align: center;
+    font-style: italic;
+  }
+
+  /* Tables read as data, captions above per journal style */
+  table {
+    font-variant-numeric: lining-nums tabular-nums;
   }
 }

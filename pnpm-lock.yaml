@@ -215,7 +215,7 @@ importers:
         version: 5.53.2
       svelte-check:
         specifier: ^4.0.0
-        version: 4.4.4(picomatch@4.0.3)(svelte@5.53.2)(typescript@5.6.3)
+        version: 4.4.4(picomatch@4.0.4)(svelte@5.53.2)(typescript@5.6.3)
       typescript:
         specifier: ~5.6.2
         version: 5.6.3
@@ -231,26 +231,6 @@ importers:
       obsidian:
         specifier: latest
         version: 1.13.0(@codemirror/state@6.5.4)(@codemirror/view@6.39.15)
-
-  apps/obsidian-echo:
-    dependencies:
-      wrangler:
-        specifier: ^4.97.0
-        version: 4.97.0
-    devDependencies:
-      esbuild:
-        specifier: ^0.25.0
-        version: 0.25.12
-
-  apps/obsidian-hollow:
-    dependencies:
-      wrangler:
-        specifier: ^4.97.0
-        version: 4.97.0
-    devDependencies:
-      esbuild:
-        specifier: ^0.25.0
-        version: 0.25.12
 
   apps/obsidian-notion:
     dependencies:
@@ -11655,7 +11635,7 @@ snapshots:
       unstorage: 1.17.4
       vfile: 6.0.3
       vite: 7.3.1(@types/node@20.19.30)(jiti@2.6.1)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(yaml@2.8.2)
-      vitefu: 1.1.2(vite@7.3.1(@types/node@20.19.30)(jiti@2.6.1)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(yaml@2.8.2))
+      vitefu: 1.1.2(vite@7.3.1(@types/node@25.3.0)(jiti@2.6.1)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(yaml@2.8.2))
       xxhash-wasm: 1.1.0
       yargs-parser: 22.0.0
       zod: 4.4.3
@@ -15570,11 +15550,11 @@ snapshots:
 
   supports-preserve-symlinks-flag@1.0.0: {}
 
-  svelte-check@4.4.4(picomatch@4.0.3)(svelte@5.53.2)(typescript@5.6.3):
+  svelte-check@4.4.4(picomatch@4.0.4)(svelte@5.53.2)(typescript@5.6.3):
     dependencies:
       '@jridgewell/trace-mapping': 0.3.31
       chokidar: 4.0.3
-      fdir: 6.5.0(picomatch@4.0.3)
+      fdir: 6.5.0(picomatch@4.0.4)
       picocolors: 1.1.1
       sade: 1.8.1
       svelte: 5.53.2
@@ -16091,10 +16071,6 @@ snapshots:
   vitefu@1.1.1(vite@7.3.1(@types/node@25.3.0)(jiti@2.6.1)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(yaml@2.8.2)):
     optionalDependencies:
       vite: 7.3.1(@types/node@25.3.0)(jiti@2.6.1)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(yaml@2.8.2)
-
-  vitefu@1.1.2(vite@7.3.1(@types/node@20.19.30)(jiti@2.6.1)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(yaml@2.8.2)):
-    optionalDependencies:
-      vite: 7.3.1(@types/node@20.19.30)(jiti@2.6.1)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(yaml@2.8.2)
 
   vitefu@1.1.2(vite@7.3.1(@types/node@25.0.10)(jiti@2.6.1)(sass-embedded@1.97.3)(sass@1.97.3)(terser@5.46.0)(yaml@2.8.2)):
     optionalDependencies:

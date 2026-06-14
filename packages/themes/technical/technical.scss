@@ -1,12 +1,14 @@
 // technical theme — token VALUES live in tokens.yaml (single source of truth).
 // This file keeps only web-only structural CSS.
+//
+// Blueprint — The Mechanic. The spec sheet: numbered sections (1.0, 2.0),
+// ruled paper, safety-orange callouts, tables that mean business.
 @use "./tokens.generated";
 
-/* src/press/theme/technical.scss */
 :root[data-theme="technical"],
 [data-theme="technical"] {
-
   background: var(--color-surface);
+
   body {
     max-width: calc(var(--line-width) + var(--space-4));
     margin-inline: auto;
@@ -18,8 +20,6 @@
   main {
     padding-block: var(--space-10);
     margin-top: 0 !important;
-    border-left: var(--border);
-    border-right: var(--border);
     border: 0;
     padding-inline: 0;
 
@@ -31,6 +31,47 @@
       border-bottom: var(--border);
       padding-block-end: var(--space);
     }
+  }
+
+  /* Spec-sheet numbering: 1.0, 2.0 … 2.1, 2.2 */
+  .prose {
+    counter-reset: spec;
+  }
+  .prose h2 {
+    counter-increment: spec;
+    counter-reset: subspec;
+  }
+  .prose h2::before {
+    content: counter(spec) ".0\2002";
+    color: var(--color-accent);
+  }
+  .prose h3 {
+    counter-increment: subspec;
+  }
+  .prose h3::before {
+    content: counter(spec) "." counter(subspec) "\2002";
+    color: var(--color-accent);
+  }
+
+  /* Inline code as machined parts */
+  .prose code:not(pre code) {
+    border: 1px solid var(--color-border);
+    padding-inline: 0.3em;
+  }
+
+  /* Data tables: labelled like a parts list */
+  table th {
+    font-size: var(--size-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  table {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Callouts carry the safety stripe */
+  .callout {
+    border-left: 3px solid var(--color-accent);
   }
 
   footer {

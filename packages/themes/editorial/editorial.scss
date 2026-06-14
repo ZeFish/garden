@@ -1,25 +1,18 @@
 // editorial theme — token VALUES live in tokens.yaml (single source of truth).
 // This file keeps only web-only structural CSS.
+//
+// Chronicle — The Writer. Newspaper authority: Tiempos Headline over Literata,
+// justified columns, a drop cap to open the piece, ruled sections.
 @use "./tokens.generated";
 
-/* Miller Text - Helvetica now */
 :root[data-theme="editorial"],
 [data-theme="editorial"] {
-  /* newsprint hint */
-  /* headline blue */
-  /* flat, ink on paper */
-  /* news-on-dark */
-
   p {
     text-align: justify;
-    text-align-last: left;
-    /* Don't justify the last line */
-    /* Enable hyphenation */
+    text-align-last: left; /* don't justify the last line */
     text-justify: inter-word;
     hyphens: auto;
     -webkit-hyphens: auto;
-    -ms-hyphens: auto;
-    /* Improve word spacing */
     word-spacing: -0.1em;
     text-box-edge: cap ex;
     text-wrap: pretty;
@@ -28,6 +21,29 @@
 
   p:not(:has(img)) + p {
     text-indent: 0;
+  }
+
+  /* The drop cap — the Chronicle's signature. initial-letter where supported,
+     a float fallback elsewhere. Skips ledes that start with an image. */
+  .prose > p:first-of-type:not(:has(img))::first-letter {
+    font-family: var(--font-display);
+    font-weight: 700;
+    float: left;
+    font-size: 3.2em;
+    line-height: 0.85;
+    padding-right: 0.08em;
+    margin-top: 0.04em;
+    color: var(--color-accent);
+  }
+  @supports (initial-letter: 3) {
+    .prose > p:first-of-type:not(:has(img))::first-letter {
+      float: none;
+      font-size: inherit;
+      line-height: inherit;
+      margin-top: 0;
+      initial-letter: 3;
+      padding-right: 0.12em;
+    }
   }
 
   header {
@@ -46,11 +62,17 @@
     text-align: center;
     letter-spacing: 0em;
     font-family: var(--font-display);
+    text-wrap: balance;
   }
 
+  /* Section heads ruled like a broadsheet */
   h2,
   h3 {
     margin-block-start: var(--space-10);
+  }
+  h2 {
+    border-top: 3px double var(--color-foreground);
+    padding-block-start: var(--leading);
   }
 
   h4,
@@ -58,6 +80,27 @@
   h6 {
     margin-block-start: var(--space-4);
     margin-block-end: var(--leading);
+  }
+
+  /* Pull quote, magazine style */
+  blockquote {
+    border: 0;
+    padding-inline: var(--space-2);
+    text-align: center;
+    font-family: var(--font-display);
+    font-size: var(--size-xl);
+    line-height: 1.25;
+    font-style: italic;
+  }
+  blockquote p {
+    text-align: center;
+    text-align-last: center;
+  }
+
+  figcaption {
+    font-family: var(--font-interface);
+    font-size: var(--size-xs);
+    color: var(--color-muted);
   }
 
   footer * {

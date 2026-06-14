@@ -5,5 +5,9 @@ export default {
   meta: { type: "theme", themeId: "editorial", label: "Editorial" },
   styles: ["./editorial.scss"],
 
-  dependencies: ["@stnd/fonts/instrument-sans"]
+  dependencies: [
+    "@stnd/fonts/tiempos-headline",
+    "@stnd/fonts/literata",
+    "@stnd/fonts/instrument-sans",
+  ]
 };

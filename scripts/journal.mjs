@@ -105,7 +105,8 @@ if (!content.includes(HEADING)) {
 
 const hh = String(now.getHours()).padStart(2, "0");
 const min = String(now.getMinutes()).padStart(2, "0");
-const line = `\n**${hh}:${min}**${gitContext()} — ${entry}\n`;
+const time = `${hh}:${min}`;
+const line = `\n---\n\n## ${time}${gitContext()} #Standard\n\n${entry}\n`;
 
 // Insert at the end of the :: Standard section (before the next ## or EOF)
 const idx = content.indexOf(HEADING);
@@ -115,9 +116,7 @@ if (nextSection === -1) {
   content = content.trimEnd() + line;
 } else {
   content =
-    content.slice(0, nextSection).trimEnd() +
-    line +
-    content.slice(nextSection);
+    content.slice(0, nextSection).trimEnd() + line + content.slice(nextSection);
 }
 
 writeFileSync(dailyPath, content);
