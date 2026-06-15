@@ -19,6 +19,6 @@ bucket_name = "standard-garden-content"
 
 
 [vars]
-RESEND_API_KEY = "REMOVED-SECRET"
+# Secrets belong in .dev.vars (local) / `wrangler secret put` (prod), never here.
 PUBLIC_API_URL = "/api"
 JWT_SECRET = "dev-secret-key-change-me"

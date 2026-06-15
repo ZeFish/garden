@@ -38,7 +38,7 @@ openssl rand -base64 32   # → new BETTER_AUTH_SECRET
 session — all users (you) must log in again. Acceptable; do it.
 
 ### 2. Rotate the dashboard keys
-- **Resend** → resend.com → API Keys → revoke `re_EXN1d3ue…`, create new.
+- **Resend** → resend.com → API Keys → revoke the old key, create new.
 - **Google OAuth** → console.cloud.google.com → Credentials → the OAuth client
   → reset secret (client *ID* is public and unchanged).
 
