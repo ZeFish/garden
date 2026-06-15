@@ -3,8 +3,9 @@
  * journal.mjs — append a Standard project journal entry to today's daily note.
  *
  * File-over-app: the journal lives in the vault's daily notes
- * (Atelier/Logs/YYMMDD.md, the Obsidian daily-notes convention), under a
- * "## :: Standard" heading. The index note is `Standard/Journal.md`.
+ * (Atelier/Logs/YYMMDD.md, the Obsidian daily-notes convention). Each entry is
+ * appended as its own "## HH:MM #standard" time heading. The index note is
+ * `Standard/Journal.md`.
  *
  * Usage (from repo root or any app via `pnpm journal`):
  *   node scripts/journal.mjs "Fixed the compost worker"
@@ -27,7 +28,6 @@ const VAULT = path.resolve(
   "Atelier",
 );
 const LOGS = path.join(VAULT, "Logs");
-const HEADING = "## :: Standard";
 
 const now = new Date();
 const yy = String(now.getFullYear()).slice(2);
@@ -80,25 +80,13 @@ let content = existsSync(dailyPath)
   ? readFileSync(dailyPath, "utf8")
   : todayTemplate();
 
-if (!content.includes(HEADING)) {
-  content = content.trimEnd() + `\n\n${HEADING}\n`;
-}
-
 const hh = String(now.getHours()).padStart(2, "0");
 const min = String(now.getMinutes()).padStart(2, "0");
 const time = `${hh}:${min}`;
-const line = `\n---\n\n## ${time} #standard\n\n${entry}\n`;
 
-// Insert at the end of the :: Standard section (before the next ## or EOF)
-const idx = content.indexOf(HEADING);
-const afterHeading = idx + HEADING.length;
-const nextSection = content.indexOf("\n## ", afterHeading);
-if (nextSection === -1) {
-  content = content.trimEnd() + line;
-} else {
-  content =
-    content.slice(0, nextSection).trimEnd() + line + content.slice(nextSection);
-}
+// Each entry is its own time-stamped heading, appended in chronological order.
+const block = `## ${time} #standard\n\n${entry}\n`;
+content = content.trimEnd() + `\n\n${block}`;
 
 writeFileSync(dailyPath, content);
-console.log(`✓ Journal → Logs/${yy}${mm}${dd}.md (${HEADING})`);
+console.log(`✓ Journal → Logs/${yy}${mm}${dd}.md`);
