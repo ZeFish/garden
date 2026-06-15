@@ -92,7 +92,7 @@ For any **Standard** project task, the "you are here" lives in `vault/Atelier/St
 | App                        | What                                                                                                                                                                                       | Status                      |
 | :------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :-------------------------- |
 | **`apps/dashboard/`**      | Personal Tauri + Svelte experiment. A dashboard app to play with window transparency and desktop UI — exploring how far you can chisel an app to look and feel beyond the browser sandbox. | **Experimental** — Personal |
-| **`apps/pellicule/`**      | Native macOS menu-bar app. Watches a folder (e.g. a Lightroom export destination), files new photos into the daily note `Logs/yymmdd.md`, copies them to `Kernel/attachments/`, and sends the originals to the Trash. | **Experimental** — Personal |
+| **`apps/pellicule/`**      | Native macOS menu-bar app. Watches a folder (e.g. a Lightroom export destination), moves new photos into `Kernel/attachments/`, and appends their embed to the daily note `Logs/yymmdd.md`. | **Experimental** — Personal |
 | **`apps/webhook-worker/`** | A Cloudflare Worker to eventually give a "Deploy" button inside Notion, so Francis's wife can update the site without touching code.                                                       | **Experimental**            |
 
 ---
