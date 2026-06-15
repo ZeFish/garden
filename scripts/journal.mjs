@@ -17,7 +17,6 @@
  */
 
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
-import { execSync } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -57,24 +56,6 @@ visibility: private
 `;
 }
 
-function gitContext() {
-  try {
-    const branch = execSync("git rev-parse --abbrev-ref HEAD", {
-      stdio: ["ignore", "pipe", "ignore"],
-    })
-      .toString()
-      .trim();
-    const sha = execSync("git rev-parse --short HEAD", {
-      stdio: ["ignore", "pipe", "ignore"],
-    })
-      .toString()
-      .trim();
-    return ` _(${branch}@${sha})_`;
-  } catch {
-    return "";
-  }
-}
-
 const args = process.argv.slice(2);
 
 if (args[0] === "view") {
@@ -106,7 +87,7 @@ if (!content.includes(HEADING)) {
 const hh = String(now.getHours()).padStart(2, "0");
 const min = String(now.getMinutes()).padStart(2, "0");
 const time = `${hh}:${min}`;
-const line = `\n---\n\n## ${time}${gitContext()} #Standard\n\n${entry}\n`;
+const line = `\n---\n\n## ${time} #standard\n\n${entry}\n`;
 
 // Insert at the end of the :: Standard section (before the next ## or EOF)
 const idx = content.indexOf(HEADING);
