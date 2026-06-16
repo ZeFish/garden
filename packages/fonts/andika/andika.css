@@ -1,3 +1,9 @@
+/* 
+ * Andika
+ * Description : Famille de police Andika.
+ * Pourquoi : Fait partie du design system Utopie.
+ */
+
 @font-face {
   font-family: "Andika";
   src: url("./fonts/Andika-Regular.woff2") format("woff2");

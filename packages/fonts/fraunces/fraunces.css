@@ -1,15 +1,22 @@
+/*
+ * Fraunces
+ * Description : Typographie serif "Old Style" inspirée des caractères du 20e siècle, avec un côté rebelle et chaleureux.
+ * Pourquoi : Parfaite pour le thème "Kernel", elle apporte beaucoup de personnalité aux titres et citations tout en restant très lisible.
+ * Range : 400-900 (Variable) avec axes optiques (SOFT, WONK).
+ */
+
 @font-face {
-    font-family: "Fraunces";
-    src: url("./fonts/Fraunces-SOFT-WONK-opsz-wght.woff2") format("woff2");
-    font-weight: 400 900;
-    font-style: normal;
-    font-display: swap;
+  font-family: "Fraunces";
+  src: url("./fonts/Fraunces-Variable.woff2") format("woff2");
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: swap;
 }
 
 @font-face {
-    font-family: "Fraunces";
-    src: url("./fonts/Fraunces-Italic-SOFT-WONK-opsz-wght.woff2") format("woff2");
-    font-weight: 400 900;
-    font-style: italic;
-    font-display: swap;
+  font-family: "Fraunces";
+  src: url("./fonts/Fraunces-Variable-Italic.woff2") format("woff2");
+  font-weight: 400 900;
+  font-style: italic;
+  font-display: swap;
 }

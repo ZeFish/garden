@@ -1,3 +1,9 @@
+/* 
+ * Instrument Sans
+ * Description : Famille de police Instrument Sans.
+ * Pourquoi : Fait partie du design system Utopie.
+ */
+
 @font-face {
     font-family: "Instrument Sans";
     src: url("./fonts/InstrumentSans-wdth-wght.woff2") format("woff2");

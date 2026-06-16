@@ -1,17 +1,24 @@
-/* Atkinson Hyperlegible Next Font Family */
+/*
+ * Atkinson Hyperlegible Next
+ * Description : Évolution moderne de la version originale, plus équilibrée et versatile.
+ * Pourquoi : Idéale pour les thèmes éditoriaux tout en restant ultra-lisible.
+ * Range : 100-900 (Variable)
+ */
 
 @font-face {
-    font-family: "Atkinson Hyperlegible Next";
-    src: url("./fonts/atkinson-hyperlegible-next-regular-variable.woff2") format("woff2");
-    font-weight: 100 900;
-    font-style: normal;
-    font-display: swap;
+  font-family: "Atkinson Hyperlegible Next";
+  src: url("./fonts/atkinson-hyperlegible-next-regular-variable.woff2")
+    format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
 }
 
 @font-face {
-    font-family: "Atkinson Hyperlegible Next";
-    src: url("./fonts/atkinson-hyperlegible-next-italic-variable.woff2") format("woff2");
-    font-weight: 100 900;
-    font-style: italic;
-    font-display: swap;
+  font-family: "Atkinson Hyperlegible Next";
+  src: url("./fonts/atkinson-hyperlegible-next-italic-variable.woff2")
+    format("woff2");
+  font-weight: 100 900;
+  font-style: italic;
+  font-display: swap;
 }

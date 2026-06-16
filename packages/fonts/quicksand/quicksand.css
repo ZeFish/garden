@@ -1,3 +1,9 @@
+/* 
+ * Quicksand
+ * Description : Famille de police Quicksand.
+ * Pourquoi : Fait partie du design system Utopie.
+ */
+
 @font-face {
   font-family: "Quicksand";
   src: url("./fonts/quicksand-variable.woff2") format("woff2");

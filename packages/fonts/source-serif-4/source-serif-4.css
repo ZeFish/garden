@@ -1,3 +1,9 @@
+/* 
+ * Source Serif 4
+ * Description : Famille de police Source Serif 4.
+ * Pourquoi : Fait partie du design system Utopie.
+ */
+
 @font-face {
     font-family: "Source Serif 4";
     src: url("./fonts/SourceSerif4Variable-Roman.ttf.woff2") format("woff2");

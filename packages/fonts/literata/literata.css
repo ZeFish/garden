@@ -1,3 +1,9 @@
+/* 
+ * Literata
+ * Description : Famille de police Literata.
+ * Pourquoi : Fait partie du design system Utopie.
+ */
+
 @font-face {
     font-family: "Literata";
     src: url("./fonts/literata-regular-variable.woff2") format("woff2");

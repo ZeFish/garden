@@ -84,6 +84,12 @@ export interface NoteData {
   // Display
   theme?: string;
   pinned?: boolean;
+  // Owner's settings JSON, joined in by Note.load — carries the cached
+  // profileDefaults read at render (see _cachedProfileDefaults).
+  owner_settings?: string | null;
+  // Garden-wide design defaults resolved during render(), memoized on the row
+  // so inlineStyle merges the same cascade the layout reads later.
+  _designDefaults?: Record<string, unknown>;
   // Legacy/Internal
   authorDefaults?: any;
 }
@@ -155,7 +161,7 @@ export class Note extends StandardModel<NoteData, Root> {
       row = await db
         .prepare(
           `
-            SELECT n.*, u.username FROM notes n
+            SELECT n.*, u.username, u.settings AS owner_settings FROM notes n
             JOIN "user" u ON n.owner_id = u.id
             WHERE n.slug = ? AND u.username = ?
         `,
@@ -166,14 +172,14 @@ export class Note extends StandardModel<NoteData, Root> {
       const nanoId = rawId.substring(2);
       row = await db
         .prepare(
-          'SELECT n.*, u.username FROM notes n LEFT JOIN "user" u ON n.owner_id = u.id WHERE n.nano_id = ?',
+          'SELECT n.*, u.username, u.settings AS owner_settings FROM notes n LEFT JOIN "user" u ON n.owner_id = u.id WHERE n.nano_id = ?',
         )
         .bind(nanoId)
         .first();
     } else {
       row = await db
         .prepare(
-          'SELECT n.*, u.username FROM notes n LEFT JOIN "user" u ON n.owner_id = u.id WHERE n.nano_id = ? OR n.slug = ?',
+          'SELECT n.*, u.username, u.settings AS owner_settings FROM notes n LEFT JOIN "user" u ON n.owner_id = u.id WHERE n.nano_id = ? OR n.slug = ?',
         )
         .bind(rawId, rawId)
         .first();
@@ -314,6 +320,8 @@ export class Note extends StandardModel<NoteData, Root> {
       Promise.all([
         Note._storeEmbedding(root, nanoId, data.content),
         Note._storeEdges(db, nanoId, userId, data.content),
+        // Warm the owner's design-defaults cache when this is their root note.
+        Note.syncProfileDefaultsCache(root, userId, null, slug, frontmatter),
       ]),
     );
 
@@ -360,11 +368,14 @@ export class Note extends StandardModel<NoteData, Root> {
     const fields = ["updated_at = ?"];
     const values: any[] = [now];
     let fmVisibility: string | undefined;
+    let savedFrontmatter: any = null; // set when content (and thus frontmatter) changes
+    let movedSlug: string | null = null; // set when a permalink/slug move applies
 
     if (updates.content) {
       const { Press } = await import("@stnd/press");
       const press = new Press(updates.content);
       const frontmatter = press.frontmatter as any;
+      savedFrontmatter = frontmatter;
       fmVisibility = frontmatter?.visibility;
       fields.push(
         "content = ?",
@@ -396,6 +407,7 @@ export class Note extends StandardModel<NoteData, Root> {
         if (!clash) {
           fields.push("slug = ?");
           values.push(desiredSlug);
+          movedSlug = desiredSlug;
         }
       }
 
@@ -426,6 +438,20 @@ export class Note extends StandardModel<NoteData, Root> {
       .prepare(`UPDATE notes SET ${fields.join(", ")} WHERE nano_id = ?`)
       .bind(...values)
       .run();
+
+    // Keep the owner's design-defaults cache in sync if their root note was
+    // saved or moved (only when content/frontmatter actually changed).
+    if (savedFrontmatter) {
+      root.waitUntil(
+        Note.syncProfileDefaultsCache(
+          root,
+          note.raw.owner_id,
+          note.raw.slug,
+          movedSlug ?? note.raw.slug,
+          savedFrontmatter,
+        ),
+      );
+    }
 
     // Return reloaded note, skipping side-effects not relevant to a save.
     return Note.load(root, nanoId, {
@@ -484,6 +510,24 @@ export class Note extends StandardModel<NoteData, Root> {
       db.prepare("DELETE FROM edges WHERE source_id = ?").bind(nanoId),
       db.prepare("DELETE FROM attachments WHERE nano_id = ?").bind(nanoId),
     ]);
+
+    // Drop the Vectorize embedding too — otherwise the orphan vector keeps
+    // surfacing this deleted note in Mycelium "related notes".
+    root.waitUntil(Note._deleteEmbedding(root, nanoId));
+
+    // If the root note was just deleted, clear the owner's design-defaults cache
+    // so renders stop inheriting a vanished profile's garden-wide defaults.
+    if (note.raw.slug === "") {
+      root.waitUntil(
+        Note.syncProfileDefaultsCache(
+          root,
+          note.raw.owner_id,
+          note.raw.slug,
+          "__deleted__",
+          {},
+        ),
+      );
+    }
   }
 
   // ===========================================================================
@@ -529,6 +573,19 @@ export class Note extends StandardModel<NoteData, Root> {
       }
     } catch (e) {
       noteLog.warn("Embedding failed", e);
+    }
+  }
+
+  // Remove a note's Vectorize embedding (stored under the nano_id in
+  // _storeEmbedding). Called on destroy so a deleted note stops surfacing as a
+  // related note in Mycelium.
+  static async _deleteEmbedding(root: Root, noteId: string) {
+    const { vectorize } = root;
+    if (!vectorize) return;
+    try {
+      await vectorize.deleteByIds([noteId]);
+    } catch (e) {
+      noteLog.warn("Embedding delete failed", e);
     }
   }
 
@@ -598,7 +655,10 @@ export class Note extends StandardModel<NoteData, Root> {
         ? Author.constructProfileUrl(username)
         : `/@${ownerId}`;
 
-    const identifier = isAnonymous ? nanoId : slug || nanoId;
+    // Use the slug even when it's "" — that's the root note (@user), whose
+    // canonical IS the profile URL (urlPrefix). `?? nanoId` only fills in when
+    // slug is genuinely absent (undefined), not for the empty root slug.
+    const identifier = isAnonymous ? nanoId : slug ?? nanoId;
     const path = identifier ? `${urlPrefix}/${identifier}` : urlPrefix;
 
     // 2. Short and Share URLs
@@ -701,10 +761,18 @@ export class Note extends StandardModel<NoteData, Root> {
     // later by the layout) merges the same defaults.
     if (this.raw._designDefaults === undefined) {
       const owner = this.raw.author?.username || this.raw.username;
-      this.raw._designDefaults =
-        this.raw.slug !== "" && owner && ctxRoot
-          ? await Note.loadProfileDefaults(ctxRoot, owner)
-          : {};
+      if (this.raw.slug === "" || !owner || !ctxRoot) {
+        this.raw._designDefaults = {};
+      } else {
+        // Prefer the defaults cached on the owner row at root-note save time
+        // (joined in as owner_settings) — avoids loading + parsing the profile
+        // note on every render. Fall back to a live read until the cache warms.
+        const cached = Note._cachedProfileDefaults(this.raw.owner_settings);
+        this.raw._designDefaults =
+          cached !== null
+            ? cached
+            : await Note.loadProfileDefaults(ctxRoot, owner);
+      }
     }
 
     // 2. META BINDING
@@ -1410,9 +1478,70 @@ export class Note extends StandardModel<NoteData, Root> {
       const { extractDesignDefaults } = await import(
         "@stnd/utils/profile-schema"
       );
-      return extractDesignDefaults(parseFrontmatter(content).frontmatter);
+      return extractDesignDefaults(
+        parseFrontmatter(content).frontmatter as Record<string, unknown>,
+      );
     } catch {
       return {};
+    }
+  }
+
+  /**
+   * Read garden-wide design defaults from a joined owner `settings` JSON string
+   * (the cache written by syncProfileDefaultsCache at root-note save). Returns
+   * the object when the `profileDefaults` key exists — even `{}`, meaning "no
+   * defaults, but the cache IS warm" — and null when absent, so the caller
+   * knows to fall back to a live profile-note read.
+   */
+  private static _cachedProfileDefaults(
+    ownerSettings: unknown,
+  ): Record<string, unknown> | null {
+    if (typeof ownerSettings !== "string" || !ownerSettings) return null;
+    try {
+      const parsed = JSON.parse(ownerSettings);
+      const d = parsed?.profileDefaults;
+      return d && typeof d === "object" ? (d as Record<string, unknown>) : null;
+    } catch {
+      return null;
+    }
+  }
+
+  /**
+   * Keep the owner's cached design defaults (`user.settings.profileDefaults`) in
+   * sync when their root note (slug "") is saved, moved, or removed. render()
+   * reads this cache from the joined owner row instead of loading the profile
+   * note every time (see loadProfileDefaults + _cachedProfileDefaults). No-op
+   * unless the old OR new slug is the root.
+   */
+  private static async syncProfileDefaultsCache(
+    root: Root,
+    ownerId: string | null | undefined,
+    oldSlug: string | null,
+    newSlug: string,
+    frontmatter: any,
+  ): Promise<void> {
+    if (!ownerId) return;
+    const wasRoot = oldSlug === "";
+    const isRoot = newSlug === "";
+    if (!wasRoot && !isRoot) return;
+    try {
+      // isRoot → store this root note's defaults; moved-away/deleted → store {}
+      // (an explicit empty cache that render trusts instead of falling back).
+      let defaults: Record<string, unknown> = {};
+      if (isRoot) {
+        const { extractDesignDefaults } = await import(
+          "@stnd/utils/profile-schema"
+        );
+        defaults = extractDesignDefaults(frontmatter) || {};
+      }
+      const Author = (await import("./Author")).default;
+      const author = await Author.findById(root, ownerId);
+      if (author) await author.setSetting("profileDefaults", defaults);
+    } catch (e: any) {
+      noteLog.warn("Failed to sync profile-defaults cache", {
+        ownerId,
+        error: e?.message,
+      });
     }
   }
 

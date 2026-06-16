@@ -1,3 +1,9 @@
+/* 
+ * OpenDyslexic
+ * Description : Famille de police OpenDyslexic.
+ * Pourquoi : Fait partie du design system Utopie.
+ */
+
 @font-face {
   font-family: "OpenDyslexic";
   src: url("./fonts/OpenDyslexic-Regular.woff2") format("woff2");

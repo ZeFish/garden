@@ -1,7 +1,13 @@
+/* 
+ * iA Writer Mono
+ * Description : Famille de police iA Writer Mono.
+ * Pourquoi : Fait partie du design system Utopie.
+ */
+
 /* iA Writer Mono Variable */
 @font-face {
     font-family: "iA Writer Mono";
-    src: url("./fonts/iAWriterMonoV.ttf") format("truetype");
+    src: url("./fonts/iAWriterMonoV.woff2") format("truetype");
     font-weight: 100 900;
     font-style: normal;
     font-display: swap;
@@ -9,7 +15,7 @@
 
 @font-face {
     font-family: "iA Writer Mono";
-    src: url("./fonts/iAWriterMonoV-Italic.ttf") format("truetype");
+    src: url("./fonts/iAWriterMonoV-Italic.woff2") format("truetype");
     font-weight: 100 900;
     font-style: italic;
     font-display: swap;
@@ -18,7 +24,7 @@
 /* iA Writer Duo Variable */
 @font-face {
     font-family: "iA Writer Duo";
-    src: url("./fonts/iAWriterDuoV.ttf") format("truetype");
+    src: url("./fonts/iAWriterDuoV.woff2") format("truetype");
     font-weight: 100 900;
     font-style: normal;
     font-display: swap;
@@ -26,7 +32,7 @@
 
 @font-face {
     font-family: "iA Writer Duo";
-    src: url("./fonts/iAWriterDuoV-Italic.ttf") format("truetype");
+    src: url("./fonts/iAWriterDuoV-Italic.woff2") format("truetype");
     font-weight: 100 900;
     font-style: italic;
     font-display: swap;
@@ -35,7 +41,7 @@
 /* iA Writer Quattro Variable */
 @font-face {
     font-family: "iA Writer Quattro";
-    src: url("./fonts/iAWriterQuattroV.ttf") format("truetype");
+    src: url("./fonts/iAWriterQuattroV.woff2") format("truetype");
     font-weight: 100 900;
     font-style: normal;
     font-display: swap;
@@ -43,7 +49,7 @@
 
 @font-face {
     font-family: "iA Writer Quattro";
-    src: url("./fonts/iAWriterQuattroV-Italic.ttf") format("truetype");
+    src: url("./fonts/iAWriterQuattroV-Italic.woff2") format("truetype");
     font-weight: 100 900;
     font-style: italic;
     font-display: swap;

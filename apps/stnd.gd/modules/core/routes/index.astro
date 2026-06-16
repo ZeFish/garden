@@ -1,117 +1,168 @@
 ---
 export const prerender = false;
 import Base from "@modules/core/layouts/Base.astro";
-
-import User from "@modules/core/models/User";
-import Author from "@modules/core/models/Author";
+import Writer from "@modules/editor/layouts/Writer.astro";
+import NoteCard from "@modules/note/layouts/Note.card.astro";
 import Log from "@stnd/log";
 
 const log = Log({ scope: "IndexPage", level: "DEBUG" });
 
 const { root } = Astro.locals;
 
-// Check if this is a custom domain request
-//const customDomainAuthor = root?.author?.raw || null;
+// On a user garden (custom domain like francisfontaine.com, or a user subdomain
+// like alice.standard.garden), Garden.resolve has already set root.garden.owner
+// to that author — so "/" IS their home. We render their garden IN PLACE: no
+// redirect, because the whole point of a custom domain is that it stays in the
+// URL bar. The apex (standard.garden) has no owner → the Commons homepage.
+const owner = root?.garden?.owner?.raw ?? null;
 
-// If custom domain, redirect to their profile page
-//if (customDomainAuthor) {
-//  return Astro.redirect(
-//    Author.constructProfileUrl(customDomainAuthor.username),
-//  );
-//}
+let profileHtml: string | undefined;
+let profileTheme: string | undefined;
+let profileStyle: string | undefined;
+let ownerNotes: any[] = [];
 
-import Writer from "@modules/editor/layouts/Writer.astro";
+if (owner) {
+  try {
+    const { Note } = await import("@modules/core/models/Note");
+    const { default: Author } = await import("@modules/core/models/Author");
+    // The home = the owner's root note (@user, slug "" via permalink: "/").
+    const profileNote = await Note.load(root, `@${owner.username}`);
+    if (profileNote && profileNote.raw?.visibility === "public") {
+      const rendered = await profileNote.render({ root });
+      profileHtml = rendered?.html || undefined;
+      profileTheme = rendered?.meta?.theme || undefined;
+      profileStyle = profileNote.inlineStyle || undefined;
+    }
+    // No root note yet → fall back to a grid of their public notes.
+    if (!profileHtml) {
+      ownerNotes = await Author.getPublicNotes(root, owner.id, 50);
+    }
+  } catch (e) {
+    log.error("Custom-domain home render failed:", e);
+  }
+}
 
-// Title override for Earth; Earth will compute the atmosphere inline
-const titleOverride = "Standard Garden - Thoughts safe space";
+const titleOverride = owner
+  ? `${owner.username}'s Garden`
+  : "Standard Garden - Thoughts safe space";
 ---
 
-<Base title={titleOverride}>
-  <main class="prose rhythm">
-    <!-- Hero Section -->
-    <section class="feature mt-2 mb-0 text-center sm:mt-0">
-      <h1 class="mt mb">
-        A safe space for Thoughts.<br />
-        Beautiful, Minimal, Sustainable.
-      </h1>
+{
+  owner ? (
+    <Base
+      title={titleOverride}
+      theme={profileTheme}
+      inlineStyle={profileStyle}
+      rssFeedUrl={`/feed/@${owner.username}`}
+      rssFeedTitle={`${owner.username}'s RSS Feed`}
+    >
+      <main class="prose rhythm">
+        {profileHtml ? (
+          <Fragment set:html={profileHtml} />
+        ) : ownerNotes.length ? (
+          <NoteCard
+            notes={ownerNotes}
+            containerClass="full no-rhythm mt-0 masonry-grid"
+            hideMeta={true}
+          />
+        ) : (
+          <div class="empty-garden text-center">
+            <p>This garden hasn't sprouted yet.</p>
+          </div>
+        )}
+      </main>
+    </Base>
+  ) : (
+    <Base title={titleOverride}>
+      <main class="prose rhythm">
+        {/* Hero Section */}
+        <section class="feature mt-2 mb-0 text-center sm:mt-0">
+          <h1 class="mt mb">
+            A safe space for Thoughts.
+            <br />
+            Beautiful, Minimal, Sustainable.
+          </h1>
 
-      <p class="mt-4 text-center no-rhythm">
-        <!--a class="btn ghost small mr-half" data-launcher-view="::login"
-          >Sign Up / Login</a
-        -->
-        <a class="btn outline mr-half" href="#garden-writer">Write</a>
-        <a class="btn outline mr-half" href="/obsidian">Obsidian</a>
-        <button class="outline mr-half" data-launcher-toggle>Search</button>
-        <!--a class="btn ghost small mr-half" id="upload-btn">Upload</a-->
-        <!-- Upload handled via GlobalDropZone (folio: upload-system) -->
-        <!--a class="btn ghost small mr-half" href="/pricing" data-astro-prefetch
-          >Pricing</a
-        -->
-        <a class="btn outline mr-half" href="/mycelium" data-astro-prefetch
-          >Mycelium</a
-        >
-        <a class="btn outline" href="/daily" data-astro-prefetch>Daily</a>
-      </p>
-    </section>
+          <p class="mt-4 text-center no-rhythm">
+            <a class="btn outline mr-half" href="#garden-writer">
+              Write
+            </a>
+            <a class="btn outline mr-half" href="/obsidian">
+              Obsidian
+            </a>
+            <button class="outline mr-half" data-launcher-toggle>
+              Search
+            </button>
+            <a class="btn outline mr-half" href="/mycelium" data-astro-prefetch>
+              Mycelium
+            </a>
+            <a class="btn outline" href="/daily" data-astro-prefetch>
+              Daily
+            </a>
+          </p>
+        </section>
 
-    <section class="mt-8 mb-0">
-      <p>
-        The web is ugly because it optimized for engagement, not beauty. Every
-        pixel fights for your attention. Every scroll triggers an algorithm.
-        Every click feeds a database designed to sell you something.
-      </p>
-      <p>
-        We reject this. Standard Garden is a <strong>protocol</strong>, not a
-        product. Your notes are yours. The design is minimal because the content
-        is sacred.
-      </p>
-      <blockquote class="mt-8">
-        "Perfection is achieved not when there is nothing more to add, but when
-        there is nothing left to take away."
-        <cite>— Antoine de Saint-Exupéry</cite>
-      </blockquote>
-    </section>
+        <section class="mt-8 mb-0">
+          <p>
+            The web is ugly because it optimized for engagement, not beauty.
+            Every pixel fights for your attention. Every scroll triggers an
+            algorithm. Every click feeds a database designed to sell you
+            something.
+          </p>
+          <p>
+            We reject this. Standard Garden is a <strong>protocol</strong>, not
+            a product. Your notes are yours. The design is minimal because the
+            content is sacred.
+          </p>
+          <blockquote class="mt-8">
+            "Perfection is achieved not when there is nothing more to add, but
+            when there is nothing left to take away."
+            <cite>— Antoine de Saint-Exupéry</cite>
+          </blockquote>
+        </section>
 
-    <!-- The Actual Writer -->
-    <section id="garden-writer" class="hero mt-12 mb-0">
-      <div class="text-center mb-2">
-        <h2>Plant a thought</h2>
-        <p class="mt-2 muted">
-          No account required for temporary thoughts. Just write and plant, or <em
-            >drag a file</em
-          >.
-        </p>
-      </div>
-      <Writer class="shadow-inset shadow-ring bg-surface-lowest py-4" />
-    </section>
-
-    <section class="mt-12 sm:mt-2 text-center">
-      <h2>
-        Your notes, beautifully rendered. No dashboard. No clutter. Just write.
-      </h2>
-    </section>
-    <!-- Features -->
-    <section class="feature mt-8 sm:mt-2">
-      <div class="container">
-        <div class="grid-3 sm:grid-1 gap-2 text-center">
-          <div>
-            <h3 class="mt-0">Headless</h3>
-            <p class="center">
-              No dashboard. Write from Obsidian, email, or the web.
+        {/* The Actual Writer */}
+        <section id="garden-writer" class="hero mt-12 mb-0">
+          <div class="text-center mb-2">
+            <h2>Plant a thought</h2>
+            <p class="mt-2 muted">
+              No account required for temporary thoughts. Just write and plant,
+              or <em>drag a file</em>.
             </p>
           </div>
-          <div>
-            <h3 class="mt-0">Sustainable</h3>
-            <p class="center">
-              Cloudflare edge. Your NAS backup. Built to last.
-            </p>
+          <Writer class="shadow-inset shadow-ring bg-surface-lowest py-4" />
+        </section>
+
+        <section class="mt-12 sm:mt-2 text-center">
+          <h2>
+            Your notes, beautifully rendered. No dashboard. No clutter. Just
+            write.
+          </h2>
+        </section>
+        {/* Features */}
+        <section class="feature mt-8 sm:mt-2">
+          <div class="container">
+            <div class="grid-3 sm:grid-1 gap-2 text-center">
+              <div>
+                <h3 class="mt-0">Headless</h3>
+                <p class="center">
+                  No dashboard. Write from Obsidian, email, or the web.
+                </p>
+              </div>
+              <div>
+                <h3 class="mt-0">Sustainable</h3>
+                <p class="center">
+                  Cloudflare edge. Your NAS backup. Built to last.
+                </p>
+              </div>
+              <div>
+                <h3 class="mt-0">Minimal</h3>
+                <p class="center">Brutalist design. Fast. No tracking. No ads.</p>
+              </div>
+            </div>
           </div>
-          <div>
-            <h3 class="mt-0">Minimal</h3>
-            <p class="center">Brutalist design. Fast. No tracking. No ads.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-  </main>
-</Base>
+        </section>
+      </main>
+    </Base>
+  )
+}

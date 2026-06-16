@@ -312,6 +312,11 @@ export async function DELETE({ params, request, locals }: any) {
       return json({ error: "Missing slug parameter" }, 400);
     }
 
+    // The root note's slug is "" — unsendable as a URL path segment. Clients
+    // address it with the reserved token "~root", which maps to "@username"
+    // (slug "") so the author can unpublish their profile note.
+    const isRoot = slug === "~root";
+
     // Impersonate user so Note model permission checks pass
     const User = (await import("@modules/core/models/User")).default;
     root.user = new User({
@@ -324,7 +329,10 @@ export async function DELETE({ params, request, locals }: any) {
 
     const { Note } = await import("@modules/core/models/Note");
 
-    const existing = await Note.load(root, `@${user.username}/${slug}`, {
+    const lookup = isRoot
+      ? `@${user.username}`
+      : `@${user.username}/${slug}`;
+    const existing = await Note.load(root, lookup, {
       incrementViews: false,
       checkPermissions: false,
       applyThemeDefaults: false,

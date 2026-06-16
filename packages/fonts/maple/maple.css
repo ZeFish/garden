@@ -1,3 +1,9 @@
+/* 
+ * Maple Mono
+ * Description : Famille de police Maple Mono.
+ * Pourquoi : Fait partie du design system Utopie.
+ */
+
 @font-face {
     font-family: "Maple Mono";
     src: url("./fonts/MapleMono[wght]-VF.woff2") format("woff2");

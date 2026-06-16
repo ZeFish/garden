@@ -1,17 +1,22 @@
-/* CalSans Display Font */
+/*
+ * CalSans
+ * Description : Typographie sans-serif géométrique, idéale pour les gros titres modernes.
+ * Pourquoi : Très populaire pour les sites vitrines et landing pages, elle offre une forte personnalité en version "Display" et une version "UI" variable pour les interfaces.
+ * Range : Regular (400) + UI Variable (300-700)
+ */
 
 @font-face {
-    font-family: "CalSans";
-    src: url("./fonts/CalSans-Regular.woff2") format("woff2");
-    font-weight: 400;
-    font-style: normal;
-    font-display: swap;
+  font-family: "CalSans";
+  src: url("./fonts/CalSans-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
 }
 
 @font-face {
-    font-family: "CalSans UI";
-    src: url("./fonts/CalSansUI[MODE,wght].woff2") format("woff2");
-    font-weight: 300 700;
-    font-style: normal;
-    font-display: swap;
+  font-family: "CalSans UI";
+  src: url("./fonts/CalSansUI-Variable.woff2") format("woff2");
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
 }

@@ -1,3 +1,9 @@
+/* 
+ * Instrument Serif
+ * Description : Famille de police Instrument Serif.
+ * Pourquoi : Fait partie du design system Utopie.
+ */
+
 @font-face {
     font-family: "Instrument Serif";
     src: url("./fonts/InstrumentSerif-Regular.woff2") format("woff2");

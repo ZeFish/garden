@@ -2,8 +2,8 @@
 
 export default {
   id: "font-ibm-plex",
-  name: "Stnd :: Font :: IBM Plex",
-  description: "Registers IBM Plex Sans, Serif, and Mono font families.",
-  meta: { type: "font", label: "IBM Plex" },
+  name: "Stnd :: Font :: IBM Plex Sans",
+  description: "Registers IBM Plex Sans font family.",
+  meta: { type: "font", label: "IBM Plex Sans" },
   styles: ["./ibm-plex.css"],
 };

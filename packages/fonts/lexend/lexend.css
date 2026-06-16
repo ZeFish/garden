@@ -1,3 +1,9 @@
+/* 
+ * Lexend
+ * Description : Famille de police Lexend.
+ * Pourquoi : Fait partie du design system Utopie.
+ */
+
 @font-face {
   font-family: "Lexend";
   src: url("./fonts/lexend-variable.woff2") format("woff2");

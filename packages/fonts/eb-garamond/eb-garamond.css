@@ -1,3 +1,9 @@
+/* 
+ * EB Garamond
+ * Description : Famille de police EB Garamond.
+ * Pourquoi : Fait partie du design system Utopie.
+ */
+
 @font-face {
     font-family: "EB Garamond";
     src: url("./fonts/eb-garamond-regular-variable.woff2") format("woff2");

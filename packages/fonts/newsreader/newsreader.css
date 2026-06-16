@@ -1,3 +1,9 @@
+/* 
+ * Newsreader
+ * Description : Famille de police Newsreader.
+ * Pourquoi : Fait partie du design system Utopie.
+ */
+
 @font-face {
     font-family: "Newsreader";
     src: url("./fonts/Newsreader-opsz-wght.woff2") format("woff2");
