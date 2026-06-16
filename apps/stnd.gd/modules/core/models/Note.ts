@@ -320,8 +320,15 @@ export class Note extends StandardModel<NoteData, Root> {
       Promise.all([
         Note._storeEmbedding(root, nanoId, data.content),
         Note._storeEdges(db, nanoId, userId, data.content),
-        // Warm the owner's design-defaults cache when this is their root note.
-        Note.syncProfileDefaultsCache(root, userId, null, slug, frontmatter),
+        // Warm the owner's design-defaults + garden CSS when this is the root note.
+        Note.syncProfileDefaultsCache(
+          root,
+          userId,
+          null,
+          slug,
+          frontmatter,
+          data.content,
+        ),
       ]),
     );
 
@@ -449,6 +456,7 @@ export class Note extends StandardModel<NoteData, Root> {
           note.raw.slug,
           movedSlug ?? note.raw.slug,
           savedFrontmatter,
+          updates.content,
         ),
       );
     }
@@ -740,6 +748,15 @@ export class Note extends StandardModel<NoteData, Root> {
       contentToRender = hasFrontmatter
         ? content.replace(/^(---[\s\S]*?---\n*)/, `$1\n# ${noteTitle}\n\n`)
         : `# ${noteTitle}\n\n${content}`;
+    }
+
+    // The root note's ```css block IS the garden CSS (stored in user.custom_css,
+    // injected as a stylesheet on the owner's isolated origin) — strip it from
+    // the rendered body so it styles the page instead of showing as a code block.
+    if (this.raw.slug === "") {
+      contentToRender = contentToRender
+        .replace(/```css\b[^\n]*\n[\s\S]*?```/gi, "")
+        .trim();
     }
 
     const { Press } = await import("@stnd/press");
@@ -1507,11 +1524,16 @@ export class Note extends StandardModel<NoteData, Root> {
   }
 
   /**
-   * Keep the owner's cached design defaults (`user.settings.profileDefaults`) in
-   * sync when their root note (slug "") is saved, moved, or removed. render()
-   * reads this cache from the joined owner row instead of loading the profile
-   * note every time (see loadProfileDefaults + _cachedProfileDefaults). No-op
-   * unless the old OR new slug is the root.
+   * Keep the owner's derived caches in sync when their root note (slug "") is
+   * saved, moved, or removed:
+   *   1. design defaults → `user.settings.profileDefaults` (read at render by
+   *      _cachedProfileDefaults instead of loading the profile note each time);
+   *   2. garden CSS → the ```css block(s) in the profile note body are stored in
+   *      `user.custom_css`, served by /api/users/:id/custom.css, and injected by
+   *      Base ONLY on an isolated origin (custom domain / subdomain) — file-over-
+   *      app "CSS Zen Garden", safe because the CSS only reaches the owner's own
+   *      origin.
+   * No-op unless the old OR new slug is the root.
    */
   private static async syncProfileDefaultsCache(
     root: Root,
@@ -1519,30 +1541,49 @@ export class Note extends StandardModel<NoteData, Root> {
     oldSlug: string | null,
     newSlug: string,
     frontmatter: any,
+    content?: string,
   ): Promise<void> {
     if (!ownerId) return;
     const wasRoot = oldSlug === "";
     const isRoot = newSlug === "";
     if (!wasRoot && !isRoot) return;
     try {
-      // isRoot → store this root note's defaults; moved-away/deleted → store {}
-      // (an explicit empty cache that render trusts instead of falling back).
+      // isRoot → store this root note's defaults + CSS; moved-away/deleted →
+      // clear both (empty values the render/inject paths trust over stale data).
       let defaults: Record<string, unknown> = {};
+      let css = "";
       if (isRoot) {
         const { extractDesignDefaults } = await import(
           "@stnd/utils/profile-schema"
         );
         defaults = extractDesignDefaults(frontmatter) || {};
+        css = Note._extractProfileCss(content);
       }
       const Author = (await import("./Author")).default;
       const author = await Author.findById(root, ownerId);
-      if (author) await author.setSetting("profileDefaults", defaults);
+      if (author) {
+        await author.setSetting("profileDefaults", defaults);
+        await author.setCustomCss(css);
+      }
     } catch (e: any) {
-      noteLog.warn("Failed to sync profile-defaults cache", {
+      noteLog.warn("Failed to sync profile note caches", {
         ownerId,
         error: e?.message,
       });
     }
+  }
+
+  /**
+   * Pull the concatenated ```css fenced block(s) out of a profile note body —
+   * that CSS becomes the author's garden CSS (`user.custom_css`). Returns "" when
+   * there's no content or no css block (which clears any previously stored CSS).
+   */
+  private static _extractProfileCss(content?: string): string {
+    if (!content) return "";
+    const blocks = [
+      ...content.matchAll(/```css\b[^\n]*\n([\s\S]*?)```/gi),
+    ].map((m) => m[1]);
+    return blocks.join("\n").trim();
   }
 
   /**

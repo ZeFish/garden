@@ -23,7 +23,7 @@ function siteOrigin(context: any): string {
   return new URL(context.request.url).origin;
 }
 
-export const actions = {
+export default {
   createCheckoutSession: defineAction({
     accept: "json",
     handler: async (_input, context) => {

@@ -105,10 +105,13 @@ const authorLink = username && username !== 'anonymous'
 // This logic applies inline styles to customize the note's appearance
 // ============================================================================
 
-// Extract theme from note's frontmatter (instant access from D1)
-// Falls back to user preferences if note has no theme
+// Theme cascade: the note's own theme wins, else the garden-wide default (the
+// root note's theme, resolved by render() into _designDefaults — i.e. "the index
+// frontmatter is the default for every note"), else the viewer's preference.
 const noteTheme = note?.raw?.frontmatter?.theme;
-const effectiveTheme = noteTheme || root?.user?.raw?.preferences?.theme;
+const cascadedTheme = note?.raw?._designDefaults?.theme;
+const effectiveTheme =
+  noteTheme || cascadedTheme || root?.user?.raw?.preferences?.theme;
 
 // Use Note's computed inline styles
 const inlineStyle = note?.inlineStyle || "";

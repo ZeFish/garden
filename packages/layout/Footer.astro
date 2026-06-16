@@ -37,9 +37,9 @@ const year = new Date().getFullYear();
   <div class="grid-8 sm:grid-1">
     <!-- Column 1: Brand & Info (Always Visible) -->
     <div class="col-2 sm:col-1">
-      <h3 class="footer-title mb-2">
-        <a href="/" class="no-decoration">{title}</a>
-      </h3>
+      <h4 class="footer-title mb-2">
+        <a href="https://standard.garden/" class="no-decoration">{title}</a>
+      </h4>
 
       {
         config.description && (
@@ -47,7 +47,7 @@ const year = new Date().getFullYear();
         )
       }
 
-      <p class="text-2xs mt-half">&copy; {year} {title}.</p>
+      <p class="text-2xs mt-half">&copy; {year}.</p>
     </div>
 
     <!-- Column 2: Navigation -->

@@ -85,6 +85,17 @@ const theme = propTheme || root?.user?.raw?.preferences?.theme || "garden";
       headExtensions={headExtras}
     />
 
+    {/* Per-user custom CSS — injected ONLY on an isolated origin (custom domain
+        or user subdomain), where Garden.resolve set root.garden.owner. Never on
+        the shared apex (owner is null there), so a user's free-form CSS can only
+        touch their own origin — the role-#3 origin-isolation rule, for free. */}
+    {root?.garden?.owner?.raw?.id && (
+      <link
+        rel="stylesheet"
+        href={`/api/users/${root.garden.owner.raw.id}/custom.css`}
+      />
+    )}
+
     <script defer data-domain="standard.garden" src="https://plausible.ffp.co/js/script.js"></script>
 
     <!-- Inject user state for client-side hydration -->

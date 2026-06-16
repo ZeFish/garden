@@ -27,14 +27,14 @@ const defaultNav =
 
 const {
   brand = config.title || "Home",
-  brandHref = "/",
+  brandHref = "https://standard.garden/",
   items = defaultNav,
   menu: menuEnabled = true,
   startHidden = false,
   class: className,
 } = Astro.props;
 
-const currentUrl = Astro.url?.pathname || "/";
+const currentUrl = Astro.url?.pathname || "https://standard.garden/";
 
 function normalizePath(p = "") {
   if (!p) return "/";
