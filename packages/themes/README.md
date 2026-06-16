@@ -52,3 +52,26 @@ To apply a theme to a specific element:
 
 ## Creating a Theme
 Themes are defined by an `index.module.js` and a `.scss` file that sets the required design tokens.
+
+## Source of truth & the sync chantier
+
+**`<theme>/tokens.yaml` is the ONE source of token values.** `tools/build-tokens.mjs`
+regenerates each `_tokens.generated.scss` from it. Both consumers are downstream:
+the **web** uses `@stnd/themes` directly, and the **Obsidian plugin** bundles
+`themes.generated.js` (built from these same `_tokens.generated.scss` by
+`apps/stnd-obsidian/build.js`). Edit `tokens.yaml`, never a `.generated.scss`.
+
+⚠️ **Known drift (not yet resolved).** Francis hand-maintains richer theme CSS in
+his Obsidian vault at `Kernel/Themes/*` (fallback font stacks, `&.theme-dark`
+swaps, Obsidian selectors). The plugin's `theme:` applies the bundled tokens
+(synced) **then layers that vault snippet on top**, which _redeclares_ some tokens
+with different values (e.g. paper `--font-header: "Futura Now"` here vs
+`"Monosten","Gorton Perfected","Futura Now Var"` in the vault) → the same theme
+renders differently web vs Obsidian. The theme→vault pipeline was sketched but
+never wired (`scripts/sync-vault.js` syncs fonts, has a commented `VAULT_THEMES_DIR`
++ a "not yet implemented" TODO).
+
+**Plan:** (1) enrich `tokens.yaml` to capture the vault's richness — the real
+"which to keep"; (2) build the generator so `tokens.yaml` → `Kernel/Themes/*`;
+(3) vault snippets then hold ONLY Obsidian-specific CSS, never redeclaring tokens.
+See the `profile-note-and-theme-sync` memory for the full map.

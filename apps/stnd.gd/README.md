@@ -272,6 +272,33 @@ All built on Standard's CSS variables:
 
 ---
 
+## 🌱 The Profile Note (root note model)
+
+> **File-over-app:** a user's **root note** — the one whose frontmatter declares
+> `permalink: "/"` (slug `""`) — IS their garden's home. One note, three roles:
+>
+> 1. **frontmatter = garden-wide defaults.** Its theme tokens + `theme` preset
+>    cascade _under_ every other note (`theme ← profile ← note`), so the whole
+>    garden inherits a look unless a note overrides a key. (`Note.render` +
+>    `Note.loadProfileDefaults`.)
+> 2. **body = the account page** rendered at `/@user`
+>    (`modules/core/routes/@[username].astro` — renders the root note's body +
+>    applies its design via `Base`). ✅ live.
+> 3. **`​```css` blocks = garden-wide CSS** (sanitized, origin-isolated). ⏳ not
+>    yet built — the security piece, coupled to per-user sub-domains.
+>
+> **One slug resolver** — `Note.resolveFrontmatterSlug` (`permalink` > `slug`,
+> allows `""`) — is honored by the publish route, `Note.create`, AND
+> `Note.update`, so `permalink: "/"` lands at slug `""` idempotently from both
+> Obsidian **and** the web writer. `Note.update` also treats frontmatter
+> `visibility` as the source of truth. Schema: `packages/utils/profile-schema.js`.
+>
+> Known follow-ups: DELETE of the root note (no body → permalink not honored),
+> writer URL stale after a slug move (needs redirect), cascade does a DB query
+> per render (cache on `Author`), profile note must be `visibility: public`.
+
+---
+
 ## 🛠️ Standard Framework Integration
 
 ### Remark/Rehype Modules Used

@@ -158,6 +158,7 @@ When you sit down to work, know which track you are on. Progress on one is not p
 - [ ] **Graft toolbar** — disabled
 - [ ] **Profile auto-cluster** — AI topic grouping on /@username page
 - [x] **Obsidian plugin publish flow** — verified end-to-end June 2026 (plugin refactored, mobile-safe, AI theme generation wired)
+- [x] **Profile note (root note)** — built & live 2026-06-15. The note with `permalink: "/"` (slug `""`) is the user's garden home: frontmatter cascades garden-wide design defaults (`Note.loadProfileDefaults`), body renders as the account page at `/@user` (`routes/@[username].astro`). `Note.resolveFrontmatterSlug` (`permalink` > `slug`, allows `""`) honored by publish + `Note.create` + `Note.update` (slug move + frontmatter visibility), so it works from Obsidian AND the web writer. Schema: `packages/utils/profile-schema.js`. **Pending:** role #3 (garden-wide `​```css` blocks, sanitized + origin-isolated — the security piece). **Follow-ups:** DELETE of root note (no body → permalink ignored), writer URL stale after slug move (needs redirect), cascade does a DB query per render (cache on `Author`), profile note must be `visibility: public`. See README §"The Profile Note".
 
 ### Security (Horizon 0 — 2026-06-11)
 - [x] Secrets removed from \`wrangler.toml\` → \`.dev.vars\` (local) — **rotation still TODO**, see \`docs/secret-rotation.md\`
@@ -208,4 +209,7 @@ The anonymous homepage flow is the lowest-effort, highest-visibility item. Start
 ## Brain Dump
 
 _Append undocumented implementation details here._
+
+### Theme sync — drift mapped, fix not built (2026-06-15)
+`packages/themes/<t>/tokens.yaml` is the ONE source of token values (`tools/build-tokens.mjs` → `_tokens.generated.scss` → web via `@stnd/themes` + Obsidian plugin bundle `themes.generated.js`). BUT Francis hand-maintains **richer** theme CSS in his vault at `Kernel/Themes/*` (fallback font stacks, `&.theme-dark` swaps, Obsidian selectors). The plugin's `theme:` applies the bundled tokens (synced) THEN layers that vault snippet **on top** — which _redeclares_ some tokens with different values (e.g. paper `--font-header: "Futura Now"` here vs `"Monosten","Gorton Perfected","Futura Now Var"` in the vault) → the same theme renders differently web vs Obsidian. The theme→vault pipeline was sketched but **never wired** (`scripts/sync-vault.js` syncs fonts only; commented `VAULT_THEMES_DIR` + a "not yet implemented" TODO). **Fix:** (1) enrich `tokens.yaml` with the vault's richness; (2) generate `Kernel/Themes/*` from it; (3) vault snippets then hold ONLY Obsidian-specific CSS, never redeclaring tokens. Obsidian fonts = base64 `@font-face` via `snippet: true` (mobile-safe). Full map: `profile-note-and-theme-sync` memory + `packages/themes/README.md`.
 
