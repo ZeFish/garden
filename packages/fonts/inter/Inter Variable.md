@@ -12,9 +12,9 @@ type: font
 visibility: private
 ---
 
-# Inter Variable
+# Inter
 
-Registers Inter Variable font family.
+Registers Inter font family.
 
 ```css
   @font-face {

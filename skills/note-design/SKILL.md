@@ -146,7 +146,7 @@ pour les enfants). Liste complète et exacte : `apps/stnd-obsidian/src/themes.ge
 Disponibles dans `packages/fonts/`. Utiliser le **nom de famille** comme valeur
 (`font-text: "Fern"`).
 
-- **Sans** : Inter (Inter Variable), Instrument Sans, Cargo Diatype (Diatype), Sohne,
+- **Sans** : Inter (Inter), Instrument Sans, Cargo Diatype (Diatype), Sohne,
   Helvetica Now, Avenir Next, Quicksand, National Park, Univers Next, Montserrat, Lexend
 - **Serif** : Fern, Kalice, Joly, EB Garamond, Source Serif 4, Tiempos Headline, Literata,
   Newsreader, Fraunces, Baskerville, Bookerly, Instrument Serif, Inferi Roman, Century Expanded

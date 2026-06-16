@@ -11,15 +11,14 @@
 :root {
   /* Font stacks */
   --font-sans:
-    "Inter Variable", "Instrument Sans Variable", system-ui, -apple-system,
-    sans-serif;
+    "Inter", "Instrument Sans Variable", system-ui, -apple-system, sans-serif;
   --font-serif:
     "Source Serif 4", "Newsreader", "Instrument Serif", "Source Serif 4", serif;
   --font-monospace: "IBM Plex Mono", ui-monospace, monospace;
 
   /* Semantic Font Roles */
   --font-text: var(--font-sans);
-  --font-header: "Inter Variable";
+  --font-header: "Inter";
   --font-interface: var(--font-sans);
 
   /* OpenType Feature Sets */

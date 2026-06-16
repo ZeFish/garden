@@ -41,7 +41,7 @@ tokens:
   color-dark-blue: "#277d9e"
   color-dark-magenta: "#7a5ba8"
 
-  font-text: '"Inter Variable"'
+  font-text: '"Inter"'
   font-header: '"Cargo Diatype"'
   font-monospace: '"Berkeley Mono"'
 

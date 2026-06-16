@@ -19,7 +19,7 @@ tokens:
   color-dark-accent: "#b09e8c"
   font-text: '"Source Serif 4", serif'
   font-header: '"Source Serif 4", serif'
-  font-interface: '"Inter Variable", system-ui, sans-serif'
+  font-interface: '"Inter", system-ui, sans-serif'
   font-monospace: '"IBM Plex Mono", monospace'
   font-header-weight: "600"
   font-header-letter-spacing: -0.02em

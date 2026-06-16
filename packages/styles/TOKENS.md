@@ -337,7 +337,7 @@ box-shadow: var(--shadow-inset), var(--shadow-ambient);
 | Token              | Default            | Description |
 | ------------------ | ------------------ | ----------- |
 | `--font-text`      | `var(--font-sans)` | Body text   |
-| `--font-header`    | `"Inter Variable"` | Headings    |
+| `--font-header`    | `"Inter"` | Headings    |
 | `--font-interface` | `var(--font-sans)` | UI elements |
 
 ## Typography — Weights

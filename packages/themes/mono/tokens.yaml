@@ -27,7 +27,7 @@ tokens:
   color-bold: var(--text-normal)
   color-italic: var(--text-normal)
   font-text: '"Sohne Mono"'
-  font-header: '"Inter Variable"'
+  font-header: '"Inter"'
   font-interface: '"Sohne Mono"'
   font-density: "1.5"
   bold-weight: "700"

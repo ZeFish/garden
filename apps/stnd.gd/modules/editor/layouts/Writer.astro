@@ -399,7 +399,6 @@ const bubbleIcons = Object.fromEntries(
   let editorView: EditorView | null = null;
 
   function initEditor() {
-
     const user = (window as any).__INITIAL_USER__ || {
       tier: "anonymous",
     };
@@ -772,7 +771,7 @@ const bubbleIcons = Object.fromEntries(
       // Sync Combobox components by dispatching initial values
       // Combobox reads its `value` prop on mount, but if already mounted
       // we update via a custom event. The font family string from CSS may include
-      // fallbacks ("Inter Variable", system-ui, …) — extract the first family.
+      // fallbacks ("Inter", system-ui, …) — extract the first family.
       function primaryFont(cssFont: string): string {
         if (!cssFont) return "";
         const first = cssFont
