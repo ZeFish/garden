@@ -359,11 +359,13 @@ export class Note extends StandardModel<NoteData, Root> {
 
     const fields = ["updated_at = ?"];
     const values: any[] = [now];
+    let fmVisibility: string | undefined;
 
     if (updates.content) {
       const { Press } = await import("@stnd/press");
       const press = new Press(updates.content);
       const frontmatter = press.frontmatter as any;
+      fmVisibility = frontmatter?.visibility;
       fields.push(
         "content = ?",
         "excerpt = ?",
@@ -380,6 +382,23 @@ export class Note extends StandardModel<NoteData, Root> {
         ),
       );
 
+      // Honor an explicit frontmatter permalink/slug — move the note if it
+      // resolves elsewhere (e.g. `permalink: "/"` → "" → the author's root
+      // note @user). Skip when another note already holds the target slug.
+      const desiredSlug = Note.resolveFrontmatterSlug(frontmatter);
+      if (desiredSlug != null && desiredSlug !== note.raw.slug) {
+        const clash = await db
+          .prepare(
+            "SELECT nano_id FROM notes WHERE owner_id = ? AND slug = ? AND nano_id != ?",
+          )
+          .bind(note.raw.owner_id, desiredSlug, nanoId)
+          .first();
+        if (!clash) {
+          fields.push("slug = ?");
+          values.push(desiredSlug);
+        }
+      }
+
       if (bucket) await bucket.put(`${nanoId}.md`, updates.content);
 
       root.waitUntil(
@@ -394,9 +413,12 @@ export class Note extends StandardModel<NoteData, Root> {
       fields.push("title = ?");
       values.push(updates.title);
     }
-    if (updates.visibility) {
+    // Visibility: the note's frontmatter is the source of truth (file-over-app);
+    // fall back to an explicit action override.
+    const visibility = fmVisibility ?? updates.visibility;
+    if (visibility && ["public", "private", "unlisted"].includes(visibility)) {
       fields.push("visibility = ?");
-      values.push(updates.visibility);
+      values.push(visibility);
     }
 
     values.push(nanoId);

@@ -122,7 +122,7 @@ const feedUrl = user ? `/feed/@${user.username}` : null;
   rssFeedUrl={feedUrl}
   rssFeedTitle={user ? `${user.username}'s RSS Feed` : undefined}
 >
-    <main class="prose rhythm">
+    <main class:list={["prose", "rhythm", profileHtml && "home-mode"]}>
         {error ? (
               <h1>404</h1>
               <p>{error}</p>
@@ -130,7 +130,7 @@ const feedUrl = user ? `/feed/@${user.username}` : null;
         ) : user ? (
             <>
             {profileHtml ? (
-                <!-- Custom profile page from profile.standard note -->
+                <!-- Home page: the author's root note (@user) body -->
                 <Fragment set:html={profileHtml} />
             ) : (
                 <!-- Default profile view -->
@@ -249,6 +249,13 @@ const feedUrl = user ? `/feed/@${user.username}` : null;
 
         main {
             margin-top:-100px !important;
+        }
+
+        /* Home page mode (the author's root note as the account page): the
+           negative pull is for the avatar header — give the content real
+           breathing room at the top instead. */
+        main.home-mode {
+            margin-top: var(--space-4) !important;
         }
     .user-header {
         display: flex;
