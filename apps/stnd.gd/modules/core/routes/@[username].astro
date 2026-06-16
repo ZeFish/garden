@@ -28,6 +28,8 @@ let user: any = null;
 let notes: any[] = [];
 let error: string | null = null;
 let profileHtml: string | undefined = undefined;
+let profileTheme: string | undefined = undefined;
+let profileStyle: string | undefined = undefined;
 let isOwner = false;
 
 try {
@@ -89,17 +91,17 @@ try {
                 notes = await Author.getPublicNotes(root, user.id, 50);
             }
 
-            // Check for custom profile page (profile.standard.md note) using the normalized username
+            // Profile page = the author's ROOT note (@user, slug "" via
+            // `permalink: "/"`). Its body becomes the account page; its design
+            // (theme + tokens) dresses the page.
             if (normalizedUsername) {
                 const { Note } = await import('@modules/core/models/Note');
-                const profileNote = await Note.load(root, `${normalizedUsername}/profile.standard`);
-                // Note instances expose their row as `.raw`. Also, Note.render() returns an object
-                // with `{ html, css, meta, folios, injectedCSS }` — we only want the HTML string.
+                const profileNote = await Note.load(root, `@${normalizedUsername}`);
                 if (profileNote && profileNote.raw?.visibility === 'public') {
-                    // Render the profile note content as HTML
-                    const rendered = await profileNote.render();
-                    // Use the rendered HTML (string) for insertion
+                    const rendered = await profileNote.render({ root });
                     profileHtml = rendered?.html || undefined;
+                    profileTheme = rendered?.meta?.theme || undefined;
+                    profileStyle = profileNote.inlineStyle || undefined;
                 }
             }
         }
@@ -115,6 +117,8 @@ const feedUrl = user ? `/feed/@${user.username}` : null;
 
 <Base
   title={title}
+  theme={profileTheme}
+  inlineStyle={profileStyle}
   rssFeedUrl={feedUrl}
   rssFeedTitle={user ? `${user.username}'s RSS Feed` : undefined}
 >

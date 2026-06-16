@@ -20,6 +20,7 @@
 
 import Log from "@stnd/log";
 import { getCorsHeaders } from "@stnd/server/cors";
+import { parseFrontmatter } from "@stnd/press/helpers";
 import { rateLimit } from "../../../rate-limit";
 
 const log = Log({ scope: "api/publish" });
@@ -100,9 +101,9 @@ export async function PUT({ params, request, locals }: any) {
       return json({ error: "Missing or invalid 'content' field" }, 400);
     }
 
-    // 3. Slug from URL
-    const slug = params.slug;
-    if (!slug) {
+    // 3. URL slug (from the client's filename) — the fallback.
+    const urlSlug = params.slug;
+    if (!urlSlug) {
       return json({ error: "Missing slug parameter" }, 400);
     }
 
@@ -118,6 +119,14 @@ export async function PUT({ params, request, locals }: any) {
     });
 
     const { Note } = await import("@modules/core/models/Note");
+
+    // Effective slug: frontmatter (permalink > slug) wins over the URL slug,
+    // via the same resolver Note.create uses — so lookup and storage agree.
+    // `permalink: "/"` → "" → the author's root note (@user).
+    const slug = Note.resolveFrontmatterSlug(
+      parseFrontmatter(content).frontmatter,
+      urlSlug,
+    ) as string;
 
     // 5. Check if note already exists for this user + slug
     const existing = await Note.load(root, `@${user.username}/${slug}`, {
@@ -174,7 +183,9 @@ export async function PUT({ params, request, locals }: any) {
     return json(
       {
         success: true,
-        url: `/@${user.username}/${responseSlug}`,
+        url: responseSlug
+          ? `/@${user.username}/${responseSlug}`
+          : `/@${user.username}`,
         slug: responseSlug,
         nano_id: nanoId,
       },

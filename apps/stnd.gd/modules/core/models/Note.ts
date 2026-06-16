@@ -254,7 +254,10 @@ export class Note extends StandardModel<NoteData, Root> {
       extractTitleFromContent(data.content || "") ||
       "Untitled";
     const nanoId = generateShortId();
-    let slug = frontmatter.slug || data.slug || slugify(title) || nanoId;
+    // Frontmatter wins (permalink > slug) and may resolve to "" — the author's
+    // root note (@user). Otherwise: caller's slug → slugified title → nano id.
+    const fmSlug = Note.resolveFrontmatterSlug(frontmatter);
+    let slug = fmSlug != null ? fmSlug : data.slug || slugify(title) || nanoId;
 
     // Ensure Unique Slug
     const existing = await db
@@ -1389,6 +1392,22 @@ export class Note extends StandardModel<NoteData, Root> {
     } catch {
       return {};
     }
+  }
+
+  /**
+   * Resolve a note's slug from frontmatter — `permalink` wins over `slug`,
+   * both with surrounding slashes stripped (mirrors the vault loader's
+   * resolveSlug). `permalink: "/"` → "" — the author's root note (@user).
+   * Returns `fallback` when neither key is present. The single source of slug
+   * resolution so the publish route and Note.create never diverge.
+   */
+  static resolveFrontmatterSlug(
+    frontmatter: any,
+    fallback?: string,
+  ): string | undefined {
+    const v = frontmatter?.permalink ?? frontmatter?.slug;
+    if (v != null) return String(v).replace(/^\/+|\/+$/g, "");
+    return fallback;
   }
 
   get inlineStyle(): string {
