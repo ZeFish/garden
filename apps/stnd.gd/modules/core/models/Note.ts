@@ -670,6 +670,18 @@ export class Note extends StandardModel<NoteData, Root> {
 
     const frontmatterTyped = press.frontmatter as any;
 
+    // Cascade: garden-wide design defaults from the author's profile (root)
+    // note sit UNDER this note's own frontmatter — the note wins per-key. Skip
+    // for the profile note itself (slug ""). Cached on raw so inlineStyle (read
+    // later by the layout) merges the same defaults.
+    if (this.raw._designDefaults === undefined) {
+      const owner = this.raw.author?.username || this.raw.username;
+      this.raw._designDefaults =
+        this.raw.slug !== "" && owner && ctxRoot
+          ? await Note.loadProfileDefaults(ctxRoot, owner)
+          : {};
+    }
+
     // 2. META BINDING
     const stdnVars = extractCssVariables({
       signal: frontmatterTyped.signal,
@@ -677,7 +689,10 @@ export class Note extends StandardModel<NoteData, Root> {
       paper: frontmatterTyped.paper,
     });
 
-    const theme = frontmatterTyped.theme || "garden";
+    const theme =
+      frontmatterTyped.theme ||
+      (this.raw._designDefaults as any)?.theme ||
+      "garden";
     const imageUrl = generateOgImageUrl({
       title: press.title,
       theme,
@@ -1347,8 +1362,43 @@ export class Note extends StandardModel<NoteData, Root> {
     }
   }
 
+  /**
+   * Garden-wide design defaults for an author, read from their profile (root)
+   * note — the note at `@username` (slug ""). Returns {} when there is none.
+   * These cascade UNDER each note's own frontmatter (the note wins per-key).
+   */
+  static async loadProfileDefaults(
+    root: Root,
+    username: string,
+  ): Promise<Record<string, unknown>> {
+    const uname = String(username || "").replace(/^@/, "");
+    if (!uname) return {};
+    try {
+      const profile = await Note.load(root, `@${uname}`, {
+        incrementViews: false,
+        checkPermissions: false,
+        applyThemeDefaults: false,
+      });
+      const content = profile?.raw?.content;
+      if (!content) return {};
+      const { parseFrontmatter } = await import("@stnd/press/helpers");
+      const { extractDesignDefaults } = await import(
+        "@stnd/utils/profile-schema"
+      );
+      return extractDesignDefaults(parseFrontmatter(content).frontmatter);
+    } catch {
+      return {};
+    }
+  }
+
   get inlineStyle(): string {
-    const fm = this.raw.frontmatter || {};
+    // Author garden-wide design defaults (from the profile note) cascade UNDER
+    // this note's own frontmatter — the note wins per-key. `_designDefaults` is
+    // populated by render(); empty in card / pre-render contexts.
+    const fm = {
+      ...((this.raw._designDefaults as Record<string, unknown>) || {}),
+      ...(this.raw.frontmatter || {}),
+    };
     const seen = new Set<string>();
     const parts: string[] = [];
 

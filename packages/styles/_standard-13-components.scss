@@ -818,7 +818,7 @@ p:has(img) + .callout[data-callout="caption" i] {
   border: none;
   margin: 0 var(--space);
   position: relative;
-  top: calc(var(--space-d2) * -1);
+  top: calc(var(--space) * -1);
   box-shadow: none;
 
   .callout-title {
