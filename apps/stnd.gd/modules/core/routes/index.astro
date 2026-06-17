@@ -20,6 +20,7 @@ let profileHtml: string | undefined;
 let profileTheme: string | undefined;
 let profileStyle: string | undefined;
 let ownerNotes: any[] = [];
+let hideLayout = false;
 
 if (owner) {
   try {
@@ -27,6 +28,10 @@ if (owner) {
     const { default: Author } = await import("@modules/core/models/Author");
     // The home = the owner's root note (@user, slug "" via permalink: "/").
     const profileNote = await Note.load(root, `@${owner.username}`);
+    // Honor `garden-layout: false` on the root note → hide the header + footer
+    // (the "Standard :: Garden" branding + chrome) for a clean custom-domain home.
+    const gl = profileNote?.raw?.frontmatter?.["garden-layout"];
+    hideLayout = gl === false || gl === "false";
     if (profileNote && profileNote.raw?.visibility === "public") {
       const rendered = await profileNote.render({ root });
       profileHtml = rendered?.html || undefined;
@@ -53,6 +58,7 @@ const titleOverride = owner
       title={titleOverride}
       theme={profileTheme}
       inlineStyle={profileStyle}
+      hideLayout={hideLayout}
       rssFeedUrl={`/feed/@${owner.username}`}
       rssFeedTitle={`${owner.username}'s RSS Feed`}
     >

@@ -1,0 +1,99 @@
+---
+/**
+ * /connect-obsidian — one-click account linking for the Obsidian plugin.
+ *
+ * The plugin opens this page (with a `state` nonce) in the browser. If the user
+ * is logged in, we mint a fresh API key and hand it back to Obsidian via the
+ * `obsidian://standard-connect` deep link. If not, we show a sign-in prompt and
+ * poll the session, reloading once authenticated.
+ */
+export const prerender = false;
+import Base from "@modules/core/layouts/Base.astro";
+
+const { root } = Astro.locals;
+const state = Astro.url.searchParams.get("state") || "";
+const isAuth = !!root?.user?.raw?.isAuthenticated;
+
+let obsidianUrl: string | null = null;
+let username = "";
+
+// Only mint a key when this is a real connect attempt (a `state` is present),
+// so visiting the page directly never rotates the user's key by accident.
+if (isAuth && state && root?.db) {
+  try {
+    const { default: Author } = await import("@modules/core/models/Author");
+    const author = new Author(root, root.user.raw as any);
+    username = author.raw.username || "";
+    const key = await author.rotateApiKey();
+    const params = new URLSearchParams({ key, username, state });
+    obsidianUrl = `obsidian://standard-connect?${params.toString()}`;
+  } catch {
+    obsidianUrl = null;
+  }
+}
+---
+
+<Base title="Connecter Obsidian — Standard Garden">
+  <main
+    class="prose rhythm text-center"
+    style="max-width: 32rem; margin: 0 auto; padding-top: 12vh;"
+  >
+    {
+      obsidianUrl ? (
+        <>
+          <h1>Presque fini 🌱</h1>
+          <p>
+            Connecté en tant que <strong>@{username}</strong>. On renvoie ta clé à
+            Obsidian…
+          </p>
+          <p class="mt-4">
+            <a class="btn" href={obsidianUrl}>Retour à Obsidian</a>
+          </p>
+          <p class="muted mt-4" style="font-size: var(--size-sm);">
+            Connecter régénère ta clé API — toute clé précédente est invalidée.
+          </p>
+          <script is:inline define:vars={{ obsidianUrl }}>
+            // Auto-hand off into Obsidian.
+            setTimeout(() => {
+              window.location.href = obsidianUrl;
+            }, 700);
+          </script>
+        </>
+      ) : (
+        <>
+          <h1>Connecter Obsidian</h1>
+          <p>
+            Connecte-toi à Standard Garden pour lier ton plugin Obsidian — aucune
+            clé à copier.
+          </p>
+          <p class="mt-4">
+            <button class="btn" data-launcher-view="::login">
+              Se connecter
+            </button>
+          </p>
+          <p class="muted mt-4" style="font-size: var(--size-sm);">
+            Après connexion, cette page repart automatiquement vers Obsidian.
+          </p>
+          <script is:inline>
+            // Poll the session; reload once signed in so the server can mint the
+            // key and hand it back to Obsidian.
+            const tick = async () => {
+              try {
+                const r = await fetch("/api/auth/get-session", {
+                  credentials: "include",
+                });
+                if (r.ok) {
+                  const s = await r.json();
+                  if (s && (s.user || s.session)) {
+                    location.reload();
+                  }
+                }
+              } catch (e) {}
+            };
+            setInterval(tick, 1500);
+          </script>
+        </>
+      )
+    }
+  </main>
+</Base>

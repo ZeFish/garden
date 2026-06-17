@@ -1148,9 +1148,12 @@ export class Note extends StandardModel<NoteData, Root> {
     let display = token;
 
     if (token && token.includes("|")) {
+      // Wiki syntax is [[target|display]] — target BEFORE the pipe, display
+      // AFTER. This was reversed, so piped links resolved the wrong slug (the
+      // display text) and rendered as broken even when the target note existed.
       const pipeIndex = token.indexOf("|");
-      display = token.slice(0, pipeIndex).trim();
-      target = token.slice(pipeIndex + 1).trim();
+      target = token.slice(0, pipeIndex).trim();
+      display = token.slice(pipeIndex + 1).trim();
     }
 
     let username;
