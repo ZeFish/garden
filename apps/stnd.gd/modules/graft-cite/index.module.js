@@ -35,86 +35,12 @@ export default {
   description:
     "Create a new note with a wikilink citation to the current note.",
 
-  launcher: {
-    label: "Cite Current Note",
-    icon: "ph:quotes",
-    trigger: (q) =>
-      q === "::cite" ||
-      q === "::citation" ||
-      q === "::quote" ||
-      q === "::quote-note",
-    action: async () => {
-      const { getCurrentSlug } = await import("@modules/core/client/urls");
-      const slug = getCurrentSlug();
-      if (!slug) {
-        log.info("No note to cite - not viewing a note");
-        window.toast("No note to cite", "error");
-        return;
-      }
-
-      try {
-        const { actions } = await import("astro:actions");
-        const { navigate } = await import("astro:transitions/client");
-
-        // First, get the current note to retrieve its title
-        const result = await actions.getNote({ slug });
-        const note = result.data;
-
-        if (!note) {
-          window.toast("Note not found or access denied", "error");
-          return;
-        }
-
-        // Build the wikilink
-        // For user notes: [[@username/slug]] or [[Title]]
-        // For anonymous notes: [[a/nano_id]]
-        let wikilink;
-        let citedTitle = note.title || "Untitled";
-
-        if (note.username && note.slug) {
-          // User-scoped note - use @username/slug format for precision
-          wikilink = `[[@${note.username}/${note.slug}]]`;
-        } else if (note.nano_id) {
-          // Anonymous or fallback - use nano_id
-          wikilink = `[[a/${note.nano_id}]]`;
-        } else {
-          // Fallback to title-based link
-          wikilink = `[[${citedTitle}]]`;
-        }
-
-        // Create the new note with citation
-        const citationContent = `Citing: ${wikilink}
-
----
-
-`;
-
-        window.toast("Creating citation note...", "info");
-
-        const createResult = await actions.createNote({
-          title: `Citation: ${citedTitle}`,
-          content: citationContent,
-          visibility: note.visibility || "public",
-        });
-
-        if (!createResult.data?.url) {
-          window.toast("Failed to create citation note", "error");
-          return;
-        }
-
-        // Navigate to the new note in the editor
-        const editorPath = `/writer${createResult.data.url}`;
-        window.toast("Opening citation in editor...", "success");
-
-        await navigate(editorPath);
-      } catch (err) {
-        log.error("Citation failed:", err);
-        window.toast(
-          "Failed to create citation: " + (err.message || "Unknown error"),
-          "error",
-        );
-      }
-    },
+  // RUNTIME: Launcher command. The engine reads hooks (→ virtual:stnd/components),
+  // not a top-level `launcher:` key; the command lives in an action-file bundle.
+  hooks: {
+    "launcher:action": [
+      { action: "./actions/cite.js", meta: { label: "Cite" } },
+    ],
   },
 
   graft: {

@@ -30,13 +30,11 @@ export default {
   // Client-side tracking script
   scripts: ["./tracker.js"],
 
-  // RUNTIME: Launcher integration (optional - for command palette)
-  launcher: {
-    label: "Resume Last Page",
-    icon: "ph:arrow-u-up-left",
-    trigger: (q) => q === "::resume" || /resume|continue|back/i.test(q),
-    action: () => {
-      window.location.href = "/resume";
-    },
+  // RUNTIME: Launcher command. The engine reads hooks (→ virtual:stnd/components),
+  // not a top-level `launcher:` key; the command lives in an action-file bundle.
+  hooks: {
+    "launcher:action": [
+      { action: "./actions/resume.js", meta: { label: "Continuity" } },
+    ],
   },
 };

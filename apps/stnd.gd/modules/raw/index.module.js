@@ -26,16 +26,11 @@ export default {
   // ROUTES: Inject dedicated endpoint for raw HTML
   routes: [{ path: "/[...slug]/raw", entrypoint: "./routes/raw.astro" }],
 
-  // RUNTIME: Launcher integration
-  launcher: {
-    label: "View Raw Source",
-    icon: "ph:code",
-    trigger: (q) => q === "::raw" || q === "::source",
-    action: () => {
-      const currentPath = window.location.pathname.replace(/\/$/, "");
-      if (!currentPath.endsWith("/raw")) {
-        window.location.href = currentPath + "/raw";
-      }
-    },
+  // RUNTIME: Launcher integration. The engine only reads `hooks` (→
+  // virtual:stnd/components) — a top-level `launcher:` key is never collected.
+  // Commands live in an action file (default-exported bundle); `action` must be
+  // a file path the loader imports, not an inline function.
+  hooks: {
+    "launcher:action": [{ action: "./actions/raw.js", meta: { label: "Raw" } }],
   },
 };
