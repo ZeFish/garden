@@ -59,7 +59,7 @@ what I ask of the agents — transparency by design.
 7. Every fatal error gets a doc page on stnd.build, linked from its log message.
 8. Verify with `pnpm build` in the touched app. **Never** put secrets in `wrangler.toml` (tracked) — `.dev.vars` local, `wrangler secret put` prod.
 
-For any **Standard** project task, the "you are here" lives in `vault/Atelier/Standard/IA — Onboarding.md` (the project map, FR) and `apps/stnd.gd/STATE.md` (the app's current state).
+For any **Standard** project task, read the "you are here" first: `vault/Atelier/Standard/IA — Onboarding.md` (the project map, FR), `apps/stnd.gd/STATE.md` (the app's current state), and `vault/Atelier/Standard/st-tasks.md` (the live task hub — what's left + the running bug list).
 
 ---
 

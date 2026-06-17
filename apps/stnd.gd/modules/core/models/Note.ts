@@ -99,7 +99,7 @@ export interface NoteData {
 // =============================================================================
 
 export class Note extends StandardModel<NoteData, Root> {
-  static readonly DEFAULT_VISIBILITY = "public";
+  static readonly DEFAULT_VISIBILITY = "private";
   static readonly ANONYMOUS_LIFETIME_MS = 7 * 24 * 60 * 60 * 1000;
   static readonly WIKI_LINK_REGEX = /\[\[(.*?)\]\]/g;
   static readonly MARKDOWN_LINK_REGEX = /\[([^\]]+)\]\(([^)]+)\)/g;
@@ -298,8 +298,11 @@ export class Note extends StandardModel<NoteData, Root> {
     if (bucket) await bucket.put(contentKey, data.content);
 
     // data.visibility takes precedence over frontmatter — explicit callers win.
+    // Default is PRIVATE (safe): the author opts in to public/unlisted. Anonymous
+    // pastes can't be "private" (no account to own them) → unlisted: a shareable
+    // link that isn't listed in the public mycelium.
     const requestedVisibility =
-      data.visibility || frontmatter.visibility || "public";
+      data.visibility || frontmatter.visibility || "private";
     const visibility =
       isAnonUser && requestedVisibility === "private"
         ? "unlisted"

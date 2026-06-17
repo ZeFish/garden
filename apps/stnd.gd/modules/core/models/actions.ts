@@ -33,7 +33,7 @@ export const actions = {
     input: z.object({
       title: z.string().optional(),
       content: z.string(),
-      visibility: z.enum(["public", "private"]).default("public"),
+      visibility: z.enum(["public", "private"]).default("private"),
       lang: z.string().default("en"),
     }),
     handler: async (input, context) => {

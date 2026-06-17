@@ -250,7 +250,11 @@ const renderedItems = safeItems.map((item) => {
       header.classList.add("is-scrolled");
     }
 
-    // ── Auto-hide after inactivity ──
+    // ── Auto-hide after scroll inactivity ──
+    // The header is revealed by scroll only (see onScroll). Mouse movement must
+    // NOT pop it out — moving the cursor used to clear `is-hidden`, which made the
+    // header slide out on every twitch. We tie the idle-hide to scroll activity
+    // and leave the header alone while it's at the top of the page.
     let hideTimeout: number | undefined;
 
     function resetHideTimeout() {
@@ -258,18 +262,14 @@ const renderedItems = safeItems.map((item) => {
         clearTimeout(hideTimeout);
       }
       hideTimeout = window.setTimeout(() => {
-        header.classList.add("is-hidden");
+        if (!header.classList.contains("is-at-top")) {
+          header.classList.add("is-hidden");
+        }
       }, 5000); // 5 seconds
     }
 
-    // Reset timeout on mousemove or scroll
-    window.addEventListener("mousemove", resetHideTimeout);
-    window.addEventListener("scroll", resetHideTimeout);
-
-    // Ensure the header reappears on mouse movement
-    window.addEventListener("mousemove", () => {
-      header.classList.remove("is-hidden");
-    });
+    // Reset the idle-hide timer on scroll only (never on mousemove).
+    window.addEventListener("scroll", resetHideTimeout, { passive: true });
 
     // ── Cleanup for View Transitions ──
     document.addEventListener(
@@ -277,10 +277,7 @@ const renderedItems = safeItems.map((item) => {
       () => {
         window.removeEventListener("scroll", onScroll);
         window.removeEventListener("resize", onResize);
-        window.removeEventListener("mousemove", resetHideTimeout);
-        window.removeEventListener("mousemove", () => {
-          header.classList.remove("is-hidden");
-        });
+        window.removeEventListener("scroll", resetHideTimeout);
         close();
       },
       { once: true },

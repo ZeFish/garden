@@ -156,11 +156,13 @@ export async function PUT({ params, request, locals }: any) {
       log.info(`Note updated via API: ${slug} by ${user.username}`);
     } else {
       // CREATE — Note.create now accepts slug so the URL parameter is used exactly
+      // Let the note's own frontmatter drive visibility (Note.create resolves
+      // frontmatter.visibility, defaulting to private). Hardcoding "public" here
+      // ignored the author's `visibility:` frontmatter on first publish.
       const note = await Note.create(root, {
         title: title || slug,
         content,
         slug,
-        visibility: "public",
       });
 
       nanoId = note.raw.nano_id;

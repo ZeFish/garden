@@ -38,7 +38,7 @@ const citeCurrentNote = async () => {
   const createResult = await actions.createNote({
     title: `Citation: ${citedTitle}`,
     content: citationContent,
-    visibility: note.visibility || "public",
+    visibility: note.visibility || "private",
   });
   if (!createResult.data?.url) {
     window.toast("Failed to create citation note", "error");

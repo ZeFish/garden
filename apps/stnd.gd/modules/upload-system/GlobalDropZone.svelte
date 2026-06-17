@@ -212,7 +212,7 @@
     const { data, error } = await actions.createNote({
       title,
       content,
-      visibility: "public",
+      visibility: "private",
     });
 
     if (error) throw new Error(error.message || "Failed to create note");
@@ -231,7 +231,7 @@
       const { data, error } = await actions.createNote({
         title,
         content,
-        visibility: "public",
+        visibility: "private",
       });
 
       if (error) throw new Error(error.message || "Failed to create note");
