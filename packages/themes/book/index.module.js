@@ -8,6 +8,7 @@ export default {
     "@stnd/fonts/source-serif-4",
     "@stnd/fonts/sohne",
     "@stnd/fonts/graveur",
+    "@stnd/fonts/monolisa"
   ],
   styles: ["./book.scss"],
 };

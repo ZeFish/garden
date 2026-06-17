@@ -5,5 +5,9 @@ export default {
   meta: { type: "theme", themeId: "system", label: "System" },
   styles: ["./system.scss"],
 
-  dependencies: ["@stnd/fonts/ibm-plex", "@stnd/fonts/instrument-sans"],
+  dependencies: [
+    "@stnd/fonts/ibm-plex",
+    "@stnd/fonts/instrument-sans",
+    "@stnd/fonts/kalice"
+  ],
 };

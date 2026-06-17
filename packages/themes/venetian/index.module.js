@@ -5,5 +5,5 @@ export default {
   meta: { type: "theme", themeId: "venetian", label: "Venetian" },
   styles: ["./venetian.scss"],
 
-  dependencies: ["@stnd/fonts/eb-garamond"]
+  dependencies: ["@stnd/fonts/adobe-jenson-pro"]
 };

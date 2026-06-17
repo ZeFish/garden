@@ -5,5 +5,8 @@ export default {
   meta: { type: "theme", themeId: "newspaper", label: "Newspaper" },
   styles: ["./newspaper.scss"],
 
-  dependencies: ["@stnd/fonts/monolisa"]
+  dependencies: [
+    "@stnd/fonts/monolisa",
+    "@stnd/fonts/inter"
+  ],
 };

@@ -4,8 +4,8 @@ export default {
     description: "A theme providing maximum contrast for low vision accessibility, avoiding grayscales.",
     meta: { type: "theme", themeId: "contrast", label: "Contraste Élevé" },
     dependencies: [
-        "@stnd/fonts/atkinson-hyperlegible-next",
-        "@stnd/fonts/oktah",
-    ],
+    "@stnd/fonts/sohne",
+    "@stnd/fonts/inter"
+  ],
     styles: ["./contrast.scss"],
 };

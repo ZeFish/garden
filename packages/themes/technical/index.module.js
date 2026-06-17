@@ -4,5 +4,9 @@ export default {
   description: "Registers the Technical theme.",
   meta: { type: "theme", themeId: "technical", label: "Technical" },
   styles: ["./technical.scss"],
-  dependencies: ["@stnd/fonts/berkeley-mono"],
+  dependencies: [
+    "@stnd/fonts/berkeley-mono",
+    "@stnd/fonts/ibm-plex",
+    "@stnd/fonts/source-serif-4"
+  ],
 };

@@ -5,8 +5,7 @@ export default {
   meta: { type: "theme", themeId: "occult", label: "Occult" },
   styles: ["./occult.scss"],
   dependencies: [
-    "@stnd/fonts/jimmy",
-    "@stnd/fonts/brixton",
-    "@stnd/fonts/monaspace-xenon",
+    "@stnd/fonts/fern",
+    "@stnd/fonts/monaspace-xenon"
   ],
 };

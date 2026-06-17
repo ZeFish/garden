@@ -4,5 +4,9 @@ export default {
   description: "Registers the Chalky theme.",
   meta: { type: "theme", themeId: "chalky", label: "Chalky" },
   styles: ["./chalky.scss"],
-  dependencies: ["@stnd/fonts/jimmy", "@stnd/fonts/brixton"],
+  dependencies: [
+    "@stnd/fonts/jimmy",
+    "@stnd/fonts/fern",
+    "@stnd/fonts/monaspace-xenon"
+  ],
 };

@@ -5,5 +5,8 @@ export default {
   meta: { type: "theme", themeId: "mono", label: "Mono" },
   styles: ["./mono.scss"],
 
-  dependencies: ["@stnd/fonts/inter"]
+  dependencies: [
+    "@stnd/fonts/sohne",
+    "@stnd/fonts/inter"
+  ],
 };

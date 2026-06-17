@@ -4,5 +4,9 @@ export default {
   description: "Registers the International theme.",
   meta: { type: "theme", themeId: "international", label: "International" },
   styles: ["./international.scss"],
-  dependencies: ["@stnd/fonts/cargo-diatype"],
+  dependencies: [
+    "@stnd/fonts/cargo-diatype",
+    "@stnd/fonts/sohne",
+    "@stnd/fonts/inter"
+  ],
 };

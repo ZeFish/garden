@@ -4,5 +4,8 @@ export default {
   description: "Registers the Botanist theme.",
   meta: { type: "theme", themeId: "botanist", label: "Botanist" },
   styles: ["./botanist.scss"],
-  dependencies: ["@stnd/fonts/jimmy", "@stnd/fonts/brixton"],
+  dependencies: [
+    "@stnd/fonts/inter",
+    "@stnd/fonts/monolisa"
+  ],
 };
