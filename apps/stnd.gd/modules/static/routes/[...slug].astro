@@ -69,6 +69,6 @@ if (!note) {
   theme={frontmatter.theme || "garden"}
 >
   <main class="prose rhythm container mt-6">
-    <div set:html={html} />
+    <Fragment set:html={html} />
   </main>
 </Base>
