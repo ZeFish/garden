@@ -7,8 +7,7 @@ meta:
   label: Occult
   selector: '[data-theme="occult"]'
   fonts:
-    - "@stnd/fonts/jimmy"
-    - "@stnd/fonts/brixton"
+    - "@stnd/fonts/fern"
     - "@stnd/fonts/monaspace-xenon"
 tokens:
   color-light-background: "#f8f5f1"
