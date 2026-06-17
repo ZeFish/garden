@@ -494,6 +494,7 @@ export async function loadModules({
           const isLifecycleOrAction =
             hookName.startsWith("astro:") ||
             (!hookName.startsWith("launcher:") &&
+              !hookName.endsWith(":action") &&
               entryPath.match(/\.(js|ts|mjs|cjs)$/i));
 
           if (isLifecycleOrAction) {

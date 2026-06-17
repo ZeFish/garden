@@ -170,7 +170,7 @@ const headExtraHtml = Array.isArray(headExtensions)
 <!-- CSP is handled natively by Astro 6 via security.csp config -->
 
 {
-  visibility === "private" ? (
+  visibility === "private" || visibility === "unlisted" ? (
     <meta name="robots" content="noindex, nofollow" />
   ) : (
     <meta

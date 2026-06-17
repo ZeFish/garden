@@ -65,7 +65,12 @@ if (
   note?.raw.username &&
   note?.raw.slug
 ) {
-  const canonical = `/@${note.raw.username}/${note.raw.slug}`;
+  let canonical: string;
+  if (root.garden?.isPersonal && note.raw.owner_id === root.garden.owner?.raw.id) {
+    canonical = `/${note.raw.slug}`;
+  } else {
+    canonical = `/@${note.raw.username}/${note.raw.slug}`;
+  }
   log.info(`Redirecting to canonical: ${canonical}`);
   return Astro.redirect(canonical);
 }
@@ -117,12 +122,12 @@ const effectiveTheme =
 const inlineStyle = note?.inlineStyle || "";
 
 // Extract frontmatter for layout control
-const frontmatterVars = note?.raw?.frontmatter || {};
+const frontmatterVars = note?.cascadedFrontmatter || {};
 
 // Check if layout (header/footer) should be hidden via frontmatter
-// Paying gardeners can set garden-layout: false to hide Canopy and Trail
-const gardenLayout = frontmatterVars['garden-layout'];
-const hideLayout = !!(gardenLayout === false || gardenLayout === 'false');
+// Paying gardeners can set garden_brand: false to hide Canopy and Trail
+const gardenBrand = frontmatterVars['garden_brand'];
+const hideLayout = !!(gardenBrand === false || gardenBrand === 'false');
 
 // ============================================================================
 // END NOTE-SPECIFIC CSS STYLING

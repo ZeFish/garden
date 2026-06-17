@@ -202,6 +202,15 @@ CREATE TABLE IF NOT EXISTS referrers (
     UNIQUE(nano_id, url)
 );
 
+
+-- Rate limiting — fixed-window counters per (caller, route).
+-- Used by modules/api/rate-limit.ts.
+CREATE TABLE IF NOT EXISTS rate_limits (
+    key TEXT PRIMARY KEY,           -- e.g. "ai:USERID" or "publish:USERID"
+    window_start INTEGER NOT NULL,  -- unix epoch seconds, floored to window
+    count INTEGER NOT NULL DEFAULT 0
+);
+
 -- ============================================================================
 -- FULL-TEXT SEARCH (FTS5)
 -- ============================================================================
@@ -242,6 +251,11 @@ CREATE INDEX IF NOT EXISTS idx_users_custom_domain_verified ON "user"(custom_dom
 -- Session indexes
 CREATE INDEX IF NOT EXISTS idx_sessions_user_id ON "session"("userId");
 CREATE INDEX IF NOT EXISTS idx_sessions_expires ON "session"("expiresAt");
+
+-- Passkey indexes
+CREATE UNIQUE INDEX IF NOT EXISTS "passkey_credentialID_idx" ON "passkey" ("credentialID");
+CREATE INDEX IF NOT EXISTS "passkey_userId_idx" ON "passkey" ("userId");
+
 
 -- Note indexes
 CREATE INDEX IF NOT EXISTS idx_notes_owner_id ON notes(owner_id);

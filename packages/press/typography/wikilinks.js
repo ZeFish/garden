@@ -16,6 +16,7 @@ export function markdownPlugin(md) {
     const blockTokens = state.tokens;
     // The environment passed to parser.render is available here
     const validLinks = state.env.validLinks || new Map();
+    const privateLinks = state.env.privateLinks || new Set();
 
     for (let i = 0; i < blockTokens.length; i++) {
       const blockToken = blockTokens[i];
@@ -74,6 +75,11 @@ export function markdownPlugin(md) {
 
             const linkClose = new state.Token("link_close", "a", -1);
             newTokens.push(linkClose);
+          } else if (privateLinks.has(targetSlug)) {
+            // Private target: render as plain text only (no link, no broken link decoration)
+            const linkText = new state.Token("text", "", 0);
+            linkText.content = m.display;
+            newTokens.push(linkText);
           } else {
             // Broken Link or Unresolved
             const spanOpen = new state.Token("html_inline", "", 0);

@@ -100,14 +100,20 @@ export async function POST({ request, locals }: any) {
 
     // 3. Upload to R2
     const ext = file.name.split(".").pop()?.toLowerCase() || "bin";
-    const hash = crypto.randomUUID();
-    const r2Key = `${user.id}/obsidian/${slug}/${hash}.${ext}`;
+    const arrayBuffer = await file.arrayBuffer();
+    const hashBuffer = await crypto.subtle.digest("SHA-256", arrayBuffer);
+    const hashArray = Array.from(new Uint8Array(hashBuffer));
+    const contentHash = hashArray.map((b) => b.toString(16).padStart(2, "0")).join("");
 
-    await root.bucket.put(r2Key, file.stream(), {
-      httpMetadata: { contentType: file.type },
-    });
-
+    const r2Key = `${user.id}/obsidian/${slug}/${contentHash}.${ext}`;
     const cdnUrl = `/cdn/${r2Key}`;
+
+    const existing = await root.bucket.head(r2Key);
+    if (!existing) {
+      await root.bucket.put(r2Key, arrayBuffer, {
+        httpMetadata: { contentType: file.type },
+      });
+    }
 
     // 4. Try to record this attachment in the attachments table when possible.
     // We can't know the note's nano_id yet (the note may not exist), so we
@@ -123,12 +129,12 @@ export async function POST({ request, locals }: any) {
       if (noteRow && noteRow.nano_id) {
         await root.db
           .prepare(
-            "INSERT INTO attachments (id, nano_id, filename, content_type, size, url, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+            "INSERT OR IGNORE INTO attachments (id, nano_id, filename, content_type, size, url, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
           )
           .bind(
             r2Key,
             noteRow.nano_id,
-            `${hash}.${ext}`,
+            `${contentHash}.${ext}`,
             file.type,
             file.size,
             cdnUrl,
@@ -141,11 +147,59 @@ export async function POST({ request, locals }: any) {
       log.warn("Failed to record attachment metadata:", err);
     }
 
-    log.info(`Attachment uploaded: ${cdnUrl} by ${user.username}`);
+    log.info(`Attachment uploaded/reused: ${cdnUrl} by ${user.username}`);
 
-    return json({ url: cdnUrl, filename: `${hash}.${ext}` }, 200);
+    return json({ url: cdnUrl, filename: `${contentHash}.${ext}` }, 200);
   } catch (error: any) {
     log.error("Attachment upload error:", error);
+    return json({ error: error.message || "Internal server error" }, 500);
+  }
+}
+
+export async function GET({ request, locals }: any) {
+  try {
+    const { root } = locals;
+    if (!root?.db || !root?.bucket) {
+      return json({ error: "Service unavailable" }, 503);
+    }
+
+    // 1. Authenticate
+    const apiKey = request.headers.get("x-api-key");
+    if (!apiKey) {
+      return json({ error: "Missing x-api-key header" }, 401);
+    }
+
+    const keyHash = await hashApiKey(apiKey);
+    const user = await root.db
+      .prepare('SELECT id, username FROM "user" WHERE api_key_hash = ?')
+      .bind(keyHash)
+      .first();
+
+    if (!user) {
+      return json({ error: "Invalid API key" }, 401);
+    }
+
+    // 2. Parse query parameters
+    const url = new URL(request.url);
+    const hash = url.searchParams.get("hash");
+    const ext = url.searchParams.get("ext") || "bin";
+    const slug = url.searchParams.get("slug") || "attachments";
+
+    if (!hash) {
+      return json({ error: "Missing 'hash' query parameter" }, 400);
+    }
+
+    const r2Key = `${user.id}/obsidian/${slug}/${hash}.${ext}`;
+    const existing = await root.bucket.head(r2Key);
+    const cdnUrl = `/cdn/${r2Key}`;
+
+    if (existing) {
+      return json({ exists: true, url: cdnUrl, filename: `${hash}.${ext}` }, 200);
+    }
+
+    return json({ exists: false }, 200);
+  } catch (error: any) {
+    log.error("Attachment check error:", error);
     return json({ error: error.message || "Internal server error" }, 500);
   }
 }
@@ -166,7 +220,7 @@ function json(data: any, status = 200) {
 
 function corsHeaders(): Record<string, string> {
   return getCorsHeaders(undefined, {
-    methods: ["POST", "OPTIONS"],
+    methods: ["POST", "GET", "OPTIONS"],
     headers: ["x-api-key", "Content-Type"],
   });
 }

@@ -164,11 +164,24 @@ export default class Garden {
     } = {},
   ): Promise<{ notes: Note[]; total: number; hasMore: boolean }> {
     const { limit = 20, offset = 0 } = options;
+    const ownerId = this._author?.raw?.id ?? null;
 
     // Base WHERE clause: public, not expired
+    // and exclude opted-out paid users unless it's their own garden
     const whereClause = `
       WHERE visibility = 'public'
         AND (expires_at IS NULL OR expires_at > datetime('now'))
+        AND (
+          (owner_id = ? AND ? IS NOT NULL)
+          OR NOT (
+            EXISTS (
+              SELECT 1 FROM "user" u
+              WHERE u.id = owner_id
+                AND u.tier = 'paid'
+                AND json_extract(u.settings, '$.profileDefaults.mycelium') = false
+            )
+          )
+        )
     `;
 
     const orderClause = "ORDER BY updated_at DESC";
@@ -176,6 +189,7 @@ export default class Garden {
     // Count total for pagination
     const totalRow = await this.root.db
       .prepare(`SELECT COUNT(*) as count FROM notes ${whereClause}`)
+      .bind(ownerId, ownerId)
       .first();
     const total = totalRow?.count ?? 0;
 
@@ -184,13 +198,13 @@ export default class Garden {
         `
         SELECT n.*, u.username
         FROM notes n
-        LEFT JOIN \"user\" u ON n.owner_id = u.id
+        LEFT JOIN "user" u ON n.owner_id = u.id
         ${whereClause}
         ${orderClause}
         LIMIT ? OFFSET ?
       `,
       )
-      .bind(limit, offset)
+      .bind(ownerId, ownerId, limit, offset)
       .all();
 
     const { Note: NoteModel } = await import("./Note");

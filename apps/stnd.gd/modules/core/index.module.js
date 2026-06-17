@@ -65,8 +65,27 @@ export default {
         },
       },
     },
+
+    nav: {
+      footer: [
+        {
+          title: "Claim Your Garden",
+          url: "/",
+          view: "::login",
+          authGated: true,
+        },
+        { title: "Manual", url: "/manual/" },
+        { title: "The Standard", url: "/standard/" },
+        { title: "Pricing", url: "/pricing/" },
+        { title: "Write", url: "/writer/" },
+        { title: "Mycelium", url: "/mycelium/" },
+        { title: "Random", url: "/random/" },
+        { title: "Daily", url: "/daily/" },
+      ],
+    },
     title: "Standard :: Garden",
     description: "Prose for thoughts.",
+    url: "https://standard.garden/",
     account: {
       baseURL: {
         dev: "http://localhost:8089",

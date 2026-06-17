@@ -38,6 +38,7 @@ interface Props {
   class?: string;
   inlineStyle?: string;
   headExtras?: string;
+  visibility?: "public" | "private" | "unlisted";
 
   // Component Configs
   header?: {
@@ -68,6 +69,7 @@ const {
   class: className,
   inlineStyle,
   headExtras,
+  visibility,
   header = {},
 } = Astro.props as Props;
 ---
@@ -89,6 +91,7 @@ const {
       created={created}
       modified={modified}
       tags={tags}
+      visibility={visibility}
       headExtensions={headExtras}
     />
     <slot name="head" />

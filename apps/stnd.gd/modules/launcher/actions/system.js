@@ -35,6 +35,39 @@ const systemActions = [
       }
     },
   },
+  {
+    trigger: "::reset",
+    meta: {
+      title: "Reset Preferences",
+      desc: "Reset theme and color mode to system defaults",
+      icon: "ph:arrow-counter-clockwise",
+    },
+    action: async () => {
+      // Clear preferences cookie
+      document.cookie = "std_prefs=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT;";
+      
+      try {
+        const { actions } = await import("astro:actions");
+        await actions.updatePreferences({
+          theme: "",
+          colorMode: "auto",
+          uiLanguage: "en"
+        });
+      } catch (err) {
+        // Logged out or failed, cookie clearing is enough for visitor reset
+      }
+
+      log.info("Visitor preferences cleared");
+      if (window.toast) {
+        window.toast("Preferences reset successfully", "success");
+      }
+      
+      // Reload page to apply defaults
+      setTimeout(() => {
+        window.location.reload();
+      }, 500);
+    },
+  },
 ];
 
 export default systemActions;

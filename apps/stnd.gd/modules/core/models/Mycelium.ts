@@ -85,19 +85,24 @@ export class Mycelium {
       // @ts-ignore
       const targetOwnerId = targetRow.owner_id;
 
+      const ownerId = garden.owner?.raw?.id ?? null;
       const backlinksResult = await garden.root.db
         .prepare(
           `SELECT DISTINCT n.*, u.username
            FROM edges e
            JOIN notes n ON e.source_id = n.nano_id
-           LEFT JOIN \"user\" u ON n.owner_id = u.id
+           LEFT JOIN "user" u ON n.owner_id = u.id
            WHERE e.target_slug = ?
            AND (e.target_owner_id IS NULL OR e.target_owner_id = ?)
            AND n.visibility = 'public'
            AND (n.expires_at IS NULL OR n.expires_at > datetime('now'))
+           AND (
+             (n.owner_id = ? AND ? IS NOT NULL)
+             OR NOT (u.tier = 'paid' AND json_extract(u.settings, '$.profileDefaults.mycelium') = false)
+           )
            ORDER BY n.created_at DESC`,
         )
-        .bind(targetSlug, targetOwnerId)
+        .bind(targetSlug, targetOwnerId, ownerId, ownerId)
         .all();
 
       const { Note: NoteModel } = await import("./Note");
@@ -160,16 +165,21 @@ export class Mycelium {
       }
 
       const placeholders = relatedIds.map(() => "?").join(",");
+      const ownerId = garden.owner?.raw?.id ?? null;
       const result = await garden.root.db
         .prepare(
           `SELECT n.*, u.username
            FROM notes n
-           LEFT JOIN \"user\" u ON n.owner_id = u.id
+           LEFT JOIN "user" u ON n.owner_id = u.id
            WHERE n.nano_id IN (${placeholders})
            AND n.visibility = 'public'
-           AND (n.expires_at IS NULL OR n.expires_at > datetime('now'))`,
+           AND (n.expires_at IS NULL OR n.expires_at > datetime('now'))
+           AND (
+             (n.owner_id = ? AND ? IS NOT NULL)
+             OR NOT (u.tier = 'paid' AND json_extract(u.settings, '$.profileDefaults.mycelium') = false)
+           )`,
         )
-        .bind(...relatedIds)
+        .bind(...relatedIds, ownerId, ownerId)
         .all();
 
       const { Note: NoteModel } = await import("./Note");

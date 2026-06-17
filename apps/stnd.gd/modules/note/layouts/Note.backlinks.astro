@@ -76,11 +76,17 @@ try {
 }
 
 // Construct URLs for backlink notes (backlinks is now always raw data)
-const backlinksWithUrls = backlinks.map((item) => ({
-  ...item,
-  url: `${Astro.url.origin}/@${item.username || `user-${item.owner_id}`}/${item.slug}`,
-  timeAgo: timeAgo(item.created_at),
-}));
+const root = (Astro.locals as any)?.root;
+const garden = root?.garden;
+const backlinksWithUrls = backlinks.map((item) => {
+  const isPersonal = garden?.isPersonal && item.owner_id === garden.owner?.raw.id;
+  const path = isPersonal ? `/${item.slug}` : `/@${item.username || `user-${item.owner_id}`}/${item.slug}`;
+  return {
+    ...item,
+    url: `${Astro.url.origin}${path}`,
+    timeAgo: timeAgo(item.created_at),
+  };
+});
 ---
 
 {

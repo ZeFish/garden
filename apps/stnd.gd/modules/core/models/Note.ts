@@ -114,6 +114,12 @@ export class Note extends StandardModel<NoteData, Root> {
     this._computeMetadata();
   }
 
+  get cascadedFrontmatter(): Record<string, any> {
+    const defaults = this.raw._designDefaults || {};
+    const frontmatter = this.raw.frontmatter || {};
+    return { ...defaults, ...frontmatter };
+  }
+
   // ===========================================================================
   // LOAD & LIFECYCLE METHODS
   // ===========================================================================
@@ -177,12 +183,21 @@ export class Note extends StandardModel<NoteData, Root> {
         .bind(nanoId)
         .first();
     } else {
-      row = await db
-        .prepare(
-          'SELECT n.*, u.username, u.settings AS owner_settings FROM notes n LEFT JOIN "user" u ON n.owner_id = u.id WHERE n.nano_id = ? OR n.slug = ?',
-        )
-        .bind(rawId, rawId)
-        .first();
+      if (root.garden?.isPersonal && root.garden.owner?.raw.id) {
+        row = await db
+          .prepare(
+            'SELECT n.*, u.username, u.settings AS owner_settings FROM notes n LEFT JOIN "user" u ON n.owner_id = u.id WHERE (n.nano_id = ? OR n.slug = ?) AND n.owner_id = ?',
+          )
+          .bind(rawId, rawId, root.garden.owner.raw.id)
+          .first();
+      } else {
+        row = await db
+          .prepare(
+            'SELECT n.*, u.username, u.settings AS owner_settings FROM notes n LEFT JOIN "user" u ON n.owner_id = u.id WHERE n.nano_id = ? OR n.slug = ?',
+          )
+          .bind(rawId, rawId)
+          .first();
+      }
     }
 
     if (!row) {
@@ -723,6 +738,7 @@ export class Note extends StandardModel<NoteData, Root> {
   ): Promise<any> {
     const content = this.raw.content || "";
     let validLinks: Map<string, string> | undefined = options.validLinks;
+    let privateLinks = new Set<string>();
 
     // Auto-resolve if root is provided and links missing
     // Use this.root if passed options.root is missing, standard active record style
@@ -732,7 +748,9 @@ export class Note extends StandardModel<NoteData, Root> {
       const links = Note.getLinks(content)
         .filter((l) => l.type === "wiki")
         .map((l) => l.targetSlug);
-      validLinks = await Note.resolveLinks(ctxRoot, links, this.raw.owner_id);
+      const resolved = await Note.resolveLinks(ctxRoot, links, this.raw.owner_id);
+      validLinks = resolved.validLinks;
+      privateLinks = resolved.privateLinks;
     }
 
     // Load modules dynamically to avoid virtual module resolution during build config
@@ -765,7 +783,8 @@ export class Note extends StandardModel<NoteData, Root> {
       sanitize: true, // User-generated content — must sanitize
       plugins: modules,
       validLinks,
-    });
+      privateLinks,
+    } as any);
 
     // Render HTML (Action)
     await press.parse();
@@ -849,10 +868,6 @@ export class Note extends StandardModel<NoteData, Root> {
 
   static async wander(root: Root, ownerId?: string): Promise<Note | null> {
     try {
-      // Get random note
-      // Algorithm: Get min/max ID or use random offset?
-      // SQLite: ORDER BY RANDOM() is slow for large tables but fine for 10k items.
-      // Better: Get random offset.
       const params: any[] = [];
       let query =
         "SELECT n.*, u.username FROM notes n LEFT JOIN \"user\" u ON n.owner_id = u.id WHERE n.visibility = 'public' AND (n.expires_at IS NULL OR n.expires_at > datetime('now'))";
@@ -860,6 +875,15 @@ export class Note extends StandardModel<NoteData, Root> {
       if (ownerId) {
         query += " AND n.owner_id = ?";
         params.push(ownerId);
+      } else {
+        query += ` AND NOT (
+          EXISTS (
+            SELECT 1 FROM "user" u2
+            WHERE u2.id = n.owner_id
+              AND u2.tier = 'paid'
+              AND json_extract(u2.settings, '$.profileDefaults.mycelium') = false
+          )
+        )`;
       }
 
       query += " ORDER BY RANDOM() LIMIT 1";
@@ -890,9 +914,17 @@ export class Note extends StandardModel<NoteData, Root> {
     const garden = root.garden; // access via root properties if needed, or assume global context
 
     try {
-      const authorFilter = garden?.owner
-        ? `AND owner_id = ${garden.owner.raw.id}`
-        : "";
+      const ownerId = garden?.owner?.raw?.id ?? null;
+      const myceliumFilter = ownerId
+        ? ""
+        : `AND NOT (
+             EXISTS (
+               SELECT 1 FROM "user" u2
+               WHERE u2.id = owner_id
+                 AND u2.tier = 'paid'
+                 AND json_extract(u2.settings, '$.profileDefaults.mycelium') = false
+             )
+           )`;
 
       const countResult = await root.db
         .prepare(
@@ -900,8 +932,10 @@ export class Note extends StandardModel<NoteData, Root> {
            FROM notes
            WHERE visibility = 'public'
            AND (expires_at IS NULL OR expires_at > datetime('now'))
-           ${authorFilter}`,
+           ${ownerId ? `AND owner_id = ?` : ""}
+           ${myceliumFilter}`,
         )
+        .bind(...(ownerId ? [ownerId] : []))
         .first();
       const total = (countResult as any)?.count || 0;
 
@@ -916,12 +950,14 @@ export class Note extends StandardModel<NoteData, Root> {
         LEFT JOIN "user" u ON n.owner_id = u.id
         WHERE n.visibility = 'public'
         AND (n.expires_at IS NULL OR n.expires_at > datetime('now'))
-        ${authorFilter}
+        ${ownerId ? `AND n.owner_id = ?` : ""}
+        ${myceliumFilter}
         ORDER BY ${orderBy}
         LIMIT ? OFFSET ?
       `;
 
-      const result = await root.db.prepare(sql).bind(limit, offset).all();
+      const binds = ownerId ? [ownerId, limit, offset] : [limit, offset];
+      const result = await root.db.prepare(sql).bind(...binds).all();
 
       const notes = (result.results || []).map(
         (row: any) => new Note(root, row),
@@ -994,15 +1030,25 @@ export class Note extends StandardModel<NoteData, Root> {
 
   static async daily(root: Root): Promise<Note | null> {
     try {
+      const myceliumFilter = `AND NOT (
+        EXISTS (
+          SELECT 1 FROM "user" u2
+          WHERE u2.id = n.owner_id
+            AND u2.tier = 'paid'
+            AND json_extract(u2.settings, '$.profileDefaults.mycelium') = false
+        )
+      )`;
+
       // Find today's most popular public note
       const result = await root.db
         .prepare(
           `SELECT n.*, u.username
            FROM notes n
-           LEFT JOIN \"user\" u ON n.owner_id = u.id
+           LEFT JOIN "user" u ON n.owner_id = u.id
            WHERE n.visibility = 'public'
            AND date(n.created_at) = date('now')
            AND (n.expires_at IS NULL OR n.expires_at > datetime('now'))
+           ${myceliumFilter}
            ORDER BY n.views DESC
            LIMIT 1`,
         )
@@ -1014,10 +1060,11 @@ export class Note extends StandardModel<NoteData, Root> {
           .prepare(
             `SELECT n.*, u.username
              FROM notes n
-             LEFT JOIN \"user\" u ON n.owner_id = u.id
+             LEFT JOIN "user" u ON n.owner_id = u.id
              WHERE n.visibility = 'public'
              AND date(n.created_at) = date('now')
              AND (n.expires_at IS NULL OR n.expires_at > datetime('now'))
+             ${myceliumFilter}
              LIMIT 1`,
           )
           .first();
@@ -1048,7 +1095,15 @@ export class Note extends StandardModel<NoteData, Root> {
         .prepare(
           `SELECT COUNT(*) as count FROM notes
            WHERE visibility = 'public'
-           AND (expires_at IS NULL OR expires_at > datetime('now'))`,
+           AND (expires_at IS NULL OR expires_at > datetime('now'))
+           AND NOT (
+             EXISTS (
+               SELECT 1 FROM "user" u
+               WHERE u.id = owner_id
+                 AND u.tier = 'paid'
+                 AND json_extract(u.settings, '$.profileDefaults.mycelium') = false
+             )
+           )`,
         )
         .first();
 
@@ -1090,12 +1145,17 @@ export class Note extends StandardModel<NoteData, Root> {
 
     try {
       const ownerCondition = ownerId ? "AND owner_id = ?" : "";
+      const myceliumFilter = ownerId
+        ? ""
+        : `AND NOT (u.tier = 'paid' AND json_extract(u.settings, '$.profileDefaults.mycelium') = false)`;
+
       const sql = `
         SELECT n.*, u.username
         FROM notes n
-        LEFT JOIN \"user\" u ON n.owner_id = u.id
+        LEFT JOIN "user" u ON n.owner_id = u.id
         WHERE (n.title LIKE ? OR n.content LIKE ?)
         ${ownerCondition}
+        ${myceliumFilter}
         AND n.visibility = 'public'
         AND (n.expires_at IS NULL OR n.expires_at > datetime('now'))
         ORDER BY n.created_at DESC
@@ -1280,30 +1340,31 @@ export class Note extends StandardModel<NoteData, Root> {
     root: Root,
     links: string[],
     ownerId: string | null,
-  ): Promise<Map<string, string>> {
+  ): Promise<{ validLinks: Map<string, string>; privateLinks: Set<string> }> {
     const { db } = root;
-    if (!links || links.length === 0) return new Map();
+    if (!links || links.length === 0) return { validLinks: new Map(), privateLinks: new Set() };
 
     const validLinks = new Map<string, string>();
+    const privateLinks = new Set<string>();
     const uniqueSlugs = [
       ...new Set(links.map((l) => Note.normalizeTargetSlug(l))),
     ];
 
-    if (uniqueSlugs.length === 0) return validLinks;
+    if (uniqueSlugs.length === 0) return { validLinks, privateLinks };
 
     try {
       const placeholders = uniqueSlugs.map(() => "?").join(",");
+      // Query without visibility restrictions to detect if a private target note exists
       const query = `
-        SELECT n.nano_id, n.slug, n.owner_id, u.username
+        SELECT n.nano_id, n.slug, n.owner_id, n.visibility, u.username
         FROM notes n
         LEFT JOIN "user" u ON n.owner_id = u.id
         WHERE n.slug IN (${placeholders})
-        AND (n.owner_id = ? OR n.visibility = 'public')
       `;
 
       const { results } = await db
         .prepare(query)
-        .bind(...uniqueSlugs, ownerId)
+        .bind(...uniqueSlugs)
         .all();
 
       if (results && results.length > 0) {
@@ -1311,12 +1372,27 @@ export class Note extends StandardModel<NoteData, Root> {
           const r = row as any;
           const isAnonymous = !r.owner_id || r.owner_id === Author.ANONYMOUS_ID;
 
-          if (isAnonymous) {
-            validLinks.set(r.slug, `/a/${r.nano_id}`);
+          // Check if the current viewer is the owner of the note/garden
+          const viewerId = root.user?.raw?.id;
+          const isOwner = viewerId && viewerId === ownerId;
+          const isPrivate = r.visibility === "private";
+
+          if (isPrivate && !isOwner) {
+            // Target exists but is private to the visitor -> mark as privateLink
+            privateLinks.add(r.slug);
           } else {
-            const username = r.username || r.owner_id;
-            const cleanUsername = username.replace("@", "");
-            validLinks.set(r.slug, `/@${cleanUsername}/${r.slug}`);
+            // Accessible (public, unlisted, or owned private note)
+            if (isAnonymous) {
+              validLinks.set(r.slug, `/a/${r.nano_id}`);
+            } else {
+              const username = r.username || r.owner_id;
+              const cleanUsername = username.replace("@", "");
+              if (root.garden?.isPersonal && r.owner_id === root.garden.owner?.raw.id) {
+                validLinks.set(r.slug, `/${r.slug}`);
+              } else {
+                validLinks.set(r.slug, `/@${cleanUsername}/${r.slug}`);
+              }
+            }
           }
         }
       }
@@ -1324,7 +1400,7 @@ export class Note extends StandardModel<NoteData, Root> {
       console.error("Failed to resolve links:", err);
     }
 
-    return validLinks;
+    return { validLinks, privateLinks };
   }
 
   static getHtml(note: Note) {

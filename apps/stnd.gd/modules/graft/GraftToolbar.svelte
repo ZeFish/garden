@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import { modules as folios } from "virtual:stnd/modules-metadata";
+  import { modules as modulesMetadata } from "virtual:stnd/modules-metadata";
+  import { extensions } from "virtual:stnd/components";
   import { isModuleAllowed } from "@modules/core/models/plugin-utils";
   import { userStore } from "@modules/core/models/User";
   import Icon from "@stnd/icon/Icon.svelte";
@@ -12,7 +13,7 @@
 
   let selection = $state<string | null>(null);
   let coords = $state({ x: 0, y: 0 });
-  let activeFolios = $state<any[]>([]);
+  let activeModules = $state<any[]>([]);
   let user = $state(userStore.get());
 
   const handleSelect = () => {
@@ -29,14 +30,30 @@
       return;
     }
 
-    // 2. Ask the Folios: "Who wants this text?"
-    // Filter folios using standard permission check and graft capability
-    const graftFolios = folios
-      .filter((s) => isModuleAllowed(s, user || {}))
-      .filter((s) => s.graft && (!s.graft.filter || s.graft.filter(text)))
-      .map((s) => ({ ...s.graft, id: s.id }));
+    // 2. Ask the Graft Actions: "Who wants this text?"
+    // Filter modules using standard permission check and graft capability
+    const graftActions = extensions["graft:action"] || [];
+    const graftModules = graftActions
+      .map((entry) => {
+        const moduleMeta = modulesMetadata.find((m) => m.id === entry.moduleId) || {};
+        return { entry, moduleMeta };
+      })
+      .filter(({ moduleMeta }) => isModuleAllowed(moduleMeta, user || {}))
+      .filter(({ entry }) => {
+        const handler = entry.action?.default || entry.action;
+        return handler && (!handler.filter || handler.filter(text));
+      })
+      .map(({ entry }) => {
+        const handler = entry.action?.default || entry.action;
+        return {
+          id: entry.moduleId,
+          label: entry.meta?.label || "Graft",
+          icon: entry.meta?.icon,
+          action: handler.action || handler,
+        };
+      });
 
-    if (graftFolios.length === 0) {
+    if (graftModules.length === 0) {
       selection = null;
       return;
     }
@@ -53,7 +70,7 @@
       };
 
       selection = text;
-      activeFolios = graftFolios;
+      activeModules = graftModules;
     } catch (e) {
       selection = null;
     }
@@ -80,21 +97,21 @@
     class="standard-graft-toolbar"
     style="top: {coords.y}px; left: {coords.x}px;"
   >
-    {#each activeFolios as folio (folio.id)}
+    {#each activeModules as module (module.id)}
       <button
         class="graft-button"
         onclick={(e) => {
           e.preventDefault();
           e.stopPropagation();
-          folio.action(selection);
+          module.action(selection);
           selection = null;
           window.getSelection()?.removeAllRanges();
         }}
       >
-        {#if folio.icon}
-          <Icon icon={folio.icon} class="graft-icon" />
+        {#if module.icon}
+          <Icon icon={module.icon} class="graft-icon" />
         {/if}
-        <span class="graft-label">{folio.label}</span>
+        <span class="graft-label">{module.label}</span>
       </button>
     {/each}
   </div>

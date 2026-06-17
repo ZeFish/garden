@@ -38,12 +38,28 @@ const year = new Date().getFullYear();
     <!-- Column 1: Brand & Info (Always Visible) -->
     <div class="col-2 sm:col-1">
       <h4 class="footer-title mb-2">
-        <a href="https://standard.garden/" class="no-decoration">{title}</a>
+        <a href="{config.url}" class="no-decoration">{title}</a>
       </h4>
+
+
+
+      <!-- Column 2: Navigation -->
+      {
+        footerNav.length > 0 && (
+            <ul class="no-bullet">
+              {footerNav.map((item: any) => (
+                <li>
+                  <a href={item.url}>{item.title}</a>
+                </li>
+              ))}
+            </ul>
+        )
+      }
+
 
       {
         config.description && (
-          <p class="text-2xs compact">{config.description}</p>
+          <p class="text-2xs mt-half compact">{config.description}</p>
         )
       }
 
@@ -53,7 +69,7 @@ const year = new Date().getFullYear();
     <!-- Column 2: Navigation -->
     {
       footerNav.length > 0 && (
-        <div class="col-1">
+        <!--div class="col-1">
           <h4>Navigation</h4>
           <ul class="no-bullet">
             {footerNav.map((item: any) => (
@@ -62,7 +78,7 @@ const year = new Date().getFullYear();
               </li>
             ))}
           </ul>
-        </div>
+        </div-->
       )
     }
 

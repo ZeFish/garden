@@ -198,12 +198,39 @@ export const actions = {
     input: z.object({ q: z.string().min(1), limit: z.number().default(20) }),
     handler: async (input, context) => {
       const { root } = context.locals;
-      const results = await root.db
-        .prepare(
-          "SELECT n.nano_id, n.slug, n.owner_id, n.title, n.excerpt, u.username FROM search_index si JOIN notes n ON si.nano_id = n.nano_id LEFT JOIN \"user\" u ON n.owner_id = u.id WHERE search_index MATCH ? AND n.visibility = 'public' LIMIT ?",
-        )
-        .bind(input.q, input.limit)
-        .all();
+      const garden = root.garden;
+      const isPayingPersonal = garden?.isPersonal && garden?.owner?.raw?.isPaying;
+
+      let results;
+      if (isPayingPersonal && garden?.owner?.id) {
+        results = await root.db
+          .prepare(
+            `SELECT n.nano_id, n.slug, n.owner_id, n.title, n.excerpt, u.username
+             FROM search_index si
+             JOIN notes n ON si.nano_id = n.nano_id
+             LEFT JOIN "user" u ON n.owner_id = u.id
+             WHERE search_index MATCH ?
+               AND n.visibility = 'public'
+               AND n.owner_id = ?
+             LIMIT ?`,
+          )
+          .bind(input.q, garden.owner.id, input.limit)
+          .all();
+      } else {
+        results = await root.db
+          .prepare(
+            `SELECT n.nano_id, n.slug, n.owner_id, n.title, n.excerpt, u.username
+             FROM search_index si
+             JOIN notes n ON si.nano_id = n.nano_id
+             LEFT JOIN "user" u ON n.owner_id = u.id
+             WHERE search_index MATCH ?
+               AND n.visibility = 'public'
+               AND NOT (u.tier = 'paid' AND json_extract(u.settings, '$.profileDefaults.mycelium') = false)
+             LIMIT ?`,
+          )
+          .bind(input.q, input.limit)
+          .all();
+      }
       return { success: true, data: results.results || [] };
     },
   }),

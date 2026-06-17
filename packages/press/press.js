@@ -266,6 +266,7 @@ const DEFAULT_OPTIONS = {
   frontmatter: null, // Pre-parsed frontmatter. Skips re-parsing from content.
   filepath: null, // Source file path. Enables lazy slug derivation via press.slug.
   validLinks: null, // Map of slug -> url for resolving wikilinks
+  privateLinks: null, // Set of private slugs for wikilinks (renders as plain text)
   slug: null, // Override slug derivation (e.g. vault-resolved slug)
   id: null, // Identifier (e.g. vault entry id)
 };
@@ -687,9 +688,10 @@ export class Press {
     // ── STAGE 3: Markdown rendering ─────────────────────────
     const parser = getCachedParser(this.options);
     let html = parser.render(processed, {
-      locale,
+      locale: locale,
       frontmatter: fm,
       validLinks: this.options.validLinks,
+      privateLinks: this.options.privateLinks,
     });
 
     // ── STAGE 3.1: Math block cleanup ───────────────────────

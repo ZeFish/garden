@@ -79,6 +79,7 @@ const theme = propTheme || root?.user?.raw?.preferences?.theme || "garden";
       modified={note?.raw?.frontmatter?.modified}
       tags={note?.raw?.frontmatter?.tags}
       type={note ? "article" : "website"}
+      visibility={note?.raw?.visibility}
       rssFeedUrl={rssFeedUrl}
       rssFeedTitle={rssFeedTitle}
       faviconPath="/assets/favicon"

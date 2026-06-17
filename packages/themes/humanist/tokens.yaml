@@ -9,6 +9,7 @@ meta:
     :root[data-theme="humanist"],
     [data-theme="humanist"]
   fonts:
+    - "@stnd/fonts/Kalice"
     - "@stnd/fonts/inter"
     - "@stnd/fonts/instrument-sans"
 tokens:
@@ -25,7 +26,7 @@ tokens:
   font-feature: '"ss01", "ss02"'
   font-serif: Kalice
   font-header: Kalice, Newsreader
-  font-interface: '"Inter"'
+  font-interface: Inter
   font-header-weight: "400"
   font-header-line-height: "1.1"
   font-header-letter-spacing: 0em

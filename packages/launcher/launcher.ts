@@ -40,6 +40,7 @@ export interface CommandMeta {
   requireAuth?: boolean;
   requireGuest?: boolean;
   size?: { width: string; height: string };
+  hidden?: boolean;
 }
 
 export interface Command {
@@ -56,6 +57,7 @@ export interface Command {
   component?: any;
   size?: { width: string; height: string };
   moduleId?: string;
+  hidden?: boolean;
 }
 
 export interface RegistryState {
@@ -196,6 +198,7 @@ export function register(
       action: m.type === "view" ? () => launcherView(trigger) : handler,
       component: m.type === "view" ? handler : undefined,
       moduleId: meta.moduleId || "core",
+      hidden: m.hidden,
     };
 
     updates.commands = [...r.commands, cmd];
@@ -314,8 +317,9 @@ export async function bootLauncher() {
     });
     entries.forEach((entry: any) => {
       if (!entry.url) return;
+      const contentType = entry.type || "page";
       register(
-        `::go ${entry.type || "page"} ${entry.id}`,
+        `::go ${contentType} ${entry.id}`,
         {
           title: entry.title,
           type: "action",
@@ -391,15 +395,19 @@ export function computeMatches(
   if (isCommand) {
     const searchTerm = query.replace(/^::/, "").toLowerCase();
     return contextualCommands
-      .filter((c) =>
-        c.trigger.replace(/^::/, "").toLowerCase().includes(searchTerm),
-      )
+      .filter((c) => {
+        if (c.hidden && !searchTerm) return false;
+        return c.trigger.replace(/^::/, "").toLowerCase().includes(searchTerm);
+      })
       .map((c) => ({ ...c }));
   }
 
   // Regular search
   const matches = contextualCommands
-    .filter((c) => c.title.toLowerCase().includes(query.toLowerCase()))
+    .filter((c) => {
+      if (c.hidden) return false;
+      return c.title.toLowerCase().includes(query.toLowerCase());
+    })
     .map((c) => ({ ...c }));
 
   return [...matches, ...searchResults];

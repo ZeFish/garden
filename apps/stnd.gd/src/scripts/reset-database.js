@@ -34,7 +34,7 @@ if (isLocal) {
 
   log.info("Creating/ensuring local database exists...");
   try {
-    execSync(`cd "${webDir}" && npx wrangler d1 create standard-garden`, {
+    execSync(`cd "${webDir}" && pnpm exec wrangler d1 create standard-garden`, {
       stdio: "inherit",
     });
   } catch (e) {
@@ -44,7 +44,7 @@ if (isLocal) {
   log.info("Applying migrations to local database...");
   try {
     execSync(
-      `cd "${webDir}" && npx wrangler d1 migrations apply standard-garden --local`,
+      `cd "${webDir}" && pnpm exec wrangler d1 migrations apply standard-garden --local`,
       { stdio: "inherit" },
     );
   } catch (migrationError) {
@@ -53,7 +53,7 @@ if (isLocal) {
     );
     try {
       execSync(
-        `cd "${webDir}" && npx wrangler d1 migrations list standard-garden --local`,
+        `cd "${webDir}" && pnpm exec wrangler d1 migrations list standard-garden --local`,
         { stdio: "inherit" },
       );
     } catch (listError) {
@@ -68,7 +68,7 @@ if (isLocal) {
   log.info("Deleting remote database...");
   try {
     execSync(
-      `cd "${webDir}" && npx wrangler d1 delete standard-garden --skip-confirmation`,
+      `cd "${webDir}" && pnpm exec wrangler d1 delete standard-garden --skip-confirmation`,
       {
         stdio: "inherit",
       },
@@ -83,7 +83,7 @@ if (isLocal) {
   let newDatabaseId = null;
   try {
     const createOutput = execSync(
-      `cd "${webDir}" && npx wrangler d1 create standard-garden`,
+      `cd "${webDir}" && pnpm exec wrangler d1 create standard-garden`,
       {
         encoding: "utf8",
         stdio: "pipe",
@@ -140,7 +140,7 @@ if (isLocal) {
 
     try {
       execSync(
-        `cd "${webDir}" && npx wrangler d1 migrations apply standard-garden --remote`,
+        `cd "${webDir}" && pnpm exec wrangler d1 migrations apply standard-garden --remote`,
         { stdio: "inherit" },
       );
       log.success("Migrations applied successfully!");
@@ -149,7 +149,7 @@ if (isLocal) {
         "Remote migration failed. You may need to run it manually:",
       );
       log.info(
-        `   cd apps/web && npx wrangler d1 migrations apply standard-garden --remote`,
+        `   cd apps/web && pnpm exec wrangler d1 migrations apply standard-garden --remote`,
       );
     }
   }
@@ -159,8 +159,8 @@ if (isLocal) {
 log.info("Verifying database setup...");
 try {
   const verifyCommand = isLocal
-    ? `cd "${webDir}" && npx wrangler d1 execute standard-garden --local --command="SELECT COUNT(*) as user_count FROM \\"user\\"; SELECT COUNT(*) as note_count FROM notes;"`
-    : `cd "${webDir}" && npx wrangler d1 execute standard-garden --remote --command="SELECT COUNT(*) as user_count FROM \\"user\\"; SELECT COUNT(*) as note_count FROM notes;"`;
+    ? `cd "${webDir}" && pnpm exec wrangler d1 execute standard-garden --local --command="SELECT COUNT(*) as user_count FROM \\"user\\"; SELECT COUNT(*) as note_count FROM notes;"`
+    : `cd "${webDir}" && pnpm exec wrangler d1 execute standard-garden --remote --command="SELECT COUNT(*) as user_count FROM \\"user\\"; SELECT COUNT(*) as note_count FROM notes;"`;
 
   execSync(verifyCommand, { stdio: "inherit" });
 } catch (verifyError) {

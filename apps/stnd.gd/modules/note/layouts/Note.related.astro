@@ -76,11 +76,15 @@ try {
 }
 
 // Construct URLs for related notes
+const root = (Astro.locals as any)?.root;
+const garden = root?.garden;
 const relatedWithUrls = relatedNotes.map((item) => {
   const raw = item.raw || item;
+  const isPersonal = garden?.isPersonal && raw.owner_id === garden.owner?.raw.id;
+  const path = isPersonal ? `/${raw.slug}` : `/@${raw.username || `user-${raw.owner_id}`}/${raw.slug}`;
   return {
     ...raw,
-    url: `${Astro.url.origin}/@${raw.username || `user-${raw.owner_id}`}/${raw.slug}`,
+    url: `${Astro.url.origin}${path}`,
     timeAgo: timeAgo(raw.created_at),
   };
 });

@@ -24,7 +24,7 @@ directory = "./dist"
 [[d1_databases]]
 binding = "DB"
 database_name = "standard-garden"
-database_id = "97f2137c-75ee-49bf-a5f8-9c5d44e3027c"
+database_id = "cb2ed671-9db2-4b1e-8107-28ec364c7ed8"
 migrations_dir = "src/migrations"
 
 

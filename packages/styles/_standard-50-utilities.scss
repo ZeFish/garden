@@ -60,44 +60,6 @@
   }
 }
 
-/* ============================================================ */
-/*  SPACING — Margins                                           */
-/* ============================================================ */
-
-@include generate-scale(m, margin);
-@include generate-scale(my, margin-block);
-@include generate-scale(mx, margin-inline);
-@include generate-scale(mt, margin-top);
-@include generate-scale(mr, margin-right);
-@include generate-scale(mb, margin-bottom);
-@include generate-scale(ml, margin-left);
-
-/* ============================================================ */
-/*  SPACING — Paddings                                          */
-/* ============================================================ */
-
-@include generate-scale(p, padding);
-@include generate-scale(py, padding-block);
-@include generate-scale(px, padding-inline);
-@include generate-scale(pt, padding-top);
-@include generate-scale(pr, padding-right);
-@include generate-scale(pb, padding-bottom);
-@include generate-scale(pl, padding-left);
-
-/* ============================================================ */
-/*  SPACING — Gaps                                              */
-/* ============================================================ */
-
-@include generate-scale(gap, gap);
-@include generate-scale(gap-x, column-gap);
-@include generate-scale(gap-y, row-gap);
-
-/* ============================================================ */
-/*  WIDTH                                                       */
-/* ============================================================ */
-
-@include generate-scale(w, width);
-
 .w-auto {
   width: auto !important;
 }
@@ -1030,6 +992,44 @@
 .no-hyphen {
   hyphens: none;
 }
+
+/* ============================================================ */
+/*  SPACING — Margins                                           */
+/* ============================================================ */
+
+@include generate-scale(m, margin);
+@include generate-scale(my, margin-block);
+@include generate-scale(mx, margin-inline);
+@include generate-scale(mt, margin-top);
+@include generate-scale(mr, margin-right);
+@include generate-scale(mb, margin-bottom);
+@include generate-scale(ml, margin-left);
+
+/* ============================================================ */
+/*  SPACING — Paddings                                          */
+/* ============================================================ */
+
+@include generate-scale(p, padding);
+@include generate-scale(py, padding-block);
+@include generate-scale(px, padding-inline);
+@include generate-scale(pt, padding-top);
+@include generate-scale(pr, padding-right);
+@include generate-scale(pb, padding-bottom);
+@include generate-scale(pl, padding-left);
+
+/* ============================================================ */
+/*  SPACING — Gaps                                              */
+/* ============================================================ */
+
+@include generate-scale(gap, gap);
+@include generate-scale(gap-x, column-gap);
+@include generate-scale(gap-y, row-gap);
+
+/* ============================================================ */
+/*  WIDTH                                                       */
+/* ============================================================ */
+
+@include generate-scale(w, width);
 
 /* ============================================================ */
 /*  RESPONSIVE BREAKPOINTS                                      */

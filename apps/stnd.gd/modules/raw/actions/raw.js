@@ -24,7 +24,7 @@ const meta = {
 
 const rawCommands = [
   { trigger: "::raw", meta, action: openRaw },
-  { trigger: "::source", meta, action: openRaw },
+  { trigger: "::source", meta: { ...meta, hidden: true }, action: openRaw },
 ];
 
 export default rawCommands;
