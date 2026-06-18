@@ -17,6 +17,7 @@ import {
   sanitizeSlugForFilename,
   generateShortId,
   extractImageUrls,
+  timeAgo,
 } from "@stnd/utils";
 import Log from "@stnd/log";
 import {
@@ -117,6 +118,16 @@ export class Note extends StandardModel<NoteData, Root> {
   get cascadedFrontmatter(): Record<string, any> {
     const defaults = this.raw._designDefaults || {};
     const frontmatter = this.raw.frontmatter || {};
+    if (frontmatter.theme && frontmatter.theme !== "") {
+      const structuralDefaults: Record<string, any> = {};
+      if (defaults.garden_brand !== undefined) {
+        structuralDefaults.garden_brand = defaults.garden_brand;
+      }
+      if (defaults.mycelium !== undefined) {
+        structuralDefaults.mycelium = defaults.mycelium;
+      }
+      return { ...structuralDefaults, ...frontmatter };
+    }
     return { ...defaults, ...frontmatter };
   }
 
@@ -792,6 +803,103 @@ export class Note extends StandardModel<NoteData, Root> {
     // Render HTML (Action)
     await press.parse();
 
+    let renderedHtml = press.html;
+
+    if (renderedHtml.includes("dynamic-feed-placeholder") && ctxRoot?.db) {
+      const placeholderRegex = /<div class="dynamic-feed-placeholder" data-feed-type="([^"]+)" data-feed-query="([^"]+)"><\/div>/g;
+      let match;
+      const replacements = [];
+
+      while ((match = placeholderRegex.exec(renderedHtml)) !== null) {
+        const fullPlaceholder = match[0];
+        const feedType = match[1];
+        const query = match[2];
+
+        // Normalize the tag query (e.g. "#portfolio/portrait" -> "portfolio/portrait")
+        const normalizedTag = query.replace(/^#/, "").trim();
+
+        // Fetch matching notes from D1
+        const dbResult = await ctxRoot.db.prepare(`
+          SELECT n.slug, n.title, n.created_at, n.excerpt, n.owner_id, u.username
+          FROM notes n
+          LEFT JOIN "user" u ON n.owner_id = u.id
+          WHERE n.owner_id = ? 
+            AND n.visibility = 'public'
+            AND EXISTS (
+              SELECT 1 
+              FROM json_each(n.frontmatter, '$.tags') 
+              WHERE LOWER(value) = LOWER(?)
+            )
+          ORDER BY n.created_at DESC
+        `).bind(this.raw.owner_id, normalizedTag).all();
+
+        const feedNotes = dbResult.results || [];
+        let replacedHtml = "";
+
+        if (feedType === "list") {
+          if (feedNotes.length > 0) {
+            replacedHtml = `<ul class="feed-list">\n`;
+            for (const n of feedNotes) {
+              let noteUrl = "#";
+              if (n.slug !== undefined) {
+                if (ctxRoot?.garden?.isPersonal && n.owner_id === ctxRoot.garden.owner?.raw.id) {
+                  noteUrl = n.slug ? `/${n.slug}` : "/";
+                } else {
+                  noteUrl = n.slug ? `/@${n.username}/${n.slug}` : `/@${n.username}`;
+                }
+              }
+              replacedHtml += `  <li><a href="${noteUrl}">${n.title || "Untitled"}</a></li>\n`;
+            }
+            replacedHtml += `</ul>`;
+          } else {
+            replacedHtml = `<p class="feed-empty muted text-xs">No public notes found under #${normalizedTag}</p>`;
+          }
+        } else {
+          // "feed" type
+          if (feedNotes.length > 0) {
+            replacedHtml = `<div class="note-cards dynamic-feed-cards">\n`;
+            for (const n of feedNotes) {
+              let noteUrl = "#";
+              if (n.slug !== undefined) {
+                if (ctxRoot?.garden?.isPersonal && n.owner_id === ctxRoot.garden.owner?.raw.id) {
+                  noteUrl = n.slug ? `/${n.slug}` : "/";
+                } else {
+                  noteUrl = n.slug ? `/@${n.username}/${n.slug}` : `/@${n.username}`;
+                }
+              }
+              const date = timeAgo(n.created_at);
+              const authorName = n.username || "";
+              const excerpt = n.excerpt || "";
+
+              replacedHtml += `  <article class="note-card no-decoration" data-note-slug="${noteUrl.replace(/^\//, "")}">\n`;
+              replacedHtml += `    <h3 class="note-title">\n`;
+              replacedHtml += `      <a href="${noteUrl}">${n.title || "Untitled"}</a>\n`;
+              replacedHtml += `    </h3>\n`;
+              replacedHtml += `    <div class="note-meta muted text-xs">\n`;
+              if (authorName) {
+                replacedHtml += `      <a href="/@${authorName}" class="note-author">${authorName}</a> - `;
+              }
+              replacedHtml += `      <span class="note-date">${date}</span>\n`;
+              replacedHtml += `    </div>\n`;
+              if (excerpt) {
+                replacedHtml += `    <p class="note-excerpt">${excerpt}</p>\n`;
+              }
+              replacedHtml += `  </article>\n`;
+            }
+            replacedHtml += `</div>`;
+          } else {
+            replacedHtml = `<p class="feed-empty muted text-xs">No public notes found under #${normalizedTag}</p>`;
+          }
+        }
+
+        replacements.push({ placeholder: fullPlaceholder, replacement: replacedHtml });
+      }
+
+      for (const r of replacements) {
+        renderedHtml = renderedHtml.replace(r.placeholder, r.replacement);
+      }
+    }
+
     const frontmatterTyped = press.frontmatter as any;
 
     // Cascade: garden-wide design defaults from the author's profile (root)
@@ -832,7 +940,7 @@ export class Note extends StandardModel<NoteData, Root> {
     });
 
     return {
-      html: press.html + (press.css ? `<style>${press.css}</style>` : ""),
+      html: renderedHtml + (press.css ? `<style>${press.css}</style>` : ""),
       css: press.css || "",
       head: press.head || "",
       meta: {
@@ -1688,9 +1796,11 @@ export class Note extends StandardModel<NoteData, Root> {
     // Author garden-wide design defaults (from the profile note) cascade UNDER
     // this note's own frontmatter — the note wins per-key. `_designDefaults` is
     // populated by render(); empty in card / pre-render contexts.
+    const frontmatter = this.raw.frontmatter || {};
+    const hasExplicitTheme = frontmatter.theme && frontmatter.theme !== "";
     const fm = {
-      ...((this.raw._designDefaults as Record<string, unknown>) || {}),
-      ...(this.raw.frontmatter || {}),
+      ...(hasExplicitTheme ? {} : ((this.raw._designDefaults as Record<string, unknown>) || {})),
+      ...frontmatter,
     };
     const seen = new Set<string>();
     const parts: string[] = [];

@@ -21,13 +21,13 @@
   --color-dark-blue: #8caaee;
   --color-dark-purple: #8b7ec8;
   --color-dark-pink: #f4b8e4;
-  --color-accent: var(--color-green);
+  --color-accent: var(--color-yellow);
   --color-code: var(--color-foreground);
-  --color-bold: var(--color-red);
+  --color-bold: var(--color-blue);
   --color-italic: var(--color-green);
   --color-dark-accent: var(--color-magenta);
   --color-dark-bold: var(--color-magenta);
-  --color-header: color-mix( in oklch, var(--color-accent) 50%, var(--color-foreground) );
+  --color-header: var(--color-foreground);
   --radius: var(--leading);
   --font-text: "MonoLisa";
   --font-feature: "onum", "liga", "clig", "calt", "zero";
@@ -42,5 +42,5 @@
   --font-header-letter-spacing: -0.065em;
   --stroke-width: 1.5px;
   --line-height: 1.3;
-  --line-width: var(--line-width-md);
+  --line-width: var(--line-width-sm);
 }

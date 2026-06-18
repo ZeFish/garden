@@ -134,15 +134,15 @@ const theme = propTheme || root?.user?.raw?.preferences?.theme || "garden";
 
     <slot />
 
-    {
-      !hideLayout && (
+        {!hideLayout ? (
         <Footer>
-          <slot name="footer-col-1" slot="trail-1" />
-          <slot name="footer-col-2" slot="trail-2" />
-          <slot name="footer-col-3" slot="trail-3" />
+            <slot name="footer-col-1" slot="trail-1" />
+            <slot name="footer-col-2" slot="trail-2" />
+            <slot name="footer-col-3" slot="trail-3" />
         </Footer>
-      )
-    }
+        ) : (
+        <div class="h-8"></div>
+        )}
 
     <StndInit />
   </body>

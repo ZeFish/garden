@@ -24,6 +24,7 @@ export default {
     "@stnd/modules/confetti",
     "@stnd/modules/fonts",
     "@stnd/modules/themes",
+    "@stnd/modules/prism",
   ],
   scripts: ["./client/boot.js"],
 

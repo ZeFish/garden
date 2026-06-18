@@ -119,6 +119,7 @@ export default function standard(options = {}) {
           // Content enhancements
           "@stnd/modules/mermaid",
           "@stnd/modules/math",
+          "@stnd/modules/prism",
 
           // SEO & web standards
           "@stnd/modules/robots",

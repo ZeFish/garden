@@ -817,8 +817,6 @@ p:has(img) + .callout[data-callout="caption" i] {
   padding-block-start: var(--gap);
   border: none;
   margin: 0 var(--space);
-  position: relative;
-  top: calc(var(--space) * -1);
   box-shadow: none;
 
   .callout-title {
@@ -832,8 +830,8 @@ p:has(img) + .callout[data-callout="caption" i] {
     border: none;
 
     box-shadow: none;
-    text-align: center !important;
-    text-wrap: balance !important;
+    text-align: center;
+    text-wrap: balance;
   }
 }
 
