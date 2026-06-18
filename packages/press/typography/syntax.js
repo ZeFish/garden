@@ -675,5 +675,16 @@ registerPattern("form", { type: "block", priority: 40 }, (match) => {
   return html;
 });
 
+// Dynamic Feed & List Directives
+registerPattern("feed", { type: "inline", priority: 40 }, (match) => {
+  const query = String(match.value || "").trim();
+  return `<div class="dynamic-feed-placeholder" data-feed-type="feed" data-feed-query="${query}"></div>\n`;
+});
+
+registerPattern("list", { type: "inline", priority: 40 }, (match) => {
+  const query = String(match.value || "").trim();
+  return `<div class="dynamic-feed-placeholder" data-feed-type="list" data-feed-query="${query}"></div>\n`;
+});
+
 // Export for testing/debugging
 export { PATTERN_HANDLERS, registerPattern, splitContent };

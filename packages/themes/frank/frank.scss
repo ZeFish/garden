@@ -2,5 +2,31 @@
 // This file keeps only web-only structural CSS.
 @use "./tokens.generated";
 
-[data-theme="frank"] { /*oklch(0.7721 0.0228 96.47);*/ /*oklch(0.2308 0.0023 67.73);*/
+[data-theme="frank"] {
+  /*oklch(0.7721 0.0228 96.47);*/ /*oklch(0.2308 0.0023 67.73);*/
+
+  .prose:not(.no-grid) h2 {
+    margin-block-end: 0;
+  }
+
+  .prose:not(.no-grid) p:has(img) + .callout[data-callout="caption" i] {
+    margin-inline: 0 33%;
+  }
+
+  .prose:not(.no-grid)
+    p:has(img)
+    + .callout[data-callout="caption" i]
+    .callout-content {
+    text-align: left !important;
+    font-size: var(--size-xs);
+    letter-spacing: 0.08em;
+    margin-block-end: 33vh;
+    margin-inline: 0;
+    color: var(--color-foreground);
+  }
+
+  .prose:not(.no-grid) > p:has(img) img,
+  .prose:not(.no-grid) > p:has(img) {
+    margin-inline: 0;
+  }
 }

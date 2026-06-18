@@ -3,7 +3,6 @@
 @use "./tokens.generated";
 
 [data-theme="kernel"] {
-
   /* Accent system */
   /* warning, highlight */
   /* attention blocks */
@@ -21,6 +20,10 @@
   /* Space between special block like image blockquote and code block */
   /* Vertical different than horizontal */
   /*--color-header: color-mix(in srgb, var(--color-foreground) 75%, var(--color-background));*/
+
+  h1 {
+    text-align: center;
+  }
 
   h1,
   h2,

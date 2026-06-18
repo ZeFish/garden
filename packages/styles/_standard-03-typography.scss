@@ -154,7 +154,7 @@ h6 {
 /* Interaction */
 a {
   color: var(--color-link);
-  text-decoration: underline;
+  text-decoration: none;
   text-decoration-thickness: var(--stroke-width);
   text-underline-offset: calc(var(--stroke-width) * 2);
   text-decoration-color: transparent;
@@ -178,6 +178,7 @@ a[target="_blank"]::after {
   color: var(--color-subtle);
   margin-inline-start: 0.2em;
   transition: all var(--transition-fast);
+  text-decoration: underline;
 }
 a[target="_blank"]:hover::after {
   color: var(--color-link);
