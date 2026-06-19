@@ -22,4 +22,4 @@ tokens:
   optical-ratio: var(--ratio-golden)
   font-size: 1rem
   line-height: "1.5"
-  color-link: var(--color-foreground)
+  color-link: var(--color-green)

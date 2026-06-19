@@ -14,7 +14,7 @@ This skill is designed to maintain the integrity of file attachments (primarily 
 
 ## Core Mandates
 
-1.  **Identify Broken Links**: Detect internal links (e.g., `![[250811_1457_image.jpg]]` or `[description](path/to/file.pdf)`) where the target file no longer exists at the specified location.
+1.  **Identify Broken Links**: Detect internal links (e.g., `_Document manquant :_ #doc-missing/file.pdf`) where the target file no longer exists at the specified location.
 2.  **Global Vault Search**: When a file is missing from its expected path, perform a vault-wide search using the filename to locate its new position.
 3.  **Surgical Repair**: Update the path in the source note to point to the correct new location.
 4.  **Enforce Conventions**: Respect the "Custom Attachment" plugin rules (e.g., storing attachments in sub-folders named after the note or in a centralized `attachments/` folder).
