@@ -1,3 +1,13 @@
+---
+title: "@stnd/modules"
+status: active
+maturity: tree
+type: package
+tags:
+  - package
+  - stnd
+---
+
 # @stnd/modules
 
 > _The spine of the Standard application._

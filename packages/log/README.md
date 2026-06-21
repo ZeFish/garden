@@ -1,3 +1,13 @@
+---
+title: "@stnd/log"
+status: active
+maturity: tree
+type: package
+tags:
+  - package
+  - stnd
+---
+
 # @stnd/log
 
 Centralized logging for the Standard framework. Colored, leveled, scoped terminal output.

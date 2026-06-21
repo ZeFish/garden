@@ -1,3 +1,13 @@
+---
+title: "@stnd/fonts"
+status: active
+maturity: tree
+type: package
+tags:
+  - package
+  - stnd
+---
+
 # @stnd/fonts
 
 Ce package contient l'ensemble des typographies utilisées dans le design system **Utopie** (le framework Astro) ainsi que dans le **Vault Obsidian**. 

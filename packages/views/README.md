@@ -1,3 +1,13 @@
+---
+title: "@stnd/views"
+status: active
+maturity: sprout
+type: package
+tags:
+  - package
+  - stnd
+---
+
 # @stnd/views
 
 Shared UI views and application-level components for the Standard Ecosystem.
@@ -30,3 +40,8 @@ A comprehensive settings management interface.
 
 ## Integration
 These views are optimized for use within the **Standard Launcher** system, but can also be used as standalone components in any Svelte 5 application.
+
+
+## What's next — open
+
+- [ ] Peut-être fusionner dans `@stnd/launcher`.

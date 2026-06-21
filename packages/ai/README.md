@@ -1,3 +1,13 @@
+---
+title: "@stnd/ai"
+status: paused
+maturity: seed
+type: package
+tags:
+  - package
+  - stnd
+---
+
 # @stnd/ai
 
 OpenRouter AI integration for the Standard Ecosystem.
@@ -37,3 +47,8 @@ The package can be configured globally via the `@stnd/core` integration or per-i
 - `apiKey`: Your OpenRouter API key.
 - `model`: The default model to use.
 - `baseURL`: (Optional) Custom base URL for OpenRouter API.
+
+
+## What's next — open
+
+- [ ] Décider : retirer `@stnd/ai` ? (OpenRouter, non utilisé).

@@ -1,3 +1,13 @@
+---
+title: "@stnd/server"
+status: active
+maturity: tree
+type: package
+tags:
+  - package
+  - stnd
+---
+
 # @stnd/server
 
 Standard server-side infrastructure and utilities.

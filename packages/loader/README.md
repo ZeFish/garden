@@ -1,3 +1,13 @@
+---
+title: "@stnd/loader"
+status: active
+maturity: sprout
+type: package
+tags:
+  - package
+  - stnd
+---
+
 # @stnd/loader
 
 Content ingestion loaders for the Standard Ecosystem.
@@ -36,3 +46,8 @@ const pages = await loader.load();
 - **Schema-Aware**: Automatically maps source data to the Standard content schema.
 - **Incremental**: Designed to support incremental updates to minimize network and disk I/O.
 - **Extensible**: Easily add new loaders for other data sources.
+
+
+## What's next — open
+
+- [ ] Supporter d'autres sources que Notion.

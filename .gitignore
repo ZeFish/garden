@@ -59,3 +59,4 @@ apps/portfolio/public/assets/vault
 
 # Secrets — never commit. Local dev secrets live in .dev.vars (commit .dev.vars.example only).
 **/.dev.vars
+

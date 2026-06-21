@@ -18,15 +18,11 @@
  */
 
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const VAULT = path.resolve(
-  path.dirname(fileURLToPath(import.meta.url)),
-  "..",
-  "vault",
-  "Atelier",
-);
+const VAULT = path.join(os.homedir(), "Documents", "Atelier");
 const LOGS = path.join(VAULT, "Logs");
 
 const now = new Date();

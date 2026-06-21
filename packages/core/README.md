@@ -1,3 +1,13 @@
+---
+title: "@stnd/core"
+status: active
+maturity: tree
+type: package
+tags:
+  - package
+  - stnd
+---
+
 # @stnd/core 🌿
 
 L'intégration **Standard** est le socle technologique de l'écosystème **Utopie**. Elle fournit un framework cohérent pour le design, le rendu des contenus, la gestion des modules et des utilitaires serveurs.

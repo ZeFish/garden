@@ -1,3 +1,13 @@
+---
+title: "@stnd/ui"
+status: active
+maturity: sprout
+type: package
+tags:
+  - package
+  - stnd
+---
+
 # @stnd/ui
 
 Shared UI components for the Standard Ecosystem.

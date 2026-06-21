@@ -1,3 +1,13 @@
+---
+title: "@stnd/cloudflare"
+status: paused
+maturity: seed
+type: package
+tags:
+  - package
+  - stnd
+---
+
 # @stnd/cloudflare
 
 Edge-first deployment utilities and integrations for Cloudflare.
@@ -47,3 +57,8 @@ export async function onRequest({ request }) {
   // ...
 }
 ```
+
+
+## What's next — open
+
+- [ ] Retirer `@stnd/cloudflare` après audit (legacy).

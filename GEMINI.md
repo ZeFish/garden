@@ -1,3 +1,15 @@
+---
+aliases: []
+created: 2026-06-10 07:27
+modified: 2026-06-20 15:17
+mode: read
+publish: false
+tags: []
+theme: 
+type: note
+visibility: private
+---
+
 # Utopie — Gemini Instructions
 
 > **Read [`AGENTS.md`](AGENTS.md) at the repository root. It is the single source of truth.**

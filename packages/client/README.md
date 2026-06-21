@@ -1,3 +1,13 @@
+---
+title: "@stnd/client"
+status: active
+maturity: tree
+type: package
+tags:
+  - package
+  - stnd
+---
+
 # @stnd/client
 
 Client-side utilities and enhancements for Standard applications.

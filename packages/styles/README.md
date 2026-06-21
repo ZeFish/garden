@@ -1,3 +1,13 @@
+---
+title: "@stnd/styles"
+status: active
+maturity: tree
+type: package
+tags:
+  - package
+  - stnd
+---
+
 # @stnd/styles
 
 The CSS typography framework for the Standard Ecosystem.
@@ -61,3 +71,8 @@ Or via the `@stnd/core` Astro integration which injects it automatically.
 - `_standard-06-prose.scss`: Styles for long-form text content.
 - `_standard-11-forms.scss`: Accessible and beautiful form styles.
 - `_standard-32-eink.scss`: Optimization for E-Ink displays.
+
+
+## What's next — open
+
+- [ ] **Audit / régime du framework CSS** — vérifier que tout est encore à notre standard (le premier jet date ; un petit régime est sûrement possible).

@@ -1,3 +1,13 @@
+---
+title: "@stnd/icon"
+status: active
+maturity: sprout
+type: package
+tags:
+  - package
+  - stnd
+---
+
 # @stnd/icon
 
 Unified icon system for the Standard Ecosystem.
@@ -47,3 +57,8 @@ Commonly used icons have short aliases defined in `tokens.js`. You can extend th
 - `settings` → `ph:gear`
 - `home` → `ph:house`
 - `plant` → `ph:plant`
+
+
+## What's next — open
+
+- [ ] Finir le système d'icônes (WIP).

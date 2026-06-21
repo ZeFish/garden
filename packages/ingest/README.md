@@ -1,3 +1,13 @@
+---
+title: "@stnd/ingest"
+status: active
+maturity: sprout
+type: package
+tags:
+  - package
+  - stnd
+---
+
 # @stnd/ingest
 
 **Document-to-Markdown converter for the Standard Framework.**
@@ -72,3 +82,8 @@ User drops a file
 ```
 
 `@stnd/ingest` handles the messy input. `@stnd/press` handles the beautiful output. Clean separation of concerns.
+
+
+## What's next — open
+
+- [ ] Peut-être relocaliser dans stnd.gd (besoin app > framework).

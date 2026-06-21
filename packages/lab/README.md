@@ -1,3 +1,13 @@
+---
+title: "@stnd/lab"
+status: active
+maturity: sprout
+type: package
+tags:
+  - package
+  - stnd
+---
+
 # @stnd/lab
 
 Development tools and inspectors for the Standard Ecosystem.

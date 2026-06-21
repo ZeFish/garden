@@ -1,3 +1,13 @@
+---
+title: "@stnd/themes"
+status: active
+maturity: tree
+type: package
+tags:
+  - package
+  - stnd
+---
+
 # @stnd/themes
 
 Temperaments and design variations for the Standard Ecosystem.
@@ -75,3 +85,9 @@ never wired (`scripts/sync-vault.js` syncs fonts, has a commented `VAULT_THEMES_
 "which to keep"; (2) build the generator so `tokens.yaml` → `Kernel/Themes/*`;
 (3) vault snippets then hold ONLY Obsidian-specific CSS, never redeclaring tokens.
 See the `profile-note-and-theme-sync` memory for the full map.
+
+
+## What's next — open
+
+- [ ] **Les thèmes — décision produit (à jaser).** Francis en crée plein (10+), il adore ça. Laisse-t-on les users créer les leurs (feature)? Ship-on tous les thèmes mais on n'en documente que ~6? Comment on gère la curation vs l'infini?
+- [ ] **Terminologie** : garder « theme » (comme le frontmatter `theme:`) plutôt que « temperament ». Aligner la doc une fois confirmé.

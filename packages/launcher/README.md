@@ -1,3 +1,13 @@
+---
+title: "@stnd/launcher"
+status: active
+maturity: tree
+type: package
+tags:
+  - package
+  - stnd
+---
+
 # @stnd/launcher
 
 The Universal Command Palette engine for the Standard Framework.

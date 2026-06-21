@@ -1,3 +1,13 @@
+---
+title: "@stnd/press"
+status: active
+maturity: tree
+type: package
+tags:
+  - package
+  - stnd
+---
+
 # @stnd/press
 
 **Markdown → Beautiful HTML with classical typography.**

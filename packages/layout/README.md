@@ -1,3 +1,13 @@
+---
+title: "@stnd/layout"
+status: active
+maturity: tree
+type: package
+tags:
+  - package
+  - stnd
+---
+
 # @stnd/layout
 
 Definitive root layouts and base components for Standard websites.

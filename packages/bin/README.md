@@ -1,3 +1,13 @@
+---
+title: "@stnd/bin"
+status: active
+maturity: sprout
+type: package
+tags:
+  - package
+  - stnd
+---
+
 # @stnd/cli
 
 A command-line interface for managing your Standard Garden ecosystem.
@@ -98,3 +108,8 @@ The CLI connects to the API worker at `http://localhost:8090` by default. Make s
 cd apps/api
 npm run dev
 ```
+
+
+## What's next — open
+
+- [ ] Revoir le CLI de bootstrap (self-hosted garden).

@@ -17,15 +17,16 @@
 //   node packages/themes/tools/theme-consolidate.mjs paper      # one theme, verbose
 //
 import { readFileSync, readdirSync, existsSync, lstatSync } from "node:fs";
+import { homedir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parse } from "yaml";
 
 const THEMES_DIR = join(dirname(fileURLToPath(import.meta.url)), "..");
 const REPO_ROOT = join(THEMES_DIR, "..", "..");
-const VAULT_THEMES = join(REPO_ROOT, "apps/portfolio/vault/Kernel/Themes");
+const VAULT_THEMES = join(homedir(), "Documents/Atelier/Kernel/Themes");
 const WEB_FONTS = join(REPO_ROOT, "packages/fonts");
-const VAULT_FONTS = join(REPO_ROOT, "apps/portfolio/vault/Kernel/Fonts");
+const VAULT_FONTS = join(homedir(), "Documents/Atelier/Kernel/Fonts");
 
 // Canonical token names the web plugin actually reads (mirror of
 // apps/stnd-obsidian/src/constants.js KNOWN_TOKENS). Anything not here is

@@ -1,574 +1,218 @@
-# Standard Garden - Web Application
+---
+title: Garden
+status: active
+maturity: tree
+type: project
+tags:
+  - projet
+  - stnd
+  - garden
+---
 
-**Pastebin for Prose. Built on the Standard Framework.**
+# Garden
 
-Standard Garden is the fastest way from thought to beautiful URL. It's a digital utility powered by [**@stnd/core**](../../packages/README.md)—a comprehensive design system implementing 500 years of typographic tradition, Swiss grid systems, and mathematical precision.
+**Pastebin for Prose.** The fastest way from thought to a beautiful URL — paste any text,
+get a gorgeous page in ~10 seconds, no account needed. The **publication** pillar of the
+Standard ecosystem: built on `@stnd/*`, served from the Cloudflare edge.
+
+> A utility, not a platform — like WeTransfer for files. Beliefs: **speed is respect ·
+> beauty is default · friction is the enemy · sustainable by architecture** (10k users for
+> <$200/mo). The file stays yours; the Garden just shows it well, then gets out of the way.
+
+## Where it's at — now
+
+**~80% done — the core loop is solid and in production** (write → parse frontmatter →
+temperament → HTML → edge). The code is clean (≈3 TODO/FIXME total). **20 modules active**,
+1 dormant (`_domain-extended`), **10 migrations** (0000–0009). **No automated tests yet.**
+
+Working today:
+
+- Anonymous notes (no account, 7-day expiry) · accounts (email OTP, Google) · API keys.
+- Note ownership + visibility (public / unlisted / private — **default private**).
+- Backlinks (SQL) + related notes (**Mycelium** — Vectorize embeddings).
+- **The profile note** — the root note (`permalink: "/"`) is the garden's home (frontmatter
+  cascades garden-wide design, body renders at `/@user`). Live since 2026-06-15.
+- **Custom-domain home** — dogfood `francisfontaine.com` renders the owner's garden in place.
+- Export (md / ZIP / whole garden) · RSS per garden · OG images · dynamic theme CSS · CDN.
+- **The Obsidian bridge** (`garden-obsidian`) — account connect from the plugin,
+  bulk-publish progress modal, the "magic" status icon.
+- **Billing** built (Stripe — Checkout + Portal + signed webhook; ships safe-unconfigured).
+
+The remaining ~20% is **the door** (anonymous homepage polish — the first 10 seconds), the
+profile note's security role, and production ops. See *What's next*.
+
+## How we got here — history
+
+Built on `@stnd/core`. The profile-note model shipped 2026-06-15; custom-domain dogfood
+followed. The Obsidian plugin was reframed as **two products under the Standard umbrella** —
+*Atelier* (local studio: themes, snippets, writing — no account, works offline) and *Garden*
+(the web bridge: account, publish, sync). Recent sessions hardened the vertical rhythm
+(robust to empty `<div>`s), revived dead launcher commands (manifest `launcher:` key was
+unread → migrated to `hooks["launcher:action"]`), added account-connect from the plugin, the
+magic status icon, the bulk-publish progress modal, code syntax-highlighting in reading view,
+and scroll-only header reveal.
+
+## What's next — open
+
+### Profile note
+
+- [ ] **Role #3 — garden-wide `​```css` blocks.** Gated on origin isolation → ships *with*
+  custom domains: free CSS only on a custom domain / dedicated subdomain; the shared origin
+  `standard.garden/@user` keeps sanitized tokens only (arbitrary CSS is an attack surface).
+
+### Moderator panel (3 stubs in `ModeratorView.svelte`)
+
+- [ ] Notes view
+- [ ] User management
+- [ ] Activity log
+- [ ] all "coming soon".
+
+### Custom domains (`_domain-extended`) — gated on billing
+
+- [ ] Real ownership verification (`verifyCustomDomain` currently just flips a flag).
+- [ ] **Cloudflare for SaaS** (custom-hostname API) for client domains (never on the CF account).
+- [ ] Reactivate `_domain-extended`; cookie / origin-isolation hygiene.
+
+### Ops to ship
+
+- [ ] Deploy the compost worker (`wrangler deploy` from `workers/compost/`, then `wrangler tail`).
+- [ ] Apply remote migrations **0008** (rate_limits) + **0009** (seed_showcase).
+- [ ] **Stripe** — create the product + set keys (`docs/stripe-setup.md`) to activate billing.
+- [ ] **Passkeys** — one FaceID/TouchID test on a real device (code complete in `@stnd/account`).
+
+### The door (the 20% — visibility)
+
+- [ ] QA the anonymous **paste → URL** home as a stranger with no session (the first 10 seconds).
+- [ ] `stnd.build` landing page — the framework's public face (separate track).
+
+### Quality / debt
+
+- [ ] **Tests** — none yet. At minimum: slug resolution, note permissions, profile cascade.
+- [ ] `content.config.ts` — the R2 integration is still a placeholder.
+- [ ] Update packages after reviewing changelogs.
+
+### Plugin UX (Atelier / Garden)
+
+- [ ] Group the 10 flat settings tabs into **Atelier / Garden** families; move inline nav
+  styles to a class; visual separator between the two.
+- [ ] Enrich the connected-account card with real server stats (last sync, views).
+- [ ] Magic-icon sub-item: a modal when publishing without the right key.
+- [ ] The magic icon that acts as a status, could be nice to have a dropdown for its use in the parameters,... Hide - Tab bar - Status bar. That way user can have it either very accessible or following the obsidian interface philosophy
+- [ ] Verify the `graft:` top-level manifest key isn't dead (same cause as the old `launcher:`
+  bug) — the "Quote Selection" toolbar may not fire. It does fire, but almost to often.. need to talk about it, might be good if it dont trigger on "system button or menu" but only on content that reside inside a .prose
+  - [ ] Take a look at the editor floating bar in the editor, should offer the italic bold and etc options.
+
+ 
+### Bulk publish — "upload my whole photo portfolio with confidence"
+
+Driving criterion = **confidence**: see it progress · re-run without re-uploading everything ·
+*know* nothing is missing.
+
+- [ ] **Image dedup** by content hash (CDN URL = hash) — fast re-sync, quota preserved.
+- [ ] **Throttle** aware of rate limits (publish 60/min, attachments 30/min) + retry/backoff on 429.
+- [ ] **Resumption** — skip notes whose content hash hasn't changed.
+- [ ] **Post-sync reconciliation** — diff vault ↔ garden ("487 notes + 2310 images online, 0 missing").
+
+### Misc
+
+- [ ] Remove image-zoom on mobile
+- [ ] support `==highlight==`
+- [ ] power-user "space → next
+- [ ] media / screen separation" syntax
+- [ ] a "Bear"-like theme (software look).
+- [ ] About the editor, since we are vertically sliced, it might be a good idea to disable as many module as needed to have the currently mvp. We could simplify our life to only publish from obsidian for now. So we might just put the editor down for a moment. we allow anonymous import and obsidian thats it, once its verified, bring back edit mode (wich I guess wont take too long)
+- [ ] List and audit all the module in the project to see if everything follow the rules.
+- [ ] Isn't there a plan to code the necessary code for garden sass domain name from cloudflare? 
+- [ ] Confirm the paid plan, what is it... can be fuck cheap to give a chance at the community.. this strategy can be made in function to raise the price if needed. But the idea here to be able to survive from it at some point, Living in the city of quebec, I dont need much but 50k is the minimum we are aiming... it can take years to get there.. it will take years... but it would be nice to make a strategy tho.
+
+### Not now (Phase 3)
+
+Telegram bot · email gateway · iOS Share Sheet · AI profile auto-cluster · rich-text editor ·
+generative-AI writing (the anti-mission).
 
 ---
 
-## 🎯 What Is Standard Garden?
+## How it works — reference
 
-**A utility, not a platform.** Like WeTransfer for files or Pastebin for code, Standard Garden solves one problem exceptionally well:
+### Tech stack
 
-> **Turn any text into a gorgeous webpage in 10 seconds. No account needed.**
+- **Frontend** — Astro (static-first + islands) + Svelte 5 (runes only: `$state`/`$derived`/
+  `$effect`) + the Standard typography engine. View Transitions for navigation.
+- **Backend** — Cloudflare Pages Functions (edge, zero cold starts). API at `/api/*`.
+- **Database** — Cloudflare D1 (SQLite, FTS5). **Storage** — R2 (markdown + attachments).
+  **Search** — Vectorize (semantic / Mycelium graph).
 
-### Core Beliefs
+### Physical metaphors (naming)
 
-1. **Speed is Respect** - Paste, click, done. 10 seconds from thought to URL.
-2. **Beauty is Default** - 500 years of design applied automatically.
-3. **Friction is the Enemy** - No account, no config, just paste.
-4. **Progressive Enhancement** - Anonymous → Free Account → Paid (natural path).
-5. **Sustainability is Architecture** - Cloudflare edge, minimal JS, efficient storage.
+Code reads like a place you visit, not abstract CS:
 
----
+| Directory       | Metaphor     | Responsibility            |
+| :-------------- | :----------- | :------------------------ |
+| `garden/`       | The Domain   | business logic, entities  |
+| `shed/`         | The Tools    | shared utilities          |
+| `press/`        | The Printer  | typography engine         |
+| `atelier/`      | The Workshop | editor tools              |
+| `layouts/`      | The Terrain  | UI system                 |
+| `compass/`      | Navigation   | command palette           |
+| `modules/`      | Growth       | feature modules           |
 
-## 🎨 Powered by Standard Framework
+### Domain models
 
-Standard Garden is built on **@stnd/core** v0.18.68—a comprehensive content framework that provides:
+`Root` (CF environment — D1/R2/Vectorize bindings) · `User` (tier, role, api_key_hash) ·
+`Author` (public identity, username, custom domain) · `Note` (the atom — nano_id, slug,
+visibility, theme, style tokens, lang, expires_at) · `Garden` (a user's collection) ·
+`Mycelium` (backlinks + related).
 
-### Typography Engine (5 Locales)
+### The profile note (root-note model)
 
-- Smart quotes with locale awareness (EN, FR, DE, ES, IT)
-- Proper dashes, fractions, symbols
-- Orphan/widow prevention
-- Automatic punctuation enhancement
+The user's **root note** (`permalink: "/"`, slug `""`) IS their garden's home, with three roles:
+1. **frontmatter = garden-wide defaults** — its theme tokens cascade under every note
+   (`theme ← profile ← note`), cached on `user.settings.profileDefaults`.
+2. **body = the account page** at `/@user`. ✅ live.
+3. **`​```css` blocks = garden-wide CSS** (sanitized, origin-isolated). ⏳ role #3, see above.
 
-### 80+ Utility Functions
+One slug resolver (`Note.resolveFrontmatterSlug`, `permalink > slug`, allows `""`) is honored
+by publish, `Note.create`, and `Note.update`, so `permalink: "/"` lands idempotently from both
+Obsidian and the web writer. Schema: `packages/utils/profile-schema.js`.
 
-```javascript
-import {
-  slugify,
-  getExcerpt,
-  formatDate,
-  timeAgo,
-  getReadingTime,
-  validateEmail,
-} from "@stnd/utils";
-```
+> **Unpublish = hard delete.** "Unpublish" in Obsidian *permanently* deletes server-side
+> (`Note.destroy`: D1 row, R2 content, attachments, backlinks, Vectorize embedding, profile
+> cache). The local note stays (`publish: false`). Republishing creates a *new* note.
 
-### Bidirectional Backlinks
+### The six temperaments
 
-- Wiki-style `[[linking]]`
-- Automatic graph generation
-- Mycelium network for related notes
+We apply the right one automatically (users don't pick): Construct (Swiss) · Blueprint
+(Technical) · Letter (Humanist) · Chronicle (Editorial) · Treatise (Academic) · Exhibit
+(Gallery). All built on `@stnd/styles` CSS variables.
 
-### Module Architecture
 
-- Modular, auto-discovering modules
-- Routes, styles, fonts, scripts all in one place
-- True feature isolation
+> [!Question] Francis
+> That... its written in the doc, but nothing in the todos for the code, and I'm actually not sure about this one, I think human might prefer to put it themself or it will feel that we play with their content.
+> 
+> In the obsidian plugin, there is however a button to ask the ai to generate a custom theme for the note and [ ] that might need some time to think about this one, first I'd like it to use the cloudflare ai instead of directly anthropic, does call can be cheap as not a lot of thinking need, but we do have to enrich the default prompt
 
-### Grid & Design System
 
-- 12-column Swiss grid
-- Golden ratio (φ = 1.618) proportions
-- Automatic light/dark theming
-- 15KB CSS + 2KB JS (gzipped)
-
-**📖 Full Standard Framework documentation**: [packages/README.md](../../packages/README.md)
-
----
-
-## 🏗️ Architecture Overview
-
-### Tech Stack
-
-**Frontend**: Astro + Svelte 5 + **Standard Framework**
-
-- Static-first with islands of interactivity
-- View Transitions API for smooth navigation
-- Standard's typography engine for classical design
-
-**Backend**: Cloudflare Pages Functions
-
-- Edge compute with zero cold starts
-- Serverless API routes at `/api/*`
-
-**Database**: Cloudflare D1 (SQLite)
-
-- Full-text search with FTS5
-- Self-healing indexes
-
-**Storage**: Cloudflare R2
-
-- Markdown files as objects
-- Zero egress fees
-
-**Search**: Cloudflare Vectorize
-
-- AI-powered semantic search
-- Mycelium network connections
-
-### The Semantic Architecture (Physical Metaphors)
-
-We use **physical metaphors** instead of abstract programmer naming:
-
-| Directory          | Metaphor     | Responsibility           | Standard Features Used            |
-| ------------------ | ------------ | ------------------------ | --------------------------------- |
-| **`src/garden/`**  | The Domain   | Business logic, entities | Standard utils (slugify, excerpt) |
-| **`src/shed/`**    | The Tools    | Shared utilities         | Standard logger, i18n             |
-| **`src/press/`**   | The Printer  | Typography engine        | Standard typography, backlinks    |
-| **`src/atelier/`** | The Workshop | Editor tools             | Standard markdown modules         |
-| **`src/layouts/`** | The Terrain  | UI system                | Standard components, layouts      |
-| **`src/compass/`** | Navigation   | Command palette          | Standard utilities                |
-| **`modules/`**     | Growth       | Modules                  | Standard module architecture      |
-
----
-
-## 🚀 Quick Start
-
-### Installation
+### Quick start
 
 ```bash
-# Install dependencies
 npm install
-
-# Setup environment
-cp .env.example .env
+npm run dev            # Astro dev server (port 8089)
+npm run dev:all        # with Cloudflare Wrangler (SSR, port 8088)
+npm run build          # production build
+node scripts/manage-notes.mjs   # manage notes via CLI
+npm run db:reset:local          # reset local D1
 ```
 
-### Development
-
-```bash
-# Start Astro dev server (port 8089)
-npm run dev
-
-# Start with Cloudflare Wrangler (SSR, port 8088)
-npm run dev:all
-
-# Watch mode for Standard framework changes
-cd ../../apps/standard
-npm run dev
-```
-
-### Building
-
-```bash
-# Production build
-npm run build
-
-# Preview production build
-npm run preview
-
-# Run tests
-npm run test
-```
-
----
-
-## 📚 Key Features Powered by Standard
-
-### 1. **Classical Typography (Automatic)**
-
-```typescript
-// Standard's typography engine runs automatically
-// on all rendered content via rehype folios
-
-// Transforms:
-"Hello" → "Hello"    // Smart quotes (locale-aware)
--- → –               // En-dash
---- → —              // Em-dash
-1/2 → ½             // Unicode fractions
--> → →              // Arrows
-(c) → ©             // Symbols
-```
-
-Configured in `astro.config.mjs`:
-
-```javascript
-### 2. **Bidirectional Backlinks**
-  integrations: [
-    standard({
-      typography: {
-        enableSmartQuotes: true,
-        enableWidowPrevention: true,
-        defaultLocale: 'en'
-      },
-      moduleFolder: 'modules'
-    })
-  ]
-})
-```
-
-### 2. **Bidirectional Backlinks**
-
-```markdown
----
-title: "Typography in Digital Gardens"
----
-
-This note explores [[Swiss Design]] and [[Golden Ratio]].
-Those pages automatically show this note in their backlinks!
-```
-
-Rendered with Standard's components:
-
-```astro
----
-import Backlinks from '@stnd/modules/components/Backlinks'
----
-
-<Backlinks />
-```
-
-### 3. **Content Utilities**
-
-```typescript
-import {
-  slugify,
-  getExcerpt,
-  formatDate,
-  getReadingTime,
-  extractImageUrls,
-} from "@stnd/utils";
-
-// Process notes
-const slug = slugify(title); // "my-note"
-const excerpt = getExcerpt(body, { maxWords: 50 });
-const time = getReadingTime(body); // "5 minutes"
-const date = formatDate(created, "dot"); // "25.01.08"
-const images = extractImageUrls(content); // ["img1.jpg", "img2.png"]
-```
-
-### 4. **Standard Modules**
-
-Standard Garden uses Standard's module architecture for modular features:
-
-```typescript
-// modules/editor/editor.module.ts
-export default {
-  id: "editor",
-  roots: {
-    routes: [{ path: "/edit", entrypoint: "./pages/edit.astro" }],
-    styles: ["./editor.css"],
-    fonts: [{ source: "package", files: ["@fontsource-variable/inter"] }],
-  },
-};
-```
-
-**Auto-discovered** on build—no manual configuration!
-
-### 5. **Six Temperaments (Design Systems)**
-
-Standard Garden extends Standard's design tokens with six content-aware themes:
-
-1. **The Construct (International)** - Swiss minimalism
-2. **The Blueprint (Technical)** - Monospace, graph paper
-3. **The Letter (Humanist)** - Warm serif, cream paper
-4. **The Chronicle (Editorial)** - Newspaper authority
-5. **The Treatise (Academic)** - Journal-style, sidenotes
-6. **The Exhibit (Gallery)** - Museum minimalism
-
-All built on Standard's CSS variables:
-
-```css
-:root {
-  --color-background: ...; /* Page background (Standard token) */
-  --color-foreground: ...; /* Text color (Standard token) */
-  --color-accent: ...; /* Primary action color (Standard token) */
-  --measure: 60rem; /* Standard's optimal reading width */
-}
-```
-
----
-
-## 🌱 The Profile Note (root note model)
-
-> **File-over-app:** a user's **root note** — the one whose frontmatter declares
-> `permalink: "/"` (slug `""`) — IS their garden's home. One note, three roles:
->
-> 1. **frontmatter = garden-wide defaults.** Its theme tokens + `theme` preset
->    cascade _under_ every other note (`theme ← profile ← note`), so the whole
->    garden inherits a look unless a note overrides a key. (`Note.render` +
->    `Note.loadProfileDefaults`.)
-> 2. **body = the account page** rendered at `/@user`
->    (`modules/core/routes/@[username].astro` — renders the root note's body +
->    applies its design via `Base`). ✅ live.
-> 3. **`​```css` blocks = garden-wide CSS** (sanitized, origin-isolated). ⏳ not
->    yet built — the security piece, coupled to per-user sub-domains.
->
-> **One slug resolver** — `Note.resolveFrontmatterSlug` (`permalink` > `slug`,
-> allows `""`) — is honored by the publish route, `Note.create`, AND
-> `Note.update`, so `permalink: "/"` lands at slug `""` idempotently from both
-> Obsidian **and** the web writer. `Note.update` also treats frontmatter
-> `visibility` as the source of truth. Schema: `packages/utils/profile-schema.js`.
->
-> Known follow-ups: DELETE of the root note (no body → permalink not honored),
-> writer URL stale after a slug move (needs redirect), cascade does a DB query
-> per render (cache on `Author`), profile note must be `visibility: public`.
-
----
-
-## 🛠️ Standard Framework Integration
-
-### Remark/Rehype Modules Used
-
-```javascript
-// Automatically configured by Standard integration
-import remarkBacklinks from "@stnd/press/remark/backlinks";
-import remarkTags from "@stnd/press/remark/tags";
-import remarkObsidianLinks from "@stnd/press/remark/obsidian-links";
-import rehypeTypography from "@stnd/press/rehype/typography";
-```
-
-### Components Available
-
-```astro
----
-import Menu from '@stnd/ui/Menu'
-import Backlinks from '@stnd/ui/Backlinks'
-import ReadingTime from '@stnd/ui/ReadingTime'
-import Base from '@stnd/layout/Base'
----
-
-<Base>
-  <Menu depth={2} />
-  <article>
-    <ReadingTime content={content} />
-    <!-- Your content -->
-  </article>
-  <Backlinks />
-</Base>
-```
-
-### Utilities Available
-
-Over **80 utility functions** from Standard:
-
-**Text Processing**:
-
-- `slugify()`, `sanitizeSlugForFilename()`, `generateShortId()`
-
-**Content Extraction**:
-
-- `getExcerpt()`, `firstParagraph()`, `excerptWords()`
-- `extractFirstImage()`, `extractImageUrls()`
-
-**HTML Manipulation**:
-
-- `removeTags()`, `filterTags()`, `keepParagraphsWithImages()`
-
-**Date & Time**:
-
-- `formatDate()`, `getYear()`, `timeAgo()`
-
-**Analytics**:
-
-- `getReadingTime()`, `numberOfWords()`
-
-**Validation**:
-
-- `validateEmail()`, `isNanoId()`, `isExternal()`
-
-**Data**:
-
-- `deepMerge()`, `splitText()`, `filterData()`
-
-**See full API**: [packages/README.md](../../packages/README.md)
-
----
-
-## 📋 Development Commands
-
-### Standard-Specific
-
-```bash
-# Update Standard framework to latest
-npm run update
-
-# Check Standard integration health
-cd ../../apps/standard && npm run check
-```
-
-### Database
-
-```bash
-# Reset local D1 with fresh data
-npm run db:reset:local
-
-# Manage notes via CLI
-node scripts/manage-notes.mjs
-```
-
-### Testing
-
-```bash
-# All tests
-npm run test
-
-# Unit tests (Vitest)
-npm run test:unit
-
-# E2E tests (Playwright)
-npm run test:e2e
-
-# Test UI mode
-npm run test:ui
-```
-
----
-
-## 📖 Documentation
-
-### Internal Docs
-
-- **[ARCHITECTURE.md](./docs/ARCHITECTURE.md)** - Modular monolith structure
-- **[FRONTMATTER_SCHEMA.md](./docs/FRONTMATTER_SCHEMA.md)** - Note metadata
-- **[BACKLINKS.md](./docs/BACKLINKS.md)** - Wiki-style linking system
-- **[I18N_IMPLEMENTATION.md](./docs/I18N_IMPLEMENTATION.md)** - Multi-language support
-
-### Standard Framework Docs
-
-- **[Standard README](../../apps/standard/README.md)** - Full framework documentation
-- **[Standard Website](https://standard.ffp.co)** - Live documentation site
-- **[Standard GitHub](https://github.com/ZeFish/Standard)** - Source repository
-
-### Project Docs (Root)
-
-- **[AGENTS.md](../../AGENTS.md)** - AI collaboration guide
-- **[ATLAS.md](../../ATLAS.md)** - Design philosophy
-- **[CHANGELOG.md](../../CHANGELOG.md)** - Release history
-
----
-
-## 🎓 Key Architectural Decisions
-
-### 1. **Standard Framework for Typography**
-
-**Why**: 500 years of typographic tradition implemented in 15KB CSS + 2KB JS. We get:
-
-- Smart quotes, proper punctuation (automatic)
-- Golden ratio proportions
-- Swiss grid system
-- Locale-aware typography (5 languages)
-- Orphan/widow prevention
-
-**Alternative considered**: Building our own → Rejected (reinventing the wheel)
-
-### 2. **Module Architecture**
-
-**Why**: Standard's module system allows true modular features. Each module is:
-
-- Self-contained (routes, styles, fonts, scripts)
-- Auto-discovered (no manual config)
-- Removable without breaking others
-
-**Pattern**:
-
-```typescript
-// One file describes the entire feature
-export default {
-  id: "feature-name",
-  roots: { routes: [...], styles: [...], fonts: [...] }
-}
-```
-
-### 3. **Physical Metaphors**
-
-**Why**: Code reads like a place you visit, not abstract computer science.
-
-- `garden/` not `domain/`
-- `shed/` not `utils/`
-- `press/` not `renderer/`
-- `atelier/` not `editor/`
-
-Makes onboarding intuitive—even non-programmers understand the structure.
-
-### 4. **Cloudflare Edge Stack**
-
-**Why**: Standard Framework + Cloudflare = perfect match:
-
-- Edge delivery (Standard's static output)
-- Zero cold starts (Standard's minimal JS)
-- D1/R2 storage (Standard's content collections)
-- Vectorize search (Standard's backlinks graph)
-
-Cost: **<$200/month** at 10K users.
-
----
-
-## 🤝 Contributing
-
-### Getting Started
-
-1. **Read** [AGENTS.md](../../AGENTS.md) - Understand metaphors and mission
-2. **Study** [Standard README](../../apps/standard/README.md) - Learn framework capabilities
-3. **Check** [ARCHITECTURE.md](./docs/ARCHITECTURE.md) - Understand structure
-4. **Respect** the metaphors - Call it `Garden`, not `Domain`
-
-### Development Workflow
-
-```bash
-# 1. Create feature branch
-git checkout -b feature/my-feature
-
-# 2. Develop with hot reload
-npm run dev
-
-# 3. Test thoroughly
-npm run test
-
-# 4. Build production
-npm run build
-
-# 5. Document changes
-node scripts/manage-notes.mjs create "Feature Title" "Description..."
-
-# 6. Commit with meaningful message
-npm run commit
-```
-
-### Code Standards
-
-- **Svelte 5 Runes only** - Use `$state`, `$derived`, `$effect`
-- **Physical metaphors** - Never create `utils/`, use `shed/`
-- **Standard utilities** - Import from `@stnd/utils` before writing custom
-- **Document "why"** - Explain reasoning in comments
-
----
-
-## 💚 Philosophy
-
-Standard Garden is **not just a codebase**—it's a statement about what the web should be.
-
-Every line of code votes for:
-
-- **Beauty** over expediency
-- **Simplicity** over feature bloat
-- **Sustainability** over growth-at-all-costs
-- **Craft** over convenience
-
-We build on the **shoulders of giants**:
-
-- Johannes Gutenberg (baseline grid, 1455)
-- Aldus Manutius (optimal line height, 1501)
-- Josef Müller-Brockmann (Swiss grid systems)
-- Robert Bringhurst (typographic wisdom)
-
-And we extend their principles with modern tools:
-
-- **Standard Framework** (classical design meets modern web)
-- **Cloudflare Edge** (sustainable infrastructure)
-- **Astro + Svelte** (minimal JavaScript, maximum performance)
-
----
-
-## 📄 License
-
-Part of the Standard Garden ecosystem.
-
----
-
-## 🔗 Links
-
-- **Standard Framework**: [apps/standard/README.md](../../apps/standard/README.md)
-- **Standard Website**: [standard.ffp.co](https://standard.ffp.co)
-- **Standard GitHub**: [github.com/ZeFish/Standard](https://github.com/ZeFish/Standard)
-- **Standard npm**: [@stnd/core](https://www.npmjs.com/package/@stnd/core)
-
----
-
-**Standard Garden** — Pastebin for prose. Built with craft. ✨
-
-> "The details are not the details. They make the design."  
-> — Charles Eames
+### Data layer notes
+
+- Secrets: `.dev.vars` (local) + `wrangler secret put` (prod). **Never** in `wrangler.toml`.
+- Rate limiting: D1 `rate_limits` (migration 0008) — ai/theme 10/min, publish 60/min,
+  attachment 30/min (fail-open).
+- Compost: standalone cron worker `workers/compost/` (daily 04:00 UTC).
+
+### Framework integration
+
+Built on `@stnd/core` (the Astro orchestrator). Typography via `@stnd/press` remark/rehype
+(backlinks, tags, obsidian-links, typography). UI from `@stnd/ui` + layouts from
+`@stnd/layout`. 80+ utilities from `@stnd/utils`. → see [packages/README.md](../../packages/README.md)
+and the manual in `Kernel/Manual/`.

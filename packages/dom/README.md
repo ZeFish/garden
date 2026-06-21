@@ -1,3 +1,13 @@
+---
+title: "@stnd/dom"
+status: active
+maturity: sprout
+type: package
+tags:
+  - package
+  - stnd
+---
+
 # @stnd/dom
 
 Lightweight DOM manipulation and extraction utilities.

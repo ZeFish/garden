@@ -1,3 +1,13 @@
+---
+title: "@stnd/utils"
+status: active
+maturity: tree
+type: package
+tags:
+  - package
+  - stnd
+---
+
 # @stnd/utils
 
 Pure utility functions for the Standard Ecosystem.

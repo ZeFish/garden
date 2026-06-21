@@ -1,3 +1,13 @@
+---
+title: "@stnd/art"
+status: active
+maturity: seed
+type: package
+tags:
+  - package
+  - stnd
+---
+
 # @stnd/art
 
 Generative identity-aware art components for the Standard Ecosystem.

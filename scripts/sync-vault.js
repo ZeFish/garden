@@ -6,11 +6,12 @@
  * then copies the resulting Obsidian .md notes into the linked Atelier vault.
  */
 import { execSync } from 'node:child_process';
+import { homedir } from "node:os";
 import { copyFileSync, existsSync, mkdirSync, readdirSync, lstatSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 const PROJECT_ROOT = resolve(process.cwd());
-const VAULT_FONTS_DIR = join(PROJECT_ROOT, "apps/portfolio/vault/Kernel/Fonts");
+const VAULT_FONTS_DIR = join(homedir(), "Documents/Atelier/Kernel/Fonts");
 // const VAULT_THEMES_DIR = join(PROJECT_ROOT, "apps/portfolio/vault/Kernel/Themes");
 
 console.log("=== 1. Running Generation Scripts ===\n");
