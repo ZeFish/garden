@@ -1,416 +1,178 @@
-# ::Syntax Pattern System
+# Système de Directives Typographiques (::syntax)
 
-The ::syntax system provides a friendly, readable notation for common layout patterns in markdown content. Inspired by Obsidian's callout syntax and MDX component model, it bridges the gap between plain markdown and complex HTML layouts.
+Le système `::syntax` fournit une notation simple et lisible pour concevoir des mises en page complexes directement dans vos fichiers Markdown. Inspiré de la syntaxe des callouts d'Obsidian et du modèle de composants MDX, il relie le texte brut et les structures HTML avancées.
 
-## Philosophy
+## Philosophie
 
-> "Markup should be readable by humans, not just machines." — Tim Berners-Lee
+> « Le balisage doit être lisible par les humains, pas seulement par les machines. » — Tim Berners-Lee
 
-The ::syntax system follows three principles:
+Le système `::syntax` repose sur trois principes :
 
-1. **Minimal** — Change as few lines as possible to achieve rich layouts
-2. **Readable** — Patterns are self-documenting and intuitive
-3. **Composable** — Patterns can be nested and combined naturally
+1. **Minimal** — Modifier le moins de lignes possible pour obtenir des mises en page riches.
+2. **Lisible** — Les modèles sont auto-documentés et intuitifs.
+3. **Composable** — Les structures peuvent être imbriquées et combinées naturellement.
 
-## Pattern Types
+## Types de Motifs
 
-### 1. Smart Paragraph Patterns
+### 1. Paragraphes Intelligents (Smart Paragraphs)
 
-Single-line directives that affect the **next paragraph** without needing ::end.
+Directives sur une seule ligne qui s'appliquent automatiquement au paragraphe suivant (sans avoir besoin de `::end`).
 
 ```markdown
 ::hero
 
-This paragraph will be rendered with hero styling (larger text).
+Ce paragraphe s'affichera avec une typographie de taille "hero" (très grande).
 ```
 
-**Renders as:**
+**Disponible :**
+- `::hero` — Paragraphe de taille Hero (très grand).
+- `::full` — Paragraphe occupant toute la largeur.
+- `::feature` — Paragraphe de taille Feature (grand).
+- `::editorial` — Style typographique littéraire ou éditorial.
+- `::excerpt` — Paragraphe d'extrait ou de résumé.
+- `::card` — Encapsule l'élément suivant dans une carte.
 
-```html
-<p class="hero">
-  This paragraph will be rendered with hero styling (larger text).
-</p>
-```
+### 2. Directives Inline
 
-**Available Smart Patterns:**
-
-- `::hero` — Hero-sized paragraph (extra large)
-- `::feature` — Feature-sized paragraph (large)
-
-### 2. Inline Patterns
-
-Single-line directives with immediate content.
+Directives courtes s'appliquant sur une seule ligne avec un contenu immédiat.
 
 ```markdown
-::note This is an important reminder for later.
+::note Ceci est un rappel important pour plus tard.
 ```
 
-**Renders as:**
+**Disponible :**
+- `::note` — Note en aside.
+- `::alert` — Alerte générale.
+- `::warning` — Alerte d'avertissement.
+- `::error` — Alerte d'erreur.
+- `::success` — Alerte de succès.
+- `::muted` — Paragraphe de texte atténué.
+- `::subtle` — Paragraphe de texte subtil.
+- `::space small|medium|large|xlarge` — Espacement vertical proportionnel.
+- `::download [libellé]` — Bouton de téléchargement pour la note.
+- `::video [url]` — Lecteur vidéo adaptatif pour YouTube, Vimeo, ou vidéo native.
 
-```html
-<aside class="note">This is an important reminder for later.</aside>
-```
+### 3. Blocs Complexes
 
-**Available Inline Patterns:**
-
-- `::note` — Inline note with aside styling
-- `::alert` — General alert box
-- `::warning` — Warning alert
-- `::error` — Error alert
-- `::success` — Success alert
-- `::muted` — Muted text paragraph
-- `::subtle` — Subtle text paragraph
-- `::space small|medium|large|xlarge` — Vertical spacing
-
-### 3. Block Patterns
-
-Multi-line containers with `::end` delimiter. Perfect for complex layouts.
+Conteneurs multi-lignes délimités par une directive d'ouverture et une ligne `::end`. Idéal pour les mises en page complexes.
 
 ```markdown
 ::callout tip
-This is a helpful tip that can span multiple lines.
-You can include **markdown** inside!
+Ceci est un conseil très utile qui peut s'étendre sur plusieurs lignes.
+Vous pouvez utiliser du **Markdown** à l'intérieur.
 ::end
 ```
 
-**Renders as:**
+## Blocs Intégrés
 
-```html
-<div class="callout" data-callout="tip">
-  <div class="callout-title">
-    <span class="callout-icon">💡</span>
-    <span class="callout-title-inner">Tip</span>
-  </div>
-  <div class="callout-content">
-    <p>
-      This is a helpful tip that can span multiple lines. You can include
-      <strong>markdown</strong> inside!
-    </p>
-  </div>
-</div>
-```
-
-## Built-in Block Patterns
-
-### Callouts (Obsidian-style)
+### Callouts (Style Obsidian)
 
 ```markdown
 ::callout note
-Standard callout with note styling
+Callout standard avec style de note.
 ::end
 
 ::callout + tip
-Collapsible callout that starts open (+ indicator)
+Callout pliable ouvert par défaut (+ indicateur).
 ::end
 
 ::callout - warning
-Collapsible callout that starts closed (- indicator)
+Callout pliable fermé par défaut (- indicateur).
 ::end
 ```
 
-**Callout Types:**
-
-- `note` (📝) — General notes
-- `tip` (💡) — Helpful tips
-- `info` (ℹ️) — Informational
-- `warning` (⚠️) — Warning messages
-- `danger` (⚡) — Danger/critical
-- `success` (✅) — Success messages
+**Types de Callouts supportés :**
+- `note` (📝) — Notes générales
+- `tip` (💡) — Conseils utiles
+- `info` (ℹ️) — Informations
+- `warning` (⚠️) — Avertissements
+- `danger` (⚡) — Dangers / critiques
+- `success` (✅) — Messages de succès
 - `question` (❓) — Questions
-- `quote` (💬) — Quotations
-- `abstract` (📋) — Abstract/summary
-- `bug` (🐛) — Bug reports
-- `example` (📄) — Examples
-- `failure` (❌) — Failures
-- `todo` (☑️) — Todo items
+- `quote` (💬) — Citations
+- `abstract` (📋) — Résumés
+- `bug` (🐛) — Rapports de bogues
+- `example` (📄) — Exemples
+- `failure` (❌) — Échecs
+- `todo` (☑️) — Liste de tâches
 
-### Layout Containers
+### Blocs de mise en page (Grilles et colonnes)
 
-```markdown
-::hero center
+Utilisez des séparateurs `---` sur une ligne vide pour diviser le contenu d'un bloc en plusieurs colonnes ou cellules.
 
-# Welcome to Standard Garden
-
-Beautiful typography meets Swiss grid systems.
-::end
-
-::small
-This content will be contained in a small-width container.
-Perfect for focused reading.
-::end
-
-::accent
-This content will be highlighted with accent styling.
-::end
-
-::feature-block
-This content will be displayed in a feature-sized container.
-::end
-
-::center
-This content will be centered on the page.
-::end
-```
-
-### Grid Layouts
-
-#### Columns (with separator)
-
+#### Colonnes équitables (`::columns`)
 ```markdown
 ::columns 2
-Left column content with **markdown** support.
-
+Contenu de la colonne de gauche.
 ---
-
-Right column content with images and links.
+Contenu de la colonne de droite.
 ::end
 ```
 
-#### Split (asymmetric columns)
-
-```markdown
-::split 8/4
-Main content area (8/12 width).
-
----
-
-Sidebar content (4/12 width).
-::end
-```
-
-#### Cards Grid
-
+#### Grille de cartes (`::cards`)
 ```markdown
 ::cards
-
-## Card One
-
-## Content for the first card.
-
-## Card Two
-
-## Content for the second card.
-
-## Card Three
-
-Content for the third card.
+### Carte 1
+Description de la première carte.
+---
+### Carte 2
+Description de la deuxième carte.
+---
+### Carte 3
+Description de la troisième carte.
 ::end
 ```
 
-The grid automatically detects the number of cards and distributes them evenly.
-
-#### Generic Grid
-
+#### Grille générique (`::grid`)
 ```markdown
 ::grid
-Item 1 content
-
+Premier élément de la grille.
 ---
-
-## Item 2 content
-
-Item 3 content
+Deuxième élément de la grille.
+---
+Troisième élément de la grille.
 ::end
 ```
 
-Auto-detects item count and creates responsive grid.
-
-### Media Patterns
-
-#### Image with Caption
-
+#### Disposition asymétrique (`::split`)
 ```markdown
-::image wide
-/path/to/image.jpg
-This is the image caption that appears below.
+::split 8/4
+Contenu principal (prend 8/12e de la largeur).
+---
+Barre latérale (prend 4/12e de la largeur).
 ::end
 ```
 
-#### Gallery
+### Galerie d'images
 
 ```markdown
 ::gallery
-/images/photo1.jpg
-
+https://images.unsplash.com/photo-1
 ---
-
-## /images/photo2.jpg
-
-/images/photo3.jpg
+https://images.unsplash.com/photo-2
 ::end
 ```
 
-### Interactive Patterns
-
-#### Button
+### Boutons cliquables
 
 ```markdown
 ::button primary
-[Click Me](/destination-url)
+[Visiter le site](https://standard.garden)
 ::end
 ```
 
-#### Form
+### Prévisualisation de Formulaire
 
 ```markdown
 ::form contact
-Name
+Nom complet
 Email
-Message
+Votre message
 ::end
 ```
 
-Creates a form with the specified fields. Automatically detects field types:
+## Intégration Technique
 
-- Email fields → `type="email"`
-- Message fields → `<textarea>`
-- Others → `type="text"`
-
-## Usage in Standard Garden
-
-The ::syntax system runs in the **pre-processing** stage, before markdown-it parses the content. This means:
-
-1. ✅ Patterns are transformed to HTML first
-2. ✅ Markdown inside patterns is processed normally
-3. ✅ Patterns can be nested (with care)
-4. ✅ Content remains portable (patterns are just directives)
-
-## Detection Logic
-
-The system only activates when it detects `::` at the start of a line:
-
-```markdown
-This won't trigger: ::hero (not at line start)
-
-::hero
-This will trigger (at line start)
-```
-
-## Pattern Priority
-
-Patterns execute in priority order (lower = first):
-
-1. **Priority 40** — Block patterns (::callout, ::columns, etc.)
-2. **Priority 50** — Smart paragraph patterns (::hero, ::feature)
-3. **Priority 60** — Inline patterns (::note, ::alert, etc.)
-
-This ensures complex blocks process before simple inline directives.
-
-## Debugging
-
-Unprocessed patterns are logged as warnings:
-
-```
-stdn::gd [Syntax] ⚠ Unprocessed pattern: ::unknown
-```
-
-Check your pattern name matches a registered pattern.
-
-## Examples
-
-### Blog Post Header
-
-```markdown
-::hero center
-
-# The Art of Typography
-
-## A journey through 500 years of printing tradition
-
-::end
-
-::note Published on December 27, 2025
-
-The golden ratio has guided...
-```
-
-### Documentation Page
-
-```markdown
-::callout + tip
-Use the `--ink` CSS variable instead of `--color-foreground` for better semantic clarity.
-::end
-
-::split 8/4
-
-## Main Content
-
-Your documentation content here with **markdown**.
-
----
-
-## Table of Contents
-
-- [Section 1](#section-1)
-- [Section 2](#section-2)
-
-::end
-```
-
-### Product Showcase
-
-```markdown
-::cards
-
-## Fast
-
-Lightning-fast edge rendering with Cloudflare Workers.
-
----
-
-## Beautiful
-
-Swiss typography applied automatically.
-
----
-
-## Sustainable
-
-$200/month for 10,000 users.
-
-::end
-```
-
-## Migration from 11ty
-
-If you're migrating from the legacy 11ty version, all patterns remain compatible. The only changes:
-
-1. `::hero` **without** `::end` → Smart paragraph pattern (affects next paragraph)
-2. `::hero-block` **with** `::end` → Block container (multi-paragraph hero section)
-
-Same applies to `::feature` and `::feature-block`.
-
-## Technical Details
-
-**Location:** `packages/press/typography/syntax.js`  
-**Stage:** `pre` (runs before markdown parsing)  
-**Priority:** `10` (runs very early)  
-**Integration:** Registered in typography plugin system
-
-The processor uses regex-based pattern matching with three handlers:
-
-- `processSmartParagraph()` — Matches `^::name$\n+paragraph`
-- `processInline()` — Matches `^::name content$`
-- `processBlock()` — Matches `^::name args\ncontent\n^::end`
-
-## Best Practices
-
-1. **Use smart patterns for single paragraphs** — Cleaner syntax
-2. **Use block patterns for complex content** — More control
-3. **Keep pattern nesting shallow** — Easier to debug
-4. **Always close with ::end** — For block patterns
-5. **Test patterns in isolation** — Before nesting
-
-## Future Enhancements
-
-Potential additions (not yet implemented):
-
-- `::tabs` — Tabbed content areas
-- `::accordion` — Collapsible sections
-- `::timeline` — Event timeline visualization
-- `::if condition` — Conditional rendering (from frontmatter)
-- Custom pattern registration API for user-defined patterns
-
----
-
-**The ::syntax system is your friend.** Use it to make content beautiful without writing HTML.
+- **Emplacement** : `packages/press/typography/syntax.js`
+- **Étape** : `pre` (s'exécute avant l'analyse markdown)
+- **Rendu Obsidian** : `apps/stnd-obsidian/src/features/syntax-preview/index.js`

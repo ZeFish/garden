@@ -142,6 +142,38 @@ function processInline(content, name, handler) {
 }
 
 /**
+ * Process Standalone Patterns
+ * A directive that stands on its own line with NO required content — only an
+ * optional label/args on the same line. Where `::note` needs text after it, a
+ * standalone like `::download` is meaningful by itself (and `::download My label`
+ * just customises it).
+ * Example: ::download  |  ::download Toutes les photos
+ *
+ * @param {string} content - Content to process
+ * @param {string} name - Pattern name
+ * @param {Function} handler - Handler function
+ * @returns {string} - Processed content
+ */
+function processStandalone(content, name, handler) {
+  const regex = new RegExp(`^[ \t>]*::${name}[ \t]*([^\\n]*)$`, "gm");
+
+  return content.replace(regex, (fullMatch, value) => {
+    try {
+      return handler({
+        type: "standalone",
+        name,
+        value: String(value).trim(),
+        args: String(value).trim(),
+        raw: fullMatch,
+      });
+    } catch (error) {
+      log.error(`Error in standalone pattern ::${name}:`, error);
+      return fullMatch;
+    }
+  });
+}
+
+/**
  * Process Block Patterns
  * Example: ::callout title\ncontent\n::end
  *
@@ -217,6 +249,11 @@ export function transform(content, context = {}) {
     // Process inline patterns
     if (type === "inline") {
       result = processInline(result, name, handler);
+    }
+
+    // Process standalone patterns (bare directive, optional label)
+    if (type === "standalone") {
+      result = processStandalone(result, name, handler);
     }
 
     // Process block patterns
@@ -344,6 +381,17 @@ registerPattern("muted", { type: "inline", priority: 60 }, (match) => {
 
 registerPattern("subtle", { type: "inline", priority: 60 }, (match) => {
   return `<p class="subtle">${match.value}</p>`;
+});
+
+// Download button — a neutral primitive. Press only emits the markup + the
+// `data-note-download` behaviour hook; the actual download (what it gathers, how
+// it zips) and the default label live in the consuming app, so this stays
+// framework-level and locale-agnostic. The author may bake a label:
+//   ::download                 → app fills the default label
+//   ::download Toutes les photos → uses the given label
+registerPattern("download", { type: "standalone", priority: 60 }, (match) => {
+  const label = (match.value || "").trim();
+  return `<button type="button" class="btn note-download" data-note-download>${label}</button>\n`;
 });
 
 /**

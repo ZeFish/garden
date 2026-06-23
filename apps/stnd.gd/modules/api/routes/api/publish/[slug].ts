@@ -281,6 +281,88 @@ function extToMime(ext: string): string {
 }
 
 /**
+ * GET handler - Fetch note metadata and content
+ * GET /api/publish/:slug
+ */
+export async function GET({ params, request, locals }: any) {
+  try {
+    const { root } = locals;
+    if (!root?.db) {
+      return json({ error: "Service unavailable" }, 503);
+    }
+
+    const apiKey = request.headers.get("x-api-key");
+    if (!apiKey) {
+      return json({ error: "Missing x-api-key header" }, 401);
+    }
+
+    const user = await authenticateApiKey(root.db, apiKey);
+    if (!user) {
+      return json({ error: "Invalid API key" }, 401);
+    }
+
+    const limited = await rateLimit(
+      root.db,
+      `publish:${user.id}`,
+      PUBLISH_RATE_LIMIT,
+      PUBLISH_RATE_WINDOW,
+    );
+    if (limited) return limited;
+
+    const slug = params.slug;
+    if (!slug) {
+      return json({ error: "Missing slug parameter" }, 400);
+    }
+
+    const isRoot = slug === "~root";
+
+    // Impersonate user so Note model permission checks pass
+    const User = (await import("@modules/core/models/User")).default;
+    root.user = new User({
+      id: user.id,
+      username: user.username,
+      email: user.email,
+      role: user.role,
+      tier: user.tier,
+    });
+
+    const { Note } = await import("@modules/core/models/Note");
+
+    const lookup = isRoot
+      ? `@${user.username}`
+      : `@${user.username}/${slug}`;
+    const existing = await Note.load(root, lookup, {
+      incrementViews: false,
+      checkPermissions: false,
+      applyThemeDefaults: false,
+    });
+
+    if (!existing || existing.raw.owner_id !== user.id) {
+      return json({ error: "Note not found" }, 404);
+    }
+
+    const content = existing.raw.content || "";
+    // Calculate SHA-256 hash of content
+    const msgUint8 = new TextEncoder().encode(content);
+    const hashBuffer = await crypto.subtle.digest("SHA-256", msgUint8);
+    const hashArray = Array.from(new Uint8Array(hashBuffer));
+    const contentHash = hashArray.map((b) => b.toString(16).padStart(2, "0")).join("");
+
+    return json({
+      success: true,
+      hash: contentHash,
+      updated_at: existing.raw.updated_at,
+      title: existing.raw.title,
+      visibility: existing.raw.visibility,
+      content: content,
+    }, 200);
+  } catch (error: any) {
+    log.error("Get API error:", error);
+    return json({ error: error.message || "Internal server error" }, 500);
+  }
+}
+
+/**
  * DELETE handler - Unpublish a note
  * DELETE /api/publish/:slug
  */
@@ -380,7 +462,7 @@ function json(data: any, status = 200) {
 
 function corsHeaders(): Record<string, string> {
   return getCorsHeaders(undefined, {
-    methods: ["PUT", "DELETE", "OPTIONS"],
+    methods: ["GET", "PUT", "DELETE", "OPTIONS"],
     headers: ["Content-Type", "x-api-key"],
   });
 }

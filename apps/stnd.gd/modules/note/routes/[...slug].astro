@@ -190,6 +190,9 @@ const hideLayout = !!(gardenBrand === false || gardenBrand === 'false');
   </Fragment>
 
   <script>
+    // The `::download` button's behaviour (gather the note's photos → zip → download).
+    import "@modules/core/client/note-download";
+
     document.addEventListener('click', async (e: Event) => {
       const target = (e.target as HTMLElement).closest<HTMLElement>('[data-note-action]');
       if (!target) return;
@@ -243,6 +246,17 @@ const hideLayout = !!(gardenBrand === false || gardenBrand === 'false');
 </Base>
 
 <style>
+  /* The ::download button — a centered call-to-action inside the note body.
+     (Global: the button is injected via the note's rendered markdown.) */
+  :global(.note-download) {
+    display: block;
+    margin: var(--space-2) auto;
+  }
+  :global(.note-download[disabled]) {
+    opacity: 0.6;
+    cursor: progress;
+  }
+
   /* Loading placeholders */
   .content-loading {
     min-height: 2rem;
