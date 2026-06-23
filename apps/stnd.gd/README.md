@@ -21,9 +21,9 @@ Standard ecosystem: built on `@stnd/*`, served from the Cloudflare edge.
 
 ## Where it's at — now
 
-**~80% done — the core loop is solid and in production** (write → parse frontmatter →
+**~85% done — the core loop is solid and in production** (write → parse frontmatter →
 temperament → HTML → edge). The code is clean (≈3 TODO/FIXME total). **20 modules active**,
-1 dormant (`_domain-extended`), **10 migrations** (0000–0009). **No automated tests yet.**
+1 dormant (`_domain-extended`), **10 migrations** (0000–0009). **No automated tests yet.** (Première version de production déployée le 2026-06-23).
 
 Working today:
 
@@ -36,7 +36,7 @@ Working today:
 - Export (md / ZIP / whole garden) · RSS per garden · OG images · dynamic theme CSS · CDN.
 - **The Obsidian bridge** (`garden-obsidian`) — account connect from the plugin,
   bulk-publish progress modal, the "magic" status icon.
-- **Billing** built (Stripe — Checkout + Portal + signed webhook; ships safe-unconfigured).
+- **Billing** configuré et opérationnel (Stripe — Checkout + Portal + signed webhook; configuré avec le prix `price_1TlLadL6cyLS8r6dTMZ3rewZ` le 2026-06-23).
 
 The remaining ~20% is **the door** (anonymous homepage polish — the first 10 seconds), the
 profile note's security role, and production ops. See *What's next*.
@@ -75,9 +75,9 @@ and scroll-only header reveal.
 
 ### Ops to ship
 
-- [ ] Deploy the compost worker (`wrangler deploy` from `workers/compost/`, then `wrangler tail`).
-- [ ] Apply remote migrations **0008** (rate_limits) + **0009** (seed_showcase).
-- [ ] **Stripe** — create the product + set keys (`docs/stripe-setup.md`) to activate billing.
+- [x] Deploy the compost worker (`wrangler deploy` from `workers/compost/`, then `wrangler tail`). (Déployé le 2026-06-23).
+- [x] Apply remote migrations **0008** (rate_limits) + **0009** (seed_showcase). (Vérifié le 2026-06-23).
+- [x] **Stripe** — create the product + set keys (`docs/stripe-setup.md`) to activate billing. (Configuré le 2026-06-23).
 - [ ] **Passkeys** — one FaceID/TouchID test on a real device (code complete in `@stnd/account`).
 
 ### The door (the 20% — visibility)

@@ -1,5 +1,8 @@
 # Stripe Setup — Paid tier ($4/month)
 
+> [!NOTE]
+> Configuration de production complétée le 2026-06-23 avec l'identifiant de prix `price_1TlLadL6cyLS8r6dTMZ3rewZ`. Les secrets Stripe ont été enregistrés dans l'environnement Cloudflare.
+
 > The billing module (`modules/billing/`) is fully wired and ships safely
 > unconfigured: actions return "Billing is not configured yet" and the webhook
 > answers 503 until the keys below are set. Tier flips happen ONLY in the
