@@ -16,6 +16,16 @@ export default {
   hooks: {
     "launcher:view": [
       {
+        trigger: "::account-settings",
+        component: "./views/AccountSettingsView.svelte",
+        meta: {
+          title: "Paramètres du compte",
+          desc: "Gérer l'abonnement et le domaine personnalisé",
+          icon: "settings",
+          size: { width: "standard", height: "large" },
+        },
+      },
+      {
         trigger: "::share",
         component: "./views/ShareView.svelte",
         meta: {
