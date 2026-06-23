@@ -105,7 +105,7 @@ export async function POST({ request, locals }: any) {
     const hashArray = Array.from(new Uint8Array(hashBuffer));
     const contentHash = hashArray.map((b) => b.toString(16).padStart(2, "0")).join("");
 
-    const r2Key = `${user.id}/obsidian/${slug}/${contentHash}.${ext}`;
+    const r2Key = `${user.id}/attachments/${contentHash}.${ext}`;
     const cdnUrl = `/cdn/${r2Key}`;
 
     const existing = await root.bucket.head(r2Key);
@@ -183,13 +183,12 @@ export async function GET({ request, locals }: any) {
     const url = new URL(request.url);
     const hash = url.searchParams.get("hash");
     const ext = url.searchParams.get("ext") || "bin";
-    const slug = url.searchParams.get("slug") || "attachments";
 
     if (!hash) {
       return json({ error: "Missing 'hash' query parameter" }, 400);
     }
 
-    const r2Key = `${user.id}/obsidian/${slug}/${hash}.${ext}`;
+    const r2Key = `${user.id}/attachments/${hash}.${ext}`;
     const existing = await root.bucket.head(r2Key);
     const cdnUrl = `/cdn/${r2Key}`;
 

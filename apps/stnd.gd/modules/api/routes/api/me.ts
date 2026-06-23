@@ -41,7 +41,7 @@ export async function GET({ request, locals }: any) {
 
   const keyHash = await hashApiKey(apiKey);
   const row = await root.db
-    .prepare('SELECT id, username FROM "user" WHERE api_key_hash = ?')
+    .prepare('SELECT id, username, tier FROM "user" WHERE api_key_hash = ?')
     .bind(keyHash)
     .first();
 
@@ -49,7 +49,31 @@ export async function GET({ request, locals }: any) {
     return json({ error: "Invalid API key" }, 401);
   }
 
-  return json({ username: row.username, id: row.id }, 200);
+  const stats = await root.db
+    .prepare(
+      `
+      SELECT 
+        COUNT(*) as notes_count,
+        SUM(views) as total_views,
+        MAX(updated_at) as last_sync
+      FROM notes
+      WHERE owner_id = ? AND composted = 0
+    `,
+    )
+    .bind(row.id)
+    .first();
+
+  return json(
+    {
+      username: row.username,
+      id: row.id,
+      tier: row.tier,
+      notesCount: (stats as any)?.notes_count || 0,
+      totalViews: (stats as any)?.total_views || 0,
+      lastSync: (stats as any)?.last_sync || null,
+    },
+    200,
+  );
 }
 
 export async function OPTIONS() {

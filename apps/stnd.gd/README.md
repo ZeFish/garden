@@ -56,7 +56,7 @@ and scroll-only header reveal.
 
 ### Profile note
 
-- [ ] **Role #3 — garden-wide `​```css` blocks.** Gated on origin isolation → ships *with*
+- [x] **Role #3 — garden-wide `​```css` blocks.** Gated on origin isolation → ships *with*
   custom domains: free CSS only on a custom domain / dedicated subdomain; the shared origin
   `standard.garden/@user` keeps sanitized tokens only (arbitrary CSS is an attack surface).
 
@@ -93,9 +93,9 @@ and scroll-only header reveal.
 
 ### Plugin UX (Atelier / Garden)
 
-- [ ] Group the 10 flat settings tabs into **Atelier / Garden** families; move inline nav
+- [x] Group the 10 flat settings tabs into **Atelier / Garden** families; move inline nav
   styles to a class; visual separator between the two.
-- [ ] Enrich the connected-account card with real server stats (last sync, views).
+- [x] Enrich the connected-account card with real server stats (last sync, views).
 - [ ] Magic-icon sub-item: a modal when publishing without the right key.
 - [ ] The magic icon that acts as a status, could be nice to have a dropdown for its use in the parameters,... Hide - Tab bar - Status bar. That way user can have it either very accessible or following the obsidian interface philosophy
 - [ ] Verify the `graft:` top-level manifest key isn't dead (same cause as the old `launcher:`

@@ -214,9 +214,9 @@ async function backfillAttachments(
   slug: string,
   nanoId: string,
 ) {
-  // Match CDN URLs for this user + slug: /cdn/{userId}/obsidian/{slug}/{uuid}.{ext}
+  // Match CDN URLs for this user: /cdn/{userId}/attachments/{hash}.{ext}
   const cdnPattern = new RegExp(
-    `/cdn/(${escapeRegExp(userId)}/obsidian/${escapeRegExp(slug)}/[^)\\s"']+)`,
+    `/cdn/(${escapeRegExp(userId)}/attachments/[^)\\s"']+)`,
     "g",
   );
 

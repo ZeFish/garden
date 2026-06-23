@@ -15,6 +15,7 @@ import NoteMetadata from "@modules/note/layouts/Note.metadata.astro";
 import NoteBacklinks from "@modules/note/layouts/Note.backlinks.astro";
 import NoteRelated from "@modules/note/layouts/Note.related.astro";
 import Base from "@modules/core/layouts/Base.astro";
+import PasswordGate from "@modules/password-gate/PasswordGate.astro";
 import Log from "@stnd/log";
 import type { Note as NoteType } from "@modules/core/models/Note";
 
@@ -93,6 +94,9 @@ if (note) {
 
 // Check ownership (only for database notes)
 const isOwner = root?.user?.raw?.id === note?.raw?.owner_id && root?.user?.raw?.isAuthenticated;
+
+const isLocked = !!(note?.isPasswordProtected && !isOwner);
+const passwordHash = isLocked ? await note.getPasswordHash() : null;
 
 // Resolve Identity
 const username = note?.raw?.username;
@@ -200,53 +204,41 @@ const hideLayout = !!(gardenBrand === false || gardenBrand === 'false');
     });
   </script>
 
+  {
+    isLocked ? (
+      <PasswordGate passwordHash={passwordHash} noteTitle={note.title || note.raw.title} noteId={String(note.raw.id)} />
+      <template id="gated-content">
+        <main class="rhythm prose note" data-gated-main>
+          <Forest noteMeta={note.raw} />
+        </main>
+        <div data-gated-footer-1>
+          <NoteMetadata noteMeta={note.raw} />
+        </div>
+        <div data-gated-footer-2>
+          <NoteBacklinks noteMeta={note.raw} embedded={true} />
+        </div>
+        <div data-gated-footer-3>
+          <NoteRelated noteMeta={note.raw} />
+        </div>
+      </template>
+    ) : (
+      <main class="rhythm prose note">
+        <Forest noteMeta={note.raw} />
+      </main>
+    )
+  }
 
+  <div slot="footer-col-1" id={isLocked ? "footer-col-1-target" : undefined}>
+    {!isLocked && <NoteMetadata noteMeta={note.raw} />}
+  </div>
 
-  <main class="rhythm prose note">
-    <!-- Database Note Content (deferred) -->
-    <Forest noteMeta={note.raw}>
-    </Forest>
-  </main>
+  <div slot="footer-col-2" id={isLocked ? "footer-col-2-target" : undefined}>
+    {!isLocked && <NoteBacklinks noteMeta={note.raw} embedded={true} />}
+  </div>
 
-
-
-
-
-    <div slot="footer-col-1">
-
-      <NoteMetadata noteMeta={note.raw}>
-      </NoteMetadata>
-    </div>
-
-
-
-
-
-
-
-    <!-- Right: Citations (Backlinks) - Only for database notes -->
-    <div slot="footer-col-2">
-
-      <NoteBacklinks noteMeta={note.raw} embedded={true}>
-      </NoteBacklinks>
-    </div>
-
-
-
-
-
-    <!-- Related Notes (deferred) - Only for database notes -->
-    <div slot="footer-col-3">
-
-      <NoteRelated noteMeta={note.raw}>
-      </NoteRelated>
-    </div>
-
-
-
-
-
-
+  <div slot="footer-col-3" id={isLocked ? "footer-col-3-target" : undefined}>
+    {!isLocked && <NoteRelated noteMeta={note.raw} />}
+  </div>
 
 </Base>
 

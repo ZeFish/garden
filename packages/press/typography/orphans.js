@@ -34,12 +34,18 @@ export const transform = (html, context = {}) => {
   // word with a non-breaking space. At that length, words are virtually
   // always function words (articles, prepositions, conjunctions) in any
   // language — there is no meaningful content word that short.
-  result = transformSafeText(result, (text) =>
-    text.replace(
-      /(^|[\s\u00A0])([^\s\u00A0]{1,2})[\s\u00A0]+/g,
-      (match, before, word) => before + word + rules.nonBreakingSpace,
-    ),
-  );
+  result = transformSafeText(result, (text) => {
+    let prev;
+    let current = text;
+    do {
+      prev = current;
+      current = current.replace(
+        /(^|[\s\u00A0])([^\s\u00A0]{1,2})[ \t\r\n]+/g,
+        (match, before, word) => before + word + rules.nonBreakingSpace,
+      );
+    } while (current !== prev);
+    return current;
+  });
 
   // Dictionary-based rule: longer function words (les, avec, dans, pour…)
   orphanWordList.forEach((word) => {
@@ -47,12 +53,18 @@ export const transform = (html, context = {}) => {
       // Use (^|[\s\u00A0]) instead of \b — \b only works with ASCII word
       // characters and misses accented words like "à", "où", "un", etc.
       const regex = new RegExp(
-        `(^|[\\s\\u00A0])(${word})[\\s\\u00A0]+`,
+        `(^|[\\s\\u00A0])(${word})[ \\t\\r\\n]+`,
         "gi",
       );
-      return text.replace(regex, (match, before, capturedWord) => {
-        return before + capturedWord + rules.nonBreakingSpace;
-      });
+      let prev;
+      let current = text;
+      do {
+        prev = current;
+        current = current.replace(regex, (match, before, capturedWord) => {
+          return before + capturedWord + rules.nonBreakingSpace;
+        });
+      } while (current !== prev);
+      return current;
     });
   });
 

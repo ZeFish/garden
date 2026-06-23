@@ -63,7 +63,7 @@ binding = "AI"
 [vars]
 PUBLIC_API_URL = "/api"
 GOOGLE_CLIENT_ID = "1039549655008-p7srsgbb9mudpvimg486peoi7hioo422.apps.googleusercontent.com"
-# STRIPE_PRICE_ID = "price_..." # Stripe Price ID for $4/month subscription (public id)
+STRIPE_PRICE_ID = "prod_UkrJzhqnwW6dmc" # Note: Stripe Checkout requires a price_... ID, not a prod_... ID
 
 [observability.logs]
 enabled = true

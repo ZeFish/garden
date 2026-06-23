@@ -17,6 +17,7 @@ import * as ObsidianBlocks from "./obsidian-blocks.js";
 import * as ExternalLinks from "./external-links.js";
 import * as Images from "./images.js";
 import * as Tags from "./tags.js";
+import * as Highlight from "./highlight.js";
 import * as Wikilinks from "./wikilinks.js";
 import * as Punctuation from "./punctuation.js";
 import * as Quotes from "./quotes.js";
@@ -43,6 +44,7 @@ export function initializeTypographyPlugins() {
   registerTypographyPlugin("typography-external-links", ExternalLinks);
   registerTypographyPlugin("typography-images", Images);
   registerTypographyPlugin("typography-tags", Tags);
+  registerTypographyPlugin("typography-highlight", Highlight);
   registerTypographyPlugin("typography-wikilinks", Wikilinks);
 
   // Post-processing (runs after HTML generation)

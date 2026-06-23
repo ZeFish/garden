@@ -32,6 +32,12 @@
     "wrangler": "^4.97.0",
     "yaml": "^2.8.2"
   },
+  "scripts": {
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "vitest": "^4.0.17"
+  },
   "publishConfig": {
     "access": "public"
   }

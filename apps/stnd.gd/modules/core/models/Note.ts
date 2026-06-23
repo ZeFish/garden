@@ -110,9 +110,34 @@ export class Note extends StandardModel<NoteData, Root> {
   static readonly RE_LINK = /\[.+?\]\(.+?\)/;
   static readonly RE_WIKILINK = /\[\[.+?\]\]/;
 
+  private _passwordHash: string | null | undefined;
+
   constructor(root: Root, raw: NoteData) {
     super(root, raw);
     this._computeMetadata();
+  }
+
+  // ── Password Gate ───────────────────────────────────────────────
+
+  /** True when frontmatter contains a `password` field. */
+  get isPasswordProtected(): boolean {
+    return !!this.raw.frontmatter?.password;
+  }
+
+  /**
+   * SHA-256 hex hash of the frontmatter password.
+   * Uses Web Crypto (available on Cloudflare Workers & browsers).
+   * Returns null when no password is set.
+   */
+  async getPasswordHash(): Promise<string | null> {
+    if (this._passwordHash !== undefined) return this._passwordHash;
+    const pw = this.raw.frontmatter?.password;
+    if (!pw) { this._passwordHash = null; return null; }
+    const msgUint8 = new TextEncoder().encode(String(pw));
+    const hashBuffer = await crypto.subtle.digest("SHA-256", msgUint8);
+    const hashArray = Array.from(new Uint8Array(hashBuffer));
+    this._passwordHash = hashArray.map((b) => b.toString(16).padStart(2, "0")).join("");
+    return this._passwordHash;
   }
 
   get cascadedFrontmatter(): Record<string, any> {
@@ -532,7 +557,16 @@ export class Note extends StandardModel<NoteData, Root> {
           for (const row of attachments.results) {
             const r2Key = row.id as string;
             if (r2Key) {
-              await bucket.delete(r2Key);
+              const otherNotes = await db
+                .prepare(
+                  "SELECT COUNT(*) as count FROM notes WHERE nano_id != ? AND content LIKE ?",
+                )
+                .bind(nanoId, `%${r2Key}%`)
+                .first();
+
+              if (!otherNotes || otherNotes.count === 0) {
+                await bucket.delete(r2Key);
+              }
             }
           }
         }
@@ -969,7 +1003,7 @@ export class Note extends StandardModel<NoteData, Root> {
         scripts: frontmatterTyped.scripts || [],
         styles: frontmatterTyped.styles || [],
       },
-      frontmatter: press.frontmatter,
+      frontmatter: Note._stripSensitiveFrontmatter(press.frontmatter),
     };
   }
 
@@ -1832,6 +1866,28 @@ export class Note extends StandardModel<NoteData, Root> {
     }
 
     return parts.join("; ");
+  }
+
+  // ── Sensitive frontmatter stripping ───────────────────────────────
+  //
+  // Keys listed here are removed from frontmatter before it reaches
+  // the client (render output, API responses, RSS).
+
+  private static readonly SENSITIVE_FM_KEYS = new Set(["password"]);
+
+  /** Return a shallow copy of `fm` with sensitive keys removed. */
+  private static _stripSensitiveFrontmatter(
+    fm: Record<string, any> | undefined,
+  ): Record<string, any> | undefined {
+    if (!fm) return fm;
+    let hasSensitive = false;
+    for (const key of Note.SENSITIVE_FM_KEYS) {
+      if (key in fm) { hasSensitive = true; break; }
+    }
+    if (!hasSensitive) return fm;
+    const clean = { ...fm };
+    for (const key of Note.SENSITIVE_FM_KEYS) delete clean[key];
+    return clean;
   }
 
   // ── Backward-compatible aliases (garden metaphors → CRUD names) ──────────
