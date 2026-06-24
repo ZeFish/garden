@@ -155,7 +155,19 @@ cp packages/fonts/nom-de-la-police/nom-de-la-police.md vault/Atelier/Kernel/Font
 find packages/fonts -mindepth 2 -maxdepth 2 -name "*.md" -exec cp {} vault/Atelier/Kernel/Fonts/ \\;
 \`\`\`
 
+## 🔄 Registering the Font in the Web Ecosystem
+
+To make the font package available to themes and the Astro application, you **must** add it to the `dependencies` list of the central fonts module in [packages/modules/fonts/index.module.js](file:///Users/francisfontaine/Documents/GitHub/utopie/packages/modules/fonts/index.module.js):
+
+```javascript
+  dependencies: [
+    ...
+    "@stnd/fonts/nom-de-la-police",
+  ]
+```
+
 ---
+
 
 ## ⚠️ Configuration des thèmes Obsidian (Le piège des polices statiques vs variables)
 

@@ -1,0 +1,63 @@
+// reveal theme — token VALUES live in tokens.yaml (single source of truth).
+// This file keeps only web-only structural CSS.
+//
+// Reveal — The Darkroom. Camera engravings, Leica red highlights, monochrome ink,
+// tight technical labels. Optimized for photo editing, clean grids, and high-fidelity focus.
+@use "./tokens.generated";
+
+:root[data-theme="reveal"],
+[data-theme="reveal"] {
+  background: var(--color-background);
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-header);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 700;
+  }
+
+  h1 {
+    font-size: var(--size-2xl);
+    letter-spacing: 0.12em;
+    border-bottom: 2px solid var(--color-foreground);
+    padding-block-end: var(--space-2);
+  }
+
+  h2 {
+    font-size: var(--size-xl);
+    border-bottom: var(--border);
+    padding-block-end: var(--space);
+  }
+
+  h3 {
+    font-size: var(--size-lg);
+  }
+
+  /* Leica safety styling */
+  .callout {
+    border-left: 3px solid var(--color-accent);
+    background: var(--color-surface-low);
+  }
+
+  /* Technical tables */
+  table th {
+    font-family: var(--font-header);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-size: var(--size-xs);
+  }
+
+  table {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Code tags as camera engravings */
+  .prose code:not(pre code) {
+    background: var(--color-surface);
+    color: var(--color-foreground);
+    border: var(--border);
+    padding-inline: 0.3em;
+    border-radius: var(--radius);
+    font-size: var(--size-xs);
+  }
+}

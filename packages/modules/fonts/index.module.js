@@ -33,6 +33,7 @@ export default {
     "@stnd/fonts/cargo-monument-grotesk",
     "@stnd/fonts/cargo-synt",
     "@stnd/fonts/courier-prime",
+    "@stnd/fonts/din-condensed",
     "@stnd/fonts/eb-garamond",
     "@stnd/fonts/fern",
     "@stnd/fonts/forrest",
