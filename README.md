@@ -21,6 +21,8 @@ framework + the norms) · [[GARDEN]] (the publication). Project management lives
   own `README.md` is its single source of truth** (frontmatter `status`/`maturity` +
   present / past / future + reference). The list, statuses, and the aggregated to-do board:
   **[[PROJECTS]]**.
+  - **Le Manuel (`apps/stnd.build/modules/manual/content/`)** — La référence technique du framework `@stnd/*` (tous les paquets, tokens CSS, guides de syntaxe, et documentation des erreurs fatales). Publié sur **stnd.build**.
+  - **Le Guide (`apps/stnd.gd/modules/guide/content/`)** — La documentation narrative et philosophique expliquant le *comment* et le *pourquoi* de Standard Garden (flux d'écriture, protocoles, et philosophie). Publié sur **standard.garden/docs**.
 - **`packages/`** — the `@stnd/*` framework. See **[[STANDARD]]**.
 - **`vault/`** — the personal Obsidian vault (symlinked to `~/Documents/Atelier`).
 
@@ -120,7 +122,8 @@ These are documented compiler/runtime quirks in Astro and Vite that we have acti
 | Need | Go |
 | :--- | :--- |
 | A project's state + its to-dos | that project's `README.md` · **[[PROJECTS]]** (dashboard + aggregated tasks) |
-| The framework (`@stnd/*`) + the roadmap | **[[STANDARD]]** · `packages/` · the manual `Kernel/Manual/` |
+| Le Framework (`@stnd/*`) + Spécifications | **[[STANDARD]]** · `packages/` · Le Manuel ([manual/](file:///Users/francisfontaine/Documents/GitHub/utopie/apps/stnd.build/modules/manual/content)) |
+| La philosophie + Guide utilisateur | Le Guide ([guide/](file:///Users/francisfontaine/Documents/GitHub/utopie/apps/stnd.gd/modules/guide/content)) · **[[GARDEN]]** |
 | The product | **[[GARDEN]]** · `apps/stnd.gd/README.md` |
 | The substrate / vault conventions | **[[VAULT]]** · `vault/README.md` |
 | The human, the story, the *why* | the vault — [Atelier/README.md](vault/Atelier/README.md) (Human Context & Privacy) |

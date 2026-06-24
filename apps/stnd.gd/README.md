@@ -7,13 +7,14 @@ tags:
   - projet
   - stnd
   - garden
+theme: kernel
+created: 2026-06-20 12:22
+modified: 2026-06-24 14:03
 ---
 
 # Garden
 
-**Pastebin for Prose.** The fastest way from thought to a beautiful URL — paste any text,
-get a gorgeous page in ~10 seconds, no account needed. The **publication** pillar of the
-Standard ecosystem: built on `@stnd/*`, served from the Cloudflare edge.
+**Pastebin for Prose.** The fastest way from thought to a beautiful URL — paste any text, get a gorgeous page in ~10 seconds, no account needed. The **publication** pillar of the Standard ecosystem: built on `@stnd/*`, served from the Cloudflare edge.
 
 > A utility, not a platform — like WeTransfer for files. Beliefs: **speed is respect ·
 > beauty is default · friction is the enemy · sustainable by architecture** (10k users for

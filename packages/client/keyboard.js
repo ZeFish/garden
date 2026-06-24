@@ -98,7 +98,7 @@ export function registerShortcut({
   if (shortcutRegistry.has(shortcutId)) {
     log.error(
       `Duplicate keyboard shortcut registered: ${shortcutId}`,
-      `\nSee: https://stnd.build/manual/duplicate-shortcut`,
+      `\nSee: https://stnd.build/manual/5-reference/duplicate-shortcut`,
     );
   }
 

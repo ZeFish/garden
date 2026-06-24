@@ -751,7 +751,7 @@ export class Press {
         `press.images: "${hasFrom ? "from" : "to"}" is set but ` +
           `"${hasFrom ? "to" : "from"}" is missing.\n` +
           `Declare both (local-assets mode) or neither (passthrough).\n` +
-          `See: https://stnd.build/manual/press-images-incomplete`,
+          `See: https://stnd.build/manual/5-reference/press-images-incomplete`,
       );
     }
     if (hasFrom && hasTo && import.meta.env?.SSR) {

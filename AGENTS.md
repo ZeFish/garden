@@ -9,7 +9,7 @@ This file exists only because some AI tools look for `AGENTS.md` by name. It hol
 no rules of its own, so nothing can drift out of sync.
 
 The framework architecture and the full manual are published at **stnd.build**
-(source in `vault/Atelier/Kernel/Manual/`); each package documents itself in its
+(source in `apps/stnd.build/modules/manual/content/`); each package documents itself in its
 own `README.md`.
 
 _(This file used to carry ~880 lines of architecture notes. That content was

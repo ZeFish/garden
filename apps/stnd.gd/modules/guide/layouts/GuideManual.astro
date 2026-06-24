@@ -45,7 +45,7 @@ const now = new Date();
 const dateStr = now.toISOString().split("T")[0];
 
 // Collect content docs for sidebar navigation
-const glob = import.meta.glob("../../../../../guide/**/*.md", {
+const glob = import.meta.glob("../content/**/*.md", {
   query: "?raw",
   import: "default",
   eager: true,

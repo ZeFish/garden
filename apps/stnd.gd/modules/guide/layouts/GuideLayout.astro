@@ -26,7 +26,7 @@ const { title, description, headings = [], currentSlug } = Astro.props;
 
 // Load all guide content for the navigation
 const glob = import.meta.glob(
-  "../../../../../guide/**/*.md",
+  "../content/**/*.md",
   {
     query: "?raw",
     import: "default",

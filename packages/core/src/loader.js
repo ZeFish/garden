@@ -183,7 +183,7 @@ export async function loadModules({
       const task = tasks[index];
       if (result.status === "rejected") {
         log.fatal(
-          `Failed to load module: ${task.resolvedPath}\nSee: https://stnd.build/manual/module-load-failure`,
+          `Failed to load module: ${task.resolvedPath}\nSee: https://stnd.build/manual/5-reference/module-load-failure`,
           result.reason,
         );
       }
@@ -196,7 +196,7 @@ export async function loadModules({
         if (task.sourceModule) {
           errorMsg += `\n  Required by: "${task.sourceModule}" module`;
         }
-        errorMsg += `\nSee: https://stnd.build/manual/core-is-not-a-module`;
+        errorMsg += `\nSee: https://stnd.build/manual/5-reference/core-is-not-a-module`;
         log.fatal(errorMsg);
       }
 
@@ -210,7 +210,7 @@ export async function loadModules({
         if (task.sourceModule) {
           errorMsg += `  Required by: "${task.sourceModule}" module\n`;
         }
-        errorMsg += `See: https://stnd.build/manual/content-validation`;
+        errorMsg += `See: https://stnd.build/manual/5-reference/content-validation`;
         log.fatal(errorMsg);
       }
 
@@ -225,7 +225,7 @@ export async function loadModules({
               `\n  Path 1: ${existingPath}` +
               `\n  Path 2: ${resolvedPath}` +
               `\n  Every module must have a unique ID.` +
-              `\n  See: https://stnd.build/manual/module-duplicate-id`,
+              `\n  See: https://stnd.build/manual/5-reference/module-duplicate-id`,
           );
         }
       }
@@ -276,7 +276,7 @@ export async function loadModules({
 
       if (!idToPath.has(depId)) {
         log.fatal(
-          `Module "${moduleId}" has unresolved dependency: "${rawDep}"\nSee: https://stnd.build/manual/module-dependency-unresolved`,
+          `Module "${moduleId}" has unresolved dependency: "${rawDep}"\nSee: https://stnd.build/manual/5-reference/module-dependency-unresolved`,
         );
       }
 
@@ -302,7 +302,7 @@ export async function loadModules({
 
   if (sortedIds.length !== allIds.length) {
     log.fatal(
-      "Circular dependency detected in module graph.\nSee: https://stnd.build/manual/module-dependency-circular",
+      "Circular dependency detected in module graph.\nSee: https://stnd.build/manual/5-reference/module-dependency-circular",
     );
   }
 

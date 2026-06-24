@@ -36,7 +36,7 @@
  *
  * Observed on Astro 6.0.8 / Vite 7.x. Still not fixed upstream.
  * Full documentation:
- *   https://stnd.build/manual/04-api-reference/03-vault-loader
+ *   https://stnd.build/manual/4-system/api-reference-vault-loader
  * ─────────────────────────────────────────────────────────────────
  *
  * @example
@@ -503,7 +503,7 @@ export function vaultLoader(options: VaultLoaderOptions): Loader {
         log.fatal(
           `CRITICAL FAILURE: Scanned ${skipped} files but 0 were published.\n` +
             `This usually indicates a fatal error parsing frontmatter (e.g., corrupted YAML parser).\n` +
-            `See: https://stnd.build/manual/vault-empty\n` +
+            `See: https://stnd.build/manual/5-reference/vault-empty\n` +
             `Aborting build to prevent deploying an empty site.`,
         );
         process.exit(1);
@@ -533,7 +533,7 @@ export function vaultLoader(options: VaultLoaderOptions): Loader {
           .forEach((b) => (warnMsg += `  - ${b.file} -> [[${b.link}]]\n`));
         if (brokenLinks.length > 5)
           warnMsg += `  ... and ${brokenLinks.length - 5} more.\n`;
-        warnMsg += `See: https://stnd.build/manual/broken-link`;
+        warnMsg += `See: https://stnd.build/manual/5-reference/broken-link`;
         log.warn(warnMsg);
       }
 
@@ -543,7 +543,7 @@ export function vaultLoader(options: VaultLoaderOptions): Loader {
       log.warn(
         `⚠ getCollection("vault") returns [] in dev mode (Astro 6 limitation with custom loaders + injected routes). ` +
           `Use \`import { vault } from "@stnd/loader/vault"\` instead. ` +
-          `Details: https://stnd.build/manual/04-api-reference/03-vault-loader`,
+          `Details: https://stnd.build/manual/4-system/api-reference-vault-loader`,
       );
     },
   };

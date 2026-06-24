@@ -10,7 +10,7 @@ import { Press } from "@stnd/press";
 export const prerender = false;
 
 const glob = import.meta.glob(
-  "../../../../../guide/**/*.md",
+  "../content/**/*.md",
   {
     query: "?raw",
     import: "default",
@@ -20,29 +20,39 @@ const glob = import.meta.glob(
 
 const allPages = Press.fromGlob(glob);
 
+// Map categories to user-friendly titles
+const CATEGORY_MAP: Record<string, string> = {
+  "1-getting-started": "Chapter I: Entering the Garden",
+  "2-philosophy": "Chapter II: The Spirit of the Place",
+  "3-protocols": "Chapter III: Technical Protocols",
+};
+
 // Group by category (first part of permalink)
 const grouped = allPages.reduce(
   (acc, page) => {
     const permalink = page.slug;
-    const category = permalink.includes("/")
+    const categoryRaw = permalink.includes("/")
       ? permalink.split("/")[0]
       : "General";
-    const catKey = category.charAt(0).toUpperCase() + category.slice(1);
+    const category = CATEGORY_MAP[categoryRaw] || categoryRaw.charAt(0).toUpperCase() + categoryRaw.slice(1);
 
-    if (!acc[catKey]) acc[catKey] = [];
-    acc[catKey].push(page);
+    if (!acc[category]) acc[category] = [];
+    acc[category].push(page);
     return acc;
   },
   {} as Record<string, any[]>,
 );
 
-// Reader's journey first, reference last (matches the manual's pattern)
+// Sort pages inside each category by title (decimals sort naturally: 1.1, 1.2...)
+Object.keys(grouped).forEach((cat) => {
+  grouped[cat].sort((a, b) => a.title.localeCompare(b.title));
+});
+
+// Reader's journey first, reference last
 const CATEGORY_ORDER = [
-  "Introduction",
-  "Getting-started",
-  "Protocols",
-  "Philosophy",
-  "Api-reference",
+  "Chapter I: Entering the Garden",
+  "Chapter II: The Spirit of the Place",
+  "Chapter III: Technical Protocols",
   "General",
 ];
 const categories = Object.keys(grouped).sort((a, b) => {

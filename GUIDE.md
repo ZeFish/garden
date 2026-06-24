@@ -16,20 +16,18 @@ visibility: private
 # The Guide — how & why
 
 > The **narrative** book. The *how* and the *why*: you read this one. Getting started, the
-> philosophy, the protocols. Content in `guide/`.
+> philosophy, the protocols. Content in `apps/stnd.gd/modules/guide/content/`.
 
-## Getting started
+## Chapter I: Entering the Garden
 
-`guide/introduction-welcome.md` · `getting-started-writer` · `-obsidian` · `-account` ·
-`-customization` · `-planting` · `-power-user`.
+`apps/stnd.gd/modules/guide/content/1-getting-started/` — `1.1-invitation.md` (1.1 L'Invitation) · `1.2-planting-the-seed.md` (1.2 Planter sa première note) · `1.3-web-writer.md` (1.3 L'Éditeur Web) · `1.4-obsidian-atelier.md` (1.4 L'Atelier Local : Obsidian) · `1.5-guardian-identity.md` (1.5 L'Identité de Gardien) · `1.6-styling-the-soil.md` (1.6 Nourrir le sol) · `1.7-artisan-shortcuts.md` (1.7 Raccourcis de l'Artisan).
 
-## Philosophy
+## Chapter II: The Spirit of the Place
 
-`guide/philosophy-three-pillars.md` · respect-for-`{author, user, world}` · `guide/ATLAS.md`.
+`apps/stnd.gd/modules/guide/content/2-philosophy/` — `2.1-three-pillars.md` (2.1 La Charte des Trois Respects) · `2.2-respect-for-the-author.md` (2.2 Le Respect de l'Auteur) · `2.3-respect-for-the-reader.md` (2.3 Le Respect du Lecteur) · `2.4-respect-for-the-world.md` (2.4 Le Respect du Monde) · `2.5-six-temperaments.md` (2.5 Les Six Tempéraments).
 
-## Protocols & API
+## Chapter III: Technical Protocols
 
-`guide/protocols-{commands, compost, mycelium}.md` · `guide/api-reference-{api, cli}.md` ·
-`guide/general-deep-linking.md`.
+`apps/stnd.gd/modules/guide/content/3-protocols/` — `3.1-commands-lexicon.md` (3.1 Le Langage des Commandes) · `3.2-mycelium-network.md` (3.2 Le Mycélium) · `3.3-compost-pipeline.md` (3.3 Le Compost) · `3.4-core-api-reference.md` (3.4 Spécifications de l'API) · `3.5-cli-tools-reference.md` (3.5 Commandes du CLI) · `3.6-deep-linking-protocols.md` (3.6 Les Liens Profonds).
 
-→ [[MANUAL]] (the reference book) · [[GARDEN]] · [[PROJECTS]]
+→ [MANUAL](./MANUAL.md) (the reference book) · [GARDEN](./GARDEN.md) · [PROJECTS](./PROJECTS.md)

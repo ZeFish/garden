@@ -14,7 +14,7 @@ const { slug } = Astro.params;
 
 // Load all guide content from the vault
 const glob = import.meta.glob(
-  "../../../../../guide/**/*.md",
+  "../content/**/*.md",
   {
     query: "?raw",
     import: "default",

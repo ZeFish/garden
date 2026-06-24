@@ -170,7 +170,7 @@ export function register(
       const errorMsg =
         `[Launcher] Fatal Collision: Trigger "${trigger}" already registered by "${existing.moduleId || "core"}". ` +
         `Attempting to register again from "${meta.moduleId || "unknown"}". ` +
-        `See: https://stnd.build/manual/launcher-trigger-collision`;
+        `See: https://stnd.build/manual/5-reference/launcher-trigger-collision`;
       log.error(errorMsg);
       throw new Error(errorMsg);
     }
