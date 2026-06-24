@@ -10,8 +10,8 @@ A creative studio monorepo: the **Standard** framework and every project built o
 framework + the norms) · [[GARDEN]] (the publication). Project management lives in [[PROJECTS]].
 
 > The human behind this — who Francis is, the story, the *why* — lives in the **vault**, not
-> the codebase. The repo stays code + docs. For user context: `vault/Atelier/` (and the
-> agent's memory).
+> the codebase. The repo stays code + docs. For user context and privacy rules, see
+> [Atelier/README.md](vault/Atelier/README.md).
 
 ---
 
@@ -87,6 +87,32 @@ Shell: **fish** with `eza` (`ll`/`ls`/`lt`), `bat` (`cat`), `zoxide` (`z`), `yaz
 Prefer modern CLIs: `fd`, `rg`, `fzf`, `jq`, `gh`, `lazygit`, `httpie`, `ffmpeg`,
 `imagemagick`, `tesseract`. The `obsidian` command drives the vault (see `vault/README.md`).
 
+## Active Workarounds & Hacks (AI Context)
+
+These are documented compiler/runtime quirks in Astro and Vite that we have active workarounds for:
+
+### 1. Injected Route `getCollection` Empty in Dev Mode (Astro Loader)
+- **Problem**: In Astro 6.x/7.x, calling `getCollection("vault")` inside routes injected via `injectRoute()` returns `[]` in development mode (`astro dev`), though production builds are unaffected. This is caused by virtual module hydration issues in Vite SSR context for dynamic routes.
+- **Workaround**: The vault loader writes all synced entries and indexes directly to `globalThis.__vaultInstance`. Injected routes use the global helper functions `getVaultEntries()` and `getVaultMeta()` to read from this singleton rather than calling `getCollection()`.
+- **Location**: [vault.ts](file:///Users/francisfontaine/Documents/GitHub/utopie/packages/loader/vault/vault.ts).
+
+### 2. Prerender Entrypoint Detection Failure (Astro 7 + Cloudflare)
+- **Problem**: Building under Astro 7 + `@astrojs/cloudflare` fails with `Could not find the prerender entry point in the build output. This is likely a bug in Astro.`
+- **Reason**: Astro 7's static builder expects the prerender environment chunk to start with `prerender-entry`. However, `@cloudflare/vite-plugin` overrides the environment's `entryFileNames` to name the chunk `index.js`.
+- **Workaround**: A custom post Vite plugin (`stnd-astro-7-workarounds`) intercepts the `prerender` environment configuration and forces `rollupOptions.output.entryFileNames` to `prerender-entry.[hash].mjs`.
+- **Location**: [standard.js](file:///Users/francisfontaine/Documents/GitHub/utopie/packages/core/standard.js).
+
+### 3. Client Build `index.html` Resolution Error (Astro 7 + Rollup)
+- **Problem**: The client build under Astro 7 fails with `Could not resolve entry module "index.html"`.
+- **Reason**: Astro 7 mutates `rolldownOptions.input` on the client environment configuration. When Rollup is used instead of Rolldown (default in Vite 7), Rollup ignores `rolldownOptions` and searches for `rollupOptions.input`. If empty, it defaults to looking for `index.html`.
+- **Workaround**: Our central Vite plugin `stnd-astro-7-workarounds` intercepts the Rollup `options(rollupOptions)` hook for the `client` environment, detects when `rollupOptions.input` is missing or resolving to default `index.html`, and copies inputs from `rolldownOptions.input` into `rollupOptions.input`.
+- **Location**: [standard.js](file:///Users/francisfontaine/Documents/GitHub/utopie/packages/core/standard.js).
+
+### 4. Dev Mode SSR Dependency Optimization Crashes (Vite + Cloudflare workerd)
+- **Problem**: When loading pages in development using `workerd`, Vite optimizes SSR dependencies dynamically one-by-one. Each optimization run replaces compiled chunks, causing concurrent requests in the browser to crash with `504 Gateway Timeout` or `The file does not exist` (Vite issues [#20867](https://github.com/vitejs/vite/issues/20867) and [#22004](https://github.com/vitejs/vite/issues/22004)).
+- **Workaround**: A custom Vite plugin `adeSsrDeps` pre-declares all major dependencies (Svelte, better-auth, Kysely, markdown-it, etc.) in `optimizeDeps.include` so they are fully optimized at server startup rather than on the fly.
+- **Location**: [astro.config.mjs](file:///Users/francisfontaine/Documents/GitHub/utopie/apps/stnd.gd/astro.config.mjs).
+
 ---
 
 ## Where to go next
@@ -97,7 +123,7 @@ Prefer modern CLIs: `fd`, `rg`, `fzf`, `jq`, `gh`, `lazygit`, `httpie`, `ffmpeg`
 | The framework (`@stnd/*`) + the roadmap | **[[STANDARD]]** · `packages/` · the manual `Kernel/Manual/` |
 | The product | **[[GARDEN]]** · `apps/stnd.gd/README.md` |
 | The substrate / vault conventions | **[[VAULT]]** · `vault/README.md` |
-| The human, the story, the *why* | the vault — `vault/Atelier/` |
+| The human, the story, the *why* | the vault — [Atelier/README.md](vault/Atelier/README.md) (Human Context & Privacy) |
 
 > `AGENTS.md` / `CLAUDE.md` / `GEMINI.md` / `.github/copilot-instructions.md` only exist
 > because AI tools auto-load those exact filenames. They point here. One source, zero drift.

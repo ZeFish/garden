@@ -10,53 +10,135 @@ tags:
 
 # @stnd/server
 
-Standard server-side infrastructure and utilities.
+Standard server-side infrastructure, data orchestrations, and edge utilities.
 
 ## Overview
 
-This package provides the foundational classes and middleware for building server-side logic in Standard applications. It includes base classes for models and roots, as well as utilities for authentication, CORS, error handling, and internationalization.
+`@stnd/server` is the backend core of the Standard framework. It provides base orchestrations for request contexts, data validation, and business logic execution. Built for edge-first runtimes (e.g., Cloudflare Workers, Astro middleware, Page Functions), it contains utilities for authentication, CORS, error boundaries, and internationalization.
 
-## Key Exports
+---
+
+## 1. Domain Infrastructure
+
+The package promotes clean separation between data layers and application logic through two core abstract classes:
 
 ### StandardRoot
-The base orchestrator for a Standard application. It manages environment variables, KV bindings, and visitor context.
-
-### StandardModel
-The base class for domain models. Provides a consistent pattern for data access and business logic.
-
-### Authentication (`/auth`)
-Utilities for JWT-based authentication and session management.
-- `signJWT(payload, secret)`
-- `verifyJWT(token, secret)`
-- `getSession(request, secret, cookieName)`
-- `createSession(data, secret)`
-
-### Error Handling (`/errors`)
-A robust error framework with HTTP semantics.
-- `Errors`: A collection of pre-defined error types (e.g., `authRequired`, `notFound`, `forbidden`).
-- `handleError(error)`: A unified error handler.
-- `withErrorHandling(handler)`: A higher-order function to wrap API handlers.
-
-### CORS (`/cors`)
-Middleware utilities for handling Cross-Origin Resource Sharing.
-- `getCorsHeaders(origin)`
-- `handleCorsPreflight(request)`
-
-### i18n (`/i18n`)
-Server-side language detection and management.
-- `detectLanguage(request)`: Detects user language from headers or cookies.
-- `getSupportedLanguages()`: Returns a list of supported locales.
-
-## Usage
+The global coordinator of a request. It maps edge variables (databases, KV caches, env variables) and visitor profiles into a single context.
 
 ```typescript
-import { StandardRoot, StandardModel } from "@stnd/server";
+import { StandardRoot } from "@stnd/server";
+import { Visitor } from "./Visitor";
 
-class MyRoot extends StandardRoot {
-  // Custom root logic
-}
+export class Root extends StandardRoot {
+  public visitor!: Visitor;
 
-class MyModel extends StandardModel {
-  // Custom model logic
+  // Custom extension: attach app-specific services
+  static async enter(context: any): Promise<Root> {
+    const root = await super.enter(context) as Root;
+    
+    // Wire local KV bindings
+    root.kv = root.env?.MY_APP_KV;
+    
+    // Initialize the Visitor model from headers/session cookies
+    root.visitor = await Visitor.fromUrl(root, context);
+    
+    return root;
+  }
 }
 ```
+
+### StandardModel
+The base class for all business data structures. Provides automatic serialization (stripping root circular references) and KV cache integration.
+
+```typescript
+import { StandardModel } from "@stnd/server";
+import type { Root } from "./Root";
+
+interface NoteData {
+  id: string;
+  title: string;
+  content: string;
+}
+
+export class Note extends StandardModel<NoteData, Root> {
+  // strip circular parent references for clean serialization in Svelte/React templates
+  toJSON() {
+    return this.raw;
+  }
+
+  // Automatic caching with Cloudflare KV
+  static async getCachedNote(root: Root, noteId: string): Promise<Note | null> {
+    const cacheKey = `note:${noteId}`;
+    
+    const data = await this.withCache<NoteData>(
+      root,
+      cacheKey,
+      async () => {
+        // Fetch from D1 SQL database on cache miss
+        return await root.db.prepare("SELECT * FROM notes WHERE id = ?").bind(noteId).first();
+      },
+      300 // TTL of 5 minutes (300 seconds)
+    );
+
+    return data ? new Note(root, data) : null;
+  }
+}
+```
+
+---
+
+## 2. Submodule API Reference
+
+### `/auth` (Authentication & Sessions)
+JWT token encoding/decryption and HTTP session management.
+
+*   `signJWT(payload, secret)`: Generates a JWT token.
+*   `verifyJWT(token, secret)`: Decrypts and validates a JWT token.
+*   `getSession(request, secret, cookieName)`: Reads and parses session cookies.
+*   `createSession(data, secret)`: Encodes a new session payload.
+
+```javascript
+import { signJWT, verifyJWT, getSession } from "@stnd/server/auth";
+
+const token = await signJWT({ userId: "user_123" }, env.JWT_SECRET);
+const session = await getSession(request, env.JWT_SECRET, "stnd_session");
+```
+
+### `/errors` (Error Boundary Framework)
+Standardized error mapping that handles HTTP semantics gracefully on the edge.
+
+*   `Errors`: A collection of pre-defined error builders throwing custom semantic errors (e.g., `authRequired()`, `notFound()`, `forbidden()`, `badRequest()`).
+*   `handleError(error)`: Translates internal exceptions into standard HTTP responses.
+*   `withErrorHandling(handler)`: Higher-order wrapper to secure API endpoints.
+
+```javascript
+import { Errors, withErrorHandling } from "@stnd/server/errors";
+
+export const POST = withErrorHandling(async ({ request, locals }) => {
+  const user = locals.user;
+  if (!user) {
+    throw Errors.authRequired("You must be logged in to plant a note.");
+  }
+  // handle note creation...
+});
+```
+
+### `/cors` (Cross-Origin Setup)
+Enforces header security boundaries in middleware or server routes.
+
+*   `getCorsHeaders(origin)`: Generates security headers for approved origins.
+*   `handleCorsPreflight(request)`: Intercepts and answers standard CORS preflight requests (`OPTIONS`).
+
+```javascript
+import { handleCorsPreflight, getCorsHeaders } from "@stnd/server/cors";
+
+export async function OPTIONS({ request }) {
+  return handleCorsPreflight(request);
+}
+```
+
+### `/i18n` (Language Detection)
+Auto-detects locales from HTTP parameters, headers, or cookies.
+
+*   `detectLanguage(request)`: Inspects `Accept-Language` headers and cookies to match supported languages.
+*   `getSupportedLanguages()`: Lists the active languages supported by standard themes.

@@ -51,6 +51,6 @@
     "@stnd/styles": "workspace:*",
     "glob": "^13.0.3",
     "workers-og": "^0.0.27",
-    "wrangler": "^4.97.0"
+    "wrangler": "^4.104.0"
   }
 }

@@ -10,69 +10,96 @@ tags:
 
 # @stnd/styles
 
-The CSS typography framework for the Standard Ecosystem.
+The CSS typography and design system framework for the Standard Ecosystem.
 
 ## Overview
 
-`@stnd/styles` is a comprehensive design system based on classical typography, the golden ratio, and OKLCH color math. It provides a solid foundation for building beautiful, readable, and consistent user interfaces with zero configuration.
+`@stnd/styles` is a comprehensive design system based on classical book design, the Golden Ratio, and OKLCH color spaces. It provides structural layout grids, clean typography scales, and automated color themes for all Standard applications with zero configuration.
 
-## Features
+---
 
-- **Classical Typography**: Automatically applies 500 years of typographic refinement to standard HTML elements.
-- **Golden Ratio Layout**: Major layout blocks and spacing are built on the golden ratio (`1.618`).
-- **Typographic Scale**: A harmonious font scale using the silver ratio (`1.414`).
-- **OKLCH Color Engine**: Generates complete, harmonious color palettes from a single seed color.
-- **Baseline Rhythm**: Every element is aligned to a consistent vertical grid.
-- **Prose Layout**: Optimized measure (line length) for maximum readability.
-- **Responsive**: Built-in support for various screen sizes, from mobile to ultra-wide.
-- **Specialized Modes**: First-class support for Dark Mode, Print styles, and E-Ink displays.
+## 1. Mathematical Spacing & Ratios
 
-## Design Tokens
+The system rejects arbitrary pixel coordinates. All spacing, font scaling, and line heights are tied to three mathematical constants:
 
-Standard uses CSS custom properties (variables) for its design tokens.
+*   **Golden Ratio** ($\phi \approx 1.618$): Governs structural widths, block margins, and main layout columns.
+*   **Silver Ratio** ($\theta \approx 1.414$): Governs the typographic scale and base vertical rhythm.
+*   **Halfstep** ($\sqrt{\phi} \approx 1.272$): Square root of the Golden Ratio, used for subheadings, margins, and inline gaps.
 
-### Typography
-- `--font-text`: The main body font.
-- `--font-interface`: The font for UI elements.
-- `--font-monospace`: The font for code and technical data.
-- `--size-base`: The base font size.
-- `--scale-[1-8]`: Ascending typographic scale.
-- `--scale-d[2-5]`: Descending typographic scale (small, micro, nano).
+---
 
-### Spacing
-- `--space`: The base spacing unit (aligned to baseline).
-- `--space-[2-12]`: Multiples of the base spacing.
-- `--space-d[2-8]`: Fractions of the base spacing.
+## 2. Typographic Scale
 
-### Colors (OKLCH)
-- `--color-accent`: The primary brand color.
-- `--color-background`: The page background.
-- `--color-foreground`: The primary text color.
-- `--color-surface`: Background for cards and panels.
+Standard applies a strict modular font scale to prevent typographic clashes. Body font sizes map to CSS custom properties:
+
+| CSS Variable | Scale Class | Value / Application |
+| :--- | :--- | :--- |
+| `--scale-8` | `.scale-8` | Large Display Title |
+| `--scale-4` | `h1` | Primary Document Header |
+| `--scale-2` | `h2` | Subheadings |
+| `--scale` | `body` | **Base Body Text ($1\text{rem}$)** |
+| `--scale-d2` | `.small`, `small` | Captions, Side Notes |
+| `--scale-d3` | `.smaller` | Footnotes |
+| `--scale-d4` | `.micro` | Meta Labels, Short Codes |
+| `--scale-d5` | `.nano` | Micro-badges |
+
+---
+
+## 3. Spacing Grid (Baseline Rhythm)
+
+Vertical rhythm is managed through a base unit `--space` (usually $1\text{rem}$ / $16\text{px}$). Multiples and fractions are locked:
+
+*   **Standard Spacing (Multiples)**:
+    *   `--space-2`, `--space-4`, `--space-8`, `--space-12`
+*   **Sub-units (Fractions)**:
+    *   `--space-half` (0.5x), `--space-third` (0.33x), `--space-d4` (0.25x), `--space-d8` (0.125x)
+
+Elements align to this grid through a strict rule: *the sum of an element's font-size, line-height, and margins must always be a multiple of `--space`.*
+
+---
+
+## 4. Color System (OKLCH Color Space)
+
+Instead of hardcoding colors, the system generates complete color palettes dynamically. By using OKLCH color mathematics, one seed color generates borders, backgrounds, surfaces, and active states with uniform perceived brightness:
+
+- `--color-accent`: Seed brand highlight color.
+- `--color-background` / `--color-foreground`: Automatically calculated base canvas colors.
+- `--color-surface`: Card/panel backgrounds.
 - `--color-border`: Border colors.
-- `--color-success`, `--color-warning`, `--color-error`, `--color-info`: Semantic status colors.
+- `--color-success` / `--color-warning` / `--color-error` / `--color-info`: Consistent status indicators.
 
-## Usage
+---
 
-In your main entry point (e.g., `App.astro` or `index.js`):
+## 5. Layout Modes & Templates
 
-```javascript
+Specialized styling rules load automatically depending on document attributes:
+
+*   **Prose Mode** (`.prose`): Restricts reading width to an optimal measure ($\approx 65\text{ch}$) to prevent eye strain.
+*   **Dark Mode**: Evaluated via system settings (`prefers-color-scheme`) or overridden with the `.theme-dark` class.
+*   **E-Ink Mode** (`.standard-eink`): Strips out all transforms, blurs, and animations, switching colors to pure high-contrast black and white to prevent ghosting on e-readers.
+
+---
+
+## Integration
+
+In your main SCSS stylesheet or Astro entry point:
+
+```scss
+// Load standard variables and layouts
 import "@stnd/styles/standard.scss";
 ```
 
-Or via the `@stnd/core` Astro integration which injects it automatically.
+### Style Files Anatomy
+- `standard.scss`: Framework index.
+- `_standard-01-token.scss`: Variable dictionary.
+- `_standard-02-color.scss`: Color space equations.
+- `_standard-03-typography.scss`: Typography stacks.
+- `_standard-06-prose.scss`: Prose limits and vertical alignments.
+- `_standard-11-forms.scss`: Field components.
+- `_standard-32-eink.scss`: High-contrast rules.
 
-## Files
-
-- `standard.scss`: The main entry point.
-- `_standard-01-token.scss`: Definition of all CSS variables.
-- `_standard-02-color.scss`: The OKLCH color engine.
-- `_standard-03-typography.scss`: Font faces and scales.
-- `_standard-06-prose.scss`: Styles for long-form text content.
-- `_standard-11-forms.scss`: Accessible and beautiful form styles.
-- `_standard-32-eink.scss`: Optimization for E-Ink displays.
-
+---
 
 ## What's next — open
 
-- [ ] **Audit / régime du framework CSS** — vérifier que tout est encore à notre standard (le premier jet date ; un petit régime est sûrement possible).
+- [ ] **Audit / regime du framework CSS** — vérifier que tout est encore à notre standard (le premier jet date ; un petit régime est sûrement possible).

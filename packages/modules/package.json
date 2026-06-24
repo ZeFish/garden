@@ -15,12 +15,12 @@
     "./*/*": "./*/*"
   },
   "dependencies": {
-    "@astrojs/sitemap": "^3.7.1",
+    "@astrojs/sitemap": "^3.7.3",
     "@stnd/icon": "workspace:*",
     "@stnd/log": "workspace:*",
     "@stnd/styles": "workspace:*",
     "@stnd/utils": "workspace:*",
-    "wrangler": "^4.97.0"
+    "wrangler": "^4.104.0"
   },
   "peerDependencies": {
     "astro": ">=5.0.0"

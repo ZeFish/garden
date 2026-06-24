@@ -12,7 +12,7 @@
     "dependencies": {
         "@stnd/log": "workspace:*",
         "@stnd/utils": "workspace:*",
-        "wrangler": "^4.97.0"
+        "wrangler": "^4.104.0"
     },
     "publishConfig": {
         "access": "public"

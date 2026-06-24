@@ -29,6 +29,6 @@
     "@stnd/icon": "workspace:*",
     "@stnd/store": "workspace:*",
     "@stnd/utils": "workspace:*",
-    "wrangler": "^4.97.0"
+    "wrangler": "^4.104.0"
   }
 }

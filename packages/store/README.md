@@ -350,17 +350,17 @@ STND_LOG_LEVEL=DEBUG astro dev
 Example output:
 
 ```
-::stnd:: [store] [provide] "user"
-::stnd:: [store] [provide] "search"
-::stnd:: [store] [inject] "user"
-::stnd:: [store] [inject] "search"
+stnd:: [store] [provide] "user"
+stnd:: [store] [provide] "search"
+stnd:: [store] [inject] "user"
+stnd:: [store] [inject] "search"
 ```
 
 Overwriting a key or injecting a missing key emits a warning at the `WARN` level, visible in all environments:
 
 ```
-::stnd:: ⚠ [store] [provide] overwriting existing key: "user"
-::stnd:: ⚠ [store] [inject] "theme" not found — returning null
+stnd:: ⚠ [store] [provide] overwriting existing key: "user"
+stnd:: ⚠ [store] [inject] "theme" not found — returning null
 ```
 
 This is your first clue when something is provided twice (a module manifest and a boot script both registering the same key) or when a component tries to consume a service that was never registered.
