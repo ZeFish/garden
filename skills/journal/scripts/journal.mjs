@@ -8,19 +8,14 @@
  * `Standard/Journal.md`.
  *
  * Usage (from repo root or any app via `pnpm journal`):
- *   node scripts/journal.mjs "Fixed the compost worker"
- *   echo "Multi-line entry" | node scripts/journal.mjs
- *   node scripts/journal.mjs view          # print today's daily note
- *
- * The previous incarnation of this script (logs/ folder in the repo) was
- * lost; this one replaces it now that the vault is symlinked into the repo
- * (vault/Atelier → ~/Documents/Atelier).
+ *   node skills/journal/scripts/journal.mjs "Fixed the compost worker"
+ *   echo "Multi-line entry" | node skills/journal/scripts/journal.mjs
+ *   node skills/journal/scripts/journal.mjs view          # print today's daily note
  */
 
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 
 const VAULT = path.join(os.homedir(), "Documents", "Atelier");
 const LOGS = path.join(VAULT, "Logs");
@@ -68,7 +63,7 @@ if (!entry && !process.stdin.isTTY) {
   entry = readFileSync(0, "utf8").trim();
 }
 if (!entry) {
-  console.error('Usage: pnpm journal "ce qui a été fait"  (ou pipe stdin)');
+  console.error('Usage: node journal.mjs "ce qui a été fait"  (ou pipe stdin)');
   process.exit(1);
 }
 

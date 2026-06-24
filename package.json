@@ -6,8 +6,6 @@
     "build": "turbo run build",
     "dev": "turbo run dev",
     "deploy:prod": "turbo run deploy:prod --filter=stnd-build --filter=stnd-gd-web",
-    "outdated": "node scripts/outdated.mjs",
-    "outdated:all": "node scripts/outdated.mjs --all",
     "upgrade": "pnpm update --interactive --recursive --latest",
     "boundaries": "depcruise --config .dependency-cruiser.cjs",
     "boundaries:gd": "cd apps/stnd.gd && npx depcruise --config ../../.dependency-cruiser.cjs modules/",
@@ -23,7 +21,7 @@
     "version-packages": "changeset version",
     "publish-packages": "changeset publish",
     "release": "changeset && pnpm version-packages && git add . && git commit -m \"chore: release\" && pnpm publish-packages && git push",
-    "vault-sync": "node scripts/sync-vault.js"
+    "vault-sync": "node apps/utopie-sync-atelier/sync-vault.js"
   },
   "devDependencies": {
     "@changesets/cli": "^2.29.8",
