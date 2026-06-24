@@ -42,7 +42,7 @@ It's a duo, and the tension between the two is the engine:
 
 A few things that keep it coherent (not commands — shared habits):
 
-- **Français** with Francis; code & published docs in **English**.
+- **Français** with Francis; all repository files, code, and published documentation in **English** (everything inside the `utopie` repository must be in English).
 - **Document only what exists** — verify in the code before writing it.
 - **No naming spirals** — one product (the Garden); `::` names chapters, never products.
 - The **four invariants**: beauty is default · friction is the enemy · the file is yours ·
