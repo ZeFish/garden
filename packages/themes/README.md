@@ -206,5 +206,5 @@ See the `profile-note-and-theme-sync` memory for the full map.
 
 ## What's next — open
 
-- [ ] **Les thèmes — décision produit (à jaser).** Francis en crée plein (10+), il adore ça. Laisse-t-on les users créer les leurs (feature)? Ship-on tous les thèmes mais on n'en documente que ~6? Comment on gère la curation vs l'infini?
-- [ ] **Terminologie** : garder « theme » (comme le frontmatter `theme:`) plutôt que « temperament ». Aligner la doc une fois confirmé.
+- [ ] **Themes product decision (to discuss)** — Francis creates a lot of them (10+), and loves doing so. Do we let users create their own (feature)? Do we ship all themes but only document ~6 of them? How do we manage curation vs. infinity?
+- [ ] **Terminology** — Keep "theme" (like the frontmatter `theme:`) rather than "temperament". Align the documentation once confirmed.

@@ -61,4 +61,4 @@ Commonly used icons have short aliases defined in `tokens.js`. You can extend th
 
 ## What's next — open
 
-- [ ] Finir le système d'icônes (WIP).
+- [ ] Finish the icon system (WIP).

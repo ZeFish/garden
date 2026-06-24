@@ -102,4 +102,4 @@ import "@stnd/styles/standard.scss";
 
 ## What's next — open
 
-- [ ] **Audit / regime du framework CSS** — vérifier que tout est encore à notre standard (le premier jet date ; un petit régime est sûrement possible).
+- [ ] **CSS framework audit / cleanup** — verify that everything is still up to our standard (the initial draft is old; a cleanup is likely possible).

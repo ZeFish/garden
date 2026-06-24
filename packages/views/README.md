@@ -44,4 +44,4 @@ These views are optimized for use within the **Standard Launcher** system, but c
 
 ## What's next — open
 
-- [ ] Peut-être fusionner dans `@stnd/launcher`.
+- [ ] Maybe merge into `@stnd/launcher`.

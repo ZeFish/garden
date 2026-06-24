@@ -61,4 +61,4 @@ export async function onRequest({ request }) {
 
 ## What's next — open
 
-- [ ] Retirer `@stnd/cloudflare` après audit (legacy).
+- [ ] Remove `@stnd/cloudflare` after audit (legacy).

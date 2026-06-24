@@ -112,4 +112,4 @@ npm run dev
 
 ## What's next — open
 
-- [ ] Revoir le CLI de bootstrap (self-hosted garden).
+- [ ] Review the bootstrap CLI (self-hosted garden).

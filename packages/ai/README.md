@@ -51,4 +51,4 @@ The package can be configured globally via the `@stnd/core` integration or per-i
 
 ## What's next — open
 
-- [ ] Décider : retirer `@stnd/ai` ? (OpenRouter, non utilisé).
+- [ ] Decide: remove `@stnd/ai`? (OpenRouter, unused).

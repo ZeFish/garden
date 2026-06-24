@@ -86,4 +86,4 @@ User drops a file
 
 ## What's next — open
 
-- [ ] Peut-être relocaliser dans stnd.gd (besoin app > framework).
+- [ ] Maybe relocate to stnd.gd (app need > framework need).

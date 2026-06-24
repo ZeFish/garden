@@ -10,44 +10,72 @@ tags:
 
 # @stnd/loader
 
-Content ingestion loaders for the Standard Ecosystem.
+Content ingestion loaders for the Standard Ecosystem, built as custom Astro Content Collection Loaders.
 
-## Overview
+## Loaders
 
-`@stnd/loader` provides specialized loaders for importing content from various sources into the Standard Ecosystem. It currently supports importing from local Obsidian-style vaults and from Notion databases.
+### 1. Vault Loader (`@stnd/loader/vault`)
 
-## Key Loaders
+Loads content from a local directory containing Markdown files with Obsidian-style frontmatter, wikilinks (`[[link]]`), and media files.
 
-### Vault Loader (`/vault`)
-Loads content from a local directory containing Markdown files with frontmatter and cross-links (wikilinks).
-- **Features**: Frontmatter parsing, wikilink resolution, image processing, and full-text indexing support.
-
-### Notion Loader (`/notion`)
-Synchronizes content from Notion databases into the Standard Ecosystem.
-- **Features**: Recursive block fetching, property mapping, image downloading, and automatic page organization.
-
-## Usage
-
-Loaders are typically used within a content synchronization script or a Standard `ingest` pipeline.
+#### Configuration (`src/content.config.ts`)
 
 ```typescript
-import { VaultLoader } from "@stnd/loader/vault";
+import { defineCollection } from "astro:content";
+import { vaultLoader } from "@stnd/loader/vault";
 
-const loader = new VaultLoader({
-  path: "./my-vault",
-  // options
+const vault = defineCollection({
+  loader: vaultLoader({
+    path: "../../vault/Atelier", // path to the local Obsidian vault
+    flattenDirectories: false,   // preserve directory structure in IDs
+    ignore: [".obsidian", ".trash", ".agent"], // directories to ignore
+  }),
 });
 
-const pages = await loader.load();
+export const collections = { vault };
 ```
 
-## Features
+#### Astro Dev Mode Workaround (Important)
 
-- **Schema-Aware**: Automatically maps source data to the Standard content schema.
-- **Incremental**: Designed to support incremental updates to minimize network and disk I/O.
-- **Extensible**: Easily add new loaders for other data sources.
+> [!WARNING]
+> In Astro 6.x/7.x development mode (`astro dev`), calling `getCollection("vault")` inside routes injected via `injectRoute()` (used by plugins/integrations) returns `[]`. This is due to virtual module hydration issues inside Vite SSR context.
 
+To work around this, the vault loader populates a global singleton that survives HMR and SSR code-splitting. Instead of using `getCollection`, import the `vault` singleton directly:
 
-## What's next — open
+```typescript
+import { vault } from "@stnd/loader/vault";
 
-- [ ] Supporter d'autres sources que Notion.
+// Wait for the vault to initialize (optional, useful in edge cases)
+await vault.ensureLoaded();
+
+// Access entries and metadata
+const entries = vault.entries; // Array of VaultEntry
+const size = vault.size;       // Number of entries
+const meta = vault.meta;       // { validLinks, imageIndex, vaultPath }
+
+// Find individual entries
+const note = vault.getEntry("my-permalink");
+```
+
+---
+
+### 2. Notion Loader (`@stnd/loader/notion`)
+
+Synchronizes content from Notion databases into the Standard Ecosystem.
+
+#### Configuration (`src/content.config.ts`)
+
+```typescript
+import { defineCollection } from "astro:content";
+import { notionLoader } from "@stnd/loader/notion";
+
+const notion = defineCollection({
+  loader: notionLoader({
+    auth: import.meta.env.NOTION_API_KEY,
+    databaseId: import.meta.env.NOTION_DATABASE_ID,
+  }),
+});
+
+export const collections = { notion };
+```
+

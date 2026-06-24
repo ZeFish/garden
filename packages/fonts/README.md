@@ -10,110 +10,110 @@ tags:
 
 # @stnd/fonts
 
-Ce package contient l'ensemble des typographies utilisées dans le design system **Utopie** (le framework Astro) ainsi que dans le **Vault Obsidian**. 
+This package contains all the typographies used in the **Utopie** design system (the Astro framework) as well as the **Obsidian Vault**.
 
-Toutes les polices suivent un standard strict : le **Standard Artisan**. Fini les scripts d'automatisation aveugles qui cassaient les polices variables ou statiques, tout est structuré avec soin et précision.
+All fonts follow a strict standard: the **Artisan Standard**. No more blind automation scripts breaking variable or static fonts; everything is structured with care and precision.
 
 ---
 
-## 🛠 Le Standard "Artisan"
+## 🛠 The "Artisan" Standard
 
-Chaque famille de police possède son propre dossier, nommé en **kebab-case** (ex: `atkinson-hyperlegible-mono`). 
-Voici la structure exacte qu'une police valide doit respecter :
+Each font family has its own folder, named in **kebab-case** (e.g., `atkinson-hyperlegible-mono`).
+Here is the exact structure that a valid font must respect:
 
 ```text
-packages/fonts/nom-de-la-police/
+packages/fonts/font-name/
 ├── fonts/
-│   ├── nom-de-la-police-regular.woff2
-│   └── nom-de-la-police-italic.woff2
-├── nom-de-la-police.css
-├── nom-de-la-police.md
+│   ├── font-name-regular.woff2
+│   └── font-name-italic.woff2
+├── font-name.css
+├── font-name.md
 └── index.module.js
 ```
 
-### 1. Le dossier `fonts/` (Les binaires)
-- Ne contient **QUE** les fichiers utiles.
-- Format préféré : `.woff2` (le plus léger et moderne). Pour les cas particuliers, `.otf` est accepté.
-- **Aucun doublon** (supprimer les vieux `.ttf`, `.zip`, ou les fichiers `.woff` redondants si le `.woff2` existe).
-- Les noms de fichiers doivent être propres, sans identifiants numériques bizarres ou symboles générés (ex: pas de `FontUI[MODE,wght].woff2`).
+### 1. The `fonts/` folder (Binaries)
+- Contains **ONLY** useful files.
+- Preferred format: `.woff2` (lightest and most modern). For special cases, `.otf` is accepted.
+- **No duplicates** (remove old `.ttf`, `.zip`, or redundant `.woff` files if `.woff2` exists).
+- Filenames must be clean, without weird numeric identifiers or generated symbols (e.g., no `FontUI[MODE,wght].woff2`).
 
-### 2. Le fichier `.css` (Framework Astro)
-- Nommé **exactement** comme le dossier (ex: `nom-de-la-police.css`).
-- Doit commencer par un commentaire descriptif clair :
+### 2. The `.css` file (Astro Framework)
+- Named **exactly** like the directory (e.g., `font-name.css`).
+- Must start with a clear descriptive comment:
   ```css
   /* 
-   * Nom de la Police
-   * Description : Typographie sans-serif géométrique...
-   * Pourquoi : Idéale pour les titres modernes et le thème X.
-   * Range : 100-900 (Variable) ou Regular (400)
+   * Font Name
+   * Description: Geometric sans-serif typeface...
+   * Why: Ideal for modern titles and theme X.
+   * Range: 100-900 (Variable) or Regular (400)
    */
   ```
-- Les `@font-face` doivent avoir un `font-family` **propre** (ex: `"Inter"` et non `"Inter Variable"`).
-- Les `font-weight` doivent être numériques. Ne jamais utiliser `normal` ou `bold`.
-  - **Police Statique** : Déclarer chaque poids individuellement (`400`, `500`, `700`, `900`, etc.).
-  - **Police Variable** : Spécifier la plage exacte, ex: `100 900`.
+- The `@font-face` declarations must have a **clean** `font-family` (e.g., `"Inter"` and not `"Inter Variable"`).
+- The `font-weight` values must be numeric. Never use `normal` or `bold`.
+  - **Static Font**: Declare each weight individually (`400`, `500`, `700`, `900`, etc.).
+  - **Variable Font**: Specify the exact range, e.g., `100 900`.
 
-### 3. Le fichier `.md` (Vault Obsidian)
-- Nommé **exactement** comme le dossier (ex: `nom-de-la-police.md`).
-- Contient le YAML Frontmatter standard d'une police.
-- Reprend la description en en-tête.
-- Contient un bloc ` ```css ` avec les déclarations `@font-face` où les chemins relatifs sont remplacés par des **Data URI en base64**.
-- *C'est ce fichier qui est synchronisé vers `vault/Atelier/Kernel/Fonts`.*
+### 3. The `.md` file (Obsidian Vault)
+- Named **exactly** like the directory (e.g., `font-name.md`).
+- Contains the standard YAML Frontmatter of a font.
+- Includes the header description.
+- Contains a ```css block with the `@font-face` declarations where relative paths are replaced by **Base64 Data URIs**.
+- *This is the file synced to `vault/Atelier/Kernel/Fonts`.*
 
-### 4. Le fichier `index.module.js` (Plugin System)
-- Expose la police pour le loader de thèmes du framework.
-- Le chemin du style doit pointer vers le CSS en kebab-case.
+### 4. The `index.module.js` file (Plugin System)
+- Exposes the font for the framework's theme loader.
+- The stylesheet path must point to the kebab-case CSS.
   ```javascript
   export default {
-    id: "font-nom-de-la-police",
-    name: "Stnd :: Font :: Nom De La Police",
-    description: "Registers Nom De La Police font family.",
-    meta: { type: "font", label: "Nom De La Police" },
-    styles: ["./nom-de-la-police.css"],
+    id: "font-font-name",
+    name: "Stnd :: Font :: Font Name",
+    description: "Registers Font Name font family.",
+    meta: { type: "font", label: "Font Name" },
+    styles: ["./font-name.css"],
   };
   ```
 
 ---
 
-## 📝 Procédure : Ajouter une nouvelle police
+## 📝 Procedure: Adding a New Font
 
-Pour ajouter une police proprement en suivant le standard "Artisan", suivez ces étapes :
+To add a font properly following the "Artisan" standard, use these steps:
 
-### Étape 1 : Préparation des fichiers
-1. Créez un dossier `packages/fonts/nom-de-la-police` (en kebab-case).
-2. Créez un sous-dossier `fonts/` à l'intérieur.
-3. Déposez-y vos fichiers `.woff2`. **Nettoyez leurs noms** (enlevez les chiffres aléatoires ou caractères spéciaux).
+### Step 1: File Preparation
+1. Create a folder `packages/fonts/font-name` (in kebab-case).
+2. Create a `fonts/` subfolder inside.
+3. Place your `.woff2` files there. **Clean their names** (remove random numbers or special characters).
 
-### Étape 2 : Le fichier CSS
-Créez le fichier `nom-de-la-police.css` et écrivez les déclarations `@font-face`. 
-> ⚠️ **ATTENTION : Variable vs Statique**
-> Si la police est **statique**, déclarez chaque fichier avec son poids exact (ex: `font-weight: 700;` pour le gras).
-> Si la police est **variable**, déclarez la plage (ex: `font-weight: 100 900;`).
+### Step 2: The CSS File
+Create the `font-name.css` file and write the `@font-face` declarations.
+> ⚠️ **WARNING: Variable vs Static**
+> If the font is **static**, declare each file with its exact weight (e.g., `font-weight: 700;` for bold).
+> If the font is **variable**, declare the range (e.g., `font-weight: 100 900;`).
 
-### Étape 3 : Le module JS
-Créez `index.module.js` en copiant le modèle ci-dessus et en adaptant les IDs et labels.
+### Step 3: The JS Module
+Create `index.module.js` copying the template above and adapting IDs and labels.
 
-### Étape 4 : Génération de la note Obsidian (Base64)
-Créez un script temporaire `generate_md.cjs` dans le dossier de la police pour transformer le CSS en base64 :
+### Step 4: Generating the Obsidian Note (Base64)
+Create a temporary script `generate_md.cjs` in the font's folder to convert CSS to base64:
 
 ```javascript
 const fs = require('fs');
 const path = require('path');
 
-const cssContent = fs.readFileSync('packages/fonts/nom-de-la-police/nom-de-la-police.css', 'utf8');
+const cssContent = fs.readFileSync('packages/fonts/font-name/font-name.css', 'utf8');
 const regex = /url\("\\.\\/fonts\\/(.*?)"\\)/g;
 let newCss = cssContent;
 let match;
 
 while ((match = regex.exec(cssContent)) !== null) {
   const filename = match[1];
-  const filePath = path.join('packages/fonts/nom-de-la-police/fonts', filename);
+  const filePath = path.join('packages/fonts/font-name/fonts', filename);
   const base64 = fs.readFileSync(filePath).toString('base64');
-  const dataUrl = \`data:font/woff2;base64,\${base64}\`;
-  newCss = newCss.replace(match[0], \`url("\${dataUrl}")\`);
+  const dataUrl = `data:font/woff2;base64,${base64}`;
+  newCss = newCss.replace(match[0], `url("${dataUrl}")`);
 }
 
-const mdHeader = \`---
+const mdHeader = `---
 aliases: []
 created: 2026-06-09 16:33
 modified: 2026-06-09 16:33
@@ -126,34 +126,34 @@ type: font
 visibility: private
 ---
 
-# Nom De La Police
+# Font Name
 
-**Description** : Description courte.
-**Pourquoi l'utiliser** : Pourquoi on l'utilise.
+**Description**: Short description.
+**Why use it**: Why we use it.
 
-\\\`\\\`\\\`css
-\`;
+\`\`\`css
+`;
 
-fs.writeFileSync('packages/fonts/nom-de-la-police/nom-de-la-police.md', mdHeader + newCss + '\\n\\\`\\\`\\\`\\n');
+fs.writeFileSync('packages/fonts/font-name/font-name.md', mdHeader + newCss + '\n\`\`\`\n');
 ```
-Exécutez-le (`node packages/fonts/nom-de-la-police/generate_md.cjs`) puis supprimez-le.
+Run it (`node packages/fonts/font-name/generate_md.cjs`) and then delete it.
 
 ---
 
-## 🔄 Synchroniser avec le Vault Obsidian
+## 🔄 Synchronizing with the Obsidian Vault
 
-Une fois la note `.md` générée avec succès dans `packages/fonts/`, il faut l'envoyer dans Obsidian.
+Once the `.md` note is successfully generated in `packages/fonts/`, it needs to be sent to Obsidian.
 
-**Commande rapide pour copier une police :**
-\`\`\`bash
-cp packages/fonts/nom-de-la-police/nom-de-la-police.md vault/Atelier/Kernel/Fonts/
-\`\`\`
+**Quick command to copy a font:**
+```bash
+cp packages/fonts/font-name/font-name.md vault/Atelier/Kernel/Fonts/
+```
 
-**Commande pour tout synchroniser (si vous avez mis à jour plusieurs polices) :**
-\`\`\`bash
-# Depuis la racine du projet Utopie
-find packages/fonts -mindepth 2 -maxdepth 2 -name "*.md" -exec cp {} vault/Atelier/Kernel/Fonts/ \\;
-\`\`\`
+**Command to sync everything (if you updated multiple fonts):**
+```bash
+# From the Utopie project root
+find packages/fonts -mindepth 2 -maxdepth 2 -name "*.md" -exec cp {} vault/Atelier/Kernel/Fonts/ \;
+```
 
 ## 🔄 Registering the Font in the Web Ecosystem
 
@@ -162,20 +162,19 @@ To make the font package available to themes and the Astro application, you **mu
 ```javascript
   dependencies: [
     ...
-    "@stnd/fonts/nom-de-la-police",
+    "@stnd/fonts/font-name",
   ]
 ```
 
 ---
 
+## ⚠️ Obsidian Theme Configuration (The static vs variable font trap)
 
-## ⚠️ Configuration des thèmes Obsidian (Le piège des polices statiques vs variables)
+When you use a font in an Obsidian theme (in `vault/Atelier/Kernel/Themes/my-theme.md`), make sure you configure it properly:
 
-Quand vous utilisez une police dans un thème Obsidian (dans `vault/Atelier/Kernel/Themes/mon-theme.md`), assurez-vous de bien la configurer :
-
-**Pour une police STATIQUE (ex: Forrest, Avant Garde Pro) :**
-- Utilisez des poids spécifiques (ex: `400` pour normal, `700` pour bold). *N'utilisez pas `500` si vous voulez un vrai gras.*
-- **Videz** les attributs de variation.
+**For a STATIC font (e.g., Forrest, Avant Garde Pro):**
+- Use specific weights (e.g., `400` for normal, `700` for bold). *Do not use `500` if you want a true bold.*
+- **Empty** the variation attributes.
 ```css
     --font-weight: 400;
     --bold-weight: 700;
@@ -183,8 +182,8 @@ Quand vous utilisez une police dans un thème Obsidian (dans `vault/Atelier/Kern
     --font-header-variation: "";
 ```
 
-**Pour une police VARIABLE (ex: Inter, MonoLisa) :**
-- Vous pouvez utiliser la propriété de variation `wght` pour des ajustements très fins (ex: `425`).
+**For a VARIABLE font (e.g., Inter, MonoLisa):**
+- You can use the `wght` variation property for very fine adjustments (e.g., `425`).
 ```css
     --font-variation: "wght" 400;
     --font-header-variation: "wght" 700;
