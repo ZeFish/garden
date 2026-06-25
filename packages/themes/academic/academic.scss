@@ -1,13 +1,29 @@
 // academic theme — token VALUES live in tokens.yaml (single source of truth).
 // This file keeps only web-only structural CSS.
-//
-// Treatise — The Scholar. Journal restraint: numbered sections, justified
-// text with oldstyle figures, sidenotes, captions that cite.
 @use "./tokens.generated";
 
 :root[data-theme="academic"],
 [data-theme="academic"] {
-  h1 {
+/* ─── Design Tokens ──────────────────────────────────────── */
+--color-light-background: #f7f6f4;
+--color-light-foreground: #292827;
+--color-accent: #0f5a7d;
+--font-text: "Source Serif 4", "Georgia", "Times New Roman", serif;
+--font-header: "Source Serif 4", "Georgia", "Times New Roman", serif;
+--font-monospace: "IBM Plex Mono", "Menlo", monospace;
+--sidenote-width: 18rem;
+--color-light-accent: #0f5a7d;
+--color-dark-background: #211f1d;
+--color-dark-foreground: #e6e2db;
+--color-dark-accent: #7fb4cc;
+--optical-ratio: 1.225;
+--font-header-weight: 600;
+--font-feature: "onum", "pnum";
+--line-height: 1.55;
+--line-width: 30rlh;
+
+/* ─── Custom rules for Academic ───────────────────────────── */
+h1 {
     margin-inline: auto;
     text-align: center;
     text-wrap: balance;

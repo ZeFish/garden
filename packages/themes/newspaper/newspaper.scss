@@ -2,18 +2,21 @@
 // This file keeps only web-only structural CSS.
 @use "./tokens.generated";
 
-/*!
- * Theme: Newspaper
- * - Miller / editorial aesthetic
- * - High-contrast headlines, neutral paper background, restrained ink tones.
- *
- * This file imports the shared SASS variables so compile-time tokens (eg.
- * $rhythm-elements, $rhythm-block-elements) are available for selector
- * interpolation and theme debug helpers.
- */
-
+:root[data-theme="newspaper"],
 [data-theme="newspaper"] {
-  /* Core palette */ /* newsprint hint */ /* deep ink */ /* headline blue */ /* flat, ink-on-paper aesthetic */
+/* ─── Design Tokens ──────────────────────────────────────── */
+--color-light-background: #fffefd;
+--color-light-foreground: #1a1a1a;
+--color-light-accent: #1f4f82;
+--color-border: color-mix(in srgb, var(--color-foreground) 12%, transparent);
+--shadow: none;
+--optical-ratio: 1.414;
+--font-serif: "Merriweather", Georgia, "Times New Roman", serif;
+--font-sans: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+--font-monospace: "MonoLisa", ui-monospace, SFMono-Regular, Menlo, Monaco, "Roboto Mono", monospace;
+
+/* ─── Custom rules for Newspaper ───────────────────────────── */
+/* Core palette */ /* newsprint hint */ /* deep ink */ /* headline blue */ /* flat, ink-on-paper aesthetic */
 
   /* Fonts */
 

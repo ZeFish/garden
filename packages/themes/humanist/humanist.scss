@@ -1,56 +1,15 @@
 // humanist theme — token VALUES live in tokens.yaml (single source of truth).
 // This file keeps only web-only structural CSS.
-//
-// Letter — The Weaver. A letter from someone who cares: a warm lede,
-// quotes in the margin voice, an asterism instead of a cold rule.
 @use "./tokens.generated";
 
 :root[data-theme="humanist"],
 [data-theme="humanist"] {
-  h1 {
-    margin-inline: auto;
-    text-wrap: balance;
-  }
-
-  /* The lede: the first paragraph greets the reader a little louder */
-  .prose > p:first-of-type {
-    font-size: var(--size-lg);
-    line-height: 1.45;
-  }
-
-  /* Quotes speak in the serif voice, no fence around them */
-  blockquote {
-    border: 0;
-    padding-inline: var(--space-2);
-    font-family: var(--font-serif);
-    font-style: italic;
-    font-size: var(--size-lg);
-    line-height: 1.4;
-  }
-
-  /* The asterism — a hand-set section break, not a machine rule */
-  hr {
-    border: 0;
-    background: none;
-    height: auto;
-    margin-block: var(--space-8);
+}
+ .markdown-reading-view h1,
+ .cm-header-1,
+ .HyperMD-header-1,
+.inline-title {
     text-align: center;
-  }
-  hr::after {
-    content: "⁂";
-    color: var(--color-accent);
-    font-size: var(--size-lg);
-    letter-spacing: 0.4em;
-  }
-
-  /* Photographs feel pasted into the letter */
-  .prose img {
-    border-radius: 4px;
-  }
-
-  figcaption {
-    font-style: italic;
-    text-align: center;
-    font-size: var(--size-sm);
-  }
+    padding: 2rlh 0;
+    color: var(--color-foreground);
 }

@@ -1,7 +1,3 @@
-# forest — canonical design tokens (SINGLE SOURCE OF TRUTH)
-# Token VALUES only. Web-only structural CSS stays in forest.scss.
-# Edit here; run: node packages/themes/tools/build-tokens.mjs
-
 meta:
   id: forest
   label: Forest
@@ -11,30 +7,30 @@ meta:
     - "@stnd/fonts/monaspace-xenon"
     - "@stnd/fonts/national-park"
 tokens:
-  color-light-background: hsl(35, 36%, 95%)
-  color-light-foreground: hsl(31, 45%, 20%)
-  color-light-accent: var(--color-light-yellow)
+  color-light-background: "#f7f3ee"
+  color-light-foreground: oklch(0.392 0.0488 67.4)
+  color-light-accent: var(--color-yellow)
   color-light-header: var(--color-light-foreground)
-  color-light-red: hsl(4, 72%, 55%)
-  color-light-orange: hsl(21, 82%, 55%)
-  color-light-yellow: hsl(43, 100%, 42%)
-  color-light-green: hsl(154, 47%, 49%)
-  color-light-cyan: hsl(205, 66%, 46%)
-  color-light-blue: hsl(205, 66%, 46%)
-  color-light-purple: hsl(266, 31%, 57%)
-  color-light-pink: hsl(266, 31%, 57%)
-  color-dark-background: hsla(30, 19%, 14%, 1)
-  color-dark-foreground: hsl(34, 50%, 80%)
-  color-dark-accent: var(--color-dark-yellow)
+  color-light-red: oklch(0.5123 0.1555 30.78)
+  color-light-orange: oklch(0.6803 0.1692 45.57)
+  color-light-yellow: oklch(0.6879 0.1635 72.21)
+  color-light-green: oklch(0.5788 0.1848 142.16)
+  color-light-cyan: oklch(0.6578 0.105 196.53)
+  color-light-blue: oklch(0.5859 0.1292 231)
+  color-light-purple: oklch(0.5978 0.1058 303.66)
+  color-light-pink: oklch(0.657 0.169 350.57)
+  color-dark-background: "#231e1a"
+  color-dark-foreground: "#dcc7b2"
+  color-dark-accent: var(--color-yellow)
   color-dark-header: var(--color-dark-foreground)
-  color-dark-red: hsl(4, 65%, 60%)
-  color-dark-orange: hsl(22, 92%, 57%)
-  color-dark-yellow: hsl(43, 100%, 42%)
-  color-dark-green: hsl(154, 52%, 46%)
-  color-dark-cyan: hsl(198, 62%, 57%)
-  color-dark-blue: hsl(198, 62%, 57%)
-  color-dark-purple: hsl(263, 60%, 67%)
-  color-dark-pink: hsl(263, 60%, 67%)
+  color-dark-red: "#ac2016"
+  color-dark-orange: "#ce6325"
+  color-dark-yellow: oklch(0.7879 0.1635 72.21)
+  color-dark-green: "#2e9066"
+  color-dark-cyan: "#4dadd5"
+  color-dark-blue: "#256ea2"
+  color-dark-purple: "#8e6ac7"
+  color-dark-pink: "#dd78db"
   font-weight-h1: "900"
   font-weight-h2: "850"
   font-weight-h3: "850"
@@ -43,13 +39,13 @@ tokens:
   font-weight-h6: "600"
   font-text: '"Forrest"'
   font-header: '"Forrest"'
-  font-monospace: '"Monaspace Xenon"'
-  font-interface: '"National Park"'
+  font-monospace: '"Monosten"'
+  font-interface: '"Monosten"'
   font-interface-weight: "600"
   color-accent: var(--color-yellow)
   color-code: var(--color-red)
-  color-bold: var(--color-foreground)
-  color-italic: var(--color-foreground)
+  color-bold: var(--color-red)
+  color-italic: var(--color-blue)
   optical-ratio: var(--ratio-golden)
   line-height: var(--optical-ratio)
   line-width: 100%
@@ -57,5 +53,23 @@ tokens:
   font-weight-bold: "500"
   radius: var(--space)
   stroke-width: 1.5px
-  font-header-letter-spacing: -0.035em
+  font-header-letter-spacing: 0em
   font-header-line-height: 1em
+  font-feature: '""'
+  font-variation: '""'
+  font-ratio: "1.414"
+  font-density: "1.8"
+  bold-weight: "700"
+  font-header-feature: '""'
+  font-header-variation: '""'
+  font-header-style: none
+  font-header-weight: "900"
+  font-mono-feature: '"salt"'
+  font-mono-variation: '""'
+  font-interface-feature: '"salt"'
+  font-interface-variation: '""'
+  h2-size: calc(var(--font-text-size) * pow(var(--font-ratio), 2))
+  h3-size: calc(var(--font-text-size) * pow(var(--font-ratio), 1.5))
+  font-smallest: calc(var(--font-size) * pow(var(--font-ratio), -0.75))
+  font-smaller: calc(var(--font-size) * pow(var(--font-ratio), -0.5))
+  font-small: calc(var(--font-size) * pow(var(--font-ratio), -0.25))

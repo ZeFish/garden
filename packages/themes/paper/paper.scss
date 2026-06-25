@@ -2,30 +2,57 @@
 // This file keeps only web-only structural CSS.
 @use "./tokens.generated";
 
+:root[data-theme="paper"],
 [data-theme="paper"] {
+&.theme-dark {
+    --font-text: "JetBrains Mono";
+    --font-monospace: "Voyager Mono";
+    --font-interface: "Futura Now";
+}
 
-  h1 {
-    opacity: 85%;
-  }
+&.theme-light .markdown-reading-view a {
+    text-decoration: underline !important;
+    --shadow-color: color-mix(in oklab, currentcolor 20%, transparent);
+    --shadow-distance: 0px;
+    --shadow-depth: 0.5px;
+    text-shadow:
+        var(--shadow-depth) 0px var(--shadow-depth) var(--shadow-color),
+        calc(var(--shadow-depth) * -1) 0px var(--shadow-depth)
+            var(--shadow-color),
+        0px var(--shadow-depth) var(--shadow-depth) var(--shadow-color);
+}
 
-  h1,
-  > h1:where(:first-child) {
-    margin-block-start: var(--gap-huge);
-    margin-block-end: var(--space-relaxed);
-  }
+.markdown-preview-view,
+.markdown-source-view {
+    color: color-mix(in oklab, var(--text-normal) 90%, transparent);
+    text-shadow: 0 0 0.5px var(--text-normal);
 
-  h1:first-child + p {
-    margin-block-start: 0;
-    margin-block-end: var(--space-2);
-  }
+    --shadow-color: color-mix(in oklab, currentcolor 10%, transparent);
+    --shadow-distance: 0px;
+    --shadow-depth: 0.5px;
+    text-shadow:
+        var(--shadow-depth) 0px var(--shadow-depth) var(--shadow-color),
+        calc(var(--shadow-depth) * -1) 0px var(--shadow-depth)
+            var(--shadow-color),
+        0px var(--shadow-depth) var(--shadow-depth) var(--shadow-color);
+}
 
-  background: var(--color-surface);
+.inline-title,
+.markdown-reading-view :is(h1, h2, h3, h4, h5, h6) {
+    text-align: left;
+    color: color-mix(in oklab, currentcolor 90%, var(--background-primary));
 
-  body {
-    max-width: 768px;
-    border: var(--border);
-    box-shadow: var(--shadow);
-    background: var(--color-background);
-    margin: 0;
-  }
+    --shadow-color: color-mix(
+        in oklab,
+        currentcolor 30%,
+        var(--background-primary)
+    );
+    --shadow-distance: 0px;
+    --shadow-depth: 0.5px;
+    text-shadow:
+        var(--shadow-depth) 0px var(--shadow-depth) var(--shadow-color),
+        calc(var(--shadow-depth) * -1) 0px var(--shadow-depth)
+            var(--shadow-color),
+        0px var(--shadow-depth) var(--shadow-depth) var(--shadow-color);
+}
 }

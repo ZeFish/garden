@@ -2,72 +2,78 @@
 // This file keeps only web-only structural CSS.
 @use "./tokens.generated";
 
+:root[data-theme="kernel"],
 [data-theme="kernel"] {
-  /* Accent system */
-  /* warning, highlight */
-  /* attention blocks */
-  /* vintage punchcard yellow */
-  /* success, approval */
-  /* teal-y terminal feel */
-  /* link, info */
-  /* utility, label tags */
-  /* softer technical touch */
+/* Accent system */
+--color-light-red: #df453a; /* warning, highlight */
+--color-light-orange: #e08e1f; /* attention blocks */
+--color-light-yellow: #d69a00; /* vintage punchcard yellow */
+--color-light-green: #4ca06b; /* success, approval */
+--color-light-cyan: #2aa198; /* teal-y terminal feel */
+--color-light-blue: #2882c3; /* link, info */
+--color-light-purple: #d16d92; /* utility, label tags */
+--color-light-pink: #ea76cb; /* softer */
 
-  /* Accent system */
+--color-dark-background: #231e1a; /* dark terminal feel */
+--color-dark-foreground: #e6cfb3;
 
-  /* Code and UI extras */
+/* Accent system */
+--color-dark-red: #d0483e;
+--color-dark-orange: #da702c;
+--color-dark-yellow: #d69a00;
+--color-dark-green: #27a06c;
+--color-dark-cyan: #81c8be;
+--color-dark-blue: #8caaee;
+--color-dark-purple: #8b7ec8;
+--color-dark-pink: #f4b8e4;
 
-  /* Space between special block like image blockquote and code block */
-  /* Vertical different than horizontal */
-  /*--color-header: color-mix(in srgb, var(--color-foreground) 75%, var(--color-background));*/
+/* Code and UI extras */
+--color-light-accent: var(--color-blue);
+--color-dark-accent: var(--color-purple);
 
-  h1 {
-    text-align: center;
-  }
+--color-bold-default: var(--color-red);
+--color-italic-default: var(--color-blue);
 
-  h1,
-  h2,
-  h3 {
-    opacity: 0.85;
-  }
+--font-density: 1.5;
+--font-ratio: 1.5;
+--font-line-width: 55ch;
 
-  .font-interface {
-    opacity: 0.5;
-  }
+--font-text: "MonoLisa";
+--font-weight: 400;
+--bold-weight: 500;
+--font-feature: "";
+--font-variation: "";
 
-  pre code {
-    background: transparent;
-    border: none;
-    outline: none;
-    padding: 0;
-    opacity: 0.75;
-    transition: opacity var(--transition);
-    text-shadow:
-      -0.25px -0.25px 0.25px
-        color-mix(in srgb, var(--color-foreground) 5%, transparent),
-      0.25px -0.25px 0.25px
-        color-mix(in srgb, var(--color-foreground) 5%, transparent),
-      -0.25px 0.25px 0.25px
-        color-mix(in srgb, var(--color-foreground) 5%, transparent),
-      0.25px 0.25px 0.25px
-        color-mix(in srgb, var(--color-foreground) 5%, transparent);
-  }
+--font-header: "Fraunces";
+--font-header-weight: 400;
+  --font-header-feature: "";
+  --font-header-variation: "SOFT" 100, "WONK" 1;
+  --font-header-letter-spacing: -0.065em;
 
-  pre:hover code {
-    opacity: 1;
-  }
+--font-monospace: "MonoLisa";
+--font-mono-feature: "";
+--font-mono-variation: "";
 
-  @media (prefers-color-scheme: dark) {
-    pre code {
-      text-shadow:
-        -0.25px -0.25px 0.25px
-          color-mix(in srgb, var(--color-background) 5%, transparent),
-        0.25px -0.25px 0.25px
-          color-mix(in srgb, var(--color-background) 5%, transparent),
-        -0.25px 0.25px 0.25px
-          color-mix(in srgb, var(--color-background) 5%, transparent),
-        0.25px 0.25px 0.25px
-          color-mix(in srgb, var(--color-background) 5%, transparent);
-    }
-  }
+--font-interface: "MonoLisa";
+
+--code-function: var(--color-pink);
+
+
+}
+body.theme-dark {
+		--color-accent: var(--color-purple);
+		--color-bold: var(--color-pink);
+}
+.inline-title {
+		text-align: left;
+}
+
+
+.token.comment {
+		color: color-mix(
+				in oklab,
+				var(--color-base-100) 40%,
+				var(--color-base-00)
+		);
+		font-style: italic;
 }

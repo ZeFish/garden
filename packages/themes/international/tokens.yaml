@@ -1,7 +1,3 @@
-# international — canonical design tokens (SINGLE SOURCE OF TRUTH)
-# Token VALUES only. Web-only structural CSS stays in international.scss.
-# Edit here; run: node packages/themes/tools/build-tokens.mjs
-
 meta:
   id: international
   label: International

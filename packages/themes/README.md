@@ -180,7 +180,7 @@ To make the theme available in the loader and workspace, you **must** add it to 
   ]
 ```
 
-## Source of truth & the sync chantier
+## Source of truth & the sync tools (Resolved)
 
 **`<theme>/tokens.yaml` is the ONE source of token values.** `tools/build-tokens.mjs`
 regenerates each `_tokens.generated.scss` from it. Both consumers are downstream:
@@ -188,20 +188,33 @@ the **web** uses `@stnd/themes` directly, and the **Obsidian plugin** bundles
 `themes.generated.js` (built from these same `_tokens.generated.scss` by
 `apps/stnd-obsidian/build.js`). Edit `tokens.yaml`, never a `.generated.scss`.
 
-⚠️ **Known drift (not yet resolved).** Francis hand-maintains richer theme CSS in
-his Obsidian vault at `Kernel/Themes/*` (fallback font stacks, `&.theme-dark`
-swaps, Obsidian selectors). The plugin's `theme:` applies the bundled tokens
-(synced) **then layers that vault snippet on top**, which _redeclares_ some tokens
-with different values (e.g. paper `--font-header: "Futura Now"` here vs
-`"Monosten","Gorton Perfected","Futura Now Var"` in the vault) → the same theme
-renders differently web vs Obsidian. The theme→vault pipeline was sketched but
-never wired (`scripts/sync-vault.js` syncs fonts, has a commented `VAULT_THEMES_DIR`
-+ a "not yet implemented" TODO).
+### 🔄 Bidirectional Synchronization Tools
 
-**Plan:** (1) enrich `tokens.yaml` to capture the vault's richness — the real
-"which to keep"; (2) build the generator so `tokens.yaml` → `Kernel/Themes/*`;
-(3) vault snippets then hold ONLY Obsidian-specific CSS, never redeclaring tokens.
-See the `profile-note-and-theme-sync` memory for the full map.
+The historical design drift between Francis's hand-maintained vault notes at `Kernel/Themes/*` and the package's canonical codebase has been resolved. Two powerful automation scripts have been added under `packages/themes/tools/` to enable seamless bidirectional syncing:
+
+#### 1. Export package themes to your vault
+To populate your vault's `Kernel/Themes/` folder with themes from the package (without overwriting any of your existing custom vault themes):
+```bash
+node packages/themes/tools/convert-themes-to-vault.js
+```
+This parses each package's `tokens.yaml` and `.scss` overrides, generates clean Obsidian-friendly theme notes with frontmatter metadata, embeds, and nesting, and writes them into your vault.
+
+#### 2. Import vault modifications back to the package
+If you edited design tokens or custom styling rules directly inside your Obsidian vault and want to merge those changes back into the package (centralizing them in git):
+```bash
+node packages/themes/tools/sync-vault-to-packages.js
+```
+This tool:
+- Scans `Kernel/Themes/*.md` files in your vault that match a package theme name.
+- Parses the CSS code block, separating the CSS variables (design tokens) from custom rule selectors.
+- Merges the updated design tokens back into the package's `tokens.yaml`.
+- Un-indents and updates the package's `<theme>.scss` with the custom layout rules.
+
+After running either tool, simply rebuild the Obsidian plugin to package the latest themes:
+```bash
+# In apps/stnd-obsidian
+pnpm run build
+```
 
 
 ## What's next — open

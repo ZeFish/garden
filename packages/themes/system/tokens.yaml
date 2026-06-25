@@ -1,7 +1,3 @@
-# system — canonical design tokens (SINGLE SOURCE OF TRUTH)
-# Token VALUES only. Web-only structural CSS stays in system.scss.
-# Edit here; run: node packages/themes/tools/build-tokens.mjs
-
 meta:
   id: system
   label: System

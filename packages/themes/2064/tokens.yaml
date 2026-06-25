@@ -1,14 +1,8 @@
-# 2064 — canonical design tokens (SINGLE SOURCE OF TRUTH)
-# Token VALUES only. Web-only structural CSS stays in 2064.scss.
-# Edit here; run: node packages/themes/tools/build-tokens.mjs
-
-# Deployment Targets
 targets:
   zed:
-    - "/Users/francisfontaine/.config/zed/themes"
+    - /Users/francisfontaine/.config/zed/themes
   vscode:
-    - "/Users/francisfontaine/.vscode/extensions/2064-theme"
-
+    - /Users/francisfontaine/.vscode/extensions/2064-theme
 meta:
   id: 2064
   label: "2064"
@@ -17,7 +11,6 @@ meta:
     - "@stnd/fonts/inter"
     - "@stnd/fonts/cargo-diatype"
     - "@stnd/fonts/berkeley-mono"
-
 tokens:
   color-light-background: "#efefef"
   color-light-foreground: "#4F4F33"
@@ -29,7 +22,6 @@ tokens:
   color-light-cyan: "#549b88"
   color-light-blue: "#2e94bb"
   color-light-magenta: "#7a5ba8"
-
   color-dark-background: "#1c1c1a"
   color-dark-foreground: "#DBCD93"
   color-dark-accent: "#C7A540"
@@ -40,16 +32,17 @@ tokens:
   color-dark-cyan: "#549b88"
   color-dark-blue: "#277d9e"
   color-dark-magenta: "#7a5ba8"
-
-  font-text: Inter
-  font-header: '"Cargo Diatype"'
+  font-text: '"Berkeley Mono"'
+  font-header: '"Avant Garde Pro"'
   font-monospace: '"Berkeley Mono"'
-
-  # Sci-fi aesthetic defaults
   optical-ratio: "1.414"
   line-height: "1.5"
-  line-width: "45rem"
+  line-width: 45rem
   font-weight: "400"
   font-weight-bold: "600"
-  radius: "2px"
-  stroke-width: "1px"
+  radius: 2px
+  stroke-width: 1px
+  font-header-weight: "700"
+  font-interface: '"Berkeley Mono"'
+  font-density: "1.5"
+  font-line-width: 45rem
