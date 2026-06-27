@@ -71,6 +71,11 @@ for (const file of vaultFiles) {
       continue;
     }
     
+    // Skip any @use statements
+    if (trimmed.startsWith("@use ")) {
+      continue;
+    }
+    
     if (parsingTokens) {
       const varMatch = trimmed.match(/^--([a-zA-Z0-9_-]+)\s*:\s*([\s\S]+?);$/);
       if (varMatch) {

@@ -50,6 +50,9 @@ for (const theme of packageThemes) {
     } else {
       customCss = scssContent.trim();
     }
+
+    // Strip any @use statements
+    customCss = customCss.replace(/@use\s+['"][^'"]+['"]\s*;?/g, "").trim();
   }
   
   // 3. Format tokens as CSS declarations

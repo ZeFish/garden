@@ -208,7 +208,9 @@ html.image-zoomed-active {
   transform: scale(1);
 }
 
-/* Global zoomable image cursor */
-img:not([data-no-zoom]) {
-  cursor: zoom-in !important;
+@media (min-width: 768px) {
+  /* Global zoomable image cursor */
+  img:not([data-no-zoom]) {
+    cursor: zoom-in !important;
+  }
 }

@@ -180,7 +180,7 @@ export const actions = {
     input: z.object({
       limit: z.number().min(1).max(100).default(20),
       offset: z.number().min(0).default(0),
-      sort: z.enum(["recent", "popular", "pinned"]).default("recent"),
+      sort: z.enum(["recent", "random", "neighborhood", "roots"]).default("recent"),
     }),
     handler: async (input, context) => {
       const { root } = context.locals;

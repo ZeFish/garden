@@ -49,7 +49,7 @@
         }
       }
     } catch (err) {
-      console.error("Impossible de charger le domaine personnalisé:", err);
+      console.error("Failed to load custom domain:", err);
     } finally {
       isLoadingDomain = false;
     }
@@ -64,12 +64,12 @@
       if (data?.success) {
         await loadDomain();
         window.dispatchEvent(new CustomEvent("toast", {
-          detail: { message: "Domaine personnalisé enregistré.", type: "success" }
+          detail: { message: "Custom domain linked successfully.", type: "success" }
         }));
       }
     } catch (err) {
       window.dispatchEvent(new CustomEvent("toast", {
-        detail: { message: err.message || "Erreur de configuration", type: "error" }
+        detail: { message: err.message || "Configuration error", type: "error" }
       }));
     } finally {
       isSavingDomain = false;
@@ -84,12 +84,12 @@
       if (data?.success) {
         await loadDomain();
         window.dispatchEvent(new CustomEvent("toast", {
-          detail: { message: "Domaine vérifié avec succès !", type: "success" }
+          detail: { message: "Domain verified successfully!", type: "success" }
         }));
       }
     } catch (err) {
       window.dispatchEvent(new CustomEvent("toast", {
-        detail: { message: err.message || "La vérification DNS a échoué. Veuillez réessayer dans quelques instants.", type: "error" }
+        detail: { message: err.message || "DNS verification failed. Please try again in a few moments.", type: "error" }
       }));
     } finally {
       isVerifyingDomain = false;
@@ -97,7 +97,7 @@
   }
 
   async function handleRemoveDomain() {
-    if (!confirm("Voulez-vous vraiment détacher ce domaine personnalisé ?")) return;
+    if (!confirm("Are you sure you want to unlink this custom domain?")) return;
     isRemovingDomain = true;
     try {
       const { data, error } = await actions.removeCustomDomain();
@@ -106,12 +106,12 @@
         domainData = { domain: null, verified: false, verificationToken: null, verifiedAt: null };
         domainInput = "";
         window.dispatchEvent(new CustomEvent("toast", {
-          detail: { message: "Domaine personnalisé supprimé.", type: "success" }
+          detail: { message: "Custom domain unlinked.", type: "success" }
         }));
       }
     } catch (err) {
       window.dispatchEvent(new CustomEvent("toast", {
-        detail: { message: err.message || "Erreur lors de la suppression", type: "error" }
+        detail: { message: err.message || "Unlinking failed", type: "error" }
       }));
     } finally {
       isRemovingDomain = false;
@@ -128,11 +128,11 @@
       if (data?.url) {
         window.location.href = data.url;
       } else {
-        throw new Error("Lien de facturation introuvable");
+        throw new Error("Billing portal URL not found");
       }
     } catch (err) {
       window.dispatchEvent(new CustomEvent("toast", {
-        detail: { message: err.message || "Erreur Stripe", type: "error" }
+        detail: { message: err.message || "Billing error", type: "error" }
       }));
     } finally {
       stripeLoading = false;
@@ -146,7 +146,7 @@
     } else if (currentUser && currentUser.api_key_hash) {
       return "••••••••••••••••••••••••••••••••";
     } else {
-      return "Aucune clé. Générez-en une.";
+      return "No API key. Click Rotate to generate one.";
     }
   });
 
@@ -159,7 +159,7 @@
   }
 
   async function handleRotateApiKey() {
-    if (!confirm("Voulez-vous vraiment générer une nouvelle clé API ? La clé actuelle cessera de fonctionner immédiatement.")) return;
+    if (!confirm("Are you sure you want to generate a new API key? The current key will stop working immediately.")) return;
     apiRotating = true;
     try {
       const { data, error } = await actions.rotateApiKey();
@@ -168,12 +168,12 @@
         const updatedUser = { ...currentUser, api_key: data.apiKey };
         setUser(updatedUser);
         window.dispatchEvent(new CustomEvent("toast", {
-          detail: { message: "Clé API régénérée avec succès", type: "success" }
+          detail: { message: "API key rotated successfully", type: "success" }
         }));
       }
     } catch (e) {
       window.dispatchEvent(new CustomEvent("toast", {
-        detail: { message: "Erreur de rotation de la clé", type: "error" }
+        detail: { message: "Failed to rotate API key", type: "error" }
       }));
     } finally {
       apiRotating = false;
@@ -182,51 +182,51 @@
 </script>
 
 <div class="rhythm">
-  <!-- En-tête -->
+  <!-- Header -->
   <div class="flex items-center gap mb border-b pb">
     <button class="back-btn ghost icon" onclick={back}>
       <Icon icon="back" />
     </button>
-    <h2 class="mb-0">Mon compte</h2>
+    <h2 class="mb-0">My Account</h2>
   </div>
 
   {#if !currentUser || !currentUser.isAuthenticated}
     <div class="center-content py-3 text-center">
       <div class="empty-state center rhythm-compact">
         <div class="display muted">👤</div>
-        <p class="muted">Vous devez être connecté pour accéder aux paramètres de votre compte.</p>
+        <p class="muted">You must be logged in to access your account settings.</p>
         <button
           class="mt"
           onclick={() => launcherView("::login")}
         >
-          Se connecter
+          Log In
         </button>
       </div>
     </div>
   {:else}
-    <!-- Section Profil / Profil utilisateur -->
+    <!-- Profile Section -->
     <div class="card bg-surface-lowest">
       <div class="flex items-center gap">
         <div class="avatar-display">
-          <Icon icon="settings" style="font-size: 2rem; color: var(--color-accent);" />
+          <Icon icon="ph:user" style="font-size: 2rem; color: var(--color-accent);" />
         </div>
         <div class="rhythm-compact">
-          <h3 class="small bold mb-0">Profil</h3>
-          <p class="muted micro mb-0">Connecté en tant que <strong>@{currentUser.username}</strong> ({currentUser.email})</p>
+          <h3 class="small bold mb-0">Profile</h3>
+          <p class="muted micro mb-0">Connected as <strong>@{currentUser.username}</strong> ({currentUser.email})</p>
         </div>
       </div>
     </div>
 
-    <!-- Section Plan & Facturation -->
+    <!-- Subscription & Billing Section -->
     <div class="card">
       <div class="rhythm-compact">
         <div class="flex justify-between items-center">
           <div>
-            <h3 class="small bold mb-0">Abonnement</h3>
+            <h3 class="small bold mb-0">Subscription</h3>
             <p class="muted micro mb-0">
-              Formule actuelle : 
+              Current plan: 
               <span class="badge {currentUser.tier === 'paid' ? 'paid-badge' : 'free-badge'}">
-                {currentUser.tier === 'paid' ? 'Payant (Illimité) 🌱' : 'Gratuit (10 notes) 🍁'}
+                {currentUser.tier === 'paid' ? 'Paid (Unlimited) 🌱' : 'Free (10 notes) 🍁'}
               </span>
             </p>
           </div>
@@ -241,52 +241,52 @@
               {:else}
                 <Icon icon="ph:credit-card" />
               {/if}
-              <span>{currentUser.tier === 'paid' ? 'Gérer mon abonnement' : 'Passer à la formule Payante ($4/mois)'}</span>
+              <span>{currentUser.tier === 'paid' ? 'Manage Subscription' : 'Upgrade to Paid ($4/month)'}</span>
             </button>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- Section Domaine Personnalisé -->
+    <!-- Custom Domain Section -->
     <div class="card">
       <div class="rhythm-compact">
-        <h3 class="small bold mb-half">Domaine personnalisé</h3>
+        <h3 class="small bold mb-half">Custom Domain</h3>
         <p class="muted micro mb">
-          Associez votre propre nom de domaine pour diffuser votre jardin sous votre propre marque.
+          Link your own domain name to publish your garden under your custom brand.
         </p>
 
         {#if currentUser.tier !== 'paid'}
-          <!-- Verrouillé pour les utilisateurs gratuits -->
+          <!-- Locked for free users -->
           <div class="callout compact" data-callout="info">
             <div class="callout-content flex items-center gap-half">
               <Icon icon="ph:lock-key-open" style="font-size: 1.2rem; flex-shrink: 0;" />
               <p class="micro mb-0">
-                La configuration de domaine personnalisé est réservée aux abonnés de la formule **Payante**.
+                Custom domain configuration is reserved for **Paid** subscribers.
               </p>
             </div>
           </div>
         {:else if isLoadingDomain}
           <div class="py-1 text-center">
             <Icon icon="ph:spinner" class="spin" style="font-size: 1.5rem;" />
-            <p class="micro muted">Chargement de la configuration...</p>
+            <p class="micro muted">Loading configuration...</p>
           </div>
         {:else if domainData.domain}
-          <!-- Domaine existant -->
+          <!-- Existing domain -->
           <div class="border radius p-half bg-surface-lowest rhythm-compact">
             <div class="flex justify-between items-center">
               <div class="flex items-center gap-half">
                 <Icon icon="ph:globe" class={domainData.verified ? "accent" : "muted"} />
                 <span class="font-mono small bold">{domainData.domain}</span>
                 <span class="badge {domainData.verified ? 'verified-badge' : 'pending-badge'}">
-                  {domainData.verified ? 'Actif' : 'Vérification en attente'}
+                  {domainData.verified ? 'Active' : 'Verification Pending'}
                 </span>
               </div>
               <button 
                 class="btn ghost small warning icon" 
                 onclick={handleRemoveDomain}
                 disabled={isRemovingDomain}
-                title="Détacher le domaine"
+                title="Unlink domain"
               >
                 {#if isRemovingDomain}
                   <Icon icon="ph:spinner" class="spin" />
@@ -297,24 +297,24 @@
             </div>
 
             {#if !domainData.verified}
-              <!-- Instructions de vérification TXT -->
+              <!-- DNS verification instructions -->
               <div class="callout compact mt-half" data-callout="warning">
                 <div class="callout-content">
                   <p class="micro mb-half">
-                    Pour valider la propriété de votre domaine, veuillez configurer l'enregistrement DNS suivant chez votre registraire :
+                    To verify your domain ownership, configure the following DNS record with your registrar:
                   </p>
                   <div class="dns-config-box border p-quarter radius mb-half font-mono micro bg-surface-lowest">
-                    <div><strong>Type :</strong> TXT</div>
-                    <div><strong>Nom :</strong> <code>stnd-verify.{domainData.domain}</code></div>
-                    <div><strong>Valeur :</strong> <code>{domainData.verificationToken}</code></div>
+                    <div><strong>Type:</strong> TXT</div>
+                    <div><strong>Name:</strong> <code>stnd-verify.{domainData.domain}</code></div>
+                    <div><strong>Value:</strong> <code>{domainData.verificationToken}</code></div>
                   </div>
                   <p class="micro mb-half">
-                    Créez également un enregistrement CNAME pointant vers notre origine de secours :
+                    Also create a CNAME record pointing to our fallback origin:
                   </p>
                   <div class="dns-config-box border p-quarter radius mb-half font-mono micro bg-surface-lowest">
-                    <div><strong>Type :</strong> CNAME</div>
-                    <div><strong>Nom :</strong> <code>@</code> (ou votre sous-domaine)</div>
-                    <div><strong>Cible :</strong> <code>fallback.standard.garden</code></div>
+                    <div><strong>Type:</strong> CNAME</div>
+                    <div><strong>Name:</strong> <code>@</code> (or your subdomain)</div>
+                    <div><strong>Target:</strong> <code>fallback.standard.garden</code></div>
                   </div>
                   <div class="flex gap-half mt-half">
                     <button 
@@ -324,9 +324,9 @@
                     >
                       {#if isVerifyingDomain}
                         <Icon icon="ph:spinner" class="spin" />
-                        Vérification...
+                        Verifying...
                       {:else}
-                        Valider le domaine
+                        Verify DNS Record
                       {/if}
                     </button>
                   </div>
@@ -335,11 +335,11 @@
             {/if}
           </div>
         {:else}
-          <!-- Entrée d'un nouveau domaine -->
+          <!-- Link new domain -->
           <div class="flex gap-half">
             <input 
               type="text" 
-              placeholder="ex: notes.mon-site.com" 
+              placeholder="e.g. notes.my-site.com" 
               bind:value={domainInput}
               class="flex-1 input-compact"
               disabled={isSavingDomain}
@@ -352,7 +352,7 @@
               {#if isSavingDomain}
                 <Icon icon="ph:spinner" class="spin" />
               {:else}
-                Lier le domaine
+                Link Domain
               {/if}
             </button>
           </div>
@@ -360,12 +360,12 @@
       </div>
     </div>
 
-    <!-- Section Clé API (Copie de ApiView) -->
+    <!-- API Key Section -->
     <div class="card">
       <div class="rhythm-compact">
-        <h3 class="small bold mb-half">Clé API personnelle</h3>
+        <h3 class="small bold mb-half">Personal API Key</h3>
         <p class="muted micro mb">
-          Utilisez cette clé pour authentifier vos intégrations externes avec l'API Standard Garden.
+          Use this key to authenticate external integrations like Obsidian or CLI scripts.
         </p>
 
         <div class="key-display flex items-center gap-half border radius p-half bg-surface-lowest">
@@ -375,7 +375,7 @@
               class="key-action-btn icon ghost small"
               onclick={copyKey}
               disabled={!currentUser.api_key || currentUser.api_key.startsWith("••")}
-              title={currentUser?.api_key?.startsWith("••") ? "Clé masquée pour la sécurité" : "Copier la clé"}
+              title={currentUser?.api_key?.startsWith("••") ? "Key hidden for security" : "Copy Key"}
             >
               {#if apiCopied}
                 <Icon icon="check" />
@@ -387,7 +387,7 @@
               class="key-action-btn icon ghost small {apiRotating ? '' : 'warning'}"
               onclick={handleRotateApiKey}
               disabled={apiRotating}
-              title="Régénérer la clé"
+              title="Rotate Key"
             >
               <Icon
                 icon={apiRotating ? "ph:spinner" : "ph:arrows-clockwise"}
@@ -398,7 +398,7 @@
         </div>
 
         <p class="muted micro mt-half mb-0">
-          *La clé API est requise pour configurer le plugin Obsidian ou publier depuis des scripts automatisés.*
+          *An API key is required to connect Obsidian or publish from automation scripts.*
         </p>
       </div>
     </div>

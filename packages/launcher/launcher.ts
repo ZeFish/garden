@@ -41,6 +41,7 @@ export interface CommandMeta {
   requireGuest?: boolean;
   size?: { width: string; height: string };
   hidden?: boolean;
+  override?: boolean;
 }
 
 export interface Command {
@@ -165,10 +166,10 @@ export function register(
 
   registry.update((r) => {
     // Check for collisions in existing commands
-    const existing = r.commands.find((c) => c.trigger === trigger);
-    if (existing) {
+    const existingIndex = r.commands.findIndex((c) => c.trigger === trigger);
+    if (existingIndex !== -1 && !meta.override) {
       const errorMsg =
-        `[Launcher] Fatal Collision: Trigger "${trigger}" already registered by "${existing.moduleId || "core"}". ` +
+        `[Launcher] Fatal Collision: Trigger "${trigger}" already registered by "${r.commands[existingIndex].moduleId || "core"}". ` +
         `Attempting to register again from "${meta.moduleId || "unknown"}". ` +
         `See: https://stnd.build/manual/5-reference/launcher-trigger-collision`;
       log.error(errorMsg);
@@ -201,7 +202,12 @@ export function register(
       hidden: m.hidden,
     };
 
-    updates.commands = [...r.commands, cmd];
+    if (existingIndex !== -1 && meta.override) {
+      updates.commands = [...r.commands];
+      updates.commands[existingIndex] = cmd;
+    } else {
+      updates.commands = [...r.commands, cmd];
+    }
 
     return updates;
   });

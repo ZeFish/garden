@@ -42,7 +42,7 @@ It's a duo, and the tension between the two is the engine:
 
 A few things that keep it coherent (not commands — shared habits):
 
-- **Français** with Francis; all repository files, code, and published documentation in **English** (everything inside the `utopie` repository must be in English).
+- **Français** with Francis; all repository files, code, and published documentation in **English** (everything inside the `utopie` repository must be in English, and the Standard Garden product UI itself is exclusively in English).
 - **Document only what exists** — verify in the code before writing it.
 - **Update documentation immediately** — always update the package or root `README.md` when new information is uncovered or incorrect/outdated details are found.
 - **No naming spirals** — one product (the Garden); `::` names chapters, never products.

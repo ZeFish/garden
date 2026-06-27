@@ -288,103 +288,160 @@
   }
 </script>
 
-<div class="rhythm mb">
+<div class="rhythm my-half px">
   {#if step === "email"}
-    <div class="text-center px">
-      <h4 class="text-center mt mb-leading">
-        What's your email so you can have your code?
-      </h4>
+    <div class="text-center rhythm-compact">
+      <!-- Title -->
+      <h3 class="mt mb-2">Welcome to Standard Garden</h3>
 
-      <input
-        bind:this={emailInput}
-        type="email"
-        bind:value={email}
-        placeholder="name@example.com"
-        onkeydown={handleKey}
-        disabled={loading}
-        class="mb-0"
-      />
-      <button
-        onclick={sendCode}
-        disabled={loading}
-        class="mx-auto secondary mt"
-      >
-        {loading ? "Sending..." : "Continue with Email"}
-      </button>
-
-      <hr class="dim mb-half mt-half" />
-      <div class="text-center">
+      <!-- OAuth / Passkey Buttons -->
+      <div class="flex-col gap-half w-full mb">
         <button
           onclick={handlePasskeyLogin}
           disabled={loading}
-          class="mx-auto primary"
+          class="btn primary w-full flex items-center justify-center gap-half"
         >
-          Passkey (FaceID / TouchID)
+          <Icon icon="ph:key" />
+          <span>Continue with Passkey</span>
         </button>
-      </div>
 
-      <div class="text-center mt-half">
         <button
           onclick={handleGoogleLogin}
           disabled={loading}
-          class="mx-auto secondary outline"
+          class="btn secondary outline w-full flex items-center justify-center gap-half"
         >
-          Sign in with Google
+          <Icon icon="ph:google-logo" />
+          <span>Sign in with Google</span>
         </button>
+      </div>
+
+      <!-- Separator -->
+      <div class="flex items-center gap-half my-1 w-full text-center">
+        <div class="flex-1 border-bottom border-dim"></div>
+        <span class="micro muted uppercase tracking-wide px-half">or</span>
+        <div class="flex-1 border-bottom border-dim"></div>
+      </div>
+
+      <!-- Email OTP Form -->
+      <div class="flex-col gap-half w-full text-left">
+        <label for="login-email" class="micro bold muted mb-quarter">Email Address</label>
+        <div class="flex gap-half w-full items-stretch">
+          <input
+            id="login-email"
+            bind:this={emailInput}
+            type="email"
+            bind:value={email}
+            placeholder="name@example.com"
+            onkeydown={handleKey}
+            disabled={loading}
+            class="mb-0 flex-1 input-compact"
+          />
+          <button
+            onclick={sendCode}
+            disabled={loading || !email.includes("@")}
+            class="btn secondary flex items-center justify-center px"
+            style="min-width: 6rem;"
+          >
+            {#if loading}
+              <Icon icon="ph:spinner" class="spin" />
+            {:else}
+              <span>Send Code</span>
+            {/if}
+          </button>
+        </div>
       </div>
     </div>
   {:else if step === "code"}
-    <div class="box p text-center">
-      <p class="muted small mb-half">
-        Enter the 6-digit code sent to <strong class="accent">{email}</strong>.
-      </p>
-      <fieldset class="mb-0">
+    <div class="box p-1-half text-center rhythm">
+      <div class="avatar-display mx-auto mb-half flex items-center justify-center" style="width: 3.5rem; height: 3.5rem; background: var(--color-surface); border-radius: 50%; border: 1px solid var(--color-border);">
+        <Icon icon="ph:envelope" style="font-size: 1.75rem; color: var(--color-accent);" />
+      </div>
+      
+      <div class="rhythm-compact">
+        <h3 class="mb-quarter">Verification Code</h3>
+        <p class="muted small mb-0">
+          Enter the 6-digit code sent to <strong class="accent">{email}</strong>.
+        </p>
+      </div>
+
+      <div class="flex-col gap-half items-center w-full mt">
         <input
           bind:this={codeInput}
           type="text"
+          inputmode="numeric"
+          pattern="[0-9]*"
           bind:value={code}
-          placeholder="123456"
+          placeholder="000000"
           maxlength="6"
           onkeydown={handleKey}
           disabled={loading}
-          class="center"
+          class="center font-mono bold text-center tracking-widest input-code w-full mb-half"
+          style="font-size: 1.5rem; letter-spacing: 0.5rem;"
         />
-        <button onclick={verifyCode} disabled={loading}>
-          {loading ? "Verifying..." : "Login"}
+        
+        <button 
+          onclick={verifyCode} 
+          disabled={loading || code.length !== 6}
+          class="btn primary w-full flex items-center justify-center gap-half"
+        >
+          {#if loading}
+            <Icon icon="ph:spinner" class="spin" />
+            <span>Verifying...</span>
+          {:else}
+            <span>Login</span>
+          {/if}
         </button>
-      </fieldset>
+      </div>
 
-      <a class="small mt-half" href="void(0);" onclick={() => (step = "email")}>
-        Wrong email?
-      </a>
+      <div class="text-center mt">
+        <button class="btn ghost small text-subtle" onclick={() => (step = "email")}>
+          Wrong email? Go back
+        </button>
+      </div>
     </div>
   {:else if step === "username"}
-    <div class="box p">
-      <p class="muted small mb-half">
-        How would you like to be identified in the garden? This will be your
-        public username.
-      </p>
+    <div class="box p-1-half rhythm">
+      <div class="avatar-display mx-auto mb-half flex items-center justify-center" style="width: 3.5rem; height: 3.5rem; background: var(--color-surface); border-radius: 50%; border: 1px solid var(--color-border);">
+        <Icon icon="ph:user" style="font-size: 1.75rem; color: var(--color-accent);" />
+      </div>
 
-      <fieldset class="mb-0">
-        <input
-          bind:this={usernameInput}
-          type="text"
-          bind:value={username}
-          placeholder="Wanted username here..."
-          onkeydown={handleKey}
-          disabled={loading}
-          class:warn={usernameStatus === "checking"}
-          class:success={usernameStatus === "available"}
-          class:error={usernameStatus === "taken" ||
-            usernameStatus === "invalid"}
-        />
-        <button
-          onclick={submitUsername}
-          disabled={loading || usernameStatus !== "available"}
-        >
-          {loading ? "Setting..." : "Continue"}
-        </button>
-      </fieldset>
+      <div class="rhythm-compact text-center">
+        <h3 class="mb-quarter">Choose Your Identity</h3>
+        <p class="muted small mb-0">
+          How would you like to be identified in the garden? This will be your public username.
+        </p>
+      </div>
+
+      <div class="flex-col gap-half w-full mt text-left">
+        <label for="register-username" class="micro bold muted mb-quarter">Username</label>
+        <div class="flex gap-half w-full items-stretch">
+          <input
+            id="register-username"
+            bind:this={usernameInput}
+            type="text"
+            bind:value={username}
+            placeholder="username"
+            onkeydown={handleKey}
+            disabled={loading}
+            class="mb-0 flex-1 input-compact font-mono"
+            class:warn={usernameStatus === "checking"}
+            class:success={usernameStatus === "available"}
+            class:error={usernameStatus === "taken" || usernameStatus === "invalid"}
+          />
+          <button
+            onclick={submitUsername}
+            disabled={loading || usernameStatus !== "available"}
+            class="btn primary flex items-center justify-center px"
+            style="min-width: 6rem;"
+          >
+            {#if loading}
+              <Icon icon="ph:spinner" class="spin" />
+            {:else}
+              <span>Register</span>
+            {/if}
+          </button>
+        </div>
+      </div>
 
       {#if usernameMessage}
         <div
@@ -401,27 +458,56 @@
         </div>
       {/if}
 
-      <p class="micro muted mt-half font-interface mb-0">
-        3-30 characters, letters, numbers, underscores, and hyphens only
+      <p class="micro muted text-center mt-half mb-0">
+        3-30 characters; letters, numbers, underscores, and hyphens only.
       </p>
     </div>
   {:else if step === "success"}
-    <div class="box p text-center">
-      <div class="success-icon display mb-half">🌱</div>
-      <h3 class="mb-half">Welcome!</h3>
+    <div class="box p-2 text-center rhythm-compact">
+      <div class="success-icon display mb-half text-center" style="font-size: 3rem;">🌱</div>
+      <h3 class="mb-quarter">Welcome!</h3>
       <p class="muted small mb-0">You are now logged in.</p>
     </div>
   {/if}
 </div>
 
 <style>
-  @keyframes pulse {
-    0%,
-    100% {
-      opacity: 1;
-    }
-    50% {
-      opacity: 0.7;
-    }
+  .input-compact {
+    padding: 0.5rem 0.75rem;
+    font-size: var(--size-sm);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+    transition: all 0.2s ease;
+  }
+
+  .input-compact:focus {
+    outline: none;
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 2px var(--color-surface-hover);
+  }
+
+  .input-code {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+    padding: var(--space-half);
+  }
+
+  .input-code:focus {
+    outline: none;
+    border-color: var(--color-accent);
+  }
+
+  .success {
+    border-color: #22c55e !important;
+  }
+
+  .error {
+    border-color: #ef4444 !important;
+  }
+
+  .warn {
+    border-color: #f59e0b !important;
   }
 </style>

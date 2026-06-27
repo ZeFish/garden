@@ -372,7 +372,15 @@ export class Note extends StandardModel<NoteData, Root> {
     // Background jobs
     root.waitUntil(
       Promise.all([
-        Note._storeEmbedding(root, nanoId, data.content),
+        (async () => {
+          await Note._storeEmbedding(root, nanoId, data.content);
+          try {
+            const { Mycelium } = await import("./Mycelium");
+            await Mycelium.generateGrafts(root, nanoId, data.content);
+          } catch (err) {
+            noteLog.error("Background grafting failed in create:", err);
+          }
+        })(),
         Note._storeEdges(db, nanoId, userId, data.content),
         // Warm the owner's design-defaults + garden CSS when this is the root note.
         Note.syncProfileDefaultsCache(
@@ -476,7 +484,15 @@ export class Note extends StandardModel<NoteData, Root> {
 
       root.waitUntil(
         Promise.all([
-          Note._storeEmbedding(root, nanoId, updates.content),
+          (async () => {
+            await Note._storeEmbedding(root, nanoId, updates.content);
+            try {
+              const { Mycelium } = await import("./Mycelium");
+              await Mycelium.generateGrafts(root, nanoId, updates.content);
+            } catch (err) {
+              noteLog.error("Background grafting failed in update:", err);
+            }
+          })(),
           Note._storeEdges(db, nanoId, note.raw.owner_id, updates.content),
         ]),
       );
@@ -825,6 +841,21 @@ export class Note extends StandardModel<NoteData, Root> {
         .trim();
     }
 
+    let grafts: any[] = [];
+    if (ctxRoot?.db) {
+      try {
+        const graftsResult = await ctxRoot.db
+          .prepare(
+            "SELECT target_slug, target_owner_id, target_title, target_username, phrase FROM mycelial_grafts WHERE source_id = ?",
+          )
+          .bind(this.raw.nano_id)
+          .all();
+        grafts = graftsResult.results || [];
+      } catch (e) {
+        noteLog.warn("Failed to fetch grafts for rendering", e);
+      }
+    }
+
     const { Press } = await import("@stnd/press");
     const press = new Press(contentToRender, {
       locale: options.locale || "en",
@@ -832,6 +863,7 @@ export class Note extends StandardModel<NoteData, Root> {
       plugins: modules,
       validLinks,
       privateLinks,
+      grafts,
     } as any);
 
     // Render HTML (Action)

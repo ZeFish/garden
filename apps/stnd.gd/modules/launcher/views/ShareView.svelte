@@ -77,7 +77,7 @@
   }
 </script>
 
-<div class="rhythm">
+<div class="rhythm my-half px">
   <!-- Header -->
   <div class="flex justify-between items-center mb border-b pb">
     <h2 class="mb-0">Share Note</h2>
@@ -90,14 +90,14 @@
     <!-- Empty State -->
     <div class="center-content py-3">
       <div class="text-center rhythm-compact">
-        <div class="display warning">⚠️</div>
+        <div class="display warning text-center" style="font-size: 2.5rem;">⚠️</div>
         <h3 class="mb-half">No Note to Share</h3>
         <p class="muted small mb-0">Navigate to a note page to share it.</p>
       </div>
     </div>
   {:else}
     <!-- Short Link Card (Primary) -->
-    <div class="card share-card primary">
+    <div class="card share-card primary border p-1-half bg-surface-lowest">
       <div class="flex items-start gap-half mb">
         <span class="share-icon accent display">🔗</span>
         <div class="rhythm-compact">
@@ -107,9 +107,9 @@
       </div>
 
       <div
-        class="url-display flex items-center gap-half border radius p-half bg"
+        class="url-display flex items-center gap-half border radius p-half bg-surface-lowest"
       >
-        <code class="font-mono small flex-1 ellipsis">{shortUrl}</code>
+        <code class="font-mono small flex-1 ellipsis px-half select-all">{shortUrl}</code>
         <button
           class="copy-btn"
           onclick={copyShort}
@@ -125,7 +125,7 @@
     </div>
 
     <!-- Full Link Card (Secondary) -->
-    <div class="card share-card secondary">
+    <div class="card share-card secondary border p-1-half bg-surface-lowest">
       <div class="flex items-start gap-half mb">
         <span class="share-icon muted">🔗</span>
         <div class="rhythm-compact">
@@ -135,9 +135,9 @@
       </div>
 
       <div
-        class="url-display flex items-center gap-half border radius p-half bg"
+        class="url-display flex items-center gap-half border radius p-half bg-surface-lowest"
       >
-        <code class="font-mono small flex-1 ellipsis">{longUrl}</code>
+        <code class="font-mono small flex-1 ellipsis px-half select-all">{longUrl}</code>
         <button class="copy-btn" onclick={copyLong} aria-label="Copy full link">
           {#if copiedLong}
             <Icon icon="check" />
@@ -150,8 +150,8 @@
 
     <!-- Native Share Button -->
     {#if navigator.share}
-      <div class="text-center mt-half">
-        <button class="secondary" onclick={shareNative}>
+      <div class="text-center mt">
+        <button class="btn secondary outline flex items-center justify-center gap-half mx-auto" onclick={shareNative}>
           <Icon icon="share" />
           <span>Share via...</span>
         </button>
@@ -159,7 +159,7 @@
     {/if}
 
     <!-- Info Callout -->
-    <div class="callout compact" data-callout="info">
+    <div class="callout compact mt" data-callout="info">
       <div class="callout-content">
         <p class="micro mb-0">
           <strong class="font-mono">stdn.gd</strong> is our short domain for
@@ -173,19 +173,12 @@
 </div>
 
 <style>
-  /* Minimal custom styles */
-
   .share-card {
-    transition: all 0.2s;
+    transition: all 0.2s ease;
   }
 
   .share-card.primary {
-    border-color: var(--color-accent);
-    background: var(--color-accent-subtle, var(--color-surface));
-  }
-
-  .share-card.secondary {
-    opacity: 0.9;
+    border-color: var(--color-accent) !important;
   }
 
   .share-icon {
@@ -195,12 +188,12 @@
   }
 
   .url-display {
-    background: var(--color-paper);
+    border: 1px solid var(--color-border);
   }
 
   .copy-btn {
-    background: var(--color-ink);
-    color: var(--color-paper);
+    background: var(--color-foreground);
+    color: var(--color-background);
     border: none;
     border-radius: var(--radius);
     padding: var(--space-d2);
@@ -224,16 +217,10 @@
     transform: scale(0.95);
   }
 
-  button.secondary {
-    display: flex;
-    align-items: center;
-    gap: var(--space-d2);
-  }
-
-  /* Responsive */
   @media (max-width: 640px) {
     .url-display code {
       font-size: var(--size-sm);
+      max-width: 180px;
     }
   }
 </style>

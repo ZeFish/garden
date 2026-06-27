@@ -35,7 +35,6 @@
 // adrien theme — token VALUES live in tokens.yaml (single source of truth).
 // This file keeps only web-only structural CSS (adrien currently has none).
 // Fonts are loaded via @stnd/fonts package dependencies (see index.module.js).
-@use "./tokens.generated";
 
 /*!
  * Theme: Adrien (Playful & Fun)

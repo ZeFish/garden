@@ -57,6 +57,22 @@ try {
       placeholder="Filter by tag or search... (e.g., #recipe, #mechanic)"
     />
 
+    <!-- Sorting Controls -->
+    <div class="flex flex-wrap gap-half my-4" id="sort-controls">
+      <button class="btn small active-sort" data-sort="recent">
+        Recent Updates
+      </button>
+      <button class="btn outline small" data-sort="random">
+        Serendipity
+      </button>
+      <button class="btn outline small" data-sort="neighborhood">
+        Neighborhood
+      </button>
+      <button class="btn outline small" data-sort="roots">
+        New Roots
+      </button>
+    </div>
+
     <!-- Notes Feed -->
     <NoteCard
       notes={initialNotes}
@@ -122,6 +138,7 @@ try {
   const NOTES_PER_PAGE = 20;
   let allNotes = (window as any).__INITIAL_NOTES__ || [];
   let currentOffset = allNotes.length;
+  let currentSort = "recent";
 
   function initDiscover() {
     const filterInput = document.getElementById(
@@ -131,9 +148,12 @@ try {
     const loadMoreBtn = document.getElementById(
       "load-more-btn",
     ) as HTMLButtonElement | null;
+    const loadMoreTrigger = document.getElementById("load-more-trigger");
     const emptySearch = document.getElementById(
       "empty-search",
     ) as HTMLElement | null;
+    const loadingState = document.getElementById("loading-state");
+    const sortButtons = document.querySelectorAll("#sort-controls button");
 
     if (!filterInput || !notesFeed) return;
 
@@ -193,6 +213,62 @@ try {
       }
     });
 
+    // Sorting Controls Action
+    sortButtons.forEach((btn: HTMLButtonElement) => {
+      btn.addEventListener("click", async () => {
+        if (btn.classList.contains("active-sort")) return;
+
+        // Toggle active state styling
+        sortButtons.forEach((b) => {
+          b.classList.remove("active-sort");
+          b.classList.add("outline");
+        });
+        btn.classList.add("active-sort");
+        btn.classList.remove("outline");
+
+        currentSort = btn.dataset.sort || "recent";
+        currentOffset = 0;
+        allNotes = [];
+        notesFeed.innerHTML = "";
+        filterInput.value = "";
+        if (emptySearch) emptySearch.style.display = "none";
+        if (loadMoreTrigger) loadMoreTrigger.style.display = "none";
+        if (loadingState) loadingState.style.display = "block";
+
+        try {
+          const { actions } = await import("astro:actions");
+          const result = await actions.getMycelium({
+            limit: NOTES_PER_PAGE,
+            offset: 0,
+            sort: currentSort,
+          });
+
+          if (loadingState) loadingState.style.display = "none";
+
+          if (result.error) {
+            throw new Error(result.error.message || "Failed to load notes");
+          }
+
+          const { success, notes, pagination } = result.data;
+          if (success && notes) {
+            allNotes = notes;
+            currentOffset = notes.length;
+            renderNewNotes(notes);
+
+            if (loadMoreBtn && loadMoreTrigger) {
+              loadMoreBtn.textContent = "Load More";
+              loadMoreBtn.disabled = false;
+              loadMoreTrigger.style.display = pagination.hasMore ? "block" : "none";
+            }
+          }
+        } catch (e) {
+          console.error("Sorting query failed:", e);
+          if (loadingState) loadingState.style.display = "none";
+          window.toast("Error loading notes");
+        }
+      });
+    });
+
     // Load more notes
     if (loadMoreBtn) {
       loadMoreBtn.addEventListener("click", async () => {
@@ -204,14 +280,14 @@ try {
           const result = await actions.getMycelium({
             limit: NOTES_PER_PAGE,
             offset: currentOffset,
-            sort: "recent",
+            sort: currentSort,
           });
 
           if (result.error) {
             throw new Error(result.error.message || "Failed to load notes");
           }
 
-          const { success, notes } = result.data;
+          const { success, notes, pagination } = result.data;
           if (success && notes && notes.length > 0) {
             allNotes = [...allNotes, ...notes];
             currentOffset += notes.length;
@@ -219,15 +295,19 @@ try {
 
             loadMoreBtn.textContent = "Load More";
             loadMoreBtn.disabled = false;
+            if (loadMoreTrigger) {
+              loadMoreTrigger.style.display = pagination.hasMore ? "block" : "none";
+            }
           } else {
             loadMoreBtn.textContent = "No more notes";
             loadMoreBtn.disabled = true;
-            setTimeout(() => (loadMoreBtn.style.display = "none"), 2000);
+            setTimeout(() => {
+              if (loadMoreTrigger) loadMoreTrigger.style.display = "none";
+            }, 2000);
           }
         } catch (e) {
           console.error("Load more failed:", e);
           loadMoreBtn.textContent = "Error";
-          //loadMoreBtn.classList.add("error");
           loadMoreBtn.disabled = false;
           window.toast("Error");
         }

@@ -259,6 +259,20 @@
   a {
     overflow-wrap: break-word;
   }
+
+  .mycelial-graft {
+    text-decoration: none;
+    border-bottom: 1px dotted var(--color-text-muted);
+    color: inherit;
+    cursor: help;
+    transition: all 0.2s ease;
+
+    &:hover {
+      color: var(--color-primary);
+      border-bottom: 1px solid var(--color-primary);
+      background-color: var(--color-surface-hover);
+    }
+  }
 }
 
 /* Animation keyframes */

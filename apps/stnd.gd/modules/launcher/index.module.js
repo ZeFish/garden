@@ -19,10 +19,22 @@ export default {
         trigger: "::account-settings",
         component: "./views/AccountSettingsView.svelte",
         meta: {
-          title: "Paramètres du compte",
-          desc: "Gérer l'abonnement et le domaine personnalisé",
+          title: "Account Settings",
+          desc: "Manage subscription and custom domain",
           icon: "settings",
           size: { width: "standard", height: "large" },
+        },
+      },
+      {
+        trigger: "::login",
+        component: "./views/LoginView.svelte",
+        meta: {
+          title: "Login / Register",
+          desc: "Open authentication view",
+          icon: "login",
+          size: { width: "standard", height: "large" },
+          requireGuest: true,
+          override: true,
         },
       },
       {

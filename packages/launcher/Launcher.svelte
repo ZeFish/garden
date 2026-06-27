@@ -631,10 +631,26 @@
               class="std-launcher-user flex items-center gap-xs"
               role="button"
               tabindex="0"
-              onclick={() => launcherView("::my-space")}
-              onkeydown={(e) =>
-                (e.key === "Enter" || e.key === " ") &&
-                launcherView("::my-space")}
+              onclick={() => {
+                if (registryState.views["::account-settings"]) {
+                  launcherView("::account-settings");
+                } else if (registryState.views["::settings"]) {
+                  launcherView("::settings");
+                } else {
+                  launcherView("::my-space");
+                }
+              }}
+              onkeydown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  if (registryState.views["::account-settings"]) {
+                    launcherView("::account-settings");
+                  } else if (registryState.views["::settings"]) {
+                    launcherView("::settings");
+                  } else {
+                    launcherView("::my-space");
+                  }
+                }
+              }}
               style="cursor: pointer;"
             >
               <Avatar

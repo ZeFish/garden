@@ -108,7 +108,7 @@
   }
 </script>
 
-<div class="rhythm">
+<div class="rhythm my-half px">
   <!-- Header -->
   <div class="flex items-center gap mb border-b pb">
     <button class="back-btn ghost icon" onclick={back}>
@@ -124,7 +124,7 @@
         <div class="display muted">🔑</div>
         <p class="muted">You must be logged in to view your API key.</p>
         <button
-          class="mt"
+          class="mt btn primary"
           onclick={() => {
             launcherView("::login");
           }}
@@ -135,20 +135,20 @@
     </div>
   {:else}
     <!-- API Key Display -->
-    <div class="card">
+    <div class="card bg-surface-lowest border p-1-half">
       <div class="rhythm-compact">
         <div class="rhythm-compact mb">
           <h3 class="small bold mb-0">Your Personal API Key</h3>
           <p class="muted micro mb-0">
-            Use this key to authenticate with Standard Garden API.
+            Use this key to authenticate with the Standard Garden API.
           </p>
         </div>
 
         <!-- Key Display Box -->
         <div
-          class="key-display flex items-center gap-half border radius p-half bg"
+          class="key-display flex items-center gap-half border radius p-half bg-surface-lowest"
         >
-          <code class="font-mono small accent flex-1 ellipsis">{apiKey}</code>
+          <code class="font-mono small accent flex-1 ellipsis px-half select-all">{apiKey}</code>
           <div class="flex gap-quarter border-l pl-half">
             <button
               class="key-action-btn icon ghost small"
@@ -182,14 +182,14 @@
         </div>
 
         <!-- Warning Callout -->
-        <div class="callout compact" data-callout="warning">
+        <div class="callout compact mt-half" data-callout="warning">
           <div class="callout-content">
             <p class="micro mb-0">
               {#if currentUser?.api_key && !currentUser.api_key.startsWith("••")}
                 <strong>Keep this key secret.</strong> Do not share it with
                 anyone.
                 <br />
-                This is the only time you'll see this key!
+                This is the only time you'll see this plaintext key!
               {:else if currentUser?.api_key_hash}
                 Your API key is securely stored. <strong
                   >Rotate to generate a new one.</strong
@@ -208,14 +208,14 @@
     </div>
 
     <!-- Usage Instructions -->
-    <div class="card rhythm-compact">
+    <div class="card border p-1-half rhythm-compact">
       <h3 class="small bold mb-half">Usage</h3>
-      <p class="muted micro mb">Include your API key in request headers:</p>
-      <pre class="compact"><code class="small"
-          >x-api-key: YOUR_API_KEY</code
+      <p class="muted micro mb">Include your API key in your request headers:</p>
+      <pre class="compact font-mono micro p-half border radius bg-surface-lowest text-left"><code class="small"
+          >x-api-key: {apiKey}</code
         ></pre>
       <p class="muted micro mb-0">
-        See the <a href="/api-docs" class="accent">API documentation</a> for complete
+        See the <a href="/api-docs" class="accent">API documentation</a> for a complete
         integration guide.
       </p>
     </div>
@@ -223,21 +223,21 @@
 </div>
 
 <style>
-  /* Minimal custom styles */
-
   .back-btn {
     font-size: var(--size-base);
   }
 
   .empty-state {
-    min-height: 300px;
+    min-height: 250px;
     display: flex;
     flex-direction: column;
     justify-content: center;
+    align-items: center;
   }
 
   .key-display {
-    background: var(--color-background);
+    border: 1px solid var(--color-border);
+    transition: all 0.2s;
   }
 
   .key-action-btn {
@@ -250,10 +250,9 @@
     cursor: not-allowed;
   }
 
-  /* Responsive */
   @media (max-width: 640px) {
     .key-display code {
-      max-width: 200px;
+      max-width: 160px;
     }
   }
 </style>

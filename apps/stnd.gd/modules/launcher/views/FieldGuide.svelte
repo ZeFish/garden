@@ -63,10 +63,10 @@
   ];
 </script>
 
-<div class="p">
+<div class="rhythm my-half px">
   <!-- Header -->
   <header class="text-center mt mb-2">
-    <div class="accent micro uppercase bold">Essential Knowledge</div>
+    <div class="accent micro uppercase bold tracking-wider">Essential Knowledge</div>
     <h3 class="large my-half">The Field Guide</h3>
     <p class="muted small">
       How to tend to your thoughts in the Standard Garden.
@@ -74,70 +74,69 @@
   </header>
 
   <!-- The Soul -->
-  <section class="card bg-surface my rhythm">
-    <h4>What is this place?</h4>
+  <section class="card bg-surface-lowest border p-1-half rhythm">
+    <h4 class="bold">What is this place?</h4>
     <p class="text-sm">
       Standard Garden is a <strong>utility for prose</strong>. We believe the
       distance between a thought and a beautiful URL should be exactly 10
       seconds.
     </p>
-    <p class="text-sm">
+    <p class="text-sm mb-0">
       We apply 500 years of typographic tradition automatically. Whether it's a
       snowmobile repair manual or a poem, we ensure your words carry the weight
       and beauty they deserve.
     </p>
   </section>
 
-  <!-- The Protocols -->
-  <section class="card bg-surface my">
-    <h4>Ways to Publish</h4>
-    <div class="grid-row gap">
+  <!-- Ways to Publish -->
+  <section class="card bg-surface-lowest border p-1-half">
+    <h4 class="bold mb-1">Ways to Publish</h4>
+    <div class="flex-col gap">
       {#each protocols as protocol}
-        <div class="flex items-center">
-          <div class="accent" style="width:var(--space);">
-            <Icon icon={protocol.icon} width="24" />
+        <div class="flex items-start gap-half border-bottom border-subtle pb-half last-no-border">
+          <div class="accent mt-quarter" style="flex-shrink: 0; width: 1.5rem; height: 1.5rem; display: flex; align-items: center; justify-content: center;">
+            <Icon icon={protocol.icon} width="20" height="20" />
           </div>
-          <div class="smaller ln-1 compact" style="width:var(--space-8);">
-            {protocol.name}
+          <div class="rhythm-compact flex-1">
+            <h5 class="small bold mb-0">{protocol.name}</h5>
+            <p class="micro muted mb-0">{protocol.desc}</p>
           </div>
-          <div class="micro muted">{protocol.desc}</div>
         </div>
       {/each}
     </div>
   </section>
 
   <!-- The Mycelium -->
-  <section class="card bg-surface my">
-    <h4>The Mycelium Network</h4>
-    <p class="text-sm">
-      Your notes aren't isolated islands. Beneath the surface, the <strong
-        >mycelium</strong
-      > connects related ideas across gardens. Discovery here is organic and serendipitous—finding
-      resonance in the thoughts of strangers.
+  <section class="card bg-surface-lowest border p-1-half">
+    <h4 class="bold mb-quarter">The Mycelium Network</h4>
+    <p class="text-sm mb-0">
+      Your notes aren't isolated islands. Beneath the surface, the <strong>mycelium</strong> connects related ideas across gardens. Discovery here is organic and serendipitous—finding resonance in the thoughts of strangers.
     </p>
   </section>
 
   <!-- Keyboard Shortcuts -->
-  <section class="card bg-surface sm:hidden mb">
-    <h4>Keyboard Power</h4>
-    <div class="grid-2 gap-half">
+  <section class="card bg-surface-lowest border p-1-half">
+    <h4 class="bold mb-1">Keyboard Shortcuts</h4>
+    <div class="flex-col gap-1">
       {#each shortcuts as section}
         <div class="rhythm-compact">
-          <h3 class="micro muted uppercase bold">
+          <h5 class="micro muted uppercase bold tracking-wider mb-half">
             {section.category}
-          </h3>
-          {#each section.items as item}
-            <div
-              class="flex justify-between items-center py-quarter border-bottom border-subtle"
-            >
-              <span class="text-sm">{item.label}</span>
-              <div class="flex gap-quarter">
-                {#each item.keys as key}
-                  <kbd>{key}</kbd>
-                {/each}
+          </h5>
+          <div class="flex-col gap-quarter">
+            {#each section.items as item}
+              <div
+                class="flex justify-between items-center py-quarter border-bottom border-subtle"
+              >
+                <span class="text-sm">{item.label}</span>
+                <div class="flex gap-quarter">
+                  {#each item.keys as key}
+                    <kbd class="kbd-custom font-mono bold micro">{key}</kbd>
+                  {/each}
+                </div>
               </div>
-            </div>
-          {/each}
+            {/each}
+          </div>
         </div>
       {/each}
     </div>
@@ -145,4 +144,17 @@
 </div>
 
 <style>
+  .last-no-border:last-child {
+    border-bottom: none !important;
+    padding-bottom: 0 !important;
+  }
+
+  .kbd-custom {
+    background: var(--color-surface);
+    color: var(--color-foreground);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-s);
+    padding: 2px 6px;
+    box-shadow: 0 1px 1px rgba(0, 0, 0, 0.1);
+  }
 </style>

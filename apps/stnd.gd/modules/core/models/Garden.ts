@@ -160,23 +160,24 @@ export default class Garden {
     options: {
       limit?: number;
       offset?: number;
-      sort?: "recent" | "popular" | "pinned";
+      sort?: "recent" | "random" | "neighborhood" | "roots";
     } = {},
   ): Promise<{ notes: Note[]; total: number; hasMore: boolean }> {
-    const { limit = 20, offset = 0 } = options;
+    const { limit = 20, offset = 0, sort = "recent" } = options;
     const ownerId = this._author?.raw?.id ?? null;
 
     // Base WHERE clause: public, not expired
     // and exclude opted-out paid users unless it's their own garden
+    // Prefixing table n to avoid ambiguity in joins
     const whereClause = `
-      WHERE visibility = 'public'
-        AND (expires_at IS NULL OR expires_at > datetime('now'))
+      WHERE n.visibility = 'public'
+        AND (n.expires_at IS NULL OR n.expires_at > datetime('now'))
         AND (
-          (owner_id = ? AND ? IS NOT NULL)
+          (n.owner_id = ? AND ? IS NOT NULL)
           OR NOT (
             EXISTS (
               SELECT 1 FROM "user" u
-              WHERE u.id = owner_id
+              WHERE u.id = n.owner_id
                 AND u.tier = 'paid'
                 AND json_extract(u.settings, '$.profileDefaults.mycelium') = false
             )
@@ -184,26 +185,104 @@ export default class Garden {
         )
     `;
 
-    const orderClause = "ORDER BY updated_at DESC";
+    // Handle "neighborhood" (semantic sort based on viewer's or garden owner's latest note)
+    if (sort === "neighborhood") {
+      const viewerId = this.root.user?.raw?.id;
+      let seedNoteId: string | null = null;
 
-    // Count total for pagination
-    const totalRow = await this.root.db
-      .prepare(`SELECT COUNT(*) as count FROM notes ${whereClause}`)
-      .bind(ownerId, ownerId)
-      .first();
-    const total = totalRow?.count ?? 0;
+      // 1. Try to find the logged-in viewer's latest note
+      if (this.root.user?.raw?.isAuthenticated && viewerId) {
+        const latestNote = await this.root.db
+          .prepare("SELECT nano_id FROM notes WHERE owner_id = ? ORDER BY updated_at DESC LIMIT 1")
+          .bind(viewerId)
+          .first();
+        if (latestNote) {
+          seedNoteId = latestNote.nano_id as string;
+        }
+      }
 
-    const result = await this.root.db
-      .prepare(
-        `
+      // 2. Fallback to this personal garden owner's latest note
+      if (!seedNoteId && this.isPersonal && this.owner?.raw?.id) {
+        const latestNote = await this.root.db
+          .prepare("SELECT nano_id FROM notes WHERE owner_id = ? ORDER BY updated_at DESC LIMIT 1")
+          .bind(this.owner.raw.id)
+          .first();
+        if (latestNote) {
+          seedNoteId = latestNote.nano_id as string;
+        }
+      }
+
+      if (seedNoteId && this.root.vectorize && this.root.ai) {
+        try {
+          const { Mycelium: MyceliumModel } = await import("./Mycelium");
+          // Semantic search does not support direct offset/limit in DB query easily,
+          // so we retrieve a larger window and slice in memory.
+          const related = await MyceliumModel.getRelatedByEmbedding(this, seedNoteId, limit + offset);
+          const notes = related.slice(offset, offset + limit);
+          const total = related.length;
+          const hasMore = offset + notes.length < total;
+          return { notes, total, hasMore };
+        } catch (e: any) {
+          gardenLog.error("Semantic neighborhood query failed, falling back to chronological", { error: e.message });
+        }
+      }
+    }
+
+    // Default Sorting variables
+    let orderClause = "ORDER BY n.updated_at DESC";
+    let query = `
+      SELECT n.*, u.username
+      FROM notes n
+      LEFT JOIN "user" u ON n.owner_id = u.id
+      ${whereClause}
+      ${orderClause}
+      LIMIT ? OFFSET ?
+    `;
+    let countQuery = `SELECT COUNT(*) as count FROM notes n ${whereClause}`;
+
+    // Handle "random" (deterministic daily random)
+    if (sort === "random") {
+      const today = new Date().toISOString().split("T")[0]; // "2026-06-27"
+      orderClause = `ORDER BY (n.nano_id || '${today}') ASC`;
+      query = `
         SELECT n.*, u.username
         FROM notes n
         LEFT JOIN "user" u ON n.owner_id = u.id
         ${whereClause}
         ${orderClause}
         LIMIT ? OFFSET ?
-      `,
-      )
+      `;
+    }
+
+    // Handle "roots" (recently cited/linked notes)
+    if (sort === "roots") {
+      query = `
+        SELECT DISTINCT n.*, u.username, MAX(e.created_at) as connection_created_at
+        FROM notes n
+        JOIN edges e ON e.target_slug = n.slug AND (e.target_owner_id = n.owner_id OR e.target_owner_id IS NULL)
+        LEFT JOIN "user" u ON n.owner_id = u.id
+        ${whereClause}
+        GROUP BY n.nano_id
+        ORDER BY connection_created_at DESC
+        LIMIT ? OFFSET ?
+      `;
+      countQuery = `
+        SELECT COUNT(DISTINCT n.nano_id) as count
+        FROM notes n
+        JOIN edges e ON e.target_slug = n.slug AND (e.target_owner_id = n.owner_id OR e.target_owner_id IS NULL)
+        ${whereClause}
+      `;
+    }
+
+    // Count total for pagination
+    const totalRow = await this.root.db
+      .prepare(countQuery)
+      .bind(ownerId, ownerId)
+      .first();
+    const total = totalRow?.count ?? 0;
+
+    const result = await this.root.db
+      .prepare(query)
       .bind(ownerId, ownerId, limit, offset)
       .all();
 
