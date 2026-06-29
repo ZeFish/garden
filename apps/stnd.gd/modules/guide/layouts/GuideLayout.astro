@@ -25,14 +25,11 @@ interface Props {
 const { title, description, headings = [], currentSlug } = Astro.props;
 
 // Load all guide content for the navigation
-const glob = import.meta.glob(
-  "../content/**/*.md",
-  {
-    query: "?raw",
-    import: "default",
-    eager: true,
-  },
-);
+const glob = import.meta.glob("../content/**/*.md", {
+  query: "?raw",
+  import: "default",
+  eager: true,
+});
 const allPages = Press.fromGlob(glob);
 
 // Group by category for the sidebar
@@ -69,7 +66,7 @@ const tocHeadings = headings.filter((h) => h.depth === 2);
                 {grouped[cat].map((p) => (
                   <li class="nav-item">
                     <a
-                      href={`/docs/${p.slug}`}
+                      href={`/guide/${p.slug}`}
                       data-active={p.slug === currentSlug ? "" : undefined}
                       class="nav-link"
                     >

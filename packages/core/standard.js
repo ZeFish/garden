@@ -427,10 +427,13 @@ export default function standard(options = {}) {
             plugins: [virtualModuleStnd, astro7Workarounds],
             resolve: {
               alias: aliases,
+              dedupe: ["svelte"],
               // Indispensable en Monorepo pour que @stnd/* reste @stnd/* et soit bundlé
               // preserveSymlinks: true, -> dont apply it or common-ancestor-path will scream
               extensions: [
                 ".astro",
+                ".svelte.js",
+                ".svelte.ts",
                 ".mjs",
                 ".js",
                 ".ts",
@@ -446,8 +449,7 @@ export default function standard(options = {}) {
                 )
                 .filter(Boolean),
               include: modules.optimizeDeps || [],
-              // On exclut uniquement le Standard Garden de l'optimisation
-              exclude: packages.map((p) => `@stnd/${p}`),
+              exclude: [...packages.map((p) => `@stnd/${p}`)],
             },
             ssr: {
               noExternal: ["@stnd/*"],

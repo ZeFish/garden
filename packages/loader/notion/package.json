@@ -7,11 +7,11 @@
     ".": "./notion.ts"
   },
   "dependencies": {
-    "@notionhq/client": "^5.9.0",
+    "@notionhq/client": "^5.22.0",
     "@stnd/log": "workspace:*",
-    "cheerio": "^1.1.2",
+    "cheerio": "^1.2.0",
     "notion-to-md": "^3.1.9",
-    "wrangler": "^4.104.0"
+    "wrangler": "^4.105.0"
   },
   "peerDependencies": {
     "astro": ">=5.0.0"

@@ -4,6 +4,7 @@
   import Icon from "@stnd/icon/Icon.svelte";
   import { onMount } from "svelte";
 
+  let {} = $props();
   let currentUser = $state(null);
 
   onMount(() => {

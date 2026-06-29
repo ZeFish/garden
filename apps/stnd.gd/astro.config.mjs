@@ -19,6 +19,9 @@ export default defineConfig({
     ssr: {
       external: ["cloudflare:workers"],
     },
+    resolve: {
+      dedupe: ["svelte"],
+    },
     plugins: [adeSsrDeps()],
   },
   integrations: [
@@ -52,16 +55,7 @@ function adeSsrDeps() {
         return {
           optimizeDeps: {
             include: [
-              // --- Svelte ---
-              "svelte",
-              "svelte/store",
-              "svelte/internal",
-              "svelte/internal/server",
-
-              "svelte/transition",
-              "svelte/easing",
-              "bezier-easing",
-
+              "astro/compiler-runtime",
               // --- App deps ---
               "nanostores",
 

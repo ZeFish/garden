@@ -124,16 +124,18 @@ const feedUrl = user ? `/feed/@${user.username}` : null;
 >
     <main class:list={["prose", "rhythm", profileHtml && "home-mode"]}>
         {error ? (
+            <>
               <h1>404</h1>
               <p>{error}</p>
               <a href="/" class="btn" data-astro-prefetch>Go Home</a>
+            </>
         ) : user ? (
             <>
             {profileHtml ? (
-                <!-- Home page: the author's root note (@user) body -->
+                /* Home page: the author's root note (@user) body */
                 <Fragment set:html={profileHtml} />
             ) : (
-                <!-- Default profile view -->
+                /* Default profile view */
                 <>
                 <header class="user-header text-center">
                     <div class="flex-col items-center mx-auto">

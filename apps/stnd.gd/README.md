@@ -213,7 +213,15 @@ npm run db:reset:local          # reset local D1
 
 ### Framework integration
 
-Built on `@stnd/core` (the Astro orchestrator). Typography via `@stnd/press` remark/rehype
-(backlinks, tags, obsidian-links, typography). UI from `@stnd/ui` + layouts from
-`@stnd/layout`. 80+ utilities from `@stnd/utils`. → see [packages/README.md](../../packages/README.md)
-and the manual in `Kernel/Manual/`.
+Built on [`@stnd/core`](../../packages/core/README.md) (the Astro orchestrator). Typography via [`@stnd/press`](../../packages/press/README.md) remark/rehype (backlinks, tags, obsidian-links, typography). UI from [`@stnd/ui`](../../packages/ui/README.md) + layouts from [`@stnd/layout`](../../packages/layout/README.md). 80+ utilities from [`@stnd/utils`](../../packages/utils/README.md). → see [packages/README.md](../../packages/README.md) and the manual.
+
+---
+
+## 🔗 Liens & Normes
+
+Cette application est l'implémentation de référence du produit Jardin (Garden). Pour comprendre ses fondations techniques et ses règles système, consultez :
+- **Architecture Système** : [4.1 Architecture](../stnd.build/modules/manual/content/4-system/4.1-architecture.md)
+- **Principes de Code** : [4.2 Code Standards](../stnd.build/modules/manual/content/4-system/4.2-code-standards.md)
+- **Normes de Documentation** : [4.9 Normes README](../stnd.build/modules/manual/content/4-system/4.9-readme-standard.md)
+- **Pilier Central** : [STANDARD.md](../../STANDARD.md)
+- **Entrée Monorepo** : [README.md](../../README.md)

@@ -24,10 +24,10 @@
     "vault-sync": "node apps/utopie-sync-atelier/sync-vault.js"
   },
   "devDependencies": {
-    "@changesets/cli": "^2.29.8",
-    "dependency-cruiser": "^17.3.8",
-    "prettier": "^3.8.1",
-    "turbo": "^2.8.4"
+    "@changesets/cli": "^2.31.0",
+    "dependency-cruiser": "^18.0.0",
+    "prettier": "^3.9.1",
+    "turbo": "^2.10.0"
   },
   "overrides": {
     "cookie": "^0.7.0",
@@ -35,19 +35,23 @@
   },
   "pnpm": {
     "overrides": {
-      "vite": "^7.3.1"
+      "vite": "^7.3.1",
+      "svelte": "5.50.1"
     },
     "onlyBuiltDependencies": [
       "esbuild",
       "workerd"
-    ]
+    ],
+    "patchedDependencies": {
+      "@astrojs/svelte@9.0.0": "patches/@astrojs__svelte@9.0.0.patch"
+    }
   },
   "packageManager": "pnpm@10.28.2",
   "dependencies": {
-    "@better-auth/cli": "^1.4.18",
+    "@better-auth/cli": "^1.4.21",
     "@stnd/styles": "workspace:*",
-    "glob": "^13.0.3",
+    "glob": "^13.0.6",
     "workers-og": "^0.0.27",
-    "wrangler": "^4.104.0"
+    "wrangler": "^4.105.0"
   }
 }

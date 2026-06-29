@@ -22,21 +22,21 @@
     "@stnd/dom": "workspace:*",
     "@stnd/log": "workspace:*",
     "@stnd/utils": "workspace:*",
-    "dompurify": "^3.3.1",
+    "dompurify": "^3.4.11",
     "linkedom": "^0.18.12",
-    "markdown-it": "^14.1.0",
+    "markdown-it": "^14.2.0",
     "markdown-it-anchor": "^9.2.0",
     "markdown-it-footnote": "^4.0.0",
-    "markdown-it-obsidian-callouts": "^0.3.3",
+    "markdown-it-obsidian-callouts": "^0.3.4",
     "prismjs": "^1.30.0",
-    "wrangler": "^4.104.0",
-    "yaml": "^2.8.2"
+    "wrangler": "^4.105.0",
+    "yaml": "^2.9.0"
   },
   "scripts": {
     "test": "vitest run"
   },
   "devDependencies": {
-    "vitest": "^4.0.17"
+    "vitest": "^4.1.9"
   },
   "publishConfig": {
     "access": "public"

@@ -171,3 +171,14 @@ OKLCH-based system generating harmony from `--color-accent`.
 - **Actions**: Core actions are now fully decanted into their respective modules and aggregated via `virtual:standard/actions`.
 - **Data Model**: Business logic belongs in models (`model/`) or `core/` helpers. Astro components are reserved for rendering.
 - **Typography**: Respect vertical rhythm by using `var(--space-*)` for margins and `var(--scale-*)` for font sizes.
+
+---
+
+## 🔗 Liens & Normes
+
+Ce paquet implémente les principes directeurs de l'écosystème Standard. Pour plus de détails sur le fonctionnement global, consultez les documents suivants :
+- **Architecture Système** : [4.1 Architecture](../../apps/stnd.build/modules/manual/content/4-system/4.1-architecture.md)
+- **Principes de Code** : [4.2 Code Standards](../../apps/stnd.build/modules/manual/content/4-system/4.2-code-standards.md)
+- **Normes de Documentation** : [4.9 Normes README](../../apps/stnd.build/modules/manual/content/4-system/4.9-readme-standard.md)
+- **Pilier Central** : [STANDARD.md](../../STANDARD.md)
+- **Entrée Monorepo** : [README.md](../../README.md)

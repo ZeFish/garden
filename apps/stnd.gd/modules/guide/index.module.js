@@ -4,11 +4,11 @@ export default {
   description: "Editorial guide and documentation for Standard Garden users.",
   routes: [
     {
-      path: "/docs",
+      path: "/guide",
       entrypoint: "./routes/index.astro",
     },
     {
-      path: "/docs/[...slug]",
+      path: "/guide/[...slug]",
       entrypoint: "./routes/[...slug].astro",
     },
   ],

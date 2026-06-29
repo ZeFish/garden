@@ -19,7 +19,7 @@
     setSize,
     activeView,
     windowSize,
-  } from "./launcher";
+  } from "./launcher.ts";
 
   import { onMount, tick } from "svelte";
   import { get } from "svelte/store";

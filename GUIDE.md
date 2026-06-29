@@ -30,4 +30,27 @@ visibility: private
 
 `apps/stnd.gd/modules/guide/content/3-protocols/` — `3.1-commands-lexicon.md` (3.1 Le Langage des Commandes) · `3.2-mycelium-network.md` (3.2 Le Mycélium) · `3.3-compost-pipeline.md` (3.3 Le Compost) · `3.4-core-api-reference.md` (3.4 Spécifications de l'API) · `3.5-cli-tools-reference.md` (3.5 Commandes du CLI) · `3.6-deep-linking-protocols.md` (3.6 Les Liens Profonds).
 
+## Base View — Pages du Guide
+
+```base
+filters:
+  and:
+    - note.type == "note"
+    - file.folder.includes("apps/stnd.gd/modules/guide/content")
+views:
+  - type: table
+    name: Pages du Guide
+    order:
+      - note.title
+      - file.folder
+      - note.modified
+    sort:
+      - property: note.title
+        direction: ASC
+    columnSize:
+      note.title: 250
+      file.folder: 300
+      note.modified: 150
+```
+
 → [MANUAL](./MANUAL.md) (the reference book) · [GARDEN](./GARDEN.md) · [PROJECTS](./PROJECTS.md)

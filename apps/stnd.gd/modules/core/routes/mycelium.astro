@@ -53,12 +53,12 @@ try {
     <input
       type="text"
       id="filter-input"
-      class="my-4"
+      class="mt-4"
       placeholder="Filter by tag or search... (e.g., #recipe, #mechanic)"
     />
 
     <!-- Sorting Controls -->
-    <div class="flex flex-wrap gap-half my-4" id="sort-controls">
+    <div class="flex justify-center gap-half mt mb-4" id="sort-controls">
       <button class="btn small active-sort" data-sort="recent">
         Recent Updates
       </button>
@@ -68,9 +68,7 @@ try {
       <button class="btn outline small" data-sort="neighborhood">
         Neighborhood
       </button>
-      <button class="btn outline small" data-sort="roots">
-        New Roots
-      </button>
+      <button class="btn outline small" data-sort="roots"> New Roots </button>
     </div>
 
     <!-- Notes Feed -->
@@ -258,7 +256,9 @@ try {
             if (loadMoreBtn && loadMoreTrigger) {
               loadMoreBtn.textContent = "Load More";
               loadMoreBtn.disabled = false;
-              loadMoreTrigger.style.display = pagination.hasMore ? "block" : "none";
+              loadMoreTrigger.style.display = pagination.hasMore
+                ? "block"
+                : "none";
             }
           }
         } catch (e) {
@@ -296,7 +296,9 @@ try {
             loadMoreBtn.textContent = "Load More";
             loadMoreBtn.disabled = false;
             if (loadMoreTrigger) {
-              loadMoreTrigger.style.display = pagination.hasMore ? "block" : "none";
+              loadMoreTrigger.style.display = pagination.hasMore
+                ? "block"
+                : "none";
             }
           } else {
             loadMoreBtn.textContent = "No more notes";

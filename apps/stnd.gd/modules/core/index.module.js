@@ -70,21 +70,24 @@ export default {
     nav: {
       footer: [
         {
-          title: "Claim Your Garden",
+          title: "Claim Your's",
           url: "/",
           view: "::login",
           authGated: true,
         },
-        { title: "Manual", url: "/manual/" },
-        { title: "The Standard", url: "/standard/" },
-        { title: "Pricing", url: "/pricing/" },
+
         { title: "Write", url: "/writer/" },
         { title: "Mycelium", url: "/mycelium/" },
-        { title: "Random", url: "/random/" },
         { title: "Daily", url: "/daily/" },
+        { title: "Random", url: "/random/" },
+
+        { title: "Pricing", url: "/pricing/" },
+
+        { title: "Gardener's guide", url: "/guide/" },
+        { title: "Standard Manual", url: "https://stnd.build/manual/" },
       ],
     },
-    title: "Standard :: Garden",
+    title: "Garden",
     description: "Prose for thoughts.",
     url: "https://standard.garden/",
     account: {

@@ -135,6 +135,23 @@ export const actions = {
   }),
 
   // --- GARDENER ---
+  // Vérifier la disponibilité d'un nom d'utilisateur
+  checkUsername: defineAction({
+    accept: "json",
+    input: z.object({ username: z.string().min(3).max(30) }),
+    handler: async (input, context) => {
+      const { root } = context.locals;
+      if (!root?.db) throw new Error("Service de base de données indisponible");
+
+      const existingRow = await root.db
+        .prepare('SELECT id FROM "user" WHERE LOWER(username) = LOWER(?)')
+        .bind(input.username.toLowerCase())
+        .first();
+
+      return { available: !existingRow };
+    },
+  }),
+
   setGardenername: defineAction({
     accept: "json",
     input: z.object({ username: z.string().min(3).max(30) }),

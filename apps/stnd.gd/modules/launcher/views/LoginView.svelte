@@ -211,9 +211,10 @@
     checkingTimeout = setTimeout(async () => {
       try {
         const { actions } = await import("astro:actions");
-        const result = await actions.checkUsername({ username: value });
+        // Vérification de la disponibilité du nom d'utilisateur
+        const { data } = await actions.checkUsername({ username: value });
 
-        if (result.available) {
+        if (data?.available) {
           usernameStatus = "available";
           usernameMessage = "✓ Available";
         } else {
@@ -250,9 +251,9 @@
     loading = true;
 
     try {
-      // Use Astro Action instead of fetch
+      // Utiliser l'action Astro pour définir le nom d'utilisateur
       const { actions } = await import("astro:actions");
-      const { data, error } = await actions.setWardname({ username });
+      const { data, error } = await actions.setGardenername({ username });
 
       if (error) {
         window.toast(error.message || "Failed to set username", "error");

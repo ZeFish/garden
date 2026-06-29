@@ -2,9 +2,13 @@
   "name": "@stnd/launcher",
   "version": "1.0.0",
   "type": "module",
+  "svelte": "./Launcher.svelte",
   "main": "launcher.ts",
   "exports": {
-    ".": "./launcher.ts",
+    ".": {
+      "svelte": "./Launcher.svelte",
+      "default": "./launcher.ts"
+    },
     "./launcher": "./launcher.ts",
     "./Launcher.svelte": "./Launcher.svelte",
     "./transitions": "./transitions.js",
@@ -14,8 +18,8 @@
     "@stnd/icon": "workspace:*",
     "@stnd/log": "workspace:*",
     "@stnd/store": "workspace:*",
-    "svelte": "^5.50.1",
-    "wrangler": "^4.104.0"
+    "svelte": "5.56.4",
+    "wrangler": "^4.105.0"
   },
   "peerDependencies": {
     "astro": ">=5.0.0"

@@ -2,7 +2,7 @@
   import Avatar from "./Avatar.svelte";
   import Icon from "@stnd/icon/Icon.svelte";
   import { onMount } from "svelte";
-  import { signOut } from "../client.js";
+  import { signOut } from "../client.svelte.js";
 
   let {
     user,

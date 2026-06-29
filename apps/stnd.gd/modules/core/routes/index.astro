@@ -49,7 +49,7 @@ if (owner) {
 
 const titleOverride = owner
   ? `${owner.username}'s Garden`
-  : "Standard Garden - Thoughts safe space";
+  : "Garden - Prose for thoughts";
 ---
 
 {
@@ -93,17 +93,17 @@ const titleOverride = owner
             <a class="btn outline mr-half" href="#garden-writer">
               Write
             </a>
-            <a class="btn outline mr-half" href="/obsidian">
-              Obsidian
+            <a class="btn outline mr-half" href="/mycelium" data-astro-prefetch>
+              Wander
+            </a>
+            <a class="btn outline mr-half" href="/daily" data-astro-prefetch>
+              Daily
             </a>
             <button class="outline mr-half" data-launcher-toggle>
               Search
             </button>
-            <a class="btn outline mr-half" href="/mycelium" data-astro-prefetch>
-              Mycelium
-            </a>
-            <a class="btn outline" href="/daily" data-astro-prefetch>
-              Daily
+            <a class="btn outline mr-half" href="/guide">
+              Learn
             </a>
           </p>
         </section>
@@ -163,7 +163,9 @@ const titleOverride = owner
               </div>
               <div>
                 <h3 class="mt-0">Minimal</h3>
-                <p class="center">Brutalist design. Fast. No tracking. No ads.</p>
+                <p class="center">
+                  Brutalist design. Fast. No tracking. No ads.
+                </p>
               </div>
             </div>
           </div>

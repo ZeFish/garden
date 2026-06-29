@@ -2,6 +2,7 @@
   "name": "@stnd/ui",
   "version": "0.5.0",
   "type": "module",
+  "svelte": "./Combobox.svelte",
   "exports": {
     "./transitions.js": "./transitions.js",
     "./ui/*.astro": "./ui/*.astro",
@@ -29,6 +30,6 @@
     "@stnd/icon": "workspace:*",
     "@stnd/store": "workspace:*",
     "@stnd/utils": "workspace:*",
-    "wrangler": "^4.104.0"
+    "wrangler": "^4.105.0"
   }
 }

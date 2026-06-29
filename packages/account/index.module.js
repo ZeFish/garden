@@ -37,7 +37,7 @@ export default {
   aliases: {
     // Allows `import { auth } from "@stnd/account/auth"`
     "@stnd/account/auth": "./auth.js",
-    "@stnd/account/client": "./client.js",
+    "@stnd/account/client": "./client.svelte.js",
     "@stnd/account/models": "./models",
     "@stnd/account/ui": "./ui",
     "@stnd/account/views": "./views",
