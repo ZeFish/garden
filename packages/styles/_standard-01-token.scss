@@ -7,7 +7,7 @@
  * Includes mathematical ratios, modular scales, spacing system, and animation curves.
  */
 
-:root {
+:root, body {
   /* ===== COLOR SEEDS =====
      The two primary seeds from which everything grows.
      Set these and the color file (_standard-02-color.scss) does the rest:
@@ -38,8 +38,8 @@
 
   /* Base measurements & ratios */
   --font-size: 1rem;
-  --optical-ratio: var(--ratio-silver);
-  --line-height: var(--optical-ratio);
+  --optical-ratio: var(--font-ratio, var(--ratio-silver));
+  --line-height: var(--font-density, var(--optical-ratio));
 
   /* Baseline: the official rhythm unit */
   --baseline: 1rlh;
@@ -90,7 +90,7 @@
   --line-width-lg: 50rem;
   --line-width-xl: 60rem;
   --line-width-full: calc(100vw - (var(--space) * 2));
-  --line-width: var(--measure, var(--line-width-md));
+  --line-width: var(--font-line-width, var(--measure, var(--line-width-md)));
 
   --line-height-compact: calc(1 + (var(--line-height) - 1) / 2);
   --line-height-relaxed: calc(1 + (var(--line-height) - 1) * 1.5);
@@ -115,24 +115,24 @@
   }
 
   /* Optical harmony scale */
-  --scale-d5: max(calc(var(--font-size) * pow(var(--optical-ratio), -2)), 11px);
+  --scale-d5: max(calc(var(--font-size) / (var(--optical-ratio) * var(--optical-ratio))), 11px);
   --scale-d4: max(
-    calc(var(--font-size) * pow(var(--optical-ratio), -1.5)),
+    calc(var(--font-size) / (var(--optical-ratio) * 1.25)),
     11px
   );
-  --scale-d3: max(calc(var(--font-size) * pow(var(--optical-ratio), -1)), 11px);
+  --scale-d3: max(calc(var(--font-size) / var(--optical-ratio)), 11px);
   --scale-d2: max(
-    calc(var(--font-size) * pow(var(--optical-ratio), -0.5)),
+    calc(var(--font-size) / (1 + (var(--optical-ratio) - 1) * 0.5)),
     11px
   );
   --scale: var(--font-size);
-  --scale-2: calc(var(--font-size) * pow(var(--optical-ratio), 1));
-  --scale-3: calc(var(--font-size) * pow(var(--optical-ratio), 2));
-  --scale-4: calc(var(--font-size) * pow(var(--optical-ratio), 3));
-  --scale-5: calc(var(--font-size) * pow(var(--optical-ratio), 4));
-  --scale-6: calc(var(--font-size) * pow(var(--optical-ratio), 5));
-  --scale-7: calc(var(--font-size) * pow(var(--optical-ratio), 6));
-  --scale-8: calc(var(--font-size) * pow(var(--optical-ratio), 7));
+  --scale-2: calc(var(--font-size) * var(--optical-ratio));
+  --scale-3: calc(var(--scale-2) * var(--optical-ratio));
+  --scale-4: calc(var(--scale-3) * var(--optical-ratio));
+  --scale-5: calc(var(--scale-4) * var(--optical-ratio));
+  --scale-6: calc(var(--scale-5) * var(--optical-ratio));
+  --scale-7: calc(var(--scale-6) * var(--optical-ratio));
+  --scale-8: calc(var(--scale-7) * var(--optical-ratio));
 
   /* Industrial Size Scale (T-Shirt Aliases) */
   --size-3xs: var(--scale-d5);

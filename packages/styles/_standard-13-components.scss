@@ -48,7 +48,7 @@ kbd {
 
 $types: "secondary", "outline", "destructive", "ghost", "icon";
 
-button,
+:where(button),
 a.btn {
   @extend %surface;
   @extend %padding-text;
@@ -101,14 +101,14 @@ a.btn {
   }
 }
 
-button:focus-visible,
+:where(button):focus-visible,
 a.btn:focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 2px;
 }
 
-button.destructive,
-a.btn-destructive {
+:where(button).destructive,
+a.btn.destructive {
   color: color-mix(in srgb, var(--color-error) 75%, transparent);
 
   &:hover {
@@ -117,7 +117,7 @@ a.btn-destructive {
   }
 }
 
-button.secondary,
+:where(button).secondary,
 a.btn.secondary {
   background-color: var(--color-accent);
   color: var(--color-on-accent);
@@ -135,7 +135,7 @@ a.btn.secondary {
   }
 }
 
-button.link,
+:where(button).link,
 a.btn.link {
   background-color: var(--color-surface);
   color: var(--color-link);
@@ -151,7 +151,7 @@ a.btn.link {
   }
 }
 
-button.outline,
+:where(button).outline,
 a.btn.outline {
   background-color: transparent;
   backdrop-filter: var(--filter-blur);
@@ -170,7 +170,7 @@ a.btn.outline {
   }
 }
 
-button.ghost,
+:where(button).ghost,
 a.btn.ghost {
   background: none;
   border: none;
@@ -190,25 +190,25 @@ a.btn.ghost {
   }
 }
 
-button.large,
+:where(button).large,
 a.btn.large {
   padding: var(--space) var(--space-2);
   font-size: var(--size-base);
 }
 
-button.small,
+:where(button).small,
 a.btn.small {
   padding: var(--space-d6) var(--space-d2);
   font-size: var(--size-xs);
 }
 
-button.smaller,
+:where(button).smaller,
 a.btn.smaller {
   padding: var(--space-d6) var(--space-d3);
   font-size: var(--size-xs);
 }
 
-button.icon,
+:where(button).icon,
 a.btn.icon {
   display: flex;
   align-items: center;
@@ -218,8 +218,8 @@ a.btn.icon {
   aspect-ratio: 1/1;
 }
 
-button.disabled,
-button:disabled,
+:where(button).disabled,
+:where(button):disabled,
 a.btn.disabled,
 a.btn:disabled {
   opacity: 0.5 !important;
@@ -228,7 +228,7 @@ a.btn:disabled {
   pointer-events: none !important;
 }
 /*
-:is(button, .btn) svg {
+:is(:where(button), .btn) svg {
   height: 100%;
   width: auto;
   fill: currentColor;

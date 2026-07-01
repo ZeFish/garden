@@ -10,7 +10,11 @@
   "publishConfig": {
     "access": "public"
   },
+  "scripts": {
+    "build:themes": "node scripts/build.js"
+  },
   "dependencies": {
+    "js-yaml": "^4.1.0",
     "wrangler": "^4.105.0"
   }
 }

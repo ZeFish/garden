@@ -1,0 +1,15 @@
+/*!
+ * Standard Design — Obsidian Theme Core
+ *
+ * This entry point is specifically for the Obsidian plugin.
+ * It ONLY includes the core CSS variables (tokens, colors) inside :root,
+ * without including any of the global element resets (*, html, body) 
+ * or layout/typography element selectors that would destroy Obsidian's UI.
+ *
+ * @license MIT
+ * @package @stnd/styles
+ */
+
+@use "standard-00-variables" as *;
+@use "standard-01-token";
+@use "standard-02-color";

@@ -172,15 +172,16 @@ a:hover {
     color var(--transition);
 }
 
-a[target="_blank"]::after {
+a[target="_blank"]:not(.internal-link)::after {
   content: "↗";
+  display: inline-block;
   font-size: var(--size-xs);
   color: var(--color-subtle);
   margin-inline-start: 0.2em;
   transition: all var(--transition-fast);
-  text-decoration: underline;
+  text-decoration: none;
 }
-a[target="_blank"]:hover::after {
+a[target="_blank"]:not(.internal-link):hover::after {
   color: var(--color-link);
 }
 
@@ -332,7 +333,7 @@ em {
  * Includes "Self-Aware" fluid typography that scales based on the Optical Ratio.
  */
 
-:root {
+:root, body {
   /* ===== 2. THE META-COGNITION (Fluid Slopes) =====
      Instead of magic numbers, we use the Ratio to determine "Physics".
 
@@ -353,14 +354,13 @@ em {
   /* ===== 3. FLUID TYPOGRAPHY =====
      Base size starts at 1rem and grows according to the Physics Slope.
   */
-  --font-size-min: 1rem;
-  --font-size-max: 1.5rem;
-
-  /* --font-size: clamp(
-    var(--font-size-min),
-    1rem + var(--fluid-growth),
-    var(--font-size-max)
-  ); */
+  --base-size: var(--font-text-size, 1rem);
+  
+  --font-size: clamp(
+    var(--base-size),
+    calc(var(--base-size) + var(--fluid-growth)),
+    calc(var(--base-size) * 1.5)
+  );
 
   /* ===== 4. FLUID LINE HEIGHT =====
      This is the "Next Level" logic.
@@ -370,45 +370,21 @@ em {
      Why? Large text (Desktop) needs TIGHTER leading than small text (Mobile).
      A steep ratio (Golden) creates huge text, so it applies MORE tension.
   */
-  /* --line-height: clamp(
-    1.15em,
-    calc(var(--optical-ratio) * 1em - var(--fluid-tension)),
-    1.65em
-  ); */
+  --line-height: clamp(
+    1.15,
+    calc(var(--optical-ratio) - (var(--fluid-tension) / 1vw)),
+    1.65
+  );
 }
 
-/* _standard-03-typography.scss */
 
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
-  /* … existing styles … */
-
-  /* 1. Define the "Ideal" breathing room.
-     Headers need tighter leading than body text.
-     As text gets bigger, the ratio gets smaller (1.1 vs 1.5).
-  */
-  --leading-ideal: calc(1em + 0.5rem);
-
-  /* 2. The QUANTUM SNAP
-     We take that ideal value and round it to the nearest baseline unit.
-     If your baseline is 24px:
-     - Ideal 40px -> Snaps to 48px (2 lines)
-     - Ideal 20px -> Snaps to 24px (1 line)
-  */
-
-  /* line-height: round(nearest, var(--leading-ideal), var(--baseline)) !important; */
-}
 
 @mixin grid-line-height($tightness: 1.1) {
   /* The "Target" is simply the font-size * tightness */
   --target-lh: calc(1em * #{$tightness});
 
   /* The Snap: Force it to be a multiple of --baseline */
-  /* line-height: round(up, var(--target-lh), var(--baseline)) !important; */
+  line-height: round(up, var(--target-lh), var(--baseline)) !important;
 
   /* Why 'up'?
      'nearest' might snap down and cause letters to clash.
