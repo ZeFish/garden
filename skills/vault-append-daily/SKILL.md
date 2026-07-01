@@ -6,36 +6,52 @@ description: Appends a note or log entry to today's daily note in the Obsidian V
 # Vault Append Daily
 
 Appends an entry to today's daily note in the Atelier vault, conforming to the
-**Standard daily-note format** (`Kernel/Manual/Standard-Daily-Note.md`; canonical
-implementation `scripts/journal.mjs`):
+**Standard daily-note format**.
 
-- daily note lives at `Atelier/Logs/YYMMDD.md`, created from the `[log]`
-  frontmatter template if missing;
-- each entry is its own `## HH:MM #tag` heading (LOCAL time), body underneath,
-  appended in chronological order.
+## Execution Steps
 
-## Usage
+When triggered, you must perform the following actions using your native file editing tools (e.g. `view_file`, `replace_file_content`, `write_to_file`):
 
-```bash
-node <path-to-skill-directory>/scripts/append.js --tag <tag> "Your log message."
-```
+1. **Determine the date and time:**
+   - Look at the `<ADDITIONAL_METADATA>` block in the user's request to find the current local time.
+   - Format the filename as `YYMMDD.md` (e.g. `260701.md` for July 1st, 2026).
+   - Format the current time as `HH:MM` (e.g. `14:30`).
+   - Determine the full ISO date (`YYYY-MM-DD`) and the human readable French date (e.g. `1 juillet`).
 
-- **`--tag`**: a short, contextual tag for the entry, no leading `#` (e.g.
-  `darkroom`, `vault`, `standard`). Pick the tag that fits what the entry is
-  about so the day can be filtered later. Defaults to `log` if omitted.
-- The message is the body; multi-line is fine (pass via a `"$(cat <<'EOF' … EOF)"`
-  sub-shell). When summarizing a work session, write it warmly in the user's
-  voice (French fits this vault).
+2. **Locate the file:**
+   - The file path is `vault/Atelier/Logs/YYMMDD.md`.
 
-Example:
+3. **Check if the file exists:**
+   - Use your file tools to check if `vault/Atelier/Logs/YYMMDD.md` exists.
+   - If it DOES NOT exist, create it with the following template:
+     ```markdown
+     ---
+     title:
+     aliases:
+     created: YYYY-MM-DD
+     modified: YYYY-MM-DD
+     tags: [log]
+     type: note
+     publish: false
+     visibility: private
+     ---
+     # <Day Month>
 
-```bash
-node .../scripts/append.js --tag darkroom "$(cat <<'EOF'
+     ```
+
+4. **Append the log entry:**
+   - The log entry MUST start with `## HH:MM #<tag>` (e.g. `## 14:30 #log`).
+   - Pick a short contextual tag (no leading `#`) like `darkroom`, `vault`, `standard`, or default to `log`.
+   - Write the message summarizing the work session warmly in the user's voice, using French.
+   - Use `replace_file_content` to append this block to the END of the file (or `write_to_file` if creating it for the first time). Do NOT overwrite existing entries.
+
+**Example Entry:**
+```markdown
+## 14:30 #darkroom
+
 Étape 2 de Darkroom : le moteur accepte les TIFF et écrit le film/papier en métadonnée.
-EOF
-)"
 ```
 
-Do not read or rewrite the daily note manually with edit/write tools unless the
-user asks to edit a past entry — always append through this script so the format
-stays consistent with `journal.mjs` and Darkroom's writer.
+## Important
+- **Always** write the message in French.
+- Use your file editing tools directly. Do not use external scripts to accomplish this task.
