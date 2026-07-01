@@ -15,7 +15,7 @@ const os = require("os");
 function findVaultPath() {
   const candidates = [
     path.resolve(process.cwd(), "apps/portfolio/vault"), // repo symlink → Atelier
-    path.resolve(process.cwd(), "vault"),
+    path.resolve(process.cwd(), "vault/Atelier"),
     path.join(os.homedir(), "Documents", "Atelier"),
   ];
   for (const p of candidates) {
