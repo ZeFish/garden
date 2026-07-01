@@ -10,6 +10,9 @@
  * @package @stnd/styles
  */
 
-@use "standard-00-variables" as *;
+@use "standard-00-variables" as * with (
+  $stnd-scope: "body.stnd-theme",
+  $stnd-theme-scope: "body.stnd-theme"
+);
 @use "standard-01-token";
 @use "standard-02-color";

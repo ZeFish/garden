@@ -7,7 +7,7 @@
  * Includes mathematical ratios, modular scales, spacing system, and animation curves.
  */
 
-:root, body {
+#{$stnd-scope} {
   /* ===== COLOR SEEDS =====
      The two primary seeds from which everything grows.
      Set these and the color file (_standard-02-color.scss) does the rest:
@@ -247,7 +247,7 @@ a {
 
 /* Responsive adjustments */
 @media only screen and (max-width: #{$small}) {
-  :root {
+  #{$stnd-theme-scope} {
     --gap-body: var(--gap-body-mobile) !important;
     --gap-header: var(--gap-header-mobile) !important;
     --gap: var(--gap-mobile) !important;
@@ -255,7 +255,7 @@ a {
   }
 }
 
-:root {
+#{$stnd-theme-scope} {
   --ease-aggressive: cubic-bezier(0.7, 0, 0.3, 1);
 }
 

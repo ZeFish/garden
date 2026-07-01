@@ -38,7 +38,7 @@
    @see AGENTS.md § OKLCH Color System
    ========================================================================== */
 
-:root {
+#{$stnd-theme-scope} {
   /* Tell browser we support both color schemes */
   color-scheme: light dark;
 
@@ -422,7 +422,7 @@
    and --color-background.
    ===================================================================== */
 @media (prefers-color-scheme: dark) {
-  :root {
+  #{$stnd-theme-scope} {
     /* Core semantic tokens → dark palette */
     --color-background: var(--color-dark-background);
     --color-foreground: var(--color-dark-foreground);
@@ -616,7 +616,7 @@
    get concrete color values so the UI remains usable.
    ===================================================================== */
 @supports not (color: oklch(50% 0.2 180)) {
-  :root {
+  #{$stnd-theme-scope} {
     /* Concrete dark seeds */
     --color-dark-background: #232323;
     --color-dark-foreground: #d0d0d0;
@@ -655,7 +655,7 @@
    STAGE 9: HIGH CONTRAST — Windows / forced-colors mode
    ===================================================================== */
 @media (forced-colors: active) {
-  :root {
+  #{$stnd-theme-scope} {
     --color-background: Canvas;
     --color-foreground: CanvasText;
     --color-accent: Highlight;
@@ -671,13 +671,13 @@
 
   /* If system is dark AND root hasn't forced light mode, root is dark, so inverse must be light */
   @media (prefers-color-scheme: dark) {
-    :root:not([data-color-mode="light"]) & {
+    #{$stnd-theme-scope}:not([data-color-mode="light"]) & {
       @include theme-light-tokens;
     }
   }
 
   /* If root explicitly forced dark mode, inverse must be light */
-  :root[data-color-mode="dark"] & {
+  #{$stnd-theme-scope}[data-color-mode="dark"] & {
     @include theme-light-tokens;
   }
 }
