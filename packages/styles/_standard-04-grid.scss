@@ -80,7 +80,7 @@
 }
 
 @media (max-width: #{$mobile}) {
-  [class^="grid"] * {
+  [class^="grid"] > * {
     min-width: 0;
   }
 }
@@ -133,10 +133,7 @@
       grid-auto-flow: unset;
       grid-template-columns: repeat(1, 1fr) !important;
     }
-  }
-  }
-  @media (max-width: #{$small}) {
-@for $i from 1 through 12 {
+
     .sm\:grid-#{$i} {
       grid-auto-columns: unset;
       grid-auto-flow: unset;
@@ -297,10 +294,6 @@ hr.col-row {
 .grid > .col-10,
 .grid > .col-11,
 .grid > .col-12,
-.grid > .col-half,
-.grid > .col-third,
-.grid > .col-two3,
-.grid > .col-quarter,
 .grid > .col-full {
   > * {
     margin-block: 0;

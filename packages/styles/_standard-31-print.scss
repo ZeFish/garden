@@ -1,5 +1,5 @@
 @media print {
-  :root {
+  #{$stnd-theme-scope} {
     --color-foreground: black;
     --color-background: white;
     --color-surface: white;

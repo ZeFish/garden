@@ -8,7 +8,7 @@
  * Supports multiple font families, optical sizing, and locale-specific rules.
  */
 
-:root {
+#{$stnd-theme-scope} {
   /* Font stacks */
   --font-sans:
     "Inter", "Instrument Sans Variable", system-ui, -apple-system, sans-serif;
@@ -333,7 +333,7 @@ em {
  * Includes "Self-Aware" fluid typography that scales based on the Optical Ratio.
  */
 
-:root, body {
+#{$stnd-scope} {
   /* ===== 2. THE META-COGNITION (Fluid Slopes) =====
      Instead of magic numbers, we use the Ratio to determine "Physics".
 

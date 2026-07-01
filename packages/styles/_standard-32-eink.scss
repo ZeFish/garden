@@ -1,5 +1,5 @@
 @media screen and (update: slow), (monochrome) {
-  :root {
+  #{$stnd-theme-scope} {
     /* Force absolute contrast */
     --color-foreground: black !important;
     --color-background: white !important;

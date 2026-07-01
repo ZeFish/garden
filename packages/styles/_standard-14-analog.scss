@@ -1,6 +1,6 @@
 @use "standard-00-variables" as *;
 
-:root {
+#{$stnd-theme-scope} {
   /*
       This data URI is an SVG with a <feTurbulence> filter.
       baseFrequency='0.6' controls the "roughness" (higher = finer grain).
@@ -14,10 +14,15 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
+  #{$stnd-theme-scope}:not([data-color-mode="light"]) {
     --effect-blend-mode: screen;
     --effect-opacity: 0.05; /* Needs to be stronger to show on dark */
   }
+}
+
+#{$stnd-theme-scope}[data-color-mode="dark"] {
+  --effect-blend-mode: screen;
+  --effect-opacity: 0.05;
 }
 
 /* 1. Global Atmosphere (The Desk) */

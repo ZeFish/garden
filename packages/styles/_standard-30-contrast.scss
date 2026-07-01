@@ -1,7 +1,7 @@
 /* ===== ACCESSIBILITY SUPPORT ===== */
 /* High contrast mode support */
 @media (prefers-contrast: high), (prefers-contrast: more) {
-  :root {
+  #{$stnd-theme-scope} {
     --color-light-foreground: black !important;
     --color-light-background: white !important;
     --color-dark-foreground: white !important;
@@ -21,7 +21,7 @@
 
 /* Reduced motion + e-ink */
 @media (prefers-reduced-motion: reduce), (update: slow), (monochrome) {
-  :root {
+  #{$stnd-theme-scope} {
     --transition: 0s;
     --toast-progress-duration: 0.5s;
     --toast-progress-easing: linear;

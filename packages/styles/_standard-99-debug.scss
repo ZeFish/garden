@@ -40,7 +40,7 @@
 /* STANDARD DEBUG SYSTEM       */
 /* =========================== */
 
-:root {
+#{$stnd-theme-scope} {
   --stnd-lab-bg: color-mix(
     in srgb,
     var(--color-dark-background) 90%,
@@ -69,7 +69,7 @@
   display: inherit;
 }
 
-:root {
+#{$stnd-theme-scope} {
   --debug-opacity: 50%;
   --debug-outline-opacity: 75%;
   --debug-color: var(--color-cyan);
