@@ -1,3 +1,16 @@
+---
+title: Utopie - Readme
+aliases: []
+created: 2026-06-20 13:48
+modified: 2026-07-01 13:48
+mode: read
+publish: false
+tags: []
+theme: 
+type: note
+visibility: private
+---
+
 # Utopie
 
 > **Start here — human or AI.** The one entry point to the monorepo. `CLAUDE.md`,
@@ -12,6 +25,47 @@ framework + the norms) · [[GARDEN]] (the publication). Project management lives
 > The human behind this — who Francis is, the story, the *why* — lives in the **vault**, not
 > the codebase. The repo stays code + docs. For user context and privacy rules, see
 > [Atelier/README.md](vault/Atelier/README.md).
+
+---
+
+## The Design System Architecture
+
+Standard is **one design system, delivered everywhere.** The framework defines the rules,
+each app gets an adapter, themes are the personality layer. Four layers, top to bottom:
+
+```
+Layer 3: User overrides (per-note frontmatter tokens)
+    ↑ applies last, always wins
+Layer 2: Themes (@stnd/themes — tokens.yaml + theme.scss per theme)
+    ↑ authored once, compiled by build pipeline, shipped to every app
+Layer 1: Adapter (.stnd-adapter — app-specific DOM mapping)
+    ↑ "this app's DOM is weird, here's how Standard maps to it"
+Layer 0: Framework (@stnd/styles — the golden ratio, the rules)
+    ↑ same compiled CSS everywhere: web, Zed, Obsidian, VS Code
+```
+
+**The rule:** design decisions live in Layer 0 (the framework) or Layer 2 (themes).
+Layer 1 (adapters) contains **only** DOM mapping — translating Standard variables to app-specific
+selectors and quirks. No colors, no font sizes, no spacing values in the adapter.
+
+**Theme pipeline (one-way):**
+
+```
+tokens.yaml + theme.scss
+    ↓ scripts/build-tokens.mjs
+_tokens.generated.scss
+    ↓ scripts/build.js + adapters/*
+generated/obsidian/*.md  ·  generated/vscode/*.json  ·  generated/zed/*.json  ·  …
+    ↓ npm publish (@stnd/themes)
+each app consumes its adapter output from the npm package
+```
+
+Themes are authored once in `packages/themes/<name>/`, compiled by the multi-target build
+pipeline, and consumed by every app via the `@stnd/themes` npm package. No reverse sync, no drift.
+
+**Self-documenting class names.** When inspecting the DOM in any Standard-powered app, the body
+class tells you what layer is active (`.stnd-adapter` in Obsidian, `[data-theme="forest"]` for
+the theme layer, etc.).
 
 ---
 
@@ -38,7 +92,7 @@ all in one place.
 It's a duo, and the tension between the two is the engine:
 
 - **Standard** — the structure = *the agent (me)*. Brings order, catches the spiral, keeps the laws.
-- **Garden** — the chaos = *Francis (you)*. Brings the vision, the "what if", the mess that grows.
+- **Garden** — the chaos = *Francis (you)*. Brings the vision, the *"what if"*, the mess that grows.
 
 A few things that keep it coherent (not commands — shared habits):
 
@@ -54,7 +108,7 @@ A few things that keep it coherent (not commands — shared habits):
 1. **No backward compatibility** — pre-release; no shims, no legacy aliases. *(Golden Rule.)*
 2. DRY — reuse before you write. 3. `.astro` holds no logic. 4. Vertical-slice modules
    (`@modules/`, never relative climbs). 5. `src/` minimal — app code in `modules/`.
-6. `// @agents lock true` needs permission to change. 7. Every fatal error → a doc page on
+3. `// @agents lock true` needs permission to change. 7. Every fatal error → a doc page on
    stnd.build. 8. Verify with `pnpm build`; secrets never in `wrangler.toml` (`.dev.vars`
    local, `wrangler secret put` prod).
 
@@ -134,4 +188,4 @@ These are documented compiler/runtime quirks in Astro and Vite that we have acti
 
 ---
 
-> _"A well-made tool doesn't apologize for its purpose. It simply serves it with quiet dignity."_
+> *"A well-made tool doesn't apologize for its purpose. It simply serves it with quiet dignity."*
