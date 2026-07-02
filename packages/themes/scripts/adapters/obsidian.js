@@ -55,7 +55,7 @@ snippet: false
 ![[Sample content]]
 
 \`\`\`css
-body.stnd-color {
+[data-theme="${themeName}"] {
     /* ─── Design Tokens ──────────────────────────────────────── */
 ${decls}
 `;
