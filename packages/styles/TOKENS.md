@@ -1,3 +1,15 @@
+---
+aliases: []
+created: 2026-03-16 08:07
+modified: 2026-07-03 16:26
+mode: read
+publish: false
+tags: []
+theme: 
+type: note
+visibility: private
+---
+
 # Standard Design Tokens
 
 > Canonical reference for all CSS custom properties exposed by `@stnd/styles`.

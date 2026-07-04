@@ -94,19 +94,28 @@ async function processTheme(themeDir, configFile) {
     rawConfig,
   };
 
+  // A theme can give a colour ONE value for both schemes (`color-accent`) instead of
+  // splitting it (`color-light-accent`/`color-dark-accent`) — Reveal's accent is exactly
+  // this ("same in both schemes" is the whole point of a sacred, rare accent). Without
+  // this fallback, a scheme-prefixed-only lookup silently resolved to `undefined` →
+  // parseColorValue's black default — every adapter for every such theme (15+ across
+  // this package) was generating a black accent/red/etc. instead of the real colour.
+  const schemeColor = (name, scheme) => tokens[`color-${scheme}-${name}`] ?? tokens[`color-${name}`];
+
   const schemes = ["light", "dark"];
   for (const scheme of schemes) {
     config[scheme].colors = {
-      background: parseColorValue(tokens[`color-${scheme}-background`], tokens, scheme),
-      foreground: parseColorValue(tokens[`color-${scheme}-foreground`], tokens, scheme),
-      accent: parseColorValue(tokens[`color-${scheme}-accent`], tokens, scheme),
-      red: parseColorValue(tokens[`color-${scheme}-red`], tokens, scheme),
-      orange: parseColorValue(tokens[`color-${scheme}-orange`], tokens, scheme),
-      yellow: parseColorValue(tokens[`color-${scheme}-yellow`], tokens, scheme),
-      green: parseColorValue(tokens[`color-${scheme}-green`], tokens, scheme),
-      cyan: parseColorValue(tokens[`color-${scheme}-cyan`], tokens, scheme),
-      blue: parseColorValue(tokens[`color-${scheme}-blue`], tokens, scheme),
-      magenta: parseColorValue(tokens[`color-${scheme}-purple`] || tokens[`color-${scheme}-pink`], tokens, scheme), // map purple/pink to magenta
+      background: parseColorValue(schemeColor("background", scheme), tokens, scheme),
+      foreground: parseColorValue(schemeColor("foreground", scheme), tokens, scheme),
+      accent: parseColorValue(schemeColor("accent", scheme), tokens, scheme),
+      red: parseColorValue(schemeColor("red", scheme), tokens, scheme),
+      orange: parseColorValue(schemeColor("orange", scheme), tokens, scheme),
+      yellow: parseColorValue(schemeColor("yellow", scheme), tokens, scheme),
+      green: parseColorValue(schemeColor("green", scheme), tokens, scheme),
+      cyan: parseColorValue(schemeColor("cyan", scheme), tokens, scheme),
+      blue: parseColorValue(schemeColor("blue", scheme), tokens, scheme),
+      // map purple/pink to magenta
+      magenta: parseColorValue(schemeColor("purple", scheme) ?? schemeColor("pink", scheme), tokens, scheme),
     };
   }
 

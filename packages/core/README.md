@@ -1,14 +1,21 @@
 ---
 title: "@stnd/core"
-status: active
+aliases: []
+created: 2026-06-20 13:56
+modified: 2026-07-02 00:21
 maturity: tree
-type: package
+mode: read
+publish: false
+status: active
 tags:
   - package
   - stnd
+theme: 
+type: package
+visibility: private
 ---
 
-# @stnd/core 🌿
+# @stnd/core
 
 The **Standard** core integration is the technological foundation of the **Utopie** ecosystem. It provides a coherent framework for design, content rendering, module management, and server utilities.
 
@@ -16,7 +23,7 @@ This document serves as a technical reference for developers and AI agents worki
 
 ---
 
-## 🏗 Architecture Structure
+## Architecture
 
 The concept relies on a strict separation between the **Core** (static, tested) and **Modules/Spores** (dynamic, project-specific).
 
@@ -167,7 +174,7 @@ OKLCH-based system generating harmony from `--color-accent`.
 
 ## 💡 Notes for AI
 
-- **Module Integration**: Standardized on "Module" terminology (formerly Folios/Spores).
+- **Module Integration**: Standardized on *“Module”* terminology (formerly Folios/Spores).
 - **Actions**: Core actions are now fully decanted into their respective modules and aggregated via `virtual:standard/actions`.
 - **Data Model**: Business logic belongs in models (`model/`) or `core/` helpers. Astro components are reserved for rendering.
 - **Typography**: Respect vertical rhythm by using `var(--space-*)` for margins and `var(--scale-*)` for font sizes.
@@ -176,7 +183,7 @@ OKLCH-based system generating harmony from `--color-accent`.
 
 ## 🔗 Liens & Normes
 
-Ce paquet implémente les principes directeurs de l'écosystème Standard. Pour plus de détails sur le fonctionnement global, consultez les documents suivants :
+Ce paquet implémente les principes directeurs de l’écosystème Standard. Pour plus de détails sur le fonctionnement global, consultez les documents suivants :
 - **Architecture Système** : [4.1 Architecture](../../apps/stnd.build/modules/manual/content/4-system/4.1-architecture.md)
 - **Principes de Code** : [4.2 Code Standards](../../apps/stnd.build/modules/manual/content/4-system/4.2-code-standards.md)
 - **Normes de Documentation** : [4.9 Normes README](../../apps/stnd.build/modules/manual/content/4-system/4.9-readme-standard.md)

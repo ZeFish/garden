@@ -22,20 +22,26 @@ function build(config, options) {
         console.warn(`    [Reveal] Template not found: ${templatePath}`);
         return;
     }
-    
+
     let template = fs.readFileSync(templatePath, 'utf8');
-    
+    const rawTokens = (config.rawConfig && config.rawConfig.tokens) || {};
+
     // Light mode calculations
     const lightBg = config.light.colors.background || '#ffffff';
     const lightFg = config.light.colors.foreground || '#000000';
-    const lightElevated = '#ffffff'; // Reveal prefers clean white for elevated in light mode
-    const lightPhotoFrame = '#ffffff';
-    
+    // `elevated`/`photoFrame` are Reveal-only extras (a photo-culling app needs
+    // these; a note theme doesn't) — prefer an explicit token when the theme
+    // defines one (Reveal's own tokens.yaml does, so its hand-tuned "quiet
+    // groove" survives regeneration exactly), else fall back to a lighten/
+    // darken guess off the background for any theme that doesn't.
+    const lightElevated = rawTokens['color-light-elevated'] || '#ffffff';
+    const lightPhotoFrame = rawTokens['color-light-photoFrame'] || '#ffffff';
+
     // Dark mode calculations
     const darkBg = config.dark.colors.background || '#000000';
     const darkFg = config.dark.colors.foreground || '#ffffff';
-    const darkElevated = lighten(darkBg, 0.06); // bg + ~6%
-    const darkPhotoFrame = darken(darkBg, 0.05); // slightly darker than bg
+    const darkElevated = rawTokens['color-dark-elevated'] || lighten(darkBg, 0.06); // bg + ~6%
+    const darkPhotoFrame = rawTokens['color-dark-photoFrame'] || darken(darkBg, 0.05); // slightly darker than bg
 
     const replacements = {
         '{{light_bg}}': hexToSwiftColor(lightBg),

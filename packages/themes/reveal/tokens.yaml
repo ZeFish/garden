@@ -16,6 +16,13 @@ tokens:
   color-dark-foreground: "#ebebeb"
   color-dark-border: rgba(235, 235, 235, 0.14)
   color-accent: "#d6202c"
+  # Reveal-only extras (a photo-culling app needs these; a note theme doesn't) —
+  # explicit rather than derived, so the app's own hand-tuned "quiet groove" look
+  # survives regeneration exactly instead of an approximate lighten/darken guess.
+  color-light-elevated: "#ffffff"
+  color-dark-elevated: "#2d2d2d"
+  color-light-photoFrame: "#ffffff"
+  color-dark-photoFrame: "#171717"
   font-text: '"Inter", system-ui, sans-serif'
   font-header: '"DIN Condensed", Impact, "Arial Narrow", sans-serif'
   font-monospace: '"IBM Plex Mono", "SF Mono", monospace'

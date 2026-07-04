@@ -1,11 +1,18 @@
 ---
 title: "@stnd/art"
-status: active
+aliases: []
+created: 2026-06-20 13:56
+modified: 2026-07-02 00:08
 maturity: seed
-type: package
+mode: read
+publish: false
+status: active
 tags:
   - package
   - stnd
+theme: 
+type: package
+visibility: private
 ---
 
 # @stnd/art
@@ -42,4 +49,4 @@ Generative identity-aware art components for the Standard Ecosystem.
 
 - **Seed-Based**: Consistent visuals derived from unique strings.
 - **Svelte 5 Runes**: Built with the latest Svelte reactive primitives.
-- **Multiple Variants**: Choose from different generative styles like "blobs", "waves", or "geometric".
+- **Multiple Variants**: Choose from different generative styles like *“blobs”*, *“waves”*, or *“geometric”*.

@@ -1,7 +1,7 @@
 ---
 aliases: []
-created: 2026-06-30 22:21
-modified: 2026-06-30 22:21
+created: 2026-07-04 11:23
+modified: 2026-07-04 11:23
 cssclasses: []
 maturity: sprout
 mode: read
@@ -17,21 +17,7 @@ snippet: false
 ![[Sample content]]
 
 ```css
-body.stnd-color {
-    /* ─── Design Tokens ──────────────────────────────────────── */
-    --color-light-background: #fdfdfc;
-    --color-light-foreground: #212121;
-    --color-light-border: rgba(33, 33, 33, 0.14);
-    --color-dark-background: #1f1f1e;
-    --color-dark-foreground: #ebebeb;
-    --color-dark-border: rgba(235, 235, 235, 0.14);
-    --color-accent: #d6202c;
-    --font-text: "Inter", system-ui, sans-serif;
-    --font-header: "DIN Condensed", Impact, "Arial Narrow", sans-serif;
-    --font-monospace: "IBM Plex Mono", "SF Mono", monospace;
-    --font-serif: "Newsreader", Georgia, serif;
-    --line-height: 1.2;
-
+[data-stnd-theme="reveal"] {
     /* ─── Custom rules for Reveal ───────────────────────────── */
     /* ─── Foreground & Background ────────────────────────────── */
     --color-light-background: #fdfdfc;

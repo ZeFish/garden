@@ -210,6 +210,48 @@ This tool:
 - Merges the updated design tokens back into the package's `tokens.yaml`.
 - Un-indents and updates the package's `<theme>.scss` with the custom layout rules.
 
+### The `scripts/` pipeline — multi-target theme codegen
+
+Separate from `tools/build-tokens.mjs` above (web/SCSS/Obsidian only): `scripts/build.js`
+turns every theme's `tokens.yaml` into **non-web** target formats too, via a small
+adapter-per-target system. Same rule as everywhere else in this package —
+**`tokens.yaml` is the one source of truth; every file under a theme's `generated/`
+folder is overwritten on the next run, never hand-edited.**
+
+```bash
+node packages/themes/scripts/build.js            # every theme, every adapter
+node packages/themes/scripts/build.js reveal      # just one theme (all its adapters)
+```
+
+For each theme, this writes into `<theme>/generated/<adapter-name>/`:
+
+| Adapter | Output | Consumer |
+|---|---|---|
+| `reveal` | `Theme.swift` (`Palette`/`Typo`/`Rhythm`) | `apps/reveal` — see below |
+| `zed` | a Zed editor theme JSON | Zed's theme picker |
+| `vscode` | a VS Code theme extension | VS Code's theme picker |
+| `obsidian` | an Obsidian-flavoured theme note | the vault |
+| `homeassistant` | a Home Assistant theme YAML | Home Assistant |
+
+Adding a target = adding one file to `scripts/adapters/<name>.js` exporting a
+`build(config, options)` function — `build.js` discovers and runs every adapter
+against every theme automatically, no registration step.
+
+**Reveal actually consumes its generated output** — `apps/reveal/Sources/Reveal/
+Theme.swift` is a **symlink** to `packages/themes/reveal/generated/reveal/Theme.swift`,
+so `swift build` compiles straight through it. Tune Reveal's palette by editing
+`packages/themes/reveal/tokens.yaml` and re-running the command above; never edit
+the Swift file directly (a hand edit is a symlink target, so it'd edit the
+generated file in place and get overwritten by the next regenerate anyway).
+`color-accent` (and any other colour) can be a single scheme-agnostic value —
+Reveal's Leica-red accent is deliberately the same in both light and dark — or
+split as `color-light-*`/`color-dark-*`; the build falls back to the unprefixed
+key when the scheme-specific one is missing. Reveal-only tokens
+(`color-{light,dark}-elevated`, `color-{light,dark}-photoFrame` — a photo-culling
+app needs a couple of extras a note theme doesn't) are read straight from
+`tokens.yaml` when present, and only approximated (lighten/darken off the
+background) for themes that don't define them.
+
 After running either tool, simply rebuild the Obsidian plugin to package the latest themes:
 ```bash
 # In apps/stnd-obsidian

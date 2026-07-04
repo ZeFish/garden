@@ -1,15 +1,19 @@
 ---
 title: Garden
-status: active
+aliases: []
+created: 2026-06-20 12:22
+modified: 2026-07-02 00:03
 maturity: tree
-type: project
+mode: read
+publish: false
+status: active
 tags:
   - projet
   - stnd
   - garden
 theme: kernel
-created: 2026-06-20 12:22
-modified: 2026-06-24 14:03
+type: project
+visibility: private
 ---
 
 # Garden
@@ -20,7 +24,7 @@ modified: 2026-06-24 14:03
 > beauty is default · friction is the enemy · sustainable by architecture** (10k users for
 > <$200/mo). The file stays yours; the Garden just shows it well, then gets out of the way.
 
-## Where it's at — now
+## Where it’s at — now
 
 **~85% done — the core loop is solid and in production** (write → parse frontmatter →
 temperament → HTML → edge). The code is clean (≈3 TODO/FIXME total). **20 modules active**,
@@ -31,16 +35,16 @@ Working today:
 - Anonymous notes (no account, 7-day expiry) · accounts (email OTP, Google) · API keys.
 - Note ownership + visibility (public / unlisted / private — **default private**).
 - Backlinks (SQL) + related notes (**Mycelium** — Vectorize embeddings).
-- **The profile note** — the root note (`permalink: "/"`) is the garden's home (frontmatter
+- **The profile note** — the root note (`permalink: "/"`) is the garden’s home (frontmatter
   cascades garden-wide design, body renders at `/@user`). Live since 2026-06-15.
-- **Custom-domain home** — dogfood `francisfontaine.com` renders the owner's garden in place.
+- **Custom-domain home** — dogfood `francisfontaine.com` renders the owner’s garden in place.
 - Export (md / ZIP / whole garden) · RSS per garden · OG images · dynamic theme CSS · CDN.
 - **The Obsidian bridge** (`garden-obsidian`) — account connect from the plugin,
-  bulk-publish progress modal, the "magic" status icon.
+  bulk-publish progress modal, the *“magic”* status icon.
 - **Billing** configuré et opérationnel (Stripe — Checkout + Portal + signed webhook; configuré avec le prix `price_1TlLadL6cyLS8r6dTMZ3rewZ` le 2026-06-23).
 
 The remaining ~20% is **the door** (anonymous homepage polish — the first 10 seconds), the
-profile note's security role, and production ops. See *What's next*.
+profile note’s security role, and production ops. See *What’s next*.
 
 ## How we got here — history
 
@@ -53,7 +57,7 @@ unread → migrated to `hooks["launcher:action"]`), added account-connect from t
 magic status icon, the bulk-publish progress modal, code syntax-highlighting in reading view,
 and scroll-only header reveal.
 
-## What's next — open
+## What’s next — open
 
 ### Profile note
 
@@ -66,7 +70,7 @@ and scroll-only header reveal.
 - [ ] Notes view
 - [ ] User management
 - [ ] Activity log
-- [ ] all "coming soon".
+- [ ] all *“coming soon”*.
 
 ### Custom domains (`_domain-extended`) — gated on billing
 
@@ -84,7 +88,7 @@ and scroll-only header reveal.
 ### The door (the 20% — visibility)
 
 - [ ] QA the anonymous **paste → URL** home as a stranger with no session (the first 10 seconds).
-- [ ] `stnd.build` landing page — the framework's public face (separate track).
+- [ ] `stnd.build` landing page — the framework’s public face (separate track).
 
 ### Quality / debt
 
@@ -98,33 +102,32 @@ and scroll-only header reveal.
   styles to a class; visual separator between the two.
 - [x] Enrich the connected-account card with real server stats (last sync, views).
 - [ ] Magic-icon sub-item: a modal when publishing without the right key.
-- [ ] The magic icon that acts as a status, could be nice to have a dropdown for its use in the parameters,... Hide - Tab bar - Status bar. That way user can have it either very accessible or following the obsidian interface philosophy
-- [ ] Verify the `graft:` top-level manifest key isn't dead (same cause as the old `launcher:`
-  bug) — the "Quote Selection" toolbar may not fire. It does fire, but almost to often.. need to talk about it, might be good if it dont trigger on "system button or menu" but only on content that reside inside a .prose
+- [ ] The magic icon that acts as a status, could be nice to have a dropdown for its use in the parameters,… Hide - Tab bar - Status bar. That way user can have it either very accessible or following the obsidian interface philosophy
+- [ ] Verify the `graft:` top-level manifest key isn’t dead (same cause as the old `launcher:`
+  bug) — the *“Quote Selection”* toolbar may not fire. It does fire, but almost to often.. need to talk about it, might be good if it dont trigger on *“system button or menu”* but only on content that reside inside a .prose
   - [ ] Take a look at the editor floating bar in the editor, should offer the italic bold and etc options.
 
- 
-### Bulk publish — "upload my whole photo portfolio with confidence"
+### Bulk publish — *“upload my whole photo portfolio with confidence”*
 
 Driving criterion = **confidence**: see it progress · re-run without re-uploading everything ·
 *know* nothing is missing.
 
 - [ ] **Image dedup** by content hash (CDN URL = hash) — fast re-sync, quota preserved.
 - [ ] **Throttle** aware of rate limits (publish 60/min, attachments 30/min) + retry/backoff on 429.
-- [ ] **Resumption** — skip notes whose content hash hasn't changed.
-- [ ] **Post-sync reconciliation** — diff vault ↔ garden ("487 notes + 2310 images online, 0 missing").
+- [ ] **Resumption** — skip notes whose content hash hasn’t changed.
+- [ ] **Post-sync reconciliation** — diff vault ↔ garden (*“487 notes + 2310 images online, 0 missing”*).
 
 ### Misc
 
 - [ ] Remove image-zoom on mobile
 - [ ] support `==highlight==`
-- [ ] power-user "space → next
-- [ ] media / screen separation" syntax
-- [ ] a "Bear"-like theme (software look).
+- [ ] power-user “space → next
+- [ ] media / screen separation” syntax
+- [ ] a *“Bear”*-like theme (software look).
 - [ ] About the editor, since we are vertically sliced, it might be a good idea to disable as many module as needed to have the currently mvp. We could simplify our life to only publish from obsidian for now. So we might just put the editor down for a moment. we allow anonymous import and obsidian thats it, once its verified, bring back edit mode (wich I guess wont take too long)
 - [ ] List and audit all the module in the project to see if everything follow the rules.
-- [ ] Isn't there a plan to code the necessary code for garden sass domain name from cloudflare? 
-- [ ] Confirm the paid plan, what is it... can be fuck cheap to give a chance at the community.. this strategy can be made in function to raise the price if needed. But the idea here to be able to survive from it at some point, Living in the city of quebec, I dont need much but 50k is the minimum we are aiming... it can take years to get there.. it will take years... but it would be nice to make a strategy tho.
+- [ ] Isn’t there a plan to code the necessary code for garden sass domain name from cloudflare?
+- [ ] Confirm the paid plan, what is it… can be fuck cheap to give a chance at the community.. this strategy can be made in function to raise the price if needed. But the idea here to be able to survive from it at some point, Living in the city of quebec, I dont need much but 50k is the minimum we are aiming… it can take years to get there.. it will take years… but it would be nice to make a strategy tho.
 
 ### Not now (Phase 3)
 
@@ -161,12 +164,12 @@ Code reads like a place you visit, not abstract CS:
 
 `Root` (CF environment — D1/R2/Vectorize bindings) · `User` (tier, role, api_key_hash) ·
 `Author` (public identity, username, custom domain) · `Note` (the atom — nano_id, slug,
-visibility, theme, style tokens, lang, expires_at) · `Garden` (a user's collection) ·
+visibility, theme, style tokens, lang, expires_at) · `Garden` (a user’s collection) ·
 `Mycelium` (backlinks + related).
 
 ### The profile note (root-note model)
 
-The user's **root note** (`permalink: "/"`, slug `""`) IS their garden's home, with three roles:
+The user’s **root note** (`permalink: "/"`, slug `""`) IS their garden’s home, with three roles:
 1. **frontmatter = garden-wide defaults** — its theme tokens cascade under every note
    (`theme ← profile ← note`), cached on `user.settings.profileDefaults`.
 2. **body = the account page** at `/@user`. ✅ live.
@@ -176,22 +179,20 @@ One slug resolver (`Note.resolveFrontmatterSlug`, `permalink > slug`, allows `""
 by publish, `Note.create`, and `Note.update`, so `permalink: "/"` lands idempotently from both
 Obsidian and the web writer. Schema: `packages/utils/profile-schema.js`.
 
-> **Unpublish = hard delete.** "Unpublish" in Obsidian *permanently* deletes server-side
+> **Unpublish = hard delete.** *“Unpublish”* in Obsidian *permanently* deletes server-side
 > (`Note.destroy`: D1 row, R2 content, attachments, backlinks, Vectorize embedding, profile
 > cache). The local note stays (`publish: false`). Republishing creates a *new* note.
 
 ### The six temperaments
 
-We apply the right one automatically (users don't pick): Construct (Swiss) · Blueprint
+We apply the right one automatically (users don’t pick): Construct (Swiss) · Blueprint
 (Technical) · Letter (Humanist) · Chronicle (Editorial) · Treatise (Academic) · Exhibit
 (Gallery). All built on `@stnd/styles` CSS variables.
 
-
 > [!Question] Francis
-> That... its written in the doc, but nothing in the todos for the code, and I'm actually not sure about this one, I think human might prefer to put it themself or it will feel that we play with their content.
-> 
-> In the obsidian plugin, there is however a button to ask the ai to generate a custom theme for the note and [ ] that might need some time to think about this one, first I'd like it to use the cloudflare ai instead of directly anthropic, does call can be cheap as not a lot of thinking need, but we do have to enrich the default prompt
-
+> That… its written in the doc, but nothing in the todos for the code, and I’m actually not sure about this one, I think human might prefer to put it themself or it will feel that we play with their content.
+>
+> In the obsidian plugin, there is however a button to ask the ai to generate a custom theme for the note and [ ] that might need some time to think about this one, first I’d like it to use the cloudflare ai instead of directly anthropic, does call can be cheap as not a lot of thinking need, but we do have to enrich the default prompt
 
 ### Quick start
 
@@ -219,7 +220,7 @@ Built on [`@stnd/core`](../../packages/core/README.md) (the Astro orchestrator).
 
 ## 🔗 Liens & Normes
 
-Cette application est l'implémentation de référence du produit Jardin (Garden). Pour comprendre ses fondations techniques et ses règles système, consultez :
+Cette application est l’implémentation de référence du produit Jardin (Garden). Pour comprendre ses fondations techniques et ses règles système, consultez :
 - **Architecture Système** : [4.1 Architecture](../stnd.build/modules/manual/content/4-system/4.1-architecture.md)
 - **Principes de Code** : [4.2 Code Standards](../stnd.build/modules/manual/content/4-system/4.2-code-standards.md)
 - **Normes de Documentation** : [4.9 Normes README](../stnd.build/modules/manual/content/4-system/4.9-readme-standard.md)
