@@ -91,14 +91,6 @@ a.btn {
     /* Flatten shadow on press */
     box-shadow: var(--shadow-inset), var(--shadow-ring);
   }
-
-  /* Loop through the list to create .badge-outline, .badge-ghost, etc. */
-  @each $type in $types {
-    &.#{$type} {
-      @extend .btn;
-      @extend button;
-    }
-  }
 }
 
 :where(button):focus-visible,

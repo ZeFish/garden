@@ -8,7 +8,7 @@
     "check": "pnpm run build",
     "dev": "WRANGLER_LOG=error pnpm run clean:ports && rm -rf .astro node_modules/.vite && pnpm astro dev --port 8089 --force",
     "clean:ports": "lsof -ti:8089,24678,9229 | xargs kill -9 2>/dev/null || true",
-    "build": "node ../../packages/themes/tools/build-tokens.mjs && pnpm run boundaries && astro build",
+    "build": "pnpm run boundaries && astro build",
     "preview": "rm -rf dist .astro && astro build && wrangler dev",
     "deploy:prod": "astro build && wrangler deploy && rm -rf ./dist",
     "update": "pnpm cache clean --force && pnpm install @stnd/core",

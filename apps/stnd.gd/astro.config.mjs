@@ -17,7 +17,15 @@ export default defineConfig({
       chunkSizeWarningLimit: 1500,
     },
     ssr: {
-      external: ["cloudflare:workers"],
+      external: [
+        "cloudflare:workers",
+        // Prevent the SSR bundler from graph-walking prismjs's full
+        // component autoloader (~300 files, many with circular requires
+        // among each other) — only the 7 explicitly imported languages
+        // in @stnd/press are actually needed.
+        "prismjs/components/index.js",
+        "prismjs/plugins/autoloader/prism-autoloader.js",
+      ],
     },
     resolve: {
       dedupe: ["svelte"],

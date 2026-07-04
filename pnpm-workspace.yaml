@@ -2,6 +2,7 @@ packages:
   - apps/*
   - packages/**
   - '!packages/bin/templates/**'
+  - '!packages/themes/*/generated/**'
 
 ignoredBuiltDependencies:
   - esbuild

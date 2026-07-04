@@ -50,7 +50,7 @@
   --nl: calc(var(--leading) * var(--line-height));
 
   /* Gap, space between blocks in rhythm, goes to --space in mobile */
-  --gap: var(--space);
+  --gap: calc(var(--space) * var(--optical-ratio));
   --gap-body: var(--space-2);
   --gap-header: var(--space-8);
   --gap-footer: calc(var(--gap-body) * 1.5);
@@ -115,11 +115,11 @@
   }
 
   /* Optical harmony scale */
-  --scale-d5: max(calc(var(--font-size) / (var(--optical-ratio) * var(--optical-ratio))), 11px);
-  --scale-d4: max(
-    calc(var(--font-size) / (var(--optical-ratio) * 1.25)),
+  --scale-d5: max(
+    calc(var(--font-size) / (var(--optical-ratio) * var(--optical-ratio))),
     11px
   );
+  --scale-d4: max(calc(var(--font-size) / (var(--optical-ratio) * 1.25)), 11px);
   --scale-d3: max(calc(var(--font-size) / var(--optical-ratio)), 11px);
   --scale-d2: max(
     calc(var(--font-size) / (1 + (var(--optical-ratio) - 1) * 0.5)),
@@ -245,7 +245,8 @@ a {
   text-box-edge: cap alphabetic;
 }
 
-td, th {
+td,
+th {
   text-box-trim: none;
 }
 

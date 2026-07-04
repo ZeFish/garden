@@ -22,19 +22,48 @@
   scrollbar-width: thin;
 }
 
-/* 
+/*
  * Modern targeted reset (replaces the old `* { margin: 0; padding: 0 }`).
- * This prevents the framework from destroying the native margins/paddings of complex 
- * embedded editors (like CodeMirror/Obsidian) or third-party web widgets, while still 
+ * This prevents the framework from destroying the native margins/paddings of complex
+ * embedded editors (like CodeMirror/Obsidian) or third-party web widgets, while still
  * perfectly resetting the standard web typography and layout elements.
  */
-html, body, p, ol, ul, li, dl, dt, dd, blockquote, figure, fieldset, legend, textarea, pre, iframe, hr, h1, h2, h3, h4, h5, h6, img, span, a {
+:where(
+  html,
+  body,
+  p,
+  ol,
+  ul,
+  li,
+  dl,
+  dt,
+  dd,
+  blockquote,
+  figure,
+  fieldset,
+  legend,
+  textarea,
+  pre,
+  iframe,
+  hr,
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
+  img,
+  span,
+  a
+) {
   margin: 0;
   padding: 0;
   border: 0 solid;
 }
 
-button, input, select {
+button,
+input,
+select {
   margin: 0;
 }
 

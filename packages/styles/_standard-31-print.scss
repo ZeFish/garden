@@ -1,3 +1,5 @@
+@use "standard-00-variables" as *;
+
 @media print {
   #{$stnd-theme-scope} {
     --color-foreground: black;
