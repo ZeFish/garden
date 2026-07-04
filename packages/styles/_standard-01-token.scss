@@ -245,6 +245,10 @@ a {
   text-box-edge: cap alphabetic;
 }
 
+td, th {
+  text-box-trim: none;
+}
+
 /* Responsive adjustments */
 @media only screen and (max-width: #{$small}) {
   #{$stnd-theme-scope} {
