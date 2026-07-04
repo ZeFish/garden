@@ -1,7 +1,7 @@
 ---
 aliases: []
-created: 2026-06-30 22:21
-modified: 2026-06-30 22:21
+created: 2026-07-04 15:09
+modified: 2026-07-04 15:09
 cssclasses: []
 maturity: sprout
 mode: read
@@ -17,18 +17,7 @@ snippet: false
 ![[Sample content]]
 
 ```css
-body.stnd-color {
-    /* ─── Design Tokens ──────────────────────────────────────── */
-    --color-light-background: #fffefd;
-    --color-light-foreground: #1a1a1a;
-    --color-light-accent: #1f4f82;
-    --color-border: color-mix(in srgb, var(--color-foreground) 12%, transparent);
-    --shadow: none;
-    --optical-ratio: 1.414;
-    --font-serif: "Merriweather", Georgia, "Times New Roman", serif;
-    --font-sans: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
-    --font-monospace: "MonoLisa", ui-monospace, SFMono-Regular, Menlo, Monaco, "Roboto Mono", monospace;
-
+[data-stnd-theme="newspaper"] {
     /* ─── Custom rules for Newspaper ───────────────────────────── */
     /* ─── Design Tokens ──────────────────────────────────────── */
     --color-light-background: #fffefd;

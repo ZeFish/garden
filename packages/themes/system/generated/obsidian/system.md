@@ -1,7 +1,7 @@
 ---
 aliases: []
-created: 2026-06-30 22:21
-modified: 2026-06-30 22:21
+created: 2026-07-04 15:09
+modified: 2026-07-04 15:09
 cssclasses: []
 maturity: sprout
 mode: read
@@ -17,21 +17,7 @@ snippet: false
 ![[Sample content]]
 
 ```css
-body.stnd-color {
-    /* ─── Design Tokens ──────────────────────────────────────── */
-    --color-light-background: #f9f7f2;
-    --color-light-foreground: #1a1a1a;
-    --color-light-accent: #d65d0e;
-    --color-dark-foreground: #f9f7f2;
-    --color-dark-background: #1a1a1a;
-    --color-dark-accent: #d65d0e;
-    --color-link: var(--color-accent);
-    --font-text: "Instrument Sans";
-    --font-header: Kalice;
-    --font-interface: "IBM Plex Mono", monospace;
-    --font-monospace: "IBM Plex Mono", monospace;
-    --radius: 0;
-
+[data-stnd-theme="system"] {
     /* ─── Custom rules for System ───────────────────────────── */
     /* ─── Design Tokens ──────────────────────────────────────── */
     --color-light-background: #f9f7f2;

@@ -1,5 +1,16 @@
 # stnd-gd-web
 
+## 0.3.3
+
+### Patch Changes
+
+- Mariage theme fix
+- Updated dependencies
+  - @stnd/themes@0.6.0
+  - @stnd/styles@0.5.2
+  - @stnd/core@0.22.1
+  - @stnd/modules@0.5.1
+
 ## 0.3.2
 
 ### Patch Changes

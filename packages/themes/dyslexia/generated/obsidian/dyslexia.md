@@ -1,7 +1,7 @@
 ---
 aliases: []
-created: 2026-06-30 22:21
-modified: 2026-06-30 22:21
+created: 2026-07-04 15:09
+modified: 2026-07-04 15:09
 cssclasses: []
 maturity: sprout
 mode: read
@@ -17,23 +17,7 @@ snippet: false
 ![[Sample content]]
 
 ```css
-body.stnd-color {
-    /* ─── Design Tokens ──────────────────────────────────────── */
-    --color-light-background: #fdfaf6;
-    --color-light-foreground: #2b2b2b;
-    --color-dark-background: #242526;
-    --color-dark-foreground: #e4e2de;
-    --color-accent: #1f6690;
-    --font-text: "Atkinson Hyperlegible Next", sans-serif;
-    --font-header: "Atkinson Hyperlegible Next", sans-serif;
-    --font-mono: "Atkinson Hyperlegible Mono", monospace;
-    --font-weight-text: 400;
-    --font-header-weight: 700;
-    --font-header-letter-spacing: 0.03em;
-    --line-height: 1.6;
-    --optical-ratio: 1.414;
-    --line-width: var(--line-width-base);
-
+[data-stnd-theme="dyslexia"] {
     /* ─── Custom rules for Dyslexie ───────────────────────────── */
     /* ─── Design Tokens ──────────────────────────────────────── */
     --color-light-background: #fdfaf6;

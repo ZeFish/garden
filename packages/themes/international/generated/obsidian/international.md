@@ -1,7 +1,7 @@
 ---
 aliases: []
-created: 2026-06-30 22:21
-modified: 2026-06-30 22:21
+created: 2026-07-04 15:09
+modified: 2026-07-04 15:09
 cssclasses: []
 maturity: sprout
 mode: read
@@ -17,35 +17,7 @@ snippet: false
 ![[Sample content]]
 
 ```css
-body.stnd-color {
-    /* ─── Design Tokens ──────────────────────────────────────── */
-    --color-light-red: #e03030;
-    --color-dark-red: #db6057;
-    --color-green: var(--color-red);
-    --color-blue: #2b5aa0;
-    --color-yellow: var(--color-red);
-    --color-magenta: var(--color-red);
-    --color-orange: var(--color-red);
-    --color-accent: var(--color-red);
-    --color-link: var(--color-red);
-    --shadow: none;
-    --radius: 0;
-    --color-border: none;
-    --color-muted: var(--color-foreground);
-    --color-dark-foreground: #ccc;
-    --optical-ratio: var(--ratio-golden);
-    --mobile-font-ratio: var(--ratio-golden);
-    --font-monospace: "Sohne Mono", monospace;
-    --font-text: "Cargo Diatype";
-    --font-header-weight: 900;
-    --font-header-letter-spacing: -0.065em;
-    --line-height: 1.2;
-    --body-padding: var(--space);
-    --color-surface: var(--color-background);
-    --font-header: Inter;
-    --font-interface: Inter;
-    --line-width: var(--line-width-xs);
-
+[data-stnd-theme="international"] {
     /* ─── Custom rules for International ───────────────────────────── */
     /* ─── Design Tokens ──────────────────────────────────────── */
     --color-light-red: #e03030;

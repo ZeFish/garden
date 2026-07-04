@@ -1,7 +1,7 @@
 ---
 aliases: []
-created: 2026-06-30 22:21
-modified: 2026-06-30 22:21
+created: 2026-07-04 15:09
+modified: 2026-07-04 15:09
 cssclasses: []
 maturity: sprout
 mode: read
@@ -17,25 +17,7 @@ snippet: false
 ![[Sample content]]
 
 ```css
-body.stnd-color {
-    /* ─── Design Tokens ──────────────────────────────────────── */
-    --color-light-background: #ffffff;
-    --color-light-foreground: #000000;
-    --color-dark-background: #000000;
-    --color-dark-foreground: #ffffff;
-    --color-light-accent: #0050ff;
-    --color-dark-accent: #ffff00;
-    --color-border: var(--color-foreground);
-    --font-text: "Sohne", sans-serif;
-    --font-header: "Inter", sans-serif;
-    --font-weight-text: 500;
-    --font-header-weight: 800;
-    --font-header-letter-spacing: 0.02em;
-    --line-height: 1.5;
-    --optical-ratio: 1.414;
-    --color-muted: var(--color-foreground);
-    --color-subtle: var(--color-foreground);
-
+[data-stnd-theme="contrast"] {
     /* ─── Custom rules for Contraste Élevé ───────────────────────────── */
     /* ─── Design Tokens ──────────────────────────────────────── */
     --color-light-background: #ffffff;

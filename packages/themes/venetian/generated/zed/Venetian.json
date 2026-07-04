@@ -87,34 +87,34 @@
         "terminal.ansi.black": "#000000",
         "terminal.ansi.red": "#000000",
         "terminal.ansi.green": "#000000",
-        "terminal.ansi.yellow": "#000000",
-        "terminal.ansi.blue": "#000000",
+        "terminal.ansi.yellow": "#c2a94b",
+        "terminal.ansi.blue": "#2f4e6e",
         "terminal.ansi.magenta": "#000000",
         "terminal.ansi.cyan": "#000000",
         "terminal.ansi.white": "#000000",
         "terminal.ansi.bright_black": "#000000",
         "terminal.ansi.bright_red": "#000000",
         "terminal.ansi.bright_green": "#000000",
-        "terminal.ansi.bright_yellow": "#000000",
-        "terminal.ansi.bright_blue": "#000000",
+        "terminal.ansi.bright_yellow": "#c2a94b",
+        "terminal.ansi.bright_blue": "#2f4e6e",
         "terminal.ansi.bright_magenta": "#000000",
         "terminal.ansi.bright_cyan": "#000000",
         "terminal.ansi.bright_white": "#000000",
         "terminal.ansi.dim_black": "#000000",
         "terminal.ansi.dim_red": "#000000",
         "terminal.ansi.dim_green": "#000000",
-        "terminal.ansi.dim_yellow": "#000000",
-        "terminal.ansi.dim_blue": "#000000",
+        "terminal.ansi.dim_yellow": "#c2a94b",
+        "terminal.ansi.dim_blue": "#2f4e6e",
         "terminal.ansi.dim_magenta": "#000000",
         "terminal.ansi.dim_cyan": "#000000",
         "terminal.ansi.dim_white": "#000000",
         "accents": [
           "#7b3f0066",
           "#00000066",
+          "#2f4e6e66",
           "#00000066",
           "#00000066",
-          "#00000066",
-          "#00000066",
+          "#c2a94b66",
           "#00000066",
           "#00000066"
         ],
@@ -125,9 +125,9 @@
             "background": "#00000050"
           },
           {
-            "cursor": "#000000",
-            "selection": "#00000050",
-            "background": "#00000050"
+            "cursor": "#2f4e6e",
+            "selection": "#2f4e6e50",
+            "background": "#2f4e6e50"
           },
           {
             "cursor": "#000000",
@@ -140,9 +140,9 @@
             "background": "#00000050"
           },
           {
-            "cursor": "#000000",
-            "selection": "#00000050",
-            "background": "#00000050"
+            "cursor": "#c2a94b",
+            "selection": "#c2a94b50",
+            "background": "#c2a94b50"
           },
           {
             "cursor": "#000000",
@@ -179,7 +179,7 @@
         "modified": "#7b3f00",
         "modified.border": "#00000000",
         "modified.background": "#00000000",
-        "info": "#000000",
+        "info": "#2f4e6e",
         "info.border": "#00000000",
         "info.background": "#000000",
         "predictive": "#000000",
@@ -202,7 +202,7 @@
             "color": "#000000"
           },
           "variable.builtin": {
-            "color": "#000000"
+            "color": "#2f4e6e"
           },
           "variable.parameter": {
             "color": "#000000"
@@ -227,13 +227,13 @@
             "color": "#000000"
           },
           "label": {
-            "color": "#000000"
+            "color": "#2f4e6e"
           },
           "string": {
-            "color": "#000000"
+            "color": "#c2a94b"
           },
           "string.documentation": {
-            "color": "#000000"
+            "color": "#c2a94b"
           },
           "string.regexp": {
             "color": "#000000"
@@ -251,10 +251,10 @@
             "color": "#000000"
           },
           "string.special.url": {
-            "color": "#000000"
+            "color": "#2f4e6e"
           },
           "character": {
-            "color": "#000000"
+            "color": "#c2a94b"
           },
           "character.special": {
             "color": "#000000"
@@ -272,7 +272,7 @@
             "color": "#000000"
           },
           "type.builtin": {
-            "color": "#000000"
+            "color": "#2f4e6e"
           },
           "type.definition": {
             "color": "#000000"
@@ -290,31 +290,31 @@
             "color": "#000000"
           },
           "function": {
-            "color": "#000000",
+            "color": "#2f4e6e",
             "font_style": "italic"
           },
           "function.builtin": {
-            "color": "#000000",
+            "color": "#2f4e6e",
             "font_style": "italic"
           },
           "function.call": {
-            "color": "#000000",
+            "color": "#2f4e6e",
             "font_style": "italic"
           },
           "function.macro": {
-            "color": "#000000",
+            "color": "#2f4e6e",
             "font_style": "italic"
           },
           "function.method": {
-            "color": "#000000",
+            "color": "#2f4e6e",
             "font_style": "italic"
           },
           "function.method.call": {
-            "color": "#000000",
+            "color": "#2f4e6e",
             "font_style": "italic"
           },
           "constructor": {
-            "color": "#000000"
+            "color": "#2f4e6e"
           },
           "operator": {
             "color": "#000000"
@@ -410,10 +410,10 @@
             "font_style": "italic"
           },
           "tag": {
-            "color": "#000000"
+            "color": "#2f4e6e"
           },
           "tag.attribute": {
-            "color": "#000000"
+            "color": "#2f4e6e"
           },
           "tag.delimiter": {
             "color": "#000000"
@@ -505,34 +505,34 @@
         "terminal.ansi.black": "#000000",
         "terminal.ansi.red": "#000000",
         "terminal.ansi.green": "#000000",
-        "terminal.ansi.yellow": "#000000",
-        "terminal.ansi.blue": "#000000",
+        "terminal.ansi.yellow": "#c2a94b",
+        "terminal.ansi.blue": "#2f4e6e",
         "terminal.ansi.magenta": "#000000",
         "terminal.ansi.cyan": "#000000",
         "terminal.ansi.white": "#000000",
         "terminal.ansi.bright_black": "#000000",
         "terminal.ansi.bright_red": "#000000",
         "terminal.ansi.bright_green": "#000000",
-        "terminal.ansi.bright_yellow": "#000000",
-        "terminal.ansi.bright_blue": "#000000",
+        "terminal.ansi.bright_yellow": "#c2a94b",
+        "terminal.ansi.bright_blue": "#2f4e6e",
         "terminal.ansi.bright_magenta": "#000000",
         "terminal.ansi.bright_cyan": "#000000",
         "terminal.ansi.bright_white": "#000000",
         "terminal.ansi.dim_black": "#000000",
         "terminal.ansi.dim_red": "#000000",
         "terminal.ansi.dim_green": "#000000",
-        "terminal.ansi.dim_yellow": "#000000",
-        "terminal.ansi.dim_blue": "#000000",
+        "terminal.ansi.dim_yellow": "#c2a94b",
+        "terminal.ansi.dim_blue": "#2f4e6e",
         "terminal.ansi.dim_magenta": "#000000",
         "terminal.ansi.dim_cyan": "#000000",
         "terminal.ansi.dim_white": "#000000",
         "accents": [
           "#color-mix( in srgb, var(--color-dark-foreground) 25%, #b08a4b )66",
           "#00000066",
+          "#2f4e6e66",
           "#00000066",
           "#00000066",
-          "#00000066",
-          "#00000066",
+          "#c2a94b66",
           "#00000066",
           "#00000066"
         ],
@@ -543,9 +543,9 @@
             "background": "#00000050"
           },
           {
-            "cursor": "#000000",
-            "selection": "#00000050",
-            "background": "#00000050"
+            "cursor": "#2f4e6e",
+            "selection": "#2f4e6e50",
+            "background": "#2f4e6e50"
           },
           {
             "cursor": "#000000",
@@ -558,9 +558,9 @@
             "background": "#00000050"
           },
           {
-            "cursor": "#000000",
-            "selection": "#00000050",
-            "background": "#00000050"
+            "cursor": "#c2a94b",
+            "selection": "#c2a94b50",
+            "background": "#c2a94b50"
           },
           {
             "cursor": "#000000",
@@ -597,7 +597,7 @@
         "modified": "color-mix( in srgb, var(--color-dark-foreground) 25%, #b08a4b )",
         "modified.border": "#00000000",
         "modified.background": "#00000000",
-        "info": "#000000",
+        "info": "#2f4e6e",
         "info.border": "#00000000",
         "info.background": "#000000",
         "predictive": "#000000",
@@ -620,7 +620,7 @@
             "color": "#000000"
           },
           "variable.builtin": {
-            "color": "#000000"
+            "color": "#2f4e6e"
           },
           "variable.parameter": {
             "color": "#000000"
@@ -645,13 +645,13 @@
             "color": "#000000"
           },
           "label": {
-            "color": "#000000"
+            "color": "#2f4e6e"
           },
           "string": {
-            "color": "#000000"
+            "color": "#c2a94b"
           },
           "string.documentation": {
-            "color": "#000000"
+            "color": "#c2a94b"
           },
           "string.regexp": {
             "color": "#000000"
@@ -669,10 +669,10 @@
             "color": "#000000"
           },
           "string.special.url": {
-            "color": "#000000"
+            "color": "#2f4e6e"
           },
           "character": {
-            "color": "#000000"
+            "color": "#c2a94b"
           },
           "character.special": {
             "color": "#000000"
@@ -690,7 +690,7 @@
             "color": "#000000"
           },
           "type.builtin": {
-            "color": "#000000"
+            "color": "#2f4e6e"
           },
           "type.definition": {
             "color": "#000000"
@@ -708,31 +708,31 @@
             "color": "#000000"
           },
           "function": {
-            "color": "#000000",
+            "color": "#2f4e6e",
             "font_style": "italic"
           },
           "function.builtin": {
-            "color": "#000000",
+            "color": "#2f4e6e",
             "font_style": "italic"
           },
           "function.call": {
-            "color": "#000000",
+            "color": "#2f4e6e",
             "font_style": "italic"
           },
           "function.macro": {
-            "color": "#000000",
+            "color": "#2f4e6e",
             "font_style": "italic"
           },
           "function.method": {
-            "color": "#000000",
+            "color": "#2f4e6e",
             "font_style": "italic"
           },
           "function.method.call": {
-            "color": "#000000",
+            "color": "#2f4e6e",
             "font_style": "italic"
           },
           "constructor": {
-            "color": "#000000"
+            "color": "#2f4e6e"
           },
           "operator": {
             "color": "#000000"
@@ -828,10 +828,10 @@
             "font_style": "italic"
           },
           "tag": {
-            "color": "#000000"
+            "color": "#2f4e6e"
           },
           "tag.attribute": {
-            "color": "#000000"
+            "color": "#2f4e6e"
           },
           "tag.delimiter": {
             "color": "#000000"

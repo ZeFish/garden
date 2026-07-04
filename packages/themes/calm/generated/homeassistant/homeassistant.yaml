@@ -1,6 +1,6 @@
 Calme (Anti-Surcharge) Light:
-  primary-color: "#000000"
-  accent-color: "#000000"
+  primary-color: "#6f8c7e"
+  accent-color: "#6f8c7e"
   primary-background-color: "#eeebe5"
   primary-text-color: "#4a4743"
   secondary-text-color: "#000000"
@@ -12,8 +12,8 @@ Calme (Anti-Surcharge) Light:
   info-color: "#000000"
 
 Calme (Anti-Surcharge) Dark:
-  primary-color: "#000000"
-  accent-color: "#000000"
+  primary-color: "#6f8c7e"
+  accent-color: "#6f8c7e"
   primary-background-color: "#1e1d1b"
   primary-text-color: "#cdcac4"
   secondary-text-color: "#000000"

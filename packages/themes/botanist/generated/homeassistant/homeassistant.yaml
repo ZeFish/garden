@@ -12,8 +12,8 @@ Botanist Light:
   info-color: "#2e6d8f"
 
 Botanist Dark:
-  primary-color: "#000000"
-  accent-color: "#000000"
+  primary-color: "#2f6f3f"
+  accent-color: "#2f6f3f"
   primary-background-color: "#f6fbf2"
   primary-text-color: "#0b2f19"
   secondary-text-color: "#000000"

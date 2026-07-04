@@ -1,16 +1,16 @@
 ---
 aliases: []
 created: 2026-07-01 12:42
-modified: 2026-07-04 12:24
+modified: 2026-07-04 10:56
 mode: read
 publish: false
 tags: []
-theme: 
+theme: forest
 type: note
 visibility: private
 ---
 
-# 🌿 The Gardener's Expedition (`stnd.gd`)
+# The Gardener’s Expedition (`stnd.gd`)
 
 > *“I only went out for a walk, and finally concluded to stay out till sundown, for going out, I found, was really going in.”* — John Muir
 
@@ -43,7 +43,7 @@ The chapters build upon each other, tracing our path from simple local thoughts 
 ### Chapter 5: Blazing the Trails (The Palette & Navigation)
 - [5.1 The Gatehouse Keys](5.1-the-gatehouse-keys.md) — Accessing the command palette to move between clearings.
 - [5.2 Walking the Trails](5.2-walking-the-trails.md) — Treading the garden without intrusive search panels.
-- [5.3 Unobstructed Paths](5.3-unobstructed-paths.md) — Ensuring the reader's journey is clear of traps.
+- [5.3 Unobstructed Paths](5.3-unobstructed-paths.md) — Ensuring the reader’s journey is clear of traps.
 
 ### Chapter 6: Mycelium & Seasons (Ecosystem Lifecycle)
 - [6.1 The Underground Mycelium](6.1-the-underground-mycelium.md) — How thoughts connect through fungal threads.
@@ -51,5 +51,5 @@ The chapters build upon each other, tracing our path from simple local thoughts 
 - [6.3 The Sacred Compost](6.3-the-sacred-compost.md) — Letting abandoned thoughts enrich the earth.
 
 ### Chapter 7: The Mountain Shelter (Edge Scale & Resilience)
-- [7.1 Stewardship of the Valley](7.1-stewardship-of-the-valley.md) — Respecting the world's energy footprint.
+- [7.1 Stewardship of the Valley](7.1-stewardship-of-the-valley.md) — Respecting the world’s energy footprint.
 - [7.2 Weathering the Storm](7.2-weathering-the-storm.md) — Surviving the gale at the Edge.

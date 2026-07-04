@@ -1,6 +1,6 @@
 Blueprint Light:
-  primary-color: "#000000"
-  accent-color: "#000000"
+  primary-color: "rgba(188, 82, 21, 0.574)"
+  accent-color: "rgba(188, 82, 21, 0.574)"
   primary-background-color: "#1a4d7a"
   primary-text-color: "#f0f4f8"
   secondary-text-color: "rgba(32, 94, 166, 0.614)"

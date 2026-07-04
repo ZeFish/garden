@@ -114,14 +114,14 @@
         "support.function"
       ],
       "settings": {
-        "foreground": "#000000",
+        "foreground": "#2f4e6e",
         "fontStyle": "italic"
       }
     },
     {
       "scope": "string",
       "settings": {
-        "foreground": "#000000"
+        "foreground": "#c2a94b"
       }
     },
     {
@@ -137,13 +137,13 @@
     {
       "scope": "entity.name.tag",
       "settings": {
-        "foreground": "#000000"
+        "foreground": "#2f4e6e"
       }
     },
     {
       "scope": "entity.other.attribute-name",
       "settings": {
-        "foreground": "#000000"
+        "foreground": "#2f4e6e"
       }
     },
     {

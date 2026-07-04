@@ -1,6 +1,6 @@
 Technical Light:
-  primary-color: "#000000"
-  accent-color: "#000000"
+  primary-color: "#e28400"
+  accent-color: "#e28400"
   primary-background-color: "#f9f7f5"
   primary-text-color: "#212121"
   secondary-text-color: "#000000"
@@ -12,8 +12,8 @@ Technical Light:
   info-color: "#000000"
 
 Technical Dark:
-  primary-color: "#000000"
-  accent-color: "#000000"
+  primary-color: "#e28400"
+  accent-color: "#e28400"
   primary-background-color: "#1a1a1a"
   primary-text-color: "#e0e0e0"
   secondary-text-color: "#000000"

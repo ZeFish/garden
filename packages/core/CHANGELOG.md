@@ -1,5 +1,14 @@
 # @stnd/core
 
+## 0.22.1
+
+### Patch Changes
+
+- Updated dependencies
+  - @stnd/themes@0.6.0
+  - @stnd/styles@0.5.2
+  - @stnd/modules@0.5.1
+
 ## 0.22.0
 
 ### Minor Changes

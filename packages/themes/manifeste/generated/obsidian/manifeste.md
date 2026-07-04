@@ -1,7 +1,7 @@
 ---
 aliases: []
-created: 2026-06-30 22:21
-modified: 2026-06-30 22:21
+created: 2026-07-04 15:09
+modified: 2026-07-04 15:09
 cssclasses: []
 maturity: sprout
 mode: read
@@ -17,29 +17,7 @@ snippet: false
 ![[Sample content]]
 
 ```css
-body.stnd-color {
-    /* ─── Design Tokens ──────────────────────────────────────── */
-    --color-light-background: #f4f1e9;
-    --color-light-foreground: #191911;
-    --color-light-accent: #a14e3d;
-    --color-light-bold: #a14e3d;
-    --color-dark-background: #1b1a18;
-    --color-dark-foreground: oklch(0.825 0.0153 90.24);
-    --color-dark-accent: #9ecaa3;
-    --font-header: "Tiempos Headline", serif;
-    --font-text: "Fern", "Joly", serif;
-    --font-variation: 'TITL' 0.0;
-    --font-interface: "Futura Now Var";
-    --font-monospace: "Sohne Mono";
-    --font-header-weight: 300;
-    --font-header-letter-spacing: 0.01em;
-    --font-header-line-height: 1.2em;
-    --font-ratio: 1.333;
-    --font-density: 1.8;
-    --font-text-size: 1.1em !important;
-    --margin: 3rlh;
-    --font-weight: 500;
-
+[data-stnd-theme="manifeste"] {
     /* ─── Custom rules for Manifeste ───────────────────────────── */
     --color-dark-bold: color-mix(
         in oklab,

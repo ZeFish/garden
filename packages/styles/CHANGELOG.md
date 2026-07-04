@@ -1,5 +1,11 @@
 # @stnd/styles
 
+## 0.5.2
+
+### Patch Changes
+
+- Mariage theme fix
+
 ## 0.5.0
 
 ### Minor Changes

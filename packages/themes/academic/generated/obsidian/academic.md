@@ -1,7 +1,7 @@
 ---
 aliases: []
-created: 2026-06-30 22:21
-modified: 2026-06-30 22:21
+created: 2026-07-04 15:09
+modified: 2026-07-04 15:09
 cssclasses: []
 maturity: sprout
 mode: read
@@ -17,25 +17,7 @@ snippet: false
 ![[Sample content]]
 
 ```css
-body.stnd-color {
-    /* ─── Design Tokens ──────────────────────────────────────── */
-    --color-light-background: #f7f6f4;
-    --color-light-foreground: #292827;
-    --color-accent: #0f5a7d;
-    --font-text: "Source Serif 4", "Georgia", "Times New Roman", serif;
-    --font-header: "Source Serif 4", "Georgia", "Times New Roman", serif;
-    --font-monospace: "IBM Plex Mono", "Menlo", monospace;
-    --sidenote-width: 18rem;
-    --color-light-accent: #0f5a7d;
-    --color-dark-background: #211f1d;
-    --color-dark-foreground: #e6e2db;
-    --color-dark-accent: #7fb4cc;
-    --optical-ratio: 1.225;
-    --font-header-weight: 600;
-    --font-feature: "onum", "pnum";
-    --line-height: 1.55;
-    --line-width: 30rlh;
-
+[data-stnd-theme="academic"] {
     /* ─── Custom rules for Academic ───────────────────────────── */
     /* ─── Design Tokens ──────────────────────────────────────── */
     --color-light-background: #f7f6f4;

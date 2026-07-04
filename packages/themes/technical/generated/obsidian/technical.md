@@ -1,7 +1,7 @@
 ---
 aliases: []
-created: 2026-06-30 22:21
-modified: 2026-06-30 22:21
+created: 2026-07-04 15:09
+modified: 2026-07-04 15:09
 cssclasses: []
 maturity: sprout
 mode: read
@@ -17,21 +17,7 @@ snippet: false
 ![[Sample content]]
 
 ```css
-body.stnd-color {
-    /* ─── Design Tokens ──────────────────────────────────────── */
-    --color-light-background: #f9f7f5;
-    --color-light-foreground: #212121;
-    --color-light-border: #aed0ff;
-    --color-dark-background: #1a1a1a;
-    --color-dark-foreground: #e0e0e0;
-    --color-dark-border: #333333;
-    --color-accent: #e28400;
-    --font-text: "Berkeley Mono", "IBM Plex Mono", "Menlo", "Consolas", monospace;
-    --font-header: "Berkeley Mono", "IBM Plex Mono", "Menlo", "Consolas", monospace;
-    --font-monospace: "Berkeley Mono", "IBM Plex Mono", "Menlo", "Consolas", monospace;
-    --font-serif: "Source Serif 4";
-    --line-height: 1.25;
-
+[data-stnd-theme="technical"] {
     /* ─── Custom rules for Technical ───────────────────────────── */
     /* ─── Design Tokens ──────────────────────────────────────── */
     --color-light-background: #f9f7f5;

@@ -1,7 +1,7 @@
 ---
 aliases: []
-created: 2026-06-30 22:21
-modified: 2026-06-30 22:21
+created: 2026-07-04 15:09
+modified: 2026-07-04 15:09
 cssclasses: []
 maturity: sprout
 mode: read
@@ -17,22 +17,7 @@ snippet: false
 ![[Sample content]]
 
 ```css
-body.stnd-color {
-    /* ─── Design Tokens ──────────────────────────────────────── */
-    --color-light-background: #f5f2ec;
-    --color-light-foreground: #2e2a25;
-    --color-light-accent: #7a6455;
-    --color-dark-background: #1e1b18;
-    --color-dark-foreground: #d4cec5;
-    --color-dark-accent: #b09e8c;
-    --font-text: "Source Serif 4", serif;
-    --font-header: "Source Serif 4", serif;
-    --font-interface: "Inter", system-ui, sans-serif;
-    --font-monospace: "IBM Plex Mono", monospace;
-    --font-header-weight: 600;
-    --font-header-letter-spacing: -0.02em;
-    --font-header-line-height: 1.2;
-
+[data-stnd-theme="reflexion"] {
     /* ─── Custom rules for Réflexion ───────────────────────────── */
     --color-light-background: #fefdf9; /* Ivory - Very subtle warmth, almost white — keeps it clean. */
     --color-light-background: #f9f6ef; /* Seashell - Soft warmth, still feels like sunlight on paper. */
