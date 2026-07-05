@@ -52,20 +52,20 @@ export async function POST({ request, locals }: any) {
     return json({ error: "Invalid API key" }, 401);
   }
 
-  // Each call costs real Anthropic tokens — keep a tight per-user budget.
+  // Chaque appel consomme des ressources de calcul d'IA — maintenir un budget strict par utilisateur.
   const limited = await rateLimit(root.db, `ai:${row.id}`, 10, 60);
   if (limited) return limited;
 
-  const anthropicKey = root.env?.ANTHROPIC_API_KEY;
-  if (!anthropicKey) {
-    return json({ error: "AI service not configured" }, 503);
+  const ai = root.ai;
+  if (!ai) {
+    return json({ error: "Service d'IA non configuré" }, 503);
   }
 
   let body: any;
   try {
     body = await request.json();
   } catch {
-    return json({ error: "Invalid JSON body" }, 400);
+    return json({ error: "Corps JSON invalide" }, 400);
   }
 
   const { instruction = "", noteContent = "", currentTokens = {} } = body;
@@ -113,36 +113,27 @@ Contextual Guidance:
     .filter(Boolean)
     .join("\n\n");
 
-  const response = await fetch("https://api.anthropic.com/v1/messages", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "x-api-key": anthropicKey,
-      "anthropic-version": "2023-06-01",
-    },
-    body: JSON.stringify({
-      model: "claude-haiku-4-5-20251001",
-      max_tokens: 1024,
-      system: systemPrompt,
-      messages: [{ role: "user", content: userMessage }],
-    }),
-  });
-
-  if (!response.ok) {
-    const text = await response.text();
-    console.error("Anthropic API error:", response.status, text);
-    return json({ error: `AI service error: ${response.status}` }, 502);
+  let aiResult: any;
+  try {
+    aiResult = await ai.run("@cf/meta/llama-3.1-8b-instruct-fast", {
+      messages: [
+        { role: "system", content: systemPrompt },
+        { role: "user", content: userMessage },
+      ],
+    });
+  } catch (error: any) {
+    console.error("Erreur de l'API Cloudflare AI :", error);
+    return json({ error: `Erreur du service d'IA : ${error.message || error}` }, 502);
   }
 
-  const data: any = await response.json();
-  const raw = (data.content?.[0]?.text || "").trim();
+  const raw = (aiResult?.response || "").trim();
   const cleaned = raw.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
 
   let tokens: any;
   try {
     tokens = JSON.parse(cleaned);
   } catch {
-    return json({ error: "AI returned invalid JSON" }, 502);
+    return json({ error: "L'IA a retourné un JSON invalide" }, 502);
   }
 
   return json({ tokens }, 200);

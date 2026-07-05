@@ -12,6 +12,10 @@ export default {
       entrypoint: "routes/api/me.ts",
     },
     {
+      path: "/api/publish",
+      entrypoint: "routes/api/publish/index.ts",
+    },
+    {
       path: "/api/publish/[slug]",
       entrypoint: "routes/api/publish/[slug].ts",
     },
@@ -22,6 +26,10 @@ export default {
     {
       path: "/api/ai/theme",
       entrypoint: "routes/api/ai/theme.ts",
+    },
+    {
+      path: "/api/ai/ask",
+      entrypoint: "routes/api/ai/ask.ts",
     },
   ],
 };

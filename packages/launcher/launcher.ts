@@ -416,7 +416,23 @@ export function computeMatches(
     })
     .map((c) => ({ ...c }));
 
-  return [...matches, ...searchResults];
+  const finalMatches = [...matches, ...searchResults];
+
+  // Si une requête de recherche textuelle est saisie, injecter l'option de poser une question à l'IA du jardin
+  if (query.trim() && !isCommand) {
+    const aiPromptItem: LauncherResult = {
+      title: "Demander à l'IA du Jardin",
+      desc: `Obtenir une réponse basée sur vos notes pour : "${query}"`,
+      icon: "ph:sparkles",
+      type: "view",
+      trigger: "::ask",
+      action: () => launcherView("::ask", { question: query }),
+    };
+    // Placer l'option IA en premier
+    finalMatches.unshift(aiPromptItem);
+  }
+
+  return finalMatches;
 }
 
 export const activeView = derived(

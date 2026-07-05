@@ -98,6 +98,16 @@ export default {
           size: { width: "standard", height: "standard" },
         },
       },
+      {
+        trigger: "::ask",
+        component: "./views/AskView.svelte",
+        meta: {
+          title: "IA du Jardin",
+          desc: "Discutez sémantiquement avec votre jardin de notes",
+          icon: "ph:sparkles",
+          size: { width: "standard", height: "large" },
+        },
+      },
     ],
     "launcher:action": [
       {

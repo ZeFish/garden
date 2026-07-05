@@ -261,10 +261,10 @@ export class Mycelium {
       const candidates = result.results || [];
       if (candidates.length === 0) return;
 
-      // 5. Query Anthropic Claude to find exact spans of text in note content that match candidates
-      const anthropicKey = root.env?.ANTHROPIC_API_KEY;
-      if (!anthropicKey) {
-        log.warn("Anthropic key missing, skipping semantic grafting");
+      // 5. Interroger Cloudflare Workers AI pour trouver les phrases exactes dans le contenu de la note qui correspondent aux candidats
+      const ai = root.ai;
+      if (!ai) {
+        log.warn("Service d'IA Cloudflare non configuré, saut du greffage sémantique");
         return;
       }
 
@@ -286,36 +286,27 @@ Rules:
 
       const userMessage = `Note Content:\n${content.slice(0, 8000)}`;
 
-      const response = await fetch("https://api.anthropic.com/v1/messages", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-api-key": anthropicKey,
-          "anthropic-version": "2023-06-01",
-        },
-        body: JSON.stringify({
-          model: "claude-haiku-4-5-20251001",
-          max_tokens: 1024,
-          system: systemPrompt,
-          messages: [{ role: "user", content: userMessage }],
-        }),
-      });
-
-      if (!response.ok) {
-        const text = await response.text();
-        log.error("Anthropic API error in grafting:", response.status, text);
+      let aiResult: any;
+      try {
+        aiResult = await ai.run("@cf/meta/llama-3.1-8b-instruct-fast", {
+          messages: [
+            { role: "system", content: systemPrompt },
+            { role: "user", content: userMessage },
+          ],
+        });
+      } catch (error: any) {
+        log.error("Erreur de l'API Cloudflare AI lors du greffage :", { error: error.message || error });
         return;
       }
 
-      const data: any = await response.json();
-      const rawText = (data.content?.[0]?.text || "").trim();
+      const rawText = (aiResult?.response || "").trim();
       const cleanedText = rawText.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
 
       let parsedGrafts: Array<{ phrase: string; candidateId: string }> = [];
       try {
         parsedGrafts = JSON.parse(cleanedText);
       } catch {
-        log.error("AI returned invalid JSON for grafting:", cleanedText);
+        log.error("L'IA a retourné un JSON invalide pour le greffage :", cleanedText);
         return;
       }
 
