@@ -12,6 +12,24 @@ tags:
 
 A comprehensive, self-contained authentication module for the Standard Garden framework, leveraging [BetterAuth](https://better-auth.com).
 
+## ELI5
+
+Login, sessions, "sign in with Google", passkeys (Face ID/Touch ID) — all of
+it, already wired together, so an app doesn't reinvent auth from scratch. It's
+a Standard module: add it to `moduleLoad`, point it at a D1 database, and the
+`/api/auth/*` routes + the sign-in UI just exist.
+
+**Install:** `moduleLoad: ["@stnd/account"]` in `astro.config.mjs`, then follow
+"Getting Started" below (D1 schema + env vars — there's real setup, this isn't
+zero-config).
+
+**Use it (client-side sign-in):**
+
+```javascript
+import { signIn } from "@stnd/account/client";
+await signIn.social({ provider: "google" });
+```
+
 ## Features
 
 - **Google OAuth:** Pre-configured social login integration.
@@ -98,15 +116,11 @@ In your Svelte frontend components, you can import the pre-configured better-aut
 
 ```javascript
 import { signIn, signUp, useSession, signOut } from "@stnd/account/client";
-```
 
-// Example Sign In
+// Example: sign in with Google
 const handleSignIn = async () => {
-await signIn.social({
-provider: "google"
-});
+  await signIn.social({ provider: "google" });
 };
-
 ```
 
 ## Maintenance & Troubleshooting
@@ -116,4 +130,11 @@ If you see `Failed to initialize database adapter` or `db.insertInto is not a fu
 
 ### Origin Mismatch (403 Forbidden)
 Ensure `baseURL` in `auth.js` matches the port your app is actually running on (e.g., `8083` for ADE). BetterAuth's CSRF protection is strict about port numbers.
-```
+
+## Notes / Observations
+
+_(jot down anything noticed here — quirks, gotchas, ideas)_
+
+## Todo
+
+- [ ] Nothing tracked yet.

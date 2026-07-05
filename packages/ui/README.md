@@ -12,6 +12,22 @@ tags:
 
 Shared UI components for the Standard Ecosystem.
 
+## ELI5
+
+Most buttons/badges/cards should just be a CSS class on plain HTML (see
+`@stnd/styles`) — no JS, no import. This package is only for the handful of
+things that genuinely need interactivity: a dropdown that manages keyboard
+navigation, a confirm dialog you can `await`, a right-click menu. If you're
+reaching for a component here and it's not doing something stateful or
+ARIA-heavy, check whether a CSS class already does the job.
+
+**Use it (the confirm dialog, the most common one):**
+
+```javascript
+import { confirm } from "@stnd/ui/dialog.js";
+const ok = await confirm({ title: "Delete this?", intent: "danger" });
+```
+
 ## Overview
 
 `@stnd/ui` provides a collection of reusable, accessible, and high-quality UI components built for Astro and Svelte 5. These components are designed to work seamlessly with `@stnd/styles` and follow the Standard design principles.
@@ -46,24 +62,16 @@ You should only import components from this package when you need:
 1. **Complex interactivity** (e.g., `Dropdown`, `ContextMenu`).
 2. **State management** (e.g., `DialogManager`, `ComboBox`).
 3. **Advanced Accessibility / ARIA management** (e.g., `Accordion`).
-4. **SVG/Asset resolution** (e.g., `Icon`, `Lottie`).
+4. **Complex composition** (e.g., `Accordion`, `Scroller`, `TableOfContents`).
+
+> Icons and Lottie animations are **not** in this package — they live in
+> `@stnd/icon` (`import Icon from "@stnd/icon/Icon.astro"`). See its README.
 
 ---
 
 ## 🧩 Component API Reference
 
 ### Astro Components (Zero JS)
-
-#### `<Icon />`
-Resolves and inlines SVG icons at build time.
-- `icon` (string): The icon prefix and name (e.g., `ph:house`) or a short token (e.g., `search`).
-- `width` (string): Defaults to `1.2em`.
-- `height` (string): Defaults to `1.2em`.
-
-#### `<Lottie />`
-Renders an animated Lottie JSON file.
-- `name` (string): The name of the animation file in `/lottie/` (e.g., `loading-line`).
-- `loop` (boolean): Whether the animation should loop. Defaults to `true`.
 
 #### `<Accordion />`
 Accessible, collapsible content sections.
@@ -124,3 +132,14 @@ if (isConfirmed) {
   // Proceed with deletion
 }
 ```
+
+## Notes / Observations
+
+_(jot down anything noticed here — quirks, gotchas, ideas)_
+
+## Todo
+
+- [ ] **README is thin relative to the component count** — `Combobox`,
+      `Panel`, `Pagination`, `Scroller`, `TableOfContents`, `Toast`, `CfImage`,
+      `LauncherHint` exist on disk but aren't documented above. Worth a pass
+      once this package settles.

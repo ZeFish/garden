@@ -8,6 +8,7 @@
     "deploy:prod": "turbo run deploy:prod --filter=stnd-build --filter=stnd-gd-web",
     "upgrade": "pnpm update --interactive --recursive --latest",
     "boundaries": "depcruise --config .dependency-cruiser.cjs",
+    "check:dead-refs": "node scripts/check-dead-references.mjs",
     "boundaries:gd": "cd apps/stnd.gd && npx depcruise --config ../../.dependency-cruiser.cjs modules/",
     "dev:desktop": "cd apps/desktop && pnpm run tauri:dev",
     "build:desktop": "cd apps/desktop && pnpm run tauri:build",
@@ -43,7 +44,6 @@
       "workerd"
     ],
     "patchedDependencies": {
-      "@astrojs/svelte@9.0.0": "patches/@astrojs__svelte@9.0.0.patch"
     }
   },
   "packageManager": "pnpm@10.28.2",

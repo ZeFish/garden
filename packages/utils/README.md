@@ -12,6 +12,21 @@ tags:
 
 Pure utility functions for the Standard Ecosystem.
 
+## ELI5
+
+The odds-and-ends drawer: slugify a title, count reading time, merge two
+config objects deeply, validate a filename. No framework, no side effects,
+zero dependencies — safe to import anywhere (Node, browser, Cloudflare
+Worker) without dragging anything else in.
+
+**Use it:**
+
+```javascript
+import { slugify, formatDate } from "@stnd/utils";
+slugify("Hello World!"); // "hello-world"
+formatDate(new Date(), "dot"); // "24.03.14" — YY.MM.DD, two-digit year
+```
+
 ## Overview
 
 `@stnd/utils` provides a collection of small, focused utility functions with zero dependencies. These functions are designed to be "pure" — they have no side effects and do not depend on any specific framework or environment (isomorphic).
@@ -54,7 +69,7 @@ import { slugify, formatDate } from "@stnd/utils";
 const title = "Hello World!";
 const slug = slugify(title); // "hello-world"
 
-const today = formatDate(new Date(), "dot"); // "2024.03.14"
+const today = formatDate(new Date(), "dot"); // "24.03.14" (YY.MM.DD)
 ```
 
 ## Features
@@ -62,3 +77,13 @@ const today = formatDate(new Date(), "dot"); // "2024.03.14"
 - **Tree-Shakable**: Import only what you need to keep your bundles small.
 - **Isomorphic**: Works in Node.js, Browsers, and Edge Workers.
 - **Zero Dependencies**: Maximum portability and security.
+
+## Notes / Observations
+
+- The `"dot"` format is `YY.MM.DD` (two-digit year) — a prior version of this
+  doc claimed `"2024.03.14"` (four-digit year), which doesn't match
+  `formatDate`'s actual implementation in `utils.js`.
+
+## Todo
+
+- [ ] Nothing tracked yet.

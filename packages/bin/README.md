@@ -10,106 +10,87 @@ tags:
 
 # @stnd/cli
 
-A command-line interface for managing your Standard Garden ecosystem.
-
-[![npm version](https://badge.fury.io/js/%40stnd%2Fcli.svg)](https://badge.fury.io/js/%40stnd%2Fcli)
-
-## Installation
-
-```bash
-npm install -g @stnd/cli
-# or
-npx @stnd/cli
-```
-
-## Setup
-
-1. **Install dependencies:**
-
-   ```bash
-   npm install
-   ```
-
-2. **Link globally (optional):**
-   ```bash
-   npm link
-   ```
-
-## Configuration
-
-Set the API URL (optional, defaults to `https://api.standard.garden`):
-
-```bash
-export STANDARD_API_URL=https://api.standard.garden
-```
-
-## Authentication
-
-Before using the CLI, you need to authenticate with your API key:
-
-```bash
-stnd login
-```
-
-You'll be prompted to enter your API key (available from your user profile).
+The `stnd` scaffolding CLI — bootstrap a new Standard garden, or scaffold a
+vertical slice inside an existing one.
 
 ## Commands
 
-### Authentication
-
 ```bash
-stnd login          # Authenticate with API key
-stnd whoami         # Check current user
+stnd new <name>       # Bootstrap a new garden (a full Standard project)
+stnd module <name>    # Scaffold a vertical slice in the current garden
+stnd help             # Show usage
+# aliases: create → new,  slice → module
 ```
 
-### Note Management
+Names are normalized to a safe kebab-case directory/id (`"My Garden"` →
+`my-garden`), while the raw name is kept for the project title.
 
-```bash
-stnd note send "Your note content"    # Create a new note
-stnd note read                        # Read your latest note
-stnd note search "keyword"            # Search notes
-stnd note random                      # Get a random note
-stnd note edit <id> "New content"     # Edit a note
-stnd note delete <id>                 # Delete a note
+## What it produces
+
+`stnd new` copies `templates/garden/` (skipping `node_modules`, `.astro`,
+`.turbo`, `dist`, `.git`), hydrates `{{PROJECT_NAME}}`, and writes a
+`.gitignore`. The result is a working garden:
+
+```
+my-garden/
+  astro.config.mjs        # output: "server" + Cloudflare adapter + standard()
+  package.json            # real published version ranges (no workspace:*)
+  tsconfig.json
+  modules/pages/          # a starter vertical slice
+    index.module.js       #   routes generated from Markdown
+    routes/[...slug].astro
+    content/index.md      #   permalink: "/"
+    content/about.md      #   → /about (slug from path)
 ```
 
-## API Compatibility
+`stnd module` reads `moduleFolder` from the garden's Astro config (default
+`modules`) and scaffolds `templates/plugin/` as `modules/<name>/`, hydrating
+`{{id}}` / `{{name}}`. The manifest ships with every hook and route commented
+out, so a fresh module loads cleanly with zero extra files.
 
-The CLI is compatible with the Standard Garden API worker and uses:
+> **Why `output: "server"` + Cloudflare?** The framework's Astro 7 workarounds
+> (in `@stnd/core`) target the server/prerender/client build paths that the
+> real apps use. A pure-static garden trips the Astro 7 + Rollup `index.html`
+> resolution bug. `pnpm dev` and `pnpm build` work locally with no Cloudflare
+> account; deploy is a separate, opt-in step.
 
-- UUID-based API key authentication
-- RESTful endpoints for note management
-- Full-text search capabilities
-- User isolation and permissions
+## Verified
 
-## Publishing
-
-To publish a new version to npm:
-
-```bash
-# Update version in package.json
-npm version patch  # or minor/major
-
-# Publish to npm
-npm publish
-```
-
-Make sure you have:
-
-- NPM account with publishing rights
-- Proper authentication (`npm login`)
-- Updated version number
-
-## Development
-
-The CLI connects to the API worker at `http://localhost:8090` by default. Make sure the API worker is running:
-
-```bash
-cd apps/api
-npm run dev
-```
-
+`stnd new` → `stnd module` → `astro build` produces a garden that prerenders
+its Markdown pages (`/`, `/about`) with Standard typography, a sitemap, and
+Cloudflare headers. Verified by linking a built app's `node_modules` (the
+`@stnd/*` packages are not published to npm yet).
 
 ## What's next — open
 
-- [ ] Review the bootstrap CLI (self-hosted garden).
+Part of the [Road to Public Release](../README.md#-road-to-public-release).
+Rolls up into [[PROJECTS]].
+
+- [ ] **Desert test in CI** (Phase 3/4) — once the `@stnd/*` packages are
+      published, `npx @stnd/cli new my-garden && pnpm install && pnpm build`
+      must pass on a machine outside this monorepo. Freeze it as
+      `test/desert.test.js`. Until publish, the version ranges in
+      `templates/garden/package.json` can't resolve from npm.
+- [ ] **Keep template versions in sync** — `templates/garden/package.json` pins
+      `@stnd/core ^0.22.1`, `astro 7.0.3`, `@astrojs/cloudflare 14.0.1`,
+      `svelte 5.56.4`, `wrangler ^4.105.0`. The release pipeline (Phase 4) should
+      bump these automatically so the CLI never scaffolds stale versions.
+- [ ] **`prepublishOnly` runs a real scaffold test**, not just `stnd help`.
+
+## Layout
+
+```
+bin/stnd.js               # entrypoint — command dispatch + help
+src/commands/
+  create-garden.js        # stnd new
+  create-module.js        # stnd module
+templates/garden/         # the scaffolded project
+templates/plugin/         # the scaffolded vertical slice
+```
+
+## Publishing
+
+```bash
+npm version patch   # or minor/major
+npm publish         # publishConfig.access is public; `files` includes templates/
+```

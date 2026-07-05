@@ -33,6 +33,7 @@ export function ssrDepsPlugin({ ssrInclude = [], clientInclude = [] } = {}) {
     "zod",
     // Astro actions (discovered at first request otherwise)
     "astro/actions/runtime/entrypoints/server.js",
+    "astro/actions/runtime/entrypoints/route.js",
     // Icon utils
     "@iconify/utils",
     // Compression (@stnd/ingest)
@@ -53,6 +54,12 @@ export function ssrDepsPlugin({ ssrInclude = [], clientInclude = [] } = {}) {
     "yaml",
     "linkedom",
     "dompurify",
+    // Dépendances de @stnd/ingest
+    "html-to-md",
+    "mammoth",
+    "pdfjs-dist/legacy/build/pdf.mjs",
+    // Rendu Svelte SSR
+    "@astrojs/svelte/server.js",
   ];
 
   const FRAMEWORK_CLIENT = [
@@ -71,6 +78,10 @@ export function ssrDepsPlugin({ ssrInclude = [], clientInclude = [] } = {}) {
     "svelte/easing",
     "fflate",
     "yaml",
+    // Dépendances de @stnd/ingest
+    "html-to-md",
+    "mammoth",
+    "pdfjs-dist/legacy/build/pdf.mjs",
   ];
 
   return {

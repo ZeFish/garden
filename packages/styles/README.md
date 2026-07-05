@@ -12,6 +12,17 @@ tags:
 
 The CSS typography and design system framework for the Standard Ecosystem.
 
+## ELI5
+
+This is the CSS. One seed color in, a whole harmonious palette out; one base
+font size in, a whole readable type scale out. You almost never touch this
+package directly — it's on automatically (see `@stnd/modules/styles` in the
+Gold Standard). You touch it when you want to *change* the numbers behind the
+look (the golden-ratio scale, the OKLCH color math) rather than a specific
+theme's colors (that's `@stnd/themes`).
+
+**You're already using it.** Nothing to install or configure for a normal site.
+
 ## Overview
 
 `@stnd/styles` is a comprehensive design system based on classical book design, the Golden Ratio, and OKLCH color spaces. It provides structural layout grids, clean typography scales, and automated color themes for all Standard applications with zero configuration.
@@ -86,8 +97,12 @@ In your main SCSS stylesheet or Astro entry point:
 
 ```scss
 // Load standard variables and layouts
-import "@stnd/styles/standard.scss";
+@use "@stnd/styles/standard.scss";
 ```
+
+> Most apps never need this — the Gold Standard `@stnd/modules/styles` module
+> injects the stylesheet automatically. Import it manually only when composing
+> your own SCSS entry point.
 
 ### Style Files Anatomy
 - `standard.scss`: Framework index.
@@ -100,9 +115,15 @@ import "@stnd/styles/standard.scss";
 
 ---
 
-## What's next — open
+## Notes / Observations
+
+_(jot down anything noticed here — quirks, gotchas, ideas)_
+
+## Todo
 
 - [ ] **CSS framework audit / cleanup** — verify that everything is still up to our standard (the initial draft is old; a cleanup is likely possible).
+- [ ] Feeds into the future theme creation/editing UX (see `@stnd/themes` Todo) —
+      that UX will need to expose these tokens live.
 
 ---
 

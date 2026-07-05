@@ -1,80 +1,106 @@
-import fs from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-import enquirer from 'enquirer';
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import enquirer from "enquirer";
 const { prompt } = enquirer;
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// Template location relative to this file
 // src/commands/create-garden.js -> ../../templates/garden
-const TEMPLATE_DIR = path.resolve(__dirname, '../../templates/garden');
+const TEMPLATE_DIR = path.resolve(__dirname, "../../templates/garden");
 
-function copyRecursive(src, dest) {
-    const stats = fs.statSync(src);
-    if (stats.isDirectory()) {
-        fs.mkdirSync(dest, { recursive: true });
-        fs.readdirSync(src).forEach((child) => {
-            copyRecursive(path.join(src, child), path.join(dest, child));
-        });
-    } else {
-        fs.copyFileSync(src, dest);
+// Never copy build artifacts or local dev state into a fresh garden.
+const IGNORE = new Set([
+  "node_modules",
+  ".astro",
+  ".turbo",
+  ".git",
+  "dist",
+  ".DS_Store",
+]);
+
+/**
+ * Copy a template tree, skipping IGNORE entries and applying an optional
+ * text transform (for `{{PROJECT_NAME}}`-style placeholders).
+ */
+function copyRecursive(src, dest, transform = null) {
+  const stats = fs.statSync(src);
+  if (stats.isDirectory()) {
+    fs.mkdirSync(dest, { recursive: true });
+    for (const child of fs.readdirSync(src)) {
+      if (IGNORE.has(child)) continue;
+      copyRecursive(path.join(src, child), path.join(dest, child), transform);
     }
+    return;
+  }
+
+  const isText = /\.(js|ts|mjs|cjs|astro|svelte|json|md|scss|css|txt)$/.test(src);
+  if (transform && isText) {
+    const text = transform(fs.readFileSync(src, "utf-8"));
+    fs.writeFileSync(dest, text);
+  } else {
+    fs.copyFileSync(src, dest);
+  }
 }
 
 export async function createGarden(args) {
-    let projectName = args[0];
+  let projectName = args[0];
 
-    if (!projectName) {
-        try {
-            const response = await prompt({
-                type: 'input',
-                name: 'name',
-                message: 'Name of your new garden?',
-                initial: 'my-garden'
-            });
-            projectName = response.name;
-        } catch (error) {
-            process.exit(0);
-        }
+  if (!projectName) {
+    try {
+      const response = await prompt({
+        type: "input",
+        name: "name",
+        message: "Name of your new garden?",
+        initial: "my-garden",
+      });
+      projectName = response.name;
+    } catch {
+      process.exit(0);
     }
+  }
 
-    const targetDir = path.resolve(process.cwd(), projectName);
+  // Directory-safe name for scaffolding; keep the raw name for display/title.
+  const cleanName = projectName
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9-]/g, "-")
+    .replace(/-+/g, "-")
+    .replace(/^-|-$/g, "");
 
-    if (fs.existsSync(targetDir)) {
-        console.error(`❌ Error: Directory "${projectName}" already exists.`);
-        process.exit(1);
-    }
+  if (!cleanName) {
+    console.error(`❌ "${projectName}" is not a usable project name.`);
+    process.exit(1);
+  }
 
-    console.log(`🌱 Constructing garden in: ${projectName}...`);
+  const targetDir = path.resolve(process.cwd(), cleanName);
+  if (fs.existsSync(targetDir)) {
+    console.error(`❌ Directory "${cleanName}" already exists.`);
+    process.exit(1);
+  }
 
-    // 1. Copy Template
-    copyRecursive(TEMPLATE_DIR, targetDir);
+  console.log(`🌱 Growing garden in: ${cleanName} ...`);
 
-    // 2. Hydrate package.json
-    const pkgPath = path.join(targetDir, 'package.json');
-    const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf-8'));
-    pkg.name = projectName;
-    fs.writeFileSync(pkgPath, JSON.stringify(pkg, null, 2));
+  // 1. Copy template, hydrating placeholders.
+  const hydrate = (text) => text.replace(/\{\{PROJECT_NAME\}\}/g, cleanName);
+  copyRecursive(TEMPLATE_DIR, targetDir, hydrate);
 
-    // 3. Rename "gitignore" to ".gitignore" (npm often ignores .gitignore in templates)
-    // In our case we didn't create a gitignore file yet, let's create one.
-    const gitignoreContent = `
-node_modules
-dist
-.astro
-.env
-    `.trim();
-    fs.writeFileSync(path.join(targetDir, '.gitignore'), gitignoreContent);
+  // 2. Write .gitignore (npm strips committed .gitignore from packages).
+  fs.writeFileSync(
+    path.join(targetDir, ".gitignore"),
+    ["node_modules", "dist", ".astro", ".turbo", ".env", ".dev.vars", ""].join(
+      "\n",
+    ),
+  );
 
+  console.log(`
+✅  Garden created — ${cleanName}
 
-    console.log(`
-✅  **Garden Created!**
-
-👉  **Start Growing:**
-    cd ${projectName}
+    cd ${cleanName}
     pnpm install
-    npm run dev
-    `);
+    pnpm dev
+
+Add a vertical slice any time with:  stnd module <name>
+`);
 }

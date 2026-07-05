@@ -1,26 +1,49 @@
 ---
 title: "@stnd/launcher"
-status: active
+aliases: []
+created: 2026-07-05 07:42
+modified: 2026-07-05 17:46
 maturity: tree
-type: package
+mode: read
+publish: false
+status: active
 tags:
   - package
   - stnd
+theme: 
+type: package
+visibility: private
 ---
 
 # @stnd/launcher
 
 The Universal Command Palette engine for the Standard Framework.
 
-`@stnd/launcher` provides a centralized interface for command execution, navigation, and view management. It adheres to the "Standard" design philosophy: clean, keyboard-centric, and extensible.
+`@stnd/launcher` provides a centralized interface for command execution, navigation, and view management. It adheres to the *“Standard”* design philosophy: clean, keyboard-centric, and extensible.
+
+## ELI5
+
+Cmd+K on any Standard site — that’s this. A registry holds every command and
+*“view”* (a full Svelte panel, like Settings or the file navigator) any loaded
+module has registered; the palette searches across all of it. A module adds
+its own command by calling `register()` once; it shows up in the palette for
+everyone, no wiring needed on the app’s side.
+
+**It’s already on** — `@stnd/launcher` is a Gold Standard module. To add your
+own command from inside a module:
+
+```javascript
+import { register } from "@stnd/launcher";
+register("::my-command", { title: "Do the thing", icon: "star" }, () => doTheThing());
+```
 
 ## Architecture
 
 The Launcher follows a **Reactive Core** pattern:
 
 - **Engine (`launcher.ts`)**: Manages state (registry, palette, views), search logic, and public API.
-- **UI (`Launcher.svelte`)**: A "dumb" view component that subscribes to the engine state and renders the appropriate interface.
-- **Folios**: Extend the launcher by registering commands and views via `virtual:standard/components`.
+- **UI (`Launcher.svelte`)**: A *“dumb”* view component that subscribes to the engine state and renders the appropriate interface.
+- **Modules**: Extend the launcher by registering commands and views via `virtual:stnd/components`.
 
 ## Usage
 
@@ -83,19 +106,20 @@ The creation of a browser-like experience within the OS.
 - **Trigger**: `::navigator`
 - **Behavior**: Starts compact, expands to a full browser window when a URL is loaded.
 - **Usage**:
+
   ```html
   <button data-launcher-navigator="https://google.com">Open Google</button>
   ```
 
 ### `::settings` (Complex Layout Example)
 
-A reference implementation of a two-column sidebar layout acting as a "Settings" or "Profile" page. It demonstrates:
+A reference implementation of a two-column sidebar layout acting as a *“Settings”* or *“Profile”* page. It demonstrates:
 
 - Sidebar navigation.
 - Dynamic responsive sizing (starts `wide` & `tall`).
 - Mock form controls.
 
-Source: `packages/launcher/views/SettingsView.svelte`
+Source: `packages/views/SettingsView.svelte` (shipped by `@stnd/views`)
 
 ## API (`launcher.ts`)
 
@@ -144,3 +168,11 @@ The UI listens for clicks on elements with specific data attributes:
 - `data-launcher-view="::id"`: Opens a specific view.
 - `data-launcher-navigator="url"`: Opens the navigator with a URL.
 - `data-launcher-prompt="text"`: Opens launcher with pre-filled text.
+
+## Notes / Observations
+
+*(jot down anything noticed here — quirks, gotchas, ideas)*
+
+## Todo
+
+- [ ] Nothing tracked yet.

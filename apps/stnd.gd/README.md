@@ -35,6 +35,7 @@ Working today:
 - Anonymous notes (no account, 7-day expiry) · accounts (email OTP, Google) · API keys.
 - Note ownership + visibility (public / unlisted / private — **default private**).
 - Backlinks (SQL) + related notes (**Mycelium** — Vectorize embeddings).
+- **Ask Garden (RAG / Discussion)** — discussion sémantique intelligente avec vos notes via Cloudflare Workers AI (`llama-3.1-8b-instruct`) et Vectorize.
 - **The profile note** — the root note (`permalink: "/"`) is the garden’s home (frontmatter
   cascades garden-wide design, body renders at `/@user`). Live since 2026-06-15.
 - **Custom-domain home** — dogfood `francisfontaine.com` renders the owner’s garden in place.

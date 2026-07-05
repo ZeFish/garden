@@ -167,8 +167,8 @@ These are documented compiler/runtime quirks in Astro and Vite that we have acti
 
 ### 4. Dev Mode SSR Dependency Optimization Crashes (Vite + Cloudflare workerd)
 - **Problem**: When loading pages in development using `workerd`, Vite optimizes SSR dependencies dynamically one-by-one. Each optimization run replaces compiled chunks, causing concurrent requests in the browser to crash with `504 Gateway Timeout` or `The file does not exist` (Vite issues [#20867](https://github.com/vitejs/vite/issues/20867) and [#22004](https://github.com/vitejs/vite/issues/22004)).
-- **Workaround**: A custom Vite plugin `adeSsrDeps` pre-declares all major dependencies (Svelte, better-auth, Kysely, markdown-it, etc.) in `optimizeDeps.include` so they are fully optimized at server startup rather than on the fly.
-- **Location**: [astro.config.mjs](file:///Users/francisfontaine/Documents/GitHub/utopie/apps/stnd.gd/astro.config.mjs).
+- **Workaround**: A Vite plugin `ssrDepsPlugin` pre-declares all major dependencies (Svelte, markdown-it, prism, etc.) in `optimizeDeps.include` so they are fully optimized at server startup rather than on the fly. The **framework** half ships from `@stnd/cloudflare` (so every Standard-on-Cloudflare app gets it); each app passes its **own** deps (auth, payments, editor) via `ssrInclude` / `clientInclude`.
+- **Location**: [packages/cloudflare/ssr-deps.js](file:///Users/francisfontaine/Documents/GitHub/utopie/packages/cloudflare/ssr-deps.js) (framework deps); the app wires it in its `astro.config.mjs`.
 
 ---
 

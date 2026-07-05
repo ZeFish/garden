@@ -14,6 +14,23 @@ This package contains all the typographies used in the **Utopie** design system 
 
 All fonts follow a strict standard: the **Artisan Standard**. No more blind automation scripts breaking variable or static fonts; everything is structured with care and precision.
 
+## ELI5
+
+Every typeface Francis has bothered to self-host, one folder each — `.woff2`
+for the web, a matching `.md` note (fonts as base64, so the note is
+self-contained) for the Obsidian vault. Using one in a site is a one-liner;
+*adding* a new one properly (the "Artisan Standard" below) is the careful part.
+
+**Use an existing font (in `astro.config.mjs`):**
+
+```javascript
+standard({ moduleLoad: ["@stnd/fonts/fraunces"] });
+```
+
+**Add a new font:** follow the 4-file recipe below — `fonts/*.woff2`,
+`<name>.css`, `<name>.md`, `index.module.js` — then register it so themes can
+find it (see "Registering the Font in the Web Ecosystem").
+
 ---
 
 ## 🛠 The "Artisan" Standard
@@ -188,3 +205,11 @@ When you use a font in an Obsidian theme (in `vault/Atelier/Kernel/Themes/my-the
     --font-variation: "wght" 400;
     --font-header-variation: "wght" 700;
 ```
+
+## Notes / Observations
+
+_(jot down anything noticed here — quirks, gotchas, ideas)_
+
+## Todo
+
+- [ ] Nothing tracked yet.

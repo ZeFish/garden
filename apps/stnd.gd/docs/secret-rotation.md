@@ -49,7 +49,6 @@ wrangler secret put JWT_SECRET
 wrangler secret put BETTER_AUTH_SECRET
 wrangler secret put RESEND_API_KEY
 wrangler secret put GOOGLE_CLIENT_SECRET
-wrangler secret put ANTHROPIC_API_KEY   # verify it's set — /api/ai/theme needs it
 ```
 
 ### 4. Update `.dev.vars` with the new values
@@ -65,7 +64,7 @@ leaves the worker without credentials.
 ### 6. Verify
 - Log in (email OTP) → Resend + BETTER_AUTH ok
 - Google login → GOOGLE_CLIENT_SECRET ok
-- Obsidian plugin: panel → Generate (AI) → ANTHROPIC_API_KEY ok
+- Obsidian plugin: panel → Generate (AI) → Cloudflare Workers AI ok
 
 ## Never again
 - Pre-commit guard idea: `git diff --cached wrangler.toml | grep -E "(SECRET|API_KEY|sk_|re_|GOCSPX)"` in a hook.

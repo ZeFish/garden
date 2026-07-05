@@ -143,10 +143,10 @@ standard({
 });
 ```
 
-Your modules are then available via the `virtual:standard/modules` module:
+Your modules are then available via the `virtual:stnd/modules` module:
 
 ```javascript
-import { modules as modules } from "virtual:standard/modules";
+import { modules as modules } from "virtual:stnd/modules";
 ```
 
 Just create the folder and manifest, and it lives.
@@ -219,7 +219,7 @@ The application-specific hooks (Launcher, Atelier, Press, Graft) are **Standard 
 The framework itself (`@stnd/core`) provides:
 
 - Module discovery via glob patterns (configured in `astro.config.mjs`)
-- Virtual module generation (`virtual:standard/modules`)
+- Virtual module generation (`virtual:stnd/modules`)
 - The `@module` import alias (auto-registered)
 - Middleware chaining from module manifests
 

@@ -12,6 +12,25 @@ tags:
 
 Temperaments and design variations for the Standard Ecosystem.
 
+## ELI5
+
+A theme is a personality you can put on a site: colors, fonts, mood. Each one
+lives in its own folder with one file that holds all its actual values
+(`tokens.yaml`) — edit that file, run one command, and every format that theme
+ships in (web CSS, the Obsidian vault note, Zed/VS Code editor themes, even
+Reveal's Swift code) regenerates from it. You never hand-edit a generated file.
+
+**Use an existing theme on your site:**
+
+```javascript
+// astro.config.mjs
+standard({ moduleLoad: ["@stnd/themes/editorial"] });
+```
+
+**Make a new theme:** copy an existing theme folder, edit `tokens.yaml`, run
+`node packages/themes/tools/build-tokens.mjs <theme-name>`. See "Creating a
+Theme" below for the full 5-file recipe.
+
 ## Overview
 
 `@stnd/themes` provides a collection of complete design systems, each with its own typographic context, color palette, and emotional register. These themes are built as Standard modules and can be swapped instantly to change the entire look and feel of an application.
@@ -259,7 +278,14 @@ pnpm run build
 ```
 
 
-## What's next — open
+## Notes / Observations
+
+_(jot down anything noticed here — quirks, gotchas, ideas)_
+
+## Todo
 
 - [ ] **Themes product decision (to discuss)** — Francis creates a lot of them (10+), and loves doing so. Do we let users create their own (feature)? Do we ship all themes but only document ~6 of them? How do we manage curation vs. infinity?
 - [ ] **Terminology** — Keep "theme" (like the frontmatter `theme:`) rather than "temperament". Align the documentation once confirmed.
+- [ ] **Theme creation/editing UX** (the next fun project) — a visual tool to
+      author/tweak `tokens.yaml` live instead of hand-editing YAML. Ties directly
+      into `@stnd/lab`'s live token inspector — that's probably the starting point.

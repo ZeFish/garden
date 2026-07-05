@@ -19,6 +19,25 @@ visibility: private
 
 Generative identity-aware art components for the Standard Ecosystem.
 
+## ELI5
+
+Same username in, same visual every time — a string like `"alice"` is hashed
+into a number, and that number seeds a deterministic PRNG (`lib/seed.js`) that
+every component in this package reads from. No two usernames look alike, but
+one username never changes look across sessions, devices, or components — an
+avatar and a button using the same seed feel like the same person's stuff.
+
+**Use it:**
+
+```svelte
+<script>
+  import { IdentityProvider, Avatar } from "@stnd/art";
+</script>
+<IdentityProvider username="alice">
+  <Avatar size="4rem" />
+</IdentityProvider>
+```
+
 ## Overview
 
 `@stnd/art` provides a set of UI components that use generative art to create unique visual identities for users or entities. By using a seed (like a username), every component can share a consistent visual language.
@@ -50,3 +69,16 @@ Generative identity-aware art components for the Standard Ecosystem.
 - **Seed-Based**: Consistent visuals derived from unique strings.
 - **Svelte 5 Runes**: Built with the latest Svelte reactive primitives.
 - **Multiple Variants**: Choose from different generative styles like *“blobs”*, *“waves”*, or *“geometric”*.
+
+## Notes / Observations
+
+_(jot down anything noticed here — quirks, gotchas, ideas)_
+
+## Todo
+
+- [ ] **This is the generative-art atelier** — the place to actually spend time
+      exploring (new variants beyond blobs/waves/geo/field, richer seed
+      strategies, maybe pulling in the palette work from tonight's
+      `utopie.studio` session). The avatar use case works but hasn't had much
+      love yet — worth treating as a real creative project, not just a UI
+      utility.

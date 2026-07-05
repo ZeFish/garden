@@ -60,13 +60,6 @@ export default function standard(options = {}) {
 
   const integration = {
     name: "@stnd/core",
-    prefetch: {
-      prefetchAll: true,
-      defaultStrategy: "viewport",
-    },
-    experimental: {
-      clientPrerender: true,
-    },
     hooks: {
       "astro:config:setup": async ({
         command,
@@ -89,7 +82,6 @@ export default function standard(options = {}) {
           "adapter",
           "markdown",
           "build",
-          "_ai",
           "_cloudflare",
         ];
         for (const key in config) {
@@ -272,24 +264,19 @@ export default function standard(options = {}) {
         }
 
         // 4. Vite & Workspace Aliases (Universal Resolution)
+        //
+        // @stnd/core is the sanctioned "meta-package": its own code imports only
+        // @stnd/log + @stnd/utils, but it *declares* the whole framework as
+        // dependencies so a single `install @stnd/core` brings everything. The
+        // alias list is derived from those declared @stnd/* deps, so it can never
+        // drift from what the package actually ships. (See packages/README.)
         const require = createRequire(import.meta.url);
-        const packages = [
-          "styles",
-          "utils",
-          "log",
-          "themes",
-          "fonts",
-          "icon",
-          "ui",
-          "layout",
-          "modules",
-          "client",
-          "cloudflare",
-          "ai",
-          "launcher",
-          "account",
-          "press",
-        ];
+        const corePkg = JSON.parse(
+          fs.readFileSync(path.join(__dirname, "package.json"), "utf-8"),
+        );
+        const packages = Object.keys(corePkg.dependencies || {})
+          .filter((dep) => dep.startsWith("@stnd/"))
+          .map((dep) => dep.slice("@stnd/".length));
 
         const aliases = packages.reduce((acc, pkg) => {
           const pkgName = `@stnd/${pkg}`;
@@ -422,6 +409,20 @@ export default function standard(options = {}) {
         };
 
         updateConfig({
+          // Speed is a respect (Standard value #2): every Standard app prefetches
+          // links in the viewport and speculatively prerenders them. These are
+          // root-level Astro config options — setting them on the integration
+          // object (as before) was a silent no-op; Astro only reads `name` +
+          // `hooks` off an integration. `clientPrerender` is an Astro experimental
+          // flag, valid in the pinned Astro 7.x; it degrades gracefully in
+          // browsers without the Speculation Rules API.
+          prefetch: {
+            prefetchAll: true,
+            defaultStrategy: "viewport",
+          },
+          experimental: {
+            clientPrerender: true,
+          },
           integrations: moduleIntegrations,
           vite: {
             plugins: [virtualModuleStnd, astro7Workarounds],
@@ -449,7 +450,7 @@ export default function standard(options = {}) {
                 )
                 .filter(Boolean),
               include: modules.optimizeDeps || [],
-              exclude: [...packages.map((p) => `@stnd/${p}`)],
+              exclude: [...packages.map((p) => `@stnd/${p}`), "cloudflare:workers"],
             },
             ssr: {
               noExternal: ["@stnd/*"],

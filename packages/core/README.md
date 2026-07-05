@@ -21,6 +21,32 @@ The **Standard** core integration is the technological foundation of the **Utopi
 
 This document serves as a technical reference for developers and AI agents working on the project.
 
+## ELI5
+
+This is the one line you put in every Standard site's `astro.config.mjs`. It
+does the heavy lifting so nothing else has to: finds your feature folders
+(`modules/`), wires up styles/fonts/SEO automatically (the "Gold Standard"),
+and makes every other `@stnd/*` package available without extra setup. Think
+of it as the light socket every appliance plugs into.
+
+**Install:** `pnpm add @stnd/core` (or use `stnd new` — see `packages/bin`).
+
+**Use it:**
+
+```javascript
+// astro.config.mjs
+import { defineConfig } from "astro/config";
+import standard from "@stnd/core";
+
+export default defineConfig({
+  integrations: [standard({ title: "My Site" })],
+});
+```
+
+That's the whole setup. Styling, fonts, SEO basics, and the command palette are
+already on. Add your own feature folders under `modules/` and they're picked up
+automatically.
+
 ---
 
 ## Architecture
@@ -62,8 +88,8 @@ export default {
 
 ### Virtual Modules & Rendering:
 
-- `virtual:standard/hooks`: To execute logic (`runHook`).
-- `virtual:standard/components`: Used by the `<Hook />` component for UI rendering.
+- `virtual:stnd/hooks`: To execute logic (`runHook`).
+- `virtual:stnd/components`: Used by the `<Hook />` component for UI rendering.
 
 **UI Consumption:**
 
@@ -175,11 +201,40 @@ OKLCH-based system generating harmony from `--color-accent`.
 ## 💡 Notes for AI
 
 - **Module Integration**: Standardized on *“Module”* terminology (formerly Folios/Spores).
-- **Actions**: Core actions are now fully decanted into their respective modules and aggregated via `virtual:standard/actions`.
+- **Actions**: Core actions are now fully decanted into their respective modules and aggregated via `virtual:stnd/actions`.
 - **Data Model**: Business logic belongs in models (`model/`) or `core/` helpers. Astro components are reserved for rendering.
 - **Typography**: Respect vertical rhythm by using `var(--space-*)` for margins and `var(--scale-*)` for font sizes.
 
+## Notes / Observations
+
+_(jot down anything noticed here — quirks, gotchas, ideas)_
+
 ---
+
+## Todo <!-- was "What's next — open" -->
+
+
+Part of the [Road to Public Release](../README.md#-road-to-public-release)
+(Phases 1–2). These roll up into [[PROJECTS]].
+
+- [ ] **Purge dead dependencies** — `astro-icon`, `pdfjs-dist`, `html-to-md`,
+      `dotenv`, `unist-util-visit`, `toposort`, `modern-normalize`, `dompurify`,
+      `linkedom`, `markdown-it*` are declared in `package.json` but not referenced
+      by core's own code (press owns its own copies). Run `pnpm audit:depedencies`.
+- [ ] **`wrangler` is declared here, in press, and in bin** — one owner.
+- [ ] **Silent no-op** — `prefetch` and `experimental.clientPrerender` set on the
+      integration object at [standard.js:63](standard.js:63) do nothing (Astro
+      only reads `name` + `hooks` on an integration). Route through `updateConfig`
+      or remove.
+- [x] **Alias list is now dynamic** — derived from core's declared `@stnd/*`
+      deps in `standard.js`, so it can never drift. `@stnd/icon` added to deps.
+- [x] **Delete `src/___collections.___js`** — done (disabled dead file removed).
+- [x] **Layering paradox resolved** — core is documented as the sanctioned
+      meta-package (its code imports only log + utils; it declares the rest). See
+      the Import Hierarchy note in [packages/README](../README.md#-import-hierarchy-strict).
+- [ ] **`adeSsrDeps` → `@stnd/cloudflare`** (not core) — decided during Phase 2:
+      the SSR/workerd optimizeDeps fix belongs with the Cloudflare package, split
+      from the app-specific deps that stay in the app.
 
 ## 🔗 Liens & Normes
 

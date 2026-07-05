@@ -12,6 +12,23 @@ tags:
 
 Content ingestion loaders for the Standard Ecosystem, built as custom Astro Content Collection Loaders.
 
+## ELI5
+
+This is how an Astro site's content collections point at something that
+isn't a local `src/content/` folder — an Obsidian vault (with wikilinks and
+frontmatter) or a Notion database. Define the collection once with the right
+loader, then use `getCollection()` like any normal Astro content collection.
+
+**Use it (vault):**
+
+```typescript
+import { defineCollection } from "astro:content";
+import { vaultLoader } from "@stnd/loader/vault";
+export const collections = {
+  vault: defineCollection({ loader: vaultLoader({ path: "../../vault/Atelier" }) }),
+};
+```
+
 ## Loaders
 
 ### 1. Vault Loader (`@stnd/loader/vault`)
@@ -78,4 +95,12 @@ const notion = defineCollection({
 
 export const collections = { notion };
 ```
+
+## Notes / Observations
+
+_(jot down anything noticed here — quirks, gotchas, ideas)_
+
+## Todo
+
+- [ ] Nothing tracked yet.
 

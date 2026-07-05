@@ -1,7 +1,7 @@
 ---
 title: "@stnd/cloudflare"
-status: paused
-maturity: seed
+status: active
+maturity: sprout
 type: package
 tags:
   - package
@@ -11,6 +11,29 @@ tags:
 # @stnd/cloudflare
 
 Edge-first deployment utilities and integrations for Cloudflare.
+
+## ELI5
+
+Two unrelated jobs live here because they're both "Cloudflare-specific plumbing
+no app should have to rewrite":
+
+1. **Image helpers** — build a resized/optimized image URL without hand-rolling
+   Cloudflare's URL query params.
+2. **`ssrDepsPlugin`** — a dev-only fix so `astro dev` doesn't randomly 504 on
+   Cloudflare's local runtime (Workers dev server gets confused if it discovers
+   dependencies one at a time; this pre-declares them all up front).
+
+**Install:** already included when you use `@stnd/core`.
+
+**Use it (images):**
+
+```javascript
+import { buildCloudflareImageUrl } from "@stnd/cloudflare";
+const url = buildCloudflareImageUrl("/my-image.jpg", { width: 800 });
+```
+
+**Use it (the dev-server fix, in `astro.config.mjs`):** see the `ssrDepsPlugin`
+section below — you only need this if `astro dev` is misbehaving on Cloudflare.
 
 ## Overview
 
@@ -38,27 +61,62 @@ export default defineConfig({
   integrations: [
     standard(),
     stndCloudflare({
-      imageOptimization: true,
-      kvBindings: ["SESSION"]
-    })
-  ]
+      images: { enabled: true, quality: 85, format: "auto" },
+      functions: { enabled: false },
+    }),
+  ],
 });
 ```
 
 ## Manual Usage
 
-You can also use the utilities directly within your Pages Functions:
+The image helpers are named exports:
 
 ```javascript
-import { cfImage } from "@stnd/cloudflare";
+import { buildCloudflareImageUrl, generateImageSrcset } from "@stnd/cloudflare";
 
-export async function onRequest({ request }) {
-  const optimizedUrl = cfImage("/my-image.jpg", { width: 800 });
-  // ...
-}
+const optimizedUrl = buildCloudflareImageUrl("/my-image.jpg", { width: 800 });
+const srcset = generateImageSrcset("/my-image.jpg", { widths: [400, 800, 1200] });
 ```
 
+Also exported: `shouldUseCloudflareImage`, `generateBlurPlaceholder`, and the
+`CloudflareImage` / `CloudflarePicture` / `ResponsiveImage` component helpers.
 
-## What's next — open
+## SSR dependency pre-bundling (`ssrDepsPlugin`)
 
-- [ ] Remove `@stnd/cloudflare` after audit (legacy).
+Dev-only Vite plugin that pre-declares SSR dependencies for the Cloudflare
+Workers module runner, preventing the first-request re-optimization crashes
+(504 / "file does not exist"). It owns the **framework** deps every
+Standard-on-Cloudflare app needs; the app passes its **own** deps in — keeping
+app-specific knowledge in the app (no assumption bleed).
+
+```javascript
+// astro.config.mjs
+import { ssrDepsPlugin } from "@stnd/cloudflare";
+
+export default defineConfig({
+  vite: {
+    plugins: [
+      ssrDepsPlugin({
+        ssrInclude: ["better-auth", "stripe"], // your server-side deps
+        clientInclude: ["codemirror", "p5"], // your client-side deps
+      }),
+    ],
+  },
+});
+```
+
+## Status
+
+Formerly flagged for possible removal — **kept**: it now owns image optimization
+*and* `ssrDepsPlugin`, which are real, used jobs. The image/functions/comments
+config surface is still worth an audit for what's actually wired.
+
+## Notes / Observations
+
+_(jot down anything noticed here — quirks, gotchas, ideas)_
+
+## Todo
+
+- [ ] Audit which of the image/functions/comments config options in
+      `integration.js` are actually wired vs. vestigial.

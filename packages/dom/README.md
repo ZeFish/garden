@@ -12,6 +12,21 @@ tags:
 
 Lightweight DOM manipulation and extraction utilities.
 
+## ELI5
+
+Once content is rendered to an HTML string (by `@stnd/press`, usually), these
+are the scissors: pull out all the images to lazy-load them, grab the headings
+to build a table of contents, split the content in two at the first
+occurrence of a given tag (`partition`). It works the same whether that HTML
+lives in a Cloudflare Worker or a browser tab — no Node-only APIs.
+
+**Use it:**
+
+```javascript
+import { extractHeadings } from "@stnd/dom";
+const headings = extractHeadings(html, [1, 2]); // table of contents data
+```
+
 ## Overview
 
 `@stnd/dom` provides a set of utilities for processing HTML strings and DOM elements. These are designed to be used both on the server (using [linkedom](https://github.com/WebReflection/linkedom)) and in the browser.
@@ -25,7 +40,6 @@ Lightweight DOM manipulation and extraction utilities.
 - `extractElements(html, tag)`: Extract all elements matching a tag name.
 - `removeElements(html, pattern)`: Remove elements based on tag names or selectors.
 - `partition(html, tag)`: Split HTML content at the first occurrence of a tag.
-- `slugify(text)`: Generate URL-friendly slugs from strings.
 
 ## Usage
 
@@ -43,3 +57,11 @@ const headings = extractHeadings(html, [1, 2]);
 - **Edge-Ready**: No dependencies on heavy Node.js built-ins.
 - **Fast**: Minimal overhead for processing large HTML blocks.
 - **Isomorphic**: Works identically in Node.js, Workers, and Browser.
+
+## Notes / Observations
+
+_(jot down anything noticed here — quirks, gotchas, ideas)_
+
+## Todo
+
+- [ ] Nothing tracked yet.

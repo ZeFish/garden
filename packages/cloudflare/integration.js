@@ -18,6 +18,11 @@ import Log from "@stnd/log";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
+// Dev-only Vite plugin that pre-bundles SSR deps for the Cloudflare Workers
+// runner. Re-exported here so apps can `import { ssrDepsPlugin } from
+// "@stnd/cloudflare"`. See ./ssr-deps.js.
+export { ssrDepsPlugin } from "./ssr-deps.js";
+
 // ========================================
 // INTEGRATION HOOKS
 // ========================================

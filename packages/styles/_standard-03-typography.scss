@@ -345,7 +345,7 @@ em {
 
   /* Growth Factor: How aggressive is the resizing?
      We multiply the slope by 1vw to create a viewport-relative unit. */
-  --fluid-growth: calc(var(--physics-slope) * 0.8vw);
+  --fluid-growth: calc(var(--physics-slope) * 0.5vw);
 
   /* Tension Factor: How much do we tighten leading as we grow?
      Higher ratios need more tension to keep large text readable. */
@@ -355,7 +355,7 @@ em {
      Base size starts at 1rem and grows according to the Physics Slope.
   */
   --base-size: var(--font-text-size, 1rem);
-  
+
   --font-size: clamp(
     var(--base-size),
     calc(var(--base-size) + var(--fluid-growth)),
@@ -376,8 +376,6 @@ em {
     1.65
   );
 }
-
-
 
 @mixin grid-line-height($tightness: 1.1) {
   /* The "Target" is simply the font-size * tightness */

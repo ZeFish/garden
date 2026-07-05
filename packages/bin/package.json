@@ -1,29 +1,31 @@
 {
   "name": "@stnd/cli",
   "version": "0.3.0",
-  "description": "Standard Garden CLI - Manage your digital garden from the command line",
+  "description": "Standard Garden CLI — scaffold a new garden or a vertical slice",
   "type": "module",
   "bin": {
     "stnd": "./bin/stnd.js"
   },
   "keywords": [
     "cli",
-    "notes",
+    "scaffold",
+    "generator",
+    "astro",
     "digital-garden",
-    "productivity",
     "standard"
   ],
   "homepage": "https://standard.garden",
   "repository": {
     "type": "git",
-    "url": "https://github.com/yourusername/standard-garden",
+    "url": "git+https://github.com/ZeFish/Standard.git",
     "directory": "packages/bin"
   },
-  "author": "Standard Garden",
+  "author": "Francis Fontaine",
   "license": "MIT",
   "files": [
     "bin/",
     "src/",
+    "templates/",
     "README.md"
   ],
   "engines": {
@@ -31,11 +33,10 @@
   },
   "scripts": {
     "prepublishOnly": "pnpm run test",
-    "test": "node bin/stnd.js --help"
+    "test": "node bin/stnd.js help"
   },
   "dependencies": {
-    "enquirer": "^2.4.1",
-    "wrangler": "^4.105.0"
+    "enquirer": "^2.4.1"
   },
   "publishConfig": {
     "access": "public"

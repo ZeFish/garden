@@ -5,7 +5,7 @@
 #   Local dev    → .dev.vars (gitignored)
 #   Production   → `wrangler secret put <NAME>`  (see docs/secret-rotation.md)
 # Secret names used by the app: RESEND_API_KEY, JWT_SECRET, BETTER_AUTH_SECRET,
-# GOOGLE_CLIENT_SECRET, ANTHROPIC_API_KEY.
+# GOOGLE_CLIENT_SECRET.
 
 name = "garden"
 # account_id = "ed75b6e6d045cf3c5c66f55f784c1769"
@@ -54,7 +54,7 @@ binding = "AI"
 # `wrangler secret put` therefore need no --env flag.
 #
 # Local secrets (RESEND_API_KEY, JWT_SECRET, BETTER_AUTH_SECRET,
-# GOOGLE_CLIENT_SECRET, ANTHROPIC_API_KEY) live in .dev.vars — gitignored.
+# GOOGLE_CLIENT_SECRET) live in .dev.vars — gitignored.
 # Production secrets: `wrangler secret put <NAME>`.
 
 # Kept identical to what the live worker has always run with (the old

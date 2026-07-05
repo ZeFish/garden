@@ -12,6 +12,22 @@ tags:
 
 Client-side utilities and enhancements for Standard applications.
 
+## ELI5
+
+The stuff that only makes sense once you're in a browser: keyboard shortcuts
+(Cmd+K), swipe gestures, "copy to clipboard", detecting a Kindle/e-ink screen.
+Each piece is its own file you import directly by path — there's no single
+`@stnd/client` bundle to pull in, just `@stnd/client/keyboard`,
+`@stnd/client/gestures`, etc.
+
+**Use it:**
+
+```javascript
+import { initKeyboard, registerShortcut } from "@stnd/client/keyboard";
+initKeyboard({});
+registerShortcut({ key: "k", meta: true, action: () => openLauncher(), id: "toggle-launcher" });
+```
+
 ## Overview
 
 `@stnd/client` is a collection of browser-specific modules designed to improve interactivity, gestures, keyboard shortcuts, e-ink rendering, and application state. These modules are lightweight and framework-agnostic, though they integrate perfectly with Astro and Svelte views.
@@ -96,18 +112,28 @@ import { initEInk } from "@stnd/client/eink";
 initEInk();
 ```
 
-### State Stores (`/stores`)
-Lightweight state management using [nanostores](https://github.com/nanostores/nanostores). Perfect for synchronizing theme toggles and system notifications.
+### State — moved out of this package
 
-*   `toastStore`: Reactive queue for toast notifications.
-*   `themeStore`: System-wide visual theme preferences syncing localstorage.
+State management no longer lives in `@stnd/client`. Toasts are a Gold Standard
+module, and shared reactive state goes through the runtime store:
 
 ```javascript
-import { toastStore, themeStore } from "@stnd/client/stores";
+// Toast notifications (Gold Standard module, loaded automatically)
+import { toast } from "@stnd/modules/toast/toast.js";
+toast("Note published successfully!", "success");
 
-// Trigger a toast notification
-toastStore.set({ message: "Note published successfully!", type: "success" });
-
-// Read theme state
-console.log("Active theme:", themeStore.get());
+// Shared state — provide/inject via @stnd/store
+import { provide, inject } from "@stnd/store";
 ```
+
+## Notes / Observations
+
+_(jot down anything noticed here — quirks, gotchas, ideas)_
+
+## Todo
+
+Part of the [Road to Public Release](../README.md#-road-to-public-release)
+(Phase 1). Rolls up into [[PROJECTS]].
+
+- [ ] **Clean the export map** — `package.json` declares subpaths like
+      `./modules/*/client` that don't exist on disk. Prune the map to what ships.

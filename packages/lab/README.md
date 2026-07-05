@@ -12,6 +12,16 @@ tags:
 
 Development tools and inspectors for the Standard Ecosystem.
 
+## ELI5
+
+Press Cmd+S (or Ctrl+S) on any Standard site in dev mode and a panel slides
+open showing every CSS token in play — colors, spacing, type scale — editable
+live. It's how you tune a theme by feel instead of guessing values and
+rebuilding.
+
+**It's already on** — `@stnd/lab` is a Gold Standard module, so any
+`@stnd/core` app gets it automatically in dev mode. Nothing to install.
+
 ## Overview
 
 `@stnd/lab` provides a set of tools designed to help developers inspect, debug, and refine their applications during development. Its primary component is the `Lab` inspector, which allows for real-time adjustments of design tokens and themes.
@@ -43,4 +53,16 @@ The `Lab` component is typically injected automatically by the `@stnd/core` inte
 ```
 
 ## Shortcuts
-- `Ctrl + Shift + L`: Toggle the Lab inspector (default).
+- `Cmd/Ctrl + S`: Toggle the Lab panel open/dormant (overrides the browser's save dialog).
+- `Cmd/Ctrl + D`: Same toggle, alternate binding.
+- `Shift + Cmd/Ctrl + D`: Toggle debug overlays (`stnd-debug` class + on-page debug info), independent of the panel itself.
+
+## Notes / Observations
+
+- `old.standard.lab.js` (1,545 lines) sits in this package unreferenced by
+  anything — looks like the pre-Svelte-5 predecessor to `Lab.svelte`.
+
+## Todo
+
+- [ ] **Confirm `old.standard.lab.js` is dead and delete it** — nothing imports
+      it; grep found zero references anywhere in the repo.

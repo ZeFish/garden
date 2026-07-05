@@ -16,10 +16,6 @@ import { modules } from "virtual:stnd/modules-metadata";
 import { extensions as componentExtensions } from "virtual:stnd/components";
 // @ts-ignore
 import { runHook } from "virtual:stnd/hooks";
-// @ts-ignore
-import NavigatorView from "./views/NavigatorView.svelte";
-// @ts-ignore
-import SettingsView from "./views/SettingsView.svelte";
 
 const log = Log({ scope: "Launcher" }) as any;
 

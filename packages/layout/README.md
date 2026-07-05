@@ -12,6 +12,29 @@ tags:
 
 Definitive root layouts and base components for Standard websites.
 
+## ELI5
+
+The `<html>` wrapper every Standard page shares: the `<head>` metadata, the
+header/footer, the "restore theme before paint" script. Most pages just want
+`Base.astro`; `Encrypted.astro` is the special case for a password-gated page.
+
+**Use it:**
+
+```astro
+---
+import Base from "@stnd/layout/Base";
+---
+<Base title="My Page"><h1>Hello</h1></Base>
+```
+
+**A caveat on `Encrypted.astro`** — it's a *casual visitor gate*, not real
+cryptographic access control: the password check is a SHA-256-derived XOR
+keystream, and both the ciphertext and the decryption code ship to every
+visitor's browser. Predictable HTML structure (`<!DOCTYPE html>` at a known
+offset) makes a known-plaintext attack on the keystream straightforward. Fine
+for "keep casual visitors out"; not a substitute for real server-side auth if
+the content actually matters.
+
 ## Overview
 
 `@stnd/layout` provides the foundational structure for all websites in the Standard ecosystem. It handles essential infrastructure such as meta tags, SEO, favicons, headers, footers, and system-wide initializations.
@@ -506,3 +529,19 @@ The Eleventy-era password-protected layout utilizing client-side XOR decryption 
 ```
 
 </details>
+
+## Notes / Observations
+
+- `Encrypted.astro`'s SHA-256+XOR scheme is identical to the archived
+  `encrypted.njk` above — it wasn't rewritten during the Astro port, weakness
+  and all.
+
+## Todo
+
+- [ ] **Decide `Encrypted.astro`'s real threat model** — if it's ever meant to
+      gate something that actually matters (not just "keep casual visitors
+      out"), the XOR keystream needs replacing with real crypto (e.g. a
+      server-verified password, or AES-GCM with a per-page random IV) —
+      known-plaintext against predictable HTML headers breaks the current
+      scheme. If "casual gate" is genuinely the whole intent, just say so in
+      the docs instead of "ensure privacy".

@@ -14,6 +14,22 @@ The Standard runtime store. A lightweight provide/inject service registry that a
 
 Any module can **provide** a value (a Svelte store, a function, a primitive). Any component or module can **inject** it back by key. The store lives for the lifetime of the page.
 
+## ELI5
+
+Two modules that don't know about each other both need "the current user" or
+"the dialog controller" — instead of threading props through everything,
+whoever sets it up once calls `provide("user", userStore)`, and anyone else
+calls `inject("user")` to get it back. Like a tiny, page-scoped global
+registry, without the coupling of a real global.
+
+**Use it:**
+
+```javascript
+import { provide, inject } from "@stnd/store";
+provide("myThing", someValue); // once, at boot
+const thing = inject("myThing"); // anywhere, anytime
+```
+
 ---
 
 ## Why this exists
@@ -378,6 +394,14 @@ These keys are registered by `@stnd` packages and should not be reused:
 | `"dialog"` | `{ confirm, state }`                | `@stnd/ui/dialog.js` on import      |
 
 ---
+
+## Notes / Observations
+
+_(jot down anything noticed here — quirks, gotchas, ideas)_
+
+## Todo
+
+- [ ] Nothing tracked yet.
 
 ## License
 

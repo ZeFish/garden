@@ -9,7 +9,11 @@
 import { defineCollection, z } from "astro:content";
 import { glob } from "astro/loaders";
 import type { Loader } from "astro/loaders";
-import { S3Client, ListObjectsV2Command, GetObjectCommand } from "@aws-sdk/client-s3";
+import {
+  S3Client,
+  ListObjectsV2Command,
+  GetObjectCommand,
+} from "@aws-sdk/client-s3";
 import { parseFrontmatter } from "@stnd/press/helpers";
 
 /**
@@ -32,7 +36,7 @@ export function r2Loader(options: { bucket: string }): Loader {
       if (!accountId || !accessKeyId || !secretAccessKey) {
         logger.warn(
           "R2 credentials missing (R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY). " +
-            "Basculement sur les fichiers markdown locaux du dossier ./content."
+            "Basculement sur les fichiers markdown locaux du dossier ./content.",
         );
         return globLoader.load(context);
       }
@@ -47,7 +51,9 @@ export function r2Loader(options: { bucket: string }): Loader {
       });
 
       try {
-        logger.info(`Récupération des notes depuis le bucket R2 "${bucketName}"...`);
+        logger.info(
+          `Récupération des notes depuis le bucket R2 "${bucketName}"...`,
+        );
         store.clear();
 
         const listCommand = new ListObjectsV2Command({
@@ -91,9 +97,13 @@ export function r2Loader(options: { bucket: string }): Loader {
           });
         }
 
-        logger.info(`Chargement réussi de ${store.keys().length} notes depuis R2.`);
+        logger.info(
+          `Chargement réussi de ${store.keys().length} notes depuis R2.`,
+        );
       } catch (err) {
-        logger.error(`Échec du chargement depuis R2: ${err}. Basculement sur les fichiers locaux.`);
+        logger.error(
+          `Échec du chargement depuis R2: ${err}. Basculement sur les fichiers locaux.`,
+        );
         return globLoader.load(context);
       }
     },
@@ -103,24 +113,25 @@ export function r2Loader(options: { bucket: string }): Loader {
 /**
  * Local Documentation Collection
  * Static markdown files in /content directory
+ * We should not handle that here, but in the module instead there is the module guide for that
  */
-const docs = defineCollection({
-  loader: glob({ pattern: "**/*.md", base: "./content" }),
-  schema: z.object({
-    title: z.string().optional(),
-    theme: z.preprocess((value) => {
-      // Normalize empty/whitespace strings to undefined (consistent with garden schema)
-      if (typeof value === "string" && value.trim().length === 0) {
-        return undefined;
-      }
-      return value;
-    }, z.string().min(1).optional()),
-    visibility: z.enum(["public", "private", "unlisted"]).optional(),
-    // CSS custom properties (stdn-* variables)
-    "stdn-note-class": z.string().optional(),
-    "data-theme": z.string().optional(),
-  }),
-});
+// const docs = defineCollection({
+//   loader: glob({ pattern: "**/*.md", base: "./content" }),
+//   schema: z.object({
+//     title: z.string().optional(),
+//     theme: z.preprocess((value) => {
+//       // Normalize empty/whitespace strings to undefined (consistent with garden schema)
+//       if (typeof value === "string" && value.trim().length === 0) {
+//         return undefined;
+//       }
+//       return value;
+//     }, z.string().min(1).optional()),
+//     visibility: z.enum(["public", "private", "unlisted"]).optional(),
+//     // CSS custom properties (stdn-* variables)
+//     "stdn-note-class": z.string().optional(),
+//     "data-theme": z.string().optional(),
+//   }),
+// });
 
 /**
  * Notes Collection (Database + R2)

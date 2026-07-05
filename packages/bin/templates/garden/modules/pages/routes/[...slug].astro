@@ -1,0 +1,44 @@
+---
+// Prerender these Markdown pages to static HTML (the site runs on `output: "server"`).
+export const prerender = true;
+
+export async function getStaticPaths() {
+  // Markdown lives next to this route, in ../content.
+  const pages = import.meta.glob("../content/**/*.md", { eager: true });
+
+  return Object.entries(pages).map(([filepath, page]) => {
+    const frontmatter = page.frontmatter || {};
+
+    // Prefer an explicit permalink; otherwise derive the slug from the path.
+    let slug = frontmatter.permalink;
+    if (!slug) {
+      const relativePath = filepath
+        .replace(/^.*content\//, "")
+        .replace(/\/index\.md$/, "")
+        .replace(/\.md$/, "");
+      slug = relativePath === "" || relativePath === "index" ? undefined : relativePath;
+    }
+    if (slug) slug = slug.replace(/^\/+|\/+$/g, "");
+
+    return { params: { slug }, props: { page } };
+  });
+}
+
+const { page } = Astro.props;
+const { Content } = page;
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{page.frontmatter?.title || "Standard Page"}</title>
+  </head>
+  <body class="rhythm">
+    <main class="box">
+      <Content />
+    </main>
+  </body>
+</html>

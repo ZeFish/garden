@@ -16,6 +16,25 @@ tags:
 
 The name reflects the modular, self-contained units of the application. Remove one, and that feature disappears cleanly.
 
+## ELI5
+
+A "module" is one feature, in one folder: its routes, its styles, its
+components, all together. Want to add an RSS feed? `moduleLoad: ["@stnd/modules/rss"]`
+and it's there — routes and all. Want to remove a feature entirely? Delete its
+folder. Nothing else in the app needs to know or change. This is the pattern
+behind everything: Standard itself ships as a pile of small modules
+(`@stnd/modules/robots`, `/sitemap`, `/rss`, `/toast`...) rather than one big
+framework blob.
+
+**Use a built-in module (in `astro.config.mjs`):**
+
+```javascript
+standard({ moduleLoad: ["@stnd/modules/rss", "@stnd/modules/humans"] });
+```
+
+**Make your own:** `stnd module <name>` (see `packages/bin`) scaffolds
+`modules/<name>/index.module.js` for you.
+
 ## Manifest Schema
 
 A module manifest must be named `*.module.{js,ts}` (convention: `index.module.js`) and `export default { ... }` with this shape:
@@ -127,7 +146,7 @@ In your Layout or components, use the `<Hook />` component to render all registe
 
 ```astro
 ---
-import Hook from "@stnd/core/Hook.astro";
+import Hook from "@stnd/core/Hook";
 ---
 
 <header>
@@ -140,7 +159,7 @@ import Hook from "@stnd/core/Hook.astro";
 Trigger logic hooks via the virtual module.
 
 ```javascript
-import { runHook } from "virtual:standard/hooks";
+import { runHook } from "virtual:stnd/hooks";
 
 await runHook("app:init", { some: "data" });
 ```
@@ -195,7 +214,7 @@ export const myCollection = defineCollection({
 The application's `src/content.config.ts` imports and merges these collections:
 
 ```typescript
-import { collections as moduleCollections } from "virtual:standard/content";
+import { collections as moduleCollections } from "virtual:stnd/content";
 
 export const collections = {
   ...moduleCollections,
@@ -258,7 +277,7 @@ pnpm boundaries:ade   # Check L'art d'enseigner
   - Explicit specifiers: `"@stnd/modules/design"` or `"./local/feature"`.
 - Routes, styles, scripts, head, middleware are injected per manifest.
 - Integrations are forwarded to Astro via `updateConfig`.
-- UI/Component extensions are exposed via `virtual:standard/components`.
+- UI/Component extensions are exposed via `virtual:stnd/components`.
 - Client payload strips infrastructure keys; keeps `__importPath` for server use.
 
 ## Disabling a Module
@@ -367,6 +386,14 @@ standard({
 - **Strict boundaries**: features don't cross-import. Dependencies flow one way.
 - **Zero shims**: no legacy flags, no backward compatibility layers.
 - **Performance and clarity**: small, explicit manifests; no hidden magic.
+
+## Notes / Observations
+
+_(jot down anything noticed here — quirks, gotchas, ideas)_
+
+## Todo
+
+- [ ] Nothing tracked yet.
 
 ---
 

@@ -5,14 +5,6 @@
   "author": "Francis Fontaine",
   "license": "MIT",
   "exports": {
-    "./modules/copy-buttons/client": "./modules/copy-buttons/client.js",
-    "./modules/image-zoom/client": "./modules/image-zoom/client.js",
-    "./modules/scroll-wrappers/client": "./modules/scroll-wrappers/client.js",
-    "./modules/deep-link/client": "./modules/deep-link/client.js",
-    "./modules/eink/client": "./modules/eink/client.js",
-    "./modules/gestures/client": "./modules/gestures/client.js",
-    "./modules/keyboard/client": "./modules/keyboard/client.js",
-    "./modules/toast/client": "./modules/toast/client.js",
     "./*.svelte": "./*.svelte",
     "./*.js": "./*.js",
     "./*.ts": "./*.ts",
@@ -20,8 +12,7 @@
   },
   "dependencies": {
     "@stnd/log": "workspace:*",
-    "@stnd/utils": "workspace:*",
-    "wrangler": "^4.105.0"
+    "@stnd/utils": "workspace:*"
   },
   "publishConfig": {
     "access": "public"

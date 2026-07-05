@@ -14,6 +14,20 @@ tags:
 
 Converts DOCX, PDF, HTML, and RTF files into clean Markdown — ready for `@stnd/press` to render beautifully.
 
+## ELI5
+
+Someone drops a Word doc, a PDF, or a random HTML export into your app — this
+turns it into plain Markdown so `@stnd/press` can typeset it properly. The
+heavy converters (mammoth for Word, pdfjs-dist for PDF) only load when that
+specific format is actually used.
+
+**Use it:**
+
+```javascript
+import { convertDocumentToMarkdown } from "@stnd/ingest";
+const markdown = await convertDocumentToMarkdown(file);
+```
+
 ## Philosophy
 
 Strip everything that isn't content. No formatting noise. The Press will apply beautiful typography automatically.
@@ -24,8 +38,8 @@ Strip everything that isn't content. No formatting noise. The Press will apply b
 | :-------------------- | :-------------- | :----------------------------------------------------------------------- |
 | Plain text / Markdown | `.txt`, `.md`   | Pass-through                                                             |
 | Microsoft Word        | `.docx`, `.doc` | [mammoth](https://github.com/mwilliamson/mammoth.js) (lazy-loaded)       |
-| HTML                  | `.html`, `.htm` | [html-to-md](https://github.com/nicholasgasior/html-to-md)               |
-| PDF                   | `.pdf`          | [pdfjs-dist](https://github.com/nicholasgasior/html-to-md) (lazy-loaded) |
+| HTML                  | `.html`, `.htm` | [html-to-md](https://www.npmjs.com/package/html-to-md)                   |
+| PDF                   | `.pdf`          | [pdfjs-dist](https://www.npmjs.com/package/pdfjs-dist) (lazy-loaded)     |
 | Rich Text Format      | `.rtf`          | Basic text extraction                                                    |
 
 Heavy dependencies (`mammoth`, `pdfjs-dist`) are **lazy-loaded** — they only get imported when you actually convert that format.
@@ -84,6 +98,10 @@ User drops a file
 `@stnd/ingest` handles the messy input. `@stnd/press` handles the beautiful output. Clean separation of concerns.
 
 
-## What's next — open
+## Notes / Observations
+
+_(jot down anything noticed here — quirks, gotchas, ideas)_
+
+## Todo
 
 - [ ] Maybe relocate to stnd.gd (app need > framework need).

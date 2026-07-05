@@ -12,6 +12,20 @@ tags:
 
 Centralized logging for the Standard framework. Colored, leveled, scoped terminal output.
 
+## ELI5
+
+`console.log` with a name tag and a volume knob. Every `@stnd/*` package's
+terminal output goes through this, so it's consistently colored and can be
+turned down (`STND_LOG_LEVEL=ERROR`) without touching code.
+
+**Use it:**
+
+```javascript
+import Log from "@stnd/log";
+const log = Log({ scope: "MyModule" });
+log.info("Doing the thing");
+```
+
 ## Install
 
 ```bash
@@ -106,6 +120,14 @@ Log.LEVELS.WARN; // 2
 Log.LEVELS.ERROR; // 3
 Log.LEVELS.NONE; // 4
 ```
+
+## Notes / Observations
+
+_(jot down anything noticed here — quirks, gotchas, ideas)_
+
+## Todo
+
+- [ ] Nothing tracked yet.
 
 ## License
 

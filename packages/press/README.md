@@ -16,6 +16,23 @@ The rendering engine for Standard Garden. Built on `markdown-it`, enhanced with 
 
 Designed for Cloudflare Workers and edge environments.
 
+## ELI5
+
+Markdown in, typeset HTML out — but "typeset" is doing real work here: smart
+quotes, real em dashes, orphan prevention, locale-aware spacing rules (French
+gets a thin space before `:`/`;`/`!`/`?`, because that's the actual rule). This
+is what makes a Standard Garden note look like a printed book instead of a
+GitHub README.
+
+**Use it:**
+
+```javascript
+import { Press } from "@stnd/press";
+const press = new Press("# Hello\n\nThis is **beautiful** text.");
+await press.parse();
+console.log(press.html);
+```
+
 ## Install
 
 ```bash
@@ -258,6 +275,14 @@ Raw file (DOCX, PDF, etc.)
 ```
 
 `@stnd/ingest` handles messy input. `@stnd/press` handles beautiful output.
+
+## Notes / Observations
+
+_(jot down anything noticed here — quirks, gotchas, ideas)_
+
+## Todo
+
+- [ ] Nothing tracked yet.
 
 ## Changelog
 
