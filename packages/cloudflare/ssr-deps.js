@@ -1,0 +1,92 @@
+/**
+ * SSR dependency pre-bundling for the Cloudflare Workers module runner.
+ *
+ * Without this, Vite discovers SSR deps one-by-one during the first dev request;
+ * each discovery triggers a re-optimization that replaces chunk files, and any
+ * in-flight request crashes with "The file does not exist" or a 504. We
+ * pre-declare deps in `optimizeDeps.include` so everything is bundled before the
+ * first request hits the worker. (Vite issues #20867, #22004.)
+ *
+ * Dev-only (`apply: "serve"`). This plugin owns the **framework** deps that any
+ * Standard app on Cloudflare needs (Astro internals, svelte, @stnd/press's
+ * markdown/prism chain, etc.). An app passes its **own** deps via `ssrInclude` /
+ * `clientInclude` — that keeps app-specific knowledge (auth, payments, editor)
+ * in the app, per the framework's "no assumption bleed" rule.
+ *
+ * @param {{ ssrInclude?: string[], clientInclude?: string[] }} [options]
+ */
+export function ssrDepsPlugin({ ssrInclude = [], clientInclude = [] } = {}) {
+  // Deps shared by every Standard-on-Cloudflare app.
+  const FRAMEWORK_SSR = [
+    "astro/compiler-runtime",
+    "nanostores",
+    // Astro virtual modules (discovered at runtime otherwise)
+    "astro/virtual-modules/transitions.js",
+    "astro/virtual-modules/transitions-router.js",
+    "astro/virtual-modules/transitions-types.js",
+    "astro/virtual-modules/transitions-events.js",
+    "astro/virtual-modules/transitions-swap-functions.js",
+    "astro/virtual-modules/middleware.js",
+    "astro/content/runtime",
+    "astro/zod",
+    "astro/toolbar",
+    "zod",
+    // Astro actions (discovered at first request otherwise)
+    "astro/actions/runtime/entrypoints/server.js",
+    // Icon utils
+    "@iconify/utils",
+    // Compression (@stnd/ingest)
+    "fflate",
+    // @stnd/press transitive deps
+    "markdown-it",
+    "markdown-it-anchor",
+    "markdown-it-obsidian-callouts",
+    "markdown-it-footnote",
+    "prismjs",
+    "prismjs/components/prism-bash.js",
+    "prismjs/components/prism-yaml.js",
+    "prismjs/components/prism-json.js",
+    "prismjs/components/prism-markdown.js",
+    "prismjs/components/prism-javascript.js",
+    "prismjs/components/prism-typescript.js",
+    "prismjs/components/prism-css.js",
+    "yaml",
+    "linkedom",
+    "dompurify",
+  ];
+
+  const FRAMEWORK_CLIENT = [
+    "svelte",
+    "svelte/internal/client",
+    "svelte/internal",
+    "svelte/store",
+    "nanostores",
+    "astro/toolbar",
+    "astro/actions/runtime/entrypoints/client.js",
+    "astro/virtual-modules/transitions-router.js",
+    "astro/virtual-modules/transitions-types.js",
+    "astro/virtual-modules/transitions-events.js",
+    "astro/virtual-modules/transitions-swap-functions.js",
+    "svelte/transition",
+    "svelte/easing",
+    "fflate",
+    "yaml",
+  ];
+
+  return {
+    name: "stnd-cloudflare-ssr-deps",
+    apply: "serve",
+    configEnvironment(name) {
+      if (["ssr", "astro", "prerender", "server"].includes(name)) {
+        return {
+          optimizeDeps: { include: [...FRAMEWORK_SSR, ...ssrInclude] },
+        };
+      }
+      if (name === "client") {
+        return {
+          optimizeDeps: { include: [...FRAMEWORK_CLIENT, ...clientInclude] },
+        };
+      }
+    },
+  };
+}
