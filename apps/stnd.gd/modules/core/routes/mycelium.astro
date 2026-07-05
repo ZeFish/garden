@@ -12,6 +12,7 @@ import Footer from "@modules/core/layouts/Footer.astro";
 import Log from "@stnd/log";
 import NoteCard from "@modules/note/layouts/Note.card.astro";
 import Loader from "@modules/core/ui/Loader.astro";
+import MyceliumHyphe from "@modules/core/ui/MyceliumHyphe.svelte";
 
 const log = Log({ scope: "Mycelium Page" });
 
@@ -49,13 +50,8 @@ try {
       </p>
     </header>
 
-    <!-- Filter Bar -->
-    <input
-      type="text"
-      id="filter-input"
-      class="mt-4"
-      placeholder="Filter by tag or search... (e.g., #recipe, #mechanic)"
-    />
+    <!-- Filter Bar avec Hyphe -->
+    <MyceliumHyphe client:load />
 
     <!-- Sorting Controls -->
     <div class="flex justify-center gap-half mt mb-4" id="sort-controls">
@@ -153,7 +149,7 @@ try {
     const loadingState = document.getElementById("loading-state");
     const sortButtons = document.querySelectorAll("#sort-controls button");
 
-    if (!filterInput || !notesFeed) return;
+    if (!notesFeed) return;
 
     // Scroll-aware visibility for search input
     let lastScrollY = window.scrollY;
@@ -161,7 +157,7 @@ try {
     const scrollThreshold = 0;
 
     function onScroll() {
-      if (!filterInput.isConnected) {
+      if (!filterInput || !filterInput.isConnected) {
         window.removeEventListener("scroll", onScroll);
         return;
       }
@@ -189,27 +185,9 @@ try {
       }
     }
 
-    window.addEventListener("scroll", onScroll, { passive: true });
-
-    // Client-side filter
-    filterInput.addEventListener("input", (e: Event) => {
-      const query = (e.target as HTMLInputElement).value.toLowerCase().trim();
-      const cards = notesFeed.querySelectorAll(
-        ".note-card:not(.empty):not(.error)",
-      );
-      let visibleCount = 0;
-
-      cards.forEach((card: Element) => {
-        const text = card.textContent?.toLowerCase() || "";
-        const matches = text.includes(query);
-        (card as HTMLElement).style.display = matches ? "" : "none";
-        if (matches) visibleCount++;
-      });
-
-      if (emptySearch) {
-        emptySearch.style.display = visibleCount === 0 ? "block" : "none";
-      }
-    });
+    if (filterInput) {
+      window.addEventListener("scroll", onScroll, { passive: true });
+    }
 
     // Sorting Controls Action
     sortButtons.forEach((btn: HTMLButtonElement) => {
@@ -228,7 +206,10 @@ try {
         currentOffset = 0;
         allNotes = [];
         notesFeed.innerHTML = "";
-        filterInput.value = "";
+        if (filterInput) {
+          filterInput.value = "";
+          filterInput.dispatchEvent(new Event("input"));
+        }
         if (emptySearch) emptySearch.style.display = "none";
         if (loadMoreTrigger) loadMoreTrigger.style.display = "none";
         if (loadingState) loadingState.style.display = "block";

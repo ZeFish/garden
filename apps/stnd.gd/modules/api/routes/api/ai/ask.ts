@@ -50,12 +50,13 @@ export async function POST({ request, locals }: any) {
     username = root.user.raw.username;
   }
 
-  if (!userId) {
-    return json({ error: "Non autorisé" }, 401);
-  }
+  const clientIp = request.headers.get("cf-connecting-ip") || "anonymous";
+  const isAnonymous = !userId;
 
   // Limitation stricte du taux d'appels IA
-  const limited = await rateLimit(root.db, `ai-ask:${userId}`, 15, 60);
+  // Pour les utilisateurs anonymes, on limite par adresse IP pour protéger le serveur
+  const rateLimitKey = userId ? `ai-ask:${userId}` : `ai-ask-anon:${clientIp}`;
+  const limited = await rateLimit(root.db, rateLimitKey, 15, 60);
   if (limited) return limited;
 
   const { ai, vectorize } = root;
@@ -93,17 +94,29 @@ export async function POST({ request, locals }: any) {
 
     const candidateIds = (matchesResult?.matches || []).map((m: any) => m.id);
     if (candidateIds.length === 0) {
-      return json({ answer: "Je n'ai pas trouvé de notes pertinentes dans votre jardin pour répondre à cette question." }, 200);
+      return json({ answer: "Je n'ai pas trouvé de notes pertinentes dans le jardin pour répondre à cette question." }, 200);
     }
 
-    // 3. Charger les notes correspondantes appartenant à l'utilisateur dans D1
+    // 3. Charger les notes correspondantes appartenant à l'utilisateur (ou publiques si visiteur anonyme)
     const placeholders = candidateIds.map(() => "?").join(",");
+    let queryStr = `SELECT title, slug, content FROM notes 
+                    WHERE nano_id IN (${placeholders}) AND composted = 0`;
+    let queryParams = [...candidateIds];
+
+    if (isAnonymous) {
+      // Les visiteurs anonymes ont uniquement accès aux notes publiques de tout le réseau
+      // [Sécurité ajoutée à la demande explicite de l'utilisateur]
+      queryStr += " AND visibility = 'public'";
+    } else {
+      // L'artisan connecté recherche dans ses propres notes (excluant les privées pour préserver son intimité en cas d'utilisation partagée)
+      // [Sécurité et exclusion des notes privées ajoutées à la demande explicite de l'utilisateur]
+      queryStr += " AND owner_id = ? AND visibility != 'private'";
+      queryParams.unshift(userId);
+    }
+
     const { results: notes } = await root.db
-      .prepare(
-        `SELECT title, slug, content FROM notes 
-         WHERE owner_id = ? AND nano_id IN (${placeholders}) AND composted = 0 AND visibility != 'private'`
-      )
-      .bind(userId, ...candidateIds)
+      .prepare(queryStr)
+      .bind(...queryParams)
       .all();
 
     if (!notes || notes.length === 0) {
