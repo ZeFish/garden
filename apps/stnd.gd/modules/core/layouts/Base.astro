@@ -70,6 +70,41 @@ const theme = propTheme || root?.user?.raw?.preferences?.theme || "garden";
   style={inlineStyle}
 >
 <head>
+    <!-- Script de compatibilité Svelte 5 pour restaurer les descripteurs DOM natifs (ex: firstChild)
+         qui sont parfois pollués ou écrasés par l'environnement Obsidian/Electron -->
+    <script is:inline>
+      (function() {
+        try {
+          const testDesc = Object.getOwnPropertyDescriptor(Node.prototype, 'firstChild');
+          if (!testDesc || !testDesc.get) {
+            console.warn("::stnd:: [Compat] Descripteurs Node.prototype pollués ou manquants. Restauration depuis un iframe propre...");
+            const iframe = document.createElement('iframe');
+            iframe.style.display = 'none';
+            document.documentElement.appendChild(iframe);
+            const win = iframe.contentWindow;
+            if (win) {
+              const targets = [
+                { proto: Node.prototype, cleanProto: win.Node.prototype, props: ['firstChild', 'nextSibling', 'childNodes', 'parentNode', 'textContent'] },
+                { proto: Element.prototype, cleanProto: win.Element.prototype, props: ['className', 'innerHTML', 'attributes'] },
+                { proto: CharacterData.prototype, cleanProto: win.CharacterData.prototype, props: ['data'] }
+              ];
+              targets.forEach(({ proto, cleanProto, props }) => {
+                props.forEach(prop => {
+                  const cleanDesc = Object.getOwnPropertyDescriptor(cleanProto, prop);
+                  if (cleanDesc) {
+                    Object.defineProperty(proto, prop, cleanDesc);
+                  }
+                });
+              });
+              console.log("::stnd:: [Compat] Descripteurs DOM restaurés avec succès !");
+            }
+            document.documentElement.removeChild(iframe);
+          }
+        } catch (e) {
+          console.error("::stnd:: [Compat] Impossible de restaurer les descripteurs DOM:", e);
+        }
+      })();
+    </script>
     <ClientRouter />
     <Meta
       title={title}
