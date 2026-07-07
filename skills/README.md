@@ -1,7 +1,7 @@
 ---
 aliases: []
 created: 2026-06-13 21:05
-modified: 2026-07-05 18:23
+modified: 2026-07-06 23:01
 mode: read
 publish: false
 tags: []
@@ -23,6 +23,7 @@ auto-discovers them; other agents are pointed here from their own config files.
 | `vault-append-daily/` | Append a timestamped entry to today’s Obsidian daily note (`Logs/YYMMDD.md`) — creates the file if missing, stamps time + git status. | `node skills/vault-append-daily/scripts/append.js "message"` |
 | `vault-cleanup/` | Strip emojis from markdown headers (H1–H6) and trim trailing whitespace, on a file or a directory (recursive). | `node skills/vault-cleanup/scripts/cleanup.js <path>` |
 | `note-design/` | Restyle a single note via the stnd-obsidian token engine — apply a named `theme:`, fonts, colors, rhythm; knows the ~36 themes + local fonts. Safe frontmatter merge (backs up, never duplicates keys). | `node skills/note-design/scripts/set-tokens.mjs <note.md> theme=book accent=#b45309` |
+| `project-health-guardian/` | Runs monorepo health checks, extracts warning/error signatures, and detects module-boundary drift (long inline route scripts), then updates a local registry so recurring issues are tracked and new issues are highlighted. | `node skills/project-health-guardian/scripts/health-check.mjs [--no-learn] [--strict]` |
 | `*.skill` | The same skills packaged as zip bundles — a portable/distributable export. | unzip to install elsewhere |
 
 > Both scripts run from the repo root and locate the vault at `apps/portfolio/vault`

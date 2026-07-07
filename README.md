@@ -2,7 +2,7 @@
 title: Utopie - Readme
 aliases: []
 created: 2026-06-20 13:48
-modified: 2026-07-06 21:58
+modified: 2026-07-06 23:29
 mode: read
 publish: false
 tags: []
@@ -156,6 +156,11 @@ These are documented compiler/runtime quirks in Astro and Vite that we have acti
 - **Workaround**: A Vite plugin `ssrDepsPlugin` pre-declares all major dependencies (Svelte, markdown-it, prism, etc.) in `optimizeDeps.include` so they are fully optimized at server startup rather than on the fly. The **framework** half ships from `@stnd/cloudflare` (so every Standard-on-Cloudflare app gets it); each app passes its **own** deps (auth, payments, editor) via `ssrInclude` / `clientInclude`.
 - **Location**: [packages/cloudflare/ssr-deps.js](packages/cloudflare/ssr-deps.js) (framework deps); the app wires it in its `astro.config.mjs`.
 
+### 5. Theme SCSS Must Use Standard CSS Selectors (LightningCSS)
+- **Problem**: Theme `.scss` files under `packages/themes/*` are compiled as standard CSS (not Svelte/Astro-scoped CSS). Using framework-specific selectors like `:global(...)` or invalid pseudo-selectors like `:img` triggers LightningCSS warnings during build/minify.
+- **Workaround**: In theme SCSS, always use plain selectors (`.dark &`, `img`, etc.). Reserve `:global(...)` only for component-scoped style blocks in Svelte/Astro files.
+- **Location**: [packages/themes/documentation/documentation.scss](packages/themes/documentation/documentation.scss), [packages/themes/contrast/contrast.scss](packages/themes/contrast/contrast.scss).
+
 ---
 
 ## Where to go next
@@ -166,6 +171,7 @@ These are documented compiler/runtime quirks in Astro and Vite that we have acti
 | The framework (`@stnd/*`) + specifications | **[[STANDARD]]** · `packages/` · The Manual ([manual/](apps/stnd.build/modules/manual/content/)) |
 | Philosophy + user guide | The Guide ([guide/](apps/stnd.gd/modules/guide/content/)) · **[[GARDEN]]** |
 | The product | **[[GARDEN]]** · `apps/stnd.gd/README.md` |
+| Repo automation skills | `skills/README.md` |
 | The substrate / vault conventions | **[[VAULT]]** · `vault/README.md` |
 | The human, the story, the *why* | the vault — [Atelier/README.md](vault/Atelier/README.md) (Human Context & Privacy) |
 

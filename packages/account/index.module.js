@@ -53,6 +53,9 @@ export default {
           icon: "login",
           size: { width: "standard", height: "large" },
           requireGuest: true,
+          // Avoid fatal trigger-collision crashes when an app provides its own
+          // ::login view (for example stnd.gd's custom launcher login view).
+          override: true,
         },
       },
     ],

@@ -1,9 +1,9 @@
 /**
  * Astro Content Collections Configuration
  *
- * This file defines custom loaders for Standard Garden's content sources:
- * 1. Local markdown files (for docs, manual, etc.)
- * 2. R2 bucket (for user-generated notes) - Direct R2 collection integration
+ * This file defines the notes collection loader for Standard Garden:
+ * - Cloudflare R2 at build time when credentials are available
+ * - Local markdown fallback from ./content when credentials are missing
  */
 
 import { defineCollection, z } from "astro:content";
@@ -36,7 +36,7 @@ export function r2Loader(options: { bucket: string }): Loader {
       if (!accountId || !accessKeyId || !secretAccessKey) {
         logger.warn(
           "R2 credentials missing (R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY). " +
-            "Basculement sur les fichiers markdown locaux du dossier ./content.",
+            "Falling back to local markdown files from ./content.",
         );
         return globLoader.load(context);
       }
@@ -52,7 +52,7 @@ export function r2Loader(options: { bucket: string }): Loader {
 
       try {
         logger.info(
-          `Récupération des notes depuis le bucket R2 "${bucketName}"...`,
+          `Loading notes from R2 bucket "${bucketName}"...`,
         );
         store.clear();
 
@@ -62,7 +62,7 @@ export function r2Loader(options: { bucket: string }): Loader {
         const listResult = await s3.send(listCommand);
 
         if (!listResult.Contents) {
-          logger.info("Aucun objet trouvé dans le bucket R2.");
+          logger.info("No objects found in the R2 bucket.");
           return;
         }
 
@@ -98,40 +98,17 @@ export function r2Loader(options: { bucket: string }): Loader {
         }
 
         logger.info(
-          `Chargement réussi de ${store.keys().length} notes depuis R2.`,
+          `Successfully loaded ${store.keys().length} notes from R2.`,
         );
       } catch (err) {
         logger.error(
-          `Échec du chargement depuis R2: ${err}. Basculement sur les fichiers locaux.`,
+          `Failed to load from R2: ${err}. Falling back to local files.`,
         );
         return globLoader.load(context);
       }
     },
   };
 }
-
-/**
- * Local Documentation Collection
- * Static markdown files in /content directory
- * We should not handle that here, but in the module instead there is the module guide for that
- */
-// const docs = defineCollection({
-//   loader: glob({ pattern: "**/*.md", base: "./content" }),
-//   schema: z.object({
-//     title: z.string().optional(),
-//     theme: z.preprocess((value) => {
-//       // Normalize empty/whitespace strings to undefined (consistent with garden schema)
-//       if (typeof value === "string" && value.trim().length === 0) {
-//         return undefined;
-//       }
-//       return value;
-//     }, z.string().min(1).optional()),
-//     visibility: z.enum(["public", "private", "unlisted"]).optional(),
-//     // CSS custom properties (stdn-* variables)
-//     "stdn-note-class": z.string().optional(),
-//     "data-theme": z.string().optional(),
-//   }),
-// });
 
 /**
  * Notes Collection (Database + R2)
@@ -160,6 +137,5 @@ const notes = defineCollection({
 });
 
 export const collections = {
-  docs,
   notes,
 };

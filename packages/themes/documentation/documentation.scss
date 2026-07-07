@@ -29,7 +29,7 @@
 
   /* 🌙 Active Mapping (Dark Mode) */
   &[data-mode="dark"],
-  :global(.dark) & {
+  .dark & {
     --color-background: var(--color-dark-background);
     --color-foreground: var(--color-dark-foreground);
     --color-accent: var(--color-dark-accent);

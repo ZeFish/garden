@@ -2,7 +2,7 @@
 title: Garden
 aliases: []
 created: 2026-06-20 12:22
-modified: 2026-07-05 18:21
+modified: 2026-07-06 23:29
 maturity: tree
 mode: read
 publish: false
@@ -57,6 +57,11 @@ followed. The Obsidian plugin was reframed as **two products under the Standard 
 unread → migrated to `hooks["launcher:action"]`), added account-connect from the plugin, the
 magic status icon, the bulk-publish progress modal, code syntax-highlighting in reading view,
 and scroll-only header reveal.
+The note route was also slimmed by moving `::download` behavior/styling and header note-action handlers into the `note` module, and password-gate state resolution into `password-gate/server`, keeping route files focused on orchestration.
+Launcher login reliability was hardened by making account-level `::login` view registration collision-safe (`override: true`) so app-specific login views do not break global launcher click handling.
+The stnd.gd footer brand column now explicitly renders `Garden` via `modules/core/layouts/Footer.astro` (`<StandardFooter title="Garden">`) instead of inheriting broader config naming.
+The homepage writer now uses full available width (`--line-width: 100%`) so the editor surface spans the browser layout without changing editor-route behavior.
+Guide routing/linking was normalized: the index now uses `/guide/*` canonical links, legacy `/docs/*` URLs are redirected to current guide permalinks, and guide loaders now target the default structured sections (`1-philosophy`, `2-getting-started`, `3-protocols`) instead of the narrative `1-chapters` content set.
 
 ## What’s next — open
 
@@ -94,7 +99,8 @@ and scroll-only header reveal.
 ### Quality / debt
 
 - [ ] **Tests** — none yet. At minimum: slug resolution, note permissions, profile cascade.
-- [ ] `content.config.ts` — the R2 integration is still a placeholder.
+- [ ] `content.config.ts` — the R2 integration is still a placeholder (guide docs are module-local content under `modules/guide/content`, not an Astro `docs` collection).
+- [ ] `pnpm test` currently fails because Vitest cannot resolve `@stnd/account/models/User.js` from `modules/core/models/User.ts` (import resolution mismatch in test runtime).
 - [ ] Update packages after reviewing changelogs.
 
 ### Plugin UX (Atelier / Garden)

@@ -25,11 +25,18 @@ interface Props {
 const { title, description, headings = [], currentSlug } = Astro.props;
 
 // Load all guide content for the navigation
-const glob = import.meta.glob("../content/**/*.md", {
-  query: "?raw",
-  import: "default",
-  eager: true,
-});
+const glob = import.meta.glob(
+  [
+    "../content/1-philosophy/**/*.md",
+    "../content/2-getting-started/**/*.md",
+    "../content/3-protocols/**/*.md",
+  ],
+  {
+    query: "?raw",
+    import: "default",
+    eager: true,
+  },
+);
 const allPages = Press.fromGlob(glob);
 
 // Group by category for the sidebar

@@ -1,20 +1,12 @@
 /**
- * Note photo download — the `::download` button's behaviour.
+ * Note photo download — the `::download` button behavior.
  *
- * A note can drop a `::download` button into its body (Press emits a neutral
- * `<button data-note-download>`); this gives it meaning for *visitors* — the
- * friends at the party who just want the photos of their kids. It gathers the
- * note's own rendered images, zips them flat, and downloads the bundle named
- * after the note. Photos only, all-or-nothing (want just one? right-click, save).
- *
- * Why harvest the rendered images instead of calling an export API: the photos
- * are already public on the page, so this works for anonymous visitors by
- * construction — no auth, no server round-trip, nothing the server doesn't
- * already serve. The story stays on the page (it's public); the button hands
- * over the memories.
+ * A note can drop a `::download` button into its body (Press emits
+ * `<button data-note-download>`). This script gathers rendered note images,
+ * zips them, and downloads the bundle for visitors.
  */
 
-const DEFAULT_LABEL = "Télécharger les photos";
+const DEFAULT_LABEL = "Download photos";
 const IMG_EXT = /\.(jpe?g|png|gif|webp|avif|heic|heif|tiff?)$/i;
 
 declare global {
@@ -29,7 +21,7 @@ function toast(message: string, kind = "info") {
   }
 }
 
-/** The note's content images — scoped to the note body, never layout chrome. */
+/** Gather note content images only (never layout chrome). */
 function gatherPhotos(): string[] {
   const scope =
     document.querySelector("main.note") ||
@@ -41,7 +33,7 @@ function gatherPhotos(): string[] {
   return Array.from(new Set(srcs));
 }
 
-/** A safe, friendly zip name from the note's title. */
+/** Build a safe zip filename from note title. */
 function zipName(): string {
   const title =
     document.querySelector("main.note h1, h1.title, h1")?.textContent?.trim() ||
@@ -55,7 +47,7 @@ function zipName(): string {
   return `${safe || "photos"}.zip`;
 }
 
-/** Turn a URL into a unique, extension-correct filename inside the zip. */
+/** Turn a URL into a unique filename inside the zip. */
 function fileNameFor(url: string, used: Set<string>, fallbackIndex: number): string {
   let base = "";
   try {
@@ -79,14 +71,14 @@ function fileNameFor(url: string, used: Set<string>, fallbackIndex: number): str
 async function downloadPhotos(btn: HTMLButtonElement) {
   const urls = gatherPhotos();
   if (!urls.length) {
-    toast("Aucune photo à télécharger", "error");
+    toast("No photos to download", "error");
     return;
   }
 
   const label = btn.textContent || DEFAULT_LABEL;
   btn.disabled = true;
   btn.dataset.busy = "1";
-  btn.textContent = "Préparation…";
+  btn.textContent = "Preparing…";
 
   try {
     const { zipSync } = await import("fflate");
@@ -97,7 +89,7 @@ async function downloadPhotos(btn: HTMLButtonElement) {
 
     for (const url of urls) {
       i += 1;
-      btn.textContent = `Préparation… ${i}/${urls.length}`;
+      btn.textContent = `Preparing… ${i}/${urls.length}`;
       try {
         const res = await fetch(url, { credentials: "omit", mode: "cors" });
         if (!res.ok) continue;
@@ -110,7 +102,7 @@ async function downloadPhotos(btn: HTMLButtonElement) {
 
     const count = Object.keys(files).length;
     if (!count) {
-      toast("Téléchargement bloqué (les images refusent l'accès direct)", "error");
+      toast("Download blocked (images deny direct access)", "error");
       return;
     }
 
@@ -126,13 +118,13 @@ async function downloadPhotos(btn: HTMLButtonElement) {
 
     toast(
       blocked
-        ? `${count} photo${count > 1 ? "s" : ""} téléchargée${count > 1 ? "s" : ""} (${blocked} non accessible${blocked > 1 ? "s" : ""})`
-        : `${count} photo${count > 1 ? "s" : ""} téléchargée${count > 1 ? "s" : ""}`,
+        ? `${count} photo${count > 1 ? "s" : ""} downloaded (${blocked} not accessible)`
+        : `${count} photo${count > 1 ? "s" : ""} downloaded`,
       "success",
     );
   } catch (err) {
     console.error("note-download:", err);
-    toast("Échec du téléchargement", "error");
+    toast("Download failed", "error");
   } finally {
     btn.disabled = false;
     delete btn.dataset.busy;
@@ -140,7 +132,7 @@ async function downloadPhotos(btn: HTMLButtonElement) {
   }
 }
 
-/** Fill the default label on any bare `::download` button (author left it empty). */
+/** Fill the default label when the author leaves `::download` empty. */
 function labelButtons() {
   document.querySelectorAll<HTMLButtonElement>("[data-note-download]").forEach((btn) => {
     if (!btn.textContent || !btn.textContent.trim()) btn.textContent = DEFAULT_LABEL;
@@ -148,7 +140,6 @@ function labelButtons() {
 }
 
 if (typeof document !== "undefined") {
-  // Delegated — survives client navigation; only one listener.
   document.addEventListener("click", (e) => {
     const btn = (e.target as HTMLElement)?.closest<HTMLButtonElement>("[data-note-download]");
     if (!btn || btn.dataset.busy) return;

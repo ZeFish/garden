@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-07-07T03:03:01.920Z",
+  "knownIssues": {
+    "stnd-gd-web:check: <time> [WARN] [r2-loader] R2 credentials missing (R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY). Falling back to local markdown files from ./content.": {
+      "firstSeen": "2026-07-07T03:03:01.920Z",
+      "lastSeen": "2026-07-07T03:03:01.920Z",
+      "count": 1
+    },
+    "stnd-gd-web:check: <time> [WARN] [r2-loader] The base directory \"<path> does not exist.": {
+      "firstSeen": "2026-07-07T03:03:01.920Z",
+      "lastSeen": "2026-07-07T03:03:01.920Z",
+      "count": 1
+    },
+    "stnd-gd-web:check: <time> [WARN] [vite] Generated an empty chunk: \"client.svelte\".": {
+      "firstSeen": "2026-07-07T03:03:01.920Z",
+      "lastSeen": "2026-07-07T03:03:01.920Z",
+      "count": 1
+    },
+    "stnd-gd-web:check: (!) <path> is dynamically imported by <path> but also statically imported by <path> <path> <path> <path> dynamic import will not move module into another chunk.": {
+      "firstSeen": "2026-07-07T03:03:01.920Z",
+      "lastSeen": "2026-07-07T03:03:01.920Z",
+      "count": 1
+    },
+    "stnd-gd-web:check: (!) \u0000astro:transitions/client is dynamically imported by <path> <path> <path> <path> <path> <path> but also statically imported by <path> <path> <path> <path> <path> <path> <path> <path> <path> dynamic import will not move module into another chunk.": {
+      "firstSeen": "2026-07-07T03:03:01.920Z",
+      "lastSeen": "2026-07-07T03:03:01.920Z",
+      "count": 1
+    },
+    "Error: Cannot find package '@stnd/account/models/User.js' imported from <path>": {
+      "firstSeen": "2026-07-07T03:03:01.920Z",
+      "lastSeen": "2026-07-07T03:03:01.920Z",
+      "count": 1
+    }
+  }
+}
