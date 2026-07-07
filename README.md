@@ -62,8 +62,8 @@ Themes are authored once in `packages/themes/<name>/`, compiled by the multi-tar
 
 - **`apps/`** — every project (websites, plugins, native apps, experiments). **Each project’s own `README.md` is its single source of truth** (frontmatter `status`/`maturity` + present / past / future + reference). The list, statuses, and the aggregated to-do board:
   **[[PROJECTS]]**.
-  - **Le Manuel (`apps/stnd.build/modules/manual/content/`)** — Technical reference for the `@stnd/*` framework (all packages, CSS tokens, syntax guides, and fatal-error documentation). Published on **stnd.build**.
-  - **Le Guide (`apps/stnd.gd/modules/guide/content/`)** — Narrative and philosophical documentation that explains the *how* and the *why* of Standard Garden (writing flow, protocols, and philosophy). Published on **standard.garden/docs**.
+  - **The Manual (`apps/stnd.build/modules/manual/content/`)** — Technical reference for the `@stnd/*` framework (all packages, CSS tokens, syntax guides, and fatal-error documentation). Published on **stnd.build**.
+  - **The Guide (`apps/stnd.gd/modules/guide/content/`)** — Narrative and philosophical documentation that explains the *how* and the *why* of Standard Garden (writing flow, protocols, and philosophy). Published on **standard.garden/docs**.
 - **`packages/`** — the `@stnd/*` framework. See **[[STANDARD]]**.
 - **`vault/`** — the personal Obsidian vault (symlinked to `~/Documents/Atelier`).
 
@@ -163,8 +163,8 @@ These are documented compiler/runtime quirks in Astro and Vite that we have acti
 | Need | Go |
 | :--- | :--- |
 | A project's state + its to-dos | that project's `README.md` · **[[PROJECTS]]** (dashboard + aggregated tasks) |
-| The framework (`@stnd/*`) + specifications | **[[STANDARD]]** · `packages/` · Le Manuel ([manual/](apps/stnd.build/modules/manual/content/)) |
-| Philosophy + user guide | Le Guide ([guide/](apps/stnd.gd/modules/guide/content/)) · **[[GARDEN]]** |
+| The framework (`@stnd/*`) + specifications | **[[STANDARD]]** · `packages/` · The Manual ([manual/](apps/stnd.build/modules/manual/content/)) |
+| Philosophy + user guide | The Guide ([guide/](apps/stnd.gd/modules/guide/content/)) · **[[GARDEN]]** |
 | The product | **[[GARDEN]]** · `apps/stnd.gd/README.md` |
 | The substrate / vault conventions | **[[VAULT]]** · `vault/README.md` |
 | The human, the story, the *why* | the vault — [Atelier/README.md](vault/Atelier/README.md) (Human Context & Privacy) |
