@@ -145,8 +145,8 @@ export class Note extends StandardModel<NoteData, Root> {
     const frontmatter = this.raw.frontmatter || {};
     if (frontmatter.theme && frontmatter.theme !== "") {
       const structuralDefaults: Record<string, any> = {};
-      if (defaults.garden_brand !== undefined) {
-        structuralDefaults.garden_brand = defaults.garden_brand;
+      if (defaults['garden-brand'] !== undefined) {
+        structuralDefaults['garden-brand'] = defaults['garden-brand'];
       }
       if (defaults.mycelium !== undefined) {
         structuralDefaults.mycelium = defaults.mycelium;

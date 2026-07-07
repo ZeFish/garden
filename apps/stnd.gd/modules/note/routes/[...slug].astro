@@ -128,8 +128,8 @@ const inlineStyle = note?.inlineStyle || "";
 const frontmatterVars = note?.cascadedFrontmatter || {};
 
 // Check if layout (header/footer) should be hidden via frontmatter
-// Paying gardeners can set garden_brand: false to hide Canopy and Trail
-const gardenBrand = frontmatterVars['garden_brand'];
+// Paying gardeners can set garden-brand: false to hide Canopy and Trail
+const gardenBrand = frontmatterVars['garden-brand'];
 const hideLayout = !!(gardenBrand === false || gardenBrand === 'false');
 
 // ============================================================================

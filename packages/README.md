@@ -10,9 +10,26 @@ type: note
 visibility: private
 ---
 
-# The Standard Framework
+# The Standard
 
-> **@stnd** is a modular Astro framework for building beautiful websites with classical typography, a module system, and edge-first architecture. It provides a comprehensive suite of packages for aesthetic web development, module management, and fine-art typography.
+> **The structure. A system of objective rules that makes beauty and
+> simplicity the default behavior** — inspired by the industrial rigor and
+> timeless clarity of 1970s graphic standards manuals (NASA, EPA, Vignelli).
+
+Standard is not merely a set of tools: it is the rules — file structure,
+typographic design, photo archiving, code lifecycle — and **@stnd** is their
+implementation: a modular Astro framework with classical typography, a module
+system, and edge-first architecture. The founding principle is **tool
+independence**: applications pass, files and their norms remain.
+
+**The norms are published as books** — Markdown, Vault, Design, Syntax, Photo,
+Code, plus this framework's own reference — on the bookshelf at
+[stnd.build/manual](https://stnd.build/manual). The framework conforms to the
+books, never the other way around.
+
+**The three respects.** 1. *The author* — professional typography,
+automatically. 2. *The reader* — speed is respect; instant on the edge.
+3. *The world* — efficiency by architecture is an ecological position.
 
 ## 📦 Package Architecture
 

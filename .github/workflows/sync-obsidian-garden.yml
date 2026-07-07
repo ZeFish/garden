@@ -1,0 +1,109 @@
+name: Sync Obsidian Garden Plugin
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'apps/obsidian-standard-garden/**'
+      - '.github/workflows/sync-obsidian-garden.yml'
+  workflow_dispatch:
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout monorepo
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Install dependencies
+        run: pnpm install --no-frozen-lockfile
+
+      - name: Build plugin
+        run: pnpm run build --filter=standard-garden
+
+      - name: Prepare package.json for standalone repo
+        run: |
+          node -e '
+            const fs = require("fs");
+            
+            // Read plugin package.json
+            const pkgPath = "apps/obsidian-standard-garden/package.json";
+            const pkg = JSON.parse(fs.readFileSync(pkgPath, "utf8"));
+            
+            // Read styles and themes versions from packages
+            const stylesPkg = JSON.parse(fs.readFileSync("packages/styles/package.json", "utf8"));
+            const themesPkg = JSON.parse(fs.readFileSync("packages/themes/package.json", "utf8"));
+            
+            // Update workspace references to actual versions
+            if (pkg.dependencies["@stnd/styles"] === "workspace:*") {
+              pkg.dependencies["@stnd/styles"] = "^" + stylesPkg.version;
+            }
+            if (pkg.dependencies["@stnd/themes"] === "workspace:*") {
+              pkg.dependencies["@stnd/themes"] = "^" + themesPkg.version;
+            }
+            
+            // Write back
+            fs.writeFileSync(pkgPath, JSON.stringify(pkg, null, 2) + "\n");
+            console.log("Updated dependencies to styles " + stylesPkg.version + " and themes " + themesPkg.version);
+          '
+
+      - name: Sync to standalone repo
+        env:
+          API_TOKEN_GITHUB: ${{ secrets.OBSIDIAN_GARDEN_SYNC_TOKEN }}
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          
+          # Clone target repo to temp folder
+          git clone https://x-access-token:${API_TOKEN_GITHUB}@github.com/ZeFish/obsidian-standard-garden.git target-repo
+          
+          # Remove all existing files in target-repo (except git configuration files)
+          cd target-repo
+          find . -maxdepth 1 -not -name '.' -not -name '..' -not -name '.git' -exec rm -rf {} +
+          cd ..
+          
+          # Copy all source files from monorepo apps/obsidian-standard-garden
+          cp -R apps/obsidian-standard-garden/. target-repo/
+          
+          # Commit and push
+          cd target-repo
+          git add -A
+          if git diff-index --quiet HEAD --; then
+            echo "No changes to sync"
+          else
+            git commit -m "sync: update from monorepo (commit ${{ github.sha }})"
+            git push origin main
+          fi
+
+      - name: Check version and create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.OBSIDIAN_GARDEN_SYNC_TOKEN }}
+        run: |
+          VERSION=$(node -p "require('./apps/obsidian-standard-garden/manifest.json').version")
+          echo "Current version in manifest: $VERSION"
+          
+          if gh release view "v$VERSION" --repo ZeFish/obsidian-standard-garden >/dev/null 2>&1; then
+            echo "Release v$VERSION already exists. Skipping release creation."
+          else
+            echo "New version v$VERSION detected! Creating release..."
+            
+            # Create the release and upload release assets
+            gh release create "v$VERSION" \
+              apps/obsidian-standard-garden/dist/main.js \
+              apps/obsidian-standard-garden/dist/styles.css \
+              apps/obsidian-standard-garden/manifest.json \
+              --repo ZeFish/obsidian-standard-garden \
+              --title "v$VERSION" \
+              --generate-notes
+          fi

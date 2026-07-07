@@ -2,7 +2,7 @@
 title: "@stnd/utils"
 aliases: []
 created: 2026-07-05 07:47
-modified: 2026-07-05 19:25
+modified: 2026-07-07 10:42
 maturity: tree
 mode: read
 publish: false
@@ -22,7 +22,6 @@ Pure utility functions for the Standard Ecosystem.
 ---
 
 The odds-and-ends drawer: slugify a title, count reading time, merge two config objects deeply, validate a filename. No framework, no side effects, zero dependencies — safe to import anywhere (Node, browser, Cloudflare Worker) without dragging anything else in.
-
 
 ```javascript
 import { slugify, formatDate } from "@stnd/utils";

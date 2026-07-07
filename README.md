@@ -2,7 +2,7 @@
 title: Utopie - Readme
 aliases: []
 created: 2026-06-20 13:48
-modified: 2026-07-06 23:29
+modified: 2026-07-07 10:49
 mode: read
 publish: false
 tags: []
@@ -17,9 +17,17 @@ visibility: private
 
 A creative studio monorepo: the **Standard** framework and every project built on it.
 
-**The three pillars** — [[VAULT]] (the files, the source of truth) · [[STANDARD]] (the framework + the norms) · [[GARDEN]] (the publication). Project management lives in [[PROJECTS]].
+**The three pillars live in their projects** — [Vault](vault/README.md) (the files, the source of truth) · [Standard](packages/README.md) (the framework + the norms) · [Garden](apps/stnd.gd/README.md) (the publication). Each README opens with its *why*; the published norms are the bookshelf at [stnd.build/manual](https://stnd.build/manual). Project management lives right here, in [the project board](#the-project-board) below.
 
 > The human behind this — who Francis is, the story, the *why* — lives in the **vault**, not the codebase. The repo stays code + docs. For user context and privacy rules, see [Atelier/README.md](vault/Atelier/README.md).
+
+---
+
+# System Intructions
+
+- Never forget to read and update de readme in the current working folder
+- Except for the chat, everything MUST be in enligsh. If not, translate.
+- The root README is the sole start of the project
 
 ---
 
@@ -60,14 +68,136 @@ Themes are authored once in `packages/themes/<name>/`, compiled by the multi-tar
 
 ## How this place is organized
 
-- **`apps/`** — every project (websites, plugins, native apps, experiments). **Each project’s own `README.md` is its single source of truth** (frontmatter `status`/`maturity` + present / past / future + reference). The list, statuses, and the aggregated to-do board:
-  **[[PROJECTS]]**.
-  - **The Manual (`apps/stnd.build/modules/manual/content/`)** — Technical reference for the `@stnd/*` framework (all packages, CSS tokens, syntax guides, and fatal-error documentation). Published on **stnd.build**.
+- **`apps/`** — every project (websites, plugins, native apps, experiments). **Each project’s own `README.md` is its single source of truth** (frontmatter `status`/`maturity` + present / past / future + reference). The list, statuses, and the aggregated to-do board: [the project board](#the-project-board) below.
+  - **The Manual (`apps/stnd.build/modules/manual/content/`)** — The bookshelf: the Standard::* norm books plus the technical reference for the `@stnd/*` framework (all packages, CSS tokens, syntax guides, and fatal-error documentation). Published on **stnd.build/manual**.
   - **The Guide (`apps/stnd.gd/modules/guide/content/`)** — Narrative and philosophical documentation that explains the *how* and the *why* of Standard Garden (writing flow, protocols, and philosophy). Published on **standard.garden/docs**.
-- **`packages/`** — the `@stnd/*` framework. See **[[STANDARD]]**.
+- **`packages/`** — the `@stnd/*` framework. See [packages/README.md](packages/README.md).
 - **`vault/`** — the personal Obsidian vault (symlinked to `~/Documents/Atelier`).
 
-**The codebase opens as a vault too.** Open the repo in Obsidian and you navigate the docs, not the code (Obsidian shows only the `.md`). Write a `- [ ]` in a project’s README and it rolls up into [[PROJECTS]]. That’s the system: context lives *with* the code, but you see it all in one place.
+**The codebase opens as a vault too.** Open the repo in Obsidian and you navigate the docs, not the code (Obsidian shows only the `.md`). Write a `- [ ]` in a project’s README and it rolls up into the project board below. That’s the system: context lives *with* the code, but you see it all in one place — clicking the `utopie` folder opens this very file, map and dashboard together.
+
+---
+
+## The project board
+
+> The codebase opens as an Obsidian vault; this section aggregates everything.
+> **Source of truth = each project’s README** (frontmatter `status`/`maturity`/`type: project`
+> - the `- [ ]` of its *What’s next* section). The blocks below render in Obsidian.
+
+### Les projets
+
+```base
+filters:
+  and:
+    - type == "project"
+    - '!file.inFolder("vault")'
+    - '!file.inFolder("apps/portfolio/vault")'
+    - status != "parked"
+    - status != "archived"
+formulas:
+  projet: file.asLink(title)
+views:
+  - type: table
+    name: Projets
+    order:
+      - formula.projet
+      - status
+      - maturity
+    sort:
+      - property: status
+        direction: ASC
+      - property: title
+        direction: ASC
+    columnSize:
+      note.title: 138
+      note.status: 110
+      note.maturity: 110
+      file.folder: 320
+
+```
+
+### Les packages (`@stnd/*`)
+
+```base
+filters:
+  and:
+    - note.type == "package"
+formulas:
+  package: file.asLink(title)
+views:
+  - type: table
+    name: Packages
+    order:
+      - formula.package
+      - status
+      - maturity
+    sort:
+      - property: maturity
+        direction: ASC
+      - property: status
+        direction: ASC
+      - property: title
+        direction: ASC
+    columnSize:
+      note.title: 170
+      note.status: 100
+      note.maturity: 100
+      file.folder: 240
+
+```
+
+### Les livres
+
+> The doors into the doc. The **bookshelf** ([stnd.build/manual](https://stnd.build/manual)) —
+> the Standard::* norms + the framework reference (fed live by the package READMEs) —
+> and the **[GUIDE](./GUIDE.md)** (narrative). Wired: project → package → manual.
+
+```base
+filters:
+  and:
+    - note.type == "book"
+views:
+  - type: table
+    name: Livres
+    order:
+      - file.name
+      - title
+      - file.folder
+    columnSize:
+      note.title: 160
+      file.folder: 300
+
+```
+
+### Ce qui reste à faire — tous les `- [ ]` des READMEs
+
+```tasks
+not done
+path does not include vault
+hide toolbar
+hide postpone button
+hide edit button
+group by path
+```
+
+### Inbox / idées
+
+> **Dump ici une pensée brute.** On en jase, pis on la place en tâche dans le README du bon
+> projet — toujours propre, toujours éditable à la main. *(ton TDA a une seule porte d’entrée.)*
+
+- [ ] Champ frontmatter **`last_audit`** — tracker quand re-regarder un package / module /
+  codebase (anti-staleness). *(idée système — à voir comment l’implémenter)*
+- [ ] **Plus tard :** séparer les projets du monorepo → *freezer* le framework + le
+  distribuer sur **npm** (on a *« stnd »*).
+- [ ] **Normalisation (ex-backlog STANDARD.md) :** kebab-case partout dans Manual/Guide ·
+  unifier le nommage des dossiers `apps/` (points vs tirets) · normaliser `maturity`
+  (seed → sprout → tree, éliminer les anciennes valeurs) · fusionner la définition des
+  tokens (`@stnd/styles` SCSS vs `theme-tokens.js` → une source) · valider que Reveal
+  consomme les tokens `@stnd/styles`/`@stnd/themes`.
+
+### Open questions
+
+1. J’aime l’idée d’un vault dans le codebase, mais… *(à compléter)*
 
 ---
 
@@ -157,8 +287,8 @@ These are documented compiler/runtime quirks in Astro and Vite that we have acti
 - **Location**: [packages/cloudflare/ssr-deps.js](packages/cloudflare/ssr-deps.js) (framework deps); the app wires it in its `astro.config.mjs`.
 
 ### 5. Theme SCSS Must Use Standard CSS Selectors (LightningCSS)
-- **Problem**: Theme `.scss` files under `packages/themes/*` are compiled as standard CSS (not Svelte/Astro-scoped CSS). Using framework-specific selectors like `:global(...)` or invalid pseudo-selectors like `:img` triggers LightningCSS warnings during build/minify.
-- **Workaround**: In theme SCSS, always use plain selectors (`.dark &`, `img`, etc.). Reserve `:global(...)` only for component-scoped style blocks in Svelte/Astro files.
+- **Problem**: Theme `.scss` files under `packages/themes/*` are compiled as standard CSS (not Svelte/Astro-scoped CSS). Using framework-specific selectors like `:global(…)` or invalid pseudo-selectors like `:img` triggers LightningCSS warnings during build/minify.
+- **Workaround**: In theme SCSS, always use plain selectors (`.dark &`, `img`, etc.). Reserve `:global(…)` only for component-scoped style blocks in Svelte/Astro files.
 - **Location**: [packages/themes/documentation/documentation.scss](packages/themes/documentation/documentation.scss), [packages/themes/contrast/contrast.scss](packages/themes/contrast/contrast.scss).
 
 ---
@@ -167,7 +297,7 @@ These are documented compiler/runtime quirks in Astro and Vite that we have acti
 
 | Need | Go |
 | :--- | :--- |
-| A project's state + its to-dos | that project's `README.md` · **[[PROJECTS]]** (dashboard + aggregated tasks) |
+| A project’s state + its to-dos | that project’s `README.md` · **[[PROJECTS]]** (dashboard + aggregated tasks) |
 | The framework (`@stnd/*`) + specifications | **[[STANDARD]]** · `packages/` · The Manual ([manual/](apps/stnd.build/modules/manual/content/)) |
 | Philosophy + user guide | The Guide ([guide/](apps/stnd.gd/modules/guide/content/)) · **[[GARDEN]]** |
 | The product | **[[GARDEN]]** · `apps/stnd.gd/README.md` |

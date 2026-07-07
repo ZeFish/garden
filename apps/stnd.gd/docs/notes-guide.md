@@ -61,7 +61,9 @@ Your note content starts here.
 | `color-light-foreground` | CSS color | — | Light mode text color |
 | `color-dark-background` | CSS color | — | Dark mode background |
 | `color-dark-foreground` | CSS color | — | Dark mode text color |
-| `garden-layout` | boolean | `true` | `false` hides header/footer (paid users only) |
+| `garden-brand` | boolean | `true` | `false` hides header/footer (paid users only) |
+| `garden-url` | URL string | — | Stamped automatically on successful publish |
+| `garden-domain` | domain string | — | Custom domain for the garden (root/profile note only) |
 | `scripts` | array of URLs | `[]` | Scripts injected in `<head>` |
 | `styles` | array of URLs | `[]` | Stylesheets injected in `<head>` |
 
@@ -176,7 +178,7 @@ These get injected as CSS custom properties on the note's root element. Set them
 
 ```yaml
 ---
-garden-layout: false
+garden-brand: false
 ---
 ```
 
@@ -620,7 +622,7 @@ font-text: "Georgia, serif"
 # Layout
 lang: en
 theme: garden
-garden-layout: false         # paid only — hides header/footer
+garden-brand: false         # paid only — hides header/footer
 
 # Inject resources
 styles:

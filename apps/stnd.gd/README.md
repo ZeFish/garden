@@ -19,11 +19,16 @@ visibility: private
 
 # The Garden
 
-**Pastebin for Prose.** The fastest way from thought to a beautiful URL — paste any text, get a gorgeous page in ~10 seconds, no account needed. The **publication** pillar of the Standard ecosystem: built on `@stnd/*`, served from the Cloudflare edge.
+> **The expression. Where the Vault becomes public — beautifully.**
 
-> A utility, not a platform — like WeTransfer for files. Beliefs: **speed is respect ·
-> beauty is default · friction is the enemy · sustainable by architecture** (10k users for
-> <$200/mo). The file stays yours; the Garden just shows it well, then gets out of the way.
+**Pastebin for Prose.** The fastest way from thought to a beautiful URL — paste any text (or a roll of photos), get a gorgeous page in ~10 seconds, no account needed. The **publication** of the Standard ecosystem: built on `@stnd/*` ([packages/README.md](../../packages/README.md)), fed by the Vault ([vault/README.md](../../vault/README.md)), served from the Cloudflare edge. The concept rests on *File over Web* — everything is defined inside the user's vault, shaped by the Standard.
+
+> A utility, not a platform — like WeTransfer for files. Nature at its best: the organized
+> chaos — everything can change, anything can happen, the garden can be messy. Beliefs:
+> **speed is respect · beauty is default · friction is the enemy · sustainable by
+> architecture** (10k users for <$200/mo). The file stays yours; the Garden just shows it
+> well, then gets out of the way. Lives at **standard.garden**. The bridges that carry the
+> Vault to the Garden: `garden-obsidian` (Obsidian plugin) and `garden-mac`.
 
 ## Agent quick context (start here)
 

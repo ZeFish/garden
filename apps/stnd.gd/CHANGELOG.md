@@ -1,4 +1,4 @@
-# stnd-gd-web
+# stnd-gd
 
 ## 0.3.3
 
