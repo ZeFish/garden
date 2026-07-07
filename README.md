@@ -2,7 +2,7 @@
 title: Utopie - Readme
 aliases: []
 created: 2026-06-20 13:48
-modified: 2026-07-05 18:46
+modified: 2026-07-06 21:58
 mode: read
 publish: false
 tags: []
@@ -62,8 +62,8 @@ Themes are authored once in `packages/themes/<name>/`, compiled by the multi-tar
 
 - **`apps/`** — every project (websites, plugins, native apps, experiments). **Each project’s own `README.md` is its single source of truth** (frontmatter `status`/`maturity` + present / past / future + reference). The list, statuses, and the aggregated to-do board:
   **[[PROJECTS]]**.
-  - **Le Manuel (`apps/stnd.build/modules/manual/content/`)** — La référence technique du framework `@stnd/*` (tous les paquets, tokens CSS, guides de syntaxe, et documentation des erreurs fatales). Publié sur **stnd.build**.
-  - **Le Guide (`apps/stnd.gd/modules/guide/content/`)** — La documentation narrative et philosophique expliquant le *comment* et le *pourquoi* de Standard Garden (flux d’écriture, protocoles, et philosophie). Publié sur **standard.garden/docs**.
+  - **The Manual (`apps/stnd.build/modules/manual/content/`)** — Technical reference for the `@stnd/*` framework (all packages, CSS tokens, syntax guides, and fatal-error documentation). Published on **stnd.build**.
+  - **The Guide (`apps/stnd.gd/modules/guide/content/`)** — Narrative and philosophical documentation that explains the *how* and the *why* of Standard Garden (writing flow, protocols, and philosophy). Published on **standard.garden/docs**.
 - **`packages/`** — the `@stnd/*` framework. See **[[STANDARD]]**.
 - **`vault/`** — the personal Obsidian vault (symlinked to `~/Documents/Atelier`).
 
@@ -80,9 +80,10 @@ It’s a duo, and the tension between the two is the engine:
 
 A few things that keep it coherent (not commands — shared habits):
 
-- **Français** with Francis; all repository files, code, and published documentation in **English** (everything inside the `utopie` repository must be in English, and the Standard Garden product UI itself is exclusively in English).
+- Conversations with Francis can be in **French**; all committed repository files, code, and published documentation stay in **English** (and the Standard Garden product UI itself is exclusively in English).
 - **Document only what exists** — verify in the code before writing it.
 - **Update documentation immediately** — always update the package or root `README.md` when new information is uncovered or incorrect/outdated details are found.
+- Pull requests follow `.github/PULL_REQUEST_TEMPLATE.md` to keep review context consistent.
 - **No naming spirals** — one product (the Garden); `::` names chapters, never products.
 - The **four invariants**: beauty is default · friction is the enemy · the file is yours ·
   sustainable by architecture.
@@ -91,13 +92,12 @@ A few things that keep it coherent (not commands — shared habits):
 
 1. **No backward compatibility** — pre-release; no shims, no legacy aliases. *(Golden Rule.)*
 2. DRY — reuse before you write.
-3. No hard wrap in the documentation
-4. `.astro` holds no logic.
-5. Vertical-slice modules (`@modules/`, never relative climbs).
-6. `src/` minimal — app code in `modules/`.
-7. `// @agents lock true` needs permission to change.
-8. Every fatal error → a doc page onstnd.build.
-9. Verify with `pnpm build`; secrets never in `wrangler.toml` (`.dev.vars` local, `wrangler secret put` prod).
+3. `.astro` holds no logic.
+4. Vertical-slice modules (`@modules/`, never relative climbs).
+5. `src/` minimal — app code in `modules/`.
+6. `// @agents lock true` needs permission to change.
+7. Every fatal error → a doc page on stnd.build.
+8. Verify with `pnpm build`; secrets never in `wrangler.toml` (`.dev.vars` local, `wrangler secret put` prod).
 
 ---
 
@@ -114,7 +114,6 @@ A few things that keep it coherent (not commands — shared habits):
 ```bash
 pnpm install
 cd apps/stnd.gd && pnpm dev      # the Garden (port 8089)
-cd apps/ade && pnpm dev           # L'art d'enseigner (port 8083)
 ```
 
 There’s a CLI (`@stnd/bin`) to **bootstrap a new Standard project** — because Standard isn’t only stnd.gd: a self-hosted garden is the point, and that’s pure joy. *(TODO: review the bootstrap CLI + capture follow-ups — see [[PROJECTS]].)*
@@ -138,24 +137,24 @@ These are documented compiler/runtime quirks in Astro and Vite that we have acti
 ### 1. Injected Route `getCollection` Empty in Dev Mode (Astro Loader)
 - **Problem**: In Astro 6.x/7.x, calling `getCollection("vault")` inside routes injected via `injectRoute()` returns `[]` in development mode (`astro dev`), though production builds are unaffected. This is caused by virtual module hydration issues in Vite SSR context for dynamic routes.
 - **Workaround**: The vault loader writes all synced entries and indexes directly to `globalThis.__vaultInstance`. Injected routes use the global helper functions `getVaultEntries()` and `getVaultMeta()` to read from this singleton rather than calling `getCollection()`.
-- **Location**: [vault.ts](file:///Users/francisfontaine/Documents/GitHub/utopie/packages/loader/vault/vault.ts).
+- **Location**: [vault.ts](packages/loader/vault/vault.ts).
 
 ### 2. Prerender Entrypoint Detection Failure (Astro 7 + Cloudflare)
 - **Problem**: Building under Astro 7 + `@astrojs/cloudflare` fails with `Could not find the prerender entry point in the build output. This is likely a bug in Astro.`
 - **Reason**: Astro 7‘s static builder expects the prerender environment chunk to start with `prerender-entry`. However, `@cloudflare/vite-plugin` overrides the environment’s `entryFileNames` to name the chunk `index.js`.
 - **Workaround**: A custom post Vite plugin (`stnd-astro-7-workarounds`) intercepts the `prerender` environment configuration and forces `rollupOptions.output.entryFileNames` to `prerender-entry.[hash].mjs`.
-- **Location**: [standard.js](file:///Users/francisfontaine/Documents/GitHub/utopie/packages/core/standard.js).
+- **Location**: [standard.js](packages/core/standard.js).
 
 ### 3. Client Build `index.html` Resolution Error (Astro 7 + Rollup)
 - **Problem**: The client build under Astro 7 fails with `Could not resolve entry module "index.html"`.
 - **Reason**: Astro 7 mutates `rolldownOptions.input` on the client environment configuration. When Rollup is used instead of Rolldown (default in Vite 7), Rollup ignores `rolldownOptions` and searches for `rollupOptions.input`. If empty, it defaults to looking for `index.html`.
 - **Workaround**: Our central Vite plugin `stnd-astro-7-workarounds` intercepts the Rollup `options(rollupOptions)` hook for the `client` environment, detects when `rollupOptions.input` is missing or resolving to default `index.html`, and copies inputs from `rolldownOptions.input` into `rollupOptions.input`.
-- **Location**: [standard.js](file:///Users/francisfontaine/Documents/GitHub/utopie/packages/core/standard.js).
+- **Location**: [standard.js](packages/core/standard.js).
 
 ### 4. Dev Mode SSR Dependency Optimization Crashes (Vite + Cloudflare workerd)
 - **Problem**: When loading pages in development using `workerd`, Vite optimizes SSR dependencies dynamically one-by-one. Each optimization run replaces compiled chunks, causing concurrent requests in the browser to crash with `504 Gateway Timeout` or `The file does not exist` (Vite issues [#20867](https://github.com/vitejs/vite/issues/20867) and [#22004](https://github.com/vitejs/vite/issues/22004)).
 - **Workaround**: A Vite plugin `ssrDepsPlugin` pre-declares all major dependencies (Svelte, markdown-it, prism, etc.) in `optimizeDeps.include` so they are fully optimized at server startup rather than on the fly. The **framework** half ships from `@stnd/cloudflare` (so every Standard-on-Cloudflare app gets it); each app passes its **own** deps (auth, payments, editor) via `ssrInclude` / `clientInclude`.
-- **Location**: [packages/cloudflare/ssr-deps.js](file:///Users/francisfontaine/Documents/GitHub/utopie/packages/cloudflare/ssr-deps.js) (framework deps); the app wires it in its `astro.config.mjs`.
+- **Location**: [packages/cloudflare/ssr-deps.js](packages/cloudflare/ssr-deps.js) (framework deps); the app wires it in its `astro.config.mjs`.
 
 ---
 
@@ -163,9 +162,9 @@ These are documented compiler/runtime quirks in Astro and Vite that we have acti
 
 | Need | Go |
 | :--- | :--- |
-| A project’s state + its to-dos | that project’s `README.md` · **[[PROJECTS]]** (dashboard + aggregated tasks) |
-| Le Framework (`@stnd/*`) + Spécifications | **[[STANDARD]]** · `packages/` · Le Manuel ([manual/](file:///Users/francisfontaine/Documents/GitHub/utopie/apps/stnd.build/modules/manual/content)) |
-| La philosophie + Guide utilisateur | Le Guide ([guide/](file:///Users/francisfontaine/Documents/GitHub/utopie/apps/stnd.gd/modules/guide/content)) · **[[GARDEN]]** |
+| A project's state + its to-dos | that project's `README.md` · **[[PROJECTS]]** (dashboard + aggregated tasks) |
+| The framework (`@stnd/*`) + specifications | **[[STANDARD]]** · `packages/` · The Manual ([manual/](apps/stnd.build/modules/manual/content/)) |
+| Philosophy + user guide | The Guide ([guide/](apps/stnd.gd/modules/guide/content/)) · **[[GARDEN]]** |
 | The product | **[[GARDEN]]** · `apps/stnd.gd/README.md` |
 | The substrate / vault conventions | **[[VAULT]]** · `vault/README.md` |
 | The human, the story, the *why* | the vault — [Atelier/README.md](vault/Atelier/README.md) (Human Context & Privacy) |
