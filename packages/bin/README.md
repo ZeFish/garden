@@ -71,7 +71,7 @@ Cloudflare headers. Verified by linking a built app’s `node_modules` (the
 ## What’s next — open
 
 Part of the [Road to Public Release](../README.md#-road-to-public-release).
-Rolls up into [[PROJECTS]].
+Rolls up into [the project board](../../README.md#the-project-board).
 
 - [ ] **Desert test in CI** (Phase 3/4) — once the `@stnd/*` packages are
       published, `npx @stnd/cli new my-garden && pnpm install && pnpm build`

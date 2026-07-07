@@ -140,7 +140,7 @@ import { provide, inject } from "@stnd/store";
 ## Todo
 
 Part of the [Road to Public Release](../README.md#-road-to-public-release)
-(Phase 1). Rolls up into [[PROJECTS]].
+(Phase 1). Rolls up into [the project board](../../README.md#the-project-board).
 
 - [ ] **Clean the export map** — `package.json` declares subpaths like
       `./modules/*/client` that don’t exist on disk. Prune the map to what ships.

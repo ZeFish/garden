@@ -2,7 +2,7 @@
 title: Garden
 aliases: []
 created: 2026-06-20 12:22
-modified: 2026-07-06 23:29
+modified: 2026-07-07 13:46
 last_audited: 2026-07-06
 maturity: tree
 mode: read
@@ -21,7 +21,7 @@ visibility: private
 
 > **The expression. Where the Vault becomes public — beautifully.**
 
-**Pastebin for Prose.** The fastest way from thought to a beautiful URL — paste any text (or a roll of photos), get a gorgeous page in ~10 seconds, no account needed. The **publication** of the Standard ecosystem: built on `@stnd/*` ([packages/README.md](../../packages/README.md)), fed by the Vault ([vault/README.md](../../vault/README.md)), served from the Cloudflare edge. The concept rests on *File over Web* — everything is defined inside the user's vault, shaped by the Standard.
+**Pastebin for Prose.** The fastest way from thought to a beautiful URL — paste any text (or a roll of photos), get a gorgeous page in ~10 seconds, no account needed. The **publication** of the Standard ecosystem: built on `@stnd/*` ([packages/README.md](../../packages/README.md)), fed by the Vault ([vault/README.md](../../vault/README.md)), served from the Cloudflare edge. The concept rests on *File over Web* — everything is defined inside the user’s vault, shaped by the Standard.
 
 > A utility, not a platform — like WeTransfer for files. Nature at its best: the organized
 > chaos — everything can change, anything can happen, the garden can be messy. Beliefs:
@@ -115,6 +115,9 @@ The homepage writer now uses full available width (`--line-width: 100%`) so the 
 Guide routing/linking was normalized: the index now uses `/guide/*` canonical links, legacy `/docs/*` URLs are redirected to current guide permalinks, and guide loaders now target the default structured sections (`1-philosophy`, `2-getting-started`, `3-protocols`) instead of the narrative `1-chapters` content set.
 
 ## What’s next — open
+
+## Editor
+- [ ] Remove the title field… not used anymore and it conflict the note that have one inside
 
 ### Profile note
 

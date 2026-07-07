@@ -214,7 +214,7 @@ OKLCH-based system generating harmony from `--color-accent`.
 ## Todo <!-- was "What's next — open" -->
 
 Part of the [Road to Public Release](../README.md#-road-to-public-release)
-(Phases 1–2). These roll up into [[PROJECTS]].
+(Phases 1–2). These roll up into [the project board](../../README.md#the-project-board).
 
 - [ ] **Purge dead dependencies** — `astro-icon`, `pdfjs-dist`, `html-to-md`,
       `dotenv`, `unist-util-visit`, `toposort`, `modern-normalize`, `dompurify`,
@@ -241,5 +241,5 @@ Ce paquet implémente les principes directeurs de l’écosystème Standard. Pou
 - **Architecture Système** : [4.1 Architecture](../../apps/stnd.build/modules/manual/content/4-system/4.1-architecture.md)
 - **Principes de Code** : [4.2 Code Standards](../../apps/stnd.build/modules/manual/content/4-system/4.2-code-standards.md)
 - **Normes de Documentation** : [4.9 Normes README](../../apps/stnd.build/modules/manual/content/4-system/4.9-readme-standard.md)
-- **Pilier Central** : [STANDARD.md](../../STANDARD.md)
+- **Le Standard** : [packages/README.md](../README.md)
 - **Entrée Monorepo** : [README.md](../../README.md)

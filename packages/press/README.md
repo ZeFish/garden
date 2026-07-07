@@ -275,7 +275,10 @@ Raw file (DOCX, PDF, etc.)
 
 ## Notes / Observations
 
-*(jot down anything noticed here — quirks, gotchas, ideas)*
+- The `::pattern` scanner also fires inside fenced code blocks — building a
+  page that *documents* the syntax (the Standard::Syntax book) logs
+  `⚠ Unprocessed pattern` for the example in its code fence. Harmless, but the
+  scanner should probably skip fenced/inline code.
 
 ## Todo
 

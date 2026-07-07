@@ -53,4 +53,4 @@ views:
       note.modified: 150
 ```
 
-→ [MANUAL](./MANUAL.md) (the reference book) · [GARDEN](./GARDEN.md) · [PROJECTS](./PROJECTS.md)
+→ [The bookshelf](https://stnd.build/manual) (the norm books + framework reference) · [The Garden](./apps/stnd.gd/README.md) · [The project board](./README.md#the-project-board)

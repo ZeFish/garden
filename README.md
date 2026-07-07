@@ -259,7 +259,7 @@ pnpm install
 cd apps/stnd.gd && pnpm dev      # the Garden (port 8089)
 ```
 
-There’s a CLI (`@stnd/bin`) to **bootstrap a new Standard project** — because Standard isn’t only stnd.gd: a self-hosted garden is the point, and that’s pure joy. *(TODO: review the bootstrap CLI + capture follow-ups — see [[PROJECTS]].)*
+There’s a CLI (`@stnd/bin`) to **bootstrap a new Standard project** — because Standard isn’t only stnd.gd: a self-hosted garden is the point, and that’s pure joy. *(Follow-ups tracked in [the project board](#the-project-board) above.)*
 
 **Requirements:** Node ≥ 18.14, pnpm.
 
@@ -310,12 +310,12 @@ These are documented compiler/runtime quirks in Astro and Vite that we have acti
 
 | Need | Go |
 | :--- | :--- |
-| A project’s state + its to-dos | that project’s `README.md` · **[[PROJECTS]]** (dashboard + aggregated tasks) |
-| The framework (`@stnd/*`) + specifications | **[[STANDARD]]** · `packages/` · The Manual ([manual/](apps/stnd.build/modules/manual/content/)) |
-| Philosophy + user guide | The Guide ([guide/](apps/stnd.gd/modules/guide/content/)) · **[[GARDEN]]** |
-| The product | **[[GARDEN]]** · `apps/stnd.gd/README.md` |
+| A project’s state + its to-dos | that project’s `README.md` · [the project board](#the-project-board) above |
+| The framework (`@stnd/*`) + specifications | [packages/README.md](packages/README.md) · The bookshelf ([stnd.build/manual](https://stnd.build/manual)) |
+| Philosophy + user guide | The Guide ([guide/](apps/stnd.gd/modules/guide/content/)) |
+| The product | [apps/stnd.gd/README.md](apps/stnd.gd/README.md) |
 | Repo automation skills | `skills/README.md` |
-| The substrate / vault conventions | **[[VAULT]]** · `vault/README.md` |
+| The substrate / vault conventions | [vault/README.md](vault/README.md) · [Standard::Vault](https://stnd.build/manual/vault) |
 | The human, the story, the *why* | the vault — [Atelier/README.md](vault/Atelier/README.md) (Human Context & Privacy) |
 
 > `AGENTS.md` / `CLAUDE.md` / `GEMINI.md` / `.github/copilot-instructions.md` only exist because AI tools auto-load those exact filenames. They point here. One source, zero drift.

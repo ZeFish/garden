@@ -60,7 +60,7 @@ These views are optimized for use within the **Standard Launcher** system, but c
 ## Todo
 
 Part of the [Road to Public Release](../README.md#-road-to-public-release)
-(Phase 1). Rolls up into [[PROJECTS]].
+(Phase 1). Rolls up into [the project board](../../README.md#the-project-board).
 
 - [ ] **Decide: package or fold?** `@stnd/views` has no `package.json`, so it is
       not importable as `@stnd/views` — it’s consumed by relative path. Either give
