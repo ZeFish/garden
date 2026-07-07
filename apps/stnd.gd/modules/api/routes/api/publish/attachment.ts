@@ -21,6 +21,7 @@
 import Log from "@stnd/log";
 import { getCorsHeaders } from "@stnd/server/cors";
 import { rateLimit } from "../../../rate-limit";
+import Author from "@modules/core/models/Author";
 
 const log = Log({ scope: "api/publish/attachment" });
 
@@ -37,13 +38,6 @@ const ALLOWED_IMAGE_TYPES = [
   "image/avif",
 ];
 
-async function hashApiKey(key: string): Promise<string> {
-  const msgUint8 = new TextEncoder().encode(key);
-  const hashBuffer = await crypto.subtle.digest("SHA-256", msgUint8);
-  const hashArray = Array.from(new Uint8Array(hashBuffer));
-  return hashArray.map((b) => b.toString(16).padStart(2, "0")).join("");
-}
-
 export async function POST({ request, locals }: any) {
   try {
     const { root } = locals;
@@ -57,11 +51,7 @@ export async function POST({ request, locals }: any) {
       return json({ error: "Missing x-api-key header" }, 401);
     }
 
-    const keyHash = await hashApiKey(apiKey);
-    const user = await root.db
-      .prepare('SELECT id, username FROM "user" WHERE api_key_hash = ?')
-      .bind(keyHash)
-      .first();
+    const user = await Author.resolveApiKey(root.db, apiKey);
 
     if (!user) {
       return json({ error: "Invalid API key" }, 401);
@@ -169,11 +159,7 @@ export async function GET({ request, locals }: any) {
       return json({ error: "Missing x-api-key header" }, 401);
     }
 
-    const keyHash = await hashApiKey(apiKey);
-    const user = await root.db
-      .prepare('SELECT id, username FROM "user" WHERE api_key_hash = ?')
-      .bind(keyHash)
-      .first();
+    const user = await Author.resolveApiKey(root.db, apiKey);
 
     if (!user) {
       return json({ error: "Invalid API key" }, 401);

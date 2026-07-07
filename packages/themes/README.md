@@ -1,14 +1,21 @@
 ---
 title: "@stnd/themes"
-status: active
+aliases: []
+created: 2026-07-04 23:28
+modified: 2026-07-05 19:17
 maturity: tree
-type: package
+mode: read
+publish: false
+status: active
 tags:
   - package
   - stnd
+theme: kernel
+type: package
+visibility: private
 ---
 
-# @stnd/themes
+# @[stnd](../README)/themes
 
 Temperaments and design variations for the Standard Ecosystem.
 
@@ -18,7 +25,7 @@ A theme is a personality you can put on a site: colors, fonts, mood. Each one
 lives in its own folder with one file that holds all its actual values
 (`tokens.yaml`) — edit that file, run one command, and every format that theme
 ships in (web CSS, the Obsidian vault note, Zed/VS Code editor themes, even
-Reveal's Swift code) regenerates from it. You never hand-edit a generated file.
+Reveal’s Swift code) regenerates from it. You never hand-edit a generated file.
 
 **Use an existing theme on your site:**
 
@@ -28,8 +35,8 @@ standard({ moduleLoad: ["@stnd/themes/editorial"] });
 ```
 
 **Make a new theme:** copy an existing theme folder, edit `tokens.yaml`, run
-`node packages/themes/tools/build-tokens.mjs <theme-name>`. See "Creating a
-Theme" below for the full 5-file recipe.
+`node packages/themes/tools/build-tokens.mjs <theme-name>`. See “Creating a
+Theme” below for the full 5-file recipe.
 
 ## Overview
 
@@ -100,6 +107,7 @@ packages/themes/<theme-name>/
 
 #### `tokens.yaml`
 Specifies metadata and token values. Web-only structural CSS must stay in the `.scss` file.
+
 ```yaml
 meta:
   id: reveal
@@ -118,13 +126,16 @@ tokens:
   font-header: '"DIN Condensed", sans-serif'
   line-height: "1.2"
 ```
+
 After creating/updating this file, run the token builder to generate `_tokens.generated.scss`:
+
 ```bash
 node packages/themes/tools/build-tokens.mjs <theme-name>
 ```
 
 #### `<theme-name>.scss`
 Sass stylesheet that overrides layout variables or implements theme-specific aesthetics. It must use `@use "./tokens.generated";`.
+
 ```scss
 @use "./tokens.generated";
 
@@ -140,6 +151,7 @@ Sass stylesheet that overrides layout variables or implements theme-specific aes
 
 #### `index.module.js`
 The module declaration. Defines styles and registers the font packages as dependencies so the loader loads them automatically.
+
 ```javascript
 export default {
   id: "theme-<theme-name>",
@@ -155,6 +167,7 @@ export default {
 
 #### `register.js`
 Exposes metadata used by the editor/UI theme dropdowns.
+
 ```javascript
 export default () => ({
   id: "<theme-name>",
@@ -165,6 +178,7 @@ export default () => ({
 
 #### `actions.js`
 Registers a command palette action to apply and persist the theme (e.g. trigger `::theme-<theme-name>`).
+
 ```javascript
 import Log from "@stnd/log";
 import { saveVisitorPreferences } from "../../garden/Visitor";
@@ -209,32 +223,36 @@ the **web** uses `@stnd/themes` directly, and the **Obsidian plugin** bundles
 
 ### 🔄 Bidirectional Synchronization Tools
 
-The historical design drift between Francis's hand-maintained vault notes at `Kernel/Themes/*` and the package's canonical codebase has been resolved. Two powerful automation scripts have been added under `packages/themes/tools/` to enable seamless bidirectional syncing:
+The historical design drift between Francis’s hand-maintained vault notes at `Kernel/Themes/*` and the package’s canonical codebase has been resolved. Two powerful automation scripts have been added under `packages/themes/tools/` to enable seamless bidirectional syncing:
 
 #### 1. Export package themes to your vault
-To populate your vault's `Kernel/Themes/` folder with themes from the package (without overwriting any of your existing custom vault themes):
+To populate your vault’s `Kernel/Themes/` folder with themes from the package (without overwriting any of your existing custom vault themes):
+
 ```bash
 node packages/themes/tools/convert-themes-to-vault.js
 ```
-This parses each package's `tokens.yaml` and `.scss` overrides, generates clean Obsidian-friendly theme notes with frontmatter metadata, embeds, and nesting, and writes them into your vault.
+
+This parses each package’s `tokens.yaml` and `.scss` overrides, generates clean Obsidian-friendly theme notes with frontmatter metadata, embeds, and nesting, and writes them into your vault.
 
 #### 2. Import vault modifications back to the package
 If you edited design tokens or custom styling rules directly inside your Obsidian vault and want to merge those changes back into the package (centralizing them in git):
+
 ```bash
 node packages/themes/tools/sync-vault-to-packages.js
 ```
+
 This tool:
 - Scans `Kernel/Themes/*.md` files in your vault that match a package theme name.
 - Parses the CSS code block, separating the CSS variables (design tokens) from custom rule selectors.
-- Merges the updated design tokens back into the package's `tokens.yaml`.
-- Un-indents and updates the package's `<theme>.scss` with the custom layout rules.
+- Merges the updated design tokens back into the package’s `tokens.yaml`.
+- Un-indents and updates the package’s `<theme>.scss` with the custom layout rules.
 
 ### The `scripts/` pipeline — multi-target theme codegen
 
 Separate from `tools/build-tokens.mjs` above (web/SCSS/Obsidian only): `scripts/build.js`
-turns every theme's `tokens.yaml` into **non-web** target formats too, via a small
+turns every theme’s `tokens.yaml` into **non-web** target formats too, via a small
 adapter-per-target system. Same rule as everywhere else in this package —
-**`tokens.yaml` is the one source of truth; every file under a theme's `generated/`
+**`tokens.yaml` is the one source of truth; every file under a theme’s `generated/`
 folder is overwritten on the next run, never hand-edited.**
 
 ```bash
@@ -247,8 +265,8 @@ For each theme, this writes into `<theme>/generated/<adapter-name>/`:
 | Adapter | Output | Consumer |
 |---|---|---|
 | `reveal` | `Theme.swift` (`Palette`/`Typo`/`Rhythm`) | `apps/reveal` — see below |
-| `zed` | a Zed editor theme JSON | Zed's theme picker |
-| `vscode` | a VS Code theme extension | VS Code's theme picker |
+| `zed` | a Zed editor theme JSON | Zed’s theme picker |
+| `vscode` | a VS Code theme extension | VS Code’s theme picker |
 | `obsidian` | an Obsidian-flavoured theme note | the vault |
 | `homeassistant` | a Home Assistant theme YAML | Home Assistant |
 
@@ -258,34 +276,34 @@ against every theme automatically, no registration step.
 
 **Reveal actually consumes its generated output** — `apps/reveal/Sources/Reveal/
 Theme.swift` is a **symlink** to `packages/themes/reveal/generated/reveal/Theme.swift`,
-so `swift build` compiles straight through it. Tune Reveal's palette by editing
+so `swift build` compiles straight through it. Tune Reveal’s palette by editing
 `packages/themes/reveal/tokens.yaml` and re-running the command above; never edit
-the Swift file directly (a hand edit is a symlink target, so it'd edit the
+the Swift file directly (a hand edit is a symlink target, so it’d edit the
 generated file in place and get overwritten by the next regenerate anyway).
 `color-accent` (and any other colour) can be a single scheme-agnostic value —
-Reveal's Leica-red accent is deliberately the same in both light and dark — or
+Reveal’s Leica-red accent is deliberately the same in both light and dark — or
 split as `color-light-*`/`color-dark-*`; the build falls back to the unprefixed
 key when the scheme-specific one is missing. Reveal-only tokens
 (`color-{light,dark}-elevated`, `color-{light,dark}-photoFrame` — a photo-culling
-app needs a couple of extras a note theme doesn't) are read straight from
+app needs a couple of extras a note theme doesn’t) are read straight from
 `tokens.yaml` when present, and only approximated (lighten/darken off the
-background) for themes that don't define them.
+background) for themes that don’t define them.
 
 After running either tool, simply rebuild the Obsidian plugin to package the latest themes:
+
 ```bash
 # In apps/stnd-obsidian
 pnpm run build
 ```
 
-
 ## Notes / Observations
 
-_(jot down anything noticed here — quirks, gotchas, ideas)_
+*(jot down anything noticed here — quirks, gotchas, ideas)*
 
 ## Todo
 
 - [ ] **Themes product decision (to discuss)** — Francis creates a lot of them (10+), and loves doing so. Do we let users create their own (feature)? Do we ship all themes but only document ~6 of them? How do we manage curation vs. infinity?
-- [ ] **Terminology** — Keep "theme" (like the frontmatter `theme:`) rather than "temperament". Align the documentation once confirmed.
+- [ ] **Terminology** — Keep *“theme”* (like the frontmatter `theme:`) rather than *“temperament”*. Align the documentation once confirmed.
 - [ ] **Theme creation/editing UX** (the next fun project) — a visual tool to
       author/tweak `tokens.yaml` live instead of hand-editing YAML. Ties directly
-      into `@stnd/lab`'s live token inspector — that's probably the starting point.
+      into `@stnd/lab`‘s live token inspector — that’s probably the starting point.

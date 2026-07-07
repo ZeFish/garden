@@ -1,27 +1,29 @@
 ---
 title: "@stnd/styles"
-status: active
+aliases: []
+created: 2026-07-04 23:27
+modified: 2026-07-05 19:16
 maturity: tree
-type: package
+mode: read
+publish: false
+status: active
 tags:
   - package
   - stnd
+theme: kernel
+type: package
+visibility: private
 ---
 
-# @stnd/styles
+# @[stnd](../README)/styles
 
-The CSS typography and design system framework for the Standard Ecosystem.
+> The CSS typography and design system framework for the Standard Ecosystem.
 
-## ELI5
+---
 
-This is the CSS. One seed color in, a whole harmonious palette out; one base
-font size in, a whole readable type scale out. You almost never touch this
-package directly — it's on automatically (see `@stnd/modules/styles` in the
-Gold Standard). You touch it when you want to *change* the numbers behind the
-look (the golden-ratio scale, the OKLCH color math) rather than a specific
-theme's colors (that's `@stnd/themes`).
+This is the CSS. One seed color in, a whole harmonious palette out; one base font size in, a whole readable type scale out. You almost never touch this package directly — it’s on automatically (see `@stnd/modules/styles` in the Gold Standard). You touch it when you want to *change* the numbers behind the look (the golden-ratio scale, the OKLCH color math) rather than a specific theme’s colors (that’s `@stnd/themes`).
 
-**You're already using it.** Nothing to install or configure for a normal site.
+**You’re already using it.** Nothing to install or configure for a normal site.
 
 ## Overview
 
@@ -33,9 +35,9 @@ theme's colors (that's `@stnd/themes`).
 
 The system rejects arbitrary pixel coordinates. All spacing, font scaling, and line heights are tied to three mathematical constants:
 
-*   **Golden Ratio** ($\phi \approx 1.618$): Governs structural widths, block margins, and main layout columns.
-*   **Silver Ratio** ($\theta \approx 1.414$): Governs the typographic scale and base vertical rhythm.
-*   **Halfstep** ($\sqrt{\phi} \approx 1.272$): Square root of the Golden Ratio, used for subheadings, margins, and inline gaps.
+- **Golden Ratio** ($\phi \approx 1.618$): Governs structural widths, block margins, and main layout columns.
+- **Silver Ratio** ($\theta \approx 1.414$): Governs the typographic scale and base vertical rhythm.
+- **Halfstep** ($\sqrt{\phi} \approx 1.272$): Square root of the Golden Ratio, used for subheadings, margins, and inline gaps.
 
 ---
 
@@ -60,12 +62,12 @@ Standard applies a strict modular font scale to prevent typographic clashes. Bod
 
 Vertical rhythm is managed through a base unit `--space` (usually $1\text{rem}$ / $16\text{px}$). Multiples and fractions are locked:
 
-*   **Standard Spacing (Multiples)**:
-    *   `--space-2`, `--space-4`, `--space-8`, `--space-12`
-*   **Sub-units (Fractions)**:
-    *   `--space-half` (0.5x), `--space-third` (0.33x), `--space-d4` (0.25x), `--space-d8` (0.125x)
+- **Standard Spacing (Multiples)**:
+    - `--space-2`, `--space-4`, `--space-8`, `--space-12`
+- **Sub-units (Fractions)**:
+    - `--space-half` (0.5x), `--space-third` (0.33x), `--space-d4` (0.25x), `--space-d8` (0.125x)
 
-Elements align to this grid through a strict rule: *the sum of an element's font-size, line-height, and margins must always be a multiple of `--space`.*
+Elements align to this grid through a strict rule: *the sum of an element’s font-size, line-height, and margins must always be a multiple of `--space`.*
 
 ---
 
@@ -85,9 +87,9 @@ Instead of hardcoding colors, the system generates complete color palettes dynam
 
 Specialized styling rules load automatically depending on document attributes:
 
-*   **Prose Mode** (`.prose`): Restricts reading width to an optimal measure ($\approx 65\text{ch}$) to prevent eye strain.
-*   **Dark Mode**: Evaluated via system settings (`prefers-color-scheme`) or overridden with the `.theme-dark` class.
-*   **E-Ink Mode** (`.standard-eink`): Strips out all transforms, blurs, and animations, switching colors to pure high-contrast black and white to prevent ghosting on e-readers.
+- **Prose Mode** (`.prose`): Restricts reading width to an optimal measure ($\approx 65\text{ch}$) to prevent eye strain.
+- **Dark Mode**: Evaluated via system settings (`prefers-color-scheme`) or overridden with the `.theme-dark` class.
+- **E-Ink Mode** (`.standard-eink`): Strips out all transforms, blurs, and animations, switching colors to pure high-contrast black and white to prevent ghosting on e-readers.
 
 ---
 
@@ -100,9 +102,7 @@ In your main SCSS stylesheet or Astro entry point:
 @use "@stnd/styles/standard.scss";
 ```
 
-> Most apps never need this — the Gold Standard `@stnd/modules/styles` module
-> injects the stylesheet automatically. Import it manually only when composing
-> your own SCSS entry point.
+> Most apps never need this — the Gold Standard `@stnd/modules/styles` module injects the stylesheet automatically. Import it manually only when composing your own SCSS entry point.
 
 ### Style Files Anatomy
 - `standard.scss`: Framework index.
@@ -117,19 +117,18 @@ In your main SCSS stylesheet or Astro entry point:
 
 ## Notes / Observations
 
-_(jot down anything noticed here — quirks, gotchas, ideas)_
+*(jot down anything noticed here — quirks, gotchas, ideas)*
 
 ## Todo
 
 - [ ] **CSS framework audit / cleanup** — verify that everything is still up to our standard (the initial draft is old; a cleanup is likely possible).
-- [ ] Feeds into the future theme creation/editing UX (see `@stnd/themes` Todo) —
-      that UX will need to expose these tokens live.
+- [ ] Feeds into the future theme creation/editing UX (see `@stnd/themes` Todo) — that UX will need to expose these tokens live.
 
 ---
 
 ## 🔗 Liens & Normes
 
-Ce paquet de styles implémente la charte visuelle et les tokens de l'écosystème Standard. Pour plus de détails sur les spécifications graphiques et de code, consultez :
+Ce paquet de styles implémente la charte visuelle et les tokens de l’écosystème Standard. Pour plus de détails sur les spécifications graphiques et de code, consultez :
 - **Architecture Système** : [4.1 Architecture](../../apps/stnd.build/modules/manual/content/4-system/4.1-architecture.md)
 - **Principes de Code** : [4.2 Code Standards](../../apps/stnd.build/modules/manual/content/4-system/4.2-code-standards.md)
 - **Normes de Documentation** : [4.9 Normes README](../../apps/stnd.build/modules/manual/content/4-system/4.9-readme-standard.md)

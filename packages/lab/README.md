@@ -1,14 +1,21 @@
 ---
 title: "@stnd/lab"
-status: active
+aliases: []
+created: 2026-07-05 07:41
+modified: 2026-07-05 19:22
 maturity: sprout
-type: package
+mode: read
+publish: false
+status: active
 tags:
   - package
   - stnd
+theme: kernel
+type: package
+visibility: private
 ---
 
-# @stnd/lab
+# @[stnd](../README)/lab
 
 Development tools and inspectors for the Standard Ecosystem.
 
@@ -16,10 +23,10 @@ Development tools and inspectors for the Standard Ecosystem.
 
 Press Cmd+S (or Ctrl+S) on any Standard site in dev mode and a panel slides
 open showing every CSS token in play — colors, spacing, type scale — editable
-live. It's how you tune a theme by feel instead of guessing values and
+live. It’s how you tune a theme by feel instead of guessing values and
 rebuilding.
 
-**It's already on** — `@stnd/lab` is a Gold Standard module, so any
+**It’s already on** — `@stnd/lab` is a Gold Standard module, so any
 `@stnd/core` app gets it automatically in dev mode. Nothing to install.
 
 ## Overview
@@ -53,7 +60,7 @@ The `Lab` component is typically injected automatically by the `@stnd/core` inte
 ```
 
 ## Shortcuts
-- `Cmd/Ctrl + S`: Toggle the Lab panel open/dormant (overrides the browser's save dialog).
+- `Cmd/Ctrl + S`: Toggle the Lab panel open/dormant (overrides the browser’s save dialog).
 - `Cmd/Ctrl + D`: Same toggle, alternate binding.
 - `Shift + Cmd/Ctrl + D`: Toggle debug overlays (`stnd-debug` class + on-page debug info), independent of the panel itself.
 

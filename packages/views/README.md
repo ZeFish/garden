@@ -1,28 +1,32 @@
 ---
 title: "@stnd/views"
+aliases: []
+created: 2026-07-05 07:52
+modified: 2026-07-05 19:24
+maturity: seed
+mode: read
+publish: false
 status: active
-maturity: sprout
-type: package
 tags:
   - package
   - stnd
+theme: kernel
+type: package
+visibility: private
 ---
 
-# @stnd/views
+# @[stnd](../README)/views
 
 Shared UI views and application-level components for the Standard Ecosystem.
 
-## ELI5
+> [!important]
+> There’s no `package.json` here, so `@stnd/views` isn’t a real importable name; nothing in the repo currently imports these two files at all.
 
-Two full-screen Svelte views (a file navigator, a settings page) that were
-meant as reference implementations for the launcher's "view" system — see
-`@stnd/launcher`'s README for what a "view" is. There's no `package.json`
-here, so `@stnd/views` isn't a real importable name; nothing in the repo
-currently imports these two files at all.
-
-## Overview
+---
 
 `@stnd/views` provides full-screen or modular UI views built with Svelte 5. These views are designed to be used as parts of larger applications, such as within the `@stnd/launcher` command palette or as dedicated pages.
+
+Two full-screen Svelte views (a file navigator, a settings page) that were meant as reference implementations for the launcher’s *“view”* system — see `@stnd/launcher`‘s README for what a *“view”* is.
 
 ## Available Views
 
@@ -36,9 +40,9 @@ A comprehensive settings management interface.
 
 ## Usage
 
-There's no package to import from yet (see ELI5 above). If you want to use
+There’s no package to import from yet (see ELI5 above). If you want to use
 one of these views today, copy the file or import it by relative path from
-wherever you're using it — there's no stable public entry point.
+wherever you’re using it — there’s no stable public entry point.
 
 ## Integration
 These views are optimized for use within the **Standard Launcher** system, but can also be used as standalone components in any Svelte 5 application.
@@ -46,7 +50,7 @@ These views are optimized for use within the **Standard Launcher** system, but c
 ## Notes / Observations
 
 - `@stnd/launcher/launcher.ts` used to import both files via
-  `./views/NavigatorView.svelte` — a relative path that doesn't exist inside
+  `./views/NavigatorView.svelte` — a relative path that doesn’t exist inside
   `packages/launcher/` (the files live here, in `packages/views/`, a sibling
   package). Confirmed dead: neither imported binding was referenced anywhere
   else in that file, so the bundler silently tree-shook the broken import
@@ -59,7 +63,7 @@ Part of the [Road to Public Release](../README.md#-road-to-public-release)
 (Phase 1). Rolls up into [[PROJECTS]].
 
 - [ ] **Decide: package or fold?** `@stnd/views` has no `package.json`, so it is
-      not importable as `@stnd/views` — it's consumed by relative path. Either give
+      not importable as `@stnd/views` — it’s consumed by relative path. Either give
       it a real `package.json` or fold its two Svelte views into `@stnd/launcher`.
-      *Recommendation: fold — two files don't justify a package, and nothing
+      *Recommendation: fold — two files don’t justify a package, and nothing
       currently wires them up as live views anyway.*

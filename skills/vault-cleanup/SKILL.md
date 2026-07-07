@@ -1,27 +1,63 @@
 ---
 name: vault-cleanup
-description: Cleans up formatting in Obsidian Vault markdown files. Use this when the user asks to clean up notes, remove emojis from headers, or standardize text formatting across their vault or specific files.
+description: Safely normalizes markdown note formatting in the Atelier vault (remove emojis from ATX headers and trim trailing whitespace). Use when the user asks to clean up note formatting in one file or a scoped folder.
 ---
 
 # Vault Cleanup
 
-This skill provides a script to standardize and clean up markdown files in the user's Obsidian Vault. Currently, it removes emojis from markdown headers (H1-H6) and trims trailing whitespace.
+This skill provides a safe formatter for markdown notes in the Atelier vault.
+It performs two transformations only:
 
-## Usage
+1. Remove emoji glyphs from ATX headers (`#` to `######`) outside fenced code blocks.
+2. Trim trailing spaces and tabs at line end.
 
-To clean up a specific file or all files in a directory:
+## When to use this skill
 
-1. Execute the provided script using the `run_shell_command` tool.
-2. Pass the path to the file or directory as an argument.
+- The user asks to normalize note formatting.
+- The user asks to remove emojis from note titles/headings.
+- The user asks to clean a specific note or a specific active folder.
+
+## Inputs
+
+- **Required**: target path (file or folder).
+- **Optional**: `--dry-run` to preview without writing changes.
+- **Optional**: `--include-archive` only when the user explicitly confirms archive mutation.
+
+## Safety boundaries
+
+- Never edit `Quarantine/`.
+- Do not edit `Archive/` unless the user explicitly confirms and you pass `--include-archive`.
+- Confirm before running recursively on broad paths (vault root, `Logs/`, `Journal/`, or any high-volume folder).
+- Prefer `--dry-run` first for directory-wide operations.
+- Do not change frontmatter keys, note content semantics, filenames, or links.
+
+## Execution workflow
+
+1. Resolve the user target path.
+2. If the target is large or recursive, run `--dry-run` first and report scope.
+3. Run the cleanup script on the exact confirmed path.
+4. Report summary counts and any skipped paths.
+
+## Output contract
+
+After a successful run, the script reports:
+- `Visited files`
+- `Changed files`
+- `Headers cleaned`
+- `Trailing-space trims`
+- `Skipped paths`
+
+No other transformations are allowed.
+
+## Examples
 
 ```bash
-node <path-to-skill-directory>/scripts/cleanup.js "apps/portfolio/vault/Logs/260609.md"
+# Single file
+node Kernel/ia/skills/vault-cleanup/scripts/cleanup.js "Logs/260609.md"
+
+# Folder preview (no writes)
+node Kernel/ia/skills/vault-cleanup/scripts/cleanup.js "Logs" --dry-run
+
+# Explicit archive run (requires prior user confirmation)
+node Kernel/ia/skills/vault-cleanup/scripts/cleanup.js "Archive/Chapitre 26/Logs" --include-archive
 ```
-
-You can pass a directory to process all `.md` files within it recursively:
-
-```bash
-node <path-to-skill-directory>/scripts/cleanup.js "apps/portfolio/vault/Logs"
-```
-
-Always confirm with the user before running the cleanup script on a large directory (like the root of the vault) since it mutates files en masse.

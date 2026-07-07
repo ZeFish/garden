@@ -2,7 +2,7 @@
 title: Garden
 aliases: []
 created: 2026-06-20 12:22
-modified: 2026-07-02 00:03
+modified: 2026-07-05 18:21
 maturity: tree
 mode: read
 publish: false
@@ -16,7 +16,7 @@ type: project
 visibility: private
 ---
 
-# Garden
+# The Garden
 
 **Pastebin for Prose.** The fastest way from thought to a beautiful URL — paste any text, get a gorgeous page in ~10 seconds, no account needed. The **publication** pillar of the Standard ecosystem: built on `@stnd/*`, served from the Cloudflare edge.
 
@@ -227,3 +227,63 @@ Cette application est l’implémentation de référence du produit Jardin (Gard
 - **Normes de Documentation** : [4.9 Normes README](../stnd.build/modules/manual/content/4-system/4.9-readme-standard.md)
 - **Pilier Central** : [STANDARD.md](../../STANDARD.md)
 - **Entrée Monorepo** : [README.md](../../README.md)
+
+# Standard Garden
+
+> *« Pastebin for Prose. Turn any text into a gorgeous webpage in 10 seconds. No account needed. »*
+
+**La documentation officielle du projet.** Réorganisée le 11 juin 2026 — l’ancien pêle-mêle (64 notes de brainstorm) vit dans [[Standard-Garden/Archive|Archive]], rien n’est perdu.
+
+---
+
+## 📚 Les documents de référence
+
+| Document | C’est quoi | Quand le lire |
+|---|---|---|
+| **[[What Is Standard Garden]]** | Le manifeste — le trou dans le web, la philosophie, comment l’expliquer à chacun | Quand les mots ne viennent pas |
+| **[[../../../Projets/Garden/Histoire et décisions]]** | Le récit du début à aujourd’hui + le registre des 10 décisions structurantes + les 4 invariants | Quand on se demande *« pourquoi c’est comme ça ? »* |
+| **[[../../../Projets/Garden/Lexique]]** | Le vocabulaire canonique : press, ink/paper, annual/perennial, mycelium, temperaments… | Avant de nommer quoi que ce soit |
+| **[[../../../Projets/Garden/Idées en réserve]]** | L’inventaire du brainstorm avec statut (✅ construit / 🔶 partiel / ⬜ en réserve) | Quand on cherche la prochaine feature |
+| **[[../../../Projets/Standard/Standard — Audit global et feuille de route]]** | La boussole : la carte des 3 domaines + les Horizons 0→3 | Pour savoir quoi faire maintenant |
+| `apps/stnd.gd/STATE.md` | La carte technique (code) — modules, data layer, sécurité | Avant de toucher au code |
+| **[[IA — Onboarding]]** | Le *« tu es ici »* pour toute session IA — qui est Francis, la carte, l’état | Au début de chaque session avec l’IA |
+| **[[../../../Projets/Standard/Journal]]** | Les entrées de session (`pnpm journal` → daily notes) | Pour retrouver *« qu’est-ce qu’on a fait telle journée »* |
+
+### Et la doc *du produit* ? Elle vit dans CE vault (file-over-app en action)
+
+| Contenu | Où l’éditer | Servi par |
+|---|---|---|
+| **Doc utilisateur** (18 notes — nettoyées le 11 juin, complétées le 12 : + Mycelium, Account, Writer) | `Kernel/Guide/` | standard.garden`/docs` (module `guide` de stnd.gd) |
+| **Manuel framework** (réorganisé le 11 juin : Guides · Vault · Framework (28 pkg auto-sync) · pages d’erreur) | `Kernel/Manual/` | stnd.build`/manual` (module `manual`) |
+| **Runbooks dev** (secrets, Stripe, notes) | `apps/stnd.gd/docs/` (repo) | personne — interne |
+
+*Le chemin : `apps/portfolio/vault` et `utopie/vault/Atelier` sont des symlinks vers ce vault. Tu édites une note dans Obsidian → le site la sert. C’est déjà la philosophie du projet appliquée à sa propre doc.*
+
+---
+
+## 🗺️ La carte en une phrase
+
+***Le Studio (utopie.studio) définit un Standard (stnd.build) ; le Garden (stnd.gd) est le premier jardin qui le respecte.***
+
+| Propriété | Rôle | État |
+|---|---|---|
+| **standard.garden** | Le produit — le SaaS | 🟢 En prod, billing prêt à activer |
+| **stnd.build** | Le standard — manuels dev + créateur | 🟡 Manuel + section Story (manifeste, histoire, lexique) en ligne — reste la landing et la Spec |
+| **utopie.studio** | Le studio — la signature | ⚪ À naître |
+
+## 📍 Où nous sommes (11 juin 2026)
+
+- ✅ **Horizon 0** (sécurité) : fait — secrets, compost, rate-limiting *(3 actions manuelles restantes, voir la boussole)*
+- ✅ **Horizon 1** (finir le produit) : boucle anonyme vérifiée, billing Stripe construit, modération active, passkeys finies — *reste custom domains + activation Stripe*
+- ⏳ **Horizon 2** : la vision file-over-app — la note de profil comme dashboard ([[../../../Projets/Standard/Vision et développement du projet Standard Garden]])
+- ⏳ **Horizon 3** : l’écosystème des trois domaines
+
+## 🧭 Les 4 invariants (le test de toute idée)
+
+1. **Beauty is default** · 2. **Friction is the enemy** · 3. **Le fichier t’appartient** · 4. **Soutenable par architecture**
+
+---
+
+## 🗄️ L’archive
+
+[[Standard-Garden/Archive|Archive/]] contient tout le brainstorm 2025–2026 : les Blueprints fondateurs (déc. 2025), les notes de la première génération (*« Standard Garden 1 »*), les sessions AI de l’ère Zed, les transcripts de chat. **Consulter, ne plus éditer** — les idées encore vivantes sont indexées dans [[../../../Projets/Garden/Idées en réserve]].

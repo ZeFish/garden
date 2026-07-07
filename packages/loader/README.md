@@ -1,21 +1,28 @@
 ---
 title: "@stnd/loader"
-status: active
+aliases: []
+created: 2026-07-05 07:44
+modified: 2026-07-05 19:23
 maturity: sprout
-type: package
+mode: read
+publish: false
+status: active
 tags:
   - package
   - stnd
+theme: kernel
+type: package
+visibility: private
 ---
 
-# @stnd/loader
+# @[stnd](../README)/loader
 
 Content ingestion loaders for the Standard Ecosystem, built as custom Astro Content Collection Loaders.
 
 ## ELI5
 
-This is how an Astro site's content collections point at something that
-isn't a local `src/content/` folder — an Obsidian vault (with wikilinks and
+This is how an Astro site’s content collections point at something that
+isn’t a local `src/content/` folder — an Obsidian vault (with wikilinks and
 frontmatter) or a Notion database. Define the collection once with the right
 loader, then use `getCollection()` like any normal Astro content collection.
 
@@ -98,9 +105,8 @@ export const collections = { notion };
 
 ## Notes / Observations
 
-_(jot down anything noticed here — quirks, gotchas, ideas)_
+*(jot down anything noticed here — quirks, gotchas, ideas)*
 
 ## Todo
 
 - [ ] Nothing tracked yet.
-

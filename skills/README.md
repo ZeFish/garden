@@ -1,14 +1,26 @@
+---
+aliases: []
+created: 2026-06-13 21:05
+modified: 2026-07-05 18:23
+mode: read
+publish: false
+tags: []
+theme: kernel
+type: note
+visibility: private
+---
+
 # Skills
 
-This folder is the **single source of truth** for repo skills. A "skill" is a
+This folder is the **single source of truth** for repo skills. A *“skill”* is a
 `SKILL.md` (what it does + when to use it) plus optional `scripts/`. Claude
 auto-discovers them; other agents are pointed here from their own config files.
 
-## What's here
+## What’s here
 
 | Skill | Does | Run |
 |---|---|---|
-| `vault-append-daily/` | Append a timestamped entry to today's Obsidian daily note (`Logs/YYMMDD.md`) — creates the file if missing, stamps time + git status. | `node skills/vault-append-daily/scripts/append.js "message"` |
+| `vault-append-daily/` | Append a timestamped entry to today’s Obsidian daily note (`Logs/YYMMDD.md`) — creates the file if missing, stamps time + git status. | `node skills/vault-append-daily/scripts/append.js "message"` |
 | `vault-cleanup/` | Strip emojis from markdown headers (H1–H6) and trim trailing whitespace, on a file or a directory (recursive). | `node skills/vault-cleanup/scripts/cleanup.js <path>` |
 | `note-design/` | Restyle a single note via the stnd-obsidian token engine — apply a named `theme:`, fonts, colors, rhythm; knows the ~36 themes + local fonts. Safe frontmatter merge (backs up, never duplicates keys). | `node skills/note-design/scripts/set-tokens.mjs <note.md> theme=book accent=#b45309` |
 | `*.skill` | The same skills packaged as zip bundles — a portable/distributable export. | unzip to install elsewhere |
@@ -17,7 +29,7 @@ auto-discovers them; other agents are pointed here from their own config files.
 > or `vault/`. They mutate files — confirm before running `vault-cleanup` on a
 > large directory.
 
-## The SKILL.md format (Anthropic "Agent Skills")
+## The SKILL.md format (Anthropic *“Agent Skills”*)
 
 ```md
 ---
@@ -37,6 +49,41 @@ Rules of thumb: the folder name should equal `name`; the `description` is the
 trigger (load it with keywords); `scripts/` are plain executables (node/bash/python)
 the agent runs via the shell.
 
+## Skill quality standard (v1)
+
+Use this checklist before considering a skill ready.
+
+### 1) Contract clarity
+- `description` must include both **what it does** and **when to trigger it**.
+- `name` must match folder name exactly.
+- `SKILL.md` must define an explicit output/behavior contract (what changes, what must never change).
+
+### 2) Required SKILL.md sections
+Every skill should include, in this order:
+1. **When to use this skill**
+2. **Inputs**
+3. **Safety boundaries**
+4. **Execution workflow**
+5. **Output contract**
+6. **Examples**
+
+### 3) Vault safety baseline
+- Never edit `Quarantine/`.
+- Never mutate `Archive/` unless the user explicitly confirms.
+- Confirm before any large recursive mutation.
+- Prefer dry-run first for bulk operations.
+- Do not rewrite frontmatter structure unless explicitly requested.
+
+### 4) Script ergonomics baseline
+- Support `--dry-run` when the script can mutate many files.
+- Print a concise summary (`visited`, `changed`, `skipped`).
+- Exit non-zero on invalid paths/arguments.
+- Avoid destructive defaults.
+
+### 5) Language and portability
+- Keep `SKILL.md` in English for cross-agent portability.
+- Keep commands copy-pastable from repo root.
+
 ## Where each agent looks (the inconvenient truth)
 
 There is **no universal folder every AI scans.** Each reads its own location, and
@@ -50,22 +97,22 @@ the `SKILL.md` format is Anthropic-specific:
 | **GitHub Copilot** | `.github/copilot-instructions.md`. |
 | **Codex / Jules / most others** | `AGENTS.md`. |
 
-For every non-Anthropic agent a "skill" degrades to **"a script + a note in that
-agent's instruction file telling it the script exists and when to run it."**
+For every non-Anthropic agent a *“skill”* degrades to **“a script + a note in that
+agent’s instruction file telling it the script exists and when to run it.”**
 
 ## How this repo makes them portable
 
 1. **Source of truth:** `skills/<name>/` (this folder). Edit here only.
 2. **Claude:** `.claude/skills/<name>` is a symlink → `../../skills/<name>`, so Claude
    auto-discovers them with zero duplication.
-3. **Every other agent:** `AGENTS.md` — this repo's declared *single source of truth*
+3. **Every other agent:** `AGENTS.md` — this repo’s declared *single source of truth*
    that Codex / Cursor / Gemini / Copilot are all told to read — has a **`## Skills`**
    section listing each skill, its trigger, and the exact run command. So any agent can
    execute the script even without native skill support.
 
 To onboard another agent, point its native config at this folder (one line in
-`GEMINI.md` / `.cursor/rules/skills.mdc` / `.github/copilot-instructions.md`: *"skills
-live in `skills/` — run their scripts when the trigger matches"*).
+`GEMINI.md` / `.cursor/rules/skills.mdc` / `.github/copilot-instructions.md`: *“skills
+live in `skills/` — run their scripts when the trigger matches”*).
 
 ## Add a new skill
 

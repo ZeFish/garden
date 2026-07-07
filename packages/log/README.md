@@ -1,21 +1,28 @@
 ---
 title: "@stnd/log"
-status: active
+aliases: []
+created: 2026-07-05 07:44
+modified: 2026-07-05 19:22
 maturity: tree
-type: package
+mode: read
+publish: false
+status: active
 tags:
   - package
   - stnd
+theme: kernel
+type: package
+visibility: private
 ---
 
-# @stnd/log
+# @[stnd](../README)/log
 
 Centralized logging for the Standard framework. Colored, leveled, scoped terminal output.
 
 ## ELI5
 
-`console.log` with a name tag and a volume knob. Every `@stnd/*` package's
-terminal output goes through this, so it's consistently colored and can be
+`console.log` with a name tag and a volume knob. Every `@stnd/*` package’s
+terminal output goes through this, so it’s consistently colored and can be
 turned down (`STND_LOG_LEVEL=ERROR`) without touching code.
 
 **Use it:**
@@ -123,7 +130,7 @@ Log.LEVELS.NONE; // 4
 
 ## Notes / Observations
 
-_(jot down anything noticed here — quirks, gotchas, ideas)_
+*(jot down anything noticed here — quirks, gotchas, ideas)*
 
 ## Todo
 

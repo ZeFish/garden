@@ -15,18 +15,12 @@
  */
 
 import { getCorsHeaders } from "@stnd/server/cors";
+import Author from "@modules/core/models/Author";
 
 const CORS = getCorsHeaders(undefined, {
   methods: ["GET", "OPTIONS"],
   headers: ["x-api-key", "Content-Type"],
 });
-
-async function hashApiKey(key: string): Promise<string> {
-  const msgUint8 = new TextEncoder().encode(key);
-  const hashBuffer = await crypto.subtle.digest("SHA-256", msgUint8);
-  const hashArray = Array.from(new Uint8Array(hashBuffer));
-  return hashArray.map((b) => b.toString(16).padStart(2, "0")).join("");
-}
 
 export async function GET({ request, locals }: any) {
   const { root } = locals;
@@ -39,11 +33,10 @@ export async function GET({ request, locals }: any) {
     return json({ error: "Missing x-api-key header" }, 401);
   }
 
-  const keyHash = await hashApiKey(apiKey);
-  const row = await root.db
-    .prepare('SELECT id, username, tier FROM "user" WHERE api_key_hash = ?')
-    .bind(keyHash)
-    .first();
+  // Checks the per-app `api_keys` table first (Reveal, say), then the
+  // legacy personal key on `user.api_key_hash` (the Obsidian plugin) —
+  // see Author.resolveApiKey.
+  const row = await Author.resolveApiKey(root.db, apiKey);
 
   if (!row) {
     return json({ error: "Invalid API key" }, 401);

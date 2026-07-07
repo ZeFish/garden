@@ -1,14 +1,21 @@
 ---
 title: "@stnd/bin"
-status: active
+aliases: []
+created: 2026-07-04 20:58
+modified: 2026-07-05 19:22
 maturity: sprout
-type: package
+mode: read
+publish: false
+status: active
 tags:
   - package
   - stnd
+theme: kernel
+type: package
+visibility: private
 ---
 
-# @stnd/cli
+# @[stnd](../README)/cli
 
 The `stnd` scaffolding CLI — bootstrap a new Standard garden, or scaffold a
 vertical slice inside an existing one.
@@ -31,7 +38,7 @@ Names are normalized to a safe kebab-case directory/id (`"My Garden"` →
 `.turbo`, `dist`, `.git`), hydrates `{{PROJECT_NAME}}`, and writes a
 `.gitignore`. The result is a working garden:
 
-```
+```yml
 my-garden/
   astro.config.mjs        # output: "server" + Cloudflare adapter + standard()
   package.json            # real published version ranges (no workspace:*)
@@ -43,12 +50,12 @@ my-garden/
     content/about.md      #   → /about (slug from path)
 ```
 
-`stnd module` reads `moduleFolder` from the garden's Astro config (default
+`stnd module` reads `moduleFolder` from the garden’s Astro config (default
 `modules`) and scaffolds `templates/plugin/` as `modules/<name>/`, hydrating
 `{{id}}` / `{{name}}`. The manifest ships with every hook and route commented
 out, so a fresh module loads cleanly with zero extra files.
 
-> **Why `output: "server"` + Cloudflare?** The framework's Astro 7 workarounds
+> **Why `output: "server"` + Cloudflare?** The framework’s Astro 7 workarounds
 > (in `@stnd/core`) target the server/prerender/client build paths that the
 > real apps use. A pure-static garden trips the Astro 7 + Rollup `index.html`
 > resolution bug. `pnpm dev` and `pnpm build` work locally with no Cloudflare
@@ -58,10 +65,10 @@ out, so a fresh module loads cleanly with zero extra files.
 
 `stnd new` → `stnd module` → `astro build` produces a garden that prerenders
 its Markdown pages (`/`, `/about`) with Standard typography, a sitemap, and
-Cloudflare headers. Verified by linking a built app's `node_modules` (the
+Cloudflare headers. Verified by linking a built app’s `node_modules` (the
 `@stnd/*` packages are not published to npm yet).
 
-## What's next — open
+## What’s next — open
 
 Part of the [Road to Public Release](../README.md#-road-to-public-release).
 Rolls up into [[PROJECTS]].
@@ -70,7 +77,7 @@ Rolls up into [[PROJECTS]].
       published, `npx @stnd/cli new my-garden && pnpm install && pnpm build`
       must pass on a machine outside this monorepo. Freeze it as
       `test/desert.test.js`. Until publish, the version ranges in
-      `templates/garden/package.json` can't resolve from npm.
+      `templates/garden/package.json` can’t resolve from npm.
 - [ ] **Keep template versions in sync** — `templates/garden/package.json` pins
       `@stnd/core ^0.22.1`, `astro 7.0.3`, `@astrojs/cloudflare 14.0.1`,
       `svelte 5.56.4`, `wrangler ^4.105.0`. The release pipeline (Phase 4) should
@@ -79,7 +86,7 @@ Rolls up into [[PROJECTS]].
 
 ## Layout
 
-```
+```yml
 bin/stnd.js               # entrypoint — command dispatch + help
 src/commands/
   create-garden.js        # stnd new

@@ -1,16 +1,23 @@
 ---
 title: "@stnd/modules"
-status: active
+aliases: []
+created: 2026-07-04 23:28
+modified: 2026-07-05 19:23
 maturity: tree
-type: package
+mode: read
+publish: false
+status: active
 tags:
   - package
   - stnd
+theme: kernel
+type: package
+visibility: private
 ---
 
-# @stnd/modules
+# @[stnd](../README)/modules
 
-> _The spine of the Standard application._
+> *The spine of the Standard application.*
 
 `@stnd/modules` is the discovery engine and runtime loader for the Standard vertical slice architecture. Each `*.module.js` manifest declares a self-contained section of your application — routes, styles, components, middleware, and actions in one folder.
 
@@ -18,12 +25,12 @@ The name reflects the modular, self-contained units of the application. Remove o
 
 ## ELI5
 
-A "module" is one feature, in one folder: its routes, its styles, its
+A *“module”* is one feature, in one folder: its routes, its styles, its
 components, all together. Want to add an RSS feed? `moduleLoad: ["@stnd/modules/rss"]`
-and it's there — routes and all. Want to remove a feature entirely? Delete its
+and it’s there — routes and all. Want to remove a feature entirely? Delete its
 folder. Nothing else in the app needs to know or change. This is the pattern
 behind everything: Standard itself ships as a pile of small modules
-(`@stnd/modules/robots`, `/sitemap`, `/rss`, `/toast`...) rather than one big
+(`@stnd/modules/robots`, `/sitemap`, `/rss`, `/toast`…) rather than one big
 framework blob.
 
 **Use a built-in module (in `astro.config.mjs`):**
@@ -37,7 +44,7 @@ standard({ moduleLoad: ["@stnd/modules/rss", "@stnd/modules/humans"] });
 
 ## Manifest Schema
 
-A module manifest must be named `*.module.{js,ts}` (convention: `index.module.js`) and `export default { ... }` with this shape:
+A module manifest must be named `*.module.{js,ts}` (convention: `index.module.js`) and `export default { … }` with this shape:
 
 ```javascript
 // REQUIRED
@@ -110,7 +117,7 @@ The `hooks` object is the brain of your module. It handles both system events an
 
 ### 1. Integration Hooks (Logic)
 
-If the hook name starts with `astro:` or the entry ends in `.js`/`.ts`, it's treated as logic.
+If the hook name starts with `astro:` or the entry ends in `.js`/`.ts`, it’s treated as logic.
 
 ```javascript
 // index.module.js
@@ -125,7 +132,7 @@ export default {
 
 ### 2. Interface Hooks (UI Plugs)
 
-If the entry ends in `.astro`, `.svelte`, `.md`, or any other format, it's treated as a UI component.
+If the entry ends in `.astro`, `.svelte`, `.md`, or any other format, it’s treated as a UI component.
 
 ```javascript
 // index.module.js
@@ -211,7 +218,7 @@ export const myCollection = defineCollection({
 });
 ```
 
-The application's `src/content.config.ts` imports and merges these collections:
+The application’s `src/content.config.ts` imports and merges these collections:
 
 ```typescript
 import { collections as moduleCollections } from "virtual:stnd/content";
@@ -233,7 +240,7 @@ export const collections = {
 
 ## The `@modules` Import Alias
 
-`@stnd/core` automatically registers `@modules` as a Vite alias pointing to the app's `modules/` directory. Every app gets this for free — no manual tsconfig or Vite config needed.
+`@stnd/core` automatically registers `@modules` as a Vite alias pointing to the app’s `modules/` directory. Every app gets this for free — no manual tsconfig or Vite config needed.
 
 ```javascript
 import { Note } from "@modules/spine/models/Note";
@@ -293,7 +300,7 @@ The loader skips any folders starting with `_`.
 
 ## Environment-Gated Modules
 
-Restrict a module to specific Astro commands (`dev`, `build`, or `preview`) using the `environment` field. The module is skipped entirely when the current command doesn't match.
+Restrict a module to specific Astro commands (`dev`, `build`, or `preview`) using the `environment` field. The module is skipped entirely when the current command doesn’t match.
 
 ```javascript
 // Only loaded during `astro dev`
@@ -311,7 +318,7 @@ export default {
 };
 ```
 
-Omit the field to load in all environments (the default). When a module is skipped, its routes, styles, scripts, middleware, and hooks are completely absent from the build — as if the module didn't exist.
+Omit the field to load in all environments (the default). When a module is skipped, its routes, styles, scripts, middleware, and hooks are completely absent from the build — as if the module didn’t exist.
 
 ## Shipped Modules
 
@@ -340,7 +347,7 @@ Load these explicitly via `moduleLoad` when your site needs them.
 | `@stnd/modules/humans`       | `stnd-humans`       | `/humans.txt`               | The people and tools behind the site                   |
 | `@stnd/modules/themes`       | `stnd-themes`       | —                           | Theme/temperament stylesheet injection                 |
 | `@stnd/modules/lab`          | `stnd-lab`          | —                           | StandardLab CSS inspector (dev tool)                   |
-| `@stnd/modules/content`      | `stnd-content`      | `/[...slug]`                | Content collection catch-all route                     |
+| `@stnd/modules/content`      | `stnd-content`      | `/[…slug]`                | Content collection catch-all route                     |
 | `@stnd/modules/maintenance`  | `stnd-maintenance`  | `/maintenance`              | Maintenance mode with redirect middleware              |
 
 ## Usage in an App
@@ -383,13 +390,13 @@ standard({
 ## Philosophy
 
 - **Vertical slice**: each module is self-contained — a section of the application.
-- **Strict boundaries**: features don't cross-import. Dependencies flow one way.
+- **Strict boundaries**: features don’t cross-import. Dependencies flow one way.
 - **Zero shims**: no legacy flags, no backward compatibility layers.
 - **Performance and clarity**: small, explicit manifests; no hidden magic.
 
 ## Notes / Observations
 
-_(jot down anything noticed here — quirks, gotchas, ideas)_
+*(jot down anything noticed here — quirks, gotchas, ideas)*
 
 ## Todo
 
@@ -397,4 +404,4 @@ _(jot down anything noticed here — quirks, gotchas, ideas)_
 
 ---
 
-_"A well-bound app holds together not because of glue, but because every module knows its place."_
+*“A well-bound app holds together not because of glue, but because every module knows its place.”*

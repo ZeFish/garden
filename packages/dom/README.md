@@ -1,14 +1,21 @@
 ---
 title: "@stnd/dom"
-status: active
+aliases: []
+created: 2026-07-05 07:39
+modified: 2026-07-05 19:22
 maturity: sprout
-type: package
+mode: read
+publish: false
+status: active
 tags:
   - package
   - stnd
+theme: kernel
+type: package
+visibility: private
 ---
 
-# @stnd/dom
+# @[stnd](../README)/dom
 
 Lightweight DOM manipulation and extraction utilities.
 
@@ -60,7 +67,7 @@ const headings = extractHeadings(html, [1, 2]);
 
 ## Notes / Observations
 
-_(jot down anything noticed here — quirks, gotchas, ideas)_
+*(jot down anything noticed here — quirks, gotchas, ideas)*
 
 ## Todo
 

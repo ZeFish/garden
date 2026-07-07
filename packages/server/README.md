@@ -1,25 +1,32 @@
 ---
 title: "@stnd/server"
-status: active
+aliases: []
+created: 2026-07-04 23:26
+modified: 2026-07-05 19:23
 maturity: tree
-type: package
+mode: read
+publish: false
+status: active
 tags:
   - package
   - stnd
+theme: kernel
+type: package
+visibility: private
 ---
 
-# @stnd/server
+# @[stnd](../README)/server
 
 Standard server-side infrastructure, data orchestrations, and edge utilities.
 
 ## ELI5
 
-Every website needs to answer questions like "is this user logged in?", "is
-this request allowed to come from that other website?", and "what error message
-do I show when something breaks?". This package is the small set of answers
-Standard gives to those questions, so every app doesn't reinvent auth/CORS/error
-handling from scratch. (This was Francis's very first module — the CORS piece,
-because "I understand nothing about this and wanted it handled fast.")
+Every website needs to answer questions like *“is this user logged in?”*, “is
+this request allowed to come from that other website?”, and “what error message
+do I show when something breaks?”. This package is the small set of answers
+Standard gives to those questions, so every app doesn’t reinvent auth/CORS/error
+handling from scratch. (This was Francis’s very first module — the CORS piece,
+because *“I understand nothing about this and wanted it handled fast.”*)
 
 **Install:** already included when you use `@stnd/core` — nothing extra to add.
 
@@ -36,7 +43,7 @@ export const POST = withErrorHandling(async ({ request, locals }) => {
 });
 ```
 
-That's it — sessions and clean error responses, without writing the plumbing.
+That’s it — sessions and clean error responses, without writing the plumbing.
 
 ## Overview
 
@@ -118,10 +125,10 @@ export class Note extends StandardModel<NoteData, Root> {
 ### `/auth` (Authentication & Sessions)
 JWT token encoding/decryption and HTTP session management.
 
-*   `signJWT(payload, secret)`: Generates a JWT token.
-*   `verifyJWT(token, secret)`: Decrypts and validates a JWT token.
-*   `getSession(request, secret, cookieName)`: Reads and parses session cookies.
-*   `createSession(data, secret)`: Encodes a new session payload.
+- `signJWT(payload, secret)`: Generates a JWT token.
+- `verifyJWT(token, secret)`: Decrypts and validates a JWT token.
+- `getSession(request, secret, cookieName)`: Reads and parses session cookies.
+- `createSession(data, secret)`: Encodes a new session payload.
 
 ```javascript
 import { signJWT, verifyJWT, getSession } from "@stnd/server/auth";
@@ -133,9 +140,9 @@ const session = await getSession(request, env.JWT_SECRET, "stnd_session");
 ### `/errors` (Error Boundary Framework)
 Standardized error mapping that handles HTTP semantics gracefully on the edge.
 
-*   `Errors`: A collection of pre-defined error builders throwing custom semantic errors (e.g., `authRequired()`, `notFound()`, `forbidden()`, `badRequest()`).
-*   `handleError(error)`: Translates internal exceptions into standard HTTP responses.
-*   `withErrorHandling(handler)`: Higher-order wrapper to secure API endpoints.
+- `Errors`: A collection of pre-defined error builders throwing custom semantic errors (e.g., `authRequired()`, `notFound()`, `forbidden()`, `badRequest()`).
+- `handleError(error)`: Translates internal exceptions into standard HTTP responses.
+- `withErrorHandling(handler)`: Higher-order wrapper to secure API endpoints.
 
 ```javascript
 import { Errors, withErrorHandling } from "@stnd/server/errors";
@@ -152,8 +159,8 @@ export const POST = withErrorHandling(async ({ request, locals }) => {
 ### `/cors` (Cross-Origin Setup)
 Enforces header security boundaries in middleware or server routes.
 
-*   `getCorsHeaders(origin)`: Generates security headers for approved origins.
-*   `handleCorsPreflight(request)`: Intercepts and answers standard CORS preflight requests (`OPTIONS`).
+- `getCorsHeaders(origin)`: Generates security headers for approved origins.
+- `handleCorsPreflight(request)`: Intercepts and answers standard CORS preflight requests (`OPTIONS`).
 
 ```javascript
 import { handleCorsPreflight, getCorsHeaders } from "@stnd/server/cors";
@@ -166,12 +173,12 @@ export async function OPTIONS({ request }) {
 ### `/i18n` (Language Detection)
 Auto-detects locales from HTTP parameters, headers, or cookies.
 
-*   `detectLanguage(request)`: Inspects `Accept-Language` headers and cookies to match supported languages.
-*   `getSupportedLanguages()`: Lists the active languages supported by standard themes.
+- `detectLanguage(request)`: Inspects `Accept-Language` headers and cookies to match supported languages.
+- `getSupportedLanguages()`: Lists the active languages supported by standard themes.
 
 ## Notes / Observations
 
-_(jot down anything noticed here — quirks, gotchas, ideas)_
+*(jot down anything noticed here — quirks, gotchas, ideas)*
 
 ## Todo
 

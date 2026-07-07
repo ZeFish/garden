@@ -2,7 +2,7 @@
 title: "@stnd/launcher"
 aliases: []
 created: 2026-07-05 07:42
-modified: 2026-07-05 17:46
+modified: 2026-07-05 19:23
 maturity: tree
 mode: read
 publish: false
@@ -10,12 +10,12 @@ status: active
 tags:
   - package
   - stnd
-theme: 
+theme: kernel
 type: package
 visibility: private
 ---
 
-# @stnd/launcher
+# @[stnd](../README)/launcher
 
 The Universal Command Palette engine for the Standard Framework.
 

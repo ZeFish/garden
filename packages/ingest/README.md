@@ -1,14 +1,21 @@
 ---
 title: "@stnd/ingest"
-status: active
+aliases: []
+created: 2026-07-05 07:40
+modified: 2026-07-05 19:22
 maturity: sprout
-type: package
+mode: read
+publish: false
+status: active
 tags:
   - package
   - stnd
+theme: kernel
+type: package
+visibility: private
 ---
 
-# @stnd/ingest
+# @[stnd](../README)/ingest
 
 **Document-to-Markdown converter for the Standard Framework.**
 
@@ -30,7 +37,7 @@ const markdown = await convertDocumentToMarkdown(file);
 
 ## Philosophy
 
-Strip everything that isn't content. No formatting noise. The Press will apply beautiful typography automatically.
+Strip everything that isn’t content. No formatting noise. The Press will apply beautiful typography automatically.
 
 ## Supported Formats
 
@@ -87,7 +94,7 @@ Returns all file extensions that can be converted.
 
 ## Relationship to other packages
 
-```
+```yml
 User drops a file
        ↓
   @stnd/ingest     →  "Here's clean Markdown"
@@ -97,10 +104,9 @@ User drops a file
 
 `@stnd/ingest` handles the messy input. `@stnd/press` handles the beautiful output. Clean separation of concerns.
 
-
 ## Notes / Observations
 
-_(jot down anything noticed here — quirks, gotchas, ideas)_
+*(jot down anything noticed here — quirks, gotchas, ideas)*
 
 ## Todo
 

@@ -1,26 +1,33 @@
 ---
 title: "@stnd/cloudflare"
-status: active
+aliases: []
+created: 2026-07-04 23:26
+modified: 2026-07-05 19:22
 maturity: sprout
-type: package
+mode: read
+publish: false
+status: active
 tags:
   - package
   - stnd
+theme: kernel
+type: package
+visibility: private
 ---
 
-# @stnd/cloudflare
+# @[stnd](../README)/cloudflare
 
 Edge-first deployment utilities and integrations for Cloudflare.
 
 ## ELI5
 
-Two unrelated jobs live here because they're both "Cloudflare-specific plumbing
-no app should have to rewrite":
+Two unrelated jobs live here because they’re both “Cloudflare-specific plumbing
+no app should have to rewrite”:
 
 1. **Image helpers** — build a resized/optimized image URL without hand-rolling
-   Cloudflare's URL query params.
-2. **`ssrDepsPlugin`** — a dev-only fix so `astro dev` doesn't randomly 504 on
-   Cloudflare's local runtime (Workers dev server gets confused if it discovers
+   Cloudflare’s URL query params.
+2. **`ssrDepsPlugin`** — a dev-only fix so `astro dev` doesn’t randomly 504 on
+   Cloudflare’s local runtime (Workers dev server gets confused if it discovers
    dependencies one at a time; this pre-declares them all up front).
 
 **Install:** already included when you use `@stnd/core`.
@@ -44,7 +51,7 @@ section below — you only need this if `astro dev` is misbehaving on Cloudflare
 - **Image Optimization**: Automatic integration with Cloudflare Images for high-performance delivery.
 - **Pages Functions Orchestration**: Simplifies the management of serverless functions on Cloudflare Pages.
 - **KV Store Integration**: Easy access to Cloudflare KV for session management and caching.
-- **D1 & R2 Ready**: Foundational support for Cloudflare's SQL database and object storage.
+- **D1 & R2 Ready**: Foundational support for Cloudflare’s SQL database and object storage.
 
 ## Astro Integration
 
@@ -86,7 +93,7 @@ Also exported: `shouldUseCloudflareImage`, `generateBlurPlaceholder`, and the
 
 Dev-only Vite plugin that pre-declares SSR dependencies for the Cloudflare
 Workers module runner, preventing the first-request re-optimization crashes
-(504 / "file does not exist"). It owns the **framework** deps every
+(504 / *“file does not exist”*). It owns the **framework** deps every
 Standard-on-Cloudflare app needs; the app passes its **own** deps in — keeping
 app-specific knowledge in the app (no assumption bleed).
 
@@ -110,11 +117,11 @@ export default defineConfig({
 
 Formerly flagged for possible removal — **kept**: it now owns image optimization
 *and* `ssrDepsPlugin`, which are real, used jobs. The image/functions/comments
-config surface is still worth an audit for what's actually wired.
+config surface is still worth an audit for what’s actually wired.
 
 ## Notes / Observations
 
-_(jot down anything noticed here — quirks, gotchas, ideas)_
+*(jot down anything noticed here — quirks, gotchas, ideas)*
 
 ## Todo
 

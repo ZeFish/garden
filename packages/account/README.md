@@ -1,26 +1,33 @@
 ---
 title: "@stnd/account"
-status: active
+aliases: []
+created: 2026-07-05 07:37
+modified: 2026-07-05 19:22
 maturity: tree
-type: package
+mode: read
+publish: false
+status: active
 tags:
   - package
   - stnd
+theme: kernel
+type: package
+visibility: private
 ---
 
-# @stnd/account
+# @[stnd](../README)/account
 
 A comprehensive, self-contained authentication module for the Standard Garden framework, leveraging [BetterAuth](https://better-auth.com).
 
 ## ELI5
 
-Login, sessions, "sign in with Google", passkeys (Face ID/Touch ID) — all of
-it, already wired together, so an app doesn't reinvent auth from scratch. It's
+Login, sessions, *“sign in with Google”*, passkeys (Face ID/Touch ID) — all of
+it, already wired together, so an app doesn’t reinvent auth from scratch. It’s
 a Standard module: add it to `moduleLoad`, point it at a D1 database, and the
 `/api/auth/*` routes + the sign-in UI just exist.
 
 **Install:** `moduleLoad: ["@stnd/account"]` in `astro.config.mjs`, then follow
-"Getting Started" below (D1 schema + env vars — there's real setup, this isn't
+*“Getting Started”* below (D1 schema + env vars — there’s real setup, this isn’t
 zero-config).
 
 **Use it (client-side sign-in):**
@@ -35,7 +42,7 @@ await signIn.social({ provider: "google" });
 - **Google OAuth:** Pre-configured social login integration.
 - **Passkeys:** Built-in support for Touch ID / Face ID / WebAuthn.
 - **Magic Links:** Ready to be wired up with email service providers.
-- **Astro Integration:** Automatic API route generation (`/api/auth/[...all]`) and middleware protection.
+- **Astro Integration:** Automatic API route generation (`/api/auth/[…all]`) and middleware protection.
 - **D1 Compatibility:** Seamlessly integrates with Cloudflare D1 and `cloudflare:workers` environment variables.
 
 ## Getting Started
@@ -44,17 +51,17 @@ await signIn.social({ provider: "google" });
 
 This module requires specific tables in your Cloudflare D1 database. A `schema.sql` file is provided in this directory.
 
-When you're ready to test locally or deploy, apply the schema using Wrangler:
+When you’re ready to test locally or deploy, apply the schema using Wrangler:
 
 ```bash
 wrangler d1 execute <YOUR_DB_NAME> --local --file=packages/account/schema.sql
 ```
 
-_(Remove `--local` when applying to your production database)._
+*(Remove `--local` when applying to your production database).*
 
 ### 2. Environment Variables
 
-Ensure your application's `.dev.vars` (for local development) and Cloudflare environment secrets contain the following:
+Ensure your application’s `.dev.vars` (for local development) and Cloudflare environment secrets contain the following:
 
 ```env
 BETTER_AUTH_SECRET="your-generated-secret"
@@ -66,7 +73,7 @@ GOOGLE_CLIENT_SECRET="your-google-client-secret"
 
 ### 3. Application Integration
 
-In your app's `astro.config.js` (e.g., `apps/ade/astro.config.js`), ensure the module is loaded:
+In your app’s `astro.config.js` (e.g., `apps/ade/astro.config.js`), ensure the module is loaded:
 
 ```javascript
 import standard from "@stnd/core";
@@ -98,7 +105,7 @@ To enable Google Login, you must configure a project in the [Google Cloud Consol
 1. **Create Project**: Start a new project (e.g., `Utopie-ADE`).
 2. **OAuth Consent Screen**:
    - Set User Type to **External**.
-   - Add your email as a **Test User** (required while the app is in "Testing" status).
+   - Add your email as a **Test User** (required while the app is in *“Testing”* status).
 3. **Credentials**:
    - Create **OAuth client ID** of type **Web application**.
    - **Authorized JavaScript origins**: `http://localhost:8083` (and your production domain).
@@ -129,11 +136,11 @@ const handleSignIn = async () => {
 If you see `Failed to initialize database adapter` or `db.insertInto is not a function`, ensure that the `kysely` and `kysely-d1` dependencies are correctly installed in the module workspace and that the `D1Dialect` is being passed the valid D1 binding from the request context.
 
 ### Origin Mismatch (403 Forbidden)
-Ensure `baseURL` in `auth.js` matches the port your app is actually running on (e.g., `8083` for ADE). BetterAuth's CSRF protection is strict about port numbers.
+Ensure `baseURL` in `auth.js` matches the port your app is actually running on (e.g., `8083` for ADE). BetterAuth’s CSRF protection is strict about port numbers.
 
 ## Notes / Observations
 
-_(jot down anything noticed here — quirks, gotchas, ideas)_
+*(jot down anything noticed here — quirks, gotchas, ideas)*
 
 ## Todo
 

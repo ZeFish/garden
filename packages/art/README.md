@@ -2,7 +2,7 @@
 title: "@stnd/art"
 aliases: []
 created: 2026-06-20 13:56
-modified: 2026-07-02 00:08
+modified: 2026-07-05 19:22
 maturity: seed
 mode: read
 publish: false
@@ -10,12 +10,12 @@ status: active
 tags:
   - package
   - stnd
-theme: 
+theme: kernel
 type: package
 visibility: private
 ---
 
-# @stnd/art
+# @[stnd](../README)/art
 
 Generative identity-aware art components for the Standard Ecosystem.
 
@@ -25,7 +25,7 @@ Same username in, same visual every time — a string like `"alice"` is hashed
 into a number, and that number seeds a deterministic PRNG (`lib/seed.js`) that
 every component in this package reads from. No two usernames look alike, but
 one username never changes look across sessions, devices, or components — an
-avatar and a button using the same seed feel like the same person's stuff.
+avatar and a button using the same seed feel like the same person’s stuff.
 
 **Use it:**
 
@@ -72,13 +72,13 @@ avatar and a button using the same seed feel like the same person's stuff.
 
 ## Notes / Observations
 
-_(jot down anything noticed here — quirks, gotchas, ideas)_
+*(jot down anything noticed here — quirks, gotchas, ideas)*
 
 ## Todo
 
 - [ ] **This is the generative-art atelier** — the place to actually spend time
       exploring (new variants beyond blobs/waves/geo/field, richer seed
-      strategies, maybe pulling in the palette work from tonight's
-      `utopie.studio` session). The avatar use case works but hasn't had much
+      strategies, maybe pulling in the palette work from tonight’s
+      `utopie.studio` session). The avatar use case works but hasn’t had much
       love yet — worth treating as a real creative project, not just a UI
       utility.

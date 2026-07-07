@@ -1,25 +1,29 @@
 ---
 title: "@stnd/fonts"
-status: active
+aliases: []
+created: 2026-07-05 07:40
+modified: 2026-07-05 19:19
 maturity: tree
-type: package
+mode: read
+publish: false
+status: active
 tags:
   - package
   - stnd
+theme: kernel
+type: package
+visibility: private
 ---
 
-# @stnd/fonts
+# @[stnd](../README)/fonts
 
-This package contains all the typographies used in the **Utopie** design system (the Astro framework) as well as the **Obsidian Vault**.
+> This package contains all the typographies used in the **Utopie** design system (the Astro framework) as well as the **Obsidian Vault**.
 
 All fonts follow a strict standard: the **Artisan Standard**. No more blind automation scripts breaking variable or static fonts; everything is structured with care and precision.
 
-## ELI5
+---
 
-Every typeface Francis has bothered to self-host, one folder each — `.woff2`
-for the web, a matching `.md` note (fonts as base64, so the note is
-self-contained) for the Obsidian vault. Using one in a site is a one-liner;
-*adding* a new one properly (the "Artisan Standard" below) is the careful part.
+Every typeface Francis has bothered to self-host, one folder each — `.woff2` for the web, a matching `.md` note (fonts as base64, so the note is self-contained) for the Obsidian vault. Using one in a site is a one-liner; *adding* a new one properly (the *“Artisan Standard”* below) is the careful part.
 
 **Use an existing font (in `astro.config.mjs`):**
 
@@ -27,15 +31,14 @@ self-contained) for the Obsidian vault. Using one in a site is a one-liner;
 standard({ moduleLoad: ["@stnd/fonts/fraunces"] });
 ```
 
-**Add a new font:** follow the 4-file recipe below — `fonts/*.woff2`,
-`<name>.css`, `<name>.md`, `index.module.js` — then register it so themes can
-find it (see "Registering the Font in the Web Ecosystem").
+**Add a new font:** follow the 4-file recipe below — `fonts/*.woff2`, `<name>.css`, `<name>.md`, `index.module.js` — then register it so themes can find it (see *“Registering the Font in the Web Ecosystem”*).
 
 ---
 
-## 🛠 The "Artisan" Standard
+## 🛠 The *“Artisan”* Standard
 
 Each font family has its own folder, named in **kebab-case** (e.g., `atkinson-hyperlegible-mono`).
+
 Here is the exact structure that a valid font must respect:
 
 ```text
@@ -57,6 +60,7 @@ packages/fonts/font-name/
 ### 2. The `.css` file (Astro Framework)
 - Named **exactly** like the directory (e.g., `font-name.css`).
 - Must start with a clear descriptive comment:
+
   ```css
   /* 
    * Font Name
@@ -65,6 +69,7 @@ packages/fonts/font-name/
    * Range: 100-900 (Variable) or Regular (400)
    */
   ```
+
 - The `@font-face` declarations must have a **clean** `font-family` (e.g., `"Inter"` and not `"Inter Variable"`).
 - The `font-weight` values must be numeric. Never use `normal` or `bold`.
   - **Static Font**: Declare each weight individually (`400`, `500`, `700`, `900`, etc.).
@@ -78,8 +83,9 @@ packages/fonts/font-name/
 - *This is the file synced to `vault/Atelier/Kernel/Fonts`.*
 
 ### 4. The `index.module.js` file (Plugin System)
-- Exposes the font for the framework's theme loader.
+- Exposes the font for the framework’s theme loader.
 - The stylesheet path must point to the kebab-case CSS.
+
   ```javascript
   export default {
     id: "font-font-name",
@@ -94,7 +100,7 @@ packages/fonts/font-name/
 
 ## 📝 Procedure: Adding a New Font
 
-To add a font properly following the "Artisan" standard, use these steps:
+To add a font properly following the *“Artisan”* standard, use these steps:
 
 ### Step 1: File Preparation
 1. Create a folder `packages/fonts/font-name` (in kebab-case).
@@ -103,15 +109,17 @@ To add a font properly following the "Artisan" standard, use these steps:
 
 ### Step 2: The CSS File
 Create the `font-name.css` file and write the `@font-face` declarations.
+
 > ⚠️ **WARNING: Variable vs Static**
 > If the font is **static**, declare each file with its exact weight (e.g., `font-weight: 700;` for bold).
+>
 > If the font is **variable**, declare the range (e.g., `font-weight: 100 900;`).
 
 ### Step 3: The JS Module
 Create `index.module.js` copying the template above and adapting IDs and labels.
 
 ### Step 4: Generating the Obsidian Note (Base64)
-Create a temporary script `generate_md.cjs` in the font's folder to convert CSS to base64:
+Create a temporary script `generate_md.cjs` in the font’s folder to convert CSS to base64:
 
 ```javascript
 const fs = require('fs');
@@ -153,6 +161,7 @@ visibility: private
 
 fs.writeFileSync('packages/fonts/font-name/font-name.md', mdHeader + newCss + '\n\`\`\`\n');
 ```
+
 Run it (`node packages/fonts/font-name/generate_md.cjs`) and then delete it.
 
 ---
@@ -162,11 +171,13 @@ Run it (`node packages/fonts/font-name/generate_md.cjs`) and then delete it.
 Once the `.md` note is successfully generated in `packages/fonts/`, it needs to be sent to Obsidian.
 
 **Quick command to copy a font:**
+
 ```bash
 cp packages/fonts/font-name/font-name.md vault/Atelier/Kernel/Fonts/
 ```
 
 **Command to sync everything (if you updated multiple fonts):**
+
 ```bash
 # From the Utopie project root
 find packages/fonts -mindepth 2 -maxdepth 2 -name "*.md" -exec cp {} vault/Atelier/Kernel/Fonts/ \;
@@ -192,6 +203,7 @@ When you use a font in an Obsidian theme (in `vault/Atelier/Kernel/Themes/my-the
 **For a STATIC font (e.g., Forrest, Avant Garde Pro):**
 - Use specific weights (e.g., `400` for normal, `700` for bold). *Do not use `500` if you want a true bold.*
 - **Empty** the variation attributes.
+
 ```css
     --font-weight: 400;
     --bold-weight: 700;
@@ -201,6 +213,7 @@ When you use a font in an Obsidian theme (in `vault/Atelier/Kernel/Themes/my-the
 
 **For a VARIABLE font (e.g., Inter, MonoLisa):**
 - You can use the `wght` variation property for very fine adjustments (e.g., `425`).
+
 ```css
     --font-variation: "wght" 400;
     --font-header-variation: "wght" 700;
@@ -208,7 +221,7 @@ When you use a font in an Obsidian theme (in `vault/Atelier/Kernel/Themes/my-the
 
 ## Notes / Observations
 
-_(jot down anything noticed here — quirks, gotchas, ideas)_
+*(jot down anything noticed here — quirks, gotchas, ideas)*
 
 ## Todo
 

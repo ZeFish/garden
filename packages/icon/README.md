@@ -1,32 +1,39 @@
 ---
 title: "@stnd/icon"
-status: active
+aliases: []
+created: 2026-07-05 07:53
+modified: 2026-07-05 19:22
 maturity: sprout
-type: package
+mode: read
+publish: false
+status: active
 tags:
   - package
   - stnd
+theme: kernel
+type: package
+visibility: private
 ---
 
-# @stnd/icon
+# @[stnd](../README)/icon
 
 Unified icon system for the Standard Ecosystem.
 
 ## ELI5
 
-One `<Icon icon="..." />` component, two very different things happen behind
+One `<Icon icon="…" />` component, two very different things happen behind
 it depending on which one you use:
 
-- **`Icon.astro`** ("inline" mode): at *build time*, the SVG gets fetched
-  (from a local file, or a live call to `api.iconify.design` if it's not
-  local) and inlined straight into the page's HTML. Zero client-side JS,
+- **`Icon.astro`** (*“inline”* mode): at *build time*, the SVG gets fetched
+  (from a local file, or a live call to `api.iconify.design` if it’s not
+  local) and inlined straight into the page’s HTML. Zero client-side JS,
   works even for icons not in the local library — as long as the build
   machine has internet access when it builds.
-- **`Icon.svelte`** (and `Icon.astro`'s "file" mode): serves the SVG as a
+- **`Icon.svelte`** (and `Icon.astro`‘s *“file”* mode): serves the SVG as a
   static file from `/icons/<prefix>/<name>.svg` at runtime. That folder is
   populated *only* from the local library (`packages/icon/icons/`) during
-  the build — an icon that isn't local won't be there, and the request 404s.
-  That's what the build log's `"N missing from local library"` warning means:
+  the build — an icon that isn’t local won’t be there, and the request 404s.
+  That’s what the build log’s `"N missing from local library"` warning means:
   those icons work fine in `Icon.astro` (inline) but will 404 as static files.
 
 **Use it:**
@@ -62,6 +69,7 @@ import Icon from "@stnd/icon/Icon.astro";
 ## Usage
 
 ### In Astro
+
 ```astro
 ---
 import Icon from "@stnd/icon/Icon.astro";
@@ -71,6 +79,7 @@ import Icon from "@stnd/icon/Icon.astro";
 ```
 
 ### In Svelte
+
 ```svelte
 <script>
   import Icon from "@stnd/icon/Icon.svelte";
@@ -87,10 +96,10 @@ Commonly used icons have short aliases defined in `tokens.js`. You can extend th
 
 ## Notes / Observations
 
-- The build log's icon-copy warning (`"N missing from local library"`) only
-  matters for **file-mode** icons (`Icon.svelte`, or `Icon.astro`'s file
+- The build log’s icon-copy warning (`"N missing from local library"`) only
+  matters for **file-mode** icons (`Icon.svelte`, or `Icon.astro`’s file
   mode) — inline-mode `Icon.astro` resolves those same icons fine via the
-  live API at build time. Don't read the warning as "these icons are broken"
+  live API at build time. Don’t read the warning as *“these icons are broken”*
   across the board; check which mode is actually being used.
 
 ## Todo

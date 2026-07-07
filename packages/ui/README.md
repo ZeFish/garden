@@ -1,25 +1,27 @@
 ---
 title: "@stnd/ui"
-status: active
+aliases: []
+created: 2026-07-05 07:47
+modified: 2026-07-05 19:15
 maturity: sprout
-type: package
+mode: read
+publish: false
+status: active
 tags:
   - package
   - stnd
+theme: kernel
+type: package
+visibility: private
 ---
 
-# @stnd/ui
+# @[stnd](../README)/ui
 
 Shared UI components for the Standard Ecosystem.
 
-## ELI5
+---
 
-Most buttons/badges/cards should just be a CSS class on plain HTML (see
-`@stnd/styles`) — no JS, no import. This package is only for the handful of
-things that genuinely need interactivity: a dropdown that manages keyboard
-navigation, a confirm dialog you can `await`, a right-click menu. If you're
-reaching for a component here and it's not doing something stateful or
-ARIA-heavy, check whether a CSS class already does the job.
+Most buttons/badges/cards should just be a CSS class on plain HTML (see `@stnd/styles`) — no JS, no import. This package is only for the handful of things that genuinely need interactivity: a dropdown that manages keyboard navigation, a confirm dialog you can `await`, a right-click menu. If you’re reaching for a component here and it’s not doing something stateful or ARIA-heavy, check whether a CSS class already does the job.
 
 **Use it (the confirm dialog, the most common one):**
 
@@ -36,7 +38,7 @@ const ok = await confirm({ title: "Delete this?", intent: "danger" });
 
 Standard is built on the philosophy of keeping the codebase as clean, fast, and static as possible. Before importing a component from `@stnd/ui`, ask yourself: **Can this be done with just HTML and `@stnd/styles`?**
 
-Many UI elements you see in the Playground (like Buttons, Badges, Cards, and Inputs) are **not components**. They are simple CSS classes applied to standard HTML elements. 
+Many UI elements you see in the Playground (like Buttons, Badges, Cards, and Inputs) are **not components**. They are simple CSS classes applied to standard HTML elements.
 
 **Why?**
 - Zero JavaScript overhead.
@@ -117,6 +119,7 @@ The `DialogManager` allows you to trigger accessible confirmation dialogs progra
 Ensure `<DialogManagerComponent client:load />` is mounted once in your root layout (Standard does this by default).
 
 ### 2. Call the API
+
 ```javascript
 import { confirm } from "@stnd/ui/dialog.js";
 
@@ -135,11 +138,11 @@ if (isConfirmed) {
 
 ## Notes / Observations
 
-_(jot down anything noticed here — quirks, gotchas, ideas)_
+*(jot down anything noticed here — quirks, gotchas, ideas)*
 
 ## Todo
 
 - [ ] **README is thin relative to the component count** — `Combobox`,
       `Panel`, `Pagination`, `Scroller`, `TableOfContents`, `Toast`, `CfImage`,
-      `LauncherHint` exist on disk but aren't documented above. Worth a pass
+      `LauncherHint` exist on disk but aren’t documented above. Worth a pass
       once this package settles.

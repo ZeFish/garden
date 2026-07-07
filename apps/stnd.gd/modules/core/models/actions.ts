@@ -177,6 +177,27 @@ export const actions = {
     },
   }),
 
+  // Per-app connect flow (`/connect/[app]`) — a labeled key independent of
+  // the personal one `rotateApiKey` manages, so connecting a new app (Reveal)
+  // can never invalidate an existing integration (the Obsidian plugin).
+  createAppKey: defineAction({
+    accept: "json",
+    input: z.object({ label: z.string().min(1).max(40) }),
+    handler: async ({ label }, context) => {
+      const { root } = context.locals;
+      if (!root?.user || !root.user.raw.isAuthenticated)
+        throw new Error("Auth required");
+      const user = new Author(root, root.user.raw as any);
+      const apiKey = await user.createAppKey(label);
+      return {
+        success: true,
+        apiKey,
+        username: user.raw.username,
+        tier: user.raw.tier,
+      };
+    },
+  }),
+
   getCurrentGardener: defineAction({
     accept: "json",
     handler: async (_, context) => {

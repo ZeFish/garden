@@ -1,25 +1,28 @@
 ---
 title: "@stnd/utils"
-status: active
+aliases: []
+created: 2026-07-05 07:47
+modified: 2026-07-05 19:25
 maturity: tree
-type: package
+mode: read
+publish: false
+status: active
 tags:
   - package
   - stnd
+theme: kernel
+type: package
+visibility: private
 ---
 
-# @stnd/utils
+# @[stnd](../README)/utils
 
 Pure utility functions for the Standard Ecosystem.
 
-## ELI5
+---
 
-The odds-and-ends drawer: slugify a title, count reading time, merge two
-config objects deeply, validate a filename. No framework, no side effects,
-zero dependencies — safe to import anywhere (Node, browser, Cloudflare
-Worker) without dragging anything else in.
+The odds-and-ends drawer: slugify a title, count reading time, merge two config objects deeply, validate a filename. No framework, no side effects, zero dependencies — safe to import anywhere (Node, browser, Cloudflare Worker) without dragging anything else in.
 
-**Use it:**
 
 ```javascript
 import { slugify, formatDate } from "@stnd/utils";
@@ -29,7 +32,7 @@ formatDate(new Date(), "dot"); // "24.03.14" — YY.MM.DD, two-digit year
 
 ## Overview
 
-`@stnd/utils` provides a collection of small, focused utility functions with zero dependencies. These functions are designed to be "pure" — they have no side effects and do not depend on any specific framework or environment (isomorphic).
+`@stnd/utils` provides a collection of small, focused utility functions with zero dependencies. These functions are designed to be *“pure”* — they have no side effects and do not depend on any specific framework or environment (isomorphic).
 
 ## Key Modules
 
@@ -54,10 +57,10 @@ formatDate(new Date(), "dot"); // "24.03.14" — YY.MM.DD, two-digit year
 ### Date & Time (`/utils.js`)
 - `formatDate(date, format)`: Flexible date formatting (ISO, HTML, locale).
 - `getYear(date)`: Extracts the year from various date formats.
-- `timeAgo(timestamp)`: Human-readable relative time (e.g., "5m ago").
+- `timeAgo(timestamp)`: Human-readable relative time (e.g., *“5m ago”*).
 
 ### Data & Logic (`/utils.js`)
-- `deepMerge(target, ...sources)`: Deeply merges multiple objects.
+- `deepMerge(target, …sources)`: Deeply merges multiple objects.
 - `validateEmail(email)`: Basic email format validation.
 - `filterData(arr, path, value)`: Filters an array of objects based on a nested property path.
 
@@ -81,8 +84,8 @@ const today = formatDate(new Date(), "dot"); // "24.03.14" (YY.MM.DD)
 ## Notes / Observations
 
 - The `"dot"` format is `YY.MM.DD` (two-digit year) — a prior version of this
-  doc claimed `"2024.03.14"` (four-digit year), which doesn't match
-  `formatDate`'s actual implementation in `utils.js`.
+  doc claimed `"2024.03.14"` (four-digit year), which doesn’t match
+  `formatDate`‘s actual implementation in `utils.js`.
 
 ## Todo
 

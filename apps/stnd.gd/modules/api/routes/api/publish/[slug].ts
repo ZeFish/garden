@@ -22,6 +22,7 @@ import Log from "@stnd/log";
 import { getCorsHeaders } from "@stnd/server/cors";
 import { parseFrontmatter } from "@stnd/press/helpers";
 import { rateLimit } from "../../../rate-limit";
+import Author from "@modules/core/models/Author";
 
 const log = Log({ scope: "api/publish" });
 
@@ -31,35 +32,11 @@ const PUBLISH_RATE_LIMIT = 60;
 const PUBLISH_RATE_WINDOW = 60;
 
 /**
- * Compute a hex-encoded SHA-256 hash of an API key string.
- * Mirrors Author.hashApiKey() — keys are never stored in plaintext.
- */
-async function hashApiKey(key: string): Promise<string> {
-  const msgUint8 = new TextEncoder().encode(key);
-  const hashBuffer = await crypto.subtle.digest("SHA-256", msgUint8);
-  const hashArray = Array.from(new Uint8Array(hashBuffer));
-  return hashArray.map((b) => b.toString(16).padStart(2, "0")).join("");
-}
-
-/**
- * Resolve a user from an x-api-key header value.
- * The incoming key is plaintext; we hash it before the DB lookup so that
- * only the hash is ever compared (matching what rotateApiKey() stores).
- * Returns the full user row or null.
+ * Resolve a user from an x-api-key header value — the per-app `api_keys`
+ * table first, then the legacy personal key. See Author.resolveApiKey.
  */
 async function authenticateApiKey(db: any, apiKey: string) {
-  if (!apiKey || typeof apiKey !== "string") return null;
-
-  const keyHash = await hashApiKey(apiKey);
-
-  const row = await db
-    .prepare(
-      'SELECT id, username, email, role, tier FROM "user" WHERE api_key_hash = ?',
-    )
-    .bind(keyHash)
-    .first();
-
-  return row || null;
+  return Author.resolveApiKey(db, apiKey);
 }
 
 export async function PUT({ params, request, locals }: any) {

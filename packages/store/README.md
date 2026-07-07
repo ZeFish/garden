@@ -1,14 +1,21 @@
 ---
 title: "@stnd/store"
-status: active
+aliases: []
+created: 2026-07-05 07:46
+modified: 2026-07-05 19:23
 maturity: sprout
-type: package
+mode: read
+publish: false
+status: active
 tags:
   - package
   - stnd
+theme: kernel
+type: package
+visibility: private
 ---
 
-# @stnd/store
+# @[stnd](../README)/store
 
 The Standard runtime store. A lightweight provide/inject service registry that acts as the nervous system of the framework — shared reactive state without props drilling, no coupling between modules.
 
@@ -16,8 +23,8 @@ Any module can **provide** a value (a Svelte store, a function, a primitive). An
 
 ## ELI5
 
-Two modules that don't know about each other both need "the current user" or
-"the dialog controller" — instead of threading props through everything,
+Two modules that don’t know about each other both need *“the current user”* or
+*“the dialog controller”* — instead of threading props through everything,
 whoever sets it up once calls `provide("user", userStore)`, and anyone else
 calls `inject("user")` to get it back. Like a tiny, page-scoped global
 registry, without the coupling of a real global.
@@ -34,11 +41,11 @@ const thing = inject("myThing"); // anywhere, anytime
 
 ## Why this exists
 
-Astro's architecture separates server rendering from client-side islands. In a multi-module system, you have many independent components that need access to the same runtime state (who's logged in, the search function, the dialog controller) without knowing about each other.
+Astro’s architecture separates server rendering from client-side islands. In a multi-module system, you have many independent components that need access to the same runtime state (who’s logged in, the search function, the dialog controller) without knowing about each other.
 
 You cannot:
 
-- Pass props across Astro's server/client boundary to every island
+- Pass props across Astro’s server/client boundary to every island
 - Import a singleton store directly (it would work, but bypasses the module system and makes testing and overriding impossible)
 - Use Svelte context (only works within a component tree)
 
@@ -117,7 +124,7 @@ revoke("search");
 
 ### `entries()`
 
-List all registered entries. Useful for debugging what's available at runtime.
+List all registered entries. Useful for debugging what’s available at runtime.
 
 ```js
 import { entries } from "@stnd/store";
@@ -174,7 +181,7 @@ This is wired automatically — `StndInit.astro` imports `virtual:stnd/store` in
 
 ### Server side (`.astro` files)
 
-The store is **client-only**. Do not import `@stnd/store` in the frontmatter of Astro files — that runs on the server where the store doesn't exist yet.
+The store is **client-only**. Do not import `@stnd/store` in the frontmatter of Astro files — that runs on the server where the store doesn’t exist yet.
 
 ```astro
 ---
@@ -184,7 +191,7 @@ const user = inject("user"); // always null on the server
 ---
 ```
 
-For server-side data, use Astro's `Astro.locals` (populated by middleware) or read directly from your models.
+For server-side data, use Astro’s `Astro.locals` (populated by middleware) or read directly from your models.
 
 ```astro
 ---
@@ -339,7 +346,7 @@ export default {
 
 The store is populated in this order on every page load:
 
-```
+```yml
 1. StndInit.astro runs <script> on the client
      └── imports virtual:stnd/store
            └── calls provide() for every manifest store: entry
@@ -351,7 +358,7 @@ The store is populated in this order on every page load:
      └── call inject() to consume what was provided
 ```
 
-If you call `inject("user")` in a Svelte component's `<script>` and get `null`, it almost always means `virtual:stnd/store` hasn't run yet — check that `StndInit.astro` is included in your base layout before any island.
+If you call `inject("user")` in a Svelte component’s `<script>` and get `null`, it almost always means `virtual:stnd/store` hasn’t run yet — check that `StndInit.astro` is included in your base layout before any island.
 
 ---
 
@@ -359,13 +366,13 @@ If you call `inject("user")` in a Svelte component's `<script>` and get `null`, 
 
 All store operations emit `@stnd/log` debug messages tagged `[store]`. To see them, set the log level to `DEBUG`:
 
-```
+```yml
 STND_LOG_LEVEL=DEBUG astro dev
 ```
 
 Example output:
 
-```
+```yml
 stnd:: [store] [provide] "user"
 stnd:: [store] [provide] "search"
 stnd:: [store] [inject] "user"
@@ -374,7 +381,7 @@ stnd:: [store] [inject] "search"
 
 Overwriting a key or injecting a missing key emits a warning at the `WARN` level, visible in all environments:
 
-```
+```yml
 stnd:: ⚠ [store] [provide] overwriting existing key: "user"
 stnd:: ⚠ [store] [inject] "theme" not found — returning null
 ```
@@ -397,7 +404,7 @@ These keys are registered by `@stnd` packages and should not be reused:
 
 ## Notes / Observations
 
-_(jot down anything noticed here — quirks, gotchas, ideas)_
+*(jot down anything noticed here — quirks, gotchas, ideas)*
 
 ## Todo
 

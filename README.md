@@ -2,38 +2,32 @@
 title: Utopie - Readme
 aliases: []
 created: 2026-06-20 13:48
-modified: 2026-07-01 13:48
+modified: 2026-07-05 18:46
 mode: read
 publish: false
 tags: []
-theme: 
+theme: kernel
 type: note
 visibility: private
 ---
 
 # Utopie
 
-> **Start here — human or AI.** The one entry point to the monorepo. `CLAUDE.md`,
-> `AGENTS.md`, `GEMINI.md`, and `.github/copilot-instructions.md` just point back here.
-> One maman, everyone reads it.
+> **Start here — human or AI.** The one entry point to the monorepo. `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, and `.github/copilot-instructions.md` just point back here. One maman, everyone reads it.
 
 A creative studio monorepo: the **Standard** framework and every project built on it.
 
-**The three pillars** — [[VAULT]] (the files, the source of truth) · [[STANDARD]] (the
-framework + the norms) · [[GARDEN]] (the publication). Project management lives in [[PROJECTS]].
+**The three pillars** — [[VAULT]] (the files, the source of truth) · [[STANDARD]] (the framework + the norms) · [[GARDEN]] (the publication). Project management lives in [[PROJECTS]].
 
-> The human behind this — who Francis is, the story, the *why* — lives in the **vault**, not
-> the codebase. The repo stays code + docs. For user context and privacy rules, see
-> [Atelier/README.md](vault/Atelier/README.md).
+> The human behind this — who Francis is, the story, the *why* — lives in the **vault**, not the codebase. The repo stays code + docs. For user context and privacy rules, see [Atelier/README.md](vault/Atelier/README.md).
 
 ---
 
 ## The Design System Architecture
 
-Standard is **one design system, delivered everywhere.** The framework defines the rules,
-each app gets an adapter, themes are the personality layer. Four layers, top to bottom:
+Standard is **one design system, delivered everywhere.** The framework defines the rules, each app gets an adapter, themes are the personality layer. Four layers, top to bottom:
 
-```
+```yml
 Layer 3: User overrides (per-note frontmatter tokens)
     ↑ applies last, always wins
 Layer 2: Themes (@stnd/themes — tokens.yaml + theme.scss per theme)
@@ -44,13 +38,11 @@ Layer 0: Framework (@stnd/styles — the golden ratio, the rules)
     ↑ same compiled CSS everywhere: web, Zed, Obsidian, VS Code
 ```
 
-**The rule:** design decisions live in Layer 0 (the framework) or Layer 2 (themes).
-Layer 1 (adapters) contains **only** DOM mapping — translating Standard variables to app-specific
-selectors and quirks. No colors, no font sizes, no spacing values in the adapter.
+**The rule:** design decisions live in Layer 0 (the framework) or Layer 2 (themes). Layer 1 (adapters) contains **only** DOM mapping — translating Standard variables to app-specific selectors and quirks. No colors, no font sizes, no spacing values in the adapter.
 
 **Theme pipeline (one-way):**
 
-```
+```yml
 tokens.yaml + theme.scss
     ↓ scripts/build-tokens.mjs
 _tokens.generated.scss
@@ -60,39 +52,31 @@ generated/obsidian/*.md  ·  generated/vscode/*.json  ·  generated/zed/*.json  
 each app consumes its adapter output from the npm package
 ```
 
-Themes are authored once in `packages/themes/<name>/`, compiled by the multi-target build
-pipeline, and consumed by every app via the `@stnd/themes` npm package. No reverse sync, no drift.
+Themes are authored once in `packages/themes/<name>/`, compiled by the multi-target build pipeline, and consumed by every app via the `@stnd/themes` npm package. No reverse sync, no drift.
 
-**Self-documenting class names.** When inspecting the DOM in any Standard-powered app, the body
-class tells you what layer is active (`.stnd-adapter` in Obsidian, `[data-theme="forest"]` for
-the theme layer, etc.).
+**Self-documenting class names.** When inspecting the DOM in any Standard-powered app, the body class tells you what layer is active (`.stnd-adapter` in Obsidian, `[data-theme="forest"]` for the theme layer, etc.).
 
 ---
 
 ## How this place is organized
 
-- **`apps/`** — every project (websites, plugins, native apps, experiments). **Each project's
-  own `README.md` is its single source of truth** (frontmatter `status`/`maturity` +
-  present / past / future + reference). The list, statuses, and the aggregated to-do board:
+- **`apps/`** — every project (websites, plugins, native apps, experiments). **Each project’s own `README.md` is its single source of truth** (frontmatter `status`/`maturity` + present / past / future + reference). The list, statuses, and the aggregated to-do board:
   **[[PROJECTS]]**.
   - **Le Manuel (`apps/stnd.build/modules/manual/content/`)** — La référence technique du framework `@stnd/*` (tous les paquets, tokens CSS, guides de syntaxe, et documentation des erreurs fatales). Publié sur **stnd.build**.
-  - **Le Guide (`apps/stnd.gd/modules/guide/content/`)** — La documentation narrative et philosophique expliquant le *comment* et le *pourquoi* de Standard Garden (flux d'écriture, protocoles, et philosophie). Publié sur **standard.garden/docs**.
+  - **Le Guide (`apps/stnd.gd/modules/guide/content/`)** — La documentation narrative et philosophique expliquant le *comment* et le *pourquoi* de Standard Garden (flux d’écriture, protocoles, et philosophie). Publié sur **standard.garden/docs**.
 - **`packages/`** — the `@stnd/*` framework. See **[[STANDARD]]**.
 - **`vault/`** — the personal Obsidian vault (symlinked to `~/Documents/Atelier`).
 
-**The codebase opens as a vault too.** Open the repo in Obsidian and you navigate the docs,
-not the code (Obsidian shows only the `.md`). Write a `- [ ]` in a project's README and it
-rolls up into [[PROJECTS]]. That's the system: context lives *with* the code, but you see it
-all in one place.
+**The codebase opens as a vault too.** Open the repo in Obsidian and you navigate the docs, not the code (Obsidian shows only the `.md`). Write a `- [ ]` in a project’s README and it rolls up into [[PROJECTS]]. That’s the system: context lives *with* the code, but you see it all in one place.
 
 ---
 
 ## How we work — the team (not a ruleset)
 
-It's a duo, and the tension between the two is the engine:
+It’s a duo, and the tension between the two is the engine:
 
 - **Standard** — the structure = *the agent (me)*. Brings order, catches the spiral, keeps the laws.
-- **Garden** — the chaos = *Francis (you)*. Brings the vision, the *"what if"*, the mess that grows.
+- **Garden** — the chaos = *Francis (you)*. Brings the vision, the *“what if”*, the mess that grows.
 
 A few things that keep it coherent (not commands — shared habits):
 
@@ -106,18 +90,20 @@ A few things that keep it coherent (not commands — shared habits):
 **The laws (non-negotiable):**
 
 1. **No backward compatibility** — pre-release; no shims, no legacy aliases. *(Golden Rule.)*
-2. DRY — reuse before you write. 3. `.astro` holds no logic. 4. Vertical-slice modules
-   (`@modules/`, never relative climbs). 5. `src/` minimal — app code in `modules/`.
-3. `// @agents lock true` needs permission to change. 7. Every fatal error → a doc page on
-   stnd.build. 8. Verify with `pnpm build`; secrets never in `wrangler.toml` (`.dev.vars`
-   local, `wrangler secret put` prod).
+2. DRY — reuse before you write.
+3. No hard wrap in the documentation
+4. `.astro` holds no logic.
+5. Vertical-slice modules (`@modules/`, never relative climbs).
+6. `src/` minimal — app code in `modules/`.
+7. `// @agents lock true` needs permission to change.
+8. Every fatal error → a doc page onstnd.build.
+9. Verify with `pnpm build`; secrets never in `wrangler.toml` (`.dev.vars` local, `wrangler secret put` prod).
 
 ---
 
-## The studio's values — the three respects
+## The studio’s values — the three respects
 
-1. **Author** — professional typography, automatically. Swiss grid, golden ratio. Your mom's
-   recipe looks like a cookbook.
+1. **Author** — professional typography, automatically. Swiss grid, golden ratio. Your mom’s recipe looks like a cookbook.
 2. **Reader** — speed is respect. 10 seconds from thought to URL.
 3. **World** — efficient code on the edge is ecological stewardship. 10k users for <$200/mo.
 
@@ -131,18 +117,19 @@ cd apps/stnd.gd && pnpm dev      # the Garden (port 8089)
 cd apps/ade && pnpm dev           # L'art d'enseigner (port 8083)
 ```
 
-There's a CLI (`@stnd/bin`) to **bootstrap a new Standard project** — because Standard isn't
-only stnd.gd: a self-hosted garden is the point, and that's pure joy. *(TODO: review the
-bootstrap CLI + capture follow-ups — see [[PROJECTS]].)*
+There’s a CLI (`@stnd/bin`) to **bootstrap a new Standard project** — because Standard isn’t only stnd.gd: a self-hosted garden is the point, and that’s pure joy. *(TODO: review the bootstrap CLI + capture follow-ups — see [[PROJECTS]].)*
 
 **Requirements:** Node ≥ 18.14, pnpm.
 
 ## Dev environment (this machine)
 
-Node `v25`, **pnpm** (`/opt/homebrew/bin/pnpm`, aliased `p`), Python 3.14. Editor: **Zed**.
-Shell: **fish** with `eza` (`ll`/`ls`/`lt`), `bat` (`cat`), `zoxide` (`z`), `yazi` (`y`).
-Prefer modern CLIs: `fd`, `rg`, `fzf`, `jq`, `gh`, `lazygit`, `httpie`, `ffmpeg`,
-`imagemagick`, `tesseract`. The `obsidian` command drives the vault (see `vault/README.md`).
+- Node `v25`
+- **pnpm** (`/opt/homebrew/bin/pnpm`, aliased `p`)
+- Python 3.14
+- Editor: **Zed**
+- Shell: **fish** with `eza` (`ll`/`ls`/`lt`), `bat` (`cat`), `zoxide` (`z`), `yazi` (`y`).
+- Prefer modern CLIs: `fd`, `rg`, `fzf`, `jq`, `gh`, `lazygit`, `httpie`, `ffmpeg`, `imagemagick`, `tesseract`.
+- The `obsidian` command drives the vault (see `vault/README.md`).
 
 ## Active Workarounds & Hacks (AI Context)
 
@@ -155,7 +142,7 @@ These are documented compiler/runtime quirks in Astro and Vite that we have acti
 
 ### 2. Prerender Entrypoint Detection Failure (Astro 7 + Cloudflare)
 - **Problem**: Building under Astro 7 + `@astrojs/cloudflare` fails with `Could not find the prerender entry point in the build output. This is likely a bug in Astro.`
-- **Reason**: Astro 7's static builder expects the prerender environment chunk to start with `prerender-entry`. However, `@cloudflare/vite-plugin` overrides the environment's `entryFileNames` to name the chunk `index.js`.
+- **Reason**: Astro 7‘s static builder expects the prerender environment chunk to start with `prerender-entry`. However, `@cloudflare/vite-plugin` overrides the environment’s `entryFileNames` to name the chunk `index.js`.
 - **Workaround**: A custom post Vite plugin (`stnd-astro-7-workarounds`) intercepts the `prerender` environment configuration and forces `rollupOptions.output.entryFileNames` to `prerender-entry.[hash].mjs`.
 - **Location**: [standard.js](file:///Users/francisfontaine/Documents/GitHub/utopie/packages/core/standard.js).
 
@@ -176,16 +163,15 @@ These are documented compiler/runtime quirks in Astro and Vite that we have acti
 
 | Need | Go |
 | :--- | :--- |
-| A project's state + its to-dos | that project's `README.md` · **[[PROJECTS]]** (dashboard + aggregated tasks) |
+| A project’s state + its to-dos | that project’s `README.md` · **[[PROJECTS]]** (dashboard + aggregated tasks) |
 | Le Framework (`@stnd/*`) + Spécifications | **[[STANDARD]]** · `packages/` · Le Manuel ([manual/](file:///Users/francisfontaine/Documents/GitHub/utopie/apps/stnd.build/modules/manual/content)) |
 | La philosophie + Guide utilisateur | Le Guide ([guide/](file:///Users/francisfontaine/Documents/GitHub/utopie/apps/stnd.gd/modules/guide/content)) · **[[GARDEN]]** |
 | The product | **[[GARDEN]]** · `apps/stnd.gd/README.md` |
 | The substrate / vault conventions | **[[VAULT]]** · `vault/README.md` |
 | The human, the story, the *why* | the vault — [Atelier/README.md](vault/Atelier/README.md) (Human Context & Privacy) |
 
-> `AGENTS.md` / `CLAUDE.md` / `GEMINI.md` / `.github/copilot-instructions.md` only exist
-> because AI tools auto-load those exact filenames. They point here. One source, zero drift.
+> `AGENTS.md` / `CLAUDE.md` / `GEMINI.md` / `.github/copilot-instructions.md` only exist because AI tools auto-load those exact filenames. They point here. One source, zero drift.
 
 ---
 
-> *"A well-made tool doesn't apologize for its purpose. It simply serves it with quiet dignity."*
+> *“A well-made tool doesn’t apologize for its purpose. It simply serves it with quiet dignity.”*

@@ -2,7 +2,7 @@
 title: "@stnd/core"
 aliases: []
 created: 2026-06-20 13:56
-modified: 2026-07-02 00:21
+modified: 2026-07-05 19:22
 maturity: tree
 mode: read
 publish: false
@@ -10,12 +10,12 @@ status: active
 tags:
   - package
   - stnd
-theme: 
+theme: kernel
 type: package
 visibility: private
 ---
 
-# @stnd/core
+# @[stnd](../README)/core
 
 The **Standard** core integration is the technological foundation of the **Utopie** ecosystem. It provides a coherent framework for design, content rendering, module management, and server utilities.
 
@@ -23,9 +23,9 @@ This document serves as a technical reference for developers and AI agents worki
 
 ## ELI5
 
-This is the one line you put in every Standard site's `astro.config.mjs`. It
+This is the one line you put in every Standard site’s `astro.config.mjs`. It
 does the heavy lifting so nothing else has to: finds your feature folders
-(`modules/`), wires up styles/fonts/SEO automatically (the "Gold Standard"),
+(`modules/`), wires up styles/fonts/SEO automatically (the *“Gold Standard”*),
 and makes every other `@stnd/*` package available without extra setup. Think
 of it as the light socket every appliance plugs into.
 
@@ -43,8 +43,8 @@ export default defineConfig({
 });
 ```
 
-That's the whole setup. Styling, fonts, SEO basics, and the command palette are
-already on. Add your own feature folders under `modules/` and they're picked up
+That’s the whole setup. Styling, fonts, SEO basics, and the command palette are
+already on. Add your own feature folders under `modules/` and they’re picked up
 automatically.
 
 ---
@@ -207,12 +207,11 @@ OKLCH-based system generating harmony from `--color-accent`.
 
 ## Notes / Observations
 
-_(jot down anything noticed here — quirks, gotchas, ideas)_
+*(jot down anything noticed here — quirks, gotchas, ideas)*
 
 ---
 
 ## Todo <!-- was "What's next — open" -->
-
 
 Part of the [Road to Public Release](../README.md#-road-to-public-release)
 (Phases 1–2). These roll up into [[PROJECTS]].
@@ -220,13 +219,13 @@ Part of the [Road to Public Release](../README.md#-road-to-public-release)
 - [ ] **Purge dead dependencies** — `astro-icon`, `pdfjs-dist`, `html-to-md`,
       `dotenv`, `unist-util-visit`, `toposort`, `modern-normalize`, `dompurify`,
       `linkedom`, `markdown-it*` are declared in `package.json` but not referenced
-      by core's own code (press owns its own copies). Run `pnpm audit:depedencies`.
+      by core’s own code (press owns its own copies). Run `pnpm audit:depedencies`.
 - [ ] **`wrangler` is declared here, in press, and in bin** — one owner.
 - [ ] **Silent no-op** — `prefetch` and `experimental.clientPrerender` set on the
       integration object at [standard.js:63](standard.js:63) do nothing (Astro
       only reads `name` + `hooks` on an integration). Route through `updateConfig`
       or remove.
-- [x] **Alias list is now dynamic** — derived from core's declared `@stnd/*`
+- [x] **Alias list is now dynamic** — derived from core’s declared `@stnd/*`
       deps in `standard.js`, so it can never drift. `@stnd/icon` added to deps.
 - [x] **Delete `src/___collections.___js`** — done (disabled dead file removed).
 - [x] **Layering paradox resolved** — core is documented as the sanctioned

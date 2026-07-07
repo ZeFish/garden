@@ -1,28 +1,32 @@
 ---
 title: "@stnd/press"
-status: active
+aliases: []
+created: 2026-07-05 07:45
+modified: 2026-07-05 19:12
 maturity: tree
-type: package
+mode: read
+publish: false
+status: active
 tags:
   - package
   - stnd
+theme: kernel
+type: package
+visibility: private
 ---
 
-# @stnd/press
+# @[stnd](../README)/press
 
 **Markdown → Beautiful HTML with classical typography.**
 
-The rendering engine for Standard Garden. Built on `markdown-it`, enhanced with a typography pipeline inspired by 500 years of printing tradition.
+The typography engine for Standard Garden inspired by 500 years of printing tradition.
 
-Designed for Cloudflare Workers and edge environments.
+> [!tip]
+> Built on `markdown-it` for Cloudflare Workers and edge environments.
 
-## ELI5
+---
 
-Markdown in, typeset HTML out — but "typeset" is doing real work here: smart
-quotes, real em dashes, orphan prevention, locale-aware spacing rules (French
-gets a thin space before `:`/`;`/`!`/`?`, because that's the actual rule). This
-is what makes a Standard Garden note look like a printed book instead of a
-GitHub README.
+Markdown in, typeset HTML out — but *“typeset”* is doing real work here: smart quotes, real em dashes, orphan prevention, locale-aware spacing rules (French gets a thin space before `:`/`;`/`!`/`?`, because that’s the actual rule). This is what makes a Standard Garden note look like a printed book instead of a GitHub README.
 
 **Use it:**
 
@@ -52,7 +56,7 @@ console.log(press.html); // Rendered HTML with proper typography
 
 ### With Astro Content Collections
 
-When using Astro's content collections, frontmatter is already parsed. Pass it directly to skip redundant parsing:
+When using Astro’s content collections, frontmatter is already parsed. Pass it directly to skip redundant parsing:
 
 ```js
 const { service } = Astro.props;
@@ -86,12 +90,7 @@ const press = new Press(content, {
 
 ## Images
 
-Image handling is **one pipeline**, driven entirely by `config.press.images`
-(read from the app's module config). It is deliberately source-agnostic: Press
-processes the URLs it's given and never assumes where one app's bytes live —
-that assumption is the app's to declare. (See the framework's
-[No Assumption Bleed](../README.md#-no-assumption-bleed-behavioral-isolation)
-rule and [ADR-0001](https://stnd.build/manual/adr/0001-image-pipeline).)
+Image handling is **one pipeline**, driven entirely by `config.press.images` (read from the app’s module config). It is deliberately source-agnostic: Press processes the URLs it’s given and never assumes where one app’s bytes live — that assumption is the app’s to declare. (See the framework’s [No Assumption Bleed](../README.md#-no-assumption-bleed-behavioral-isolation) rule and [ADR-0001](https://stnd.build/manual/adr/0001-image-pipeline).)
 
 Two orthogonal layers, each switched on by the **presence of its data**:
 
@@ -120,13 +119,11 @@ config: {
 | File-vault site (loose image files) | both | optional | local-assets + CF resize |
 | Edge / database site (`/cdn/…`, remote URLs) | omit | optional | passthrough + CF resize |
 
-Layer A's `local-assets` strategy is Node-only (it copies files at build time);
-it is dynamically imported and `SSR`-gated, so it never reaches client or edge
-bundles. Passthrough apps load none of it.
+Layer A’s `local-assets` strategy is Node-only (it copies files at build time); it is dynamically imported and `SSR`-gated, so it never reaches client or edge bundles. Passthrough apps load none of it.
 
 ## API
 
-### `Press` class
+### `Press` Class
 
 ```js
 const press = new Press(content, options);
@@ -198,8 +195,8 @@ Press applies locale-aware typographic rules automatically:
 | Rule              | Example     | Result                           |
 | :---------------- | :---------- | :------------------------------- |
 | Em dash           | `--`        | —                                |
-| Ellipsis          | `...`       | …                                |
-| Smart quotes      | `"hello"`   | "hello"                          |
+| Ellipsis          | `…`       | …                                |
+| Smart quotes      | `"hello"`   | *“hello”*                          |
 | Fractions         | `1/2`       | ½                                |
 | Arrows            | `->`        | →                                |
 | Orphan prevention | `a cat`     | `a` + non-breaking space + `cat` |
@@ -208,10 +205,10 @@ Press applies locale-aware typographic rules automatically:
 ### Supported Locales
 
 - **English** (`en`) — Curly quotes `""''`, comma thousands `1,000`
-- **French** (`fr`) — Guillemets `«»`, thin-space thousands `1 000`
+- **French** (`fr`) — Guillemets `*«»*`, thin-space thousands `1 000`
 - **German** (`de`) — Low quotes `„"`, dot thousands `1.000`
-- **Spanish** (`es`) — Guillemets `«»`, dot thousands `1.000`
-- **Italian** (`it`) — Guillemets `«»`, dot thousands `1.000`
+- **Spanish** (`es`) — Guillemets `*«»*`, dot thousands `1.000`
+- **Italian** (`it`) — Guillemets `*«»*`, dot thousands `1.000`
 
 ## `::syntax` Patterns
 
@@ -256,7 +253,7 @@ import { Press } from "@stnd/press";
 
 Sanitization is **off by default**. Astro and most frameworks handle this already.
 
-Enable it for user-generated content (e.g., Standard Garden's paste feature):
+Enable it for user-generated content (e.g., Standard Garden’s paste feature):
 
 ```js
 const press = new Press(untrustedContent, { sanitize: true });
@@ -266,7 +263,7 @@ When enabled, DOMPurify strips dangerous tags/attributes while preserving semant
 
 ## Relationship to other packages
 
-```
+```yml
 Raw file (DOCX, PDF, etc.)
        ↓
   @stnd/ingest    →  "Here's clean Markdown"
@@ -278,7 +275,7 @@ Raw file (DOCX, PDF, etc.)
 
 ## Notes / Observations
 
-_(jot down anything noticed here — quirks, gotchas, ideas)_
+*(jot down anything noticed here — quirks, gotchas, ideas)*
 
 ## Todo
 
@@ -289,7 +286,7 @@ _(jot down anything noticed here — quirks, gotchas, ideas)_
 ### 0.7.0
 
 - **Breaking**: Renamed `folios` option → `plugins` (aligns with module architecture rename)
-- **Breaking**: Renamed all internal typography "folio" terminology → "plugin"
+- **Breaking**: Renamed all internal typography *“folio”* terminology → *“plugin”*
 - Renamed `initializeTypographyFolios` → `initializeTypographyPlugins`
 - Renamed `registerTypographyFolio` → `registerTypographyPlugin`
 - Renamed `getMarkdownItFolios` → `getMarkdownItPlugins`

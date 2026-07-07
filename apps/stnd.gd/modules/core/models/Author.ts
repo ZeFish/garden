@@ -445,6 +445,68 @@ export default class Author {
   }
 
   /**
+   * Create a new, independently-revocable API key scoped to a connected app
+   * (`label`, e.g. "reveal") — unlike `rotateApiKey`, this never touches the
+   * personal key other integrations (the Obsidian plugin) already store, so
+   * connecting a new app can't silently break an existing one. Returns the
+   * plaintext key once; only its hash is persisted (`api_keys.key_hash`,
+   * `0003_api_keys.sql`).
+   */
+  async createAppKey(label: string): Promise<string> {
+    if (!this.root?.db) throw new Error("Database required to create an API key");
+
+    const newKey = `sg_${generateShortId(32)}`;
+    const keyHash = await Author.hashApiKey(newKey);
+
+    await this.root.db
+      .prepare(
+        "INSERT INTO api_keys (id, user_id, label, key_hash, created_at) VALUES (?, ?, ?, ?, ?)",
+      )
+      .bind(generateShortId(16), this.id, label, keyHash, Date.now())
+      .run();
+
+    authorLog.info("App API key created", { userId: this.id, label });
+    return newKey;
+  }
+
+  /**
+   * Resolve an incoming `x-api-key` header to its owning user — the
+   * per-app `api_keys` table first, falling back to the legacy personal
+   * key on `user.api_key_hash`. Shared by every route that accepts
+   * `x-api-key` (`/api/me`, `/api/publish/*`) so both key kinds work
+   * everywhere, not just wherever someone remembered to check both.
+   */
+  static async resolveApiKey(
+    db: any,
+    apiKey: string,
+  ): Promise<{ id: string; username: string; email?: string; tier?: string; role?: string } | null> {
+    if (!apiKey || typeof apiKey !== "string") return null;
+    const keyHash = await Author.hashApiKey(apiKey);
+
+    const appKeyRow = await db
+      .prepare(
+        `SELECT u.id, u.username, u.email, u.tier, u.role FROM api_keys k
+         JOIN "user" u ON u.id = k.user_id WHERE k.key_hash = ?`,
+      )
+      .bind(keyHash)
+      .first();
+    if (appKeyRow) {
+      // Best-effort — a stale last_used_at is never worth failing the request over.
+      db.prepare("UPDATE api_keys SET last_used_at = ? WHERE key_hash = ?")
+        .bind(Date.now(), keyHash)
+        .run()
+        .catch(() => {});
+      return appKeyRow;
+    }
+
+    const legacyRow = await db
+      .prepare('SELECT id, username, email, tier, role FROM "user" WHERE api_key_hash = ?')
+      .bind(keyHash)
+      .first();
+    return legacyRow ?? null;
+  }
+
+  /**
    * Set username (usually after first login)
    */
   async setUsername(
