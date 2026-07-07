@@ -1,0 +1,31 @@
+---
+/**
+ * "Connect an app" — the browser half of a native app's sign-in flow. A
+ * logged-in user lands here, authorizes, and a fresh per-app API key
+ * (Author.createAppKey) is handed to the app via its own URL scheme.
+ *
+ * The callback is deliberately NOT taken from the query string: a
+ * caller-supplied redirect would let anyone phish a user's key by sending a
+ * crafted `?callback=https://evil.com` link to someone already logged in.
+ * Only apps in KNOWN_APPS, with their own fixed callback, can be connected.
+ */
+import Base from "@modules/core/layouts/Base.astro";
+import ConnectApp from "@modules/core/ui/ConnectApp.svelte";
+
+export const prerender = false;
+
+const KNOWN_APPS: Record<string, { label: string; callback: string }> = {
+  reveal: { label: "Reveal", callback: "reveal://garden-callback" },
+};
+
+const { app } = Astro.params;
+const known = app ? KNOWN_APPS[app] : undefined;
+
+if (!known) {
+  return new Response("Unknown app", { status: 404 });
+}
+---
+
+<Base title={`Connecter ${known.label}`} hideMenu>
+  <ConnectApp client:load app={app} appLabel={known.label} callback={known.callback} />
+</Base>
