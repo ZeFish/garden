@@ -2,6 +2,10 @@
 trigger: always_on
 ---
 
+# Machine Environment
+
+This file documents the tools, runtimes, and CLI commands available on this machine. It is auto-loaded by agent frameworks on every session.
+
 ## 🚀 Runtimes & Core Tools (Homebrew)
 
 Les exécutables suivants sont verrouillés sur les versions Homebrew (configurés via alias dans `config.fish`) :
@@ -58,3 +62,20 @@ Utiliser ces outils au lieu de leurs équivalents POSIX classiques :
 - **Extraction de texte** : `tesseract` (OCR).
 - **Développement** : `rustup` (Rust), `cmake`, `platformio`, `cocoapods`.
 - **Sécurité** : `1password-cli`.
+
+## 🗒️ Obsidian CLI
+
+The official Obsidian CLI (`obsidian`) is enabled via Settings → General → Command line interface. It requires Obsidian to be running. Installed at `/usr/local/bin/obsidian`.
+
+Useful commands for vault automation:
+
+- `obsidian tags counts` — list all tags with their frequency across the vault
+- `obsidian search query="..."` — full-text search the vault
+- `obsidian daily` — open today's daily note
+- `obsidian daily:append content="..."` — append content to today's daily note
+- `obsidian files sort=modified limit=N` — list recently modified files
+- `obsidian unresolved` — list all unresolved links
+- `obsidian eval "..."` — execute JavaScript in the Obsidian context
+- `obsidian help` — show all available commands
+
+Docs: https://obsidian.md/help/cli

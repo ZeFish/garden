@@ -2,7 +2,7 @@
 title: Utopie - Readme
 aliases: []
 created: 2026-06-20 13:48
-modified: 2026-07-07 12:38
+modified: 2026-07-07 12:50
 mode: read
 publish: false
 tags: []
@@ -36,11 +36,11 @@ Rules that apply to both humans and agents live here, in the README — the sing
 
 ## Agent-Only Rules (auto-loaded from `.agents/rules/`)
 
-These files are invisible in normal file browsing (dot folder) but are automatically injected into every agent session. They don't need to be in the README because they describe the machine, not the project.
+These files are invisible in normal file browsing (dot folder) but are automatically injected into every agent session. They don’t need to be in the README because they describe the machine, not the project.
 
-- [`.agents/rules/brew.md`](.agents/rules/brew.md) — Locked runtime versions (Node v25, pnpm v10), preferred CLI tools (`fd`, `rg`, `bat`, `eza`, `lazygit`), shell aliases, editor setup (Zed).
+- [`.agents/rules/environment.md`](.agents/rules/environment.md) — Locked runtime versions (Node v25, pnpm v10), preferred CLI tools (`fd`, `rg`, `bat`, `eza`, `lazygit`), shell aliases, editor setup (Zed), Obsidian CLI.
 
-> To add a new agent rule: if it's a **project convention** (architecture, naming, formatting) → add it here in this section. If it's **environment/tooling** that only the agent needs → create a new `.md` in `.agents/rules/`.
+> To add a new agent rule: if it’s a **project convention** (architecture, naming, formatting) → add it here in this section. If it’s **environment/tooling** that only the agent needs → create a new `.md` in `.agents/rules/`.
 
 ---
 
