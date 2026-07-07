@@ -21,8 +21,4 @@ This file exists because Gemini CLI looks here automatically. Everything you nee
 
 ## Skills
 
-Reusable scripts live in the top-level `skills/` folder (see `skills/README.md`). The **`## Skills`** section of `AGENTS.md` lists each one with its trigger and exact run command — when a user request matches a trigger, run the matching script via the shell. Example:
-
-```bash
-node skills/vault-append-daily/scripts/append.js "log message"
-```
+Reusable skills live in the top-level `skills/` folder (see `skills/README.md`). These are now purely declarative text-only instructions that you should execute using your native file editing tools (such as `view_file` and `replace_file_content`) rather than running command line scripts. Check the triggers inside each skill's `SKILL.md`.

@@ -1,60 +1,39 @@
 ---
 name: project-health-guardian
-description: Runs a repo health check and keeps a living signature registry of warnings/errors so recurring known issues are tracked and only new issues stand out. Use when the user asks for project health checks or ongoing issue monitoring.
+description: Runs a repo health check and reviews build warnings, test results, and architecture rules (long inline scripts in routes). Use when the user asks for project health checks or ongoing issue monitoring.
 ---
 
 # Project Health Guardian
 
-Run a deterministic health check for this monorepo and maintain a local issue-signature registry that updates itself on each run.
+Perform monorepo health checks, verifying builds, tests, and standard architecture conventions (e.g. keeping routes clean of inline scripts).
 
 ## When to use this skill
 
 - The user asks for a project health check.
-- The user asks to monitor build/tooling warnings over time.
-- The user wants a repeatable "what changed since last run" quality gate.
-
-## Inputs
-
-- Optional flags:
-  - `--no-learn` (read-only run, do not update registry)
-  - `--strict` (exit non-zero when new issue signatures are discovered)
+- The user asks to run automated checks or tests.
+- The user wants to audit the codebase for module-boundary violations.
 
 ## Safety boundaries
 
-- This skill never edits source code.
-- It only runs project checks and updates its own registry file under `skills/project-health-guardian/state/`.
-- It does not execute destructive git operations.
+- Do not modify source code during the check.
+- Verify everything runs safely from the repository root.
 
 ## Execution workflow
 
-1. Run the health checker from repo root.
-2. Parse warning/error signatures from tool output.
-3. Scan `apps/stnd.gd/modules/**/routes/**/*.astro` for long inline runtime scripts that should move to module client files.
-4. Compare all signatures against the registry of previously seen signatures.
-5. Update registry metadata unless `--no-learn` is passed.
-5. Return a concise report with:
-   - command statuses,
-   - known recurring signatures,
-   - newly observed signatures.
+1. **Verify build and monorepo rules:**
+   - Propose and run `pnpm check` in the repository root.
+   - Look for any compilation warnings, Vite warnings, or tsconfig/eslint errors in the output.
 
-## Output contract
+2. **Verify tests:**
+   - Propose and run `pnpm test` (or specific workspace tests like `cd apps/stnd.gd && pnpm test`).
 
-- Prints:
-  - command pass/fail summary,
-  - known signature count,
-  - architecture findings (module-boundary drift),
-  - newly discovered signatures for this run.
-- Updates `skills/project-health-guardian/state/issues.json` when learning is enabled.
+3. **Verify module boundaries (Route Inline Scripts):**
+   - Scan route files in `apps/stnd.gd/modules/**/routes/**/*.astro` using `grep_search` or `find`.
+   - Check if any route `.astro` file contains inline `<script>` tags with 20 or more lines of browser logic (e.g., `addEventListener`, `fetch`, `window.`, `location.`, `setTimeout`, etc.).
+   - If found, flag them as architecture findings and advise moving the client-side logic to `modules/<module-name>/client/*.ts` to keep the route files clean and declarative.
 
-## Examples
-
-```bash
-# Standard run (learn mode on)
-node skills/project-health-guardian/scripts/health-check.mjs
-
-# Read-only run
-node skills/project-health-guardian/scripts/health-check.mjs --no-learn
-
-# CI-style gate: fail if new signatures appear
-node skills/project-health-guardian/scripts/health-check.mjs --strict
-```
+4. **Summarize findings:**
+   - Present a clean report of:
+     - Build/Monorepo check status.
+     - Test suite execution status.
+     - Any long inline scripts in `.astro` routes that violate code architecture.

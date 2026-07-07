@@ -28,12 +28,10 @@ Sources de vérité (à relire si le système a évolué) :
 1. **Lire la note** d'abord — repérer le frontmatter existant (toujours éditer
    *dedans*, jamais dupliquer une clé ni ajouter un 2ᵉ bloc — règle de Francis).
 2. **Choisir le bon niveau** (voir ci-dessous) : thème nommé → graines → tokens fins.
-3. **Appliquer** via le script `scripts/set-tokens.mjs` (merge sûr + backup) ou via
-   une édition manuelle du frontmatter.
+3. **Appliquer** les modifications directement dans le frontmatter de la note en utilisant les outils d'édition de fichiers (`replace_file_content`).
 4. **Vérifier** que le YAML reste valide.
 
-⚠️ Le vault n'a **pas de git** : le script fait un backup automatique. Pour une
-grosse refonte manuelle, duplique la note d'abord.
+⚠️ Le vault n'a **pas de git** : fais une sauvegarde temporaire si tu modifies de grands pans de la note, ou procède par petites modifications chirurgicales.
 
 ---
 
@@ -43,8 +41,7 @@ grosse refonte manuelle, duplique la note d'abord.
 ```yaml
 theme: book
 ```
-Applique d'un coup palette (light+dark) + fonts + ratio. **C'est presque toujours
-le bon premier geste.** Catalogue plus bas.
+Applique d'un coup palette (light+dark) + fonts + ratio. **C'est presque toujours le bon premier geste.** Catalogue plus bas.
 
 ### 2. Graines — retouche rapide (theme-agnostique, light+dark à la fois)
 ```yaml
@@ -55,15 +52,13 @@ background: "#faf7f2"
 Plus `font-text`, `font-header`, `optical-ratio` pour ajuster vite sans tout refaire.
 
 ### 3. Tokens fins — contrôle total
-N'importe quelle clé du tableau ci-dessous. **Les tokens du frontmatter gagnent
-toujours** sur le thème (injectés en dernier, `!important`).
+N'importe quelle clé du tableau ci-dessous. **Les tokens du frontmatter gagnent toujours** sur le thème (injectés en dernier, `!important`).
 
 ---
 
 ## Référence des tokens
 
-> Chaque couche doit être activée dans **Réglages du plugin → Typography / Color /
-> Vertical Rhythm** pour avoir un effet visuel (le token est écrit quoi qu'il arrive).
+> Chaque couche doit être activée dans **Réglages du plugin → Typography / Color / Vertical Rhythm** pour avoir un effet visuel (le token est écrit quoi qu'il arrive).
 
 ### Typographie
 | Clé | Contrôle |
@@ -99,8 +94,7 @@ toujours** sur le thème (injectés en dernier, `!important`).
 
 ### Valeurs — règles
 - Nombres (`optical-ratio: 1.25`, `font-density: 1.8`, `margin-block: 2.5`) → **sans guillemets**.
-- Tout ce qui a une espace, une virgule, un `#` ou une unité → **entre guillemets**
-  (`font-text: "EB Garamond"`, `accent: "#b45309"`, `line-width: "38rlh"`).
+- Tout ce qui a une espace, une virgule, un `#` ou une unité → **entre guillemets** (`font-text: "EB Garamond"`, `accent: "#b45309"`, `line-width: "38rlh"`).
 
 ---
 
@@ -135,25 +129,18 @@ toujours** sur le thème (injectés en dernier, `!important`).
 - `academic` — Source Serif 4, accent bleu, sidenotes.
 - `dyslexia` — Atkinson Hyperlegible. `contrast` — contraste maximal.
 
-**Autres** : `calm` (Quicksand doux), `apex`, `avantgarde`, `frank`, `blueprint`,
-`venetian`, `newspaper`, `botanist`, `chalky`, `system`, `2064`, `adrien` (ludique,
-pour les enfants). Liste complète et exacte : `apps/stnd-obsidian/src/themes.generated.js`.
+**Autres** : `calm` (Quicksand doux), `apex`, `avantgarde`, `frank`, `blueprint`, `venetian`, `newspaper`, `botanist`, `chalky`, `system`, `2064`, `adrien` (ludique, pour les enfants). Liste complète et exacte : `apps/stnd-obsidian/src/themes.generated.js`.
 
 ---
 
 ## Fonts locales (self-hosted — préférer celles-ci, pas d'import Google)
 
-Disponibles dans `packages/fonts/`. Utiliser le **nom de famille** comme valeur
-(`font-text: "Fern"`).
+Disponibles dans `packages/fonts/`. Utiliser le **nom de famille** comme valeur (`font-text: "Fern"`).
 
-- **Sans** : Inter (Inter), Instrument Sans, Cargo Diatype (Diatype), Sohne,
-  Helvetica Now, Avenir Next, Quicksand, National Park, Univers Next, Montserrat, Lexend
-- **Serif** : Fern, Kalice, Joly, EB Garamond, Source Serif 4, Tiempos Headline, Literata,
-  Newsreader, Fraunces, Baskerville, Bookerly, Instrument Serif, Inferi Roman, Century Expanded
-- **Mono** : MonoLisa, Berkeley Mono, IBM Plex Mono, JetBrains Mono, Sohne Mono,
-  Monaspace Xenon, Monosten, Monostein Pro, Maple, Courier Prime, Helvetica Mono
-- **Display** : Forrest, Kalice, CalSans, Avant Garde Pro, Bauhaus Pro, Heyam,
-  Hello Headline, Brixton (Pro), Wonder, Herbus, Graveur, Marauder, Gnomon, Bright Morning
+- **Sans** : Inter (Inter), Instrument Sans, Cargo Diatype (Diatype), Sohne, Helvetica Now, Avenir Next, Quicksand, National Park, Univers Next, Montserrat, Lexend
+- **Serif** : Fern, Kalice, Joly, EB Garamond, Source Serif 4, Tiempos Headline, Literata, Newsreader, Fraunces, Baskerville, Bookerly, Instrument Serif, Inferi Roman, Century Expanded
+- **Mono** : MonoLisa, Berkeley Mono, IBM Plex Mono, JetBrains Mono, Sohne Mono, Monaspace Xenon, Monosten, Monostein Pro, Maple, Courier Prime, Helvetica Mono
+- **Display** : Forrest, Kalice, CalSans, Avant Garde Pro, Bauhaus Pro, Heyam, Hello Headline, Brixton (Pro), Wonder, Herbus, Graveur, Marauder, Gnomon, Bright Morning
 - **Accessible** : Atkinson Hyperlegible Next, Atkinson Hyperlegible Mono, Andika, OpenDyslexic
 
 Si une font **n'est pas** locale, l'importer via `styles:` :
@@ -168,29 +155,34 @@ font-text: "Lora, serif"
 ## `cssclasses` (modificateurs de mise en page)
 
 Liste dans le frontmatter ; ajoute la classe `cssclass-{name}` sur `<body>`.
-Utilisés dans le vault : `full-width`, `img-max`, `indent`, `max`, `manifeste`,
-`forest`, `mono`, `standard`, `reflexion`, `gaspesie`. Pour ajouter sans casser :
-`node scripts/set-tokens.mjs <note> cssclasses+=full-width`.
+Utilisés dans le vault : `full-width`, `img-max`, `indent`, `max`, `manifeste`, `forest`, `mono`, `standard`, `reflexion`, `gaspesie`.
 
-Layout riche dans le corps (web) via la syntaxe `::` : `::hero`, `::feature`,
-`::columns 2`, `::split 8/4`, `::cards`, `::gallery`, `::callout tip … ::end`.
+Layout riche dans le corps (web) via la syntaxe `::` : `::hero`, `::feature`, `::columns 2`, `::split 8/4`, `::cards`, `::gallery`, `::callout tip … ::end`.
 Détail : guide de customisation.
 
 ---
 
-## Script — merge sûr des tokens
+## Édition sûre du Frontmatter
 
-```bash
-# Pose un thème + quelques tokens (backup auto, n'édite que le frontmatter existant)
-node skills/note-design/scripts/set-tokens.mjs "<chemin/vers/note.md>" \
-  theme=book optical-ratio=1.25 'font-header=EB Garamond' accent=#b45309
+Pour appliquer ou fusionner des tokens dans une note :
+1. Repère le bloc YAML en haut de la note (entre `---` et `---`).
+2. S'il n'existe pas, crée-le avec `write_to_file`.
+3. S'il existe, utilise `replace_file_content` pour modifier les clés ou en ajouter.
+4. **Ne duplique jamais une clé.** Si elle existe déjà, remplace sa valeur.
+5. Respecte les types (nombres et booléens bare, chaînes de caractères complexes entre guillemets doubles).
 
-# Ajouter une cssclass sans écraser les autres
-node skills/note-design/scripts/set-tokens.mjs "<note.md>" cssclasses+=full-width
+### Ajout/modification de clés de liste (`cssclasses`, `tags`, etc.) :
+Tu peux ajouter des éléments soit sous forme de tableau inline :
+```yaml
+cssclasses: [full-width, manifeste]
 ```
-Le script : crée un `.bak`, fusionne chaque `clé=valeur` dans le frontmatter
-existant (remplace si la clé existe, insère sinon), quote intelligemment, est
-idempotent, et laisse le corps intact.
+Soit sous forme de liste indentée :
+```yaml
+cssclasses:
+  - full-width
+  - manifeste
+```
+Veille à ne pas écraser les éléments existants lors de la fusion.
 
 ---
 

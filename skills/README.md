@@ -18,17 +18,15 @@ auto-discovers them; other agents are pointed here from their own config files.
 
 ## What’s here
 
-| Skill | Does | Run |
+| Skill | Does | Execution |
 |---|---|---|
-| `vault-append-daily/` | Append a timestamped entry to today’s Obsidian daily note (`Logs/YYMMDD.md`) — creates the file if missing, stamps time + git status. | `node skills/vault-append-daily/scripts/append.js "message"` |
-| `vault-cleanup/` | Strip emojis from markdown headers (H1–H6) and trim trailing whitespace, on a file or a directory (recursive). | `node skills/vault-cleanup/scripts/cleanup.js <path>` |
-| `note-design/` | Restyle a single note via the stnd-obsidian token engine — apply a named `theme:`, fonts, colors, rhythm; knows the ~36 themes + local fonts. Safe frontmatter merge (backs up, never duplicates keys). | `node skills/note-design/scripts/set-tokens.mjs <note.md> theme=book accent=#b45309` |
-| `project-health-guardian/` | Runs monorepo health checks, extracts warning/error signatures, and detects module-boundary drift (long inline route scripts), then updates a local registry so recurring issues are tracked and new issues are highlighted. | `node skills/project-health-guardian/scripts/health-check.mjs [--no-learn] [--strict]` |
-| `*.skill` | The same skills packaged as zip bundles — a portable/distributable export. | unzip to install elsewhere |
+| `vault-log/` | Append a timestamped entry to today’s Obsidian daily note (`Logs/YYMMDD.md`) — creates the file if missing, formats with current time + Git status. | Purely text/manual via `replace_file_content` |
+| `vault-cleanup/` | Strip emojis from markdown headers (H1–H6) and trim trailing whitespace, on a file or a directory (recursive). | Purely text/manual via `replace_file_content` |
+| `note-design/` | Restyle a single note via the stnd-obsidian token engine — apply a named `theme:`, fonts, colors, rhythm; knows the ~36 themes + local fonts. Safe frontmatter merge. | Purely text/manual via `replace_file_content` |
+| `project-health-guardian/` | Runs monorepo health checks, reviews tsconfig/eslint warnings, verifies Vitest tests, and scans for long inline route scripts. | Manual verification steps via CLI + grep tools |
+| `vault-tags/` | Queries and audits vault tags using the official `obsidian tags counts` CLI, grouping semantically redundant or bilingual tags (e.g., singular/plural, English/French) and merging them vault-wide. | Manual verification + replacement via CLI + grep tools |
 
-> Both scripts run from the repo root and locate the vault at `apps/portfolio/vault`
-> or `vault/`. They mutate files — confirm before running `vault-cleanup` on a
-> large directory.
+> These skills run from the repo root and locate the vault at `vault/` or `apps/portfolio/vault`. They mutate files — verify with the user before performing bulk operations.
 
 ## The SKILL.md format (Anthropic *“Agent Skills”*)
 
@@ -117,19 +115,8 @@ live in `skills/` — run their scripts when the trigger matches”*).
 
 ## Add a new skill
 
-1. `mkdir -p skills/my-skill/scripts`
-2. Write `skills/my-skill/SKILL.md` (frontmatter + body) and `scripts/*`.
+1. `mkdir -p skills/my-skill`
+2. Write `skills/my-skill/SKILL.md` (frontmatter + body with triggers and step-by-step instructions for the agent).
 3. Symlink for Claude: `ln -sfn ../../skills/my-skill .claude/skills/my-skill`
 4. Add a row to the **`## Skills`** table in `AGENTS.md`.
-5. (Optional) Package: `cd skills/my-skill && zip -r ../my-skill.skill . && cd -`
 
-## Package / unpack
-
-A `.skill` file is just a zip of the skill folder:
-
-```sh
-# pack
-cd skills/<name> && zip -r ../<name>.skill . && cd -
-# unpack (install into another project / agent)
-unzip skills/<name>.skill -d <dest>/<name>
-```
