@@ -5,59 +5,48 @@ description: Safely normalizes markdown note formatting in the Atelier vault (re
 
 # Vault Cleanup
 
-This skill provides a safe formatter for markdown notes in the Atelier vault.
-It performs two transformations only:
+Normalises markdown note formatting in the Atelier vault. Two transformations only:
 
-1. Remove emoji glyphs from ATX headers (`#` to `######`) outside fenced code blocks.
+1. Remove emoji glyphs from ATX headers (`#` to `######`), outside fenced code blocks.
 2. Trim trailing spaces and tabs at line end.
 
-## When to use this skill
+## When to use
 
-- The user asks to normalize note formatting.
-- The user asks to remove emojis from note titles/headings.
-- The user asks to clean a specific note or a specific active folder.
-
-## Inputs
-
-- **Required**: target path (file or folder).
-- **Optional**: `--dry-run` to preview without writing changes.
-- **Optional**: `--include-archive` only when the user explicitly confirms archive mutation.
+- User asks to normalise note formatting.
+- User asks to remove emojis from note titles/headings.
+- User asks to clean a specific note or folder.
 
 ## Safety boundaries
 
 - Never edit `Quarantine/`.
-- Do not edit `Archive/` unless the user explicitly confirms and you pass `--include-archive`.
-- Confirm before running recursively on broad paths (vault root, `Logs/`, `Journal/`, or any high-volume folder).
-- Prefer `--dry-run` first for directory-wide operations.
+- Do not edit `Archive/` unless the user explicitly confirms.
+- Confirm before running on broad paths (vault root, `Logs/`, `Journal/`, high-volume folders).
 - Do not change frontmatter keys, note content semantics, filenames, or links.
 
 ## Execution workflow
 
-1. Resolve the user target path.
-2. If the target is large or recursive, run `--dry-run` first and report scope.
-3. Run the cleanup script on the exact confirmed path.
-4. Report summary counts and any skipped paths.
+1. **Resolve the target** — confirm exact file or folder path with the user.
+2. **Preview first** — for directories, use `list_dir` to count files and report scope before making any changes. Stop and confirm if the scope is large.
+3. **Process each file** using `view_file` then `replace_file_content`:
+   - Read the file content.
+   - Strip emoji characters from lines that start with one or more `#` followed by a space (ATX headers), but skip lines inside fenced code blocks (` ``` ` delimiters).
+   - Trim trailing whitespace from every line.
+   - Only write back if changes were actually made.
+4. **Report** a summary: files visited, files changed, headers cleaned, trailing-space trims, files skipped.
 
-## Output contract
+## Emoji detection
 
-After a successful run, the script reports:
-- `Visited files`
-- `Changed files`
-- `Headers cleaned`
-- `Trailing-space trims`
-- `Skipped paths`
+Match any Unicode emoji codepoint range, including but not limited to:
+- `\u{1F000}-\u{1FFFF}` (emoji proper)
+- `\u{2600}-\u{26FF}` (misc symbols)
+- `\u{2700}-\u{27BF}` (dingbats)
+- Variation selectors `\uFE0F`
 
-No other transformations are allowed.
+Strip the emoji and any surrounding whitespace, preserving the `#` prefix and remaining text.
 
-## Examples
+**Example:** `## 🎨 Design` → `## Design`
 
-```bash
-# Single file
-node Kernel/ia/skills/vault-cleanup/scripts/cleanup.js "Logs/260609.md"
+## Important
 
-# Folder preview (no writes)
-node Kernel/ia/skills/vault-cleanup/scripts/cleanup.js "Logs" --dry-run
-
-# Explicit archive run (requires prior user confirmation)
-node Kernel/ia/skills/vault-cleanup/scripts/cleanup.js "Archive/Chapitre 26/Logs" --include-archive
-```
+- Process files one by one using `view_file` + `replace_file_content`. No external scripts.
+- Only apply the two documented transformations — nothing else.

@@ -256,8 +256,8 @@ adapter-per-target system. Same rule as everywhere else in this package —
 folder is overwritten on the next run, never hand-edited.**
 
 ```bash
-node packages/themes/scripts/build.js            # every theme, every adapter
-node packages/themes/scripts/build.js reveal      # just one theme (all its adapters)
+node packages/themes/_scripts/build.js            # every theme, every adapter
+node packages/themes/_scripts/build.js reveal      # just one theme (all its adapters)
 ```
 
 For each theme, this writes into `<theme>/generated/<adapter-name>/`:

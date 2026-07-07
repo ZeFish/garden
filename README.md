@@ -2,11 +2,11 @@
 title: Utopie - Readme
 aliases: []
 created: 2026-06-20 13:48
-modified: 2026-07-07 10:49
+modified: 2026-07-07 12:38
 mode: read
 publish: false
 tags: []
-theme: kernel
+theme: technical
 type: note
 visibility: private
 ---

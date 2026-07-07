@@ -10,8 +10,6 @@ Appends an entry to today's daily note in the Atelier vault, conforming to the
 
 ## Execution Steps
 
-When triggered, you must perform the following actions using your native file editing tools (e.g. `view_file`, `replace_file_content`, `write_to_file`):
-
 1. **Determine the date and time:**
    - Look at the `<ADDITIONAL_METADATA>` block in the user's request to find the current local time.
    - Format the filename as `YYMMDD.md` (e.g. `260701.md` for July 1st, 2026).
@@ -22,8 +20,8 @@ When triggered, you must perform the following actions using your native file ed
    - The file path is `vault/Atelier/Logs/YYMMDD.md`.
 
 3. **Check if the file exists:**
-   - Use your file tools to check if `vault/Atelier/Logs/YYMMDD.md` exists.
-   - If it DOES NOT exist, create it with the following template:
+   - Use `view_file` to check.
+   - If it does NOT exist, create it with `write_to_file` using this template:
      ```markdown
      ---
      title:
@@ -40,18 +38,19 @@ When triggered, you must perform the following actions using your native file ed
      ```
 
 4. **Append the log entry:**
-   - The log entry MUST start with `## HH:MM #<tag>` (e.g. `## 14:30 #log`).
-   - Pick a short contextual tag (no leading `#`) like `darkroom`, `vault`, `standard`, or default to `log`.
-   - Write the message summarizing the work session warmly in the user's voice, using French.
-   - Use `replace_file_content` to append this block to the END of the file (or `write_to_file` if creating it for the first time). Do NOT overwrite existing entries.
+   - The entry MUST start with `## HH:MM #<tag>` (e.g. `## 14:30 #log`).
+   - Pick a short contextual tag like `darkroom`, `vault`, `standard`, or default to `log`.
+   - Write the message summarizing the work session warmly, in French.
+   - Use `replace_file_content` to append to the END of the file. Do NOT overwrite existing entries.
 
-**Example Entry:**
+**Example entry:**
 ```markdown
-## 14:30 #darkroom
+## 14:30 #standard
 
-Étape 2 de Darkroom : le moteur accepte les TIFF et écrit le film/papier en métadonnée.
+Refonte du système de tokens des thèmes : plus de fichier `_tokens.generated.scss`,
+les variables CSS sont maintenant injectées directement dans chaque `.scss`.
 ```
 
 ## Important
-- **Always** write the message in French.
-- Use your file editing tools directly. Do not use external scripts to accomplish this task.
+- Always write in **French**.
+- Use `view_file`, `replace_file_content`, and `write_to_file` directly — no external scripts.
