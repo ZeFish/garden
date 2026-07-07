@@ -25,10 +25,22 @@ A creative studio monorepo: the **Standard** framework and every project built o
 
 # System Instructions
 
+Rules that apply to both humans and agents live here, in the README — the single source of truth. Rules that are purely operational for agents (environment setup, tooling, shell aliases that only the agent needs to know) live in [`.agents/rules/`](.agents/rules/) and are **auto-loaded** by agent frameworks on every session without any extra step.
+
+## Project Conventions (README — human + agent)
+
 - Never forget to read and update the readme in the current working folder.
 - Except for the chat, everything MUST be in English. If not, translate.
 - The root README is the sole start of the project.
 - **Never hard-wrap lines in any `.md` file.** Write each paragraph as a single continuous line. Only break for headings, list items, code blocks, tables, or intentional new paragraphs (blank line between them). These files are read inside Obsidian where hard line breaks render as `<br>` and break the layout.
+
+## Agent-Only Rules (auto-loaded from `.agents/rules/`)
+
+These files are invisible in normal file browsing (dot folder) but are automatically injected into every agent session. They don't need to be in the README because they describe the machine, not the project.
+
+- [`.agents/rules/brew.md`](.agents/rules/brew.md) — Locked runtime versions (Node v25, pnpm v10), preferred CLI tools (`fd`, `rg`, `bat`, `eza`, `lazygit`), shell aliases, editor setup (Zed).
+
+> To add a new agent rule: if it's a **project convention** (architecture, naming, formatting) → add it here in this section. If it's **environment/tooling** that only the agent needs → create a new `.md` in `.agents/rules/`.
 
 ---
 
