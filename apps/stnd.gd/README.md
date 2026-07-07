@@ -3,6 +3,7 @@ title: Garden
 aliases: []
 created: 2026-06-20 12:22
 modified: 2026-07-06 23:29
+last_audited: 2026-07-06
 maturity: tree
 mode: read
 publish: false
@@ -24,25 +25,70 @@ visibility: private
 > beauty is default · friction is the enemy · sustainable by architecture** (10k users for
 > <$200/mo). The file stays yours; the Garden just shows it well, then gets out of the way.
 
+## Agent quick context (start here)
+
+Use this section as the fast onboarding layer before touching code.
+
+### 1. Product in one line
+
+`stnd.gd` is the production Garden app: paste/publish notes, render beautifully, manage ownership/visibility, and serve at edge scale.
+
+### 2. Where to work (first map)
+
+| Need | Go first |
+| :--- | :--- |
+| Core domain logic (notes, users, permissions) | `modules/core/` |
+| Editor experience | `modules/editor/` |
+| Note rendering routes | `modules/note/` |
+| Search / relation features (Mycelium, related) | `modules/*` + Vectorize integrations in core models/routes |
+| Static assets and edge static config | `public/` |
+| Scheduled cleanup jobs | `workers/compost/` |
+| Minimal Astro-required wiring | `src/` (keep thin) |
+
+### 3. High-risk zones (read before edits)
+
+1. Note visibility and ownership logic (public/unlisted/private).
+2. Profile-note behavior (`permalink: "/"`) and slug resolution.
+3. Destructive flows (unpublish/delete, storage cleanup, compost worker).
+4. Auth/billing edge wiring (session assumptions, Stripe/webhook flows).
+
+### 4. Local commands (daily use)
+
+```bash
+pnpm install
+pnpm dev               # Astro dev server (port 8089)
+pnpm dev:all           # Astro + Wrangler SSR context
+pnpm build             # production build validation
+pnpm db:reset:local    # reset local D1
+```
+
+### 5. Guardrails for agents
+
+- Keep committed docs/code in English.
+- Prefer edits inside `modules/`; keep `src/` minimal.
+- Do not add backward-compat shims.
+- Update this README when behavior, architecture, or ops change.
+- Treat edge/data changes as production-sensitive (D1/R2/Vectorize/Workers).
+
 ## Where it’s at — now
 
-**~85% done — the core loop is solid and in production** (write → parse frontmatter →
-temperament → HTML → edge). The code is clean (≈3 TODO/FIXME total). **20 modules active**,
-1 dormant (`_domain-extended`), **10 migrations** (0000–0009). **No automated tests yet.** (Première version de production déployée le 2026-06-23).
+**~85% done — the core loop is solid and in production** (write -> parse frontmatter ->
+temperament -> HTML -> edge). The code is clean (approx. 3 TODO/FIXME total). **20 modules active**,
+1 dormant (`_domain-extended`), **10 migrations** (0000-0009). **No automated tests yet.** (First production version deployed on 2026-06-23).
 
 Working today:
 
 - Anonymous notes (no account, 7-day expiry) · accounts (email OTP, Google) · API keys.
 - Note ownership + visibility (public / unlisted / private — **default private**).
 - Backlinks (SQL) + related notes (**Mycelium** — Vectorize embeddings).
-- **Ask Garden (RAG / Discussion)** — discussion sémantique intelligente avec vos notes via Cloudflare Workers AI (`llama-3.1-8b-instruct`) et Vectorize.
+- **Ask Garden (RAG / Discussion)** — semantic discussion over your notes via Cloudflare Workers AI (`llama-3.1-8b-instruct`) and Vectorize.
 - **The profile note** — the root note (`permalink: "/"`) is the garden’s home (frontmatter
   cascades garden-wide design, body renders at `/@user`). Live since 2026-06-15.
 - **Custom-domain home** — dogfood `francisfontaine.com` renders the owner’s garden in place.
 - Export (md / ZIP / whole garden) · RSS per garden · OG images · dynamic theme CSS · CDN.
 - **The Obsidian bridge** (`garden-obsidian`) — account connect from the plugin,
   bulk-publish progress modal, the *“magic”* status icon.
-- **Billing** configuré et opérationnel (Stripe — Checkout + Portal + signed webhook; configuré avec le prix `price_1TlLadL6cyLS8r6dTMZ3rewZ` le 2026-06-23).
+- **Billing** configured and operational (Stripe - Checkout + Portal + signed webhook; configured with price `price_1TlLadL6cyLS8r6dTMZ3rewZ` on 2026-06-23).
 
 The remaining ~20% is **the door** (anonymous homepage polish — the first 10 seconds), the
 profile note’s security role, and production ops. See *What’s next*.
@@ -86,9 +132,9 @@ Guide routing/linking was normalized: the index now uses `/guide/*` canonical li
 
 ### Ops to ship
 
-- [x] Deploy the compost worker (`wrangler deploy` from `workers/compost/`, then `wrangler tail`). (Déployé le 2026-06-23).
-- [x] Apply remote migrations **0008** (rate_limits) + **0009** (seed_showcase). (Vérifié le 2026-06-23).
-- [x] **Stripe** — create the product + set keys (`docs/stripe-setup.md`) to activate billing. (Configuré le 2026-06-23).
+- [x] Deploy the compost worker (`wrangler deploy` from `workers/compost/`, then `wrangler tail`). (Deployed on 2026-06-23).
+- [x] Apply remote migrations **0008** (rate_limits) + **0009** (seed_showcase). (Verified on 2026-06-23).
+- [x] **Stripe** — create the product + set keys (`docs/stripe-setup.md`) to activate billing. (Configured on 2026-06-23).
 - [ ] **Passkeys** — one FaceID/TouchID test on a real device (code complete in `@stnd/account`).
 
 ### The door (the 20% — visibility)
@@ -204,12 +250,12 @@ We apply the right one automatically (users don’t pick): Construct (Swiss) · 
 ### Quick start
 
 ```bash
-npm install
-npm run dev            # Astro dev server (port 8089)
-npm run dev:all        # with Cloudflare Wrangler (SSR, port 8088)
-npm run build          # production build
+pnpm install
+pnpm dev               # Astro dev server (port 8089)
+pnpm dev:all           # with Cloudflare Wrangler (SSR, port 8088)
+pnpm build             # production build
 node scripts/manage-notes.mjs   # manage notes via CLI
-npm run db:reset:local          # reset local D1
+pnpm db:reset:local            # reset local D1
 ```
 
 ### Data layer notes
@@ -221,75 +267,4 @@ npm run db:reset:local          # reset local D1
 
 ### Framework integration
 
-Built on [`@stnd/core`](../../packages/core/README.md) (the Astro orchestrator). Typography via [`@stnd/press`](../../packages/press/README.md) remark/rehype (backlinks, tags, obsidian-links, typography). UI from [`@stnd/ui`](../../packages/ui/README.md) + layouts from [`@stnd/layout`](../../packages/layout/README.md). 80+ utilities from [`@stnd/utils`](../../packages/utils/README.md). → see [packages/README.md](../../packages/README.md) and the manual.
-
----
-
-## 🔗 Liens & Normes
-
-Cette application est l’implémentation de référence du produit Jardin (Garden). Pour comprendre ses fondations techniques et ses règles système, consultez :
-- **Architecture Système** : [4.1 Architecture](../stnd.build/modules/manual/content/4-system/4.1-architecture.md)
-- **Principes de Code** : [4.2 Code Standards](../stnd.build/modules/manual/content/4-system/4.2-code-standards.md)
-- **Normes de Documentation** : [4.9 Normes README](../stnd.build/modules/manual/content/4-system/4.9-readme-standard.md)
-- **Pilier Central** : [STANDARD.md](../../STANDARD.md)
-- **Entrée Monorepo** : [README.md](../../README.md)
-
-# Standard Garden
-
-> *« Pastebin for Prose. Turn any text into a gorgeous webpage in 10 seconds. No account needed. »*
-
-**La documentation officielle du projet.** Réorganisée le 11 juin 2026 — l’ancien pêle-mêle (64 notes de brainstorm) vit dans [[Standard-Garden/Archive|Archive]], rien n’est perdu.
-
----
-
-## 📚 Les documents de référence
-
-| Document | C’est quoi | Quand le lire |
-|---|---|---|
-| **[[What Is Standard Garden]]** | Le manifeste — le trou dans le web, la philosophie, comment l’expliquer à chacun | Quand les mots ne viennent pas |
-| **[[../../../Projets/Garden/Histoire et décisions]]** | Le récit du début à aujourd’hui + le registre des 10 décisions structurantes + les 4 invariants | Quand on se demande *« pourquoi c’est comme ça ? »* |
-| **[[../../../Projets/Garden/Lexique]]** | Le vocabulaire canonique : press, ink/paper, annual/perennial, mycelium, temperaments… | Avant de nommer quoi que ce soit |
-| **[[../../../Projets/Garden/Idées en réserve]]** | L’inventaire du brainstorm avec statut (✅ construit / 🔶 partiel / ⬜ en réserve) | Quand on cherche la prochaine feature |
-| **[[../../../Projets/Standard/Standard — Audit global et feuille de route]]** | La boussole : la carte des 3 domaines + les Horizons 0→3 | Pour savoir quoi faire maintenant |
-| `apps/stnd.gd/STATE.md` | La carte technique (code) — modules, data layer, sécurité | Avant de toucher au code |
-| **[[IA — Onboarding]]** | Le *« tu es ici »* pour toute session IA — qui est Francis, la carte, l’état | Au début de chaque session avec l’IA |
-| **[[../../../Projets/Standard/Journal]]** | Les entrées de session (`pnpm journal` → daily notes) | Pour retrouver *« qu’est-ce qu’on a fait telle journée »* |
-
-### Et la doc *du produit* ? Elle vit dans CE vault (file-over-app en action)
-
-| Contenu | Où l’éditer | Servi par |
-|---|---|---|
-| **Doc utilisateur** (18 notes — nettoyées le 11 juin, complétées le 12 : + Mycelium, Account, Writer) | `Kernel/Guide/` | standard.garden`/docs` (module `guide` de stnd.gd) |
-| **Manuel framework** (réorganisé le 11 juin : Guides · Vault · Framework (28 pkg auto-sync) · pages d’erreur) | `Kernel/Manual/` | stnd.build`/manual` (module `manual`) |
-| **Runbooks dev** (secrets, Stripe, notes) | `apps/stnd.gd/docs/` (repo) | personne — interne |
-
-*Le chemin : `apps/portfolio/vault` et `utopie/vault/Atelier` sont des symlinks vers ce vault. Tu édites une note dans Obsidian → le site la sert. C’est déjà la philosophie du projet appliquée à sa propre doc.*
-
----
-
-## 🗺️ La carte en une phrase
-
-***Le Studio (utopie.studio) définit un Standard (stnd.build) ; le Garden (stnd.gd) est le premier jardin qui le respecte.***
-
-| Propriété | Rôle | État |
-|---|---|---|
-| **standard.garden** | Le produit — le SaaS | 🟢 En prod, billing prêt à activer |
-| **stnd.build** | Le standard — manuels dev + créateur | 🟡 Manuel + section Story (manifeste, histoire, lexique) en ligne — reste la landing et la Spec |
-| **utopie.studio** | Le studio — la signature | ⚪ À naître |
-
-## 📍 Où nous sommes (11 juin 2026)
-
-- ✅ **Horizon 0** (sécurité) : fait — secrets, compost, rate-limiting *(3 actions manuelles restantes, voir la boussole)*
-- ✅ **Horizon 1** (finir le produit) : boucle anonyme vérifiée, billing Stripe construit, modération active, passkeys finies — *reste custom domains + activation Stripe*
-- ⏳ **Horizon 2** : la vision file-over-app — la note de profil comme dashboard ([[../../../Projets/Standard/Vision et développement du projet Standard Garden]])
-- ⏳ **Horizon 3** : l’écosystème des trois domaines
-
-## 🧭 Les 4 invariants (le test de toute idée)
-
-1. **Beauty is default** · 2. **Friction is the enemy** · 3. **Le fichier t’appartient** · 4. **Soutenable par architecture**
-
----
-
-## 🗄️ L’archive
-
-[[Standard-Garden/Archive|Archive/]] contient tout le brainstorm 2025–2026 : les Blueprints fondateurs (déc. 2025), les notes de la première génération (*« Standard Garden 1 »*), les sessions AI de l’ère Zed, les transcripts de chat. **Consulter, ne plus éditer** — les idées encore vivantes sont indexées dans [[../../../Projets/Garden/Idées en réserve]].
+Built on [`@stnd/core`](../../packages/core/README.md) (the Astro orchestrator). Typography via [`@stnd/press`](../../packages/press/README.md) remark/rehype (backlinks, tags, obsidian-links, typography). UI from [`@stnd/ui`](../../packages/ui/README.md) + layouts from [`@stnd/layout`](../../packages/layout/README.md). 80+ utilities from [`@stnd/utils`](../../packages/utils/README.md). See [packages/README.md](../../packages/README.md) and the manual.

@@ -1,16 +1,23 @@
-# Graft Toolbar Folio
+---
+title: graft module
+last_audited: 2026-07-06
+---
 
-Provides the global selection toolbar that surfaces Layer 4 (Graft) folio actions.
+# graft module
 
-This folio registers the `GraftToolbar.svelte` component into the `backpack` zone so it is available across the site UI. The toolbar:
+Global selection-toolbar module.
 
-- Listens for text selection
-- Asks the folio registry who can handle a selection
-- Renders available graft actions from folios (label, icon, action)
+## Responsibilities
 
-Design notes:
+- Mount the floating graft toolbar in the global client surface.
+- Surface actions contributed through graft hooks from other modules.
+- Keep selection-based interactions centralized and lightweight.
 
-- This is a system-level component and should stay lightweight
-- Use folio `graft` hook to expose an action (see `apps/web/folios/README.md` for folio anatomy)
+## Entrypoints
 
-To disable this feature temporarily, rename the folder to `_graft/`.
+- Manifest: `index.module.js`
+- Client UI: `GraftToolbar.svelte` (`stnd:client` hook)
+
+## Notes
+
+- This module provides the host toolbar only; concrete quote/cite actions are contributed by modules such as `graft-cite`.
