@@ -2,7 +2,7 @@
 title: Utopie - Readme
 aliases: []
 created: 2026-06-20 13:48
-modified: 2026-07-06 00:35
+modified: 2026-07-06 21:58
 mode: read
 publish: false
 tags: []
@@ -83,6 +83,7 @@ A few things that keep it coherent (not commands — shared habits):
 - Conversations with Francis can be in **French**; all committed repository files, code, and published documentation stay in **English** (and the Standard Garden product UI itself is exclusively in English).
 - **Document only what exists** — verify in the code before writing it.
 - **Update documentation immediately** — always update the package or root `README.md` when new information is uncovered or incorrect/outdated details are found.
+- Pull requests follow `.github/PULL_REQUEST_TEMPLATE.md` to keep review context consistent.
 - **No naming spirals** — one product (the Garden); `::` names chapters, never products.
 - The **four invariants**: beauty is default · friction is the enemy · the file is yours ·
   sustainable by architecture.
