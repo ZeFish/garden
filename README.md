@@ -42,6 +42,10 @@ These files are invisible in normal file browsing (dot folder) but are automatic
 
 > To add a new agent rule: if it’s a **project convention** (architecture, naming, formatting) → add it here in this section. If it’s **environment/tooling** that only the agent needs → create a new `.md` in `.agents/rules/`.
 
+## Agent Skills (declarative tools in `skills/`)
+
+Reusable agent workflows are stored in the top-level [`skills/`](skills/) folder. These are purely declarative, instruction-only markdown files (`SKILL.md`) that guide the agent on how to perform specific tasks (such as formatting notes, cleaning tags, or checking repo health) using native file-editing and IDE tools directly instead of executing external command-line scripts. See [`skills/README.md`](skills/README.md) for the list of available skills and the trigger-matching guidelines.
+
 ---
 
 ## The Design System Architecture
