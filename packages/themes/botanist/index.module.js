@@ -1,7 +1,7 @@
 export default {
   id: "theme-botanist",
   name: "Stnd :: Theme :: Botanist",
-  description: "Registers the Botanist theme.",
+  description: "A natural, organic theme inspired by botanical illustrations.",
   meta: { type: "theme", themeId: "botanist", label: "Botanist" },
   styles: ["./botanist.scss"],
   dependencies: [

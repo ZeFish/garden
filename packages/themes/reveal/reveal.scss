@@ -1,6 +1,28 @@
+/* TOKENS.YAML ADAPTER BEGIN */
+:root[data-theme="reveal"],
+[data-theme="reveal"] {
+  --color-light-background: #fdfdfc;
+  --color-light-foreground: #212121;
+  --color-light-border: rgba(33, 33, 33, 0.14);
+  --color-dark-background: #1f1f1e;
+  --color-dark-foreground: #ebebeb;
+  --color-dark-border: rgba(235, 235, 235, 0.14);
+  --color-accent: #d6202c;
+  --color-light-elevated: #ffffff;
+  --color-dark-elevated: #2d2d2d;
+  --color-light-photoFrame: #ffffff;
+  --color-dark-photoFrame: #171717;
+  --font-text: "Inter", system-ui, sans-serif;
+  --font-header: "DIN Condensed", Impact, "Arial Narrow", sans-serif;
+  --font-monospace: "IBM Plex Mono", "SF Mono", monospace;
+  --font-serif: "Newsreader", Georgia, serif;
+  --line-height: 1.2;
+}
+/* TOKENS.YAML ADAPTER END */
+
 // reveal theme — token VALUES live in tokens.yaml (single source of truth).
 // This file keeps only web-only structural CSS.
-@use "./tokens.generated";
+
 
 :root[data-theme="reveal"],
 [data-theme="reveal"] {

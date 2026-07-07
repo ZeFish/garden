@@ -1,7 +1,7 @@
 export default {
   id: "theme-humanist",
   name: "Stnd :: Theme :: Humanist",
-  description: "Registers the Humanist theme.",
+  description: "A warm, approachable theme with organic typography.",
   meta: { type: "theme", themeId: "humanist", label: "Humanist" },
   styles: ["./humanist.scss"],
 

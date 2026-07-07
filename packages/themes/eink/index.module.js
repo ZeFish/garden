@@ -1,7 +1,7 @@
 export default {
   id: "theme-eink",
   name: "Stnd :: Theme :: E-Ink",
-  description: "Registers the E-Ink theme.",
+  description: "A high-contrast, paper-like theme optimized for readability.",
   meta: { type: "theme", themeId: "eink", label: "E-Ink" },
   styles: ["./eink.scss"],
 };

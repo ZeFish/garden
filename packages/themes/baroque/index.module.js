@@ -1,7 +1,7 @@
 export default {
   id: "theme-baroque",
   name: "Stnd :: Theme :: Baroque",
-  description: "Registers the Baroque theme.",
+  description: "A highly ornamental and detailed theme inspired by the Baroque era.",
   meta: { type: "theme", themeId: "baroque", label: "Baroque" },
   styles: ["./baroque.scss"],
   dependencies: [

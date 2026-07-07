@@ -1,7 +1,7 @@
 export default {
   id: "theme-mono",
   name: "Stnd :: Theme :: Mono",
-  description: "Registers the mono theme.",
+  description: "A Mono theme.",
   meta: { type: "theme", themeId: "mono", label: "Mono" },
   styles: ["./mono.scss"],
 

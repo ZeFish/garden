@@ -1,7 +1,7 @@
 export default {
   id: "theme-system",
   name: "Stnd :: Theme :: System",
-  description: "Registers the System theme.",
+  description: "Uses the operating system",
   meta: { type: "theme", themeId: "system", label: "System" },
   styles: ["./system.scss"],
 

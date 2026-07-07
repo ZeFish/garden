@@ -1,7 +1,7 @@
 export default {
   id: "theme-editorial",
   name: "Stnd :: Theme :: Editorial",
-  description: "Registers the Editorial theme.",
+  description: "A clean, typography-focused theme for writers.",
   meta: { type: "theme", themeId: "editorial", label: "Editorial" },
   styles: ["./editorial.scss"],
 

@@ -1,7 +1,7 @@
 export default {
   id: "theme-reflexion",
   name: "Stnd :: Theme :: Réflexion",
-  description: "Registers the Réflexion theme.",
+  description: "A contemplative, warm serif theme for philosophical writing.",
   meta: { type: "theme", themeId: "reflexion", label: "Réflexion" },
   styles: ["./reflexion.scss"],
   dependencies: [

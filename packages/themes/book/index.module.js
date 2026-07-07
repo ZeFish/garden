@@ -1,7 +1,7 @@
 export default {
   id: "theme-book",
   name: "Stnd :: Theme :: Book",
-  description: "Registers the Book theme.",
+  description: "A classic, readable theme optimized for long-form reading.",
   meta: { type: "theme", themeId: "book", label: "Book" },
   dependencies: [
     "@stnd/fonts/fern",

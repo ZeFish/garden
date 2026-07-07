@@ -92,21 +92,23 @@ class StndAskModal extends obsidian_1.Modal {
 
       try {
         const apiKey = this.plugin.settings.apiKey;
-        const response = await fetch(`${this.plugin.settings.apiUrl}/ai/ask`, {
+        const response = await obsidian_1.requestUrl({
+          url: `${this.plugin.settings.apiUrl}/ai/ask`,
           method: "POST",
           headers: {
             "Content-Type": "application/json",
             "x-api-key": apiKey,
           },
           body: JSON.stringify({ question }),
+          throw: false,
         });
 
-        if (!response.ok) {
-          const errText = await response.text();
+        if (response.status < 200 || response.status >= 300) {
+          const errText = response.text;
           throw new Error(errText || `Erreur serveur (${response.status})`);
         }
 
-        const data = await response.json();
+        const data = response.json;
         resultText.style.fontStyle = "normal";
         if (data.answer) {
           resultText.setText(data.answer);

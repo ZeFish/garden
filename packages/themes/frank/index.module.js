@@ -1,7 +1,7 @@
 export default {
   id: "theme-frank",
   name: "Stnd :: Theme :: Frank",
-  description: "Registers the Frank theme.",
+  description: "A direct, bold theme.",
   meta: { type: "theme", themeId: "frank", label: "Frank" },
   styles: ["./frank.scss"],
 

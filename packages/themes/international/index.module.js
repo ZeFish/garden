@@ -1,7 +1,7 @@
 export default {
   id: "theme-international",
   name: "Stnd :: Theme :: International",
-  description: "Registers the International theme.",
+  description: "A clean, swiss-style theme with strong grid alignment.",
   meta: { type: "theme", themeId: "international", label: "International" },
   styles: ["./international.scss"],
   dependencies: [

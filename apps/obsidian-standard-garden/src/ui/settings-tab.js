@@ -205,12 +205,14 @@ class StandardSettingTab extends obsidian_1.PluginSettingTab {
     if (cachedData) {
       this._renderStatsValues(statsContainer, cachedData, localCount);
 
-      fetch(`${this.plugin.settings.apiUrl}/me`, {
+      obsidian_1.requestUrl({
+        url: `${this.plugin.settings.apiUrl}/me`,
         headers: { "x-api-key": this.plugin.settings.apiKey },
+        throw: false,
       })
-        .then((res) => res.ok && res.json())
-        .then((data) => {
-          if (data) {
+        .then((res) => {
+          if (res.status >= 200 && res.status < 300) {
+            const data = res.json;
             this.plugin.statsCache = data;
             this._updateStatsValues(statsContainer, data, localCount);
           }
@@ -222,12 +224,14 @@ class StandardSettingTab extends obsidian_1.PluginSettingTab {
         text: "Loading stats from garden...",
       });
 
-      fetch(`${this.plugin.settings.apiUrl}/me`, {
+      obsidian_1.requestUrl({
+        url: `${this.plugin.settings.apiUrl}/me`,
         headers: { "x-api-key": this.plugin.settings.apiKey },
+        throw: false,
       })
         .then((res) => {
-          if (!res.ok) throw new Error();
-          return res.json();
+          if (res.status < 200 || res.status >= 300) throw new Error();
+          return res.json;
         })
         .then((data) => {
           this.plugin.statsCache = data;

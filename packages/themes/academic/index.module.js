@@ -1,7 +1,7 @@
 export default {
   id: "theme-academic",
   name: "Stnd :: Theme :: Academic",
-  description: "Registers the Academic theme.",
+  description: "A formal, structured theme suitable for academic papers.",
   meta: { type: "theme", themeId: "academic", label: "Academic" },
   styles: ["./academic.scss"],
 

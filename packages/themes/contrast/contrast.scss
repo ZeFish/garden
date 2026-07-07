@@ -1,6 +1,27 @@
+/* TOKENS.YAML ADAPTER BEGIN */
+[data-theme="contrast"] {
+  --color-light-background: #ffffff;
+  --color-light-foreground: #000000;
+  --color-dark-background: #000000;
+  --color-dark-foreground: #ffffff;
+  --color-light-accent: #0050ff;
+  --color-dark-accent: #ffff00;
+  --color-border: var(--color-foreground);
+  --font-text: "Sohne", sans-serif;
+  --font-header: "Inter", sans-serif;
+  --font-weight-text: 500;
+  --font-header-weight: 800;
+  --font-header-letter-spacing: 0.02em;
+  --line-height: 1.5;
+  --optical-ratio: 1.414;
+  --color-muted: var(--color-foreground);
+  --color-subtle: var(--color-foreground);
+}
+/* TOKENS.YAML ADAPTER END */
+
 // contrast theme — token VALUES live in tokens.yaml (single source of truth).
 // This file keeps only web-only structural CSS.
-@use "./tokens.generated";
+
 
 :root[data-theme="contrast"],
 [data-theme="contrast"] {

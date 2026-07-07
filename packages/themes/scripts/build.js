@@ -83,6 +83,48 @@ async function processTheme(themeDir, configFile) {
   const themeBaseName = meta.id || path.basename(themeDir);
   const displayName = meta.label || (themeBaseName.charAt(0).toUpperCase() + themeBaseName.slice(1));
 
+  // Generate tokens block
+  const selector = meta.selector || `:root[data-theme="${themeBaseName}"],\n[data-theme="${themeBaseName}"]`;
+  const decls = Object.entries(tokens).map(([k, v]) => `  --${k}: ${v};`).join("\n");
+  const tokenBlock = [
+    "/* TOKENS.YAML ADAPTER BEGIN */",
+    `${selector} {`,
+    decls,
+    "}",
+    "/* TOKENS.YAML ADAPTER END */"
+  ].join("\n");
+
+  const scssPath = path.join(themeDir, `${themeBaseName}.scss`);
+  let scssContent = "";
+  if (fs.existsSync(scssPath)) {
+    scssContent = fs.readFileSync(scssPath, "utf8");
+    // Strip any @use statements
+    scssContent = scssContent.replace(/@use\s+['"][^'"]+['"]\s*;?/g, "").trim();
+
+    const beginComment = "/* TOKENS.YAML ADAPTER BEGIN */";
+    const endComment = "/* TOKENS.YAML ADAPTER END */";
+    const beginIdx = scssContent.indexOf(beginComment);
+    const endIdx = scssContent.indexOf(endComment);
+
+    if (beginIdx !== -1 && endIdx !== -1) {
+      scssContent = scssContent.substring(0, beginIdx).trim() + "\n\n" + tokenBlock + "\n\n" + scssContent.substring(endIdx + endComment.length).trim();
+    } else {
+      scssContent = tokenBlock + "\n\n" + scssContent;
+    }
+  } else {
+    scssContent = tokenBlock + "\n";
+  }
+
+  fs.writeFileSync(scssPath, scssContent.trim() + "\n", "utf8");
+
+  // Clean up legacy _tokens.generated.scss if present
+  const genScssPath = path.join(themeDir, "_tokens.generated.scss");
+  if (fs.existsSync(genScssPath)) {
+    try {
+      fs.unlinkSync(genScssPath);
+    } catch (e) {}
+  }
+
   console.log(`\nProcessing Theme: ${displayName} (${themeBaseName})`);
 
   // Build legacy config format for adapters

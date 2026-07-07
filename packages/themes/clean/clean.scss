@@ -1,6 +1,24 @@
+/* TOKENS.YAML ADAPTER BEGIN */
+[data-theme="clean"] {
+  --shadow: none;
+  --color-light-background: white;
+  --color-light-foreground: #444;
+  --color-dark-foreground: #ccc;
+  --color-dark-background: #222;
+  --font-text: "Cargo Diatype";
+  --font-header: "Kalice";
+  --font-header-weight: 300;
+  --font-header-letter-spacing: 0.03em;
+  --optical-ratio: 1.414;
+  --line-width: var(--line-width-sm);
+  --color-border: color-mix(in srgb, var(--color-foreground) 0%, transparent);
+  --color-surface: color-mix( in srgb, var(--color-foreground) 2%, var(--color-background) );
+}
+/* TOKENS.YAML ADAPTER END */
+
 // clean theme — token VALUES live in tokens.yaml (single source of truth).
 // This file keeps only web-only structural CSS.
-@use "./tokens.generated";
+
 
 :root[data-theme="clean"],
 [data-theme="clean"] {

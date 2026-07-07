@@ -15,7 +15,10 @@ export function build(config, options) {
     const scssPath = path.join(options.sourceDir, `${themeFolder}.scss`);
     let customCss = "";
     if (fs.existsSync(scssPath)) {
-        const scssContent = fs.readFileSync(scssPath, "utf8");
+        let scssContent = fs.readFileSync(scssPath, "utf8");
+
+        // Strip anything inside TOKENS.YAML ADAPTER comments
+        scssContent = scssContent.replace(/\/\* TOKENS\.YAML ADAPTER BEGIN \*\/[\s\S]*?\/\* TOKENS\.YAML ADAPTER END \*\//g, "").trim();
 
         // Strip the outer :root[data-theme="..."], [data-theme="..."] { ... } wrapper
         const firstBraceIdx = scssContent.indexOf("{");

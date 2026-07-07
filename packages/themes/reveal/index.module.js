@@ -1,7 +1,7 @@
 export default {
   id: "theme-reveal",
   name: "Stnd :: Theme :: Reveal",
-  description: "Registers the Reveal theme.",
+  description: "A monochrome-first darkroom theme inspired by camera markings and Leica red.",
   meta: { type: "theme", themeId: "reveal", label: "Reveal" },
   styles: ["./reveal.scss"],
   dependencies: [

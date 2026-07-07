@@ -1,7 +1,7 @@
 export default {
   id: "theme-swiss",
   name: "Stnd :: Theme :: Swiss",
-  description: "Registers the Swiss theme.",
+  description: "A clean, grid-based theme inspired by Swiss design.",
   meta: { type: "theme", themeId: "swiss", label: "Swiss" },
   dependencies: [
     "@stnd/fonts/cargo-diatype",

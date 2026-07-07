@@ -1,7 +1,7 @@
 export default {
   id: "theme-adrien",
   name: "Stnd :: Theme :: Adrien",
-  description: "Registers the Adrien theme.",
+  description: "A theme for my boy.",
   meta: { type: "theme", themeId: "adrien", label: "Adrien" },
   styles: ["./adrien.scss"],
 

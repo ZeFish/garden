@@ -862,6 +862,19 @@ body.stnd-adapter:where(.theme-light, .theme-dark) {
     margin-block: 0;
 }
 
+.stnd-adapter .markdown-preview-view [class^="el-"] :is(ul, ol) {
+    margin-block-start: var(--p-spacing);
+    margin-block-end: var(--p-spacing);
+}
+
+.stnd-adapter .markdown-preview-view [class^="el-"] :is(ul, ol):first-child {
+    margin-block-start: 0;
+}
+
+.stnd-adapter .markdown-preview-view [class^="el-"] :is(ul, ol):last-child {
+    margin-block-end: 0;
+}
+
 .stnd-adapter .markdown-preview-view [class^="el-"] p + p {
     margin-block-start: 1rlh;
 }
@@ -880,32 +893,33 @@ body.stnd-adapter:where(.theme-light, .theme-dark) {
     padding-bottom: calc(var(--line-height-normal) * 0.25em);
 }
 
-.markdown-reading-view blockquote,
-.markdown-reading-view pre,
-.markdown-reading-view figure,
-.markdown-reading-view .callout,
-.markdown-reading-view img {
+.stnd-adapter .markdown-reading-view blockquote,
+.stnd-adapter .markdown-reading-view pre,
+.stnd-adapter .markdown-reading-view figure,
+.stnd-adapter .markdown-reading-view .callout,
+.stnd-adapter .markdown-reading-view img {
     box-shadow: var(--shadow-raised), var(--shadow-ring);
 }
 
-.markdown-reading-view blockquote,
-.markdown-reading-view pre,
-.markdown-reading-view figure,
-.markdown-reading-view .callout,
-.markdown-reading-view p:has(img) {
+.stnd-adapter .markdown-reading-view blockquote,
+.stnd-adapter .markdown-reading-view pre,
+.stnd-adapter .markdown-reading-view figure,
+.stnd-adapter .markdown-reading-view .callout,
+.stnd-adapter .markdown-reading-view p:has(img) {
     margin-inline: 1rlh;
 }
 
-.full-width .markdown-reading-view p:has(img) {
+.stnd-adapter.full-width .markdown-reading-view p:has(img),
+.stnd-adapter .full-width .markdown-reading-view p:has(img) {
     margin-inline: 1rlh;
 }
 
 @media (max-width: 600px) {
-    .markdown-reading-view blockquote,
-    .markdown-reading-view pre,
-    .markdown-reading-view figure,
-    .markdown-reading-view .callout,
-    .markdown-reading-view p:has(img) {
+    .stnd-adapter .markdown-reading-view blockquote,
+    .stnd-adapter .markdown-reading-view pre,
+    .stnd-adapter .markdown-reading-view figure,
+    .stnd-adapter .markdown-reading-view .callout,
+    .stnd-adapter .markdown-reading-view p:has(img) {
         margin-inline: 0 !important;
     }
 }

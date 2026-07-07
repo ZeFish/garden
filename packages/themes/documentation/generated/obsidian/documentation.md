@@ -1,7 +1,7 @@
 ---
 aliases: []
-created: 2026-07-04 15:09
-modified: 2026-07-04 15:09
+created: 2026-07-07 16:10
+modified: 2026-07-07 16:10
 cssclasses: []
 maturity: sprout
 mode: read
@@ -44,7 +44,7 @@ snippet: false
 
       /* 🌙 Active Mapping (Dark Mode) */
       &[data-mode="dark"],
-      :global(.dark) & {
+      .dark & {
         --color-background: var(--color-dark-background);
         --color-foreground: var(--color-dark-foreground);
         --color-accent: var(--color-dark-accent);

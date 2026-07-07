@@ -21,8 +21,7 @@
     "changeset": "changeset",
     "version-packages": "changeset version",
     "publish-packages": "changeset publish",
-    "release": "changeset && pnpm version-packages && git add . && git commit -m \"chore: release\" && pnpm publish-packages && git push",
-    "vault-sync": "node apps/utopie-sync-atelier/sync-vault.js"
+    "release": "changeset && pnpm version-packages && git add . && git commit -m \"chore: release\" && pnpm publish-packages && git push"
   },
   "devDependencies": {
     "@changesets/cli": "^2.31.0",

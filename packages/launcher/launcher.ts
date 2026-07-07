@@ -270,41 +270,38 @@ export async function bootLauncher() {
     }
   });
 
-  // 4. Load Themes (via hook)
-  try {
-    const themeResults = await runHook("stnd:launcher:theme:register");
-    const themes = themeResults?.flat().filter(Boolean) || [];
-    themes.forEach((theme: any) => {
-      if (!theme.id) return;
-      register(
-        `::theme ${theme.id}`,
-        {
-          title: `${theme.name || theme.id}`,
-          type: "action",
-          icon: "palette",
-          desc: `${theme.description || "Theme"}`,
-          moduleId: "core:themes",
-        },
-        async () => {
-          document.documentElement.setAttribute("data-theme", theme.id);
-          if (typeof localStorage !== "undefined")
-            localStorage.setItem("std_theme", theme.id);
+  // 4. Load Themes from modules metadata
+  const themeModules = (modules || []).filter(
+    (m: any) => m?.meta?.type === "theme",
+  );
+  themeModules.forEach((m: any) => {
+    const themeId = m.meta.themeId || m.id.replace("theme-", "");
+    register(
+      `::theme ${themeId}`,
+      {
+        title: m.meta.label || m.name || themeId,
+        type: "action",
+        icon: "palette",
+        desc: m.description || "A custom theme.",
+        moduleId: m.id,
+      },
+      async () => {
+        document.documentElement.setAttribute("data-theme", themeId);
+        if (typeof localStorage !== "undefined")
+          localStorage.setItem("std_theme", themeId);
 
-          // Persistence Tier: Save to preferences (Session/DB)
-          try {
-            const save = inject("savePreference");
-            if (typeof save === "function") {
-              await save({ theme: theme.id });
-            }
-          } catch (e) {
-            log.debug("No preference saver availabe, theme saved locally only");
+        // Persistence Tier: Save to preferences (Session/DB)
+        try {
+          const save = inject("savePreference");
+          if (typeof save === "function") {
+            await save({ theme: themeId });
           }
-        },
-      );
-    });
-  } catch (e) {
-    log.debug("No themes discovered via hook");
-  }
+        } catch (e) {
+          log.debug("No preference saver available, theme saved locally only");
+        }
+      },
+    );
+  });
 
   // 5. Load Content entries (via hook)
   try {

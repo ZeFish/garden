@@ -1,6 +1,23 @@
+/* TOKENS.YAML ADAPTER BEGIN */
+[data-theme="system"] {
+  --color-light-background: #f9f7f2;
+  --color-light-foreground: #1a1a1a;
+  --color-light-accent: #d65d0e;
+  --color-dark-foreground: #f9f7f2;
+  --color-dark-background: #1a1a1a;
+  --color-dark-accent: #d65d0e;
+  --color-link: var(--color-accent);
+  --font-text: "Instrument Sans";
+  --font-header: Kalice;
+  --font-interface: "IBM Plex Mono", monospace;
+  --font-monospace: "IBM Plex Mono", monospace;
+  --radius: 0;
+}
+/* TOKENS.YAML ADAPTER END */
+
 // system theme — token VALUES live in tokens.yaml (single source of truth).
 // This file keeps only web-only structural CSS.
-@use "./tokens.generated";
+
 
 :root[data-theme="system"],
 [data-theme="system"] {

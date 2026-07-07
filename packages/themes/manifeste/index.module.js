@@ -1,7 +1,7 @@
 export default {
   id: "theme-manifeste",
   name: "Stnd :: Theme :: Manifeste",
-  description: "Registers the Manifeste theme.",
+  description: "An elegant editorial theme with Tiempos Headline and Joly.",
   meta: { type: "theme", themeId: "manifeste", label: "Manifeste" },
   styles: ["./manifeste.scss"],
   dependencies: [

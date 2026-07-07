@@ -1,7 +1,7 @@
 ---
 aliases: []
-created: 2026-07-04 15:09
-modified: 2026-07-04 15:09
+created: 2026-07-07 16:10
+modified: 2026-07-07 16:10
 cssclasses: []
 maturity: sprout
 mode: read
@@ -77,7 +77,7 @@ snippet: false
         text-decoration-thickness: calc(var(--stroke-width) * 3);
         text-underline-offset: calc(var(--stroke-width) * 3);
       }
-      :img {
+      img {
         filter: contrast(1.2);
         /* Slightly increase image contrast */
       }

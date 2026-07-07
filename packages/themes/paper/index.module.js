@@ -1,7 +1,7 @@
 export default {
   id: "theme-paper",
   name: "Stnd :: Theme :: Paper",
-  description: "Registers the Paper theme.",
+  description: "A light theme with paper-like texture and typography.",
   meta: { type: "theme", themeId: "paper", label: "Paper" },
   dependencies: [
     "@stnd/fonts/futura-now",
