@@ -1,9 +1,9 @@
 ---
-name: vault-append-daily
-description: Appends a note or log entry to today's daily note in the Obsidian Vault. Use this when the user asks to log something, write to their journal, log a work session, or add a note to today's Obsidian daily note.
+name: vault-log
+description: Appends a log entry to today's daily note in the Obsidian Vault. Use this when the user asks to log something, write to their journal, log a work session, or add a note to today's Obsidian daily note.
 ---
 
-# Vault Append Daily
+# Vault Log
 
 Appends an entry to today's daily note in the Atelier vault, conforming to the
 **Standard daily-note format**.
