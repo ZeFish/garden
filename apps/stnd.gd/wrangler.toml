@@ -34,10 +34,12 @@ binding = "GARDEN_BUCKET"
 bucket_name = "standard-garden-content"
 
 # Vectorize bindings for local development (optional - requires index to exist)
+# remote = true: Vectorize has no local emulation — dev proxies to the real index
+# so the AI works in local dev too.
 [[vectorize]]
 binding = "VECTORIZE"
 index_name = "standard-garden-embeddings"
-# remote = true
+remote = true
 
 # Cloudflare AI for embeddings (local development)
 [ai]

@@ -36,7 +36,7 @@
   },
   "pnpm": {
     "overrides": {
-      "vite": "^7.3.1",
+      "vite": "^8.1.0",
       "svelte": "5.56.4"
     },
     "onlyBuiltDependencies": [

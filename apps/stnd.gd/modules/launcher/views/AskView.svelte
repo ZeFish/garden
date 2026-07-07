@@ -3,11 +3,13 @@
   import Icon from "@stnd/icon/Icon.svelte";
 
   // Svelte 5 Runes for Props
-  let { question = "", back } = $props();
+  let { question = "" } = $props();
 
   let conversation = $state([]);
   let currentInput = $state("");
   let isLoading = $state(false);
+  let threadEl = $state(null);
+  let inputEl = $state(null);
 
   // Fonction pour envoyer une question à l'API
   async function askQuestion(text) {
@@ -19,7 +21,10 @@
 
     // Ajouter un message assistant temporaire pour le chargement
     const assistantIndex = conversation.length;
-    conversation = [...conversation, { role: "assistant", content: "Réflexion en cours...", loading: true }];
+    conversation = [
+      ...conversation,
+      { role: "assistant", content: "Le jardin réfléchit…", loading: true },
+    ];
 
     try {
       const response = await fetch("/api/ai/ask", {
@@ -36,18 +41,27 @@
       }
 
       const data = await response.json();
-      
+
       // Mettre à jour le message assistant avec la réponse finale
       conversation = conversation.map((msg, i) => {
         if (i === assistantIndex) {
-          return { role: "assistant", content: data.answer || "Aucune réponse retournée.", loading: false };
+          return {
+            role: "assistant",
+            content: data.answer || "Aucune réponse retournée.",
+            loading: false,
+          };
         }
         return msg;
       });
     } catch (err) {
       conversation = conversation.map((msg, i) => {
         if (i === assistantIndex) {
-          return { role: "assistant", content: `Erreur : ${err.message}`, error: true, loading: false };
+          return {
+            role: "assistant",
+            content: err.message,
+            error: true,
+            loading: false,
+          };
         }
         return msg;
       });
@@ -63,122 +77,236 @@
     askQuestion(text);
   }
 
+  // Suivre la conversation vers le bas
+  $effect(() => {
+    conversation.length;
+    threadEl?.scrollTo({ top: threadEl.scrollHeight, behavior: "smooth" });
+  });
+
   onMount(() => {
     if (question) {
       askQuestion(question);
+    } else {
+      inputEl?.focus();
     }
   });
 </script>
 
-<div class="ask-container flex flex-column h-full">
-  <!-- En-tête -->
-  <div class="flex items-center gap mb border-b pb px">
-    <button class="back-btn ghost icon" onclick={back} title="Retour">
-      <Icon icon="back" />
-    </button>
-    <div class="flex items-center gap-half">
-      <Icon icon="ph:sparkles" class="accent-color" />
-      <h2 class="mb-0 small bold uppercase tracking-wider">IA du Jardin</h2>
-    </div>
-  </div>
-
-  <!-- Historique des messages -->
-  <div class="messages-list flex-1 overflow-y px py-half rhythm">
+<div class="ask">
+  <div class="thread" bind:this={threadEl}>
     {#if conversation.length === 0 && !isLoading}
-      <div class="empty-state center py-2 text-muted rhythm-compact">
-        <Icon icon="ph:brain" width="40" height="40" class="muted mb-half" />
-        <p class="small">Posez une question sur le contenu de vos notes.</p>
+      <div class="ask-empty">
+        <Icon icon="ph:sparkle" width="26" height="26" />
+        <p>
+          Posez une question — le jardin répond avec ce que vos notes savent.
+        </p>
       </div>
     {/if}
 
-    {#each conversation as msg}
-      <div class="message flex flex-column {msg.role === 'user' ? 'align-end' : 'align-start'}">
-        <div class="message-bubble small radius p-half {msg.role === 'user' ? 'bg-accent text-contrast' : 'bg-surface border'} {msg.loading ? 'loading-pulse' : ''} {msg.error ? 'border-danger text-danger' : ''}">
+    {#each conversation as msg, i (i)}
+      {#if msg.role === "user"}
+        <div class="q">{msg.content}</div>
+      {:else}
+        <div class="a" class:is-error={msg.error} class:is-loading={msg.loading}>
           {msg.content}
         </div>
-      </div>
+      {/if}
     {/each}
   </div>
 
-  <!-- Barre d'envoi en bas -->
-  <div class="input-bar border-t p-half bg-surface flex gap-half items-center">
+  <form
+    class="ask-bar"
+    onsubmit={(e) => {
+      e.preventDefault();
+      handleSend();
+    }}
+  >
     <input
       type="text"
+      bind:this={inputEl}
       bind:value={currentInput}
-      placeholder="Poser une autre question..."
-      class="flex-1 px-half py-quarter small border radius"
+      placeholder="Demander au jardin…"
       disabled={isLoading}
-      onkeydown={(e) => e.key === "Enter" && handleSend()}
+      aria-label="Votre question"
     />
-    <button 
-      class="btn icon primary small" 
-      disabled={isLoading || !currentInput.trim()} 
-      onclick={handleSend}
+    <button
+      type="submit"
+      class="send"
+      disabled={isLoading || !currentInput.trim()}
+      aria-label="Envoyer"
     >
-      <Icon icon={isLoading ? "ph:spinner" : "ph:paper-plane-right"} class={isLoading ? "spin" : ""} />
+      <Icon
+        icon={isLoading ? "ph:spinner" : "ph:paper-plane-right"}
+        class={isLoading ? "spin" : ""}
+      />
     </button>
-  </div>
+  </form>
 </div>
 
 <style>
-  .ask-container {
-    height: 100%;
-    max-height: 480px; /* Aligné sur la hauteur standard du Launcher */
+  .ask {
+    display: flex;
+    flex-direction: column;
+    /* Bleed to the launcher edges so the input bar sits on the frame */
+    margin: calc(var(--space) * -1);
   }
 
-  .messages-list {
-    min-height: 250px;
-    max-height: 380px;
+  .thread {
+    flex: 1;
+    overflow-y: auto;
+    min-height: 16rem;
+    max-height: min(52vh, 26rem);
+    padding: var(--space);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-d2, 0.75em);
   }
 
-  .message-bubble {
-    max-width: 85%;
+  .ask-empty {
+    margin: auto;
+    padding: var(--space) 0;
+    max-width: 26ch;
+    text-align: center;
+    color: var(--color-subtle);
+  }
+
+  .ask-empty :global(.stnd-icon) {
+    color: var(--color-accent);
+    opacity: 0.7;
+  }
+
+  .ask-empty p {
+    margin: 0.75em 0 0;
+    font-size: var(--size-sm);
+    line-height: 1.55;
+  }
+
+  /* La question — une petite étiquette */
+  .q {
+    align-self: flex-end;
+    max-width: 80%;
+    padding: 0.35em 0.8em;
+    border-radius: var(--radius);
+    background: color-mix(in oklab, var(--color-accent), transparent 88%);
+    color: var(--color-foreground);
+    font-size: var(--size-sm);
     line-height: 1.5;
     white-space: pre-wrap;
   }
 
-  .message-bubble.bg-accent {
-    background: var(--color-accent);
-    color: var(--color-accent-contrast, var(--color-paper));
-  }
-
-  .message-bubble.bg-surface {
-    background: var(--color-surface-lowest);
-    border: 1px solid var(--color-border);
-  }
-
-  .border-danger {
-    border-color: var(--color-red) !important;
-  }
-
-  .text-danger {
-    color: var(--color-red) !important;
-  }
-
-  .accent-color {
-    color: var(--color-accent);
-  }
-
-  .loading-pulse {
-    animation: pulse 1.5s infinite ease-in-out;
-    font-style: italic;
-    opacity: 0.8;
-  }
-
-  @keyframes pulse {
-    0% { opacity: 0.6; }
-    50% { opacity: 1; }
-    100% { opacity: 0.6; }
-  }
-
-  .input-bar input {
-    background: var(--color-surface-lowest);
+  /* La voix du jardin — de la prose, pas une bulle */
+  .a {
+    align-self: stretch;
+    max-width: 100%;
+    padding-left: 0.9em;
+    border-left: 2px solid
+      color-mix(
+        in oklab,
+        var(--color-green, var(--color-accent)),
+        transparent 60%
+      );
+    font-family: var(--font-text, inherit);
+    font-size: var(--size-sm);
+    line-height: 1.65;
     color: var(--color-foreground);
-    border: 1px solid var(--color-border);
+    white-space: pre-wrap;
   }
 
-  .input-bar input:focus {
-    border-color: var(--color-accent);
+  .a.is-loading {
+    font-style: italic;
+    color: var(--color-muted);
+    animation: breathe 2s ease-in-out infinite;
+  }
+
+  .a.is-error {
+    border-left-color: color-mix(
+      in oklab,
+      var(--color-red, red),
+      transparent 40%
+    );
+    color: var(--color-muted);
+    font-size: var(--size-2xs, 0.75rem);
+  }
+
+  @keyframes breathe {
+    0%,
+    100% {
+      opacity: 0.55;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .a.is-loading {
+      animation: none;
+    }
+  }
+
+  /* La barre de saisie — posée sur le cadre */
+  .ask-bar {
+    display: flex;
+    align-items: center;
+    gap: var(--space-d3, 0.5em);
+    margin: 0;
+    padding: var(--space-d3, 0.5em) var(--space-d2, 0.75em);
+    border-top: 1px solid var(--color-border);
+    background: var(--color-surface-high);
+  }
+
+  .ask-bar input {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    padding: 0.35em 0;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
     outline: none;
+    font-size: var(--size-sm);
+    color: var(--color-foreground);
+    caret-color: var(--color-accent);
+  }
+
+  .ask-bar input::placeholder {
+    color: var(--color-subtle);
+    font-style: italic;
+  }
+
+  .send {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin: 0;
+    padding: var(--space-d4, 0.35em);
+    background: transparent;
+    border: none;
+    border-radius: var(--radius);
+    box-shadow: none;
+    color: var(--color-accent);
+    cursor: pointer;
+    transition: all var(--transition-fast, 0.15s ease);
+  }
+
+  .send:hover:not(:disabled) {
+    background: var(--color-surface-highest);
+  }
+
+  .send:disabled {
+    color: var(--color-subtle);
+    cursor: default;
+  }
+
+  .send :global(.spin) {
+    animation: spin 1s linear infinite;
+  }
+
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
   }
 </style>

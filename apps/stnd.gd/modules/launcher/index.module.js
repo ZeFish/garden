@@ -104,7 +104,7 @@ export default {
         meta: {
           title: "IA du Jardin",
           desc: "Discutez sémantiquement avec votre jardin de notes",
-          icon: "ph:sparkles",
+          icon: "ph:sparkle",
           size: { width: "standard", height: "large" },
         },
       },

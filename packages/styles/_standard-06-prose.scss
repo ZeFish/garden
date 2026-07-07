@@ -88,6 +88,13 @@
       padding-inline var(--transition);
   }
 
+  /* Astro islands render as <astro-island> with display:contents, so their
+     children — not the island — are the grid items and need placement too. */
+  > astro-island > * {
+    grid-column: content;
+    min-width: 0;
+  }
+
   > .small,
   > .container-small,
   > .callout,

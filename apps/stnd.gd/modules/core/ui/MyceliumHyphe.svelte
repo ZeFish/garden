@@ -1,5 +1,4 @@
 <script>
-  import { onMount } from "svelte";
   import Icon from "@stnd/icon/Icon.svelte";
 
   let query = $state("");
@@ -13,9 +12,9 @@
     const textQuery = query.toLowerCase().trim();
     const notesFeed = document.getElementById("notes-feed");
     const emptySearch = document.getElementById("empty-search");
-    
+
     if (!notesFeed) return;
-    
+
     const cards = notesFeed.querySelectorAll(".note-card");
     let visibleCount = 0;
 
@@ -27,7 +26,8 @@
     });
 
     if (emptySearch) {
-      emptySearch.style.display = (visibleCount === 0 && textQuery) ? "block" : "none";
+      emptySearch.style.display =
+        visibleCount === 0 && textQuery ? "block" : "none";
     }
   });
 
@@ -35,7 +35,7 @@
     if (!query.trim() || isLoading) return;
 
     isLoading = true;
-    answer = "Hyphe consulte le réseau du mycélium et formule une réponse...";
+    answer = "Hyphe consulte le réseau du mycélium…";
 
     try {
       const response = await fetch("/api/ai/ask", {
@@ -51,9 +51,10 @@
       }
 
       const data = await response.json();
-      answer = data.answer || "Aucune réponse trouvée dans les notes publiques.";
+      answer =
+        data.answer || "Aucune réponse trouvée dans les notes publiques.";
     } catch (err) {
-      answer = `Désolé, Hyphe n'a pas pu se connecter au réseau sémantique : ${err.message}`;
+      answer = `Hyphe n'a pas pu joindre le réseau sémantique : ${err.message}`;
     } finally {
       isLoading = false;
     }
@@ -66,115 +67,355 @@
   }
 </script>
 
-<div class="mycelium-hyphe-container my-2 rhythm">
-  <div class="search-input-wrapper flex gap-half items-center p-half border radius bg-surface-lowest">
-    <Icon icon="ph:sparkles" class="accent-color text-lg flex-shrink-0" />
-    <input
-      type="text"
-      id="filter-input"
-      bind:value={query}
-      onkeydown={handleKeydown}
-      placeholder="Rechercher par mot-clé ou poser une question à Hyphe..."
-      class="search-input small flex-1 border-none bg-transparent"
-    />
-    {#if query}
-      <button 
-        class="clear-btn ghost icon small" 
-        onclick={() => { query = ""; answer = ""; }}
-        title="Effacer la recherche"
-      >
-        <Icon icon="close" />
-      </button>
-    {/if}
+<div class="hyphe my-2">
+  <div class="hyphe-fieldwrap">
+    <div class="hyphe-field">
+      <input
+        type="text"
+        id="filter-input"
+        bind:value={query}
+        onkeydown={handleKeydown}
+        placeholder="Rechercher, ou poser une question à Hyphe…"
+      />
+      {#if query}
+        <button
+          class="hyphe-clear"
+          onclick={() => {
+            query = "";
+            answer = "";
+          }}
+          title="Effacer la recherche"
+          aria-label="Effacer la recherche"
+        >
+          <Icon icon="close" />
+        </button>
+      {/if}
+    </div>
+
+    <!-- Les racines : le réseau sous la surface -->
+    <div class="roots" aria-hidden="true">
+      <svg viewBox="0 0 400 60" preserveAspectRatio="xMidYMin meet">
+        <path pathLength="1" d="M200,0 C198,14 205,24 200,36 C196,46 203,52 199,58" />
+        <path pathLength="1" d="M201,20 Q212,28 218,40" />
+        <path pathLength="1" d="M160,0 Q155,14 162,26 Q167,36 158,48" />
+        <path pathLength="1" d="M161,24 Q150,32 146,42" />
+        <path pathLength="1" d="M240,0 Q246,12 240,24 Q235,36 243,50" />
+        <path pathLength="1" d="M241,28 Q252,34 256,44" />
+        <path pathLength="1" d="M120,0 Q113,10 118,22 Q123,32 114,42" />
+        <path pathLength="1" d="M280,0 Q288,10 282,24 Q277,34 284,42" />
+        <path pathLength="1" d="M80,0 Q75,8 82,18 Q86,26 79,34" />
+        <path pathLength="1" d="M320,0 Q326,8 319,20 Q314,28 322,36" />
+        <path pathLength="1" d="M42,0 Q39,8 45,16" />
+        <path pathLength="1" d="M358,0 Q362,8 355,16" />
+      </svg>
+    </div>
   </div>
 
   <!-- Suggestion de question sémantique -->
   {#if showAiPrompt && !isLoading && !answer}
-    <div class="ai-prompt-callout p-half radius border bg-surface-lowest flex items-center justify-between">
-      <span class="small muted">Vous posez une question ?</span>
-      <button class="btn primary small flex items-center gap-quarter" onclick={askHyphe}>
+    <div class="hyphe-callout">
+      <span>Vous posez une question ?</span>
+      <button class="hyphe-ask" onclick={askHyphe}>
         <Icon icon="ph:brain" />
         Demander à Hyphe
       </button>
     </div>
   {/if}
 
-  <!-- Bulle de réponse de Hyphe -->
+  <!-- Réponse de Hyphe — la voix du réseau -->
   {#if answer}
-    <div class="hyphe-response-card border radius p-1 bg-surface-lowest rhythm-compact" class:loading={isLoading}>
-      <header class="flex items-center gap-half border-b pb-quarter mb-half">
-        <Icon icon="ph:sparkles" class="accent-color" />
-        <span class="small bold uppercase tracking-wider">Hyphe (Réponse Sémantique Publique)</span>
+    <div class="hyphe-answer" class:is-loading={isLoading}>
+      <header>
+        <Icon icon="ph:sparkle" />
+        <span>Hyphe</span>
       </header>
-      <p class="answer-text small">{answer}</p>
+      <p>{answer}</p>
     </div>
   {/if}
 </div>
 
 <style>
-  .mycelium-hyphe-container {
+  .hyphe {
+    position: relative;
     width: 100%;
     max-width: 650px;
-    margin: 0 auto;
+    margin-inline: auto;
   }
 
-  .search-input-wrapper {
-    border: 1px solid var(--color-border);
-    box-shadow: var(--shadow-raised);
-    transition: border-color var(--transition-fast);
+  .hyphe-fieldwrap {
+    position: relative;
+    /* Réserve le sol où descendent les racines */
+    margin-bottom: 52px;
   }
 
-  .search-input-wrapper:focus-within {
-    border-color: var(--color-accent);
+  /* Le pill — la surface du jardin */
+  .hyphe-field {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 0.6em;
+    padding: 0.6em 1.4em;
+    background: var(--color-background, var(--color-surface));
+    border: 1px solid
+      color-mix(
+        in oklab,
+        var(--color-green, var(--color-accent)),
+        transparent 55%
+      );
+    border-radius: 999px;
+    /* Au repos : une lueur lointaine, à peine là */
+    box-shadow:
+      0 8px 50px
+        color-mix(
+          in oklab,
+          var(--color-green, var(--color-accent)),
+          transparent 91%
+        ),
+      0 22px 120px
+        color-mix(
+          in oklab,
+          var(--color-green, var(--color-accent)),
+          transparent 93%
+        );
+    transition:
+      border-color var(--transition-fast, 0.15s ease),
+      box-shadow 0.6s ease;
   }
 
-  .search-input {
-    outline: none;
+  /* La bordure émane quand on lui parle */
+  .hyphe-field:focus-within {
+    border-color: color-mix(
+      in oklab,
+      var(--color-green, var(--color-accent)),
+      transparent 25%
+    );
+    box-shadow:
+      0 0 0 4px
+        color-mix(
+          in oklab,
+          var(--color-green, var(--color-accent)),
+          transparent 92%
+        ),
+      0 4px 18px
+        color-mix(
+          in oklab,
+          var(--color-green, var(--color-accent)),
+          transparent 88%
+        );
+  }
+
+  .hyphe-field input {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    padding: 0.2em 0;
+    background: transparent;
+    border: none !important;
+    border-radius: 0;
+    box-shadow: none !important;
+    outline: none !important;
+    font-size: var(--size-sm);
+    color: var(--color-foreground);
+    caret-color: var(--color-accent);
+    text-align: center;
+  }
+
+  .hyphe-field input::placeholder {
+    color: var(--color-subtle);
+    font-style: italic;
+  }
+
+  .hyphe-clear {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin: 0;
+    padding: 0.25em;
+    background: transparent;
+    border: none;
+    border-radius: 999px;
+    box-shadow: none;
+    color: var(--color-subtle);
+    cursor: pointer;
+    transition: color var(--transition-fast, 0.15s ease);
+  }
+
+  .hyphe-clear:hover {
     color: var(--color-foreground);
   }
 
-  .search-input::placeholder {
+  /* Les racines descendent du pill */
+  .roots {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    height: 58px;
+    margin-top: -2px;
+    pointer-events: none;
+    color: var(--color-green, var(--color-accent));
+    opacity: 0.18;
+    transition: opacity 0.6s ease;
+  }
+
+  /* Le réseau s'éveille quand on lui parle */
+  .hyphe:focus-within .roots {
+    opacity: 0.38;
+  }
+
+  .roots svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .roots path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.2;
+    stroke-linecap: round;
+    /* Les racines poussent au chargement */
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: grow 1.1s ease-out forwards;
+  }
+
+  .roots path:nth-child(2n) {
+    animation-delay: 0.25s;
+  }
+
+  .roots path:nth-child(3n) {
+    animation-delay: 0.45s;
+  }
+
+  .roots path:nth-child(5n) {
+    animation-delay: 0.65s;
+  }
+
+  @keyframes grow {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  .hyphe-callout {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.8em;
+    margin-top: 0.5em;
+    font-size: var(--size-2xs, 0.75rem);
+    color: var(--color-muted);
+    animation: fadeIn var(--transition-fast, 0.15s) ease-out;
+  }
+
+  .hyphe-ask {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    margin: 0;
+    padding: 0.3em 0.8em;
+    background: color-mix(in oklab, var(--color-accent), transparent 88%);
+    border: none;
+    border-radius: 999px;
+    box-shadow: none;
+    font-size: var(--size-2xs, 0.75rem);
+    color: var(--color-accent);
+    cursor: pointer;
+    transition: all var(--transition-fast, 0.15s ease);
+  }
+
+  .hyphe-ask:hover {
+    background: color-mix(in oklab, var(--color-accent), transparent 78%);
+  }
+
+  /* La réponse — de la prose sur une tige, comme l'IA du jardin */
+  .hyphe-answer {
+    position: relative;
+    z-index: 1;
+    margin-top: var(--space-d2, 0.75em);
+    padding-left: 0.9em;
+    border-left: 2px solid
+      color-mix(
+        in oklab,
+        var(--color-green, var(--color-accent)),
+        transparent 60%
+      );
+    text-align: left;
+    animation: slideUp var(--transition-fast, 0.15s) ease-out;
+  }
+
+  .hyphe-answer header {
+    display: flex;
+    align-items: center;
+    gap: 0.4em;
+    margin-bottom: 0.35em;
+    font-size: var(--size-2xs, 0.7rem);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
     color: var(--color-muted);
   }
 
-  .accent-color {
+  .hyphe-answer header :global(.stnd-icon) {
     color: var(--color-accent);
   }
 
-  .ai-prompt-callout {
-    border-color: var(--color-border);
-    animation: fadeIn var(--transition-fast) ease-out;
-  }
-
-  .hyphe-response-card {
-    border-color: var(--color-border);
-    animation: slideUp var(--transition-fast) ease-out;
-    line-height: 1.6;
-  }
-
-  .hyphe-response-card.loading {
-    opacity: 0.7;
-    animation: pulse 1.5s infinite ease-in-out;
-  }
-
-  .answer-text {
-    white-space: pre-wrap;
+  .hyphe-answer p {
+    margin: 0;
+    font-size: var(--size-sm);
+    line-height: 1.65;
     color: var(--color-foreground);
+    white-space: pre-wrap;
+  }
+
+  .hyphe-answer.is-loading p {
+    font-style: italic;
+    color: var(--color-muted);
+    animation: breathe 2s ease-in-out infinite;
   }
 
   @keyframes fadeIn {
-    from { opacity: 0; }
-    to { opacity: 1; }
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
   }
 
   @keyframes slideUp {
-    from { opacity: 0; transform: translateY(8px); }
-    to { opacity: 1; transform: translateY(0); }
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
   }
 
-  @keyframes pulse {
-    0% { opacity: 0.6; }
-    50% { opacity: 1; }
-    100% { opacity: 0.6; }
+  @keyframes breathe {
+    0%,
+    100% {
+      opacity: 0.55;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .roots path {
+      animation: none;
+      stroke-dashoffset: 0;
+    }
+
+    .hyphe-answer.is-loading p {
+      animation: none;
+    }
   }
 </style>
