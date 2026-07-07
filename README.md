@@ -23,11 +23,12 @@ A creative studio monorepo: the **Standard** framework and every project built o
 
 ---
 
-# System Intructions
+# System Instructions
 
-- Never forget to read and update de readme in the current working folder
-- Except for the chat, everything MUST be in enligsh. If not, translate.
-- The root README is the sole start of the project
+- Never forget to read and update the readme in the current working folder.
+- Except for the chat, everything MUST be in English. If not, translate.
+- The root README is the sole start of the project.
+- **Never hard-wrap lines in any `.md` file.** Write each paragraph as a single continuous line. Only break for headings, list items, code blocks, tables, or intentional new paragraphs (blank line between them). These files are read inside Obsidian where hard line breaks render as `<br>` and break the layout.
 
 ---
 
