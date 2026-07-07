@@ -16,6 +16,7 @@ import NoteBacklinks from "@modules/note/layouts/Note.backlinks.astro";
 import NoteRelated from "@modules/note/layouts/Note.related.astro";
 import Base from "@modules/core/layouts/Base.astro";
 import PasswordGate from "@modules/password-gate/PasswordGate.astro";
+import { resolveNoteGateState } from "@modules/password-gate/server/note-gate";
 import Log from "@stnd/log";
 import type { Note as NoteType } from "@modules/core/models/Note";
 
@@ -94,9 +95,7 @@ if (note) {
 
 // Check ownership (only for database notes)
 const isOwner = root?.user?.raw?.id === note?.raw?.owner_id && root?.user?.raw?.isAuthenticated;
-
-const isLocked = !!(note?.isPasswordProtected && !isOwner);
-const passwordHash = isLocked ? await note.getPasswordHash() : null;
+const { isLocked, passwordHash } = await resolveNoteGateState(note, !!isOwner);
 
 // Resolve Identity
 const username = note?.raw?.username;
@@ -190,21 +189,9 @@ const hideLayout = !!(gardenBrand === false || gardenBrand === 'false');
   </Fragment>
 
   <script>
-    // The `::download` button's behaviour (gather the note's photos → zip → download).
-    import "@modules/core/client/note-download";
-
-    document.addEventListener('click', async (e: Event) => {
-      const target = (e.target as HTMLElement).closest<HTMLElement>('[data-note-action]');
-      if (!target) return;
-
-      e.preventDefault();
-      const action = target.dataset.noteAction;
-      const { editCurrentNote, deleteCurrentNote, copyNoteLink } = await import('@modules/core/client/note-actions');
-
-      if (action === 'edit') editCurrentNote();
-      else if (action === 'delete') deleteCurrentNote();
-      else if (action === 'copy-link') copyNoteLink();
-    });
+    // Note-page client behaviors are kept in the note module.
+    import "@modules/note/client/note-download";
+    import "@modules/note/client/note-route-actions";
   </script>
 
   {
@@ -246,17 +233,6 @@ const hideLayout = !!(gardenBrand === false || gardenBrand === 'false');
 </Base>
 
 <style>
-  /* The ::download button — a centered call-to-action inside the note body.
-     (Global: the button is injected via the note's rendered markdown.) */
-  :global(.note-download) {
-    display: block;
-    margin: var(--space-2) auto;
-  }
-  :global(.note-download[disabled]) {
-    opacity: 0.6;
-    cursor: progress;
-  }
-
   /* Loading placeholders */
   .content-loading {
     min-height: 2rem;

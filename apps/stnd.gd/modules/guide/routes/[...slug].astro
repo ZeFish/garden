@@ -6,6 +6,7 @@
 
 import GuideLayout from "../layouts/GuideLayout.astro";
 import { Press } from "@stnd/press";
+import { resolveGuideSlug } from "../server/slug-resolver";
 
 export const prerender = false;
 
@@ -14,7 +15,11 @@ const { slug } = Astro.params;
 
 // Load all guide content from the vault
 const glob = import.meta.glob(
-  "../content/**/*.md",
+  [
+    "../content/1-philosophy/**/*.md",
+    "../content/2-getting-started/**/*.md",
+    "../content/3-protocols/**/*.md",
+  ],
   {
     query: "?raw",
     import: "default",
@@ -24,7 +29,6 @@ const glob = import.meta.glob(
 
 const allPages = Press.fromGlob(glob);
 
-// Find the page matching the slug
 const page = allPages.find((p) => p.slug === slug);
 
 if (!page) {
@@ -36,6 +40,13 @@ await press.parse();
 
 const title = press.frontmatter.title || press.title;
 const description = press.frontmatter.description;
+const html = press.html.replace(
+  /href="\/docs\/([^"#]+)(#[^"]*)?"/g,
+  (_full, rawSlug: string, hash: string | undefined) => {
+    const resolved = resolveGuideSlug(rawSlug, allPages) ?? rawSlug;
+    return `href="/guide/${resolved}${hash ?? ""}"`;
+  },
+);
 
 // Extract headings for the TOC
 const headings: { depth: number; text: string; slug: string }[] = [];
@@ -54,5 +65,5 @@ while ((match = headingRegex.exec(press.html)) !== null) {
   {headings} 
   currentSlug={slug}
 >
-  <Fragment set:html={press.html} />
+  <Fragment set:html={html} />
 </GuideLayout>

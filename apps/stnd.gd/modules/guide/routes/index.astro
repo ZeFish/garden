@@ -10,7 +10,11 @@ import { Press } from "@stnd/press";
 export const prerender = false;
 
 const glob = import.meta.glob(
-  "../content/**/*.md",
+  [
+    "../content/1-philosophy/**/*.md",
+    "../content/2-getting-started/**/*.md",
+    "../content/3-protocols/**/*.md",
+  ],
   {
     query: "?raw",
     import: "default",
@@ -22,9 +26,9 @@ const allPages = Press.fromGlob(glob);
 
 // Map categories to user-friendly titles
 const CATEGORY_MAP: Record<string, string> = {
-  "1-getting-started": "Chapter I: Entering the Garden",
-  "2-philosophy": "Chapter II: The Spirit of the Place",
-  "3-protocols": "Chapter III: Technical Protocols",
+  "1-getting-started": "Chapter I: Getting Started",
+  "2-philosophy": "Chapter II: Philosophy",
+  "3-protocols": "Chapter III: Protocols",
 };
 
 // Group by category (first part of permalink)
@@ -50,9 +54,9 @@ Object.keys(grouped).forEach((cat) => {
 
 // Reader's journey first, reference last
 const CATEGORY_ORDER = [
-  "Chapter I: Entering the Garden",
-  "Chapter II: The Spirit of the Place",
-  "Chapter III: Technical Protocols",
+  "Chapter I: Getting Started",
+  "Chapter II: Philosophy",
+  "Chapter III: Protocols",
   "General",
 ];
 const categories = Object.keys(grouped).sort((a, b) => {
@@ -75,7 +79,7 @@ const categories = Object.keys(grouped).sort((a, b) => {
         <h2 class="cat-title">{cat}</h2>
         <div class="guide-grid-simple">
           {grouped[cat].map((page) => (
-            <a href={`/docs/${page.slug}`} class="guide-card no-decoration">
+            <a href={`/guide/${page.slug}`} class="guide-card no-decoration">
               <h3 class="guide-card-title">{page.title}</h3>
               {page.description && (
                 <p class="guide-card-desc">{page.description}</p>

@@ -136,7 +136,9 @@ const titleOverride = owner
               or <em>drag a file</em>.
             </p>
           </div>
-          <Writer class="shadow-inset shadow-ring bg-surface-lowest py-4" />
+          <Writer
+            class="frontpage-writer shadow-inset shadow-ring bg-surface-lowest py-4"
+          />
         </section>
 
         <section class="mt-12 sm:mt-2 text-center">
@@ -174,3 +176,9 @@ const titleOverride = owner
     </Base>
   )
 }
+
+<style>
+  .frontpage-writer {
+    --line-width: 100%;
+  }
+</style>
