@@ -65,7 +65,7 @@ Utiliser ces outils au lieu de leurs équivalents POSIX classiques :
 
 ## 🗒️ Obsidian CLI
 
-The official Obsidian CLI (`obsidian`) is enabled via Settings → General → Command line interface. It requires Obsidian to be running. Installed at `/usr/local/bin/obsidian`.
+The official Obsidian CLI (`obsidian`) is enabled via Settings → General → Command line interface. Symlinked at `/usr/local/bin/obsidian` → `obsidian-cli` binary inside the app bundle. Requires Obsidian to be running. **Do not use the fish alias** — `/usr/local/bin` is already on PATH.
 
 Useful commands for vault automation:
 
