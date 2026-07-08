@@ -104,6 +104,7 @@ const DEFAULT_SETTINGS = {
   enableBase64Fold: false,
   enableSyntaxPreview: false,
   enableDailyNav: false,
+  enableEink: false,
 
   seedbeds: {
     rules: [
@@ -145,6 +146,19 @@ const DEFAULT_SETTINGS = {
   },
   dailyNav: {
     navigationMode: "chronological"
+  },
+  eink: {
+    mode: "auto", // auto, always, never
+    interceptVolume: true,
+    interceptPageKeys: true,
+    interceptArrows: false,
+    scrollDistance: 85,
+    disableSmoothScroll: true,
+    volUpAction: "scroll-up",
+    volDownAction: "scroll-down",
+    fontWeight: "normal",
+    fontFamily: "Fraunces",
+    bookModeEnabled: true,
   }
 };
 

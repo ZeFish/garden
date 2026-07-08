@@ -92,15 +92,17 @@ To add a new theme to the Standard Ecosystem, create a new directory under `pack
 
 ### 1. Structure of a Theme Folder
 
-Each theme must contain the following 5 files:
+Every real, working theme has these **3 files** (verified against every shipped
+theme — none currently ship `register.js`/`actions.js` despite older drafts of
+this doc implying they're required; treat those two as an unbuilt extension
+point, not a checklist item):
 
 ```text
 packages/themes/<theme-name>/
 ├── tokens.yaml              # Canonical design token values (Single Source of Truth)
 ├── index.module.js          # Module registration and dependencies
-├── <theme-name>.scss        # Web-only layout overrides and styling
-├── register.js              # Theme registration metadata (ID, Label, Description)
-└── actions.js               # Compass command palette triggers
+└── <theme-name>.scss        # Generated token block (spliced in by the build script)
+                              #   + web-only layout overrides below it
 ```
 
 ### 2. File Specifications
@@ -127,19 +129,28 @@ tokens:
   line-height: "1.2"
 ```
 
-After creating/updating this file, run the token builder to generate `_tokens.generated.scss`:
+After creating/updating this file, run the real build script (from
+`packages/themes/`, not `tools/build-tokens.mjs` — that path doesn't exist):
 
 ```bash
-node packages/themes/tools/build-tokens.mjs <theme-name>
+node _scripts/build.js <theme-name>
 ```
 
+This does two things: it splices a generated `--token: value;` block straight
+into `<theme-name>.scss` (between `/* TOKENS.YAML ADAPTER BEGIN/END */`
+markers — there is no separate `_tokens.generated.scss` file, no `@use`
+needed), and it writes cross-tool exports to `<theme-name>/generated/`
+(Obsidian note, VS Code theme, Zed theme, Reveal Swift, Home Assistant YAML).
+
 #### `<theme-name>.scss`
-Sass stylesheet that overrides layout variables or implements theme-specific aesthetics. It must use `@use "./tokens.generated";`.
+Start the file with just the empty marker pair — the build script fills it in.
+Everything *after* the `END` marker is yours: layout overrides, theme-specific
+aesthetics, component-level rules scoped to the theme's own selector.
 
 ```scss
-@use "./tokens.generated";
+/* TOKENS.YAML ADAPTER BEGIN */
+/* TOKENS.YAML ADAPTER END */
 
-:root[data-theme="reveal"],
 [data-theme="reveal"] {
   background: var(--color-background);
   h1 {
@@ -165,7 +176,7 @@ export default {
 };
 ```
 
-#### `register.js`
+#### `register.js` *(optional — not yet used by any shipped theme)*
 Exposes metadata used by the editor/UI theme dropdowns.
 
 ```javascript
@@ -176,7 +187,7 @@ export default () => ({
 });
 ```
 
-#### `actions.js`
+#### `actions.js` *(optional — not yet used by any shipped theme)*
 Registers a command palette action to apply and persist the theme (e.g. trigger `::theme-<theme-name>`).
 
 ```javascript
@@ -298,7 +309,13 @@ pnpm run build
 
 ## Notes / Observations
 
-*(jot down anything noticed here — quirks, gotchas, ideas)*
+- `federal` (stnd.build's own 1970s-standards-manual identity, added
+  2026-07-07) is a clean, current example of the real 3-file pattern above —
+  a good one to copy when starting a new theme. It also proves the base
+  engine's `--color-red/yellow/green` derivation: the theme sets only
+  `foreground`/`background`/`accent`/`border`/`surface`/`subtle`/`muted`, and
+  `@stnd/styles` derives the semantic states from the foreground's hue —
+  no need to hand-write `oklch(from ...)` formulas per theme.
 
 ## Todo
 

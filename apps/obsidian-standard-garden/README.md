@@ -18,6 +18,7 @@ Standard Garden bridges your local Obsidian vault with our curated design system
 - **Ask Garden (RAG / Discussion)** : Posez des questions directement à votre jardin de notes. Le système vectorise votre requête, recherche les notes sémantiquement proches dans votre coffre via Cloudflare Vectorize, et formule une réponse rédigée par l'IA (Llama 3.1 8B sur Cloudflare Workers AI) basée uniquement sur vos propres connaissances.
 - **Seedbeds**: Automate the organization of your vault. When a seedling (note) is planted in a specific folder, its metadata is automatically structured.
 - **Smart Snippets**: Manage CSS snippets effortlessly to customize the grain of your vault without restarting.
+- **E-ink / Boox Support**: Optimize Obsidian for E-ink screens (like Onyx Boox) with custom high-contrast CSS (animations/transitions disabled) and physical button navigation mapping.
 
 ## 🔒 Privacy & Data Usage
 

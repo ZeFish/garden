@@ -53,5 +53,7 @@ export default {
     "@stnd/themes/manifeste",
     "@stnd/themes/reflexion",
     "@stnd/themes/documentation",
+    // stnd.build's own identity — 1970s graphic-standards-manual (NASA/EPA)
+    "@stnd/themes/federal",
   ],
 };

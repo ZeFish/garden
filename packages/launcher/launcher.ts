@@ -357,8 +357,12 @@ export function computeMatches(
 ): LauncherResult[] {
   const isCommand = query.startsWith("::");
   const contextualCommands = registryCommands.filter((cmd) => {
-    // 0. Auth state filtering
-    const isAuthenticated = currentUser?.isAuthenticated || !!currentUser?.id;
+    // 0. Filtrage de l'état d'authentification (l'utilisateur anonyme n'est pas authentifié)
+    const isAuthenticated =
+      currentUser?.isAuthenticated === true ||
+      (!!currentUser?.id &&
+        currentUser?.id !== "anonymous-system-user" &&
+        !currentUser?.isAnonymous);
     if (cmd.requireAuth && !isAuthenticated) return false;
     if (cmd.requireGuest && isAuthenticated) return false;
 

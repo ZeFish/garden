@@ -1,4 +1,5 @@
 <script>
+  import Icon from "@stnd/icon/Icon.svelte";
   import { userStore, setUser } from "@modules/core/models/User";
   import { signIn } from "@stnd/account/client";
   import { launcherView } from "@stnd/launcher/launcher";

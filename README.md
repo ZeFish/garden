@@ -6,7 +6,7 @@ modified: 2026-07-07 12:50
 mode: read
 publish: false
 tags: []
-theme: technical
+theme: calm
 type: note
 visibility: private
 ---

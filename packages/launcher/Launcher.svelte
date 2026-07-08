@@ -316,9 +316,24 @@
 
     document.addEventListener("astro:after-swap", afterSwapHandler);
 
-    // Close on outside mousedown — handles iframes that swallow click events
+    // Fermeture sur mousedown à l'extérieur — gère les iframes qui avalent les événements click
     const handleOutsideMousedown = (e) => {
       if (!get(palette).open) return;
+
+      // Si le clic se fait sur un élément déclencheur du launcher, on le laisse gérer
+      // pour éviter les conflits (ex: le bouton de bascule ou le bouton de connexion).
+      const target = e.target;
+      if (
+        target &&
+        typeof target.closest === "function" &&
+        (target.closest("[data-launcher-toggle]") ||
+          target.closest("[data-launcher-view]") ||
+          target.closest("[data-launcher-navigator]") ||
+          target.closest("[data-launcher-prompt]"))
+      ) {
+        return;
+      }
+
       if (launcherEl && !launcherEl.contains(e.target)) {
         launcherClose();
       }
@@ -454,6 +469,7 @@
   <div
     class="std-launcher-overlay"
     transition:blurFade={{ duration: 500, maxBlur: 20, easing: quintOut }}
+    onoutrostart={(e) => (e.currentTarget.style.pointerEvents = "none")}
   >
     <!-- Backdrop -->
     <div

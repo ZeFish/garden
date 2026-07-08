@@ -237,6 +237,16 @@ esbuild
     try {
       const compiled = sass.compileString(wrappedScss, { style: "compressed" });
       minifiedCss = compiled.css;
+
+      // Concaténer directement fonts.css pour éviter la lenteur de compilation SASS
+      if (fs.existsSync(featuresDir)) {
+        for (const feature of fs.readdirSync(featuresDir).sort()) {
+          const fontsFile = path.join(featuresDir, feature, "fonts.css");
+          if (fs.existsSync(fontsFile)) {
+            minifiedCss += "\n" + fs.readFileSync(fontsFile, "utf8");
+          }
+        }
+      }
     } catch (e) {
       console.error("SASS compilation failed:", e);
       process.exit(1);

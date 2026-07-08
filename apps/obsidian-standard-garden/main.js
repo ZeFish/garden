@@ -102,6 +102,7 @@ class StandardPlugin extends obsidian_1.Plugin {
       SyntaxPreviewFeature,
     } = require("./src/features/syntax-preview/index.js");
     const { DailyNavFeature } = require("./src/features/daily-nav/index.js");
+    const { EinkFeature } = require("./src/features/eink/index.js");
 
     this.garden = new GardenFeature(this.app, this);
     this.features.push(this.garden);
@@ -135,6 +136,9 @@ class StandardPlugin extends obsidian_1.Plugin {
     }
     if (this.settings.enableDailyNav) {
       functionalInstances.push(new DailyNavFeature(this.app, this));
+    }
+    if (this.settings.enableEink) {
+      functionalInstances.push(new EinkFeature(this.app, this));
     }
 
     this.features.push(...functionalInstances);
