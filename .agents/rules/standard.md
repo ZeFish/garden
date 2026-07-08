@@ -1,0 +1,33 @@
+---
+trigger: always_on
+---
+
+# Standard Agent Rules
+
+> [!important]
+> **→ The single source of truth is the root [`README.md`](../../README.md).** This file is auto-loaded by agent frameworks to establish core constraints, the workspace map, and shell configurations instantly.
+
+## 🚀 Dev Environment & Aliases
+
+* **Runtimes**: Node `v25.6.1` (`node`, `npm`, `npx`), `pnpm` `v10.28.1` (at `/opt/homebrew/bin/pnpm`), Python `v3.14.2` (`python`, `python3`).
+* **Editor & Vault**: **Zed** editor is the preferred coding environment. The `obsidian` is the cli for vault manipulation [https://obsidian.md/help/cli].
+* **Aliases & Commands (`fish`)**: `ll` (`eza -l --icons --git -a`), `ls` (`eza --icons`), `lt` (`eza --tree --level=2`), `cat` (`bat`), `z`/`zi` (`zoxide`), `p` (`pnpm`), `y` (`yazi`), `szed` (edits system files via Zed with sudo).
+* **Preferred CLI Tools**: Use `fd` (find files), `rg` (search text), `fzf` (fuzzy filtering), `jq` (JSON formatting), `http` (HTTP/API requests via httpie), `lazygit` (Git TUI), and `tldr` (simplified man pages).
+* **System Utilities**: `ffmpeg` and `imagemagick` (media processing/optimizations), `tesseract` (OCR text extraction), `1password-cli` (credential store CLI).
+
+## 🗺️ Where's What (Workspace Map)
+
+* **`apps/`**: Applications and websites (e.g., `stnd.gd` for Garden, `stnd.build` for Manual/Guide).
+* **`packages/`**: The `@stnd/*` framework code.
+* **`vault/`**: Personal Obsidian vault (symlinked to `~/Documents/Atelier`).
+
+## ⚖️ The Laws (Non-Negotiable)
+
+1. **No backward compatibility** — Pre-release; no shims, no legacy aliases.
+2. **DRY** — Reuse before you write.
+3. **`.astro` files** must hold no business logic.
+4. **Vertical-slice modules** — Use `@modules/`, never relative climbs.
+5. **`src/` minimal** — Place app code in `modules/`.
+6. **Agent Lock** — Do not touch lines marked `// @agents lock true` without explicit permission.
+7. **Fatal Errors** — Every fatal error must document a page on `stnd.build`.
+8. **Build & Secrets** — Always verify with `pnpm build`. Secrets must never go in `wrangler.toml` (use `.dev.vars` locally, `wrangler secret put` in production).

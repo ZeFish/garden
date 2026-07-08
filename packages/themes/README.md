@@ -57,7 +57,8 @@ Theme” below for the full 5-file recipe.
 - **Technical**: Code clarity and precision.
 - **Gallery**: Minimalist with generous white space.
 - **E-Ink**: Optimized for e-readers and high-contrast displays.
-- **And many more**: Baroque, Blueprint, Forest, Frank, Occult, etc.
+- **Federal**: 1970s standards manual identity (Helvetica, federal red seed).
+- **And many more**: Blueprint, Forest, Frank, Occult, etc.
 
 ## Usage
 

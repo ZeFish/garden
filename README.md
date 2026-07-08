@@ -29,18 +29,18 @@ Rules that apply to both humans and agents live here, in the README — the sing
 
 ## Project Conventions (README — human + agent)
 
+- Read the root README of this project from the root of `utopie/`.
 - Never forget to read and update the readme in the current working folder.
 - Except for the chat, everything MUST be in English. If not, translate.
-- The root README is the sole start of the project.
 - **Never hard-wrap lines in any `.md` file.** Write each paragraph as a single continuous line. Only break for headings, list items, code blocks, tables, or intentional new paragraphs (blank line between them). These files are read inside Obsidian where hard line breaks render as `<br>` and break the layout.
 
 ## Agent-Only Rules (auto-loaded from `.agents/rules/`)
 
-These files are invisible in normal file browsing (dot folder) but are automatically injected into every agent session. They don’t need to be in the README because they describe the machine, not the project.
+These files are invisible in normal file browsing (dot folder) but are automatically injected into every agent session. They are linked here so humans can see the complete picture.
 
-- [`.agents/rules/environment.md`](.agents/rules/environment.md) — Locked runtime versions (Node v25, pnpm v10), preferred CLI tools (`fd`, `rg`, `bat`, `eza`, `lazygit`), shell aliases, editor setup (Zed), Obsidian CLI.
+- [`.agents/rules/standard.md`](.agents/rules/standard.md) — Auto-loaded environment parameters, workspace map, and non-negotiable agent laws. Syncs with [Dev environment](#dev-environment-this-machine) and the [laws section](#how-we-work--the-team-not-a-ruleset).
 
-> To add a new agent rule: if it’s a **project convention** (architecture, naming, formatting) → add it here in this section. If it’s **environment/tooling** that only the agent needs → create a new `.md` in `.agents/rules/`.
+> To add a new agent rule: if it’s a **project convention** (architecture, naming, formatting) → add it here in this section. If it’s **environment/tooling** that only the agent needs → append it to [`.agents/rules/standard.md`](.agents/rules/standard.md).
 
 ## Agent Skills (declarative tools in `skills/`)
 

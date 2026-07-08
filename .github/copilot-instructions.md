@@ -1,6 +1,11 @@
-# Utopie — AI Agent Instructions
+---
+mode: read
+visibility: private
+---
 
-> **→ Read [`README.md`](../README.md) at the repository root. It is the single
-> source of truth** — what's inside, the conventions, the dev environment, and
-> where to go next. This file exists only because GitHub Copilot / Codespaces
-> look here by name; it holds no rules of its own, so nothing drifts.
+# GitHub Copilot Instructions
+
+> [!important]
+> **→ Read [`README.md`](../../README.md). It is the single source of truth**
+
+All rules, conventions, and instructions for agents are defined in the root [README.md](../../README.md). Please refer to it directly.

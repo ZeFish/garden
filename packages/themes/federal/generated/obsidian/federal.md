@@ -1,7 +1,7 @@
 ---
 aliases: []
-created: 2026-07-08 00:41
-modified: 2026-07-08 00:41
+created: 2026-07-08 15:09
+modified: 2026-07-08 15:09
 cssclasses: []
 maturity: sprout
 mode: read
@@ -30,6 +30,18 @@ snippet: false
         --color-surface-low: var(--color-dark-surface-low);
         --color-subtle: var(--color-dark-subtle);
         --color-muted: var(--color-dark-muted);
+      }
+
+      /* The theme selector sits on <html> — paint its own background so the
+         sheet extends past the body's measure with no cold gray margins. */
+      background: var(--color-background);
+
+      /* Headings take the ink, not the base prose engine's heading color. */
+      h1,
+      h2,
+      h3,
+      h4 {
+        color: var(--color-foreground);
       }
 
       /* ─── The spec voice: Berkeley Mono, small, engineering-flat ─────── */

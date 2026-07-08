@@ -25,6 +25,7 @@ auto-discovers them; other agents are pointed here from their own config files.
 | `note-design/` | Restyle a single note via the stnd-obsidian token engine — apply a named `theme:`, fonts, colors, rhythm; knows the ~36 themes + local fonts. Safe frontmatter merge. | Purely text/manual via `replace_file_content` |
 | `project-health-guardian/` | Runs monorepo health checks, reviews tsconfig/eslint warnings, verifies Vitest tests, and scans for long inline route scripts. | Manual verification steps via CLI + grep tools |
 | `vault-tags/` | Queries and audits vault tags using the official `obsidian tags counts` CLI, grouping semantically redundant or bilingual tags (e.g., singular/plural, English/French) and merging them vault-wide. | Manual verification + replacement via CLI + grep tools |
+| `align-agent-rules/` | Aligns all project-level agent instruction files (AGENTS.md, GEMINI.md, CLAUDE.md, and .github/copilot-instructions.md) to redirect back to the root README.md. | Automated execution via `node skills/align-agent-rules/scripts/align.mjs` |
 
 > These skills run from the repo root and locate the vault at `vault/` or `apps/portfolio/vault`. They mutate files — verify with the user before performing bulk operations.
 
@@ -117,6 +118,6 @@ live in `skills/` — run their scripts when the trigger matches”*).
 
 1. `mkdir -p skills/my-skill`
 2. Write `skills/my-skill/SKILL.md` (frontmatter + body with triggers and step-by-step instructions for the agent).
-3. Symlink for Claude: `ln -sfn ../../skills/my-skill .claude/skills/my-skill`
-4. Add a row to the **`## Skills`** table in `AGENTS.md`.
+3. Run the alignment helper script to automatically create platform symlinks and rule redirections: `node skills/align-agent-rules/scripts/align.mjs`
+4. Add a row to the **`## What’s here`** table in [`skills/README.md`](skills/README.md) to document its purpose.
 
