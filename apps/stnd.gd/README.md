@@ -77,9 +77,7 @@ pnpm db:reset:local    # reset local D1
 
 ## Where it’s at — now
 
-**~85% done — the core loop is solid and in production** (write -> parse frontmatter ->
-temperament -> HTML -> edge). The code is clean (approx. 3 TODO/FIXME total). **20 modules active**,
-1 dormant (`_domain-extended`), **10 migrations** (0000-0009). **No automated tests yet.** (First production version deployed on 2026-06-23).
+**~85% done — the core loop is solid and in production** (write -> parse frontmatter -> temperament -> HTML -> edge). The code is clean (approx. 3 TODO/FIXME total). **20 modules active**, 1 dormant (`_domain-extended`), **10 migrations** (0000-0009). **No automated tests yet.** (First production version deployed on 2026-06-23).
 
 Working today:
 
@@ -95,24 +93,11 @@ Working today:
   bulk-publish progress modal, the *“magic”* status icon.
 - **Billing** configured and operational (Stripe - Checkout + Portal + signed webhook; configured with price `price_1TlLadL6cyLS8r6dTMZ3rewZ` on 2026-06-23).
 
-The remaining ~20% is **the door** (anonymous homepage polish — the first 10 seconds), the
-profile note’s security role, and production ops. See *What’s next*.
+The remaining ~20% is **the door** (anonymous homepage polish — the first 10 seconds), the profile note’s security role, and production ops. See *What’s next*.
 
 ## How we got here — history
 
-Built on `@stnd/core`. The profile-note model shipped 2026-06-15; custom-domain dogfood
-followed. The Obsidian plugin was reframed as **two products under the Standard umbrella** —
-*Atelier* (local studio: themes, snippets, writing — no account, works offline) and *Garden*
-(the web bridge: account, publish, sync). Recent sessions hardened the vertical rhythm
-(robust to empty `<div>`s), revived dead launcher commands (manifest `launcher:` key was
-unread → migrated to `hooks["launcher:action"]`), added account-connect from the plugin, the
-magic status icon, the bulk-publish progress modal, code syntax-highlighting in reading view,
-and scroll-only header reveal.
-The note route was also slimmed by moving `::download` behavior/styling and header note-action handlers into the `note` module, and password-gate state resolution into `password-gate/server`, keeping route files focused on orchestration.
-Launcher login reliability was hardened by making account-level `::login` view registration collision-safe (`override: true`) so app-specific login views do not break global launcher click handling.
-The stnd.gd footer brand column now explicitly renders `Garden` via `modules/core/layouts/Footer.astro` (`<StandardFooter title="Garden">`) instead of inheriting broader config naming.
-The homepage writer now uses full available width (`--line-width: 100%`) so the editor surface spans the browser layout without changing editor-route behavior.
-Guide routing/linking was normalized: the index now uses `/guide/*` canonical links, legacy `/docs/*` URLs are redirected to current guide permalinks, and guide loaders now target the default structured sections (`1-philosophy`, `2-getting-started`, `3-protocols`) instead of the narrative `1-chapters` content set.
+Built on `@stnd/core`. The profile-note model shipped 2026-06-15; custom-domain dogfood followed. The Obsidian plugin was reframed as **two products under the Standard umbrella** — *Atelier* (local studio: themes, snippets, writing — no account, works offline) and *Garden* (the web bridge: account, publish, sync). Recent sessions hardened the vertical rhythm (robust to empty `<div>`s), revived dead launcher commands (manifest `launcher:` key was unread → migrated to `hooks["launcher:action"]`), added account-connect from the plugin, the magic status icon, the bulk-publish progress modal, code syntax-highlighting in reading view, and scroll-only header reveal. The note route was also slimmed by moving `::download` behavior/styling and header note-action handlers into the `note` module, and password-gate state resolution into `password-gate/server`, keeping route files focused on orchestration. Launcher login reliability was hardened by making account-level `::login` view registration collision-safe (`override: true`) so app-specific login views do not break global launcher click handling. The stnd.gd footer brand column now explicitly renders `Garden` via `modules/core/layouts/Footer.astro` (`<StandardFooter title="Garden">`) instead of inheriting broader config naming. The homepage writer now uses full available width (`--line-width: 100%`) so the editor surface spans the browser layout without changing editor-route behavior. Guide routing/linking was normalized: the index now uses `/guide/*` canonical links, legacy `/docs/*` URLs are redirected to current guide permalinks, and guide loaders now target the default structured sections (`1-philosophy`, `2-getting-started`, `3-protocols`) instead of the narrative `1-chapters` content set.
 
 ## What’s next — open
 
@@ -122,8 +107,7 @@ Guide routing/linking was normalized: the index now uses `/guide/*` canonical li
 ### Profile note
 
 - [x] **Role #3 — garden-wide `​```css` blocks.** Gated on origin isolation → ships *with*
-  custom domains: free CSS only on a custom domain / dedicated subdomain; the shared origin
-  `standard.garden/@user` keeps sanitized tokens only (arbitrary CSS is an attack surface).
+  custom domains: free CSS only on a custom domain / dedicated subdomain; the shared origin   `standard.garden/@user` keeps sanitized tokens only (arbitrary CSS is an attack surface).
 
 ### Moderator panel (3 stubs in `ModeratorView.svelte`)
 
@@ -170,8 +154,7 @@ Guide routing/linking was normalized: the index now uses `/guide/*` canonical li
 
 ### Bulk publish — *“upload my whole photo portfolio with confidence”*
 
-Driving criterion = **confidence**: see it progress · re-run without re-uploading everything ·
-*know* nothing is missing.
+Driving criterion = **confidence**: see it progress · re-run without re-uploading everything · *know* nothing is missing.
 
 - [ ] **Image dedup** by content hash (CDN URL = hash) — fast re-sync, quota preserved.
 - [ ] **Throttle** aware of rate limits (publish 60/min, attachments 30/min) + retry/backoff on 429.
@@ -192,8 +175,7 @@ Driving criterion = **confidence**: see it progress · re-run without re-uploadi
 
 ### Not now (Phase 3)
 
-Telegram bot · email gateway · iOS Share Sheet · AI profile auto-cluster · rich-text editor ·
-generative-AI writing (the anti-mission).
+Telegram bot · email gateway · iOS Share Sheet · AI profile auto-cluster · rich-text editor · generative-AI writing (the anti-mission).
 
 ---
 
@@ -223,10 +205,7 @@ Code reads like a place you visit, not abstract CS:
 
 ### Domain models
 
-`Root` (CF environment — D1/R2/Vectorize bindings) · `User` (tier, role, api_key_hash) ·
-`Author` (public identity, username, custom domain) · `Note` (the atom — nano_id, slug,
-visibility, theme, style tokens, lang, expires_at) · `Garden` (a user’s collection) ·
-`Mycelium` (backlinks + related).
+`Root` (CF environment — D1/R2/Vectorize bindings) · `User` (tier, role, api_key_hash) · `Author` (public identity, username, custom domain) · `Note` (the atom — nano_id, slug, visibility, theme, style tokens, lang, expires_at) · `Garden` (a user’s collection) · `Mycelium` (backlinks + related).
 
 ### The profile note (root-note model)
 
@@ -236,9 +215,7 @@ The user’s **root note** (`permalink: "/"`, slug `""`) IS their garden’s hom
 2. **body = the account page** at `/@user`. ✅ live.
 3. **`​```css` blocks = garden-wide CSS** (sanitized, origin-isolated). ⏳ role #3, see above.
 
-One slug resolver (`Note.resolveFrontmatterSlug`, `permalink > slug`, allows `""`) is honored
-by publish, `Note.create`, and `Note.update`, so `permalink: "/"` lands idempotently from both
-Obsidian and the web writer. Schema: `packages/utils/profile-schema.js`.
+One slug resolver (`Note.resolveFrontmatterSlug`, `permalink > slug`, allows `""`) is honored by publish, `Note.create`, and `Note.update`, so `permalink: "/"` lands idempotently from both Obsidian and the web writer. Schema: `packages/utils/profile-schema.js`.
 
 > **Unpublish = hard delete.** *“Unpublish”* in Obsidian *permanently* deletes server-side
 > (`Note.destroy`: D1 row, R2 content, attachments, backlinks, Vectorize embedding, profile
@@ -246,9 +223,7 @@ Obsidian and the web writer. Schema: `packages/utils/profile-schema.js`.
 
 ### The six temperaments
 
-We apply the right one automatically (users don’t pick): Construct (Swiss) · Blueprint
-(Technical) · Letter (Humanist) · Chronicle (Editorial) · Treatise (Academic) · Exhibit
-(Gallery). All built on `@stnd/styles` CSS variables.
+We apply the right one automatically (users don’t pick): Construct (Swiss) · Blueprint (Technical) · Letter (Humanist) · Chronicle (Editorial) · Treatise (Academic) · Exhibit (Gallery). All built on `@stnd/styles` CSS variables.
 
 > [!Question] Francis
 > That… its written in the doc, but nothing in the todos for the code, and I’m actually not sure about this one, I think human might prefer to put it themself or it will feel that we play with their content.

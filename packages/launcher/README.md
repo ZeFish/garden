@@ -23,14 +23,9 @@ The Universal Command Palette engine for the Standard Framework.
 
 ## ELI5
 
-Cmd+K on any Standard site — that’s this. A registry holds every command and
-*“view”* (a full Svelte panel, like Settings or the file navigator) any loaded
-module has registered; the palette searches across all of it. A module adds
-its own command by calling `register()` once; it shows up in the palette for
-everyone, no wiring needed on the app’s side.
+Cmd+K on any Standard site — that’s this. A registry holds every command and *“view”* (a full Svelte panel, like Settings or the file navigator) any loaded module has registered; the palette searches across all of it. A module adds its own command by calling `register()` once; it shows up in the palette for everyone, no wiring needed on the app’s side.
 
-**It’s already on** — `@stnd/launcher` is a Gold Standard module. To add your
-own command from inside a module:
+**It’s already on** — `@stnd/launcher` is a Gold Standard module. To add your own command from inside a module:
 
 ```javascript
 import { register } from "@stnd/launcher";

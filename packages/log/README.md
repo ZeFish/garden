@@ -21,9 +21,7 @@ Centralized logging for the Standard framework. Colored, leveled, scoped termina
 
 ## ELI5
 
-`console.log` with a name tag and a volume knob. Every `@stnd/*` package’s
-terminal output goes through this, so it’s consistently colored and can be
-turned down (`STND_LOG_LEVEL=ERROR`) without touching code.
+`console.log` with a name tag and a volume knob. Every `@stnd/*` package’s terminal output goes through this, so it’s consistently colored and can be turned down (`STND_LOG_LEVEL=ERROR`) without touching code.
 
 **Use it:**
 

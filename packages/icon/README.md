@@ -21,20 +21,12 @@ Unified icon system for the Standard Ecosystem.
 
 ## ELI5
 
-One `<Icon icon="…" />` component, two very different things happen behind
-it depending on which one you use:
+One `<Icon icon="…" />` component, two very different things happen behind it depending on which one you use:
 
 - **`Icon.astro`** (*“inline”* mode): at *build time*, the SVG gets fetched
-  (from a local file, or a live call to `api.iconify.design` if it’s not
-  local) and inlined straight into the page’s HTML. Zero client-side JS,
-  works even for icons not in the local library — as long as the build
-  machine has internet access when it builds.
+  (from a local file, or a live call to `api.iconify.design` if it’s not   local) and inlined straight into the page’s HTML. Zero client-side JS,   works even for icons not in the local library — as long as the build   machine has internet access when it builds.
 - **`Icon.svelte`** (and `Icon.astro`‘s *“file”* mode): serves the SVG as a
-  static file from `/icons/<prefix>/<name>.svg` at runtime. That folder is
-  populated *only* from the local library (`packages/icon/icons/`) during
-  the build — an icon that isn’t local won’t be there, and the request 404s.
-  That’s what the build log’s `"N missing from local library"` warning means:
-  those icons work fine in `Icon.astro` (inline) but will 404 as static files.
+  static file from `/icons/<prefix>/<name>.svg` at runtime. That folder is   populated *only* from the local library (`packages/icon/icons/`) during   the build — an icon that isn’t local won’t be there, and the request 404s.   That’s what the build log’s `"N missing from local library"` warning means:   those icons work fine in `Icon.astro` (inline) but will 404 as static files.
 
 **Use it:**
 
@@ -97,17 +89,9 @@ Commonly used icons have short aliases defined in `tokens.js`. You can extend th
 ## Notes / Observations
 
 - The build log’s icon-copy warning (`"N missing from local library"`) only
-  matters for **file-mode** icons (`Icon.svelte`, or `Icon.astro`’s file
-  mode) — inline-mode `Icon.astro` resolves those same icons fine via the
-  live API at build time. Don’t read the warning as *“these icons are broken”*
-  across the board; check which mode is actually being used.
+  matters for **file-mode** icons (`Icon.svelte`, or `Icon.astro`’s file   mode) — inline-mode `Icon.astro` resolves those same icons fine via the   live API at build time. Don’t read the warning as *“these icons are broken”*   across the board; check which mode is actually being used.
 
 ## Todo
 
 - [ ] **Finish the icon system (WIP)** — per the build logs tonight, ~87-270
-      icons are consistently missing from the local library across apps.
-      Either backfill `packages/icon/icons/` with the ones actually in use, or
-      confirm the live-API fallback is an acceptable production dependency
-      (a Cloudflare Worker relying on `api.iconify.design` being up, at build
-      time only — not per-request — but still an external dependency worth
-      being deliberate about).
+      icons are consistently missing from the local library across apps.       Either backfill `packages/icon/icons/` with the ones actually in use, or       confirm the live-API fallback is an acceptable production dependency       (a Cloudflare Worker relying on `api.iconify.design` being up, at build       time only — not per-request — but still an external dependency worth       being deliberate about).

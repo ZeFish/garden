@@ -23,10 +23,7 @@ Converts DOCX, PDF, HTML, and RTF files into clean Markdown — ready for `@stnd
 
 ## ELI5
 
-Someone drops a Word doc, a PDF, or a random HTML export into your app — this
-turns it into plain Markdown so `@stnd/press` can typeset it properly. The
-heavy converters (mammoth for Word, pdfjs-dist for PDF) only load when that
-specific format is actually used.
+Someone drops a Word doc, a PDF, or a random HTML export into your app — this turns it into plain Markdown so `@stnd/press` can typeset it properly. The heavy converters (mammoth for Word, pdfjs-dist for PDF) only load when that specific format is actually used.
 
 **Use it:**
 

@@ -21,13 +21,9 @@ Development tools and inspectors for the Standard Ecosystem.
 
 ## ELI5
 
-Press Cmd+S (or Ctrl+S) on any Standard site in dev mode and a panel slides
-open showing every CSS token in play — colors, spacing, type scale — editable
-live. It’s how you tune a theme by feel instead of guessing values and
-rebuilding.
+Press Cmd+S (or Ctrl+S) on any Standard site in dev mode and a panel slides open showing every CSS token in play — colors, spacing, type scale — editable live. It’s how you tune a theme by feel instead of guessing values and rebuilding.
 
-**It’s already on** — `@stnd/lab` is a Gold Standard module, so any
-`@stnd/core` app gets it automatically in dev mode. Nothing to install.
+**It’s already on** — `@stnd/lab` is a Gold Standard module, so any `@stnd/core` app gets it automatically in dev mode. Nothing to install.
 
 ## Overview
 

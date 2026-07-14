@@ -12,9 +12,7 @@ visibility: private
 
 # Skills
 
-This folder is the **single source of truth** for repo skills. A *“skill”* is a
-`SKILL.md` (what it does + when to use it) plus optional `scripts/`. Claude
-auto-discovers them; other agents are pointed here from their own config files.
+This folder is the **single source of truth** for repo skills. A *“skill”* is a `SKILL.md` (what it does + when to use it) plus optional `scripts/`. Claude auto-discovers them; other agents are pointed here from their own config files.
 
 ## What’s here
 
@@ -45,9 +43,7 @@ Markdown instructions for the agent. Reference scripts by relative path. Keep th
 body short and link out to scripts/extra files for detail (progressive disclosure).
 ```
 
-Rules of thumb: the folder name should equal `name`; the `description` is the
-trigger (load it with keywords); `scripts/` are plain executables (node/bash/python)
-the agent runs via the shell.
+Rules of thumb: the folder name should equal `name`; the `description` is the trigger (load it with keywords); `scripts/` are plain executables (node/bash/python) the agent runs via the shell.
 
 ## Skill quality standard (v1)
 
@@ -86,8 +82,7 @@ Every skill should include, in this order:
 
 ## Where each agent looks (the inconvenient truth)
 
-There is **no universal folder every AI scans.** Each reads its own location, and
-the `SKILL.md` format is Anthropic-specific:
+There is **no universal folder every AI scans.** Each reads its own location, and the `SKILL.md` format is Anthropic-specific:
 
 | Agent | Discovers skills / instructions from |
 |---|---|
@@ -97,8 +92,7 @@ the `SKILL.md` format is Anthropic-specific:
 | **GitHub Copilot** | `.github/copilot-instructions.md`. |
 | **Codex / Jules / most others** | `AGENTS.md`. |
 
-For every non-Anthropic agent a *“skill”* degrades to **“a script + a note in that
-agent’s instruction file telling it the script exists and when to run it.”**
+For every non-Anthropic agent a *“skill”* degrades to **“a script + a note in that agent’s instruction file telling it the script exists and when to run it.”**
 
 ## How this repo makes them portable
 
@@ -106,13 +100,9 @@ agent’s instruction file telling it the script exists and when to run it.”**
 2. **Claude:** `.claude/skills/<name>` is a symlink → `../../skills/<name>`, so Claude
    auto-discovers them with zero duplication.
 3. **Every other agent:** `AGENTS.md` — this repo’s declared *single source of truth*
-   that Codex / Cursor / Gemini / Copilot are all told to read — has a **`## Skills`**
-   section listing each skill, its trigger, and the exact run command. So any agent can
-   execute the script even without native skill support.
+   that Codex / Cursor / Gemini / Copilot are all told to read — has a **`## Skills`**    section listing each skill, its trigger, and the exact run command. So any agent can    execute the script even without native skill support.
 
-To onboard another agent, point its native config at this folder (one line in
-`GEMINI.md` / `.cursor/rules/skills.mdc` / `.github/copilot-instructions.md`: *“skills
-live in `skills/` — run their scripts when the trigger matches”*).
+To onboard another agent, point its native config at this folder (one line in `GEMINI.md` / `.cursor/rules/skills.mdc` / `.github/copilot-instructions.md`: *“skills live in `skills/` — run their scripts when the trigger matches”*).
 
 ## Add a new skill
 

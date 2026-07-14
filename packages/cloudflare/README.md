@@ -21,14 +21,12 @@ Edge-first deployment utilities and integrations for Cloudflare.
 
 ## ELI5
 
-Two unrelated jobs live here because they’re both “Cloudflare-specific plumbing
-no app should have to rewrite”:
+Two unrelated jobs live here because they’re both “Cloudflare-specific plumbing no app should have to rewrite”:
 
 1. **Image helpers** — build a resized/optimized image URL without hand-rolling
    Cloudflare’s URL query params.
 2. **`ssrDepsPlugin`** — a dev-only fix so `astro dev` doesn’t randomly 504 on
-   Cloudflare’s local runtime (Workers dev server gets confused if it discovers
-   dependencies one at a time; this pre-declares them all up front).
+   Cloudflare’s local runtime (Workers dev server gets confused if it discovers    dependencies one at a time; this pre-declares them all up front).
 
 **Install:** already included when you use `@stnd/core`.
 
@@ -39,8 +37,7 @@ import { buildCloudflareImageUrl } from "@stnd/cloudflare";
 const url = buildCloudflareImageUrl("/my-image.jpg", { width: 800 });
 ```
 
-**Use it (the dev-server fix, in `astro.config.mjs`):** see the `ssrDepsPlugin`
-section below — you only need this if `astro dev` is misbehaving on Cloudflare.
+**Use it (the dev-server fix, in `astro.config.mjs`):** see the `ssrDepsPlugin` section below — you only need this if `astro dev` is misbehaving on Cloudflare.
 
 ## Overview
 
@@ -86,16 +83,11 @@ const optimizedUrl = buildCloudflareImageUrl("/my-image.jpg", { width: 800 });
 const srcset = generateImageSrcset("/my-image.jpg", { widths: [400, 800, 1200] });
 ```
 
-Also exported: `shouldUseCloudflareImage`, `generateBlurPlaceholder`, and the
-`CloudflareImage` / `CloudflarePicture` / `ResponsiveImage` component helpers.
+Also exported: `shouldUseCloudflareImage`, `generateBlurPlaceholder`, and the `CloudflareImage` / `CloudflarePicture` / `ResponsiveImage` component helpers.
 
 ## SSR dependency pre-bundling (`ssrDepsPlugin`)
 
-Dev-only Vite plugin that pre-declares SSR dependencies for the Cloudflare
-Workers module runner, preventing the first-request re-optimization crashes
-(504 / *“file does not exist”*). It owns the **framework** deps every
-Standard-on-Cloudflare app needs; the app passes its **own** deps in — keeping
-app-specific knowledge in the app (no assumption bleed).
+Dev-only Vite plugin that pre-declares SSR dependencies for the Cloudflare Workers module runner, preventing the first-request re-optimization crashes (504 / *“file does not exist”*). It owns the **framework** deps every Standard-on-Cloudflare app needs; the app passes its **own** deps in — keeping app-specific knowledge in the app (no assumption bleed).
 
 ```javascript
 // astro.config.mjs
@@ -115,9 +107,7 @@ export default defineConfig({
 
 ## Status
 
-Formerly flagged for possible removal — **kept**: it now owns image optimization
-*and* `ssrDepsPlugin`, which are real, used jobs. The image/functions/comments
-config surface is still worth an audit for what’s actually wired.
+Formerly flagged for possible removal — **kept**: it now owns image optimization *and* `ssrDepsPlugin`, which are real, used jobs. The image/functions/comments config surface is still worth an audit for what’s actually wired.
 
 ## Notes / Observations
 

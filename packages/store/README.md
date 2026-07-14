@@ -23,11 +23,7 @@ Any module can **provide** a value (a Svelte store, a function, a primitive). An
 
 ## ELI5
 
-Two modules that don’t know about each other both need *“the current user”* or
-*“the dialog controller”* — instead of threading props through everything,
-whoever sets it up once calls `provide("user", userStore)`, and anyone else
-calls `inject("user")` to get it back. Like a tiny, page-scoped global
-registry, without the coupling of a real global.
+Two modules that don’t know about each other both need *“the current user”* or *“the dialog controller”* — instead of threading props through everything, whoever sets it up once calls `provide("user", userStore)`, and anyone else calls `inject("user")` to get it back. Like a tiny, page-scoped global registry, without the coupling of a real global.
 
 **Use it:**
 

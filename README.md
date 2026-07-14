@@ -207,10 +207,7 @@ group by path
 - [ ] **Plus tard :** séparer les projets du monorepo → *freezer* le framework + le
   distribuer sur **npm** (on a *« stnd »*).
 - [ ] **Normalisation (ex-backlog STANDARD.md) :** kebab-case partout dans Manual/Guide ·
-  unifier le nommage des dossiers `apps/` (points vs tirets) · normaliser `maturity`
-  (seed → sprout → tree, éliminer les anciennes valeurs) · fusionner la définition des
-  tokens (`@stnd/styles` SCSS vs `theme-tokens.js` → une source) · valider que Reveal
-  consomme les tokens `@stnd/styles`/`@stnd/themes`.
+  unifier le nommage des dossiers `apps/` (points vs tirets) · normaliser `maturity`   (seed → sprout → tree, éliminer les anciennes valeurs) · fusionner la définition des   tokens (`@stnd/styles` SCSS vs `theme-tokens.js` → une source) · valider que Reveal   consomme les tokens `@stnd/styles`/`@stnd/themes`.
 
 ### Open questions
 

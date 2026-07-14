@@ -83,8 +83,7 @@ const today = formatDate(new Date(), "dot"); // "24.03.14" (YY.MM.DD)
 ## Notes / Observations
 
 - The `"dot"` format is `YY.MM.DD` (two-digit year) — a prior version of this
-  doc claimed `"2024.03.14"` (four-digit year), which doesn’t match
-  `formatDate`‘s actual implementation in `utils.js`.
+  doc claimed `"2024.03.14"` (four-digit year), which doesn’t match   `formatDate`‘s actual implementation in `utils.js`.
 
 ## Todo
 

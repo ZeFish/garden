@@ -1,7 +1,6 @@
 # API Endpoints Directory
 
-This directory contains **only** Astro API endpoints that require special response types.
-All other functionality has been migrated to Astro Actions.
+This directory contains **only** Astro API endpoints that require special response types. All other functionality has been migrated to Astro Actions.
 
 ## Current Endpoints (2 files)
 

@@ -40,9 +40,7 @@ A comprehensive settings management interface.
 
 ## Usage
 
-There’s no package to import from yet (see ELI5 above). If you want to use
-one of these views today, copy the file or import it by relative path from
-wherever you’re using it — there’s no stable public entry point.
+There’s no package to import from yet (see ELI5 above). If you want to use one of these views today, copy the file or import it by relative path from wherever you’re using it — there’s no stable public entry point.
 
 ## Integration
 These views are optimized for use within the **Standard Launcher** system, but can also be used as standalone components in any Svelte 5 application.
@@ -50,20 +48,11 @@ These views are optimized for use within the **Standard Launcher** system, but c
 ## Notes / Observations
 
 - `@stnd/launcher/launcher.ts` used to import both files via
-  `./views/NavigatorView.svelte` — a relative path that doesn’t exist inside
-  `packages/launcher/` (the files live here, in `packages/views/`, a sibling
-  package). Confirmed dead: neither imported binding was referenced anywhere
-  else in that file, so the bundler silently tree-shook the broken import
-  away instead of failing the build. Removed those two dead import lines
-  from `launcher.ts` while doing this README pass.
+  `./views/NavigatorView.svelte` — a relative path that doesn’t exist inside   `packages/launcher/` (the files live here, in `packages/views/`, a sibling   package). Confirmed dead: neither imported binding was referenced anywhere   else in that file, so the bundler silently tree-shook the broken import   away instead of failing the build. Removed those two dead import lines   from `launcher.ts` while doing this README pass.
 
 ## Todo
 
-Part of the [Road to Public Release](../README.md#-road-to-public-release)
-(Phase 1). Rolls up into [the project board](../../README.md#the-project-board).
+Part of the [Road to Public Release](../README.md#-road-to-public-release) (Phase 1). Rolls up into [the project board](../../README.md#the-project-board).
 
 - [ ] **Decide: package or fold?** `@stnd/views` has no `package.json`, so it is
-      not importable as `@stnd/views` — it’s consumed by relative path. Either give
-      it a real `package.json` or fold its two Svelte views into `@stnd/launcher`.
-      *Recommendation: fold — two files don’t justify a package, and nothing
-      currently wires them up as live views anyway.*
+      not importable as `@stnd/views` — it’s consumed by relative path. Either give       it a real `package.json` or fold its two Svelte views into `@stnd/launcher`.       *Recommendation: fold — two files don’t justify a package, and nothing       currently wires them up as live views anyway.*

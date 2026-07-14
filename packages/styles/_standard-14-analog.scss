@@ -3,8 +3,13 @@
 #{$stnd-theme-scope} {
   /*
       This data URI is an SVG with a <feTurbulence> filter.
-      baseFrequency='0.6' controls the "roughness" (higher = finer grain).
-      opacity='0.05' makes it subtle.
+      baseFrequency controls the "roughness" (higher = finer grain) —
+      5 for --effect-noise (fine), 0.4 for --effect-grain (coarse).
+      AUDIT FLAG (2026-07-14): this comment previously said "baseFrequency=
+      '0.6'" and "opacity='0.05'" — neither matches either data URI below
+      (noise=5, grain=0.4; both rects have opacity=1, the CSS-level
+      --effect-opacity token below is what's actually 0.05/0.15). Corrected
+      to describe the real values.
    */
   --effect-noise: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='5' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0.33 0.33 0.33 0 0 0.33 0.33 0.33 0 0 0.33 0.33 0.33 0 0 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='1'/%3E%3C/svg%3E");
   --effect-grain: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.4' numOctaves='1' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0.33 0.33 0.33 0 0 0.33 0.33 0.33 0 0 0.33 0.33 0.33 0 0 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='1'/%3E%3C/svg%3E");
@@ -31,6 +36,11 @@ html::after,
   content: "";
   position: fixed;
   inset: 0;
+  /* Hardcoded rather than a --z-* token — coincidentally identical to
+     --z-image-zoom (also 9999, in _standard-01-token.scss), so this grain
+     overlay and the image-zoom overlay compete for the same stacking
+     layer. Harmless today since this is pointer-events:none, but worth
+     using --z-image-zoom directly if a real token is ever wanted here. */
   z-index: 9999; /* Top layer */
   background-image: var(--effect-grain);
   opacity: var(--effect-opacity);

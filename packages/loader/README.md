@@ -21,10 +21,7 @@ Content ingestion loaders for the Standard Ecosystem, built as custom Astro Cont
 
 ## ELI5
 
-This is how an Astro site’s content collections point at something that
-isn’t a local `src/content/` folder — an Obsidian vault (with wikilinks and
-frontmatter) or a Notion database. Define the collection once with the right
-loader, then use `getCollection()` like any normal Astro content collection.
+This is how an Astro site’s content collections point at something that isn’t a local `src/content/` folder — an Obsidian vault (with wikilinks and frontmatter) or a Notion database. Define the collection once with the right loader, then use `getCollection()` like any normal Astro content collection.
 
 **Use it (vault):**
 

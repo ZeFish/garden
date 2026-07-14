@@ -21,11 +21,7 @@ Generative identity-aware art components for the Standard Ecosystem.
 
 ## ELI5
 
-Same username in, same visual every time — a string like `"alice"` is hashed
-into a number, and that number seeds a deterministic PRNG (`lib/seed.js`) that
-every component in this package reads from. No two usernames look alike, but
-one username never changes look across sessions, devices, or components — an
-avatar and a button using the same seed feel like the same person’s stuff.
+Same username in, same visual every time — a string like `"alice"` is hashed into a number, and that number seeds a deterministic PRNG (`lib/seed.js`) that every component in this package reads from. No two usernames look alike, but one username never changes look across sessions, devices, or components — an avatar and a button using the same seed feel like the same person’s stuff.
 
 **Use it:**
 
@@ -77,8 +73,4 @@ avatar and a button using the same seed feel like the same person’s stuff.
 ## Todo
 
 - [ ] **This is the generative-art atelier** — the place to actually spend time
-      exploring (new variants beyond blobs/waves/geo/field, richer seed
-      strategies, maybe pulling in the palette work from tonight’s
-      `utopie.studio` session). The avatar use case works but hasn’t had much
-      love yet — worth treating as a real creative project, not just a UI
-      utility.
+      exploring (new variants beyond blobs/waves/geo/field, richer seed       strategies, maybe pulling in the palette work from tonight’s       `utopie.studio` session). The avatar use case works but hasn’t had much       love yet — worth treating as a real creative project, not just a UI       utility.

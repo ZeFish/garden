@@ -143,6 +143,4 @@ if (isConfirmed) {
 ## Todo
 
 - [ ] **README is thin relative to the component count** — `Combobox`,
-      `Panel`, `Pagination`, `Scroller`, `TableOfContents`, `Toast`, `CfImage`,
-      `LauncherHint` exist on disk but aren’t documented above. Worth a pass
-      once this package settles.
+      `Panel`, `Pagination`, `Scroller`, `TableOfContents`, `Toast`, `CfImage`,       `LauncherHint` exist on disk but aren’t documented above. Worth a pass       once this package settles.

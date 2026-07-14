@@ -21,11 +21,7 @@ Lightweight DOM manipulation and extraction utilities.
 
 ## ELI5
 
-Once content is rendered to an HTML string (by `@stnd/press`, usually), these
-are the scissors: pull out all the images to lazy-load them, grab the headings
-to build a table of contents, split the content in two at the first
-occurrence of a given tag (`partition`). It works the same whether that HTML
-lives in a Cloudflare Worker or a browser tab — no Node-only APIs.
+Once content is rendered to an HTML string (by `@stnd/press`, usually), these are the scissors: pull out all the images to lazy-load them, grab the headings to build a table of contents, split the content in two at the first occurrence of a given tag (`partition`). It works the same whether that HTML lives in a Cloudflare Worker or a browser tab — no Node-only APIs.
 
 **Use it:**
 

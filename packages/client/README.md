@@ -21,11 +21,7 @@ Client-side utilities and enhancements for Standard applications.
 
 ## ELI5
 
-The stuff that only makes sense once you’re in a browser: keyboard shortcuts
-(Cmd+K), swipe gestures, *“copy to clipboard”*, detecting a Kindle/e-ink screen.
-Each piece is its own file you import directly by path — there’s no single
-`@stnd/client` bundle to pull in, just `@stnd/client/keyboard`,
-`@stnd/client/gestures`, etc.
+The stuff that only makes sense once you’re in a browser: keyboard shortcuts (Cmd+K), swipe gestures, *“copy to clipboard”*, detecting a Kindle/e-ink screen. Each piece is its own file you import directly by path — there’s no single `@stnd/client` bundle to pull in, just `@stnd/client/keyboard`, `@stnd/client/gestures`, etc.
 
 **Use it:**
 
@@ -121,8 +117,7 @@ initEInk();
 
 ### State — moved out of this package
 
-State management no longer lives in `@stnd/client`. Toasts are a Gold Standard
-module, and shared reactive state goes through the runtime store:
+State management no longer lives in `@stnd/client`. Toasts are a Gold Standard module, and shared reactive state goes through the runtime store:
 
 ```javascript
 // Toast notifications (Gold Standard module, loaded automatically)
@@ -139,8 +134,7 @@ import { provide, inject } from "@stnd/store";
 
 ## Todo
 
-Part of the [Road to Public Release](../README.md#-road-to-public-release)
-(Phase 1). Rolls up into [the project board](../../README.md#the-project-board).
+Part of the [Road to Public Release](../README.md#-road-to-public-release) (Phase 1). Rolls up into [the project board](../../README.md#the-project-board).
 
 - [ ] **Clean the export map** — `package.json` declares subpaths like
       `./modules/*/client` that don’t exist on disk. Prune the map to what ships.

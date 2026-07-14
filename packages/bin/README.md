@@ -17,8 +17,7 @@ visibility: private
 
 # @[stnd](../README)/cli
 
-The `stnd` scaffolding CLI — bootstrap a new Standard garden, or scaffold a
-vertical slice inside an existing one.
+The `stnd` scaffolding CLI — bootstrap a new Standard garden, or scaffold a vertical slice inside an existing one.
 
 ## Commands
 
@@ -29,14 +28,11 @@ stnd help             # Show usage
 # aliases: create → new,  slice → module
 ```
 
-Names are normalized to a safe kebab-case directory/id (`"My Garden"` →
-`my-garden`), while the raw name is kept for the project title.
+Names are normalized to a safe kebab-case directory/id (`"My Garden"` → `my-garden`), while the raw name is kept for the project title.
 
 ## What it produces
 
-`stnd new` copies `templates/garden/` (skipping `node_modules`, `.astro`,
-`.turbo`, `dist`, `.git`), hydrates `{{PROJECT_NAME}}`, and writes a
-`.gitignore`. The result is a working garden:
+`stnd new` copies `templates/garden/` (skipping `node_modules`, `.astro`, `.turbo`, `dist`, `.git`), hydrates `{{PROJECT_NAME}}`, and writes a `.gitignore`. The result is a working garden:
 
 ```yml
 my-garden/
@@ -50,10 +46,7 @@ my-garden/
     content/about.md      #   → /about (slug from path)
 ```
 
-`stnd module` reads `moduleFolder` from the garden’s Astro config (default
-`modules`) and scaffolds `templates/plugin/` as `modules/<name>/`, hydrating
-`{{id}}` / `{{name}}`. The manifest ships with every hook and route commented
-out, so a fresh module loads cleanly with zero extra files.
+`stnd module` reads `moduleFolder` from the garden’s Astro config (default `modules`) and scaffolds `templates/plugin/` as `modules/<name>/`, hydrating `{{id}}` / `{{name}}`. The manifest ships with every hook and route commented out, so a fresh module loads cleanly with zero extra files.
 
 > **Why `output: "server"` + Cloudflare?** The framework’s Astro 7 workarounds
 > (in `@stnd/core`) target the server/prerender/client build paths that the
@@ -63,25 +56,16 @@ out, so a fresh module loads cleanly with zero extra files.
 
 ## Verified
 
-`stnd new` → `stnd module` → `astro build` produces a garden that prerenders
-its Markdown pages (`/`, `/about`) with Standard typography, a sitemap, and
-Cloudflare headers. Verified by linking a built app’s `node_modules` (the
-`@stnd/*` packages are not published to npm yet).
+`stnd new` → `stnd module` → `astro build` produces a garden that prerenders its Markdown pages (`/`, `/about`) with Standard typography, a sitemap, and Cloudflare headers. Verified by linking a built app’s `node_modules` (the `@stnd/*` packages are not published to npm yet).
 
 ## What’s next — open
 
-Part of the [Road to Public Release](../README.md#-road-to-public-release).
-Rolls up into [the project board](../../README.md#the-project-board).
+Part of the [Road to Public Release](../README.md#-road-to-public-release). Rolls up into [the project board](../../README.md#the-project-board).
 
 - [ ] **Desert test in CI** (Phase 3/4) — once the `@stnd/*` packages are
-      published, `npx @stnd/cli new my-garden && pnpm install && pnpm build`
-      must pass on a machine outside this monorepo. Freeze it as
-      `test/desert.test.js`. Until publish, the version ranges in
-      `templates/garden/package.json` can’t resolve from npm.
+      published, `npx @stnd/cli new my-garden && pnpm install && pnpm build`       must pass on a machine outside this monorepo. Freeze it as       `test/desert.test.js`. Until publish, the version ranges in       `templates/garden/package.json` can’t resolve from npm.
 - [ ] **Keep template versions in sync** — `templates/garden/package.json` pins
-      `@stnd/core ^0.22.1`, `astro 7.0.3`, `@astrojs/cloudflare 14.0.1`,
-      `svelte 5.56.4`, `wrangler ^4.105.0`. The release pipeline (Phase 4) should
-      bump these automatically so the CLI never scaffolds stale versions.
+      `@stnd/core ^0.22.1`, `astro 7.0.3`, `@astrojs/cloudflare 14.0.1`,       `svelte 5.56.4`, `wrangler ^4.105.0`. The release pipeline (Phase 4) should       bump these automatically so the CLI never scaffolds stale versions.
 - [ ] **`prepublishOnly` runs a real scaffold test**, not just `stnd help`.
 
 ## Layout

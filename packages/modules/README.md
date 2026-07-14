@@ -25,13 +25,7 @@ The name reflects the modular, self-contained units of the application. Remove o
 
 ## ELI5
 
-A *“module”* is one feature, in one folder: its routes, its styles, its
-components, all together. Want to add an RSS feed? `moduleLoad: ["@stnd/modules/rss"]`
-and it’s there — routes and all. Want to remove a feature entirely? Delete its
-folder. Nothing else in the app needs to know or change. This is the pattern
-behind everything: Standard itself ships as a pile of small modules
-(`@stnd/modules/robots`, `/sitemap`, `/rss`, `/toast`…) rather than one big
-framework blob.
+A *“module”* is one feature, in one folder: its routes, its styles, its components, all together. Want to add an RSS feed? `moduleLoad: ["@stnd/modules/rss"]` and it’s there — routes and all. Want to remove a feature entirely? Delete its folder. Nothing else in the app needs to know or change. This is the pattern behind everything: Standard itself ships as a pile of small modules (`@stnd/modules/robots`, `/sitemap`, `/rss`, `/toast`…) rather than one big framework blob.
 
 **Use a built-in module (in `astro.config.mjs`):**
 
@@ -39,8 +33,7 @@ framework blob.
 standard({ moduleLoad: ["@stnd/modules/rss", "@stnd/modules/humans"] });
 ```
 
-**Make your own:** `stnd module <name>` (see `packages/bin`) scaffolds
-`modules/<name>/index.module.js` for you.
+**Make your own:** `stnd module <name>` (see `packages/bin`) scaffolds `modules/<name>/index.module.js` for you.
 
 ## Manifest Schema
 

@@ -21,12 +21,7 @@ Standard server-side infrastructure, data orchestrations, and edge utilities.
 
 ## ELI5
 
-Every website needs to answer questions like *“is this user logged in?”*, “is
-this request allowed to come from that other website?”, and “what error message
-do I show when something breaks?”. This package is the small set of answers
-Standard gives to those questions, so every app doesn’t reinvent auth/CORS/error
-handling from scratch. (This was Francis’s very first module — the CORS piece,
-because *“I understand nothing about this and wanted it handled fast.”*)
+Every website needs to answer questions like *“is this user logged in?”*, “is this request allowed to come from that other website?”, and “what error message do I show when something breaks?”. This package is the small set of answers Standard gives to those questions, so every app doesn’t reinvent auth/CORS/error handling from scratch. (This was Francis’s very first module — the CORS piece, because *“I understand nothing about this and wanted it handled fast.”*)
 
 **Install:** already included when you use `@stnd/core` — nothing extra to add.
 

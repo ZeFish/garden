@@ -21,11 +21,7 @@ Temperaments and design variations for the Standard Ecosystem.
 
 ## ELI5
 
-A theme is a personality you can put on a site: colors, fonts, mood. Each one
-lives in its own folder with one file that holds all its actual values
-(`tokens.yaml`) — edit that file, run one command, and every format that theme
-ships in (web CSS, the Obsidian vault note, Zed/VS Code editor themes, even
-Reveal’s Swift code) regenerates from it. You never hand-edit a generated file.
+A theme is a personality you can put on a site: colors, fonts, mood. Each one lives in its own folder with one file that holds all its actual values (`tokens.yaml`) — edit that file, run one command, and every format that theme ships in (web CSS, the Obsidian vault note, Zed/VS Code editor themes, even Reveal’s Swift code) regenerates from it. You never hand-edit a generated file.
 
 **Use an existing theme on your site:**
 
@@ -34,9 +30,7 @@ Reveal’s Swift code) regenerates from it. You never hand-edit a generated file
 standard({ moduleLoad: ["@stnd/themes/editorial"] });
 ```
 
-**Make a new theme:** copy an existing theme folder, edit `tokens.yaml`, run
-`node packages/themes/tools/build-tokens.mjs <theme-name>`. See “Creating a
-Theme” below for the full 5-file recipe.
+**Make a new theme:** copy an existing theme folder, edit `tokens.yaml`, run `node packages/themes/tools/build-tokens.mjs <theme-name>`. See “Creating a Theme” below for the full 5-file recipe.
 
 ## Overview
 
@@ -93,10 +87,7 @@ To add a new theme to the Standard Ecosystem, create a new directory under `pack
 
 ### 1. Structure of a Theme Folder
 
-Every real, working theme has these **3 files** (verified against every shipped
-theme — none currently ship `register.js`/`actions.js` despite older drafts of
-this doc implying they're required; treat those two as an unbuilt extension
-point, not a checklist item):
+Every real, working theme has these **3 files** (verified against every shipped theme — none currently ship `register.js`/`actions.js` despite older drafts of this doc implying they're required; treat those two as an unbuilt extension point, not a checklist item):
 
 ```text
 packages/themes/<theme-name>/
@@ -130,23 +121,16 @@ tokens:
   line-height: "1.2"
 ```
 
-After creating/updating this file, run the real build script (from
-`packages/themes/`, not `tools/build-tokens.mjs` — that path doesn't exist):
+After creating/updating this file, run the real build script (from `packages/themes/`, not `tools/build-tokens.mjs` — that path doesn't exist):
 
 ```bash
 node _scripts/build.js <theme-name>
 ```
 
-This does two things: it splices a generated `--token: value;` block straight
-into `<theme-name>.scss` (between `/* TOKENS.YAML ADAPTER BEGIN/END */`
-markers — there is no separate `_tokens.generated.scss` file, no `@use`
-needed), and it writes cross-tool exports to `<theme-name>/generated/`
-(Obsidian note, VS Code theme, Zed theme, Reveal Swift, Home Assistant YAML).
+This does two things: it splices a generated `--token: value;` block straight into `<theme-name>.scss` (between `/* TOKENS.YAML ADAPTER BEGIN/END */` markers — there is no separate `_tokens.generated.scss` file, no `@use` needed), and it writes cross-tool exports to `<theme-name>/generated/` (Obsidian note, VS Code theme, Zed theme, Reveal Swift, Home Assistant YAML).
 
 #### `<theme-name>.scss`
-Start the file with just the empty marker pair — the build script fills it in.
-Everything *after* the `END` marker is yours: layout overrides, theme-specific
-aesthetics, component-level rules scoped to the theme's own selector.
+Start the file with just the empty marker pair — the build script fills it in. Everything *after* the `END` marker is yours: layout overrides, theme-specific aesthetics, component-level rules scoped to the theme's own selector.
 
 ```scss
 /* TOKENS.YAML ADAPTER BEGIN */
@@ -227,11 +211,7 @@ To make the theme available in the loader and workspace, you **must** add it to 
 
 ## Source of truth & the sync tools (Resolved)
 
-**`<theme>/tokens.yaml` is the ONE source of token values.** `tools/build-tokens.mjs`
-regenerates each `_tokens.generated.scss` from it. Both consumers are downstream:
-the **web** uses `@stnd/themes` directly, and the **Obsidian plugin** bundles
-`themes.generated.js` (built from these same `_tokens.generated.scss` by
-`apps/stnd-obsidian/build.js`). Edit `tokens.yaml`, never a `.generated.scss`.
+**`<theme>/tokens.yaml` is the ONE source of token values.** `tools/build-tokens.mjs` regenerates each `_tokens.generated.scss` from it. Both consumers are downstream: the **web** uses `@stnd/themes` directly, and the **Obsidian plugin** bundles `themes.generated.js` (built from these same `_tokens.generated.scss` by `apps/stnd-obsidian/build.js`). Edit `tokens.yaml`, never a `.generated.scss`.
 
 ### 🔄 Bidirectional Synchronization Tools
 
@@ -261,11 +241,7 @@ This tool:
 
 ### The `scripts/` pipeline — multi-target theme codegen
 
-Separate from `tools/build-tokens.mjs` above (web/SCSS/Obsidian only): `scripts/build.js`
-turns every theme’s `tokens.yaml` into **non-web** target formats too, via a small
-adapter-per-target system. Same rule as everywhere else in this package —
-**`tokens.yaml` is the one source of truth; every file under a theme’s `generated/`
-folder is overwritten on the next run, never hand-edited.**
+Separate from `tools/build-tokens.mjs` above (web/SCSS/Obsidian only): `scripts/build.js` turns every theme’s `tokens.yaml` into **non-web** target formats too, via a small adapter-per-target system. Same rule as everywhere else in this package — **`tokens.yaml` is the one source of truth; every file under a theme’s `generated/` folder is overwritten on the next run, never hand-edited.**
 
 ```bash
 node packages/themes/_scripts/build.js            # every theme, every adapter
@@ -282,24 +258,9 @@ For each theme, this writes into `<theme>/generated/<adapter-name>/`:
 | `obsidian` | an Obsidian-flavoured theme note | the vault |
 | `homeassistant` | a Home Assistant theme YAML | Home Assistant |
 
-Adding a target = adding one file to `scripts/adapters/<name>.js` exporting a
-`build(config, options)` function — `build.js` discovers and runs every adapter
-against every theme automatically, no registration step.
+Adding a target = adding one file to `scripts/adapters/<name>.js` exporting a `build(config, options)` function — `build.js` discovers and runs every adapter against every theme automatically, no registration step.
 
-**Reveal actually consumes its generated output** — `apps/reveal/Sources/Reveal/
-Theme.swift` is a **symlink** to `packages/themes/reveal/generated/reveal/Theme.swift`,
-so `swift build` compiles straight through it. Tune Reveal’s palette by editing
-`packages/themes/reveal/tokens.yaml` and re-running the command above; never edit
-the Swift file directly (a hand edit is a symlink target, so it’d edit the
-generated file in place and get overwritten by the next regenerate anyway).
-`color-accent` (and any other colour) can be a single scheme-agnostic value —
-Reveal’s Leica-red accent is deliberately the same in both light and dark — or
-split as `color-light-*`/`color-dark-*`; the build falls back to the unprefixed
-key when the scheme-specific one is missing. Reveal-only tokens
-(`color-{light,dark}-elevated`, `color-{light,dark}-photoFrame` — a photo-culling
-app needs a couple of extras a note theme doesn’t) are read straight from
-`tokens.yaml` when present, and only approximated (lighten/darken off the
-background) for themes that don’t define them.
+**Reveal actually consumes its generated output** — `apps/reveal/Sources/Reveal/ Theme.swift` is a **symlink** to `packages/themes/reveal/generated/reveal/Theme.swift`, so `swift build` compiles straight through it. Tune Reveal’s palette by editing `packages/themes/reveal/tokens.yaml` and re-running the command above; never edit the Swift file directly (a hand edit is a symlink target, so it’d edit the generated file in place and get overwritten by the next regenerate anyway). `color-accent` (and any other colour) can be a single scheme-agnostic value — Reveal’s Leica-red accent is deliberately the same in both light and dark — or split as `color-light-*`/`color-dark-*`; the build falls back to the unprefixed key when the scheme-specific one is missing. Reveal-only tokens (`color-{light,dark}-elevated`, `color-{light,dark}-photoFrame` — a photo-culling app needs a couple of extras a note theme doesn’t) are read straight from `tokens.yaml` when present, and only approximated (lighten/darken off the background) for themes that don’t define them.
 
 After running either tool, simply rebuild the Obsidian plugin to package the latest themes:
 
@@ -311,17 +272,11 @@ pnpm run build
 ## Notes / Observations
 
 - `federal` (stnd.build's own 1970s-standards-manual identity, added
-  2026-07-07) is a clean, current example of the real 3-file pattern above —
-  a good one to copy when starting a new theme. It also proves the base
-  engine's `--color-red/yellow/green` derivation: the theme sets only
-  `foreground`/`background`/`accent`/`border`/`surface`/`subtle`/`muted`, and
-  `@stnd/styles` derives the semantic states from the foreground's hue —
-  no need to hand-write `oklch(from ...)` formulas per theme.
+  2026-07-07) is a clean, current example of the real 3-file pattern above —   a good one to copy when starting a new theme. It also proves the base   engine's `--color-red/yellow/green` derivation: the theme sets only   `foreground`/`background`/`accent`/`border`/`surface`/`subtle`/`muted`, and   `@stnd/styles` derives the semantic states from the foreground's hue —   no need to hand-write `oklch(from ...)` formulas per theme.
 
 ## Todo
 
 - [ ] **Themes product decision (to discuss)** — Francis creates a lot of them (10+), and loves doing so. Do we let users create their own (feature)? Do we ship all themes but only document ~6 of them? How do we manage curation vs. infinity?
 - [ ] **Terminology** — Keep *“theme”* (like the frontmatter `theme:`) rather than *“temperament”*. Align the documentation once confirmed.
 - [ ] **Theme creation/editing UX** (the next fun project) — a visual tool to
-      author/tweak `tokens.yaml` live instead of hand-editing YAML. Ties directly
-      into `@stnd/lab`‘s live token inspector — that’s probably the starting point.
+      author/tweak `tokens.yaml` live instead of hand-editing YAML. Ties directly       into `@stnd/lab`‘s live token inspector — that’s probably the starting point.

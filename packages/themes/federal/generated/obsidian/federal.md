@@ -1,7 +1,7 @@
 ---
 aliases: []
-created: 2026-07-14 15:03
-modified: 2026-07-14 15:03
+created: 2026-07-14 23:20
+modified: 2026-07-14 23:20
 cssclasses: []
 maturity: sprout
 mode: read
@@ -64,6 +64,7 @@ snippet: false
       .bar {
         height: calc(var(--space-d2) * 1.2);
         background: var(--color-accent);
+        display:none;
         margin-block: 0;
       }
 }

@@ -177,8 +177,7 @@ import {
 
 ### Heading Anchors
 
-All headings in rendered HTML automatically receive `id` attributes via `markdown-it-anchor`.
-Fragment links like `#my-heading` work out of the box — no post-processing needed.
+All headings in rendered HTML automatically receive `id` attributes via `markdown-it-anchor`. Fragment links like `#my-heading` work out of the box — no post-processing needed.
 
 ```html
 <!-- Input -->
@@ -276,9 +275,7 @@ Raw file (DOCX, PDF, etc.)
 ## Notes / Observations
 
 - The `::pattern` scanner also fires inside fenced code blocks — building a
-  page that *documents* the syntax (the Standard::Syntax book) logs
-  `⚠ Unprocessed pattern` for the example in its code fence. Harmless, but the
-  scanner should probably skip fenced/inline code.
+  page that *documents* the syntax (the Standard::Syntax book) logs   `⚠ Unprocessed pattern` for the example in its code fence. Harmless, but the   scanner should probably skip fenced/inline code.
 
 ## Todo
 

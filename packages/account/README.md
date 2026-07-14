@@ -21,14 +21,9 @@ A comprehensive, self-contained authentication module for the Standard Garden fr
 
 ## ELI5
 
-Login, sessions, *“sign in with Google”*, passkeys (Face ID/Touch ID) — all of
-it, already wired together, so an app doesn’t reinvent auth from scratch. It’s
-a Standard module: add it to `moduleLoad`, point it at a D1 database, and the
-`/api/auth/*` routes + the sign-in UI just exist.
+Login, sessions, *“sign in with Google”*, passkeys (Face ID/Touch ID) — all of it, already wired together, so an app doesn’t reinvent auth from scratch. It’s a Standard module: add it to `moduleLoad`, point it at a D1 database, and the `/api/auth/*` routes + the sign-in UI just exist.
 
-**Install:** `moduleLoad: ["@stnd/account"]` in `astro.config.mjs`, then follow
-*“Getting Started”* below (D1 schema + env vars — there’s real setup, this isn’t
-zero-config).
+**Install:** `moduleLoad: ["@stnd/account"]` in `astro.config.mjs`, then follow *“Getting Started”* below (D1 schema + env vars — there’s real setup, this isn’t zero-config).
 
 **Use it (client-side sign-in):**
 
