@@ -76,6 +76,7 @@
   .bar {
     height: calc(var(--space-d2) * 1.2);
     background: var(--color-accent);
+    display:none;
     margin-block: 0;
   }
 }
