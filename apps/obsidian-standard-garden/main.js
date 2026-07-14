@@ -107,7 +107,7 @@ class StandardPlugin extends obsidian_1.Plugin {
     this.garden = new GardenFeature(this.app, this);
     this.features.push(this.garden);
 
-    // Account linking: the /connect-obsidian web page hands the API key back via
+    // Account linking: the /connect/obsidian web page hands the API key back via
     // obsidian://standard-connect?key=…&username=…&state=… (see Garden.startConnect).
     this.registerObsidianProtocolHandler("standard-connect", (params) => {
       this.garden.handleConnectCallback(params);

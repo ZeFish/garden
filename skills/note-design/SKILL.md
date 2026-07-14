@@ -103,7 +103,6 @@ N'importe quelle clé du tableau ci-dessous. **Les tokens du frontmatter gagnent
 **Lecture / longform**
 - `book` — Fern, papier chaud crème, accent rouge. *Essais, lecture longue.*
 - `editorial` — Literata + Tiempos Headline. *Magazine, longform soigné.*
-- `reflexion` — Source Serif 4, brun calme et muet. *Journal, introspection.*
 - `manifeste` — Joly + Tiempos Headline, élégant. *Texte-déclaration.*
 - `humanist` — Instrument Sans + Kalice, accent orange chaud.
 - `mariage` — Kalice + Instrument Sans, ratio large, raffiné.
@@ -155,7 +154,7 @@ font-text: "Lora, serif"
 ## `cssclasses` (modificateurs de mise en page)
 
 Liste dans le frontmatter ; ajoute la classe `cssclass-{name}` sur `<body>`.
-Utilisés dans le vault : `full-width`, `img-max`, `indent`, `max`, `manifeste`, `forest`, `mono`, `standard`, `reflexion`, `gaspesie`.
+Utilisés dans le vault : `full-width`, `img-max`, `indent`, `max`, `manifeste`, `forest`, `mono`, `standard`, `gaspesie`.
 
 Layout riche dans le corps (web) via la syntaxe `::` : `::hero`, `::feature`, `::columns 2`, `::split 8/4`, `::cards`, `::gallery`, `::callout tip … ::end`.
 Détail : guide de customisation.
@@ -189,7 +188,6 @@ Veille à ne pas écraser les éléments existants lors de la fusion.
 ## Recettes rapides
 
 - *« Donne-lui un air de livre »* → `theme: book`
-- *« Plus calme / journal »* → `theme: reflexion`
 - *« Comme un manifeste »* → `theme: manifeste` (+ `cssclasses: manifeste`)
 - *« Technique / doc »* → `theme: technical`
 - *« Juste changer l'accent »* → `accent: "#..."`

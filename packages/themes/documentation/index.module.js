@@ -4,5 +4,9 @@ export default {
   description: "Registers the Documentation theme.",
   meta: { type: "theme", themeId: "documentation", label: "Documentation" },
   styles: ["./documentation.scss"],
-  dependencies: ["@stnd/fonts/berkeley-mono"],
+  dependencies: [
+    "@stnd/fonts/ia-writer",
+    "@stnd/fonts/ibm-plex",
+    "@stnd/fonts/berkeley-mono",
+  ],
 };

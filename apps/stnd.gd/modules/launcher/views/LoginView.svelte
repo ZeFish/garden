@@ -1,7 +1,7 @@
 <script>
   import Icon from "@stnd/icon/Icon.svelte";
   import { userStore, setUser } from "@modules/core/models/User";
-  import { signIn } from "@stnd/account/client";
+  import { signIn, emailOtp } from "@stnd/account/client";
   import { launcherView } from "@stnd/launcher/launcher";
 
   // Props
@@ -52,7 +52,7 @@
     loading = true;
 
     try {
-      const { data, error } = await signIn.emailOtp({
+      const { data, error } = await emailOtp.sendVerificationOtp({
         email,
         type: "sign-in",
       });

@@ -5,7 +5,10 @@
   import { launcherView } from "@stnd/launcher/launcher";
 
   // Props using Svelte 5 runes
-  let { app, callback, appLabel } = $props();
+  // NOTE: prop is named `connectState`, not `state` — a plain `state`
+  // binding shadows the `$state` rune and silently breaks every `$state(...)`
+  // call below (Svelte reparses them as store-subscription syntax instead).
+  let { app, callback, appLabel, connectState = "" } = $props();
 
   let currentUser = $state(userStore.get());
   onMount(() => {
@@ -39,6 +42,9 @@
       url.searchParams.set("key", data.apiKey);
       url.searchParams.set("username", data.username || "");
       if (data.tier) url.searchParams.set("tier", data.tier);
+      // Echo back whatever nonce the app opened us with (Obsidian validates
+      // this on its end); apps that don't send one (Reveal) just get none.
+      if (connectState) url.searchParams.set("state", connectState);
       window.location.href = url.toString();
     } catch (e) {
       console.error(e);
@@ -50,7 +56,7 @@
 
 <div class="connect-app center-content py-3">
   <div class="card border p-1-half rhythm" style="max-width: 420px; margin: 0 auto;">
-    {#if !currentUser}
+    {#if !currentUser?.isAuthenticated}
       <div class="rhythm-compact center">
         <div class="display muted">🔑</div>
         <h2 class="mb-0">Connecter {appLabel}</h2>

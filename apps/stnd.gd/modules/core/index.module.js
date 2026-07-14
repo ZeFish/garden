@@ -41,7 +41,6 @@ export default {
   routes: [
     { path: "/@[username]", entrypoint: "routes/@[username].astro" },
     { path: "/", entrypoint: "routes/index.astro" },
-    { path: "/connect-obsidian", entrypoint: "routes/connect-obsidian.astro" },
     { path: "/connect/[app]", entrypoint: "routes/connect/[app].astro" },
     { path: "/mycelium", entrypoint: "routes/mycelium.astro" },
     { path: "/pricing", entrypoint: "routes/pricing.astro" },

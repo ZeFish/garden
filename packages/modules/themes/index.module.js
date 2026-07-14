@@ -16,10 +16,7 @@ export default {
   // Each theme folio in packages/themes/<name>/ has its own `styles` and `dependencies`
   // (e.g. font folios) and should be loaded via `dependencies` here.
   dependencies: [
-    "@stnd/themes/paper",
-    "@stnd/themes/swiss",
     "@stnd/themes/forest",
-    "@stnd/themes/kernel",
     "@stnd/themes/frank",
     "@stnd/themes/book",
     "@stnd/themes/venetian",
@@ -36,7 +33,6 @@ export default {
     // Experimental variants (now promoted into the main themes folder)
     "@stnd/themes/blueprint",
     "@stnd/themes/claude",
-    "@stnd/themes/newspaper",
     "@stnd/themes/chalky",
     "@stnd/themes/occult",
     "@stnd/themes/calm",
@@ -46,7 +42,6 @@ export default {
     "@stnd/themes/apex",
     "@stnd/themes/avantgarde",
     "@stnd/themes/manifeste",
-    "@stnd/themes/reflexion",
     "@stnd/themes/documentation",
     // stnd.build's own identity — 1970s graphic-standards-manual (NASA/EPA)
     "@stnd/themes/federal",

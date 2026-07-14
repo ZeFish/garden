@@ -7,12 +7,13 @@
   import Icon from "@stnd/icon/Icon.svelte";
   import { actions } from "astro:actions";
   import { launcherView } from "@stnd/launcher/launcher";
+  import { accountClient } from "@stnd/account/client";
 
   // Props
   let { close, back } = $props();
 
   let currentUser = $state(userStore.get());
-  
+
   // Custom Domain States
   let domainData = $state({ domain: null, verified: false, verificationToken: null, verifiedAt: null });
   let domainInput = $state("");
@@ -20,11 +21,17 @@
   let isSavingDomain = $state(false);
   let isVerifyingDomain = $state(false);
   let isRemovingDomain = $state(false);
-  
+
   // Stripe & API States
   let stripeLoading = $state(false);
   let apiCopied = $state(false);
   let apiRotating = $state(false);
+
+  // Passkey States
+  let passkeys = $state([]);
+  let isLoadingPasskeys = $state(false);
+  let isAddingPasskey = $state(false);
+  let deletingPasskeyId = $state(null);
 
   onMount(() => {
     const unsubscribe = userStore.subscribe((value) => {
@@ -33,10 +40,66 @@
 
     if (currentUser && currentUser.isAuthenticated) {
       loadDomain();
+      loadPasskeys();
     }
 
     return unsubscribe;
   });
+
+  async function loadPasskeys() {
+    isLoadingPasskeys = true;
+    try {
+      const { data } = await accountClient.passkey.listPasskeys();
+      passkeys = data || [];
+    } catch (err) {
+      console.error("Failed to load passkeys:", err);
+    } finally {
+      isLoadingPasskeys = false;
+    }
+  }
+
+  async function handleAddPasskey() {
+    isAddingPasskey = true;
+    try {
+      // "platform" pins registration to the device's built-in authenticator
+      // (Touch ID / Face ID / Windows Hello) instead of also offering a
+      // roaming security key or cross-device QR flow.
+      const { error } = await accountClient.passkey.addPasskey({
+        authenticatorAttachment: "platform",
+      });
+      if (error) throw new Error(error.message);
+      localStorage.setItem("stnd:hasPasskey", "1");
+      await loadPasskeys();
+      window.dispatchEvent(new CustomEvent("toast", {
+        detail: { message: "Passkey added successfully.", type: "success" }
+      }));
+    } catch (err) {
+      window.dispatchEvent(new CustomEvent("toast", {
+        detail: { message: err.message || "Failed to add passkey", type: "error" }
+      }));
+    } finally {
+      isAddingPasskey = false;
+    }
+  }
+
+  async function handleDeletePasskey(id) {
+    if (!confirm("Remove this passkey? You won't be able to sign in with it anymore.")) return;
+    deletingPasskeyId = id;
+    try {
+      const { error } = await accountClient.passkey.deletePasskey({ id });
+      if (error) throw new Error(error.message);
+      await loadPasskeys();
+      window.dispatchEvent(new CustomEvent("toast", {
+        detail: { message: "Passkey removed.", type: "success" }
+      }));
+    } catch (err) {
+      window.dispatchEvent(new CustomEvent("toast", {
+        detail: { message: err.message || "Failed to remove passkey", type: "error" }
+      }));
+    } finally {
+      deletingPasskeyId = null;
+    }
+  }
 
   async function loadDomain() {
     isLoadingDomain = true;
@@ -214,6 +277,70 @@
           <h3 class="small bold mb-0">Profile</h3>
           <p class="muted micro mb-0">Connected as <strong>@{currentUser.username}</strong> ({currentUser.email})</p>
         </div>
+      </div>
+    </div>
+
+    <!-- Passkeys Section -->
+    <div class="card">
+      <div class="rhythm-compact">
+        <div class="flex justify-between items-center">
+          <div>
+            <h3 class="small bold mb-0">Passkeys</h3>
+            <p class="muted micro mb-0">
+              Sign in instantly with Touch ID, Face ID, or Windows Hello.
+            </p>
+          </div>
+          <button
+            class="btn ghost small flex items-center gap-half"
+            onclick={handleAddPasskey}
+            disabled={isAddingPasskey}
+          >
+            {#if isAddingPasskey}
+              <Icon icon="ph:spinner" class="spin" />
+            {:else}
+              <Icon icon="ph:fingerprint" />
+            {/if}
+            <span>Add a Passkey</span>
+          </button>
+        </div>
+
+        {#if isLoadingPasskeys}
+          <div class="py-1 text-center">
+            <Icon icon="ph:spinner" class="spin" style="font-size: 1.5rem;" />
+          </div>
+        {:else if passkeys.length > 0}
+          <div class="rhythm-compact mt-half">
+            {#each passkeys as pk (pk.id)}
+              <div class="flex justify-between items-center border radius p-half bg-surface-lowest">
+                <div class="flex items-center gap-half">
+                  <Icon icon="ph:fingerprint" class="accent" />
+                  <div>
+                    <p class="small bold mb-0">{pk.name || "Passkey"}</p>
+                    <p class="muted micro mb-0">
+                      Added {new Date(pk.createdAt).toLocaleDateString()}
+                    </p>
+                  </div>
+                </div>
+                <button
+                  class="key-action-btn icon ghost small warning"
+                  onclick={() => handleDeletePasskey(pk.id)}
+                  disabled={deletingPasskeyId === pk.id}
+                  title="Remove passkey"
+                >
+                  {#if deletingPasskeyId === pk.id}
+                    <Icon icon="ph:spinner" class="spin" />
+                  {:else}
+                    <Icon icon="ph:trash" />
+                  {/if}
+                </button>
+              </div>
+            {/each}
+          </div>
+        {:else}
+          <p class="muted micro mt-half mb-0">
+            No passkeys yet. Add one to skip the email code next time.
+          </p>
+        {/if}
       </div>
     </div>
 

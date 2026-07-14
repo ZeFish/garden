@@ -447,16 +447,23 @@ export default class Author {
   /**
    * Create a new, independently-revocable API key scoped to a connected app
    * (`label`, e.g. "reveal") — unlike `rotateApiKey`, this never touches the
-   * personal key other integrations (the Obsidian plugin) already store, so
-   * connecting a new app can't silently break an existing one. Returns the
-   * plaintext key once; only its hash is persisted (`api_keys.key_hash`,
-   * `0003_api_keys.sql`).
+   * personal key or any other app's key, so connecting a new app can't
+   * silently break an existing integration. Reconnecting the SAME app does
+   * rotate: any prior key(s) under this label are deleted first, so keys
+   * don't pile up unrevoked every time someone re-links the same app.
+   * Returns the plaintext key once; only its hash is persisted
+   * (`api_keys.key_hash`, `0003_api_keys.sql`).
    */
   async createAppKey(label: string): Promise<string> {
     if (!this.root?.db) throw new Error("Database required to create an API key");
 
     const newKey = `sg_${generateShortId(32)}`;
     const keyHash = await Author.hashApiKey(newKey);
+
+    await this.root.db
+      .prepare("DELETE FROM api_keys WHERE user_id = ? AND label = ?")
+      .bind(this.id, label)
+      .run();
 
     await this.root.db
       .prepare(

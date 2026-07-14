@@ -65,42 +65,6 @@
     --color-bold: var(--color-dark-accent);
   }
 
-  /* Minimal heading labels (useful while developing themes) */
-  :is(h1, h2, h3, h4, h5, h6)::before {
-    content: "";
-    opacity: 12%;
-    font-family: var(--font-monospace);
-    font-style: italic;
-    position: absolute;
-    top: 0;
-    left: calc(var(--space) * -1);
-    transform: translateX(-100%);
-  }
-
-  h1::before {
-    content: "h1";
-  }
-
-  h2::before {
-    content: "h2";
-  }
-
-  h3::before {
-    content: "h3";
-  }
-
-  h4::before {
-    content: "h4";
-  }
-
-  h5::before {
-    content: "h5";
-  }
-
-  h6::before {
-    content: "h6";
-  }
-
   /* Pre/code treatment — keep it readable against the parchment */
   :is(pre, code) {
     font-family: var(--font-monospace);

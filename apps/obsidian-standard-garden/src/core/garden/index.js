@@ -280,9 +280,11 @@ class GardenFeature {
   }
 
   // ── Account linking (no copy-paste key) ──────────────────────────────────────
-  // Opens the garden's /connect-obsidian page in the browser with a one-time
-  // `state` nonce. After the user signs in, that page deep-links back via
-  // obsidian://standard-connect (handled in main.js → handleConnectCallback).
+  // Opens the garden's /connect/obsidian page — the same generic connect
+  // pipeline every app (Reveal included) authorizes through — with a
+  // one-time `state` nonce. After the user authorizes, that page deep-links
+  // back via obsidian://standard-connect (handled in main.js →
+  // handleConnectCallback).
   startConnect() {
     const base = (this.plugin.settings.apiUrl || "https://standard.garden/api")
       .replace(/\/api\/?$/, "");
@@ -291,7 +293,7 @@ class GardenFeature {
         ? crypto.randomUUID()
         : String(Math.random()).slice(2);
     this._connectState = state;
-    const url = `${base}/connect-obsidian?state=${encodeURIComponent(state)}`;
+    const url = `${base}/connect/obsidian?state=${encodeURIComponent(state)}`;
     this._openExternal(url);
     new obsidian_1.Notice("Standard : connexion ouverte dans le navigateur…");
   }

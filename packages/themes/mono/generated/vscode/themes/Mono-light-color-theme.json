@@ -2,52 +2,52 @@
   "name": "Mono Light",
   "type": "light",
   "colors": {
-    "foreground": "#100f0f",
-    "input.background": "#ebe8dd",
-    "input.foreground": "#100f0f",
-    "input.placeholderForeground": "#dbd8ce",
-    "inputOption.activeBorder": "#00000080",
-    "badge.foreground": "#fffcf0",
-    "badge.background": "#000000",
-    "progressBar.background": "#000000",
-    "button.background": "#000000",
-    "button.foreground": "#100f0f",
-    "button.hoverBackground": "#00000090",
-    "dropdown.background": "#ebe8dd",
-    "dropdown.foreground": "#100f0f",
-    "dropdown.border": "#f3f0e5",
-    "focusBorder": "#00000080",
-    "selection.background": "#00000040",
-    "editor.background": "#fffcf0",
-    "editor.foreground": "#100f0f",
-    "sideBar.background": "#fffcf0",
-    "sideBar.border": "#f3f0e5",
-    "activityBar.background": "#fffcf0",
-    "activityBar.foreground": "#100f0f",
-    "activityBar.inactiveForeground": "#9f9d96",
-    "statusBar.background": "#fffcf0",
-    "statusBar.foreground": "#100f0f",
-    "titleBar.activeBackground": "#fffcf0",
-    "titleBar.activeForeground": "#100f0f",
-    "editorLineNumber.foreground": "#dbd8ce",
-    "editorLineNumber.activeForeground": "#9f9d96",
-    "editor.lineHighlightBackground": "#f3f0e5",
-    "editorIndentGuide.background": "#f3f0e5",
-    "editorIndentGuide.activeBackground": "#9f9d96",
-    "list.hoverBackground": "#f3f0e5",
-    "list.activeSelectionBackground": "#f3f0e5",
-    "list.activeSelectionForeground": "#100f0f",
-    "tab.activeBackground": "#f3f0e5",
-    "tab.activeForeground": "#100f0f",
-    "tab.inactiveBackground": "#fffcf0",
-    "tab.inactiveForeground": "#9f9d96",
-    "tab.border": "#f3f0e5",
-    "breadcrumb.foreground": "#9f9d96",
-    "breadcrumb.focusForeground": "#100f0f",
+    "foreground": "#0a0a0a",
+    "input.background": "#e3e1dd",
+    "input.foreground": "#0a0a0a",
+    "input.placeholderForeground": "#d3d2ce",
+    "inputOption.activeBorder": "#ff330080",
+    "badge.foreground": "#f7f5f0",
+    "badge.background": "#ff3300",
+    "progressBar.background": "#ff3300",
+    "button.background": "#ff3300",
+    "button.foreground": "#0a0a0a",
+    "button.hoverBackground": "#ff330090",
+    "dropdown.background": "#e3e1dd",
+    "dropdown.foreground": "#0a0a0a",
+    "dropdown.border": "#ebe9e5",
+    "focusBorder": "#ff330080",
+    "selection.background": "#ff330040",
+    "editor.background": "#f7f5f0",
+    "editor.foreground": "#0a0a0a",
+    "sideBar.background": "#f7f5f0",
+    "sideBar.border": "#ebe9e5",
+    "activityBar.background": "#f7f5f0",
+    "activityBar.foreground": "#0a0a0a",
+    "activityBar.inactiveForeground": "#989794",
+    "statusBar.background": "#f7f5f0",
+    "statusBar.foreground": "#0a0a0a",
+    "titleBar.activeBackground": "#f7f5f0",
+    "titleBar.activeForeground": "#0a0a0a",
+    "editorLineNumber.foreground": "#d3d2ce",
+    "editorLineNumber.activeForeground": "#989794",
+    "editor.lineHighlightBackground": "#ebe9e5",
+    "editorIndentGuide.background": "#ebe9e5",
+    "editorIndentGuide.activeBackground": "#989794",
+    "list.hoverBackground": "#ebe9e5",
+    "list.activeSelectionBackground": "#ebe9e5",
+    "list.activeSelectionForeground": "#0a0a0a",
+    "tab.activeBackground": "#ebe9e5",
+    "tab.activeForeground": "#0a0a0a",
+    "tab.inactiveBackground": "#f7f5f0",
+    "tab.inactiveForeground": "#989794",
+    "tab.border": "#ebe9e5",
+    "breadcrumb.foreground": "#989794",
+    "breadcrumb.focusForeground": "#0a0a0a",
     "widget.shadow": "#00000040",
-    "quickInput.background": "#fffefa",
-    "terminal.background": "#fffcf0",
-    "terminal.foreground": "#100f0f"
+    "quickInput.background": "#fcfcfa",
+    "terminal.background": "#f7f5f0",
+    "terminal.foreground": "#0a0a0a"
   },
   "tokenColors": [
     {
@@ -56,7 +56,7 @@
         "punctuation.definition.comment"
       ],
       "settings": {
-        "foreground": "#9f9d96",
+        "foreground": "#989794",
         "fontStyle": "italic"
       }
     },
@@ -75,7 +75,7 @@
     {
       "scope": "variable.other.member",
       "settings": {
-        "foreground": "#100f0f"
+        "foreground": "#0a0a0a"
       }
     },
     {
@@ -149,7 +149,7 @@
     {
       "scope": "punctuation",
       "settings": {
-        "foreground": "#9f9d96"
+        "foreground": "#989794"
       }
     }
   ]

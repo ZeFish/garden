@@ -11,12 +11,9 @@
  */
 import Base from "@modules/core/layouts/Base.astro";
 import ConnectApp from "@modules/core/ui/ConnectApp.svelte";
+import { KNOWN_APPS } from "@modules/core/models/connectedApps";
 
 export const prerender = false;
-
-const KNOWN_APPS: Record<string, { label: string; callback: string }> = {
-  reveal: { label: "Reveal", callback: "reveal://garden-callback" },
-};
 
 const { app } = Astro.params;
 const known = app ? KNOWN_APPS[app] : undefined;
@@ -24,8 +21,13 @@ const known = app ? KNOWN_APPS[app] : undefined;
 if (!known) {
   return new Response("Unknown app", { status: 404 });
 }
+
+// Optional CSRF nonce some apps (Obsidian) generate client-side and expect
+// echoed back verbatim in the callback — Reveal doesn't send one, and that's
+// fine, ConnectApp only appends it when present.
+const state = Astro.url.searchParams.get("state") || "";
 ---
 
 <Base title={`Connecter ${known.label}`} hideMenu>
-  <ConnectApp client:load app={app} appLabel={known.label} callback={known.callback} />
+  <ConnectApp client:load app={app} appLabel={known.label} callback={known.callback} connectState={state} />
 </Base>

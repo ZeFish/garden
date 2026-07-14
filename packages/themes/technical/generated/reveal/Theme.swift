@@ -48,13 +48,13 @@ struct Palette {
          accent accentOverride: Color? = nil) {
         self.accentOverride = accentOverride
         if scheme == .dark {
-            bg = bgOverride ?? Color(red: 0.102, green: 0.102, blue: 0.102)
-            fg = fgOverride ?? Color(red: 0.8784, green: 0.8784, blue: 0.8784)
-            elevated = bgOverride.map { Self.adjustBrightness($0, by: 0.06) } ?? Color(red: 0.1569, green: 0.1569, blue: 0.1569)      // bg + ~6% — the floating chrome
-            photoFrame = bgOverride.map { Self.adjustBrightness($0, by: -0.05) } ?? Color(red: 0.098, green: 0.098, blue: 0.098)     // a notch *darker* than bg — a quiet groove
+            bg = bgOverride ?? Color(red: 0.1137, green: 0.1255, blue: 0.1529)
+            fg = fgOverride ?? Color(red: 0.6196, green: 0.498, blue: 0.3569)
+            elevated = bgOverride.map { Self.adjustBrightness($0, by: 0.06) } ?? Color(red: 0.1686, green: 0.1765, blue: 0.2039)      // bg + ~6% — the floating chrome
+            photoFrame = bgOverride.map { Self.adjustBrightness($0, by: -0.05) } ?? Color(red: 0.1098, green: 0.1176, blue: 0.1451)     // a notch *darker* than bg — a quiet groove
         } else {
-            bg = bgOverride ?? Color(red: 0.9765, green: 0.9686, blue: 0.9608)
-            fg = fgOverride ?? Color(red: 0.1294, green: 0.1294, blue: 0.1294)
+            bg = bgOverride ?? Color(red: 1, green: 0.9843, blue: 0.9137)
+            fg = fgOverride ?? Color(red: 0.1412, green: 0.1059, blue: 0.0627)
             elevated = bgOverride.map { Self.adjustBrightness($0, by: 0.06) } ?? Color(red: 1, green: 1, blue: 1)              // clean white cards over the grey well
             photoFrame = bgOverride.map { Self.adjustBrightness($0, by: -0.05) } ?? Color(red: 1, green: 1, blue: 1)
         }
@@ -79,7 +79,7 @@ struct Palette {
     /// Leica red — the single accent: active state, kept frame, critical action.
     /// Same in both schemes (red reads identically on dark and on paper) —
     /// unless overridden, in which case the override carries to both too.
-    var accent:      Color { accentOverride ?? Color(red: 0.8863, green: 0.5176, blue: 0) }
+    var accent:      Color { accentOverride ?? Color(red: 0.8392, green: 0.6039, blue: 0) }
     var accentFaint: Color { accent.opacity(0.12) }   // selected-row tint — never on the image
 }
 
