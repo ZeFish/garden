@@ -162,9 +162,9 @@ export async function PUT({ params, request, locals }: any) {
     return json(
       {
         success: true,
-        url: responseSlug
-          ? `/@${user.username}/${responseSlug}`
-          : `/@${user.username}`,
+        url: Author.getNoteUrl(user, responseSlug, {
+          isPersonal: Author.isNotePersonalToOwnDomain(user),
+        }),
         slug: responseSlug,
         nano_id: nanoId,
       },

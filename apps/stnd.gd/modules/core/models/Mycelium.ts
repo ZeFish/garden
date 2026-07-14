@@ -89,7 +89,7 @@ export class Mycelium {
       const ownerId = garden.owner?.raw?.id ?? null;
       const backlinksResult = await garden.root.db
         .prepare(
-          `SELECT DISTINCT n.*, u.username
+          `SELECT DISTINCT n.*, u.username, u.custom_domain, u.custom_domain_verified
            FROM edges e
            JOIN notes n ON e.source_id = n.nano_id
            LEFT JOIN "user" u ON n.owner_id = u.id
@@ -169,7 +169,7 @@ export class Mycelium {
       const ownerId = garden.owner?.raw?.id ?? null;
       const result = await garden.root.db
         .prepare(
-          `SELECT n.*, u.username
+          `SELECT n.*, u.username, u.custom_domain, u.custom_domain_verified
            FROM notes n
            LEFT JOIN "user" u ON n.owner_id = u.id
            WHERE n.nano_id IN (${placeholders})
@@ -248,7 +248,7 @@ export class Mycelium {
       const placeholders = candidateIds.map(() => "?").join(",");
       const result = await db
         .prepare(
-          `SELECT n.nano_id, n.slug, n.title, n.owner_id, u.username
+          `SELECT n.nano_id, n.slug, n.title, n.owner_id, u.username, u.custom_domain, u.custom_domain_verified
            FROM notes n
            LEFT JOIN "user" u ON n.owner_id = u.id
            WHERE n.nano_id IN (${placeholders})

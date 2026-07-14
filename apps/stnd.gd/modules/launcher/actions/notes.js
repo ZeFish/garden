@@ -48,7 +48,7 @@ const noteActions = [
     trigger: "::copy",
     meta: {
       title: "Copy Short Link",
-      desc: "Copy short link (stdn.gd) to clipboard",
+      desc: "Copy short link to clipboard",
       icon: "copy",
       context: "note",
     },

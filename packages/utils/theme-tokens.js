@@ -69,7 +69,6 @@ export const TOKEN_MAP_RAW = [
   ["color-accent", "color"],
   // Tier 3 — Layout
   ["body-max-width", "value"],
-  ["prose-max-width", "value"],
   ["line-width", "number"],
   // Vertical rhythm
   ["margin", "number"],

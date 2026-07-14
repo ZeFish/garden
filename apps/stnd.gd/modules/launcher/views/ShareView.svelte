@@ -7,6 +7,7 @@
     getCurrentShortUrl,
     isLikelyNotePage,
   } from "@modules/core/client/urls";
+  import { SHORT_DOMAIN } from "@modules/core/shortDomain";
   import { userStore } from "@modules/core/models/User";
 
   // Props
@@ -162,10 +163,10 @@
     <div class="callout compact mt" data-callout="info">
       <div class="callout-content">
         <p class="micro mb-0">
-          <strong class="font-mono">stdn.gd</strong> is our short domain for
-          easy sharing. Short links use the note ID (e.g.,
-          <code class="font-mono">stdn.gd/abc123</code>). Both links point to
-          the same note.
+          <strong class="font-mono">{SHORT_DOMAIN}</strong> is our short domain
+          for easy sharing. Short links use the note ID (e.g.,
+          <code class="font-mono">{SHORT_DOMAIN}/abc123</code>). Both links point
+          to the same note.
         </p>
       </div>
     </div>

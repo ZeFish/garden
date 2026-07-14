@@ -4,7 +4,6 @@
  */
 
 import { navigate } from "astro:transitions/client";
-import Author from "@modules/core/models/Author";
 import Log from "@stnd/log";
 const log = Log({ scope: "LauncherSystem" });
 
@@ -23,7 +22,9 @@ const systemActions = [
         const user = result.data;
 
         if (user && user.username) {
-          const profilePath = Author.constructProfileUrl(user.username);
+          // Same-page client-side nav to the CURRENT user's own profile —
+          // stays relative so it doesn't force a cross-origin full reload.
+          const profilePath = `/@${user.username.replace("@", "")}`;
           navigate(profilePath);
         } else {
           log.info("No username found. Please set a username first.");

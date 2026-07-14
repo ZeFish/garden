@@ -1,7 +1,7 @@
 ---
 aliases: []
-created: 2026-07-13 23:18
-modified: 2026-07-13 23:18
+created: 2026-07-14 15:03
+modified: 2026-07-14 15:03
 cssclasses: []
 maturity: sprout
 mode: read
@@ -19,36 +19,92 @@ snippet: false
 ```css
 [data-stnd-theme="mono"] {
     /* ─── Custom rules for Mono ───────────────────────────── */
-    /* Dark */
-    --color-dark-foreground: #fffcf0;
-    --color-dark-background: #100f0f;
+    h1,
+      h2,
+      h3,
+      h4,
+      h5,
+      h6 {
+        text-transform: uppercase;
+        font-weight: var(--font-header-weight);
+        letter-spacing: var(--font-header-letter-spacing);
+      }
 
-    --color-light-accent: var(--text-normal);
-    --color-dark-accent: var(--text-normal);
-    --font-monospace: var(--text-normal);
-    --color-bold: var(--text-normal);
-    --color-italic: var(--text-normal);
+      /* Barcode rule under the title — thick/thin like a tag scan line */
+      h1 {
+        padding-bottom: var(--space-half);
+        border-bottom: 4px solid var(--color-foreground);
+        box-shadow: 0 6px 0 -3px var(--color-foreground);
+        margin-block-end: var(--space-4);
+      }
 
-    --font-text: "Sohne Mono";
-    --font-header: "Inter";
-    --font-monospace: "Sohne Mono";
-    --font-interface: "Sohne Mono";
+      h2::before,
+      h3::before {
+        content: "// ";
+        color: var(--color-accent);
+      }
 
-    --font-density: 1.5;
-    --bold-weight: 700;
-    --font-feature:
-        "zero", "calt", "cv01", "cv07", "cv10", "cv11", "cv14", "cv16", "cv17",
-        "cv18", "ss01";
-    --font-header-feature:
-        "liga", "calt", "case", "kern", "cv01", "cv02", "cv03", "cv04", "cv06",
-        "cv09", "cv10", "cv11", "cv12", "cv13";
-    --font-header-weight: 900;
-    --font-header-line-height: 1em;
-    --font-header-letter-spacing: -0.07em;
+      strong {
+        color: var(--color-accent);
+        font-weight: var(--bold-weight);
+      }
 
-    .markdown-reading-view img {
+      /* Off-White-style quotation marks around emphasis */
+      em {
+        font-style: normal;
+        color: var(--color-foreground);
+      }
+      em::before {
+        content: "\201C";
+      }
+      em::after {
+        content: "\201D";
+      }
+
+      a {
+        color: var(--color-foreground);
+        text-decoration-color: var(--color-accent);
+        text-decoration-thickness: 2px;
+        text-underline-offset: 3px;
+      }
+
+      /* Care-label block quote */
+      blockquote {
+        border: 1px dashed var(--color-foreground);
+        padding: var(--space) var(--space-2);
+        position: relative;
+      }
+      blockquote::before {
+        content: "SIZE / NOTE";
+        position: absolute;
+        top: -0.6em;
+        left: var(--space);
+        background: var(--color-background);
+        padding-inline: var(--space-d4);
+        font-size: var(--size-3xs);
+        letter-spacing: 0.15em;
+        color: var(--color-accent);
+      }
+
+      table,
+      th,
+      td {
+        font-family: var(--font-monospace);
+        border-color: var(--color-foreground);
+      }
+      th {
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--color-accent);
+      }
+
+      code {
+        background: color-mix(in srgb, var(--color-foreground) 8%, transparent);
+      }
+
+      .markdown-reading-view img {
         filter: none !important;
         mix-blend-mode: normal !important;
-    }
+      }
 }
 ```

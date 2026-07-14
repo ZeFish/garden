@@ -387,7 +387,7 @@ class GardenFeature {
         localFilesBySlug.set(slug, file);
 
         const isPublishedLocal = fm[publishKey] === true;
-        const hasGardenUrl = fm.garden_url != null;
+        const hasGardenUrl = fm["garden-url"] != null;
         const remoteNote = remoteBySlug.get(slug);
 
         if (isPublishedLocal) {
@@ -470,7 +470,7 @@ class GardenFeature {
           if (task.type === "local_published") {
             const { file, remoteNote } = task;
             const fm = this.app.metadataCache.getFileCache(file)?.frontmatter || {};
-            const hasGardenUrl = fm.garden_url != null;
+            const hasGardenUrl = fm["garden-url"] != null;
 
             if (!remoteNote) {
               // Deleted remotely!
@@ -491,7 +491,7 @@ class GardenFeature {
                   // In 2-way mode, delete locally (mark publish: false)
                   await this.app.fileManager.processFrontMatter(file, (fm) => {
                     fm[publishKey] = false;
-                    delete fm.garden_url;
+                    delete fm["garden-url"];
                   });
                   unpublished++;
                   modal.recordResult("unpublished", file.basename);
@@ -573,7 +573,7 @@ class GardenFeature {
               await this.app.vault.modify(file, remoteNote.content);
               await this.app.fileManager.processFrontMatter(file, (fm) => {
                 fm[publishKey] = true;
-                fm.garden_url = this.getLiveUrl(file);
+                fm["garden-url"] = this.getLiveUrl(file);
               });
               pulled++;
               modal.recordResult("pulled", file.basename);
@@ -608,7 +608,7 @@ class GardenFeature {
             const file = await this.app.vault.create(finalPath, remoteNote.content);
             await this.app.fileManager.processFrontMatter(file, (fm) => {
               fm[publishKey] = true;
-              fm.garden_url = this.getLiveUrl(file);
+              fm["garden-url"] = this.getLiveUrl(file);
             });
 
             created++;
@@ -701,7 +701,7 @@ class GardenFeature {
         const file = await this.app.vault.create(finalPath, remoteNote.content);
         await this.app.fileManager.processFrontMatter(file, (fm) => {
           fm[publishKey] = true;
-          fm.garden_url = this.getLiveUrl(file);
+          fm["garden-url"] = this.getLiveUrl(file);
         });
         created++;
       }
@@ -992,7 +992,7 @@ class GardenFeature {
       await this.app.fileManager.processFrontMatter(file, (fm) => {
         delete fm.published; // Nettoyer les anciennes clés obsolètes
         delete fm.url_public;
-        fm.garden_url = liveUrl;
+        fm["garden-url"] = liveUrl;
       });
 
       return true;
@@ -1040,7 +1040,7 @@ class GardenFeature {
         fm[publishKey] = false;
         delete fm.published;
         delete fm.url_public;
-        delete fm.garden_url;
+        delete fm["garden-url"];
       });
 
       return true;

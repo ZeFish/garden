@@ -10,7 +10,7 @@ status: active
 tags:
   - package
   - stnd
-theme: kernel
+theme: technical
 type: package
 visibility: private
 ---

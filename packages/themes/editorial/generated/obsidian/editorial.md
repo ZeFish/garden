@@ -1,7 +1,7 @@
 ---
 aliases: []
-created: 2026-07-08 15:09
-modified: 2026-07-08 15:09
+created: 2026-07-14 15:03
+modified: 2026-07-14 15:03
 cssclasses: []
 maturity: sprout
 mode: read
@@ -141,6 +141,20 @@ snippet: false
 
       footer * {
         color: var(--color-subtle) !important;
+      }
+
+      /* Lede paragraph and byline — folded in from the retired newspaper theme */
+      .lede {
+        font-family: var(--font-text);
+        font-size: calc(var(--size-md) * 1.05);
+        color: color-mix(in srgb, var(--color-foreground) 70%, transparent);
+        margin-bottom: var(--space);
+      }
+
+      .byline {
+        font-family: var(--font-interface);
+        font-size: var(--size-sm);
+        color: color-mix(in srgb, var(--color-foreground) 60%, transparent);
       }
 }
 ```

@@ -3,6 +3,10 @@
 /* =========================== */
 
 /* Disable view transition animations - instant page swaps
+   Superseded by the fade in/out ::view-transition-old(root) /
+   ::view-transition-new(root) rules in _standard-01-token.scss — kept here
+   commented out as the "instant, no animation" alternative if that fade
+   is ever reverted.
 ::view-transition {
   animation-duration: 0s !important;
 }
@@ -83,6 +87,8 @@ object {
   display: block;
   vertical-align: middle;
 }
+/* inline-block, not block like img/video above — svgs are used inline
+   within text/buttons/icons far more often than as standalone media. */
 svg {
   display: inline-block;
   vertical-align: middle;
@@ -94,10 +100,16 @@ video {
   height: auto;
 }
 
+/* [hidden] forced off, but hidden="until-found" is deliberately excluded —
+   that's the browser's native find-in-page reveal mechanism (Ctrl/Cmd+F);
+   force-hiding it here would break the browser's ability to un-hide it. */
 [hidden]:where(:not([hidden="until-found"])) {
   display: none !important;
 }
 
+/* Browsers never render <script> content by default — this guards against
+   some other broad selector (a component lib, a CMS export) accidentally
+   setting display on everything and making inline script text visible. */
 script {
   display: none !important;
 }

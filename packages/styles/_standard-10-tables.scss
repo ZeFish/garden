@@ -9,6 +9,9 @@ table {
   width: 100%;
 }
 
+/* padding/margin on <tr> have no effect — table rows don't support box
+   model properties in the CSS table layout spec, browsers ignore these.
+   Harmless no-op, not fixing since it's inert either way. */
 tr {
   padding: 0;
   margin: 0;
@@ -17,10 +20,19 @@ tr {
 th,
 td {
   text-align: left;
+  /* --border currently resolves to `none` — see the AUDIT FLAG in
+     _standard-02-color.scss (duplicate --border declaration). */
   border: var(--border);
   line-height: var(--line-height-compact);
   padding: var(--space-d2);
   font-size: var(--size-sm);
+  /* AUDIT FLAG (2026-07-14): invalid CSS — min-height requires a length,
+     but --line-height is always a unitless number (a line-height
+     multiplier, e.g. 1.414; see _standard-01-token.scss /
+     _standard-03-typography.scss's fluid clamp()). Browsers drop invalid
+     declarations silently, so this currently does nothing. Probably
+     meant min-height: 1em or similar to guarantee a minimum row height —
+     flagging rather than guessing the intended value. */
   min-height: var(--line-height);
 }
 

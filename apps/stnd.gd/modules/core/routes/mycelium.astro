@@ -305,7 +305,7 @@ try {
     const tempDiv = document.createElement("div");
     notes.forEach((note: any) => {
       const authorName = note.username || `User ${note.owner_id}`;
-      const noteUrl = note.url?.canonical || `/${note.nano_id}`;
+      const noteUrl = note.url?.absolute || note.url?.canonical || `/${note.nano_id}`;
       const timeAgo = getTimeAgo(note.created_at);
 
       const html = `

@@ -44,7 +44,6 @@ For example, `foreground: "#1a1a1a"` becomes `--foreground: #1a1a1a`. See `packa
 | `--leading`          | `calc((line-height - 1) * font-size)` | Space between cap-height and next baseline |
 | `--nl`               | `calc(leading * line-height)`         | Newline — full vertical unit               |
 | `--trim`             | `calc(leading / 2)`                   | Half-leading trim                          |
-| `--max-width`        | `1024px`                              | Maximum content width                      |
 | `--font-size-mobile` | `1.1rem`                              | Font size override on mobile               |
 
 ## Spacing Scale
@@ -95,10 +94,17 @@ Powered by `pow(var(--optical-ratio), N)`.
 | `--size-5xl`  | `--scale-7`  |
 | `--size-6xl`  | `--scale-8`  |
 
-## Line Widths
+## Layout Widths
+
+Two independent scopes. `.prose`'s own box reads `--body-max-width`
+directly, so `.hero`/`.full` breakout elements grow all the way to the page
+shell. `.feature` and tables/`.editorial` don't reference either width
+token — they break out by a fixed rhythm increment off `--line-width`
+(`--space-2` / `--space-4` each side).
 
 | Token               | Default                           | Description                                   |
 | ------------------- | --------------------------------- | --------------------------------------------- |
+| `--body-max-width`  | `900px`                           | The whole page shell — header, footer, content, and the ceiling `.hero`/`.full` grow into |
 | `--line-width-xs`   | `24rem`                           | Extra small                                   |
 | `--line-width-sm`   | `32rem`                           | Small                                         |
 | `--line-width-md`   | `42rem`                           | Medium (default reading width)                |

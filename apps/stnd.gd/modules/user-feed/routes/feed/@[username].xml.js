@@ -78,7 +78,7 @@ ${items}
 </rss>`;
 }
 
-export async function GET({ params, locals, url }) {
+export async function GET({ params, locals }) {
   const { username } = params;
 
   try {
@@ -102,7 +102,10 @@ export async function GET({ params, locals, url }) {
     const noteInstances = await Author.getPublicNotes(locals.root, author.raw.id, 50);
     // Note instances expose data via .raw — normalize to plain objects for the feed
     const notes = noteInstances.map((n) => n.raw ?? n);
-    const baseUrl = `${url.protocol}//${url.host}`;
+    // Canonical to the author's own domain, not whatever host served this
+    // request — e.g. a verified custom-domain author's feed items must
+    // point to their domain even when fetched via standard.garden.
+    const baseUrl = Author.getPublicBaseUrl(author.raw);
     const profileUrl = `${baseUrl}/@${username}`;
     const feedUrl = `${baseUrl}/feed/@${username}`;
 

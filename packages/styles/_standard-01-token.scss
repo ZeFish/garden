@@ -7,7 +7,7 @@
  * Includes mathematical ratios, modular scales, spacing system, and animation curves.
  */
 
-#{$stnd-scope} {
+#{$stnd-theme-scope} {
   /* ===== COLOR SEEDS =====
      The two primary seeds from which everything grows.
      Set these and the color file (_standard-02-color.scss) does the rest:
@@ -36,7 +36,13 @@
   --tooltip-background: #1a1a1a;
   --tooltip-text: #ffffff;
 
-  /* Base measurements & ratios */
+  /* Base measurements & ratios. --font-ratio / --font-density are the
+     theme-authoring hooks (set by ~a dozen packages/themes/*.scss files,
+     e.g. --font-ratio: 1.414) — --optical-ratio / --line-height are the
+     resolved, framework-consumed values. A note's frontmatter can also
+     override --optical-ratio directly (it's the registered token name),
+     which bypasses --font-ratio entirely since the more specific
+     declaration wins regardless of this fallback chain. */
   --font-size: 1rem;
   --optical-ratio: var(--font-ratio, var(--ratio-silver));
   --line-height: var(--font-density, var(--optical-ratio));
@@ -62,7 +68,6 @@
   --breakpoint-lg: #{$large};
   --breakpoint-wide: #{$wide};
 
-  --content-width: min(var(--line-width), 100%);
   --content-width-sm: max(calc(var(--space-2) - var(--space)), var(--space));
   --content-width-editorial: minmax(0, var(--space-2));
   --content-width-feature: minmax(0, var(--space-4));
@@ -73,6 +78,9 @@
   --filter-glass: blur(20px);
   --stroke-width: max(1px, 0.06rem);
   --stroke-width-lg: calc(var(--stroke-width) * 2);
+  /* --corner is a documented theme-authoring hook (TOKENS.md) — no theme
+     currently sets it, so --radius always resolves through --leading
+     (proportional to line-height/font-size) today. Not dead, just unused. */
   --radius: var(--corner, var(--leading));
   --radius-sm: min(8px, var(--radius));
 
@@ -83,29 +91,39 @@
   --ratio-quarterstep: 1.128;
   --ratio-eighthstep: 1.062;
 
-  /* Content area tokens */
+  /* Layout width — body-max-width is the whole page shell (header, footer,
+     content); .prose's own box reads it directly, so .hero/.full breakout
+     elements grow into it too. line-width is a single line of readable
+     text — .feature and tables/.editorial break out by a fixed rhythm
+     increment off this (space-2 / space-4 each side), not off
+     body-max-width. */
+  --body-max-width: 900px;
+
   --line-width-xs: 24rem;
   --line-width-sm: 32rem;
   --line-width-md: 42rem;
   --line-width-lg: 50rem;
   --line-width-xl: 60rem;
   --line-width-full: calc(100vw - (var(--space) * 2));
+  /* --font-line-width is the theme-authoring hook (e.g. humanist, book,
+     2064 themes); --measure is a second, editor-specific override read by
+     apps/stnd.gd's Writer component. Same override-ladder shape as
+     --font-ratio above — a note's frontmatter can also set --line-width
+     directly, bypassing both. */
   --line-width: var(--font-line-width, var(--measure, var(--line-width-md)));
+
+  --content-width: min(var(--line-width), 100%);
 
   --line-height-compact: calc(1 + (var(--line-height) - 1) / 2);
   --line-height-relaxed: calc(1 + (var(--line-height) - 1) * 1.5);
-
-  --max-width: 900px;
-
-  /* Named width tokens */
-  --body-max-width: var(--max-width);
-  --prose-max-width: var(--max-width);
 
   --tracking-tight: -0.01em;
   --tracking-neutral: 0em;
   --tracking-open: 0.01em;
 
-  /* Spacing scale (derived from baseline) */
+  /* Spacing scale (derived from baseline). "d" prefix = divide (space-d4 =
+     space / 4), plain number = multiply (space-4 = space * 4) — same "d"
+     convention repeats below in the type scale. */
   --space: var(--baseline);
   --space-half: calc(var(--baseline)/2);
 
@@ -114,7 +132,13 @@
     --space-#{$i}: calc(var(--space) * #{$i});
   }
 
-  /* Optical harmony scale */
+  /* Optical harmony scale. --scale-2 upward is a clean geometric progression
+     (each step = previous * --optical-ratio). Below base (d5..d2) the
+     divisor is deliberately NOT the mirrored geometric inverse (ratio^-1,
+     ratio^-2...) — it's flattened (ratio*1.25, then a 0.5-blended exponent
+     for d2) so small text doesn't shrink as aggressively as a pure
+     geometric scale would, staying legible; each step also floors at 11px
+     regardless of ratio math. */
   --scale-d5: max(
     calc(var(--font-size) / (var(--optical-ratio) * var(--optical-ratio))),
     11px
@@ -186,7 +210,10 @@
   /* Analog : It starts with a burst of energy (the push) and spends 80% of its time slowly losing that energy. */
   --ease-friction: cubic-bezier(0.22, 1, 0.36, 1);
 
-  /* Animation
+  /* Reference notes only, not live code — mixes prose with invalid CSS
+     (e.g. "Soft Fade Out" as a bare declaration) on purpose, scratch
+     rationale for the eases defined around it, not meant to be uncommented.
+  Animation
   a {
     text-decoration-color: rgba(0,0,0,0);
     transition: text-decoration-color 0.4s cubic-bezier(0.4, 0, 0.2, 1);
@@ -245,6 +272,9 @@ a {
   text-box-edge: cap alphabetic;
 }
 
+/* Table cells opt back out of text-box-trim — vertical-align/padding math
+   in table cells doesn't play well with the trimmed ascender/descender
+   box, so cells keep normal line-box sizing instead. */
 td,
 th {
   text-box-trim: none;
@@ -258,10 +288,6 @@ th {
     --gap: var(--gap-mobile) !important;
     --font-size: var(--font-size-mobile) !important;
   }
-}
-
-#{$stnd-theme-scope} {
-  --ease-aggressive: cubic-bezier(0.7, 0, 0.3, 1);
 }
 
 ::view-transition-old(root),

@@ -105,6 +105,18 @@ h6 {
   max-width: 100%;
 }
 
+/* AUDIT FLAG (2026-07-14): the line-height set here for h1/h2/h3 is dead.
+   Further down this same file (~line 393), h1/h2/h3/h4/h5/h6 each get a
+   SECOND rule via @include grid-line-height(...) that sets line-height
+   with !important, using a hardcoded per-level tightness ratio (1.05 /
+   1.15 / 1.3) — completely independent of --font-header-line-height.
+   Same-specificity + later-in-source + !important always wins, so
+   --font-header-line-height (line 41 above, and a REAL registered
+   frontmatter token — see theme-tokens.js:51) currently has zero effect
+   on any heading, anywhere, ever. A note setting font-header-line-height
+   in frontmatter would see nothing change. Flagging rather than picking
+   a fix — not obvious whether the token or the baseline-snap mixin is the
+   one that should actually win. */
 h1 {
   font-weight: var(--font-weight-h1);
   font-size: clamp(var(--size-xl), 5.5vw, var(--size-2xl));
@@ -314,11 +326,19 @@ sup {
   vertical-align: super;
 }
 
+/* Duplicate of the `em` rule at line 82 (same --color-italic), this copy
+   additionally sets font-style — harmless overlap, not a conflict. */
 em {
   color: var(--color-italic);
   font-style: italic;
 }
 
+/* AUDIT FLAG (2026-07-14): second definition of .font-interface (first is
+   ~line 213, shared with .menu/.ui/.interface, font-size: var(--size-xs)).
+   This one repeats font-family/variation/feature identically but hardcodes
+   font-size to 12px, silently overriding the token-driven --size-xs value
+   from the first rule (later in source, same specificity, wins). Flagging
+   — not clear which font-size was intended to be authoritative. */
 .font-interface {
   font-family: var(--font-interface), system-ui, sans-serif;
   font-variation-settings: var(--font-interface-variation);
@@ -331,9 +351,15 @@ em {
  * @category Foundation
  * @description Primitive design tokens forming the foundation of the design system.
  * Includes "Self-Aware" fluid typography that scales based on the Optical Ratio.
+ *
+ * This block redeclares --font-size and --line-height, silently superseding
+ * the flat --font-size: 1rem set in _standard-01-token.scss (same selector,
+ * this file loads later in standard.scss's @use order, so this wins) —
+ * deliberate layering (naive default → fluid enhancement), not a conflict,
+ * but non-obvious without reading both files.
  */
 
-#{$stnd-scope} {
+#{$stnd-theme-scope} {
   /* ===== 2. THE META-COGNITION (Fluid Slopes) =====
      Instead of magic numbers, we use the Ratio to determine "Physics".
 

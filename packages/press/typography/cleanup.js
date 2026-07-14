@@ -14,7 +14,7 @@
 export const detect = () => true;
 
 export const transform = (html) =>
-  html.replace(/<(p|div|span|li|ul|ol)[^>]*>\s*<\/\1>/g, "");
+  html.replace(/<(p|div|span|li|ul|ol)(?![^>]*stnd-preserve)[^>]*>\s*<\/\1>/g, "");
 
 export const metadata = {
   name: "HTML Cleanup",

@@ -60,13 +60,23 @@ export const transform = (html, context = {}) => {
           fragments.push(document.createTextNode(text.substring(lastIndex, match.index)));
         }
 
-        // Create graft link
+        // Create graft link — canonical to the TARGET author's own domain
+        // (their verified custom domain, else standard.garden), not the
+        // current page's origin. Mirrors Author.getNoteUrl/getPublicBaseUrl
+        // in apps/stnd.gd (packages/press can't import app-level models).
         const a = document.createElement("a");
-        const path = match.graft.target_username
-          ? `/@${match.graft.target_username}/${match.graft.target_slug}`
-          : `/${match.graft.target_slug}`;
+        const isPersonal = !!(
+          match.graft.custom_domain && match.graft.custom_domain_verified
+        );
+        const base = isPersonal
+          ? `https://${match.graft.custom_domain}`
+          : "https://standard.garden";
+        const path =
+          !isPersonal && match.graft.target_username
+            ? `/@${match.graft.target_username}/${match.graft.target_slug}`
+            : `/${match.graft.target_slug}`;
 
-        a.setAttribute("href", path);
+        a.setAttribute("href", `${base}${path}`);
         a.setAttribute("class", "mycelial-graft");
         a.setAttribute("title", `Mycelial Graft: Connects to '${match.graft.target_title}'`);
         a.setAttribute("data-astro-prefetch", "");

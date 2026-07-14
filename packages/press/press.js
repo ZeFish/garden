@@ -179,6 +179,7 @@ const SANITIZE_CONFIG = {
     "g",
   ],
   ALLOWED_ATTR: [
+    "stnd-preserve",
     "href",
     "src",
     "alt",
@@ -202,6 +203,11 @@ const SANITIZE_CONFIG = {
     "data-callout-title",
     "data-callout-icon",
     "data-callout-color",
+    "data-feed-type",
+    "data-feed-query",
+    "data-note-download",
+    "data-slug",
+    "data-astro-prefetch",
     "xmlns",
     "viewBox",
     "fill",
@@ -632,11 +638,23 @@ export class Press {
 
     const env = { injectedCSS: "" };
 
+    // Preservation system for internal compiled HTML (forms, feeds, videos, etc.)
+    const preserves = new Map();
+    let preserveCount = 0;
+    const preserve = (html, block = false) => {
+      const id = ++preserveCount;
+      preserves.set(String(id), html);
+      return block
+        ? `<div stnd-preserve="${id}"></div>`
+        : `<span stnd-preserve="${id}"></span>`;
+    };
+
     // ── STAGE 1: Typography pre-processing ──────────────────
     let processed = typoPre(body, {
       locale,
       frontmatter: fm,
       checkSyntax: false, // Defer until after plugins
+      preserve,
     });
 
     // ── STAGE 2: Module press plugins ────────────
@@ -717,6 +735,16 @@ export class Press {
       } catch (error) {
         log.warn("Sanitization failed, returning unsanitized HTML", error);
       }
+    }
+
+    // Restore preserved HTML blocks
+    if (preserves.size > 0) {
+      html = html.replace(
+        /<(div|span)\s+stnd-preserve=["']?(\d+)["']?\s*(?:><\/\1>|\/>)/gi,
+        (match, tag, id) => {
+          return preserves.get(id) || "";
+        },
+      );
     }
 
     // ── Finalize ────────────────────────────────────────────

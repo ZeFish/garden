@@ -8,7 +8,7 @@
  * Keep client bundles light by isolating window/path parsing here.
  */
 
-const SHORT_DOMAIN = "https://stnd.gd";
+import { SHORT_DOMAIN } from "@modules/core/shortDomain";
 
 function getPathParts(): string[] {
   if (typeof window === "undefined") return [];
@@ -70,15 +70,15 @@ export function getCurrentWriterPath(): string | null {
 }
 
 /**
- * Returns the short URL (stdn.gd/<id>) when the last path segment is a nano_id-like token,
- * otherwise returns the full current URL.
+ * Returns the short URL (SHORT_DOMAIN/<id>) when the last path segment is a
+ * nano_id-like token, otherwise returns the full current URL.
  */
 export function getCurrentShortUrl(): string {
   if (typeof window === "undefined") return "";
   const parts = getPathParts();
   const last = parts[parts.length - 1];
   if (last && /^[a-zA-Z0-9]{7}$/.test(last)) {
-    return `${SHORT_DOMAIN}/${last}`;
+    return `https://${SHORT_DOMAIN}/${last}`;
   }
   return window.location.href;
 }
@@ -112,6 +112,12 @@ export function isLikelyNotePage(): boolean {
 /**
  * Lightweight client-side URL builder for notes.
  * Mirrors server routing without importing the heavy Note model.
+ * Deliberately relative — used for same-origin client-side navigation
+ * (SPA router / window.location). Do NOT make this absolute: it would
+ * force a full cross-origin reload when a note's canonical domain differs
+ * from the current page's. For a cross-author, domain-aware canonical URL,
+ * see Author.getNoteUrl in apps/stnd.gd/modules/core/models/Author.ts
+ * (server-side only — that model isn't available in this client bundle).
  */
 export function noteToUrl(note: any): string {
   if (!note) return "/";

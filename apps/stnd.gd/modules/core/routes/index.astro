@@ -32,7 +32,12 @@ if (owner) {
     // (the "Standard :: Garden" branding + chrome) for a clean custom-domain home.
     const gb = profileNote?.raw?.frontmatter?.["garden-brand"];
     hideLayout = gb === false || gb === "false";
-    if (profileNote && profileNote.raw?.visibility === "public") {
+    // "unlisted" still renders as the homepage — it's the garden's own
+    // root, always reachable at "/" by design, not a note that should be
+    // discoverable elsewhere. "unlisted" here means "keep it out of
+    // mycelium/backlinks/related/search" (which already filter to
+    // visibility === 'public' only), not "hide it from my own domain".
+    if (profileNote && profileNote.raw?.visibility !== "private") {
       const rendered = await profileNote.render({ root });
       profileHtml = rendered?.html || undefined;
       profileTheme = rendered?.meta?.theme || undefined;

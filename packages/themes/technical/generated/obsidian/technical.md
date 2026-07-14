@@ -1,7 +1,7 @@
 ---
 aliases: []
-created: 2026-07-14 00:05
-modified: 2026-07-14 00:05
+created: 2026-07-14 15:03
+modified: 2026-07-14 15:03
 cssclasses: []
 maturity: sprout
 mode: read
@@ -19,21 +19,7 @@ snippet: false
 ```css
 [data-stnd-theme="technical"] {
     /* ─── Custom rules for Technical ───────────────────────────── */
-    /* ─── Design Tokens ──────────────────────────────────────── */
-    --color-light-background: #f9f7f5;
-    --color-light-foreground: #212121;
-    --color-light-border: #aed0ff;
-    --color-dark-background: #1a1a1a;
-    --color-dark-foreground: #e0e0e0;
-    --color-dark-border: #333333;
-    --color-accent: #e28400;
-    --font-text: "Berkeley Mono", "IBM Plex Mono", "Menlo", "Consolas", monospace;
-    --font-header: "Berkeley Mono", "IBM Plex Mono", "Menlo", "Consolas", monospace;
-    --font-monospace: "Berkeley Mono", "IBM Plex Mono", "Menlo", "Consolas", monospace;
-    --font-serif: "Source Serif 4";
-    --line-height: 1.25;
-
-    /* ─── Custom rules for Technical ───────────────────────────── */
+    /* ─── Custom rules for Technical — NASA/EPA spec-sheet ───────────────── */
     background: var(--color-surface);
 
       body {
@@ -104,6 +90,56 @@ snippet: false
       footer {
         margin-top: 0 !important;
         border-top: 0;
+      }
+    }
+
+    /* ─── Obsidian-specific hooks — carried over from the retired "paper" theme
+       (feeds the vault-sync/Obsidian export pipeline) ───────────────────── */
+    :root[data-theme="technical"],
+    [data-theme="technical"] {
+      &.theme-dark {
+        --font-text: "JetBrains Mono";
+        --font-monospace: "Voyager Mono";
+        --font-interface: "Futura Now";
+      }
+
+      &.theme-light .markdown-reading-view a {
+        text-decoration: underline !important;
+        --shadow-color: color-mix(in oklab, currentcolor 20%, transparent);
+        --shadow-distance: 0px;
+        --shadow-depth: 0.5px;
+        text-shadow:
+          var(--shadow-depth) 0px var(--shadow-depth) var(--shadow-color),
+          calc(var(--shadow-depth) * -1) 0px var(--shadow-depth) var(--shadow-color),
+          0px var(--shadow-depth) var(--shadow-depth) var(--shadow-color);
+      }
+
+      .markdown-preview-view,
+      .markdown-source-view {
+        color: color-mix(in oklab, var(--text-normal) 90%, transparent);
+        text-shadow: 0 0 0.5px var(--text-normal);
+
+        --shadow-color: color-mix(in oklab, currentcolor 10%, transparent);
+        --shadow-distance: 0px;
+        --shadow-depth: 0.5px;
+        text-shadow:
+          var(--shadow-depth) 0px var(--shadow-depth) var(--shadow-color),
+          calc(var(--shadow-depth) * -1) 0px var(--shadow-depth) var(--shadow-color),
+          0px var(--shadow-depth) var(--shadow-depth) var(--shadow-color);
+      }
+
+      .inline-title,
+      .markdown-reading-view :is(h1, h2, h3, h4, h5, h6) {
+        text-align: left;
+        color: color-mix(in oklab, currentcolor 90%, var(--background-primary));
+
+        --shadow-color: color-mix(in oklab, currentcolor 30%, var(--background-primary));
+        --shadow-distance: 0px;
+        --shadow-depth: 0.5px;
+        text-shadow:
+          var(--shadow-depth) 0px var(--shadow-depth) var(--shadow-color),
+          calc(var(--shadow-depth) * -1) 0px var(--shadow-depth) var(--shadow-color),
+          0px var(--shadow-depth) var(--shadow-depth) var(--shadow-color);
       }
 }
 ```

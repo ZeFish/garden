@@ -7,6 +7,7 @@
  */
 
 import { timeAgo } from "@stnd/utils";
+import Author from "@modules/core/models/Author";
 
 export interface Props {
   noteMeta: any; // Note metadata with ID
@@ -75,15 +76,17 @@ try {
   console.error("NoteBacklinks: Failed to fetch backlinks", err);
 }
 
-// Construct URLs for backlink notes (backlinks is now always raw data)
-const root = (Astro.locals as any)?.root;
-const garden = root?.garden;
+// Construct URLs for backlink notes (backlinks is now always raw data).
+// Each backlink is canonical to ITS OWN author's domain — not the current
+// page's origin — since a citing note may belong to a different author.
 const backlinksWithUrls = backlinks.map((item) => {
-  const isPersonal = garden?.isPersonal && item.owner_id === garden.owner?.raw.id;
-  const path = isPersonal ? `/${item.slug}` : `/@${item.username || `user-${item.owner_id}`}/${item.slug}`;
   return {
     ...item,
-    url: `${Astro.url.origin}${path}`,
+    url: Author.getNoteUrl(
+      { username: item.username, id: item.owner_id, custom_domain: item.custom_domain, custom_domain_verified: item.custom_domain_verified },
+      item.slug,
+      { isPersonal: Author.isNotePersonalToOwnDomain(item) },
+    ),
     timeAgo: timeAgo(item.created_at),
   };
 });

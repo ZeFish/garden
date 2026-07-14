@@ -64,7 +64,7 @@ body {
   padding: var(--gap-body);
   padding-top: var(--gap-header);
   padding-bottom: var(--gap-footer);
-  max-width: var(--body-max-width, var(--max-width));
+  max-width: var(--body-max-width);
   margin-inline: auto;
 
   transition:
@@ -75,8 +75,8 @@ body {
     margin var(--transition);
 
   [id] {
+    /* Keeps anchor-linked headings from landing under the sticky header. */
     scroll-margin-top: calc(var(--space-2) + var(--gap-header));
-    /* Adjust value as needed background: var(--color-surface-highest); background: var(--color-surface-highest); background: var(--color-surface-highest); background: var(--color-surface-highest); */
   }
 }
 
@@ -141,6 +141,10 @@ mark {
 
 section.container-hero {
   padding-block: var(--space-2);
+  /* --border currently resolves to `none` — see the AUDIT FLAG in
+     _standard-02-color.scss (duplicate --border declaration, "0 solid
+     transparent" then "none" wins). This section's top/bottom border is
+     invisible today as a result — real-world impact of that flag. */
   border-top: var(--border);
   border-bottom: var(--border);
   box-shadow: var(--shadow);
@@ -166,15 +170,28 @@ dt {
 /* =========================== */
 
 /**
- * Utilities to negate body padding for full-width elements
- * Useful for footers, headers, or other elements that should extend to viewport edges
+ * AUDIT NOTE (2026-07-14): this docblock previously described a
+ * .negate-body-padding / .negate-body-padding-full / .negate-body-padding-bottom
+ * API — those class names don't exist anywhere in this file or the
+ * codebase (grepped), never did as far as git history in this session
+ * shows. The real, implemented class is .no-body-margin, and it's far
+ * narrower than "footers, headers, or other elements" implied: it only
+ * matches <footer>/<header> that are DIRECT children of <body> AND the
+ * first/last element of that type (body > footer.no-body-margin:last-of-type
+ * / body > header.no-body-margin:first-of-type). Neither the old
+ * (fictional) nor the real class name is used anywhere in apps/ today —
+ * corrected the docs to match reality rather than delete the utility.
  *
- * .negate-body-padding — Negates horizontal body padding only
- * .negate-body-padding-full — Negates all body padding (horizontal + bottom)
- * .negate-body-padding-bottom — Negates extra bottom body padding (1.5× multiplier)
+ * Utilities to negate body padding for a direct-child header/footer that
+ * should extend to the viewport edges.
+ *
+ * .no-body-margin — on a <footer> or <header> that is a direct child of
+ *   <body> and the last/first element of its type, respectively. Negates
+ *   horizontal body padding (both variants); the footer variant also
+ *   negates the extra 1.5× bottom padding, the header variant the top.
  *
  * Usage:
- * <footer class="negate-body-padding-full">
+ * <footer class="no-body-margin">
  *   Full-width footer content
  * </footer>
  */
@@ -207,6 +224,18 @@ body > footer.no-body-margin:last-of-type {
   }
 }
 
+/* AUDIT FLAG (2026-07-14): compare to the footer block above — that one's
+   mobile override matches its own desktop property (margin-block-end both
+   times). This header block's desktop declaration is margin-block-start,
+   but its mobile override sets margin-block-end instead — a different
+   property that isn't declared at desktop for this selector at all. Net
+   effect: at mobile, margin-block-start silently keeps the DESKTOP
+   --gap-body value (never getting the mobile --gap-body-mobile value),
+   while an unintended negative margin-block-end gets introduced that
+   wasn't present on desktop. Looks like a copy-paste typo (should almost
+   certainly be margin-block-start, matching line 1 of this rule) — not
+   fixing silently since it's a real layout change at the mobile
+   breakpoint; confirm before touching. */
 body > header.no-body-margin:first-of-type {
   margin-block-start: calc(var(--gap-body) * -1);
 

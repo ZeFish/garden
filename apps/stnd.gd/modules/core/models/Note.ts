@@ -10,6 +10,7 @@ import type { D1Database } from "@cloudflare/workers-types";
 import type Root from "./Root";
 import type Garden from "./Garden";
 import Author, { type AuthorData } from "./Author";
+import { SHORT_DOMAIN } from "../shortDomain";
 import { StandardModel } from "@stnd/server";
 import {
   slugify,
@@ -58,6 +59,8 @@ export interface NoteData {
   nano_id: string;
   owner_id: string | null;
   username?: string;
+  custom_domain?: string;
+  custom_domain_verified?: boolean;
   slug: string;
   title?: string;
   content?: string;
@@ -76,6 +79,7 @@ export interface NoteData {
     short: string;
     canonical: string;
     share: string;
+    absolute: string;
   };
   daysRemaining?: number;
   // Author as full AuthorData (serializable)
@@ -203,7 +207,7 @@ export class Note extends StandardModel<NoteData, Root> {
       row = await db
         .prepare(
           `
-            SELECT n.*, u.username, u.settings AS owner_settings FROM notes n
+            SELECT n.*, u.username, u.custom_domain, u.custom_domain_verified, u.settings AS owner_settings FROM notes n
             JOIN "user" u ON n.owner_id = u.id
             WHERE n.slug = ? AND u.username = ?
         `,
@@ -214,7 +218,7 @@ export class Note extends StandardModel<NoteData, Root> {
       const nanoId = rawId.substring(2);
       row = await db
         .prepare(
-          'SELECT n.*, u.username, u.settings AS owner_settings FROM notes n LEFT JOIN "user" u ON n.owner_id = u.id WHERE n.nano_id = ?',
+          'SELECT n.*, u.username, u.custom_domain, u.custom_domain_verified, u.settings AS owner_settings FROM notes n LEFT JOIN "user" u ON n.owner_id = u.id WHERE n.nano_id = ?',
         )
         .bind(nanoId)
         .first();
@@ -222,14 +226,14 @@ export class Note extends StandardModel<NoteData, Root> {
       if (root.garden?.isPersonal && root.garden.owner?.raw.id) {
         row = await db
           .prepare(
-            'SELECT n.*, u.username, u.settings AS owner_settings FROM notes n LEFT JOIN "user" u ON n.owner_id = u.id WHERE (n.nano_id = ? OR n.slug = ?) AND n.owner_id = ?',
+            'SELECT n.*, u.username, u.custom_domain, u.custom_domain_verified, u.settings AS owner_settings FROM notes n LEFT JOIN "user" u ON n.owner_id = u.id WHERE (n.nano_id = ? OR n.slug = ?) AND n.owner_id = ?',
           )
           .bind(rawId, rawId, root.garden.owner.raw.id)
           .first();
       } else {
         row = await db
           .prepare(
-            'SELECT n.*, u.username, u.settings AS owner_settings FROM notes n LEFT JOIN "user" u ON n.owner_id = u.id WHERE n.nano_id = ? OR n.slug = ?',
+            'SELECT n.*, u.username, u.custom_domain, u.custom_domain_verified, u.settings AS owner_settings FROM notes n LEFT JOIN "user" u ON n.owner_id = u.id WHERE n.nano_id = ? OR n.slug = ?',
           )
           .bind(rawId, rawId)
           .first();
@@ -724,22 +728,26 @@ export class Note extends StandardModel<NoteData, Root> {
       this.raw = {} as any;
     }
 
-    const SHORT_DOMAIN = "stdn.gd";
     const {
       nano_id: nanoId,
       owner_id: ownerId,
       username,
       slug,
       expires_at,
+      custom_domain,
+      custom_domain_verified,
     } = this.raw;
 
     const isAnonymous = !ownerId || ownerId === Author.ANONYMOUS_ID;
 
-    // 1. Canonical URL
+    // 1. Canonical URL — relative, always "/@username"-prefixed (or
+    // "/a"-prefixed). Deliberately viewer-origin-agnostic: this is used as
+    // a same-origin relative link, and "/@username/slug" resolves
+    // correctly no matter which domain served the current page.
     const urlPrefix = isAnonymous
       ? "/a"
       : username
-        ? Author.constructProfileUrl(username)
+        ? `/@${username.replace("@", "")}`
         : `/@${ownerId}`;
 
     // Use the slug even when it's "" — that's the root note (@user), whose
@@ -748,13 +756,31 @@ export class Note extends StandardModel<NoteData, Root> {
     const identifier = isAnonymous ? nanoId : slug ?? nanoId;
     const path = identifier ? `${urlPrefix}/${identifier}` : urlPrefix;
 
-    // 2. Short and Share URLs
+    // 2. Short, Canonical, Share and Absolute URLs
+    const absoluteBase = Author.getPublicBaseUrl({
+      custom_domain,
+      custom_domain_verified,
+    });
+    // The absolute/share path drops "/@username" when the author has a
+    // verified custom domain — their root serves notes directly, and the
+    // domain itself already disambiguates ownership (unlike the relative
+    // `path` above, which must stay origin-agnostic).
+    const isPersonalDomain = Author.isNotePersonalToOwnDomain({
+      custom_domain,
+      custom_domain_verified,
+    });
+    const absolutePath = isPersonalDomain
+      ? identifier
+        ? `/${identifier}`
+        : "/"
+      : path;
     this.raw.url = {
       short: nanoId ? `/${nanoId}` : path,
       canonical: path,
       share: nanoId
         ? `https://${SHORT_DOMAIN}/${nanoId}`
-        : `https://standard.garden${path}`,
+        : `${absoluteBase}${absolutePath}`,
+      absolute: `${absoluteBase}${absolutePath}`,
     };
 
     // 3. Expiry
@@ -772,6 +798,8 @@ export class Note extends StandardModel<NoteData, Root> {
       this.raw.author = {
         id: ownerId || "1",
         username: username || (isAnonymous ? "anonymous" : `user-${ownerId}`),
+        custom_domain,
+        custom_domain_verified,
         createdAt: this.raw.created_at || new Date().toISOString(),
         updatedAt: this.raw.updated_at || new Date().toISOString(),
       };
@@ -846,7 +874,11 @@ export class Note extends StandardModel<NoteData, Root> {
       try {
         const graftsResult = await ctxRoot.db
           .prepare(
-            "SELECT target_slug, target_owner_id, target_title, target_username, phrase FROM mycelial_grafts WHERE source_id = ?",
+            `SELECT g.target_slug, g.target_owner_id, g.target_title, g.target_username, g.phrase,
+                    u.custom_domain, u.custom_domain_verified
+             FROM mycelial_grafts g
+             LEFT JOIN "user" u ON u.id = g.target_owner_id
+             WHERE g.source_id = ?`,
           )
           .bind(this.raw.nano_id)
           .all();
@@ -886,7 +918,7 @@ export class Note extends StandardModel<NoteData, Root> {
 
         // Fetch matching notes from D1
         const dbResult = await ctxRoot.db.prepare(`
-          SELECT n.slug, n.title, n.created_at, n.excerpt, n.owner_id, u.username
+          SELECT n.slug, n.title, n.created_at, n.excerpt, n.owner_id, u.username, u.custom_domain, u.custom_domain_verified
           FROM notes n
           LEFT JOIN "user" u ON n.owner_id = u.id
           WHERE n.owner_id = ? 
@@ -908,11 +940,9 @@ export class Note extends StandardModel<NoteData, Root> {
             for (const n of feedNotes) {
               let noteUrl = "#";
               if (n.slug !== undefined) {
-                if (ctxRoot?.garden?.isPersonal && n.owner_id === ctxRoot.garden.owner?.raw.id) {
-                  noteUrl = n.slug ? `/${n.slug}` : "/";
-                } else {
-                  noteUrl = n.slug ? `/@${n.username}/${n.slug}` : `/@${n.username}`;
-                }
+                noteUrl = Author.getNoteUrl(n as any, n.slug as string, {
+                  isPersonal: Author.isNotePersonalToOwnDomain(n as any),
+                });
               }
               replacedHtml += `  <li><a href="${noteUrl}">${n.title || "Untitled"}</a></li>\n`;
             }
@@ -923,32 +953,26 @@ export class Note extends StandardModel<NoteData, Root> {
         } else {
           // "feed" type
           if (feedNotes.length > 0) {
-            replacedHtml = `<div class="note-cards dynamic-feed-cards">\n`;
+            replacedHtml = `<div class="feed-articles">\n`;
             for (const n of feedNotes) {
               let noteUrl = "#";
               if (n.slug !== undefined) {
-                if (ctxRoot?.garden?.isPersonal && n.owner_id === ctxRoot.garden.owner?.raw.id) {
-                  noteUrl = n.slug ? `/${n.slug}` : "/";
-                } else {
-                  noteUrl = n.slug ? `/@${n.username}/${n.slug}` : `/@${n.username}`;
-                }
+                noteUrl = Author.getNoteUrl(n as any, n.slug as string, {
+                  isPersonal: Author.isNotePersonalToOwnDomain(n as any),
+                });
               }
               const date = timeAgo(n.created_at);
-              const authorName = n.username || "";
               const excerpt = n.excerpt || "";
 
-              replacedHtml += `  <article class="note-card no-decoration" data-note-slug="${noteUrl.replace(/^\//, "")}">\n`;
-              replacedHtml += `    <h3 class="note-title">\n`;
+              replacedHtml += `  <article class="feed-article" data-note-slug="${n.slug || ""}">\n`;
+              replacedHtml += `    <h3 class="feed-title">\n`;
               replacedHtml += `      <a href="${noteUrl}">${n.title || "Untitled"}</a>\n`;
               replacedHtml += `    </h3>\n`;
-              replacedHtml += `    <div class="note-meta muted text-xs">\n`;
-              if (authorName) {
-                replacedHtml += `      <a href="/@${authorName}" class="note-author">${authorName}</a> - `;
-              }
-              replacedHtml += `      <span class="note-date">${date}</span>\n`;
+              replacedHtml += `    <div class="feed-meta muted text-xs">\n`;
+              replacedHtml += `      <span class="feed-date">${date}</span>\n`;
               replacedHtml += `    </div>\n`;
               if (excerpt) {
-                replacedHtml += `    <p class="note-excerpt">${excerpt}</p>\n`;
+                replacedHtml += `    <p class="feed-excerpt">${excerpt}</p>\n`;
               }
               replacedHtml += `  </article>\n`;
             }
@@ -1047,7 +1071,7 @@ export class Note extends StandardModel<NoteData, Root> {
     try {
       const params: any[] = [];
       let query =
-        "SELECT n.*, u.username FROM notes n LEFT JOIN \"user\" u ON n.owner_id = u.id WHERE n.visibility = 'public' AND (n.expires_at IS NULL OR n.expires_at > datetime('now'))";
+        "SELECT n.*, u.username, u.custom_domain, u.custom_domain_verified FROM notes n LEFT JOIN \"user\" u ON n.owner_id = u.id WHERE n.visibility = 'public' AND (n.expires_at IS NULL OR n.expires_at > datetime('now'))";
 
       if (ownerId) {
         query += " AND n.owner_id = ?";
@@ -1122,7 +1146,7 @@ export class Note extends StandardModel<NoteData, Root> {
           : "n.created_at DESC";
 
       const sql = `
-        SELECT n.*, u.username
+        SELECT n.*, u.username, u.custom_domain, u.custom_domain_verified
         FROM notes n
         LEFT JOIN "user" u ON n.owner_id = u.id
         WHERE n.visibility = 'public'
@@ -1183,7 +1207,7 @@ export class Note extends StandardModel<NoteData, Root> {
       );
 
       const sql = `
-        SELECT n.*, u.username
+        SELECT n.*, u.username, u.custom_domain, u.custom_domain_verified
         FROM notes n
         LEFT JOIN "user" u ON n.owner_id = u.id
         WHERE ${conditions.join(" AND ")}
@@ -1219,7 +1243,7 @@ export class Note extends StandardModel<NoteData, Root> {
       // Find today's most popular public note
       const result = await root.db
         .prepare(
-          `SELECT n.*, u.username
+          `SELECT n.*, u.username, u.custom_domain, u.custom_domain_verified
            FROM notes n
            LEFT JOIN "user" u ON n.owner_id = u.id
            WHERE n.visibility = 'public'
@@ -1235,7 +1259,7 @@ export class Note extends StandardModel<NoteData, Root> {
         // Fallback to ANY note from today if view count is low
         const fallback = await root.db
           .prepare(
-            `SELECT n.*, u.username
+            `SELECT n.*, u.username, u.custom_domain, u.custom_domain_verified
              FROM notes n
              LEFT JOIN "user" u ON n.owner_id = u.id
              WHERE n.visibility = 'public'
@@ -1327,7 +1351,7 @@ export class Note extends StandardModel<NoteData, Root> {
         : `AND NOT (u.tier = 'paid' AND json_extract(u.settings, '$.profileDefaults.mycelium') = false)`;
 
       const sql = `
-        SELECT n.*, u.username
+        SELECT n.*, u.username, u.custom_domain, u.custom_domain_verified
         FROM notes n
         LEFT JOIN "user" u ON n.owner_id = u.id
         WHERE (n.title LIKE ? OR n.content LIKE ?)
@@ -1533,7 +1557,7 @@ export class Note extends StandardModel<NoteData, Root> {
       const placeholders = uniqueSlugs.map(() => "?").join(",");
       // Query without visibility restrictions to detect if a private target note exists
       const query = `
-        SELECT n.nano_id, n.slug, n.owner_id, n.visibility, u.username
+        SELECT n.nano_id, n.slug, n.owner_id, n.visibility, u.username, u.custom_domain, u.custom_domain_verified
         FROM notes n
         LEFT JOIN "user" u ON n.owner_id = u.id
         WHERE n.slug IN (${placeholders})
@@ -1561,14 +1585,19 @@ export class Note extends StandardModel<NoteData, Root> {
             // Accessible (public, unlisted, or owned private note)
             if (isAnonymous) {
               validLinks.set(r.slug, `/a/${r.nano_id}`);
+            } else if (root.garden?.isPersonal && r.owner_id === root.garden.owner?.raw.id) {
+              // Same-page, same-domain wikilink within the viewer's own
+              // garden — relative is correct and simplest.
+              validLinks.set(r.slug, `/${r.slug}`);
             } else {
-              const username = r.username || r.owner_id;
-              const cleanUsername = username.replace("@", "");
-              if (root.garden?.isPersonal && r.owner_id === root.garden.owner?.raw.id) {
-                validLinks.set(r.slug, `/${r.slug}`);
-              } else {
-                validLinks.set(r.slug, `/@${cleanUsername}/${r.slug}`);
-              }
+              // Cross-author wikilink embedded in note content — canonical
+              // to the TARGET author's own domain, not the current page's.
+              validLinks.set(
+                r.slug,
+                Author.getNoteUrl(r, r.slug, {
+                  isPersonal: Author.isNotePersonalToOwnDomain(r),
+                }),
+              );
             }
           }
         }

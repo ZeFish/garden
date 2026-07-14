@@ -1,6 +1,7 @@
 @use "standard-00-variables" as *;
 /* Note: General color utilities (.text-muted, .text-subtle, .text-accent, .bg-surface, .border-*) */
-/* moved to standard-98-utilities.scss for better layer organization */
+/* moved to _standard-50-utilities.scss for better layer organization (comment said
+   "standard-98-utilities.scss" — that file doesn't exist, fixed the reference) */
 
 /* PrismJS syntax highlighting - Language agnostic tokens */
 

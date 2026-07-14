@@ -9,13 +9,13 @@
  * All gaps align to the vertical rhythm system.
  *
  * @prop {class} .grid 12-column grid container
- * @prop {class} .grid-2 through .grid-12 Predefined grid layouts (2-12 columns)
- * @prop {class} .col-1 through .col-12 Column span modifiers
- * @prop {class} .col-sm-* Responsive columns at 768px+
- * @prop {class} .col-lg-* Responsive columns at 1024px+
+ * @prop {class} .col-1 through .col-12 Column span modifiers (direct children of .grid)
+ * @prop {class} .sm\:col-* Responsive columns at max-width 768px (mobile)
+ * @prop {class} .lg\:col-* Responsive columns at min-width 1024px (desktop)
  * @prop {class} .start-{n} Start column position (1-12)
- * @prop {class} .gap-compact compact gap (1/4 space)
- * @prop {class} .gap-wide Wide gap (1.5 space)
+ * @prop {class} .grid.no-gap Removes row-gap
+ * @prop {class} .grid.compact Compact gap (--trim)
+ * @prop {class} .grid.relaxed Wide gap (--space)
  *
  * @example
  * // Basic 12-column grid with equal width columns
@@ -28,8 +28,8 @@
  *
  * // Responsive grid layout
  * <div class="grid">
- *   <div class="col-12 col-sm-6 col-lg-3">Card</div>
- *   <div class="col-12 col-sm-6 col-lg-3">Card</div>
+ *   <div class="col-12 sm:col-6 lg:col-3">Card</div>
+ *   <div class="col-12 sm:col-6 lg:col-3">Card</div>
  * </div>
  *
  * // Main content + sidebar layout
@@ -47,7 +47,21 @@
    Relies on logical properties and Harmony tokens: --base, calc(var(--space) / 4), --base-2, borders, etc.
 */
 
-/* Grid container */
+/* Grid container.
+   AUDIT FLAG (2026-07-14): [class^="grid-"] / [class^="grid"] (here and
+   at lines ~76, 83, 88, 312) are ATTRIBUTE selectors — they match against
+   the literal class="..." string, not individual class tokens. That means
+   they only match when "grid"/"grid-N" is the FIRST class listed:
+   class="grid-12 foo" matches, class="foo grid-12" does NOT. Confirmed
+   real: apps/stnd.build/modules/core/routes/index.astro uses
+   class="cover grid-12" — "grid-12" isn't first, so this rule's
+   `> * { margin: 0 }` and the min-width:0 rule below silently don't apply
+   to that element's children (min-width:0 in particular guards against
+   content blowing out grid tracks). The numbered .grid-N class rule
+   further down (~line 105) is a normal class selector and unaffected —
+   only the plain child-reset/min-width rules riding on [class^="grid"]
+   are order-fragile. Flagging — not obviously safe to just swap to a
+   class selector without checking every current [class^="grid"*] callsite. */
 .grid,
 [class^="grid-"],
 .grid-row {
@@ -91,7 +105,10 @@
   }
 }
 
-/* Gap variants aligned to rhythm */
+/* Gap variants aligned to rhythm — this is the LIVE definition (sets --gap,
+   the property actually consumed by column-gap/row-gap above). See the
+   AUDIT FLAG near line 275 for a second, dead .grid.compact/.relaxed pair
+   that sets a different, unconsumed variable. */
 :is(.grid, [class^="grid-"]).compact {
   --gap: var(--trim);
 }
@@ -267,7 +284,14 @@ hr.col-row {
   z-index: 1;
 }
 
-/* Row gap utilities for grid system */
+/* Row gap utilities for grid system. .grid.no-gap is real (row-gap is the
+   consumed property). AUDIT FLAG (2026-07-14): .grid.compact/.grid.relaxed
+   below are dead — --grid-gap is never read anywhere in this file or
+   anywhere else in packages/styles (grepped); the actual gap property
+   reads --gap, which the earlier .compact/.relaxed pair (~line 95) already
+   sets correctly. This second pair does nothing. Looks like a leftover
+   from a --gap/--grid-gap rename that only got applied to one copy.
+   Flagging rather than deleting — confirm before removing. */
 .grid.no-gap {
   row-gap: 0;
 }

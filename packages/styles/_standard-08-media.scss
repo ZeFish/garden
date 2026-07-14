@@ -4,6 +4,10 @@
 /* MEDIA                       */
 /* =========================== */
 
+/* --border currently resolves to `none` everywhere it's used in this file
+   (3 places) — see the AUDIT FLAG in _standard-02-color.scss (duplicate
+   --border declaration; the "none" copy wins). Media elements here get no
+   visible border as a result. */
 img,
 video,
 audio,
@@ -23,7 +27,11 @@ iframe,
 /* =========================== */
 .video-container:has(video) {
   position: relative;
-  /* padding-bottom: 56.25%; /* 16:9 aspect ratio */
+  /* Unlike the iframe variant in _standard-06-prose.scss, this one holds a
+     native <video> element, which has real intrinsic dimensions — the
+     legacy padding-bottom:56.25% aspect-ratio hack (disabled below) isn't
+     needed the way it is for iframes. */
+  /* padding-bottom: 56.25% — 16:9 aspect ratio, disabled, see above */
   border: none;
   box-shadow: none;
   overflow: hidden;
@@ -175,6 +183,9 @@ html.image-zoomed-active {
   display: flex;
   align-items: center;
   justify-content: center;
+  /* AUDIT FLAG (2026-07-14): padding declared twice — --space-4 always
+     wins (later, same specificity), so --gap-body above is dead. Flagging
+     rather than deleting; confirm which value was intended. */
   padding: var(--gap-body);
   padding: var(--space-4);
   margin: 0;
@@ -208,6 +219,10 @@ html.image-zoomed-active {
   transform: scale(1);
 }
 
+/* 768px is a hardcoded literal here rather than #{$small} (same value,
+   defined in _standard-00-variables.scss and used via interpolation
+   everywhere else in the framework) — coincidentally in sync today, but
+   would silently drift if $small's value ever changed. */
 @media (min-width: 768px) {
   /* Global zoomable image cursor */
   img:not([data-no-zoom]) {

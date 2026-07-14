@@ -49,9 +49,13 @@ textarea {
   border-radius: var(--radius-sm);
   color: var(--color-foreground);
   background: var(--color-surface);
-  /* shadcn-style raised effect */
+  /* shadcn-style raised effect. --border currently resolves to `none` —
+     see the AUDIT FLAG in _standard-02-color.scss. */
   border: var(--border);
   box-shadow: var(--shadow-raised);
+  /* Transparent outline at full width reserves the space a real focus
+     outline (set on :focus below) will need — prevents layout shift when
+     the outline color actually appears. */
   outline: var(--stroke-width) solid transparent;
   outline-offset: var(--stroke-width);
   transition: all var(--transition-fast);
@@ -65,7 +69,6 @@ textarea {
 
 select {
   width: 100%;
-  font-family: var(--font-interface), system-ui, sans-serif;
   font-family: var(--font-interface), system-ui, sans-serif;
   font-weight: var(--font-weight);
   padding: var(--space-d8) var(--space-d4);
@@ -276,6 +279,14 @@ input[type="checkbox"][role="switch"] {
     }
   }
 
+  /* AUDIT FLAG (2026-07-14): --color-on-cce doesn't exist anywhere —
+     almost certainly a typo for --color-on-accent (the real token, used
+     correctly elsewhere in this file, e.g. the checkbox checkmark).
+     Invalid var() with no fallback drops the whole declaration (even with
+     !important), so this switch's thumb keeps its non-hover checked color
+     (--color-surface-high, from the &:checked rule above) instead of
+     whatever this hover state was meant to show. Flagging the likely fix
+     rather than applying it blind. */
   &:checked:hover {
     &::before {
       background: var(--color-on-cce) !important;
@@ -303,10 +314,18 @@ input[type="range"] {
   /* Crucial: removes text-input borders */
   background-origin: border-box;
 
-  /*
-   * THE FILL MAGIC
-   * uses the --slider-value variable passed in the style attribute
-   */
+  /* AUDIT FLAG (2026-07-14): "THE FILL MAGIC" is completely dead — the
+     flat background color declared right after this comment's gradient
+     always wins (same property, later, same specificity). The whole
+     "filled track up to --slider-value" effect this comment describes
+     has never actually rendered. This is the same "elaborate rule,
+     silently killed by a duplicate declaration right after it" shape as
+     several other findings in this audit (--ease-aggressive, --border,
+     --shadow, .grid.compact/.relaxed, .image-zoom-overlay padding) — at
+     this point it looks like a recurring authoring habit worth watching
+     for specifically, not five unrelated one-off mistakes. Flagging
+     rather than deleting the gradient — not obvious whether the flat
+     color or the gradient fill was the intended final look. */
   background: linear-gradient(
     to right,
     var(--color-background, var(--color-accent)) 0%,

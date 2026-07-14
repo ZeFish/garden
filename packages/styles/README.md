@@ -119,9 +119,194 @@ In your main SCSS stylesheet or Astro entry point:
 
 *(jot down anything noticed here — quirks, gotchas, ideas)*
 
+### Audit log (2026-07-14 → ongoing)
+
+File-by-file pass, adding WHY-comments and checking for cascade/scope bugs.
+Fixed vs. flagged-only noted per item.
+
+**Fixed:**
+- **`$stnd-scope: ":root, body"` silently blocked frontmatter overrides.**
+  A token declared on both `:root` and `body` always resolves to `body`'s
+  own copy for anything read by a non-inherited property at-or-below
+  `<body>` (its own `max-width`/`padding`) — inheritance never kicks in
+  because `body` already has an explicit declaration. Any `:root`-only
+  override (exactly what a note's frontmatter `inlineStyle` produces) was
+  silently ineffective for `--body-max-width`, `--line-width`,
+  `--gap-body`/`--gap-header`/`--gap-footer`. Root cause fixed at the
+  scope itself (`$stnd-scope` → `:root`-only) rather than patched
+  per-token. Caught via a live production repro on francisfontaine.com.
+- **`$stnd-scope` vs `$stnd-theme-scope`** — two SCSS variables, always set
+  to the identical selector in every build config (`:root` on web,
+  `body.stnd-theme` in Obsidian) since the fix above. Pure redundancy —
+  consolidated to one (`$stnd-theme-scope`, the more widely-used name).
+- **`$elements-boxed`** (`_standard-00-variables.scss`) — defined, never
+  consumed anywhere. Deleted.
+- **Duplicate `--ease-aggressive`** — identical value declared twice in
+  `_standard-01-token.scss`. Deleted the redundant copy.
+- **`$mobile` docblock drift** — comment claimed `480px`, actual value is
+  `600px` (confirmed correct). Comment fixed to match code.
+- **`obsidian.scss` docblock drift** — claimed tokens live "inside :root";
+  actually scoped to `body.stnd-theme` (deliberately, for namespacing in
+  Obsidian's shared window). Comment corrected.
+- **`body`'s own dead `--max-width` fallback** (`_standard-07-base.scss`)
+  — `max-width: var(--body-max-width, var(--max-width))`, left over from
+  *my own* `--max-width` removal earlier this session (missed this one
+  file at the time). `--body-max-width` always has a value, so the
+  fallback never fired — harmless, but stale. Now matches `.prose`'s
+  equivalent rule (`var(--body-max-width)`, no fallback).
+- **Garbled leftover comment** (`_standard-07-base.scss`) — a `[id]`
+  block's comment repeated the same incomplete CSS fragment
+  (`background: var(--color-surface-highest);`) four times, pure noise.
+  Replaced with an actual explanation of what `scroll-margin-top` there
+  is for (keeps anchor-linked headings clear of the sticky header).
+- **`.negate-body-padding*` docblock described a nonexistent API**
+  (`_standard-07-base.scss`) — those three class names, and the usage
+  example, don't match the real implementation (`.no-body-margin`, and
+  far more restrictive: only `<footer>`/`<header>` that are direct
+  children of `<body>` and first/last-of-type). Neither name is used
+  anywhere in `apps/` today, so nothing broke in practice, but the docs
+  would have misled whoever reached for it next. Rewrote to match reality.
+- **Duplicate identical `font-family` on `select`** (`_standard-11-forms.scss`)
+  — same line twice, zero behavior difference either way. Removed one.
+- **Stale file reference** (`_standard-12-code.scss`) — comment pointed to
+  `standard-98-utilities.scss`, which doesn't exist; real file is
+  `_standard-50-utilities.scss`. Corrected.
+
+**Flagged, not fixed (needs a decision, not obviously safe to auto-fix):**
+- **`--font-header-line-height` is a dead token** (`_standard-03-typography.scss`).
+  It's a real, registered frontmatter token (`theme-tokens.js:51`) and h1/h2/h3
+  read it — but a second rule further down (`@include grid-line-height(...)`)
+  resets line-height with `!important` on every heading level, using a
+  hardcoded per-level ratio that never references the token. A note
+  setting `font-header-line-height` in frontmatter currently sees no
+  change, on any heading, ever. Not obvious which one *should* win.
+- **`.font-interface` defined twice** (`_standard-03-typography.scss`) —
+  second copy hardcodes `font-size: 12px`, silently overriding the first
+  copy's token-driven `--size-xs`.
+- **`--color-purple`/`-pink`/`-brown` never switch to dark mode**
+  (`_standard-02-color.scss`) — every other hue gets reassigned to its
+  `--color-dark-*` counterpart in the `prefers-color-scheme: dark` and
+  `[data-color-mode="dark"]` blocks; these three don't, even though the
+  dark variants are fully computed and just sitting unused. Same gap in
+  the non-OKLCH fallback block (Stage 8) — those three have no fallback
+  hex at all, old browsers, so they'd be fully unset there.
+- **`--border` declared twice, same block** (`_standard-02-color.scss`) —
+  `0 solid transparent` then `none` four lines later; the first is dead.
+- **`--shadow` repeats `--shadow-ambient` twice** (`_standard-02-color.scss`)
+  — breaks the otherwise-clean `--shadow-lg`/`--shadow-xl` progressive
+  pattern (each adds one more distinct layer). Looks like a copy-paste
+  duplicate, not an intentional doubled-opacity stack.
+- **`.grid.compact`/`.grid.relaxed` defined twice, second copy dead**
+  (`_standard-04-grid.scss`) — the live pair (~line 95) sets `--gap`
+  (the property `column-gap`/`row-gap` actually reads); a second pair
+  further down sets `--grid-gap`, which is never read anywhere in
+  `packages/styles`. Looks like a `--gap`/`--grid-gap` rename that only
+  got applied to one copy. Also fixed a docblock I'd written earlier this
+  session citing the dead copy's values (`--leading`/`--space-2`) instead
+  of the live ones (`--trim`/`--space`) — my own mistake, corrected.
+- **`[class^="grid-"]`/`[class^="grid"]`/`[class|="grid"]` are attribute
+  selectors, not class selectors** (`_standard-04-grid.scss`, several
+  spots) — they only match when "grid"/"grid-N" is the *first* class
+  listed in the element's `class` attribute; `class="grid-12 foo"` matches,
+  `class="foo grid-12"` does not. Confirmed with real markup:
+  `apps/stnd.build/modules/core/routes/index.astro` uses
+  `class="cover grid-12"` — the `min-width:0`/child-margin-reset rules
+  riding on these selectors silently don't apply there. The numbered
+  `.grid-N` class rule itself is unaffected (real class selector).
+- **`.rhythm`'s base 1x-spacing rule has no `>` combinator; every other
+  rule in the same block does** (`_standard-05-rhythm.scss`) — applies at
+  any nesting depth instead of direct children only. Possibly intentional,
+  possibly a missing `>`. Also documented (not a bug, just non-obvious):
+  every selector in this block is `:where()`-wrapped for zero specificity,
+  so which rule wins when several match the same element is decided purely
+  by source order — reordering this file would silently change behavior.
+- **`.mycelial-graft` styling is fully broken** (`_standard-06-prose.scss`)
+  — references `--color-text-muted`, `--color-primary`, `--color-surface-hover`,
+  none of which are defined anywhere in the framework (real tokens are
+  `--color-muted`/`--color-accent`; no "-hover" surface variant exists at
+  all). Border color and the entire `:hover` state currently render as
+  nothing. The same undefined `--color-primary` also leaks into
+  `packages/themes/forest/forest.scss`, and `--color-surface-hover` into
+  `apps/stnd.gd`'s `LoginView.svelte` — not isolated to this one file.
+- **Stale comment describing a selector that doesn't exist**
+  (`_standard-06-prose.scss` ~line 206) — references a `> h1:first-child`
+  rule; grepped, it's not anywhere in `packages/styles`. Whatever behavior
+  it once described isn't happening via this mechanism today.
+- **Mobile header padding-negation sets the wrong property**
+  (`_standard-07-base.scss`) — `body > header.no-body-margin:first-of-type`'s
+  desktop rule is `margin-block-start`; its mobile override sets
+  `margin-block-end` instead (the symmetric footer block does this
+  correctly — same property both times). Net effect: at mobile,
+  `margin-block-start` never picks up the mobile `--gap-body-mobile`
+  value, and an unintended negative bottom margin appears that isn't
+  there on desktop. Reads like a copy-paste typo.
+- **Duplicate `padding` on `.image-zoom-overlay`**
+  (`_standard-08-media.scss`) — `--gap-body` then `--space-4` four lines
+  later; the second always wins, first is dead.
+- **Hardcoded `768px`** (`_standard-08-media.scss`) instead of `#{$small}`
+  (same value, the shared breakpoint variable used everywhere else) —
+  coincidentally in sync today, would silently drift if `$small` changed.
+- **`--base-gap` is dead everywhere** — set in 5 places across
+  `_standard-09-lists.scss` and `_standard-50-utilities.scss`, read
+  nowhere (`var(--base-gap)` doesn't appear anywhere in `packages/styles`).
+- **`.compact`/`.relaxed` are unnamespaced and collide across 3 files**
+  — bare classes, separately (and differently) defined in
+  `_standard-09-lists.scss` (list-item spacing) and
+  `_standard-50-utilities.scss` (general utility); `_standard-04-grid.scss`'s
+  versions are qualified (`.grid.compact`) so those don't collide, but the
+  bare ones do — any element with `class="compact"` containing `<li>`
+  children gets both rule sets whether that's wanted or not.
+- **`.display-flex` isn't a real class** (`_standard-09-lists.scss`) —
+  the actual flex utility is `.flex`. This list-spacing override rule
+  only ever fires via its inline-`style` fallback check, never via a
+  class, since nothing in the framework applies `.display-flex`.
+- **Invalid CSS: `min-height: var(--line-height)`**
+  (`_standard-10-tables.scss`) — `min-height` requires a length;
+  `--line-height` is always a unitless multiplier (e.g. `1.414`).
+  Browsers silently drop invalid declarations, so this currently does
+  nothing. Probably meant to guarantee a minimum row height.
+- **`--color-on-cce` is an undefined typo** (`_standard-11-forms.scss`,
+  the range-switch's `:checked:hover` thumb) — almost certainly meant
+  `--color-on-accent` (the real token, used correctly elsewhere in the
+  same file). Invalid `var()` drops the declaration entirely, even with
+  `!important`, so the thumb just keeps its non-hover checked color.
+- **"THE FILL MAGIC" range-slider gradient is completely dead**
+  (`_standard-11-forms.scss`) — an elaborate comment describes a
+  `--slider-value`-driven fill gradient, then the very next line
+  overrides `background` with a flat color, unconditionally. The effect
+  has never rendered. **Meta-note**: this is now the 6th instance in this
+  audit of the exact same shape — an elaborate/intentional rule silently
+  killed by a duplicate declaration placed right after it
+  (`--ease-aggressive`, `--border`, `--shadow`, `.grid.compact`/`.relaxed`,
+  `.image-zoom-overlay` padding, now this). Worth treating as a known
+  recurring pattern in this codebase, not five-plus unrelated one-offs —
+  whoever wrote these may have a habit of prototyping a value, then
+  "finalizing" it by adding a new declaration below instead of editing
+  the original.
+
+**Where the mechanism is real but the hook is currently unused:**
+- `--corner` (theme override for `--radius`) — documented, no theme sets
+  it yet. Not dead, just unclaimed.
+
+### How to keep this going
+
+Batches (see `packages/styles/*.scss`, foundation → layout → elements →
+components → modes → utilities): work through in dependency order, add
+WHY-comments for anything non-obvious, append findings above as they
+surface. Ask before silently fixing anything with real blast radius;
+docblock drift / dead code / pure redundancy are safe to just fix inline.
+
+**Gotcha for whoever writes the comments**: Sass block comments (`/* */`)
+are interpolation-aware — `#{$i}` (or any `#{...}`) written literally
+inside a comment, describing a `@for` loop's output, gets evaluated as
+real Sass and breaks the build with "Undefined variable" if that variable
+isn't in scope at the comment's location. Learned this the hard way
+auditing `_standard-04-grid.scss` (2026-07-14) — write `.grid-N`, not
+`.grid-#{$i}`, when a comment needs to describe generated class names.
+
 ## Todo
 
-- [ ] **CSS framework audit / cleanup** — verify that everything is still up to our standard (the initial draft is old; a cleanup is likely possible).
+- [ ] **CSS framework audit / cleanup** *(in progress since 2026-07-14 — see Audit log above; batch 5/8 done, 20 items flagged awaiting a decision)*
 - [ ] Feeds into the future theme creation/editing UX (see `@stnd/themes` Todo) — that UX will need to expose these tokens live.
 
 ---

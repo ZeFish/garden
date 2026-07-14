@@ -8,6 +8,7 @@
  */
 
 import { timeAgo } from "@stnd/utils";
+import Author from "@modules/core/models/Author";
 
 export interface Props {
   noteMeta: any; // Note metadata with ID
@@ -75,16 +76,18 @@ try {
   console.error("NoteRelated: Failed to fetch related notes", err);
 }
 
-// Construct URLs for related notes
-const root = (Astro.locals as any)?.root;
-const garden = root?.garden;
+// Construct URLs for related notes. Each item is canonical to ITS OWN
+// author's domain — not the current page's origin — since a related note
+// may belong to a different author.
 const relatedWithUrls = relatedNotes.map((item) => {
   const raw = item.raw || item;
-  const isPersonal = garden?.isPersonal && raw.owner_id === garden.owner?.raw.id;
-  const path = isPersonal ? `/${raw.slug}` : `/@${raw.username || `user-${raw.owner_id}`}/${raw.slug}`;
   return {
     ...raw,
-    url: `${Astro.url.origin}${path}`,
+    url: Author.getNoteUrl(
+      { username: raw.username, id: raw.owner_id, custom_domain: raw.custom_domain, custom_domain_verified: raw.custom_domain_verified },
+      raw.slug,
+      { isPersonal: Author.isNotePersonalToOwnDomain(raw) },
+    ),
     timeAgo: timeAgo(raw.created_at),
   };
 });

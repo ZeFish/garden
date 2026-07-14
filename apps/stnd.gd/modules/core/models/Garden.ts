@@ -32,6 +32,7 @@ import type { Note } from "./Note";
 import type { APIContext } from "astro";
 import Log from "@stnd/log";
 import ThemeResolver from "./ThemeResolver";
+import { SHORT_DOMAIN } from "../shortDomain";
 
 const gardenLog = Log({ scope: "Garden" });
 
@@ -96,7 +97,7 @@ export default class Garden {
     const hostname = url.hostname;
 
     // Standard domains that represent the "Commons"
-    const STANDARD_DOMAINS = ["standard.garden", "stdn.gd", "localhost"];
+    const STANDARD_DOMAINS = ["standard.garden", SHORT_DOMAIN, "localhost"];
     const isStandardDomain = STANDARD_DOMAINS.some(
       (d) => hostname === d || hostname.endsWith(`.${d}`),
     );
@@ -231,7 +232,7 @@ export default class Garden {
     // Default Sorting variables
     let orderClause = "ORDER BY n.updated_at DESC";
     let query = `
-      SELECT n.*, u.username
+      SELECT n.*, u.username, u.custom_domain, u.custom_domain_verified
       FROM notes n
       LEFT JOIN "user" u ON n.owner_id = u.id
       ${whereClause}
@@ -245,7 +246,7 @@ export default class Garden {
       const today = new Date().toISOString().split("T")[0]; // "2026-06-27"
       orderClause = `ORDER BY (n.nano_id || '${today}') ASC`;
       query = `
-        SELECT n.*, u.username
+        SELECT n.*, u.username, u.custom_domain, u.custom_domain_verified
         FROM notes n
         LEFT JOIN "user" u ON n.owner_id = u.id
         ${whereClause}
@@ -257,7 +258,7 @@ export default class Garden {
     // Handle "roots" (recently cited/linked notes)
     if (sort === "roots") {
       query = `
-        SELECT DISTINCT n.*, u.username, MAX(e.created_at) as connection_created_at
+        SELECT DISTINCT n.*, u.username, u.custom_domain, u.custom_domain_verified, MAX(e.created_at) as connection_created_at
         FROM notes n
         JOIN edges e ON e.target_slug = n.slug AND (e.target_owner_id = n.owner_id OR e.target_owner_id IS NULL)
         LEFT JOIN "user" u ON n.owner_id = u.id

@@ -37,7 +37,7 @@ export function sanitizeCssColor(value) {
 
   // Allow oklch: oklch(l c h) or oklch(l c h / a)
   if (
-    /^oklch\(\s*[\d.]+\s+[\d.]+\s+[\d.]+(\s*\/\s*[\d.]+)?\s*\)$/.test(trimmed)
+    /^oklch\(\s*[\d.]+%?\s+[\d.]+%?\s+[\d.]+(?:deg|rad|turn)?\s*(?:\/\s*[\d.]+%?)?\s*\)$/i.test(trimmed)
   ) {
     return trimmed;
   }

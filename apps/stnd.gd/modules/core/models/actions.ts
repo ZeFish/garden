@@ -243,7 +243,7 @@ export const actions = {
       if (isPayingPersonal && garden?.owner?.id) {
         results = await root.db
           .prepare(
-            `SELECT n.nano_id, n.slug, n.owner_id, n.title, n.excerpt, u.username
+            `SELECT n.nano_id, n.slug, n.owner_id, n.title, n.excerpt, u.username, u.custom_domain, u.custom_domain_verified
              FROM search_index si
              JOIN notes n ON si.nano_id = n.nano_id
              LEFT JOIN "user" u ON n.owner_id = u.id
@@ -257,7 +257,7 @@ export const actions = {
       } else {
         results = await root.db
           .prepare(
-            `SELECT n.nano_id, n.slug, n.owner_id, n.title, n.excerpt, u.username
+            `SELECT n.nano_id, n.slug, n.owner_id, n.title, n.excerpt, u.username, u.custom_domain, u.custom_domain_verified
              FROM search_index si
              JOIN notes n ON si.nano_id = n.nano_id
              LEFT JOIN "user" u ON n.owner_id = u.id
@@ -269,7 +269,16 @@ export const actions = {
           .bind(input.q, input.limit)
           .all();
       }
-      return { success: true, data: results.results || [] };
+      // Each result is canonical to its OWN author's domain — search spans
+      // many different authors, so it must not assume the current garden's
+      // origin (or a bare relative slug, which was missing "/@username").
+      const data = (results.results || []).map((row: any) => ({
+        ...row,
+        url: Author.getNoteUrl(row, row.slug, {
+          isPersonal: Author.isNotePersonalToOwnDomain(row),
+        }),
+      }));
+      return { success: true, data };
     },
   }),
 

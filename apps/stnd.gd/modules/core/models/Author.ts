@@ -152,17 +152,60 @@ export default class Author {
     return data.displayName || data.username || `Author ${data.id}`;
   }
 
-  /**
-   * Static helper for profile URLs
-   */
-  static constructProfileUrl(
-    username?: string,
-    id?: string,
-    baseUrl: string = "",
+  /** Author's own canonical origin: verified custom domain, else standard.garden. */
+  static readonly STANDARD_ORIGIN = "https://standard.garden";
+
+  static getPublicBaseUrl(
+    author: Pick<AuthorData, "custom_domain" | "custom_domain_verified"> | null | undefined,
   ): string {
-    let uname = username || `user-${id}`;
-    const clean = uname.replace("@", "");
-    return `${baseUrl}/@${clean}`;
+    if (author?.custom_domain && author.custom_domain_verified) {
+      return `https://${author.custom_domain}`;
+    }
+    return Author.STANDARD_ORIGIN;
+  }
+
+  /**
+   * Canonical profile URL for an author (absolute).
+   */
+  static getProfileUrl(
+    author: Pick<AuthorData, "custom_domain" | "custom_domain_verified"> & {
+      username?: string;
+      id?: string;
+    },
+  ): string {
+    const base = Author.getPublicBaseUrl(author);
+    const uname = (author.username || `user-${author.id}`).replace("@", "");
+    return `${base}/@${uname}`;
+  }
+
+  /**
+   * Canonical note URL for a note owned by `author`. Intrinsic to
+   * (author, slug) — NOT dependent on who is viewing or what page linked
+   * here. `opts.isPersonal` = author has a verified custom domain, so the
+   * root serves `/slug` instead of `/@username/slug`.
+   */
+  static getNoteUrl(
+    author: Pick<AuthorData, "custom_domain" | "custom_domain_verified"> & {
+      username?: string;
+      id?: string;
+    },
+    slug: string,
+    opts: { isPersonal?: boolean } = {},
+  ): string {
+    const base = Author.getPublicBaseUrl(author);
+    if (opts.isPersonal) return slug ? `${base}/${slug}` : base;
+    const uname = (author.username || `user-${author.id}`).replace("@", "");
+    return slug ? `${base}/@${uname}/${slug}` : `${base}/@${uname}`;
+  }
+
+  /**
+   * True when a verified custom domain means this author's notes drop the
+   * "/@username" segment (their root domain serves notes directly).
+   */
+  static isNotePersonalToOwnDomain(
+    author: Pick<AuthorData, "custom_domain" | "custom_domain_verified"> | null | undefined,
+  ): boolean {
+    return !!(author?.custom_domain && author.custom_domain_verified);
   }
 
   // ============================================================================
@@ -486,13 +529,13 @@ export default class Author {
   static async resolveApiKey(
     db: any,
     apiKey: string,
-  ): Promise<{ id: string; username: string; email?: string; tier?: string; role?: string } | null> {
+  ): Promise<{ id: string; username: string; email?: string; tier?: string; role?: string; custom_domain?: string; custom_domain_verified?: boolean } | null> {
     if (!apiKey || typeof apiKey !== "string") return null;
     const keyHash = await Author.hashApiKey(apiKey);
 
     const appKeyRow = await db
       .prepare(
-        `SELECT u.id, u.username, u.email, u.tier, u.role FROM api_keys k
+        `SELECT u.id, u.username, u.email, u.tier, u.role, u.custom_domain, u.custom_domain_verified FROM api_keys k
          JOIN "user" u ON u.id = k.user_id WHERE k.key_hash = ?`,
       )
       .bind(keyHash)
@@ -507,7 +550,7 @@ export default class Author {
     }
 
     const legacyRow = await db
-      .prepare('SELECT id, username, email, tier, role FROM "user" WHERE api_key_hash = ?')
+      .prepare('SELECT id, username, email, tier, role, custom_domain, custom_domain_verified FROM "user" WHERE api_key_hash = ?')
       .bind(keyHash)
       .first();
     return legacyRow ?? null;
@@ -568,7 +611,7 @@ export default class Author {
     // Dynamic import replaced with NoteDefault
 
     const query = `
-      SELECT n.*, u.username
+      SELECT n.*, u.username, u.custom_domain, u.custom_domain_verified
       FROM notes n
       LEFT JOIN "user" u ON n.owner_id = u.id
       WHERE n.owner_id = ? AND n.visibility = 'public'

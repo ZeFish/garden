@@ -327,6 +327,17 @@
   --color-bold: var(--color-light-bold, var(--color-foreground));
   --color-on-accent: var(--color-background);
 
+  /* AUDIT FLAG (2026-07-14): --color-purple/--color-pink/--color-brown are
+     never reassigned to --color-dark-purple/-pink/-brown anywhere — not in
+     the @media (prefers-color-scheme: dark) block below, not in either
+     [data-color-mode="dark"] block, not in the dark-triggering [data-theme]
+     block. All three --color-dark-* variants are fully computed (Stage 2B)
+     and simply unused. Every other hue (red/orange/yellow/green/cyan/blue/
+     magenta) does get reassigned in all those places — this looks like an
+     oversight (three hues added after the reassignment lists were written)
+     rather than intentional. Flagging rather than fixing in 3-4 places at
+     once; confirm before touching. */
+
   /* ===================================================================
      STAGE 4: COMPUTED SEMANTIC COLORS
      Derived from the scheme-aware --color-foreground/--color-background.
@@ -375,7 +386,11 @@
     inset 0 1px 0 0 var(--color-highlight), 0 0 0 1px var(--color-border),
     var(--shadow-ambient);
 
-  /* Composed presets */
+  /* Composed presets. AUDIT FLAG (2026-07-14): --shadow repeats
+     --shadow-ambient twice, breaking the otherwise-clean progressive
+     pattern (lg = ambient+lift, xl = ambient+lift+glow) — looks like a
+     copy-paste duplicate rather than an intentional doubled-opacity stack.
+     Flagging rather than changing to a single layer; confirm intent. */
   --shadow: var(--shadow-ambient), var(--shadow-ambient);
   --shadow-lg: var(--shadow-ambient), var(--shadow-lift);
   --shadow-xl: var(--shadow-ambient), var(--shadow-lift), var(--shadow-glow);
@@ -407,6 +422,11 @@
   /* ===================================================================
      STAGE 6: DESIGN TOKENS (Border Shorthands)
      =================================================================== */
+  /* AUDIT FLAG (2026-07-14): --border is declared twice in this block —
+     "0 solid transparent" here, then "none" 4 lines down. The second
+     always wins (same rule, later declaration), so this first line is
+     dead — --border always resolves to "none" today, never this value.
+     Flagging rather than deleting; confirm which value was intended. */
   --border: 0 solid transparent;
   --border-transparent: var(--stroke-width) solid transparent;
   --border-accent: var(--stroke-width) solid
@@ -614,6 +634,11 @@
    STAGE 8: FALLBACKS — Graceful Degradation
    Browsers without OKLCH support (Safari <16.4, Chrome <111, FF <113)
    get concrete color values so the UI remains usable.
+
+   AUDIT FLAG (2026-07-14): same gap as the dark-mode-switch flag above —
+   no --color-light-purple/-pink/-brown or --color-dark-purple/-pink/-brown
+   fallbacks here. In a non-OKLCH browser those three end up fully unset
+   (not just wrong-shade) since they're normally built via oklch(from ...).
    ===================================================================== */
 @supports not (color: oklch(50% 0.2 180)) {
   #{$stnd-theme-scope} {

@@ -97,7 +97,10 @@ try {
             if (normalizedUsername) {
                 const { Note } = await import('@modules/core/models/Note');
                 const profileNote = await Note.load(root, `@${normalizedUsername}`);
-                if (profileNote && profileNote.raw?.visibility === 'public') {
+                // "unlisted" still renders here — @username IS this note's
+                // own direct address, not a discovery surface. Only
+                // "private" (owner-only) should hide it from visitors.
+                if (profileNote && profileNote.raw?.visibility !== 'private') {
                     const rendered = await profileNote.render({ root });
                     profileHtml = rendered?.html || undefined;
                     profileTheme = rendered?.meta?.theme || undefined;

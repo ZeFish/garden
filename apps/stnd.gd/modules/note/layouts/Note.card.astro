@@ -37,7 +37,9 @@ const noteList = notes || (note ? [note] : []);
       const raw = item.raw;
       const title = raw.title || "Untitled";
       const excerpt = raw.excerpt || "";
-      const noteUrl = raw.url?.canonical || "#";
+      // Cards can list notes from many different authors (e.g. commons/mycelium
+      // browse) — always canonical to the note's own author's domain.
+      const noteUrl = raw.url?.absolute || raw.url?.canonical || "#";
       const date = timeAgo(raw.created_at);
 
       // Determine author display (hide for anonymous)
@@ -50,7 +52,7 @@ const noteList = notes || (note ? [note] : []);
       return (
         <article
           class={`note-card no-decoration${isPrivate ? ` ${visibility}` : ""}`}
-          data-note-slug={noteUrl.replace(/^\//, "")}
+          data-note-slug={raw.slug}
         >
           <h3 class="note-title">
             <a href={noteUrl}>{title}</a>
@@ -58,7 +60,7 @@ const noteList = notes || (note ? [note] : []);
           {!hideMeta && (
             <div class="note-meta muted text-xs">
               {authorName && (
-                <a href={`/@${authorName}`} class="note-author">
+                <a href={Author.getProfileUrl(raw)} class="note-author">
                   {authorName}
                 </a>
               )}

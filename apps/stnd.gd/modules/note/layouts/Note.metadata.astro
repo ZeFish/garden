@@ -6,6 +6,7 @@
  * Uses server:defer to load dynamic data (view counts, citations) without blocking.
  */
 import { formatDate } from "@stnd/utils";
+import Author from "@modules/core/models/Author";
 
 export interface Props {
   noteMeta: any; // Note metadata with ID
@@ -118,7 +119,9 @@ if (expiresAt && note && typeof note.getDaysUntilNoteExpires === "function") {
   <li>
     <a
       class="no-decoration"
-      href={`/@${note?.raw?.author?.username || note?.raw?.author || "standard"}`}
+      href={note?.raw?.author?.username
+        ? Author.getProfileUrl(note.raw.author)
+        : `/@${note?.raw?.author || "standard"}`}
     >
       {note?.raw?.author?.username || note?.raw?.author || "Standard"}</a
     >

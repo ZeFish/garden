@@ -278,7 +278,20 @@ a.btn:disabled {
     text-decoration-thickness: 0.112em;
   }
 
-  /* Loop through the list to create .badge-outline, .badge-ghost, etc. */
+  /* AUDIT FLAG (2026-07-14): this loop looks like dead weight. It
+     generates `.badge.secondary { @extend .badge; }` etc. — but an
+     element matching `.badge.secondary` already matches plain `.badge`
+     by definition (nesting via `&`), so re-extending `.badge` onto it
+     changes nothing about the compiled output; it just adds redundant
+     selectors to `.badge`'s own rule. The actual variant styling
+     (`.badge.secondary`, `.badge.outline`, `.badge.ghost`,
+     `.badge.destructive` — 4 of the 5 $types) is hand-written separately
+     further down this file, unrelated to this loop. The comment's own
+     claim ("create .badge-outline, .badge-ghost") doesn't even match what
+     this generates (`.badge.outline`, nested — hyphenated standalone
+     classes, not compound ones). Reads like leftover scaffolding from an
+     earlier approach. Flagging rather than deleting — confirm nothing
+     relies on the extra selectors this adds to `.badge`'s compiled rule. */
   @each $type in $types {
     &.#{$type} {
       @extend .badge;
@@ -915,6 +928,13 @@ details .callout-fold {
  * Actions within alerts (links, buttons) should be visually distinct but not
  * overwhelming. This provides subtle styling that inherits the alert's color.
  */
+/* AUDIT FLAG (2026-07-14): --alert-border-color is undefined anywhere in
+   the framework — the docblock above claims this "inherits the alert's
+   color", but .alert's actual token is --color-alert (see the .alert rule
+   ~line 351), not --alert-border-color. Invalid var() with no fallback
+   means this text renders in whatever color it would inherit by default,
+   not the alert's tint. Likely meant var(--color-alert) — flagging rather
+   than guessing. */
 .alert-action {
   display: inline-block;
   margin-inline-start: var(--space-d2);

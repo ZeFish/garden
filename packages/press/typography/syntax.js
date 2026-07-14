@@ -85,7 +85,7 @@ function registerPattern(name, options, handler) {
  * @param {Function} handler - Handler function
  * @returns {string} - Processed content
  */
-function processSmartParagraph(content, name, handler) {
+function processSmartParagraph(content, name, handler, context) {
   // Match ::name at line start, followed by newlines and paragraph content
   // The paragraph continues until a blank line (two newlines in a row)
   // Regex explains:
@@ -105,6 +105,7 @@ function processSmartParagraph(content, name, handler) {
         name,
         content: paragraph.trim(),
         raw: fullMatch,
+        context,
       });
     } catch (error) {
       log.error(`Error in smart pattern ::${name}:`, error);
@@ -122,7 +123,7 @@ function processSmartParagraph(content, name, handler) {
  * @param {Function} handler - Handler function
  * @returns {string} - Processed content
  */
-function processInline(content, name, handler) {
+function processInline(content, name, handler, context) {
   const regex = new RegExp(`^[ \t>]*::${name}\\s+([^\\n]+)`, "gm");
 
   return content.replace(regex, (fullMatch, value) => {
@@ -133,6 +134,7 @@ function processInline(content, name, handler) {
         value: String(value).trim(),
         args: String(value).trim(),
         raw: fullMatch,
+        context,
       });
     } catch (error) {
       log.error(`Error in inline pattern ::${name}:`, error);
@@ -154,7 +156,7 @@ function processInline(content, name, handler) {
  * @param {Function} handler - Handler function
  * @returns {string} - Processed content
  */
-function processStandalone(content, name, handler) {
+function processStandalone(content, name, handler, context) {
   const regex = new RegExp(`^[ \t>]*::${name}[ \t]*([^\\n]*)$`, "gm");
 
   return content.replace(regex, (fullMatch, value) => {
@@ -165,6 +167,7 @@ function processStandalone(content, name, handler) {
         value: String(value).trim(),
         args: String(value).trim(),
         raw: fullMatch,
+        context,
       });
     } catch (error) {
       log.error(`Error in standalone pattern ::${name}:`, error);
@@ -182,7 +185,7 @@ function processStandalone(content, name, handler) {
  * @param {Function} handler - Handler function
  * @returns {string} - Processed content
  */
-function processBlock(content, name, handler) {
+function processBlock(content, name, handler, context) {
   // Regex explains:
   // 1. ^[ \t>]* -> Start of line, optional spaces/quotes
   // 2. ::${name} -> Pattern start
@@ -200,6 +203,7 @@ function processBlock(content, name, handler) {
         args: String(args || "").trim(),
         content: String(innerContent || "").trim(),
         raw: fullMatch,
+        context,
       });
     } catch (error) {
       log.error(`Error in block pattern ::${name}:`, error);
@@ -243,22 +247,22 @@ export function transform(content, context = {}) {
 
     // Process smart paragraph patterns
     if (type === "smart") {
-      result = processSmartParagraph(result, name, handler);
+      result = processSmartParagraph(result, name, handler, context);
     }
 
     // Process inline patterns
     if (type === "inline") {
-      result = processInline(result, name, handler);
+      result = processInline(result, name, handler, context);
     }
 
     // Process standalone patterns (bare directive, optional label)
     if (type === "standalone") {
-      result = processStandalone(result, name, handler);
+      result = processStandalone(result, name, handler, context);
     }
 
     // Process block patterns
     if (type === "block") {
-      result = processBlock(result, name, handler);
+      result = processBlock(result, name, handler, context);
     }
   }
 
@@ -391,7 +395,11 @@ registerPattern("subtle", { type: "inline", priority: 60 }, (match) => {
 //   ::download Toutes les photos → uses the given label
 registerPattern("download", { type: "standalone", priority: 60 }, (match) => {
   const label = (match.value || "").trim();
-  return `<button type="button" class="btn note-download" data-note-download>${label}</button>\n`;
+  const html = `<button type="button" class="btn note-download" data-note-download>${label}</button>\n`;
+  if (match.context && typeof match.context.preserve === "function") {
+    return match.context.preserve(html);
+  }
+  return html;
 });
 
 /**
@@ -666,24 +674,30 @@ registerPattern("video", { type: "inline", priority: 40 }, (match) => {
   const url = String(match.value || "").trim();
   if (!url) return "";
 
+  let html = "";
   const ytId = extractYouTubeId(url);
   if (ytId) {
-    return `<div class="video-container">
+    html = `<div class="video-container">
   <iframe src="https://www.youtube-nocookie.com/embed/${ytId}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
 </div>\n`;
-  }
-
-  const vimeoId = extractVimeoId(url);
-  if (vimeoId) {
-    return `<div class="video-container">
+  } else {
+    const vimeoId = extractVimeoId(url);
+    if (vimeoId) {
+      html = `<div class="video-container">
   <iframe src="https://player.vimeo.com/video/${vimeoId}" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
 </div>\n`;
-  }
-
-  // Fallback to native video tag
-  return `<div class="video-container">
+    } else {
+      // Fallback to native video tag
+      html = `<div class="video-container">
   <video src="${url}" controls preload="metadata"></video>
 </div>\n`;
+    }
+  }
+
+  if (match.context && typeof match.context.preserve === "function") {
+    return match.context.preserve(html, true);
+  }
+  return html;
 });
 
 // Form
@@ -720,18 +734,29 @@ registerPattern("form", { type: "block", priority: 40 }, (match) => {
   html += `  <button type="submit" class="button button-primary">Send</button>\n`;
   html += `</form>\n`;
 
+  if (match.context && typeof match.context.preserve === "function") {
+    return match.context.preserve(html, true);
+  }
   return html;
 });
 
 // Dynamic Feed & List Directives
 registerPattern("feed", { type: "inline", priority: 40 }, (match) => {
   const query = String(match.value || "").trim();
-  return `<div class="dynamic-feed-placeholder" data-feed-type="feed" data-feed-query="${query}"></div>\n`;
+  const html = `<div class="dynamic-feed-placeholder" data-feed-type="feed" data-feed-query="${query}"></div>\n`;
+  if (match.context && typeof match.context.preserve === "function") {
+    return match.context.preserve(html, true);
+  }
+  return html;
 });
 
 registerPattern("list", { type: "inline", priority: 40 }, (match) => {
   const query = String(match.value || "").trim();
-  return `<div class="dynamic-feed-placeholder" data-feed-type="list" data-feed-query="${query}"></div>\n`;
+  const html = `<div class="dynamic-feed-placeholder" data-feed-type="list" data-feed-query="${query}"></div>\n`;
+  if (match.context && typeof match.context.preserve === "function") {
+    return match.context.preserve(html, true);
+  }
+  return html;
 });
 
 // Export for testing/debugging

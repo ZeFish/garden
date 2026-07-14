@@ -25,7 +25,7 @@ export async function searchNotes(query) {
                 owner_id: note.owner_id,
                 icon: "note",
                 type: "search-result",
-                url: note.slug.startsWith('/') ? note.slug : `/${note.slug}`,
+                url: note.url,
             }));
         }
         return [];

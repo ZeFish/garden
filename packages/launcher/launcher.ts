@@ -420,7 +420,7 @@ export function computeMatches(
     const aiPromptItem: LauncherResult = {
       title: "Demander à l'IA du Jardin",
       desc: `Obtenir une réponse basée sur vos notes pour : "${query}"`,
-      icon: "ph:sparkles",
+      icon: "ph:sparkle",
       type: "view",
       trigger: "::ask",
       action: () => launcherView("::ask", { question: query }),

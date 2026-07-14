@@ -12,6 +12,7 @@ import Header from "./Header.astro";
 import Footer from "./Footer.astro";
 import StndInit from "@stnd/layout/StndInit.astro";
 import Hook from "@stnd/core/Hook";
+import Author from "@modules/core/models/Author";
 
 import { ClientRouter } from "astro:transitions";
 
@@ -58,6 +59,14 @@ const {
 
 // Determine theme: explicit prop > user preference > default
 const theme = propTheme || root?.user?.raw?.preferences?.theme || "garden";
+
+// Canonical/OG site origin — prefer the note's own author (a note can
+// belong to a different author than the current request's resolved
+// garden) over the current garden owner, which is only correct for
+// profile/index pages.
+const metaSiteUrl = Author.getPublicBaseUrl(
+  note?.raw ?? root?.garden?.owner?.raw,
+);
 ---
 
 <!doctype html>
@@ -119,6 +128,7 @@ const theme = propTheme || root?.user?.raw?.preferences?.theme || "garden";
       rssFeedTitle={rssFeedTitle}
       faviconPath="/assets/favicon"
       headExtensions={headExtras}
+      siteUrl={metaSiteUrl}
     />
 
     {/* Per-user custom CSS — injected ONLY on an isolated origin (custom domain

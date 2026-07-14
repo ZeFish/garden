@@ -14,6 +14,7 @@ import {
   getCurrentWriterPath,
   getCurrentShortUrl,
 } from "./urls";
+import { SHORT_DOMAIN } from "@modules/core/shortDomain";
 import { copyToClipboard } from "@stnd/client/copy-to-clipboard";
 import { confirm } from "@stnd/ui/dialog.js";
 import Log from "@stnd/log";
@@ -122,7 +123,7 @@ export async function copyNoteLink() {
     // Prefer nano_id from the Share button (server-rendered) for a reliable short URL.
     // getCurrentShortUrl() only works when the nano_id is in the URL path (anonymous notes).
     const nanoId = document.querySelector<HTMLElement>("[data-nano-id]")?.dataset.nanoId;
-    const shortUrl = nanoId ? `https://stnd.gd/${nanoId}` : getCurrentShortUrl();
+    const shortUrl = nanoId ? `https://${SHORT_DOMAIN}/${nanoId}` : getCurrentShortUrl();
     const success = await copyToClipboard(shortUrl);
 
     if (success) {

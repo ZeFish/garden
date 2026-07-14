@@ -1,7 +1,7 @@
 ---
 aliases: []
-created: 2026-07-08 15:09
-modified: 2026-07-08 15:09
+created: 2026-07-14 15:03
+modified: 2026-07-14 15:03
 cssclasses: []
 maturity: sprout
 mode: read
@@ -56,42 +56,6 @@ snippet: false
       .dark {
         --color-accent: var(--color-dark-accent);
         --color-bold: var(--color-dark-accent);
-      }
-
-      /* Minimal heading labels (useful while developing themes) */
-      :is(h1, h2, h3, h4, h5, h6)::before {
-        content: "";
-        opacity: 12%;
-        font-family: var(--font-monospace);
-        font-style: italic;
-        position: absolute;
-        top: 0;
-        left: calc(var(--space) * -1);
-        transform: translateX(-100%);
-      }
-
-      h1::before {
-        content: "h1";
-      }
-
-      h2::before {
-        content: "h2";
-      }
-
-      h3::before {
-        content: "h3";
-      }
-
-      h4::before {
-        content: "h4";
-      }
-
-      h5::before {
-        content: "h5";
-      }
-
-      h6::before {
-        content: "h6";
       }
 
       /* Pre/code treatment — keep it readable against the parchment */
