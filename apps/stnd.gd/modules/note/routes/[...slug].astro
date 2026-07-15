@@ -15,8 +15,7 @@ import NoteMetadata from "@modules/note/layouts/Note.metadata.astro";
 import NoteBacklinks from "@modules/note/layouts/Note.backlinks.astro";
 import NoteRelated from "@modules/note/layouts/Note.related.astro";
 import Base from "@modules/core/layouts/Base.astro";
-import PasswordGate from "@modules/password-gate/PasswordGate.astro";
-import { resolveNoteGateState } from "@modules/password-gate/server/note-gate";
+import { runPipeline } from "virtual:stnd/hooks";
 import Log from "@stnd/log";
 import type { Note as NoteType } from "@modules/core/models/Note";
 import Author from "@modules/core/models/Author";
@@ -99,7 +98,18 @@ if (note) {
 
 // Check ownership (only for database notes)
 const isOwner = root?.user?.raw?.id === note?.raw?.owner_id && root?.user?.raw?.isAuthenticated;
-const { isLocked, passwordHash } = await resolveNoteGateState(note, !!isOwner);
+
+// Ask any registered `note:render` module whether it wants to override how
+// this note renders (password-gate today; paywall/region-lock etc. could
+// register the same hook later without this route changing).
+const renderResult = await runPipeline(
+  "note:render",
+  { override: false, Component: null, props: {} },
+  { note, isOwner: !!isOwner },
+);
+const isLocked = renderResult.override;
+const GateComponent = renderResult.Component;
+const gateProps = renderResult.props;
 
 // Resolve Identity
 const username = note?.raw?.username;
@@ -147,6 +157,7 @@ const hideLayout = !!(gardenBrand === false || gardenBrand === 'false');
 
 {note && (
 <Base
+  title={note.title || note.raw.title}
   note={note}
   subTitle={authorLink}
   primaryTitle={isProfileNote ? "" : undefined}
@@ -195,15 +206,9 @@ const hideLayout = !!(gardenBrand === false || gardenBrand === 'false');
     }
   </Fragment>
 
-  <script>
-    // Note-page client behaviors are kept in the note module.
-    import "@modules/note/client/note-download";
-    import "@modules/note/client/note-route-actions";
-  </script>
-
   {
-    isLocked ? (
-      <PasswordGate passwordHash={passwordHash} noteTitle={note.title || note.raw.title} noteId={String(note.raw.id)} />
+    isLocked && GateComponent ? (
+      <GateComponent {...gateProps} />
       <template id="gated-content">
         <main class="rhythm prose note" data-gated-main>
           <Forest noteMeta={note.raw} />

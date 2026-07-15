@@ -3,6 +3,10 @@ title: "@stnd/fonts"
 aliases: []
 created: 2026-07-05 07:40
 modified: 2026-07-05 19:19
+last_audited: 2026-07-14
+audit_interval_days: 90
+next_audit: 2026-10-12
+audit_priority: 3
 maturity: tree
 mode: read
 publish: false
@@ -225,4 +229,4 @@ When you use a font in an Obsidian theme (in `vault/Atelier/Kernel/Themes/my-the
 
 ## Todo
 
-- [ ] Nothing tracked yet.
+- [ ] Nothing tracked yet. [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: framework]

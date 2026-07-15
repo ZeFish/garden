@@ -11,4 +11,10 @@ export default {
   description: "Frontmatter password: field gating for notes.",
   scripts: ["./password-gate.js"],
   styles: ["./password-gate.css"],
+  hooks: {
+    // Server-only: note-gate.ts calls note.getPasswordHash() (DB-backed)
+    // and must never ship into the client bundle of virtual:stnd/hooks
+    // (which is also imported client-side by packages/launcher/launcher.ts).
+    "note:render": [{ action: "./server/note-gate.ts", server: true }],
+  },
 };

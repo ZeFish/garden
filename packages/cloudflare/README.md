@@ -3,6 +3,10 @@ title: "@stnd/cloudflare"
 aliases: []
 created: 2026-07-04 23:26
 modified: 2026-07-05 19:22
+last_audited: 2026-07-14
+audit_interval_days: 90
+next_audit: 2026-10-12
+audit_priority: 3
 maturity: sprout
 mode: read
 publish: false
@@ -31,6 +35,8 @@ Two unrelated jobs live here because they’re both “Cloudflare-specific plumb
 **Install:** already included when you use `@stnd/core`.
 
 **Use it (images):**
+
+## Usage
 
 ```javascript
 import { buildCloudflareImageUrl } from "@stnd/cloudflare";
@@ -115,5 +121,5 @@ Formerly flagged for possible removal — **kept**: it now owns image optimizati
 
 ## Todo
 
-- [ ] Audit which of the image/functions/comments config options in
+- [ ] Audit which of the image/functions/comments config options in [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: framework]
       `integration.js` are actually wired vs. vestigial.

@@ -1,7 +1,7 @@
 ---
 aliases: []
 created: 2026-06-13 21:05
-modified: 2026-07-06 23:01
+modified: 2026-07-15 10:55
 mode: read
 publish: false
 tags: []
@@ -21,13 +21,16 @@ This folder is the **single source of truth** for repo skills. A *“skill”* i
 | `vault-log/` | Append a timestamped entry to today’s Obsidian daily note (`Logs/YYMMDD.md`) — creates the file if missing, formats with current time + Git status. | Purely text/manual via `replace_file_content` |
 | `vault-cleanup/` | Strip emojis from markdown headers (H1–H6) and trim trailing whitespace, on a file or a directory (recursive). | Purely text/manual via `replace_file_content` |
 | `note-design/` | Restyle a single note via the stnd-obsidian token engine — apply a named `theme:`, fonts, colors, rhythm; knows the ~36 themes + local fonts. Safe frontmatter merge. | Purely text/manual via `replace_file_content` |
+| `project-init/` | Initializes context for a target project path (`apps/*`, `packages/*`) by loading root + local READMEs, commands, risk zones, and prioritized tasks before implementation starts. | Read-only kickoff + structured project brief |
+| `task-capture/` | Creates/updates README-based tasks with required metadata (`priority`, `token_scale`, `created`, `area`) and correct checkbox state so Obsidian queues remain truthful. | Manual task-line editing via file edits |
 | `audit-dashboard/` | Maintains README-based audit cadence and task metadata so the repo becomes a live Obsidian dashboard (overdue audits, task urgency, AI token scale). | Manual metadata normalization via file edits |
 | `project-health-guardian/` | Runs monorepo health checks, reviews tsconfig/eslint warnings, verifies Vitest tests, and scans for long inline route scripts. | Manual verification steps via CLI + grep tools |
 | `github-workflow-ops/` | Diagnoses and fixes GitHub Actions runner/secret/workflow issues (CI, release, deploy, sync), including `RUNNER_LABEL` toggling and token scope checks. | Manual verification + targeted workflow edits via CLI |
 | `vault-tags/` | Queries and audits vault tags using the official `obsidian tags counts` CLI, grouping semantically redundant or bilingual tags (e.g., singular/plural, English/French) and merging them vault-wide. | Manual verification + replacement via CLI + grep tools |
 | `align-agent-rules/` | Aligns all project-level agent instruction files (AGENTS.md, GEMINI.md, CLAUDE.md, and .github/copilot-instructions.md) to redirect back to the root README.md. | Automated execution via `node skills/align-agent-rules/scripts/align.mjs` |
+| `framework-bleed-audit/` | Audits `@stnd/*` packages and shared modules for assumption bleed (one app's identity/origins/policy baked into shared code) using the doctrine + A–G taxonomy; fixes small findings doctrine-style, parks big ones, verifies on two consumer apps. | Manual grep-hunt + classified findings via CLI + file edits |
 
-> These skills run from the repo root and locate the vault at `vault/` or `apps/portfolio/vault`. They mutate files — verify with the user before performing bulk operations.
+> These skills run from the repo root and locate the vault at `vault/`. They mutate files — verify with the user before performing bulk operations.
 
 ## The SKILL.md format (Anthropic *“Agent Skills”*)
 
@@ -81,6 +84,11 @@ Every skill should include, in this order:
 ### 5) Language and portability
 - Keep `SKILL.md` in English for cross-agent portability.
 - Keep commands copy-pastable from repo root.
+
+### 6) Documentation sync conduct (mandatory)
+- Skills that touch code must include an explicit reminder to sync docs in the same pass.
+- "Sync docs" means: update the local README, keep frontmatter coherent (`modified`, audit/task metadata where applicable), and update related manual/reference pages if behavior changed.
+- Task/state skills must mark completed work in-source (`- [x]`) instead of leaving stale open tasks.
 
 ## Where each agent looks (the inconvenient truth)
 

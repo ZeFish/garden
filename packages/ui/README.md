@@ -3,6 +3,10 @@ title: "@stnd/ui"
 aliases: []
 created: 2026-07-05 07:47
 modified: 2026-07-05 19:15
+last_audited: 2026-07-14
+audit_interval_days: 90
+next_audit: 2026-10-12
+audit_priority: 3
 maturity: sprout
 mode: read
 publish: false
@@ -142,5 +146,5 @@ if (isConfirmed) {
 
 ## Todo
 
-- [ ] **README is thin relative to the component count** — `Combobox`,
+- [ ] **README is thin relative to the component count** — `Combobox`, [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: framework]
       `Panel`, `Pagination`, `Scroller`, `TableOfContents`, `Toast`, `CfImage`,       `LauncherHint` exist on disk but aren’t documented above. Worth a pass       once this package settles.

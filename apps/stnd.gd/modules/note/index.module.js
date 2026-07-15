@@ -9,7 +9,7 @@ export default {
   id: "note",
   name: "Note",
   description: "Note viewing and rendering — dynamic routes, components for content display.",
-  styles: ["./note-download.css"],
+  scripts: ["./client/note-route-actions.ts"],
   routes: [
     { path: "/[...slug]", entrypoint: "routes/[...slug].astro" },
   ],

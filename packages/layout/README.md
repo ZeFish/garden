@@ -3,6 +3,10 @@ title: "@stnd/layout"
 aliases: []
 created: 2026-07-05 07:43
 modified: 2026-07-05 19:21
+last_audited: 2026-07-14
+audit_interval_days: 90
+next_audit: 2026-10-12
+audit_priority: 3
 maturity: tree
 mode: read
 publish: false
@@ -15,11 +19,13 @@ type: package
 visibility: private
 ---
 
-# @[stnd](../README)/ayout
+# @[stnd](../README)/layout
 
 Definitive root layouts and base components for Standard websites.
 
 ---
+
+## ELI5
 
 The `<html>` wrapper every Standard page shares: the `<head>` metadata, the header/footer, the *“restore theme before paint”* script. Most pages just want `Base.astro`; `Encrypted.astro` is the special case for a password-gated page.
 
@@ -533,5 +539,5 @@ The Eleventy-era password-protected layout utilizing client-side XOR decryption 
 
 ## Todo
 
-- [ ] **Decide `Encrypted.astro`’s real threat model** — if it’s ever meant to
+- [ ] **Decide `Encrypted.astro`’s real threat model** — if it’s ever meant to [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: framework]
       gate something that actually matters (not just “keep casual visitors       out”), the XOR keystream needs replacing with real crypto (e.g. a       server-verified password, or AES-GCM with a per-page random IV) —       known-plaintext against predictable HTML headers breaks the current       scheme. If *“casual gate”* is genuinely the whole intent, just say so in       the docs instead of *“ensure privacy”*.

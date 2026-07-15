@@ -57,7 +57,7 @@ export async function POST({ request, locals }: any) {
       return json({ error: "Invalid API key" }, 401);
     }
 
-    const limited = await rateLimit(root.db, `attach:${user.id}`, 30, 60);
+    const limited = await rateLimit(root.db, `attach:${user.id}`, 60, 60);
     if (limited) return limited;
 
     // 2. Parse multipart form

@@ -3,6 +3,10 @@ title: "@stnd/icon"
 aliases: []
 created: 2026-07-05 07:53
 modified: 2026-07-05 19:22
+last_audited: 2026-07-14
+audit_interval_days: 90
+next_audit: 2026-10-12
+audit_priority: 3
 maturity: sprout
 mode: read
 publish: false
@@ -93,5 +97,5 @@ Commonly used icons have short aliases defined in `tokens.js`. You can extend th
 
 ## Todo
 
-- [ ] **Finish the icon system (WIP)** — per the build logs tonight, ~87-270
+- [ ] **Finish the icon system (WIP)** — per the build logs tonight, ~87-270 [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: framework]
       icons are consistently missing from the local library across apps.       Either backfill `packages/icon/icons/` with the ones actually in use, or       confirm the live-API fallback is an acceptable production dependency       (a Cloudflare Worker relying on `api.iconify.design` being up, at build       time only — not per-request — but still an external dependency worth       being deliberate about).

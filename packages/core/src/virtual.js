@@ -322,23 +322,57 @@ export function generateHooksModule(customHooks = [], options = { ssr: true }) {
       if (listener.entrypoint && listener.entrypoint.trim().length > 0) {
         const importName = `__hook_handler_${hookIndex++}`;
         importStatements += `import ${importName} from ${JSON.stringify(listener.entrypoint)};\n`;
-        body += `hooks[${JSON.stringify(hookName)}].push(${importName});\n`;
+        body += `hooks[${JSON.stringify(hookName)}].push({ moduleId: ${JSON.stringify(listener.moduleId)}, mod: ${importName} });\n`;
       }
     });
   });
 
+  // Both runners isolate handler failures: one module's throwing handler
+  // must not blank out every other module's contribution to the same
+  // hook name, and (for runPipeline specifically) must not 500 a page
+  // that handler wasn't even trying to act on. A failure is logged and
+  // treated as "this handler contributed nothing" — the fan-out/pipeline
+  // continues with the remaining handlers.
   const runnerHelper = `
 export async function runHook(name, ...args) {
-const handlers = hooks[name] || [];
+const entries = hooks[name] || [];
 const results = [];
-for (const handler of handlers) {
-  // Check if it's a function or module with default export
-  const fn = typeof handler === 'function' ? handler : handler.default;
-  if (typeof fn === 'function') {
+for (const entry of entries) {
+  const fn = typeof entry.mod === 'function' ? entry.mod : entry.mod?.default;
+  if (typeof fn !== 'function') continue;
+  try {
     results.push(await fn(...args));
+  } catch (err) {
+    console.error('[stnd] hook "' + name + '" handler from module "' + entry.moduleId + '" threw:', err);
   }
 }
 return results;
+}
+
+// Sequential transform: threads a single value through every handler
+// registered for \`name\`, in order. Each handler receives the current value
+// (plus any extra args) and must return the next value — there is no
+// implicit "return nothing to pass through unchanged"; a handler that
+// wants to leave the value untouched returns it explicitly. This is
+// deliberate: a handler that forgets to return should fail loudly
+// (the next handler/consumer chokes on undefined) rather than silently
+// becoming a no-op. Unlike runHook (fan-out + collect), this is for "let
+// each interested module inspect and optionally transform the same
+// thing," e.g. a note-render descriptor that a gate/paywall module can
+// override without the caller knowing which module (if any) acted.
+export async function runPipeline(name, initialValue, ...args) {
+const entries = hooks[name] || [];
+let value = initialValue;
+for (const entry of entries) {
+  const fn = typeof entry.mod === 'function' ? entry.mod : entry.mod?.default;
+  if (typeof fn !== 'function') continue;
+  try {
+    value = await fn(value, ...args);
+  } catch (err) {
+    console.error('[stnd] pipeline "' + name + '" handler from module "' + entry.moduleId + '" threw — value unchanged:', err);
+  }
+}
+return value;
 }
 
 export default hooks;

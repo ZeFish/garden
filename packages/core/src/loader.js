@@ -325,6 +325,13 @@ export async function loadModules({
     icon: { tokens: {}, library: null }, // merged token contributions from modules
   };
 
+  // Tracks whether each hook name has been classified as a UI/action-zone
+  // contribution (routed to virtual:stnd/components, no server filtering)
+  // or a logic hook (routed to virtual:stnd/hooks, supports `server: true`).
+  // A hook name must mean one thing consistently — see the fatal error
+  // thrown in the def.hooks block below.
+  const hookKindByName = new Map();
+
   for (const moduleId of sortedIds) {
     const pathStr = idToPath.get(moduleId);
     const { def, filePath } = moduleMap.get(pathStr);
@@ -497,6 +504,27 @@ export async function loadModules({
               !hookName.endsWith(":action") &&
               entryPath.match(/\.(js|ts|mjs|cjs)$/i));
 
+          // A hook name must mean one thing consistently: either a logic
+          // hook (virtual:stnd/hooks, runHook/runPipeline) or a UI/action
+          // zone (virtual:stnd/components, <Hook zone="..."> + direct
+          // extensions[zone] reads). These are two disconnected virtual
+          // modules — silently splitting one name across both means half
+          // the registered handlers are invisible to whichever consumer
+          // asked for the other kind. Fail loud instead, same as duplicate
+          // module IDs and launcher trigger collisions.
+          const kind = isLifecycleOrAction ? "logic" : "ui";
+          const previousKind = hookKindByName.get(hookName);
+          if (previousKind && previousKind !== kind) {
+            log.fatal(
+              `Hook "${hookName}" is registered as both a logic hook and a UI/action zone contribution.` +
+                `\n  Module "${def.id}" registered a ${kind} entry (${entryPath}), but "${hookName}" was already classified as ${previousKind} by an earlier module.` +
+                `\n  A hook name must consistently resolve to one kind: logic hooks are ".js/.ts" entries not prefixed "launcher:" or suffixed ":action"; everything else is a UI/action zone.` +
+                `\n  Rename this hook or make its entry type consistent with the other registrations.` +
+                `\n  See: https://stnd.build/manual/5-reference/hook-kind-mismatch`,
+            );
+          }
+          hookKindByName.set(hookName, kind);
+
           if (isLifecycleOrAction) {
             modules.hooks.push({
               moduleId: def.id,
@@ -505,7 +533,21 @@ export async function loadModules({
               server: !!normalized.server,
             });
           } else {
-            // UI zone contribution
+            // UI zone contribution. `server` is meaningless here: this
+            // pool compiles into virtual:stnd/components, which — unlike
+            // virtual:stnd/hooks — has no SSR/client split (see
+            // generateComponentsModule), so a `server: true` flag can
+            // never be honored. Fail loud rather than silently ignoring
+            // it and giving false confidence that server-only code stays
+            // out of the client bundle.
+            if (normalized.server) {
+              log.fatal(
+                `Hook "${hookName}" (module "${def.id}") sets "server: true", but this hook classifies as a UI/action zone contribution, which has no server/client split.` +
+                  `\n  "server: true" only has an effect on logic hooks (".js/.ts" entries not prefixed "launcher:" or suffixed ":action").` +
+                  `\n  Remove "server: true", or rename this hook off the "launcher:"/":action" pattern if it must stay out of the client bundle.` +
+                  `\n  See: https://stnd.build/manual/5-reference/hook-server-flag-ignored`,
+              );
+            }
             if (!modules.ui[hookName]) modules.ui[hookName] = [];
             modules.ui[hookName].push({
               moduleId: def.id,

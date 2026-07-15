@@ -3,6 +3,10 @@ title: "@stnd/lab"
 aliases: []
 created: 2026-07-05 07:41
 modified: 2026-07-05 19:22
+last_audited: 2026-07-14
+audit_interval_days: 90
+next_audit: 2026-10-12
+audit_priority: 3
 maturity: sprout
 mode: read
 publish: false
@@ -67,5 +71,5 @@ The `Lab` component is typically injected automatically by the `@stnd/core` inte
 
 ## Todo
 
-- [ ] **Confirm `old.standard.lab.js` is dead and delete it** — nothing imports
+- [ ] **Confirm `old.standard.lab.js` is dead and delete it** — nothing imports [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: framework]
       it; grep found zero references anywhere in the repo.

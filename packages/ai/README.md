@@ -1,5 +1,9 @@
 ---
 title: "@stnd/ai"
+last_audited: 2026-07-14
+audit_interval_days: 90
+next_audit: 2026-10-12
+audit_priority: 3
 status: paused
 maturity: seed
 type: package
@@ -11,6 +15,10 @@ tags:
 # @stnd/ai
 
 OpenRouter AI integration for the Standard Ecosystem.
+
+## ELI5
+
+One small client, one API key, and you can call an LLM from Standard code without re-implementing provider plumbing each time.
 
 ## Overview
 
@@ -48,7 +56,10 @@ The package can be configured globally via the `@stnd/core` integration or per-i
 - `model`: The default model to use.
 - `baseURL`: (Optional) Custom base URL for OpenRouter API.
 
+## Notes / Observations
+
+- Package is currently paused; keep docs aligned with actual production usage before adding new surface.
 
 ## What's next — open
 
-- [ ] Decide: remove `@stnd/ai`? (OpenRouter, unused).
+- [ ] Decide: remove `@stnd/ai`? (OpenRouter, unused). [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: framework]

@@ -1,0 +1,38 @@
+---
+title: scripts
+aliases: []
+created: 2026-07-14 22:45
+modified: 2026-07-14 22:45
+mode: read
+publish: false
+tags:
+  - tooling
+  - scripts
+theme: technical
+type: note
+visibility: private
+---
+
+# scripts
+
+> Utility scripts used for repository maintenance and audits.
+
+## Current scripts
+
+| Script | Purpose |
+| :--- | :--- |
+| `check-dead-references.mjs` | Scans README links/references and flags dead internal targets. |
+
+## Usage
+
+Run from repo root:
+
+```bash
+node scripts/check-dead-references.mjs
+```
+
+## Conventions
+
+- Keep scripts idempotent and safe to run multiple times.
+- Prefer read-only checks unless a script name explicitly indicates mutation.
+- Document every new script in this README when added.

@@ -3,6 +3,10 @@ title: "@stnd/client"
 aliases: []
 created: 2026-07-05 07:39
 modified: 2026-07-05 19:22
+last_audited: 2026-07-14
+audit_interval_days: 90
+next_audit: 2026-10-12
+audit_priority: 3
 maturity: tree
 mode: read
 publish: false
@@ -37,7 +41,9 @@ registerShortcut({ key: "k", meta: true, action: () => openLauncher(), id: "togg
 
 ---
 
-## Key Modules & Usage
+## Usage
+
+### Key modules
 
 ### Keyboard Shortcuts (`/keyboard`)
 Unified keyboard shortcut management. Handles keybindings, prevents collisions, and offers automatic Type-to-Search.
@@ -136,5 +142,5 @@ import { provide, inject } from "@stnd/store";
 
 Part of the [Road to Public Release](../README.md#-road-to-public-release) (Phase 1). Rolls up into [the project board](../../README.md#the-project-board).
 
-- [ ] **Clean the export map** — `package.json` declares subpaths like
+- [ ] **Clean the export map** — `package.json` declares subpaths like [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: framework]
       `./modules/*/client` that don’t exist on disk. Prune the map to what ships.

@@ -174,8 +174,12 @@ export class ImageZoom {
       document.addEventListener("keydown", this._onKeydown);
     }
 
-    // Close on scroll
-    window.addEventListener("scroll", this._onClose);
+    // Close on scroll — bind after a short delay so a spurious scroll
+    // event fired while the overlay is opening (e.g. from the scroll-lock
+    // reflow) doesn't immediately close it before it's ever visible.
+    this._scrollBindTimer = setTimeout(() => {
+      if (this.overlay) window.addEventListener("scroll", this._onClose);
+    }, 300);
 
     // Trigger CSS transition
     requestAnimationFrame(() => {
@@ -187,6 +191,7 @@ export class ImageZoom {
   close() {
     if (!this.overlay) return;
 
+    clearTimeout(this._scrollBindTimer);
     window.removeEventListener("scroll", this._onClose);
 
     this.overlay.classList.remove("is-visible");

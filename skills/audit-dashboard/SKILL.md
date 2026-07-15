@@ -37,7 +37,7 @@ Turn README frontmatter and task fields into a live Obsidian dashboard for repo 
      - `next_audit`
      - `audit_priority`
    - Default cadence to `90` days unless the user asks otherwise.
-   - Use `audit_priority` values: `low | medium | high | critical`.
+   - Use `audit_priority` as a numeric scale (`1-5`, where `5` is highest review urgency).
 
 2. **Normalize task metadata**
    - For README tasks, append inline fields when useful:

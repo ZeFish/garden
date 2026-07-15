@@ -2,7 +2,7 @@
 title: Utopie - Readme
 aliases: []
 created: 2026-06-20 13:48
-modified: 2026-07-14 22:19
+modified: 2026-07-14 23:07
 mode: read
 publish: false
 tags: []
@@ -33,6 +33,7 @@ Rules that apply to both humans and agents live here, in the README — the sing
 - Never forget to read and update the readme in the current working folder.
 - Except for the chat, everything MUST be in English. If not, translate.
 - **Never hard-wrap lines in any `.md` file.** Write each paragraph as a single continuous line. Only break for headings, list items, code blocks, tables, or intentional new paragraphs (blank line between them). These files are read inside Obsidian where hard line breaks render as `<br>` and break the layout.
+- **Sync code and docs in the same change.** When behavior, architecture, commands, or contracts change in code, update the relevant local README, frontmatter metadata (`modified`, audit fields when applicable), and any impacted manual/docs references in the same pass.
 
 ## Agent-Only Rules (auto-loaded from `.agents/rules/`)
 
@@ -101,23 +102,22 @@ Themes are authored once in `packages/themes/<name>/`, compiled by the multi-tar
 > **Source of truth = each project’s README** (frontmatter `status`/`maturity`/`type: project`
 > - the `- [ ]` of its *What’s next* section). The blocks below render in Obsidian.
 
-### Les projets
+### Projects
 
 ```base
 filters:
   and:
     - type == "project"
     - '!file.inFolder("vault")'
-    - '!file.inFolder("apps/portfolio/vault")'
     - status != "parked"
     - status != "archived"
 formulas:
-  projet: file.asLink(title)
+  project: file.asLink(title)
 views:
   - type: table
-    name: Projets
+    name: Projects
     order:
-      - formula.projet
+      - formula.project
       - status
       - maturity
     sort:
@@ -133,7 +133,7 @@ views:
 
 ```
 
-### Les packages (`@stnd/*`)
+### Packages (`@stnd/*`)
 
 ```base
 filters:
@@ -163,7 +163,45 @@ views:
 
 ```
 
-### Les livres
+### Audit queue (next review first)
+
+```base
+filters:
+  and:
+    - '!file.inFolder("vault")'
+    - next_audit != null
+formulas:
+  item: file.asLink(title)
+views:
+  - type: table
+    name: Audit queue
+    order:
+      - formula.item
+      - type
+      - audit_priority
+      - next_audit
+      - last_audited
+      - status
+      - maturity
+    sort:
+      - property: next_audit
+        direction: ASC
+      - property: audit_priority
+        direction: DESC
+      - property: title
+        direction: ASC
+    columnSize:
+      formula.item: 210
+      note.type: 90
+      note.audit_priority: 210
+      note.next_audit: 168
+      note.last_audited: 110
+      note.status: 100
+      note.maturity: 100
+
+```
+
+### Books
 
 > The doors into the doc. The **bookshelf** ([stnd.build/manual](https://stnd.build/manual)) —
 > the Standard::* norms + the framework reference (fed live by the package READMEs) —
@@ -175,7 +213,7 @@ filters:
     - note.type == "book"
 views:
   - type: table
-    name: Livres
+    name: Books
     order:
       - file.name
       - title
@@ -186,7 +224,77 @@ views:
 
 ```
 
-### Ce qui reste à faire — tous les `- [ ]` des READMEs
+### Repo-wide task queues
+
+> The root README is the cockpit. Every app or package keeps its own README as source of truth, and this page turns those local checklists into one ordered maintenance surface.
+> **Priority direction:** `5 = highest urgency`, `1 = lowest urgency / nice-to-have`.
+
+#### Critical queue — priority 5
+
+```tasks
+not done
+path does not include vault
+description includes [priority:: 5]
+hide toolbar
+hide postpone button
+hide edit button
+group by path
+sort by path
+```
+
+#### Active queue — priority 4
+
+```tasks
+not done
+path does not include vault
+description includes [priority:: 4]
+hide toolbar
+hide postpone button
+hide edit button
+group by path
+sort by path
+```
+
+#### Planned queue — priority 3
+
+```tasks
+not done
+path does not include vault
+description includes [priority:: 3]
+hide toolbar
+hide postpone button
+hide edit button
+group by path
+sort by path
+```
+
+#### Maintenance queue — priority 2
+
+```tasks
+not done
+path does not include vault
+description includes [priority:: 2]
+hide toolbar
+hide postpone button
+hide edit button
+group by path
+sort by path
+```
+
+#### Nice-to-have queue — priority 1
+
+```tasks
+not done
+path does not include vault
+description includes [priority:: 1]
+hide toolbar
+hide postpone button
+hide edit button
+group by path
+sort by path
+```
+
+#### Full repo backlog
 
 ```tasks
 not done
@@ -195,6 +303,7 @@ hide toolbar
 hide postpone button
 hide edit button
 group by path
+sort by description
 ```
 
 ### Audit cadence & task metadata
@@ -207,13 +316,13 @@ Use the README frontmatter of each app/package/module as the audit layer, and us
 last_audited: 2026-07-14
 audit_interval_days: 90
 next_audit: 2026-10-12
-audit_priority: high
+audit_priority: 4
 ```
 
 - `last_audited` = when the README/project was last intentionally reviewed.
 - `audit_interval_days` = expected review cadence (default `90` unless the project is especially volatile).
 - `next_audit` = explicit next review date so Obsidian can sort overdue items directly.
-- `audit_priority` = `low | medium | high | critical` — this is the *review urgency of the project itself*, not the urgency of a single task.
+- `audit_priority` = `1-5` where `5` is the most urgent review priority and `1` is the least urgent.
 
 **Task inline fields**
 
@@ -222,7 +331,7 @@ audit_priority: high
 - [ ] Rename loader packages for npm [priority:: 4] [token_scale:: 3] [created:: 2026-07-14] [area:: framework]
 ```
 
-- `priority:: 1-5` = importance / urgency.
+- `priority:: 1-5` = importance / urgency (`5` highest, `1` lowest).
 - `token_scale:: 1-5` = expected AI/code effort, separate from priority.
   - `1` = tiny, single-file, usually under ~2k tokens
   - `2` = small, localized, ~2k-8k tokens
@@ -234,17 +343,13 @@ audit_priority: high
 
 The rule: **priority answers “how urgent is it?”, token scale answers “how big is it?”** A tiny urgent fix can be `[priority:: 5] [token_scale:: 1]`; a long refactor can be `[priority:: 2] [token_scale:: 5]`.
 
-### Inbox / idées
+### Inbox / ideas
 
-> **Dump ici une pensée brute.** On en jase, pis on la place en tâche dans le README du bon
-> projet — toujours propre, toujours éditable à la main. *(ton TDA a une seule porte d’entrée.)*
+> **Drop a raw thought here.** Then turn it into a proper task inside the right project README — always clean, always editable by hand.
 
-- [ ] Champ frontmatter **`last_audit`** — tracker quand re-regarder un package / module /
-  codebase (anti-staleness). *(idée système — à voir comment l’implémenter)*
-- [ ] **Plus tard :** séparer les projets du monorepo → *freezer* le framework + le
-  distribuer sur **npm** (on a *« stnd »*).
-- [ ] **Normalisation (ex-backlog STANDARD.md) :** kebab-case partout dans Manual/Guide ·
-  unifier le nommage des dossiers `apps/` (points vs tirets) · normaliser `maturity`   (seed → sprout → tree, éliminer les anciennes valeurs) · fusionner la définition des   tokens (`@stnd/styles` SCSS vs `theme-tokens.js` → une source) · valider que Reveal   consomme les tokens `@stnd/styles`/`@stnd/themes`.
+- [ ] Frontmatter field **`last_audit`** — track when to re-review a package, module, or codebase to prevent staleness. *(system idea — implementation still to define)* [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: ops]
+- [ ] **Later:** split projects out of the monorepo, freeze the framework, and distribute it on **npm** under `stnd`. [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: ops]
+- [ ] **Normalization (former `STANDARD.md` backlog):** kebab-case across Manual/Guide, unify `apps/` folder naming (dots vs hyphens), normalize `maturity` (`seed → sprout → tree`, remove legacy values), merge token definitions (`@stnd/styles` SCSS vs `theme-tokens.js` into one source), and verify Reveal consumes `@stnd/styles` / `@stnd/themes` tokens. [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: ops]
 
 ### Open questions
 

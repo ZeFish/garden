@@ -168,11 +168,10 @@ html:not(.js-image-zoom-enabled):has(img:active)::before {
 /* lightbox experience with keyboard navigation, etc.               */
 /* ================================================================ */
 
-/* Lock the page scroll when the JS overlay is active
+/* Lock the page scroll when the JS overlay is active */
 html.image-zoomed-active {
-    overflow: hidden;
+  overflow: hidden;
 }
-*/
 /* The overlay container created by the JS */
 .image-zoom-overlay {
   position: fixed;

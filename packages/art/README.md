@@ -3,6 +3,10 @@ title: "@stnd/art"
 aliases: []
 created: 2026-06-20 13:56
 modified: 2026-07-05 19:22
+last_audited: 2026-07-14
+audit_interval_days: 90
+next_audit: 2026-10-12
+audit_priority: 3
 maturity: seed
 mode: read
 publish: false
@@ -72,5 +76,5 @@ Same username in, same visual every time — a string like `"alice"` is hashed i
 
 ## Todo
 
-- [ ] **This is the generative-art atelier** — the place to actually spend time
+- [ ] **This is the generative-art atelier** — the place to actually spend time [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: framework]
       exploring (new variants beyond blobs/waves/geo/field, richer seed       strategies, maybe pulling in the palette work from tonight’s       `utopie.studio` session). The avatar use case works but hasn’t had much       love yet — worth treating as a real creative project, not just a UI       utility.

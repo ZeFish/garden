@@ -2,7 +2,11 @@
 title: "@stnd/core"
 aliases: []
 created: 2026-06-20 13:56
-modified: 2026-07-05 19:22
+modified: 2026-07-15 10:20
+last_audited: 2026-07-14
+audit_interval_days: 90
+next_audit: 2026-10-12
+audit_priority: 3
 maturity: tree
 mode: read
 publish: false
@@ -82,8 +86,8 @@ export default {
 
 ### Virtual Modules & Rendering:
 
-- `virtual:stnd/hooks`: To execute logic (`runHook`).
-- `virtual:stnd/components`: Used by the `<Hook />` component for UI rendering.
+- `virtual:stnd/hooks`: To execute **logic hooks** — `.js`/`.ts` entries not prefixed `launcher:` and not suffixed `:action` (those two patterns always classify as UI/action zone contributions instead — see `virtual:stnd/components` below — mismatched classification of the same hook name across registrations is a build-time fatal error). Two calling conventions over the same `hooks:` registrations: `runHook(name, ...args)` fans a call out to every registered handler and collects their results into an array (e.g. `astro:build:done`, `stnd:rss:register`); `runPipeline(name, initialValue, ...args)` threads one value through every registered handler in sequence, each required to explicitly return the (possibly transformed) value — for "let each interested module inspect and optionally override the same thing" (e.g. `apps/stnd.gd`'s `note:render`, where password-gate overrides how a locked note renders without the route naming it). Both isolate handler failures — a throwing handler is logged and skipped, not left to abort the rest. Handlers registered with `server: true` are excluded from the client build of this virtual module — required for any handler touching server-only data (DB calls, secrets), since client-bundled consumers like `packages/launcher/launcher.ts` import from the same module; setting `server: true` on a `launcher:`/`:action`-classified entry is a fatal error rather than a silent no-op, since that pool has no SSR/client split.
+- `virtual:stnd/components`: Used by the `<Hook />` component for UI rendering, and read directly (`extensions[zone]`) by client code that needs callable functions, not just components — e.g. `launcher:action`/`graft:action` entries.
 
 **UI Consumption:**
 
@@ -209,17 +213,17 @@ OKLCH-based system generating harmony from `--color-accent`.
 
 Part of the [Road to Public Release](../README.md#-road-to-public-release) (Phases 1–2). These roll up into [the project board](../../README.md#the-project-board).
 
-- [ ] **Purge dead dependencies** — `astro-icon`, `pdfjs-dist`, `html-to-md`,
+- [ ] **Purge dead dependencies** — `astro-icon`, `pdfjs-dist`, `html-to-md`, [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: framework]
       `dotenv`, `unist-util-visit`, `toposort`, `modern-normalize`, `dompurify`,       `linkedom`, `markdown-it*` are declared in `package.json` but not referenced       by core’s own code (press owns its own copies). Run `pnpm audit:depedencies`.
-- [ ] **`wrangler` is declared here, in press, and in bin** — one owner.
-- [ ] **Silent no-op** — `prefetch` and `experimental.clientPrerender` set on the
+- [ ] **`wrangler` is declared here, in press, and in bin** — one owner. [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: framework]
+- [ ] **Silent no-op** — `prefetch` and `experimental.clientPrerender` set on the [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: framework]
       integration object at [standard.js:63](standard.js:63) do nothing (Astro       only reads `name` + `hooks` on an integration). Route through `updateConfig`       or remove.
 - [x] **Alias list is now dynamic** — derived from core’s declared `@stnd/*`
       deps in `standard.js`, so it can never drift. `@stnd/icon` added to deps.
 - [x] **Delete `src/___collections.___js`** — done (disabled dead file removed).
 - [x] **Layering paradox resolved** — core is documented as the sanctioned
       meta-package (its code imports only log + utils; it declares the rest). See       the Import Hierarchy note in [packages/README](../README.md#-import-hierarchy-strict).
-- [ ] **`adeSsrDeps` → `@stnd/cloudflare`** (not core) — decided during Phase 2:
+- [ ] **`adeSsrDeps` → `@stnd/cloudflare`** (not core) — decided during Phase 2: [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: framework]
       the SSR/workerd optimizeDeps fix belongs with the Cloudflare package, split       from the app-specific deps that stay in the app.
 
 ## 🔗 Liens & Normes

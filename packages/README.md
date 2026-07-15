@@ -2,11 +2,11 @@
 title: Standard
 aliases: []
 created: 2026-06-14 17:15
-modified: 2026-07-14 22:17
+modified: 2026-07-14 22:39
 last_audited: 2026-07-14
 audit_interval_days: 90
 next_audit: 2026-10-12
-audit_priority: high
+audit_priority: 4
 maturity: tree
 mode: read
 publish: false
@@ -15,8 +15,10 @@ tags:
   - project
   - stnd
   - framework
-theme: technical
-cssclasses: [standard, full-width]
+theme: kernel
+cssclasses:
+  - standard
+  - full-width
 type: project
 visibility: private
 ---
@@ -46,7 +48,6 @@ Today, the framework already powers the live Garden, the public Manual, the Obsi
 filters:
   and:
     - note.type == "package"
-    - file.inFolder("packages")
 formulas:
   package: file.asLink(title)
 views:
@@ -54,11 +55,13 @@ views:
     name: Packages
     order:
       - formula.package
-      - status
       - maturity
+      - status
       - last_audited
       - next_audit
     sort:
+      - property: formula.package
+        direction: ASC
       - property: next_audit
         direction: ASC
       - property: status
@@ -66,15 +69,86 @@ views:
       - property: title
         direction: ASC
     columnSize:
-      note.title: 170
-      note.status: 100
-      note.maturity: 100
-      note.last_audited: 110
+      formula.package: 214
+      note.status: 146
+      note.maturity: 178
+      note.last_audited: 196
       note.next_audit: 110
-      file.folder: 240
+
 ```
 
-### Open framework tasks
+### Open framework tasks — ordered
+
+> [!tip]
+> This keeps the current README-native task system, but makes the queue readable at a glance. Tasks are surfaced by `priority::` first, then the full package backlog remains below.
+> Priority direction: `5 = highest urgency`, `1 = lowest urgency / nice-to-have`.
+
+#### Hot queue — priority 5
+
+```tasks
+not done
+path includes packages
+description includes [priority:: 5]
+hide toolbar
+hide postpone button
+hide edit button
+group by path
+sort by path
+```
+
+#### Working queue — priority 4
+
+```tasks
+not done
+path includes packages
+description includes [priority:: 4]
+hide toolbar
+hide postpone button
+hide edit button
+group by path
+sort by path
+```
+
+#### Backlog — priority 3
+
+```tasks
+not done
+path includes packages
+description includes [priority:: 3]
+hide toolbar
+hide postpone button
+hide edit button
+group by path
+sort by path
+```
+
+#### Maintenance queue — priority 2
+
+```tasks
+not done
+path includes packages
+description includes [priority:: 2]
+hide toolbar
+hide postpone button
+hide edit button
+group by path
+sort by path
+```
+
+#### Nice-to-have queue — priority 1
+
+```tasks
+not done
+path includes packages
+description includes [priority:: 1]
+hide toolbar
+hide postpone button
+hide edit button
+group by path
+sort by path
+```
+
+#### Full framework backlog
 
 ```tasks
 not done
@@ -83,14 +157,17 @@ hide toolbar
 hide postpone button
 hide edit button
 group by path
+sort by description
 ```
 
 ## What's next — open
 
-- [ ] Add audit frontmatter to the remaining package READMEs so the care board can sort the whole framework by review date instead of only a subset. [priority:: 4] [token_scale:: 3] [created:: 2026-07-14] [area:: audit]
-- [ ] Expand the thin package READMEs (`@stnd/art`, `@stnd/dom`, `@stnd/lab`, `@stnd/views`, `@stnd/layout`, `@stnd/loader`, `@stnd/ai`, `@stnd/client`, `@stnd/server`, `@stnd/cloudflare`, `@stnd/icon`, `@stnd/utils`) so the Manual and the package registry stop feeling uneven. [priority:: 4] [token_scale:: 4] [created:: 2026-07-14] [area:: docs]
-- [ ] Verify the loader family after the npm-safe rename (`@stnd/loader-vault`, `@stnd/loader-notion`) so docs, release wiring, and package expectations all stay aligned. [priority:: 4] [token_scale:: 3] [created:: 2026-07-14] [area:: release]
+- [x] Add audit frontmatter to the remaining package READMEs so the care board can sort the whole framework by review date instead of only a subset. [priority:: 4] [token_scale:: 3] [created:: 2026-07-14] [area:: audit]
+- [x] Expand the thin package READMEs (`@stnd/art`, `@stnd/dom`, `@stnd/lab`, `@stnd/views`, `@stnd/layout`, `@stnd/loader`, `@stnd/ai`, `@stnd/client`, `@stnd/server`, `@stnd/cloudflare`, `@stnd/icon`, `@stnd/utils`) so the Manual and the package registry stop feeling uneven. [priority:: 4] [token_scale:: 4] [created:: 2026-07-14] [area:: docs]
+- [x] Verify the loader family after the npm-safe rename (`@stnd/loader-vault`, `@stnd/loader-notion`) so docs, release wiring, and package expectations all stay aligned. [priority:: 4] [token_scale:: 3] [created:: 2026-07-14] [area:: release]
 - [ ] Define the preset matrix more explicitly (`core` vs curated presets like Garden / Standard) so package boundaries stay readable for humans and agents. [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: architecture]
+- [ ] Fold `@stnd/views` into `packages/launcher` (its views are built only for the launcher, not bare-HTML primitives like `@stnd/ui`) — or rename it to say what it really is. Decide, then execute in one pass (law #1: no compat aliases). [priority:: 3] [token_scale:: 3] [created:: 2026-07-15] [area:: architecture]
+- [ ] Rename `@stnd/modules` — it's the curated library of drop-in feature modules ("the plugin directory"), while the module *mechanism* lives in `@stnd/core` ("WordPress itself"); the current name reads as if it were the mechanism. Candidate names: `@stnd/kit`, `@stnd/features`, `@stnd/catalog`. [priority:: 3] [token_scale:: 4] [created:: 2026-07-15] [area:: architecture]
 
 ## How it works — reference
 

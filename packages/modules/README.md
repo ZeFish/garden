@@ -3,6 +3,10 @@ title: "@stnd/modules"
 aliases: []
 created: 2026-07-04 23:28
 modified: 2026-07-05 19:23
+last_audited: 2026-07-14
+audit_interval_days: 90
+next_audit: 2026-10-12
+audit_priority: 3
 maturity: tree
 mode: read
 publish: false
@@ -393,7 +397,7 @@ standard({
 
 ## Todo
 
-- [ ] Nothing tracked yet.
+- [ ] Nothing tracked yet. [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: framework]
 
 ---
 

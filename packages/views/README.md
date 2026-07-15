@@ -3,6 +3,10 @@ title: "@stnd/views"
 aliases: []
 created: 2026-07-05 07:52
 modified: 2026-07-05 19:24
+last_audited: 2026-07-14
+audit_interval_days: 90
+next_audit: 2026-10-12
+audit_priority: 3
 maturity: seed
 mode: read
 publish: false
@@ -19,10 +23,14 @@ visibility: private
 
 Shared UI views and application-level components for the Standard Ecosystem.
 
+## ELI5
+
 > [!important]
 > There’s no `package.json` here, so `@stnd/views` isn’t a real importable name; nothing in the repo currently imports these two files at all.
 
 ---
+
+## Overview
 
 `@stnd/views` provides full-screen or modular UI views built with Svelte 5. These views are designed to be used as parts of larger applications, such as within the `@stnd/launcher` command palette or as dedicated pages.
 
@@ -54,5 +62,5 @@ These views are optimized for use within the **Standard Launcher** system, but c
 
 Part of the [Road to Public Release](../README.md#-road-to-public-release) (Phase 1). Rolls up into [the project board](../../README.md#the-project-board).
 
-- [ ] **Decide: package or fold?** `@stnd/views` has no `package.json`, so it is
+- [ ] **Decide: package or fold?** `@stnd/views` has no `package.json`, so it is [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: framework]
       not importable as `@stnd/views` — it’s consumed by relative path. Either give       it a real `package.json` or fold its two Svelte views into `@stnd/launcher`.       *Recommendation: fold — two files don’t justify a package, and nothing       currently wires them up as live views anyway.*

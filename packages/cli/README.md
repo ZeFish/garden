@@ -3,6 +3,10 @@ title: "@stnd/cli"
 aliases: []
 created: 2026-07-04 20:58
 modified: 2026-07-05 19:22
+last_audited: 2026-07-14
+audit_interval_days: 90
+next_audit: 2026-10-12
+audit_priority: 3
 maturity: sprout
 mode: read
 publish: false
@@ -62,11 +66,11 @@ my-garden/
 
 Part of the [Road to Public Release](../README.md#-road-to-public-release). Rolls up into [the project board](../../README.md#the-project-board).
 
-- [ ] **Desert test in CI** (Phase 3/4) — once the `@stnd/*` packages are
+- [ ] **Desert test in CI** (Phase 3/4) — once the `@stnd/*` packages are [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: framework]
       published, `npx @stnd/cli new my-garden && pnpm install && pnpm build`       must pass on a machine outside this monorepo. Freeze it as       `test/desert.test.js`. Until publish, the version ranges in       `templates/garden/package.json` can’t resolve from npm.
-- [ ] **Keep template versions in sync** — `templates/garden/package.json` pins
+- [ ] **Keep template versions in sync** — `templates/garden/package.json` pins [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: framework]
       `@stnd/core ^0.22.1`, `astro 7.0.3`, `@astrojs/cloudflare 14.0.1`,       `svelte 5.56.4`, `wrangler ^4.105.0`. The release pipeline (Phase 4) should       bump these automatically so the CLI never scaffolds stale versions.
-- [ ] **`prepublishOnly` runs a real scaffold test**, not just `stnd help`.
+- [ ] **`prepublishOnly` runs a real scaffold test**, not just `stnd help`. [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: framework]
 
 ## Layout
 

@@ -3,6 +3,10 @@ title: "@stnd/utils"
 aliases: []
 created: 2026-07-05 07:47
 modified: 2026-07-07 10:42
+last_audited: 2026-07-14
+audit_interval_days: 90
+next_audit: 2026-10-12
+audit_priority: 3
 maturity: tree
 mode: read
 publish: false
@@ -20,6 +24,8 @@ visibility: private
 Pure utility functions for the Standard Ecosystem.
 
 ---
+
+## ELI5
 
 The odds-and-ends drawer: slugify a title, count reading time, merge two config objects deeply, validate a filename. No framework, no side effects, zero dependencies — safe to import anywhere (Node, browser, Cloudflare Worker) without dragging anything else in.
 
@@ -87,4 +93,4 @@ const today = formatDate(new Date(), "dot"); // "24.03.14" (YY.MM.DD)
 
 ## Todo
 
-- [ ] Nothing tracked yet.
+- [ ] Nothing tracked yet. [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: framework]
