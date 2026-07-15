@@ -1,109 +1,134 @@
 ---
+title: Standard
 aliases: []
 created: 2026-06-14 17:15
-modified: 2026-07-08 10:14
+modified: 2026-07-14 22:17
+last_audited: 2026-07-14
+audit_interval_days: 90
+next_audit: 2026-10-12
+audit_priority: high
+maturity: tree
 mode: read
 publish: false
-tags: []
-theme: kernel
-type: note
+status: active
+tags:
+  - project
+  - stnd
+  - framework
+theme: technical
+cssclasses: [standard, full-width]
+type: project
 visibility: private
 ---
 
 # The Standard
 
-> **The structure. A system of objective rules that makes beauty and
-> simplicity the default behavior** — inspired by the industrial rigor and
-> timeless clarity of 1970s graphic standards manuals (NASA, EPA, Vignelli).
+> **The structure.** The framework, the rules, and the maintenance surface that keep the whole ecosystem coherent over time.
 
-Standard is not merely a set of tools: it is the rules — file structure, typographic design, photo archiving, code lifecycle — and **@stnd** is their implementation: a modular Astro framework with classical typography, a module system, and edge-first architecture. The founding principle is **tool independence**: applications pass, files and their norms remain.
+Standard is the implementation layer of the Utopie ecosystem: a family of `@stnd/*` packages, shared design rules, and publishing norms that let the same ideas travel from the Vault to the Garden, the Manual, plugins, and apps without drift. This page is the umbrella project note for that work, so the framework has a real home inside Obsidian instead of being scattered across package READMEs alone.
 
-**The norms are published as books** — Markdown, Vault, Design, Syntax, Photo, Code, plus this framework’s own reference — on the bookshelf at [stnd.build/manual](https://stnd.build/manual). The framework conforms to the books, never the other way around.
+The norms are published as books on [stnd.build/manual](https://stnd.build/manual). The packages conform to the books, the apps consume the packages, and this page is where the framework itself gets reviewed, prioritized, and cared for.
 
-**The three respects.** 1. *The author* — professional typography, automatically. 2. *The reader* — speed is respect; instant on the edge.
-3. *The world* — efficiency by architecture is an ecological position.
+## Where it's at — now
 
-## 📦 Framework Architecture & Presets
+**Active, broad, and already structural.** Standard is no longer a loose pile of packages; it is the system layer under the monorepo. `@stnd/core` orchestrates apps, `@stnd/styles` and `@stnd/themes` carry the visual law, and the surrounding packages provide the publishing, data, launcher, UI, ingest, and edge layers that make the ecosystem portable.
 
-Standard is designed as a **micro-framework + opt-in presets**. The only true required framework runner is `@stnd/core` (combined with basic utilities like `@stnd/log` and `@stnd/utils`). Everything else acts as a decoupled, lightweight module.
+Today, the framework already powers the live Garden, the public Manual, the Obsidian note-design system, and multiple product experiments. The current need is no longer *invent Standard*; it is *maintain Standard intentionally* — package by package, README by README, audit by audit.
 
-To prevent configuration boilerplate, these modules are packaged into standard **Presets** (such as `preset-garden` or `preset-standard`). A preset bundles a curated suite of modules that you can take for granted, but under the hood, the core engine doesn’t depend on them—the project does.
+## Care board
 
-### The Orchestrator & Utils (The Core Engine)
+> [!info]
+> This is the framework's maintenance cockpit. Package notes stay the source of truth; this page aggregates them so the Standard can be reviewed like a real project.
 
-| Package | Description |
-| :--- | :--- |
-| **`@stnd/core`** | The Astro integration orchestrator. Bootstraps the module system, resolves Vite aliases, generates virtual modules, and proxies lifecycle hooks. |
-| **`@stnd/log`** | Scoped, colorful logging utility for server and client side. |
-| **`@stnd/utils`** | Pure utility functions (strings, dates, CSS verification, unique IDs). |
+### Packages
 
-### Decoupled Modular Packages
-
-These packages hold no weight on the core engine. They are optional extensions that can be loaded individually or bundled via presets:
-
-- **Design & Styles**:
-    - `@stnd/styles` — CSS classical typography framework, layout tokens, and golden-ratio grid.
-    - `@stnd/fonts` — Curated open-source typefaces.
-    - `@stnd/themes` — Theme variations (academic, humanist, calm, etc.).
-- **Infrastructure & Features**:
-    - `@stnd/server` — Optional server-side utility layer (StandardRoot model, CORS, error handling, session/JWT auth).
-    - `@stnd/modules` — Core module system utilities (loaders, dynamic Hook components).
-    - `@stnd/client` — Client-side enhancements (keyboard shortcuts, e-ink screen detection, nanostores).
-    - `@stnd/ui` & `@stnd/layout` — Reusable components (Svelte/Astro) and page layouts.
-    - `@stnd/press` & `@stnd/ingest` — Content parsing, typography engines, and document conversions.
-    - `@stnd/launcher` — Universal command palette engine (Svelte).
-    - `@stnd/cloudflare` & `@stnd/ai` — Cloudflare bindings, edge image optimizations, and AI endpoints.
-
----
-
-## 🔀 Import & Layer Rules
-
-To maintain separation of concerns and prevent side effects, modules and utilities are structured into three logical tiers:
-
-```yml
-UTILITIES (the base — log, utils)
-  ↓ can import: nothing (opinion-free helper libraries)
-
-ORCHESTRATOR (the runner — core)
-  ↓ can import: UTILITIES only
-
-MODULES & FEATURES (everything else — styles, server, press, etc.)
-  ↓ can import: ORCHESTRATOR, UTILITIES
-  ✗ NEVER import: another feature's internal logic (decoupled vertical slices)
+```base
+filters:
+  and:
+    - note.type == "package"
+    - file.inFolder("packages")
+formulas:
+  package: file.asLink(title)
+views:
+  - type: table
+    name: Packages
+    order:
+      - formula.package
+      - status
+      - maturity
+      - last_audited
+      - next_audit
+    sort:
+      - property: next_audit
+        direction: ASC
+      - property: status
+        direction: ASC
+      - property: title
+        direction: ASC
+    columnSize:
+      note.title: 170
+      note.status: 100
+      note.maturity: 100
+      note.last_audited: 110
+      note.next_audit: 110
+      file.folder: 240
 ```
 
-> **On visual component sharing:** UI components (such as icons in `@stnd/icon` or primitives in `@stnd/ui`) are visual building blocks. It is completely safe and encouraged for modules to import these UI components for rendering. However, features must never import each other’s *business/state logic*. Composing a component is reuse; depending on another feature’s logic is coupling.
+### Open framework tasks
 
----
+```tasks
+not done
+path includes packages
+hide toolbar
+hide postpone button
+hide edit button
+group by path
+```
 
-## 🚧 No Assumption Bleed (behavioral isolation)
+## What's next — open
 
-The import hierarchy above prevents **static** coupling. This rule prevents the **behavioral** kind — the leak that import rules don’t catch.
+- [ ] Add audit frontmatter to the remaining package READMEs so the care board can sort the whole framework by review date instead of only a subset. [priority:: 4] [token_scale:: 3] [created:: 2026-07-14] [area:: audit]
+- [ ] Expand the thin package READMEs (`@stnd/art`, `@stnd/dom`, `@stnd/lab`, `@stnd/views`, `@stnd/layout`, `@stnd/loader`, `@stnd/ai`, `@stnd/client`, `@stnd/server`, `@stnd/cloudflare`, `@stnd/icon`, `@stnd/utils`) so the Manual and the package registry stop feeling uneven. [priority:: 4] [token_scale:: 4] [created:: 2026-07-14] [area:: docs]
+- [ ] Verify the loader family after the npm-safe rename (`@stnd/loader-vault`, `@stnd/loader-notion`) so docs, release wiring, and package expectations all stay aligned. [priority:: 4] [token_scale:: 3] [created:: 2026-07-14] [area:: release]
+- [ ] Define the preset matrix more explicitly (`core` vs curated presets like Garden / Standard) so package boundaries stay readable for humans and agents. [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: architecture]
 
-> **A shared code path must not bake an assumption that is true for only one app
-> or one content source.** Per-app intent is declared in that app’s config;
-> shared code stays source-agnostic.
+## How it works — reference
 
-The smell: a global plugin, a default, or a registry entry that *“knows”* where files live, what a URL looks like, or how one app is wired — and then runs for everyone. It works for the app it was written against and silently corrupts the others. (See [ADR-0001](https://stnd.build/manual/adr/0001-image-pipeline): a global image plugin assumed every image was a loose vault file and rewrote Standard Garden’s `/cdn/…` URLs into dead `/assets/vault/…` paths.)
+### The four layers
 
-How to stay clean:
+```yml
+Layer 3: User overrides
+  Per-note frontmatter tokens and app-level intent
 
-- **Declare, don’t assume.** If behavior differs per app, it’s config the app
-  sets — not a branch a shared module guesses. Prefer *presence of data = mode*   over a module silently activating.
-- **Source-agnostic shared code.** A package processes what it’s given; it does
-  not encode where one app’s bytes live or how one app serves them.
-- **One owner per concern.** Two passes doing the same job in different places is
-  a bleed waiting to happen — collapse them.
-- **Fail loud on ambiguity.** A half-declared intent throws with a
-  `stnd.build/manual/<slug>` link, never degrades to a silent wrong default.
+Layer 2: Themes
+  `@stnd/themes` tokens, palettes, and moods compiled once for every surface
 
-Litmus test: *would this code do the wrong thing if a different app — with a different content source — imported it unchanged?* If yes, the per-source part belongs in config, not in the shared path.
+Layer 1: Adapters
+  App-specific DOM mapping (`.stnd-adapter`) without design decisions baked in
 
----
+Layer 0: Framework
+  `@stnd/*` packages carrying the design law, orchestration, and shared primitives
+```
 
-## 📦 The Package Registry
+### Import rules
 
-Every package in the framework is fully self-documenting and contains its own detailed specifications, code examples, and configuration guidelines inside its own `README.md`.
+```yml
+UTILITIES
+  ↓ import nothing
+
+ORCHESTRATOR
+  ↓ imports utilities only
+
+FEATURES / MODULES
+  ↓ import orchestrator + utilities
+  ✗ never import another feature's internal business logic
+```
+
+The rule is simple: shared code must stay source-agnostic, app intent must be declared instead of guessed, and the framework must fail loud when an assumption would silently leak from one app into another.
+
+## Package registry
+
+Every package remains self-documenting through its own `README.md`; this table is the map, not the replacement.
 
 | Package | Utility / Purpose | Readme |
 | :--- | :--- | :--- |
@@ -120,7 +145,7 @@ Every package in the framework is fully self-documenting and contains its own de
 | `@stnd/ingest` | Document processing pipeline: DOCX, PDF, and HTML-to-Markdown ingestion. | [README](ingest/README.md) |
 | `@stnd/lab` | Development toolbar application for inspecting CSS tokens. | [README](lab/README.md) |
 | `@stnd/launcher` | Svelte command palette launcher and index scanner. | [README](launcher/README.md) |
-| `@stnd/layout` | Base layouts: Document meta wraps, base frames, and encryption envelopes. | [README](layout/README.md) |
+| `@stnd/layout` | Base layouts: document meta wraps, base frames, and encryption envelopes. | [README](layout/README.md) |
 | `@stnd/loader` | Astro content loader helpers and vault sync integrations. | [README](loader/README.md) |
 | `@stnd/log` | Scoped, colorful console logging utility for server and browser environments. | [README](log/README.md) |
 | `@stnd/modules` | Core module loaders, vertical slice metadata, and hook components. | [README](modules/README.md) |

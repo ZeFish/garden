@@ -2,7 +2,7 @@
 title: Utopie - Readme
 aliases: []
 created: 2026-06-20 13:48
-modified: 2026-07-07 12:50
+modified: 2026-07-14 22:19
 mode: read
 publish: false
 tags: []
@@ -17,7 +17,7 @@ visibility: private
 
 A creative studio monorepo: the **Standard** framework and every project built on it.
 
-**The three pillars live in their projects** — [Vault](vault/README.md) (the files, the source of truth) · [Standard](packages/README.md) (the framework + the norms) · [Garden](apps/stnd.gd/README.md) (the publication). Each README opens with its *why*; the published norms are the bookshelf at [stnd.build/manual](https://stnd.build/manual). Project management lives right here, in [the project board](#the-project-board) below.
+**The three pillars live in their projects** — [Vault](vault/README.md) (the files, the source of truth) · [Standard](packages/README.md) (the framework, the norms, and its care dashboard) · [Garden](apps/stnd.gd/README.md) (the publication). Each README opens with its *why*; the published norms are the bookshelf at [stnd.build/manual](https://stnd.build/manual). Project management lives right here, in [the project board](#the-project-board) below.
 
 > The human behind this — who Francis is, the story, the *why* — lives in the **vault**, not the codebase. The repo stays code + docs. For user context and privacy rules, see [Atelier/README.md](vault/Atelier/README.md).
 
@@ -88,7 +88,7 @@ Themes are authored once in `packages/themes/<name>/`, compiled by the multi-tar
 - **`apps/`** — every project (websites, plugins, native apps, experiments). **Each project’s own `README.md` is its single source of truth** (frontmatter `status`/`maturity` + present / past / future + reference). The list, statuses, and the aggregated to-do board: [the project board](#the-project-board) below.
   - **The Manual (`apps/stnd.build/modules/manual/content/`)** — The bookshelf: the Standard::* norm books plus the technical reference for the `@stnd/*` framework (all packages, CSS tokens, syntax guides, and fatal-error documentation). Published on **stnd.build/manual**.
   - **The Guide (`apps/stnd.gd/modules/guide/content/`)** — Narrative and philosophical documentation that explains the *how* and the *why* of Standard Garden (writing flow, protocols, and philosophy). Published on **standard.garden/docs**.
-- **`packages/`** — the `@stnd/*` framework. See [packages/README.md](packages/README.md).
+- **`packages/`** — the `@stnd/*` framework and the umbrella project page for Standard. See [packages/README.md](packages/README.md).
 - **`vault/`** — the personal Obsidian vault (symlinked to `~/Documents/Atelier`).
 
 **The codebase opens as a vault too.** Open the repo in Obsidian and you navigate the docs, not the code (Obsidian shows only the `.md`). Write a `- [ ]` in a project’s README and it rolls up into the project board below. That’s the system: context lives *with* the code, but you see it all in one place — clicking the `utopie` folder opens this very file, map and dashboard together.
@@ -196,6 +196,43 @@ hide postpone button
 hide edit button
 group by path
 ```
+
+### Audit cadence & task metadata
+
+Use the README frontmatter of each app/package/module as the audit layer, and use inline task fields as the urgency/effort layer. The repo is already an Obsidian-visible folder, so these fields become a live dashboard source without any duplicate tool.
+
+**Project/package/module frontmatter**
+
+```yaml
+last_audited: 2026-07-14
+audit_interval_days: 90
+next_audit: 2026-10-12
+audit_priority: high
+```
+
+- `last_audited` = when the README/project was last intentionally reviewed.
+- `audit_interval_days` = expected review cadence (default `90` unless the project is especially volatile).
+- `next_audit` = explicit next review date so Obsidian can sort overdue items directly.
+- `audit_priority` = `low | medium | high | critical` — this is the *review urgency of the project itself*, not the urgency of a single task.
+
+**Task inline fields**
+
+```md
+- [ ] Rotate npm token [priority:: 5] [token_scale:: 2] [created:: 2026-07-14] [area:: release]
+- [ ] Rename loader packages for npm [priority:: 4] [token_scale:: 3] [created:: 2026-07-14] [area:: framework]
+```
+
+- `priority:: 1-5` = importance / urgency.
+- `token_scale:: 1-5` = expected AI/code effort, separate from priority.
+  - `1` = tiny, single-file, usually under ~2k tokens
+  - `2` = small, localized, ~2k-8k tokens
+  - `3` = medium, multi-file, ~8k-20k tokens
+  - `4` = large, cross-cutting, ~20k-50k tokens
+  - `5` = major, architecture / multi-session work
+- `created:: YYYY-MM-DD` = when the task entered the system.
+- `area:: ...` = optional grouping label (`ops`, `release`, `docs`, `ui`, `infra`, `framework`, etc.).
+
+The rule: **priority answers “how urgent is it?”, token scale answers “how big is it?”** A tiny urgent fix can be `[priority:: 5] [token_scale:: 1]`; a long refactor can be `[priority:: 2] [token_scale:: 5]`.
 
 ### Inbox / idées
 
