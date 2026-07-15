@@ -6,7 +6,7 @@
  *
  * ## Usage (routes)
  *
- *   import { vault } from "@stnd/loader/vault";
+ *   import { vault } from "@stnd/loader-vault";
  *
  *   const entries = vault.entries;
  *   const { validLinks, imageIndex } = vault.meta;
@@ -41,14 +41,14 @@
  *
  * @example
  *   // content.config.ts
- *   import { vaultLoader } from "@stnd/loader/vault";
+ *   import { vaultLoader } from "@stnd/loader-vault";
  *   const vault = defineCollection({
  *     loader: vaultLoader({ path: "./vault" }),
  *     schema: z.object({ ... }).passthrough(),
  *   });
  *
  *   // [...slug].astro
- *   import { vault } from "@stnd/loader/vault";
+ *   import { vault } from "@stnd/loader-vault";
  *
  *   const entries  = vault.entries;
  *   const meta     = vault.meta;
@@ -542,7 +542,7 @@ export function vaultLoader(options: VaultLoaderOptions): Loader {
       );
       log.warn(
         `⚠ getCollection("vault") returns [] in dev mode (Astro 6 limitation with custom loaders + injected routes). ` +
-          `Use \`import { vault } from "@stnd/loader/vault"\` instead. ` +
+          `Use \`import { vault } from "@stnd/loader-vault"\` instead. ` +
           `Details: https://stnd.build/manual/4-system/api-reference-vault-loader`,
       );
     },

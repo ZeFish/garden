@@ -14,7 +14,7 @@ const DEAD_REFERENCES = [
   },
   {
     pattern: "defineStandardCollection",
-    reason: "removed entirely — use @stnd/loader/vault or @stnd/loader/notion",
+    reason: "removed entirely — use @stnd/loader-vault or @stnd/loader-notion",
   },
   {
     pattern: "@stnd/modules/collections",

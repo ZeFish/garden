@@ -27,7 +27,7 @@ This is how an Astro site’s content collections point at something that isn’
 
 ```typescript
 import { defineCollection } from "astro:content";
-import { vaultLoader } from "@stnd/loader/vault";
+import { vaultLoader } from "@stnd/loader-vault";
 export const collections = {
   vault: defineCollection({ loader: vaultLoader({ path: "../../vault/Atelier" }) }),
 };
@@ -35,7 +35,7 @@ export const collections = {
 
 ## Loaders
 
-### 1. Vault Loader (`@stnd/loader/vault`)
+### 1. Vault Loader (`@stnd/loader-vault`)
 
 Loads content from a local directory containing Markdown files with Obsidian-style frontmatter, wikilinks (`[[link]]`), and media files.
 
@@ -43,7 +43,7 @@ Loads content from a local directory containing Markdown files with Obsidian-sty
 
 ```typescript
 import { defineCollection } from "astro:content";
-import { vaultLoader } from "@stnd/loader/vault";
+import { vaultLoader } from "@stnd/loader-vault";
 
 const vault = defineCollection({
   loader: vaultLoader({
@@ -64,7 +64,7 @@ export const collections = { vault };
 To work around this, the vault loader populates a global singleton that survives HMR and SSR code-splitting. Instead of using `getCollection`, import the `vault` singleton directly:
 
 ```typescript
-import { vault } from "@stnd/loader/vault";
+import { vault } from "@stnd/loader-vault";
 
 // Wait for the vault to initialize (optional, useful in edge cases)
 await vault.ensureLoaded();
@@ -80,7 +80,7 @@ const note = vault.getEntry("my-permalink");
 
 ---
 
-### 2. Notion Loader (`@stnd/loader/notion`)
+### 2. Notion Loader (`@stnd/loader-notion`)
 
 Synchronizes content from Notion databases into the Standard Ecosystem.
 
@@ -88,7 +88,7 @@ Synchronizes content from Notion databases into the Standard Ecosystem.
 
 ```typescript
 import { defineCollection } from "astro:content";
-import { notionLoader } from "@stnd/loader/notion";
+import { notionLoader } from "@stnd/loader-notion";
 
 const notion = defineCollection({
   loader: notionLoader({

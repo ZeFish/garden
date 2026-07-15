@@ -246,7 +246,7 @@ export default function standard(options = {}) {
 
         allLifecycleExtensions = modules.hooks;
 
-        // Vault support is owned by @stnd/loader/vault (the content-collection
+        // Vault support is owned by @stnd/loader-vault (the content-collection
         // loader apps actually use). Core's old `vault:` option built a second,
         // parallel index — removed. One vault owner. See ADR-0001 context.
 
