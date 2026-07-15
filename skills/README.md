@@ -22,6 +22,7 @@ This folder is the **single source of truth** for repo skills. A *“skill”* i
 | `vault-cleanup/` | Strip emojis from markdown headers (H1–H6) and trim trailing whitespace, on a file or a directory (recursive). | Purely text/manual via `replace_file_content` |
 | `note-design/` | Restyle a single note via the stnd-obsidian token engine — apply a named `theme:`, fonts, colors, rhythm; knows the ~36 themes + local fonts. Safe frontmatter merge. | Purely text/manual via `replace_file_content` |
 | `project-health-guardian/` | Runs monorepo health checks, reviews tsconfig/eslint warnings, verifies Vitest tests, and scans for long inline route scripts. | Manual verification steps via CLI + grep tools |
+| `github-workflow-ops/` | Diagnoses and fixes GitHub Actions runner/secret/workflow issues (CI, release, deploy, sync), including `RUNNER_LABEL` toggling and token scope checks. | Manual verification + targeted workflow edits via CLI |
 | `vault-tags/` | Queries and audits vault tags using the official `obsidian tags counts` CLI, grouping semantically redundant or bilingual tags (e.g., singular/plural, English/French) and merging them vault-wide. | Manual verification + replacement via CLI + grep tools |
 | `align-agent-rules/` | Aligns all project-level agent instruction files (AGENTS.md, GEMINI.md, CLAUDE.md, and .github/copilot-instructions.md) to redirect back to the root README.md. | Automated execution via `node skills/align-agent-rules/scripts/align.mjs` |
 
@@ -110,4 +111,3 @@ To onboard another agent, point its native config at this folder (one line in `G
 2. Write `skills/my-skill/SKILL.md` (frontmatter + body with triggers and step-by-step instructions for the agent).
 3. Run the alignment helper script to automatically create platform symlinks and rule redirections: `node skills/align-agent-rules/scripts/align.mjs`
 4. Add a row to the **`## What’s here`** table in [`skills/README.md`](skills/README.md) to document its purpose.
-

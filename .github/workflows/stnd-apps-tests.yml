@@ -1,4 +1,5 @@
 name: CI
+run-name: CI · ${{ github.ref_name }} · @${{ github.actor }}
 
 on:
   push:
@@ -23,7 +24,7 @@ on:
 
 jobs:
   quality:
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.RUNNER_LABEL || 'ubuntu-latest' }}
     steps:
       - name: Checkout monorepo
         uses: actions/checkout@v4
@@ -45,7 +46,7 @@ jobs:
         run: pnpm check
 
   tests:
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.RUNNER_LABEL || 'ubuntu-latest' }}
     needs: quality
     steps:
       - name: Checkout monorepo

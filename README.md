@@ -275,6 +275,7 @@ There’s a CLI (`@stnd/cli`) to **bootstrap a new Standard project** — becaus
 - Shell: **fish** with `eza` (`ll`/`ls`/`lt`), `bat` (`cat`), `zoxide` (`z`), `yazi` (`y`).
 - Prefer modern CLIs: `fd`, `rg`, `fzf`, `jq`, `gh`, `lazygit`, `httpie`, `ffmpeg`, `imagemagick`, `tesseract`.
 - The `obsidian` command drives the vault (see `vault/README.md`).
+- GitHub Actions runner mode is controlled by repo variable `RUNNER_LABEL` (`ubuntu-latest` by default; switch to `self-hosted` when needed).
 
 ## Active Workarounds & Hacks (AI Context)
 
