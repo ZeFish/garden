@@ -91,6 +91,7 @@ The build script bundles JS/CSS into `dist/` and (when possible) deploys the plu
 ### Performance note
 
 Theme/frontmatter refresh is intentionally scoped to the active note (and the currently selected theme note) to avoid visual stutter while typing.
+Text Trim is scoped to reading/preview surfaces and does not apply to `markdown-source-view`.
 
 ## License
 
