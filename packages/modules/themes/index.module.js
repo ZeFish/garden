@@ -17,6 +17,7 @@ export default {
   // (e.g. font folios) and should be loaded via `dependencies` here.
   dependencies: [
     "@stnd/themes/forest",
+    "@stnd/themes/kernel",
     "@stnd/themes/frank",
     "@stnd/themes/book",
     "@stnd/themes/venetian",

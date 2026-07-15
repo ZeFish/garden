@@ -33,7 +33,7 @@ A *“module”* is one feature, in one folder: its routes, its styles, its comp
 standard({ moduleLoad: ["@stnd/modules/rss", "@stnd/modules/humans"] });
 ```
 
-**Make your own:** `stnd module <name>` (see `packages/bin`) scaffolds `modules/<name>/index.module.js` for you.
+**Make your own:** `stnd module <name>` (see `packages/cli`) scaffolds `modules/<name>/index.module.js` for you.
 
 ## Manifest Schema
 

@@ -25,7 +25,7 @@ This document serves as a technical reference for developers and AI agents worki
 
 This is the one line you put in every Standard site’s `astro.config.mjs`. It does the heavy lifting so nothing else has to: finds your feature folders (`modules/`), wires up styles/fonts/SEO automatically (the *“Gold Standard”*), and makes every other `@stnd/*` package available without extra setup. Think of it as the light socket every appliance plugs into.
 
-**Install:** `pnpm add @stnd/core` (or use `stnd new` — see `packages/bin`).
+**Install:** `pnpm add @stnd/core` (or use `stnd new` — see `packages/cli`).
 
 **Use it:**
 

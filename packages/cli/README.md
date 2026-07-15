@@ -1,5 +1,5 @@
 ---
-title: "@stnd/bin"
+title: "@stnd/cli"
 aliases: []
 created: 2026-07-04 20:58
 modified: 2026-07-05 19:22

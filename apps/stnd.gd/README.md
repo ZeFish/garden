@@ -77,7 +77,7 @@ pnpm db:reset:local    # reset local D1
 
 ## Where it’s at — now
 
-**~85% done — the core loop is solid and in production** (write -> parse frontmatter -> temperament -> HTML -> edge). The code is clean (approx. 3 TODO/FIXME total). **20 modules active**, 1 dormant (`_domain-extended`), **10 migrations** (0000-0009). **No automated tests yet.** (First production version deployed on 2026-06-23).
+**~85% done — the core loop is solid and in production** (write -> parse frontmatter -> temperament -> HTML -> edge). The code is clean (approx. 3 TODO/FIXME total). **20 modules active**, 1 dormant (`_domain-extended`), **10 migrations** (0000-0009). **Automated tests are running in Vitest for core/domain slices (`modules/core/models` and `modules/domain-extended`).** (First production version deployed on 2026-06-23).
 
 Working today:
 

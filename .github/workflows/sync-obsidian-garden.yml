@@ -9,6 +9,9 @@ on:
       - '.github/workflows/sync-obsidian-garden.yml'
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   sync:
     runs-on: ubuntu-latest
@@ -30,7 +33,25 @@ jobs:
         run: pnpm install --no-frozen-lockfile
 
       - name: Build plugin
-        run: pnpm run build --filter=standard-garden
+        run: pnpm --filter standard-garden run build
+
+      - name: Validate sync token access
+        id: token-check
+        env:
+          GH_TOKEN: ${{ secrets.OBSIDIAN_GARDEN_SYNC_TOKEN || secrets.API_TOKEN_GITHUB }}
+        run: |
+          if [ -z "${GH_TOKEN}" ]; then
+            echo "can_sync=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Missing sync token. Configure OBSIDIAN_GARDEN_SYNC_TOKEN or API_TOKEN_GITHUB to enable sync."
+            exit 0
+          fi
+
+          if gh api repos/ZeFish/obsidian-standard-garden >/dev/null 2>&1; then
+            echo "can_sync=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "can_sync=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Sync token cannot access ZeFish/obsidian-standard-garden. Skipping sync and release."
+          fi
 
       - name: Prepare package.json for standalone repo
         run: |
@@ -59,27 +80,23 @@ jobs:
           '
 
       - name: Sync to standalone repo
+        if: steps.token-check.outputs.can_sync == 'true'
         env:
-          API_TOKEN_GITHUB: ${{ secrets.OBSIDIAN_GARDEN_SYNC_TOKEN || secrets.API_TOKEN_GITHUB }}
+          GH_TOKEN: ${{ secrets.OBSIDIAN_GARDEN_SYNC_TOKEN || secrets.API_TOKEN_GITHUB }}
         run: |
-          if [ -z "${API_TOKEN_GITHUB}" ]; then
-            echo "Missing sync token: configure OBSIDIAN_GARDEN_SYNC_TOKEN or API_TOKEN_GITHUB."
-            exit 1
-          fi
-
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
           
           # Clone target repo to temp folder
-          git clone https://x-access-token:${API_TOKEN_GITHUB}@github.com/ZeFish/obsidian-standard-garden.git target-repo
+          git clone https://x-access-token:${GH_TOKEN}@github.com/ZeFish/obsidian-standard-garden.git target-repo
           
           # Remove all existing files in target-repo (except git configuration files)
           cd target-repo
           find . -maxdepth 1 -not -name '.' -not -name '..' -not -name '.git' -exec rm -rf {} +
           cd ..
           
-          # Copy all source files from monorepo apps/obsidian-standard-garden
-          cp -R apps/obsidian-standard-garden/. target-repo/
+          # Copy tracked source files from monorepo apps/obsidian-standard-garden
+          git archive --format=tar HEAD apps/obsidian-standard-garden | tar -xf - -C target-repo --strip-components=2
           
           # Commit and push
           cd target-repo
@@ -92,6 +109,7 @@ jobs:
           fi
 
       - name: Check version and create GitHub Release
+        if: steps.token-check.outputs.can_sync == 'true'
         env:
           GH_TOKEN: ${{ secrets.OBSIDIAN_GARDEN_SYNC_TOKEN || secrets.API_TOKEN_GITHUB }}
         run: |

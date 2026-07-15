@@ -110,7 +110,7 @@ Every package in the framework is fully self-documenting and contains its own de
 | `@stnd/account` | User account authentication, state, and credentials module. | [README](account/README.md) |
 | `@stnd/ai` | OpenRouter and AI endpoint integrations for Astro. | [README](ai/README.md) |
 | `@stnd/art` | Creative canvas and artwork rendering hooks. | [README](art/README.md) |
-| `@stnd/bin` | Scaffolding CLI for bootstrapping new gardens and modules. | [README](bin/README.md) |
+| `@stnd/cli` | Scaffolding CLI for bootstrapping new gardens and modules. | [README](cli/README.md) |
 | `@stnd/client` | Client-side capabilities: gestures, shortcuts, e-ink detection, and nanostores. | [README](client/README.md) |
 | `@stnd/cloudflare` | Cloudflare bindings, Pages Functions middleware, and edge image optimizers. | [README](cloudflare/README.md) |
 | `@stnd/core` | The primary Astro integration orchestrator and Vite configuration injector. | [README](core/README.md) |

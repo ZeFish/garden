@@ -1,7 +1,7 @@
 packages:
   - apps/*
   - packages/**
-  - '!packages/bin/templates/**'
+  - '!packages/cli/templates/**'
   - '!packages/themes/*/generated/**'
 
 ignoredBuiltDependencies:

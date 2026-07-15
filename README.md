@@ -258,9 +258,11 @@ A few things that keep it coherent (not commands — shared habits):
 ```bash
 pnpm install
 cd apps/stnd.gd && pnpm dev      # the Garden (port 8089)
+pnpm --filter stnd-gd test       # Garden tests (Vitest)
+pnpm --filter stnd-build test    # stnd.build smoke tests
 ```
 
-There’s a CLI (`@stnd/bin`) to **bootstrap a new Standard project** — because Standard isn’t only stnd.gd: a self-hosted garden is the point, and that’s pure joy. *(Follow-ups tracked in [the project board](#the-project-board) above.)*
+There’s a CLI (`@stnd/cli`) to **bootstrap a new Standard project** — because Standard isn’t only stnd.gd: a self-hosted garden is the point, and that’s pure joy. *(Follow-ups tracked in [the project board](#the-project-board) above.)*
 
 **Requirements:** Node ≥ 18.14, pnpm.
 
