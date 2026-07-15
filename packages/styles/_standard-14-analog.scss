@@ -36,12 +36,9 @@ html::after,
   content: "";
   position: fixed;
   inset: 0;
-  /* Hardcoded rather than a --z-* token — coincidentally identical to
-     --z-image-zoom (also 9999, in _standard-01-token.scss), so this grain
-     overlay and the image-zoom overlay compete for the same stacking
-     layer. Harmless today since this is pointer-events:none, but worth
-     using --z-image-zoom directly if a real token is ever wanted here. */
-  z-index: 9999; /* Top layer */
+  /* Top layer — same z-index as --z-image-zoom on purpose now, was a
+     hardcoded magic number that happened to match */
+  z-index: var(--z-image-zoom);
   background-image: var(--effect-grain);
   opacity: var(--effect-opacity);
   mix-blend-mode: var(--effect-blend-mode);

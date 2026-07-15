@@ -203,15 +203,6 @@
     margin-inline: 0 !important;
   }
 
-  /* AUDIT FLAG (2026-07-14): this comment describes a `> h1:first-child`
-     selector that doesn't exist anywhere in packages/styles (grepped) —
-     either removed at some point without cleaning up the comment, or
-     never actually implemented. Whatever spacing behavior it describes
-     isn't happening via this mechanism today; flagging rather than
-     guessing what it should say. */
-  /* Note: Page's main title h1:first-child retains spacing via direct child selector */
-  /* The > h1:first-child selector in h1 rule ensures it overrides rhythm's > * margin-reset */
-
   /* Basic media styling */
   img,
   audio,
@@ -273,32 +264,19 @@
     overflow-wrap: break-word;
   }
 
-  /* AUDIT FLAG (2026-07-14): every custom property referenced in this
-     rule is undefined anywhere in packages/styles — --color-text-muted,
-     --color-primary, --color-surface-hover don't exist; the real tokens
-     are --color-muted, --color-accent, and there's no "-hover" surface
-     variant at all (see _standard-02-color.scss). Reads like it was
-     copy-pasted from a Tailwind/Bootstrap-convention codebase and never
-     adapted. Currently renders with no border/hover color at all — an
-     invalid var() with no fallback computes to nothing, so border-bottom
-     silently loses its color, :hover color/background never activate.
-     --color-primary also leaks into packages/themes/forest/forest.scss
-     and --color-surface-hover into apps/stnd.gd's LoginView.svelte — same
-     bug, not isolated to this file. Flagging the real fix (swap to
-     --color-muted/--color-accent) rather than applying it blind, since
-     I don't know if "mycelial-graft" (wiki-link hover styling) was meant
-     to look different from a normal link. */
+  /* Fixed 2026-07-14 — swapped undefined tokens for their real equivalents
+     (--color-muted, --color-accent, --color-surface-high). */
   .mycelial-graft {
     text-decoration: none;
-    border-bottom: 1px dotted var(--color-text-muted);
+    border-bottom: 1px dotted var(--color-muted);
     color: inherit;
     cursor: help;
     transition: all 0.2s ease;
 
     &:hover {
-      color: var(--color-primary);
-      border-bottom: 1px solid var(--color-primary);
-      background-color: var(--color-surface-hover);
+      color: var(--color-accent);
+      border-bottom: 1px solid var(--color-accent);
+      background-color: var(--color-surface-high);
     }
   }
 }

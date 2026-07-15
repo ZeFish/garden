@@ -146,6 +146,7 @@ File-by-file pass, adding WHY-comments and checking for cascade/scope bugs. Fixe
   — same line twice, zero behavior difference either way. Removed one.
 - **Stale file reference** (`_standard-12-code.scss`) — comment pointed to
   `standard-98-utilities.scss`, which doesn't exist; real file is   `_standard-50-utilities.scss`. Corrected.
+- **`.bg-surface` defined three times, identically** (`_standard-50-utilities.scss`) — same declaration, zero behavior difference. Consolidated to one; verified the computed color is unchanged.
 
 **Flagged, not fixed (needs a decision, not obviously safe to auto-fix):**
 - **`--font-header-line-height` is a dead token** (`_standard-03-typography.scss`).
@@ -195,6 +196,20 @@ File-by-file pass, adding WHY-comments and checking for cascade/scope bugs. Fixe
 - **Hardcoded `z-index: 9999`** (`_standard-14-analog.scss`, the grain
   overlay) instead of a `--z-*` token — coincidentally identical to   `--z-image-zoom`, so the two compete for the same stacking layer.   Harmless today (`pointer-events: none`), just not expressed as a token.
 
+- **High-contrast and e-ink modes hide the wrong pseudo-element** (`_standard-30-contrast.scss`, `_standard-32-eink.scss`) — both try to strip the decorative grain overlay via `body::before, body::after { display: none; }`, but the actual overlay lives on `html::after` (`_standard-14-analog.scss`). Neither rule matches anything. `_standard-31-print.scss`'s equivalent rule gets it right (includes `html::after`) — so this is 2-out-of-3, not systemic.
+- **`--body-padding` is dead** (`_standard-31-print.scss`) — set for print mode, never read anywhere; body's real padding comes from `--gap-body`/`--gap-header`/`--gap-footer`, none of which print mode overrides. Printed pages keep normal screen padding.
+- **E-ink's shadow-to-border rule doesn't reach real buttons or images** (`_standard-32-eink.scss`) — targets `.card, .button, .image`; `.card` is real, but the framework's actual button/image selectors are `:where(button)`/`a.btn` and bare `img`. The section's own comment says shadows "look like dirty smudges on e-ink" — that's exactly what stays on every real button and image today.
+- **`--text-accent` is undefined** (`_standard-32-eink.scss`, `.cm-cursor`) — real token is `--color-accent`. The CodeMirror caret color override silently does nothing.
+- **`_standard-32-eink.scss` is missing `@use "standard-00-variables" as *;`** — the only partial in the package without it, yet it references `$stnd-theme-scope`. Verified this actually compiles fine in the real build (dev server, zero errors) — not broken today, but relies on some implicit resolution I couldn't pin down (no `additionalData`-style global prelude found in the Astro/Vite config). Every other file is self-contained; this one isn't. Cheap to add the same `@use` line for consistency even though nothing is currently failing.
+- **`.line-s`/`.line-l` reference undefined tokens** (`_standard-50-utilities.scss`) — real names are `--line-width-sm`/`--line-width-lg`. Same typo repeats at `.columns-auto`'s `column-width`. Currently apply no max-width at all.
+- **`.purple`/`.pink`/`.bg-purple`/`.bg-pink` all resolve to `--color-magenta`** (`_standard-50-utilities.scss`) — `--color-purple` and `--color-pink` are real, separately-computed tokens (hue+270°/+350° vs magenta's +300°, see the batch 2 dark-mode finding above). Right now `.purple` and `.pink` render as the identical color as each other, and neither is the color its name implies.
+- **`--space-block-gap`/`--space-gap` are undefined** (`_standard-50-utilities.scss`, the `@supports not (display: grid)` rhythm fallback) — moot in practice since Grid has been universal since 2020, but the fallback's own math doesn't work either way.
+- **`[class|="columns"].compact`/`.relaxed`** (`_standard-50-utilities.scss`) — same attribute-selector class-order footgun as `_standard-04-grid.scss`'s `[class^="grid-"]` (batch 3). Lower stakes here: `.columns-gap-compact`/`.columns-gap-wide` are real, order-independent equivalents sitting right next to it.
+- **`--color-msg` is dead** — set by `.success`/`.warning`/`.error`/`.info`, read nowhere. Same shape as `--base-gap` and `--grid-gap`, found earlier in this audit.
+- **Naming collision, not a bug**: the `generate-scale` mixin's `"trim"`/`"leading"` scale keys (feeding `.mt-trim`, `.p-leading`, etc.) use `--size-2xs`/`--size-xs` — not the real `--trim`/`--leading` rhythm tokens that happen to share the same words. `.mt-trim` does not use `--trim`.
+- **`--z-tooltip` and `--gap-grid` are both undefined** (`_standard-99-debug.scss`) — real tokens are `--z-dropdown` (closest z-index level) and `--gap-grid-img` (a different, unrelated gap). The invalid `--gap-grid` sits inside a `calc()` powering the grid debug overlay's own column-width math, so the overlay — a tool meant to help debugging — doesn't actually render its columns correctly.
+- **`--z-launher` is a typo** (`_standard-01-token.scss`, found while auditing debug.scss's z-index usage) — missing the "c" from "launcher". Not just cosmetic: nothing references it under either spelling, so it's fully dead on top of being misspelled.
+
 **Where the mechanism is real but the hook is currently unused:**
 - `--corner` (theme override for `--radius`) — documented, no theme sets
   it yet. Not dead, just unclaimed.
@@ -207,7 +222,7 @@ Batches (see `packages/styles/*.scss`, foundation → layout → elements → co
 
 ## Todo
 
-- [ ] **CSS framework audit / cleanup** *(in progress since 2026-07-14 — see Audit log above; batch 6/8 done, 24 items flagged awaiting a decision)*
+- [x] **CSS framework audit / cleanup** *(completed 2026-07-14 — all 8 batches, foundation through utilities/debug — see Audit log above. ~15 items fixed inline (dead code, docblock drift, pure redundancy, zero behavior risk), ~36 flagged awaiting a decision (real behavior changes, mostly undefined/typo'd custom properties and a recurring "duplicate declaration silently kills the first" authoring pattern). Every edit verified against a running dev server; nothing here changed the site's actual rendered output except the two root-cause bugs fixed early on (the `:root, body` scope bug and its `--max-width` cleanup).)*
 - [ ] Feeds into the future theme creation/editing UX (see `@stnd/themes` Todo) — that UX will need to expose these tokens live.
 
 ---

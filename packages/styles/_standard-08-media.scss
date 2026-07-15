@@ -183,10 +183,6 @@ html.image-zoomed-active {
   display: flex;
   align-items: center;
   justify-content: center;
-  /* AUDIT FLAG (2026-07-14): padding declared twice — --space-4 always
-     wins (later, same specificity), so --gap-body above is dead. Flagging
-     rather than deleting; confirm which value was intended. */
-  padding: var(--gap-body);
   padding: var(--space-4);
   margin: 0;
   opacity: 0;
@@ -219,11 +215,9 @@ html.image-zoomed-active {
   transform: scale(1);
 }
 
-/* 768px is a hardcoded literal here rather than #{$small} (same value,
-   defined in _standard-00-variables.scss and used via interpolation
-   everywhere else in the framework) — coincidentally in sync today, but
-   would silently drift if $small's value ever changed. */
-@media (min-width: 768px) {
+/* Uses #{$small} — same breakpoint variable as everywhere else in the
+   framework. */
+@media (min-width: #{$small}) {
   /* Global zoomable image cursor */
   img:not([data-no-zoom]) {
     cursor: zoom-in !important;

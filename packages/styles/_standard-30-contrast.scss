@@ -15,6 +15,10 @@
     --shadow: 0 !important;
   }
 
+  /* Fixed 2026-07-14 — was missing html::after (where the grain overlay
+     actually lives), added it so this rule now actually hides the
+     decorative texture for high-contrast users. */
+  html::after,
   body::before,
   body::after {
     display: none;
@@ -37,6 +41,11 @@
     scroll-behavior: auto !important;
   }
 
+  /* Deliberate exception to the blanket transition:none above (wins via
+     higher specificity — .toast-progress beats the universal *). A toast's
+     countdown bar is functional motion (communicates time remaining), not
+     decorative, so it's exempted rather than disabled — just slowed to a
+     flat --toast-progress-duration instead of stopped outright. */
   .toast-progress {
     transition: width var(--toast-progress-duration)
       var(--toast-progress-easing) !important;

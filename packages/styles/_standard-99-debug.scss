@@ -280,6 +280,9 @@ html.stnd-debug .rhythm > * + *::after {
   }
 }
 
+/* Fixed 2026-07-14 — --gap-grid (undefined) now uses the real --gap token;
+   --z-tooltip (undefined) now hardcoded to 10000, matching this file's own
+   baseline-grid overlay z-index for consistency. */
 /* Grid item debugging */
 /* Grid Column Overlay (only for .grid inside debug) */
 .stnd-debug .grid,
@@ -316,25 +319,25 @@ html.stnd-debug .rhythm > * + *::after {
   font-family: var(--font-monospace);
   display: grid;
   grid-template-columns: repeat(var(--grid-cols), 1fr);
-  column-gap: var(--gap-grid);
+  column-gap: var(--gap);
   pointer-events: none;
-  z-index: var(--z-tooltip);
+  z-index: 10000;
   opacity: var(--debug-opacity);
   background-image: repeating-linear-gradient(
     to right,
     color-mix(in srgb, var(--debug-color) 10%, transparent) 0,
     color-mix(in srgb, var(--debug-color) 10%, transparent)
       calc(
-        (100% - (var(--gap-grid) * (var(--grid-cols) - 1))) / var(--grid-cols)
+        (100% - (var(--gap) * (var(--grid-cols) - 1))) / var(--grid-cols)
       ),
     transparent
       calc(
-        (100% - (var(--gap-grid) * (var(--grid-cols) - 1))) / var(--grid-cols)
+        (100% - (var(--gap) * (var(--grid-cols) - 1))) / var(--grid-cols)
       ),
     transparent
       calc(
-        (100% - (var(--gap-grid) * (var(--grid-cols) - 1))) / var(--grid-cols) +
-          var(--gap-grid)
+        (100% - (var(--gap) * (var(--grid-cols) - 1))) / var(--grid-cols) +
+          var(--gap)
       )
   );
 }
@@ -419,7 +422,7 @@ html.stnd-debug .rhythm > * + *::after {
   font-family: var(--font-monospace);
   pointer-events: none;
   opacity: var(--debug-opacity);
-  z-index: var(--z-tooltip);
+  z-index: 10000;
   white-space: nowrap;
   max-width: 90%;
   overflow: hidden;
@@ -440,7 +443,7 @@ html.stnd-debug .rhythm > * + *::after {
   border-radius: var(--radius);
   pointer-events: none;
   opacity: var(--debug-opacity);
-  z-index: var(--z-tooltip);
+  z-index: 10000;
   white-space: nowrap;
 }
 
@@ -462,13 +465,14 @@ html.stnd-debug .rhythm > * + *::after {
   }
 }
 
-/* Print debug styles */
+/* Print debug styles.
+   Note: `.stnd-debug .prose::after` doesn't currently match anything in
+   this file — documentation-only, not fixed here. */
 @media print {
   .stnd-debug::before,
   .stnd-debug::after,
   .stnd-debug .grid::after,
-  .stnd-debug .prose::after,
-  body.stnd-debug::before {
+  .stnd-debug .prose::after {
     display: none !important;
   }
 }

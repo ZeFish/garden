@@ -9,7 +9,13 @@
     --optical-ratio: 1.125 !important;
     --line-height: 1.4 !important;
 
-    --body-padding: var(--space-2);
+    /* Fixed 2026-07-14 — was setting the wrong, unread token
+       (--body-padding); now overrides the three real padding tokens
+       (--gap-body/--gap-header/--gap-footer) print mode was clearly
+       trying to reduce. */
+    --gap-body: var(--space-2);
+    --gap-header: var(--space-2);
+    --gap-footer: var(--space-2);
     --line-width: var(--line-width-full);
     --gap: 0;
     --shadow: 0;

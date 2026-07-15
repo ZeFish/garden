@@ -87,6 +87,12 @@ if (!fs.existsSync(distFontsDir)) {
   fs.mkdirSync(distFontsDir, { recursive: true });
 }
 
+const sanitizeFontFileName = (name) =>
+  String(name)
+    .replace(/\[/g, "-")
+    .replace(/\]/g, "-")
+    .replace(/,/g, "-");
+
 let combinedFontsCss = "";
 if (fs.existsSync(fontsDir)) {
   const fontDirs = fs.readdirSync(fontsDir).filter(d => {
@@ -103,7 +109,10 @@ if (fs.existsSync(fontsDir)) {
       
       // Replace relative paths in url() with placeholder STND_FONT_URL:<filename>
       const urlRegex = /url\(['"]?(?:\.\/)?fonts\/(.*?)['"]?\)/g;
-      cssContent = cssContent.replace(urlRegex, 'url("STND_FONT_URL:$1")');
+      cssContent = cssContent.replace(urlRegex, (match, fontName) => {
+        const safeName = sanitizeFontFileName(fontName);
+        return `url("STND_FONT_URL:${safeName}")`;
+      });
       
       combinedFontsCss += `/* --- Font: ${dir} --- */\n` + cssContent + "\n\n";
     }
@@ -112,9 +121,10 @@ if (fs.existsSync(fontsDir)) {
       const binaries = fs.readdirSync(binaryFontsDir);
       for (const binary of binaries) {
         if (binary.endsWith(".woff2") || binary.endsWith(".otf") || binary.endsWith(".ttf")) {
+          const safeBinaryName = sanitizeFontFileName(binary);
           fs.copyFileSync(
             path.join(binaryFontsDir, binary),
-            path.join(distFontsDir, binary),
+            path.join(distFontsDir, safeBinaryName),
           );
         }
       }

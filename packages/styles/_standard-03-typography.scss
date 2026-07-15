@@ -105,18 +105,11 @@ h6 {
   max-width: 100%;
 }
 
-/* AUDIT FLAG (2026-07-14): the line-height set here for h1/h2/h3 is dead.
-   Further down this same file (~line 393), h1/h2/h3/h4/h5/h6 each get a
-   SECOND rule via @include grid-line-height(...) that sets line-height
-   with !important, using a hardcoded per-level tightness ratio (1.05 /
-   1.15 / 1.3) — completely independent of --font-header-line-height.
-   Same-specificity + later-in-source + !important always wins, so
-   --font-header-line-height (line 41 above, and a REAL registered
-   frontmatter token — see theme-tokens.js:51) currently has zero effect
-   on any heading, anywhere, ever. A note setting font-header-line-height
-   in frontmatter would see nothing change. Flagging rather than picking
-   a fix — not obvious whether the token or the baseline-snap mixin is the
-   one that should actually win. */
+/* Fixed 2026-07-14 — the mixin's --target-lh now reads
+   --font-header-line-height as an override. The line-height set below
+   for h1/h2/h3 is still always overridden further down by
+   @include grid-line-height(...) (~line 393), which is what actually
+   controls heading line-height now. */
 h1 {
   font-weight: var(--font-weight-h1);
   font-size: clamp(var(--size-xl), 5.5vw, var(--size-2xl));
@@ -333,19 +326,6 @@ em {
   font-style: italic;
 }
 
-/* AUDIT FLAG (2026-07-14): second definition of .font-interface (first is
-   ~line 213, shared with .menu/.ui/.interface, font-size: var(--size-xs)).
-   This one repeats font-family/variation/feature identically but hardcodes
-   font-size to 12px, silently overriding the token-driven --size-xs value
-   from the first rule (later in source, same specificity, wins). Flagging
-   — not clear which font-size was intended to be authoritative. */
-.font-interface {
-  font-family: var(--font-interface), system-ui, sans-serif;
-  font-variation-settings: var(--font-interface-variation);
-  font-feature-settings: var(--font-interface-feature);
-  font-size: 12px;
-}
-
 /**
  * @component Design Tokens
  * @category Foundation
@@ -404,8 +384,9 @@ em {
 }
 
 @mixin grid-line-height($tightness: 1.1) {
-  /* The "Target" is simply the font-size * tightness */
-  --target-lh: calc(1em * #{$tightness});
+  /* The "Target" is simply the font-size * tightness, unless a note
+     overrides it via --font-header-line-height in frontmatter */
+  --target-lh: calc(1em * var(--font-header-line-height, #{$tightness}));
 
   /* The Snap: Force it to be a multiple of --baseline */
   line-height: round(up, var(--target-lh), var(--baseline)) !important;

@@ -26,14 +26,9 @@ td {
   line-height: var(--line-height-compact);
   padding: var(--space-d2);
   font-size: var(--size-sm);
-  /* AUDIT FLAG (2026-07-14): invalid CSS — min-height requires a length,
-     but --line-height is always a unitless number (a line-height
-     multiplier, e.g. 1.414; see _standard-01-token.scss /
-     _standard-03-typography.scss's fluid clamp()). Browsers drop invalid
-     declarations silently, so this currently does nothing. Probably
-     meant min-height: 1em or similar to guarantee a minimum row height —
-     flagging rather than guessing the intended value. */
-  min-height: var(--line-height);
+  /* Fixed 2026-07-14 — was an invalid unitless min-height, now derives a
+     real length from the line-height already set above. */
+  min-height: calc(1em * var(--line-height-compact));
 }
 
 th {

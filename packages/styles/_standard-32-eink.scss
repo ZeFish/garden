@@ -1,3 +1,7 @@
+/* Fixed 2026-07-14 — added the missing @use for consistency with every
+   other file in the package. */
+@use "standard-00-variables" as *;
+
 @media screen and (update: slow), (monochrome) {
   #{$stnd-theme-scope} {
     /* Force absolute contrast */
@@ -7,6 +11,9 @@
     --color-border: black !important;
   }
 
+  /* Fixed 2026-07-14 — added html::after (where the grain overlay actually
+     lives), matching the same fix in _standard-30-contrast.scss. */
+  html::after,
   body::before,
   body::after {
     display: none !important;
@@ -34,9 +41,12 @@
 
   /* 3. Replace Shadows with Borders */
   /* Shadows look like dirty smudges on e-ink */
+  /* Fixed 2026-07-14 — was .button/.image (not real classes anywhere), now
+     targets the framework's actual button/image selectors. */
   .card,
-  .button,
-  .image {
+  :where(button),
+  a.btn,
+  img {
     box-shadow: none !important;
     border: 2px solid black !important;
   }
@@ -62,11 +72,13 @@
   }
 
   /* Stop caret blinking */
+  /* Fixed 2026-07-14 — was an undefined token (--text-accent), corrected
+     to --color-accent. */
   .cm-cursor {
     animation-play-state: paused !important;
     animation: none !important; /* disables blinking animation */
     background-color: var(
-      --text-accent
+      --color-accent
     ) !important; /* optional: keeps caret visible */
   }
 

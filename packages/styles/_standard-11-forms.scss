@@ -279,17 +279,11 @@ input[type="checkbox"][role="switch"] {
     }
   }
 
-  /* AUDIT FLAG (2026-07-14): --color-on-cce doesn't exist anywhere —
-     almost certainly a typo for --color-on-accent (the real token, used
-     correctly elsewhere in this file, e.g. the checkbox checkmark).
-     Invalid var() with no fallback drops the whole declaration (even with
-     !important), so this switch's thumb keeps its non-hover checked color
-     (--color-surface-high, from the &:checked rule above) instead of
-     whatever this hover state was meant to show. Flagging the likely fix
-     rather than applying it blind. */
+  /* Fixed 2026-07-14 — was a typo (--color-on-cce), corrected to
+     --color-on-accent. */
   &:checked:hover {
     &::before {
-      background: var(--color-on-cce) !important;
+      background: var(--color-on-accent) !important;
     }
   }
 }
@@ -314,26 +308,17 @@ input[type="range"] {
   /* Crucial: removes text-input borders */
   background-origin: border-box;
 
-  /* AUDIT FLAG (2026-07-14): "THE FILL MAGIC" is completely dead — the
-     flat background color declared right after this comment's gradient
-     always wins (same property, later, same specificity). The whole
-     "filled track up to --slider-value" effect this comment describes
-     has never actually rendered. This is the same "elaborate rule,
-     silently killed by a duplicate declaration right after it" shape as
-     several other findings in this audit (--ease-aggressive, --border,
-     --shadow, .grid.compact/.relaxed, .image-zoom-overlay padding) — at
-     this point it looks like a recurring authoring habit worth watching
-     for specifically, not five unrelated one-off mistakes. Flagging
-     rather than deleting the gradient — not obvious whether the flat
-     color or the gradient fill was the intended final look. */
+  /* Fixed 2026-07-14 — this gradient is real and wired up by
+     Slider.astro's JS (sets --slider-value); the flat color below it was
+     silently overriding it. Removed the override so the fill effect
+     actually renders. */
   background: linear-gradient(
     to right,
     var(--color-background, var(--color-accent)) 0%,
-    var(--color-background, var(--color-accent)) var(--slider-value),
-    var(--color-red, var(--color-surface)) var(--slider-value),
+    var(--color-background, var(--color-accent)) var(--slider-value, 50%),
+    var(--color-red, var(--color-surface)) var(--slider-value, 50%),
     var(--color-red, var(--color-surface)) 100%
   );
-  background: var(--color-surface-lowest);
 }
 
 input[type="range"]::-webkit-slider-thumb {

@@ -47,24 +47,15 @@
    Relies on logical properties and Harmony tokens: --base, calc(var(--space) / 4), --base-2, borders, etc.
 */
 
-/* Grid container.
-   AUDIT FLAG (2026-07-14): [class^="grid-"] / [class^="grid"] (here and
-   at lines ~76, 83, 88, 312) are ATTRIBUTE selectors — they match against
-   the literal class="..." string, not individual class tokens. That means
-   they only match when "grid"/"grid-N" is the FIRST class listed:
-   class="grid-12 foo" matches, class="foo grid-12" does NOT. Confirmed
-   real: apps/stnd.build/modules/core/routes/index.astro uses
-   class="cover grid-12" — "grid-12" isn't first, so this rule's
-   `> * { margin: 0 }` and the min-width:0 rule below silently don't apply
-   to that element's children (min-width:0 in particular guards against
-   content blowing out grid tracks). The numbered .grid-N class rule
-   further down (~line 105) is a normal class selector and unaffected —
-   only the plain child-reset/min-width rules riding on [class^="grid"]
-   are order-fragile. Flagging — not obviously safe to just swap to a
-   class selector without checking every current [class^="grid"*] callsite. */
-.grid,
-[class^="grid-"],
-.grid-row {
+/* Fixed 2026-07-14 — was attribute selectors (order-dependent), now an
+   explicit selector list built once via $grid-selectors (order-independent). */
+$grid-selectors: ".grid, .grid-row";
+@for $i from 1 through 12 {
+  $grid-selectors: $grid-selectors + ", .grid-#{$i}";
+}
+
+/* Grid container. */
+#{$grid-selectors} {
   display: grid;
   grid-auto-columns: 1fr;
   grid-auto-flow: column;
@@ -72,8 +63,7 @@
   row-gap: var(--gap);
 }
 
-.grid,
-[class^="grid-"] {
+#{$grid-selectors} {
   > * {
     margin: 0;
   }
@@ -87,28 +77,26 @@
 /* TYPOGRAPHIC NUANCES         */
 /* =========================== */
 
-[class^="grid"] > * {
+#{$grid-selectors} > * {
   min-width: 0;
   /* ← Force items to shrink below content size */
   margin-block: 0;
 }
 
 @media (max-width: #{$mobile}) {
-  [class^="grid"] > * {
+  #{$grid-selectors} > * {
     min-width: 0;
   }
 }
 
-[class^="grid"] {
+#{$grid-selectors} {
   .card {
     margin: 0;
   }
 }
 
 /* Gap variants aligned to rhythm — this is the LIVE definition (sets --gap,
-   the property actually consumed by column-gap/row-gap above). See the
-   AUDIT FLAG near line 275 for a second, dead .grid.compact/.relaxed pair
-   that sets a different, unconsumed variable. */
+   the property actually consumed by column-gap/row-gap above). */
 :is(.grid, [class^="grid-"]).compact {
   --gap: var(--trim);
 }
@@ -284,24 +272,9 @@ hr.col-row {
   z-index: 1;
 }
 
-/* Row gap utilities for grid system. .grid.no-gap is real (row-gap is the
-   consumed property). AUDIT FLAG (2026-07-14): .grid.compact/.grid.relaxed
-   below are dead — --grid-gap is never read anywhere in this file or
-   anywhere else in packages/styles (grepped); the actual gap property
-   reads --gap, which the earlier .compact/.relaxed pair (~line 95) already
-   sets correctly. This second pair does nothing. Looks like a leftover
-   from a --gap/--grid-gap rename that only got applied to one copy.
-   Flagging rather than deleting — confirm before removing. */
+/* Row gap utilities for grid system. */
 .grid.no-gap {
   row-gap: 0;
-}
-
-.grid.compact {
-  --grid-gap: var(--leading);
-}
-
-.grid.relaxed {
-  --grid-gap: var(--space-2);
 }
 
 /* Common layout containers inherit rhythm to cascade deeper */
@@ -333,6 +306,6 @@ hr.col-row {
   }
 }
 
-[class|="grid"] .container-hero {
+#{$grid-selectors} .container-hero {
   margin-inline: 0;
 }

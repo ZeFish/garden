@@ -62,17 +62,11 @@ ol > li::before {
   font-size: var(--size-sm);
 }
 
-/* AUDIT FLAG (2026-07-14): .display-flex isn't a real class anywhere in
-   the framework — the actual flex utility is .flex
-   (_standard-50-utilities.scss:253). This rule only ever fires via the
-   inline-style fallback checks ([style*="display: flex"]), never via a
-   class, since nothing applies "display-flex". Should probably read
-   .flex instead — flagging rather than swapping since I can't confirm
-   nothing outside this repo (a CMS export, hand-authored HTML) relies on
-   the literal "display-flex" class name still being checked. */
+/* Fixed 2026-07-14 — was checking for .display-flex (not a real class
+   anywhere), now correctly checks .flex. */
 /* Inline lists override - protects layouts using flex */
-ul:where(.display-flex, [style*="display: flex"], [style*="display:flex"]) li,
-ol:where(.display-flex, [style*="display: flex"], [style*="display:flex"]) li {
+ul:where(.flex, [style*="display: flex"], [style*="display:flex"]) li,
+ol:where(.flex, [style*="display: flex"], [style*="display:flex"]) li {
   margin-block-end: 0;
 }
 
@@ -89,36 +83,31 @@ ol:where(.display-flex, [style*="display: flex"], [style*="display:flex"]) li {
   }
 }
 
-/* AUDIT FLAG (2026-07-14), applies to all three below:
-   1. --base-gap is set here (and twice more in _standard-50-utilities.scss)
-      but never read anywhere (var(--base-gap) doesn't appear in
-      packages/styles at all) — dead across the whole framework, not just
-      here.
-   2. .compact and .relaxed are bare, unnamespaced class names also
-      defined in _standard-50-utilities.scss (different rules) and — for
-      .compact/.relaxed specifically — in _standard-04-grid.scss as
-      .grid.compact/.grid.relaxed (qualified, so that one doesn't
-      collide). An element with class="compact" containing <li> children
-      gets BOTH this file's li+li spacing AND whatever
-      _standard-50-utilities.scss's .compact does, unconditionally — no
-      way to opt into one without the other. Flagging the collision
-      rather than renaming; not obvious which file should own the name. */
+/* AUDIT FLAG (2026-07-14): .compact and .relaxed are bare, unnamespaced
+   class names also defined in _standard-50-utilities.scss (different
+   rules) and — for .compact/.relaxed specifically — in
+   _standard-04-grid.scss as .grid.compact/.grid.relaxed (qualified, so
+   that one doesn't collide). An element with class="compact" containing
+   <li> children gets BOTH this file's li+li spacing AND whatever
+   _standard-50-utilities.scss's .compact does, unconditionally — no way
+   to opt into one without the other. Flagging the collision rather than
+   renaming; not obvious which file should own the name. (The dead
+   --base-gap sub-issue previously flagged here has been cleaned up: the
+   declarations were removed from this file and from
+   _standard-50-utilities.scss.) */
 .compact {
-  --base-gap: var(--space-d2);
   li + li {
     margin-block-start: var(--space-d2);
   }
 }
 
 .tight {
-  --base-gap: var(--space-d3);
   li {
     margin-block-end: var(--space-d3);
   }
 }
 
 .relaxed {
-  --base-gap: var(--space-2);
   li {
     margin-block-end: var(--space-2);
   }

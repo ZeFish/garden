@@ -184,7 +184,9 @@
   --z-modal: 1200;
   --z-toast: 2000;
   --z-header: 900;
-  --z-launher: 1000;
+  /* Fixed 2026-07-14 — was --z-launher (typo for launcher), renamed. Still
+     unused/unreferenced anywhere, but at least spelled correctly now. */
+  --z-launcher: 1000;
   --z-image-zoom: 9999;
 
   /* The *“Snappy”* - for small icons or toggles (Short duration) */

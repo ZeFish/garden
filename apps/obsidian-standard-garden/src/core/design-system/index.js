@@ -55,6 +55,31 @@ class DesignSystemFeature {
     this.themeCache = {};
   }
 
+  getCurrentThemeInfo() {
+    const activeFile = this.app.workspace.getActiveFile();
+    const frontmatter = activeFile
+      ? this.app.metadataCache.getFileCache(activeFile)?.frontmatter ?? null
+      : null;
+    let theme =
+      frontmatter && frontmatter.theme != null
+        ? String(frontmatter.theme).trim()
+        : "";
+    if (!theme && this.plugin.settings.defaultTheme) {
+      theme = this.plugin.settings.defaultTheme;
+    }
+    const themeNote =
+      theme ? this.app.metadataCache.getFirstLinkpathDest(theme, "") : null;
+    return { activeFile, themeNote };
+  }
+
+  shouldRefreshForChangedFile(file) {
+    if (!file) return true;
+    const { activeFile, themeNote } = this.getCurrentThemeInfo();
+    if (activeFile && file.path === activeFile.path) return true;
+    if (themeNote && file.path === themeNote.path) return true;
+    return false;
+  }
+
   async load() {
     await this.loadThemeCacheFromFile();
     this.ensureThemeElement();
@@ -100,6 +125,7 @@ class DesignSystemFeature {
     );
     this.plugin.registerEvent(
       this.app.metadataCache.on("changed", (file) => {
+        if (!this.shouldRefreshForChangedFile(file)) return;
         clearTimeout(this.frontmatterUpdateTimeout);
         this.frontmatterUpdateTimeout = setTimeout(() => {
           this.updateBodyClasses();
@@ -108,6 +134,7 @@ class DesignSystemFeature {
     );
     this.plugin.registerEvent(
       this.app.metadataCache.on("resolve", (file) => {
+        if (!this.shouldRefreshForChangedFile(file)) return;
         if (!this.hasAppliedStartupSnapshot)
           this.applyStartupSnapshotSynchronously();
         clearTimeout(this.frontmatterUpdateTimeout);
@@ -121,26 +148,6 @@ class DesignSystemFeature {
         this.updateModeClasses();
       }),
     );
-    this.plugin.registerEvent(
-      this.app.workspace.on("editor-change", (editor, info) => {
-        const activeFile = this.app.workspace.getActiveFile();
-        if (activeFile && info.file === activeFile) {
-          clearTimeout(this.frontmatterUpdateTimeout);
-          this.frontmatterUpdateTimeout = setTimeout(() => {
-            this.updateBodyClasses();
-          }, 50);
-        }
-      }),
-    );
-    this.plugin.registerEvent(
-      this.app.vault.on("modify", (file) => {
-        clearTimeout(this.frontmatterUpdateTimeout);
-        this.frontmatterUpdateTimeout = setTimeout(() => {
-          this.updateBodyClasses();
-        }, 50);
-      }),
-    );
-
     this.updateModeClasses();
 
     if (this.app?.workspace?.onLayoutReady) {

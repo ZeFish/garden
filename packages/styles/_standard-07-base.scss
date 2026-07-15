@@ -224,22 +224,13 @@ body > footer.no-body-margin:last-of-type {
   }
 }
 
-/* AUDIT FLAG (2026-07-14): compare to the footer block above — that one's
-   mobile override matches its own desktop property (margin-block-end both
-   times). This header block's desktop declaration is margin-block-start,
-   but its mobile override sets margin-block-end instead — a different
-   property that isn't declared at desktop for this selector at all. Net
-   effect: at mobile, margin-block-start silently keeps the DESKTOP
-   --gap-body value (never getting the mobile --gap-body-mobile value),
-   while an unintended negative margin-block-end gets introduced that
-   wasn't present on desktop. Looks like a copy-paste typo (should almost
-   certainly be margin-block-start, matching line 1 of this rule) — not
-   fixing silently since it's a real layout change at the mobile
-   breakpoint; confirm before touching. */
+/* Fixed 2026-07-14 — was margin-block-end (wrong property, copy-paste
+   typo), now correctly overrides margin-block-start to match the footer's
+   symmetric pattern. */
 body > header.no-body-margin:first-of-type {
   margin-block-start: calc(var(--gap-body) * -1);
 
   @media (max-width: #{$small}) {
-    margin-block-end: calc(var(--gap-body-mobile) * -1);
+    margin-block-start: calc(var(--gap-body-mobile) * -1);
   }
 }
