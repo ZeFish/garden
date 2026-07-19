@@ -1,7 +1,7 @@
 ---
 aliases: []
-created: 2026-07-15 01:00
-modified: 2026-07-15 01:00
+created: 2026-07-16 12:57
+modified: 2026-07-16 12:57
 cssclasses: []
 maturity: sprout
 mode: read
@@ -19,25 +19,7 @@ snippet: false
 ```css
 [data-stnd-theme="gallery"] {
     /* ─── Custom rules for Gallery ───────────────────────────── */
-    /* ─── Design Tokens ──────────────────────────────────────── */
-    --color-dark-foreground: #ccc;
-    --color-dark-background: #101010;
-    --color-light-background: #fafafa;
-    --color-light-foreground: #1c1c1c;
-    --optical-ratio: var(--ratio-golden);
-    --mobile-font-ratio: var(--ratio-golden);
-    --shadow: none;
-    --radius: 0;
-    --font-monospace: monospace;
-    --font-text: "Cargo Diatype";
-    --font-header: "Cargo Diatype";
-    --font-header-letter-spacing: -0.065em;
-    --line-height: 1.2;
-    --gap-body: var(--space);
-
-    /* ─── Custom rules for Gallery ───────────────────────────── */
-    .prose {
-        display: block;
+    display: block;
       }
 
       body {

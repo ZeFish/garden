@@ -1,6 +1,7 @@
 /* TOKENS.YAML ADAPTER BEGIN */
 :root[data-theme="reveal"],
 [data-theme="reveal"] {
+  --color-photo-frame: var(--color-light-photoFrame);
   --color-light-background: #fdfdfc;
   --color-light-foreground: #212121;
   --color-light-border: rgba(33, 33, 33, 0.14);
@@ -19,6 +20,13 @@
   --line-height: 1.2;
 }
 /* TOKENS.YAML ADAPTER END */
+
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="reveal"],
+  [data-theme="reveal"] {
+    --color-photo-frame: var(--color-dark-photoFrame);
+  }
+}
 
 // reveal theme — token VALUES live in tokens.yaml (single source of truth).
 // This file keeps only web-only structural CSS.

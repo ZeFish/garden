@@ -2,7 +2,7 @@
 title: Utopie - Readme
 aliases: []
 created: 2026-06-20 13:48
-modified: 2026-07-14 23:07
+modified: 2026-07-16 03:23
 mode: read
 publish: false
 tags: []
@@ -339,9 +339,9 @@ audit_priority: 4
   - `4` = large, cross-cutting, ~20k-50k tokens
   - `5` = major, architecture / multi-session work
 - `created:: YYYY-MM-DD` = when the task entered the system.
-- `area:: ...` = optional grouping label (`ops`, `release`, `docs`, `ui`, `infra`, `framework`, etc.).
+- `area:: …` = optional grouping label (`ops`, `release`, `docs`, `ui`, `infra`, `framework`, etc.).
 
-The rule: **priority answers “how urgent is it?”, token scale answers “how big is it?”** A tiny urgent fix can be `[priority:: 5] [token_scale:: 1]`; a long refactor can be `[priority:: 2] [token_scale:: 5]`.
+The rule: **priority answers *“how urgent is it?”*, token scale answers “how big is it?”** A tiny urgent fix can be `[priority:: 5] [token_scale:: 1]`; a long refactor can be `[priority:: 2] [token_scale:: 5]`.
 
 ### Inbox / ideas
 
