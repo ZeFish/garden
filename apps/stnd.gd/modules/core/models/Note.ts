@@ -849,16 +849,9 @@ export class Note extends StandardModel<NoteData, Root> {
     // @ts-ignore
     const { modules } = await import("virtual:stnd/modules");
 
-    // Inject title as h1 if the body doesn't already start with a heading
-    const bodyContent = content.replace(/^---[\s\S]*?---\s*/, "");
-    const noteTitle = this.raw.title;
+    // Titles are authored directly in the note body now — render the content
+    // verbatim (no injected h1).
     let contentToRender = content;
-    if (noteTitle && !/^#{1,6}\s/.test(bodyContent.trimStart())) {
-      const hasFrontmatter = /^---/.test(content.trimStart());
-      contentToRender = hasFrontmatter
-        ? content.replace(/^(---[\s\S]*?---\n*)/, `$1\n# ${noteTitle}\n\n`)
-        : `# ${noteTitle}\n\n${content}`;
-    }
 
     // The root note's ```css block IS the garden CSS (stored in user.custom_css,
     // injected as a stylesheet on the owner's isolated origin) — strip it from

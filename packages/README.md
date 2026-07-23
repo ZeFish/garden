@@ -2,13 +2,14 @@
 title: Standard
 aliases: []
 created: 2026-06-14 17:15
-modified: 2026-07-14 22:39
-last_audited: 2026-07-14
+modified: 2026-07-18 23:35
 audit_interval_days: 90
-next_audit: 2026-10-12
 audit_priority: 4
+cssclasses: [standard, full-width]
+last_audited: 2026-07-14
 maturity: tree
 mode: read
+next_audit: 2026-10-12
 publish: false
 status: active
 tags:
@@ -16,9 +17,6 @@ tags:
   - stnd
   - framework
 theme: kernel
-cssclasses:
-  - standard
-  - full-width
 type: project
 visibility: private
 ---
@@ -31,7 +29,7 @@ Standard is the implementation layer of the Utopie ecosystem: a family of `@stnd
 
 The norms are published as books on [stnd.build/manual](https://stnd.build/manual). The packages conform to the books, the apps consume the packages, and this page is where the framework itself gets reviewed, prioritized, and cared for.
 
-## Where it's at — now
+## Where it’s at — now
 
 **Active, broad, and already structural.** Standard is no longer a loose pile of packages; it is the system layer under the monorepo. `@stnd/core` orchestrates apps, `@stnd/styles` and `@stnd/themes` carry the visual law, and the surrounding packages provide the publishing, data, launcher, UI, ingest, and edge layers that make the ecosystem portable.
 
@@ -40,7 +38,7 @@ Today, the framework already powers the live Garden, the public Manual, the Obsi
 ## Care board
 
 > [!info]
-> This is the framework's maintenance cockpit. Package notes stay the source of truth; this page aggregates them so the Standard can be reviewed like a real project.
+> This is the framework’s maintenance cockpit. Package notes stay the source of truth; this page aggregates them so the Standard can be reviewed like a real project.
 
 ### Packages
 
@@ -160,14 +158,14 @@ group by path
 sort by description
 ```
 
-## What's next — open
+## What’s next — open
 
 - [x] Add audit frontmatter to the remaining package READMEs so the care board can sort the whole framework by review date instead of only a subset. [priority:: 4] [token_scale:: 3] [created:: 2026-07-14] [area:: audit]
 - [x] Expand the thin package READMEs (`@stnd/art`, `@stnd/dom`, `@stnd/lab`, `@stnd/views`, `@stnd/layout`, `@stnd/loader`, `@stnd/ai`, `@stnd/client`, `@stnd/server`, `@stnd/cloudflare`, `@stnd/icon`, `@stnd/utils`) so the Manual and the package registry stop feeling uneven. [priority:: 4] [token_scale:: 4] [created:: 2026-07-14] [area:: docs]
 - [x] Verify the loader family after the npm-safe rename (`@stnd/loader-vault`, `@stnd/loader-notion`) so docs, release wiring, and package expectations all stay aligned. [priority:: 4] [token_scale:: 3] [created:: 2026-07-14] [area:: release]
 - [ ] Define the preset matrix more explicitly (`core` vs curated presets like Garden / Standard) so package boundaries stay readable for humans and agents. [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: architecture]
 - [ ] Fold `@stnd/views` into `packages/launcher` (its views are built only for the launcher, not bare-HTML primitives like `@stnd/ui`) — or rename it to say what it really is. Decide, then execute in one pass (law #1: no compat aliases). [priority:: 3] [token_scale:: 3] [created:: 2026-07-15] [area:: architecture]
-- [ ] Rename `@stnd/modules` — it's the curated library of drop-in feature modules ("the plugin directory"), while the module *mechanism* lives in `@stnd/core` ("WordPress itself"); the current name reads as if it were the mechanism. Candidate names: `@stnd/kit`, `@stnd/features`, `@stnd/catalog`. [priority:: 3] [token_scale:: 4] [created:: 2026-07-15] [area:: architecture]
+- [ ] Rename `@stnd/modules` — it’s the curated library of drop-in feature modules (*“the plugin directory”*), while the module *mechanism* lives in `@stnd/core` (*“WordPress itself”*); the current name reads as if it were the mechanism. Candidate names: `@stnd/kit`, `@stnd/features`, `@stnd/catalog`. [priority:: 3] [token_scale:: 4] [created:: 2026-07-15] [area:: architecture]
 
 ## How it works — reference
 

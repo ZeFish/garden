@@ -1,7 +1,7 @@
 /* TOKENS.YAML ADAPTER BEGIN */
 :root[data-theme="reveal"],
 [data-theme="reveal"] {
-  --color-photo-frame: var(--color-light-photoFrame);
+  --color-photo-frame: var(--color-surface-high);
   --color-light-background: #fdfdfc;
   --color-light-foreground: #212121;
   --color-light-border: rgba(33, 33, 33, 0.14);
@@ -24,7 +24,7 @@
 @media (prefers-color-scheme: dark) {
   :root[data-theme="reveal"],
   [data-theme="reveal"] {
-    --color-photo-frame: var(--color-dark-photoFrame);
+    --color-photo-frame: var(--color-surface-high);
   }
 }
 
@@ -69,7 +69,7 @@ h1, h2, h3, h4, h5, h6,
 h1, .HyperMD-header-1, .inline-title {
     font-size: var(--size-2xl);
     letter-spacing: 0.12em;
-    
+
     padding-block-end: var(--space-2);
 }
 
