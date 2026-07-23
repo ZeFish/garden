@@ -81,24 +81,34 @@ These are non-negotiable — the design exists to enforce them:
 
 ### Theme tokens
 
-Garden theme tokens written into frontmatter:
+Garden theme tokens written into frontmatter (exact key names from Swift `setStoryTheme` `StoryModel.swift:342-360` and `ThemeTokens.swift:54-60`):
 
 ```yaml
 ---
 publish: true
-dark-bg: "#15110D"      # FOND — you work the dark side
-dark-fg: "#EAE4D9"      # derived: contrast ink from dark-bg
-accent: "#D6202C"       # ACCENT — Leica red
-light-bg: "#EAE4D9"     # derived: inverse of dark
-light-fg: "#15110D"     # derived
-font-header: "Sohne"    # TITRES
-font-text: ""           # TEXTE (system)
+color-dark-background: "#15110D"   # FOND — you work the dark side
+color-dark-foreground: "#F5F1EA"   # derived: contrast ink (warm, not flat white)
+color-light-background: "#F5F1EA"  # derived: the dark foreground
+color-light-foreground: "#15110D"  # derived: the dark background (swap)
+color-dark-accent: "#D6202C"       # ACCENT — Leica red, scheme-prefixed
+color-light-accent: "#D6202C"      # same value, scheme-prefixed
+font-header: "Sohne"               # TITRES (quoted; absent = system)
+font-text: "Lexend"                # TEXTE  (quoted; absent = system)
 ---
 ```
 
+**Key names are the real Garden vocabulary** — `color-{dark,light}-{background,foreground}`, `color-{dark,light}-accent`, `font-header`, `font-text` — not abbreviated `dark-bg`/`accent`. The accent is **scheme-prefixed** (both `color-dark-accent` and `color-light-accent` written to the same value).
+
+**`derive_foreground(bg_hex) -> hex`** is ported from `ThemeTokens.swift:9-13`: relative luminance (`0.2126R + 0.7152G + 0.0722B`), threshold `< 0.5` → `#F5F1EA` (warm near-white), else `#15110D` (warm near-black). **Two warm ink tones, not flat black/white.**
+
+The user picks only dark-bg + accent + two fonts; the light side and both foregrounds are derived. The write mirrors Swift `setStoryTheme` exactly: given dark-bg `B`, derived fg `F = derive_foreground(B)`, and accent `A`:
+- `color-dark-background = B`, `color-dark-foreground = F`
+- `color-light-background = F`, `color-light-foreground = B` (the swap)
+- `color-dark-accent = A`, `color-light-accent = A`
+
 **Defaults = unspecified.** A fresh note has *no* theme keys. The published note inherits the Garden/site default theme. The THÈME panel opens showing the Garden defaults as display-only current values but writes nothing until the user changes a control. `story_load_theme` returns `Option<String>` per token (`None` = unspecified / inherits) so the panel can distinguish "inherits default" from "explicitly set to the default value."
 
-`derive_foreground(bg_hex) -> hex` is ported from `ThemeTokens.swift:9` (relative luminance → black/white). The user picks only dark-bg + accent + two fonts; the light side and both foregrounds are derived.
+`derive_foreground(bg_hex) -> hex` is ported from `ThemeTokens.swift:9` (relative luminance → warm ink). The user picks only dark-bg + accent + two fonts; the light side and both foregrounds are derived.
 
 Setting a control back to its default/unset value **deletes** the key from frontmatter (via `set_frontmatter(key, None)`), not writes an empty string. The THÈME panel provides a per-control reset affordance.
 
@@ -125,7 +135,7 @@ New Tauri commands (registered in `generate_handler!`, `lib.rs:2940-3009`):
 | Command | Signature | Purpose |
 |---|---|---|
 | `story_load_theme` | `(dir) -> ThemeTokens` | read current tokens (Options) for the THÈME panel |
-| `story_set_theme` | `(dir, tokens: ThemeTokens) -> ()` | write/delete all 7 tokens, derive light + fg, save (read-modify-write from disk) |
+| `story_set_theme` | `(dir, tokens: ThemeTokens) -> ()` | write/delete all 8 frontmatter keys, derive light + fg, save (read-modify-write from disk) |
 | `story_set_pinned` | `(dir, pinned: bool, pinned_at: Option<String>) -> ()` | set/clear pin, save (read-modify-write from disk) |
 | `list_story_notes` | `() -> Vec<StoryNoteInfo>` | one scan; frontend splits into pinned/recent |
 
@@ -133,13 +143,14 @@ Types:
 
 ```rust
 struct ThemeTokens {
-    dark_bg: Option<String>,      // hex "#RRGGBB"
-    dark_fg: Option<String>,      // derived
-    accent: Option<String>,
-    light_bg: Option<String>,     // derived
-    light_fg: Option<String>,     // derived
-    font_header: Option<String>,  // None = unspecified (inherits system/default)
-    font_text: Option<String>,    // None = unspecified
+    dark_background: Option<String>,      // "color-dark-background"
+    dark_foreground: Option<String>,      // derived → "color-dark-foreground"
+    light_background: Option<String>,     // derived → "color-light-background"
+    light_foreground: Option<String>,     // derived → "color-light-foreground"
+    dark_accent: Option<String>,          // "color-dark-accent"
+    light_accent: Option<String>,         // "color-light-accent" (same value)
+    font_header: Option<String>,          // None = unspecified (inherits system)
+    font_text: Option<String>,            // None = unspecified
 }
 
 struct StoryNoteInfo {
