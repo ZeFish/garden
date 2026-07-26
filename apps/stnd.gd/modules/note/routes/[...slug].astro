@@ -61,6 +61,20 @@ if (!note) {
   Astro.response.status = 404;
 }
 
+// --- CUSTOM DOMAIN REDIRECT ---
+// If the note belongs to an author with a verified custom domain, and the
+// visitor accessed it via standard.garden (or another domain), redirect them
+// directly to their canonical custom domain URL.
+if (note?.raw.custom_domain && note?.raw.custom_domain_verified) {
+  if (root.url.hostname !== note.raw.custom_domain) {
+    const canonicalUrl = note.raw.slug
+      ? `https://${note.raw.custom_domain}/${note.raw.slug}`
+      : `https://${note.raw.custom_domain}/`;
+    log.info(`Redirecting note to custom domain: ${canonicalUrl}`);
+    return Astro.redirect(canonicalUrl);
+  }
+}
+
 // Redirect nano_id shortlinks to canonical URLs
 if (
   note?.raw.nano_id === slugPath &&

@@ -78,6 +78,18 @@ try {
     if (!user) {
         error = "User not found";
     } else {
+        // --- CUSTOM DOMAIN REDIRECT ---
+        // If the user has a verified custom domain, and the visitor is accessing
+        // this profile via a different domain (like standard.garden), bounce them
+        // to the canonical custom domain to unify traffic/SEO.
+        if (user.custom_domain && user.custom_domain_verified) {
+            if (root.url.hostname !== user.custom_domain) {
+                const canonicalBase = `https://${user.custom_domain}`;
+                log.info(`Redirecting profile to custom domain: ${canonicalBase}`);
+                return Astro.redirect(canonicalBase);
+            }
+        }
+
         // Fetch notes — all visibilities for the owner, only public for others
         if (garden) {
             isOwner = root.user?.raw?.isAuthenticated &&

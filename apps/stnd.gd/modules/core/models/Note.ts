@@ -1032,7 +1032,8 @@ export class Note extends StandardModel<NoteData, Root> {
         image: imageUrl,
         score: Note.calculateContentScore(content, press.title),
         readingTime: press.readingTime,
-        date: frontmatterTyped.date || this.raw.created_at || null,
+        date: frontmatterTyped.created || frontmatterTyped.date || this.raw.created_at || null,
+        modified: frontmatterTyped.modified || frontmatterTyped.updated || this.raw.updated_at || null,
         author: {
           name: this.raw.author?.username,
           url: this.raw.author?.url?.profile,
