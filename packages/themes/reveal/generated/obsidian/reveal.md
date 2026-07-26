@@ -1,7 +1,7 @@
 ---
 aliases: []
-created: 2026-07-16 12:57
-modified: 2026-07-16 12:57
+created: 2026-07-24 09:35
+modified: 2026-07-24 09:35
 cssclasses: []
 maturity: sprout
 mode: read
@@ -19,6 +19,18 @@ snippet: false
 ```css
 [data-stnd-theme="reveal"] {
     /* ─── Custom rules for Reveal ───────────────────────────── */
+    :root[data-theme="reveal"],
+      [data-theme="reveal"] {
+        --color-photo-frame: var(--color-surface-high);
+      }
+    }
+
+    // reveal theme — token VALUES live in tokens.yaml (single source of truth).
+    // This file keeps only web-only structural CSS.
+
+
+    :root[data-theme="reveal"],
+    [data-theme="reveal"] {
     /* ─── Foreground & Background ────────────────────────────── */
     --color-light-background: #fdfdfc;
     --color-light-foreground: #212121;
@@ -54,7 +66,7 @@ snippet: false
     h1, .HyperMD-header-1, .inline-title {
         font-size: var(--size-2xl);
         letter-spacing: 0.12em;
-        
+
         padding-block-end: var(--space-2);
     }
 
