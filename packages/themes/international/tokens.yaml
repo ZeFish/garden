@@ -5,6 +5,8 @@ meta:
   fonts:
     - "@stnd/fonts/cargo-diatype"
 tokens:
+  color-light-background: "#ffffff"
+  color-dark-background: "#111111"
   color-light-red: "#e03030"
   color-dark-red: "#db6057"
   color-green: var(--color-red)

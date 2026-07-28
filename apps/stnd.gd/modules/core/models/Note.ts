@@ -309,10 +309,13 @@ export class Note extends StandardModel<NoteData, Root> {
     const press = new Press(data.content || "");
     const frontmatter = press.frontmatter as any;
 
+    // Content wins over a bare filename: Obsidian daily notes are named by
+    // date but carry their real title as the first heading — a filename
+    // passed by the caller is only the last-resort fallback.
     const title =
       frontmatter.title ||
-      data.title ||
       extractTitleFromContent(data.content || "") ||
+      data.title ||
       "Untitled";
     const nanoId = generateShortId();
     // Frontmatter wins (permalink > slug) and may resolve to "" — the author's
@@ -502,9 +505,16 @@ export class Note extends StandardModel<NoteData, Root> {
       );
     }
 
-    if (updates.title) {
+    // Content wins over a bare filename, same priority as Note.create — an
+    // Obsidian re-publish always sends the filename as `updates.title`, which
+    // must not clobber a real heading-derived title on every sync.
+    const derivedTitle = updates.content
+      ? savedFrontmatter?.title || extractTitleFromContent(updates.content)
+      : null;
+    const nextTitle = derivedTitle || updates.title;
+    if (nextTitle) {
       fields.push("title = ?");
-      values.push(updates.title);
+      values.push(nextTitle);
     }
     // Visibility: the note's frontmatter is the source of truth (file-over-app);
     // fall back to an explicit action override.
@@ -1016,11 +1026,16 @@ export class Note extends StandardModel<NoteData, Root> {
       frontmatterTyped.theme ||
       (this.raw._designDefaults as any)?.theme ||
       "garden";
-    const imageUrl = generateOgImageUrl({
-      title: press.title,
-      theme,
-      author: this.raw.author?.username || "anonymous",
-    });
+    // Prefer the note's own first photo for the social preview — falls back
+    // to the generated typographic card only when the note has no images.
+    const contentImages = extractImageUrls(renderedHtml);
+    const imageUrl =
+      contentImages[0] ||
+      generateOgImageUrl({
+        title: press.title,
+        theme,
+        author: this.raw.author?.username || "anonymous",
+      });
 
     return {
       html: renderedHtml + (press.css ? `<style>${press.css}</style>` : ""),

@@ -17,6 +17,7 @@
 }
 /* TOKENS.YAML ADAPTER END */
 
+[data-theme="gallery"] {
 /* ─── Custom rules for Gallery ───────────────────────────── */
 .prose {
     display: block;
@@ -77,3 +78,4 @@
   footer {
     max-width: 100% !important;
   }
+}

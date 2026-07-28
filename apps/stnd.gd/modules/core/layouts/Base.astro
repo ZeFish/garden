@@ -28,6 +28,10 @@ interface Props {
   showIcon?: boolean;
   hideMenu?: boolean;
   title?: string;
+  // Auto-computed OG description/image (excerpt / first content image) —
+  // used only when the note's own frontmatter doesn't set one explicitly.
+  description?: string;
+  image?: string;
   rssFeedUrl?: string | null;
   rssFeedTitle?: string | undefined;
   theme?: string | null;
@@ -47,6 +51,8 @@ const {
   showIcon,
   hideMenu = false,
   title,
+  description: propDescription,
+  image: propImage,
   rssFeedUrl,
   rssFeedTitle,
   theme: propTheme,
@@ -117,8 +123,8 @@ const metaSiteUrl = Author.getPublicBaseUrl(
     <ClientRouter />
     <Meta
       title={title}
-      description={note?.raw?.frontmatter?.description}
-      image={note?.raw?.frontmatter?.image}
+      description={note?.raw?.frontmatter?.description || propDescription}
+      image={note?.raw?.frontmatter?.image || propImage}
       created={note?.raw?.frontmatter?.created}
       modified={note?.raw?.frontmatter?.modified}
       tags={note?.raw?.frontmatter?.tags}

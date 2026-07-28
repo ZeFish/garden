@@ -96,11 +96,15 @@ if (
 
 // Ensure we have head extras even for database notes
 let headExtras = "";
+let renderedMeta: any = null;
 if (note) {
   // For database notes, we need to run render() to get folio head extensions
   // even if the body is deferred. This ensures scripts load in the <head>.
   const rendered = await note.render({ root });
   headExtras = rendered.head || "";
+  // Content-derived title/description/image (first photo, or a generated
+  // typographic card as last resort) — frontmatter still overrides in Base.
+  renderedMeta = rendered.meta || null;
 
   // Inject author CSS defaults (parsed by ThemeResolver from profile.standard)
   // Loads BEFORE press plugin CSS (which is in rendered.head) but AFTER theme stylesheet
@@ -171,7 +175,9 @@ const hideLayout = !!(gardenBrand === false || gardenBrand === 'false');
 
 {note && (
 <Base
-  title={note.title || note.raw.title}
+  title={renderedMeta?.title || note.title || note.raw.title}
+  description={renderedMeta?.description}
+  image={renderedMeta?.image}
   note={note}
   subTitle={authorLink}
   primaryTitle={isProfileNote ? "" : undefined}
