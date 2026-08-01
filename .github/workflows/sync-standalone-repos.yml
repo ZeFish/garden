@@ -55,11 +55,19 @@ jobs:
             exit 0
           fi
 
-          if gh api "repos/${{ matrix.target }}" >/dev/null 2>&1; then
+          # Read access is not enough: any token can read a public repo, which made
+          # this guard pass and then fail at push time with a 403. Ask the API for
+          # the push permission specifically.
+          PUSH=$(gh api "repos/${{ matrix.target }}" --jq '.permissions.push // false' 2>/dev/null || echo "unreachable")
+
+          if [ "${PUSH}" = "true" ]; then
             echo "can_sync=true" >> "$GITHUB_OUTPUT"
+          elif [ "${PUSH}" = "unreachable" ]; then
+            echo "can_sync=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Cannot reach ${{ matrix.target }} — does the repo exist yet? Skipping."
           else
             echo "can_sync=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::Sync token cannot access ${{ matrix.target }} (does the repo exist yet?). Skipping."
+            echo "::warning::Sync token can read ${{ matrix.target }} but cannot push to it. Grant the token write access to this repository. Skipping."
           fi
 
       - name: Rewrite workspace dependencies to published versions
