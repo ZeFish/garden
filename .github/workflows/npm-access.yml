@@ -15,9 +15,13 @@ on:
   workflow_dispatch:
     inputs:
       make_public:
-        description: 'Flip every restricted package in the scope to public'
+        description: 'Flip the packages listed below to public'
         type: boolean
         default: false
+      packages:
+        description: 'Space-separated packages to make public. Default = exactly what @stnd/core needs to install.'
+        type: string
+        default: '@stnd/icon @stnd/launcher @stnd/modules @stnd/press @stnd/store @stnd/ui'
 
 permissions:
   contents: read
@@ -64,21 +68,13 @@ jobs:
           set -u
           failed=0
 
-          # Ask the registry which packages exist rather than trusting a hardcoded
-          # list, so this keeps working as the scope grows.
-          PACKAGES=$(npm access list packages @stnd --json | node -e '
-            let raw = "";
-            process.stdin.on("data", d => raw += d);
-            process.stdin.on("end", () => {
-              let parsed;
-              try { parsed = JSON.parse(raw); } catch { process.exit(0); }
-              // Shape is { "@stnd/foo": "read-write" | "read-only", ... }
-              console.log(Object.keys(parsed).join("\n"));
-            });
-          ')
+          # Deliberately an explicit list rather than "everything in the scope":
+          # the scope also holds account, server and ingest, which have no reason
+          # to become public just to fix core's dependency chain.
+          PACKAGES="${{ inputs.packages }}"
 
           if [ -z "${PACKAGES}" ]; then
-            echo "::warning::The scope listing came back empty — nothing to flip."
+            echo "::warning::No packages given — nothing to flip."
             exit 0
           fi
 
