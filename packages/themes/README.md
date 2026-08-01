@@ -9,14 +9,14 @@ next_audit: 2026-10-12
 audit_priority: 3
 maturity: tree
 mode: read
-publish: false
+publish: true
 status: active
 tags:
   - package
   - stnd
 theme: kernel
 type: package
-visibility: private
+visibility: public
 ---
 
 # @[stnd](../README)/themes
@@ -204,7 +204,7 @@ export default [{
 
 ### 3. Registering the Theme in the Ecosystem
 
-To make the theme available in the loader and workspace, you **must** add it to the `dependencies` list of the central themes module in [packages/modules/themes/index.module.js](file:///Users/francisfontaine/Documents/GitHub/utopie/packages/modules/themes/index.module.js):
+To make the theme available in the loader and workspace, you **must** add it to the `dependencies` list of the central themes module in [packages/modules/themes/index.module.js](../modules/themes/index.module.js):
 
 ```javascript
   dependencies: [

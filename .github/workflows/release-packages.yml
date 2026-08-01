@@ -59,17 +59,18 @@ jobs:
           COUNT=$(find .changeset -maxdepth 1 -type f -name "*.md" ! -name "README.md" | wc -l | tr -d ' ')
           if [ "$COUNT" -gt 0 ]; then
             echo "has_changesets=true" >> "$GITHUB_OUTPUT"
+            echo "::notice::${COUNT} pending changeset(s). A version PR will be created or merged."
           else
             echo "has_changesets=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::No pending changesets found. Skipping release workflow."
+            echo "::notice::No pending changesets. Falling through to publish any version not yet on the registry."
           fi
 
       - name: Install dependencies
-        if: steps.npm-token.outputs.can_publish == 'true' && steps.changesets.outputs.has_changesets == 'true'
+        if: steps.npm-token.outputs.can_publish == 'true'
         run: pnpm install --frozen-lockfile
 
       - name: Configure npm authentication
-        if: steps.npm-token.outputs.can_publish == 'true' && steps.changesets.outputs.has_changesets == 'true'
+        if: steps.npm-token.outputs.can_publish == 'true'
         run: echo "//registry.npmjs.org/:_authToken=${{ secrets.NPM_TOKEN }}" > .npmrc
 
       - name: Create release PR or publish packages
@@ -78,6 +79,19 @@ jobs:
         with:
           publish: pnpm run publish-packages
           version: pnpm run version-packages
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+      # Without this step the workflow used to finish green while publishing nothing:
+      # the changeset guard skipped everything, so versions bumped by hand never
+      # reached the registry (@stnd/core sat at 0.1.0 on npm for a 0.22.x local).
+      # `changeset publish` only pushes versions the registry does not already have,
+      # so this is safe to run on every push and is a no-op once everything is in sync.
+      - name: Publish versions missing from the registry
+        if: steps.npm-token.outputs.can_publish == 'true'
+        run: pnpm run publish-packages
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
