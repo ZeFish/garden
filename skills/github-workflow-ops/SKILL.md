@@ -1,6 +1,6 @@
 ---
 name: github-workflow-ops
-description: Diagnose and fix GitHub Actions runner/secret/workflow issues for this repo. Use when the user asks why CI/deploy/release failed, how to switch between GitHub-hosted and self-hosted runners, or where to place/rotate tokens (NPM_TOKEN, CLOUDFLARE_API_TOKEN, OBSIDIAN_GARDEN_SYNC_TOKEN).
+description: Diagnose and fix GitHub Actions runner/secret/workflow issues for this repo. Use when the user asks why CI/deploy/release failed, how to switch between GitHub-hosted and self-hosted runners, or where to place/rotate tokens (NPM_TOKEN, CLOUDFLARE_API_TOKEN, REPO_SYNC_TOKEN).
 ---
 
 # GitHub Workflow Ops
@@ -23,7 +23,7 @@ Operate and troubleshoot GitHub Actions in this monorepo: runner mode toggles, t
 - Secrets to validate:
   - `NPM_TOKEN`
   - `CLOUDFLARE_API_TOKEN` (or fallback `CLOUDFLARE_API_KEY`)
-  - `OBSIDIAN_GARDEN_SYNC_TOKEN`
+  - `REPO_SYNC_TOKEN` (mirrors the monorepo into standalone public repos; legacy name `OBSIDIAN_GARDEN_SYNC_TOKEN` still works as a fallback)
 - Optional environment scopes: `production`, `npm`, `copilot`
 
 ## Safety boundaries

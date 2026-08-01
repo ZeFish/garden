@@ -40,11 +40,11 @@ jobs:
       - name: Validate sync token access
         id: token-check
         env:
-          GH_TOKEN: ${{ secrets.OBSIDIAN_GARDEN_SYNC_TOKEN || secrets.API_TOKEN_GITHUB }}
+          GH_TOKEN: ${{ secrets.REPO_SYNC_TOKEN || secrets.OBSIDIAN_GARDEN_SYNC_TOKEN || secrets.API_TOKEN_GITHUB }}
         run: |
           if [ -z "${GH_TOKEN}" ]; then
             echo "can_sync=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::Missing sync token. Configure OBSIDIAN_GARDEN_SYNC_TOKEN or API_TOKEN_GITHUB to enable sync."
+            echo "::warning::Missing sync token. Configure REPO_SYNC_TOKEN to enable sync."
             exit 0
           fi
 
@@ -84,7 +84,7 @@ jobs:
       - name: Sync to standalone repo
         if: steps.token-check.outputs.can_sync == 'true'
         env:
-          GH_TOKEN: ${{ secrets.OBSIDIAN_GARDEN_SYNC_TOKEN || secrets.API_TOKEN_GITHUB }}
+          GH_TOKEN: ${{ secrets.REPO_SYNC_TOKEN || secrets.OBSIDIAN_GARDEN_SYNC_TOKEN || secrets.API_TOKEN_GITHUB }}
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
@@ -113,7 +113,7 @@ jobs:
       - name: Check version and create GitHub Release
         if: steps.token-check.outputs.can_sync == 'true'
         env:
-          GH_TOKEN: ${{ secrets.OBSIDIAN_GARDEN_SYNC_TOKEN || secrets.API_TOKEN_GITHUB }}
+          GH_TOKEN: ${{ secrets.REPO_SYNC_TOKEN || secrets.OBSIDIAN_GARDEN_SYNC_TOKEN || secrets.API_TOKEN_GITHUB }}
         run: |
           VERSION=$(node -p "require('./apps/obsidian-standard-garden/manifest.json').version")
           echo "Current version in manifest: $VERSION"
