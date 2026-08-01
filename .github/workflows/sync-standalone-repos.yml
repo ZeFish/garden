@@ -159,5 +159,12 @@ jobs:
             echo "No changes to sync for ${TARGET}"
           else
             git commit -m "sync: update from monorepo (commit ${{ github.sha }})"
-            git push origin main
+            # A fine-grained PAT scoped to other repositories reads a public repo
+            # fine and only fails here, so spell out the fix rather than leaving a
+            # bare 403. Note that `gh api .permissions` cannot pre-empt this: it
+            # reports the *user's* role on the repo, not the *token's* scope.
+            if ! git push origin main; then
+              echo "::error::Push to ${TARGET} was denied. Add ${TARGET} to the repository access list of the fine-grained token used by this workflow (OBSIDIAN_GARDEN_SYNC_TOKEN), with Contents: Read and write."
+              exit 1
+            fi
           fi
