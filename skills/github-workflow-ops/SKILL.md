@@ -23,7 +23,7 @@ Operate and troubleshoot GitHub Actions in this monorepo: runner mode toggles, t
 - Secrets to validate:
   - `NPM_TOKEN`
   - `CLOUDFLARE_API_TOKEN` (or fallback `CLOUDFLARE_API_KEY`)
-  - `REPO_SYNC_TOKEN` (mirrors the monorepo into standalone public repos; legacy name `OBSIDIAN_GARDEN_SYNC_TOKEN` still works as a fallback)
+  - `REPO_SYNC_TOKEN` (mirrors the monorepo into standalone public repos)
 - Optional environment scopes: `production`, `npm`, `copilot`
 
 ## Safety boundaries

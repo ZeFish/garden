@@ -47,7 +47,7 @@ jobs:
       - name: Validate sync token access
         id: token-check
         env:
-          GH_TOKEN: ${{ secrets.REPO_SYNC_TOKEN || secrets.OBSIDIAN_GARDEN_SYNC_TOKEN || secrets.API_TOKEN_GITHUB }}
+          GH_TOKEN: ${{ secrets.REPO_SYNC_TOKEN }}
         run: |
           if [ -z "${GH_TOKEN}" ]; then
             echo "can_sync=false" >> "$GITHUB_OUTPUT"
@@ -123,7 +123,7 @@ jobs:
       - name: Sync to standalone repo
         if: steps.token-check.outputs.can_sync == 'true'
         env:
-          GH_TOKEN: ${{ secrets.REPO_SYNC_TOKEN || secrets.OBSIDIAN_GARDEN_SYNC_TOKEN || secrets.API_TOKEN_GITHUB }}
+          GH_TOKEN: ${{ secrets.REPO_SYNC_TOKEN }}
           SOURCES: ${{ matrix.sources }}
           STRIP: ${{ matrix.strip }}
           TARGET: ${{ matrix.target }}
