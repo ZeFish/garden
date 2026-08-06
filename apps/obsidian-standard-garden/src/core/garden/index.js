@@ -615,7 +615,10 @@ class GardenFeature {
               // Remote edit wins: Pull remote change and mark publish: true
               await this.app.vault.modify(file, remoteNote.content);
               await this.app.fileManager.processFrontMatter(file, (fm) => {
-                fm[publishKey] = true;
+                // Ne pas écraser une date : `publish: 2026-08-07` est une intention
+                // de publication valide *et* la clé de tri du jardin. La remplacer
+                // par `true` à chaque publication détruirait l\'ordre voulu.
+                if (!isPublishIntent(fm[publishKey])) fm[publishKey] = true;
                 fm["garden-url"] = this.getLiveUrl(file);
                 if (remoteNote.nano_id) {
                   fm["garden-short"] = `https://stnd.gd/${remoteNote.nano_id}`;
@@ -657,7 +660,10 @@ class GardenFeature {
 
             const file = await this.app.vault.create(finalPath, remoteNote.content);
             await this.app.fileManager.processFrontMatter(file, (fm) => {
-              fm[publishKey] = true;
+              // Ne pas écraser une date : `publish: 2026-08-07` est une intention
+              // de publication valide *et* la clé de tri du jardin. La remplacer
+              // par `true` à chaque publication détruirait l\'ordre voulu.
+              if (!isPublishIntent(fm[publishKey])) fm[publishKey] = true;
               fm["garden-url"] = this.getLiveUrl(file);
               fm.permalink = remoteNote.slug;
               if (remoteNote.nano_id) {
@@ -755,7 +761,10 @@ class GardenFeature {
 
         const file = await this.app.vault.create(finalPath, remoteNote.content);
         await this.app.fileManager.processFrontMatter(file, (fm) => {
-          fm[publishKey] = true;
+          // Ne pas écraser une date : `publish: 2026-08-07` est une intention
+          // de publication valide *et* la clé de tri du jardin. La remplacer
+          // par `true` à chaque publication détruirait l\'ordre voulu.
+          if (!isPublishIntent(fm[publishKey])) fm[publishKey] = true;
           fm["garden-url"] = this.getLiveUrl(file);
           fm.permalink = remoteNote.slug;
           if (remoteNote.nano_id) {
@@ -1219,7 +1228,10 @@ class GardenFeature {
     const doPublish = async () => {
       // Marquer publish: true pour que la clé de synchronisation soit correcte
       await this.app.fileManager.processFrontMatter(file, (fm) => {
-        fm[publishKey] = true;
+        // Ne pas écraser une date : `publish: 2026-08-07` est une intention
+        // de publication valide *et* la clé de tri du jardin. La remplacer
+        // par `true` à chaque publication détruirait l\'ordre voulu.
+        if (!isPublishIntent(fm[publishKey])) fm[publishKey] = true;
       });
       const ok = await this.publishNote(file);
       return ok;
