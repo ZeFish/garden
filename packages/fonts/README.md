@@ -2,21 +2,23 @@
 title: "@stnd/fonts"
 aliases: []
 created: 2026-07-05 07:40
-modified: 2026-07-05 19:19
+modified: 2026-08-06T03:04:42.413Z
 last_audited: 2026-07-14
 audit_interval_days: 90
 next_audit: 2026-10-12
 audit_priority: 3
 maturity: tree
 mode: read
-publish: false
+publish: true
 status: active
 tags:
   - package
   - stnd
 theme: kernel
 type: package
-visibility: private
+visibility: public
+garden-url: https://francisfontaine.com/readme
+garden-short: https://stnd.gd/OnLGAM
 ---
 
 # @[stnd](../README)/fonts
