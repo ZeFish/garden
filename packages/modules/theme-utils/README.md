@@ -1,3 +1,6 @@
+---
+publish: false
+---
 # Theme Utils Module
 
 Global theme switcher for managing themes across the entire site.

@@ -7,9 +7,15 @@ audit_priority: 3
 status: paused
 maturity: seed
 type: package
+publish: true
+visibility: public
 tags:
   - package
   - stnd
+garden-url: https://francisfontaine.com/readme
+garden-short: https://stnd.gd/OnLGAM
+created: 2026-07-29T19:39:12.634Z
+modified: 2026-08-06T03:04:51.879Z
 ---
 
 # @stnd/ai

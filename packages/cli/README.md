@@ -2,21 +2,23 @@
 title: "@stnd/cli"
 aliases: []
 created: 2026-07-04 20:58
-modified: 2026-07-05 19:22
+modified: 2026-08-06T03:04:48.799Z
 last_audited: 2026-07-14
 audit_interval_days: 90
 next_audit: 2026-10-12
 audit_priority: 3
 maturity: sprout
 mode: read
-publish: false
+publish: true
 status: active
 tags:
   - package
   - stnd
 theme: kernel
 type: package
-visibility: private
+visibility: public
+garden-url: https://francisfontaine.com/readme
+garden-short: https://stnd.gd/OnLGAM
 ---
 
 # @[stnd](../README)/cli

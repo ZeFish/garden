@@ -5,7 +5,9 @@ created: 2026-06-14 17:15
 modified: 2026-07-18 23:35
 audit_interval_days: 90
 audit_priority: 4
-cssclasses: [standard, full-width]
+cssclasses:
+  - standard
+  - full-width
 last_audited: 2026-07-14
 maturity: tree
 mode: read

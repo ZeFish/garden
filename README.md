@@ -6,7 +6,7 @@ modified: 2026-07-16 03:23
 mode: read
 publish: false
 tags: []
-theme: technical
+theme: kernel
 type: note
 visibility: private
 ---
@@ -193,7 +193,7 @@ views:
     columnSize:
       formula.item: 210
       note.type: 90
-      note.audit_priority: 210
+      note.audit_priority: 140
       note.next_audit: 168
       note.last_audited: 110
       note.status: 100

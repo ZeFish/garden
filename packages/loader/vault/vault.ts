@@ -36,7 +36,7 @@
  *
  * Observed on Astro 6.0.8 / Vite 7.x. Still not fixed upstream.
  * Full documentation:
- *   https://stnd.build/manual/4-system/api-reference-vault-loader
+ *   https://stnd.build/manual/2-system/api-reference-vault-loader
  * ─────────────────────────────────────────────────────────────────
  *
  * @example
@@ -543,7 +543,7 @@ export function vaultLoader(options: VaultLoaderOptions): Loader {
       log.warn(
         `⚠ getCollection("vault") returns [] in dev mode (Astro 6 limitation with custom loaders + injected routes). ` +
           `Use \`import { vault } from "@stnd/loader-vault"\` instead. ` +
-          `Details: https://stnd.build/manual/4-system/api-reference-vault-loader`,
+          `Details: https://stnd.build/manual/2-system/api-reference-vault-loader`,
       );
     },
   };
