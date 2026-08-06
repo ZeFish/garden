@@ -1070,10 +1070,11 @@ class GardenFeature {
   async publishNote(file, isBulk = false, preCalculatedContent = null) {
     try {
       const content = preCalculatedContent !== null ? preCalculatedContent : await this.uploadContentImages(await this.app.vault.read(file), file, isBulk);
-      const slug = file.basename
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-|-$/g, "");
+      // slugify() translittère les accents avant de filtrer. Trois copies de
+      // l'ancien calcul subsistaient ici : publication, statut et
+      // dépublication pouvaient donc viser trois adresses différentes pour la
+      // même note accentuée.
+      const slug = slugify(file.basename);
       const response = await fetchWithRetry(
         `${this.plugin.settings.apiUrl}/publish/${slug}`,
         {
@@ -1126,10 +1127,7 @@ class GardenFeature {
       // Résoudre le slug de la même façon que la publication : permalink > slug > basename
       const fm = this.app.metadataCache.getFileCache(file)?.frontmatter || {};
       const fmSlug = fm.permalink ?? fm.slug;
-      const basenameSlug = file.basename
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-|-$/g, "");
+      const basenameSlug = slugify(file.basename);
       const resolved =
         fmSlug != null ? String(fmSlug).replace(/^\/+|\/+$/g, "") : basenameSlug;
       // La note racine résout en "" — non envoyable en segment d'URL, mappé à "~root"
@@ -1266,10 +1264,7 @@ class GardenFeature {
       // 1. Résoudre le slug de la note locale
       const fm = this.app.metadataCache.getFileCache(file)?.frontmatter || {};
       const fmSlug = fm.permalink ?? fm.slug;
-      const basenameSlug = file.basename
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-|-$/g, "");
+      const basenameSlug = slugify(file.basename);
       const resolved =
         fmSlug != null ? String(fmSlug).replace(/^\/+|\/+$/g, "") : basenameSlug;
       const slug = resolved === "" ? "~root" : resolved;
