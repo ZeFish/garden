@@ -17,6 +17,7 @@ const { root } = Astro.locals;
 const owner = root?.garden?.owner?.raw ?? null;
 
 let profileHtml: string | undefined;
+let profileTitle: string | undefined;
 let profileTheme: string | undefined;
 let profileStyle: string | undefined;
 let ownerNotes: any[] = [];
@@ -30,6 +31,12 @@ if (owner) {
     const profileNote = await Note.load(root, `@${owner.username}`);
     // Honor `garden-brand: false` on the root note → hide the header + footer
     // (the "Standard :: Garden" branding + chrome) for a clean custom-domain home.
+    // Le titre de la note racine gagne sur le nom généré : c'est la seule
+    // façon pour un auteur de nommer son propre site, et il le maintient
+    // déjà. `<username>'s Garden` reste le repli quand la note racine
+    // n'existe pas, ou ne porte pas de titre.
+    const ft = profileNote?.raw?.frontmatter?.title;
+    if (typeof ft === "string" && ft.trim()) profileTitle = ft.trim();
     const gb = profileNote?.raw?.frontmatter?.["garden-brand"];
     hideLayout = gb === false || gb === "false";
     // "unlisted" still renders as the homepage — it's the garden's own
@@ -52,9 +59,9 @@ if (owner) {
   }
 }
 
-const titleOverride = owner
-  ? `${owner.username}'s Garden`
-  : "Garden - Prose for thoughts";
+const titleOverride =
+  profileTitle ??
+  (owner ? `${owner.username}'s Garden` : "Garden - Prose for thoughts");
 ---
 
 {
