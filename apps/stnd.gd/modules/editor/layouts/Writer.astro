@@ -15,7 +15,6 @@ interface Props {
   class?: string;
   slug?: string;
   initialData?: {
-    title: string;
     content: string;
     pinned?: boolean;
     visibility?: string;
@@ -27,7 +26,6 @@ const { class: className, slug = "" } = Astro.props ?? {};
 // Normalize initialData: if Astro.props.initialData is null, set a safe default object.
 // Note: destructuring defaults do NOT apply when the value is explicitly `null`.
 const initialData = (Astro.props && Astro.props.initialData) ?? {
-  title: "",
   content: "",
   pinned: false,
   visibility: "private",
@@ -169,15 +167,6 @@ const bubbleIcons = Object.fromEntries(
     data-slug={slug}
     class="editor__form sm:p-leading sm:p p-2"
   >
-    <!-- Title Input -->
-    <textarea
-      id="title-input"
-      class="editor__title m-0"
-      placeholder="Title"
-      rows="1"
-      required>{initialData.title}</textarea
-    >
-
     <!-- CODEMIRROR CONTAINER -->
     <div id="cm-editor" class="editor__codemirror no-rhythm no-trim"></div>
 
@@ -309,25 +298,6 @@ const bubbleIcons = Object.fromEntries(
     }
   }
 
-  .editor__title {
-    font-family: var(--font-header);
-    font-size: var(--size-xl);
-    font-weight: var(--font-weight-header);
-    padding: 0;
-    background: transparent;
-    border: none;
-    outline: none;
-    color: var(--color-header);
-    width: 100%;
-    letter-spacing: var(--font-header-letter-spacing);
-    text-wrap: pretty;
-    resize: none;
-    overflow: hidden;
-    line-height: var(--line-height);
-    box-shadow: none !important;
-    margin-block-end: var(--space);
-  }
-
   /* CodeMirror Container Fixes */
   .editor__codemirror {
     font-family: var(--font-text);
@@ -407,9 +377,6 @@ const bubbleIcons = Object.fromEntries(
     const contentInput = document.getElementById(
       "content-input",
     ) as HTMLTextAreaElement;
-    const titleInput = document.getElementById(
-      "title-input",
-    ) as HTMLInputElement;
     const cmContainer = document.getElementById("cm-editor");
 
     if (
@@ -840,12 +807,7 @@ const bubbleIcons = Object.fromEntries(
       };
       const noteId = normalizeNoteId(rawNoteId);
 
-      const titleInput = document.getElementById(
-        "title-input",
-      ) as HTMLInputElement;
-
       const noteData = {
-        title: titleInput.value,
         content: contentInput.value,
       };
 
@@ -861,7 +823,6 @@ const bubbleIcons = Object.fromEntries(
           // Use normalized noteId for update requests so the server can resolve the note
           actionResult = await actions.updateNote({
             slug: noteId,
-            title: titleInput.value,
             content: contentInput.value,
           });
         } else {
@@ -945,29 +906,8 @@ const bubbleIcons = Object.fromEntries(
     };
 
     // --- INIT STATE with Standard Editor ---
-    // Track whether the editor content or title has changed since load
+    // Track whether the editor content has changed since load
     let isDirty = false;
-
-    // --- AUTO-RESIZE TITLE TEXTAREA ---
-    let resizeTimeout = null;
-    function autoResizeTitle() {
-      if (resizeTimeout) {
-        cancelAnimationFrame(resizeTimeout);
-      }
-      resizeTimeout = requestAnimationFrame(() => {
-        titleInput.style.height = "auto";
-        titleInput.style.height = titleInput.scrollHeight + "px";
-      });
-    }
-
-    // Set initial height
-    autoResizeTitle();
-
-    // Resize on input
-    titleInput.addEventListener("input", () => {
-      autoResizeTitle();
-      isDirty = true; // Track changes to prompt save confirmation on close
-    });
 
     function submitForm() {
       try {
@@ -1096,7 +1036,7 @@ const bubbleIcons = Object.fromEntries(
     // Only autofocus if we are NOT on the homepage to prevent scrolling on landing
     if (window.location.pathname !== "/") {
       setTimeout(() => {
-        titleInput.focus();
+        editorView?.focus();
       }, 100);
     }
   }

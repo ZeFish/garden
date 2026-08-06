@@ -1,8 +1,9 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { Note } from "../Note";
 import User from "../User";
 import ThemeResolver, { clearProfileCache } from "../ThemeResolver";
 import { createMockGarden } from "../database.js";
+import { actions } from "../actions";
 
 describe("stnd.gd core models tests", () => {
   describe("Slug Resolution (Note.resolveFrontmatterSlug)", () => {
@@ -181,6 +182,177 @@ accent: "#ff0000"
       expect(targetNote.raw.authorDefaults).toBeDefined();
       expect(targetNote.raw.authorDefaults?.css).toContain("--color-accent: #00ff00;");
       expect(targetNote.raw.authorDefaults?.frontmatter?.accent).toBe("#ff0000");
+    });
+  });
+
+  describe("Note.browse", () => {
+    // Tracks every prepare()/bind() call so tests can assert on the SQL/params
+    // without a real D1 database.
+    function createTrackingDb({ total = 0, rows = [] } = {}) {
+      const calls: Array<{ sql: string; params?: any[] }> = [];
+      return {
+        calls,
+        prepare(sql: string) {
+          const call: { sql: string; params?: any[] } = { sql };
+          calls.push(call);
+          return {
+            bind: (...params: any[]) => {
+              call.params = params;
+              const isCount = /SELECT COUNT/i.test(sql);
+              return {
+                first: async () => (isCount ? { count: total } : null),
+                all: async () => (isCount ? { results: [] } : { results: rows }),
+              };
+            },
+          };
+        },
+      };
+    }
+
+    it("appends a title LIKE clause when search is provided", async () => {
+      const db = createTrackingDb({
+        total: 1,
+        rows: [{ nano_id: "n1", slug: "hello", title: "Hello World", owner_id: "1", visibility: "public", frontmatter: {} }],
+      });
+      const root = createMockGarden({ db });
+
+      const result = await Note.browse(root, {
+        ownerId: "1",
+        visibility: "all",
+        search: "hello",
+        limit: 20,
+        offset: 0,
+      });
+
+      expect(db.calls).toHaveLength(2);
+      for (const call of db.calls) {
+        expect(call.sql).toContain("n.title LIKE ?");
+        expect(call.params).toContain("%hello%");
+      }
+      expect(result.notes).toHaveLength(1);
+      expect(result.total).toBe(1);
+    });
+
+    it("does not add a LIKE clause when search is omitted", async () => {
+      const db = createTrackingDb({ total: 0, rows: [] });
+      const root = createMockGarden({ db });
+
+      await Note.browse(root, { ownerId: "1", visibility: "all" });
+
+      for (const call of db.calls) {
+        expect(call.sql).not.toContain("LIKE");
+      }
+    });
+
+    it("shares the same WHERE clause between the count and paginated queries", async () => {
+      const db = createTrackingDb({ total: 5, rows: [] });
+      const root = createMockGarden({ db });
+
+      await Note.browse(root, {
+        ownerId: "42",
+        visibility: "public",
+        search: "x",
+        limit: 10,
+        offset: 0,
+      });
+
+      const [countCall, selectCall] = db.calls;
+      const extractWhere = (sql: string) =>
+        sql.match(/WHERE([\s\S]*?)(ORDER BY|$)/i)?.[1]?.trim();
+      expect(extractWhere(countCall.sql)).toBe(extractWhere(selectCall.sql));
+    });
+
+    it("computes hasMore from offset + limit vs total", async () => {
+      const db = createTrackingDb({ total: 25, rows: [] });
+      const root = createMockGarden({ db });
+
+      const first = await Note.browse(root, {
+        ownerId: "1",
+        visibility: "all",
+        limit: 20,
+        offset: 0,
+      });
+      expect(first.hasMore).toBe(true);
+
+      const second = await Note.browse(root, {
+        ownerId: "1",
+        visibility: "all",
+        limit: 20,
+        offset: 20,
+      });
+      expect(second.hasMore).toBe(false);
+    });
+  });
+
+  describe("actions.listMyNotes", () => {
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    it("requires authentication", async () => {
+      const context = { locals: { root: { user: null } } };
+      await expect(
+        // @ts-ignore
+        actions.listMyNotes.handler(
+          { visibility: "all", limit: 20, offset: 0 },
+          context,
+        ),
+      ).rejects.toThrow("Authentication required");
+    });
+
+    it("always scopes ownerId to the caller's own id, never from input", async () => {
+      const garden = createMockGarden() as any;
+      garden.user = new User({ id: "alice-id", username: "alice" });
+      const context = { locals: { root: garden } };
+
+      const browseSpy = vi
+        .spyOn(Note, "browse")
+        .mockResolvedValue({ notes: [], total: 0, hasMore: false });
+
+      // Even though the zod schema has no `ownerId` field, prove the handler
+      // never reads one off input even if a looser client sent it.
+      await actions.listMyNotes.handler(
+        // @ts-ignore
+        { visibility: "all", limit: 20, offset: 0, ownerId: "someone-else" },
+        context,
+      );
+
+      expect(browseSpy).toHaveBeenCalledWith(
+        garden,
+        expect.objectContaining({ ownerId: "alice-id" }),
+      );
+    });
+
+    it("returns the expected shape on the happy path", async () => {
+      const garden = createMockGarden() as any;
+      garden.user = new User({ id: "1", username: "alice" });
+      const context = { locals: { root: garden } };
+
+      const note = new Note(garden, {
+        nano_id: "n1",
+        slug: "hello",
+        title: "Hello",
+        owner_id: "1",
+        visibility: "public",
+        frontmatter: {},
+      } as any);
+      vi.spyOn(Note, "browse").mockResolvedValue({
+        notes: [note],
+        total: 1,
+        hasMore: false,
+      });
+
+      const result = await actions.listMyNotes.handler(
+        // @ts-ignore
+        { visibility: "all", limit: 20, offset: 0 },
+        context,
+      );
+
+      expect(result.success).toBe(true);
+      expect(result.total).toBe(1);
+      expect(result.hasMore).toBe(false);
+      expect(result.notes).toHaveLength(1);
+      expect(result.notes[0].slug).toBe("hello");
     });
   });
 });

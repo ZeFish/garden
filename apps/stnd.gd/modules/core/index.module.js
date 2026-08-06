@@ -46,6 +46,7 @@ export default {
     { path: "/pricing", entrypoint: "routes/pricing.astro" },
     { path: "/daily", entrypoint: "routes/daily.astro" },
     { path: "/random", entrypoint: "routes/random.astro" },
+    { path: "/profile", entrypoint: "routes/profile.astro" },
     { path: "/404", entrypoint: "routes/404.astro" },
     {
       path: "/dynamic-theme.css",
@@ -59,6 +60,11 @@ export default {
         // Passthrough: published images are already final URLs (/cdn/… from R2).
         // No from/to → no local-assets resolution. cfImage adds CF resizing.
         cfImage: {
+          // Les pièces jointes publiées sont des URL absolues vers
+          // standard.garden. Sans cette liste, cfImage les considère comme
+          // externes, les laisse intactes, et sert les originaux pleine
+          // résolution (2 Mo pièce au lieu de 70 Ko).
+          origins: ["standard.garden"],
           widths: [640, 960, 1280, 1920],
           quality: 85,
           format: "auto",

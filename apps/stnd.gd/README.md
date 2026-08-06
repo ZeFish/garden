@@ -2,7 +2,7 @@
 title: Garden
 aliases: []
 created: 2026-06-20 12:22
-modified: 2026-07-15 10:20
+modified: 2026-07-29 10:59
 last_audited: 2026-07-06
 audit_interval_days: 90
 next_audit: 2026-10-04
@@ -80,7 +80,7 @@ pnpm db:reset:local    # reset local D1
 
 ## Where it’s at — now
 
-**~85% done — the core loop is solid and in production** (write -> parse frontmatter -> temperament -> HTML -> edge). The code is clean (approx. 3 TODO/FIXME total). **20 modules active**, 1 dormant (`_domain-extended`), **10 migrations** (0000-0009). **Automated tests are running in Vitest for core/domain slices (`modules/core/models` and `modules/domain-extended`).** (First production version deployed on 2026-06-23).
+**~85% done — the core loop is solid and in production** (write -> parse frontmatter -> temperament -> HTML -> edge). The code is clean (approx. 3 TODO/FIXME total). **21 modules, all active** (`domain-extended` was reactivated — see Custom domains below), **10 migrations** (0000-0009). **Automated tests are running in Vitest for core/domain slices (`modules/core/models` and `modules/domain-extended`).** (First production version deployed on 2026-06-23).
 
 Working today:
 
@@ -105,25 +105,36 @@ Built on `@stnd/core`. The profile-note model shipped 2026-06-15; custom-domain 
 ## What’s next — open
 
 ## Editor
-- [ ] Remove the title field… not used anymore and it conflict the note that have one inside [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: app]
+- [x] Remove the title field… not used anymore and it conflict the note that have one inside. (Removed 2026-07-29 — title is already derived from frontmatter/first-heading in `Note.create`/`Note.update`; the standalone textarea in `Writer.astro` was redundant and visually conflicted with notes that already open on an H1.)
 
 ### Profile note
 
 - [x] **Role #3 — garden-wide `​```css` blocks.** Gated on origin isolation → ships *with*
   custom domains: free CSS only on a custom domain / dedicated subdomain; the shared origin   `standard.garden/@user` keeps sanitized tokens only (arbitrary CSS is an attack surface).
+- [x] **`/profile` stable link** (`modules/core/routes/profile.astro`) — always resolves to *your own* canonical profile, regardless of which domain you're currently on. Authenticated → redirects to the verified custom domain root if set, else `/@username`; unauthenticated → `/`. Mirrors the exact same field checks already used by `@[username].astro`'s custom-domain redirect. Useful precisely because a custom-domain owner (e.g. `francisfontaine.com`) has no obvious "my profile" URL of their own to bookmark on `standard.garden`.
+- [ ] **`garden-launcher: false`** — a new profile-note frontmatter key (same family as `garden-brand`/`mycelium` in `packages/utils/profile-schema.js`) so an owner can opt their garden out of the Launcher entirely. Motivating case: `francisfontaine.com` (custom-domain dogfood) shouldn't expose the Cmd/Ctrl+K command palette to visitors. Needs the flag threaded from profile defaults into whatever decides whether `<Hook zone="stnd:client">` mounts `@stnd/launcher/Launcher.svelte` (currently unconditional — see `packages/modules/launcher/index.module.js` + `packages/layout/Base.astro`/`StndInit.astro`). [priority:: 3] [token_scale:: 3] [created:: 2026-07-29] [area:: app]
 
-### Moderator panel (3 stubs in `ModeratorView.svelte`)
+### User dashboard — manage own notes
 
-- [ ] Notes view [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: app]
-- [ ] User management [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: app]
-- [ ] Activity log [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: app]
-- [ ] all *“coming soon”*. [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: app]
+- [x] A garden-facing way to see and manage own published notes (list, visibility toggle, delete, jump to edit) without going through Obsidian. Built on top of the existing owner self-view on `/@username` (already listed every visibility + had bulk multi-select delete) rather than a parallel dashboard:
+  - `Note.browse()` (`modules/core/models/Note.ts`) gained `search` + `{notes, total, hasMore}` pagination, mirroring `feed()`.
+  - New `listMyNotes` action (`modules/core/models/actions.ts`) — hard-scopes `ownerId` to the caller's own id server-side, never from client input.
+  - New shared kebab menu `modules/core/ui/NoteActions.svelte` (Edit / Change visibility / Delete) — lives in `core` since `note` and `launcher` are sibling feature modules and can't cross-import (dependency-cruiser `no-cross-module-imports`). Wired into `Note.card.astro` on the owner's own cards.
+  - New Launcher view `::my-notes` (`modules/launcher/views/MyNotesView.svelte`, `requireAuth` not `requireRole` — any tier) — full search + Prev/Next pagination table, reachable via Cmd/Ctrl+K from anywhere.
+  - Verified: `pnpm --filter stnd-gd build` passes (incl. dependency-cruiser boundaries), full Vitest suite passes (31/31, incl. new coverage for `Note.browse` search/pagination and `listMyNotes` auth + ownerId scoping). Live-tested in-browser: kebab renders and opens without navigating away (the `.note-title a::after` stretched-link z-index fix works), visibility change persisted correctly in D1 and reflected on reload. Delete and the `::my-notes` Launcher view are implemented and build-verified but weren't live-clicked end-to-end — the local dev server's Vite HMR WebSocket was unreachable from the browser sandbox this session, which intermittently breaks client-island hydration (`Hook.svelte`/`GlobalDropZone.svelte`, unrelated to this feature — reproduced on the plain homepage too) and killed the session on a dev-server restart. Worth a follow-up manual click-test of Delete + `::my-notes` when convenient.
 
-### Custom domains (`_domain-extended`) — gated on billing
+### Moderator panel (`ModeratorView.svelte`)
 
-- [ ] Real ownership verification (`verifyCustomDomain` currently just flips a flag). [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: app]
-- [ ] **Cloudflare for SaaS** (custom-hostname API) for client domains (never on the CF account). [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: app]
-- [ ] Reactivate `_domain-extended`; cookie / origin-isolation hygiene. [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: app]
+- [x] Notes view — search, pagination, view/delete (backed by `modules/moderator/actions.ts` `getModeratorNotes`/`deleteNoteModerator`).
+- [x] User management — search, pagination, tier/role change, ban/unban (`getModeratorUsers`/`updateUserTier`/`updateUserRole`/`banUser`, admin-gated where needed).
+- [x] Activity log — merged recent users + notes timeline (`getModeratorUsers`/`getModeratorNotes` merge, no dedicated action yet).
+- [x] No more *”coming soon”* stubs — all three tabs render real data. (Verified already implemented 2026-07-29; checkboxes were stale.)
+
+### Custom domains (`domain-extended`) — gated on billing
+
+- [x] Real ownership verification — `verifyCustomDomain` performs an actual DNS-over-HTTPS TXT lookup against `stnd-verify.<domain>` in production (dev mode skips, matching local-testing needs).
+- [x] **Cloudflare for SaaS** (custom-hostname API) — `setCustomDomain`/`removeCustomDomain` call the real Cloudflare `custom_hostnames` API (rolls back the DB write if Cloudflare provisioning fails).
+- [x] `domain-extended` is active — no `status: "disabled"` in its manifest, loads like any other module; 9 passing tests in `__tests__/domain.test.ts` cover auth, paid-tier gating, DNS verification, and Cloudflare provisioning/rollback. (Verified already implemented 2026-07-29; checkboxes were stale.)
 
 ### Ops to ship
 
@@ -134,14 +145,14 @@ Built on `@stnd/core`. The profile-note model shipped 2026-06-15; custom-domain 
 
 ### The door (the 20% — visibility)
 
-- [ ] QA the anonymous **paste → URL** home as a stranger with no session (the first 10 seconds). [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: app]
+- [x] QA the anonymous **paste → URL** home as a stranger with no session (the first 10 seconds). Verified 2026-07-29 in a fresh browser tab against local dev: homepage embeds the writer directly ("No account required..."), typing + Plant → `createNote` returns 200 with no auth prompt, redirects client-side to `/a/<nanoId>?welcome=true`, note renders instantly with the H1-derived title. No console errors, no friction found.
 - [ ] `stnd.build` landing page — the framework’s public face (separate track). [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: app]
 
 ### Quality / debt
 
-- [ ] **Tests** — none yet. At minimum: slug resolution, note permissions, profile cascade. [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: app]
-- [ ] `content.config.ts` — the R2 integration is still a placeholder (guide docs are module-local content under `modules/guide/content`, not an Astro `docs` collection). [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: app]
-- [ ] `pnpm test` currently fails because Vitest cannot resolve `@stnd/account/models/User.js` from `modules/core/models/User.ts` (import resolution mismatch in test runtime). [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: app]
+- [x] **Tests** — covered in `modules/core/models/__tests__/models.test.ts`: slug resolution (`Note.resolveFrontmatterSlug`), note permissions (`canView`/`canEdit`/`canDelete`/`assert`), and profile-defaults cascade (`ThemeResolver`).
+- [x] `content.config.ts` — `r2Loader` is a real S3-client loader against the R2 bucket (`ListObjectsV2`/`GetObjectCommand`, parses frontmatter, falls back to local `./content` glob only when credentials are missing). Not a placeholder.
+- [x] `pnpm test` passes cleanly (24 tests / 2 files, no resolution errors) — the `@stnd/account/models/User.js` mismatch is gone. (Verified already fixed 2026-07-29; checkboxes were stale.)
 - [ ] Update packages after reviewing changelogs. [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: app]
 
 ### Plugin UX (Atelier / Garden)
@@ -151,9 +162,9 @@ Built on `@stnd/core`. The profile-note model shipped 2026-06-15; custom-domain 
 - [x] Enrich the connected-account card with real server stats (last sync, views).
 - [ ] Magic-icon sub-item: a modal when publishing without the right key. [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: app]
 - [ ] The magic icon that acts as a status, could be nice to have a dropdown for its use in the parameters,… Hide - Tab bar - Status bar. That way user can have it either very accessible or following the obsidian interface philosophy [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: app]
-- [ ] Verify the `graft:` top-level manifest key isn’t dead (same cause as the old `launcher:` [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: app]
-  bug) — the *“Quote Selection”* toolbar may not fire. It does fire, but almost to often.. need to talk about it, might be good if it dont trigger on *“system button or menu”* but only on content that reside inside a .prose
-  - [ ] Take a look at the editor floating bar in the editor, should offer the italic bold and etc options. [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: app]
+- [x] Verify the `graft:` top-level manifest key isn’t dead (same cause as the old `launcher:` bug). Confirmed 2026-07-29: no module declares a bare top-level `graft:` key anymore — `graft-cite` correctly registers under `hooks["graft:action"]` (loader only reads `def.hooks`), and `GraftToolbar.svelte` reads `extensions["graft:action"]`. *"Quote Selection"* does fire.
+- [ ] Open UX question (not a bug): the *"Quote Selection"* toolbar fires too often — restrict it to trigger only on selections inside `.prose` content, not on system buttons/menus. [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: app]
+- [ ] Editor floating selection bar should offer bold/italic/etc formatting options. [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: app]
 
 ### Bulk publish — *“upload my whole photo portfolio with confidence”*
 

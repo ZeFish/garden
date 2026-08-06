@@ -1,3 +1,12 @@
+---
+title: Press Typography — Syntax Guide
+publish: false
+visibility: public
+garden-short: https://stnd.gd/5YVDAK
+created: 2026-07-29T19:39:12.643Z
+modified: 2026-08-06T03:02:57.796Z
+---
+
 # Système de Directives Typographiques (::syntax)
 
 Le système `::syntax` fournit une notation simple et lisible pour concevoir des mises en page complexes directement dans vos fichiers Markdown. Inspiré de la syntaxe des callouts d'Obsidian et du modèle de composants MDX, il relie le texte brut et les structures HTML avancées.

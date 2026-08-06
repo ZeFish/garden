@@ -1,19 +1,44 @@
 import { env as cfEnv } from "cloudflare:workers";
 export const prerender = false;
 
-export async function GET({ params, locals }) {
+// Types que le navigateur peut afficher sans risque dans notre origine.
+// Tout le reste part en téléchargement : un .html ou un .zip contenant du
+// script ne doit jamais s'exécuter sur standard.garden, sinon il hérite de la
+// session des lecteurs connectés.
+const INLINE_TYPES = new Set([
+  "image/jpeg",
+  "image/jpg",
+  "image/png",
+  "image/gif",
+  "image/webp",
+  "image/avif",
+  "application/pdf",
+]);
+
+// Le SVG est une image, mais c'est aussi un document capable de porter du
+// script quand on l'ouvre directement. On le sert en ligne (les `<img>` en ont
+// besoin) sous bac à sable, ce qui neutralise l'exécution.
+const SANDBOXED_TYPES = new Set(["image/svg+xml"]);
+
+/** Réduit un nom de fichier fourni par l'URL à quelque chose d'inoffensif. */
+function safeFilename(raw) {
+  if (!raw) return null;
+  const base = raw.split(/[/\\]/).pop().trim();
+  if (!base || base === "." || base === "..") return null;
+  // Guillemets et retours de ligne casseraient l'en-tête Content-Disposition.
+  const cleaned = base.replace(/["\r\n]/g, "").slice(0, 120);
+  return cleaned || null;
+}
+
+export async function GET({ params, locals, request }) {
   try {
-    const env =
-      locals?.cfContext?.env ??
-      locals?.env ??
-      cfEnv;
+    const env = locals?.cfContext?.env ?? locals?.env ?? cfEnv;
     const path = params.path;
 
     if (!path) {
       return new Response("Not Found", { status: 404 });
     }
 
-    // Try to get from R2
     try {
       const object = await env.GARDEN_BUCKET.get(path);
 
@@ -21,14 +46,29 @@ export async function GET({ params, locals }) {
         return new Response("Not Found", { status: 404 });
       }
 
-      // Return the file with appropriate headers
-      return new Response(object.body, {
-        headers: {
-          "Content-Type":
-            object.httpMetadata?.contentType || "application/octet-stream",
-          "Cache-Control": "public, max-age=31536000", // Cache for 1 year
-        },
-      });
+      const contentType =
+        object.httpMetadata?.contentType || "application/octet-stream";
+
+      const headers = {
+        "Content-Type": contentType,
+        "Cache-Control": "public, max-age=31536000", // Cache for 1 year
+        // Empêche le navigateur de deviner un type plus permissif que le nôtre.
+        "X-Content-Type-Options": "nosniff",
+      };
+
+      if (SANDBOXED_TYPES.has(contentType)) {
+        headers["Content-Security-Policy"] = "sandbox";
+      } else if (!INLINE_TYPES.has(contentType)) {
+        // Le nom d'affichage voyage en query string : la clé R2 est un hachage,
+        // et une pièce jointe téléchargée sous le nom « a3f9… » est inutilisable.
+        const url = new URL(request.url);
+        const wanted = safeFilename(url.searchParams.get("download"));
+        const fallback = safeFilename(path) || "fichier";
+        headers["Content-Disposition"] =
+          `attachment; filename="${wanted || fallback}"`;
+      }
+
+      return new Response(object.body, { headers });
     } catch (r2Error) {
       console.warn("R2 get failed:", r2Error);
       // In development, return a placeholder

@@ -18,7 +18,6 @@ const { slug } = Astro.params;
 const { root } = Astro.locals;
 
 let initialData: any = {
-  title: "",
   content: "",
   visibility: "private",
 };
@@ -37,7 +36,6 @@ if (slug) {
       log.warn(`Note not found: ${slug}`);
     } else {
       initialData = {
-        title: note.raw.title || "",
         content: note.raw.content || "",
         visibility: note.raw.visibility || "public",
       };

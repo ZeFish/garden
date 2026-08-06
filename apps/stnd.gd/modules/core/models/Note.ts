@@ -55,6 +55,21 @@ export interface WikiLinkToken {
 const noteLog = Log({ scope: "Note" }) as any;
 const CDN_PREFIX = "/cdn/";
 
+// L'ordre du jardin suit `publish:`. Ce champ accepte `true` — publie-la — ou
+// une date, qui veut dire « publie-la, et c'est cette date qui la situe ». On
+// distingue les deux par le type SQLite : le booléen JSON arrive en entier, la
+// date en texte. Sans date de publication on retombe sur le `created` du
+// frontmatter, puis sur l'horodatage d'insertion.
+//
+// Le tri reste lexical, ce qui est correct tant que les dates commencent par
+// AAAA-MM-JJ — c'est le cas de tout ce qu'écrit Obsidian, avec ou sans heure.
+const GARDEN_ORDER_EXPR = `COALESCE(
+  CASE WHEN typeof(json_extract(n.frontmatter, '$.publish')) = 'text'
+       THEN json_extract(n.frontmatter, '$.publish') END,
+  json_extract(n.frontmatter, '$.created'),
+  n.created_at
+)`;
+
 export interface NoteData {
   nano_id: string;
   owner_id: string | null;
@@ -906,6 +921,23 @@ export class Note extends StandardModel<NoteData, Root> {
 
     let renderedHtml = press.html;
 
+    // Le plugin Obsidian marque les embeds PDF avec le titre "pdf-embed" — la
+    // seule façon de porter une intention à travers du markdown valide. On les
+    // transforme ici en visionneuse, avec le lien d'origine en repli pour les
+    // navigateurs (et les lecteurs d'écran) qui n'affichent pas les PDF.
+    if (renderedHtml.includes('title="pdf-embed"')) {
+      renderedHtml = renderedHtml.replace(
+        /<a href="([^"]+)" title="pdf-embed">([^<]*)<\/a>/g,
+        (_m, href, label) =>
+          `<figure class="pdf-embed">` +
+          `<object data="${href}" type="application/pdf">` +
+          `<a href="${href}">${label || "Ouvrir le PDF"}</a>` +
+          `</object>` +
+          `<figcaption><a href="${href}">${label || "PDF"}</a></figcaption>` +
+          `</figure>`,
+      );
+    }
+
     if (renderedHtml.includes("dynamic-feed-placeholder") && ctxRoot?.db) {
       const placeholderRegex = /<div class="dynamic-feed-placeholder" data-feed-type="([^"]+)" data-feed-query="([^"]+)"><\/div>/g;
       let match;
@@ -921,7 +953,18 @@ export class Note extends StandardModel<NoteData, Root> {
 
         // Fetch matching notes from D1
         const dbResult = await ctxRoot.db.prepare(`
-          SELECT n.slug, n.title, n.created_at, n.excerpt, n.owner_id, u.username, u.custom_domain, u.custom_domain_verified
+          SELECT n.slug, n.title, n.created_at, n.excerpt, n.owner_id, u.username, u.custom_domain, u.custom_domain_verified,
+                 -- La même clé que l'ORDER BY : sans elle la carte afficherait
+                 -- sa date d'insertion tout en étant classée sur sa date de
+                 -- publication, et les deux se contrediraient à l'écran.
+                 ${GARDEN_ORDER_EXPR} AS garden_date,
+                 -- Fenêtre de 220 caractères ouvrant sur la première image du contenu.
+                 -- On laisse SQLite couper : transférer 220 octets plutôt que la note
+                 -- entière (jusqu'à 57 Ko) garde le rendu du feed quasi gratuit, et
+                 -- evite toute analyse DOM. Le frontmatter cover ne sert pas ici :
+                 -- il contient le nom de fichier d'origine, alors que les pièces
+                 -- jointes sont stockées par hachage — aucun pont entre les deux.
+                 substr(n.content, instr(n.content, '](https://standard.garden/cdn/'), 220) AS first_image_window
           FROM notes n
           LEFT JOIN "user" u ON n.owner_id = u.id
           WHERE n.owner_id = ? 
@@ -931,7 +974,7 @@ export class Note extends StandardModel<NoteData, Root> {
               FROM json_each(n.frontmatter, '$.tags') 
               WHERE LOWER(value) = LOWER(?)
             )
-          ORDER BY n.created_at DESC
+          ORDER BY ${GARDEN_ORDER_EXPR} DESC
         `).bind(this.raw.owner_id, normalizedTag).all();
 
         const feedNotes = dbResult.results || [];
@@ -964,8 +1007,15 @@ export class Note extends StandardModel<NoteData, Root> {
                   isPersonal: Author.isNotePersonalToOwnDomain(n as any),
                 });
               }
-              const date = timeAgo(n.created_at);
+              const date = timeAgo((n as any).garden_date || n.created_at);
               const excerpt = n.excerpt || "";
+              // On ne retient que les pieces jointes servies par le CDN, et
+              // seulement celles dont l'extension est bien une image : un lien
+              // texte vers un PDF du CDN ne doit pas devenir une vignette.
+              const coverMatch = String((n as any).first_image_window || "").match(
+                /^\]\((https:\/\/standard\.garden\/cdn\/[^)\s]+\.(?:jpe?g|png|gif|webp|avif))\)/i,
+              );
+              const cover = coverMatch ? coverMatch[1] : "";
 
               replacedHtml += `  <article class="feed-article" data-note-slug="${n.slug || ""}">\n`;
               replacedHtml += `    <h3 class="feed-title">\n`;
@@ -974,6 +1024,9 @@ export class Note extends StandardModel<NoteData, Root> {
               replacedHtml += `    <div class="feed-meta muted text-xs">\n`;
               replacedHtml += `      <span class="feed-date">${date}</span>\n`;
               replacedHtml += `    </div>\n`;
+              if (cover) {
+                replacedHtml += `    <a class="feed-cover" href="${noteUrl}"><img src="${cover}" alt="" loading="lazy" decoding="async" /></a>\n`;
+              }
               if (excerpt) {
                 replacedHtml += `    <p class="feed-excerpt">${excerpt}</p>\n`;
               }
@@ -1047,7 +1100,14 @@ export class Note extends StandardModel<NoteData, Root> {
         image: imageUrl,
         score: Note.calculateContentScore(content, press.title),
         readingTime: press.readingTime,
-        date: frontmatterTyped.created || frontmatterTyped.date || this.raw.created_at || null,
+        date:
+            (typeof frontmatterTyped.publish === "string"
+              ? frontmatterTyped.publish
+              : null) ||
+            frontmatterTyped.created ||
+            frontmatterTyped.date ||
+            this.raw.created_at ||
+            null,
         modified: frontmatterTyped.modified || frontmatterTyped.updated || this.raw.updated_at || null,
         author: {
           name: this.raw.author?.username,
@@ -1151,8 +1211,8 @@ export class Note extends StandardModel<NoteData, Root> {
 
       const orderBy =
         sort === "popular"
-          ? "n.views DESC, n.created_at DESC"
-          : "n.created_at DESC";
+          ? `n.views DESC, ${GARDEN_ORDER_EXPR} DESC`
+          : `${GARDEN_ORDER_EXPR} DESC`;
 
       const sql = `
         SELECT n.*, u.username, u.custom_domain, u.custom_domain_verified
@@ -1186,12 +1246,13 @@ export class Note extends StandardModel<NoteData, Root> {
     options: {
       ownerId?: string;
       visibility?: "public" | "private" | "unlisted" | "all";
+      search?: string;
       limit?: number;
       offset?: number;
     } = {},
-  ): Promise<Note[]> {
+  ): Promise<{ notes: Note[]; total: number; hasMore: boolean }> {
     const ownerId = options.ownerId;
-    const { visibility, limit = 20, offset = 0 } = options;
+    const { visibility, search, limit = 20, offset = 0 } = options;
 
     try {
       const conditions = ["1=1"];
@@ -1215,23 +1276,41 @@ export class Note extends StandardModel<NoteData, Root> {
         "(n.expires_at IS NULL OR n.expires_at > datetime('now'))",
       );
 
+      if (search) {
+        conditions.push("n.title LIKE ?");
+        params.push(`%${search}%`);
+      }
+
+      const whereClause = conditions.join(" AND ");
+
+      const countResult = await root.db
+        .prepare(
+          `SELECT COUNT(*) as count FROM notes n WHERE ${whereClause}`,
+        )
+        .bind(...params)
+        .first();
+      const total = (countResult as any)?.count || 0;
+
       const sql = `
         SELECT n.*, u.username, u.custom_domain, u.custom_domain_verified
         FROM notes n
         LEFT JOIN "user" u ON n.owner_id = u.id
-        WHERE ${conditions.join(" AND ")}
-        ORDER BY n.created_at DESC
+        WHERE ${whereClause}
+        ORDER BY ${GARDEN_ORDER_EXPR} DESC
         LIMIT ? OFFSET ?
       `;
 
-      params.push(limit, offset);
-
       const result = await root.db
         .prepare(sql)
-        .bind(...params)
+        .bind(...params, limit, offset)
         .all();
 
-      return (result.results || []).map((row: any) => new Note(root, row));
+      const notes = (result.results || []).map(
+        (row: any) => new Note(root, row),
+      );
+      const hasMore = offset + limit < total;
+
+      return { notes, total, hasMore };
     } catch (error: any) {
       noteLog.error("Browse failed", { error: error.message });
       throw new Error(`Note browse failed: ${error.message}`);
@@ -1368,7 +1447,7 @@ export class Note extends StandardModel<NoteData, Root> {
         ${myceliumFilter}
         AND n.visibility = 'public'
         AND (n.expires_at IS NULL OR n.expires_at > datetime('now'))
-        ORDER BY n.created_at DESC
+        ORDER BY ${GARDEN_ORDER_EXPR} DESC
         LIMIT ? OFFSET ?
       `;
 

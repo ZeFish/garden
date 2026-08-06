@@ -1,0 +1,22 @@
+---
+// profile.astro - Stable link to "my own profile", regardless of which
+// domain you're currently on. Mirrors the custom-domain redirect already in
+// @[username].astro: verified custom domain wins, else @username here.
+import type { AuthorData } from "@modules/core/models/Author";
+
+export const prerender = false;
+
+const { root } = Astro.locals;
+
+if (!root?.user?.raw?.isAuthenticated) {
+  return Astro.redirect("/");
+}
+
+const user = root.user.raw as AuthorData;
+const target =
+  user.custom_domain && user.custom_domain_verified
+    ? `https://${user.custom_domain}`
+    : `/@${user.username}`;
+
+return Astro.redirect(target);
+---

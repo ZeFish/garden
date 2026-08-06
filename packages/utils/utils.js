@@ -666,16 +666,31 @@ export function cfImage(src, opts = {}, enabled = true) {
   // SVGs don't benefit from transformation
   if (src.endsWith(".svg")) return src;
   // Already transformed — prevent double-wrapping (e.g. extractImages() after parse())
-  if (src.startsWith("/cdn-cgi/image/")) return src;
-  // External URLs require Cloudflare "remote source" policy — skip by default
-  if (
-    src.startsWith("http://") ||
-    src.startsWith("https://") ||
-    src.startsWith("//")
-  )
-    return src;
+  if (src.includes("/cdn-cgi/image/")) return src;
 
-  const { width, height, quality = 85, format = "auto", fit, ...rest } = opts;
+  const {
+    width,
+    height,
+    quality = 85,
+    format = "auto",
+    fit,
+    origins,
+    ...rest
+  } = opts;
+
+  // Absolute URLs are skipped by default: transforming a third-party host would
+  // require Cloudflare's "remote source" policy. But an image hosted on a zone
+  // we own is a different case — there we can transform via that zone's own
+  // path, which needs no special policy. `origins` is the opt-in list of hosts
+  // to treat that way; without it the behaviour is unchanged.
+  let origin = "";
+  let target = src;
+  if (/^(https?:)?\/\//i.test(src)) {
+    const host = cfMatchOrigin(src, origins);
+    if (!host) return src;
+    origin = host.origin;
+    target = host.pathname;
+  }
 
   const params = [];
   if (format) params.push(`format=${format}`);
@@ -690,8 +705,36 @@ export function cfImage(src, opts = {}, enabled = true) {
   if (params.length === 0) return src;
 
   // Strip leading slash for the path component so the URL is well-formed
-  const path = src.startsWith("/") ? src.slice(1) : src;
-  return `/cdn-cgi/image/${params.join(",")}/${path}`;
+  const path = target.startsWith("/") ? target.slice(1) : target;
+  return `${origin}/cdn-cgi/image/${params.join(",")}/${path}`;
+}
+
+/**
+ * Resolve an absolute image URL against the caller's list of owned origins.
+ *
+ * @param {string} src        - Absolute (or protocol-relative) URL
+ * @param {string[]} [origins] - Hosts we control, as "example.com" or
+ *                               "https://example.com". Omit to own nothing.
+ * @returns {{origin: string, pathname: string}|null} null when not ours
+ */
+function cfMatchOrigin(src, origins) {
+  if (!Array.isArray(origins) || origins.length === 0) return null;
+  let url;
+  try {
+    url = new URL(src.startsWith("//") ? `https:${src}` : src);
+  } catch {
+    return null;
+  }
+  const owned = origins.some((o) => {
+    if (!o) return false;
+    try {
+      return new URL(o.includes("//") ? o : `https://${o}`).hostname === url.hostname;
+    } catch {
+      return false;
+    }
+  });
+  if (!owned) return null;
+  return { origin: url.origin, pathname: url.pathname };
 }
 
 /**
@@ -713,6 +756,13 @@ export function cfImage(src, opts = {}, enabled = true) {
 export function cfImageSrcset(src, opts = {}, enabled = true) {
   if (!src || !enabled || src.endsWith(".svg")) return "";
   const { widths = [640, 960, 1280, 1920], ...rest } = opts;
+  // cfImage rend la source inchangée quand elle ne peut pas la transformer :
+  // URL absolue (politique « remote source »), SVG, ou déjà transformée. Dans
+  // ce cas les N candidats seraient identiques — un srcset invalide, que les
+  // navigateurs résolvent en image de largeur nulle plutôt que de retomber sur
+  // `src`. Mieux vaut n'émettre aucun srcset : `enhanceImages` omet alors
+  // l'attribut et le `src` seul s'affiche normalement.
+  if (cfImage(src, { ...rest, width: widths[0] }, enabled) === src) return "";
   return widths
     .map((w) => `${cfImage(src, { ...rest, width: w })} ${w}w`)
     .join(", ");

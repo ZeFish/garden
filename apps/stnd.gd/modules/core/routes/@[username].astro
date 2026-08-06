@@ -97,7 +97,7 @@ try {
 
             if (isOwner) {
                 const { Note } = await import('@modules/core/models/Note');
-                notes = await Note.browse(root, { ownerId: user.id, visibility: "all", limit: 50 });
+                ({ notes } = await Note.browse(root, { ownerId: user.id, visibility: "all", limit: 50 }));
             } else {
                 const { default: Author } = await import('@modules/core/models/Author');
                 notes = await Author.getPublicNotes(root, user.id, 50);

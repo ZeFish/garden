@@ -1,3 +1,6 @@
+---
+publish: false
+---
 # Typography Plugins
 
 The Typography system transforms raw markdown text into professionally typeset content using classical publishing rules.

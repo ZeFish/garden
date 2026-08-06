@@ -112,6 +112,26 @@ code.launcher-trigger:focus-visible {
   opacity: 0.75;
 }
 
+/* ─── Embedded PDFs (![[doc.pdf]]) ───────────────────────────────────────── */
+.pdf-embed {
+  margin-block: var(--space);
+
+  object {
+    display: block;
+    width: 100%;
+    /* Assez haut pour lire une page, sans manger tout l'écran mobile. */
+    height: min(80vh, 45rem);
+    border: 1px solid var(--color-subtle);
+  }
+
+  figcaption {
+    margin-block-start: var(--space-d3);
+    font-family: var(--font-interface);
+    font-size: var(--size-2xs);
+    color: var(--color-subtle);
+  }
+}
+
 /* ─── Flat Feed Articles (::feed) ────────────────────────────────────────── */
 .feed-articles {
   display: flex;
@@ -149,6 +169,21 @@ code.launcher-trigger:focus-visible {
     margin-block-start: var(--space-d2);
     font-size: var(--size-xs);
     color: var(--color-muted);
+  }
+
+  /* Vignette optionnelle : seules les notes dont le corps contient une image
+     en portent une. Le ratio fixe évite tout décalage de mise en page pendant
+     le chargement, sans imposer de hauteur au reste de la carte. */
+  .feed-cover {
+    display: block;
+    margin-block: var(--space-d2);
+
+    img {
+      display: block;
+      width: 100%;
+      aspect-ratio: var(--optical-ratio, 1.618);
+      object-fit: cover;
+    }
   }
 }
 

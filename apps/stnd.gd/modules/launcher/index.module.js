@@ -58,6 +58,17 @@ export default {
         },
       },
       {
+        trigger: "::my-notes",
+        component: "./views/MyNotesView.svelte",
+        meta: {
+          title: "My Notes",
+          desc: "Manage your published notes",
+          icon: "ph:notebook",
+          size: { width: "large", height: "large" },
+          requireAuth: true,
+        },
+      },
+      {
         trigger: "::welcome",
         component: "./views/WelcomeView.svelte",
         meta: {

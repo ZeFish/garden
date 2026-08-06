@@ -1,5 +1,5 @@
 /**
- * API Endpoint: Upload an attachment (image) for publishing
+ * API Endpoint: Upload an attachment for publishing
  * POST /api/publish/attachment
  *
  * Authenticates via x-api-key header.
@@ -28,14 +28,20 @@ const log = Log({ scope: "api/publish/attachment" });
 // Platform standard (mirrors Obsidian Sync's per-file cap): 200 MB max.
 const MAX_ATTACHMENT_BYTES = 200 * 1024 * 1024;
 
-const ALLOWED_IMAGE_TYPES = [
-  "image/jpeg",
-  "image/jpg",
-  "image/png",
-  "image/gif",
-  "image/webp",
-  "image/svg+xml",
-  "image/avif",
+// Toute pièce jointe est acceptée jusqu'au plafond de taille : archives,
+// documents, audio. La sûreté ne se joue pas ici mais au service — la route
+// /cdn n'affiche en ligne qu'une liste courte de types (images, PDF) et force
+// le téléchargement pour le reste, si bien qu'un fichier hostile ne peut pas
+// s'exécuter dans notre origine.
+//
+// Seuls restent refusés les types qui n'ont aucun usage légitime dans une note
+// et qu'un navigateur pourrait traiter comme du code exécutable.
+const BLOCKED_TYPES = [
+  "text/html",
+  "application/xhtml+xml",
+  "application/x-msdownload",
+  "application/x-msdos-program",
+  "application/vnd.microsoft.portable-executable",
 ];
 
 export async function POST({ request, locals }: any) {
@@ -75,7 +81,7 @@ export async function POST({ request, locals }: any) {
       return json({ error: "Missing 'file' field" }, 400);
     }
 
-    if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+    if (BLOCKED_TYPES.includes(file.type)) {
       return json({ error: `Unsupported file type: ${file.type}` }, 400);
     }
 

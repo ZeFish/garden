@@ -108,6 +108,47 @@ export const actions = {
     },
   }),
 
+  listMyNotes: defineAction({
+    accept: "json",
+    input: z.object({
+      search: z.string().optional(),
+      visibility: z
+        .enum(["public", "private", "unlisted", "all"])
+        .default("all"),
+      limit: z.number().min(1).max(100).default(20),
+      offset: z.number().min(0).default(0),
+    }),
+    handler: async (input, context) => {
+      const { locals } = context;
+      if (!locals.root?.user || !locals.root.user.raw.isAuthenticated)
+        throw new Error("Authentication required");
+      try {
+        const { Note: NoteModel } = await import("./Note");
+        // ownerId is always the caller's own id — never taken from input.
+        const ownerId = locals.root.user.raw.id;
+        const { notes, total, hasMore } = await NoteModel.browse(
+          locals.root,
+          {
+            ownerId,
+            visibility: input.visibility,
+            search: input.search ? sanitizeInput(input.search) : undefined,
+            limit: input.limit,
+            offset: input.offset,
+          },
+        );
+        return {
+          success: true,
+          notes: notes.map((n) => n.raw),
+          total,
+          hasMore,
+        };
+      } catch (error) {
+        log.error("List my notes failed:", error);
+        throw error;
+      }
+    },
+  }),
+
   getNote: defineAction({
     accept: "json",
     input: z.object({
