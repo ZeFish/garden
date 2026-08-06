@@ -65,6 +65,11 @@ export default {
           // externes, les laisse intactes, et sert les originaux pleine
           // résolution (2 Mo pièce au lieu de 70 Ko).
           origins: ["standard.garden"],
+          // La colonne de contenu plafonne à 900 px : au-delà, une image ne
+          // grandit plus. Sans ça le navigateur croyait chaque photo pleine
+          // fenêtre et allait chercher le candidat 1920w — 200 à 875 Ko pièce
+          // pour un affichage qui n'en demandait pas la moitié.
+          sizes: "(max-width: 900px) 100vw, 900px",
           widths: [640, 960, 1280, 1920],
           quality: 85,
           format: "auto",

@@ -525,6 +525,10 @@ class GardenFeature {
                   await this.app.fileManager.processFrontMatter(file, (fm) => {
                     fm[publishKey] = false;
                     delete fm["garden-url"];
+                    // `garden-short` est écrit en même temps que `garden-url`
+                    // et doit partir avec lui : un lien court laissé derrière
+                    // pointe vers une page qui répond 404.
+                    delete fm["garden-short"];
                   });
                   unpublished++;
                   modal.recordResult("unpublished", file.basename);
@@ -1156,6 +1160,9 @@ class GardenFeature {
         delete fm.published;
         delete fm.url_public;
         delete fm["garden-url"];
+        // Le lien court est écrit aux mêmes endroits que `garden-url` ; le
+        // laisser derrière produit une adresse stnd.gd qui répond 404.
+        delete fm["garden-short"];
       });
 
       return true;

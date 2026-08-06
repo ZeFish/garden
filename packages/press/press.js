@@ -795,7 +795,12 @@ export class Press {
     // `widths` array. Split them so the no-srcset `src` fallback stays
     // well-formed (passing `widths` to cfImage leaks it into the URL).
     if (images.cfImage && !import.meta.env.DEV) {
-      const { widths, ...cfOpts } = images.cfImage;
+      // `sizes` is what the browser trusts to pick a candidate, and it is
+      // trusted *before* layout — so an over-promise is paid in bytes on
+      // every single image. "100vw" claims each one fills the window, which
+      // is wrong anywhere the content column is capped. An app that knows
+      // its own column should say so; the default stays what it was.
+      const { widths, sizes = "100vw", ...cfOpts } = images.cfImage;
       const srcWidth =
         cfOpts.width ??
         (Array.isArray(widths) && widths.length
@@ -804,7 +809,7 @@ export class Press {
       this.enhanceImages((src) => ({
         src: cfImage(src, { ...cfOpts, width: srcWidth }),
         srcset: cfImageSrcset(src, { ...cfOpts, widths }),
-        sizes: "100vw",
+        sizes,
       }));
     }
 
