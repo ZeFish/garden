@@ -32,7 +32,7 @@ describe("timeAgo", () => {
   });
 
   it("never reports a months-out scheduled date as just now", () => {
-    const scheduled = timeAgo("2026-10-16");
-    expect(scheduled).not.toBe("just now");
+    const twoMonthsOut = new Date(Date.now() + 60 * 86_400_000);
+    expect(timeAgo(twoMonthsOut)).not.toBe("just now");
   });
 });
