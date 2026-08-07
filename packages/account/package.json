@@ -9,8 +9,11 @@
     "./auth": "./auth.js",
     "./client": "./client.svelte.js",
     "./models": "./models",
+    "./models/*": "./models/*",
     "./ui": "./ui",
+    "./ui/*": "./ui/*",
     "./views": "./views",
+    "./views/*": "./views/*",
     "./*": "./*"
   },
   "dependencies": {
