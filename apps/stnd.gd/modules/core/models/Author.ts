@@ -610,11 +610,23 @@ export default class Author {
   ): Promise<Note[]> {
     // Dynamic import replaced with NoteDefault
 
+    // Mirrors Note.ts's GARDEN_NOT_FUTURE_EXPR — a `publish:` date in the
+    // future is a scheduled release, still saved as visibility='public' so
+    // the owner can see and manage it, but this feeds RSS and the profile
+    // page fallback (public-facing surfaces), which must not leak it early.
+    // Duplicated rather than imported: Note.ts imports Author as a value, so
+    // importing a runtime export back from Note.ts here would be circular.
     const query = `
       SELECT n.*, u.username, u.custom_domain, u.custom_domain_verified
       FROM notes n
       LEFT JOIN "user" u ON n.owner_id = u.id
       WHERE n.owner_id = ? AND n.visibility = 'public'
+        AND date(COALESCE(
+          CASE WHEN typeof(json_extract(n.frontmatter, '$.publish')) = 'text'
+               THEN json_extract(n.frontmatter, '$.publish') END,
+          json_extract(n.frontmatter, '$.created'),
+          n.created_at
+        )) <= date('now')
         AND (n.expires_at IS NULL OR n.expires_at > datetime('now'))
       ORDER BY n.updated_at DESC
       LIMIT ?

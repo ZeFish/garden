@@ -63,12 +63,27 @@ const CDN_PREFIX = "/cdn/";
 //
 // Le tri reste lexical, ce qui est correct tant que les dates commencent par
 // AAAA-MM-JJ — c'est le cas de tout ce qu'écrit Obsidian, avec ou sans heure.
-const GARDEN_ORDER_EXPR = `COALESCE(
-  CASE WHEN typeof(json_extract(n.frontmatter, '$.publish')) = 'text'
-       THEN json_extract(n.frontmatter, '$.publish') END,
-  json_extract(n.frontmatter, '$.created'),
-  n.created_at
+function gardenOrderExpr(alias = "n."): string {
+  return `COALESCE(
+  CASE WHEN typeof(json_extract(${alias}frontmatter, '$.publish')) = 'text'
+       THEN json_extract(${alias}frontmatter, '$.publish') END,
+  json_extract(${alias}frontmatter, '$.created'),
+  ${alias}created_at
 )`;
+}
+const GARDEN_ORDER_EXPR = gardenOrderExpr();
+
+// A note whose GARDEN_ORDER_EXPR resolves to a future date is a scheduled
+// release — `publish:` still marks it visibility='public' immediately (it
+// syncs, it has a URL, the owner can already see and manage it), but public
+// LISTINGS must not surface it before its date, or "scheduled" is
+// meaningless. Append this to any WHERE clause that already filters to
+// public — never to a query the owner uses to manage their own queue
+// (visibility: "all"), which must show the schedule to be useful.
+function gardenNotFutureExpr(alias = "n."): string {
+  return `date(${gardenOrderExpr(alias)}) <= date('now')`;
+}
+const GARDEN_NOT_FUTURE_EXPR = gardenNotFutureExpr();
 
 export interface NoteData {
   nano_id: string;
@@ -973,6 +988,7 @@ export class Note extends StandardModel<NoteData, Root> {
           LEFT JOIN "user" u ON n.owner_id = u.id
           WHERE n.owner_id = ?
             AND n.visibility = 'public'
+            AND ${GARDEN_NOT_FUTURE_EXPR}
             AND EXISTS (
               SELECT 1
               FROM json_each(n.frontmatter, '$.tags')
@@ -1144,7 +1160,7 @@ export class Note extends StandardModel<NoteData, Root> {
     try {
       const params: any[] = [];
       let query =
-        "SELECT n.*, u.username, u.custom_domain, u.custom_domain_verified FROM notes n LEFT JOIN \"user\" u ON n.owner_id = u.id WHERE n.visibility = 'public' AND (n.expires_at IS NULL OR n.expires_at > datetime('now'))";
+        `SELECT n.*, u.username, u.custom_domain, u.custom_domain_verified FROM notes n LEFT JOIN "user" u ON n.owner_id = u.id WHERE n.visibility = 'public' AND ${GARDEN_NOT_FUTURE_EXPR} AND (n.expires_at IS NULL OR n.expires_at > datetime('now'))`;
 
       if (ownerId) {
         query += " AND n.owner_id = ?";
@@ -1205,6 +1221,7 @@ export class Note extends StandardModel<NoteData, Root> {
           `SELECT COUNT(*) as count
            FROM notes
            WHERE visibility = 'public'
+           AND ${gardenNotFutureExpr("")}
            AND (expires_at IS NULL OR expires_at > datetime('now'))
            ${ownerId ? `AND owner_id = ?` : ""}
            ${myceliumFilter}`,
@@ -1223,6 +1240,7 @@ export class Note extends StandardModel<NoteData, Root> {
         FROM notes n
         LEFT JOIN "user" u ON n.owner_id = u.id
         WHERE n.visibility = 'public'
+        AND ${GARDEN_NOT_FUTURE_EXPR}
         AND (n.expires_at IS NULL OR n.expires_at > datetime('now'))
         ${ownerId ? `AND n.owner_id = ?` : ""}
         ${myceliumFilter}
@@ -1274,6 +1292,13 @@ export class Note extends StandardModel<NoteData, Root> {
         params.push(visibility);
       } else {
         conditions.push("n.visibility = 'public'");
+      }
+
+      // "all" is the owner's own management view (@[username].astro passes
+      // it for the logged-in author) — it must show the schedule, not hide
+      // it. Every other caller here IS a public listing.
+      if (visibility !== "all") {
+        conditions.push(GARDEN_NOT_FUTURE_EXPR);
       }
 
       conditions.push(
@@ -1450,6 +1475,7 @@ export class Note extends StandardModel<NoteData, Root> {
         ${ownerCondition}
         ${myceliumFilter}
         AND n.visibility = 'public'
+        AND ${GARDEN_NOT_FUTURE_EXPR}
         AND (n.expires_at IS NULL OR n.expires_at > datetime('now'))
         ORDER BY ${GARDEN_ORDER_EXPR} DESC
         LIMIT ? OFFSET ?
