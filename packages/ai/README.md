@@ -13,9 +13,9 @@ tags:
   - package
   - stnd
 garden-url: https://francisfontaine.com/readme
-garden-short: https://stnd.gd/OnLGAM
+garden-short: https://stnd.gd/gBFKAW
 created: 2026-07-29T19:39:12.634Z
-modified: 2026-08-06T03:04:51.879Z
+modified: 2026-08-06T21:39:02.419Z
 ---
 
 # @stnd/ai

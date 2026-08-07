@@ -2,7 +2,7 @@
 title: "@stnd/styles"
 aliases: []
 created: 2026-07-04 23:27
-modified: 2026-08-06T03:02:51.385Z
+modified: 2026-08-06T21:38:09.966Z
 last_audited: 2026-07-14
 audit_interval_days: 90
 next_audit: 2026-10-12
@@ -18,7 +18,7 @@ theme: kernel
 type: package
 visibility: public
 garden-url: https://francisfontaine.com/readme
-garden-short: https://stnd.gd/hIzouO
+garden-short: https://stnd.gd/gBFKAW
 ---
 
 # @[stnd](../README)/styles
