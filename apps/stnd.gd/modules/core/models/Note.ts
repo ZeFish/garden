@@ -1025,14 +1025,14 @@ export class Note extends StandardModel<NoteData, Root> {
               replacedHtml += `    <h2 class="feed-title">\n`;
               replacedHtml += `      <a href="${noteUrl}">${n.title || "Untitled"}</a>\n`;
               replacedHtml += `    </h2>\n`;
-              replacedHtml += `    <div class="feed-meta muted text-xs">\n`;
+              replacedHtml += `    <div class="feed-meta muted text-xs mt">\n`;
               replacedHtml += `      <span class="feed-date">${date}</span>\n`;
               replacedHtml += `    </div>\n`;
               if (cover) {
                 replacedHtml += `    <a class="feed-cover" href="${noteUrl}"><img src="${cover}" alt="" loading="lazy" decoding="async" /></a>\n`;
               }
               if (excerpt) {
-                replacedHtml += `    <p class="feed-excerpt mt-0">${excerpt}</p>\n`;
+                replacedHtml += `    <p class="feed-excerpt mt-half">${excerpt}</p>\n`;
               }
               replacedHtml += `  </article>\n`;
             }
