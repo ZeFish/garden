@@ -38,17 +38,64 @@ jobs:
       - name: Install pnpm
         uses: pnpm/action-setup@v4
 
+      # Non-empty is not the same as usable. This step used to check only that
+      # the secret existed, so a Global API Key — or an expired/underscoped
+      # token — sailed through, built both apps for three minutes, and died at
+      # the wrangler upload with a bare "Authentication error [code: 10000]".
+      # Ask Cloudflare whether the token actually works, and say so plainly.
       - name: Validate Cloudflare token
         id: cloudflare-token
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CLOUDFLARE_API_KEY }}
+          # The account both Workers live in. Not a secret — it is already in
+          # every wrangler error message.
+          CLOUDFLARE_ACCOUNT_ID: ed75b6e6d045cf3c5c66f55f784c1769
         run: |
           if [ -z "${CLOUDFLARE_API_TOKEN}" ]; then
             echo "can_deploy=false" >> "$GITHUB_OUTPUT"
             echo "::warning::CLOUDFLARE_API_TOKEN is missing. Skipping deploy:prod."
-          else
-            echo "can_deploy=true" >> "$GITHUB_OUTPUT"
+            exit 0
           fi
+
+          cf() {
+            curl -sS -o "$2" -w '%{http_code}' \
+              -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" \
+              "https://api.cloudflare.com/client/v4$1"
+          }
+          # jq is preinstalled on GitHub runners.
+          errs() { jq -r '[.errors[]?.message] | join("; ")' "$1" 2>/dev/null; }
+
+          # 1 · Is it a token at all, and is it live? A Global API Key fails here.
+          status=$(cf /user/tokens/verify /tmp/cf-verify.json)
+          if [ "${status}" != "200" ]; then
+            echo "can_deploy=false" >> "$GITHUB_OUTPUT"
+            echo "::error::Cloudflare rejected the credential (HTTP ${status}): $(errs /tmp/cf-verify.json). \
+            A Global API Key cannot be used here — wrangler needs a scoped API token. \
+            Create one at https://dash.cloudflare.com/profile/api-tokens and store it as \
+            the repo secret CLOUDFLARE_API_TOKEN."
+            exit 1
+          fi
+
+          # 2 · Can it see the account the Workers actually live in? A token
+          # scoped to the wrong account verifies fine and then 10000s on every
+          # /accounts/<id>/… call — which is exactly how this failure reads.
+          account="${CLOUDFLARE_ACCOUNT_ID}"
+          status=$(cf "/accounts/${account}/workers/scripts" /tmp/cf-scripts.json)
+          if [ "${status}" != "200" ]; then
+            echo "can_deploy=false" >> "$GITHUB_OUTPUT"
+            echo "Accounts this token can see:"
+            cf /accounts /tmp/cf-accounts.json > /dev/null
+            jq -r '.result[]? | "  \(.id)  \(.name)"' /tmp/cf-accounts.json 2>/dev/null || true
+            echo "::error::Token is valid but cannot list Workers scripts on account \
+            ${account} (HTTP ${status}): $(errs /tmp/cf-scripts.json). Give it \
+            Account · Workers Scripts · Edit, Account · Workers R2 Storage · Edit, and \
+            Account · Account Settings · Read — scoped to that account, not to All accounts \
+            of a different one."
+            exit 1
+          fi
+
+          echo "can_deploy=true" >> "$GITHUB_OUTPUT"
+          echo "Cloudflare token verified against account ${account}."
 
       - name: Install dependencies
         if: steps.cloudflare-token.outputs.can_deploy == 'true'
