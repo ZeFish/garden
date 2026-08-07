@@ -480,10 +480,24 @@ export function timeAgo(timestamp, options = {}) {
   const ts = d.getTime();
   if (isNaN(ts)) return "some time ago";
 
-  const diff = Math.max(0, Date.now() - ts);
-  const minutes = Math.floor(diff / 60000);
-  const hours = Math.floor(diff / 3600000);
-  const days = Math.floor(diff / 86400000);
+  // A garden note's display date can be a scheduled `publish:` date in the
+  // future — that's a deliberate release-scheduling convention, not a typo
+  // (see the `publish:` frontmatter docs), and clamping the negative diff to
+  // 0 used to report every scheduled note as "just now", however far out.
+  const diff = Date.now() - ts;
+  const future = diff < 0;
+  const absDiff = Math.abs(diff);
+  const minutes = Math.floor(absDiff / 60000);
+  const hours = Math.floor(absDiff / 3600000);
+  const days = Math.floor(absDiff / 86400000);
+
+  if (future) {
+    if (minutes < 1) return "just now";
+    if (minutes < 60) return `in ${minutes}m`;
+    if (hours < 24) return `in ${hours}h`;
+    if (days < maxDays) return `in ${days}d`;
+    return d.toLocaleDateString();
+  }
 
   if (minutes < 1) return "just now";
   if (minutes < 60) return `${minutes}m ago`;

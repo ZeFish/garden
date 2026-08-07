@@ -141,14 +141,6 @@ code.launcher-trigger:focus-visible {
 }
 
 .feed-article {
-  padding-block: var(--space);
-
-  .feed-meta {
-    margin-block-start: var(--space);
-    font-family: var(--font-interface);
-    font-size: var(--size-2xs);
-    color: var(--color-subtle);
-  }
 
   /* Vignette optionnelle : seules les notes dont le corps contient une image
      en portent une. Le ratio fixe évite tout décalage de mise en page pendant

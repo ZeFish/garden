@@ -971,11 +971,11 @@ export class Note extends StandardModel<NoteData, Root> {
                  substr(n.content, instr(n.content, '](https://standard.garden/cdn/'), 220) AS first_image_window
           FROM notes n
           LEFT JOIN "user" u ON n.owner_id = u.id
-          WHERE n.owner_id = ? 
+          WHERE n.owner_id = ?
             AND n.visibility = 'public'
             AND EXISTS (
-              SELECT 1 
-              FROM json_each(n.frontmatter, '$.tags') 
+              SELECT 1
+              FROM json_each(n.frontmatter, '$.tags')
               WHERE LOWER(value) = LOWER(?)
             )
           ORDER BY ${GARDEN_ORDER_EXPR} DESC
@@ -1022,9 +1022,9 @@ export class Note extends StandardModel<NoteData, Root> {
               const cover = coverMatch ? coverMatch[1] : "";
 
               replacedHtml += `  <article class="feed-article" data-note-slug="${n.slug || ""}">\n`;
-              replacedHtml += `    <h3 class="feed-title">\n`;
+              replacedHtml += `    <h2 class="feed-title">\n`;
               replacedHtml += `      <a href="${noteUrl}">${n.title || "Untitled"}</a>\n`;
-              replacedHtml += `    </h3>\n`;
+              replacedHtml += `    </h2>\n`;
               replacedHtml += `    <div class="feed-meta muted text-xs">\n`;
               replacedHtml += `      <span class="feed-date">${date}</span>\n`;
               replacedHtml += `    </div>\n`;
@@ -1032,7 +1032,7 @@ export class Note extends StandardModel<NoteData, Root> {
                 replacedHtml += `    <a class="feed-cover" href="${noteUrl}"><img src="${cover}" alt="" loading="lazy" decoding="async" /></a>\n`;
               }
               if (excerpt) {
-                replacedHtml += `    <p class="feed-excerpt">${excerpt}</p>\n`;
+                replacedHtml += `    <p class="feed-excerpt mt-0">${excerpt}</p>\n`;
               }
               replacedHtml += `  </article>\n`;
             }
