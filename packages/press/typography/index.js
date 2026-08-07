@@ -80,5 +80,6 @@ export {
   protectionPatterns,
   getRulesForLocale,
   getOrphanWordsForLocale,
+  normalizeLocale,
   defaultConfig,
 } from "./config.js";

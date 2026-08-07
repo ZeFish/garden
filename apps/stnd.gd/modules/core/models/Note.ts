@@ -908,7 +908,11 @@ export class Note extends StandardModel<NoteData, Root> {
 
     const { Press } = await import("@stnd/press");
     const press = new Press(contentToRender, {
-      locale: options.locale || "en",
+      // Left undefined on purpose: Press then reads the note's own `lang:`
+      // frontmatter first, and only falls back to the app default. A garden
+      // holds notes in several languages — forcing "en" here silenced the
+      // French spacing rules on every note in the vault.
+      locale: options.locale,
       sanitize: true, // User-generated content — must sanitize
       plugins: modules,
       validLinks,

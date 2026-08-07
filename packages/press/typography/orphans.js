@@ -40,8 +40,16 @@ export const transform = (html, context = {}) => {
     do {
       prev = current;
       current = current.replace(
-        /(^|[\s\u00A0])([^\s\u00A0]{1,2})[ \t\r\n]+/g,
-        (match, before, word) => before + word + rules.nonBreakingSpace,
+        /(^|[\s\u00A0\u202F])([^\s\u00A0\u202F]{1,2})[ \t\r\n]+/g,
+        (match, before, word) => {
+          // A token with no letter or digit is punctuation, not a word. A lone
+          // `?`, `:` or an em dash belongs to what comes *before* it (the spacing
+          // plugin binds it there) and must stay breakable on its right.
+          // Binding it forward is what pushed `? La vue` onto the next line
+          // as one unbreakable block.
+          if (!/[\p{L}\p{N}]/u.test(word)) return match;
+          return before + word + rules.nonBreakingSpace;
+        },
       );
     } while (current !== prev);
     return current;
@@ -53,7 +61,7 @@ export const transform = (html, context = {}) => {
       // Use (^|[\s\u00A0]) instead of \b — \b only works with ASCII word
       // characters and misses accented words like "à", "où", "un", etc.
       const regex = new RegExp(
-        `(^|[\\s\\u00A0])(${word})[ \\t\\r\\n]+`,
+        `(^|[\\s\\u00A0\\u202F])(${word})[ \\t\\r\\n]+`,
         "gi",
       );
       let prev;

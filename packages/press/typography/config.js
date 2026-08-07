@@ -16,7 +16,8 @@
 export const typographyRules = {
   en: {
     thinSpace: '\u2009',           // Thin space
-    nonBreakingSpace: '\u00A0',    // Non-breaking space
+    nonBreakingSpace: '\u00A0',    // Non-breaking space (&nbsp;)
+    narrowNoBreakSpace: '\u202F', // Narrow no-break space (strict French)
     emDash: '\u2014',              // — (em dash)
     enDash: '\u2013',              // – (en dash)
     ellipsis: '\u2026',            // … (ellipsis)
@@ -31,6 +32,7 @@ export const typographyRules = {
   fr: {
     thinSpace: '\u2009',
     nonBreakingSpace: '\u00A0',
+    narrowNoBreakSpace: '\u202F',
     emDash: '\u2014',
     enDash: '\u2013',
     ellipsis: '\u2026',
@@ -45,6 +47,7 @@ export const typographyRules = {
   de: {
     thinSpace: '\u2009',
     nonBreakingSpace: '\u00A0',
+    narrowNoBreakSpace: '\u202F',
     emDash: '\u2014',
     enDash: '\u2013',
     ellipsis: '\u2026',
@@ -59,6 +62,7 @@ export const typographyRules = {
   es: {
     thinSpace: '\u2009',
     nonBreakingSpace: '\u00A0',
+    narrowNoBreakSpace: '\u202F',
     emDash: '\u2014',
     enDash: '\u2013',
     ellipsis: '\u2026',
@@ -73,6 +77,7 @@ export const typographyRules = {
   it: {
     thinSpace: '\u2009',
     nonBreakingSpace: '\u00A0',
+    narrowNoBreakSpace: '\u202F',
     emDash: '\u2014',
     enDash: '\u2013',
     ellipsis: '\u2026',
@@ -187,11 +192,24 @@ export const protectionPatterns = {
 };
 
 /**
+ * Reduce a language tag to the base locale these rules are keyed on.
+ *
+ * Authors write what their editor gives them — `fr-CA`, `fr_CA`, `FR`, or
+ * a full `Français`. Typographic rules only vary by language here, not by
+ * region, so `fr-CA` and `fr-FR` both resolve to `fr`.
+ */
+export function normalizeLocale(locale) {
+  if (typeof locale !== 'string') return 'en';
+  const base = locale.trim().toLowerCase().split(/[-_]/)[0];
+  return base || 'en';
+}
+
+/**
  * Get rules for a specific locale
  * Falls back to English if locale not found
  */
 export function getRulesForLocale(locale = 'en') {
-  return typographyRules[locale] || typographyRules.en;
+  return typographyRules[normalizeLocale(locale)] || typographyRules.en;
 }
 
 /**

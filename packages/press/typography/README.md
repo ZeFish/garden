@@ -100,7 +100,7 @@ That's it! Drop this file in the typography folder and register it.
 | quotes      | post  | 15       | "text" → "text", 'text' → 'text'           |
 | fractions   | post  | 20       | 1/2 → ½, 3/4 → ¾                           |
 | arrows      | post  | 25       | -> → →, <- → ←                             |
-| spacing     | post  | 30       | French spacing (thin space before :;!?)    |
+| spacing     | post  | 30       | Binds punctuation to its word (nbsp before :;!?) |
 | orphans     | post  | 40       | Prevent single words (non-breaking spaces) |
 | widows      | post  | 45       | Prevent last-line single words             |
 | emojis      | post  | 90       | Replace text emojis with SVG icons         |

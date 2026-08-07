@@ -2,7 +2,7 @@
 title: "@stnd/press"
 aliases: []
 created: 2026-07-05 07:45
-modified: 2026-08-06T03:03:00.834Z
+modified: 2026-08-06T21:38:18.367Z
 last_audited: 2026-07-14
 audit_interval_days: 90
 next_audit: 2026-10-12
@@ -18,7 +18,7 @@ theme: kernel
 type: package
 visibility: public
 garden-url: https://francisfontaine.com/readme
-garden-short: https://stnd.gd/UZxSNG
+garden-short: https://stnd.gd/gBFKAW
 ---
 
 # @[stnd](../README)/press
@@ -32,7 +32,7 @@ The typography engine for Standard Garden inspired by 500 years of printing trad
 
 ---
 
-Markdown in, typeset HTML out — but *“typeset”* is doing real work here: smart quotes, real em dashes, orphan prevention, locale-aware spacing rules (French gets a thin space before `:`/`;`/`!`/`?`, because that’s the actual rule). This is what makes a Standard Garden note look like a printed book instead of a GitHub README.
+Markdown in, typeset HTML out — but *“typeset”* is doing real work here: smart quotes, real em dashes, orphan prevention, locale-aware spacing rules (a space before `:`/`;`/`!`/`?` becomes non-breaking, because that’s the actual rule). This is what makes a Standard Garden note look like a printed book instead of a GitHub README.
 
 **Use it:**
 
@@ -205,7 +205,30 @@ Press applies locale-aware typographic rules automatically:
 | Fractions         | `1/2`       | ½                                |
 | Arrows            | `->`        | →                                |
 | Orphan prevention | `a cat`     | `a` + non-breaking space + `cat` |
-| French spacing    | `Bonjour !` | Thin space before `!`            |
+| Punctuation binding | `Bonjour !` | Non-breaking space before `!`  |
+
+### Punctuation binding
+
+A space typed before `?`, `!`, `:`, `;`, `%`, or inside `«` `»` becomes a
+non-breaking space, so a line never turns just before the mark and leaves a
+lone `?` opening the next line. This runs for **every locale** — no language
+puts a *breaking* space there, and English simply never writes `word ?`, so
+the rule is a no-op on English text.
+
+*Inserting* a missing space (`ça?` → `ça ?`) is a real edit rather than a
+repair, so it only runs when the content is declared French. Declare it per
+note in the frontmatter:
+
+```yaml
+---
+lang: fr
+---
+```
+
+`lang` (or `locale`) in the frontmatter wins over the `locale` option and the
+app's `press.locale` config — a garden holds notes in several languages and
+only the note knows which one it is written in. Region subtags are fine:
+`fr-CA` resolves to `fr`.
 
 ### Supported Locales
 

@@ -79,7 +79,7 @@ import "prismjs/components/prism-css.js";
 
 let typographyInitialized = false;
 import { findUnprocessedPatterns as typoFindUnprocessed } from "./typography/syntax.js";
-let typoPre, typoPost, typoRules, typoMdPlugins;
+let typoPre, typoPost, typoRules, typoMdPlugins, typoNormalizeLocale;
 
 function ensureTypography() {
   if (typographyInitialized) return;
@@ -100,6 +100,7 @@ function require_typography() {
   typoPost = mod.runPostProcessing;
   typoRules = mod.getRulesForLocale;
   typoMdPlugins = mod.getMarkdownItPlugins;
+  typoNormalizeLocale = mod.normalizeLocale;
   return mod;
 }
 
@@ -260,7 +261,9 @@ async function getDOMPurify() {
 // ─── Markdown-it Parser ──────────────────────────────────────────
 
 const DEFAULT_OPTIONS = {
-  locale: "en",
+  // No default locale here on purpose — leaving it undefined lets the
+  // frontmatter `lang:` and then the app config have their say in parse().
+  locale: null,
   html: true,
   breaks: true,
   linkify: true,
@@ -365,7 +368,8 @@ function getCachedParser(options) {
  *
  * @param {string} content - Raw markdown (with or without frontmatter)
  * @param {object} [options] - Configuration
- * @param {string} [options.locale="en"] - Locale for typography rules
+ * @param {string} [options.locale] - Locale for typography rules. The note's
+ *   own `lang:` frontmatter takes precedence; falls back to app config, then "en".
  * @param {boolean} [options.sanitize=false] - Enable DOMPurify sanitization
  * @param {boolean} [options.renderHtmlAsRaw=false] - Render ```html blocks as raw HTML
  * @param {object} [options.frontmatter] - Pre-parsed frontmatter (skip re-parsing)
@@ -624,7 +628,17 @@ export class Press {
       pressAppConfig = stndConfig?.press;
     } catch {}
 
-    const locale = this.options.locale || pressAppConfig?.locale || "en";
+    // Locale resolution, most specific first. A note declaring `lang: fr` in
+    // its frontmatter wins over anything the caller or the app config says —
+    // a garden holds notes in several languages and only the note itself
+    // knows which one it is written in.
+    const locale = typoNormalizeLocale(
+      this.frontmatter?.lang ||
+        this.frontmatter?.locale ||
+        this.options.locale ||
+        pressAppConfig?.locale ||
+        "en",
+    );
     const plugins = this.options.plugins || [];
 
     // Extract body (without frontmatter)
