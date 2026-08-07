@@ -44,6 +44,7 @@
     "@iconify-json/ph": "^1.2.2",
     "@iconify/svelte": "^5.2.2",
     "@lezer/highlight": "^1.2.3",
+    "@stnd/account": "workspace:*",
     "@stnd/client": "workspace:*",
     "@stnd/cloudflare": "workspace:*",
     "@stnd/core": "workspace:*",
