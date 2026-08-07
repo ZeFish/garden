@@ -23,12 +23,10 @@ export function createExcerpt(content, options = {}) {
   // 1. Remove Frontmatter
   text = text.replace(/^---[\s\S]*?---/, "");
 
-  // 2. Pre-process Obsidian specifics
-  text = text.replace(/%%[\s\S]*?%%/g, "");
-  text = text.replace(/^::[a-zA-Z][\w-]*[^\n]*\n[\s\S]*?^::end/gm, "");
-  text = text.replace(/^::[a-zA-Z][\w-]*.*$/gm, "");
-
-  // 3. Check for explicit ::excerpt marker
+  // 2. Check for explicit ::excerpt marker — before the generic ::directive
+  //    strip below, which would otherwise erase the line itself (`excerpt`
+  //    has the exact same shape as `hero`, `feature`, etc.) and silently
+  //    fall back to the first-paragraph heuristic.
   let isExplicit = false;
   const excerptMatch = text.match(/^[ \t>]*::\s*excerpt(?:[ \t]+.*)?$/im);
 
@@ -36,6 +34,11 @@ export function createExcerpt(content, options = {}) {
     text = text.slice(0, excerptMatch.index);
     isExplicit = true;
   }
+
+  // 3. Pre-process Obsidian specifics
+  text = text.replace(/%%[\s\S]*?%%/g, "");
+  text = text.replace(/^::[a-zA-Z][\w-]*[^\n]*\n[\s\S]*?^::end/gm, "");
+  text = text.replace(/^::[a-zA-Z][\w-]*.*$/gm, "");
 
   // 4. Parse into an Abstract Syntax Tree (AST)
   const tokens = md.parse(text, {});
