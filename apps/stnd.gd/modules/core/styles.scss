@@ -142,33 +142,12 @@ code.launcher-trigger:focus-visible {
 
 .feed-article {
   padding-block: var(--space);
-  
-  .feed-title {
-    margin-block: 0;
-    font-size: var(--size-xl);
-    font-family: var(--font-header);
-    
-    a {
-      color: var(--color-foreground);
-      text-decoration: none;
-      
-      &:hover {
-        color: var(--color-accent);
-      }
-    }
-  }
-  
+
   .feed-meta {
-    margin-block-start: var(--space-d3);
+    margin-block-start: var(--space);
     font-family: var(--font-interface);
     font-size: var(--size-2xs);
     color: var(--color-subtle);
-  }
-  
-  .feed-excerpt {
-    margin-block-start: var(--space-d2);
-    font-size: var(--size-xs);
-    color: var(--color-muted);
   }
 
   /* Vignette optionnelle : seules les notes dont le corps contient une image
@@ -186,4 +165,3 @@ code.launcher-trigger:focus-visible {
     }
   }
 }
-
