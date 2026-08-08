@@ -147,8 +147,11 @@
   .ask {
     display: flex;
     flex-direction: column;
-    /* Bleed to the launcher edges so the input bar sits on the frame */
-    margin: calc(var(--space) * -1);
+    /* Bleed to the launcher edges so the input bar sits on the frame.
+       Reads the shell's own inset rather than re-deriving it: guessing
+       `var(--space)` here is what pushed the input past the left edge and
+       clipped its placeholder whenever the two values disagreed. */
+    margin: calc(var(--launcher-pad, var(--space)) * -1);
   }
 
   .thread {

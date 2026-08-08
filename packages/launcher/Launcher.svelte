@@ -569,9 +569,17 @@
       </header>
 
       <!-- Body -->
+      <!-- Deliberately NOT a `.rhythm` container. Rhythm is a prose-flow system:
+           it spaces sibling blocks in a document. This is chrome, and its child
+           is a self-contained view. As a rhythm container it reached into view
+           internals at any depth (the base rule is unscoped by design — see the
+           audit note in _standard-05-rhythm.scss), handing margins to markup
+           that never asked for them, and forced `display: flow-root` on the
+           shell. Views that want prose flow declare `rhythm` themselves; ten of
+           the twelve already did. -->
       <div
         bind:this={itemsContainer}
-        class="std-launcher-body rhythm mt-0 {coreWindowSize.height}"
+        class="std-launcher-body mt-0 {coreWindowSize.height}"
       >
         {#if ActiveViewComponent}
           <div
@@ -894,18 +902,31 @@
   .std-launcher-body {
     overflow-y: auto;
     transition: all var(--transition-fast);
+
+    /* The shell↔view contract. The shell insets every view by this much; a view
+       that wants to reach the frame (a full-bleed horizon, an input bar sitting
+       on the edge) cancels it with `margin: calc(var(--launcher-pad) * -1)`.
+       Naming it is the point: views used to hardcode `var(--space)` to undo a
+       padding they could only guess, so the two drifted apart and content got
+       clipped at the frame. One name, one source of truth. */
+    --launcher-pad: var(--space);
   }
 
   .std-launcher-view > :first-child {
-    padding: var(--space);
+    padding: var(--launcher-pad);
   }
 
+  /* Height is bounded at BOTH ends on purpose. A pure `vh` cap measured the
+     window while the content measured itself — on a short viewport the welcome
+     view (~16rem) was cut off mid-descender, on a tall one the panel floated in
+     empty space. The rem floor guarantees the common views fit; the vh term
+     keeps it proportional; the rem ceiling stops it swallowing a large screen. */
   .std-launcher-body.standard {
-    max-height: 30vh;
+    max-height: clamp(17rem, 40vh, 26rem);
   }
 
   .std-launcher-body.large {
-    max-height: 70vh;
+    max-height: clamp(24rem, 70vh, 44rem);
   }
 
   .std-launcher-body.fill {

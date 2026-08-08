@@ -94,8 +94,9 @@
 
 <style>
   .welcome {
-    /* Bleed to the launcher edges so the horizon touches the frame */
-    margin: calc(var(--space) * -1);
+    /* Bleed to the launcher edges so the horizon touches the frame — cancel the
+       shell's own inset by name, then re-apply our own padding inside it. */
+    margin: calc(var(--launcher-pad, var(--space)) * -1);
     padding: var(--space) var(--space) calc(var(--space) * 2.25);
     position: relative;
     overflow: hidden;
