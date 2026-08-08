@@ -142,6 +142,8 @@ Built on `@stnd/core`. The profile-note model shipped 2026-06-15; custom-domain 
 - [x] Apply remote migrations **0008** (rate_limits) + **0009** (seed_showcase). (Verified on 2026-06-23).
 - [x] **Stripe** — create the product + set keys (`docs/stripe-setup.md`) to activate billing. (Configured on 2026-06-23).
 - [ ] **Passkeys** — one FaceID/TouchID test on a real device (code complete in `@stnd/account`). [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: app]
+- [ ] **Transform images in the CDN route** — `modules/cdn/routes/[...path].js` streams `object.body` straight from R2, so reader-facing photos are served at full original size and cached for a year. Wire Cloudflare's `IMAGES` binding into that handler (width from a query param or `Sec-CH-Viewport-Width`, format negotiated from `Accept` for AVIF/WebP), add the `[[images]]` binding to `wrangler.toml`, and keep the existing `INLINE_TYPES` / sandbox rules intact. This is where the actual win is — not in `imageService`. [priority:: 3] [token_scale:: 3] [created:: 2026-08-07] [area:: app]
+- [ ] **Drop the dead `imageService: "compile"`** in `astro.config.mjs` — the Garden uses no `astro:assets` (`<Image>` / `getImage`), and on `output: "server"` the `compile` mode falls back to `passthrough` for on-demand routes anyway. It optimizes nothing today. Remove it, or adopt `astro:assets` deliberately; do not leave it as decoration. [priority:: 2] [token_scale:: 1] [created:: 2026-08-07] [area:: app]
 
 ### The door (the 20% — visibility)
 

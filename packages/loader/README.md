@@ -116,4 +116,4 @@ export const collections = { notion };
 
 ## Todo
 
-- [ ] Nothing tracked yet. [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: framework]
+- [ ] **Evaluate `experimental.collectionStorage: 'chunked'`** for the vault collection — Astro 7.1.6 added a chunk-size option, and `@astrojs/cloudflare` 14.1.7 fixed chunked-collection loading on the adapter. Only worth it if the vault store is actually large enough to justify it; measure the serialized store first rather than adopting on principle. Note this is unrelated to the dev-mode `getCollection` workaround (root README #1), which chunking does not address. [priority:: 2] [token_scale:: 3] [created:: 2026-08-07] [area:: framework]

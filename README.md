@@ -2,7 +2,7 @@
 title: Utopie - Readme
 aliases: []
 created: 2026-06-20 13:48
-modified: 2026-08-07 22:00
+modified: 2026-08-07 22:15
 mode: read
 publish: false
 tags: []
@@ -349,6 +349,8 @@ The rule: **priority answers *“how urgent is it?”*, token scale answers “h
 
 - [ ] Frontmatter field **`last_audit`** — track when to re-review a package, module, or codebase to prevent staleness. *(system idea — implementation still to define)* [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: ops]
 - [ ] **Later:** split projects out of the monorepo, freeze the framework, and distribute it on **npm** under `stnd`. [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: ops]
+- [ ] **`apps/reveal.photos/` has no `README.md`** — it breaks the "each project's own README is its single source of truth" convention, and it is why the Cloudflare IMAGES-binding idea for that app has nowhere to live. Create it (frontmatter `type: project` + `status`/`maturity`, present / past / future) so it joins the project board, then file the image task inside it. [priority:: 3] [token_scale:: 2] [created:: 2026-08-07] [area:: docs]
+- [ ] **`experimental.incrementalBuild` — measured, not worth it yet.** Astro 7.2 can skip regenerating unchanged static pages, and the Cloudflare adapter 14.2 supports it. But builds are already 7–10 s across all four apps, so there is almost nothing to reclaim. Revisit only if build time becomes a real complaint. [priority:: 1] [token_scale:: 2] [created:: 2026-08-07] [area:: ops]
 - [ ] **Normalization (former `STANDARD.md` backlog):** kebab-case across Manual/Guide, unify `apps/` folder naming (dots vs hyphens), normalize `maturity` (`seed → sprout → tree`, remove legacy values), merge token definitions (`@stnd/styles` SCSS vs `theme-tokens.js` into one source), and verify Reveal consumes `@stnd/styles` / `@stnd/themes` tokens. [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: ops]
 
 ### Open questions
