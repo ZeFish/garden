@@ -7,6 +7,9 @@ import { ssrDepsPlugin } from "@stnd/cloudflare";
 export default defineConfig({
   site: "https://standard.garden",
   output: "server",
+  // No app uses `Astro.session` (better-auth owns its own sessions), so drop the
+  // session runtime + unstorage from the SSR bundle. Astro 7.2+ / adapter 14.2+.
+  session: false,
   security: {
     checkOrigin: false,
   },

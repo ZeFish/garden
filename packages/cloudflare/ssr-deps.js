@@ -7,6 +7,13 @@
  * pre-declare deps in `optimizeDeps.include` so everything is bundled before the
  * first request hits the worker. (Vite issues #20867, #22004.)
  *
+ * `ignoreOutdatedRequests` (Vite 8.2+, vitejs/vite#21364) is a belt-and-braces
+ * addition, not a replacement for the lists below: it turns a hard 504 into a
+ * soft continue when a dep escapes them. The lists stay because vitejs/vite#22303
+ * is still open, and enumerating subpaths in `include` remains its documented
+ * workaround. The real exit is Vite's `experimental.bundledDev` (full-bundle mode)
+ * once it and @cloudflare/vite-plugin's support for it leave experimental.
+ *
  * Dev-only (`apply: "serve"`). This plugin owns the **framework** deps that any
  * Standard app on Cloudflare needs (Astro internals, svelte, @stnd/press's
  * markdown/prism chain, etc.). An app passes its **own** deps via `ssrInclude` /
@@ -90,12 +97,18 @@ export function ssrDepsPlugin({ ssrInclude = [], clientInclude = [] } = {}) {
     configEnvironment(name) {
       if (["ssr", "astro", "prerender", "server"].includes(name)) {
         return {
-          optimizeDeps: { include: [...FRAMEWORK_SSR, ...ssrInclude] },
+          optimizeDeps: {
+            include: [...FRAMEWORK_SSR, ...ssrInclude],
+            ignoreOutdatedRequests: true,
+          },
         };
       }
       if (name === "client") {
         return {
-          optimizeDeps: { include: [...FRAMEWORK_CLIENT, ...clientInclude] },
+          optimizeDeps: {
+            include: [...FRAMEWORK_CLIENT, ...clientInclude],
+            ignoreOutdatedRequests: true,
+          },
         };
       }
     },

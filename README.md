@@ -2,7 +2,7 @@
 title: Utopie - Readme
 aliases: []
 created: 2026-06-20 13:48
-modified: 2026-07-16 03:23
+modified: 2026-08-07 22:00
 mode: read
 publish: false
 tags: []
@@ -421,34 +421,36 @@ There’s a CLI (`@stnd/cli`) to **bootstrap a new Standard project** — becaus
 
 ## Active Workarounds & Hacks (AI Context)
 
-These are documented compiler/runtime quirks in Astro and Vite that we have active workarounds for:
+These are documented compiler/runtime quirks in Astro and Vite that we have active workarounds for. Each carries the date it was last re-tested against the live toolchain, so the next audit measures instead of re-deriving.
+
+> **Re-test protocol.** A green build is *not* proof — the Astro 7 client-build failure mode exits `0` while emitting nothing. Always compare artifact counts against a known-good baseline (`dist/client/_astro/*.js` chunks and `dist/client/**/*.html` pages) with the workaround on and off, from a clean `dist`.
 
 ### 1. Injected Route `getCollection` Empty in Dev Mode (Astro Loader)
 - **Problem**: In Astro 6.x/7.x, calling `getCollection("vault")` inside routes injected via `injectRoute()` returns `[]` in development mode (`astro dev`), though production builds are unaffected. This is caused by virtual module hydration issues in Vite SSR context for dynamic routes.
 - **Workaround**: The vault loader writes all synced entries and indexes directly to `globalThis.__vaultInstance`. Injected routes use the global helper functions `getVaultEntries()` and `getVaultMeta()` to read from this singleton rather than calling `getCollection()`.
 - **Location**: [vault.ts](packages/loader/vault/vault.ts).
+- **Last re-tested**: 2026-08-07 (Astro 7.2.0) — still required; no upstream fix.
 
-### 2. Prerender Entrypoint Detection Failure (Astro 7 + Cloudflare)
-- **Problem**: Building under Astro 7 + `@astrojs/cloudflare` fails with `Could not find the prerender entry point in the build output. This is likely a bug in Astro.`
-- **Reason**: Astro 7‘s static builder expects the prerender environment chunk to start with `prerender-entry`. However, `@cloudflare/vite-plugin` overrides the environment’s `entryFileNames` to name the chunk `index.js`.
-- **Workaround**: A custom post Vite plugin (`stnd-astro-7-workarounds`) intercepts the `prerender` environment configuration and forces `rollupOptions.output.entryFileNames` to `prerender-entry.[hash].mjs`.
-- **Location**: [standard.js](packages/core/standard.js).
-
-### 3. Client Build `index.html` Resolution Error (Astro 7 + Rollup)
-- **Problem**: The client build under Astro 7 fails with `Could not resolve entry module "index.html"`.
-- **Reason**: Astro 7 mutates `rolldownOptions.input` on the client environment configuration. When Rollup is used instead of Rolldown (default in Vite 7), Rollup ignores `rolldownOptions` and searches for `rollupOptions.input`. If empty, it defaults to looking for `index.html`.
-- **Workaround**: Our central Vite plugin `stnd-astro-7-workarounds` intercepts the Rollup `options(rollupOptions)` hook for the `client` environment, detects when `rollupOptions.input` is missing or resolving to default `index.html`, and copies inputs from `rolldownOptions.input` into `rollupOptions.input`.
-- **Location**: [standard.js](packages/core/standard.js).
-
-### 4. Dev Mode SSR Dependency Optimization Crashes (Vite + Cloudflare workerd)
+### 2. Dev Mode SSR Dependency Optimization Crashes (Vite + Cloudflare workerd)
 - **Problem**: When loading pages in development using `workerd`, Vite optimizes SSR dependencies dynamically one-by-one. Each optimization run replaces compiled chunks, causing concurrent requests in the browser to crash with `504 Gateway Timeout` or `The file does not exist` (Vite issues [#20867](https://github.com/vitejs/vite/issues/20867) and [#22004](https://github.com/vitejs/vite/issues/22004)).
-- **Workaround**: A Vite plugin `ssrDepsPlugin` pre-declares all major dependencies (Svelte, markdown-it, prism, etc.) in `optimizeDeps.include` so they are fully optimized at server startup rather than on the fly. The **framework** half ships from `@stnd/cloudflare` (so every Standard-on-Cloudflare app gets it); each app passes its **own** deps (auth, payments, editor) via `ssrInclude` / `clientInclude`.
+- **Workaround**: A Vite plugin `ssrDepsPlugin` pre-declares all major dependencies (Svelte, markdown-it, prism, etc.) in `optimizeDeps.include` so they are fully optimized at server startup rather than on the fly. The **framework** half ships from `@stnd/cloudflare` (so every Standard-on-Cloudflare app gets it); each app passes its **own** deps (auth, payments, editor) via `ssrInclude` / `clientInclude`. Since 2026-08-07 the plugin also sets `optimizeDeps.ignoreOutdatedRequests` (Vite 8.2+, [vitejs/vite#21364](https://github.com/vitejs/vite/pull/21364)) as a safety net — it turns a hard 504 into a soft continue when a dep escapes the lists, but does **not** replace them: [vitejs/vite#22303](https://github.com/vitejs/vite/issues/22303) is still open and enumerating subpaths remains its documented workaround.
 - **Location**: [packages/cloudflare/ssr-deps.js](packages/cloudflare/ssr-deps.js) (framework deps); the app wires it in its `astro.config.mjs`.
+- **Last re-tested**: 2026-08-07 (Vite 8.2.1) — still required. The real exit is Vite's `experimental.bundledDev` (full-bundle mode) once it and `@cloudflare/vite-plugin`'s support for it leave experimental.
 
-### 5. Theme SCSS Must Use Standard CSS Selectors (LightningCSS)
+### 3. Theme SCSS Must Use Standard CSS Selectors (LightningCSS)
 - **Problem**: Theme `.scss` files under `packages/themes/*` are compiled as standard CSS (not Svelte/Astro-scoped CSS). Using framework-specific selectors like `:global(…)` or invalid pseudo-selectors like `:img` triggers LightningCSS warnings during build/minify.
 - **Workaround**: In theme SCSS, always use plain selectors (`.dark &`, `img`, etc.). Reserve `:global(…)` only for component-scoped style blocks in Svelte/Astro files.
 - **Location**: [packages/themes/documentation/documentation.scss](packages/themes/documentation/documentation.scss), [packages/themes/contrast/contrast.scss](packages/themes/contrast/contrast.scss).
+
+### 4. Root `pnpm.overrides` Must Pin the Whole Toolchain Together
+- **Problem**: Two distinct silent failures. (a) A stale `vite` override breaks the build — esbuild fails on `Could not resolve "cloudflare:workers"` with no error pointing at the real cause. (b) Packages that declare `astro` as a loose peer (`>=5.0.0`) keep resolving an *older* Astro than the apps, so the tree carries **two Astro copies** — a subtle hazard given Astro's virtual modules and Content Layer singletons.
+- **Reason**: The chain is tight and each link enforces the next: `@astrojs/cloudflare` → `@cloudflare/vite-plugin` → `wrangler`. `@cloudflare/vite-plugin` 1.51.1 hard-asserts `wrangler ^4.120.0` at config load and refuses to build otherwise.
+- **Workaround**: The root `pnpm.overrides` pins `astro`, `vite`, `svelte`, and `@cloudflare/vite-plugin` together, and every `wrangler` declaration is kept in lockstep. This is a maintenance obligation, not a code shim: **when upgrading Astro, move the whole block — adapter, vite-plugin, wrangler, and the peer-dep packages — in one step, then re-verify with a clean `dist`.**
+- **Location**: [package.json](package.json) (`pnpm.overrides`).
+
+### Retired workarounds
+
+- ~~**Prerender Entrypoint Detection Failure**~~ and ~~**Client Build `index.html` Resolution Error**~~ — both were carried by a `stnd-astro-7-workarounds` Vite plugin in `@stnd/core`. **Removed 2026-08-07**: verified obsolete under Astro 7.2.0 + Vite 8.2.1 + adapter 14.2.0 by building each app from a clean `dist` with the plugin deleted and diffing the artifact lists — 39 identical client chunks (`stnd.gd`) and 78 identical prerendered pages (`stnd.build`). Note that neither upstream changelog mentioned the fix; only the empirical test found it.
 
 ---
 

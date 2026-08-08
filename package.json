@@ -35,8 +35,10 @@
   },
   "pnpm": {
     "overrides": {
-      "vite": "^8.1.0",
-      "svelte": "5.56.4"
+      "astro": "7.2.0",
+      "vite": "^8.2.1",
+      "svelte": "5.56.8",
+      "@cloudflare/vite-plugin": "^1.51.1"
     },
     "onlyBuiltDependencies": [
       "esbuild",
@@ -51,6 +53,6 @@
     "@stnd/styles": "workspace:*",
     "glob": "^13.0.6",
     "workers-og": "^0.0.27",
-    "wrangler": "^4.105.0"
+    "wrangler": "^4.120.0"
   }
 }
