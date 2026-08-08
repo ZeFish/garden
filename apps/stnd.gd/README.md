@@ -142,7 +142,6 @@ Built on `@stnd/core`. The profile-note model shipped 2026-06-15; custom-domain 
 - [x] Apply remote migrations **0008** (rate_limits) + **0009** (seed_showcase). (Verified on 2026-06-23).
 - [x] **Stripe** — create the product + set keys (`docs/stripe-setup.md`) to activate billing. (Configured on 2026-06-23).
 - [ ] **Passkeys** — one FaceID/TouchID test on a real device (code complete in `@stnd/account`). [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: app]
-- [ ] **Clarify the inert `imageService: "compile"`** in `astro.config.mjs` — image delivery is already handled one layer up, by `cfImage` in `@stnd/press` (configured in `modules/core/index.module.js`), which rewrites every rendered `<img>` through Cloudflare Image Transformations. The Garden uses no `astro:assets` (`<Image>` / `getImage`), and on `output: "server"` the `compile` mode falls back to `passthrough` anyway — so this option does nothing. Harmless, but it reads as if Astro were optimizing images. Either drop it or leave a one-line comment pointing at the real pipeline, so the next reader doesn't try to "fix" delivery in the wrong place. [priority:: 1] [token_scale:: 1] [created:: 2026-08-07] [area:: app]
 
 ### The door (the 20% — visibility)
 

@@ -14,7 +14,13 @@ export default defineConfig({
     checkOrigin: false,
   },
   adapter: cloudflare({
-    imageService: "compile",
+    // Astro is deliberately out of the image path here. Delivery is handled one
+    // layer up by `cfImage` in @stnd/press (tuned in modules/core/index.module.js):
+    // it rewrites every rendered <img> into /cdn-cgi/image/…, so Cloudflare Image
+    // Transformations sits in front of /cdn/[...path], which serves the original.
+    // Must stay explicit — omitting this option defaults to "cloudflare-binding",
+    // which expects an IMAGES binding this app does not declare.
+    imageService: "passthrough",
   }),
   vite: {
     build: {
