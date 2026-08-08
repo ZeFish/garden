@@ -61,7 +61,8 @@ Your note content starts here.
 | `color-light-foreground` | CSS color | — | Light mode text color |
 | `color-dark-background` | CSS color | — | Dark mode background |
 | `color-dark-foreground` | CSS color | — | Dark mode text color |
-| `garden-brand` | boolean | `true` | `false` hides header/footer (paid users only) |
+| `garden-brand` | boolean or string | `true` | `false` hides header+footer; a string keeps them and replaces the Standard logo with your own image URL or wordmark (paid users only) |
+| `garden-favicon` | image URL | — | A single image used as the site icon, replacing the default set (profile note only) |
 | `garden-url` | URL string | — | Stamped automatically on successful publish |
 | `garden-domain` | domain string | — | Custom domain for the garden (root/profile note only) |
 | `scripts` | array of URLs | `[]` | Scripts injected in `<head>` |
@@ -179,6 +180,15 @@ These get injected as CSS custom properties on the note's root element. Set them
 ```yaml
 ---
 garden-brand: false
+---
+```
+
+Or keep the header and wear your own mark instead of ours — an image URL renders as a logo, any other text renders as a wordmark:
+
+```yaml
+---
+garden-brand: /cdn/my-logo.svg
+garden-favicon: /cdn/my-logo.svg
 ---
 ```
 

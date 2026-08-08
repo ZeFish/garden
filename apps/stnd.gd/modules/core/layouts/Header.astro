@@ -22,6 +22,13 @@ interface Props {
    */
   hideMenu?: boolean;
   hideLogo?: boolean;
+  /**
+   * A gardener's own brand, from `garden-brand` on the profile note. An image
+   * URL renders as a logo; any other string renders as text. Either way it
+   * replaces the Standard logo and links home instead of to standard.garden —
+   * this is someone else's garden wearing their own mark.
+   */
+  brand?: string | null;
 }
 
 const {
@@ -31,7 +38,16 @@ const {
   showIcon = false,
   hideMenu = false,
   hideLogo = false,
+  brand = null,
 } = Astro.props;
+
+const customBrand =
+  typeof brand === "string" && brand.trim() !== "" ? brand.trim() : null;
+// An image is anything that ends in a known extension (query string tolerated);
+// everything else is treated as a wordmark.
+const brandIsImage =
+  !!customBrand &&
+  /\.(svg|png|jpe?g|webp|avif|gif)$/i.test(customBrand.split(/[?#]/)[0]);
 
 const isProfile = primaryTitle === "";
 ---
@@ -39,14 +55,24 @@ const isProfile = primaryTitle === "";
 <FrameworkHeader menu={false} startHidden={hideMenu}>
   <Fragment slot="brand">
     {
-      !hideLogo && (
-        <a href={"https://standard.garden/"} class="logo small no-decoration">
-          <Logo
-            primaryTitle={primaryTitle}
-            secondaryTitle={secondaryTitle}
-            showIcon={showIcon}
-          />
+      customBrand ? (
+        <a href="/" class="logo small no-decoration stnd-brand-custom">
+          {brandIsImage ? (
+            <img src={customBrand} alt={primaryTitle || secondaryTitle || ""} />
+          ) : (
+            <span>{customBrand}</span>
+          )}
         </a>
+      ) : (
+        !hideLogo && (
+          <a href={"https://standard.garden/"} class="logo small no-decoration">
+            <Logo
+              primaryTitle={primaryTitle}
+              secondaryTitle={secondaryTitle}
+              showIcon={showIcon}
+            />
+          </a>
+        )
       )
     }
     {subTitle && <span class="small muted" set:html={subTitle} />}
@@ -67,5 +93,20 @@ const isProfile = primaryTitle === "";
 <style>
   a.logo {
     color: inherit;
+  }
+
+  /* A gardener's own mark. Height is tied to the header's own type scale so a
+     logo lines up with the Standard one instead of setting its own rhythm. */
+  .stnd-brand-custom img {
+    display: block;
+    height: calc(var(--size-base) * 1.5);
+    width: auto;
+    max-width: 12rem;
+    object-fit: contain;
+  }
+
+  .stnd-brand-custom span {
+    font-size: var(--size-base);
+    font-weight: var(--font-header-weight);
   }
 </style>

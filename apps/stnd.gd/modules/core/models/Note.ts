@@ -182,6 +182,9 @@ export class Note extends StandardModel<NoteData, Root> {
       if (defaults['garden-brand'] !== undefined) {
         structuralDefaults['garden-brand'] = defaults['garden-brand'];
       }
+      if (defaults['garden-favicon'] !== undefined) {
+        structuralDefaults['garden-favicon'] = defaults['garden-favicon'];
+      }
       if (defaults.mycelium !== undefined) {
         structuralDefaults.mycelium = defaults.mycelium;
       }

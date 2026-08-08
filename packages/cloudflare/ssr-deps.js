@@ -37,6 +37,10 @@ export function ssrDepsPlugin({ ssrInclude = [], clientInclude = [] } = {}) {
     "astro/content/runtime",
     "astro/zod",
     "astro/toolbar",
+    // Pulled in by `imageService: "passthrough"` / `compile` on server output.
+    // Discovered on the first request otherwise, and that mid-flight
+    // re-optimization is precisely what crashes the runner.
+    "astro/assets/services/noop",
     "zod",
     // Astro actions (discovered at first request otherwise)
     "astro/actions/runtime/entrypoints/server.js",

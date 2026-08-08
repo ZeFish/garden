@@ -37,6 +37,13 @@ interface Props {
   rssFeedUrl?: string | null;
   rssFeedTitle?: string;
   faviconPath?: string;
+  /**
+   * A single image URL used as *the* site icon, replacing the whole
+   * `faviconPath` set. Takes precedence over `faviconPath` when both are given.
+   * Modern browsers are happy with one SVG or PNG; use `faviconPath` when you
+   * have a full generated package (.ico, apple-touch-icon, browserconfig…).
+   */
+  favicon?: string | null;
   headExtensions?: string | string[];
 
   // Absolute origin overriding Astro.site (Astro.site is a build-time
@@ -61,6 +68,7 @@ const {
   rssFeedUrl,
   rssFeedTitle,
   faviconPath,
+  favicon,
   headExtensions,
   siteUrl: propsSiteUrl,
 } = Astro.props as Props;
@@ -111,7 +119,30 @@ const dateModified = modified
     : null;
 
 // ── Favicon ──
+// A single `favicon` image replaces the generated package entirely. Anything
+// else falls back to the `faviconPath` set (.ico + PNG sizes + browserconfig).
 const faviconBase = faviconPath || "/assets/favicon";
+const singleFavicon =
+  typeof favicon === "string" && favicon.trim() !== "" ? favicon.trim() : null;
+
+const FAVICON_MIME = {
+  svg: "image/svg+xml",
+  png: "image/png",
+  ico: "image/x-icon",
+  gif: "image/gif",
+  jpg: "image/jpeg",
+  jpeg: "image/jpeg",
+  webp: "image/webp",
+  avif: "image/avif",
+};
+
+// The extension can carry a query string (`/cdn/logo.svg?v=2`); strip it before
+// matching, and leave `type` off entirely when the URL gives us nothing to go on.
+const singleFaviconType = singleFavicon
+  ? (FAVICON_MIME[
+      (singleFavicon.split(/[?#]/)[0].split(".").pop() || "").toLowerCase()
+    ] ?? undefined)
+  : undefined;
 
 // ── Theme colors ──
 const resolvedThemeColor =
@@ -259,19 +290,34 @@ const headExtraHtml = Array.isArray(headExtensions)
 />
 
 <!-- Favicons -->
-<link
-  rel="icon"
-  type="image/png"
-  href={`${faviconBase}/favicon-96x96.png`}
-  sizes="96x96"
-/>
-<link rel="icon" type="image/svg+xml" href={`${faviconBase}/favicon.svg`} />
-<link rel="shortcut icon" href={`${faviconBase}/favicon.ico`} />
-<link
-  rel="apple-touch-icon"
-  sizes="180x180"
-  href={`${faviconBase}/apple-touch-icon.png`}
-/>
+{
+  singleFavicon ? (
+    <Fragment>
+      <link rel="icon" type={singleFaviconType} href={singleFavicon} />
+      <link rel="apple-touch-icon" href={singleFavicon} />
+    </Fragment>
+  ) : (
+    <Fragment>
+      <link
+        rel="icon"
+        type="image/png"
+        href={`${faviconBase}/favicon-96x96.png`}
+        sizes="96x96"
+      />
+      <link
+        rel="icon"
+        type="image/svg+xml"
+        href={`${faviconBase}/favicon.svg`}
+      />
+      <link rel="shortcut icon" href={`${faviconBase}/favicon.ico`} />
+      <link
+        rel="apple-touch-icon"
+        sizes="180x180"
+        href={`${faviconBase}/apple-touch-icon.png`}
+      />
+    </Fragment>
+  )
+}
 <meta name="apple-mobile-web-app-title" content={siteTitle || title || ""} />
 <link rel="manifest" href="/site.webmanifest" />
 
@@ -294,7 +340,13 @@ const headExtraHtml = Array.isArray(headExtensions)
 
 <!-- Windows Tiles -->
 <meta name="msapplication-TileColor" content={resolvedTileColor} />
-<meta
-  name="msapplication-config"
-  content={`${faviconBase}/browserconfig.xml`}
-/>
+{
+  /* Only meaningful alongside the generated package — a single `favicon`
+     has no browserconfig.xml to point at. */
+  !singleFavicon && (
+    <meta
+      name="msapplication-config"
+      content={`${faviconBase}/browserconfig.xml`}
+    />
+  )
+}

@@ -34,7 +34,8 @@ export const PROFILE_FIELD_NAMES = PROFILE_FIELDS.map(([k]) => k);
 /** The full set of frontmatter keys a profile note meaningfully controls. */
 export const PROFILE_KEYS = new Set([
   "theme", // the design preset selector
-  "garden-brand",
+  "garden-brand", // false → hide header/footer · string → keep them, use it as the brand
+  "garden-favicon", // image URL used as the site icon, replacing the default set
   "mycelium", // mycelium network opt-in/opt-out
   ...ALL_TOKEN_NAMES, // every design token
   ...PROFILE_FIELD_NAMES, // avatar, display_name
@@ -63,6 +64,8 @@ export function extractDesignDefaults(frontmatter) {
     out.theme = frontmatter.theme;
   if (frontmatter['garden-brand'] != null && frontmatter['garden-brand'] !== "")
     out['garden-brand'] = frontmatter['garden-brand'];
+  if (frontmatter['garden-favicon'] != null && frontmatter['garden-favicon'] !== "")
+    out['garden-favicon'] = frontmatter['garden-favicon'];
   if (frontmatter.mycelium != null && frontmatter.mycelium !== "") {
     out.mycelium = frontmatter.mycelium === "false" || frontmatter.mycelium === false ? false : true;
   }

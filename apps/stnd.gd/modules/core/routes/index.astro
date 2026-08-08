@@ -22,6 +22,8 @@ let profileTheme: string | undefined;
 let profileStyle: string | undefined;
 let ownerNotes: any[] = [];
 let hideLayout = false;
+let customBrand: string | null = null;
+let customFavicon: string | null = null;
 
 if (owner) {
   try {
@@ -37,8 +39,14 @@ if (owner) {
     // n'existe pas, ou ne porte pas de titre.
     const ft = profileNote?.raw?.frontmatter?.title;
     if (typeof ft === "string" && ft.trim()) profileTitle = ft.trim();
+    // Same three modes as the note route: false hides the chrome, a string
+    // keeps it and swaps in the gardener's own mark, absent = the Standard logo.
     const gb = profileNote?.raw?.frontmatter?.["garden-brand"];
     hideLayout = gb === false || gb === "false";
+    if (typeof gb === "string" && gb !== "false" && gb.trim() !== "")
+      customBrand = gb.trim();
+    const gf = profileNote?.raw?.frontmatter?.["garden-favicon"];
+    if (typeof gf === "string" && gf.trim() !== "") customFavicon = gf.trim();
     // "unlisted" still renders as the homepage — it's the garden's own
     // root, always reachable at "/" by design, not a note that should be
     // discoverable elsewhere. "unlisted" here means "keep it out of
@@ -71,6 +79,8 @@ const titleOverride =
       theme={profileTheme}
       inlineStyle={profileStyle}
       hideLayout={hideLayout}
+      brand={customBrand}
+      favicon={customFavicon}
       rssFeedUrl={`/feed/@${owner.username}`}
       rssFeedTitle={`${owner.username}'s RSS Feed`}
     >

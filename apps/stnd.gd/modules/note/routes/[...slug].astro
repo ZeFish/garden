@@ -162,10 +162,25 @@ const inlineStyle = note?.inlineStyle || "";
 // Extract frontmatter for layout control
 const frontmatterVars = note?.cascadedFrontmatter || {};
 
-// Check if layout (header/footer) should be hidden via frontmatter
-// Paying gardeners can set garden-brand: false to hide Canopy and Trail
+// `garden-brand` is three modes in one key — the presence of the data IS the mode:
+//   false / "false"  → hide Canopy and Trail entirely (the original behaviour)
+//   a string         → keep them, but wear your own mark (image URL or wordmark)
+//   absent / true    → the Standard logo
+// Hiding the whole chrome to escape Standard's branding was the only option
+// before; a gardener who wants a header without our logo now says so directly.
 const gardenBrand = frontmatterVars['garden-brand'];
 const hideLayout = !!(gardenBrand === false || gardenBrand === 'false');
+const customBrand =
+  typeof gardenBrand === 'string' && gardenBrand !== 'false' && gardenBrand.trim() !== ''
+    ? gardenBrand.trim()
+    : null;
+
+// A single image URL replacing the default favicon set.
+const gardenFavicon = frontmatterVars['garden-favicon'];
+const customFavicon =
+  typeof gardenFavicon === 'string' && gardenFavicon.trim() !== ''
+    ? gardenFavicon.trim()
+    : null;
 
 // ============================================================================
 // END NOTE-SPECIFIC CSS STYLING
@@ -187,6 +202,8 @@ const hideLayout = !!(gardenBrand === false || gardenBrand === 'false');
   hideMenu={true}
   hideLogo={isProfileNote}
   hideLayout={hideLayout}
+  brand={customBrand}
+  favicon={customFavicon}
   theme={effectiveTheme}
   inlineStyle={inlineStyle}
   headExtras={headExtras}

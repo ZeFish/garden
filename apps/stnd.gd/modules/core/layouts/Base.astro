@@ -38,6 +38,10 @@ interface Props {
   inlineStyle?: string | null;
   hideLayout?: boolean;
   hideLogo?: boolean;
+  /** `garden-brand` as a value: image URL or wordmark shown instead of the Standard logo. */
+  brand?: string | null;
+  /** `garden-favicon`: a single image URL replacing the default favicon set. */
+  favicon?: string | null;
   headExtras?: string;
   class?: string;
 }
@@ -59,6 +63,8 @@ const {
   inlineStyle,
   hideLayout = false,
   hideLogo = false,
+  brand = null,
+  favicon = null,
   headExtras,
   class: className,
 } = Astro.props;
@@ -133,6 +139,7 @@ const metaSiteUrl = Author.getPublicBaseUrl(
       rssFeedUrl={rssFeedUrl}
       rssFeedTitle={rssFeedTitle}
       faviconPath="/assets/favicon"
+      favicon={favicon}
       headExtensions={headExtras}
       siteUrl={metaSiteUrl}
     />
@@ -173,6 +180,7 @@ const metaSiteUrl = Author.getPublicBaseUrl(
           showIcon={showIcon}
           hideMenu={hideMenu}
           hideLogo={hideLogo}
+          brand={brand}
         >
           <slot name="header-actions" slot="actions" />
         </Header>
