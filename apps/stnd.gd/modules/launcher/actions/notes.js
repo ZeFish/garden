@@ -15,6 +15,7 @@ const noteActions = [
       title: "New Note",
       desc: "Create a new note",
       icon: "ph:plus-circle",
+      context: "garden",
     },
     action: () => navigate("/writer"),
   },
@@ -24,7 +25,7 @@ const noteActions = [
       title: "Edit Current Note",
       desc: "Edit note you're currently viewing",
       icon: "ph:pencil-simple",
-      context: ["note", "owner"],
+      context: ["note", "owner", "garden"],
     },
     action: async () => {
       const { editCurrentNote } = await import("@modules/core/client/note-actions");
@@ -37,7 +38,7 @@ const noteActions = [
       title: "Delete Current Note",
       desc: "Permanently remove this note",
       icon: "ph:trash",
-      context: ["note", "owner"],
+      context: ["note", "owner", "garden"],
     },
     action: async () => {
       const { deleteCurrentNote } = await import("@modules/core/client/note-actions");

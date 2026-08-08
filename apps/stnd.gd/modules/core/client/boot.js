@@ -28,6 +28,12 @@ import Log from "@stnd/log";
 const log = Log({ scope: "Boot" });
 let isBooted = false;
 
+// The hostname a tab is on cannot change across a client-side navigation
+// (Astro's View Transitions only ever swap within the same origin), so unlike
+// __INITIAL_USER__/__INITIAL_NOTE__ this is read once and treated as constant
+// for the page's whole lifetime rather than re-read on every swap.
+const initialGarden = (typeof window !== "undefined" && window.__INITIAL_GARDEN__) || { isPersonal: false };
+
 // ─── Boot ───────────────────────────────────────────────────────────────
 
 async function boot() {
@@ -41,6 +47,7 @@ async function boot() {
   // Register services for the launcher and other components
   provide("user", userStore);
   provide("savePreference", saveUserPreferences);
+  provide("garden", initialGarden);
 
   try {
     // 1. Auth Hydration (Trust the Server)
@@ -179,6 +186,11 @@ function updateContexts() {
   const path = window.location.pathname;
 
   const contexts = ["global"];
+
+  // Commands tagged `context: "garden"` are the app's own chrome — only
+  // meaningful when running as the app on its shared origin, never on a
+  // reader's personal domain. See Base.astro for where isPersonal comes from.
+  if (!initialGarden.isPersonal) contexts.push("garden");
 
   if (path === "/") contexts.push("home");
   if (path.startsWith("/writer")) contexts.push("editor");

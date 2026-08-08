@@ -27,6 +27,11 @@ export default {
         ui: "./ui/GlobalDropZone.svelte",
         meta: {
           "client:load": true,
+          // Uploading belongs to running the app, not reading a publication —
+          // see apps/stnd.gd/modules/core/layouts/Base.astro for what sets this.
+          // Note: this only gates the global drop-zone overlay, not the
+          // /writer route itself — direct navigation there is unaffected.
+          scope: "garden",
         },
       },
     ],

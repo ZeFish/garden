@@ -97,22 +97,44 @@ export async function POST({ request, locals }: any) {
       return json({ answer: "Je n'ai pas trouvé de notes pertinentes dans le jardin pour répondre à cette question." }, 200);
     }
 
-    // 3. Charger les notes correspondantes appartenant à l'utilisateur (ou publiques si visiteur anonyme)
+    // 3. Charger les notes correspondantes, scopées à ce qui est accessible.
+    //
+    // Sur un domaine personnel (root.garden.isPersonal), la recherche ne doit
+    // JAMAIS faire fuiter les notes d'un autre jardinier juste parce que
+    // l'index vectoriel est partagé entre tout le réseau — elle reste
+    // circonscrite au jardin visité, qu'on soit anonyme ou connecté.
+    //
+    // Construit comme un tableau de conditions, dans l'ordre, pour que les
+    // `?` du texte et les paramètres liés restent alignés positionnellement
+    // (queryParams.unshift() décalait auparavant owner_id = ? sur un
+    // candidateId au lieu de userId — owner_id ne correspondait donc
+    // presque jamais, et la recherche connectée revenait quasi toujours vide).
     const placeholders = candidateIds.map(() => "?").join(",");
-    let queryStr = `SELECT title, slug, content FROM notes 
-                    WHERE nano_id IN (${placeholders}) AND composted = 0`;
-    let queryParams = [...candidateIds];
+    const conditions = [`nano_id IN (${placeholders})`, "composted = 0"];
+    const queryParams: any[] = [...candidateIds];
 
-    if (isAnonymous) {
+    const gardenOwnerId = root.garden?.isPersonal
+      ? (root.garden?.owner?.raw?.id ?? null)
+      : null;
+
+    if (gardenOwnerId) {
+      const isGardenOwner = userId === gardenOwnerId;
+      conditions.push("owner_id = ?");
+      queryParams.push(gardenOwnerId);
+      conditions.push(isGardenOwner ? "visibility != 'private'" : "visibility = 'public'");
+    } else if (isAnonymous) {
       // Les visiteurs anonymes ont uniquement accès aux notes publiques de tout le réseau
       // [Sécurité ajoutée à la demande explicite de l'utilisateur]
-      queryStr += " AND visibility = 'public'";
+      conditions.push("visibility = 'public'");
     } else {
       // L'artisan connecté recherche dans ses propres notes (excluant les privées pour préserver son intimité en cas d'utilisation partagée)
       // [Sécurité et exclusion des notes privées ajoutées à la demande explicite de l'utilisateur]
-      queryStr += " AND owner_id = ? AND visibility != 'private'";
-      queryParams.unshift(userId);
+      conditions.push("owner_id = ?");
+      queryParams.push(userId);
+      conditions.push("visibility != 'private'");
     }
+
+    const queryStr = `SELECT title, slug, content FROM notes WHERE ${conditions.join(" AND ")}`;
 
     const { results: notes } = await root.db
       .prepare(queryStr)

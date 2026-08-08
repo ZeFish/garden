@@ -154,6 +154,9 @@ const exportCommands = [
       title: "Export my garden (ZIP)",
       desc: "Download all your notes and attachments as a zip",
       icon: "ph:download",
+      // Account-wide, unlike ::export/::export-with-attachments which act on
+      // the current note and stay reader-visible everywhere.
+      context: "garden",
     },
     action: wrap(exportGarden),
   },

@@ -14,6 +14,7 @@ const systemActions = [
       title: "My Profile",
       desc: "View your public profile page",
       icon: "ph:user-circle",
+      context: "garden",
     },
     action: async () => {
       try {
@@ -42,6 +43,7 @@ const systemActions = [
       title: "Reset Preferences",
       desc: "Reset theme and color mode to system defaults",
       icon: "ph:arrow-counter-clockwise",
+      context: "garden",
     },
     action: async () => {
       // Clear preferences cookie

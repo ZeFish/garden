@@ -14,6 +14,9 @@ export default {
         ui: "./GlobalDropZone.svelte",
         meta: {
           "client:load": true,
+          // Uploading belongs to running the app, not reading a publication —
+          // see apps/stnd.gd/modules/core/layouts/Base.astro for what sets this.
+          scope: "garden",
         },
       },
     ],

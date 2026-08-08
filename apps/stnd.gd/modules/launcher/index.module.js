@@ -23,9 +23,12 @@ export default {
           desc: "Manage subscription and custom domain",
           icon: "settings",
           size: { width: "standard", height: "large" },
+          context: "garden",
         },
       },
       {
+        // Not gated — a reader-domain owner whose session lapsed still needs
+        // one way back into their own account from their own site.
         trigger: "::login",
         component: "./views/LoginView.svelte",
         meta: {
@@ -55,6 +58,7 @@ export default {
           desc: "View your personal API key",
           icon: "key",
           size: { width: "standard", height: "standard" },
+          context: "garden",
         },
       },
       {
@@ -66,9 +70,15 @@ export default {
           icon: "ph:notebook",
           size: { width: "large", height: "large" },
           requireAuth: true,
+          context: "garden",
         },
       },
       {
+        // Gating the trigger only stops "::welcome" from being explicitly
+        // invoked from the palette on a personal domain — it's still the
+        // always-on default screen (see Launcher.svelte's fallback to
+        // registryState.views["::welcome"]), which is why WelcomeView.svelte
+        // does its own isPersonal filtering on the paths it renders.
         trigger: "::welcome",
         component: "./views/WelcomeView.svelte",
         meta: {
@@ -76,6 +86,7 @@ export default {
           desc: "Original welcome screen",
           icon: "home",
           size: { width: "standard", height: "standard" },
+          context: "garden",
         },
       },
       {
@@ -86,6 +97,7 @@ export default {
           desc: "The essential guide to the garden's soul and utility",
           icon: "ph:book-open",
           size: { width: "standard", height: "large" },
+          context: "garden",
         },
       },
       {
@@ -97,6 +109,7 @@ export default {
           icon: "admin",
           size: { width: "large", height: "large" },
           requireRole: ["moderator", "admin"],
+          context: "garden",
         },
       },
       {
@@ -107,6 +120,7 @@ export default {
           desc: "First time experience for new anonymous users",
           icon: "ph:plant",
           size: { width: "standard", height: "standard" },
+          context: "garden",
         },
       },
       {

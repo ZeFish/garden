@@ -15,6 +15,10 @@ export default {
         ui: "./GraftToolbar.svelte",
         meta: {
           "client:load": true,
+          // The toolbar's only producer today is graft-cite's "Quote Selection"
+          // action — gating the shell hides that with it, for free, without
+          // touching GraftToolbar's own graft:action filtering.
+          scope: "garden",
         },
       },
     ],

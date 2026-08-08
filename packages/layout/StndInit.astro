@@ -1,6 +1,22 @@
 ---
 import config from "virtual:stnd/config";
 import Hook from "@stnd/core/Hook";
+
+interface Props {
+  /**
+   * Optional allow-list handed to every Hook in this shell. A module opts a
+   * component out of the default "always mounted" behavior by giving it
+   * `meta: { scope: "something" }`; that entry only renders when `something`
+   * appears in `activeScopes`. Omitted (the default) means unrestricted —
+   * every app that doesn't pass this prop keeps today's behavior untouched.
+   * The framework never interprets what a scope name MEANS — that's the
+   * app's vocabulary, computed and passed in by whichever layout renders
+   * this component.
+   */
+  activeScopes?: string[];
+}
+
+const { activeScopes } = Astro.props as Props;
 ---
 
 <head>
@@ -24,10 +40,10 @@ import Hook from "@stnd/core/Hook";
 <!-- SYSTEM LAYER — Components injected by Gold Standard modules -->
 <div id="stnd-os" transition:persist="stnd-os">
   <!-- Static system components: Toast, Confetti (Astro SSR, zero JS overhead) -->
-  <Hook zone="stnd:base" />
+  <Hook zone="stnd:base" activeScopes={activeScopes} />
 
   <!-- Hydrated system components: Lab, DropZone, Graft, etc. (Svelte, client-side) -->
-  <Hook zone="stnd:client" hydrated={true} />
+  <Hook zone="stnd:client" hydrated={true} activeScopes={activeScopes} />
 </div>
 
 <!-- MODULE SCRIPTS (bypasses broken injectScript pipeline) -->

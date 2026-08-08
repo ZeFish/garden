@@ -2,6 +2,7 @@
   import Icon from "@stnd/icon/Icon.svelte";
   import { launcherView } from "@stnd/launcher/launcher";
   import { navigate } from "astro:transitions/client";
+  import { inject } from "@stnd/store";
 
   // Props
   let { close = () => {}, onStartTyping = (query) => {} } = $props();
@@ -16,7 +17,14 @@
           ? "The garden is in full light."
           : "Evening settles over the garden.";
 
-  const paths = [
+  // This screen's shortcuts are hardcoded, not registry-driven — the
+  // context/scope gating on the launcher's own commands doesn't reach here,
+  // so it filters itself. See Base.astro for where "garden" (the provided
+  // store, not the DOM/launcher context tag) comes from.
+  const gardenInfo = inject("garden", { isPersonal: false });
+  const isPersonalDomain = gardenInfo?.isPersonal === true;
+
+  const allPaths = [
     {
       trigger: "/writer",
       label: "Write",
@@ -28,12 +36,14 @@
       label: "Daily",
       desc: "Today's page",
       icon: "ph:clock",
+      gardenOnly: true,
     },
     {
       trigger: "/mycelium",
       label: "Mycelium",
       desc: "Follow the threads",
       icon: "ph:graph",
+      gardenOnly: true,
     },
     {
       trigger: "::ask",
@@ -45,9 +55,12 @@
       trigger: "::help",
       label: "Field Guide",
       desc: "How the garden works",
+      gardenOnly: true,
       icon: "ph:book-open",
     },
   ];
+
+  const paths = allPaths.filter((p) => !p.gardenOnly || !isPersonalDomain);
 
   function follow(path) {
     path.trigger.startsWith("::")

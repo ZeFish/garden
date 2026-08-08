@@ -56,6 +56,7 @@ const citeCommands = [
       title: "Cite Current Note",
       desc: "New note that quotes/links this one",
       icon: "ph:quotes",
+      context: "garden",
     },
     action: async () => {
       try {
