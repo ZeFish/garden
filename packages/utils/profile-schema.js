@@ -31,12 +31,35 @@ export const PROFILE_FIELDS = [
 /** All profile-only field names. */
 export const PROFILE_FIELD_NAMES = PROFILE_FIELDS.map(([k]) => k);
 
-/** The full set of frontmatter keys a profile note meaningfully controls. */
-export const PROFILE_KEYS = new Set([
-  "theme", // the design preset selector
+/**
+ * Structural keys: garden-wide decisions that are NOT design tokens.
+ *
+ * They matter more than the list suggests. Design defaults are dropped when a
+ * note declares its own `theme` — a note that picks a theme means it, and
+ * inheriting the author's tokens on top would fight it. Structural keys survive
+ * that drop, because "which logo does my site wear" is not a design token and
+ * has nothing to do with the note's theme.
+ *
+ * Consumers MUST iterate this list rather than name keys one by one. A key
+ * named by hand in only some of the places that read it fails in the worst
+ * possible way: it works on plain notes and vanishes on themed ones — a partial
+ * failure, far harder to spot than a total one.
+ *
+ * @type {readonly string[]}
+ */
+export const STRUCTURAL_KEYS = [
   "garden-brand", // false → hide header/footer · string → keep them, use it as the brand
   "garden-favicon", // image URL used as the site icon, replacing the default set
   "mycelium", // mycelium network opt-in/opt-out
+];
+
+/** Structural keys stored as booleans — everything else is taken verbatim. */
+const BOOLEAN_STRUCTURAL_KEYS = new Set(["mycelium"]);
+
+/** The full set of frontmatter keys a profile note meaningfully controls. */
+export const PROFILE_KEYS = new Set([
+  "theme", // the design preset selector
+  ...STRUCTURAL_KEYS,
   ...ALL_TOKEN_NAMES, // every design token
   ...PROFILE_FIELD_NAMES, // avatar, display_name
 ]);
@@ -62,12 +85,13 @@ export function extractDesignDefaults(frontmatter) {
   };
   if (frontmatter.theme != null && frontmatter.theme !== "")
     out.theme = frontmatter.theme;
-  if (frontmatter['garden-brand'] != null && frontmatter['garden-brand'] !== "")
-    out['garden-brand'] = frontmatter['garden-brand'];
-  if (frontmatter['garden-favicon'] != null && frontmatter['garden-favicon'] !== "")
-    out['garden-favicon'] = frontmatter['garden-favicon'];
-  if (frontmatter.mycelium != null && frontmatter.mycelium !== "") {
-    out.mycelium = frontmatter.mycelium === "false" || frontmatter.mycelium === false ? false : true;
+  for (const key of STRUCTURAL_KEYS) {
+    const v = frontmatter[key];
+    if (v == null || v === "") continue;
+    // `false` has to survive the round trip — it is the whole point of
+    // `garden-brand: false` and `mycelium: false`, and YAML may hand it over as
+    // either a boolean or the string "false".
+    out[key] = BOOLEAN_STRUCTURAL_KEYS.has(key) ? v !== "false" && v !== false : v;
   }
   for (const key of ALL_TOKEN_NAMES) take(key);
   return out;

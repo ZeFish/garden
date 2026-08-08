@@ -35,6 +35,9 @@ import {
   sanitizeCssNumber,
   sanitizeCssValue,
 } from "@stnd/utils";
+// Static (the other profile-schema uses here are dynamic): `cascadedFrontmatter`
+// is a getter and cannot await. It is a plain array of strings — no runtime cost.
+import { STRUCTURAL_KEYS } from "@stnd/utils/profile-schema";
 import {
   TOKEN_MAP_RAW,
   TOKEN_MAP_QUOTED,
@@ -174,19 +177,27 @@ export class Note extends StandardModel<NoteData, Root> {
     return this._passwordHash;
   }
 
+  /**
+   * The author's garden-wide defaults, with this note's own frontmatter on top.
+   *
+   * A note that declares its own `theme` means it: inheriting the author's
+   * design tokens on top of a deliberately chosen theme would fight it, so the
+   * whole default layer is dropped — EXCEPT the structural keys, which are not
+   * design at all. "Which logo does my site wear" has nothing to do with the
+   * theme a given note picked, and must survive.
+   *
+   * The key list comes from `STRUCTURAL_KEYS` in `@stnd/utils`. Do not inline it
+   * here: a key named by hand in the schema but forgotten here still works on
+   * plain notes and silently vanishes on themed ones — a partial failure that
+   * hides far better than a total one.
+   */
   get cascadedFrontmatter(): Record<string, any> {
     const defaults = this.raw._designDefaults || {};
     const frontmatter = this.raw.frontmatter || {};
     if (frontmatter.theme && frontmatter.theme !== "") {
       const structuralDefaults: Record<string, any> = {};
-      if (defaults['garden-brand'] !== undefined) {
-        structuralDefaults['garden-brand'] = defaults['garden-brand'];
-      }
-      if (defaults['garden-favicon'] !== undefined) {
-        structuralDefaults['garden-favicon'] = defaults['garden-favicon'];
-      }
-      if (defaults.mycelium !== undefined) {
-        structuralDefaults.mycelium = defaults.mycelium;
+      for (const key of STRUCTURAL_KEYS) {
+        if (defaults[key] !== undefined) structuralDefaults[key] = defaults[key];
       }
       return { ...structuralDefaults, ...frontmatter };
     }

@@ -26,15 +26,7 @@ import { parse as parseYAML } from "yaml";
 import { parseHTML } from "linkedom";
 import Log from "@stnd/log";
 import { cfImage, cfImageSrcset, slugify } from "@stnd/utils";
-import {
-  transformImages as _transformImages,
-  enhanceImages as _enhanceImages,
-  extractImages as _extractImages,
-  extractHeadings as _extractHeadings,
-  extractElements as _extractElements,
-  removeElements as _removeElements,
-  partition as _partition,
-} from "@stnd/dom";
+import { enhanceImages as _enhanceImages } from "@stnd/dom";
 
 // Re-export lightweight helpers for convenience.
 // For bundle-conscious consumers, import from "@stnd/press/helpers" directly.
@@ -520,20 +512,12 @@ export class Press {
   // ─── Utilities ───────────────────────────────────────────────
 
   /**
-   * Transform all <img /> src attributes in the rendered HTML using a callback.
-   * @deprecated Use `transformImages` from `@stnd/dom` directly.
-   * @param {(src: string) => string} fn - Receives the original src, returns the new src.
-   * @returns {Press} this (chainable)
-   */
-  transformImages(fn) {
-    if (!this.isProcessed) return this;
-    this._html = _transformImages(this._html, fn);
-    return this;
-  }
-
-  /**
    * Enhance all <img /> elements — callback returns { src?, srcset?, sizes? }.
-   * @deprecated Use `enhanceImages` from `@stnd/dom` directly.
+   *
+   * The only DOM helper Press still wraps, because the render pipeline itself
+   * calls it (the `cfImage` delivery layer below). Everything else belongs to
+   * `@stnd/dom` — import from there rather than growing this surface again.
+   *
    * @param {(src: string) => { src?: string, srcset?: string, sizes?: string }} fn
    * @returns {Press} this (chainable)
    */
@@ -541,68 +525,6 @@ export class Press {
     if (!this.isProcessed) return this;
     this._html = _enhanceImages(this._html, fn);
     return this;
-  }
-
-  /**
-   * Extract all <img /> tags from the rendered HTML.
-   * @deprecated Use `extractImages` from `@stnd/dom` directly.
-   * @returns {Array<{src: string, alt: string}>} Array of extracted images.
-   */
-  extractImages() {
-    if (!this.isProcessed) return [];
-    const { images, html } = _extractImages(this._html);
-    this._html = html;
-    return images;
-  }
-
-  /**
-   * Extract heading elements from the rendered HTML.
-   * @deprecated Use `extractHeadings` from `@stnd/dom` directly.
-   * @param {number|number[]} [level] - Heading level(s) to extract (1-6).
-   * @returns {Array<{level: number, text: string, id: string}>} Extracted headings.
-   */
-  extractHeadings(level) {
-    if (!this.isProcessed) return [];
-    const { headings, html } = _extractHeadings(this._html, level);
-    this._html = html;
-    return headings;
-  }
-
-  /**
-   * Extract all elements matching a tag name from the rendered HTML.
-   * @deprecated Use `extractElements` from `@stnd/dom` directly.
-   * @param {string} tag - HTML tag name (e.g. "ul", "table", "blockquote")
-   * @returns {string[]} Array of outerHTML strings for each extracted element.
-   */
-  extractElements(tag) {
-    if (!this.isProcessed) return [];
-    const { extracted, html } = _extractElements(this._html, tag);
-    this._html = html;
-    return extracted;
-  }
-
-  /**
-   * Remove all elements matching tag names or simple patterns from the rendered HTML.
-   * @deprecated Use `removeElements` from `@stnd/dom` directly.
-   * @param {string} pattern - Comma-separated tags with optional attribute selectors
-   * @returns {Press} this (chainable)
-   */
-  removeElements(pattern) {
-    if (!this.isProcessed) return this;
-    this._html = _removeElements(this._html, pattern);
-    return this;
-  }
-
-  /**
-   * Split the rendered HTML at the first occurrence of an element containing
-   * the given tag. Non-mutating.
-   * @deprecated Use `partition` from `@stnd/dom` directly.
-   * @param {string} tag - HTML tag to split at (e.g. "img", "table")
-   * @returns {{ before: string, after: string }}
-   */
-  partition(tag) {
-    if (!this.isProcessed) return { before: this._html, after: "" };
-    return _partition(this._html, tag);
   }
 
   // ─── Rendering Pipeline ──────────────────────────────────────
