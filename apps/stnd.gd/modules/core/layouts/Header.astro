@@ -103,6 +103,12 @@ const isProfile = primaryTitle === "";
     width: auto;
     max-width: 12rem;
     object-fit: contain;
+    /* The garden styles content images with a tinted, rounded plate — right for
+       a photo in a note, wrong for a wordmark, which arrives looking like a
+       chip. A brand mark carries its own shape; strip the treatment. */
+    background: none;
+    border-radius: 0;
+    box-shadow: none;
   }
 
   .stnd-brand-custom span {
