@@ -58,7 +58,11 @@ const isProfile = primaryTitle === "";
       customBrand ? (
         <a href="/" class="logo small no-decoration stnd-brand-custom">
           {brandIsImage ? (
-            <img src={customBrand} alt={primaryTitle || secondaryTitle || ""} />
+            <img
+              src={customBrand}
+              alt={primaryTitle || secondaryTitle || ""}
+              style={`--stnd-brand-src: url("${customBrand}")`}
+            />
           ) : (
             <span>{customBrand}</span>
           )}
@@ -97,18 +101,33 @@ const isProfile = primaryTitle === "";
 
   /* A gardener's own mark. Height is tied to the header's own type scale so a
      logo lines up with the Standard one instead of setting its own rhythm. */
+  /* The garden gives every `img` a plate — radius, border, surface background,
+     raised shadow, max-height. Right for a photo in a note, wrong for a brand
+     mark, which arrives looking like it sits in a chip. Opt out of all six. */
   .stnd-brand-custom img {
     display: block;
     height: calc(var(--size-base) * 1.5);
     width: auto;
     max-width: 12rem;
-    object-fit: contain;
-    /* The garden styles content images with a tinted, rounded plate — right for
-       a photo in a note, wrong for a wordmark, which arrives looking like a
-       chip. A brand mark carries its own shape; strip the treatment. */
-    background: none;
+    max-height: none;
+    border: none;
     border-radius: 0;
     box-shadow: none;
+    object-fit: contain;
+
+    /* Paint the mark in the theme's own foreground instead of shipping whatever
+       colour the file happens to carry, so it holds up in light and dark alike.
+       The image becomes its own mask and the background colour is what you see.
+       Trade-off, deliberate: this flattens a multi-colour logo to one colour. */
+    background-color: var(--color-foreground);
+    -webkit-mask-image: var(--stnd-brand-src);
+    mask-image: var(--stnd-brand-src);
+    -webkit-mask-size: contain;
+    mask-size: contain;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+    mask-position: center;
   }
 
   .stnd-brand-custom span {
