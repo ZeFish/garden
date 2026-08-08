@@ -19,6 +19,16 @@ import { ClientRouter } from "astro:transitions";
 const { root } = Astro.locals;
 const uiLang = root?.user?.raw?.preferences?.uiLanguage || "en";
 
+// A personal domain (custom domain or user subdomain) is a PUBLICATION, not
+// the app — commands and mounted UI specific to running stnd.gd itself
+// (editing, account management, moderation, onboarding marketing) belong on
+// the shared standard.garden origin only. `activeScopes` is the app's own
+// vocabulary handed to the framework's generic Hook scope filter (see
+// packages/core/Hook.astro) — the framework itself stays unaware that
+// "garden" or "personal domain" mean anything.
+const isPersonalDomain = root?.garden?.isPersonal ?? false;
+const activeScopes = isPersonalDomain ? [] : ["garden"];
+
 interface Props {
   note?: any;
   subTitle?: string;
@@ -34,6 +44,7 @@ interface Props {
   image?: string;
   rssFeedUrl?: string | null;
   rssFeedTitle?: string | undefined;
+  lang?: string  | null;
   theme?: string | null;
   inlineStyle?: string | null;
   hideLayout?: boolean;
@@ -59,6 +70,7 @@ const {
   image: propImage,
   rssFeedUrl,
   rssFeedTitle,
+  lang = root?.user?.raw?.preferences?.uiLanguage,
   theme: propTheme,
   inlineStyle,
   hideLayout = false,
@@ -83,7 +95,7 @@ const metaSiteUrl = Author.getPublicBaseUrl(
 
 <!doctype html>
 <html
-  lang={root?.user?.raw?.preferences?.uiLanguage}
+  lang={lang}
   data-time={new Date().toISOString()}
   data-theme={theme}
   data-color-mode={root?.user?.raw?.preferences?.colorMode}
@@ -157,6 +169,15 @@ const metaSiteUrl = Author.getPublicBaseUrl(
 
     <script defer data-domain="standard.garden" src="https://plausible.ffp.co/js/script.js"></script>
 
+    <!-- Origin signal for client-side hydration — unconditional, unlike the user
+         block below: an anonymous visitor on a personal domain still needs to
+         know it's a personal domain (boot.js reads this once and treats it as
+         invariant for the tab, since a client-side navigation can never cross
+         hostnames). -->
+    <script is:inline define:vars={{ isPersonalDomain }}>
+      window.__INITIAL_GARDEN__ = { isPersonal: isPersonalDomain };
+    </script>
+
     <!-- Inject user state for client-side hydration -->
     {root?.user?.raw && (
       <script is:inline define:vars={{ user: root.user.raw, noteId: note?.raw?.nano_id, ownerId: note?.raw?.owner_id }}>
@@ -203,6 +224,6 @@ const metaSiteUrl = Author.getPublicBaseUrl(
         <div class="h-8"></div>
         )}
 
-    <StndInit />
+    <StndInit activeScopes={activeScopes} />
   </body>
 </html>

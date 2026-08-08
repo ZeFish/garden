@@ -148,6 +148,8 @@ const authorLink = username && username !== 'anonymous'
 // This logic applies inline styles to customize the note's appearance
 // ============================================================================
 
+const lang = note?.raw?.frontmatter?.lang || "en";
+
 // Theme cascade: the note's own theme wins, else the garden-wide default (the
 // root note's theme, resolved by render() into _designDefaults — i.e. "the index
 // frontmatter is the default for every note"), else the viewer's preference.
@@ -204,6 +206,7 @@ const customFavicon =
   hideLayout={hideLayout}
   brand={customBrand}
   favicon={customFavicon}
+  lang={lang}
   theme={effectiveTheme}
   inlineStyle={inlineStyle}
   headExtras={headExtras}
