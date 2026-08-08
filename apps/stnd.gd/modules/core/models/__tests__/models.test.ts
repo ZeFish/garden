@@ -4,6 +4,7 @@ import User from "../User";
 import ThemeResolver, { clearProfileCache } from "../ThemeResolver";
 import { createMockGarden } from "../database.js";
 import { actions } from "../actions";
+import { STRUCTURAL_KEYS } from "@stnd/utils/profile-schema";
 
 describe("stnd.gd core models tests", () => {
   describe("Slug Resolution (Note.resolveFrontmatterSlug)", () => {
@@ -353,6 +354,64 @@ accent: "#ff0000"
       expect(result.hasMore).toBe(false);
       expect(result.notes).toHaveLength(1);
       expect(result.notes[0].slug).toBe("hello");
+    });
+  });
+
+  // Locks the contract that STRUCTURAL_KEYS exists to guarantee. Its failure
+  // mode is the reason this test is worth its weight: a structural key honored
+  // in some readers but not others still works on plain notes and vanishes only
+  // on themed ones — a partial failure that hides far better than a total one.
+  // Iterating the exported list means a key added tomorrow is covered for free.
+  describe("Profile cascade — structural keys survive a note's own theme", () => {
+    const makeNote = (
+      defaults: Record<string, unknown>,
+      frontmatter: Record<string, unknown>,
+    ) => {
+      const garden = createMockGarden() as any;
+      return new Note(garden, {
+        nano_id: "n1",
+        slug: "themed",
+        owner_id: "1",
+        frontmatter,
+        _designDefaults: defaults,
+      } as any);
+    };
+
+    it.each(STRUCTURAL_KEYS)(
+      "keeps author's `%s` when the note declares its own theme",
+      (key) => {
+        const note = makeNote({ [key]: "author-value" }, { theme: "apex" });
+        expect(note.cascadedFrontmatter[key]).toBe("author-value");
+      },
+    );
+
+    it.each(STRUCTURAL_KEYS)(
+      "still lets the note override `%s` itself",
+      (key) => {
+        const note = makeNote(
+          { [key]: "author-value" },
+          { theme: "apex", [key]: "note-value" },
+        );
+        expect(note.cascadedFrontmatter[key]).toBe("note-value");
+      },
+    );
+
+    it("drops non-structural design defaults when the note picks a theme", () => {
+      const note = makeNote(
+        { "color-light-background": "#fff", "garden-brand": "/logo.svg" },
+        { theme: "apex" },
+      );
+      expect(note.cascadedFrontmatter["color-light-background"]).toBeUndefined();
+      expect(note.cascadedFrontmatter["garden-brand"]).toBe("/logo.svg");
+    });
+
+    it("keeps every default when the note declares no theme", () => {
+      const note = makeNote(
+        { "color-light-background": "#fff", "garden-brand": "/logo.svg" },
+        {},
+      );
+      expect(note.cascadedFrontmatter["color-light-background"]).toBe("#fff");
+      expect(note.cascadedFrontmatter["garden-brand"]).toBe("/logo.svg");
     });
   });
 });
