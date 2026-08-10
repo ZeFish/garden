@@ -2,6 +2,9 @@ export default {
   id: "guide",
   name: "Guide",
   description: "Editorial guide and documentation for Standard Garden users.",
+  // Product documentation, same family as "Field Guide" / "The Manual" in
+  // the launcher — has no reason to be reachable on a reader's own domain.
+  filter: { domain: "standard.garden" },
   routes: [
     {
       path: "/guide",

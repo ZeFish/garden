@@ -1,8 +1,28 @@
 import { defineMiddleware } from "astro:middleware";
 import Root from "./Root";
 import Log from "@stnd/log";
+// Server-only route patterns for domain-filtered modules — NOT
+// modules-metadata, which is the client-bundled payload and strips `routes`
+// on purpose (see the comment at the injectRoute() call site in loader.js).
+import { modules as moduleRegistry } from "virtual:stnd/module-domains";
+import { blockedModuleIds, isPathBlocked } from "@stnd/core/module-filter";
 
 const log = Log({ scope: "Middleware" });
+
+/**
+ * The canonical domain of a request, as module manifests name it.
+ *
+ * The commons is always "standard.garden" regardless of what the machine is
+ * actually called — otherwise every `filter: { domain: "standard.garden" }`
+ * would fail the moment you run `pnpm dev` on localhost, or serve the same
+ * app from the short domain. A personal garden answers with its own hostname,
+ * which matches nothing and therefore keeps commons-only modules away.
+ */
+const COMMONS_DOMAIN = "standard.garden";
+
+function canonicalDomain(root: any): string {
+  return root?.garden?.isPersonal ? root.url.hostname : COMMONS_DOMAIN;
+}
 
 /**
  * Standard Garden Root Middleware
@@ -64,6 +84,24 @@ export const onRequest = defineMiddleware(async (context, next) => {
       hasAuthor: !!root.author,
       author: root.author?.raw.username || null,
     });
+
+    // ──────────────────────────────────────────────
+    // 3. MODULE DOMAIN GUARD
+    // Routes are injected once at BUILD time, so a module that only belongs
+    // on the commons (the editor, billing) still has a live URL on every
+    // personal domain. Hiding its buttons isn't enough — the URL has to stop
+    // answering. This runs after Root because it needs the resolved garden.
+    // ──────────────────────────────────────────────
+    const blocked = blockedModuleIds(moduleRegistry, canonicalDomain(root));
+    if (blocked.size && isPathBlocked(url.pathname, moduleRegistry, blocked)) {
+      log.info("Route blocked on this domain", { path: url.pathname });
+      // 404, not 403: on a personal domain these routes don't exist at all,
+      // and saying "forbidden" would advertise that they do somewhere.
+      return new Response("Not Found", {
+        status: 404,
+        headers: { "Content-Type": "text/plain" },
+      });
+    }
   } catch (e: any) {
     log.error(
       "Root context failed — no ghost pages on this press.",

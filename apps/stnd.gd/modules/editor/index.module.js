@@ -12,6 +12,12 @@ export default {
   id: "editor",
   name: "Editor",
   description: "Writing and editing environment — editor interface, upload system, design controls.",
+  // A personal domain is a publication, not the app: /writer has no reason
+  // to answer there. Hiding the drop-zone overlay (see `scope: "garden"`
+  // below) only hid a button — the URL itself still worked. This is the
+  // route-level half: apps/stnd.gd/modules/core/models/middleware.ts reads
+  // this and 404s the route on every domain but the commons.
+  filter: { domain: "standard.garden" },
   aliases: {
     "@editor": ".",
   },
