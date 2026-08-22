@@ -22,9 +22,16 @@ import config from "virtual:stnd/config";
 interface Props {
   title?: string;
   class?: string;
+  hideBrand?: boolean;
+  hideNav?: boolean;
 }
 
-const { title = config.title || "Home", class: className } = Astro.props;
+const {
+  title = config.title || "Home",
+  class: className,
+  hideBrand = false,
+  hideNav = false,
+} = Astro.props;
 
 const footerNav =
   config.nav?.footer ??
@@ -35,36 +42,36 @@ const year = new Date().getFullYear();
 
 <footer class:list={["stnd-footer", "compact", className]}>
   <div class="grid-8 sm:grid-1">
-    <!-- Column 1: Brand & Info (Always Visible) -->
-    <div class="col-2 sm:col-1">
-      <h4 class="footer-title mb-2">
-        <a href={config.url} class="no-decoration">{title}</a>
-      </h4>
+    <!-- Column 1: Brand & Info -->
+    {
+      !hideBrand && (
+        <div class="col-2 sm:col-1">
+          <h4 class="footer-title mb-2">
+            <a href={config.url} class="no-decoration">{title}</a>
+          </h4>
 
+          {
+            footerNav.length > 0 && !hideNav && (
+                <ul class="no-bullet">
+                  {footerNav.map((item: any) => (
+                    <li>
+                      <a href={item.url}>{item.title}</a>
+                    </li>
+                  ))}
+                </ul>
+            )
+          }
 
+          {
+            config.description && (
+              <p class="text-2xs mt-half compact">{config.description}</p>
+            )
+          }
 
-      <!-- Column 2: Navigation -->
-      {
-        footerNav.length > 0 && (
-            <ul class="no-bullet">
-              {footerNav.map((item: any) => (
-                <li>
-                  <a href={item.url}>{item.title}</a>
-                </li>
-              ))}
-            </ul>
-        )
-      }
-
-
-      {
-        config.description && (
-          <p class="text-2xs mt-half compact">{config.description}</p>
-        )
-      }
-
-      <p class="text-2xs mt-half">&copy; {year}.</p>
-    </div>
+          <p class="text-2xs mt-half">&copy; {year}.</p>
+        </div>
+      )
+    }
 
     <!-- Column 2: Navigation -->
     {/*
