@@ -7,6 +7,7 @@
  */
 import { formatDate } from "@stnd/utils";
 import Author from "@modules/core/models/Author";
+import Icon from "@stnd/icon/Icon.astro";
 
 export interface Props {
   noteMeta: any; // Note metadata with ID
@@ -23,6 +24,7 @@ let note: any = null;
 let noteId = "";
 let slug = "";
 let planted = "";
+let visibility = "public";
 let isPublic = true;
 let expiresAt = "";
 let title = "";
@@ -77,7 +79,8 @@ try {
   noteId = note.raw.nano_id;
   slug = note.raw.slug;
   planted = note.raw.created_at;
-  isPublic = note.raw.visibility === "public";
+  visibility = note.raw.visibility || "public";
+  isPublic = visibility === "public";
   expiresAt = note.raw.expires_at;
   title = note.raw.title || "";
 } catch (err) {
@@ -126,15 +129,25 @@ if (expiresAt && note && typeof note.getDaysUntilNoteExpires === "function") {
       {note?.raw?.author?.username || note?.raw?.author || "Standard"}</a
     >
   </li>
-  <li>
+  <li style="white-space: nowrap;">
     {formatDate(planted || new Date())}
   </li>
   <!--li>
     {citations} citations
   </li-->
-  <li>
-    {!isPublic && <span class="block badge secondary">Private</span>}
-  </li>
+  {
+    !isPublic && (
+      <li class="flex items-center gap-1">
+        <Icon
+          icon={visibility === "private" ? "ph:lock-simple" : "ph:eye-slash"}
+          width="1em"
+          height="1em"
+          class="opacity-70"
+        />
+        <span>{visibility === "private" ? "Private" : "Unlisted"}</span>
+      </li>
+    )
+  }
 
   <!-- Expiration Timer (for anonymous notes) -->
   {

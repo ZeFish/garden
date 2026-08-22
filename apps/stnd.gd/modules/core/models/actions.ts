@@ -33,7 +33,7 @@ export const actions = {
     input: z.object({
       title: z.string().optional(),
       content: z.string(),
-      visibility: z.enum(["public", "private"]).default("private"),
+      visibility: z.enum(["public", "unlisted", "private"]).default("private"),
       lang: z.string().default("en"),
     }),
     handler: async (input, context) => {
@@ -71,7 +71,7 @@ export const actions = {
       slug: z.string(),
       title: z.string().optional(),
       content: z.string().optional(),
-      visibility: z.enum(["public", "private"]).optional(),
+      visibility: z.enum(["public", "unlisted", "private"]).optional(),
     }),
     handler: async (input, context) => {
       const { locals } = context;
