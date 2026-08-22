@@ -27,7 +27,7 @@ export function parseFrontmatter(content) {
   let body = content;
   const frontmatter = {};
 
-  const frontmatterRegex = /^---\n([\s\S]*?)\n---\n/;
+  const frontmatterRegex = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?/;
   const match =
     typeof content === "string" ? content.match(frontmatterRegex) : null;
 
