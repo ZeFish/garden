@@ -1,9 +1,10 @@
 ---
 import StandardFooter from "@stnd/layout/Footer.astro";
 const { root } = Astro.locals;
+const isPersonalDomain = root?.garden?.isPersonal ?? false;
 ---
 
-<StandardFooter title="Garden">
+<StandardFooter title="Garden" hideBrand={isPersonalDomain}>
   <div slot="bottom-right">
     <p>Built with the <strong>Standards</strong></p>
   </div>

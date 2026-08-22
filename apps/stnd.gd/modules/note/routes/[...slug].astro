@@ -138,7 +138,9 @@ const isProfileNote = !!(username && !isSystem && username !== 'anonymous');
 // so the byline is correct even when this note is reached via a
 // non-canonical domain (e.g. standard.garden while the author has a
 // verified custom domain).
-const authorLink = username && username !== 'anonymous'
+// On personal domains, omit the author link byline.
+const isPersonalDomain = root?.garden?.isPersonal ?? false;
+const authorLink = !isPersonalDomain && username && username !== 'anonymous'
   ? `<a class="btn ghost smaller  normal" href="${Author.getProfileUrl(note.raw)}">@${username}</a>`
   : "";
 
@@ -192,7 +194,7 @@ const customFavicon =
 
 {note && (
 <Base
-  title={renderedMeta?.title || note.title || note.raw.title}
+  title={(renderedMeta?.title && renderedMeta.title !== "Untitled") ? renderedMeta.title : (note.raw.title || note.raw.slug || "Untitled")}
   description={renderedMeta?.description}
   image={renderedMeta?.image}
   note={note}
@@ -213,15 +215,19 @@ const customFavicon =
 >
   <!-- Header Actions (Share, Edit, Delete) - Only for database notes -->
   <Fragment slot="header-actions" class="flex gap-half" style="align-items: center;">
-    <button
-      class="ghost smaller normal sm:hidden"
-      aria-label="Share"
-      title="Copy Link"
-      data-note-action="copy-link"
-      data-nano-id={note.raw.nano_id}
-    >
-        Share
-    </button>
+    {
+      !isPersonalDomain && (
+        <button
+          class="ghost smaller normal sm:hidden"
+          aria-label="Share"
+          title="Copy Link"
+          data-note-action="copy-link"
+          data-nano-id={note.raw.nano_id}
+        >
+            Share
+        </button>
+      )
+    }
 
     {
       isOwner && (

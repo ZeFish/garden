@@ -4,7 +4,7 @@
   import Icon from "@stnd/icon/Icon.svelte";
   import { onMount } from "svelte";
 
-  let {} = $props();
+  let { isPersonal = false } = $props();
   let currentUser = $state(null);
 
   onMount(() => {
@@ -25,7 +25,7 @@
       <div class="dropdown-divider"></div>
     {/if}
   </UserMenu>
-{:else if currentUser !== null}
+{:else if currentUser !== null && !isPersonal}
   <!-- Hydrated and definitely logged out (null = still hydrating, no flash) -->
   <button class="ghost small" data-launcher-view="::login">Sign in</button>
 {/if}

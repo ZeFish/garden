@@ -41,6 +41,9 @@ const {
   brand = null,
 } = Astro.props;
 
+const { root } = Astro.locals;
+const isPersonalDomain = root?.garden?.isPersonal ?? false;
+
 const customBrand =
   typeof brand === "string" && brand.trim() !== "" ? brand.trim() : null;
 // An image is anything that ends in a known extension (query string tolerated);
@@ -58,11 +61,16 @@ const isProfile = primaryTitle === "";
       customBrand ? (
         <a href="/" class="logo small no-decoration stnd-brand-custom">
           {brandIsImage ? (
-            <img
-              src={customBrand}
-              alt={primaryTitle || secondaryTitle || ""}
+            <span
+              class="stnd-brand-image"
               style={`--stnd-brand-src: url("${customBrand}")`}
-            />
+            >
+              <img
+                src={customBrand}
+                alt={primaryTitle || secondaryTitle || ""}
+                aria-hidden="true"
+              />
+            </span>
           ) : (
             <span>{customBrand}</span>
           )}
@@ -81,17 +89,21 @@ const isProfile = primaryTitle === "";
     }
     {subTitle && <span class="small muted" set:html={subTitle} />}
   </Fragment>
-  <LauncherHint slot="bottom-right" />
+  {!isPersonalDomain && <LauncherHint slot="bottom-right" />}
   <div slot="right" class="flex gap-trim" style="align-items: center;">
     <slot name="actions" />
-    <UserAvatar client:load />
-    <button
-      class="ghost icon small"
-      aria-label="Open Command Palette"
-      data-launcher-toggle
-    >
-      <LogoIcon />
-    </button>
+    <UserAvatar isPersonal={isPersonalDomain} client:load />
+    {
+      !isPersonalDomain && (
+        <button
+          class="ghost icon small"
+          aria-label="Open Command Palette"
+          data-launcher-toggle
+        >
+          <LogoIcon />
+        </button>
+      )
+    }
   </div>
 </FrameworkHeader>
 <style>
@@ -101,24 +113,10 @@ const isProfile = primaryTitle === "";
 
   /* A gardener's own mark. Height is tied to the header's own type scale so a
      logo lines up with the Standard one instead of setting its own rhythm. */
-  /* The garden gives every `img` a plate — radius, border, surface background,
-     raised shadow, max-height. Right for a photo in a note, wrong for a brand
-     mark, which arrives looking like it sits in a chip. Opt out of all six. */
-  .stnd-brand-custom img {
-    display: block;
+  .stnd-brand-custom .stnd-brand-image {
+    display: inline-flex;
+    align-items: center;
     height: calc(var(--size-base) * 1.5);
-    width: auto;
-    max-width: 12rem;
-    max-height: none;
-    border: none;
-    border-radius: 0;
-    box-shadow: none;
-    object-fit: contain;
-
-    /* Paint the mark in the theme's own foreground instead of shipping whatever
-       colour the file happens to carry, so it holds up in light and dark alike.
-       The image becomes its own mask and the background colour is what you see.
-       Trade-off, deliberate: this flattens a multi-colour logo to one colour. */
     background-color: var(--color-foreground);
     -webkit-mask-image: var(--stnd-brand-src);
     mask-image: var(--stnd-brand-src);
@@ -128,6 +126,21 @@ const isProfile = primaryTitle === "";
     mask-repeat: no-repeat;
     -webkit-mask-position: center;
     mask-position: center;
+  }
+
+  /* The image gives the wrapper container its natural width / aspect ratio,
+     while remaining invisible so only the background-color + mask is rendered. */
+  .stnd-brand-custom .stnd-brand-image img {
+    display: block;
+    height: calc(var(--size-base) * 1.5);
+    width: auto;
+    max-width: 12rem;
+    max-height: none;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    object-fit: contain;
+    visibility: hidden;
   }
 
   .stnd-brand-custom span {
