@@ -2,7 +2,7 @@
 title: "@stnd/ui"
 aliases: []
 created: 2026-07-05 07:47
-modified: 2026-08-07T21:25:35.287Z
+modified: 2026-08-10T12:11:48.368Z
 last_audited: 2026-07-14
 audit_interval_days: 90
 next_audit: 2026-10-12
@@ -18,7 +18,7 @@ theme: kernel
 type: package
 visibility: public
 garden-url: https://francisfontaine.com/readme
-garden-short: https://stnd.gd/KjP9aa
+garden-short: https://stnd.gd/sVwiaF
 ---
 
 # @[stnd](../README)/ui

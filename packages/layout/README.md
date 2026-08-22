@@ -2,7 +2,7 @@
 title: "@stnd/layout"
 aliases: []
 created: 2026-07-05 07:43
-modified: 2026-08-07T21:26:04.243Z
+modified: 2026-08-10T12:12:12.498Z
 last_audited: 2026-07-14
 audit_interval_days: 90
 next_audit: 2026-10-12
@@ -18,7 +18,7 @@ theme: kernel
 type: package
 visibility: public
 garden-url: https://francisfontaine.com/readme
-garden-short: https://stnd.gd/GqEHh8
+garden-short: https://stnd.gd/sVwiaF
 ---
 
 # @[stnd](../README)/layout

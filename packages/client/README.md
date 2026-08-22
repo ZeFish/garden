@@ -2,7 +2,7 @@
 title: "@stnd/client"
 aliases: []
 created: 2026-07-05 07:39
-modified: 2026-08-07T21:29:15.141Z
+modified: 2026-08-10T12:12:42.805Z
 last_audited: 2026-07-14
 audit_interval_days: 90
 next_audit: 2026-10-12
@@ -18,7 +18,7 @@ theme: kernel
 type: package
 visibility: public
 garden-url: https://francisfontaine.com/readme
-garden-short: https://stnd.gd/G5OsEg
+garden-short: https://stnd.gd/sVwiaF
 ---
 
 # @[stnd](../README)/client
