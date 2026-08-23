@@ -137,7 +137,7 @@ if (expiresAt && note && typeof note.getDaysUntilNoteExpires === "function") {
   </li-->
   {
     !isPublic && (
-      <li class="flex items-center gap-1">
+      <li class="flex items-center gap-half">
         <Icon
           icon={visibility === "private" ? "ph:lock-simple" : "ph:eye-slash"}
           width="1em"
