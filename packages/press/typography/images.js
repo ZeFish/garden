@@ -10,8 +10,8 @@
  */
 
 export function markdownPlugin(md) {
-  // Match ![[filename.ext]] or ![[filename.ext|Alt Text]]
-  const imageRegex = /!\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g;
+  // Match ![[filename.ext]] or ![[filename.ext|Alt Text]] for image files only
+  const imageRegex = /!\[\[([^\]|#]+\.(?:png|jpe?g|gif|webp|svg|avif))(?:\|([^\]]+))?\]\]/gi;
 
   function processObsidianImages(state) {
     const blockTokens = state.tokens;

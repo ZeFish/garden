@@ -51,13 +51,24 @@ export function markdownPlugin(md) {
             newTokens.push(textToken);
           }
 
-          // Resolve target
-          const targetSlug = m.target
-            .split("/")
-            .map((s) => slugify(s))
-            .filter(Boolean)
-            .join("/");
-          const resolvedPath = validLinks.get(targetSlug);
+          // Resolve target and anchor (#section)
+          const hashIdx = m.target.indexOf("#");
+          const noteTarget = hashIdx !== -1 ? m.target.slice(0, hashIdx) : m.target;
+          const anchor = hashIdx !== -1 ? m.target.slice(hashIdx + 1) : "";
+
+          const targetSlug = noteTarget
+            ? noteTarget
+                .split("/")
+                .map((s) => slugify(s))
+                .filter(Boolean)
+                .join("/")
+            : "";
+          const anchorSlug = anchor ? slugify(anchor) : "";
+          const resolvedBasePath = targetSlug ? validLinks.get(targetSlug) : "";
+          const resolvedPath =
+            targetSlug && resolvedBasePath
+              ? (anchorSlug ? `${resolvedBasePath}#${anchorSlug}` : resolvedBasePath)
+              : (!targetSlug && anchorSlug ? `#${anchorSlug}` : undefined);
 
           if (resolvedPath) {
             // Internal Link
@@ -65,7 +76,7 @@ export function markdownPlugin(md) {
             linkOpen.attrs = [
               ["href", resolvedPath],
               ["class", "internal-link"],
-              ["data-slug", targetSlug],
+              ["data-slug", targetSlug || anchorSlug],
             ];
             newTokens.push(linkOpen);
 

@@ -25,7 +25,8 @@
  * Integrates with markdown-it parser as a core.ruler
  */
 export function markdownPlugin(md) {
-  const tagRegex = /#([a-zA-Z][a-zA-Z0-9_-]*(?:\/[a-zA-Z][a-zA-Z0-9_-]*)*)/g;
+  // Tags must be preceded by whitespace or start of line (not inside words, URLs, or wikilinks)
+  const tagRegex = /(?<=\s|^)(#([a-zA-Z\u00C0-\u024F\u1E00-\u1EFF][a-zA-Z0-9_\u00C0-\u024F\u1E00-\u1EFF\/-]*))/gu;
 
   function processTextToken(state) {
     const blockTokens = state.tokens;
@@ -50,10 +51,10 @@ export function markdownPlugin(md) {
 
         while ((match = tagRegex.exec(text)) !== null) {
           matches.push({
-            tag: match[0],
-            name: match[1],
+            tag: match[1],
+            name: match[2],
             index: match.index,
-            length: match[0].length,
+            length: match[1].length,
           });
         }
 
@@ -104,7 +105,8 @@ export function markdownPlugin(md) {
     }
   }
 
-  md.core.ruler.after("inline", "tag-wrapper", processTextToken);
+  // Ensure tag-wrapper runs after wikilinks
+  md.core.ruler.push("tag-wrapper", processTextToken);
 }
 
 export const detect = () => true;
