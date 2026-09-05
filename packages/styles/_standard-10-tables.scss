@@ -26,6 +26,7 @@ td {
   line-height: var(--line-height-compact);
   padding: var(--space-d2);
   font-size: var(--size-sm);
+  vertical-align: top;
   /* Fixed 2026-07-14 — was an invalid unitless min-height, now derives a
      real length from the line-height already set above. */
   min-height: calc(1em * var(--line-height-compact));
@@ -34,9 +35,12 @@ td {
 th {
   font-weight: var(--font-weight-bold, 600);
   transition: background var(--transition);
-  background: var(--color-surface-low);
+  background: var(--color-surface);
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.06em;
+  font-size: var(--size-3xs);
+  color: var(--color-muted);
+  vertical-align: middle;
 }
 caption {
   font-weight: var(--font-weight-bold, bold);
