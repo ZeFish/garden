@@ -1,18 +1,16 @@
 ---
 /**
- * @stnd/layout/Base.astro
+ * @component Base
+ * @description The definitive root layout for all Standard Garden
+ * websites — `<html>`/`<head>`/`<body>`, theme/color-mode/language
+ * resolution, and the header/footer slots every page gets by default.
  *
- * The definitive root layout for all Standard Garden websites.
- *
- * System-layer components (Toast, Confetti, Lab) are no longer hardcoded here.
- * They are registered as Gold Standard modules and injected via hook zones:
- *
- *   stnd:base    — Static Astro components (Toast, Confetti). No hydration.
- *   stnd:client  — Hydrated Svelte components (Lab). Client-side interactivity.
- *   backpack     — App-level extensions (DropZone, Graft, etc.). Hydrated.
- *
- * To exclude any of these, use `moduleExclude` in your astro.config:
- *   standard({ moduleExclude: ["@stnd/modules/confetti"] })
+ * System-layer components (Toast, Confetti, Lab) are not hardcoded here —
+ * they're registered as Gold Standard modules and injected via hook zones:
+ * `stnd:base` (static Astro components, no hydration), `stnd:client`
+ * (hydrated Svelte components), `backpack` (app-level extensions, hydrated).
+ * To exclude one, use `moduleExclude` in `astro.config`:
+ * `standard({ moduleExclude: ["@stnd/modules/confetti"] })`.
  */
 
 import "virtual:stnd/styles";
@@ -26,21 +24,26 @@ import LauncherHint from "@stnd/ui/LauncherHint.astro";
 import { ClientRouter } from "astro:transitions";
 
 interface Props {
+  /** Page title — passed straight through to `<Meta>`. Defaults to the site's own config title. */
   title?: string;
   description?: string;
+  /** Social-share image URL. */
   image?: string;
   created?: string;
   modified?: string;
   tags?: string[];
+  /** Theme name — defaults to the visitor's saved preference, then the site's system default. */
   theme?: string;
   lang?: string;
+  /** Skip the default header/footer entirely (still renders `<html>`/`<head>`/`<body>`). */
   hideLayout?: boolean;
   class?: string;
   inlineStyle?: string;
+  /** Extra raw markup injected into `<head>`. */
   headExtras?: string;
   visibility?: "public" | "private" | "unlisted";
 
-  // Component Configs
+  /** Forwarded to `<Header>` — brand text/link and nav items. */
   header?: {
     brand?: string;
     brandHref?: string;

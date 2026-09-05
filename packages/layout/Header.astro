@@ -1,19 +1,26 @@
 ---
 /**
- * Header.astro — Minimalist Responsive Header
+ * @component Header
+ * @description Minimalist responsive header — brand on the left, nav menu on
+ * the right, hamburger on mobile (below 768px). Fixed to the viewport top;
+ * hides on scroll-down and reappears on scroll-up when `startHidden` is set.
+ * Reads nav defaults from `virtual:stnd/config`. Slots: `brand` (replaces the
+ * default brand link), `right` (extra content after the nav menu), and two
+ * viewport-fixed slots rendered as siblings of the header itself —
+ * `bottom-left` / `bottom-right`.
  *
- * Brand on the left, menu on the right, hamburger on mobile.
- * Reads site defaults from virtual:stnd/config.
- *
- * Usage:
- *   <Header />
- *   <Header brand="@stnd" items={[{ title: "Docs", url: "/docs" }]} />
+ * @example astro
+ * <Header />
+ * <Header brand="@stnd" items={[{ title: "Docs", url: "/docs" }]} />
  */
 import config from "virtual:stnd/config";
 
 interface Props {
+  /** Brand text shown in the default `brand` slot. Defaults to the site config's own title, then "Home". */
   brand?: string;
+  /** Link target for the default brand. Default: "https://standard.garden/" */
   brandHref?: string;
+  /** Nav items — defaults to `config.nav.header` (or `config.nav` if it's an array). */
   items?: Array<{ title: string; url: string; external?: boolean }>;
   /** When false, the burger button and nav menu are not rendered. Default: true */
   menu?: boolean;

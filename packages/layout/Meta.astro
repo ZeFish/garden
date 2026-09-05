@@ -1,14 +1,16 @@
 ---
 /**
- * Meta.astro — Universal <head> Meta Tags
+ * @component Meta
+ * @description Universal `<head>` meta tags — canonical link, description,
+ * Open Graph, Twitter Cards, Schema.org JSON-LD, favicons, theme-color, and
+ * mobile/Windows tile tags. Self-contained and zero-config: reads site
+ * defaults from `virtual:stnd/config`, with every prop overriding its
+ * matching config value for the current page only.
  *
- * Self-contained, zero-config. Reads site defaults from virtual:stnd/config
- * (same pattern as manifest/robots/headers folios). Per-page props override.
- *
- * Usage:
- *   <Meta />                              — site defaults from config
- *   <Meta title="My Page" />              — override title
- *   <Meta title="Article" type="article" created="2024-01-01" />
+ * @example astro
+ * <Meta />
+ * <Meta title="My Page" />
+ * <Meta title="Article" type="article" created="2024-01-01" />
  */
 import config from "virtual:stnd/config";
 
@@ -23,19 +25,22 @@ interface Props {
   modified?: string;
   tags?: string[];
 
-  // Page type (controls og:type and Schema.org @type)
+  /** Controls `og:type` and the Schema.org `@type` (article → BlogPosting, profile → ProfilePage, else WebSite). Default: "website" */
   type?: "website" | "article" | "profile";
 
   // Appearance
+  /** `theme-color` meta tag. A single string is used for both color schemes; pass `{light, dark}` to vary by `prefers-color-scheme`. */
   themeColor?: string | { light: string; dark: string };
+  /** `msapplication-TileColor` for Windows tiles. Default: "#ffffff" */
   tileColor?: string;
 
-  // Visibility
+  /** "private"/"unlisted" emit `noindex, nofollow`; "public" (default) allows indexing. */
   visibility?: "public" | "private" | "unlisted";
 
   // Optional features
   rssFeedUrl?: string | null;
   rssFeedTitle?: string;
+  /** Path prefix for the generated favicon package (.ico, PNG sizes, browserconfig.xml). Default: "/assets/favicon" */
   faviconPath?: string;
   /**
    * A single image URL used as *the* site icon, replacing the whole
@@ -46,9 +51,7 @@ interface Props {
   favicon?: string | null;
   headExtensions?: string | string[];
 
-  // Absolute origin overriding Astro.site (Astro.site is a build-time
-  // constant — pass this when the actual per-request origin, e.g. a
-  // user's verified custom domain, differs from the build's default site).
+  /** Absolute origin overriding `Astro.site` (a build-time constant) — pass this when the actual per-request origin, e.g. a user's verified custom domain, differs from the build's default site. */
   siteUrl?: string;
 }
 

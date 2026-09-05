@@ -1,28 +1,29 @@
 ---
 /**
- * Footer.astro — Generic and highly flexible site footer.
+ * @component Footer
+ * @description Generic, flexible site footer. Reads defaults from
+ * `virtual:stnd/config` (title, navigation) so it works with zero props;
+ * a `grid-8` layout (3 columns brand/info, 5 for custom link columns),
+ * responsive out of the box. Slots: `brand`, `description`, `copyright`,
+ * `bottom-left`, `bottom-right`, and default (extra link columns).
  *
- * Key Features:
- * - Reads site defaults from virtual:stnd/config (title, navigation).
- * - Multi-column layout using grid-8 (3 columns for brand/info, 5 for custom links).
- * - Responsive out of the box (stacks on mobile).
- * - Supports slots for brand, description, copyright, and custom link columns.
- *
- * Usage:
- *   <Footer />
- *   <Footer title="My Garden">
- *     <div class="col-1">
- *        <h4>Section</h4>
- *        <ul><li><a href="/">Home</a></li></ul>
- *     </div>
- *   </Footer>
+ * @example astro
+ * <Footer />
+ * <Footer title="My Garden">
+ *   <div class="col-1">
+ *     <h4>Section</h4>
+ *     <ul><li><a href="/">Home</a></li></ul>
+ *   </div>
+ * </Footer>
  */
 import config from "virtual:stnd/config";
 
 interface Props {
+  /** Brand name — defaults to the site config's own title, then "Home". */
   title?: string;
   class?: string;
   hideBrand?: boolean;
+  /** Hide the nav column entirely (built from `config.nav.footer` / `config.nav.header`). */
   hideNav?: boolean;
 }
 

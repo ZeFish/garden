@@ -1,4 +1,13 @@
 ---
+/**
+ * @component StndInit
+ * @description System-layer mount point rendered once per page, right after
+ * `</body>` in `<Base>`. Renders external module CDN assets, the Gold
+ * Standard module Hook zones (`stnd:base` for static Astro components like
+ * Toast/Confetti, `stnd:client` for hydrated Svelte components like Lab), the
+ * module store/scripts bundle, and a global `standard:ready` boot event. Not
+ * meant to be used outside `<Base>`.
+ */
 import config from "virtual:stnd/config";
 import Hook from "@stnd/core/Hook";
 
