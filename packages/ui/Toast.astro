@@ -100,18 +100,16 @@
   }
 </style>
 
-<script>
-  import { navigate } from "astro:transitions/client";
-
+<script is:inline>
   function initToastSystem() {
     // Prevent duplicate listeners across re-renders
-    if ((window as any)._toastListenerAdded) return;
+    if (window._toastListenerAdded) return;
 
     const container = document.getElementById("toast-container");
     if (!container) return;
 
     // Listen for custom 'toast' events (only add once)
-    window.addEventListener("toast", ((e: CustomEvent) => {
+    window.addEventListener("toast", (e) => {
       const { message, type = "default", duration = 4000, action } = e.detail;
 
       // Create toast element
@@ -188,23 +186,16 @@
         // Wait for CSS transition before removing from DOM
         setTimeout(() => toast.remove(), 1000);
       }, duration);
-    }) as EventListener);
+    });
 
-    (window as any)._toastListenerAdded = true;
+    window._toastListenerAdded = true;
   }
 
   // Initialize
   initToastSystem();
 
-  // Global helpers for non-module scripts
-  const win = window as any;
-
-  win.toast = (
-    message: string,
-    type: string = "default",
-    duration: number = 2000,
-    action: { label?: string; view?: string; onClick?: string } | null = null,
-  ) => {
+  // Global helper for non-module scripts
+  window.toast = (message, type = "default", duration = 2000, action = null) => {
     const detail = { message, type, duration };
     if (action) detail.action = action;
     window.dispatchEvent(new CustomEvent("toast", { detail }));
