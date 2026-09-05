@@ -1,5 +1,20 @@
 @use "standard-00-variables" as *;
 
+/**
+ * @component Base
+ * @category Foundation
+ * @description Document root and page chrome, zero classes required: html
+ * typography and font features, body padding/max-width/centering, a
+ * global reading-measure cap applied to text elements site-wide (not just
+ * inside `.prose`), theme-transition rules, and selection/mark highlights.
+ *
+ * @prop {class} .no-body-margin Applied to a `<footer>`/`<header>` that is a direct child of `<body>` and the last/first element of its type, respectively — negates the body's horizontal padding (both variants) and the footer's extra 1.5× bottom padding / the header's top padding, so that one element can extend edge-to-edge. Narrower than the name suggests: it does nothing on any other element or position.
+ * @prop {class} .container-hero Consumer-applied, but element-qualified — only takes effect on a `<section>`. Its top/bottom borders currently render invisible: `--border` resolves to `none` (see `_standard-02-color.scss`).
+ *
+ * @example html - Full-bleed footer inside a normally-padded body
+ * <footer class="no-body-margin">Full-width footer content</footer>
+ */
+
 /* =========================== */
 /* BASE (HTML ROOT)            */
 /* =========================== */
@@ -169,37 +184,23 @@ dt {
 /* BODY PADDING NEGATION       */
 /* =========================== */
 
-/**
- * AUDIT NOTE (2026-07-14): this docblock previously described a
- * .negate-body-padding / .negate-body-padding-full / .negate-body-padding-bottom
- * API — those class names don't exist anywhere in this file or the
- * codebase (grepped), never did as far as git history in this session
- * shows. The real, implemented class is .no-body-margin, and it's far
- * narrower than "footers, headers, or other elements" implied: it only
- * matches <footer>/<header> that are DIRECT children of <body> AND the
- * first/last element of that type (body > footer.no-body-margin:last-of-type
- * / body > header.no-body-margin:first-of-type). Neither the old
- * (fictional) nor the real class name is used anywhere in apps/ today —
- * corrected the docs to match reality rather than delete the utility.
- *
- * Utilities to negate body padding for a direct-child header/footer that
- * should extend to the viewport edges.
- *
- * .no-body-margin — on a <footer> or <header> that is a direct child of
- *   <body> and the last/first element of its type, respectively. Negates
- *   horizontal body padding (both variants); the footer variant also
- *   negates the extra 1.5× bottom padding, the header variant the top.
- *
- * Usage:
- * <footer class="no-body-margin">
- *   Full-width footer content
- * </footer>
- */
+/* AUDIT NOTE (2026-07-14): this doc previously described a
+   .negate-body-padding / .negate-body-padding-full / .negate-body-padding-bottom
+   API — those class names don't exist anywhere in this file or the
+   codebase (grepped), never did as far as git history in this session
+   shows. The real, implemented class is .no-body-margin, and it's far
+   narrower than "footers, headers, or other elements" implied: it only
+   matches <footer>/<header> that are DIRECT children of <body> AND the
+   first/last element of that type. Neither the old (fictional) nor the
+   real class name is used anywhere in apps/ today — corrected the docs
+   to match reality rather than delete the utility. Moved into the
+   @component block above so its example HTML sits inside a fenced
+   @example instead of bare in a comment — the previous version was
+   valid enough HTML that it would have rendered live on the docs page,
+   not shown as a code sample. */
 
-/**
- * Negate horizontal body padding (left/right)
- * Allows full-width backgrounds while keeping vertical padding
- */
+/* Negate horizontal body padding (left/right) — allows full-width
+   backgrounds while keeping vertical padding. */
 
 body > footer.no-body-margin:last-of-type,
 body > header.no-body-margin:first-of-type {
@@ -211,11 +212,9 @@ body > header.no-body-margin:first-of-type {
   }
 }
 
-/**
- * Negate bottom body padding (extra 1.5× multiplier)
- * Removes the generous bottom padding applied to body elements
- * Useful when you want footer to sit flush at bottom
- */
+/* Negate bottom body padding (extra 1.5× multiplier) — removes the
+   generous bottom padding applied to body elements, for a footer that
+   should sit flush at the bottom. */
 body > footer.no-body-margin:last-of-type {
   margin-block-end: calc(var(--gap-body) * -1.5);
 

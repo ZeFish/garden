@@ -1,5 +1,19 @@
 @use "standard-00-variables" as *;
 
+/**
+ * @component Accessibility Preferences
+ * @category Effects
+ * @description Responds to OS-level accessibility preferences with zero
+ * markup or opt-in classes: `prefers-contrast: high/more` slams every color
+ * token to pure black/white and hides the decorative grain texture;
+ * `prefers-reduced-motion: reduce` (also `update: slow` / `monochrome`,
+ * covering e-ink displays) kills every transition and animation site-wide.
+ *
+ * @prop {class} .toast-progress The one deliberate exception to the reduced-motion shutdown: a toast countdown bar keeps animating (slowed, not stopped) because it communicates real time remaining, not decoration. Not defined or used anywhere else in this repo as of this writing — a contract for a component that doesn't exist yet, or lives outside it.
+ * @prop {variable} --toast-progress-duration Reduced-motion transition duration for `.toast-progress` (default `0.5s`). Defined only here.
+ * @prop {variable} --toast-progress-easing Reduced-motion transition easing for `.toast-progress` (default `linear`). Defined only here.
+ */
+
 /* ===== ACCESSIBILITY SUPPORT ===== */
 /* High contrast mode support */
 @media (prefers-contrast: high), (prefers-contrast: more) {

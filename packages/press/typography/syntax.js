@@ -759,5 +759,22 @@ registerPattern("list", { type: "inline", priority: 40 }, (match) => {
   return html;
 });
 
+// Embed a named interactive component. Press only ever emits a placeholder —
+// it has no Astro compiler and can't render a component itself. Same
+// deferred-resolution shape as ::feed/::list: the consuming app scans the
+// rendered HTML for this placeholder and swaps in real markup (here, via
+// Astro's Container API instead of a DB query). Degrades to plain
+// `::widget Name` text in any renderer that doesn't know this pattern —
+// same as every other directive in this file.
+registerPattern("widget", { type: "inline", priority: 40 }, (match) => {
+  const name = String(match.value || "").trim();
+  if (!name) return "";
+  const html = `<div class="stnd-widget-embed" data-widget="${name}"></div>\n`;
+  if (match.context && typeof match.context.preserve === "function") {
+    return match.context.preserve(html, true);
+  }
+  return html;
+});
+
 // Export for testing/debugging
 export { PATTERN_HANDLERS, registerPattern, splitContent };

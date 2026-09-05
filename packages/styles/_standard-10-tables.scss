@@ -1,5 +1,26 @@
 @use "standard-00-variables" as *;
 
+/**
+ * @component Tables
+ * @category Content
+ * @description A bare `<table>` gets full styling with no class required:
+ * collapsed borders, uppercase small-caps headers, compact cell padding.
+ * `.striped` and `.numeric` are the only two opt-in classes.
+ *
+ * @prop {class} .striped Zebra-stripes even `<tbody>` rows with a 3% foreground tint. Apply to the `<table>`.
+ * @prop {class} .numeric Right-aligns and switches on tabular-nums. Works on any element, not just table cells — apply to `<th>`/`<td>`.
+ *
+ * @example html - Bare table, zero classes
+ * <table>
+ *   <thead>
+ *     <tr><th>Name</th><th class="numeric">Count</th></tr>
+ *   </thead>
+ *   <tbody>
+ *     <tr><td>Widgets</td><td class="numeric">42</td></tr>
+ *   </tbody>
+ * </table>
+ */
+
 /* =========================== */
 /* TABLES                      */
 /* =========================== */

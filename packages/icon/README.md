@@ -64,6 +64,10 @@ import Icon from "@stnd/icon/Icon.astro";
   2. Live fetch from `api.iconify.design` (no installed-package step exists —
      the resolver goes straight from local file to network).
 
+## Cheatsheet
+
+::widget IconShowcase
+
 ## Usage
 
 ### In Astro

@@ -1,5 +1,18 @@
 @use "standard-00-variables" as *;
 
+/**
+ * @component Lists
+ * @category Content
+ * @description Replaces native `<ul>`/`<ol>` markers with custom
+ * absolutely-positioned bullets and tabular-nums counters, and spaces items
+ * apart via `li + li`. Four density/marker classes are opt-in.
+ *
+ * @prop {class} .no-bullet Hides markers and removes the inline padding; cascades to nested `<ul>` too. Also defined in `_standard-50-utilities.scss` — same intent, safe to use either.
+ * @prop {class} .tight Tightens item spacing to `--space-d3`.
+ * @prop {class} .compact Tightens item spacing to `--space-d2`. COLLIDES with a differently-scoped `.compact` in `_standard-50-utilities.scss` — an element with both a list and that other rule's target gets both, unconditionally.
+ * @prop {class} .relaxed Widens item spacing to `--space-2`. Same collision as `.compact`, against `_standard-50-utilities.scss`.
+ */
+
 /* =========================== */
 /* LISTS                       */
 /* =========================== */
