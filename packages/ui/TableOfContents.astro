@@ -32,13 +32,13 @@ interface Props {
   breakpoint?: number;
 }
 
-const { headings, minHeadings = 2 } = Astro.props;
+const { headings, minHeadings = 2, breakpoint = 1100 } = Astro.props;
 const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
 ---
 
 {
   tocHeadings.length >= minHeadings && (
-    <nav class="stnd-toc" aria-label="Table des matières">
+    <nav class="stnd-toc" aria-label="Table des matières" data-breakpoint={breakpoint}>
       {tocHeadings.map((h) => (
         <a
           href={`#${h.slug}`}
@@ -153,10 +153,12 @@ const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
     opacity: 1 !important;
   }
 
-  @media (max-width: 1100px) {
-    .stnd-toc {
-      display: none;
-    }
+  /* Set by the script below via matchMedia(breakpoint) — a CSS @media
+     condition can't take its threshold from a prop (media queries need a
+     literal value at parse time, not a per-instance one), so the
+     hide-below-breakpoint behavior has to live in JS instead. */
+  .stnd-toc[data-below-breakpoint] {
+    display: none;
   }
 </style>
 
@@ -165,6 +167,20 @@ const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
     const toc = document.querySelector<HTMLElement>(".stnd-toc");
     const tocLinks = document.querySelectorAll<HTMLElement>(".toc-item[data-slug]");
     if (tocLinks.length === 0) return;
+
+    // Hide below `breakpoint` (default 1100, set via the `breakpoint` prop
+    // and read back from data-breakpoint) — a plain CSS @media rule can't
+    // take its threshold from a prop, so this does the equivalent in JS.
+    if (toc) {
+      // `|| 1100` would silently discard an intentional breakpoint={0}
+      // (0 is falsy) — parse explicitly instead.
+      const parsedBreakpoint = Number(toc.dataset.breakpoint);
+      const breakpoint = Number.isFinite(parsedBreakpoint) ? parsedBreakpoint : 1100;
+      const mql = window.matchMedia(`(max-width: ${breakpoint}px)`);
+      const applyBreakpoint = () => toc.toggleAttribute("data-below-breakpoint", mql.matches);
+      applyBreakpoint();
+      mql.addEventListener("change", applyBreakpoint);
+    }
 
     // Show on scroll or mouse move, hide after inactivity
     let hideTimer: ReturnType<typeof setTimeout>;
