@@ -5,9 +5,10 @@
  * the right, hamburger on mobile (below 768px). Fixed to the viewport top;
  * hides on scroll-down and reappears on scroll-up when `startHidden` is set.
  * Reads nav defaults from `virtual:stnd/config`. Slots: `brand` (replaces the
- * default brand link), `right` (extra content after the nav menu), and two
- * viewport-fixed slots rendered as siblings of the header itself —
- * `bottom-left` / `bottom-right`.
+ * default brand link), `actions` (page-level buttons — Share/Edit/etc. —
+ * rendered before the burger, visible regardless of `menu`/`hideMenu`),
+ * `right` (extra content after the nav menu), and two viewport-fixed slots
+ * rendered as siblings of the header itself — `bottom-left` / `bottom-right`.
  *
  * @example astro
  * <Header />
@@ -91,6 +92,7 @@ const renderedItems = safeItems.map((item) => {
       <a href={brandHref} class="stnd-header-brand">{brand}</a>
     </slot>
     <div class="flex items-center gap-half">
+      <slot name="actions" />
       {
         menuEnabled && (
           <button
