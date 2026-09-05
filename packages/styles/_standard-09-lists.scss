@@ -11,6 +11,14 @@
  * @prop {class} .tight Apply to a `<ul>`/`<ol>` — tightens item spacing to `--space-d3`.
  * @prop {class} .compact Apply to a `<ul>`/`<ol>` — tightens item spacing to `--space-d2`. Combines cleanly with `_standard-50-utilities.scss`'s same-named `.compact` (compact line-height) — different property, same intent, no collision.
  * @prop {class} .relaxed Apply to a `<ul>`/`<ol>` — widens item spacing to `--space-2`. Same relationship to `_standard-50-utilities.scss`'s `.relaxed` as `.compact` above.
+ * @prop {class} .task-list-item Applied automatically by `@stnd/press`'s typography-tasks plugin to any `- [ ]` / `- [x]` list item — not something you write by hand. Replaces the bullet with a real (disabled) checkbox.
+ * @prop {class} .task-field Applied automatically by the same plugin to `[key:: value]` Dataview-style inline fields found inside task text — rendered as a small tagged badge instead of raw bracket text.
+ *
+ * @example html - What `- [ ] Ship it [priority:: 1]` becomes
+ * <li class="task-list-item">
+ *   <input type="checkbox" disabled> Ship it
+ *   <span class="task-field" data-field="priority">priority: 1</span>
+ * </li>
  */
 
 /* =========================== */
@@ -116,4 +124,35 @@ ol:where(.flex, [style*="display: flex"], [style*="display:flex"]) li {
 
 :is(ul, ol).relaxed li {
   margin-block-end: var(--space-2);
+}
+
+/* =========================== */
+/* TASK LISTS                  */
+/* =========================== */
+
+/* Rendered by @stnd/press's typography-tasks plugin from `- [ ]` / `- [x]` —
+   the checkbox replaces the bullet, it doesn't sit alongside it. */
+.task-list-item {
+  &::before {
+    display: none;
+  }
+
+  input[type="checkbox"] {
+    margin-inline-end: var(--space-d3);
+    vertical-align: -0.15em;
+    accent-color: var(--color-accent);
+  }
+}
+
+/* Dataview-style `[key:: value]` inline fields, tagged by the same plugin. */
+.task-field {
+  display: inline-block;
+  font-family: var(--font-monospace);
+  font-size: var(--size-3xs);
+  color: var(--color-subtle);
+  background: var(--color-surface);
+  border: var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0 var(--space-d4);
+  margin-inline-end: var(--space-d6);
 }
