@@ -6,11 +6,12 @@
  * resolution, and the header/footer slots every page gets by default.
  *
  * System-layer components (Toast, Confetti, Lab) are not hardcoded here —
- * they're registered as Gold Standard modules and injected via hook zones:
- * `stnd:base` (static Astro components, no hydration), `stnd:client`
- * (hydrated Svelte components), `backpack` (app-level extensions, hydrated).
- * To exclude one, use `moduleExclude` in `astro.config`:
- * `standard({ moduleExclude: ["@stnd/modules/confetti"] })`.
+ * they're registered as Gold Standard modules and injected via `StndInit`'s
+ * hook zones: `stnd:base` (static Astro components, no hydration) and
+ * `stnd:client` (hydrated Svelte components). To exclude one, use
+ * `moduleExclude` in `astro.config`:
+ * `standard({ moduleExclude: ["@stnd/modules/confetti"] })`. See
+ * [Hooks & Extension Points](/manual/modules/hooks) for the full list.
  */
 
 import "virtual:stnd/styles";
