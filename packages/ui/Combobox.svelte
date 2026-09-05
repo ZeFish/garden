@@ -2,22 +2,28 @@
   import { setContext } from "svelte";
 
   /**
+   * @component Combobox
+   * @description Searchable select — type to filter `options`, or type a
+   * value not in the list when `allowCustom` is set.
+   */
+
+  /**
    * @typedef {Object} ComboboxOption
-   * @property {string} label
-   * @property {string} value
+   * @property {string} label - Text shown in the list.
+   * @property {string} value - Value stored when this option is selected.
    */
 
   /**
    * @typedef {Object} ComboboxProps
-   * @property {ComboboxOption[]} options
-   * @property {string} [value]
-   * @property {string} [placeholder]
-   * @property {string} [searchPlaceholder]
-   * @property {string} [emptyText]
-   * @property {boolean} [allowCustom]
-   * @property {string} [class]
-   * @property {string} [name]
-   * @property {string} [id]
+   * @property {ComboboxOption[]} options - The list to search/select from.
+   * @property {string} [value] - Bindable selected value.
+   * @property {string} [placeholder] - Placeholder before a value is selected.
+   * @property {string} [searchPlaceholder] - Placeholder inside the search input.
+   * @property {string} [emptyText] - Shown when no option matches the search.
+   * @property {boolean} [allowCustom] - Accept a typed value not present in `options`.
+   * @property {string} [class] - Extra class(es) for the trigger.
+   * @property {string} [name] - Name for an associated hidden form input.
+   * @property {string} [id] - ID for the trigger button.
    */
 
   /** @type {ComboboxProps} */

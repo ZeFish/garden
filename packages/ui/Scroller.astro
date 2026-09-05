@@ -1,9 +1,12 @@
 ---
 /**
- * Scroller.astro
+ * @component Scroller
+ * @description Astro wrapper for `Scroller.svelte` that ensures it always
+ * hydrates on load — use this instead of the Svelte component directly so
+ * you don't have to remember `client:load` yourself.
  *
- * Astro wrapper for Scroller.svelte that ensures it always hydrates on load.
- * Usage: <Scroller /> (no client:load needed)
+ * @example astro
+ * <Scroller />
  */
 import SvelteScroller from "./Scroller.svelte";
 ---

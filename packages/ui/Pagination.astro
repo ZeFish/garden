@@ -1,22 +1,21 @@
 ---
 /**
- * Pagination.astro — Zero-JS pagination nav
+ * @component Pagination
+ * @description Zero-JS pagination nav — previous / page numbers / next,
+ * using standard button classes (`ghost`, `outline`) from `@stnd/styles`.
+ * URL pattern: page 1 links to `firstPageUrl` (or `baseUrl` if omitted),
+ * page N links to `baseUrl/N` (e.g. `/chroniques/page/2`).
  *
- * Renders a previous / page numbers / next navigation bar.
- * Uses standard button classes (ghost, outline) from @stnd/styles.
- *
- * Usage:
- *   <Pagination currentPage={2} totalPages={5} baseUrl="/chroniques/page" firstPageUrl="/chroniques" />
- *
- * URL pattern:
- *   Page 1 → firstPageUrl (or baseUrl if omitted)
- *   Page N → baseUrl/N   (e.g. /chroniques/page/2)
+ * @example astro
+ * <Pagination currentPage={2} totalPages={5} baseUrl="/chroniques/page" firstPageUrl="/chroniques" />
  */
 import Icon from "@stnd/icon/Icon.astro";
 
 interface Props {
+  /** 1-indexed current page. */
   currentPage: number;
   totalPages: number;
+  /** Base URL pages 2+ are appended to as `baseUrl/N`. */
   baseUrl: string;
   /** URL for page 1 when it differs from baseUrl (e.g. "/chroniques" vs "/chroniques/page") */
   firstPageUrl?: string;

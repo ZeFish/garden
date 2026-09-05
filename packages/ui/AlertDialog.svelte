@@ -1,7 +1,18 @@
 <script>
   /**
-   * @stnd/ui/AlertDialog.svelte
-   * Standard UI Alert Dialog
+   * @component AlertDialog
+   * @description A native `<dialog>`-based confirmation modal. Used
+   * internally by `DialogManager`/`confirm()` — most consumers should call
+   * `confirm()` from `@stnd/ui/dialog.js` instead of mounting this directly.
+   *
+   * @property {boolean} [open] - Bindable open state.
+   * @property {string} [title] - Dialog title.
+   * @property {string} [description] - Dialog body text.
+   * @property {string} [confirmLabel] - Confirm button label.
+   * @property {string} [cancelLabel] - Cancel button label.
+   * @property {'neutral' | 'danger'} [intent] - Confirm button styling.
+   * @property {() => void} [onconfirm] - Called when confirmed.
+   * @property {() => void} [oncancel] - Called when cancelled or dismissed.
    */
   let {
     open = $bindable(false),

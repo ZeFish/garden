@@ -3,6 +3,12 @@
   import Icon from "@stnd/icon/Icon.svelte";
 
   /**
+   * @component DropdownItem
+   * @description One clickable row inside a `<Dropdown>`. Either provide
+   * `label` or the `children` snippet, not both.
+   */
+
+  /**
    * @typedef {Object} DropdownItemProps
    * @property {import('svelte').Snippet} [children] - Item label
    * @property {string} [label] - Label as a string

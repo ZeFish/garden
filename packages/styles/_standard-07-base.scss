@@ -8,8 +8,8 @@
  * global reading-measure cap applied to text elements site-wide (not just
  * inside `.prose`), theme-transition rules, and selection/mark highlights.
  *
- * @prop {class} .no-body-margin Applied to a `<footer>`/`<header>` that is a direct child of `<body>` and the last/first element of its type, respectively — negates the body's horizontal padding (both variants) and the footer's extra 1.5× bottom padding / the header's top padding, so that one element can extend edge-to-edge. Narrower than the name suggests: it does nothing on any other element or position.
- * @prop {class} .container-hero Consumer-applied, but element-qualified — only takes effect on a `<section>`.
+ * @property {class} .no-body-margin Applied to a `<footer>`/`<header>` that is a direct child of `<body>` and the last/first element of its type, respectively — negates the body's horizontal padding (both variants) and the footer's extra 1.5× bottom padding / the header's top padding, so that one element can extend edge-to-edge. Narrower than the name suggests: it does nothing on any other element or position.
+ * @property {class} .container-hero Consumer-applied, but element-qualified — only takes effect on a `<section>`.
  *
  * @example html - Full-bleed footer inside a normally-padded body
  * <footer class="no-body-margin">Full-width footer content</footer>

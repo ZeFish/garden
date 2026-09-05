@@ -7,8 +7,8 @@
  * collapsed borders, uppercase small-caps headers, compact cell padding.
  * `.striped` and `.numeric` are the only two opt-in classes.
  *
- * @prop {class} .striped Zebra-stripes even `<tbody>` rows with a 3% foreground tint. Apply to the `<table>`.
- * @prop {class} .numeric Right-aligns and switches on tabular-nums. Works on any element, not just table cells — apply to `<th>`/`<td>`.
+ * @property {class} .striped Zebra-stripes even `<tbody>` rows with a 3% foreground tint. Apply to the `<table>`.
+ * @property {class} .numeric Right-aligns and switches on tabular-nums. Works on any element, not just table cells — apply to `<th>`/`<td>`.
  *
  * @example html - Bare table, zero classes
  * <table>

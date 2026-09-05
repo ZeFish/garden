@@ -1,17 +1,19 @@
 ---
 /**
- * Accordion.astro
+ * @component Accordion
+ * @description Zero-JS accordion container — ensures only one child
+ * `<details>` is open at a time via a plain click listener, no framework
+ * hydration required.
  *
- * Renders an accordion container that ensures only one child details is open at a time.
- *
- * Usage:
- *   <Accordion>
- *     <AccordionItem title="Item 1">Content</AccordionItem>
- *     <AccordionItem title="Item 2">Content</AccordionItem>
- *   </Accordion>
+ * @example astro
+ * <Accordion>
+ *   <AccordionItem title="Item 1">Content</AccordionItem>
+ *   <AccordionItem title="Item 2">Content</AccordionItem>
+ * </Accordion>
  */
 
 interface Props {
+  /** Extra class(es) for the container. */
   class?: string;
   id?: string;
 }

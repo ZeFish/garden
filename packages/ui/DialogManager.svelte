@@ -1,4 +1,16 @@
 <script>
+  /**
+   * @component DialogManager
+   * @description Renders confirmation dialogs triggered programmatically —
+   * mount `<DialogManagerComponent client:load />` once in your root layout
+   * (Standard does this by default), then call `confirm()` from
+   * `@stnd/ui/dialog.js` anywhere; no props, no per-dialog markup. Bridges
+   * the `dialogState` store (set by `confirm()`) to an `<AlertDialog>`.
+   *
+   * @example js
+   * import { confirm } from "@stnd/ui/dialog.js";
+   * const ok = await confirm({ title: "Delete this?", intent: "danger" });
+   */
   import AlertDialog from "./AlertDialog.svelte";
   import { dialogState } from "./dialog.js";
 

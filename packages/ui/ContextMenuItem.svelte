@@ -3,6 +3,11 @@
   import Icon from "@stnd/icon/Icon.svelte";
 
   /**
+   * @component ContextMenuItem
+   * @description One clickable row inside a `<ContextMenu>`'s `content` slot.
+   */
+
+  /**
    * @typedef {Object} ContextMenuItemProps
    * @property {import('svelte').Snippet} [children] - Item label
    * @property {string} [label] - Label as a string

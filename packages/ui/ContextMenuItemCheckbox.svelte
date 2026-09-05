@@ -3,6 +3,11 @@
   import Icon from "@stnd/icon/Icon.svelte";
 
   /**
+   * @component ContextMenuItemCheckbox
+   * @description A checkable row inside a `<ContextMenu>`'s `content` slot.
+   */
+
+  /**
    * @typedef {Object} ContextMenuItemCheckboxProps
    * @property {import('svelte').Snippet} [children] - Item label
    * @property {string} [label] - Label as a string

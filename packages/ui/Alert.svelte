@@ -1,15 +1,19 @@
 <script>
   /**
-   * @stnd/ui/Alert.svelte
-   * Standard UI Alert — inline notification banner.
+   * @component Alert
+   * @description Inline notification banner. Wraps the global `.alert` CSS
+   * class — use the `class` prop for semantic color variants.
    *
-   * Wraps the global `.alert` CSS class. Use the `class` prop to apply
-   * semantic color variants: "success" | "warning" | "error" | "info"
+   * @property {string} [class] - Semantic intent: "success" | "warning" | "error" | "info". Defaults to accent color.
+   * @property {string} [title] - Optional bold title.
+   * @property {string} [icon] - Optional string icon (e.g. "✓", "⚠").
+   * @property {string} [style] - Extra inline style.
+   * @property {import('svelte').Snippet} [children] - Banner content.
    *
-   * @example
-   *   <Alert>Basic message</Alert>
-   *   <Alert class="success" icon="✓" title="Saved">Changes saved.</Alert>
-   *   <Alert class="error" icon="✕" title="Failed">Something went wrong.</Alert>
+   * @example svelte
+   * <Alert>Basic message</Alert>
+   * <Alert class="success" icon="✓" title="Saved">Changes saved.</Alert>
+   * <Alert class="error" icon="✕" title="Failed">Something went wrong.</Alert>
    */
   let {
     icon,

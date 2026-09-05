@@ -9,7 +9,7 @@
  * decorative shadows, expands external links into visible URL text, and
  * adds page-break protection plus `@page` margins with a page counter.
  *
- * @prop {class} .no-print Hides the element and all its descendants only when printing. Everything else on this page needs no class at all.
+ * @property {class} .no-print Hides the element and all its descendants only when printing. Everything else on this page needs no class at all.
  *
  * @example html - Hide something from the printed page
  * <button class="no-print">Share</button>

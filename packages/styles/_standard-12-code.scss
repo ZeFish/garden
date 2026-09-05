@@ -11,7 +11,7 @@
  * writes by hand is `class="language-x"` on a `<pre>`/`<code>` — the
  * `.token.*` classes are not meant to be applied manually.
  *
- * @prop {class} .language-yaml Per-language override scope (also .language-markdown, .language-md, .language-bash, .language-sh, .language-shell, .language-nunjucks, .language-njk).
+ * @property {class} .language-yaml Per-language override scope (also .language-markdown, .language-md, .language-bash, .language-sh, .language-shell, .language-nunjucks, .language-njk).
  *
  * @example html - The only markup a consumer writes
  * <pre><code class="language-bash">npm install @stnd/core</code></pre>

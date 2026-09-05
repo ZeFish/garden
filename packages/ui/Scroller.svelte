@@ -1,4 +1,10 @@
 <script>
+  /**
+   * @component Scroller
+   * @description A thin fixed reading-progress bar across the top of the
+   * viewport, filling as the page scrolls. No props — use the `<Scroller />`
+   * Astro wrapper instead of this directly, so hydration isn't your problem.
+   */
   let progress = $state(0);
 
   function updateProgress() {

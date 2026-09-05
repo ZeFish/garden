@@ -1,9 +1,13 @@
 ---
 /**
- * LauncherHint.astro
+ * @component LauncherHint
+ * @description A small launcher hint button (⌘K) — visibility/positioning
+ * is handled by whatever container places it (e.g. header slots), this
+ * component only renders the button itself.
  *
- * Renders a small launcher hint button (⌘K).
- * Logic for visibility/positioning is now handled by the container (e.g. Header slots).
+ * @property {string} [title] - Accessible label / tooltip text. Default: "Open Launcher — Cmd/Ctrl+K".
+ * @property {string} [kbd] - Shortcut text shown inside the button. Default: "⌘K".
+ * @property {string} [class] - Extra class(es) for the button.
  */
 const {
   title = "Open Launcher — Cmd/Ctrl+K",

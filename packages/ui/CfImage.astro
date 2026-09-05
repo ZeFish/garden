@@ -1,36 +1,42 @@
 ---
 /**
- * CfImage — Responsive image via Cloudflare Image Transformations.
+ * @component CfImage
+ * @description Responsive image via Cloudflare Image Transformations.
+ * Generates a proper `<img srcset="..." sizes="...">` using Cloudflare's
+ * `/cdn-cgi/image/` pipeline. Falls back to the original `src` in dev.
  *
- * Generates a proper <img srcset="..." sizes="..."> using Cloudflare's
- * /cdn-cgi/image/ pipeline. Falls back to the original src in dev.
+ * @example html - Basic
+ * <CfImage src="/assets/img/hero.jpg" alt="Hero" sizes="100vw" />
  *
- * @example Basic
- *   <CfImage src="/assets/img/hero.jpg" alt="Hero" sizes="100vw" />
- *
- * @example Card thumbnail (image is ~1/3 of viewport on desktop)
- *   <CfImage
- *     src={cover}
- *     alt={title}
- *     sizes="(max-width: 600px) 100vw, (max-width: 900px) 50vw, 33vw"
- *     loading="eager"
- *   />
+ * @example html - Card thumbnail (image is ~1/3 of viewport on desktop)
+ * <CfImage
+ *   src={cover}
+ *   alt={title}
+ *   sizes="(max-width: 600px) 100vw, (max-width: 900px) 50vw, 33vw"
+ *   loading="eager"
+ * />
  */
 import { cfImage, cfImageSrcset } from "@stnd/utils";
 
 interface Props {
+  /** Image source path. */
   src: string;
+  /** Alt text — required, no silent fallback. */
   alt: string;
   /** CSS sizes attribute — describes the rendered image width at each breakpoint. */
   sizes?: string;
   /** Widths (px) to include in the srcset. */
   widths?: number[];
+  /** Cloudflare output quality (0–100). */
   quality?: number;
+  /** Output format passed to Cloudflare (e.g. `avif`, `webp`, `auto`). */
   format?: string;
   /** Cloudflare sharpen (0–10). */
   sharpen?: number;
   class?: string;
+  /** Native `loading` attribute. */
   loading?: "lazy" | "eager";
+  /** Native `decoding` attribute. */
   decoding?: "async" | "sync" | "auto";
   [key: string]: any;
 }

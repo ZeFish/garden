@@ -2,6 +2,13 @@
   import { setContext } from "svelte";
 
   /**
+   * @component Dropdown
+   * @description Accessible, keyboard-navigable dropdown menu. Use the
+   * `trigger` slot for the button that opens it, the default slot for its
+   * items — typically `<DropdownItem>`/`<DropdownLabel>`/`<DropdownSeparator>`.
+   */
+
+  /**
    * @typedef {Object} DropdownProps
    * @property {import('svelte').Snippet} trigger - The trigger element
    * @property {import('svelte').Snippet} children - The menu items

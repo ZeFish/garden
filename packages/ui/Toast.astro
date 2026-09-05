@@ -1,5 +1,18 @@
 ---
-// sToastSystem.astro - Zero-dependency notification system
+/**
+ * @component Toast
+ * @description Zero-dependency notification system. Mount once (Standard
+ * does this by default); afterward, call the global `window.toast()`
+ * helper from anywhere — no import needed, since the component itself
+ * dispatches/listens for a `toast` custom event.
+ *
+ * @example js - Fire a toast
+ * window.toast("Saved!", "success");
+ * window.toast("Something went wrong", "error", 6000, {
+ *   label: "Retry",
+ *   onClick: "myRetryFn",
+ * });
+ */
 ---
 
 <div id="toast-container" aria-live="polite" aria-atomic="true"></div>

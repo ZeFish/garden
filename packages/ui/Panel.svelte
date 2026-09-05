@@ -1,7 +1,7 @@
 <script>
   /**
-   * @stnd/ui/Panel.svelte
-   * Edge Panel — a collapsible side panel fixed to the screen edge.
+   * @component Panel
+   * @description Edge Panel — a collapsible side panel fixed to the screen edge.
    *
    * Shows only a thin 6px handle strip by default. Clicking the handle slides
    * the panel open. A pin button in the header locks it open so it won't close

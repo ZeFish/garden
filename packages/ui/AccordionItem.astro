@@ -1,19 +1,22 @@
 ---
 /**
- * AccordionItem.astro
+ * @component AccordionItem
+ * @description One collapsible section inside an `<Accordion>` — a plain
+ * `<details>`/`<summary>` pair, so it works even without JS.
  *
- * Renders an individual accordion section.
- *
- * Usage:
- *   <AccordionItem title="Is it accessible?" headingLevel="h3">
- *     <p>Yes. It adheres to the WAI-ARIA design pattern.</p>
- *   </AccordionItem>
+ * @example astro
+ * <AccordionItem title="Is it accessible?" headingLevel="h3">
+ *   <p>Yes. It adheres to the WAI-ARIA design pattern.</p>
+ * </AccordionItem>
  */
 import Icon from "@stnd/icon/Icon.astro";
 
 interface Props {
+  /** Title text — ignored if the `title` slot is used instead. */
   title?: string;
+  /** Heading tag wrapping the title. Default: `h3`. */
   headingLevel?: "h2" | "h3" | "h4" | "h5" | "h6" | "div";
+  /** Initial open state. Default: `false`. */
   open?: boolean;
   class?: string;
 }

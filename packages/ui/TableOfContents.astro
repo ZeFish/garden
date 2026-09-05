@@ -4,17 +4,17 @@
  * @description Subtle Notion-style TOC — small lines fixed to the right side
  * that expand with heading labels on hover and highlight the current section.
  *
- * Usage:
- *   import TableOfContents from "@stnd/ui/TableOfContents.astro";
- *   <TableOfContents {headings} />
+ * @example astro - Usage
+ * import TableOfContents from "@stnd/ui/TableOfContents.astro";
+ * <TableOfContents {headings} />
  *
- * Extract headings from rendered HTML:
- *   const headings = [];
- *   const headingRegex = /<h([23])\s[^>]*id="([^"]*)"[^>]*>(.*?)<\/h\1>/gi;
- *   let m;
- *   while ((m = headingRegex.exec(html)) !== null) {
- *     headings.push({ depth: parseInt(m[1]), text: m[3].replace(/<[^>]+>/g, "").trim(), slug: m[2] });
- *   }
+ * @example js - Extracting headings from rendered HTML
+ * const headings = [];
+ * const headingRegex = /<h([23])\s[^>]*id="([^"]*)"[^>]*>(.*?)<\/h\1>/gi;
+ * let m;
+ * while ((m = headingRegex.exec(html)) !== null) {
+ *   headings.push({ depth: parseInt(m[1]), text: m[3].replace(/<[^>]+>/g, "").trim(), slug: m[2] });
+ * }
  */
 
 interface Heading {
@@ -24,6 +24,7 @@ interface Heading {
 }
 
 interface Props {
+  /** The headings to show — typically extracted from rendered HTML, see the example below. */
   headings: Heading[];
   /** Minimum headings to show the TOC. Default: 2 */
   minHeadings?: number;

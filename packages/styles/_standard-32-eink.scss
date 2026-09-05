@@ -11,7 +11,7 @@
  * borders, thickens headings to weight 900, and dithers images to
  * high-contrast grayscale. Zero markup or opt-in classes required.
  *
- * @prop {variable} --color-accent Forced to black — no orange on black-and-white screens. The single most surprising override in this file: any accent-colored UI goes fully monochrome here, by design.
+ * @property {variable} --color-accent Forced to black — no orange on black-and-white screens. The single most surprising override in this file: any accent-colored UI goes fully monochrome here, by design.
  */
 
 @media screen and (update: slow), (monochrome) {

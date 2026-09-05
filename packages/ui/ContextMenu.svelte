@@ -2,6 +2,12 @@
   import { setContext } from "svelte";
 
   /**
+   * @component ContextMenu
+   * @description Viewport-aware right-click menu. The default slot is the
+   * area that triggers it on right-click; `content` is the menu itself.
+   */
+
+  /**
    * @typedef {Object} ContextMenuProps
    * @property {import('svelte').Snippet} children - The trigger element(s)
    * @property {import('svelte').Snippet} [content] - The menu content
