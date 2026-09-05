@@ -41,8 +41,6 @@ tr {
 th,
 td {
   text-align: left;
-  /* --border currently resolves to `none` — see the AUDIT FLAG in
-     _standard-02-color.scss (duplicate --border declaration). */
   border: var(--border);
   line-height: var(--line-height-compact);
   padding: var(--space-d2);

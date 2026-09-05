@@ -8,10 +8,6 @@
  * token to pure black/white and hides the decorative grain texture;
  * `prefers-reduced-motion: reduce` (also `update: slow` / `monochrome`,
  * covering e-ink displays) kills every transition and animation site-wide.
- *
- * @prop {class} .toast-progress The one deliberate exception to the reduced-motion shutdown: a toast countdown bar keeps animating (slowed, not stopped) because it communicates real time remaining, not decoration. Not defined or used anywhere else in this repo as of this writing — a contract for a component that doesn't exist yet, or lives outside it.
- * @prop {variable} --toast-progress-duration Reduced-motion transition duration for `.toast-progress` (default `0.5s`). Defined only here.
- * @prop {variable} --toast-progress-easing Reduced-motion transition easing for `.toast-progress` (default `linear`). Defined only here.
  */
 
 /* ===== ACCESSIBILITY SUPPORT ===== */
@@ -43,8 +39,6 @@
 @media (prefers-reduced-motion: reduce), (update: slow), (monochrome) {
   #{$stnd-theme-scope} {
     --transition: 0s;
-    --toast-progress-duration: 0.5s;
-    --toast-progress-easing: linear;
   }
 
   *,
@@ -53,15 +47,5 @@
     transition: none !important;
     animation: none !important;
     scroll-behavior: auto !important;
-  }
-
-  /* Deliberate exception to the blanket transition:none above (wins via
-     higher specificity — .toast-progress beats the universal *). A toast's
-     countdown bar is functional motion (communicates time remaining), not
-     decorative, so it's exempted rather than disabled — just slowed to a
-     flat --toast-progress-duration instead of stopped outright. */
-  .toast-progress {
-    transition: width var(--toast-progress-duration)
-      var(--toast-progress-easing) !important;
   }
 }

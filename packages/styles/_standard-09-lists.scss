@@ -8,9 +8,9 @@
  * apart via `li + li`. Four density/marker classes are opt-in.
  *
  * @prop {class} .no-bullet Hides markers and removes the inline padding; cascades to nested `<ul>` too. Also defined in `_standard-50-utilities.scss` — same intent, safe to use either.
- * @prop {class} .tight Tightens item spacing to `--space-d3`.
- * @prop {class} .compact Tightens item spacing to `--space-d2`. COLLIDES with a differently-scoped `.compact` in `_standard-50-utilities.scss` — an element with both a list and that other rule's target gets both, unconditionally.
- * @prop {class} .relaxed Widens item spacing to `--space-2`. Same collision as `.compact`, against `_standard-50-utilities.scss`.
+ * @prop {class} .tight Apply to a `<ul>`/`<ol>` — tightens item spacing to `--space-d3`.
+ * @prop {class} .compact Apply to a `<ul>`/`<ol>` — tightens item spacing to `--space-d2`. Combines cleanly with `_standard-50-utilities.scss`'s same-named `.compact` (compact line-height) — different property, same intent, no collision.
+ * @prop {class} .relaxed Apply to a `<ul>`/`<ol>` — widens item spacing to `--space-2`. Same relationship to `_standard-50-utilities.scss`'s `.relaxed` as `.compact` above.
  */
 
 /* =========================== */
@@ -96,32 +96,24 @@ ol:where(.flex, [style*="display: flex"], [style*="display:flex"]) li {
   }
 }
 
-/* AUDIT FLAG (2026-07-14): .compact and .relaxed are bare, unnamespaced
-   class names also defined in _standard-50-utilities.scss (different
-   rules) and — for .compact/.relaxed specifically — in
-   _standard-04-grid.scss as .grid.compact/.grid.relaxed (qualified, so
-   that one doesn't collide). An element with class="compact" containing
-   <li> children gets BOTH this file's li+li spacing AND whatever
-   _standard-50-utilities.scss's .compact does, unconditionally — no way
-   to opt into one without the other. Flagging the collision rather than
-   renaming; not obvious which file should own the name. (The dead
-   --base-gap sub-issue previously flagged here has been cleaned up: the
-   declarations were removed from this file and from
-   _standard-50-utilities.scss.) */
-.compact {
-  li + li {
-    margin-block-start: var(--space-d2);
-  }
+/* FIXED (2026-09-05) — was a bare, unnamespaced .compact/.relaxed that
+   collided with _standard-50-utilities.scss's line-height utilities of the
+   same name: any element with class="compact" containing <li> children got
+   this file's li+li spacing unconditionally, whether or not it was
+   actually a list. Qualified to :is(ul, ol) instead, matching the pattern
+   _standard-04-grid.scss already uses for its own .compact/.relaxed
+   (:is(.grid, [class^="grid-"]).compact) — same class name, each scope's
+   meaning applies only in its own context. A <ul class="compact"> now
+   picks up both this file's tight item spacing AND utilities.scss's
+   compact line-height, which is the combination you'd actually want. */
+:is(ul, ol).compact li + li {
+  margin-block-start: var(--space-d2);
 }
 
-.tight {
-  li {
-    margin-block-end: var(--space-d3);
-  }
+:is(ul, ol).tight li {
+  margin-block-end: var(--space-d3);
 }
 
-.relaxed {
-  li {
-    margin-block-end: var(--space-2);
-  }
+:is(ul, ol).relaxed li {
+  margin-block-end: var(--space-2);
 }

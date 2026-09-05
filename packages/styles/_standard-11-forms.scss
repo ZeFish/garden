@@ -74,8 +74,7 @@ textarea {
   border-radius: var(--radius-sm);
   color: var(--color-foreground);
   background: var(--color-surface);
-  /* shadcn-style raised effect. --border currently resolves to `none` —
-     see the AUDIT FLAG in _standard-02-color.scss. */
+  /* shadcn-style raised effect. */
   border: var(--border);
   box-shadow: var(--shadow-raised);
   /* Transparent outline at full width reserves the space a real focus
