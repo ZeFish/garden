@@ -60,11 +60,20 @@ environment?: string | string[]
 
 // Unified Hooks (Logic & Interface)
 // ---------------------------------------------------------------------------
-// Standard automatically routes hooks based on their file extension:
-// - .js, .ts             -> LOGIC  (Listeners / Handlers)
-// - .astro, .svelte, .md -> UI     (Components / Plugs)
+// A hook name resolves to one of two kinds — never both, for the same name:
+// - LOGIC (virtual:stnd/hooks, runHook/runPipeline): the name starts with
+//   "astro:" (Astro's own lifecycle), OR the entry is a .js/.ts path and the
+//   name doesn't start with "launcher:" or end in ":action".
+// - UI/action zone (virtual:stnd/components, <Hook zone="..."> + direct
+//   extensions[zone] reads): everything else — .astro/.svelte/.md paths,
+//   and any "launcher:"/":action" name regardless of file type.
 //
-// These can be a single string or an array of entries.
+// Two modules registering the same hook name as different kinds is a
+// build-time fatal error (hook-kind-mismatch), not a silent split.
+//
+// These can be a single string (shorthand for `{ ui: "path" }`) or an array
+// of entries (`{ ui: "..." }` / `{ action: "..." }`, or `component` for
+// backward-compat with `ui`).
 hooks?: {
   [hookName: string]: string | Array<string | HookEntry>
 }
@@ -112,34 +121,24 @@ dependencies?: string[]
 
 ## Unified Hooks Architecture
 
-The `hooks` object is the brain of your module. It handles both system events and UI injection.
-
-### 1. Integration Hooks (Logic)
-
-If the hook name starts with `astro:` or the entry ends in `.js`/`.ts`, it’s treated as logic.
+The `hooks` object is the brain of your module. It handles both system events and UI injection — see [Hooks & Extension Points](https://stnd.build/manual/modules/hooks) in the manual for the full walkthrough and the native hooks the framework ships with. Quick reference:
 
 ```javascript
 // index.module.js
 export default {
   id: "my-feature",
   hooks: {
-    "astro:config:setup": "./hooks/setup.js", // Astro native hook
-    "app:init": "./hooks/init.ts", // Custom app hook
-  },
-};
-```
+    // UI into zones (use `ui` key, or a bare string as shorthand for it)
+    "stnd:base":   ["./components/Banner.astro"],
+    "stnd:client": [{ ui: "./Drawer.svelte", meta: { "client:load": true } }],
 
-### 2. Interface Hooks (UI Plugs)
+    // Lifecycle hooks and JS action handlers (use `action`)
+    "astro:build:done": [{ action: "./hooks/generate-feed.js" }],
+    "launcher:action":  [{ action: "./actions/nav.js" }],
 
-If the entry ends in `.astro`, `.svelte`, `.md`, or any other format, it’s treated as a UI component.
-
-```javascript
-// index.module.js
-export default {
-  id: "my-feature",
-  hooks: {
-    "header:top": ["./components/Banner.astro"],
-    "footer:bottom": "./components/Copyright.astro",
+    // Launcher views — a `launcher:`-prefixed name is always UI/action,
+    // even though its entry is registered under `ui`
+    "launcher:view": [{ ui: "./views/ShareView.svelte", trigger: "::share", meta: { title: "Share" } }],
   },
 };
 ```
@@ -148,26 +147,25 @@ export default {
 
 **UI Rendering (Zones):**
 
-In your Layout or components, use the `<Hook />` component to render all registered components for a hook ID.
+In your Layout or components, use the `<Hook />` component to render every registered entry for a zone name — the prop is `zone`, not `id`.
 
 ```astro
 ---
 import Hook from "@stnd/core/Hook";
 ---
 
-<header>
-  <Hook id="header:top" props={{ theme: "dark" }} />
-</header>
+<Hook zone="stnd:base" />
+<Hook zone="stnd:client" hydrated props={{ theme: "dark" }} />
 ```
 
 **Logic Execution:**
 
-Trigger logic hooks via the virtual module.
+Trigger logic hooks via the virtual module — `runHook` fans out and collects every module's result; `runPipeline` threads one value through each handler in sequence.
 
 ```javascript
 import { runHook } from "virtual:stnd/hooks";
 
-await runHook("app:init", { some: "data" });
+const results = await runHook("astro:build:done", buildContext);
 ```
 
 ### Middleware
