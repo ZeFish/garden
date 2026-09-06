@@ -71,7 +71,7 @@ Part of the [Road to Public Release](../README.md#-road-to-public-release). Roll
 - [ ] **Desert test in CI** (Phase 3/4) — once the `@stnd/*` packages are [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: framework]
       published, `npx @stnd/cli new my-garden && pnpm install && pnpm build`       must pass on a machine outside this monorepo. Freeze it as       `test/desert.test.js`. Until publish, the version ranges in       `templates/garden/package.json` can’t resolve from npm.
 - [ ] **Keep template versions in sync** — `templates/garden/package.json` pins [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: framework]
-      `@stnd/core ^0.22.1`, `astro 7.0.3`, `@astrojs/cloudflare 14.0.1`,       `svelte 5.56.4`, `wrangler ^4.105.0`. The release pipeline (Phase 4) should       bump these automatically so the CLI never scaffolds stale versions.
+      exact versions for `astro`, `@astrojs/cloudflare`, `svelte`, and `wrangler`       (manually re-synced 2026-09-05 against the monorepo's own pins). Nothing       enforces this — the release pipeline (Phase 4) should bump them       automatically so the CLI never silently drifts back to scaffolding stale       versions.
 - [ ] **`prepublishOnly` runs a real scaffold test**, not just `stnd help`. [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: framework]
 
 ## Layout

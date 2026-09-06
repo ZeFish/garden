@@ -13,15 +13,16 @@ export default {
   description: "Briefly explain what this module adds.",
   // status: "disabled", // uncomment to skip loading this module
 
-  // 2. Hooks — Standard routes them by file extension:
-  //    .js / .ts             -> logic (Astro lifecycle or app events)
-  //    .astro / .svelte / .md -> UI    (rendered via <Hook id="..." />)
+  // 2. Hooks — a .js/.ts entry is a logic hook (Astro lifecycle or app
+  //    events, run via runHook/runPipeline); an .astro/.svelte/.md entry
+  //    is a UI zone (rendered via <Hook zone="..." />). See the manual's
+  //    Hooks & Extension Points page for the full rules and native hooks.
   //
-  //    Consume a UI hook anywhere:
+  //    Consume a UI zone anywhere:
   //      import Hook from "@stnd/core/Hook";
-  //      <Hook id="header:top" />
+  //      <Hook zone="stnd:base" />
   hooks: {
-    // "header:top": "./components/Banner.astro",
+    // "stnd:base": "./components/Banner.astro",
     // "astro:config:setup": "./hooks/setup.js",
   },
 
