@@ -12,6 +12,7 @@ export default {
 
   store: {
     search: "./search.js#searchNotes",
+    askPrompt: "./ask-prompt.js#buildAskPrompt",
   },
   hooks: {
     "launcher:view": [

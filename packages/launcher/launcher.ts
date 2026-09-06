@@ -415,18 +415,20 @@ export function computeMatches(
 
   const finalMatches = [...matches, ...searchResults];
 
-  // Si une requête de recherche textuelle est saisie, injecter l'option de poser une question à l'IA du jardin
+  // An "ask AI" fallback item, shown first for any non-command query — this
+  // package has no opinion on what "AI" means, or whether an app has one.
+  // An app that wants it provides a builder via the runtime store (see
+  // @stnd/store), the same pattern `search` already uses: default is a
+  // no-op that yields nothing, so apps that don't opt in show nothing.
   if (query.trim() && !isCommand) {
-    const aiPromptItem: LauncherResult = {
-      title: "Demander à l'IA du Jardin",
-      desc: `Obtenir une réponse basée sur vos notes pour : "${query}"`,
-      icon: "ph:sparkle",
-      type: "view",
-      trigger: "::ask",
-      action: () => launcherView("::ask", { question: query }),
-    };
-    // Placer l'option IA en premier
-    finalMatches.unshift(aiPromptItem);
+    const buildAskPrompt = inject(
+      "askPrompt",
+      (_query: string): LauncherResult | null => null,
+    );
+    const aiPromptItem = buildAskPrompt(query);
+    if (aiPromptItem) {
+      finalMatches.unshift(aiPromptItem);
+    }
   }
 
   return finalMatches;

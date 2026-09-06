@@ -25,7 +25,7 @@
   import { get } from "svelte/store";
   import { fade, blurFade, scaleBlurFade } from "@stnd/ui/transitions.js";
   import { quintOut } from "svelte/easing";
-  import { inject } from "@stnd/store";
+  import { inject, has } from "@stnd/store";
   import { registerShortcut } from "@stnd/client/keyboard";
   import Log from "@stnd/log";
 
@@ -35,6 +35,15 @@
   // Apps wire services via provide/inject (the Standard OS runtime store).
   // Props exist only for backward compat or one-off overrides.
   let { WelcomeView = null, load = null, hideLogin = false } = $props();
+
+  // Login only makes sense if an app actually wired up authentication —
+  // otherwise this is the same assumption-bleed as a hardcoded "ask AI"
+  // item: a button pointing at a "::login" view that doesn't exist for
+  // apps with no account system at all (presence-of-data = mode).
+  let hasAuthProvider = $derived(
+    has("user") ||
+      (typeof window !== "undefined" && !!window.__INITIAL_USER__),
+  );
 
   // Check global window variable as fallback (set via window.__HIDE_LAUNCHER_LOGIN__)
   let shouldHideLogin = $derived(
@@ -688,7 +697,7 @@
                 {currentUser.name || currentUser.username || currentUser.email}
               </span>
             </div>
-          {:else if !shouldHideLogin}
+          {:else if hasAuthProvider && !shouldHideLogin}
             <button
               class="no-decoration smaller ghost text-subtle"
               onclick={() => launcherView("::login")}
