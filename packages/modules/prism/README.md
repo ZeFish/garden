@@ -1,3 +1,13 @@
+---
+title: "@stnd/modules/prism"
+type: package
+publish: true
+visibility: public
+tags:
+  - package
+  - stnd
+---
+
 # Prism Syntax Highlighting Module
 
 This module loads Prism.js and Prism.css from CDN and ensures syntax highlighting is applied to all code blocks on initial load and after every Astro navigation ("astro:after-swap").

@@ -325,29 +325,53 @@ These built-in modules come with `@stnd/modules` and can be loaded via `moduleLo
 
 ### Gold Standard (loaded by default)
 
-Every `@stnd` site ships with these. Opt out via `moduleExclude`.
+Every `@stnd` site ships with these — the definitive list lives in
+`GOLD_STANDARD_MODULES` in `packages/core/standard.js`. Opt out via
+`moduleExclude`. (Three more gold standard entries — `@stnd/fonts/inter`,
+`@stnd/fonts/source-serif-4`, `@stnd/fonts/ibm-plex` — and `@stnd/icon/module`
+ship from their own packages, not from here.)
 
-| Module                   | ID              | Route               | What it does                                                       |
-| :----------------------- | :-------------- | :------------------ | :----------------------------------------------------------------- |
-| `@stnd/modules/styles`   | `stnd-styles`   | —                   | Injects the Standard design stylesheet                             |
-| `@stnd/modules/robots`   | `stnd-robots`   | `/robots.txt`       | Generates `robots.txt` from site config                            |
-| `@stnd/modules/headers`  | `stnd-headers`  | `/_headers`         | Emits security headers (HSTS, X-Frame-Options, Permissions-Policy) |
-| `@stnd/modules/manifest` | `stnd-manifest` | `/site.webmanifest` | Serves the web app manifest                                        |
-| `@stnd/modules/sitemap`  | `stnd-sitemap`  | —                   | Sitemap generation via `@astrojs/sitemap`                          |
+| Module                        | ID                     | Route         | What it does                                                       |
+| :----------------------------- | :--------------------- | :------------ | :------------------------------------------------------------------ |
+| `@stnd/modules/toast`          | `stnd-toast`           | —             | Zero-dependency global notification system                          |
+| `@stnd/modules/confetti`       | `stnd-confetti`        | —             | A fun confetti explosion on page load                                |
+| `@stnd/modules/lab`            | `stnd-lab`             | —             | Loads the StandardLab inspector/debug bundle (dev mode)              |
+| `@stnd/modules/launcher`       | `stnd::launcher`       | —             | Universal command palette engine                                     |
+| `@stnd/modules/styles`         | `stnd-styles`          | —             | Injects the Standard design stylesheet                               |
+| `@stnd/modules/copy-buttons`   | `stnd-copy-buttons`    | —             | Adds copy-to-clipboard buttons to code blocks                        |
+| `@stnd/modules/image-zoom`     | `stnd-image-zoom`      | —             | Click-to-zoom lightbox behavior for images                           |
+| `@stnd/modules/scroll-wrappers`| `stnd-scroll-wrappers` | —             | Scroll-linked wrapper behaviors for content                          |
+| `@stnd/modules/mermaid`        | `mermaid`              | —             | Diagram and flowchart rendering with Mermaid.js                      |
+| `@stnd/modules/math`           | `math`                 | —             | Mathematical notation rendering with KaTeX                           |
+| `@stnd/modules/prism`          | `stnd-prism`           | —             | Syntax highlighting via Prism.js, loaded from CDN                    |
+| `@stnd/modules/robots`         | `stnd-robots`          | `/robots.txt` | Generates `robots.txt` from site config                              |
+| `@stnd/modules/headers`        | `stnd-headers`         | `/_headers`   | Emits security headers (HSTS, X-Frame-Options, Permissions-Policy)   |
+| `@stnd/modules/manifest`       | `stnd-manifest`        | `/site.webmanifest` | Serves the web app manifest                                    |
+| `@stnd/modules/sitemap`        | `stnd-sitemap`         | —             | Sitemap generation via `@astrojs/sitemap`                             |
 
 ### Opt-In Modules
 
 Load these explicitly via `moduleLoad` when your site needs them.
 
-| Module                       | ID                  | Route                       | What it does                                           |
-| :--------------------------- | :------------------ | :-------------------------- | :----------------------------------------------------- |
-| `@stnd/modules/rss`          | `stnd-rss`          | `/rss.xml`                  | Generates an RSS 2.0 feed from site content and config |
-| `@stnd/modules/security-txt` | `stnd-security-txt` | `/.well-known/security.txt` | RFC 9116 security contact disclosure                   |
-| `@stnd/modules/humans`       | `stnd-humans`       | `/humans.txt`               | The people and tools behind the site                   |
-| `@stnd/modules/themes`       | `stnd-themes`       | —                           | Theme/temperament stylesheet injection                 |
-| `@stnd/modules/lab`          | `stnd-lab`          | —                           | StandardLab CSS inspector (dev tool)                   |
-| `@stnd/modules/content`      | `stnd-content`      | `/[…slug]`                | Content collection catch-all route                     |
-| `@stnd/modules/maintenance`  | `stnd-maintenance`  | `/maintenance`              | Maintenance mode with redirect middleware              |
+| Module                       | ID                  | Route                        | What it does                                                |
+| :--------------------------- | :------------------ | :--------------------------- | :----------------------------------------------------------- |
+| `@stnd/modules/rss`          | `stnd-rss`          | `/rss.xml`                   | Generates an RSS 2.0 feed from site content and config       |
+| `@stnd/modules/security-txt` | `stnd-security-txt` | `/.well-known/security.txt`  | RFC 9116 security contact disclosure                          |
+| `@stnd/modules/humans`       | `stnd-humans`       | `/humans.txt`                | The people and tools behind the site                          |
+| `@stnd/modules/themes`       | `stnd-themes`       | —                             | Theme/temperament stylesheet injection                        |
+| `@stnd/modules/content`      | `stnd-content`      | `/[…slug]`                   | Content collection catch-all route                             |
+| `@stnd/modules/maintenance`  | `stnd-maintenance`  | `/maintenance`                | Maintenance mode with redirect middleware                      |
+| `@stnd/modules/brand-manual` | `stnd-brand-manual` | `/brand`                      | A brand manual page showing the active theme's design tokens   |
+| `@stnd/modules/deep-link`    | `stnd-deep-link`    | —                             | Deep-linking client behavior                                    |
+| `@stnd/modules/eink`         | `stnd-eink`         | —                             | E-ink display detection and adaptation                          |
+| `@stnd/modules/fonts`        | `stnd-fonts`        | —                             | Loads every shipped font folio at once, instead of cherry-picking one |
+| `@stnd/modules/gestures`     | `stnd-gestures`     | —                             | Touch/gesture client behaviors                                   |
+| `@stnd/modules/gsap`         | `gsap`              | —                             | GSAP animation library with ScrollTrigger, loaded from CDN on demand |
+| `@stnd/modules/iconify`      | `stnd-iconify`      | —                             | Client-side icon resolution via Iconify                          |
+| `@stnd/modules/keyboard`     | `stnd-keyboard`     | —                             | Keyboard-shortcut client behaviors                                |
+| `@stnd/modules/p5`           | `p5`                | —                             | Creative coding with p5.js, preloaded from CDN as `window.p5`     |
+| `@stnd/modules/stripe`       | `stnd-stripe`       | `/api/stripe/mock-checkout`   | Commerce integration and mock checkout service                   |
+| `@stnd/modules/theme-utils`  | `stnd-theme-utils`  | —                             | Global theme switcher — apply themes via `data-theme` buttons    |
 
 ## Usage in an App
 
