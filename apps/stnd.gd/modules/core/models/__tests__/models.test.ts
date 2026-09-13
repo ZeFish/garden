@@ -50,14 +50,20 @@ describe("stnd.gd core models tests", () => {
 
     describe("canView", () => {
       it("should allow public note to anyone", () => {
-        const publicNote = { visibility: "public" };
+        const publicNote = {
+          visibility: "public",
+          frontmatter: { publish: true },
+        };
         expect(alice.canView(publicNote).allowed).toBe(true);
         expect(bob.canView(publicNote).allowed).toBe(true);
         expect(anonymous.canView(publicNote).allowed).toBe(true);
       });
 
       it("should allow unlisted note to anyone", () => {
-        const unlistedNote = { visibility: "unlisted" };
+        const unlistedNote = {
+          visibility: "unlisted",
+          frontmatter: { publish: true },
+        };
         expect(alice.canView(unlistedNote).allowed).toBe(true);
         expect(bob.canView(unlistedNote).allowed).toBe(true);
         expect(anonymous.canView(unlistedNote).allowed).toBe(true);
@@ -73,6 +79,47 @@ describe("stnd.gd core models tests", () => {
       it("should allow special anonymous-system-user notes", () => {
         const specialNote = { id: "anonymous-system-user" };
         expect(alice.canView(specialNote).allowed).toBe(true);
+      });
+
+      it("should hide a public note with no publish field from anyone but the owner", () => {
+        const undated = { visibility: "public", owner_id: "1" };
+        expect(bob.canView(undated).allowed).toBe(false);
+        expect(anonymous.canView(undated).allowed).toBe(false);
+        expect(alice.canView(undated).allowed).toBe(true); // owner previews via direct URL
+      });
+
+      it("should hide a public note with publish: false from anyone but the owner", () => {
+        const draft = {
+          visibility: "public",
+          owner_id: "1",
+          frontmatter: { publish: false },
+        };
+        expect(bob.canView(draft).allowed).toBe(false);
+        expect(alice.canView(draft).allowed).toBe(true);
+      });
+
+      it("should hide a scheduled (future publish) public note from anyone but the owner", () => {
+        const tomorrow = new Date(Date.now() + 24 * 60 * 60 * 1000)
+          .toISOString()
+          .slice(0, 10);
+        const scheduled = {
+          visibility: "public",
+          owner_id: "1",
+          frontmatter: { publish: tomorrow },
+        };
+        expect(bob.canView(scheduled).allowed).toBe(false);
+        expect(anonymous.canView(scheduled).allowed).toBe(false);
+        expect(alice.canView(scheduled).allowed).toBe(true); // owner can preview/manage it
+      });
+
+      it("should allow a public note with a past publish date to anyone", () => {
+        const past = {
+          visibility: "public",
+          owner_id: "1",
+          frontmatter: { publish: "2020-01-01" },
+        };
+        expect(bob.canView(past).allowed).toBe(true);
+        expect(anonymous.canView(past).allowed).toBe(true);
       });
     });
 
@@ -97,7 +144,10 @@ describe("stnd.gd core models tests", () => {
 
     describe("assert method", () => {
       it("should not throw when permission is allowed", () => {
-        const publicNote = { visibility: "public" };
+        const publicNote = {
+          visibility: "public",
+          frontmatter: { publish: true },
+        };
         expect(() => alice.assert("view", publicNote)).not.toThrow();
       });
 

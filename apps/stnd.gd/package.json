@@ -54,6 +54,7 @@
     "@stnd/lab": "workspace:*",
     "@stnd/launcher": "workspace:*",
     "@stnd/layout": "workspace:*",
+    "@stnd/loader-vault": "workspace:*",
     "@stnd/log": "workspace:*",
     "@stnd/modules": "workspace:*",
     "@stnd/press": "workspace:*",

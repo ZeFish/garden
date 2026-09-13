@@ -2,7 +2,7 @@
 title: Garden
 aliases: []
 created: 2026-06-20 12:22
-modified: 2026-08-16 19:29
+modified: 2026-09-13 00:00
 last_audited: 2026-07-06
 audit_interval_days: 90
 next_audit: 2026-10-04
@@ -46,9 +46,11 @@ Use this section as the fast onboarding layer before touching code.
 | Need | Go first |
 | :--- | :--- |
 | Core domain logic (notes, users, permissions) | `modules/core/` |
+| Publish-date liveness (`publish:` true/false/date) | `modules/core/models/publish.ts` — the ONE gate; see [publish-date scheduling](#publish-date-scheduling-isPublishLive) below |
 | Editor experience | `modules/editor/` |
 | Note rendering routes | `modules/note/` |
 | Search / relation features (Mycelium, related) | `modules/*` + Vectorize integrations in core models/routes |
+| Vault-sourced articles RSS feed (`/rss.xml`) | `modules/rss/` — reads the local vault via `@stnd/loader-vault`, independent of the D1-backed `/feed/@username` in `modules/user-feed/` |
 | Static assets and edge static config | `public/` |
 | Scheduled cleanup jobs | `workers/compost/` |
 | Minimal Astro-required wiring | `src/` (keep thin) |
@@ -56,9 +58,26 @@ Use this section as the fast onboarding layer before touching code.
 ### 3. High-risk zones (read before edits)
 
 1. Note visibility and ownership logic (public/unlisted/private).
-2. Profile-note behavior (`permalink: "/"`) and slug resolution.
-3. Destructive flows (unpublish/delete, storage cleanup, compost worker).
-4. Auth/billing edge wiring (session assumptions, Stripe/webhook flows).
+2. Publish-date liveness (`modules/core/models/publish.ts`, `User.canView`) — see below.
+3. Profile-note behavior (`permalink: "/"`) and slug resolution.
+4. Destructive flows (unpublish/delete, storage cleanup, compost worker).
+5. Auth/billing edge wiring (session assumptions, Stripe/webhook flows).
+
+### Publish-date scheduling (`isPublishLive`)
+
+`modules/core/models/publish.ts` is the single place that decides whether a note's `publish:` frontmatter value means "live right now." It replaces what used to be duplicated, inconsistent checks scattered across the app — most notably a copy-pasted SQL `CASE` expression that Author.ts's own comment admitted was "duplicated rather than imported" because importing it from Note.ts would have been circular (fixed by extracting the shared logic to a dependency-free file both can import), and an ad hoc inline date comparison in the vault-articles RSS builder (`modules/rss/lib/build-feed.js`).
+
+**The three input cases** (`isPublishLive(publish, now?)`):
+- `false` / missing / `null` / empty string / any unparseable value → **not live** (a warning is logged for the unparseable case, the build never crashes over it)
+- `true` → **live** immediately, no scheduling
+- a date string → **live** once that calendar date has arrived, compared by calendar date only (no time-of-day precision — a note goes live at the start of its `publish` date, not a specific hour)
+
+**This fixes the "future date publishes immediately" bug**: previously, any non-empty `publish` value (including a future date) was treated as live by every call site — a note scheduled for next month was reachable, in the RSS feed, and in listings the moment it synced. `isPublishLive` is now the only function permitted to answer that question, used by:
+- `User.canView()` — gates public/unlisted notes for anyone who isn't the note's owner. **The owner can still open a scheduled note's own URL to preview/manage it before its date** (this is intentional, not a bug — see the comment at the call site); only other visitors get the same wall a private note gives them.
+- `gardenIsLiveExpr()` (SQL equivalent, same file) — appended to every D1 query that powers a public listing or feed (`Note.feed`/`browse`/`search`/related-notes, `Author.getPublicNotes`).
+- `modules/rss/`'s `isFeedArticle()` (vault-sourced feed).
+
+**A behavior change worth knowing**: because `publish:` absence now also means "not live" (previously it had no effect at all — only `visibility` gated reachability), any public/unlisted note with no `publish:` frontmatter key is now unreachable to non-owners until one is added. This is a deliberate, confirmed decision — Standard Garden currently has zero external users (pure dogfooding), so the blast radius is Francis's own test/seed content, not real users. Existing sample/seed notes without a `publish:` key will need one (`true` for "no schedule, just live") to stay publicly reachable.
 
 ### 4. Local commands (daily use)
 
@@ -92,6 +111,7 @@ Working today:
   cascades garden-wide design, body renders at `/@user`). Live since 2026-06-15.
 - **Custom-domain home** — dogfood `francisfontaine.com` renders the owner’s garden in place.
 - Export (md / ZIP / whole garden) · RSS per garden · OG images · dynamic theme CSS · CDN.
+- **Vault articles RSS feed** (`modules/rss/`, `/rss.xml`) — statically prerendered feed of Francis's own vault-authored articles (`vault/Atelier/Carriere/Articles/`, tagged `article`, `visibility: public`, past `publish` date), sourced directly from the vault via `@stnd/loader-vault` rather than the D1 `notes` collection. Distinct from the per-user `/feed/@username` above.
 - **The Obsidian bridge** (`garden-obsidian`) — account connect from the plugin,
   bulk-publish progress modal, the *“magic”* status icon.
 - **Billing** configured and operational (Stripe - Checkout + Portal + signed webhook; configured with price `price_1TlLadL6cyLS8r6dTMZ3rewZ` on 2026-06-23).

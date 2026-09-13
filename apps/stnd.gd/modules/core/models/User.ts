@@ -9,6 +9,7 @@ import type { APIContext, AstroCookies } from "astro";
 import { getSession, signJWT } from "@stnd/server/auth";
 import { isDev, isProduction } from "@stnd/server/env";
 import { validateEmail } from "@stnd/utils";
+import { isPublishLive } from "./publish";
 import Log from "@stnd/log";
 
 // Removed static import to avoid vite bundling for client
@@ -579,6 +580,17 @@ export default class User {
       noteData.visibility === "public" ||
       noteData.visibility === "unlisted"
     ) {
+      const isOwner =
+        this.raw.isAuthenticated &&
+        String(this.raw.id) === String(noteData.owner_id);
+
+      // A scheduled (not-yet-live) note still has a real URL — the owner
+      // can preview/manage it there before its `publish:` date arrives —
+      // but anyone else hits the same wall a private note would give them.
+      if (!isOwner && !isPublishLive(noteData.frontmatter?.publish)) {
+        return { allowed: false, reason: "Not yet published" };
+      }
+
       return { allowed: true, reason: "Public/Unlisted content" };
     }
 

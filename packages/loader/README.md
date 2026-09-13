@@ -2,7 +2,7 @@
 title: "@stnd/loader"
 aliases: []
 created: 2026-07-05 07:44
-modified: 2026-08-10T12:12:18.126Z
+modified: 2026-09-13T00:00:00.000Z
 last_audited: 2026-07-14
 audit_interval_days: 90
 next_audit: 2026-10-12
@@ -112,7 +112,8 @@ export const collections = { notion };
 
 ## Notes / Observations
 
-*(jot down anything noticed here — quirks, gotchas, ideas)*
+- **Reciprocal symlinks are deduped by real path.** A vault folder that symlinks back into a directory containing the vault itself (e.g. this repo's own `vault/Atelier -> ~/Documents/Atelier` alongside `~/Documents/Atelier/Utopie -> this repo` — an intentional "codebase opens as a vault too" pattern) turns `glob({ follow: true })` into a cycle: the same real file gets enumerated repeatedly at increasing nesting depth. The loader now resolves each globbed path with `fs.realpath` and skips repeats, so every physical note loads exactly once regardless of how many symlinked routes reach it.
+- **`publish:` accepts `true` or a date** (matching the repo-wide publish convention used elsewhere, e.g. the D1-backed Garden notes): `publish: true` or any parseable `publish: <date>` loads the note; `false`/absent/unparseable skips it. A future date still loads (no scheduled-publish gate at this layer) — a consumer wanting to hide not-yet-due content filters `vault.entries` itself, as `apps/stnd.gd/modules/rss/` does for its RSS feed.
 
 ## Todo
 

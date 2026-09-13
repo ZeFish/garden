@@ -15,6 +15,7 @@ import {
   GetObjectCommand,
 } from "@aws-sdk/client-s3";
 import { parseFrontmatter } from "@stnd/press/helpers";
+import { vaultLoader } from "@stnd/loader-vault";
 
 /**
  * Custom Loader for Cloudflare R2 Bucket
@@ -136,6 +137,22 @@ const notes = defineCollection({
   }),
 });
 
+/**
+ * Articles Collection (local Obsidian vault, Carrière/Articles only)
+ *
+ * Sourced directly from `vault/Atelier/Carriere/Articles/` — used by the
+ * build-time RSS feed in `modules/rss/`, independent of the D1-backed
+ * `notes` collection above. Scoped to this one folder rather than the
+ * whole vault (~5,200 published notes): syncing the entire vault made
+ * local `astro dev` startup exceed 30s and blew the content-sync time up
+ * to minutes for a feed that only ever needs these ~12 files.
+ */
+const articles = defineCollection({
+  loader: vaultLoader({ path: "../../vault/Atelier/Carriere/Articles" }),
+  schema: z.object({}).passthrough(),
+});
+
 export const collections = {
   notes,
+  articles,
 };

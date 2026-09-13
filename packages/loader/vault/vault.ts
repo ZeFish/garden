@@ -55,7 +55,7 @@
  *   const entry    = vault.getEntry("my-slug");
  */
 import type { Loader } from "astro/loaders";
-import { readFile } from "node:fs/promises";
+import { readFile, realpath } from "node:fs/promises";
 import { glob } from "glob";
 import path from "node:path";
 import { parse as parseYAML } from "yaml";
@@ -358,6 +358,20 @@ function parseFrontmatter(raw: string): {
   }
 }
 
+// ─── Publish Gate ────────────────────────────────────────────────
+// Repo-wide convention (decided 2026-08-06, see root README's project
+// board / garden-publish-convention): `publish: true` publishes, and
+// `publish: <date>` also publishes (the date additionally drives
+// ordering downstream). Only `false`/absent/unparseable is excluded.
+
+function isPublished(publish: unknown): boolean {
+  if (publish === true) return true;
+  if (typeof publish === "string" || publish instanceof Date) {
+    return !isNaN(new Date(publish).getTime());
+  }
+  return false;
+}
+
 // ─── Content Digest ──────────────────────────────────────────────
 
 function digest(content: string): string {
@@ -383,12 +397,39 @@ export function vaultLoader(options: VaultLoaderOptions): Loader {
 
       // ── 1. Glob markdown files ───────────────────────────────
 
-      const mdFiles = await glob(pattern, {
+      const globbedFiles = await glob(pattern, {
         cwd: vaultPath,
         ignore: ignorePatterns,
         absolute: true,
         follow: true,
       });
+
+      // `follow: true` is required (the vault path itself, or subfolders
+      // within it, may be symlinked in) but a RECIPROCAL symlink — e.g. a
+      // vault folder that links back to a directory containing the vault
+      // itself — turns that into a cycle: the same real file gets globbed
+      // repeatedly at increasing nesting depth. Dedupe by resolved real
+      // path rather than by nominal path so every physical note loads once.
+      const seenRealPaths = new Set<string>();
+      const mdFiles: string[] = [];
+      for (const filepath of globbedFiles) {
+        let realPath: string;
+        try {
+          realPath = await realpath(filepath);
+        } catch {
+          realPath = filepath;
+        }
+        if (seenRealPaths.has(realPath)) continue;
+        seenRealPaths.add(realPath);
+        mdFiles.push(filepath);
+      }
+
+      if (globbedFiles.length !== mdFiles.length) {
+        log.warn(
+          `${globbedFiles.length - mdFiles.length} duplicate file(s) skipped ` +
+            `(likely a symlink cycle within the vault — same real file reached via multiple paths).`,
+        );
+      }
 
       log.info(`Scanning ${mdFiles.length} files in vault...`);
       store.clear();
@@ -411,7 +452,7 @@ export function vaultLoader(options: VaultLoaderOptions): Loader {
 
         const { frontmatter, body } = parseFrontmatter(raw);
 
-        if (frontmatter.publish !== true) {
+        if (!isPublished(frontmatter.publish)) {
           skipped++;
           continue;
         }

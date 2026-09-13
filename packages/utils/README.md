@@ -2,7 +2,7 @@
 title: "@stnd/utils"
 aliases: []
 created: 2026-07-05 07:47
-modified: 2026-08-10T12:11:45.613Z
+modified: 2026-09-13T00:00:00.000Z
 last_audited: 2026-07-14
 audit_interval_days: 90
 next_audit: 2026-10-12
@@ -49,6 +49,7 @@ formatDate(new Date(), "dot"); // "24.03.14" — YY.MM.DD, two-digit year
 - `firstParagraph(content)`: Extracts the first paragraph of text.
 - `getReadingTime(text)`: Estimates reading time in minutes.
 - `numberOfWords(text)`: Accurate word count for various languages.
+- `escapeXml(str)`: Escapes the five reserved XML characters — for hand-built XML (RSS/Atom feeds, sitemaps).
 
 ### Filenames & IDs (`/filename.js`)
 - `isNanoId(str)`: Validates Nano ID format.

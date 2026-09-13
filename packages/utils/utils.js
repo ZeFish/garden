@@ -161,6 +161,20 @@ export function formatDate(date, format = "html") {
   return d.toLocaleDateString();
 }
 
+/**
+ * Escape the five reserved XML characters. Use for any text/attribute
+ * value interpolated into hand-built XML (RSS/Atom feeds, sitemaps).
+ */
+export function escapeXml(str) {
+  if (str === null || str === undefined) return "";
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&apos;");
+}
+
 // Extract first image URL from content
 export function extractFirstImage(content) {
   if (typeof content !== "string") return null;

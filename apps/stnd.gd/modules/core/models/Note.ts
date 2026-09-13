@@ -44,6 +44,11 @@ import {
   RAW_SANITIZER_MAP,
   QUOTED_TOKEN_SET,
 } from "@stnd/utils/theme-tokens";
+// Single source of truth for `publish:` semantics (chronological sort key
+// + the liveness gate used by every public listing/feed query below),
+// shared with Author.ts and User.canView() without a circular import —
+// see ./publish's own header for why it was extracted from here.
+import { GARDEN_ORDER_EXPR, GARDEN_IS_LIVE_EXPR } from "./publish";
 
 export interface WikiLinkToken {
   slug: string;
@@ -57,36 +62,6 @@ export interface WikiLinkToken {
 
 const noteLog = Log({ scope: "Note" }) as any;
 const CDN_PREFIX = "/cdn/";
-
-// L'ordre du jardin suit `publish:`. Ce champ accepte `true` — publie-la — ou
-// une date, qui veut dire « publie-la, et c'est cette date qui la situe ». On
-// distingue les deux par le type SQLite : le booléen JSON arrive en entier, la
-// date en texte. Sans date de publication on retombe sur le `created` du
-// frontmatter, puis sur l'horodatage d'insertion.
-//
-// Le tri reste lexical, ce qui est correct tant que les dates commencent par
-// AAAA-MM-JJ — c'est le cas de tout ce qu'écrit Obsidian, avec ou sans heure.
-function gardenOrderExpr(alias = "n."): string {
-  return `COALESCE(
-  CASE WHEN typeof(json_extract(${alias}frontmatter, '$.publish')) = 'text'
-       THEN json_extract(${alias}frontmatter, '$.publish') END,
-  json_extract(${alias}frontmatter, '$.created'),
-  ${alias}created_at
-)`;
-}
-const GARDEN_ORDER_EXPR = gardenOrderExpr();
-
-// A note whose GARDEN_ORDER_EXPR resolves to a future date is a scheduled
-// release — `publish:` still marks it visibility='public' immediately (it
-// syncs, it has a URL, the owner can already see and manage it), but public
-// LISTINGS must not surface it before its date, or "scheduled" is
-// meaningless. Append this to any WHERE clause that already filters to
-// public — never to a query the owner uses to manage their own queue
-// (visibility: "all"), which must show the schedule to be useful.
-function gardenNotFutureExpr(alias = "n."): string {
-  return `date(${gardenOrderExpr(alias)}) <= date('now')`;
-}
-const GARDEN_NOT_FUTURE_EXPR = gardenNotFutureExpr();
 
 export interface NoteData {
   nano_id: string;
@@ -1002,7 +977,7 @@ export class Note extends StandardModel<NoteData, Root> {
           LEFT JOIN "user" u ON n.owner_id = u.id
           WHERE n.owner_id = ?
             AND n.visibility = 'public'
-            AND ${GARDEN_NOT_FUTURE_EXPR}
+            AND ${GARDEN_IS_LIVE_EXPR}
             AND EXISTS (
               SELECT 1
               FROM json_each(n.frontmatter, '$.tags')
@@ -1174,7 +1149,7 @@ export class Note extends StandardModel<NoteData, Root> {
     try {
       const params: any[] = [];
       let query =
-        `SELECT n.*, u.username, u.custom_domain, u.custom_domain_verified FROM notes n LEFT JOIN "user" u ON n.owner_id = u.id WHERE n.visibility = 'public' AND ${GARDEN_NOT_FUTURE_EXPR} AND (n.expires_at IS NULL OR n.expires_at > datetime('now'))`;
+        `SELECT n.*, u.username, u.custom_domain, u.custom_domain_verified FROM notes n LEFT JOIN "user" u ON n.owner_id = u.id WHERE n.visibility = 'public' AND ${GARDEN_IS_LIVE_EXPR} AND (n.expires_at IS NULL OR n.expires_at > datetime('now'))`;
 
       if (ownerId) {
         query += " AND n.owner_id = ?";
@@ -1254,7 +1229,7 @@ export class Note extends StandardModel<NoteData, Root> {
         FROM notes n
         LEFT JOIN "user" u ON n.owner_id = u.id
         WHERE n.visibility = 'public'
-        AND ${GARDEN_NOT_FUTURE_EXPR}
+        AND ${GARDEN_IS_LIVE_EXPR}
         AND (n.expires_at IS NULL OR n.expires_at > datetime('now'))
         ${ownerId ? `AND n.owner_id = ?` : ""}
         ${myceliumFilter}
@@ -1312,7 +1287,7 @@ export class Note extends StandardModel<NoteData, Root> {
       // it for the logged-in author) — it must show the schedule, not hide
       // it. Every other caller here IS a public listing.
       if (visibility !== "all") {
-        conditions.push(GARDEN_NOT_FUTURE_EXPR);
+        conditions.push(GARDEN_IS_LIVE_EXPR);
       }
 
       conditions.push(
@@ -1489,7 +1464,7 @@ export class Note extends StandardModel<NoteData, Root> {
         ${ownerCondition}
         ${myceliumFilter}
         AND n.visibility = 'public'
-        AND ${GARDEN_NOT_FUTURE_EXPR}
+        AND ${GARDEN_IS_LIVE_EXPR}
         AND (n.expires_at IS NULL OR n.expires_at > datetime('now'))
         ORDER BY ${GARDEN_ORDER_EXPR} DESC
         LIMIT ? OFFSET ?
