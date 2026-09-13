@@ -2,7 +2,7 @@
 title: Garden
 aliases: []
 created: 2026-06-20 12:22
-modified: 2026-09-13 00:00
+modified: 2026-09-13 15:25
 last_audited: 2026-07-06
 audit_interval_days: 90
 next_audit: 2026-10-04
@@ -86,6 +86,7 @@ pnpm install
 pnpm dev               # Astro dev server (port 8089)
 pnpm dev:all           # Astro + Wrangler SSR context
 pnpm build             # production build validation
+pnpm check             # CI-safe build validation (forces local Cloudflare bindings during prerender)
 pnpm db:reset:local    # reset local D1
 ```
 
