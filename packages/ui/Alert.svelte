@@ -16,8 +16,8 @@
    * <Alert class="error" icon="✕" title="Failed">Something went wrong.</Alert>
    */
   let {
-    icon,
-    title,
+    icon = "",
+    title = "",
     class: className = "",
     style = "",
     children,

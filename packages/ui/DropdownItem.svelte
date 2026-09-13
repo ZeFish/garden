@@ -20,7 +20,7 @@
    * @property {(e: MouseEvent) => void} [onclick] - Click handler
    */
 
-  /** @type {DropdownItemProps} */
+  /** @type {DropdownItemProps & import('svelte/elements').HTMLAttributes<HTMLElement>} */
   let {
     children,
     label,

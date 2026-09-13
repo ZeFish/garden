@@ -45,12 +45,6 @@
     onconfirm?.();
   }
 
-  function handleKeydown(e) {
-    if (e.key === "Escape") {
-      e.preventDefault(); // Prevent default browser escape (which just closes it) so we can sync state
-      handleClose();
-    }
-  }
 </script>
 
 <!-- svelte-ignore a11y_click_events_have_key_events -->
@@ -58,7 +52,9 @@
 <dialog
   bind:this={dialog}
   class="std-dialog"
-  onclose={handleClose}
+  aria-label={title}
+  onkeydown={(event) => event.stopPropagation()}
+  onclose={() => { if (open) handleClose(); }}
   oncancel={(e) => {
     e.preventDefault();
     handleClose();

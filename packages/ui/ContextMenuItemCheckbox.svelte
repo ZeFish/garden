@@ -47,6 +47,7 @@
   role="menuitemcheckbox"
   aria-checked={checked}
   aria-disabled={disabled}
+  {disabled}
   {...props}
 >
   <div class="item-check">

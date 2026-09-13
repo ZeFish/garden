@@ -1,0 +1,12 @@
+/* Shared keyboard affordance, independent of hover or an app's button reset. */
+.std-menu-content [role^="menuitem"]:focus-visible,
+.std-dropdown > button:focus-visible,
+.std-dropdown-trigger:focus-visible,
+.std-popover > button:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
+}
+
+.std-menu-content [role^="menuitem"]:focus-visible {
+  background: var(--color-surface-highest);
+}

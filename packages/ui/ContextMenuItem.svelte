@@ -18,7 +18,7 @@
    * @property {() => void} [onclick] - Click handler
    */
 
-  /** @type {ContextMenuItemProps} */
+  /** @type {ContextMenuItemProps & import('svelte/elements').HTMLButtonAttributes} */
   let {
     children,
     label,
@@ -47,6 +47,7 @@
   onclick={handleClick}
   role="menuitem"
   aria-disabled={disabled}
+  {disabled}
   {...props}
 >
   {#if icon}
