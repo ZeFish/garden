@@ -46,6 +46,7 @@
     margin: auto;
     width: var(--dialog-width, min(90vw, 580px));
     max-width: calc(100vw - 32px);
+    height: var(--dialog-height, auto);
     max-height: var(--dialog-max-height, 88vh);
     overflow: hidden;
     background: var(--color-surface-low);
