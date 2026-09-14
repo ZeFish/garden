@@ -1199,7 +1199,7 @@ export class Note extends StandardModel<NoteData, Root> {
         : `AND NOT (
              EXISTS (
                SELECT 1 FROM "user" u2
-               WHERE u2.id = owner_id
+               WHERE u2.id = n.owner_id
                  AND u2.tier = 'paid'
                  AND json_extract(u2.settings, '$.profileDefaults.mycelium') = false
              )
@@ -1208,11 +1208,11 @@ export class Note extends StandardModel<NoteData, Root> {
       const countResult = await root.db
         .prepare(
           `SELECT COUNT(*) as count
-           FROM notes
-           WHERE visibility = 'public'
-           AND ${gardenNotFutureExpr("")}
-           AND (expires_at IS NULL OR expires_at > datetime('now'))
-           ${ownerId ? `AND owner_id = ?` : ""}
+           FROM notes n
+           WHERE n.visibility = 'public'
+           AND ${GARDEN_IS_LIVE_EXPR}
+           AND (n.expires_at IS NULL OR n.expires_at > datetime('now'))
+           ${ownerId ? `AND n.owner_id = ?` : ""}
            ${myceliumFilter}`,
         )
         .bind(...(ownerId ? [ownerId] : []))

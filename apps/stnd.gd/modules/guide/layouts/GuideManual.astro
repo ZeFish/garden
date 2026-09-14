@@ -60,10 +60,18 @@ const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
 <style>
   /* ─── Document shell ──────────────────────────────────────────── */
 
-  :root {
-    --gap-header: var(--gap-body) !important;
-    --line-width: 100% !important;
-    --body-max-width: 100% !important;
+  :global(body.manual-body),
+  :global(body:has(.manual-layout)) {
+    --gap-header: var(--gap-body);
+    --line-width: 100%;
+    --body-max-width: 100%;
+    max-width: 100%;
+  }
+
+  .manual-layout {
+    --gap-header: var(--gap-body);
+    --line-width: 100%;
+    --body-max-width: 100%;
     --font-monospace: "Berkeley Mono", "IBM Plex Mono", monospace;
     --font-text: var(--font-monospace);
     --font-header: var(--font-monospace);
@@ -75,6 +83,8 @@ const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
     --shadow-inset: none;
     --shadow-raised: none;
     --border: 1px solid var(--color-surface);
+
+    font-family: var(--font-text);
   }
 
   /* ─── Document header strip ───────────────────────────────────── */
@@ -331,7 +341,7 @@ const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
   }
 </style>
 
-<Base {title} {description} hideLayout={true} theme="technical">
+<Base {title} {description} hideLayout={true} theme="technical" class="manual-body">
   <div class="manual-layout grain ink">
     <!-- ── Document header strip ──────────────────────────── -->
     <div class="manual-header">

@@ -27,7 +27,7 @@ const uiLang = root?.user?.raw?.preferences?.uiLanguage || "en";
 // packages/core/Hook.astro) — the framework itself stays unaware that
 // "garden" or "personal domain" mean anything.
 const isPersonalDomain = root?.garden?.isPersonal ?? false;
-const activeScopes = isPersonalDomain ? [] : ["garden"];
+const activeScopes = isPersonalDomain ? [] : ["humanist"];
 
 interface Props {
   note?: any;

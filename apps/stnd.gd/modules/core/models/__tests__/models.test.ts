@@ -335,6 +335,57 @@ accent: "#ff0000"
     });
   });
 
+  describe("Note.feed", () => {
+    function createTrackingDb({ total = 0, rows = [] } = {}) {
+      const calls: Array<{ sql: string; params?: any[] }> = [];
+      return {
+        calls,
+        prepare(sql: string) {
+          const call: { sql: string; params?: any[] } = { sql };
+          calls.push(call);
+          return {
+            bind: (...params: any[]) => {
+              call.params = params;
+              const isCount = /SELECT COUNT/i.test(sql);
+              return {
+                first: async () => (isCount ? { count: total } : null),
+                all: async () => (isCount ? { results: [] } : { results: rows }),
+              };
+            },
+          };
+        },
+      };
+    }
+
+    it("executes feed queries without error and includes live expression in count and select", async () => {
+      const db = createTrackingDb({
+        total: 1,
+        rows: [
+          {
+            nano_id: "n1",
+            slug: "hello",
+            title: "Hello World",
+            owner_id: "1",
+            visibility: "public",
+            frontmatter: {},
+          },
+        ],
+      });
+      const root = createMockGarden({ db });
+
+      const result = await Note.feed(root, { limit: 10, offset: 0 });
+
+      expect(db.calls).toHaveLength(2);
+      const [countCall, selectCall] = db.calls;
+      expect(countCall.sql).toContain("FROM notes n");
+      expect(countCall.sql).toContain("n.visibility = 'public'");
+      expect(selectCall.sql).toContain("FROM notes n");
+      expect(selectCall.sql).toContain("n.visibility = 'public'");
+      expect(result.notes).toHaveLength(1);
+      expect(result.total).toBe(1);
+    });
+  });
+
   describe("actions.listMyNotes", () => {
     afterEach(() => {
       vi.restoreAllMocks();
