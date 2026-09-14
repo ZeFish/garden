@@ -7,8 +7,26 @@ const { prompt } = enquirer;
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// src/commands/create-garden.js -> ../../templates/garden
-const TEMPLATE_DIR = path.resolve(__dirname, "../../templates/garden");
+// src/commands/create-garden.js -> ../../templates
+const TEMPLATES_ROOT = path.resolve(__dirname, "../../templates");
+
+const TEMPLATES = {
+  garden: {
+    dir: "garden",
+    label: "Standard Garden",
+    desc: "Digital garden with static markdown pages",
+  },
+  landing: {
+    dir: "landing",
+    label: "Landing Page",
+    desc: "Showcase landing with Swiss grid, hero, and typography specimen",
+  },
+  blog: {
+    dir: "blog",
+    label: "Personal Blog",
+    desc: "Chronological articles with reading time, tags, and book typography",
+  },
+};
 
 // Never copy build artifacts or local dev state into a fresh garden.
 const IGNORE = new Set([
@@ -45,15 +63,72 @@ function copyRecursive(src, dest, transform = null) {
 }
 
 export async function createGarden(args) {
-  let projectName = args[0];
+  let templateChoice = null;
+  let projectName = null;
+
+  for (let i = 0; i < args.length; i++) {
+    const arg = args[i];
+    if (arg === "-t" || arg === "--template") {
+      templateChoice = args[i + 1];
+      i++;
+    } else if (arg.startsWith("--template=")) {
+      templateChoice = arg.split("=")[1];
+    } else if (!projectName && !arg.startsWith("-")) {
+      projectName = arg;
+    }
+  }
+
+  if (templateChoice) {
+    const key = templateChoice.toLowerCase();
+    if (!TEMPLATES[key]) {
+      console.error(
+        `❌ Unknown template "${templateChoice}". Available templates: ${Object.keys(TEMPLATES).join(", ")}`,
+      );
+      process.exit(1);
+    }
+    templateChoice = key;
+  } else if (process.stdout.isTTY) {
+    try {
+      const res = await prompt({
+        type: "select",
+        name: "template",
+        message: "Choose a project template:",
+        choices: [
+          {
+            name: "garden",
+            message: "Standard Garden  (Digital garden with markdown pages)",
+          },
+          {
+            name: "landing",
+            message: "Landing Page     (Showcase landing with Swiss grid & hero)",
+          },
+          {
+            name: "blog",
+            message: "Personal Blog    (Articles, reading time & book typography)",
+          },
+        ],
+      });
+      templateChoice = res.template;
+    } catch {
+      process.exit(0);
+    }
+  } else {
+    templateChoice = "garden";
+  }
 
   if (!projectName) {
+    const defaultName =
+      templateChoice === "blog"
+        ? "my-blog"
+        : templateChoice === "landing"
+          ? "my-landing"
+          : "my-garden";
     try {
       const response = await prompt({
         type: "input",
         name: "name",
-        message: "Name of your new garden?",
-        initial: "my-garden",
+        message: `Name of your new ${TEMPLATES[templateChoice].label.toLowerCase()}?`,
+        initial: defaultName,
       });
       projectName = response.name;
     } catch {
@@ -80,11 +155,14 @@ export async function createGarden(args) {
     process.exit(1);
   }
 
-  console.log(`🌱 Growing garden in: ${cleanName} ...`);
+  const templateDir = path.resolve(TEMPLATES_ROOT, TEMPLATES[templateChoice].dir);
+  console.log(
+    `🌱 Creating ${TEMPLATES[templateChoice].label} in: ${cleanName} ...`,
+  );
 
   // 1. Copy template, hydrating placeholders.
   const hydrate = (text) => text.replace(/\{\{PROJECT_NAME\}\}/g, cleanName);
-  copyRecursive(TEMPLATE_DIR, targetDir, hydrate);
+  copyRecursive(templateDir, targetDir, hydrate);
 
   // 2. Write .gitignore (npm strips committed .gitignore from packages).
   fs.writeFileSync(
@@ -95,7 +173,7 @@ export async function createGarden(args) {
   );
 
   console.log(`
-✅  Garden created — ${cleanName}
+✅  ${TEMPLATES[templateChoice].label} created — ${cleanName}
 
     cd ${cleanName}
     pnpm install

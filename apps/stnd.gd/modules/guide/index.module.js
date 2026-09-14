@@ -14,5 +14,13 @@ export default {
       path: "/guide/[...slug]",
       entrypoint: "./routes/[...slug].astro",
     },
+    {
+      path: "/docs",
+      entrypoint: "./routes/docs-redirect.astro",
+    },
+    {
+      path: "/docs/[...slug]",
+      entrypoint: "./routes/docs-redirect.astro",
+    },
   ],
 };

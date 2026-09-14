@@ -1,13 +1,13 @@
 ---
 /**
- * Manual.astro — Standard Manual Layout for Standard Garden
+ * GuideManual.astro — Standard Manual Layout for Standard Garden
  *
  * A technical documentation layout styled as a proper spec document.
  * Ported from stnd.build to provide a consistent look across the ecosystem.
  */
 
 import Base from "@modules/core/layouts/Base.astro";
-import { Press } from "@stnd/press";
+import { CHAPTERS, chapterOf, getGuidePages, pagesByChapter } from "../pages.js";
 
 interface Heading {
   depth: number;
@@ -34,24 +34,33 @@ const {
 } = Astro.props;
 
 // Build a stable document reference from the title slug
-const slug = title
+const titleSlug = title
   .toLowerCase()
   .replace(/[^a-z0-9]+/g, "-")
   .replace(/^-|-$/g, "");
 
-const ref = docId ?? `${section}-${slug.toUpperCase().slice(0, 8)}`;
+const ref = docId ?? `${section}-${titleSlug.toUpperCase().slice(0, 8)}`;
 
 const now = new Date();
 const dateStr = now.toISOString().split("T")[0];
 
-// Collect content docs for sidebar navigation
-const glob = import.meta.glob("../content/**/*.md", {
-  query: "?raw",
-  import: "default",
-  eager: true,
-});
-const allPages = Press.fromGlob(glob);
-const pageList = allPages.map((p) => ({ title: p.title, slug: p.slug }));
+// Collect guide content for sidebar navigation organized by chapter
+const allPages = getGuidePages();
+const currentChapter = currentSlug ? chapterOf(currentSlug) : undefined;
+const currentChapterSlug = currentChapter?.slug;
+
+const shelves = CHAPTERS.map((chapter) => ({
+  slug: chapter.slug,
+  title: chapter.title,
+  items: pagesByChapter(chapter.slug, allPages).map((p) => {
+    const slug = p.canonicalSlug || p.slug;
+    return {
+      slug,
+      title: p.title,
+      active: slug === currentSlug || p.slug === currentSlug,
+    };
+  }),
+}));
 
 // Only render headings depth 2 and 3 in the TOC
 const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
@@ -143,6 +152,15 @@ const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
     padding-right: var(--space);
   }
 
+  .sidebar-chapter {
+    position: relative;
+    margin-bottom: var(--space);
+  }
+
+  .sidebar-chapter[data-collapsed] .sidebar-pages {
+    display: none;
+  }
+
   .sidebar-label {
     font-family: var(--font-monospace);
     font-size: var(--size-3xs);
@@ -152,6 +170,22 @@ const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
     padding-bottom: var(--space-half);
     margin-bottom: var(--space-half);
     border-bottom: var(--border);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    user-select: none;
+  }
+
+  .sidebar-label .expand-icon {
+    display: inline-block;
+    transition: transform var(--transition);
+    font-size: var(--size-xs);
+    line-height: 1;
+  }
+
+  .sidebar-label[data-collapsed] .expand-icon {
+    transform: rotate(-90deg);
   }
 
   .sidebar-nav {
@@ -166,16 +200,18 @@ const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
 
   /* Document pages list */
   .sidebar-pages {
-    margin-bottom: var(--space-2);
+    margin-bottom: var(--space);
   }
 
   .sidebar-pages a {
+    position: relative;
     display: block;
     font-size: var(--size-2xs);
     font-family: var(--font-monospace);
     color: var(--color-muted);
     text-decoration: none;
     padding-block: var(--space-d6);
+    padding-left: var(--space-d2);
     letter-spacing: 0.04em;
     transition: color var(--transition);
   }
@@ -187,6 +223,17 @@ const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
 
   .sidebar-pages a[data-active] {
     font-weight: 600;
+  }
+
+  .sidebar-pages a[data-active]::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 2px;
+    height: 1.4em;
+    background: var(--color-accent, currentColor);
   }
 
   /* TOC within current doc */
@@ -209,6 +256,7 @@ const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
   }
 
   .toc-list a {
+    position: relative;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -218,6 +266,7 @@ const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
     color: var(--color-muted);
     text-decoration: none;
     padding-block: var(--space-d8);
+    padding-left: var(--space-d2);
     letter-spacing: 0.03em;
     transition: color var(--transition);
     line-height: var(--line-height);
@@ -232,8 +281,90 @@ const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
     font-weight: 600;
   }
 
+  .toc-list a[data-active]::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 2px;
+    height: 1.4em;
+    background: var(--color-accent, currentColor);
+  }
+
   .toc-list [data-depth="3"] {
     padding-left: var(--space-d2);
+    font-size: var(--size-3xs);
+    opacity: 0.7;
+  }
+
+  /* ─── Content TOC (Sticky at top) ─────────────────────────────── */
+
+  .content-toc-wrapper {
+    background: var(--color-background);
+    border-bottom: var(--border);
+    padding: var(--space) 0;
+    margin-bottom: var(--space);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+
+  .content-toc-heading {
+    font-family: var(--font-monospace);
+    font-size: var(--size-3xs);
+    color: var(--color-muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: var(--space-half);
+  }
+
+  .content-toc-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space);
+  }
+
+  .content-toc-list li {
+    margin: 0;
+  }
+
+  .content-toc-list a {
+    position: relative;
+    display: inline-flex;
+    gap: var(--space-d4);
+    align-items: baseline;
+    font-size: var(--size-2xs);
+    font-family: var(--font-monospace);
+    color: var(--color-muted);
+    text-decoration: none;
+    letter-spacing: 0.03em;
+    transition: color var(--transition);
+  }
+
+  .content-toc-list a:hover,
+  .content-toc-list a[data-active] {
+    color: var(--color-foreground);
+  }
+
+  .content-toc-list a[data-active] {
+    font-weight: 600;
+  }
+
+  .content-toc-list a[data-active]::after {
+    content: "";
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: var(--color-accent, currentColor);
+  }
+
+  .content-toc-list [data-depth="3"] {
     font-size: var(--size-3xs);
     opacity: 0.7;
   }
@@ -338,6 +469,21 @@ const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
     .manual-content {
       padding-left: 0;
     }
+
+    .content-toc-wrapper {
+      position: static;
+      border-bottom: none;
+      padding: var(--space) 0;
+      margin-bottom: var(--space);
+    }
+
+    .content-toc-list {
+      gap: var(--space-half);
+    }
+
+    .content-toc-list a {
+      font-size: var(--size-3xs);
+    }
   }
 </style>
 
@@ -346,7 +492,7 @@ const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
     <!-- ── Document header strip ──────────────────────────── -->
     <div class="manual-header">
       <span class="left"><a href="/">standard.garden</a> · Guide</span>
-      <span class="center">SYSTEM GUIDE</span>
+      <span class="center"><a href="/guide/">GARDEN GUIDE</a></span>
       <span class="right">{ref} · {dateStr}</span>
     </div>
 
@@ -354,28 +500,46 @@ const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
     <div class="manual-shell">
       <!-- ── Sidebar ──────────────────────────────────────── -->
       <aside class="manual-sidebar">
-        <div class="sidebar-label">Guides</div>
-        <nav aria-label="Guide pages">
-          <ul class="sidebar-nav sidebar-pages no-bullet no-rhythm">
-            {
-              pageList.map((p) => (
-                <li>
-                  <a
-                    href={`/docs/${p.slug}`}
-                    data-active={p.slug === currentSlug ? "" : undefined}
-                  >
-                    {p.title}
-                  </a>
-                </li>
-              ))
-            }
-          </ul>
-        </nav>
+        {
+          shelves.map((shelf) => (
+            <div class="sidebar-chapter" data-chapter={shelf.slug}>
+              <div
+                class="sidebar-label"
+                role="button"
+                tabindex="0"
+                data-collapsed={shelf.slug !== currentChapterSlug ? "" : undefined}
+                aria-expanded={shelf.slug === currentChapterSlug ? "true" : "false"}
+                aria-controls={`sidebar-nav-${shelf.slug}`}
+              >
+                <span>{shelf.title}</span>
+                <span class="expand-icon">▼</span>
+              </div>
+              <nav
+                id={`sidebar-nav-${shelf.slug}`}
+                aria-label={shelf.title}
+                style={shelf.slug !== currentChapterSlug ? "display: none;" : ""}
+              >
+                <ul class="sidebar-nav sidebar-pages no-bullet no-rhythm">
+                  {shelf.items.map((p) => (
+                    <li>
+                      <a
+                        href={`/guide/${p.slug}`}
+                        data-active={p.active ? "" : undefined}
+                      >
+                        {p.title}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            </div>
+          ))
+        }
 
         {
           tocHeadings.length > 0 && (
             <>
-              <div class="toc-heading">On this page</div>
+              <div class="toc-heading">§ In sidebar</div>
               <nav aria-label="Table of contents">
                 <ul class="toc-list no-bullet no-rhythm">
                   {tocHeadings.map((h) => (
@@ -400,6 +564,25 @@ const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
           {description && <p class="manual-description">{description}</p>}
         </div>
 
+        {
+          tocHeadings.length > 0 && (
+            <div class="content-toc-wrapper">
+              <div class="content-toc-heading">On this page</div>
+              <nav aria-label="Table of contents">
+                <ul class="content-toc-list no-bullet no-rhythm">
+                  {tocHeadings.map((h) => (
+                    <li>
+                      <a href={`#${h.slug}`} data-depth={h.depth}>
+                        {h.text}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            </div>
+          )
+        }
+
         <article class="manual-prose prose rhythm">
           <slot />
         </article>
@@ -415,10 +598,13 @@ const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
   {tocHeadings.length > 0 && (
     <script is:inline>
       (function () {
-        const tocLinks = document.querySelectorAll('.toc-list a[href^="#"]');
-        if (tocLinks.length === 0) return;
+        const sidebarTocLinks = document.querySelectorAll('.toc-list a[href^="#"]');
+        const contentTocLinks = document.querySelectorAll('.content-toc-list a[href^="#"]');
+        const allTocLinks = [...sidebarTocLinks, ...contentTocLinks];
 
-        const ids = [...tocLinks].map((a) => a.getAttribute('href').slice(1));
+        if (allTocLinks.length === 0) return;
+
+        const ids = [...allTocLinks].map((a) => a.getAttribute('href').slice(1));
         const targets = ids
           .map((id) => document.getElementById(id))
           .filter(Boolean);
@@ -440,7 +626,7 @@ const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
               current = visible[0].target.id;
             }
 
-            tocLinks.forEach((link) => {
+            allTocLinks.forEach((link) => {
               if (link.getAttribute('href') === `#${current}`) {
                 link.setAttribute('data-active', '');
               } else {
@@ -455,4 +641,43 @@ const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
       })();
     </script>
   )}
+
+  <script is:inline>
+    // Handle collapsible chapters in sidebar
+    const initSidebarChapters = () => {
+      const labels = document.querySelectorAll('.sidebar-label:not([data-chapter-init])');
+      labels.forEach((label) => {
+        label.setAttribute('data-chapter-init', '');
+
+        const toggle = () => {
+          const chapter = label.closest('.sidebar-chapter');
+          const nav = chapter?.querySelector('nav');
+          const isCollapsed = label.hasAttribute('data-collapsed');
+
+          if (isCollapsed) {
+            label.removeAttribute('data-collapsed');
+            label.setAttribute('aria-expanded', 'true');
+            if (nav) nav.style.display = '';
+          } else {
+            label.setAttribute('data-collapsed', '');
+            label.setAttribute('aria-expanded', 'false');
+            if (nav) nav.style.display = 'none';
+          }
+        };
+
+        label.addEventListener('click', toggle);
+
+        // Allow keyboard navigation
+        label.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            toggle();
+          }
+        });
+      });
+    };
+
+    initSidebarChapters();
+    document.addEventListener('astro:page-load', initSidebarChapters);
+  </script>
 </Base>

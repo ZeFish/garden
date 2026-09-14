@@ -1,0 +1,25 @@
+---
+interface Props {
+  projectName?: string;
+}
+
+const { projectName = "Standard Project" } = Astro.props;
+---
+
+<section class="box py-16 sm:py-10">
+  <div class="grid-12">
+    <div class="col-8 sm:col-full">
+      <p class="spec text-xs uppercase tracking-widest text-accent mb-3">System 01 &mdash; Engineered for the edge</p>
+      <h1 class="text-4xl sm:text-3xl font-bold tracking-tight mb-6">
+        Typographic precision.<br />Zero runtime friction.
+      </h1>
+      <p class="prose text-lg opacity-85 mb-8 max-w-xl">
+        Welcome to {projectName}. Powered by Standard's golden-ratio scales, baseline grid rhythm, and vertical-slice architecture. Beautiful by default, efficient by design.
+      </p>
+      <div class="flex gap-4">
+        <a href="#features" class="button button-primary">Explore Features &darr;</a>
+        <a href="#specimen" class="button button-outline">View Specimen</a>
+      </div>
+    </div>
+  </div>
+</section>

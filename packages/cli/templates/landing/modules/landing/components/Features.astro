@@ -1,0 +1,38 @@
+---
+const features = [
+  {
+    code: "01",
+    title: "Baseline Rhythm",
+    description: "Headings, paragraphs, and list elements snap directly to an optical baseline grid.",
+  },
+  {
+    code: "02",
+    title: "Vertical Slices",
+    description: "Application features live in isolated modules with zero global router clutter.",
+  },
+  {
+    code: "03",
+    title: "Edge Native",
+    description: "Instantaneous static delivery on Cloudflare Workers edge nodes across the globe.",
+  },
+];
+---
+
+<section id="features" class="box py-14 border-top">
+  <div class="grid-12">
+    <div class="col-12 mb-8">
+      <span class="spec text-xs uppercase tracking-wider opacity-60">System Specifications</span>
+      <h2 class="text-2xl font-bold mt-1">Core Architecture</h2>
+    </div>
+
+    {features.map((feat) => (
+      <div class="col-4 sm:col-full border p-6 flex flex-col justify-between">
+        <div>
+          <span class="spec text-xs text-accent font-mono block mb-2">{feat.code}</span>
+          <h3 class="text-xl font-semibold mb-2">{feat.title}</h3>
+          <p class="text-sm opacity-80 leading-relaxed">{feat.description}</p>
+        </div>
+      </div>
+    ))}
+  </div>
+</section>

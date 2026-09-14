@@ -23,34 +23,29 @@ garden-short: https://stnd.gd/sVwiaF
 
 # @[stnd](../README)/cli
 
-The `stnd` scaffolding CLI — bootstrap a new Standard garden, or scaffold a vertical slice inside an existing one.
+The `stnd` scaffolding CLI — bootstrap a new Standard project (digital garden, landing page, or personal blog), or scaffold a vertical slice inside an existing one.
 
 ## Commands
 
 ```bash
-stnd new <name>       # Bootstrap a new garden (a full Standard project)
-stnd module <name>    # Scaffold a vertical slice in the current garden
-stnd help             # Show usage
+stnd new <name>                      # Bootstrap a new project (prompts for template if omitted)
+stnd new <name> -t <template>        # Specify template: garden, landing, blog
+stnd module <name>                   # Scaffold a vertical slice in the current project
+stnd help                            # Show usage
 # aliases: create → new,  slice → module
 ```
 
-Names are normalized to a safe kebab-case directory/id (`"My Garden"` → `my-garden`), while the raw name is kept for the project title.
+Names are normalized to a safe kebab-case directory/id (`"My Project"` → `my-project`), while the raw name is kept for the project title.
+
+## Available Templates
+
+- `garden` (default): Digital garden with markdown pages in `modules/pages/`.
+- `landing`: High-impact landing page with Swiss 12-column grid, hero section, features list, and typography specimen in `modules/landing/`.
+- `blog`: Personal blog with articles in `modules/blog/content/posts/`, estimated reading time, tag filtering, and book typography.
 
 ## What it produces
 
-`stnd new` copies `templates/garden/` (skipping `node_modules`, `.astro`, `.turbo`, `dist`, `.git`), hydrates `{{PROJECT_NAME}}`, and writes a `.gitignore`. The result is a working garden:
-
-```yml
-my-garden/
-  astro.config.mjs        # output: "server" + Cloudflare adapter + standard()
-  package.json            # real published version ranges (no workspace:*)
-  tsconfig.json
-  modules/pages/          # a starter vertical slice
-    index.module.js       #   routes generated from Markdown
-    routes/[...slug].astro
-    content/index.md      #   permalink: "/"
-    content/about.md      #   → /about (slug from path)
-```
+`stnd new` copies the selected template from `templates/<template>/` (skipping `node_modules`, `.astro`, `.turbo`, `dist`, `.git`), hydrates `{{PROJECT_NAME}}`, and writes a `.gitignore`. The result is a fully functional Standard project ready for local dev or edge deployment.
 
 `stnd module` reads `moduleFolder` from the garden’s Astro config (default `modules`) and scaffolds `templates/plugin/` as `modules/<name>/`, hydrating `{{id}}` / `{{name}}`. The manifest ships with every hook and route commented out, so a fresh module loads cleanly with zero extra files.
 

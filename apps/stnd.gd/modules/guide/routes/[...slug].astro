@@ -1,38 +1,51 @@
 ---
 /**
  * Dynamic content route for the Standard Garden Guide.
- * Renders files from Kernel/Guide using a minimalist, theme-aware layout.
+ * Renders guide documentation using the spec-sheet GuideManual layout.
  */
 
-import GuideLayout from "../layouts/GuideLayout.astro";
+import GuideManual from "../layouts/GuideManual.astro";
 import { Press } from "@stnd/press";
+import { getGuidePages, normalizeGuideSlug } from "../pages.js";
 import { resolveGuideSlug } from "../server/slug-resolver";
 
 export const prerender = false;
 
-// The slug from the URL
 const { slug } = Astro.params;
+if (!slug) {
+  return Astro.redirect("/guide");
+}
 
-// Load all guide content from the vault
-const glob = import.meta.glob(
-  [
-    "../content/1-philosophy/**/*.md",
-    "../content/2-getting-started/**/*.md",
-    "../content/3-protocols/**/*.md",
-  ],
-  {
-    query: "?raw",
-    import: "default",
-    eager: true,
-  },
+const allPages = getGuidePages();
+const canonicalInput = normalizeGuideSlug(slug);
+
+let page = allPages.find(
+  (p) => (p.canonicalSlug || p.slug) === canonicalInput || p.slug === slug,
 );
 
-const allPages = Press.fromGlob(glob);
-
-const page = allPages.find((p) => p.slug === slug);
+if (!page) {
+  // Try resolving through alias resolver
+  const resolvedSlug = resolveGuideSlug(slug, allPages);
+  if (resolvedSlug) {
+    const resolvedCanonical = normalizeGuideSlug(resolvedSlug);
+    page = allPages.find(
+      (p) => (p.canonicalSlug || p.slug) === resolvedCanonical || p.slug === resolvedSlug,
+    );
+    if (page && slug !== (page.canonicalSlug || page.slug)) {
+      return Astro.redirect(`/guide/${page.canonicalSlug || page.slug}`, 301);
+    }
+  }
+}
 
 if (!page) {
   return Astro.redirect("/404");
+}
+
+const currentSlug = page.canonicalSlug || page.slug;
+
+// If URL has legacy prefix (e.g. 1-getting-started/welcome), redirect to canonical
+if (slug !== currentSlug && slug === page.legacySlug) {
+  return Astro.redirect(`/guide/${currentSlug}`, 301);
 }
 
 const press = new Press(page.content);
@@ -40,13 +53,30 @@ await press.parse();
 
 const title = press.frontmatter.title || press.title;
 const description = press.frontmatter.description;
-const html = press.html.replace(
-  /href="\/docs\/([^"#]+)(#[^"]*)?"/g,
-  (_full, rawSlug: string, hash: string | undefined) => {
-    const resolved = resolveGuideSlug(rawSlug, allPages) ?? rawSlug;
-    return `href="/guide/${resolved}${hash ?? ""}"`;
-  },
-);
+
+// Replace all legacy docs and relative links with clean canonical guide links
+let html = press.html
+  .replace(
+    /href="\/docs\/([^"#]+)(#[^"]*)?"/g,
+    (_full, rawSlug: string, hash: string | undefined) => {
+      const resolved = resolveGuideSlug(rawSlug, allPages) ?? rawSlug;
+      return `href="/guide/${normalizeGuideSlug(resolved)}${hash ?? ""}"`;
+    },
+  )
+  .replace(
+    /href="(?:\.\.\/)+[^"]*docs\/([^"#]+)(#[^"]*)?"/g,
+    (_full, rawSlug: string, hash: string | undefined) => {
+      const resolved = resolveGuideSlug(rawSlug, allPages) ?? rawSlug;
+      return `href="/guide/${normalizeGuideSlug(resolved)}${hash ?? ""}"`;
+    },
+  )
+  .replace(
+    /href="(?:\.\/)?([^"#]+\.md)(#[^"]*)?"/g,
+    (_full, rawFile: string, hash: string | undefined) => {
+      const resolved = resolveGuideSlug(rawFile, allPages) ?? rawFile;
+      return `href="/guide/${normalizeGuideSlug(resolved)}${hash ?? ""}"`;
+    },
+  );
 
 // Extract headings for the TOC
 const headings: { depth: number; text: string; slug: string }[] = [];
@@ -59,11 +89,11 @@ while ((match = headingRegex.exec(press.html)) !== null) {
 }
 ---
 
-<GuideLayout 
+<GuideManual 
   {title} 
   {description} 
   {headings} 
-  currentSlug={slug}
+  {currentSlug}
 >
   <Fragment set:html={html} />
-</GuideLayout>
+</GuideManual>

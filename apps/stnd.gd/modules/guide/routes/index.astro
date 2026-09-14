@@ -5,68 +5,16 @@
  */
 
 import GuideManual from "../layouts/GuideManual.astro";
-import { Press } from "@stnd/press";
+import { CHAPTERS, getGuidePages, pagesByChapter } from "../pages.js";
 
 export const prerender = false;
 
-const glob = import.meta.glob(
-  [
-    "../content/1-philosophy/**/*.md",
-    "../content/2-getting-started/**/*.md",
-    "../content/3-protocols/**/*.md",
-  ],
-  {
-    query: "?raw",
-    import: "default",
-    eager: true,
-  },
-);
+const allPages = getGuidePages();
 
-const allPages = Press.fromGlob(glob);
-
-// Map categories to user-friendly titles
-const CATEGORY_MAP: Record<string, string> = {
-  "1-getting-started": "Chapter I: Getting Started",
-  "2-philosophy": "Chapter II: Philosophy",
-  "3-protocols": "Chapter III: Protocols",
-};
-
-// Group by category (first part of permalink)
-const grouped = allPages.reduce(
-  (acc, page) => {
-    const permalink = page.slug;
-    const categoryRaw = permalink.includes("/")
-      ? permalink.split("/")[0]
-      : "General";
-    const category = CATEGORY_MAP[categoryRaw] || categoryRaw.charAt(0).toUpperCase() + categoryRaw.slice(1);
-
-    if (!acc[category]) acc[category] = [];
-    acc[category].push(page);
-    return acc;
-  },
-  {} as Record<string, any[]>,
-);
-
-// Sort pages inside each category by title (decimals sort naturally: 1.1, 1.2...)
-Object.keys(grouped).forEach((cat) => {
-  grouped[cat].sort((a, b) => a.title.localeCompare(b.title));
-});
-
-// Reader's journey first, reference last
-const CATEGORY_ORDER = [
-  "Chapter I: Getting Started",
-  "Chapter II: Philosophy",
-  "Chapter III: Protocols",
-  "General",
-];
-const categories = Object.keys(grouped).sort((a, b) => {
-  const ia = CATEGORY_ORDER.indexOf(a);
-  const ib = CATEGORY_ORDER.indexOf(b);
-  if (ia !== -1 && ib !== -1) return ia - ib;
-  if (ia !== -1) return -1;
-  if (ib !== -1) return 1;
-  return a.localeCompare(b);
-});
+const chaptersWithPages = CHAPTERS.map((chapter) => ({
+  ...chapter,
+  pages: pagesByChapter(chapter.slug, allPages),
+})).filter((c) => c.pages.length > 0);
 ---
 
 <GuideManual
@@ -74,12 +22,12 @@ const categories = Object.keys(grouped).sort((a, b) => {
   description="Everything you need to know about using and publishing on Standard Garden."
 >
   {
-    categories.map((cat) => (
+    chaptersWithPages.map((chapter) => (
       <section class="guide-section">
-        <h2 class="cat-title">{cat}</h2>
+        <h2 class="cat-title">{chapter.title}</h2>
         <div class="guide-grid-simple">
-          {grouped[cat].map((page) => (
-            <a href={`/guide/${page.slug}`} class="guide-card no-decoration">
+          {chapter.pages.map((page) => (
+            <a href={`/guide/${page.canonicalSlug || page.slug}`} class="guide-card no-decoration">
               <h3 class="guide-card-title">{page.title}</h3>
               {page.description && (
                 <p class="guide-card-desc">{page.description}</p>
@@ -113,7 +61,7 @@ const categories = Object.keys(grouped).sort((a, b) => {
   .guide-card {
     padding: var(--space-half);
     border: var(--border);
-    background: var(--color-surface-low);
+    background: var(--color-surface-low, var(--color-surface));
     transition:
       transform var(--transition),
       border-color var(--transition);

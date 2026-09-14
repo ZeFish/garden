@@ -1,0 +1,22 @@
+---
+/**
+ * Legacy docs redirect route.
+ * Permanently redirects legacy /docs and /docs/[...slug] paths to canonical /guide paths.
+ */
+import { resolveGuideSlug } from "../server/slug-resolver";
+import { getGuidePages, normalizeGuideSlug } from "../pages.js";
+
+export const prerender = false;
+
+const { slug } = Astro.params;
+
+if (!slug) {
+  return Astro.redirect("/guide", 301);
+}
+
+const allPages = getGuidePages();
+const resolved = resolveGuideSlug(slug, allPages);
+const targetSlug = resolved ? normalizeGuideSlug(resolved) : normalizeGuideSlug(slug);
+
+return Astro.redirect(`/guide/${targetSlug}`, 301);
+---

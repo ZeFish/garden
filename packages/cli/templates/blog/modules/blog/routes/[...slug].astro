@@ -1,0 +1,60 @@
+---
+export const prerender = true;
+import { getAllPosts } from "../helpers.js";
+
+export async function getStaticPaths() {
+  const rawPosts = import.meta.glob("../content/posts/*.md", { eager: true });
+  const posts = getAllPosts(rawPosts);
+
+  return posts.map((post) => ({
+    params: { slug: post.slug },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const { Content } = post;
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{post.title} — {{PROJECT_NAME}}</title>
+  </head>
+  <body class="rhythm inky">
+    <article class="box prose max-w-prose mx-auto py-16 sm:py-10">
+      <nav class="mb-10">
+        <a href="/" class="spec text-xs opacity-60 hover:opacity-100">&larr; Back to Journal</a>
+      </nav>
+
+      <header class="mb-10 border-bottom pb-6">
+        <div class="flex items-center justify-between text-xs spec opacity-60 mb-2">
+          <time datetime={post.date}>{post.date}</time>
+          <span>{post.readingTime} min read</span>
+        </div>
+        <h1 class="text-3xl font-bold tracking-tight mb-4">{post.title}</h1>
+        {post.description && (
+          <p class="text-lg opacity-80 leading-snug">{post.description}</p>
+        )}
+        {post.tags.length > 0 && (
+          <div class="flex gap-2 mt-4">
+            {post.tags.map((tag: string) => (
+              <span class="spec text-xs px-2 py-0.5 border opacity-60">#{tag}</span>
+            ))}
+          </div>
+        )}
+      </header>
+
+      <div class="content rhythm">
+        <Content />
+      </div>
+
+      <footer class="mt-16 pt-8 border-top text-xs spec opacity-60">
+        <p>Published in {{PROJECT_NAME}}. Written in Markdown, typeset by Standard.</p>
+      </footer>
+    </article>
+  </body>
+</html>

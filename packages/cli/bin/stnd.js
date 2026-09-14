@@ -7,12 +7,15 @@ import { createModule } from "../src/commands/create-module.js";
 const [, , command, ...args] = process.argv;
 
 const HELP = `
-🌿 Standard Garden CLI
+🌿 Standard CLI
 
 Usage:
-  stnd new <name>       Bootstrap a new garden (a full Standard project)
-  stnd module <name>    Scaffold a vertical slice inside the current garden
-  stnd help             Show this help
+  stnd new <name> [options]    Bootstrap a new Standard project
+  stnd module <name>           Scaffold a vertical slice inside the current project
+  stnd help                    Show this help
+
+Options:
+  -t, --template <name>        Template to use: garden, landing, blog (default: garden)
 
 Aliases:
   create → new       slice → module

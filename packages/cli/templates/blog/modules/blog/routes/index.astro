@@ -1,0 +1,59 @@
+---
+export const prerender = true;
+import { getAllPosts } from "../helpers.js";
+
+const rawPosts = import.meta.glob("../content/posts/*.md", { eager: true });
+const posts = getAllPosts(rawPosts);
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{{PROJECT_NAME}} — Journal</title>
+  </head>
+  <body class="rhythm inky">
+    <div class="box max-w-2xl mx-auto py-16 sm:py-10">
+      <header class="mb-14 border-bottom pb-6">
+        <span class="spec text-xs uppercase tracking-widest text-accent mb-2 block">Standard / Journal</span>
+        <h1 class="text-3xl font-bold tracking-tight mb-2">{{PROJECT_NAME}}</h1>
+        <p class="opacity-70 text-sm">Reflections, architectural notes, and essays.</p>
+      </header>
+
+      <main class="space-y-12">
+        {posts.length === 0 ? (
+          <p class="opacity-60 text-sm spec">No posts published yet.</p>
+        ) : (
+          posts.map((post) => (
+            <article class="group">
+              <div class="flex items-baseline justify-between text-xs spec opacity-60 mb-1">
+                <time datetime={post.date}>{post.date}</time>
+                <span>{post.readingTime} min read</span>
+              </div>
+              <h2 class="text-xl font-bold mb-2">
+                <a href={`/posts/${post.slug}`} class="hover:underline">{post.title}</a>
+              </h2>
+              {post.description && (
+                <p class="opacity-80 text-sm mb-3 leading-relaxed">{post.description}</p>
+              )}
+              {post.tags.length > 0 && (
+                <div class="flex gap-2 flex-wrap">
+                  {post.tags.map((tag) => (
+                    <span class="spec text-xs px-2 py-0.5 border opacity-60">#{tag}</span>
+                  ))}
+                </div>
+              )}
+            </article>
+          ))
+        )}
+      </main>
+
+      <footer class="mt-20 pt-8 border-top text-xs spec opacity-60 flex justify-between">
+        <span>&copy; {new Date().getFullYear()} {{PROJECT_NAME}}</span>
+        <span>Built with Standard</span>
+      </footer>
+    </div>
+  </body>
+</html>

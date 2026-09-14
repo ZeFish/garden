@@ -1,0 +1,46 @@
+---
+export const prerender = true;
+import Hero from "../components/Hero.astro";
+import Features from "../components/Features.astro";
+import Specimen from "../components/Specimen.astro";
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{{PROJECT_NAME}} — Built with Standard</title>
+  </head>
+  <body class="rhythm inky">
+    <header class="box border-bottom py-4">
+      <nav class="grid-12 items-center">
+        <div class="col-6 sm:col-8">
+          <a href="/" class="spec font-bold text-sm tracking-tight hover:opacity-80">{{PROJECT_NAME}}</a>
+        </div>
+        <div class="col-6 sm:col-4 text-right">
+          <a href="#features" class="spec text-xs mr-4 sm:hidden">Features</a>
+          <a href="#specimen" class="spec text-xs">Specimen &rarr;</a>
+        </div>
+      </nav>
+    </header>
+
+    <main>
+      <Hero projectName="{{PROJECT_NAME}}" />
+      <Features />
+      <Specimen />
+    </main>
+
+    <footer class="box border-top mt-16 py-8 text-xs opacity-70">
+      <div class="grid-12">
+        <div class="col-6 sm:col-full">
+          <p class="spec">&copy; {new Date().getFullYear()} {{PROJECT_NAME}}. All rights reserved.</p>
+        </div>
+        <div class="col-6 sm:col-full text-right sm:text-left mt-2 sm:mt-1">
+          <p class="spec">Engineered with <a href="https://stnd.build" class="underline">Standard</a></p>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
