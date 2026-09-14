@@ -984,7 +984,7 @@ body.stnd-adapter:where(.theme-light, .theme-dark) {
 .stnd-adapter .markdown-preview-view [class^="el-"] :is(ul, ol) {
     margin-block-start: var(--p-spacing);
     margin-block-end: var(--p-spacing);
-
+}
 
 .stnd-adapter .markdown-preview-view [class^="el-"] :is(ul, ol):first-child {
     margin-block-start: 0;
