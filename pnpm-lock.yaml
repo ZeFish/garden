@@ -1095,10 +1095,6 @@ importers:
         version: 4.129.0
 
   packages/styles:
-    dependencies:
-      wrangler:
-        specifier: ^4.129.0
-        version: 4.129.0
     devDependencies:
       sass:
         specifier: ^1.70.0
