@@ -976,10 +976,15 @@ body.stnd-adapter:where(.theme-light, .theme-dark) {
     margin-block: 0;
 }
 
+.stnd-adapter .markdown-rendered ul > li {
+    margin-inline-start: 1rlh;
+    margin-inline-end: 1rlh;
+}
+
 .stnd-adapter .markdown-preview-view [class^="el-"] :is(ul, ol) {
     margin-block-start: var(--p-spacing);
     margin-block-end: var(--p-spacing);
-}
+
 
 .stnd-adapter .markdown-preview-view [class^="el-"] :is(ul, ol):first-child {
     margin-block-start: 0;
@@ -995,8 +1000,7 @@ body.stnd-adapter:where(.theme-light, .theme-dark) {
 
 .stnd-adapter .markdown-preview-view [class^="el-"] ol > li + li,
 .stnd-adapter .markdown-preview-view [class^="el-"] ul > li + li {
-    margin-block-start: 0.5rlh;
-    margin-block-start: var(--line-height-normal);
+    margin-block-start: 1rlh;
 }
 
 .stnd-adapter .mod-cm6 .cm-line:not(.HyperMD-list-line) {
