@@ -82,7 +82,7 @@ const {
 } = Astro.props;
 
 // Determine theme: explicit prop > user preference > default
-const theme = propTheme || root?.user?.raw?.preferences?.theme || "garden";
+const theme = propTheme || root?.user?.raw?.preferences?.theme || "humanist";
 
 // Canonical/OG site origin — prefer the note's own author (a note can
 // belong to a different author than the current request's resolved
