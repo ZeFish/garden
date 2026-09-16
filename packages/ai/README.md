@@ -12,10 +12,11 @@ visibility: public
 tags:
   - package
   - stnd
-garden-url: https://francisfontaine.com/readme
-garden-short: https://stnd.gd/sVwiaF
+garden-url: https://standard.garden/@francis/readme
+garden-short: https://stnd.gd/Wnlew5
 created: 2026-07-29T19:39:12.634Z
-modified: 2026-08-10T12:12:50.941Z
+modified: 2026-09-16T15:03:59.096Z
+permalink: readme
 ---
 
 # @stnd/ai

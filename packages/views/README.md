@@ -2,7 +2,7 @@
 title: "@stnd/views"
 aliases: []
 created: 2026-07-05 07:52
-modified: 2026-08-10T12:11:42.865Z
+modified: 2026-09-16T15:02:42.689Z
 last_audited: 2026-07-14
 audit_interval_days: 90
 next_audit: 2026-10-12
@@ -17,8 +17,9 @@ tags:
 theme: kernel
 type: package
 visibility: public
-garden-url: https://francisfontaine.com/readme
-garden-short: https://stnd.gd/sVwiaF
+garden-url: https://standard.garden/@francis/readme
+garden-short: https://stnd.gd/Wnlew5
+permalink: readme
 ---
 
 # @[stnd](../README)/views
