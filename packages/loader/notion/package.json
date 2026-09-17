@@ -6,6 +6,10 @@
   "exports": {
     ".": "./notion.ts"
   },
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
   "dependencies": {
     "@notionhq/client": "^5.22.0",
     "@stnd/log": "workspace:*",

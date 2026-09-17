@@ -6,6 +6,10 @@
   "exports": {
     ".": "./vault.ts"
   },
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
   "dependencies": {
     "glob": "^13.0.6",
     "wrangler": "^4.129.0",
