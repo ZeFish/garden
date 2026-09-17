@@ -1,5 +1,12 @@
 # stnd-gd
 
+## 0.3.5
+
+### Patch Changes
+
+- Updated dependencies
+  - @stnd/loader-vault@0.1.2
+
 ## 0.3.4
 
 ### Patch Changes
