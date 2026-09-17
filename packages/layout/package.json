@@ -20,7 +20,6 @@
     "wrangler": "^4.129.0"
   },
   "peerDependencies": {
-    "@stnd/core": "workspace:*",
     "astro": ">=5.0.0"
   },
   "publishConfig": {
