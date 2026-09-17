@@ -19,9 +19,10 @@
     "commit": "git add . && git commit",
     "clean:ports": "lsof -ti:8089,8088,24678 | xargs kill -9 2>/dev/null || true",
     "changeset": "changeset",
+    "auto-version": "node scripts/auto-version.mjs",
     "version-packages": "changeset version",
     "publish-packages": "changeset publish",
-    "release": "changeset && pnpm version-packages && git add . && git commit -m \"chore: release\" && pnpm publish-packages && git push"
+    "release": "pnpm auto-version && pnpm publish-packages && git push --tags"
   },
   "devDependencies": {
     "@changesets/cli": "^2.31.0",
