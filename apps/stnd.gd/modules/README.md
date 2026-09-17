@@ -1,6 +1,7 @@
 ---
 title: stnd.gd modules
 last_audited: 2026-07-06
+publish: false
 ---
 
 # stnd.gd module system

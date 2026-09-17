@@ -14,7 +14,7 @@
   import bezier from "bezier-easing";
   import { modules as loadedModules } from "virtual:stnd/modules-metadata";
   import { confirm } from "@stnd/ui/dialog.js";
-  import Combobox from "../ui/Combobox.svelte";
+  import Combobox from "@stnd/ui/Combobox.svelte";
 
   // Sidebar transition parameters (defaults)
   let sidebarDuration = $state(2000); // milliseconds

@@ -1,3 +1,6 @@
+---
+publish: false
+---
 # Web Content
 
 This folder holds content files that the web app renders directly. It’s the pantry of fixed ingredients used for manual pages, examples, and layout checks.

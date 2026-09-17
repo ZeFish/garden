@@ -1,3 +1,6 @@
+---
+publish: false
+---
 # Standard Garden Domain Models
 
 **"Every request creates a root context."** - The Root Architecture

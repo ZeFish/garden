@@ -1,6 +1,7 @@
 ---
 title: cdn module
 last_audited: 2026-07-06
+publish: false
 ---
 
 # cdn module

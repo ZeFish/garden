@@ -13,9 +13,9 @@ tags:
   - package
   - stnd
 garden-url: https://standard.garden/@francis/readme
-garden-short: https://stnd.gd/Wnlew5
+garden-short: https://stnd.gd/6J37P9
 created: 2026-07-29T19:39:12.634Z
-modified: 2026-09-16T15:03:59.096Z
+modified: 2026-09-16T17:31:54.705Z
 permalink: readme
 ---
 

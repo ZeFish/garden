@@ -8,9 +8,9 @@ tags:
   - stnd
 garden-url: https://standard.garden/@francis/readme
 permalink: readme
-garden-short: https://stnd.gd/Wnlew5
+garden-short: https://stnd.gd/wAgx4e
 created: 2026-09-06T00:41:06.667Z
-modified: 2026-09-16T15:03:09.723Z
+modified: 2026-09-16T17:28:25.903Z
 ---
 
 # Prism Syntax Highlighting Module

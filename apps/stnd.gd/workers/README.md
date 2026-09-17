@@ -1,3 +1,6 @@
+---
+publish: false
+---
 # workers
 
 Standalone Cloudflare Workers used by `stnd.gd` for background or scheduled operations that should not run inside the main web app runtime.

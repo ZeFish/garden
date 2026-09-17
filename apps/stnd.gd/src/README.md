@@ -1,3 +1,6 @@
+---
+publish: false
+---
 # Web Source (`apps/web/src`)
 
 This is the working shop. Everything in here either renders the interface, handles a request, or supports both. We keep it lean, we keep it obvious, and we keep it fast.

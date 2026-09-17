@@ -1,3 +1,6 @@
+---
+publish: false
+---
 # API Endpoints Directory
 
 This directory contains **only** Astro API endpoints that require special response types. All other functionality has been migrated to Astro Actions.

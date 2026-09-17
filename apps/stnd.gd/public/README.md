@@ -1,3 +1,6 @@
+---
+publish: false
+---
 # public
 
 Static assets served as-is by `stnd.gd`.

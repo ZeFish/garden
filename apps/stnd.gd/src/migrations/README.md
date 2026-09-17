@@ -1,3 +1,6 @@
+---
+publish: false
+---
 # Standard Garden Database Migrations
 
 ## Overview

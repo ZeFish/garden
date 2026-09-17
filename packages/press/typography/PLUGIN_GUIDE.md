@@ -2,7 +2,6 @@
 title: Press Typography — Plugin Guide
 publish: false
 visibility: public
-garden-short: https://stnd.gd/14qsYa
 created: 2026-07-29T19:39:12.643Z
 modified: 2026-08-06T03:02:56.251Z
 ---

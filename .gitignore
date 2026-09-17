@@ -4,6 +4,7 @@ dist/
 # generated types
 .astro/
 .claude/
+*.tsbuildinfo
 
 # dependencies
 node_modules/
