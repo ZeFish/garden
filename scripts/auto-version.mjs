@@ -10,6 +10,7 @@ const __dirname = path.dirname(__filename);
 const ROOT_DIR = path.resolve(__dirname, "..");
 
 const isDryRun = process.argv.includes("--dry-run");
+const bumpAll = process.argv.includes("--all");
 
 function run(cmd, options = {}) {
   return execSync(cmd, { cwd: ROOT_DIR, encoding: "utf-8", ...options });
@@ -153,16 +154,18 @@ async function main() {
 
   for (const pkg of publishablePackages) {
     const relPath = path.relative(ROOT_DIR, pkg.path);
-    const hasChanges = changedFiles.some(
-      (f) => f.startsWith(relPath + "/") && !f.endsWith("CHANGELOG.md")
-    );
+    const hasChanges =
+      bumpAll ||
+      changedFiles.some(
+        (f) => f.startsWith(relPath + "/") && !f.endsWith("CHANGELOG.md")
+      );
 
     if (!hasChanges) continue;
 
     const published = await isVersionPublished(pkg.name, pkg.version);
-    console.log(`[check] ${pkg.name}@${pkg.version} - modified: true, on registry: ${published}`);
+    console.log(`[check] ${pkg.name}@${pkg.version} - modified: ${hasChanges}, on registry: ${published}`);
 
-    if (published) {
+    if (published || bumpAll) {
       if (hasExistingChangeset(pkg.name)) {
         console.log(`[skip] ${pkg.name} already has a pending changeset.`);
       } else {

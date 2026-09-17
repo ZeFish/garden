@@ -1,6 +1,6 @@
 {
   "name": "@stnd/ingest",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Document-to-Markdown converter for Standard Garden. Supports DOCX, PDF, HTML, and RTF.",
   "type": "module",
   "author": "Francis Fontaine",

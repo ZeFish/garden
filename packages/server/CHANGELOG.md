@@ -1,0 +1,11 @@
+# @stnd/server
+
+## 0.5.1
+
+### Patch Changes
+
+- Auto-bumped @stnd/server due to modified code.
+- Updated dependencies
+- Updated dependencies
+  - @stnd/log@0.5.1
+  - @stnd/utils@0.5.1

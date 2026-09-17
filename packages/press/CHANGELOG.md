@@ -1,5 +1,17 @@
 # @stnd/press
 
+## 0.7.1
+
+### Patch Changes
+
+- Auto-bumped @stnd/press due to modified code.
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies
+  - @stnd/dom@0.1.1
+  - @stnd/log@0.5.1
+  - @stnd/utils@0.5.1
+
 ## 0.6.0
 
 ### Minor Changes

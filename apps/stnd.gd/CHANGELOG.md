@@ -1,5 +1,48 @@
 # stnd-gd
 
+## 0.3.4
+
+### Patch Changes
+
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies
+  - @stnd/account@0.1.2
+  - @stnd/client@0.5.1
+  - @stnd/cloudflare@0.5.1
+  - @stnd/core@0.22.3
+  - @stnd/fonts@0.5.1
+  - @stnd/icon@0.2.1
+  - @stnd/ingest@0.1.1
+  - @stnd/lab@1.0.2
+  - @stnd/launcher@1.0.2
+  - @stnd/layout@0.5.2
+  - @stnd/loader-vault@0.1.1
+  - @stnd/log@0.5.1
+  - @stnd/modules@0.5.3
+  - @stnd/press@0.7.1
+  - @stnd/server@0.5.1
+  - @stnd/styles@0.5.3
+  - @stnd/themes@0.5.2
+  - @stnd/ui@0.5.2
+  - @stnd/utils@0.5.1
+
 ## 0.3.3
 
 ### Patch Changes
