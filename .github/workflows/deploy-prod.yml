@@ -12,6 +12,7 @@ on:
       - "package.json"
       - "pnpm-lock.yaml"
       - "pnpm-workspace.yaml"
+      - ".dependency-cruiser.cjs"
       - ".github/workflows/deploy-prod.yml"
   workflow_dispatch:
 

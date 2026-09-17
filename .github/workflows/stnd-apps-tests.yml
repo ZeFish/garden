@@ -11,6 +11,7 @@ on:
       - "packages/**"
       - "pnpm-lock.yaml"
       - "pnpm-workspace.yaml"
+      - ".dependency-cruiser.cjs"
       - ".github/workflows/stnd-apps-tests.yml"
   pull_request:
     paths:
@@ -19,6 +20,7 @@ on:
       - "packages/**"
       - "pnpm-lock.yaml"
       - "pnpm-workspace.yaml"
+      - ".dependency-cruiser.cjs"
       - ".github/workflows/stnd-apps-tests.yml"
   workflow_dispatch:
 
