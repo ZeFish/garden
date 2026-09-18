@@ -1,157 +1,175 @@
 ---
 title: Press Typography — Syntax Guide
-publish: false
+publish: true
 visibility: public
 created: 2026-07-29T19:39:12.643Z
 modified: 2026-08-06T03:02:57.796Z
+tags:
+  - manual
+  - typography
+type: reference
+permalink: press-typography-syntax-guide
 ---
 
-# Système de Directives Typographiques (::syntax)
+---
+title: Press Typography — Syntax Guide
+publish: true
+visibility: public
+created: 2026-07-29T19:39:12.643Z
+modified: 2026-09-18T20:07:51.372Z
+tags:
+  - manual
+  - typography
+type: reference
+permalink: press-typography-syntax-guide
+---
 
-Le système `::syntax` fournit une notation simple et lisible pour concevoir des mises en page complexes directement dans vos fichiers Markdown. Inspiré de la syntaxe des callouts d'Obsidian et du modèle de composants MDX, il relie le texte brut et les structures HTML avancées.
+# Press Typography — Syntax Guide
 
-## Philosophie
+The `::syntax` system provides simple, readable notation for designing complex layouts directly in your Markdown files. Inspired by Obsidian's callout syntax and MDX component patterns, it bridges plain text and advanced HTML structures.
 
-> « Le balisage doit être lisible par les humains, pas seulement par les machines. » — Tim Berners-Lee
+## Philosophy
 
-Le système `::syntax` repose sur trois principes :
+> "Markup should be readable by humans, not just machines." — Tim Berners-Lee
 
-1. **Minimal** — Modifier le moins de lignes possible pour obtenir des mises en page riches.
-2. **Lisible** — Les modèles sont auto-documentés et intuitifs.
-3. **Composable** — Les structures peuvent être imbriquées et combinées naturellement.
+The `::syntax` system rests on three principles:
 
-## Types de Motifs
+1. **Minimal** — Change as few lines as possible to get rich layouts.
+2. **Readable** — Patterns are self-documenting and intuitive.
+3. **Composable** — Structures can be nested and combined naturally.
 
-### 1. Paragraphes Intelligents (Smart Paragraphs)
+## Pattern Types
 
-Directives sur une seule ligne qui s'appliquent automatiquement au paragraphe suivant (sans avoir besoin de `::end`).
+### 1. Smart Paragraphs
+
+Single-line directives that automatically apply to the following paragraph (no need for `::end`).
 
 ```markdown
 ::hero
 
-Ce paragraphe s'affichera avec une typographie de taille "hero" (très grande).
+This paragraph will display with hero-sized typography (very large).
 ```
 
-**Disponible :**
-- `::hero` — Paragraphe de taille Hero (très grand).
-- `::full` — Paragraphe occupant toute la largeur.
-- `::feature` — Paragraphe de taille Feature (grand).
-- `::editorial` — Style typographique littéraire ou éditorial.
-- `::excerpt` — Paragraphe d'extrait ou de résumé.
-- `::card` — Encapsule l'élément suivant dans une carte.
+**Available:**
+- `::hero` — Hero-sized paragraph (very large).
+- `::full` — Paragraph spanning full width.
+- `::feature` — Feature-sized paragraph (large).
+- `::editorial` — Literary or editorial typographic style.
+- `::excerpt` — Excerpt or summary paragraph.
+- `::card` — Wraps the following element in a card.
 
-### 2. Directives Inline
+### 2. Inline Directives
 
-Directives courtes s'appliquant sur une seule ligne avec un contenu immédiat.
+Short directives applying on a single line with immediate content.
 
 ```markdown
-::note Ceci est un rappel important pour plus tard.
+::note This is an important reminder for later.
 ```
 
-**Disponible :**
-- `::note` — Note en aside.
-- `::alert` — Alerte générale.
-- `::warning` — Alerte d'avertissement.
-- `::error` — Alerte d'erreur.
-- `::success` — Alerte de succès.
-- `::muted` — Paragraphe de texte atténué.
-- `::subtle` — Paragraphe de texte subtil.
-- `::space small|medium|large|xlarge` — Espacement vertical proportionnel.
-- `::download [libellé]` — Bouton de téléchargement pour la note.
-- `::video [url]` — Lecteur vidéo adaptatif pour YouTube, Vimeo, ou vidéo native.
+**Available:**
+- `::note` — Note in aside.
+- `::alert` — General alert.
+- `::warning` — Warning alert.
+- `::error` — Error alert.
+- `::success` — Success alert.
+- `::muted` — Muted text paragraph.
+- `::subtle` — Subtle text paragraph.
+- `::space small|medium|large|xlarge` — Proportional vertical spacing.
+- `::download [label]` — Download button for the note.
+- `::video [url]` — Adaptive video player for YouTube, Vimeo, or native video.
 
-### 3. Blocs Complexes
+### 3. Complex Blocks
 
-Conteneurs multi-lignes délimités par une directive d'ouverture et une ligne `::end`. Idéal pour les mises en page complexes.
+Multi-line containers delimited by an opening directive and a `::end` line. Ideal for complex layouts.
 
 ```markdown
 ::callout tip
-Ceci est un conseil très utile qui peut s'étendre sur plusieurs lignes.
-Vous pouvez utiliser du **Markdown** à l'intérieur.
+This is a very useful tip that can span multiple lines.
+You can use **Markdown** inside.
 ::end
 ```
 
-## Blocs Intégrés
+## Built-in Blocks
 
-### Callouts (Style Obsidian)
+### Callouts (Obsidian Style)
 
 ```markdown
 ::callout note
-Callout standard avec style de note.
+Standard callout with note styling.
 ::end
 
 ::callout + tip
-Callout pliable ouvert par défaut (+ indicateur).
+Expandable callout open by default (+ indicator).
 ::end
 
 ::callout - warning
-Callout pliable fermé par défaut (- indicateur).
+Expandable callout closed by default (- indicator).
 ::end
 ```
 
-**Types de Callouts supportés :**
-- `note` (📝) — Notes générales
-- `tip` (💡) — Conseils utiles
-- `info` (ℹ️) — Informations
-- `warning` (⚠️) — Avertissements
-- `danger` (⚡) — Dangers / critiques
-- `success` (✅) — Messages de succès
+**Supported Callout Types:**
+- `note` (📝) — General notes
+- `tip` (💡) — Helpful tips
+- `info` (ℹ️) — Information
+- `warning` (⚠️) — Warnings
+- `danger` (⚡) — Dangers / criticals
+- `success` (✅) — Success messages
 - `question` (❓) — Questions
-- `quote` (💬) — Citations
-- `abstract` (📋) — Résumés
-- `bug` (🐛) — Rapports de bogues
-- `example` (📄) — Exemples
-- `failure` (❌) — Échecs
-- `todo` (☑️) — Liste de tâches
+- `quote` (💬) — Quotations
+- `abstract` (📋) — Summaries
+- `bug` (🐛) — Bug reports
+- `example` (📄) — Examples
+- `failure` (❌) — Failures
+- `todo` (☑️) — Todo lists
 
-### Blocs de mise en page (Grilles et colonnes)
+### Layout Blocks (Grids and Columns)
 
-Utilisez des séparateurs `---` sur une ligne vide pour diviser le contenu d'un bloc en plusieurs colonnes ou cellules.
+Use `---` separators on their own line to divide block content into multiple columns or cells.
 
-#### Colonnes équitables (`::columns`)
+#### Equal Columns (`::columns`)
 ```markdown
 ::columns 2
-Contenu de la colonne de gauche.
+Content of the left column.
 ---
-Contenu de la colonne de droite.
+Content of the right column.
 ::end
 ```
 
-#### Grille de cartes (`::cards`)
+#### Card Grid (`::cards`)
 ```markdown
 ::cards
-### Carte 1
-Description de la première carte.
+### Card 1
+Description of the first card.
 ---
-### Carte 2
-Description de la deuxième carte.
+### Card 2
+Description of the second card.
 ---
-### Carte 3
-Description de la troisième carte.
+### Card 3
+Description of the third card.
 ::end
 ```
 
-#### Grille générique (`::grid`)
+#### Generic Grid (`::grid`)
 ```markdown
 ::grid
-Premier élément de la grille.
+First grid element.
 ---
-Deuxième élément de la grille.
+Second grid element.
 ---
-Troisième élément de la grille.
+Third grid element.
 ::end
 ```
 
-#### Disposition asymétrique (`::split`)
+#### Asymmetric Layout (`::split`)
 ```markdown
 ::split 8/4
-Contenu principal (prend 8/12e de la largeur).
+Main content (takes 8/12 of the width).
 ---
-Barre latérale (prend 4/12e de la largeur).
+Sidebar (takes 4/12 of the width).
 ::end
 ```
 
-### Galerie d'images
+### Image Gallery
 
 ```markdown
 ::gallery
@@ -161,26 +179,26 @@ https://images.unsplash.com/photo-2
 ::end
 ```
 
-### Boutons cliquables
+### Clickable Buttons
 
 ```markdown
 ::button primary
-[Visiter le site](https://standard.garden)
+[Visit the site](https://standard.garden)
 ::end
 ```
 
-### Prévisualisation de Formulaire
+### Form Preview
 
 ```markdown
 ::form contact
-Nom complet
+Full name
 Email
-Votre message
+Your message
 ::end
 ```
 
-## Intégration Technique
+## Technical Integration
 
-- **Emplacement** : `packages/press/typography/syntax.js`
-- **Étape** : `pre` (s'exécute avant l'analyse markdown)
-- **Rendu Obsidian** : `apps/stnd-obsidian/src/features/syntax-preview/index.js`
+- **Location**: `packages/press/typography/syntax.js`
+- **Stage**: `pre` (runs before markdown parsing)
+- **Obsidian Rendering**: `apps/stnd-obsidian/src/features/syntax-preview/index.js`
