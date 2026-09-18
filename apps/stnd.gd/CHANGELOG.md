@@ -1,5 +1,13 @@
 # stnd-gd
 
+## 0.3.7
+
+### Patch Changes
+
+- Updated dependencies
+  - @stnd/press@0.7.2
+  - @stnd/core@0.22.5
+
 ## 0.3.6
 
 ### Patch Changes

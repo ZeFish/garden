@@ -1,5 +1,12 @@
 # @stnd/core
 
+## 0.22.5
+
+### Patch Changes
+
+- Updated dependencies
+  - @stnd/press@0.7.2
+
 ## 0.22.4
 
 ### Patch Changes

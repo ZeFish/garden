@@ -1,5 +1,11 @@
 # @stnd/press
 
+## 0.7.2
+
+### Patch Changes
+
+- Auto-bumped @stnd/press due to modified code.
+
 ## 0.7.1
 
 ### Patch Changes
