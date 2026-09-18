@@ -1,9 +1,14 @@
 ---
 title: Press Typography — Plugin Guide
-publish: false
+publish: true
 visibility: public
 created: 2026-07-29T19:39:12.643Z
 modified: 2026-08-06T03:02:56.251Z
+tags:
+  - manual
+  - typography
+type: reference
+permalink: press-typography-plugin-guide
 ---
 
 # Creating Custom Typography Plugins
