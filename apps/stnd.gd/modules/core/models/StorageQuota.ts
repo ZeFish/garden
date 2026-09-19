@@ -1,0 +1,133 @@
+/**
+ * StorageQuota.ts
+ *
+ * Defines storage quotas per tier and maximum upload file sizes.
+ * Provides quota validation and assertion for R2 attachments and uploads.
+ */
+
+import Author from "./Author";
+
+export const MAX_FILE_SIZE_BYTES = 100 * 1024 * 1024; // 100 MB per file
+
+export const STORAGE_QUOTAS_BYTES: Record<string, number> = {
+  anonymous: 100 * 1024 * 1024, // 100 MB per temporary note
+  free: 1024 * 1024 * 1024, // 1 GB total
+  paid: 25 * 1024 * 1024 * 1024, // 25 GB total
+  moderator: 50 * 1024 * 1024 * 1024, // 50 GB
+  admin: 100 * 1024 * 1024 * 1024, // 100 GB
+};
+
+export interface StorageUsage {
+  usedBytes: number;
+  quotaBytes: number;
+  remainingBytes: number;
+  isExceeded: boolean;
+  tier: string;
+}
+
+/**
+ * Calculates current storage used by a user from all their attachments in D1.
+ */
+export async function getUserStorageUsage(
+  db: any,
+  userId: string,
+  userTier: string = "free",
+): Promise<StorageUsage> {
+  const quotaBytes = STORAGE_QUOTAS_BYTES[userTier] ?? STORAGE_QUOTAS_BYTES.free;
+
+  if (!db || !userId || userId === Author.ANONYMOUS_ID) {
+    return {
+      usedBytes: 0,
+      quotaBytes,
+      remainingBytes: quotaBytes,
+      isExceeded: false,
+      tier: userTier,
+    };
+  }
+
+  const row = await db
+    .prepare(
+      `SELECT COALESCE(SUM(attachments.size), 0) AS total_size
+       FROM attachments
+       JOIN notes ON attachments.nano_id = notes.nano_id
+       WHERE notes.owner_id = ?`,
+    )
+    .bind(userId)
+    .first();
+
+  const usedBytes = Number(row?.total_size || 0);
+  const remainingBytes = Math.max(0, quotaBytes - usedBytes);
+
+  return {
+    usedBytes,
+    quotaBytes,
+    remainingBytes,
+    isExceeded: usedBytes >= quotaBytes,
+    tier: userTier,
+  };
+}
+
+/**
+ * Calculates current storage used by attachments belonging to a single note.
+ */
+export async function getNoteStorageUsage(
+  db: any,
+  nanoId: string,
+): Promise<number> {
+  if (!db || !nanoId) return 0;
+  const row = await db
+    .prepare("SELECT COALESCE(SUM(size), 0) AS total_size FROM attachments WHERE nano_id = ?")
+    .bind(nanoId)
+    .first();
+  return Number(row?.total_size || 0);
+}
+
+/**
+ * Asserts that adding `newFileSizeBytes` will not exceed file limits or tier storage quota.
+ * Throws an Error with a clear message if exceeded.
+ */
+export async function assertStorageQuota(
+  db: any,
+  options: {
+    userId?: string | null;
+    userTier?: string | null;
+    nanoId?: string | null;
+    fileSizeBytes: number;
+  },
+): Promise<void> {
+  const { userId, userTier = "free", nanoId, fileSizeBytes } = options;
+
+  // 1. Check max file size limit (100 MB)
+  if (fileSizeBytes > MAX_FILE_SIZE_BYTES) {
+    const sizeMb = Math.round(fileSizeBytes / 1024 / 1024);
+    const maxMb = MAX_FILE_SIZE_BYTES / 1024 / 1024;
+    throw new Error(
+      `File too large (${sizeMb}MB). Maximum file size is ${maxMb}MB.`,
+    );
+  }
+
+  if (!db) return;
+
+  // 2. If authenticated user, check user account quota
+  if (userId && userId !== Author.ANONYMOUS_ID) {
+    const usage = await getUserStorageUsage(db, userId, userTier || "free");
+    if (usage.usedBytes + fileSizeBytes > usage.quotaBytes) {
+      const usedMb = Math.round(usage.usedBytes / 1024 / 1024);
+      const quotaGb = (usage.quotaBytes / (1024 * 1024 * 1024)).toFixed(0);
+      throw new Error(
+        `Storage quota exceeded. You are using ${usedMb}MB of your ${quotaGb}GB quota. Upgrade to Pro for more space or delete existing attachments.`,
+      );
+    }
+  } else if (nanoId) {
+    // 3. Anonymous / temporary note quota check (100 MB max per note)
+    const noteUsed = await getNoteStorageUsage(db, nanoId);
+    const anonQuota = STORAGE_QUOTAS_BYTES.anonymous;
+    if (noteUsed + fileSizeBytes > anonQuota) {
+      const noteUsedMb = Math.round(noteUsed / 1024 / 1024);
+      const anonQuotaMb = anonQuota / 1024 / 1024;
+      throw new Error(
+        `Anonymous note attachment limit exceeded (${noteUsedMb}MB used of ${anonQuotaMb}MB limit). Create a free account for 1GB permanent storage.`,
+      );
+    }
+  }
+}

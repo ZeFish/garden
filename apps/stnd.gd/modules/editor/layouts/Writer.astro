@@ -14,6 +14,8 @@ import { modules as loadedModules } from "virtual:stnd/modules-metadata";
 interface Props {
   class?: string;
   slug?: string;
+  placeholder?: string;
+  submitLabel?: string;
   initialData?: {
     content: string;
     pinned?: boolean;
@@ -21,7 +23,12 @@ interface Props {
   };
 }
 
-const { class: className, slug = "" } = Astro.props ?? {};
+const {
+  class: className,
+  slug = "",
+  placeholder: customPlaceholder = "Start planting...",
+  submitLabel: customSubmitLabel = "",
+} = Astro.props ?? {};
 
 // Normalize initialData: if Astro.props.initialData is null, set a safe default object.
 // Note: destructuring defaults do NOT apply when the value is explicitly `null`.
@@ -165,6 +172,7 @@ const bubbleIcons = Object.fromEntries(
   <form
     id="editor-form"
     data-slug={slug}
+    data-placeholder={customPlaceholder}
     class="editor__form sm:p-leading sm:p p-2"
   >
     <!-- CODEMIRROR CONTAINER -->
@@ -188,7 +196,7 @@ const bubbleIcons = Object.fromEntries(
         >Return</button
       >
       <button type="submit" class="secondary mt-0" form="editor-form">
-        {slug ? "Update" : "Plant"}
+        {customSubmitLabel || (slug ? "Update" : "Plant")}
       </button>
     </div>
   </div>
@@ -1008,7 +1016,7 @@ const bubbleIcons = Object.fromEntries(
         frontmatterStyling: true,
         livePreview: true,
       }),
-      placeholder("Start planting..."),
+      placeholder(editorForm?.dataset?.placeholder || "Start planting..."),
       imageUploadExtension,
       EditorView.updateListener.of((u) => {
         if (u.docChanged) {

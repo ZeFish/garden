@@ -171,3 +171,49 @@ export async function copyNoteContent() {
     window.toast?.("Failed to copy content", "error");
   }
 }
+
+// =============================================================================
+// REPORT NOTE
+// =============================================================================
+
+export async function reportCurrentNote(targetNanoId?: string) {
+  const nanoId =
+    targetNanoId ||
+    document.querySelector<HTMLElement>("[data-nano-id]")?.dataset.nanoId;
+
+  if (!nanoId) {
+    window.toast?.("Cannot identify note to report", "error");
+    return;
+  }
+
+  const reason = window.prompt(
+    "Reason for reporting this note (spam, harassment, illegal content, copyright):",
+  );
+  if (reason === null) {
+    return; // Cancelled
+  }
+
+  try {
+    const { actions } = await import("astro:actions");
+    const result = await actions.reportNote({
+      noteId: nanoId,
+      reason: reason.trim() || undefined,
+    });
+
+    if (result.error) {
+      window.toast?.(result.error.message || "Failed to submit report", "error");
+    } else {
+      window.toast?.(
+        "Report submitted. Thank you for keeping the Garden safe.",
+        "success",
+      );
+    }
+  } catch (err: any) {
+    log.error("Failed to report note:", err);
+    window.toast?.(
+      "Failed to submit report: " + (err?.message || "error"),
+      "error",
+    );
+  }
+}
+

@@ -2,7 +2,7 @@
 title: Garden
 aliases: []
 created: 2026-06-20 12:22
-modified: 2026-09-13 15:25
+modified: 2026-09-19 00:41
 last_audited: 2026-07-06
 audit_interval_days: 90
 next_audit: 2026-10-04
@@ -280,7 +280,10 @@ pnpm db:reset:local            # reset local D1
 
 - Secrets: `.dev.vars` (local) + `wrangler secret put` (prod). **Never** in `wrangler.toml`.
 - Rate limiting: D1 `rate_limits` (migration 0008) — ai/theme 10/min, publish 60/min,
-  attachment 30/min (fail-open).
+  attachment 30/min, report 5/10min (fail-open).
+- Upload & storage limits: 100 MB max per file (`MAX_FILE_SIZE_BYTES`); quotas per tier (`anonymous` 100 MB/note, `free` 1 GB, `paid` 25 GB, `admin` 100 GB) enforced via `@modules/core/models/StorageQuota.ts`.
+- Content-addressed deduplication: Uploaded assets are keyed by SHA-256 (`${userId}/attachments/${contentHash}.${ext}`). Re-uploads check `bucket.head` first, skipping redundant R2 storage and avoiding duplicate quota consumption.
+- Moderation & Legal: Abuse reporting via D1 `reports` (migration 0004) and `modules/moderator/actions.ts` (`reportNote`, `getModeratorReports`, `resolveReport`). Legal pages live at `/terms` and `/privacy` with footer links.
 - Compost: standalone cron worker `workers/compost/` (daily 04:00 UTC).
 
 ### Framework integration

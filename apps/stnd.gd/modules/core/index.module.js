@@ -44,6 +44,8 @@ export default {
     { path: "/connect/[app]", entrypoint: "routes/connect/[app].astro" },
     { path: "/mycelium", entrypoint: "routes/mycelium.astro" },
     { path: "/pricing", entrypoint: "routes/pricing.astro" },
+    { path: "/terms", entrypoint: "routes/terms.astro" },
+    { path: "/privacy", entrypoint: "routes/privacy.astro" },
     { path: "/daily", entrypoint: "routes/daily.astro" },
     { path: "/random", entrypoint: "routes/random.astro" },
     { path: "/profile", entrypoint: "routes/profile.astro" },
@@ -96,6 +98,8 @@ export default {
 
         { title: "Gardener's guide", url: "/guide/" },
         { title: "Standard Manual", url: "https://stnd.build/manual/" },
+        { title: "Terms", url: "/terms" },
+        { title: "Privacy", url: "/privacy" },
       ],
     },
     title: "Garden",

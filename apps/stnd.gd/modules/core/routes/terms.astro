@@ -1,0 +1,81 @@
+---
+export const prerender = true;
+
+import Base from "@modules/core/layouts/Base.astro";
+---
+
+<Base title="Terms of Service - Standard Garden" description="Terms of service and acceptable use policy for Standard Garden.">
+  <main class="prose rhythm container" style="max-width: 760px; margin-inline: auto; padding-block: var(--space-4);">
+    <header class="mb-4">
+      <p class="smaller muted font-monospace">Legal &middot; Terms of Service</p>
+      <h1 class="mt-0">Terms of Service</h1>
+      <p class="lead muted">
+        A clear, human-readable agreement for cultivating thoughts on Standard Garden.
+      </p>
+    </header>
+
+    <section>
+      <h2>1. The Slow Web Principle</h2>
+      <p>
+        Standard Garden is designed for calm publishing, deliberate reflection, and durable writing. We do not design for addiction, viral growth loops, or algorithmic manipulation. You use the service to plant and cultivate ideas at your own pace.
+      </p>
+    </section>
+
+    <section>
+      <h2>2. Content Ownership</h2>
+      <p>
+        <strong>Your words belong to you.</strong> You retain complete ownership, copyright, and intellectual property rights over every note, image, and document you create or publish on Standard Garden. We do not claim any ownership over your content.
+      </p>
+      <p>
+        By publishing content publicly, you grant Standard Garden a non-exclusive license solely to host, serve, format, and display that content on your behalf across the distributed edge network according to your chosen visibility settings (public, unlisted, or private).
+      </p>
+    </section>
+
+    <section>
+      <h2>3. Acceptable Use &amp; Zero-Tolerance Content</h2>
+      <p>
+        To preserve a safe, welcoming garden, we enforce strict zero-tolerance rules. The following types of content are strictly prohibited:
+      </p>
+      <ul>
+        <li>Child sexual abuse material (CSAM) or exploitation of minors (reported immediately to legal authorities).</li>
+        <li>Non-consensual sexual imagery or doxxing (publishing private personal data without consent).</li>
+        <li>Hate speech, threats of violence, incitement to self-harm, or targeted harassment.</li>
+        <li>Malicious software, phishing schemes, or spam generation.</li>
+        <li>Copyright infringement or automated mass scrapers.</li>
+      </ul>
+      <p>
+        Content found violating these terms will be composted (permanently deleted) immediately, and associated accounts or IP addresses will be blocked without refund.
+      </p>
+    </section>
+
+    <section>
+      <h2>4. Storage, Quotas &amp; Note Lifespan</h2>
+      <ul>
+        <li><strong>Per-file upload limit:</strong> Strict maximum of 100 MB per file across all tiers.</li>
+        <li><strong>Anonymous notes:</strong> Free and available without registration. Anonymous notes expire and are composted after 7 days unless claimed by an account.</li>
+        <li><strong>Free Tier:</strong> Includes 1 GB of persistent storage for registered accounts.</li>
+        <li><strong>Pro Tier ($80/year):</strong> Includes 25 GB of persistent storage, custom domain support, and priority rendering.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>5. Resiliency &amp; Backups</h2>
+      <p>
+        Standard Garden is distributed across Cloudflare's edge infrastructure with encrypted storage (D1 and R2). While we maintain high availability and redundancy, we encourage gardeners to adopt the POSSE philosophy (Publish on Own Site, Syndicate Elsewhere) and maintain local copies of notes in Markdown (for example, using Obsidian).
+      </p>
+    </section>
+
+    <section>
+      <h2>6. Termination &amp; Deletion</h2>
+      <p>
+        You are free to stop using Standard Garden at any time. When you compost a note or delete your account, your data is permanently removed from active databases.
+      </p>
+    </section>
+
+    <section class="mt-4 pt-4 border-top">
+      <p class="smaller muted">
+        Last updated: September 2026 &middot; Questions or concerns? Contact us at <a href="mailto:abuse@standard.garden">abuse@standard.garden</a>.
+      </p>
+    </section>
+  </main>
+</Base>

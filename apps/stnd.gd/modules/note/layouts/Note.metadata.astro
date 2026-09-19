@@ -155,4 +155,22 @@ if (expiresAt && note && typeof note.getDaysUntilNoteExpires === "function") {
       <li>Expires in {daysRemaining === 0 ? "today" : `${daysRemaining}d`}</li>
     )
   }
+
+  <!-- Content moderation report trigger -->
+  {
+    isPublic && (
+      <li class="report-entry">
+        <button
+          type="button"
+          class="btn-link subtle smaller text-muted"
+          data-note-action="report"
+          data-nano-id={noteId}
+          style="background: none; border: none; padding: 0; font: inherit; cursor: pointer; opacity: 0.6;"
+          title="Report inappropriate or abusive content"
+        >
+          Signaler / Report
+        </button>
+      </li>
+    )
+  }
 </ul>

@@ -24,6 +24,7 @@ let ownerNotes: any[] = [];
 let hideLayout = false;
 let customBrand: string | null = null;
 let customFavicon: string | null = null;
+let myceliumNotes: any[] = [];
 
 if (owner) {
   try {
@@ -31,27 +32,14 @@ if (owner) {
     const { default: Author } = await import("@modules/core/models/Author");
     // The home = the owner's root note (@user, slug "" via permalink: "/").
     const profileNote = await Note.load(root, `@${owner.username}`);
-    // Honor `garden-brand: false` on the root note → hide the header + footer
-    // (the "Standard :: Garden" branding + chrome) for a clean custom-domain home.
-    // Le titre de la note racine gagne sur le nom généré : c'est la seule
-    // façon pour un auteur de nommer son propre site, et il le maintient
-    // déjà. `<username>'s Garden` reste le repli quand la note racine
-    // n'existe pas, ou ne porte pas de titre.
     const ft = profileNote?.raw?.frontmatter?.title;
     if (typeof ft === "string" && ft.trim()) profileTitle = ft.trim();
-    // Same three modes as the note route: false hides the chrome, a string
-    // keeps it and swaps in the gardener's own mark, absent = the Standard logo.
     const gb = profileNote?.raw?.frontmatter?.["garden-brand"];
     hideLayout = gb === false || gb === "false";
     if (typeof gb === "string" && gb !== "false" && gb.trim() !== "")
       customBrand = gb.trim();
     const gf = profileNote?.raw?.frontmatter?.["garden-favicon"];
     if (typeof gf === "string" && gf.trim() !== "") customFavicon = gf.trim();
-    // "unlisted" still renders as the homepage — it's the garden's own
-    // root, always reachable at "/" by design, not a note that should be
-    // discoverable elsewhere. "unlisted" here means "keep it out of
-    // mycelium/backlinks/related/search" (which already filter to
-    // visibility === 'public' only), not "hide it from my own domain".
     if (profileNote && profileNote.raw?.visibility !== "private") {
       const rendered = await profileNote.render({ root });
       profileHtml = rendered?.html || undefined;
@@ -65,11 +53,19 @@ if (owner) {
   } catch (e) {
     log.error("Custom-domain home render failed:", e);
   }
+} else if (root) {
+  try {
+    const { Note } = await import("@modules/core/models/Note");
+    const feedResult = await Note.feed(root, { limit: 4, sort: "recent" });
+    myceliumNotes = feedResult?.notes || [];
+  } catch (e) {
+    log.warn("Mycelium preview feed unavailable:", e);
+  }
 }
 
 const titleOverride =
   profileTitle ??
-  (owner ? `${owner.username}'s Garden` : "Garden - Prose for thoughts");
+  (owner ? `${owner.username}'s Garden` : "Standard Garden — Cultivez votre pensée");
 ---
 
 {
@@ -102,99 +98,195 @@ const titleOverride =
     </Base>
   ) : (
     <Base title={titleOverride}>
-      <main class="prose rhythm">
-        {/* Hero Section */}
-        <section class="feature mt-2 mb-0 text-center sm:mt-0">
-          <h1 class="mt mb">
-            A safe space for Thoughts.
-            <br />
-            Beautiful, Minimal, Sustainable.
+      <Fragment slot="header-actions">
+        <a href="/mycelium" class="nav-link small muted mr-half" data-astro-prefetch>
+          Mycélium
+        </a>
+        <a href="/guide" class="nav-link small muted mr-half" data-astro-prefetch>
+          Documentation
+        </a>
+        <button class="btn primary small" data-launcher-view="::login">
+          Connexion / Créer
+        </button>
+      </Fragment>
+
+      <main class="prose rhythm homepage-root">
+        {/* 1. Le Centre de la page (Le "Aha! Moment" instantané) */}
+        <section class="hero text-center mt-2 mb-2">
+          <h1 class="font-serif tracking-tight mt-0 mb-2">
+            Cultivez votre pensée. Reprenez le contrôle.
           </h1>
-
-          <p class="mt-4 text-center no-rhythm">
-            <a class="btn outline mr-half" href="#garden-writer">
-              Write
-            </a>
-            <a class="btn outline mr-half" href="/mycelium" data-astro-prefetch>
-              Wander
-            </a>
-            <a class="btn outline mr-half" href="/daily" data-astro-prefetch>
-              Daily
-            </a>
-            <button class="outline mr-half" data-launcher-toggle>
-              Search
-            </button>
-            <a class="btn outline mr-half" href="/guide">
-              Learn
-            </a>
+          <p class="lead muted max-w-xl mx-auto mb-4">
+            Le refuge numérique pour vos réflexions, vos essais et vos photographies. Sans algorithme, sans friction.
           </p>
         </section>
 
-        <section class="mt-8 mb-0">
-          <p>
-            The web is ugly because it optimized for engagement, not beauty.
-            Every pixel fights for your attention. Every scroll triggers an
-            algorithm. Every click feeds a database designed to sell you
-            something.
-          </p>
-          <p>
-            We reject this. Standard Garden is a <strong>protocol</strong>, not
-            a product. Your notes are yours. The design is minimal because the
-            content is sacred.
-          </p>
-          <blockquote class="mt-8">
-            "Perfection is achieved not when there is nothing more to add, but
-            when there is nothing left to take away."
-            <cite>— Antoine de Saint-Exupéry</cite>
-          </blockquote>
-        </section>
-
-        {/* The Actual Writer */}
-        <section id="garden-writer" class="hero mt-12 mb-0">
-          <div class="text-center mb-2">
-            <h2>Plant a thought</h2>
-            <p class="mt-2 muted">
-              No account required for temporary thoughts. Just write and plant,
-              or <em>drag a file</em>.
-            </p>
-          </div>
+        {/* 2. Le composant interactif épuré */}
+        <section id="garden-writer" class="frontpage-writer-container mb-12">
           <Writer
             class="frontpage-writer shadow-inset shadow-ring bg-surface-lowest py-4"
+            placeholder="Commencez à taper n'importe où, ou glissez un document PDF ici..."
+            submitLabel="Partager (Lien de 7 jours)"
           />
         </section>
 
-        <section class="mt-12 sm:mt-2 text-center">
-          <h2>
-            Your notes, beautifully rendered. No dashboard. No clutter. Just
-            write.
-          </h2>
-        </section>
-        {/* Features */}
-        <section class="feature mt-8 sm:mt-2">
-          <div class="container">
-            <div class="grid-3 sm:grid-1 gap-2 text-center">
-              <div>
-                <h3 class="mt-0">Headless</h3>
-                <p class="center">
-                  No dashboard. Write from Obsidian, email, or the web.
-                </p>
-              </div>
-              <div>
-                <h3 class="mt-0">Sustainable</h3>
-                <p class="center">
-                  Cloudflare edge. Your NAS backup. Built to last.
-                </p>
-              </div>
-              <div>
-                <h3 class="mt-0">Minimal</h3>
-                <p class="center">
-                  Brutalist design. Fast. No tracking. No ads.
-                </p>
-              </div>
+        {/* 3. La Bascule (Le marketing doux) */}
+        <section class="transition-section mt-12 mb-12 py-8 border-y">
+          <div class="text-center mb-8">
+            <h2 class="mt-0 mb-2">Vous voulez garder vos notes pour toujours ?</h2>
+            <p class="muted">L'éphémère est libre. La pérennité vous appartient.</p>
+          </div>
+          <div class="grid-3 sm:grid-1 gap-4">
+            <div class="feature-card p-4 bg-surface-low rounded border">
+              <div class="feature-icon mb-2">🌱</div>
+              <h3 class="mt-0 mb-2">Écrivez chez vous</h3>
+              <p class="small muted mb-0">
+                Connectez votre coffre Obsidian pour une synchronisation transparente en un clic. Vos écrits naissent chez vous.
+              </p>
+            </div>
+            <div class="feature-card p-4 bg-surface-low rounded border">
+              <div class="feature-icon mb-2">🏛️</div>
+              <h3 class="mt-0 mb-2">Souveraineté totale</h3>
+              <p class="small muted mb-0">
+                Zéro base de données obscure. Tout est configuré dans vos fichiers Markdown (principe <em>File over App</em>).
+              </p>
+            </div>
+            <div class="feature-card p-4 bg-surface-low rounded border">
+              <div class="feature-icon mb-2">🔓</div>
+              <h3 class="mt-0 mb-2">Zéro captivité</h3>
+              <p class="small muted mb-0">
+                Exportez l'intégralité de votre jardin en un clic (<code>Cmd + K</code>). Vous ne dépendez d'aucun hébergeur.
+              </p>
             </div>
           </div>
         </section>
+
+        {/* 4. La Preuve Sociale par l'Idée (Aperçu du Mycélium) */}
+        {myceliumNotes && myceliumNotes.length > 0 && (
+          <section class="mycelium-preview mt-12 mb-12">
+            <div class="flex-between align-center mb-6">
+              <div>
+                <h2 class="mt-0 mb-1">Dans le Mycélium en ce moment</h2>
+                <p class="small muted mb-0">La matière grise vivante d'une communauté indépendante.</p>
+              </div>
+              <a href="/mycelium" class="btn outline small" data-astro-prefetch>
+                Explorer le Mycélium &rarr;
+              </a>
+            </div>
+            <NoteCard
+              notes={myceliumNotes}
+              containerClass="full no-rhythm masonry-grid"
+              hideMeta={false}
+            />
+          </section>
+        )}
+
+        {/* 5. Les Paliers (Transparence totale) */}
+        <section class="tiers-section mt-12 mb-12">
+          <div class="text-center mb-8">
+            <h2 class="mt-0 mb-2">Des chemins simples, zéro surprise</h2>
+            <p class="muted">Aucun algorithme publicitaire, aucune revente de données. Une économie honnête.</p>
+          </div>
+          <div class="grid-3 sm:grid-1 gap-4">
+            <!-- L'Éphémère -->
+            <article class="tier-card p-6 bg-surface-lowest border rounded flex-col justify-between">
+              <div>
+                <span class="badge small muted uppercase">Annual</span>
+                <h3 class="mt-2 mb-1">L'Éphémère</h3>
+                <div class="tier-price my-3">
+                  <span class="price-amount font-serif bold">0 $</span>
+                  <span class="small muted"> / sans compte</span>
+                </div>
+                <p class="small muted mb-4">Pour une pensée jetée au vol, un partage rapide ou un brouillon.</p>
+                <ul class="feature-checklist small no-bullet mb-6 pl-0">
+                  <li class="mb-2"><span class="check-icon mr-half">✓</span>Éditeur web immédiat</li>
+                  <li class="mb-2"><span class="check-icon mr-half">✓</span>Glisser-déposer de PDF & texte</li>
+                  <li class="mb-2"><span class="check-icon mr-half">✓</span>Typographie soignée par défaut</li>
+                  <li class="mb-2"><span class="check-icon mr-half">✓</span>Liens valides 7 jours (compost)</li>
+                </ul>
+              </div>
+              <a href="#garden-writer" class="btn outline w-full text-center">Commencer à écrire</a>
+            </article>
+
+            <!-- L'Explorateur -->
+            <article class="tier-card p-6 bg-surface-lowest border rounded flex-col justify-between">
+              <div>
+                <span class="badge small uppercase">Communauté</span>
+                <h3 class="mt-2 mb-1">L'Explorateur</h3>
+                <div class="tier-price my-3">
+                  <span class="price-amount font-serif bold">Gratuit</span>
+                  <span class="small muted"> / pour toujours</span>
+                </div>
+                <p class="small muted mb-4">Pour les curieux du Slow Web et les adeptes de prise de notes.</p>
+                <ul class="feature-checklist small no-bullet mb-6 pl-0">
+                  <li class="mb-2"><span class="check-icon mr-half">✓</span>Profil personnel <code>/@username</code></li>
+                  <li class="mb-2"><span class="check-icon mr-half">✓</span>Synchronisation coffre Obsidian</li>
+                  <li class="mb-2"><span class="check-icon mr-half">✓</span>Rétroliens & Mycélium</li>
+                  <li class="mb-2"><span class="check-icon mr-half">✓</span>Notes publiques permanentes</li>
+                </ul>
+              </div>
+              <button class="btn outline w-full" data-launcher-view="::login">Créer un jardin</button>
+            </article>
+
+            <!-- L'Officiel -->
+            <article class="tier-card featured p-6 bg-surface-low border border-signal rounded flex-col justify-between relative">
+              <div class="featured-badge">Perennial</div>
+              <div>
+                <span class="badge small uppercase text-signal">Professionnel</span>
+                <h3 class="mt-2 mb-1">L'Officiel</h3>
+                <div class="tier-price my-3">
+                  <span class="price-amount font-serif bold">80 $</span>
+                  <span class="small muted"> / an</span>
+                </div>
+                <p class="small muted mb-4">Pour les auteurs, chercheurs, photographes et artisans du savoir.</p>
+                <ul class="feature-checklist small no-bullet mb-6 pl-0">
+                  <li class="mb-2"><span class="check-icon signal mr-half">✓</span><strong>Nom de domaine personnalisé</strong> (<code>domain: votrenom.com</code>)</li>
+                  <li class="mb-2"><span class="check-icon signal mr-half">✓</span><strong>Page d'accueil sur mesure</strong> (<code>permalink: /</code>)</li>
+                  <li class="mb-2"><span class="check-icon signal mr-half">✓</span><strong>Contrôle Mycélium</strong> (<code>mycelium: false</code>)</li>
+                  <li class="mb-2"><span class="check-icon signal mr-half">✓</span>Notes privées et illimitées</li>
+                  <li class="mb-2"><span class="check-icon signal mr-half">✓</span>Galeries photos & téléchargement HD</li>
+                </ul>
+              </div>
+              <a href="/pricing" class="btn primary w-full text-center">Découvrir l'offre Pro</a>
+            </article>
+          </div>
+        </section>
       </main>
+
+      {/* Script d'autofocus intelligent sur desktop */}
+      <script is:inline>
+        function setupKeyboardAutofocus() {
+          function onKeydown(e) {
+            const target = e.target;
+            if (
+              target &&
+              (target.tagName === "INPUT" ||
+                target.tagName === "TEXTAREA" ||
+                target.tagName === "SELECT" ||
+                target.isContentEditable)
+            ) {
+              return;
+            }
+            if (e.metaKey || e.ctrlKey || e.altKey) return;
+            if (e.key === "Tab" || e.key === "Escape" || e.key.startsWith("F")) return;
+
+            if (e.key.length === 1 || e.key === "Enter") {
+              const editor = window.editorView;
+              if (editor) {
+                editor.focus();
+              }
+            }
+          }
+
+          if (window.matchMedia && window.matchMedia("(pointer: fine)").matches) {
+            window.removeEventListener("keydown", onKeydown);
+            window.addEventListener("keydown", onKeydown);
+          }
+        }
+
+        setupKeyboardAutofocus();
+        document.addEventListener("astro:page-load", setupKeyboardAutofocus);
+      </script>
     </Base>
   )
 }
@@ -202,5 +294,61 @@ const titleOverride =
 <style>
   .frontpage-writer {
     --line-width: 100%;
+  }
+
+  .nav-link {
+    text-decoration: none;
+    transition: color 0.15s ease;
+  }
+  .nav-link:hover {
+    color: var(--color-foreground);
+  }
+
+  .feature-icon {
+    font-size: 1.75rem;
+    line-height: 1;
+  }
+
+  .tier-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    position: relative;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .tier-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-m, 0 4px 12px rgba(0, 0, 0, 0.05));
+  }
+  .tier-card.featured {
+    border-color: var(--signal, #ea580c);
+  }
+
+  .featured-badge {
+    position: absolute;
+    top: 0;
+    right: 1.5rem;
+    transform: translateY(-50%);
+    background: var(--signal, #ea580c);
+    color: #fff;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    padding: 0.2rem 0.6rem;
+    border-radius: var(--radius-sm, 4px);
+  }
+
+  .price-amount {
+    font-size: 2rem;
+    line-height: 1;
+  }
+
+  .check-icon {
+    color: var(--color-muted);
+    font-weight: bold;
+  }
+  .check-icon.signal {
+    color: var(--signal, #ea580c);
   }
 </style>

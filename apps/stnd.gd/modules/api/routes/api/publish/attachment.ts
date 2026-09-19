@@ -22,11 +22,15 @@ import Log from "@stnd/log";
 import { getCorsHeaders } from "@stnd/server/cors";
 import { rateLimit } from "../../../rate-limit";
 import Author from "@modules/core/models/Author";
+import {
+  assertStorageQuota,
+  MAX_FILE_SIZE_BYTES,
+} from "@modules/core/models/StorageQuota";
 
 const log = Log({ scope: "api/publish/attachment" });
 
-// Platform standard (mirrors Obsidian Sync's per-file cap): 200 MB max.
-const MAX_ATTACHMENT_BYTES = 200 * 1024 * 1024;
+// Platform standard: 100 MB max per file.
+const MAX_ATTACHMENT_BYTES = MAX_FILE_SIZE_BYTES;
 
 // Toute pièce jointe est acceptée jusqu'au plafond de taille : archives,
 // documents, audio. La sûreté ne se joue pas ici mais au service — la route
@@ -88,24 +92,37 @@ export async function POST({ request, locals }: any) {
     if (file.size > MAX_ATTACHMENT_BYTES) {
       return json(
         {
-          error: `File too large (${Math.round(file.size / 1024 / 1024)}MB). Max is ${MAX_ATTACHMENT_BYTES / 1024 / 1024}MB.`,
+          error: `File size (${Math.round(file.size / (1024 * 1024))} MB) exceeds platform limit (100 MB).`,
         },
         413,
       );
     }
 
-    // 3. Upload to R2
+    // 3. Compute deterministic content hash & check R2 deduplication
     const ext = file.name.split(".").pop()?.toLowerCase() || "bin";
     const arrayBuffer = await file.arrayBuffer();
     const hashBuffer = await crypto.subtle.digest("SHA-256", arrayBuffer);
     const hashArray = Array.from(new Uint8Array(hashBuffer));
-    const contentHash = hashArray.map((b) => b.toString(16).padStart(2, "0")).join("");
+    const contentHash = hashArray
+      .map((b) => b.toString(16).padStart(2, "0"))
+      .join("");
 
     const r2Key = `${user.id}/attachments/${contentHash}.${ext}`;
     const cdnUrl = `/cdn/${r2Key}`;
 
     const existing = await root.bucket.head(r2Key);
     if (!existing) {
+      // New file: check storage quota before persisting to R2
+      try {
+        await assertStorageQuota(root.db, {
+          userId: user.id,
+          userTier: user.tier,
+          fileSizeBytes: file.size,
+        });
+      } catch (quotaErr: any) {
+        return json({ error: quotaErr.message }, 413);
+      }
+
       await root.bucket.put(r2Key, arrayBuffer, {
         httpMetadata: { contentType: file.type },
       });

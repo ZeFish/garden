@@ -211,6 +211,18 @@ CREATE TABLE IF NOT EXISTS rate_limits (
     count INTEGER NOT NULL DEFAULT 0
 );
 
+-- Content Moderation & Abuse Reports
+CREATE TABLE IF NOT EXISTS reports (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    nano_id TEXT NOT NULL,
+    reason TEXT,
+    reporter_ip TEXT,
+    reporter_user_id TEXT,
+    status TEXT DEFAULT 'pending' CHECK (status IN ('pending', 'reviewed', 'dismissed')),
+    created_at TEXT DEFAULT (datetime('now')),
+    FOREIGN KEY (nano_id) REFERENCES notes(nano_id) ON DELETE CASCADE
+);
+
 -- ============================================================================
 -- FULL-TEXT SEARCH (FTS5)
 -- ============================================================================
@@ -281,6 +293,11 @@ CREATE INDEX IF NOT EXISTS idx_edges_target ON edges(target_slug);
 
 -- Attachment indexes
 CREATE INDEX IF NOT EXISTS idx_attachments_nano_id ON attachments(nano_id);
+
+-- Report indexes
+CREATE INDEX IF NOT EXISTS idx_reports_nano_id ON reports(nano_id);
+CREATE INDEX IF NOT EXISTS idx_reports_status ON reports(status);
+CREATE INDEX IF NOT EXISTS idx_reports_created_at ON reports(created_at DESC);
 
 -- Note views indexes (basic indexes + composite from 0001_performance_indexes.sql)
 CREATE INDEX IF NOT EXISTS idx_note_views_nano_id ON note_views(nano_id);

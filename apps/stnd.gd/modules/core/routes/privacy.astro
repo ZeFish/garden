@@ -1,0 +1,80 @@
+---
+export const prerender = true;
+
+import Base from "@modules/core/layouts/Base.astro";
+---
+
+<Base title="Privacy Policy - Standard Garden" description="Privacy policy and Slow Web data pledge for Standard Garden.">
+  <main class="prose rhythm container" style="max-width: 760px; margin-inline: auto; padding-block: var(--space-4);">
+    <header class="mb-4">
+      <p class="smaller muted font-monospace">Legal &middot; Privacy Policy</p>
+      <h1 class="mt-0">Privacy Policy</h1>
+      <p class="lead muted">
+        No surveillance, no third-party trackers, no behavioral advertising. Ever.
+      </p>
+    </header>
+
+    <section>
+      <h2>1. The Privacy Pledge</h2>
+      <p>
+        Standard Garden is built upon the belief that reading and writing should be private, contemplative activities. We do not monetize your attention, we do not sell your personal data, and we do not profile your reading habits.
+      </p>
+    </section>
+
+    <section>
+      <h2>2. What We Collect and Why</h2>
+      <ul>
+        <li>
+          <strong>Anonymous Visitors &amp; Writers:</strong> If you write an anonymous note without creating an account, we do not require an email address or password. We temporarily record anonymous notes for 7 days.
+        </li>
+        <li>
+          <strong>Registered Accounts:</strong> When you register, we store your email address and authentication credentials (handled securely via BetterAuth sessions or passkeys). We use your email strictly for authentication, account security, and transaction receipts.
+        </li>
+        <li>
+          <strong>Content &amp; Assets:</strong> Notes and uploaded media are stored on Cloudflare D1 and R2 storage.
+        </li>
+        <li>
+          <strong>Aggregated Vitality (Analytics):</strong> We count note views in an aggregated, privacy-preserving manner without tracking cookies, cross-site identifiers, or fingerprinting.
+        </li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>3. Payment Information</h2>
+      <p>
+        Subscriptions ($80/year for Pro) are processed through <strong>Stripe</strong>. Standard Garden never receives, sees, or stores your credit card numbers or banking information. Stripe handles transactions under their own privacy and PCI-DSS security compliance standards.
+      </p>
+    </section>
+
+    <section>
+      <h2>4. Cookies &amp; Local Storage</h2>
+      <p>
+        We only use essential functional cookies required for:
+      </p>
+      <ul>
+        <li>Maintaining authenticated sessions when you log in.</li>
+        <li>Remembering local interface preferences (such as your chosen theme or editor font).</li>
+      </ul>
+      <p>
+        We do not use tracking cookies, analytics cookies, or marketing tags.
+      </p>
+    </section>
+
+    <section>
+      <h2>5. Data Deletion &amp; Export</h2>
+      <p>
+        You have the complete right to export and delete your data at any time:
+      </p>
+      <ul>
+        <li><strong>Composting notes:</strong> Composting a note immediately removes it from public discovery and deletes it permanently.</li>
+        <li><strong>Account Deletion:</strong> You can delete your account and all associated notes directly from your profile settings.</li>
+      </ul>
+    </section>
+
+    <section class="mt-4 pt-4 border-top">
+      <p class="smaller muted">
+        Last updated: September 2026 &middot; Questions about your privacy? Reach out at <a href="mailto:privacy@standard.garden">privacy@standard.garden</a>.
+      </p>
+    </section>
+  </main>
+</Base>

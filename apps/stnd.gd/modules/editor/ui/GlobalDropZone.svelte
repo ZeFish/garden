@@ -62,6 +62,16 @@
       const files = Array.from(e.dataTransfer?.files || []);
       if (files.length === 0) return;
 
+      const MAX_FILE_SIZE = 100 * 1024 * 1024;
+      const oversized = files.filter((f) => f.size > MAX_FILE_SIZE);
+      if (oversized.length > 0) {
+        showToast(
+          `Fichier trop volumineux (max 100 Mo) : ${oversized.map((f) => f.name).join(", ")}`,
+          "error",
+        );
+        return;
+      }
+
       isProcessing = true;
 
       try {
