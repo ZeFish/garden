@@ -1,5 +1,23 @@
 # stnd-gd
 
+## 0.3.9
+
+### Patch Changes
+
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies
+  - @stnd/cloudflare@0.6.0
+  - @stnd/ingest@0.2.0
+  - @stnd/themes@0.6.0
+  - @stnd/ui@0.6.0
+  - @stnd/core@0.22.7
+  - @stnd/lab@1.0.4
+  - @stnd/launcher@1.0.4
+  - @stnd/layout@0.5.4
+  - @stnd/modules@0.5.5
+
 ## 0.3.8
 
 ### Patch Changes

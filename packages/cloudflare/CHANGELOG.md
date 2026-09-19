@@ -1,5 +1,11 @@
 # @stnd/cloudflare
 
+## 0.6.0
+
+### Minor Changes
+
+- Auto-bumped @stnd/cloudflare due to modified code.
+
 ## 0.5.1
 
 ### Patch Changes

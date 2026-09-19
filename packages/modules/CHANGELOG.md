@@ -1,5 +1,11 @@
 # @stnd/folios
 
+## 0.5.5
+
+### Patch Changes
+
+- @stnd/layout@0.5.4
+
 ## 0.5.4
 
 ### Patch Changes
