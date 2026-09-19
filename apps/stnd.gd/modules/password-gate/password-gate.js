@@ -87,9 +87,9 @@
       attempts++;
       const remaining = MAX_ATTEMPTS - attempts;
       if (remaining > 0) {
-        showError(`Mot de passe incorrect. ${remaining} tentative${remaining > 1 ? 's' : ''} restante${remaining > 1 ? 's' : ''}.`);
+        showError(`Incorrect password. ${remaining} attempt${remaining > 1 ? 's' : ''} remaining.`);
       } else {
-        showError('Trop de tentatives. Veuillez rafraîchir la page.');
+        showError('Too many attempts. Please refresh the page.');
         submitBtn.disabled = true;
         input.disabled = true;
       }

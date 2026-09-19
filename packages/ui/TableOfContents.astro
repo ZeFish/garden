@@ -1,20 +1,13 @@
 ---
 /**
  * @component TableOfContents
- * @description Subtle Notion-style TOC — small lines fixed to the right side
- * that expand with heading labels on hover and highlight the current section.
+ * @description Refined floating reading rail & outline for articles and notes.
+ * Subtle, architectural tick marks that expand into a polished frosted-glass
+ * navigator on hover and highlight the reader's current section.
  *
  * @example astro - Usage
  * import TableOfContents from "@stnd/ui/TableOfContents.astro";
  * <TableOfContents {headings} />
- *
- * @example js - Extracting headings from rendered HTML
- * const headings = [];
- * const headingRegex = /<h([23])\s[^>]*id="([^"]*)"[^>]*>(.*?)<\/h\1>/gi;
- * let m;
- * while ((m = headingRegex.exec(html)) !== null) {
- *   headings.push({ depth: parseInt(m[1]), text: m[3].replace(/<[^>]+>/g, "").trim(), slug: m[2] });
- * }
  */
 
 interface Heading {
@@ -24,7 +17,7 @@ interface Heading {
 }
 
 interface Props {
-  /** The headings to show — typically extracted from rendered HTML, see the example below. */
+  /** The headings to show — typically extracted from rendered HTML. */
   headings: Heading[];
   /** Minimum headings to show the TOC. Default: 2 */
   minHeadings?: number;
@@ -32,25 +25,62 @@ interface Props {
   breakpoint?: number;
 }
 
+function cleanHeadingText(raw: string): string {
+  if (!raw) return "";
+  return raw
+    .replace(/<[^>]+>/g, "")
+    // Decode common numeric and named entities
+    .replace(/&#(\d+);/g, (_, dec) => String.fromCharCode(dec))
+    .replace(/&#x([0-9a-f]+);/gi, (_, hex) =>
+      String.fromCharCode(parseInt(hex, 16)),
+    )
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&quot;/gi, '"')
+    .replace(/&apos;|&#39;/gi, "'")
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">")
+    // Replace non-breaking and special spaces with standard space
+    .replace(/[\u00A0\u1680\u2000-\u200A\u202F\u205F\u3000]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 const { headings, minHeadings = 2, breakpoint = 1100 } = Astro.props;
-const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
+
+const tocHeadings = (headings || [])
+  .filter((h) => h.depth === 2 || h.depth === 3)
+  .map((h) => ({
+    ...h,
+    text: cleanHeadingText(h.text),
+  }));
 ---
 
 {
   tocHeadings.length >= minHeadings && (
-    <nav class="stnd-toc" aria-label="Table des matières" data-breakpoint={breakpoint}>
-      {tocHeadings.map((h) => (
-        <a
-          href={`#${h.slug}`}
-          class="toc-item"
-          data-slug={h.slug}
-          data-depth={h.depth}
-          aria-label={h.text}
-        >
-          <span class="toc-label">{h.text}</span>
-          <span class="toc-bar" />
-        </a>
-      ))}
+    <nav
+      class="stnd-toc"
+      aria-label="Table of contents"
+      data-breakpoint={breakpoint}
+    >
+      <div class="toc-spine" aria-hidden="true" />
+      <header class="toc-header" aria-hidden="true">
+        <span class="toc-header-title">Contents</span>
+      </header>
+      <div class="toc-list no-rhythm">
+        {tocHeadings.map((h) => (
+          <a
+            href={`#${h.slug}`}
+            class="toc-item"
+            data-slug={h.slug}
+            data-depth={h.depth}
+            aria-label={h.text}
+          >
+            <span class="toc-label">{h.text}</span>
+            <span class="toc-bar" aria-hidden="true" />
+          </a>
+        ))}
+      </div>
     </nav>
   )
 }
@@ -58,105 +88,235 @@ const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
 <style>
   .stnd-toc {
     position: fixed;
-    right: var(--space);
+    right: max(1rem, var(--space));
     top: 50%;
     transform: translateY(-50%);
     display: flex;
     flex-direction: column;
-    gap: var(--space-d8);
-    z-index: 10;
-    padding: var(--space-d2);
     align-items: flex-end;
-    opacity: 0;
-    transition: all var(--transition);
+    z-index: 80;
+    box-sizing: border-box;
+    padding: 0.5rem 0.35rem;
+    border-radius: var(--radius-lg, 12px);
+    background: transparent;
+    border: 1px solid transparent;
+    opacity: 0.45;
+    transition:
+      opacity 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+      background 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+      border-color 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+      backdrop-filter 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+      padding 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    user-select: none;
   }
 
-  .stnd-toc[data-visible],
-  .stnd-toc:hover {
+  .stnd-toc[data-visible] {
+    opacity: 0.85;
+  }
+
+  /* Floating Card Mode on Hover or Focus */
+  .stnd-toc:hover,
+  .stnd-toc:focus-within {
     opacity: 1;
+    background: color-mix(
+      in oklab,
+      var(--color-surface, var(--color-background)) 92%,
+      transparent
+    );
+    backdrop-filter: blur(24px) saturate(160%);
+    -webkit-backdrop-filter: blur(24px) saturate(160%);
+    border-color: color-mix(in oklab, var(--color-foreground) 10%, transparent);
+    box-shadow:
+      0 4px 20px -2px rgba(0, 0, 0, 0.08),
+      0 16px 36px -4px rgba(0, 0, 0, 0.08);
+    padding: 0.75rem 1rem 0.85rem 1.25rem;
   }
 
-  .stnd-toc:hover {
-    gap: var(--space);
+  /* Architectural vertical spine guide */
+  .toc-spine {
+    position: absolute;
+    right: 14px;
+    top: 0.75rem;
+    bottom: 0.75rem;
+    width: 1px;
+    background: color-mix(in oklab, var(--color-foreground) 8%, transparent);
+    pointer-events: none;
+    z-index: 1;
+    transition: opacity 0.25s ease;
   }
 
+  .stnd-toc:hover .toc-spine,
+  .stnd-toc:focus-within .toc-spine {
+    opacity: 0.4;
+  }
+
+  /* Header */
+  .toc-header {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    max-height: 0;
+    opacity: 0;
+    overflow: hidden;
+    margin-bottom: 0;
+    pointer-events: none;
+    transition:
+      max-height 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+      opacity 0.2s ease,
+      margin-bottom 0.25s ease;
+  }
+
+  .toc-header-title {
+    font-family: var(--font-monospace, monospace);
+    font-size: var(--size-2xs, 0.65rem);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+    font-weight: 600;
+  }
+
+  .stnd-toc:hover .toc-header,
+  .stnd-toc:focus-within .toc-header {
+    max-height: 1.5rem;
+    opacity: 1;
+    margin-bottom: 0.5rem;
+    padding-bottom: 0.35rem;
+    border-bottom: 1px solid
+      color-mix(in oklab, var(--color-foreground) 7%, transparent);
+  }
+
+  /* List with stable gap */
+  .toc-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    position: relative;
+    z-index: 2;
+    max-height: calc(75vh - 2rem);
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding-right: 1px;
+  }
+
+  .toc-list::-webkit-scrollbar {
+    width: 3px;
+  }
+  .toc-list::-webkit-scrollbar-thumb {
+    background: color-mix(in oklab, var(--color-foreground) 20%, transparent);
+    border-radius: 3px;
+  }
+
+  /* Item */
   .toc-item {
     display: flex;
     align-items: center;
-    gap: var(--space-d4);
+    justify-content: flex-end;
+    gap: var(--space-half, 0.65rem);
     text-decoration: none;
+    padding: 3px 0 3px 6px;
+    border-radius: var(--radius-sm, 4px);
     cursor: pointer;
+    transition: background 0.15s ease;
+    outline: none;
   }
 
-  .toc-label {
-    font-size: var(--size-sm);
-    color: var(--color-foreground);
-    font-family: var(--font-interface);
-    font-weight: var(--font-weight-bold);
+  .stnd-toc:hover .toc-item:hover,
+  .stnd-toc:focus-within .toc-item:hover,
+  .toc-item:focus-visible {
+    background: color-mix(in oklab, var(--color-foreground) 5%, transparent);
+  }
 
+  /* Label */
+  .toc-label {
+    font-family: var(--font-interface, sans-serif);
+    font-size: var(--size-xs, 0.8125rem);
+    color: var(--color-muted);
+    text-align: right;
+    line-height: 1.35;
     white-space: nowrap;
     max-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     opacity: 0;
-    transition: all var(--transition-fast);
+    pointer-events: none;
+    transition:
+      max-width 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+      opacity 0.25s ease,
+      color 0.15s ease;
   }
 
-  .toc-bar {
-    display: block;
-    height: var(--space-d6);
-    border-radius: var(--radius);
-    background: var(--color-subtle);
-    opacity: 0.35;
-    transition: all var(--transition);
-    flex-shrink: 0;
-  }
-
-  .toc-item[data-depth="2"] .toc-bar {
-    width: var(--space);
+  .stnd-toc:hover .toc-label,
+  .stnd-toc:focus-within .toc-label {
+    max-width: min(22rem, 36vw);
+    opacity: 0.85;
+    pointer-events: auto;
   }
 
   .toc-item[data-depth="3"] .toc-label {
-    margin-right: var(--space-d2);
-  }
-  .toc-item[data-depth="3"] .toc-bar {
-    width: var(--space-d2);
-  }
-
-  /* Hover: expand labels, brighten bars */
-  .stnd-toc:hover .toc-label {
-    max-width: 16em;
-    opacity: 0.6;
+    font-size: var(--size-2xs, 0.725rem);
+    opacity: 0.65;
+    padding-right: 4px;
   }
 
-  .stnd-toc:hover .toc-item:hover .toc-label {
+  .toc-item:hover .toc-label {
     opacity: 1;
+    color: var(--color-foreground);
+  }
+
+  /* Active item */
+  .toc-item[data-active] .toc-label {
+    opacity: 1 !important;
+    font-weight: 600;
+    color: var(--color-foreground);
+  }
+
+  /* Tick Bars */
+  .toc-bar {
+    display: block;
+    height: 2px;
+    border-radius: 1px;
+    background: color-mix(in oklab, var(--color-foreground) 25%, transparent);
+    flex-shrink: 0;
+    transition:
+      width 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+      background 0.2s ease,
+      box-shadow 0.2s ease,
+      transform 0.2s ease;
+  }
+
+  .toc-item[data-depth="2"] .toc-bar {
+    width: 14px;
+  }
+
+  .toc-item[data-depth="3"] .toc-bar {
+    width: 8px;
+    opacity: 0.75;
   }
 
   .stnd-toc:hover .toc-bar {
-    opacity: 1;
-    background: var(--color-muted);
+    background: color-mix(in oklab, var(--color-foreground) 35%, transparent);
   }
 
   .toc-item:hover .toc-bar {
-    opacity: 1 !important;
+    background: var(--color-foreground) !important;
+    transform: scaleX(1.15);
+    transform-origin: right center;
   }
 
   /* Active section */
   .toc-item[data-active] .toc-bar {
-    opacity: 1;
-    background: var(--color-foreground);
-
+    width: 22px !important;
+    background: var(--color-accent, var(--color-foreground)) !important;
+    box-shadow: 0 0 6px
+      color-mix(
+        in oklab,
+        var(--color-accent, var(--color-foreground)) 45%,
+        transparent
+      );
   }
 
-  .toc-item[data-active] .toc-label {
-    opacity: 1 !important;
-  }
-
-  /* Set by the script below via matchMedia(breakpoint) — a CSS @media
-     condition can't take its threshold from a prop (media queries need a
-     literal value at parse time, not a per-instance one), so the
-     hide-below-breakpoint behavior has to live in JS instead. */
   .stnd-toc[data-below-breakpoint] {
     display: none;
   }
@@ -165,22 +325,34 @@ const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
 <script>
   document.addEventListener("astro:page-load", () => {
     const toc = document.querySelector<HTMLElement>(".stnd-toc");
-    const tocLinks = document.querySelectorAll<HTMLElement>(".toc-item[data-slug]");
+    const tocLinks =
+      document.querySelectorAll<HTMLElement>(".toc-item[data-slug]");
     if (tocLinks.length === 0) return;
 
-    // Hide below `breakpoint` (default 1100, set via the `breakpoint` prop
-    // and read back from data-breakpoint) — a plain CSS @media rule can't
-    // take its threshold from a prop, so this does the equivalent in JS.
     if (toc) {
-      // `|| 1100` would silently discard an intentional breakpoint={0}
-      // (0 is falsy) — parse explicitly instead.
       const parsedBreakpoint = Number(toc.dataset.breakpoint);
-      const breakpoint = Number.isFinite(parsedBreakpoint) ? parsedBreakpoint : 1100;
+      const breakpoint = Number.isFinite(parsedBreakpoint)
+        ? parsedBreakpoint
+        : 1100;
       const mql = window.matchMedia(`(max-width: ${breakpoint}px)`);
-      const applyBreakpoint = () => toc.toggleAttribute("data-below-breakpoint", mql.matches);
+      const applyBreakpoint = () =>
+        toc.toggleAttribute("data-below-breakpoint", mql.matches);
       applyBreakpoint();
       mql.addEventListener("change", applyBreakpoint);
     }
+
+    // Smooth scroll on click
+    tocLinks.forEach((link) => {
+      link.addEventListener("click", (e) => {
+        const slug = link.dataset.slug;
+        const target = slug ? document.getElementById(slug) : null;
+        if (target) {
+          e.preventDefault();
+          target.scrollIntoView({ behavior: "smooth", block: "start" });
+          history.pushState(null, "", `#${slug}`);
+        }
+      });
+    });
 
     // Show on scroll or mouse move, hide after inactivity
     let hideTimer: ReturnType<typeof setTimeout>;

@@ -367,7 +367,7 @@ export default class Author {
           const errorMsg = cfData.errors?.map((e: any) => e.message).join(", ") || "Unknown Cloudflare error";
           authorLog.error("Cloudflare custom hostname add failed, rolling back DB:", errorMsg);
           await this.removeCustomDomain();
-          return { success: false, error: `Cloudflare provisioning failed: ${errorMsg}` };
+          return { success: false, error: `Cloudflare provisioning failed: Cloudflare API error: ${errorMsg}` };
         }
       } catch (cfErr: any) {
         authorLog.error("Cloudflare provisioning exception, rolling back DB:", cfErr);

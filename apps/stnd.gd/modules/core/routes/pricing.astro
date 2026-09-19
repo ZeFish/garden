@@ -2,323 +2,477 @@
 // @ts-nocheck
 export const prerender = false;
 
-import Forest from "@modules/note/layouts/Note.press.astro";
 import Base from "@modules/core/layouts/Base.astro";
+import Icon from "@stnd/icon/Icon.astro";
 
 const { root } = Astro.locals;
+const currentUser = root?.garden?.user?.raw || root?.user?.raw;
+const isPaid = currentUser?.tier === "paid";
+const isFreeUser = currentUser?.isAuthenticated && !isPaid;
 ---
 
-<Base title="Pricing - Standard Garden">
-  <main class="prose rhythm container">
-    <header class="text-center mb-4">
-      <h1 class="mt-0">Honest Pricing</h1>
-      <p class="lead muted">
-        Choose the tier that fits your needs. No tricks, no hidden fees.
+<Base title="Standard Pro — A Sanctuary for Your Thoughts">
+  <main class="prose rhythm container pro-container">
+    <!-- Hero Section -->
+    <header class="pro-hero text-center mb-6">
+      <div class="pro-badge mb-2">
+        <Icon icon="ph:sparkle" width="16" height="16" />
+        <span>Standard Pro</span>
+      </div>
+      <h1 class="hero-title mt-0 mb-2">A Sanctuary for Serious Writers & Independent Thinkers</h1>
+      <p class="hero-subtitle lead muted">
+        Standard Pro removes all friction between thinking and publishing. For $4 a month, cultivate your sovereign digital garden on your own custom domain, with private notebooks, mobile email capture, and unlimited space for perennial ideas.
       </p>
+      
+      <div class="hero-actions mt-4 flex justify-center gap-2">
+        {
+          isPaid ? (
+            <button class="btn ghost" id="portal-btn">
+              Manage Subscription
+            </button>
+          ) : currentUser?.isAuthenticated ? (
+            <button class="btn signal" id="upgrade-btn">
+              Upgrade to Pro — $4/month
+            </button>
+          ) : (
+            <button class="btn signal" data-launcher-view="::login">
+              Get Started with Pro
+            </button>
+          )
+        }
+        <a href="#comparison" class="btn outline">Compare Plans</a>
+      </div>
     </header>
 
-    <!-- Pricing Tiers -->
-    <div class="pricing-grid full">
-      <!-- Anonymous Tier -->
-      <article class="pricing-card">
-        <header class="pricing-header">
-          <h3 class="tier-name">Anonymous</h3>
-          <div class="tier-price">
-            <span class="price-period">Free</span>
+    <!-- Why Go Pro: 6 Deep-Dive Pillars with Real Examples -->
+    <section class="pro-pillars mt-6">
+      <div class="section-heading text-center mb-4">
+        <h2 class="mb-1">Why Choose Standard Pro?</h2>
+        <p class="muted">Six reasons why creators and researchers invest in their digital soil.</p>
+      </div>
+
+      <div class="pillars-grid">
+        <!-- Pillar 1: Custom Domain -->
+        <article class="pillar-card">
+          <div class="pillar-icon">
+            <Icon icon="ph:globe" width="28" height="28" />
           </div>
-          <p class="tier-tagline muted small">Try it, no strings attached</p>
-        </header>
-
-        <div class="pricing-body">
-          <ul class="feature-list no-bullet">
-            <li class="feature-item">
-              <span class="feature-icon check">✓</span>
-              <span>Unlimited pastes</span>
-            </li>
-            <li class="feature-item">
-              <span class="feature-icon check">✓</span>
-              <span>7-day lifespan</span>
-            </li>
-            <li class="feature-item">
-              <span class="feature-icon check">✓</span>
-              <span>Beautiful typography</span>
-            </li>
-            <li class="feature-item">
-              <span class="feature-icon check">✓</span>
-              <span>All six Temperaments</span>
-            </li>
-            <li class="feature-item">
-              <span class="feature-icon check">✓</span>
-              <span>Public sharing</span>
-            </li>
-            <li class="feature-item">
-              <span class="feature-icon muted">×</span>
-              <span class="muted">No account needed</span>
-            </li>
-          </ul>
-
-          <a href="/" class="btn outline w-full mt-2" data-astro-prefetch
-            >Start Writing</a
-          >
-        </div>
-      </article>
-
-      <!-- Free Tier -->
-      <article class="pricing-card mt-0">
-        <header class="pricing-header">
-          <h3 class="tier-name">Free Account</h3>
-          <div class="tier-price">
-            <span class="price-period">Free forever</span>
+          <h3 class="pillar-title">1. Your Own Custom Domain</h3>
+          <p class="pillar-description">
+            Never build your intellectual reputation on rented land. Connect any apex domain or subdomain (<code class="code-token">elena.garden</code>, <code class="code-token">notes.yourname.com</code>) with automatic global SSL, zero configuration headaches, and lightning-fast Cloudflare edge delivery.
+          </p>
+          <div class="pillar-preview">
+            <div class="preview-header">
+              <span class="preview-dot"></span>
+              <span class="preview-dot"></span>
+              <span class="preview-dot"></span>
+              <span class="preview-address">https://elena.garden/slow-web-manifesto</span>
+            </div>
+            <div class="preview-body">
+              <span class="preview-title">The Slow Web Manifesto</span>
+              <span class="preview-meta">Published on personal domain &middot; No platform branding</span>
+            </div>
           </div>
-          <p class="tier-tagline muted small">Perfect for personal use</p>
-        </header>
+        </article>
 
-        <div class="pricing-body">
-          <ul class="feature-list no-bullet">
-            <li class="feature-item">
-              <span class="feature-icon check">✓</span>
-              <span><strong>10 permanent notes</strong></span>
-            </li>
-            <li class="feature-item">
-              <span class="feature-icon check">✓</span>
-              <span>Beautiful typography</span>
-            </li>
-            <li class="feature-item">
-              <span class="feature-icon check">✓</span>
-              <span>All six Temperaments</span>
-            </li>
-            <li class="feature-item">
-              <span class="feature-icon check">✓</span>
-              <span>Custom username</span>
-            </li>
-            <li class="feature-item">
-              <span class="feature-icon check">✓</span>
-              <span>/@username URLs</span>
-            </li>
-            <li class="feature-item">
-              <span class="feature-icon check">✓</span>
-              <span>Backlinks & Mycelium</span>
-            </li>
-            <li class="feature-item">
-              <span class="feature-icon check">✓</span>
-              <span>API access</span>
-            </li>
-            <li class="feature-item">
-              <span class="feature-icon check">✓</span>
-              <span>Email to note</span>
-            </li>
-          </ul>
-
-          {
-            root?.garden?.user?.raw ? (
-              root?.garden?.user?.raw?.tier === "free" ? (
-                <button class="btn ghost w-full mt-2" disabled>
-                  Current Tier
-                </button>
-              ) : (
-                <button class="btn outline w-full mt-2" disabled>
-                  Downgrade Available
-                </button>
-              )
-            ) : (
-              <button
-                class="btn primary w-full mt-2"
-                data-launcher-view="::login"
-              >
-                Create Account
-              </button>
-            )
-          }
-        </div>
-      </article>
-
-      <!-- Paid Tier -->
-      <article class="pricing-card featured mt-0">
-        <div class="featured-badge">
-          <span class="small bold">Best Value</span>
-        </div>
-        <header class="pricing-header">
-          <h3 class="tier-name">Paid</h3>
-          <div class="tier-price">
-            <span class="price-currency">$</span>
-            <span class="price-amount">4</span>
-            <span class="price-period">/month</span>
+        <!-- Pillar 2: Private Thinking vs Public Artifacts -->
+        <article class="pillar-card">
+          <div class="pillar-icon">
+            <Icon icon="ph:lock-key" width="28" height="28" />
           </div>
-          <p class="tier-tagline muted small">For serious writers</p>
-        </header>
+          <h3 class="pillar-title">2. Private Thinking & Password Protection</h3>
+          <p class="pillar-description">
+            Ideas need a quiet incubation room before meeting the world. Pro unlocks truly private notes visible only to you in your personal dashboard, plus password-gated notes to share sensitive drafts or client briefings with trusted peers.
+          </p>
+          <div class="pillar-preview">
+            <div class="preview-tags">
+              <span class="state-badge private"><Icon icon="ph:lock" width="14" height="14" /> Private Note</span>
+              <span class="state-badge gated"><Icon icon="ph:key" width="14" height="14" /> Password Protected</span>
+              <span class="state-badge public"><Icon icon="ph:globe-simple" width="14" height="14" /> Public Perennial</span>
+            </div>
+            <p class="preview-quote muted mt-2 mb-0">
+              "Draft in privacy for weeks. When the argument is ripe, flip to public with a single click."
+            </p>
+          </div>
+        </article>
 
-        <div class="pricing-body">
-          <ul class="feature-list no-bullet">
-            <li class="feature-item">
-              <span class="feature-icon check signal">✓</span>
-              <span><strong>Unlimited notes</strong></span>
-            </li>
-            <li class="feature-item">
-              <span class="feature-icon check signal">✓</span>
-              <span><strong>Private notes</strong></span>
-            </li>
-            <li class="feature-item">
-              <span class="feature-icon check signal">✓</span>
-              <span><strong>Custom domain</strong></span>
-            </li>
-            <li class="feature-item">
-              <span class="feature-icon check">✓</span>
-              <span>Everything in Free</span>
-            </li>
-            <li class="feature-item">
-              <span class="feature-icon check">✓</span>
-              <span>Priority support</span>
-            </li>
-            <li class="feature-item">
-              <span class="feature-icon check">✓</span>
-              <span>Version history</span>
-            </li>
-            <li class="feature-item">
-              <span class="feature-icon check">✓</span>
-              <span>Export tools</span>
-            </li>
-            <li class="feature-item">
-              <span class="feature-icon check">✓</span>
-              <span>Forever yours</span>
-            </li>
+        <!-- Pillar 3: Inbound Email-to-Note -->
+        <article class="pillar-card">
+          <div class="pillar-icon">
+            <Icon icon="ph:envelope-simple" width="28" height="28" />
+          </div>
+          <h3 class="pillar-title">3. Inbound Email-to-Garden Capture</h3>
+          <p class="pillar-description">
+            Inspiration strikes when you are away from your keyboard. Every Pro member gets a secret inbound email address. Forward newsletters, web clippings, or mobile voice notes directly to your garden to convert them instantly into clean markdown notes.
+          </p>
+          <div class="pillar-preview email-box">
+            <div class="email-row">
+              <span class="muted">To:</span> <code class="code-token">u_alex79@in.standard.garden</code>
+            </div>
+            <div class="email-row">
+              <span class="muted">Subject:</span> <span class="bold">Reflections on Bauhaus Architecture</span>
+            </div>
+            <div class="email-status mt-1">
+              <span class="badge success">&check; Cleaned &amp; Planted as Markdown Note</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Pillar 4: Hyphe Semantic Intelligence -->
+        <article class="pillar-card">
+          <div class="pillar-icon">
+            <Icon icon="ph:sparkle" width="28" height="28" />
+          </div>
+          <h3 class="pillar-title">4. Hyphe: Your Intellectual Gardener</h3>
+          <p class="pillar-description">
+            Hyphe never writes generic AI slop for you. Instead, Hyphe analyzes your personal library via semantic vector search to surface forgotten connections, recommend backlinks across years of notes, and help you synthesize complex thoughts.
+          </p>
+          <div class="pillar-preview hyphe-preview">
+            <div class="hyphe-prompt">
+              <Icon icon="ph:sparkle" width="14" height="14" class="hyphe-icon" />
+              <span>"What did I write last autumn about cognitive load and typography?"</span>
+            </div>
+            <div class="hyphe-response mt-1">
+              <span class="muted text-xs">&rarr; Found 3 cross-connections in [[Essay: Calm Interfaces]] and [[Notes: Robert Bringhurst]].</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Pillar 5: Local-First Obsidian & Atelier Sync -->
+        <article class="pillar-card">
+          <div class="pillar-icon">
+            <Icon icon="ph:arrows-clockwise" width="28" height="28" />
+          </div>
+          <h3 class="pillar-title">5. Seamless Obsidian & Local-First Harmony</h3>
+          <p class="pillar-description">
+            Write on your local machine using Obsidian, Zed, or VS Code. Connect your vault directly with our native Obsidian plugin: publish with one click, preserve bidirectional wikilinks, and enjoy true data sovereignty with zero proprietary formats.
+          </p>
+          <div class="pillar-preview obsidian-preview">
+            <div class="obsidian-flow">
+              <div class="flow-step">
+                <span class="bold">Local Obsidian Vault</span>
+                <span class="muted text-xs">/Atelier/Garden/essay.md</span>
+              </div>
+              <span class="flow-arrow">&harr;</span>
+              <div class="flow-step">
+                <span class="bold">Live Web Garden</span>
+                <span class="muted text-xs">https://yourname.com/essay</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Pillar 6: Unlimited Digital Soil & 10GB Storage -->
+        <article class="pillar-card">
+          <div class="pillar-icon">
+            <Icon icon="ph:infinity" width="28" height="28" />
+          </div>
+          <h3 class="pillar-title">6. Unlimited Notes & 10GB Storage</h3>
+          <p class="pillar-description">
+            Free accounts are limited to 10 permanent notes and 100MB of attachments. Pro gives you peace of mind with unlimited notes, high-resolution photo galleries, PDF document ingestion, and 10GB of content-addressed R2 storage that will never expire.
+          </p>
+          <div class="pillar-preview storage-preview">
+            <div class="storage-bar">
+              <div class="storage-fill" style="width: 15%;"></div>
+            </div>
+            <div class="flex justify-between text-xs muted mt-1">
+              <span>Unlimited Perennial Notes</span>
+              <span>10 GB Storage Cap</span>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Real-World Archetypes / Examples -->
+    <section class="pro-personas mt-8">
+      <div class="section-heading text-center mb-4">
+        <h2 class="mb-1">How People Use Standard Pro</h2>
+        <p class="muted">Three profiles of thinkers cultivating their digital ground.</p>
+      </div>
+
+      <div class="personas-grid">
+        <div class="persona-card">
+          <div class="persona-avatar">✍️</div>
+          <h4 class="persona-role mb-1">The Independent Essayist</h4>
+          <p class="persona-quote muted small">
+            "I moved away from Substack and Medium algorithms. On Standard Pro, my writing lives on my own domain, styled in classical Book and Humanist typography, delivered to readers via clean RSS without popup banners or paywalls."
+          </p>
+          <ul class="persona-features text-xs">
+            <li>Custom domain (<code class="code-token">writer.com</code>)</li>
+            <li>Custom RSS feeds with full articles</li>
+            <li>Zero distraction, reader-first design</li>
           </ul>
-
-          {
-            root?.garden?.user?.raw ? (
-              root?.garden?.user?.raw?.tier === "paid" ? (
-                <button class="btn ghost w-full mt-2" id="portal-btn">
-                  Manage subscription
-                </button>
-              ) : (
-                <button class="btn signal w-full mt-2" id="upgrade-btn">
-                  Upgrade Now
-                </button>
-              )
-            ) : (
-              <button
-                class="btn signal w-full mt-2"
-                data-launcher-view="::login"
-              >
-                Get Started
-              </button>
-            )
-          }
         </div>
-      </article>
-    </div>
+
+        <div class="persona-card">
+          <div class="persona-avatar">🔬</div>
+          <h4 class="persona-role mb-1">The Researcher & Academic</h4>
+          <p class="persona-quote muted small">
+            "I drop PDFs, research papers, and book extracts directly into my drop-zone. Hyphe connects my reading notes with previous years of research. Having unlimited notes means my knowledge graph grows indefinitely without archiving."
+          </p>
+          <ul class="persona-features text-xs">
+            <li>PDF & document ingestion into Markdown</li>
+            <li>Hyphe semantic AI connections</li>
+            <li>Dense wikilinks & backlinks discovery</li>
+          </ul>
+        </div>
+
+        <div class="persona-card">
+          <div class="persona-avatar">🌿</div>
+          <h4 class="persona-role mb-1">The Quiet Thinker</h4>
+          <p class="persona-quote muted small">
+            "I write for myself first. Standard Pro is my digital atelier: 90% of my notes are private journals or email clippings from my phone. When I occasionally write something worth sharing, I password-protect it for close friends."
+          </p>
+          <ul class="persona-features text-xs">
+            <li>Private notebooks & journals</li>
+            <li>Email-to-note on mobile</li>
+            <li>Password gate for selective sharing</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pricing Comparison Table -->
+    <section class="pro-comparison mt-8" id="comparison">
+      <div class="section-heading text-center mb-4">
+        <h2 class="mb-1">Simple, Honest Pricing</h2>
+        <p class="muted">No tiered confusion, no enterprise contact forms. Just the freedom to cultivate.</p>
+      </div>
+
+      <div class="pricing-grid">
+        <!-- Free Tier -->
+        <article class="pricing-card">
+          <header class="pricing-header">
+            <h3 class="tier-name">Free</h3>
+            <div class="tier-price">
+              <span class="price-amount">$0</span>
+              <span class="price-period">forever</span>
+            </div>
+            <p class="tier-tagline muted small">Curate your top ideas</p>
+          </header>
+
+          <div class="pricing-body">
+            <ul class="feature-list no-bullet">
+              <li class="feature-item">
+                <span class="feature-icon check">&check;</span>
+                <span><strong>10 permanent notes</strong></span>
+              </li>
+              <li class="feature-item">
+                <span class="feature-icon check">&check;</span>
+                <span>Unlimited 7-day pastes</span>
+              </li>
+              <li class="feature-item">
+                <span class="feature-icon check">&check;</span>
+                <span>Shared domain: <code class="code-token">/@username</code></span>
+              </li>
+              <li class="feature-item">
+                <span class="feature-icon check">&check;</span>
+                <span>100 MB attachment storage</span>
+              </li>
+              <li class="feature-item">
+                <span class="feature-icon check">&check;</span>
+                <span>All 6 Temperaments & themes</span>
+              </li>
+              <li class="feature-item">
+                <span class="feature-icon check">&check;</span>
+                <span>Public & unlisted publishing</span>
+              </li>
+              <li class="feature-item">
+                <span class="feature-icon muted">&times;</span>
+                <span class="muted">No custom domains</span>
+              </li>
+              <li class="feature-item">
+                <span class="feature-icon muted">&times;</span>
+                <span class="muted">No private notes</span>
+              </li>
+              <li class="feature-item">
+                <span class="feature-icon muted">&times;</span>
+                <span class="muted">No email-to-note capture</span>
+              </li>
+            </ul>
+
+            <div class="pricing-cta mt-4">
+              {
+                isFreeUser ? (
+                  <button class="btn outline w-full" disabled>
+                    Current Plan
+                  </button>
+                ) : currentUser?.isAuthenticated ? (
+                  <button class="btn outline w-full" disabled>
+                    Included in Pro
+                  </button>
+                ) : (
+                  <button class="btn outline w-full" data-launcher-view="::login">
+                    Create Free Account
+                  </button>
+                )
+              }
+            </div>
+          </div>
+        </article>
+
+        <!-- Pro Tier -->
+        <article class="pricing-card featured">
+          <div class="featured-badge">
+            <span>Recommended</span>
+          </div>
+
+          <header class="pricing-header">
+            <h3 class="tier-name">Standard Pro</h3>
+            <div class="tier-price">
+              <span class="price-currency">$</span>
+              <span class="price-amount">4</span>
+              <span class="price-period">/month</span>
+            </div>
+            <p class="tier-tagline muted small">Digital sovereignty for writers & thinkers</p>
+          </header>
+
+          <div class="pricing-body">
+            <ul class="feature-list no-bullet">
+              <li class="feature-item">
+                <span class="feature-icon check signal">&check;</span>
+                <span><strong>Unlimited permanent notes</strong></span>
+              </li>
+              <li class="feature-item">
+                <span class="feature-icon check signal">&check;</span>
+                <span><strong>Custom domain</strong> (<code class="code-token">yourname.com</code>)</span>
+              </li>
+              <li class="feature-item">
+                <span class="feature-icon check signal">&check;</span>
+                <span><strong>Private notes &amp; password gate</strong></span>
+              </li>
+              <li class="feature-item">
+                <span class="feature-icon check signal">&check;</span>
+                <span><strong>Dedicated inbound email-to-garden</strong></span>
+              </li>
+              <li class="feature-item">
+                <span class="feature-icon check signal">&check;</span>
+                <span><strong>10 GB attachment storage</strong> (100MB/file)</span>
+              </li>
+              <li class="feature-item">
+                <span class="feature-icon check signal">&check;</span>
+                <span><strong>Hyphe semantic vector search</strong></span>
+              </li>
+              <li class="feature-item">
+                <span class="feature-icon check signal">&check;</span>
+                <span><strong>Full Obsidian &amp; Atelier vault sync</strong></span>
+              </li>
+              <li class="feature-item">
+                <span class="feature-icon check">&check;</span>
+                <span>Full Markdown + Frontmatter ZIP export</span>
+              </li>
+              <li class="feature-item">
+                <span class="feature-icon check">&check;</span>
+                <span>Priority email support</span>
+              </li>
+            </ul>
+
+            <div class="pricing-cta mt-4">
+              {
+                isPaid ? (
+                  <button class="btn ghost w-full" id="portal-btn">
+                    Manage Subscription
+                  </button>
+                ) : currentUser?.isAuthenticated ? (
+                  <button class="btn signal w-full" id="upgrade-btn">
+                    Upgrade to Pro — $4/mo
+                  </button>
+                ) : (
+                  <button class="btn signal w-full" data-launcher-view="::login">
+                    Get Started with Pro
+                  </button>
+                )
+              }
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- The Slow Web Pledge -->
+    <section class="pledge-card mt-8 p-4">
+      <div class="flex items-center gap-2 mb-2">
+        <Icon icon="ph:shield-chevron" width="24" height="24" class="pledge-icon" />
+        <h3 class="m-0">The Slow Web Guarantee</h3>
+      </div>
+      <p class="muted mb-0">
+        We do not sell ads, track your readers, or train third-party AI models on your words. We charge $4 a month because honest software requires a sustainable business model funded directly by the humans who use it. You can export your entire garden in open Markdown at any time, and cancel your subscription with a single click.
+      </p>
+    </section>
 
     <!-- FAQ Section -->
-    <section class="faq mt-6">
-      <h2 class="text-center mb-2">Frequently Asked Questions</h2>
+    <section class="faq mt-8">
+      <h2 class="text-center mb-4">Frequently Asked Questions</h2>
 
       <details class="faq-item">
-        <summary class="faq-question">Why only 10 notes for free?</summary>
+        <summary class="faq-question">How does connecting a custom domain work?</summary>
         <div class="faq-answer">
           <p>
-            We want to offer a genuinely useful free tier, not a crippled demo.
-            10 notes is enough for most personal use—think of it like a
-            well-curated bookshelf, not an infinite warehouse.
-          </p>
-          <p>
-            If you need more, upgrading is just $4/month. That's one coffee, and
-            it keeps the service sustainable without ads or tracking.
+            You enter your domain (e.g. <code class="code-token">notes.alice.com</code> or <code class="code-token">alice.garden</code>) in your Garden settings. We provision an enterprise-grade SSL certificate on Cloudflare's global edge network. You simply add a CNAME or TXT verification record at your DNS provider (Namecheap, Cloudflare, Porkbun, etc.), and your notes are served directly from your own domain.
           </p>
         </div>
       </details>
 
       <details class="faq-item">
-        <summary class="faq-question">
-          What happens to my notes after 7 days (anonymous)?
-        </summary>
+        <summary class="faq-question">What happens if I ever decide to cancel?</summary>
         <div class="faq-answer">
           <p>
-            Anonymous notes are automatically composted (deleted) after 7 days.
-            This keeps our infrastructure lean and costs low.
+            You can cancel anytime from your settings with one click via the Stripe Customer Portal. You retain Pro features until the end of your prepaid billing period. Afterward, your account transitions to the Free tier.
           </p>
           <p>
-            Create a free account if you want your notes to stick around
-            permanently.
+            <strong>We will never delete your notes.</strong> Existing notes remain safely stored, and you can export your entire library as standard Markdown and image assets at any point.
           </p>
         </div>
       </details>
 
       <details class="faq-item">
-        <summary class="faq-question">Can I cancel anytime?</summary>
+        <summary class="faq-question">How does Inbound Email-to-Garden capture work?</summary>
         <div class="faq-answer">
           <p>
-            Absolutely. Cancel anytime, no questions asked. You'll keep access
-            until the end of your billing period, then revert to the free tier.
-          </p>
-          <p>Your notes stay safe—we never delete your content.</p>
-        </div>
-      </details>
-
-      <details class="faq-item">
-        <summary class="faq-question">
-          What does "custom domain" mean?
-        </summary>
-        <div class="faq-answer">
-          <p>
-            Paid users can connect their own domain (e.g., notes.yourname.com)
-            to their Standard Garden. Your notes will be served from your
-            domain, making it truly yours.
-          </p>
-          <p>
-            You'll need to own a domain and configure DNS settings—full
-            instructions provided.
+            In your settings, Pro members receive a dedicated email address (<code class="code-token">u_yourid@in.standard.garden</code>). You can save this contact in your phone or email client. Whenever you forward an email or newsletter to it, our worker cleans the HTML, removes trackers, formats it into clean Markdown, and files it into your garden.
           </p>
         </div>
       </details>
 
       <details class="faq-item">
-        <summary class="faq-question">
-          Do you use AI to generate content?
-        </summary>
+        <summary class="faq-question">What is Hyphe and does it use my data to train models?</summary>
         <div class="faq-answer">
           <p>
-            <strong>Absolutely not.</strong> We use AI (Vectorize) only to
-            <em>connect</em> human thoughts via semantic search, never to
-            <em>generate</em> them.
-          </p>
-          <p>
-            Standard Garden is proudly anti-slop. We index human creativity; we
-            don't replace it.
+            Hyphe is Standard Garden's semantic AI companion. It runs on vector embeddings to help you discover links and navigate your thought graph. <strong>It never uses your notes to train public models</strong>, and it never generates generic filler content. It is an indexer and intellectual assistant for human thought.
           </p>
         </div>
       </details>
 
       <details class="faq-item">
-        <summary class="faq-question">
-          How are you different from Notion/Medium/Substack?
-        </summary>
+        <summary class="faq-question">Can I use Standard Garden completely offline with Obsidian?</summary>
         <div class="faq-answer">
           <p>
-            We're not competing with them. Standard Garden is more like Pastebin
-            or WeTransfer—a simple utility that does one thing well.
-          </p>
-          <p>
-            No dashboard. No analytics. No growth hacking. Just paste your text,
-            get a beautiful URL, share it. Done.
+            Yes! Standard Garden is designed to work in harmony with Obsidian and local Markdown editors. Our Obsidian plugin allows you to keep your canonical vault on your local disk and selectively sync notes to the slow web whenever you desire.
           </p>
         </div>
       </details>
     </section>
 
-    <!-- CTA Section -->
-    <section class="cta text-center mt-6 mb-4">
-      <h2>Ready to plant your first thought?</h2>
+    <!-- Bottom CTA -->
+    <section class="cta text-center mt-8 mb-6">
+      <h2>Cultivate your sovereign garden today.</h2>
       <p class="muted">
-        Start with the free tier. Upgrade only if you love it.
+        No algorithms, no ads, no locked-in formats. Just your thoughts, published with dignity.
       </p>
-      <div class="mt-2">
+      <div class="mt-3">
         {
-          root?.garden?.user?.raw?.isAuthenticated ? (
+          isPaid ? (
             <a href="/writer" class="btn primary" data-astro-prefetch>
-              Start Writing
+              Open Writer
             </a>
+          ) : currentUser?.isAuthenticated ? (
+            <button class="btn signal" id="upgrade-btn">
+              Upgrade to Pro — $4/mo
+            </button>
           ) : (
-            <button class="btn primary" data-launcher-view="::login">
-              Create Free Account
+            <button class="btn signal" data-launcher-view="::login">
+              Join Standard Pro
             </button>
           )
         }
@@ -328,36 +482,277 @@ const { root } = Astro.locals;
 </Base>
 
 <style>
-  /* Pricing Grid */
-  .pricing-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: var(--space-2);
-    margin-block: var(--space-4);
+  .pro-container {
+    max-width: 54rem;
+    margin-inline: auto;
+    padding-inline: var(--space);
   }
 
-  @media (min-width: 768px) {
-    .pricing-grid {
-      grid-template-columns: repeat(3, 1fr);
-    }
+  /* Hero */
+  .pro-hero {
+    padding-top: var(--space-4);
+  }
+
+  .pro-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-d3);
+    background: var(--color-surface);
+    border: var(--border);
+    border-radius: 9999px;
+    padding: var(--space-d4) var(--space-d2);
+    font-size: var(--size-xs);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--color-accent);
+  }
+
+  .hero-title {
+    font-size: clamp(2rem, 4vw, 2.75rem);
+    line-height: 1.15;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .hero-subtitle {
+    max-width: 42rem;
+    margin-inline: auto;
+    font-size: 1.15rem;
+    line-height: 1.5;
+  }
+
+  /* Pillars */
+  .pillars-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: var(--space-3);
+  }
+
+  .pillar-card {
+    background: var(--color-surface);
+    border: var(--border);
+    border-radius: var(--radius);
+    padding: var(--space-3);
+    display: flex;
+    flex-direction: column;
+    transition: transform var(--transition), box-shadow var(--transition);
+  }
+
+  .pillar-card:hover {
+    box-shadow: var(--shadow-md);
+    transform: translateY(-2px);
+  }
+
+  .pillar-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius);
+    background: color-mix(in srgb, var(--color-accent) 12%, transparent);
+    color: var(--color-accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: var(--space-2);
+  }
+
+  .pillar-title {
+    margin: 0 0 var(--space) 0;
+    font-size: 1.2rem;
+    font-weight: 600;
+  }
+
+  .pillar-description {
+    font-size: var(--size-sm);
+    color: var(--color-muted);
+    line-height: 1.55;
+    margin-bottom: var(--space-2);
+    flex: 1;
+  }
+
+  .pillar-preview {
+    background: var(--color-background);
+    border: var(--border);
+    border-radius: calc(var(--radius) - 2px);
+    padding: var(--space-2);
+    font-size: var(--size-xs);
+  }
+
+  .preview-header {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding-bottom: 6px;
+    margin-bottom: 6px;
+    border-bottom: var(--border);
+  }
+
+  .preview-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--color-muted);
+    opacity: 0.5;
+  }
+
+  .preview-address {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--color-muted);
+    margin-left: 4px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .preview-body {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .preview-title {
+    font-weight: 600;
+  }
+
+  .preview-meta {
+    font-size: 11px;
+    color: var(--color-muted);
+  }
+
+  .preview-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-d3);
+  }
+
+  .state-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 500;
+    background: var(--color-surface);
+    border: var(--border);
+  }
+
+  .state-badge.private {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+  }
+
+  .email-box {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .code-token {
+    background: color-mix(in srgb, var(--color-accent) 10%, transparent);
+    color: var(--color-accent);
+    padding: 1px 4px;
+    border-radius: 4px;
+    font-size: 0.9em;
+  }
+
+  .hyphe-prompt {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    font-style: italic;
+  }
+
+  .hyphe-icon {
+    color: var(--color-accent);
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .obsidian-flow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    text-align: center;
+    gap: 8px;
+  }
+
+  .flow-step {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .storage-bar {
+    height: 8px;
+    background: var(--color-surface);
+    border-radius: 4px;
+    overflow: hidden;
+    border: var(--border);
+  }
+
+  .storage-fill {
+    height: 100%;
+    background: var(--color-accent);
+    border-radius: 4px;
+  }
+
+  /* Personas */
+  .personas-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: var(--space-2);
+  }
+
+  .persona-card {
+    background: var(--color-surface);
+    border: var(--border);
+    border-radius: var(--radius);
+    padding: var(--space-3);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .persona-avatar {
+    font-size: 1.8rem;
+    margin-bottom: var(--space);
+  }
+
+  .persona-role {
+    font-size: 1.1rem;
+    font-weight: 600;
+  }
+
+  .persona-quote {
+    flex: 1;
+    line-height: 1.5;
+    margin-bottom: var(--space-2);
+  }
+
+  .persona-features {
+    list-style: disc;
+    padding-left: 1.2rem;
+    margin: 0;
+    color: var(--color-muted);
   }
 
   /* Pricing Cards */
+  .pricing-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: var(--space-3);
+  }
+
   .pricing-card {
     background: var(--color-surface);
     border: var(--border);
     border-radius: var(--radius);
-    padding: var(--space-2);
+    padding: var(--space-3);
     display: flex;
     flex-direction: column;
     position: relative;
-    transition: all var(--transition);
-  }
-
-  .pricing-card:hover {
-    border-color: var(--color-accent);
-    box-shadow: var(--shadow-lg);
-    transform: translateY(-2px);
+    transition: transform var(--transition), box-shadow var(--transition);
   }
 
   .pricing-card.featured {
@@ -373,15 +768,14 @@ const { root } = Astro.locals;
     transform: translateX(-50%) translateY(-50%);
     background: var(--color-accent);
     color: var(--color-on-accent);
-    padding: var(--space-d2) var(--space);
-    border-radius: var(--radius);
-    font-size: var(--size-sm);
-    font-family: var(--font-interface);
+    padding: 3px 12px;
+    border-radius: 9999px;
+    font-size: var(--size-xs);
+    font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.05em;
   }
 
-  /* Pricing Header */
   .pricing-header {
     text-align: center;
     margin-bottom: var(--space-2);
@@ -390,29 +784,27 @@ const { root } = Astro.locals;
   }
 
   .tier-name {
-    margin: 0 0 var(--space) 0;
-    font-size: var(--size-lg);
-    font-weight: var(--font-weight-bold);
+    margin: 0 0 var(--space-d2) 0;
+    font-size: 1.4rem;
+    font-weight: 700;
   }
 
   .tier-price {
     display: flex;
     align-items: baseline;
     justify-content: center;
-    gap: var(--space-d3);
-    margin-bottom: 0;
+    gap: 4px;
   }
 
   .price-currency {
-    font-size: var(--size-base);
-    font-weight: var(--font-weight-bold);
-    /* Slightly muted to de-emphasize currency symbol vs amount */
+    font-size: 1.2rem;
+    font-weight: 600;
     color: var(--color-muted);
   }
 
   .price-amount {
-    font-size: var(--size-lg);
-    font-weight: var(--font-weight-bold);
+    font-size: 2.4rem;
+    font-weight: 700;
     line-height: 1;
   }
 
@@ -424,10 +816,8 @@ const { root } = Astro.locals;
   .tier-tagline {
     margin-top: var(--space-d2);
     color: var(--color-muted);
-    font-size: var(--size-sm);
   }
 
-  /* Pricing Body */
   .pricing-body {
     flex: 1;
     display: flex;
@@ -451,16 +841,16 @@ const { root } = Astro.locals;
 
   .feature-icon {
     flex-shrink: 0;
-    width: var(--space);
-    height: var(--space-d2);
+    width: 18px;
+    height: 18px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-weight: var(--font-weight-bold);
+    font-weight: bold;
   }
 
   .feature-icon.check {
-    color: var(--color-green);
+    color: var(--color-green, #10b981);
   }
 
   .feature-icon.signal {
@@ -469,17 +859,29 @@ const { root } = Astro.locals;
 
   .feature-icon.muted {
     color: var(--color-muted);
+    opacity: 0.6;
   }
 
-  /* FAQ Section */
+  /* Pledge */
+  .pledge-card {
+    background: var(--color-surface);
+    border: var(--border);
+    border-radius: var(--radius);
+  }
+
+  .pledge-icon {
+    color: var(--color-accent);
+  }
+
+  /* FAQ */
   .faq {
-    max-width: 48rem;
+    max-width: 46rem;
     margin-inline: auto;
   }
 
   .faq-item {
     border-bottom: var(--border);
-    padding: var(--space) 0;
+    padding-block: var(--space-2);
   }
 
   .faq-item:first-of-type {
@@ -487,17 +889,18 @@ const { root } = Astro.locals;
   }
 
   .faq-question {
-    font-weight: var(--font-weight-bold);
+    font-weight: 600;
     cursor: pointer;
-    padding: var(--space-d2) 0;
     list-style: none;
     display: flex;
     align-items: center;
     justify-content: space-between;
+    font-size: 1.05rem;
   }
 
   .faq-question::after {
     content: "+";
+    font-size: 1.4rem;
     font-weight: 300;
     transition: transform var(--transition);
   }
@@ -507,32 +910,22 @@ const { root } = Astro.locals;
   }
 
   .faq-answer {
-    padding: var(--space) 0;
-    color: var(--wash);
-  }
-
-  .faq-answer p {
-    margin-bottom: var(--space);
+    padding-top: var(--space);
+    font-size: var(--size-sm);
+    line-height: 1.6;
+    color: var(--color-muted);
   }
 
   .faq-answer p:last-child {
     margin-bottom: 0;
   }
 
-  /* CTA Section */
+  /* CTA */
   .cta {
     padding: var(--space-4) var(--space-2);
     border-radius: var(--radius);
-    background: linear-gradient(
-      135deg,
-      transparent 0%,
-      var(--wash) 50%,
-      transparent 100%
-    );
-  }
-
-  .cta h2 {
-    margin-bottom: var(--space);
+    background: color-mix(in srgb, var(--color-surface) 60%, transparent);
+    border: var(--border);
   }
 </style>
 
@@ -559,19 +952,23 @@ const { root } = Astro.locals;
   }
 
   function initPricingPage() {
-    const upgradeBtn = document.getElementById("upgrade-btn");
-    if (upgradeBtn instanceof HTMLButtonElement) {
-      upgradeBtn.addEventListener("click", () =>
-        redirectToBilling(upgradeBtn, actions.createCheckoutSession, "Upgrade Now"),
-      );
-    }
+    const upgradeBtns = document.querySelectorAll("#upgrade-btn");
+    upgradeBtns.forEach((btn) => {
+      if (btn instanceof HTMLButtonElement) {
+        btn.addEventListener("click", () =>
+          redirectToBilling(btn, actions.createCheckoutSession, "Upgrade to Pro — $4/mo"),
+        );
+      }
+    });
 
-    const portalBtn = document.getElementById("portal-btn");
-    if (portalBtn instanceof HTMLButtonElement) {
-      portalBtn.addEventListener("click", () =>
-        redirectToBilling(portalBtn, actions.createPortalSession, "Manage subscription"),
-      );
-    }
+    const portalBtns = document.querySelectorAll("#portal-btn");
+    portalBtns.forEach((btn) => {
+      if (btn instanceof HTMLButtonElement) {
+        btn.addEventListener("click", () =>
+          redirectToBilling(btn, actions.createPortalSession, "Manage Subscription"),
+        );
+      }
+    });
 
     // Back from Stripe Checkout
     const params = new URLSearchParams(window.location.search);
@@ -579,21 +976,19 @@ const { root } = Astro.locals;
       window.dispatchEvent(
         new CustomEvent("toast", {
           detail: {
-            message: "Welcome to the Paid tier — your garden is perennial now.",
+            message: "Welcome to Standard Pro — your garden is now perennial.",
             type: "success",
           },
         }),
       );
-      history.replaceState(null, "", "/pricing");
+      history.replaceState(null, "", window.location.pathname);
     } else if (params.get("checkout") === "cancelled") {
-      history.replaceState(null, "", "/pricing");
+      history.replaceState(null, "", window.location.pathname);
     }
   }
 
-  // Initialize on page load (guarding existence of window for SSR)
   if (typeof window !== "undefined") {
     initPricingPage();
-    // Re-initialize after Astro page transitions
     document.addEventListener("astro:page-load", initPricingPage);
   }
 </script>

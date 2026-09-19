@@ -7,8 +7,8 @@ import { launcherView } from "@stnd/launcher/launcher";
 
 export function buildAskPrompt(query) {
   return {
-    title: "Demander à l'IA du Jardin",
-    desc: `Obtenir une réponse basée sur vos notes pour : "${query}"`,
+    title: "Ask Hyphe",
+    desc: `Ask Hyphe for an answer based on your notes for: "${query}"`,
     icon: "ph:sparkle",
     type: "view",
     trigger: "::ask",

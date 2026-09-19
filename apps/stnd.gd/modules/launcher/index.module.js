@@ -128,8 +128,8 @@ export default {
         trigger: "::ask",
         component: "./views/AskView.svelte",
         meta: {
-          title: "IA du Jardin",
-          desc: "Discutez sémantiquement avec votre jardin de notes",
+          title: "Hyphe",
+          desc: "Ask Hyphe to search and converse with your garden",
           icon: "ph:sparkle",
           size: { width: "standard", height: "large" },
         },

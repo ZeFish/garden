@@ -29,10 +29,10 @@
         label: app,
       });
       if (actionError) {
-        throw new Error(actionError.message || "Échec de la création de la clé");
+        throw new Error(actionError.message || "Failed to create API key");
       }
       if (!data?.success || !data.apiKey) {
-        throw new Error("Aucune clé retournée");
+        throw new Error("No key returned");
       }
 
       // Hand the fresh key to the native app via its own URL scheme — never
@@ -48,7 +48,7 @@
       window.location.href = url.toString();
     } catch (e) {
       console.error(e);
-      error = e.message || "La connexion a échoué";
+      error = e.message || "Connection failed";
       connecting = false;
     }
   }
@@ -59,24 +59,24 @@
     {#if !currentUser?.isAuthenticated}
       <div class="rhythm-compact center">
         <div class="display muted">🔑</div>
-        <h2 class="mb-0">Connecter {appLabel}</h2>
-        <p class="muted">Vous devez être connecté pour lier {appLabel} à votre Jardin.</p>
+        <h2 class="mb-0">Connect {appLabel}</h2>
+        <p class="muted">You must be signed in to connect {appLabel} to your Garden.</p>
         <button class="btn primary mt" onclick={() => launcherView("::login")}>
-          Se connecter
+          Sign in
         </button>
       </div>
     {:else if connecting}
       <div class="rhythm-compact center">
-        <p class="muted">Connexion de {appLabel} en cours…</p>
+        <p class="muted">Connecting {appLabel}…</p>
       </div>
     {:else}
       <div class="rhythm-compact">
-        <h2 class="mb-0">Connecter {appLabel}</h2>
+        <h2 class="mb-0">Connect {appLabel}</h2>
         <p class="muted micro mb">
-          {appLabel} pourra publier des notes et lire vos statistiques avec le
-          compte <strong>@{currentUser.username}</strong>. Une clé propre à
-          {appLabel} sera créée — elle n'affecte aucune autre intégration déjà
-          connectée (l'extension Obsidian, par exemple).
+          {appLabel} will be able to publish notes and read your stats with the
+          account <strong>@{currentUser.username}</strong>. A dedicated key for
+          {appLabel} will be created — it won't affect any other already
+          connected integration (like the Obsidian extension).
         </p>
         {#if error}
           <div class="callout compact mb" data-callout="warning">
@@ -86,7 +86,7 @@
           </div>
         {/if}
         <button class="btn primary" onclick={handleConnect} disabled={connecting}>
-          Autoriser {appLabel}
+          Authorize {appLabel}
         </button>
       </div>
     {/if}

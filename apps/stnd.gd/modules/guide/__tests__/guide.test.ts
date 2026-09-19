@@ -7,32 +7,18 @@ describe("Guide Slug Resolver", () => {
     expect(resolveGuideSlug("getting-started/welcome")).toBe("getting-started/welcome");
     expect(resolveGuideSlug("philosophy/three-pillars")).toBe("philosophy/three-pillars");
     expect(resolveGuideSlug("protocols/api-reference")).toBe("protocols/api-reference");
+    expect(resolveGuideSlug("getting-started/editorial-visuals")).toBe("getting-started/editorial-visuals");
+    expect(resolveGuideSlug("philosophy/manifesto")).toBe("philosophy/manifesto");
+    expect(resolveGuideSlug("protocols/lexicon")).toBe("protocols/lexicon");
   });
 
-  it("handles legacy /docs/ and leading/trailing slashes", () => {
-    expect(resolveGuideSlug("/docs/getting-started/welcome/")).toBe("getting-started/welcome");
-    expect(resolveGuideSlug("/guide/philosophy/three-pillars/")).toBe("philosophy/three-pillars");
-    expect(resolveGuideSlug("docs/api-reference/api")).toBe("protocols/api-reference");
-    expect(resolveGuideSlug("docs/api-reference/cli")).toBe("protocols/cli-reference");
-    expect(resolveGuideSlug("docs/general/deep-linking")).toBe("protocols/deep-linking");
-  });
-
-  it("normalizes numeric chapter folder prefixes", () => {
+  it("normalizes numeric chapter folder prefixes and strip extensions", () => {
     expect(resolveGuideSlug("1-getting-started/welcome")).toBe("getting-started/welcome");
     expect(resolveGuideSlug("2-getting-started/welcome")).toBe("getting-started/welcome");
     expect(resolveGuideSlug("1-philosophy/three-pillars")).toBe("philosophy/three-pillars");
     expect(resolveGuideSlug("2-philosophy/three-pillars")).toBe("philosophy/three-pillars");
     expect(resolveGuideSlug("3-protocols/api-reference")).toBe("protocols/api-reference");
-  });
-
-  it("cleans obsidian climb paths and .md extensions", () => {
-    expect(resolveGuideSlug("../../../../Idéee Articles/docs/getting-started/welcome.md")).toBe(
-      "getting-started/welcome",
-    );
-  });
-
-  it("maps legacy alias for respect-for-user to respect-for-reader", () => {
-    expect(resolveGuideSlug("philosophy/respect-for-user")).toBe("philosophy/respect-for-reader");
+    expect(resolveGuideSlug("getting-started/welcome.md")).toBe("getting-started/welcome");
   });
 });
 

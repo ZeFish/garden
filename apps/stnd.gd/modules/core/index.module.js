@@ -44,6 +44,7 @@ export default {
     { path: "/connect/[app]", entrypoint: "routes/connect/[app].astro" },
     { path: "/mycelium", entrypoint: "routes/mycelium.astro" },
     { path: "/pricing", entrypoint: "routes/pricing.astro" },
+    { path: "/pro", entrypoint: "routes/pricing.astro" },
     { path: "/terms", entrypoint: "routes/terms.astro" },
     { path: "/privacy", entrypoint: "routes/privacy.astro" },
     { path: "/daily", entrypoint: "routes/daily.astro" },

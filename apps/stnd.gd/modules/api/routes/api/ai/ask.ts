@@ -25,7 +25,7 @@ async function hashApiKey(key: string): Promise<string> {
 export async function POST({ request, locals }: any) {
   const { root } = locals;
   if (!root?.db) {
-    return json({ error: "Service indisponible" }, 503);
+    return json({ error: "Service unavailable" }, 503);
   }
 
   let userId = null;
@@ -42,7 +42,7 @@ export async function POST({ request, locals }: any) {
       userId = row.id;
       username = row.username;
     } else {
-      return json({ error: "Clé API invalide" }, 401);
+      return json({ error: "Invalid API key" }, 401);
     }
   } else if (root.user?.raw?.id && root.user.raw.isAuthenticated) {
     // Authentification par session de navigateur (appel depuis le Launcher web)
@@ -61,19 +61,19 @@ export async function POST({ request, locals }: any) {
 
   const { ai, vectorize } = root;
   if (!ai || !vectorize) {
-    return json({ error: "Service d'IA ou de recherche sémantique non disponible" }, 503);
+    return json({ error: "AI or semantic search service unavailable" }, 503);
   }
 
   let body: any;
   try {
     body = await request.json();
   } catch {
-    return json({ error: "Corps JSON invalide" }, 400);
+    return json({ error: "Invalid JSON body" }, 400);
   }
 
   const { question = "" } = body;
   if (!question.trim()) {
-    return json({ error: "Question vide" }, 400);
+    return json({ error: "Empty question" }, 400);
   }
 
   try {
@@ -83,7 +83,7 @@ export async function POST({ request, locals }: any) {
     });
     const questionVector = embeddingResult?.data?.[0];
     if (!questionVector) {
-      return json({ error: "Échec de génération de l'embedding pour la question" }, 500);
+      return json({ error: "Failed to generate embedding for question" }, 500);
     }
 
     // 2. Recherche des notes proches sur Vectorize (top 15)
@@ -94,7 +94,7 @@ export async function POST({ request, locals }: any) {
 
     const candidateIds = (matchesResult?.matches || []).map((m: any) => m.id);
     if (candidateIds.length === 0) {
-      return json({ answer: "Je n'ai pas trouvé de notes pertinentes dans le jardin pour répondre à cette question." }, 200);
+      return json({ answer: "Hyphe couldn't find relevant notes in the garden to answer this question." }, 200);
     }
 
     // 3. Charger les notes correspondantes, scopées à ce qui est accessible.
@@ -142,23 +142,23 @@ export async function POST({ request, locals }: any) {
       .all();
 
     if (!notes || notes.length === 0) {
-      return json({ answer: "Je n'ai pas trouvé de notes pertinentes ou accessibles dans votre jardin pour répondre à cette question." }, 200);
+      return json({ answer: "Hyphe couldn't find relevant or accessible notes in your garden to answer this question." }, 200);
     }
 
     // 4. Construire le prompt système et utilisateur
-    const systemPrompt = `Tu es l'intelligence connectée de standard.garden. Ton but est de répondre précisément à la question de l'utilisateur en utilisant uniquement les extraits de notes de son propre jardin numérique fournis ci-dessous.
+    const systemPrompt = `You are Hyphe, the connected intelligence of standard.garden. Your goal is to accurately answer the user's question using only the excerpts from notes in their digital garden provided below.
 
-Règles strictes :
-1. Base tes réponses UNIQUEMENT sur le contexte fourni. N'invente rien.
-2. Si le contexte ne contient pas assez d'informations pour répondre, dis-le clairement.
-3. Rédige ta réponse en français, de manière concise, claire et polie.
-4. Utilise des liens de type markdown s'ils sont utiles.`;
+Strict rules:
+1. Base your responses ONLY on the provided context. Do not make anything up.
+2. If the context does not contain enough information to answer, state so clearly.
+3. Write your response as Hyphe, in English, concisely, clearly, and politely.
+4. Use markdown links if helpful.`;
 
     const contextText = notes
       .map((n: any) => `--- Note: ${n.title} (Slug: ${n.slug}) ---\n${n.content}`)
       .join("\n\n");
 
-    const userMessage = `Notes du jardin (Contexte) :\n${contextText}\n\nQuestion de l'utilisateur : ${question}`;
+    const userMessage = `Garden notes (Context):\n${contextText}\n\nUser question: ${question}`;
 
     // 5. Exécuter l'inférence avec Llama 3.1 8B (version fast)
     const aiResult = await ai.run("@cf/meta/llama-3.1-8b-instruct-fast", {
@@ -173,7 +173,7 @@ Règles strictes :
     return json({ success: true, answer }, 200);
   } catch (error: any) {
     console.error("Erreur RAG :", error);
-    return json({ error: `Erreur lors de la génération de la réponse : ${error.message || error}` }, 500);
+    return json({ error: `Error generating response: ${error.message || error}` }, 500);
   }
 }
 

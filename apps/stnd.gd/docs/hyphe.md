@@ -49,9 +49,9 @@ Hyphe est accessible à deux endroits stratégiques dans votre flux de travail :
 
 ### 1. Dans le Launcher Web de standard.garden
 * Raccourci : `Cmd + K`
-* Saisissez simplement votre question dans la barre de recherche. Si le Launcher détecte une question, il propose automatiquement l'option **« Demander à l'IA du Jardin »**.
+* Saisissez simplement votre question dans la barre de recherche. Si le Launcher détecte une question, il propose automatiquement l'option **« Ask Hyphe »** (icône `ph:sparkle`).
 * Appuyez sur `Entrée` pour ouvrir la vue interactive `::ask` (propulsée par [AskView.svelte](file:///Users/francisfontaine/Documents/GitHub/utopie/apps/stnd.gd/modules/launcher/views/AskView.svelte)).
 
 ### 2. Dans l'Extension Obsidian (obsidian-standard-garden)
-* Raccourci : Palette de commandes Obsidian (`Cmd + P`) $\rightarrow$ **« Ask Garden (Questionner le jardin) »**.
-* Ouvre une modal soignée dans Obsidian qui interroge à distance l'intelligence de votre jardin en ligne via l'API sécurisée.
+* Raccourci : Palette de commandes Obsidian (`Cmd + P`) $\rightarrow$ **« Ask Hyphe »**.
+* Ouvre une modal soignée dans Obsidian qui interroge à distance Hyphe via l'API sécurisée.

@@ -23,7 +23,7 @@
     const assistantIndex = conversation.length;
     conversation = [
       ...conversation,
-      { role: "assistant", content: "Le jardin réfléchit…", loading: true },
+      { role: "assistant", content: "Hyphe is thinking…", loading: true },
     ];
 
     try {
@@ -37,7 +37,7 @@
 
       if (!response.ok) {
         const errData = await response.json().catch(() => ({}));
-        throw new Error(errData.error || `Erreur serveur (${response.status})`);
+        throw new Error(errData.error || `Server error (${response.status})`);
       }
 
       const data = await response.json();
@@ -47,7 +47,7 @@
         if (i === assistantIndex) {
           return {
             role: "assistant",
-            content: data.answer || "Aucune réponse retournée.",
+            content: data.answer || "No response returned.",
             loading: false,
           };
         }
@@ -98,7 +98,7 @@
       <div class="ask-empty">
         <Icon icon="ph:sparkle" width="26" height="26" />
         <p>
-          Posez une question — le jardin répond avec ce que vos notes savent.
+          Ask Hyphe — answers drawn from what your notes know.
         </p>
       </div>
     {/if}
@@ -108,7 +108,11 @@
         <div class="q">{msg.content}</div>
       {:else}
         <div class="a" class:is-error={msg.error} class:is-loading={msg.loading}>
-          {msg.content}
+          <header class="a-header">
+            <Icon icon="ph:sparkle" width="13" height="13" />
+            <span>Hyphe</span>
+          </header>
+          <div class="a-body">{msg.content}</div>
         </div>
       {/if}
     {/each}
@@ -125,15 +129,15 @@
       type="text"
       bind:this={inputEl}
       bind:value={currentInput}
-      placeholder="Demander au jardin…"
+      placeholder="Ask Hyphe…"
       disabled={isLoading}
-      aria-label="Votre question"
+      aria-label="Ask Hyphe"
     />
     <button
       type="submit"
       class="send"
       disabled={isLoading || !currentInput.trim()}
-      aria-label="Envoyer"
+      aria-label="Send"
     >
       <Icon
         icon={isLoading ? "ph:spinner" : "ph:paper-plane-right"}
@@ -208,6 +212,22 @@
     font-size: var(--size);
     line-height: 1.65;
     color: var(--color-foreground);
+    white-space: pre-wrap;
+  }
+
+  .a-header {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-d4, 0.35rem);
+    font-size: var(--size-xs);
+    font-family: var(--font-monospace, monospace);
+    color: var(--color-muted);
+    margin-bottom: var(--space-half);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .a-body {
     white-space: pre-wrap;
   }
 

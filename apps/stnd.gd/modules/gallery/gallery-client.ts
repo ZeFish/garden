@@ -18,10 +18,10 @@ export function initGallery() {
   const dock = document.createElement("div");
   dock.className = "gallery-floating-dock";
   dock.innerHTML = `
-    <span class="gallery-dock-count">0 sélectionné(s)</span>
-    <button class="gallery-dock-btn" id="gallery-select-all">Tout sélectionner</button>
-    <button class="gallery-dock-btn" id="gallery-deselect-all">Désélectionner</button>
-    <button class="gallery-dock-btn gallery-dock-btn-primary" id="gallery-download-zip">Télécharger ZIP</button>
+    <span class="gallery-dock-count">0 selected</span>
+    <button class="gallery-dock-btn" id="gallery-select-all">Select all</button>
+    <button class="gallery-dock-btn" id="gallery-deselect-all">Deselect</button>
+    <button class="gallery-dock-btn gallery-dock-btn-primary" id="gallery-download-zip">Download ZIP</button>
   `;
   document.body.appendChild(dock);
 
@@ -32,7 +32,7 @@ export function initGallery() {
 
   function updateDock() {
     const count = selectedSet.size;
-    countSpan.textContent = `${count} photo${count > 1 ? "s" : ""} sélectionnée${count > 1 ? "s" : ""}`;
+    countSpan.textContent = `${count} photo${count > 1 ? "s" : ""} selected`;
     if (count > 0) {
       dock.classList.add("is-visible");
     } else {
@@ -102,7 +102,7 @@ export function initGallery() {
   downloadZipBtn.addEventListener("click", async () => {
     if (selectedSet.size === 0) return;
     
-    downloadZipBtn.textContent = "Création du ZIP...";
+    downloadZipBtn.textContent = "Creating ZIP...";
     (downloadZipBtn as HTMLButtonElement).disabled = true;
 
     try {
@@ -137,9 +137,9 @@ export function initGallery() {
       URL.revokeObjectURL(link.href);
     } catch (err) {
       console.error("Gallery ZIP Download error:", err);
-      alert("Erreur lors de la création du fichier ZIP.");
+      alert("Error creating ZIP file.");
     } finally {
-      downloadZipBtn.textContent = "Télécharger ZIP";
+      downloadZipBtn.textContent = "Download ZIP";
       (downloadZipBtn as HTMLButtonElement).disabled = false;
     }
   });

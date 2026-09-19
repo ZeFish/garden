@@ -152,22 +152,8 @@ export const actions = {
       if (!author.raw.isPaying) throw new Error("Paid feature only");
 
       const result = await author.setCustomDomain(input.domain);
-
-      // Cloudflare API integration
-      const cfToken = root.env.CLOUDFLARE_API_TOKEN;
-      const cfZoneId = root.env.CLOUDFLARE_ZONE_ID;
-
-      if (cfToken && cfZoneId) {
-        try {
-          await addCloudflareCustomHostname({ apiToken: cfToken, zoneId: cfZoneId }, input.domain);
-        } catch (cfErr: any) {
-          log.error("Failed to add custom hostname to Cloudflare. Rolling back database.", cfErr);
-          // Rollback database change
-          await author.removeCustomDomain();
-          throw new Error(`Cloudflare provisioning failed: ${cfErr.message}`);
-        }
-      } else {
-        log.warn("Cloudflare API credentials missing. Running in simulated domain mode.");
+      if (!result.success) {
+        throw new Error(result.error);
       }
 
       log.info("Custom domain set", {

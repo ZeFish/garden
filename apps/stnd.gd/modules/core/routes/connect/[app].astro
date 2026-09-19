@@ -28,6 +28,6 @@ if (!known) {
 const state = Astro.url.searchParams.get("state") || "";
 ---
 
-<Base title={`Connecter ${known.label}`} hideMenu>
+<Base title={`Connect ${known.label}`} hideMenu>
   <ConnectApp client:load app={app} appLabel={known.label} callback={known.callback} connectState={state} />
 </Base>

@@ -24,16 +24,9 @@ let page = allPages.find(
 );
 
 if (!page) {
-  // Try resolving through alias resolver
   const resolvedSlug = resolveGuideSlug(slug, allPages);
   if (resolvedSlug) {
-    const resolvedCanonical = normalizeGuideSlug(resolvedSlug);
-    page = allPages.find(
-      (p) => (p.canonicalSlug || p.slug) === resolvedCanonical || p.slug === resolvedSlug,
-    );
-    if (page && slug !== (page.canonicalSlug || page.slug)) {
-      return Astro.redirect(`/guide/${page.canonicalSlug || page.slug}`, 301);
-    }
+    page = allPages.find((p) => (p.canonicalSlug || p.slug) === resolvedSlug);
   }
 }
 
@@ -43,40 +36,13 @@ if (!page) {
 
 const currentSlug = page.canonicalSlug || page.slug;
 
-// If URL has legacy prefix (e.g. 1-getting-started/welcome), redirect to canonical
-if (slug !== currentSlug && slug === page.legacySlug) {
-  return Astro.redirect(`/guide/${currentSlug}`, 301);
-}
-
 const press = new Press(page.content);
 await press.parse();
 
 const title = press.frontmatter.title || press.title;
 const description = press.frontmatter.description;
 
-// Replace all legacy docs and relative links with clean canonical guide links
-let html = press.html
-  .replace(
-    /href="\/docs\/([^"#]+)(#[^"]*)?"/g,
-    (_full, rawSlug: string, hash: string | undefined) => {
-      const resolved = resolveGuideSlug(rawSlug, allPages) ?? rawSlug;
-      return `href="/guide/${normalizeGuideSlug(resolved)}${hash ?? ""}"`;
-    },
-  )
-  .replace(
-    /href="(?:\.\.\/)+[^"]*docs\/([^"#]+)(#[^"]*)?"/g,
-    (_full, rawSlug: string, hash: string | undefined) => {
-      const resolved = resolveGuideSlug(rawSlug, allPages) ?? rawSlug;
-      return `href="/guide/${normalizeGuideSlug(resolved)}${hash ?? ""}"`;
-    },
-  )
-  .replace(
-    /href="(?:\.\/)?([^"#]+\.md)(#[^"]*)?"/g,
-    (_full, rawFile: string, hash: string | undefined) => {
-      const resolved = resolveGuideSlug(rawFile, allPages) ?? rawFile;
-      return `href="/guide/${normalizeGuideSlug(resolved)}${hash ?? ""}"`;
-    },
-  );
+let html = press.html;
 
 // Extract headings for the TOC
 const headings: { depth: number; text: string; slug: string }[] = [];

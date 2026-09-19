@@ -11,7 +11,7 @@
  * The Press will apply beautiful typography automatically.
  */
 
-import { NodeHtmlMarkdown } from "html-to-md";
+import html2md from "html-to-md";
 
 // Constants
 const MAX_TITLE_LENGTH = 100; // Maximum length for extracting title from first line
@@ -177,11 +177,8 @@ async function convertHtml(file) {
     const html = await file.text();
 
     // Convert HTML to Markdown
-    const markdown = NodeHtmlMarkdown.translate(html, {
-      useLinkReferenceDefinitions: false,
-      useInlineLinks: true,
-      keepDataImages: false,
-      ignore: ["script", "style", "iframe", "noscript"],
+    const markdown = html2md(html, {
+      ignoreTags: ["script", "style", "iframe", "noscript"],
     });
 
     return String(markdown ?? "");
@@ -194,25 +191,49 @@ async function convertHtml(file) {
 /**
  * Convert PDF to text/markdown using pdfjs-dist
  * Note: PDF conversion extracts text only, formatting is lost
- * May not work in all environments (e.g., Cloudflare Workers has limitations)
+ * In browser/worker environments, we register the fake worker via globalThis.pdfjsWorker
+ * so pdfjs-dist runs in-thread without failing on external worker fetches or Vite HMR scripts.
  */
 async function convertPdf(file) {
+  let loadingTask = null;
   try {
-    // Dynamic import for pdfjs-dist (lazy load)
-    const pdfjsLib = await import("pdfjs-dist/legacy/build/pdf.mjs");
+    // Dynamic import for pdfjs-dist (lazy load both main lib and worker)
+    const [pdfjsLib, pdfjsWorker] = await Promise.all([
+      import("pdfjs-dist/legacy/build/pdf.mjs"),
+      import("pdfjs-dist/legacy/build/pdf.worker.mjs"),
+    ]);
+
+    // Provide the in-thread worker message handler so PDF.js doesn't spawn external Web Workers
+    if (typeof globalThis !== "undefined") {
+      globalThis.pdfjsWorker = pdfjsWorker;
+    }
 
     const arrayBuffer = await file.arrayBuffer();
     const typedArray = new Uint8Array(arrayBuffer);
 
     // Load PDF document
-    const loadingTask = pdfjsLib.getDocument({
+    loadingTask = pdfjsLib.getDocument({
       data: typedArray,
       useSystemFonts: true,
-      // Disable worker for Cloudflare Workers compatibility
       isEvalSupported: false,
       useWorkerFetch: false,
     });
-    const pdf = await loadingTask.promise;
+
+    // 20-second timeout guard to ensure it never hangs the UI on corrupt/locked documents
+    const TIMEOUT_MS = 20000;
+    const timeoutPromise = new Promise((_, reject) =>
+      setTimeout(
+        () =>
+          reject(
+            new Error(
+              "PDF conversion timed out. The file may be corrupted or contain unsupported streams.",
+            ),
+          ),
+        TIMEOUT_MS,
+      ),
+    );
+
+    const pdf = await Promise.race([loadingTask.promise, timeoutPromise]);
 
     let fullText = "";
 
@@ -236,8 +257,18 @@ async function convertPdf(file) {
       .replace(/\n{3,}/g, "\n\n") // Remove excessive line breaks
       .trim();
 
+    // If PDF contains no extractable text (e.g. CAD drawings, blueprints, scanned images)
+    if (!fullText) {
+      const baseName =
+        file.name && typeof file.name === "string"
+          ? file.name.replace(/\.[^/.]+$/, "").replace(/[-_]/g, " ")
+          : "PDF Document";
+      const pageStr = `${pdf.numPages} page${pdf.numPages > 1 ? "s" : ""}`;
+      return `# ${baseName}\n\n*This PDF contains no extractable text (${pageStr}). It may consist of scanned images, drawings, or blueprints.*`;
+    }
+
     // Ensure we always return a string
-    return String(fullText ?? "");
+    return String(fullText);
   } catch (error) {
     console.error("PDF conversion failed:", error);
     // Provide helpful error message
@@ -247,6 +278,14 @@ async function convertPdf(file) {
       );
     }
     throw new Error(`Failed to convert PDF: ${error.message}`);
+  } finally {
+    if (loadingTask?.destroy) {
+      try {
+        await loadingTask.destroy();
+      } catch {
+        // Ignore destruction errors
+      }
+    }
   }
 }
 

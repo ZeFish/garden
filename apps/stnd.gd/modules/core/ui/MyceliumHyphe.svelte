@@ -35,7 +35,7 @@
     if (!query.trim() || isLoading) return;
 
     isLoading = true;
-    answer = "Hyphe consulte le réseau du mycélium…";
+    answer = "Hyphe is consulting the mycelium network…";
 
     try {
       const response = await fetch("/api/ai/ask", {
@@ -47,14 +47,14 @@
       });
 
       if (!response.ok) {
-        throw new Error(`Erreur réseau (${response.status})`);
+        throw new Error(`Network error (${response.status})`);
       }
 
       const data = await response.json();
       answer =
-        data.answer || "Aucune réponse trouvée dans les notes publiques.";
+        data.answer || "No response found in public notes.";
     } catch (err) {
-      answer = `Hyphe n'a pas pu joindre le réseau sémantique : ${err.message}`;
+      answer = `Hyphe could not reach the semantic network: ${err.message}`;
     } finally {
       isLoading = false;
     }
@@ -75,7 +75,7 @@
         id="filter-input"
         bind:value={query}
         onkeydown={handleKeydown}
-        placeholder="Rechercher, ou poser une question à Hyphe…"
+        placeholder="Search, or ask Hyphe a question…"
       />
       {#if query}
         <button
@@ -84,8 +84,8 @@
             query = "";
             answer = "";
           }}
-          title="Effacer la recherche"
-          aria-label="Effacer la recherche"
+          title="Clear search"
+          aria-label="Clear search"
         >
           <Icon icon="close" />
         </button>
@@ -114,10 +114,10 @@
   <!-- Suggestion de question sémantique -->
   {#if showAiPrompt && !isLoading && !answer}
     <div class="hyphe-callout py">
-      <span>Vous posez une question ?</span>
+      <span>Asking a question?</span>
       <button class="hyphe-ask" onclick={askHyphe}>
-        <Icon icon="ph:brain" />
-        Demander à Hyphe
+        <Icon icon="ph:sparkle" />
+        Ask Hyphe
       </button>
     </div>
   {/if}

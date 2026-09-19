@@ -93,11 +93,26 @@ export function ssrDepsPlugin({ ssrInclude = [], clientInclude = [] } = {}) {
     "html-to-md",
     "mammoth",
     "pdfjs-dist/legacy/build/pdf.mjs",
+    "pdfjs-dist/legacy/build/pdf.worker.mjs",
   ];
 
   return {
     name: "stnd-cloudflare-ssr-deps",
     apply: "serve",
+    config() {
+      return {
+        optimizeDeps: {
+          include: [
+            ...FRAMEWORK_CLIENT,
+            ...clientInclude,
+            "pdfjs-dist",
+            "pdfjs-dist/legacy/build/pdf.mjs",
+            "pdfjs-dist/legacy/build/pdf.worker.mjs",
+          ],
+          ignoreOutdatedRequests: true,
+        },
+      };
+    },
     configEnvironment(name) {
       if (["ssr", "astro", "prerender", "server"].includes(name)) {
         return {

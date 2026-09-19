@@ -58,14 +58,14 @@ export async function POST({ request, locals }: any) {
 
   const ai = root.ai;
   if (!ai) {
-    return json({ error: "Service d'IA non configuré" }, 503);
+    return json({ error: "AI service not configured" }, 503);
   }
 
   let body: any;
   try {
     body = await request.json();
   } catch {
-    return json({ error: "Corps JSON invalide" }, 400);
+    return json({ error: "Invalid JSON body" }, 400);
   }
 
   const { instruction = "", noteContent = "", currentTokens = {} } = body;
@@ -123,7 +123,7 @@ Contextual Guidance:
     });
   } catch (error: any) {
     console.error("Erreur de l'API Cloudflare AI :", error);
-    return json({ error: `Erreur du service d'IA : ${error.message || error}` }, 502);
+    return json({ error: `AI service error: ${error.message || error}` }, 502);
   }
 
   const raw = (aiResult?.response || "").trim();
@@ -133,7 +133,7 @@ Contextual Guidance:
   try {
     tokens = JSON.parse(cleaned);
   } catch {
-    return json({ error: "L'IA a retourné un JSON invalide" }, 502);
+    return json({ error: "AI returned invalid JSON" }, 502);
   }
 
   return json({ tokens }, 200);

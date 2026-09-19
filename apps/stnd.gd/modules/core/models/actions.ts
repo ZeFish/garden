@@ -182,7 +182,7 @@ export const actions = {
     input: z.object({ username: z.string().min(3).max(30) }),
     handler: async (input, context) => {
       const { root } = context.locals;
-      if (!root?.db) throw new Error("Service de base de données indisponible");
+      if (!root?.db) throw new Error("Database service unavailable");
 
       const existingRow = await root.db
         .prepare('SELECT id FROM "user" WHERE LOWER(username) = LOWER(?)')

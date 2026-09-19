@@ -66,6 +66,16 @@
       const files = Array.from(e.dataTransfer?.files || []);
       if (files.length === 0) return;
 
+      const MAX_FILE_SIZE = 100 * 1024 * 1024;
+      const oversized = files.filter((f) => f.size > MAX_FILE_SIZE);
+      if (oversized.length > 0) {
+        showToast(
+          `File too large (max 100 MB): ${oversized.map((f) => f.name).join(", ")}`,
+          "error",
+        );
+        return;
+      }
+
       isProcessing = true;
 
       try {
@@ -216,7 +226,14 @@
     });
 
     if (error) throw new Error(error.message || "Failed to create note");
-    if (data?.url) window.location.href = data.url;
+    if (data?.url) {
+      try {
+        const { navigate } = await import("astro:transitions/client");
+        navigate(data.url);
+      } catch {
+        window.location.href = data.url;
+      }
+    }
   }
 
   async function uploadDocument(
@@ -235,7 +252,14 @@
       });
 
       if (error) throw new Error(error.message || "Failed to create note");
-      if (shouldRedirect && data?.url) window.location.href = data.url;
+      if (shouldRedirect && data?.url) {
+        try {
+          const { navigate } = await import("astro:transitions/client");
+          navigate(data.url);
+        } catch {
+          window.location.href = data.url;
+        }
+      }
       return data?.url;
     } catch (error) {
       console.error(`Failed to upload document ${file.name}:`, error);
