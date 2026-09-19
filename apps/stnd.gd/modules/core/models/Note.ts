@@ -370,6 +370,13 @@ export class Note extends StandardModel<NoteData, Root> {
         ? "unlisted"
         : requestedVisibility;
 
+    if (
+      (visibility === "public" || visibility === "unlisted") &&
+      frontmatter.publish === undefined
+    ) {
+      frontmatter.publish = true;
+    }
+
     // D1
     await db
       .prepare(

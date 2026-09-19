@@ -47,7 +47,7 @@
     },
     {
       trigger: "::ask",
-      label: "Ask the garden",
+      label: "Ask Hyphe",
       desc: "Answers drawn from your notes",
       icon: "ph:sparkle",
     },
@@ -69,9 +69,9 @@
   }
 </script>
 
-<div class="welcome">
+<div class="welcome p px-4">
   <header class="welcome-head">
-    <span class="eyebrow">standard::garden</span>
+    <h4>Your garden</h4>
     <p class="mood">{mood}</p>
   </header>
 
@@ -89,6 +89,7 @@
   </nav>
 
   <!-- The horizon: a quiet window into the garden -->
+  <div style="position:relative;">
   <div class="horizon" aria-hidden="true">
     <svg viewBox="0 0 400 44" preserveAspectRatio="xMidYMax meet">
       <path d="M18,44 Q20,26 14,12" />
@@ -102,15 +103,19 @@
       <path d="M368,44 Q365,34 370,22" />
       <path d="M383,44 Q384,38 380,32" />
     </svg>
-  </div>
+  </div></div>
 </div>
 
 <style>
+  :global(.std-launcher-body:has(.welcome)) {
+    overflow-y: hidden;
+  }
+
   .welcome {
     /* Bleed to the launcher edges so the horizon touches the frame — cancel the
        shell's own inset by name, then re-apply our own padding inside it. */
-    margin: calc(var(--launcher-pad, var(--space)) * -1);
-    padding: var(--space) var(--space) calc(var(--space) * 2.25);
+    /*margin: calc(var(--launcher-pad, var(--space)) * -1);
+    padding: var(--space-half) var(--space) calc(var(--space) * 1.5);*/
     position: relative;
     overflow: hidden;
   }
@@ -131,23 +136,18 @@
 
   .welcome-head {
     text-align: center;
-    margin-bottom: var(--space);
+    margin-bottom: var(--space-half);
   }
 
-  .eyebrow {
-    display: block;
-    font-family: var(--font-monospace, monospace);
-    font-size: var(--size-2xs, 0.7rem);
-    letter-spacing: 0.14em;
-    color: var(--color-subtle);
-  }
+
 
   .mood {
-    margin: 0.35em 0 0;
+    margin: var(--space) 0;
     font-family: var(--font-serif, Georgia, serif);
     font-style: italic;
     font-size: var(--size-sm);
     color: var(--color-muted);
+    max-width: 100%;
   }
 
   .paths {
@@ -170,6 +170,7 @@
     box-shadow: none;
     cursor: pointer;
     text-align: left;
+    align-items: center;
     transition: all var(--transition-fast, 0.15s ease);
   }
 
@@ -203,6 +204,7 @@
     text-overflow: ellipsis;
   }
 
+
   .path-go {
     align-self: center;
     display: flex;
@@ -216,6 +218,11 @@
   .path:hover,
   .path:focus-visible {
     background: var(--color-surface-highest);
+    box-shadow: var(--shadow-raised);
+  }
+  .path:active {
+    background: var(--color-surface-low);
+    box-shadow: var(--shadow-inset);
   }
 
   .path:hover .path-icon,
@@ -243,7 +250,7 @@
   /* The blades */
   .horizon {
     position: absolute;
-    inset: auto 0 -2px 0;
+    inset: -18px 0 -2px 0;
     height: 44px;
     pointer-events: none;
     color: var(--color-green, var(--color-accent));

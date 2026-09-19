@@ -14,6 +14,7 @@ export const ui = {
     "nav.mycelium": "Mycelium",
     "nav.daily": "Daily",
     "nav.manual": "Manual",
+    "nav.guide": "Guide",
     "nav.random": "Random",
 
     // Command Palette (Gate)
@@ -101,6 +102,7 @@ export const ui = {
     "nav.mycelium": "Mycélium",
     "nav.daily": "Quotidien",
     "nav.manual": "Manuel",
+    "nav.guide": "Guide",
     "nav.random": "Aléatoire",
 
     // Command Palette (Gate)
@@ -188,6 +190,7 @@ export const ui = {
     "nav.mycelium": "Myzel",
     "nav.daily": "Täglich",
     "nav.manual": "Handbuch",
+    "nav.guide": "Leitfaden",
     "nav.random": "Zufällig",
 
     // Command Palette (Gate)
@@ -275,6 +278,7 @@ export const ui = {
     "nav.mycelium": "Micelio",
     "nav.daily": "Quotidiano",
     "nav.manual": "Manuale",
+    "nav.guide": "Guida",
     "nav.random": "Casuale",
 
     // Command Palette (Gate)
@@ -362,6 +366,7 @@ export const ui = {
     "nav.mycelium": "Micelio",
     "nav.daily": "Diario",
     "nav.manual": "Manual",
+    "nav.guide": "Guía",
     "nav.random": "Aleatorio",
 
     // Command Palette (Gate)

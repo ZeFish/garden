@@ -94,12 +94,12 @@
     <div class="flex-col gap">
       {#each protocols as protocol}
         <div class="flex items-start gap-half border-bottom border-subtle pb-half last-no-border">
-          <div class="accent mt-quarter" style="flex-shrink: 0; width: 1.5rem; height: 1.5rem; display: flex; align-items: center; justify-content: center;">
-            <Icon icon={protocol.icon} width="20" height="20" />
+          <div class="accent" style="flex-shrink: 0; width: 1.5rem; height: 1.5rem; display: flex; align-items: center; justify-content: center; margin-top: 2px;">
+            <Icon icon={protocol.icon} width="1.25rem" height="1.25rem" />
           </div>
-          <div class="rhythm-compact flex-1">
-            <h5 class="small bold mb-0">{protocol.name}</h5>
-            <p class="micro muted mb-0">{protocol.desc}</p>
+          <div class="protocol-content flex-1">
+            <h5 class="bold mb-0">{protocol.name}</h5>
+            <p class="desc muted mb-0">{protocol.desc}</p>
           </div>
         </div>
       {/each}
@@ -131,7 +131,7 @@
                 <span class="text-sm">{item.label}</span>
                 <div class="flex gap-quarter">
                   {#each item.keys as key}
-                    <kbd class="kbd-custom font-mono bold micro">{key}</kbd>
+                    <kbd>{key}</kbd>
                   {/each}
                 </div>
               </div>
@@ -144,17 +144,22 @@
 </div>
 
 <style>
+  .protocol-content h5 {
+    font-size: var(--size-sm);
+    color: var(--color-accent);
+    line-height: var(--line-tight, 1.25);
+    margin: 0 0 var(--space-d6) 0 !important;
+  }
+
+  .protocol-content .desc {
+    font-size: var(--size-xs);
+    line-height: var(--line-normal, 1.45);
+    margin: 0 !important;
+  }
+
   .last-no-border:last-child {
     border-bottom: none !important;
     padding-bottom: 0 !important;
   }
 
-  .kbd-custom {
-    background: var(--color-surface);
-    color: var(--color-foreground);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-s);
-    padding: 2px 6px;
-    box-shadow: 0 1px 1px rgba(0, 0, 0, 0.1);
-  }
 </style>

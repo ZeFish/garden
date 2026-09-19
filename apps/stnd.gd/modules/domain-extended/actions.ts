@@ -53,7 +53,7 @@ async function verifyDnsTxtRecord(domain: string, expectedToken: string): Promis
 /**
  * Register a custom hostname in Cloudflare (Cloudflare for SaaS).
  */
-async function addCloudflareCustomHostname(config: CloudflareConfig, domain: string): Promise<void> {
+export async function addCloudflareCustomHostname(config: CloudflareConfig, domain: string): Promise<void> {
   const url = `https://api.cloudflare.com/client/v4/zones/${config.zoneId}/custom_hostnames`;
   const response = await fetch(url, {
     method: "POST",
@@ -80,7 +80,7 @@ async function addCloudflareCustomHostname(config: CloudflareConfig, domain: str
 /**
  * Delete a custom hostname from Cloudflare.
  */
-async function removeCloudflareCustomHostname(config: CloudflareConfig, domain: string): Promise<void> {
+export async function removeCloudflareCustomHostname(config: CloudflareConfig, domain: string): Promise<void> {
   // 1. Find the hostname ID
   const listUrl = `https://api.cloudflare.com/client/v4/zones/${config.zoneId}/custom_hostnames?hostname=${encodeURIComponent(domain)}`;
   const listRes = await fetch(listUrl, {

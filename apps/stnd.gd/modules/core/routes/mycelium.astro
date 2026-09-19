@@ -44,8 +44,8 @@ try {
 <Base title="Mycelium - Standard Garden" class="max-w-full">
   <main class="discover rhythm prose max-w-full">
     <header>
-      <h1>The Mycelium</h1>
-      <p class="text-small text-muted mt mb">
+      <h1 class="text-cente mx-auto">The Mycelium</h1>
+      <p class="text-sm center mx-auto text-muted mt mb">
         The living network of public gardens.
       </p>
     </header>
@@ -98,7 +98,7 @@ try {
     <div
       id="loading-state"
       class="discover__loading"
-      style="display: none; column-span: all;"
+      style="display: none; column-span: all;text-align:center;"
     >
       <Loader />
     </div>
@@ -302,21 +302,34 @@ try {
     const feed = document.getElementById("notes-feed");
     if (!feed) return;
 
+    const isLocal =
+      typeof window !== "undefined" &&
+      (window.location.hostname === "localhost" ||
+        window.location.hostname === "127.0.0.1");
+
     const tempDiv = document.createElement("div");
     notes.forEach((note: any) => {
-      const authorName = note.username || `User ${note.owner_id}`;
-      const noteUrl = note.url?.absolute || note.url?.canonical || `/${note.nano_id}`;
+      const isAnonymous = note.owner_id === "anonymous-system-user";
+      const authorName = isAnonymous
+        ? ""
+        : note.username || `User ${note.owner_id}`;
+      const noteUrl = isLocal
+        ? note.url?.canonical || note.url?.short || `/${note.nano_id}`
+        : note.url?.absolute || note.url?.canonical || `/${note.nano_id}`;
+      const authorUrl = isLocal
+        ? `/@${authorName.replace(/^@/, "")}`
+        : note.author?.url?.profile ||
+          `https://standard.garden/@${authorName.replace(/^@/, "")}`;
       const timeAgo = getTimeAgo(note.created_at);
 
       const html = `
         <article class="note-card">
-          <div class="note-meta smaller subtle">
-            <span class="note-author">${authorName}</span>
-            <span class="note-time">${timeAgo}</span>
-          </div>
           <h3 class="note-title my-half">
             <a class="note-link" href="${noteUrl}" data-astro-prefetch>${escapeHtml(note.title)}</a>
           </h3>
+          <div class="note-meta smaller subtle">
+            ${authorName ? `<a class="note-author" href="${authorUrl}">${escapeHtml(authorName)}</a> - ` : ""}<span class="note-time">${timeAgo}</span>
+          </div>
           ${note.excerpt ? `<p class="note-excerpt compact">${escapeHtml(note.excerpt)}</p>` : ""}
         </article>
       `;

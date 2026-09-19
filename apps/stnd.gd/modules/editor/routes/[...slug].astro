@@ -49,17 +49,8 @@ if (slug) {
   }
 }
 ---
-<style>
-:root {
-    --line-width: var(--line-width-xl);
-    --body-max-width: 100%;
-}
-  html {
-    background: var(--color-surface-lowest);
-  }
-</style>
-<Base title={pageTitle} hideMenu={true}>
-    <main class="writer_page rhythm prose" style="margin-top:calc(var(--space) * -6);">
+<Base title={pageTitle} hideMenu={true} inlineStyle="background: var(--color-surface-lowest);--gap-body:0;--body-max-width:100%;--line-width: var(--line-width-xl);">
+    <main class="writer_page rhythm prose" style="margin-top:calc(var(--space) * -5);">
     <Writer class="feature mt-0" slug={slug} initialData={initialData} />
     {
       noteNotFound && (

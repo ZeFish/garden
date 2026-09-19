@@ -113,7 +113,7 @@
 
   <!-- Suggestion de question sémantique -->
   {#if showAiPrompt && !isLoading && !answer}
-    <div class="hyphe-callout">
+    <div class="hyphe-callout py">
       <span>Vous posez une question ?</span>
       <button class="hyphe-ask" onclick={askHyphe}>
         <Icon icon="ph:brain" />
@@ -124,8 +124,8 @@
 
   <!-- Réponse de Hyphe — la voix du réseau -->
   {#if answer}
-    <div class="hyphe-answer" class:is-loading={isLoading}>
-      <header>
+    <div class="hyphe-answer p m" class:is-loading={isLoading}>
+      <header class="pb-half">
         <Icon icon="ph:sparkle" />
         <span>Hyphe</span>
       </header>

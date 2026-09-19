@@ -6,11 +6,11 @@ const isPersonalDomain = root?.garden?.isPersonal ?? false;
 
 <StandardFooter title="Garden" hideBrand={isPersonalDomain}>
   <div slot="bottom-right">
-    <p>Built with the <strong>Standards</strong></p>
+    <p>
+      Built with the <strong><a href="https://stnd.build">Standard</a></strong>
+    </p>
   </div>
   <div slot="bottom-left" class="flex gap-half items-center">
-    <a href="https://stnd.build">stnd.build</a>
-    <span class="muted opacity-40">&middot;</span>
     <a href="/terms" data-astro-prefetch>Terms</a>
     <span class="muted opacity-40">&middot;</span>
     <a href="/privacy" data-astro-prefetch>Privacy</a>

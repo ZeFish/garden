@@ -611,7 +611,7 @@
         {:else if isSearching}
           <div class="std-launcher-empty">Searching...</div>
         {:else if matches.length > 0}
-          <div class="no-rhythm flex-col gap-0 p-0 my-half mx-trim">
+          <div class="no-rhythm flex-col gap-0 p-trim">
             {#each matches as item, i (item.id || item.trigger || i)}
               <button
                 class="std-launcher-item ghost"
@@ -994,6 +994,7 @@
     box-shadow: var(--shadow);
     .std-launcher-item-icon {
       color: var(--color-accent);
+      opacity:1;
     }
     .std-launcher-item-title {
       color: var(--color-accent);

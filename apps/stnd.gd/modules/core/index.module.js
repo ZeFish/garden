@@ -94,10 +94,7 @@ export default {
         { title: "Daily", url: "/daily/" },
         { title: "Random", url: "/random/" },
 
-        { title: "Pricing", url: "/pricing/" },
-
-        { title: "Gardener's guide", url: "/guide/" },
-        { title: "Standard Manual", url: "https://stnd.build/manual/" },
+        { title: "Guide", url: "/guide/" },
         { title: "Terms", url: "/terms" },
         { title: "Privacy", url: "/privacy" },
       ],

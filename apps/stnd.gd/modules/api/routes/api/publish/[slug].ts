@@ -100,10 +100,52 @@ export async function PUT({ params, request, locals }: any) {
     // Effective slug: frontmatter (permalink > slug) wins over the URL slug,
     // via the same resolver Note.create uses — so lookup and storage agree.
     // `permalink: "/"` → "" → the author's root note (@user).
+    const parsedFm = parseFrontmatter(content).frontmatter || {};
     const slug = Note.resolveFrontmatterSlug(
-      parseFrontmatter(content).frontmatter,
+      parsedFm,
       urlSlug,
     ) as string;
+
+    // 4.1 Sync Custom Domain from Root Note Frontmatter (File over App)
+    const isRootNote = slug === "" || urlSlug === "~root" || parsedFm.permalink === "/";
+    if (isRootNote) {
+      const AuthorModel = (await import("@modules/core/models/Author")).default;
+      const author = new AuthorModel(root, user);
+      const rawDomain = parsedFm.garden_domain ?? parsedFm.domain;
+
+      if (rawDomain) {
+        const normalized = String(rawDomain)
+          .trim()
+          .toLowerCase()
+          .replace(/^https?:\/\//, "")
+          .replace(/\/+$/, "");
+
+        if (normalized && normalized !== user.custom_domain) {
+          try {
+            const res = await author.setCustomDomain(normalized);
+            if (res.success) {
+              user.custom_domain = normalized;
+              user.custom_domain_verified = false;
+              log.info(`Custom domain set via root frontmatter for ${user.username}: ${normalized}`);
+            } else {
+              log.warn(`Setting custom domain returned error: ${res.error}`);
+            }
+          } catch (e: any) {
+            log.error("Failed to set custom domain from root frontmatter:", e);
+          }
+        }
+      } else if (user.custom_domain) {
+        // Domain was removed or empty in root note frontmatter: unlink it!
+        try {
+          await author.removeCustomDomain();
+          log.info(`Custom domain unlinked via root frontmatter for ${user.username} (was: ${user.custom_domain})`);
+          user.custom_domain = undefined;
+          user.custom_domain_verified = false;
+        } catch (e: any) {
+          log.error("Failed to remove custom domain from root frontmatter:", e);
+        }
+      }
+    }
 
     // 5. Check if note already exists for this user + slug
     const existing = await Note.load(root, `@${user.username}/${slug}`, {

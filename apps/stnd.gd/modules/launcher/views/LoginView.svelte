@@ -301,7 +301,7 @@
         <button
           onclick={handlePasskeyLogin}
           disabled={loading}
-          class="btn primary w-full flex items-center justify-center gap-half"
+          class="btn login-btn w-full flex items-center justify-center gap-half"
         >
           <Icon icon="ph:key" />
           <span>Continue with Passkey</span>
@@ -310,47 +310,59 @@
         <button
           onclick={handleGoogleLogin}
           disabled={loading}
-          class="btn secondary outline w-full flex items-center justify-center gap-half"
+          class="btn login-btn w-full flex items-center justify-center gap-half"
         >
           <Icon icon="ph:google-logo" />
           <span>Sign in with Google</span>
         </button>
-      </div>
+
 
       <!-- Separator -->
-      <div class="flex items-center gap-half my-1 w-full text-center">
+      <!--div class="flex items-center gap-half my-1 w-full text-center">
         <div class="flex-1 border-bottom border-dim"></div>
         <span class="micro muted uppercase tracking-wide px-half">or</span>
         <div class="flex-1 border-bottom border-dim"></div>
-      </div>
+      </div-->
 
       <!-- Email OTP Form -->
-      <div class="flex-col gap-half w-full text-left">
-        <label for="login-email" class="micro bold muted mb-quarter">Email Address</label>
-        <div class="flex gap-half w-full items-stretch">
-          <input
-            id="login-email"
-            bind:this={emailInput}
-            type="email"
-            bind:value={email}
-            placeholder="name@example.com"
-            onkeydown={handleKey}
-            disabled={loading}
-            class="mb-0 flex-1 input-compact"
-          />
-          <button
-            onclick={sendCode}
-            disabled={loading || !email.includes("@")}
-            class="btn secondary flex items-center justify-center px"
-            style="min-width: 6rem;"
-          >
-            {#if loading}
-              <Icon icon="ph:spinner" class="spin" />
-            {:else}
-              <span>Send Code</span>
-            {/if}
-          </button>
-        </div>
+      <form
+        onsubmit={(e) => {
+          e.preventDefault();
+          sendCode();
+        }}
+        class="email-row w-full flex m-0 items-center gap-half"
+        onclick={() => emailInput?.focus()}
+      >
+        <Icon icon="ph:envelope" class="email-icon" />
+        <input
+          id="login-email"
+          bind:this={emailInput}
+          type="email"
+          bind:value={email}
+          placeholder="Email Adresse : name@example.com"
+          aria-label="Email Address"
+          onkeydown={handleKey}
+          disabled={loading}
+          class="email-input flex-1"
+        />
+        <button
+          type="submit"
+          onclick={(e) => {
+            e.stopPropagation();
+            sendCode();
+          }}
+          disabled={loading || !email.includes("@")}
+          class="email-submit-btn flex items-center justify-center"
+          title="Send Code"
+          aria-label="Send Code"
+        >
+          {#if loading}
+            <Icon icon="ph:spinner" class="spin" />
+          {:else}
+            <Icon icon="ph:arrow-right" />
+          {/if}
+        </button>
+      </form>
       </div>
     </div>
   {:else if step === "code"}
@@ -358,7 +370,7 @@
       <div class="avatar-display mx-auto mb-half flex items-center justify-center" style="width: 3.5rem; height: 3.5rem; background: var(--color-surface); border-radius: 50%; border: 1px solid var(--color-border);">
         <Icon icon="ph:envelope" style="font-size: 1.75rem; color: var(--color-accent);" />
       </div>
-      
+
       <div class="rhythm-compact">
         <h3 class="mb-quarter">Verification Code</h3>
         <p class="muted small mb-0">
@@ -380,9 +392,9 @@
           class="center font-mono bold text-center tracking-widest input-code w-full mb-half"
           style="font-size: 1.5rem; letter-spacing: 0.5rem;"
         />
-        
-        <button 
-          onclick={verifyCode} 
+
+        <button
+          onclick={verifyCode}
           disabled={loading || code.length !== 6}
           class="btn primary w-full flex items-center justify-center gap-half"
         >
@@ -474,6 +486,95 @@
 </div>
 
 <style>
+  :global(.login-btn),
+  .email-row {
+    height: 2.25rem;
+    min-height: 2.25rem;
+    box-sizing: border-box;
+    border-radius: var(--radius);
+  }
+
+  .email-row {
+    padding: 0 var(--space-d2);
+    border: var(--border);
+    background-color: var(--color-surface-high);
+    box-shadow: var(--shadow-raised);
+    transition: all var(--transition-fast);
+    cursor: text;
+  }
+
+  .email-row:hover {
+    background-color: var(--color-surface-highest);
+  }
+
+  .email-row:focus-within {
+    border-color: var(--color-accent);
+    box-shadow: var(--shadow-raised), 0 0 0 1px var(--color-accent);
+  }
+
+  :global(.email-icon) {
+    color: var(--color-foreground);
+    opacity: 0.8;
+    font-size: 1em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .email-input {
+    border: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    outline: none !important;
+    color: var(--color-foreground);
+    font-family: var(--font-interface);
+    font-size: 1em;
+    line-height: 1;
+    height: 100%;
+    padding: 0 !important;
+    margin: 0 !important;
+    min-width: 0;
+    width: 100%;
+  }
+
+  .email-input::placeholder {
+    color: var(--color-muted);
+    opacity: 0.75;
+  }
+
+  .email-submit-btn {
+    border: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    padding: 0 0.25rem !important;
+    margin: 0 !important;
+    height: 100%;
+    min-height: unset !important;
+    color: var(--color-muted);
+    cursor: pointer;
+    border-radius: var(--radius-sm);
+    transition: all var(--transition-fast);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .email-submit-btn:disabled {
+    opacity: 0.25;
+    cursor: not-allowed;
+  }
+
+  .email-submit-btn:not(:disabled) {
+    color: var(--color-accent);
+  }
+
+  .email-submit-btn:not(:disabled):hover {
+    background: var(--color-surface);
+    color: var(--color-foreground);
+  }
+
   .input-compact {
     padding: 0.5rem 0.75rem;
     font-size: var(--size-sm);

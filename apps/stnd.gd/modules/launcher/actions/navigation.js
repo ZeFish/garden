@@ -20,7 +20,7 @@ const navigationCommands = [
     meta: {
       title: "Mycelium",
       desc: "Discover connections across gardens",
-      icon: "mycelium",
+      icon: "ph:graph",
       // Cross-garden discovery is a standard.garden product feature, not
       // something this reader's own publication offers.
       context: "garden",
@@ -32,7 +32,7 @@ const navigationCommands = [
     meta: {
       title: "Daily",
       desc: "Today's inspiration",
-      icon: "daily",
+      icon: "ph:calendar",
       context: "garden",
     },
     action: () => navigate("/daily"),
@@ -42,7 +42,7 @@ const navigationCommands = [
     meta: {
       title: "Random",
       desc: "I'm Feeling Lucky",
-      icon: "mycelium",
+      icon: "ph:shuffle",
       context: "garden",
     },
     action: () => navigate("/random"),
@@ -52,7 +52,7 @@ const navigationCommands = [
     meta: {
       title: "Standard",
       desc: "The manifesto",
-      icon: "standard",
+      icon: "ph:scroll",
       // Marketing for the framework itself — out of place on someone's own site.
       context: "garden",
     },
@@ -63,20 +63,20 @@ const navigationCommands = [
     meta: {
       title: "Documentations",
       desc: "Documentations",
-      icon: "standard",
+      icon: "ph:books",
       context: "garden",
     },
     action: () => navigate("/standard"),
   },
   {
-    trigger: "::manual",
+    trigger: "::guide",
     meta: {
-      title: "The Manual",
+      title: "Guide",
       desc: "Documentation and operating instructions",
-      icon: "book",
+      icon: "ph:book-open",
       context: "garden",
     },
-    action: () => navigate("/manual"),
+    action: () => navigate("/guide"),
   },
 ];
 

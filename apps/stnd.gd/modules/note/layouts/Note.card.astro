@@ -34,18 +34,25 @@ const noteList = notes || (note ? [note] : []);
   {
     noteList.map((item) => {
       // Direct access to normalized data from Note instance
-      // No more "getNoteData" shim needed!
-      const raw = item.raw;
+      const raw = item?.raw || item || {};
       const title = raw.title || "Untitled";
       const excerpt = raw.excerpt || "";
-      // Cards can list notes from many different authors (e.g. commons/mycelium
-      // browse) — always canonical to the note's own author's domain.
-      const noteUrl = raw.url?.absolute || raw.url?.canonical || "#";
+      const isDev = import.meta.env.DEV;
+      const hasVerifiedCustomDomain =
+        raw.custom_domain && raw.custom_domain_verified;
+      const noteUrl = isDev
+        ? raw.url?.canonical || raw.url?.short || "#"
+        : hasVerifiedCustomDomain
+          ? raw.url?.absolute || raw.url?.canonical || "#"
+          : raw.url?.canonical || raw.url?.short || "#";
       const date = timeAgo(raw.created_at);
 
       // Determine author display (hide for anonymous)
       const isAnonymous = raw.owner_id === Author.ANONYMOUS_ID;
       const authorName = isAnonymous ? "" : raw.username || "";
+      const authorProfileUrl = isDev
+        ? `/@${(raw.username || `user-${raw.owner_id}`).replace("@", "")}`
+        : Author.getProfileUrl(raw);
 
       const visibility = raw.visibility || "public";
       const isPrivate = showVisibility && visibility !== "public";
@@ -69,9 +76,9 @@ const noteList = notes || (note ? [note] : []);
             <a href={noteUrl}>{title}</a>
           </h3>
           {!hideMeta && (
-            <div class="note-meta muted text-xs">
+            <div class="note-meta">
               {authorName && (
-                <a href={Author.getProfileUrl(raw)} class="note-author">
+                <a href={authorProfileUrl} class="note-author">
                   {authorName}
                 </a>
               )}
@@ -121,7 +128,9 @@ const noteList = notes || (note ? [note] : []);
       margin-block: 0;
       margin-block-end: var(--space-d2);
 
-      a { color:var(--color-foreground); }
+      a {
+        color: var(--color-foreground);
+      }
 
       a:after {
         content: "";

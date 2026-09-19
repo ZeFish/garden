@@ -1843,3 +1843,10 @@ This is the [[fog-studies|same gallery]] with the lights dimmed by frontmatter: 
 ⁂',
 'public', 'en', 0.85, '2026-06-10 23:30:00', '2026-06-10 23:30:00', '{"theme":"gallery","color-light-background":"#1a1a1d","color-light-foreground":"#d8d5d0","color-dark-background":"#121214"}');
 
+-- Ensure all public seed notes have publish: true so they are live and reachable
+UPDATE notes
+SET frontmatter = json_set(COALESCE(frontmatter, '{}'), '$.publish', json('true'))
+WHERE visibility IN ('public', 'unlisted')
+  AND (json_extract(frontmatter, '$.publish') IS NULL OR json_extract(frontmatter, '$.publish') = '');
+
+

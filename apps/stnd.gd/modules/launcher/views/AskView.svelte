@@ -152,6 +152,7 @@
        `var(--space)` here is what pushed the input past the left edge and
        clipped its placeholder whenever the two values disagreed. */
     margin: calc(var(--launcher-pad, var(--space)) * -1);
+    padding: var(--space-2) var(--space-2) var(--space) var(--space-2);
   }
 
   .thread {
@@ -159,7 +160,7 @@
     overflow-y: auto;
     min-height: 16rem;
     max-height: min(52vh, 26rem);
-    padding: var(--space);
+    padding-block: var(--space);
     display: flex;
     flex-direction: column;
     gap: var(--space-d2, 0.75em);
@@ -170,6 +171,7 @@
     padding: var(--space) 0;
     max-width: 26ch;
     text-align: center;
+    font-family: var(--font-interface);
     color: var(--color-subtle);
   }
 
@@ -188,7 +190,7 @@
   .q {
     align-self: flex-end;
     max-width: 80%;
-    padding: 0.35em 0.8em;
+    padding: var(--leading) var(--space-d2);
     border-radius: var(--radius);
     background: color-mix(in oklab, var(--color-accent), transparent 88%);
     color: var(--color-foreground);
@@ -201,19 +203,15 @@
   .a {
     align-self: stretch;
     max-width: 100%;
-    padding-left: 0.9em;
-    border-left: 2px solid
-      color-mix(
-        in oklab,
-        var(--color-green, var(--color-accent)),
-        transparent 60%
-      );
+    padding-block: var(--space);
     font-family: var(--font-text, inherit);
-    font-size: var(--size-sm);
+    font-size: var(--size);
     line-height: 1.65;
     color: var(--color-foreground);
     white-space: pre-wrap;
   }
+
+
 
   .a.is-loading {
     font-style: italic;
@@ -253,9 +251,8 @@
     align-items: center;
     gap: var(--space-d3, 0.5em);
     margin: 0;
-    padding: var(--space-d3, 0.5em) var(--space-d2, 0.75em);
+    padding: var(--space-d3) var(--space-d2);
     border-top: 1px solid var(--color-border);
-    background: var(--color-surface-high);
   }
 
   .ask-bar input {

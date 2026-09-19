@@ -144,10 +144,11 @@ export default {
         action: "./actions/colormodes.js",
         meta: { label: "Color Modes" },
       },
-      {
-        action: "./actions/languages.js",
-        meta: { label: "Languages" },
-      },
+      // Temporarily disabled language switching commands
+      // {
+      //   action: "./actions/languages.js",
+      //   meta: { label: "Languages" },
+      // },
       {
         action: "./actions/editor.js",
         meta: { label: "Editor" },

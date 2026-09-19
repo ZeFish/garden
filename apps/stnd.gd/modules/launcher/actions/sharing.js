@@ -56,7 +56,7 @@ const sharingActions = [
     meta: {
       title: "Copy Link to Highlight",
       desc: "Create a link to selected text (Text Fragment)",
-      icon: "ph:text-highlight",
+      icon: "ph:highlighter",
     },
     action: () => {
       copyHighlightLink();

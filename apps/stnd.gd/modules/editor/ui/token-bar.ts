@@ -164,9 +164,13 @@ function colorToHex(cssColor) {
 
 // Module-level dropdown ref so it persists across widget rebuilds
 let activeDropdown: HTMLElement | null = null;
-let dropdownOpenedAt = 0;
+let cleanupDropdown: (() => void) | null = null;
 
 function closeDropdown() {
+  if (cleanupDropdown) {
+    cleanupDropdown();
+    cleanupDropdown = null;
+  }
   if (activeDropdown) {
     activeDropdown.remove();
     activeDropdown = null;
@@ -182,7 +186,11 @@ class AddTokenWidget extends WidgetType {
   }
 
   eq(other: AddTokenWidget) {
-    return this.existingKeys.size === other.existingKeys.size;
+    if (this.existingKeys.size !== other.existingKeys.size) return false;
+    for (const k of this.existingKeys) {
+      if (!other.existingKeys.has(k)) return false;
+    }
+    return true;
   }
 
   toDOM(view: EditorView) {
@@ -194,118 +202,201 @@ class AddTokenWidget extends WidgetType {
     btn.textContent = "+ token";
     btn.title = "Add a design token";
 
-    // Use mousedown — CodeMirror intercepts mousedown→click chains on widgets,
-    // so we must act on mousedown directly to ensure the handler fires.
-    btn.addEventListener("mousedown", (e) => {
+    let lastMousedownTime = 0;
+
+    const toggle = (e: Event) => {
       e.preventDefault();
       e.stopPropagation();
-      // Guard against double-fire (CodeMirror can dispatch mousedown twice)
-      const now = Date.now();
+
       if (activeDropdown) {
-        if (now - dropdownOpenedAt < 300) return; // Ignore rapid re-fire
         closeDropdown();
         return;
       }
-      dropdownOpenedAt = now;
+
+      openDropdown();
+    };
+
+    btn.addEventListener("mousedown", (e) => {
+      lastMousedownTime = Date.now();
+      toggle(e);
+    });
+
+    btn.addEventListener("click", (e) => {
+      if (Date.now() - lastMousedownTime < 400) {
+        e.preventDefault();
+        e.stopPropagation();
+        return;
+      }
+      toggle(e);
+    });
+
+    const openDropdown = () => {
+      closeDropdown();
 
       try {
+        const dropdown = document.createElement("div");
+        dropdown.className = "cm-token-dropdown";
+        // Explicit inline styles to ensure proper floating and styling regardless of scoping
+        dropdown.style.position = "fixed";
+        dropdown.style.zIndex = "100000";
+        dropdown.style.boxSizing = "border-box";
+        dropdown.style.background = "var(--color-background, #fff)";
+        dropdown.style.color = "var(--color-foreground, #1c1917)";
+        dropdown.style.border = "var(--border, 1px solid rgba(0,0,0,0.15))";
+        dropdown.style.borderRadius = "var(--radius, 6px)";
+        dropdown.style.boxShadow = "var(--shadow-lg, 0 10px 30px rgba(0,0,0,0.2))";
+        dropdown.style.padding = "var(--space-d4, 0.5rem)";
+        dropdown.style.maxHeight = "320px";
+        dropdown.style.overflowY = "auto";
+        dropdown.style.minWidth = "220px";
+        dropdown.style.fontFamily = "var(--font-monospace, monospace)";
+        dropdown.style.fontSize = "var(--size-xs, 0.75rem)";
+        activeDropdown = dropdown;
 
-      const dropdown = document.createElement("div");
-      dropdown.className = "cm-token-dropdown";
-      activeDropdown = dropdown;
+        // Build grouped list
+        let totalAvailable = 0;
+        for (const group of TOKEN_GROUPS) {
+          const available = group.keys.filter((k) => !this.existingKeys.has(k));
+          if (available.length === 0) continue;
 
-      // Build grouped list
-      for (const group of TOKEN_GROUPS) {
-        const available = group.keys.filter((k) => !this.existingKeys.has(k));
-        if (available.length === 0) continue;
+          const header = document.createElement("div");
+          header.className = "cm-token-group-title";
+          header.textContent = group.title;
+          dropdown.appendChild(header);
 
-        const header = document.createElement("div");
-        header.className = "cm-token-group-title";
-        header.textContent = group.title;
-        dropdown.appendChild(header);
+          for (const key of available) {
+            totalAvailable++;
+            const option = document.createElement("button");
+            option.type = "button";
+            option.className = "cm-token-option";
 
-        for (const key of available) {
-          const option = document.createElement("button");
-          option.type = "button";
-          option.className = "cm-token-option";
-          option.textContent = key;
+            const label = document.createElement("span");
+            label.textContent = key;
 
-          // Subtle type hint
-          const type = RAW_SANITIZER_MAP.get(key);
-          if (type === "color") {
-            const dot = document.createElement("span");
-            dot.className = "cm-token-option-dot";
-            dot.textContent = "●";
-            option.prepend(dot);
+            // Subtle type hint
+            const type = RAW_SANITIZER_MAP.get(key);
+            if (type === "color") {
+              const dot = document.createElement("span");
+              dot.className = "cm-token-option-dot";
+              dot.textContent = "●";
+              option.appendChild(dot);
+            }
+            option.appendChild(label);
+
+            let handled = false;
+            const onSelect = (ev: Event) => {
+              ev.preventDefault();
+              ev.stopPropagation();
+              if (handled) return;
+              handled = true;
+
+              const val = defaultForToken(key);
+              const insertText = `${key}: ${val}\n`;
+
+              // Re-read closing line position from current state
+              const fm = findFrontmatter(view.state);
+              if (!fm) {
+                closeDropdown();
+                return;
+              }
+              const closingLine = view.state.doc.line(fm.endLine);
+
+              view.dispatch({
+                changes: {
+                  from: closingLine.from,
+                  to: closingLine.from,
+                  insert: insertText,
+                },
+              });
+              closeDropdown();
+              view.focus();
+            };
+
+            option.addEventListener("mousedown", onSelect);
+            option.addEventListener("click", onSelect);
+
+            dropdown.appendChild(option);
           }
-
-          option.addEventListener("mousedown", (ev) => {
-            ev.preventDefault();
-            ev.stopPropagation();
-
-            const val = defaultForToken(key);
-            const insertText = `${key}: ${val}\n`;
-
-            // Re-read closing line position from current state
-            const fm = findFrontmatter(view.state);
-            if (!fm) { closeDropdown(); return; }
-            const closingLine = view.state.doc.line(fm.endLine);
-
-            view.dispatch({
-              changes: { from: closingLine.from, to: closingLine.from, insert: insertText },
-            });
-            closeDropdown();
-            view.focus();
-          });
-
-          dropdown.appendChild(option);
         }
-      }
 
-      // Position the dropdown
-      document.body.appendChild(dropdown);
-      const rect = btn.getBoundingClientRect();
-      const dropRect = dropdown.getBoundingClientRect();
+        if (totalAvailable === 0) {
+          const empty = document.createElement("div");
+          empty.className = "cm-token-group-title";
+          empty.textContent = "All tokens added";
+          dropdown.appendChild(empty);
+        }
 
-      // Place below the button, but flip up if near viewport bottom
-      let top = rect.bottom + 4;
-      if (top + dropRect.height > window.innerHeight - 16) {
-        top = rect.top - dropRect.height - 4;
-      }
-      dropdown.style.top = `${top}px`;
-      dropdown.style.left = `${Math.max(8, rect.left)}px`;
+        document.body.appendChild(dropdown);
 
-      // Close on outside click (delayed to avoid catching the current mousedown)
-      requestAnimationFrame(() => {
+        // Position the dropdown
+        const rect = btn.getBoundingClientRect();
+        const dropRect = dropdown.getBoundingClientRect();
+
+        let top = rect.bottom + 4;
+        const spaceBelow = window.innerHeight - rect.bottom - 16;
+        const spaceAbove = rect.top - 16;
+
+        if (dropRect.height > spaceBelow && spaceAbove > spaceBelow) {
+          top = Math.max(8, rect.top - dropRect.height - 4);
+        } else {
+          top = Math.min(top, window.innerHeight - dropRect.height - 8);
+        }
+        top = Math.max(8, top);
+
+        let left = rect.left;
+        if (left + dropRect.width > window.innerWidth - 16) {
+          left = Math.max(8, window.innerWidth - dropRect.width - 16);
+        }
+        left = Math.max(8, left);
+
+        dropdown.style.top = `${top}px`;
+        dropdown.style.left = `${left}px`;
+
+        // Listeners for outside click, Escape, and scroll
         const onClickOutside = (ev: MouseEvent) => {
-          if (!dropdown.contains(ev.target as Node)) {
-            closeDropdown();
-            document.removeEventListener("mousedown", onClickOutside);
+          if (dropdown.contains(ev.target as Node) || btn.contains(ev.target as Node)) {
+            return;
           }
+          closeDropdown();
         };
-        document.addEventListener("mousedown", onClickOutside);
 
-        // Close on Escape
         const onEsc = (ev: KeyboardEvent) => {
           if (ev.key === "Escape") {
             closeDropdown();
-            document.removeEventListener("keydown", onEsc);
+            view.focus();
           }
         };
-        document.addEventListener("keydown", onEsc);
-      });
 
+        const onScroll = () => {
+          closeDropdown();
+        };
+
+        requestAnimationFrame(() => {
+          document.addEventListener("mousedown", onClickOutside);
+          document.addEventListener("keydown", onEsc);
+          window.addEventListener("scroll", onScroll, { passive: true, capture: true });
+          window.addEventListener("resize", onScroll, { passive: true });
+        });
+
+        cleanupDropdown = () => {
+          document.removeEventListener("mousedown", onClickOutside);
+          document.removeEventListener("keydown", onEsc);
+          window.removeEventListener("scroll", onScroll, { capture: true });
+          window.removeEventListener("resize", onScroll);
+        };
       } catch (err) {
         console.error("[TokenBar] dropdown error:", err);
         closeDropdown();
       }
-    });
+    };
 
     wrap.appendChild(btn);
     return wrap;
   }
 
-  ignoreEvent(e: Event) { return true; }
+  ignoreEvent(e: Event) {
+    return true;
+  }
 }
 
 // ═══════════════════════════════════════════════════════════════════
@@ -332,7 +423,8 @@ class ResetTokenWidget extends WidgetType {
     btn.textContent = "reset";
     btn.title = "Remove all design tokens from frontmatter";
 
-    btn.addEventListener("mousedown", (e) => {
+    let lastMousedown = 0;
+    const handleReset = (e: Event) => {
       e.preventDefault();
       e.stopPropagation();
 
@@ -374,6 +466,16 @@ class ResetTokenWidget extends WidgetType {
       // Clear inline styles that were set from the tokens
       document.documentElement.removeAttribute("style");
       view.focus();
+    };
+
+    btn.addEventListener("mousedown", (e) => {
+      lastMousedown = Date.now();
+      handleReset(e);
+    });
+
+    btn.addEventListener("click", (e) => {
+      if (Date.now() - lastMousedown < 400) return;
+      handleReset(e);
     });
 
     wrap.appendChild(btn);

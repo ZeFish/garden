@@ -1,13 +1,18 @@
 ---
 /**
- * GuideManual.astro — Standard Manual Layout for Standard Garden
+ * GuideManual.astro — Documentation Layout for Standard Garden
  *
- * A technical documentation layout styled as a proper spec document.
- * Ported from stnd.build to provide a consistent look across the ecosystem.
+ * Provides a clean, vanilla documentation reading experience:
+ * standard Base layout (header, footer, theme) + sticky sidebar navigation.
  */
 
 import Base from "@modules/core/layouts/Base.astro";
-import { CHAPTERS, chapterOf, getGuidePages, pagesByChapter } from "../pages.js";
+import {
+  CHAPTERS,
+  chapterOf,
+  getGuidePages,
+  pagesByChapter,
+} from "../pages.js";
 
 interface Heading {
   depth: number;
@@ -24,25 +29,7 @@ interface Props {
   currentSlug?: string;
 }
 
-const {
-  title,
-  description,
-  headings = [],
-  docId,
-  section = "GDN",
-  currentSlug
-} = Astro.props;
-
-// Build a stable document reference from the title slug
-const titleSlug = title
-  .toLowerCase()
-  .replace(/[^a-z0-9]+/g, "-")
-  .replace(/^-|-$/g, "");
-
-const ref = docId ?? `${section}-${titleSlug.toUpperCase().slice(0, 8)}`;
-
-const now = new Date();
-const dateStr = now.toISOString().split("T")[0];
+const { title, description, currentSlug } = Astro.props;
 
 // Collect guide content for sidebar navigation organized by chapter
 const allPages = getGuidePages();
@@ -60,446 +47,14 @@ const shelves = CHAPTERS.map((chapter) => ({
       active: slug === currentSlug || p.slug === currentSlug,
     };
   }),
-}));
-
-// Only render headings depth 2 and 3 in the TOC
-const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
+})).filter((shelf) => shelf.items.length > 0);
 ---
 
-<style>
-  /* ─── Document shell ──────────────────────────────────────────── */
-
-  :global(body.manual-body),
-  :global(body:has(.manual-layout)) {
-    --gap-header: var(--gap-body);
-    --line-width: 100%;
-    --body-max-width: 100%;
-    max-width: 100%;
-  }
-
-  .manual-layout {
-    --gap-header: var(--gap-body);
-    --line-width: 100%;
-    --body-max-width: 100%;
-    --font-monospace: "Berkeley Mono", "IBM Plex Mono", monospace;
-    --font-text: var(--font-monospace);
-    --font-header: var(--font-monospace);
-    --font-interface: var(--font-monospace);
-
-    --stroke-width: var(--space-d7);
-    --radius: 0;
-    --shadow: none;
-    --shadow-inset: none;
-    --shadow-raised: none;
-    --border: 1px solid var(--color-surface);
-
-    font-family: var(--font-text);
-  }
-
-  /* ─── Document header strip ───────────────────────────────────── */
-
-  .manual-header {
-    border-bottom: var(--border);
-    padding-block: var(--space-d4);
-    display: grid;
-    grid-template-columns: 1fr auto 1fr;
-    align-items: center;
-    gap: var(--space);
-    font-family: var(--font-monospace);
-    font-size: var(--size-2xs);
-    color: var(--color-foreground);
-    letter-spacing: 0.12em;
-    font-weight: 600;
-    text-transform: uppercase;
-    word-break: keep-all;
-    hyphens: none;
-    padding-inline: var(--gap-body);
-  }
-
-  .manual-header .center {
-    text-align: center;
-  }
-
-  .manual-header .right {
-    text-align: right;
-  }
-
-  /* ─── Two-column shell ────────────────────────────────────────── */
-
-  .manual-shell {
-    margin-top: 0;
-    display: grid;
-    grid-template-columns: 18em 1fr;
-    grid-template-areas: "sidebar content";
-    gap: 0;
-    min-height: calc(100dvh - var(--space-4));
-    align-items: start;
-    padding-inline: var(--gap-body);
-  }
-
-  /* ─── Sidebar ─────────────────────────────────────────────────── */
-
-  .manual-sidebar {
-    grid-area: sidebar;
-    position: sticky;
-    top: 0;
-    max-height: 100dvh;
-    min-height: 100dvh;
-    overflow-y: auto;
-    border-right: var(--border);
-    overscroll-behavior: contain;
-    padding-top: calc(var(--gap-body) + var(--space));
-    padding-right: var(--space);
-  }
-
-  .sidebar-chapter {
-    position: relative;
-    margin-bottom: var(--space);
-  }
-
-  .sidebar-chapter[data-collapsed] .sidebar-pages {
-    display: none;
-  }
-
-  .sidebar-label {
-    font-family: var(--font-monospace);
-    font-size: var(--size-3xs);
-    color: var(--color-muted);
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    padding-bottom: var(--space-half);
-    margin-bottom: var(--space-half);
-    border-bottom: var(--border);
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    user-select: none;
-  }
-
-  .sidebar-label .expand-icon {
-    display: inline-block;
-    transition: transform var(--transition);
-    font-size: var(--size-xs);
-    line-height: 1;
-  }
-
-  .sidebar-label[data-collapsed] .expand-icon {
-    transform: rotate(-90deg);
-  }
-
-  .sidebar-nav {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-  }
-
-  .sidebar-nav li {
-    margin: 0;
-  }
-
-  /* Document pages list */
-  .sidebar-pages {
-    margin-bottom: var(--space);
-  }
-
-  .sidebar-pages a {
-    position: relative;
-    display: block;
-    font-size: var(--size-2xs);
-    font-family: var(--font-monospace);
-    color: var(--color-muted);
-    text-decoration: none;
-    padding-block: var(--space-d6);
-    padding-left: var(--space-d2);
-    letter-spacing: 0.04em;
-    transition: color var(--transition);
-  }
-
-  .sidebar-pages a:hover,
-  .sidebar-pages a[data-active] {
-    color: var(--color-foreground);
-  }
-
-  .sidebar-pages a[data-active] {
-    font-weight: 600;
-  }
-
-  .sidebar-pages a[data-active]::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 2px;
-    height: 1.4em;
-    background: var(--color-accent, currentColor);
-  }
-
-  /* TOC within current doc */
-  .toc-heading {
-    font-family: var(--font-monospace);
-    font-size: var(--size-3xs);
-    color: var(--color-muted);
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    margin-top: var(--space-2);
-    padding-bottom: var(--space-half);
-    margin-bottom: var(--space-half);
-    border-bottom: var(--border);
-  }
-
-  .toc-list {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-  }
-
-  .toc-list a {
-    position: relative;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    display: block;
-    font-size: var(--size-2xs);
-    font-family: var(--font-monospace);
-    color: var(--color-muted);
-    text-decoration: none;
-    padding-block: var(--space-d8);
-    padding-left: var(--space-d2);
-    letter-spacing: 0.03em;
-    transition: color var(--transition);
-    line-height: var(--line-height);
-  }
-
-  .toc-list a:hover,
-  .toc-list a[data-active] {
-    color: var(--color-foreground);
-  }
-
-  .toc-list a[data-active] {
-    font-weight: 600;
-  }
-
-  .toc-list a[data-active]::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 2px;
-    height: 1.4em;
-    background: var(--color-accent, currentColor);
-  }
-
-  .toc-list [data-depth="3"] {
-    padding-left: var(--space-d2);
-    font-size: var(--size-3xs);
-    opacity: 0.7;
-  }
-
-  /* ─── Content TOC (Sticky at top) ─────────────────────────────── */
-
-  .content-toc-wrapper {
-    background: var(--color-background);
-    border-bottom: var(--border);
-    padding: var(--space) 0;
-    margin-bottom: var(--space);
-    position: sticky;
-    top: 0;
-    z-index: 10;
-  }
-
-  .content-toc-heading {
-    font-family: var(--font-monospace);
-    font-size: var(--size-3xs);
-    color: var(--color-muted);
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    margin-bottom: var(--space-half);
-  }
-
-  .content-toc-list {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space);
-  }
-
-  .content-toc-list li {
-    margin: 0;
-  }
-
-  .content-toc-list a {
-    position: relative;
-    display: inline-flex;
-    gap: var(--space-d4);
-    align-items: baseline;
-    font-size: var(--size-2xs);
-    font-family: var(--font-monospace);
-    color: var(--color-muted);
-    text-decoration: none;
-    letter-spacing: 0.03em;
-    transition: color var(--transition);
-  }
-
-  .content-toc-list a:hover,
-  .content-toc-list a[data-active] {
-    color: var(--color-foreground);
-  }
-
-  .content-toc-list a[data-active] {
-    font-weight: 600;
-  }
-
-  .content-toc-list a[data-active]::after {
-    content: "";
-    position: absolute;
-    bottom: -2px;
-    left: 0;
-    right: 0;
-    height: 2px;
-    background: var(--color-accent, currentColor);
-  }
-
-  .content-toc-list [data-depth="3"] {
-    font-size: var(--size-3xs);
-    opacity: 0.7;
-  }
-
-  /* ─── Content area ────────────────────────────────────────────── */
-
-  .manual-content {
-    min-width: 0;
-    grid-area: content;
-    max-width: var(--line-width-lg);
-    padding-top: calc(var(--gap-body) + var(--space));
-    padding-left: var(--gap-body);
-  }
-
-  /* Document title block */
-  .manual-title-block {
-    border-bottom: var(--border);
-    margin-bottom: var(--space-3);
-    padding-bottom: var(--space);
-    padding-top: var(--gap-body);
-  }
-
-  .manual-doc-ref {
-    font-family: var(--font-monospace);
-    font-size: var(--size-3xs);
-    color: var(--color-muted);
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    margin-bottom: var(--space);
-  }
-
-  .manual-title-block h1 {
-    font-size: var(--size-2xl);
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    line-height: 1.05;
-    margin: 0 0 var(--space-d2);
-  }
-
-  .manual-title-block .manual-description {
-    font-size: var(--size-sm);
-    color: var(--color-muted);
-    margin: 0;
-    font-family: var(--font-monospace);
-  }
-
-  /* Prose content */
-  .manual-prose :global(h1) {
-    display: none;
-  }
-
-  .manual-prose :global(h2) {
-    font-size: var(--size-base);
-    font-weight: 700;
-    letter-spacing: 0.01em;
-    text-transform: uppercase;
-    padding-bottom: var(--space-d4);
-    border-bottom: var(--border);
-    font-family: var(--font-monospace);
-  }
-
-  .manual-prose :global(h3) {
-    font-size: var(--size-sm);
-    font-weight: 600;
-    font-family: var(--font-monospace);
-    letter-spacing: 0.02em;
-  }
-
-  /* ─── Document footer ─────────────────────────────────────────── */
-
-  .manual-footer {
-    border-top: var(--border);
-    margin-block: var(--space-12);
-    padding-top: var(--space);
-    font-weight: 700;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-family: var(--font-monospace);
-    font-size: var(--size-2xs);
-    letter-spacing: 0.012em;
-    padding-inline: var(--gap-body);
-  }
-
-  /* ─── Responsive ──────────────────────────────────────────────── */
-
-  @media (max-width: 768px) {
-    .manual-shell {
-      grid-template-columns: 1fr;
-      grid-template-areas: "content" "sidebar";
-    }
-
-    .manual-sidebar {
-      position: static;
-      max-height: none;
-      min-height: auto;
-      border-right: none;
-      border-bottom: var(--border);
-      padding-right: 0;
-    }
-
-    .manual-content {
-      padding-left: 0;
-    }
-
-    .content-toc-wrapper {
-      position: static;
-      border-bottom: none;
-      padding: var(--space) 0;
-      margin-bottom: var(--space);
-    }
-
-    .content-toc-list {
-      gap: var(--space-half);
-    }
-
-    .content-toc-list a {
-      font-size: var(--size-3xs);
-    }
-  }
-</style>
-
-<Base {title} {description} hideLayout={true} theme="technical" class="manual-body">
-  <div class="manual-layout grain ink">
-    <!-- ── Document header strip ──────────────────────────── -->
-    <div class="manual-header">
-      <span class="left"><a href="/">standard.garden</a> · Guide</span>
-      <span class="center"><a href="/guide/">GARDEN GUIDE</a></span>
-      <span class="right">{ref} · {dateStr}</span>
-    </div>
-
-    <!-- ── Two-column shell ───────────────────────────────── -->
-    <div class="manual-shell">
-      <!-- ── Sidebar ──────────────────────────────────────── -->
-      <aside class="manual-sidebar">
+<Base {title} {description}>
+  <div class="guide-layout">
+    <!-- ── Sidebar ──────────────────────────────────────── -->
+    <aside class="guide-sidebar">
+      <nav class="guide-nav" aria-label="Guide chapters">
         {
           shelves.map((shelf) => (
             <div class="sidebar-chapter" data-chapter={shelf.slug}>
@@ -507,169 +62,89 @@ const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
                 class="sidebar-label"
                 role="button"
                 tabindex="0"
-                data-collapsed={shelf.slug !== currentChapterSlug ? "" : undefined}
-                aria-expanded={shelf.slug === currentChapterSlug ? "true" : "false"}
+                data-collapsed={
+                  shelf.slug !== currentChapterSlug ? "" : undefined
+                }
+                aria-expanded={
+                  shelf.slug === currentChapterSlug ? "true" : "false"
+                }
                 aria-controls={`sidebar-nav-${shelf.slug}`}
               >
                 <span>{shelf.title}</span>
-                <span class="expand-icon">▼</span>
+                <span class="expand-icon">▾</span>
               </div>
-              <nav
+              <ul
                 id={`sidebar-nav-${shelf.slug}`}
-                aria-label={shelf.title}
-                style={shelf.slug !== currentChapterSlug ? "display: none;" : ""}
+                class="sidebar-pages no-bullet no-rhythm"
+                style={
+                  shelf.slug !== currentChapterSlug ? "display: none;" : ""
+                }
               >
-                <ul class="sidebar-nav sidebar-pages no-bullet no-rhythm">
-                  {shelf.items.map((p) => (
-                    <li>
-                      <a
-                        href={`/guide/${p.slug}`}
-                        data-active={p.active ? "" : undefined}
-                      >
-                        {p.title}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </nav>
+                {shelf.items.map((p) => (
+                  <li>
+                    <a
+                      href={`/guide/${p.slug}`}
+                      data-active={p.active ? "" : undefined}
+                      class="sidebar-link"
+                    >
+                      {p.title}
+                    </a>
+                  </li>
+                ))}
+              </ul>
             </div>
           ))
         }
+      </nav>
+    </aside>
 
-        {
-          tocHeadings.length > 0 && (
-            <>
-              <div class="toc-heading">§ In sidebar</div>
-              <nav aria-label="Table of contents">
-                <ul class="toc-list no-bullet no-rhythm">
-                  {tocHeadings.map((h) => (
-                    <li>
-                      <a href={`#${h.slug}`} data-depth={h.depth}>
-                        {h.text}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </nav>
-            </>
-          )
-        }
-      </aside>
+    <!-- ── Main content ──────────────────────────────────── -->
+    <main class="guide-main">
+      {
+        !currentSlug && (
+          <header class="guide-header mb-6">
+            <h1 class="mt-0 mb-2">{title}</h1>
+            {description && (
+              <p class="lead text-muted mt-0 mb-0">{description}</p>
+            )}
+          </header>
+        )
+      }
 
-      <!-- ── Main content ──────────────────────────────────── -->
-      <main class="manual-content">
-        <div class="manual-title-block">
-          <div class="manual-doc-ref">{ref}</div>
-          <h1>{title}</h1>
-          {description && <p class="manual-description">{description}</p>}
-        </div>
-
-        {
-          tocHeadings.length > 0 && (
-            <div class="content-toc-wrapper">
-              <div class="content-toc-heading">On this page</div>
-              <nav aria-label="Table of contents">
-                <ul class="content-toc-list no-bullet no-rhythm">
-                  {tocHeadings.map((h) => (
-                    <li>
-                      <a href={`#${h.slug}`} data-depth={h.depth}>
-                        {h.text}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </nav>
-            </div>
-          )
-        }
-
-        <article class="manual-prose prose rhythm">
-          <slot />
-        </article>
-      </main>
-    </div>
-
-    <footer class="manual-footer">
-      <span>Standard Garden — <a href="https://standard.garden/">standard.garden</a></span>
-      <span>{ref} · rev. {dateStr}</span>
-    </footer>
+      <article class="prose rhythm">
+        <slot />
+      </article>
+    </main>
   </div>
 
-  {tocHeadings.length > 0 && (
-    <script is:inline>
-      (function () {
-        const sidebarTocLinks = document.querySelectorAll('.toc-list a[href^="#"]');
-        const contentTocLinks = document.querySelectorAll('.content-toc-list a[href^="#"]');
-        const allTocLinks = [...sidebarTocLinks, ...contentTocLinks];
-
-        if (allTocLinks.length === 0) return;
-
-        const ids = [...allTocLinks].map((a) => a.getAttribute('href').slice(1));
-        const targets = ids
-          .map((id) => document.getElementById(id))
-          .filter(Boolean);
-
-        if (targets.length === 0) return;
-
-        let current = ids[0];
-
-        const observer = new IntersectionObserver(
-          (entries) => {
-            const visible = entries
-              .filter((e) => e.isIntersecting)
-              .sort(
-                (a, b) =>
-                  a.boundingClientRect.top - b.boundingClientRect.top,
-              );
-
-            if (visible.length > 0) {
-              current = visible[0].target.id;
-            }
-
-            allTocLinks.forEach((link) => {
-              if (link.getAttribute('href') === `#${current}`) {
-                link.setAttribute('data-active', '');
-              } else {
-                link.removeAttribute('data-active');
-              }
-            });
-          },
-          { rootMargin: '0px 0px -75% 0px', threshold: 0 },
-        );
-
-        targets.forEach((el) => observer.observe(el));
-      })();
-    </script>
-  )}
-
   <script is:inline>
-    // Handle collapsible chapters in sidebar
     const initSidebarChapters = () => {
-      const labels = document.querySelectorAll('.sidebar-label:not([data-chapter-init])');
+      const labels = document.querySelectorAll(
+        ".sidebar-label:not([data-chapter-init])",
+      );
       labels.forEach((label) => {
-        label.setAttribute('data-chapter-init', '');
+        label.setAttribute("data-chapter-init", "");
 
         const toggle = () => {
-          const chapter = label.closest('.sidebar-chapter');
-          const nav = chapter?.querySelector('nav');
-          const isCollapsed = label.hasAttribute('data-collapsed');
+          const chapter = label.closest(".sidebar-chapter");
+          const pages = chapter?.querySelector(".sidebar-pages");
+          const isCollapsed = label.hasAttribute("data-collapsed");
 
           if (isCollapsed) {
-            label.removeAttribute('data-collapsed');
-            label.setAttribute('aria-expanded', 'true');
-            if (nav) nav.style.display = '';
+            label.removeAttribute("data-collapsed");
+            label.setAttribute("aria-expanded", "true");
+            if (pages) pages.style.display = "";
           } else {
-            label.setAttribute('data-collapsed', '');
-            label.setAttribute('aria-expanded', 'false');
-            if (nav) nav.style.display = 'none';
+            label.setAttribute("data-collapsed", "");
+            label.setAttribute("aria-expanded", "false");
+            if (pages) pages.style.display = "none";
           }
         };
 
-        label.addEventListener('click', toggle);
+        label.addEventListener("click", toggle);
 
-        // Allow keyboard navigation
-        label.addEventListener('keydown', (e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
+        label.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
             e.preventDefault();
             toggle();
           }
@@ -678,6 +153,127 @@ const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
     };
 
     initSidebarChapters();
-    document.addEventListener('astro:page-load', initSidebarChapters);
+    document.addEventListener("astro:page-load", initSidebarChapters);
   </script>
 </Base>
+
+<style>
+  :global(body:has(.guide-layout)) {
+    --body-max-width: 72rem;
+  }
+
+  .guide-layout {
+    display: grid;
+    grid-template-columns: 12rem 1fr;
+    gap: var(--space);
+    align-items: start;
+  }
+
+  /* ── Sidebar ── */
+  .guide-sidebar {
+    position: sticky;
+    top: calc(var(--gap-header) + var(--space));
+    max-height: calc(100dvh - var(--gap-header) - var(--space-2));
+    overflow-y: auto;
+    padding-right: var(--space);
+    border-right: var(--border);
+  }
+
+  .sidebar-chapter {
+    margin-bottom: var(--space);
+  }
+
+  .sidebar-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: var(--size-2xs);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-foreground);
+    padding-bottom: var(--space-d4);
+    margin-bottom: var(--space-d4);
+    border-bottom: var(--border);
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .sidebar-label .expand-icon {
+    font-size: 1em;
+    color: var(--color-muted);
+    transition: transform var(--transition-fast);
+  }
+
+  .sidebar-label[data-collapsed] .expand-icon {
+    transform: rotate(-90deg);
+  }
+
+  .sidebar-pages {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 var(--space-half) 0;
+  }
+
+  .sidebar-link {
+    position: relative;
+    display: block;
+    font-size: var(--size-2xs);
+    color: var(--color-muted);
+    text-decoration: none;
+    padding: var(--space-d6) var(--space-d3);
+    border-radius: var(--radius-sm);
+    transition: all var(--transition-fast);
+  }
+
+  .sidebar-link:hover {
+    color: var(--color-foreground);
+    background: var(--color-surface);
+  }
+
+  .sidebar-link[data-active] {
+    color: var(--color-accent);
+    font-weight: 600;
+    background: var(--color-surface);
+  }
+
+  .sidebar-link[data-active]::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 20%;
+    bottom: 20%;
+    width: 2px;
+    background: var(--color-accent);
+    border-radius: 1px;
+  }
+
+  /* ── Main Content ── */
+  .guide-main {
+    min-width: 0;
+    padding-left: 0;
+
+    h1 {
+      text-align: left;
+    }
+  }
+
+  /* ── Responsive ── */
+  @media (max-width: 768px) {
+    .guide-layout {
+      grid-template-columns: 1fr;
+    }
+
+    .guide-sidebar {
+      position: static;
+      max-height: none;
+      border-right: none;
+      border-bottom: var(--border);
+      padding-right: 0;
+      padding-bottom: var(--space);
+      margin-bottom: var(--space);
+    }
+
+    .guide-main {
+      padding-left: 0;
+    }
+  }
+</style>

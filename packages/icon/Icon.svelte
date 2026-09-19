@@ -25,6 +25,18 @@
     return `/icons/${prefix}/${name}.svg`;
   });
 
+  function formatDimension(dim) {
+    if (dim == null) return "1em";
+    const s = String(dim).trim();
+    if (/^\d+(\.\d+)?$/.test(s)) {
+      return `${s}px`;
+    }
+    return s;
+  }
+
+  let formattedWidth = $derived(formatDimension(width));
+  let formattedHeight = $derived(formatDimension(height));
+
   let svgContent = $state(null);
 
   $effect(() => {
@@ -74,7 +86,7 @@
 {#if svgContent}
   <span
     class="stnd-icon {className}"
-    style="display: inline-flex; width:{width}; height:{height}; align-items: center; justify-content: center;"
+    style="display: inline-flex; width:{formattedWidth}; height:{formattedHeight}; align-items: center; justify-content: center;"
     role="img"
     aria-hidden="true"
     {...props}
@@ -84,7 +96,7 @@
 {:else if src}
   <img
     {src}
-    style="width:{width};height:{height};"
+    style="width:{formattedWidth};height:{formattedHeight};"
     class="stnd-icon {className}"
     aria-hidden="true"
     alt=""
@@ -92,13 +104,12 @@
   />
 {/if}
 
-<!--style>
+<style>
   span.stnd-icon :global(svg) {
     width: 100%;
     height: 100%;
     max-width: 100%;
     max-height: 100%;
-    fill: currentColor;
     display: block;
   }
-</style-->
+</style>

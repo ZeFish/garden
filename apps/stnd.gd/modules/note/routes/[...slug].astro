@@ -15,6 +15,7 @@ import NoteMetadata from "@modules/note/layouts/Note.metadata.astro";
 import NoteBacklinks from "@modules/note/layouts/Note.backlinks.astro";
 import NoteRelated from "@modules/note/layouts/Note.related.astro";
 import Base from "@modules/core/layouts/Base.astro";
+import Page404 from "@modules/core/routes/404.astro";
 import { runPipeline } from "virtual:stnd/hooks";
 import Log from "@stnd/log";
 import type { Note as NoteType } from "@modules/core/models/Note";
@@ -38,7 +39,6 @@ if (!slug) {
 } else {
   slugPath = slug;
 }
-
 
 // PRIORITY 0: Skip system / special paths
 const systemPaths = ['.well-known', '_astro', 'pricing', 'terms', 'privacy', 'mycelium', '404', 'standard', '@fs', '@id', '@vite', 'node_modules'];
@@ -398,19 +398,4 @@ const customFavicon =
 </style>
 )}
 
-{!note && (
-  <Base title="Note Not Found">
-    <main class="prose rhythm">
-      <section class="hero text-center mt-8 mb-4">
-        <p class="smaller muted font-monospace">404</p>
-        <h1 class="mt-0">Note Not Found</h1>
-        <p class="muted">
-          The note you're looking for doesn't exist or has been composted.
-        </p>
-        <div class="flex flex-wrap gap-half justify-center mt-2 no-rhythm">
-          <a href="/" class="btn" data-astro-prefetch>Return to Garden</a>
-        </div>
-      </section>
-    </main>
-  </Base>
-)}
+{!note && <Page404 />}

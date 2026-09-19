@@ -76,7 +76,7 @@ const bubbleIcons = Object.fromEntries(
 );
 ---
 
-<div class:list={["editor-container sm:px-0", className]}>
+<div class:list={["editor-container sm:px-0 px", className]}>
   <script
     type="application/json"
     id="writer-icons"
@@ -321,7 +321,7 @@ const bubbleIcons = Object.fromEntries(
   .editor__footer-toolbar {
     position: sticky;
     bottom: var(--space);
-    z-index: 9999;
+    z-index: 100;
     display: flex;
     align-items: center;
     justify-content: flex-end;
@@ -345,6 +345,64 @@ const bubbleIcons = Object.fromEntries(
     overflow: hidden;
     clip: rect(0, 0, 0, 0);
     border: 0;
+  }
+</style>
+
+<style is:global>
+  /* ── Token Bar Floating Dropdown ── */
+  .cm-token-dropdown {
+    position: fixed;
+    z-index: 100000;
+    background: var(--color-background, #fff);
+    border: var(--border, 1px solid rgba(0, 0, 0, 0.15));
+    border-radius: var(--radius, 6px);
+    box-shadow: var(--shadow-lg, 0 10px 30px rgba(0, 0, 0, 0.2));
+    padding: var(--space-d4, 0.5rem);
+    max-height: 320px;
+    overflow-y: auto;
+    min-width: 220px;
+    font-family: var(--font-monospace, monospace);
+    font-size: var(--size-xs, 0.75rem);
+  }
+  .cm-token-group-title {
+    font-size: var(--size-2xs, 0.65rem);
+    text-transform: uppercase;
+    color: var(--color-muted, #78716c);
+    padding: var(--space-d3, 0.35rem) var(--space-d3, 0.5rem)
+      var(--space-d4, 0.25rem);
+    letter-spacing: 0.05em;
+    margin-top: var(--space-d4, 0.5rem);
+  }
+  .cm-token-group-title:first-child {
+    margin-top: 0;
+  }
+  .cm-token-option {
+    display: flex;
+    align-items: center;
+    gap: var(--space-d4, 0.5rem);
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    border: none;
+    padding: var(--space-d4, 0.25rem) var(--space-d3, 0.5rem);
+    cursor: pointer;
+    color: var(--color-foreground, inherit);
+    border-radius: var(--radius, 4px);
+    font-family: inherit;
+    font-size: inherit;
+    transition:
+      background 0.1s ease,
+      color 0.1s ease;
+  }
+  .cm-token-option:hover {
+    background: var(--color-surface, rgba(0, 0, 0, 0.05));
+    color: var(--color-accent, #b45309);
+  }
+  .cm-token-option-dot {
+    font-size: 8px;
+    line-height: 1;
+    color: var(--color-accent, #b45309);
+    opacity: 0.7;
   }
 </style>
 
@@ -1016,7 +1074,7 @@ const bubbleIcons = Object.fromEntries(
         frontmatterStyling: true,
         livePreview: true,
       }),
-      placeholder(editorForm?.dataset?.placeholder || "Start planting..."),
+      placeholder(form?.dataset?.placeholder || "Start planting..."),
       imageUploadExtension,
       EditorView.updateListener.of((u) => {
         if (u.docChanged) {

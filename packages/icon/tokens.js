@@ -26,6 +26,14 @@ export const tokens = {
 
   users: "ph:users",
 
+  // ── Garden & Launcher ───────────────────────────────────────
+  mycelium: "ph:graph",
+  daily: "ph:calendar",
+  random: "ph:shuffle",
+  standard: "ph:scroll",
+  documentations: "ph:books",
+  highlight: "ph:highlighter",
+
   // ── Items ─────────────────────────────────────────────────
   book: "ph:book",
   "book-open": "ph:book-open",

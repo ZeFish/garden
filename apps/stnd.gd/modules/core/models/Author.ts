@@ -159,6 +159,9 @@ export default class Author {
   static getPublicBaseUrl(
     author: Pick<AuthorData, "custom_domain" | "custom_domain_verified"> | null | undefined,
   ): string {
+    if (import.meta.env?.DEV) {
+      return "";
+    }
     if (author?.custom_domain && author.custom_domain_verified) {
       return `https://${author.custom_domain}`;
     }
@@ -341,6 +344,38 @@ export default class Author {
     this.raw.custom_domain = normalized;
     this.raw.custom_domain_verified = false;
     this.raw.custom_domain_verification_token = verificationToken;
+
+    // Cloudflare for SaaS API provisioning
+    const cfToken = this.root.env?.CLOUDFLARE_API_TOKEN;
+    const cfZoneId = this.root.env?.CLOUDFLARE_ZONE_ID;
+    if (cfToken && cfZoneId) {
+      try {
+        const url = `https://api.cloudflare.com/client/v4/zones/${cfZoneId}/custom_hostnames`;
+        const cfRes = await fetch(url, {
+          method: "POST",
+          headers: {
+            "Authorization": `Bearer ${cfToken}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            hostname: normalized,
+            ssl: { method: "txt", type: "dv" },
+          }),
+        });
+        const cfData = (await cfRes.json()) as any;
+        if (!cfRes.ok || !cfData.success) {
+          const errorMsg = cfData.errors?.map((e: any) => e.message).join(", ") || "Unknown Cloudflare error";
+          authorLog.error("Cloudflare custom hostname add failed, rolling back DB:", errorMsg);
+          await this.removeCustomDomain();
+          return { success: false, error: `Cloudflare provisioning failed: ${errorMsg}` };
+        }
+      } catch (cfErr: any) {
+        authorLog.error("Cloudflare provisioning exception, rolling back DB:", cfErr);
+        await this.removeCustomDomain();
+        return { success: false, error: cfErr.message };
+      }
+    }
+
     authorLog.info("Custom domain requested", {
       userId: this.id,
       domain: normalized,
@@ -373,6 +408,33 @@ export default class Author {
 
   async removeCustomDomain(): Promise<void> {
     if (!this.root?.db) throw new Error("Database required to remove domain");
+
+    const domain = this.raw.custom_domain;
+    const cfToken = this.root.env?.CLOUDFLARE_API_TOKEN;
+    const cfZoneId = this.root.env?.CLOUDFLARE_ZONE_ID;
+
+    // Delete custom hostname from Cloudflare if provisioned
+    if (domain && cfToken && cfZoneId) {
+      try {
+        const listUrl = `https://api.cloudflare.com/client/v4/zones/${cfZoneId}/custom_hostnames?hostname=${encodeURIComponent(domain)}`;
+        const listRes = await fetch(listUrl, {
+          headers: { "Authorization": `Bearer ${cfToken}` },
+        });
+        if (listRes.ok) {
+          const listData = (await listRes.json()) as any;
+          if (listData.success && listData.result && listData.result.length > 0) {
+            const hostnameId = listData.result[0].id;
+            const deleteUrl = `https://api.cloudflare.com/client/v4/zones/${cfZoneId}/custom_hostnames/${hostnameId}`;
+            await fetch(deleteUrl, {
+              method: "DELETE",
+              headers: { "Authorization": `Bearer ${cfToken}` },
+            });
+          }
+        }
+      } catch (cfErr: any) {
+        authorLog.warn("Failed to remove custom hostname from Cloudflare:", cfErr);
+      }
+    }
 
     await this.root.db
       .prepare(
