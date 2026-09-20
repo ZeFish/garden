@@ -133,7 +133,7 @@ Built on `@stnd/core`. The profile-note model shipped 2026-06-15; custom-domain 
 - [x] **Role #3 — garden-wide `​```css` blocks.** Gated on origin isolation → ships *with*
   custom domains: free CSS only on a custom domain / dedicated subdomain; the shared origin   `standard.garden/@user` keeps sanitized tokens only (arbitrary CSS is an attack surface).
 - [x] **`/profile` stable link** (`modules/core/routes/profile.astro`) — always resolves to *your own* canonical profile, regardless of which domain you're currently on. Authenticated → redirects to the verified custom domain root if set, else `/@username`; unauthenticated → `/`. Mirrors the exact same field checks already used by `@[username].astro`'s custom-domain redirect. Useful precisely because a custom-domain owner (e.g. `francisfontaine.com`) has no obvious "my profile" URL of their own to bookmark on `standard.garden`.
-- [ ] **`garden-launcher: false`** — a new profile-note frontmatter key (same family as `garden-brand`/`mycelium` in `packages/utils/profile-schema.js`) so an owner can opt their garden out of the Launcher entirely. Motivating case: `francisfontaine.com` (custom-domain dogfood) shouldn't expose the Cmd/Ctrl+K command palette to visitors. Needs the flag threaded from profile defaults into whatever decides whether `<Hook zone="stnd:client">` mounts `@stnd/launcher/Launcher.svelte` (currently unconditional — see `packages/modules/launcher/index.module.js` + `packages/layout/Base.astro`/`StndInit.astro`). [priority:: 3] [token_scale:: 3] [created:: 2026-07-29] [area:: app]
+- [ ] **`garden-launcher: false`** — a new profile-note frontmatter key (same family as `garden-brand`/`mycelium` in `packages/utils/profile-schema.js`) so an owner can opt their garden out of the Launcher entirely. Motivating case: `francisfontaine.com` (custom-domain dogfood) shouldn't expose the Cmd/Ctrl+K command palette to visitors. Needs the flag threaded from profile defaults into whatever decides whether `<Hook zone="stnd:client">` mounts `@stnd/launcher/Launcher.svelte` (currently unconditional — see `packages/modules/launcher/index.module.js` + `packages/layout/Base.astro`/`StndInit.astro`). [priority:: 3] [token_scale:: 3] [created:: 2026-07-29] [area:: app] *(Ticket : [[Tickets/T46 - Frontmatter garden-launcher false sur Domaine Personnalise|T46]])*
 
 ### User dashboard — manage own notes
 
@@ -162,51 +162,50 @@ Built on `@stnd/core`. The profile-note model shipped 2026-06-15; custom-domain 
 - [x] Deploy the compost worker (`wrangler deploy` from `workers/compost/`, then `wrangler tail`). (Deployed on 2026-06-23).
 - [x] Apply remote migrations **0008** (rate_limits) + **0009** (seed_showcase). (Verified on 2026-06-23).
 - [x] **Stripe** — create the product + set keys (`docs/stripe-setup.md`) to activate billing. (Configured on 2026-06-23).
-- [ ] **Passkeys** — one FaceID/TouchID test on a real device (code complete in `@stnd/account`). [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: app]
+- [ ] **Passkeys** — one FaceID/TouchID test on a real device (code complete in `@stnd/account`). [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: app] *(Ticket : [[Tickets/T47 - Validation Passkeys FaceID TouchID sur Appareil Reel|T47]])*
 
 ### The door (the 20% — visibility)
 
 - [x] QA the anonymous **paste → URL** home as a stranger with no session (the first 10 seconds). Verified 2026-07-29 in a fresh browser tab against local dev: homepage embeds the writer directly ("No account required..."), typing + Plant → `createNote` returns 200 with no auth prompt, redirects client-side to `/a/<nanoId>?welcome=true`, note renders instantly with the H1-derived title. No console errors, no friction found.
-- [ ] `stnd.build` landing page — the framework’s public face (separate track). [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: app]
+- [ ] `stnd.build` landing page — the framework’s public face (separate track). [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: app] *(Ticket : [[Tickets/T60 - Landing Page Publique du Framework stnd build|T60]])*
 
 ### Quality / debt
 
 - [x] **Tests** — covered in `modules/core/models/__tests__/models.test.ts`: slug resolution (`Note.resolveFrontmatterSlug`), note permissions (`canView`/`canEdit`/`canDelete`/`assert`), and profile-defaults cascade (`ThemeResolver`).
 - [x] `content.config.ts` — `r2Loader` is a real S3-client loader against the R2 bucket (`ListObjectsV2`/`GetObjectCommand`, parses frontmatter, falls back to local `./content` glob only when credentials are missing). Not a placeholder.
 - [x] `pnpm test` passes cleanly (24 tests / 2 files, no resolution errors) — the `@stnd/account/models/User.js` mismatch is gone. (Verified already fixed 2026-07-29; checkboxes were stale.)
-- [ ] Update packages after reviewing changelogs. [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: app]
+- [ ] Update packages after reviewing changelogs. [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: app] *(Ticket : [[Tickets/T59 - Revue des Mises a Jour des Dependances Packages|T59]])*
 
 ### Plugin UX (Atelier / Garden)
 
 - [x] Group the 10 flat settings tabs into **Atelier / Garden** families; move inline nav
   styles to a class; visual separator between the two.
 - [x] Enrich the connected-account card with real server stats (last sync, views).
-- [ ] Magic-icon sub-item: a modal when publishing without the right key. [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: app]
-- [ ] The magic icon that acts as a status, could be nice to have a dropdown for its use in the parameters,… Hide - Tab bar - Status bar. That way user can have it either very accessible or following the obsidian interface philosophy [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: app]
+- [ ] Magic-icon sub-item: a modal when publishing without the right key. [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: app] *(Ticket : [[Tickets/T48 - Plugin Obsidian Emplacement Icone Statut et Modal Cle Manquante|T48]])*
+- [ ] The magic icon that acts as a status, could be nice to have a dropdown for its use in the parameters,… Hide - Tab bar - Status bar. That way user can have it either very accessible or following the obsidian interface philosophy [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: app] *(Ticket : [[Tickets/T48 - Plugin Obsidian Emplacement Icone Statut et Modal Cle Manquante|T48]])*
 - [x] Verify the `graft:` top-level manifest key isn’t dead (same cause as the old `launcher:` bug). Confirmed 2026-07-29: no module declares a bare top-level `graft:` key anymore — `graft-cite` correctly registers under `hooks["graft:action"]` (loader only reads `def.hooks`), and `GraftToolbar.svelte` reads `extensions["graft:action"]`. *"Quote Selection"* does fire.
-- [ ] Open UX question (not a bug): the *"Quote Selection"* toolbar fires too often — restrict it to trigger only on selections inside `.prose` content, not on system buttons/menus. [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: app]
-- [ ] Editor floating selection bar should offer bold/italic/etc formatting options. [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: app]
+- [ ] Open UX question (not a bug): the *"Quote Selection"* toolbar fires too often — restrict it to trigger only on selections inside `.prose` content, not on system buttons/menus. [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: app] *(Ticket : [[Tickets/T49 - Toolbar Quote Selection Restreinte au Contenu Prose|T49]])*
+- [ ] Editor floating selection bar should offer bold/italic/etc formatting options. [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: app] *(Ticket : [[Tickets/T50 - Editeur Barre Flottante Formatage Gras Italique Lien|T50]])*
 
 ### Bulk publish — *“upload my whole photo portfolio with confidence”*
 
 Driving criterion = **confidence**: see it progress · re-run without re-uploading everything · *know* nothing is missing.
 
-- [ ] **Image dedup** by content hash (CDN URL = hash) — fast re-sync, quota preserved. [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: app]
-- [ ] **Throttle** aware of rate limits (publish 60/min, attachments 30/min) + retry/backoff on 429. [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: app]
-- [ ] **Resumption** — skip notes whose content hash hasn’t changed. [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: app]
-- [ ] **Post-sync reconciliation** — diff vault ↔ garden (*“487 notes + 2310 images online, 0 missing”*). [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: app]
+- [ ] **Image dedup** by content hash (CDN URL = hash) — fast re-sync, quota preserved. [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: app] *(Ticket : [[Tickets/T51 - Bulk Publish Resilient Dedup Hash Throttle et Reconciliation|T51]])*
+- [ ] **Throttle** aware of rate limits (publish 60/min, attachments 30/min) + retry/backoff on 429. [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: app] *(Ticket : [[Tickets/T51 - Bulk Publish Resilient Dedup Hash Throttle et Reconciliation|T51]])*
+- [ ] **Resumption** — skip notes whose content hash hasn’t changed. [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: app] *(Ticket : [[Tickets/T51 - Bulk Publish Resilient Dedup Hash Throttle et Reconciliation|T51]])*
+- [ ] **Post-sync reconciliation** — diff vault ↔ garden (*“487 notes + 2310 images online, 0 missing”*). [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: app] *(Ticket : [[Tickets/T51 - Bulk Publish Resilient Dedup Hash Throttle et Reconciliation|T51]])*
 
 ### Misc
 
-- [ ] Remove image-zoom on mobile [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: app]
-- [ ] support `==highlight==` [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: app]
-- [ ] power-user “space → next [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: app]
-- [ ] media / screen separation” syntax [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: app]
-- [ ] a *“Bear”*-like theme (software look). [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: app]
-- [ ] About the editor, since we are vertically sliced, it might be a good idea to disable as many module as needed to have the currently mvp. We could simplify our life to only publish from obsidian for now. So we might just put the editor down for a moment. we allow anonymous import and obsidian thats it, once its verified, bring back edit mode (wich I guess wont take too long) [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: app]
-- [ ] List and audit all the module in the project to see if everything follow the rules. [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: app]
-- [ ] Isn’t there a plan to code the necessary code for garden sass domain name from cloudflare? [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: app]
-- [ ] Confirm the paid plan, what is it… can be fuck cheap to give a chance at the community.. this strategy can be made in function to raise the price if needed. But the idea here to be able to survive from it at some point, Living in the city of quebec, I dont need much but 50k is the minimum we are aiming… it can take years to get there.. it will take years… but it would be nice to make a strategy tho. [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: app]
+- [ ] Remove image-zoom on mobile [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: app] *(Ticket : [[Tickets/T52 - Desactivation Image Zoom sur Mobile|T52]])*
+- [ ] support `==highlight==` [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: app] *(Ticket : [[Tickets/T53 - Support Syntaxe Surlignage Highlight dans le Press|T53]])*
+- [ ] power-user “space → next media / screen separation” syntax [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: app] *(Ticket : [[Tickets/T54 - Syntaxe Power User Transitions Ecran et Medias|T54]])*
+- [ ] a *“Bear”*-like theme (software look). [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: app] *(Ticket : [[Tickets/T55 - Nouveau Theme Style Bear Apparence Logicielle|T55]])*
+- [ ] About the editor, since we are vertically sliced, it might be a good idea to disable as many module as needed to have the currently mvp. We could simplify our life to only publish from obsidian for now. So we might just put the editor down for a moment. we allow anonymous import and obsidian thats it, once its verified, bring back edit mode (wich I guess wont take too long) [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: app] *(Ticket : [[Tickets/T57 - Simplification MVP Focus Publication Obsidian et Pause Editeur Web|T57]])*
+- [ ] List and audit all the module in the project to see if everything follow the rules. [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: app] *(Ticket : [[Tickets/T56 - Audit Architectural Conformite Modules Standard|T56]])*
+- [x] Isn’t there a plan to code the necessary code for garden sass domain name from cloudflare? *(Déjà implémenté dans `modules/domain-extended` via l'API Cloudflare for SaaS Custom Hostnames — voir ligne 157)*
+- [ ] Confirm the paid plan, what is it… can be fuck cheap to give a chance at the community.. this strategy can be made in function to raise the price if needed. But the idea here to be able to survive from it at some point, Living in the city of quebec, I dont need much but 50k is the minimum we are aiming… it can take years to get there.. it will take years… but it would be nice to make a strategy tho. [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: app] *(Ticket : [[Tickets/T58 - Strategie Tarifaire Pro et Seuil de Rentabilite 50k|T58]])*
 
 ### Not now (Phase 3)
 
