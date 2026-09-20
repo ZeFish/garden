@@ -951,7 +951,7 @@ const isFreeUser = currentUser?.isAuthenticated && !isPaid;
     }
   }
 
-  function initPricingPage() {
+  function initProPage() {
     const upgradeBtns = document.querySelectorAll("#upgrade-btn");
     upgradeBtns.forEach((btn) => {
       if (btn instanceof HTMLButtonElement) {
@@ -988,7 +988,7 @@ const isFreeUser = currentUser?.isAuthenticated && !isPaid;
   }
 
   if (typeof window !== "undefined") {
-    initPricingPage();
-    document.addEventListener("astro:page-load", initPricingPage);
+    initProPage();
+    document.addEventListener("astro:page-load", initProPage);
   }
 </script>

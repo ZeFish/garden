@@ -11,7 +11,7 @@ Foundation module for Garden runtime, domain models, and primary app routes.
 ## Responsibilities
 
 - Define core domain model surfaces (`Root`, `User`, `Author`, `Note`, `Garden`, `Mycelium`).
-- Register primary app routes (`/`, `/@[username]`, `/daily`, `/random`, `/pricing`, etc.).
+- Register primary app routes (`/`, `/@[username]`, `/daily`, `/random`, `/pro`, etc.).
 - Provide middleware, global actions, shared client boot, and app-level config.
 - Mount base layouts and shared UI primitives.
 

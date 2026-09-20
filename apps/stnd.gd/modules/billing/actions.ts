@@ -51,8 +51,8 @@ export const actions = {
         client_reference_id: user.id,
         metadata: { user_id: user.id },
         subscription_data: { metadata: { user_id: user.id } },
-        success_url: `${origin}/pricing?checkout=success`,
-        cancel_url: `${origin}/pricing?checkout=cancelled`,
+        success_url: `${origin}/pro?checkout=success`,
+        cancel_url: `${origin}/pro?checkout=cancelled`,
         allow_promotion_codes: true,
       });
 
@@ -77,7 +77,7 @@ export const actions = {
 
       const session = await stripe.billingPortal.sessions.create({
         customer: user.stripe_customer_id,
-        return_url: `${siteOrigin(context)}/pricing`,
+        return_url: `${siteOrigin(context)}/pro`,
       });
 
       return { url: session.url };

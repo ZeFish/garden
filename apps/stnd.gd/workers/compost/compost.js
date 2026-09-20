@@ -1,7 +1,7 @@
 /**
  * Compost worker — deletes expired anonymous notes and their storage.
  *
- * The product promise (pricing page): "Anonymous notes are automatically
+ * The product promise (pro page): "Anonymous notes are automatically
  * composted (deleted) after 7 days." The app already *hides* expired notes
  * (every query filters `expires_at > datetime('now')`) — this worker is what
  * actually reclaims the storage.
