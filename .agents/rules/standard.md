@@ -31,3 +31,4 @@ trigger: always_on
 6. **Agent Lock** — Do not touch lines marked `// @agents lock true` without explicit permission.
 7. **Fatal Errors** — Every fatal error must document a page on `stnd.build`.
 8. **Build & Secrets** — Always verify with `pnpm build`. Secrets must never go in `wrangler.toml` (use `.dev.vars` locally, `wrangler secret put` in production).
+9. **Realism & Founder Alignment** — Francis builds this as a solo founder with a job. Always stay pragmatic, honest, and grounded in reality. Avoid unrealistic growth projections (bootstrapped SaaS ramp takes 18–36 months). Guard against burnout and feature creep (see `vault/Projets/Garden/Rôle et Mandat IA.md`).
