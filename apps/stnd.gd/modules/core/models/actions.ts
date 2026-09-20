@@ -9,6 +9,7 @@ import Log from "@stnd/log";
 import type { Note } from "./Note";
 import Author from "./Author";
 import User, { ANONYMOUS_CONSTANTS } from "./User";
+import { assertRateLimit } from "./RateLimit";
 
 const log = Log({ scope: "garden-actions" });
 
@@ -31,14 +32,28 @@ export const actions = {
   createNote: defineAction({
     accept: "json",
     input: z.object({
-      title: z.string().optional(),
-      content: z.string(),
+      title: z.string().max(500).optional(),
+      content: z.string().max(2_000_000),
       visibility: z.enum(["public", "unlisted", "private"]).default("private"),
-      lang: z.string().default("en"),
+      lang: z.string().max(10).default("en"),
     }),
     handler: async (input, context) => {
-      const { locals } = context;
+      const { locals, request } = context;
       if (!locals.root?.user) throw new Error("User required");
+
+      // Rate limit note creation (30 per minute)
+      const userId = locals.root.user.raw?.id || "anonymous";
+      const clientIp = request?.headers?.get("cf-connecting-ip") || "unknown";
+      if (locals.root.db) {
+        await assertRateLimit(
+          locals.root.db,
+          `note-create:${userId}:${clientIp}`,
+          30,
+          60,
+          "Too many note creations. Please wait a moment before trying again.",
+        );
+      }
+
       try {
         const { Note: NoteModel } = await import("./Note");
         const title = input.title ? sanitizeInput(input.title) : undefined;
@@ -68,9 +83,9 @@ export const actions = {
   updateNote: defineAction({
     accept: "json",
     input: z.object({
-      slug: z.string(),
-      title: z.string().optional(),
-      content: z.string().optional(),
+      slug: z.string().max(200),
+      title: z.string().max(500).optional(),
+      content: z.string().max(2_000_000).optional(),
       visibility: z.enum(["public", "unlisted", "private"]).optional(),
     }),
     handler: async (input, context) => {
@@ -97,7 +112,7 @@ export const actions = {
 
   deleteNote: defineAction({
     accept: "json",
-    input: z.object({ slug: z.string() }),
+    input: z.object({ slug: z.string().max(200) }),
     handler: async (input, context) => {
       const { locals } = context;
       if (!locals.root?.user || !locals.root.user.raw.isAuthenticated)
@@ -253,22 +268,86 @@ export const actions = {
     },
   }),
 
-  // --- MYCELIUM ---
-  getMycelium: defineAction({
+  deleteAccount: defineAction({
     accept: "json",
     input: z.object({
-      limit: z.number().min(1).max(100).default(20),
-      offset: z.number().min(0).default(0),
-      sort: z.enum(["recent", "random", "neighborhood", "roots"]).default("recent"),
+      confirmation: z.string(),
     }),
     handler: async (input, context) => {
-      const { root } = context.locals;
-      const { notes, total, hasMore } = await root.garden.getPublicNotes(input);
-      return {
-        success: true,
-        notes: notes.map((n) => n.raw),
-        pagination: { ...input, total, hasMore },
-      };
+      const { locals, cookies } = context;
+      if (!locals.root?.user || !locals.root.user.raw.isAuthenticated) {
+        throw new Error("Authentication required");
+      }
+
+      const confirmationUpper = input.confirmation?.trim().toUpperCase();
+      if (confirmationUpper !== "DELETE" && confirmationUpper !== "SUPPRIMER") {
+        throw new Error("Invalid confirmation. Please type SUPPRIMER or DELETE to confirm.");
+      }
+
+      const userId = locals.root.user.raw.id;
+      const { db, bucket } = locals.root;
+
+      // 1. Purge all R2 files for this user
+      if (bucket) {
+        try {
+          // 1.1 User attachment files (prefix: `${userId}/`)
+          let cursor = undefined;
+          do {
+            const list = await bucket.list({ prefix: `${userId}/`, cursor, limit: 1000 });
+            for (const obj of list.objects || []) {
+              await bucket.delete(obj.key);
+            }
+            cursor = list.truncated ? list.cursor : undefined;
+          } while (cursor);
+
+          // 1.2 Note content files in R2
+          if (db) {
+            const { results: userNotes } = await db
+              .prepare("SELECT content_r2_key FROM notes WHERE user_id = ? AND content_r2_key IS NOT NULL")
+              .bind(userId)
+              .all();
+            for (const note of userNotes || []) {
+              if (note.content_r2_key) {
+                await bucket.delete(note.content_r2_key);
+              }
+            }
+          }
+        } catch (err) {
+          log.error("deleteAccount: R2 deletion error:", err);
+        }
+      }
+
+      // 2. Cascade D1 database deletions
+      if (db) {
+        try {
+          await db.batch([
+            db.prepare("DELETE FROM search_index WHERE nano_id IN (SELECT nano_id FROM notes WHERE user_id = ?)").bind(userId),
+            db.prepare("DELETE FROM edges WHERE source_id IN (SELECT nano_id FROM notes WHERE user_id = ?) OR target_id IN (SELECT nano_id FROM notes WHERE user_id = ?)").bind(userId, userId),
+            db.prepare("DELETE FROM attachments WHERE nano_id IN (SELECT nano_id FROM notes WHERE user_id = ?)").bind(userId),
+            db.prepare("DELETE FROM note_views WHERE nano_id IN (SELECT nano_id FROM notes WHERE user_id = ?)").bind(userId),
+            db.prepare("DELETE FROM referrers WHERE nano_id IN (SELECT nano_id FROM notes WHERE user_id = ?)").bind(userId),
+            db.prepare("DELETE FROM reports WHERE note_id IN (SELECT nano_id FROM notes WHERE user_id = ?)").bind(userId),
+            db.prepare("DELETE FROM notes WHERE user_id = ?").bind(userId),
+            db.prepare("DELETE FROM session WHERE userId = ?").bind(userId),
+            db.prepare("DELETE FROM account WHERE userId = ?").bind(userId),
+            db.prepare("DELETE FROM passkey WHERE userId = ?").bind(userId),
+            db.prepare('DELETE FROM "user" WHERE id = ?').bind(userId),
+          ]);
+        } catch (err) {
+          log.error("deleteAccount: D1 deletion error:", err);
+          throw new Error("Failed to delete account data from database.");
+        }
+      }
+
+      // 3. Clear auth session cookie if available
+      if (cookies) {
+        try {
+          cookies.delete("better-auth.session_token", { path: "/" });
+        } catch (_) {}
+      }
+
+      log.info(`deleteAccount: User ${userId} successfully deleted and purged.`);
+      return { success: true };
     },
   }),
 
