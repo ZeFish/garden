@@ -2,7 +2,7 @@
  * Billing Module — Perennial tier subscriptions via Stripe.
  *
  * Actions (astro:actions):
- *   createCheckoutSession — Stripe Checkout for the $4/month Paid tier
+ *   createCheckoutSession — Stripe Checkout for the $80/year Paid tier
  *   createPortalSession   — Stripe Customer Portal (manage / cancel)
  *
  * Routes:

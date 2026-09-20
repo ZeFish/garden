@@ -21,7 +21,7 @@ const isFreeUser = currentUser?.isAuthenticated && !isPaid;
       </div>
       <h1 class="hero-title mt-0 mb-2">A Sanctuary for Serious Writers & Independent Thinkers</h1>
       <p class="hero-subtitle lead muted">
-        Standard Pro removes all friction between thinking and publishing. For $4 a month, cultivate your sovereign digital garden on your own custom domain, with private notebooks, mobile email capture, and unlimited space for perennial ideas.
+        Standard Pro removes all friction between thinking and publishing. For $80 a year, cultivate your sovereign digital garden on your own custom domain, with private notebooks, mobile email capture, and unlimited space for perennial ideas.
       </p>
       
       <div class="hero-actions mt-4 flex justify-center gap-2">
@@ -32,7 +32,7 @@ const isFreeUser = currentUser?.isAuthenticated && !isPaid;
             </button>
           ) : currentUser?.isAuthenticated ? (
             <button class="btn signal" id="upgrade-btn">
-              Upgrade to Pro — $4/month
+              Upgrade to Pro — $80/year
             </button>
           ) : (
             <button class="btn signal" data-launcher-view="::login">
@@ -322,10 +322,10 @@ const isFreeUser = currentUser?.isAuthenticated && !isPaid;
             <h3 class="tier-name">Standard Pro</h3>
             <div class="tier-price">
               <span class="price-currency">$</span>
-              <span class="price-amount">4</span>
-              <span class="price-period">/month</span>
+              <span class="price-amount">80</span>
+              <span class="price-period">/year</span>
             </div>
-            <p class="tier-tagline muted small">Digital sovereignty for writers & thinkers</p>
+            <p class="tier-tagline muted small">Digital sovereignty for writers & thinkers (~$6.67/mo)</p>
           </header>
 
           <div class="pricing-body">
@@ -376,7 +376,7 @@ const isFreeUser = currentUser?.isAuthenticated && !isPaid;
                   </button>
                 ) : currentUser?.isAuthenticated ? (
                   <button class="btn signal w-full" id="upgrade-btn">
-                    Upgrade to Pro — $4/mo
+                    Upgrade to Pro — $80/yr
                   </button>
                 ) : (
                   <button class="btn signal w-full" data-launcher-view="::login">
@@ -397,7 +397,7 @@ const isFreeUser = currentUser?.isAuthenticated && !isPaid;
         <h3 class="m-0">The Slow Web Guarantee</h3>
       </div>
       <p class="muted mb-0">
-        We do not sell ads, track your readers, or train third-party AI models on your words. We charge $4 a month because honest software requires a sustainable business model funded directly by the humans who use it. You can export your entire garden in open Markdown at any time, and cancel your subscription with a single click.
+        We do not sell ads, track your readers, or train third-party AI models on your words. We charge $80 a year because honest software requires a sustainable business model funded directly by the humans who use it. You can export your entire garden in open Markdown at any time, and cancel your subscription with a single click.
       </p>
     </section>
 
@@ -468,7 +468,7 @@ const isFreeUser = currentUser?.isAuthenticated && !isPaid;
             </a>
           ) : currentUser?.isAuthenticated ? (
             <button class="btn signal" id="upgrade-btn">
-              Upgrade to Pro — $4/mo
+              Upgrade to Pro — $80/yr
             </button>
           ) : (
             <button class="btn signal" data-launcher-view="::login">
@@ -956,7 +956,7 @@ const isFreeUser = currentUser?.isAuthenticated && !isPaid;
     upgradeBtns.forEach((btn) => {
       if (btn instanceof HTMLButtonElement) {
         btn.addEventListener("click", () =>
-          redirectToBilling(btn, actions.createCheckoutSession, "Upgrade to Pro — $4/mo"),
+          redirectToBilling(btn, actions.createCheckoutSession, "Upgrade to Pro — $80/yr"),
         );
       }
     });
