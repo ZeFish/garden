@@ -1,0 +1,111 @@
+/* ─── Hollow Plugin Styles ────────────────────────────────────────────────── */
+
+.hollow-modal {
+  min-width: 480px;
+}
+
+/* ── Header ───────────────────────────────────────────────────────────────── */
+
+.hollow-header {
+  margin-bottom: 1em;
+}
+
+.hollow-header h2 {
+  margin: 0 0 0.2em;
+}
+
+.hollow-count {
+  color: var(--text-muted);
+  font-size: var(--font-small);
+  margin: 0;
+}
+
+/* ── Scanning state ───────────────────────────────────────────────────────── */
+
+.hollow-scanning {
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+/* ── List ─────────────────────────────────────────────────────────────────── */
+
+.hollow-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15em;
+  margin-top: 1em;
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+.hollow-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1em;
+  padding: 0.45em 0.6em;
+  border-radius: var(--radius-s);
+  transition: background 0.1s ease;
+}
+
+.hollow-row:hover {
+  background: var(--background-secondary);
+}
+
+/* ── File info ────────────────────────────────────────────────────────────── */
+
+.hollow-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1em;
+  min-width: 0;
+}
+
+.hollow-name {
+  font-size: var(--font-text-size);
+  color: var(--text-normal);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hollow-path {
+  font-size: var(--font-smallest, 0.75em);
+  font-family: var(--font-monospace);
+  color: var(--text-faint);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ── Actions ──────────────────────────────────────────────────────────────── */
+
+.hollow-actions {
+  display: flex;
+  gap: 0.4em;
+  flex-shrink: 0;
+}
+
+.hollow-btn {
+  padding: 0.2em 0.65em;
+  font-size: var(--font-small);
+  border-radius: var(--radius-s);
+  border: 1px solid var(--background-modifier-border);
+  background: var(--background-primary);
+  color: var(--text-normal);
+  cursor: pointer;
+  transition: background 0.1s ease;
+}
+
+.hollow-btn:hover {
+  background: var(--background-secondary-alt);
+}
+
+.hollow-btn-danger {
+  color: var(--color-red);
+  border-color: var(--color-red);
+}
+
+.hollow-btn-danger:hover {
+  background: var(--background-modifier-error);
+}

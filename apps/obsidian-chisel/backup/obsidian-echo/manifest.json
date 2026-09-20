@@ -1,0 +1,10 @@
+{
+  "id": "echo",
+  "name": "Echo",
+  "version": "0.1.0",
+  "minAppVersion": "1.6.0",
+  "description": "Echo — Rediscover your past. A timestamped log feed for your daily notes.",
+  "author": "Francis",
+  "authorUrl": "https://github.com/ZeFish",
+  "isDesktopOnly": false
+}

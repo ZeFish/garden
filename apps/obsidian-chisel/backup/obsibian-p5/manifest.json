@@ -1,0 +1,11 @@
+
+{
+    "id": "p5-renderer",
+    "name": "p5.js Renderer",
+    "version": "1.0.0",
+    "minAppVersion": "0.12.0",
+    "description": "Renders p5.js code blocks.",
+    "author": "Your Name",
+    "authorUrl": "https://your-website.com",
+    "isDesktopOnly": false
+}

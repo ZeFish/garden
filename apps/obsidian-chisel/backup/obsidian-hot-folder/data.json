@@ -1,0 +1,48 @@
+{
+  "rules": [
+    {
+      "folder": "Politique",
+      "frontmatter": {
+        "tags": [
+          "politic"
+        ]
+      }
+    },
+    {
+      "folder": "Personnes",
+      "frontmatter": {
+        "type": "contact"
+      }
+    },
+    {
+      "folder": "Kernel",
+      "frontmatter": {
+        "tags": "kernel"
+      }
+    },
+    {
+      "folder": "Design",
+      "frontmatter": {
+        "tags": "design"
+      }
+    },
+    {
+      "folder": "Camping",
+      "frontmatter": {
+        "tags": "camping"
+      }
+    },
+    {
+      "folder": "Logs",
+      "frontmatter": {
+        "tags": "log"
+      }
+    },
+    {
+      "folder": "journal de bord",
+      "frontmatter": {
+        "type": "article"
+      }
+    }
+  ]
+}

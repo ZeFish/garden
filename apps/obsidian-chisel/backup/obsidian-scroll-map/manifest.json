@@ -1,0 +1,10 @@
+{
+  "id": "obsidian-scroll-map",
+  "name": "Scroll Map",
+  "version": "0.1.0",
+  "minAppVersion": "0.15.0",
+  "description": "A small, non-interactive scroll indicator for Obsidian notes.",
+  "author": "Francis",
+  "authorUrl": "https://github.com/ZeFish",
+  "is-beta": false
+}

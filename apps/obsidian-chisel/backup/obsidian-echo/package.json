@@ -1,0 +1,16 @@
+{
+  "private": true,
+  "name": "obsidian-echo",
+  "version": "0.1.0",
+  "scripts": {
+    "build": "node build.js && pnpm run copy && obsidian plugin:reload id=echo",
+    "copy": "mkdir -p /Users/francisfontaine/Documents/Atelier/.obsidian/plugins/echo && cp main.js manifest.json styles.css /Users/francisfontaine/Documents/Atelier/.obsidian/plugins/echo/",
+    "dev": "pnpm run deploy && obsidian dev:console"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  },
+  "dependencies": {
+    "wrangler": "^4.120.0"
+  }
+}

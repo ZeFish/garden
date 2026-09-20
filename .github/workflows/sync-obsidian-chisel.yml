@@ -1,0 +1,136 @@
+name: Sync Obsidian Chisel Plugin
+run-name: Sync Obsidian Chisel Plugin · ${{ github.ref_name }} · @${{ github.actor }}
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'apps/obsidian-chisel/**'
+      - '.github/workflows/sync-obsidian-chisel.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    runs-on: ${{ vars.RUNNER_LABEL || 'ubuntu-latest' }}
+    environment: production
+    steps:
+      - name: Checkout monorepo
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Install dependencies
+        run: pnpm install --no-frozen-lockfile
+
+      - name: Build plugin
+        run: pnpm --filter obsidian-chisel run build
+
+      - name: Validate sync token access
+        id: token-check
+        env:
+          GH_TOKEN: ${{ secrets.REPO_SYNC_TOKEN }}
+        run: |
+          if [ -z "${GH_TOKEN}" ]; then
+            echo "can_sync=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Missing sync token. Configure REPO_SYNC_TOKEN to enable sync."
+            exit 0
+          fi
+
+          if gh api repos/ZeFish/Chisel >/dev/null 2>&1; then
+            echo "can_sync=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "can_sync=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Sync token cannot access ZeFish/Chisel. Skipping sync and release."
+          fi
+
+      - name: Prepare package.json for standalone repo
+        run: |
+          node -e '
+            const fs = require("fs");
+            const pkgPath = "apps/obsidian-chisel/package.json";
+            const pkg = JSON.parse(fs.readFileSync(pkgPath, "utf8"));
+            pkg.name = "chisel";
+            pkg.private = false;
+            pkg.license = "GPL-3.0";
+            pkg.scripts = {
+              "build": "node build.js",
+              "dev": "node build.js --watch"
+            };
+            fs.writeFileSync(pkgPath, JSON.stringify(pkg, null, 2) + "\n");
+          '
+
+      - name: Sync to standalone repo
+        if: steps.token-check.outputs.can_sync == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.REPO_SYNC_TOKEN }}
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+
+          # Clone target repo to temp folder
+          git clone https://x-access-token:${GH_TOKEN}@github.com/ZeFish/Chisel.git target-repo
+
+          # Remove all existing files in target-repo (except git configuration files)
+          cd target-repo
+          find . -maxdepth 1 -not -name '.' -not -name '..' -not -name '.git' -exec rm -rf {} +
+          cd ..
+
+          # Copy tracked source files from monorepo apps/obsidian-chisel
+          git archive --format=tar HEAD apps/obsidian-chisel | tar -xf - -C target-repo --strip-components=2
+
+          # Exclude internal monorepo backups and cache
+          rm -rf target-repo/backup
+          rm -rf target-repo/.turbo
+
+          # Copy compiled assets and standalone package.json
+          cp apps/obsidian-chisel/main.js target-repo/main.js
+          cp apps/obsidian-chisel/styles.css target-repo/styles.css
+          cp apps/obsidian-chisel/package.json target-repo/package.json
+
+          # Commit and push
+          cd target-repo
+          git add -A
+          if git diff-index --quiet HEAD --; then
+            echo "No changes to sync"
+          else
+            git commit -m "sync: update from monorepo (commit ${{ github.sha }})"
+            if ! git push origin main; then
+              echo "::error::Push to ZeFish/Chisel was denied. Verify repository permissions for REPO_SYNC_TOKEN."
+              exit 1
+            fi
+          fi
+
+      - name: Check version and create GitHub Release
+        if: steps.token-check.outputs.can_sync == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.REPO_SYNC_TOKEN }}
+        run: |
+          VERSION=$(node -p "require('./apps/obsidian-chisel/manifest.json').version")
+          echo "Current version in manifest: $VERSION"
+
+          if gh release view "v$VERSION" --repo ZeFish/Chisel >/dev/null 2>&1 || gh release view "$VERSION" --repo ZeFish/Chisel >/dev/null 2>&1; then
+            echo "Release $VERSION already exists. Skipping release creation."
+          else
+            echo "New version $VERSION detected! Creating release..."
+
+            # Create the release and upload release assets
+            gh release create "v$VERSION" \
+              apps/obsidian-chisel/main.js \
+              apps/obsidian-chisel/styles.css \
+              apps/obsidian-chisel/manifest.json \
+              --repo ZeFish/Chisel \
+              --title "v$VERSION" \
+              --generate-notes
+          fi

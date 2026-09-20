@@ -8,7 +8,8 @@ export default defineConfig({
       "modules/**/*.test.ts",
       "modules/**/*.spec.ts",
       "src/**/*.test.ts",
-      "src/**/*.spec.ts"
+      "src/**/*.spec.ts",
+      "workers/**/*.test.ts"
     ],
   },
   resolve: {

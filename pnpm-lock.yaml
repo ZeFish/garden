@@ -83,7 +83,7 @@ importers:
         specifier: ^8.2.1
         version: 8.2.1(@types/node@26.0.1)(esbuild@0.28.1)(jiti@2.7.0)(sass-embedded@1.100.0)(sass@1.101.0)(terser@5.46.0)(yaml@2.9.0)
 
-  apps/obsidian-atelier:
+  apps/obsidian-chisel:
     devDependencies:
       esbuild:
         specifier: ^0.28.1

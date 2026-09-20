@@ -1,0 +1,102 @@
+/* ─── Echo Plugin Styles ──────────────────────────────────────────────────── */
+
+.echo-feed {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25em;
+}
+
+/* ── Single Entry ─────────────────────────────────────────────────────────── */
+
+.echo-entry {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2em;
+}
+
+/* ── Timestamp ────────────────────────────────────────────────────────────── */
+
+.echo-timestamp {
+  font-size: var(--font-smallest, 0.75em);
+  font-family: var(--font-monospace);
+  color: var(--text-muted);
+  text-decoration: none;
+  letter-spacing: 0.03em;
+  transition: color 0.15s ease;
+  display: block;
+}
+
+.echo-timestamp:hover {
+  color: var(--text-normal);
+  text-decoration: none;
+}
+
+/* ── Tag (optional, shown inline after timestamp) ─────────────────────────── */
+
+.echo-tag {
+  color: var(--tag-color, var(--text-accent));
+  font-size: inherit;
+}
+
+/* ── Content ──────────────────────────────────────────────────────────────── */
+
+.echo-content {
+  font-size: var(--font-text-size);
+  color: var(--text-normal);
+  line-height: var(--line-height-normal);
+}
+
+.echo-content p {
+  margin: 0;
+}
+
+.echo-content p + p {
+  margin-top: 0.5em;
+}
+
+/* ── Empty / Error states ─────────────────────────────────────────────────── */
+
+.echo-empty,
+.echo-error {
+  color: var(--text-muted);
+  font-size: var(--font-small);
+  font-style: italic;
+}
+
+.echo-error {
+  color: var(--color-red);
+}
+
+/* ─── Settings Pane ──────────────────────────────────────────────────────────── */
+
+.echo-paths-list {
+  margin-bottom: 1em;
+}
+
+.echo-format-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--font-small);
+  margin-bottom: 1.5em;
+}
+
+.echo-format-table th,
+.echo-format-table td {
+  text-align: left;
+  padding: 0.35em 0.75em;
+  border-bottom: 1px solid var(--background-modifier-border);
+}
+
+.echo-format-table th {
+  color: var(--text-muted);
+  font-weight: var(--font-semibold);
+}
+
+.echo-syntax-block {
+  background: var(--background-secondary);
+  border-radius: var(--radius-m);
+  padding: 0.75em 1em;
+  font-size: var(--font-small);
+  color: var(--text-normal);
+  overflow-x: auto;
+}

@@ -1,0 +1,10 @@
+{
+  "id": "hollow",
+  "name": "Hollow",
+  "version": "0.1.0",
+  "minAppVersion": "1.6.0",
+  "description": "Hollow — Find and clean up notes with no body content.",
+  "author": "Francis",
+  "authorUrl": "https://github.com/ZeFish",
+  "isDesktopOnly": false
+}

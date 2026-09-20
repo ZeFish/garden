@@ -1,0 +1,6 @@
+{
+  "blockedTag": "backlink-exclude",
+  "hideLinkedMentions": true,
+  "localFilters": "[{\"sourceTag\":\"politic\",\"targetTag\":\"platform\"},{\"sourceTag\":\"politic\",\"targetTag\":\"structural\"}]",
+  "blockedFiles": "politique, peur"
+}

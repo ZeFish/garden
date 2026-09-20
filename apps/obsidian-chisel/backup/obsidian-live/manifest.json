@@ -1,0 +1,10 @@
+{
+  "id": "live",
+  "name": "Live",
+  "version": "0.1.0",
+  "minAppVersion": "0.12.0",
+  "description": "Adds a ribbon button and a command to open the public URL of the current note.",
+  "author": "Francis",
+  "authorUrl": "",
+  "isDesktopOnly": false
+}

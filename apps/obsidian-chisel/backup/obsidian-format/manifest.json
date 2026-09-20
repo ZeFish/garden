@@ -1,0 +1,10 @@
+{
+  "id": "format-note",
+  "name": "Format Note",
+  "version": "0.1.0",
+  "minAppVersion": "0.12.0",
+  "description": "Formats the active note, leaving the frontmatter untouched.",
+  "author": "Francis",
+  "authorUrl": "https://github.com/ZeFish/",
+  "isDesktopOnly": false
+}

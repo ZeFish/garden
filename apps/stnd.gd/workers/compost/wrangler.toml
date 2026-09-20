@@ -1,9 +1,11 @@
-# Compost worker — purges expired anonymous notes (the "7-day compost" promise).
+# Compost & Nightly Maintenance worker — purges expired anonymous notes,
+# clears orphaned R2 storage, and writes daily platform health logs.
 # Standalone cron Worker, separate from the Astro app: it only needs D1 + R2.
 #
 # Deploy:        wrangler deploy            (from this directory)
 # Test locally:  wrangler dev --test-scheduled
 #                curl "http://localhost:8787/__scheduled?cron=0+4+*+*+*"
+# Manual trigger: curl -X POST "http://localhost:8787/run?dry_run=true"
 
 name = "standard-garden-compost"
 main = "compost.js"
