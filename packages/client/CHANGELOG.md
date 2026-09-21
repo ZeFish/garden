@@ -1,5 +1,16 @@
 # @stnd/client
 
+## 0.6.0
+
+### Minor Changes
+
+- Auto-bumped @stnd/client due to modified code.
+
+### Patch Changes
+
+- Updated dependencies
+  - @stnd/utils@0.6.0
+
 ## 0.5.1
 
 ### Patch Changes

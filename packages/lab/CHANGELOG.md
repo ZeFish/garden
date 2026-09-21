@@ -1,5 +1,11 @@
 # @stnd/lab
 
+## 1.0.5
+
+### Patch Changes
+
+- @stnd/ui@0.6.1
+
 ## 1.0.4
 
 ### Patch Changes
