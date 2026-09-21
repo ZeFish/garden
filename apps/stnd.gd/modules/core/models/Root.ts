@@ -47,19 +47,21 @@ export default class Root extends StandardRoot {
     //   5. import.meta.env (non-worker fallback only)
     let env: any = null;
 
-    // `locals.runtime` was removed in Astro v6 — the property is now a
-    // throwing getter (not just undefined), so it must be read inside a
-    // try/catch even with optional chaining, or every request 500s here.
-    let runtime: any;
+    // `locals.runtime` itself is a plain object, but its `.env`/`.cf`/
+    // `.caches`/`.ctx` members were removed in Astro v6 and are now throwing
+    // getters — reading them (even via `?.`) throws instead of returning
+    // undefined, so each read needs its own try/catch.
+    const runtime: any = (locals as any).runtime;
+    let runtimeEnv: any;
     try {
-      runtime = (locals as any).runtime;
+      runtimeEnv = runtime?.env;
     } catch {
-      runtime = undefined;
+      runtimeEnv = undefined;
     }
 
     // 1. Adapter injects env on locals (request-scoped, e.g. Astro Cloudflare runtime)
-    if (runtime?.env) {
-      env = runtime.env;
+    if (runtimeEnv) {
+      env = runtimeEnv;
     }
 
     if (!env && (locals as any).env) {
@@ -91,8 +93,15 @@ export default class Root extends StandardRoot {
       env = import.meta.env || {};
     }
 
+    let runtimeCtx: any;
+    try {
+      runtimeCtx = runtime?.ctx;
+    } catch {
+      runtimeCtx = undefined;
+    }
+
     const ctx =
-      runtime?.ctx ??
+      runtimeCtx ??
       (locals as any).cfContext ??
       (context as any).platform?.context ??
       null;
