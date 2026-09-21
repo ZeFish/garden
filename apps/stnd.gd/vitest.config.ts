@@ -24,6 +24,10 @@ export default defineConfig({
         __dirname,
         "./modules/core/models/__tests__/astro-actions-mock.ts"
       ),
+      "virtual:stnd/config": path.resolve(
+        __dirname,
+        "./modules/core/models/__tests__/stnd-config-mock.ts"
+      ),
     },
   },
 });

@@ -4,14 +4,12 @@
  * Shows: Title, excerpt, author, date, link
  */
 
-import { timeAgo } from "@stnd/utils";
-import Author from "@modules/core/models/Author";
+import NoteCardComponent from "@modules/core/ui/NoteCard.svelte";
 import type { Note } from "@modules/core/models/Note";
-import NoteActions from "@modules/core/ui/NoteActions.svelte";
 
 export interface Props {
-  note?: Note; // Single Note instance
-  notes?: Note[]; // Multiple Note instances
+  note?: Note | any; // Single Note instance
+  notes?: (Note | any)[]; // Multiple Note instances
   containerClass?: string;
   containerId?: string;
   hideMeta?: boolean;
@@ -32,63 +30,13 @@ const noteList = notes || (note ? [note] : []);
 
 <div class={`note-cards ${containerClass}`} id={containerId}>
   {
-    noteList.map((item) => {
-      // Direct access to normalized data from Note instance
-      const raw = item?.raw || item || {};
-      const title = raw.title || "Untitled";
-      const excerpt = raw.excerpt || "";
-      const isDev = import.meta.env.DEV;
-      const hasVerifiedCustomDomain =
-        raw.custom_domain && raw.custom_domain_verified;
-      const noteUrl = isDev
-        ? raw.url?.canonical || raw.url?.short || "#"
-        : hasVerifiedCustomDomain
-          ? raw.url?.absolute || raw.url?.canonical || "#"
-          : raw.url?.canonical || raw.url?.short || "#";
-      const date = timeAgo(raw.created_at);
-
-      // Determine author display (hide for anonymous)
-      const isAnonymous = raw.owner_id === Author.ANONYMOUS_ID;
-      const authorName = isAnonymous ? "" : raw.username || "";
-      const authorProfileUrl = isDev
-        ? `/@${(raw.username || `user-${raw.owner_id}`).replace("@", "")}`
-        : Author.getProfileUrl(raw);
-
-      const visibility = raw.visibility || "public";
-      const isPrivate = showVisibility && visibility !== "public";
-
-      return (
-        <article
-          class={`note-card no-decoration${isPrivate ? ` ${visibility}` : ""}`}
-          data-note-slug={raw.slug}
-        >
-          {showVisibility && (
-            <div class="note-card__actions">
-              <NoteActions
-                client:visible
-                slug={raw.slug}
-                visibility={visibility}
-                editUrl={`/writer/${raw.slug}`}
-              />
-            </div>
-          )}
-          <h3 class="note-title">
-            <a href={noteUrl}>{title}</a>
-          </h3>
-          {!hideMeta && (
-            <div class="note-meta">
-              {authorName && (
-                <a href={authorProfileUrl} class="note-author">
-                  {authorName}
-                </a>
-              )}
-              - <span class="note-date">{date}</span>
-            </div>
-          )}
-          {excerpt && <p class="note-excerpt">{excerpt}</p>}
-        </article>
-      );
-    })
+    noteList.map((item) => (
+      <NoteCardComponent
+        note={item}
+        hideMeta={hideMeta}
+        showVisibility={showVisibility}
+      />
+    ))
   }
 </div>
 

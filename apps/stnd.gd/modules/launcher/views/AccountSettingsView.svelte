@@ -3,6 +3,7 @@
   import {
     userStore,
     setUser,
+    clearUser,
   } from "@modules/core/models/User";
   import Icon from "@stnd/icon/Icon.svelte";
   import { actions } from "astro:actions";
@@ -32,6 +33,51 @@
   let isLoadingPasskeys = $state(false);
   let isAddingPasskey = $state(false);
   let deletingPasskeyId = $state(null);
+
+  // Danger Zone / Account Deletion States
+  let showDeleteModal = $state(false);
+  let deleteConfirmationInput = $state("");
+  let isDeletingAccount = $state(false);
+
+  async function handleDeleteAccount() {
+    const trimmed = deleteConfirmationInput.trim().toUpperCase();
+    if (trimmed !== "SUPPRIMER" && trimmed !== "DELETE") {
+      return;
+    }
+
+    isDeletingAccount = true;
+    try {
+      const { error } = await actions.deleteAccount({
+        confirmation: deleteConfirmationInput.trim(),
+      });
+      if (error) throw new Error(error.message);
+
+      clearUser();
+      localStorage.removeItem("stnd:hasPasskey");
+      window.dispatchEvent(
+        new CustomEvent("toast", {
+          detail: {
+            message: "Votre compte et toutes vos données ont été définitivement supprimés.",
+            type: "success",
+          },
+        })
+      );
+      showDeleteModal = false;
+      close();
+      window.location.href = "/";
+    } catch (err) {
+      window.dispatchEvent(
+        new CustomEvent("toast", {
+          detail: {
+            message: err.message || "Échec de la suppression du compte",
+            type: "error",
+          },
+        })
+      );
+    } finally {
+      isDeletingAccount = false;
+    }
+  }
 
   onMount(() => {
     const unsubscribe = userStore.subscribe((value) => {
@@ -528,6 +574,76 @@
           *An API key is required to connect Obsidian or publish from automation scripts.*
         </p>
       </div>
+
+      <!-- Danger Zone / Delete Account -->
+      <div class="card p-1 border-danger-subtle mt-1 mb-1">
+        <div class="flex items-center gap-half mb-half text-danger">
+          <Icon icon="ph:warning-octagon" />
+          <h4 class="mb-0 text-danger">Zone de danger</h4>
+        </div>
+        <p class="muted small mb-1">
+          La suppression de compte est immédiate et irréversible. Toutes vos notes, vos images et attachements hébergés, vos clés d'API et vos informations personnelles seront définitivement effacés de nos serveurs conformément au droit à l'oubli.
+        </p>
+
+        <button
+          class="button danger small"
+          onclick={() => {
+            showDeleteModal = true;
+            deleteConfirmationInput = "";
+          }}
+        >
+          <Icon icon="ph:trash" />
+          Supprimer définitivement mon compte
+        </button>
+      </div>
+    </div>
+  {/if}
+
+  {#if showDeleteModal}
+    <div class="modal-overlay">
+      <div class="modal-content card p-1-half max-w-md">
+        <div class="flex items-center gap-half mb-half text-danger">
+          <Icon icon="ph:warning-octagon" class="text-xl" />
+          <h3 class="mb-0 text-danger">Confirmer la suppression</h3>
+        </div>
+        <p class="small mb-1">
+          Cette action est <strong>définitive et irréversible</strong>. Toutes vos données seront purgées de la base et du stockage de façon permanente.
+        </p>
+        <p class="small mb-half">
+          Veuillez taper <strong>SUPPRIMER</strong> pour confirmer :
+        </p>
+        <input
+          type="text"
+          class="input-compact mb-1 w-full"
+          placeholder="SUPPRIMER"
+          bind:value={deleteConfirmationInput}
+        />
+        <div class="flex justify-end gap-half">
+          <button
+            class="button ghost small"
+            onclick={() => {
+              showDeleteModal = false;
+              deleteConfirmationInput = "";
+            }}
+            disabled={isDeletingAccount}
+          >
+            Annuler
+          </button>
+          <button
+            class="button danger small"
+            disabled={isDeletingAccount || (deleteConfirmationInput.trim().toUpperCase() !== "SUPPRIMER" && deleteConfirmationInput.trim().toUpperCase() !== "DELETE")}
+            onclick={handleDeleteAccount}
+          >
+            {#if isDeletingAccount}
+              <Icon icon="ph:spinner" class="spin mr-quarter" />
+              Suppression en cours...
+            {:else}
+              <Icon icon="ph:trash" class="mr-quarter" />
+              Confirmer la suppression
+            {/if}
+          </button>
+        </div>
+      </div>
     </div>
   {/if}
 </div>
@@ -606,5 +722,36 @@
     .key-display code {
       max-width: 180px;
     }
+  }
+
+  .border-danger-subtle {
+    border: 1px solid rgba(239, 68, 68, 0.35);
+    background: rgba(239, 68, 68, 0.03);
+  }
+
+  .text-danger {
+    color: #ef4444;
+  }
+
+  .modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(2px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+    padding: var(--space-1);
+  }
+
+  .modal-content {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+    width: 100%;
   }
 </style>

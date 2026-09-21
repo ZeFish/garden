@@ -54,7 +54,7 @@ if (
 // PRIORITY 1: Check for database notes
 log.info(`   Load: ${slugPath}`);
 const { Note } = await import("@modules/core/models/Note");
-const note = await Note.load(root, slugPath);
+const note = await Note.load(root, slugPath, { incrementViews: true });
 
 if (!note) {
   log.warn(`Note not found: ${slugPath}`);

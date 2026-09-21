@@ -1,3 +1,11 @@
-# Override CSP to allow Typekit fonts and Cloudflare analytics
+# Security Headers for Standard Garden
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://use.typekit.net https://p.typekit.net; img-src 'self' data: https:; font-src 'self' data: https://use.typekit.net; connect-src 'self' https://standard.garden https://cloudflareinsights.com; frame-ancestors 'none'
+  Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Resource-Policy: same-origin
+  X-DNS-Prefetch-Control: on
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://use.typekit.net https://p.typekit.net; img-src 'self' data: blob: https:; font-src 'self' data: https://use.typekit.net; connect-src 'self' https://standard.garden https://*.standard.garden https://cloudflareinsights.com; frame-ancestors 'none'

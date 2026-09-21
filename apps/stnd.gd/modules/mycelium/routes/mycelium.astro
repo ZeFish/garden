@@ -128,11 +128,15 @@ try {
 </script>
 
 <script>
-  // @ts-nocheck — DOM-heavy inline script; types are runtime-asserted
+  import { mount, unmount } from "svelte";
+  import NoteCard from "@modules/core/ui/NoteCard.svelte";
+
+  // @ts-nocheck — DOM-heavy script; types are runtime-asserted
   const NOTES_PER_PAGE = 20;
   let allNotes = (window as any).__INITIAL_NOTES__ || [];
   let currentOffset = allNotes.length;
   let currentSort = "recent";
+  let mountedCards: any[] = [];
 
   function initDiscover() {
     const filterInput = document.getElementById(
@@ -205,6 +209,10 @@ try {
         currentSort = btn.dataset.sort || "recent";
         currentOffset = 0;
         allNotes = [];
+        mountedCards.forEach((c) => {
+          try { unmount(c); } catch {}
+        });
+        mountedCards = [];
         notesFeed.innerHTML = "";
         if (filterInput) {
           filterInput.value = "";
@@ -302,66 +310,13 @@ try {
     const feed = document.getElementById("notes-feed");
     if (!feed) return;
 
-    const isLocal =
-      typeof window !== "undefined" &&
-      (window.location.hostname === "localhost" ||
-        window.location.hostname === "127.0.0.1");
-
-    const tempDiv = document.createElement("div");
     notes.forEach((note: any) => {
-      const isAnonymous = note.owner_id === "anonymous-system-user";
-      const authorName = isAnonymous
-        ? ""
-        : note.username || `User ${note.owner_id}`;
-      const noteUrl = isLocal
-        ? note.url?.canonical || note.url?.short || `/${note.nano_id}`
-        : note.url?.absolute || note.url?.canonical || `/${note.nano_id}`;
-      const authorUrl = isLocal
-        ? `/@${authorName.replace(/^@/, "")}`
-        : note.author?.url?.profile ||
-          `https://standard.garden/@${authorName.replace(/^@/, "")}`;
-      const timeAgo = getTimeAgo(note.created_at);
-
-      const html = `
-        <article class="note-card">
-          <h3 class="note-title my-half">
-            <a class="note-link" href="${noteUrl}" data-astro-prefetch>${escapeHtml(note.title)}</a>
-          </h3>
-          <div class="note-meta smaller subtle">
-            ${authorName ? `<a class="note-author" href="${authorUrl}">${escapeHtml(authorName)}</a> - ` : ""}<span class="note-time">${timeAgo}</span>
-          </div>
-          ${note.excerpt ? `<p class="note-excerpt compact">${escapeHtml(note.excerpt)}</p>` : ""}
-        </article>
-      `;
-      tempDiv.innerHTML = html;
-      if (tempDiv.firstElementChild)
-        feed.appendChild(tempDiv.firstElementChild);
+      const card = mount(NoteCard, {
+        target: feed,
+        props: { note },
+      });
+      mountedCards.push(card);
     });
-  }
-
-  function getTimeAgo(timestamp: string | number | null) {
-    if (!timestamp) return "long ago";
-    const ts = new Date(timestamp).getTime();
-    if (isNaN(ts)) return "some time ago";
-
-    const diff = Math.max(0, Date.now() - ts);
-    const minutes = Math.floor(diff / 60000);
-    const hours = Math.floor(diff / 3600000);
-    const days = Math.floor(diff / 86400000);
-
-    if (minutes < 1) return "just now";
-    if (minutes < 60) return `${minutes}m ago`;
-    if (hours < 24) return `${hours}h ago`;
-    return `${days}d ago`;
-  }
-
-  function escapeHtml(unsafe: string) {
-    return unsafe
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;")
-      .replace(/'/g, "&#039;");
   }
 
   initDiscover();

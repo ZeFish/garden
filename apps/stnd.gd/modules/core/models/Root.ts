@@ -47,8 +47,12 @@ export default class Root extends StandardRoot {
     //   5. import.meta.env (non-worker fallback only)
     let env: any = null;
 
-    // 1. Adapter injects env on locals (request-scoped)
-    if ((locals as any).env) {
+    // 1. Adapter injects env on locals (request-scoped, e.g. Astro Cloudflare runtime)
+    if ((locals as any).runtime?.env) {
+      env = (locals as any).runtime.env;
+    }
+
+    if (!env && (locals as any).env) {
       env = (locals as any).env;
     }
 
@@ -77,13 +81,20 @@ export default class Root extends StandardRoot {
       env = import.meta.env || {};
     }
 
+    const ctx =
+      (locals as any).runtime?.ctx ??
+      (locals as any).cfContext ??
+      (context as any).platform?.context ??
+      null;
+
     const services = {
       db: env.DB,
       env,
-      ctx: (locals as any).cfContext,
+      ctx,
     };
 
     const root = new Root(services, new URL(request.url)) as Root;
+    (root as any).request = request;
 
     // Guard: If env or db failed to resolve, stop here with a clear message
     // instead of a cryptic TypeError deep inside User.fromUrl().

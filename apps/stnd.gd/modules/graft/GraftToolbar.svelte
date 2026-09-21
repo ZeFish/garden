@@ -30,6 +30,18 @@
       return;
     }
 
+    // 1b. Restrict toolbar strictly to note reading context (.prose.note / main.note)
+    const range = activeSelection.getRangeAt(0);
+    const container =
+      range.commonAncestorContainer instanceof HTMLElement
+        ? range.commonAncestorContainer
+        : range.commonAncestorContainer.parentElement;
+
+    if (!container || !container.closest("main.note, article.note, .prose.note")) {
+      selection = null;
+      return;
+    }
+
     // 2. Ask the Graft Actions: "Who wants this text?"
     // Filter modules using standard permission check and graft capability
     const graftActions = extensions["graft:action"] || [];
@@ -47,7 +59,7 @@
         const handler = entry.action?.default || entry.action;
         return {
           id: entry.moduleId,
-          label: entry.meta?.label || "Graft",
+          label: entry.meta?.label || "Quote",
           icon: entry.meta?.icon,
           action: handler.action || handler,
         };

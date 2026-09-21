@@ -200,7 +200,7 @@ export class Note extends StandardModel<NoteData, Root> {
     if (!rawId) return null;
 
     const {
-      incrementViews = true,
+      incrementViews = false,
       checkPermissions = true,
       applyThemeDefaults = true,
     } = options;
@@ -275,9 +275,21 @@ export class Note extends StandardModel<NoteData, Root> {
       if (obj) note.raw.content = await obj.text();
     }
 
-    // D. Visit
+    // D. Visit (accurate, non-inflated tracking)
     if (incrementViews) {
-      root.waitUntil(Note.visit(root, note.raw.nano_id));
+      const req = (root as any).request;
+      const ip =
+        req?.headers?.get?.("cf-connecting-ip") ||
+        req?.headers?.get?.("x-forwarded-for") ||
+        undefined;
+      const ua = req?.headers?.get?.("user-agent") || undefined;
+      root.waitUntil(
+        Note.visit(root, note.raw.nano_id, {
+          ip,
+          ua,
+          ownerId: note.raw.owner_id,
+        }),
+      );
     }
 
     // E. Permissions
@@ -350,6 +362,8 @@ export class Note extends StandardModel<NoteData, Root> {
     if (existing) slug = `${slug}-${generateShortId()}`;
 
     const now = new Date().toISOString();
+    const createdAt = data.created_at || (frontmatter.created ? new Date(frontmatter.created).toISOString() : now);
+    const updatedAt = data.updated_at || (frontmatter.modified ? new Date(frontmatter.modified).toISOString() : now);
     const isAnonUser = user.raw.tier === "anonymous"; // Or check user.raw.isAnonymous logic
     const expiresAt = isAnonUser
       ? new Date(Date.now() + Note.ANONYMOUS_LIFETIME_MS).toISOString()
@@ -393,8 +407,8 @@ export class Note extends StandardModel<NoteData, Root> {
         data.content,
         new Press(data.content || "").excerpt,
         visibility,
-        now,
-        now,
+        createdAt,
+        updatedAt,
         expiresAt,
         contentKey,
         Note.calculateContentScore(data.content, title),
@@ -406,12 +420,12 @@ export class Note extends StandardModel<NoteData, Root> {
     root.waitUntil(
       Promise.all([
         (async () => {
-          await Note._storeEmbedding(root, nanoId, data.content);
+          const vector = await Note._storeEmbedding(root, nanoId, data.content);
           try {
             const { Mycelium } = await import("./Mycelium");
-            await Mycelium.generateGrafts(root, nanoId, data.content);
+            await Mycelium.generateConnections(root, nanoId, data.content, vector || undefined);
           } catch (err) {
-            noteLog.error("Background grafting failed in create:", err);
+            noteLog.error("Background connections failed in create:", err);
           }
         })(),
         Note._storeEdges(db, nanoId, userId, data.content),
@@ -434,8 +448,8 @@ export class Note extends StandardModel<NoteData, Root> {
       title,
       content: data.content,
       username: user.raw.username,
-      created_at: now,
-      updated_at: now,
+      created_at: createdAt,
+      updated_at: updatedAt,
       expires_at: expiresAt,
       content_r2_key: contentKey,
       visibility: data.visibility as any,
@@ -465,10 +479,15 @@ export class Note extends StandardModel<NoteData, Root> {
 
     const { db, bucket } = root;
     const now = new Date().toISOString();
+    const updatedAt = updates.updated_at || now;
     const nanoId = note.raw.nano_id;
 
     const fields = ["updated_at = ?"];
-    const values: any[] = [now];
+    const values: any[] = [updatedAt];
+    if (updates.created_at) {
+      fields.push("created_at = ?");
+      values.push(updates.created_at);
+    }
     let fmVisibility: string | undefined;
     let savedFrontmatter: any = null; // set when content (and thus frontmatter) changes
     let movedSlug: string | null = null; // set when a permalink/slug move applies
@@ -518,12 +537,12 @@ export class Note extends StandardModel<NoteData, Root> {
       root.waitUntil(
         Promise.all([
           (async () => {
-            await Note._storeEmbedding(root, nanoId, updates.content);
+            const vector = await Note._storeEmbedding(root, nanoId, updates.content);
             try {
               const { Mycelium } = await import("./Mycelium");
-              await Mycelium.generateGrafts(root, nanoId, updates.content);
+              await Mycelium.generateConnections(root, nanoId, updates.content, vector || undefined);
             } catch (err) {
-              noteLog.error("Background grafting failed in update:", err);
+              noteLog.error("Background connections failed in update:", err);
             }
           })(),
           Note._storeEdges(db, nanoId, note.raw.owner_id, updates.content),
@@ -664,10 +683,56 @@ export class Note extends StandardModel<NoteData, Root> {
   static async visit(
     root: Root,
     nanoId: string,
-    opts: { ip?: string; ua?: string } = {},
+    opts: { ip?: string; ua?: string; ownerId?: string } = {},
   ) {
-    const { db } = root;
+    const { db, user } = root;
+
+    // 1. Ne pas compter les visites du propriétaire de la note
+    if (opts.ownerId && user?.raw?.id && user.raw.id === opts.ownerId) {
+      return;
+    }
+
+    // 2. Filtre anti-robots / crawlers / scrapers
+    const ua = (opts.ua || "").toLowerCase();
+    if (
+      !ua ||
+      ua.includes("bot") ||
+      ua.includes("spider") ||
+      ua.includes("crawl") ||
+      ua.includes("facebookexternalhit") ||
+      ua.includes("slackbot") ||
+      ua.includes("whatsapp") ||
+      ua.includes("telegram") ||
+      ua.includes("twitterbot") ||
+      ua.includes("curl") ||
+      ua.includes("wget") ||
+      ua.includes("python") ||
+      ua.includes("postman")
+    ) {
+      return;
+    }
+
+    const ip = opts.ip || null;
     const now = new Date().toISOString();
+
+    // 3. Déduplication par IP sur 1 heure (évite l'inflation lors des rechargements répétés)
+    if (ip) {
+      try {
+        const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000).toISOString();
+        const recent = await db
+          .prepare(
+            "SELECT id FROM note_views WHERE nano_id = ? AND ip_address = ? AND viewed_at > ? LIMIT 1",
+          )
+          .bind(nanoId, ip, oneHourAgo)
+          .first();
+        if (recent) {
+          return;
+        }
+      } catch {
+        // En cas d'erreur de requête sur note_views, continuer
+      }
+    }
+
     await db.batch([
       db
         .prepare(
@@ -678,13 +743,13 @@ export class Note extends StandardModel<NoteData, Root> {
         .prepare(
           "INSERT INTO note_views (nano_id, viewed_at, ip_address, user_agent) VALUES (?, ?, ?, ?)",
         )
-        .bind(nanoId, now, opts.ip || null, opts.ua || null),
+        .bind(nanoId, now, ip, opts.ua || null),
     ]);
   }
 
-  static async _storeEmbedding(root: Root, noteId: string, content: string) {
+  static async _storeEmbedding(root: Root, noteId: string, content: string): Promise<number[] | null> {
     const { ai, vectorize } = root;
-    if (!ai || !vectorize) return;
+    if (!ai || !vectorize) return null;
     try {
       const result = await ai.run("@cf/baai/bge-base-en-v1.5", {
         text: content.substring(0, 5000),
@@ -697,10 +762,12 @@ export class Note extends StandardModel<NoteData, Root> {
             metadata: { updated_at: new Date().toISOString() },
           },
         ]);
+        return result.data[0];
       }
     } catch (e) {
       noteLog.warn("Embedding failed", e);
     }
+    return null;
   }
 
   // Remove a note's Vectorize embedding (stored under the nano_id in
@@ -898,10 +965,10 @@ export class Note extends StandardModel<NoteData, Root> {
         .trim();
     }
 
-    let grafts: any[] = [];
+    let connections: any[] = [];
     if (ctxRoot?.db) {
       try {
-        const graftsResult = await ctxRoot.db
+        const connectionsResult = await ctxRoot.db
           .prepare(
             `SELECT g.target_slug, g.target_owner_id, g.target_title, g.target_username, g.phrase,
                     u.custom_domain, u.custom_domain_verified
@@ -911,9 +978,9 @@ export class Note extends StandardModel<NoteData, Root> {
           )
           .bind(this.raw.nano_id)
           .all();
-        grafts = graftsResult.results || [];
+        connections = connectionsResult.results || [];
       } catch (e) {
-        noteLog.warn("Failed to fetch grafts for rendering", e);
+        noteLog.warn("Failed to fetch connections for rendering", e);
       }
     }
 
@@ -928,7 +995,8 @@ export class Note extends StandardModel<NoteData, Root> {
       plugins: modules,
       validLinks,
       privateLinks,
-      grafts,
+      connections,
+      grafts: connections,
     } as any);
 
     // Render HTML (Action)

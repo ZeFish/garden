@@ -37,14 +37,17 @@ export class StandardRoot {
   static async enter(context: any): Promise<StandardRoot> {
     const { locals, request } = context;
     let env: any;
-    let ctx: any;
+    ctx =
+      (locals as any)?.runtime?.ctx ??
+      (locals as any)?.cfContext ??
+      (context as any)?.platform?.context ??
+      null;
 
-    if ("cfContext" in locals) {
-      ctx = (locals as any).cfContext;
-    }
-    if ("env" in locals) {
-      env = (locals as any).env;
-    }
+    env =
+      (locals as any)?.runtime?.env ??
+      (locals as any)?.env ??
+      (context as any)?.platform?.env ??
+      null;
 
     if (!env && cfEnv) {
       env = cfEnv;

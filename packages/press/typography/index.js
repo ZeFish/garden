@@ -27,7 +27,7 @@ import * as Arrows from "./arrows.js";
 import * as Spacing from "./spacing.js";
 import * as Orphans from "./orphans.js";
 import * as Cleanup from "./cleanup.js";
-import * as Grafts from "./grafts.js";
+import * as Connections from "./connections.js";
 
 /**
  * Initialize all typography plugins
@@ -58,7 +58,7 @@ export function initializeTypographyPlugins() {
   registerTypographyPlugin("typography-spacing", Spacing);
   registerTypographyPlugin("typography-orphans", Orphans);
   registerTypographyPlugin("typography-cleanup", Cleanup);
-  registerTypographyPlugin("typography-grafts", Grafts);
+  registerTypographyPlugin("typography-connections", Connections);
 }
 
 // Re-export manager functions for external use

@@ -202,31 +202,36 @@ export class Mycelium {
   }
 
   /**
-   * Automatically generate semantic grafts (links) inside a note in the background.
+   * Automatically generate semantic connections (links) inside a note in the background.
    */
-  static async generateGrafts(
+  static async generateConnections(
     root: Root,
     noteId: string,
     content: string,
+    vector?: number[],
   ): Promise<void> {
     const { db, vectorize, ai } = root;
     if (!db || !vectorize || !ai) {
-      log.info("AI/Vectorize or DB not available, skipping semantic grafting");
+      log.info("AI/Vectorize or DB not available, skipping semantic connections");
       return;
     }
 
     try {
-      // 1. Delete any existing grafts for this note first
+      // 1. Delete any existing connections for this note first
       await db
         .prepare("DELETE FROM mycelial_grafts WHERE source_id = ?")
         .bind(noteId)
         .run();
 
-      // 2. Fetch the note's embedding
-      const vectors = await vectorize.getByIds([noteId]);
-      const noteVector = vectors?.[0]?.values;
+      // 2. Fetch the note's embedding vector (in-memory or from Vectorize index)
+      let noteVector = vector;
       if (!noteVector) {
-        log.info("No vector found in index for note, skipping semantic grafting", { noteId });
+        const vectors = await vectorize.getByIds([noteId]);
+        noteVector = vectors?.[0]?.values;
+      }
+
+      if (!noteVector) {
+        log.info("No vector found in index for note, skipping semantic connections", { noteId });
         return;
       }
 
@@ -262,12 +267,6 @@ export class Mycelium {
       if (candidates.length === 0) return;
 
       // 5. Interroger Cloudflare Workers AI pour trouver les phrases exactes dans le contenu de la note qui correspondent aux candidats
-      const ai = root.ai;
-      if (!ai) {
-        log.warn("Service d'IA Cloudflare non configuré, saut du greffage sémantique");
-        return;
-      }
-
       const systemPrompt = `You are the Mycelium, the connecting intelligence of standard.garden.
 You will be provided with a Note's text, and a list of Candidate target notes.
 
@@ -295,30 +294,30 @@ Rules:
           ],
         });
       } catch (error: any) {
-        log.error("Erreur de l'API Cloudflare AI lors du greffage :", { error: error.message || error });
+        log.error("Erreur de l'API Cloudflare AI lors de la création de connexions :", { error: error.message || error });
         return;
       }
 
       const rawText = (aiResult?.response || "").trim();
       const cleanedText = rawText.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
 
-      let parsedGrafts: Array<{ phrase: string; candidateId: string }> = [];
+      let parsedConnections: Array<{ phrase: string; candidateId: string }> = [];
       try {
-        parsedGrafts = JSON.parse(cleanedText);
+        parsedConnections = JSON.parse(cleanedText);
       } catch {
-        log.error("L'IA a retourné un JSON invalide pour le greffage :", cleanedText);
+        log.error("L'IA a retourné un JSON invalide pour les connexions :", cleanedText);
         return;
       }
 
-      // 6. Store valid grafts in SQLite
-      for (const graft of parsedGrafts) {
+      // 6. Store valid connections in SQLite
+      for (const conn of parsedConnections) {
         // Validate exact match exists in the content
-        if (!content.includes(graft.phrase)) {
-          log.warn("Grafted phrase not found exactly in content, skipping", { phrase: graft.phrase });
+        if (!content.includes(conn.phrase)) {
+          log.warn("Connected phrase not found exactly in content, skipping", { phrase: conn.phrase });
           continue;
         }
 
-        const candidate = candidates.find((c: any) => c.nano_id === graft.candidateId);
+        const candidate = candidates.find((c: any) => c.nano_id === conn.candidateId);
         if (!candidate) continue;
 
         await db
@@ -332,14 +331,16 @@ Rules:
             candidate.owner_id,
             candidate.title,
             candidate.username || null,
-            graft.phrase
+            conn.phrase
           )
           .run();
       }
 
-      log.info(`Generated ${parsedGrafts.length} grafts for note: ${noteId}`);
+      log.info(`Generated ${parsedConnections.length} connections for note: ${noteId}`);
     } catch (e: any) {
-      log.error("Mycelial grafting failed:", { error: e.message, noteId });
+      log.error("Mycelial connections failed:", { error: e.message, noteId });
     }
   }
+
+  static readonly generateGrafts = Mycelium.generateConnections;
 }

@@ -1,10 +1,10 @@
 /**
- * Typography Plugin: Mycelial Grafts
+ * Typography Plugin: Mycelial Connections
  *
- * Post-processes rendered HTML to inject subtle AI-generated connections (grafts)
+ * Post-processes rendered HTML to inject subtle AI-generated connections
  * without editing the source markdown files.
  *
- * @plugin typography-grafts
+ * @plugin typography-connections
  * @stage post
  */
 
@@ -13,12 +13,12 @@ import { parseHTML } from "linkedom";
 export const detect = () => true;
 
 export const transform = (html, context = {}) => {
-  const grafts = context.grafts || [];
-  if (grafts.length === 0) return html;
+  const connections = context.connections || context.grafts || [];
+  if (connections.length === 0) return html;
 
   // Use linkedom to parse HTML content
-  const { document } = parseHTML(`<div id="graft-root">${html}</div>`);
-  const root = document.getElementById("graft-root");
+  const { document } = parseHTML(`<div id="connection-root">${html}</div>`);
+  const root = document.getElementById("connection-root");
   if (!root) return html;
 
   // Walk text nodes, skipping protected parents
@@ -28,7 +28,7 @@ export const transform = (html, context = {}) => {
       if (!parent) return;
 
       const tagName = parent.tagName?.toLowerCase();
-      // Do not graft links inside existing links, headings, code blocks, etc.
+      // Do not inject connection links inside existing links, headings, code blocks, etc.
       if (["a", "pre", "code", "script", "style", "h1", "h2", "h3", "h4", "h5", "h6", "button", "title"].includes(tagName)) {
         return;
       }
@@ -36,10 +36,10 @@ export const transform = (html, context = {}) => {
       const text = node.nodeValue || "";
       const matches = [];
 
-      for (const graft of grafts) {
-        const index = text.indexOf(graft.phrase);
+      for (const connection of connections) {
+        const index = text.lastIndexOf(connection.phrase);
         if (index !== -1) {
-          matches.push({ graft, index });
+          matches.push({ connection, index });
         }
       }
 
@@ -60,30 +60,30 @@ export const transform = (html, context = {}) => {
           fragments.push(document.createTextNode(text.substring(lastIndex, match.index)));
         }
 
-        // Create graft link — canonical to the TARGET author's own domain
+        // Create connection link — canonical to the TARGET author's own domain
         // (their verified custom domain, else standard.garden), not the
         // current page's origin. Mirrors Author.getNoteUrl/getPublicBaseUrl
         // in apps/stnd.gd (packages/press can't import app-level models).
         const a = document.createElement("a");
         const isPersonal = !!(
-          match.graft.custom_domain && match.graft.custom_domain_verified
+          match.connection.custom_domain && match.connection.custom_domain_verified
         );
         const base = isPersonal
-          ? `https://${match.graft.custom_domain}`
+          ? `https://${match.connection.custom_domain}`
           : "https://standard.garden";
         const path =
-          !isPersonal && match.graft.target_username
-            ? `/@${match.graft.target_username}/${match.graft.target_slug}`
-            : `/${match.graft.target_slug}`;
+          !isPersonal && match.connection.target_username
+            ? `/@${match.connection.target_username}/${match.connection.target_slug}`
+            : `/${match.connection.target_slug}`;
 
         a.setAttribute("href", `${base}${path}`);
-        a.setAttribute("class", "mycelial-graft");
-        a.setAttribute("title", `Mycelial Graft: Connects to '${match.graft.target_title}'`);
+        a.setAttribute("class", "mycelial-link mycelial-graft");
+        a.setAttribute("title", `Connected note: '${match.connection.target_title}'`);
         a.setAttribute("data-astro-prefetch", "");
-        a.textContent = match.graft.phrase;
+        a.textContent = match.connection.phrase;
 
         fragments.push(a);
-        lastIndex = match.index + match.graft.phrase.length;
+        lastIndex = match.index + match.connection.phrase.length;
       }
 
       // Remaining text
@@ -115,9 +115,9 @@ export const transform = (html, context = {}) => {
 };
 
 export const metadata = {
-  name: "Grafts",
-  id: "typography-grafts",
-  description: "Post-processes HTML to wrap generated mycelial grafts in subtle links",
+  name: "Connections",
+  id: "typography-connections",
+  description: "Post-processes HTML to wrap generated mycelial connections in subtle links",
   version: "1.0.0",
   stage: "post",
   priority: 25, // Runs during post-processing stage

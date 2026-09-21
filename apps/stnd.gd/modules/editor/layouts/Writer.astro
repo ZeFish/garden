@@ -406,6 +406,52 @@ const bubbleIcons = Object.fromEntries(
   }
 </style>
 
+<style is:global>
+  .cm-tooltip.cm-tooltip-above,
+  .cm-tooltip {
+    border: none !important;
+    background: transparent !important;
+  }
+
+  .editor__selection-bubble {
+    display: flex;
+    align-items: center;
+    gap: var(--space-d4, 0.25rem);
+    padding: var(--space-d4, 0.25rem) var(--space-d3, 0.5rem);
+    background: var(--color-surface-high, #1e1e1e);
+    color: var(--color-foreground, #fff);
+    border-radius: 999px;
+    box-shadow: var(--shadow-raised, 0 4px 14px rgba(0, 0, 0, 0.25));
+    border: 1px solid var(--color-border, rgba(255, 255, 255, 0.1));
+    z-index: 200;
+  }
+
+  .editor__selection-bubble button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: inherit;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+
+  .editor__selection-bubble button:hover {
+    background: var(--color-surface, rgba(255, 255, 255, 0.15));
+    color: var(--color-accent, #eab308);
+  }
+
+  .editor__selection-bubble button svg {
+    width: 1rem;
+    height: 1rem;
+  }
+</style>
+
 <script>
   // @ts-nocheck
   import { EditorView } from "@codemirror/view";
@@ -1076,6 +1122,7 @@ const bubbleIcons = Object.fromEntries(
       }),
       placeholder(form?.dataset?.placeholder || "Start planting..."),
       imageUploadExtension,
+      showTooltip.compute(["selection"], selectionTooltip),
       EditorView.updateListener.of((u) => {
         if (u.docChanged) {
           contentInput.value = u.state.doc.toString();

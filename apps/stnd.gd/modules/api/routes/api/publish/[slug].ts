@@ -163,6 +163,8 @@ export async function PUT({ params, request, locals }: any) {
       const updated = await Note.update(root, existing.raw.nano_id, {
         content,
         title,
+        created_at: body.created_at,
+        updated_at: body.updated_at,
       });
 
       if (!updated) {
@@ -182,6 +184,8 @@ export async function PUT({ params, request, locals }: any) {
         title: title || slug,
         content,
         slug,
+        created_at: body.created_at,
+        updated_at: body.updated_at,
       });
 
       nanoId = note.raw.nano_id;
@@ -367,13 +371,60 @@ export async function GET({ params, request, locals }: any) {
     const hashArray = Array.from(new Uint8Array(hashBuffer));
     const contentHash = hashArray.map((b) => b.toString(16).padStart(2, "0")).join("");
 
+    // Fetch citations pointing to this note
+    let citations: any[] = [];
+    try {
+      const citationsRows = await root.db
+        .prepare(
+          `
+          SELECT 
+            n.title,
+            n.slug,
+            u.username,
+            u.custom_domain,
+            u.custom_domain_verified,
+            e.created_at
+          FROM edges e
+          JOIN notes n ON e.source_id = n.nano_id
+          JOIN "user" u ON n.owner_id = u.id
+          WHERE e.target_slug = ? AND (e.target_owner_id IS NULL OR e.target_owner_id = ?)
+            AND n.composted = 0
+          ORDER BY e.created_at DESC
+          LIMIT 50
+        `,
+        )
+        .bind(existing.raw.slug, existing.raw.owner_id)
+        .all();
+
+      citations = (citationsRows.results || []).map((row: any) => {
+        const domain =
+          row.custom_domain && row.custom_domain_verified
+            ? `https://${row.custom_domain}`
+            : `https://standard.garden/@${row.username}`;
+        const path = row.slug === "~root" ? "" : row.slug;
+        const url = `${domain}/${path}`;
+        return {
+          title: row.title || row.slug,
+          slug: row.slug,
+          username: row.username,
+          url,
+          created_at: row.created_at,
+        };
+      });
+    } catch (err) {
+      log.warn("Failed to fetch citations for note:", err);
+    }
+
     return json({
       success: true,
       hash: contentHash,
       updated_at: existing.raw.updated_at,
+      created_at: existing.raw.created_at,
       title: existing.raw.title,
       visibility: existing.raw.visibility,
       content: content,
+      views: existing.raw.views || 0,
+      citations,
     }, 200);
   } catch (error: any) {
     log.error("Get API error:", error);

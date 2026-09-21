@@ -661,7 +661,8 @@ export class Press {
 
     // ── STAGE 4: Typography post-processing ─────────────────
     const rules = typoRules(locale);
-    html = typoPost(html, { locale, frontmatter: fm, rules, grafts: this.options.grafts });
+    const connections = this.options.connections || this.options.grafts;
+    html = typoPost(html, { locale, frontmatter: fm, rules, connections, grafts: connections });
 
     // ── STAGE 5: Sanitization (opt-in) ──────────────────────
     if (this.options.sanitize) {

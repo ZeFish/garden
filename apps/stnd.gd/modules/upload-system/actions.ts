@@ -6,18 +6,33 @@ import { defineAction } from "astro:actions";
 import { z } from "zod";
 import { ANONYMOUS_CONSTANTS } from "@modules/core/models/User";
 import { assertStorageQuota } from "@modules/core/models/StorageQuota";
+import { assertRateLimit } from "@modules/core/models/RateLimit";
 
 export const actions = {
   uploadImage: defineAction({
     accept: "form",
     input: z.object({
       file: z.instanceof(File),
-      noteId: z.string(),
+      noteId: z.string().max(200),
     }),
     handler: async (input, context) => {
       const { file, noteId } = input;
       const { root } = context.locals;
       if (!root) throw new Error("Service unavailable");
+
+      let userId = root?.user?.raw?.id || ANONYMOUS_CONSTANTS.USER_ID;
+      const clientIp = context.request?.headers?.get("cf-connecting-ip") || "unknown";
+
+      // Rate limit file uploads (30 uploads per minute per user/IP)
+      if (root.db) {
+        await assertRateLimit(
+          root.db,
+          `upload:${userId}:${clientIp}`,
+          30,
+          60,
+          "Upload rate limit exceeded. Please wait a moment before uploading more files.",
+        );
+      }
 
       const ALLOWED_IMAGE_TYPES = [
         "image/jpeg",
@@ -33,11 +48,19 @@ export const actions = {
       const { db, bucket } = root;
       const ext = file.name.split(".").pop()?.toLowerCase() || "bin";
       const isTempNote = noteId.startsWith("temp-");
-      let userId = root?.user?.raw?.id || ANONYMOUS_CONSTANTS.USER_ID;
       const userTier = root?.user?.raw?.tier || (userId === ANONYMOUS_CONSTANTS.USER_ID ? "anonymous" : "free");
 
       // Compute SHA-256 content hash for deterministic storage & deduplication
       const fileBytes = await file.arrayBuffer();
+
+      // Inspect SVG files to prevent stored XSS attacks
+      if (file.type === "image/svg+xml") {
+        const svgContent = new TextDecoder().decode(fileBytes);
+        if (/<script|javascript:|onload|onerror|onclick/i.test(svgContent)) {
+          throw new Error("SVG file contains potentially dangerous script content.");
+        }
+      }
+
       const hashBuffer = await crypto.subtle.digest("SHA-256", fileBytes);
       const hashArray = Array.from(new Uint8Array(hashBuffer));
       const contentHash = hashArray.map((b) => b.toString(16).padStart(2, "0")).join("");
