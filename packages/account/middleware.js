@@ -18,8 +18,16 @@ export const onRequest = defineMiddleware(async (context, next) => {
         env = cfEnv;
     }
 
-    if (!env && context.locals?.runtime?.env) {
-        env = context.locals.runtime.env;
+    // `locals.runtime` was removed in Astro v6 — it's now a throwing getter,
+    // not just undefined, so even `?.` must be wrapped in try/catch.
+    if (!env) {
+        try {
+            if (context.locals?.runtime?.env) {
+                env = context.locals.runtime.env;
+            }
+        } catch {
+            // not present on this adapter/runtime — fall through
+        }
     }
     if (!env && context.locals?.cfContext?.env) {
         env = context.locals.cfContext.env;
