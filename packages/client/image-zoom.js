@@ -100,8 +100,14 @@ export class ImageZoom {
    * @param {MouseEvent} e
    */
   _handleClick(e) {
-    // Only allow zoom on desktop viewports (>= 768px)
-    if (window.innerWidth < 768) return;
+    // Only allow zoom on desktop viewports (>= 768px) with fine pointer
+    if (
+      window.innerWidth < 768 ||
+      (typeof window.matchMedia === "function" &&
+        window.matchMedia("(pointer: coarse)").matches)
+    ) {
+      return;
+    }
 
     const img = e.target.closest(this.options.selector);
 

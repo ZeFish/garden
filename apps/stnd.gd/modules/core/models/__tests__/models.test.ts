@@ -514,5 +514,13 @@ accent: "#ff0000"
       expect(note.cascadedFrontmatter["color-light-background"]).toBe("#fff");
       expect(note.cascadedFrontmatter["garden-brand"]).toBe("/logo.svg");
     });
+
+    it("preserves structural defaults like garden-launcher when the note picks a theme", () => {
+      const note = makeNote(
+        { "garden-launcher": false },
+        { theme: "apex" },
+      );
+      expect(note.cascadedFrontmatter["garden-launcher"]).toBe(false);
+    });
   });
 });

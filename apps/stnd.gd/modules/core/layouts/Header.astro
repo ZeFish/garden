@@ -29,6 +29,7 @@ interface Props {
    * this is someone else's garden wearing their own mark.
    */
   brand?: string | null;
+  showLauncher?: boolean;
 }
 
 const {
@@ -39,6 +40,7 @@ const {
   hideMenu = false,
   hideLogo = false,
   brand = null,
+  showLauncher = true,
 } = Astro.props;
 
 const { root } = Astro.locals;
@@ -89,12 +91,12 @@ const isProfile = primaryTitle === "";
     }
     {subTitle && <span class="small muted" set:html={subTitle} />}
   </Fragment>
-  {!isPersonalDomain && <LauncherHint slot="bottom-right" />}
+  {!isPersonalDomain && showLauncher && <LauncherHint slot="bottom-right" />}
   <div slot="right" class="flex gap-trim" style="align-items: center;">
     <slot name="actions" />
     <UserAvatar isPersonal={isPersonalDomain} client:load />
     {
-      !isPersonalDomain && (
+      !isPersonalDomain && showLauncher && (
         <button
           class="ghost icon small"
           aria-label="Open Command Palette"

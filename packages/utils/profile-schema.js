@@ -51,10 +51,11 @@ export const STRUCTURAL_KEYS = [
   "garden-brand", // false → hide header/footer · string → keep them, use it as the brand
   "garden-favicon", // image URL used as the site icon, replacing the default set
   "mycelium", // mycelium network opt-in/opt-out
+  "garden-launcher", // false → opt garden out of the Launcher for visitors
 ];
 
 /** Structural keys stored as booleans — everything else is taken verbatim. */
-const BOOLEAN_STRUCTURAL_KEYS = new Set(["mycelium"]);
+const BOOLEAN_STRUCTURAL_KEYS = new Set(["mycelium", "garden-launcher"]);
 
 /** The full set of frontmatter keys a profile note meaningfully controls. */
 export const PROFILE_KEYS = new Set([

@@ -27,7 +27,6 @@ const uiLang = root?.user?.raw?.preferences?.uiLanguage || "en";
 // packages/core/Hook.astro) — the framework itself stays unaware that
 // "garden" or "personal domain" mean anything.
 const isPersonalDomain = root?.garden?.isPersonal ?? false;
-const activeScopes = isPersonalDomain ? [] : ["garden"];
 
 interface Props {
   note?: any;
@@ -55,6 +54,8 @@ interface Props {
   favicon?: string | null;
   headExtras?: string;
   class?: string;
+  /** Opt-in/out of launcher on personal domains */
+  launcher?: boolean;
 }
 
 const {
@@ -79,7 +80,42 @@ const {
   favicon = null,
   headExtras,
   class: className,
+  launcher: propLauncher,
 } = Astro.props;
+
+// Resolve `garden-launcher` setting (defaults to true)
+const noteLauncher = note?.cascadedFrontmatter?.["garden-launcher"]
+  ?? note?.raw?.frontmatter?.["garden-launcher"];
+
+const profileDefaultsLauncher = (() => {
+  const settings = root?.garden?.owner?.raw?.settings;
+  if (typeof settings === "string") {
+    try {
+      const parsed = JSON.parse(settings);
+      return parsed?.profileDefaults?.["garden-launcher"];
+    } catch {}
+  }
+  return undefined;
+})();
+
+const gardenLauncherOptIn = propLauncher
+  ?? (noteLauncher !== undefined ? (noteLauncher !== false && noteLauncher !== "false") : undefined)
+  ?? (profileDefaultsLauncher !== undefined ? (profileDefaultsLauncher !== false && profileDefaultsLauncher !== "false") : true);
+
+const isOwner = Boolean(
+  root?.user?.raw?.id &&
+  root?.garden?.owner?.raw?.id &&
+  root.user.raw.id === root.garden.owner.raw.id
+);
+
+// On personal domains: show launcher if the user is the authenticated owner,
+// OR if garden-launcher has not been opted out by the gardener.
+const showLauncher = isOwner || (!isPersonalDomain ? true : gardenLauncherOptIn);
+
+const activeScopes = [
+  ...(!isPersonalDomain ? ["garden"] : []),
+  ...(showLauncher ? ["launcher"] : []),
+];
 
 // Determine theme: explicit prop > user preference > default
 const theme = propTheme || root?.user?.raw?.preferences?.theme || "humanist";
@@ -202,6 +238,7 @@ const metaSiteUrl = Author.getPublicBaseUrl(
           hideMenu={hideMenu}
           hideLogo={hideLogo}
           brand={brand}
+          showLauncher={showLauncher}
         >
           <slot name="header-actions" slot="actions" />
         </Header>

@@ -20,6 +20,7 @@ export default {
         ui: "@stnd/launcher/Launcher.svelte",
         meta: {
           "client:load": true,
+          scope: "launcher",
         },
       },
     ],
