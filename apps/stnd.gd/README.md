@@ -191,10 +191,10 @@ Built on `@stnd/core`. The profile-note model shipped 2026-06-15; custom-domain 
 
 Driving criterion = **confidence**: see it progress · re-run without re-uploading everything · *know* nothing is missing.
 
-- [ ] **Image dedup** by content hash (CDN URL = hash) — fast re-sync, quota preserved. [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: app] *(Ticket : [[Tickets/T51 - Bulk Publish Resilient Dedup Hash Throttle et Reconciliation|T51]])*
-- [ ] **Throttle** aware of rate limits (publish 60/min, attachments 30/min) + retry/backoff on 429. [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: app] *(Ticket : [[Tickets/T51 - Bulk Publish Resilient Dedup Hash Throttle et Reconciliation|T51]])*
-- [ ] **Resumption** — skip notes whose content hash hasn’t changed. [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: app] *(Ticket : [[Tickets/T51 - Bulk Publish Resilient Dedup Hash Throttle et Reconciliation|T51]])*
-- [ ] **Post-sync reconciliation** — diff vault ↔ garden (*“487 notes + 2310 images online, 0 missing”*). [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: app] *(Ticket : [[Tickets/T51 - Bulk Publish Resilient Dedup Hash Throttle et Reconciliation|T51]])*
+- [x] **Image dedup** by content hash (CDN URL = hash) — fast re-sync, quota preserved. [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: app] *(Ticket : [[Tickets/T51 - Bulk Publish Resilient Dedup Hash Throttle et Reconciliation|T51]])*
+- [x] **Throttle** aware of rate limits (publish 60/min, attachments 30/min) + retry/backoff on 429. [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: app] *(Ticket : [[Tickets/T51 - Bulk Publish Resilient Dedup Hash Throttle et Reconciliation|T51]])*
+- [x] **Resumption** — skip notes whose content hash hasn’t changed. [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: app] *(Ticket : [[Tickets/T51 - Bulk Publish Resilient Dedup Hash Throttle et Reconciliation|T51]])*
+- [x] **Post-sync reconciliation** — diff vault ↔ garden (*“487 notes + 2310 images online, 0 missing”*). [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: app] *(Ticket : [[Tickets/T51 - Bulk Publish Resilient Dedup Hash Throttle et Reconciliation|T51]])*
 
 ### Misc
 
