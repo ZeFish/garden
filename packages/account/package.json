@@ -1,6 +1,6 @@
 {
   "name": "@stnd/account",
-  "version": "0.2.5",
+  "version": "0.2.6",
   "type": "module",
   "svelte": "./ui/UserMenu.svelte",
   "main": "./index.module.js",
