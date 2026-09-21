@@ -1,5 +1,11 @@
 # @stnd/account
 
+## 0.2.2
+
+### Patch Changes
+
+- Auto-bumped @stnd/account due to modified code.
+
 ## 0.2.1
 
 ### Patch Changes
