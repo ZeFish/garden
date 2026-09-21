@@ -2,8 +2,11 @@
  * API Endpoint: AI theme token generation
  * POST /api/ai/theme
  *
- * Authenticated via x-api-key (Standard Garden API key).
- * Calls Anthropic server-side so users don't need a separate Anthropic key.
+ * Authenticated via x-api-key (the same Standard Garden account key used by
+ * publish/sync — obtained automatically via Connect, never typed by hand).
+ * Runs on Cloudflare Workers AI (@cf/meta/llama-3.1-8b-instruct-fast) server-side,
+ * same as Hyphe (see ai/ask.ts) — no Anthropic/Claude involved, no separate
+ * AI provider key for users to manage.
  *
  * Request:
  *   Headers: { "x-api-key": "sg_..." }
@@ -18,18 +21,12 @@
 import { ALL_TOKEN_NAMES } from "@stnd/utils/theme-tokens";
 import { getCorsHeaders } from "@stnd/server/cors";
 import { rateLimit } from "../../../rate-limit";
+import Author from "@modules/core/models/Author";
 
 const CORS = getCorsHeaders(undefined, {
   methods: ["POST", "OPTIONS"],
   headers: ["x-api-key", "Content-Type"],
 });
-
-async function hashApiKey(key: string): Promise<string> {
-  const msgUint8 = new TextEncoder().encode(key);
-  const hashBuffer = await crypto.subtle.digest("SHA-256", msgUint8);
-  const hashArray = Array.from(new Uint8Array(hashBuffer));
-  return hashArray.map((b) => b.toString(16).padStart(2, "0")).join("");
-}
 
 export async function POST({ request, locals }: any) {
   const { root } = locals;
@@ -42,11 +39,10 @@ export async function POST({ request, locals }: any) {
     return json({ error: "Missing x-api-key header" }, 401);
   }
 
-  const keyHash = await hashApiKey(apiKey);
-  const row = await root.db
-    .prepare('SELECT id, username FROM "user" WHERE api_key_hash = ?')
-    .bind(keyHash)
-    .first();
+  // Was querying user.api_key_hash directly, missing keys issued through the
+  // newer per-app api_keys table — the same key publish/sync accept (via
+  // Author.resolveApiKey) would 401 here. Use the shared resolver instead.
+  const row = await Author.resolveApiKey(root.db, apiKey);
 
   if (!row) {
     return json({ error: "Invalid API key" }, 401);
