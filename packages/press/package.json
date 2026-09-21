@@ -1,6 +1,6 @@
 {
   "name": "@stnd/press",
-  "version": "0.7.2",
+  "version": "0.8.0",
   "description": "Markdown → beautiful HTML with classical typography. The rendering engine for Standard Garden.",
   "type": "module",
   "author": "Francis Fontaine",
