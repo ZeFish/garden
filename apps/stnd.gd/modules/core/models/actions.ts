@@ -358,47 +358,70 @@ export const actions = {
       const { root } = context.locals;
       const garden = root.garden;
       const isPayingPersonal = garden?.isPersonal && garden?.owner?.raw?.isPaying;
+      const gardenOwnerId = garden?.owner?.raw?.id || garden?.owner?.id;
+      const currentUserId = root.user?.raw?.isAuthenticated ? root.user.raw.id : null;
 
-      let results;
-      if (isPayingPersonal && garden?.owner?.id) {
-        results = await root.db
-          .prepare(
-            `SELECT n.nano_id, n.slug, n.owner_id, n.title, n.excerpt, u.username, u.custom_domain, u.custom_domain_verified
-             FROM search_index si
-             JOIN notes n ON si.nano_id = n.nano_id
-             LEFT JOIN "user" u ON n.owner_id = u.id
-             WHERE search_index MATCH ?
-               AND n.visibility = 'public'
-               AND n.owner_id = ?
-             LIMIT ?`,
-          )
-          .bind(input.q, garden.owner.id, input.limit)
-          .all();
-      } else {
-        results = await root.db
-          .prepare(
-            `SELECT n.nano_id, n.slug, n.owner_id, n.title, n.excerpt, u.username, u.custom_domain, u.custom_domain_verified
-             FROM search_index si
-             JOIN notes n ON si.nano_id = n.nano_id
-             LEFT JOIN "user" u ON n.owner_id = u.id
-             WHERE search_index MATCH ?
-               AND n.visibility = 'public'
-               AND NOT (u.tier = 'paid' AND json_extract(u.settings, '$.profileDefaults.mycelium') = false)
-             LIMIT ?`,
-          )
-          .bind(input.q, input.limit)
-          .all();
+      // Sanitize query for SQLite FTS5: strip punctuation and build prefix query
+      const cleanQuery = sanitizeInput(input.q)
+        .replace(/[^\p{L}\p{N}\s_-]/gu, " ")
+        .trim();
+      const tokens = cleanQuery.split(/\s+/).filter(Boolean);
+      if (tokens.length === 0) {
+        return { success: true, data: [] };
       }
-      // Each result is canonical to its OWN author's domain — search spans
-      // many different authors, so it must not assume the current garden's
-      // origin (or a bare relative slug, which was missing "/@username").
-      const data = (results.results || []).map((row: any) => ({
-        ...row,
-        url: Author.getNoteUrl(row, row.slug, {
-          isPersonal: Author.isNotePersonalToOwnDomain(row),
-        }),
-      }));
-      return { success: true, data };
+      const ftsQuery = tokens.map((t) => `"${t}"*`).join(" ");
+
+      try {
+        let results;
+        if (isPayingPersonal && gardenOwnerId) {
+          results = await root.db
+            .prepare(
+              `SELECT n.nano_id, n.slug, n.owner_id, n.title, n.excerpt, u.username, u.custom_domain, u.custom_domain_verified
+               FROM search_index si
+               JOIN notes n ON si.nano_id = n.nano_id
+               LEFT JOIN "user" u ON n.owner_id = u.id
+               WHERE search_index MATCH ?
+                 AND (n.visibility = 'public' OR (n.owner_id = ? AND ? IS NOT NULL))
+                 AND n.owner_id = ?
+               LIMIT ?`,
+            )
+            .bind(ftsQuery, currentUserId, currentUserId, gardenOwnerId, input.limit)
+            .all();
+        } else {
+          results = await root.db
+            .prepare(
+              `SELECT n.nano_id, n.slug, n.owner_id, n.title, n.excerpt, u.username, u.custom_domain, u.custom_domain_verified
+               FROM search_index si
+               JOIN notes n ON si.nano_id = n.nano_id
+               LEFT JOIN "user" u ON n.owner_id = u.id
+               WHERE search_index MATCH ?
+                 AND (n.visibility = 'public' OR (n.owner_id = ? AND ? IS NOT NULL))
+                 AND (
+                   u.tier != 'paid'
+                   OR u.tier IS NULL
+                   OR COALESCE(json_extract(u.settings, '$.profileDefaults.mycelium'), 1) != 0
+                   OR (n.owner_id = ? AND ? IS NOT NULL)
+                 )
+               LIMIT ?`,
+            )
+            .bind(ftsQuery, currentUserId, currentUserId, currentUserId, currentUserId, input.limit)
+            .all();
+        }
+
+        // Each result is canonical to its OWN author's domain — search spans
+        // many different authors, so it must not assume the current garden's
+        // origin (or a bare relative slug, which was missing "/@username").
+        const data = (results.results || []).map((row: any) => ({
+          ...row,
+          url: Author.getNoteUrl(row, row.slug, {
+            isPersonal: Author.isNotePersonalToOwnDomain(row),
+          }),
+        }));
+        return { success: true, data };
+      } catch (err: any) {
+        log.error("Search failed in DB query:", err);
+        return { success: false, data: [], error: err.message };
+      }
     },
   }),
 

@@ -1529,7 +1529,7 @@ export class Note extends StandardModel<NoteData, Root> {
       const ownerCondition = ownerId ? "AND owner_id = ?" : "";
       const myceliumFilter = ownerId
         ? ""
-        : `AND NOT (u.tier = 'paid' AND json_extract(u.settings, '$.profileDefaults.mycelium') = false)`;
+        : `AND (u.tier != 'paid' OR u.tier IS NULL OR COALESCE(json_extract(u.settings, '$.profileDefaults.mycelium'), 1) != 0)`;
 
       const sql = `
         SELECT n.*, u.username, u.custom_domain, u.custom_domain_verified
