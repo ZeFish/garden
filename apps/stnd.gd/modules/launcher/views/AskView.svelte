@@ -426,10 +426,10 @@
   .horizon {
     position: absolute;
     inset: auto 0 0 0;
-    height: 75px;
+    height: 52px;
     pointer-events: none;
     color: var(--color-green, var(--color-accent));
-    opacity: 0.38;
+    opacity: 0.24;
     z-index: 0;
   }
 
@@ -442,7 +442,7 @@
   .horizon path {
     fill: none;
     stroke: currentColor;
-    stroke-width: 1.6;
+    stroke-width: 1.3;
     stroke-linecap: round;
     transform-box: fill-box;
     transform-origin: bottom center;
