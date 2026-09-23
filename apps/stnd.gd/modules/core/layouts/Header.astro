@@ -92,9 +92,11 @@ const isProfile = primaryTitle === "";
     {subTitle && <span class="small muted" set:html={subTitle} />}
   </Fragment>
   {!isPersonalDomain && showLauncher && <LauncherHint slot="bottom-right" />}
+  <div slot="bottom-left">
+    <UserAvatar isPersonal={isPersonalDomain} client:load />
+  </div>
   <div slot="right" class="flex gap-trim" style="align-items: center;">
     <slot name="actions" />
-    <UserAvatar isPersonal={isPersonalDomain} client:load />
     {
       !isPersonalDomain && showLauncher && (
         <button
