@@ -1,5 +1,11 @@
 # @stnd/layout
 
+## 0.6.0
+
+### Minor Changes
+
+- Auto-bumped @stnd/layout due to modified code.
+
 ## 0.5.5
 
 ### Patch Changes
