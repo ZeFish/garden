@@ -223,11 +223,11 @@ jobs:
           GH_TOKEN: ${{ secrets.REPO_SYNC_TOKEN }}
           TAG_VERSION: ${{ steps.sync-step.outputs.release_version }}
         run: |
-          echo "Creating GitHub Release v$TAG_VERSION for ZeFish/obsidian-standard-garden..."
-          gh release create "v$TAG_VERSION" \
+          echo "Creating GitHub Release $TAG_VERSION for ZeFish/obsidian-standard-garden..."
+          gh release create "$TAG_VERSION" \
             target-repo/main.js \
             target-repo/styles.css \
             target-repo/manifest.json \
             --repo ZeFish/obsidian-standard-garden \
-            --title "v$TAG_VERSION" \
+            --title "$TAG_VERSION" \
             --generate-notes
