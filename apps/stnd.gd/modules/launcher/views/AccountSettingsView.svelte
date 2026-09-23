@@ -78,56 +78,48 @@
       label: "Profil & Identité",
       desc: "Informations personnelles, pseudonyme et bio",
       icon: "ph:user-circle",
-      color: "#007aff", // Apple Blue
     },
     {
       id: "garden",
       label: "Mon Jardin & Quota",
       desc: "Stockage R2, limites de notes et flux",
       icon: "ph:plant",
-      color: "#34c759", // Apple Green
     },
     {
       id: "appearance",
       label: "Apparence & Thème",
       desc: "Mode sombre/clair et thèmes typographiques",
       icon: "ph:paint-brush",
-      color: "#af52de", // Apple Purple
     },
     {
       id: "domain",
       label: "Domaine personnalisé",
       desc: "URL personnalisée et certificats SSL",
       icon: "ph:globe",
-      color: "#30b0c7", // Apple Teal
     },
     {
       id: "api",
       label: "Obsidian & Clé d'API",
       desc: "Synchronisation externe et jetons sécurisés",
       icon: "ph:key",
-      color: "#ff9500", // Apple Orange
     },
     {
       id: "security",
       label: "Sécurité & Passkeys",
       desc: "Touch ID, Face ID et authentification",
       icon: "ph:fingerprint",
-      color: "#5856d6", // Apple Indigo
     },
     {
       id: "billing",
       label: "Abonnement Pro",
       desc: "Plan Standard Pro et gestion Stripe",
       icon: "ph:sparkle",
-      color: "#f59e0b", // Apple Amber
     },
     {
       id: "advanced",
       label: "Avancé & Données",
       desc: "Réinitialisation et suppression de compte",
       icon: "ph:warning-octagon",
-      color: "#ff3b30", // Apple Red
     },
   ];
 
@@ -514,7 +506,9 @@
           class="search-input"
         />
         {#if searchQuery}
-          <button class="clear-search-btn" onclick={() => (searchQuery = "")}>✕</button>
+          <button class="clear-search-btn" onclick={() => (searchQuery = "")} title="Effacer la recherche">
+            <Icon icon="ph:x" />
+          </button>
         {/if}
       </div>
 
@@ -529,7 +523,7 @@
               mobileViewingDetail = true;
             }}
           >
-            <span class="squircle-icon" style="background-color: {tab.color};">
+            <span class="tab-icon">
               <Icon icon={tab.icon} />
             </span>
             <div class="item-text">
@@ -1184,6 +1178,11 @@
     font-family: var(--font-interface, sans-serif);
   }
 
+  .settings-window :global(.stnd-icon),
+  .unauth-view :global(.stnd-icon) {
+    color: var(--color-foreground);
+  }
+
   /* ─── Left Sidebar ─── */
   .settings-sidebar {
     width: 230px;
@@ -1212,7 +1211,7 @@
   .sidebar-close-btn {
     background: none;
     border: none;
-    color: var(--color-muted);
+    color: var(--color-foreground);
     font-size: 0.82rem;
     cursor: pointer;
     padding: 0.25rem;
@@ -1312,7 +1311,7 @@
   :global(.search-icon) {
     position: absolute;
     left: 0.65rem;
-    color: var(--color-muted);
+    color: var(--color-foreground);
     font-size: 0.85rem;
     pointer-events: none;
   }
@@ -1322,10 +1321,13 @@
     right: 0.65rem;
     background: none;
     border: none;
-    font-size: 0.7rem;
-    color: var(--color-muted);
+    font-size: 0.8rem;
+    color: var(--color-foreground);
     cursor: pointer;
     padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
 
   /* Sidebar Navigation */
@@ -1358,23 +1360,23 @@
   }
 
   .sidebar-item.active {
-    background: var(--color-accent, #007aff);
-    color: #ffffff;
+    background: var(--color-surface-high);
+    color: var(--color-foreground);
+    font-weight: 600;
   }
 
   .sidebar-item.active :global(.chevron-icon) {
-    color: rgba(255, 255, 255, 0.8);
+    opacity: 0.8;
   }
 
-  .squircle-icon {
-    width: 22px;
-    height: 22px;
-    border-radius: 5px;
+  .tab-icon {
+    width: 20px;
+    height: 20px;
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #ffffff;
-    font-size: 0.85rem;
+    color: var(--color-foreground);
+    font-size: 1.05rem;
     flex-shrink: 0;
   }
 
@@ -1393,7 +1395,8 @@
 
   :global(.chevron-icon) {
     font-size: 0.75rem;
-    color: var(--color-muted);
+    color: var(--color-foreground);
+    opacity: 0.4;
     flex-shrink: 0;
   }
 
@@ -1441,13 +1444,12 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    color: var(--color-muted);
+    color: var(--color-foreground);
     font-size: 0.95rem;
-    transition: transform 0.2s ease, color 0.15s ease;
+    transition: transform 0.2s ease, opacity 0.15s ease;
   }
 
   .user-profile-tile:hover .settings-gear-btn {
-    color: var(--color-foreground);
     transform: rotate(30deg);
   }
 
@@ -1691,21 +1693,8 @@
     font-size: 1.25rem;
     margin-bottom: 0.4rem;
     border: 1px solid var(--color-border);
-  }
-
-  .preview-box.auto {
-    background: linear-gradient(135deg, #ffffff 50%, #1f2937 50%);
-    color: #6b7280;
-  }
-
-  .preview-box.light {
-    background: #ffffff;
-    color: #f59e0b;
-  }
-
-  .preview-box.dark {
-    background: #111827;
-    color: #e5e7eb;
+    background: var(--color-surface-high);
+    color: var(--color-foreground);
   }
 
   .card-name {
@@ -1872,7 +1861,7 @@
 
   .banner-icon {
     font-size: 1.75rem;
-    color: var(--color-accent);
+    color: var(--color-foreground);
   }
 
   .banner-body h3 {
@@ -1926,7 +1915,7 @@
   }
 
   :global(.perk-check) {
-    color: #16a34a;
+    color: var(--color-foreground);
     font-size: 0.85rem;
     flex-shrink: 0;
   }
@@ -1935,8 +1924,8 @@
     width: 28px;
     height: 28px;
     border-radius: 6px;
-    background: rgba(88, 86, 214, 0.12);
-    color: #5856d6;
+    background: var(--color-surface-high);
+    color: var(--color-foreground);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1968,7 +1957,7 @@
     gap: 0.35rem;
     background: none;
     border: none;
-    color: var(--color-accent);
+    color: var(--color-foreground);
     font-size: 0.85rem;
     font-weight: 500;
     cursor: pointer;
