@@ -55,7 +55,7 @@
   }
 </script>
 
-<div class="rhythm my-half px">
+<div class="rhythm">
   <!-- Header -->
   <div class="flex justify-between items-center mb border-b pb">
     <h2 class="mb-0">🌱 Your thought is planted!</h2>

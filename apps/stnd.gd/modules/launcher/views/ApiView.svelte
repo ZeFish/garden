@@ -108,7 +108,7 @@
   }
 </script>
 
-<div class="rhythm my-half px">
+<div class="rhythm">
   <!-- Header -->
   <div class="flex items-center gap mb border-b pb">
     <button class="back-btn ghost icon" onclick={back}>

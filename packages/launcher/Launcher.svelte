@@ -656,25 +656,16 @@
         {/if}
       </div>
 
-      <!-- Footer -->
-      <footer class="std-launcher-footer mt-0">
-        <div>
-          {#if currentUser && currentUser.isAuthenticated}
-            <div
-              class="std-launcher-user flex items-center gap-xs"
-              role="button"
-              tabindex="0"
-              onclick={() => {
-                if (registryState.views["::account-settings"]) {
-                  launcherView("::account-settings");
-                } else if (registryState.views["::settings"]) {
-                  launcherView("::settings");
-                } else {
-                  launcherView("::my-space");
-                }
-              }}
-              onkeydown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
+      <!-- Footer (shown in search / palette mode, hidden in full view mode) -->
+      {#if !ActiveViewComponent}
+        <footer class="std-launcher-footer mt-0">
+          <div>
+            {#if currentUser && currentUser.isAuthenticated}
+              <div
+                class="std-launcher-user flex items-center gap-xs"
+                role="button"
+                tabindex="0"
+                onclick={() => {
                   if (registryState.views["::account-settings"]) {
                     launcherView("::account-settings");
                   } else if (registryState.views["::settings"]) {
@@ -682,39 +673,50 @@
                   } else {
                     launcherView("::my-space");
                   }
-                }
-              }}
-              style="cursor: pointer;"
-            >
-              <Avatar
-                src={currentUser.image}
-                name={currentUser.username || currentUser.name}
-                email={currentUser.email}
-                size="18px"
-                border={false}
-              />
-              <span class="smaller muted">
-                {currentUser.name || currentUser.username || currentUser.email}
-              </span>
+                }}
+                onkeydown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    if (registryState.views["::account-settings"]) {
+                      launcherView("::account-settings");
+                    } else if (registryState.views["::settings"]) {
+                      launcherView("::settings");
+                    } else {
+                      launcherView("::my-space");
+                    }
+                  }
+                }}
+                style="cursor: pointer;"
+              >
+                <Avatar
+                  src={currentUser.image}
+                  name={currentUser.username || currentUser.name}
+                  email={currentUser.email}
+                  size="18px"
+                  border={false}
+                />
+                <span class="smaller muted">
+                  {currentUser.name || currentUser.username || currentUser.email}
+                </span>
+              </div>
+            {:else if hasAuthProvider && !shouldHideLogin}
+              <button
+                class="no-decoration smaller ghost text-subtle"
+                onclick={() => launcherView("::login")}
+              >
+                Login
+              </button>
+            {/if}
+            <div class="std-launcher-mode smaller inline hidden">
+              COMMAND MODE
             </div>
-          {:else if hasAuthProvider && !shouldHideLogin}
-            <button
-              class="no-decoration smaller ghost text-subtle"
-              onclick={() => launcherView("::login")}
-            >
-              Login
-            </button>
-          {/if}
-          <div class="std-launcher-mode smaller inline hidden">
-            {ActiveViewComponent ? "SYSTEM VIEW" : "COMMAND MODE"}
           </div>
-        </div>
 
-        <div class="std-launcher-hints sm:hidden hidden">
-          <span><kbd>↑</kbd> <kbd>↓</kbd> navigate</span>
-          <span><kbd>esc</kbd> close</span>
-        </div>
-      </footer>
+          <div class="std-launcher-hints sm:hidden hidden">
+            <span><kbd>↑</kbd> <kbd>↓</kbd> navigate</span>
+            <span><kbd>esc</kbd> close</span>
+          </div>
+        </footer>
+      {/if}
     </div>
   </div>
 {/if}
@@ -918,11 +920,28 @@
        Naming it is the point: views used to hardcode `var(--space)` to undo a
        padding they could only guess, so the two drifted apart and content got
        clipped at the frame. One name, one source of truth. */
-    --launcher-pad: var(--space);
+    --launcher-pad: 1.25rem;
+  }
+
+  /* Full-bleed views (settings, welcome horizon) manage their own internal layout */
+  .std-launcher-body:has(.settings-window),
+  .std-launcher-body:has(.full-bleed),
+  .std-launcher-body:has(.welcome) {
+    overflow-y: hidden;
+  }
+
+  .std-launcher-view {
+    width: 100%;
+    height: 100%;
   }
 
   .std-launcher-view > :first-child {
     padding: var(--launcher-pad);
+  }
+
+  .std-launcher-view > .settings-window,
+  .std-launcher-view > .full-bleed {
+    padding: 0;
   }
 
   /* Height is bounded at BOTH ends on purpose. A pure `vh` cap measured the
@@ -1043,12 +1062,13 @@
     font-size: var(--scale-d2);
   }
 
-  /* Footer */
+  /* Footer (Refined & Compact) */
   .std-launcher-footer {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: var(--space-d2) var(--space-d2);
+    padding: 3px var(--space-d2, 10px);
+    min-height: 28px;
     font-size: var(--size-xs);
     color: var(--color-muted);
     border-top: var(--border);
@@ -1060,9 +1080,9 @@
   .std-launcher-user {
     display: flex;
     align-items: center;
-    gap: var(--space-d4);
+    gap: var(--space-d4, 4px);
     color: var(--color-foreground-muted);
-    padding: var(--space-d4);
+    padding: 2px 6px;
     border-radius: var(--radius);
     transition: all var(--transition-fast);
   }

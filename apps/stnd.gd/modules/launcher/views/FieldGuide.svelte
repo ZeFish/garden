@@ -63,7 +63,7 @@
   ];
 </script>
 
-<div class="rhythm my-half px">
+<div class="rhythm">
   <!-- Header -->
   <header class="text-center mt mb-2">
     <div class="accent micro uppercase bold tracking-wider">Essential Knowledge</div>

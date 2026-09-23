@@ -127,7 +127,7 @@
   }
 </script>
 
-<div class="rhythm my-half px">
+<div class="rhythm">
   <!-- Welcome Message -->
   <section class="text-center mb-half">
     <h3 class="mb-2 mt text-muted">{welcomeMessage}</h3>

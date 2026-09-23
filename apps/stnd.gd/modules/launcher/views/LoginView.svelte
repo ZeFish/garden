@@ -290,7 +290,7 @@
   }
 </script>
 
-<div class="rhythm my-half px">
+<div class="rhythm">
   {#if step === "email"}
     <div class="text-center rhythm-compact">
       <!-- Title -->

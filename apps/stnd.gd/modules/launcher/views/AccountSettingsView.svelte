@@ -1177,9 +1177,8 @@
   /* Root Window: Edge-to-edge macOS split view */
   .settings-window {
     display: flex;
-    margin: calc(var(--launcher-pad, 1rem) * -1);
-    min-height: clamp(24rem, 65vh, 42rem);
-    max-height: clamp(24rem, 70vh, 44rem);
+    width: 100%;
+    height: clamp(24rem, 70vh, 44rem);
     background: var(--color-surface);
     overflow: hidden;
     font-family: var(--font-interface, sans-serif);
@@ -1193,7 +1192,7 @@
     flex-direction: column;
     background: var(--color-surface-low, rgba(0, 0, 0, 0.02));
     border-right: 1px solid var(--color-border);
-    padding: 0.75rem 0.5rem;
+    padding: 1.25rem 0.6rem 1rem 0.6rem;
   }
 
   .sidebar-top-header {
@@ -1456,7 +1455,7 @@
   .settings-content {
     flex: 1;
     overflow-y: auto;
-    padding: 1.25rem 1.75rem;
+    padding: 1.5rem 2rem 2rem 2rem;
     background: var(--color-surface);
   }
 
