@@ -125,7 +125,7 @@ jobs:
 
           # Generate standalone pnpm-lock.yaml in target-repo for reproducible build verification
           cd target-repo
-          pnpm install --lockfile-only
+          pnpm install --lockfile-only --ignore-workspace
           cd ..
 
           # Read current manifest version
