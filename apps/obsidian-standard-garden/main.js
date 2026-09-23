@@ -36,6 +36,7 @@ class StandardPlugin extends obsidian_1.Plugin {
     // ─── Phase 1: Minimal Data Load ──────────────────────────────────────────
     // loadData() is the primary bottleneck if data.json is large.
     const data = await this.loadData();
+    this.isFirstInstall = data === null;
     this.settings = Object.assign({}, DEFAULT_SETTINGS, data);
 
     // ─── Phase 2: Critical Visual Path ───────────────────────────────────────
@@ -132,8 +133,12 @@ class StandardPlugin extends obsidian_1.Plugin {
       this.activatePanel();
     });
 
-    // Automatically reveal Garden panel on load
-    this.activatePanel();
+    // Reveal Garden panel only once upon initial installation
+    if (this.isFirstInstall && !this.settings.panelOpenedOnInstall) {
+      this.activatePanel();
+      this.settings.panelOpenedOnInstall = true;
+      await this.saveSettings();
+    }
 
     // ─── Commands ────────────────────────────────────────────────────────────
     const { STND_PANEL_VIEW: PANEL_ID } = require("./src/features/panel/index.js");
@@ -317,8 +322,6 @@ class StandardPlugin extends obsidian_1.Plugin {
     }
     if (this.themeObserver) this.themeObserver.disconnect();
     document.body.classList.remove("stnd");
-    const { STND_PANEL_VIEW } = require("./src/features/panel/index.js");
-    this.app.workspace.detachLeavesOfType(STND_PANEL_VIEW);
   }
 
   async activatePanel(viewId) {
