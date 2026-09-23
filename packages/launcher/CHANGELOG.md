@@ -1,5 +1,14 @@
 # @stnd/launcher
 
+## 1.3.4
+
+### Patch Changes
+
+- Auto-bumped @stnd/launcher due to modified code.
+- Updated dependencies
+  - @stnd/ui@0.6.3
+  - @stnd/account@0.2.14
+
 ## 1.3.3
 
 ### Patch Changes
