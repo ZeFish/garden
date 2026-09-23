@@ -374,11 +374,21 @@ export class Note extends StandardModel<NoteData, Root> {
     if (bucket) await bucket.put(contentKey, data.content);
 
     // data.visibility takes precedence over frontmatter — explicit callers win.
-    // Default is PRIVATE (safe): the author opts in to public/unlisted. Anonymous
-    // pastes can't be "private" (no account to own them) → unlisted: a shareable
-    // link that isn't listed in the public mycelium.
+    // Default:
+    // - If publish: true in frontmatter -> public
+    // - If an anonymous user plants a note -> public (shared in the living garden, composted in 7d)
+    // - If authenticated user -> private (safe default draft)
     const requestedVisibility =
-      data.visibility || frontmatter.visibility || "private";
+      data.visibility ||
+      frontmatter.visibility ||
+      (frontmatter.publish === true
+        ? "public"
+        : frontmatter.publish === false
+          ? "unlisted"
+          : isAnonUser
+            ? "public"
+            : "private");
+
     const visibility =
       isAnonUser && requestedVisibility === "private"
         ? "unlisted"

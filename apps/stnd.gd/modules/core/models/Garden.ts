@@ -180,13 +180,17 @@ export default class Garden {
               SELECT 1 FROM "user" u
               WHERE u.id = n.owner_id
                 AND u.tier = 'paid'
-                AND json_extract(u.settings, '$.profileDefaults.mycelium') = false
+                AND COALESCE(
+                  json_extract(u.settings, '$.profileDefaults."garden-mycelium"'),
+                  json_extract(u.settings, '$.profileDefaults.mycelium'),
+                  1
+                ) = 0
             )
           )
         )
     `;
 
-    // Handle "neighborhood" (semantic sort based on viewer's or garden owner's latest note)
+    // Handle "neighborhood" (semantic sort based on viewer's, garden owner's, or latest public note)
     if (sort === "neighborhood") {
       const viewerId = this.root.user?.raw?.id;
       let seedNoteId: string | null = null;
@@ -210,6 +214,21 @@ export default class Garden {
           .first();
         if (latestNote) {
           seedNoteId = latestNote.nano_id as string;
+        }
+      }
+
+      // 3. Fallback for Commons/anonymous: seed from the garden's most recently active public note
+      if (!seedNoteId) {
+        const latestPublicNote = await this.root.db
+          .prepare(
+            `SELECT n.nano_id FROM notes n
+             ${whereClause}
+             ORDER BY n.updated_at DESC LIMIT 1`,
+          )
+          .bind(ownerId, ownerId)
+          .first();
+        if (latestPublicNote) {
+          seedNoteId = latestPublicNote.nano_id as string;
         }
       }
 
@@ -241,10 +260,10 @@ export default class Garden {
     `;
     let countQuery = `SELECT COUNT(*) as count FROM notes n ${whereClause}`;
 
-    // Handle "random" (deterministic daily random)
+    // Handle "random" (deterministic daily pseudo-random shuffle for stable pagination)
     if (sort === "random") {
-      const today = new Date().toISOString().split("T")[0]; // "2026-06-27"
-      orderClause = `ORDER BY (n.nano_id || '${today}') ASC`;
+      const daySeed = Math.floor(Date.now() / 86400000);
+      orderClause = `ORDER BY ((unicode(substr(n.nano_id, 1, 1)) * 131 + unicode(substr(n.nano_id, 3, 1)) * 17 + ${daySeed} * 37) % 997) ASC`;
       query = `
         SELECT n.*, u.username, u.custom_domain, u.custom_domain_verified
         FROM notes n
