@@ -18,10 +18,12 @@
 
   let currentUser = $state(userStore.get());
 
+  let isPro = $derived(Boolean(currentUser?.isAuthenticated && currentUser?.tier === "paid"));
+
   // Active Category (Apple System Settings Navigation)
-  let activeTab = $state(tab || "general");
+  let activeTab = $state(tab || (currentUser?.isAuthenticated ? "general" : "billing"));
   let searchQuery = $state("");
-  let mobileViewingDetail = $state(Boolean(tab && tab !== "general"));
+  let mobileViewingDetail = $state(Boolean(tab && tab !== (currentUser?.isAuthenticated ? "general" : "billing")));
 
   $effect(() => {
     if (tab) {
@@ -358,6 +360,10 @@
   }
 
   async function handleBilling() {
+    if (!currentUser || !currentUser.isAuthenticated) {
+      launcherView("::login");
+      return;
+    }
     stripeLoading = true;
     try {
       const isPaid = currentUser?.tier === "paid";
@@ -471,19 +477,6 @@
   }
 </script>
 
-{#if !currentUser || !currentUser.isAuthenticated}
-  <!-- Unauthenticated Screen -->
-  <div class="unauth-view">
-    <div class="empty-state text-center">
-      <div class="empty-icon"><Icon icon="ph:lock-key" /></div>
-      <h3>Paramètres du Jardin</h3>
-      <p class="muted small">Connectez-vous pour accéder à vos réglages et préférences de publication.</p>
-      <button class="apple-btn primary" onclick={() => launcherView("::login")}>
-        Se connecter
-      </button>
-    </div>
-  </div>
-{:else}
   <!-- macOS System Settings Layout -->
   <div class="settings-window" class:mobile-detail={mobileViewingDetail}>
     <!-- Left Sidebar -->
@@ -536,35 +529,54 @@
 
       <!-- Sidebar Footer (Bottom-left User Tile + Settings Gear) -->
       <div class="sidebar-footer">
-        <button
-          class="user-profile-tile"
-          class:active={activeTab === "general"}
-          onclick={() => {
-            activeTab = "general";
-            mobileViewingDetail = true;
-          }}
-          title="Gérer mon profil et mon compte"
-        >
-          <div class="profile-avatar">
-            {#if currentUser.image}
-              <img src={currentUser.image} alt={currentUser.username} />
-            {:else}
+        {#if currentUser && currentUser.isAuthenticated}
+          <button
+            class="user-profile-tile"
+            class:active={activeTab === "general"}
+            onclick={() => {
+              activeTab = "general";
+              mobileViewingDetail = true;
+            }}
+            title="Gérer mon profil et mon compte"
+          >
+            <div class="profile-avatar">
+              {#if currentUser.image}
+                <img src={currentUser.image} alt={currentUser.username} />
+              {:else}
+                <Icon icon="ph:user" />
+              {/if}
+            </div>
+            <div class="profile-info">
+              <div class="profile-name ellipsis">{currentUser.name || currentUser.username}</div>
+              <div class="profile-meta ellipsis">@{currentUser.username || "jardinier"}</div>
+            </div>
+            <div class="profile-badge-area">
+              {#if isPro}
+                <span class="plan-pill pro">PRO</span>
+              {/if}
+              <span class="settings-gear-btn" title="Paramètres du compte">
+                <Icon icon="ph:gear" />
+              </span>
+            </div>
+          </button>
+        {:else}
+          <button
+            class="user-profile-tile unauth"
+            onclick={() => launcherView("::login")}
+            title="Se connecter au Jardin"
+          >
+            <div class="profile-avatar">
               <Icon icon="ph:user" />
-            {/if}
-          </div>
-          <div class="profile-info">
-            <div class="profile-name ellipsis">{currentUser.name || currentUser.username}</div>
-            <div class="profile-meta ellipsis">@{currentUser.username || "jardinier"}</div>
-          </div>
-          <div class="profile-badge-area">
-            {#if currentUser.tier === 'paid'}
-              <span class="plan-pill pro">PRO</span>
-            {/if}
-            <span class="settings-gear-btn" title="Paramètres du compte">
-              <Icon icon="ph:gear" />
-            </span>
-          </div>
-        </button>
+            </div>
+            <div class="profile-info">
+              <div class="profile-name ellipsis">Non connecté</div>
+              <div class="profile-meta ellipsis">Se connecter / S'inscrire</div>
+            </div>
+            <div class="profile-badge-area">
+              <span class="plan-pill free">Invité</span>
+            </div>
+          </button>
+        {/if}
       </div>
     </aside>
 
@@ -585,44 +597,54 @@
           <p class="muted">Gérez vos coordonnées publiques et votre identité d'auteur.</p>
         </header>
 
-        <div class="settings-group">
-          <div class="settings-row">
-            <div class="row-label">
-              <span class="title">Pseudonyme</span>
-              <span class="subtitle">Votre identifiant souverain sur le réseau</span>
-            </div>
-            <div class="row-control">
-              <span class="code-badge">@{currentUser.username || "non-défini"}</span>
-            </div>
+        {#if !currentUser || !currentUser.isAuthenticated}
+          <div class="pro-locked-banner mb-1">
+            <Icon icon="ph:lock-key" />
+            <span>Connectez-vous pour gérer votre pseudonyme et votre identité d'auteur.</span>
           </div>
+          <button class="apple-btn primary small mb-1" onclick={() => launcherView("::login")}>
+            Se connecter au Jardin
+          </button>
+        {:else}
+          <div class="settings-group">
+            <div class="settings-row">
+              <div class="row-label">
+                <span class="title">Pseudonyme</span>
+                <span class="subtitle">Votre identifiant souverain sur le réseau</span>
+              </div>
+              <div class="row-control">
+                <span class="code-badge">@{currentUser?.username || "non-défini"}</span>
+              </div>
+            </div>
 
-          <div class="settings-row">
-            <div class="row-label">
-              <span class="title">Adresse courriel</span>
-              <span class="subtitle">Utilisée pour vos connexions par code magique</span>
+            <div class="settings-row">
+              <div class="row-label">
+                <span class="title">Adresse courriel</span>
+                <span class="subtitle">Utilisée pour vos connexions par code magique</span>
+              </div>
+              <div class="row-control">
+                <span class="muted small">{currentUser?.email}</span>
+              </div>
             </div>
-            <div class="row-control">
-              <span class="muted small">{currentUser.email}</span>
-            </div>
-          </div>
 
-          <div class="settings-row">
-            <div class="row-label">
-              <span class="title">Profil public</span>
-              <span class="subtitle">Page personnelle accessible par vos lecteurs</span>
-            </div>
-            <div class="row-control">
-              {#if currentUser.username}
-                <a href="/@{currentUser.username}" class="apple-btn small outline" target="_blank">
-                  <Icon icon="ph:globe" />
-                  <span>Ouvrir mon profil</span>
-                </a>
-              {:else}
-                <span class="muted small">Non disponible</span>
-              {/if}
+            <div class="settings-row">
+              <div class="row-label">
+                <span class="title">Profil public</span>
+                <span class="subtitle">Page personnelle accessible par vos lecteurs</span>
+              </div>
+              <div class="row-control">
+                {#if currentUser?.username}
+                  <a href="/@{currentUser.username}" class="apple-btn small outline" target="_blank">
+                    <Icon icon="ph:globe" />
+                    <span>Ouvrir mon profil</span>
+                  </a>
+                {:else}
+                  <span class="muted small">Non disponible</span>
+                {/if}
+              </div>
             </div>
           </div>
-        </div>
+        {/if}
 
         <h4 class="section-title">Paramètres par défaut des notes</h4>
         <div class="settings-group">
@@ -652,53 +674,63 @@
           <p class="muted">Surveillez l'utilisation de vos ressources et vos canaux de diffusion.</p>
         </header>
 
-        <div class="settings-group">
-          <div class="settings-row vertical">
-            <div class="row-label full-width flex justify-between items-center mb-half">
-              <div>
-                <span class="title">Stockage des Médias & Pièces Jointes</span>
-                <span class="subtitle">Images, PDFs et pièces jointes stockés sur R2</span>
+        {#if !currentUser || !currentUser.isAuthenticated}
+          <div class="pro-locked-banner mb-1">
+            <Icon icon="ph:lock-key" />
+            <span>Connectez-vous pour surveiller vos quotas de stockage et canaux de diffusion.</span>
+          </div>
+          <button class="apple-btn primary small" onclick={() => launcherView("::login")}>
+            Se connecter au Jardin
+          </button>
+        {:else}
+          <div class="settings-group">
+            <div class="settings-row vertical">
+              <div class="row-label full-width flex justify-between items-center mb-half">
+                <div>
+                  <span class="title">Stockage des Médias & Pièces Jointes</span>
+                  <span class="subtitle">Images, PDFs et pièces jointes stockés sur R2</span>
+                </div>
+                <span class="storage-fraction">
+                  <strong>{quotaData?.formattedUsed || "0 B"}</strong> / {quotaData?.formattedQuota || (isPro ? "25 GB" : "1 GB")}
+                </span>
               </div>
-              <span class="storage-fraction">
-                <strong>{quotaData?.formattedUsed || "0 B"}</strong> / {quotaData?.formattedQuota || (currentUser.tier === "paid" ? "25 GB" : "1 GB")}
-              </span>
+              <div class="progress-track full-width">
+                <div
+                  class="progress-fill {quotaData?.percentUsed > 85 ? 'danger' : ''}"
+                  style="width: {Math.min(100, Math.max(2, quotaData?.percentUsed || 0))}%;"
+                ></div>
+              </div>
             </div>
-            <div class="progress-track full-width">
-              <div
-                class="progress-fill {quotaData?.percentUsed > 85 ? 'danger' : ''}"
-                style="width: {Math.min(100, Math.max(2, quotaData?.percentUsed || 0))}%;"
-              ></div>
+
+            <div class="settings-row">
+              <div class="row-label">
+                <span class="title">Nombre de notes actives</span>
+                <span class="subtitle">Notes pérennes créées dans votre jardin</span>
+              </div>
+              <div class="row-control">
+                <span class="counter-badge">
+                  <strong>{quotaData?.notesCount ?? "..."}</strong> {isPro ? "notes (Illimité 🌱)" : "sur 10 max (Gratuit 🍁)"}
+                </span>
+              </div>
             </div>
           </div>
 
-          <div class="settings-row">
-            <div class="row-label">
-              <span class="title">Nombre de notes actives</span>
-              <span class="subtitle">Notes pérennes créées dans votre jardin</span>
-            </div>
-            <div class="row-control">
-              <span class="counter-badge">
-                <strong>{quotaData?.notesCount ?? "..."}</strong> {currentUser.tier === "paid" ? "notes (Illimité 🌱)" : "sur 10 max (Gratuit 🍁)"}
-              </span>
-            </div>
-          </div>
-        </div>
-
-        <h4 class="section-title">Flux de syndication</h4>
-        <div class="settings-group">
-          <div class="settings-row">
-            <div class="row-label">
-              <span class="title">Flux RSS public</span>
-              <span class="subtitle">Permet à vos lecteurs de s'abonner via leur lecteur RSS</span>
-            </div>
-            <div class="row-control">
-              <a href="/feed.xml" class="apple-btn small ghost" target="_blank">
-                <Icon icon="ph:rss" />
-                <span>/feed.xml</span>
-              </a>
+          <h4 class="section-title">Flux de syndication</h4>
+          <div class="settings-group">
+            <div class="settings-row">
+              <div class="row-label">
+                <span class="title">Flux RSS public</span>
+                <span class="subtitle">Permet à vos lecteurs de s'abonner via leur lecteur RSS</span>
+              </div>
+              <div class="row-control">
+                <a href="/feed.xml" class="apple-btn small ghost" target="_blank">
+                  <Icon icon="ph:rss" />
+                  <span>/feed.xml</span>
+                </a>
+              </div>
             </div>
           </div>
-        </div>
+        {/if}
 
       <!-- ── Tab 3: Apparence & Thème ── -->
       {:else if activeTab === "appearance"}
@@ -772,7 +804,7 @@
           <p class="muted">Publiez votre jardin sous votre propre nom de domaine en toute souveraineté.</p>
         </header>
 
-        {#if currentUser.tier !== "paid"}
+        {#if !isPro}
           <div class="callout-card pro-banner">
             <div class="banner-icon">
               <Icon icon="ph:sparkle" />
@@ -783,7 +815,11 @@
                 Connectez n'importe quel domaine apex ou sous-domaine (ex: <code>elena.garden</code>, <code>notes.monsite.com</code>) avec certificat SSL automatique mondial.
               </p>
               <button class="apple-btn primary small" onclick={handleBilling}>
-                Passer à Standard Pro (80 $/an)
+                {#if !currentUser?.isAuthenticated}
+                  S'abonner à Pro (80 $/an)
+                {:else}
+                  Passer à Standard Pro (80 $/an)
+                {/if}
               </button>
             </div>
           </div>
@@ -891,57 +927,67 @@
           <p class="muted">Connectez votre coffre Obsidian pour publier en un clic sans friction.</p>
         </header>
 
-        <div class="settings-group">
-          <div class="settings-row vertical">
-            <div class="row-label full-width flex justify-between items-center mb-half">
-              <div>
-                <span class="title">Clé d'API personnelle</span>
-                <span class="subtitle">Nécessaire pour autoriser l'extension Obsidian Standard Garden</span>
+        {#if !currentUser || !currentUser.isAuthenticated}
+          <div class="pro-locked-banner mb-1">
+            <Icon icon="ph:lock-key" />
+            <span>Connectez-vous pour obtenir votre clé d'API personnelle pour Obsidian.</span>
+          </div>
+          <button class="apple-btn primary small" onclick={() => launcherView("::login")}>
+            Se connecter au Jardin
+          </button>
+        {:else}
+          <div class="settings-group">
+            <div class="settings-row vertical">
+              <div class="row-label full-width flex justify-between items-center mb-half">
+                <div>
+                  <span class="title">Clé d'API personnelle</span>
+                  <span class="subtitle">Nécessaire pour autoriser l'extension Obsidian Standard Garden</span>
+                </div>
+                <div class="flex items-center gap-half">
+                  <button
+                    class="apple-btn ghost small icon"
+                    onclick={() => (showApiKey = !showApiKey)}
+                    title={showApiKey ? "Masquer la clé" : "Afficher la clé"}
+                  >
+                    <Icon icon={showApiKey ? "ph:eye-slash" : "ph:eye"} />
+                  </button>
+                  <button
+                    class="apple-btn ghost small icon"
+                    onclick={copyApiKey}
+                    disabled={!currentUser?.api_key}
+                    title="Copier la clé"
+                  >
+                    <Icon icon={apiCopied ? "ph:check" : "ph:copy"} />
+                  </button>
+                  <button
+                    class="apple-btn ghost small icon danger"
+                    onclick={handleRotateApiKey}
+                    disabled={apiRotating}
+                    title="Générer une nouvelle clé"
+                  >
+                    <Icon icon="ph:arrows-clockwise" class={apiRotating ? "spin" : ""} />
+                  </button>
+                </div>
               </div>
-              <div class="flex items-center gap-half">
-                <button
-                  class="apple-btn ghost small icon"
-                  onclick={() => (showApiKey = !showApiKey)}
-                  title={showApiKey ? "Masquer la clé" : "Afficher la clé"}
-                >
-                  <Icon icon={showApiKey ? "ph:eye-slash" : "ph:eye"} />
-                </button>
-                <button
-                  class="apple-btn ghost small icon"
-                  onclick={copyApiKey}
-                  disabled={!currentUser?.api_key}
-                  title="Copier la clé"
-                >
-                  <Icon icon={apiCopied ? "ph:check" : "ph:copy"} />
-                </button>
-                <button
-                  class="apple-btn ghost small icon danger"
-                  onclick={handleRotateApiKey}
-                  disabled={apiRotating}
-                  title="Générer une nouvelle clé"
-                >
-                  <Icon icon="ph:arrows-clockwise" class={apiRotating ? "spin" : ""} />
-                </button>
+              <div class="api-key-box full-width">
+                <code class="font-mono">{apiKeyDisplay}</code>
               </div>
-            </div>
-            <div class="api-key-box full-width">
-              <code class="font-mono">{apiKeyDisplay}</code>
             </div>
           </div>
-        </div>
 
-        <h4 class="section-title">Configuration du plugin Obsidian</h4>
-        <div class="settings-group">
-          <div class="settings-row">
-            <div class="row-label">
-              <span class="title">Point d'entrée du serveur (API Endpoint)</span>
-              <span class="subtitle">À coller dans les paramètres de l'extension Obsidian</span>
-            </div>
-            <div class="row-control">
-              <code class="code-badge">https://standard.garden/api/sync</code>
+          <h4 class="section-title">Configuration du plugin Obsidian</h4>
+          <div class="settings-group">
+            <div class="settings-row">
+              <div class="row-label">
+                <span class="title">Point d'entrée du serveur (API Endpoint)</span>
+                <span class="subtitle">À coller dans les paramètres de l'extension Obsidian</span>
+              </div>
+              <div class="row-control">
+                <code class="code-badge">https://standard.garden/api/sync</code>
+              </div>
             </div>
           </div>
-        </div>
+        {/if}
 
       <!-- ── Tab 6: Sécurité & Passkeys ── -->
       {:else if activeTab === "security"}
@@ -950,69 +996,79 @@
           <p class="muted">Accédez instantanément à votre espace grâce à Touch ID, Face ID ou Windows Hello.</p>
         </header>
 
-        <div class="settings-group">
-          <div class="settings-row">
-            <div class="row-label">
-              <span class="title">Authentification biométrique</span>
-              <span class="subtitle">Enregistrez cet appareil pour vous connecter sans code courriel</span>
-            </div>
-            <div class="row-control">
-              <button
-                class="apple-btn primary small"
-                onclick={handleAddPasskey}
-                disabled={isAddingPasskey}
-              >
-                {#if isAddingPasskey}
-                  <Icon icon="ph:spinner" class="spin mr-quarter" />
-                  <span>Enregistrement...</span>
-                {:else}
-                  <Icon icon="ph:fingerprint" class="mr-quarter" />
-                  <span>Ajouter une passkey</span>
-                {/if}
-              </button>
-            </div>
+        {#if !currentUser || !currentUser.isAuthenticated}
+          <div class="pro-locked-banner mb-1">
+            <Icon icon="ph:lock-key" />
+            <span>Connectez-vous pour enregistrer des passkeys biométriques sur cet appareil.</span>
           </div>
-        </div>
-
-        <h4 class="section-title">Passkeys actives sur votre compte</h4>
-        {#if isLoadingPasskeys}
-          <div class="loading-box">
-            <Icon icon="ph:spinner" class="spin" />
-            <p class="muted small mt-half">Chargement des clés...</p>
-          </div>
-        {:else if passkeys.length > 0}
+          <button class="apple-btn primary small" onclick={() => launcherView("::login")}>
+            Se connecter au Jardin
+          </button>
+        {:else}
           <div class="settings-group">
-            {#each passkeys as pk (pk.id)}
-              <div class="settings-row">
-                <div class="flex items-center gap-half">
-                  <div class="passkey-icon">
-                    <Icon icon="ph:fingerprint" />
-                  </div>
-                  <div>
-                    <span class="title block">{pk.name || "Passkey appareil"}</span>
-                    <span class="subtitle block">Ajoutée le {new Date(pk.createdAt).toLocaleDateString()}</span>
-                  </div>
-                </div>
+            <div class="settings-row">
+              <div class="row-label">
+                <span class="title">Authentification biométrique</span>
+                <span class="subtitle">Enregistrez cet appareil pour vous connecter sans code courriel</span>
+              </div>
+              <div class="row-control">
                 <button
-                  class="apple-btn icon ghost danger small"
-                  onclick={() => handleDeletePasskey(pk.id)}
-                  disabled={deletingPasskeyId === pk.id}
-                  title="Supprimer la passkey"
+                  class="apple-btn primary small"
+                  onclick={handleAddPasskey}
+                  disabled={isAddingPasskey}
                 >
-                  {#if deletingPasskeyId === pk.id}
-                    <Icon icon="ph:spinner" class="spin" />
+                  {#if isAddingPasskey}
+                    <Icon icon="ph:spinner" class="spin mr-quarter" />
+                    <span>Enregistrement...</span>
                   {:else}
-                    <Icon icon="ph:trash" />
+                    <Icon icon="ph:fingerprint" class="mr-quarter" />
+                    <span>Ajouter une passkey</span>
                   {/if}
                 </button>
               </div>
-            {/each}
+            </div>
           </div>
-        {:else}
-          <div class="empty-inset-card">
-            <Icon icon="ph:fingerprint" />
-            <p class="muted small mb-0">Aucune passkey enregistrée. Ajoutez-en une pour accélérer vos connexions.</p>
-          </div>
+
+          <h4 class="section-title">Passkeys actives sur votre compte</h4>
+          {#if isLoadingPasskeys}
+            <div class="loading-box">
+              <Icon icon="ph:spinner" class="spin" />
+              <p class="muted small mt-half">Chargement des clés...</p>
+            </div>
+          {:else if passkeys.length > 0}
+            <div class="settings-group">
+              {#each passkeys as pk (pk.id)}
+                <div class="settings-row">
+                  <div class="flex items-center gap-half">
+                    <div class="passkey-icon">
+                      <Icon icon="ph:fingerprint" />
+                    </div>
+                    <div>
+                      <span class="title block">{pk.name || "Passkey appareil"}</span>
+                      <span class="subtitle block">Ajoutée le {new Date(pk.createdAt).toLocaleDateString()}</span>
+                    </div>
+                  </div>
+                  <button
+                    class="apple-btn icon ghost danger small"
+                    onclick={() => handleDeletePasskey(pk.id)}
+                    disabled={deletingPasskeyId === pk.id}
+                    title="Supprimer la passkey"
+                  >
+                    {#if deletingPasskeyId === pk.id}
+                      <Icon icon="ph:spinner" class="spin" />
+                    {:else}
+                      <Icon icon="ph:trash" />
+                    {/if}
+                  </button>
+                </div>
+              {/each}
+            </div>
+          {:else}
+            <div class="empty-inset-card">
+              <Icon icon="ph:fingerprint" />
+              <p class="muted small mb-0">Aucune passkey enregistrée. Ajoutez-en une pour accélérer vos connexions.</p>
+            </div>
+          {/if}
         {/if}
 
       <!-- ── Tab 7: Abonnement Pro ── -->
@@ -1022,50 +1078,215 @@
           <p class="muted">Un sanctuaire pérenne pour votre réflexion et vos écrits indépendants.</p>
         </header>
 
-        <div class="pro-plan-card mb-1">
-          <div class="plan-header">
-            <div>
-              <span class="plan-tier-tag">
-                {currentUser.tier === "paid" ? "Standard Pro 🌱" : "Formule Gratuite 🍁"}
-              </span>
-              <h3 class="plan-price">
-                {currentUser.tier === "paid" ? "80 $ / an" : "0 $ / toujours"}
-              </h3>
+        <!-- Subscription Pitch Card (Visible if !isPro) -->
+        {#if !isPro}
+          <div class="pro-plan-card mb-1">
+            <div class="plan-header">
+              <div>
+                <span class="plan-tier-tag">Standard Pro 🌱</span>
+                <h3 class="plan-price">80 $ / an</h3>
+              </div>
+              <button
+                class="apple-btn primary"
+                onclick={handleBilling}
+                disabled={stripeLoading}
+              >
+                {#if stripeLoading}
+                  <Icon icon="ph:spinner" class="spin mr-quarter" />
+                  <span>Chargement...</span>
+                {:else if !currentUser?.isAuthenticated}
+                  <Icon icon="ph:sparkle" class="mr-quarter" />
+                  <span>S'abonner à Pro (80 $/an)</span>
+                {:else}
+                  <Icon icon="ph:sparkle" class="mr-quarter" />
+                  <span>Passer à Pro (80 $/an)</span>
+                {/if}
+              </button>
             </div>
-            <button
-              class="apple-btn {currentUser.tier === 'paid' ? 'outline' : 'primary'}"
-              onclick={handleBilling}
-              disabled={stripeLoading}
-            >
-              {#if stripeLoading}
-                <Icon icon="ph:spinner" class="spin mr-quarter" />
-                <span>Chargement...</span>
-              {:else if currentUser.tier === "paid"}
-                <Icon icon="ph:credit-card" class="mr-quarter" />
-                <span>Gérer l'abonnement</span>
-              {:else}
-                <Icon icon="ph:sparkle" class="mr-quarter" />
-                <span>Passer à Pro (80 $/an)</span>
-              {/if}
-            </button>
+
+            <p class="muted small mb-half">
+              Soutenez le développement d'un web calme et souverain, sans pistage ni algorithmes.
+            </p>
+
+            <div class="plan-perks-grid">
+              <div class="perk-item">
+                <Icon icon="ph:check" class="perk-check" />
+                <span>Domaine personnalisé illimité</span>
+              </div>
+              <div class="perk-item">
+                <Icon icon="ph:check" class="perk-check" />
+                <span>Notes privées & notes protégées par mot de passe</span>
+              </div>
+              <div class="perk-item">
+                <Icon icon="ph:check" class="perk-check" />
+                <span>25 GB de stockage médias & images R2</span>
+              </div>
+              <div class="perk-item">
+                <Icon icon="ph:check" class="perk-check" />
+                <span>Synchronisation Obsidian en temps réel</span>
+              </div>
+            </div>
+          </div>
+        {:else}
+          <!-- Subscribed Status Banner (Displayed when isPro) -->
+          <div class="pro-active-card mb-1">
+            <div class="pro-active-header">
+              <div class="pro-active-badge">
+                <span class="plan-pill pro">PRO</span>
+                <span class="pro-active-title">Abonnement Standard Pro actif</span>
+              </div>
+              <button
+                class="apple-btn outline small"
+                onclick={handleBilling}
+                disabled={stripeLoading}
+              >
+                {#if stripeLoading}
+                  <Icon icon="ph:spinner" class="spin mr-quarter" />
+                  <span>Chargement...</span>
+                {:else}
+                  <Icon icon="ph:credit-card" class="mr-quarter" />
+                  <span>Gérer la facturation sur Stripe</span>
+                {/if}
+              </button>
+            </div>
+            <p class="muted small mb-0">
+              Votre formule Standard Pro (80 $/an) est active. Vous bénéficiez de toutes les fonctionnalités et réglages de souveraineté.
+            </p>
+          </div>
+        {/if}
+
+        <!-- The Pro Settings (Locked/greyed out when !isPro, Enabled when isPro) -->
+        <div class="pro-settings-section" class:locked={!isPro}>
+          {#if !isPro}
+            <div class="pro-locked-banner">
+              <Icon icon="ph:lock-key" />
+              <span>Réglages débloqués avec votre abonnement Standard Pro</span>
+            </div>
+          {/if}
+
+          <!-- Group 1: Facturation & Reçus Stripe -->
+          <h4 class="section-title">Facturation & Reçus fiscaux</h4>
+          <div class="settings-group mb-1">
+            <div class="settings-row">
+              <div class="row-label">
+                <span class="title">Portail client Stripe</span>
+                <span class="subtitle">Consultez l'historique de vos paiements, téléchargez vos reçus et modifiez votre carte.</span>
+              </div>
+              <div class="row-control">
+                <button
+                  class="apple-btn outline small"
+                  onclick={handleBilling}
+                  disabled={!isPro || stripeLoading}
+                >
+                  <Icon icon="ph:credit-card" class="mr-quarter" />
+                  <span>Accéder au portail Stripe</span>
+                </button>
+              </div>
+            </div>
           </div>
 
-          <div class="plan-perks-grid">
-            <div class="perk-item">
-              <Icon icon="ph:check" class="perk-check" />
-              <span>Domaine personnalisé illimité</span>
+          <!-- Group 2: Domaine personnalisé -->
+          <h4 class="section-title">Domaine personnalisé</h4>
+          <div class="settings-group mb-1">
+            <div class="settings-row">
+              <div class="row-label">
+                <span class="title">Nom de domaine propre</span>
+                <span class="subtitle">Publiez votre jardin sous votre propre domaine avec SSL automatique mondial.</span>
+              </div>
+              <div class="row-control">
+                {#if isPro && domainData?.domain}
+                  <span class="code-badge">{domainData.domain}</span>
+                {:else}
+                  <div class="input-with-button">
+                    <input
+                      type="text"
+                      class="apple-input small"
+                      placeholder="ex: notes.monsite.com"
+                      bind:value={domainInput}
+                      disabled={!isPro || isSavingDomain}
+                    />
+                    <button
+                      class="apple-btn primary small"
+                      onclick={handleSetDomain}
+                      disabled={!isPro || !domainInput.trim() || isSavingDomain}
+                    >
+                      {#if isSavingDomain}
+                        <Icon icon="ph:spinner" class="spin" />
+                      {:else}
+                        <span>Lier</span>
+                      {/if}
+                    </button>
+                  </div>
+                {/if}
+              </div>
             </div>
-            <div class="perk-item">
-              <Icon icon="ph:check" class="perk-check" />
-              <span>Notes privées & notes protégées par mot de passe</span>
+            <div class="settings-row">
+              <div class="row-label">
+                <span class="title">Cible DNS (CNAME)</span>
+                <span class="subtitle">Enregistrement CNAME à pointer chez votre registraire DNS.</span>
+              </div>
+              <div class="row-control">
+                <code class="dns-code">cname.standard.garden</code>
+              </div>
             </div>
-            <div class="perk-item">
-              <Icon icon="ph:check" class="perk-check" />
-              <span>25 GB de stockage médias & images R2</span>
+          </div>
+
+          <!-- Group 3: Obsidian & Clé d'API -->
+          <h4 class="section-title">Obsidian & Synchronisation</h4>
+          <div class="settings-group mb-1">
+            <div class="settings-row">
+              <div class="row-label">
+                <span class="title">Jeton d'API sécurisé</span>
+                <span class="subtitle">À renseigner dans les réglages du plugin Obsidian Standard Garden.</span>
+              </div>
+              <div class="row-control">
+                <div class="api-key-box">
+                  <span class="key-text ellipsis font-mono">
+                    {isPro ? apiKeyDisplay : "stnd_live_••••••••••••••••••••••••"}
+                  </span>
+                  <button
+                    class="apple-btn ghost small icon"
+                    onclick={() => (showApiKey = !showApiKey)}
+                    disabled={!isPro}
+                    title="Afficher / Masquer"
+                  >
+                    <Icon icon={showApiKey ? "ph:eye-slash" : "ph:eye"} />
+                  </button>
+                  <button
+                    class="apple-btn ghost small icon"
+                    onclick={copyApiKey}
+                    disabled={!isPro}
+                    title="Copier la clé"
+                  >
+                    <Icon icon={apiCopied ? "ph:check" : "ph:copy"} />
+                  </button>
+                </div>
+              </div>
             </div>
-            <div class="perk-item">
-              <Icon icon="ph:check" class="perk-check" />
-              <span>Synchronisation Obsidian en temps réel</span>
+          </div>
+
+          <!-- Group 4: Quota & Stockage étendu -->
+          <h4 class="section-title">Stockage & Quota étendu</h4>
+          <div class="settings-group">
+            <div class="settings-row">
+              <div class="row-label">
+                <span class="title">Stockage R2 Cloudflare</span>
+                <span class="subtitle">Capacité étendue pour vos images, illustrations et pièces jointes.</span>
+              </div>
+              <div class="row-control">
+                <span class="code-badge">
+                  {isPro ? (quotaData?.formattedQuota || "25 GB") : "25 GB (Actuellement 1 GB)"}
+                </span>
+              </div>
+            </div>
+            <div class="settings-row">
+              <div class="row-label">
+                <span class="title">Limite de notes</span>
+                <span class="subtitle">Nombre de notes publiables sur votre jardin.</span>
+              </div>
+              <div class="row-control">
+                <span class="code-badge">{isPro ? "Illimité 🌱" : "Illimité (Actuellement 10 max)"}</span>
+              </div>
             </div>
           </div>
         </div>
@@ -1093,33 +1314,34 @@
           </div>
         </div>
 
-        <h4 class="section-title danger-title">Zone de danger</h4>
-        <div class="settings-group danger-group">
-          <div class="settings-row">
-            <div class="row-label">
-              <span class="title text-danger">Supprimer définitivement mon compte</span>
-              <span class="subtitle">
-                Supprime immédiatement toutes vos notes, vos images R2, vos clés d'API et votre profil. Action irréversible.
-              </span>
-            </div>
-            <div class="row-control">
-              <button
-                class="apple-btn danger small"
-                onclick={() => {
-                  showDeleteModal = true;
-                  deleteConfirmationInput = "";
-                }}
-              >
-                <Icon icon="ph:trash" />
-                <span>Supprimer mon compte</span>
-              </button>
+        {#if currentUser && currentUser.isAuthenticated}
+          <h4 class="section-title danger-title">Zone de danger</h4>
+          <div class="settings-group danger-group">
+            <div class="settings-row">
+              <div class="row-label">
+                <span class="title text-danger">Supprimer définitivement mon compte</span>
+                <span class="subtitle">
+                  Supprime immédiatement toutes vos notes, vos images R2, vos clés d'API et votre profil. Action irréversible.
+                </span>
+              </div>
+              <div class="row-control">
+                <button
+                  class="apple-btn danger small"
+                  onclick={() => {
+                    showDeleteModal = true;
+                    deleteConfirmationInput = "";
+                  }}
+                >
+                  <Icon icon="ph:trash" />
+                  <span>Supprimer mon compte</span>
+                </button>
+              </div>
             </div>
           </div>
-        </div>
+        {/if}
       {/if}
     </main>
   </div>
-{/if}
 
 <!-- Modal de confirmation de suppression -->
 {#if showDeleteModal}
@@ -1918,6 +2140,73 @@
     color: var(--color-foreground);
     font-size: 0.85rem;
     flex-shrink: 0;
+  }
+
+  /* ─── Pro Tab & Locked Section ─── */
+  .pro-settings-section {
+    margin-top: var(--space);
+    transition: opacity 0.2s ease, filter 0.2s ease;
+  }
+
+  .pro-settings-section.locked {
+    opacity: 0.55;
+    pointer-events: none;
+    user-select: none;
+    filter: grayscale(0.2);
+  }
+
+  .pro-locked-banner {
+    display: flex;
+    align-items: center;
+    gap: var(--space-d2);
+    padding: var(--space-d2) var(--space);
+    background: var(--color-surface-low);
+    border: 1px dashed var(--color-border);
+    border-radius: 8px;
+    font-size: 0.82rem;
+    color: var(--color-foreground);
+    margin-bottom: var(--space);
+  }
+
+  .pro-active-card {
+    padding: var(--space);
+    border-radius: 10px;
+    background: var(--color-surface-low);
+    border: 1px solid var(--color-border);
+  }
+
+  .pro-active-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: var(--space-d3);
+  }
+
+  .pro-active-badge {
+    display: flex;
+    align-items: center;
+    gap: var(--space-d2);
+  }
+
+  .pro-active-title {
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: var(--color-foreground);
+  }
+
+  .input-with-button {
+    display: flex;
+    align-items: center;
+    gap: var(--space-d2);
+  }
+
+  .dns-code {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.78rem;
+    padding: 2px 6px;
+    background: var(--color-surface-high);
+    border-radius: 4px;
+    color: var(--color-foreground);
   }
 
   .passkey-icon {
