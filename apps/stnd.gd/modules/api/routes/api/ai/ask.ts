@@ -62,10 +62,15 @@ export async function POST({ request, locals }: any) {
     return json({ error: "Invalid JSON body" }, 400);
   }
 
-  const { question = "" } = body;
+  const { question = "", scope } = body;
   if (!question.trim()) {
     return json({ error: "Empty question" }, 400);
   }
+
+  // Détection d'intention explicite d'interroger le Mycélium / Communs
+  const myceliumPattern = /\b(myc[eé]lium|communs?|commons?|les autres|d'autres jardiniers|d'autres auteurs|le r[eé]seau|the network|other gardeners|other authors)\b/i;
+  const hasMyceliumIntent = myceliumPattern.test(question);
+  const isMyceliumQuery = scope === "mycelium" || hasMyceliumIntent;
 
   try {
     // 1. Vectoriser la question
@@ -97,6 +102,8 @@ export async function POST({ request, locals }: any) {
       ? (root.garden?.owner?.raw?.id ?? null)
       : null;
 
+    let myceliumHints: { count: number; authors: string[] } | null = null;
+
     if (gardenOwnerId) {
       const isGardenOwner = userId === gardenOwnerId;
       conditions.push("n.owner_id = ?");
@@ -105,11 +112,48 @@ export async function POST({ request, locals }: any) {
     } else if (isAnonymous) {
       // Les visiteurs anonymes ont uniquement accès aux notes publiques de tout le réseau
       conditions.push("n.visibility = 'public'");
+    } else if (isMyceliumQuery) {
+      // Requête étendue au Mycélium public :
+      // Notes personnelles de l'auteur (non privées) + Notes publiques des autres auteurs
+      conditions.push("((n.owner_id = ? AND n.visibility != 'private') OR (n.owner_id != ? AND n.visibility = 'public'))");
+      queryParams.push(userId, userId);
     } else {
       // L'artisan connecté recherche dans ses propres notes (excluant les privées)
       conditions.push("n.owner_id = ?");
       queryParams.push(userId);
       conditions.push("n.visibility != 'private'");
+
+      // Vérifier proactivement s'il y a des notes publiques de tiers dans les candidats
+      try {
+        const publicCheckQuery = `SELECT n.id, n.title, u.username
+          FROM notes n
+          LEFT JOIN "user" u ON n.owner_id = u.id
+          WHERE n.nano_id IN (${placeholders})
+            AND n.composted = 0
+            AND n.owner_id != ?
+            AND n.visibility = 'public'
+          LIMIT 5`;
+        const { results: pubMatches } = await root.db
+          .prepare(publicCheckQuery)
+          .bind(...candidateIds, userId)
+          .all();
+
+        if (pubMatches && pubMatches.length > 0) {
+          const authors = Array.from(
+            new Set(
+              pubMatches
+                .map((m: any) => (m.username ? `@${m.username.replace(/^@/, "")}` : null))
+                .filter(Boolean)
+            )
+          ) as string[];
+          myceliumHints = {
+            count: pubMatches.length,
+            authors,
+          };
+        }
+      } catch (e) {
+        console.warn("Could not check public mycelium hints:", e);
+      }
     }
 
     const queryStr = `SELECT n.id, n.nano_id, n.slug, n.owner_id, n.title, n.content, n.created_at, n.updated_at, u.username
@@ -148,13 +192,26 @@ export async function POST({ request, locals }: any) {
     const seenSlugs = new Set<string>();
     const allNotes: any[] = [];
     for (const note of [...recentNotes, ...(semanticNotes || [])]) {
-      if (note?.slug && !seenSlugs.has(note.slug)) {
-        seenSlugs.add(note.slug);
+      const key = `${note.owner_id || ""}:${note.slug}`;
+      if (note?.slug && !seenSlugs.has(key)) {
+        seenSlugs.add(key);
         allNotes.push(note);
       }
     }
 
     if (allNotes.length === 0) {
+      if (myceliumHints && myceliumHints.count > 0) {
+        const authorsList = myceliumHints.authors.length > 0 ? ` (notamment de ${myceliumHints.authors.join(", ")})` : "";
+        return json(
+          {
+            success: true,
+            answer: `Je n'ai pas trouvé de notes sur ce sujet dans votre jardin personnel. En revanche, le Mycélium public contient ${myceliumHints.count} réflexion(s) d'autres jardiniers${authorsList}. Souhaitez-vous que j'explore le Mycélium ?`,
+            mycelium_hints: myceliumHints,
+            scope: "garden",
+          },
+          200
+        );
+      }
       return json({ answer: "Hyphe couldn't find relevant or accessible notes in your garden to answer this question." }, 200);
     }
 
@@ -172,7 +229,7 @@ export async function POST({ request, locals }: any) {
     const isGardenOwner = userId && (!gardenOwnerId || userId === gardenOwnerId);
     const userLabel = username ? `@${username}` : (userId ? "Author" : "Anonymous Visitor");
 
-    const systemPrompt = `You are Hyphe, the connected semantic intelligence of standard.garden.
+    let systemPrompt = `You are Hyphe, the connected semantic intelligence of standard.garden.
 You are conversing with ${userLabel} ${isGardenOwner ? "(the gardener and author of this garden)" : "(a visitor)"}.
 
 Core instructions:
@@ -182,6 +239,13 @@ Core instructions:
 4. When asked for their latest or recent note(s) ("ma dernière note", "mes notes récentes"), check the Date fields in the notes authored by Current User to identify chronologically the most recent one(s).
 5. Always reply in the same language as the user's question (French if the question is in French, English if in English).
 6. Be concise, organic, polite, and direct.`;
+
+    if (isMyceliumQuery) {
+      systemPrompt += `\n7. Mycelium exploration: You are synthesizing thoughts from both Current User and other gardeners in the public Mycelium. When citing notes from other authors, explicitly mention their author handle (e.g. "Comme le formule @username dans [Titre](lien)..."). Clearly distinguish Current User's ideas from those in the Commons.`;
+    } else if (myceliumHints && myceliumHints.count > 0) {
+      const authorsStr = myceliumHints.authors.length > 0 ? ` (notamment de ${myceliumHints.authors.join(", ")})` : "";
+      systemPrompt += `\n7. Proactive Mycelium hint: After answering the user's question from their personal garden, add a brief, natural one-sentence note at the very end mentioning that the public Mycelium also has ${myceliumHints.count} note(s) on this topic${authorsStr}, and invite them to explore the Mycelium if they wish. Do not reveal the content of those public notes yet.`;
+    }
 
     const contextText = allNotes
       .map((n: any) => {
@@ -209,7 +273,12 @@ ${n.content}
 
     const answer = (aiResult?.response || "").trim();
 
-    return json({ success: true, answer }, 200);
+    return json({
+      success: true,
+      answer,
+      mycelium_hints: myceliumHints,
+      scope: isMyceliumQuery ? "mycelium" : "garden",
+    }, 200);
   } catch (error: any) {
     console.error("Erreur RAG :", error);
     return json({ error: `Error generating response: ${error.message || error}` }, 500);
