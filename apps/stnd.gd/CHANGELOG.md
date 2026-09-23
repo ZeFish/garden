@@ -1,5 +1,14 @@
 # stnd-gd
 
+## 0.3.23
+
+### Patch Changes
+
+- Updated dependencies
+  - @stnd/account@0.2.11
+  - @stnd/launcher@1.0.16
+  - @stnd/core@0.22.21
+
 ## 0.3.22
 
 ### Patch Changes

@@ -1,5 +1,11 @@
 # @stnd/core
 
+## 0.22.21
+
+### Patch Changes
+
+- @stnd/launcher@1.0.16
+
 ## 0.22.20
 
 ### Patch Changes
