@@ -180,12 +180,12 @@ Built on `@stnd/core`. The profile-note model shipped 2026-06-15; custom-domain 
 
 - [x] Group the 10 flat settings tabs into **Atelier / Garden** families; move inline nav
   styles to a class; visual separator between the two.
-- [x] Enrich the connected-account card with real server stats (last sync, views).
-- [ ] Magic-icon sub-item: a modal when publishing without the right key. [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: app] *(Ticket : [[Tickets/T48 - Plugin Obsidian Emplacement Icone Statut et Modal Cle Manquante|T48]])*
-- [ ] The magic icon that acts as a status, could be nice to have a dropdown for its use in the parameters,… Hide - Tab bar - Status bar. That way user can have it either very accessible or following the obsidian interface philosophy [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: app] *(Ticket : [[Tickets/T48 - Plugin Obsidian Emplacement Icone Statut et Modal Cle Manquante|T48]])*
+- [x] Enrich the connected-account card and user avatar menu with real server stats (last sync, views, storage quota gauge and notes count). *(Ticket : [[Tickets/T16 - Menu Avatar Jauge des Quotas de Stockage|T16]])*
+- [x] Magic-icon sub-item: a modal when publishing without the right key. [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: app] *(Ticket : [[Tickets/T48 - Plugin Obsidian Emplacement Icone Statut et Modal Cle Manquante|T48]])*
+- [x] The magic icon that acts as a status, could be nice to have a dropdown for its use in the parameters,… Hide - Tab bar - Status bar. That way user can have it either very accessible or following the obsidian interface philosophy [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: app] *(Ticket : [[Tickets/T48 - Plugin Obsidian Emplacement Icone Statut et Modal Cle Manquante|T48]])*
 - [x] Verify the `graft:` top-level manifest key isn’t dead (same cause as the old `launcher:` bug). Confirmed 2026-07-29: no module declares a bare top-level `graft:` key anymore — `graft-cite` correctly registers under `hooks["graft:action"]` (loader only reads `def.hooks`), and `GraftToolbar.svelte` reads `extensions["graft:action"]`. *"Quote Selection"* does fire.
-- [ ] Open UX question (not a bug): the *"Quote Selection"* toolbar fires too often — restrict it to trigger only on selections inside `.prose` content, not on system buttons/menus. [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: app] *(Ticket : [[Tickets/T49 - Toolbar Quote Selection Restreinte au Contenu Prose|T49]])*
-- [ ] Editor floating selection bar should offer bold/italic/etc formatting options. [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: app] *(Ticket : [[Tickets/T50 - Editeur Barre Flottante Formatage Gras Italique Lien|T50]])*
+- [x] Open UX question (not a bug): the *"Quote Selection"* toolbar fires too often — restrict it to trigger only on selections inside `.prose` content, not on system buttons/menus. [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: app] *(Ticket : [[Tickets/T49 - Toolbar Quote Selection Restreinte au Contenu Prose|T49]])*
+- [x] Editor floating selection bar should offer bold/italic/etc formatting options. [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: app] *(Ticket : [[Tickets/T50 - Editeur Barre Flottante Formatage Gras Italique Lien|T50]])*
 
 ### Bulk publish — *“upload my whole photo portfolio with confidence”*
 
@@ -198,8 +198,8 @@ Driving criterion = **confidence**: see it progress · re-run without re-uploadi
 
 ### Misc
 
-- [ ] Remove image-zoom on mobile [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: app] *(Ticket : [[Tickets/T52 - Desactivation Image Zoom sur Mobile|T52]])*
-- [ ] support `==highlight==` [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: app] *(Ticket : [[Tickets/T53 - Support Syntaxe Surlignage Highlight dans le Press|T53]])*
+- [x] Remove image-zoom on mobile [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: app] *(Ticket : [[Tickets/T52 - Desactivation Image Zoom sur Mobile|T52]])*
+- [x] support `==highlight==` [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: app] *(Ticket : [[Tickets/T53 - Support Syntaxe Surlignage Highlight dans le Press|T53]])*
 - [ ] power-user “space → next media / screen separation” syntax [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: app] *(Ticket : [[Tickets/T54 - Syntaxe Power User Transitions Ecran et Medias|T54]])*
 - [ ] a *“Bear”*-like theme (software look). [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: app] *(Ticket : [[Tickets/T55 - Nouveau Theme Style Bear Apparence Logicielle|T55]])*
 - [ ] About the editor, since we are vertically sliced, it might be a good idea to disable as many module as needed to have the currently mvp. We could simplify our life to only publish from obsidian for now. So we might just put the editor down for a moment. we allow anonymous import and obsidian thats it, once its verified, bring back edit mode (wich I guess wont take too long) [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: app] *(Ticket : [[Tickets/T57 - Simplification MVP Focus Publication Obsidian et Pause Editeur Web|T57]])*

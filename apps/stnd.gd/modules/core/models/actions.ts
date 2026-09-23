@@ -482,6 +482,19 @@ export const actions = {
       return { success: true };
     },
   }),
+
+  getUserQuota: defineAction({
+    accept: "json",
+    handler: async (_input, context) => {
+      const { locals } = context;
+      const user = locals.root?.user?.raw;
+      if (!user?.id) throw new Error("Unauthorized");
+      const db = locals.root.db;
+      const { getUserStorageUsage } = await import("./StorageQuota");
+      const stats = await getUserStorageUsage(db, user.id, user.tier || "free");
+      return stats;
+    },
+  }),
 };
 
 export default actions;

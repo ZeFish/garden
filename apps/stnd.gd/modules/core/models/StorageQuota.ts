@@ -21,8 +21,25 @@ export interface StorageUsage {
   usedBytes: number;
   quotaBytes: number;
   remainingBytes: number;
+  percentUsed: number;
   isExceeded: boolean;
   tier: string;
+  notesCount: number;
+  formattedUsed: string;
+  formattedQuota: string;
+}
+
+/**
+ * Formats a byte count into a human-readable string (e.g. "2.4 MB", "1 GB").
+ */
+export function formatBytes(bytes: number): string {
+  if (bytes <= 0 || isNaN(bytes)) return "0 B";
+  const k = 1024;
+  const sizes = ["B", "KB", "MB", "GB", "TB"];
+  const i = Math.min(sizes.length - 1, Math.floor(Math.log(bytes) / Math.log(k)));
+  const val = bytes / Math.pow(k, i);
+  const formatted = val % 1 === 0 ? val.toString() : parseFloat(val.toFixed(1)).toString();
+  return `${formatted} ${sizes[i]}`;
 }
 
 /**
@@ -40,8 +57,12 @@ export async function getUserStorageUsage(
       usedBytes: 0,
       quotaBytes,
       remainingBytes: quotaBytes,
+      percentUsed: 0,
       isExceeded: false,
       tier: userTier,
+      notesCount: 0,
+      formattedUsed: "0 B",
+      formattedQuota: formatBytes(quotaBytes),
     };
   }
 
@@ -55,15 +76,35 @@ export async function getUserStorageUsage(
     .bind(userId)
     .first();
 
+  let notesCount = 0;
+  try {
+    const notesRow = await db
+      .prepare(
+        `SELECT COUNT(*) AS notes_count
+         FROM notes
+         WHERE owner_id = ? AND composted = 0`,
+      )
+      .bind(userId)
+      .first();
+    notesCount = Number(notesRow?.notes_count || 0);
+  } catch {
+    notesCount = 0;
+  }
+
   const usedBytes = Number(row?.total_size || 0);
   const remainingBytes = Math.max(0, quotaBytes - usedBytes);
+  const percentUsed = quotaBytes > 0 ? (usedBytes / quotaBytes) * 100 : 0;
 
   return {
     usedBytes,
     quotaBytes,
     remainingBytes,
+    percentUsed: Math.min(100, Math.round(percentUsed * 10) / 10),
     isExceeded: usedBytes >= quotaBytes,
     tier: userTier,
+    notesCount,
+    formattedUsed: formatBytes(usedBytes),
+    formattedQuota: formatBytes(quotaBytes),
   };
 }
 

@@ -5,6 +5,7 @@ import {
   getUserStorageUsage,
   getNoteStorageUsage,
   assertStorageQuota,
+  formatBytes,
 } from "../StorageQuota";
 
 function createMockDb(totalSizeResult: number = 0) {
@@ -111,8 +112,85 @@ describe("StorageQuota", () => {
       expect(usage.usedBytes).toBe(200 * 1024 * 1024);
       expect(usage.quotaBytes).toBe(1024 * 1024 * 1024);
       expect(usage.remainingBytes).toBe(824 * 1024 * 1024);
+      expect(usage.percentUsed).toBe(19.5);
       expect(usage.isExceeded).toBe(false);
       expect(usage.tier).toBe("free");
+      expect(usage.formattedUsed).toBe("200 MB");
+      expect(usage.formattedQuota).toBe("1 GB");
+    });
+
+    it("returns correct formatted string for paid tier and counts notes", async () => {
+      const db = {
+        prepare: vi.fn((sql: string) => ({
+          bind: vi.fn(() => ({
+            first: vi.fn().mockImplementation(async () => {
+              if (sql.includes("COUNT")) return { notes_count: 42 };
+              return { total_size: 2.5 * 1024 * 1024 * 1024 }; // 2.5 GB
+            }),
+          })),
+        })),
+      };
+
+      const usage = await getUserStorageUsage(db, "user-pro", "paid");
+      expect(usage.usedBytes).toBe(2.5 * 1024 * 1024 * 1024);
+      expect(usage.quotaBytes).toBe(25 * 1024 * 1024 * 1024);
+      expect(usage.percentUsed).toBe(10);
+      expect(usage.notesCount).toBe(42);
+      expect(usage.formattedUsed).toBe("2.5 GB");
+      expect(usage.formattedQuota).toBe("25 GB");
+    });
+  });
+
+  describe("formatBytes utility", () => {
+    it("formats bytes into human readable representations", () => {
+      expect(formatBytes(0)).toBe("0 B");
+      expect(formatBytes(1024)).toBe("1 KB");
+      expect(formatBytes(500 * 1024)).toBe("500 KB");
+      expect(formatBytes(2.4 * 1024 * 1024)).toBe("2.4 MB");
+      expect(formatBytes(1024 * 1024 * 1024)).toBe("1 GB");
+      expect(formatBytes(25 * 1024 * 1024 * 1024)).toBe("25 GB");
+    });
+  });
+
+  describe("actions.getUserQuota", () => {
+    it("returns quota usage for authenticated user", async () => {
+      const { actions } = await import("../actions");
+      const db = createMockDb(150 * 1024 * 1024);
+      const mockContext = {
+        locals: {
+          root: {
+            db,
+            user: {
+              raw: {
+                id: "user-test",
+                tier: "free",
+                isAuthenticated: true,
+              },
+            },
+          },
+        },
+      };
+
+      const result = await (actions.getUserQuota as any).handler(undefined, mockContext);
+      expect(result.usedBytes).toBe(150 * 1024 * 1024);
+      expect(result.formattedUsed).toBe("150 MB");
+      expect(result.formattedQuota).toBe("1 GB");
+      expect(result.tier).toBe("free");
+    });
+
+    it("throws unauthorized when no user is present", async () => {
+      const { actions } = await import("../actions");
+      const mockContext = {
+        locals: {
+          root: {
+            user: null,
+          },
+        },
+      };
+
+      await expect(
+        (actions.getUserQuota as any).handler(undefined, mockContext),
+      ).rejects.toThrow(/Unauthorized/);
     });
   });
 });
