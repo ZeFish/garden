@@ -55,3 +55,4 @@ Hyphe est accessible à deux endroits stratégiques dans votre flux de travail :
 ### 2. Dans l'Extension Obsidian (obsidian-standard-garden)
 * Raccourci : Palette de commandes Obsidian (`Cmd + P`) $\rightarrow$ **« Ask Hyphe »**.
 * Ouvre une modal soignée dans Obsidian qui interroge à distance Hyphe via l'API sécurisée.
+* **Important** : Hyphe s'exécute en ligne sur `standard.garden` et effectue sa recherche sémantique uniquement sur les notes que vous avez publiées (`publish: true`). Vos brouillons locaux et vos notes non publiées dans votre coffre Obsidian restent strictement privés et ne sont jamais consultés ni envoyés au cloud.
