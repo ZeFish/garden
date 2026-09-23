@@ -226,7 +226,7 @@ const bubbleIcons = Object.fromEntries(
     padding: var(--space-d4) var(--space-d4) var(--space-d4) var(--space);
     background: var(--color-surface-low);
     border-radius: 999px;
-    box-shadow: var(--shadow-raised), var(--shadow-lg);
+    box-shadow: var(--shadow-hover);
   }
 
   .toolbar__section {
@@ -270,7 +270,7 @@ const bubbleIcons = Object.fromEntries(
     width: 100%;
     height: 100%;
     border-radius: 50%;
-    box-shadow: var(--shadow-raised);
+    box-shadow: var(--shadow);
     cursor: pointer;
   }
 
@@ -295,7 +295,7 @@ const bubbleIcons = Object.fromEntries(
     background: var(--color-background);
     padding: var(--space-2);
     border-radius: var(--radius);
-    box-shadow: var(--shadow-raised), var(--shadow-lg);
+    box-shadow: var(--shadow-hover);
     display: flex;
     flex-direction: column;
     gap: 0;
@@ -438,7 +438,9 @@ const bubbleIcons = Object.fromEntries(
     color: inherit;
     border-radius: 50%;
     cursor: pointer;
-    transition: background 0.15s ease, color 0.15s ease;
+    transition:
+      background 0.15s ease,
+      color 0.15s ease;
   }
 
   .editor__selection-bubble button:hover {

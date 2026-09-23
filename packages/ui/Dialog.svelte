@@ -53,7 +53,7 @@
     color: var(--color-foreground);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-raised);
+    box-shadow: var(--shadow);
   }
   .std-modal[open] { display: flex; flex-direction: column; }
   .std-modal::backdrop { background: rgb(0 0 0 / 0.65); backdrop-filter: blur(8px); }

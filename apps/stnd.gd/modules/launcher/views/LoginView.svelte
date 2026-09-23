@@ -498,7 +498,7 @@
     padding: 0 var(--space-d2);
     border: var(--border);
     background-color: var(--color-surface-high);
-    box-shadow: var(--shadow-raised);
+    box-shadow: var(--shadow);
     transition: all var(--transition-fast);
     cursor: text;
   }

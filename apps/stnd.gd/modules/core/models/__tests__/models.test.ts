@@ -523,4 +523,101 @@ accent: "#ff0000"
       expect(note.cascadedFrontmatter["garden-launcher"]).toBe(false);
     });
   });
+
+  describe("syncRootNoteFrontmatter (Profile Note / Index sync)", () => {
+    it("updates existing root note frontmatter without losing content", async () => {
+      const { syncRootNoteFrontmatter } = await import("../actions");
+      const { parseFrontmatter } = await import("@stnd/press/helpers");
+
+      let updatedContent = "";
+      const mockDb = {
+        prepare: (query: string) => ({
+          bind: (...args: any[]) => ({
+            first: async () => ({
+              nano_id: "root-note-1",
+              owner_id: "user-1",
+              slug: "",
+              content: "---\ntitle: Alice Garden\npermalink: /\nmycelium: true\n---\n\n# Welcome\n\nThis is my sanctuary.",
+            }),
+            run: async () => {},
+          }),
+        }),
+      };
+
+      const mockRoot = {
+        db: mockDb,
+        user: { raw: { id: "user-1", username: "alice" } },
+        waitUntil: (p: any) => {},
+      };
+
+      // Spy on Note.update
+      const updateSpy = vi.spyOn(Note, "update").mockImplementation(async (r: any, id: string, data: any) => {
+        updatedContent = data.content;
+        return {} as any;
+      });
+
+      await syncRootNoteFrontmatter(mockRoot, "user-1", {
+        mycelium: false,
+        domain: "alice.notes",
+      });
+
+      expect(updateSpy).toHaveBeenCalledWith(
+        mockRoot,
+        "root-note-1",
+        expect.objectContaining({
+          content: expect.stringContaining("permalink: /"),
+        }),
+      );
+
+      const parsed = parseFrontmatter(updatedContent);
+      expect(parsed.frontmatter.mycelium).toBe(false);
+      expect(parsed.frontmatter.domain).toBe("alice.notes");
+      expect(parsed.frontmatter.permalink).toBe("/");
+      expect(parsed.body).toBe("# Welcome\n\nThis is my sanctuary.");
+
+      updateSpy.mockRestore();
+    });
+
+    it("removes frontmatter keys when null is passed", async () => {
+      const { syncRootNoteFrontmatter } = await import("../actions");
+      const { parseFrontmatter } = await import("@stnd/press/helpers");
+
+      let updatedContent = "";
+      const mockDb = {
+        prepare: (query: string) => ({
+          bind: (...args: any[]) => ({
+            first: async () => ({
+              nano_id: "root-note-1",
+              owner_id: "user-1",
+              slug: "",
+              content: "---\ntitle: Alice\npermalink: /\ndomain: old.domain.com\n---\n\nBody content",
+            }),
+            run: async () => {},
+          }),
+        }),
+      };
+
+      const mockRoot = {
+        db: mockDb,
+        user: { raw: { id: "user-1", username: "alice" } },
+        waitUntil: (p: any) => {},
+      };
+
+      const updateSpy = vi.spyOn(Note, "update").mockImplementation(async (r: any, id: string, data: any) => {
+        updatedContent = data.content;
+        return {} as any;
+      });
+
+      await syncRootNoteFrontmatter(mockRoot, "user-1", {
+        domain: null,
+      });
+
+      const parsed = parseFrontmatter(updatedContent);
+      expect(parsed.frontmatter.domain).toBeUndefined();
+      expect(parsed.frontmatter.permalink).toBe("/");
+      expect(parsed.body).toBe("Body content");
+
+      updateSpy.mockRestore();
+    });
+  });
 });

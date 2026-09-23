@@ -156,6 +156,16 @@ export const actions = {
         throw new Error(result.error);
       }
 
+      // Synchronize root note frontmatter so Obsidian sync reflects the domain
+      try {
+        const { syncRootNoteFrontmatter } = await import("@modules/core/models/actions");
+        await syncRootNoteFrontmatter(root, author.raw.id, {
+          domain: input.domain,
+        });
+      } catch (syncErr) {
+        log.warn("Failed to sync root note frontmatter for domain:", syncErr);
+      }
+
       log.info("Custom domain set", {
         userId: author.raw.id,
         domain: input.domain,
@@ -220,6 +230,18 @@ export const actions = {
       }
 
       await author.removeCustomDomain();
+
+      // Synchronize root note frontmatter so Obsidian sync drops the domain key
+      try {
+        const { syncRootNoteFrontmatter } = await import("@modules/core/models/actions");
+        await syncRootNoteFrontmatter(root, author.raw.id, {
+          domain: null,
+          garden_domain: null,
+        });
+      } catch (syncErr) {
+        log.warn("Failed to sync root note frontmatter for domain removal:", syncErr);
+      }
+
       return { success: true };
     },
   }),

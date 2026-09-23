@@ -1571,7 +1571,7 @@
     cursor: pointer;
     user-select: none;
     background: var(--color-surface);
-    box-shadow: var(--shadow-raised);
+    box-shadow: var(--shadow);
   }
   .lab-section-head:hover {
     background: var(--color-surface);
@@ -1708,7 +1708,7 @@
     justify-content: space-evenly;
     gap: var(--space-half);
     padding: var(--space-half) var(--space);
-    box-shadow: var(--shadow-raised);
+    box-shadow: var(--shadow);
     flex-shrink: 0;
     background: var(--color-surface-low);
   }
@@ -1759,7 +1759,7 @@
     border: var(--border);
     border-radius: var(--radius);
     color: var(--color-foreground);
-    box-shadow: var(--shadow-raised);
+    box-shadow: var(--shadow);
     text-align: left;
     display: inline-flex;
     align-items: center;

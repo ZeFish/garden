@@ -353,7 +353,7 @@
     text-align: left;
     outline: none;
     transition: all var(--transition-fast);
-    box-shadow: var(--shadow-raised);
+    box-shadow: var(--shadow);
 
     cursor: pointer;
     text-align: left;

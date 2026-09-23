@@ -218,7 +218,7 @@
   .path:hover,
   .path:focus-visible {
     background: var(--color-surface-highest);
-    box-shadow: var(--shadow-raised);
+    box-shadow: var(--shadow);
   }
   .path:active {
     background: var(--color-surface-low);

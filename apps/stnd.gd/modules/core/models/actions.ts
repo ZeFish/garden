@@ -518,6 +518,200 @@ export const actions = {
       return stats;
     },
   }),
+
+  // --- PRO SETTINGS & PROFILE DEFAULTS ---
+  getProSettings: defineAction({
+    accept: "json",
+    handler: async (_, context) => {
+      const { root } = context.locals;
+      if (!root?.user || !root.user.raw.isAuthenticated) {
+        throw new Error("Auth required");
+      }
+      const AuthorModel = (await import("./Author")).default;
+      const author = new AuthorModel(root, root.user.raw as any);
+      const isPro = Boolean(author.raw.isPaying);
+      const settings = author.getSettings();
+      const profileDefaults = settings.profileDefaults || {};
+
+      return {
+        success: true,
+        data: {
+          isPro,
+          mycelium:
+            profileDefaults.mycelium !== undefined
+              ? profileDefaults.mycelium !== false && profileDefaults.mycelium !== "false"
+              : true,
+          gardenLauncher:
+            profileDefaults["garden-launcher"] !== undefined
+              ? profileDefaults["garden-launcher"] !== false && profileDefaults["garden-launcher"] !== "false"
+              : true,
+          gardenBrand: profileDefaults["garden-brand"] ?? null,
+          gardenFavicon: profileDefaults["garden-favicon"] ?? null,
+          customDomain: author.raw.custom_domain || null,
+          customDomainVerified: !!author.raw.custom_domain_verified,
+        },
+      };
+    },
+  }),
+
+  updateProSettings: defineAction({
+    accept: "json",
+    input: z.object({
+      mycelium: z.boolean().optional(),
+      gardenLauncher: z.boolean().optional(),
+      gardenBrand: z.union([z.string(), z.boolean(), z.null()]).optional(),
+      gardenFavicon: z.union([z.string(), z.null()]).optional(),
+    }),
+    handler: async (input, context) => {
+      const { root } = context.locals;
+      if (!root?.user || !root.user.raw.isAuthenticated) {
+        throw new Error("Auth required");
+      }
+      const AuthorModel = (await import("./Author")).default;
+      const author = new AuthorModel(root, root.user.raw as any);
+
+      if (!author.raw.isPaying) {
+        throw new Error("Fonctionnalité réservée aux membres Standard Pro");
+      }
+
+      const updatesForFrontmatter: Record<string, any> = {};
+      const settings = author.getSettings();
+      const profileDefaults = { ...(settings.profileDefaults || {}) };
+
+      if (input.mycelium !== undefined) {
+        profileDefaults.mycelium = input.mycelium;
+        updatesForFrontmatter.mycelium = input.mycelium;
+      }
+
+      if (input.gardenLauncher !== undefined) {
+        profileDefaults["garden-launcher"] = input.gardenLauncher;
+        updatesForFrontmatter["garden-launcher"] = input.gardenLauncher;
+      }
+
+      if (input.gardenBrand !== undefined) {
+        profileDefaults["garden-brand"] = input.gardenBrand;
+        updatesForFrontmatter["garden-brand"] = input.gardenBrand;
+      }
+
+      if (input.gardenFavicon !== undefined) {
+        profileDefaults["garden-favicon"] = input.gardenFavicon;
+        updatesForFrontmatter["garden-favicon"] = input.gardenFavicon;
+      }
+
+      // 1. Update user.settings.profileDefaults in D1
+      await author.setSetting("profileDefaults", profileDefaults);
+
+      // 2. Synchronize root note frontmatter so Obsidian sync reflects it
+      await syncRootNoteFrontmatter(root, author.raw.id, updatesForFrontmatter);
+
+      return {
+        success: true,
+        data: {
+          mycelium: profileDefaults.mycelium,
+          gardenLauncher: profileDefaults["garden-launcher"],
+          gardenBrand: profileDefaults["garden-brand"],
+          gardenFavicon: profileDefaults["garden-favicon"],
+        },
+      };
+    },
+  }),
 };
+
+/**
+ * Synchronize root note (profile note, slug "") frontmatter with updated properties.
+ * Updates D1 DB and R2 content, ensuring Obsidian sync receives latest frontmatter values.
+ */
+export async function syncRootNoteFrontmatter(
+  root: any,
+  userId: string,
+  updates: Record<string, any>,
+): Promise<void> {
+  if (!root?.db || !userId) return;
+
+  try {
+    if (typeof root.waitUntil !== "function") {
+      root.waitUntil = (p: any) => p;
+    }
+    const { stringify: stringifyYaml } = await import("yaml");
+    const { parseFrontmatter } = await import("@stnd/press/helpers");
+    const { Note: NoteModel } = await import("./Note");
+
+    // Ensure root.user is set to the owner so Note ownership checks pass
+    if (!root.user || root.user.raw?.id !== userId) {
+      const User = (await import("./User")).default;
+      const userRow = await root.db
+        .prepare('SELECT * FROM "user" WHERE id = ?')
+        .bind(userId)
+        .first();
+      if (userRow) {
+        root.user = new User(userRow);
+      }
+    }
+
+    // 1. Locate root note (slug = "") for this user
+    const rootNoteRow = await root.db
+      .prepare("SELECT * FROM notes WHERE owner_id = ? AND slug = '' LIMIT 1")
+      .bind(userId)
+      .first();
+
+    if (rootNoteRow) {
+      const rawContent = rootNoteRow.content || "";
+      const { body, frontmatter: existingFm } = parseFrontmatter(rawContent);
+      const newFm = { ...(existingFm || {}) };
+
+      for (const [key, value] of Object.entries(updates)) {
+        if (value === null || value === undefined) {
+          delete newFm[key];
+        } else {
+          newFm[key] = value;
+        }
+      }
+
+      // Always guarantee permalink: "/"
+      newFm.permalink = "/";
+
+      const yamlStr = stringifyYaml(newFm).trim();
+      const newContent = `---\n${yamlStr}\n---\n\n${body}`;
+
+      // Note.update handles D1, R2, and syncProfileDefaultsCache
+      await NoteModel.update(root, rootNoteRow.nano_id, {
+        content: newContent,
+        updated_at: new Date().toISOString(),
+      });
+      log.info(`Synchronized root note frontmatter for user ${userId}`, { updates });
+    } else {
+      // If no root note exists yet, create it
+      const userRow = await root.db
+        .prepare('SELECT username FROM "user" WHERE id = ?')
+        .bind(userId)
+        .first();
+
+      const username = userRow?.username || "gardener";
+      const initialFm: Record<string, any> = {
+        title: username,
+        permalink: "/",
+        ...updates,
+      };
+
+      for (const key of Object.keys(initialFm)) {
+        if (initialFm[key] === null || initialFm[key] === undefined) {
+          delete initialFm[key];
+        }
+      }
+
+      const yamlStr = stringifyYaml(initialFm).trim();
+      const content = `---\n${yamlStr}\n---\n\n# ${username}\n\nBienvenue dans mon jardin.`;
+
+      await NoteModel.create(root, {
+        title: username,
+        content,
+        visibility: "public",
+      });
+      log.info(`Created root note with frontmatter for user ${userId}`, { updates });
+    }
+  } catch (err) {
+    log.error("Failed to sync root note frontmatter:", err);
+  }
+}
 
 export default actions;

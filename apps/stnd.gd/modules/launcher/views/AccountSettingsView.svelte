@@ -57,6 +57,16 @@
   // Stripe & Billing States
   let stripeLoading = $state(false);
 
+  // Pro Settings (Mycelium, Launcher, Brand)
+  let proSettings = $state({
+    mycelium: true,
+    gardenLauncher: true,
+    gardenBrand: null,
+    gardenFavicon: null,
+  });
+  let isLoadingProSettings = $state(false);
+  let isSavingProSetting = $state(false);
+
   // API Key States
   let apiCopied = $state(false);
   let apiRotating = $state(false);
@@ -157,6 +167,9 @@
 
     const unsubscribe = userStore.subscribe((value) => {
       currentUser = value;
+      if (value?.isAuthenticated) {
+        loadProSettings();
+      }
     });
 
     if (currentUser && currentUser.isAuthenticated) {
@@ -164,6 +177,7 @@
       loadPasskeys();
       loadQuota();
       loadPreferences();
+      loadProSettings();
     }
 
     return unsubscribe;
@@ -293,6 +307,57 @@
       console.error("Failed to load custom domain:", err);
     } finally {
       isLoadingDomain = false;
+    }
+  }
+
+  async function loadProSettings() {
+    isLoadingProSettings = true;
+    try {
+      const { data, error } = await actions.getProSettings();
+      if (!error && data?.success && data?.data) {
+        proSettings = {
+          mycelium: data.data.mycelium,
+          gardenLauncher: data.data.gardenLauncher,
+          gardenBrand: data.data.gardenBrand,
+          gardenFavicon: data.data.gardenFavicon,
+        };
+      }
+    } catch (err) {
+      console.warn("Failed to load pro settings:", err);
+    } finally {
+      isLoadingProSettings = false;
+    }
+  }
+
+  async function handleToggleProSetting(key, nextVal) {
+    if (!isPro) return;
+    const previous = proSettings[key];
+    proSettings[key] = nextVal;
+    isSavingProSetting = true;
+    try {
+      const payload = { [key]: nextVal };
+      const { data, error } = await actions.updateProSettings(payload);
+      if (error) throw new Error(error.message);
+      window.dispatchEvent(
+        new CustomEvent("toast", {
+          detail: {
+            message: "Réglage Pro synchronisé avec votre note index.",
+            type: "success",
+          },
+        })
+      );
+    } catch (err) {
+      proSettings[key] = previous; // rollback
+      window.dispatchEvent(
+        new CustomEvent("toast", {
+          detail: {
+            message: err.message || "Échec de sauvegarde du réglage Pro",
+            type: "error",
+          },
+        })
+      );
+    } finally {
+      isSavingProSetting = false;
     }
   }
 
@@ -716,7 +781,7 @@
           </div>
 
           <h4 class="section-title">Flux de syndication</h4>
-          <div class="settings-group">
+          <div class="settings-group mb-1">
             <div class="settings-row">
               <div class="row-label">
                 <span class="title">Flux RSS public</span>
@@ -727,6 +792,36 @@
                   <Icon icon="ph:rss" />
                   <span>/feed.xml</span>
                 </a>
+              </div>
+            </div>
+          </div>
+
+          <h4 class="section-title">Réseau Mycelium & Découvrabilité</h4>
+          <div class="settings-group">
+            <div class="settings-row">
+              <div class="row-label">
+                <span class="title">Connexion au réseau Mycelium</span>
+                <span class="subtitle">
+                  {proSettings.mycelium 
+                    ? "Vos notes publiques participent au graphe global et aux suggestions similaires."
+                    : "Jardin isolé : exclu de la recherche publique globale et du graphe mondial."}
+                </span>
+              </div>
+              <div class="row-control">
+                {#if isPro}
+                  <button
+                    type="button"
+                    class="apple-switch"
+                    class:active={proSettings.mycelium}
+                    disabled={isSavingProSetting}
+                    onclick={() => handleToggleProSetting("mycelium", !proSettings.mycelium)}
+                    aria-label="Basculer le réseau Mycelium"
+                  >
+                    <span class="apple-switch-thumb"></span>
+                  </button>
+                {:else}
+                  <span class="code-badge">Actif (Pro pour isoler)</span>
+                {/if}
               </div>
             </div>
           </div>
@@ -1185,7 +1280,77 @@
             </div>
           </div>
 
-          <!-- Group 2: Domaine personnalisé -->
+          <!-- Group 2: Réseau Mycelium & Souveraineté -->
+          <h4 class="section-title">Réseau Mycelium & Souveraineté</h4>
+          <div class="settings-group mb-1">
+            <div class="settings-row">
+              <div class="row-label">
+                <span class="title">Participer au réseau Mycelium</span>
+                <span class="subtitle">
+                  Si activé, vos notes publiques participent au graphe de connaissances global et aux suggestions de notes similaires. Si désactivé, votre jardin devient un sanctuaire totalement isolé, exclu de la recherche publique.
+                </span>
+              </div>
+              <div class="row-control">
+                <button
+                  type="button"
+                  class="apple-switch"
+                  class:active={proSettings.mycelium}
+                  disabled={!isPro || isSavingProSetting}
+                  onclick={() => handleToggleProSetting("mycelium", !proSettings.mycelium)}
+                  aria-label="Basculer le réseau Mycelium"
+                >
+                  <span class="apple-switch-thumb"></span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Group 3: Expérience Visiteurs & Marque Blanche -->
+          <h4 class="section-title">Expérience Visiteurs & Marque Blanche</h4>
+          <div class="settings-group mb-1">
+            <div class="settings-row">
+              <div class="row-label">
+                <span class="title">Palette de commande (Launcher) pour visiteurs</span>
+                <span class="subtitle">
+                  Permet aux visiteurs d'utiliser la palette Cmd+K sur votre domaine personnalisé. Si désactivé, votre site agit comme un site web classique sans launcher visiteur (vous conservez l'accès en tant qu'auteur).
+                </span>
+              </div>
+              <div class="row-control">
+                <button
+                  type="button"
+                  class="apple-switch"
+                  class:active={proSettings.gardenLauncher}
+                  disabled={!isPro || isSavingProSetting}
+                  onclick={() => handleToggleProSetting("gardenLauncher", !proSettings.gardenLauncher)}
+                  aria-label="Basculer le launcher pour les visiteurs"
+                >
+                  <span class="apple-switch-thumb"></span>
+                </button>
+              </div>
+            </div>
+            <div class="settings-row">
+              <div class="row-label">
+                <span class="title">Masquer la marque Standard Garden</span>
+                <span class="subtitle">
+                  Masque l'en-tête et le pied de page Standard Garden pour une expérience 100% en marque blanche souveraine (<code>garden-brand: false</code>).
+                </span>
+              </div>
+              <div class="row-control">
+                <button
+                  type="button"
+                  class="apple-switch"
+                  class:active={proSettings.gardenBrand === false}
+                  disabled={!isPro || isSavingProSetting}
+                  onclick={() => handleToggleProSetting("gardenBrand", proSettings.gardenBrand === false ? null : false)}
+                  aria-label="Masquer la marque Standard Garden"
+                >
+                  <span class="apple-switch-thumb"></span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Group 4: Domaine personnalisé -->
           <h4 class="section-title">Domaine personnalisé</h4>
           <div class="settings-group mb-1">
             <div class="settings-row">
@@ -1231,7 +1396,7 @@
             </div>
           </div>
 
-          <!-- Group 3: Obsidian & Clé d'API -->
+          <!-- Group 5: Obsidian & Clé d'API -->
           <h4 class="section-title">Obsidian & Synchronisation</h4>
           <div class="settings-group mb-1">
             <div class="settings-row">
@@ -1866,6 +2031,46 @@
     color: var(--color-foreground);
     outline: none;
     cursor: pointer;
+  }
+
+  /* ─── Apple Switch (macOS Style Toggle) ─── */
+  .apple-switch {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    width: calc(var(--space-3) * 1.5);
+    height: var(--space-3);
+    background: var(--color-surface-high, rgba(0, 0, 0, 0.15));
+    border-radius: var(--radius-full, 9999px);
+    border: 1px solid var(--color-border);
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+    padding: 2px;
+    box-sizing: border-box;
+  }
+
+  .apple-switch.active {
+    background: var(--color-foreground);
+    border-color: var(--color-foreground);
+  }
+
+  .apple-switch:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  .apple-switch-thumb {
+    width: calc(var(--space-3) - 6px);
+    height: calc(var(--space-3) - 6px);
+    background: var(--color-surface);
+    border-radius: var(--radius-full, 9999px);
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s ease;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+  }
+
+  .apple-switch.active .apple-switch-thumb {
+    transform: translateX(calc(var(--space-3) * 0.5));
+    background: var(--color-surface);
   }
 
   .code-badge {

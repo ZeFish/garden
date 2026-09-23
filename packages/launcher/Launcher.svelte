@@ -1068,7 +1068,7 @@
     color: var(--color-muted);
     border-top: var(--border);
     background-color: var(--color-surface-high);
-    box-shadow: var(--shadow-raised);
+    box-shadow: var(--shadow);
     flex-shrink: 0;
   }
 

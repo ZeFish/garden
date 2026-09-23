@@ -86,7 +86,7 @@
 
   .context-menu-item:hover:not(.disabled) {
     background: var(--color-surface-high);
-    box-shadow: var(--shadow-raised);
+    box-shadow: var(--shadow);
   }
   .context-menu-item:active:not(.disabled) {
     background: var(--color-surface-low);
