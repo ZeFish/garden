@@ -71,6 +71,97 @@ const systemActions = [
       }, 500);
     },
   },
+  {
+    trigger: "::settings",
+    meta: {
+      title: "Paramètres du Jardin",
+      desc: "Ouvrir le panneau complet des réglages (Style Apple)",
+      icon: "ph:sliders",
+      context: "garden",
+    },
+    action: async () => {
+      const { launcherView } = await import("@stnd/launcher/launcher");
+      launcherView("::settings", { tab: "general" });
+    },
+  },
+  {
+    trigger: "::theme",
+    meta: {
+      title: "Thème & Typographie",
+      desc: "Choisir le thème typographique et l'ambiance lumineuse",
+      icon: "ph:paint-brush",
+      context: "garden",
+    },
+    action: async () => {
+      const { launcherView } = await import("@stnd/launcher/launcher");
+      launcherView("::settings", { tab: "appearance" });
+    },
+  },
+  {
+    trigger: "::domain",
+    meta: {
+      title: "Domaine personnalisé",
+      desc: "Configurer votre nom de domaine et vérifier le DNS",
+      icon: "ph:globe",
+      context: "garden",
+    },
+    action: async () => {
+      const { launcherView } = await import("@stnd/launcher/launcher");
+      launcherView("::settings", { tab: "domain" });
+    },
+  },
+  {
+    trigger: "::api-key",
+    meta: {
+      title: "Clé d'API & Obsidian",
+      desc: "Afficher, copier ou faire pivoter votre clé d'API Obsidian",
+      icon: "ph:key",
+      context: "garden",
+    },
+    action: async () => {
+      const { launcherView } = await import("@stnd/launcher/launcher");
+      launcherView("::settings", { tab: "api" });
+    },
+  },
+  {
+    trigger: "::quota",
+    meta: {
+      title: "Stockage & Quotas",
+      desc: "Consulter l'utilisation de l'espace R2 et les limites de notes",
+      icon: "ph:plant",
+      context: "garden",
+    },
+    action: async () => {
+      const { launcherView } = await import("@stnd/launcher/launcher");
+      launcherView("::settings", { tab: "garden" });
+    },
+  },
+  {
+    trigger: "::passkeys",
+    meta: {
+      title: "Sécurité & Passkeys",
+      desc: "Gérer Touch ID, Face ID et l'authentification biométrique",
+      icon: "ph:fingerprint",
+      context: "garden",
+    },
+    action: async () => {
+      const { launcherView } = await import("@stnd/launcher/launcher");
+      launcherView("::settings", { tab: "security" });
+    },
+  },
+  {
+    trigger: "::pro",
+    meta: {
+      title: "Abonnement Standard Pro",
+      desc: "Gérer votre formule Pro (80 $/an) et la facturation Stripe",
+      icon: "ph:sparkle",
+      context: "garden",
+    },
+    action: async () => {
+      const { launcherView } = await import("@stnd/launcher/launcher");
+      launcherView("::settings", { tab: "billing" });
+    },
+  },
 ];
 
 export default systemActions;

@@ -4,16 +4,45 @@
     userStore,
     setUser,
     clearUser,
+    fetchUserPreferences,
+    saveUserPreferences,
   } from "@modules/core/models/User";
   import Icon from "@stnd/icon/Icon.svelte";
   import { actions } from "astro:actions";
-  import { launcherView } from "@stnd/launcher/launcher";
+  import { get } from "svelte/store";
+  import { launcherView, palette } from "@stnd/launcher/launcher";
   import { accountClient } from "@stnd/account/client";
 
-  // Props
-  let { close, back } = $props();
+  // Props from Launcher
+  let { close, back, setSize, tab = "general" } = $props();
 
   let currentUser = $state(userStore.get());
+
+  // Active Category (Apple System Settings Navigation)
+  let activeTab = $state(tab || "general");
+  let searchQuery = $state("");
+  let mobileViewingDetail = $state(Boolean(tab && tab !== "general"));
+
+  $effect(() => {
+    if (tab) {
+      activeTab = tab;
+      mobileViewingDetail = true;
+    }
+  });
+
+  // User Preferences & Garden Settings
+  let preferences = $state({
+    theme: "kernel",
+    colorMode: "auto",
+    uiLanguage: "fr",
+    gardenTitle: "",
+    defaultVisibility: "private",
+  });
+  let isSavingPreferences = $state(false);
+
+  // Quota & Storage
+  let quotaData = $state(null);
+  let isLoadingQuota = $state(false);
 
   // Custom Domain States
   let domainData = $state({ domain: null, verified: false, verificationToken: null, verifiedAt: null });
@@ -23,10 +52,13 @@
   let isVerifyingDomain = $state(false);
   let isRemovingDomain = $state(false);
 
-  // Stripe & API States
+  // Stripe & Billing States
   let stripeLoading = $state(false);
+
+  // API Key States
   let apiCopied = $state(false);
   let apiRotating = $state(false);
+  let showApiKey = $state(false);
 
   // Passkey States
   let passkeys = $state([]);
@@ -39,47 +71,96 @@
   let deleteConfirmationInput = $state("");
   let isDeletingAccount = $state(false);
 
-  async function handleDeleteAccount() {
-    const trimmed = deleteConfirmationInput.trim().toUpperCase();
-    if (trimmed !== "SUPPRIMER" && trimmed !== "DELETE") {
-      return;
-    }
+  // Categories Definition (Apple System Settings Navigation)
+  const tabs = [
+    {
+      id: "general",
+      label: "Profil & Identité",
+      desc: "Informations personnelles, pseudonyme et bio",
+      icon: "ph:user-circle",
+      color: "#007aff", // Apple Blue
+    },
+    {
+      id: "garden",
+      label: "Mon Jardin & Quota",
+      desc: "Stockage R2, limites de notes et flux",
+      icon: "ph:plant",
+      color: "#34c759", // Apple Green
+    },
+    {
+      id: "appearance",
+      label: "Apparence & Thème",
+      desc: "Mode sombre/clair et thèmes typographiques",
+      icon: "ph:paint-brush",
+      color: "#af52de", // Apple Purple
+    },
+    {
+      id: "domain",
+      label: "Domaine personnalisé",
+      desc: "URL personnalisée et certificats SSL",
+      icon: "ph:globe",
+      color: "#30b0c7", // Apple Teal
+    },
+    {
+      id: "api",
+      label: "Obsidian & Clé d'API",
+      desc: "Synchronisation externe et jetons sécurisés",
+      icon: "ph:key",
+      color: "#ff9500", // Apple Orange
+    },
+    {
+      id: "security",
+      label: "Sécurité & Passkeys",
+      desc: "Touch ID, Face ID et authentification",
+      icon: "ph:fingerprint",
+      color: "#5856d6", // Apple Indigo
+    },
+    {
+      id: "billing",
+      label: "Abonnement Pro",
+      desc: "Plan Standard Pro et gestion Stripe",
+      icon: "ph:sparkle",
+      color: "#f59e0b", // Apple Amber
+    },
+    {
+      id: "advanced",
+      label: "Avancé & Données",
+      desc: "Réinitialisation et suppression de compte",
+      icon: "ph:warning-octagon",
+      color: "#ff3b30", // Apple Red
+    },
+  ];
 
-    isDeletingAccount = true;
-    try {
-      const { error } = await actions.deleteAccount({
-        confirmation: deleteConfirmationInput.trim(),
-      });
-      if (error) throw new Error(error.message);
+  let filteredTabs = $derived.by(() => {
+    if (!searchQuery.trim()) return tabs;
+    const q = searchQuery.toLowerCase().trim();
+    return tabs.filter((t) => t.label.toLowerCase().includes(q) || t.desc.toLowerCase().includes(q));
+  });
 
-      clearUser();
-      localStorage.removeItem("stnd:hasPasskey");
-      window.dispatchEvent(
-        new CustomEvent("toast", {
-          detail: {
-            message: "Votre compte et toutes vos données ont été définitivement supprimés.",
-            type: "success",
-          },
-        })
-      );
-      showDeleteModal = false;
-      close();
-      window.location.href = "/";
-    } catch (err) {
-      window.dispatchEvent(
-        new CustomEvent("toast", {
-          detail: {
-            message: err.message || "Échec de la suppression du compte",
-            type: "error",
-          },
-        })
-      );
-    } finally {
-      isDeletingAccount = false;
-    }
-  }
+  // Available Themes
+  const themes = [
+    { id: "kernel", name: "Kernel", desc: "Épuré, classique et équilibré", tag: "Défaut" },
+    { id: "clean", name: "Clean", desc: "Ultra-minimaliste sans artifice" },
+    { id: "frank", name: "Frank", desc: "Contemporain, expressif et dynamique" },
+    { id: "calm", name: "Calm", desc: "Anti-surcharge mentale et reposant" },
+    { id: "editorial", name: "Editorial", desc: "Élégance de presse littéraire" },
+    { id: "blueprint", name: "Blueprint", desc: "Esthétique technique et millimétrée" },
+    { id: "forest", name: "Forest", desc: "Tonalités naturelles et organiques" },
+    { id: "technical", name: "Technical", desc: "Contraste net pour ingénierie" },
+  ];
 
   onMount(() => {
+    // Request large window from launcher
+    setSize?.({ width: "large", height: "large" });
+
+    try {
+      const currentView = get(palette)?.view;
+      if (currentView === "::api" || currentView === "::api-key") {
+        activeTab = "api";
+        mobileViewingDetail = true;
+      }
+    } catch (_) {}
+
     const unsubscribe = userStore.subscribe((value) => {
       currentUser = value;
     });
@@ -87,10 +168,70 @@
     if (currentUser && currentUser.isAuthenticated) {
       loadDomain();
       loadPasskeys();
+      loadQuota();
+      loadPreferences();
     }
 
     return unsubscribe;
   });
+
+  async function loadPreferences() {
+    try {
+      const prefs = await fetchUserPreferences();
+      if (prefs) {
+        preferences = {
+          theme: prefs.theme || "kernel",
+          colorMode: prefs.colorMode || "auto",
+          uiLanguage: prefs.uiLanguage || "fr",
+          gardenTitle: prefs.gardenTitle || "",
+          defaultVisibility: prefs.defaultVisibility || "private",
+        };
+      }
+    } catch (e) {
+      console.warn("Failed to load user preferences", e);
+    }
+  }
+
+  async function handleUpdatePreference(key, value) {
+    preferences[key] = value;
+    isSavingPreferences = true;
+    try {
+      if (key === "colorMode") {
+        document.documentElement.setAttribute("data-color-mode", value);
+      }
+      if (key === "theme") {
+        if (value) {
+          document.documentElement.setAttribute("data-theme", value);
+        } else {
+          document.documentElement.removeAttribute("data-theme");
+        }
+      }
+      await saveUserPreferences({ [key]: value });
+      window.dispatchEvent(new CustomEvent("toast", {
+        detail: { message: "Préférence enregistrée", type: "success" }
+      }));
+    } catch (err) {
+      window.dispatchEvent(new CustomEvent("toast", {
+        detail: { message: err.message || "Échec de sauvegarde", type: "error" }
+      }));
+    } finally {
+      isSavingPreferences = false;
+    }
+  }
+
+  async function loadQuota() {
+    isLoadingQuota = true;
+    try {
+      const { data, error } = await actions.getUserQuota();
+      if (!error && data) {
+        quotaData = data;
+      }
+    } catch (err) {
+      console.warn("Failed to load quota", err);
+    } finally {
+      isLoadingQuota = false;
+    }
+  }
 
   async function loadPasskeys() {
     isLoadingPasskeys = true;
@@ -107,9 +248,6 @@
   async function handleAddPasskey() {
     isAddingPasskey = true;
     try {
-      // "platform" pins registration to the device's built-in authenticator
-      // (Touch ID / Face ID / Windows Hello) instead of also offering a
-      // roaming security key or cross-device QR flow.
       const { error } = await accountClient.passkey.addPasskey({
         authenticatorAttachment: "platform",
       });
@@ -117,11 +255,11 @@
       localStorage.setItem("stnd:hasPasskey", "1");
       await loadPasskeys();
       window.dispatchEvent(new CustomEvent("toast", {
-        detail: { message: "Passkey added successfully.", type: "success" }
+        detail: { message: "Passkey enregistrée avec succès.", type: "success" }
       }));
     } catch (err) {
       window.dispatchEvent(new CustomEvent("toast", {
-        detail: { message: err.message || "Failed to add passkey", type: "error" }
+        detail: { message: err.message || "Échec de l'enregistrement de la passkey", type: "error" }
       }));
     } finally {
       isAddingPasskey = false;
@@ -129,18 +267,18 @@
   }
 
   async function handleDeletePasskey(id) {
-    if (!confirm("Remove this passkey? You won't be able to sign in with it anymore.")) return;
+    if (!confirm("Voulez-vous vraiment supprimer cette passkey ?")) return;
     deletingPasskeyId = id;
     try {
       const { error } = await accountClient.passkey.deletePasskey({ id });
       if (error) throw new Error(error.message);
       await loadPasskeys();
       window.dispatchEvent(new CustomEvent("toast", {
-        detail: { message: "Passkey removed.", type: "success" }
+        detail: { message: "Passkey supprimée.", type: "success" }
       }));
     } catch (err) {
       window.dispatchEvent(new CustomEvent("toast", {
-        detail: { message: err.message || "Failed to remove passkey", type: "error" }
+        detail: { message: err.message || "Erreur lors de la suppression", type: "error" }
       }));
     } finally {
       deletingPasskeyId = null;
@@ -173,12 +311,12 @@
       if (data?.success) {
         await loadDomain();
         window.dispatchEvent(new CustomEvent("toast", {
-          detail: { message: "Custom domain linked successfully.", type: "success" }
+          detail: { message: "Domaine personnalisé configuré.", type: "success" }
         }));
       }
     } catch (err) {
       window.dispatchEvent(new CustomEvent("toast", {
-        detail: { message: err.message || "Configuration error", type: "error" }
+        detail: { message: err.message || "Erreur de configuration du domaine", type: "error" }
       }));
     } finally {
       isSavingDomain = false;
@@ -193,12 +331,12 @@
       if (data?.success) {
         await loadDomain();
         window.dispatchEvent(new CustomEvent("toast", {
-          detail: { message: "Domain verified successfully!", type: "success" }
+          detail: { message: "Domaine vérifié avec succès !", type: "success" }
         }));
       }
     } catch (err) {
       window.dispatchEvent(new CustomEvent("toast", {
-        detail: { message: err.message || "DNS verification failed. Please try again in a few moments.", type: "error" }
+        detail: { message: err.message || "La vérification DNS a échoué. Veuillez réessayer dans quelques instants.", type: "error" }
       }));
     } finally {
       isVerifyingDomain = false;
@@ -206,7 +344,7 @@
   }
 
   async function handleRemoveDomain() {
-    if (!confirm("Are you sure you want to unlink this custom domain?")) return;
+    if (!confirm("Êtes-vous certain de vouloir dissocier ce nom de domaine ?")) return;
     isRemovingDomain = true;
     try {
       const { data, error } = await actions.removeCustomDomain();
@@ -215,12 +353,12 @@
         domainData = { domain: null, verified: false, verificationToken: null, verifiedAt: null };
         domainInput = "";
         window.dispatchEvent(new CustomEvent("toast", {
-          detail: { message: "Custom domain unlinked.", type: "success" }
+          detail: { message: "Domaine dissocié.", type: "success" }
         }));
       }
     } catch (err) {
       window.dispatchEvent(new CustomEvent("toast", {
-        detail: { message: err.message || "Unlinking failed", type: "error" }
+        detail: { message: err.message || "Échec de la dissociation", type: "error" }
       }));
     } finally {
       isRemovingDomain = false;
@@ -237,38 +375,40 @@
       if (data?.url) {
         window.location.href = data.url;
       } else {
-        throw new Error("Billing portal URL not found");
+        throw new Error("Impossible de rediriger vers le portail de facturation");
       }
     } catch (err) {
       window.dispatchEvent(new CustomEvent("toast", {
-        detail: { message: err.message || "Billing error", type: "error" }
+        detail: { message: err.message || "Erreur de facturation", type: "error" }
       }));
     } finally {
       stripeLoading = false;
     }
   }
 
-  // API Key Derivations
-  let apiKey = $derived.by(() => {
-    if (currentUser && currentUser.api_key) {
-      return currentUser.api_key;
-    } else if (currentUser && currentUser.api_key_hash) {
+  // API Key Derivation
+  let apiKeyDisplay = $derived.by(() => {
+    if (currentUser?.api_key) {
+      return showApiKey ? currentUser.api_key : "••••••••••••••••••••••••••••••••";
+    } else if (currentUser?.api_key_hash) {
       return "••••••••••••••••••••••••••••••••";
-    } else {
-      return "No API key. Click Rotate to generate one.";
     }
+    return "Aucune clé générée.";
   });
 
-  function copyKey() {
-    if (!currentUser || !currentUser.api_key || currentUser.api_key.startsWith("••")) return;
+  function copyApiKey() {
+    if (!currentUser?.api_key) return;
     navigator.clipboard.writeText(currentUser.api_key).then(() => {
       apiCopied = true;
       setTimeout(() => { apiCopied = false; }, 2000);
+      window.dispatchEvent(new CustomEvent("toast", {
+        detail: { message: "Clé d'API copiée dans le presse-papiers", type: "success" }
+      }));
     });
   }
 
   async function handleRotateApiKey() {
-    if (!confirm("Are you sure you want to generate a new API key? The current key will stop working immediately.")) return;
+    if (!confirm("Voulez-vous générer une nouvelle clé d'API ? L'ancienne clé sera immédiatement invalidée.")) return;
     apiRotating = true;
     try {
       const { data, error } = await actions.rotateApiKey();
@@ -276,102 +416,594 @@
       if (data?.success && data.apiKey) {
         const updatedUser = { ...currentUser, api_key: data.apiKey };
         setUser(updatedUser);
+        showApiKey = true;
         window.dispatchEvent(new CustomEvent("toast", {
-          detail: { message: "API key rotated successfully", type: "success" }
+          detail: { message: "Nouvelle clé d'API générée avec succès", type: "success" }
         }));
       }
     } catch (e) {
       window.dispatchEvent(new CustomEvent("toast", {
-        detail: { message: "Failed to rotate API key", type: "error" }
+        detail: { message: "Échec de rotation de la clé d'API", type: "error" }
       }));
     } finally {
       apiRotating = false;
     }
   }
+
+  async function handleResetPreferences() {
+    if (!confirm("Réinitialiser les préférences (thème, mode couleur) aux valeurs d'origine ?")) return;
+    document.cookie = "std_prefs=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT;";
+    try {
+      await actions.updatePreferences({ theme: "", colorMode: "auto", uiLanguage: "fr" });
+      document.documentElement.removeAttribute("data-theme");
+      document.documentElement.setAttribute("data-color-mode", "auto");
+      window.dispatchEvent(new CustomEvent("toast", {
+        detail: { message: "Préférences réinitialisées", type: "success" }
+      }));
+      setTimeout(() => window.location.reload(), 400);
+    } catch (_) {}
+  }
+
+  async function handleDeleteAccount() {
+    const trimmed = deleteConfirmationInput.trim().toUpperCase();
+    if (trimmed !== "SUPPRIMER" && trimmed !== "DELETE") return;
+
+    isDeletingAccount = true;
+    try {
+      const { error } = await actions.deleteAccount({
+        confirmation: deleteConfirmationInput.trim(),
+      });
+      if (error) throw new Error(error.message);
+
+      clearUser();
+      localStorage.removeItem("stnd:hasPasskey");
+      window.dispatchEvent(new CustomEvent("toast", {
+        detail: {
+          message: "Votre compte et toutes vos données ont été définitivement supprimés.",
+          type: "success",
+        },
+      }));
+      showDeleteModal = false;
+      close?.();
+      window.location.href = "/";
+    } catch (err) {
+      window.dispatchEvent(new CustomEvent("toast", {
+        detail: {
+          message: err.message || "Échec de la suppression du compte",
+          type: "error",
+        },
+      }));
+    } finally {
+      isDeletingAccount = false;
+    }
+  }
 </script>
 
-<div class="rhythm">
-  <!-- Header -->
-  <div class="flex items-center gap mb border-b pb">
-    <button class="back-btn ghost icon" onclick={back}>
-      <Icon icon="back" />
-    </button>
-    <h2 class="mb-0">My Account</h2>
+{#if !currentUser || !currentUser.isAuthenticated}
+  <!-- Unauthenticated Screen -->
+  <div class="unauth-view">
+    <div class="empty-state text-center">
+      <div class="empty-icon"><Icon icon="ph:lock-key" /></div>
+      <h3>Paramètres du Jardin</h3>
+      <p class="muted small">Connectez-vous pour accéder à vos réglages et préférences de publication.</p>
+      <button class="apple-btn primary" onclick={() => launcherView("::login")}>
+        Se connecter
+      </button>
+    </div>
   </div>
-
-  {#if !currentUser || !currentUser.isAuthenticated}
-    <div class="center-content py-3 text-center">
-      <div class="empty-state center rhythm-compact">
-        <div class="display muted">👤</div>
-        <p class="muted">You must be logged in to access your account settings.</p>
-        <button
-          class="mt"
-          onclick={() => launcherView("::login")}
-        >
-          Log In
+{:else}
+  <!-- macOS System Settings Layout -->
+  <div class="settings-window" class:mobile-detail={mobileViewingDetail}>
+    <!-- Left Sidebar -->
+    <aside class="settings-sidebar">
+      <!-- Sidebar Top Header -->
+      <div class="sidebar-top-header">
+        <span class="sidebar-app-title">Réglages</span>
+        <button class="sidebar-close-btn" onclick={back} title="Fermer les réglages">
+          <Icon icon="ph:x" />
         </button>
       </div>
-    </div>
-  {:else}
-    <!-- Profile Section -->
-    <div class="card bg-surface-lowest">
-      <div class="flex items-center gap">
-        <div class="avatar-display">
-          <Icon icon="ph:user" style="font-size: 2rem; color: var(--color-accent);" />
-        </div>
-        <div class="rhythm-compact">
-          <h3 class="small bold mb-0">Profile</h3>
-          <p class="muted micro mb-0">Connected as <strong>@{currentUser.username}</strong> ({currentUser.email})</p>
-        </div>
-      </div>
-    </div>
 
-    <!-- Passkeys Section -->
-    <div class="card">
-      <div class="rhythm-compact">
-        <div class="flex justify-between items-center">
-          <div>
-            <h3 class="small bold mb-0">Passkeys</h3>
-            <p class="muted micro mb-0">
-              Sign in instantly with Touch ID, Face ID, or Windows Hello.
-            </p>
-          </div>
+      <!-- Quick Search / Filter -->
+      <div class="sidebar-search">
+        <Icon icon="ph:magnifying-glass" class="search-icon" />
+        <input
+          type="text"
+          placeholder="Rechercher..."
+          bind:value={searchQuery}
+          class="search-input"
+        />
+        {#if searchQuery}
+          <button class="clear-search-btn" onclick={() => (searchQuery = "")}>✕</button>
+        {/if}
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="sidebar-nav">
+        {#each filteredTabs as tab (tab.id)}
           <button
-            class="btn ghost small flex items-center gap-half"
-            onclick={handleAddPasskey}
-            disabled={isAddingPasskey}
+            class="sidebar-item"
+            class:active={activeTab === tab.id}
+            onclick={() => {
+              activeTab = tab.id;
+              mobileViewingDetail = true;
+            }}
           >
-            {#if isAddingPasskey}
-              <Icon icon="ph:spinner" class="spin" />
+            <span class="squircle-icon" style="background-color: {tab.color};">
+              <Icon icon={tab.icon} />
+            </span>
+            <div class="item-text">
+              <span class="item-label">{tab.label}</span>
+            </div>
+            <Icon icon="ph:caret-right" class="chevron-icon" />
+          </button>
+        {/each}
+      </nav>
+
+      <!-- Sidebar Footer (Bottom-left User Tile + Settings Gear) -->
+      <div class="sidebar-footer">
+        <button
+          class="user-profile-tile"
+          class:active={activeTab === "general"}
+          onclick={() => {
+            activeTab = "general";
+            mobileViewingDetail = true;
+          }}
+          title="Gérer mon profil et mon compte"
+        >
+          <div class="profile-avatar">
+            {#if currentUser.image}
+              <img src={currentUser.image} alt={currentUser.username} />
             {:else}
-              <Icon icon="ph:fingerprint" />
+              <Icon icon="ph:user" />
             {/if}
-            <span>Add a Passkey</span>
+          </div>
+          <div class="profile-info">
+            <div class="profile-name ellipsis">{currentUser.name || currentUser.username}</div>
+            <div class="profile-meta ellipsis">@{currentUser.username || "jardinier"}</div>
+          </div>
+          <div class="profile-badge-area">
+            {#if currentUser.tier === 'paid'}
+              <span class="plan-pill pro">PRO</span>
+            {/if}
+            <span class="settings-gear-btn" title="Paramètres du compte">
+              <Icon icon="ph:gear" />
+            </span>
+          </div>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Right Content Area -->
+    <main class="settings-content">
+      <!-- Mobile Back Bar -->
+      <div class="mobile-nav-bar">
+        <button class="mobile-back-btn" onclick={() => (mobileViewingDetail = false)}>
+          <Icon icon="ph:arrow-left" />
+          <span>Réglages</span>
+        </button>
+      </div>
+
+      <!-- ── Tab 1: Général & Profil ── -->
+      {#if activeTab === "general"}
+        <header class="content-header">
+          <h2>Profil & Identité</h2>
+          <p class="muted">Gérez vos coordonnées publiques et votre identité d'auteur.</p>
+        </header>
+
+        <div class="settings-group">
+          <div class="settings-row">
+            <div class="row-label">
+              <span class="title">Pseudonyme</span>
+              <span class="subtitle">Votre identifiant souverain sur le réseau</span>
+            </div>
+            <div class="row-control">
+              <span class="code-badge">@{currentUser.username || "non-défini"}</span>
+            </div>
+          </div>
+
+          <div class="settings-row">
+            <div class="row-label">
+              <span class="title">Adresse courriel</span>
+              <span class="subtitle">Utilisée pour vos connexions par code magique</span>
+            </div>
+            <div class="row-control">
+              <span class="muted small">{currentUser.email}</span>
+            </div>
+          </div>
+
+          <div class="settings-row">
+            <div class="row-label">
+              <span class="title">Profil public</span>
+              <span class="subtitle">Page personnelle accessible par vos lecteurs</span>
+            </div>
+            <div class="row-control">
+              {#if currentUser.username}
+                <a href="/@{currentUser.username}" class="apple-btn small outline" target="_blank">
+                  <Icon icon="ph:globe" />
+                  <span>Ouvrir mon profil</span>
+                </a>
+              {:else}
+                <span class="muted small">Non disponible</span>
+              {/if}
+            </div>
+          </div>
+        </div>
+
+        <h4 class="section-title">Paramètres par défaut des notes</h4>
+        <div class="settings-group">
+          <div class="settings-row">
+            <div class="row-label">
+              <span class="title">Visibilité par défaut</span>
+              <span class="subtitle">Visibilité attribuée aux nouvelles notes sans frontmatter</span>
+            </div>
+            <div class="row-control">
+              <select
+                class="apple-select"
+                value={preferences.defaultVisibility}
+                onchange={(e) => handleUpdatePreference("defaultVisibility", e.target.value)}
+              >
+                <option value="private">Privé (Seulement moi)</option>
+                <option value="unlisted">Non listé (Lien direct)</option>
+                <option value="public">Public (Visible par tous)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+      <!-- ── Tab 2: Mon Jardin & Quota ── -->
+      {:else if activeTab === "garden"}
+        <header class="content-header">
+          <h2>Mon Jardin & Quota</h2>
+          <p class="muted">Surveillez l'utilisation de vos ressources et vos canaux de diffusion.</p>
+        </header>
+
+        <div class="settings-group">
+          <div class="settings-row vertical">
+            <div class="row-label full-width flex justify-between items-center mb-half">
+              <div>
+                <span class="title">Stockage des Médias & Pièces Jointes</span>
+                <span class="subtitle">Images, PDFs et pièces jointes stockés sur R2</span>
+              </div>
+              <span class="storage-fraction">
+                <strong>{quotaData?.formattedUsed || "0 B"}</strong> / {quotaData?.formattedQuota || (currentUser.tier === "paid" ? "25 GB" : "1 GB")}
+              </span>
+            </div>
+            <div class="progress-track full-width">
+              <div
+                class="progress-fill {quotaData?.percentUsed > 85 ? 'danger' : ''}"
+                style="width: {Math.min(100, Math.max(2, quotaData?.percentUsed || 0))}%;"
+              ></div>
+            </div>
+          </div>
+
+          <div class="settings-row">
+            <div class="row-label">
+              <span class="title">Nombre de notes actives</span>
+              <span class="subtitle">Notes pérennes créées dans votre jardin</span>
+            </div>
+            <div class="row-control">
+              <span class="counter-badge">
+                <strong>{quotaData?.notesCount ?? "..."}</strong> {currentUser.tier === "paid" ? "notes (Illimité 🌱)" : "sur 10 max (Gratuit 🍁)"}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <h4 class="section-title">Flux de syndication</h4>
+        <div class="settings-group">
+          <div class="settings-row">
+            <div class="row-label">
+              <span class="title">Flux RSS public</span>
+              <span class="subtitle">Permet à vos lecteurs de s'abonner via leur lecteur RSS</span>
+            </div>
+            <div class="row-control">
+              <a href="/feed.xml" class="apple-btn small ghost" target="_blank">
+                <Icon icon="ph:rss" />
+                <span>/feed.xml</span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+      <!-- ── Tab 3: Apparence & Thème ── -->
+      {:else if activeTab === "appearance"}
+        <header class="content-header">
+          <h2>Apparence & Thème</h2>
+          <p class="muted">Personnalisez l'ambiance lumineuse et la typographie de votre jardin.</p>
+        </header>
+
+        <h4 class="section-title">Mode d'affichage</h4>
+        <div class="color-mode-cards mb-1">
+          <button
+            class="color-mode-card"
+            class:active={preferences.colorMode === "auto"}
+            onclick={() => handleUpdatePreference("colorMode", "auto")}
+          >
+            <div class="preview-box auto">
+              <Icon icon="ph:desktop" />
+            </div>
+            <span class="card-name">Automatique</span>
+            <span class="card-desc">Suit l'OS</span>
+          </button>
+
+          <button
+            class="color-mode-card"
+            class:active={preferences.colorMode === "light"}
+            onclick={() => handleUpdatePreference("colorMode", "light")}
+          >
+            <div class="preview-box light">
+              <Icon icon="ph:sun" />
+            </div>
+            <span class="card-name">Clair</span>
+            <span class="card-desc">Papier net</span>
+          </button>
+
+          <button
+            class="color-mode-card"
+            class:active={preferences.colorMode === "dark"}
+            onclick={() => handleUpdatePreference("colorMode", "dark")}
+          >
+            <div class="preview-box dark">
+              <Icon icon="ph:moon" />
+            </div>
+            <span class="card-name">Sombre</span>
+            <span class="card-desc">Nocturne</span>
           </button>
         </div>
 
+        <h4 class="section-title">Thème typographique actif</h4>
+        <div class="themes-grid">
+          {#each themes as t}
+            <button
+              class="theme-card"
+              class:active={preferences.theme === t.id}
+              onclick={() => handleUpdatePreference("theme", t.id)}
+            >
+              <div class="theme-header">
+                <span class="theme-name">{t.name}</span>
+                {#if t.tag}
+                  <span class="theme-badge">{t.tag}</span>
+                {/if}
+              </div>
+              <p class="theme-desc">{t.desc}</p>
+            </button>
+          {/each}
+        </div>
+
+      <!-- ── Tab 4: Domaine personnalisé ── -->
+      {:else if activeTab === "domain"}
+        <header class="content-header">
+          <h2>Domaine personnalisé</h2>
+          <p class="muted">Publiez votre jardin sous votre propre nom de domaine en toute souveraineté.</p>
+        </header>
+
+        {#if currentUser.tier !== "paid"}
+          <div class="callout-card pro-banner">
+            <div class="banner-icon">
+              <Icon icon="ph:sparkle" />
+            </div>
+            <div class="banner-body">
+              <h3>Fonctionnalité réservée à Standard Pro</h3>
+              <p class="small muted mb-half">
+                Connectez n'importe quel domaine apex ou sous-domaine (ex: <code>elena.garden</code>, <code>notes.monsite.com</code>) avec certificat SSL automatique mondial.
+              </p>
+              <button class="apple-btn primary small" onclick={handleBilling}>
+                Passer à Standard Pro (80 $/an)
+              </button>
+            </div>
+          </div>
+        {:else if isLoadingDomain}
+          <div class="loading-box">
+            <Icon icon="ph:spinner" class="spin" />
+            <p class="muted small mt-half">Chargement des informations DNS...</p>
+          </div>
+        {:else if domainData.domain}
+          <!-- Domaine configuré -->
+          <div class="settings-group">
+            <div class="settings-row">
+              <div class="row-label">
+                <span class="title font-mono">{domainData.domain}</span>
+                <span class="subtitle">
+                  {domainData.verified ? "Domaine actif et sécurisé via Cloudflare Edge" : "En attente de vérification DNS"}
+                </span>
+              </div>
+              <div class="row-control flex items-center gap-half">
+                <span class="status-badge {domainData.verified ? 'active' : 'pending'}">
+                  {domainData.verified ? "Vérifié" : "En attente"}
+                </span>
+                <button
+                  class="apple-btn icon ghost danger"
+                  onclick={handleRemoveDomain}
+                  disabled={isRemovingDomain}
+                  title="Dissocier le domaine"
+                >
+                  <Icon icon="ph:trash" />
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {#if !domainData.verified}
+            <div class="dns-box mt-1">
+              <h4 class="mb-half">Instructions de configuration DNS</h4>
+              <p class="small muted mb-half">
+                Ajoutez les deux enregistrements suivants chez votre registraire DNS :
+              </p>
+              
+              <div class="dns-record-card mb-half">
+                <div class="record-row"><span class="k">Type :</span> <code>TXT</code></div>
+                <div class="record-row"><span class="k">Nom d'hôte :</span> <code>stnd-verify.{domainData.domain}</code></div>
+                <div class="record-row"><span class="k">Valeur :</span> <code class="break-all">{domainData.verificationToken}</code></div>
+              </div>
+
+              <div class="dns-record-card mb-half">
+                <div class="record-row"><span class="k">Type :</span> <code>CNAME</code></div>
+                <div class="record-row"><span class="k">Nom d'hôte :</span> <code>@</code> (ou votre sous-domaine)</div>
+                <div class="record-row"><span class="k">Cible :</span> <code>fallback.standard.garden</code></div>
+              </div>
+
+              <button
+                class="apple-btn primary small mt-half"
+                onclick={handleVerifyDomain}
+                disabled={isVerifyingDomain}
+              >
+                {#if isVerifyingDomain}
+                  <Icon icon="ph:spinner" class="spin" />
+                  <span>Vérification en cours...</span>
+                {:else}
+                  <Icon icon="ph:check" />
+                  <span>Vérifier les enregistrements DNS</span>
+                {/if}
+              </button>
+            </div>
+          {/if}
+        {:else}
+          <!-- Nouveau domaine -->
+          <div class="settings-group">
+            <div class="settings-row">
+              <div class="row-label">
+                <span class="title">Relier un nom de domaine</span>
+                <span class="subtitle">Entrez votre domaine apex ou sous-domaine</span>
+              </div>
+              <div class="row-control flex gap-half">
+                <input
+                  type="text"
+                  placeholder="ex: notes.mon-site.com"
+                  bind:value={domainInput}
+                  class="apple-input"
+                  disabled={isSavingDomain}
+                />
+                <button
+                  class="apple-btn primary small"
+                  onclick={handleSetDomain}
+                  disabled={isSavingDomain || !domainInput.trim()}
+                >
+                  {#if isSavingDomain}
+                    <Icon icon="ph:spinner" class="spin" />
+                  {:else}
+                    Lier
+                  {/if}
+                </button>
+              </div>
+            </div>
+          </div>
+        {/if}
+
+      <!-- ── Tab 5: Obsidian & Clé d'API ── -->
+      {:else if activeTab === "api"}
+        <header class="content-header">
+          <h2>Obsidian & Clé d'API</h2>
+          <p class="muted">Connectez votre coffre Obsidian pour publier en un clic sans friction.</p>
+        </header>
+
+        <div class="settings-group">
+          <div class="settings-row vertical">
+            <div class="row-label full-width flex justify-between items-center mb-half">
+              <div>
+                <span class="title">Clé d'API personnelle</span>
+                <span class="subtitle">Nécessaire pour autoriser l'extension Obsidian Standard Garden</span>
+              </div>
+              <div class="flex items-center gap-half">
+                <button
+                  class="apple-btn ghost small icon"
+                  onclick={() => (showApiKey = !showApiKey)}
+                  title={showApiKey ? "Masquer la clé" : "Afficher la clé"}
+                >
+                  <Icon icon={showApiKey ? "ph:eye-slash" : "ph:eye"} />
+                </button>
+                <button
+                  class="apple-btn ghost small icon"
+                  onclick={copyApiKey}
+                  disabled={!currentUser?.api_key}
+                  title="Copier la clé"
+                >
+                  <Icon icon={apiCopied ? "ph:check" : "ph:copy"} />
+                </button>
+                <button
+                  class="apple-btn ghost small icon danger"
+                  onclick={handleRotateApiKey}
+                  disabled={apiRotating}
+                  title="Générer une nouvelle clé"
+                >
+                  <Icon icon="ph:arrows-clockwise" class={apiRotating ? "spin" : ""} />
+                </button>
+              </div>
+            </div>
+            <div class="api-key-box full-width">
+              <code class="font-mono">{apiKeyDisplay}</code>
+            </div>
+          </div>
+        </div>
+
+        <h4 class="section-title">Configuration du plugin Obsidian</h4>
+        <div class="settings-group">
+          <div class="settings-row">
+            <div class="row-label">
+              <span class="title">Point d'entrée du serveur (API Endpoint)</span>
+              <span class="subtitle">À coller dans les paramètres de l'extension Obsidian</span>
+            </div>
+            <div class="row-control">
+              <code class="code-badge">https://standard.garden/api/sync</code>
+            </div>
+          </div>
+        </div>
+
+      <!-- ── Tab 6: Sécurité & Passkeys ── -->
+      {:else if activeTab === "security"}
+        <header class="content-header">
+          <h2>Sécurité & Passkeys</h2>
+          <p class="muted">Accédez instantanément à votre espace grâce à Touch ID, Face ID ou Windows Hello.</p>
+        </header>
+
+        <div class="settings-group">
+          <div class="settings-row">
+            <div class="row-label">
+              <span class="title">Authentification biométrique</span>
+              <span class="subtitle">Enregistrez cet appareil pour vous connecter sans code courriel</span>
+            </div>
+            <div class="row-control">
+              <button
+                class="apple-btn primary small"
+                onclick={handleAddPasskey}
+                disabled={isAddingPasskey}
+              >
+                {#if isAddingPasskey}
+                  <Icon icon="ph:spinner" class="spin mr-quarter" />
+                  <span>Enregistrement...</span>
+                {:else}
+                  <Icon icon="ph:fingerprint" class="mr-quarter" />
+                  <span>Ajouter une passkey</span>
+                {/if}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <h4 class="section-title">Passkeys actives sur votre compte</h4>
         {#if isLoadingPasskeys}
-          <div class="py-1 text-center">
-            <Icon icon="ph:spinner" class="spin" style="font-size: 1.5rem;" />
+          <div class="loading-box">
+            <Icon icon="ph:spinner" class="spin" />
+            <p class="muted small mt-half">Chargement des clés...</p>
           </div>
         {:else if passkeys.length > 0}
-          <div class="rhythm-compact mt-half">
+          <div class="settings-group">
             {#each passkeys as pk (pk.id)}
-              <div class="flex justify-between items-center border radius p-half bg-surface-lowest">
+              <div class="settings-row">
                 <div class="flex items-center gap-half">
-                  <Icon icon="ph:fingerprint" class="accent" />
+                  <div class="passkey-icon">
+                    <Icon icon="ph:fingerprint" />
+                  </div>
                   <div>
-                    <p class="small bold mb-0">{pk.name || "Passkey"}</p>
-                    <p class="muted micro mb-0">
-                      Added {new Date(pk.createdAt).toLocaleDateString()}
-                    </p>
+                    <span class="title block">{pk.name || "Passkey appareil"}</span>
+                    <span class="subtitle block">Ajoutée le {new Date(pk.createdAt).toLocaleDateString()}</span>
                   </div>
                 </div>
                 <button
-                  class="key-action-btn icon ghost small warning"
+                  class="apple-btn icon ghost danger small"
                   onclick={() => handleDeletePasskey(pk.id)}
                   disabled={deletingPasskeyId === pk.id}
-                  title="Remove passkey"
+                  title="Supprimer la passkey"
                 >
                   {#if deletingPasskeyId === pk.id}
                     <Icon icon="ph:spinner" class="spin" />
@@ -383,375 +1015,1053 @@
             {/each}
           </div>
         {:else}
-          <p class="muted micro mt-half mb-0">
-            No passkeys yet. Add one to skip the email code next time.
-          </p>
-        {/if}
-      </div>
-    </div>
-
-    <!-- Subscription & Billing Section -->
-    <div class="card">
-      <div class="rhythm-compact">
-        <div class="flex justify-between items-center">
-          <div>
-            <h3 class="small bold mb-0">Subscription</h3>
-            <p class="muted micro mb-0">
-              Current plan: 
-              <span class="badge {currentUser.tier === 'paid' ? 'paid-badge' : 'free-badge'}">
-                {currentUser.tier === 'paid' ? 'Paid (Unlimited) 🌱' : 'Free (10 notes) 🍁'}
-              </span>
-            </p>
+          <div class="empty-inset-card">
+            <Icon icon="ph:fingerprint" />
+            <p class="muted small mb-0">Aucune passkey enregistrée. Ajoutez-en une pour accélérer vos connexions.</p>
           </div>
-          <div>
-            <button 
-              class="btn ghost small flex items-center gap-half" 
+        {/if}
+
+      <!-- ── Tab 7: Abonnement Pro ── -->
+      {:else if activeTab === "billing"}
+        <header class="content-header">
+          <h2>Abonnement Standard Pro</h2>
+          <p class="muted">Un sanctuaire pérenne pour votre réflexion et vos écrits indépendants.</p>
+        </header>
+
+        <div class="pro-plan-card mb-1">
+          <div class="plan-header">
+            <div>
+              <span class="plan-tier-tag">
+                {currentUser.tier === "paid" ? "Standard Pro 🌱" : "Formule Gratuite 🍁"}
+              </span>
+              <h3 class="plan-price">
+                {currentUser.tier === "paid" ? "80 $ / an" : "0 $ / toujours"}
+              </h3>
+            </div>
+            <button
+              class="apple-btn {currentUser.tier === 'paid' ? 'outline' : 'primary'}"
               onclick={handleBilling}
               disabled={stripeLoading}
             >
               {#if stripeLoading}
-                <Icon icon="ph:spinner" class="spin" />
+                <Icon icon="ph:spinner" class="spin mr-quarter" />
+                <span>Chargement...</span>
+              {:else if currentUser.tier === "paid"}
+                <Icon icon="ph:credit-card" class="mr-quarter" />
+                <span>Gérer l'abonnement</span>
               {:else}
-                <Icon icon="ph:credit-card" />
+                <Icon icon="ph:sparkle" class="mr-quarter" />
+                <span>Passer à Pro (80 $/an)</span>
               {/if}
-              <span>{currentUser.tier === 'paid' ? 'Manage Subscription' : 'Upgrade to Paid ($4/month)'}</span>
             </button>
           </div>
-        </div>
-      </div>
-    </div>
 
-    <!-- Custom Domain Section -->
-    <div class="card">
-      <div class="rhythm-compact">
-        <h3 class="small bold mb-half">Custom Domain</h3>
-        <p class="muted micro mb">
-          Link your own domain name to publish your garden under your custom brand.
-        </p>
-
-        {#if currentUser.tier !== 'paid'}
-          <!-- Locked for free users -->
-          <div class="callout compact" data-callout="info">
-            <div class="callout-content flex items-center gap-half">
-              <Icon icon="ph:lock-key-open" style="font-size: 1.2rem; flex-shrink: 0;" />
-              <p class="micro mb-0">
-                Custom domain configuration is reserved for **Paid** subscribers.
-              </p>
+          <div class="plan-perks-grid">
+            <div class="perk-item">
+              <Icon icon="ph:check" class="perk-check" />
+              <span>Domaine personnalisé illimité</span>
+            </div>
+            <div class="perk-item">
+              <Icon icon="ph:check" class="perk-check" />
+              <span>Notes privées & notes protégées par mot de passe</span>
+            </div>
+            <div class="perk-item">
+              <Icon icon="ph:check" class="perk-check" />
+              <span>25 GB de stockage médias & images R2</span>
+            </div>
+            <div class="perk-item">
+              <Icon icon="ph:check" class="perk-check" />
+              <span>Synchronisation Obsidian en temps réel</span>
             </div>
           </div>
-        {:else if isLoadingDomain}
-          <div class="py-1 text-center">
-            <Icon icon="ph:spinner" class="spin" style="font-size: 1.5rem;" />
-            <p class="micro muted">Loading configuration...</p>
-          </div>
-        {:else if domainData.domain}
-          <!-- Existing domain -->
-          <div class="border radius p-half bg-surface-lowest rhythm-compact">
-            <div class="flex justify-between items-center">
-              <div class="flex items-center gap-half">
-                <Icon icon="ph:globe" class={domainData.verified ? "accent" : "muted"} />
-                <span class="font-mono small bold">{domainData.domain}</span>
-                <span class="badge {domainData.verified ? 'verified-badge' : 'pending-badge'}">
-                  {domainData.verified ? 'Active' : 'Verification Pending'}
-                </span>
-              </div>
-              <button 
-                class="btn ghost small warning icon" 
-                onclick={handleRemoveDomain}
-                disabled={isRemovingDomain}
-                title="Unlink domain"
-              >
-                {#if isRemovingDomain}
-                  <Icon icon="ph:spinner" class="spin" />
-                {:else}
-                  <Icon icon="ph:trash" />
-                {/if}
+        </div>
+
+      <!-- ── Tab 8: Avancé & Données ── -->
+      {:else if activeTab === "advanced"}
+        <header class="content-header">
+          <h2>Avancé & Données</h2>
+          <p class="muted">Maintenance du navigateur et gestion de la suppression définitive du compte.</p>
+        </header>
+
+        <h4 class="section-title">Préférences locales</h4>
+        <div class="settings-group mb-1">
+          <div class="settings-row">
+            <div class="row-label">
+              <span class="title">Réinitialiser les préférences système</span>
+              <span class="subtitle">Efface le cookie de préférences et restaure les valeurs par défaut</span>
+            </div>
+            <div class="row-control">
+              <button class="apple-btn outline small" onclick={handleResetPreferences}>
+                <Icon icon="ph:arrow-counter-clockwise" />
+                <span>Réinitialiser</span>
               </button>
             </div>
-
-            {#if !domainData.verified}
-              <!-- DNS verification instructions -->
-              <div class="callout compact mt-half" data-callout="warning">
-                <div class="callout-content">
-                  <p class="micro mb-half">
-                    To verify your domain ownership, configure the following DNS record with your registrar:
-                  </p>
-                  <div class="dns-config-box border p-quarter radius mb-half font-mono micro bg-surface-lowest">
-                    <div><strong>Type:</strong> TXT</div>
-                    <div><strong>Name:</strong> <code>stnd-verify.{domainData.domain}</code></div>
-                    <div><strong>Value:</strong> <code>{domainData.verificationToken}</code></div>
-                  </div>
-                  <p class="micro mb-half">
-                    Also create a CNAME record pointing to our fallback origin:
-                  </p>
-                  <div class="dns-config-box border p-quarter radius mb-half font-mono micro bg-surface-lowest">
-                    <div><strong>Type:</strong> CNAME</div>
-                    <div><strong>Name:</strong> <code>@</code> (or your subdomain)</div>
-                    <div><strong>Target:</strong> <code>fallback.standard.garden</code></div>
-                  </div>
-                  <div class="flex gap-half mt-half">
-                    <button 
-                      class="btn primary small" 
-                      onclick={handleVerifyDomain} 
-                      disabled={isVerifyingDomain}
-                    >
-                      {#if isVerifyingDomain}
-                        <Icon icon="ph:spinner" class="spin" />
-                        Verifying...
-                      {:else}
-                        Verify DNS Record
-                      {/if}
-                    </button>
-                  </div>
-                </div>
-              </div>
-            {/if}
-          </div>
-        {:else}
-          <!-- Link new domain -->
-          <div class="flex gap-half">
-            <input 
-              type="text" 
-              placeholder="e.g. notes.my-site.com" 
-              bind:value={domainInput}
-              class="flex-1 input-compact"
-              disabled={isSavingDomain}
-            />
-            <button 
-              class="btn small" 
-              onclick={handleSetDomain}
-              disabled={isSavingDomain || !domainInput}
-            >
-              {#if isSavingDomain}
-                <Icon icon="ph:spinner" class="spin" />
-              {:else}
-                Link Domain
-              {/if}
-            </button>
-          </div>
-        {/if}
-      </div>
-    </div>
-
-    <!-- API Key Section -->
-    <div class="card">
-      <div class="rhythm-compact">
-        <h3 class="small bold mb-half">Personal API Key</h3>
-        <p class="muted micro mb">
-          Use this key to authenticate external integrations like Obsidian or CLI scripts.
-        </p>
-
-        <div class="key-display flex items-center gap-half border radius p-half bg-surface-lowest">
-          <code class="font-mono small accent flex-1 ellipsis">{apiKey}</code>
-          <div class="flex gap-quarter border-l pl-half">
-            <button
-              class="key-action-btn icon ghost small"
-              onclick={copyKey}
-              disabled={!currentUser.api_key || currentUser.api_key.startsWith("••")}
-              title={currentUser?.api_key?.startsWith("••") ? "Key hidden for security" : "Copy Key"}
-            >
-              {#if apiCopied}
-                <Icon icon="check" />
-              {:else}
-                <Icon icon="copy" />
-              {/if}
-            </button>
-            <button
-              class="key-action-btn icon ghost small {apiRotating ? '' : 'warning'}"
-              onclick={handleRotateApiKey}
-              disabled={apiRotating}
-              title="Rotate Key"
-            >
-              <Icon
-                icon={apiRotating ? "ph:spinner" : "ph:arrows-clockwise"}
-                class={apiRotating ? "spin" : ""}
-              />
-            </button>
           </div>
         </div>
 
-        <p class="muted micro mt-half mb-0">
-          *An API key is required to connect Obsidian or publish from automation scripts.*
-        </p>
-      </div>
-
-      <!-- Danger Zone / Delete Account -->
-      <div class="card p-1 border-danger-subtle mt-1 mb-1">
-        <div class="flex items-center gap-half mb-half text-danger">
-          <Icon icon="ph:warning-octagon" />
-          <h4 class="mb-0 text-danger">Zone de danger</h4>
+        <h4 class="section-title danger-title">Zone de danger</h4>
+        <div class="settings-group danger-group">
+          <div class="settings-row">
+            <div class="row-label">
+              <span class="title text-danger">Supprimer définitivement mon compte</span>
+              <span class="subtitle">
+                Supprime immédiatement toutes vos notes, vos images R2, vos clés d'API et votre profil. Action irréversible.
+              </span>
+            </div>
+            <div class="row-control">
+              <button
+                class="apple-btn danger small"
+                onclick={() => {
+                  showDeleteModal = true;
+                  deleteConfirmationInput = "";
+                }}
+              >
+                <Icon icon="ph:trash" />
+                <span>Supprimer mon compte</span>
+              </button>
+            </div>
+          </div>
         </div>
-        <p class="muted small mb-1">
-          La suppression de compte est immédiate et irréversible. Toutes vos notes, vos images et attachements hébergés, vos clés d'API et vos informations personnelles seront définitivement effacés de nos serveurs conformément au droit à l'oubli.
-        </p>
+      {/if}
+    </main>
+  </div>
+{/if}
 
+<!-- Modal de confirmation de suppression -->
+{#if showDeleteModal}
+  <div class="modal-overlay">
+    <div class="modal-card">
+      <div class="modal-header text-danger">
+        <Icon icon="ph:warning-octagon" class="text-xl" />
+        <h3>Confirmer la suppression irréversible</h3>
+      </div>
+      <p class="small muted mb-half">
+        Cette action est <strong>définitive et immédiate</strong> conformément au droit à l'oubli. Toutes vos données seront purgées de la base Cloudflare D1 et du stockage R2.
+      </p>
+      <p class="small mb-half">
+        Veuillez taper <strong>SUPPRIMER</strong> pour confirmer :
+      </p>
+      <input
+        type="text"
+        class="apple-input w-full mb-1"
+        placeholder="SUPPRIMER"
+        bind:value={deleteConfirmationInput}
+      />
+      <div class="modal-actions">
         <button
-          class="button danger small"
-          onclick={() => {
-            showDeleteModal = true;
-            deleteConfirmationInput = "";
-          }}
+          class="apple-btn outline small"
+          onclick={() => { showDeleteModal = false; deleteConfirmationInput = ""; }}
+          disabled={isDeletingAccount}
         >
-          <Icon icon="ph:trash" />
-          Supprimer définitivement mon compte
+          Annuler
+        </button>
+        <button
+          class="apple-btn danger small"
+          disabled={isDeletingAccount || (deleteConfirmationInput.trim().toUpperCase() !== "SUPPRIMER" && deleteConfirmationInput.trim().toUpperCase() !== "DELETE")}
+          onclick={handleDeleteAccount}
+        >
+          {#if isDeletingAccount}
+            <Icon icon="ph:spinner" class="spin mr-quarter" />
+            <span>Suppression en cours...</span>
+          {:else}
+            <Icon icon="ph:trash" class="mr-quarter" />
+            <span>Confirmer la suppression</span>
+          {/if}
         </button>
       </div>
     </div>
-  {/if}
-
-  {#if showDeleteModal}
-    <div class="modal-overlay">
-      <div class="modal-content card p-1-half max-w-md">
-        <div class="flex items-center gap-half mb-half text-danger">
-          <Icon icon="ph:warning-octagon" class="text-xl" />
-          <h3 class="mb-0 text-danger">Confirmer la suppression</h3>
-        </div>
-        <p class="small mb-1">
-          Cette action est <strong>définitive et irréversible</strong>. Toutes vos données seront purgées de la base et du stockage de façon permanente.
-        </p>
-        <p class="small mb-half">
-          Veuillez taper <strong>SUPPRIMER</strong> pour confirmer :
-        </p>
-        <input
-          type="text"
-          class="input-compact mb-1 w-full"
-          placeholder="SUPPRIMER"
-          bind:value={deleteConfirmationInput}
-        />
-        <div class="flex justify-end gap-half">
-          <button
-            class="button ghost small"
-            onclick={() => {
-              showDeleteModal = false;
-              deleteConfirmationInput = "";
-            }}
-            disabled={isDeletingAccount}
-          >
-            Annuler
-          </button>
-          <button
-            class="button danger small"
-            disabled={isDeletingAccount || (deleteConfirmationInput.trim().toUpperCase() !== "SUPPRIMER" && deleteConfirmationInput.trim().toUpperCase() !== "DELETE")}
-            onclick={handleDeleteAccount}
-          >
-            {#if isDeletingAccount}
-              <Icon icon="ph:spinner" class="spin mr-quarter" />
-              Suppression en cours...
-            {:else}
-              <Icon icon="ph:trash" class="mr-quarter" />
-              Confirmer la suppression
-            {/if}
-          </button>
-        </div>
-      </div>
-    </div>
-  {/if}
-</div>
+  </div>
+{/if}
 
 <style>
-  .back-btn {
-    font-size: var(--size-base);
+  /* Root Window: Edge-to-edge macOS split view */
+  .settings-window {
+    display: flex;
+    margin: calc(var(--launcher-pad, 1rem) * -1);
+    min-height: clamp(24rem, 65vh, 42rem);
+    max-height: clamp(24rem, 70vh, 44rem);
+    background: var(--color-surface);
+    overflow: hidden;
+    font-family: var(--font-interface, sans-serif);
   }
 
-  .avatar-display {
-    width: 3rem;
-    height: 3rem;
-    background: var(--color-surface);
-    border-radius: 50%;
+  /* ─── Left Sidebar ─── */
+  .settings-sidebar {
+    width: 230px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--color-surface-low, rgba(0, 0, 0, 0.02));
+    border-right: 1px solid var(--color-border);
+    padding: 0.75rem 0.5rem;
+  }
+
+  .sidebar-top-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.25rem 0.4rem 0.5rem 0.4rem;
+  }
+
+  .sidebar-app-title {
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: var(--color-foreground);
+    letter-spacing: -0.01em;
+  }
+
+  .sidebar-close-btn {
+    background: none;
+    border: none;
+    color: var(--color-muted);
+    font-size: 0.82rem;
+    cursor: pointer;
+    padding: 0.25rem;
+    border-radius: 4px;
     display: flex;
     align-items: center;
     justify-content: center;
+    transition: background 0.12s, color 0.12s;
+  }
+
+  .sidebar-close-btn:hover {
+    background: var(--color-surface-high);
+    color: var(--color-foreground);
+  }
+
+  .profile-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--color-surface-high);
     border: 1px solid var(--color-border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    flex-shrink: 0;
   }
 
-  .badge {
-    font-size: var(--size-3xs);
+  .profile-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .profile-info {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .profile-name {
+    font-weight: 600;
+    font-size: 0.82rem;
+    color: var(--color-foreground);
+    line-height: 1.2;
+  }
+
+  .profile-meta {
+    font-size: 0.72rem;
+    color: var(--color-muted);
+  }
+
+  .plan-pill {
+    font-size: 0.65rem;
+    font-weight: 700;
     padding: 2px 6px;
-    border-radius: var(--radius-s);
-    font-weight: var(--font-weight-bold);
+    border-radius: 99px;
     text-transform: uppercase;
+    letter-spacing: 0.05em;
   }
 
-  .paid-badge {
-    background: rgba(34, 197, 94, 0.15);
-    color: #22c55e;
+  .plan-pill.pro {
+    background: rgba(34, 197, 94, 0.18);
+    color: #16a34a;
   }
 
-  .free-badge {
-    background: rgba(239, 68, 68, 0.15);
+  .plan-pill.free {
+    background: rgba(156, 163, 175, 0.2);
+    color: var(--color-muted);
+  }
+
+  /* Sidebar Search */
+  .sidebar-search {
+    position: relative;
+    display: flex;
+    align-items: center;
+    margin-bottom: 0.5rem;
+    padding: 0 0.25rem;
+  }
+
+  .search-input {
+    width: 100%;
+    height: 28px;
+    padding: 0 1.5rem 0 1.75rem;
+    font-size: 0.78rem;
+    border: 1px solid var(--color-border);
+    border-radius: 6px;
+    background: var(--color-surface);
+    color: var(--color-foreground);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  .search-input:focus {
+    border-color: var(--color-accent);
+  }
+
+  :global(.search-icon) {
+    position: absolute;
+    left: 0.65rem;
+    color: var(--color-muted);
+    font-size: 0.85rem;
+    pointer-events: none;
+  }
+
+  .clear-search-btn {
+    position: absolute;
+    right: 0.65rem;
+    background: none;
+    border: none;
+    font-size: 0.7rem;
+    color: var(--color-muted);
+    cursor: pointer;
+    padding: 0;
+  }
+
+  /* Sidebar Navigation */
+  .sidebar-nav {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .sidebar-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+    padding: 0.4rem 0.5rem;
+    border-radius: 6px;
+    border: none;
+    background: transparent;
+    color: var(--color-foreground);
+    font-size: 0.82rem;
+    cursor: pointer;
+    text-align: left;
+    transition: background 0.12s;
+  }
+
+  .sidebar-item:hover {
+    background: var(--color-surface-high, rgba(0, 0, 0, 0.04));
+  }
+
+  .sidebar-item.active {
+    background: var(--color-accent, #007aff);
+    color: #ffffff;
+  }
+
+  .sidebar-item.active :global(.chevron-icon) {
+    color: rgba(255, 255, 255, 0.8);
+  }
+
+  .squircle-icon {
+    width: 22px;
+    height: 22px;
+    border-radius: 5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    font-size: 0.85rem;
+    flex-shrink: 0;
+  }
+
+  .item-text {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .item-label {
+    display: block;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  :global(.chevron-icon) {
+    font-size: 0.75rem;
+    color: var(--color-muted);
+    flex-shrink: 0;
+  }
+
+  .sidebar-footer {
+    padding-top: 0.5rem;
+    border-top: 1px solid color-mix(in oklch, var(--color-border) 40%, transparent);
+    margin-top: auto;
+  }
+
+  .user-profile-tile {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+    padding: 0.4rem 0.5rem;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    background: transparent;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.15s ease;
+  }
+
+  .user-profile-tile:hover {
+    background: var(--color-surface-high);
+  }
+
+  .user-profile-tile.active {
+    background: var(--color-surface-high);
+    border-color: var(--color-border);
+  }
+
+  .user-profile-tile.active .settings-gear-btn {
+    color: var(--color-accent);
+  }
+
+  .profile-badge-area {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    flex-shrink: 0;
+  }
+
+  .settings-gear-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-muted);
+    font-size: 0.95rem;
+    transition: transform 0.2s ease, color 0.15s ease;
+  }
+
+  .user-profile-tile:hover .settings-gear-btn {
+    color: var(--color-foreground);
+    transform: rotate(30deg);
+  }
+
+  /* ─── Right Content Panel ─── */
+  .settings-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 1.25rem 1.75rem;
+    background: var(--color-surface);
+  }
+
+  .content-header {
+    margin-bottom: 1.25rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid color-mix(in oklch, var(--color-border) 40%, transparent);
+  }
+
+  .content-header h2 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin: 0 0 0.25rem 0;
+    color: var(--color-foreground);
+  }
+
+  .content-header p {
+    margin: 0;
+    font-size: 0.82rem;
+  }
+
+  .section-title {
+    font-size: 0.76rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--color-muted);
+    margin: 1.25rem 0 0.5rem 0;
+  }
+
+  .danger-title {
     color: #ef4444;
   }
 
-  .verified-badge {
-    background: rgba(34, 197, 94, 0.15);
-    color: #22c55e;
+  /* macOS Inset Grouped Card */
+  .settings-group {
+    background: var(--color-surface-low, rgba(0, 0, 0, 0.02));
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+    overflow: hidden;
   }
 
-  .pending-badge {
-    background: rgba(245, 158, 11, 0.15);
-    color: #f59e0b;
+  .settings-group.danger-group {
+    border-color: rgba(239, 68, 68, 0.35);
+    background: rgba(239, 68, 68, 0.02);
   }
 
-  .dns-config-box {
-    line-height: 1.4;
+  .settings-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.7rem 0.9rem;
+    min-height: 44px;
   }
 
-  .key-display {
-    background: var(--color-background);
+  .settings-row + .settings-row {
+    border-top: 1px solid color-mix(in oklch, var(--color-border) 40%, transparent);
   }
 
-  .key-action-btn {
-    padding: var(--space-quarter);
-    min-width: 2rem;
+  .settings-row.vertical {
+    flex-direction: column;
+    align-items: flex-start;
   }
 
-  .key-action-btn:disabled {
+  .row-label {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .row-label .title {
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--color-foreground);
+    display: block;
+  }
+
+  .row-label .subtitle {
+    font-size: 0.74rem;
+    color: var(--color-muted);
+    display: block;
+    margin-top: 1px;
+  }
+
+  .row-control {
+    flex-shrink: 0;
+  }
+
+  /* ─── Controls & Buttons ─── */
+  .apple-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    padding: 0.4rem 0.8rem;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: all 0.15s ease;
+    text-decoration: none;
+    box-shadow: none;
+  }
+
+  .apple-btn.small {
+    padding: 0.25rem 0.6rem;
+    font-size: 0.75rem;
+  }
+
+  .apple-btn.primary {
+    background: var(--color-accent, #007aff);
+    color: #ffffff;
+  }
+
+  .apple-btn.primary:hover:not(:disabled) {
+    opacity: 0.92;
+  }
+
+  .apple-btn.outline {
+    background: transparent;
+    border-color: var(--color-border);
+    color: var(--color-foreground);
+  }
+
+  .apple-btn.outline:hover:not(:disabled) {
+    background: var(--color-surface-high);
+  }
+
+  .apple-btn.ghost {
+    background: transparent;
+    color: var(--color-foreground);
+  }
+
+  .apple-btn.ghost:hover:not(:disabled) {
+    background: var(--color-surface-high);
+  }
+
+  .apple-btn.danger {
+    background: #ef4444;
+    color: #ffffff;
+  }
+
+  .apple-btn.danger.ghost {
+    background: transparent;
+    color: #ef4444;
+  }
+
+  .apple-btn.danger:hover:not(:disabled) {
+    opacity: 0.9;
+  }
+
+  .apple-btn.icon {
+    padding: 0.35rem;
+    min-width: 28px;
+    height: 28px;
+  }
+
+  .apple-btn:disabled {
     opacity: 0.5;
     cursor: not-allowed;
   }
 
-  .input-compact {
-    padding: 0.25rem 0.5rem;
-    font-size: var(--size-sm);
+  .apple-input {
+    padding: 0.3rem 0.6rem;
+    font-size: 0.8rem;
     border: 1px solid var(--color-border);
-    border-radius: var(--radius);
+    border-radius: 6px;
     background: var(--color-surface);
+    color: var(--color-foreground);
+    outline: none;
   }
 
-  @media (max-width: 640px) {
-    .key-display code {
-      max-width: 180px;
-    }
+  .apple-input:focus {
+    border-color: var(--color-accent);
   }
 
-  .border-danger-subtle {
-    border: 1px solid rgba(239, 68, 68, 0.35);
-    background: rgba(239, 68, 68, 0.03);
+  .apple-select {
+    padding: 0.3rem 0.6rem;
+    font-size: 0.8rem;
+    border: 1px solid var(--color-border);
+    border-radius: 6px;
+    background: var(--color-surface);
+    color: var(--color-foreground);
+    outline: none;
+    cursor: pointer;
   }
 
-  .text-danger {
-    color: #ef4444;
+  .code-badge {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.78rem;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: var(--color-surface-high);
+    border: 1px solid var(--color-border);
   }
 
+  /* ─── Color Mode Cards ─── */
+  .color-mode-cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.75rem;
+  }
+
+  .color-mode-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0.75rem 0.5rem;
+    border-radius: 8px;
+    border: 2px solid var(--color-border);
+    background: var(--color-surface-low);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .color-mode-card:hover {
+    border-color: color-mix(in oklch, var(--color-accent) 50%, var(--color-border));
+  }
+
+  .color-mode-card.active {
+    border-color: var(--color-accent);
+    background: color-mix(in oklch, var(--color-accent) 5%, var(--color-surface));
+  }
+
+  .preview-box {
+    width: 44px;
+    height: 44px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    margin-bottom: 0.4rem;
+    border: 1px solid var(--color-border);
+  }
+
+  .preview-box.auto {
+    background: linear-gradient(135deg, #ffffff 50%, #1f2937 50%);
+    color: #6b7280;
+  }
+
+  .preview-box.light {
+    background: #ffffff;
+    color: #f59e0b;
+  }
+
+  .preview-box.dark {
+    background: #111827;
+    color: #e5e7eb;
+  }
+
+  .card-name {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--color-foreground);
+  }
+
+  .card-desc {
+    font-size: 0.7rem;
+    color: var(--color-muted);
+  }
+
+  /* ─── Themes Grid ─── */
+  .themes-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.6rem;
+  }
+
+  .theme-card {
+    padding: 0.6rem 0.75rem;
+    border-radius: 8px;
+    border: 1px solid var(--color-border);
+    background: var(--color-surface-low);
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .theme-card:hover {
+    border-color: var(--color-accent);
+  }
+
+  .theme-card.active {
+    border-color: var(--color-accent);
+    background: color-mix(in oklch, var(--color-accent) 6%, var(--color-surface));
+  }
+
+  .theme-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.2rem;
+  }
+
+  .theme-name {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--color-foreground);
+  }
+
+  .theme-badge {
+    font-size: 0.65rem;
+    padding: 1px 5px;
+    border-radius: 99px;
+    background: var(--color-accent);
+    color: #fff;
+    font-weight: 600;
+  }
+
+  .theme-desc {
+    font-size: 0.72rem;
+    color: var(--color-muted);
+    margin: 0;
+  }
+
+  /* ─── Quota & Progress Bar ─── */
+  .full-width {
+    width: 100%;
+  }
+
+  .storage-fraction {
+    font-size: 0.78rem;
+    color: var(--color-muted);
+  }
+
+  .progress-track {
+    height: 8px;
+    border-radius: 99px;
+    background: var(--color-surface-high);
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    border-radius: 99px;
+    background: var(--color-accent, #007aff);
+    transition: width 0.3s ease;
+  }
+
+  .progress-fill.danger {
+    background: #ef4444;
+  }
+
+  .counter-badge {
+    font-size: 0.8rem;
+    color: var(--color-foreground);
+  }
+
+  /* ─── Domain & DNS ─── */
+  .status-badge {
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 99px;
+    text-transform: uppercase;
+  }
+
+  .status-badge.active {
+    background: rgba(34, 197, 94, 0.15);
+    color: #16a34a;
+  }
+
+  .status-badge.pending {
+    background: rgba(245, 158, 11, 0.15);
+    color: #d97706;
+  }
+
+  .dns-box {
+    background: var(--color-surface-low);
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    padding: 0.9rem;
+  }
+
+  .dns-record-card {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 6px;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.78rem;
+  }
+
+  .dns-record-card .record-row {
+    margin-bottom: 0.2rem;
+  }
+
+  .dns-record-card .k {
+    color: var(--color-muted);
+    margin-right: 0.4rem;
+  }
+
+  /* ─── API Key Box ─── */
+  .api-key-box {
+    padding: 0.5rem 0.75rem;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 6px;
+    font-size: 0.82rem;
+    color: var(--color-accent);
+    word-break: break-all;
+  }
+
+  /* ─── Pro Banner & Plan Card ─── */
+  .pro-banner {
+    display: flex;
+    gap: 1rem;
+    padding: 1.25rem;
+    border-radius: 10px;
+    background: color-mix(in oklch, var(--color-accent) 8%, var(--color-surface));
+    border: 1px solid color-mix(in oklch, var(--color-accent) 30%, var(--color-border));
+  }
+
+  .banner-icon {
+    font-size: 1.75rem;
+    color: var(--color-accent);
+  }
+
+  .banner-body h3 {
+    font-size: 0.95rem;
+    margin: 0 0 0.25rem 0;
+  }
+
+  .pro-plan-card {
+    background: var(--color-surface-low);
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+    padding: 1.25rem;
+  }
+
+  .plan-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid color-mix(in oklch, var(--color-border) 40%, transparent);
+  }
+
+  .plan-tier-tag {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--color-accent);
+    display: block;
+  }
+
+  .plan-price {
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin: 0;
+    color: var(--color-foreground);
+  }
+
+  .plan-perks-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.5rem;
+  }
+
+  .perk-item {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.78rem;
+    color: var(--color-foreground);
+  }
+
+  :global(.perk-check) {
+    color: #16a34a;
+    font-size: 0.85rem;
+    flex-shrink: 0;
+  }
+
+  .passkey-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    background: rgba(88, 86, 214, 0.12);
+    color: #5856d6;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .empty-inset-card {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.9rem;
+    background: var(--color-surface-low);
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+  }
+
+  .loading-box {
+    padding: 1.5rem;
+    text-align: center;
+  }
+
+  .mobile-nav-bar {
+    display: none;
+    margin-bottom: 0.75rem;
+  }
+
+  .mobile-back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    background: none;
+    border: none;
+    color: var(--color-accent);
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+    padding: 0;
+  }
+
+  /* ─── Delete Account Modal ─── */
   .modal-overlay {
     position: fixed;
-    top: 0;
-    left: 0;
-    width: 100vw;
-    height: 100vh;
+    inset: 0;
     background: rgba(0, 0, 0, 0.6);
     backdrop-filter: blur(2px);
     display: flex;
     align-items: center;
     justify-content: center;
     z-index: 9999;
-    padding: var(--space-1);
+    padding: 1rem;
   }
 
-  .modal-content {
+  .modal-card {
     background: var(--color-surface);
     border: 1px solid var(--color-border);
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+    border-radius: 12px;
+    max-width: 440px;
     width: 100%;
+    padding: 1.5rem;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3);
+  }
+
+  .modal-header {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .modal-header h3 {
+    margin: 0;
+    font-size: 1rem;
+  }
+
+  .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+  }
+
+  .text-danger {
+    color: #ef4444;
+  }
+
+  .spin {
+    animation: spin 1s linear infinite;
+  }
+
+  @keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  /* ─── Responsive Adjustments ─── */
+  @media (max-width: 680px) {
+    .settings-window {
+      position: relative;
+    }
+
+    .settings-sidebar {
+      width: 100%;
+    }
+
+    .settings-content {
+      display: none;
+      width: 100%;
+      padding: 1rem;
+    }
+
+    .settings-window.mobile-detail .settings-sidebar {
+      display: none;
+    }
+
+    .settings-window.mobile-detail .settings-content {
+      display: block;
+    }
+
+    .mobile-nav-bar {
+      display: block;
+    }
+
+    .color-mode-cards,
+    .themes-grid,
+    .plan-perks-grid {
+      grid-template-columns: 1fr;
+    }
   }
 </style>
