@@ -111,7 +111,7 @@ export async function PUT({ params, request, locals }: any) {
     if (isRootNote) {
       const AuthorModel = (await import("@modules/core/models/Author")).default;
       const author = new AuthorModel(root, user);
-      const rawDomain = parsedFm.garden_domain ?? parsedFm.domain;
+      const rawDomain = parsedFm["garden-domain"];
 
       if (rawDomain) {
         const normalized = String(rawDomain)

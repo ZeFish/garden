@@ -754,7 +754,7 @@
   .std-launcher {
     position: relative;
     width: 100%;
-    max-width: 400px;
+    max-width: 60vw;
     font-family: var(--font-interface);
     background: var(--color-surface-high);
     border-radius: var(--radius);
@@ -770,10 +770,6 @@
     &.compact {
       max-width: 50vw;
     }
-    &.standard {
-      max-width: 60vw;
-    }
-
     &.large {
       max-width: 70vw;
     }

@@ -24,8 +24,8 @@ import { ALL_TOKEN_NAMES } from "./theme-tokens.js";
 
 /** @type {Array<[string, "url" | "text"]>} */
 export const PROFILE_FIELDS = [
-  ["avatar", "url"], // image: vault path or URL, resolved like any note image
-  ["display_name", "text"], // falls back to the username
+  ["garden-avatar", "url"], // image: vault path or URL, resolved like any note image
+  ["garden-display-name", "text"], // falls back to the username
 ];
 
 /** All profile-only field names. */
@@ -48,14 +48,15 @@ export const PROFILE_FIELD_NAMES = PROFILE_FIELDS.map(([k]) => k);
  * @type {readonly string[]}
  */
 export const STRUCTURAL_KEYS = [
+  "garden-domain", // custom domain apex or subdomain
   "garden-brand", // false → hide header/footer · string → keep them, use it as the brand
   "garden-favicon", // image URL used as the site icon, replacing the default set
-  "mycelium", // mycelium network opt-in/opt-out
+  "garden-mycelium", // mycelium network opt-in/opt-out
   "garden-launcher", // false → opt garden out of the Launcher for visitors
 ];
 
 /** Structural keys stored as booleans — everything else is taken verbatim. */
-const BOOLEAN_STRUCTURAL_KEYS = new Set(["mycelium", "garden-launcher"]);
+const BOOLEAN_STRUCTURAL_KEYS = new Set(["garden-mycelium", "garden-launcher"]);
 
 /** The full set of frontmatter keys a profile note meaningfully controls. */
 export const PROFILE_KEYS = new Set([
@@ -90,7 +91,7 @@ export function extractDesignDefaults(frontmatter) {
     const v = frontmatter[key];
     if (v == null || v === "") continue;
     // `false` has to survive the round trip — it is the whole point of
-    // `garden-brand: false` and `mycelium: false`, and YAML may hand it over as
+    // `garden-brand: false` and `garden-mycelium: false`, and YAML may hand it over as
     // either a boolean or the string "false".
     out[key] = BOOLEAN_STRUCTURAL_KEYS.has(key) ? v !== "false" && v !== false : v;
   }

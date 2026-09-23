@@ -537,7 +537,7 @@ accent: "#ff0000"
               nano_id: "root-note-1",
               owner_id: "user-1",
               slug: "",
-              content: "---\ntitle: Alice Garden\npermalink: /\nmycelium: true\n---\n\n# Welcome\n\nThis is my sanctuary.",
+              content: "---\ntitle: Alice Garden\npermalink: /\ngarden-mycelium: true\n---\n\n# Welcome\n\nThis is my sanctuary.",
             }),
             run: async () => {},
           }),
@@ -557,8 +557,8 @@ accent: "#ff0000"
       });
 
       await syncRootNoteFrontmatter(mockRoot, "user-1", {
-        mycelium: false,
-        domain: "alice.notes",
+        "garden-mycelium": false,
+        "garden-domain": "alice.notes",
       });
 
       expect(updateSpy).toHaveBeenCalledWith(
@@ -570,8 +570,8 @@ accent: "#ff0000"
       );
 
       const parsed = parseFrontmatter(updatedContent);
-      expect(parsed.frontmatter.mycelium).toBe(false);
-      expect(parsed.frontmatter.domain).toBe("alice.notes");
+      expect(parsed.frontmatter["garden-mycelium"]).toBe(false);
+      expect(parsed.frontmatter["garden-domain"]).toBe("alice.notes");
       expect(parsed.frontmatter.permalink).toBe("/");
       expect(parsed.body).toBe("# Welcome\n\nThis is my sanctuary.");
 
@@ -590,7 +590,7 @@ accent: "#ff0000"
               nano_id: "root-note-1",
               owner_id: "user-1",
               slug: "",
-              content: "---\ntitle: Alice\npermalink: /\ndomain: old.domain.com\n---\n\nBody content",
+              content: "---\ntitle: Alice\npermalink: /\ngarden-domain: old.domain.com\n---\n\nBody content",
             }),
             run: async () => {},
           }),
@@ -609,11 +609,11 @@ accent: "#ff0000"
       });
 
       await syncRootNoteFrontmatter(mockRoot, "user-1", {
-        domain: null,
+        "garden-domain": null,
       });
 
       const parsed = parseFrontmatter(updatedContent);
-      expect(parsed.frontmatter.domain).toBeUndefined();
+      expect(parsed.frontmatter["garden-domain"]).toBeUndefined();
       expect(parsed.frontmatter.permalink).toBe("/");
       expect(parsed.body).toBe("Body content");
 

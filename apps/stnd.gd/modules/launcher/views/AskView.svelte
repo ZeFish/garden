@@ -145,21 +145,53 @@
       />
     </button>
   </form>
+
+  <!-- The horizon: a quiet window into the garden -->
+  <div class="horizon" aria-hidden="true">
+    <svg viewBox="0 0 400 44" preserveAspectRatio="xMidYMax meet">
+      <path d="M18,44 Q20,26 14,12" />
+      <path d="M34,44 Q33,32 38,24" />
+      <path d="M92,44 Q95,22 90,6" />
+      <path d="M108,44 Q106,34 112,28" />
+      <path d="M170,44 Q173,30 168,18" />
+      <path d="M232,44 Q229,24 236,10" />
+      <path d="M247,44 Q248,36 244,30" />
+      <path d="M310,44 Q312,28 306,16" />
+      <path d="M368,44 Q365,34 370,22" />
+      <path d="M383,44 Q384,38 380,32" />
+    </svg>
+  </div>
 </div>
 
 <style>
   .ask {
+    position: relative;
+    overflow: hidden;
     display: flex;
     flex-direction: column;
     /* Bleed to the launcher edges so the input bar sits on the frame.
-       Reads the shell's own inset rather than re-deriving it: guessing
-       `var(--space)` here is what pushed the input past the left edge and
-       clipped its placeholder whenever the two values disagreed. */
+       Reads the shell's own inset rather than re-deriving it */
     margin: calc(var(--launcher-pad, var(--space)) * -1);
     padding: var(--space-2) var(--space-2) var(--space) var(--space-2);
   }
 
+  /* A low pool of light, as if dusk through a pane */
+  .ask::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 7em;
+    pointer-events: none;
+    background: radial-gradient(
+      120% 100% at 50% 100%,
+      color-mix(in oklab, var(--color-green, var(--color-accent)), transparent 91%),
+      transparent 70%
+    );
+  }
+
   .thread {
+    position: relative;
+    z-index: 1;
     flex: 1;
     overflow-y: auto;
     min-height: 16rem;
@@ -267,6 +299,8 @@
 
   /* La barre de saisie — posée sur le cadre */
   .ask-bar {
+    position: relative;
+    z-index: 1;
     display: flex;
     align-items: center;
     gap: var(--space-d3, 0.5em);
@@ -327,6 +361,63 @@
   @keyframes spin {
     to {
       transform: rotate(360deg);
+    }
+  }
+
+  /* The blades */
+  .horizon {
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 40px;
+    pointer-events: none;
+    color: var(--color-green, var(--color-accent));
+    opacity: 0.18;
+    z-index: 0;
+  }
+
+  .horizon svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .horizon path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.3;
+    stroke-linecap: round;
+    transform-box: fill-box;
+    transform-origin: bottom center;
+    animation: sway 7s ease-in-out infinite alternate;
+  }
+
+  .horizon path:nth-child(2n) {
+    animation-duration: 9s;
+    animation-delay: -3s;
+  }
+
+  .horizon path:nth-child(3n) {
+    animation-duration: 11s;
+    animation-delay: -5s;
+  }
+
+  .horizon path:nth-child(5n) {
+    animation-duration: 8s;
+    animation-delay: -1.5s;
+  }
+
+  @keyframes sway {
+    from {
+      transform: rotate(-1.4deg);
+    }
+    to {
+      transform: rotate(1.6deg);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .horizon path {
+      animation: none;
     }
   }
 </style>

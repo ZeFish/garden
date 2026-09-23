@@ -99,7 +99,7 @@ export class Mycelium {
            AND (n.expires_at IS NULL OR n.expires_at > datetime('now'))
            AND (
              (n.owner_id = ? AND ? IS NOT NULL)
-             OR (u.tier != 'paid' OR u.tier IS NULL OR COALESCE(json_extract(u.settings, '$.profileDefaults.mycelium'), 1) != 0)
+             OR (u.tier != 'paid' OR u.tier IS NULL OR COALESCE(json_extract(u.settings, '$.profileDefaults."garden-mycelium"'), json_extract(u.settings, '$.profileDefaults.mycelium'), 1) != 0)
            )
            ORDER BY n.created_at DESC`,
         )
@@ -177,7 +177,7 @@ export class Mycelium {
            AND (n.expires_at IS NULL OR n.expires_at > datetime('now'))
            AND (
              (n.owner_id = ? AND ? IS NOT NULL)
-             OR (u.tier != 'paid' OR u.tier IS NULL OR COALESCE(json_extract(u.settings, '$.profileDefaults.mycelium'), 1) != 0)
+             OR (u.tier != 'paid' OR u.tier IS NULL OR COALESCE(json_extract(u.settings, '$.profileDefaults."garden-mycelium"'), json_extract(u.settings, '$.profileDefaults.mycelium'), 1) != 0)
            )`,
         )
         .bind(...relatedIds, ownerId, ownerId)

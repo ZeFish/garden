@@ -9,9 +9,21 @@ on:
       - 'apps/obsidian-standard-garden/**'
       - '.github/workflows/sync-obsidian-garden.yml'
   workflow_dispatch:
+    inputs:
+      bump:
+        description: 'Version bump type (auto bumps patch only if current version is already released)'
+        required: false
+        default: 'auto'
+        type: choice
+        options:
+          - auto
+          - patch
+          - minor
+          - major
+          - none
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   sync:
@@ -22,6 +34,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -69,10 +82,10 @@ jobs:
             const themesPkg = JSON.parse(fs.readFileSync("packages/themes/package.json", "utf8"));
             
             // Update workspace references to actual versions
-            if (pkg.dependencies["@stnd/styles"] === "workspace:*") {
+            if (pkg.dependencies && pkg.dependencies["@stnd/styles"] === "workspace:*") {
               pkg.dependencies["@stnd/styles"] = "^" + stylesPkg.version;
             }
-            if (pkg.dependencies["@stnd/themes"] === "workspace:*") {
+            if (pkg.dependencies && pkg.dependencies["@stnd/themes"] === "workspace:*") {
               pkg.dependencies["@stnd/themes"] = "^" + themesPkg.version;
             }
             
@@ -81,10 +94,12 @@ jobs:
             console.log("Updated dependencies to styles " + stylesPkg.version + " and themes " + themesPkg.version);
           '
 
-      - name: Sync to standalone repo
+      - name: Sync to standalone repo & handle automated versioning
         if: steps.token-check.outputs.can_sync == 'true'
+        id: sync-step
         env:
           GH_TOKEN: ${{ secrets.REPO_SYNC_TOKEN }}
+          BUMP_INPUT: ${{ github.event.inputs.bump || 'auto' }}
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
@@ -100,35 +115,119 @@ jobs:
           # Copy tracked source files from monorepo apps/obsidian-standard-garden
           git archive --format=tar HEAD apps/obsidian-standard-garden | tar -xf - -C target-repo --strip-components=2
           
-          # Commit and push
+          # Copy compiled bundle assets and prepared package.json into target-repo root
+          cp apps/obsidian-standard-garden/dist/main.js target-repo/main.js
+          cp apps/obsidian-standard-garden/dist/styles.css target-repo/styles.css
+          cp apps/obsidian-standard-garden/package.json target-repo/package.json
+          if [ -d "apps/obsidian-standard-garden/dist/fonts" ]; then
+            cp -r apps/obsidian-standard-garden/dist/fonts target-repo/fonts
+          fi
+
+          # Read current manifest version
+          CURRENT_VERSION=$(node -p "require('./apps/obsidian-standard-garden/manifest.json').version")
+          echo "Current manifest version: $CURRENT_VERSION"
+
+          # Check if this version has already been released on GitHub
+          RELEASE_EXISTS=false
+          if gh release view "v$CURRENT_VERSION" --repo ZeFish/obsidian-standard-garden >/dev/null 2>&1 || \
+             gh release view "$CURRENT_VERSION" --repo ZeFish/obsidian-standard-garden >/dev/null 2>&1; then
+            RELEASE_EXISTS=true
+            echo "Release for $CURRENT_VERSION already exists on GitHub."
+          else
+            echo "Release for $CURRENT_VERSION does not exist yet on GitHub."
+          fi
+
+          # Check if target-repo has changes compared to its HEAD
+          cd target-repo
+          git add -A
+          HAS_DIFF=false
+          if ! git diff-index --quiet HEAD --; then
+            HAS_DIFF=true
+            echo "Changes detected in target-repo."
+          else
+            echo "No changes detected in target-repo."
+          fi
+          cd ..
+
+          # Determine whether to bump version
+          TARGET_VERSION="$CURRENT_VERSION"
+          SHOULD_BUMP=false
+
+          if [ "$BUMP_INPUT" = "patch" ] || [ "$BUMP_INPUT" = "minor" ] || [ "$BUMP_INPUT" = "major" ]; then
+            SHOULD_BUMP=true
+            BUMP_TYPE="$BUMP_INPUT"
+          elif [ "$BUMP_INPUT" = "auto" ] && [ "$RELEASE_EXISTS" = "true" ] && [ "$HAS_DIFF" = "true" ]; then
+            SHOULD_BUMP=true
+            BUMP_TYPE="patch"
+          fi
+
+          if [ "$SHOULD_BUMP" = "true" ]; then
+            TARGET_VERSION=$(node -e "
+              function bump(ver, type) {
+                const parts = ver.trim().replace(/^v/, '').split('.').map(n => parseInt(n, 10));
+                while (parts.length < 3) parts.push(0);
+                if (type === 'major') { parts[0]++; parts[1] = 0; parts[2] = 0; }
+                else if (type === 'minor') { parts[1]++; parts[2] = 0; }
+                else { parts[2]++; }
+                return parts.join('.');
+              }
+              console.log(bump('$CURRENT_VERSION', '$BUMP_TYPE'));
+            ")
+            echo "Bumping version from $CURRENT_VERSION to $TARGET_VERSION ($BUMP_TYPE)"
+
+            # Update manifest.json in monorepo
+            node -e "
+              const fs = require('fs');
+              const file = 'apps/obsidian-standard-garden/manifest.json';
+              const m = JSON.parse(fs.readFileSync(file, 'utf8'));
+              m.version = '$TARGET_VERSION';
+              fs.writeFileSync(file, JSON.stringify(m, null, 2) + '\n');
+            "
+
+            # Update manifest.json in target-repo
+            cp apps/obsidian-standard-garden/manifest.json target-repo/manifest.json
+
+            # Commit version bump back to monorepo main branch
+            git add apps/obsidian-standard-garden/manifest.json
+            git commit -m "chore(obsidian-garden): release v$TARGET_VERSION [skip ci]"
+            git pull --rebase origin main || true
+            git push origin main
+          else
+            # Ensure target-repo has the current manifest.json
+            cp apps/obsidian-standard-garden/manifest.json target-repo/manifest.json
+          fi
+
+          # Commit & push to target-repo
           cd target-repo
           git add -A
           if git diff-index --quiet HEAD --; then
-            echo "No changes to sync"
+            echo "No changes to push to standalone repo."
           else
-            git commit -m "sync: update from monorepo (commit ${{ github.sha }})"
+            git commit -m "sync: update from monorepo (v$TARGET_VERSION)"
             git push origin main
           fi
+          cd ..
 
-      - name: Check version and create GitHub Release
-        if: steps.token-check.outputs.can_sync == 'true'
+          # Output whether a release should be created
+          if [ "$SHOULD_BUMP" = "true" ] || [ "$RELEASE_EXISTS" = "false" ]; then
+            echo "should_release=true" >> "$GITHUB_OUTPUT"
+            echo "release_version=$TARGET_VERSION" >> "$GITHUB_OUTPUT"
+          else
+            echo "should_release=false" >> "$GITHUB_OUTPUT"
+            echo "Release v$TARGET_VERSION already exists and no bump requested."
+          fi
+
+      - name: Create GitHub Release
+        if: steps.token-check.outputs.can_sync == 'true' && steps.sync-step.outputs.should_release == 'true'
         env:
           GH_TOKEN: ${{ secrets.REPO_SYNC_TOKEN }}
+          TAG_VERSION: ${{ steps.sync-step.outputs.release_version }}
         run: |
-          VERSION=$(node -p "require('./apps/obsidian-standard-garden/manifest.json').version")
-          echo "Current version in manifest: $VERSION"
-          
-          if gh release view "v$VERSION" --repo ZeFish/obsidian-standard-garden >/dev/null 2>&1; then
-            echo "Release v$VERSION already exists. Skipping release creation."
-          else
-            echo "New version v$VERSION detected! Creating release..."
-            
-            # Create the release and upload release assets
-            gh release create "v$VERSION" \
-              apps/obsidian-standard-garden/dist/main.js \
-              apps/obsidian-standard-garden/dist/styles.css \
-              apps/obsidian-standard-garden/manifest.json \
-              --repo ZeFish/obsidian-standard-garden \
-              --title "v$VERSION" \
-              --generate-notes
-          fi
+          echo "Creating GitHub Release v$TAG_VERSION for ZeFish/obsidian-standard-garden..."
+          gh release create "v$TAG_VERSION" \
+            target-repo/main.js \
+            target-repo/styles.css \
+            target-repo/manifest.json \
+            --repo ZeFish/obsidian-standard-garden \
+            --title "v$TAG_VERSION" \
+            --generate-notes

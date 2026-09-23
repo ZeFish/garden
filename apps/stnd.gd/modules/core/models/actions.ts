@@ -399,7 +399,7 @@ export const actions = {
                  AND (
                    u.tier != 'paid'
                    OR u.tier IS NULL
-                   OR COALESCE(json_extract(u.settings, '$.profileDefaults.mycelium'), 1) != 0
+                   OR COALESCE(json_extract(u.settings, '$.profileDefaults."garden-mycelium"'), json_extract(u.settings, '$.profileDefaults.mycelium'), 1) != 0
                    OR (n.owner_id = ? AND ? IS NOT NULL)
                  )
                LIMIT ?`,
@@ -533,13 +533,23 @@ export const actions = {
       const settings = author.getSettings();
       const profileDefaults = settings.profileDefaults || {};
 
+      const rawMycelium =
+        profileDefaults["garden-mycelium"] !== undefined
+          ? profileDefaults["garden-mycelium"]
+          : profileDefaults.mycelium;
+
       return {
         success: true,
         data: {
           isPro,
+          gardenMycelium:
+            rawMycelium !== undefined
+              ? rawMycelium !== false && rawMycelium !== "false"
+              : true,
+          // Compatibility field for UI transition
           mycelium:
-            profileDefaults.mycelium !== undefined
-              ? profileDefaults.mycelium !== false && profileDefaults.mycelium !== "false"
+            rawMycelium !== undefined
+              ? rawMycelium !== false && rawMycelium !== "false"
               : true,
           gardenLauncher:
             profileDefaults["garden-launcher"] !== undefined
@@ -547,6 +557,7 @@ export const actions = {
               : true,
           gardenBrand: profileDefaults["garden-brand"] ?? null,
           gardenFavicon: profileDefaults["garden-favicon"] ?? null,
+          gardenDomain: author.raw.custom_domain || null,
           customDomain: author.raw.custom_domain || null,
           customDomainVerified: !!author.raw.custom_domain_verified,
         },
@@ -557,6 +568,7 @@ export const actions = {
   updateProSettings: defineAction({
     accept: "json",
     input: z.object({
+      gardenMycelium: z.boolean().optional(),
       mycelium: z.boolean().optional(),
       gardenLauncher: z.boolean().optional(),
       gardenBrand: z.union([z.string(), z.boolean(), z.null()]).optional(),
@@ -578,9 +590,14 @@ export const actions = {
       const settings = author.getSettings();
       const profileDefaults = { ...(settings.profileDefaults || {}) };
 
-      if (input.mycelium !== undefined) {
-        profileDefaults.mycelium = input.mycelium;
-        updatesForFrontmatter.mycelium = input.mycelium;
+      const targetMycelium =
+        input.gardenMycelium !== undefined ? input.gardenMycelium : input.mycelium;
+
+      if (targetMycelium !== undefined) {
+        profileDefaults["garden-mycelium"] = targetMycelium;
+        delete profileDefaults.mycelium; // Clean up old un-prefixed key
+        updatesForFrontmatter["garden-mycelium"] = targetMycelium;
+        updatesForFrontmatter.mycelium = null; // Clean up legacy key in root note frontmatter
       }
 
       if (input.gardenLauncher !== undefined) {
@@ -607,7 +624,8 @@ export const actions = {
       return {
         success: true,
         data: {
-          mycelium: profileDefaults.mycelium,
+          gardenMycelium: profileDefaults["garden-mycelium"],
+          mycelium: profileDefaults["garden-mycelium"],
           gardenLauncher: profileDefaults["garden-launcher"],
           gardenBrand: profileDefaults["garden-brand"],
           gardenFavicon: profileDefaults["garden-favicon"],

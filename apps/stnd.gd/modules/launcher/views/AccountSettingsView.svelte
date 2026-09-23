@@ -59,7 +59,7 @@
 
   // Pro Settings (Mycelium, Launcher, Brand)
   let proSettings = $state({
-    mycelium: true,
+    gardenMycelium: true,
     gardenLauncher: true,
     gardenBrand: null,
     gardenFavicon: null,
@@ -316,8 +316,8 @@
       const { data, error } = await actions.getProSettings();
       if (!error && data?.success && data?.data) {
         proSettings = {
-          mycelium: data.data.mycelium,
-          gardenLauncher: data.data.gardenLauncher,
+          gardenMycelium: data.data.gardenMycelium ?? data.data.mycelium ?? true,
+          gardenLauncher: data.data.gardenLauncher ?? true,
           gardenBrand: data.data.gardenBrand,
           gardenFavicon: data.data.gardenFavicon,
         };
@@ -547,15 +547,15 @@
     <!-- Left Sidebar -->
     <aside class="settings-sidebar">
       <!-- Sidebar Top Header -->
-      <div class="sidebar-top-header">
+      <!--div class="sidebar-top-header">
         <span class="sidebar-app-title">Réglages</span>
         <button class="sidebar-close-btn" onclick={back} title="Fermer les réglages">
           <Icon icon="ph:x" />
         </button>
-      </div>
+      </div-->
 
       <!-- Quick Search / Filter -->
-      <div class="sidebar-search">
+      <!--div class="sidebar-search">
         <Icon icon="ph:magnifying-glass" class="search-icon" />
         <input
           type="text"
@@ -568,7 +568,7 @@
             <Icon icon="ph:x" />
           </button>
         {/if}
-      </div>
+      </div-->
 
       <!-- Navigation Tabs -->
       <nav class="sidebar-nav">
@@ -646,7 +646,7 @@
     </aside>
 
     <!-- Right Content Area -->
-    <main class="settings-content">
+    <main class="settings-content rhythm">
       <!-- Mobile Back Bar -->
       <div class="mobile-nav-bar">
         <button class="mobile-back-btn" onclick={() => (mobileViewingDetail = false)}>
@@ -658,7 +658,7 @@
       <!-- ── Tab 1: Général & Profil ── -->
       {#if activeTab === "general"}
         <header class="content-header">
-          <h2>Profil & Identité</h2>
+          <h3>Profil & Identité</h3>
           <p class="muted">Gérez vos coordonnées publiques et votre identité d'auteur.</p>
         </header>
 
@@ -735,7 +735,7 @@
       <!-- ── Tab 2: Mon Jardin & Quota ── -->
       {:else if activeTab === "garden"}
         <header class="content-header">
-          <h2>Mon Jardin & Quota</h2>
+          <h3>Mon Jardin & Quota</h3>
           <p class="muted">Surveillez l'utilisation de vos ressources et vos canaux de diffusion.</p>
         </header>
 
@@ -802,7 +802,7 @@
               <div class="row-label">
                 <span class="title">Connexion au réseau Mycelium</span>
                 <span class="subtitle">
-                  {proSettings.mycelium 
+                  {proSettings.gardenMycelium
                     ? "Vos notes publiques participent au graphe global et aux suggestions similaires."
                     : "Jardin isolé : exclu de la recherche publique globale et du graphe mondial."}
                 </span>
@@ -812,9 +812,9 @@
                   <button
                     type="button"
                     class="apple-switch"
-                    class:active={proSettings.mycelium}
+                    class:active={proSettings.gardenMycelium}
                     disabled={isSavingProSetting}
-                    onclick={() => handleToggleProSetting("mycelium", !proSettings.mycelium)}
+                    onclick={() => handleToggleProSetting("gardenMycelium", !proSettings.gardenMycelium)}
                     aria-label="Basculer le réseau Mycelium"
                   >
                     <span class="apple-switch-thumb"></span>
@@ -830,7 +830,7 @@
       <!-- ── Tab 3: Apparence & Thème ── -->
       {:else if activeTab === "appearance"}
         <header class="content-header">
-          <h2>Apparence & Thème</h2>
+          <h3>Apparence & Thème</h3>
           <p class="muted">Personnalisez l'ambiance lumineuse et la typographie de votre jardin.</p>
         </header>
 
@@ -895,7 +895,7 @@
       <!-- ── Tab 4: Domaine personnalisé ── -->
       {:else if activeTab === "domain"}
         <header class="content-header">
-          <h2>Domaine personnalisé</h2>
+          <h3>Domaine personnalisé</h3>
           <p class="muted">Publiez votre jardin sous votre propre nom de domaine en toute souveraineté.</p>
         </header>
 
@@ -955,7 +955,7 @@
               <p class="small muted mb-half">
                 Ajoutez les deux enregistrements suivants chez votre registraire DNS :
               </p>
-              
+
               <div class="dns-record-card mb-half">
                 <div class="record-row"><span class="k">Type :</span> <code>TXT</code></div>
                 <div class="record-row"><span class="k">Nom d'hôte :</span> <code>stnd-verify.{domainData.domain}</code></div>
@@ -1018,7 +1018,7 @@
       <!-- ── Tab 5: Obsidian & Clé d'API ── -->
       {:else if activeTab === "api"}
         <header class="content-header">
-          <h2>Obsidian & Clé d'API</h2>
+          <h3>Obsidian & Clé d'API</h3>
           <p class="muted">Connectez votre coffre Obsidian pour publier en un clic sans friction.</p>
         </header>
 
@@ -1087,7 +1087,7 @@
       <!-- ── Tab 6: Sécurité & Passkeys ── -->
       {:else if activeTab === "security"}
         <header class="content-header">
-          <h2>Sécurité & Passkeys</h2>
+          <h3>Sécurité & Passkeys</h3>
           <p class="muted">Accédez instantanément à votre espace grâce à Touch ID, Face ID ou Windows Hello.</p>
         </header>
 
@@ -1169,7 +1169,7 @@
       <!-- ── Tab 7: Abonnement Pro ── -->
       {:else if activeTab === "billing"}
         <header class="content-header">
-          <h2>Abonnement Standard Pro</h2>
+          <h3>Abonnement Standard Pro</h3>
           <p class="muted">Un sanctuaire pérenne pour votre réflexion et vos écrits indépendants.</p>
         </header>
 
@@ -1294,9 +1294,9 @@
                 <button
                   type="button"
                   class="apple-switch"
-                  class:active={proSettings.mycelium}
+                  class:active={proSettings.gardenMycelium}
                   disabled={!isPro || isSavingProSetting}
-                  onclick={() => handleToggleProSetting("mycelium", !proSettings.mycelium)}
+                  onclick={() => handleToggleProSetting("gardenMycelium", !proSettings.gardenMycelium)}
                   aria-label="Basculer le réseau Mycelium"
                 >
                   <span class="apple-switch-thumb"></span>
@@ -1459,7 +1459,7 @@
       <!-- ── Tab 8: Avancé & Données ── -->
       {:else if activeTab === "advanced"}
         <header class="content-header">
-          <h2>Avancé & Données</h2>
+          <h3>Avancé & Données</h3>
           <p class="muted">Maintenance du navigateur et gestion de la suppression définitive du compte.</p>
         </header>
 
@@ -1560,9 +1560,9 @@
     display: flex;
     width: 100%;
     height: clamp(24rem, 70vh, 44rem);
-    background: var(--color-surface);
     overflow: hidden;
     font-family: var(--font-interface, sans-serif);
+    padding: var(--space-half);
   }
 
   .settings-window :global(.stnd-icon),
@@ -1576,16 +1576,15 @@
     flex-shrink: 0;
     display: flex;
     flex-direction: column;
-    background: var(--color-surface-low, rgba(0, 0, 0, 0.02));
-    border-right: 1px solid var(--color-border);
-    padding: var(--space) var(--space-d2) var(--space-half) var(--space-d2);
+    border-right: var(--border);
   }
 
   .sidebar-top-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 0.25rem 0.4rem 0.5rem 0.4rem;
+    padding: 0;
+
   }
 
   .sidebar-app-title {
@@ -1720,10 +1719,11 @@
   /* Sidebar Navigation */
   .sidebar-nav {
     flex: 1;
-    overflow-y: auto;
+    overflow: visible;
     display: flex;
     flex-direction: column;
-    gap: 2px;
+
+    gap: var(--space-half);
   }
 
   .sidebar-item {
@@ -1732,24 +1732,23 @@
     gap: 0.5rem;
     width: 100%;
     padding: 0.4rem 0.5rem;
-    border-radius: 6px;
+    border-radius: var(--radius);
     border: none;
     background: transparent;
     color: var(--color-foreground);
-    font-size: 0.82rem;
+    font-size: var(--size-xs);
     cursor: pointer;
     text-align: left;
-    transition: background 0.12s;
   }
 
   .sidebar-item:hover {
-    background: var(--color-surface-high, rgba(0, 0, 0, 0.04));
+    background: var(--color-surface-higher);
   }
 
   .sidebar-item.active {
-    background: var(--color-surface-high);
+    background: var(--color-surface);
     color: var(--color-foreground);
-    font-weight: 600;
+    box-shadow: var(--shadow-ring), var(--shadow-inset);
   }
 
   .sidebar-item.active :global(.chevron-icon) {
@@ -1844,27 +1843,18 @@
   .settings-content {
     flex: 1;
     overflow-y: auto;
-    padding: var(--space-2);
-    background: var(--color-surface);
+    padding: var(--space);
+    padding-right:0;
   }
 
   .content-header {
     margin-bottom: var(--space);
     padding-bottom: var(--space-d2);
-    border-bottom: 1px solid color-mix(in oklch, var(--color-border) 40%, transparent);
+    border-bottom: var(--border);
   }
 
-  .content-header h2 {
-    font-size: 1.25rem;
-    font-weight: 700;
-    margin: 0 0 0.25rem 0;
-    color: var(--color-foreground);
-  }
 
-  .content-header p {
-    margin: 0;
-    font-size: 0.82rem;
-  }
+
 
   .section-title {
     font-size: 0.76rem;

@@ -54,7 +54,7 @@ try {
     <MyceliumHyphe client:load />
 
     <!-- Sorting Controls -->
-    <div class="flex justify-center gap-half mt mb-4" id="sort-controls">
+    <div class="flex justify-center gap-half mt mb-6" id="sort-controls">
       <button class="btn small active-sort" data-sort="recent">
         Recent Updates
       </button>
@@ -70,7 +70,7 @@ try {
     <!-- Notes Feed -->
     <NoteCard
       notes={initialNotes}
-      containerClass="full masonry-grid"
+      containerClass=" masonry-grid"
       containerId="notes-feed"
     />
 
@@ -210,7 +210,9 @@ try {
         currentOffset = 0;
         allNotes = [];
         mountedCards.forEach((c) => {
-          try { unmount(c); } catch {}
+          try {
+            unmount(c);
+          } catch {}
         });
         mountedCards = [];
         notesFeed.innerHTML = "";

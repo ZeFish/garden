@@ -63,9 +63,9 @@
   ];
 </script>
 
-<div class="rhythm">
+<div class="rhythm p">
   <!-- Header -->
-  <header class="text-center mt mb-2">
+  <header class="text-center m">
     <div class="accent micro uppercase bold tracking-wider">Essential Knowledge</div>
     <h3 class="large my-half">The Field Guide</h3>
     <p class="muted small">
@@ -74,7 +74,7 @@
   </header>
 
   <!-- The Soul -->
-  <section class="card bg-surface-lowest border p-1-half rhythm">
+  <section class="card">
     <h4 class="bold">What is this place?</h4>
     <p class="text-sm">
       Standard Garden is a <strong>utility for prose</strong>. We believe the
@@ -89,7 +89,7 @@
   </section>
 
   <!-- Ways to Publish -->
-  <section class="card bg-surface-lowest border p-1-half">
+  <section class="card">
     <h4 class="bold mb-1">Ways to Publish</h4>
     <div class="flex-col gap">
       {#each protocols as protocol}
@@ -107,7 +107,7 @@
   </section>
 
   <!-- The Mycelium -->
-  <section class="card bg-surface-lowest border p-1-half">
+  <section class="card">
     <h4 class="bold mb-quarter">The Mycelium Network</h4>
     <p class="text-sm mb-0">
       Your notes aren't isolated islands. Beneath the surface, the <strong>mycelium</strong> connects related ideas across gardens. Discovery here is organic and serendipitous—finding resonance in the thoughts of strangers.
@@ -115,7 +115,7 @@
   </section>
 
   <!-- Keyboard Shortcuts -->
-  <section class="card bg-surface-lowest border p-1-half">
+  <section class="card">
     <h4 class="bold mb-1">Keyboard Shortcuts</h4>
     <div class="flex-col gap-1">
       {#each shortcuts as section}
@@ -126,7 +126,7 @@
           <div class="flex-col gap-quarter">
             {#each section.items as item}
               <div
-                class="flex justify-between items-center py-quarter border-bottom border-subtle"
+                class="flex justify-between items-center gap-half"
               >
                 <span class="text-sm">{item.label}</span>
                 <div class="flex gap-quarter">

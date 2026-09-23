@@ -443,7 +443,13 @@ export function computeMatches(
 export const activeView = derived(
   [registry, palette],
   ([$registry, $palette]) => {
-    return $registry.views[$palette.view] || null;
+    if ($registry.views[$palette.view]) {
+      return $registry.views[$palette.view];
+    }
+    if ($palette.view === "search" && !$palette.query) {
+      return $registry.views["::welcome"] || null;
+    }
+    return null;
   },
 );
 
@@ -455,8 +461,15 @@ export const windowSize = derived(
 
     // 2. Registry Size
     if ($activeView) {
+      const targetTrigger =
+        $palette.view === "search" && !$palette.query
+          ? "::welcome"
+          : $palette.view;
       const cmd = $registry.commands.find(
-        (c) => c.action === $activeView || c.trigger === $palette.view,
+        (c) =>
+          c.action === $activeView ||
+          c.trigger === targetTrigger ||
+          c.component === $activeView,
       );
       // Note: The registry commands might store the view component in a different property depending on how it was registered
       // In register(): if type=view, it goes to r.views. We don't necessarily keep a ref in r.commands to the component function easily?

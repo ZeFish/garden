@@ -160,7 +160,9 @@ export const actions = {
       try {
         const { syncRootNoteFrontmatter } = await import("@modules/core/models/actions");
         await syncRootNoteFrontmatter(root, author.raw.id, {
-          domain: input.domain,
+          "garden-domain": input.domain,
+          domain: null,
+          garden_domain: null,
         });
       } catch (syncErr) {
         log.warn("Failed to sync root note frontmatter for domain:", syncErr);
@@ -235,6 +237,7 @@ export const actions = {
       try {
         const { syncRootNoteFrontmatter } = await import("@modules/core/models/actions");
         await syncRootNoteFrontmatter(root, author.raw.id, {
+          "garden-domain": null,
           domain: null,
           garden_domain: null,
         });

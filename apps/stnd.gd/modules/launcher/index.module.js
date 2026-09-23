@@ -17,17 +17,6 @@ export default {
   hooks: {
     "launcher:view": [
       {
-        trigger: "::account-settings",
-        component: "./views/AccountSettingsView.svelte",
-        meta: {
-          title: "Account Settings",
-          desc: "Manage garden parameters, subscription and custom domain",
-          icon: "settings",
-          size: { width: "large", height: "large" },
-          context: "garden",
-        },
-      },
-      {
         trigger: "::settings",
         component: "./views/AccountSettingsView.svelte",
         meta: {
@@ -75,7 +64,7 @@ export default {
         },
       },
       {
-        trigger: "::my-notes",
+        trigger: "::notes",
         component: "./views/MyNotesView.svelte",
         meta: {
           title: "My Notes",
@@ -98,7 +87,7 @@ export default {
           title: "Welcome",
           desc: "Original welcome screen",
           icon: "home",
-          size: { width: "standard", height: "standard" },
+          size: { width: "standard", height: "large" },
           context: "garden",
         },
       },

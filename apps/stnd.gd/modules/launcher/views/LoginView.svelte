@@ -265,7 +265,7 @@
         console.info("You now have your identity!", data.user);
         // A username was just chosen = the account is brand new. There is no
         // dashboard — hand over the API key right away (it unlocks Obsidian,
-        // the CLI and the API; ApiView offers Rotate + Copy).
+        // the CLI and the API; ::api opens Settings on the API Key tab).
         setTimeout(() => {
           launcherView("::api");
         }, 1200);
@@ -290,7 +290,7 @@
   }
 </script>
 
-<div class="rhythm">
+<div class="rhythm p">
   {#if step === "email"}
     <div class="text-center rhythm-compact">
       <!-- Title -->

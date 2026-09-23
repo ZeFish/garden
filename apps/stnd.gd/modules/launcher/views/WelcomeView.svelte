@@ -4,8 +4,35 @@
   import { navigate } from "astro:transitions/client";
   import { inject } from "@stnd/store";
 
+  import { userStore } from "@modules/core/models/User";
+  import { onMount } from "svelte";
+
   // Props
   let { close = () => {}, onStartTyping = (query) => {} } = $props();
+
+  let currentUser = $state(userStore.get());
+  let isNotePage = $state(false);
+
+  onMount(() => {
+    const unsub = userStore.subscribe((val) => {
+      currentUser = val;
+    });
+    try {
+      const path = window.location.pathname;
+      isNotePage = Boolean(
+        path &&
+        path !== "/" &&
+        !path.startsWith("/writer") &&
+        !path.startsWith("/daily") &&
+        !path.startsWith("/mycelium") &&
+        !path.startsWith("/guide") &&
+        !path.startsWith("/privacy") &&
+        !path.startsWith("/terms") &&
+        !path.startsWith("/pro")
+      );
+    } catch (_) {}
+    return unsub;
+  });
 
   const hour = new Date().getHours();
   const mood =
@@ -52,15 +79,65 @@
       icon: "ph:sparkle",
     },
     {
+      trigger: "::notes",
+      label: "My Notes",
+      desc: "Manage your published notes",
+      icon: "ph:notebook",
+      gardenOnly: true,
+      authOnly: true,
+    },
+    {
+      trigger: "::settings",
+      label: "Settings",
+      desc: "Garden parameters and preferences",
+      icon: "ph:gear",
+      gardenOnly: true,
+    },
+    {
+      trigger: "::moderator",
+      label: "Moderator Panel",
+      desc: "Garden oversight and moderation tools",
+      icon: "ph:shield-check",
+      gardenOnly: true,
+      moderatorOnly: true,
+    },
+    {
       trigger: "::help",
       label: "Field Guide",
       desc: "How the garden works",
-      gardenOnly: true,
       icon: "ph:book-open",
+      gardenOnly: true,
+    },
+    {
+      trigger: "::share",
+      label: "Share",
+      desc: "Get shareable links for this note",
+      icon: "ph:share-network",
+      noteOnly: true,
+    },
+    {
+      trigger: "::login",
+      label: "Sign In",
+      desc: "Access your garden account",
+      icon: "ph:user",
+      guestOnly: true,
     },
   ];
 
-  const paths = allPaths.filter((p) => !p.gardenOnly || !isPersonalDomain);
+  const isModeratorOrAdmin = $derived(
+    currentUser?.role === "admin" || currentUser?.role === "moderator"
+  );
+
+  const paths = $derived(
+    allPaths.filter((p) => {
+      if (p.gardenOnly && isPersonalDomain) return false;
+      if (p.noteOnly && !isNotePage) return false;
+      if (p.guestOnly && currentUser?.isAuthenticated) return false;
+      if (p.authOnly && !currentUser?.isAuthenticated) return false;
+      if (p.moderatorOnly && !isModeratorOrAdmin) return false;
+      return true;
+    })
+  );
 
   function follow(path) {
     path.trigger.startsWith("::")
@@ -69,9 +146,9 @@
   }
 </script>
 
-<div class="welcome p px-4">
+<div class="welcome p px-2 l:px-4 sm:px">
   <header class="welcome-head">
-    <h4>Your garden</h4>
+    <h4 style="max-width:100%;">Your garden</h4>
     <p class="mood">{mood}</p>
   </header>
 
@@ -89,7 +166,6 @@
   </nav>
 
   <!-- The horizon: a quiet window into the garden -->
-  <div style="position:relative;">
   <div class="horizon" aria-hidden="true">
     <svg viewBox="0 0 400 44" preserveAspectRatio="xMidYMax meet">
       <path d="M18,44 Q20,26 14,12" />
@@ -103,21 +179,22 @@
       <path d="M368,44 Q365,34 370,22" />
       <path d="M383,44 Q384,38 380,32" />
     </svg>
-  </div></div>
+  </div>
 </div>
 
 <style>
   :global(.std-launcher-body:has(.welcome)) {
     overflow-y: hidden;
+    height: auto !important;
+    max-height: min(85vh, 42rem) !important;
   }
 
   .welcome {
-    /* Bleed to the launcher edges so the horizon touches the frame — cancel the
-       shell's own inset by name, then re-apply our own padding inside it. */
-    /*margin: calc(var(--launcher-pad, var(--space)) * -1);
-    padding: var(--space-half) var(--space) calc(var(--space) * 1.5);*/
     position: relative;
     overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 1.5rem;
   }
 
   /* A low pool of light, as if dusk through a pane */
@@ -125,8 +202,9 @@
     content: "";
     position: absolute;
     inset: auto 0 0 0;
-    height: 7em;
+    height: 6rem;
     pointer-events: none;
+    z-index: 0;
     background: radial-gradient(
       120% 100% at 50% 100%,
       color-mix(in oklab, var(--color-green, var(--color-accent)), transparent 91%),
@@ -138,8 +216,6 @@
     text-align: center;
     margin-bottom: var(--space-half);
   }
-
-
 
   .mood {
     margin: var(--space) 0;
@@ -155,6 +231,9 @@
     z-index: 1;
     display: flex;
     flex-direction: column;
+    overflow-y: auto;
+    max-height: min(65vh, 28rem);
+    padding-bottom: var(--space-half);
   }
 
   .path {
@@ -250,11 +329,12 @@
   /* The blades */
   .horizon {
     position: absolute;
-    inset: -18px 0 -2px 0;
-    height: 44px;
+    inset: auto 0 0 0;
+    height: 40px;
     pointer-events: none;
     color: var(--color-green, var(--color-accent));
-    opacity: 0.16;
+    opacity: 0.18;
+    z-index: 0;
   }
 
   .horizon svg {

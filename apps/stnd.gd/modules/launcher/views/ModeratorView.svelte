@@ -5,13 +5,14 @@
   import { actions } from "astro:actions";
 
   // Props
-  let { close, back } = $props();
+  let { close, back, setSize } = $props();
 
   // User session
   let user = $state(userStore.get());
 
-  // Views: "dashboard" | "notes" | "users" | "activity"
+  // Tabs: "dashboard" | "notes" | "users" | "activity"
   let currentTab = $state("dashboard");
+  let mobileViewingDetail = $state(false);
 
   // Loading state
   let isLoading = $state(true);
@@ -20,7 +21,7 @@
   // Search and Pagination
   let searchQuery = $state("");
   let currentPage = $state(0);
-  let itemsLimit = 15;
+  const itemsLimit = 15;
 
   // Data stores
   let stats = $state({
@@ -34,6 +35,13 @@
   let usersData = $state({ users: [], total: 0 });
   let activityLog = $state([]);
 
+  const tabs = [
+    { id: "dashboard", label: "Vue d'ensemble", icon: "ph:squares-four", desc: "Statistiques et synthèse globale" },
+    { id: "notes", label: "Notes & Contenus", icon: "ph:notebook", desc: "Inspection et modération des publications" },
+    { id: "users", label: "Jardiniers & Comptes", icon: "ph:users", desc: "Gestion des rôles, tiers et accès" },
+    { id: "activity", label: "Journal d'Activité", icon: "ph:clock-counter-clockwise", desc: "Historique en direct du jardin" },
+  ];
+
   // Load dashboard statistics
   async function loadDashboard() {
     isLoading = true;
@@ -44,7 +52,7 @@
         stats = data.data;
       }
     } catch (e) {
-      showToast(e.message || "Failed to load stats", "error");
+      showToast(e.message || "Impossible de charger les statistiques", "error");
     } finally {
       isLoading = false;
     }
@@ -64,7 +72,7 @@
         notesData = data.data;
       }
     } catch (e) {
-      showToast(e.message || "Failed to load notes", "error");
+      showToast(e.message || "Impossible de charger les notes", "error");
     } finally {
       isLoading = false;
     }
@@ -84,19 +92,17 @@
         usersData = data.data;
       }
     } catch (e) {
-      showToast(e.message || "Failed to load users", "error");
+      showToast(e.message || "Impossible de charger les utilisateurs", "error");
     } finally {
       isLoading = false;
     }
   }
 
-  // Load full activity log (simulated from user registrations + note creations)
+  // Load full activity log
   async function loadActivityLog() {
     isLoading = true;
     try {
-      // 1. Fetch latest 25 users
       const usersRes = await actions.getModeratorUsers({ limit: 25, offset: 0 });
-      // 2. Fetch latest 25 notes
       const notesRes = await actions.getModeratorNotes({ limit: 25, offset: 0 });
 
       if (usersRes.error) throw new Error(usersRes.error.message);
@@ -105,46 +111,44 @@
       const rawUsers = usersRes.data?.data?.users || [];
       const rawNotes = notesRes.data?.data?.notes || [];
 
-      // Merge and sort
       const merged = [
         ...rawUsers.map((u) => ({
           type: "user",
-          title: `User Registered: "${u.username || u.name}" (${u.email})`,
+          title: `Inscription : ${u.username || u.name || "Inconnu"} (${u.email})`,
           timestamp: u.createdAt,
-          user: u.username || "System",
-          meta: `Tier: ${u.tier} | Role: ${u.role}`,
+          user: u.username || "Système",
+          meta: `Tier: ${u.tier} · Rôle: ${u.role}`,
         })),
         ...rawNotes.map((n) => ({
           type: "note",
-          title: `Note Created: "${n.title || "Untitled"}"`,
+          title: `Note publiée : "${n.title || "Sans titre"}"`,
           timestamp: new Date(n.created_at).getTime(),
-          user: n.username || "Anonymous",
-          meta: `Visibility: ${n.visibility} | ID: ${n.nano_id}`,
+          user: n.username || "anonyme",
+          meta: `Visibilité: ${n.visibility} · ID: ${n.nano_id}`,
         })),
       ];
 
       merged.sort((a, b) => b.timestamp - a.timestamp);
       activityLog = merged;
     } catch (e) {
-      showToast(e.message || "Failed to load activity log", "error");
+      showToast(e.message || "Impossible de charger le journal d'activité", "error");
     } finally {
       isLoading = false;
     }
   }
 
-  // Handle Tab changes
-  function selectTab(tab) {
-    currentTab = tab;
+  function selectTab(tabId) {
+    currentTab = tabId;
     searchQuery = "";
     currentPage = 0;
-    
-    if (tab === "dashboard") loadDashboard();
-    else if (tab === "notes") loadNotes();
-    else if (tab === "users") loadUsers();
-    else if (tab === "activity") loadActivityLog();
+    mobileViewingDetail = true;
+
+    if (tabId === "dashboard") loadDashboard();
+    else if (tabId === "notes") loadNotes();
+    else if (tabId === "users") loadUsers();
+    else if (tabId === "activity") loadActivityLog();
   }
 
-  // Handle Search submit
   function handleSearch(e) {
     e.preventDefault();
     currentPage = 0;
@@ -152,9 +156,8 @@
     else if (currentTab === "users") loadUsers();
   }
 
-  // Moderator actions implementation
   async function handleDeleteNote(noteId, title) {
-    if (!confirm(`Are you sure you want to compost the note "${title}"? This will hide it from the garden immediately.`)) {
+    if (!confirm(`Composter la note "${title}" ? Elle sera immédiatement masquée du jardin public.`)) {
       return;
     }
     isActionPending = true;
@@ -162,11 +165,11 @@
       const { data, error } = await actions.deleteNoteModerator({ noteId });
       if (error) throw new Error(error.message);
       if (data?.success) {
-        showToast(`Note "${title}" composted`, "success");
+        showToast(`Note "${title}" compostée.`, "success");
         loadNotes();
       }
     } catch (e) {
-      showToast(e.message || "Failed to delete note", "error");
+      showToast(e.message || "Échec de la suppression de la note", "error");
     } finally {
       isActionPending = false;
     }
@@ -178,11 +181,11 @@
       const { data, error } = await actions.updateUserTier({ userId, tier });
       if (error) throw new Error(error.message);
       if (data?.success) {
-        showToast(`Updated tier for ${username} to ${tier}`, "success");
+        showToast(`Tier mis à jour pour ${username} (${tier})`, "success");
         loadUsers();
       }
     } catch (e) {
-      showToast(e.message || "Failed to update tier", "error");
+      showToast(e.message || "Échec du changement de tier", "error");
     } finally {
       isActionPending = false;
     }
@@ -194,11 +197,11 @@
       const { data, error } = await actions.updateUserRole({ userId, role });
       if (error) throw new Error(error.message);
       if (data?.success) {
-        showToast(`Updated role for ${username} to ${role}`, "success");
+        showToast(`Rôle mis à jour pour ${username} (${role})`, "success");
         loadUsers();
       }
     } catch (e) {
-      showToast(e.message || "Failed to update role", "error");
+      showToast(e.message || "Échec du changement de rôle", "error");
     } finally {
       isActionPending = false;
     }
@@ -207,10 +210,10 @@
   async function handleBanToggle(userId, username, isBanned) {
     let reason = "";
     if (!isBanned) {
-      reason = prompt(`Enter ban reason for ${username}:`);
-      if (reason === null) return; // cancelled
+      reason = prompt(`Raison du bannissement pour ${username} :`);
+      if (reason === null) return;
     } else {
-      if (!confirm(`Are you sure you want to unban ${username}?`)) return;
+      if (!confirm(`Débannir le compte de ${username} ?`)) return;
     }
 
     isActionPending = true;
@@ -222,17 +225,16 @@
       });
       if (error) throw new Error(error.message);
       if (data?.success) {
-        showToast(`${username} ${!isBanned ? "banned" : "unbanned"} successfully`, "success");
+        showToast(`${username} ${!isBanned ? "a été banni" : "a été réactivé"}.`, "success");
         loadUsers();
       }
     } catch (e) {
-      showToast(e.message || "Action failed", "error");
+      showToast(e.message || "Action impossible", "error");
     } finally {
       isActionPending = false;
     }
   }
 
-  // Toast Helper
   function showToast(message, type = "info") {
     window.dispatchEvent(
       new CustomEvent("toast", {
@@ -241,477 +243,863 @@
     );
   }
 
-  // Init
   onMount(() => {
+    setSize?.({ width: "large", height: "large" });
+    const unsubscribe = userStore.subscribe((value) => {
+      user = value;
+    });
     loadDashboard();
+    return unsubscribe;
   });
 </script>
 
-<div class="moderator-panel no-rhythm">
-  <!-- Header Navbar -->
-  <header class="moderator-header">
-    <div class="flex items-center gap-half">
-      <button class="ghost smaller" onclick={back} type="button" aria-label="Go Back">
-        <Icon icon="ph:arrow-left" width="18" />
-      </button>
-      <h3 class="my-0">Moderation Oversight</h3>
-    </div>
-    <div class="tab-navbar">
-      <button class="tab-btn {currentTab === 'dashboard' ? 'active' : ''}" onclick={() => selectTab('dashboard')}>
-        Dashboard
-      </button>
-      <button class="tab-btn {currentTab === 'notes' ? 'active' : ''}" onclick={() => selectTab('notes')}>
-        Notes
-      </button>
-      <button class="tab-btn {currentTab === 'users' ? 'active' : ''}" onclick={() => selectTab('users')}>
-        Users
-      </button>
-      <button class="tab-btn {currentTab === 'activity' ? 'active' : ''}" onclick={() => selectTab('activity')}>
-        Activity
-      </button>
-    </div>
-  </header>
+<div class="settings-window" class:mobile-detail={mobileViewingDetail}>
+  <!-- Left Sidebar -->
+  <aside class="settings-sidebar">
+    <nav class="sidebar-nav">
+      {#each tabs as tab (tab.id)}
+        <button
+          class="sidebar-item"
+          class:active={currentTab === tab.id}
+          onclick={() => selectTab(tab.id)}
+        >
+          <span class="tab-icon">
+            <Icon icon={tab.icon} />
+          </span>
+          <div class="item-text">
+            <span class="item-label">{tab.label}</span>
+          </div>
+          <Icon icon="ph:caret-right" class="chevron-icon" />
+        </button>
+      {/each}
+    </nav>
 
-  <div class="moderator-content">
+    <!-- Sidebar Footer: Moderator Profile Tile -->
+    <div class="sidebar-footer">
+      <div class="user-profile-tile active">
+        <div class="profile-avatar">
+          {#if user?.image}
+            <img src={user.image} alt={user.username} />
+          {:else}
+            <Icon icon="ph:shield-check" />
+          {/if}
+        </div>
+        <div class="profile-info">
+          <div class="profile-name ellipsis">{user?.name || user?.username || "Modérateur"}</div>
+          <div class="profile-meta ellipsis">@{user?.username || "staff"}</div>
+        </div>
+        <div class="profile-badge-area">
+          <span class="plan-pill pro">{(user?.role || "MODO").toUpperCase()}</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Right Content Area -->
+  <main class="settings-content rhythm">
+    <!-- Mobile Back Bar -->
+    <div class="mobile-back-bar">
+      <button class="apple-btn ghost small" onclick={() => (mobileViewingDetail = false)}>
+        <Icon icon="ph:arrow-left" class="mr-quarter" />
+        <span>Menu</span>
+      </button>
+      <span class="mobile-section-title">
+        {tabs.find((t) => t.id === currentTab)?.label || "Modération"}
+      </span>
+    </div>
+
+    <!-- Active Tab Header -->
+    <header class="content-header">
+      <h3 class="my-0">{tabs.find((t) => t.id === currentTab)?.label}</h3>
+      <p class="muted small my-quarter">
+        {tabs.find((t) => t.id === currentTab)?.desc}
+      </p>
+    </header>
+
     {#if isLoading}
-      <div class="flex items-center justify-center p-4 min-h-30">
-        <p class="muted">Fetching records from edge...</p>
+      <div class="loading-state">
+        <Icon icon="ph:spinner" class="spin" />
+        <p class="muted small">Chargement des données du réseau…</p>
       </div>
     {:else}
-      <!-- DASHBOARD TAB -->
-      {#if currentTab === 'dashboard'}
-        <div class="grid-row gap mb">
-          <div class="card bg-surface-2 p text-center flex-1">
-            <div class="title-xl bold">{stats.totalUsers}</div>
-            <div class="small muted">Total Planters</div>
+      <!-- ─── 1. DASHBOARD TAB ─── -->
+      {#if currentTab === "dashboard"}
+        <!-- Metric Cards -->
+        <div class="stats-row">
+          <div class="stat-card">
+            <span class="stat-value">{stats.totalUsers}</span>
+            <span class="stat-label">Jardiniers inscrits</span>
           </div>
-          <div class="card bg-surface-2 p text-center flex-1">
-            <div class="title-xl bold">{stats.totalNotes}</div>
-            <div class="small muted">Total Notes</div>
+          <div class="stat-card">
+            <span class="stat-value">{stats.totalNotes}</span>
+            <span class="stat-label">Notes rédigées</span>
           </div>
-          <div class="card bg-surface-2 p text-center flex-1">
-            <div class="title-xl bold">{stats.publicNotes}</div>
-            <div class="small muted">Public Notes</div>
+          <div class="stat-card">
+            <span class="stat-value">{stats.publicNotes}</span>
+            <span class="stat-label">Notes publiques</span>
           </div>
         </div>
 
-        <div class="grid-2 gap">
-          <!-- Recent Activity Mini List -->
-          <div class="card bg-surface">
-            <h4 class="mb">Recent Activity Log</h4>
-            {#if stats.recentActivity && stats.recentActivity.length > 0}
-              <div class="activity-mini-list">
-                {#each stats.recentActivity as activity}
-                  <div class="activity-item border-bottom py-half">
-                    <div class="small font-medium">{activity.action}</div>
-                    <div class="micro muted mt-quarter">{activity.timestamp}</div>
-                  </div>
-                {/each}
+        <div class="section-title">Actions Rapides</div>
+        <div class="settings-group">
+          <button class="settings-row clickable" onclick={() => selectTab("notes")}>
+            <div class="row-label">
+              <span class="title">Explorer et modérer les notes publiées</span>
+              <span class="subtitle">Recherche instantanée par titre ou par auteur</span>
+            </div>
+            <div class="row-control">
+              <Icon icon="ph:caret-right" class="chevron-icon" />
+            </div>
+          </button>
+          <button class="settings-row clickable" onclick={() => selectTab("users")}>
+            <div class="row-label">
+              <span class="title">Répertoire des jardiniers</span>
+              <span class="subtitle">Gestion des statuts, tiers et attributions de rôles</span>
+            </div>
+            <div class="row-control">
+              <Icon icon="ph:caret-right" class="chevron-icon" />
+            </div>
+          </button>
+          <button class="settings-row clickable" onclick={() => selectTab("activity")}>
+            <div class="row-label">
+              <span class="title">Journal d'activité complet</span>
+              <span class="subtitle">Chronologie unifiée des inscriptions et publications</span>
+            </div>
+            <div class="row-control">
+              <Icon icon="ph:caret-right" class="chevron-icon" />
+            </div>
+          </button>
+        </div>
+
+        <!-- Recent Mini Activity -->
+        <div class="section-title">Dernières Activités Signalées</div>
+        <div class="settings-group">
+          {#if stats.recentActivity && stats.recentActivity.length > 0}
+            {#each stats.recentActivity as act}
+              <div class="settings-row">
+                <div class="row-label">
+                  <span class="title">{act.action}</span>
+                  <span class="subtitle">{act.timestamp}</span>
+                </div>
               </div>
-            {:else}
-              <p class="muted small text-center py">No recent actions logged</p>
+            {/each}
+          {:else}
+            <div class="settings-row">
+              <div class="row-label">
+                <span class="subtitle text-center">Aucune activité récente à signaler.</span>
+              </div>
+            </div>
+          {/if}
+        </div>
+      {/if}
+
+      <!-- ─── 2. NOTES TAB ─── -->
+      {#if currentTab === "notes"}
+        <!-- Search bar -->
+        <form onsubmit={handleSearch} class="search-bar-row">
+          <div class="search-input-wrap">
+            <Icon icon="ph:magnifying-glass" class="search-icon" />
+            <input
+              type="text"
+              placeholder="Rechercher par titre ou @nom d'utilisateur…"
+              bind:value={searchQuery}
+              class="apple-input search-input"
+            />
+            {#if searchQuery}
+              <button class="clear-search-btn" onclick={() => { searchQuery = ""; currentPage = 0; loadNotes(); }} type="button">
+                <Icon icon="ph:x" />
+              </button>
             {/if}
           </div>
+          <button type="submit" class="apple-btn outline small">Rechercher</button>
+        </form>
 
-          <!-- Shortcuts -->
-          <div class="card bg-surface flex-col justify-between">
-            <div>
-              <h4 class="mb">Quick Operations</h4>
-              <p class="muted small mb-2">Jump directly to specialized moderation panels.</p>
-              <div class="flex-col gap-half">
-                <button class="btn btn-secondary flex items-center justify-between" onclick={() => selectTab('notes')}>
-                  <span>Review Published Notes</span>
-                  <Icon icon="ph:caret-right" />
-                </button>
-                <button class="btn btn-secondary flex items-center justify-between" onclick={() => selectTab('users')}>
-                  <span>Planters Directory</span>
-                  <Icon icon="ph:caret-right" />
-                </button>
-                <button class="btn btn-secondary flex items-center justify-between" onclick={() => selectTab('activity')}>
-                  <span>Full Activity History</span>
-                  <Icon icon="ph:caret-right" />
-                </button>
-              </div>
-            </div>
-            <div class="muted small mt text-center">
-              Signed in as <span class="accent">{user?.username || user?.email || "Admin"}</span> ({user?.role || "moderator"})
-            </div>
-          </div>
-        </div>
-      {/if}
-
-      <!-- NOTES TAB -->
-      {#if currentTab === 'notes'}
-        <div class="table-controls mb">
-          <form onsubmit={handleSearch} class="search-form">
-            <input
-              type="text"
-              placeholder="Search by title or author username..."
-              bind:value={searchQuery}
-              class="input-search"
-            />
-            <button type="submit" class="btn">Search</button>
-          </form>
-        </div>
-
+        <div class="section-title">Notes du Réseau ({notesData.total})</div>
         {#if notesData.notes.length > 0}
-          <div class="table-wrapper">
-            <table class="moderator-table">
-              <thead>
-                <tr>
-                  <th>Title</th>
-                  <th>Author</th>
-                  <th>Visibility</th>
-                  <th class="text-right">Views</th>
-                  <th>Created</th>
-                  <th class="text-center">Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {#each notesData.notes as note}
-                  <tr>
-                    <td class="bold">{note.title || "Untitled"}</td>
-                    <td class="muted">@{note.username || "anonymous"}</td>
-                    <td>
-                      <span class="badge badge-{note.visibility}">{note.visibility}</span>
-                    </td>
-                    <td class="text-right">{note.views || 0}</td>
-                    <td class="small text-nowrap">{new Date(note.created_at).toLocaleDateString()}</td>
-                    <td>
-                      <div class="flex gap-half justify-center">
-                        <a href="/@{note.username || 'anonymous'}/{note.slug}" target="_blank" class="btn btn-secondary smaller" title="View note in new tab">
-                          View
-                        </a>
-                        <button class="btn btn-danger smaller" onclick={() => handleDeleteNote(note.nano_id, note.title)} disabled={isActionPending} type="button">
-                          Delete
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                {/each}
-              </tbody>
-            </table>
+          <div class="settings-group">
+            {#each notesData.notes as note}
+              <div class="settings-row">
+                <div class="row-label">
+                  <div class="flex items-center gap-half">
+                    <span class="title">{note.title || "Sans titre"}</span>
+                    <span class="plan-pill {note.visibility === 'public' ? 'pro' : 'free'}">
+                      {note.visibility}
+                    </span>
+                  </div>
+                  <span class="subtitle">
+                    @{note.username || "anonyme"} · {new Date(note.created_at).toLocaleDateString()} · {note.views || 0} vues
+                  </span>
+                </div>
+                <div class="row-control flex items-center gap-quarter">
+                  <a
+                    href="/@{note.username || 'anonymous'}/{note.slug}"
+                    target="_blank"
+                    class="apple-btn outline small"
+                    title="Voir la note"
+                  >
+                    <Icon icon="ph:arrow-square-out" />
+                    <span>Voir</span>
+                  </a>
+                  <button
+                    class="apple-btn danger ghost small"
+                    onclick={() => handleDeleteNote(note.nano_id, note.title)}
+                    disabled={isActionPending}
+                    type="button"
+                    title="Composter la note"
+                  >
+                    <Icon icon="ph:trash" />
+                    <span>Composter</span>
+                  </button>
+                </div>
+              </div>
+            {/each}
           </div>
 
           <!-- Pagination -->
-          <div class="pagination flex items-center justify-between mt">
-            <div class="small muted">Total notes: {notesData.total}</div>
-            <div class="flex gap-half">
-              <button class="btn btn-secondary smaller" onclick={() => { currentPage--; loadNotes(); }} disabled={currentPage === 0}>
-                Prev
+          <div class="pagination-bar">
+            <span class="small muted">Page {currentPage + 1} ({notesData.total} notes)</span>
+            <div class="flex gap-quarter">
+              <button
+                class="apple-btn outline small"
+                onclick={() => { currentPage--; loadNotes(); }}
+                disabled={currentPage === 0 || isActionPending}
+              >
+                Précédent
               </button>
-              <span class="small py-quarter px font-medium">Page {currentPage + 1}</span>
-              <button class="btn btn-secondary smaller" onclick={() => { currentPage++; loadNotes(); }} disabled={(currentPage + 1) * itemsLimit >= notesData.total}>
-                Next
+              <button
+                class="apple-btn outline small"
+                onclick={() => { currentPage++; loadNotes(); }}
+                disabled={(currentPage + 1) * itemsLimit >= notesData.total || isActionPending}
+              >
+                Suivant
               </button>
             </div>
           </div>
         {:else}
-          <p class="muted text-center py-4">No notes match the criteria</p>
+          <div class="empty-state">
+            <p class="muted small">Aucune note ne correspond aux critères de recherche.</p>
+          </div>
         {/if}
       {/if}
 
-      <!-- USERS TAB -->
-      {#if currentTab === 'users'}
-        <div class="table-controls mb">
-          <form onsubmit={handleSearch} class="search-form">
+      <!-- ─── 3. USERS TAB ─── -->
+      {#if currentTab === "users"}
+        <!-- Search bar -->
+        <form onsubmit={handleSearch} class="search-bar-row">
+          <div class="search-input-wrap">
+            <Icon icon="ph:magnifying-glass" class="search-icon" />
             <input
               type="text"
-              placeholder="Search by name, email, or username..."
+              placeholder="Rechercher par pseudo, nom ou courriel…"
               bind:value={searchQuery}
-              class="input-search"
+              class="apple-input search-input"
             />
-            <button type="submit" class="btn">Search</button>
-          </form>
-        </div>
+            {#if searchQuery}
+              <button class="clear-search-btn" onclick={() => { searchQuery = ""; currentPage = 0; loadUsers(); }} type="button">
+                <Icon icon="ph:x" />
+              </button>
+            {/if}
+          </div>
+          <button type="submit" class="apple-btn outline small">Rechercher</button>
+        </form>
 
+        <div class="section-title">Comptes Utilisateurs ({usersData.total})</div>
         {#if usersData.users.length > 0}
-          <div class="table-wrapper">
-            <table class="moderator-table">
-              <thead>
-                <tr>
-                  <th>Planter</th>
-                  <th>Email</th>
-                  <th>Tier</th>
-                  <th>Role</th>
-                  <th>Status</th>
-                  <th class="text-center">Operations</th>
-                </tr>
-              </thead>
-              <tbody>
-                {#each usersData.users as u}
-                  <tr>
-                    <td>
-                      <div class="bold">{u.name || "Unknown"}</div>
-                      {#if u.username}
-                        <div class="small muted">@{u.username}</div>
-                      {/if}
-                    </td>
-                    <td class="small">{u.email}</td>
-                    <td>
-                      <select class="select-small" value={u.tier} onchange={(e) => handleTierChange(u.id, u.username || u.name, e.target.value)} disabled={isActionPending}>
-                        <option value="anonymous">anonymous</option>
-                        <option value="free">free</option>
-                        <option value="paid">paid</option>
-                      </select>
-                    </td>
-                    <td>
-                      <select class="select-small" value={u.role} onchange={(e) => handleRoleChange(u.id, u.username || u.name, e.target.value)} disabled={user.role !== 'admin' || isActionPending}>
-                        <option value="user">user</option>
-                        <option value="moderator">moderator</option>
-                        <option value="admin">admin</option>
-                      </select>
-                    </td>
-                    <td>
-                      {#if u.banned}
-                        <span class="badge badge-private" title={u.banReason || "No reason given"}>Banned</span>
-                      {:else}
-                        <span class="badge badge-public">Active</span>
-                      {/if}
-                    </td>
-                    <td>
-                      <div class="flex justify-center">
-                        <button class="btn {u.banned ? 'btn-secondary' : 'btn-danger'} smaller" onclick={() => handleBanToggle(u.id, u.username || u.name, u.banned)} disabled={isActionPending} type="button">
-                          {u.banned ? "Unban" : "Ban"}
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                {/each}
-              </tbody>
-            </table>
+          <div class="settings-group">
+            {#each usersData.users as u}
+              <div class="settings-row">
+                <div class="row-label">
+                  <div class="flex items-center gap-half">
+                    <span class="title">{u.name || u.username || "Inconnu"}</span>
+                    {#if u.username}
+                      <span class="subtitle">@{u.username}</span>
+                    {/if}
+                    {#if u.banned}
+                      <span class="plan-pill free" style="color:#ef4444;background:rgba(239,68,68,0.15)">
+                        Banni
+                      </span>
+                    {/if}
+                  </div>
+                  <span class="subtitle">{u.email}</span>
+                </div>
+
+                <div class="row-control flex items-center gap-half">
+                  <!-- Tier selector -->
+                  <select
+                    class="apple-select small"
+                    value={u.tier}
+                    onchange={(e) => handleTierChange(u.id, u.username || u.name, e.target.value)}
+                    disabled={isActionPending}
+                  >
+                    <option value="anonymous">anonyme</option>
+                    <option value="free">free</option>
+                    <option value="paid">paid (pro)</option>
+                  </select>
+
+                  <!-- Role selector (admins only) -->
+                  <select
+                    class="apple-select small"
+                    value={u.role}
+                    onchange={(e) => handleRoleChange(u.id, u.username || u.name, e.target.value)}
+                    disabled={user?.role !== "admin" || isActionPending}
+                  >
+                    <option value="user">jardinier</option>
+                    <option value="moderator">modérateur</option>
+                    <option value="admin">admin</option>
+                  </select>
+
+                  <!-- Ban toggle -->
+                  <button
+                    class="apple-btn small {u.banned ? 'outline' : 'danger ghost'}"
+                    onclick={() => handleBanToggle(u.id, u.username || u.name, u.banned)}
+                    disabled={isActionPending}
+                    type="button"
+                  >
+                    {u.banned ? "Débannir" : "Bannir"}
+                  </button>
+                </div>
+              </div>
+            {/each}
           </div>
 
           <!-- Pagination -->
-          <div class="pagination flex items-center justify-between mt">
-            <div class="small muted">Total users: {usersData.total}</div>
-            <div class="flex gap-half">
-              <button class="btn btn-secondary smaller" onclick={() => { currentPage--; loadUsers(); }} disabled={currentPage === 0}>
-                Prev
+          <div class="pagination-bar">
+            <span class="small muted">Page {currentPage + 1} ({usersData.total} jardiniers)</span>
+            <div class="flex gap-quarter">
+              <button
+                class="apple-btn outline small"
+                onclick={() => { currentPage--; loadUsers(); }}
+                disabled={currentPage === 0 || isActionPending}
+              >
+                Précédent
               </button>
-              <span class="small py-quarter px font-medium">Page {currentPage + 1}</span>
-              <button class="btn btn-secondary smaller" onclick={() => { currentPage++; loadUsers(); }} disabled={(currentPage + 1) * itemsLimit >= usersData.total}>
-                Next
+              <button
+                class="apple-btn outline small"
+                onclick={() => { currentPage++; loadUsers(); }}
+                disabled={(currentPage + 1) * itemsLimit >= usersData.total || isActionPending}
+              >
+                Suivant
               </button>
             </div>
           </div>
         {:else}
-          <p class="muted text-center py-4">No users match the criteria</p>
+          <div class="empty-state">
+            <p class="muted small">Aucun jardinier ne correspond à ces critères.</p>
+          </div>
         {/if}
       {/if}
 
-      <!-- ACTIVITY LOG TAB -->
-      {#if currentTab === 'activity'}
-        <div class="card bg-surface p mb">
-          <h4 class="mt-0 mb-half">Comprehensive Audit Timeline</h4>
-          <p class="muted small my-0">Merged view of recent database publications and planter registrations.</p>
-        </div>
-
+      <!-- ─── 4. ACTIVITY TIMELINE TAB ─── -->
+      {#if currentTab === "activity"}
+        <div class="section-title">Journal d'Audit en Direct</div>
         {#if activityLog.length > 0}
-          <div class="activity-timeline">
+          <div class="settings-group">
             {#each activityLog as act}
-              <div class="timeline-row border-bottom py">
-                <div class="flex items-center justify-between mb-quarter">
+              <div class="settings-row">
+                <div class="row-label">
                   <div class="flex items-center gap-half">
-                    <span class="type-indicator type-{act.type}">
-                      {act.type === 'note' ? '📝 Note' : '👤 User'}
+                    <span class="activity-type-icon">
+                      <Icon icon={act.type === "note" ? "ph:plant" : "ph:user-plus"} />
                     </span>
-                    <span class="font-medium">{act.title}</span>
+                    <span class="title">{act.title}</span>
                   </div>
-                  <span class="micro muted">{new Date(act.timestamp).toLocaleString()}</span>
+                  <span class="subtitle">
+                    Par @{act.user} · {act.meta}
+                  </span>
                 </div>
-                <div class="micro muted px-lg">
-                  Actor: <span class="font-semibold">@{act.user}</span> | {act.meta}
+                <div class="row-control">
+                  <span class="small muted text-nowrap">
+                    {new Date(act.timestamp).toLocaleString()}
+                  </span>
                 </div>
               </div>
             {/each}
           </div>
         {:else}
-          <p class="muted text-center py-4">No activity events found</p>
+          <div class="empty-state">
+            <p class="muted small">Aucun événement répertorié dans le journal.</p>
+          </div>
         {/if}
       {/if}
     {/if}
-  </div>
+  </main>
 </div>
 
 <style>
-  .moderator-panel {
+  /* Root macOS Split-view Container */
+  .settings-window {
+    display: flex;
+    width: 100%;
+    height: clamp(24rem, 70vh, 44rem);
+    overflow: hidden;
+    font-family: var(--font-interface, sans-serif);
+    padding: var(--space-half);
+  }
+
+  .settings-window :global(.stnd-icon) {
+    color: var(--color-foreground);
+  }
+
+  /* ─── Left Sidebar ─── */
+  .settings-sidebar {
+    width: 230px;
+    flex-shrink: 0;
     display: flex;
     flex-direction: column;
-    height: 100%;
-    overflow: hidden;
-  }
-
-  .moderator-header {
-    border-bottom: 1px solid var(--color-border);
-    padding-bottom: var(--space-half);
-    margin-bottom: var(--space);
-  }
-
-  .tab-navbar {
-    display: flex;
-    gap: var(--space-half);
-    margin-top: var(--space-half);
-    border-bottom: 1px solid var(--color-border);
-  }
-
-  .tab-btn {
-    background: transparent;
-    border: none;
-    border-bottom: 2px solid transparent;
-    padding: var(--space-half) var(--space);
-    font-size: var(--scale-d1, 0.875rem);
-    font-weight: 500;
-    color: var(--color-ink-muted, #777);
-    cursor: pointer;
-    transition: all var(--transition, 0.2s);
-  }
-
-  .tab-btn:hover {
-    color: var(--color-ink, #111);
-  }
-
-  .tab-btn.active {
-    color: var(--color-signal, var(--color-accent));
-    border-bottom-color: var(--color-signal, var(--color-accent));
-  }
-
-  .moderator-content {
-    flex: 1;
-    overflow-y: auto;
+    border-right: var(--border);
     padding-right: var(--space-half);
   }
 
-  .activity-mini-list {
-    max-height: 12rem;
-    overflow-y: auto;
-  }
-
-  .table-controls {
-    display: flex;
-    justify-content: flex-end;
-  }
-
-  .search-form {
-    display: flex;
-    gap: var(--space-half);
-    width: 100%;
-    max-width: 24rem;
-  }
-
-  .input-search {
+  .sidebar-nav {
     flex: 1;
-    padding: var(--space-half);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius, 4px);
-    background: var(--color-surface-2);
-    color: inherit;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-half);
   }
 
-  .table-wrapper {
-    overflow-x: auto;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius, 4px);
-    background: var(--color-surface);
-  }
-
-  .moderator-table {
+  .sidebar-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
     width: 100%;
-    border-collapse: collapse;
-    font-size: var(--scale-d1, 0.875rem);
+    padding: 0.4rem 0.5rem;
+    border-radius: var(--radius);
+    border: none;
+    background: transparent;
+    color: var(--color-foreground);
+    font-size: var(--size-xs);
+    cursor: pointer;
+    text-align: left;
+    transition: background 0.15s ease;
+  }
+
+  .sidebar-item:hover {
+    background: var(--color-surface-higher);
+  }
+
+  .sidebar-item.active {
+    background: var(--color-surface);
+    color: var(--color-foreground);
+    box-shadow: var(--shadow-ring), var(--shadow-inset);
+  }
+
+  .tab-icon {
+    width: 20px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.05rem;
+    flex-shrink: 0;
+  }
+
+  .item-text {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .item-label {
+    display: block;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  :global(.chevron-icon) {
+    font-size: 0.75rem;
+    opacity: 0.4;
+    flex-shrink: 0;
+  }
+
+  .sidebar-footer {
+    padding-top: 0.5rem;
+    border-top: 1px solid color-mix(in oklch, var(--color-border) 40%, transparent);
+    margin-top: auto;
+  }
+
+  .user-profile-tile {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+    padding: 0.4rem 0.5rem;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    background: transparent;
     text-align: left;
   }
 
-  .moderator-table th,
-  .moderator-table td {
-    padding: var(--space-half) var(--space);
-    border-bottom: 1px solid var(--color-border);
+  .user-profile-tile.active {
+    background: var(--color-surface-high);
+    border-color: var(--color-border);
   }
 
-  .moderator-table th {
-    background: var(--color-surface-2);
-    font-weight: 600;
-    color: var(--color-ink-muted);
-  }
-
-  .moderator-table tbody tr:hover {
-    background: var(--color-surface-2);
-  }
-
-  .select-small {
-    padding: var(--space-quarter);
+  .profile-avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--color-surface);
     border: 1px solid var(--color-border);
-    border-radius: var(--radius, 4px);
-    background: var(--color-surface-2);
-    color: inherit;
-    font-size: var(--scale-d2, 0.75rem);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    flex-shrink: 0;
   }
 
-  .badge {
-    display: inline-block;
-    padding: var(--space-quarter) var(--space-half);
-    border-radius: var(--radius, 4px);
-    font-size: var(--scale-d2, 0.75rem);
+  .profile-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .profile-info {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .profile-name {
+    font-weight: 600;
+    font-size: 0.8rem;
+    color: var(--color-foreground);
+    line-height: 1.2;
+  }
+
+  .profile-meta {
+    font-size: 0.7rem;
+    color: var(--color-muted);
+  }
+
+  .profile-badge-area {
+    flex-shrink: 0;
+  }
+
+  .plan-pill {
+    font-size: 0.65rem;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 99px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .plan-pill.pro {
+    background: rgba(34, 197, 94, 0.18);
+    color: #16a34a;
+  }
+
+  .plan-pill.free {
+    background: rgba(156, 163, 175, 0.2);
+    color: var(--color-muted);
+  }
+
+  /* ─── Right Content Panel ─── */
+  .settings-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: var(--space);
+    padding-right: var(--space-half);
+  }
+
+  .content-header {
+    margin-bottom: var(--space);
+    padding-bottom: var(--space-d2);
+    border-bottom: var(--border);
+  }
+
+  .section-title {
+    font-size: 0.76rem;
     font-weight: 600;
     text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--color-muted);
+    margin: 1.25rem 0 0.5rem 0;
   }
 
-  .badge-public {
-    background: rgba(46, 204, 113, 0.15);
-    color: #27ae60;
+  /* Stat cards */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-half);
+    margin-bottom: var(--space);
   }
 
-  .badge-private {
-    background: rgba(231, 76, 60, 0.15);
-    color: #c0392b;
-  }
-
-  .badge-unlisted {
-    background: rgba(241, 196, 15, 0.15);
-    color: #d35400;
-  }
-
-  .btn-danger {
-    background: #e74c3c;
-    color: white;
-  }
-  .btn-danger:hover {
-    background: #c0392b;
-  }
-
-  .type-indicator {
-    display: inline-block;
-    padding: 2px 6px;
-    border-radius: var(--radius, 4px);
-    font-size: var(--scale-d2, 0.75rem);
-    font-weight: 500;
-  }
-  .type-note {
-    background: rgba(52, 152, 219, 0.1);
-    color: #2980b9;
-  }
-  .type-user {
-    background: rgba(155, 89, 182, 0.1);
-    color: #8e44ad;
-  }
-
-  .activity-timeline {
+  .stat-card {
+    background: var(--color-surface-low, rgba(0, 0, 0, 0.02));
     border: 1px solid var(--color-border);
-    border-radius: var(--radius, 4px);
-    background: var(--color-surface);
-    padding: var(--space);
+    border-radius: 10px;
+    padding: var(--space-half) var(--space);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
   }
 
-  .px-lg {
-    padding-left: var(--space-2);
+  .stat-value {
+    font-size: 1.6rem;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--color-foreground);
   }
-  
-  .py-quarter {
-    padding-top: var(--space-quarter);
+
+  .stat-label {
+    font-size: 0.74rem;
+    color: var(--color-muted);
+    margin-top: 2px;
+  }
+
+  /* Inset Grouped Cards */
+  .settings-group {
+    background: var(--color-surface-low, rgba(0, 0, 0, 0.02));
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .settings-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.7rem 0.9rem;
+    min-height: 44px;
+    background: transparent;
+    border: none;
+    width: 100%;
+    text-align: left;
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .settings-row + .settings-row {
+    border-top: 1px solid color-mix(in oklch, var(--color-border) 40%, transparent);
+  }
+
+  .settings-row.clickable {
+    cursor: pointer;
+    transition: background 0.12s ease;
+  }
+
+  .settings-row.clickable:hover {
+    background: var(--color-surface-high);
+  }
+
+  .row-label {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .row-label .title {
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--color-foreground);
+    display: block;
+  }
+
+  .row-label .subtitle {
+    font-size: 0.74rem;
+    color: var(--color-muted);
+    display: block;
+    margin-top: 1px;
+  }
+
+  .row-control {
+    flex-shrink: 0;
+  }
+
+  .activity-type-icon {
+    font-size: 1rem;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  /* Search Controls */
+  .search-bar-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-half);
+    margin-bottom: var(--space-half);
+  }
+
+  .search-input-wrap {
+    position: relative;
+    flex: 1;
+    display: flex;
+    align-items: center;
+  }
+
+  .search-input {
+    width: 100%;
+    height: 32px;
+    padding: 0 1.6rem 0 1.8rem;
+    font-size: 0.8rem;
+    border: 1px solid var(--color-border);
+    border-radius: 6px;
+    background: var(--color-surface);
+    color: var(--color-foreground);
+    outline: none;
+  }
+
+  .search-input:focus {
+    border-color: var(--color-accent);
+  }
+
+  :global(.search-icon) {
+    position: absolute;
+    left: 0.6rem;
+    font-size: 0.85rem;
+    opacity: 0.6;
+    pointer-events: none;
+  }
+
+  .clear-search-btn {
+    position: absolute;
+    right: 0.6rem;
+    background: none;
+    border: none;
+    font-size: 0.8rem;
+    cursor: pointer;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    opacity: 0.6;
+  }
+
+  .clear-search-btn:hover {
+    opacity: 1;
+  }
+
+  /* Buttons & Inputs */
+  .apple-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    padding: 0.4rem 0.8rem;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: all 0.15s ease;
+    text-decoration: none;
+  }
+
+  .apple-btn.small {
+    padding: 0.25rem 0.6rem;
+    font-size: 0.75rem;
+  }
+
+  .apple-btn.outline {
+    background: transparent;
+    border-color: var(--color-border);
+    color: var(--color-foreground);
+  }
+
+  .apple-btn.outline:hover:not(:disabled) {
+    background: var(--color-surface-high);
+  }
+
+  .apple-btn.ghost {
+    background: transparent;
+    color: var(--color-foreground);
+  }
+
+  .apple-btn.ghost:hover:not(:disabled) {
+    background: var(--color-surface-high);
+  }
+
+  .apple-btn.danger.ghost {
+    background: transparent;
+    color: #ef4444;
+  }
+
+  .apple-btn.danger.ghost:hover:not(:disabled) {
+    background: rgba(239, 68, 68, 0.1);
+  }
+
+  .apple-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .apple-select {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.75rem;
+    border: 1px solid var(--color-border);
+    border-radius: 6px;
+    background: var(--color-surface);
+    color: var(--color-foreground);
+    outline: none;
+    cursor: pointer;
+  }
+
+  .pagination-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: var(--space-half);
+    padding: var(--space-quarter) 0;
+  }
+
+  .loading-state,
+  .empty-state {
+    padding: var(--space-2) 0;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-half);
+  }
+
+  .loading-state :global(.spin) {
+    animation: spin 1s linear infinite;
+  }
+
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  /* Mobile Bar */
+  .mobile-back-bar {
+    display: none;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: var(--space-half);
     padding-bottom: var(--space-quarter);
+    border-bottom: var(--border);
   }
-  
-  .mt-quarter {
-    margin-top: var(--space-quarter);
+
+  .mobile-section-title {
+    font-weight: 600;
+    font-size: 0.85rem;
+  }
+
+  @media (max-width: 640px) {
+    .settings-window {
+      position: relative;
+    }
+    .settings-sidebar {
+      width: 100%;
+      border-right: none;
+    }
+    .settings-content {
+      display: none;
+    }
+    .settings-window.mobile-detail .settings-sidebar {
+      display: none;
+    }
+    .settings-window.mobile-detail .settings-content {
+      display: block;
+      padding: var(--space-half);
+    }
+    .mobile-back-bar {
+      display: flex;
+    }
+    .stats-row {
+      grid-template-columns: 1fr;
+    }
   }
 </style>
