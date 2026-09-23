@@ -81,12 +81,12 @@ jobs:
             const stylesPkg = JSON.parse(fs.readFileSync("packages/styles/package.json", "utf8"));
             const themesPkg = JSON.parse(fs.readFileSync("packages/themes/package.json", "utf8"));
             
-            // Update workspace references to actual versions
+            // Update workspace references to actual versions (pinned strictly, no ^ or ~)
             if (pkg.dependencies && pkg.dependencies["@stnd/styles"] === "workspace:*") {
-              pkg.dependencies["@stnd/styles"] = "^" + stylesPkg.version;
+              pkg.dependencies["@stnd/styles"] = stylesPkg.version;
             }
             if (pkg.dependencies && pkg.dependencies["@stnd/themes"] === "workspace:*") {
-              pkg.dependencies["@stnd/themes"] = "^" + themesPkg.version;
+              pkg.dependencies["@stnd/themes"] = themesPkg.version;
             }
             
             // Write back
@@ -122,6 +122,11 @@ jobs:
           if [ -d "apps/obsidian-standard-garden/dist/fonts" ]; then
             cp -r apps/obsidian-standard-garden/dist/fonts target-repo/fonts
           fi
+
+          # Generate standalone pnpm-lock.yaml in target-repo for reproducible build verification
+          cd target-repo
+          pnpm install --lockfile-only
+          cd ..
 
           # Read current manifest version
           CURRENT_VERSION=$(node -p "require('./apps/obsidian-standard-garden/manifest.json').version")
