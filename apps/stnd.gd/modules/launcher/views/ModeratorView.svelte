@@ -3,6 +3,7 @@
   import Icon from "@stnd/icon/Icon.svelte";
   import { userStore } from "@modules/core/models/User";
   import { actions } from "astro:actions";
+  import { formatMarkdown } from "@modules/launcher/markdown.js";
 
   // Props
   let { close, back, setSize } = $props();
@@ -378,7 +379,7 @@
             {#each stats.recentActivity as act}
               <div class="settings-row">
                 <div class="row-label">
-                  <span class="title">{act.action}</span>
+                  <span class="title">{@html formatMarkdown(act.action)}</span>
                   <span class="subtitle">{act.timestamp}</span>
                 </div>
               </div>
@@ -420,8 +421,8 @@
             {#each notesData.notes as note}
               <div class="settings-row">
                 <div class="row-label">
-                  <div class="flex items-center gap-half">
-                    <span class="title">{note.title || "Sans titre"}</span>
+                  <div class="flex items-center gap-half min-w-0 flex-wrap">
+                    <span class="title">{@html formatMarkdown(note.title || "Sans titre")}</span>
                     <span class="plan-pill {note.visibility === 'public' ? 'pro' : 'free'}">
                       {note.visibility}
                     </span>
@@ -597,11 +598,11 @@
             {#each activityLog as act}
               <div class="settings-row">
                 <div class="row-label">
-                  <div class="flex items-center gap-half">
+                  <div class="flex items-center gap-half min-w-0 flex-wrap">
                     <span class="activity-type-icon">
                       <Icon icon={act.type === "note" ? "ph:plant" : "ph:user-plus"} />
                     </span>
-                    <span class="title">{act.title}</span>
+                    <span class="title">{@html formatMarkdown(act.title)}</span>
                   </div>
                   <span class="subtitle">
                     Par @{act.user} · {act.meta}
@@ -863,8 +864,8 @@
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
-    padding: 0.7rem 0.9rem;
-    min-height: 44px;
+    padding: 0.75rem 0.9rem;
+    min-height: 48px;
     background: transparent;
     border: none;
     width: 100%;
@@ -894,25 +895,70 @@
   .row-label .title {
     font-size: 0.85rem;
     font-weight: 500;
+    line-height: 1.4;
     color: var(--color-foreground);
     display: block;
+    word-break: break-word;
+    overflow-wrap: anywhere;
   }
 
   .row-label .subtitle {
     font-size: 0.74rem;
+    line-height: 1.35;
     color: var(--color-muted);
     display: block;
-    margin-top: 1px;
+    margin-top: 3px;
   }
 
   .row-control {
     flex-shrink: 0;
+    margin-left: auto;
   }
 
   .activity-type-icon {
     font-size: 1rem;
     display: inline-flex;
     align-items: center;
+  }
+
+  /* Inline media badge for Markdown converted images */
+  :global(.inline-media-badge) {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 7px 2px 3px;
+    background: var(--color-surface-high, rgba(0, 0, 0, 0.05));
+    border: 1px solid var(--color-border);
+    border-radius: 6px;
+    vertical-align: middle;
+    margin: 0 3px;
+    max-width: 100%;
+  }
+
+  :global(.inline-media-badge .log-media-thumb) {
+    width: 22px;
+    height: 22px;
+    object-fit: cover;
+    border-radius: 4px;
+    flex-shrink: 0;
+    display: block;
+    background: var(--color-surface-low, rgba(0, 0, 0, 0.05));
+  }
+
+  :global(.inline-media-badge .media-alt-label) {
+    font-size: 0.74rem;
+    color: var(--color-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 240px;
+    font-style: italic;
+  }
+
+  :global(.inline-log-link) {
+    color: var(--color-accent);
+    text-decoration: underline;
+    text-underline-offset: 2px;
   }
 
   /* Search Controls */
