@@ -300,7 +300,7 @@
   <main class="settings-content rhythm">
     <!-- Mobile Back Bar -->
     <div class="mobile-back-bar">
-      <button class="apple-btn ghost small" onclick={() => (mobileViewingDetail = false)}>
+      <button class="ghost small" onclick={() => (mobileViewingDetail = false)}>
         <Icon icon="ph:arrow-left" class="mr-quarter" />
         <span>Menu</span>
       </button>
@@ -412,7 +412,7 @@
               </button>
             {/if}
           </div>
-          <button type="submit" class="apple-btn outline small">Rechercher</button>
+          <button type="submit" class="outline small">Rechercher</button>
         </form>
 
         <div class="section-title">Notes du Réseau ({notesData.total})</div>
@@ -422,6 +422,9 @@
               <div class="settings-row">
                 <div class="row-label">
                   <div class="flex items-center gap-half min-w-0 flex-wrap">
+                    <span class="note-type-icon" title={`Note ${note.visibility}`}>
+                      <Icon icon={note.visibility === 'public' ? 'ph:globe' : note.visibility === 'private' ? 'ph:lock' : 'ph:eye-slash'} />
+                    </span>
                     <span class="title">{@html formatMarkdown(note.title || "Sans titre")}</span>
                     <span class="plan-pill {note.visibility === 'public' ? 'pro' : 'free'}">
                       {note.visibility}
@@ -435,21 +438,19 @@
                   <a
                     href="/@{note.username || 'anonymous'}/{note.slug}"
                     target="_blank"
-                    class="apple-btn outline small"
+                    class="btn outline small icon"
                     title="Voir la note"
                   >
                     <Icon icon="ph:arrow-square-out" />
-                    <span>Voir</span>
                   </a>
                   <button
-                    class="apple-btn danger ghost small"
+                    class="destructive ghost small icon"
                     onclick={() => handleDeleteNote(note.nano_id, note.title)}
                     disabled={isActionPending}
                     type="button"
                     title="Composter la note"
                   >
                     <Icon icon="ph:trash" />
-                    <span>Composter</span>
                   </button>
                 </div>
               </div>
@@ -461,14 +462,14 @@
             <span class="small muted">Page {currentPage + 1} ({notesData.total} notes)</span>
             <div class="flex gap-quarter">
               <button
-                class="apple-btn outline small"
+                class="outline small"
                 onclick={() => { currentPage--; loadNotes(); }}
                 disabled={currentPage === 0 || isActionPending}
               >
                 Précédent
               </button>
               <button
-                class="apple-btn outline small"
+                class="outline small"
                 onclick={() => { currentPage++; loadNotes(); }}
                 disabled={(currentPage + 1) * itemsLimit >= notesData.total || isActionPending}
               >
@@ -501,7 +502,7 @@
               </button>
             {/if}
           </div>
-          <button type="submit" class="apple-btn outline small">Rechercher</button>
+          <button type="submit" class="outline small">Rechercher</button>
         </form>
 
         <div class="section-title">Comptes Utilisateurs ({usersData.total})</div>
@@ -551,7 +552,7 @@
 
                   <!-- Ban toggle -->
                   <button
-                    class="apple-btn small {u.banned ? 'outline' : 'danger ghost'}"
+                    class="small {u.banned ? 'outline' : 'destructive ghost'}"
                     onclick={() => handleBanToggle(u.id, u.username || u.name, u.banned)}
                     disabled={isActionPending}
                     type="button"
@@ -568,14 +569,14 @@
             <span class="small muted">Page {currentPage + 1} ({usersData.total} jardiniers)</span>
             <div class="flex gap-quarter">
               <button
-                class="apple-btn outline small"
+                class="outline small"
                 onclick={() => { currentPage--; loadUsers(); }}
                 disabled={currentPage === 0 || isActionPending}
               >
                 Précédent
               </button>
               <button
-                class="apple-btn outline small"
+                class="outline small"
                 onclick={() => { currentPage++; loadUsers(); }}
                 disabled={(currentPage + 1) * itemsLimit >= usersData.total || isActionPending}
               >
@@ -643,7 +644,7 @@
 
   /* ─── Left Sidebar ─── */
   .settings-sidebar {
-    width: 230px;
+    width: 250px;
     flex-shrink: 0;
     display: flex;
     flex-direction: column;
@@ -653,10 +654,11 @@
 
   .sidebar-nav {
     flex: 1;
-    overflow-y: auto;
+    overflow: visible;
     display: flex;
     flex-direction: column;
     gap: var(--space-half);
+    padding: 3px 2px;
   }
 
   .sidebar-item {
@@ -1017,58 +1019,14 @@
     opacity: 1;
   }
 
-  /* Buttons & Inputs */
-  .apple-btn {
+  /* Note status icon */
+  .note-type-icon {
+    font-size: 1rem;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.35rem;
-    padding: 0.4rem 0.8rem;
-    border-radius: 6px;
-    font-size: 0.8rem;
-    font-weight: 500;
-    cursor: pointer;
-    border: 1px solid transparent;
-    transition: all 0.15s ease;
-    text-decoration: none;
-  }
-
-  .apple-btn.small {
-    padding: 0.25rem 0.6rem;
-    font-size: 0.75rem;
-  }
-
-  .apple-btn.outline {
-    background: transparent;
-    border-color: var(--color-border);
-    color: var(--color-foreground);
-  }
-
-  .apple-btn.outline:hover:not(:disabled) {
-    background: var(--color-surface-high);
-  }
-
-  .apple-btn.ghost {
-    background: transparent;
-    color: var(--color-foreground);
-  }
-
-  .apple-btn.ghost:hover:not(:disabled) {
-    background: var(--color-surface-high);
-  }
-
-  .apple-btn.danger.ghost {
-    background: transparent;
-    color: #ef4444;
-  }
-
-  .apple-btn.danger.ghost:hover:not(:disabled) {
-    background: rgba(239, 68, 68, 0.1);
-  }
-
-  .apple-btn:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
+    color: var(--color-muted);
+    flex-shrink: 0;
   }
 
   .apple-select {

@@ -176,7 +176,7 @@
   <main class="settings-content rhythm">
     <!-- Mobile Back Bar -->
     <div class="mobile-back-bar">
-      <button class="apple-btn ghost small" onclick={() => (mobileViewingDetail = false)}>
+      <button class="ghost small" onclick={() => (mobileViewingDetail = false)}>
         <Icon icon="ph:arrow-left" class="mr-quarter" />
         <span>Filtres</span>
       </button>
@@ -195,7 +195,7 @@
           </p>
         </div>
         <button
-          class="apple-btn primary small"
+          class="secondary small"
           onclick={() => navigate("/writer")}
           type="button"
           title="Créer une nouvelle note"
@@ -227,7 +227,7 @@
           </button>
         {/if}
       </div>
-      <button type="submit" class="apple-btn outline small">Rechercher</button>
+      <button type="submit" class="outline small">Rechercher</button>
     </form>
 
     {#if isLoading}
@@ -242,6 +242,9 @@
           <div class="settings-row">
             <div class="row-label">
               <div class="flex items-center gap-half min-w-0 flex-wrap">
+                <span class="note-type-icon" title={`Note ${note.visibility}`}>
+                  <Icon icon={note.visibility === 'public' ? 'ph:globe' : note.visibility === 'private' ? 'ph:lock' : 'ph:eye-slash'} />
+                </span>
                 <a
                   href={`/writer/${note.slug}`}
                   class="title note-link"
@@ -261,31 +264,47 @@
             <div class="row-control flex items-center gap-quarter">
               <!-- Edit Button -->
               <button
-                class="apple-btn outline small"
+                class="outline small icon"
                 onclick={() => navigate(`/writer/${note.slug}`)}
                 type="button"
                 title="Éditer la note"
               >
                 <Icon icon="ph:pencil-simple" />
-                <span>Éditer</span>
               </button>
 
-              <!-- Quick Visibility Change -->
-              <select
-                class="apple-select small"
-                value={note.visibility}
-                onchange={(e) => handleVisibilityChange(note.slug, e.target.value)}
-                disabled={isActionPending}
-                title="Changer la visibilité"
+              <!-- View note in reader/garden -->
+              <a
+                href={`/@${currentUser?.username || 'user'}/${note.slug}`}
+                target="_blank"
+                class="btn outline small icon"
+                title="Voir la note publiée"
               >
-                <option value="public">Publique</option>
-                <option value="unlisted">Non listée</option>
-                <option value="private">Privée</option>
-              </select>
+                <Icon icon="ph:arrow-square-out" />
+              </a>
+
+              <!-- Quick Visibility Toggle Button -->
+              <button
+                class="outline small icon"
+                onclick={() => {
+                  const next = note.visibility === 'public' ? 'unlisted' : note.visibility === 'unlisted' ? 'private' : 'public';
+                  handleVisibilityChange(note.slug, next);
+                }}
+                disabled={isActionPending}
+                type="button"
+                title={`Visibilité : ${note.visibility} (Cliquer pour changer)`}
+              >
+                {#if note.visibility === 'public'}
+                  <Icon icon="ph:globe" />
+                {:else if note.visibility === 'private'}
+                  <Icon icon="ph:lock" />
+                {:else}
+                  <Icon icon="ph:eye-slash" />
+                {/if}
+              </button>
 
               <!-- Delete Button -->
               <button
-                class="apple-btn danger ghost small"
+                class="destructive ghost small icon"
                 onclick={() => handleDeleteNote(note.slug, note.title)}
                 disabled={isActionPending}
                 type="button"
@@ -303,14 +322,14 @@
         <span class="small muted">Page {currentPage + 1} ({notesData.total} notes au total)</span>
         <div class="flex gap-quarter">
           <button
-            class="apple-btn outline small"
+            class="outline small"
             onclick={() => { currentPage--; loadNotes(); }}
             disabled={currentPage === 0 || isActionPending}
           >
             Précédent
           </button>
           <button
-            class="apple-btn outline small"
+            class="outline small"
             onclick={() => { currentPage++; loadNotes(); }}
             disabled={!notesData.hasMore || isActionPending}
           >
@@ -323,7 +342,7 @@
         <Icon icon="ph:notebook" width="28" height="28" style="opacity: 0.4;" />
         <p class="muted small my-quarter">Aucune note ne correspond aux critères sélectionnés.</p>
         <button
-          class="apple-btn primary small mt-half"
+          class="secondary small mt-half"
           onclick={() => navigate("/writer")}
           type="button"
         >
@@ -352,7 +371,7 @@
 
   /* ─── Left Sidebar ─── */
   .settings-sidebar {
-    width: 230px;
+    width: 245px;
     flex-shrink: 0;
     display: flex;
     flex-direction: column;
@@ -362,10 +381,11 @@
 
   .sidebar-nav {
     flex: 1;
-    overflow-y: auto;
+    overflow: visible;
     display: flex;
     flex-direction: column;
     gap: var(--space-half);
+    padding: 3px 2px;
   }
 
   .sidebar-item {
@@ -683,67 +703,14 @@
     opacity: 1;
   }
 
-  /* Buttons & Inputs */
-  .apple-btn {
+  /* Note status icon */
+  .note-type-icon {
+    font-size: 1rem;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.35rem;
-    padding: 0.4rem 0.8rem;
-    border-radius: 6px;
-    font-size: 0.8rem;
-    font-weight: 500;
-    cursor: pointer;
-    border: 1px solid transparent;
-    transition: all 0.15s ease;
-    text-decoration: none;
-  }
-
-  .apple-btn.small {
-    padding: 0.25rem 0.6rem;
-    font-size: 0.75rem;
-  }
-
-  .apple-btn.primary {
-    background: var(--color-accent, #007aff);
-    color: #ffffff;
-  }
-
-  .apple-btn.primary:hover:not(:disabled) {
-    opacity: 0.92;
-  }
-
-  .apple-btn.outline {
-    background: transparent;
-    border-color: var(--color-border);
-    color: var(--color-foreground);
-  }
-
-  .apple-btn.outline:hover:not(:disabled) {
-    background: var(--color-surface-high);
-  }
-
-  .apple-btn.ghost {
-    background: transparent;
-    color: var(--color-foreground);
-  }
-
-  .apple-btn.ghost:hover:not(:disabled) {
-    background: var(--color-surface-high);
-  }
-
-  .apple-btn.danger.ghost {
-    background: transparent;
-    color: #ef4444;
-  }
-
-  .apple-btn.danger.ghost:hover:not(:disabled) {
-    background: rgba(239, 68, 68, 0.1);
-  }
-
-  .apple-btn:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
+    color: var(--color-muted);
+    flex-shrink: 0;
   }
 
   .apple-select {

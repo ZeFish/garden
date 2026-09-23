@@ -1,5 +1,6 @@
 <script>
   import Icon from "@stnd/icon/Icon.svelte";
+  import { formatHypheResponse } from "@modules/core/client/markdown.js";
 
   let query = $state("");
   let answer = $state("");
@@ -129,7 +130,7 @@
         <Icon icon="ph:sparkle" />
         <span>Hyphe</span>
       </header>
-      <p>{answer}</p>
+      <div class="hyphe-answer-body">{@html formatHypheResponse(answer)}</div>
     </div>
   {/if}
 </div>
@@ -364,15 +365,48 @@
     color: var(--color-accent);
   }
 
-  .hyphe-answer p {
+  .hyphe-answer-body {
     margin: 0;
     font-size: var(--size-sm);
     line-height: 1.65;
     color: var(--color-foreground);
-    white-space: pre-wrap;
+    word-break: break-word;
   }
 
-  .hyphe-answer.is-loading p {
+  .hyphe-answer-body :global(p) {
+    margin: 0.4em 0;
+  }
+
+  .hyphe-answer-body :global(p:first-child) {
+    margin-top: 0;
+  }
+
+  .hyphe-answer-body :global(p:last-child) {
+    margin-bottom: 0;
+  }
+
+  .hyphe-answer-body :global(ul),
+  .hyphe-answer-body :global(ol) {
+    padding-left: 1.4em;
+    margin-block: 0.4em;
+  }
+
+  .hyphe-answer-body :global(li) {
+    margin-block: 0.2em;
+  }
+
+  .hyphe-answer-body :global(a.hyphe-link) {
+    color: var(--color-accent);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    font-weight: 500;
+  }
+
+  .hyphe-answer-body :global(a.hyphe-link:hover) {
+    opacity: 0.8;
+  }
+
+  .hyphe-answer.is-loading .hyphe-answer-body {
     font-style: italic;
     color: var(--color-muted);
     animation: breathe 2s ease-in-out infinite;
@@ -414,7 +448,7 @@
       stroke-dashoffset: 0;
     }
 
-    .hyphe-answer.is-loading p {
+    .hyphe-answer.is-loading .hyphe-answer-body {
       animation: none;
     }
   }

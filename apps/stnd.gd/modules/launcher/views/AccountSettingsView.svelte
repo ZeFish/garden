@@ -34,7 +34,7 @@
 
   // User Preferences & Garden Settings
   let preferences = $state({
-    theme: "kernel",
+    theme: "humanist",
     colorMode: "auto",
     uiLanguage: "fr",
     gardenTitle: "",
@@ -141,16 +141,36 @@
     return tabs.filter((t) => t.label.toLowerCase().includes(q) || t.desc.toLowerCase().includes(q));
   });
 
-  // Available Themes
+  // Available Themes (All 28 @stnd/themes)
   const themes = [
-    { id: "kernel", name: "Kernel", desc: "Épuré, classique et équilibré", tag: "Défaut" },
-    { id: "clean", name: "Clean", desc: "Ultra-minimaliste sans artifice" },
+    { id: "humanist", name: "Humanist", desc: "La Lettre — Chaleureux, littéraire et humaniste (Garamond)", tag: "Défaut" },
+    { id: "kernel", name: "Kernel", desc: "Épuré, classique et équilibré", tag: "Système" },
+    { id: "academic", name: "Academic", desc: "Le Traité — Rigueur universitaire et notes savantes" },
+    { id: "apex", name: "Apex", desc: "Moderniste, précis et ultra-lisible" },
+    { id: "avantgarde", name: "Avant-Garde", desc: "Audacieux, géométrique et éditorial" },
+    { id: "blueprint", name: "Blueprint", desc: "Esthétique technique, millimétrée et tracée" },
+    { id: "book", name: "Book", desc: "Livre relié — Typographie de roman et lecture longue" },
+    { id: "calm", name: "Calm", desc: "Anti-surcharge mentale, reposant et aéré" },
+    { id: "chalky", name: "Chalky", desc: "Craie et ardoise — Contraste doux et texturé" },
+    { id: "claude", name: "Claude", desc: "Inspiré des interfaces d'écriture conversationnelle" },
+    { id: "contrast", name: "High Contrast", desc: "Accessibilité maximale, contrastes nets" },
+    { id: "dev", name: "Dev", desc: "Code-centric, monospaced et fonctionnel" },
+    { id: "documentation", name: "Documentation", desc: "Idéal pour guides, manuels et wikis" },
+    { id: "dyslexia", name: "Dyslexia", desc: "Typographie adaptée facilitant la lecture" },
+    { id: "editorial", name: "Editorial", desc: "La Chronique — Élégance de presse littéraire" },
+    { id: "eink", name: "E-Ink", desc: "Inspiré des liseuses électroniques et du papier" },
+    { id: "federal", name: "Federal", desc: "Institutionnel, formel et structuré" },
+    { id: "forest", name: "Forest", desc: "Tonalités naturelles, terreuses et organiques" },
     { id: "frank", name: "Frank", desc: "Contemporain, expressif et dynamique" },
-    { id: "calm", name: "Calm", desc: "Anti-surcharge mentale et reposant" },
-    { id: "editorial", name: "Editorial", desc: "Élégance de presse littéraire" },
-    { id: "blueprint", name: "Blueprint", desc: "Esthétique technique et millimétrée" },
-    { id: "forest", name: "Forest", desc: "Tonalités naturelles et organiques" },
-    { id: "technical", name: "Technical", desc: "Contraste net pour ingénierie" },
+    { id: "gallery", name: "Gallery", desc: "L'Exposition — Visuel, aéré pour portfolios et arts" },
+    { id: "international", name: "International", desc: "Le Construit — Style suisse, net et rationnel" },
+    { id: "manifeste", name: "Manifeste", desc: "Engagé, percutant et affirmations typographiques" },
+    { id: "mono", name: "Mono", desc: "Machine à écrire et grille à espacement fixe" },
+    { id: "occult", name: "Occult", desc: "Mystique, ésotérique et ténébreux" },
+    { id: "reveal", name: "Reveal", desc: "Conçu pour les présentations et la projection" },
+    { id: "technical", name: "Technical", desc: "L'Ingénierie — Données, diagrammes et précision" },
+    { id: "venetian", name: "Venetian", desc: "Renaissance vénitienne, empattements organiques" },
+    { id: "2064", name: "2064", desc: "Rétro-futuriste, cyberpunk et terminal" },
   ];
 
   onMount(() => {
@@ -188,7 +208,7 @@
       const prefs = await fetchUserPreferences();
       if (prefs) {
         preferences = {
-          theme: prefs.theme || "kernel",
+          theme: prefs.theme || "humanist",
           colorMode: prefs.colorMode || "auto",
           uiLanguage: prefs.uiLanguage || "fr",
           gardenTitle: prefs.gardenTitle || "",
@@ -667,7 +687,7 @@
             <Icon icon="ph:lock-key" />
             <span>Connectez-vous pour gérer votre pseudonyme et votre identité d'auteur.</span>
           </div>
-          <button class="apple-btn primary small mb-1" onclick={() => launcherView("::login")}>
+          <button class="secondary small mb-1" onclick={() => launcherView("::login")}>
             Se connecter au Jardin
           </button>
         {:else}
@@ -699,7 +719,7 @@
               </div>
               <div class="row-control">
                 {#if currentUser?.username}
-                  <a href="/@{currentUser.username}" class="apple-btn small outline" target="_blank">
+                  <a href="/@{currentUser.username}" class="btn small outline" target="_blank">
                     <Icon icon="ph:globe" />
                     <span>Ouvrir mon profil</span>
                   </a>
@@ -744,7 +764,7 @@
             <Icon icon="ph:lock-key" />
             <span>Connectez-vous pour surveiller vos quotas de stockage et canaux de diffusion.</span>
           </div>
-          <button class="apple-btn primary small" onclick={() => launcherView("::login")}>
+          <button class="secondary small" onclick={() => launcherView("::login")}>
             Se connecter au Jardin
           </button>
         {:else}
@@ -788,7 +808,7 @@
                 <span class="subtitle">Permet à vos lecteurs de s'abonner via leur lecteur RSS</span>
               </div>
               <div class="row-control">
-                <a href="/feed.xml" class="apple-btn small ghost" target="_blank">
+                <a href="/feed.xml" class="btn small ghost" target="_blank">
                   <Icon icon="ph:rss" />
                   <span>/feed.xml</span>
                 </a>
@@ -873,12 +893,25 @@
           </button>
         </div>
 
-        <h4 class="section-title">Thème typographique actif</h4>
+        <div class="flex items-center justify-between mb-half">
+          <h4 class="section-title my-0">Thème typographique actif</h4>
+          {#if preferences.theme && preferences.theme !== "humanist"}
+            <button
+              class="ghost small"
+              onclick={() => handleUpdatePreference("theme", "")}
+              type="button"
+              title="Rétablir le thème par défaut du jardin en ligne"
+            >
+              <Icon icon="ph:arrow-counter-clockwise" />
+              <span>Réinitialiser par défaut</span>
+            </button>
+          {/if}
+        </div>
         <div class="themes-grid">
           {#each themes as t}
             <button
               class="theme-card"
-              class:active={preferences.theme === t.id}
+              class:active={preferences.theme === t.id || (!preferences.theme && t.id === "humanist")}
               onclick={() => handleUpdatePreference("theme", t.id)}
             >
               <div class="theme-header">
@@ -909,7 +942,7 @@
               <p class="small muted mb-half">
                 Connectez n'importe quel domaine apex ou sous-domaine (ex: <code>elena.garden</code>, <code>notes.monsite.com</code>) avec certificat SSL automatique mondial.
               </p>
-              <button class="apple-btn primary small" onclick={handleBilling}>
+              <button class="secondary small" onclick={handleBilling}>
                 {#if !currentUser?.isAuthenticated}
                   S'abonner à Pro (80 $/an)
                 {:else}
@@ -938,7 +971,7 @@
                   {domainData.verified ? "Vérifié" : "En attente"}
                 </span>
                 <button
-                  class="apple-btn icon ghost danger"
+                  class="destructive ghost icon"
                   onclick={handleRemoveDomain}
                   disabled={isRemovingDomain}
                   title="Dissocier le domaine"
@@ -969,7 +1002,7 @@
               </div>
 
               <button
-                class="apple-btn primary small mt-half"
+                class="secondary small mt-half"
                 onclick={handleVerifyDomain}
                 disabled={isVerifyingDomain}
               >
@@ -1000,7 +1033,7 @@
                   disabled={isSavingDomain}
                 />
                 <button
-                  class="apple-btn primary small"
+                  class="secondary small"
                   onclick={handleSetDomain}
                   disabled={isSavingDomain || !domainInput.trim()}
                 >
@@ -1027,7 +1060,7 @@
             <Icon icon="ph:lock-key" />
             <span>Connectez-vous pour obtenir votre clé d'API personnelle pour Obsidian.</span>
           </div>
-          <button class="apple-btn primary small" onclick={() => launcherView("::login")}>
+          <button class="secondary small" onclick={() => launcherView("::login")}>
             Se connecter au Jardin
           </button>
         {:else}
@@ -1040,14 +1073,14 @@
                 </div>
                 <div class="flex items-center gap-half">
                   <button
-                    class="apple-btn ghost small icon"
+                    class="ghost small icon"
                     onclick={() => (showApiKey = !showApiKey)}
                     title={showApiKey ? "Masquer la clé" : "Afficher la clé"}
                   >
                     <Icon icon={showApiKey ? "ph:eye-slash" : "ph:eye"} />
                   </button>
                   <button
-                    class="apple-btn ghost small icon"
+                    class="ghost small icon"
                     onclick={copyApiKey}
                     disabled={!currentUser?.api_key}
                     title="Copier la clé"
@@ -1055,7 +1088,7 @@
                     <Icon icon={apiCopied ? "ph:check" : "ph:copy"} />
                   </button>
                   <button
-                    class="apple-btn ghost small icon danger"
+                    class="destructive ghost small icon"
                     onclick={handleRotateApiKey}
                     disabled={apiRotating}
                     title="Générer une nouvelle clé"
@@ -1096,7 +1129,7 @@
             <Icon icon="ph:lock-key" />
             <span>Connectez-vous pour enregistrer des passkeys biométriques sur cet appareil.</span>
           </div>
-          <button class="apple-btn primary small" onclick={() => launcherView("::login")}>
+          <button class="secondary small" onclick={() => launcherView("::login")}>
             Se connecter au Jardin
           </button>
         {:else}
@@ -1108,7 +1141,7 @@
               </div>
               <div class="row-control">
                 <button
-                  class="apple-btn primary small"
+                  class="secondary small"
                   onclick={handleAddPasskey}
                   disabled={isAddingPasskey}
                 >
@@ -1144,7 +1177,7 @@
                     </div>
                   </div>
                   <button
-                    class="apple-btn icon ghost danger small"
+                    class="destructive ghost small icon"
                     onclick={() => handleDeletePasskey(pk.id)}
                     disabled={deletingPasskeyId === pk.id}
                     title="Supprimer la passkey"
@@ -1182,7 +1215,7 @@
                 <h3 class="plan-price">80 $ / an</h3>
               </div>
               <button
-                class="apple-btn primary"
+                class="secondary"
                 onclick={handleBilling}
                 disabled={stripeLoading}
               >
@@ -1231,7 +1264,7 @@
                 <span class="pro-active-title">Abonnement Standard Pro actif</span>
               </div>
               <button
-                class="apple-btn outline small"
+                class="outline small"
                 onclick={handleBilling}
                 disabled={stripeLoading}
               >
@@ -1269,7 +1302,7 @@
               </div>
               <div class="row-control">
                 <button
-                  class="apple-btn outline small"
+                  class="outline small"
                   onclick={handleBilling}
                   disabled={!isPro || stripeLoading}
                 >
@@ -1371,7 +1404,7 @@
                       disabled={!isPro || isSavingDomain}
                     />
                     <button
-                      class="apple-btn primary small"
+                      class="secondary small"
                       onclick={handleSetDomain}
                       disabled={!isPro || !domainInput.trim() || isSavingDomain}
                     >
@@ -1410,7 +1443,7 @@
                     {isPro ? apiKeyDisplay : "stnd_live_••••••••••••••••••••••••"}
                   </span>
                   <button
-                    class="apple-btn ghost small icon"
+                    class="ghost small icon"
                     onclick={() => (showApiKey = !showApiKey)}
                     disabled={!isPro}
                     title="Afficher / Masquer"
@@ -1418,7 +1451,7 @@
                     <Icon icon={showApiKey ? "ph:eye-slash" : "ph:eye"} />
                   </button>
                   <button
-                    class="apple-btn ghost small icon"
+                    class="ghost small icon"
                     onclick={copyApiKey}
                     disabled={!isPro}
                     title="Copier la clé"
@@ -1471,7 +1504,7 @@
               <span class="subtitle">Efface le cookie de préférences et restaure les valeurs par défaut</span>
             </div>
             <div class="row-control">
-              <button class="apple-btn outline small" onclick={handleResetPreferences}>
+              <button class="outline small" onclick={handleResetPreferences}>
                 <Icon icon="ph:arrow-counter-clockwise" />
                 <span>Réinitialiser</span>
               </button>
@@ -1491,7 +1524,7 @@
               </div>
               <div class="row-control">
                 <button
-                  class="apple-btn danger small"
+                  class="destructive small"
                   onclick={() => {
                     showDeleteModal = true;
                     deleteConfirmationInput = "";
@@ -1530,14 +1563,14 @@
       />
       <div class="modal-actions">
         <button
-          class="apple-btn outline small"
+          class="outline small"
           onclick={() => { showDeleteModal = false; deleteConfirmationInput = ""; }}
           disabled={isDeletingAccount}
         >
           Annuler
         </button>
         <button
-          class="apple-btn danger small"
+          class="destructive small"
           disabled={isDeletingAccount || (deleteConfirmationInput.trim().toUpperCase() !== "SUPPRIMER" && deleteConfirmationInput.trim().toUpperCase() !== "DELETE")}
           onclick={handleDeleteAccount}
         >
@@ -1923,80 +1956,6 @@
     flex-shrink: 0;
   }
 
-  /* ─── Controls & Buttons ─── */
-  .apple-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.35rem;
-    padding: 0.4rem 0.8rem;
-    border-radius: 6px;
-    font-size: 0.8rem;
-    font-weight: 500;
-    cursor: pointer;
-    border: 1px solid transparent;
-    transition: all 0.15s ease;
-    text-decoration: none;
-    box-shadow: none;
-  }
-
-  .apple-btn.small {
-    padding: 0.25rem 0.6rem;
-    font-size: 0.75rem;
-  }
-
-  .apple-btn.primary {
-    background: var(--color-accent, #007aff);
-    color: #ffffff;
-  }
-
-  .apple-btn.primary:hover:not(:disabled) {
-    opacity: 0.92;
-  }
-
-  .apple-btn.outline {
-    background: transparent;
-    border-color: var(--color-border);
-    color: var(--color-foreground);
-  }
-
-  .apple-btn.outline:hover:not(:disabled) {
-    background: var(--color-surface-high);
-  }
-
-  .apple-btn.ghost {
-    background: transparent;
-    color: var(--color-foreground);
-  }
-
-  .apple-btn.ghost:hover:not(:disabled) {
-    background: var(--color-surface-high);
-  }
-
-  .apple-btn.danger {
-    background: #ef4444;
-    color: #ffffff;
-  }
-
-  .apple-btn.danger.ghost {
-    background: transparent;
-    color: #ef4444;
-  }
-
-  .apple-btn.danger:hover:not(:disabled) {
-    opacity: 0.9;
-  }
-
-  .apple-btn.icon {
-    padding: 0.35rem;
-    min-width: 28px;
-    height: 28px;
-  }
-
-  .apple-btn:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-  }
 
   .apple-input {
     padding: 0.3rem 0.6rem;

@@ -1,9 +1,11 @@
 <script>
-  import { onMount } from "svelte";
+  import { onMount, tick } from "svelte";
   import Icon from "@stnd/icon/Icon.svelte";
+  import { navigate } from "astro:transitions/client";
+  import { formatHypheResponse } from "../markdown.js";
 
   // Svelte 5 Runes for Props
-  let { question = "" } = $props();
+  let { question = "", close = () => {} } = $props();
 
   let conversation = $state([]);
   let currentInput = $state("");
@@ -77,10 +79,25 @@
     askQuestion(text);
   }
 
+  function handleThreadClick(e) {
+    const link = e.target.closest("a");
+    if (!link) return;
+    const href = link.getAttribute("href");
+    if (href && (href.startsWith("/") || href.startsWith("#"))) {
+      e.preventDefault();
+      close();
+      navigate(href);
+    }
+  }
+
   // Suivre la conversation vers le bas
   $effect(() => {
-    conversation.length;
-    threadEl?.scrollTo({ top: threadEl.scrollHeight, behavior: "smooth" });
+    if (conversation.length > 0) {
+      const _ = conversation[conversation.length - 1]?.content;
+      tick().then(() => {
+        threadEl?.scrollTo({ top: threadEl.scrollHeight, behavior: "smooth" });
+      });
+    }
   });
 
   onMount(() => {
@@ -93,7 +110,7 @@
 </script>
 
 <div class="ask">
-  <div class="thread" bind:this={threadEl}>
+  <div class="thread" bind:this={threadEl} onclick={handleThreadClick}>
     {#if conversation.length === 0 && !isLoading}
       <div class="ask-empty">
         <Icon icon="ph:sparkle" width="26" height="26" />
@@ -112,7 +129,7 @@
             <Icon icon="ph:sparkle" width="13" height="13" />
             <span>Hyphe</span>
           </header>
-          <div class="a-body">{msg.content}</div>
+          <div class="a-body">{@html formatHypheResponse(msg.content)}</div>
         </div>
       {/if}
     {/each}
@@ -197,6 +214,7 @@
     min-height: 16rem;
     max-height: min(52vh, 26rem);
     padding-block: var(--space);
+    padding-bottom: 2.2rem;
     display: flex;
     flex-direction: column;
     gap: var(--space-d2, 0.75em);
@@ -244,7 +262,6 @@
     font-size: var(--size);
     line-height: 1.65;
     color: var(--color-foreground);
-    white-space: pre-wrap;
   }
 
   .a-header {
@@ -260,7 +277,48 @@
   }
 
   .a-body {
-    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .a-body :global(p) {
+    margin-block: 0.4em;
+  }
+
+  .a-body :global(p:first-child) {
+    margin-top: 0;
+  }
+
+  .a-body :global(p:last-child) {
+    margin-bottom: 0;
+  }
+
+  .a-body :global(ul),
+  .a-body :global(ol) {
+    padding-left: 1.4em;
+    margin-block: 0.4em;
+  }
+
+  .a-body :global(li) {
+    margin-block: 0.2em;
+  }
+
+  .a-body :global(a.hyphe-link) {
+    color: var(--color-accent);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    font-weight: 500;
+    transition: opacity 0.15s ease;
+  }
+
+  .a-body :global(a.hyphe-link:hover) {
+    opacity: 0.8;
+  }
+
+  .a-body :global(code) {
+    font-size: 0.9em;
+    padding: 0.1em 0.3em;
+    border-radius: var(--radius-sm, 3px);
+    background: var(--color-surface-highest, rgba(125, 125, 125, 0.15));
   }
 
 
@@ -368,10 +426,10 @@
   .horizon {
     position: absolute;
     inset: auto 0 0 0;
-    height: 40px;
+    height: 75px;
     pointer-events: none;
     color: var(--color-green, var(--color-accent));
-    opacity: 0.18;
+    opacity: 0.38;
     z-index: 0;
   }
 
@@ -384,7 +442,7 @@
   .horizon path {
     fill: none;
     stroke: currentColor;
-    stroke-width: 1.3;
+    stroke-width: 1.6;
     stroke-linecap: round;
     transform-box: fill-box;
     transform-origin: bottom center;

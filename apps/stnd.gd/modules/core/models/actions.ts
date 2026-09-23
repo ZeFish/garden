@@ -383,6 +383,7 @@ export const actions = {
                WHERE search_index MATCH ?
                  AND (n.visibility = 'public' OR (n.owner_id = ? AND ? IS NOT NULL))
                  AND n.owner_id = ?
+               ORDER BY bm25(si, 10.0, 1.0)
                LIMIT ?`,
             )
             .bind(ftsQuery, currentUserId, currentUserId, gardenOwnerId, input.limit)
@@ -402,6 +403,7 @@ export const actions = {
                    OR COALESCE(json_extract(u.settings, '$.profileDefaults."garden-mycelium"'), json_extract(u.settings, '$.profileDefaults.mycelium'), 1) != 0
                    OR (n.owner_id = ? AND ? IS NOT NULL)
                  )
+               ORDER BY bm25(si, 10.0, 1.0)
                LIMIT ?`,
             )
             .bind(ftsQuery, currentUserId, currentUserId, currentUserId, currentUserId, input.limit)
@@ -417,6 +419,38 @@ export const actions = {
             isPersonal: Author.isNotePersonalToOwnDomain(row),
           }),
         }));
+
+        // Fine-grained relevance ranking: exact title matches and title prefixes float to the top
+        const queryLower = input.q.toLowerCase().trim();
+        const queryTokens = tokens.map((t) => t.toLowerCase());
+
+        data.sort((a: any, b: any) => {
+          const titleA = (a.title || "").toLowerCase().trim();
+          const titleB = (b.title || "").toLowerCase().trim();
+
+          // 1. Exact match on title (e.g. "photography" === "photography")
+          const exactA = titleA === queryLower ? 1000 : 0;
+          const exactB = titleB === queryLower ? 1000 : 0;
+          if (exactA !== exactB) return exactB - exactA;
+
+          // 2. Title starts with query
+          const startsA = titleA.startsWith(queryLower) ? 500 : 0;
+          const startsB = titleB.startsWith(queryLower) ? 500 : 0;
+          if (startsA !== startsB) return startsB - startsA;
+
+          // 3. Title contains whole query phrase
+          const containsA = titleA.includes(queryLower) ? 250 : 0;
+          const containsB = titleB.includes(queryLower) ? 250 : 0;
+          if (containsA !== containsB) return containsB - containsA;
+
+          // 4. Count of matched tokens in title
+          const tokenCountA = queryTokens.filter((t) => titleA.includes(t)).length;
+          const tokenCountB = queryTokens.filter((t) => titleB.includes(t)).length;
+          if (tokenCountA !== tokenCountB) return tokenCountB - tokenCountA;
+
+          return 0;
+        });
+
         return { success: true, data };
       } catch (err: any) {
         log.error("Search failed in DB query:", err);
