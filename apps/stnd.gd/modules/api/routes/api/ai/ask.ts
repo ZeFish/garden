@@ -15,12 +15,7 @@ const CORS = getCorsHeaders(undefined, {
   headers: ["x-api-key", "Content-Type"],
 });
 
-async function hashApiKey(key: string): Promise<string> {
-  const msgUint8 = new TextEncoder().encode(key);
-  const hashBuffer = await crypto.subtle.digest("SHA-256", msgUint8);
-  const hashArray = Array.from(new Uint8Array(hashBuffer));
-  return hashArray.map((b) => b.toString(16).padStart(2, "0")).join("");
-}
+import Author from "@modules/core/models/Author";
 
 export async function POST({ request, locals }: any) {
   const { root } = locals;
@@ -31,13 +26,9 @@ export async function POST({ request, locals }: any) {
   let userId = null;
   let username = null;
 
-  const apiKey = request.headers.get("x-api-key");
+  const apiKey = request.headers.get("x-api-key")?.trim();
   if (apiKey) {
-    const keyHash = await hashApiKey(apiKey);
-    const row = await root.db
-      .prepare('SELECT id, username FROM "user" WHERE api_key_hash = ?')
-      .bind(keyHash)
-      .first();
+    const row = await Author.resolveApiKey(root.db, apiKey);
     if (row) {
       userId = row.id;
       username = row.username;
