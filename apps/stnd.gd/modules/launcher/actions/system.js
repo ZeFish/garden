@@ -72,19 +72,6 @@ const systemActions = [
     },
   },
   {
-    trigger: "::settings",
-    meta: {
-      title: "Paramètres du Jardin",
-      desc: "Ouvrir le panneau complet des réglages (Style Apple)",
-      icon: "ph:sliders",
-      context: "garden",
-    },
-    action: async () => {
-      const { launcherView } = await import("@stnd/launcher/launcher");
-      launcherView("::settings", { tab: "general" });
-    },
-  },
-  {
     trigger: "::theme",
     meta: {
       title: "Thème & Typographie",

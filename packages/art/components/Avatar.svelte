@@ -1,70 +1,130 @@
 <!--
-  Avatar.svelte — Identity-aware avatar component.
+  Avatar.svelte — Procedural Identity-Aware Avatar Component (@stnd/art)
 
-  Uses GenerativeArt as its visual engine.
-  Reads identity from IdentityProvider context.
-  Falls back to image if src is provided.
+  Deterministic, zero-dependency SVG generator powered by Garden OKLCH color science.
+  Falls back gracefully if image src fails to load or is not provided.
+  Works in SSR (Astro / Svelte) without client canvas or p5 overhead.
 
   Usage:
-    <Avatar size={64} border shadow />
-    <Avatar src="/photo.jpg" size={48} />
+    <Avatar name="alice" size="48px" />
+    <Avatar seed="bob@example.com" variant="aura" border shadow />
+    <Avatar src="/photo.jpg" name="Charlie" size="3rem" />
 -->
 <script>
   import { getContext } from "svelte";
-  import GenerativeArt from "./GenerativeArt.svelte";
+  import { generateAvatarData } from "../lib/avatar.js";
 
-  const getIdentity = getContext("identity");
+  // Context reader (if wrapped by IdentityProvider)
+  const getIdentity = getContext("identity") ?? null;
 
-  let { src = null, size = 128, border = false, shadow = false } = $props();
+  let {
+    src = null,
+    name = "",
+    username = "",
+    email = "",
+    seed = null,
+    variant = "auto",
+    size = "var(--space-12, 48px)",
+    showInitials = false,
+    border = false,
+    shadow = false,
+    class: className = "",
+  } = $props();
 
-  const id = $derived(getIdentity());
+  let imgError = $state(false);
 
-  const initial = $derived(
-    id.username
+  // Compute effective seed
+  const effectiveSeed = $derived.by(() => {
+    if (seed) return seed;
+    if (getIdentity) {
+      try {
+        const id = getIdentity();
+        if (id?.username) return id.seed ? id.seed("avatar") : id.username;
+      } catch (e) {
+        // fail-safe fallback
+      }
+    }
+    return username || name || email || "guest";
+  });
+
+  // Compute initials
+  const initials = $derived.by(() => {
+    const raw = name || username || (getIdentity ? getIdentity()?.username : "") || email || "?";
+    return raw
       .split(/[ @._-]/)
       .filter(Boolean)
-      .map((p) => p[0])
+      .map((part) => part[0])
       .join("")
       .slice(0, 2)
-      .toUpperCase(),
+      .toUpperCase();
+  });
+
+  // Generate procedural SVG data
+  const avatarData = $derived(
+    generateAvatarData({
+      seed: effectiveSeed,
+      variant,
+      initials,
+      showInitials,
+      size: 128,
+    }),
+  );
+
+  // Normalize size CSS string
+  const cssSize = $derived(
+    typeof size === "number" ? `${size}px` : size,
   );
 </script>
 
 <div
-  class="avatar"
-  style:--size="{size}px"
+  class="stnd-avatar {className}"
+  style:--avatar-size={cssSize}
   class:has-border={border}
   class:has-shadow={shadow}
+  title={name || username || email || "Avatar"}
 >
-  {#if src}
-    <img {src} alt={id.username} loading="lazy" />
+  {#if src && !imgError}
+    <img
+      {src}
+      alt={name || username || "Avatar"}
+      loading="lazy"
+      onerror={() => (imgError = true)}
+    />
   {:else}
-    <GenerativeArt
-      seed={id.seed("avatar")}
-      variant={id.signatureStyle}
-      resolution={200}
-    >
-      <span class="initials">{initial}</span>
-    </GenerativeArt>
+    {@html avatarData.svg}
   {/if}
 </div>
 
 <style>
-  .avatar {
-    width: var(--size);
-    height: var(--size);
+  .stnd-avatar {
+    width: var(--avatar-size);
+    height: var(--avatar-size);
     border-radius: 50%;
     overflow: hidden;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--color-surface, #1e1e1e);
     flex-shrink: 0;
+    user-select: none;
+    line-height: 0;
+  }
+
+  .stnd-avatar :global(svg) {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    display: block;
   }
 
   .has-border {
-    outline: 2px solid var(--identity-primary);
+    outline: 2px solid var(--identity-primary, var(--color-accent, oklch(70% 0.15 140)));
     outline-offset: -2px;
   }
 
   .has-shadow {
-    box-shadow: 0 2px 12px var(--identity-glow);
+    box-shadow: 0 4px 14px var(--identity-glow, rgba(0, 0, 0, 0.2));
   }
 
   img {
@@ -72,14 +132,11 @@
     height: 100%;
     object-fit: cover;
     display: block;
+    border-radius: 50%;
+    transition: filter 0.2s ease;
   }
 
-  .initials {
-    font-size: calc(var(--size) * 0.35);
-    font-weight: var(--font-header-weight);
-    color: var(--color-background);
-    text-shadow: var(--shadow-inset);
-    font-family: var(--font-interface);
-    pointer-events: none;
+  img:hover {
+    filter: brightness(1.05);
   }
 </style>

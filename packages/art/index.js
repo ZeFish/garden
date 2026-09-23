@@ -16,6 +16,7 @@
 export { hashCode, createRng, createUtils, hashStrategy, parametricStrategy, lerpStrategy } from "./lib/seed.js";
 export { createIdentity } from "./lib/identity.js";
 export { getPointer } from "./lib/pointer.svelte.js";
+export { generateAvatarSvg, generateAvatarData, getAvatarPalette, VARIANTS } from "./lib/avatar.js";
 
 // ── Styles ──
 export { blobs, waves, geo, field, all as allStyles } from "./lib/styles/index.js";
