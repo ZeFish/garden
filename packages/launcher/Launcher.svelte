@@ -5,7 +5,6 @@
    * Integrated with the Standard Garden OS aesthetic.
    */
   import Icon from "@stnd/icon/Icon.svelte";
-  import Avatar from "@stnd/account/ui/Avatar.svelte";
   import {
     registry,
     palette,
@@ -35,21 +34,6 @@
   // Apps wire services via provide/inject (the Standard OS runtime store).
   // Props exist only for backward compat or one-off overrides.
   let { WelcomeView = null, load = null, hideLogin = false } = $props();
-
-  // Login only makes sense if an app actually wired up authentication —
-  // otherwise this is the same assumption-bleed as a hardcoded "ask AI"
-  // item: a button pointing at a "::login" view that doesn't exist for
-  // apps with no account system at all (presence-of-data = mode).
-  let hasAuthProvider = $derived(
-    has("user") ||
-      (typeof window !== "undefined" && !!window.__INITIAL_USER__),
-  );
-
-  // Check global window variable as fallback (set via window.__HIDE_LAUNCHER_LOGIN__)
-  let shouldHideLogin = $derived(
-    hideLogin ||
-      (typeof window !== "undefined" && window.__HIDE_LAUNCHER_LOGIN__),
-  );
 
   // --- STATE (Synced with Engine) ---
   let pState = $state({
@@ -655,68 +639,6 @@
           <div class="std-launcher-empty">Nothing came up.</div>
         {/if}
       </div>
-
-      <!-- Footer (shown in search / palette mode, hidden in full view mode) -->
-      {#if !ActiveViewComponent}
-        <footer class="std-launcher-footer mt-0">
-          <div>
-            {#if currentUser && currentUser.isAuthenticated}
-              <div
-                class="std-launcher-user flex items-center gap-xs"
-                role="button"
-                tabindex="0"
-                onclick={() => {
-                  if (registryState.views["::account-settings"]) {
-                    launcherView("::account-settings");
-                  } else if (registryState.views["::settings"]) {
-                    launcherView("::settings");
-                  } else {
-                    launcherView("::my-space");
-                  }
-                }}
-                onkeydown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    if (registryState.views["::account-settings"]) {
-                      launcherView("::account-settings");
-                    } else if (registryState.views["::settings"]) {
-                      launcherView("::settings");
-                    } else {
-                      launcherView("::my-space");
-                    }
-                  }
-                }}
-                style="cursor: pointer;"
-              >
-                <Avatar
-                  src={currentUser.image}
-                  name={currentUser.username || currentUser.name}
-                  email={currentUser.email}
-                  size="18px"
-                  border={false}
-                />
-                <span class="smaller muted">
-                  {currentUser.name || currentUser.username || currentUser.email}
-                </span>
-              </div>
-            {:else if hasAuthProvider && !shouldHideLogin}
-              <button
-                class="no-decoration smaller ghost text-subtle"
-                onclick={() => launcherView("::login")}
-              >
-                Login
-              </button>
-            {/if}
-            <div class="std-launcher-mode smaller inline hidden">
-              COMMAND MODE
-            </div>
-          </div>
-
-          <div class="std-launcher-hints sm:hidden hidden">
-            <span><kbd>↑</kbd> <kbd>↓</kbd> navigate</span>
-            <span><kbd>esc</kbd> close</span>
-          </div>
-        </footer>
-      {/if}
     </div>
   </div>
 {/if}
@@ -1062,47 +984,6 @@
     font-size: var(--scale-d2);
   }
 
-  /* Footer (Refined & Compact) */
-  .std-launcher-footer {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 3px var(--space-d2, 10px);
-    min-height: 28px;
-    font-size: var(--size-xs);
-    color: var(--color-muted);
-    border-top: var(--border);
-    background-color: var(--color-surface-high);
-
-    box-shadow: var(--shadow-raised);
-  }
-
-  .std-launcher-user {
-    display: flex;
-    align-items: center;
-    gap: var(--space-d4, 4px);
-    color: var(--color-foreground-muted);
-    padding: 2px 6px;
-    border-radius: var(--radius);
-    transition: all var(--transition-fast);
-  }
-
-  .std-launcher-user:hover {
-    background: var(--color-surface-highest);
-    color: var(--color-foreground);
-  }
-
-  .std-launcher-user span {
-    max-width: 150px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .std-launcher-hints {
-    display: flex;
-    gap: 1rem;
-  }
 
   /* Mobile: Bottom Sheet */
   @media (max-width: 640px) {
