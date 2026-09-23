@@ -201,6 +201,18 @@ function handleGlobalKeyboard(e, { onTypeSearch }) {
     }
   }
 
+  // Handle Space / Shift+Space for media & screen separation navigation (T54)
+  if (e.key === " " && !e.metaKey && !e.ctrlKey && !e.altKey) {
+    try {
+      e.preventDefault();
+    } catch (err) {
+      // ignore
+    }
+    const direction = e.shiftKey ? -1 : 1;
+    scrollToNextMediaStop(direction);
+    return;
+  }
+
   // Handle Type-to-Search (if configured)
   if (onTypeSearch && shouldInitiateSearch(e)) {
     try {
@@ -214,4 +226,95 @@ function handleGlobalKeyboard(e, { onTypeSearch }) {
       log.error("Error in onTypeSearch handler", err);
     }
   }
+}
+
+/**
+ * Smoothly scroll to the next (or previous) media element or screen break (T54).
+ * Targets:
+ * - [data-media-stop] (explicit media stop markers, e.g. ::screen breaks and sections)
+ * - [data-screen-break], [data-screen-section]
+ * - figure, p:has(> img), p:has(> video)
+ * - img:not(figure img):not(p > img)
+ * - .gallery, .video-container, video, iframe
+ *
+ * @param {number} [direction=1] - 1 for forward (Space), -1 for backward (Shift+Space)
+ * @returns {boolean} - Whether navigation was handled
+ */
+export function scrollToNextMediaStop(direction = 1) {
+  if (typeof window === "undefined" || typeof document === "undefined") {
+    return false;
+  }
+
+  const selector = [
+    "[data-media-stop]",
+    "[data-screen-break]",
+    "[data-screen-section]",
+    "figure",
+    "p:has(> img)",
+    "p:has(> video)",
+    ".gallery",
+    ".video-container",
+    "video",
+    "iframe",
+  ].join(", ");
+
+  const rawElements = Array.from(document.querySelectorAll(selector));
+  if (!rawElements.length) {
+    // Fall back to standard smooth page scroll
+    const scrollAmount = window.innerHeight * 0.85 * direction;
+    window.scrollBy({ top: scrollAmount, behavior: "smooth" });
+    return true;
+  }
+
+  // Filter visible elements and avoid duplicates/nested elements
+  const elements = rawElements.filter((el) => {
+    const parentStop = el.parentElement?.closest(selector);
+    if (parentStop && rawElements.includes(parentStop)) {
+      return false;
+    }
+    const rect = el.getBoundingClientRect();
+    return rect.width > 0 && rect.height > 0;
+  });
+
+  if (!elements.length) {
+    const scrollAmount = window.innerHeight * 0.85 * direction;
+    window.scrollBy({ top: scrollAmount, behavior: "smooth" });
+    return true;
+  }
+
+  const headerOffset = 70; // Clearance for sticky header
+  const threshold = 15; // Small margin to prevent sticking to current item
+
+  if (direction > 0) {
+    // Forward: find the first element whose top is below the header + threshold
+    const nextEl = elements.find((el) => {
+      const rect = el.getBoundingClientRect();
+      return rect.top > headerOffset + threshold;
+    });
+
+    if (nextEl) {
+      const rect = nextEl.getBoundingClientRect();
+      const targetY = window.scrollY + rect.top - headerOffset;
+      window.scrollTo({ top: Math.max(0, targetY), behavior: "smooth" });
+      return true;
+    }
+  } else {
+    // Backward: find the last element whose top is above the header - threshold
+    const prevEl = [...elements].reverse().find((el) => {
+      const rect = el.getBoundingClientRect();
+      return rect.top < headerOffset - threshold;
+    });
+
+    if (prevEl) {
+      const rect = prevEl.getBoundingClientRect();
+      const targetY = window.scrollY + rect.top - headerOffset;
+      window.scrollTo({ top: Math.max(0, targetY), behavior: "smooth" });
+      return true;
+    }
+  }
+
+  // If no more media elements in that direction, smoothly scroll by page height
+  const scrollAmount = window.innerHeight * 0.85 * direction;
+  window.scrollBy({ top: scrollAmount, behavior: "smooth" });
+  return true;
 }

@@ -157,15 +157,15 @@ function processInline(content, name, handler, context) {
  * @returns {string} - Processed content
  */
 function processStandalone(content, name, handler, context) {
-  const regex = new RegExp(`^[ \t>]*::${name}[ \t]*([^\\n]*)$`, "gm");
+  const regex = new RegExp(`^[ \t>]*::${name}(?:[ \t]+([^\\n]*))?$`, "gm");
 
   return content.replace(regex, (fullMatch, value) => {
     try {
       return handler({
         type: "standalone",
         name,
-        value: String(value).trim(),
-        args: String(value).trim(),
+        value: String(value || "").trim(),
+        args: String(value || "").trim(),
         raw: fullMatch,
         context,
       });
@@ -189,11 +189,11 @@ function processBlock(content, name, handler, context) {
   // Regex explains:
   // 1. ^[ \t>]* -> Start of line, optional spaces/quotes
   // 2. ::${name} -> Pattern start
-  // 3. ([^\n]*) -> Args on the same line
+  // 3. (?:[ \t]+([^\n]*))? -> Optional args on the same line preceded by spaces
   // 4. \r?\n -> Newline after header
   // 5. ([\s\S]*?) -> Content (non-greedy)
   // 6. ^[ \t>]*::end -> End marker at start of line
-  const regex = new RegExp(`^[ \t>]*::${name}([^\\n]*)\\r?\\n([\\s\\S]*?)^[ \t>]*::end[ \t>]*$`, "gm");
+  const regex = new RegExp(`^[ \t>]*::${name}(?:[ \t]+([^\\n]*))?\\r?\\n([\\s\\S]*?)^[ \t>]*::end[ \t>]*$`, "gm");
 
   return content.replace(regex, (fullMatch, args, innerContent) => {
     try {
@@ -263,6 +263,12 @@ export function transform(content, context = {}) {
     // Process block patterns
     if (type === "block") {
       result = processBlock(result, name, handler, context);
+    }
+
+    // Process dual patterns (both block and standalone)
+    if (type === "dual") {
+      result = processBlock(result, name, handler, context);
+      result = processStandalone(result, name, handler, context);
     }
   }
 
@@ -770,6 +776,35 @@ registerPattern("widget", { type: "inline", priority: 40 }, (match) => {
   const name = String(match.value || "").trim();
   if (!name) return "";
   const html = `<div class="stnd-widget-embed" data-widget="${name}"></div>\n`;
+  if (match.context && typeof match.context.preserve === "function") {
+    return match.context.preserve(html, true);
+  }
+  return html;
+});
+
+// Screen separation & paginated sections
+// Standalone: ::screen or ::screen full
+// Block: ::screen ... ::end or ::screen full ... ::end
+registerPattern("screen", { type: "dual", priority: 50 }, (match) => {
+  const variant = (match.args || match.value || "").trim();
+  const variantClass = variant ? ` screen-${variant}` : "";
+
+  if (match.type === "block") {
+    return `<section class="stnd-screen-section${variantClass}" data-screen-section data-media-stop>\n\n${match.content}\n\n</section>\n`;
+  }
+
+  const html = `<hr class="stnd-screen-break${variantClass}" data-screen-break data-media-stop />\n`;
+  if (match.context && typeof match.context.preserve === "function") {
+    return match.context.preserve(html, true);
+  }
+  return html;
+});
+
+// Alias: ::screen-break (standalone)
+registerPattern("screen-break", { type: "standalone", priority: 50 }, (match) => {
+  const variant = (match.value || "").trim();
+  const variantClass = variant ? ` screen-${variant}` : "";
+  const html = `<hr class="stnd-screen-break${variantClass}" data-screen-break data-media-stop />\n`;
   if (match.context && typeof match.context.preserve === "function") {
     return match.context.preserve(html, true);
   }

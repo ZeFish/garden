@@ -75,6 +75,7 @@ Short directives applying on a single line with immediate content.
 - `::muted` — Muted text paragraph.
 - `::subtle` — Subtle text paragraph.
 - `::space small|medium|large|xlarge` — Proportional vertical spacing.
+- `::screen [full]` — Screen transition separator (space-navigation stop).
 - `::download [label]` — Download button for the note.
 - `::video [url]` — Adaptive video player for YouTube, Vimeo, or native video.
 
@@ -166,6 +167,24 @@ Third grid element.
 Main content (takes 8/12 of the width).
 ---
 Sidebar (takes 4/12 of the width).
+::end
+### Screen Section (`::screen`)
+
+Divide long articles, presentations, or photo essays into distinct screens:
+
+```markdown
+::screen
+### Section on this screen
+Text and visuals.
+::end
+```
+
+Or full viewport screens:
+
+```markdown
+::screen full
+# Immersive Opening
+Visual photo story content.
 ::end
 ```
 
