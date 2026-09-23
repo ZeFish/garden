@@ -1,5 +1,5 @@
 /**
- * CONTINUITY SPORE
+ * CONTINUITY MODULE
  *
  * Page continuity tracking and restoration system.
  * Provides a /resume endpoint and automatic last-page tracking.

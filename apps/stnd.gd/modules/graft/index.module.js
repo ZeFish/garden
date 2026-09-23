@@ -1,5 +1,5 @@
 /**
- * Graft Toolbar Folio
+ * Graft Toolbar Module
  *
  * Provides the global selection toolbar that shows graft-enabled folio actions.
  */

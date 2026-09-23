@@ -1,5 +1,5 @@
 /**
- * RAW VIEW SPORE
+ * RAW VIEW MODULE
  *
  * Provides raw markdown viewing functionality for browser access.
  *

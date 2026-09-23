@@ -1,5 +1,5 @@
 /**
- * Launcher Folio
+ * Launcher Module
  *
  * The universal control interface for Standard Garden.
  */

@@ -1,5 +1,5 @@
 /**
- * CITE SPORE
+ * CITE MODULE
  *
  * Creates a new note with a wikilink citation to the current note.
  * This enables quick annotation and response workflows in the garden.

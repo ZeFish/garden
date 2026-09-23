@@ -1,5 +1,5 @@
 /**
- * ARTICLES RSS FEED SPORE
+ * ARTICLES RSS FEED MODULE
  *
  * Publishes an RSS 2.0 feed of Francis's vault-authored articles
  * (vault/Atelier/Carriere/Articles/*.md, tagged `article`) at /rss.xml.

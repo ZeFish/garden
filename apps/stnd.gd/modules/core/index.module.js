@@ -1,5 +1,5 @@
 /**
- * 🦴 The Spine — Foundation Folio
+ * 🦴 The Spine — Foundation Module
  *
  * The spine is the binding of the book. It holds together:
  *   - Domain models (Root, User, Author, Note, Garden)

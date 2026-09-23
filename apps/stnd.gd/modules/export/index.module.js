@@ -1,5 +1,5 @@
 /**
- * EXPORT SPORE (Unified)
+ * EXPORT MODULE (Unified)
  *
  * Capabilities:
  * - Download current note as .md/.txt via injected routes (/[...slug]/md, .md, .txt)

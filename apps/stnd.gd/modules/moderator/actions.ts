@@ -1,5 +1,5 @@
 /**
- * Moderator Folio Actions
+ * Moderator Module Actions
  */
 import { defineAction } from "astro:actions";
 import { z } from "zod";

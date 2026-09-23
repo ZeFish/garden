@@ -1,6 +1,6 @@
 // @ts-nocheck
 /**
- * Garden Folio Actions
+ * Garden Core Actions
  */
 import { defineAction } from "astro:actions";
 import { z } from "zod";
