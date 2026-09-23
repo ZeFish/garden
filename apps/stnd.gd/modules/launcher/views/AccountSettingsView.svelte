@@ -1192,7 +1192,7 @@
     flex-direction: column;
     background: var(--color-surface-low, rgba(0, 0, 0, 0.02));
     border-right: 1px solid var(--color-border);
-    padding: 1.25rem 0.6rem 1rem 0.6rem;
+    padding: var(--space) var(--space-d2) var(--space-half) var(--space-d2);
   }
 
   .sidebar-top-header {
@@ -1455,13 +1455,13 @@
   .settings-content {
     flex: 1;
     overflow-y: auto;
-    padding: 1.5rem 2rem 2rem 2rem;
+    padding: var(--space-2);
     background: var(--color-surface);
   }
 
   .content-header {
-    margin-bottom: 1.25rem;
-    padding-bottom: 0.75rem;
+    margin-bottom: var(--space);
+    padding-bottom: var(--space-d2);
     border-bottom: 1px solid color-mix(in oklch, var(--color-border) 40%, transparent);
   }
 

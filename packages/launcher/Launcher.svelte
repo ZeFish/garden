@@ -920,7 +920,7 @@
        Naming it is the point: views used to hardcode `var(--space)` to undo a
        padding they could only guess, so the two drifted apart and content got
        clipped at the frame. One name, one source of truth. */
-    --launcher-pad: 1.25rem;
+    --launcher-pad: var(--space);
   }
 
   /* Full-bleed views (settings, welcome horizon) manage their own internal layout */
