@@ -1,5 +1,11 @@
 # @stnd/client
 
+## 0.7.0
+
+### Minor Changes
+
+- Auto-bumped @stnd/client due to modified code.
+
 ## 0.6.0
 
 ### Minor Changes
