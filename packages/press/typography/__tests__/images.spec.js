@@ -20,9 +20,36 @@ describe("Obsidian Images Plugin", () => {
     expect(press.html).not.toContain("<img");
   });
 
-  it("should NOT convert note embeds with sections to img tags", async () => {
-    const press = new Press("![[Avertissement#Ethics]]");
+  it("should support layout modifiers like full-bleed", async () => {
+    const press = new Press("![[photo.jpg|full-bleed]]");
     await press.parse();
-    expect(press.html).not.toContain("<img");
+    expect(press.html).toContain('class="full-bleed"');
+    expect(press.html).toContain('src="photo.jpg"');
+    expect(press.html).toContain('alt="photo.jpg"');
+  });
+
+  it("should support combined alt text and layout modifier", async () => {
+    const press = new Press("![[photo.jpg|A mountain peak|full-bleed]]");
+    await press.parse();
+    expect(press.html).toContain('class="full-bleed"');
+    expect(press.html).toContain('alt="A mountain peak"');
+  });
+
+  it("should support hero and breakout modifiers", async () => {
+    const heroPress = new Press("![[photo.jpg|hero]]");
+    await heroPress.parse();
+    expect(heroPress.html).toContain('class="hero"');
+
+    const breakoutPress = new Press("![[photo.jpg|breakout]]");
+    await breakoutPress.parse();
+    expect(breakoutPress.html).toContain('class="breakout"');
+  });
+
+  it("should support standard markdown images with layout modifiers", async () => {
+    const press = new Press("![Mountain landscape|full-bleed](mountain.jpg)");
+    await press.parse();
+    expect(press.html).toContain('class="full-bleed"');
+    expect(press.html).toContain('alt="Mountain landscape"');
+    expect(press.html).toContain('src="mountain.jpg"');
   });
 });

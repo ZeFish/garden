@@ -9,6 +9,45 @@
  * @stage markdown
  */
 
+const LAYOUT_KEYWORDS = new Set([
+  "full-bleed",
+  "breakout",
+  "hero",
+  "full",
+  "editorial",
+  "feature",
+]);
+
+function extractLayoutAndAlt(rawOption, defaultAlt) {
+  if (!rawOption) {
+    return { alt: defaultAlt, layoutClass: null };
+  }
+
+  const trimmed = rawOption.trim();
+  if (LAYOUT_KEYWORDS.has(trimmed.toLowerCase())) {
+    return { alt: defaultAlt, layoutClass: trimmed.toLowerCase() };
+  }
+
+  const parts = trimmed
+    .split(/[|,]/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+
+  let layoutClass = null;
+  const altParts = [];
+
+  for (const part of parts) {
+    if (!layoutClass && LAYOUT_KEYWORDS.has(part.toLowerCase())) {
+      layoutClass = part.toLowerCase();
+    } else {
+      altParts.push(part);
+    }
+  }
+
+  const alt = altParts.length > 0 ? altParts.join(" ") : defaultAlt;
+  return { alt, layoutClass };
+}
+
 export function markdownPlugin(md) {
   // Match ![[filename.ext]] or ![[filename.ext|Alt Text]] for image files only
   const imageRegex = /!\[\[([^\]|#]+\.(?:png|jpe?g|gif|webp|svg|avif))(?:\|([^\]]+))?\]\]/gi;
@@ -38,10 +77,13 @@ export function markdownPlugin(md) {
         while ((match = imageRegex.exec(text)) !== null) {
           const src = match[1].trim();
           const lastSegment = src.split("/").pop() || src;
+          const { alt, layoutClass } = extractLayoutAndAlt(match[2], lastSegment);
+
           matches.push({
             raw: match[0],
             src,
-            alt: match[2] ? match[2].trim() : lastSegment,
+            alt,
+            layoutClass,
             index: match.index,
             length: match[0].length,
           });
@@ -65,10 +107,14 @@ export function markdownPlugin(md) {
 
           // Image token
           const imgToken = new state.Token("image", "img", 0);
-          imgToken.attrs = [
+          const attrs = [
             ["src", m.src],
             ["alt", m.alt],
           ];
+          if (m.layoutClass) {
+            attrs.push(["class", m.layoutClass]);
+          }
+          imgToken.attrs = attrs;
           imgToken.content = m.alt;
 
           // Child text token for alt (required by markdown-it image renderer)
@@ -94,8 +140,53 @@ export function markdownPlugin(md) {
     }
   }
 
+  // Tag wrapping paragraphs if they contain a layout-modified image
+  function tagParagraphsWithLayout(state) {
+    const tokens = state.tokens;
+    for (let i = 0; i < tokens.length; i++) {
+      if (tokens[i].type === "paragraph_open") {
+        const next = tokens[i + 1];
+        if (next && next.type === "inline" && next.children) {
+          for (const child of next.children) {
+            if (child.type === "image" && child.attrs) {
+              const classAttr = child.attrs.find((a) => a[0] === "class");
+              if (classAttr && classAttr[1]) {
+                tokens[i].attrJoin("class", classAttr[1]);
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  // Standard markdown image layout parser ![alt|full-bleed](src)
+  const defaultImageRender =
+    md.renderer.rules.image ||
+    function (tokens, idx, options, env, self) {
+      return self.renderToken(tokens, idx, options);
+    };
+
+  md.renderer.rules.image = function (tokens, idx, options, env, self) {
+    const token = tokens[idx];
+    const alt = token.content || "";
+    if (alt && !token.attrGet("class")) {
+      const { alt: cleanAlt, layoutClass } = extractLayoutAndAlt(alt, alt);
+      if (layoutClass) {
+        token.attrSet("class", layoutClass);
+        token.attrSet("alt", cleanAlt);
+        token.content = cleanAlt;
+        if (token.children && token.children[0]) {
+          token.children[0].content = cleanAlt;
+        }
+      }
+    }
+    return defaultImageRender(tokens, idx, options, env, self);
+  };
+
   // Run after inline parsing
   md.core.ruler.after("inline", "obsidian-images", processObsidianImages);
+  md.core.ruler.after("obsidian-images", "layout-image-paragraphs", tagParagraphsWithLayout);
 }
 
 export const detect = () => true;
