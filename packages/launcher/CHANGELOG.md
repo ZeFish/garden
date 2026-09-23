@@ -1,5 +1,11 @@
 # @stnd/launcher
 
+## 1.2.0
+
+### Minor Changes
+
+- Auto-bumped @stnd/launcher due to modified code.
+
 ## 1.1.0
 
 ### Minor Changes
