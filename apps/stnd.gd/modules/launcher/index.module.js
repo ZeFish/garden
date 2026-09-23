@@ -60,6 +60,7 @@ export default {
           desc: "Get shareable links for this note",
           icon: "share",
           size: { width: "standard", height: "standard" },
+          context: "note",
         },
       },
       {

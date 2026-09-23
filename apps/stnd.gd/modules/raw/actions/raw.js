@@ -20,6 +20,7 @@ const meta = {
   title: "View Raw Source",
   desc: "Open this note's raw markdown",
   icon: "ph:code",
+  context: "note",
 };
 
 const rawCommands = [

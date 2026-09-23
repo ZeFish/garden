@@ -136,6 +136,7 @@ const exportCommands = [
       title: "Export note (Markdown)",
       desc: "Download the current note as .md",
       icon: "ph:download",
+      context: "note",
     },
     action: wrap(exportCurrentMarkdown),
   },
@@ -145,6 +146,7 @@ const exportCommands = [
       title: "Export note + attachments (ZIP)",
       desc: "Download the current note and its images as a zip",
       icon: "ph:download",
+      context: "note",
     },
     action: wrap(exportCurrentWithAttachments),
   },
@@ -157,6 +159,7 @@ const exportCommands = [
       // Account-wide, unlike ::export/::export-with-attachments which act on
       // the current note and stay reader-visible everywhere.
       context: "garden",
+      requireAuth: true,
     },
     action: wrap(exportGarden),
   },
