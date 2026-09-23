@@ -117,11 +117,15 @@ export function configureLauncher(
     searchNotes?: (query: string) => Promise<LauncherResult[]>;
     userStore?: any;
     filter?: (trigger: string, meta: CommandMeta) => boolean;
+    footer?: any;
+    showFooter?: boolean | "always";
   } = {},
 ) {
   // Legacy compat: if callers still pass these, push them into the runtime store
   if (options.searchNotes) provide("search", options.searchNotes);
   if (options.userStore) provide("user", options.userStore);
+  if (options.footer) provide("launcher:footer", options.footer);
+  if (options.showFooter !== undefined) provide("launcher:showFooter", options.showFooter);
   if (options.filter) appFilter = options.filter;
 }
 
@@ -135,6 +139,8 @@ export function initLauncher(
     searchNotes?: (query: string) => Promise<LauncherResult[]>;
     userStore?: any;
     filter?: (trigger: string, meta: CommandMeta) => boolean;
+    footer?: any;
+    showFooter?: boolean | "always";
   } = {},
 ) {
   configureLauncher(options);

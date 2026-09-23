@@ -65,12 +65,15 @@ Import and mount the `<Launcher />` component in your layout:
 
 ### Props
 
-| Prop          | Type                             | Default | Description                               |
-| :------------ | :------------------------------- | :------ | :---------------------------------------- |
-| `load`        | `string \| string[] \| function` | `null`  | Filter specific commands/views to load.   |
-| `userStore`   | `readable`                       | `null`  | Svelte store containing the current user. |
-| `searchNotes` | `function`                       | `null`  | Async function to search app content.     |
-| `WelcomeView` | `Component`                      | `null`  | Custom component for the empty state.     |
+| Prop          | Type                             | Default | Description                                            |
+| :------------ | :------------------------------- | :------ | :----------------------------------------------------- |
+| `load`        | `string \| string[] \| function` | `null`  | Filter specific commands/views to load.                |
+| `userStore`   | `readable`                       | `null`  | Svelte store containing the current user.              |
+| `searchNotes` | `function`                       | `null`  | Async function to search app content.                  |
+| `WelcomeView` | `Component`                      | `null`  | Custom component for the empty state.                  |
+| `FooterView`  | `Component`                      | `null`  | Custom component for the optional launcher footer.     |
+| `footer`      | `Snippet`                        | `null`  | Svelte 5 snippet for custom footer content.            |
+| `showFooter`  | `boolean \| "always"`            | `false` | Enable built-in footer (navigation hints & info).      |
 
 ## Core Concepts
 

@@ -33,7 +33,14 @@
   // --- PROPS (all optional — the Launcher is fully self-booting) ---
   // Apps wire services via provide/inject (the Standard OS runtime store).
   // Props exist only for backward compat or one-off overrides.
-  let { WelcomeView = null, load = null, hideLogin = false } = $props();
+  let {
+    WelcomeView = null,
+    FooterView = null,
+    footer = null,
+    showFooter = false,
+    load = null,
+    hideLogin = false,
+  } = $props();
 
   // --- STATE (Synced with Engine) ---
   let pState = $state({
@@ -380,6 +387,21 @@
     return null;
   });
 
+  // --- FOOTER RESOLUTION (Optional) ---
+  let ActiveFooterComponent = $derived.by(() => {
+    if (FooterView) return FooterView;
+    if (registryState.views["::footer"]) return registryState.views["::footer"];
+    return inject("launcher:footer", null);
+  });
+
+  let shouldRenderFooter = $derived.by(() => {
+    if (footer || ActiveFooterComponent) return true;
+    const show = showFooter || inject("launcher:showFooter", false);
+    if (!show) return false;
+    if (ActiveViewComponent && show !== "always") return false;
+    return true;
+  });
+
   // Determine view size from registry meta
   let activeViewSize = $derived.by(() => {
     // 1. Dynamic Override
@@ -639,6 +661,57 @@
           <div class="std-launcher-empty">Nothing came up.</div>
         {/if}
       </div>
+
+      <!-- Optional Launcher Footer -->
+      {#if shouldRenderFooter}
+        <footer class="std-launcher-footer">
+          {#if footer}
+            {@render footer({ currentUser, pState, close: launcherClose })}
+          {:else if ActiveFooterComponent}
+            <ActiveFooterComponent {currentUser} {pState} close={launcherClose} />
+          {:else}
+            <!-- Default Navigation Hints & Info -->
+            <div class="std-launcher-footer-left">
+              {#if currentUser && currentUser.isAuthenticated}
+                <div
+                  class="std-launcher-user"
+                  role="button"
+                  tabindex="0"
+                  onclick={() => {
+                    if (registryState.views["::account-settings"]) {
+                      launcherView("::account-settings");
+                    } else if (registryState.views["::settings"]) {
+                      launcherView("::settings");
+                    } else {
+                      launcherView("::my-space");
+                    }
+                  }}
+                  onkeydown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      if (registryState.views["::account-settings"]) {
+                        launcherView("::account-settings");
+                      } else if (registryState.views["::settings"]) {
+                        launcherView("::settings");
+                      } else {
+                        launcherView("::my-space");
+                      }
+                    }
+                  }}
+                >
+                  <span class="smaller muted">
+                    {currentUser.name || currentUser.username || currentUser.email}
+                  </span>
+                </div>
+              {/if}
+            </div>
+
+            <div class="std-launcher-hints">
+              <span><kbd>↑</kbd> <kbd>↓</kbd> navigate</span>
+              <span><kbd>esc</kbd> close</span>
+            </div>
+          {/if}
+        </footer>
+      {/if}
     </div>
   </div>
 {/if}
@@ -984,6 +1057,66 @@
     font-size: var(--scale-d2);
   }
 
+  /* Optional Footer */
+  .std-launcher-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: var(--space-d4) var(--space-d2);
+    min-height: 28px;
+    font-size: var(--scale-d2, 0.75rem);
+    color: var(--color-muted);
+    border-top: var(--border);
+    background-color: var(--color-surface-high);
+    box-shadow: var(--shadow-raised);
+    flex-shrink: 0;
+  }
+
+  .std-launcher-footer-left {
+    display: flex;
+    align-items: center;
+    gap: var(--space-d3);
+  }
+
+  .std-launcher-user {
+    display: flex;
+    align-items: center;
+    gap: var(--space-d4);
+    color: var(--color-foreground-muted);
+    padding: var(--space-d5) var(--space-d3);
+    border-radius: var(--radius);
+    transition: all var(--transition-fast);
+    cursor: pointer;
+  }
+
+  .std-launcher-user:hover {
+    background: var(--color-surface-highest);
+    color: var(--color-foreground);
+  }
+
+  .std-launcher-user span {
+    max-width: 150px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .std-launcher-hints {
+    display: flex;
+    align-items: center;
+    gap: var(--space-d1);
+    font-size: var(--scale-d2, 0.75rem);
+  }
+
+  .std-launcher-hints kbd {
+    font-family: var(--font-mono, monospace);
+    font-size: var(--scale-d3, 0.7rem);
+    padding: 1px var(--space-d4);
+    border-radius: var(--radius-sm, 3px);
+    background: var(--color-surface-highest);
+    border: var(--border);
+    color: var(--color-foreground);
+  }
 
   /* Mobile: Bottom Sheet */
   @media (max-width: 640px) {
