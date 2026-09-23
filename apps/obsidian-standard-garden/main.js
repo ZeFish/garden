@@ -137,11 +137,25 @@ class StandardPlugin extends obsidian_1.Plugin {
 
     // ─── Commands ────────────────────────────────────────────────────────────
     const { STND_PANEL_VIEW: PANEL_ID } = require("./src/features/panel/index.js");
+
+    // 1. Navigation & Views
     this.addCommand({
       id: "open-stnd-panel",
       name: "Open Garden panel",
       callback: () => this.activatePanel(PANEL_ID),
     });
+    this.addCommand({
+      id: "open-settings",
+      name: "Open settings",
+      callback: () => {
+        if (this.app.setting) {
+          this.app.setting.open();
+          this.app.setting.openTabById(this.manifest.id);
+        }
+      },
+    });
+
+    // 2. Note Publishing & URLs
     this.addCommand({
       id: "publish-current-note",
       name: "Plant seed (Publish current note)",
@@ -158,14 +172,136 @@ class StandardPlugin extends obsidian_1.Plugin {
       callback: () => this.garden.viewLiveVersion(),
     });
     this.addCommand({
+      id: "copy-live-url",
+      name: "Copy live URL to clipboard",
+      callback: () => this.garden.copyLiveUrl(),
+    });
+    this.addCommand({
+      id: "copy-short-url",
+      name: "Copy short URL (garden-short) to clipboard",
+      callback: () => this.garden.copyShortUrl(),
+    });
+    this.addCommand({
+      id: "share-current-note",
+      name: "Share note (Open share dialog)",
+      callback: () => this.garden.shareCurrentNote(),
+    });
+    this.addCommand({
+      id: "check-note-status",
+      name: "Check garden publication status",
+      callback: async () => {
+        const file = this.app.workspace.getActiveFile();
+        if (!file || file.extension !== "md") {
+          new obsidian_1.Notice("Standard : Ouvrez une note Markdown.");
+          return;
+        }
+        new obsidian_1.Notice("Standard : Vérification du statut en ligne...");
+        const res = await this.garden.checkNoteStatus(file);
+        if (res.status === "synced") {
+          new obsidian_1.Notice(`Standard : "${file.basename}" est à jour en ligne.`);
+        } else if (res.status === "outdated") {
+          new obsidian_1.Notice(`Standard : Une version plus récente de "${file.basename}" existe en ligne.`);
+        } else if (res.status === "changed") {
+          new obsidian_1.Notice(`Standard : Modifications locales non publiées pour "${file.basename}".`);
+        } else if (res.status === "unpublished") {
+          new obsidian_1.Notice(`Standard : "${file.basename}" n'est pas encore publiée en ligne.`);
+        } else {
+          new obsidian_1.Notice(`Standard : Impossible de vérifier le statut de "${file.basename}".`);
+        }
+      },
+    });
+
+    // 3. Visibility
+    this.addCommand({
+      id: "set-visibility-public",
+      name: "Set visibility: Public",
+      callback: () => this.garden.setNoteVisibility("public"),
+    });
+    this.addCommand({
+      id: "set-visibility-unlisted",
+      name: "Set visibility: Unlisted",
+      callback: () => this.garden.setNoteVisibility("unlisted"),
+    });
+    this.addCommand({
+      id: "set-visibility-private",
+      name: "Set visibility: Private",
+      callback: () => this.garden.setNoteVisibility("private"),
+    });
+    this.addCommand({
+      id: "cycle-visibility",
+      name: "Cycle visibility (Public / Unlisted / Private)",
+      callback: () => this.garden.cycleNoteVisibility(),
+    });
+
+    // 4. Synchronization & Vault Maintenance
+    this.addCommand({
       id: "sync-all-published",
       name: "Tend the garden (Sync all notes)",
       callback: () => this.garden.syncAllPublished(),
     });
     this.addCommand({
+      id: "download-new-notes",
+      name: "Harvest seeds (Download new notes from garden)",
+      callback: () => this.garden.downloadNewOnlineNotes(),
+    });
+    this.addCommand({
+      id: "clean-unpublished-notes",
+      name: "Prune garden (Clean up unpublished notes)",
+      callback: () => this.garden.cleanUnpublishedNotes(),
+    });
+
+    // 5. Hyphe AI
+    this.addCommand({
       id: "ask-garden-ai",
       name: "Ask Hyphe",
       callback: () => this.garden.askGardenAI(),
+    });
+
+    // 6. Design System & Typography
+    this.addCommand({
+      id: "set-note-theme",
+      name: "Set note theme",
+      callback: () => {
+        const file = this.app.workspace.getActiveFile();
+        if (!file || file.extension !== "md") {
+          new obsidian_1.Notice("Standard : Ouvrez une note Markdown pour définir son thème.");
+          return;
+        }
+        const { ThemeSuggestModal } = require("./src/features/design-system/modals/theme-modal.js");
+        new ThemeSuggestModal(this.app, this, file).open();
+      },
+    });
+    this.addCommand({
+      id: "reset-note-tokens",
+      name: "Reset note styling (Clear design tokens)",
+      callback: async () => {
+        const file = this.app.workspace.getActiveFile();
+        if (!file || file.extension !== "md") {
+          new obsidian_1.Notice("Standard : Ouvrez une note Markdown.");
+          return;
+        }
+        const { KNOWN_TOKENS } = require("./src/constants");
+        let removed = 0;
+        await this.app.fileManager.processFrontMatter(file, (fm) => {
+          for (const key of Object.keys(fm)) {
+            if (
+              !key.startsWith("garden-") &&
+              !key.startsWith("garden_") &&
+              (KNOWN_TOKENS.has(key) ||
+                key.startsWith("stnd-") ||
+                key.startsWith("stnd_"))
+            ) {
+              delete fm[key];
+              removed++;
+            }
+          }
+        });
+        new obsidian_1.Notice(
+          removed > 0
+            ? `Standard : ${removed} token(s) de design réinitialisé(s).`
+            : "Standard : Aucun token personnalisé sur cette note.",
+        );
+      },
     });
 
 
