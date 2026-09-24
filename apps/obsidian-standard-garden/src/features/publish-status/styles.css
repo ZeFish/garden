@@ -145,35 +145,21 @@
 .stnd-panel-top-indicator.stnd-style-garden.stnd-state-public,
 .stnd-bottom-indicator.stnd-style-garden.stnd-state-synced,
 .stnd-bottom-indicator.stnd-style-garden.stnd-state-public {
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    color-mix(in srgb, var(--stnd-status-synced) 35%, transparent) 15%,
-    var(--stnd-status-synced) 50%,
-    color-mix(in srgb, var(--stnd-status-synced) 35%, transparent) 85%,
-    transparent 100%
-  );
+  background: var(--stnd-status-synced);
   box-shadow:
-    0 0 8px 1px color-mix(in srgb, var(--stnd-status-synced) 75%, transparent),
-    0 0 20px 4px color-mix(in srgb, var(--stnd-status-synced) 50%, transparent),
-    0 0 38px 8px color-mix(in srgb, var(--stnd-status-synced) 25%, transparent);
+    0 0 6px 1px color-mix(in srgb, var(--stnd-status-synced) 70%, transparent),
+    0 0 16px 3px color-mix(in srgb, var(--stnd-status-synced) 45%, transparent),
+    0 0 32px 6px color-mix(in srgb, var(--stnd-status-synced) 20%, transparent);
   border-bottom: none;
 }
 
 .stnd-panel-top-indicator.stnd-style-garden.stnd-state-desynced,
 .stnd-bottom-indicator.stnd-style-garden.stnd-state-desynced {
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    color-mix(in srgb, var(--stnd-status-desynced) 35%, transparent) 15%,
-    var(--stnd-status-desynced) 50%,
-    color-mix(in srgb, var(--stnd-status-desynced) 35%, transparent) 85%,
-    transparent 100%
-  );
+  background: var(--stnd-status-desynced);
   box-shadow:
-    0 0 8px 1px color-mix(in srgb, var(--stnd-status-desynced) 75%, transparent),
-    0 0 20px 4px color-mix(in srgb, var(--stnd-status-desynced) 50%, transparent),
-    0 0 38px 8px color-mix(in srgb, var(--stnd-status-desynced) 25%, transparent);
+    0 0 6px 1px color-mix(in srgb, var(--stnd-status-desynced) 70%, transparent),
+    0 0 16px 3px color-mix(in srgb, var(--stnd-status-desynced) 45%, transparent),
+    0 0 32px 6px color-mix(in srgb, var(--stnd-status-desynced) 20%, transparent);
   border-bottom: none;
 }
 
@@ -181,86 +167,51 @@
 .stnd-panel-top-indicator.stnd-style-garden.stnd-state-modified,
 .stnd-bottom-indicator.stnd-style-garden.stnd-state-changed,
 .stnd-bottom-indicator.stnd-style-garden.stnd-state-modified {
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    color-mix(in srgb, var(--stnd-status-modified) 35%, transparent) 15%,
-    var(--stnd-status-modified) 50%,
-    color-mix(in srgb, var(--stnd-status-modified) 35%, transparent) 85%,
-    transparent 100%
-  );
+  background: var(--stnd-status-modified);
   box-shadow:
-    0 0 8px 1px color-mix(in srgb, var(--stnd-status-modified) 75%, transparent),
-    0 0 20px 4px color-mix(in srgb, var(--stnd-status-modified) 50%, transparent),
-    0 0 38px 8px color-mix(in srgb, var(--stnd-status-modified) 25%, transparent);
+    0 0 6px 1px color-mix(in srgb, var(--stnd-status-modified) 70%, transparent),
+    0 0 16px 3px color-mix(in srgb, var(--stnd-status-modified) 45%, transparent),
+    0 0 32px 6px color-mix(in srgb, var(--stnd-status-modified) 20%, transparent);
   border-bottom: none;
 }
 
 .stnd-panel-top-indicator.stnd-style-garden.stnd-state-outdated,
 .stnd-bottom-indicator.stnd-style-garden.stnd-state-outdated {
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    color-mix(in srgb, var(--stnd-status-outdated) 35%, transparent) 15%,
-    var(--stnd-status-outdated) 50%,
-    color-mix(in srgb, var(--stnd-status-outdated) 35%, transparent) 85%,
-    transparent 100%
-  );
+  background: var(--stnd-status-outdated);
   box-shadow:
-    0 0 8px 1px color-mix(in srgb, var(--stnd-status-outdated) 75%, transparent),
-    0 0 20px 4px color-mix(in srgb, var(--stnd-status-outdated) 50%, transparent),
-    0 0 38px 8px color-mix(in srgb, var(--stnd-status-outdated) 25%, transparent);
+    0 0 6px 1px color-mix(in srgb, var(--stnd-status-outdated) 70%, transparent),
+    0 0 16px 3px color-mix(in srgb, var(--stnd-status-outdated) 45%, transparent),
+    0 0 32px 6px color-mix(in srgb, var(--stnd-status-outdated) 20%, transparent);
   border-bottom: none;
 }
 
 .stnd-panel-top-indicator.stnd-style-garden.stnd-state-pending,
 .stnd-bottom-indicator.stnd-style-garden.stnd-state-pending {
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    color-mix(in srgb, var(--stnd-status-pending) 35%, transparent) 15%,
-    var(--stnd-status-pending) 50%,
-    color-mix(in srgb, var(--stnd-status-pending) 35%, transparent) 85%,
-    transparent 100%
-  );
+  background: var(--stnd-status-pending);
   box-shadow:
-    0 0 8px 1px color-mix(in srgb, var(--stnd-status-pending) 75%, transparent),
-    0 0 20px 4px color-mix(in srgb, var(--stnd-status-pending) 50%, transparent),
-    0 0 38px 8px color-mix(in srgb, var(--stnd-status-pending) 25%, transparent);
+    0 0 6px 1px color-mix(in srgb, var(--stnd-status-pending) 70%, transparent),
+    0 0 16px 3px color-mix(in srgb, var(--stnd-status-pending) 45%, transparent),
+    0 0 32px 6px color-mix(in srgb, var(--stnd-status-pending) 20%, transparent);
   border-bottom: none;
 }
 
 .stnd-panel-top-indicator.stnd-style-garden.stnd-state-private,
 .stnd-bottom-indicator.stnd-style-garden.stnd-state-private {
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    color-mix(in srgb, var(--stnd-status-private) 35%, transparent) 15%,
-    var(--stnd-status-private) 50%,
-    color-mix(in srgb, var(--stnd-status-private) 35%, transparent) 85%,
-    transparent 100%
-  );
+  background: var(--stnd-status-private);
   box-shadow:
-    0 0 8px 1px color-mix(in srgb, var(--stnd-status-private) 75%, transparent),
-    0 0 20px 4px color-mix(in srgb, var(--stnd-status-private) 50%, transparent),
-    0 0 38px 8px color-mix(in srgb, var(--stnd-status-private) 25%, transparent);
+    0 0 6px 1px color-mix(in srgb, var(--stnd-status-private) 70%, transparent),
+    0 0 16px 3px color-mix(in srgb, var(--stnd-status-private) 45%, transparent),
+    0 0 32px 6px color-mix(in srgb, var(--stnd-status-private) 20%, transparent);
   border-bottom: none;
 }
 
 .stnd-panel-top-indicator.stnd-style-garden.stnd-state-unlisted,
 .stnd-bottom-indicator.stnd-style-garden.stnd-state-unlisted {
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    color-mix(in srgb, var(--stnd-status-unlisted) 35%, transparent) 15%,
-    var(--stnd-status-unlisted) 50%,
-    color-mix(in srgb, var(--stnd-status-unlisted) 35%, transparent) 85%,
-    transparent 100%
-  );
+  background: var(--stnd-status-unlisted);
   box-shadow:
-    0 0 8px 1px color-mix(in srgb, var(--stnd-status-unlisted) 75%, transparent),
-    0 0 20px 4px color-mix(in srgb, var(--stnd-status-unlisted) 50%, transparent),
-    0 0 38px 8px color-mix(in srgb, var(--stnd-status-unlisted) 25%, transparent);
+    0 0 6px 1px color-mix(in srgb, var(--stnd-status-unlisted) 70%, transparent),
+    0 0 16px 3px color-mix(in srgb, var(--stnd-status-unlisted) 45%, transparent),
+    0 0 32px 6px color-mix(in srgb, var(--stnd-status-unlisted) 20%, transparent);
   border-bottom: none;
 }
 
@@ -269,13 +220,8 @@
 .stnd-bottom-indicator.stnd-style-garden.stnd-state-unpublished,
 .stnd-bottom-indicator.stnd-style-garden.stnd-state-local {
   height: 1px;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    color-mix(in srgb, var(--stnd-status-local) 35%, transparent) 50%,
-    transparent 100%
-  );
-  opacity: 0.35;
+  background: var(--stnd-status-local);
+  opacity: 0.25;
   box-shadow: none;
   border-bottom: none;
 }
