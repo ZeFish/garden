@@ -138,6 +138,54 @@ const titleOverride =
           </p>
         </section>
 
+        {/* 2b. The Natural Growth Path: From Ephemeral Seed to Sovereign Sanctuary */}
+        <section class="growth-path-section mt-6 mb-4 max-w-large mh-auto">
+          <div class="text-center max-w-line mh-auto mb-4">
+            <span class="badge text-3xs uppercase muted">The Progression</span>
+            <h2 class="mt-1 mb-2">How thoughts grow in the Garden.</h2>
+            <p class="text-sm text-muted">
+              Zero decisions required to begin. No mandatory accounts, no setup friction. The sanctuary expands only as your ideas take root.
+            </p>
+          </div>
+
+          <div class="lg:grid-4 grid-2 sm:grid-1 gap-2">
+            <div class="card growth-card">
+              <span class="growth-step">1 &middot; The Sprout</span>
+              <h3 class="mt-2 mb-1">Just Write</h3>
+              <p class="text-xs text-muted mb-3">
+                Paste raw thoughts or Markdown into the web writer. Get a dignified, book-typeset URL in ten seconds. A 7-day ephemeral draft to let ideas settle without pressure.
+              </p>
+              <div class="growth-meta">Zero account &middot; 10 seconds</div>
+            </div>
+
+            <div class="card growth-card">
+              <span class="growth-step">2 &middot; The Root</span>
+              <h3 class="mt-2 mb-1">Claim Permanence</h3>
+              <p class="text-xs text-muted mb-3">
+                Found a thought worth keeping? Adopt your note in a single click with passwordless Passkey or Email. It stays forever at <code>stnd.gd/@you/title</code>.
+              </p>
+              <div class="growth-meta">1-click adoption &middot; Free forever</div>
+            </div>
+
+            <div class="card growth-card">
+              <span class="growth-step">3 &middot; The Atelier</span>
+              <h3 class="mt-2 mb-1">Obsidian Sovereign</h3>
+              <p class="text-xs text-muted mb-3">
+                When you have dozens of notes, connect the official Obsidian plugin. Your files stay local on your hard drive in pure Markdown. Publish directly from your sidebar.
+              </p>
+              <div class="growth-meta">File-over-app &middot; Local vault</div>
+            </div>
+
+            <div class="card growth-card">
+              <span class="growth-step">4 &middot; The Sanctuary</span>
+              <h3 class="mt-2 mb-1">Living Mycelium</h3>
+              <p class="text-xs text-muted mb-3">
+                Attach your own custom domain (<code>yourname.com</code>). Your public notes weave organically into the algorithm-free Mycelium network with semantic Hyphe AI.
+              </p>
+              <div class="growth-meta">Custom domain &middot; Hyphe AI</div>
+            </div>
+          </div>
+        </section>
 
         <section class="mt-6 mb-0 max-w-line mh-auto">
                   <p>
@@ -514,6 +562,33 @@ const titleOverride =
   .temperament-card:hover {
     transform: translateY(-2px);
     box-shadow: var(--shadow-hover);
+  }
+
+  .growth-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+  }
+  .growth-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-hover);
+  }
+  .growth-step {
+    font-family: var(--font-monospace);
+    font-size: var(--size-3xs, 0.75rem);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--color-accent);
+    font-weight: 700;
+  }
+  .growth-meta {
+    font-family: var(--font-monospace);
+    font-size: var(--size-3xs, 0.75rem);
+    color: var(--color-muted);
+    border-top: 1px dashed var(--color-border);
+    padding-top: var(--space-d4, 0.5rem);
+    margin-top: auto;
   }
 
   .diptych-mockup .mockup-img {
