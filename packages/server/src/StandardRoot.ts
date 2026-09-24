@@ -37,7 +37,7 @@ export class StandardRoot {
   static async enter(context: any): Promise<StandardRoot> {
     const { locals, request } = context;
     let env: any;
-    ctx =
+    const ctx =
       (locals as any)?.runtime?.ctx ??
       (locals as any)?.cfContext ??
       (context as any)?.platform?.context ??

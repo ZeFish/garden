@@ -155,6 +155,20 @@ export default class Garden {
   }
 
   /**
+   * Database binding proxied from root
+   */
+  get db(): any {
+    return this.root?.db;
+  }
+
+  /**
+   * Environment bindings proxied from root
+   */
+  get env(): any {
+    return this.root?.env;
+  }
+
+  /**
    * Public feed for discovery (used by mycelium)
    */
   async getPublicNotes(
