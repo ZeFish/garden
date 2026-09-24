@@ -110,12 +110,18 @@ const titleOverride =
                   <br />Algorithm-free, frictionless, file-over-app.
                 </p>
 
-                <p class="mt-2 mb-4 text-center no-rhythm flex justify-center gap-half">
+                <p class="mt-2 mb-2 text-center no-rhythm flex justify-center gap-half flex-wrap items-center">
                   <a class="btn small" href="#garden-writer">
                     Start writing
                   </a>
                   <a class="btn outline small" href="/mycelium" data-astro-prefetch>
                     Explore the Mycelium &rarr;
+                  </a>
+                </p>
+                <p class="text-center no-rhythm mt-1 mb-2">
+                  <a href="obsidian://show-plugin?id=standard-garden" class="badge subtle outline small inline-flex items-center gap-half">
+                    <span>🌿</span>
+                    <span>Official Obsidian Plugin in Community Plugins &rarr;</span>
                   </a>
                 </p>
               </section>
@@ -164,41 +170,41 @@ const titleOverride =
                           <div class="container">
                             <div class="grid-3 sm:grid-1 gap-2 text-center">
                               <div class="card">
-                                <h3>Headless</h3>
+                                <h3>One-Click Obsidian Atelier</h3>
                                 <p class="text-sm text-muted">
-                                  No dashboard. Write from Obsidian, email, or the web.
+                                  Install the official Obsidian plugin and publish notes straight from your sidebar. No cluttered dashboard needed.
                                 </p>
                               </div>
                               <div class="card">
-                                <h3>Sustainable</h3>
+                                <h3>Master Typography</h3>
                                 <p class="text-sm text-muted">
-                                  Cloudflare edge. Your NAS backup. Built to last.
+                                  500 years of editorial refinement by default. Gutenberg proportions and classical temperaments with zero CSS required.
                                 </p>
                               </div>
                               <div class="card">
-                                <h3>Minimal</h3>
+                                <h3>Sovereign &amp; File-over-App</h3>
                                 <p class="text-sm text-muted">
-                                  Brutalist design. Fast. No tracking. No ads.
+                                  Your notes stay local in pure Markdown on your machine. You remain the permanent owner of your thoughts.
                                 </p>
                               </div>
-                                <div class="card">
-                                  <h3>Write from home</h3>
-                                  <p class="text-sm text-muted">
-                                    Connect your Obsidian vault for seamless one-click sync. Your writing stays local, where it belongs.
-                                  </p>
-                                </div>
-                                <div class="card">
-                                  <h3>Total sovereignty</h3>
-                                  <p class="text-sm text-muted">
-                                    Zero obscure databases. Everything is shaped by your Markdown files (the <em>File over App</em> principle).
-                                  </p>
-                                </div>
-                                <div class="card">
-                                  <h3>Zero lock-in</h3>
-                                  <p class="text-sm text-muted">
-                                    Export your entire garden in one click (<code>Cmd + K</code>). Never trapped by any single host.
-                                  </p>
-                                </div>
+                              <div class="card">
+                                <h3>Double Security Guardrail</h3>
+                                <p class="text-sm text-muted">
+                                  Accidental publishing is impossible. Notes remain 100% private in your vault unless you explicitly choose to share them.
+                                </p>
+                              </div>
+                              <div class="card">
+                                <h3>The Living Mycelium</h3>
+                                <p class="text-sm text-muted">
+                                  Your public notes organically connect to an independent network through backlinks and echoes—without predatory algorithms.
+                                </p>
+                              </div>
+                              <div class="card">
+                                <h3>Hyphe Semantic AI</h3>
+                                <p class="text-sm text-muted">
+                                  An attentive AI thinker grounded solely in your published knowledge, discovering unexpected connections between ideas.
+                                </p>
+                              </div>
                             </div>
                           </div>
                           <div class="text-center mt-4">
@@ -274,7 +280,14 @@ const titleOverride =
                   <li>Permanent public notes</li>
                 </ul>
               </div>
-              <button class="btn w-full mt-2" data-launcher-view="::login">Plant a garden</button>
+              <div class="flex-col gap-half mt-2">
+                <a href="obsidian://show-plugin?id=standard-garden" class="btn w-full text-center">
+                  🌿 Install in Obsidian
+                </a>
+                <button class="btn ghost smaller text-muted w-full" data-launcher-view="::login">
+                  Or create web account
+                </button>
+              </div>
             </article>
 
             <!-- Official -->
@@ -299,6 +312,14 @@ const titleOverride =
               <a href="/pro" class="btn secondary mt-2 w-full text-center">Explore Pro Plan</a>
             </article>
           </div>
+        </section>
+
+        {/* 6. Questions & Contact Section */}
+        <section class="contact-section mt-4 mb-6 text-center max-w-line mh-auto">
+          <p class="text-xs text-muted mb-half">Have a question, feedback, or need help cultivating your garden?</p>
+          <a href="mailto:hello@standard.garden" class="btn outline small">
+            Write to us &middot; hello@standard.garden
+          </a>
         </section>
       </main>
 
