@@ -415,6 +415,30 @@ export async function GET({ params, request, locals }: any) {
       log.warn("Failed to fetch citations for note:", err);
     }
 
+    // Fetch related notes via semantic embeddings
+    let related: any[] = [];
+    try {
+      const relatedNotes = await existing.getRelated(5);
+      related = (relatedNotes || []).map((rn: any) => {
+        const raw = rn.raw || rn;
+        const uname = (raw.username || "").replace(/^@/, "");
+        const domain =
+          raw.custom_domain && raw.custom_domain_verified
+            ? `https://${raw.custom_domain}`
+            : `https://standard.garden/@${uname}`;
+        const path = raw.slug === "~root" ? "" : raw.slug;
+        const url = `${domain}/${path}`;
+        return {
+          title: raw.title || raw.slug,
+          slug: raw.slug,
+          username: uname,
+          url,
+        };
+      });
+    } catch (err) {
+      log.warn("Failed to fetch related notes for note:", err);
+    }
+
     return json({
       success: true,
       hash: contentHash,
@@ -425,6 +449,7 @@ export async function GET({ params, request, locals }: any) {
       content: content,
       views: existing.raw.views || 0,
       citations,
+      related,
     }, 200);
   } catch (error: any) {
     log.error("Get API error:", error);
