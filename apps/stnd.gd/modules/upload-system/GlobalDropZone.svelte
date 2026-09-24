@@ -308,11 +308,17 @@ ${imageMarkdownLines.join("\n")}
 
     if (error) throw new Error(error.message || "Failed to create note");
     if (data?.url) {
+      let targetUrl = data.url;
+      if (!data?.isAuthenticated) {
+        const u = new URL(targetUrl, window.location.origin);
+        u.searchParams.set("welcome", "true");
+        targetUrl = u.pathname + u.search;
+      }
       try {
         const { navigate } = await import("astro:transitions/client");
-        navigate(data.url);
+        navigate(targetUrl);
       } catch {
-        window.location.href = data.url;
+        window.location.href = targetUrl;
       }
     }
   }
@@ -334,11 +340,17 @@ ${imageMarkdownLines.join("\n")}
 
       if (error) throw new Error(error.message || "Failed to create note");
       if (shouldRedirect && data?.url) {
+        let targetUrl = data.url;
+        if (!data?.isAuthenticated) {
+          const u = new URL(targetUrl, window.location.origin);
+          u.searchParams.set("welcome", "true");
+          targetUrl = u.pathname + u.search;
+        }
         try {
           const { navigate } = await import("astro:transitions/client");
-          navigate(data.url);
+          navigate(targetUrl);
         } catch {
-          window.location.href = data.url;
+          window.location.href = targetUrl;
         }
       }
       return data?.url;

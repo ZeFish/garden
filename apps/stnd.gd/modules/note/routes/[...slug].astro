@@ -133,6 +133,7 @@ const gateProps = renderResult.props;
 const username = note?.raw?.username;
 const isSystem = note?.raw?.owner_id === 1;
 const isProfileNote = !!(username && !isSystem && username !== 'anonymous');
+const isWelcome = Astro.url.searchParams.get("welcome") === "true";
 
 // Construct Subtitle (Author Link) — canonical to the author's own domain
 // so the byline is correct even when this note is reached via a
@@ -271,6 +272,38 @@ const customFavicon =
       </template>
     ) : (
       <main class="rhythm prose note">
+        {
+          isWelcome && (
+            <aside class="welcome-banner card p-2 mb-4 bg-surface-lowest border shadow text-left no-prose" role="alert">
+              <div class="flex sm:flex-col items-center justify-between gap-1">
+                <div class="flex items-center gap-1">
+                  <span class="text-xl" aria-hidden="true">🌱</span>
+                  <div>
+                    <h4 class="m-0 text-sm bold">Your thought has taken root!</h4>
+                    <p class="m-0 text-xs text-muted">
+                      This note is live and published anonymously. Without an account, it will naturally return to the soil in 7 days. Claim it to keep it forever, establish your @username, and sync with your local Obsidian vault.
+                    </p>
+                  </div>
+                </div>
+                <div class="flex items-center gap-half flex-shrink-0">
+                  <button class="btn small" data-launcher-view="::login">
+                    Claim this Note
+                  </button>
+                  <a href="obsidian://show-plugin?id=standard-garden" class="btn outline small">
+                    🌿 Obsidian
+                  </a>
+                  <button
+                    class="btn ghost smaller text-muted"
+                    aria-label="Dismiss banner"
+                    onclick="this.closest('.welcome-banner')?.remove()"
+                  >
+                    &times;
+                  </button>
+                </div>
+              </div>
+            </aside>
+          )
+        }
         <Forest noteMeta={note.raw} />
       </main>
     )
@@ -288,9 +321,26 @@ const customFavicon =
     {!isLocked && <NoteRelated noteMeta={note.raw} />}
   </div>
 
+  {
+    isWelcome && (
+      <script is:inline>
+        if (typeof window !== "undefined" && window.location.search.includes("welcome=true")) {
+          const url = new URL(window.location.href);
+          url.searchParams.delete("welcome");
+          window.history.replaceState({}, document.title, url.pathname + (url.search ? url.search : "") + url.hash);
+        }
+      </script>
+    )
+  }
+
 </Base>
 
 <style>
+  .welcome-banner {
+    animation: fadeInContent var(--transition-fast) forwards;
+    border-left: 3px solid var(--color-accent);
+  }
+
   /* Loading placeholders */
   .content-loading {
     min-height: 2rem;
