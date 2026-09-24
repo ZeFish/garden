@@ -3,6 +3,7 @@ export const prerender = false;
 import Base from "@modules/core/layouts/Base.astro";
 import Writer from "@modules/editor/layouts/Writer.astro";
 import NoteCard from "@modules/note/layouts/Note.card.astro";
+import Icon from "@stnd/icon/Icon.astro";
 import Log from "@stnd/log";
 
 // Font stylesheets for classical temperaments preview cards
@@ -129,7 +130,7 @@ const titleOverride =
                 </p>
                 <p class="text-center no-rhythm mt-1 mb-2">
                   <a href="obsidian://show-plugin?id=standard-garden" class="badge subtle outline small inline-flex items-center gap-half">
-                    <span>🌿</span>
+                    <Icon icon="obsidian-color" width="14px" height="14px" />
                     <span>Official Obsidian Plugin in Community Plugins &rarr;</span>
                   </a>
                 </p>
@@ -178,7 +179,10 @@ const titleOverride =
 
             <div class="card growth-card">
               <span class="growth-step">3 &middot; The Atelier</span>
-              <h3 class="mt-2 mb-1">Obsidian Sovereign</h3>
+              <h3 class="mt-2 mb-1 flex items-center gap-half">
+                <Icon icon="obsidian-color" width="20px" height="20px" />
+                <span>Obsidian Sovereign</span>
+              </h3>
               <p class="text-xs text-muted mb-3">
                 When you have dozens of notes, connect the official Obsidian plugin. Your files stay local on your hard drive in pure Markdown. Publish directly from your sidebar.
               </p>
@@ -227,7 +231,10 @@ const titleOverride =
                           <div class="container">
                             <div class="grid-3 sm:grid-1 gap-2 text-center">
                               <div class="card">
-                                <h3>One-Click Obsidian Atelier</h3>
+                                <h3 class="flex items-center justify-center gap-half">
+                                  <Icon icon="obsidian-color" width="22px" height="22px" />
+                                  <span>One-Click Obsidian Atelier</span>
+                                </h3>
                                 <p class="text-sm text-muted">
                                   Install the official Obsidian plugin and publish notes straight from your sidebar. No cluttered dashboard needed.
                                 </p>
@@ -315,8 +322,11 @@ const titleOverride =
             Includes companion favorites: <code>forest</code> (botanical greens), <code>eink</code> (high-contrast monochrome), and 26 curated palette variations.
           </p>
           <div class="card p-2 bg-surface-lowest border flex sm:flex-col items-center justify-between gap-1 text-center">
-            <span class="text-xs">
-              <strong>✨ Mirrored live in Obsidian:</strong> The official plugin embeds our typography engine directly in Obsidian. Set <code>theme: humanist</code> or <code>theme: blueprint</code> in frontmatter, and your local note adopts the exact fonts, margins, and atmospheric styling readers will see on the web.
+            <span class="text-xs flex items-center justify-center gap-half">
+              <Icon icon="obsidian-color" width="16px" height="16px" class="flex-shrink-0" />
+              <span>
+                <strong>Mirrored live in Obsidian:</strong> The official plugin embeds our typography engine directly in Obsidian. Set <code>theme: humanist</code> or <code>theme: blueprint</code> in frontmatter, and your local note adopts the exact fonts, margins, and atmospheric styling readers will see on the web.
+              </span>
             </span>
           </div>
         </section>
@@ -423,14 +433,18 @@ const titleOverride =
                 <p class="text-xs text-muted mb-2">For slow web thinkers and note-taking craftspeople.</p>
                 <ul class="text-xs feature">
                   <li>Personal profile <code>/@username</code></li>
-                  <li>Obsidian vault sync</li>
+                  <li class="flex items-center gap-half">
+                    <Icon icon="obsidian-color" width="14px" height="14px" />
+                    <span>Obsidian vault sync</span>
+                  </li>
                   <li>Backlinks & Mycelium network</li>
                   <li>Permanent public notes</li>
                 </ul>
               </div>
               <div class="flex-col gap-half mt-2">
-                <a href="obsidian://show-plugin?id=standard-garden" class="btn w-full text-center">
-                  🌿 Install in Obsidian
+                <a href="obsidian://show-plugin?id=standard-garden" class="btn w-full text-center flex items-center justify-center gap-half">
+                  <Icon icon="obsidian-color" width="18px" height="18px" />
+                  <span>Install in Obsidian</span>
                 </a>
                 <button class="btn ghost smaller text-muted w-full" data-launcher-view="::login">
                   Or create web account
