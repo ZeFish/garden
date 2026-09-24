@@ -1,5 +1,11 @@
 # @stnd/utils
 
+## 0.6.1
+
+### Patch Changes
+
+- Auto-bumped @stnd/utils due to modified code.
+
 ## 0.6.0
 
 ### Minor Changes

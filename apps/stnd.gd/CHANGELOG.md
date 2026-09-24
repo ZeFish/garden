@@ -1,5 +1,24 @@
 # stnd-gd
 
+## 0.3.32
+
+### Patch Changes
+
+- Updated dependencies
+- Updated dependencies
+  - @stnd/ui@0.6.4
+  - @stnd/utils@0.6.1
+  - @stnd/core@0.22.29
+  - @stnd/lab@1.0.8
+  - @stnd/launcher@1.3.5
+  - @stnd/layout@0.6.3
+  - @stnd/account@0.2.15
+  - @stnd/client@0.7.1
+  - @stnd/cloudflare@0.6.2
+  - @stnd/modules@0.6.13
+  - @stnd/press@0.10.1
+  - @stnd/server@0.6.3
+
 ## 0.3.31
 
 ### Patch Changes

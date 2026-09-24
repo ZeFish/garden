@@ -1,5 +1,12 @@
 # @stnd/account
 
+## 0.2.15
+
+### Patch Changes
+
+- Updated dependencies
+  - @stnd/utils@0.6.1
+
 ## 0.2.14
 
 ### Patch Changes
