@@ -271,9 +271,9 @@
     overflow: hidden;
     display: flex;
     flex-direction: column;
-    background: var(--color-surface, white);
-    border-inline: 1px solid var(--border, rgba(0 0 0 / 0.1));
-    box-shadow: var(--shadow-raised, 0 4px 16px rgba(0 0 0 / 0.12));
+    background: var(--color-surface, var(--color-surface-low));
+    border-inline: var(--border, 1px solid var(--color-border));
+    box-shadow: var(--shadow-raised, var(--shadow-lg));
     backdrop-filter: var(--filter-blur, none);
     transition:
       width var(--transition, 200ms ease),
@@ -295,7 +295,7 @@
     justify-content: space-between;
     gap: var(--space-d2, 0.25rem);
     padding: var(--space, 1rem);
-    border-block-end: 1px solid var(--border, rgba(0 0 0 / 0.08));
+    border-block-end: var(--border, 1px solid var(--color-border));
     flex-shrink: 0;
     min-height: 2.75rem;
   }
@@ -323,7 +323,7 @@
     border-radius: var(--radius, 6px);
     border: none;
     background: transparent;
-    color: oklch(from var(--color-foreground, currentColor) l c h / 0.4);
+    color: var(--color-subtle, currentColor);
     cursor: pointer;
     transition:
       background var(--transition, 200ms ease),
@@ -331,14 +331,14 @@
 
     &:hover,
     &:focus-visible {
-      background: oklch(from var(--color-foreground, currentColor) l c h / 0.08);
+      background: var(--color-surface-high, color-mix(in oklch, var(--color-foreground) 8%, transparent));
       color: var(--color-foreground, currentColor);
       outline: none;
     }
 
     &.is-pinned {
       color: var(--color-accent, currentColor);
-      background: oklch(from var(--color-accent, currentColor) l c h / 0.1);
+      background: color-mix(in oklch, var(--color-accent) 10%, transparent);
     }
   }
 

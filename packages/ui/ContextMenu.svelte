@@ -95,10 +95,10 @@
   .context-menu-trigger { display: contents; }
   .context-menu-content {
     position: fixed;
-    z-index: 10000;
+    z-index: var(--z-dropdown, 1000);
     min-width: var(--space-6);
-    max-width: calc(100vw - 16px);
-    max-height: calc(100vh - 16px);
+    max-width: calc(100vw - var(--space, 1rem));
+    max-height: calc(100vh - var(--space, 1rem));
     overflow-y: auto;
   }
   :global(.context-menu-content > *) { flex-shrink: 0; }

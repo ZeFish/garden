@@ -354,13 +354,7 @@
     outline: none;
     transition: all var(--transition-fast);
     box-shadow: var(--shadow);
-
-    cursor: pointer;
-    text-align: left;
     text-shadow: none !important;
-    &:hover {
-      background: var(--color-surface-high) !important;
-    }
   }
 
   .std-combobox-trigger:hover,

@@ -75,8 +75,8 @@
   .std-popover { position: relative; display: inline-block; }
   .std-popover-content {
     position: absolute; top: 100%; left: 0; margin-top: var(--space-d2);
-    width: max-content; min-width: 180px; max-width: min(320px, calc(100vw - 16px));
-    max-height: 70vh; overflow-y: auto; z-index: 100;
+    width: max-content; min-width: 180px; max-width: min(320px, calc(100vw - var(--space, 1rem)));
+    max-height: 70vh; overflow-y: auto; z-index: var(--z-dropdown, 1000);
   }
   .align-end { left: auto; right: 0; }
   .above { top: auto; bottom: 100%; margin-top: 0; margin-bottom: var(--space-d2); }

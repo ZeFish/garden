@@ -33,7 +33,7 @@
     left: 0;
     width: 100%;
     height: var(--stroke-width-lg);
-    z-index: 999999999;
+    z-index: var(--z-toast, 1090);
     pointer-events: none;
     margin-top: 0 !important;
   }

@@ -45,16 +45,19 @@
     padding: 0;
     margin: auto;
     width: var(--dialog-width, min(90vw, 580px));
-    max-width: calc(100vw - 32px);
+    max-width: calc(100vw - var(--space-2, 2rem));
     height: var(--dialog-height, auto);
     max-height: var(--dialog-max-height, 88vh);
     overflow: hidden;
     background: var(--color-surface-low);
     color: var(--color-foreground);
-    border: 1px solid var(--color-border);
+    border: var(--border, 1px solid var(--color-border));
     border-radius: var(--radius-lg);
-    box-shadow: var(--shadow);
+    box-shadow: var(--shadow-xl, var(--shadow));
   }
   .std-modal[open] { display: flex; flex-direction: column; }
-  .std-modal::backdrop { background: rgb(0 0 0 / 0.65); backdrop-filter: blur(8px); }
+  .std-modal::backdrop {
+    background: var(--color-backdrop, color-mix(in oklch, var(--color-dark, #000) 65%, transparent));
+    backdrop-filter: var(--filter-blur, blur(8px));
+  }
 </style>
