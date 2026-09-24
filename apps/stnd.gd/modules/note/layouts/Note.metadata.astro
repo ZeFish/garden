@@ -152,7 +152,7 @@ if (expiresAt && note && typeof note.getDaysUntilNoteExpires === "function") {
   <!-- Expiration Timer (for anonymous notes) -->
   {
     daysRemaining !== null && daysRemaining >= 0 && (
-      <li>Expires in {daysRemaining === 0 ? "today" : `${daysRemaining}d`}</li>
+      <li>Ephemeral &middot; Expires in {daysRemaining === 0 ? "today" : `${daysRemaining}d`}</li>
     )
   }
 

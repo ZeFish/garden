@@ -152,10 +152,10 @@ const feedUrl = user ? `/feed/@${user.username}` : null;
             ) : (
                 /* Default profile view */
                 <>
-                <header class="user-header text-center">
+                <header class="user-header text-center my-4">
                     <div class="flex-col items-center mx-auto">
-                        <Avatar name={user.username} size="20rem" client:load />
-                        <h3 class="mb shadow-l" style="margin-top:calc(var(--space) * -1.5);" >@{user.username}</h3>
+                        <Avatar name={user.username} size="5rem" client:load />
+                        <h2 class="mt-2 mb-1">@{user.username}</h2>
                         <div class="badges">
                             <!--span class={`badge small subtle outline ${user.tier?.toLowerCase() || 'free'}`}>{user.tier || 'free'} planter</span>
                             <span class="badge small subtle outline">Joined {new Date(user.created_at).getFullYear()}</span-->
@@ -263,14 +263,8 @@ const feedUrl = user ? `/feed/@${user.username}` : null;
 </Base>
 
 <style>
-
-        main {
-            margin-top:-100px !important;
-        }
-
-        /* Home page mode (the author's root note as the account page): the
-           negative pull is for the avatar header — give the content real
-           breathing room at the top instead. */
+        /* Home page mode (the author's root note as the account page):
+           give the content real breathing room at the top. */
         main.home-mode {
             margin-top: var(--space-4) !important;
         }

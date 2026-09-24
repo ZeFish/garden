@@ -112,6 +112,34 @@
     </div>
   </div>
 
+  <!-- Prompt suggestions when idle -->
+  {#if !query && !answer}
+    <div class="hyphe-suggestions">
+      <span class="muted">Try asking:</span>
+      <button
+        type="button"
+        class="suggestion-chip"
+        onclick={() => {
+          query = "What is a digital garden?";
+          askHyphe();
+        }}
+      >
+        “What is a digital garden?”
+      </button>
+      <span class="muted">&middot;</span>
+      <button
+        type="button"
+        class="suggestion-chip"
+        onclick={() => {
+          query = "Slow web philosophy";
+          askHyphe();
+        }}
+      >
+        “Slow web philosophy”
+      </button>
+    </div>
+  {/if}
+
   <!-- Suggestion de question sémantique -->
   {#if showAiPrompt && !isLoading && !answer}
     <div class="hyphe-callout py">
@@ -440,6 +468,33 @@
     50% {
       opacity: 1;
     }
+  }
+
+  .hyphe-suggestions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    margin-top: 0.25rem;
+    font-size: var(--size-3xs, 0.7rem);
+    flex-wrap: wrap;
+  }
+
+  .suggestion-chip {
+    background: none;
+    border: none;
+    padding: 0;
+    margin: 0;
+    font: inherit;
+    color: var(--color-muted);
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    transition: color var(--transition-fast, 0.15s ease);
+  }
+
+  .suggestion-chip:hover {
+    color: var(--color-accent);
   }
 
   @media (prefers-reduced-motion: reduce) {
