@@ -95,7 +95,8 @@ class StandardPlugin extends obsidian_1.Plugin {
     });
 
     const functionalInstances = [];
-    functionalInstances.push(new PublishStatusFeature(this.app, this));
+    this.publishStatus = new PublishStatusFeature(this.app, this);
+    functionalInstances.push(this.publishStatus);
     functionalInstances.push(new FeedFeature(this.app, this));
     if (this.settings.enableSyntaxPreview !== false) {
       functionalInstances.push(new SyntaxPreviewFeature(this.app, this));
@@ -120,7 +121,11 @@ class StandardPlugin extends obsidian_1.Plugin {
     } = require("./src/features/panel/index.js");
     this.registerView(
       STND_PANEL_VIEW,
-      (leaf) => new StandardGardenView(leaf, this),
+      (leaf) => {
+        const view = new StandardGardenView(leaf, this);
+        this.panel = view;
+        return view;
+      },
     );
 
     // Add settings tab
