@@ -24,5 +24,9 @@ database_id = "cb2ed671-9db2-4b1e-8107-28ec364c7ed8"
 binding = "GARDEN_BUCKET"
 bucket_name = "standard-garden-content"
 
+[[vectorize]]
+binding = "VECTORIZE"
+index_name = "standard-garden-embeddings"
+
 [observability.logs]
 enabled = true

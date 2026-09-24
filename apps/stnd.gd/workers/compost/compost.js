@@ -146,15 +146,26 @@ export async function runMaintenance(env, options = {}) {
         errors.push(`Attachment lookup failed for ${nanoId}: ${err.message}`);
       }
 
-      // 1.3 DB rows: cascading cleanup
+      // 1.3 Vectorize: purge embeddings if binding exists
+      if (env.VECTORIZE && !dryRun) {
+        try {
+          await env.VECTORIZE.deleteByIds([nanoId]);
+        } catch (err) {
+          errors.push(`Vectorize delete failed for ${nanoId}: ${err.message}`);
+        }
+      }
+
+      // 1.4 DB rows: cascading cleanup
       if (!dryRun) {
         try {
           await db.batch([
             db.prepare("DELETE FROM search_index WHERE nano_id = ?").bind(nanoId),
             db.prepare("DELETE FROM edges WHERE source_id = ?").bind(nanoId),
+            db.prepare("DELETE FROM mycelial_grafts WHERE source_id = ?").bind(nanoId),
             db.prepare("DELETE FROM attachments WHERE nano_id = ?").bind(nanoId),
             db.prepare("DELETE FROM note_views WHERE nano_id = ?").bind(nanoId),
             db.prepare("DELETE FROM referrers WHERE nano_id = ?").bind(nanoId),
+            db.prepare("DELETE FROM reports WHERE nano_id = ?").bind(nanoId),
             db.prepare("DELETE FROM notes WHERE nano_id = ?").bind(nanoId),
           ]);
         } catch (err) {

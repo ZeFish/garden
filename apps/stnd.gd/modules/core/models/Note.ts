@@ -662,9 +662,14 @@ export class Note extends StandardModel<NoteData, Root> {
     }
 
     await db.batch([
-      db.prepare("DELETE FROM notes WHERE nano_id = ?").bind(nanoId),
+      db.prepare("DELETE FROM search_index WHERE nano_id = ?").bind(nanoId),
       db.prepare("DELETE FROM edges WHERE source_id = ?").bind(nanoId),
+      db.prepare("DELETE FROM mycelial_grafts WHERE source_id = ?").bind(nanoId),
       db.prepare("DELETE FROM attachments WHERE nano_id = ?").bind(nanoId),
+      db.prepare("DELETE FROM note_views WHERE nano_id = ?").bind(nanoId),
+      db.prepare("DELETE FROM referrers WHERE nano_id = ?").bind(nanoId),
+      db.prepare("DELETE FROM reports WHERE nano_id = ?").bind(nanoId),
+      db.prepare("DELETE FROM notes WHERE nano_id = ?").bind(nanoId),
     ]);
 
     // Drop the Vectorize embedding too — otherwise the orphan vector keeps

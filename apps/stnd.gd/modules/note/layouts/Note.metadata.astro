@@ -157,7 +157,8 @@ if (expiresAt && note && typeof note.getDaysUntilNoteExpires === "function") {
         <button
           type="button"
           class="btn-link subtle smaller text-accent"
-          data-launcher-view="::login"
+          data-launcher-view={(Astro.locals as any)?.root?.user?.raw?.isAuthenticated ? undefined : "::login"}
+          data-action-claim={(Astro.locals as any)?.root?.user?.raw?.isAuthenticated ? noteId : undefined}
           style="background:none; border:none; padding:0; font:inherit; cursor:pointer; text-decoration:underline;"
           title="Sign in or register to claim this note permanently"
         >

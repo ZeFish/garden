@@ -123,6 +123,58 @@ export const actions = {
     },
   }),
 
+  claimNote: defineAction({
+    accept: "json",
+    input: z.object({
+      nanoId: z.string().min(3).max(50),
+    }),
+    handler: async (input, context) => {
+      const { locals } = context;
+      if (!locals.root?.user || !locals.root.user.raw.isAuthenticated) {
+        throw new Error("Authentication required to claim a note.");
+      }
+
+      const { db } = locals.root;
+      if (!db) throw new Error("Service unavailable");
+
+      const user = locals.root.user.raw;
+
+      // 1. Fetch note and check if it's ephemeral / anonymous
+      const noteRow = await db
+        .prepare(
+          "SELECT nano_id, slug, owner_id, expires_at, title FROM notes WHERE nano_id = ? AND composted = 0",
+        )
+        .bind(input.nanoId)
+        .first();
+
+      if (!noteRow) {
+        throw new Error("Note not found or already composted.");
+      }
+
+      // 2. Transfer ownership to the current user and make permanent (expires_at = NULL)
+      await db
+        .prepare(
+          `UPDATE notes SET
+             owner_id = ?,
+             expires_at = NULL,
+             updated_at = datetime('now')
+           WHERE nano_id = ?`,
+        )
+        .bind(user.id, input.nanoId)
+        .run();
+
+      log.info(`Note ${input.nanoId} claimed by user @${user.username} (${user.id})`);
+
+      const canonicalUrl = `/@${user.username}/${noteRow.slug}`;
+      return {
+        success: true,
+        nanoId: input.nanoId,
+        slug: noteRow.slug,
+        url: canonicalUrl,
+      };
+    },
+  }),
+
   listMyNotes: defineAction({
     accept: "json",
     input: z.object({

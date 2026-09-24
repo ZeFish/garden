@@ -286,9 +286,17 @@ const customFavicon =
                   </div>
                 </div>
                 <div class="flex items-center gap-half flex-shrink-0">
-                  <button class="btn small" data-launcher-view="::login">
-                    Claim this Note
-                  </button>
+                  {
+                    root?.user?.raw?.isAuthenticated ? (
+                      <button class="btn small" data-action-claim={note.raw.nano_id}>
+                        Claim this Note
+                      </button>
+                    ) : (
+                      <button class="btn small" data-launcher-view="::login">
+                        Claim this Note
+                      </button>
+                    )
+                  }
                   <a href="obsidian://show-plugin?id=standard-garden" class="btn outline small">
                     🌿 Obsidian
                   </a>
@@ -332,6 +340,41 @@ const customFavicon =
       </script>
     )
   }
+
+  <script>
+    import { actions } from "astro:actions";
+    import { navigate } from "astro:transitions/client";
+
+    document.addEventListener("click", async (e) => {
+      const btn = (e.target as HTMLElement)?.closest("[data-action-claim]") as HTMLButtonElement | null;
+      if (!btn) return;
+      const nanoId = btn.getAttribute("data-action-claim");
+      if (!nanoId) return;
+
+      btn.disabled = true;
+      const originalText = btn.textContent;
+      btn.textContent = "Adopting...";
+
+      try {
+        const { data, error } = await actions.claimNote({ nanoId });
+        if (error) {
+          (window as any).toast?.(error.message || "Failed to claim note", "error");
+          btn.disabled = false;
+          btn.textContent = originalText;
+          return;
+        }
+        (window as any).toast?.("🌱 Thought adopted into your garden!", "success");
+        if (data?.url) {
+          navigate(data.url);
+        }
+      } catch (err: any) {
+        (window as any).toast?.(err?.message || "Network error", "error");
+        btn.disabled = false;
+        btn.textContent = originalText;
+      }
+    });
+  </script>
+
 
 </Base>
 

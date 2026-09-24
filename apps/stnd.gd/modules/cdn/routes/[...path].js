@@ -35,7 +35,8 @@ export async function GET({ params, locals, request }) {
     const env = locals?.cfContext?.env ?? locals?.env ?? cfEnv;
     const path = params.path;
 
-    if (!path) {
+    // Security guard: prevent leaking internal backups, system logs, or traversing paths
+    if (!path || path.startsWith("system/") || path.startsWith("_") || path.startsWith(".") || path.includes("/.") || path.includes("..")) {
       return new Response("Not Found", { status: 404 });
     }
 
