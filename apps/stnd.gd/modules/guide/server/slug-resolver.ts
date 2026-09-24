@@ -14,6 +14,25 @@ const SECTION_PREFIX_MAP: Record<string, string> = {
   protocols: "protocols",
 };
 
+const EXPLICIT_ALIASES: Record<string, string> = {
+  obsidian: "getting-started/obsidian",
+  "obsidian-atelier": "getting-started/obsidian",
+  tokens: "getting-started/tokens",
+  "design-tokens": "getting-started/tokens",
+  "obsidian-design-tokens": "getting-started/tokens",
+  "css-hooks": "getting-started/css-hooks",
+  "rendering-hooks": "getting-started/css-hooks",
+  customization: "getting-started/customization",
+  "styling-the-soil": "getting-started/customization",
+  "system/obsidian-plugin": "getting-started/obsidian",
+  "system/obsidian-design-tokens": "getting-started/tokens",
+  "system/css-and-rendering-hooks": "getting-started/css-hooks",
+  "system/css-hooks": "getting-started/css-hooks",
+  "standard/typography": "getting-started/customization",
+  "standard/frontmatter": "getting-started/customization",
+  "standard/syntax": "getting-started/customization",
+};
+
 function trimSlashes(value: string): string {
   return value.replace(/^\/+|\/+$/g, "");
 }
@@ -32,6 +51,20 @@ export function resolveGuideSlug(
   if (!rawSlug) return null;
   const input = cleanRawInput(rawSlug);
   if (!input) return null;
+
+  // Direct alias match first
+  const aliased = EXPLICIT_ALIASES[input];
+  if (aliased) {
+    if (pages && pages.length > 0) {
+      for (const page of pages) {
+        const cSlug = page.canonicalSlug ?? page.slug;
+        if (cSlug === aliased) {
+          return cSlug;
+        }
+      }
+    }
+    return aliased;
+  }
 
   // Section normalization: e.g. 1-philosophy/manifesto -> philosophy/manifesto
   const [section, ...rest] = input.split("/");
