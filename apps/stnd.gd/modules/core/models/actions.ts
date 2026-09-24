@@ -303,7 +303,7 @@ export const actions = {
           // 1.2 Note content files in R2
           if (db) {
             const { results: userNotes } = await db
-              .prepare("SELECT content_r2_key FROM notes WHERE user_id = ? AND content_r2_key IS NOT NULL")
+              .prepare("SELECT content_r2_key FROM notes WHERE owner_id = ? AND content_r2_key IS NOT NULL")
               .bind(userId)
               .all();
             for (const note of userNotes || []) {
@@ -321,13 +321,15 @@ export const actions = {
       if (db) {
         try {
           await db.batch([
-            db.prepare("DELETE FROM search_index WHERE nano_id IN (SELECT nano_id FROM notes WHERE user_id = ?)").bind(userId),
-            db.prepare("DELETE FROM edges WHERE source_id IN (SELECT nano_id FROM notes WHERE user_id = ?) OR target_id IN (SELECT nano_id FROM notes WHERE user_id = ?)").bind(userId, userId),
-            db.prepare("DELETE FROM attachments WHERE nano_id IN (SELECT nano_id FROM notes WHERE user_id = ?)").bind(userId),
-            db.prepare("DELETE FROM note_views WHERE nano_id IN (SELECT nano_id FROM notes WHERE user_id = ?)").bind(userId),
-            db.prepare("DELETE FROM referrers WHERE nano_id IN (SELECT nano_id FROM notes WHERE user_id = ?)").bind(userId),
-            db.prepare("DELETE FROM reports WHERE note_id IN (SELECT nano_id FROM notes WHERE user_id = ?)").bind(userId),
-            db.prepare("DELETE FROM notes WHERE user_id = ?").bind(userId),
+            db.prepare("DELETE FROM search_index WHERE nano_id IN (SELECT nano_id FROM notes WHERE owner_id = ?)").bind(userId),
+            db.prepare("DELETE FROM edges WHERE source_id IN (SELECT nano_id FROM notes WHERE owner_id = ?) OR target_owner_id = ?").bind(userId, userId),
+            db.prepare("DELETE FROM mycelial_grafts WHERE source_id IN (SELECT nano_id FROM notes WHERE owner_id = ?) OR target_owner_id = ?").bind(userId, userId),
+            db.prepare("DELETE FROM attachments WHERE nano_id IN (SELECT nano_id FROM notes WHERE owner_id = ?)").bind(userId),
+            db.prepare("DELETE FROM note_views WHERE nano_id IN (SELECT nano_id FROM notes WHERE owner_id = ?)").bind(userId),
+            db.prepare("DELETE FROM referrers WHERE nano_id IN (SELECT nano_id FROM notes WHERE owner_id = ?)").bind(userId),
+            db.prepare("DELETE FROM reports WHERE nano_id IN (SELECT nano_id FROM notes WHERE owner_id = ?) OR reporter_user_id = ?").bind(userId, userId),
+            db.prepare("DELETE FROM notes WHERE owner_id = ?").bind(userId),
+            db.prepare("DELETE FROM api_keys WHERE user_id = ?").bind(userId),
             db.prepare("DELETE FROM session WHERE userId = ?").bind(userId),
             db.prepare("DELETE FROM account WHERE userId = ?").bind(userId),
             db.prepare("DELETE FROM passkey WHERE userId = ?").bind(userId),

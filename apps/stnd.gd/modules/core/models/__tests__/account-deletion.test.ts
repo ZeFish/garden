@@ -98,7 +98,7 @@ describe("T15 Account Deletion & Right to be Forgotten (actions.deleteAccount)",
     expect(batchMock).toHaveBeenCalledTimes(1);
     const preparedQueries = mockDb.prepare.mock.calls.map((c: any) => c[0]);
     expect(preparedQueries.some((q: string) => q.includes("DELETE FROM search_index"))).toBe(true);
-    expect(preparedQueries.some((q: string) => q.includes("DELETE FROM notes WHERE user_id"))).toBe(true);
+    expect(preparedQueries.some((q: string) => q.includes("DELETE FROM notes WHERE owner_id"))).toBe(true);
     expect(preparedQueries.some((q: string) => q.includes('DELETE FROM "user" WHERE id'))).toBe(true);
 
     // Verify auth cookie deleted
