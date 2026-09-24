@@ -9,6 +9,7 @@ on:
       - "apps/stnd.gd/**"
       - "apps/stnd.build/**"
       - "apps/reveal.photos/**"
+      - "apps/utopie.studio/**"
       - "packages/**"
       - "package.json"
       - "pnpm-lock.yaml"
@@ -103,7 +104,7 @@ jobs:
         if: steps.cloudflare-token.outputs.can_deploy == 'true'
         run: pnpm install --frozen-lockfile
 
-      - name: Deploy stnd.gd + stnd.build + reveal.photos
+      - name: Deploy stnd.gd + stnd.build + reveal.photos + utopie.studio
         if: steps.cloudflare-token.outputs.can_deploy == 'true'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CLOUDFLARE_API_KEY }}
