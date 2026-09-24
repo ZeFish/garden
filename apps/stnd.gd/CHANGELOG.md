@@ -1,5 +1,12 @@
 # stnd-gd
 
+## 0.3.31
+
+### Patch Changes
+
+- Updated dependencies
+  - @stnd/server@0.6.2
+
 ## 0.3.30
 
 ### Patch Changes
