@@ -6,7 +6,7 @@
 
 import GuideManual from "../layouts/GuideManual.astro";
 import { Press } from "@stnd/press";
-import { getGuidePages, normalizeGuideSlug } from "../pages.js";
+import { CHAPTERS, getGuidePages, normalizeGuideSlug, pagesByChapter, cleanTitle } from "../pages.js";
 import { resolveGuideSlug } from "../server/slug-resolver";
 
 export const prerender = false;
@@ -39,7 +39,8 @@ const currentSlug = page.canonicalSlug || page.slug;
 const press = new Press(page.content);
 await press.parse();
 
-const title = press.frontmatter.title || press.title;
+const rawTitle = press.frontmatter.title || press.title;
+const title = page.displayTitle || cleanTitle(rawTitle);
 const description = press.frontmatter.description;
 
 let html = press.html;
@@ -53,6 +54,18 @@ while ((match = headingRegex.exec(press.html)) !== null) {
   const text = match[3].replace(/<[^>]+>/g, "").trim();
   headings.push({ depth, text, slug: match[2] });
 }
+
+// Compute previous and next page in guide sequence
+const orderedPages = CHAPTERS.flatMap((ch) => pagesByChapter(ch.slug, allPages));
+const currentIndex = orderedPages.findIndex(
+  (p) => (p.canonicalSlug || p.slug) === currentSlug || p.slug === slug,
+);
+
+const prevPage = currentIndex > 0 ? orderedPages[currentIndex - 1] : null;
+const nextPage =
+  currentIndex >= 0 && currentIndex < orderedPages.length - 1
+    ? orderedPages[currentIndex + 1]
+    : null;
 ---
 
 <GuideManual 
@@ -60,6 +73,8 @@ while ((match = headingRegex.exec(press.html)) !== null) {
   {description} 
   {headings} 
   {currentSlug}
+  {prevPage}
+  {nextPage}
 >
   <Fragment set:html={html} />
 </GuideManual>

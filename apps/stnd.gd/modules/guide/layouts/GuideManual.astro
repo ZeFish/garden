@@ -20,6 +20,13 @@ interface Heading {
   slug: string;
 }
 
+interface PageLink {
+  slug: string;
+  title: string;
+  displayTitle?: string;
+  canonicalSlug?: string;
+}
+
 interface Props {
   title: string;
   description?: string;
@@ -27,9 +34,11 @@ interface Props {
   docId?: string;
   section?: string;
   currentSlug?: string;
+  prevPage?: PageLink | null;
+  nextPage?: PageLink | null;
 }
 
-const { title, description, currentSlug } = Astro.props;
+const { title, description, headings = [], currentSlug, prevPage, nextPage } = Astro.props;
 
 // Collect guide content for sidebar navigation organized by chapter
 const allPages = getGuidePages();
@@ -43,7 +52,7 @@ const shelves = CHAPTERS.map((chapter) => ({
     const slug = p.canonicalSlug || p.slug;
     return {
       slug,
-      title: p.title,
+      title: p.displayTitle || p.title,
       active: slug === currentSlug || p.slug === currentSlug,
     };
   }),
@@ -101,9 +110,21 @@ const shelves = CHAPTERS.map((chapter) => ({
     <!-- ── Main content ──────────────────────────────────── -->
     <main class="guide-main">
       {
-        !currentSlug && (
+        !currentSlug ? (
           <header class="guide-header mb-6">
             <h1 class="mt-0 mb-2">{title}</h1>
+            {description && (
+              <p class="lead text-muted mt-0 mb-0">{description}</p>
+            )}
+          </header>
+        ) : (
+          <header class="guide-header mb-4">
+            {currentChapter && (
+              <div class="text-3xs uppercase font-monospace text-muted mb-half">
+                {currentChapter.title}
+              </div>
+            )}
+            <h1 class="mt-0 mb-1">{title}</h1>
             {description && (
               <p class="lead text-muted mt-0 mb-0">{description}</p>
             )}
@@ -111,9 +132,50 @@ const shelves = CHAPTERS.map((chapter) => ({
         )
       }
 
+      {/* On-page Table of Contents when headings >= 2 */}
+      {headings && headings.length >= 2 && (
+        <nav class="guide-toc mb-6" aria-label="Table of contents">
+          <details class="toc-details" open>
+            <summary class="toc-summary font-monospace text-3xs text-muted uppercase bold">
+              <span>On this page</span>
+              <span class="toc-count font-normal opacity-60">({headings.length} sections)</span>
+            </summary>
+            <ul class="toc-list no-bullet pl-0 mt-half mb-0">
+              {headings.map((h) => (
+                <li class={`toc-item depth-${h.depth}`}>
+                  <a href={`#${h.slug}`} class="toc-link no-decoration">
+                    {h.text}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </details>
+        </nav>
+      )}
+
       <article class="prose rhythm">
         <slot />
       </article>
+
+      {/* Pagination: Previous & Next Page Navigation */}
+      {(prevPage || nextPage) && (
+        <nav class="guide-pagination mt-6 pt-4 border-top" aria-label="Guide pagination">
+          <div class="flex justify-between items-center gap-2">
+            {prevPage ? (
+              <a href={`/guide/${prevPage.canonicalSlug || prevPage.slug}`} class="pagination-link prev no-decoration">
+                <span class="pagination-dir text-3xs text-muted uppercase block">&larr; Previous</span>
+                <span class="pagination-title text-sm bold">{prevPage.displayTitle || prevPage.title}</span>
+              </a>
+            ) : <div />}
+            {nextPage ? (
+              <a href={`/guide/${nextPage.canonicalSlug || nextPage.slug}`} class="pagination-link next text-right no-decoration">
+                <span class="pagination-dir text-3xs text-muted uppercase block">Next &rarr;</span>
+                <span class="pagination-title text-sm bold">{nextPage.displayTitle || nextPage.title}</span>
+              </a>
+            ) : <div />}
+          </div>
+        </nav>
+      )}
     </main>
   </div>
 
@@ -254,6 +316,72 @@ const shelves = CHAPTERS.map((chapter) => ({
     h1 {
       text-align: left;
     }
+  }
+
+  /* ── Table of Contents ── */
+  .guide-toc {
+    background: var(--color-surface);
+    border: var(--border);
+    border-radius: var(--radius-sm);
+    padding: var(--space-half) var(--space);
+  }
+
+  .toc-summary {
+    cursor: pointer;
+    user-select: none;
+    display: flex;
+    align-items: center;
+    gap: var(--space-half);
+  }
+
+  .toc-list {
+    margin-top: var(--space-half);
+  }
+
+  .toc-item {
+    margin: var(--space-d4) 0;
+  }
+
+  .toc-item.depth-3 {
+    padding-left: var(--space);
+    font-size: 0.9em;
+    opacity: 0.85;
+  }
+
+  .toc-link {
+    color: var(--color-muted);
+    font-size: var(--size-xs);
+    transition: color var(--transition-fast);
+  }
+
+  .toc-link:hover {
+    color: var(--color-accent);
+    text-decoration: underline;
+  }
+
+  /* ── Pagination ── */
+  .guide-pagination {
+    border-top: var(--border);
+  }
+
+  .pagination-link {
+    display: flex;
+    flex-direction: column;
+    padding: var(--space-half) var(--space);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+    border: var(--border);
+    transition: all var(--transition-fast);
+    max-width: 48%;
+  }
+
+  .pagination-link:hover {
+    background: var(--color-surface-high);
+    border-color: var(--color-accent);
+  }
+
+  .pagination-link.next {
+    margin-left: auto;
   }
 
   /* ── Responsive ── */

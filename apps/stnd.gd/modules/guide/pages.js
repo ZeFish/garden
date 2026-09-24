@@ -53,6 +53,14 @@ export function normalizeGuideSlug(slug) {
     .replace(/^3-protocols\//, "protocols/");
 }
 
+/**
+ * Remove decimal prefix numbers from titles (e.g. "1.4 The Local Atelier" -> "The Local Atelier")
+ */
+export function cleanTitle(title) {
+  if (!title) return "";
+  return title.replace(/^\d+(\.\d+)*\s*[-–—:]*\s*/, "").trim();
+}
+
 export function getGuidePages() {
   const pages = Press.fromGlob(guideGlob);
   return pages.map((page) => {
@@ -60,6 +68,7 @@ export function getGuidePages() {
     const canonical = normalizeGuideSlug(rawSlug);
     page.canonicalSlug = canonical;
     page.legacySlug = rawSlug;
+    page.displayTitle = cleanTitle(page.title);
     return page;
   });
 }
@@ -81,7 +90,11 @@ export function pagesByChapter(chapterSlug, allPages) {
       const prefix = canonical.split("/")[0];
       return prefix === chapter.slug || chapter.match.includes(prefix);
     })
-    .sort((a, b) => a.title.localeCompare(b.title, "en", { numeric: true }));
+    .sort((a, b) =>
+      (a.legacySlug || a.slug).localeCompare(b.legacySlug || b.slug, "en", {
+        numeric: true,
+      }),
+    );
 }
 
 export function firstPageOfChapter(chapterSlug, allPages) {

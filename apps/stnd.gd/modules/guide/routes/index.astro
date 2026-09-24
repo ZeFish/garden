@@ -18,29 +18,95 @@ const chaptersWithPages = CHAPTERS.map((chapter) => ({
 ---
 
 <GuideManual
-  title="Standard Garden Guide"
-  description="Everything you need to know about using and publishing on Standard Garden."
+  title="Gardener's Field Guide"
+  description="Everything you need to write, publish, and cultivate your thoughts on Standard Garden."
 >
-  {
-    chaptersWithPages.map((chapter) => (
-      <section class="guide-section">
-        <h2 class="cat-title">{chapter.title}</h2>
-        <div class="guide-grid-simple">
-          {chapter.pages.map((page) => (
-            <a
-              href={`/guide/${page.canonicalSlug || page.slug}`}
-              class="guide-card no-decoration"
-            >
-              <h3 class="guide-card-title">{page.title}</h3>
-              {page.description && (
-                <p class="guide-card-desc">{page.description}</p>
-              )}
-            </a>
-          ))}
-        </div>
-      </section>
-    ))
-  }
+  <!-- Guide Intro Callout -->
+  <div class="guide-callout p-2 mb-4 bg-surface rounded text-xs border flex-between sm:flex-col gap-half items-center">
+    <div>
+      🌱 <strong>Gardener's Guide</strong> — Local-first publishing, Obsidian setup, themes, and protocols.
+    </div>
+    <div class="text-3xs text-muted">
+      Building an app? <a href="https://stnd.build" target="_blank" rel="noopener">Developer Manual at stnd.build &rarr;</a>
+    </div>
+  </div>
+
+  <!-- Interactive Search / Filter -->
+  <div class="guide-search-wrapper mb-4">
+    <input
+      type="search"
+      id="guide-filter-input"
+      placeholder="Filter guide articles (e.g. obsidian, sync, themes, compost)…"
+      class="guide-search-input"
+      aria-label="Filter guide articles"
+    />
+  </div>
+
+  <div id="guide-empty-state" class="text-center py-4 text-muted" style="display: none;">
+    <p>No matching guide articles found.</p>
+  </div>
+
+  <div id="guide-chapters-container">
+    {
+      chaptersWithPages.map((chapter) => (
+        <section class="guide-section" data-chapter-section={chapter.slug}>
+          <h2 class="cat-title">{chapter.title}</h2>
+          <div class="guide-grid-simple">
+            {chapter.pages.map((page) => (
+              <a
+                href={`/guide/${page.canonicalSlug || page.slug}`}
+                class="guide-card no-decoration"
+                data-guide-title={(page.displayTitle || page.title).toLowerCase()}
+                data-guide-desc={(page.description || "").toLowerCase()}
+              >
+                <h3 class="guide-card-title">{page.displayTitle || page.title}</h3>
+                {page.description && (
+                  <p class="guide-card-desc">{page.description}</p>
+                )}
+              </a>
+            ))}
+          </div>
+        </section>
+      ))
+    }
+  </div>
+
+  <script is:inline>
+    const setupGuideFilter = () => {
+      const input = document.getElementById("guide-filter-input");
+      const emptyState = document.getElementById("guide-empty-state");
+      const sections = document.querySelectorAll("[data-chapter-section]");
+      if (!input) return;
+
+      input.addEventListener("input", () => {
+        const query = input.value.toLowerCase().trim();
+        let totalVisible = 0;
+
+        sections.forEach((sec) => {
+          const cards = sec.querySelectorAll(".guide-card");
+          let secVisible = 0;
+
+          cards.forEach((card) => {
+            const title = card.getAttribute("data-guide-title") || "";
+            const desc = card.getAttribute("data-guide-desc") || "";
+            const matches = !query || title.includes(query) || desc.includes(query);
+            card.style.display = matches ? "" : "none";
+            if (matches) secVisible++;
+          });
+
+          sec.style.display = secVisible > 0 ? "" : "none";
+          totalVisible += secVisible;
+        });
+
+        if (emptyState) {
+          emptyState.style.display = totalVisible === 0 ? "block" : "none";
+        }
+      });
+    };
+
+    setupGuideFilter();
+    document.addEventListener("astro:page-load", setupGuideFilter);
+  </script>
 </GuideManual>
 
 <style>
@@ -90,5 +156,33 @@ const chaptersWithPages = CHAPTERS.map((chapter) => ({
     color: var(--color-muted);
     line-height: var(--line-normal, 1.5);
     margin: 0;
+  }
+
+  .guide-callout {
+    border: var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+  }
+
+  .guide-search-wrapper {
+    max-width: 32rem;
+    margin-inline: auto;
+  }
+
+  .guide-search-input {
+    width: 100%;
+    padding: var(--space-half) var(--space);
+    font-size: var(--size-xs);
+    border-radius: var(--radius-full, 9999px);
+    border: var(--border);
+    background: var(--color-surface);
+    color: var(--color-foreground);
+    outline: none;
+    transition: all var(--transition-fast);
+  }
+
+  .guide-search-input:focus {
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 2px color-mix(in oklab, var(--color-accent), transparent 80%);
   }
 </style>
