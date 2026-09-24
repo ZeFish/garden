@@ -661,18 +661,6 @@ const bubbleIcons = Object.fromEntries(
         themeSelect.appendChild(groupCompanions);
       }
 
-      if (otherList.length > 0) {
-        const groupOthers = document.createElement("optgroup");
-        groupOthers.label = "Extended Themes";
-        for (const t of otherList) {
-          const opt = document.createElement("option");
-          opt.value = t.value;
-          opt.textContent = t.label;
-          groupOthers.appendChild(opt);
-        }
-        themeSelect.appendChild(groupOthers);
-      }
-
       themeSelect.addEventListener("change", (e) => {
         const val = (e.target as HTMLSelectElement).value;
         if (val) {
