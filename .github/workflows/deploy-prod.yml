@@ -8,6 +8,7 @@ on:
     paths:
       - "apps/stnd.gd/**"
       - "apps/stnd.build/**"
+      - "apps/reveal.photos/**"
       - "packages/**"
       - "package.json"
       - "pnpm-lock.yaml"
@@ -102,7 +103,7 @@ jobs:
         if: steps.cloudflare-token.outputs.can_deploy == 'true'
         run: pnpm install --frozen-lockfile
 
-      - name: Deploy stnd.gd + stnd.build
+      - name: Deploy stnd.gd + stnd.build + reveal.photos
         if: steps.cloudflare-token.outputs.can_deploy == 'true'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CLOUDFLARE_API_KEY }}
