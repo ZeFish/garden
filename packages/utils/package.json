@@ -5,6 +5,9 @@
   "author": "Francis Fontaine",
   "license": "MIT",
   "main": "./utils.js",
+  "scripts": {
+    "test": "vitest run"
+  },
   "exports": {
     ".": "./utils.js",
     "./excerpt": "./excerpt.js",
