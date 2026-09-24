@@ -1,5 +1,13 @@
 # @stnd/layout
 
+## 0.6.4
+
+### Patch Changes
+
+- Updated dependencies
+  - @stnd/ui@0.6.5
+  - @stnd/lab@1.0.9
+
 ## 0.6.3
 
 ### Patch Changes
