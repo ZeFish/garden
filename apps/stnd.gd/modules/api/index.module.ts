@@ -31,5 +31,9 @@ export default {
       path: "/api/ai/ask",
       entrypoint: "routes/api/ai/ask.ts",
     },
+    {
+      path: "/api/ai/inquire",
+      entrypoint: "routes/api/ai/inquire.ts",
+    },
   ],
 };
