@@ -141,14 +141,25 @@
     return tabs.filter((t) => t.label.toLowerCase().includes(q) || t.desc.toLowerCase().includes(q));
   });
 
-  // Available Themes (All 28 @stnd/themes)
-  const themes = [
-    { id: "humanist", name: "Humanist", desc: "La Lettre — Chaleureux, littéraire et humaniste (Garamond)", tag: "Défaut" },
+  // ─── The Six Classical Temperaments ───
+  const classicalThemes = [
+    { id: "humanist", name: "The Letter", desc: "Humanist — Chaleureux, littéraire et humaniste (Garamond)", tag: "Défaut" },
+    { id: "international", name: "The Construct", desc: "International — Style suisse, net et rationnel", tag: "Classique" },
+    { id: "technical", name: "The Blueprint", desc: "Technical — Esthétique technique, millimétrée et tracée", tag: "Classique" },
+    { id: "editorial", name: "The Chronicle", desc: "Editorial — Élégance de presse littéraire, contraste", tag: "Classique" },
+    { id: "academic", name: "The Treatise", desc: "Academic — Rigueur universitaire et notes savantes", tag: "Classique" },
+    { id: "gallery", name: "The Exhibit", desc: "Gallery — Visuel, aéré pour portfolios et arts", tag: "Classique" },
+  ];
+
+  const companionThemes = [
+    { id: "forest", name: "Forest", desc: "Tonalités naturelles, terreuses et organiques", tag: "Favori" },
+    { id: "eink", name: "E-Ink", desc: "Inspiré des liseuses électroniques et du papier", tag: "Favori" },
+  ];
+
+  const extendedThemes = [
     { id: "kernel", name: "Kernel", desc: "Épuré, classique et équilibré", tag: "Système" },
-    { id: "academic", name: "Academic", desc: "Le Traité — Rigueur universitaire et notes savantes" },
     { id: "apex", name: "Apex", desc: "Moderniste, précis et ultra-lisible" },
     { id: "avantgarde", name: "Avant-Garde", desc: "Audacieux, géométrique et éditorial" },
-    { id: "blueprint", name: "Blueprint", desc: "Esthétique technique, millimétrée et tracée" },
     { id: "book", name: "Book", desc: "Livre relié — Typographie de roman et lecture longue" },
     { id: "calm", name: "Calm", desc: "Anti-surcharge mentale, reposant et aéré" },
     { id: "chalky", name: "Chalky", desc: "Craie et ardoise — Contraste doux et texturé" },
@@ -157,21 +168,17 @@
     { id: "dev", name: "Dev", desc: "Code-centric, monospaced et fonctionnel" },
     { id: "documentation", name: "Documentation", desc: "Idéal pour guides, manuels et wikis" },
     { id: "dyslexia", name: "Dyslexia", desc: "Typographie adaptée facilitant la lecture" },
-    { id: "editorial", name: "Editorial", desc: "La Chronique — Élégance de presse littéraire" },
-    { id: "eink", name: "E-Ink", desc: "Inspiré des liseuses électroniques et du papier" },
     { id: "federal", name: "Federal", desc: "Institutionnel, formel et structuré" },
-    { id: "forest", name: "Forest", desc: "Tonalités naturelles, terreuses et organiques" },
     { id: "frank", name: "Frank", desc: "Contemporain, expressif et dynamique" },
-    { id: "gallery", name: "Gallery", desc: "L'Exposition — Visuel, aéré pour portfolios et arts" },
-    { id: "international", name: "International", desc: "Le Construit — Style suisse, net et rationnel" },
     { id: "manifeste", name: "Manifeste", desc: "Engagé, percutant et affirmations typographiques" },
     { id: "mono", name: "Mono", desc: "Machine à écrire et grille à espacement fixe" },
     { id: "occult", name: "Occult", desc: "Mystique, ésotérique et ténébreux" },
     { id: "reveal", name: "Reveal", desc: "Conçu pour les présentations et la projection" },
-    { id: "technical", name: "Technical", desc: "L'Ingénierie — Données, diagrammes et précision" },
     { id: "venetian", name: "Venetian", desc: "Renaissance vénitienne, empattements organiques" },
     { id: "2064", name: "2064", desc: "Rétro-futuriste, cyberpunk et terminal" },
   ];
+
+  let showAllThemes = $state(false);
 
   onMount(() => {
     // Request large window from launcher
@@ -908,7 +915,7 @@
           {/if}
         </div>
         <div class="themes-grid">
-          {#each themes as t}
+          {#each classicalThemes as t}
             <button
               class="theme-card"
               class:active={preferences.theme === t.id || (!preferences.theme && t.id === "humanist")}
@@ -923,7 +930,54 @@
               <p class="theme-desc">{t.desc}</p>
             </button>
           {/each}
+          {#each companionThemes as t}
+            <button
+              class="theme-card"
+              class:active={preferences.theme === t.id}
+              onclick={() => handleUpdatePreference("theme", t.id)}
+            >
+              <div class="theme-header">
+                <span class="theme-name">{t.name}</span>
+                {#if t.tag}
+                  <span class="theme-badge">{t.tag}</span>
+                {/if}
+              </div>
+              <p class="theme-desc">{t.desc}</p>
+            </button>
+          {/each}
         </div>
+
+        {#if !showAllThemes && !extendedThemes.some((t) => t.id === preferences.theme)}
+          <button
+            type="button"
+            class="ghost small mt-1 w-full flex items-center justify-center gap-half"
+            onclick={() => (showAllThemes = true)}
+          >
+            <Icon icon="ph:plus" />
+            <span>Afficher les thèmes alternatifs ({extendedThemes.length})</span>
+          </button>
+        {:else}
+          <div class="mt-2 mb-half">
+            <span class="badge text-3xs uppercase muted">Thèmes alternatifs</span>
+          </div>
+          <div class="themes-grid">
+            {#each extendedThemes as t}
+              <button
+                class="theme-card"
+                class:active={preferences.theme === t.id}
+                onclick={() => handleUpdatePreference("theme", t.id)}
+              >
+                <div class="theme-header">
+                  <span class="theme-name">{t.name}</span>
+                  {#if t.tag}
+                    <span class="theme-badge">{t.tag}</span>
+                  {/if}
+                </div>
+                <p class="theme-desc">{t.desc}</p>
+              </button>
+            {/each}
+          </div>
+        {/if}
 
       <!-- ── Tab 4: Domaine personnalisé ── -->
       {:else if activeTab === "domain"}

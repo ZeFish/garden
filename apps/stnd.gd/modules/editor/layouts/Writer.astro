@@ -614,26 +614,63 @@ const bubbleIcons = Object.fromEntries(
     }
 
     // --- THEME PRESET SELECT ---
-    // Build theme list from loaded modules (same approach as Lab.svelte)
-    const THEMES = [
-      { value: "", label: "None" },
-      { value: "default", label: "Default" },
-      ...folios
-        .filter((m) => m.meta?.type === "theme")
-        .map((m) => ({ value: m.meta.themeId, label: m.meta.label }))
-        .sort((a, b) => a.label.localeCompare(b.label)),
-    ];
+    const CLASSICAL_IDS = new Set(["humanist", "international", "technical", "editorial", "academic", "gallery"]);
+    const COMPANION_IDS = new Set(["forest", "eink"]);
+
+    const allLoadedThemes = folios
+      .filter((m) => m.meta?.type === "theme")
+      .map((m) => ({ value: m.meta.themeId, label: m.meta.label }));
+
+    const classicalList = allLoadedThemes.filter((t) => CLASSICAL_IDS.has(t.value));
+    const companionList = allLoadedThemes.filter((t) => COMPANION_IDS.has(t.value));
+    const otherList = allLoadedThemes
+      .filter((t) => !CLASSICAL_IDS.has(t.value) && !COMPANION_IDS.has(t.value))
+      .sort((a, b) => a.label.localeCompare(b.label));
 
     const themeSelect = document.getElementById(
       "select-theme",
     ) as HTMLSelectElement | null;
     if (themeSelect) {
-      // Populate options
-      for (const t of THEMES) {
-        const opt = document.createElement("option");
-        opt.value = t.value;
-        opt.textContent = t.label;
-        themeSelect.appendChild(opt);
+      themeSelect.innerHTML = "";
+      const defaultOpt = document.createElement("option");
+      defaultOpt.value = "";
+      defaultOpt.textContent = "Default (Auto)";
+      themeSelect.appendChild(defaultOpt);
+
+      if (classicalList.length > 0) {
+        const groupClassical = document.createElement("optgroup");
+        groupClassical.label = "Six Classical Temperaments";
+        for (const t of classicalList) {
+          const opt = document.createElement("option");
+          opt.value = t.value;
+          opt.textContent = t.label;
+          groupClassical.appendChild(opt);
+        }
+        themeSelect.appendChild(groupClassical);
+      }
+
+      if (companionList.length > 0) {
+        const groupCompanions = document.createElement("optgroup");
+        groupCompanions.label = "Companions";
+        for (const t of companionList) {
+          const opt = document.createElement("option");
+          opt.value = t.value;
+          opt.textContent = t.label;
+          groupCompanions.appendChild(opt);
+        }
+        themeSelect.appendChild(groupCompanions);
+      }
+
+      if (otherList.length > 0) {
+        const groupOthers = document.createElement("optgroup");
+        groupOthers.label = "Extended Themes";
+        for (const t of otherList) {
+          const opt = document.createElement("option");
+          opt.value = t.value;
+          opt.textContent = t.label;
+          groupOthers.appendChild(opt);
+        }
+        themeSelect.appendChild(groupOthers);
       }
 
       themeSelect.addEventListener("change", (e) => {

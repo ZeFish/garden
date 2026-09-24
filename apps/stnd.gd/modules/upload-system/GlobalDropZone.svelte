@@ -63,22 +63,26 @@
       isDragging = false;
       dragCounter = 0;
 
-      const files = Array.from(e.dataTransfer?.files || []);
-      if (files.length === 0) return;
-
-      const MAX_FILE_SIZE = 100 * 1024 * 1024;
-      const oversized = files.filter((f) => f.size > MAX_FILE_SIZE);
-      if (oversized.length > 0) {
-        showToast(
-          `File too large (max 100 MB): ${oversized.map((f) => f.name).join(", ")}`,
-          "error",
-        );
-        return;
-      }
-
       isProcessing = true;
 
       try {
+        const { files, folderName } = await extractFilesFromDataTransfer(e.dataTransfer);
+        if (files.length === 0) {
+          isProcessing = false;
+          return;
+        }
+
+        const MAX_FILE_SIZE = 100 * 1024 * 1024;
+        const oversized = files.filter((f) => f.size > MAX_FILE_SIZE);
+        if (oversized.length > 0) {
+          showToast(
+            `File too large (max 100 MB): ${oversized.map((f) => f.name).join(", ")}`,
+            "error",
+          );
+          isProcessing = false;
+          return;
+        }
+
         const {
           isSupportedDocument,
           convertDocumentToMarkdown,
@@ -89,7 +93,7 @@
         const documentFiles = files.filter((f) => isSupportedDocument(f));
 
         if (imageFiles.length > 0 && documentFiles.length === 0) {
-          await createGalleryNote(imageFiles);
+          await createGalleryNote(imageFiles, folderName);
         } else if (documentFiles.length > 0) {
           showToast(
             `Processing ${documentFiles.length} document${documentFiles.length > 1 ? "s" : ""}...`,
@@ -196,8 +200,76 @@
     };
   });
 
-  async function createGalleryNote(images) {
-    showToast(`Creating gallery from ${images.length} images...`, "info");
+  /** Recursively extracts files and root folder name from a DataTransfer object */
+  async function extractFilesFromDataTransfer(dataTransfer) {
+    const items = dataTransfer?.items;
+    if (!items || items.length === 0) {
+      return { files: Array.from(dataTransfer?.files || []), folderName: null };
+    }
+
+    const hasWebkitEntry = Array.from(items).some(
+      (item) => typeof item.webkitGetAsEntry === "function",
+    );
+    if (!hasWebkitEntry) {
+      return { files: Array.from(dataTransfer?.files || []), folderName: null };
+    }
+
+    const files = [];
+    let folderName = null;
+
+    async function traverseEntry(entry) {
+      if (!entry) return;
+      if (entry.isFile) {
+        await new Promise((resolve) => {
+          entry.file(
+            (f) => {
+              files.push(f);
+              resolve();
+            },
+            () => resolve(),
+          );
+        });
+      } else if (entry.isDirectory) {
+        if (!folderName) {
+          folderName = entry.name;
+        }
+        const dirReader = entry.createReader();
+        const readAllEntries = async () => {
+          const batch = await new Promise((resolve) => {
+            dirReader.readEntries(resolve, () => resolve([]));
+          });
+          if (batch && batch.length > 0) {
+            for (const child of batch) {
+              await traverseEntry(child);
+            }
+            await readAllEntries();
+          }
+        };
+        await readAllEntries();
+      }
+    }
+
+    for (let i = 0; i < items.length; i++) {
+      const entry = items[i].webkitGetAsEntry ? items[i].webkitGetAsEntry() : null;
+      if (entry) {
+        await traverseEntry(entry);
+      }
+    }
+
+    if (files.length === 0 && dataTransfer?.files?.length > 0) {
+      return { files: Array.from(dataTransfer.files), folderName: null };
+    }
+
+    return { files, folderName };
+  }
+
+  async function createGalleryNote(images, folderName = null) {
+    showToast(
+      folderName
+        ? `Creating gallery "${folderName}" from ${images.length} images...`
+        : `Creating gallery from ${images.length} images...`,
+      "info",
+    );
     const tempNoteId = "temp-" + Math.random().toString(36).substring(2, 10);
 
     const uploadPromises = images.map(async (file) => {
@@ -216,8 +288,17 @@
 
     const imageMarkdownLines = await Promise.all(uploadPromises);
     const date = new Date().toLocaleDateString("en-CA");
-    const title = `Gallery ${date}`;
-    const content = `# ${title}\n\n${imageMarkdownLines.join("\n")}\n\n---\n*${images.length} images*`;
+    const title = folderName || `Gallery ${date}`;
+    const content = `---
+theme: gallery
+---
+
+# ${title}
+
+${imageMarkdownLines.join("\n")}
+
+---
+*${images.length} images*`;
 
     const { data, error } = await actions.createNote({
       title,
@@ -324,7 +405,7 @@
         </div>
         <div class="drop-zone-text">Plant in the Garden</div>
         <div class="drop-zone-subtext">
-          Drop images for a Gallery or documents for a Note
+          Drop photos, a folder for a Gallery, or documents for a Note
         </div>
       {/if}
     </div>
