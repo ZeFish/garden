@@ -213,8 +213,85 @@ const titleOverride =
                           </div>
                         </section>
 
+        {/* 3b. The Six Classical Temperaments */}
+        <section class="temperaments-section mt-6 mb-4 max-w-large mh-auto">
+          <div class="text-center max-w-line mh-auto mb-4">
+            <span class="badge text-3xs uppercase muted">Atmospheres</span>
+            <h2 class="mt-1 mb-2">Six classical temperaments. Infinite expressions.</h2>
+            <p class="text-sm text-muted">
+              Writing isn't one-size-fits-all. Each note can wear its own typographic atmosphere—or honor a vault-wide signature.
+            </p>
+          </div>
+          <div class="lg:grid-3 grid-2 sm:grid-1 gap-2">
+            <div class="card temperament-card">
+              <span class="badge text-3xs uppercase">humanist</span>
+              <h3 class="mt-2 mb-1">The Letter</h3>
+              <p class="text-xs text-muted mb-0">Warm cream paper, soft historical serifs, and literary grace. Perfect for personal essays, poetry, and contemplative prose.</p>
+            </div>
+            <div class="card temperament-card">
+              <span class="badge text-3xs uppercase">international</span>
+              <h3 class="mt-2 mb-1">The Construct</h3>
+              <p class="text-xs text-muted mb-0">Rigid Swiss modernist geometry and mathematical layout. The dignity of clean architecture and sharp manifestos.</p>
+            </div>
+            <div class="card temperament-card">
+              <span class="badge text-3xs uppercase">technical</span>
+              <h3 class="mt-2 mb-1">The Blueprint</h3>
+              <p class="text-xs text-muted mb-0">Tactile engineering graph, monospace precision, and orange safety accents. Built for manuals, field guides, and code.</p>
+            </div>
+            <div class="card temperament-card">
+              <span class="badge text-3xs uppercase">editorial</span>
+              <h3 class="mt-2 mb-1">The Chronicle</h3>
+              <p class="text-xs text-muted mb-0">High-contrast broadside typography, authoritative drop caps, and deep rhythm. Tailored for investigations and cultural critique.</p>
+            </div>
+            <div class="card temperament-card">
+              <span class="badge text-3xs uppercase">academic</span>
+              <h3 class="mt-2 mb-1">The Treatise</h3>
+              <p class="text-xs text-muted mb-0">Scholarly sidenotes, marginal annotations, and rigorous KaTeX math. For research syntheses and intellectual work.</p>
+            </div>
+            <div class="card temperament-card">
+              <span class="badge text-3xs uppercase">gallery</span>
+              <h3 class="mt-2 mb-1">The Exhibit</h3>
+              <p class="text-xs text-muted mb-0">Minimal, receded chrome with maximum spatial breathing room. Typography steps back so your visual art and photography take center stage.</p>
+            </div>
+          </div>
+          <p class="text-center text-3xs text-muted mt-2">
+            Includes companion favorites: <code>forest</code> (botanical greens), <code>eink</code> (high-contrast monochrome), and 26 curated palette variations.
+          </p>
+        </section>
 
-
+        {/* 3c. Visual Essays & Museum-Grade Photography */}
+        <section class="visual-section mt-6 mb-6 max-w-large mh-auto">
+          <div class="card p-4 sm:p-2 bg-surface-lowest border shadow">
+            <div class="grid-2 sm:grid-1 gap-4 items-center">
+              <div>
+                <span class="badge text-3xs uppercase accent">Visual Essays</span>
+                <h2 class="mt-1 mb-2">Photography treated like an exhibition, not social media content.</h2>
+                <p class="text-sm text-muted">
+                  Social algorithms compress images into disposable vertical feeds. Standard Garden preserves authentic camera fidelity and tactile layout dignity.
+                </p>
+                <ul class="text-xs feature">
+                  <li><strong>Implicit Diptychs &amp; Triptychs:</strong> Place image links on consecutive lines in Markdown to form justified, height-balanced gallery rows automatically.</li>
+                  <li><strong>Uncompressed High-Res:</strong> Full-resolution display with zero aggressive compression artifacts.</li>
+                  <li><strong>Fluid Lightbox:</strong> Immersive contemplation mode with smooth blurred backdrops on click.</li>
+                  <li><strong>Wear Your Own Mark:</strong> Set <code>garden-brand</code> to replace the Standard logo with your own wordmark or logo mask, or hide platform chrome completely.</li>
+                </ul>
+              </div>
+              <div class="visual-preview p-2 bg-surface border rounded text-center">
+                <div class="diptych-mockup flex gap-half mb-2">
+                  <div class="mockup-img flex-1 bg-surface-high p-4 text-3xs text-muted rounded">
+                    <span>Photo A (3:2)</span>
+                  </div>
+                  <div class="mockup-img flex-1 bg-surface-high p-4 text-3xs text-muted rounded">
+                    <span>Photo B (3:2)</span>
+                  </div>
+                </div>
+                <p class="text-3xs text-muted font-monospace mb-0">
+                  <code>![Light](a.jpg)</code><br/><code>![Shadow](b.jpg)</code> &rarr; Auto-balanced Diptych
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
 
         {/* 4. Social Proof / Mycelium Preview */}
         {myceliumNotes && myceliumNotes.length > 0 && (
@@ -423,5 +500,25 @@ const titleOverride =
   }
   .check-icon.signal {
     color: var(--signal, #ea580c);
+  }
+
+  .temperament-card {
+    transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+  }
+  .temperament-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-hover);
+  }
+
+  .diptych-mockup .mockup-img {
+    aspect-ratio: 3 / 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px dashed var(--color-border);
+    transition: background var(--transition-fast);
+  }
+  .diptych-mockup .mockup-img:hover {
+    background: var(--color-surface-higher);
   }
 </style>
