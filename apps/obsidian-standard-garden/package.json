@@ -9,6 +9,7 @@
   "dependencies": {
     "@stnd/styles": "workspace:*",
     "@stnd/themes": "workspace:*",
+    "@stnd/utils": "workspace:*",
     "prismjs": "1.30.0"
   },
   "devDependencies": {

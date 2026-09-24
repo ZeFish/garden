@@ -1308,10 +1308,11 @@ body.stnd-adapter:where(.theme-light, .theme-dark) {
 .stnd-adapter .markdown-preview-view [class^="el-"] ul > li + li {
     margin-block-start: 1rlh;
 }
-
+/*
 .stnd-adapter .mod-cm6 .cm-line:not(.HyperMD-list-line) {
     padding-bottom: 1em;
 }
+*/
 
 .stnd-adapter .mod-cm6 .HyperMD-list-line.cm-line {
     padding-top: calc(var(--line-height-normal) * 0.25em);

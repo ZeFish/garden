@@ -128,6 +128,9 @@ importers:
       '@stnd/themes':
         specifier: workspace:*
         version: link:../../packages/themes
+      '@stnd/utils':
+        specifier: workspace:*
+        version: link:../../packages/utils
       prismjs:
         specifier: 1.30.0
         version: 1.30.0

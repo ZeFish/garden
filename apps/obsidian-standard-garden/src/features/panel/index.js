@@ -1,7 +1,12 @@
 "use strict";
 
 const obsidian_1 = require("obsidian");
-const { KNOWN_TOKENS, isPublishIntent } = require("../../constants");
+const {
+  KNOWN_TOKENS,
+  TOKEN_GROUPS,
+  RAW_SANITIZER_MAP,
+  isPublishIntent,
+} = require("../../constants");
 const { StndConfirmModal } = require("../garden/modals/confirm-modal");
 const { StndShareModal } = require("../garden/modals/share-modal");
 const { StndStatusGuideModal } = require("../garden/modals/status-guide-modal.js");
@@ -1101,130 +1106,81 @@ class StandardGardenView extends obsidian_1.ItemView {
 
   // ── Token Groups ──────────────────────────────────────────────────────
 
-  _renderTokenGroups(container, file, fm) {
-    const groups = [
-      {
-        title: "Typography",
-        fields: [
-          {
-            key: "font-text",
-            label: "Body font",
-            type: "text",
-            placeholder: "Inter",
-          },
-          {
-            key: "font-header",
-            label: "Heading font",
-            type: "text",
-            placeholder: "Merriweather",
-          },
-          {
-            key: "font-monospace",
-            label: "Code font",
-            type: "text",
-            placeholder: "Fira Code",
-          },
-          {
-            key: "font-interface",
-            label: "UI font",
-            type: "text",
-            placeholder: "System-UI",
-          },
-          {
-            key: "font-weight-body",
-            label: "Body weight",
-            type: "number",
-            placeholder: "400",
-            step: "50",
-          },
-          {
-            key: "font-weight-header",
-            label: "Heading weight",
-            type: "number",
-            placeholder: "700",
-            step: "50",
-          },
-          {
-            key: "line-height",
-            label: "Line height",
-            type: "number",
-            placeholder: "1.6",
-            step: "0.05",
-          },
-        ],
-      },
-      {
-        title: "Colors — Semantic",
-        fields: [
-          { key: "color-accent", label: "Accent", type: "color" },
-          { key: "color-header", label: "Headings", type: "color" },
-          { key: "color-bold", label: "Bold", type: "color" },
-          { key: "color-italic", label: "Italic", type: "color" },
-        ],
-      },
-      {
-        title: "Colors — Light",
-        fields: [
-          { key: "color-light-foreground", label: "Foreground", type: "color" },
-          { key: "color-light-background", label: "Background", type: "color" },
-          { key: "color-light-accent", label: "Accent", type: "color" },
-          { key: "color-light-red", label: "Red", type: "color" },
-          { key: "color-light-orange", label: "Orange", type: "color" },
-          { key: "color-light-yellow", label: "Yellow", type: "color" },
-          { key: "color-light-green", label: "Green", type: "color" },
-          { key: "color-light-cyan", label: "Cyan", type: "color" },
-          { key: "color-light-blue", label: "Blue", type: "color" },
-          { key: "color-light-purple", label: "Purple", type: "color" },
-          { key: "color-light-pink", label: "Pink", type: "color" },
-        ],
-      },
-      {
-        title: "Colors — Dark",
-        fields: [
-          { key: "color-dark-foreground", label: "Foreground", type: "color" },
-          { key: "color-dark-background", label: "Background", type: "color" },
-          { key: "color-dark-accent", label: "Accent", type: "color" },
-          { key: "color-dark-red", label: "Red", type: "color" },
-          { key: "color-dark-orange", label: "Orange", type: "color" },
-          { key: "color-dark-yellow", label: "Yellow", type: "color" },
-          { key: "color-dark-green", label: "Green", type: "color" },
-          { key: "color-dark-cyan", label: "Cyan", type: "color" },
-          { key: "color-dark-blue", label: "Blue", type: "color" },
-          { key: "color-dark-purple", label: "Purple", type: "color" },
-          { key: "color-dark-pink", label: "Pink", type: "color" },
-        ],
-      },
-      {
-        title: "Vertical Rhythm",
-        fields: [
-          {
-            key: "margin",
-            label: "Base unit",
-            type: "text",
-            placeholder: "1rlh",
-          },
-          {
-            key: "margin-block",
-            label: "Block multiplier",
-            type: "number",
-            placeholder: "2",
-            step: "0.5",
-          },
-        ],
-      },
-    ];
+  _humanizeTokenKey(key) {
+    const customLabels = {
+      "font-text": "Body font",
+      "font-header": "Heading font",
+      "font-monospace": "Code font",
+      "font-interface": "UI font",
+      "font-weight": "Body weight",
+      "font-weight-bold": "Bold weight",
+      "font-header-weight": "Heading weight",
+      "font-header-letter-spacing": "Letter spacing",
+      "font-header-line-height": "Line height",
+      "font-header-style": "Heading style",
+      "font-density": "Font density",
+      "optical-ratio": "Optical ratio",
+      "line-width": "Line width",
+      "body-max-width": "Max width",
+      "margin": "Base unit",
+      "margin-block": "Block multiplier",
+      "foreground": "Foreground",
+      "background": "Background",
+      "accent": "Accent",
+    };
+    if (customLabels[key]) return customLabels[key];
 
-    for (const group of groups) {
+    const clean = key
+      .replace(/^color-(light|dark)-/, "")
+      .replace(/^color-/, "")
+      .replace(/^font-/, "");
+    return clean.charAt(0).toUpperCase() + clean.slice(1).replace(/-/g, " ");
+  }
+
+  _getTokenFieldType(key) {
+    const sanitizer = RAW_SANITIZER_MAP?.get(key);
+    if (
+      sanitizer === "color" ||
+      key.startsWith("color-") ||
+      key === "accent" ||
+      key === "foreground" ||
+      key === "background"
+    ) {
+      return "color";
+    }
+    if (sanitizer === "number") {
+      return "number";
+    }
+    return "text";
+  }
+
+  _renderTokenGroups(container, file, fm) {
+    for (const group of TOKEN_GROUPS) {
       const details = container.createEl("details", {
         cls: "stnd-panel-group stnd-panel-token-group",
       });
-      if (group.open) details.setAttribute("open", "");
       details.createEl("summary", { text: group.title });
 
       const list = details.createEl("div", { cls: "stnd-panel-fields" });
 
-      for (const field of group.fields) {
-        this._renderField(list, file, fm, field);
+      for (const key of group.keys) {
+        const type = this._getTokenFieldType(key);
+        const def = group.defaults?.[key];
+        const placeholder = def ? String(def).replace(/^["']|["']$/g, "") : "";
+        const step =
+          key.includes("line-height") || key.includes("margin")
+            ? "0.05"
+            : key.includes("weight")
+              ? "50"
+              : "1";
+
+        this._renderField(list, file, fm, {
+          key,
+          label: this._humanizeTokenKey(key),
+          type,
+          placeholder,
+          step,
+        });
       }
     }
   }
