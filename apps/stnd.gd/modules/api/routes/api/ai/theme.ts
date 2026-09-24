@@ -116,6 +116,7 @@ Contextual Guidance:
         { role: "system", content: systemPrompt },
         { role: "user", content: userMessage },
       ],
+      max_tokens: 1500,
     });
   } catch (error: any) {
     console.error("Erreur de l'API Cloudflare AI :", error);
@@ -123,12 +124,41 @@ Contextual Guidance:
   }
 
   const raw = (aiResult?.response || "").trim();
-  const cleaned = raw.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
 
-  let tokens: any;
+  let tokens: any = null;
   try {
-    tokens = JSON.parse(cleaned);
+    // 1. Extract from code block if present
+    const codeBlockMatch = raw.match(/```(?:json)?\s*([\s\S]*?)\s*```/i);
+    let jsonString = codeBlockMatch ? codeBlockMatch[1].trim() : raw;
+
+    // 2. If surrounded by text, slice outermost { ... }
+    const firstBrace = jsonString.indexOf("{");
+    const lastBrace = jsonString.lastIndexOf("}");
+    if (firstBrace !== -1 && lastBrace !== -1 && lastBrace > firstBrace) {
+      jsonString = jsonString.slice(firstBrace, lastBrace + 1);
+    }
+
+    // 3. Strip trailing commas before closing braces/brackets
+    jsonString = jsonString.replace(/,\s*([}\]])/g, "$1");
+
+    tokens = JSON.parse(jsonString);
   } catch {
+    // Fallback: extract valid token keys and string values via regex in case of truncated or slight syntax glitch
+    const tokenRegex = /"([a-zA-Z0-9\-_]+)"\s*:\s*"([^"]+)"/g;
+    const extracted: Record<string, string> = {};
+    let m;
+    while ((m = tokenRegex.exec(raw)) !== null) {
+      if (ALL_TOKEN_NAMES.includes(m[1]) && !excludedTokens.has(m[1])) {
+        extracted[m[1]] = m[2];
+      }
+    }
+    if (Object.keys(extracted).length > 0) {
+      tokens = extracted;
+    }
+  }
+
+  if (!tokens || typeof tokens !== "object" || Object.keys(tokens).length === 0) {
+    console.warn("AI returned unparseable theme tokens:", raw);
     return json({ error: "AI returned invalid JSON" }, 502);
   }
 
