@@ -1,5 +1,11 @@
 # stnd-gd
 
+## 0.3.4
+
+### Patch Changes
+
+- Auto-bumped @stnd/cli due to modified code.
+
 ## 0.3.3
 
 ### Patch Changes

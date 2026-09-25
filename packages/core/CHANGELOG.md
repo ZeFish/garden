@@ -1,5 +1,15 @@
 # @stnd/core
 
+## 0.22.42
+
+### Patch Changes
+
+- Auto-bumped @stnd/core due to modified code.
+- Updated dependencies
+- Updated dependencies
+  - @stnd/layout@0.6.10
+  - @stnd/modules@0.6.25
+
 ## 0.22.41
 
 ### Patch Changes
