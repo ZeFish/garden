@@ -236,7 +236,7 @@
 
   .ask-empty p {
     margin: 0.75em 0 0;
-    font-size: var(--size-sm);
+    font-size: var(--scale-d2);
     line-height: 1.55;
   }
 
@@ -248,7 +248,7 @@
     border-radius: var(--radius);
     background: color-mix(in oklab, var(--color-accent), transparent 88%);
     color: var(--color-foreground);
-    font-size: var(--size-sm);
+    font-size: var(--scale-d2);
     line-height: 1.5;
     white-space: pre-wrap;
   }
@@ -259,7 +259,7 @@
     max-width: 100%;
     padding-block: var(--space);
     font-family: var(--font-text, inherit);
-    font-size: var(--size);
+    font-size: var(--scale);
     line-height: 1.65;
     color: var(--color-foreground);
   }
@@ -268,7 +268,7 @@
     display: inline-flex;
     align-items: center;
     gap: var(--space-d4, 0.35rem);
-    font-size: var(--size-xs);
+    font-size: var(--scale-d3);
     font-family: var(--font-monospace, monospace);
     color: var(--color-muted);
     margin-bottom: var(--space-half);
@@ -317,8 +317,8 @@
   .a-body :global(code) {
     font-size: 0.9em;
     padding: 0.1em 0.3em;
-    border-radius: var(--radius-sm, 3px);
-    background: var(--color-surface-highest, rgba(125, 125, 125, 0.15));
+    border-radius: var(--radius, 3px);
+    background: var(--color-surface-dark-1);
   }
 
 
@@ -336,7 +336,7 @@
       transparent 40%
     );
     color: var(--color-muted);
-    font-size: var(--size-2xs, 0.75rem);
+    font-size: var(--scale-d4, 0.75rem);
   }
 
   @keyframes breathe {
@@ -377,7 +377,7 @@
     border-radius: 0;
     box-shadow: none;
     outline: none;
-    font-size: var(--size-sm);
+    font-size: var(--scale-d2);
     color: var(--color-foreground);
     caret-color: var(--color-accent);
   }
@@ -404,7 +404,7 @@
   }
 
   .send:hover:not(:disabled) {
-    background: var(--color-surface-highest);
+    background: var(--color-surface-light-3);
   }
 
   .send:disabled {

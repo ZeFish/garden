@@ -244,7 +244,7 @@
     border-radius: 0;
     box-shadow: none !important;
     outline: none !important;
-    font-size: var(--size-sm);
+    font-size: var(--scale-d2);
     color: var(--color-foreground);
     caret-color: var(--color-accent);
     text-align: center;
@@ -337,7 +337,7 @@
     justify-content: center;
     gap: 0.8em;
     margin-top: 0.5em;
-    font-size: var(--size-2xs, 0.75rem);
+    font-size: var(--scale-d4, 0.75rem);
     color: var(--color-muted);
     animation: fadeIn var(--transition-fast, 0.15s) ease-out;
   }
@@ -352,7 +352,7 @@
     border: none;
     border-radius: 999px;
     box-shadow: none;
-    font-size: var(--size-2xs, 0.75rem);
+    font-size: var(--scale-d4, 0.75rem);
     color: var(--color-accent);
     cursor: pointer;
     transition: all var(--transition-fast, 0.15s ease);
@@ -383,7 +383,7 @@
     align-items: center;
     gap: 0.4em;
     margin-bottom: 0.35em;
-    font-size: var(--size-2xs, 0.7rem);
+    font-size: var(--scale-d4, 0.7rem);
     letter-spacing: 0.1em;
     text-transform: uppercase;
     color: var(--color-muted);
@@ -395,7 +395,7 @@
 
   .hyphe-answer-body {
     margin: 0;
-    font-size: var(--size-sm);
+    font-size: var(--scale-d2);
     line-height: 1.65;
     color: var(--color-foreground);
     word-break: break-word;
@@ -476,7 +476,7 @@
     justify-content: center;
     gap: 0.35rem;
     margin-top: 0.25rem;
-    font-size: var(--size-3xs, 0.7rem);
+    font-size: var(--scale-d5, 0.7rem);
     flex-wrap: wrap;
   }
 

@@ -250,7 +250,7 @@ class AddTokenWidget extends WidgetType {
         dropdown.style.overflowY = "auto";
         dropdown.style.minWidth = "220px";
         dropdown.style.fontFamily = "var(--font-monospace, monospace)";
-        dropdown.style.fontSize = "var(--size-xs, 0.75rem)";
+        dropdown.style.fontSize = "var(--scale-d3, 0.75rem)";
         activeDropdown = dropdown;
 
         // Build grouped list

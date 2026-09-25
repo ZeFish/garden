@@ -181,13 +181,13 @@
     height: var(--space-d2);
     border: none;
     background: transparent;
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius);
     color: var(--color-muted);
     cursor: pointer;
   }
 
   .note-actions__trigger:hover {
-    background: var(--color-surface-high);
+    background: var(--color-surface-light-2);
     color: var(--color-foreground);
   }
 

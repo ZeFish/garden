@@ -64,14 +64,14 @@ const noteList = notes || (note ? [note] : []);
     .note-meta {
       margin-block-start: var(--space-d2);
       font-family: var(--font-interface);
-      font-size: var(--size-2xs);
+      font-size: var(--scale-d4);
       color: var(--color-subtle) !important;
       a {
         text-decoration: none;
       }
     }
     .note-title {
-      font-size: var(--size);
+      font-size: var(--scale);
 
       margin-block: 0;
       margin-block-end: var(--space-d2);
@@ -89,24 +89,24 @@ const noteList = notes || (note ? [note] : []);
       }
     }
     p {
-      font-size: var(--size-xs);
+      font-size: var(--scale-d3);
       color: var(--color-muted);
       margin-top: var(--space);
       padding-top: 0;
     }
 
     &:hover {
-      background-color: var(--color-surface);
+      background-color: var(--color-surface-light-1);
       box-shadow: var(--shadow-raised), var(--shadow-glow);
     }
     &:has(.note-title a:active) {
-      background-color: var(--color-surface-low); /* Or your hover style */
+      background-color: var(--color-surface-dark-1);
       box-shadow: var(--shadow-ring), var(--shadow-glow), var(--shadow-inset);
     }
   }
 
   .note-card.selected {
-    background-color: var(--color-surface-lower);
+    background-color: var(--color-surface-dark-1);
     box-shadow: var(--shadow-inset);
   }
 

@@ -221,7 +221,7 @@
     margin: var(--space) 0;
     font-family: var(--font-serif, Georgia, serif);
     font-style: italic;
-    font-size: var(--size-sm);
+    font-size: var(--scale-d2);
     color: var(--color-muted);
     max-width: 100%;
   }
@@ -266,7 +266,7 @@
   }
 
   .path-label {
-    font-size: var(--size-sm);
+    font-size: var(--scale-d2);
     font-weight: 600;
     color: var(--color-muted);
     white-space: nowrap;
@@ -276,7 +276,7 @@
   .path-desc {
     flex: 1;
     min-width: 0;
-    font-size: var(--size-2xs, 0.7rem);
+    font-size: var(--scale-d4, 0.7rem);
     color: var(--color-subtle);
     white-space: nowrap;
     overflow: hidden;
@@ -296,11 +296,11 @@
 
   .path:hover,
   .path:focus-visible {
-    background: var(--color-surface-highest);
+    background: var(--color-surface-light-3);
     box-shadow: var(--shadow);
   }
   .path:active {
-    background: var(--color-surface-low);
+    background: var(--color-surface-dark-1);
     box-shadow: var(--shadow-inset);
   }
 

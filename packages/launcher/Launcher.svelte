@@ -729,7 +729,7 @@
     padding-top: var(--launcher-top, 15vh);
     font-family: var(--font-interface, sans-serif);
     &:has(.std-launcher-body.fill) {
-      padding-top: var(--gap-body);
+      padding-top: var(--page-padding);
     }
   }
 
@@ -756,7 +756,7 @@
     width: 100%;
     max-width: 60vw;
     font-family: var(--font-interface);
-    background: var(--color-surface-high);
+    background: var(--color-surface-light-2);
     border-radius: var(--radius);
     border: 0;
     box-shadow: var(--shadow-raised), var(--shadow-xl);
@@ -774,7 +774,7 @@
       max-width: 70vw;
     }
     &.fill {
-      max-width: calc(100% - (var(--gap-body) * 2));
+      max-width: calc(100% - (var(--page-padding) * 2));
     }
   }
 
@@ -782,7 +782,7 @@
   .std-launcher-header {
     padding: 0 var(--space-d2);
     box-shadow: var(--shadow);
-    background-color: var(--color-surface-high);
+    background-color: var(--color-surface-light-2);
     text-shadow: none !important;
     box-shadow: var(--shadow-raised), var(--shadow-glow);
     position: relative;
@@ -818,7 +818,7 @@
   }
   .std-launcher-back-btn:hover {
     color: var(--color-foreground);
-    background: var(--color-surface-highest);
+    background: var(--color-surface-light-3);
   }
 
   .std-launcher-search-area {
@@ -845,7 +845,7 @@
     position: absolute;
     left: 50%;
     transform: translateX(-50%);
-    font-size: var(--size-sm);
+    font-size: var(--scale-d2);
     color: var(--color-muted);
     font-weight: 600;
     font-family: var(--font-interface, sans-serif);
@@ -866,7 +866,7 @@
     outline: none !important;
     font-weight: 600;
     font-family: var(--font-interface, sans-serif);
-    font-size: var(--size-sm);
+    font-size: var(--scale-d2);
     color: var(--color-muted);
     caret-color: var(--color-accent);
     margin: 0;
@@ -897,7 +897,7 @@
   }
   .std-launcher-close-btn:hover {
     color: var(--color-foreground);
-    background: var(--color-surface-highest);
+    background: var(--color-surface-light-3);
   }
 
   /* Body */
@@ -949,7 +949,7 @@
   }
 
   .std-launcher-body.fill {
-    max-height: calc(100% - (var(--gap-body) * 2)) !important;
+    max-height: calc(100% - (var(--page-padding) * 2)) !important;
   }
 
   /* List Items */
@@ -973,7 +973,7 @@
 
   .std-launcher-item-title {
     color: var(--color-muted);
-    font-size: var(--size-sm);
+    font-size: var(--scale-d2);
     text-overflow: ellipsis;
     white-space: nowrap;
     overflow: hidden;
@@ -982,7 +982,7 @@
   }
 
   .std-launcher-item-desc {
-    font-size: var(--size-2xs);
+    font-size: var(--scale-d4);
     color: var(--color-subtle);
     font-weight: 400;
     text-align: left;
@@ -1000,7 +1000,7 @@
 
   .std-launcher-item:hover,
   .std-launcher-item.active {
-    background: var(--color-surface-highest);
+    background: var(--color-surface-light-3);
     box-shadow: var(--shadow);
     .std-launcher-item-icon {
       color: var(--color-accent);
@@ -1017,7 +1017,7 @@
 
   .std-launcher-item:active {
     box-shadow: var(--shadow-inset);
-    background: var(--color-surface-low);
+    background: var(--color-surface-dark-1);
   }
   .std-launcher-item-content {
     flex: 1;
@@ -1063,7 +1063,7 @@
     font-size: var(--scale-d2, 0.75rem);
     color: var(--color-muted);
     border-top: var(--border);
-    background-color: var(--color-surface-high);
+    background-color: var(--color-surface-light-2);
     box-shadow: var(--shadow);
     flex-shrink: 0;
   }
@@ -1086,7 +1086,7 @@
   }
 
   .std-launcher-user:hover {
-    background: var(--color-surface-highest);
+    background: var(--color-surface-light-3);
     color: var(--color-foreground);
   }
 
@@ -1108,8 +1108,8 @@
     font-family: var(--font-mono, monospace);
     font-size: var(--scale-d3, 0.7rem);
     padding: 1px var(--space-d4);
-    border-radius: var(--radius-sm, 3px);
-    background: var(--color-surface-highest);
+    border-radius: var(--radius);
+    background: var(--color-surface-light-3);
     border: var(--border);
     color: var(--color-foreground);
   }

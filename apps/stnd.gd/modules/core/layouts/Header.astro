@@ -120,7 +120,7 @@ const isProfile = primaryTitle === "";
   .stnd-brand-custom .stnd-brand-image {
     display: inline-flex;
     align-items: center;
-    height: calc(var(--size-base) * 1.5);
+    height: calc(var(--scale) * 1.5);
     background-color: var(--color-foreground);
     -webkit-mask-image: var(--stnd-brand-src);
     mask-image: var(--stnd-brand-src);
@@ -136,7 +136,7 @@ const isProfile = primaryTitle === "";
      while remaining invisible so only the background-color + mask is rendered. */
   .stnd-brand-custom .stnd-brand-image img {
     display: block;
-    height: calc(var(--size-base) * 1.5);
+    height: calc(var(--scale) * 1.5);
     width: auto;
     max-width: 12rem;
     max-height: none;
@@ -148,7 +148,7 @@ const isProfile = primaryTitle === "";
   }
 
   .stnd-brand-custom span {
-    font-size: var(--size-base);
+    font-size: var(--scale);
     font-weight: var(--font-header-weight);
   }
 </style>

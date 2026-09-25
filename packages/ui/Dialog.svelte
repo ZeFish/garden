@@ -49,10 +49,10 @@
     height: var(--dialog-height, auto);
     max-height: var(--dialog-max-height, 88vh);
     overflow: hidden;
-    background: var(--color-surface-low);
+    background: var(--color-surface-light-2);
     color: var(--color-foreground);
     border: var(--border, 1px solid var(--color-border));
-    border-radius: var(--radius-lg);
+    border-radius: var(--radius);
     box-shadow: var(--shadow-xl, var(--shadow));
   }
   .std-modal[open] { display: flex; flex-direction: column; }

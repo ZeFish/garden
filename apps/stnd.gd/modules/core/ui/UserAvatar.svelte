@@ -88,7 +88,7 @@
     flex-direction: column;
     gap: var(--space-d8, 6px);
     padding: var(--space-d8, 6px) 2px;
-    font-size: var(--size-2xs, 11px);
+    font-size: var(--scale-d4, 11px);
     text-align: left;
   }
 

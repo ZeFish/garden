@@ -144,7 +144,7 @@
     border: 1px solid var(--color-border);
     background: var(--color-background-subtle);
     font-family: var(--font-mono);
-    font-size: var(--size-sm);
+    font-size: var(--scale-d2);
   }
 
   .url-input:focus {
@@ -181,6 +181,6 @@
   }
 
   .icon-large {
-    font-size: var(--size-2xl);
+    font-size: var(--scale-4);
   }
 </style>

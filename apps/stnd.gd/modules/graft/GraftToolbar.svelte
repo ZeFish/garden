@@ -150,7 +150,7 @@
     background: transparent;
     border: none;
     font-family: var(--font-text);
-    font-size: var(--size-sm);
+    font-size: var(--scale-d2);
     padding: var(--space-d3) var(--space-d2);
     display: flex;
     align-items: center;

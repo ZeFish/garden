@@ -108,8 +108,8 @@ const bubbleIcons = Object.fromEntries(
                 </select>
             </div-->
       <div class="toolbar__item">
-        <span class="toolbar__label">Measure</span>
-        <select id="select-line-width">
+        <span class="toolbar__label">Prose Width</span>
+        <select id="select-prose-width">
           <option value="40ch">40ch</option>
           <option value="50ch">50ch</option>
           <option value="60ch" selected>60ch</option>
@@ -210,7 +210,7 @@ const bubbleIcons = Object.fromEntries(
     align-items: center;
     width: 100%;
     gap: 0;
-    padding: var(--gap-body);
+    padding: var(--page-padding);
     /*padding-bottom: 8rem;  Space for the floating footer */
   }
 
@@ -223,8 +223,8 @@ const bubbleIcons = Object.fromEntries(
     align-items: center;
     justify-items: center;
     gap: 0;
-    padding: var(--space-d4) var(--space-d4) var(--space-d4) var(--space);
-    background: var(--color-surface-low);
+    padding: var(--space-half) var(--space-half) var(--space-half) var(--space);
+    background: var(--color-surface-light-1);
     border-radius: 999px;
     box-shadow: var(--shadow-hover);
   }
@@ -240,12 +240,12 @@ const bubbleIcons = Object.fromEntries(
     flex-direction: column;
     align-items: center;
     gap: var(--trim);
-    font-size: var(--size-xs);
+    font-size: var(--scale-d3);
   }
 
   .toolbar__label {
     font-family: var(--font-monospace);
-    font-size: var(--size-2xs);
+    font-size: var(--scale-d4);
     text-transform: uppercase;
     color: var(--color-muted);
     margin-top: 0;
@@ -290,7 +290,7 @@ const bubbleIcons = Object.fromEntries(
     width: 100%;
     box-sizing: border-box;
 
-    max-width: var(--line-width, 65ch);
+    max-width: var(--prose-width, 65ch);
     align-items: stretch;
     background: var(--color-background);
     padding: var(--space-2);
@@ -309,7 +309,7 @@ const bubbleIcons = Object.fromEntries(
   /* CodeMirror Container Fixes */
   .editor__codemirror {
     font-family: var(--font-text);
-    font-size: var(--size-base, var(--space-base, 1rem));
+    font-size: var(--scale, var(--space-base, 1rem));
     flex-grow: 1;
     width: 100%;
     min-width: 0;
@@ -326,7 +326,7 @@ const bubbleIcons = Object.fromEntries(
     align-items: center;
     justify-content: flex-end;
     width: 100%;
-    max-width: var(--line-width, 80ch);
+    max-width: var(--prose-width, 80ch);
   }
 
   .editor__footer-container {
@@ -362,10 +362,10 @@ const bubbleIcons = Object.fromEntries(
     overflow-y: auto;
     min-width: 220px;
     font-family: var(--font-monospace, monospace);
-    font-size: var(--size-xs, 0.75rem);
+    font-size: var(--scale-d3, 0.75rem);
   }
   .cm-token-group-title {
-    font-size: var(--size-2xs, 0.65rem);
+    font-size: var(--scale-d4, 0.65rem);
     text-transform: uppercase;
     color: var(--color-muted, #78716c);
     padding: var(--space-d3, 0.35rem) var(--space-d3, 0.5rem)
@@ -418,7 +418,7 @@ const bubbleIcons = Object.fromEntries(
     align-items: center;
     gap: var(--space-d4, 0.25rem);
     padding: var(--space-d4, 0.25rem) var(--space-d3, 0.5rem);
-    background: var(--color-surface-high, #1e1e1e);
+    background: var(--color-surface-light-2);
     color: var(--color-foreground, #fff);
     border-radius: 999px;
     box-shadow: var(--shadow-raised, 0 4px 14px rgba(0, 0, 0, 0.25));
@@ -722,7 +722,7 @@ const bubbleIcons = Object.fromEntries(
 
     // Listeners for regular select dropdowns
     // Only wire controls that actually exist in the DOM for this toolbar
-    ["optical-ratio", "line-width"].forEach((id) => {
+    ["optical-ratio", "prose-width"].forEach((id) => {
       document
         .getElementById(`select-${id}`)
         ?.addEventListener("change", (e) => {
@@ -839,10 +839,10 @@ const bubbleIcons = Object.fromEntries(
       }
 
       // Sync measure select
-      const measureVal = cssVar("--line-width") || cssVar("--measure");
+      const measureVal = cssVar("--prose-width") || cssVar("--line-width");
       if (measureVal) {
         const measureSelect = document.getElementById(
-          "select-line-width",
+          "select-prose-width",
         ) as HTMLSelectElement | null;
         if (measureSelect) {
           const opts = Array.from(measureSelect.options);

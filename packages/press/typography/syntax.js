@@ -542,20 +542,38 @@ ${card}
   return html;
 });
 
-// Container variants - hero block (with ::end for multi-paragraph content)
-registerPattern("hero-block", { type: "block", priority: 40 }, (match) => {
+// Container variants - full block (with ::end for multi-paragraph content)
+registerPattern("full-block", { type: "block", priority: 40 }, (match) => {
   const align = (match.args || "").trim();
   const alignClass = align ? `text-${align}` : "";
-  return `<div class="container-hero ${alignClass}">
+  return `<div class="container-full ${alignClass}">
 
 ${match.content}
 
 </div>\n`;
 });
 
-// Container variants
+registerPattern("hero-block", { type: "block", priority: 40 }, (match) => {
+  const align = (match.args || "").trim();
+  const alignClass = align ? `text-${align}` : "";
+  return `<div class="container-full ${alignClass}">
+
+${match.content}
+
+</div>\n`;
+});
+
+// Container variants - narrow
+registerPattern("narrow", { type: "block", priority: 40 }, (match) => {
+  return `<div class="container-narrow">
+
+${match.content}
+
+</div>\n`;
+});
+
 registerPattern("small", { type: "block", priority: 40 }, (match) => {
-  return `<div class="container-small">
+  return `<div class="container-narrow">
 
 ${match.content}
 
@@ -570,9 +588,25 @@ ${match.content}
 </div>\n`;
 });
 
-// Feature block (with ::end for multi-paragraph content)
+// Wide block (with ::end for multi-paragraph content)
+registerPattern("wide-block", { type: "block", priority: 40 }, (match) => {
+  return `<div class="container-wide">
+
+${match.content}
+
+</div>\n`;
+});
+
+registerPattern("wide", { type: "block", priority: 40 }, (match) => {
+  return `<div class="container-wide">
+
+${match.content}
+
+</div>\n`;
+});
+
 registerPattern("feature-block", { type: "block", priority: 40 }, (match) => {
-  return `<div class="container-feature">
+  return `<div class="container-wide">
 
 ${match.content}
 

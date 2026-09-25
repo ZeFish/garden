@@ -10,12 +10,11 @@
  */
 
 const LAYOUT_KEYWORDS = new Set([
+  "narrow",
+  "wide",
+  "full",
   "full-bleed",
   "breakout",
-  "hero",
-  "full",
-  "editorial",
-  "feature",
 ]);
 
 function extractLayoutAndAlt(rawOption, defaultAlt) {

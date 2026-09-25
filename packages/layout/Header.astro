@@ -308,8 +308,8 @@ const renderedItems = safeItems.map((item) => {
     right: 0;
     z-index: 300;
     min-height: 0;
-    padding-inline: var(--gap-body);
-    padding-block: var(--space-d2);
+    padding-inline: var(--page-padding);
+    padding-block: var(--space-half);
     background: var(--color-glass);
     backdrop-filter: var(--filter-glass);
     border-bottom: var(--border);
@@ -330,7 +330,7 @@ const renderedItems = safeItems.map((item) => {
     backdrop-filter: none;
     border-bottom-color: transparent;
     box-shadow: none;
-    padding-block-start: var(--gap-body);
+    padding-block-start: var(--page-padding);
   }
 
   .stnd-header.is-scrolled {
@@ -349,14 +349,14 @@ const renderedItems = safeItems.map((item) => {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    max-width: var(--body-max-width, 100%);
+    max-width: var(--page-max-width);
     margin-inline: auto;
     pointer-events: auto;
   }
 
   /* ── Brand ── */
   .stnd-header-brand {
-    font-size: var(--size-base);
+    font-size: var(--scale);
     font-weight: var(--font-header-weight);
     text-decoration: none;
     color: var(--color-foreground);
@@ -379,7 +379,7 @@ const renderedItems = safeItems.map((item) => {
   }
 
   .stnd-header-menu-desktop a {
-    font-size: var(--size-sm);
+    font-size: var(--scale-d2);
     text-decoration: none;
     color: var(--color-muted);
   }
@@ -485,7 +485,7 @@ const renderedItems = safeItems.map((item) => {
     }
 
     .stnd-header-menu-mobile a {
-      font-size: var(--size-2xl);
+      font-size: var(--scale-4);
       font-weight: var(--font-header-weight);
       color: var(--color-foreground);
       text-decoration: none;
@@ -503,7 +503,7 @@ const renderedItems = safeItems.map((item) => {
   .stnd-slot-br {
     position: fixed;
     z-index: 290;
-    bottom: var(--gap-body);
+    bottom: var(--page-padding);
 
     transition:
       transform var(--duration-slow) var(--ease-stnd),
@@ -515,11 +515,11 @@ const renderedItems = safeItems.map((item) => {
   }
 
   .stnd-slot-bl {
-    left: var(--gap-body);
+    left: var(--page-padding);
   }
 
   .stnd-slot-br {
-    right: var(--gap-body);
+    right: var(--page-padding);
   }
 
   :global(:is(.stnd-slot-bl, .stnd-slot-bl) a) {

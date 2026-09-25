@@ -560,7 +560,7 @@
     min-height: 100%;
     background: var(--color-background);
     font-family: var(--font-interface, var(--font-sans, system-ui));
-    font-size: var(--size-sm, 0.875rem);
+    font-size: var(--scale-d2, 0.875rem);
     color: var(--color-foreground);
   }
 
@@ -580,7 +580,7 @@
   }
 
   .sv-sidebar-title {
-    font-size: var(--size-xs, 0.75rem);
+    font-size: var(--scale-d3, 0.75rem);
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.05em;
@@ -608,7 +608,7 @@
     border-radius: var(--radius, 6px);
     background: transparent;
     color: var(--color-muted, #666);
-    font-size: var(--size-sm, 0.85rem);
+    font-size: var(--scale-d2, 0.85rem);
     font-family: inherit;
     cursor: pointer;
     transition: all 0.15s ease;
@@ -647,7 +647,7 @@
   }
 
   .sv-header h2 {
-    font-size: var(--size-lg, 1.25rem);
+    font-size: var(--scale-2, 1.25rem);
     font-weight: 700;
     margin: 0;
   }
@@ -655,7 +655,7 @@
   .sv-header p {
     margin: var(--space-d8, 0.25rem) 0 0;
     color: var(--color-muted, #666);
-    font-size: var(--size-sm, 0.85rem);
+    font-size: var(--scale-d2, 0.85rem);
   }
 
   /* ─── Sections ──────────────────────────────────────────── */
@@ -669,7 +669,7 @@
   }
 
   .sv-row-label {
-    font-size: var(--size-xs, 0.75rem);
+    font-size: var(--scale-d3, 0.75rem);
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.04em;
@@ -706,7 +706,7 @@
   }
 
   .sv-desc {
-    font-size: var(--size-xs, 0.8rem);
+    font-size: var(--scale-d3, 0.8rem);
     color: var(--color-muted, #888);
     margin-top: 1px;
   }
@@ -718,7 +718,7 @@
     border: var(--border, 1px solid #ddd);
     background: var(--color-background);
     color: var(--color-foreground);
-    font-size: var(--size-xs, 0.8rem);
+    font-size: var(--scale-d3, 0.8rem);
     font-family: inherit;
     min-width: 140px;
   }
@@ -782,7 +782,7 @@
     border: none;
     background: transparent;
     color: var(--color-muted, #888);
-    font-size: var(--size-xs, 0.8rem);
+    font-size: var(--scale-d3, 0.8rem);
     font-family: inherit;
     cursor: pointer;
     transition: all 0.15s;
@@ -818,7 +818,7 @@
     border-radius: var(--radius, 8px);
     background: var(--color-background);
     color: var(--color-muted, #888);
-    font-size: var(--size-xs, 0.8rem);
+    font-size: var(--scale-d3, 0.8rem);
     font-family: inherit;
     cursor: pointer;
     transition: all 0.15s;
@@ -870,7 +870,7 @@
     border: none;
     background: transparent;
     color: var(--color-foreground);
-    font-size: var(--size-xs, 0.8rem);
+    font-size: var(--scale-d3, 0.8rem);
     font-family: inherit;
     text-align: right;
     outline: none;
@@ -885,7 +885,7 @@
       var(--color-background)
     );
     color: var(--color-muted, #888);
-    font-size: var(--size-xs, 0.75rem);
+    font-size: var(--scale-d3, 0.75rem);
     border-left: var(--border, 1px solid #ddd);
   }
 
@@ -909,7 +909,7 @@
   .sv-btn {
     padding: var(--space-d4, 0.4rem) var(--space-d2, 0.75rem);
     border-radius: var(--radius, 6px);
-    font-size: var(--size-xs, 0.8rem);
+    font-size: var(--scale-d3, 0.8rem);
     font-family: inherit;
     cursor: pointer;
     transition: all 0.15s;

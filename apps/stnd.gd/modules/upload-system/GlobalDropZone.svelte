@@ -452,7 +452,7 @@ ${imageMarkdownLines.join("\n")}
     box-shadow: var(--shadow-lg);
     transform: scale(0.9);
     transition: transform var(--transition);
-    max-width: var(--line-width-sm);
+    max-width: var(--prose-width);
   }
 
   .global-drop-zone.visible .drop-zone-content {
@@ -460,7 +460,7 @@ ${imageMarkdownLines.join("\n")}
   }
 
   .drop-zone-icon {
-    font-size: var(--size-4xl);
+    font-size: var(--scale-6);
     margin-bottom: var(--space-2);
     color: var(--color-accent);
   }
@@ -472,14 +472,14 @@ ${imageMarkdownLines.join("\n")}
   }
 
   .drop-zone-text {
-    font-size: var(--size-lg);
+    font-size: var(--scale-2);
     font-weight: 500;
     margin-bottom: var(--space);
     font-family: var(--font-header);
   }
 
   .drop-zone-subtext {
-    font-size: var(--size-base);
+    font-size: var(--scale);
     opacity: 0.6;
     line-height: var(--line-height-compact);
   }

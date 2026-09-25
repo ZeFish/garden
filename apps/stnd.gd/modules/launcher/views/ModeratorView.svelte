@@ -671,18 +671,18 @@
     border: none;
     background: transparent;
     color: var(--color-foreground);
-    font-size: var(--size-xs);
+    font-size: var(--scale-d3);
     cursor: pointer;
     text-align: left;
     transition: background 0.15s ease;
   }
 
   .sidebar-item:hover {
-    background: var(--color-surface-higher);
+    background: var(--color-surface-light-2);
   }
 
   .sidebar-item.active {
-    background: var(--color-surface);
+    background: var(--color-surface-dark-1);
     color: var(--color-foreground);
     box-shadow: var(--shadow-ring), var(--shadow-inset);
   }
@@ -735,7 +735,7 @@
   }
 
   .user-profile-tile.active {
-    background: var(--color-surface-high);
+    background: var(--color-surface-light-2);
     border-color: var(--color-border);
   }
 
@@ -830,7 +830,7 @@
   }
 
   .stat-card {
-    background: var(--color-surface-low, rgba(0, 0, 0, 0.02));
+    background: var(--color-surface-dark-1);
     border: 1px solid var(--color-border);
     border-radius: 10px;
     padding: var(--space-half) var(--space);
@@ -855,7 +855,7 @@
 
   /* Inset Grouped Cards */
   .settings-group {
-    background: var(--color-surface-low, rgba(0, 0, 0, 0.02));
+    background: var(--color-surface-dark-1);
     border: 1px solid var(--color-border);
     border-radius: 10px;
     overflow: hidden;
@@ -886,7 +886,7 @@
   }
 
   .settings-row.clickable:hover {
-    background: var(--color-surface-high);
+    background: var(--color-surface-light-2);
   }
 
   .row-label {
@@ -929,7 +929,7 @@
     align-items: center;
     gap: 6px;
     padding: 2px 7px 2px 3px;
-    background: var(--color-surface-high, rgba(0, 0, 0, 0.05));
+    background: var(--color-surface-light-2);
     border: 1px solid var(--color-border);
     border-radius: 6px;
     vertical-align: middle;
@@ -944,7 +944,7 @@
     border-radius: 4px;
     flex-shrink: 0;
     display: block;
-    background: var(--color-surface-low, rgba(0, 0, 0, 0.05));
+    background: var(--color-surface-dark-1);
   }
 
   :global(.inline-media-badge .media-alt-label) {

@@ -27,23 +27,25 @@ interface Props {
 
 function cleanHeadingText(raw: string): string {
   if (!raw) return "";
-  return raw
-    .replace(/<[^>]+>/g, "")
-    // Decode common numeric and named entities
-    .replace(/&#(\d+);/g, (_, dec) => String.fromCharCode(dec))
-    .replace(/&#x([0-9a-f]+);/gi, (_, hex) =>
-      String.fromCharCode(parseInt(hex, 16)),
-    )
-    .replace(/&nbsp;/gi, " ")
-    .replace(/&amp;/gi, "&")
-    .replace(/&quot;/gi, '"')
-    .replace(/&apos;|&#39;/gi, "'")
-    .replace(/&lt;/gi, "<")
-    .replace(/&gt;/gi, ">")
-    // Replace non-breaking and special spaces with standard space
-    .replace(/[\u00A0\u1680\u2000-\u200A\u202F\u205F\u3000]/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
+  return (
+    raw
+      .replace(/<[^>]+>/g, "")
+      // Decode common numeric and named entities
+      .replace(/&#(\d+);/g, (_, dec) => String.fromCharCode(dec))
+      .replace(/&#x([0-9a-f]+);/gi, (_, hex) =>
+        String.fromCharCode(parseInt(hex, 16)),
+      )
+      .replace(/&nbsp;/gi, " ")
+      .replace(/&amp;/gi, "&")
+      .replace(/&quot;/gi, '"')
+      .replace(/&apos;|&#39;/gi, "'")
+      .replace(/&lt;/gi, "<")
+      .replace(/&gt;/gi, ">")
+      // Replace non-breaking and special spaces with standard space
+      .replace(/[\u00A0\u1680\u2000-\u200A\u202F\u205F\u3000]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim()
+  );
 }
 
 const { headings, minHeadings = 2, breakpoint = 1100 } = Astro.props;
@@ -121,7 +123,7 @@ const tocHeadings = (headings || [])
     opacity: 1;
     background: color-mix(
       in oklab,
-      var(--color-surface, var(--color-background)) 92%,
+      var(--color-surface-light-1, var(--color-background)) 92%,
       transparent
     );
     backdrop-filter: var(--filter-glass, blur(20px)) saturate(160%);
@@ -138,7 +140,10 @@ const tocHeadings = (headings || [])
     top: 0.75rem;
     bottom: 0.75rem;
     width: 1px;
-    background: var(--color-border, color-mix(in oklab, var(--color-foreground) 8%, transparent));
+    background: var(
+      --color-border,
+      color-mix(in oklab, var(--color-foreground) 8%, transparent)
+    );
     pointer-events: none;
     z-index: 1;
     transition: opacity var(--duration-fast, 0.25s) ease;
@@ -168,7 +173,7 @@ const tocHeadings = (headings || [])
 
   .toc-header-title {
     font-family: var(--font-monospace, monospace);
-    font-size: var(--size-2xs, 0.65rem);
+    font-size: var(--scale-d4, 0.65rem);
     letter-spacing: 0.12em;
     text-transform: uppercase;
     color: var(--color-muted);
@@ -180,6 +185,7 @@ const tocHeadings = (headings || [])
     max-height: 1.5rem;
     opacity: 1;
     margin-bottom: 0.5rem;
+    margin-top: 0;
     padding-bottom: 0.35rem;
     border-bottom: 1px solid
       color-mix(in oklab, var(--color-foreground) 7%, transparent);
@@ -196,6 +202,7 @@ const tocHeadings = (headings || [])
     overflow-y: auto;
     overflow-x: hidden;
     padding-right: 1px;
+    margin-top: 0;
   }
 
   .toc-list::-webkit-scrollbar {
@@ -229,7 +236,7 @@ const tocHeadings = (headings || [])
   /* Label */
   .toc-label {
     font-family: var(--font-interface, sans-serif);
-    font-size: var(--size-xs, 0.8125rem);
+    font-size: var(--scale-d3, 0.8125rem);
     color: var(--color-muted);
     text-align: right;
     line-height: 1.35;
@@ -253,7 +260,7 @@ const tocHeadings = (headings || [])
   }
 
   .toc-item[data-depth="3"] .toc-label {
-    font-size: var(--size-2xs, 0.725rem);
+    font-size: var(--scale-d4, 0.725rem);
     opacity: 0.65;
     padding-right: 4px;
   }
@@ -323,8 +330,9 @@ const tocHeadings = (headings || [])
 <script>
   document.addEventListener("astro:page-load", () => {
     const toc = document.querySelector<HTMLElement>(".stnd-toc");
-    const tocLinks =
-      document.querySelectorAll<HTMLElement>(".toc-item[data-slug]");
+    const tocLinks = document.querySelectorAll<HTMLElement>(
+      ".toc-item[data-slug]",
+    );
     if (tocLinks.length === 0) return;
 
     if (toc) {

@@ -145,14 +145,14 @@
 
 <style>
   .protocol-content h5 {
-    font-size: var(--size-sm);
+    font-size: var(--scale-d2);
     color: var(--color-accent);
     line-height: var(--line-tight, 1.25);
     margin: 0 0 var(--space-d6) 0 !important;
   }
 
   .protocol-content .desc {
-    font-size: var(--size-xs);
+    font-size: var(--scale-d3);
     line-height: var(--line-normal, 1.45);
     margin: 0 !important;
   }

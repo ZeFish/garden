@@ -534,7 +534,7 @@ const titleOverride =
     position: relative;
     transition: all var(--transition-fast);
     box-shadow: var(--shadow);
-    font-size: vavr(--size-2xs);
+    font-size: var(--scale-d4);
   }
   .tier-card:hover {
     transform: translateY(-2px);
@@ -542,9 +542,9 @@ const titleOverride =
   }
   .tier-card.featured {
     box-shadow: var(--shadow-raised), var(--shadow-glow);
-    background: var(--color-surface);
+    background: var(--color-surface-light-1);
     &:hover {
-        background: var(--color-surface-high);
+        background: var(--color-surface-light-2);
         box-shadow: var(--shadow-raised), var(--shadow-glow), var(--shadow-lg);
     }
   }
@@ -972,7 +972,7 @@ const titleOverride =
   }
   .growth-step {
     font-family: var(--font-monospace);
-    font-size: var(--size-3xs, 0.75rem);
+    font-size: var(--scale-d5, 0.75rem);
     text-transform: uppercase;
     letter-spacing: 0.05em;
     color: var(--color-accent);
@@ -980,7 +980,7 @@ const titleOverride =
   }
   .growth-meta {
     font-family: var(--font-monospace);
-    font-size: var(--size-3xs, 0.75rem);
+    font-size: var(--scale-d5, 0.75rem);
     color: var(--color-muted);
     border-top: 1px dashed var(--color-border);
     padding-top: var(--space-d4, 0.5rem);
@@ -996,6 +996,6 @@ const titleOverride =
     transition: background var(--transition-fast);
   }
   .diptych-mockup .mockup-img:hover {
-    background: var(--color-surface-higher);
+    background: var(--color-surface-light-2);
   }
 </style>

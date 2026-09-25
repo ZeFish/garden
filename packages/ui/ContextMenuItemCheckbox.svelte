@@ -74,8 +74,8 @@
     align-items: center;
     gap: 0;
     padding: 0 var(--space-d4);
-    border-radius: var(--radius-sm);
-    font-size: var(--size-sm);
+    border-radius: var(--radius);
+    font-size: var(--scale-d2);
     font-family: var(--font-interface);
     color: var(--color-foreground);
     cursor: pointer;
@@ -85,11 +85,11 @@
   }
 
   .context-menu-item:hover:not(.disabled) {
-    background: var(--color-surface-high);
+    background: var(--color-surface-light-3);
     box-shadow: var(--shadow);
   }
   .context-menu-item:active:not(.disabled) {
-    background: var(--color-surface-low);
+    background: var(--color-surface-dark-1);
     box-shadow: var(--shadow-inset);
   }
 

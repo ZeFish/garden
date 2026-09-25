@@ -497,14 +497,14 @@
   .email-row {
     padding: 0 var(--space-d2);
     border: var(--border);
-    background-color: var(--color-surface-high);
+    background-color: var(--color-surface-dark-1);
     box-shadow: var(--shadow);
     transition: all var(--transition-fast);
     cursor: text;
   }
 
   .email-row:hover {
-    background-color: var(--color-surface-highest);
+    background-color: var(--color-surface-light-1);
   }
 
   .email-row:focus-within {
@@ -553,7 +553,7 @@
     min-height: unset !important;
     color: var(--color-muted);
     cursor: pointer;
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius);
     transition: all var(--transition-fast);
     display: inline-flex;
     align-items: center;
@@ -577,7 +577,7 @@
 
   .input-compact {
     padding: 0.5rem 0.75rem;
-    font-size: var(--size-sm);
+    font-size: var(--scale-d2);
     border: 1px solid var(--color-border);
     border-radius: var(--radius);
     background: var(--color-surface);

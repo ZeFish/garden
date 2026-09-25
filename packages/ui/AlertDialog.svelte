@@ -100,7 +100,7 @@
     width: 400px;
     color: var(--color-foreground);
     user-select: none;
-    background: var(--color-surface-high);
+    background: var(--color-surface-light-2);
     backdrop-filter: var(--filter-glass);
     border-radius: var(--radius);
     box-shadow: var(--shadow-glow), var(--shadow-raised);
@@ -122,7 +122,7 @@
   .std-dialog-desc {
     margin-block-start: var(--space-half);
     color: var(--color-muted);
-    font-size: var(--size-sm);
+    font-size: var(--scale-d2);
   }
   .std-dialog-footer {
     display: flex;

@@ -45,7 +45,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: var(--size-sm, 0.875rem);
+    font-size: var(--scale-d2, 0.875rem);
     flex-shrink: 0;
     padding-block-start: 0.15em;
   }
@@ -57,7 +57,7 @@
   }
 
   .alert-title {
-    font-size: var(--size-sm, 0.875rem);
+    font-size: var(--scale-d2, 0.875rem);
     display: block;
   }
 </style>

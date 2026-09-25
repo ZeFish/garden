@@ -35,10 +35,10 @@ describe("Obsidian Images Plugin", () => {
     expect(press.html).toContain('alt="A mountain peak"');
   });
 
-  it("should support hero and breakout modifiers", async () => {
-    const heroPress = new Press("![[photo.jpg|hero]]");
-    await heroPress.parse();
-    expect(heroPress.html).toContain('class="hero"');
+  it("should support wide and breakout modifiers", async () => {
+    const widePress = new Press("![[photo.jpg|wide]]");
+    await widePress.parse();
+    expect(widePress.html).toContain('class="wide"');
 
     const breakoutPress = new Press("![[photo.jpg|breakout]]");
     await breakoutPress.parse();

@@ -12,7 +12,7 @@
 */
 p:has(.katex-display) {
   padding-block: var(--space-2);
-  font-size: var(--size-lg);
+  font-size: var(--scale-2);
   * {
     text-box-trim: none !important;
   }

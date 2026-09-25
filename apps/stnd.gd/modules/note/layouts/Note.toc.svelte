@@ -196,8 +196,8 @@
   /* Base styling - minimal and elegant */
   .standard-index {
     position: fixed;
-    right: var(--gap-body);
-    top: var(--gap-header);
+    right: var(--page-padding);
+    top: var(--space-3);
     max-width: var(--space-7);
     max-height: calc(80vh);
     overflow-y: auto;
@@ -205,7 +205,7 @@
     padding: 0;
     transition: all var(--transition);
     opacity: 0.5;
-    font-size: var(--size-xs);
+    font-size: var(--scale-d3);
     font-family: var(--font-interface);
   }
   .standard-index:hover {
@@ -308,8 +308,8 @@
   /* Mobile Bottom Sheet */
   .mobile-index-trigger {
     position: fixed;
-    bottom: var(--gap-body);
-    right: var(--gap-body);
+    bottom: var(--page-padding);
+    right: var(--page-padding);
     z-index: 100;
   }
 
@@ -368,11 +368,11 @@
 
   .mobile-sheet-header h3 {
     margin: 0;
-    font-size: var(--size-base);
+    font-size: var(--scale);
   }
 
   .close-btn {
-    font-size: var(--size-base);
+    font-size: var(--scale);
     padding: 0;
     margin: 0;
     width: var(--space);

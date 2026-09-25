@@ -12,7 +12,7 @@
 /* ============================================= */
 
 body.stnd-adapter {
-    --body-max-width: none;
+    --page-max-width: none;
 
     /* Typography bridge */
     --font-header: var(--font-text);
@@ -321,9 +321,9 @@ body.stnd-note-published.stnd-note-private
     --h4-size: var(--scale, calc(var(--font-size) * pow(var(--font-ratio), 1)));
     --h5-size: var(--scale-d2, calc(var(--font-size) * pow(var(--font-ratio), 0.5)));
     --h6-size: var(--scale-d2, calc(var(--font-size) * pow(var(--font-ratio), 0.5)));
-    --font-smallest: var(--size-2xs, calc(var(--font-size) * pow(var(--font-ratio), -1.5)));
-    --font-smaller: var(--size-xs, calc(var(--font-size) * pow(var(--font-ratio), -1)));
-    --font-small: var(--size-sm, calc(var(--font-size) * pow(var(--font-ratio), -0.5)));
+    --font-smallest: var(--scale-d4, calc(var(--font-size) * pow(var(--font-ratio), -1.5)));
+    --font-smaller: var(--scale-d3, calc(var(--font-size) * pow(var(--font-ratio), -1)));
+    --font-small: var(--scale-d2, calc(var(--font-size) * pow(var(--font-ratio), -0.5)));
     --tag-size: var(--font-smaller);
     --tag-background: none;
     --tab-border-width: 0;
@@ -1406,7 +1406,7 @@ body.stnd-adapter:where(.theme-light, .theme-dark) {
     box-shadow: var(--shadow-inset), var(--shadow-ring);
     border-radius: var(--radius-m);
     padding: 1rlh 0.75rlh;
-    font-size: var(--size-sm);
+    font-size: var(--scale-d2);
     color: var(--text-normal);
     margin-left: 0;
 }

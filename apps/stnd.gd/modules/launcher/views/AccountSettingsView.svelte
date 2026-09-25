@@ -1696,7 +1696,7 @@
   }
 
   .sidebar-close-btn:hover {
-    background: var(--color-surface-high);
+    background: var(--color-surface-light-2);
     color: var(--color-foreground);
   }
 
@@ -1704,7 +1704,7 @@
     width: 32px;
     height: 32px;
     border-radius: 50%;
-    background: var(--color-surface-high);
+    background: var(--color-surface-light-1);
     border: 1px solid var(--color-border);
     display: flex;
     align-items: center;
@@ -1771,7 +1771,7 @@
     font-size: 0.78rem;
     border: 1px solid var(--color-border);
     border-radius: 6px;
-    background: var(--color-surface);
+    background: var(--color-surface-dark-1);
     color: var(--color-foreground);
     outline: none;
     transition: border-color 0.15s;
@@ -1823,17 +1823,17 @@
     border: none;
     background: transparent;
     color: var(--color-foreground);
-    font-size: var(--size-xs);
+    font-size: var(--scale-d3);
     cursor: pointer;
     text-align: left;
   }
 
   .sidebar-item:hover {
-    background: var(--color-surface-higher);
+    background: var(--color-surface-light-2);
   }
 
   .sidebar-item.active {
-    background: var(--color-surface);
+    background: var(--color-surface-dark-1);
     color: var(--color-foreground);
     box-shadow: var(--shadow-ring), var(--shadow-inset);
   }
@@ -1894,11 +1894,11 @@
   }
 
   .user-profile-tile:hover {
-    background: var(--color-surface-high);
+    background: var(--color-surface-light-2);
   }
 
   .user-profile-tile.active {
-    background: var(--color-surface-high);
+    background: var(--color-surface-light-2);
     border-color: var(--color-border);
   }
 
@@ -1958,7 +1958,7 @@
 
   /* macOS Inset Grouped Card */
   .settings-group {
-    background: var(--color-surface-low, rgba(0, 0, 0, 0.02));
+    background: var(--color-surface-dark-1);
     border: 1px solid var(--color-border);
     border-radius: 10px;
     overflow: hidden;
@@ -2016,7 +2016,7 @@
     font-size: 0.8rem;
     border: 1px solid var(--color-border);
     border-radius: 6px;
-    background: var(--color-surface);
+    background: var(--color-surface-dark-1);
     color: var(--color-foreground);
     outline: none;
   }
@@ -2030,7 +2030,7 @@
     font-size: 0.8rem;
     border: 1px solid var(--color-border);
     border-radius: 6px;
-    background: var(--color-surface);
+    background: var(--color-surface-dark-1);
     color: var(--color-foreground);
     outline: none;
     cursor: pointer;
@@ -2043,7 +2043,7 @@
     align-items: center;
     width: calc(var(--space-3) * 1.5);
     height: var(--space-3);
-    background: var(--color-surface-high, rgba(0, 0, 0, 0.15));
+    background: var(--color-surface-dark-2);
     border-radius: var(--radius-full, 9999px);
     border: 1px solid var(--color-border);
     cursor: pointer;
@@ -2065,7 +2065,7 @@
   .apple-switch-thumb {
     width: calc(var(--space-3) - 6px);
     height: calc(var(--space-3) - 6px);
-    background: var(--color-surface);
+    background: var(--color-surface-light-2);
     border-radius: var(--radius-full, 9999px);
     transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s ease;
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
@@ -2073,7 +2073,7 @@
 
   .apple-switch.active .apple-switch-thumb {
     transform: translateX(calc(var(--space-3) * 0.5));
-    background: var(--color-surface);
+    background: var(--color-surface-light-2);
   }
 
   .code-badge {
@@ -2081,7 +2081,7 @@
     font-size: 0.78rem;
     padding: 2px 6px;
     border-radius: 4px;
-    background: var(--color-surface-high);
+    background: var(--color-surface-dark-1);
     border: 1px solid var(--color-border);
   }
 
@@ -2099,7 +2099,7 @@
     padding: 0.75rem 0.5rem;
     border-radius: 8px;
     border: 2px solid var(--color-border);
-    background: var(--color-surface-low);
+    background: var(--color-surface-dark-1);
     cursor: pointer;
     transition: all 0.15s;
   }
@@ -2110,7 +2110,7 @@
 
   .color-mode-card.active {
     border-color: var(--color-accent);
-    background: color-mix(in oklch, var(--color-accent) 5%, var(--color-surface));
+    background: color-mix(in oklch, var(--color-accent) 5%, var(--color-surface-light-1));
   }
 
   .preview-box {
@@ -2123,7 +2123,7 @@
     font-size: 1.25rem;
     margin-bottom: 0.4rem;
     border: 1px solid var(--color-border);
-    background: var(--color-surface-high);
+    background: var(--color-surface-light-1);
     color: var(--color-foreground);
   }
 
@@ -2149,7 +2149,7 @@
     padding: 0.6rem 0.75rem;
     border-radius: 8px;
     border: 1px solid var(--color-border);
-    background: var(--color-surface-low);
+    background: var(--color-surface-dark-1);
     text-align: left;
     cursor: pointer;
     transition: all 0.15s;
@@ -2161,7 +2161,7 @@
 
   .theme-card.active {
     border-color: var(--color-accent);
-    background: color-mix(in oklch, var(--color-accent) 6%, var(--color-surface));
+    background: color-mix(in oklch, var(--color-accent) 6%, var(--color-surface-light-1));
   }
 
   .theme-header {
@@ -2205,7 +2205,7 @@
   .progress-track {
     height: 8px;
     border-radius: 99px;
-    background: var(--color-surface-high);
+    background: var(--color-surface-dark-2);
     overflow: hidden;
   }
 
@@ -2245,14 +2245,14 @@
   }
 
   .dns-box {
-    background: var(--color-surface-low);
+    background: var(--color-surface-dark-1);
     border: 1px solid var(--color-border);
     border-radius: 8px;
     padding: 0.9rem;
   }
 
   .dns-record-card {
-    background: var(--color-surface);
+    background: var(--color-surface-light-1);
     border: 1px solid var(--color-border);
     border-radius: 6px;
     padding: 0.5rem 0.75rem;
@@ -2271,7 +2271,7 @@
   /* ─── API Key Box ─── */
   .api-key-box {
     padding: 0.5rem 0.75rem;
-    background: var(--color-surface);
+    background: var(--color-surface-dark-1);
     border: 1px solid var(--color-border);
     border-radius: 6px;
     font-size: 0.82rem;
@@ -2285,7 +2285,7 @@
     gap: 1rem;
     padding: 1.25rem;
     border-radius: 10px;
-    background: color-mix(in oklch, var(--color-accent) 8%, var(--color-surface));
+    background: color-mix(in oklch, var(--color-accent) 8%, var(--color-surface-light-1));
     border: 1px solid color-mix(in oklch, var(--color-accent) 30%, var(--color-border));
   }
 
@@ -2300,7 +2300,7 @@
   }
 
   .pro-plan-card {
-    background: var(--color-surface-low);
+    background: var(--color-surface-light-1);
     border: 1px solid var(--color-border);
     border-radius: 10px;
     padding: 1.25rem;
@@ -2368,7 +2368,7 @@
     align-items: center;
     gap: var(--space-d2);
     padding: var(--space-d2) var(--space);
-    background: var(--color-surface-low);
+    background: var(--color-surface-dark-1);
     border: 1px dashed var(--color-border);
     border-radius: 8px;
     font-size: 0.82rem;
@@ -2379,7 +2379,7 @@
   .pro-active-card {
     padding: var(--space);
     border-radius: 10px;
-    background: var(--color-surface-low);
+    background: var(--color-surface-light-1);
     border: 1px solid var(--color-border);
   }
 
@@ -2412,7 +2412,7 @@
     font-family: var(--font-mono, monospace);
     font-size: 0.78rem;
     padding: 2px 6px;
-    background: var(--color-surface-high);
+    background: var(--color-surface-dark-1);
     border-radius: 4px;
     color: var(--color-foreground);
   }
@@ -2421,7 +2421,7 @@
     width: 28px;
     height: 28px;
     border-radius: 6px;
-    background: var(--color-surface-high);
+    background: var(--color-surface-light-2);
     color: var(--color-foreground);
     display: flex;
     align-items: center;
@@ -2433,7 +2433,7 @@
     align-items: center;
     gap: 0.5rem;
     padding: 0.9rem;
-    background: var(--color-surface-low);
+    background: var(--color-surface-dark-1);
     border: 1px solid var(--color-border);
     border-radius: 8px;
   }
@@ -2475,7 +2475,7 @@
   }
 
   .modal-card {
-    background: var(--color-surface);
+    background: var(--color-surface-light-2);
     border: 1px solid var(--color-border);
     border-radius: 12px;
     max-width: 440px;

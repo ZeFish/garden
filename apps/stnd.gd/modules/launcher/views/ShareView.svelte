@@ -183,7 +183,7 @@
   }
 
   .share-icon {
-    font-size: var(--size-lg);
+    font-size: var(--scale-2);
     line-height: 1;
     flex-shrink: 0;
   }
@@ -220,7 +220,7 @@
 
   @media (max-width: 640px) {
     .url-display code {
-      font-size: var(--size-sm);
+      font-size: var(--scale-d2);
       max-width: 180px;
     }
   }
