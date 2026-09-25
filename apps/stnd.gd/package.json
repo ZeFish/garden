@@ -1,7 +1,7 @@
 {
   "name": "stnd-gd",
   "type": "module",
-  "version": "0.3.38",
+  "version": "0.3.39",
   "private": true,
   "scripts": {
     "boundaries": "pnpm exec depcruise --config ../../.dependency-cruiser.cjs modules/",
