@@ -185,7 +185,14 @@
 
     try {
       const currentView = get(palette)?.view;
-      if (currentView === "::api" || currentView === "::api-key") {
+      const currentProps = get(palette)?.props;
+      if (currentProps?.tab) {
+        activeTab = currentProps.tab;
+        mobileViewingDetail = true;
+      } else if (currentView === "::domain") {
+        activeTab = "domain";
+        mobileViewingDetail = true;
+      } else if (currentView === "::api" || currentView === "::api-key") {
         activeTab = "api";
         mobileViewingDetail = true;
       }

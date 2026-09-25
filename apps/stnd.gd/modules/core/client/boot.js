@@ -234,6 +234,39 @@ function decorateLauncherTriggers() {
   });
 }
 
+// ─── Pending Custom Domain Notification ─────────────────────────────────
+
+function checkPendingDomain() {
+  const user = window.__INITIAL_USER__;
+  if (!user) return;
+
+  const domain = user.custom_domain;
+  const isVerified = Boolean(user.custom_domain_verified);
+
+  if (!domain || isVerified) return;
+
+  const sessionKey = `stnd:domain-pending-toast:${domain}`;
+  if (typeof sessionStorage !== "undefined" && sessionStorage.getItem(sessionKey)) return;
+
+  // Let the initial page settle before presenting the toast
+  setTimeout(() => {
+    if (typeof sessionStorage !== "undefined" && sessionStorage.getItem(sessionKey)) return;
+    try {
+      sessionStorage.setItem(sessionKey, "1");
+    } catch {}
+
+    window.toast?.(
+      `Le domaine ${domain} est en attente de vérification DNS.`,
+      "warning",
+      15000,
+      {
+        label: "Configurer",
+        view: "::domain",
+      },
+    );
+  }, 1200);
+}
+
 // ─── Self-Execute ───────────────────────────────────────────────────────
 // This module is injected by the core module manifest via `scripts:`.
 // It runs once (ES modules are cached), boots the OS, and registers
@@ -241,9 +274,12 @@ function decorateLauncherTriggers() {
 
 boot();
 decorateLauncherTriggers();
+checkPendingDomain();
 
 document.addEventListener("astro:after-swap", () => {
   hydrateAuthFromServer();
   updateContexts();
   decorateLauncherTriggers();
+  checkPendingDomain();
 });
+

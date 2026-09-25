@@ -42,12 +42,36 @@
     box-shadow: var(--shadow-glow);
     backdrop-filter: var(--filter-glass);
     background: var(--color-glass);
+    display: flex;
+    align-items: center;
+    gap: var(--space-half);
     margin: 0 auto;
 
     /* Animation setup */
     opacity: 0;
     filter: var(--filter-glass);
     transition: all var(--transition);
+  }
+
+  :global(.toast-action) {
+    margin-left: var(--space-half);
+    padding: var(--space-quarter, 0.2rem) var(--space-half, 0.5rem);
+    border-radius: var(--radius-s, 4px);
+    border: 1px solid currentColor;
+    background: transparent;
+    color: inherit;
+    font-family: inherit;
+    font-size: var(--scale-d3, 0.85em);
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    text-decoration: none;
+    transition: all var(--transition, 150ms ease);
+  }
+
+  :global(.toast-action:hover) {
+    background: var(--color-foreground);
+    color: var(--color-background);
   }
 
   :global(.toast-item.show) {
@@ -135,9 +159,10 @@
           // Use declarative data-gate attributes so StandardGate handles it
           if (action && action.view) {
             try {
-              // If the view looks like a command (starts with ::), use data-gate-trigger
+              // If the view looks like a command (starts with ::), use data-launcher-view
               if (String(action.view).startsWith("::")) {
                 const tmp = document.createElement("button");
+                tmp.setAttribute("data-launcher-view", action.view);
                 tmp.setAttribute("data-gate-trigger", action.view);
                 tmp.style.display = "none";
                 document.body.appendChild(tmp);
@@ -146,6 +171,7 @@
               } else {
                 // Otherwise treat as a prompt (initial query)
                 const tmp = document.createElement("button");
+                tmp.setAttribute("data-launcher-prompt", action.view);
                 tmp.setAttribute("data-gate-prompt", action.view);
                 tmp.style.display = "none";
                 document.body.appendChild(tmp);
