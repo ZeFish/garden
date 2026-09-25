@@ -299,7 +299,7 @@ const renderedItems = safeItems.map((item) => {
     overflow: hidden;
   }
   
-  body > .main:first-child {
+  :global(body > .main) {
     padding-block-start: calc(var(--page-padding) + var(--space-2));
 } 
 
