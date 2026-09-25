@@ -107,7 +107,12 @@ export async function PUT({ params, request, locals }: any) {
     ) as string;
 
     // 4.1 Sync Custom Domain from Root Note Frontmatter (File over App)
-    const isRootNote = slug === "" || urlSlug === "~root" || parsedFm.permalink === "/";
+    const isRootNote =
+      slug === "" ||
+      slug === "index" ||
+      urlSlug === "~root" ||
+      parsedFm.permalink === "/" ||
+      parsedFm.permalink === "index";
     if (isRootNote) {
       const AuthorModel = (await import("@modules/core/models/Author")).default;
       const author = new AuthorModel(root, user);
@@ -120,13 +125,19 @@ export async function PUT({ params, request, locals }: any) {
           .replace(/^https?:\/\//, "")
           .replace(/\/+$/, "");
 
-        if (normalized && normalized !== user.custom_domain) {
+        if (normalized && (normalized !== user.custom_domain || (user.role === "admin" && !user.custom_domain_verified))) {
           try {
             const res = await author.setCustomDomain(normalized);
             if (res.success) {
               user.custom_domain = normalized;
-              user.custom_domain_verified = false;
-              log.info(`Custom domain set via root frontmatter for ${user.username}: ${normalized}`);
+              if (user.role === "admin") {
+                await author.verifyCustomDomain();
+                user.custom_domain_verified = true;
+                log.info(`Custom domain set and auto-verified for admin ${user.username}: ${normalized}`);
+              } else {
+                user.custom_domain_verified = false;
+                log.info(`Custom domain set via root frontmatter for ${user.username}: ${normalized}`);
+              }
             } else {
               log.warn(`Setting custom domain returned error: ${res.error}`);
             }

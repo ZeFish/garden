@@ -41,7 +41,10 @@ if (owner) {
     const { Note } = await import("@modules/core/models/Note");
     const { default: Author } = await import("@modules/core/models/Author");
     // The home = the owner's root note (@user, slug "" via permalink: "/").
-    const profileNote = await Note.load(root, `@${owner.username}`);
+    let profileNote = await Note.load(root, `@${owner.username}`);
+    if (!profileNote) {
+      profileNote = await Note.load(root, `@${owner.username}/index`);
+    }
     const ft = profileNote?.raw?.frontmatter?.title;
     if (typeof ft === "string" && ft.trim()) profileTitle = ft.trim();
     const gb = profileNote?.raw?.frontmatter?.["garden-brand"];

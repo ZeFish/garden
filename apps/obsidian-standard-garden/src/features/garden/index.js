@@ -1455,8 +1455,8 @@ class GardenFeature {
       for (const file of files) {
         const cache = this.app.metadataCache.getFileCache(file);
         const fm = cache?.frontmatter || {};
-        const rawDomain = fm["garden-domain"] ?? fm.garden_domain ?? fm.domain;
-        if (fm.permalink === "/" && rawDomain) {
+        const isRoot = fm.permalink === "/" || fm.permalink === "index" || file.basename.toLowerCase() === "index";
+        if (isRoot && rawDomain) {
           return String(rawDomain)
             .trim()
             .replace(/^https?:\/\//, "")
