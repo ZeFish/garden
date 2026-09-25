@@ -298,6 +298,10 @@ const renderedItems = safeItems.map((item) => {
   :global(body.no-scroll) {
     overflow: hidden;
   }
+  
+  body > .main:first-child {
+    padding-block-start: calc(var(--page-padding) + var(--space-2));
+} 
 
   /* ── Header shell ── */
 
