@@ -512,23 +512,34 @@ const renderedItems = safeItems.map((item) => {
     transform: translateY(0);
     opacity: 1;
     will-change: transform, opacity;
+    text-box-trim: none;
   }
 
   .stnd-slot-bl {
     left: var(--page-padding);
+    right: auto;
   }
 
   .stnd-slot-br {
     right: var(--page-padding);
+    left: auto;
   }
 
-  :global(:is(.stnd-slot-bl, .stnd-slot-bl) a) {
+  :global(:is(.stnd-slot-bl, .stnd-slot-br) *) {
+    text-box-trim: none;
+  }
+
+  :global(:is(.stnd-slot-bl, .stnd-slot-br) a) {
+    color: inherit;
+    text-decoration: none;
+  }
+  :global(:is(.stnd-slot-bl, .stnd-slot-br) a:hover) {
+    color: var(--color-foreground);
+  }
+  :global(:is(.stnd-slot-bl, .stnd-slot-br) strong) {
     color: inherit;
   }
-  :global(:is(.stnd-slot-bl, .stnd-slot-bl) strong) {
-    color: inherit;
-  }
-  :global(:is(.stnd-slot-bl, .stnd-slot-bl) em) {
+  :global(:is(.stnd-slot-bl, .stnd-slot-br) em) {
     color: inherit;
   }
 
