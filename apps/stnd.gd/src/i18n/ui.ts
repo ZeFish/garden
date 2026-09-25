@@ -82,7 +82,7 @@ export const ui = {
 
     // Themes
     "theme.international": "The Construct (International)",
-    "theme.technical": "The Blueprint (Technical)",
+    "theme.documentation": "The Blueprint (Documentation)",
     "theme.humanist": "The Letter (Humanist)",
     "theme.editorial": "The Chronicle (Editorial)",
     "theme.academic": "The Treatise (Academic)",
@@ -170,7 +170,7 @@ export const ui = {
 
     // Themes
     "theme.international": "Le Construit (International)",
-    "theme.technical": "Le Plan (Technique)",
+    "theme.documentation": "Le Plan (Documentation)",
     "theme.humanist": "La Lettre (Humaniste)",
     "theme.editorial": "La Chronique (Éditorial)",
     "theme.academic": "Le Traité (Académique)",
@@ -258,7 +258,7 @@ export const ui = {
 
     // Themes
     "theme.international": "Das Konstrukt (International)",
-    "theme.technical": "Der Bauplan (Technisch)",
+    "theme.documentation": "Der Bauplan (Dokumentation)",
     "theme.humanist": "Der Brief (Humanistisch)",
     "theme.editorial": "Die Chronik (Editorial)",
     "theme.academic": "Die Abhandlung (Akademisch)",
@@ -346,7 +346,7 @@ export const ui = {
 
     // Themes
     "theme.international": "Il Costrutto (Internazionale)",
-    "theme.technical": "Il Progetto (Tecnico)",
+    "theme.documentation": "Il Progetto (Documentazione)",
     "theme.humanist": "La Lettera (Umanista)",
     "theme.editorial": "La Cronaca (Editoriale)",
     "theme.academic": "Il Trattato (Accademico)",
@@ -434,7 +434,7 @@ export const ui = {
 
     // Themes
     "theme.international": "El Constructo (Internacional)",
-    "theme.technical": "El Plano (Técnico)",
+    "theme.documentation": "El Plano (Documentación)",
     "theme.humanist": "La Carta (Humanista)",
     "theme.editorial": "La Crónica (Editorial)",
     "theme.academic": "El Tratado (Académico)",

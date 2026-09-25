@@ -23,7 +23,7 @@ Add to your base layout (e.g., `Base.astro`):
 Add buttons anywhere with `data-theme` attribute:
 
 ```astro
-<button data-theme="technical">Technical</button>
+<button data-theme="documentation">Documentation</button>
 <button data-theme="academic">Academic</button>
 <button data-theme="garden">Garden</button>
 ```
@@ -34,10 +34,10 @@ Add buttons anywhere with `data-theme` attribute:
 import { setTheme, getCurrentTheme } from "@stnd/modules/theme-utils/client.js";
 
 // Set theme
-setTheme("technical");
+setTheme("documentation");
 
 // Get current theme
-const theme = getCurrentTheme(); // "technical"
+const theme = getCurrentTheme(); // "documentation"
 ```
 
 ### Custom Configuration

@@ -257,7 +257,7 @@ One slug resolver (`Note.resolveFrontmatterSlug`, `permalink > slug`, allows `""
 
 ### The six temperaments
 
-We apply the right one automatically (users don’t pick): Construct (Swiss) · Blueprint (Technical) · Letter (Humanist) · Chronicle (Editorial) · Treatise (Academic) · Exhibit (Gallery). All built on `@stnd/styles` CSS variables.
+We apply the right one automatically (users don’t pick): Construct (Swiss) · Blueprint (Documentation) · Letter (Humanist) · Chronicle (Editorial) · Treatise (Academic) · Exhibit (Gallery). All built on `@stnd/styles` CSS variables.
 
 > [!Question] Francis
 > That… its written in the doc, but nothing in the todos for the code, and I’m actually not sure about this one, I think human might prefer to put it themself or it will feel that we play with their content.

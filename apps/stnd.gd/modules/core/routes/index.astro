@@ -297,10 +297,10 @@ const titleOverride =
               <h3 class="mt-2 mb-1">The Construct</h3>
               <p class="text-xs text-muted mb-0">Rigid Swiss modernist geometry and mathematical layout. The dignity of clean architecture and sharp manifestos.</p>
             </div>
-            <div class="card temperament-card" data-theme="technical">
-              <span class="badge text-3xs uppercase">technical</span>
+            <div class="card temperament-card" data-theme="documentation">
+              <span class="badge text-3xs uppercase">documentation</span>
               <h3 class="mt-2 mb-1">The Blueprint</h3>
-              <p class="text-xs text-muted mb-0">Tactile engineering graph, monospace precision, and orange safety accents. Built for manuals, field guides, and code.</p>
+              <p class="text-xs text-muted mb-0">Engineered clarity, iA Writer Quattro structure, and refined blue accents. Built for documentation, manuals, and code.</p>
             </div>
             <div class="card temperament-card" data-theme="editorial">
               <span class="badge text-3xs uppercase">editorial</span>
@@ -664,38 +664,35 @@ const titleOverride =
     padding: 2px 6px !important;
   }
 
-  /* 3. Technical (The Blueprint) */
-  .temperament-card[data-theme="technical"] {
-    background-color: #fffbe9 !important;
-    color: #241b10 !important;
-    border: 1px solid #94b8e6 !important;
-    border-radius: 2px !important;
-    background-image: radial-gradient(color-mix(in srgb, #2882c3 25%, transparent) 0.75px, transparent 0.75px) !important;
-    background-size: 12px 12px !important;
-    box-shadow: inset 0 0 0 1px rgba(148, 184, 230, 0.4) !important;
+  /* 3. Documentation (The Blueprint) */
+  .temperament-card[data-theme="documentation"] {
+    background-color: hsla(50, 25%, 96%, 1) !important;
+    color: hsl(220, 13%, 34%) !important;
+    border: 1px solid hsl(220, 13%, 80%) !important;
+    border-radius: var(--radius) !important;
+    box-shadow: 0 2px 8px color-mix(in srgb, hsl(220, 92%, 42%) 8%, transparent) !important;
   }
-  .temperament-card[data-theme="technical"] h3 {
-    font-family: "Courier Prime", "Monosten", monospace !important;
-    font-weight: 700 !important;
-    letter-spacing: 0.02em;
-    text-transform: uppercase !important;
+  .temperament-card[data-theme="documentation"] h3 {
+    font-family: "IBM Plex Serif", Georgia, serif !important;
+    font-weight: 600 !important;
+    letter-spacing: -0.01em;
     font-size: 1.15rem !important;
-    color: #241b10 !important;
+    color: hsl(220, 92%, 42%) !important;
   }
-  .temperament-card[data-theme="technical"] p {
-    font-family: "Courier Prime", monospace !important;
-    color: color-mix(in srgb, #241b10 80%, transparent) !important;
+  .temperament-card[data-theme="documentation"] p {
+    font-family: "iA Writer Quattro", system-ui, sans-serif !important;
+    color: hsl(220, 13%, 34%) !important;
     font-size: 0.8rem !important;
     line-height: 1.45;
   }
-  .temperament-card[data-theme="technical"] .badge {
-    background-color: color-mix(in srgb, #e08e1f 15%, transparent) !important;
-    color: #b56c00 !important;
-    border: 1px solid color-mix(in srgb, #e08e1f 40%, transparent) !important;
-    border-radius: 2px !important;
-    font-family: "Courier Prime", monospace !important;
-    font-weight: 700 !important;
-    letter-spacing: 0.05em !important;
+  .temperament-card[data-theme="documentation"] .badge {
+    background-color: color-mix(in srgb, hsl(220, 92%, 42%) 12%, transparent) !important;
+    color: hsl(220, 92%, 42%) !important;
+    border: 1px solid color-mix(in srgb, hsl(220, 92%, 42%) 30%, transparent) !important;
+    border-radius: 4px !important;
+    font-family: "Berkeley Mono", "IBM Plex Mono", monospace !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.04em !important;
     padding: 2px 6px !important;
   }
 
@@ -824,17 +821,16 @@ const titleOverride =
       color: #cccccc !important;
     }
 
-    :root:not([data-color-mode="light"]) .temperament-card[data-theme="technical"] {
-      background-color: #1d2027 !important;
-      color: #d1c7bc !important;
-      border-color: #333333 !important;
-      background-image: radial-gradient(#333333 0.75px, transparent 0.75px) !important;
+    :root:not([data-color-mode="light"]) .temperament-card[data-theme="documentation"] {
+      background-color: hsl(220, 13%, 7.5%) !important;
+      color: hsl(220, 14%, 70%) !important;
+      border-color: hsl(220, 13%, 20%) !important;
     }
-    :root:not([data-color-mode="light"]) .temperament-card[data-theme="technical"] h3 {
-      color: #f0e6d2 !important;
+    :root:not([data-color-mode="light"]) .temperament-card[data-theme="documentation"] h3 {
+      color: hsl(220, 92%, 80%) !important;
     }
-    :root:not([data-color-mode="light"]) .temperament-card[data-theme="technical"] p {
-      color: #9e7f5b !important;
+    :root:not([data-color-mode="light"]) .temperament-card[data-theme="documentation"] p {
+      color: hsl(220, 14%, 70%) !important;
     }
 
     :root:not([data-color-mode="light"]) .temperament-card[data-theme="editorial"] {
@@ -905,17 +901,16 @@ const titleOverride =
     color: #cccccc !important;
   }
 
-  [data-color-mode="dark"] .temperament-card[data-theme="technical"] {
-    background-color: #1d2027 !important;
-    color: #d1c7bc !important;
-    border-color: #333333 !important;
-    background-image: radial-gradient(#333333 0.75px, transparent 0.75px) !important;
+  [data-color-mode="dark"] .temperament-card[data-theme="documentation"] {
+    background-color: hsl(220, 13%, 7.5%) !important;
+    color: hsl(220, 14%, 70%) !important;
+    border-color: hsl(220, 13%, 20%) !important;
   }
-  [data-color-mode="dark"] .temperament-card[data-theme="technical"] h3 {
-    color: #f0e6d2 !important;
+  [data-color-mode="dark"] .temperament-card[data-theme="documentation"] h3 {
+    color: hsl(220, 92%, 80%) !important;
   }
-  [data-color-mode="dark"] .temperament-card[data-theme="technical"] p {
-    color: #9e7f5b !important;
+  [data-color-mode="dark"] .temperament-card[data-theme="documentation"] p {
+    color: hsl(220, 14%, 70%) !important;
   }
 
   [data-color-mode="dark"] .temperament-card[data-theme="editorial"] {

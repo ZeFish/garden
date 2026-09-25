@@ -31,7 +31,7 @@ Astro.response.headers.set("Cache-Control", cacheControl);
 // Prepare variables for the template
 const title = note.raw.title || note.raw.slug || "standard::garden/raw";
 const content = note.raw.content || "";
-const theme = note.raw.frontmatter?.theme || note.raw.theme || "technical";
+const theme = note.raw.frontmatter?.theme || note.raw.theme || "documentation";
 const contentLang = note.raw.frontmatter?.lang || "en";
 const stdnVars = note.raw.frontmatter?.vars || {};
 

@@ -137,7 +137,7 @@ export async function GET({ request, url }) {
 
     // Determine font family based on theme
     const fontFamily =
-      theme === "technical"
+      theme === "documentation"
         ? "monospace"
         : theme === "humanist"
           ? "serif"
@@ -154,7 +154,7 @@ export async function GET({ request, url }) {
     // Build HTML string for workers-og
     const html = `
       <div style="display: flex; flex-direction: column; width: 100%; height: 100%; background-color: ${colors.paper}; padding: 80px; justify-content: space-between; font-family: ${fontFamily};">
-        <div style="display: flex; flex-direction: column; font-size: ${titleSize}; font-weight: ${theme === "international" ? "900" : "700"}; color: ${colors.ink}; line-height: 1.2; letter-spacing: ${theme === "technical" ? "0.05em" : "normal"};">
+        <div style="display: flex; flex-direction: column; font-size: ${titleSize}; font-weight: ${theme === "international" ? "900" : "700"}; color: ${colors.ink}; line-height: 1.2; letter-spacing: ${theme === "documentation" ? "0.05em" : "normal"};">
           ${safeTitle}
         </div>
         <div style="display: flex; justify-content: space-between; align-items: flex-end; width: 100%;">

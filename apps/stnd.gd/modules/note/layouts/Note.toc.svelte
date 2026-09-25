@@ -92,8 +92,8 @@
           {/each}
         </p>
       </div>
-    {:else if theme === "technical"}
-      <!-- Technical: Spec Sheet -->
+    {:else if theme === "documentation"}
+      <!-- Documentation: Spec Sheet -->
       <ul class="index-list technical">
         {#each headings as heading, i}
           <li

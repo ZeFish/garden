@@ -27,7 +27,7 @@ export default {
     "@stnd/themes/gallery",
     "@stnd/themes/humanist",
     "@stnd/themes/international",
-    "@stnd/themes/technical",
+    "@stnd/themes/documentation",
     "@stnd/themes/dev",
     "@stnd/themes/mono",
     "@stnd/themes/reveal",
@@ -43,7 +43,6 @@ export default {
     "@stnd/themes/apex",
     "@stnd/themes/avantgarde",
     "@stnd/themes/manifeste",
-    "@stnd/themes/documentation",
     // stnd.build's own identity — 1970s graphic-standards-manual (NASA/EPA)
     "@stnd/themes/federal",
   ],

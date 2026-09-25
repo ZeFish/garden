@@ -292,7 +292,7 @@ user.assert("edit", note); // Throws error if can't edit
 
 // Update preferences (cookie + DB for authenticated)
 await user.updatePreferences({
-  theme: "technical",
+  theme: "documentation",
   colorMode: "dark",
 });
 

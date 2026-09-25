@@ -91,7 +91,7 @@ export const GET: APIRoute = async ({ locals, request }) => {
         --dynamic-accent: oklch(0.65 0.18 145);
         --dynamic-surface: oklch(0.95 0.02 110);
       `;
-    } else if (userTheme === "technical") {
+    } else if (userTheme === "documentation") {
       themeVariables = `
         --dynamic-primary: oklch(0.35 0.05 240);
         --dynamic-accent: oklch(0.55 0.15 200);

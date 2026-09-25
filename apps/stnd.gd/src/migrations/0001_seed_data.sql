@@ -155,7 +155,7 @@ INSERT OR IGNORE INTO notes (nano_id, slug, owner_id, title, excerpt, content, v
     '---
 title: "Stream vs Garden"
 excerpt: "The Stream is a treadmill of content. The Garden is a sanctuary."
-theme: technical
+theme: documentation
 ---
 
 # Stream vs Garden
@@ -167,7 +167,7 @@ The Garden is timeless. It is optimized for "Value".
 In the [[garden-manifesto]], we choose the latter. We plant [[perennial-notes]] that bloom repeatedly, rather than annuals that die after one season. The garden doesn''t care when you visit. The flowers are there whether you look at them today or next year.
 
 Connection: [[slow-web]]',
-    'public', 'en', 85, datetime('now'), datetime('now'), '{"theme": "technical"}'
+    'public', 'en', 85, datetime('now'), datetime('now'), '{"theme": "documentation"}'
 );
 
 -- 3. Typography as Soil
@@ -247,7 +247,7 @@ INSERT OR IGNORE INTO notes (nano_id, slug, owner_id, title, excerpt, content, v
     '---
 title: "The Grid System"
 excerpt: "A grid is not a prison; it is a map."
-theme: technical
+theme: documentation
 ---
 
 # The Grid System
@@ -257,7 +257,7 @@ A grid is not a constraint; it is a liberation. It allows the designer to place 
 In [[typography-as-soil]], the grid ensures [[vertical-rhythm]]. It is the skeleton of the page. Without it, everything is just floating in the void. With it, every element has a relationship to every other element.
 
 See: [[modular-scale]]',
-    'public', 'en', 75, datetime('now'), datetime('now'), '{"theme": "technical"}'
+    'public', 'en', 75, datetime('now'), datetime('now'), '{"theme": "documentation"}'
 );
 
 -- 7. Vertical Rhythm
@@ -287,7 +287,7 @@ INSERT OR IGNORE INTO notes (nano_id, slug, owner_id, title, excerpt, content, v
     '---
 title: "Digital Permanence"
 excerpt: "The web is rotting."
-theme: technical
+theme: documentation
 ---
 
 # Digital Permanence
@@ -297,7 +297,7 @@ Links break. Servers die. [[link-rot]] is the erosion of our history.
 This is why we use static files. Markdown is future-proof. It can be read by a computer in 50 years, or by a human with a text editor.
 
 We reject database-driven content management systems that lock your thoughts into proprietary binary blobs.',
-    'public', 'en', 85, datetime('now'), datetime('now'), '{"theme": "technical"}'
+    'public', 'en', 85, datetime('now'), datetime('now'), '{"theme": "documentation"}'
 );
 
 -- 9. Perennial Notes
@@ -388,7 +388,7 @@ INSERT OR IGNORE INTO notes (nano_id, slug, owner_id, title, excerpt, content, v
     '---
 title: "Cool URIs Don''t Change"
 excerpt: "Tim Berners-Lee famously said, ''URIs don''t change: people change them.''"
-theme: technical
+theme: documentation
 ---
 
 # Cool URIs Don''t Change
@@ -398,7 +398,7 @@ A famous article by Tim Berners-Lee.
 > "What makes a URI cool? A cool URI is one which does not change. What sorts of URIs change? URIs don''t change: people change them."
 
 Essential for [[digital-permanence]]. Avoid file extensions (.html), implementation details (.php), and date-based structures if possible.',
-    'public', 'en', 95, datetime('now'), datetime('now'), '{"theme": "technical"}'
+    'public', 'en', 95, datetime('now'), datetime('now'), '{"theme": "documentation"}'
 );
 
 -- 14. Measure and Leading
@@ -513,7 +513,7 @@ INSERT OR IGNORE INTO notes (nano_id, slug, owner_id, title, excerpt, content, v
     '---
 title: "Atomic Design"
 excerpt: "Brad Frost''s methodology for thinking of UIs as systems."
-theme: technical
+theme: documentation
 ---
 
 # Atomic Design
@@ -522,7 +522,7 @@ Atoms -> Molecules -> Organisms -> Templates -> Pages.
 
 A UI methodology that mirrors the [[zettelkasten-method]]. Small parts make big wholes.
 Relies on a strict [[grid-system]]. It prevents the "snowflake" problem where every page is a unique special case.',
-    'public', 'en', 82, datetime('now'), datetime('now'), '{"theme": "technical"}'
+    'public', 'en', 82, datetime('now'), datetime('now'), '{"theme": "documentation"}'
 );
 
 -- 20. The Future of Text
@@ -621,7 +621,7 @@ INSERT OR IGNORE INTO notes (nano_id, slug, owner_id, title, excerpt, content, v
     'A practical guide to tuning the Tillotson HR carburetor on a 1967 Ski-Doo Olympique. Focuses on low-speed mixture and pop-off pressure. Written in the Standard Technical temperament for maximum clarity in the workshop.',
     '---
 title: "1967 Ski-Doo Carburetor Tuning"
-theme: technical
+theme: documentation
 excerpt: "A practical guide to tuning the Tillotson HR carburetor."
 ---
 
@@ -668,7 +668,7 @@ If it holds more than 15 psi, cut the spring (carefully) or replace it.
 
 [[grid-system]] [[swiss-style]]',
     'public', 'en', 0.85, datetime('now'), datetime('now'),
-    '{"theme": "technical"}'
+    '{"theme": "documentation"}'
 );
 
 -- 24. The Recipe (Humanist Theme)
@@ -980,7 +980,7 @@ Every note in this garden inherits five hundred years of these decisions — the
 'Mikuni VM34, frozen solid since 1989. Parts list, torque values, and the one gasket nobody tells you about.',
 '---
 title: "Rebuilding a 1974 Snowmobile Carburetor"
-theme: technical
+theme: documentation
 ---
 
 # Rebuilding a 1974 Snowmobile Carburetor
@@ -1009,7 +1009,7 @@ Mikuni VM34, frozen solid since 1989. This is the record so the next person does
 Started on the third pull, idled at 1 800 rpm. The gasket from ref VM34/26 took three weeks to source — buy two and tape one inside the cowl for whoever comes after you.
 
 *Filed next to: [[workshop-wiring-annotated]].*',
-'public', 'en', 0.88, '2026-02-18 19:42:00', '2026-02-18 19:42:00', '{"theme":"technical"}'),
+'public', 'en', 0.88, '2026-02-18 19:42:00', '2026-02-18 19:42:00', '{"theme":"documentation"}'),
 
 ('sd00003', 'my-mothers-bread-written-down', 'test-system-user', 'My Mother''s Bread, Written Down',
 'She never measured anything. This recipe is a translation, made before the original goes quiet.',

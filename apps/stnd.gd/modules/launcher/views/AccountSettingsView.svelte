@@ -145,7 +145,7 @@
   const classicalThemes = [
     { id: "humanist", name: "The Letter", desc: "Humanist — Chaleureux, littéraire et humaniste (Garamond)", tag: "Défaut" },
     { id: "international", name: "The Construct", desc: "International — Style suisse, net et rationnel", tag: "Classique" },
-    { id: "technical", name: "The Blueprint", desc: "Technical — Esthétique technique, millimétrée et tracée", tag: "Classique" },
+    { id: "documentation", name: "The Blueprint", desc: "Documentation — Esthétique technique, millimétrée et tracée", tag: "Classique" },
     { id: "editorial", name: "The Chronicle", desc: "Editorial — Élégance de presse littéraire, contraste", tag: "Classique" },
     { id: "academic", name: "The Treatise", desc: "Academic — Rigueur universitaire et notes savantes", tag: "Classique" },
     { id: "gallery", name: "The Exhibit", desc: "Gallery — Visuel, aéré pour portfolios et arts", tag: "Classique" },
@@ -166,7 +166,6 @@
     { id: "claude", name: "Claude", desc: "Inspiré des interfaces d'écriture conversationnelle" },
     { id: "contrast", name: "High Contrast", desc: "Accessibilité maximale, contrastes nets" },
     { id: "dev", name: "Dev", desc: "Code-centric, monospaced et fonctionnel" },
-    { id: "documentation", name: "Documentation", desc: "Idéal pour guides, manuels et wikis" },
     { id: "dyslexia", name: "Dyslexia", desc: "Typographie adaptée facilitant la lecture" },
     { id: "federal", name: "Federal", desc: "Institutionnel, formel et structuré" },
     { id: "frank", name: "Frank", desc: "Contemporain, expressif et dynamique" },

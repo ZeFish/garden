@@ -5,7 +5,7 @@
  * Auto-initializes on page load. No manual setup needed.
  *
  * Usage — just add buttons anywhere:
- *   <button data-theme="technical">Switch to Technical</button>
+ *   <button data-theme="documentation">Switch to Documentation</button>
  */
 
 export default {
