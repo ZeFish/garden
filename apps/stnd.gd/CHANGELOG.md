@@ -1,5 +1,16 @@
 # stnd-gd
 
+## 0.3.47
+
+### Patch Changes
+
+- Updated dependencies
+  - @stnd/styles@0.10.10
+  - @stnd/account@0.2.24
+  - @stnd/core@0.22.44
+  - @stnd/modules@0.6.27
+  - @stnd/launcher@1.3.15
+
 ## 0.3.46
 
 ### Patch Changes
