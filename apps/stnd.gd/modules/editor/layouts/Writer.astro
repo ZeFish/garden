@@ -223,7 +223,7 @@ const bubbleIcons = Object.fromEntries(
     align-items: center;
     justify-items: center;
     gap: 0;
-    padding: var(--space-half) var(--space-half) var(--space-half) var(--space);
+    padding: var(--trim);
     background: var(--color-surface-light-1);
     border-radius: 999px;
     box-shadow: var(--shadow-hover);
@@ -244,12 +244,11 @@ const bubbleIcons = Object.fromEntries(
   }
 
   .toolbar__label {
-    font-family: var(--font-monospace);
+    font-family: var(--font-interface);
     font-size: var(--scale-d4);
     text-transform: uppercase;
     color: var(--color-muted);
-    margin-top: 0;
-    margin-bottom: var(--space-d6);
+    margin-block: 0;
   }
 
   .toolbar__divider {
@@ -614,15 +613,26 @@ const bubbleIcons = Object.fromEntries(
     }
 
     // --- THEME PRESET SELECT ---
-    const CLASSICAL_IDS = new Set(["humanist", "international", "documentation", "editorial", "academic", "gallery"]);
+    const CLASSICAL_IDS = new Set([
+      "humanist",
+      "international",
+      "documentation",
+      "editorial",
+      "academic",
+      "gallery",
+    ]);
     const COMPANION_IDS = new Set(["forest", "eink"]);
 
     const allLoadedThemes = folios
       .filter((m) => m.meta?.type === "theme")
       .map((m) => ({ value: m.meta.themeId, label: m.meta.label }));
 
-    const classicalList = allLoadedThemes.filter((t) => CLASSICAL_IDS.has(t.value));
-    const companionList = allLoadedThemes.filter((t) => COMPANION_IDS.has(t.value));
+    const classicalList = allLoadedThemes.filter((t) =>
+      CLASSICAL_IDS.has(t.value),
+    );
+    const companionList = allLoadedThemes.filter((t) =>
+      COMPANION_IDS.has(t.value),
+    );
     const otherList = allLoadedThemes
       .filter((t) => !CLASSICAL_IDS.has(t.value) && !COMPANION_IDS.has(t.value))
       .sort((a, b) => a.label.localeCompare(b.label));

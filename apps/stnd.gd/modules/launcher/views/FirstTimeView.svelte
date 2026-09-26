@@ -75,7 +75,7 @@
   </div>
 
   <!-- Short Link Card (Primary) -->
-  <div class="card share-card primary border p-1-half bg-surface-lowest">
+  <div class="card share-card primary border p-1-half bg-surface-dark-2">
     <div class="flex items-start gap-half mb">
       <span class="share-icon accent display">🔗</span>
       <div class="rhythm-compact">
@@ -84,7 +84,7 @@
       </div>
     </div>
 
-    <div class="url-display flex items-center gap-half border radius p-half bg-surface-lowest">
+    <div class="url-display flex items-center gap-half border radius p-half bg-surface-dark-2">
       <code class="font-mono small flex-1 ellipsis px-half select-all">{shortUrl}</code>
       <button class="copy-btn" onclick={copyShort} aria-label="Copy short link">
         {#if copiedShort}
@@ -110,7 +110,7 @@
   </div>
 
   <!-- Join Us Section -->
-  <div class="card join-card border p-1-half bg-surface-lowest">
+  <div class="card join-card border p-1-half bg-surface-dark-2">
     <div class="text-center rhythm-compact">
       <h3 class="small bold mb-half">Become one of us</h3>
       <p class="muted small mb">
@@ -133,7 +133,7 @@
   <details class="mt">
     <summary class="small muted cursor-pointer">Show full URL</summary>
     <div
-      class="url-display flex items-center gap-half border radius p-half bg-surface-lowest mt-half"
+      class="url-display flex items-center gap-half border radius p-half bg-surface-dark-2 mt-half"
     >
       <code class="font-mono micro flex-1 ellipsis px-half select-all">{longUrl}</code>
       <button

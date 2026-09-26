@@ -98,7 +98,7 @@
     </div>
   {:else}
     <!-- Short Link Card (Primary) -->
-    <div class="card share-card primary border p-1-half bg-surface-lowest">
+    <div class="card share-card primary border p-1-half bg-surface-dark-2">
       <div class="flex items-start gap-half mb">
         <span class="share-icon accent display">🔗</span>
         <div class="rhythm-compact">
@@ -108,7 +108,7 @@
       </div>
 
       <div
-        class="url-display flex items-center gap-half border radius p-half bg-surface-lowest"
+        class="url-display flex items-center gap-half border radius p-half bg-surface-dark-2"
       >
         <code class="font-mono small flex-1 ellipsis px-half select-all">{shortUrl}</code>
         <button
@@ -126,7 +126,7 @@
     </div>
 
     <!-- Full Link Card (Secondary) -->
-    <div class="card share-card secondary border p-1-half bg-surface-lowest">
+    <div class="card share-card secondary border p-1-half bg-surface-dark-2">
       <div class="flex items-start gap-half mb">
         <span class="share-icon muted">🔗</span>
         <div class="rhythm-compact">
@@ -136,7 +136,7 @@
       </div>
 
       <div
-        class="url-display flex items-center gap-half border radius p-half bg-surface-lowest"
+        class="url-display flex items-center gap-half border radius p-half bg-surface-dark-2"
       >
         <code class="font-mono small flex-1 ellipsis px-half select-all">{longUrl}</code>
         <button class="copy-btn" onclick={copyLong} aria-label="Copy full link">
