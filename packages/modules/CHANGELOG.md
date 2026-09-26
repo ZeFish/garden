@@ -1,5 +1,16 @@
 # @stnd/folios
 
+## 0.6.30
+
+### Patch Changes
+
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies
+  - @stnd/icon@0.3.1
+  - @stnd/layout@0.6.13
+  - @stnd/styles@0.10.13
+
 ## 0.6.29
 
 ### Patch Changes
