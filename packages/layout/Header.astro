@@ -299,8 +299,8 @@ const renderedItems = safeItems.map((item) => {
     overflow: hidden;
   }
 
-  :global(body .main) {
-    padding-block-start: calc(var(--page-padding) + var(--space-3));
+  :global(.main) {
+    padding-block-start: calc(var(--page-padding) + var(--space-3)) !important;
   }
 
   /* ── Header shell ── */
