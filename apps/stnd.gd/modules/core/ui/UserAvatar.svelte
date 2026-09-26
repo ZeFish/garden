@@ -76,7 +76,7 @@
   </div>
 {:else if currentUser !== null && !isPersonal}
   <!-- Hydrated and definitely logged out (null = still hydrating, no flash) -->
-  <button class="ghost small login-dock-btn" data-launcher-view="::login">
+  <button class=" outline small login-dock-btn" data-launcher-view="::login">
     <Icon icon="ph:user" class="mr-quarter" />
     <span>Connexion</span>
   </button>
@@ -177,13 +177,6 @@
     transform: rotate(30deg);
   }
 
-  .login-dock-btn {
-    background: var(--color-surface, #ffffff);
-    border: 1px solid var(--color-border);
-    border-radius: 99px;
-    padding: 4px 10px;
-    box-shadow: var(--shadow-sm);
-  }
 
   /* Position dropdown UPWARDS when in bottom-left slot */
   :global(.stnd-slot-bl .user-dropdown) {

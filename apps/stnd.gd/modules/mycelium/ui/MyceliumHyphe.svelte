@@ -118,7 +118,7 @@
       <span class="muted">Try asking:</span>
       <button
         type="button"
-        class="suggestion-chip"
+        class="suggestion-chip badge outline"
         onclick={() => {
           query = "What is a digital garden?";
           askHyphe();
@@ -129,7 +129,7 @@
       <span class="muted">&middot;</span>
       <button
         type="button"
-        class="suggestion-chip"
+        class="suggestion-chip badge outline"
         onclick={() => {
           query = "Slow web philosophy";
           askHyphe();
@@ -337,7 +337,7 @@
     justify-content: center;
     gap: 0.8em;
     margin-top: 0.5em;
-    font-size: var(--scale-d4, 0.75rem);
+    font-size: var(--scale-d3);
     color: var(--color-muted);
     animation: fadeIn var(--transition-fast, 0.15s) ease-out;
   }
@@ -352,7 +352,7 @@
     border: none;
     border-radius: 999px;
     box-shadow: none;
-    font-size: var(--scale-d4, 0.75rem);
+    font-size: var(--scale-d2);
     color: var(--color-accent);
     cursor: pointer;
     transition: all var(--transition-fast, 0.15s ease);
@@ -383,7 +383,7 @@
     align-items: center;
     gap: 0.4em;
     margin-bottom: 0.35em;
-    font-size: var(--scale-d4, 0.7rem);
+    font-size: var(--scale-d2);
     letter-spacing: 0.1em;
     text-transform: uppercase;
     color: var(--color-muted);
@@ -476,26 +476,11 @@
     justify-content: center;
     gap: 0.35rem;
     margin-top: 0.25rem;
-    font-size: var(--scale-d5, 0.7rem);
+    font-size: var(--scale-d3);
     flex-wrap: wrap;
   }
 
-  .suggestion-chip {
-    background: none;
-    border: none;
-    padding: 0;
-    margin: 0;
-    font: inherit;
-    color: var(--color-muted);
-    cursor: pointer;
-    text-decoration: underline;
-    text-underline-offset: 2px;
-    transition: color var(--transition-fast, 0.15s ease);
-  }
 
-  .suggestion-chip:hover {
-    color: var(--color-accent);
-  }
 
   @media (prefers-reduced-motion: reduce) {
     .roots path {

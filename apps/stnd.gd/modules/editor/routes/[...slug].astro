@@ -50,8 +50,8 @@ if (slug) {
 }
 ---
 <Base title={pageTitle} hideMenu={true} inlineStyle="background: var(--color-background);--page-padding:0;--page-max-width:100%;--prose-width: 60rem;">
-    <main class="writer_page rhythm prose" style="margin-top:calc(var(--space) * -5);">
-    <Writer class="feature mt-0" slug={slug} initialData={initialData} />
+    <main class="writer_page rhythm prose" >
+    <Writer class="feature mt-2" slug={slug} initialData={initialData} />
     {
       noteNotFound && (
         <script is:inline>

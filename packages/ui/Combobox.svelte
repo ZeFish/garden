@@ -340,14 +340,14 @@
     align-items: center;
     justify-content: space-between;
     width: 100%;
-    padding: var(--space-d4) var(--space-d4);
-    background: var(--color-surface-light-1);
+    padding: var(--trim) var(--leading);
+    background: var(--color-surface-dark-1);
     font-weight: var(--font-weight);
     font-size: 1em;
     text-box-trim: none;
 
     border: none;
-    border-radius: var(--radius);
+    border-radius: var(--radius-sm);
     color: var(--color-muted);
     cursor: pointer;
     text-align: left;
@@ -447,7 +447,8 @@
   }
 
   .icon {
-    opacity: 0.5;
+    opacity: 1;
+    color:var(--color-subtle);
     flex-shrink: 0;
   }
 
