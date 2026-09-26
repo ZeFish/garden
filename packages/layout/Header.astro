@@ -298,10 +298,10 @@ const renderedItems = safeItems.map((item) => {
   :global(body.no-scroll) {
     overflow: hidden;
   }
-  
-  :global(body  .main) {
+
+  :global(body .main) {
     padding-block-start: calc(var(--page-padding) + var(--space-3));
-} 
+  }
 
   /* ── Header shell ── */
 
@@ -517,6 +517,8 @@ const renderedItems = safeItems.map((item) => {
     opacity: 1;
     will-change: transform, opacity;
     text-box-trim: none;
+    padding-inline: 0;
+    width: unset;
   }
 
   .stnd-slot-bl {
