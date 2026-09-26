@@ -291,7 +291,7 @@
           {#each filteredOptions as opt (opt.value)}
             <button
               type="button"
-              class="std-menu-item std-combobox-option"
+              class="std-combobox-option"
               class:selected={value === opt.value}
               role="option"
               aria-selected={value === opt.value}
@@ -340,11 +340,11 @@
     align-items: center;
     justify-content: space-between;
     width: 100%;
-    padding: var(--trim) var(--leading);
+    padding: calc(var(--trim) * 0.5) var(--trim);
     background: var(--color-surface-dark-1);
     font-weight: var(--font-weight);
-    font-size: 1em;
-    text-box-trim: none;
+
+    text-box-trim: trim;
 
     border: none;
     border-radius: var(--radius-sm);
@@ -355,6 +355,8 @@
     transition: all var(--transition-fast);
     box-shadow: var(--shadow);
     text-shadow: none !important;
+
+    & * {display: inline-flex;}
   }
 
   .std-combobox-trigger:hover,
@@ -382,14 +384,14 @@
     min-width: 100%;
     width: max-content;
     max-width: 300px;
-    overflow: hidden;
+    overflow-y: auto;
     background: var(--color-surface-light-2);
   }
 
   .std-combobox-header {
     display: flex;
     align-items: center;
-    padding: 0 var(--space-d4) var(--space-d4);
+    padding: 0 var(--trim);
     margin-bottom: var(--space-d4);
     border-bottom: var(--border);
   }
@@ -418,15 +420,18 @@
 
     display: flex;
     flex-direction: column;
-    gap: 0;
+    gap: var(--trim);
     overflow-y: auto;
+    padding: var(--trim);
   }
 
   .std-combobox-option {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    width: 100%;
+    width: 100;
+    padding: var(--leading) var(--trim);
+    & * {display:inline-flex;}
   }
 
   .std-combobox-option .truncate {

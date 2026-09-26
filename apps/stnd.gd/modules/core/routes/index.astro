@@ -109,9 +109,9 @@ const titleOverride =
       </main>
     </Base>
   ) : (
-    <Base title={titleOverride} class="max-w-full" >
+    <Base title={titleOverride} >
 
-        <main class="prose rhythm homepage-root max-w-full">
+        <main class="prose rhythm homepage-root">
       {/* Hero Section */}
               <section class="feature mb-0 text-center">
                 <h1 class="mt mb-4">
@@ -152,7 +152,7 @@ const titleOverride =
         </section>
 
         {/* 2b. The Natural Growth Path: From Ephemeral Seed to Sovereign Sanctuary */}
-        <section class="growth-path-section mt-6 mb-4 full mh-auto">
+        <section class=" mt-6 mb-4 full px-2">
           <div class="text-center max-w-line mh-auto mb-4">
             <span class="badge text-3xs uppercase muted">The Progression</span>
             <h2 class="mt-1 mb-2">How thoughts grow in the Garden.</h2>
@@ -230,7 +230,7 @@ const titleOverride =
                           </h2>
                         </section>
                         {/* Features */}
-                        <section class="wide mt-4 sm:mt-2">
+                        <section class="full px-2  mt-4 sm:mt-2">
                           <div class="container ">
                             <div class="grid-3 sm:grid-1 gap-2 text-center wide">
                               <div class="card">
@@ -281,7 +281,7 @@ const titleOverride =
                         </section>
 
         {/* 3b. The Six Classical Temperaments */}
-        <section class="temperaments-section mt-6 mb-4 full mh-auto">
+        <section class="temperaments-section mt-6 mb-4 full px-2">
           <div class="text-center max-w-line mh-auto mb-4">
             <span class="badge text-3xs uppercase muted">Atmospheres</span>
             <h2 class="mt-1 mb-2">Six classical temperaments. Infinite expressions.</h2>
@@ -398,7 +398,7 @@ const titleOverride =
         )}
 
         {/* 5. Pathways / Tiers */}
-        <section class="tiers-section mt-6 mb-6 max-w-large mh-auto">
+        <section class="tiers-section mt-6 mb-6 full px-2">
           <div class="text-center mb-2">
             <h2 class="mt-0 mb-2">Simple paths, zero surprises</h2>
             <p class="muted mb-0">No ad algorithms, no data tracking. An honest craft economy.</p>
@@ -590,18 +590,7 @@ const titleOverride =
     color: var(--signal, #ea580c);
   }
 
-  .temperament-card {
-    transition: transform var(--transition-fast), box-shadow var(--transition-fast), border-color var(--transition-fast);
-    display: flex;
-    flex-direction: column;
-    padding: var(--space-3, 1.25rem);
-    position: relative;
-    overflow: hidden;
-  }
-  .temperament-card:hover {
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-raised);
-  }
+
 
   /* 1. Humanist (The Letter) */
   .temperament-card[data-theme="humanist"] {
