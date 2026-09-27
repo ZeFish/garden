@@ -92,7 +92,7 @@ const titleOverride =
       rssFeedUrl={`/feed/@${owner.username}`}
       rssFeedTitle={`${owner.username}'s RSS Feed`}
     >
-      <main class="rhythm">
+      <main class="rhythm prose">
         {profileHtml ? (
           <Fragment set:html={profileHtml} />
         ) : ownerNotes.length ? (
