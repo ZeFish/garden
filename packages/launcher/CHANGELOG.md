@@ -1,5 +1,13 @@
 # @stnd/launcher
 
+## 1.3.20
+
+### Patch Changes
+
+- Updated dependencies
+  - @stnd/ui@0.7.3
+  - @stnd/account@0.2.29
+
 ## 1.3.19
 
 ### Patch Changes
