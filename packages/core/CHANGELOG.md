@@ -1,5 +1,13 @@
 # @stnd/core
 
+## 0.22.49
+
+### Patch Changes
+
+- Updated dependencies
+  - @stnd/layout@0.6.15
+  - @stnd/modules@0.6.32
+
 ## 0.22.48
 
 ### Patch Changes

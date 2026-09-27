@@ -1,5 +1,14 @@
 # stnd-gd
 
+## 0.3.52
+
+### Patch Changes
+
+- Updated dependencies
+  - @stnd/layout@0.6.15
+  - @stnd/core@0.22.49
+  - @stnd/modules@0.6.32
+
 ## 0.3.51
 
 ### Patch Changes
