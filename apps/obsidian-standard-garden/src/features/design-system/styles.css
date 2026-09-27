@@ -237,6 +237,7 @@ body.stnd-note-published.stnd-note-private
     color: var(--text-muted);
     font-size: var(--font-ui-small);
     line-height: 1.5;
+    padding: 0 var(--size-4-4);
 }
 
 /* ─── Garden Connected Account Card Stats ────────────────────────────────── */
