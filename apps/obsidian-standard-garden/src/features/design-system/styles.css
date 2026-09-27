@@ -24,7 +24,7 @@ body.stnd-adapter {
     --font-variation: "";
     --font-size: var(--font-text-size);
     --bold-weight: var(--font-weight-bold, 600);
-    --font-header-weight: var(--font-weight-header, 400);
+    --font-weight-header: var(--font-weight-header, 400);
     --font-header-letter-spacing: -0.025em;
     --font-header-line-height: 1.3em;
     --font-header-feature: "";
@@ -334,13 +334,13 @@ body.stnd-note-published.stnd-note-private
     --code-size: inherit;
     --code-white-space: pre;
     --metadata-input-font-size: calc(var(--font-size) * pow(var(--font-ratio), 0));
-    --inline-title-weight: var(--font-header-weight);
-    --h1-weight: var(--font-header-weight);
-    --h2-weight: calc(var(--font-header-weight) * 1);
-    --h3-weight: calc(var(--font-header-weight) * 1);
-    --h4-weight: calc(var(--font-header-weight) * 1);
-    --h5-weight: calc(var(--font-header-weight) * 1);
-    --h6-weight: calc(var(--font-header-weight) * 1);
+    --inline-title-weight: var(--font-weight-header);
+    --h1-weight: var(--font-weight-header);
+    --h2-weight: calc(var(--font-weight-header) * 1);
+    --h3-weight: calc(var(--font-weight-header) * 1);
+    --h4-weight: calc(var(--font-weight-header) * 1);
+    --h5-weight: calc(var(--font-weight-header) * 1);
+    --h6-weight: calc(var(--font-weight-header) * 1);
     --h1-font: var(--font-header);
     --h2-font: var(--font-header);
     --h3-font: var(--font-header);
@@ -571,7 +571,7 @@ body.stnd-note-published.stnd-note-private
     line-height: var(--font-header-line-height, 1em); /*0.50em;*/
     text-wrap: balance;
     font-style: var(--font-header-style, normal);
-    font-weight: var(--font-header-weight);
+    font-weight: var(--font-weight-header);
     font-family: var(--font-header);
     text-overflow: ellipsis;
     overflow-wrap: break-word;

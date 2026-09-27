@@ -43,7 +43,7 @@ stnd: my-base-theme
 body {
     --font-text: "Literata";
     --font-header: "Bricolage Grotesque";
-    --font-header-weight: 800;
+    --font-weight-header: 800;
     --font-header-letter-spacing: -0.03em;
     --color-light-background: #faf8f4;
     --color-light-foreground: #2a2520;
@@ -89,7 +89,7 @@ The Standard design system uses CSS custom properties as its backbone. These tok
 | `--font-header` | Heading typeface | `"Inter"` |
 | `--font-monospace` | Code blocks | `"Berkeley Mono"` |
 | `--font-interface` | UI elements | `"System-UI"` |
-| `--font-header-weight` | Heading boldness | `800` |
+| `--font-weight-header` | Heading boldness | `800` |
 | `--font-header-letter-spacing` | Heading tracking | `-0.02em` |
 | `--font-header-line-height` | Heading leading | `1.1em` |
 | `--font-weight` | Body text weight | `400` |
@@ -164,7 +164,7 @@ body {
 
     --font-text: "Forrest";
     --font-header: "Forrest";
-    --font-header-weight: 800;
+    --font-weight-header: 800;
     --font-header-letter-spacing: 0em;
     --optical-ratio: 1.5;
     --font-density: 1.8;

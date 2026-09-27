@@ -59,7 +59,7 @@
           "--font-weight-bold",
           "--font-letter-spacing",
           "--font-header-letter-spacing",
-          "--font-header-weight",
+          "--font-weight-header",
         ],
         layout: [
           "--line-width",
