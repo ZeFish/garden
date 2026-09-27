@@ -48,26 +48,24 @@ const year = new Date().getFullYear();
       !hideBrand && (
         <div class="col-2 sm:col-1">
           <h4 class="footer-title mb-2">
-            <a href={config.url} class="no-decoration">{title}</a>
+            <a href={config.url} class="no-decoration">
+              {title}
+            </a>
           </h4>
 
-          {
-            footerNav.length > 0 && !hideNav && (
-                <ul class="no-bullet">
-                  {footerNav.map((item: any) => (
-                    <li>
-                      <a href={item.url}>{item.title}</a>
-                    </li>
-                  ))}
-                </ul>
-            )
-          }
+          {footerNav.length > 0 && !hideNav && (
+            <ul class="no-bullet">
+              {footerNav.map((item: any) => (
+                <li>
+                  <a href={item.url}>{item.title}</a>
+                </li>
+              ))}
+            </ul>
+          )}
 
-          {
-            config.description && (
-              <p class="text-2xs mt-half compact">{config.description}</p>
-            )
-          }
+          {config.description && (
+            <p class="text-2xs mt-half compact">{config.description}</p>
+          )}
 
           <p class="text-2xs mt-half">&copy; {year}.</p>
         </div>
@@ -75,7 +73,8 @@ const year = new Date().getFullYear();
     }
 
     <!-- Column 2: Navigation -->
-    {/*
+    {
+      /*
       footerNav.length > 0 && (
         <div class="col-1">
           <h4>Navigation</h4>
@@ -88,7 +87,8 @@ const year = new Date().getFullYear();
           </ul>
         </div>
       )
-    */}
+    */
+    }
 
     <!-- Column 3, 4, etc. -->
     <slot />
@@ -140,9 +140,6 @@ const year = new Date().getFullYear();
     h4 {
       font-size: var(--scale-d2);
     }
-    li {
-      margin-block-end: var(--leading) !important;
-    }
 
     /* Styling for link lists inside footer */
     ul {
@@ -153,7 +150,6 @@ const year = new Date().getFullYear();
 
     ul li {
       font-size: var(--scale-d4);
-      margin-bottom: var(--space-2);
       padding-inline-start: 0;
       margin-top: 0 !important;
     }
