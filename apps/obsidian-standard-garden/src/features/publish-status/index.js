@@ -348,14 +348,22 @@ class PublishStatusFeature {
     if (activeFile && activeFile.path === file.path) {
       this.refreshAll();
     } else {
+      // "changed"/"resolve" fire for every file during indexing; only a note
+      // shown in some leaf has anything to redraw.
+      let shown = false;
       this.app.workspace.getLeavesOfType("markdown").forEach((leaf) => {
         if (leaf.view && leaf.view.file && leaf.view.file.path === file.path) {
+          shown = true;
           if (this.plugin.settings.publishStatusLocation === "titlebar") {
             this.refreshLeaf(leaf);
           }
         }
       });
-      if (this.plugin.panel && typeof this.plugin.panel.updateTopIndicator === "function") {
+      if (
+        shown &&
+        this.plugin.panel &&
+        typeof this.plugin.panel.updateTopIndicator === "function"
+      ) {
         this.plugin.panel.updateTopIndicator(false);
       }
     }

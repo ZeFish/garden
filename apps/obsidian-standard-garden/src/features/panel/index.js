@@ -118,8 +118,14 @@ class StandardGardenView extends obsidian_1.ItemView {
       if (this._writing) return;
       const active = this.plugin.app.workspace.getActiveFile();
       if (active && file && (file === active || (file.path && active.path && file.path === active.path))) {
-        this.linksData = null;
+        // Re-render now, but recompute links (a full-vault scan) only once the
+        // user pauses: "changed" fires repeatedly while typing.
         this.render();
+        clearTimeout(this._linksResetTimer);
+        this._linksResetTimer = setTimeout(() => {
+          this.linksData = null;
+          this.render();
+        }, 2000);
       }
     };
     this.plugin.app.workspace.on("file-open", this._onFileChange);
@@ -139,6 +145,7 @@ class StandardGardenView extends obsidian_1.ItemView {
       this.plugin.app.metadataCache.off("resolve", this._onMetaChange);
     }
     for (const t of Object.values(this._debounceTimers)) clearTimeout(t);
+    clearTimeout(this._linksResetTimer);
   }
 
   // ── Frontmatter write helper ────────────────────────────────────────────
@@ -1530,7 +1537,7 @@ class StandardGardenView extends obsidian_1.ItemView {
       // Keep the ghost-link editor cache in sync so decorations never lag
       // behind what this panel just found.
       if (typeof window.stndRefreshMycelium === "function") {
-        window.stndRefreshMycelium();
+        window.stndRefreshMycelium(unlinked);
       }
 
       this.linksData = {
