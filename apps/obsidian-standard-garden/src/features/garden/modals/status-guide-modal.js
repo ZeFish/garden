@@ -36,6 +36,14 @@ const SYNC_GUIDE_ITEMS = [
     desc: "A newer version exists online (edited from another device or web). Use 'Pull' to update your local file.",
   },
   {
+    key: "download",
+    label: "To download",
+    color: "var(--stnd-status-outdated)",
+    icon: "download-cloud",
+    summary: "Online, not in this vault",
+    desc: "The note exists on your garden but has no file in this vault (written online, or from another device). It has no note to badge, so a ↓ counter appears in the panel header — click it, or run 'Download new online notes', to bring them in.",
+  },
+  {
     key: "desynced",
     label: "Unpublished (Online)",
     color: "var(--stnd-status-desynced)",

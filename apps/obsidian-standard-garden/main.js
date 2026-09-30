@@ -197,6 +197,11 @@ class StandardPlugin extends obsidian_1.Plugin {
       callback: () => this.garden.shareCurrentNote(),
     });
     this.addCommand({
+      id: "download-new-online-notes",
+      name: "Download new online notes (not in this vault)",
+      callback: () => this.garden.downloadNewOnlineNotes(),
+    });
+    this.addCommand({
       id: "check-note-status",
       name: "Check garden publication status",
       callback: async () => {

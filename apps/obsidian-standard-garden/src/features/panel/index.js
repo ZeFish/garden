@@ -302,6 +302,27 @@ class StandardGardenView extends obsidian_1.ItemView {
           this.render();
         }
       });
+
+      // Online notes with no file in this vault: no note to badge, so a
+      // vault-level chip. Click to download them.
+      const garden = this.plugin.garden;
+      garden?.refreshRemoteOnly(); // throttled, non-blocking
+      const toDownload = garden?.remoteOnly?.length || 0;
+      if (toDownload > 0) {
+        const dlBtn = headerRight.createEl("button", {
+          cls: "stnd-panel-header-btn stnd-panel-download-chip",
+          text: `↓ ${toDownload}`,
+          attr: {
+            "aria-label": `${toDownload} online note(s) not in this vault — click to download`,
+            title: `${toDownload} online note(s) not in this vault — click to download`,
+          },
+        });
+        dlBtn.style.color = "var(--stnd-status-outdated)";
+        dlBtn.addEventListener("click", async () => {
+          await garden.downloadNewOnlineNotes();
+          this.render();
+        });
+      }
     }
 
     const username = this.plugin?.settings?.apiUsername || "";

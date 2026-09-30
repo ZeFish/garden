@@ -33,7 +33,7 @@ export async function GET({ request, locals }: any) {
 
     // 3. Fetch all non-composted notes for this user
     const { results } = await root.db
-      .prepare('SELECT slug, title, content, updated_at FROM notes WHERE owner_id = ? AND composted = 0')
+      .prepare('SELECT slug, title, content, updated_at, created_at, nano_id FROM notes WHERE owner_id = ? AND composted = 0')
       .bind(user.id)
       .all();
 
@@ -45,6 +45,10 @@ export async function GET({ request, locals }: any) {
         title: row.title || "",
         hash: contentHash,
         updated_at: row.updated_at || "",
+        created_at: row.created_at || "",
+        // Lets clients match a renamed local file to its online note
+        // (garden-short carries the nano_id) instead of guessing by slug/title.
+        nano_id: row.nano_id || "",
       };
       if (includeContent) {
         item.content = row.content || "";
