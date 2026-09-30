@@ -55,6 +55,15 @@
       })
       .then((text) => {
         if (!isCancelled) {
+          // An app with an SPA fallback answers a missing icon with its own
+          // index.html and a 200, so `res.ok` proves nothing. Injecting that
+          // page via {@html} drops its <link rel="stylesheet"> into the
+          // document — a second copy of the app CSS, last in tree order, that
+          // re-asserts the framework defaults over the active theme for as
+          // long as the icon is mounted (Reveal's photo menu, 2026-09-30).
+          if (!/^\s*(<\?xml[^>]*>\s*)?(<!--[\s\S]*?-->\s*)*<svg[\s>]/i.test(text)) {
+            throw new Error(`Not an SVG: ${currentSrc}`);
+          }
           // Ensure SVG scales properly by injecting a viewBox if missing
           if (!text.includes("viewBox=")) {
             const widthMatch = text.match(/<svg[^>]*\swidth="([^"]+)"/);

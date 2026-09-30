@@ -57,7 +57,6 @@ export const tokens = {
   copy: "ph:copy",
   plus: "ph:plus",
   minus: "ph:minus",
-  check: "ph:check",
   command: "ph:terminal-window",
   login: "ph:sign-in",
   logout: "ph:sign-out",

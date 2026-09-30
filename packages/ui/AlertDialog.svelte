@@ -1,4 +1,5 @@
 <script>
+  import { tick } from "svelte";
   /**
    * @component AlertDialog
    * @description A native `<dialog>`-based confirmation modal. Used
@@ -26,12 +27,28 @@
   } = $props();
 
   let dialog = $state();
+  /** @type {Element | null} */
+  let opener = null;
 
   $effect(() => {
     if (open && dialog && !dialog.open) {
+      opener = document.activeElement;
       dialog.showModal();
     } else if (!open && dialog && dialog.open) {
       dialog.close();
+      // Hand focus back. A closed <dialog> is display:none, but the button
+      // the user just pressed stays `document.activeElement` — and this
+      // dialog swallows keydown (below), so until something else took focus
+      // every key, Escape and the app's shortcuts included, went to a hidden
+      // button and died there. `Dialog` restores focus; this one did not.
+      const back = opener;
+      opener = null;
+      tick().then(() => {
+        if (back?.isConnected) /** @type {HTMLElement} */ (back).focus?.();
+        // The opener may be disabled by now (a busy "Clear" button) and refuse
+        // focus; never leave it on the dialog we just closed.
+        if (dialog?.contains(document.activeElement)) /** @type {HTMLElement} */ (document.activeElement).blur();
+      });
     }
   });
 
