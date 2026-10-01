@@ -177,7 +177,9 @@ class FeedCardRenderer {
     }
     cleanTag = cleanTag.replace(/^#/, "").toLowerCase();
 
-    const files = app.vault.getMarkdownFiles();
+    const files = app.vault
+      .getMarkdownFiles()
+      .filter((f) => !plugin?.garden?.isPathExcluded(f.path));
     const matches = [];
     const publishKey = (plugin?.settings?.keyPrefix || "") + (plugin?.settings?.publishKey || "publish");
 

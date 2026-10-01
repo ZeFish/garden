@@ -289,13 +289,11 @@ class StandardSettingTab extends PluginSettingTab {
     designTab.containerEl = containerEl.createDiv({ cls: "stnd-settings-section" });
     designTab.display();
 
-    // ── 4. Mycelium (optional) ──
-    if (this.plugin.settings.enableMycelium) {
-      const { MyceliumSettingTab } = require("../mycelium/index.js");
-      const myceliumTab = new MyceliumSettingTab(this.app, this.plugin);
-      myceliumTab.containerEl = containerEl.createDiv({ cls: "stnd-settings-section" });
-      myceliumTab.display();
-    }
+    // ── 4. Mycelium ──
+    const { MyceliumSettingTab } = require("../mycelium/index.js");
+    const myceliumTab = new MyceliumSettingTab(this.app, this.plugin);
+    myceliumTab.containerEl = containerEl.createDiv({ cls: "stnd-settings-section" });
+    myceliumTab.display();
 
     // ── 5. Alt Hint ──
     const isMac = typeof navigator !== "undefined" && /Mac|iPhone|iPad|iPod/.test(navigator.platform);

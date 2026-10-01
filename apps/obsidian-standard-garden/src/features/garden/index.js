@@ -1,5 +1,7 @@
 "use strict";
 
+const { parseFolderList, isInFolderList } = require("../../utils/folders.js");
+
 const obsidian_1 = require("obsidian");
 const {
   KNOWN_TOKENS,
@@ -670,19 +672,9 @@ class GardenFeature {
   }
 
   isPathExcluded(filePath) {
-    const raw = this.plugin.settings.excludedFolders;
-    if (!raw) return false;
-    const folders = Array.isArray(raw)
-      ? raw
-      : String(raw)
-          .split(",")
-          .map((f) => f.trim().replace(/^\/+|\/+$/g, ""))
-          .filter(Boolean);
-    if (folders.length === 0) return false;
-    const normalizedPath = filePath.replace(/^\/+/, "");
-    return folders.some(
-      (folder) =>
-        normalizedPath.startsWith(folder + "/") || normalizedPath === folder
+    return isInFolderList(
+      filePath,
+      parseFolderList(this.plugin.settings.excludedFolders),
     );
   }
 
@@ -2117,6 +2109,11 @@ class GardenFeature {
   }
 
   async publishNote(file, isBulk = false, preCalculatedContent = null) {
+    // Every publish path (panel buttons, titlebar, sync) ends up here.
+    if (this.isPathExcluded(file.path)) {
+      this.lastError = "Folder is excluded from publication";
+      return false;
+    }
     try {
       const content = preCalculatedContent !== null ? preCalculatedContent : await this.uploadContentImages(await this.app.vault.read(file), file, isBulk);
       // Résoudre le slug de la même façon que unpublishNote()/checkNoteStatus() :

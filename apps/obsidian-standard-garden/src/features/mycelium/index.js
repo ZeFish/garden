@@ -1,5 +1,6 @@
 "use strict";
 
+const { parseFolderList, isInFolderList } = require("../../utils/folders.js");
 const { PluginSettingTab, Setting, Notice, SuggestModal, MarkdownView } = require("obsidian");
 const { Decoration, ViewPlugin } = require("@codemirror/view");
 const { descWithLinks } = require("../../constants.js");
@@ -118,18 +119,9 @@ function isFileIgnoredForMycelium(file, plugin) {
 
   if (RESERVED_FILENAMES.has(file.basename.toLowerCase())) return true;
 
-  if (plugin?.settings?.excludedFolders) {
-    const raw = plugin.settings.excludedFolders;
-    const folders = Array.isArray(raw)
-      ? raw
-      : String(raw)
-          .split(",")
-          .map((f) => f.trim().toLowerCase().replace(/^\/+|\/+$/g, ""))
-          .filter(Boolean);
-    const norm = file.path.toLowerCase().replace(/^\/+/, "");
-    if (folders.some((f) => norm.startsWith(f + "/") || norm === f)) {
-      return true;
-    }
+  // The Garden-wide ignore list (Settings → Garden, or right-click a folder).
+  if (isInFolderList(file.path, parseFolderList(plugin?.settings?.excludedFolders))) {
+    return true;
   }
 
   // Also check tag `#backlink-exclude`
@@ -155,6 +147,7 @@ const COMMON_FRENCH_IDIOMS = [
 ];
 
 async function findOutgoingUnlinkedMentions(app, activeFile, plugin = null) {
+  if (isFileIgnoredForMycelium(activeFile, plugin)) return [];
   const rawContent = await app.vault.cachedRead(activeFile);
   const content = getSearchableContent(rawContent);
   const files = app.vault.getMarkdownFiles();

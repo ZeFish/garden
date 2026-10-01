@@ -3,6 +3,12 @@ Object.defineProperty(exports, "__esModule", { value: true });
 const obsidian_1 = require("obsidian");
 
 const { DEFAULT_SETTINGS } = require("./src/constants");
+const {
+  parseFolderList,
+  coveringFolder,
+  addFolder,
+  removeFolder,
+} = require("./src/utils/folders");
 
 // ─── Plugin (orchestrator) ─────────────────────────────────────────────────────
 // Loads the core modules (design-system, garden) and the feature modules, then
@@ -102,10 +108,10 @@ class StandardPlugin extends obsidian_1.Plugin {
       functionalInstances.push(new SyntaxPreviewFeature(this.app, this));
     }
 
-    if (this.settings.enableMycelium) {
-      this.mycelium = new MyceliumFeature(this.app, this);
-      functionalInstances.push(this.mycelium);
-    }
+    // Mycelium is always loaded: with ghost links and the compost footer off
+    // (the default) it does no work, and without it their switches do nothing.
+    this.mycelium = new MyceliumFeature(this.app, this);
+    functionalInstances.push(this.mycelium);
 
     this.features.push(...functionalInstances);
 
@@ -147,6 +153,35 @@ class StandardPlugin extends obsidian_1.Plugin {
 
     // ─── Commands ────────────────────────────────────────────────────────────
     const { STND_PANEL_VIEW: PANEL_ID } = require("./src/features/panel/index.js");
+
+    // Right-click a folder → add/remove it from the Garden-wide ignore list.
+    this.registerEvent(
+      this.app.workspace.on("file-menu", (menu, file) => {
+        if (!(file instanceof obsidian_1.TFolder) || file.isRoot()) return;
+        const cover = coveringFolder(file.path, parseFolderList(this.settings.excludedFolders));
+        const own = cover && cover.toLowerCase() === file.path.toLowerCase();
+        if (cover && !own) return; // already covered by an ignored parent folder
+        menu.addSeparator();
+        menu.addItem((item) =>
+          item
+            .setTitle(own ? "Garden: stop ignoring this folder" : "Garden: ignore this folder")
+            .setIcon(own ? "eye" : "eye-off")
+            .onClick(async () => {
+              this.settings.excludedFolders = own
+                ? removeFolder(this.settings.excludedFolders, file.path)
+                : addFolder(this.settings.excludedFolders, file.path);
+              await this.saveSettings();
+              this.publishStatus?.refreshAll?.();
+              window.stndRefreshMycelium?.();
+              new obsidian_1.Notice(
+                own
+                  ? `Garden: "${file.path}" is no longer ignored.`
+                  : `Garden: "${file.path}" is now ignored.`,
+              );
+            }),
+        );
+      }),
+    );
 
     // 1. Navigation & Views
     this.addCommand({
@@ -195,11 +230,6 @@ class StandardPlugin extends obsidian_1.Plugin {
       id: "share-current-note",
       name: "Share note (Open share dialog)",
       callback: () => this.garden.shareCurrentNote(),
-    });
-    this.addCommand({
-      id: "download-new-online-notes",
-      name: "Download new online notes (not in this vault)",
-      callback: () => this.garden.downloadNewOnlineNotes(),
     });
     this.addCommand({
       id: "check-note-status",

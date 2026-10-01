@@ -36,9 +36,8 @@ const DEFAULT_SETTINGS = {
   publishIndicatorStyle: "garden", // Panel top indicator: garden (animated organic gradient), subtle (minimal accent line), hidden (disabled)
   autoSync: false, // Automatic background synchronization (disabled by default to protect local drafts)
   autoSyncStartup: false,
-  syncDirection: "2way",
+  syncDirection: "1way", // Push: the vault wins. "2way" lets the newer side win (online edits are pulled).
   excludedFolders: "Utopie",
-  enableMycelium: false,
   panelOpenedOnInstall: false,
   mycelium: {
     enableGhostLinks: false,
@@ -48,13 +47,15 @@ const DEFAULT_SETTINGS = {
 };
 
 const DOCS_URLS = {
-  plugin: "https://standard.garden/guide/getting-started/obsidian",
-  sync: "https://standard.garden/guide/getting-started/obsidian#sync",
-  tokens: "https://standard.garden/guide/getting-started/tokens",
-  cssHooks: "https://standard.garden/guide/getting-started/css-hooks",
-  typography: "https://standard.garden/guide/getting-started/tokens#typography",
-  frontmatter: "https://standard.garden/guide/getting-started/customization#frontmatter",
-  syntax: "https://standard.garden/guide/getting-started/customization#syntax",
+  plugin: "https://standard.garden/guide/publish/obsidian",
+  sync: "https://standard.garden/guide/publish/sync",
+  status: "https://standard.garden/guide/publish/status",
+  commands: "https://standard.garden/guide/publish/obsidian-reference#commands",
+  tokens: "https://standard.garden/guide/style/themes",
+  cssHooks: "https://standard.garden/guide/style/css-hooks",
+  typography: "https://standard.garden/guide/style/themes#typography",
+  frontmatter: "https://standard.garden/guide/style/frontmatter#frontmatter",
+  syntax: "https://standard.garden/guide/style/frontmatter#syntax",
 };
 
 // ─── Settings UI Helpers ─────────────────────────────────────────────────────

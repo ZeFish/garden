@@ -9,7 +9,8 @@ const {
 } = require("../../constants");
 const { StndConfirmModal } = require("../garden/modals/confirm-modal");
 const { StndShareModal } = require("../garden/modals/share-modal");
-const { StndStatusGuideModal } = require("../garden/modals/status-guide-modal.js");
+const { openDoc } = require("../../utils/docs.js");
+const { DOCS_URLS } = require("../../constants.js");
 const {
   findOutgoingUnlinkedMentions,
   createMentionLink,
@@ -564,16 +565,6 @@ class StandardGardenView extends obsidian_1.ItemView {
       );
     }
 
-    menu.addSeparator();
-    menu.addItem((i) =>
-      i
-        .setTitle("Status & color guide...")
-        .setIcon("help-circle")
-        .onClick(() => {
-          new StndStatusGuideModal(this.plugin.app).open();
-        })
-    );
-
     if (evt && evt.clientX != null && evt.clientY != null && evt.clientX > 0 && evt.clientY > 0) {
       menu.showAtMouseEvent(evt);
     } else {
@@ -675,21 +666,17 @@ class StandardGardenView extends obsidian_1.ItemView {
         });
       });
 
-      // Only show top guide button if online (draft notes have a prominent Guide button in the toolbar)
-      if (isConfirmedOnline) {
-        const helpBtn = statusLeft.createEl("button", {
-          cls: "stnd-panel-header-btn",
-          attr: {
-            "aria-label": "Status & color guide",
-            title: "Status & color guide",
-          },
-        });
-        helpBtn.style.padding = "2px";
-        obsidian_1.setIcon(helpBtn, "help-circle");
-        helpBtn.addEventListener("click", () => {
-          new StndStatusGuideModal(this.plugin.app).open();
-        });
-      }
+      // ⓘ: the status & color legend lives in the online guide, not in the UI.
+      const helpBtn = statusLeft.createEl("button", {
+        cls: "stnd-panel-header-btn",
+        attr: {
+          "aria-label": "Status & colors guide",
+          title: "Status & colors guide",
+        },
+      });
+      helpBtn.style.padding = "2px";
+      obsidian_1.setIcon(helpBtn, "info");
+      helpBtn.addEventListener("click", () => openDoc(this.plugin.app, DOCS_URLS.status));
 
       // Right side: Visibility selector
       const visSelect = statusRow.createEl("select", {
@@ -903,16 +890,6 @@ class StandardGardenView extends obsidian_1.ItemView {
             publishAction,
             pullAction,
           });
-        });
-
-        const guideBtn = toolbar.createEl("button", {
-          cls: "btn stnd-panel-btn",
-        });
-        obsidian_1.setIcon(guideBtn.createSpan({ cls: "stnd-btn-icon" }), "help-circle");
-        guideBtn.createSpan({ text: "Guide" });
-        guideBtn.title = "Status and publishing guide";
-        guideBtn.addEventListener("click", () => {
-          new StndStatusGuideModal(this.plugin.app).open();
         });
       }
     }
