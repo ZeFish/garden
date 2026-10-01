@@ -1,5 +1,12 @@
 # @stnd/server
 
+## 0.7.1
+
+### Patch Changes
+
+- Updated dependencies
+  - @stnd/utils@0.7.0
+
 ## 0.7.0
 
 ### Minor Changes
