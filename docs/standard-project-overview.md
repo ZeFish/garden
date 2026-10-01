@@ -219,7 +219,7 @@ No sign-up prompt appears. This flow was re-verified in a fresh browser session 
 | :--- | :--- | :--- | :--- |
 | **Annual** | Publish with no account | `/a/{nano_id}` | Exactly 7 days, then permanently deleted |
 | **Perennial (free account)** | Sign in (email code, Google or passkey) | `/@username/slug` | Does not expire |
-| **Perennial (paid membership)** | Subscribe (documented at $4/month) | same, plus perks | Does not expire; adds private notes, custom domains, higher storage quota, root-index publishing |
+| **Perennial (paid membership)** | Subscribe ($80/year) | same, plus perks | Does not expire; adds private notes, custom domains, higher storage quota, root-index publishing |
 
 Two details make this more than a slogan:
 

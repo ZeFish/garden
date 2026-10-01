@@ -65,16 +65,12 @@ const chaptersWithPages = CHAPTERS.map((chapter) => ({
           <div class="guide-grid-simple">
             {chapter.pages.map((page) => (
               <a
-                href={`/guide/${page.canonicalSlug || page.slug}`}
+                href={`/guide/${page.slug}`}
                 class="guide-card no-decoration"
-                data-guide-title={(
-                  page.displayTitle || page.title
-                ).toLowerCase()}
+                data-guide-title={page.title.toLowerCase()}
                 data-guide-desc={(page.description || "").toLowerCase()}
               >
-                <h3 class="guide-card-title">
-                  {page.displayTitle || page.title}
-                </h3>
+                <h3 class="guide-card-title">{page.title}</h3>
                 {page.description && (
                   <p class="guide-card-desc">{page.description}</p>
                 )}

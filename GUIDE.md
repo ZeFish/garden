@@ -18,17 +18,33 @@ visibility: private
 > The **narrative** book. The *how* and the *why*: you read this one. Getting started, the
 > philosophy, the protocols. Content in `apps/stnd.gd/modules/guide/content/`.
 
-## Chapter I: Entering the Garden
+Six chapters, one folder each under `apps/stnd.gd/modules/guide/content/`. A page's address is its `permalink:` (`/guide/<chapter>/<page>`), its chapter is the first segment, and its position is the `order:` frontmatter key — never the file name.
 
-`apps/stnd.gd/modules/guide/content/1-getting-started/` — `1.1-invitation.md` (1.1 L'Invitation) · `1.2-planting-the-seed.md` (1.2 Planter sa première note) · `1.3-web-writer.md` (1.3 L'Éditeur Web) · `1.4-obsidian-atelier.md` (1.4 L'Atelier Local : Obsidian) · `1.5-guardian-identity.md` (1.5 L'Identité de Gardien) · `1.6-styling-the-soil.md` (1.6 Nourrir le sol) · `1.7-artisan-shortcuts.md` (1.7 Raccourcis de l'Artisan).
+## Start here — `start/`
 
-## Chapter II: The Spirit of the Place
+`welcome.md` (The Invitation) · `first-note.md` (Planting Your First Note) · `account.md` (Your Account).
 
-`apps/stnd.gd/modules/guide/content/2-philosophy/` — `2.1-three-pillars.md` (2.1 La Charte des Trois Respects) · `2.2-respect-for-the-author.md` (2.2 Le Respect de l'Auteur) · `2.3-respect-for-the-reader.md` (2.3 Le Respect du Lecteur) · `2.4-respect-for-the-world.md` (2.4 Le Respect du Monde) · `2.5-six-temperaments.md` (2.5 Les Six Tempéraments).
+## Write & Publish — `publish/`
 
-## Chapter III: Technical Protocols
+`web-writer.md` (The Web Writer) · `obsidian.md` (Obsidian: Connect & Publish) · `sync.md` (Synchronize Your Vault) · `status.md` (Note Status & Colors) · `obsidian-reference.md` (Obsidian: Settings & Commands).
 
-`apps/stnd.gd/modules/guide/content/3-protocols/` — `3.1-commands-lexicon.md` (3.1 Le Langage des Commandes) · `3.2-mycelium-network.md` (3.2 Le Mycélium) · `3.3-compost-pipeline.md` (3.3 Le Compost) · `3.4-core-api-reference.md` (3.4 Spécifications de l'API) · `3.5-cli-tools-reference.md` (3.5 Commandes du CLI) · `3.6-deep-linking-protocols.md` (3.6 Les Liens Profonds).
+## Make it yours — `style/`
+
+`frontmatter.md` (Styling the Soil) · `themes.md` (Themes & Design Tokens) · `layouts.md` (Editorial & Visual Layouts) · `css-hooks.md` (CSS & Rendering Hooks) · `your-garden.md` (Your Garden's Front Page).
+
+## Explore & Connect — `explore/`
+
+`reading.md` (Reading the Garden) · `mycelium.md` (The Mycelium Network & Hyphe) · `compost.md` (The Compost Pipeline) · `annuals-and-perennials.md`.
+
+## Reference — `reference/`
+
+`command-palette.md` · `shortcuts.md` · `deep-linking.md` · `api.md` · `cli.md` · `lexicon.md`.
+
+## Why Standard Garden — `why/`
+
+The philosophy: `manifesto.md` · `three-respects.md` · `respect-for-author.md` · `respect-for-reader.md` · `respect-for-world.md` · `temperaments.md` · `security-and-scale.md`.
+
+One rule keeps the book honest: **each topic has one owner page**; every other page links to it instead of repeating it.
 
 ## Base View — Pages du Guide
 

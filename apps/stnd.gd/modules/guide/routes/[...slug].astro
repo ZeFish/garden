@@ -6,41 +6,24 @@
 
 import GuideManual from "../layouts/GuideManual.astro";
 import { Press } from "@stnd/press";
-import { CHAPTERS, getGuidePages, normalizeGuideSlug, pagesByChapter, cleanTitle } from "../pages.js";
-import { resolveGuideSlug } from "../server/slug-resolver";
+import { CHAPTERS, getGuidePages, pagesByChapter } from "../pages.js";
 
 export const prerender = false;
 
 const { slug } = Astro.params;
-if (!slug) {
-  return Astro.redirect("/guide");
-}
-
 const allPages = getGuidePages();
-const canonicalInput = normalizeGuideSlug(slug);
-
-let page = allPages.find(
-  (p) => (p.canonicalSlug || p.slug) === canonicalInput || p.slug === slug,
-);
+const page = allPages.find((p) => p.slug === slug);
 
 if (!page) {
-  const resolvedSlug = resolveGuideSlug(slug, allPages);
-  if (resolvedSlug) {
-    page = allPages.find((p) => (p.canonicalSlug || p.slug) === resolvedSlug);
-  }
+  return new Response(null, { status: 404 });
 }
 
-if (!page) {
-  return Astro.redirect("/404");
-}
-
-const currentSlug = page.canonicalSlug || page.slug;
+const currentSlug = page.slug;
 
 const press = new Press(page.content);
 await press.parse();
 
-const rawTitle = press.frontmatter.title || press.title;
-const title = page.displayTitle || cleanTitle(rawTitle);
+const title = press.frontmatter.title || press.title;
 const description = press.frontmatter.description;
 
 let html = press.html;
@@ -57,9 +40,7 @@ while ((match = headingRegex.exec(press.html)) !== null) {
 
 // Compute previous and next page in guide sequence
 const orderedPages = CHAPTERS.flatMap((ch) => pagesByChapter(ch.slug, allPages));
-const currentIndex = orderedPages.findIndex(
-  (p) => (p.canonicalSlug || p.slug) === currentSlug || p.slug === slug,
-);
+const currentIndex = orderedPages.findIndex((p) => p.slug === currentSlug);
 
 const prevPage = currentIndex > 0 ? orderedPages[currentIndex - 1] : null;
 const nextPage =

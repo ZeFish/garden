@@ -23,8 +23,6 @@ interface Heading {
 interface PageLink {
   slug: string;
   title: string;
-  displayTitle?: string;
-  canonicalSlug?: string;
 }
 
 interface Props {
@@ -55,19 +53,16 @@ const currentChapterSlug = currentChapter?.slug;
 const shelves = CHAPTERS.map((chapter) => ({
   slug: chapter.slug,
   title: chapter.title,
-  items: pagesByChapter(chapter.slug, allPages).map((p) => {
-    const slug = p.canonicalSlug || p.slug;
-    return {
-      slug,
-      title: p.displayTitle || p.title,
-      active: slug === currentSlug || p.slug === currentSlug,
-    };
-  }),
+  items: pagesByChapter(chapter.slug, allPages).map((p) => ({
+    slug: p.slug,
+    title: p.title,
+    active: p.slug === currentSlug,
+  })),
 })).filter((shelf) => shelf.items.length > 0);
 ---
 
 <Base {title} {description}>
-  <div class="guide-layout">
+  <main class="guide-layout">
     <!-- ── Sidebar ──────────────────────────────────────── -->
     <aside class="guide-sidebar">
       <nav class="guide-nav" aria-label="Guide chapters">
@@ -115,7 +110,7 @@ const shelves = CHAPTERS.map((chapter) => ({
     </aside>
 
     <!-- ── Main content ──────────────────────────────────── -->
-    <main class="guide-main">
+    <article class="guide-main prose rhythm">
       {
         !currentSlug ? (
           <header class="guide-header mb-6">
@@ -164,9 +159,7 @@ const shelves = CHAPTERS.map((chapter) => ({
         )
       }
 
-      <article class="prose rhythm">
-        <slot />
-      </article>
+      <slot />
 
       {/* Pagination: Previous & Next Page Navigation */}
       {
@@ -178,14 +171,14 @@ const shelves = CHAPTERS.map((chapter) => ({
             <div class="flex justify-between items-center gap-2">
               {prevPage ? (
                 <a
-                  href={`/guide/${prevPage.canonicalSlug || prevPage.slug}`}
+                  href={`/guide/${prevPage.slug}`}
                   class="pagination-link prev no-decoration"
                 >
                   <span class="pagination-dir text-3xs text-muted uppercase block">
                     &larr; Previous
                   </span>
                   <span class="pagination-title text-sm bold">
-                    {prevPage.displayTitle || prevPage.title}
+                    {prevPage.title}
                   </span>
                 </a>
               ) : (
@@ -193,14 +186,14 @@ const shelves = CHAPTERS.map((chapter) => ({
               )}
               {nextPage ? (
                 <a
-                  href={`/guide/${nextPage.canonicalSlug || nextPage.slug}`}
+                  href={`/guide/${nextPage.slug}`}
                   class="pagination-link next text-right no-decoration"
                 >
                   <span class="pagination-dir text-3xs text-muted uppercase block">
                     Next &rarr;
                   </span>
                   <span class="pagination-title text-sm bold">
-                    {nextPage.displayTitle || nextPage.title}
+                    {nextPage.title}
                   </span>
                 </a>
               ) : (
@@ -210,8 +203,8 @@ const shelves = CHAPTERS.map((chapter) => ({
           </nav>
         )
       }
-    </main>
-  </div>
+    </article>
+  </main>
 
   <script is:inline>
     const initSidebarChapters = () => {
@@ -254,22 +247,25 @@ const shelves = CHAPTERS.map((chapter) => ({
 </Base>
 
 <style>
-  :global(body:has(.guide-layout)) {
-    --page-max-width: 72rem;
-  }
-
   .guide-layout {
     display: grid;
     grid-template-columns: 12rem 1fr;
     gap: var(--space);
     align-items: start;
+    /* Borne la page comme le fait .prose ; le padding latéral est laissé à
+       .guide-sidebar (gauche) et .guide-main/.prose (droite) pour ne pas le
+       compter deux fois. Étant un `body > main`, le dégagement du header
+       fixed vient du framework (packages/layout/Header.astro). */
+    max-width: var(--page-max-width);
+    margin-inline: auto;
   }
 
   /* ── Sidebar ── */
   .guide-sidebar {
     position: sticky;
-    top: var(--space-2);
-    max-height: calc(100dvh - var(--space-4));
+    top: calc(var(--page-padding) + var(--space-3));
+    max-height: calc(100dvh - var(--page-padding) - var(--space-4));
+    margin-left: var(--page-padding);
     overflow-y: auto;
     padding-right: var(--space);
     border-right: var(--border);
@@ -345,9 +341,9 @@ const shelves = CHAPTERS.map((chapter) => ({
   /* ── Main Content ── */
   .guide-main {
     min-width: 0;
-    padding-left: 0;
 
-    h1 {
+    h1,
+    .guide-header {
       text-align: left;
     }
   }
@@ -432,10 +428,7 @@ const shelves = CHAPTERS.map((chapter) => ({
       padding-right: 0;
       padding-bottom: var(--space);
       margin-bottom: var(--space);
-    }
-
-    .guide-main {
-      padding-left: 0;
+      margin-inline: var(--page-padding);
     }
   }
 </style>
