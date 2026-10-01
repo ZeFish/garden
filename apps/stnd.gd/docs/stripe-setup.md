@@ -1,4 +1,4 @@
-# Stripe Setup — Paid tier ($4/month)
+# Stripe Setup — Paid tier ($80/year)
 
 > [!NOTE]
 > Configuration de production complétée le 2026-06-23 avec l'identifiant de prix `price_1TlLadL6cyLS8r6dTMZ3rewZ`. Les secrets Stripe ont été enregistrés dans l'environnement Cloudflare.
@@ -12,7 +12,8 @@
 
 1. **Product** — dashboard.stripe.com → Products → Add product
    - Name: `Standard Garden — Paid`
-   - Recurring price: **$4.00 / month** → copy the `price_…` id
+   - Recurring price: **$80.00 / year** → copy the `price_…` id
+   - ⚠️ This page used to say $4.00 / month. Check that the already-created `price_…` (see the note above) is really $80.00 / year in the Stripe dashboard — the site, the terms and the Launcher all advertise $80/year.
 
 2. **Webhook** — Developers → Webhooks → Add endpoint
    - URL: `https://standard.garden/api/webhooks/stripe`

@@ -29,15 +29,15 @@ We delete your data. Not because we're careless, but because **gardens need comp
 
 Free tier notes expire after 90 days. Not to punish you, but to keep the garden alive. Dead notes rot. They take up space. They slow down the network. Composting is natural.
 
-Want to keep your notes forever? Upgrade to **Estate** ($4/month). Your notes become permanent. Your garden becomes a legacy.
+Want to keep your notes forever? Upgrade to **Estate** ($80/year). Your notes become permanent. Your garden becomes a legacy.
 
 ---
 
 ## Estate
 
-We charge $4 because free products make you the product. We don't want your data. We don't want your attention. We want you to **own your garden**.
+We charge $80 a year because free products make you the product. We don't want your data. We don't want your attention. We want you to **own your garden**.
 
-$4/month covers:
+$80/year covers:
 
 - Permanent storage (no composting)
 - Custom domain (yourdomain.com)
