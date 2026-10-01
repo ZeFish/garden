@@ -59,7 +59,7 @@ for (const path of possiblePaths) {
 }
 
 if (!note) {
-  return Astro.redirect("/404");
+  return new Response(null, { status: 404 });
 }
 ---
 
@@ -68,7 +68,7 @@ if (!note) {
   headExtras={headExtras}
   theme={frontmatter.theme || "garden"}
 >
-  <main class="prose rhythm container mt-6">
+  <main class="prose rhythm mt-6">
     <Fragment set:html={html} />
   </main>
 </Base>

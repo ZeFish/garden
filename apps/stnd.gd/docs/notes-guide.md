@@ -349,14 +349,6 @@ Centered hero section content.
 Narrow reading container. Good for footnotes or sidebars.
 ::end
 
-::accent
-Highlighted content area with accent background.
-::end
-
-::center
-Centered content block.
-::end
-
 ::feature-block
 Feature-width content.
 ::end

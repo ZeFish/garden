@@ -546,7 +546,7 @@ ${card}
 registerPattern("full-block", { type: "block", priority: 40 }, (match) => {
   const align = (match.args || "").trim();
   const alignClass = align ? `text-${align}` : "";
-  return `<div class="container-full ${alignClass}">
+  return `<div class="full ${alignClass}">
 
 ${match.content}
 
@@ -556,7 +556,7 @@ ${match.content}
 registerPattern("hero-block", { type: "block", priority: 40 }, (match) => {
   const align = (match.args || "").trim();
   const alignClass = align ? `text-${align}` : "";
-  return `<div class="container-full ${alignClass}">
+  return `<div class="full ${alignClass}">
 
 ${match.content}
 
@@ -565,7 +565,7 @@ ${match.content}
 
 // Container variants - narrow
 registerPattern("narrow", { type: "block", priority: 40 }, (match) => {
-  return `<div class="container-narrow">
+  return `<div class="narrow">
 
 ${match.content}
 
@@ -573,15 +573,7 @@ ${match.content}
 });
 
 registerPattern("small", { type: "block", priority: 40 }, (match) => {
-  return `<div class="container-narrow">
-
-${match.content}
-
-</div>\n`;
-});
-
-registerPattern("accent", { type: "block", priority: 40 }, (match) => {
-  return `<div class="container-accent">
+  return `<div class="narrow">
 
 ${match.content}
 
@@ -590,7 +582,7 @@ ${match.content}
 
 // Wide block (with ::end for multi-paragraph content)
 registerPattern("wide-block", { type: "block", priority: 40 }, (match) => {
-  return `<div class="container-wide">
+  return `<div class="wide">
 
 ${match.content}
 
@@ -598,7 +590,7 @@ ${match.content}
 });
 
 registerPattern("wide", { type: "block", priority: 40 }, (match) => {
-  return `<div class="container-wide">
+  return `<div class="wide">
 
 ${match.content}
 
@@ -606,16 +598,7 @@ ${match.content}
 });
 
 registerPattern("feature-block", { type: "block", priority: 40 }, (match) => {
-  return `<div class="container-wide">
-
-${match.content}
-
-</div>\n`;
-});
-
-// Center content
-registerPattern("center", { type: "block", priority: 40 }, (match) => {
-  return `<div class="center">
+  return `<div class="wide">
 
 ${match.content}
 

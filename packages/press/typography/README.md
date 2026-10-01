@@ -146,7 +146,7 @@ Can span multiple lines with **markdown** support.
 **Available Patterns:**
 
 - Layout: `::columns`, `::split`, `::grid`, `::cards`
-- Containers: `::hero-block`, `::small`, `::accent`, `::feature-block`, `::center`
+- Containers: `::hero-block`, `::small`, `::feature-block`
 - Callouts: `::callout [+-]? type` (Obsidian-style with 13+ types)
 - Media: `::image`, `::gallery`
 - Interactive: `::button`, `::form`
