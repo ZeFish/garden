@@ -42,6 +42,13 @@
     let focusFrame;
     const onScroll = (event) => { if (!element.contains(event.target)) close(); };
     window.addEventListener("scroll", onScroll, true);
+    // Items transition their size after mount, so the first measurement is
+    // short: keep the menu inside the viewport as it settles.
+    const settle = new ResizeObserver(() => {
+      if (!placed) return;
+      location = clampMenuPosition(anchor.x, anchor.y, element.offsetWidth, element.offsetHeight, window.innerWidth, window.innerHeight);
+    });
+    settle.observe(element);
     tick().then(() => {
       if (cancelled) return;
       location = clampMenuPosition(anchor.x, anchor.y, element.offsetWidth, element.offsetHeight, window.innerWidth, window.innerHeight);
@@ -54,6 +61,7 @@
     });
     return () => {
       cancelled = true;
+      settle.disconnect();
       cancelAnimationFrame(focusFrame);
       window.removeEventListener("scroll", onScroll, true);
       if (element.contains(document.activeElement) || document.activeElement === document.body) {
