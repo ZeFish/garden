@@ -30,7 +30,7 @@ const DEAD_REFERENCES = [
   },
   {
     pattern: "@stnd/utils/auth",
-    reason: "moved to @stnd/server/auth",
+    reason: "removed — sessions are better-auth (@stnd/account); locals.user",
   },
   {
     pattern: "@stnd/utils/cors",

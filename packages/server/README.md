@@ -37,21 +37,20 @@ Every website needs to answer questions like *“is this user logged in?”*, �
 ## Usage
 
 ```javascript
-import { getSession } from "@stnd/server/auth";
 import { Errors, withErrorHandling } from "@stnd/server/errors";
 
-export const POST = withErrorHandling(async ({ request, locals }) => {
-  const session = await getSession(request, locals.env.JWT_SECRET, "stnd_session");
-  if (!session) throw Errors.authRequired();
+// `locals.user` is set by the @stnd/account middleware (better-auth).
+export const POST = withErrorHandling(async ({ locals }) => {
+  if (!locals.user) throw Errors.authRequired();
   // ...do the thing
 });
 ```
 
-That’s it — sessions and clean error responses, without writing the plumbing.
+That’s it — a session check and clean error responses, without writing the plumbing.
 
 ## Overview
 
-`@stnd/server` is the backend core of the Standard framework. It provides base orchestrations for request contexts, data validation, and business logic execution. Built for edge-first runtimes (e.g., Cloudflare Workers, Astro middleware, Page Functions), it contains utilities for authentication, CORS, error boundaries, and internationalization.
+`@stnd/server` is the backend core of the Standard framework. It provides base orchestrations for request contexts, data validation, and business logic execution. Built for edge-first runtimes (e.g., Cloudflare Workers, Astro middleware, Page Functions), it contains utilities for CORS, error boundaries, and internationalization.
 
 ---
 
@@ -125,21 +124,6 @@ export class Note extends StandardModel<NoteData, Root> {
 ---
 
 ## 2. Submodule API Reference
-
-### `/auth` (Authentication & Sessions)
-JWT token encoding/decryption and HTTP session management.
-
-- `signJWT(payload, secret)`: Generates a JWT token.
-- `verifyJWT(token, secret)`: Decrypts and validates a JWT token.
-- `getSession(request, secret, cookieName)`: Reads and parses session cookies.
-- `createSession(data, secret)`: Encodes a new session payload.
-
-```javascript
-import { signJWT, verifyJWT, getSession } from "@stnd/server/auth";
-
-const token = await signJWT({ userId: "user_123" }, env.JWT_SECRET);
-const session = await getSession(request, env.JWT_SECRET, "stnd_session");
-```
 
 ### `/errors` (Error Boundary Framework)
 Standardized error mapping that handles HTTP semantics gracefully on the edge.

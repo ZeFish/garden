@@ -6,7 +6,6 @@ import type Garden from "./Garden";
 import type Root from "./Root";
 import type { Note } from "./Note";
 import type { APIContext, AstroCookies } from "astro";
-import { getSession, signJWT } from "@stnd/server/auth";
 import { isDev, isProduction } from "@stnd/server/env";
 import { validateEmail } from "@stnd/utils";
 import { isPublishLive } from "./publish";
@@ -203,9 +202,8 @@ export default class User {
    * @param context Astro APIContext (for cookies/headers)
    */
   static async fromUrl(root: Root, context: APIContext): Promise<User> {
-    const { request, cookies } = context;
+    const { cookies } = context;
     const { db, env } = root;
-    const secret = env.JWT_SECRET || "dev-secret-key-change-me";
 
     // Default preferences
     const DEFAULT_PREFS: UserPreferences = { ...DEFAULT_PREFERENCES };
@@ -226,13 +224,7 @@ export default class User {
     }
 
     // 2. Technical Heavy Lifting (Standard Framework)
-    let sessionId = context.locals?.user?.id;
-    if (!sessionId) {
-      const legacySession = await getSession(request, secret, "std_session");
-      if (legacySession?.id) {
-        sessionId = legacySession.id;
-      }
-    }
+    const sessionId = context.locals?.user?.id;
 
     if (!sessionId) {
       log.info("    Nice to meet you!");
