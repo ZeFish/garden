@@ -132,18 +132,44 @@ Break an image out of the reading column into a full-width presentation:
 
 Standard Garden natively supports both GitHub/Obsidian blockquotes and `::callout` blocks:
 
-```markdown
+```example
 > [!NOTE]
 > This is a standard callout note.
 
 > [!TIP] Pro Tip
 > Custom titled tip box.
 
-> [!+ WARNING]
-> Collapsible callout that starts expanded.
+> [!WARNING]+ Open by default
+> A collapsible callout that starts expanded (add `+` after the type).
 
-> [!- DANGER]
-> Collapsible callout that starts collapsed.
+> [!DANGER]- Closed by default
+> A collapsible callout that starts collapsed (add `-` after the type).
+```
+
+### Notes & Alerts
+
+One-line directives for a quiet aside or a status message — write the directive, then the text:
+
+```example
+::note A quiet aside, set beside the text.
+
+::alert Something worth your attention.
+
+::warning Careful: this cannot be undone.
+
+::success Published!
+
+::error That did not work.
+```
+
+### Buttons
+
+A link can be styled as a button. `primary` is the emphasised variant:
+
+```example
+::button primary
+[Visit the site](https://standard.garden)
+::end
 ```
 
 ---
@@ -154,7 +180,7 @@ Divide your thoughts into modular columns, feature panels, and cards:
 
 ### Columns
 
-```markdown
+```example
 ::columns 2
 Left column content with full **Markdown** support.
 
@@ -166,15 +192,15 @@ Right column content.
 
 ### Cards
 
-```markdown
+```example
 ::cards
 
-## First Principle
+**First Principle**
 Ideas require space to mature.
 
 ---
 
-## Second Principle
+**Second Principle**
 Tools should respect human attention.
 
 ::end

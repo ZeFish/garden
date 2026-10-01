@@ -270,6 +270,36 @@ export function deriveSlug(filepath, frontmatter = {}) {
 export function shouldShowIndex(headings) {
   return headings && headings.length > 3;
 }
+
+/**
+ * Remove the live half of every ```example fence (the `.stnd-doc-live` stage)
+ * from rendered HTML.
+ *
+ * An example may contain headings; they are demonstration, not structure, so a
+ * table of contents built from the page must not list them. The stage is a
+ * <div> that can itself contain <div>s (callouts, columns…), so this walks the
+ * nesting instead of matching the first </div>.
+ */
+export function stripLiveExamples(html) {
+  const OPEN = '<div class="stnd-doc-live">';
+  let out = "";
+  let i = 0;
+  while (i < html.length) {
+    const start = html.indexOf(OPEN, i);
+    if (start === -1) {
+      out += html.slice(i);
+      break;
+    }
+    out += html.slice(i, start);
+    const tag = /<(\/?)div\b[^>]*>/g;
+    tag.lastIndex = start + OPEN.length;
+    let depth = 1;
+    let m;
+    while (depth > 0 && (m = tag.exec(html)) !== null) depth += m[1] ? -1 : 1;
+    i = depth === 0 ? tag.lastIndex : html.length;
+  }
+  return out;
+}
 // ─── Video Helpers ───────────────────────────────────────────────
 
 /**

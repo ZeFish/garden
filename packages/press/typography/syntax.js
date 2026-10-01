@@ -41,7 +41,11 @@ export function detect(frontmatter, content) {
   if (!content || typeof content !== "string") return false;
 
   // Check for any ::pattern at line start (allowing optional indent or blockquote markers)
-  return /^[ \t>]*::[a-zA-Z]/m.test(content);
+  if (/^[ \t>]*::[a-zA-Z]/m.test(content)) return true;
+
+  // A page may use ```example fences without a single ::pattern of its own
+  // (plain markdown shown live) — it still needs this pass to expand them.
+  return /^[ \t]*(`{3,}|~{3,})example\b/m.test(content);
 }
 
 /**
@@ -227,6 +231,56 @@ function splitContent(content, delimiter = "---") {
 }
 
 /**
+ * Fenced code blocks (``` or ~~~) are *text about* the syntax, not syntax: a
+ * guide has to be able to show `::callout … ::end` without it turning into a
+ * callout. They are swapped for placeholders for the duration of the pass and
+ * put back verbatim afterwards. (Nothing here ever matched fences before, so
+ * the source of a ::block could not be displayed — only its rendered HTML.)
+ */
+const FENCE_RE = /^([ \t]*)(`{3,}|~{3,})([^\n]*)\n([\s\S]*?)^\1\2[ \t]*$/gm;
+
+function maskFences(content, store) {
+  return content.replace(FENCE_RE, (fence) => {
+    store.push(fence);
+    return `\u0000FENCE${store.length - 1}\u0000`;
+  });
+}
+
+function unmaskFences(content, store) {
+  // Restore repeatedly: an example's source fence is itself inside nothing, but
+  // be safe against a placeholder being introduced by an earlier restore.
+  let out = content;
+  for (let i = 0; i < 3 && out.includes("\u0000FENCE"); i++) {
+    out = out.replace(/\u0000FENCE(\d+)\u0000/g, (_, n) => store[Number(n)]);
+  }
+  return out;
+}
+
+/**
+ * ```example fences: show the source AND the live result.
+ *
+ * Written as a fence on purpose — its body is opaque to the syntax pass, so an
+ * example can contain ::callout … ::end (or any other block) without the first
+ * ::end closing the wrong thing, and the file still reads naturally in any
+ * markdown editor. The body appears twice: verbatim in a ```markdown fence
+ * (masked, so shown as written) and as live markdown (processed like the rest
+ * of the page), under the same "**Live**" label and `.stnd-doc-live` stage the
+ * manual already uses for its CSS `@example`s (see stnd.build's doc-comments).
+ */
+const EXAMPLE_RE = /^([ \t]*)(`{3,}|~{3,})example[ \t]*[^\n]*\n([\s\S]*?)^\1\2[ \t]*$/gm;
+
+function expandExamples(content) {
+  return content.replace(EXAMPLE_RE, (_, indent, fence, body) => {
+    const source = body.replace(/\s+$/, "");
+    return (
+      `${fence}markdown\n${source}\n${fence}\n\n` +
+      `**Live**\n\n` +
+      `<div class="stnd-doc-live">\n\n${source}\n\n</div>`
+    );
+  });
+}
+
+/**
  * Main Transform Function
  *
  * @param {string} content - Raw markdown content
@@ -234,7 +288,9 @@ function splitContent(content, delimiter = "---") {
  * @returns {string} - Transformed content
  */
 export function transform(content, context = {}) {
-  let result = content;
+  // Examples first (so their live copy is processed), then hide every fence.
+  const fences = [];
+  let result = maskFences(expandExamples(content), fences);
 
   // Sort handlers by priority
   const sorted = Array.from(PATTERN_HANDLERS.entries()).sort(
@@ -281,7 +337,7 @@ export function transform(content, context = {}) {
     });
   }
 
-  return result;
+  return unmaskFences(result, fences);
 }
 
 /**
@@ -291,6 +347,9 @@ export function findUnprocessedPatterns(content) {
   const patterns = [];
   const regex = /^[ \t>]*::([\w-]+)/gm;
   let match;
+
+  // Fenced code is documentation of the syntax, not unprocessed syntax.
+  content = content.replace(FENCE_RE, "");
 
   while ((match = regex.exec(content)) !== null) {
     patterns.push(match[1]);

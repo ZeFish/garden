@@ -5,7 +5,7 @@
  */
 
 import GuideManual from "../layouts/GuideManual.astro";
-import { Press } from "@stnd/press";
+import { Press, stripLiveExamples } from "@stnd/press";
 import { CHAPTERS, getGuidePages, pagesByChapter } from "../pages.js";
 
 export const prerender = false;
@@ -30,11 +30,22 @@ let html = press.html;
 
 // Extract headings for the TOC
 const headings: { depth: number; text: string; slug: string }[] = [];
+// Headings inside ```example fences are demonstration, not page structure.
+const tocHtml = stripLiveExamples(press.html);
 const headingRegex = /<h([23])\s[^>]*id="([^"]*)"[^>]*>(.*?)<\/h\1>/gi;
 let match;
-while ((match = headingRegex.exec(press.html)) !== null) {
+while ((match = headingRegex.exec(tocHtml)) !== null) {
   const depth = parseInt(match[1]);
-  const text = match[3].replace(/<[^>]+>/g, "").trim();
+  // The layout prints this as escaped text, so decode the entities Press emitted
+  // (otherwise "A & B" shows up as "A &amp; B" in "On this page").
+  const text = match[3]
+    .replace(/<[^>]+>/g, "")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&amp;/g, "&")
+    .trim();
   headings.push({ depth, text, slug: match[2] });
 }
 

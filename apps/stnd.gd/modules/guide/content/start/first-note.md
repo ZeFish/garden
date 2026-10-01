@@ -43,16 +43,15 @@ Want to anchor your thoughts permanently into a sovereign garden?
 
 Standard Garden uses Markdown for formatting:
 
-```markdown
-# Heading 1
+```example
+## A heading
 
-## Heading 2
-
-**Bold text**
-_Italic text_
+**Bold text**, _italic text_ and `inline code`.
 
 - List item
 - Another item
+
+> A quotation, set apart from the text.
 
 [Link text](https://example.com)
 ```

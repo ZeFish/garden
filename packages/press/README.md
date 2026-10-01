@@ -304,8 +304,11 @@ Raw file (DOCX, PDF, etc.)
 
 ## Notes / Observations
 
-- The `::pattern` scanner also fires inside fenced code blocks — building a
-  page that *documents* the syntax (the Standard::Syntax book) logs   `⚠ Unprocessed pattern` for the example in its code fence. Harmless, but the   scanner should probably skip fenced/inline code.
+- Fenced code blocks are opaque to the `::pattern` pass (and to its
+  "unprocessed pattern" warning), so a page can show its own syntax verbatim. A
+  fence tagged `example` shows the source *and* the live result — see
+  `typography/SYNTAX_GUIDE.md` ("Documenting syntax"). Inline code spans are
+  still scanned, but the patterns are line-anchored so prose mentions are safe.
 
 ## Todo
 

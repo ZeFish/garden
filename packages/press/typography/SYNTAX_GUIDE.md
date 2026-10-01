@@ -44,7 +44,7 @@ The `::syntax` system rests on three principles:
 
 Single-line directives that automatically apply to the following paragraph (no need for `::end`).
 
-```markdown
+```example
 ::hero
 
 This paragraph will display with hero-sized typography (very large).
@@ -62,7 +62,7 @@ This paragraph will display with hero-sized typography (very large).
 
 Short directives applying on a single line with immediate content.
 
-```markdown
+```example
 ::note This is an important reminder for later.
 ```
 
@@ -83,7 +83,7 @@ Short directives applying on a single line with immediate content.
 
 Multi-line containers delimited by an opening directive and a `::end` line. Ideal for complex layouts.
 
-```markdown
+```example
 ::callout tip
 This is a very useful tip that can span multiple lines.
 You can use **Markdown** inside.
@@ -94,7 +94,7 @@ You can use **Markdown** inside.
 
 ### Callouts (Obsidian Style)
 
-```markdown
+```example
 ::callout note
 Standard callout with note styling.
 ::end
@@ -128,7 +128,7 @@ Expandable callout closed by default (- indicator).
 Use `---` separators on their own line to divide block content into multiple columns or cells.
 
 #### Equal Columns (`::columns`)
-```markdown
+```example
 ::columns 2
 Content of the left column.
 ---
@@ -137,7 +137,7 @@ Content of the right column.
 ```
 
 #### Card Grid (`::cards`)
-```markdown
+```example
 ::cards
 ### Card 1
 Description of the first card.
@@ -151,7 +151,7 @@ Description of the third card.
 ```
 
 #### Generic Grid (`::grid`)
-```markdown
+```example
 ::grid
 First grid element.
 ---
@@ -162,12 +162,14 @@ Third grid element.
 ```
 
 #### Asymmetric Layout (`::split`)
-```markdown
+```example
 ::split 8/4
 Main content (takes 8/12 of the width).
 ---
 Sidebar (takes 4/12 of the width).
 ::end
+```
+
 ### Screen Section (`::screen`)
 
 Divide long articles, presentations, or photo essays into distinct screens:
@@ -200,7 +202,7 @@ https://images.unsplash.com/photo-2
 
 ### Clickable Buttons
 
-```markdown
+```example
 ::button primary
 [Visit the site](https://standard.garden)
 ::end
@@ -208,13 +210,33 @@ https://images.unsplash.com/photo-2
 
 ### Form Preview
 
-```markdown
+```example
 ::form contact
 Full name
 Email
 Your message
 ::end
 ```
+
+## Documenting syntax
+
+To show a pattern in documentation, put it in a code fence — the pattern is **not** processed there, so the source appears exactly as written:
+
+```markdown
+::callout Tip
+Shown as text, not rendered.
+::end
+```
+
+To show the source **and** the live result, use an `example` fence. The body appears first as code, then rendered under a **Live** label:
+
+```example
+::callout Tip
+This one is rendered for real, right below its own source.
+::end
+```
+
+An `example` body can contain any pattern, including blocks with their own `::end`, because the fence keeps it opaque until Press expands it. Headings inside an example render as real headings but are left out of the page's table of contents (`stripLiveExamples` in `@stnd/press`). Prefer `##` and below, so the page keeps a single `h1`.
 
 ## Technical Integration
 
