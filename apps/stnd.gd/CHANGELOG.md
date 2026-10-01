@@ -1,5 +1,13 @@
 # stnd-gd
 
+## 0.3.63
+
+### Patch Changes
+
+- Updated dependencies
+  - @stnd/themes@0.9.1
+  - @stnd/core@0.23.5
+
 ## 0.3.62
 
 ### Patch Changes
