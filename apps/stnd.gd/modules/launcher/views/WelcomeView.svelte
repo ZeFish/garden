@@ -168,7 +168,7 @@
 
 <div class="welcome p px-2 l:px-4 sm:px">
   <header class="welcome-head">
-    <h4 style="max-width:100%;">Your garden</h4>
+    <!--h4 style="max-width:100%;">Your garden</h4-->
     <p class="mood">{mood}</p>
   </header>
 
