@@ -206,6 +206,21 @@ jobs:
               cp apps/obsidian-chisel/versions.json target-repo/versions.json
             fi
 
+            # The "Prepare package.json" step reshaped package.json for the standalone
+            # repo (name "chisel", private false). That shape was just copied to
+            # target-repo; the monorepo must keep its own (name "obsidian-chisel",
+            # private true, or `release-packages` tries to publish "chisel" to npm
+            # and the --filter obsidian-chisel build stops matching). Restore the
+            # committed file and carry over only the bumped version.
+            git show HEAD:apps/obsidian-chisel/package.json > apps/obsidian-chisel/package.json
+            node -e "
+              const fs = require('fs');
+              const file = 'apps/obsidian-chisel/package.json';
+              const p = JSON.parse(fs.readFileSync(file, 'utf8'));
+              p.version = '$TARGET_VERSION';
+              fs.writeFileSync(file, JSON.stringify(p, null, 2) + '\\n');
+            "
+
             # Commit version bump back to monorepo main branch
             git add apps/obsidian-chisel/manifest.json apps/obsidian-chisel/package.json
             if [ -f "apps/obsidian-chisel/versions.json" ]; then

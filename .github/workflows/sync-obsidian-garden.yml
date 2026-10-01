@@ -80,6 +80,7 @@ jobs:
             // Read styles and themes versions from packages
             const stylesPkg = JSON.parse(fs.readFileSync("packages/styles/package.json", "utf8"));
             const themesPkg = JSON.parse(fs.readFileSync("packages/themes/package.json", "utf8"));
+            const utilsPkg = JSON.parse(fs.readFileSync("packages/utils/package.json", "utf8"));
             
             // Update workspace references to actual versions (pinned strictly, no ^ or ~)
             if (pkg.dependencies && pkg.dependencies["@stnd/styles"] === "workspace:*") {
@@ -88,10 +89,13 @@ jobs:
             if (pkg.dependencies && pkg.dependencies["@stnd/themes"] === "workspace:*") {
               pkg.dependencies["@stnd/themes"] = themesPkg.version;
             }
+            if (pkg.dependencies && pkg.dependencies["@stnd/utils"] === "workspace:*") {
+              pkg.dependencies["@stnd/utils"] = utilsPkg.version;
+            }
             
             // Write back
             fs.writeFileSync(pkgPath, JSON.stringify(pkg, null, 2) + "\n");
-            console.log("Updated dependencies to styles " + stylesPkg.version + " and themes " + themesPkg.version);
+            console.log("Updated dependencies to styles " + stylesPkg.version + ", themes " + themesPkg.version + " and utils " + utilsPkg.version);
           '
 
       - name: Sync to standalone repo & handle automated versioning
