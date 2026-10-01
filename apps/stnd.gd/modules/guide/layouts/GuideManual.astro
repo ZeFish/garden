@@ -120,7 +120,7 @@ const shelves = CHAPTERS.map((chapter) => ({
             )}
           </header>
         ) : (
-          <header class="guide-header mb-4">
+          <header class="guide-header mb-2">
             {currentChapter && (
               <div class="text-3xs uppercase font-monospace text-muted mb-half">
                 {currentChapter.title}
@@ -137,7 +137,7 @@ const shelves = CHAPTERS.map((chapter) => ({
       {/* On-page Table of Contents when headings >= 2 */}
       {
         headings && headings.length >= 2 && (
-          <nav class="guide-toc mb-6" aria-label="Table of contents">
+          <nav class="guide-toc mb-2" aria-label="Table of contents">
             <details class="toc-details" open>
               <summary class="toc-summary font-monospace text-3xs text-muted uppercase bold">
                 <span>On this page</span>
@@ -346,7 +346,7 @@ const shelves = CHAPTERS.map((chapter) => ({
 
   /* ── Table of Contents ── */
   .guide-toc {
-    background: var(--color-surface);
+    background: var(--color-surface-light-1);
     border: var(--border);
     border-radius: var(--radius);
     padding: var(--space-half) var(--space);
