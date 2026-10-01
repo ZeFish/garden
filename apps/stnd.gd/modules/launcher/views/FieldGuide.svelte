@@ -1,27 +1,107 @@
 <script>
   import Icon from "@stnd/icon/Icon.svelte";
   import { launcherView } from "@stnd/launcher/launcher";
+  import { navigate } from "astro:transitions/client";
+  import { inject } from "@stnd/store";
+  import { onMount } from "svelte";
+  import { userStore } from "@modules/core/models/User";
 
   // Props
   let { close = () => {}, back = () => {} } = $props();
 
-  const protocols = [
+  // A map, not a manual: each row answers "I want to…" with one place to go.
+  // Where it goes depends on where you are — on a personal domain, anything
+  // that lives in the app (the writer, your notes, the guide) opens on the
+  // commons, which is also where publishing happens.
+  const garden = inject("garden", { isPersonal: false });
+  const isPersonal = garden?.isPersonal === true;
+  const commons = garden?.commons || "";
+
+  let me = $state(userStore.get());
+  onMount(() => userStore.subscribe((v) => (me = v)));
+
+  const authed = $derived(me?.isAuthenticated === true);
+  // Signed in here, or recognised as this garden's owner on a personal domain.
+  const isGardener = $derived(authed || (isPersonal && garden?.isOwner === true));
+
+  const wants = [
     {
-      name: "The Pastebin Flow",
-      desc: "The fastest path. Paste, click, and share. Anonymous notes return to the earth (compost) in 7 days.",
-      icon: "ph:lightning",
+      icon: "ph:plant",
+      label: "Write a note",
+      desc: "Paste, click, share. Without an account a note returns to the soil in 7 days.",
+      href: "/writer",
     },
     {
-      name: "The Mom Protocol",
-      desc: "Email your thoughts to your unique garden address. The subject becomes the title, the body becomes the prose.",
-      icon: "ph:envelope",
+      icon: "ph:user",
+      label: "Sign in or create an account",
+      desc: "Keep your notes, get your own garden.",
+      view: "::login",
+      guestOnly: true,
     },
     {
-      name: "The Architect Flow",
-      desc: "For those who live in Obsidian or the terminal. Permanent, perennial notes with full control.",
-      icon: "ph:sketch-logo",
+      icon: "ph:plugs-connected",
+      label: "Publish from Obsidian",
+      desc: "Connect the plugin to your garden once, then publish from your vault.",
+      href: "/connect/obsidian",
+    },
+    {
+      icon: "ph:notebook",
+      label: "Find my notes",
+      desc: "Everything you've published, in one list.",
+      view: "::notes",
+      gardenerOnly: true,
+    },
+    {
+      icon: "ph:paint-brush",
+      label: "Change how it looks",
+      desc: "Themes, typography and layouts, set from a note's frontmatter.",
+      href: "/guide/style/themes",
+    },
+    {
+      icon: "ph:graph",
+      label: "See what others write",
+      desc: "The mycelium connects related ideas across gardens.",
+      href: "/mycelium",
+    },
+    {
+      icon: "ph:book-open-text",
+      label: "Understand the thinking",
+      desc: "The slow-web manifesto and the three respects.",
+      href: "/guide/why/manifesto",
+    },
+    {
+      icon: "ph:terminal-window",
+      label: "Use the API or the CLI",
+      desc: "For advanced setups: publish from anything that can fetch.",
+      href: "/guide/reference/api",
     },
   ];
+
+  const rows = $derived(
+    wants.filter((w) => {
+      if (w.guestOnly && (authed || isGardener)) return false;
+      if (w.gardenerOnly && !isGardener) return false;
+      return true;
+    }),
+  );
+
+  function go(row) {
+    // Views that exist on this origin open in place.
+    if (row.view && !isPersonal) {
+      launcherView(row.view);
+      return;
+    }
+    // ::login is the one view that is also meaningful on a personal domain
+    // (it hands you to the commons and brings you back) — see LoginView.
+    if (row.view === "::login") {
+      launcherView(row.view);
+      return;
+    }
+    const path = row.href ?? `/?cmd=${encodeURIComponent(row.view)}`;
+    close();
+    if (isPersonal) window.location.href = `${commons}${path}`;
+    else navigate(path);
+  }
 
   const shortcuts = [
     {
@@ -69,7 +149,7 @@
     <div class="accent micro uppercase bold tracking-wider">Essential Knowledge</div>
     <h3 class="large my-half">The Field Guide</h3>
     <p class="muted small">
-      How to tend to your thoughts in the Standard Garden.
+      Where to go, and when.
     </p>
   </header>
 
@@ -88,29 +168,23 @@
     </p>
   </section>
 
-  <!-- Ways to Publish -->
+  <!-- The map -->
   <section class="card">
-    <h4 class="bold mb-1">Ways to Publish</h4>
+    <h4 class="bold mb-1">I want to…</h4>
     <div class="flex-col gap">
-      {#each protocols as protocol}
-        <div class="flex items-start gap-half border-bottom border-subtle pb-half last-no-border">
-          <div class="accent" style="flex-shrink: 0; width: 1.5rem; height: 1.5rem; display: flex; align-items: center; justify-content: center; margin-top: 2px;">
-            <Icon icon={protocol.icon} width="1.25rem" height="1.25rem" />
-          </div>
-          <div class="protocol-content flex-1">
-            <h5 class="bold mb-0">{protocol.name}</h5>
-            <p class="desc muted mb-0">{protocol.desc}</p>
-          </div>
-        </div>
+      {#each rows as row (row.label)}
+        <button class="want" onclick={() => go(row)}>
+          <span class="accent want-icon"><Icon icon={row.icon} width="1.25rem" height="1.25rem" /></span>
+          <span class="want-text">
+            <span class="want-label">{row.label}</span>
+            <span class="want-desc muted">{row.desc}</span>
+          </span>
+          <span class="want-go" aria-hidden="true"><Icon icon="ph:arrow-right" /></span>
+        </button>
       {/each}
     </div>
-  </section>
-
-  <!-- The Mycelium -->
-  <section class="card">
-    <h4 class="bold mb-quarter">The Mycelium Network</h4>
-    <p class="text-sm mb-0">
-      Your notes aren't isolated islands. Beneath the surface, the <strong>mycelium</strong> connects related ideas across gardens. Discovery here is organic and serendipitous—finding resonance in the thoughts of strangers.
+    <p class="text-sm muted mb-0 mt-1">
+      Or open <kbd>⌘</kbd> <kbd>K</kbd> — or type <code>::</code> anywhere — for every command.
     </p>
   </section>
 
@@ -141,25 +215,88 @@
       {/each}
     </div>
   </section>
+
+  <p class="text-center text-sm mb-0">
+    <button class="link" onclick={() => go({ href: "/guide" })}>Read the full guide →</button>
+  </p>
 </div>
 
 <style>
-  .protocol-content h5 {
+  .want {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-half);
+    width: 100%;
+    padding: 0 0 var(--space-half);
+    background: none;
+    border: none;
+    border-bottom: var(--border);
+    /* Plain rows: drop the global button ring and rounding. */
+    box-shadow: none;
+    border-radius: 0;
+    text-align: left;
+    cursor: pointer;
+    color: inherit;
+  }
+
+  .want:hover .want-label {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .want:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+
+  .want-icon {
+    flex-shrink: 0;
+    width: 1.5rem;
+    height: 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 2px;
+  }
+
+  .want-text {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-d8, 4px);
+  }
+
+  .want-label {
     font-size: var(--scale-d2);
+    font-weight: var(--font-weight-bold, 700);
     color: var(--color-accent);
     line-height: var(--line-tight, 1.25);
-    margin: 0 0 var(--space-d6) 0 !important;
   }
 
-  .protocol-content .desc {
+  .want-desc {
     font-size: var(--scale-d3);
     line-height: var(--line-normal, 1.45);
-    margin: 0 !important;
   }
 
-  .last-no-border:last-child {
-    border-bottom: none !important;
-    padding-bottom: 0 !important;
+  .want-go {
+    flex-shrink: 0;
+    align-self: center;
+    color: var(--color-muted);
+    transition: transform var(--transition-fast);
   }
 
+  .want:hover .want-go {
+    transform: translateX(2px);
+    color: var(--color-accent);
+  }
+
+  .link {
+    background: none;
+    border: none;
+    padding: 0;
+    color: var(--color-accent);
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
 </style>

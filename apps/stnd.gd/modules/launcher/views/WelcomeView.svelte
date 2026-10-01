@@ -50,6 +50,9 @@
   // store, not the DOM/launcher context tag) comes from.
   const gardenInfo = inject("garden", { isPersonal: false });
   const isPersonalDomain = gardenInfo?.isPersonal === true;
+  // Browsing their own personal domain, recognised via the owner hint: no local
+  // session, but the management entries should be here — they open the commons.
+  const isRecognisedOwner = isPersonalDomain && gardenInfo?.isOwner === true;
 
   const allPaths = [
     {
@@ -57,6 +60,9 @@
       label: "Write",
       desc: "Plant a new note",
       icon: "ph:plant",
+      // The writer only answers on the commons: a personal domain is a
+      // publication, so from there this link has to point at standard.garden.
+      commons: true,
     },
     {
       trigger: "/daily",
@@ -85,6 +91,9 @@
       icon: "ph:notebook",
       gardenOnly: true,
       authOnly: true,
+      // Available to the recognised owner on their own domain too (it opens on
+      // the commons there) — see remote-manage.js for the palette side.
+      ownerOk: true,
     },
     {
       trigger: "::settings",
@@ -92,6 +101,7 @@
       desc: "Garden parameters and preferences",
       icon: "ph:gear",
       gardenOnly: true,
+      ownerOk: true,
     },
     {
       trigger: "::moderator",
@@ -130,19 +140,29 @@
 
   const paths = $derived(
     allPaths.filter((p) => {
-      if (p.gardenOnly && isPersonalDomain) return false;
+      if (p.gardenOnly && isPersonalDomain && !(p.ownerOk && isRecognisedOwner)) return false;
       if (p.noteOnly && !isNotePage) return false;
-      if (p.guestOnly && currentUser?.isAuthenticated) return false;
-      if (p.authOnly && !currentUser?.isAuthenticated) return false;
+      if (p.guestOnly && (currentUser?.isAuthenticated || isRecognisedOwner)) return false;
+      if (p.authOnly && !currentUser?.isAuthenticated && !isRecognisedOwner) return false;
       if (p.moderatorOnly && !isModeratorOrAdmin) return false;
       return true;
     })
   );
 
   function follow(path) {
-    path.trigger.startsWith("::")
-      ? launcherView(path.trigger)
-      : navigate(path.trigger);
+    if (path.trigger.startsWith("::")) {
+      // A view that only exists on the commons: from a personal domain, open it
+      // there (pre-filled in the palette — see boot.js openCommandFromUrl).
+      if (path.ownerOk && isPersonalDomain) {
+        window.location.href = `${gardenInfo.commons}/?cmd=${encodeURIComponent(path.trigger)}`;
+      } else {
+        launcherView(path.trigger);
+      }
+    } else if (path.commons && isPersonalDomain) {
+      window.location.href = `${gardenInfo.commons}${path.trigger}`;
+    } else {
+      navigate(path.trigger);
+    }
   }
 </script>
 
