@@ -1,5 +1,11 @@
 # @stnd/server
 
+## 0.7.0
+
+### Minor Changes
+
+- Auto-bumped @stnd/server due to modified code.
+
 ## 0.6.3
 
 ### Patch Changes

@@ -1,5 +1,12 @@
 # @stnd/folios
 
+## 0.6.36
+
+### Patch Changes
+
+- Updated dependencies
+  - @stnd/styles@0.12.0
+
 ## 0.6.35
 
 ### Patch Changes
