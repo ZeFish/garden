@@ -21,6 +21,8 @@ export default defineConfig({
     // Must stay explicit — omitting this option defaults to "cloudflare-binding",
     // which expects an IMAGES binding this app does not declare.
     imageService: "passthrough",
+    // Parallel CI builds race for the default inspector port 9229 (EADDRINUSE).
+    inspectorPort: process.env.CI ? false : undefined,
   }),
   vite: {
     build: {
