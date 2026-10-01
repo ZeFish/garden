@@ -437,7 +437,7 @@ export const actions = {
                WHERE search_index MATCH ?
                  AND (n.visibility = 'public' OR (n.owner_id = ? AND ? IS NOT NULL))
                  AND n.owner_id = ?
-               ORDER BY bm25(si, 10.0, 1.0)
+               ORDER BY bm25(search_index, 10.0, 1.0)
                LIMIT ?`,
             )
             .bind(ftsQuery, currentUserId, currentUserId, gardenOwnerId, input.limit)
@@ -457,7 +457,7 @@ export const actions = {
                    OR COALESCE(json_extract(u.settings, '$.profileDefaults."garden-mycelium"'), json_extract(u.settings, '$.profileDefaults.mycelium'), 1) != 0
                    OR (n.owner_id = ? AND ? IS NOT NULL)
                  )
-               ORDER BY bm25(si, 10.0, 1.0)
+               ORDER BY bm25(search_index, 10.0, 1.0)
                LIMIT ?`,
             )
             .bind(ftsQuery, currentUserId, currentUserId, currentUserId, currentUserId, input.limit)

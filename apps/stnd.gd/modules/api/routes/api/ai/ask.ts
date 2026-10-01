@@ -125,7 +125,7 @@ export async function POST({ request, locals }: any) {
 
       // Vérifier proactivement s'il y a des notes publiques de tiers dans les candidats
       try {
-        const publicCheckQuery = `SELECT n.id, n.title, u.username
+        const publicCheckQuery = `SELECT n.nano_id, n.title, u.username
           FROM notes n
           LEFT JOIN "user" u ON n.owner_id = u.id
           WHERE n.nano_id IN (${placeholders})
@@ -156,7 +156,7 @@ export async function POST({ request, locals }: any) {
       }
     }
 
-    const queryStr = `SELECT n.id, n.nano_id, n.slug, n.owner_id, n.title, n.content, n.created_at, n.updated_at, u.username
+    const queryStr = `SELECT n.nano_id, n.slug, n.owner_id, n.title, n.content, n.created_at, n.updated_at, u.username
       FROM notes n
       LEFT JOIN "user" u ON n.owner_id = u.id
       WHERE ${conditions.join(" AND ")}`;
@@ -173,7 +173,7 @@ export async function POST({ request, locals }: any) {
       try {
         const { results } = await root.db
           .prepare(
-            `SELECT n.id, n.nano_id, n.slug, n.owner_id, n.title, n.content, n.created_at, n.updated_at, u.username
+            `SELECT n.nano_id, n.slug, n.owner_id, n.title, n.content, n.created_at, n.updated_at, u.username
              FROM notes n
              LEFT JOIN "user" u ON n.owner_id = u.id
              WHERE n.owner_id = ? AND n.composted = 0 AND n.visibility != 'private'
