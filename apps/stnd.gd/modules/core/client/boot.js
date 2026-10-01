@@ -15,6 +15,8 @@
 import { navigate } from "astro:transitions/client";
 import { userStore, setUser, clearUser, saveUserPreferences } from "@modules/core/models/User.ts";
 import { launcherToggle, setContexts, configureLauncher } from "@stnd/launcher/launcher";
+import { installRemoteManagement } from "./remote-manage.js";
+import { rememberHandoff, continueHandoff } from "./handoff-return.js";
 import { provide } from "@stnd/store";
 
 import { initKeyboard, registerShortcut } from "@stnd/client/keyboard";
@@ -32,6 +34,8 @@ let isBooted = false;
 // (Astro's View Transitions only ever swap within the same origin), so unlike
 // __INITIAL_USER__/__INITIAL_NOTE__ this is read once and treated as constant
 // for the page's whole lifetime rather than re-read on every swap.
+// isOwner = this browser carries the owner hint (signed, set by the commons
+// handoff) — it only widens the UI; see models/ownerHandoff.ts.
 const initialGarden = (typeof window !== "undefined" && window.__INITIAL_GARDEN__) || { isPersonal: false };
 
 // ─── Boot ───────────────────────────────────────────────────────────────
@@ -53,6 +57,26 @@ async function boot() {
     // 1. Auth Hydration (Trust the Server)
     hydrateAuthFromServer();
     updateContexts();
+
+    // 1b. Personal domain: management commands become signposts to the
+    // commons for a recognised owner.
+    // Commons: honour ?cmd=::something links coming back from a personal domain.
+    if (initialGarden.isPersonal) {
+      installRemoteManagement({
+        commons: initialGarden.commons,
+        note: window.__INITIAL_NOTE__ ||
+          (document.body.dataset.noteId
+            ? { id: document.body.dataset.noteId, owner_id: document.body.dataset.ownerId }
+            : undefined),
+      });
+    } else {
+      openCommandFromUrl();
+      // Signed in (e.g. back from a Google redirect) with a handoff waiting:
+      // resume it. Needs a username so a brand-new account isn't whisked away
+      // mid-onboarding.
+      const me = window.__INITIAL_USER__;
+      if (me?.isAuthenticated && me.username) continueHandoff();
+    }
 
     // 2. Environment Initialization (Parallel for speed)
     await Promise.all([
@@ -180,9 +204,35 @@ function hydrateAuthFromServer() {
   }
 }
 
+// A personal domain sends its owner here with ?cmd=::notes (etc.) to reach
+// views that only exist on the commons. The command is pre-filled in the
+// palette, never executed — same rule as the inline ::commands in rendered
+// notes — and the param is dropped so a reload doesn't reopen it.
+function openCommandFromUrl() {
+  const url = new URL(window.location.href);
+  const cmd = url.searchParams.get("cmd");
+  if (!cmd || !/^::[a-z][a-z0-9-]*$/.test(cmd)) return;
+  // `then` = an owner handoff to resume once they have signed in (see
+  // handoff-return.js); stored for this tab, never acted on from the URL.
+  rememberHandoff(url.searchParams.get("then"));
+  url.searchParams.delete("then");
+  url.searchParams.delete("cmd");
+  window.history.replaceState(window.history.state, "", url);
+  // The Launcher mounts after boot; give it a beat before opening.
+  setTimeout(() => launcherToggle(cmd), 400);
+}
+
 function updateContexts() {
   const user = window.__INITIAL_USER__;
-  const note = window.__INITIAL_NOTE__;
+  // On a personal domain the visitor has no session, so __INITIAL_NOTE__ isn't
+  // injected; the page still tags <body> with the note it renders (a garden's
+  // home is its root note). Only read that fallback for a recognised owner, so
+  // nothing changes for anonymous readers.
+  const note =
+    window.__INITIAL_NOTE__ ||
+    (initialGarden.isPersonal && initialGarden.isOwner && document.body.dataset.noteId
+      ? { id: document.body.dataset.noteId, owner_id: document.body.dataset.ownerId }
+      : undefined);
   const path = window.location.pathname;
 
   const contexts = ["global"];
@@ -191,6 +241,11 @@ function updateContexts() {
   // meaningful when running as the app on its shared origin, never on a
   // reader's personal domain. See Base.astro for where isPersonal comes from.
   if (!initialGarden.isPersonal) contexts.push("garden");
+
+  // `manage` = management commands are available here. On the commons that is
+  // always (as before); on a personal domain only for a recognised owner, where
+  // they signpost to the commons.
+  if (!initialGarden.isPersonal || initialGarden.isOwner) contexts.push("manage");
 
   if (path === "/") contexts.push("home");
   if (path.startsWith("/writer")) contexts.push("editor");
@@ -203,6 +258,9 @@ function updateContexts() {
       (user.id === note.owner_id || user.role === "admin") &&
       user.isAuthenticated
     ) {
+      contexts.push("owner");
+    } else if (initialGarden.isPersonal && initialGarden.isOwner) {
+      // Recognised owner of this garden, hence of every note it serves.
       contexts.push("owner");
     }
   }

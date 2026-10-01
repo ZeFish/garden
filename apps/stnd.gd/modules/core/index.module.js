@@ -47,6 +47,9 @@ export default {
     { path: "/daily", entrypoint: "routes/daily.astro" },
     { path: "/random", entrypoint: "routes/random.astro" },
     { path: "/profile", entrypoint: "routes/profile.astro" },
+    { path: "/handoff", entrypoint: "routes/handoff.ts" },
+    { path: "/handoff/receive", entrypoint: "routes/handoff-receive.ts" },
+    { path: "/handoff/forget", entrypoint: "routes/handoff-forget.ts" },
     { path: "/404", entrypoint: "routes/404.astro" },
     {
       path: "/dynamic-theme.css",

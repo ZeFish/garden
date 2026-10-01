@@ -3,6 +3,21 @@
   import { userStore, setUser } from "@modules/core/models/User";
   import { signIn, emailOtp } from "@stnd/account/client";
   import { launcherView } from "@stnd/launcher/launcher";
+  import { inject } from "@stnd/store";
+  import { continueHandoff } from "@modules/core/client/handoff-return.js";
+
+  // On a personal domain there are no local accounts: the whole domain is run
+  // by Garden, so signing in means signing in on the commons and coming back
+  // recognised (see models/ownerHandoff.ts). Every way into this view — the
+  // ::login command, the footer button, the settings views — lands here, so
+  // this is the one place that has to know.
+  const garden = inject("garden", { isPersonal: false });
+  const handoffUrl = garden.isPersonal
+    ? `${garden.commons}/handoff?to=${encodeURIComponent(window.location.host.split(":")[0])}&next=${encodeURIComponent(window.location.pathname + window.location.search)}`
+    : null;
+  $effect(() => {
+    if (handoffUrl) window.location.href = handoffUrl;
+  });
 
   // Props
   let { close, back } = $props();
@@ -102,7 +117,8 @@
           setUser(data.user); // Update global store
           console.info("Login successful", data.user);
           setTimeout(() => {
-            close(); // Close gate on success
+            // Came from a personal domain's ::login? Go straight back there.
+            if (!continueHandoff()) close(); // else close gate on success
           }, 1500);
         }
       }
@@ -131,7 +147,7 @@
               if (ctx?.user) setUser(ctx.user);
               window.toast("Passkey verification successful!", "success");
               setTimeout(() => {
-                close();
+                if (!continueHandoff()) close();
               }, 1000);
             }
           },
@@ -263,11 +279,11 @@
         setUser(data.user); // Update with new username
         window.toast("Username set successfully!", "success");
         console.info("You now have your identity!", data.user);
-        // A username was just chosen = the account is brand new. There is no
-        // dashboard — hand over the API key right away (it unlocks Obsidian,
-        // the CLI and the API; ::api opens Settings on the API Key tab).
+        // Brand-new account: show the map (::help) so they can find their way.
+        // Obsidian and Reveal connect through /connect/[app], so the API key is
+        // an advanced feature (::api), not an onboarding step.
         setTimeout(() => {
-          launcherView("::api");
+          if (!continueHandoff()) launcherView("::help");
         }, 1200);
       } else {
         window.toast(data.error || "Failed to set username", "error");
@@ -291,7 +307,12 @@
 </script>
 
 <div class="rhythm p">
-  {#if step === "email"}
+  {#if handoffUrl}
+    <div class="text-center rhythm-compact">
+      <p>Signing you in on standard.garden…</p>
+      <p class="text-muted text-sm"><a href={handoffUrl}>Continue</a></p>
+    </div>
+  {:else if step === "email"}
     <div class="text-center rhythm-compact">
       <!-- Title -->
       <h3 class="mt mb-2">Welcome to Standard Garden</h3>

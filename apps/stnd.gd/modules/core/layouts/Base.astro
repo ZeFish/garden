@@ -13,6 +13,7 @@ import Footer from "./Footer.astro";
 import StndInit from "@stnd/layout/StndInit.astro";
 import Hook from "@stnd/core/Hook";
 import Author from "@modules/core/models/Author";
+import { hasOwnerHint } from "@modules/core/models/ownerHandoff";
 
 import { ClientRouter } from "astro:transitions";
 
@@ -30,6 +31,14 @@ const isPersonalDomain = root?.garden?.isPersonal ?? false;
 
 interface Props {
   note?: any;
+  /**
+   * Lets a page that renders a note without being "the note page" (a garden's
+   * home renders its root note in place) still tell the client which note is
+   * on screen, so note commands like ::edit know their target. Deliberately
+   * lighter than `note`: it changes no meta tags, only the data-note-id /
+   * __INITIAL_NOTE__ context.
+   */
+  noteRef?: { nano_id?: string; owner_id?: string } | null;
   subTitle?: string;
   primaryTitle?: string;
   secondaryTitle?: string;
@@ -60,6 +69,7 @@ interface Props {
 
 const {
   note,
+  noteRef,
   subTitle,
   primaryTitle,
   secondaryTitle,
@@ -102,11 +112,29 @@ const gardenLauncherOptIn = propLauncher
   ?? (noteLauncher !== undefined ? (noteLauncher !== false && noteLauncher !== "false") : undefined)
   ?? (profileDefaultsLauncher !== undefined ? (profileDefaultsLauncher !== false && profileDefaultsLauncher !== "false") : true);
 
-const isOwner = Boolean(
+// On a personal domain the visitor has no session, so ownership can only be
+// *recognised* (signed hint set by the commons handoff) — see ownerHandoff.ts.
+// The hint drives the UI only; every command it reveals re-authenticates on
+// the commons.
+const ownerHint = isPersonalDomain && (await hasOwnerHint(root, Astro.cookies));
+
+const isOwner = ownerHint || Boolean(
   root?.user?.raw?.id &&
   root?.garden?.owner?.raw?.id &&
   root.user.raw.id === root.garden.owner.raw.id
 );
+
+// Where the management commands send an owner browsing a personal domain.
+const commonsOrigin = (() => {
+  const u = new URL(Astro.request.url);
+  if (import.meta.env.DEV) {
+    // foo.localhost:8089 -> localhost:8089
+    return `${u.protocol}//${u.host.split(".").slice(-1)[0]}`;
+  }
+  return Author.STANDARD_ORIGIN;
+})();
+
+const clientNote = note?.raw ?? noteRef ?? null;
 
 // On personal domains: show launcher if the user is the authenticated owner,
 // OR if garden-launcher has not been opted out by the gardener.
@@ -210,13 +238,17 @@ const metaSiteUrl = Author.getPublicBaseUrl(
          know it's a personal domain (boot.js reads this once and treats it as
          invariant for the tab, since a client-side navigation can never cross
          hostnames). -->
-    <script is:inline define:vars={{ isPersonalDomain }}>
-      window.__INITIAL_GARDEN__ = { isPersonal: isPersonalDomain };
+    <script is:inline define:vars={{ isPersonalDomain, ownerHint, commonsOrigin }}>
+      window.__INITIAL_GARDEN__ = {
+        isPersonal: isPersonalDomain,
+        isOwner: ownerHint,
+        commons: commonsOrigin,
+      };
     </script>
 
     <!-- Inject user state for client-side hydration -->
     {root?.user?.raw && (
-      <script is:inline define:vars={{ user: root.user.raw, noteId: note?.raw?.nano_id, ownerId: note?.raw?.owner_id }}>
+      <script is:inline define:vars={{ user: root.user.raw, noteId: clientNote?.nano_id, ownerId: clientNote?.owner_id }}>
         if (user) {
           window.__INITIAL_USER__ = user;
         }
@@ -226,7 +258,7 @@ const metaSiteUrl = Author.getPublicBaseUrl(
       </script>
     )}
   </head>
-  <body class:list={[className]} data-note-id={note?.raw?.nano_id} data-owner-id={note?.raw?.owner_id}>
+  <body class:list={[className]} data-note-id={clientNote?.nano_id} data-owner-id={clientNote?.owner_id}>
     {
       !hideLayout && (
         <Header

@@ -93,34 +93,41 @@ export default class Garden {
    * Determines if we are in the Commons or a Personal Garden based on root.url
    */
   static async resolve(root: Root): Promise<Garden> {
-    const url = root.url;
-    const hostname = url.hostname;
+    const author = await Garden.authorForHost(root, root.url.hostname);
+    return author
+      ? new Garden(root, author, "user")
+      : new Garden(root, null, "commons");
+  }
 
+  /**
+   * Which author's garden does this hostname serve? Null for the commons.
+   * Shared by `resolve` (the request's own host) and the owner handoff, which
+   * must decide whether a *requested* host really belongs to the logged-in
+   * user — both have to give the same answer, so both go through here.
+   */
+  static async authorForHost(
+    root: Root,
+    hostname: string,
+  ): Promise<AuthorModel | null> {
     // Standard domains that represent the "Commons"
     const STANDARD_DOMAINS = ["standard.garden", SHORT_DOMAIN, "localhost"];
     const isStandardDomain = STANDARD_DOMAINS.some(
       (d) => hostname === d || hostname.endsWith(`.${d}`),
     );
 
-    // 1. Check for custom domain or user-specific garden
+    // 1. Verified custom domain
     if (!isStandardDomain && root.db) {
-      const author = await AuthorModel.findByCustomDomain(root, hostname);
-      if (author) {
-        return new Garden(root, author, "user");
-      }
+      return AuthorModel.findByCustomDomain(root, hostname);
     }
 
-    // 2. Check for subdomain on standard domains
+    // 2. Subdomain on a standard domain
     if (isStandardDomain && root.db) {
       for (const domain of STANDARD_DOMAINS) {
         if (hostname.endsWith(`.${domain}`)) {
           const subdomain = hostname.slice(0, -(domain.length + 1));
           // Exclude 'www' or empty
           if (subdomain && subdomain !== "www") {
-            const author = await AuthorModel.findByUsername(root, subdomain);
-            if (author) {
-              return new Garden(root, author, "user");
-            }
+            return AuthorModel.findByUsername(root, subdomain);
           }
           // Match found (it's a subdomain of a standard domain), no need to check other standard domains
           break;
@@ -128,8 +135,8 @@ export default class Garden {
       }
     }
 
-    // 3. Default to Commons
-    return new Garden(root, null, "commons");
+    // 3. The Commons
+    return null;
   }
 
   /**

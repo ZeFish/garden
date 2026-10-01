@@ -26,6 +26,7 @@ const { root } = Astro.locals;
 // URL bar. The apex (standard.garden) has no owner → the Commons homepage.
 const owner = root?.garden?.owner?.raw ?? null;
 
+let profileNoteRef: { nano_id?: string; owner_id?: string } | undefined;
 let profileHtml: string | undefined;
 let profileTitle: string | undefined;
 let profileTheme: string | undefined;
@@ -58,6 +59,11 @@ if (owner) {
       profileHtml = rendered?.html || undefined;
       profileTheme = rendered?.meta?.theme || undefined;
       profileStyle = profileNote.inlineStyle || undefined;
+      // The home IS this note: tell the client, so ::edit has a target here.
+      profileNoteRef = {
+        nano_id: profileNote.raw.nano_id,
+        owner_id: profileNote.raw.owner_id,
+      };
     }
     // No root note yet → fall back to a grid of their public notes.
     if (!profileHtml) {
@@ -89,6 +95,7 @@ const titleOverride =
       hideLayout={hideLayout}
       brand={customBrand}
       favicon={customFavicon}
+      noteRef={profileNoteRef}
       rssFeedUrl={`/feed/@${owner.username}`}
       rssFeedTitle={`${owner.username}'s RSS Feed`}
     >
