@@ -16,6 +16,7 @@
   "dependencies": {
     "@stnd/lab": "workspace:*",
     "@stnd/log": "workspace:*",
+    "@stnd/utils": "workspace:*",
     "@stnd/ui": "workspace:*",
     "wrangler": "^4.129.0"
   },

@@ -4,7 +4,7 @@ const { root } = Astro.locals;
 const isPersonalDomain = root?.garden?.isPersonal ?? false;
 ---
 
-<StandardFooter title="Garden" hideBrand={isPersonalDomain}>
+<StandardFooter title="Garden" hideBrand={isPersonalDomain} hideStudio={isPersonalDomain}>
   <div slot="bottom-right">
     <p>
       Cultivated with <strong><a href="https://standard.garden">Standard Garden</a></strong> &middot; Built on <strong><a href="https://stnd.build">the Standard</a></strong>

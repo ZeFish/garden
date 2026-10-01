@@ -17,6 +17,7 @@
  * </Footer>
  */
 import config from "virtual:stnd/config";
+import StudioSignature from "./StudioSignature.astro";
 
 interface Props {
   /** Brand name — defaults to the site config's own title, then "Home". */
@@ -25,6 +26,8 @@ interface Props {
   hideBrand?: boolean;
   /** Hide the nav column entirely (built from `config.nav.footer` / `config.nav.header`). */
   hideNav?: boolean;
+  /** Leave out the "Part of Utopie" line: for a site that is not the studio's own (a visitor's garden). */
+  hideStudio?: boolean;
 }
 
 const {
@@ -32,6 +35,7 @@ const {
   class: className,
   hideBrand = false,
   hideNav = false,
+  hideStudio = false,
 } = Astro.props;
 
 const footerNav =
@@ -94,6 +98,8 @@ const year = new Date().getFullYear();
     <slot />
   </div>
 
+  {!hideStudio && <StudioSignature current={config.url} />}
+
   {/* Bottom Bar (Optional) */}
   {
     (Astro.slots.has("bottom-left") || Astro.slots.has("bottom-right")) && (
@@ -110,6 +116,9 @@ const year = new Date().getFullYear();
 </footer>
 
 <style is:global>
+  .stnd-footer .studio-signature {
+    margin: var(--space-d2) 0 0;
+  }
   .stnd-footer {
     width: 100%;
     max-width: var(--page-max-width);

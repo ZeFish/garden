@@ -1,0 +1,36 @@
+---
+/**
+ * @component StudioSignature
+ * @description One line that says a site is a branch of the studio and where the
+ * others are: "Part of Utopie · Reveal · Garden". Reads one shared list
+ * (`@stnd/utils/studio`), leaves out the site you are on, and renders nothing
+ * on the studio's own site. A footer places it; it styles nothing itself.
+ *
+ * @example astro
+ * <StudioSignature current="https://stnd.build" />
+ */
+import { STUDIO, siblings, isStudio } from "@stnd/utils/studio";
+
+interface Props {
+  /** The address of the site this is rendered on, to leave it out of the list. */
+  current?: string;
+  class?: string;
+}
+
+const { current = "", class: className } = Astro.props;
+const neighbours = isStudio(current) ? [] : siblings(current);
+---
+
+{
+  neighbours.length > 0 && (
+    <p class:list={["studio-signature", "text-2xs", className]}>
+      Part of <a href={STUDIO.url}>{STUDIO.name}</a>
+      {neighbours.map((b) => (
+        <>
+          {" · "}
+          <a href={b.url}>{b.name}</a>
+        </>
+      ))}
+    </p>
+  )
+}
