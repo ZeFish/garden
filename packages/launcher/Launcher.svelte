@@ -633,7 +633,7 @@
                   {/if}
                 </span>
 
-                <div class="std-launcher-item-content flex items-center gap-xs">
+                <div class="std-launcher-item-content flex items-baseline gap-trim">
                   <div class="std-launcher-item-title">
                     {item.title}
                   </div>
