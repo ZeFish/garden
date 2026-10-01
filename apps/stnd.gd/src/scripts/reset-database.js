@@ -18,6 +18,19 @@ const webDir = join(__dirname, "..", "..");
 const isLocal = process.argv.includes("--local");
 const target = isLocal ? "local" : "remote";
 
+// The remote path runs `wrangler d1 delete` — it destroys the production
+// database. Refuse unless the caller says so explicitly.
+if (!isLocal && !process.argv.includes("--yes-delete-production")) {
+  log.error(
+    "Refusing to reset the REMOTE database: this DELETES production data.",
+  );
+  log.info("For local development use: pnpm db:reset:local");
+  log.info(
+    "If you really mean it: node src/scripts/reset-database.js --yes-delete-production",
+  );
+  process.exit(1);
+}
+
 log.info(`Resetting database (${target}) with new architecture...`);
 
 if (isLocal) {
@@ -62,6 +75,17 @@ if (isLocal) {
       );
       throw migrationError;
     }
+  }
+
+  // Dev seed data is not a migration (migrations also run against production).
+  log.info("Applying dev seed data to local database...");
+  try {
+    execSync(
+      `cd "${webDir}" && pnpm exec wrangler d1 execute standard-garden --local --file=src/seeds/dev-seed.sql`,
+      { stdio: "inherit" },
+    );
+  } catch (seedError) {
+    log.warn("Dev seed failed; the local database has the schema only.");
   }
 } else {
   // Handle remote database reset
@@ -173,13 +197,13 @@ log.success("Database reset complete!");
 log.info("New architecture is ready with:");
 log.info("   • Complete schema with all tables");
 log.info("   • Default users with API keys");
-log.info("   • Sample notes for testing");
+log.info(isLocal ? "   • Dev seed data (src/seeds/dev-seed.sql)" : "   • No seed data (production)");
 log.info("   • Optimized indexes");
 log.info("   • Full-text search support");
 
 log.info("Tips:");
 log.info("   • Use 'npm run db:reset:local' for local development");
-log.info("   • Use 'npm run db:reset' for remote/production");
+log.info("   • Remote reset requires --yes-delete-production (it deletes the database)");
 log.info(
   "   • Check scripts/manage-notes.mjs for database management tools",
 );

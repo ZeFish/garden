@@ -1,5 +1,10 @@
 -- Complete Standard Garden Database Schema (Baseline v1.0)
 -- Migration: 0000_complete_schema.sql
+--
+-- v1 consolidation: the former 0002_mycelial_grafts, 0003_api_keys, 0004_reports
+-- and 0005_maintenance_logs are folded in here. Production had already recorded
+-- them in d1_migrations, so wrangler never re-runs this file there. Dev seed
+-- data now lives in src/seeds/ — it is not a migration.
 -- Includes: Base schema + API key hashing + Note expiration + Language support + Content scoring + Triggers + Wiki Links + Frontmatter Protocol v1.0
 -- Date: 2025-01-20 (Updated: 2026-01-16)
 --
@@ -223,6 +228,56 @@ CREATE TABLE IF NOT EXISTS reports (
     FOREIGN KEY (nano_id) REFERENCES notes(nano_id) ON DELETE CASCADE
 );
 
+-- Mycelial grafts: semantic background connections between notes.
+CREATE TABLE IF NOT EXISTS mycelial_grafts (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    source_id TEXT NOT NULL,
+    target_slug TEXT NOT NULL,
+    target_owner_id TEXT,
+    target_title TEXT NOT NULL,
+    target_username TEXT,
+    phrase TEXT NOT NULL,
+    created_at TEXT DEFAULT (datetime('now')),
+    FOREIGN KEY (source_id) REFERENCES notes(nano_id) ON DELETE CASCADE
+);
+
+CREATE INDEX IF NOT EXISTS idx_grafts_source_id ON mycelial_grafts(source_id);
+
+-- Per-app API keys. `user.api_key_hash` stays as
+-- the single legacy "personal" key — this adds independently-revocable,
+-- labeled keys for connected apps (Reveal, say), so connecting a new app
+-- can never silently invalidate an existing integration that already
+-- stored the personal key (the Obsidian plugin, notably).
+CREATE TABLE IF NOT EXISTS api_keys (
+    id TEXT NOT NULL PRIMARY KEY,
+    user_id TEXT NOT NULL,
+    label TEXT NOT NULL,           -- the connected app's name, e.g. "reveal"
+    key_hash TEXT NOT NULL UNIQUE, -- SHA-256, same scheme as user.api_key_hash
+    created_at INTEGER NOT NULL,
+    last_used_at INTEGER,
+    FOREIGN KEY (user_id) REFERENCES "user"(id) ON DELETE CASCADE
+);
+
+CREATE INDEX IF NOT EXISTS idx_api_keys_user_id ON api_keys(user_id);
+CREATE INDEX IF NOT EXISTS idx_api_keys_key_hash ON api_keys(key_hash);
+
+-- Nightly maintenance history (compost + orphan R2 purge).
+CREATE TABLE IF NOT EXISTS maintenance_logs (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    executed_at TEXT NOT NULL DEFAULT (datetime('now')),
+    job_type TEXT NOT NULL DEFAULT 'nightly_maintenance',
+    notes_composted INTEGER NOT NULL DEFAULT 0,
+    r2_objects_purged INTEGER NOT NULL DEFAULT 0,
+    bytes_reclaimed INTEGER NOT NULL DEFAULT 0,
+    db_notes_count INTEGER NOT NULL DEFAULT 0,
+    db_users_count INTEGER NOT NULL DEFAULT 0,
+    status TEXT NOT NULL DEFAULT 'success', -- 'success', 'warning', 'error'
+    summary TEXT,
+    details_json TEXT
+);
+
+CREATE INDEX IF NOT EXISTS idx_maintenance_logs_executed_at ON maintenance_logs(executed_at DESC);
+
 -- ============================================================================
 -- FULL-TEXT SEARCH (FTS5)
 -- ============================================================================
@@ -352,7 +407,7 @@ BEGIN
 END;
 
 -- ============================================================================
--- DEFAULT DATA (ANONYMOUS USER + TEST USER)
+-- DEFAULT DATA (system user only — test data lives in src/seeds/dev-seed.sql)
 -- ============================================================================
 
 -- Insert default anonymous user (owner_id = 'anonymous-system-user')
@@ -369,146 +424,6 @@ VALUES (
     'user'
 );
 
--- Insert test user for development/testing (owner_id = 'test-system-user')
-INSERT OR IGNORE INTO "user" (id, name, email, emailVerified, createdAt, updatedAt, username, tier, api_key_hash, role)
-VALUES (
-    'test-system-user',
-    'Test User',
-    'test@standard.garden',
-    1,
-    strftime('%s', 'now') * 1000,
-    strftime('%s', 'now') * 1000,
-    'testuser',
-    'free',
-    'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855', -- SHA-256 hash of empty string (placeholder)
-    'user'
-);
-
--- ============================================================================
--- SAMPLE DATA
--- ============================================================================
-
--- Sample anonymous welcome note (for testing anonymous notes)
-INSERT OR IGNORE INTO notes (nano_id, slug, owner_id, title, excerpt, content, visibility, lang, content_score, created_at, updated_at)
-VALUES (
-    'W3lc0m1',
-    'W3lc0m1',
-    'anonymous-system-user',
-    'Welcome to Standard Garden',
-    'A simple digital garden for your thoughts.',
-    '# Welcome to Standard Garden
-
-Standard Garden is a simple, beautiful place to plant your thoughts.
-
-## Features
-
-- Clean typography
-- Markdown support
-- Anonymous notes (7-day lifespan)
-- Permanent notes with an account
-
-## Getting Started
-
-Just start writing! Anonymous notes last for 7 days. Create an account to keep your notes permanently.
-
----
-
-*Created by anonymous@standard.garden*',
-    'public',
-    'en',
-    0.80,
-    datetime('now', '-7 days'),
-    datetime('now', '-7 days')
-);
-
--- Sample user note (permanent, owned by test user)
-INSERT OR IGNORE INTO notes (nano_id, slug, owner_id, title, excerpt, content, visibility, lang, content_score, created_at, updated_at)
-VALUES (
-    'X9tH7cL',
-    'my-test-note',
-    'test-system-user',
-    'Test Note',
-    'A permanent note owned by a registered user.',
-    '# My Test Note
-
-This is a note created by a registered user. It will never expire.
-
-## User Features
-
-- Permanent storage
-- Custom slug URL
-- User ownership
-- API key access
-
-## Development Testing
-
-This note is useful for testing:
-- User authentication flows
-- Note editing features
-- API key functionality
-- User profile pages',
-    'public',
-    'en',
-    0.75,
-    datetime('now', '-1 day'),
-    datetime('now', '-1 day')
-);
-
--- Sample private user note (for testing visibility)
-INSERT OR IGNORE INTO notes (nano_id, slug, owner_id, title, excerpt, content, visibility, lang, content_score, created_at, updated_at)
-VALUES (
-    'Q4mN2zP',
-    'private-note',
-    'test-system-user',
-    'Private Test Note',
-    'This note is private and should only be visible to the owner.',
-    '# Private Test Note
-
-This note has private visibility. It should only be accessible to the owner.
-
-## Testing Scenarios
-
-- Authentication required
-- Private note access
-- Permission checking
-- User isolation',
-    'private',
-    'en',
-    0.60,
-    datetime('now', '-3 hours'),
-    datetime('now', '-3 hours')
-);
-
--- Sample featured note (for testing daily/featured functionality)
-INSERT OR IGNORE INTO notes (nano_id, slug, owner_id, title, excerpt, content, visibility, lang, content_score, featured_at, pinned, created_at, updated_at)
-VALUES (
-    'Z8rK3Vo',
-    'featured-note',
-    'test-system-user',
-    'Today''s Featured Note',
-    'This note has been featured as today''s inspiration.',
-    '# Today''s Featured Note
-
-This note demonstrates the featured note functionality.
-
-## Featured Features
-
-- High content score
-- Featured timestamp
-- Pinned status
-- Daily note rotation
-
-## Content
-
-Some thoughtful content that might be featured as today''s inspiration note.',
-    'public',
-    'en',
-    0.95,
-    datetime('now'),
-    1,
-    datetime('now', '-5 days'),
-    datetime('now', '-5 days')
-);
 
 -- ============================================================================
 -- END OF SCHEMA

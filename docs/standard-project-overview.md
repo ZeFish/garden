@@ -438,7 +438,7 @@ The stated latency model is around 50 ms globally from the nearest edge with a h
 
 ### 6.3 Data layer
 
-- **Migrations** live in `src/migrations` (`0000_complete_schema`, `0001_seed_data`, `0002_mycelial_grafts`, `0003_api_keys`, `0004_reports`, `0005_maintenance_logs`).
+- **Migrations** live in `src/migrations`: a single v1 baseline, `0000_complete_schema`. Dev/test seed data is in `src/seeds/dev-seed.sql` (not a migration).
 - **Content addressing.** Attachments are keyed `${userId}/attachments/${sha256}.${ext}`; uploads check `bucket.head` first, so identical files cost no extra storage or quota.
 - **Secrets** are never committed: `.dev.vars` locally, `wrangler secret put` in production, with a documented rotation procedure.
 - **Local development** uses local D1 and R2 emulation; Vectorize has no local emulation, so dev proxies to the real index.

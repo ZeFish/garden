@@ -558,7 +558,7 @@ export default class Author {
    * rotate: any prior key(s) under this label are deleted first, so keys
    * don't pile up unrevoked every time someone re-links the same app.
    * Returns the plaintext key once; only its hash is persisted
-   * (`api_keys.key_hash`, `0003_api_keys.sql`).
+   * (`api_keys.key_hash`, `0000_complete_schema.sql`).
    */
   async createAppKey(label: string): Promise<string> {
     if (!this.root?.db) throw new Error("Database required to create an API key");

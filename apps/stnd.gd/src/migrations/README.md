@@ -3,61 +3,47 @@ publish: false
 ---
 # Standard Garden Database Migrations
 
-## Overview
+Cloudflare D1 (via Wrangler) applies the files in this directory in
+alphanumeric order and records each one by **name** in the `d1_migrations`
+table. A file already recorded is never re-run.
 
-This directory contains the database migration files for Standard Garden. The migrations are applied sequentially in alphanumeric order by Cloudflare D1 (via Wrangler).
+## Layout (v1)
 
-For Beta 1, the migration history has been consolidated into a clean baseline.
+| Path | Purpose |
+| --- | --- |
+| `0000_complete_schema.sql` | The complete v1 baseline: every table, index, trigger and the two system users. |
+| `../seeds/dev-seed.sql` | Dev/test data (a `test-system-user` test account, sample notes, a demo garden). **Not a migration — never applied to production.** |
 
-## Migration Structure
+The baseline folds in what used to be `0002_mycelial_grafts`, `0003_api_keys`,
+`0004_reports` and `0005_maintenance_logs`. Production had already recorded
+`0000`–`0005` in `d1_migrations`, so Wrangler treats the consolidated `0000` as
+applied and runs nothing there. The consolidated schema was checked column by
+column against the old chain and against the live production database.
 
-### 0000_complete_schema.sql - Baseline Schema (v1.0)
+## Adding a change after v1
 
-**Purpose**: Complete baseline database schema with all tables, columns, indexes, triggers, and basic system users.
+Add the next numbered file (`0001_<what>.sql`), idempotent where possible
+(`CREATE TABLE IF NOT EXISTS`, `CREATE INDEX IF NOT EXISTS`). Do not edit
+`0000` once it has been applied somewhere you care about, and never put seed or
+test data in this directory — it runs against production.
 
-**Includes**:
-
-- Core tables: `user`, `session`, `account`, `verification`, `passkey`, `notes`, `attachments`, `edges`, `note_views`, `referrers`, `rate_limits`
-- Full-text search: `search_index` (FTS5)
-- Automated triggers (search index sync, anonymous expiration, etc.)
-- Default users (`anonymous-system-user` and `test-system-user`)
-
-**Important**: This contains everything needed to define a clean structure for Standard Garden.
-
-### 0001_seed_data.sql - Development Seed Data
-
-**Purpose**: Populates the database with test users, administrative roles, and sample data for development and testing.
-
-**Consolidates**:
-
-- Attacker test user (for integration tests)
-- Admin user (Francis Fontaine)
-- Rich interconnected test garden (28 notes with wiki-style backlinks)
-- Showcase notes
-
----
-
-## Applying Migrations
-
-### Local Development
+## Applying
 
 ```bash
-# Reset local database (drops and recreates)
-npm run db:reset:local
-
-# Apply migrations manually
 cd apps/stnd.gd
-npx wrangler d1 migrations apply standard-garden --local
-```
 
-### Production
+# Local: reset, apply migrations, then load the dev seed
+pnpm db:reset:local
 
-```bash
-# Apply migrations to remote database
-cd apps/stnd.gd
+# Production: apply pending migrations only (safe, additive)
 npx wrangler d1 migrations apply standard-garden --remote
 ```
 
-### Fresh Database Setup
+`pnpm db:reset` (remote) **deletes the production database** and now refuses to
+run without `--yes-delete-production`.
 
-For a new clean database, only `0000_complete_schema.sql` is required. `0001_seed_data.sql` is optional and only recommended for dev/staging environments.
+## Fresh database
+
+Only `0000_complete_schema.sql` is required. Load `../seeds/dev-seed.sql`
+yourself (`wrangler d1 execute standard-garden --local --file=src/seeds/dev-seed.sql`)
+if you want sample data on a dev/staging database.
