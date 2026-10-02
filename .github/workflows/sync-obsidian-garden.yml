@@ -127,12 +127,14 @@ jobs:
             cp -r apps/obsidian-standard-garden/dist/fonts target-repo/fonts
           fi
 
-          # Generate standalone pnpm-lock.yaml in target-repo for reproducible build verification
+          # One lockfile only, and it is npm's. Obsidian's plugin review installs
+          # the repo's dependencies and fails ("Source review dependency
+          # installation failed") whenever a pnpm-lock.yaml is present — checked
+          # on 2026-10-02 with review branches: the identical tree passed with
+          # package-lock.json alone and failed with a pnpm-lock.yaml next to it,
+          # even with the dependencies of the last release that had passed. The
+          # target repo is wiped on each sync, so no stale pnpm-lock.yaml survives.
           cd target-repo
-          pnpm install --lockfile-only --ignore-workspace
-          # Also a package-lock.json: Obsidian's plugin review installs with
-          # `npm ci`, which refuses to run without one ("dependency installation
-          # failed"). Both lockfiles describe the same tree.
           npm install --package-lock-only --ignore-scripts --no-audit --no-fund
           cd ..
 
