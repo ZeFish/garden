@@ -24,7 +24,7 @@ The sovereign way to publish to Standard Garden: your thoughts remain inside you
 
 ## 1. Connect your vault
 
-1. **Install the plugin:** Standard Garden is not in Obsidian's Community Plugins list yet, so install it from [its GitHub page](https://github.com/ZeFish/obsidian-standard-garden#-installation): either with the **BRAT** plugin (add `ZeFish/obsidian-standard-garden`) or by copying `main.js`, `manifest.json` and `styles.css` from the latest release into `<your vault>/.obsidian/plugins/standard-garden/`. Then enable **Standard Garden** in **Settings** → **Community plugins**.
+1. **Install the plugin:** Click **[Open in Obsidian](obsidian://show-plugin?id=standard-garden)** to jump directly to the installation screen, or open Obsidian → **Settings** → **Community plugins** → search for **Standard Garden** and click **Install & Enable**. (Prefer to install by hand or with BRAT? See [the plugin's GitHub page](https://github.com/ZeFish/obsidian-standard-garden#-installation).)
 2. Open **Settings → Standard Garden → Account** and click **Connect to Garden**. Your browser opens on standard.garden; approve the connection and you are sent straight back to Obsidian — no key to copy or paste.
 3. The Account card now shows your `@username`, your garden's address, an **Online** button (opens your garden) and **Sign out**, with four live figures: notes **Local**, notes **Published**, total **Views**, and your **Last Sync**.
 
