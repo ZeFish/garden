@@ -45,7 +45,7 @@ jobs:
           # Package.swift) stays private: it is still the daily driver, and two
           # apps in one showcase repo only raises questions.
           - target: ZeFish/Reveal
-            sources: apps/reveal/src-tauri apps/reveal/src apps/reveal/modules apps/reveal/static apps/reveal/scripts apps/reveal/package.json apps/reveal/vite.config.js apps/reveal/svelte.config.js apps/reveal/jsconfig.json
+            sources: apps/reveal/src-tauri apps/reveal/src apps/reveal/modules apps/reveal/static apps/reveal/scripts apps/reveal/package.json apps/reveal/CHANGELOG.md apps/reveal/vite.config.js apps/reveal/svelte.config.js apps/reveal/jsconfig.json
             strip: 2
             seed: apps/reveal/.standalone
     steps:
@@ -170,7 +170,14 @@ jobs:
           if git diff-index --quiet HEAD --; then
             echo "No changes to sync for ${TARGET}"
           else
-            git commit -m "sync: update from monorepo (commit ${{ github.sha }})"
+            # Reuse the monorepo's own commit message so the public history
+            # reads like the work, not like a mirror. Release bumps are skipped:
+            # they only say "auto-bump package versions". Falls back to the
+            # generic message when no real commit touched these sources.
+            # shellcheck disable=SC2086
+            msg=$(git -C .. log -1 --format=%B --invert-grep --grep='^chore(release)' -- ${SOURCES})
+            [ -n "${msg}" ] || msg="sync: update from monorepo"
+            git commit -m "${msg}" -m "Monorepo commit: ${{ github.sha }}"
             # A fine-grained PAT scoped to other repositories reads a public repo
             # fine and only fails here, so spell out the fix rather than leaving a
             # bare 403. Note that `gh api .permissions` cannot pre-empt this: it
