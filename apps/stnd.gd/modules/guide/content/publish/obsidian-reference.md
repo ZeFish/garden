@@ -39,7 +39,8 @@ The **ⓘ** next to the Publication title opens the status and color guide.
 ### Appearance
 | Setting | What it does |
 |---|---|
-| **Standard Design System** | Renders your notes in Obsidian with the Garden's typography, rhythm and color. |
+| **Standard Design System** | Renders your notes in Obsidian with the Garden's typography, rhythm and color. **Off by default**: it changes how every note looks, so you turn it on when you want it. |
+| **Editor suggestions** | Type `::` in a note to get suggestions for Garden syntax (cards, columns, callouts, galleries…). **Off by default.** Turning it off takes effect after a restart. |
 | **Default Theme** | The theme used by notes that don't set `theme:`. |
 | ⌥ **Clear theme cache** | Re-reads every theme stylesheet from your vault. |
 | ⌥ **CSS Hooks Reference** | Opens the [CSS & Rendering Hooks](/guide/style/css-hooks) page. |

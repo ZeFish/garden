@@ -78,7 +78,7 @@ You can also switch themes dynamically using the command palette: `Standard Gard
 <a id="typography"></a>
 ## 3. Typography Tokens
 
-> Active when **Settings → Standard Garden → Design System** is enabled.
+> Active when **Settings → Standard Garden → Appearance → Standard Design System** is enabled. It is off by default, so enabling the plugin never changes how your notes look.
 
 | Frontmatter Key | CSS Variable | Description |
 |---|---|---|
@@ -142,7 +142,7 @@ You can also target specific semantic elements regardless of theme mode:
 
 ## Live typographic mirroring: Obsidian as your visual canvas
 
-Standard Garden eliminates the gap between local note-taking and web presentation. The official Obsidian plugin embeds our complete font foundry and design engine directly inside Obsidian:
+Standard Garden eliminates the gap between local note-taking and web presentation. The official Obsidian plugin embeds our complete font foundry and design engine directly inside Obsidian. It is opt-in: turn it on in **Settings → Standard Garden → Appearance → Standard Design System**.
 
 - **Real-Time Display Mirroring:** Whenever you specify a temperament in frontmatter (`theme: humanist`, `theme: blueprint`, `theme: editorial`, `theme: academic`, `theme: international`, `theme: gallery`, `theme: forest`, `theme: eink`), Obsidian instantly switches its live rendering to that exact atmosphere.
 - **Embedded Foundry Typography:** The plugin bundles authentic typefaces (such as *EB Garamond*, *Söhne*, *Newsreader*, *Instrument Sans*, and *MonoLisa*) without requiring any local system font installation.

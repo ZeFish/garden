@@ -2,7 +2,7 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 const obsidian_1 = require("obsidian");
 
-const { DEFAULT_SETTINGS } = require("./src/constants");
+const { resolveSettings } = require("./src/constants");
 const {
   parseFolderList,
   coveringFolder,
@@ -43,12 +43,7 @@ class StandardPlugin extends obsidian_1.Plugin {
     // loadData() is the primary bottleneck if data.json is large.
     const data = await this.loadData();
     this.isFirstInstall = data === null;
-    this.settings = Object.assign({}, DEFAULT_SETTINGS, data);
-    // Someone who was already publishing before the first-publish prompt existed
-    // does not need to be walked through it.
-    if (data && data.apiKey && data.firstPublishDone === undefined) {
-      this.settings.firstPublishDone = true;
-    }
+    this.settings = resolveSettings(data);
 
     // ─── Phase 2: Critical Visual Path ───────────────────────────────────────
     // Only load what's needed for the immediate theme and CSS injection.
@@ -109,8 +104,9 @@ class StandardPlugin extends obsidian_1.Plugin {
     this.publishStatus = new PublishStatusFeature(this.app, this);
     functionalInstances.push(this.publishStatus);
     functionalInstances.push(new FeedFeature(this.app, this));
-    if (this.settings.enableSyntaxPreview !== false) {
-      functionalInstances.push(new SyntaxPreviewFeature(this.app, this));
+    if (this.settings.enableSyntaxPreview) {
+      this.syntaxPreview = new SyntaxPreviewFeature(this.app, this);
+      functionalInstances.push(this.syntaxPreview);
     }
 
     // Mycelium is always loaded: with ghost links and the compost footer off
@@ -382,13 +378,34 @@ class StandardPlugin extends obsidian_1.Plugin {
     this.app.workspace.revealLeaf(leaf);
   }
 
+  // The design system and the editor suggestions are opt-in, so on a fresh install
+  // neither exists yet when the person switches one on. Build it then, instead of
+  // making them restart Obsidian (and instead of calling a feature that is not there).
+  async ensureDesign() {
+    if (this.design) return this.design;
+    const { DesignSystemFeature } = require("./src/features/design-system/index.js");
+    this.design = new DesignSystemFeature(this.app, this);
+    this.features.push(this.design);
+    await this.design.load();
+    return this.design;
+  }
+
+  async ensureSyntaxPreview() {
+    if (this.syntaxPreview) return this.syntaxPreview;
+    const { SyntaxPreviewFeature } = require("./src/features/syntax-preview/index.js");
+    this.syntaxPreview = new SyntaxPreviewFeature(this.app, this);
+    this.features.push(this.syntaxPreview);
+    await this.syntaxPreview.load();
+    return this.syntaxPreview;
+  }
+
   updateRibbonIconsVisibility() {
     // No-op depuis le nettoyage des icônes du ruban
   }
 
   async loadSettings() {
     const data = await this.loadData();
-    this.settings = Object.assign({}, DEFAULT_SETTINGS, data);
+    this.settings = resolveSettings(data);
 
     // --- MIGRATION: Purge massive caches from data.json ---
     // We moved these to external files to keep startup instantaneous.
