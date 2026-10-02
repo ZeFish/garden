@@ -238,21 +238,21 @@ class StandardPlugin extends obsidian_1.Plugin {
       callback: async () => {
         const file = this.app.workspace.getActiveFile();
         if (!file || file.extension !== "md") {
-          new obsidian_1.Notice("Standard : Ouvrez une note Markdown.");
+          new obsidian_1.Notice("Standard: Open a Markdown note.");
           return;
         }
-        new obsidian_1.Notice("Standard : Vérification du statut en ligne...");
+        new obsidian_1.Notice("Standard: Checking online status...");
         const res = await this.garden.checkNoteStatus(file);
         if (res.status === "synced") {
-          new obsidian_1.Notice(`Standard : "${file.basename}" est à jour en ligne.`);
+          new obsidian_1.Notice(`Standard: "${file.basename}" is up to date online.`);
         } else if (res.status === "outdated") {
-          new obsidian_1.Notice(`Standard : Une version plus récente de "${file.basename}" existe en ligne.`);
+          new obsidian_1.Notice(`Standard: A newer version of "${file.basename}" exists online.`);
         } else if (res.status === "changed") {
-          new obsidian_1.Notice(`Standard : Modifications locales non publiées pour "${file.basename}".`);
+          new obsidian_1.Notice(`Standard: "${file.basename}" has local changes that are not published.`);
         } else if (res.status === "unpublished") {
-          new obsidian_1.Notice(`Standard : "${file.basename}" n'est pas encore publiée en ligne.`);
+          new obsidian_1.Notice(`Standard: "${file.basename}" is not published online yet.`);
         } else {
-          new obsidian_1.Notice(`Standard : Impossible de vérifier le statut de "${file.basename}".`);
+          new obsidian_1.Notice(`Standard: Could not check the status of "${file.basename}".`);
         }
       },
     });
@@ -310,7 +310,7 @@ class StandardPlugin extends obsidian_1.Plugin {
       callback: () => {
         const file = this.app.workspace.getActiveFile();
         if (!file || file.extension !== "md") {
-          new obsidian_1.Notice("Standard : Ouvrez une note Markdown pour définir son thème.");
+          new obsidian_1.Notice("Standard: Open a Markdown note to set its theme.");
           return;
         }
         const { ThemeSuggestModal } = require("./src/features/design-system/modals/theme-modal.js");
@@ -323,7 +323,7 @@ class StandardPlugin extends obsidian_1.Plugin {
       callback: async () => {
         const file = this.app.workspace.getActiveFile();
         if (!file || file.extension !== "md") {
-          new obsidian_1.Notice("Standard : Ouvrez une note Markdown.");
+          new obsidian_1.Notice("Standard: Open a Markdown note.");
           return;
         }
         const { KNOWN_TOKENS } = require("./src/constants");
@@ -344,8 +344,8 @@ class StandardPlugin extends obsidian_1.Plugin {
         });
         new obsidian_1.Notice(
           removed > 0
-            ? `Standard : ${removed} token(s) de design réinitialisé(s).`
-            : "Standard : Aucun token personnalisé sur cette note.",
+            ? `Standard: ${removed} design token(s) cleared.`
+            : "Standard: No custom tokens on this note.",
         );
       },
     });
