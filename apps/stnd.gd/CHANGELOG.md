@@ -1,858 +1,327 @@
-# stnd-gd
-
-## 0.3.63
-
-### Patch Changes
-
-- Updated dependencies
-  - @stnd/themes@0.9.1
-  - @stnd/core@0.23.5
-
-## 0.3.62
-
-### Patch Changes
-
-- Updated dependencies
-- Updated dependencies
-  - @stnd/layout@0.7.0
-  - @stnd/utils@0.7.0
-  - @stnd/core@0.23.4
-  - @stnd/modules@0.6.39
-  - @stnd/account@0.2.35
-  - @stnd/client@0.7.2
-  - @stnd/cloudflare@0.6.3
-  - @stnd/press@0.11.2
-  - @stnd/server@0.7.1
-  - @stnd/ui@0.8.2
-  - @stnd/launcher@1.4.1
-  - @stnd/lab@1.0.17
-
-## 0.3.61
-
-### Patch Changes
-
-- Updated dependencies
-- Updated dependencies
-  - @stnd/launcher@1.4.0
-  - @stnd/styles@0.13.0
-  - @stnd/core@0.23.3
-  - @stnd/account@0.2.34
-  - @stnd/modules@0.6.38
-
-## 0.3.60
-
-### Patch Changes
-
-- Updated dependencies
-  - @stnd/press@0.11.1
-  - @stnd/core@0.23.2
-
-## 0.3.59
-
-### Patch Changes
-
-- Updated dependencies
-  - @stnd/styles@0.12.1
-  - @stnd/account@0.2.33
-  - @stnd/core@0.23.1
-  - @stnd/modules@0.6.37
-  - @stnd/launcher@1.3.24
-
-## 0.3.58
-
-### Patch Changes
-
-- Updated dependencies
-- Updated dependencies
-- Updated dependencies
-- Updated dependencies
-- Updated dependencies
-  - @stnd/core@0.23.0
-  - @stnd/press@0.11.0
-  - @stnd/server@0.7.0
-  - @stnd/styles@0.12.0
-  - @stnd/themes@0.9.0
-  - @stnd/account@0.2.32
-  - @stnd/modules@0.6.36
-  - @stnd/launcher@1.3.23
-
-## 0.3.57
-
-### Patch Changes
-
-- Updated dependencies
-- Updated dependencies
-  - @stnd/styles@0.11.1
-  - @stnd/ui@0.8.1
-  - @stnd/account@0.2.31
-  - @stnd/core@0.22.54
-  - @stnd/modules@0.6.35
-  - @stnd/lab@1.0.16
-  - @stnd/launcher@1.3.22
-  - @stnd/layout@0.6.18
-
-## 0.3.56
-
-### Patch Changes
-
-- Updated dependencies
-- Updated dependencies
-- Updated dependencies
-  - @stnd/icon@0.4.0
-  - @stnd/styles@0.11.0
-  - @stnd/ui@0.8.0
-  - @stnd/account@0.2.30
-  - @stnd/core@0.22.53
-  - @stnd/launcher@1.3.21
-  - @stnd/modules@0.6.34
-  - @stnd/lab@1.0.15
-  - @stnd/layout@0.6.17
-
-## 0.3.55
-
-### Patch Changes
-
-- Updated dependencies
-- Updated dependencies
-- Updated dependencies
-- Updated dependencies
-- Updated dependencies
-- Updated dependencies
-  - @stnd/lab@1.0.14
-  - @stnd/layout@0.6.16
-  - @stnd/modules@0.6.33
-  - @stnd/styles@0.10.15
-  - @stnd/themes@0.8.9
-  - @stnd/ui@0.7.3
-  - @stnd/core@0.22.52
-  - @stnd/account@0.2.29
-  - @stnd/launcher@1.3.20
-
-## 0.3.54
-
-### Patch Changes
-
-- Updated dependencies
-  - @stnd/themes@0.8.8
-  - @stnd/core@0.22.51
-
-## 0.3.53
-
-### Patch Changes
-
-- Updated dependencies
-  - @stnd/themes@0.8.7
-  - @stnd/core@0.22.50
-
-## 0.3.52
-
-### Patch Changes
-
-- Updated dependencies
-  - @stnd/layout@0.6.15
-  - @stnd/core@0.22.49
-  - @stnd/modules@0.6.32
-
-## 0.3.51
-
-### Patch Changes
-
-- Updated dependencies
-- Updated dependencies
-  - @stnd/styles@0.10.14
-  - @stnd/ui@0.7.2
-  - @stnd/account@0.2.28
-  - @stnd/core@0.22.48
-  - @stnd/modules@0.6.31
-  - @stnd/lab@1.0.13
-  - @stnd/launcher@1.3.19
-  - @stnd/layout@0.6.14
-
-## 0.3.50
-
-### Patch Changes
-
-- Updated dependencies
-- Updated dependencies
-- Updated dependencies
-- Updated dependencies
-- Updated dependencies
-  - @stnd/icon@0.3.1
-  - @stnd/layout@0.6.13
-  - @stnd/styles@0.10.13
-  - @stnd/themes@0.8.6
-  - @stnd/ui@0.7.1
-  - @stnd/account@0.2.27
-  - @stnd/core@0.22.47
-  - @stnd/launcher@1.3.18
-  - @stnd/modules@0.6.30
-  - @stnd/lab@1.0.12
-
-## 0.3.49
-
-### Patch Changes
-
-- Updated dependencies
-  - @stnd/styles@0.10.12
-  - @stnd/account@0.2.26
-  - @stnd/core@0.22.46
-  - @stnd/modules@0.6.29
-  - @stnd/launcher@1.3.17
-
-## 0.3.48
-
-### Patch Changes
-
-- Updated dependencies
-- Updated dependencies
-  - @stnd/layout@0.6.12
-  - @stnd/styles@0.10.11
-  - @stnd/core@0.22.45
-  - @stnd/modules@0.6.28
-  - @stnd/account@0.2.25
-  - @stnd/launcher@1.3.16
-
-## 0.3.47
-
-### Patch Changes
-
-- Updated dependencies
-  - @stnd/styles@0.10.10
-  - @stnd/account@0.2.24
-  - @stnd/core@0.22.44
-  - @stnd/modules@0.6.27
-  - @stnd/launcher@1.3.15
-
-## 0.3.46
-
-### Patch Changes
-
-- Updated dependencies
-  - @stnd/ui@0.7.0
-  - @stnd/core@0.22.43
-  - @stnd/lab@1.0.11
-  - @stnd/launcher@1.3.14
-  - @stnd/layout@0.6.11
-  - @stnd/modules@0.6.26
-
-## 0.3.45
-
-### Patch Changes
-
-- Updated dependencies
-- Updated dependencies
-- Updated dependencies
-  - @stnd/core@0.22.42
-  - @stnd/layout@0.6.10
-  - @stnd/modules@0.6.25
-
-## 0.3.44
-
-### Patch Changes
-
-- Updated dependencies
-  - @stnd/layout@0.6.9
-  - @stnd/core@0.22.41
-  - @stnd/modules@0.6.24
-
-## 0.3.43
-
-### Patch Changes
-
-- Updated dependencies
-  - @stnd/layout@0.6.8
-  - @stnd/core@0.22.40
-  - @stnd/modules@0.6.23
-
-## 0.3.42
-
-### Patch Changes
-
-- Updated dependencies
-  - @stnd/styles@0.10.9
-  - @stnd/account@0.2.23
-  - @stnd/core@0.22.39
-  - @stnd/modules@0.6.22
-  - @stnd/launcher@1.3.13
-
-## 0.3.41
-
-### Patch Changes
-
-- Updated dependencies
-  - @stnd/layout@0.6.7
-  - @stnd/core@0.22.38
-  - @stnd/modules@0.6.21
-
-## 0.3.40
-
-### Patch Changes
-
-- Updated dependencies
-  - @stnd/styles@0.10.8
-  - @stnd/account@0.2.22
-  - @stnd/core@0.22.37
-  - @stnd/modules@0.6.20
-  - @stnd/launcher@1.3.12
-
-## 0.3.39
-
-### Patch Changes
-
-- Updated dependencies
-  - @stnd/styles@0.10.7
-  - @stnd/account@0.2.21
-  - @stnd/core@0.22.36
-  - @stnd/modules@0.6.19
-  - @stnd/launcher@1.3.11
-
-## 0.3.38
-
-### Patch Changes
-
-- Updated dependencies
-- Updated dependencies
-  - @stnd/styles@0.10.6
-  - @stnd/themes@0.8.5
-  - @stnd/account@0.2.20
-  - @stnd/core@0.22.35
-  - @stnd/modules@0.6.18
-  - @stnd/launcher@1.3.10
-
-## 0.3.37
-
-### Patch Changes
-
-- Updated dependencies
-- Updated dependencies
-- Updated dependencies
-  - @stnd/layout@0.6.6
-  - @stnd/styles@0.10.5
-  - @stnd/themes@0.8.4
-  - @stnd/core@0.22.34
-  - @stnd/modules@0.6.17
-  - @stnd/account@0.2.19
-  - @stnd/launcher@1.3.9
-
-## 0.3.36
-
-### Patch Changes
-
-- Updated dependencies
-  - @stnd/themes@0.8.3
-  - @stnd/core@0.22.33
-
-## 0.3.35
-
-### Patch Changes
-
-- Updated dependencies
-- Updated dependencies
-  - @stnd/styles@0.10.4
-  - @stnd/themes@0.8.2
-  - @stnd/account@0.2.18
-  - @stnd/core@0.22.32
-  - @stnd/modules@0.6.16
-  - @stnd/launcher@1.3.8
-
-## 0.3.34
-
-### Patch Changes
-
-- Updated dependencies
-  - @stnd/icon@0.3.0
-  - @stnd/account@0.2.17
-  - @stnd/core@0.22.31
-  - @stnd/launcher@1.3.7
-  - @stnd/modules@0.6.15
-  - @stnd/ui@0.6.6
-  - @stnd/lab@1.0.10
-  - @stnd/layout@0.6.5
-
-## 0.3.33
-
-### Patch Changes
-
-- Updated dependencies
-- Updated dependencies
-  - @stnd/styles@0.10.3
-  - @stnd/ui@0.6.5
-  - @stnd/account@0.2.16
-  - @stnd/core@0.22.30
-  - @stnd/modules@0.6.14
-  - @stnd/lab@1.0.9
-  - @stnd/launcher@1.3.6
-  - @stnd/layout@0.6.4
-
-## 0.3.32
-
-### Patch Changes
-
-- Updated dependencies
-- Updated dependencies
-  - @stnd/ui@0.6.4
-  - @stnd/utils@0.6.1
-  - @stnd/core@0.22.29
-  - @stnd/lab@1.0.8
-  - @stnd/launcher@1.3.5
-  - @stnd/layout@0.6.3
-  - @stnd/account@0.2.15
-  - @stnd/client@0.7.1
-  - @stnd/cloudflare@0.6.2
-  - @stnd/modules@0.6.13
-  - @stnd/press@0.10.1
-  - @stnd/server@0.6.3
-
-## 0.3.31
-
-### Patch Changes
-
-- Updated dependencies
-  - @stnd/server@0.6.2
-
-## 0.3.30
-
-### Patch Changes
-
-- Updated dependencies
-- Updated dependencies
-- Updated dependencies
-- Updated dependencies
-  - @stnd/lab@1.0.7
-  - @stnd/launcher@1.3.4
-  - @stnd/styles@0.10.2
-  - @stnd/ui@0.6.3
-  - @stnd/core@0.22.28
-  - @stnd/layout@0.6.2
-  - @stnd/account@0.2.14
-  - @stnd/modules@0.6.12
-
-## 0.3.29
-
-### Patch Changes
-
-- Updated dependencies
-  - @stnd/ui@0.6.2
-  - @stnd/core@0.22.27
-  - @stnd/lab@1.0.6
-  - @stnd/launcher@1.3.3
-  - @stnd/layout@0.6.1
-  - @stnd/modules@0.6.11
-
-## 0.3.28
-
-### Patch Changes
-
-- Updated dependencies
-  - @stnd/styles@0.10.1
-  - @stnd/account@0.2.13
-  - @stnd/core@0.22.26
-  - @stnd/modules@0.6.10
-  - @stnd/launcher@1.3.2
-
-## 0.3.27
-
-### Patch Changes
-
-- Updated dependencies
-  - @stnd/styles@0.10.0
-  - @stnd/account@0.2.12
-  - @stnd/core@0.22.25
-  - @stnd/modules@0.6.9
-  - @stnd/launcher@1.3.1
-
-## 0.3.26
-
-### Patch Changes
-
-- Updated dependencies
-  - @stnd/launcher@1.3.0
-  - @stnd/core@0.22.24
-
-## 0.3.25
-
-### Patch Changes
-
-- Updated dependencies
-  - @stnd/launcher@1.2.0
-  - @stnd/core@0.22.23
-
-## 0.3.24
-
-### Patch Changes
-
-- Updated dependencies
-  - @stnd/launcher@1.1.0
-  - @stnd/core@0.22.22
-
-## 0.3.23
-
-### Patch Changes
-
-- Updated dependencies
-  - @stnd/account@0.2.11
-  - @stnd/launcher@1.0.16
-  - @stnd/core@0.22.21
-
-## 0.3.22
-
-### Patch Changes
-
-- Updated dependencies
-- Updated dependencies
-- Updated dependencies
-  - @stnd/client@0.7.0
-  - @stnd/press@0.10.0
-  - @stnd/styles@0.9.0
-  - @stnd/core@0.22.20
-  - @stnd/launcher@1.0.15
-  - @stnd/modules@0.6.8
-  - @stnd/account@0.2.10
-
-## 0.3.21
-
-### Patch Changes
-
-- Updated dependencies
-- Updated dependencies
-- Updated dependencies
-  - @stnd/layout@0.6.0
-  - @stnd/press@0.9.0
-  - @stnd/styles@0.8.0
-  - @stnd/core@0.22.19
-  - @stnd/modules@0.6.7
-  - @stnd/account@0.2.9
-  - @stnd/launcher@1.0.14
-
-## 0.3.20
-
-### Patch Changes
-
-- Updated dependencies
-  - @stnd/themes@0.8.1
-  - @stnd/core@0.22.18
-
-## 0.3.19
-
-### Patch Changes
-
-- Updated dependencies
-  - @stnd/styles@0.7.6
-  - @stnd/account@0.2.8
-  - @stnd/core@0.22.17
-  - @stnd/modules@0.6.6
-  - @stnd/launcher@1.0.13
-
-## 0.3.18
-
-### Patch Changes
-
-- Updated dependencies
-  - @stnd/styles@0.7.5
-  - @stnd/account@0.2.7
-  - @stnd/core@0.22.16
-  - @stnd/modules@0.6.5
-  - @stnd/launcher@1.0.12
-
-## 0.3.17
-
-### Patch Changes
-
-- Updated dependencies
-  - @stnd/styles@0.7.4
-  - @stnd/account@0.2.6
-  - @stnd/core@0.22.15
-  - @stnd/modules@0.6.4
-  - @stnd/launcher@1.0.11
-
-## 0.3.16
-
-### Patch Changes
-
-- Updated dependencies
-  - @stnd/styles@0.7.3
-  - @stnd/account@0.2.5
-  - @stnd/core@0.22.14
-  - @stnd/modules@0.6.3
-  - @stnd/launcher@1.0.10
-
-## 0.3.15
-
-### Patch Changes
-
-- Updated dependencies
-  - @stnd/styles@0.7.2
-  - @stnd/account@0.2.4
-  - @stnd/core@0.22.13
-  - @stnd/modules@0.6.2
-  - @stnd/launcher@1.0.9
-
-## 0.3.14
-
-### Patch Changes
-
-- Updated dependencies
-  - @stnd/styles@0.7.1
-  - @stnd/account@0.2.3
-  - @stnd/core@0.22.12
-  - @stnd/modules@0.6.1
-  - @stnd/launcher@1.0.8
-
-## 0.3.13
-
-### Patch Changes
-
-- Updated dependencies
-  - @stnd/account@0.2.2
-  - @stnd/launcher@1.0.7
-  - @stnd/core@0.22.11
-
-## 0.3.12
-
-### Patch Changes
-
-- Updated dependencies
-- Updated dependencies
-- Updated dependencies
-- Updated dependencies
-  - @stnd/client@0.6.0
-  - @stnd/modules@0.6.0
-  - @stnd/styles@0.7.0
-  - @stnd/utils@0.6.0
-  - @stnd/core@0.22.10
-  - @stnd/launcher@1.0.6
-  - @stnd/account@0.2.1
-  - @stnd/cloudflare@0.6.1
-  - @stnd/press@0.8.1
-  - @stnd/server@0.6.1
-  - @stnd/ui@0.6.1
-  - @stnd/lab@1.0.5
-  - @stnd/layout@0.5.5
-
-## 0.3.11
-
-### Patch Changes
-
-- Updated dependencies
-- Updated dependencies
-- Updated dependencies
-- Updated dependencies
-- Updated dependencies
-  - @stnd/account@0.2.0
-  - @stnd/press@0.8.0
-  - @stnd/server@0.6.0
-  - @stnd/styles@0.6.0
-  - @stnd/themes@0.8.0
-  - @stnd/launcher@1.0.5
-  - @stnd/core@0.22.9
-  - @stnd/modules@0.5.6
-
-## 0.3.10
-
-### Patch Changes
-
-- Updated dependencies
-  - @stnd/themes@0.7.0
-  - @stnd/core@0.22.8
-
-## 0.3.9
-
-### Patch Changes
-
-- Updated dependencies
-- Updated dependencies
-- Updated dependencies
-- Updated dependencies
-  - @stnd/cloudflare@0.6.0
-  - @stnd/ingest@0.2.0
-  - @stnd/themes@0.6.0
-  - @stnd/ui@0.6.0
-  - @stnd/core@0.22.7
-  - @stnd/lab@1.0.4
-  - @stnd/launcher@1.0.4
-  - @stnd/layout@0.5.4
-  - @stnd/modules@0.5.5
-
-## 0.3.8
-
-### Patch Changes
-
-- Updated dependencies
-- Updated dependencies
-- Updated dependencies
-- Updated dependencies
-  - @stnd/icon@0.2.2
-  - @stnd/launcher@1.0.3
-  - @stnd/styles@0.5.4
-  - @stnd/themes@0.5.4
-  - @stnd/account@0.1.3
-  - @stnd/core@0.22.6
-  - @stnd/modules@0.5.4
-  - @stnd/ui@0.5.3
-  - @stnd/lab@1.0.3
-  - @stnd/layout@0.5.3
-
-## 0.3.7
-
-### Patch Changes
-
-- Updated dependencies
-  - @stnd/press@0.7.2
-  - @stnd/core@0.22.5
-
-## 0.3.6
-
-### Patch Changes
-
-- Updated dependencies
-  - @stnd/themes@0.5.3
-  - @stnd/core@0.22.4
-
-## 0.3.5
-
-### Patch Changes
-
-- Updated dependencies
-  - @stnd/loader-vault@0.1.2
-
-## 0.3.4
-
-### Patch Changes
-
-- Updated dependencies
-- Updated dependencies
-- Updated dependencies
-- Updated dependencies
-- Updated dependencies
-- Updated dependencies
-- Updated dependencies
-- Updated dependencies
-- Updated dependencies
-- Updated dependencies
-- Updated dependencies
-- Updated dependencies
-- Updated dependencies
-- Updated dependencies
-- Updated dependencies
-- Updated dependencies
-- Updated dependencies
-- Updated dependencies
-- Updated dependencies
-  - @stnd/account@0.1.2
-  - @stnd/client@0.5.1
-  - @stnd/cloudflare@0.5.1
-  - @stnd/core@0.22.3
-  - @stnd/fonts@0.5.1
-  - @stnd/icon@0.2.1
-  - @stnd/ingest@0.1.1
-  - @stnd/lab@1.0.2
-  - @stnd/launcher@1.0.2
-  - @stnd/layout@0.5.2
-  - @stnd/loader-vault@0.1.1
-  - @stnd/log@0.5.1
-  - @stnd/modules@0.5.3
-  - @stnd/press@0.7.1
-  - @stnd/server@0.5.1
-  - @stnd/styles@0.5.3
-  - @stnd/themes@0.5.2
-  - @stnd/ui@0.5.2
-  - @stnd/utils@0.5.1
-
-## 0.3.3
-
-### Patch Changes
-
-- Mariage theme fix
-- Updated dependencies
-  - @stnd/themes@0.6.0
-  - @stnd/styles@0.5.2
-  - @stnd/core@0.22.1
-  - @stnd/modules@0.5.1
-
-## 0.3.2
-
-### Patch Changes
-
-- Updated dependencies
-  - @stnd/ai@0.5.0
-  - @stnd/astro@0.22.0
-  - @stnd/client@0.5.0
-  - @stnd/cloudflare@0.5.0
-  - @stnd/ui@0.5.0
-  - @stnd/styles@0.5.0
-  - @stnd/fonts@0.5.0
-  - @stnd/lab@0.5.0
-  - @stnd/layout@0.5.0
-  - @stnd/log@0.5.0
-  - @stnd/md@0.5.0
-  - @stnd/folios@0.5.0
-  - @stnd/themes@0.5.0
-  - @stnd/utils@0.5.0
-
-## 0.3.1
-
-### Patch Changes
-
-- Updated dependencies
-  - @stnd/ai@0.4.0
-  - @stnd/astro@0.21.0
-  - @stnd/client@0.4.0
-  - @stnd/cloudflare@0.4.0
-  - @stnd/ui@0.4.0
-  - @stnd/styles@0.4.0
-  - @stnd/fonts@0.4.0
-  - @stnd/lab@0.4.0
-  - @stnd/layout@0.4.0
-  - @stnd/log@0.4.0
-  - @stnd/md@0.4.0
-  - @stnd/folios@0.4.0
-  - @stnd/themes@0.4.0
-  - @stnd/utils@0.4.0
-
-## 0.3.0
-
-### Minor Changes
-
-- 2d0ae02: NPM Test
-
-### Patch Changes
-
-- Updated dependencies [2d0ae02]
-  - @stnd/ai@0.3.0
-  - @stnd/astro@0.20.0
-  - @stnd/client@0.3.0
-  - @stnd/cloudflare@0.3.0
-  - @stnd/ui@0.3.0
-  - @stnd/styles@0.3.0
-  - @stnd/fonts@0.3.0
-  - @stnd/lab@0.3.0
-  - @stnd/layout@0.3.0
-  - @stnd/log@0.3.0
-  - @stnd/md@0.3.0
-  - @stnd/folios@0.3.0
-  - @stnd/themes@0.3.0
-  - @stnd/utils@0.3.0
-
-## 0.2.0
-
-### Minor Changes
-
-- 6d8888a: First release
-
-### Patch Changes
-
-- Updated dependencies [6d8888a]
-  - @stnd/styles@0.2.0
-  - @stnd/astro@0.19.0
-  - @stnd/ai@0.2.0
-  - @stnd/client@0.2.0
-  - @stnd/cloudflare@0.2.0
-  - @stnd/ui@0.2.0
-  - @stnd/fonts@0.2.0
-  - @stnd/lab@0.2.0
-  - @stnd/layout@0.2.0
-  - @stnd/log@0.2.0
-  - @stnd/md@0.2.0
-  - @stnd/folios@0.2.0
-  - @stnd/themes@0.2.0
-  - @stnd/utils@0.2.0
+# Changelog
+
+All notable changes to the Garden site (standard.garden).
+The site deploys on every push, so versions here are monthly milestones, backfilled from git history. New entries are written by `scripts/release-app.mjs`.
+
+## 0.9.0 — 2026-10-01
+
+### Added
+
+- Restructure the guide into six chapters, vanilla layout, no legacy slugs
+- Field Guide becomes a map; welcome screen follows the owner
+- Every site names its neighbours — one shared list, a signature component, Reveal's sidebar
+
+### Changed
+
+- Remove the unused JWT/session API, drop std_session fallback
+- Remove h4 title
+
+### Fixed
+
+- Disable the workerd inspector in CI builds to stop the 9229 race
+- Repair Hyphe ask and site search (invalid SQL columns)
+
+## 0.8.0 — 2026-09-30
+
+### Added
+
+- Add vault-articles RSS feed, centralize publish-date liveness
+- Add Apple Photos source and shared UI shells
+- Modernize standard.garden/guide and fix broken links
+- V1 launch readiness with homepage, quotas, moderation, and legal pages
+- Guide overhaul, Pro page, Hyphe standardization, and PDF ingest fix
+- Migrate /pricing to /pro completely
+- Update Standard Pro pricing to /year
+- Unifier le rendu des cartes de notes, corriger T49/T50 et épurer les liaisons mycéliennes
+- Clore T52 (désactiver zoom mobile) et T46 (frontmatter garden-launcher: false)
+- Bulk publish résilient — cache, throttle adaptatif, réconciliation exacte
+- Jauge des quotas de stockage et nombre de notes dans le menu avatar
+- Syntaxe power-user screen-break et navigation clavier espace vers prochains medias
+- Audit architectural des 24 modules, standardisation des manifestes et documentation
+- Refonte des parametres en style Apple System Settings avec commandes :: et tuile utilisateur en bas a gauche
+- Deplacer l'avatar utilisateur et le bouton reglages en bas a gauche de l'ecran
+- Add procedural avatar engine
+- Harmonisation globale des paddings des vues, affinement du footer et masquage en mode vue
+- Enhance Pro subscription tab with conditional subscribe pitch and locked settings preview
+- Improve search relevance, enhance Hyphe skills & standardize buttons
+- Support Mycelium intent detection and proactive suggestions in Hyphe
+- Implement Resonances with Hyphe inquiries, citations, and related notes
+- Highlight official Obsidian plugin, refine homepage features, add contact email
+- Add 6 classical temperaments and visual essays sections to homepage
+- Support photo folder drop, curate 6 classical themes in web editor, document live Obsidian display mirror
+- Add welcome conversion banner for anonymous notes and support claim flow
+- Introduce progressive growth path (sprout, root, atelier, sanctuary)
+- Announce Reveal photo editor on stnd.build and standard.garden
+- Display authentic styles and typography for classical temperaments cards
+- Add official Obsidian SVG logo and integrate in standard.garden
+- Notify user with toast when custom domain is pending DNS verification
+- Skip unchanged notes on sync, surface notes to download
+
+### Changed
+
+- Restructure plugins and status publish flow
+- Extract mycelium and pro pages out of core (T40)
+- Use framework token var(--space) for launcher-pad and view spacing
+- Use ph icons and enforce foreground color throughout settings view
+- Sync profile defaults and refresh shadows
+- Refine launcher UI and garden metadata
+- Render markdown in launcher titles and activity
+- Streamline web writer theme select to classical and companion themes
+- Refresh surface styling across stnd.gd
+- Refine Garden UI and embed Obsidian icons
+- Adjust page containment and combobox styles
+- Index page done
+- Prose added in the user page
+- Frank theme link
+
+### Fixed
+
+- Make "ask AI" and "Login" opt-in instead of hardcoded
+- Fix stnd.gd CI-safe check command
+- Fix feed query and manual theme styling
+- Guard locals.runtime access against Astro v6 throwing getter
+- Guard the actual throwing getters (.env/.ctx), not locals.runtime
+- Resolve AI theme endpoint's api key through the shared helper
+- Restrict note-dependent commands (export, raw, cite, share) to note context
+- Tone down horizon grass height and opacity
+- Allow anonymous/published notes in public feed and audit sort modes
+- Support per-app api_keys in /api/ai/ask for Obsidian Hyphe
+- Make theme token JSON parsing resilient and rename button to Let's Hyphe design this
+- Register /api/ai/inquire route and sanitize HTML errors
+- Refine first-time visitor experience across home, profile, mycelium and footer
+- Add pagination, on-page TOC, real-time search filter and clean titles
+- Correct D1 schema column names in deleteAccount cascade
+- Block internal system backups in CDN, complete cascading cleanup in Note destroy/compost, and add claimNote action
+- Support index in isRootNote and auto-verify admin custom domain
+
+## 0.7.0 — 2026-08-23
+
+### Added
+
+- Let the root note title name the site
+- Cache une note à publish: futur des listings publics
+- Let a gardener wear their own brand and favicon
+- Scope app chrome to standard.garden, keep publications clean
+
+### Changed
+
+- Remove feed title and excerpt styles
+- Use H2 for feed titles and handle future dates
+- Adjust feed item vertical spacing classes
+- Declare imageService passthrough instead of compile
+- Derive structural profile keys from one list, drop dead Press shims
+
+### Fixed
+
+- Declare jszip so the production build resolves it
+- Repair image rendering end to end
+- Right-size srcset and clean up short links
+- Déclare @stnd/account comme dépendance directe
+- Strip the content-image treatment from a custom brand mark
+- Paint the brand mark in the theme foreground, drop the image plate
+- Stop treating the shell as prose, name the padding contract
+- Unlisted notes no longer collapse to the private badge
+- Refine personal-domain chrome scoping
+- Use gap-half spacing on note visibility badge
+
+## 0.6.0 — 2026-07-28
+
+### Added
+
+- Intégration de Hyphe (RAG) dans le Launcher et sécurisation sémantique
+- Integration de la recherche publique avec Hyphe sur la page mycelium
+- Add per-app API keys and improve vault cleanup
+- Add docs, Obsidian atelier, connect flow, API keys
+- Launcher views, mycelium updates, build config
+- Migrate obsidian-standard-garden to monorepo and add sync workflow
+- Update reveal UI components, story composer, rapid engine, and stnd.gd gallery module
+- Add theme generator and expand Reveal controls
+
+### Changed
+
+- Consolidate docs and standardize stnd.build
+- Removed hard line break
+
+### Fixed
+
+- Restoration des accesseurs Node.prototype pour corriger les plantages d'hydratation de Svelte 5 dans Obsidian
+- Fix stnd.gd build issues and guide routing
+
+## 0.5.0 — 2026-06-29
+
+### Added
+
+- Add billing, compost worker and rate limiting
+- Support root-note slugs and profile cache
+- Add graft-cite action and consolidated seed data
+- Add Prism, dynamic feeds, style & script tweaks
+- Add Obsidian config, tasks plugin, and docs
+- Ajout de la vue des paramètres de compte (AccountSettingsView) avec support domaine personnalisé et facturation
+- Add Garden publish to Reveal; bump deps
+- Add DailyNav; overhaul theme tokens & sync tools
+
+### Changed
+
+- Sync vault content and add Base64 fold feature
+- Centralize AI docs; update Raycast & add skills
+- Consolidate image pipeline; one vault owner; unify wikilink parsing
+- Adopt @stnd/server/cors as the single CORS owner
+- Purge rotated secrets from tracked configs; gitignore .dev.vars
+- Profile note: cascade + @user renders the root note
+- Profile note: writer honors frontmatter permalink + visibility; home margin
+- Renamed Inter Variable -> Inter
+- Inject per-user CSS and set canonical URLs
+- Migrate launcher commands to hooks
+- Refactor Garden URLs, permissions and UI
+- Default note visibility to private + UX/styles fixes
+- Replace div with Fragment for set:html
+- Garden: bulk sync, UI groups, API endpoints
+- Ops: mise à jour de la configuration de production standard.garden et stripe
+- Garden: add auto-sync, 1/2-way sync & status checks
+
+### Fixed
+
+- Fix a big one, very happy
+
+## 0.4.0 — 2026-05-23
+
+### Added
+
+- Add strip-attachment-paths command
+
+## 0.3.0 — 2026-03-25
+
+### Added
+
+- Add Tauri deep-link Google OAuth and backend
+- Add CF image utilities and CfImage component
+- Add design-labs app and bump Astro deps
+- Add art/theme playgrounds, manual move & UI tweaks
+- Add My Space & account settings; Obsidian plugin
+- Add portfolio app and assets; update ade modules
+- Add portfolio layouts, note model & utilities
+- Add Cloudflare adapter and theme support
+- Add token support, panel and settings refactor
+- Add Obsidian Notion Sync plugin
+
+### Changed
+
+- Hash API keys and add attachment publishing
+- Integrate generative art and polish UI
+- Format and polish codebase, update i18n and analytics
+- Use pnpm for depcruise and deploy scripts
+- Launcher content hook, auth filters, UI tweaks
+- Debug: add detailed logging to image upload for troubleshooting
+- ``` Refactor core modules and add theme utilities
+- Update CORS headers and fix minor layout issues
+- Rename --font-weight-header to --font-header-weight
+- Record attachments on upload and cleanup R2 on delete
+- Rename header font token and update token pipeline
+- Enable observability and refresh Obsidian panel
+- Refine launcher actions and reset logic
+- Refactor portfolio vault routing and page layouts
+
+### Fixed
+
+- Resolve merge conflicts: standardize on `variant` prop
+- Update image upload to use Astro actions properly
+- Import astro:actions at module level for client-side access
+- Remove duplicate uploadImage action from editor module
+- Pass FormData directly to Astro action for proper form handling
+- Use arrayBuffer instead of stream for Cloudflare Workers compatibility
+- Use FormData in GlobalDropZone image uploads for cross-page consistency
+
+## 0.2.0 — 2026-02-28
+
+### Added
+
+- Add unified hooks, loader fixes, and exports
+- Introduce folio variants and restructure plugins
+- Add Svelte-based Standard Lab and integrate
+- Add EasingLab, example & confetti; update styles
+- Add Manual layout, heading anchors, and config merge
+- Add Press features, HEIC conversion, UI tweaks
+- Add page context propagation to launcher
+- Add Chisel Obsidian plugin and note APIs
+- Add Obsidian adapter, UI primitives & docs
+- Add conte module, pagination, workflows
+- Add Maurice story; fix canvas & writer sync
+- Add boutique module and core auth/user integration
+- Add mono theme and tweak UI spacing/styles
+- Introduce activity-lab theme & prefs persistence
+- Add ade-app initial import
+- Add design system Playground, examples and 404
+- File-based SVG system for Cloudflare bundle optimization
+
+### Changed
+
+- Rename Compass to Launcher and reorganize plugins
+- Refactor imports, aliases, and plugin exports
+- Normalize imports: drop file extensions
+- Replace @stnd/md with @stnd/press and refactor UI
+- Migrate ADE core: layout, auth, and launcher
+- Address code review comments for ThemeResolver LRU implementation
+- Remove portfolio & stnd.build; reorganize plugins
+- Adjust header safe-area, theme metas, and styles
+- Replace permalink with slug across site
+- Rename spine to base and design/compo to styles/ui
+- Rename plugin system to folio system
+- Clean up Meta.astro: self-contained, zero-config head component
+- Rename 'folio' to 'module' across repo
+- Bump deps, add Svelte, improve types, clean tests
+- Enhance dev toolbar, themes, and layout components
+- Enable vite, update wrangler flags, add noExternal
+- Move components to ui/ and update imports
+- Rename foundation module 'root' to 'core'
+- Cloudflare dev: prebundle SSR deps & env fixes
+- Replace center with text-center and update spacing
+- Migrate CSS tokens to --space & --font-weight-header
+- Update fonts, layout tweaks, and build config
+- Rename launcher to @stnd/ui/launcher and update imports
+- Use Astro Icon/Scroller, standardize classes & styles
+- Restructure core module, routes, and UI files
+- Refactor launcher, header, styles and lab UI
+- Rename launcher package to @stnd/launcher
+- Writer: add theme selector and style refinements
+- Remove ADE content, update modules and deps
+- Refactor press features, notion loader, and styles
+- Reorganize UI examples, update apps and clean archives
+- Normalize em → rem and tidy CSS/SCSS formatting
+- Map webhook paths to workflows
+- Rename 'folio' to 'module' and update core refs
+- Refactor core/user, add original theme & prefs
+- Rename visitor → user; update icon & p5 usage
+- Switch to isAuthenticated and update icons
+- Remove global CodeMirror CSS from Writer.astro
+- Refactor writer UI sync, dynamic icon loading
+- Explicit Iconify imports and small UI/style fixes
+- Rename surface CSS vars and format code
+
+### Fixed
+
+- Fix ESM imports and package exports
+- Fix short domain and tidy URL helpers
+
+### Performance
+
+- Optimize Note.calculateContentScore by extracting regex constants
+- Optimize regex compilation in link extraction
+- Implement LRU cache in ThemeResolver
+
+## 0.1.0 — 2026-01-28
+
+### Added
+
+- Add simple journal CLI to append/view/edit daily logs
+- Add journal usage note
+- Add logs folder placeholder (.gitkeep)
+- Add journal CLI (retry)
+- Add (or update) journal usage note and mention repo-root logs path
+
+### Changed
+
+- Rename artenseigner to apps/ade and drop api
+- Use index.plugin.js as plugin entry
+- Rename virtual UI to components and tidy plugins
+- Rename Compass to Launcher and migrate imports
+- Move client URL helpers to src/client and update imports

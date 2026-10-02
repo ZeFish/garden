@@ -196,6 +196,21 @@ jobs:
             # Update manifest.json in target-repo
             cp apps/obsidian-standard-garden/manifest.json target-repo/manifest.json
 
+            # Changelog: what changed since the previous release, written into
+            # CHANGELOG.md (same commit as the bump, and mirrored to the public
+            # repo) and kept as this release's notes. Nothing user-facing →
+            # nothing written, and GitHub generates the notes instead.
+            rm -f /tmp/garden-release-notes.md
+            if node scripts/changelog-section.mjs plugin "$TARGET_VERSION" \
+                 --since-grep '^chore\(obsidian-garden\): release v' \
+                 --changelog apps/obsidian-standard-garden/CHANGELOG.md \
+                 --notes-out /tmp/garden-release-notes.md --skip-empty > /dev/null; then
+              git add apps/obsidian-standard-garden/CHANGELOG.md
+              cp apps/obsidian-standard-garden/CHANGELOG.md target-repo/CHANGELOG.md
+            else
+              echo "No user-facing changes since the last release; GitHub will generate the notes."
+            fi
+
             # Commit version bump back to monorepo main branch
             git add apps/obsidian-standard-garden/manifest.json
             git commit -m "chore(obsidian-garden): release v$TARGET_VERSION [skip ci]"
@@ -233,10 +248,16 @@ jobs:
           TAG_VERSION: ${{ steps.sync-step.outputs.release_version }}
         run: |
           echo "Creating GitHub Release $TAG_VERSION for ZeFish/obsidian-standard-garden..."
+          # Our own notes when the bump step wrote some, GitHub's otherwise.
+          if [ -s /tmp/garden-release-notes.md ]; then
+            NOTES_ARGS=(--notes-file /tmp/garden-release-notes.md)
+          else
+            NOTES_ARGS=(--generate-notes)
+          fi
           gh release create "$TAG_VERSION" \
             target-repo/main.js \
             target-repo/styles.css \
             target-repo/manifest.json \
             --repo ZeFish/obsidian-standard-garden \
             --title "$TAG_VERSION" \
-            --generate-notes
+            "${NOTES_ARGS[@]}"
