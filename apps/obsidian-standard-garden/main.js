@@ -44,6 +44,11 @@ class StandardPlugin extends obsidian_1.Plugin {
     const data = await this.loadData();
     this.isFirstInstall = data === null;
     this.settings = Object.assign({}, DEFAULT_SETTINGS, data);
+    // Someone who was already publishing before the first-publish prompt existed
+    // does not need to be walked through it.
+    if (data && data.apiKey && data.firstPublishDone === undefined) {
+      this.settings.firstPublishDone = true;
+    }
 
     // ─── Phase 2: Critical Visual Path ───────────────────────────────────────
     // Only load what's needed for the immediate theme and CSS injection.
