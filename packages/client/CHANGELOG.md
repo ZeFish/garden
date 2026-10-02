@@ -1,5 +1,13 @@
 # @stnd/client
 
+## 0.7.3
+
+### Patch Changes
+
+- Updated dependencies [c6305f2]
+  - @stnd/log@0.5.2
+  - @stnd/utils@0.7.1
+
 ## 0.7.2
 
 ### Patch Changes

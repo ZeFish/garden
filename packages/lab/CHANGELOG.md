@@ -1,5 +1,13 @@
 # @stnd/lab
 
+## 1.0.18
+
+### Patch Changes
+
+- c6305f2: `wrangler` is now a dev dependency. Nothing in these packages imports it, but it was declared as a runtime dependency everywhere, so installing any `@stnd/*` package pulled in wrangler, workerd and miniflare (about 240 MB). The Obsidian plugin's dependency tree drops from 63 packages to 19.
+- Updated dependencies [c6305f2]
+  - @stnd/ui@0.8.3
+
 ## 1.0.17
 
 ### Patch Changes

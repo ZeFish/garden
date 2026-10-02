@@ -1,5 +1,17 @@
 # @stnd/folios
 
+## 0.6.40
+
+### Patch Changes
+
+- c6305f2: `wrangler` is now a dev dependency. Nothing in these packages imports it, but it was declared as a runtime dependency everywhere, so installing any `@stnd/*` package pulled in wrangler, workerd and miniflare (about 240 MB). The Obsidian plugin's dependency tree drops from 63 packages to 19.
+- Updated dependencies [c6305f2]
+  - @stnd/icon@0.4.1
+  - @stnd/layout@0.7.1
+  - @stnd/log@0.5.2
+  - @stnd/utils@0.7.1
+  - @stnd/client@0.7.3
+
 ## 0.6.39
 
 ### Patch Changes
