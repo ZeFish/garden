@@ -1,3 +1,4 @@
+import { MAX_KEYS_PER_APP } from "./connectedApps";
 import type Garden from "./Garden";
 import type Root from "./Root";
 import type { Note } from "./Note";
@@ -554,9 +555,10 @@ export default class Author {
    * Create a new, independently-revocable API key scoped to a connected app
    * (`label`, e.g. "reveal") — unlike `rotateApiKey`, this never touches the
    * personal key or any other app's key, so connecting a new app can't
-   * silently break an existing integration. Reconnecting the SAME app does
-   * rotate: any prior key(s) under this label are deleted first, so keys
-   * don't pile up unrevoked every time someone re-links the same app.
+   * silently break an existing integration. The label is `<app>` or
+   * `<app>:<device>`: reconnecting the SAME device rotates its key (prior keys
+   * under that exact label are deleted first), while another device of the same
+   * app — the iPhone next to the computer — keeps its own.
    * Returns the plaintext key once; only its hash is persisted
    * (`api_keys.key_hash`, `0000_complete_schema.sql`).
    */
@@ -576,6 +578,22 @@ export default class Author {
         "INSERT INTO api_keys (id, user_id, label, key_hash, created_at) VALUES (?, ?, ?, ?, ?)",
       )
       .bind(generateShortId(16), this.id, label, keyHash, Date.now())
+      .run();
+
+    // Several devices may each hold a key for the same app; keep the newest few
+    // so an abandoned phone or old laptop cannot pile up keys forever.
+    const app = label.split(":")[0];
+    await this.root.db
+      .prepare(
+        `DELETE FROM api_keys
+          WHERE user_id = ? AND (label = ? OR label LIKE ?)
+            AND id NOT IN (
+              SELECT id FROM api_keys
+               WHERE user_id = ? AND (label = ? OR label LIKE ?)
+               ORDER BY created_at DESC LIMIT ?
+            )`,
+      )
+      .bind(this.id, app, `${app}:%`, this.id, app, `${app}:%`, MAX_KEYS_PER_APP)
       .run();
 
     authorLog.info("App API key created", { userId: this.id, label });

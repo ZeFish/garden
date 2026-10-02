@@ -59,7 +59,7 @@ theme: forest
 Once your note's frontmatter is prepared, you can publish from Obsidian in several ways:
 
 - **The Garden panel** (flower icon in the left ribbon, or the command *Open Garden panel*): the main interface, described in [The Garden Panel](#panel). Its **Publish / Sync** button sends the open note in one click.
-- **The status icon** in the note header (title bar): click it for a quick menu — publish, view live, pull a remote update, share, copy the link, or unpublish.
+- **The sprout** in the note header (title bar): its color is the note's [status](/guide/publish/status). Click it for a menu that explains that status and offers what fits it — publish, view live, pull a remote update, or unpublish. Before you connect an account, the same sprout is grey and its menu starts with **Connect to Garden**.
 - **The Command Palette** (`Cmd+P` / `Ctrl+P`): *Plant seed (Publish current note)*, *Tend the garden (Sync all notes)*, and the rest of the [command list](/guide/publish/obsidian-reference#commands).
 
 After a successful publication, the plugin stamps your note with `garden-url:` (its live address) and `garden-short:` (its short link), and locks the address in `permalink:` so renaming the file later never moves the note online.

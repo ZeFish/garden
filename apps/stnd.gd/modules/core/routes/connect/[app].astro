@@ -11,7 +11,7 @@
  */
 import Base from "@modules/core/layouts/Base.astro";
 import ConnectApp from "@modules/core/ui/ConnectApp.svelte";
-import { KNOWN_APPS } from "@modules/core/models/connectedApps";
+import { KNOWN_APPS, sanitizeDeviceId } from "@modules/core/models/connectedApps";
 
 export const prerender = false;
 
@@ -26,8 +26,10 @@ if (!known) {
 // echoed back verbatim in the callback — Reveal doesn't send one, and that's
 // fine, ConnectApp only appends it when present.
 const state = Astro.url.searchParams.get("state") || "";
+// Which device is connecting (an id the app keeps locally), so each one gets its own key.
+const device = sanitizeDeviceId(Astro.url.searchParams.get("device"));
 ---
 
 <Base title={`Connect ${known.label}`} hideMenu>
-  <ConnectApp client:load app={app} appLabel={known.label} callback={known.callback} connectState={state} />
+  <ConnectApp client:load app={app} appLabel={known.label} callback={known.callback} connectState={state} device={device} />
 </Base>

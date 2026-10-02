@@ -2,6 +2,7 @@
 /**
  * Garden Core Actions
  */
+import { isValidAppKeyLabel } from "./connectedApps";
 import { defineAction } from "astro:actions";
 import { z } from "zod";
 import Log from "@stnd/log";
@@ -290,7 +291,10 @@ export const actions = {
   // can never invalidate an existing integration (the Obsidian plugin).
   createAppKey: defineAction({
     accept: "json",
-    input: z.object({ label: z.string().min(1).max(40) }),
+    // A known app, optionally with a device id: the page only ever sends those.
+    input: z.object({
+      label: z.string().min(1).max(60).refine(isValidAppKeyLabel, "Unknown app"),
+    }),
     handler: async ({ label }, context) => {
       const { root } = context.locals;
       if (!root?.user || !root.user.raw.isAuthenticated)

@@ -3,12 +3,13 @@
   import { userStore } from "@modules/core/models/User";
   import { actions } from "astro:actions";
   import { launcherView } from "@stnd/launcher/launcher";
+  import { appKeyLabel } from "@modules/core/models/connectedApps";
 
   // Props using Svelte 5 runes
   // NOTE: prop is named `connectState`, not `state` — a plain `state`
   // binding shadows the `$state` rune and silently breaks every `$state(...)`
   // call below (Svelte reparses them as store-subscription syntax instead).
-  let { app, callback, appLabel, connectState = "" } = $props();
+  let { app, callback, appLabel, connectState = "", device = "" } = $props();
 
   let currentUser = $state(userStore.get());
   onMount(() => {
@@ -26,7 +27,7 @@
     error = "";
     try {
       const { data, error: actionError } = await actions.createAppKey({
-        label: app,
+        label: appKeyLabel(app, device),
       });
       if (actionError) {
         throw new Error(actionError.message || "Failed to create API key");
@@ -58,9 +59,9 @@
   <div class="card border p-1-half rhythm" style="max-width: 420px; margin: 0 auto;">
     {#if !currentUser?.isAuthenticated}
       <div class="rhythm-compact center">
-        <div class="display muted">🔑</div>
+        <div class="display muted">🌱</div>
         <h2 class="mb-0">Connect {appLabel}</h2>
-        <p class="muted">You must be signed in to connect {appLabel} to your Garden.</p>
+        <p class="muted">Sign in to connect {appLabel} to your garden.</p>
         <button class="btn primary mt" onclick={() => launcherView("::login")}>
           Sign in
         </button>
@@ -73,10 +74,9 @@
       <div class="rhythm-compact">
         <h2 class="mb-0">Connect {appLabel}</h2>
         <p class="muted micro mb">
-          {appLabel} will be able to publish notes and read your stats with the
-          account <strong>@{currentUser.username}</strong>. A dedicated key for
-          {appLabel} will be created — it won't affect any other already
-          connected integration (like the Obsidian extension).
+          {appLabel} will be able to publish notes and read your stats as
+          <strong>@{currentUser.username}</strong>. Other apps you have
+          connected stay as they are.
         </p>
         {#if error}
           <div class="callout compact mb" data-callout="warning">
@@ -86,7 +86,7 @@
           </div>
         {/if}
         <button class="btn primary" onclick={handleConnect} disabled={connecting}>
-          Authorize {appLabel}
+          Connect {appLabel}
         </button>
       </div>
     {/if}
