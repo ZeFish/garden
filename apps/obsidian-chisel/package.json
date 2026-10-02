@@ -5,7 +5,7 @@
   "description": "Chisel artisan toolkit for Obsidian",
   "main": "main.js",
   "scripts": {
-    "build": "node build.js && (command -v obsidian >/dev/null && obsidian vault=Atelier plugin:reload id=chisel || true)",
+    "build": "node build.js && (command -v obsidian >/dev/null && obsidian vault=Atelier plugin:reload id=standard-chisel || true)",
     "dev": "pnpm run build && (command -v obsidian >/dev/null && obsidian dev:console || true)"
   },
   "devDependencies": {

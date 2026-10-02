@@ -61,11 +61,11 @@ jobs:
             exit 0
           fi
 
-          if gh api repos/ZeFish/Chisel >/dev/null 2>&1; then
+          if gh api repos/ZeFish/obsidian-standard-chisel >/dev/null 2>&1; then
             echo "can_sync=true" >> "$GITHUB_OUTPUT"
           else
             echo "can_sync=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::Sync token cannot access ZeFish/Chisel. Skipping sync and release."
+            echo "::warning::Sync token cannot access ZeFish/obsidian-standard-chisel. Skipping sync and release."
           fi
 
       - name: Prepare package.json for standalone repo
@@ -74,7 +74,7 @@ jobs:
             const fs = require("fs");
             const pkgPath = "apps/obsidian-chisel/package.json";
             const pkg = JSON.parse(fs.readFileSync(pkgPath, "utf8"));
-            pkg.name = "chisel";
+            pkg.name = "standard-chisel";
             pkg.private = false;
             pkg.license = "GPL-3.0";
             pkg.scripts = {
@@ -95,7 +95,7 @@ jobs:
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
 
           # Clone target repo to temp folder
-          git clone https://x-access-token:${GH_TOKEN}@github.com/ZeFish/Chisel.git target-repo
+          git clone https://x-access-token:${GH_TOKEN}@github.com/ZeFish/obsidian-standard-chisel.git target-repo
 
           # Remove all existing files in target-repo (except git configuration files)
           cd target-repo
@@ -123,8 +123,8 @@ jobs:
 
           # Check if this version has already been released on GitHub
           RELEASE_EXISTS=false
-          if gh release view "v$CURRENT_VERSION" --repo ZeFish/Chisel >/dev/null 2>&1 || \
-             gh release view "$CURRENT_VERSION" --repo ZeFish/Chisel >/dev/null 2>&1; then
+          if gh release view "v$CURRENT_VERSION" --repo ZeFish/obsidian-standard-chisel >/dev/null 2>&1 || \
+             gh release view "$CURRENT_VERSION" --repo ZeFish/obsidian-standard-chisel >/dev/null 2>&1; then
             RELEASE_EXISTS=true
             echo "Release for $CURRENT_VERSION already exists on GitHub."
           else
@@ -207,9 +207,9 @@ jobs:
             fi
 
             # The "Prepare package.json" step reshaped package.json for the standalone
-            # repo (name "chisel", private false). That shape was just copied to
+            # repo (name "standard-chisel", private false). That shape was just copied to
             # target-repo; the monorepo must keep its own (name "obsidian-chisel",
-            # private true, or `release-packages` tries to publish "chisel" to npm
+            # private true, or `release-packages` tries to publish "standard-chisel" to npm
             # and the --filter obsidian-chisel build stops matching). Restore the
             # committed file and carry over only the bumped version.
             git show HEAD:apps/obsidian-chisel/package.json > apps/obsidian-chisel/package.json
@@ -234,6 +234,13 @@ jobs:
             cp apps/obsidian-chisel/manifest.json target-repo/manifest.json
           fi
 
+          # A lockfile, and only npm's. Obsidian's plugin review installs the
+          # repo's dependencies and failed on the Garden plugin whenever a
+          # pnpm-lock.yaml was present, and a repo with no lockfile at all cannot
+          # be `npm ci`'d either. Generated after the last package.json copy above
+          # so it matches the bumped version.
+          (cd target-repo && npm install --package-lock-only --ignore-scripts --no-audit --no-fund)
+
           # Commit & push to target-repo
           cd target-repo
           git add -A
@@ -242,7 +249,7 @@ jobs:
           else
             git commit -m "sync: update from monorepo (v$TARGET_VERSION)"
             if ! git push origin main; then
-              echo "::error::Push to ZeFish/Chisel was denied. Verify repository permissions for REPO_SYNC_TOKEN."
+              echo "::error::Push to ZeFish/obsidian-standard-chisel was denied. Verify repository permissions for REPO_SYNC_TOKEN."
               exit 1
             fi
           fi
@@ -254,7 +261,7 @@ jobs:
             echo "release_version=$TARGET_VERSION" >> "$GITHUB_OUTPUT"
           else
             echo "should_release=false" >> "$GITHUB_OUTPUT"
-            echo "Release v$TARGET_VERSION already exists and no bump requested."
+            echo "Release $TARGET_VERSION already exists and no bump requested."
           fi
 
       - name: Check version and create GitHub Release
@@ -263,11 +270,11 @@ jobs:
           GH_TOKEN: ${{ secrets.REPO_SYNC_TOKEN }}
           TAG_VERSION: ${{ steps.sync-step.outputs.release_version }}
         run: |
-          echo "Creating GitHub Release v$TAG_VERSION for ZeFish/Chisel..."
-          gh release create "v$TAG_VERSION" \
+          echo "Creating GitHub Release $TAG_VERSION for ZeFish/obsidian-standard-chisel..."
+          gh release create "$TAG_VERSION" \
             target-repo/main.js \
             target-repo/styles.css \
             target-repo/manifest.json \
-            --repo ZeFish/Chisel \
-            --title "v$TAG_VERSION" \
+            --repo ZeFish/obsidian-standard-chisel \
+            --title "$TAG_VERSION" \
             --generate-notes
