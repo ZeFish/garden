@@ -28,6 +28,26 @@
   let step = $state("email"); // email | code | success | username
   let loading = $state(false);
 
+  // "Resend code": the email can be slow, so the code step offers another one
+  // after a short wait instead of sending people back to the start.
+  const RESEND_WAIT = 30;
+  let resendIn = $state(0);
+  let resendTimer = null;
+  function startResendCountdown() {
+    resendIn = RESEND_WAIT;
+    if (resendTimer) clearInterval(resendTimer);
+    resendTimer = setInterval(() => {
+      resendIn -= 1;
+      if (resendIn <= 0) {
+        clearInterval(resendTimer);
+        resendTimer = null;
+      }
+    }, 1000);
+  }
+  $effect(() => () => {
+    if (resendTimer) clearInterval(resendTimer);
+  });
+
   // Custom stnd.gd Username registration
   let username = $state("");
   let usernameStatus = $state(""); // "checking" | "available" | "taken" | "invalid"
@@ -75,8 +95,10 @@
       if (error) {
         window.toast(error.message || "Failed to send code", "error");
       } else {
+        const resent = step === "code";
         step = "code";
-        window.toast("Code sent successfully!", "success");
+        startResendCountdown();
+        window.toast(resent ? "New code sent. Check your inbox." : "Code sent! Check your inbox.", "success");
         console.info("Code sent to", email);
       }
     } catch (e) {
@@ -317,73 +339,71 @@
       <!-- Title -->
       <h3 class="mt mb-2">Welcome to Standard Garden</h3>
 
-      <!-- OAuth / Passkey Buttons -->
+      <!-- The two ways in that work for everyone come first; a passkey only
+           exists once you have an account, so it is offered after them. -->
       <div class="flex-col gap-half w-full mb">
-        <button
-          onclick={handlePasskeyLogin}
-          disabled={loading}
-          class="btn login-btn w-full flex items-center justify-center gap-half"
-        >
-          <Icon icon="ph:key" />
-          <span>Continue with Passkey</span>
-        </button>
-
         <button
           onclick={handleGoogleLogin}
           disabled={loading}
           class="btn login-btn w-full flex items-center justify-center gap-half"
         >
           <Icon icon="ph:google-logo" />
-          <span>Sign in with Google</span>
+          <span>Continue with Google</span>
         </button>
 
-
-      <!-- Separator -->
-      <!--div class="flex items-center gap-half my-1 w-full text-center">
-        <div class="flex-1 border-bottom border-dim"></div>
-        <span class="micro muted uppercase tracking-wide px-half">or</span>
-        <div class="flex-1 border-bottom border-dim"></div>
-      </div-->
-
-      <!-- Email OTP Form -->
-      <form
-        onsubmit={(e) => {
-          e.preventDefault();
-          sendCode();
-        }}
-        class="email-row w-full flex m-0 items-center gap-half"
-        onclick={() => emailInput?.focus()}
-      >
-        <Icon icon="ph:envelope" class="email-icon" />
-        <input
-          id="login-email"
-          bind:this={emailInput}
-          type="email"
-          bind:value={email}
-          placeholder="Email Adresse : name@example.com"
-          aria-label="Email Address"
-          onkeydown={handleKey}
-          disabled={loading}
-          class="email-input flex-1"
-        />
-        <button
-          type="submit"
-          onclick={(e) => {
-            e.stopPropagation();
+        <!-- Email OTP Form -->
+        <form
+          onsubmit={(e) => {
+            e.preventDefault();
             sendCode();
           }}
-          disabled={loading || !email.includes("@")}
-          class="email-submit-btn flex items-center justify-center"
-          title="Send Code"
-          aria-label="Send Code"
+          class="email-row w-full flex m-0 items-center gap-half"
+          onclick={() => emailInput?.focus()}
         >
-          {#if loading}
-            <Icon icon="ph:spinner" class="spin" />
-          {:else}
-            <Icon icon="ph:arrow-right" />
-          {/if}
+          <Icon icon="ph:envelope" class="email-icon" />
+          <input
+            id="login-email"
+            bind:this={emailInput}
+            type="email"
+            bind:value={email}
+            placeholder="name@example.com"
+            aria-label="Email address"
+            autocomplete="email"
+            onkeydown={handleKey}
+            disabled={loading}
+            class="email-input flex-1"
+          />
+          <button
+            type="submit"
+            onclick={(e) => {
+              e.stopPropagation();
+              sendCode();
+            }}
+            disabled={loading || !email.includes("@")}
+            class="email-submit-btn flex items-center justify-center"
+            title="Send code"
+            aria-label="Send code"
+          >
+            {#if loading}
+              <Icon icon="ph:spinner" class="spin" />
+            {:else}
+              <Icon icon="ph:arrow-right" />
+            {/if}
+          </button>
+        </form>
+
+        <p class="micro muted text-center mb-0">
+          No password. We email you a 6-digit code, and your garden is created the first time you sign in.
+        </p>
+
+        <button
+          onclick={handlePasskeyLogin}
+          disabled={loading}
+          class="btn ghost small text-subtle w-full flex items-center justify-center gap-half"
+        >
+          <Icon icon="ph:key" />
+          <span>Use a passkey instead</span>
         </button>
-      </form>
       </div>
     </div>
   {:else if step === "code"}
@@ -423,12 +443,20 @@
             <Icon icon="ph:spinner" class="spin" />
             <span>Verifying...</span>
           {:else}
-            <span>Login</span>
+            <span>Continue</span>
           {/if}
         </button>
       </div>
 
-      <div class="text-center mt">
+      <div class="text-center mt flex-col gap-quarter items-center">
+        <button
+          class="btn ghost small text-subtle"
+          onclick={sendCode}
+          disabled={loading || resendIn > 0}
+        >
+          {resendIn > 0 ? `Resend code in ${resendIn}s` : "Didn't get it? Resend code"}
+        </button>
+        <p class="micro muted mb-0">Still nothing? Check your spam folder.</p>
         <button class="btn ghost small text-subtle" onclick={() => (step = "email")}>
           Wrong email? Go back
         </button>

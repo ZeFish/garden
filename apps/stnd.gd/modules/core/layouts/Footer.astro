@@ -1,5 +1,6 @@
 ---
 import StandardFooter from "@stnd/layout/Footer.astro";
+import { OBSIDIAN_PLUGIN_URL } from "@modules/core/models/pluginLinks";
 const { root } = Astro.locals;
 const isPersonalDomain = root?.garden?.isPersonal ?? false;
 ---
@@ -24,7 +25,7 @@ const isPersonalDomain = root?.garden?.isPersonal ?? false;
       <div class="col-1">
         <h4>Explore</h4>
         <ul class="no-bullet">
-          <li><a href="obsidian://show-plugin?id=standard-garden">Obsidian Plugin</a></li>
+          <li><a href={OBSIDIAN_PLUGIN_URL}>Obsidian Plugin</a></li>
           <li><a href="/mycelium" data-astro-prefetch>The Mycelium</a></li>
           <li><a href="/daily" data-astro-prefetch>Daily Notes</a></li>
           <li><a href="/guide" data-astro-prefetch>Gardener's Guide</a></li>

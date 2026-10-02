@@ -15,6 +15,7 @@ import NoteMetadata from "@modules/note/layouts/Note.metadata.astro";
 import NoteBacklinks from "@modules/note/layouts/Note.backlinks.astro";
 import NoteRelated from "@modules/note/layouts/Note.related.astro";
 import Base from "@modules/core/layouts/Base.astro";
+import { OBSIDIAN_PLUGIN_URL } from "@modules/core/models/pluginLinks";
 import Page404 from "@modules/core/routes/404.astro";
 import { runPipeline } from "virtual:stnd/hooks";
 import Log from "@stnd/log";
@@ -297,7 +298,7 @@ const customFavicon =
                       </button>
                     )
                   }
-                  <a href="obsidian://show-plugin?id=standard-garden" class="btn outline small">
+                  <a href={OBSIDIAN_PLUGIN_URL} class="btn outline small">
                     🌿 Obsidian
                   </a>
                   <button

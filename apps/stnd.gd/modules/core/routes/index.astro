@@ -4,6 +4,7 @@ import Base from "@modules/core/layouts/Base.astro";
 import Writer from "@modules/editor/layouts/Writer.astro";
 import NoteCard from "@modules/note/layouts/Note.card.astro";
 import Icon from "@stnd/icon/Icon.astro";
+import { OBSIDIAN_PLUGIN_URL, OBSIDIAN_PLUGIN_IN_DIRECTORY } from "@modules/core/models/pluginLinks";
 import Log from "@stnd/log";
 
 // Font stylesheets for classical temperaments preview cards
@@ -139,9 +140,9 @@ const titleOverride =
                   </a>
                 </p>
                 <p class="text-center no-rhythm mt-1 mb-2">
-                  <a href="obsidian://show-plugin?id=standard-garden" class="badge outline small">
+                  <a href={OBSIDIAN_PLUGIN_URL} class="badge outline small">
                     <Icon icon="obsidian" width="14px" height="14px" />
-                    <span style="display:inline-flex;">Official Obsidian Plugin in Community Plugins &rarr;</span>
+                    <span style="display:inline-flex;">{OBSIDIAN_PLUGIN_IN_DIRECTORY ? "Official Obsidian Plugin in Community Plugins" : "Obsidian plugin"} &rarr;</span>
                   </a>
                 </p>
               </section>
@@ -452,9 +453,9 @@ const titleOverride =
                 </ul>
               </div>
               <div class="flex-col gap-0 mt-2">
-                <a href="obsidian://show-plugin?id=standard-garden" class="btn flex items-center justify-center gap-0">
+                <a href={OBSIDIAN_PLUGIN_URL} class="btn flex items-center justify-center gap-0">
                   <Icon icon="obsidian" width="12px" height="12px" />
-                  <span>&nbsp;Install in Obsidian</span>
+                  <span>&nbsp;Get the Obsidian plugin</span>
                 </a>
                 <button class="btn ghost smaller text-muted w-full" data-launcher-view="::login">
                   Or create web account
