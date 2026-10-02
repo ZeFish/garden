@@ -14,10 +14,12 @@
     "@notionhq/client": "^5.22.0",
     "@stnd/log": "workspace:*",
     "cheerio": "^1.2.0",
-    "notion-to-md": "^3.1.9",
-    "wrangler": "^4.129.0"
+    "notion-to-md": "^3.1.9"
   },
   "peerDependencies": {
     "astro": ">=5.0.0"
+  },
+  "devDependencies": {
+    "wrangler": "^4.129.0"
   }
 }

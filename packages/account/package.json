@@ -27,13 +27,15 @@
     "better-auth": "^1.6.22",
     "kysely": "^0.29.2",
     "kysely-d1": "^0.4.0",
-    "nanostores": "^1.4.0",
-    "wrangler": "^4.129.0"
+    "nanostores": "^1.4.0"
   },
   "peerDependencies": {
     "astro": ">=5.0.0"
   },
   "publishConfig": {
     "access": "public"
+  },
+  "devDependencies": {
+    "wrangler": "^4.129.0"
   }
 }

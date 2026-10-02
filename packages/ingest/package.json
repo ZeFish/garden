@@ -12,10 +12,12 @@
   "dependencies": {
     "html-to-md": "^0.8.8",
     "mammoth": "^1.12.0",
-    "pdfjs-dist": "^6.1.200",
-    "wrangler": "^4.129.0"
+    "pdfjs-dist": "^6.1.200"
   },
   "publishConfig": {
     "access": "public"
+  },
+  "devDependencies": {
+    "wrangler": "^4.129.0"
   }
 }

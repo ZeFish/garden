@@ -22,8 +22,7 @@
     "@stnd/layout": "workspace:*",
     "@stnd/log": "workspace:*",
     "@stnd/styles": "workspace:*",
-    "@stnd/utils": "workspace:*",
-    "wrangler": "^4.129.0"
+    "@stnd/utils": "workspace:*"
   },
   "peerDependencies": {
     "astro": ">=5.0.0"
@@ -32,6 +31,7 @@
     "access": "public"
   },
   "devDependencies": {
-    "@better-auth/cli": "^1.4.21"
+    "@better-auth/cli": "^1.4.21",
+    "wrangler": "^4.129.0"
   }
 }

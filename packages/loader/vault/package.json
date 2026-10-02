@@ -12,10 +12,12 @@
   },
   "dependencies": {
     "glob": "^13.0.6",
-    "wrangler": "^4.129.0",
     "yaml": "^2.9.0"
   },
   "peerDependencies": {
     "astro": ">=5.0.0"
+  },
+  "devDependencies": {
+    "wrangler": "^4.129.0"
   }
 }

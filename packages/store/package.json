@@ -9,10 +9,12 @@
     ".": "./index.js"
   },
   "dependencies": {
-    "@stnd/log": "workspace:*",
-    "wrangler": "^4.129.0"
+    "@stnd/log": "workspace:*"
   },
   "publishConfig": {
     "access": "public"
+  },
+  "devDependencies": {
+    "wrangler": "^4.129.0"
   }
 }
