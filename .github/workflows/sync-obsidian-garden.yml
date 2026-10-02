@@ -130,6 +130,10 @@ jobs:
           # Generate standalone pnpm-lock.yaml in target-repo for reproducible build verification
           cd target-repo
           pnpm install --lockfile-only --ignore-workspace
+          # Also a package-lock.json: Obsidian's plugin review installs with
+          # `npm ci`, which refuses to run without one ("dependency installation
+          # failed"). Both lockfiles describe the same tree.
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
           cd ..
 
           # Read current manifest version
