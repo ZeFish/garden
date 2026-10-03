@@ -430,7 +430,7 @@ export class Note extends StandardModel<NoteData, Root> {
     root.waitUntil(
       Promise.all([
         (async () => {
-          const vector = await Note._storeEmbedding(root, nanoId, data.content);
+          const vector = await Note._syncEmbedding(root, nanoId, userId, visibility, data.content);
           try {
             const { Mycelium } = await import("./Mycelium");
             await Mycelium.generateConnections(root, nanoId, data.content, vector || undefined);
@@ -547,7 +547,13 @@ export class Note extends StandardModel<NoteData, Root> {
       root.waitUntil(
         Promise.all([
           (async () => {
-            const vector = await Note._storeEmbedding(root, nanoId, updates.content);
+            const vector = await Note._syncEmbedding(
+              root,
+              nanoId,
+              note.raw.owner_id,
+              fmVisibility ?? updates.visibility ?? note.raw.visibility,
+              updates.content,
+            );
             try {
               const { Mycelium } = await import("./Mycelium");
               await Mycelium.generateConnections(root, nanoId, updates.content, vector || undefined);
@@ -584,6 +590,19 @@ export class Note extends StandardModel<NoteData, Root> {
       .prepare(`UPDATE notes SET ${fields.join(", ")} WHERE nano_id = ?`)
       .bind(...values)
       .run();
+
+    // A visibility change on its own (no new content) can move a note in or out
+    // of what Hyphe may read: private → vector removed, public again → stored.
+    if (
+      !updates.content &&
+      visibility &&
+      ["public", "private", "unlisted"].includes(visibility) &&
+      visibility !== note.raw.visibility
+    ) {
+      root.waitUntil(
+        Note._syncEmbedding(root, nanoId, note.raw.owner_id, visibility, note.raw.content || ""),
+      );
+    }
 
     // Keep the owner's design-defaults cache in sync if their root note was
     // saved or moved (only when content/frontmatter actually changed).
@@ -760,6 +779,78 @@ export class Note extends StandardModel<NoteData, Root> {
         )
         .bind(nanoId, now, ip, opts.ua || null),
     ]);
+  }
+
+  /**
+   * Does Hyphe (the AI) get to read this author's PRIVATE notes? Only when they
+   * are on Pro and switched `garden-hyphe-private` on. Everyone else: private
+   * notes never reach the AI. Public (and unlisted) notes always can.
+   */
+  static async hypheMayReadPrivate(root: Root, ownerId: string | null | undefined): Promise<boolean> {
+    if (!ownerId || !root.db) return false;
+    try {
+      const row: any = await root.db
+        .prepare('SELECT tier, settings FROM "user" WHERE id = ?')
+        .bind(ownerId)
+        .first();
+      if (!row || row.tier !== "paid") return false;
+      const settings = typeof row.settings === "string" ? JSON.parse(row.settings || "{}") : row.settings || {};
+      const flag = settings?.profileDefaults?.["garden-hyphe-private"];
+      return flag === true || flag === "true";
+    } catch {
+      return false;
+    }
+  }
+
+  /**
+   * Keep a note's vector in step with the Hyphe policy: stored for public and
+   * unlisted notes, and for private ones only when the author allowed it;
+   * otherwise any vector it had is removed. Returns the vector when stored.
+   */
+  static async _syncEmbedding(
+    root: Root,
+    noteId: string,
+    ownerId: string | null | undefined,
+    visibility: string | null | undefined,
+    content: string,
+  ): Promise<number[] | null> {
+    if (visibility === "private" && !(await Note.hypheMayReadPrivate(root, ownerId))) {
+      await Note._deleteEmbedding(root, noteId);
+      return null;
+    }
+    if (!content || !content.trim()) return null;
+    return Note._storeEmbedding(root, noteId, content);
+  }
+
+  /**
+   * The author just switched "Hyphe reads my private notes" on or off: bring
+   * the index in line. Off → every vector of a private note is removed. On →
+   * the private notes (newest 300) are indexed now; older ones follow when
+   * they are next saved.
+   */
+  static async reindexPrivateForHyphe(root: Root, ownerId: string, allow: boolean): Promise<void> {
+    const { db, vectorize } = root;
+    if (!db || !vectorize) return;
+    try {
+      const { results } = await db
+        .prepare(
+          "SELECT nano_id, content FROM notes WHERE owner_id = ? AND visibility = 'private' AND composted = 0 ORDER BY updated_at DESC LIMIT 300",
+        )
+        .bind(ownerId)
+        .all();
+      const rows: any[] = results || [];
+      if (!allow) {
+        for (let i = 0; i < rows.length; i += 100) {
+          await vectorize.deleteByIds(rows.slice(i, i + 100).map((r) => r.nano_id));
+        }
+        return;
+      }
+      for (const r of rows) {
+        if (r.content && String(r.content).trim()) await Note._storeEmbedding(root, r.nano_id, r.content);
+      }
+    } catch (e) {
+      noteLog.warn("Private reindex for Hyphe failed", e);
+    }
   }
 
   static async _storeEmbedding(root: Root, noteId: string, content: string): Promise<number[] | null> {

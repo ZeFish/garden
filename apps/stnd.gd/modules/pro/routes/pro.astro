@@ -125,7 +125,7 @@ const isFreeUser = currentUser?.isAuthenticated && !isPaid;
           </div>
           <h3 class="pillar-title">4. Hyphe: Your Intellectual Gardener</h3>
           <p class="pillar-description">
-            Hyphe never writes generic AI slop for you. Instead, Hyphe analyzes your personal library via semantic vector search to surface forgotten connections, recommend backlinks across years of notes, and help you synthesize complex thoughts.
+            Hyphe never writes generic AI slop for you. It reads your published notes as vectors to surface forgotten connections and recommend backlinks across years of writing. On Pro you can also let it read your private notes, for you alone.
           </p>
           <div class="pillar-preview hyphe-preview">
             <div class="hyphe-prompt">
@@ -442,8 +442,7 @@ const isFreeUser = currentUser?.isAuthenticated && !isPaid;
         <summary class="faq-question">What is Hyphe and does it use my data to train models?</summary>
         <div class="faq-answer">
           <p>
-            Hyphe is Standard Garden's semantic AI companion. It runs on vector embeddings to help you discover links and navigate your thought graph. <strong>It never uses your notes to train public models</strong>, and it never generates generic filler content. It is an indexer and intellectual assistant for human thought.
-          </p>
+            Hyphe is Standard Garden's semantic AI companion. It turns your notes into vectors (lists of numbers) so that similar ideas can be found, and it answers questions from your notes. <strong>Everything runs on Cloudflare's own AI (Workers AI)</strong>, the company that already hosts the site: no third-party AI service ever sees your writing, and we do not train any model on it. <strong>Private notes never reach the AI</strong> unless you are on Pro and switch on &ldquo;Hyphe reads my private notes&rdquo;, and then only you ever see answers drawn from them. If you stay out of the Mycelium, your notes stay in your own Hyphe and never appear in anyone else's answers.</p>
         </div>
       </details>
 

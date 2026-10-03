@@ -64,6 +64,7 @@
     gardenLauncher: true,
     gardenBrand: null,
     gardenFavicon: null,
+    gardenHyphePrivate: false,
   });
   let isLoadingProSettings = $state(false);
   let isSavingProSetting = $state(false);
@@ -354,6 +355,7 @@
           gardenLauncher: data.data.gardenLauncher ?? true,
           gardenBrand: data.data.gardenBrand,
           gardenFavicon: data.data.gardenFavicon,
+          gardenHyphePrivate: data.data.gardenHyphePrivate ?? false,
         };
       }
     } catch (err) {
@@ -826,6 +828,32 @@
                   <Icon icon="ph:rss" />
                   <span>/feed.xml</span>
                 </a>
+              </div>
+            </div>
+          </div>
+
+          <h4 class="section-title">Hyphe (IA) et vos notes privées</h4>
+          <div class="settings-group">
+            <div class="settings-row">
+              <div class="row-label">
+                <span class="title">Hyphe lit mes notes privées</span>
+                <span class="subtitle">
+                  {proSettings.gardenHyphePrivate
+                    ? "Hyphe peut chercher dans vos notes privées, pour vous seul. Aucune autre personne ne les voit dans ses réponses."
+                    : "Désactivé : vos notes privées n'entrent jamais dans l'IA. Seules vos notes publiques et non listées sont lues. Tout tourne sur Cloudflare."}
+                </span>
+              </div>
+              <div class="row-control">
+                <button
+                  type="button"
+                  class="apple-switch"
+                  class:active={proSettings.gardenHyphePrivate}
+                  disabled={isSavingProSetting}
+                  onclick={() => handleToggleProSetting("gardenHyphePrivate", !proSettings.gardenHyphePrivate)}
+                  aria-label="Basculer la lecture des notes privées par Hyphe"
+                >
+                  <span class="apple-switch-thumb"></span>
+                </button>
               </div>
             </div>
           </div>

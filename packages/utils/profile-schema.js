@@ -53,10 +53,15 @@ export const STRUCTURAL_KEYS = [
   "garden-favicon", // image URL used as the site icon, replacing the default set
   "garden-mycelium", // mycelium network opt-in/opt-out
   "garden-launcher", // false → opt garden out of the Launcher for visitors
+  "garden-hyphe-private", // Pro: true → Hyphe also reads this author's private notes (for them alone)
 ];
 
 /** Structural keys stored as booleans — everything else is taken verbatim. */
-const BOOLEAN_STRUCTURAL_KEYS = new Set(["garden-mycelium", "garden-launcher"]);
+const BOOLEAN_STRUCTURAL_KEYS = new Set([
+  "garden-mycelium",
+  "garden-launcher",
+  "garden-hyphe-private",
+]);
 
 /** The full set of frontmatter keys a profile note meaningfully controls. */
 export const PROFILE_KEYS = new Set([

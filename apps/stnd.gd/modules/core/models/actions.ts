@@ -664,6 +664,9 @@ export const actions = {
               : true,
           gardenBrand: profileDefaults["garden-brand"] ?? null,
           gardenFavicon: profileDefaults["garden-favicon"] ?? null,
+          gardenHyphePrivate:
+            profileDefaults["garden-hyphe-private"] === true ||
+            profileDefaults["garden-hyphe-private"] === "true",
           gardenDomain: author.raw.custom_domain || null,
           customDomain: author.raw.custom_domain || null,
           customDomainVerified: !!author.raw.custom_domain_verified,
@@ -680,6 +683,7 @@ export const actions = {
       gardenLauncher: z.boolean().optional(),
       gardenBrand: z.union([z.string(), z.boolean(), z.null()]).optional(),
       gardenFavicon: z.union([z.string(), z.null()]).optional(),
+      gardenHyphePrivate: z.boolean().optional(),
     }),
     handler: async (input, context) => {
       const { root } = context.locals;
@@ -707,6 +711,11 @@ export const actions = {
         updatesForFrontmatter.mycelium = null; // Clean up legacy key in root note frontmatter
       }
 
+      if (input.gardenHyphePrivate !== undefined) {
+        profileDefaults["garden-hyphe-private"] = input.gardenHyphePrivate;
+        updatesForFrontmatter["garden-hyphe-private"] = input.gardenHyphePrivate;
+      }
+
       if (input.gardenLauncher !== undefined) {
         profileDefaults["garden-launcher"] = input.gardenLauncher;
         updatesForFrontmatter["garden-launcher"] = input.gardenLauncher;
@@ -728,9 +737,18 @@ export const actions = {
       // 2. Synchronize root note frontmatter so Obsidian sync reflects it
       await syncRootNoteFrontmatter(root, author.raw.id, updatesForFrontmatter);
 
+      // Hyphe and private notes: the setting is saved, now the index follows.
+      if (input.gardenHyphePrivate !== undefined) {
+        const { Note: NoteModel } = await import("./Note");
+        root.waitUntil(
+          NoteModel.reindexPrivateForHyphe(root, author.raw.id, input.gardenHyphePrivate),
+        );
+      }
+
       return {
         success: true,
         data: {
+          gardenHyphePrivate: profileDefaults["garden-hyphe-private"] === true,
           gardenMycelium: profileDefaults["garden-mycelium"],
           mycelium: profileDefaults["garden-mycelium"],
           gardenLauncher: profileDefaults["garden-launcher"],

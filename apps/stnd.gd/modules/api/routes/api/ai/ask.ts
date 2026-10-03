@@ -16,6 +16,7 @@ const CORS = getCorsHeaders(undefined, {
 });
 
 import Author from "@modules/core/models/Author";
+import { Note } from "@modules/core/models/Note";
 
 export async function POST({ request, locals }: any) {
   const { root } = locals;
@@ -98,6 +99,14 @@ export async function POST({ request, locals }: any) {
     const conditions = [`n.nano_id IN (${placeholders})`, "n.composted = 0"];
     const queryParams: any[] = [...candidateIds];
 
+    // Hyphe reads private notes only for an author on Pro who allowed it, and
+    // then only for that author. A gardener who left the Mycelium
+    // (`garden-mycelium: false`) stays in their own Hyphe, but never surfaces
+    // in anyone else's question.
+    const privateOk = userId ? await Note.hypheMayReadPrivate(root, userId) : false;
+    const ownVisibility = privateOk ? "1 = 1" : "n.visibility != 'private'";
+    const inMyceliumClause = `(u.tier != 'paid' OR u.tier IS NULL OR COALESCE(json_extract(u.settings, '$.profileDefaults."garden-mycelium"'), json_extract(u.settings, '$.profileDefaults.mycelium'), 1) != 0)`;
+
     const gardenOwnerId = root.garden?.isPersonal
       ? (root.garden?.owner?.raw?.id ?? null)
       : null;
@@ -108,20 +117,21 @@ export async function POST({ request, locals }: any) {
       const isGardenOwner = userId === gardenOwnerId;
       conditions.push("n.owner_id = ?");
       queryParams.push(gardenOwnerId);
-      conditions.push(isGardenOwner ? "n.visibility != 'private'" : "n.visibility = 'public'");
+      conditions.push(isGardenOwner ? ownVisibility : "n.visibility = 'public'");
     } else if (isAnonymous) {
       // Les visiteurs anonymes ont uniquement accès aux notes publiques de tout le réseau
       conditions.push("n.visibility = 'public'");
+      conditions.push(inMyceliumClause);
     } else if (isMyceliumQuery) {
       // Requête étendue au Mycélium public :
       // Notes personnelles de l'auteur (non privées) + Notes publiques des autres auteurs
-      conditions.push("((n.owner_id = ? AND n.visibility != 'private') OR (n.owner_id != ? AND n.visibility = 'public'))");
+      conditions.push(`((n.owner_id = ? AND ${ownVisibility}) OR (n.owner_id != ? AND n.visibility = 'public' AND ${inMyceliumClause}))`);
       queryParams.push(userId, userId);
     } else {
       // L'artisan connecté recherche dans ses propres notes (excluant les privées)
       conditions.push("n.owner_id = ?");
       queryParams.push(userId);
-      conditions.push("n.visibility != 'private'");
+      conditions.push(ownVisibility);
 
       // Vérifier proactivement s'il y a des notes publiques de tiers dans les candidats
       try {
@@ -132,6 +142,7 @@ export async function POST({ request, locals }: any) {
             AND n.composted = 0
             AND n.owner_id != ?
             AND n.visibility = 'public'
+            AND ${inMyceliumClause}
           LIMIT 5`;
         const { results: pubMatches } = await root.db
           .prepare(publicCheckQuery)
@@ -176,7 +187,7 @@ export async function POST({ request, locals }: any) {
             `SELECT n.nano_id, n.slug, n.owner_id, n.title, n.content, n.created_at, n.updated_at, u.username
              FROM notes n
              LEFT JOIN "user" u ON n.owner_id = u.id
-             WHERE n.owner_id = ? AND n.composted = 0 AND n.visibility != 'private'
+             WHERE n.owner_id = ? AND n.composted = 0 AND ${ownVisibility}
              ORDER BY n.created_at DESC
              LIMIT 5`
           )
