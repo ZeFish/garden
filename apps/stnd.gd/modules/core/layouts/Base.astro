@@ -93,6 +93,13 @@ const {
   launcher: propLauncher,
 } = Astro.props;
 
+// The Garden's own share card speaks for the Garden: its own pages only (home,
+// guide, pricing...). Never a note, a profile, or a person's own domain, where
+// it would be Standard Garden advertising on someone else's writing. Those show
+// their own picture or none.
+const showSiteCard =
+  !note && !noteRef && !isPersonalDomain && !Astro.url.pathname.startsWith("/@");
+
 // Resolve `garden-launcher` setting (defaults to true)
 const noteLauncher = note?.cascadedFrontmatter?.["garden-launcher"]
   ?? note?.raw?.frontmatter?.["garden-launcher"];
@@ -206,7 +213,7 @@ const metaSiteUrl = Author.getPublicBaseUrl(
     <Meta
       title={title}
       description={note?.raw?.frontmatter?.description || propDescription}
-      image={note?.raw?.frontmatter?.image || propImage || (note ? undefined : "default.png")}
+      image={note?.raw?.frontmatter?.image || propImage || (showSiteCard ? "default.png" : undefined)}
       created={note?.raw?.frontmatter?.created}
       modified={note?.raw?.frontmatter?.modified}
       tags={note?.raw?.frontmatter?.tags}
