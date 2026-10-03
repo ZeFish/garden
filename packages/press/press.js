@@ -444,7 +444,7 @@ export class Press {
   get wordCount() {
     if (this._wordCount === null) {
       this._wordCount = this.content
-        .replace(/^---[\s\S]*?---/, "")
+        .replace(/^﻿?---[ \t]*\r?\n[\s\S]*?\r?\n---[ \t]*(?:\r?\n|$)/, "")
         .split(/\s+/g).length;
     }
     return this._wordCount;
@@ -462,7 +462,7 @@ export class Press {
       } else {
         // Fallback: simple first-paragraph trim
         const text = String(this.content || "")
-          .replace(/^---[\s\S]*?---/, "")
+          .replace(/^﻿?---[ \t]*\r?\n[\s\S]*?\r?\n---[ \t]*(?:\r?\n|$)/, "")
           .trim();
         const m = text.match(/\n\s*\n/);
         const first = m ? text.substring(0, m.index) : text;

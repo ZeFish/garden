@@ -160,7 +160,7 @@ export function applyFrontmatterEnrichment({
   }
 
   if (content) {
-    const words = content.replace(/^---[\s\S]*?---/, "").split(/\s+/g).length;
+    const words = content.replace(/^﻿?---[ \t]*\r?\n[\s\S]*?\r?\n---[ \t]*(?:\r?\n|$)/, "").split(/\s+/g).length;
     enriched.wordCount = words;
   }
 

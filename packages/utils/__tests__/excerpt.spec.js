@@ -53,3 +53,23 @@ This one does not.`;
     );
   });
 });
+
+describe("createExcerpt: frontmatter with --- inside a value", () => {
+  it("does not stop at a --- in the middle of a line (cover: 230110---name.jpg)", () => {
+    const note = [
+      "---",
+      "title: Empire Body Art",
+      "cover: 230110---Empire-Body-Art7959.jpg",
+      "publish: true",
+      "---",
+      "",
+      "Une vraie phrase.",
+    ].join("\n");
+    expect(createExcerpt(note)).toBe("Une vraie phrase.");
+  });
+  it("still strips a frontmatter that starts after a BOM and uses CRLF", () => {
+    const note = "\uFEFF---\r\ntitle: A\r\n---\r\n\r\nBody text.";
+    expect(createExcerpt(note)).toBe("Body text.");
+  });
+});
+

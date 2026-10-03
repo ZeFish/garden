@@ -117,7 +117,7 @@ export class Note extends StandardModel<NoteData, Root> {
   static readonly WIKI_LINK_REGEX = /\[\[(.*?)\]\]/g;
   static readonly MARKDOWN_LINK_REGEX = /\[([^\]]+)\]\(([^)]+)\)/g;
 
-  static readonly RE_FRONTMATTER = /^---[\s\S]*?---/;
+  static readonly RE_FRONTMATTER = /^﻿?---[ \t]*\r?\n[\s\S]*?\r?\n---[ \t]*(?:\r?\n|$)/;
   static readonly RE_H1 = /^# [^\n]/gm;
   static readonly RE_LINK = /\[.+?\]\(.+?\)/;
   static readonly RE_WIKILINK = /\[\[.+?\]\]/;

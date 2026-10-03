@@ -21,7 +21,7 @@ export function createExcerpt(content, options = {}) {
   let text = String(content);
 
   // 1. Remove Frontmatter
-  text = text.replace(/^---[\s\S]*?---/, "");
+  text = text.replace(/^﻿?---[ \t]*\r?\n[\s\S]*?\r?\n---[ \t]*(?:\r?\n|$)/, "");
 
   // 2. Check for explicit ::excerpt marker — before the generic ::directive
   //    strip below, which would otherwise erase the line itself (`excerpt`
