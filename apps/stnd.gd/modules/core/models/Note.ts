@@ -564,12 +564,6 @@ export class Note extends StandardModel<NoteData, Root> {
         "frontmatter = ?",
         "content_score = ?",
       );
-      if (pwResult?.action.kind === "set") {
-        fields.push("password_hash = ?");
-        values.push(pwResult.action.hash);
-      } else if (pwResult?.action.kind === "clear") {
-        fields.push("password_hash = NULL");
-      }
       values.push(
         updates.content,
         pwResult?.protected ? "" : new Press(updates.content).excerpt,
@@ -579,6 +573,13 @@ export class Note extends StandardModel<NoteData, Root> {
           updates.title || note.raw.title || "",
         ),
       );
+      // After the content group: each field is pushed with its value, in step.
+      if (pwResult?.action.kind === "set") {
+        fields.push("password_hash = ?");
+        values.push(pwResult.action.hash);
+      } else if (pwResult?.action.kind === "clear") {
+        fields.push("password_hash = NULL");
+      }
 
       // Honor an explicit frontmatter permalink/slug — move the note if it
       // resolves elsewhere (e.g. `permalink: "/"` → "" → the author's root
