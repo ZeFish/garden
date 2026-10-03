@@ -21,7 +21,7 @@ import {
   verifyAssetSignature,
 } from "./notePassword";
 
-const TTL_MS = 30_000;
+const TTL_MS = 10_000;
 const cache = new Map<string, { at: number; names: Set<string> }>();
 
 /** `/cdn/<owner>/attachments/<file>` in rendered HTML or markdown, not already signed. */

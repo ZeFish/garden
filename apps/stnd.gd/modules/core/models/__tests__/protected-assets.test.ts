@@ -45,6 +45,16 @@ describe("signed asset paths", () => {
     expect(assetExpiry(t)).toBe(assetExpiry(t + 60_000));
   });
 
+  it("signatures are URL-safe: no slash, plus or equals, whatever the key (it travels in a path)", async () => {
+    for (let i = 0; i < 200; i++) {
+      const path = await signAssetPath(SECRET, `user-${i}/attachments/file-${i}.jpg`);
+      const parsed = parseSignedAssetPath(path.replace("/cdn/", ""));
+      expect(parsed, path).not.toBeNull();
+      expect(parsed!.sig).toMatch(/^[A-Za-z0-9_-]+$/);
+      expect(parsed!.key).toBe(`user-${i}/attachments/file-${i}.jpg`);
+    }
+  });
+
   it("does not parse an ordinary path", () => {
     expect(parseSignedAssetPath("u1/attachments/aaa111.jpg")).toBeNull();
   });

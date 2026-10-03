@@ -11,7 +11,7 @@ import type Root from "./Root";
 import type Garden from "./Garden";
 import Author, { type AuthorData } from "./Author";
 import { SHORT_DOMAIN } from "../shortDomain";
-import { signProtectedAssets } from "./protectedAssets";
+import { signProtectedAssets, clearProtectedAssetCache } from "./protectedAssets";
 import {
   splitPassword,
   verifyPassword as verifyNotePassword,
@@ -468,6 +468,8 @@ export class Note extends StandardModel<NoteData, Root> {
       }
     }
 
+    if (pw.protected) clearProtectedAssetCache();
+
     // Background jobs
     root.waitUntil(
       Promise.all([
@@ -655,6 +657,8 @@ export class Note extends StandardModel<NoteData, Root> {
       .prepare(`UPDATE notes SET ${fields.join(", ")} WHERE nano_id = ?`)
       .bind(...values)
       .run();
+    // Which files are protected just changed: this isolate must not use the old answer.
+    if (pwResult && (pwResult.protected || pwResult.action.kind === "clear")) clearProtectedAssetCache();
 
     // A visibility change on its own (no new content) can move a note in or out
     // of what Hyphe may read: private → vector removed, public again → stored.
