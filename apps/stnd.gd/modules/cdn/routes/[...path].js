@@ -1,4 +1,5 @@
 import { env as cfEnv } from "cloudflare:workers";
+import { decideAssetAccess } from "@modules/core/models/protectedAssets";
 export const prerender = false;
 
 // Types que le navigateur peut afficher sans risque dans notre origine.
@@ -33,7 +34,13 @@ function safeFilename(raw) {
 export async function GET({ params, locals, request }) {
   try {
     const env = locals?.cfContext?.env ?? locals?.env ?? cfEnv;
-    const path = params.path;
+
+    // A file that belongs to a password-protected note is served only through a
+    // signed path (`_s/<expiry>.<signature>/<key>`, minted when an authorised
+    // reader's page is rendered). Anything else for such a file is "not found".
+    const access = await decideAssetAccess(env.DB, env, params.path);
+    if (!access.allow) return new Response("Not Found", { status: 404 });
+    const path = access.key;
 
     // Security guard: prevent leaking internal backups, system logs, or traversing paths
     if (!path || path.startsWith("system/") || path.startsWith("_") || path.startsWith(".") || path.includes("/.") || path.includes("..")) {
@@ -52,7 +59,8 @@ export async function GET({ params, locals, request }) {
 
       const headers = {
         "Content-Type": contentType,
-        "Cache-Control": "public, max-age=31536000", // Cache for 1 year
+        // A year for ordinary files; a signed (protected) path only lives a few hours.
+        "Cache-Control": access.signed ? "public, max-age=3600" : "public, max-age=31536000",
         // Empêche le navigateur de deviner un type plus permissif que le nôtre.
         "X-Content-Type-Options": "nosniff",
       };

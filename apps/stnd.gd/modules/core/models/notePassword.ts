@@ -155,3 +155,41 @@ export async function verifyGateToken(secret: string | null, noteId: string, tok
   if (!Number.isFinite(exp) || !sig || exp < Math.floor(Date.now() / 1000)) return false;
   return constantTimeEqual(await hmac(secret, `${noteId}:${exp}`), sig);
 }
+
+// ── Signed asset paths ──────────────────────────────────────────────────────
+//
+// A file referenced by a password-protected note is served only through a
+// signed path, `/cdn/_s/<expiry>.<signature>/<key>`. The signature rides in the
+// PATH, not the query string, on purpose: the images go through Cloudflare's
+// resizing (`/cdn-cgi/image/…/cdn/<key>`), which fetches the original from us
+// without the visitor's cookies, and a path always survives that hop.
+
+export const ASSET_PREFIX = "_s";
+
+/** Expiry, in seconds: 12 to 18 hours from now, on a 6-hour grid so the URLs stay stable (and cacheable) within a window. */
+export function assetExpiry(nowMs = Date.now()): number {
+  const SIX_HOURS = 6 * 60 * 60;
+  return (Math.floor(nowMs / 1000 / SIX_HOURS) + 3) * SIX_HOURS;
+}
+
+export async function signAssetPath(secret: string, key: string, nowMs = Date.now()): Promise<string> {
+  const exp = assetExpiry(nowMs);
+  return `/cdn/${ASSET_PREFIX}/${exp}.${await hmac(secret, `asset:${key}:${exp}`)}/${key}`;
+}
+
+/** Split `_s/<exp>.<sig>/<key>`; null when the path is not a signed one. */
+export function parseSignedAssetPath(path: string): { exp: number; sig: string; key: string } | null {
+  const m = path.match(new RegExp(`^${ASSET_PREFIX}/(\\d+)\\.([^/]+)/(.+)$`));
+  return m ? { exp: Number(m[1]), sig: m[2], key: m[3] } : null;
+}
+
+export async function verifyAssetSignature(
+  secret: string | null,
+  key: string,
+  exp: number,
+  sig: string,
+  nowMs = Date.now(),
+): Promise<boolean> {
+  if (!secret || !sig || !Number.isFinite(exp) || exp < Math.floor(nowMs / 1000)) return false;
+  return constantTimeEqual(await hmac(secret, `asset:${key}:${exp}`), sig);
+}

@@ -11,6 +11,7 @@ import type Root from "./Root";
 import type Garden from "./Garden";
 import Author, { type AuthorData } from "./Author";
 import { SHORT_DOMAIN } from "../shortDomain";
+import { signProtectedAssets } from "./protectedAssets";
 import {
   splitPassword,
   verifyPassword as verifyNotePassword,
@@ -1340,6 +1341,9 @@ export class Note extends StandardModel<NoteData, Root> {
       "garden";
     // Prefer the note's own first photo for the social preview — falls back
     // to the generated typographic card only when the note has no images.
+    // Files that belong to password-protected notes are only served signed.
+    renderedHtml = await signProtectedAssets(renderedHtml, ctxRoot || ({} as any));
+
     const contentImages = extractImageUrls(renderedHtml);
     const imageUrl =
       contentImages[0] ||

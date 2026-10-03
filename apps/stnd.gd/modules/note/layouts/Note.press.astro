@@ -43,7 +43,12 @@ try {
   }
 
   // Render note (includes R2 content loading where available)
-  const rendered = await note.render({ root });
+  // The island has its own URL, so it must ask too: a protected note's text is
+  // only rendered for its owner or a visitor who has unlocked it.
+  const { mayReadNote } = await import("@modules/core/models/noteAccess");
+  const rendered = (await mayReadNote(root, note, Astro.request))
+    ? await note.render({ root })
+    : { html: "" };
   contentHtml = rendered?.html || contentHtml;
 
   function cleanHeadingText(raw: string): string {
