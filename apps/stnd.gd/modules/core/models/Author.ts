@@ -75,14 +75,16 @@ export default class Author {
   }
 
   /**
-   * Names nobody can claim: the project's own, the roles that look official,
+   * Names nobody can claim: the project's own (`utopie` is not in the list on
+   * purpose: it is the name of the free example garden, claimed through the
+   * normal sign-up), the roles that look official,
    * and the words that would make an address read like a page of the site.
    */
   static readonly RESERVED_USERNAMES = new Set([
     "admin", "administrator", "root", "system", "staff", "moderator", "mod",
     "support", "help", "security", "abuse", "postmaster", "webmaster", "noreply",
     "standard", "stnd", "garden", "standardgarden", "standard-garden",
-    "utopie", "official", "team", "anonymous", "null", "undefined",
+    "official", "team", "anonymous", "null", "undefined",
     "api", "app", "www", "mail", "blog", "guide", "docs", "pro", "pricing",
     "login", "logout", "signin", "signup", "connect", "account", "settings",
   ]);
