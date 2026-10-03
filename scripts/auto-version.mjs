@@ -255,6 +255,9 @@ Auto-bumped ${pkg.name} due to modified code.
       run('git config user.email "github-actions[bot]@users.noreply.github.com"');
       run("git add -A");
       run('git commit -m "chore(release): auto-bump package versions [skip ci]"');
+      // main moves while this job runs (a push landing in between made the
+      // release fail as non-fast-forward): replay the bump on top of it.
+      run("git pull --rebase --autostash origin main");
       run("git push origin HEAD:main");
       console.log("Successfully pushed version bumps to main.");
     } else {
