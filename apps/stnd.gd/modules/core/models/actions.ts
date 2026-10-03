@@ -269,7 +269,12 @@ export const actions = {
       if (!root?.user || !root.user.raw.isAuthenticated)
         throw new Error("Auth required");
       const user = new Author(root, root.user.raw as any);
-      await user.setUsername(sanitizeInput(input.username));
+      const result = await user.setUsername(sanitizeInput(input.username));
+      // setUsername reports a taken name in its result instead of throwing:
+      // passing that on is what stops the page announcing a name it never got.
+      if (!result?.success) {
+        return { success: false, error: result?.error || "Could not set username" };
+      }
       return { success: true, user: user.raw };
     },
   }),
@@ -300,6 +305,9 @@ export const actions = {
       if (!root?.user || !root.user.raw.isAuthenticated)
         throw new Error("Auth required");
       const user = new Author(root, root.user.raw as any);
+      // Every link an app writes contains the username: no key without one.
+      if (!user.raw.username)
+        throw new Error("Choose a username first, then connect again.");
       const apiKey = await user.createAppKey(label);
       return {
         success: true,

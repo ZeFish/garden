@@ -25,7 +25,11 @@
   // State
   let email = $state("");
   let code = $state("");
-  let step = $state("email"); // email | code | success | username
+  // Already signed in but nameless (first Google sign-in): straight to the username.
+  const startUser = userStore.get();
+  let step = $state(
+    startUser?.isAuthenticated && !startUser?.username ? "username" : "email",
+  ); // email | code | success | username
   let loading = $state(false);
 
   // "Resend code": the email can be slow, so the code step offers another one
@@ -305,7 +309,10 @@
         // Obsidian and Reveal connect through /connect/[app], so the API key is
         // an advanced feature (::api), not an onboarding step.
         setTimeout(() => {
-          if (!continueHandoff()) launcherView("::help");
+          if (continueHandoff()) return;
+          // On /connect/<app> the person is mid-connection: just get out of the way.
+          if (window.location.pathname.startsWith("/connect/")) close();
+          else launcherView("::help");
         }, 1200);
       } else {
         window.toast(data.error || "Failed to set username", "error");
@@ -471,7 +478,7 @@
       <div class="rhythm-compact text-center">
         <h3 class="mb-quarter">Choose Your Identity</h3>
         <p class="muted small mb-0">
-          How would you like to be identified in the garden? This will be your public username.
+          How would you like to be identified in the garden? This will be your public username, and it is part of every link to your notes (standard.garden/@username). Choose carefully: it is not meant to change.
         </p>
       </div>
 

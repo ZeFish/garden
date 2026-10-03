@@ -66,6 +66,15 @@
           Sign in
         </button>
       </div>
+    {:else if !currentUser?.username}
+      <div class="rhythm-compact center">
+        <div class="display muted">🌱</div>
+        <h2 class="mb-0">One more step</h2>
+        <p class="muted">Choose your username, the address of your garden, then {appLabel} can connect.</p>
+        <button class="btn primary mt" onclick={() => launcherView("::login")}>
+          Choose a username
+        </button>
+      </div>
     {:else if connecting}
       <div class="rhythm-compact center">
         <p class="muted">Connecting {appLabel}…</p>

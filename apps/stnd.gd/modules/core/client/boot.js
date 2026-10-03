@@ -76,6 +76,11 @@ async function boot() {
       // mid-onboarding.
       const me = window.__INITIAL_USER__;
       if (me?.isAuthenticated && me.username) continueHandoff();
+      // Signed in without a username (a first Google sign-in never passes the
+      // email flow's username step): ask for it now, wherever they landed.
+      if (me?.isAuthenticated && !me.username) {
+        setTimeout(() => launcherToggle("::login"), 600);
+      }
     }
 
     // 2. Environment Initialization (Parallel for speed)
