@@ -1,5 +1,13 @@
 # @stnd/press
 
+## 0.11.4
+
+### Patch Changes
+
+- 869f91f: Excerpts and word counts no longer stop at a `---` in the middle of a frontmatter value (for example `cover: 230110---name.jpg`): the frontmatter fences must be on their own lines. Before, the rest of the frontmatter became the note's excerpt.
+- Updated dependencies [869f91f]
+  - @stnd/utils@0.7.2
+
 ## 0.11.3
 
 ### Patch Changes

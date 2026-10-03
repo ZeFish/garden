@@ -1,5 +1,12 @@
 # @stnd/ui
 
+## 0.8.6
+
+### Patch Changes
+
+- Updated dependencies [869f91f]
+  - @stnd/utils@0.7.2
+
 ## 0.8.5
 
 ### Patch Changes
