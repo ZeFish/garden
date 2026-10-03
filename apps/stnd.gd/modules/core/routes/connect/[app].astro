@@ -22,9 +22,10 @@ if (!known) {
   return new Response("Unknown app", { status: 404 });
 }
 
-// Optional CSRF nonce some apps (Obsidian) generate client-side and expect
-// echoed back verbatim in the callback — Reveal doesn't send one, and that's
-// fine, ConnectApp only appends it when present.
+// One-time nonce the app (Obsidian and Reveal both) generated client-side and
+// expects echoed back verbatim in the callback. Its presence is also what lets
+// ConnectApp connect straight after a sign-in started here; without it (a
+// hand-typed link) the person gets the explicit button.
 const state = Astro.url.searchParams.get("state") || "";
 // Which device is connecting (an id the app keeps locally), so each one gets its own key.
 const device = sanitizeDeviceId(Astro.url.searchParams.get("device"));

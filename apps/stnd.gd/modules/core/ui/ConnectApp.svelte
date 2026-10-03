@@ -90,7 +90,7 @@
       url.searchParams.set("username", data.username || "");
       if (data.tier) url.searchParams.set("tier", data.tier);
       // Echo back whatever nonce the app opened us with (Obsidian validates
-      // this on its end); apps that don't send one (Reveal) just get none.
+      // this on its end); a link without one just gets none.
       if (connectState) url.searchParams.set("state", connectState);
       handoffUrl = url.toString();
       handedOff = true;
