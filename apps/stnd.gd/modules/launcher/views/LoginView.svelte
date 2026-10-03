@@ -262,7 +262,8 @@
           usernameMessage = "✓ Available";
         } else {
           usernameStatus = "taken";
-          usernameMessage = "Username not available";
+          usernameMessage =
+            data?.reason && data.reason !== "taken" ? data.reason : "Username not available";
         }
       } catch (e) {
         console.error("Failed to check username:", e);

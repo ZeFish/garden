@@ -252,12 +252,19 @@ export const actions = {
       const { root } = context.locals;
       if (!root?.db) throw new Error("Database service unavailable");
 
+      let name: string;
+      try {
+        name = Author.validateUsername(input.username);
+      } catch (e) {
+        return { available: false, reason: (e as Error).message };
+      }
+
       const existingRow = await root.db
         .prepare('SELECT id FROM "user" WHERE LOWER(username) = LOWER(?)')
-        .bind(input.username.toLowerCase())
+        .bind(name)
         .first();
 
-      return { available: !existingRow };
+      return { available: !existingRow, reason: existingRow ? "taken" : "" };
     },
   }),
 

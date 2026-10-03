@@ -75,7 +75,25 @@ export default class Author {
   }
 
   /**
-   * Validate username
+   * Names nobody can claim: the project's own, the roles that look official,
+   * and the words that would make an address read like a page of the site.
+   */
+  static readonly RESERVED_USERNAMES = new Set([
+    "admin", "administrator", "root", "system", "staff", "moderator", "mod",
+    "support", "help", "security", "abuse", "postmaster", "webmaster", "noreply",
+    "standard", "stnd", "garden", "standardgarden", "standard-garden",
+    "utopie", "official", "team", "anonymous", "null", "undefined",
+    "api", "app", "www", "mail", "blog", "guide", "docs", "pro", "pricing",
+    "login", "logout", "signin", "signup", "connect", "account", "settings",
+  ]);
+
+  static isReservedUsername(username: string): boolean {
+    return Author.RESERVED_USERNAMES.has(String(username).trim().toLowerCase());
+  }
+
+  /**
+   * Validate username: returns the form that is stored and compared (always
+   * lowercase, so `Francis` and `francis` are one name).
    */
   static validateUsername(username: string): string {
     if (!username || typeof username !== "string") {
@@ -89,6 +107,9 @@ export default class Author {
       throw new Error(
         "Username can only contain letters, numbers, underscores, and hyphens",
       );
+    }
+    if (Author.isReservedUsername(trimmed)) {
+      throw new Error("This username is reserved");
     }
     return trimmed.toLowerCase();
   }
@@ -644,6 +665,13 @@ export default class Author {
     newUsername: string,
   ): Promise<{ success: boolean; error?: string }> {
     if (!this.root?.db) throw new Error("Database required to set username");
+
+    // Same rules as the availability check: charset, reserved names, lowercase.
+    try {
+      newUsername = Author.validateUsername(newUsername);
+    } catch (e) {
+      return { success: false, error: (e as Error).message };
+    }
 
     // Check availability
     const existingRow = await this.root.db
