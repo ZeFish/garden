@@ -1,5 +1,12 @@
 # @stnd/layout
 
+## 0.7.3
+
+### Patch Changes
+
+- @stnd/ui@0.8.4
+- @stnd/lab@1.0.19
+
 ## 0.7.2
 
 ### Patch Changes
