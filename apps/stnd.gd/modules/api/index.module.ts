@@ -3,6 +3,7 @@ export default {
   name: "API",
   routes: [
     { path: "/api/og.png", entrypoint: "routes/api/og.png.js" },
+    { path: "/api/admin/assets", entrypoint: "routes/api/admin/assets.ts" },
     {
       path: "/api/users/[id]/custom.css",
       entrypoint: "routes/api/users/[id]/custom.css.ts",

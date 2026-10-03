@@ -222,10 +222,12 @@ export async function runMaintenance(env, options = {}) {
           // If the key is not in active note or attachment records
           if (!activeKeys.has(obj.key)) {
             // Secondary safety check: check if key is embedded in any note's markdown body
-            const searchPattern = `%${obj.key}%`;
+            // `instr`, not `LIKE`: D1 rejects a LIKE pattern over 50 bytes
+            // ("pattern too complex") and a file key is longer than that, which
+            // aborted this whole scan at its first candidate.
             const { results: contentMatches } = await db
-              .prepare("SELECT nano_id FROM notes WHERE content LIKE ? LIMIT 1")
-              .bind(searchPattern)
+              .prepare("SELECT nano_id FROM notes WHERE instr(content, ?) > 0 LIMIT 1")
+              .bind(obj.key)
               .all();
 
             if (contentMatches && contentMatches.length > 0) {

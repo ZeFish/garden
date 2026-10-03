@@ -718,34 +718,43 @@ export class Note extends StandardModel<NoteData, Root> {
       await bucket.delete(note.raw.content_r2_key);
     }
 
-    // Delete all attachment objects from R2 for this note
+    // Delete the files this note was the last to use. A file is the owner's
+    // upload, `<ownerId>/attachments/<hash>.<ext>`, and one file can sit in
+    // several notes (uploads are stored once, by content hash): it goes only
+    // when no other note mentions it.
+    //
+    // Which files? Those of this note's attachment rows AND those its text
+    // names: a row belongs to a single note, so a file shared with an earlier
+    // note has no row here. `instr` rather than `LIKE`: D1 refuses a LIKE
+    // pattern longer than 50 bytes ("pattern too complex"), and a file key is
+    // longer than that — every deleted note used to leave its images behind.
     if (bucket) {
       try {
-        const attachments = await db
+        const keys = new Set<string>();
+        const rows = await db
           .prepare("SELECT id FROM attachments WHERE nano_id = ?")
           .bind(nanoId)
           .all();
-
-        if (attachments && attachments.results?.length) {
-          for (const row of attachments.results) {
-            const r2Key = row.id as string;
-            if (r2Key) {
-              const otherNotes = await db
-                .prepare(
-                  "SELECT COUNT(*) as count FROM notes WHERE nano_id != ? AND content LIKE ?",
-                )
-                .bind(nanoId, `%${r2Key}%`)
-                .first();
-
-              if (!otherNotes || otherNotes.count === 0) {
-                await bucket.delete(r2Key);
-              }
-            }
-          }
+        for (const row of rows?.results || []) if (row.id) keys.add(row.id as string);
+        for (const m of String(note.raw.content || "").matchAll(
+          /\/cdn\/([^/\s"'<>?#)]+\/attachments\/[^\s"'<>?#)\]]+)/g,
+        )) {
+          keys.add(m[1]);
+        }
+        for (const r2Key of keys) {
+          // Only this owner's own files, whatever the text says.
+          if (r2Key.split("/")[0] !== note.raw.owner_id) continue;
+          const others = await db
+            .prepare(
+              "SELECT 1 AS used FROM notes WHERE nano_id != ? AND composted = 0 AND instr(content, ?) > 0 LIMIT 1",
+            )
+            .bind(nanoId, r2Key)
+            .first();
+          if (!others) await bucket.delete(r2Key);
         }
       } catch (err) {
-        // Attachment cleanup failure should not block note deletion
-        console.warn("Failed to delete attachment objects from R2:", err);
+        // Cleanup failure should not block deleting the note, but it must be loud.
+        console.error("Failed to delete attachment objects from R2:", err);
       }
     }
 

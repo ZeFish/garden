@@ -46,7 +46,7 @@ describe("Nightly Maintenance & Compost Worker", () => {
             if (sql.includes("SELECT DISTINCT id FROM attachments")) {
               return { results: [{ id: "active-attachment-1.png" }] };
             }
-            if (sql.includes("SELECT nano_id FROM notes WHERE content LIKE")) {
+            if (sql.includes("SELECT nano_id FROM notes WHERE instr(content")) {
               return { results: [] };
             }
             if (sql.includes("SELECT * FROM maintenance_logs")) {
@@ -115,7 +115,7 @@ describe("Nightly Maintenance & Compost Worker", () => {
             if (sql.includes("SELECT DISTINCT id FROM attachments")) {
               return { results: [] };
             }
-            if (sql.includes("SELECT nano_id FROM notes WHERE content LIKE")) {
+            if (sql.includes("SELECT nano_id FROM notes WHERE instr(content")) {
               return { results: [] };
             }
             return { results: [] };
@@ -224,7 +224,7 @@ describe("Nightly Maintenance & Compost Worker", () => {
         const createQueryHandler = (params: any[] = []) => ({
           all: vi.fn().mockImplementation(async () => {
             if (sql.includes("expires_at IS NOT NULL")) return { results: [] };
-            if (sql.includes("SELECT nano_id FROM notes WHERE content LIKE")) {
+            if (sql.includes("SELECT nano_id FROM notes WHERE instr(content")) {
               const pattern = params[0] || "";
               if (pattern.includes("embedded-in-body.png")) {
                 return { results: [{ nano_id: "some-note" }] };
