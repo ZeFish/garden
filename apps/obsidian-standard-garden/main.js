@@ -26,6 +26,10 @@ class StandardPlugin extends obsidian_1.Plugin {
     const start = performance.now();
     document.body.classList.add("stnd");
 
+    // The brand mark and its state variants — registered first: the ribbon,
+    // the panel and the status icon all name them.
+    require("./src/brand.js").registerBrandIcons(obsidian_1.addIcon);
+
     // Sync Obsidian's theme class to standard's data-theme attribute
     const syncTheme = () => {
       const isDark = document.body.classList.contains("theme-dark");
@@ -141,7 +145,7 @@ class StandardPlugin extends obsidian_1.Plugin {
     this.addSettingTab(this.settingTab);
 
     // ─── Ribbon icon ─────────────────────────────────────────────────────────
-    this.addRibbonIcon("flower", "Standard Garden Panel", () => {
+    this.addRibbonIcon("stnd-garden", "Standard Garden Panel", () => {
       this.activatePanel();
     });
 
