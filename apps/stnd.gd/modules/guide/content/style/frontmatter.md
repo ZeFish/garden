@@ -52,6 +52,7 @@ Your essay begins here.
 | `created` | ISO Date (`YYYY-MM-DD`) | Date of publication | The date this note was originally conceived and penned. |
 | `modified` | ISO Date (`YYYY-MM-DD`) | Date of last sync | The date this note was last edited or revised. |
 | `visibility` | `public` \| `unlisted` \| `private` | `public` | Controls the reach of the note (see [The Double Security Guardrail](#guardrail)). |
+| `password` | text | — | Protects the note: visitors must enter this word to read it. The word stays in your own file; Standard Garden keeps only a salted hash and shows `password: __protected__` in its copy. When you edit the note on the web, leave `__protected__` to keep the password, type a new word to change it, or delete the line to remove the protection. A protected note is never listed: not in feeds, not in the Mycelium, not in Hyphe. |
 | `publish` | boolean \| ISO Date | `false` | Sets immediate publication (`true`), unpublishes (`false`), or schedules release for a future date (`YYYY-MM-DD`). |
 | `domain` | domain string | — | Binds your custom domain when placed on your root note (`permalink: /`). |
 | `mycelium` | boolean | `true` | Set to `false` on a custom domain root to exclude your notes from the community directory and `/daily` bloom. |

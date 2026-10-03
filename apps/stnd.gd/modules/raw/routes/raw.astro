@@ -21,9 +21,15 @@ if (!note) {
   return new Response("Note not found", { status: 404 });
 }
 
+// Password-protected: the owner, or someone who unlocked it, and nobody else.
+const { mayReadNote } = await import("@modules/core/models/noteAccess");
+if (!(await mayReadNote(Astro.locals.root, note, Astro.request))) {
+  return new Response("Note not found", { status: 404 });
+}
+
 const cacheControl =
-  note.raw.visibility === "private"
-    ? "private, max-age=300"
+  note.raw.visibility === "private" || note.isPasswordProtected
+    ? "private, no-store"
     : "public, max-age=300";
 
 Astro.response.headers.set("Cache-Control", cacheControl);

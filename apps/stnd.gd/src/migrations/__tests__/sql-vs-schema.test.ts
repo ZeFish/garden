@@ -31,7 +31,12 @@ const HOLE = "\u0000"; // stands for a `${…}` interpolation
 
 function schemaDb() {
   const db = new DatabaseSync(":memory:");
-  db.exec(readFileSync(resolve(APP, "src/migrations/0000_complete_schema.sql"), "utf8"));
+  // The baseline, then every later numbered migration in order — the same
+  // sequence D1 applies, so a column added after v1 is part of "the schema".
+  const dir = resolve(APP, "src/migrations");
+  for (const file of readdirSync(dir).filter((f) => /^\d+_.*\.sql$/.test(f)).sort()) {
+    db.exec(readFileSync(join(dir, file), "utf8"));
+  }
   return db;
 }
 

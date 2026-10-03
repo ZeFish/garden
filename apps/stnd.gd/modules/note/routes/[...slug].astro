@@ -95,10 +95,39 @@ if (
   return Astro.redirect(canonical);
 }
 
+// Check ownership (only for database notes)
+const isOwner = root?.user?.raw?.id === note?.raw?.owner_id && root?.user?.raw?.isAuthenticated;
+
+// Ask any registered `note:render` module whether it wants to override how
+// this note renders (password-gate today; paywall/region-lock etc. could
+// register the same hook later without this route changing). This runs BEFORE
+// the note is rendered: a locked note is not rendered at all, so none of its
+// text ends up in the page, the meta tags or a hidden template.
+const renderResult = await runPipeline(
+  "note:render",
+  { override: false, Component: null, props: {} },
+  {
+    note,
+    isOwner: !!isOwner,
+    cookieValue: note ? Astro.cookies.get(`stnd_gate_${note.raw.nano_id}`)?.value ?? null : null,
+    env: root?.env,
+  },
+);
+const isLocked = renderResult.override;
+const GateComponent = renderResult.Component;
+const gateProps = renderResult.props;
+
+// A protected note is served to one visitor at a time: never from a shared cache.
+if (note?.isPasswordProtected) {
+  Astro.response.headers.set("Cache-Control", "private, no-store");
+}
+
 // Ensure we have head extras even for database notes
 let headExtras = "";
 let renderedMeta: any = null;
-if (note) {
+if (note && isLocked) {
+  headExtras = '<meta name="robots" content="noindex, nofollow">';
+} else if (note) {
   // For database notes, we need to run render() to get folio head extensions
   // even if the body is deferred. This ensures scripts load in the <head>.
   const rendered = await note.render({ root });
@@ -114,21 +143,6 @@ if (note) {
     headExtras = `<style id="author-defaults">${authorCSS}</style>\n` + headExtras;
   }
 }
-
-// Check ownership (only for database notes)
-const isOwner = root?.user?.raw?.id === note?.raw?.owner_id && root?.user?.raw?.isAuthenticated;
-
-// Ask any registered `note:render` module whether it wants to override how
-// this note renders (password-gate today; paywall/region-lock etc. could
-// register the same hook later without this route changing).
-const renderResult = await runPipeline(
-  "note:render",
-  { override: false, Component: null, props: {} },
-  { note, isOwner: !!isOwner },
-);
-const isLocked = renderResult.override;
-const GateComponent = renderResult.Component;
-const gateProps = renderResult.props;
 
 // Resolve Identity
 const username = note?.raw?.username;
@@ -257,20 +271,6 @@ const customFavicon =
   {
     isLocked && GateComponent ? (
       <GateComponent {...gateProps} />
-      <template id="gated-content">
-        <main class="rhythm prose note" data-gated-main>
-          <Forest noteMeta={note.raw} />
-        </main>
-        <div data-gated-footer-1>
-          <NoteMetadata noteMeta={note.raw} />
-        </div>
-        <div data-gated-footer-2>
-          <NoteBacklinks noteMeta={note.raw} embedded={true} />
-        </div>
-        <div data-gated-footer-3>
-          <NoteRelated noteMeta={note.raw} />
-        </div>
-      </template>
     ) : (
       <main class="rhythm prose note">
         {

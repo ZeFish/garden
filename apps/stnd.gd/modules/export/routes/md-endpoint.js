@@ -34,9 +34,16 @@ export async function GET({ request, locals, params }) {
     return new Response("Note not found", { status: 404 });
   }
 
+  // A password-protected note is only readable by its owner or by someone who
+  // has unlocked it; to everyone else it does not exist here.
+  const { mayReadNote } = await import("@modules/core/models/noteAccess");
+  if (!(await mayReadNote(root, note, request))) {
+    return new Response("Note not found", { status: 404 });
+  }
+
   const cacheControl =
-    note.raw.visibility === "private"
-      ? "private, max-age=300"
+    note.raw.visibility === "private" || note.isPasswordProtected
+      ? "private, no-store"
       : "public, max-age=300";
 
   const isTxt = request?.url?.toLowerCase().endsWith(".txt");

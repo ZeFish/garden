@@ -1,5 +1,6 @@
 import type { Note as NoteType } from "@modules/core/models/Note";
 import PasswordGate from "@modules/password-gate/PasswordGate.astro";
+import { gateCookieName, gateSecret, verifyGateToken } from "@modules/core/models/notePassword";
 
 export interface NoteRenderDescriptor {
   override: boolean;
@@ -9,10 +10,11 @@ export interface NoteRenderDescriptor {
 
 /**
  * `note:render` pipeline handler (server-only — see index.module.js `server: true`).
- * Owners bypass the gate; visitors to a password-protected note get the
- * descriptor overridden with the gate wall component. Any other note
- * passes the descriptor through unchanged so other `note:render` handlers
- * (present or future) can still act on it.
+ *
+ * The owner and anyone who has unlocked the note (a signed cookie, bound to
+ * this one note) see it as usual. Everyone else gets the gate wall INSTEAD of
+ * the note: the route does not render the note at all for them, so its text is
+ * not in the page, not in a template, not in the meta tags.
  *
  * Convention for any `note:render` handler (this one included): check
  * `descriptor.override` first and pass through unchanged if it's already
@@ -24,22 +26,29 @@ export interface NoteRenderDescriptor {
  */
 export default async function resolveNoteGate(
   descriptor: NoteRenderDescriptor,
-  ctx: { note: NoteType | null | undefined; isOwner: boolean },
+  ctx: {
+    note: NoteType | null | undefined;
+    isOwner: boolean;
+    cookieValue?: string | null;
+    env?: any;
+  },
 ): Promise<NoteRenderDescriptor> {
   if (descriptor.override) return descriptor; // another module already claimed this note
 
-  const isLocked = Boolean(ctx.note?.isPasswordProtected && !ctx.isOwner);
-  if (!isLocked) return descriptor;
+  if (!ctx.note?.isPasswordProtected || ctx.isOwner) return descriptor;
 
-  const passwordHash = (await ctx.note?.getPasswordHash()) ?? null;
+  const noteId = String(ctx.note.raw?.nano_id ?? "");
+  if (await verifyGateToken(gateSecret(ctx.env), noteId, ctx.cookieValue)) return descriptor;
+
   return {
     ...descriptor,
     override: true,
     Component: PasswordGate,
     props: {
-      passwordHash,
-      noteTitle: ctx.note?.title || ctx.note?.raw?.title || "",
-      noteId: String(ctx.note?.raw?.id ?? ""),
+      noteTitle: ctx.note.raw?.title || "",
+      noteId,
     },
   };
 }
+
+export { gateCookieName };

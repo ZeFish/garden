@@ -11,6 +11,12 @@ import type Root from "./Root";
 import type Garden from "./Garden";
 import Author, { type AuthorData } from "./Author";
 import { SHORT_DOMAIN } from "../shortDomain";
+import {
+  splitPassword,
+  verifyPassword as verifyNotePassword,
+  constantTimeEqual,
+  PASSWORD_SENTINEL,
+} from "./notePassword";
 import { StandardModel } from "@stnd/server";
 import {
   slugify,
@@ -122,34 +128,46 @@ export class Note extends StandardModel<NoteData, Root> {
   static readonly RE_LINK = /\[.+?\]\(.+?\)/;
   static readonly RE_WIKILINK = /\[\[.+?\]\]/;
 
-  private _passwordHash: string | null | undefined;
+  /**
+   * The salted hash of the note's password (`notes.password_hash`). It is taken
+   * out of `raw` at construction: `raw` is handed to components and API
+   * responses, and the hash must not travel with it.
+   */
+  private _storedHash: string | null;
 
   constructor(root: Root, raw: NoteData) {
+    const stored = (raw as any)?.password_hash;
+    if (raw && "password_hash" in (raw as any)) delete (raw as any).password_hash;
     super(root, raw);
+    this._storedHash = typeof stored === "string" && stored ? stored : null;
     this._computeMetadata();
   }
 
   // ── Password Gate ───────────────────────────────────────────────
 
-  /** True when frontmatter contains a `password` field. */
-  get isPasswordProtected(): boolean {
-    return !!this.raw.frontmatter?.password;
+  /** True when the stored note has a password hash. */
+  get hasStoredPassword(): boolean {
+    return !!this._storedHash;
   }
 
   /**
-   * SHA-256 hex hash of the frontmatter password.
-   * Uses Web Crypto (available on Cloudflare Workers & browsers).
-   * Returns null when no password is set.
+   * Protected: a stored hash, or — for notes published before hashes existed —
+   * a `password` still sitting in the frontmatter. A sentinel without a hash is
+   * protected too, and nobody but the owner can open it: it fails closed.
    */
-  async getPasswordHash(): Promise<string | null> {
-    if (this._passwordHash !== undefined) return this._passwordHash;
-    const pw = this.raw.frontmatter?.password;
-    if (!pw) { this._passwordHash = null; return null; }
-    const msgUint8 = new TextEncoder().encode(String(pw));
-    const hashBuffer = await crypto.subtle.digest("SHA-256", msgUint8);
-    const hashArray = Array.from(new Uint8Array(hashBuffer));
-    this._passwordHash = hashArray.map((b) => b.toString(16).padStart(2, "0")).join("");
-    return this._passwordHash;
+  get isPasswordProtected(): boolean {
+    return !!this._storedHash || !!this.raw.frontmatter?.password;
+  }
+
+  /** Is `plain` the password of this note? (Server side; never in the page.) */
+  async checkPassword(plain: string): Promise<boolean> {
+    if (!plain) return false;
+    if (this._storedHash) return verifyNotePassword(plain, this._storedHash);
+    const legacy = this.raw.frontmatter?.password;
+    if (legacy && String(legacy) !== PASSWORD_SENTINEL) {
+      return constantTimeEqual(String(legacy), plain);
+    }
+    return false;
   }
 
   /**
@@ -336,6 +354,9 @@ export class Note extends StandardModel<NoteData, Root> {
     }
 
     const userId = user.raw.id;
+    // The password is taken out before anything is stored, exported or indexed.
+    const pw = await splitPassword(data.content || "", false);
+    data = { ...data, content: pw.content };
     const { Press } = await import("@stnd/press");
     const press = new Press(data.content || "");
     const frontmatter = press.frontmatter as any;
@@ -389,10 +410,13 @@ export class Note extends StandardModel<NoteData, Root> {
             ? "public"
             : "private");
 
-    const visibility =
+    const baseVisibility =
       isAnonUser && requestedVisibility === "private"
         ? "unlisted"
         : requestedVisibility;
+    // A protected note is never listed: feeds, the Mycelium and Hyphe only see public notes.
+    const visibility =
+      pw.protected && baseVisibility === "public" ? "unlisted" : baseVisibility;
 
     if (
       (visibility === "public" || visibility === "unlisted") &&
@@ -415,7 +439,7 @@ export class Note extends StandardModel<NoteData, Root> {
         userId,
         title,
         data.content,
-        new Press(data.content || "").excerpt,
+        pw.protected ? "" : new Press(data.content || "").excerpt,
         visibility,
         createdAt,
         updatedAt,
@@ -426,11 +450,28 @@ export class Note extends StandardModel<NoteData, Root> {
       )
       .run();
 
+    // The hash is written on its own so a note with no password never touches
+    // the column. If it cannot be stored (migration not applied yet), the note
+    // is removed rather than left published without its protection.
+    if (pw.action.kind === "set") {
+      try {
+        await db
+          .prepare("UPDATE notes SET password_hash = ? WHERE nano_id = ?")
+          .bind(pw.action.hash, nanoId)
+          .run();
+      } catch (e) {
+        await db.prepare("DELETE FROM notes WHERE nano_id = ?").bind(nanoId).run();
+        if (bucket) await bucket.delete(contentKey);
+        noteLog.error("Could not store the password hash; note not published.", e);
+        throw new Error("Password protection is not available right now: the note was not published.");
+      }
+    }
+
     // Background jobs
     root.waitUntil(
       Promise.all([
         (async () => {
-          const vector = await Note._syncEmbedding(root, nanoId, userId, visibility, data.content);
+          const vector = await Note._syncEmbedding(root, nanoId, userId, visibility, data.content, pw.protected);
           try {
             const { Mycelium } = await import("./Mycelium");
             await Mycelium.generateConnections(root, nanoId, data.content, vector || undefined);
@@ -487,6 +528,14 @@ export class Note extends StandardModel<NoteData, Root> {
       throw new Error("Permission denied");
     }
 
+    // Take the password out of what is about to be stored (see password-gate):
+    // a new word is hashed, the sentinel keeps the hash, no key removes it.
+    let pwResult: Awaited<ReturnType<typeof splitPassword>> | null = null;
+    if (updates.content) {
+      pwResult = await splitPassword(updates.content, note.hasStoredPassword);
+      updates = { ...updates, content: pwResult.content };
+    }
+
     const { db, bucket } = root;
     const now = new Date().toISOString();
     const updatedAt = updates.updated_at || now;
@@ -514,9 +563,15 @@ export class Note extends StandardModel<NoteData, Root> {
         "frontmatter = ?",
         "content_score = ?",
       );
+      if (pwResult?.action.kind === "set") {
+        fields.push("password_hash = ?");
+        values.push(pwResult.action.hash);
+      } else if (pwResult?.action.kind === "clear") {
+        fields.push("password_hash = NULL");
+      }
       values.push(
         updates.content,
-        new Press(updates.content).excerpt,
+        pwResult?.protected ? "" : new Press(updates.content).excerpt,
         JSON.stringify(frontmatter),
         Note.calculateContentScore(
           updates.content,
@@ -553,6 +608,7 @@ export class Note extends StandardModel<NoteData, Root> {
               note.raw.owner_id,
               fmVisibility ?? updates.visibility ?? note.raw.visibility,
               updates.content,
+              !!pwResult?.protected,
             );
             try {
               const { Mycelium } = await import("./Mycelium");
@@ -579,7 +635,14 @@ export class Note extends StandardModel<NoteData, Root> {
     }
     // Visibility: the note's frontmatter is the source of truth (file-over-app);
     // fall back to an explicit action override.
-    const visibility = fmVisibility ?? updates.visibility;
+    let visibility = fmVisibility ?? updates.visibility;
+    // A protected note is never listed. When protection is lifted and nothing
+    // else says how public the note is, `publish: true` makes it public again.
+    if (pwResult?.protected && (visibility ?? note.raw.visibility) === "public") {
+      visibility = "unlisted";
+    } else if (pwResult?.action.kind === "clear" && !visibility) {
+      visibility = savedFrontmatter?.publish === true ? "public" : undefined;
+    }
     if (visibility && ["public", "private", "unlisted"].includes(visibility)) {
       fields.push("visibility = ?");
       values.push(visibility);
@@ -600,7 +663,7 @@ export class Note extends StandardModel<NoteData, Root> {
       visibility !== note.raw.visibility
     ) {
       root.waitUntil(
-        Note._syncEmbedding(root, nanoId, note.raw.owner_id, visibility, note.raw.content || ""),
+        Note._syncEmbedding(root, nanoId, note.raw.owner_id, visibility, note.raw.content || "", note.isPasswordProtected),
       );
     }
 
@@ -813,7 +876,13 @@ export class Note extends StandardModel<NoteData, Root> {
     ownerId: string | null | undefined,
     visibility: string | null | undefined,
     content: string,
+    locked = false,
   ): Promise<number[] | null> {
+    // A password-protected note never reaches the AI, whoever owns it.
+    if (locked) {
+      await Note._deleteEmbedding(root, noteId);
+      return null;
+    }
     if (visibility === "private" && !(await Note.hypheMayReadPrivate(root, ownerId))) {
       await Note._deleteEmbedding(root, noteId);
       return null;
