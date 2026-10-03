@@ -1,5 +1,11 @@
 # @stnd/layout
 
+## 0.7.2
+
+### Patch Changes
+
+- aa160d7: `<Meta>` no longer falls back to `/assets/img/default.png`. That file was never shipped with the package, so share cards pointed at a 404, and a default would put a site's mark on the articles it hosts. A page with no `image` now has no preview image (and a plain `summary` Twitter card); pass `image` to get one.
+
 ## 0.7.1
 
 ### Patch Changes
