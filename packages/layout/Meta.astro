@@ -104,13 +104,16 @@ const canonicalUrl = new URL(
 const metaDescription = (description || "").toString();
 
 // ── Image ──
+// A page with no image of its own gets no preview image at all. There used to be
+// a hard-coded /assets/img/default.png here, a file this package does not ship and
+// no site had, so every share card pointed at a 404 — and on a site that hosts other
+// people's writing, a default would have put the site's mark on their articles.
+// A page that wants one passes `image`.
 const imageUrl = image
   ? image.startsWith("http")
     ? image
     : `${baseUrl}/assets/img/${image}`
-  : baseUrl
-    ? `${baseUrl}/assets/img/default.png`
-    : "/assets/img/default.png";
+  : null;
 const imageAlt = title || "";
 
 // ── Dates ──
@@ -228,10 +231,16 @@ const headExtraHtml = Array.isArray(headExtensions)
 <meta property="og:url" content={pageUrl} />
 <meta property="og:description" content={metaDescription} />
 
-<meta property="og:image" content={imageUrl} />
-<meta property="og:image:alt" content={imageAlt} />
-<meta property="og:image:width" content="1200" />
-<meta property="og:image:height" content="630" />
+{
+  imageUrl && (
+    <>
+      <meta property="og:image" content={imageUrl} />
+      <meta property="og:image:alt" content={imageAlt} />
+      <meta property="og:image:width" content="1200" />
+      <meta property="og:image:height" content="630" />
+    </>
+  )
+}
 
 {
   type === "article" && datePublished && (
@@ -248,8 +257,14 @@ const headExtraHtml = Array.isArray(headExtensions)
 
 <!-- Twitter Cards -->
 <meta name="twitter:card" content={image ? "summary_large_image" : "summary"} />
-<meta name="twitter:image" content={imageUrl} />
-<meta name="twitter:image:alt" content={imageAlt} />
+{
+  imageUrl && (
+    <>
+      <meta name="twitter:image" content={imageUrl} />
+      <meta name="twitter:image:alt" content={imageAlt} />
+    </>
+  )
+}
 <meta name="twitter:title" content={title} />
 <meta name="twitter:description" content={metaDescription} />
 
@@ -271,12 +286,16 @@ const headExtraHtml = Array.isArray(headExtensions)
             : {}),
           ...(datePublished ? { datePublished } : {}),
           ...(dateModified ? { dateModified } : {}),
-          image: {
-            "@type": "ImageObject",
-            url: imageUrl,
-            width: 1200,
-            height: 630,
-          },
+          ...(imageUrl
+            ? {
+                image: {
+                  "@type": "ImageObject",
+                  url: imageUrl,
+                  width: 1200,
+                  height: 630,
+                },
+              }
+            : {}),
           mainEntityOfPage: { "@type": "WebPage", "@id": pageUrl },
         }
       : {

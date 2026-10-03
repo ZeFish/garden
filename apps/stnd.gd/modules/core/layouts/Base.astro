@@ -206,7 +206,7 @@ const metaSiteUrl = Author.getPublicBaseUrl(
     <Meta
       title={title}
       description={note?.raw?.frontmatter?.description || propDescription}
-      image={note?.raw?.frontmatter?.image || propImage}
+      image={note?.raw?.frontmatter?.image || propImage || (note ? undefined : "default.png")}
       created={note?.raw?.frontmatter?.created}
       modified={note?.raw?.frontmatter?.modified}
       tags={note?.raw?.frontmatter?.tags}
