@@ -1,5 +1,11 @@
 # @stnd/utils
 
+## 0.7.3
+
+### Patch Changes
+
+- bb60065: New profile key `garden-hyphe-private` (boolean, Pro): lets Hyphe also read the author's private notes, for them alone. It is a structural key, so it survives the profile cache rebuild from the root note.
+
 ## 0.7.2
 
 ### Patch Changes

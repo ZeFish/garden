@@ -1,5 +1,14 @@
 # @stnd/folios
 
+## 0.6.45
+
+### Patch Changes
+
+- Updated dependencies [bb60065]
+  - @stnd/utils@0.7.3
+  - @stnd/client@0.7.5
+  - @stnd/layout@0.7.6
+
 ## 0.6.44
 
 ### Patch Changes

@@ -1,5 +1,12 @@
 # @stnd/account
 
+## 0.2.40
+
+### Patch Changes
+
+- Updated dependencies [bb60065]
+  - @stnd/utils@0.7.3
+
 ## 0.2.39
 
 ### Patch Changes

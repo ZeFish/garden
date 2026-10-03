@@ -1,5 +1,12 @@
 # @stnd/ui
 
+## 0.8.7
+
+### Patch Changes
+
+- Updated dependencies [bb60065]
+  - @stnd/utils@0.7.3
+
 ## 0.8.6
 
 ### Patch Changes

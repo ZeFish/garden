@@ -1,5 +1,12 @@
 # @stnd/cloudflare
 
+## 0.6.6
+
+### Patch Changes
+
+- Updated dependencies [bb60065]
+  - @stnd/utils@0.7.3
+
 ## 0.6.5
 
 ### Patch Changes

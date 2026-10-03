@@ -1,5 +1,12 @@
 # @stnd/press
 
+## 0.11.5
+
+### Patch Changes
+
+- Updated dependencies [bb60065]
+  - @stnd/utils@0.7.3
+
 ## 0.11.4
 
 ### Patch Changes
