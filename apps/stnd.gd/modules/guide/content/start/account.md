@@ -44,7 +44,8 @@ After your first login, set up a **passkey** (FaceID / TouchID) — next time, s
 | Your `/@username` address | — | ✓ | ✓ |
 | Obsidian / API / CLI | — | ✓ | ✓ |
 | **Private notes** | — | — | ✓ |
-| **Unlimited notes** | — | — | ✓ |
+| **Unlimited notes** | — | ✓ | ✓ |
+| Attachment storage | 100 MB per note | 1 GB | 25 GB |
 | Custom domain | — | — | ✓ |
 
 Upgrade or manage your subscription on the [Standard Pro page](/pro) — cancel anytime, effective at the end of the billing period.

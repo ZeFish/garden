@@ -808,7 +808,7 @@
               </div>
               <div class="row-control">
                 <span class="counter-badge">
-                  <strong>{quotaData?.notesCount ?? "..."}</strong> {isPro ? "notes (Illimité 🌱)" : "sur 10 max (Gratuit 🍁)"}
+                  <strong>{quotaData?.notesCount ?? "..."}</strong> {isPro ? "notes (Illimité 🌱)" : "notes (Illimité, 1 Go de stockage)"}
                 </span>
               </div>
             </div>
