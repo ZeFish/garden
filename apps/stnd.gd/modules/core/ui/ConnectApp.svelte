@@ -21,6 +21,52 @@
 
   let connecting = $state(false);
   let error = $state("");
+  let handedOff = $state(false);
+  let handoffUrl = $state("");
+
+  // Someone who opens this page already signed in gets the explicit button: it
+  // shows which account is about to be connected. Someone who has just signed
+  // in HERE, having come from the app, has already said yes: connecting is
+  // automatic, so there is no second click on the way back. The mark survives
+  // the Google redirect (a full page load) in sessionStorage, for ten minutes,
+  // for this app only, and only when the app sent its one-time token.
+  const AUTO_KEY = "stnd:connect-auto";
+  function markAutoConnect() {
+    if (!connectState) return;
+    try {
+      sessionStorage.setItem(AUTO_KEY, JSON.stringify({ app, at: Date.now() }));
+    } catch {
+      /* storage blocked: they just press Connect */
+    }
+  }
+  function takeAutoConnect() {
+    try {
+      const raw = sessionStorage.getItem(AUTO_KEY);
+      if (!raw) return false;
+      sessionStorage.removeItem(AUTO_KEY);
+      const mark = JSON.parse(raw);
+      return mark.app === app && Date.now() - mark.at < 10 * 60 * 1000;
+    } catch {
+      return false;
+    }
+  }
+  function startSignIn() {
+    markAutoConnect();
+    launcherView("::login");
+  }
+
+  // Ready = signed in with a username. When that happens after a sign-in that
+  // started on this page, hand the key over without asking again.
+  let autoTried = false;
+  $effect(() => {
+    if (autoTried || !connectState) return;
+    if (currentUser?.isAuthenticated && currentUser?.username && !connecting && !handedOff) {
+      if (takeAutoConnect()) {
+        autoTried = true;
+        handleConnect();
+      }
+    }
+  });
 
   async function handleConnect() {
     connecting = true;
@@ -46,7 +92,10 @@
       // Echo back whatever nonce the app opened us with (Obsidian validates
       // this on its end); apps that don't send one (Reveal) just get none.
       if (connectState) url.searchParams.set("state", connectState);
-      window.location.href = url.toString();
+      handoffUrl = url.toString();
+      handedOff = true;
+      connecting = false;
+      window.location.href = handoffUrl;
     } catch (e) {
       console.error(e);
       error = e.message || "Connection failed";
@@ -62,7 +111,7 @@
         <div class="display muted">🌱</div>
         <h2 class="mb-0">Connect {appLabel}</h2>
         <p class="muted">Sign in to connect {appLabel} to your garden.</p>
-        <button class="btn primary mt" onclick={() => launcherView("::login")}>
+        <button class="btn primary mt" onclick={startSignIn}>
           Sign in
         </button>
       </div>
@@ -71,9 +120,16 @@
         <div class="display muted">🌱</div>
         <h2 class="mb-0">One more step</h2>
         <p class="muted">Choose your username, the address of your garden, then {appLabel} can connect.</p>
-        <button class="btn primary mt" onclick={() => launcherView("::login")}>
+        <button class="btn primary mt" onclick={startSignIn}>
           Choose a username
         </button>
+      </div>
+    {:else if handedOff}
+      <div class="rhythm-compact center">
+        <div class="display muted">🌱</div>
+        <h2 class="mb-0">{appLabel} is connected</h2>
+        <p class="muted">Your browser may ask to open {appLabel}: say yes. You can close this tab afterwards.</p>
+        <p class="micro muted mb-0"><a href={handoffUrl}>Nothing happened? Open {appLabel} again</a></p>
       </div>
     {:else if connecting}
       <div class="rhythm-compact center">
