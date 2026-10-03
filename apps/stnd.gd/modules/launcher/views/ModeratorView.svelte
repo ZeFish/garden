@@ -1,6 +1,7 @@
 <script>
   import { onMount } from "svelte";
   import Icon from "@stnd/icon/Icon.svelte";
+  import Loader from "@stnd/icon/Loader.svelte";
   import { userStore } from "@modules/core/models/User";
   import { actions } from "astro:actions";
   import { formatMarkdown } from "@modules/launcher/markdown.js";
@@ -319,7 +320,7 @@
 
     {#if isLoading}
       <div class="loading-state">
-        <Icon icon="ph:spinner" class="spin" />
+        <Loader />
         <p class="muted small">Chargement des données du réseau…</p>
       </div>
     {:else}

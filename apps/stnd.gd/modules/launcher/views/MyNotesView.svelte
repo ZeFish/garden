@@ -1,6 +1,7 @@
 <script>
   import { onMount } from "svelte";
   import Icon from "@stnd/icon/Icon.svelte";
+  import Loader from "@stnd/icon/Loader.svelte";
   import { userStore } from "@modules/core/models/User";
   import { actions } from "astro:actions";
   import { navigate } from "astro:transitions/client";
@@ -232,7 +233,7 @@
 
     {#if isLoading}
       <div class="loading-state">
-        <Icon icon="ph:spinner" class="spin" />
+        <Loader />
         <p class="muted small">Chargement de vos notes…</p>
       </div>
     {:else if notesData.notes.length > 0}

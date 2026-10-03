@@ -1,5 +1,6 @@
 <script>
   import Icon from "@stnd/icon/Icon.svelte";
+  import Loader from "@stnd/icon/Loader.svelte";
   import { userStore, setUser } from "@modules/core/models/User";
   import { signIn, emailOtp } from "@stnd/account/client";
   import { launcherView } from "@stnd/launcher/launcher";
@@ -393,7 +394,7 @@
             aria-label="Send code"
           >
             {#if loading}
-              <Icon icon="ph:spinner" class="spin" />
+              <Loader />
             {:else}
               <Icon icon="ph:arrow-right" />
             {/if}
@@ -448,7 +449,7 @@
           class="btn primary w-full flex items-center justify-center gap-half"
         >
           {#if loading}
-            <Icon icon="ph:spinner" class="spin" />
+            <Loader />
             <span>Verifying...</span>
           {:else}
             <span>Continue</span>
@@ -506,7 +507,7 @@
             style="min-width: 6rem;"
           >
             {#if loading}
-              <Icon icon="ph:spinner" class="spin" />
+              <Loader />
             {:else}
               <span>Register</span>
             {/if}

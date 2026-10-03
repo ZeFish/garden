@@ -8,6 +8,7 @@
     saveUserPreferences,
   } from "@modules/core/models/User";
   import Icon from "@stnd/icon/Icon.svelte";
+  import Loader from "@stnd/icon/Loader.svelte";
   import { actions } from "astro:actions";
   import { get } from "svelte/store";
   import { launcherView, palette } from "@stnd/launcher/launcher";
@@ -1013,7 +1014,7 @@
           </div>
         {:else if isLoadingDomain}
           <div class="loading-box">
-            <Icon icon="ph:spinner" class="spin" />
+            <Loader />
             <p class="muted small mt-half">Chargement des informations DNS...</p>
           </div>
         {:else if domainData.domain}
@@ -1067,7 +1068,7 @@
                 disabled={isVerifyingDomain}
               >
                 {#if isVerifyingDomain}
-                  <Icon icon="ph:spinner" class="spin" />
+                  <Loader />
                   <span>Vérification en cours...</span>
                 {:else}
                   <Icon icon="ph:check" />
@@ -1098,7 +1099,7 @@
                   disabled={isSavingDomain || !domainInput.trim()}
                 >
                   {#if isSavingDomain}
-                    <Icon icon="ph:spinner" class="spin" />
+                    <Loader />
                   {:else}
                     Lier
                   {/if}
@@ -1206,7 +1207,7 @@
                   disabled={isAddingPasskey}
                 >
                   {#if isAddingPasskey}
-                    <Icon icon="ph:spinner" class="spin mr-quarter" />
+                    <Loader class="mr-quarter" />
                     <span>Enregistrement...</span>
                   {:else}
                     <Icon icon="ph:fingerprint" class="mr-quarter" />
@@ -1220,7 +1221,7 @@
           <h4 class="section-title">Passkeys actives sur votre compte</h4>
           {#if isLoadingPasskeys}
             <div class="loading-box">
-              <Icon icon="ph:spinner" class="spin" />
+              <Loader />
               <p class="muted small mt-half">Chargement des clés...</p>
             </div>
           {:else if passkeys.length > 0}
@@ -1243,7 +1244,7 @@
                     title="Supprimer la passkey"
                   >
                     {#if deletingPasskeyId === pk.id}
-                      <Icon icon="ph:spinner" class="spin" />
+                      <Loader />
                     {:else}
                       <Icon icon="ph:trash" />
                     {/if}
@@ -1280,7 +1281,7 @@
                 disabled={stripeLoading}
               >
                 {#if stripeLoading}
-                  <Icon icon="ph:spinner" class="spin mr-quarter" />
+                  <Loader class="mr-quarter" />
                   <span>Chargement...</span>
                 {:else if !currentUser?.isAuthenticated}
                   <Icon icon="ph:sparkle" class="mr-quarter" />
@@ -1329,7 +1330,7 @@
                 disabled={stripeLoading}
               >
                 {#if stripeLoading}
-                  <Icon icon="ph:spinner" class="spin mr-quarter" />
+                  <Loader class="mr-quarter" />
                   <span>Chargement...</span>
                 {:else}
                   <Icon icon="ph:credit-card" class="mr-quarter" />
@@ -1469,7 +1470,7 @@
                       disabled={!isPro || !domainInput.trim() || isSavingDomain}
                     >
                       {#if isSavingDomain}
-                        <Icon icon="ph:spinner" class="spin" />
+                        <Loader />
                       {:else}
                         <span>Lier</span>
                       {/if}
@@ -1635,7 +1636,7 @@
           onclick={handleDeleteAccount}
         >
           {#if isDeletingAccount}
-            <Icon icon="ph:spinner" class="spin mr-quarter" />
+            <Loader class="mr-quarter" />
             <span>Suppression en cours...</span>
           {:else}
             <Icon icon="ph:trash" class="mr-quarter" />

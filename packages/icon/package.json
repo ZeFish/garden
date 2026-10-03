@@ -10,6 +10,7 @@
     "./integration": "./integration.js",
     "./Icon.astro": "./Icon.astro",
     "./Icon.svelte": "./Icon.svelte",
+    "./Loader.svelte": "./Loader.svelte",
     "./Lottie.astro": "./Lottie.astro",
     "./Lottie.svelte": "./Lottie.svelte",
     "./ph-tokens": "./ph-tokens.module.js",
