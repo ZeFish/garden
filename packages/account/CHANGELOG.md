@@ -1,5 +1,12 @@
 # @stnd/account
 
+## 0.4.2
+
+### Patch Changes
+
+- Updated dependencies
+  - @stnd/styles@0.14.3
+
 ## 0.4.1
 
 ### Patch Changes
