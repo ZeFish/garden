@@ -1,13 +1,9 @@
-# Security Headers for Standard Garden
-# (static files only: pages and the API get theirs from modules/core/models/securityHeaders.ts,
-#  and HSTS must be the same value in both places — no includeSubDomains/preload until every subdomain is checked)
+# Static files of Standard Garden.
+# The security headers, content policy included, come from the framework
+# (@stnd/modules/headers, configured in astro.config.mjs): the Worker adds them to
+# every response it produces and the build appends them here for prerendered files.
+# Only what the framework deliberately does not send stays below.
 /*
-  Strict-Transport-Security: max-age=31536000
-  X-Content-Type-Options: nosniff
-  X-Frame-Options: DENY
-  Referrer-Policy: strict-origin-when-cross-origin
-  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
   Cross-Origin-Opener-Policy: same-origin
   Cross-Origin-Resource-Policy: same-origin
   X-DNS-Prefetch-Control: on
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://use.typekit.net https://p.typekit.net; img-src 'self' data: blob: https:; font-src 'self' data: https://use.typekit.net; connect-src 'self' https://standard.garden https://*.standard.garden https://cloudflareinsights.com; frame-ancestors 'none'
