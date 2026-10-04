@@ -167,12 +167,12 @@
   }
 </script>
 
-<div class="connect-app center-content py-3">
+<div class="connect-app center-content py-3" style="padding-inline: var(--space);">
   <div class="card" style="max-width: 420px; margin: 0 auto;">
     {#if !currentUser?.isAuthenticated}
       <header>
         <div>
-          <h2>Connect {appLabel}</h2>
+          <h3>Connect {appLabel}</h3>
           <p>Sign in to connect {appLabel} to your garden.</p>
         </div>
         <Icon icon="stnd:garden" width="1.5rem" height="1.5rem" />
@@ -183,7 +183,7 @@
     {:else if !currentUser?.username}
       <header>
         <div>
-          <h2>One more step</h2>
+          <h3>One more step</h3>
           <p>Choose your username, the address of your garden, then {appLabel} can connect.</p>
         </div>
         <Icon icon="stnd:garden" width="1.5rem" height="1.5rem" />
@@ -197,7 +197,7 @@
     {:else if handedOff}
       <header>
         <div>
-          <h2>{appLabel} is connected</h2>
+          <h3>{appLabel} is connected</h3>
           <p>Your browser may ask to open {appLabel}: say yes. You can close this tab afterwards.</p>
         </div>
         <Icon icon="stnd:garden" width="1.5rem" height="1.5rem" />
@@ -217,14 +217,14 @@
     {:else if connecting}
       <header>
         <div>
-          <h2>Connecting {appLabel}</h2>
+          <h3>Connecting {appLabel}</h3>
         </div>
         <Loader />
       </header>
     {:else}
       <header>
         <div>
-          <h2>Connect {appLabel}</h2>
+          <h3>Connect {appLabel}</h3>
           <p>
             {appLabel} will be able to publish notes and read your stats as
             <strong>@{currentUser.username}</strong>. Other apps you have connected stay as they are.
