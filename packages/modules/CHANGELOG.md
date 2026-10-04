@@ -1,5 +1,16 @@
 # @stnd/folios
 
+## 0.7.0
+
+### Minor Changes
+
+- Auto-bumped @stnd/modules due to modified code.
+
+### Patch Changes
+
+- Updated dependencies
+  - @stnd/server@0.8.0
+
 ## 0.6.46
 
 ### Patch Changes
