@@ -79,6 +79,24 @@ export default defineConfig({
       logLevel: "INFO",
       moduleFolder: "modules",
       moduleLoad: ["@stnd/account"],
+      // The framework's security headers (@stnd/modules/headers) with what this
+      // app loads on top of its modules' own sources. Report-only until the
+      // violations counted at /api/csp-report stay empty; then mode: "enforce".
+      security: {
+        csp: {
+          mode: "report-only",
+          extend: {
+            "script-src": ["https://static.cloudflareinsights.com", "https://plausible.ffp.co"],
+            // Personal domains call the commons (sign-in hand-off, publishing).
+            "connect-src": [
+              "https://standard.garden",
+              "https://*.standard.garden",
+              "https://cloudflareinsights.com",
+              "https://plausible.ffp.co",
+            ],
+          },
+        },
+      },
     }),
   ],
 });

@@ -6,7 +6,7 @@ import Log from "@stnd/log";
 // on purpose (see the comment at the injectRoute() call site in loader.js).
 import { modules as moduleRegistry } from "virtual:stnd/module-domains";
 import { blockedModuleIds, isPathBlocked } from "@stnd/core/module-filter";
-import { withSecurityHeaders } from "./securityHeaders";
+import { makeCspReportSink } from "./cspReportSink";
 
 const log = Log({ scope: "Middleware" });
 
@@ -46,7 +46,7 @@ const DYNAMIC_CSS_ENDPOINTS = [
 const STATIC_ASSET_REGEX =
   /\.(png|jpg|jpeg|gif|svg|css|js|woff|woff2|ttf|ico|map|json)$/;
 
-const handle = defineMiddleware(async (context, next) => {
+export const onRequest = defineMiddleware(async (context, next) => {
   const { url } = context;
 
   // ──────────────────────────────────────────────
@@ -78,6 +78,8 @@ const handle = defineMiddleware(async (context, next) => {
   try {
     const root = await Root.enter(context);
     (context.locals as any).root = root;
+    // Where /api/csp-report (the headers module) counts violations.
+    (context.locals as any).cspReports = makeCspReportSink(root.db);
 
     log.debug("Root context created", {
       visitorId: root.user.raw.id,
@@ -115,10 +117,4 @@ const handle = defineMiddleware(async (context, next) => {
   }
 
   return next();
-});
-
-/** Every response, whichever way it was produced, leaves with the security headers. */
-export const onRequest = defineMiddleware(async (context, next) => {
-  const response = await (handle as any)(context, next);
-  return withSecurityHeaders(response, context.url);
 });

@@ -21,6 +21,7 @@
     "@stnd/icon": "workspace:*",
     "@stnd/layout": "workspace:*",
     "@stnd/log": "workspace:*",
+    "@stnd/server": "workspace:*",
     "@stnd/styles": "workspace:*",
     "@stnd/utils": "workspace:*"
   },

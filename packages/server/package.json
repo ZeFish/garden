@@ -10,15 +10,21 @@
     "./errors": "./src/errors.ts",
     "./i18n": "./src/i18n.ts",
     "./env": "./src/env.ts",
+    "./security": "./src/security.ts",
+    "./cspReports": "./src/cspReports.ts",
     "./*": "./src/*.ts"
   },
   "dependencies": {
     "@stnd/log": "workspace:*",
     "@stnd/utils": "workspace:*"
   },
+  "scripts": {
+    "test": "vitest run"
+  },
   "devDependencies": {
     "@types/node": "^26.0.1",
     "astro": "7.3.1",
+    "vitest": "^4.1.9",
     "wrangler": "^4.129.0"
   },
   "publishConfig": {
