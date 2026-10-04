@@ -536,7 +536,7 @@
     </div>
   {:else if step === "success"}
     <div class="box p-2 text-center rhythm-compact">
-      <div class="success-icon display mb-half text-center" style="font-size: 3rem;">🌱</div>
+      <div class="success-icon mb-half flex justify-center"><Icon icon="stnd:garden" width="3rem" height="3rem" /></div>
       <h3 class="mb-quarter">Welcome!</h3>
       <p class="muted small mb-0">You are now logged in.</p>
     </div>

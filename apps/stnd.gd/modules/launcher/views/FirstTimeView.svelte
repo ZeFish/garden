@@ -58,7 +58,7 @@
 <div class="rhythm">
   <!-- Header -->
   <div class="flex justify-between items-center mb border-b pb">
-    <h2 class="mb-0">🌱 Your thought is planted!</h2>
+    <h2 class="mb-0 flex items-center gap-half"><Icon icon="stnd:garden" width="1.25em" height="1.25em" /> <span>Your thought is planted!</span></h2>
     <button class="ghost icon" onclick={close} aria-label="Close">
       <Icon icon="close" />
     </button>
@@ -117,7 +117,7 @@
         Sign up for a <strong>free account</strong> to:
       </p>
       <ul class="benefit-list small rhythm-compact pl-0 text-left">
-        <li class="flex items-center gap-half"><span class="accent">✨</span> Keep your notes forever (no 7-day limit)</li>
+        <li class="flex items-center gap-half"><span class="accent"><Icon icon="stnd:garden" /></span> Keep your notes forever (no 7-day limit)</li>
         <li class="flex items-center gap-half"><span class="accent">🎨</span> Customize typography and themes</li>
         <li class="flex items-center gap-half"><span class="accent">🔒</span> Create private notes</li>
         <li class="flex items-center gap-half"><span class="accent">🌐</span> Get your own garden at <code class="font-mono">@username</code></li>

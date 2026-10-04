@@ -1,5 +1,8 @@
 <script>
   import { onMount } from "svelte";
+  import Icon from "@stnd/icon/Icon.svelte";
+  import Loader from "@stnd/icon/Loader.svelte";
+  import { signOut } from "@stnd/account/client";
   import { userStore } from "@modules/core/models/User";
   import { actions } from "astro:actions";
   import { launcherView } from "@stnd/launcher/launcher";
@@ -77,6 +80,36 @@
     launcherView("::login");
   }
 
+  // "Not this account?": sign out right here and go straight to the sign-in, so
+  // switching accounts does not mean leaving for another tab to log out first.
+  // The page reloads once signed out (the session lives in a cookie), and the
+  // mark below opens the sign-in on the other side of that reload.
+  const SWITCH_KEY = "stnd:connect-switch";
+  let switching = $state(false);
+  async function useAnotherAccount() {
+    switching = true;
+    try {
+      await signOut();
+    } catch (e) {
+      console.error(e);
+    }
+    try {
+      sessionStorage.setItem(SWITCH_KEY, String(Date.now()));
+    } catch {
+      /* storage blocked: they press Sign in */
+    }
+    window.location.reload();
+  }
+  onMount(() => {
+    try {
+      const at = Number(sessionStorage.getItem(SWITCH_KEY) || 0);
+      sessionStorage.removeItem(SWITCH_KEY);
+      if (at && Date.now() - at < 60 * 1000 && !userStore.get()?.isAuthenticated) startSignIn();
+    } catch {
+      /* nothing to resume */
+    }
+  });
+
   // Ready = signed in with a username. When that happens after a sign-in that
   // started on this page, hand the key over without asking again.
   let autoTried = false;
@@ -135,33 +168,44 @@
 </script>
 
 <div class="connect-app center-content py-3">
-  <div class="card border p-1-half rhythm" style="max-width: 420px; margin: 0 auto;">
+  <div class="card" style="max-width: 420px; margin: 0 auto;">
     {#if !currentUser?.isAuthenticated}
-      <div class="rhythm-compact center">
-        <div class="display muted">🌱</div>
-        <h2 class="mb-0">Connect {appLabel}</h2>
-        <p class="muted">Sign in to connect {appLabel} to your garden.</p>
-        <button class="btn primary mt" onclick={startSignIn}>
-          Sign in
-        </button>
+      <header>
+        <div>
+          <h2>Connect {appLabel}</h2>
+          <p>Sign in to connect {appLabel} to your garden.</p>
+        </div>
+        <Icon icon="stnd:garden" width="1.5rem" height="1.5rem" />
+      </header>
+      <div class="rhythm-compact">
+        <button class="btn primary w-full" onclick={startSignIn}>Sign in</button>
       </div>
     {:else if !currentUser?.username}
-      <div class="rhythm-compact center">
-        <div class="display muted">🌱</div>
-        <h2 class="mb-0">One more step</h2>
-        <p class="muted">Choose your username, the address of your garden, then {appLabel} can connect.</p>
-        <button class="btn primary mt" onclick={startSignIn}>
-          Choose a username
-        </button>
+      <header>
+        <div>
+          <h2>One more step</h2>
+          <p>Choose your username, the address of your garden, then {appLabel} can connect.</p>
+        </div>
+        <Icon icon="stnd:garden" width="1.5rem" height="1.5rem" />
+      </header>
+      <div class="rhythm-compact">
+        <button class="btn primary w-full" onclick={startSignIn}>Choose a username</button>
       </div>
+      <footer>
+        <button class="btn ghost small" onclick={useAnotherAccount} disabled={switching}>Use another account</button>
+      </footer>
     {:else if handedOff}
-      <div class="rhythm-compact center">
-        <div class="display muted">🌱</div>
-        <h2 class="mb-0">{appLabel} is connected</h2>
-        <p class="muted">Your browser may ask to open {appLabel}: say yes. You can close this tab afterwards.</p>
+      <header>
+        <div>
+          <h2>{appLabel} is connected</h2>
+          <p>Your browser may ask to open {appLabel}: say yes. You can close this tab afterwards.</p>
+        </div>
+        <Icon icon="stnd:garden" width="1.5rem" height="1.5rem" />
+      </header>
+      <div class="rhythm-compact">
         <p class="micro muted mb-0"><a href={handoffUrl}>Nothing happened? Open {appLabel} again</a></p>
         {#if app === "obsidian" && connectCode}
-          <div class="mt">
+          <div>
             <p class="micro muted">
               Obsidian did not open, or said &ldquo;Unrecognized URI action&rdquo;? Copy this code, then in Obsidian run
               <strong>Paste connection code</strong> (Settings, Standard Garden).
@@ -171,28 +215,40 @@
         {/if}
       </div>
     {:else if connecting}
-      <div class="rhythm-compact center">
-        <p class="muted">Connecting {appLabel}…</p>
-      </div>
+      <header>
+        <div>
+          <h2>Connecting {appLabel}</h2>
+        </div>
+        <Loader />
+      </header>
     {:else}
+      <header>
+        <div>
+          <h2>Connect {appLabel}</h2>
+          <p>
+            {appLabel} will be able to publish notes and read your stats as
+            <strong>@{currentUser.username}</strong>. Other apps you have connected stay as they are.
+          </p>
+        </div>
+        <Icon icon="stnd:garden" width="1.5rem" height="1.5rem" />
+      </header>
       <div class="rhythm-compact">
-        <h2 class="mb-0">Connect {appLabel}</h2>
-        <p class="muted micro mb">
-          {appLabel} will be able to publish notes and read your stats as
-          <strong>@{currentUser.username}</strong>. Other apps you have
-          connected stay as they are.
-        </p>
         {#if error}
-          <div class="callout compact mb" data-callout="warning">
+          <div class="callout compact" data-callout="warning">
             <div class="callout-content">
               <p class="micro mb-0">{error}</p>
             </div>
           </div>
         {/if}
-        <button class="btn primary" onclick={handleConnect} disabled={connecting}>
-          Connect {appLabel}
+        <button class="btn primary w-full" onclick={handleConnect} disabled={connecting}>
+          Connect {appLabel} as @{currentUser.username}
         </button>
       </div>
+      <footer>
+        <button class="btn ghost small" onclick={useAnotherAccount} disabled={switching}>
+          Not @{currentUser.username}? Use another account
+        </button>
+      </footer>
     {/if}
   </div>
 </div>

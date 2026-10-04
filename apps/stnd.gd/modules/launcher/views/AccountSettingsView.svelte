@@ -810,7 +810,7 @@
               </div>
               <div class="row-control">
                 <span class="counter-badge">
-                  <strong>{quotaData?.notesCount ?? "..."}</strong> {isPro ? "notes (Illimité 🌱)" : "notes (Illimité, 1 Go de stockage)"}
+                  <strong>{quotaData?.notesCount ?? "..."}</strong> {isPro ? "notes (Illimité)" : "notes (Illimité, 1 Go de stockage)"}
                 </span>
               </div>
             </div>
@@ -1300,7 +1300,7 @@
           <div class="pro-plan-card mb-1">
             <div class="plan-header">
               <div>
-                <span class="plan-tier-tag">Standard Pro 🌱</span>
+                <span class="plan-tier-tag">Standard Pro</span>
                 <h3 class="plan-price">80 $ / an</h3>
               </div>
               <button
@@ -1572,7 +1572,7 @@
                 <span class="subtitle">Nombre de notes publiables sur votre jardin.</span>
               </div>
               <div class="row-control">
-                <span class="code-badge">{isPro ? "Illimité 🌱" : "Illimité (Actuellement 10 max)"}</span>
+                <span class="code-badge">{isPro ? "Illimité" : "Illimité (Actuellement 10 max)"}</span>
               </div>
             </div>
           </div>
