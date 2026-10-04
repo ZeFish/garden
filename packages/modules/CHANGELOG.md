@@ -1,5 +1,11 @@
 # @stnd/folios
 
+## 0.8.0
+
+### Minor Changes
+
+- Auto-bumped @stnd/modules due to modified code.
+
 ## 0.7.0
 
 ### Minor Changes
