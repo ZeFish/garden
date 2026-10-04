@@ -23,6 +23,28 @@
   let error = $state("");
   let handedOff = $state(false);
   let handoffUrl = $state("");
+  // The same parameters the link carries, as one string to paste: for a phone,
+  // where Obsidian is often restarted while the browser is open and a link that
+  // arrives before plugins have loaded is dropped ("Unrecognized URI action").
+  let connectCode = $state("");
+  let codeCopied = $state(false);
+
+  function toBase64Url(text) {
+    return btoa(unescape(encodeURIComponent(text)))
+      .replace(/\+/g, "-")
+      .replace(/\//g, "_")
+      .replace(/=+$/, "");
+  }
+
+  async function copyCode() {
+    try {
+      await navigator.clipboard.writeText(connectCode);
+      codeCopied = true;
+      setTimeout(() => (codeCopied = false), 2500);
+    } catch {
+      /* the code stays on screen to select by hand */
+    }
+  }
 
   // Someone who opens this page already signed in gets the explicit button: it
   // shows which account is about to be connected. Someone who has just signed
@@ -93,6 +115,14 @@
       // this on its end); a link without one just gets none.
       if (connectState) url.searchParams.set("state", connectState);
       handoffUrl = url.toString();
+      connectCode = toBase64Url(
+        JSON.stringify({
+          key: data.apiKey,
+          username: data.username || "",
+          tier: data.tier || "",
+          state: connectState || "",
+        }),
+      );
       handedOff = true;
       connecting = false;
       window.location.href = handoffUrl;
@@ -130,6 +160,15 @@
         <h2 class="mb-0">{appLabel} is connected</h2>
         <p class="muted">Your browser may ask to open {appLabel}: say yes. You can close this tab afterwards.</p>
         <p class="micro muted mb-0"><a href={handoffUrl}>Nothing happened? Open {appLabel} again</a></p>
+        {#if app === "obsidian" && connectCode}
+          <div class="mt">
+            <p class="micro muted">
+              Obsidian did not open, or said &ldquo;Unrecognized URI action&rdquo;? Copy this code, then in Obsidian run
+              <strong>Paste connection code</strong> (Settings, Standard Garden).
+            </p>
+            <button class="btn small" onclick={copyCode}>{codeCopied ? "Copied" : "Copy connection code"}</button>
+          </div>
+        {/if}
       </div>
     {:else if connecting}
       <div class="rhythm-compact center">

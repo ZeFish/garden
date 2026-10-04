@@ -205,6 +205,12 @@ class StandardPlugin extends obsidian_1.Plugin {
       },
     });
 
+    this.addCommand({
+      id: "paste-connect-code",
+      name: "Paste connection code",
+      callback: () => this.garden.promptConnectCode(),
+    });
+
     // 2. Note Publishing & URLs
     this.addCommand({
       id: "publish-current-note",
