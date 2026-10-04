@@ -6,6 +6,7 @@ import Log from "@stnd/log";
 // on purpose (see the comment at the injectRoute() call site in loader.js).
 import { modules as moduleRegistry } from "virtual:stnd/module-domains";
 import { blockedModuleIds, isPathBlocked } from "@stnd/core/module-filter";
+import { withSecurityHeaders } from "./securityHeaders";
 
 const log = Log({ scope: "Middleware" });
 
@@ -45,7 +46,7 @@ const DYNAMIC_CSS_ENDPOINTS = [
 const STATIC_ASSET_REGEX =
   /\.(png|jpg|jpeg|gif|svg|css|js|woff|woff2|ttf|ico|map|json)$/;
 
-export const onRequest = defineMiddleware(async (context, next) => {
+const handle = defineMiddleware(async (context, next) => {
   const { url } = context;
 
   // ──────────────────────────────────────────────
@@ -114,4 +115,10 @@ export const onRequest = defineMiddleware(async (context, next) => {
   }
 
   return next();
+});
+
+/** Every response, whichever way it was produced, leaves with the security headers. */
+export const onRequest = defineMiddleware(async (context, next) => {
+  const response = await (handle as any)(context, next);
+  return withSecurityHeaders(response, context.url);
 });
