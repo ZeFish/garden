@@ -168,7 +168,7 @@
 </script>
 
 <div class="connect-app center-content py-4" style="padding-inline: var(--space);">
-  <article class="card" style="max-width: 420px; margin: 0 auto;">
+  <article class="card rhythm" style="max-width: 420px; margin: 0 auto;">
     {#if !currentUser?.isAuthenticated}
       <header>
         <h3>Connect {appLabel}</h3>
