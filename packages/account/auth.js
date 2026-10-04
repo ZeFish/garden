@@ -74,6 +74,9 @@ export function initAuth(env) {
     log.debug("[initAuth] Calling betterAuth(...)");
 
     const resolvedBaseURL = resolveConfigValue(accountConfig.baseURL, env);
+    const appName = accountConfig.rpName || env.RP_NAME || "Standard Garden";
+    const rawEmailFrom = accountConfig.emailFrom || env.EMAIL_FROM || "auth@standard.garden";
+    const fromHeader = rawEmailFrom.includes("<") ? rawEmailFrom : `${appName} <${rawEmailFrom}>`;
     const resolvedTrustedOrigins = resolveConfigValue(
       accountConfig.trustedOrigins,
       env,
@@ -181,7 +184,7 @@ export function initAuth(env) {
       plugins: [
         passkey({
           rpID: accountConfig.rpID || env.RP_ID || "localhost",
-          rpName: accountConfig.rpName || env.RP_NAME || "Standard Account",
+          rpName: appName,
         }),
         magicLink({
           sendMagicLink: async ({ email, token, url }) => {
@@ -201,9 +204,9 @@ export function initAuth(env) {
                   "Content-Type": "application/json",
                 },
                 body: JSON.stringify({
-                  from: accountConfig.emailFrom || "auth@standard.garden",
+                  from: fromHeader,
                   to: email,
-                  subject: `Your login link to ${accountConfig.rpName || "Standard App"}`,
+                  subject: `Your login link to ${appName}`,
                   headers: {
                     "List-Unsubscribe": `<${resolvedBaseURL || "https://standard.garden"}>, <mailto:support@standard.garden?subject=unsubscribe>`,
                   },
@@ -215,7 +218,7 @@ export function initAuth(env) {
                       <p style="margin-top:24px; color:#666; font-size:14px;">This link expires in 15 minutes.</p>
                       <hr style="border:none; border-top:1px solid #e5e7eb; margin:24px 0;" />
                       <p style="color:#888; font-size:12px; line-height:1.5; margin:0;">
-                        Vous recevez ce courriel suite à une demande de connexion sur ${accountConfig.rpName || "Standard Garden"}.<br />
+                        Vous recevez ce courriel suite à une demande de connexion sur ${appName}.<br />
                         Pour gérer vos préférences, vous désinscrire ou exercer votre droit à l'oubli, accédez à vos <a href="${resolvedBaseURL || "https://standard.garden"}" style="color:#444; text-decoration:underline;">paramètres de compte</a>.
                       </p>
                     </div>
@@ -246,7 +249,7 @@ export function initAuth(env) {
                   "Content-Type": "application/json",
                 },
                 body: JSON.stringify({
-                  from: accountConfig.emailFrom || "auth@standard.garden",
+                  from: fromHeader,
                   to: email,
                   subject: `Your login code: ${otp}`,
                   headers: {
@@ -255,14 +258,14 @@ export function initAuth(env) {
                   html: `
                     <div style="font-family: system-ui, sans-serif; max-width: 600px; margin: 0 auto; color: #111;">
                       <h1>Your Login Code</h1>
-                      <p>Use the following code to sign in to ${accountConfig.rpName || "Standard App"}:</p>
+                      <p>Use the following code to sign in to ${appName}:</p>
                       <div style="font-size: 32px; font-weight: bold; letter-spacing: 4px; padding: 20px; background: #f4f4f5; text-align: center; border-radius: 8px; margin: 24px 0;">
                         ${otp}
                       </div>
                       <p style="color:#666; font-size:14px;">This code expires in 10 minutes.</p>
                       <hr style="border:none; border-top:1px solid #e5e7eb; margin:24px 0;" />
                       <p style="color:#888; font-size:12px; line-height:1.5; margin:0;">
-                        Vous recevez ce courriel suite à une demande de connexion sur ${accountConfig.rpName || "Standard Garden"}.<br />
+                        Vous recevez ce courriel suite à une demande de connexion sur ${appName}.<br />
                         Pour gérer vos préférences, vous désinscrire ou exercer votre droit à l'oubli, accédez à vos <a href="${resolvedBaseURL || "https://standard.garden"}" style="color:#444; text-decoration:underline;">paramètres de compte</a>.
                       </p>
                     </div>
