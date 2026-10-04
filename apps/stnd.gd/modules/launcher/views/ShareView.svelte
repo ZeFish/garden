@@ -105,23 +105,14 @@
       </header>
       <div>
         <p class="muted micro">Perfect for sharing on social media</p>
-      <div
-        class="url-display flex items-center gap-half border radius p-half bg-surface-dark-2"
-      >
-        <code class="font-mono small flex-1 ellipsis px-half select-all">{shortUrl}</code>
-        <button
-          class="copy-btn"
-          onclick={copyShort}
-          aria-label="Copy short link"
-        >
-          {#if copiedShort}
-            <Icon icon="check" />
-          {:else}
-            <Icon icon="copy" />
-          {/if}
+        <code class="url-display block border radius p-half bg-surface-dark-2 font-mono small ellipsis select-all">{shortUrl}</code>
+      </div>
+      <footer class="flex-right">
+        <button class="btn small flex items-center gap-half" onclick={copyShort} aria-label="Copy short link">
+          <Icon icon={copiedShort ? "check" : "copy"} />
+          <span>{copiedShort ? "Copied" : "Copy"}</span>
         </button>
-      </div>
-      </div>
+      </footer>
     </article>
 
     <!-- Full Link Card (Secondary) -->
@@ -132,19 +123,14 @@
       </header>
       <div>
         <p class="muted micro">Complete URL with full domain</p>
-      <div
-        class="url-display flex items-center gap-half border radius p-half bg-surface-dark-2"
-      >
-        <code class="font-mono small flex-1 ellipsis px-half select-all">{longUrl}</code>
-        <button class="copy-btn" onclick={copyLong} aria-label="Copy full link">
-          {#if copiedLong}
-            <Icon icon="check" />
-          {:else}
-            <Icon icon="copy" />
-          {/if}
+        <code class="url-display block border radius p-half bg-surface-dark-2 font-mono small ellipsis select-all">{longUrl}</code>
+      </div>
+      <footer class="flex-right">
+        <button class="btn small flex items-center gap-half" onclick={copyLong} aria-label="Copy full link">
+          <Icon icon={copiedLong ? "check" : "copy"} />
+          <span>{copiedLong ? "Copied" : "Copy"}</span>
         </button>
-      </div>
-      </div>
+      </footer>
     </article>
 
     <!-- Native Share Button -->

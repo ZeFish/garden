@@ -78,21 +78,18 @@
   <article class="card share-card primary">
     <header>
       <h3>Your Note URL</h3>
-        <Icon icon="ph:link" width="1cap" height="1cap" />
+      <Icon icon="ph:link" width="1cap" height="1cap" />
     </header>
     <div>
       <p class="muted micro">Share this link with anyone</p>
-    <div class="url-display flex items-center gap-half border radius p-half bg-surface-dark-2">
-      <code class="font-mono small flex-1 ellipsis px-half select-all">{shortUrl}</code>
-      <button class="copy-btn" onclick={copyShort} aria-label="Copy short link">
-        {#if copiedShort}
-          <Icon icon="check" />
-        {:else}
-          <Icon icon="copy" />
-        {/if}
+      <code class="url-display block border radius p-half bg-surface-dark-2 font-mono small ellipsis select-all">{shortUrl}</code>
+    </div>
+    <footer class="flex-right">
+      <button class="btn small flex items-center gap-half" onclick={copyShort} aria-label="Copy short link">
+        <Icon icon={copiedShort ? "check" : "copy"} />
+        <span>{copiedShort ? "Copied" : "Copy"}</span>
       </button>
-    </div>
-    </div>
+    </footer>
   </article>
 
   <!-- 7-Day Rule Callout -->

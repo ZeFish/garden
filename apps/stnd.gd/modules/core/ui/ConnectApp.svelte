@@ -176,8 +176,10 @@
       </header>
       <div>
         <p>Sign in to connect {appLabel} to your garden.</p>
-        <button class="btn primary w-full" onclick={startSignIn}>Sign in</button>
       </div>
+      <footer class="flex-right">
+        <button class="btn primary" onclick={startSignIn}>Sign in</button>
+      </footer>
     {:else if !currentUser?.username}
       <header>
         <h3>One more step</h3>
@@ -185,10 +187,10 @@
       </header>
       <div>
         <p>Choose your username, the address of your garden, then {appLabel} can connect.</p>
-        <button class="btn primary w-full" onclick={startSignIn}>Choose a username</button>
       </div>
       <footer class="flex-right">
         <button class="btn ghost small" onclick={useAnotherAccount} disabled={switching}>Use another account</button>
+        <button class="btn primary" onclick={startSignIn}>Choose a username</button>
       </footer>
     {:else if handedOff}
       <header>
@@ -197,17 +199,19 @@
       </header>
       <div>
         <p>Your browser may ask to open {appLabel}: say yes. You can close this tab afterwards.</p>
-        <p class="micro muted mb-0"><a href={handoffUrl}>Nothing happened? Open {appLabel} again</a></p>
+        <p class="micro muted"><a href={handoffUrl}>Nothing happened? Open {appLabel} again</a></p>
         {#if app === "obsidian" && connectCode}
-          <div>
-            <p class="micro muted">
-              Obsidian did not open, or said &ldquo;Unrecognized URI action&rdquo;? Copy this code, then in Obsidian run
-              <strong>Paste connection code</strong> (Settings, Standard Garden).
-            </p>
-            <button class="btn small" onclick={copyCode}>{codeCopied ? "Copied" : "Copy connection code"}</button>
-          </div>
+          <p class="micro muted">
+            Obsidian did not open, or said &ldquo;Unrecognized URI action&rdquo;? Copy this code, then in Obsidian run
+            <strong>Paste connection code</strong> (Settings, Standard Garden).
+          </p>
         {/if}
       </div>
+      {#if app === "obsidian" && connectCode}
+        <footer class="flex-right">
+          <button class="btn" onclick={copyCode}>{codeCopied ? "Copied" : "Copy connection code"}</button>
+        </footer>
+      {/if}
     {:else if connecting}
       <header>
         <h3>Connecting {appLabel}</h3>
@@ -230,13 +234,13 @@
             </div>
           </div>
         {/if}
-        <button class="btn primary w-full" onclick={handleConnect} disabled={connecting}>
-          Connect {appLabel} as @{currentUser.username}
-        </button>
       </div>
       <footer class="flex-right">
         <button class="btn ghost small" onclick={useAnotherAccount} disabled={switching}>
           Not @{currentUser.username}? Use another account
+        </button>
+        <button class="btn primary" onclick={handleConnect} disabled={connecting}>
+          Connect {appLabel}
         </button>
       </footer>
     {/if}
