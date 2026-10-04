@@ -7,16 +7,16 @@
 
 <svg
   class="stnd-loader {className}"
-  viewBox="0 0 24 24"
+  viewBox="0 0 21 21"
   fill="currentColor"
   role="img"
   aria-label={label}
   xmlns="http://www.w3.org/2000/svg"
 >
-  <rect x="3" y="3" width="8" height="8" />
-  <rect x="13" y="3" width="8" height="8" />
+  <rect x="0" y="0" width="8" height="8" />
+  <rect x="13" y="0" width="8" height="8" />
   <rect x="13" y="13" width="8" height="8" />
-  <rect x="3" y="13" width="8" height="8" />
+  <rect x="0" y="13" width="8" height="8" />
 </svg>
 
 <style>
