@@ -78,7 +78,9 @@ export default defineConfig({
       title: "Standard Garden",
       logLevel: "INFO",
       moduleFolder: "modules",
-      moduleLoad: ["@stnd/account"],
+      moduleLoad: ["@stnd/account", "@stnd/modules/security-txt"],
+      // /.well-known/security.txt: where to report a vulnerability.
+      securityTxt: { contact: "mailto:hello@standard.garden" },
       // The framework's security headers (@stnd/modules/headers) enforce a content
       // policy by default. This app is the exception: report-only until the
       // violations counted at /api/csp-report stay empty (writer, sign-in and
