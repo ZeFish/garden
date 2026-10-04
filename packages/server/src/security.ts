@@ -19,7 +19,11 @@
  *    with `security.hsts` once every subdomain has been checked.
  */
 
-/** "report-only" logs violations without blocking; "enforce" blocks; "off" sends no policy. */
+/**
+ * "enforce" blocks (the default: a site is protected unless it says otherwise);
+ * "report-only" logs violations without blocking, to watch a policy before
+ * trusting it; "off" sends no policy.
+ */
 export type CspMode = "report-only" | "enforce" | "off";
 
 /** Sources per directive, e.g. `{ "script-src": ["https://plausible.example.com"] }`. */
@@ -29,7 +33,7 @@ export interface SecurityOptions {
   /** `false` turns every header here off. */
   enabled?: boolean;
   csp?: {
-    /** Defaults to "report-only": a new policy must never break a page before it has been watched. */
+    /** Defaults to "enforce". Use "report-only" for a site whose sources are not all known yet. */
     mode?: CspMode;
     /** Sources added to the framework's defaults, per directive. */
     extend?: CspSources;
@@ -55,6 +59,8 @@ export const DEFAULT_REPORT_URI = "/api/csp-report";
  *  - fonts.googleapis.com / fonts.gstatic.com   the font picker
  *  - use.typekit.net        Adobe fonts
  *  - YouTube / Vimeo        the video embeds of @stnd/press
+ *  - *.cloudflareinsights.com   Cloudflare's own web analytics, which it injects
+ *                           into every page of a site that has it on
  * A public CDN in `script-src` is a wide door (jsDelivr serves any npm package):
  * self-hosting these, or pinning them with integrity hashes, is the next step.
  */
@@ -62,7 +68,13 @@ export const BASE_DIRECTIVES: Record<string, string[]> = {
   "default-src": ["'self'"],
   // Inline scripts and styles are part of how pages are built (island
   // bootstrap, theme tokens); a nonce-based policy is the step after that.
-  "script-src": ["'self'", "'unsafe-inline'", "https://cdnjs.cloudflare.com", "https://cdn.jsdelivr.net"],
+  "script-src": [
+    "'self'",
+    "'unsafe-inline'",
+    "https://cdnjs.cloudflare.com",
+    "https://cdn.jsdelivr.net",
+    "https://static.cloudflareinsights.com",
+  ],
   "style-src": [
     "'self'",
     "'unsafe-inline'",
@@ -76,7 +88,7 @@ export const BASE_DIRECTIVES: Record<string, string[]> = {
   "img-src": ["'self'", "data:", "blob:", "https:"],
   "media-src": ["'self'", "blob:", "https:"],
   "font-src": ["'self'", "data:", "https://use.typekit.net", "https://cdn.jsdelivr.net", "https://fonts.gstatic.com"],
-  "connect-src": ["'self'", "https://cdn.jsdelivr.net"],
+  "connect-src": ["'self'", "https://cdn.jsdelivr.net", "https://cloudflareinsights.com"],
   "frame-src": ["https://www.youtube-nocookie.com", "https://player.vimeo.com"],
   "worker-src": ["'self'", "blob:"],
   "object-src": ["'self'"],
@@ -118,7 +130,7 @@ export function securityHeaders(url: URL, contentType: string, options: Security
   const hsts = options.hsts === undefined ? "max-age=31536000" : options.hsts;
   if (hsts && url.protocol === "https:") headers["Strict-Transport-Security"] = hsts;
   // A policy is only worth sending with a page.
-  const mode = options.csp?.mode ?? "report-only";
+  const mode = options.csp?.mode ?? "enforce";
   if (mode !== "off" && /text\/html/i.test(contentType)) {
     headers[mode === "enforce" ? "Content-Security-Policy" : "Content-Security-Policy-Report-Only"] =
       buildContentSecurityPolicy(options.csp);

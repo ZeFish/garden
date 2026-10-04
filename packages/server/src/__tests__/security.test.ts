@@ -5,19 +5,20 @@ const https = new URL("https://example.com/guide");
 const REPORT_ONLY = "Content-Security-Policy-Report-Only";
 
 describe("security headers", () => {
-  it("gives a page the basics, HSTS and a report-only content policy by default", () => {
+  it("gives a page the basics, HSTS and an enforced content policy by default", () => {
     const h = securityHeaders(https, "text/html; charset=utf-8");
     expect(h["X-Content-Type-Options"]).toBe("nosniff");
     expect(h["Referrer-Policy"]).toBe("strict-origin-when-cross-origin");
     expect(h["X-Frame-Options"]).toBe("SAMEORIGIN");
     expect(h["Strict-Transport-Security"]).toBe("max-age=31536000"); // no preload, no includeSubDomains
-    expect(h[REPORT_ONLY]).toBe(buildContentSecurityPolicy());
-    expect(h["Content-Security-Policy"]).toBeUndefined();
+    expect(h["Content-Security-Policy"]).toBe(buildContentSecurityPolicy());
+    expect(h[REPORT_ONLY]).toBeUndefined();
   });
 
-  it("enforces only when asked, and sends no policy when off", () => {
-    expect(securityHeaders(https, "text/html", { csp: { mode: "enforce" } })["Content-Security-Policy"]).toBeTruthy();
-    expect(securityHeaders(https, "text/html", { csp: { mode: "enforce" } })[REPORT_ONLY]).toBeUndefined();
+  it("only watches when asked to, and sends no policy when off", () => {
+    const watch = securityHeaders(https, "text/html", { csp: { mode: "report-only" } });
+    expect(watch[REPORT_ONLY]).toBeTruthy();
+    expect(watch["Content-Security-Policy"]).toBeUndefined();
     const off = securityHeaders(https, "text/html", { csp: { mode: "off" } });
     expect(Object.keys(off).some((k) => /content-security/i.test(k))).toBe(false);
     expect(off["X-Content-Type-Options"]).toBe("nosniff");
