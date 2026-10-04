@@ -92,6 +92,9 @@ class StandardPlugin extends obsidian_1.Plugin {
       MyceliumFeature,
     } = require("./src/features/mycelium/index.js");
     const {
+      OnlineFollowUpFeature,
+    } = require("./src/features/online-follow-up/index.js");
+    const {
       FeedFeature,
     } = require("./src/features/feed/index.js");
 
@@ -108,6 +111,10 @@ class StandardPlugin extends obsidian_1.Plugin {
     this.publishStatus = new PublishStatusFeature(this.app, this);
     functionalInstances.push(this.publishStatus);
     functionalInstances.push(new FeedFeature(this.app, this));
+    // A note that leaves the vault (deleted, moved out, switched off) is offered
+    // for removal from the garden too.
+    this.onlineFollowUp = new OnlineFollowUpFeature(this.app, this);
+    functionalInstances.push(this.onlineFollowUp);
     if (this.settings.enableSyntaxPreview) {
       this.syntaxPreview = new SyntaxPreviewFeature(this.app, this);
       functionalInstances.push(this.syntaxPreview);

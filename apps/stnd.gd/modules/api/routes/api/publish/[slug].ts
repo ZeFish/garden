@@ -79,7 +79,7 @@ export async function PUT({ params, request, locals }: any) {
     }
 
     // 3. URL slug (from the client's filename) — the fallback.
-    const urlSlug = params.slug;
+    const urlSlug = slugParam(params);
     if (!urlSlug) {
       return json({ error: "Missing slug parameter" }, 400);
     }
@@ -343,7 +343,7 @@ export async function GET({ params, request, locals }: any) {
     );
     if (limited) return limited;
 
-    const slug = params.slug;
+    const slug = slugParam(params);
     if (!slug) {
       return json({ error: "Missing slug parameter" }, 400);
     }
@@ -497,7 +497,7 @@ export async function DELETE({ params, request, locals }: any) {
     );
     if (limited) return limited;
 
-    const slug = params.slug;
+    const slug = slugParam(params);
     if (!slug) {
       return json({ error: "Missing slug parameter" }, 400);
     }
@@ -555,6 +555,11 @@ export async function OPTIONS() {
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
+
+/** The slug of the route. A client that still encodes the slash of a permalink ("a%2Fb") is understood too. */
+function slugParam(params: any): string {
+  return String(params?.slug ?? "").replace(/%2F/gi, "/");
+}
 
 function json(data: any, status = 200) {
   return new Response(JSON.stringify(data), {
