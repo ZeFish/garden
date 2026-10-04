@@ -171,24 +171,20 @@
   <div class="card" style="max-width: 420px; margin: 0 auto;">
     {#if !currentUser?.isAuthenticated}
       <header>
-        <div>
-          <h3>Connect {appLabel}</h3>
-          <p>Sign in to connect {appLabel} to your garden.</p>
-        </div>
+        <h3>Connect {appLabel}</h3>
         <Icon icon="stnd:garden" width="1.5rem" height="1.5rem" />
       </header>
       <div class="rhythm-compact">
+        <p>Sign in to connect {appLabel} to your garden.</p>
         <button class="btn primary w-full" onclick={startSignIn}>Sign in</button>
       </div>
     {:else if !currentUser?.username}
       <header>
-        <div>
-          <h3>One more step</h3>
-          <p>Choose your username, the address of your garden, then {appLabel} can connect.</p>
-        </div>
+        <h3>One more step</h3>
         <Icon icon="stnd:garden" width="1.5rem" height="1.5rem" />
       </header>
       <div class="rhythm-compact">
+        <p>Choose your username, the address of your garden, then {appLabel} can connect.</p>
         <button class="btn primary w-full" onclick={startSignIn}>Choose a username</button>
       </div>
       <footer>
@@ -196,13 +192,11 @@
       </footer>
     {:else if handedOff}
       <header>
-        <div>
-          <h3>{appLabel} is connected</h3>
-          <p>Your browser may ask to open {appLabel}: say yes. You can close this tab afterwards.</p>
-        </div>
+        <h3>{appLabel} is connected</h3>
         <Icon icon="stnd:garden" width="1.5rem" height="1.5rem" />
       </header>
       <div class="rhythm-compact">
+        <p>Your browser may ask to open {appLabel}: say yes. You can close this tab afterwards.</p>
         <p class="micro muted mb-0"><a href={handoffUrl}>Nothing happened? Open {appLabel} again</a></p>
         {#if app === "obsidian" && connectCode}
           <div>
@@ -216,23 +210,19 @@
       </div>
     {:else if connecting}
       <header>
-        <div>
-          <h3>Connecting {appLabel}</h3>
-        </div>
+        <h3>Connecting {appLabel}</h3>
         <Loader />
       </header>
     {:else}
       <header>
-        <div>
-          <h3>Connect {appLabel}</h3>
-          <p>
-            {appLabel} will be able to publish notes and read your stats as
-            <strong>@{currentUser.username}</strong>. Other apps you have connected stay as they are.
-          </p>
-        </div>
+        <h3>Connect {appLabel}</h3>
         <Icon icon="stnd:garden" width="1.5rem" height="1.5rem" />
       </header>
       <div class="rhythm-compact">
+        <p>
+          {appLabel} will be able to publish notes and read your stats as
+          <strong>@{currentUser.username}</strong>. Other apps you have connected stay as they are.
+        </p>
         {#if error}
           <div class="callout compact" data-callout="warning">
             <div class="callout-content">
