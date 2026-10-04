@@ -22,6 +22,7 @@ import Log from "@stnd/log";
 import { getCorsHeaders } from "@stnd/server/cors";
 import { rateLimit } from "../../../rate-limit";
 import Author from "@modules/core/models/Author";
+import { recordAsset } from "@modules/core/models/noteAssets";
 import {
   assertStorageQuota,
   MAX_FILE_SIZE_BYTES,
@@ -127,6 +128,15 @@ export async function POST({ request, locals }: any) {
         httpMetadata: { contentType: file.type },
       });
     }
+
+    // The ledger: every upload is recorded with its size, whether or not a note
+    // exists yet (the quota is computed from it).
+    await recordAsset(root.db, {
+      key: r2Key,
+      ownerId: user.id,
+      size: file.size,
+      contentType: file.type,
+    });
 
     // 4. Try to record this attachment in the attachments table when possible.
     // We can't know the note's nano_id yet (the note may not exist), so we

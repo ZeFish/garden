@@ -1,21 +1,55 @@
 /**
  * Standard Garden — Nightly Maintenance & Compost Worker
  *
- * Runs nightly at 04:00 UTC (midnight EST) to preserve ecosystem health:
- * 1. Composts expired anonymous notes (> 7 days) and moderated notes (composted = 1).
- * 2. Purges orphaned R2 objects (attachments/images not referenced by any active note).
- *    Safety guard: Objects younger than 24h are never deleted.
- * 3. Captures a database and storage health snapshot.
- * 4. Writes a daily health journal to D1 (maintenance_logs) and R2 (system/maintenance-latest.json).
+ * Runs nightly at 04:00 UTC and keeps the whole service in order:
  *
- * Can also be triggered via HTTP:
- *   GET  /status                -> Returns latest health status from D1 & R2
- *   POST /run[?dry_run=true]    -> Runs maintenance (optionally simulating deletions)
+ *  1. Compost         expired anonymous notes and moderated ones (composted = 1)
+ *  2. Backup          the whole D1 database into the bucket (30 days kept)
+ *  3. Ledger          rebuild `assets` and `note_assets` from the notes themselves,
+ *                     so what the quota counts and what a file is used by cannot drift
+ *  4. Sweep           delete files nothing has used for 48 hours (500 a night at most,
+ *                     manifest written first), and markdown copies of vanished notes
+ *  5. Health          checks of the database, migrations, storage, broken images,
+ *                     protected notes, private vectors, leftover rows, and the site
+ *                     itself seen from outside
+ *  6. Journal         one row in D1 (maintenance_logs) and one file in the bucket,
+ *                     and an e-mail if something failed (RESEND_API_KEY + ALERT_EMAIL)
+ *
+ * Every step is isolated: one that fails is reported and the others still run.
+ * The first thing in the journal is therefore never "nothing": a run that cannot
+ * finish says where it stopped.
+ *
+ * HTTP (a MAINTENANCE_KEY secret is required for anything that changes data):
+ *   GET  /status                       latest journal entries
+ *   GET  /health                       health checks only, nothing changed
+ *   POST /run?dry_run=true             the whole run, changing nothing
+ *   POST /run?key=...                  the whole run
  */
+import {
+  chunk,
+  isNoteCopy,
+  listBucket,
+  placeholders,
+  scanNotes,
+} from "./lib/refs.js";
+import { reconcileLedger, sweepAssets, sweepNoteCopies } from "./lib/ledger.js";
+import {
+  checkAccounts,
+  checkBackup,
+  checkChildRows,
+  checkDatabase,
+  checkMigrations,
+  checkPreviousRun,
+  checkPrivateVectors,
+  checkProtectedNotes,
+  checkRateLimits,
+  checkSite,
+  checkStorage,
+  overall,
+} from "./lib/health.js";
 
 const BATCH_SIZE = 100;
 const MAX_BATCHES = 20; // 2000 notes max per run
-const PROTECTED_AGE_MS = 24 * 60 * 60 * 1000; // 24 hours
 const BACKUP_RETENTION_MS = 30 * 24 * 60 * 60 * 1000; // 30 days rolling backup retention
 
 export default {
@@ -26,31 +60,30 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const path = url.pathname;
+    const dryRun = url.searchParams.get("dry_run") === "true";
 
-    // Optional authentication check if MAINTENANCE_KEY is configured
-    if (env.MAINTENANCE_KEY) {
-      const authHeader = request.headers.get("x-maintenance-key") || url.searchParams.get("key");
-      if (authHeader !== env.MAINTENANCE_KEY) {
-        return jsonResponse({ error: "Unauthorized" }, 401);
-      }
+    // Everything needs the key, and without a configured key nothing is served:
+    // this worker can delete files, so it is never open.
+    const given = request.headers.get("x-maintenance-key") || url.searchParams.get("key");
+    if (!env.MAINTENANCE_KEY || given !== env.MAINTENANCE_KEY) {
+      return jsonResponse({ error: "Unauthorized" }, 401);
     }
 
     if (path === "/status" && request.method === "GET") {
       try {
-        const { results } = await env.DB.prepare(
-          "SELECT * FROM maintenance_logs ORDER BY executed_at DESC LIMIT 5"
-        ).all();
-        return jsonResponse({
-          status: "ok",
-          recentLogs: results || []
-        });
+        const { results } = await env.DB.prepare("SELECT * FROM maintenance_logs ORDER BY executed_at DESC LIMIT 5").all();
+        return jsonResponse({ status: "ok", recentLogs: results || [] });
       } catch (err) {
         return jsonResponse({ error: err.message }, 500);
       }
     }
 
+    if (path === "/health" && request.method === "GET") {
+      const report = await runMaintenance(env, { dryRun: true, trigger: "http-health" });
+      return jsonResponse({ status: report.status, checks: report.checks }, 200);
+    }
+
     if ((path === "/run" || path === "/compost") && (request.method === "POST" || request.method === "GET")) {
-      const dryRun = url.searchParams.get("dry_run") === "true";
       try {
         const report = await runMaintenance(env, { dryRun, trigger: "http" });
         return jsonResponse(report, 200);
@@ -61,15 +94,90 @@ export default {
 
     return jsonResponse({
       name: "standard-garden-compost",
-      version: "1.1.0",
-      description: "Nightly maintenance, compost & orphan R2 cleaner",
-      routes: ["GET /status", "POST /run?dry_run=true"]
+      version: "1.2.0",
+      description: "Nightly maintenance, storage ledger, sweep and health checks",
+      routes: ["GET /status", "GET /health", "POST /run?dry_run=true"],
     });
-  }
+  },
 };
 
+/** One step: run it, never let it stop the others. */
+async function step(name, errors, fn, fallback) {
+  try {
+    return await fn();
+  } catch (err) {
+    errors.push(`${name}: ${err.message}`);
+    return fallback;
+  }
+}
+
+/** Compost expired anonymous notes and moderated notes, in bulk (a few calls per 100 notes). */
+async function compostExpired(env, dryRun, errors) {
+  const { DB: db, GARDEN_BUCKET: bucket, VECTORIZE: vectors } = env;
+  let composted = 0;
+  for (let batch = 0; batch < MAX_BATCHES; batch++) {
+    const res = await db
+      .prepare(
+        `SELECT nano_id, content_r2_key FROM notes
+         WHERE (expires_at IS NOT NULL AND datetime(expires_at) <= datetime('now'))
+            OR composted = 1
+         LIMIT ?`,
+      )
+      .bind(BATCH_SIZE)
+      .all();
+    const notes = res.results || [];
+    if (!notes.length) break;
+    composted += notes.length;
+    if (dryRun) break; // a dry run only counts the first page
+
+    const ids = notes.map((n) => n.nano_id);
+    const copies = notes.map((n) => n.content_r2_key).filter(Boolean);
+    if (bucket && copies.length) await step("compost: R2 copies", errors, () => bucket.delete(copies));
+    if (vectors) await step("compost: vectors", errors, () => vectors.deleteByIds(ids));
+    // The files these notes used are NOT deleted here: a file can sit in another
+    // note too. The ledger step below marks the ones nothing uses any more.
+    const statements = [];
+    for (const part of chunk(ids, 90)) {
+      const marks = placeholders(part.length);
+      for (const [table, column] of [
+        ["search_index", "nano_id"],
+        ["edges", "source_id"],
+        ["mycelial_grafts", "source_id"],
+        ["attachments", "nano_id"],
+        ["note_assets", "nano_id"],
+        ["note_views", "nano_id"],
+        ["referrers", "nano_id"],
+        ["reports", "nano_id"],
+        ["notes", "nano_id"],
+      ]) {
+        statements.push(db.prepare(`DELETE FROM ${table} WHERE ${column} IN (${marks})`).bind(...part));
+      }
+    }
+    for (const part of chunk(statements, 50)) await db.batch(part);
+    if (notes.length < BATCH_SIZE) break;
+  }
+  return composted;
+}
+
+async function sendAlert(env, report) {
+  if (!env.RESEND_API_KEY || !env.ALERT_EMAIL) return false;
+  const bad = report.checks.filter((c) => c.status === "fail");
+  const lines = [report.summary, "", ...bad.map((c) => `✗ ${c.id}: ${c.detail}`), ...report.errors.map((e) => `! ${e}`)];
+  const res = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      from: env.ALERT_FROM || "Standard Garden <onboarding@resend.dev>",
+      to: [env.ALERT_EMAIL],
+      subject: `Standard Garden: ${bad.length} check(s) failed`,
+      text: lines.join("\n"),
+    }),
+  });
+  return res.ok;
+}
+
 /**
- * Executes full maintenance pipeline
+ * Executes the full maintenance pipeline.
  */
 export async function runMaintenance(env, options = {}) {
   const startTime = Date.now();
@@ -77,219 +185,69 @@ export async function runMaintenance(env, options = {}) {
   const trigger = options.trigger || "manual";
   const db = env.DB;
   const bucket = env.GARDEN_BUCKET;
-
-  let totalNotesComposted = 0;
-  let totalCompostBytes = 0;
-  let totalOrphansPurged = 0;
-  let totalOrphanBytes = 0;
+  const vectors = env.VECTORIZE;
+  const fetchImpl = options.fetch || fetch;
   const errors = [];
+  const checks = [];
 
-  // ──────────────────────────────────────────────────────────────────────────
-  // 1. Compost Expired Anonymous Notes & Moderated Notes
-  // ──────────────────────────────────────────────────────────────────────────
-  for (let batch = 0; batch < MAX_BATCHES; batch++) {
-    let expired = [];
-    try {
-      const res = await db
-        .prepare(
-          `SELECT nano_id, content_r2_key FROM notes
-           WHERE (expires_at IS NOT NULL AND datetime(expires_at) <= datetime('now'))
-              OR composted = 1
-           LIMIT ?`
-        )
-        .bind(BATCH_SIZE)
-        .all();
-      expired = res.results || [];
-    } catch (err) {
-      errors.push(`Failed to query expired notes: ${err.message}`);
-      break;
-    }
+  // Read the previous run before this one writes its own journal entry.
+  checks.push(await checkPreviousRun(db));
 
-    if (!expired || expired.length === 0) break;
+  // 1. Compost
+  const notesComposted = await step("compost", errors, () => compostExpired(env, dryRun, errors), 0);
 
-    for (const note of expired) {
-      const nanoId = note.nano_id;
+  // 2. Backup first among the heavy steps: it is the one that must not be starved.
+  const d1Backup = bucket && db
+    ? await step("backup", errors, () => exportD1Backup(db, bucket, { dryRun }), null)
+    : null;
 
-      // 1.1 R2: note content object
-      if (note.content_r2_key && bucket) {
-        try {
-          const head = await bucket.head(note.content_r2_key);
-          if (head) totalCompostBytes += head.size || 0;
-          if (!dryRun) {
-            await bucket.delete(note.content_r2_key);
-          }
-        } catch (err) {
-          errors.push(`R2 content delete failed for ${nanoId}: ${err.message}`);
-        }
-      }
+  // 3. Read the bucket and the notes once; the next steps all work from these.
+  const objects = bucket ? await step("list bucket", errors, () => listBucket(bucket), null) : null;
+  const scan = await step("scan notes", errors, () => scanNotes(db), null);
 
-      // 1.2 R2: note attachments
-      try {
-        const { results: attachments } = await db
-          .prepare("SELECT id FROM attachments WHERE nano_id = ?")
-          .bind(nanoId)
-          .all();
-
-        for (const row of attachments || []) {
-          if (!row.id || !bucket) continue;
-          try {
-            const head = await bucket.head(row.id);
-            if (head) totalCompostBytes += head.size || 0;
-            if (!dryRun) {
-              await bucket.delete(row.id);
-            }
-          } catch (err) {
-            errors.push(`R2 attachment delete failed (${row.id}): ${err.message}`);
-          }
-        }
-      } catch (err) {
-        errors.push(`Attachment lookup failed for ${nanoId}: ${err.message}`);
-      }
-
-      // 1.3 Vectorize: purge embeddings if binding exists
-      if (env.VECTORIZE && !dryRun) {
-        try {
-          await env.VECTORIZE.deleteByIds([nanoId]);
-        } catch (err) {
-          errors.push(`Vectorize delete failed for ${nanoId}: ${err.message}`);
-        }
-      }
-
-      // 1.4 DB rows: cascading cleanup
-      if (!dryRun) {
-        try {
-          await db.batch([
-            db.prepare("DELETE FROM search_index WHERE nano_id = ?").bind(nanoId),
-            db.prepare("DELETE FROM edges WHERE source_id = ?").bind(nanoId),
-            db.prepare("DELETE FROM mycelial_grafts WHERE source_id = ?").bind(nanoId),
-            db.prepare("DELETE FROM attachments WHERE nano_id = ?").bind(nanoId),
-            db.prepare("DELETE FROM note_views WHERE nano_id = ?").bind(nanoId),
-            db.prepare("DELETE FROM referrers WHERE nano_id = ?").bind(nanoId),
-            db.prepare("DELETE FROM reports WHERE nano_id = ?").bind(nanoId),
-            db.prepare("DELETE FROM notes WHERE nano_id = ?").bind(nanoId),
-          ]);
-        } catch (err) {
-          errors.push(`DB cleanup failed for note ${nanoId}: ${err.message}`);
-        }
-      }
-
-      totalNotesComposted++;
-    }
-
-    if (expired.length < BATCH_SIZE) break;
-  }
-
-  // ──────────────────────────────────────────────────────────────────────────
-  // 2. Scan & Purge Orphan R2 Objects
-  // ──────────────────────────────────────────────────────────────────────────
-  if (bucket) {
-    try {
-      // 2.1 Build active keys lookup sets from D1
-      const activeKeys = new Set();
-
-      const { results: noteKeys } = await db
-        .prepare("SELECT DISTINCT content_r2_key FROM notes WHERE content_r2_key IS NOT NULL")
-        .all();
-      for (const row of noteKeys || []) {
-        if (row.content_r2_key) activeKeys.add(row.content_r2_key);
-      }
-
-      const { results: attachmentKeys } = await db
-        .prepare("SELECT DISTINCT id FROM attachments WHERE id IS NOT NULL")
-        .all();
-      for (const row of attachmentKeys || []) {
-        if (row.id) activeKeys.add(row.id);
-      }
-
-      // 2.2 List bucket objects and detect unreferenced ones
-      let cursor = undefined;
-      const now = Date.now();
-
-      do {
-        const list = await bucket.list({ cursor, limit: 1000 });
-        for (const obj of list.objects || []) {
-          // Guard: Preserve system files and logs
-          if (obj.key.startsWith("system/") || obj.key.startsWith("_")) {
-            continue;
-          }
-
-          // Safety guard: Never delete files uploaded less than 24 hours ago
-          const uploadedTime = obj.uploaded ? obj.uploaded.getTime() : 0;
-          if (now - uploadedTime < PROTECTED_AGE_MS) {
-            continue;
-          }
-
-          // If the key is not in active note or attachment records
-          if (!activeKeys.has(obj.key)) {
-            // Secondary safety check: check if key is embedded in any note's markdown body
-            // `instr`, not `LIKE`: D1 rejects a LIKE pattern over 50 bytes
-            // ("pattern too complex") and a file key is longer than that, which
-            // aborted this whole scan at its first candidate.
-            const { results: contentMatches } = await db
-              .prepare("SELECT nano_id FROM notes WHERE instr(content, ?) > 0 LIMIT 1")
-              .bind(obj.key)
-              .all();
-
-            if (contentMatches && contentMatches.length > 0) {
-              // Still actively referenced inside text, skip!
-              continue;
-            }
-
-            // Confirmed orphan!
-            if (!dryRun) {
-              await bucket.delete(obj.key);
-            }
-            totalOrphansPurged++;
-            totalOrphanBytes += obj.size || 0;
-          }
-        }
-
-        cursor = list.truncated ? list.cursor : undefined;
-      } while (cursor);
-    } catch (err) {
-      errors.push(`R2 orphan scan error: ${err.message}`);
+  let reconcile = null;
+  let sweep = { candidates: 0, removed: 0, bytes: 0, sample: [], manifestKey: null };
+  let noteCopies = { removed: 0, bytes: 0, sample: [] };
+  if (objects && scan) {
+    reconcile = await step("ledger", errors, () => reconcileLedger({ db, objects, scan, dryRun }), null);
+    if (reconcile) {
+      sweep = await step("sweep", errors, () => sweepAssets({ db, bucket, objects, scan, dryRun }), sweep);
+      noteCopies = await step("sweep note copies", errors, () => sweepNoteCopies({ db, bucket, objects, scan, dryRun }), noteCopies);
     }
   }
 
-  // ──────────────────────────────────────────────────────────────────────────
-  // 3. Platform Health Snapshot
-  // ──────────────────────────────────────────────────────────────────────────
+  // 5. Health
+  checks.push(await checkDatabase(db));
+  checks.push(await checkMigrations(db));
+  checks.push(checkBackup(d1Backup));
+  if (objects && scan && reconcile) checks.push(...checkStorage({ objects, scan, reconcile, sweep, noteCopies }));
+  else checks.push({ id: "storage", status: "fail", detail: "the bucket or the notes could not be read: " + errors.join("; ") });
+  checks.push(await checkChildRows(db, { dryRun }));
+  checks.push(await checkRateLimits(db, { dryRun }));
+  if (scan) checks.push(await checkProtectedNotes(scan, vectors));
+  checks.push(await checkPrivateVectors(db, vectors));
+  checks.push(await checkAccounts(db));
+  checks.push(await checkSite(db, fetchImpl));
+
   let dbNotesCount = 0;
   let dbUsersCount = 0;
   try {
-    const notesCountRow = await db.prepare("SELECT COUNT(*) as count FROM notes WHERE composted = 0").first();
-    dbNotesCount = notesCountRow ? Number(notesCountRow.count) : 0;
-
-    const usersCountRow = await db.prepare("SELECT COUNT(*) as count FROM user").first();
-    dbUsersCount = usersCountRow ? Number(usersCountRow.count) : 0;
+    dbNotesCount = Number((await db.prepare("SELECT COUNT(*) AS count FROM notes WHERE composted = 0").first())?.count || 0);
+    dbUsersCount = Number((await db.prepare('SELECT COUNT(*) AS count FROM "user"').first())?.count || 0);
   } catch (err) {
-    errors.push(`Health snapshot count error: ${err.message}`);
-  }
-
-  // ──────────────────────────────────────────────────────────────────────────
-  // 4. Automated D1 Database Backup (30-day rolling retention in R2)
-  // ──────────────────────────────────────────────────────────────────────────
-  let d1Backup = null;
-  if (bucket && db) {
-    try {
-      d1Backup = await exportD1Backup(db, bucket, { dryRun });
-      if (d1Backup && !d1Backup.success && d1Backup.error) {
-        errors.push(`D1 backup export error: ${d1Backup.error}`);
-      }
-    } catch (err) {
-      errors.push(`D1 backup failed: ${err.message}`);
-    }
+    errors.push(`counts: ${err.message}`);
   }
 
   const durationMs = Date.now() - startTime;
-  const totalBytesReclaimed = totalCompostBytes + totalOrphanBytes;
-  const status = errors.length === 0 ? "success" : errors.length < 3 ? "warning" : "error";
-  const backupSummary = d1Backup?.success
-    ? `D1 backup: ${d1Backup.tablesExported} tables (${formatBytes(d1Backup.backupSizeBytes)})`
-    : dryRun
-      ? "D1 backup: simulated"
-      : "D1 backup: skipped/failed";
-  const summary = `${dryRun ? "[DRY RUN] " : ""}Maintenance completed in ${durationMs}ms: ${totalNotesComposted} note(s) composted, ${totalOrphansPurged} orphan R2 object(s) purged, ${formatBytes(totalBytesReclaimed)} reclaimed. ${backupSummary}. Database has ${dbNotesCount} active note(s) across ${dbUsersCount} user(s).`;
+  const bytesReclaimed = (sweep.bytes || 0) + (noteCopies.bytes || 0);
+  const purged = (sweep.removed || 0) + (noteCopies.removed || 0);
+  const status = errors.length >= 3 ? "error" : overall(checks) === "error" ? "error" : errors.length || overall(checks) === "warning" ? "warning" : "success";
+  const failed = checks.filter((c) => c.status === "fail").length;
+  const warned = checks.filter((c) => c.status === "warn").length;
+  const summary =
+    `${dryRun ? "[DRY RUN] " : ""}Maintenance in ${durationMs} ms: ${notesComposted} note(s) composted, ` +
+    `${purged} stray file(s) swept (${formatBytes(bytesReclaimed)}), ${checks.length} checks: ${failed} failed, ${warned} warning(s). ` +
+    `${dbNotesCount} active note(s), ${dbUsersCount} user(s).`;
 
   const report = {
     executed_at: new Date().toISOString(),
@@ -298,60 +256,52 @@ export async function runMaintenance(env, options = {}) {
     status,
     summary,
     metrics: {
-      notesComposted: totalNotesComposted,
-      r2ObjectsPurged: totalOrphansPurged,
-      bytesReclaimed: totalBytesReclaimed,
-      formattedReclaimed: formatBytes(totalBytesReclaimed),
+      notesComposted,
+      r2ObjectsPurged: purged,
+      bytesReclaimed,
+      formattedReclaimed: formatBytes(bytesReclaimed),
       dbNotesCount,
       dbUsersCount,
       d1Backup,
-      durationMs
+      reconcile: reconcile ? { ...reconcile, missingFiles: reconcile.missingFiles.slice(0, 20) } : null,
+      sweep,
+      noteCopies,
+      durationMs,
     },
-    errors
+    checks,
+    errors,
   };
 
-  // ──────────────────────────────────────────────────────────────────────────
-  // 5. Record Daily Health Journal (D1 & R2)
-  // ──────────────────────────────────────────────────────────────────────────
+  // 6. Journal
   if (!dryRun) {
-    // 5.1 Write to D1 maintenance_logs table
     try {
       await db
         .prepare(
           `INSERT INTO maintenance_logs (
              executed_at, job_type, notes_composted, r2_objects_purged,
              bytes_reclaimed, db_notes_count, db_users_count, status, summary, details_json
-           ) VALUES (datetime('now'), 'nightly_maintenance', ?, ?, ?, ?, ?, ?, ?, ?)`
+           ) VALUES (datetime('now'), 'nightly_maintenance', ?, ?, ?, ?, ?, ?, ?, ?)`,
         )
-        .bind(
-          totalNotesComposted,
-          totalOrphansPurged,
-          totalBytesReclaimed,
-          dbNotesCount,
-          dbUsersCount,
-          status,
-          summary,
-          JSON.stringify(report)
-        )
+        .bind(notesComposted, purged, bytesReclaimed, dbNotesCount, dbUsersCount, status, summary, JSON.stringify(report))
         .run();
     } catch (err) {
       console.error("compost: Failed to record maintenance log in D1:", err);
     }
-
-    // 5.2 Write latest health snapshot and daily archive to R2
     if (bucket) {
       try {
         const reportJson = JSON.stringify(report, null, 2);
         const dateStr = new Date().toISOString().split("T")[0];
-
-        await bucket.put("system/maintenance-latest.json", reportJson, {
-          httpMetadata: { contentType: "application/json" }
-        });
-        await bucket.put(`system/logs/maintenance-${dateStr}.json`, reportJson, {
-          httpMetadata: { contentType: "application/json" }
-        });
+        await bucket.put("system/maintenance-latest.json", reportJson, { httpMetadata: { contentType: "application/json" } });
+        await bucket.put(`system/logs/maintenance-${dateStr}.json`, reportJson, { httpMetadata: { contentType: "application/json" } });
       } catch (err) {
         console.error("compost: Failed to upload maintenance report to R2:", err);
+      }
+    }
+    if (status === "error") {
+      try {
+        await sendAlert(env, report);
+      } catch (err) {
+        console.error("compost: alert failed:", err);
       }
     }
   }

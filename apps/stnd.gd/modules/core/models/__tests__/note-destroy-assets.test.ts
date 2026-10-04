@@ -7,61 +7,63 @@ const OWNER = "test-system-user";
 const KEY = `${OWNER}/attachments/${"a".repeat(64)}.png`; // far longer than D1's 50-byte LIKE limit
 const SHARED = `${OWNER}/attachments/${"b".repeat(64)}.jpg`;
 
-function setup(opts: { content: string; rows?: string[]; usedElsewhere?: string[] }) {
+function setup(opts: { content: string; referenced?: string[] }) {
   const deleted: string[] = [];
+  const marked: string[] = [];
   const queries: string[] = [];
   const db: any = {
     prepare: (sql: string) => ({
       bind: (...args: any[]) => {
         queries.push(sql);
         return {
-          run: async () => ({}),
-          all: async () => ({ results: /FROM attachments WHERE nano_id/.test(sql) ? (opts.rows || []).map((id) => ({ id })) : [] }),
-          first: async () => {
-            if (/instr\(content/.test(sql)) return (opts.usedElsewhere || []).includes(args[1]) ? { used: 1 } : null;
-            return null;
+          run: async () => {
+            if (/UPDATE assets SET orphaned_at/.test(sql)) marked.push(args[1]);
+            return {};
           },
+          all: async () => ({ results: /FROM note_assets WHERE nano_id/.test(sql) ? (opts.referenced || []).map((asset_key) => ({ asset_key })) : [] }),
+          first: async () => null,
         };
       },
     }),
     batch: async () => [],
   };
-  const root: any = { ...createMockGarden(), db, bucket: { delete: async (k: string) => void deleted.push(k) }, waitUntil: () => {}, user: { raw: { id: OWNER, isAuthenticated: true, role: "admin" } } };
+  const waiting: Promise<unknown>[] = [];
+  const root: any = {
+    ...createMockGarden(),
+    db,
+    bucket: { delete: async (k: string) => void deleted.push(k) },
+    waitUntil: (p: Promise<unknown>) => void waiting.push(p),
+    user: { raw: { id: OWNER, isAuthenticated: true, role: "admin" } },
+  };
   const note = new Note(root, { nano_id: "n1", slug: "s", owner_id: OWNER, title: "T", content: opts.content, frontmatter: {} } as any);
   vi.spyOn(Note, "load").mockResolvedValue(note);
-  return { root, deleted, queries };
+  return { root, deleted, marked, queries, settle: () => Promise.all(waiting) };
 }
 
 afterEach(() => vi.restoreAllMocks());
 
-describe("deleting a note removes its files, and only the ones nothing else uses", () => {
-  it("removes a file named in the text even when it has no attachment row, and never queries with LIKE", async () => {
-    const { root, deleted, queries } = setup({ content: `![](https://standard.garden/cdn/${KEY})` });
-    await Note.destroy(root, "n1");
-    expect(deleted).toContain(KEY);
-    expect(queries.some((q) => /\bLIKE\b/i.test(q) && /content/.test(q))).toBe(false);
+describe("deleting a note releases its files; the sweep, not the request, removes them", () => {
+  it("deletes nothing from the bucket, and marks the files this note referenced", async () => {
+    const t = setup({ content: `![](https://standard.garden/cdn/${KEY})`, referenced: [KEY, SHARED] });
+    await Note.destroy(t.root, "n1");
+    await t.settle();
+    expect(t.deleted).toEqual([]);
+    expect(t.marked.sort()).toEqual([KEY, SHARED].sort());
   });
 
-  it("removes a file that has an attachment row", async () => {
-    const { root, deleted } = setup({ content: "no image in the text", rows: [KEY] });
-    await Note.destroy(root, "n1");
-    expect(deleted).toEqual([KEY]);
+  it("never queries a note's text with LIKE (D1 refuses patterns over 50 bytes)", async () => {
+    const t = setup({ content: `![](/cdn/${KEY})`, referenced: [KEY] });
+    await Note.destroy(t.root, "n1");
+    await t.settle();
+    expect(t.queries.some((q) => /\bLIKE\b/i.test(q) && /content/.test(q))).toBe(false);
   });
 
-  it("keeps a file another note still shows", async () => {
-    const { root, deleted } = setup({
-      content: `![](/cdn/${KEY})\n\n![](/cdn/${SHARED})`,
-      usedElsewhere: [SHARED],
-    });
-    await Note.destroy(root, "n1");
-    expect(deleted).toEqual([KEY]);
-  });
-
-  it("never deletes a file that belongs to someone else, whatever the text says", async () => {
-    const theirs = `someone-else/attachments/${"c".repeat(64)}.png`;
-    const { root, deleted } = setup({ content: `![](/cdn/${theirs})` });
-    await Note.destroy(root, "n1");
-    expect(deleted).toEqual([]);
+  it("marks only files nothing else refers to (the UPDATE itself checks the other notes)", async () => {
+    const t = setup({ content: "x", referenced: [KEY] });
+    await Note.destroy(t.root, "n1");
+    await t.settle();
+    const guard = t.queries.find((q) => /UPDATE assets SET orphaned_at/.test(q))!;
+    expect(guard).toMatch(/NOT EXISTS \(SELECT 1 FROM note_assets WHERE asset_key = \?\)/);
   });
 });
 

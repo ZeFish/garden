@@ -68,10 +68,9 @@ export async function getUserStorageUsage(
 
   const row = await db
     .prepare(
-      `SELECT COALESCE(SUM(attachments.size), 0) AS total_size
-       FROM attachments
-       JOIN notes ON attachments.nano_id = notes.nano_id
-       WHERE notes.owner_id = ?`,
+      // The ledger: one row per file the owner uploaded, with its real size.
+      // (attachments.size was never filled in, so the old sum was always 0.)
+      `SELECT COALESCE(SUM(size), 0) AS total_size FROM assets WHERE owner_id = ?`,
     )
     .bind(userId)
     .first();
@@ -117,7 +116,11 @@ export async function getNoteStorageUsage(
 ): Promise<number> {
   if (!db || !nanoId) return 0;
   const row = await db
-    .prepare("SELECT COALESCE(SUM(size), 0) AS total_size FROM attachments WHERE nano_id = ?")
+    .prepare(
+      `SELECT COALESCE(SUM(a.size), 0) AS total_size
+       FROM note_assets na JOIN assets a ON a.key = na.asset_key
+       WHERE na.nano_id = ?`,
+    )
     .bind(nanoId)
     .first();
   return Number(row?.total_size || 0);

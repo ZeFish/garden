@@ -12,6 +12,7 @@ import type Garden from "./Garden";
 import Author, { type AuthorData } from "./Author";
 import { SHORT_DOMAIN } from "../shortDomain";
 import { signProtectedAssets, clearProtectedAssetCache } from "./protectedAssets";
+import { syncNoteAssets, releaseNoteAssets } from "./noteAssets";
 import {
   splitPassword,
   verifyPassword as verifyNotePassword,
@@ -469,6 +470,8 @@ export class Note extends StandardModel<NoteData, Root> {
     }
 
     if (pw.protected) clearProtectedAssetCache();
+    // The files this note uses, for the storage ledger (see noteAssets.ts).
+    root.waitUntil(syncNoteAssets(db, nanoId, data.content));
 
     // Background jobs
     root.waitUntil(
@@ -657,6 +660,8 @@ export class Note extends StandardModel<NoteData, Root> {
       .prepare(`UPDATE notes SET ${fields.join(", ")} WHERE nano_id = ?`)
       .bind(...values)
       .run();
+    // The files this note uses changed, perhaps: keep the ledger's references right.
+    if (updates.content) root.waitUntil(syncNoteAssets(db, nanoId, updates.content));
     // Which files are protected just changed: this isolate must not use the old answer.
     if (pwResult && (pwResult.protected || pwResult.action.kind === "clear")) clearProtectedAssetCache();
 
@@ -718,45 +723,12 @@ export class Note extends StandardModel<NoteData, Root> {
       await bucket.delete(note.raw.content_r2_key);
     }
 
-    // Delete the files this note was the last to use. A file is the owner's
-    // upload, `<ownerId>/attachments/<hash>.<ext>`, and one file can sit in
-    // several notes (uploads are stored once, by content hash): it goes only
-    // when no other note mentions it.
-    //
-    // Which files? Those of this note's attachment rows AND those its text
-    // names: a row belongs to a single note, so a file shared with an earlier
-    // note has no row here. `instr` rather than `LIKE`: D1 refuses a LIKE
-    // pattern longer than 50 bytes ("pattern too complex"), and a file key is
-    // longer than that — every deleted note used to leave its images behind.
-    if (bucket) {
-      try {
-        const keys = new Set<string>();
-        const rows = await db
-          .prepare("SELECT id FROM attachments WHERE nano_id = ?")
-          .bind(nanoId)
-          .all();
-        for (const row of rows?.results || []) if (row.id) keys.add(row.id as string);
-        for (const m of String(note.raw.content || "").matchAll(
-          /\/cdn\/([^/\s"'<>?#)]+\/attachments\/[^\s"'<>?#)\]]+)/g,
-        )) {
-          keys.add(m[1]);
-        }
-        for (const r2Key of keys) {
-          // Only this owner's own files, whatever the text says.
-          if (r2Key.split("/")[0] !== note.raw.owner_id) continue;
-          const others = await db
-            .prepare(
-              "SELECT 1 AS used FROM notes WHERE nano_id != ? AND composted = 0 AND instr(content, ?) > 0 LIMIT 1",
-            )
-            .bind(nanoId, r2Key)
-            .first();
-          if (!others) await bucket.delete(r2Key);
-        }
-      } catch (err) {
-        // Cleanup failure should not block deleting the note, but it must be loud.
-        console.error("Failed to delete attachment objects from R2:", err);
-      }
-    }
+    // Files are never deleted here. The note's references are released, and a
+    // file that no other note uses is only MARKED (`assets.orphaned_at`): the
+    // nightly sweep (workers/compost) deletes it after a grace period if it is
+    // still unused. (This used to check "does another note use this file?" with
+    // `content LIKE '%<key>%'` — D1 refuses a LIKE pattern over 50 bytes, so the
+    // check always failed and every deleted note left its images behind.)
 
     await db.batch([
       db.prepare("DELETE FROM search_index WHERE nano_id = ?").bind(nanoId),
@@ -768,6 +740,8 @@ export class Note extends StandardModel<NoteData, Root> {
       db.prepare("DELETE FROM reports WHERE nano_id = ?").bind(nanoId),
       db.prepare("DELETE FROM notes WHERE nano_id = ?").bind(nanoId),
     ]);
+
+    root.waitUntil(releaseNoteAssets(db, nanoId));
 
     // Drop the Vectorize embedding too — otherwise the orphan vector keeps
     // surfacing this deleted note in Mycelium "related notes".

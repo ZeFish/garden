@@ -37,6 +37,9 @@ function schemaDb() {
   for (const file of readdirSync(dir).filter((f) => /^\d+_.*\.sql$/.test(f)).sort()) {
     db.exec(readFileSync(join(dir, file), "utf8"));
   }
+  // Wrangler keeps its own record of applied migrations in this table; the
+  // nightly health check reads it, so it belongs to "the schema" here too.
+  db.exec("CREATE TABLE d1_migrations (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT UNIQUE, applied_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)");
   return db;
 }
 

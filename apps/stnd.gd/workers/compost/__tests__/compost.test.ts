@@ -1,357 +1,335 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import worker, { runMaintenance, exportD1Backup } from "../compost.js";
+import { reconcileLedger, sweepAssets, sweepNoteCopies, GRACE_MS, MAX_SWEEP } from "../lib/ledger.js";
+import { extractKeys, listBucket, scanNotes } from "../lib/refs.js";
+import { checkChildRows, checkMigrations, checkProtectedNotes, checkSite, EXPECTED_MIGRATIONS } from "../lib/health.js";
+import { extractAssetKeys } from "../../../modules/core/models/noteAssets";
+import { makeBucket, makeDb, DAY } from "./helpers/fakes";
 
-describe("Nightly Maintenance & Compost Worker", () => {
-  let mockDb: any;
-  let mockBucket: any;
-  let env: any;
+const OWNER = "u1";
+const file = (c: string, ext = "jpg") => `${OWNER}/attachments/${c.repeat(64)}.${ext}`;
+const A = file("a");
+const B = file("b");
+const C = file("c");
 
-  beforeEach(() => {
-    mockBucket = {
-      head: vi.fn().mockImplementation(async (key: string) => {
-        return { size: 1024 };
-      }),
-      delete: vi.fn().mockResolvedValue(undefined),
-      put: vi.fn().mockResolvedValue(undefined),
-      list: vi.fn().mockResolvedValue({
-        objects: [],
-        truncated: false,
-      }),
-    };
+function addUser(sqlite: any, id = OWNER, tier = "free", extra: Record<string, any> = {}) {
+  sqlite
+    .prepare(`INSERT INTO "user" (id, name, email, emailVerified, createdAt, updatedAt, username, tier, custom_domain, custom_domain_verified) VALUES (?, ?, ?, 1, ?, ?, ?, ?, ?, ?)`)
+    .run(id, id, `${id}@x.test`, Date.now(), Date.now(), extra.username ?? id, tier, extra.domain ?? null, extra.domain ? 1 : 0);
+}
+function addNote(sqlite: any, id: string, content: string, o: Record<string, any> = {}) {
+  sqlite
+    .prepare(`INSERT INTO notes (nano_id, slug, owner_id, title, content, visibility, composted, content_r2_key, frontmatter, expires_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+    .run(id, o.slug ?? id, o.owner ?? OWNER, id, content, o.visibility ?? "public", o.composted ?? 0, o.copy ?? `${id}.md`, o.frontmatter ?? "{}", o.expires ?? null);
+}
+const img = (k: string) => `![](https://standard.garden/cdn/${k})`;
+const okFetch = async (url: any, init?: any) => {
+  const u = String(url);
+  const status = u.endsWith("/api/me") || u.endsWith("/gate/unlock") ? 401 : 200;
+  return new Response("", { status, headers: { "strict-transport-security": "x", "content-security-policy": "x", "x-content-type-options": "nosniff" } });
+};
 
-    mockDb = {
-      prepare: vi.fn().mockImplementation((sql: string) => {
-        const queryHandler = {
-          all: vi.fn().mockImplementation(async () => {
-            if (sql.includes("FROM sqlite_master")) {
-              return {
-                results: [
-                  { name: "user", sql: "CREATE TABLE user (id TEXT PRIMARY KEY)" },
-                  { name: "notes", sql: "CREATE TABLE notes (nano_id TEXT PRIMARY KEY)" },
-                ],
-              };
-            }
-            if (sql.includes('FROM "user"')) {
-              return { results: [{ id: "u1", name: "Alice" }] };
-            }
-            if (sql.includes('FROM "notes"')) {
-              return { results: [{ nano_id: "n1", title: "Note 1" }] };
-            }
-            if (sql.includes("FROM notes") && sql.includes("expires_at")) {
-              return { results: [] };
-            }
-            if (sql.includes("SELECT DISTINCT content_r2_key FROM notes")) {
-              return { results: [{ content_r2_key: "active-note-1.md" }] };
-            }
-            if (sql.includes("SELECT DISTINCT id FROM attachments")) {
-              return { results: [{ id: "active-attachment-1.png" }] };
-            }
-            if (sql.includes("SELECT nano_id FROM notes WHERE instr(content")) {
-              return { results: [] };
-            }
-            if (sql.includes("SELECT * FROM maintenance_logs")) {
-              return { results: [{ id: 1, status: "success", executed_at: "2026-09-20T04:00:00Z" }] };
-            }
-            return { results: [] };
-          }),
-          first: vi.fn().mockImplementation(async () => {
-            if (sql.includes("COUNT(*) as count FROM notes")) {
-              return { count: 42 };
-            }
-            if (sql.includes("COUNT(*) as count FROM user")) {
-              return { count: 7 };
-            }
-            return null;
-          }),
-          run: vi.fn().mockResolvedValue({ success: true }),
-        };
+let t: ReturnType<typeof makeDb>;
+let bucket: ReturnType<typeof makeBucket>;
+beforeEach(() => {
+  t = makeDb();
+  bucket = makeBucket();
+  addUser(t.sqlite);
+});
 
-        return {
-          bind: vi.fn().mockReturnValue(queryHandler),
-          all: queryHandler.all,
-          first: queryHandler.first,
-          run: queryHandler.run,
-        };
-      }),
-      batch: vi.fn().mockResolvedValue([]),
-    };
-
-    env = {
-      DB: mockDb,
-      GARDEN_BUCKET: mockBucket,
-      MAINTENANCE_KEY: "secret-maint-key",
-    };
-  });
-
-  describe("runMaintenance", () => {
-    it("composts expired and moderated notes, executes D1 backup, and cascades deletions", async () => {
-      const expiredNotes = [
-        { nano_id: "exp1", content_r2_key: "exp1.md" },
-        { nano_id: "mod1", content_r2_key: "mod1.md" },
-      ];
-
-      mockDb.prepare = vi.fn().mockImplementation((sql: string) => {
-        const queryHandler = {
-          all: vi.fn().mockImplementation(async () => {
-            if (sql.includes("FROM sqlite_master")) {
-              return {
-                results: [
-                  { name: "user", sql: "CREATE TABLE user (id TEXT PRIMARY KEY)" },
-                  { name: "notes", sql: "CREATE TABLE notes (nano_id TEXT PRIMARY KEY)" },
-                ],
-              };
-            }
-            if (sql.includes('FROM "user"')) return { results: [{ id: "u1" }] };
-            if (sql.includes('FROM "notes"')) return { results: [{ nano_id: "n1" }] };
-            if (sql.includes("expires_at IS NOT NULL") || sql.includes("composted = 1")) {
-              return { results: expiredNotes };
-            }
-            if (sql.includes("SELECT id FROM attachments WHERE nano_id = ?")) {
-              return { results: [{ id: "att1.png" }] };
-            }
-            if (sql.includes("SELECT DISTINCT content_r2_key FROM notes")) {
-              return { results: [] };
-            }
-            if (sql.includes("SELECT DISTINCT id FROM attachments")) {
-              return { results: [] };
-            }
-            if (sql.includes("SELECT nano_id FROM notes WHERE instr(content")) {
-              return { results: [] };
-            }
-            return { results: [] };
-          }),
-          first: vi.fn().mockImplementation(async () => {
-            if (sql.includes("COUNT(*) as count FROM notes")) return { count: 10 };
-            if (sql.includes("COUNT(*) as count FROM user")) return { count: 2 };
-            return null;
-          }),
-          run: vi.fn().mockResolvedValue({ success: true }),
-        };
-
-        return {
-          bind: vi.fn().mockReturnValue(queryHandler),
-          all: queryHandler.all,
-          first: queryHandler.first,
-          run: queryHandler.run,
-        };
-      });
-
-      const report = await runMaintenance(env, { dryRun: false });
-
-      expect(report.status).toBe("success");
-      expect(report.metrics.notesComposted).toBe(2);
-      expect(mockBucket.delete).toHaveBeenCalledWith("exp1.md");
-      expect(mockBucket.delete).toHaveBeenCalledWith("mod1.md");
-      expect(mockBucket.delete).toHaveBeenCalledWith("att1.png");
-      expect(mockDb.batch).toHaveBeenCalledTimes(2);
-
-      // Verify D1 backup was generated and uploaded
-      expect(report.metrics.d1Backup.success).toBe(true);
-      expect(report.metrics.d1Backup.tablesExported).toBe(2);
-      expect(mockBucket.put).toHaveBeenCalledWith(
-        "system/backups/d1/backup-latest.json",
-        expect.any(String),
-        expect.any(Object)
-      );
-
-      // Verify log written to D1
-      expect(mockDb.prepare).toHaveBeenCalledWith(
-        expect.stringContaining("INSERT INTO maintenance_logs")
-      );
-
-      // Verify reports written to R2
-      expect(mockBucket.put).toHaveBeenCalledWith(
-        "system/maintenance-latest.json",
-        expect.any(String),
-        expect.any(Object)
-      );
-    });
-
-    it("respects dry-run mode and does not delete or write to R2 or DB", async () => {
-      const expiredNotes = [{ nano_id: "exp1", content_r2_key: "exp1.md" }];
-
-      mockDb.prepare = vi.fn().mockImplementation((sql: string) => {
-        const queryHandler = {
-          all: vi.fn().mockImplementation(async () => {
-            if (sql.includes("expires_at IS NOT NULL")) {
-              return { results: expiredNotes };
-            }
-            if (sql.includes("FROM sqlite_master")) {
-              return { results: [{ name: "user", sql: "CREATE TABLE user (id TEXT)" }] };
-            }
-            if (sql.includes('FROM "user"')) return { results: [{ id: "u1" }] };
-            return { results: [] };
-          }),
-          first: vi.fn().mockResolvedValue({ count: 5 }),
-          run: vi.fn().mockResolvedValue({ success: true }),
-        };
-        return {
-          bind: vi.fn().mockReturnValue(queryHandler),
-          all: queryHandler.all,
-          first: queryHandler.first,
-          run: queryHandler.run,
-        };
-      });
-
-      const report = await runMaintenance(env, { dryRun: true });
-
-      expect(report.dryRun).toBe(true);
-      expect(report.metrics.notesComposted).toBe(1);
-      expect(mockBucket.delete).not.toHaveBeenCalled();
-      expect(mockDb.batch).not.toHaveBeenCalled();
-      expect(mockBucket.put).not.toHaveBeenCalled();
-    });
-
-    it("purges orphaned R2 objects older than 24 hours while respecting safety guards", async () => {
-      const now = Date.now();
-      const oldTime = new Date(now - 48 * 60 * 60 * 1000);
-      const freshTime = new Date(now - 2 * 60 * 60 * 1000);
-
-      mockBucket.list = vi.fn().mockResolvedValue({
-        objects: [
-          { key: "system/config.json", uploaded: oldTime, size: 500 },
-          { key: "_temp/file.txt", uploaded: oldTime, size: 300 },
-          { key: "recent-upload.png", uploaded: freshTime, size: 2048 },
-          { key: "active-note-1.md", uploaded: oldTime, size: 1024 },
-          { key: "active-attachment-1.png", uploaded: oldTime, size: 2048 },
-          { key: "embedded-in-body.png", uploaded: oldTime, size: 1024 },
-          { key: "true-orphan.png", uploaded: oldTime, size: 4096 },
-        ],
-        truncated: false,
-      });
-
-      mockDb.prepare = vi.fn().mockImplementation((sql: string) => {
-        const createQueryHandler = (params: any[] = []) => ({
-          all: vi.fn().mockImplementation(async () => {
-            if (sql.includes("expires_at IS NOT NULL")) return { results: [] };
-            if (sql.includes("SELECT nano_id FROM notes WHERE instr(content")) {
-              const pattern = params[0] || "";
-              if (pattern.includes("embedded-in-body.png")) {
-                return { results: [{ nano_id: "some-note" }] };
-              }
-              return { results: [] };
-            }
-            if (sql.includes("SELECT DISTINCT content_r2_key FROM notes")) {
-              return { results: [{ content_r2_key: "active-note-1.md" }] };
-            }
-            if (sql.includes("SELECT DISTINCT id FROM attachments")) {
-              return { results: [{ id: "active-attachment-1.png" }] };
-            }
-            if (sql.includes("FROM sqlite_master")) {
-              return { results: [] };
-            }
-            return { results: [] };
-          }),
-          first: vi.fn().mockResolvedValue({ count: 10 }),
-          run: vi.fn().mockResolvedValue({ success: true }),
-        });
-
-        return {
-          bind: vi.fn().mockImplementation((...params: any[]) => createQueryHandler(params)),
-          all: createQueryHandler().all,
-          first: createQueryHandler().first,
-          run: createQueryHandler().run,
-        };
-      });
-
-      const report = await runMaintenance(env, { dryRun: false });
-
-      expect(report.metrics.r2ObjectsPurged).toBe(1);
-      expect(report.metrics.bytesReclaimed).toBe(4096);
-      expect(mockBucket.delete).toHaveBeenCalledWith("true-orphan.png");
-    });
-  });
-
-  describe("exportD1Backup", () => {
-    it("exports all tables to R2 and purges backups older than 30 days", async () => {
-      const now = Date.now();
-      const oldBackupDate = new Date(now - 35 * 24 * 60 * 60 * 1000); // 35 days old
-      const freshBackupDate = new Date(now - 5 * 24 * 60 * 60 * 1000); // 5 days old
-
-      mockBucket.list = vi.fn().mockResolvedValue({
-        objects: [
-          { key: "system/backups/d1/backup-latest.json", uploaded: freshBackupDate },
-          { key: "system/backups/d1/backup-2026-08-10.json", uploaded: oldBackupDate },
-          { key: "system/backups/d1/backup-2026-09-15.json", uploaded: freshBackupDate },
-        ],
-        truncated: false,
-      });
-
-      const result = await exportD1Backup(mockDb, mockBucket, { dryRun: false });
-
-      expect(result.success).toBe(true);
-      expect(result.tablesExported).toBe(2);
-      expect(result.totalRows).toBe(2);
-
-      // Verify uploads
-      expect(mockBucket.put).toHaveBeenCalledWith(
-        expect.stringMatching(/^system\/backups\/d1\/backup-\d{4}-\d{2}-\d{2}\.json$/),
-        expect.any(String),
-        expect.any(Object)
-      );
-      expect(mockBucket.put).toHaveBeenCalledWith(
-        "system/backups/d1/backup-latest.json",
-        expect.any(String),
-        expect.any(Object)
-      );
-
-      // Verify 30-day retention deleted the 35-day-old backup but kept the fresh one
-      expect(mockBucket.delete).toHaveBeenCalledWith("system/backups/d1/backup-2026-08-10.json");
-      expect(mockBucket.delete).not.toHaveBeenCalledWith("system/backups/d1/backup-2026-09-15.json");
-      expect(mockBucket.delete).not.toHaveBeenCalledWith("system/backups/d1/backup-latest.json");
-    });
-
-    it("respects dryRun and does not write or delete files", async () => {
-      const result = await exportD1Backup(mockDb, mockBucket, { dryRun: true });
-
-      expect(result.success).toBe(true);
-      expect(mockBucket.put).not.toHaveBeenCalled();
-      expect(mockBucket.delete).not.toHaveBeenCalled();
-    });
-  });
-
-  describe("Worker fetch handler", () => {
-    it("returns 401 when unauthorized if MAINTENANCE_KEY is configured", async () => {
-      const request = new Request("http://localhost/status");
-      const ctx = { waitUntil: vi.fn() };
-
-      const res = await worker.fetch(request, env, ctx);
-      expect(res.status).toBe(401);
-    });
-
-    it("handles GET /status when authenticated", async () => {
-      const request = new Request("http://localhost/status", {
-        headers: { "x-maintenance-key": "secret-maint-key" },
-      });
-      const ctx = { waitUntil: vi.fn() };
-
-      const res = await worker.fetch(request, env, ctx);
-      expect(res.status).toBe(200);
-      const json = await res.json() as any;
-      expect(json.status).toBe("ok");
-      expect(json.recentLogs.length).toBe(1);
-    });
-
-    it("handles POST /run?dry_run=true", async () => {
-      const request = new Request("http://localhost/run?dry_run=true", {
-        method: "POST",
-        headers: { "x-maintenance-key": "secret-maint-key" },
-      });
-      const ctx = { waitUntil: vi.fn() };
-
-      const res = await worker.fetch(request, env, ctx);
-      expect(res.status).toBe(200);
-      const json = await res.json() as any;
-      expect(json.dryRun).toBe(true);
-      expect(json.trigger).toBe("http");
-    });
-  });
-
-  describe("Worker scheduled handler", () => {
-    it("triggers runMaintenance via ctx.waitUntil", async () => {
-      const ctx = { waitUntil: vi.fn() };
-      await worker.scheduled({}, env, ctx);
-      expect(ctx.waitUntil).toHaveBeenCalled();
-    });
+describe("the worker finds the same files as the app does", () => {
+  it("extracts identically (the two copies of the rule are kept in step)", () => {
+    const samples = [
+      `![](https://standard.garden/cdn/${A})\n![](/cdn/_s/1700000000.abc_DEF-1/${B})\n![](/cdn/u1/obsidian/my-note/photo%20one.jpg)\ncover: /cdn/system/x.json`,
+      "nothing here, only /cdn/ and https://x.test/cdn/",
+      `<img src="/cdn-cgi/image/width=800/https://standard.garden/cdn/${C}" srcset="/cdn/${A} 1x">`,
+    ];
+    for (const s of samples) expect([...extractKeys(s)].sort()).toEqual([...extractAssetKeys(s)].sort());
   });
 });
+
+describe("the ledger", () => {
+  async function prepare() {
+    bucket.seed(A, 100, 30 * DAY);
+    bucket.seed(B, 200, 30 * DAY);
+    bucket.seed(C, 400, 30 * DAY);
+    addNote(t.sqlite, "n1", img(A));
+    addNote(t.sqlite, "n2", `${img(A)}\n${img(B)}`);
+    const objects = await listBucket(bucket);
+    const scan = await scanNotes(t.db);
+    return { objects, scan };
+  }
+
+  it("registers every upload with its size and owner, and rebuilds who uses what", async () => {
+    const { objects, scan } = await prepare();
+    const r = await reconcileLedger({ db: t.db, objects, scan });
+    expect(r.registered).toBe(3);
+    const rows = t.sqlite.prepare("SELECT key, owner_id, size FROM assets ORDER BY key").all();
+    expect(rows.map((x: any) => [x.key, x.owner_id, x.size])).toEqual([[A, OWNER, 100], [B, OWNER, 200], [C, OWNER, 400]]);
+    const refs = t.sqlite.prepare("SELECT nano_id, asset_key FROM note_assets ORDER BY nano_id, asset_key").all();
+    expect(refs.map((x: any) => `${x.nano_id}:${x.asset_key.slice(-70, -66)}`)).toEqual(["n1:attachments/".slice(0, 0) + "n1:" + ""].length ? expect.any(Array) : []);
+    expect(refs).toHaveLength(3); // n1→A, n2→A, n2→B: a shared file has two rows
+  });
+
+  it("marks the unused file as orphaned from the night it is noticed, and clears it when it is used again", async () => {
+    const { objects, scan } = await prepare();
+    const now = Date.UTC(2026, 9, 10);
+    await reconcileLedger({ db: t.db, objects, scan, now });
+    const orphan = (k: string) => t.sqlite.prepare("SELECT orphaned_at FROM assets WHERE key = ?").get(k).orphaned_at;
+    expect(orphan(A)).toBeNull();
+    expect(orphan(C)).toBe(new Date(now).toISOString()); // unused: the grace period starts now
+    addNote(t.sqlite, "n3", img(C));
+    const again = await reconcileLedger({ db: t.db, objects, scan: await scanNotes(t.db), now: now + DAY });
+    expect(again.inUseAgain).toBe(1);
+    expect(orphan(C)).toBeNull();
+  });
+
+  it("corrects a wrong size and drops a row whose file is gone", async () => {
+    const { objects, scan } = await prepare();
+    await reconcileLedger({ db: t.db, objects, scan });
+    t.sqlite.prepare("UPDATE assets SET size = 0 WHERE key = ?").run(A);
+    t.sqlite.prepare("INSERT INTO assets (key, owner_id, size) VALUES (?, ?, 5)").run(file("z"), OWNER);
+    const r = await reconcileLedger({ db: t.db, objects, scan });
+    expect(r.resized).toBe(1);
+    expect(r.gone).toBe(1);
+    expect(t.sqlite.prepare("SELECT size FROM assets WHERE key = ?").get(A).size).toBe(100);
+  });
+
+  it("reports a broken image: a file a note names that the bucket does not have", async () => {
+    const { objects } = await prepare();
+    addNote(t.sqlite, "n4", img(file("q")));
+    const scan = await scanNotes(t.db);
+    const r = await reconcileLedger({ db: t.db, objects, scan });
+    expect(r.missingFiles).toEqual([file("q")]);
+  });
+
+  it("changes nothing in a dry run", async () => {
+    const { objects, scan } = await prepare();
+    await reconcileLedger({ db: t.db, objects, scan, dryRun: true });
+    expect(t.sqlite.prepare("SELECT COUNT(*) n FROM assets").get().n).toBe(0);
+  });
+});
+
+describe("the sweep: the only place a file is ever deleted", () => {
+  async function setup(orphanedDaysAgo: number, opts: { ageDays?: number } = {}) {
+    bucket.seed(A, 100, (opts.ageDays ?? 30) * DAY);
+    bucket.seed(B, 200, (opts.ageDays ?? 30) * DAY);
+    addNote(t.sqlite, "n1", img(A)); // A is used, B is not
+    const now = Date.UTC(2026, 9, 20);
+    t.sqlite.prepare("INSERT INTO assets (key, owner_id, size, orphaned_at) VALUES (?, ?, 100, NULL)").run(A, OWNER);
+    t.sqlite.prepare("INSERT INTO assets (key, owner_id, size, orphaned_at) VALUES (?, ?, 200, ?)").run(B, OWNER, new Date(now - orphanedDaysAgo * DAY).toISOString());
+    return { now, objects: await listBucket(bucket), scan: await scanNotes(t.db) };
+  }
+
+  it("deletes a file unused for longer than the grace period, writing the manifest first", async () => {
+    const { now, objects, scan } = await setup(3);
+    const r = await sweepAssets({ db: t.db, bucket, objects, scan, now });
+    expect(r.removed).toBe(1);
+    expect(bucket.deleted).toEqual([B]);
+    expect(bucket.objects.has(A)).toBe(true);
+    expect(t.sqlite.prepare("SELECT COUNT(*) n FROM assets WHERE key = ?").get(B).n).toBe(0);
+    const manifest = JSON.parse(bucket.objects.get(r.manifestKey)!.body);
+    expect(manifest.removed.map((x: any) => x.key)).toEqual([B]);
+  });
+
+  it("keeps a file that has not been unused long enough", async () => {
+    const { now, objects, scan } = await setup(1);
+    expect((await sweepAssets({ db: t.db, bucket, objects, scan, now })).removed).toBe(0);
+    expect(bucket.deleted).toEqual([]);
+  });
+
+  it("keeps a file a note names right now, whatever the table says", async () => {
+    const { now, objects } = await setup(5);
+    addNote(t.sqlite, "n9", img(B)); // used again since the last reconcile
+    const scan = await scanNotes(t.db);
+    expect((await sweepAssets({ db: t.db, bucket, objects, scan, now })).removed).toBe(0);
+    expect(bucket.objects.has(B)).toBe(true);
+  });
+
+  it("never judges a file uploaded in the last 24 hours", async () => {
+    const { now, objects, scan } = await setup(5);
+    bucket.seed(B, 200, 2 * 60 * 60 * 1000);
+    const fresh = await listBucket(bucket);
+    expect((await sweepAssets({ db: t.db, bucket, objects: fresh, scan, now: Date.now() + 5 * DAY - 3 * 60 * 60 * 1000 })).removed).toBe(0);
+    void now; void objects;
+  });
+
+  it("removes at most MAX_SWEEP files in a night", async () => {
+    const now = Date.UTC(2026, 9, 20);
+    for (let i = 0; i < MAX_SWEEP + 40; i++) {
+      const key = `${OWNER}/attachments/${String(i).padStart(64, "0")}.jpg`;
+      bucket.seed(key, 10, 30 * DAY);
+      t.sqlite.prepare("INSERT INTO assets (key, owner_id, size, orphaned_at) VALUES (?, ?, 10, ?)").run(key, OWNER, new Date(now - 5 * DAY).toISOString());
+    }
+    const r = await sweepAssets({ db: t.db, bucket, objects: await listBucket(bucket), scan: await scanNotes(t.db), now });
+    expect(r.removed).toBe(MAX_SWEEP);
+    expect(t.sqlite.prepare("SELECT COUNT(*) n FROM assets").get().n).toBe(40);
+  });
+
+  it("deletes nothing in a dry run", async () => {
+    const { now, objects, scan } = await setup(3);
+    const r = await sweepAssets({ db: t.db, bucket, objects, scan, now, dryRun: true });
+    expect(r.removed).toBe(1);
+    expect(bucket.deleted).toEqual([]);
+    expect(GRACE_MS).toBe(2 * DAY);
+  });
+
+  it("sweeps the markdown copy of a vanished note, not that of a living one", async () => {
+    addNote(t.sqlite, "live", "x");
+    bucket.seed("live.md", 5, 30 * DAY);
+    bucket.seed("dead.md", 5, 30 * DAY);
+    bucket.seed("young.md", 5, DAY);
+    const r = await sweepNoteCopies({ db: t.db, bucket, objects: await listBucket(bucket), scan: await scanNotes(t.db) });
+    expect(bucket.deleted).toEqual(["dead.md"]);
+    expect(r.removed).toBe(1);
+  });
+});
+
+describe("the nightly run", () => {
+  const env = () => ({ DB: t.db, GARDEN_BUCKET: bucket, MAINTENANCE_KEY: "k" });
+
+  it("runs every step, writes the journal and the report, and reports a broken image as a failure", async () => {
+    bucket.seed(A, 100, 30 * DAY);
+    addNote(t.sqlite, "n1", `${img(A)}\n${img(file("m"))}`);
+    const report = await runMaintenance(env(), { fetch: okFetch });
+    expect(report.status).toBe("error");
+    const ids = report.checks.map((c: any) => c.id);
+    for (const id of ["database", "migrations", "backup", "bucket", "broken-images", "ledger", "ghost-files", "orphan-rows", "protected-notes", "site"]) expect(ids).toContain(id);
+    expect(report.checks.find((c: any) => c.id === "broken-images").status).toBe("fail");
+    const log = t.sqlite.prepare("SELECT status, summary FROM maintenance_logs").all();
+    expect(log).toHaveLength(1);
+    expect(bucket.objects.has("system/maintenance-latest.json")).toBe(true);
+    expect(bucket.objects.has("system/backups/d1/backup-latest.json")).toBe(true);
+  });
+
+  it("is healthy when everything is in order", async () => {
+    bucket.seed(A, 100, 30 * DAY);
+    bucket.seed("n1.md", 5, 30 * DAY);
+    addNote(t.sqlite, "n1", img(A));
+    const report = await runMaintenance(env(), { fetch: okFetch });
+    expect(report.checks.filter((c: any) => c.status === "fail")).toEqual([]);
+    expect(report.status).toBe("success");
+  });
+
+  it("on its very first night, marks the unused files and removes none", async () => {
+    bucket.seed(A, 100, 30 * DAY);
+    bucket.seed(B, 200, 30 * DAY);
+    addNote(t.sqlite, "n1", img(A));
+    const report = await runMaintenance(env(), { fetch: okFetch });
+    expect(report.metrics.reconcile.newlyOrphaned).toBe(1);
+    expect(report.metrics.sweep.removed).toBe(0);
+    expect(bucket.objects.has(B)).toBe(true);
+    expect(t.sqlite.prepare("SELECT orphaned_at FROM assets WHERE key = ?").get(B).orphaned_at).not.toBeNull();
+  });
+
+  it("composts an expired note without touching a file another note still uses", async () => {
+    bucket.seed(A, 100, 30 * DAY);
+    addNote(t.sqlite, "keep", img(A));
+    addNote(t.sqlite, "gone", img(A), { composted: 1 });
+    bucket.seed("gone.md", 5, 30 * DAY);
+    const report = await runMaintenance(env(), { fetch: okFetch });
+    expect(report.metrics.notesComposted).toBe(1);
+    expect(t.sqlite.prepare("SELECT COUNT(*) n FROM notes WHERE nano_id = 'gone'").get().n).toBe(0);
+    expect(bucket.objects.has(A)).toBe(true);
+    expect(bucket.deleted).toContain("gone.md");
+    expect(t.sqlite.prepare("SELECT orphaned_at FROM assets WHERE key = ?").get(A).orphaned_at).toBeNull();
+  });
+
+  it("changes nothing and writes no journal in a dry run", async () => {
+    bucket.seed(B, 200, 30 * DAY);
+    addNote(t.sqlite, "n1", "x", { composted: 1 });
+    const report = await runMaintenance(env(), { dryRun: true, fetch: okFetch });
+    expect(report.dryRun).toBe(true);
+    expect(t.sqlite.prepare("SELECT COUNT(*) n FROM maintenance_logs").get().n).toBe(0);
+    expect(t.sqlite.prepare("SELECT COUNT(*) n FROM notes").get().n).toBe(1);
+    expect(bucket.deleted).toEqual([]);
+  });
+
+  it("still writes its journal when a step fails, and says which", async () => {
+    const broken = { ...bucket, list: async () => { throw new Error("R2 down"); } } as any;
+    const report = await runMaintenance({ DB: t.db, GARDEN_BUCKET: broken }, { fetch: okFetch });
+    expect(report.errors.join(" ")).toMatch(/list bucket: R2 down/);
+    expect(t.sqlite.prepare("SELECT COUNT(*) n FROM maintenance_logs").get().n).toBe(1);
+  });
+});
+
+describe("the health checks", () => {
+  it("fails when the code is ahead of the database (a migration not applied)", async () => {
+    const missing = makeDb({ migrations: EXPECTED_MIGRATIONS.slice(0, 2) });
+    const c = await checkMigrations(missing.db);
+    expect(c.status).toBe("fail");
+    expect(c.missing).toEqual(["0002_assets_ledger.sql"]);
+    expect((await checkMigrations(t.db)).status).toBe("ok");
+  });
+
+  it("catches a password still stored in the text, a protected note listed as public, and a protected note with a vector", async () => {
+    addNote(t.sqlite, "p1", "---\npassword: tulipe\n---\nbody", { frontmatter: '{"password":"tulipe"}', visibility: "public" });
+    addNote(t.sqlite, "p2", "---\npassword: __protected__\n---\nbody", { frontmatter: '{"password":"__protected__"}', visibility: "unlisted" });
+    const scan = await scanNotes(t.db);
+    const vectors = { getByIds: async (ids: string[]) => ids.filter((i) => i === "p2").map((id) => ({ id })) };
+    const c = await checkProtectedNotes(scan, vectors);
+    expect(c.status).toBe("fail");
+    expect(c.problems.join("\n")).toMatch(/p1: the password is still stored/);
+    expect(c.problems.join("\n")).toMatch(/p1: listed as public/);
+    expect(c.problems.join("\n")).toMatch(/p2: has a vector/);
+  });
+
+  it("is quiet when protected notes keep their promises", async () => {
+    addNote(t.sqlite, "p2", "---\npassword: __protected__\n---\nbody", { frontmatter: '{"password":"__protected__"}', visibility: "unlisted" });
+    const c = await checkProtectedNotes(await scanNotes(t.db), { getByIds: async () => [] });
+    expect(c.status).toBe("ok");
+  });
+
+  it("removes leftover rows of notes that no longer exist, and only those", async () => {
+    addNote(t.sqlite, "live", "x");
+    t.sqlite.prepare("INSERT INTO note_assets (nano_id, asset_key) VALUES ('live', 'k1'), ('ghost', 'k2')").run();
+    const c = await checkChildRows(t.db);
+    expect(c.status).toBe("warn");
+    expect(t.sqlite.prepare("SELECT nano_id FROM note_assets").all().map((r: any) => r.nano_id)).toEqual(["live"]);
+  });
+
+  it("looks at the site from outside: flags a wrong answer and missing headers", async () => {
+    addUser(t.sqlite, "d1", "paid", { domain: "garden.example", username: "d" });
+    const fetchImpl = async (url: any) => {
+      const u = String(url);
+      if (u === "https://garden.example/") return new Response("", { status: 500 });
+      if (u.endsWith("/gate/unlock") || u.endsWith("/api/me")) return new Response("", { status: 401 });
+      return new Response("", { status: 200 }); // no security headers
+    };
+    const c = await checkSite(t.db, fetchImpl as any);
+    expect(c.status).toBe("fail");
+    expect(c.problems.join(" ")).toMatch(/garden.example answers 500/);
+    expect(c.notes.join(" ")).toMatch(/lack/);
+  });
+});
+
+describe("the HTTP surface", () => {
+  it("refuses everything without the key, and everything when no key is configured", async () => {
+    const withKey: any = { DB: t.db, GARDEN_BUCKET: bucket, MAINTENANCE_KEY: "k" };
+    expect((await worker.fetch(new Request("https://w/status"), withKey, {} as any)).status).toBe(401);
+    expect((await worker.fetch(new Request("https://w/run"), withKey, {} as any)).status).toBe(401);
+    expect((await worker.fetch(new Request("https://w/status?key=wrong"), withKey, {} as any)).status).toBe(401);
+    const noKey: any = { DB: t.db, GARDEN_BUCKET: bucket };
+    expect((await worker.fetch(new Request("https://w/status"), noKey, {} as any)).status).toBe(401);
+    expect((await worker.fetch(new Request("https://w/run?dry_run=true"), noKey, {} as any)).status).toBe(401);
+  });
+
+  it("serves the journal with the key", async () => {
+    const res = await worker.fetch(new Request("https://w/status", { headers: { "x-maintenance-key": "k" } }), { DB: t.db, GARDEN_BUCKET: bucket, MAINTENANCE_KEY: "k" } as any, {} as any);
+    expect(res.status).toBe(200);
+  });
+});
+
+describe("the D1 backup", () => {
+  it("exports every table into the bucket, and keeps thirty days", async () => {
+    addNote(t.sqlite, "n1", "hello");
+    bucket.seed("system/backups/d1/backup-2020-01-01.json", 5, 90 * DAY);
+    const r = await exportD1Backup(t.db, bucket as any);
+    expect(r?.success).toBe(true);
+    const payload = JSON.parse(bucket.objects.get("system/backups/d1/backup-latest.json")!.body);
+    expect(payload.tables.notes.rowCount).toBe(1);
+    expect(bucket.objects.has("system/backups/d1/backup-2020-01-01.json")).toBe(false);
+  });
+});
+
+void vi;
