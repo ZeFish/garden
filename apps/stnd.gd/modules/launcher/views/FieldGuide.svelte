@@ -154,67 +154,79 @@
   </header>
 
   <!-- The Soul -->
-  <section class="card">
-    <h4 class="bold">What is this place?</h4>
-    <p class="text-sm">
-      Standard Garden is a <strong>utility for prose</strong>. We believe the
-      distance between a thought and a beautiful URL should be exactly 10
-      seconds.
-    </p>
-    <p class="text-sm mb-0">
-      We apply 500 years of typographic tradition automatically. Whether it's a
-      snowmobile repair manual or a poem, we ensure your words carry the weight
-      and beauty they deserve.
-    </p>
-  </section>
+  <article class="card">
+    <header>
+      <h4>What is this place?</h4>
+    </header>
+    <div>
+      <p class="text-sm">
+        Standard Garden is a <strong>utility for prose</strong>. We believe the
+        distance between a thought and a beautiful URL should be exactly 10
+        seconds.
+      </p>
+      <p class="text-sm mb-0">
+        We apply 500 years of typographic tradition automatically. Whether it's a
+        snowmobile repair manual or a poem, we ensure your words carry the weight
+        and beauty they deserve.
+      </p>
+    </div>
+  </article>
 
   <!-- The map -->
-  <section class="card">
-    <h4 class="bold mb-1">I want to…</h4>
-    <div class="flex-col gap">
-      {#each rows as row (row.label)}
-        <button class="want" onclick={() => go(row)}>
-          <span class="accent want-icon"><Icon icon={row.icon} width="1.25rem" height="1.25rem" /></span>
-          <span class="want-text">
-            <span class="want-label">{row.label}</span>
-            <span class="want-desc muted">{row.desc}</span>
-          </span>
-          <span class="want-go" aria-hidden="true"><Icon icon="ph:arrow-right" /></span>
-        </button>
-      {/each}
+  <article class="card">
+    <header>
+      <h4>I want to…</h4>
+    </header>
+    <div>
+      <div class="flex-col gap">
+        {#each rows as row (row.label)}
+          <button class="want" onclick={() => go(row)}>
+            <span class="accent want-icon"><Icon icon={row.icon} width="1.25rem" height="1.25rem" /></span>
+            <span class="want-text">
+              <span class="want-label">{row.label}</span>
+              <span class="want-desc muted">{row.desc}</span>
+            </span>
+            <span class="want-go" aria-hidden="true"><Icon icon="ph:arrow-right" /></span>
+          </button>
+        {/each}
+      </div>
+      <p class="text-sm muted mb-0 mt-1">
+        Or open <kbd>⌘</kbd> <kbd>K</kbd> — or type <code>::</code> anywhere — for every command.
+      </p>
     </div>
-    <p class="text-sm muted mb-0 mt-1">
-      Or open <kbd>⌘</kbd> <kbd>K</kbd> — or type <code>::</code> anywhere — for every command.
-    </p>
-  </section>
+  </article>
 
   <!-- Keyboard Shortcuts -->
-  <section class="card">
-    <h4 class="bold mb-1">Keyboard Shortcuts</h4>
-    <div class="flex-col gap-1">
-      {#each shortcuts as section}
-        <div class="rhythm-compact">
-          <h5 class="micro muted uppercase bold tracking-wider mb-half">
-            {section.category}
-          </h5>
-          <div class="flex-col gap-quarter">
-            {#each section.items as item}
-              <div
-                class="flex justify-between items-center gap-half"
-              >
-                <span class="text-sm">{item.label}</span>
-                <div class="flex gap-quarter">
-                  {#each item.keys as key}
-                    <kbd>{key}</kbd>
-                  {/each}
+  <article class="card">
+    <header>
+      <h4>Keyboard Shortcuts</h4>
+    </header>
+    <div>
+      <div class="flex-col gap-1">
+        {#each shortcuts as section}
+          <div class="rhythm-compact">
+            <h5 class="micro muted uppercase bold tracking-wider mb-half">
+              {section.category}
+            </h5>
+            <div class="flex-col gap-quarter">
+              {#each section.items as item}
+                <div
+                  class="flex justify-between items-center gap-half"
+                >
+                  <span class="text-sm">{item.label}</span>
+                  <div class="flex gap-quarter">
+                    {#each item.keys as key}
+                      <kbd>{key}</kbd>
+                    {/each}
+                  </div>
                 </div>
-              </div>
-            {/each}
+              {/each}
+            </div>
           </div>
-        </div>
-      {/each}
+        {/each}
+      </div>
     </div>
-  </section>
+  </article>
 
   <p class="text-center text-sm mb-0">
     <button class="link" onclick={() => go({ href: "/guide" })}>Read the full guide →</button>

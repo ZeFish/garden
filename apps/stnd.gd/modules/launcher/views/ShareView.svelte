@@ -98,15 +98,12 @@
     </div>
   {:else}
     <!-- Short Link Card (Primary) -->
-    <div class="card share-card primary border p-1-half bg-surface-dark-2">
-      <div class="flex items-start gap-half mb">
-        <span class="share-icon accent display">🔗</span>
-        <div class="rhythm-compact">
-          <h3 class="small bold mb-0">Short Link</h3>
-          <p class="muted micro mb-0">Perfect for sharing on social media</p>
-        </div>
-      </div>
-
+    <article class="card share-card primary">
+      <header>
+        <h3><span>Short Link</span><Icon icon="ph:link" width="1cap" height="1cap" /></h3>
+      </header>
+      <div>
+        <p class="muted micro">Perfect for sharing on social media</p>
       <div
         class="url-display flex items-center gap-half border radius p-half bg-surface-dark-2"
       >
@@ -123,18 +120,16 @@
           {/if}
         </button>
       </div>
-    </div>
+      </div>
+    </article>
 
     <!-- Full Link Card (Secondary) -->
-    <div class="card share-card secondary border p-1-half bg-surface-dark-2">
-      <div class="flex items-start gap-half mb">
-        <span class="share-icon muted">🔗</span>
-        <div class="rhythm-compact">
-          <h3 class="small bold mb-0">Full Link</h3>
-          <p class="muted micro mb-0">Complete URL with full domain</p>
-        </div>
-      </div>
-
+    <article class="card share-card secondary">
+      <header>
+        <h3><span>Full Link</span><Icon icon="ph:link-simple" width="1cap" height="1cap" /></h3>
+      </header>
+      <div>
+        <p class="muted micro">Complete URL with full domain</p>
       <div
         class="url-display flex items-center gap-half border radius p-half bg-surface-dark-2"
       >
@@ -147,7 +142,8 @@
           {/if}
         </button>
       </div>
-    </div>
+      </div>
+    </article>
 
     <!-- Native Share Button -->
     {#if navigator.share}
@@ -182,11 +178,6 @@
     border-color: var(--color-accent) !important;
   }
 
-  .share-icon {
-    font-size: var(--scale-2);
-    line-height: 1;
-    flex-shrink: 0;
-  }
 
   .url-display {
     border: 1px solid var(--color-border);

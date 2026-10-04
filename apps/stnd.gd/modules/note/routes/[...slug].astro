@@ -15,6 +15,7 @@ import NoteMetadata from "@modules/note/layouts/Note.metadata.astro";
 import NoteBacklinks from "@modules/note/layouts/Note.backlinks.astro";
 import NoteRelated from "@modules/note/layouts/Note.related.astro";
 import Base from "@modules/core/layouts/Base.astro";
+import Icon from "@stnd/icon/Icon.astro";
 import { OBSIDIAN_PLUGIN_URL } from "@modules/core/models/pluginLinks";
 import Page404 from "@modules/core/routes/404.astro";
 import { runPipeline } from "virtual:stnd/hooks";
@@ -275,19 +276,28 @@ const customFavicon =
       <main class="rhythm prose note">
         {
           isWelcome && (
-            <aside class="welcome-banner card p-2 mb-4 bg-surface-dark-2 border shadow text-left no-prose" role="alert">
-              <div class="flex sm:flex-col items-center justify-between gap-1">
-                <div class="flex items-center gap-1">
-                  <span class="text-xl" aria-hidden="true">🌱</span>
-                  <div>
-                    <h4 class="m-0 text-sm bold">Your thought has taken root!</h4>
-                    <p class="m-0 text-xs text-muted">
-                      This note is live and published anonymously. Without an account, it will naturally return to the soil in 7 days. Claim it to keep it forever, establish your @username, and sync with your local Obsidian vault.
-                    </p>
-                  </div>
-                </div>
-                <div class="flex items-center gap-half flex-shrink-0">
-                  {
+            <aside class="welcome-banner card text-left no-prose" role="alert">
+              <header>
+                <h4>
+                  <span>Your thought has taken root!</span>
+                  <Icon icon="stnd:garden" width="1cap" height="1cap" />
+                </h4>
+              </header>
+              <div>
+                <p class="small muted">
+                  This note is live and published anonymously. Without an account, it will naturally return to the soil in 7 days. Claim it to keep it forever, establish your @username, and sync with your local Obsidian vault.
+                </p>
+              </div>
+              <footer class="flex-right">
+                <button
+                  class="btn ghost small text-muted"
+                  aria-label="Dismiss banner"
+                  onclick="this.closest('.welcome-banner')?.remove()"
+                >
+                  Dismiss
+                </button>
+                <a href={OBSIDIAN_PLUGIN_URL} class="btn outline small">Obsidian plugin</a>
+                {
                     root?.user?.raw?.isAuthenticated ? (
                       <button class="btn small" data-action-claim={note.raw.nano_id}>
                         Claim this Note
@@ -298,18 +308,7 @@ const customFavicon =
                       </button>
                     )
                   }
-                  <a href={OBSIDIAN_PLUGIN_URL} class="btn outline small">
-                    🌿 Obsidian
-                  </a>
-                  <button
-                    class="btn ghost smaller text-muted"
-                    aria-label="Dismiss banner"
-                    onclick="this.closest('.welcome-banner')?.remove()"
-                  >
-                    &times;
-                  </button>
-                </div>
-              </div>
+              </footer>
             </aside>
           )
         }

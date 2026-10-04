@@ -75,15 +75,12 @@
   </div>
 
   <!-- Short Link Card (Primary) -->
-  <div class="card share-card primary border p-1-half bg-surface-dark-2">
-    <div class="flex items-start gap-half mb">
-      <span class="share-icon accent display">🔗</span>
-      <div class="rhythm-compact">
-        <h3 class="small bold mb-0">Your Note URL</h3>
-        <p class="muted micro mb-0">Share this link with anyone</p>
-      </div>
-    </div>
-
+  <article class="card share-card primary">
+    <header>
+      <h3><span>Your Note URL</span><Icon icon="ph:link" width="1cap" height="1cap" /></h3>
+    </header>
+    <div>
+      <p class="muted micro">Share this link with anyone</p>
     <div class="url-display flex items-center gap-half border radius p-half bg-surface-dark-2">
       <code class="font-mono small flex-1 ellipsis px-half select-all">{shortUrl}</code>
       <button class="copy-btn" onclick={copyShort} aria-label="Copy short link">
@@ -94,13 +91,14 @@
         {/if}
       </button>
     </div>
-  </div>
+    </div>
+  </article>
 
   <!-- 7-Day Rule Callout -->
   <div class="callout compact" data-callout="warning">
     <div class="callout-content">
       <p class="small mb-half">
-        <strong>⏰ Anonymous notes expire in 7 days</strong>
+        <strong class="flex items-center gap-half"><Icon icon="ph:clock" /> <span>Anonymous notes expire in 7 days</span></strong>
       </p>
       <p class="micro mb-0">
         Your note will be automatically removed after 7 days. Create a free
@@ -110,24 +108,28 @@
   </div>
 
   <!-- Join Us Section -->
-  <div class="card join-card border p-1-half bg-surface-dark-2">
-    <div class="text-center rhythm-compact">
-      <h3 class="small bold mb-half">Become one of us</h3>
-      <p class="muted small mb">
+  <article class="card join-card">
+    <header>
+      <h3>Become one of us</h3>
+    </header>
+    <div>
+      <p class="muted small">
         Sign up for a <strong>free account</strong> to:
       </p>
-      <ul class="benefit-list small rhythm-compact pl-0 text-left">
+      <ul class="benefit-list small pl-0 text-left">
         <li class="flex items-center gap-half"><span class="accent"><Icon icon="stnd:garden" /></span> Keep your notes forever (no 7-day limit)</li>
-        <li class="flex items-center gap-half"><span class="accent">🎨</span> Customize typography and themes</li>
-        <li class="flex items-center gap-half"><span class="accent">🔒</span> Create private notes</li>
-        <li class="flex items-center gap-half"><span class="accent">🌐</span> Get your own garden at <code class="font-mono">@username</code></li>
+        <li class="flex items-center gap-half"><span class="accent"><Icon icon="ph:paint-brush" /></span> Customize typography and themes</li>
+        <li class="flex items-center gap-half"><span class="accent"><Icon icon="ph:lock" /></span> Create private notes</li>
+        <li class="flex items-center gap-half"><span class="accent"><Icon icon="ph:globe" /></span> Get your own garden at <code class="font-mono">@username</code></li>
       </ul>
-      <button class="btn primary w-full mt" onclick={openLogin}> Sign Up / Login </button>
-      <p class="micro muted mt-half mb-0">
+      <p class="micro muted">
         No passwords. We'll email you a magic code.
       </p>
     </div>
-  </div>
+    <footer class="flex-right">
+      <button class="btn primary" onclick={openLogin}>Sign Up / Login</button>
+    </footer>
+  </article>
 
   <!-- Full Link (Secondary) -->
   <details class="mt">
@@ -160,11 +162,6 @@
     border-color: var(--color-accent) !important;
   }
 
-  .share-icon {
-    font-size: var(--scale-2);
-    line-height: 1;
-    flex-shrink: 0;
-  }
 
   .url-display {
     border: 1px solid var(--color-border);
