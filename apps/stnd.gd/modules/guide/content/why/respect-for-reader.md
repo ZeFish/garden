@@ -67,9 +67,9 @@ The upgrade path is **natural**, not forced:
 ```
 Anonymous (no account):
 ↓ loved it? create account
-Free Account (10 notes):
+Free Account (unlimited notes, 1 GB of storage):
 ↓ need more? upgrade
-Paid Account ($80/year, unlimited):
+Paid Account ($80/year, 25 GB, private notes, your own domain):
 ↓ power user? use advanced tools
 Obsidian Folio + CLI
 ```

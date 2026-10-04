@@ -1572,7 +1572,7 @@
                 <span class="subtitle">Nombre de notes publiables sur votre jardin.</span>
               </div>
               <div class="row-control">
-                <span class="code-badge">{isPro ? "Illimité" : "Illimité (Actuellement 10 max)"}</span>
+                <span class="code-badge">Illimité</span>
               </div>
             </div>
           </div>
