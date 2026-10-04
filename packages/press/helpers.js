@@ -102,7 +102,11 @@ export function extractTitleFromContent(content) {
   }
 
   for (const line of contentLines) {
-    if (!line.match(/^[-*_]{3,}$/)) {
+    if (
+      !line.match(/^[-*_]{3,}$/) &&
+      !line.match(/^!\[.*\]\(.*\)/) &&
+      !line.match(/^!\[\[.*\]\]/)
+    ) {
       return line.substring(0, 80);
     }
   }
