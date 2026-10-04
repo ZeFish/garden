@@ -34,6 +34,7 @@ Rules that apply to both humans and agents live here, in the README — the sing
 - Except for the chat, everything MUST be in English. If not, translate.
 - **Never hard-wrap lines in any `.md` file.** Write each paragraph as a single continuous line. Only break for headings, list items, code blocks, tables, or intentional new paragraphs (blank line between them). These files are read inside Obsidian where hard line breaks render as `<br>` and break the layout.
 - **Sync code and docs in the same change.** When behavior, architecture, commands, or contracts change in code, update the relevant local README, frontmatter metadata (`modified`, audit fields when applicable), and any impacted manual/docs references in the same pass.
+- **Components follow one vocabulary.** A `button` is the primary action by default (no `.primary`); its variants are `.accent`, `.outline`, `.ghost`, `.link`, `.destructive`, `.icon` (`.secondary` was renamed `.accent`). Buttons always live in a card's `footer` (or a button group), never loose in a body. A card is `article.card` with an optional `header` (the title; an icon goes outside the heading, sized `width="1cap" height="1cap"`), a plain `div` for the body (explanatory text goes there, never in the header) and an optional `footer` (`.flex-right` / `.flex-left`). No emoji in the interface: use the brand mark or an icon. See [`packages/styles/README.md`](packages/styles/README.md#6-buttons--cards).
 
 ## Agent-Only Rules (auto-loaded from `.agents/rules/`)
 
