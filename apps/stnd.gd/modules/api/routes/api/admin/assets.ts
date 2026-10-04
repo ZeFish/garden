@@ -8,7 +8,7 @@
  *   Headers: { "x-api-key": "sg_…" }   (or an admin session)
  */
 import Author from "@modules/core/models/Author";
-import { analyzeAssets, referencedFileNames } from "@modules/core/models/assetAudit";
+import { analyzeAssets, referencedFileNames, referencedKeys } from "@modules/core/models/assetAudit";
 
 export const prerender = false;
 
@@ -50,14 +50,16 @@ export async function GET({ request, locals }: any) {
     texts.push(n.content, n.frontmatter);
   }
   const referenced = referencedFileNames(texts);
+  const keys = referencedKeys(texts);
   for (const r of rows.results || []) {
     const name = String(r.id || "").split("/").pop();
     if (name) referenced.add(name);
+    if (r.id) keys.add(String(r.id));
   }
 
   return json({
     generatedAt: new Date().toISOString(),
     notes: noteIds.size,
-    report: analyzeAssets({ objects, referenced, noteIds }),
+    report: analyzeAssets({ objects, referenced, referencedKeys: keys, noteIds }),
   });
 }
