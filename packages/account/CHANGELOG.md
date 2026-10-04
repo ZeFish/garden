@@ -1,5 +1,16 @@
 # @stnd/account
 
+## 0.3.0
+
+### Minor Changes
+
+- Auto-bumped @stnd/account due to modified code.
+
+### Patch Changes
+
+- Updated dependencies
+  - @stnd/styles@0.14.0
+
 ## 0.2.45
 
 ### Patch Changes
