@@ -1,5 +1,11 @@
 # @stnd/launcher
 
+## 1.4.8
+
+### Patch Changes
+
+- @stnd/account@0.2.42
+
 ## 1.4.7
 
 ### Patch Changes
