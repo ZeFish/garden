@@ -17,7 +17,9 @@ export default {
       entrypoint: "routes/api/publish/index.ts",
     },
     {
-      path: "/api/publish/[slug]",
+      // A rest parameter: a note's permalink can hold slashes ("5-reference/overview"),
+      // and a single-segment route answered 404 for those — they could not be updated or removed.
+      path: "/api/publish/[...slug]",
       entrypoint: "routes/api/publish/[slug].ts",
     },
     {
