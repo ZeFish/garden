@@ -168,12 +168,12 @@
 </script>
 
 <div class="connect-app center-content py-3" style="padding-inline: var(--space);">
-  <div class="card" style="max-width: 420px; margin: 0 auto;">
+  <article class="card" style="max-width: 420px; margin: 0 auto;">
     {#if !currentUser?.isAuthenticated}
       <header>
         <h3 class="connect-title"><span>Connect {appLabel}</span><Icon icon="stnd:garden" width="1cap" height="1cap" /></h3>
       </header>
-      <div class="rhythm-compact">
+      <div>
         <p>Sign in to connect {appLabel} to your garden.</p>
         <button class="btn primary w-full" onclick={startSignIn}>Sign in</button>
       </div>
@@ -181,18 +181,18 @@
       <header>
         <h3 class="connect-title"><span>One more step</span><Icon icon="stnd:garden" width="1cap" height="1cap" /></h3>
       </header>
-      <div class="rhythm-compact">
+      <div>
         <p>Choose your username, the address of your garden, then {appLabel} can connect.</p>
         <button class="btn primary w-full" onclick={startSignIn}>Choose a username</button>
       </div>
-      <footer>
+      <footer class="flex-right">
         <button class="btn ghost small" onclick={useAnotherAccount} disabled={switching}>Use another account</button>
       </footer>
     {:else if handedOff}
       <header>
         <h3 class="connect-title"><span>{appLabel} is connected</span><Icon icon="stnd:garden" width="1cap" height="1cap" /></h3>
       </header>
-      <div class="rhythm-compact">
+      <div>
         <p>Your browser may ask to open {appLabel}: say yes. You can close this tab afterwards.</p>
         <p class="micro muted mb-0"><a href={handoffUrl}>Nothing happened? Open {appLabel} again</a></p>
         {#if app === "obsidian" && connectCode}
@@ -213,7 +213,7 @@
       <header>
         <h3 class="connect-title"><span>Connect {appLabel}</span><Icon icon="stnd:garden" width="1cap" height="1cap" /></h3>
       </header>
-      <div class="rhythm-compact">
+      <div>
         <p>
           {appLabel} will be able to publish notes and read your stats as
           <strong>@{currentUser.username}</strong>. Other apps you have connected stay as they are.
@@ -229,13 +229,13 @@
           Connect {appLabel} as @{currentUser.username}
         </button>
       </div>
-      <footer>
+      <footer class="flex-right">
         <button class="btn ghost small" onclick={useAnotherAccount} disabled={switching}>
           Not @{currentUser.username}? Use another account
         </button>
       </footer>
     {/if}
-  </div>
+  </article>
 </div>
 
 <style>
