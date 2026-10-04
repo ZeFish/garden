@@ -179,9 +179,12 @@ describe("the sweep: the only place a file is ever deleted", () => {
     bucket.seed("live.md", 5, 30 * DAY);
     bucket.seed("dead.md", 5, 30 * DAY);
     bucket.seed("young.md", 5, DAY);
+    bucket.seed("1/dead2/content.md", 5, 30 * DAY); // old layout, no such note
+    bucket.seed("1/live/content.md", 5, 30 * DAY); // old layout, the note exists: kept
+    bucket.seed("anonymous/live.md", 5, 30 * DAY); // named after a note that exists: kept
     const r = await sweepNoteCopies({ db: t.db, bucket, objects: await listBucket(bucket), scan: await scanNotes(t.db) });
-    expect(bucket.deleted).toEqual(["dead.md"]);
-    expect(r.removed).toBe(1);
+    expect(bucket.deleted.sort()).toEqual(["1/dead2/content.md", "dead.md"]);
+    expect(r.removed).toBe(2);
   });
 });
 

@@ -168,10 +168,22 @@ export async function sweepAssets({ db, bucket, objects, scan, now = Date.now(),
   return sweep;
 }
 
-/** Markdown copies in the bucket of notes that no longer exist. */
+/** The note id a markdown copy belongs to: `<id>.md`, `<folder>/<id>.md` or `<owner>/<id>/content.md`. */
+export function copyOwnerIds(key) {
+  const parts = key.replace(/\.md$/, "").split("/");
+  const last = parts[parts.length - 1];
+  return last === "content" && parts.length > 1 ? [parts[parts.length - 2]] : [last];
+}
+
+/**
+ * Markdown copies in the bucket of notes that no longer exist. A copy is kept
+ * if its name matches any note that exists (even when that note's
+ * `content_r2_key` points elsewhere): only a copy no note can claim is stray.
+ */
 export async function sweepNoteCopies({ db, bucket, objects, scan, now = Date.now(), dryRun = false, max = MAX_SWEEP }) {
   const doomed = objects
     .filter((o) => isNoteCopy(o.key) && !o.key.startsWith("system/") && !scan.contentKeys.has(o.key))
+    .filter((o) => !copyOwnerIds(o.key).some((id) => scan.noteIds.has(id)))
     .filter((o) => now - o.uploaded >= NOTE_COPY_GRACE_MS)
     .slice(0, max);
   const result = { removed: doomed.length, bytes: doomed.reduce((n, d) => n + d.size, 0), sample: doomed.slice(0, 5).map((d) => d.key) };
