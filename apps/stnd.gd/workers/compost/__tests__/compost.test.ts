@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import worker, { runMaintenance, exportD1Backup } from "../compost.js";
 import { reconcileLedger, sweepAssets, sweepNoteCopies, GRACE_MS, MAX_SWEEP } from "../lib/ledger.js";
 import { extractKeys, listBucket, scanNotes } from "../lib/refs.js";
-import { checkChildRows, checkMigrations, checkProtectedNotes, checkSite, EXPECTED_MIGRATIONS } from "../lib/health.js";
+import { checkChildRows, checkCsp, checkMigrations, checkProtectedNotes, checkSite, EXPECTED_MIGRATIONS } from "../lib/health.js";
 import { extractAssetKeys } from "../../../modules/core/models/noteAssets";
 import { makeBucket, makeDb, DAY } from "./helpers/fakes";
 
@@ -261,7 +261,7 @@ describe("the health checks", () => {
     const missing = makeDb({ migrations: EXPECTED_MIGRATIONS.slice(0, 2) });
     const c = await checkMigrations(missing.db);
     expect(c.status).toBe("fail");
-    expect(c.missing).toEqual(["0002_assets_ledger.sql"]);
+    expect(c.missing).toEqual(["0002_assets_ledger.sql", "0003_csp_reports.sql"]);
     expect((await checkMigrations(t.db)).status).toBe("ok");
   });
 
@@ -303,6 +303,19 @@ describe("the health checks", () => {
     expect(c.status).toBe("fail");
     expect(c.problems.join(" ")).toMatch(/garden.example answers 500/);
     expect(c.notes.join(" ")).toMatch(/lack/);
+  });
+});
+
+describe("the content security policy report", () => {
+  it("is quiet when nothing was reported, and names what would break when something was", async () => {
+    expect((await checkCsp(t.db)).status).toBe("ok");
+    t.sqlite.prepare("INSERT INTO csp_reports (key, directive, blocked, disposition, count) VALUES ('script-src-elem|https://cdn.x.test|report', 'script-src-elem', 'https://cdn.x.test', 'report', 12)").run();
+    const c = await checkCsp(t.db);
+    expect(c.status).toBe("warn");
+    expect(c.detail).toMatch(/script-src-elem ← https:\/\/cdn\.x\.test \(12\)/);
+    expect(c.detail).toMatch(/report-only/);
+    t.sqlite.prepare("UPDATE csp_reports SET disposition = 'enforce'").run();
+    expect((await checkCsp(t.db)).detail).toMatch(/ENFORCED/);
   });
 });
 

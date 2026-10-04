@@ -56,6 +56,7 @@ export default {
       entrypoint: "routes/dynamic-theme.css.ts",
     },
     { path: "/favicon.ico", entrypoint: "routes/favicon.ico.js" },
+    { path: "/api/csp-report", entrypoint: "routes/csp-report.ts" },
   ],
   config: {
     press: {

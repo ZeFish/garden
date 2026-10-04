@@ -12,6 +12,7 @@ export const EXPECTED_MIGRATIONS = [
   "0000_complete_schema.sql",
   "0001_note_password_hash.sql",
   "0002_assets_ledger.sql",
+  "0003_csp_reports.sql",
 ];
 
 const HOUR = 60 * 60 * 1000;
@@ -230,6 +231,34 @@ export const checkSite = (db, fetchImpl = fetch) =>
     }
     const status = problems.length ? "fail" : notes.length ? "warn" : "ok";
     return check("site", status, [...problems, ...notes].join("; ") || `home ${home.ms} ms, domains ${(results || []).length} ok`, { problems, notes });
+  });
+
+/**
+ * What the browsers say the content security policy blocked (or would block),
+ * in the last week. In report-only mode these are things that would break the
+ * day the policy is enforced; once enforced, they are things already broken.
+ */
+export const checkCsp = (db, now = Date.now()) =>
+  safe("csp", async () => {
+    const since = new Date(now - 7 * 24 * HOUR).toISOString().replace("T", " ").slice(0, 19);
+    const { results } = await db
+      .prepare(
+        `SELECT directive, blocked, disposition, count, last_seen FROM csp_reports
+         WHERE last_seen >= ? ORDER BY count DESC LIMIT 15`,
+      )
+      .bind(since)
+      .all();
+    const rows = results || [];
+    if (!rows.length) return check("csp", "ok", "no violation reported this week");
+    const total = rows.reduce((n, r) => n + Number(r.count), 0);
+    const enforced = rows.some((r) => r.disposition === "enforce");
+    return check(
+      "csp",
+      "warn",
+      `${rows.length} kind(s) of violation this week (${total} reports)${enforced ? ", some ENFORCED: something is broken" : ", report-only"}: ` +
+        rows.slice(0, 5).map((r) => `${r.directive} ← ${r.blocked} (${r.count})`).join("; "),
+      { violations: rows },
+    );
   });
 
 // ── The nightly job itself ──────────────────────────────────────────────────

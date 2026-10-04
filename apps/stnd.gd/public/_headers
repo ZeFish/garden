@@ -1,6 +1,8 @@
 # Security Headers for Standard Garden
+# (static files only: pages and the API get theirs from modules/core/models/securityHeaders.ts,
+#  and HSTS must be the same value in both places — no includeSubDomains/preload until every subdomain is checked)
 /*
-  Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
+  Strict-Transport-Security: max-age=31536000
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin

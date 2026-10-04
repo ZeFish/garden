@@ -37,6 +37,7 @@ import {
   checkAccounts,
   checkBackup,
   checkChildRows,
+  checkCsp,
   checkDatabase,
   checkMigrations,
   checkPreviousRun,
@@ -228,6 +229,7 @@ export async function runMaintenance(env, options = {}) {
   checks.push(await checkPrivateVectors(db, vectors));
   checks.push(await checkAccounts(db));
   checks.push(await checkSite(db, fetchImpl));
+  checks.push(await checkCsp(db));
 
   let dbNotesCount = 0;
   let dbUsersCount = 0;
