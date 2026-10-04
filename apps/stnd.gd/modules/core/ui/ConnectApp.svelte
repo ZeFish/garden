@@ -178,7 +178,7 @@
         <p>Sign in to connect {appLabel} to your garden.</p>
       </div>
       <footer class="flex-right">
-        <button class="btn primary" onclick={startSignIn}>Sign in</button>
+        <button class="btn" onclick={startSignIn}>Sign in</button>
       </footer>
     {:else if !currentUser?.username}
       <header>
@@ -190,7 +190,7 @@
       </div>
       <footer class="flex-right">
         <button class="btn ghost small" onclick={useAnotherAccount} disabled={switching}>Use another account</button>
-        <button class="btn primary" onclick={startSignIn}>Choose a username</button>
+        <button class="btn" onclick={startSignIn}>Choose a username</button>
       </footer>
     {:else if handedOff}
       <header>
@@ -239,7 +239,7 @@
         <button class="btn ghost small" onclick={useAnotherAccount} disabled={switching}>
           Not @{currentUser.username}? Use another account
         </button>
-        <button class="btn primary" onclick={handleConnect} disabled={connecting}>
+        <button class="btn" onclick={handleConnect} disabled={connecting}>
           Connect {appLabel}
         </button>
       </footer>

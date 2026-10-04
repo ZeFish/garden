@@ -180,7 +180,7 @@
             class:active={activeIndex === i}
           >
             <button
-              class="index-link secondary"
+              class="index-link accent"
               onclick={() => scrollToHeading(heading.id)}
             >
               {heading.text}

@@ -92,7 +92,7 @@
         </div>
       </div>
 
-      <button type="submit" disabled={loading} class="secondary">
+      <button type="submit" disabled={loading} class="accent">
         {#if loading}
           <Icon icon="loading" class="animate-spin" />
           Traitement...

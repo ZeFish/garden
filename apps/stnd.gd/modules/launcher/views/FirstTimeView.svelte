@@ -125,7 +125,7 @@
       </p>
     </div>
     <footer class="flex-right">
-      <button class="btn primary" onclick={openLogin}>Sign Up / Login</button>
+      <button class="btn" onclick={openLogin}>Sign Up / Login</button>
     </footer>
   </article>
 

@@ -703,7 +703,7 @@
             <Icon icon="ph:lock-key" />
             <span>Connectez-vous pour gérer votre pseudonyme et votre identité d'auteur.</span>
           </div>
-          <button class="secondary small mb-1" onclick={() => launcherView("::login")}>
+          <button class="accent small mb-1" onclick={() => launcherView("::login")}>
             Se connecter au Jardin
           </button>
         {:else}
@@ -780,7 +780,7 @@
             <Icon icon="ph:lock-key" />
             <span>Connectez-vous pour surveiller vos quotas de stockage et canaux de diffusion.</span>
           </div>
-          <button class="secondary small" onclick={() => launcherView("::login")}>
+          <button class="accent small" onclick={() => launcherView("::login")}>
             Se connecter au Jardin
           </button>
         {:else}
@@ -1031,7 +1031,7 @@
               <p class="small muted mb-half">
                 Connectez n'importe quel domaine apex ou sous-domaine (ex: <code>elena.garden</code>, <code>notes.monsite.com</code>) avec certificat SSL automatique mondial.
               </p>
-              <button class="secondary small" onclick={handleBilling}>
+              <button class="accent small" onclick={handleBilling}>
                 {#if !currentUser?.isAuthenticated}
                   S'abonner à Pro (80 $/an)
                 {:else}
@@ -1091,7 +1091,7 @@
               </div>
 
               <button
-                class="secondary small mt-half"
+                class="accent small mt-half"
                 onclick={handleVerifyDomain}
                 disabled={isVerifyingDomain}
               >
@@ -1122,7 +1122,7 @@
                   disabled={isSavingDomain}
                 />
                 <button
-                  class="secondary small"
+                  class="accent small"
                   onclick={handleSetDomain}
                   disabled={isSavingDomain || !domainInput.trim()}
                 >
@@ -1149,7 +1149,7 @@
             <Icon icon="ph:lock-key" />
             <span>Connectez-vous pour obtenir votre clé d'API personnelle pour Obsidian.</span>
           </div>
-          <button class="secondary small" onclick={() => launcherView("::login")}>
+          <button class="accent small" onclick={() => launcherView("::login")}>
             Se connecter au Jardin
           </button>
         {:else}
@@ -1218,7 +1218,7 @@
             <Icon icon="ph:lock-key" />
             <span>Connectez-vous pour enregistrer des passkeys biométriques sur cet appareil.</span>
           </div>
-          <button class="secondary small" onclick={() => launcherView("::login")}>
+          <button class="accent small" onclick={() => launcherView("::login")}>
             Se connecter au Jardin
           </button>
         {:else}
@@ -1230,7 +1230,7 @@
               </div>
               <div class="row-control">
                 <button
-                  class="secondary small"
+                  class="accent small"
                   onclick={handleAddPasskey}
                   disabled={isAddingPasskey}
                 >
@@ -1304,7 +1304,7 @@
                 <h3 class="plan-price">80 $ / an</h3>
               </div>
               <button
-                class="secondary"
+                class="accent"
                 onclick={handleBilling}
                 disabled={stripeLoading}
               >
@@ -1493,7 +1493,7 @@
                       disabled={!isPro || isSavingDomain}
                     />
                     <button
-                      class="secondary small"
+                      class="accent small"
                       onclick={handleSetDomain}
                       disabled={!isPro || !domainInput.trim() || isSavingDomain}
                     >

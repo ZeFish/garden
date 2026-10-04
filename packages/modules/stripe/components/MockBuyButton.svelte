@@ -31,7 +31,7 @@
 <button
   onclick={handleMockBuy}
   disabled={loading}
-  class="secondary flex-far mx-auto"
+  class="accent flex-far mx-auto"
 >
   <Icon icon="cart" />
   <span>{title}</span>

@@ -196,7 +196,7 @@
           </p>
         </div>
         <button
-          class="secondary small"
+          class="accent small"
           onclick={() => navigate("/writer")}
           type="button"
           title="Créer une nouvelle note"
@@ -343,7 +343,7 @@
         <Icon icon="ph:notebook" width="28" height="28" style="opacity: 0.4;" />
         <p class="muted small my-quarter">Aucune note ne correspond aux critères sélectionnés.</p>
         <button
-          class="secondary small mt-half"
+          class="accent small mt-half"
           onclick={() => navigate("/writer")}
           type="button"
         >

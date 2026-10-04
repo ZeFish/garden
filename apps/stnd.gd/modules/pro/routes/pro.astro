@@ -465,7 +465,7 @@ const isFreeUser = currentUser?.isAuthenticated && !isPaid;
       <div class="mt-3">
         {
           isPaid ? (
-            <a href="/writer" class="btn primary" data-astro-prefetch>
+            <a href="/writer" class="btn" data-astro-prefetch>
               Open Writer
             </a>
           ) : currentUser?.isAuthenticated ? (

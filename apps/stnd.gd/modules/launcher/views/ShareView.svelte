@@ -136,7 +136,7 @@
     <!-- Native Share Button -->
     {#if navigator.share}
       <div class="text-center mt">
-        <button class="btn secondary outline flex items-center justify-center gap-half mx-auto" onclick={shareNative}>
+        <button class="btn accent outline flex items-center justify-center gap-half mx-auto" onclick={shareNative}>
           <Icon icon="share" />
           <span>Share via...</span>
         </button>

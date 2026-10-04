@@ -217,7 +217,7 @@
       <button
         onclick={handleVerifyOTP}
         disabled={loading || otp.length !== 6}
-        class="mx-auto secondary"
+        class="mx-auto accent"
       >
         {loading ? "Verifying..." : "Verify Code"}
       </button>

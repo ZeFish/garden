@@ -446,7 +446,7 @@
         <button
           onclick={verifyCode}
           disabled={loading || code.length !== 6}
-          class="btn primary w-full flex items-center justify-center gap-half"
+          class="btn w-full flex items-center justify-center gap-half"
         >
           {#if loading}
             <Loader />
@@ -503,7 +503,7 @@
           <button
             onclick={submitUsername}
             disabled={loading || usernameStatus !== "available"}
-            class="btn primary flex items-center justify-center px"
+            class="btn flex items-center justify-center px"
             style="min-width: 6rem;"
           >
             {#if loading}
