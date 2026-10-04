@@ -77,7 +77,8 @@
   <!-- Short Link Card (Primary) -->
   <article class="card share-card primary">
     <header>
-      <h3><span>Your Note URL</span><Icon icon="ph:link" width="1cap" height="1cap" /></h3>
+      <h3>Your Note URL</h3>
+        <Icon icon="ph:link" width="1cap" height="1cap" />
     </header>
     <div>
       <p class="muted micro">Share this link with anyone</p>

@@ -171,7 +171,8 @@
   <article class="card" style="max-width: 420px; margin: 0 auto;">
     {#if !currentUser?.isAuthenticated}
       <header>
-        <h3><span>Connect {appLabel}</span><Icon icon="stnd:garden" width="1cap" height="1cap" /></h3>
+        <h3>Connect {appLabel}</h3>
+        <Icon icon="stnd:garden" width="1cap" height="1cap" />
       </header>
       <div>
         <p>Sign in to connect {appLabel} to your garden.</p>
@@ -179,7 +180,8 @@
       </div>
     {:else if !currentUser?.username}
       <header>
-        <h3><span>One more step</span><Icon icon="stnd:garden" width="1cap" height="1cap" /></h3>
+        <h3>One more step</h3>
+        <Icon icon="stnd:garden" width="1cap" height="1cap" />
       </header>
       <div>
         <p>Choose your username, the address of your garden, then {appLabel} can connect.</p>
@@ -190,7 +192,8 @@
       </footer>
     {:else if handedOff}
       <header>
-        <h3><span>{appLabel} is connected</span><Icon icon="stnd:garden" width="1cap" height="1cap" /></h3>
+        <h3>{appLabel} is connected</h3>
+        <Icon icon="stnd:garden" width="1cap" height="1cap" />
       </header>
       <div>
         <p>Your browser may ask to open {appLabel}: say yes. You can close this tab afterwards.</p>
@@ -207,11 +210,13 @@
       </div>
     {:else if connecting}
       <header>
-        <h3><span>Connecting {appLabel}</span><Loader /></h3>
+        <h3>Connecting {appLabel}</h3>
+        <Loader />
       </header>
     {:else}
       <header>
-        <h3><span>Connect {appLabel}</span><Icon icon="stnd:garden" width="1cap" height="1cap" /></h3>
+        <h3>Connect {appLabel}</h3>
+        <Icon icon="stnd:garden" width="1cap" height="1cap" />
       </header>
       <div>
         <p>

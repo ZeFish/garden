@@ -100,7 +100,8 @@
     <!-- Short Link Card (Primary) -->
     <article class="card share-card primary">
       <header>
-        <h3><span>Short Link</span><Icon icon="ph:link" width="1cap" height="1cap" /></h3>
+        <h3>Short Link</h3>
+        <Icon icon="ph:link" width="1cap" height="1cap" />
       </header>
       <div>
         <p class="muted micro">Perfect for sharing on social media</p>
@@ -126,7 +127,8 @@
     <!-- Full Link Card (Secondary) -->
     <article class="card share-card secondary">
       <header>
-        <h3><span>Full Link</span><Icon icon="ph:link-simple" width="1cap" height="1cap" /></h3>
+        <h3>Full Link</h3>
+        <Icon icon="ph:link-simple" width="1cap" height="1cap" />
       </header>
       <div>
         <p class="muted micro">Complete URL with full domain</p>
