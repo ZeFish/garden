@@ -387,7 +387,9 @@ export class Note extends StandardModel<NoteData, Root> {
     const now = new Date().toISOString();
     const createdAt = data.created_at || (frontmatter.created ? new Date(frontmatter.created).toISOString() : now);
     const updatedAt = data.updated_at || (frontmatter.modified ? new Date(frontmatter.modified).toISOString() : now);
-    const isAnonUser = user.raw.tier === "anonymous"; // Or check user.raw.isAnonymous logic
+    const isAnonUser =
+      user.raw.id === Author.ANONYMOUS_ID ||
+      (user.raw.tier === "anonymous" && (!user.raw.username || user.raw.username === "anonymous"));
     const expiresAt = isAnonUser
       ? new Date(Date.now() + Note.ANONYMOUS_LIFETIME_MS).toISOString()
       : null;
@@ -552,6 +554,13 @@ export class Note extends StandardModel<NoteData, Root> {
     if (updates.created_at) {
       fields.push("created_at = ?");
       values.push(updates.created_at);
+    }
+    // Perennial notes (owned by registered authors) never expire
+    const isAnon =
+      root.user.raw.id === Author.ANONYMOUS_ID ||
+      (root.user.raw.tier === "anonymous" && (!root.user.raw.username || root.user.raw.username === "anonymous"));
+    if (!isAnon && note.raw.expires_at) {
+      fields.push("expires_at = NULL");
     }
     let fmVisibility: string | undefined;
     let savedFrontmatter: any = null; // set when content (and thus frontmatter) changes

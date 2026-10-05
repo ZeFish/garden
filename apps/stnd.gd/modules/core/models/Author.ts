@@ -620,6 +620,22 @@ export default class Author {
       .run();
 
     authorLog.info("App API key created", { userId: this.id, label });
+
+    // Users with an app API key are registered gardeners: ensure free tier and perennial notes
+    if (this.raw.tier === "anonymous") {
+      await this.root.db
+        .prepare("UPDATE \"user\" SET tier = 'free', updatedAt = strftime('%s', 'now') * 1000 WHERE id = ?")
+        .bind(this.id)
+        .run()
+        .catch(() => {});
+      await this.root.db
+        .prepare("UPDATE notes SET expires_at = NULL WHERE owner_id = ?")
+        .bind(this.id)
+        .run()
+        .catch(() => {});
+      this.raw.tier = "free";
+    }
+
     return newKey;
   }
 
@@ -645,6 +661,11 @@ export default class Author {
       .bind(keyHash)
       .first();
     if (appKeyRow) {
+      if (appKeyRow.tier === "anonymous" && appKeyRow.username && appKeyRow.username !== "anonymous") {
+        db.prepare("UPDATE \"user\" SET tier = 'free' WHERE id = ?").bind(appKeyRow.id).run().catch(() => {});
+        db.prepare("UPDATE notes SET expires_at = NULL WHERE owner_id = ?").bind(appKeyRow.id).run().catch(() => {});
+        appKeyRow.tier = "free";
+      }
       // Best-effort — a stale last_used_at is never worth failing the request over.
       db.prepare("UPDATE api_keys SET last_used_at = ? WHERE key_hash = ?")
         .bind(Date.now(), keyHash)
@@ -657,7 +678,15 @@ export default class Author {
       .prepare('SELECT id, username, email, tier, role, custom_domain, custom_domain_verified FROM "user" WHERE api_key_hash = ?')
       .bind(keyHash)
       .first();
-    return legacyRow ?? null;
+    if (legacyRow) {
+      if (legacyRow.tier === "anonymous" && legacyRow.username && legacyRow.username !== "anonymous") {
+        db.prepare("UPDATE \"user\" SET tier = 'free' WHERE id = ?").bind(legacyRow.id).run().catch(() => {});
+        db.prepare("UPDATE notes SET expires_at = NULL WHERE owner_id = ?").bind(legacyRow.id).run().catch(() => {});
+        legacyRow.tier = "free";
+      }
+      return legacyRow;
+    }
+    return null;
   }
 
   /**
@@ -689,12 +718,22 @@ export default class Author {
 
     await this.root.db
       .prepare(
-        "UPDATE \"user\" SET username = ?, updatedAt = strftime('%s', 'now') * 1000 WHERE id = ?",
+        "UPDATE \"user\" SET username = ?, tier = CASE WHEN tier = 'anonymous' THEN 'free' ELSE tier END, updatedAt = strftime('%s', 'now') * 1000 WHERE id = ?",
       )
       .bind(newUsername, this.id)
       .run();
 
+    // Notes of a registered author are perennial (never expire)
+    await this.root.db
+      .prepare("UPDATE notes SET expires_at = NULL WHERE owner_id = ?")
+      .bind(this.id)
+      .run()
+      .catch(() => {});
+
     this.raw.username = newUsername;
+    if (this.raw.tier === "anonymous") {
+      this.raw.tier = "free";
+    }
     authorLog.info("Username updated", {
       userId: this.id,
       newUsername,
@@ -711,13 +750,13 @@ export default class Author {
    * Used by RSS feeds, profile pages, and discovery
    * @param garden Garden instance (contains db and all services)
    * @param authorId Author ID
-   * @param limit Maximum number of notes to return (default: 50)
+   * @param limit Maximum number of notes to return (default: 100)
    * @returns Array of note metadata
    */
   static async getPublicNotes(
     root: Root,
     authorId: string,
-    limit: number = 50,
+    limit: number = 100,
   ): Promise<Note[]> {
     // Dynamic import replaced with NoteDefault
 

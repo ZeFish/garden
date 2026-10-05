@@ -99,7 +99,7 @@ export async function GET({ params, locals }) {
     }
 
     // Load user's public notes
-    const noteInstances = await Author.getPublicNotes(locals.root, author.raw.id, 50);
+    const noteInstances = await Author.getPublicNotes(locals.root, author.raw.id, 100);
     // Note instances expose data via .raw — normalize to plain objects for the feed
     const notes = noteInstances.map((n) => n.raw ?? n);
     // Canonical to the author's own domain, not whatever host served this

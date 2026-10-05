@@ -2,7 +2,7 @@
 title: Garden
 aliases: []
 created: 2026-06-20 12:22
-modified: 2026-09-19 00:41
+modified: 2026-10-05 03:30
 last_audited: 2026-07-06
 audit_interval_days: 90
 next_audit: 2026-10-04
