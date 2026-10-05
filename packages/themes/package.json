@@ -4,7 +4,10 @@
   "type": "module",
   "author": "Francis Fontaine",
   "license": "MIT",
+  "main": "./macos/index.module.js",
   "exports": {
+    ".": "./macos/index.module.js",
+    "./*/*.scss": "./*/*.scss",
     "./*": "./*/index.module.js"
   },
   "publishConfig": {

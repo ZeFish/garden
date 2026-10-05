@@ -27,7 +27,7 @@
 </script>
 
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-<dialog bind:this={element} class="std-modal {className}" {style} aria-label={label}
+<dialog bind:this={element} class="std-modal card {className}" {style} aria-label={label}
   oncancel={(event) => { event.preventDefault(); close(); }}
   onclose={() => { if (element && !element.open) close(); }}
   onkeydown={(event) => { event.stopPropagation(); onkeydown?.(event); }}

@@ -1,49 +1,53 @@
+const isDev = process.env.NODE_ENV !== "production";
+
 /**
  * Core Themes Module
  * Loads individual theme folios so their fonts and styles are registered via the module system.
  *
- * Reason: loading the theme folios (instead of a single aggregated stylesheet)
- * ensures each theme's `dependencies` (fonts) are processed and available when
- * the theme is applied.
+ * Production: macOS + the 6 official Garden temperaments (international, documentation,
+ * humanist, editorial, academic, gallery).
+ * Development: full suite of experimental and vault-originated themes.
  */
 export default {
   id: "stnd-themes",
   name: "Stnd :: Themes",
   description:
-    "Loads all shipped theme folios so each can register styles & font dependencies.",
+    "Loads theme folios so each can register styles & font dependencies.",
 
-  // Declare module-level dependencies so the loader will import each theme folio.
-  // Each theme folio in packages/themes/<name>/ has its own `styles` and `dependencies`
-  // (e.g. font folios) and should be loaded via `dependencies` here.
   dependencies: [
-    "@stnd/themes/forest",
-    "@stnd/themes/kernel",
-    "@stnd/themes/frank",
-    "@stnd/themes/book",
-    "@stnd/themes/venetian",
-    "@stnd/themes/academic",
-    "@stnd/themes/editorial",
-    "@stnd/themes/eink",
-    "@stnd/themes/gallery",
-    "@stnd/themes/humanist",
+    // Production themes: macOS + Garden official temperaments (9 themes)
+    "@stnd/themes/macos",
     "@stnd/themes/international",
     "@stnd/themes/documentation",
-    "@stnd/themes/dev",
+    "@stnd/themes/humanist",
+    "@stnd/themes/editorial",
+    "@stnd/themes/academic",
+    "@stnd/themes/gallery",
     "@stnd/themes/mono",
-    "@stnd/themes/reveal",
-    // Experimental variants (now promoted into the main themes folder)
-    "@stnd/themes/blueprint",
-    "@stnd/themes/claude",
-    "@stnd/themes/chalky",
-    "@stnd/themes/occult",
-    "@stnd/themes/calm",
-    "@stnd/themes/dyslexia",
-    "@stnd/themes/contrast",
-    // Vault-originated themes (migrated from cssclasses)
-    "@stnd/themes/apex",
-    "@stnd/themes/avantgarde",
-    "@stnd/themes/manifeste",
-    // stnd.build's own identity — 1970s graphic-standards-manual (NASA/EPA)
-    "@stnd/themes/federal",
+    "@stnd/themes/book",
+
+    // Dev-only / experimental variants (excluded in production)
+    ...(isDev
+      ? [
+          "@stnd/themes/forest",
+          "@stnd/themes/kernel",
+          "@stnd/themes/frank",
+          "@stnd/themes/venetian",
+          "@stnd/themes/eink",
+          "@stnd/themes/dev",
+          "@stnd/themes/reveal",
+          "@stnd/themes/blueprint",
+          "@stnd/themes/claude",
+          "@stnd/themes/chalky",
+          "@stnd/themes/occult",
+          "@stnd/themes/calm",
+          "@stnd/themes/dyslexia",
+          "@stnd/themes/contrast",
+          "@stnd/themes/apex",
+          "@stnd/themes/avantgarde",
+          "@stnd/themes/manifeste",
+          "@stnd/themes/federal",
+        ]
+      : []),
   ],
 };

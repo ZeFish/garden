@@ -109,7 +109,8 @@ export class ImageZoom {
       return;
     }
 
-    const img = e.target.closest(this.options.selector);
+    const target = /** @type {HTMLElement | null} */ (e.target);
+    const img = /** @type {HTMLImageElement | null} */ (target?.closest(this.options.selector));
 
     if (img) {
       if (!this.overlay) {
