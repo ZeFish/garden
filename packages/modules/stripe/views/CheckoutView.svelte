@@ -176,6 +176,6 @@
   }
 
   .bg-success-soft {
-    background: rgba(var(--color-success-rgb), 0.1);
+    background: color-mix(in srgb, var(--color-success) 10%, transparent);
   }
 </style>

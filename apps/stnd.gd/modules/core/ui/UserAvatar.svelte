@@ -100,13 +100,13 @@
   }
 
   .quota-label {
-    color: var(--color-muted, #888);
+    color: var(--color-muted);
     font-weight: 500;
   }
 
   .quota-val {
     font-weight: 600;
-    color: var(--color-foreground, #222);
+    color: var(--color-foreground);
     font-variant-numeric: tabular-nums;
   }
 
@@ -118,7 +118,7 @@
   .quota-progress-track {
     width: 100%;
     height: 4px;
-    background: var(--color-surface-sunken, rgba(0, 0, 0, 0.08));
+    background: var(--color-surface-sunken);
     border-radius: 2px;
     overflow: hidden;
     margin: 2px 0;
@@ -126,17 +126,17 @@
 
   .quota-progress-fill {
     height: 100%;
-    background: var(--color-accent, #3b82f6);
+    background: var(--color-accent);
     border-radius: 2px;
     transition: width 0.3s ease;
   }
 
   .quota-progress-fill.is-warning {
-    background: var(--color-warning, #f59e0b);
+    background: var(--color-warning);
   }
 
   .quota-progress-fill.is-danger {
-    background: var(--color-danger, #ef4444);
+    background: var(--color-danger);
   }
 
   /* Bottom-left Dock Cluster */

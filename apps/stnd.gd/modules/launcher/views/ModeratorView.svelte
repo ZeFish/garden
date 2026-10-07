@@ -518,7 +518,7 @@
                       <span class="subtitle">@{u.username}</span>
                     {/if}
                     {#if u.banned}
-                      <span class="plan-pill free" style="color:#ef4444;background:rgba(239,68,68,0.15)">
+                      <span class="plan-pill free" style="color:var(--color-error);background:color-mix(in srgb, var(--color-error) 15%, transparent)">
                         Banni
                       </span>
                     {/if}
@@ -790,12 +790,12 @@
   }
 
   .plan-pill.pro {
-    background: rgba(34, 197, 94, 0.18);
-    color: #16a34a;
+    background: color-mix(in srgb, var(--color-success) 18%, transparent);
+    color: var(--color-success);
   }
 
   .plan-pill.free {
-    background: rgba(156, 163, 175, 0.2);
+    background: var(--color-fill-secondary);
     color: var(--color-muted);
   }
 

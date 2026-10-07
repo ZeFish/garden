@@ -57,7 +57,7 @@
   }
   .std-modal[open] { display: flex; flex-direction: column; }
   .std-modal::backdrop {
-    background: var(--color-scrim, rgb(0 0 0 / 0.35));
-    backdrop-filter: var(--filter-blur, blur(8px));
+    background: var(--color-scrim);
+    backdrop-filter: var(--filter-blur);
   }
 </style>

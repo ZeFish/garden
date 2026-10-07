@@ -87,7 +87,7 @@
     font-size: 15px;
     font-weight: 600;
     color: white;
-    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+    text-shadow: 0 1px 3px var(--color-shadow);
     padding: 0 24px;
     font-family: var(--font-interface);
     letter-spacing: 0.01em;

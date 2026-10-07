@@ -517,12 +517,12 @@
   }
 
   .plan-pill.pro {
-    background: rgba(34, 197, 94, 0.18);
-    color: #16a34a;
+    background: color-mix(in srgb, var(--color-success) 18%, transparent);
+    color: var(--color-success);
   }
 
   .plan-pill.free {
-    background: rgba(156, 163, 175, 0.2);
+    background: var(--color-fill-secondary);
     color: var(--color-muted);
   }
 

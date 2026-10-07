@@ -1781,12 +1781,12 @@
   }
 
   .plan-pill.pro {
-    background: rgba(34, 197, 94, 0.18);
-    color: #16a34a;
+    background: color-mix(in srgb, var(--color-success) 18%, transparent);
+    color: var(--color-success);
   }
 
   .plan-pill.free {
-    background: rgba(156, 163, 175, 0.2);
+    background: var(--color-fill-secondary);
     color: var(--color-muted);
   }
 
@@ -1988,7 +1988,7 @@
   }
 
   .danger-title {
-    color: #ef4444;
+    color: var(--color-error);
   }
 
   /* macOS Inset Grouped Card */
@@ -2000,8 +2000,8 @@
   }
 
   .settings-group.danger-group {
-    border-color: rgba(239, 68, 68, 0.35);
-    background: rgba(239, 68, 68, 0.02);
+    border-color: color-mix(in srgb, var(--color-error) 35%, transparent);
+    background: color-mix(in srgb, var(--color-error) 4%, transparent);
   }
 
   .settings-row {
@@ -2103,7 +2103,7 @@
     background: var(--color-surface-overlay);
     border-radius: var(--radius-full, 9999px);
     transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s ease;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+    box-shadow: var(--shadow-sm);
   }
 
   .apple-switch.active .apple-switch-thumb {
@@ -2217,7 +2217,7 @@
     padding: 1px 5px;
     border-radius: 99px;
     background: var(--color-accent);
-    color: #fff;
+    color: var(--color-surface);
     font-weight: 600;
   }
 
@@ -2247,12 +2247,12 @@
   .progress-fill {
     height: 100%;
     border-radius: 99px;
-    background: var(--color-accent, #007aff);
+    background: var(--color-accent);
     transition: width 0.3s ease;
   }
 
   .progress-fill.danger {
-    background: #ef4444;
+    background: var(--color-error);
   }
 
   .counter-badge {
@@ -2270,13 +2270,13 @@
   }
 
   .status-badge.active {
-    background: rgba(34, 197, 94, 0.15);
-    color: #16a34a;
+    background: color-mix(in srgb, var(--color-success) 15%, transparent);
+    color: var(--color-success);
   }
 
   .status-badge.pending {
-    background: rgba(245, 158, 11, 0.15);
-    color: #d97706;
+    background: color-mix(in srgb, var(--color-warning) 15%, transparent);
+    color: var(--color-warning);
   }
 
   .dns-box {
@@ -2500,7 +2500,7 @@
   .modal-overlay {
     position: fixed;
     inset: 0;
-    background: rgba(0, 0, 0, 0.6);
+    background: var(--color-scrim);
     backdrop-filter: blur(2px);
     display: flex;
     align-items: center;
@@ -2516,7 +2516,7 @@
     max-width: 440px;
     width: 100%;
     padding: 1.5rem;
-    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3);
+    box-shadow: var(--shadow-lg);
   }
 
   .modal-header {
@@ -2538,7 +2538,7 @@
   }
 
   .text-danger {
-    color: #ef4444;
+    color: var(--color-error);
   }
 
   .spin {

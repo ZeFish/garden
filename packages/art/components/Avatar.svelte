@@ -105,7 +105,7 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    background: var(--color-surface, #1e1e1e);
+    background: var(--color-surface);
     flex-shrink: 0;
     user-select: none;
     line-height: 0;
@@ -119,12 +119,12 @@
   }
 
   .has-border {
-    outline: 2px solid var(--identity-primary, var(--color-accent, oklch(70% 0.15 140)));
+    outline: 2px solid var(--identity-primary, var(--color-accent));
     outline-offset: -2px;
   }
 
   .has-shadow {
-    box-shadow: 0 4px 14px var(--identity-glow, rgba(0, 0, 0, 0.2));
+    box-shadow: 0 4px 14px var(--identity-glow, var(--color-shadow));
   }
 
   img {

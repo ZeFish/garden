@@ -661,14 +661,14 @@
   }
 
   .success {
-    border-color: #22c55e !important;
+    border-color: var(--color-success) !important;
   }
 
   .error {
-    border-color: #ef4444 !important;
+    border-color: var(--color-error) !important;
   }
 
   .warn {
-    border-color: #f59e0b !important;
+    border-color: var(--color-warning) !important;
   }
 </style>
