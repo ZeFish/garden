@@ -48,9 +48,7 @@ Done and verified against a before/after snapshot of every token, in 28 themes Ã
 Visible effects, all intended: `link` now follows `accent` in the 7 themes that overrode the accent
 at role level (blueprint, calm, chalky, dev, dyslexia, gallery, kernel); `international`'s surface is
 flat in dark as its light scheme; `.theme-dark` / `.inverse` now switch the hues too (they did not);
-`--shadow-xl` expresses "glow only in dark" as a transparent colour. Known follow-ups: regenerate
-`apps/obsidian-standard-garden/src/themes.generated.js` (stale until the plugin rebuilds); the
-accent strategies, component-private tokens and surface renames below are still open.
+`--shadow-xl` expresses "glow only in dark" as a transparent colour; `apps/obsidian-standard-garden/src/themes.generated.js` regenerated and deployed to vault.
 
 ## 1. The picture
 
