@@ -16,7 +16,7 @@
   "dependencies": {
     "@stnd/ui": "workspace:*",
     "bezier-easing": "^3.0.1",
-    "svelte": "5.57.0"
+    "svelte": "5.57.2"
   },
   "peerDependencies": {
     "astro": ">=5.0.0"
@@ -25,6 +25,6 @@
     "access": "public"
   },
   "devDependencies": {
-    "wrangler": "^4.129.0"
+    "wrangler": "^4.148.0"
   }
 }

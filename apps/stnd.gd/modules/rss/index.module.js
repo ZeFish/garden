@@ -2,7 +2,7 @@
  * ARTICLES RSS FEED MODULE
  *
  * Publishes an RSS 2.0 feed of Francis's vault-authored articles
- * (vault/Atelier/Carriere/Articles/*.md, tagged `article`) at /rss.xml.
+ * (vault/Atelier/Articles/*.md, tagged `article`) at /rss.xml.
  *
  * Independent of modules/user-feed (which serves each Garden user's D1
  * notes at /feed/@username) — this feed is sourced straight from the

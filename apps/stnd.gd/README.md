@@ -112,7 +112,7 @@ Working today:
   cascades garden-wide design, body renders at `/@user`). Live since 2026-06-15.
 - **Custom-domain home** — dogfood `francisfontaine.com` renders the owner’s garden in place.
 - Export (md / ZIP / whole garden) · RSS per garden · OG images · dynamic theme CSS · CDN.
-- **Vault articles RSS feed** (`modules/rss/`, `/rss.xml`) — statically prerendered feed of Francis's own vault-authored articles (`vault/Atelier/Carriere/Articles/`, tagged `article`, `visibility: public`, past `publish` date), sourced directly from the vault via `@stnd/loader-vault` rather than the D1 `notes` collection. Distinct from the per-user `/feed/@username` above.
+- **Vault articles RSS feed** (`modules/rss/`, `/rss.xml`) — statically prerendered feed of Francis's own vault-authored articles (`vault/Atelier/Articles/`, tagged `article`, `visibility: public`, past `publish` date), sourced directly from the vault via `@stnd/loader-vault` rather than the D1 `notes` collection. Distinct from the per-user `/feed/@username` above.
 - **The Obsidian bridge** (`garden-obsidian`) — account connect from the plugin,
   bulk-publish progress modal, the *“magic”* status icon.
 - **Billing** configured and operational (Stripe - Checkout + Portal + signed webhook; configured with price `price_1TlLadL6cyLS8r6dTMZ3rewZ` on 2026-06-23).

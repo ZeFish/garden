@@ -34,6 +34,6 @@
     "access": "public"
   },
   "devDependencies": {
-    "wrangler": "^4.129.0"
+    "wrangler": "^4.148.0"
   }
 }

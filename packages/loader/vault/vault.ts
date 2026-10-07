@@ -27,14 +27,17 @@
  * loader hasn't run yet, the properties return safe empty defaults
  * and a warning is logged.
  *
- * ⚠️  KNOWN LIMITATION — getCollection() is empty in dev mode
+ * ⚠️  HISTORICAL LIMITATION — getCollection() was empty in dev mode
+ *     (NOT reproducible on Astro 7.3.6 + @astrojs/cloudflare 14.3.4,
+ *      re-tested 2026-10-07; the singleton stays as the supported API)
  * ─────────────────────────────────────────────────────────────────
  * Astro's getCollection("vault") returns [] in dev mode when using
  * a custom loader with routes injected via injectRoute(). The data
  * IS stored correctly, but the astro:data-layer-content virtual
  * module fails to resolve in Vite's SSR context for injected routes.
  *
- * Observed on Astro 6.0.8 / Vite 7.x. Still not fixed upstream.
+ * Observed on Astro 6.0.8 / Vite 7.x. The re-test in tests/workarounds/
+ * (`pnpm test:workarounds:live`) watches for it coming back.
  * Full documentation:
  *   https://stnd.build/manual/system/api-reference-vault-loader
  * ─────────────────────────────────────────────────────────────────
@@ -581,9 +584,13 @@ export function vaultLoader(options: VaultLoaderOptions): Loader {
       log.info(
         `Ready — ${published} published, ${skipped} skipped, ${imageIndex.size} images`,
       );
-      log.warn(
-        `⚠ getCollection("vault") returns [] in dev mode (Astro 6 limitation with custom loaders + injected routes). ` +
-          `Use \`import { vault } from "@stnd/loader-vault"\` instead. ` +
+      // Was a warning on every load while the Astro 6/7 dev-mode bug below was
+      // live. Not reproducible on Astro 7.3.6 (README "Active Workarounds" #1,
+      // re-tested 2026-10-07), so it no longer deserves a line in every build.
+      // Kept at debug level for anyone still on an affected Astro.
+      log.debug(
+        `getCollection("vault") may return [] in \`astro dev\` on affected Astro versions ` +
+          `(injected routes only). Use \`import { vault } from "@stnd/loader-vault"\` there. ` +
           `Details: https://stnd.build/manual/system/api-reference-vault-loader`,
       );
     },

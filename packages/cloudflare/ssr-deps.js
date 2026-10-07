@@ -20,9 +20,29 @@
  * `clientInclude` — that keeps app-specific knowledge (auth, payments, editor)
  * in the app, per the framework's "no assumption bleed" rule.
  *
+ * ## Re-test switch (`STND_SSR_DEPS`)
+ *
+ * This plugin is a workaround, and a workaround has to be re-measured, not
+ * trusted. `STND_SSR_DEPS` lets the re-test protocol (tests/workarounds/,
+ * README "Active Workarounds & Hacks" #2) run the same cold-start dev probe
+ * three ways without editing any config:
+ *
+ *   unset / "full"  lists + `ignoreOutdatedRequests` (production behaviour)
+ *   "net-only"      `ignoreOutdatedRequests` only, no pre-bundled lists
+ *   "off"           the plugin does nothing
+ *
  * @param {{ ssrInclude?: string[], clientInclude?: string[] }} [options]
  */
 export function ssrDepsPlugin({ ssrInclude = [], clientInclude = [] } = {}) {
+  const mode = process.env.STND_SSR_DEPS || "full";
+  if (!["full", "net-only", "off"].includes(mode)) {
+    throw new Error(
+      `STND_SSR_DEPS must be "full", "net-only" or "off" (got "${mode}")`,
+    );
+  }
+  if (mode === "off") return { name: "stnd-cloudflare-ssr-deps", apply: "serve" };
+  const withLists = mode === "full";
+
   // Deps shared by every Standard-on-Cloudflare app.
   const FRAMEWORK_SSR = [
     "astro/compiler-runtime",
@@ -102,13 +122,15 @@ export function ssrDepsPlugin({ ssrInclude = [], clientInclude = [] } = {}) {
     config() {
       return {
         optimizeDeps: {
-          include: [
-            ...FRAMEWORK_CLIENT,
-            ...clientInclude,
-            "pdfjs-dist",
-            "pdfjs-dist/legacy/build/pdf.mjs",
-            "pdfjs-dist/legacy/build/pdf.worker.mjs",
-          ],
+          include: withLists
+            ? [
+                ...FRAMEWORK_CLIENT,
+                ...clientInclude,
+                "pdfjs-dist",
+                "pdfjs-dist/legacy/build/pdf.mjs",
+                "pdfjs-dist/legacy/build/pdf.worker.mjs",
+              ]
+            : [],
           ignoreOutdatedRequests: true,
         },
       };
@@ -117,7 +139,7 @@ export function ssrDepsPlugin({ ssrInclude = [], clientInclude = [] } = {}) {
       if (["ssr", "astro", "prerender", "server"].includes(name)) {
         return {
           optimizeDeps: {
-            include: [...FRAMEWORK_SSR, ...ssrInclude],
+            include: withLists ? [...FRAMEWORK_SSR, ...ssrInclude] : [],
             ignoreOutdatedRequests: true,
           },
         };
@@ -125,7 +147,7 @@ export function ssrDepsPlugin({ ssrInclude = [], clientInclude = [] } = {}) {
       if (name === "client") {
         return {
           optimizeDeps: {
-            include: [...FRAMEWORK_CLIENT, ...clientInclude],
+            include: withLists ? [...FRAMEWORK_CLIENT, ...clientInclude] : [],
             ignoreOutdatedRequests: true,
           },
         };

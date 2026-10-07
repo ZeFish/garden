@@ -24,12 +24,12 @@
     "@stnd/log": "workspace:*",
     "@stnd/store": "workspace:*",
     "@stnd/ui": "workspace:*",
-    "svelte": "5.57.0"
+    "svelte": "5.57.2"
   },
   "peerDependencies": {
     "astro": ">=5.0.0"
   },
   "devDependencies": {
-    "wrangler": "^4.129.0"
+    "wrangler": "^4.148.0"
   }
 }

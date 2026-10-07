@@ -67,12 +67,12 @@ const vault = defineCollection({
 export const collections = { vault };
 ```
 
-#### Astro Dev Mode Workaround (Important)
+#### Astro Dev Mode Workaround
 
-> [!WARNING]
-> In Astro 6.x/7.x development mode (`astro dev`), calling `getCollection("vault")` inside routes injected via `injectRoute()` (used by plugins/integrations) returns `[]`. This is due to virtual module hydration issues inside Vite SSR context.
+> [!NOTE]
+> In Astro 6.x `astro dev`, calling `getCollection("vault")` inside routes injected via `injectRoute()` returned `[]` (virtual module hydration in Vite's SSR context). **Not reproducible on Astro 7.3.6 + `@astrojs/cloudflare` 14.3.4** (re-tested 2026-10-07; see the root README, "Active Workarounds" #1, and `pnpm test:workarounds:live`). The singleton below remains the supported API, and the safe choice on older Astro versions.
 
-To work around this, the vault loader populates a global singleton that survives HMR and SSR code-splitting. Instead of using `getCollection`, import the `vault` singleton directly:
+The vault loader populates a global singleton that survives HMR and SSR code-splitting. Instead of using `getCollection`, import the `vault` singleton directly:
 
 ```typescript
 import { vault } from "@stnd/loader-vault";

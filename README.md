@@ -427,12 +427,16 @@ There’s a CLI (`@stnd/cli`) to **bootstrap a new Standard project** — becaus
 These are documented compiler/runtime quirks in Astro and Vite that we have active workarounds for. Each carries the date it was last re-tested against the live toolchain, so the next audit measures instead of re-deriving.
 
 > **Re-test protocol.** A green build is *not* proof — the Astro 7 client-build failure mode exits `0` while emitting nothing. Always compare artifact counts against a known-good baseline (`dist/client/_astro/*.js` chunks and `dist/client/**/*.html` pages) with the workaround on and off, from a clean `dist`.
+>
+> **It is automated.** `pnpm test:workarounds` (about a second, also run by `pnpm test`) guards what can be checked statically — theme SCSS (#3), the toolchain lockstep (#4), the `STND_SSR_DEPS` switch, and that the "Last re-tested" lines below name the toolchain that is actually installed. `pnpm test:workarounds:live` (minutes) does the measuring: clean builds against [`tests/workarounds/baselines.json`](tests/workarounds/baselines.json), the injected-route probe (#1) and the cold-start burst (#2). **Upgrade Astro or Vite and the fast test fails until the live one has been re-run and these dates updated** — that is deliberate.
 
 ### 1. Injected Route `getCollection` Empty in Dev Mode (Astro Loader)
-- **Problem**: In Astro 6.x/7.x, calling `getCollection("vault")` inside routes injected via `injectRoute()` returns `[]` in development mode (`astro dev`), though production builds are unaffected. This is caused by virtual module hydration issues in Vite SSR context for dynamic routes.
-- **Workaround**: The vault loader writes all synced entries and indexes directly to `globalThis.__vaultInstance`. Injected routes use the global helper functions `getVaultEntries()` and `getVaultMeta()` to read from this singleton rather than calling `getCollection()`.
-- **Location**: [vault.ts](packages/loader/vault/vault.ts).
-- **Last re-tested**: 2026-08-07 (Astro 7.2.0) — still required; no upstream fix.
+- **Problem**: In Astro 6.x, calling `getCollection("vault")` inside routes injected via `injectRoute()` returned `[]` in development (`astro dev`); production builds were unaffected. Cause: virtual-module hydration in Vite's SSR context for injected routes.
+- **Status — not reproducible on the current toolchain.** On Astro 7.3.6 + `@astrojs/cloudflare` 14.3.4, `/rss.xml` (an injected route that calls `getCollection("articles")`) returns all of its items under `astro dev`. No changelog entry says why; only the probe found it, as with the two workarounds retired on 2026-08-07.
+- **What is kept, and why**: the vault loader still writes entries to `globalThis.__vaultInstance`, exposed as the `vault` singleton (`vault.entries`, `vault.meta`, `vault.getEntry()` — **not** `getVaultEntries()`, which never existed). It is the documented API of the published `@stnd/loader-vault`, and consumers on older Astro versions may still need it. No code in this repo depends on it any more. Its per-load warning was downgraded to debug level on 2026-10-07 since it was false for this toolchain.
+- **Exit**: when the live probe stays green across a few upgrades, drop the singleton's "workaround" framing from the loader README and stnd.build's manual page, and keep it only if it earns its place as an API.
+- **Location**: [vault.ts](packages/loader/vault/vault.ts). **Probe**: `tests/workarounds/live.test.mjs` (#1).
+- **Last re-tested**: 2026-10-07 (Astro 7.3.6 · Vite 8.3.3 · adapter 14.3.4) — **bug no longer reproduces**.
 
 ### 2. Dev Mode SSR Dependency Optimization Crashes (Vite + Cloudflare workerd)
 - **Problem**: When loading pages in development using `workerd`, Vite optimizes SSR dependencies dynamically one-by-one. Each optimization run replaces compiled chunks, causing concurrent requests in the browser to crash with `504 Gateway Timeout` or `The file does not exist` (Vite issues [#20867](https://github.com/vitejs/vite/issues/20867) and [#22004](https://github.com/vitejs/vite/issues/22004)).
@@ -444,12 +448,14 @@ These are documented compiler/runtime quirks in Astro and Vite that we have acti
 - **Problem**: Theme `.scss` files under `packages/themes/*` are compiled as standard CSS (not Svelte/Astro-scoped CSS). Using framework-specific selectors like `:global(…)` or invalid pseudo-selectors like `:img` triggers LightningCSS warnings during build/minify.
 - **Workaround**: In theme SCSS, always use plain selectors (`.dark &`, `img`, etc.). Reserve `:global(…)` only for component-scoped style blocks in Svelte/Astro files.
 - **Location**: [packages/themes/documentation/documentation.scss](packages/themes/documentation/documentation.scss), [packages/themes/contrast/contrast.scss](packages/themes/contrast/contrast.scss).
+- **Enforced by**: `pnpm test:workarounds` scans every theme `.scss` for `:global(` and `:img`.
 
 ### 4. Root `pnpm.overrides` Must Pin the Whole Toolchain Together
 - **Problem**: Two distinct silent failures. (a) A stale `vite` override breaks the build — esbuild fails on `Could not resolve "cloudflare:workers"` with no error pointing at the real cause. (b) Packages that declare `astro` as a loose peer (`>=5.0.0`) keep resolving an *older* Astro than the apps, so the tree carries **two Astro copies** — a subtle hazard given Astro's virtual modules and Content Layer singletons.
-- **Reason**: The chain is tight and each link enforces the next: `@astrojs/cloudflare` → `@cloudflare/vite-plugin` → `wrangler`. `@cloudflare/vite-plugin` 1.51.1 hard-asserts `wrangler ^4.120.0` at config load and refuses to build otherwise.
+- **Reason**: The chain is tight and each link enforces the next: `@astrojs/cloudflare` → `@cloudflare/vite-plugin` → `wrangler`. `@cloudflare/vite-plugin` hard-asserts its `wrangler` range at config load (1.51.1: `^4.120.0`; 1.63.0: `^4.148.0`) and refuses to build otherwise.
 - **Workaround**: The root `pnpm.overrides` pins `astro`, `vite`, `svelte`, and `@cloudflare/vite-plugin` together, and every `wrangler` declaration is kept in lockstep. This is a maintenance obligation, not a code shim: **when upgrading Astro, move the whole block — adapter, vite-plugin, wrangler, and the peer-dep packages — in one step, then re-verify with a clean `dist`.**
 - **Location**: [package.json](package.json) (`pnpm.overrides`).
+- **Enforced by**: `pnpm test:workarounds` checks that every exact `astro`/`svelte` pin equals the override, that the lockfile resolves one version of each tool, that the `vite` override floor meets Astro's own requirement, and that every `wrangler` declaration meets `@cloudflare/vite-plugin`'s hard assertion. Current block (2026-10-07): astro 7.3.6, `@astrojs/cloudflare` 14.3.4, `@cloudflare/vite-plugin` 1.63.0 (requires `wrangler ^4.148.0`), vite ^8.3.1, svelte 5.57.2.
 
 ### Retired workarounds
 
