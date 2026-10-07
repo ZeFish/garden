@@ -42,6 +42,7 @@ Done and verified against a before/after snapshot of every token, in 28 themes �
 - ✅ **Error aliases added:** `--color-danger` and `--color-destructive` defined as aliases to `--color-error` (read by `stnd.gd` and `reveal`).
 - ✅ **Shadow scale formalized (section 8):** `--shadow-xs` (ambient), `--shadow-sm` (1px layered), `--shadow-md` (lift), `--shadow-lg` and `--shadow-xl` establish the dimensional scale; `.shadow-xs`, `.shadow-sm`, `.shadow-md` added to utilities; semantic presets (`raised`, `inset`, `ring`, `hover`) preserved.
 - ✅ **Literals cleaned in packages/views (section 9):** `SettingsView.svelte` (30 literals) fully migrated to standard tokens (`--color-surface-sunken`, `--color-fill-tertiary`, `--color-fill-quaternary`, `--color-hover`, `--color-error`, `--border`, `--shadow-xs`).
+- ✅ **Automated conformance suite & dead token guards:** `tests/styles/conformance.test.mjs` verifies monotonic ladder, stage neutrality ($c < 0.005, L(stage) \le L(bg)$), WCAG AAA text contrast ($\ge 7:1$, observed $\ge 13.7:1$ across all 27 themes), zero scheme token leaks in consumer components, zero occurrences of removed dead tokens, and zero remaining usages of deprecated numeric surface utilities (`bg-surface-dark-2` migrated in `stnd.gd`). Automated in `pnpm test:styles` and guarded by `node scripts/check-dead-references.mjs`.
 - ✅ **Consistency:** a forced mode now gives exactly what the system mode gives (before, the three
   dark contexts disagreed for 19 themes).
 

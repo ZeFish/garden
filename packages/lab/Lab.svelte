@@ -1766,26 +1766,10 @@
 
   /* ═══════════ GLOBAL SCHEME OVERRIDES ═══════════ */
   :global(:root[data-lab-scheme="dark"]) {
-    --color-background: var(--color-dark-background);
-    --color-foreground: var(--color-dark-foreground);
-    --color-accent: var(--color-dark-accent);
-    --color-header: var(--color-dark-header, var(--color-foreground));
-    --color-surface: color-mix(
-      in srgb,
-      var(--color-background) 100%,
-      transparent
-    );
+    color-scheme: dark;
   }
   :global(:root[data-lab-scheme="light"]) {
-    --color-background: var(--color-light-background);
-    --color-foreground: var(--color-light-foreground);
-    --color-accent: var(--color-light-accent);
-    --color-header: var(--color-light-header, var(--color-foreground));
-    --color-surface: color-mix(
-      in srgb,
-      var(--color-background) 100%,
-      transparent
-    );
+    color-scheme: light;
   }
   /* Combobox styles tuned for the Lab panel — make the combobox visually match lab inputs */
   :global(.lab-font-combobox .std-combobox-trigger) {

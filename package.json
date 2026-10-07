@@ -4,7 +4,8 @@
   "private": true,
   "scripts": {
     "build": "turbo run build",
-    "test": "pnpm test:workarounds && pnpm -r test",
+    "test": "pnpm test:styles && pnpm test:workarounds && pnpm -r test",
+    "test:styles": "node --test tests/styles/conformance.test.mjs",
     "test:workarounds": "node --test tests/workarounds/static.test.mjs",
     "test:workarounds:live": "node --test --test-concurrency=1 --test-timeout=1800000 tests/workarounds/live.test.mjs",
     "dev": "turbo run dev",

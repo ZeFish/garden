@@ -105,7 +105,7 @@
       </header>
       <div>
         <p class="muted micro">Perfect for sharing on social media</p>
-        <code class="url-display block border radius p-half bg-surface-dark-2 font-mono small ellipsis select-all">{shortUrl}</code>
+        <code class="url-display block border radius p-half bg-surface-sunken font-mono small ellipsis select-all">{shortUrl}</code>
       </div>
       <footer class="flex-right">
         <button class="btn small flex items-center gap-half" onclick={copyShort} aria-label="Copy short link">
@@ -123,7 +123,7 @@
       </header>
       <div>
         <p class="muted micro">Complete URL with full domain</p>
-        <code class="url-display block border radius p-half bg-surface-dark-2 font-mono small ellipsis select-all">{longUrl}</code>
+        <code class="url-display block border radius p-half bg-surface-sunken font-mono small ellipsis select-all">{longUrl}</code>
       </div>
       <footer class="flex-right">
         <button class="btn small flex items-center gap-half" onclick={copyLong} aria-label="Copy full link">

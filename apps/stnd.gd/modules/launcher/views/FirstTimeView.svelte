@@ -82,7 +82,7 @@
     </header>
     <div>
       <p class="muted micro">Share this link with anyone</p>
-      <code class="url-display block border radius p-half bg-surface-dark-2 font-mono small ellipsis select-all">{shortUrl}</code>
+      <code class="url-display block border radius p-half bg-surface-sunken font-mono small ellipsis select-all">{shortUrl}</code>
     </div>
     <footer class="flex-right">
       <button class="btn small flex items-center gap-half" onclick={copyShort} aria-label="Copy short link">
@@ -133,7 +133,7 @@
   <details class="mt">
     <summary class="small muted cursor-pointer">Show full URL</summary>
     <div
-      class="url-display flex items-center gap-half border radius p-half bg-surface-dark-2 mt-half"
+      class="url-display flex items-center gap-half border radius p-half bg-surface-sunken mt-half"
     >
       <code class="font-mono micro flex-1 ellipsis px-half select-all">{longUrl}</code>
       <button

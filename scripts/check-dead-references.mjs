@@ -76,6 +76,42 @@ const DEAD_REFERENCES = [
     pattern: "client-toast",
     reason: "dead module deleted — superseded by @stnd/modules/toast",
   },
+  {
+    pattern: "--shadow-ring-highlight",
+    reason: "removed — dead draft token; use --shadow-ring or --shadow-raised",
+  },
+  {
+    pattern: "--color-darker",
+    reason: "removed — dead polarity alias; use standard shadows, fills or scrim",
+  },
+  {
+    pattern: "--color-photo-frame",
+    reason: "removed — superseded by --color-stage (neutral backdrop behind media)",
+  },
+  {
+    pattern: "--color-light-accent-analogous",
+    reason: "removed — unused accent strategy; use --color-accent",
+  },
+  {
+    pattern: "--color-dark-accent-analogous",
+    reason: "removed — unused accent strategy; use --color-accent",
+  },
+  {
+    pattern: "--color-light-accent-complementary",
+    reason: "removed — unused accent strategy; use --color-accent",
+  },
+  {
+    pattern: "--color-dark-accent-complementary",
+    reason: "removed — unused accent strategy; use --color-accent",
+  },
+  {
+    pattern: "--color-light-on-accent",
+    reason: "removed — dead per-scheme seed; use --color-on-accent",
+  },
+  {
+    pattern: "--color-dark-on-accent",
+    reason: "removed — dead per-scheme seed; use --color-on-accent",
+  },
 ];
 
 // Scoped to code + manifests only — not .md. Docs legitimately discuss dead
@@ -92,6 +128,8 @@ const INCLUDE_GLOBS = [
   "*.astro",
   "*.svelte",
   "*.json",
+  "*.css",
+  "*.scss",
 ];
 
 const EXCLUDE_GLOBS = [
@@ -106,6 +144,7 @@ const EXCLUDE_GLOBS = [
   "!**/package-lock.json",
   "!**/yarn.lock",
   "!scripts/check-dead-references.mjs",
+  "!tests/styles/conformance.test.mjs",
 ];
 
 function ripgrepAvailable() {
@@ -121,7 +160,7 @@ function findOccurrences({ pattern }) {
   // Explicit "." path argument is required: with no path and a non-TTY
   // stdin (which is what execFileSync gives the child), rg reads from
   // stdin instead of scanning the directory — silently returning nothing.
-  const args = ["-n", "-F", "--no-heading", pattern];
+  const args = ["-n", "-F", "--no-heading", "-e", pattern];
   for (const glob of INCLUDE_GLOBS) args.push("-g", glob);
   for (const glob of EXCLUDE_GLOBS) args.push("-g", glob);
   args.push(".");
