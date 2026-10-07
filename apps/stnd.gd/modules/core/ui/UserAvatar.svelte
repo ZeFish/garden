@@ -144,16 +144,16 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    background: var(--color-surface, #ffffff);
+    background: var(--color-surface);
     border: 1px solid var(--color-border);
     border-radius: 99px;
     padding: 3px 5px 3px 3px;
-    box-shadow: var(--shadow-sm, 0 1px 3px rgba(0, 0, 0, 0.08));
+    box-shadow: var(--shadow-sm);
     transition: all var(--transition-fast, 0.15s ease);
   }
 
   .user-dock-cluster:hover {
-    box-shadow: var(--shadow-md, 0 4px 6px -1px rgba(0, 0, 0, 0.1));
+    box-shadow: var(--shadow-md);
     border-color: color-mix(in oklch, var(--color-border) 60%, var(--color-accent));
   }
 
