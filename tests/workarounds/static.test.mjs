@@ -10,6 +10,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { ROOT, read, json, walk, declarations, resolvedVersions, satisfies, floor, cmp, pnpmPackageJson } from "./lib/repo.mjs";
 import path from "node:path";
+import { readFileSync } from "node:fs";
 
 const rootPkg = json("package.json");
 const overrides = rootPkg.pnpm.overrides;
@@ -152,10 +153,18 @@ test("ssrDepsPlugin ssrExclude: excluded packages leave the include list, STND_S
   assert.deepEqual((await make("a, b", options)).exclude, ["a", "b"]);
 });
 
-test("stnd.gd keeps better-auth out of the SSR optimizer (README #1)", () => {
-  const cfg = read("apps/stnd.gd/astro.config.mjs");
-  const block = cfg.match(/ssrExclude:\s*\[([^\]]*)\]/)?.[1] ?? "";
-  assert.match(block, /"better-auth"/, "stnd.gd must exclude better-auth from the SSR optimizer — see README #1");
+test("every app that loads @stnd/account keeps better-auth out of the SSR optimizer (README #1)", () => {
+  // The crash needs better-auth to be loaded in dev. Only apps that enable the
+  // account module (moduleLoad) load it — measured 2026-10-07: reveal.photos,
+  // stnd.build and utopie.studio never mount /api/auth and never show the crash.
+  // So the rule is per-app, and it must follow any app that turns auth on.
+  const apps = walk(path.join(ROOT, "apps"), { ext: ["astro.config.mjs"], skip: ["node_modules", "dist", ".astro", "backup", "target"] })
+    .filter((f) => path.basename(f) === "astro.config.mjs")
+    .map((f) => ({ file: path.relative(ROOT, f), cfg: readFileSync(f, "utf8") }))
+    .filter(({ cfg }) => /moduleLoad:\s*\[[^\]]*["']@stnd\/account["']/.test(cfg));
+  assert.ok(apps.length > 0, "found no app that loads @stnd/account — did stnd.gd's moduleLoad change?");
+  const bad = apps.filter(({ cfg }) => !/ssrExclude:\s*\[[^\]]*["']better-auth["']/.test(cfg)).map((a) => a.file);
+  assert.deepEqual(bad, [], `these apps load @stnd/account but do not exclude better-auth from the SSR optimizer (README #1): ${bad.join(", ")}`);
 });
 
 // ── Documentation must not drift from the toolchain ──────────────────────────
