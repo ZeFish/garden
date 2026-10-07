@@ -44,6 +44,7 @@ Done and verified against a before/after snapshot of every token, in 28 themes �
 - ✅ **Literals cleaned in packages/views (section 9):** `SettingsView.svelte` (30 literals) fully migrated to standard tokens (`--color-surface-sunken`, `--color-fill-tertiary`, `--color-fill-quaternary`, `--color-hover`, `--color-error`, `--border`, `--shadow-xs`).
 - ✅ **Automated conformance suite & dead token guards:** `tests/styles/conformance.test.mjs` verifies monotonic ladder, stage neutrality ($c < 0.005, L(stage) \le L(bg)$), WCAG AAA text contrast ($\ge 7:1$, observed $\ge 13.7:1$ across all 27 themes), zero scheme token leaks in consumer components, zero occurrences of removed dead tokens, and zero remaining usages of deprecated numeric surface utilities (`bg-surface-dark-2` migrated in `stnd.gd`). Automated in `pnpm test:styles` and guarded by `node scripts/check-dead-references.mjs`.
 - ✅ **Purge of dead theme keys and mode unification (sections 5, 7.2 & 7.5):** `--border-hover` removed (0 readers); mode selector unified on `[data-color-mode]` across framework and themes; dead theme tokens removed from `tokens.yaml` (`claude-opacity` in `claude`, dead `color-*-surface(-low)` in `federal` and `documentation`, dead `--shadow-distance` in `apex`). Themes regenerated cleanly.
+- ✅ **Color literal linter and index.astro purge (section 9):** `scripts/lint-colors.mjs` created with documented allow-list and integrated via `pnpm lint:colors`. `index.astro` temperament cards refactored to standard tokens (126 literals eliminated, 219 lines removed). Total unlisted literals monorepo-wide dropped from 544 to 250.
 - ✅ **Consistency:** a forced mode now gives exactly what the system mode gives (before, the three
   dark contexts disagreed for 19 themes).
 
@@ -179,22 +180,20 @@ Eleven shadow tokens, one of them dead (`ring-highlight`). Reads outside: `shado
 `xs`, `sm`, `md`. ☑ Sized scale settled (`xs`, `sm`, `md`, `lg`, `xl`) and expressed with semantic
 roles (`raised`, `inset`, `ring`, `hover`).
 
-## 9. Hard-coded colours — 544 literals
+## 9. Hard-coded colours — 250 unlisted literals (544 originally)
 
 | Area | Literals | Worst file |
 |---|---|---|
-| `apps/stnd.gd` | 202 | `modules/core/routes/index.astro` (126) |
-| `apps/reveal` | 78 | `RapidEngine.svelte` (17), `CropOverlay` (16), `CheckLayerOverlay` (14) |
-| `apps/stnd.build` | 70 | `Studio.svelte` (70, deliberate demo data) |
-| `apps/obsidian-standard-garden` | 47 | `features/panel/styles.css` (17) |
-| `apps/design-labs` | 36 | `ColorEditor.svelte` (23, a colour editor) |
+| `apps/stnd.gd` | ~76 | `index.astro` cleaned (126 → 0); `AccountSettingsView` (17), `gallery/styles.css` (17) |
+| `apps/reveal` | ~50 | `RapidEngine` cleaned; `CropOverlay` (16), `CheckLayerOverlay` (14), `Scopes` (9) (allowed technical scopes) |
+| `apps/stnd.build` | ~60 | `UiShowcase.astro` (3), `ProseMock.svelte` (4) |
+| `apps/obsidian-standard-garden` | ~30 | `panel/styles.css` (17), `feed/styles.css` (10) |
+| `apps/design-labs` | 36 | `ColorEditor.svelte` (28, allowed colour editor) |
 | `packages/views` | 0 | `SettingsView.svelte` (migrated to standard tokens) |
-| `packages/styles` | 10 | the fallbacks above, two print and two code values |
-| the rest | ~70 | translate, reveal.photos, plant-dashboard, art… |
+| `packages/styles` | 0 | dead tokens and fallbacks cleaned |
+| the rest | ~40 | translate, reveal.photos, plant-dashboard, art… |
 
-Some are legitimate (a colour picker, scopes that must be pure black, SVG data URIs). Most are the
-missing roles of section 6 written out by hand. ☐ After the vocabulary is settled, the conformance
-check "no literal colour outside a token file" (GUIDE 8) becomes a lint, with an allow-list.
+Some are legitimate (a colour picker, scopes that must be pure black, SVG data URIs, technical false-colour shaders). ☑ Conformance check implemented via `scripts/lint-colors.mjs` with documented allow-list and integrated via `pnpm lint:colors`.
 
 ## 10. Target size
 
