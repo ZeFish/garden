@@ -577,7 +577,7 @@ const titleOverride =
     right: 1.5rem;
     transform: translateY(-50%);
     background: var(--color-accent);
-    color: #fff;
+    color: var(--color-light);
     font-size: 0.7rem;
     font-weight: 700;
     letter-spacing: 0.05em;
@@ -597,36 +597,54 @@ const titleOverride =
     font-weight: bold;
   }
   .check-icon.signal {
-    color: var(--signal, #ea580c);
+    color: var(--color-warning);
   }
 
 
 
+  /* Classical Temperament Cards — Driven by Standard Design Tokens */
+  .temperament-card {
+    background-color: var(--color-background) !important;
+    color: var(--color-foreground) !important;
+    border: var(--border) !important;
+    border-radius: var(--radius) !important;
+    box-shadow: var(--shadow-sm) !important;
+    transition: transform var(--transition-fast, 150ms ease), box-shadow var(--transition-fast, 150ms ease);
+  }
+  .temperament-card:hover {
+    box-shadow: var(--shadow-md) !important;
+    transform: translateY(-2px);
+  }
+  .temperament-card h3 {
+    font-family: var(--font-header) !important;
+    color: var(--color-header, var(--color-foreground)) !important;
+  }
+  .temperament-card p {
+    font-family: var(--font-text) !important;
+    color: var(--color-muted) !important;
+  }
+  .temperament-card .badge {
+    background-color: var(--color-fill) !important;
+    color: var(--color-accent) !important;
+    border: var(--border) !important;
+  }
+
   /* 1. Humanist (The Letter) */
   .temperament-card[data-theme="humanist"] {
-    background-color: oklch(0.98 0.01 95.1) !important;
-    color: #2b2b2b !important;
-    border: 1px solid color-mix(in srgb, #d65d0e 22%, transparent) !important;
     border-radius: 14px !important;
-    box-shadow: 0 4px 16px -2px rgba(214, 93, 14, 0.06), 0 1px 3px rgba(0, 0, 0, 0.04) !important;
   }
   .temperament-card[data-theme="humanist"] h3 {
     font-family: Kalice, Newsreader, "Source Serif 4", serif !important;
     font-weight: 400 !important;
     font-size: 1.35rem !important;
     line-height: 1.15;
-    color: #2b2b2b !important;
     letter-spacing: -0.01em;
   }
   .temperament-card[data-theme="humanist"] p {
     font-family: "National Park", "Instrument Sans", sans-serif !important;
-    color: color-mix(in srgb, #2b2b2b 75%, transparent) !important;
     line-height: 1.55;
   }
   .temperament-card[data-theme="humanist"] .badge {
-    background-color: color-mix(in srgb, #d65d0e 12%, transparent) !important;
-    color: #d65d0e !important;
-    border: 1px solid color-mix(in srgb, #d65d0e 25%, transparent) !important;
     font-family: "National Park", sans-serif !important;
     border-radius: 999px !important;
     padding: 2px 8px !important;
@@ -634,11 +652,9 @@ const titleOverride =
 
   /* 2. International (The Construct) */
   .temperament-card[data-theme="international"] {
-    background-color: #ffffff !important;
-    color: #111111 !important;
-    border: 2px solid #111111 !important;
+    border: 2px solid var(--color-foreground) !important;
     border-radius: 0 !important;
-    box-shadow: 4px 4px 0 #111111 !important;
+    box-shadow: 4px 4px 0 var(--color-foreground) !important;
   }
   .temperament-card[data-theme="international"] h3 {
     font-family: "Cargo Diatype", "Inter", -apple-system, sans-serif !important;
@@ -647,17 +663,15 @@ const titleOverride =
     letter-spacing: -0.05em !important;
     font-size: 1.25rem !important;
     line-height: 1.05;
-    color: #111111 !important;
   }
   .temperament-card[data-theme="international"] p {
     font-family: "Cargo Diatype", "Inter", -apple-system, sans-serif !important;
     font-weight: 500 !important;
-    color: #222222 !important;
     line-height: 1.35;
   }
   .temperament-card[data-theme="international"] .badge {
-    background-color: #e03030 !important;
-    color: #ffffff !important;
+    background-color: var(--color-red) !important;
+    color: var(--color-background) !important;
     border: none !important;
     border-radius: 0 !important;
     font-family: "Cargo Diatype", "Inter", sans-serif !important;
@@ -667,30 +681,19 @@ const titleOverride =
   }
 
   /* 3. Documentation (The Blueprint) */
-  .temperament-card[data-theme="documentation"] {
-    background-color: hsla(50, 25%, 96%, 1) !important;
-    color: hsl(220, 13%, 34%) !important;
-    border: 1px solid hsl(220, 13%, 80%) !important;
-    border-radius: var(--radius) !important;
-    box-shadow: 0 2px 8px color-mix(in srgb, hsl(220, 92%, 42%) 8%, transparent) !important;
-  }
   .temperament-card[data-theme="documentation"] h3 {
     font-family: "IBM Plex Serif", Georgia, serif !important;
     font-weight: 600 !important;
     letter-spacing: -0.01em;
     font-size: 1.15rem !important;
-    color: hsl(220, 92%, 42%) !important;
+    color: var(--color-accent) !important;
   }
   .temperament-card[data-theme="documentation"] p {
     font-family: "iA Writer Quattro", system-ui, sans-serif !important;
-    color: hsl(220, 13%, 34%) !important;
     font-size: 0.8rem !important;
     line-height: 1.45;
   }
   .temperament-card[data-theme="documentation"] .badge {
-    background-color: color-mix(in srgb, hsl(220, 92%, 42%) 12%, transparent) !important;
-    color: hsl(220, 92%, 42%) !important;
-    border: 1px solid color-mix(in srgb, hsl(220, 92%, 42%) 30%, transparent) !important;
     border-radius: 4px !important;
     font-family: "Berkeley Mono", "IBM Plex Mono", monospace !important;
     font-weight: 600 !important;
@@ -700,31 +703,22 @@ const titleOverride =
 
   /* 4. Editorial (The Chronicle) */
   .temperament-card[data-theme="editorial"] {
-    background-color: #f7f6f4 !important;
-    color: #292827 !important;
-    border: 1px solid color-mix(in srgb, #292827 20%, transparent) !important;
     border-radius: 2px !important;
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04) !important;
   }
   .temperament-card[data-theme="editorial"] h3 {
     font-family: "Tiempos Headline", "Georgia", serif !important;
     font-weight: 700 !important;
     font-size: 1.35rem !important;
-    color: #292827 !important;
-    border-bottom: 1px solid color-mix(in srgb, #292827 25%, transparent);
+    border-bottom: 1px solid var(--color-border);
     padding-bottom: 0.4rem;
     letter-spacing: -0.01em;
   }
   .temperament-card[data-theme="editorial"] p {
     font-family: "Georgia", serif !important;
-    color: color-mix(in srgb, #292827 80%, transparent) !important;
     line-height: 1.6;
     font-size: 0.825rem !important;
   }
   .temperament-card[data-theme="editorial"] .badge {
-    background-color: color-mix(in srgb, #1f4f82 12%, transparent) !important;
-    color: #1f4f82 !important;
-    border: 1px solid color-mix(in srgb, #1f4f82 25%, transparent) !important;
     font-family: "Instrument Sans", sans-serif !important;
     border-radius: 4px !important;
     font-weight: 600 !important;
@@ -733,30 +727,21 @@ const titleOverride =
 
   /* 5. Academic (The Treatise) */
   .temperament-card[data-theme="academic"] {
-    background-color: #f7f6f4 !important;
-    color: #292827 !important;
-    border: 1px solid color-mix(in srgb, #292827 15%, transparent) !important;
-    border-left: 3px solid #0f5a7d !important;
+    border-left: 3px solid var(--color-accent) !important;
     border-radius: 4px !important;
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.03) !important;
   }
   .temperament-card[data-theme="academic"] h3 {
     font-family: "Source Serif 4", "Georgia", serif !important;
     font-weight: 600 !important;
     font-size: 1.3rem !important;
-    color: #292827 !important;
     font-feature-settings: "onum", "pnum";
   }
   .temperament-card[data-theme="academic"] p {
     font-family: "Source Serif 4", "Georgia", serif !important;
-    color: color-mix(in srgb, #292827 80%, transparent) !important;
     line-height: 1.6;
     font-size: 0.85rem !important;
   }
   .temperament-card[data-theme="academic"] .badge {
-    background-color: color-mix(in srgb, #0f5a7d 12%, transparent) !important;
-    color: #0f5a7d !important;
-    border: 1px solid color-mix(in srgb, #0f5a7d 25%, transparent) !important;
     font-family: monospace !important;
     border-radius: 3px !important;
     font-weight: 600 !important;
@@ -765,9 +750,6 @@ const titleOverride =
 
   /* 6. Gallery (The Exhibit) */
   .temperament-card[data-theme="gallery"] {
-    background-color: #fafafa !important;
-    color: #1c1c1c !important;
-    border: 1px solid color-mix(in srgb, #1c1c1c 10%, transparent) !important;
     border-radius: 0 !important;
     box-shadow: none !important;
   }
@@ -776,185 +758,22 @@ const titleOverride =
     font-weight: 400 !important;
     letter-spacing: -0.04em !important;
     font-size: 1.25rem !important;
-    color: #1c1c1c !important;
   }
   .temperament-card[data-theme="gallery"] p {
     font-family: "Cargo Diatype", "Inter", sans-serif !important;
     font-weight: 300 !important;
-    color: color-mix(in srgb, #1c1c1c 65%, transparent) !important;
     line-height: 1.5;
     font-size: 0.825rem !important;
   }
   .temperament-card[data-theme="gallery"] .badge {
     background-color: transparent !important;
-    color: color-mix(in srgb, #1c1c1c 70%, transparent) !important;
-    border: 1px solid color-mix(in srgb, #1c1c1c 20%, transparent) !important;
+    color: var(--color-muted) !important;
+    border: 1px solid var(--color-border) !important;
     border-radius: 0 !important;
     font-family: "Cargo Diatype", "Inter", sans-serif !important;
     letter-spacing: 0.1em !important;
     font-size: 0.6rem !important;
     padding: 2px 6px !important;
-  }
-
-  /* Dark mode overrides for high contrast environments */
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-color-mode="light"]) .temperament-card[data-theme="humanist"] {
-      background-color: oklch(0.27 0 106.64) !important;
-      color: oklch(0.81 0.01 93.01) !important;
-      border-color: color-mix(in srgb, oklch(0.67 0.13 38.76) 30%, transparent) !important;
-    }
-    :root:not([data-color-mode="light"]) .temperament-card[data-theme="humanist"] h3 {
-      color: oklch(0.88 0.01 93.01) !important;
-    }
-    :root:not([data-color-mode="light"]) .temperament-card[data-theme="humanist"] p {
-      color: color-mix(in srgb, oklch(0.81 0.01 93.01) 80%, transparent) !important;
-    }
-
-    :root:not([data-color-mode="light"]) .temperament-card[data-theme="international"] {
-      background-color: #111111 !important;
-      color: #eeeeee !important;
-      border-color: #ffffff !important;
-      box-shadow: 4px 4px 0 #ffffff !important;
-    }
-    :root:not([data-color-mode="light"]) .temperament-card[data-theme="international"] h3 {
-      color: #ffffff !important;
-    }
-    :root:not([data-color-mode="light"]) .temperament-card[data-theme="international"] p {
-      color: #cccccc !important;
-    }
-
-    :root:not([data-color-mode="light"]) .temperament-card[data-theme="documentation"] {
-      background-color: hsl(220, 13%, 7.5%) !important;
-      color: hsl(220, 14%, 70%) !important;
-      border-color: hsl(220, 13%, 20%) !important;
-    }
-    :root:not([data-color-mode="light"]) .temperament-card[data-theme="documentation"] h3 {
-      color: hsl(220, 92%, 80%) !important;
-    }
-    :root:not([data-color-mode="light"]) .temperament-card[data-theme="documentation"] p {
-      color: hsl(220, 14%, 70%) !important;
-    }
-
-    :root:not([data-color-mode="light"]) .temperament-card[data-theme="editorial"] {
-      background-color: #292827 !important;
-      color: #f7f6f4 !important;
-      border-color: color-mix(in srgb, #f7f6f4 20%, transparent) !important;
-    }
-    :root:not([data-color-mode="light"]) .temperament-card[data-theme="editorial"] h3 {
-      color: #ffffff !important;
-      border-bottom-color: color-mix(in srgb, #f7f6f4 20%, transparent) !important;
-    }
-    :root:not([data-color-mode="light"]) .temperament-card[data-theme="editorial"] p {
-      color: color-mix(in srgb, #f7f6f4 75%, transparent) !important;
-    }
-
-    :root:not([data-color-mode="light"]) .temperament-card[data-theme="academic"] {
-      background-color: #211f1d !important;
-      color: #e6e2db !important;
-      border-color: color-mix(in srgb, #e6e2db 15%, transparent) !important;
-      border-left-color: #7fb4cc !important;
-    }
-    :root:not([data-color-mode="light"]) .temperament-card[data-theme="academic"] h3 {
-      color: #f7f6f4 !important;
-    }
-    :root:not([data-color-mode="light"]) .temperament-card[data-theme="academic"] p {
-      color: color-mix(in srgb, #e6e2db 75%, transparent) !important;
-    }
-
-    :root:not([data-color-mode="light"]) .temperament-card[data-theme="gallery"] {
-      background-color: #101010 !important;
-      color: #cccccc !important;
-      border-color: color-mix(in srgb, #cccccc 15%, transparent) !important;
-    }
-    :root:not([data-color-mode="light"]) .temperament-card[data-theme="gallery"] h3 {
-      color: #ffffff !important;
-    }
-    :root:not([data-color-mode="light"]) .temperament-card[data-theme="gallery"] p {
-      color: #999999 !important;
-    }
-    :root:not([data-color-mode="light"]) .temperament-card[data-theme="gallery"] .badge {
-      color: #cccccc !important;
-      border-color: color-mix(in srgb, #cccccc 25%, transparent) !important;
-    }
-  }
-
-  [data-color-mode="dark"] .temperament-card[data-theme="humanist"] {
-    background-color: oklch(0.27 0 106.64) !important;
-    color: oklch(0.81 0.01 93.01) !important;
-    border-color: color-mix(in srgb, oklch(0.67 0.13 38.76) 30%, transparent) !important;
-  }
-  [data-color-mode="dark"] .temperament-card[data-theme="humanist"] h3 {
-    color: oklch(0.88 0.01 93.01) !important;
-  }
-  [data-color-mode="dark"] .temperament-card[data-theme="humanist"] p {
-    color: color-mix(in srgb, oklch(0.81 0.01 93.01) 80%, transparent) !important;
-  }
-
-  [data-color-mode="dark"] .temperament-card[data-theme="international"] {
-    background-color: #111111 !important;
-    color: #eeeeee !important;
-    border-color: #ffffff !important;
-    box-shadow: 4px 4px 0 #ffffff !important;
-  }
-  [data-color-mode="dark"] .temperament-card[data-theme="international"] h3 {
-    color: #ffffff !important;
-  }
-  [data-color-mode="dark"] .temperament-card[data-theme="international"] p {
-    color: #cccccc !important;
-  }
-
-  [data-color-mode="dark"] .temperament-card[data-theme="documentation"] {
-    background-color: hsl(220, 13%, 7.5%) !important;
-    color: hsl(220, 14%, 70%) !important;
-    border-color: hsl(220, 13%, 20%) !important;
-  }
-  [data-color-mode="dark"] .temperament-card[data-theme="documentation"] h3 {
-    color: hsl(220, 92%, 80%) !important;
-  }
-  [data-color-mode="dark"] .temperament-card[data-theme="documentation"] p {
-    color: hsl(220, 14%, 70%) !important;
-  }
-
-  [data-color-mode="dark"] .temperament-card[data-theme="editorial"] {
-    background-color: #292827 !important;
-    color: #f7f6f4 !important;
-    border-color: color-mix(in srgb, #f7f6f4 20%, transparent) !important;
-  }
-  [data-color-mode="dark"] .temperament-card[data-theme="editorial"] h3 {
-    color: #ffffff !important;
-    border-bottom-color: color-mix(in srgb, #f7f6f4 20%, transparent) !important;
-  }
-  [data-color-mode="dark"] .temperament-card[data-theme="editorial"] p {
-    color: color-mix(in srgb, #f7f6f4 75%, transparent) !important;
-  }
-
-  [data-color-mode="dark"] .temperament-card[data-theme="academic"] {
-    background-color: #211f1d !important;
-    color: #e6e2db !important;
-    border-color: color-mix(in srgb, #e6e2db 15%, transparent) !important;
-    border-left-color: #7fb4cc !important;
-  }
-  [data-color-mode="dark"] .temperament-card[data-theme="academic"] h3 {
-    color: #f7f6f4 !important;
-  }
-  [data-color-mode="dark"] .temperament-card[data-theme="academic"] p {
-    color: color-mix(in srgb, #e6e2db 75%, transparent) !important;
-  }
-
-  [data-color-mode="dark"] .temperament-card[data-theme="gallery"] {
-    background-color: #101010 !important;
-    color: #cccccc !important;
-    border-color: color-mix(in srgb, #cccccc 15%, transparent) !important;
-  }
-  [data-color-mode="dark"] .temperament-card[data-theme="gallery"] h3 {
-    color: #ffffff !important;
-  }
-  [data-color-mode="dark"] .temperament-card[data-theme="gallery"] p {
-    color: #999999 !important;
-  }
-  [data-color-mode="dark"] .temperament-card[data-theme="gallery"] .badge {
-    color: #cccccc !important;
-    border-color: color-mix(in srgb, #cccccc 25%, transparent) !important;
   }
 
   .growth-card {
