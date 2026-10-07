@@ -1,5 +1,11 @@
 # @stnd/cloudflare
 
+## 0.8.0
+
+### Minor Changes
+
+- Auto-bumped @stnd/cloudflare due to modified code.
+
 ## 0.7.0
 
 ### Minor Changes
