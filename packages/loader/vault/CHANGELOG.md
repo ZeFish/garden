@@ -1,5 +1,11 @@
 # @stnd/loader-vault
 
+## 0.3.0
+
+### Minor Changes
+
+- b88d40a: Breaking: the `vault` singleton export (and `globalThis.__vaultInstance`, the `Vault` class, `VaultMeta`) is removed. It existed because `getCollection()` returned `[]` under `astro dev` for routes added with `injectRoute()` on Astro 6.x; that no longer reproduces on Astro 7.3.6 + `@astrojs/cloudflare` 14.3.4. Read entries with `getCollection("<your collection>")`. `vaultLoader` and `resolveSlug` are unchanged, and the loader no longer logs the "getCollection returns [] in dev mode" line.
+
 ## 0.2.0
 
 ### Minor Changes
