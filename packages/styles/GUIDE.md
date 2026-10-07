@@ -168,6 +168,10 @@ levels below the ground.
 
 ## 7. Known problems in the current tokens
 
+> **Update 2026-10-07:** the scheme switch described in 7.1 is gone from the code: each role is one
+> `light-dark()` declaration and `color-scheme` picks the scheme (see `AUDIT-COLORS.md`, Progress).
+> The naming problems in 7.1, 7.2 and 7.3 are still open.
+
 ### 7.1 "light" and "dark" mean three things
 
 | Where | Meaning |

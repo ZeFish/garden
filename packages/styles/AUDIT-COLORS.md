@@ -18,6 +18,30 @@ tags: [standard, design-tokens, audit]
 > own variables (`--background-*`, `--color-base-*`) are Obsidian's API and out of scope.
 > Each decision below has a ☐ to tick, change or veto.
 
+## Progress (2026-10-07)
+
+Done and verified against a before/after snapshot of every token, in 28 themes × 11 contexts
+(system light/dark, forced modes, nested `[data-theme]`, `.theme-*`, `.inverse`):
+
+- ✅ **Scheme switch collapsed** (section 7.1): six copies → one `light-dark()` declaration per role,
+  scheme chosen by `color-scheme`. `_standard-02-color.scss` 836 → 670 lines; `standard.css` −4 %;
+  the Obsidian build −17 %.
+- ✅ **Computed palettes at the role layer** (section 3): `muted`, `subtle`, `border`, `shadow`,
+  `highlight` are formulas on the active seeds. The 16 per-scheme twins are no longer declared; the
+  same names remain as **optional overrides** (`var(--color-dark-border, <formula>)`).
+- ✅ **Dead removed:** `light/dark-on-accent`, `--color-photo-frame`, `elevated` and `photoFrame` seeds.
+- ✅ **Themes minimised:** 134 colour declarations that duplicated the generated block removed from
+  15 theme `.scss`; 36 role-level overrides moved to light seeds (so dark is unchanged).
+- ✅ **Consistency:** a forced mode now gives exactly what the system mode gives (before, the three
+  dark contexts disagreed for 19 themes).
+
+Visible effects, all intended: `link` now follows `accent` in the 7 themes that overrode the accent
+at role level (blueprint, calm, chalky, dev, dyslexia, gallery, kernel); `international`'s surface is
+flat in dark as its light scheme; `.theme-dark` / `.inverse` now switch the hues too (they did not);
+`--shadow-xl` expresses "glow only in dark" as a transparent colour. Known follow-ups: regenerate
+`apps/obsidian-standard-garden/src/themes.generated.js` (stale until the plugin rebuilds); the
+accent strategies, component-private tokens and surface renames below are still open.
+
 ## 1. The picture
 
 | | |

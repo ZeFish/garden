@@ -213,7 +213,6 @@ Themes can override individual values.
 | `--color-dark-blue`       | auto                           | Lightened blue    |
 | `--color-dark-magenta`    | auto                           | Lightened magenta |
 | `--color-dark-link`       | auto                           | Lightened link    |
-| `--color-dark-on-accent`  | `var(--color-dark-background)` | Text on accent    |
 
 ## Colors — Auto-Accent Strategies
 
@@ -227,7 +226,12 @@ Standard provides three automatic strategies to generate an accent color from yo
 
 ## Colors — Semantic
 
-Active tokens that resolve to light or dark palette.
+Active tokens that resolve to the light or dark palette. Each is declared **once**, as
+`light-dark(<light seed>, <dark seed>)`, so which palette applies is decided by the element's
+`color-scheme`: the system preference by default, or pinned with `[data-color-mode="light|dark"]`,
+`.theme-light`, `.theme-dark`, or `.inverse` (the opposite of the surrounding scheme). A themed
+container (`[data-theme]`) re-declares them, so it sees its own seeds. Requires `light-dark()`
+(Chrome 123, Safari 17.5, Firefox 120); older browsers get the light scheme.
 
 | Token                | Description                          |
 | -------------------- | ------------------------------------ |
@@ -252,6 +256,22 @@ Active tokens that resolve to light or dark palette.
 | `--color-on-accent`  | Text on accent background            |
 
 ## Colors — Computed
+
+Computed once from the active seeds, at the role layer: there is no separate light and dark copy
+of the formula. A theme that wants its own value for one scheme sets the matching **optional
+override** (`--color-light-muted`, `--color-dark-border`, …); an unset override falls back to the
+formula.
+
+| Override (optional)                                   | Role it replaces        |
+| ----------------------------------------------------- | ----------------------- |
+| `--color-light-muted`, `--color-dark-muted`           | `--color-muted`         |
+| `--color-light-subtle`, `--color-dark-subtle`         | `--color-subtle`        |
+| `--color-light-border`, `--color-dark-border`         | `--color-border`        |
+| `--color-light-shadow-base`, `--color-dark-shadow-base` | `--color-shadow`      |
+| `--color-light-highlight`, `--color-dark-highlight`   | `--color-highlight`     |
+
+A theme sets **seeds** (`--color-light-*`, `--color-dark-*`), never a role directly: a role set
+directly has one value for both schemes.
 
 | Token                  | Value                       | Description              |
 | ---------------------- | --------------------------- | ------------------------ |

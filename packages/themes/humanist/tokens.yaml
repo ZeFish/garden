@@ -15,7 +15,6 @@ tokens:
   color-dark-foreground: oklch(0.81 0.01 93.01)
   color-dark-background: oklch(0.27 0 106.64)
   color-dark-accent: oklch(0.67 0.13 38.76)
-  color-italic: var(--color-blue)
   font-sans: "\"National Park\""
   font-text: "\"National Park\""
   font-feature: "\"ss01\", \"ss02\""

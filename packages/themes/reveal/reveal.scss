@@ -8,10 +8,6 @@
   --color-dark-foreground: #ebebeb;
   --color-dark-border: rgba(235, 235, 235, 0.14);
   --color-light-accent: #d6202c;
-  --color-light-elevated: #ffffff;
-  --color-dark-elevated: #2d2d2d;
-  --color-light-photoFrame: #ffffff;
-  --color-dark-photoFrame: #171717;
   --font-text: "Inter", system-ui, sans-serif;
   --font-header: "DIN Condensed", Impact, "Arial Narrow", sans-serif;
   --font-monospace: "IBM Plex Mono", "SF Mono", monospace;
@@ -23,13 +19,6 @@
   --font-line-width: 45rem;
 }
 /* TOKENS.YAML ADAPTER END */
-
-@media (prefers-color-scheme: dark) {
-  :root[data-theme="reveal"],
-  [data-theme="reveal"] {
-    --color-photo-frame: var(--color-surface-light-2);
-  }
-}
 
 // reveal theme — token VALUES live in tokens.yaml (single source of truth).
 // This file keeps only web-only structural CSS.

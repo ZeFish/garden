@@ -12,14 +12,14 @@ International Light:
   info-color: "#2b5aa0"
 
 International Dark:
-  primary-color: "#db6057"
-  accent-color: "#db6057"
+  primary-color: "#000000"
+  accent-color: "#000000"
   primary-background-color: "#111111"
   primary-text-color: "#ccc"
   secondary-text-color: "#000000"
   divider-color: "#111111"
   card-background-color: "#111111"
   error-color: "#db6057"
-  warning-color: "#db6057"
-  success-color: "#db6057"
+  warning-color: "#000000"
+  success-color: "#000000"
   info-color: "#000000"

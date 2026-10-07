@@ -5,8 +5,6 @@
   --color-light-foreground: #1d1d1f;
   --color-light-border: rgba(0, 0, 0, 0.12);
   --color-light-accent: #007aff;
-  --color-light-elevated: #ffffff;
-  --color-light-photoFrame: #ffffff;
   --color-light-red: #ff3b30;
   --color-light-orange: #ff9500;
   --color-light-yellow: #ffcc00;
@@ -19,8 +17,6 @@
   --color-dark-foreground: #f5f5f7;
   --color-dark-border: rgba(255, 255, 255, 0.12);
   --color-dark-accent: #0a84ff;
-  --color-dark-elevated: #2d2d2d;
-  --color-dark-photoFrame: #141414;
   --color-dark-red: #ff453a;
   --color-dark-orange: #ff9f0a;
   --color-dark-yellow: #ffd60a;
@@ -46,10 +42,6 @@
 // macOS system theme & application foundation
 :root[data-theme="macos"],
 [data-theme="macos"] {
-  @media (prefers-color-scheme: dark) {
-    --color-photo-frame: #181818;
-  }
-
   /* Motion */
   --duration-instant: 120ms;
   --duration-fast: 150ms;

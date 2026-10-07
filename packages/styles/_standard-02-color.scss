@@ -45,8 +45,9 @@
    The system works in four stages:
    1. SEEDS:     Light & dark foreground/background (set in tokens or themes)
    2. PALETTES:  Generate full light & dark color spectrums via relative color syntax
-   3. SEMANTICS: Map active palette to semantic tokens based on scheme
-   4. COMPUTED:  Derive surfaces, shadows, borders from scheme-aware tokens
+   3. ROLES:     Each semantic token is one light-dark(light seed, dark seed) pair
+   4. COMPUTED:  Surfaces, shadows, borders are formulas on the active roles;
+                 `color-scheme` (system, or pinned on an element) picks the scheme
 
    Override strategy (pick your depth):
    ┌─────────────────────────────────────────────────────────────────────┐

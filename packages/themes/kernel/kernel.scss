@@ -20,13 +20,13 @@
   --color-dark-blue: #8caaee;
   --color-dark-purple: #8b7ec8;
   --color-dark-pink: #f4b8e4;
-  --color-accent: var(--color-yellow);
+  --color-light-accent: var(--color-yellow);
   --color-code: var(--color-foreground);
-  --color-bold: var(--color-blue);
-  --color-italic: var(--color-green);
+  --color-light-bold: var(--color-blue);
+  --color-light-italic: var(--color-green);
   --color-dark-accent: var(--color-magenta);
   --color-dark-bold: var(--color-magenta);
-  --color-header: var(--color-foreground);
+  --color-light-header: var(--color-foreground);
   --radius: var(--leading);
   --font-text: "MonoLisa";
   --font-feature: "onum", "liga", "clig", "calt", "zero";
@@ -61,7 +61,6 @@
 /* Accent system */
 
 /* Code and UI extras */
---color-light-accent: var(--color-blue);
 --color-dark-accent: var(--color-purple);
 
 --color-bold-default: var(--color-red);

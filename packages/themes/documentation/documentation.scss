@@ -44,7 +44,7 @@
 [data-theme="documentation"] {
 
     --color-light-shadow-base: color-mix(in srgb, var(--color-accent) 1%, transparent);
-    --color-border:color-mix(in srgb, var(--color-accent) 15%, transparent);
+    --color-light-border: color-mix(in srgb, var(--color-accent) 15%, transparent);
     --shadow-glow: 0 4px var(--leading) oklch(from var(--color-shadow) l c h / 0.05);
     --rhythm-block-scale: 3;
 

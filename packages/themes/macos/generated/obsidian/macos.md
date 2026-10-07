@@ -1,7 +1,7 @@
 ---
 aliases: []
 created: 2026-10-04 21:56
-modified: 2026-10-07 12:51
+modified: 2026-10-07 13:46
 cssclasses: []
 maturity: sprout
 mode: read
@@ -19,12 +19,7 @@ snippet: false
 ```css
 [data-stnd-theme="macos"] {
     /* ─── Custom rules for macOS ───────────────────────────── */
-    @media (prefers-color-scheme: dark) {
-        --color-accent: #0a84ff;
-        --color-photo-frame: #181818;
-      }
-
-      /* Motion */
+    /* Motion */
       --duration-instant: 120ms;
       --duration-fast: 150ms;
       --duration-standard: 180ms;
