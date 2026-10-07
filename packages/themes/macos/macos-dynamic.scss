@@ -1,0 +1,52 @@
+// macOS 100% Dynamic System Theme (WebKit System Colors)
+//
+// In WebKit (WKWebView on macOS, used by Tauri in Reveal, and Safari), the OS exposes
+// live dynamic system colors via `-apple-system-*` keywords. These resolve at runtime
+// to the actual macOS system colors, reacting live to:
+//   1. System Settings Accent Color (Blue, Purple, Pink, Red, Orange, Yellow, Green, Graphite, Multicolor)
+//   2. Light / Dark appearance switches
+//   3. Wallpaper tinting and vibrancy
+//   4. macOS version updates (no hard-coded hex drift)
+//
+// Architecture and mappings defined in packages/styles/GUIDE.md §10.2 & §10.4.
+
+@supports (color: -apple-system-window-background) {
+  :root[data-theme="macos"],
+  [data-theme="macos"],
+  :root[data-theme="macos-system"],
+  [data-theme="macos-system"] {
+    /* 1. Surfaces & Grounds */
+    --color-background: -apple-system-window-background;
+    --color-surface-sunken: -apple-system-control-background;
+    --color-surface-raised: -apple-system-control-background;
+    --color-surface-overlay: -apple-system-control-background;
+    --color-surface: -apple-system-control-background;
+    --color-stage: -apple-system-under-page-background;
+
+    /* 2. Text & Content Labels */
+    --color-foreground: -apple-system-label;
+    --color-muted: -apple-system-secondary-label;
+    --color-subtle: -apple-system-tertiary-label;
+    --color-placeholder: -apple-system-placeholder-text;
+
+    /* 3. Hairlines & Separators */
+    --color-border: -apple-system-separator;
+    --color-border-subtle: -apple-system-grid;
+
+    /* 4. Interactive & Selection */
+    --color-accent: -apple-system-control-accent;
+    --color-selected: -apple-system-unemphasized-selected-content-background;
+    --color-selected-accent: -apple-system-selected-content-background;
+    --color-ring: color-mix(in srgb, -apple-system-control-accent 50%, transparent);
+
+    /* 5. System Palette Hues */
+    --color-red: -apple-system-red;
+    --color-orange: -apple-system-orange;
+    --color-yellow: -apple-system-yellow;
+    --color-green: -apple-system-green;
+    --color-cyan: -apple-system-cyan;
+    --color-blue: -apple-system-blue;
+    --color-purple: -apple-system-purple;
+    --color-pink: -apple-system-pink;
+  }
+}

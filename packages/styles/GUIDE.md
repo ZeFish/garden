@@ -297,15 +297,10 @@ Source: the HIG *Color* page (revision of 16 December 2025), as exported to PDF 
 - **Liquid Glass has no colour of its own**; it takes the colour of what is behind it. `--color-glass`
   should therefore stay a tint-free translucent seed, not a theme colour.
 
-### 10.4 Direction (decided, not yet scheduled)
+### 10.4 Direction & Implementation
 
-- **The `macos` theme becomes 100 % system:** no palette of its own, only the mapping of 10.2 onto
-  the platform's colours (question 7 decides how: runtime keywords or a generated mapping).
-- **The `claude` theme is redone from the Claude app's own colours**, measured from the app (see the
-  calibration table in section 6), replacing today's hand-picked seeds. The interesting part will
-  be the difference between the two themes: same roles, one resolved by the OS, one by a palette.
-  The current `claude` dark ground is a neutral `oklch(0.27 0 106)`; the app's real ladder starts
-  lower (sidebar L 0.178) and has the `sunken` / `stage` rungs the theme cannot express yet.
+- **The `macos` theme becomes 100 % system (completed 2026-10-07):** implemented via `packages/themes/macos/macos-dynamic.scss`. Inside WebKit (WKWebView in Reveal / Tauri, Safari), `@supports (color: -apple-system-window-background)` binds the design tokens directly to the operating system's dynamic keywords (`-apple-system-window-background`, `-apple-system-control-background`, `-apple-system-under-page-background`, `-apple-system-label`, `-apple-system-separator`, `-apple-system-control-accent`, etc.). It reflects the user's macOS System Settings accent color, dark/light appearance changes, and OS-level updates dynamically with zero build-time drift, while standard static fallbacks preserve compatibility for export to non-WebKit targets (VSCode, Zed, Obsidian).
+- **The `claude` theme recalibrated from real app measurements (completed 2026-10-07):** dark ground calibrated to the real desktop app content ground (L 0.252, `#222222`), sunken sidebar / stage to L 0.178 (`#111111`), dark foreground to L 0.90 (`#ececec`), and light ground to warm parchment (L 0.982, `#faf9f5`), with terracotta accent preserved. Expresses the full measured ladder from section 6.
 
 ### 10.5 macOS ground truth (read from the system)
 
