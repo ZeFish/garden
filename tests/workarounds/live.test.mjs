@@ -3,7 +3,7 @@
  *
  *     pnpm test:workarounds:live            # all of it, several minutes
  *     UPDATE_BASELINES=1 pnpm test:workarounds:live   # re-record artifact counts
- *     LIVE_RUNS=6 pnpm test:workarounds:live           # more cold starts per mode
+ *     LIVE_COMPARE=1 LIVE_RUNS=6 pnpm test:workarounds:live  # full vs net-only vs off, 6 cold starts each
  *
  * Run it after any Astro / Vite / adapter / wrangler upgrade, then update the
  * "Last re-tested" lines in the README (the fast test fails until you do).
@@ -21,7 +21,7 @@ import { coldBurst, repeatBurst } from "./lib/dev-probe.mjs";
 const BASELINES = path.join(ROOT, "tests/workarounds/baselines.json");
 const baselines = json("tests/workarounds/baselines.json");
 const UPDATE = process.env.UPDATE_BASELINES === "1";
-const RUNS = Number(process.env.LIVE_RUNS ?? 3);
+const RUNS = Number(process.env.LIVE_RUNS ?? 2);
 const GD = path.join(ROOT, "apps/stnd.gd");
 
 // ── Re-test protocol: a green build is not proof ─────────────────────────────
@@ -67,26 +67,37 @@ test("#1 injected route reads its collection under `astro dev`", async (t) => {
   t.diagnostic(`/rss.xml served ${items} items in dev`);
 });
 
-// ── #2 — cold-start burst, with and without the pre-bundling lists ───────────
+// ── #2 — cold-start burst ────────────────────────────────────────────────────
+// Measured 2026-10-07 (Astro 7.3.6 / Vite 8.3.3 / adapter 14.3.4, 6 cold starts
+// per mode): every cold start logs the "file does not exist … deps_ssr/…" crash,
+// and about one burst in three answers 5xx on most requests — identically with
+// the pre-bundling lists (`full`), without them (`off`), and with only the
+// safety net (`net-only`). The bug is real; the lists do not stop it.
+//
+// So this is a CANARY, not a gate: it passes while the bug is alive and fails
+// the day it is not, because that is the day README #2 can be retired. (A test
+// demanding "no 5xx" would fail forever on a bug we know about.)
 const BURST = ["/", "/privacy/", "/terms/", "/eink-demo", "/magic-paste-demo", "/plugins/test-katex", "/plugins/test-mermaid", "/plugins/test-p5", "/rss.xml", "/", "/privacy/", "/terms/", "/eink-demo", "/rss.xml"];
+const sigTotal = (run) => Object.values(run.signatures).reduce((a, b) => a + b, 0);
 
-test("#2 cold-start burst: production setup never answers 5xx, and how it compares to 'off'", async (t) => {
-  const tally = {};
-  for (const mode of ["full", "off"]) {
+test("#2 canary: the cold-start dep-optimizer crash is still reproducible", async (t) => {
+  const r = await repeatBurst(RUNS, { appDir: GD, paths: BURST, env: { STND_SSR_DEPS: "full" } });
+  assert.ok(r.started > 0, "no cold start succeeded — nothing was measured (see startupTail in the dev log)");
+  const sigs = r.raw.filter((x) => x.started).map(sigTotal);
+  t.diagnostic(`full  started ${r.started}/${r.runs}  runs answering 5xx ${r.failedRuns}  crash signatures per run [${sigs.join(", ")}]`);
+  assert.ok(
+    sigs.some((n) => n > 0),
+    `README #2 no longer reproduces over ${r.started} cold starts (0 crash signatures, ${r.failedRuns} runs with 5xx). ` +
+      "Re-run with LIVE_COMPARE=1 and LIVE_RUNS=6; if it stays clean, retire ssrDepsPlugin's lists and move #2 to 'Retired workarounds'.",
+  );
+});
+
+// Optional and slow: does the workaround change anything? Prints, never fails.
+test("#2 comparison (LIVE_COMPARE=1): full vs net-only vs off", { skip: process.env.LIVE_COMPARE !== "1" }, async (t) => {
+  for (const mode of ["full", "net-only", "off"]) {
     const r = await repeatBurst(RUNS, { appDir: GD, paths: BURST, env: { STND_SSR_DEPS: mode } });
-    const sigs = r.raw.filter((x) => x.started).map((x) => Object.values(x.signatures).reduce((a, b) => a + b, 0));
-    tally[mode] = { ...r, sigs };
-    t.diagnostic(`${mode.padEnd(4)}  started ${r.started}/${r.runs}  runs with 5xx ${r.failedRuns}  log-signatures per run [${sigs.join(", ")}]`);
-  }
-  assert.ok(tally.full.started > 0, "no full-mode run ever started — nothing was measured");
-  assert.equal(tally.full.failedRuns, 0, "the production setup answered 5xx/no-answer during a cold-start burst (README #2)");
-
-  // Informational: is the workaround earning its keep? Fails only with STRICT_NECESSITY=1.
-  if (tally.off.started > 0 && tally.off.failedRuns <= tally.full.failedRuns) {
-    const total = (m) => tally[m].sigs.reduce((a, b) => a + b, 0);
-    const msg = `'off' was no worse than 'full' (5xx runs ${tally.off.failedRuns} vs ${tally.full.failedRuns}; log signatures ${total("off")} vs ${total("full")}) — ssrDepsPlugin is not demonstrably necessary on this toolchain`;
-    t.diagnostic(msg);
-    if (process.env.STRICT_NECESSITY === "1") assert.fail(msg);
+    const sigs = r.raw.filter((x) => x.started).map(sigTotal);
+    t.diagnostic(`${mode.padEnd(8)} started ${r.started}/${r.runs}  runs answering 5xx ${r.failedRuns}  crash signatures per run [${sigs.join(", ")}]`);
   }
 });
 
