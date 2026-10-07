@@ -553,7 +553,6 @@
    * @description Pre-composed border shorthand tokens for clean layout boundaries.
    *
    * @property --border Standard border shorthand (`var(--stroke-width) solid var(--color-border)`).
-   * @property --border-hover Hover border shorthand (`var(--stroke-width) solid var(--color-foreground)`).
    * @property --border-accent Tinted accent border shorthand (`var(--stroke-width) solid oklch(...)`).
    * @property --border-transparent Transparent layout placeholder border.
    */
@@ -561,7 +560,6 @@
   --border-accent: var(--stroke-width) solid
     oklch(from var(--color-accent) l c h / 0.07);
   --border: var(--stroke-width) solid var(--color-border);
-  --border-hover: var(--stroke-width) solid var(--color-foreground);
 }
 
 /* =====================================================================
@@ -572,7 +570,6 @@
    these rules pin it on an element and, by inheritance, its subtree.
    ===================================================================== */
 [data-color-mode="light"],
-[data-theme-mode="light"],
 .theme-light {
   color-scheme: light;
 }
@@ -702,7 +699,7 @@
 
   /* System is dark and the root has not forced light: root is dark, so inverse is light */
   @media (prefers-color-scheme: dark) {
-    #{$stnd-theme-scope}:not([data-color-mode="light"]):not([data-theme-mode="light"]) & {
+    #{$stnd-theme-scope}:not([data-color-mode="light"]) & {
       color-scheme: light;
     }
   }

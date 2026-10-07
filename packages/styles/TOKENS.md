@@ -117,7 +117,6 @@ extend outwards from `--prose-width` in rhythm steps towards `--page-max-width`.
 | `--radius`          | `var(--leading)`                | Macro border radius (cards, panels)      |
 | `--radius-sm`       | `var(--trim)`                   | Micro border radius (buttons, tags, inputs)|
 | `--border`          | `var(--stroke-width) solid var(--color-border)` | Active border state      |
-| `--border-hover`    | `var(--stroke-width) solid var(--color-foreground)` | Hover border state   |
 | `--shadow`          | Layered elevation               | Resting shadow                           |
 | `--shadow-hover`    | Layered elevation + glow        | Active hover shadow                      |
 | `--filter-blur`     | `blur(8px)`                     | Standard blur filter                     |
