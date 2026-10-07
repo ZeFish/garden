@@ -756,7 +756,7 @@
     width: 100%;
     max-width: 60vw;
     font-family: var(--font-interface);
-    background: var(--color-surface-light-2);
+    background: var(--color-surface-overlay);
     border-radius: var(--radius);
     border: 0;
     box-shadow: var(--shadow-raised), var(--shadow-xl);
@@ -782,7 +782,7 @@
   .std-launcher-header {
     padding: 0 var(--space-d2);
     box-shadow: var(--shadow);
-    background-color: var(--color-surface-light-2);
+    background-color: var(--color-surface-overlay);
     text-shadow: none !important;
     box-shadow: var(--shadow-raised), var(--shadow-glow);
     position: relative;
@@ -818,7 +818,7 @@
   }
   .std-launcher-back-btn:hover {
     color: var(--color-foreground);
-    background: var(--color-surface-light-3);
+    background: var(--color-hover);
   }
 
   .std-launcher-search-area {
@@ -897,7 +897,7 @@
   }
   .std-launcher-close-btn:hover {
     color: var(--color-foreground);
-    background: var(--color-surface-light-3);
+    background: var(--color-hover);
   }
 
   /* Body */
@@ -1000,7 +1000,7 @@
 
   .std-launcher-item:hover,
   .std-launcher-item.active {
-    background: var(--color-surface-light-3);
+    background: var(--color-selected);
     box-shadow: var(--shadow);
     .std-launcher-item-icon {
       color: var(--color-accent);
@@ -1017,7 +1017,7 @@
 
   .std-launcher-item:active {
     box-shadow: var(--shadow-inset);
-    background: var(--color-surface-dark-1);
+    background: var(--color-surface-sunken);
   }
   .std-launcher-item-content {
     flex: 1;
@@ -1063,7 +1063,7 @@
     font-size: var(--scale-d2, 0.75rem);
     color: var(--color-muted);
     border-top: var(--border);
-    background-color: var(--color-surface-light-2);
+    background-color: var(--color-surface-overlay);
     box-shadow: var(--shadow);
     flex-shrink: 0;
   }
@@ -1086,7 +1086,7 @@
   }
 
   .std-launcher-user:hover {
-    background: var(--color-surface-light-3);
+    background: var(--color-hover);
     color: var(--color-foreground);
   }
 
@@ -1109,7 +1109,7 @@
     font-size: var(--scale-d3, 0.7rem);
     padding: 1px var(--space-d4);
     border-radius: var(--radius);
-    background: var(--color-surface-light-3);
+    background: var(--color-fill-secondary);
     border: var(--border);
     color: var(--color-foreground);
   }

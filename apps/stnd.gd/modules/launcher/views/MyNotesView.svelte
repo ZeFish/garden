@@ -406,11 +406,11 @@
   }
 
   .sidebar-item:hover {
-    background: var(--color-surface-light-2);
+    background: var(--color-surface-overlay);
   }
 
   .sidebar-item.active {
-    background: var(--color-surface-dark-1);
+    background: var(--color-surface-sunken);
     color: var(--color-foreground);
     box-shadow: var(--shadow-ring), var(--shadow-inset);
   }
@@ -463,7 +463,7 @@
   }
 
   .user-profile-tile.active {
-    background: var(--color-surface-light-2);
+    background: var(--color-surface-overlay);
     border-color: var(--color-border);
   }
 
@@ -471,7 +471,7 @@
     width: 28px;
     height: 28px;
     border-radius: 50%;
-    background: var(--color-surface-light-1);
+    background: var(--color-surface-raised);
     border: 1px solid var(--color-border);
     display: flex;
     align-items: center;
@@ -551,7 +551,7 @@
 
   /* Inset Grouped Cards */
   .settings-group {
-    background: var(--color-surface-dark-1);
+    background: var(--color-surface-sunken);
     border: 1px solid var(--color-border);
     border-radius: 10px;
     overflow: hidden;
@@ -614,7 +614,7 @@
     align-items: center;
     gap: 6px;
     padding: 2px 7px 2px 3px;
-    background: var(--color-surface-light-2);
+    background: var(--color-surface-overlay);
     border: 1px solid var(--color-border);
     border-radius: 6px;
     vertical-align: middle;
@@ -629,7 +629,7 @@
     border-radius: 4px;
     flex-shrink: 0;
     display: block;
-    background: var(--color-surface-dark-1);
+    background: var(--color-surface-sunken);
   }
 
   :global(.inline-media-badge .media-alt-label) {

@@ -1516,7 +1516,7 @@
     border-bottom: var(--border);
     flex-shrink: 0;
 
-    background: var(--color-surface-light-1);
+    background: var(--color-surface-raised);
   }
   .lab-header-title {
     display: flex;
@@ -1710,7 +1710,7 @@
     padding: var(--space-half) var(--space);
     box-shadow: var(--shadow);
     flex-shrink: 0;
-    background: var(--color-surface-light-1);
+    background: var(--color-surface-raised);
   }
 
   /* ═══════════ RESPONSIVE ═══════════ */

@@ -271,7 +271,7 @@
     overflow: hidden;
     display: flex;
     flex-direction: column;
-    background: var(--color-surface-light-1);
+    background: var(--color-surface-raised);
     border-inline: var(--border, 1px solid var(--color-border));
     box-shadow: var(--shadow-raised, var(--shadow-lg));
     backdrop-filter: var(--filter-blur, none);
@@ -331,7 +331,7 @@
 
     &:hover,
     &:focus-visible {
-      background: var(--color-surface-light-2, color-mix(in oklch, var(--color-foreground) 8%, transparent));
+      background: var(--color-surface-overlay, color-mix(in oklch, var(--color-foreground) 8%, transparent));
       color: var(--color-foreground, currentColor);
       outline: none;
     }

@@ -316,11 +316,11 @@
 
   .path:hover,
   .path:focus-visible {
-    background: var(--color-surface-light-3);
+    background: var(--color-hover);
     box-shadow: var(--shadow);
   }
   .path:active {
-    background: var(--color-surface-dark-1);
+    background: var(--color-surface-sunken);
     box-shadow: var(--shadow-inset);
   }
 

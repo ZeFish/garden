@@ -165,7 +165,7 @@
     font-size: var(--scale-d2);
     right: 0;
     width: 200px;
-    background: var(--color-surface-light-2);
+    background: var(--color-surface-overlay);
     border-radius: var(--radius);
     box-shadow: var(--shadow-lift), var(--shadow-raised);
     z-index: 1000;

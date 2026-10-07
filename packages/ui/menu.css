@@ -8,7 +8,7 @@
 }
 
 .std-menu-content [role^="menuitem"]:focus-visible {
-  background: var(--color-surface-light-3);
+  background: var(--color-hover);
 }
 
 /* A menu separator is a component, not prose. Themes decorate prose rules

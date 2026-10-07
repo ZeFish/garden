@@ -555,14 +555,14 @@
   .email-row {
     padding: 0 var(--space-d2);
     border: var(--border);
-    background-color: var(--color-surface-dark-1);
+    background-color: var(--color-surface-sunken);
     box-shadow: var(--shadow);
     transition: all var(--transition-fast);
     cursor: text;
   }
 
   .email-row:hover {
-    background-color: var(--color-surface-light-1);
+    background-color: var(--color-surface-raised);
   }
 
   .email-row:focus-within {

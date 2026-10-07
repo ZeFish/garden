@@ -187,7 +187,7 @@
   }
 
   .note-actions__trigger:hover {
-    background: var(--color-surface-light-2);
+    background: var(--color-surface-overlay);
     color: var(--color-foreground);
   }
 

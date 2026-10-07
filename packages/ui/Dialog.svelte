@@ -49,7 +49,7 @@
     height: var(--dialog-height, auto);
     max-height: var(--dialog-max-height, 88vh);
     overflow: hidden;
-    background: var(--color-surface-light-2);
+    background: var(--color-surface-overlay);
     color: var(--color-foreground);
     border: var(--border, 1px solid var(--color-border));
     border-radius: var(--radius);
@@ -57,7 +57,7 @@
   }
   .std-modal[open] { display: flex; flex-direction: column; }
   .std-modal::backdrop {
-    background: var(--color-backdrop, color-mix(in oklch, var(--color-dark, #000) 65%, transparent));
+    background: var(--color-scrim, rgb(0 0 0 / 0.35));
     backdrop-filter: var(--filter-blur, blur(8px));
   }
 </style>

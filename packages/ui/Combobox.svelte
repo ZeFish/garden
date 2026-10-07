@@ -341,7 +341,7 @@
     justify-content: space-between;
     width: 100%;
     padding: calc(var(--trim) * 0.5) var(--trim);
-    background: var(--color-surface-dark-1);
+    background: var(--color-surface-sunken);
     font-weight: var(--font-weight);
 
     text-box-trim: trim;
@@ -362,7 +362,7 @@
   .std-combobox-trigger:hover,
   .std-combobox-trigger:focus {
     border-color: var(--color-subtle);
-    background: var(--color-surface-light-2);
+    background: var(--color-surface-overlay);
     color: var(--color-foreground);
   }
 
@@ -385,7 +385,7 @@
     width: max-content;
     max-width: 300px;
     overflow-y: auto;
-    background: var(--color-surface-light-2);
+    background: var(--color-surface-overlay);
   }
 
   .std-combobox-header {
@@ -448,7 +448,7 @@
   }
 
   .std-combobox-option.selected {
-    background: var(--color-surface-dark-1);
+    background: var(--color-surface-sunken);
   }
 
   .icon {

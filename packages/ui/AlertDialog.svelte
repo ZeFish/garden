@@ -117,7 +117,7 @@
     width: 400px;
     color: var(--color-foreground);
     user-select: none;
-    background: var(--color-surface-light-2);
+    background: var(--color-surface-overlay);
     backdrop-filter: var(--filter-glass);
     border-radius: var(--radius);
     box-shadow: var(--shadow-glow), var(--shadow-raised);

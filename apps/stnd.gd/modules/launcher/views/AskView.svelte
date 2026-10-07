@@ -318,7 +318,7 @@
     font-size: 0.9em;
     padding: 0.1em 0.3em;
     border-radius: var(--radius, 3px);
-    background: var(--color-surface-dark-1);
+    background: var(--color-surface-sunken);
   }
 
 
@@ -404,7 +404,7 @@
   }
 
   .send:hover:not(:disabled) {
-    background: var(--color-surface-light-3);
+    background: var(--color-hover);
   }
 
   .send:disabled {

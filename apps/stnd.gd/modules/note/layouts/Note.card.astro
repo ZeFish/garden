@@ -96,17 +96,17 @@ const noteList = notes || (note ? [note] : []);
     }
 
     &:hover {
-      background-color: var(--color-surface-light-1);
+      background-color: var(--color-surface-raised);
       box-shadow: var(--shadow-raised), var(--shadow-glow);
     }
     &:has(.note-title a:active) {
-      background-color: var(--color-surface-dark-1);
+      background-color: var(--color-surface-sunken);
       box-shadow: var(--shadow-ring), var(--shadow-glow), var(--shadow-inset);
     }
   }
 
   .note-card.selected {
-    background-color: var(--color-surface-dark-1);
+    background-color: var(--color-surface-sunken);
     box-shadow: var(--shadow-inset);
   }
 
