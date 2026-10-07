@@ -1,5 +1,18 @@
 # @stnd/cloudflare
 
+## 0.7.0
+
+### Minor Changes
+
+- Auto-bumped @stnd/cloudflare due to modified code.
+
+### Patch Changes
+
+- Updated dependencies
+- Updated dependencies
+  - @stnd/log@0.6.0
+  - @stnd/utils@0.8.0
+
 ## 0.6.6
 
 ### Patch Changes

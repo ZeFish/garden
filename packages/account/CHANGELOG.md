@@ -1,5 +1,22 @@
 # @stnd/account
 
+## 0.5.0
+
+### Minor Changes
+
+- Auto-bumped @stnd/account due to modified code.
+
+### Patch Changes
+
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies
+  - @stnd/art@0.2.0
+  - @stnd/icon@0.8.0
+  - @stnd/log@0.6.0
+  - @stnd/utils@0.8.0
+
 ## 0.4.4
 
 ### Patch Changes
