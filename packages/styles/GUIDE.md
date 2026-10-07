@@ -45,6 +45,18 @@ tags: [standard, design-tokens, guide]
 Today the seed and palette layers share the `--color-light-*` / `--color-dark-*` names with the
 role layer's polarity aliases (see 7.1). The guide treats that as the main thing to fix.
 
+### 2.1 Overriding a role on a subtree
+
+A custom property that refers to another one is resolved **where it is declared**, not where it is
+used. `--color-ring` is `oklch(from var(--color-accent) …)` declared on `:root`, so a subtree that
+sets its own `--color-accent` still inherits the root's ring. The same goes for every role derived
+from another: the ring, the link, `--border-accent`. A `[data-theme]` container works because the
+framework re-declares the roles on it; a local override has to do the same for what it needs.
+Reveal's three develop zones (blue shadows, green midtones, red highlights) set their own accent and
+re-declare the ring (`apps/reveal/modules/develop/DevelopPanel.svelte`). Read the accent itself
+(`var(--color-accent)`) where a local accent must show; read a derived role only where the root's
+value is the right one.
+
 ## 3. Role catalogue (proposed)
 
 Current name → proposed name where they differ. **Bold = new role.**

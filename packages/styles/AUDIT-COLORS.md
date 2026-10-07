@@ -60,6 +60,41 @@ flat in dark as its light scheme; `.theme-dark` / `.inverse` now switch the hues
 - ✅ **Elevation in light, decided: the shadow carries it (GUIDE 5).** Measured first: of 28 light themes, 17 have `raised` = `overlay` (both white), 6 a partial step, 5 a full ladder; 24 have a ground above 0.94. Elevation is now documented as a pair (surface + shadow), `--shadow-overlay` pairs with `--color-surface-overlay`, the Studio has an *Elevation* mockup, and `tests/styles/elevation.test.mjs` requires neighbouring levels to differ in colour or in shadow (all 28 themes pass; `calm` is flat by design and named). Checked the test fails when a theme loses its shadows.
 - ✅ **Guards wired into `pnpm check`** (which the pre-push hook and the CI both run): `test:styles` (conformance, consistency, shadows, elevation, WebKit on macOS) and a colour-literal **ratchet** (`lint-colors --ratchet`, baseline `scripts/lint-colors.baseline.json`, 172 literals: a file may not gain one). In CI a missing Chrome fails the test instead of skipping it.
 
+### Reveal, combed (2026-10-07)
+
+198 source files in `apps/reveal/modules` and `src`. Clean on reads: no colour token read that is not
+defined, one colour token declared locally (the develop zones' accent), 11 `!important` (the import
+HUD's transparent window, and one export animation). Found and fixed:
+
+- **16 hover backgrounds were a surface** (`var(--color-surface)`: sidebar rows, section headers, the
+  "+" buttons, accordion headers, two rules in `app.scss`) or a hand-written 8 %. With the macOS theme
+  now really resolved by the system, the light ground is white and so is `--color-surface`, so those
+  hovers vanished in light. All read `--color-hover` (macOS's secondary fill, 7.8 %: over the white
+  ground it is `#ebebeb`; over the dark ground `#303030`, where the raised surface it replaces was only
+  about three points lighter).
+- **A regression of mine:** the focus outline reads `--color-ring`, which is computed on `:root`, so the
+  develop zones' local accent no longer reached it. The zones re-declare the ring (GUIDE 2.1).
+- **Hand-written translucent fills** (3, 4, 5, 8 % of the foreground) now read the fill ladder, and the
+  three hairline borders the border role; 3 fallbacks for tokens that exist were dropped.
+- The ratchet went from 172 to 166 literals and the baseline was lowered.
+- **The check layer had three palettes** (the canvas painter, the toolbar dots, the legend and photo
+  marks). The painter's are the real ones, so `CHECK_COLORS` in `developAnalysis.js` is now the only
+  place they are written; the dots, the legend (false-colour bands included) and the photo marks read
+  it, and a test paints a pixel per band and compares.
+- **Border → shadow.** `--shadow-border` and its four sides (`-top`, `-bottom`, `-left`, `-right`) draw
+  the stroke as an inset shadow, so it takes no layout space and a hover or focus colour change moves
+  nothing. 39 of Reveal's 51 `border` declarations migrated (dividers, cards, fields, tabs, focus
+  rings); the invisible `transparent` borders that only reserved space were deleted. Kept as borders,
+  on purpose: the crop overlay's corner brackets and frame, the loupe ring, the spinner arcs, the
+  dashed empty state. The Scopes frame is a `::after` ring, because its canvas would cover an inset
+  shadow. Not looked at in a running window: the web preview has no panels, so check the Tauri app.
+- The ratchet went from 166 to 155 literals.
+
+Left as findings: the check layer's legend colours exist in three places and disagree (the toolbar's
+clipping dots are `#ff3b30` and `#007aff`, the photo marks and the legend use `#ef4444`); photo
+overlays (drop shadows over thumbnails, the loupe) are black or white by nature; the import HUD is a
+dark panel on purpose; 51 `border` declarations in 28 files are the map for the border-to-shadow work.
+
 ### Audit of the second session's commits (2026-10-07)
 
 Ten commits after `8f6a4920a`, reviewed against a before/after snapshot of every token (28 themes × 11

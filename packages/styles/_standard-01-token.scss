@@ -180,6 +180,8 @@
    * @property {variable} --shadow-glow Atmospheric ambient glow shadow.
    * @property {variable} --shadow-inset Inset bevel shadow.
    * @property {variable} --shadow-ring Fine border ring inset shadow.
+   * @property {variable} --shadow-border A one-stroke border drawn as an inset shadow: it looks like `border: var(--border)` but takes no layout space, so nothing shifts when it appears, disappears or changes colour. Paints under the element's content (use `::after` over a canvas or image).
+   * @property {variable} --shadow-border-top Same, one side only (a divider): `-top`, `-bottom`, `-left`, `-right`.
    * @property {variable} --shadow-raised Layered raised preset with top highlight, hairline border, and ambient shadow.
    * @property {variable} --shadow Default elevation shadow.
    * @property {variable} --shadow-xs Extra-small subtle contact shadow.
@@ -200,6 +202,13 @@
     inset 1px 0px 1px var(--color-border),
     inset -1px 0px 1px var(--color-border),
     inset 0px -1px 1px var(--color-border);
+  --shadow-border: inset 0 0 0 var(--stroke-width) var(--color-border);
+  --shadow-border-top: inset 0 var(--stroke-width) 0 0 var(--color-border);
+  --shadow-border-bottom: inset 0 calc(var(--stroke-width) * -1) 0 0
+    var(--color-border);
+  --shadow-border-left: inset var(--stroke-width) 0 0 0 var(--color-border);
+  --shadow-border-right: inset calc(var(--stroke-width) * -1) 0 0 0
+    var(--color-border);
   --shadow-raised:
     inset 0 1px 0 0 var(--color-highlight), 0 0 0 1px var(--color-border),
     var(--shadow-ambient);
