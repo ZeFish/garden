@@ -16,17 +16,20 @@ tags: [standard, design-tokens, guide]
 
 ## 1. Principles
 
-1. **Name by role, never by value or by scheme.** A component asks for "the raised surface",
+1. **Industry standards first.** A name is not a matter of taste: where an established system
+   already names the role (Apple, Atlassian, GitHub Primer, IBM Carbon, Material, shadcn/ui, CSS
+   itself), we use that word. We invent only where none exists, and say so (section 11).
+2. **Name by role, never by value or by scheme.** A component asks for "the raised surface",
    not "a lighter background" and not "the dark-mode grey". (Apple, Material and Radix all do
    this; none of them lets the light/dark scheme leak into a name a component uses.)
-2. **One job per token.** If two tokens are used for the same thing, one of them is wrong.
-3. **Seeds in, roles out.** A theme supplies a handful of seeds. Every role is a deterministic
+3. **One job per token.** If two tokens are used for the same thing, one of them is wrong.
+4. **Seeds in, roles out.** A theme supplies a handful of seeds. Every role is a deterministic
    function of those seeds (the Material 3 model), so a new theme cannot "forget" a role.
-4. **Components never read seeds.** Only the semantic layer reads the scheme-specific seeds;
+5. **Components never read seeds.** Only the semantic layer reads the scheme-specific seeds;
    everything downstream is scheme-blind and flips for free.
-5. **A role is only real if it is testable.** Each role below carries a conformance check
+6. **A role is only real if it is testable.** Each role below carries a conformance check
    (section 8). A role we cannot check is a wish.
-6. **Never repurpose a role.** Apple's rule, stated with its own examples: don't use the
+7. **Never repurpose a role.** Apple's rule, stated with its own examples: don't use the
    separator colour as text, or secondary label as a background. A token used outside its job
    is a bug in the usage, and a sign the right token is missing (section 10).
 
@@ -55,7 +58,7 @@ lightness: **raised** is toward the viewer, **sunken** is away from it.
 |---|---|---|
 | `--color-background` | same | **The ground.** The main field of the app or page. Sidebars, rails and content all sit on it. |
 | `--color-surface-sunken` | `surface-dark-1` | Inputs, wells, code blocks, table stripes, switch tracks. |
-| `--color-surface` | `surface` = `surface-light-1` | Cards, panes, panels: anything that sits on the ground. |
+| `--color-surface-raised` | `surface` = `surface-light-1` | Cards, panes, panels: anything that sits on the ground. `--color-surface` stays as the short alias. |
 | `--color-surface-overlay` | `surface-light-2/3` | Menus, popovers, dialogs, tooltips: anything that floats over a surface. |
 | **`--color-stage`** | none (Reveal improvises `--canvas`) | The backdrop behind media (photos, video, a canvas). Neutral, darker than the ground in both schemes, so the picture carries the contrast, not the chrome. (AppKit has this exact role: `underPageBackgroundColor`, "the background behind a document's content".) |
 | `--color-glass` | same | Translucent chrome over moving content. |
@@ -71,19 +74,18 @@ lightness: **raised** is toward the viewer, **sunken** is away from it.
 | **`--color-placeholder`** | `subtle` (overloaded) | Placeholder text in fields. Apple keeps it separate from tertiary text; today `subtle` also does decorative icons. |
 | `--color-header` | same | Headings, when a theme wants them to differ. |
 
-### 3.3 Edges
+### 3.3 Borders
 
-Two weights, as in Radix (6 vs 7–8) and Material (`outline-variant` vs `outline`).
+Two weights, as in Carbon (`$border-subtle-01` / `$border-strong-01`, the strong one documented as a 3:1 non-text contrast border) and Primer (`borderColor-muted` / `-default` / `-emphasis`). The word is `border`: it is the industry's, and the CSS property's.
 
 | Role | Current | Job |
 |---|---|---|
-| `--color-edge` | `--color-border` | Hairlines: separators, card and pane outlines. Decorative, not a boundary a user must see. |
-| **`--color-edge-strong`** | none | Boundaries a user must perceive: input borders, unselected controls. Must meet 3:1 against its surface. |
-| **`--color-edge-opaque`** | none | A hairline that must not let the surface behind show through, where two translucent `edge` lines would overlap and double up (Apple's `opaqueSeparator`). |
+| `--color-border` | same | Hairlines: separators, card and pane outlines. Decorative, not a boundary a user must see. |
+| `--color-border-strong` | — | **Not adopted** (2026-10-07). Carbon's strong border exists for WCAG 3:1; Apple has none: macOS draws a field with its separator, the foreground at 9.8 %, which is our `--color-border`. The `contrast` theme is where a heavier border belongs. |
 | `--color-highlight` | same | **Specular** top light on raised things (`--shadow-raised`). Not an outline colour. |
 | `--color-shadow` | same | Shadow seed. |
 
-> `--pane-edge` (the ring around panes and the window) should be built on `--color-edge`, not on
+> `--pane-edge` (the ring around panes and the window) should be built on `--color-border`, not on
 > `--color-highlight`: highlight is derived from the *foreground*, so its brightness depends on the
 > text colour rather than on the surface it is drawn on. See 7.3.
 
@@ -95,10 +97,10 @@ of the ladder without being recomputed.
 | Role | Job |
 |---|---|
 | **`--color-hover`** | Row, button or item under the pointer. |
-| **`--color-pressed`** | Active press. |
+| **`--color-active`** | Pressed (`:active`). |
 | **`--color-selected`** | Selected row or current item. (Today `.item` uses `surface-dark-1/2` for these, which couples interaction to the surface ladder.) |
 | **`--color-selected-inactive`** | The same selection when the window or pane is not focused. macOS dims it (`unemphasizedSelectedContentBackgroundColor`); a desktop app should too. |
-| **`--color-focus-ring`** | Keyboard focus indicator (`keyboardFocusIndicatorColor`). Defaults to `accent`, but is its own role so it can be thickened for increased contrast. |
+| **`--color-ring`** | Keyboard focus indicator (shadcn/ui's `--ring`) (`keyboardFocusIndicatorColor`). Defaults to `accent`, but is its own role so it can be thickened for increased contrast. |
 | **`--color-stripe`** | Alternating row or column background (`alternatingContentBackgroundColors`). A hair above or below `background`; not `sunken`. |
 
 ### 3.5 Accent, links, status
@@ -116,14 +118,14 @@ of the ladder without being recomputed.
 | Building | Use |
 |---|---|
 | App window, page | `background` |
-| Sidebar that belongs to the app | `background`, separated by `edge` |
+| Sidebar that belongs to the app | `background`, separated by `border` |
 | Sidebar that should read as recessed (Claude's look) | `surface-sunken` |
 | Floating pane (inspector, side panel) | `surface` + `--pane-edge` |
 | Card, grouped list | `surface` |
 | Menu, popover, dialog | `surface-overlay` |
-| Text field, code block, well | `surface-sunken` + `edge-strong` for fields |
+| Text field, code block, well | `surface-sunken`, `border` |
 | Photo or video backdrop | `stage` |
-| Divider, outline of a card | `edge` |
+| Divider, outline of a card | `border` |
 | Hovered / selected row | `hover` / `selected` |
 | Placeholder, helper text | `subtle` |
 | Disabled label | `disabled` |
@@ -139,7 +141,7 @@ of the ladder without being recomputed.
   options:
   - **A. Tint the ground.** Light grounds sit at ≤ 0.96 so raised can reach 1.0 (Apple's grouped
     background is grey with white cells).
-  - **B. Separate by edge and shadow, not lightness.** Keep the ground, give `surface` an `edge`
+  - **B. Separate by border and shadow, not lightness.** Keep the ground, give `surface` a `border`
     and `surface-overlay` a shadow.
   - **C. Both:** A for apps, B for documents.
 
@@ -207,7 +209,7 @@ Run against every theme, in both schemes:
 1. **Ladder is monotonic:** `sunken`, `background`, `surface`, `surface-overlay` differ by at least
    0.02 L, in the right direction.
 2. **Text contrast:** `foreground` ≥ 7:1 and `muted` ≥ 4.5:1 on `background`, `surface` and `overlay`.
-3. **Edge contrast:** `edge-strong` ≥ 3:1 on `surface`; `edge` visible but < 3:1.
+3. **Border:** the foreground at about 10 % (macOS `separatorColor` is 9.8 %). No contrast target: subtlety is the point, and the `contrast` theme covers WCAG.
 4. **Stage is neutral:** chroma of `stage` ≈ 0 and its L is below `background`'s.
 5. **Interaction overlays** stay legible on every rung: `selected` text contrast ≥ 4.5:1.
 6. **Four variants, not two:** every role resolves in light, dark, and increased-contrast for each
@@ -217,11 +219,10 @@ Run against every theme, in both schemes:
 
 ## 9. Open questions
 
-1. **Names:** numeric ladder (Radix: `surface-1…3`) or named (Material/this draft: `sunken`,
-   `surface`, `overlay`)? Named reads better in a component; numeric extends further.
+1. **Names — resolved by the industry (section 11):** named levels, the Atlassian ladder
+   `sunken` / default / `raised` / `overlay`. A numeric ladder (Radix) only for raw neutrals.
 2. **Light elevation:** A, B or C from section 5?
-3. **`border` vs `edge`:** `border` is the CSS word and matches `--border`; `edge` avoids the
-   confusion with the `border` property and pairs with `--pane-edge`. Worth a rename?
+3. **`border` vs `edge` — resolved:** `border`. No standard system uses `edge` (section 11).
 4. **Polarity names:** `pole-high/low`, `on-ground/…`, or drop them (are they used)?
 5. **DTCG:** should `tokens.yaml` become (or export to) the W3C Design Tokens JSON format so
    Figma and other tools can consume it?
@@ -235,7 +236,12 @@ Run against every theme, in both schemes:
    formula that stretches the ladder and edges)?
 9. **Wide colour:** our OKLCH formulas can leave sRGB. Apple asks to test both sRGB and P3 and to
    avoid gradients that clip; do we gamut-map explicitly?
-10. **Migration:** every old name stays as an alias for one release so themes, Obsidian and
+10. **Fills — resolved (2026-10-07):** yes: `--color-fill` and four more, with the values macOS returns
+    (9.8 / 7.8 / 4.7 / 2.7 / 0.8 %, section 10.5), named by shape size as AppKit documents. `hover` is the
+    secondary fill and `active` the primary one; `selected` is Apple's unemphasized selection. (iOS's
+    heavier 20 / 16 / 12 / 8 % were tried first and dropped.) `selected-inactive` has no reader and is not defined.
+11. **Glass thickness.** One level today (`regular`). Add `thin` and `thick`, with Apple's words?
+12. **Migration:** every old name stays as an alias for one release so themes, Obsidian and
    standard.garden keep working while we rename.
 
 ## 10. What Apple's guidelines add
@@ -265,9 +271,9 @@ Source: the HIG *Color* page (revision of 16 December 2025), as exported to PDF 
 | `stripe` | `alternatingContentBackgroundColors` | Backgrounds of alternating rows or columns. |
 | `foreground` `muted` `subtle` `disabled` | `labelColor` … `quaternaryLabelColor`, `disabledControlTextColor` | Four label levels, plus unavailable control text. |
 | `placeholder` | `placeholderTextColor` | A placeholder string in a control or text view. |
-| `edge` / `edge-opaque` | `separatorColor` / `opaqueSeparator` (iOS) | A separator that lets underlying content show / one that doesn't. |
+| `border` | `separatorColor` | A separator between different sections of content. (iOS also has an opaque variant; no web standard has one, so we do not add it.) |
 | `selected` / `selected-inactive` | `selectedContentBackgroundColor` / `unemphasizedSelectedContentBackgroundColor` | Selected content in a key / non-key window. |
-| `focus-ring` | `keyboardFocusIndicatorColor` | The ring around the focused control during keyboard navigation. |
+| `ring` | `keyboardFocusIndicatorColor` | The ring around the focused control during keyboard navigation. |
 | `accent` | `controlAccentColor` | The accent the person picked in System Settings. |
 | `highlight` / `shadow` | `highlightColor` / `shadowColor` | Virtual light and virtual shadow. |
 | `link` | `linkColor` | A link to other content. |
@@ -301,8 +307,177 @@ Source: the HIG *Color* page (revision of 16 December 2025), as exported to PDF 
   The current `claude` dark ground is a neutral `oklch(0.27 0 106)`; the app's real ladder starts
   lower (sidebar L 0.178) and has the `sunken` / `stage` rungs the theme cannot express yet.
 
-## 11. References
+### 10.5 macOS ground truth (read from the system)
 
+`packages/themes/macos/system-colors.json` holds the values macOS itself returns for its dynamic
+colours, in both appearances, produced by `_scripts/dump-system-colors.swift` (macOS 27.0.0 on
+2026-10-07). Apple warns they "may fluctuate from release to release", hence the recorded version.
+The values that settled decisions:
+
+| System colour | Light | Dark | What it settled |
+|---|---|---|---|
+| `separatorColor` | black 9.8 % | white 9.8 % | `--color-border` (10 % light) is exactly Apple's; no strong border |
+| `placeholderTextColor` | black 49.8 % | white 54.9 % | placeholder is the **secondary-label** weight, not 25 % |
+| `disabledControlTextColor` | black 24.7 % | white 24.7 % | the tertiary-label weight; not defined, the framework dims with `opacity` |
+| `systemFill` … `quinarySystemFill` | 9.8 / 7.8 / 4.7 / 2.7 / 0.8 % | same, in white | the fill ladder (iOS's 20 / 16 / 12 / 8 % are 2 to 3 times heavier) |
+| `unemphasizedSelectedContentBackgroundColor` | 220 grey | 70 grey | selected = foreground at 14 % / 18 % |
+| `selectedContentBackgroundColor` | 0 100 225 | 0 89 209 | emphasized selection is a solid, slightly deeper accent |
+| `keyboardFocusIndicatorColor` | 0 103 244 at 49.8 % | 26 169 255 at 49.8 % | the ring is the accent at half opacity, not 3:1 |
+| `underPageBackgroundColor` | 246 | 40 | see `stage`, section 11 |
+| `windowBackgroundColor` = `controlBackgroundColor` = `textBackgroundColor` | 255 | 30 | one ground; macOS raises by fills and materials, not by a lighter colour |
+| `controlColor` | 255 | white 24.7 % | a control's face is translucent in dark |
+| `linkColor` | 0 104 218 | 65 156 255 | the link is the accent adjusted for its ground (darker in light, lighter in dark) |
+| `labelColor` / secondary / tertiary / quaternary | 84.7 / 49.8 / 25.9 / 9.8 % | 84.7 / 54.9 / 24.7 / 9.8 % | our `muted` (60 %) and `subtle` (40 %) are heavier than Apple's 50 % and 26 % |
+
+**Our departures from it, on purpose:** `hover` (macOS has none), `stage` (darker than Apple's
+under-page), `muted` and `subtle` (kept for the 214 places that read them).
+
+## 11. Naming against the industry
+
+Checked on 2026-10-07 against each system's own documentation. Apple's column comes from the HIG
+*Color* page (revision of 16 December 2025, read in full); the others from their public docs. Where
+several systems agree, that is the name; where none does, we say what we invented and why.
+
+| Role | **Apple** (AppKit / UIKit) | Atlassian | Primer | Carbon | shadcn/ui | Decision |
+|---|---|---|---|---|---|---|
+| Ground | `windowBackgroundColor` / `systemBackground` | default surface | `bgColor-default` | `$background` | `background` | `--color-background` |
+| Recessed | `textBackgroundColor`, `underPageBackgroundColor` / — | `sunken` | `bgColor-inset` | — | — | `--color-surface-sunken` |
+| Raised | `controlBackgroundColor` / `secondarySystemBackground` | `raised` | — | `$layer-01` | `card` | `--color-surface-raised` (alias `--color-surface`) |
+| Floating | no colour: a **material** (Liquid Glass, or standard `ultraThin` / `thin` / `regular` / `thick`); iOS `tertiarySystemBackground` is nesting | `overlay` | — | — (`$layer-02` is nesting) | `popover` | `--color-surface-overlay`, and `--color-glass` for the translucent case (see below) |
+| Border | `separatorColor`, `gridColor` / `separator`, `opaqueSeparator` | — | `borderColor-default` / `-muted` / `-emphasis` | `$border-subtle-01` / `$border-strong-01` | `border` | `--color-border`, `--color-border-strong` |
+| Text levels | `labelColor` … `quaternaryLabelColor` | — | `fgColor-default` / `-muted` | `$text-primary` / `$text-secondary` | `foreground` / `muted-foreground` | `--color-foreground`, `muted`, `subtle` (see below) |
+| Placeholder | `placeholderTextColor` | — | — | `$text-placeholder` | — | `--color-placeholder` |
+| Disabled text | `disabledControlTextColor` | — | — | `$text-disabled` | — | `--color-disabled` |
+| Selected | `selectedContentBackgroundColor`, `unemphasizedSelectedContentBackgroundColor` | — | — | `$layer-selected-01` | — | `--color-selected`, `--color-selected-inactive` |
+| Focus | `keyboardFocusIndicatorColor` | — | — | `$focus` | `ring` | `--color-ring` |
+| Accent | `controlAccentColor` | — | — | `$interactive` | — | `--color-accent` |
+| Link | `linkColor` | — | — | `$link-primary` | — | `--color-link` |
+| Virtual light / shadow | `highlightColor` / `shadowColor` | `elevation.shadow` | — | — | — | `--color-highlight` / `--color-shadow` |
+| Hover, active | (system controls draw their own) | — | — | `$layer-hover-01`, `$layer-active-01` | — | `--color-hover`, `--color-active` (CSS `:hover`, `:active`) |
+| Modal scrim | a "dark dimming layer of 35 % opacity" behind clear glass over bright content | `blanket` | — | `$overlay` ("background overlay") | — | `--color-scrim`, starting at black 35 % |
+| Status | none: system hues only (`systemRed`…) | — | `danger` (as a modifier) | `$support-error` / `-success` / `-warning` | — | `--color-error`, `success`, `warning` |
+
+*An empty cell means I could not confirm the name in that system's documentation today, not that the
+system lacks it. Atlassian's token pages are rendered client-side and could not be read; its row is
+limited to what its published Elevation page states.*
+
+**Where Apple's word wins (we adopt it):** `placeholder`, `disabled`, `selected`, `accent`, `link`,
+`highlight`, `shadow`. Our existing names already match Apple on four of them.
+
+**Where Apple differs from the web, and why we keep the web's word:**
+- *Border.* Apple says **separator**: a divider *between sections of content*. Our role also covers
+  the outline of a card and of a field, which Apple leaves to the controls themselves. Three of the
+  four web systems checked say `border` (Primer, Carbon, shadcn/ui), and it is the CSS property. We keep `border`, and the macOS theme
+  maps `border` to `separatorColor`.
+- *Text levels.* Apple (and Carbon) rank them: label, secondary, tertiary, quaternary. shadcn and
+  Primer say `muted`. That is a genuine split, not a majority. We keep `muted` and `subtle` because
+  nothing is gained by migrating 214 reads, and map them to secondary and tertiary on macOS.
+- *Floating surfaces.* Apple does not use a colour for them; it uses translucent materials. Our
+  `overlay` is the web's answer (Atlassian, shadcn). The HIG *Materials* page would settle how the
+  macOS theme should render it; not read yet.
+
+**What Apple's *Materials* page settles (read in full).**
+- Apple does not colour its floating layer; it uses **materials**. Liquid Glass is for controls and
+  navigation (sidebars, tab bars) that float above the content layer, in a *regular* variant (more
+  blur, for sidebars, alerts and popovers with a lot of text) and a *clear* variant (for components
+  over media such as photos and videos). The four standard materials (`ultraThin`, `thin`, `regular`,
+  `thick`) are for the content layer. Choose by **semantic meaning, not by the colour it happens to
+  give**, which is our own role principle.
+- So the web has two floating cases, and they need two tokens: `--color-surface-overlay` for a solid
+  floating surface (menu, dialog), and `--color-glass` with `--filter-glass` for the translucent one.
+  What we call `glass` today (background at 80 % alpha, blur 20 px) is one thickness, Apple's
+  `regular`. If we ever need more, the words are already the standard's: `thin`, `regular`, `thick`.
+- Reveal sits exactly in Apple's "clear over media" case (controls over photos). Apple's guidance
+  there: add a dark dimming layer of **35 %** when the content behind is bright. That is where the
+  `--color-scrim` default comes from.
+- Text on a material uses dedicated **vibrant** colours, not the plain label colours. For the web:
+  text on `glass` should have its own role if contrast on translucent surfaces proves a problem.
+- Apple's vibrancy has three families: **labels** (`label`, `secondary`, `tertiary`, `quaternary`),
+  **fills** (`fill`, `secondaryFill`, `tertiaryFill`) and **one** separator. Levels are named by
+  *relative contrast* (default is highest, quaternary lowest; avoid quaternary on thin materials).
+  This is Apple's side of the `muted` / `subtle` split. The fills are a role we do not have: see
+  open question 10.
+
+**The numeric steps have no standard, because they are not elevation.** No system goes beyond
+Atlassian's four levels (Apple has three per family, Carbon two `layer-*`; Material is the exception
+with five containers). The 15 places that read our `surface-light-3`, `-dark-2` and `-dark-3` use
+them for something else: **hover / active / focus / selected** states (11 + 2), control **tracks**
+(6), and the **backdrop behind photos** in Reveal (1). Each has a standard name: Carbon's
+`$layer-hover-01` / `-active-01` / `-selected-01` and CSS's own `:hover` / `:active`; Apple's `fill`
+family; and our `stage`. Once those roles exist, the numeric steps can go and the ladder is exactly
+sunken / default / raised / overlay. Not done blind: today's hover is "background +0.09", which is
+invisible on a light page (lightness clamps at white), so the replacement changes how it looks.
+
+**The hue set.** Apple's system colours are red, orange, yellow, green, mint, teal, cyan, blue,
+indigo, purple, pink, brown (plus a grey ramp). We have ten: all of them except mint, teal and
+indigo, plus `magenta`, which Apple does not list (it is in CSS and ANSI). So `pink` and `brown` are
+standard names, and the audit's suggestion to drop them was wrong; they stay as optional hues.
+
+**Invented, no industry equivalent:**
+- `--color-stage` (backdrop behind media). The nearest precedent is AppKit's
+  `underPageBackgroundColor`, "the background behind a document's content" — but its *values* differ
+  from ours: read from the system, it is 246 against a 255 window in light, and 40 against 30 in
+  **dark, so lighter than the window** (section 10.5). That is a desk behind a page. Our `stage` is
+  deliberately darker, 0.09 in lightness, because a photograph is better judged on a dark neutral.
+  Kept, flagged as a Standard word.
+- `--color-stripe`. AppKit has `alternatingContentBackgroundColors`; the web has no token for it.
+
+**To reconcile:** `--pane-edge` (added 2026-10-07 for the pane and window outline) uses the word
+`edge`, which no standard does. The industry word for a hairline ring is `ring` (shadcn/ui), and the
+framework already has `--shadow-ring`. Fold it into that one before it spreads.
+
+**Not adopted:** `edge` (nobody uses it), an opaque border (Apple iOS only), `pressed` (CSS says `active`), `border-strong` (WCAG-driven; Apple has none).
+
+**A note on `surface`.** Material and Atlassian use *surface* for the ground itself; we use
+`background` for that (as shadcn, Primer, Carbon and Apple do) and `surface-*` for the levels above
+and below it. The prefix keeps the family together; the alias `--color-surface` stays because 95
+places read it.
+
+## 12. Apple Layout and Typography: facts recorded for the next chantiers
+
+Not applied, colour is the scope. Read in full on 2026-10-07 (HIG *Layout*, revision 9 September
+2026; *Typography*, revision 16 December 2025). What matters for the framework:
+
+**Already in line with Apple.**
+- macOS default text size is **13 pt**, minimum **10 pt**. The macOS theme and Reveal use 13 px.
+- macOS **Body** is 13 / 16 (leading ratio about 1.23). Reveal pins `--line-height: 1.25`.
+- The system serif is **New York** and the monospace is SF Mono; the macOS theme already names both.
+- "Restrict the width of text for optimal readability": the framework's `--prose-width` and
+  `--font-line-width`.
+- "Avoid light font weights; prefer Regular, Medium, Semibold or Bold".
+- "Minimize the number of typefaces".
+
+**Where Apple differs.**
+- The macOS text styles are a hand-tuned ladder, not a modular scale:
+  Large Title 26/32, Title 1 22/26, Title 2 17/22, Title 3 15/20, Headline 13/16 (bold),
+  Body 13/16, Callout 12/15, Subheadline 11/14, Footnote 10/13, Caption 1 and 2 10/13.
+  Our `--font-ratio: 1.333` is a modular scale. No colour impact; a typography decision for later.
+- Apple publishes **tracking per point size**: SF Pro is -6/1000 em at 13 pt, 0 at 12 pt, +6 at
+  11 pt, -26 at 17 pt, and back to +8 at 26 pt. The macOS theme applies a flat `-0.015 em` to
+  headings, which sits inside that range around 17-22 pt and outside it above.
+- macOS does **not** support Dynamic Type; the other platforms do. Reveal's own text-size
+  preference (`--font-text-size`) is the equivalent, and Apple's rule applies to it: when the text
+  size grows, keep the hierarchy, and do not grow everything (tab titles should not).
+- Apple names the system's fonts by role (`controlContentFont`, `labelFont`, `menuFont`,
+  `titleBarFont`, `toolTipsFont`, `userFixedPitchFont`…): the type counterpart of the colour roles.
+
+**Layout principles that bear on the tokens.**
+- Group by whitespace, container shapes or separator lines; align and indent to show hierarchy.
+- Differentiate controls from content with a material, **not a solid or semi-opaque background
+  colour beneath controls**. Worth checking against Reveal's solid `.pane`.
+- Size classes are two, *compact* and *regular*, per axis, and layout follows available space, not
+  device or orientation. The web's equivalent is container and media queries, not user-agent sniffing.
+- Respect safe areas; keep controls and critical information off the bottom edge of a macOS window.
+- The numeric layout values on that page (tvOS 60/80 pt margins, visionOS grid and spacing) do not
+  apply to a web or macOS framework.
+
+## 13. References
+
+- Apple — HIG *Materials*, *Layout* and *Typography* (read in full for sections 11 and 12).
+- Atlassian — [Elevation](https://atlassian.design/foundations/elevation): four levels, Sunken, Default, Raised, Overlay, as `elevation.surface.*`.
+- shadcn/ui — [Theming](https://ui-v4.shadcn.com/docs/theming): `background`, `card`, `popover`, `muted`, `border`, `input`, `ring`.
+- GitHub Primer — [Token names](https://primer.style/foundations/primitives/token-names): `bgColor-inset`, `bgColor-muted`, `borderColor-default` / `-muted`, `fgColor-muted`.
+- IBM Carbon — [Color](https://carbondesignsystem.com/elements/color/overview/): role-based tokens `$layer-01`, `$border-subtle`, `$border-strong`, `$text-secondary`.
 - Apple — [Human Interface Guidelines: Color](https://developer.apple.com/design/human-interface-guidelines/color)
   (revision 2025-12-16): background hierarchy, label hierarchy, macOS dynamic system colours,
   light / dark / increased-contrast rule. Read in full for section 10.

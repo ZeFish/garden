@@ -121,8 +121,6 @@
    * @property --color-light-purple Purple (+270° hue offset).
    * @property --color-light-pink Pink (+350° hue offset).
    * @property --color-light-brown Brown (+60° hue offset).
-   * @property --color-light-accent-complementary Complementary accent (+180°).
-   * @property --color-light-accent-analogous Analogous accent (+30°).
    * @property --color-light-accent-triadic Triadic accent (+120°).
    * @property --color-light-accent-auto Default accent strategy (triadic).
    * @property --color-light-accent Active light mode accent color.
@@ -182,28 +180,14 @@
   /* Link color defaults to blue */
   --color-light-link: var(--color-light-accent);
 
-  /* Auto-accent strategies */
-  /* 1. Complementary (Opposite side of color wheel, +180°) - High contrast */
-  --color-light-accent-complementary: oklch(
-    from var(--color-light-foreground) calc(l + (0.65 - l) * min(1, c * 10))
-      min(0.2, c * 2) calc(h + 180)
-  );
-
-  /* 2. Analogous (Next to the seed color, +30°) - Harmonious, less jarring */
-  --color-light-accent-analogous: oklch(
-    from var(--color-light-foreground) calc(l + (0.65 - l) * min(1, c * 10))
-      min(0.2, c * 2) calc(h + 30)
-  );
-
-  /* 3. Triadic (Third of the way around, +120°) - Balanced contrast */
+  /* Auto-accent strategy: triadic (Third of the way around, +120°) - Balanced contrast */
   --color-light-accent-triadic: oklch(
     from var(--color-light-foreground) calc(l + (0.65 - l) * min(1, c * 10))
       min(0.2, c * 2) calc(h + 120)
   );
 
-  /* Default to a slightly shifted analogous/triadic blend instead of pure 180 opposite
-     which can be jarring if the foreground is highly saturated.
-     +120 gives a strong but often more pleasing result than +180. */
+  /* +120° gives a strong but pleasing accent; a pure +180° opposite can be
+     jarring when the foreground is highly saturated. */
   --color-light-accent-auto: var(--color-light-accent-triadic);
   --color-light-accent: var(--color-light-accent-auto);
 
@@ -222,8 +206,6 @@
    * @property --color-dark-purple Dark mode purple (+270° hue offset).
    * @property --color-dark-pink Dark mode pink (+350° hue offset).
    * @property --color-dark-brown Dark mode brown (+60° hue offset).
-   * @property --color-dark-accent-complementary Dark complementary accent (+180°).
-   * @property --color-dark-accent-analogous Dark analogous accent (+30°).
    * @property --color-dark-accent-triadic Dark triadic accent (+120°).
    * @property --color-dark-accent-auto Default dark accent strategy.
    * @property --color-dark-accent Active dark mode accent color.
@@ -283,17 +265,7 @@
   /* Link color defaults to blue */
   --color-dark-link: var(--color-dark-accent);
 
-  /* Auto-accent strategies for dark mode */
-  --color-dark-accent-complementary: oklch(
-    from var(--color-dark-foreground) calc(l + (0.7 - l) * min(1, c * 10))
-      min(0.2, c * 2) calc(h + 180)
-  );
-
-  --color-dark-accent-analogous: oklch(
-    from var(--color-dark-foreground) calc(l + (0.7 - l) * min(1, c * 10))
-      min(0.2, c * 2) calc(h + 30)
-  );
-
+  /* Auto-accent strategy: triadic (+120°) */
   --color-dark-accent-triadic: oklch(
     from var(--color-dark-foreground) calc(l + (0.7 - l) * min(1, c * 10))
       min(0.2, c * 2) calc(h + 120)
@@ -301,8 +273,6 @@
 
   --color-dark-accent-auto: var(--color-dark-accent-triadic);
   --color-dark-accent: var(--color-dark-accent-auto);
-  /* On-accent (text drawn on accent surfaces) */
-  --color-dark-on-accent: var(--color-dark-background);
 
   /**
    * @component Per-scheme Overrides (optional hooks)
@@ -447,13 +417,28 @@
    *
    * @property --color-shadow Active base shadow color.
    * @property --color-highlight Active specular highlight color.
-   * @property --color-surface Base surface color (defaults to surface-light-1).
-   * @property --color-surface-light-1 Subtle elevated surface step (cards, containers).
-   * @property --color-surface-light-2 Elevated surface step (popovers, menus, dialogs).
-   * @property --color-surface-light-3 High elevated surface step (active highlights, modals).
-   * @property --color-surface-dark-1 Recessed surface step (inputs, wells, code blocks).
-   * @property --color-surface-dark-2 Deep recessed surface step (switch tracks, sunken wells).
-   * @property --color-surface-dark-3 Deepest recessed surface step.
+   * @property --color-surface-sunken Recessed surface, 0.03 darker than the background (inputs, wells, code blocks).
+   * @property --color-surface-raised Raised surface, 0.03 lighter than the background (cards, panes, panels).
+   * @property --color-surface Short alias of `--color-surface-raised`.
+   * @property --color-surface-overlay Floating surface, 0.06 lighter than the background (menus, popovers, dialogs).
+   * @property --color-fill Fill for thin shapes (the track of a slider): Apple's `systemFill`, the foreground at 9.8 %.
+   * @property --color-fill-secondary Small shapes (the backing of a progress bar): 7.8 %.
+   * @property --color-fill-tertiary Medium shapes (the backing of a switch): 4.7 %.
+   * @property --color-fill-quaternary Large areas (a group box): 2.7 %.
+   * @property --color-fill-quinary Large areas needing subtle emphasis (the content of a form): 0.8 %.
+   * @property --color-hover Pointer over an item. Apple defines no hover colour; this is its secondary fill.
+   * @property --color-active Item being pressed (`:active`): the primary fill.
+   * @property --color-selected Selected item: Apple's `unemphasizedSelectedContentBackgroundColor` as a foreground alpha, 14 % light / 18 % dark.
+   * @property --color-placeholder Placeholder text: Apple's `placeholderTextColor`, the foreground at 50 % light / 55 % dark.
+   * @property --color-ring Keyboard focus ring: Apple's `keyboardFocusIndicatorColor`, the accent at 50 %.
+   * @property --color-scrim Veil behind a modal surface: Apple's dimming layer, black at 35 %.
+   * @property --color-stage Backdrop behind media (photos, video, a canvas): neutral, 0.09 darker than the background, in both schemes. A theme may set `--color-light-stage` / `--color-dark-stage`.
+   * @property --color-surface-light-3 Numeric step, +0.09 (kept; no named level yet).
+   * @property --color-surface-dark-2 Numeric step, -0.06 (switch tracks, deep wells).
+   * @property --color-surface-dark-3 Numeric step, -0.09 (deepest insets).
+   * @property --color-surface-light-1 Legacy alias of `--color-surface-raised`.
+   * @property --color-surface-light-2 Legacy alias of `--color-surface-overlay`.
+   * @property --color-surface-dark-1 Legacy alias of `--color-surface-sunken`.
    */
 
   /* Semantic Shadow Seeds */
@@ -484,19 +469,69 @@
     )
   );
 
-  /* Directional surface scale (lighter & darker than background) */
-  --color-surface-light-1: oklch(
+  /* Named levels, relative to the ground (names after Atlassian's elevation
+     ladder: sunken, default, raised, overlay). See GUIDE.md section 11. */
+  --color-surface-sunken: oklch(
+    from var(--color-background) max(0, calc(l - 0.03)) c h
+  );
+  --color-surface-raised: oklch(
     from var(--color-background) min(1, calc(l + 0.03)) c h
   );
-  --color-surface-light-2: oklch(
+  --color-surface-overlay: oklch(
     from var(--color-background) min(1, calc(l + 0.06)) c h
   );
-  --color-surface-light-3: oklch(
-    from var(--color-background) min(1, calc(l + 0.09)) c h
+  --color-surface: var(--color-surface-raised);
+
+  /* The stage: what a picture sits on. Neutral (no chroma, so it casts no colour
+     on the photos) and darker than the ground in both schemes. Not an
+     elevation level: nothing is above or below it. */
+  --_stage: oklch(from var(--color-background) max(0, calc(l - 0.09)) 0 h);
+  --color-stage: light-dark(
+    var(--color-light-stage, var(--_stage)),
+    var(--color-dark-stage, var(--_stage))
   );
 
-  --color-surface-dark-1: oklch(
-    from var(--color-background) max(0, calc(l - 0.03)) c h
+  /* Fills: the macOS ladder (NSColor.systemFill and the four after it), read
+     from the system itself (see packages/themes/macos/system-colors.json). The
+     foreground at 9.8 / 7.8 / 4.7 / 2.7 / 0.8 %, the same in light and dark, so
+     one declaration each. Named by the size of the shape they fill, as AppKit
+     documents: thin (slider track), small (progress backing), medium (switch
+     backing), large (group box), large and subtle (form content). */
+  --color-fill: oklch(from var(--color-foreground) l c h / 0.098);
+  --color-fill-secondary: oklch(from var(--color-foreground) l c h / 0.078);
+  --color-fill-tertiary: oklch(from var(--color-foreground) l c h / 0.047);
+  --color-fill-quaternary: oklch(from var(--color-foreground) l c h / 0.027);
+  --color-fill-quinary: oklch(from var(--color-foreground) l c h / 0.008);
+
+  /* Interaction states, translucent so they work on every surface. macOS has
+     no hover colour (system controls draw their own): hover and press borrow
+     its fills, whose names are about shape, not state. Selected is Apple's
+     unemphasized selection (220 on white, 70 on 30) as a foreground alpha. */
+  --color-hover: var(--color-fill-secondary);
+  --color-active: var(--color-fill);
+  --color-selected: light-dark(
+    oklch(from var(--color-light-foreground) l c h / 0.14),
+    oklch(from var(--color-dark-foreground) l c h / 0.18)
+  );
+
+  /* Placeholder: macOS draws it at the secondary-label weight, 49.8 % in light
+     and 54.9 % in dark. */
+  --color-placeholder: light-dark(
+    oklch(from var(--color-light-foreground) l c h / 0.5),
+    oklch(from var(--color-dark-foreground) l c h / 0.55)
+  );
+
+  /* Focus ring: shadcn/ui's word, Apple's value. keyboardFocusIndicatorColor is
+     the accent at 49.8 %. */
+  --color-ring: oklch(from var(--color-accent) l c h / 0.5);
+
+  /* Scrim: the dimming layer Apple's Materials page puts behind clear Liquid
+     Glass over bright content, 35 % black. Plain rgb() so it works everywhere. */
+  --color-scrim: rgb(0 0 0 / 0.35);
+
+  /* Numeric steps without a named level yet. */
+  --color-surface-light-3: oklch(
+    from var(--color-background) min(1, calc(l + 0.09)) c h
   );
   --color-surface-dark-2: oklch(
     from var(--color-background) max(0, calc(l - 0.06)) c h
@@ -505,8 +540,10 @@
     from var(--color-background) max(0, calc(l - 0.09)) c h
   );
 
-  /* Canonical base surface */
-  --color-surface: var(--color-surface-light-1);
+  /* Legacy aliases, kept until nothing reads them. */
+  --color-surface-light-1: var(--color-surface-raised);
+  --color-surface-light-2: var(--color-surface-overlay);
+  --color-surface-dark-1: var(--color-surface-sunken);
 
   /**
    * @component Border Shorthands
@@ -580,6 +617,9 @@
     --color-highlight: var(--color-light-highlight, rgba(255, 255, 255, 0.6));
     --color-light: var(--color-light-background);
     --color-dark: var(--color-light-foreground);
+    --color-stage: var(--color-light-stage, var(--_stage));
+    --color-selected: rgba(0, 0, 0, 0.14);
+    --color-placeholder: rgba(0, 0, 0, 0.5);
     --shadow-xl-tone: var(--color-shadow);
   }
 }
@@ -626,13 +666,14 @@
     --color-muted: rgba(0, 0, 0, 0.6);
     --color-subtle: rgba(0, 0, 0, 0.4);
     --color-border: rgba(0, 0, 0, 0.1);
-    --color-surface-light-1: rgba(255, 255, 255, 0.4);
-    --color-surface-light-2: rgba(255, 255, 255, 0.6);
+    --color-surface-raised: rgba(255, 255, 255, 0.4);
+    --color-surface-overlay: rgba(255, 255, 255, 0.6);
     --color-surface-light-3: rgba(255, 255, 255, 0.8);
-    --color-surface-dark-1: rgba(0, 0, 0, 0.04);
+    --color-surface-sunken: rgba(0, 0, 0, 0.04);
+    --color-stage: rgba(0, 0, 0, 0.14);
     --color-surface-dark-2: rgba(0, 0, 0, 0.08);
     --color-surface-dark-3: rgba(0, 0, 0, 0.14);
-    --color-surface: var(--color-surface-light-1);
+    --color-surface: var(--color-surface-raised);
     --color-shadow: rgba(0, 0, 0, 0.25);
     --color-highlight: rgba(255, 255, 255, 0.6);
   }
