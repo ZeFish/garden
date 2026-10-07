@@ -67,27 +67,9 @@ const vault = defineCollection({
 export const collections = { vault };
 ```
 
-#### Astro Dev Mode Workaround
+#### Reading entries
 
-> [!NOTE]
-> In Astro 6.x `astro dev`, calling `getCollection("vault")` inside routes injected via `injectRoute()` returned `[]` (virtual module hydration in Vite's SSR context). **Not reproducible on Astro 7.3.6 + `@astrojs/cloudflare` 14.3.4** (re-tested 2026-10-07; see the root README, "Active Workarounds" #1, and `pnpm test:workarounds:live`). The singleton below remains the supported API, and the safe choice on older Astro versions.
-
-The vault loader populates a global singleton that survives HMR and SSR code-splitting. Instead of using `getCollection`, import the `vault` singleton directly:
-
-```typescript
-import { vault } from "@stnd/loader-vault";
-
-// Wait for the vault to initialize (optional, useful in edge cases)
-await vault.ensureLoaded();
-
-// Access entries and metadata
-const entries = vault.entries; // Array of VaultEntry
-const size = vault.size;       // Number of entries
-const meta = vault.meta;       // { validLinks, imageIndex, vaultPath }
-
-// Find individual entries
-const note = vault.getEntry("my-permalink");
-```
+Entries are in Astro's content store; read them with `getCollection("articles")` (or whatever you named the collection) from any route, including routes added with `injectRoute()`. Until 0.3.0 the package also exported a `vault` singleton for injected routes under `astro dev` on Astro 6.x; it was removed on 2026-10-07 once the bug stopped reproducing (root README, "Retired workarounds").
 
 ---
 

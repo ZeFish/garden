@@ -2,60 +2,28 @@
  * Vault Loader — Custom Astro Content Loader for Obsidian Vaults
  *
  * Pre-filters published notes and computes all derived data at load
- * time so route files never need to re-derive slugs or indexes.
- *
- * ## Usage (routes)
- *
- *   import { vault } from "@stnd/loader-vault";
- *
- *   const entries = vault.entries;
- *   const { validLinks, imageIndex } = vault.meta;
- *   const entry = vault.getEntry("my-slug");
- *
- * The `vault` singleton is the only API. Import it and use
- * `vault.entries`, `vault.meta`, `vault.getEntry(slug)`, etc.
- *
- * ## Architecture
- *
- * The `Vault` class owns entries and meta indexes. A single instance
- * lives on `globalThis.__vaultInstance` so it survives Vite's SSR
- * code-splitting boundaries and is available to injected routes in
- * both dev and build modes.
- *
- * The loader calls `vault.init(...)` once after scanning the vault.
- * Routes can safely access `vault.entries` / `vault.meta` — if the
- * loader hasn't run yet, the properties return safe empty defaults
- * and a warning is logged.
- *
- * ⚠️  HISTORICAL LIMITATION — getCollection() was empty in dev mode
- *     (NOT reproducible on Astro 7.3.6 + @astrojs/cloudflare 14.3.4,
- *      re-tested 2026-10-07; the singleton stays as the supported API)
- * ─────────────────────────────────────────────────────────────────
- * Astro's getCollection("vault") returns [] in dev mode when using
- * a custom loader with routes injected via injectRoute(). The data
- * IS stored correctly, but the astro:data-layer-content virtual
- * module fails to resolve in Vite's SSR context for injected routes.
- *
- * Observed on Astro 6.0.8 / Vite 7.x. The re-test in tests/workarounds/
- * (`pnpm test:workarounds:live`) watches for it coming back.
- * Full documentation:
- *   https://stnd.build/manual/system/api-reference-vault-loader
- * ─────────────────────────────────────────────────────────────────
+ * time (slugs, wikilink targets, image index, excerpts) so route files
+ * never need to re-derive them. Entries land in Astro's content store;
+ * read them with `getCollection()` like any other collection.
  *
  * @example
  *   // content.config.ts
  *   import { vaultLoader } from "@stnd/loader-vault";
- *   const vault = defineCollection({
- *     loader: vaultLoader({ path: "./vault" }),
+ *   const articles = defineCollection({
+ *     loader: vaultLoader({ path: "./vault/Articles" }),
  *     schema: z.object({ ... }).passthrough(),
  *   });
  *
- *   // [...slug].astro
- *   import { vault } from "@stnd/loader-vault";
+ *   // any route, including routes added with injectRoute()
+ *   import { getCollection } from "astro:content";
+ *   const entries = await getCollection("articles");
  *
- *   const entries  = vault.entries;
- *   const meta     = vault.meta;
- *   const entry    = vault.getEntry("my-slug");
+ * History: until 0.3.0 this package also exported a `vault` singleton on
+ * `globalThis.__vaultInstance`, because `getCollection()` returned [] under
+ * `astro dev` for injected routes on Astro 6.x (README "Retired workarounds").
+ * It stopped reproducing on Astro 7.3.6; the singleton was removed 2026-10-07
+ * (introduced in 7f0ea3a4a). If the bug returns, `pnpm test:workarounds:live`
+ * fails and that commit is the place to restore it from.
  */
 import type { Loader } from "astro/loaders";
 import { readFile, realpath } from "node:fs/promises";
@@ -90,12 +58,6 @@ export interface VaultLoaderOptions {
   pattern?: string;
 }
 
-export interface VaultMeta {
-  validLinks: Map<string, string>;
-  imageIndex: Map<string, string>;
-  vaultPath: string;
-}
-
 export interface VaultEntry {
   id: string;
   /** Display title — resolved once at load time (frontmatter title → filename). */
@@ -110,220 +72,6 @@ export interface VaultEntry {
   /** Rendered Press instance — set by the route after `press.parse()`. */
   press?: any;
 }
-
-// ─── Vault Class ─────────────────────────────────────────────────
-
-declare global {
-  var __vaultInstance: Vault | undefined;
-}
-
-const _log = Log({ scope: "vault" });
-
-/**
- * The Vault — single instance that owns all published entries and
- * computed indexes for an Obsidian vault.
- *
- * Initialized by the loader at content-sync time.
- * Consumed by routes via the exported `vault` singleton.
- */
-export class Vault {
-  // ── Internal state ───────────────────────────────────────────
-
-  private _entries: VaultEntry[] = [];
-  private _meta: VaultMeta | null = null;
-  private _loaded = false;
-
-  // A promise that resolves once init() has been called. Useful if
-  // a route somehow evaluates before the loader finishes (edge case
-  // in dev hot-reload). Most routes won't need this.
-  private _readyResolve!: () => void;
-  private _ready: Promise<void>;
-
-  constructor() {
-    this._ready = new Promise<void>((resolve) => {
-      this._readyResolve = resolve;
-    });
-  }
-
-  // ── Initialization (called by the loader) ────────────────────
-
-  /**
-   * Populate the vault with scanned entries and computed indexes.
-   * Called once by `vaultLoader` after scanning the vault directory.
-   */
-  init(entries: VaultEntry[], meta: VaultMeta): void {
-    this._entries = entries;
-    this._meta = meta;
-    this._loaded = true;
-
-    // Resolve any pending ensureLoaded() callers
-    this._readyResolve();
-  }
-
-  // ── Public API ───────────────────────────────────────────────
-
-  /** Whether the vault has been initialized by the loader. */
-  get loaded(): boolean {
-    return this._loaded;
-  }
-
-  /** All published vault entries. */
-  get entries(): VaultEntry[] {
-    if (!this._loaded) {
-      _log.warn(
-        "vault.entries accessed before loader ran. " +
-          "Ensure vaultLoader is configured in content.config.ts.",
-      );
-    }
-    return this._entries;
-  }
-
-  /** Vault indexes: validLinks, imageIndex, vaultPath. */
-  get meta(): VaultMeta {
-    if (!this._meta) {
-      throw new Error(
-        "Vault not loaded yet — is vaultLoader configured in content.config.ts?",
-      );
-    }
-    return this._meta;
-  }
-
-  /**
-   * Convenience: find an entry by slug.
-   * Returns undefined if not found.
-   */
-  getEntry(slug: string): VaultEntry | undefined {
-    return this._entries.find((e) => e.slug === slug);
-  }
-
-  /**
-   * Convenience: find an entry by id.
-   * Returns undefined if not found.
-   */
-  getEntryById(id: string): VaultEntry | undefined {
-    return this._entries.find((e) => e.id === id);
-  }
-
-  /**
-   * Wait until the vault is loaded. Returns the vault instance.
-   *
-   * Useful in edge cases where a route might evaluate before the
-   * loader finishes (rare — mostly during dev hot-reload).
-   *
-   * @param timeoutMs - Maximum wait time (default: 5000ms). Set to 0 for no timeout.
-   */
-  async ensureLoaded(timeoutMs = 5000): Promise<this> {
-    if (this._loaded) return this;
-
-    if (timeoutMs <= 0) {
-      await this._ready;
-      return this;
-    }
-
-    await Promise.race([
-      this._ready,
-      new Promise<never>((_, reject) =>
-        setTimeout(
-          () =>
-            reject(
-              new Error(
-                `Vault not ready after ${timeoutMs}ms — is vaultLoader configured?`,
-              ),
-            ),
-          timeoutMs,
-        ),
-      ),
-    ]);
-
-    return this;
-  }
-
-  /** Number of published entries. */
-  get size(): number {
-    return this._entries.length;
-  }
-
-  // ── Queries ────────────────────────────────────────────────
-
-  /**
-   * Find all entries that link back to the given entry via wikilinks.
-   * Checks for `[[slug]]`, `[[slug|`, `[[title]]`, and `[[title|` patterns.
-   *
-   * @param entry - The entry to find backlinks for.
-   * @returns Array of `{ title, url }` for each linking entry.
-   */
-  backlinksFor(entry: VaultEntry): Array<{ title: string; url: string }> {
-    if (entry.data.show_backlinks === false) return [];
-
-    const backlinks: Array<{ title: string; url: string }> = [];
-    const entryTitle = entry.data.title || "";
-    // Match a wikilink whose target is this entry's slug or title (the shared
-    // parser also drops image embeds and handles `|alias` forms).
-    const targets = new Set(
-      [entry.slug, entryTitle]
-        .filter(Boolean)
-        .map((t) => String(t).toLowerCase()),
-    );
-
-    for (const p of this._entries) {
-      if (p.slug === entry.slug) continue;
-      const has = parseWikilinks(p.body || "").some((l) =>
-        targets.has(l.target.toLowerCase()),
-      );
-      if (has) {
-        backlinks.push({ title: p.title, url: p.url });
-      }
-    }
-
-    return backlinks;
-  }
-
-  /**
-   * Most recently created public entries.
-   *
-   * @param n - Number of entries to return (default: 5).
-   */
-  recent(n = 5): Array<{ title: string; url: string }> {
-    return this._entries
-      .filter((p) => p.data.visibility === "public" && p.data.created)
-      .sort(
-        (a, b) =>
-          new Date(b.data.created).getTime() -
-          new Date(a.data.created).getTime(),
-      )
-      .slice(0, n)
-      .map((p) => ({ title: p.title, url: p.url }));
-  }
-
-  /**
-   * Most recently modified public entries.
-   *
-   * @param n - Number of entries to return (default: 5).
-   */
-  recentlyModified(n = 5): Array<{ title: string; url: string }> {
-    return this._entries
-      .filter((p) => p.data.visibility === "public" && p.data.modified)
-      .sort(
-        (a, b) =>
-          new Date(b.data.modified).getTime() -
-          new Date(a.data.modified).getTime(),
-      )
-      .slice(0, n)
-      .map((p) => ({ title: p.title, url: p.url }));
-  }
-
-  // Image resolution lives in @stnd/press (config.press.images), not here.
-  // The vault loader's job is content — loading notes, wikilinks, indexes.
-  // Apps that serve loose vault image files declare `from`/`to` in their
-  // press config; Press copies + rewrites them at render time.
-}
-
-// ─── Singleton ───────────────────────────────────────────────────
-// Reuse any existing instance on globalThis (survives Vite HMR and
-// SSR code-splitting boundaries). Create a fresh one otherwise.
-
-export const vault: Vault =
-  globalThis.__vaultInstance ?? (globalThis.__vaultInstance = new Vault());
 
 // ─── Slug Resolution ─────────────────────────────────────────────
 // Priority: permalink → slug → slugify(title) → slugify(filename)
@@ -537,11 +285,6 @@ export function vaultLoader(options: VaultLoaderOptions): Loader {
         if (!imageIndex.has(filename)) imageIndex.set(filename, filepath);
       }
 
-      // ── 4. Initialize the vault singleton ────────────────────
-
-      const meta: VaultMeta = { validLinks, imageIndex, vaultPath };
-      vault.init(entries, meta);
-
       // FAIL-SAFE: Prevent silent failures (e.g. YAML parse errors) from wiping out the site
       if (published === 0 && skipped > 0) {
         log.fatal(
@@ -583,15 +326,6 @@ export function vaultLoader(options: VaultLoaderOptions): Loader {
 
       log.info(
         `Ready — ${published} published, ${skipped} skipped, ${imageIndex.size} images`,
-      );
-      // Was a warning on every load while the Astro 6/7 dev-mode bug below was
-      // live. Not reproducible on Astro 7.3.6 (README "Active Workarounds" #1,
-      // re-tested 2026-10-07), so it no longer deserves a line in every build.
-      // Kept at debug level for anyone still on an affected Astro.
-      log.debug(
-        `getCollection("vault") may return [] in \`astro dev\` on affected Astro versions ` +
-          `(injected routes only). Use \`import { vault } from "@stnd/loader-vault"\` there. ` +
-          `Details: https://stnd.build/manual/system/api-reference-vault-loader`,
       );
     },
   };

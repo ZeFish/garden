@@ -24,7 +24,7 @@
  *
  * This plugin is a workaround, and a workaround has to be re-measured, not
  * trusted. `STND_SSR_DEPS` lets the re-test protocol (tests/workarounds/,
- * README "Active Workarounds & Hacks" #2) run the same cold-start dev probe
+ * README "Active Workarounds & Hacks" #1) run the same cold-start dev probe
  * three ways without editing any config:
  *
  *   unset / "full"  lists + `ignoreOutdatedRequests` (production behaviour)
@@ -36,7 +36,7 @@
  * Packages listed in `ssrExclude` (an app-level option, like `ssrInclude`) are
  * kept OUT of the SSR dep optimizer (`optimizeDeps.exclude`) and removed from
  * the SSR include list, so Vite loads them straight from node_modules instead
- * of through re-hashed `deps_ssr/` chunks. This is the fix for README #2 on
+ * of through re-hashed `deps_ssr/` chunks. This is the fix for README #1 on
  * stnd.gd: the crash came from a chunk `better-auth` imports lazily, which
  * cannot be listed in `include` but can be excluded (measured 2026-10-07:
  * 34 crash signatures over 6 cold starts without it, 0 with it).

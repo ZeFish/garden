@@ -52,8 +52,8 @@ for (const [app, expected] of Object.entries(baselines.apps)) {
   });
 }
 
-// ── #1 — getCollection() inside an injected route, in dev ────────────────────
-test("#1 injected route reads its collection under `astro dev`", async (t) => {
+// ── Retired #1 — getCollection() inside an injected route, in dev ────────────
+test("retired #1: an injected route reads its collection under `astro dev`", async (t) => {
   const run = await coldBurst({ appDir: GD, paths: ["/rss.xml"] });
   assert.ok(run.started, `dev server never started in ${run.startAttempts} attempts:\n${run.startupTail}`);
   const [{ status, body }] = run.results;
@@ -61,13 +61,13 @@ test("#1 injected route reads its collection under `astro dev`", async (t) => {
   const items = (body.match(/<item>/g) ?? []).length;
   assert.ok(
     items > 0,
-    "getCollection() returned nothing inside an injected route under astro dev — README #1 is back: " +
-      "read the `vault` singleton from @stnd/loader-vault in injected routes again, and restore the loader's warning",
+    "getCollection() returned nothing inside an injected route under astro dev — the Astro 6.x bug is back. " +
+      "The `vault` singleton that worked around it was removed from @stnd/loader-vault on 2026-10-07; restore it from commit 7f0ea3a4a (README 'Retired workarounds')",
   );
   t.diagnostic(`/rss.xml served ${items} items in dev`);
 });
 
-// ── #2 — cold-start burst ────────────────────────────────────────────────────
+// ── #1 — cold-start burst ────────────────────────────────────────────────────
 // The crash: better-auth lazily imports its Kysely adapter, the dep optimizer
 // re-hashes that chunk mid-request, and a cold dev server logs
 // "The file does not exist … deps_ssr/kysely-adapter-*.js" (AccountMiddleware
@@ -81,12 +81,12 @@ const BURST = ["/", "/privacy/", "/terms/", "/eink-demo", "/magic-paste-demo", "
 const sigTotal = (run) => Object.values(run.signatures).reduce((a, b) => a + b, 0);
 const summarize = (r) => `started ${r.started}/${r.runs}  bursts with 5xx ${r.failedRuns}  crash signatures per run [${r.raw.filter((x) => x.started).map(sigTotal).join(", ")}]  socket TIME_WAIT at start [${r.raw.map((x) => x.timeWaitAtStart).join(", ")}]`;
 
-test("#2 fix holds: the production setup shows no dep-optimizer crash on a cold start", async (t) => {
+test("#1 fix holds: the production setup shows no dep-optimizer crash on a cold start", async (t) => {
   const r = await repeatBurst(RUNS, { appDir: GD, paths: BURST });
   t.diagnostic(`production   ${summarize(r)}`);
   assert.ok(r.started > 0, "no cold start succeeded — nothing was measured");
   const sigs = r.raw.filter((x) => x.started).map(sigTotal);
-  assert.deepEqual(sigs.filter((n) => n > 0), [], "the 'file does not exist … deps_ssr' crash is back with the exclusion on — README #2");
+  assert.deepEqual(sigs.filter((n) => n > 0), [], "the 'file does not exist … deps_ssr' crash is back with the exclusion on — README #1");
   assert.equal(r.failedRuns, 0, "a cold-start burst answered 5xx or nothing");
   // The burst includes the auth endpoint: the exclusion must not have broken it.
   const session = r.raw.find((x) => x.started)?.results.find((x) => x.path === "/api/auth/get-session");
@@ -94,15 +94,15 @@ test("#2 fix holds: the production setup shows no dep-optimizer crash on a cold 
 });
 
 // CANARY: with the exclusion switched off the bug must still be there. If it is
-// not, upstream fixed it and the exclusion (and README #2) can be retired.
-test("#2 canary: without the exclusion the crash is still reproducible", async (t) => {
+// not, upstream fixed it and the exclusion (and README #1) can be retired.
+test("#1 canary: without the exclusion the crash is still reproducible", async (t) => {
   const r = await repeatBurst(RUNS, { appDir: GD, paths: BURST, env: { STND_SSR_EXCLUDE: "none" } });
   t.diagnostic(`no exclusion ${summarize(r)}`);
   assert.ok(r.started > 0, "no cold start succeeded — nothing was measured");
   assert.ok(
     r.raw.filter((x) => x.started).some((x) => sigTotal(x) > 0),
-    `README #2 no longer reproduces over ${r.started} cold starts WITHOUT the exclusion. ` +
-      "Re-run with LIVE_RUNS=6; if it stays clean, drop `ssrExclude` from apps/stnd.gd/astro.config.mjs and move #2 to 'Retired workarounds'.",
+    `README #1 no longer reproduces over ${r.started} cold starts WITHOUT the exclusion. ` +
+      "Re-run with LIVE_RUNS=6; if it stays clean, drop `ssrExclude` from apps/stnd.gd/astro.config.mjs and move #1 to 'Retired workarounds'.",
   );
 });
 

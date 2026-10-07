@@ -56,7 +56,7 @@ export default defineConfig({
         // re-hashes that chunk mid-request ("The file does not exist at
         // .../deps_ssr/kysely-adapter-*.js"), silently failing session
         // validation on a cold dev server. It cannot be fixed with `include`;
-        // loading these straight from node_modules does. README #2.
+        // loading these straight from node_modules does. README #1.
         ssrExclude: [
           "better-auth",
           "@better-auth/passkey",
