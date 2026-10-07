@@ -1,7 +1,7 @@
 ---
 aliases: []
 created: 2026-07-24 09:35
-modified: 2026-10-07 13:46
+modified: 2026-10-07 14:14
 cssclasses: []
 maturity: sprout
 mode: read
@@ -60,7 +60,7 @@ snippet: false
     /* Leica safety styling */
     .callout {
         border-left: 3px solid var(--color-accent) !important;
-        background: var(--color-surface-dark-1) !important;
+        background: var(--color-surface-sunken) !important;
     }
 
     /* Technical tables */

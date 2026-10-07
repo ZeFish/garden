@@ -1,7 +1,7 @@
 ---
 aliases: []
 created: 2026-07-24 09:35
-modified: 2026-10-07 13:46
+modified: 2026-10-07 14:00
 cssclasses: []
 maturity: sprout
 mode: read
@@ -189,7 +189,7 @@ snippet: false
       }
 
       body::before {
-        --color-grid: var(--color-foreground);
+        --_grid: var(--color-foreground);
         --percent-grid: 5%;
         --grid-unit: var(--space);
         --dot-size: 1px;
@@ -200,7 +200,7 @@ snippet: false
         opacity: 1;
         background-image: radial-gradient(
           circle,
-          color-mix(in srgb, var(--color-grid) var(--percent-grid), transparent)
+          color-mix(in srgb, var(--_grid) var(--percent-grid), transparent)
             var(--dot-size),
           transparent var(--dot-size)
         );

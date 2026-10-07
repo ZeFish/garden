@@ -1,7 +1,7 @@
 ---
 aliases: []
 created: 2026-07-24 09:35
-modified: 2026-10-07 13:46
+modified: 2026-10-07 14:00
 cssclasses: []
 maturity: sprout
 mode: read
@@ -25,7 +25,6 @@ snippet: false
     /* Accent system */
 
     /* Code and UI extras */
-    --color-light-accent: var(--color-blue);
     --color-dark-accent: var(--color-purple);
 
     --color-bold-default: var(--color-red);
