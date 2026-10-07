@@ -10,6 +10,7 @@ tags: [standard, design-tokens, guide]
 > **Status: draft — a playground.** Nothing here is implemented yet. This note is where we
 > settle *roles*, *names* and *architecture* first; the code (`_standard-01-token.scss`,
 > `_standard-02-color.scss`, the themes) follows once we are satisfied.
+> Evidence for what follows: [`AUDIT-COLORS.md`](./AUDIT-COLORS.md) (what exists, who reads it, what is missing).
 > Companion to [`TOKENS.md`](./TOKENS.md): that file says **what each token is**; this one
 > says **which token to reach for, and when**.
 
