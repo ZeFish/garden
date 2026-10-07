@@ -49,12 +49,18 @@ export default defineConfig({
         ssrInclude: [
           "resend",
           "stripe",
-          "better-auth",
-          "better-auth/plugins",
-          "@better-auth/passkey",
-          "@better-auth/kysely-adapter",
           "kysely",
           "kysely-d1",
+        ],
+        // better-auth imports its Kysely adapter lazily, and the optimizer
+        // re-hashes that chunk mid-request ("The file does not exist at
+        // .../deps_ssr/kysely-adapter-*.js"), silently failing session
+        // validation on a cold dev server. It cannot be fixed with `include`;
+        // loading these straight from node_modules does. README #2.
+        ssrExclude: [
+          "better-auth",
+          "@better-auth/passkey",
+          "@better-auth/kysely-adapter",
         ],
         clientInclude: [
           "codemirror",

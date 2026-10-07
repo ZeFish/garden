@@ -24,6 +24,29 @@ import path from "node:path";
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+/** TCP sockets in TIME_WAIT. Near 16 000 the OS has no ephemeral port left to hand out. */
+export function timeWait() {
+  const r = spawnSync("netstat", ["-an", "-p", "tcp"], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+  return (r.stdout.match(/TIME_WAIT/g) ?? []).length;
+}
+
+/**
+ * On this machine Synology Drive syncs all of ~/Documents (node_modules and
+ * dist included) and its local client opens thousands of short connections to
+ * its daemon on 127.0.0.1:49175, draining the ephemeral ports — which the dev
+ * server then cannot get (`EADDRNOTAVAIL`). Start only once the pressure is off,
+ * and report what it was so a contaminated run is visible.
+ */
+async function waitForPorts(maxWaitMs = 120000, threshold = 2000) {
+  const deadline = Date.now() + maxWaitMs;
+  let n = timeWait();
+  while (n > threshold && Date.now() < deadline) {
+    await sleep(3000);
+    n = timeWait();
+  }
+  return n;
+}
+
 /** Failure signatures we know how to name. Order matters: first match wins per line. */
 export const SIGNATURES = [
   ["dep-file-missing", /The file does not exist at .*optimize deps directory/],
@@ -117,6 +140,7 @@ export async function coldBurst({ appDir, paths, env = {}, startTimeoutMs = 1200
  * rather than read as a result.
  */
 async function coldBurstOnce({ appDir, paths, env, startTimeoutMs }) {
+  const timeWaitAtStart = await waitForPorts();
   const port = await freePort();
   const run = (args) =>
     spawnSync("pnpm", ["exec", "astro", ...args], { cwd: appDir, env: { ...process.env, ...env }, encoding: "utf8" });
@@ -137,7 +161,7 @@ async function coldBurstOnce({ appDir, paths, env, startTimeoutMs }) {
     if (!(await up(port, startTimeoutMs))) {
       const log = path.join(appDir, ".astro", "dev.log");
       const tail = existsSync(log) ? readFileSync(log, "utf8").split("\n").slice(-6).join("\n") : "(no dev.log)";
-      return { started: false, port, startupTail: tail };
+      return { started: false, port, timeWaitAtStart, startupTail: tail };
     }
 
     const results = await Promise.all(
@@ -156,6 +180,7 @@ async function coldBurstOnce({ appDir, paths, env, startTimeoutMs }) {
     return {
       started: true,
       port,
+      timeWaitAtStart,
       statuses: results.map((r) => r.status),
       results,
       signatures: readSignatures(appDir),

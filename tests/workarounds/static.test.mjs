@@ -127,6 +127,37 @@ test("ssrDepsPlugin honours STND_SSR_DEPS (full / net-only / off / invalid)", as
   await assert.rejects(() => load("bogus"), /STND_SSR_DEPS/);
 });
 
+test("ssrDepsPlugin ssrExclude: excluded packages leave the include list, STND_SSR_EXCLUDE overrides", async () => {
+  const make = async (env, options) => {
+    const prev = process.env.STND_SSR_EXCLUDE;
+    if (env === undefined) delete process.env.STND_SSR_EXCLUDE; else process.env.STND_SSR_EXCLUDE = env;
+    try {
+      const { ssrDepsPlugin } = await import("../../packages/cloudflare/ssr-deps.js");
+      return ssrDepsPlugin(options).configEnvironment("ssr").optimizeDeps;
+    } finally {
+      if (prev === undefined) delete process.env.STND_SSR_EXCLUDE; else process.env.STND_SSR_EXCLUDE = prev;
+    }
+  };
+  const options = { ssrInclude: ["keep-me", "pkg", "pkg/sub"], ssrExclude: ["pkg"] };
+
+  const on = await make(undefined, options);
+  assert.deepEqual(on.exclude, ["pkg"]);
+  assert.ok(on.include.includes("keep-me"));
+  assert.ok(!on.include.includes("pkg") && !on.include.includes("pkg/sub"), "an excluded package (and its subpaths) must not also be pre-bundled");
+
+  const none = await make("none", options);
+  assert.equal(none.exclude, undefined, 'STND_SSR_EXCLUDE=none must turn the exclusion off');
+  assert.ok(none.include.includes("pkg"));
+
+  assert.deepEqual((await make("a, b", options)).exclude, ["a", "b"]);
+});
+
+test("stnd.gd keeps better-auth out of the SSR optimizer (README #2)", () => {
+  const cfg = read("apps/stnd.gd/astro.config.mjs");
+  const block = cfg.match(/ssrExclude:\s*\[([^\]]*)\]/)?.[1] ?? "";
+  assert.match(block, /"better-auth"/, "stnd.gd must exclude better-auth from the SSR optimizer — see README #2");
+});
+
 // ── Documentation must not drift from the toolchain ──────────────────────────
 // Each active workaround records the toolchain it was last measured against.
 // Upgrade Astro or Vite without re-measuring and this fails — which is the point.

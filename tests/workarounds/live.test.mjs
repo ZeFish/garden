@@ -3,7 +3,7 @@
  *
  *     pnpm test:workarounds:live            # all of it, several minutes
  *     UPDATE_BASELINES=1 pnpm test:workarounds:live   # re-record artifact counts
- *     LIVE_COMPARE=1 LIVE_RUNS=6 pnpm test:workarounds:live  # full vs net-only vs off, 6 cold starts each
+ *     LIVE_RUNS=6 pnpm test:workarounds:live           # more cold starts per variant
  *
  * Run it after any Astro / Vite / adapter / wrangler upgrade, then update the
  * "Last re-tested" lines in the README (the fast test fails until you do).
@@ -68,37 +68,42 @@ test("#1 injected route reads its collection under `astro dev`", async (t) => {
 });
 
 // ── #2 — cold-start burst ────────────────────────────────────────────────────
-// Measured 2026-10-07 (Astro 7.3.6 / Vite 8.3.3 / adapter 14.3.4, 6 cold starts
-// per mode): every cold start logs the "file does not exist … deps_ssr/…" crash,
-// and about one burst in three answers 5xx on most requests — identically with
-// the pre-bundling lists (`full`), without them (`off`), and with only the
-// safety net (`net-only`). The bug is real; the lists do not stop it.
+// The crash: better-auth lazily imports its Kysely adapter, the dep optimizer
+// re-hashes that chunk mid-request, and a cold dev server logs
+// "The file does not exist … deps_ssr/kysely-adapter-*.js" (AccountMiddleware
+// swallows it, so session validation fails silently behind a 200).
 //
-// So this is a CANARY, not a gate: it passes while the bug is alive and fails
-// the day it is not, because that is the day README #2 can be retired. (A test
-// demanding "no 5xx" would fail forever on a bug we know about.)
-const BURST = ["/", "/privacy/", "/terms/", "/eink-demo", "/magic-paste-demo", "/plugins/test-katex", "/plugins/test-mermaid", "/plugins/test-p5", "/rss.xml", "/", "/privacy/", "/terms/", "/eink-demo", "/rss.xml"];
+// Measured 2026-10-07 (Astro 7.3.6 / Vite 8.3.3 / adapter 14.3.4, 6 cold starts
+// per variant): 34 crash signatures and 1 burst of 5xx WITHOUT the exclusion,
+// 0 and 0 WITH it. The pre-bundling lists alone changed nothing (2/6 vs 2/6).
+// So `stnd.gd` excludes better-auth from the SSR optimizer (`ssrExclude`).
+const BURST = ["/", "/privacy/", "/terms/", "/eink-demo", "/magic-paste-demo", "/plugins/test-katex", "/plugins/test-mermaid", "/plugins/test-p5", "/rss.xml", "/api/auth/get-session", "/", "/privacy/", "/terms/", "/eink-demo", "/rss.xml"];
 const sigTotal = (run) => Object.values(run.signatures).reduce((a, b) => a + b, 0);
+const summarize = (r) => `started ${r.started}/${r.runs}  bursts with 5xx ${r.failedRuns}  crash signatures per run [${r.raw.filter((x) => x.started).map(sigTotal).join(", ")}]  socket TIME_WAIT at start [${r.raw.map((x) => x.timeWaitAtStart).join(", ")}]`;
 
-test("#2 canary: the cold-start dep-optimizer crash is still reproducible", async (t) => {
-  const r = await repeatBurst(RUNS, { appDir: GD, paths: BURST, env: { STND_SSR_DEPS: "full" } });
-  assert.ok(r.started > 0, "no cold start succeeded — nothing was measured (see startupTail in the dev log)");
+test("#2 fix holds: the production setup shows no dep-optimizer crash on a cold start", async (t) => {
+  const r = await repeatBurst(RUNS, { appDir: GD, paths: BURST });
+  t.diagnostic(`production   ${summarize(r)}`);
+  assert.ok(r.started > 0, "no cold start succeeded — nothing was measured");
   const sigs = r.raw.filter((x) => x.started).map(sigTotal);
-  t.diagnostic(`full  started ${r.started}/${r.runs}  runs answering 5xx ${r.failedRuns}  crash signatures per run [${sigs.join(", ")}]`);
-  assert.ok(
-    sigs.some((n) => n > 0),
-    `README #2 no longer reproduces over ${r.started} cold starts (0 crash signatures, ${r.failedRuns} runs with 5xx). ` +
-      "Re-run with LIVE_COMPARE=1 and LIVE_RUNS=6; if it stays clean, retire ssrDepsPlugin's lists and move #2 to 'Retired workarounds'.",
-  );
+  assert.deepEqual(sigs.filter((n) => n > 0), [], "the 'file does not exist … deps_ssr' crash is back with the exclusion on — README #2");
+  assert.equal(r.failedRuns, 0, "a cold-start burst answered 5xx or nothing");
+  // The burst includes the auth endpoint: the exclusion must not have broken it.
+  const session = r.raw.find((x) => x.started)?.results.find((x) => x.path === "/api/auth/get-session");
+  assert.equal(session?.status, 200, "/api/auth/get-session no longer answers 200 with better-auth excluded");
 });
 
-// Optional and slow: does the workaround change anything? Prints, never fails.
-test("#2 comparison (LIVE_COMPARE=1): full vs net-only vs off", { skip: process.env.LIVE_COMPARE !== "1" }, async (t) => {
-  for (const mode of ["full", "net-only", "off"]) {
-    const r = await repeatBurst(RUNS, { appDir: GD, paths: BURST, env: { STND_SSR_DEPS: mode } });
-    const sigs = r.raw.filter((x) => x.started).map(sigTotal);
-    t.diagnostic(`${mode.padEnd(8)} started ${r.started}/${r.runs}  runs answering 5xx ${r.failedRuns}  crash signatures per run [${sigs.join(", ")}]`);
-  }
+// CANARY: with the exclusion switched off the bug must still be there. If it is
+// not, upstream fixed it and the exclusion (and README #2) can be retired.
+test("#2 canary: without the exclusion the crash is still reproducible", async (t) => {
+  const r = await repeatBurst(RUNS, { appDir: GD, paths: BURST, env: { STND_SSR_EXCLUDE: "none" } });
+  t.diagnostic(`no exclusion ${summarize(r)}`);
+  assert.ok(r.started > 0, "no cold start succeeded — nothing was measured");
+  assert.ok(
+    r.raw.filter((x) => x.started).some((x) => sigTotal(x) > 0),
+    `README #2 no longer reproduces over ${r.started} cold starts WITHOUT the exclusion. ` +
+      "Re-run with LIVE_RUNS=6; if it stays clean, drop `ssrExclude` from apps/stnd.gd/astro.config.mjs and move #2 to 'Retired workarounds'.",
+  );
 });
 
 after(() => {

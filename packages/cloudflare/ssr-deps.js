@@ -31,9 +31,22 @@
  *   "net-only"      `ignoreOutdatedRequests` only, no pre-bundled lists
  *   "off"           the plugin does nothing
  *
- * @param {{ ssrInclude?: string[], clientInclude?: string[] }} [options]
+ * ## `ssrExclude` — keeping a package out of the optimizer
+ *
+ * Packages listed in `ssrExclude` (an app-level option, like `ssrInclude`) are
+ * kept OUT of the SSR dep optimizer (`optimizeDeps.exclude`) and removed from
+ * the SSR include list, so Vite loads them straight from node_modules instead
+ * of through re-hashed `deps_ssr/` chunks. This is the fix for README #2 on
+ * stnd.gd: the crash came from a chunk `better-auth` imports lazily, which
+ * cannot be listed in `include` but can be excluded (measured 2026-10-07:
+ * 34 crash signatures over 6 cold starts without it, 0 with it).
+ *
+ * `STND_SSR_EXCLUDE` overrides the option for re-testing: a comma-separated
+ * list, or `none` to turn the exclusion off and watch the bug come back.
+ *
+ * @param {{ ssrInclude?: string[], ssrExclude?: string[], clientInclude?: string[] }} [options]
  */
-export function ssrDepsPlugin({ ssrInclude = [], clientInclude = [] } = {}) {
+export function ssrDepsPlugin({ ssrInclude = [], ssrExclude: ssrExcludeOption = [], clientInclude = [] } = {}) {
   const mode = process.env.STND_SSR_DEPS || "full";
   if (!["full", "net-only", "off"].includes(mode)) {
     throw new Error(
@@ -42,6 +55,12 @@ export function ssrDepsPlugin({ ssrInclude = [], clientInclude = [] } = {}) {
   }
   if (mode === "off") return { name: "stnd-cloudflare-ssr-deps", apply: "serve" };
   const withLists = mode === "full";
+  const envExclude = process.env.STND_SSR_EXCLUDE;
+  const ssrExclude =
+    envExclude === undefined
+      ? ssrExcludeOption
+      : envExclude.split(",").map((x) => x.trim()).filter((x) => x && x !== "none");
+  const isExcluded = (dep) => ssrExclude.some((pkg) => dep === pkg || dep.startsWith(pkg + "/"));
 
   // Deps shared by every Standard-on-Cloudflare app.
   const FRAMEWORK_SSR = [
@@ -139,7 +158,10 @@ export function ssrDepsPlugin({ ssrInclude = [], clientInclude = [] } = {}) {
       if (["ssr", "astro", "prerender", "server"].includes(name)) {
         return {
           optimizeDeps: {
-            include: withLists ? [...FRAMEWORK_SSR, ...ssrInclude] : [],
+            include: withLists
+              ? [...FRAMEWORK_SSR, ...ssrInclude].filter((d) => !isExcluded(d))
+              : [],
+            ...(ssrExclude.length && { exclude: ssrExclude }),
             ignoreOutdatedRequests: true,
           },
         };
