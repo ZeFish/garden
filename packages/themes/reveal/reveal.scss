@@ -38,17 +38,9 @@
 :root[data-theme="reveal"],
 [data-theme="reveal"] {
 /* ─── Foreground & Background ────────────────────────────── */
---color-light-background: #fdfdfc;
---color-light-foreground: #212121;
---color-light-border: rgba(33, 33, 33, 0.14);
---color-dark-background: #1f1f1e;
---color-dark-foreground: #ebebeb;
---color-dark-border: rgba(235, 235, 235, 0.14);
 
 /* ─── Accent ────────────────────────────────────────────── */
---color-light-accent: #d6202c;
 --color-dark-accent: #d6202c;
---color-accent: #d6202c;
 
 /* ─── Typography ────────────────────────────────────────── */
 --font-text: "Inter", system-ui, sans-serif;
