@@ -62,6 +62,28 @@ The `Lab` component is typically injected automatically by the `@stnd/core` inte
 {/if}
 ```
 
+### In production: the Studio
+
+The module that injects the Lab everywhere is dev-only, but a page can mount it on purpose. The
+Studio (`apps/stnd.build`, `/studio`) does, in production too:
+
+```astro
+---
+import Lab from "@stnd/lab/Lab.svelte";
+---
+<Lab client:only="svelte" open pin />
+```
+
+| Prop | Default | Effect |
+|---|---|---|
+| `open` | `false` | Opens the panel when it mounts |
+| `pin` | `false` | Keeps it open (it does not close on a click outside or on mouse leave) |
+
+There is one Lab per page. If the dev module has already mounted one, a second instance renders
+nothing and asks the first to open or pin itself, so a page can ask for the Lab without caring who
+got there first. `window.StandardLab` offers `open()`, `close()`, `toggle()`, `pin()`, `unpin()`
+and `refresh()`.
+
 ## Shortcuts
 - `Cmd/Ctrl + S`: Toggle the Lab panel open/dormant (overrides the browser’s save dialog).
 - `Cmd/Ctrl + D`: Same toggle, alternate binding.

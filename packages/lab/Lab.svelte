@@ -40,6 +40,17 @@
   // =========================================================================
   // STATE
   // =========================================================================
+  // Props. `open` opens the panel on mount and `pin` keeps it open: the Studio
+  // page embeds the Lab that way, so it works in production too.
+  let { open = false, pin = false } = $props();
+
+  // One Lab per page. The dev module mounts it on every page and the Studio
+  // mounts its own; whichever comes second renders nothing and asks the first
+  // one to do what it was asked for. Decided at creation, before any effect runs.
+  const duplicate =
+    typeof window !== "undefined" && window.__stndLabClaimed === true;
+  if (typeof window !== "undefined" && !duplicate) window.__stndLabClaimed = true;
+
   let view = $state("dormant"); // dormant | open
   let closeTimer;
   let isScrolling = $state(false);
@@ -149,6 +160,7 @@
   let scheme = $derived(userScheme === "auto" ? systemScheme : userScheme);
 
   $effect(() => {
+    if (duplicate) return;
     if (typeof sessionStorage !== "undefined") {
       sessionStorage.setItem("stnd-scheme", userScheme);
       sessionStorage.setItem("stnd-pinned", String(pinned));
@@ -438,6 +450,19 @@
   // LIFECYCLE
   // =========================================================================
   onMount(() => {
+    if (duplicate) {
+      let tries = 0;
+      const relay = setInterval(() => {
+        const first = window.StandardLab;
+        if (first) {
+          if (open) first.open();
+          if (pin) first.pin();
+          clearInterval(relay);
+        } else if (++tries > 40) clearInterval(relay);
+      }, 50);
+      return () => clearInterval(relay);
+    }
+
     version = document.documentElement.dataset.standardVersion || "";
     viewportW = window.innerWidth;
 
@@ -573,6 +598,8 @@
     };
 
     restoreLabState();
+    if (open) view = "open";
+    if (pin) pinned = true;
     document.addEventListener("astro:after-swap", restoreLabState);
 
     // Global API for dev toolbar compatibility
@@ -588,6 +615,12 @@
       },
       toggle() {
         view = view === "dormant" ? "open" : "dormant";
+      },
+      pin() {
+        pinned = true;
+      },
+      unpin() {
+        pinned = false;
       },
       refresh: syncFromDOM,
     };
@@ -659,6 +692,7 @@
       window.removeEventListener("scroll", onScroll);
       mql.removeEventListener("change", onSchemeChange);
       delete window.StandardLab;
+      delete window.__stndLabClaimed;
     };
   });
 
@@ -669,6 +703,7 @@
   // Persist panel state + dispatch event for dev toolbar
   // Shrink the page when the sidebar is open (like DevTools)
   $effect(() => {
+    if (duplicate) return;
     if (typeof document === "undefined") return;
     const el = document.documentElement;
     if (view === "open") {
@@ -679,6 +714,7 @@
   });
 
   $effect(() => {
+    if (duplicate) return;
     if (typeof window === "undefined") return;
     if (view === "dormant") {
       sessionStorage.removeItem("stnd-panel-state");
@@ -908,6 +944,7 @@
   let modCount = $derived(modified.size);
 </script>
 
+{#if !duplicate}
 <!-- ======================================================================
      TRIGGER / HANDLER
      ====================================================================== -->
@@ -1393,6 +1430,7 @@
       </button>
     </footer>
   </div>
+{/if}
 {/if}
 
 <!-- ======================================================================
