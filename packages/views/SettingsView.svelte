@@ -571,12 +571,8 @@
     width: 190px;
     flex-shrink: 0;
     padding: var(--space, 1rem) var(--space-d2, 0.5rem);
-    border-right: var(--border, 1px solid #eee);
-    background: color-mix(
-      in oklch,
-      var(--color-foreground) 3%,
-      var(--color-background)
-    );
+    border-right: var(--border);
+    background: var(--color-surface-sunken);
   }
 
   .sv-sidebar-title {
@@ -584,7 +580,7 @@
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.05em;
-    color: var(--color-subtle, #999);
+    color: var(--color-subtle);
     padding: 0 var(--space-d4, 0.25rem);
     margin-bottom: var(--space-d2, 0.5rem);
   }
@@ -607,7 +603,7 @@
     border: none;
     border-radius: var(--radius, 6px);
     background: transparent;
-    color: var(--color-muted, #666);
+    color: var(--color-muted);
     font-size: var(--scale-d2, 0.85rem);
     font-family: inherit;
     cursor: pointer;
@@ -617,19 +613,19 @@
   }
 
   .sv-sidebar-item:hover {
-    background: var(--color-surface, rgba(0, 0, 0, 0.04));
+    background: var(--color-hover);
     color: var(--color-foreground);
   }
 
   .sv-sidebar-item.active {
     background: var(--color-accent);
-    color: var(--color-on-accent, #fff);
+    color: var(--color-on-accent);
   }
 
   .sv-sidebar-footer {
     margin-top: auto;
     padding-top: var(--space-d2, 0.5rem);
-    border-top: var(--border, 1px solid #eee);
+    border-top: var(--border);
   }
 
   /* ─── Content ───────────────────────────────────────────── */
@@ -643,7 +639,7 @@
   .sv-header {
     margin-bottom: var(--space, 1.25rem);
     padding-bottom: var(--space-d2, 0.75rem);
-    border-bottom: var(--border, 1px solid #eee);
+    border-bottom: var(--border);
   }
 
   .sv-header h2 {
@@ -654,7 +650,7 @@
 
   .sv-header p {
     margin: var(--space-d8, 0.25rem) 0 0;
-    color: var(--color-muted, #666);
+    color: var(--color-muted);
     font-size: var(--scale-d2, 0.85rem);
   }
 
@@ -665,7 +661,7 @@
 
   .sv-section + .sv-section {
     padding-top: var(--space, 1.25rem);
-    border-top: var(--border, 1px solid #eee);
+    border-top: var(--border);
   }
 
   .sv-row-label {
@@ -673,7 +669,7 @@
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.04em;
-    color: var(--color-subtle, #999);
+    color: var(--color-subtle);
     margin-bottom: var(--space-d4, 0.5rem);
   }
 
@@ -707,7 +703,7 @@
 
   .sv-desc {
     font-size: var(--scale-d3, 0.8rem);
-    color: var(--color-muted, #888);
+    color: var(--color-muted);
     margin-top: 1px;
   }
 
@@ -715,7 +711,7 @@
   select {
     padding: var(--space-d8, 0.25rem) var(--space-d4, 0.5rem);
     border-radius: var(--radius, 6px);
-    border: var(--border, 1px solid #ddd);
+    border: var(--border);
     background: var(--color-background);
     color: var(--color-foreground);
     font-size: var(--scale-d3, 0.8rem);
@@ -742,7 +738,7 @@
   .sv-switch-track {
     position: absolute;
     inset: 0;
-    background: var(--color-border, #ccc);
+    background: var(--color-fill-tertiary);
     border-radius: 20px;
     cursor: pointer;
     transition: background 0.2s;
@@ -755,14 +751,14 @@
     height: 14px;
     left: 3px;
     top: 3px;
-    background: #fff;
+    background: var(--color-background);
     border-radius: 50%;
     transition: transform 0.2s;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+    box-shadow: var(--shadow-xs);
   }
 
   .sv-switch input:checked + .sv-switch-track {
-    background: var(--color-accent, #007bff);
+    background: var(--color-accent);
   }
 
   .sv-switch input:checked + .sv-switch-track::before {
@@ -773,7 +769,7 @@
   .sv-segmented {
     display: inline-flex;
     border-radius: var(--radius, 6px);
-    border: var(--border, 1px solid #ddd);
+    border: var(--border);
     overflow: hidden;
   }
 
@@ -781,7 +777,7 @@
     padding: var(--space-d8, 0.25rem) var(--space-d2, 0.75rem);
     border: none;
     background: transparent;
-    color: var(--color-muted, #888);
+    color: var(--color-muted);
     font-size: var(--scale-d3, 0.8rem);
     font-family: inherit;
     cursor: pointer;
@@ -791,12 +787,12 @@
   }
 
   .sv-segmented button + button {
-    border-left: var(--border, 1px solid #ddd);
+    border-left: var(--border);
   }
 
   .sv-segmented button.active {
     background: var(--color-accent);
-    color: var(--color-on-accent, #fff);
+    color: var(--color-on-accent);
   }
 
   /* ─── Theme Cards ───────────────────────────────────────── */
@@ -814,10 +810,10 @@
     justify-content: center;
     gap: var(--space-d4, 0.3rem);
     padding: var(--space-d2, 0.75rem) var(--space-d4, 0.5rem);
-    border: 2px solid var(--color-border, #ddd);
+    border: 2px solid var(--color-border);
     border-radius: var(--radius, 8px);
     background: var(--color-background);
-    color: var(--color-muted, #888);
+    color: var(--color-muted);
     font-size: var(--scale-d3, 0.8rem);
     font-family: inherit;
     cursor: pointer;
@@ -859,7 +855,7 @@
   .sv-inline-input {
     display: inline-flex;
     align-items: center;
-    border: var(--border, 1px solid #ddd);
+    border: var(--border);
     border-radius: var(--radius, 6px);
     overflow: hidden;
   }
@@ -879,14 +875,10 @@
 
   .sv-unit {
     padding: var(--space-d8, 0.25rem) var(--space-d4, 0.5rem);
-    background: color-mix(
-      in oklch,
-      var(--color-foreground) 5%,
-      var(--color-background)
-    );
-    color: var(--color-muted, #888);
+    background: var(--color-fill-quaternary);
+    color: var(--color-muted);
     font-size: var(--scale-d3, 0.75rem);
-    border-left: var(--border, 1px solid #ddd);
+    border-left: var(--border);
   }
 
   /* ─── Typography Preview ────────────────────────────────── */
@@ -896,7 +888,7 @@
     gap: var(--space-d4, 0.5rem);
     padding: var(--space, 1rem);
     border-radius: var(--radius, 8px);
-    border: var(--border, 1px solid #ddd);
+    border: var(--border);
     background: var(--color-background);
   }
 
@@ -919,17 +911,17 @@
 
   .sv-btn-outline {
     background: transparent;
-    border: var(--border, 1px solid #ddd);
+    border: var(--border);
     color: var(--color-foreground);
   }
 
   .sv-btn-outline:hover {
-    background: var(--color-surface, rgba(0, 0, 0, 0.04));
+    background: var(--color-hover);
   }
 
   .sv-btn-danger {
-    background: var(--color-red, #e53e3e);
-    color: #fff;
+    background: var(--color-error);
+    color: var(--color-background);
     border: none;
   }
 

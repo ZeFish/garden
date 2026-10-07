@@ -41,6 +41,7 @@ Done and verified against a before/after snapshot of every token, in 28 themes �
 - ✅ **Dead and fallbacks cleaned:** `--shadow-ring-highlight` removed; `--color-darker` removed; framework-level fallbacks (`var(--color-success, #22c55e)`, `var(--color-error, #ef4444)`, `var(--color-muted, #888)`, tooltip fallbacks, and `--color-border-subtle` in `stnd-screen-break`) cleaned to use canonical tokens without disguising fallbacks.
 - ✅ **Error aliases added:** `--color-danger` and `--color-destructive` defined as aliases to `--color-error` (read by `stnd.gd` and `reveal`).
 - ✅ **Shadow scale formalized (section 8):** `--shadow-xs` (ambient), `--shadow-sm` (1px layered), `--shadow-md` (lift), `--shadow-lg` and `--shadow-xl` establish the dimensional scale; `.shadow-xs`, `.shadow-sm`, `.shadow-md` added to utilities; semantic presets (`raised`, `inset`, `ring`, `hover`) preserved.
+- ✅ **Literals cleaned in packages/views (section 9):** `SettingsView.svelte` (30 literals) fully migrated to standard tokens (`--color-surface-sunken`, `--color-fill-tertiary`, `--color-fill-quaternary`, `--color-hover`, `--color-error`, `--border`, `--shadow-xs`).
 - ✅ **Consistency:** a forced mode now gives exactly what the system mode gives (before, the three
   dark contexts disagreed for 19 themes).
 
@@ -187,7 +188,7 @@ roles (`raised`, `inset`, `ring`, `hover`).
 | `apps/stnd.build` | 70 | `Studio.svelte` (70, deliberate demo data) |
 | `apps/obsidian-standard-garden` | 47 | `features/panel/styles.css` (17) |
 | `apps/design-labs` | 36 | `ColorEditor.svelte` (23, a colour editor) |
-| `packages/views` | 30 | `SettingsView.svelte` (30) |
+| `packages/views` | 0 | `SettingsView.svelte` (migrated to standard tokens) |
 | `packages/styles` | 10 | the fallbacks above, two print and two code values |
 | the rest | ~70 | translate, reveal.photos, plant-dashboard, art… |
 
