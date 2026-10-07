@@ -31,15 +31,24 @@ export const SIGNATURES = [
   ["module-runner", /Failed to (load|fetch) (url|module)/i],
 ];
 
-function freePort() {
-  return new Promise((resolve, reject) => {
-    const srv = createServer();
-    srv.once("error", reject);
-    srv.listen(0, "127.0.0.1", () => {
-      const { port } = srv.address();
-      srv.close(() => resolve(port));
+/**
+ * A free port *below* the OS ephemeral range (49152+). The dev server connects
+ * back to itself during start-up; on a port inside the ephemeral range the
+ * kernel can hand that connection the same number as its source port and
+ * refuse it (`connect EADDRNOTAVAIL 127.0.0.1:<port>`) — a start-up failure
+ * that has nothing to do with the workaround being measured.
+ */
+async function freePort() {
+  for (let attempt = 0; attempt < 50; attempt++) {
+    const port = 20000 + Math.floor(Math.random() * 12000);
+    const ok = await new Promise((resolve) => {
+      const srv = createServer();
+      srv.once("error", () => resolve(false));
+      srv.listen(port, "127.0.0.1", () => srv.close(() => resolve(true)));
     });
-  });
+    if (ok) return port;
+  }
+  throw new Error("no free port found in 20000-31999");
 }
 
 async function up(port, timeoutMs) {
@@ -92,7 +101,22 @@ function readSignatures(appDir) {
  * @param {Record<string,string>} [o.env]  extra env (e.g. STND_SSR_DEPS)
  * @param {number} [o.startTimeoutMs]
  */
-export async function coldBurst({ appDir, paths, env = {}, startTimeoutMs = 120000 }) {
+export async function coldBurst({ appDir, paths, env = {}, startTimeoutMs = 120000, startAttempts = 3 }) {
+  let last;
+  for (let attempt = 1; attempt <= startAttempts; attempt++) {
+    last = await coldBurstOnce({ appDir, paths, env, startTimeoutMs });
+    if (last.started) return { ...last, startAttempts: attempt };
+  }
+  return { ...last, startAttempts };
+}
+
+/**
+ * The dev stack itself fails to start roughly one time in four on this machine
+ * (`connect EADDRNOTAVAIL 127.0.0.1:<port>` inside workerd's own plumbing —
+ * independent of any workaround under test), so a failed start is retried
+ * rather than read as a result.
+ */
+async function coldBurstOnce({ appDir, paths, env, startTimeoutMs }) {
   const port = await freePort();
   const run = (args) =>
     spawnSync("pnpm", ["exec", "astro", ...args], { cwd: appDir, env: { ...process.env, ...env }, encoding: "utf8" });
@@ -111,7 +135,6 @@ export async function coldBurst({ appDir, paths, env = {}, startTimeoutMs = 1200
 
   try {
     if (!(await up(port, startTimeoutMs))) {
-      // Not a verdict on the workaround — but say *why*, so a flaky start is diagnosable.
       const log = path.join(appDir, ".astro", "dev.log");
       const tail = existsSync(log) ? readFileSync(log, "utf8").split("\n").slice(-6).join("\n") : "(no dev.log)";
       return { started: false, port, startupTail: tail };
