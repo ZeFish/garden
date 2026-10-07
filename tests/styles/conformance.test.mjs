@@ -450,3 +450,18 @@ test("conformance: deprecated numeric surface utilities are not used in consumer
       violations.join("\n"),
   );
 });
+
+// ── 8. One attribute for a forced mode ───────────────────────
+
+test("conformance: [data-color-mode] is the only forced-mode attribute (no data-theme-mode)", () => {
+  // data-theme-mode was an alias of data-color-mode that nothing sets any more. A rule
+  // keyed on it is dead, and one keyed on both lets a forced mode differ from the system.
+  const offenders = [];
+  for (const dir of ["packages", "apps"]) {
+    for (const file of scanFiles(path.join(ROOT, dir), [".scss", ".css", ".svelte", ".astro", ".js", ".ts"])) {
+      if (file.includes(`${path.sep}tests${path.sep}`)) continue;
+      if (fs.readFileSync(file, "utf8").includes("data-theme-mode")) offenders.push(path.relative(ROOT, file));
+    }
+  }
+  assert.deepEqual(offenders, [], `data-theme-mode is still used in:\n${offenders.join("\n")}`);
+});

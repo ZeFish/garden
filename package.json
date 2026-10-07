@@ -5,7 +5,8 @@
   "scripts": {
     "build": "turbo run build",
     "test": "pnpm test:styles && pnpm test:workarounds && pnpm -r test",
-    "test:styles": "node --test tests/styles/conformance.test.mjs",
+    "test:styles": "node --test tests/styles/*.test.mjs",
+    "snapshot:styles": "node tests/styles/snapshot.mjs",
     "test:workarounds": "node --test tests/workarounds/static.test.mjs",
     "test:workarounds:live": "node --test --test-concurrency=1 --test-timeout=1800000 tests/workarounds/live.test.mjs",
     "dev": "turbo run dev",
@@ -19,7 +20,7 @@
     "build:desktop": "cd apps/desktop && pnpm run tauri:build",
     "build:macos": "cd apps/macos && ./build.sh release",
     "dev:macos": "cd apps/macos && swift run StandardGarden",
-    "check": "turbo run check",
+    "check": "turbo run check && pnpm test:styles && pnpm lint:colors --ratchet",
     "format": "prettier --write \"**/*.{ts,tsx,md}\"",
     "commit": "git add . && git commit",
     "clean:ports": "lsof -ti:8089,8088,24678 | xargs kill -9 2>/dev/null || true",

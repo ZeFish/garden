@@ -21,6 +21,12 @@ const ROOT = path.resolve(path.dirname(__filename), "..");
 const ARGS = process.argv.slice(2);
 const STRICT_MODE = ARGS.includes("--strict");
 const SUMMARY_MODE = ARGS.includes("--summary");
+// A ratchet: the unlisted literals that exist today are recorded in lint-colors.baseline.json,
+// and a file may never gain one. Fails on any increase; shrinking is welcome (run
+// --update-baseline to lock the gain in). This is what `pnpm check` runs.
+const RATCHET_MODE = ARGS.includes("--ratchet");
+const UPDATE_BASELINE = ARGS.includes("--update-baseline");
+const BASELINE_FILE = path.join(path.dirname(fileURLToPath(import.meta.url)), "lint-colors.baseline.json");
 
 // File extensions to inspect
 const EXTENSIONS = [".svelte", ".astro", ".vue", ".css", ".scss"];
@@ -134,6 +140,30 @@ function main() {
         }
       }
     });
+  }
+
+  if (UPDATE_BASELINE) {
+    const sorted = Object.fromEntries(Object.entries(unlistedSummary).sort(([x], [y]) => x.localeCompare(y)));
+    fs.writeFileSync(BASELINE_FILE, JSON.stringify(sorted, null, 2) + "\n");
+    console.log(`[lint-colors] Baseline written: ${Object.values(sorted).reduce((a, b) => a + b, 0)} literals in ${Object.keys(sorted).length} files.`);
+    return;
+  }
+
+  if (RATCHET_MODE) {
+    const baseline = fs.existsSync(BASELINE_FILE) ? JSON.parse(fs.readFileSync(BASELINE_FILE, "utf8")) : {};
+    const grew = Object.entries(unlistedSummary).filter(([file, n]) => n > (baseline[file] || 0));
+    const shrank = Object.entries(baseline).filter(([file, n]) => (unlistedSummary[file] || 0) < n);
+    if (grew.length) {
+      console.error("[lint-colors] New hard-coded colours (use a token from @stnd/styles; see packages/styles/GUIDE.md):");
+      for (const [file, n] of grew) console.error(`  ${file}: ${n} now, ${baseline[file] || 0} allowed`);
+      for (const item of infractions.filter((i) => grew.some(([f]) => f === i.file)).slice(0, 12)) {
+        console.error(`    ${item.file}:${item.line} -> ${item.colors.join(", ")}`);
+      }
+      process.exit(1);
+    }
+    const total = Object.values(unlistedSummary).reduce((a, b) => a + b, 0);
+    console.log(`[lint-colors] Ratchet holds: ${total} literals, none added${shrank.length ? ` (${shrank.length} file(s) improved: run \`pnpm lint:colors --update-baseline\` to keep the gain)` : ""}.`);
+    return;
   }
 
   if (SUMMARY_MODE) {
