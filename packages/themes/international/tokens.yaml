@@ -10,7 +10,7 @@ tokens:
   color-light-red: "#e03030"
   color-dark-red: "#db6057"
   color-green: var(--color-red)
-  color-blue: "#2b5aa0"
+  color-light-blue: "#2b5aa0"
   color-yellow: var(--color-red)
   color-magenta: var(--color-red)
   color-orange: var(--color-red)

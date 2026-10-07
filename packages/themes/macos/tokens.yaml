@@ -34,7 +34,6 @@ tokens:
   color-dark-blue: "#0a84ff"
   color-dark-purple: "#bf5af2"
   color-dark-pink: "#ff375f"
-  color-accent: "#007aff"
   font-text: "-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"SF Pro\", system-ui, sans-serif"
   font-header: "-apple-system, BlinkMacSystemFont, \"SF Pro Display\", \"SF Pro\", system-ui, sans-serif"
   font-monospace: "\"SF Mono\", ui-monospace, Menlo, Monaco, monospace"

@@ -304,55 +304,37 @@
   --color-dark-on-accent: var(--color-dark-background);
 
   /**
-   * @component Computed Palettes
+   * @component Per-scheme Overrides (optional hooks)
    * @category Foundation
-   * @description Computed scheme-specific tints for muted text, subtle UI elements, borders, and shadows.
+   * @description The roles `muted`, `subtle`, `border`, `shadow` and `highlight` are computed once,
+   * from the active seeds (see Semantic Tokens). A theme that wants its own value for one scheme sets
+   * the matching hook; nothing is declared here, and an unset hook falls back to the formula.
    *
-   * @property --color-light-muted Light muted text color (~60% opacity).
-   * @property --color-light-subtle Light subtle text color (~40% opacity).
-   * @property --color-light-border Light border color (~10% opacity).
-   * @property --color-light-on-accent Text color drawn on light accent backgrounds.
-   * @property --color-dark-muted Dark muted text color (~65% opacity).
-   * @property --color-dark-subtle Dark subtle text color (~45% opacity).
-   * @property --color-dark-border Dark border color.
-   * @property --color-light-shadow-base Base shadow seed for light mode.
-   * @property --color-light-highlight Base specular highlight for light mode.
-   * @property --color-dark-shadow-base Base shadow seed for dark mode.
-   * @property --color-dark-highlight Base specular highlight for dark mode.
+   * @property --color-light-muted Optional light override for `--color-muted` (formula: foreground at 60% alpha).
+   * @property --color-dark-muted Optional dark override for `--color-muted` (foreground at 65% alpha).
+   * @property --color-light-subtle Optional light override for `--color-subtle` (foreground at 40% alpha).
+   * @property --color-dark-subtle Optional dark override for `--color-subtle` (foreground at 45% alpha).
+   * @property --color-light-border Optional light override for `--color-border` (foreground at 10% alpha).
+   * @property --color-dark-border Optional dark override for `--color-border` (darkened background at 25% alpha).
+   * @property --color-light-shadow-base Optional light override for `--color-shadow`.
+   * @property --color-dark-shadow-base Optional dark override for `--color-shadow`.
+   * @property --color-light-highlight Optional light override for `--color-highlight`.
+   * @property --color-dark-highlight Optional dark override for `--color-highlight`.
    */
+}
 
-  /* Light Computed Palette */
-  --color-light-muted: oklch(from var(--color-light-foreground) l c h / 0.6);
-  --color-light-subtle: oklch(from var(--color-light-foreground) l c h / 0.4);
-  --color-light-border: oklch(from var(--color-light-foreground) l c h / 0.1);
-  --color-light-on-accent: var(--color-light-background);
-
-  /* Dark Computed Palette */
-  --color-dark-muted: oklch(from var(--color-dark-foreground) l c h / 0.65);
-  --color-dark-subtle: oklch(from var(--color-dark-foreground) l c h / 0.45);
-  --color-dark-border: oklch(
-    from var(--color-dark-background) calc(l * 0.25) calc(c * 0.5)
-      calc(h - 15) / 0.25
-  );
-
-  /* Light Shadow Palette */
-  --color-light-shadow-base: oklch(
-    from var(--color-light-foreground) calc(l * 0.50) calc(c * 0.5)
-      calc(h - 15) / 0.075
-  );
-  --color-light-highlight: oklch(
-    from var(--color-light-background) min(1, calc(l + 0.25)) c h / 0.6
-  );
-
-  /* Dark Shadow Palette */
-  --color-dark-shadow-base: oklch(
-    from var(--color-dark-background) calc(l * 0.25) calc(c * 0.5)
-      calc(h - 15) / 0.5
-  );
-  --color-dark-highlight: oklch(
-    from var(--color-dark-foreground) min(1, calc(l + 0.05)) c h / 0.11
-  );
-
+/* =====================================================================
+   STAGE 6: ROLES — one declaration per role
+   Every role is a `light-dark(<light seed>, <dark seed>)` pair, so
+   choosing a scheme is only choosing `color-scheme` (see Stage 7); no
+   second copy of the list exists. The rule also targets `[data-theme]`
+   because a custom property is substituted where it is declared: a
+   themed container has to re-declare the roles to see its own seeds.
+   Requires `light-dark()` (Chrome 123, Safari 17.5, Firefox 120); older
+   browsers get the light scheme only (Stage 8).
+   ===================================================================== */
+#{$stnd-theme-scope},
+[data-theme] {
   /**
    * @component Semantic Tokens
    * @category Foundation
@@ -379,22 +361,25 @@
    * @property --color-link Active scheme link color.
    * @property --color-on-accent Text color for elements over accent backgrounds.
    */
-  --color-background: var(--color-light-background);
-  --color-foreground: var(--color-light-foreground);
-  --color-accent: var(--color-light-accent);
+  --color-background: light-dark(var(--color-light-background), var(--color-dark-background));
+  --color-foreground: light-dark(var(--color-light-foreground), var(--color-dark-foreground));
+  --color-accent: light-dark(var(--color-light-accent), var(--color-dark-accent));
 
-  --color-header: var(--color-light-header, var(--color-foreground));
+  --color-header: light-dark(
+    var(--color-light-header, var(--color-foreground)),
+    var(--color-dark-header, var(--color-foreground))
+  );
 
-  --color-red: var(--color-light-red);
-  --color-orange: var(--color-light-orange);
-  --color-yellow: var(--color-light-yellow);
-  --color-green: var(--color-light-green);
-  --color-cyan: var(--color-light-cyan);
-  --color-blue: var(--color-light-blue);
-  --color-magenta: var(--color-light-magenta);
-  --color-purple: var(--color-light-purple);
-  --color-pink: var(--color-light-pink);
-  --color-brown: var(--color-light-brown);
+  --color-red: light-dark(var(--color-light-red), var(--color-dark-red));
+  --color-orange: light-dark(var(--color-light-orange), var(--color-dark-orange));
+  --color-yellow: light-dark(var(--color-light-yellow), var(--color-dark-yellow));
+  --color-green: light-dark(var(--color-light-green), var(--color-dark-green));
+  --color-cyan: light-dark(var(--color-light-cyan), var(--color-dark-cyan));
+  --color-blue: light-dark(var(--color-light-blue), var(--color-dark-blue));
+  --color-magenta: light-dark(var(--color-light-magenta), var(--color-dark-magenta));
+  --color-purple: light-dark(var(--color-light-purple), var(--color-dark-purple));
+  --color-pink: light-dark(var(--color-light-pink), var(--color-dark-pink));
+  --color-brown: light-dark(var(--color-light-brown), var(--color-dark-brown));
 
   /* Semantic status aliases */
   --color-success: var(--color-green);
@@ -402,14 +387,17 @@
   --color-error: var(--color-red);
   --color-info: var(--color-blue);
 
-  --color-link: var(--color-light-link);
-  --color-italic: var(--color-light-italic, var(--color-foreground));
-  --color-bold: var(--color-light-bold, var(--color-foreground));
+  --color-link: light-dark(var(--color-light-link), var(--color-dark-link));
+  --color-italic: light-dark(
+    var(--color-light-italic, var(--color-foreground)),
+    var(--color-dark-italic, var(--color-foreground))
+  );
+  --color-bold: light-dark(
+    var(--color-light-bold, var(--color-foreground)),
+    var(--color-dark-bold, var(--color-foreground))
+  );
   --color-on-accent: var(--color-background);
 
-  /* Fixed 2026-07-14 — purple/pink/brown now correctly switch to dark
-     variants in all three dark-mode contexts, plus added missing
-     non-OKLCH fallbacks. */
 
   /**
    * @component Computed Semantics
@@ -425,13 +413,28 @@
    * @property --color-darker Dark overlay tint.
    * @property --color-glass Frosted glassmorphism background color (~80% alpha).
    */
-  --color-muted: var(--color-light-muted);
-  --color-subtle: var(--color-light-subtle);
-  --color-border: var(--color-light-border);
+  --color-muted: light-dark(
+    var(--color-light-muted, oklch(from var(--color-light-foreground) l c h / 0.6)),
+    var(--color-dark-muted, oklch(from var(--color-dark-foreground) l c h / 0.65))
+  );
+  --color-subtle: light-dark(
+    var(--color-light-subtle, oklch(from var(--color-light-foreground) l c h / 0.4)),
+    var(--color-dark-subtle, oklch(from var(--color-dark-foreground) l c h / 0.45))
+  );
+  --color-border: light-dark(
+    var(--color-light-border, oklch(from var(--color-light-foreground) l c h / 0.1)),
+    var(
+      --color-dark-border,
+      oklch(
+        from var(--color-dark-background) calc(l * 0.25) calc(c * 0.5)
+          calc(h - 15) / 0.25
+      )
+    )
+  );
 
   /* Light/dark polarity aliases — always "the lighter" and "the darker" */
-  --color-light: var(--color-light-background);
-  --color-dark: var(--color-light-foreground);
+  --color-light: light-dark(var(--color-light-background), var(--color-dark-foreground));
+  --color-dark: light-dark(var(--color-light-foreground), var(--color-dark-background));
   --color-darker: oklch(from var(--color-dark) l c h / 0.15);
 
   --color-glass: oklch(from var(--color-background) l c h / 0.8);
@@ -453,8 +456,32 @@
    */
 
   /* Semantic Shadow Seeds */
-  --color-shadow: var(--color-light-shadow-base);
-  --color-highlight: var(--color-light-highlight);
+  --color-shadow: light-dark(
+    var(
+      --color-light-shadow-base,
+      oklch(
+        from var(--color-light-foreground) calc(l * 0.5) calc(c * 0.5)
+          calc(h - 15) / 0.075
+      )
+    ),
+    var(
+      --color-dark-shadow-base,
+      oklch(
+        from var(--color-dark-background) calc(l * 0.25) calc(c * 0.5)
+          calc(h - 15) / 0.5
+      )
+    )
+  );
+  --color-highlight: light-dark(
+    var(
+      --color-light-highlight,
+      oklch(from var(--color-light-background) min(1, calc(l + 0.25)) c h / 0.6)
+    ),
+    var(
+      --color-dark-highlight,
+      oklch(from var(--color-dark-foreground) min(1, calc(l + 0.05)) c h / 0.11)
+    )
+  );
 
   /* Directional surface scale (lighter & darker than background) */
   --color-surface-light-1: oklch(
@@ -498,257 +525,66 @@
 }
 
 /* =====================================================================
-   STAGE 7: DARK MODE SWITCH
-   System preference flips semantic tokens to dark palette.
-   Computed semantics (muted, subtle, border, surfaces, shadows)
-   auto-adapt because they reference scheme-aware --color-foreground
-   and --color-background.
+   STAGE 7: SCHEME CONTROL
+   The roles above resolve against `color-scheme`, so everything a scheme
+   switch used to restate — dark palette, containers, forced modes — is
+   one property. `color-scheme: light dark` (Stage 1) follows the system;
+   these rules pin it on an element and, by inheritance, its subtree.
    ===================================================================== */
-@media (prefers-color-scheme: dark) {
-  #{$stnd-theme-scope}:not([data-color-mode="light"]):not([data-theme-mode="light"]) {
-    /* Core semantic tokens → dark palette */
-    --color-background: var(--color-dark-background);
-    --color-foreground: var(--color-dark-foreground);
-    --color-accent: var(--color-dark-accent);
-    --color-muted: var(--color-dark-muted);
-
-    /* Polarity flip: in dark mode, "light" = foreground, "dark" = background */
-    --color-light: var(--color-dark-foreground);
-    --color-dark: var(--color-dark-background);
-
-    --color-header: var(--color-dark-header, var(--color-foreground));
-    --color-on-accent: var(--color-background);
-
-    /* Hue tokens → dark palette */
-    --color-red: var(--color-dark-red);
-    --color-orange: var(--color-dark-orange);
-    --color-yellow: var(--color-dark-yellow);
-    --color-green: var(--color-dark-green);
-    --color-cyan: var(--color-dark-cyan);
-    --color-blue: var(--color-dark-blue);
-    --color-magenta: var(--color-dark-magenta);
-    --color-purple: var(--color-dark-purple);
-    --color-pink: var(--color-dark-pink);
-    --color-brown: var(--color-dark-brown);
-
-    --color-link: var(--color-dark-link);
-    --color-italic: var(--color-dark-italic, var(--color-foreground));
-    --color-bold: var(--color-dark-bold, var(--color-foreground));
-
-    /* Adjusted opacity for dark backgrounds */
-    --color-subtle: var(--color-dark-subtle);
-    --color-border: var(--color-dark-border);
-
-    --color-shadow: var(--color-dark-shadow-base);
-    --color-highlight: var(--color-dark-highlight);
-
-    --shadow-xl: var(--shadow-glow);
-
-    /* Recompute directional surfaces for dark background */
-    --color-surface-light-1: oklch(
-      from var(--color-background) min(1, calc(l + 0.03)) c h
-    );
-    --color-surface-light-2: oklch(
-      from var(--color-background) min(1, calc(l + 0.06)) c h
-    );
-    --color-surface-light-3: oklch(
-      from var(--color-background) min(1, calc(l + 0.09)) c h
-    );
-    --color-surface-dark-1: oklch(
-      from var(--color-background) max(0, calc(l - 0.03)) c h
-    );
-    --color-surface-dark-2: oklch(
-      from var(--color-background) max(0, calc(l - 0.06)) c h
-    );
-    --color-surface-dark-3: oklch(
-      from var(--color-background) max(0, calc(l - 0.09)) c h
-    );
-    --color-surface: var(--color-surface-light-1);
-  }
-}
-
-/**
- * @component Theme Classes & Mixins
- * @category Foundation
- * @description Utilities and classes for forcing color modes and contextual inversion on subtrees.
- *
- * @property .theme-light Forces light color scheme and tokens on the applied container.
- * @property .theme-dark Forces dark color scheme and tokens on the applied container.
- * @property .inverse Contextually inverts color scheme relative to current background mode.
- * @property [data-theme] Scoped theme attribute allowing local theme switching on cards or panels.
- * @property [data-color-mode] Attribute setting explicit `"light"` or `"dark"` mode.
- * @property @mixin theme-light-tokens Mixin stamping active light palette tokens into a selector.
- * @property @mixin theme-dark-tokens Mixin stamping active dark palette tokens into a selector.
- */
-
-@mixin theme-light-tokens {
-  --color-background: var(--color-light-background);
-  --color-foreground: var(--color-light-foreground);
-  --color-accent: var(--color-light-accent);
-  --color-muted: var(--color-light-muted);
-  --color-subtle: var(--color-light-subtle);
-  --color-border: var(--color-light-border);
-  --color-surface-light-1: oklch(
-    from var(--color-background) min(1, calc(l + 0.03)) c h
-  );
-  --color-surface-light-2: oklch(
-    from var(--color-background) min(1, calc(l + 0.06)) c h
-  );
-  --color-surface-light-3: oklch(
-    from var(--color-background) min(1, calc(l + 0.09)) c h
-  );
-  --color-surface-dark-1: oklch(
-    from var(--color-background) max(0, calc(l - 0.03)) c h
-  );
-  --color-surface-dark-2: oklch(
-    from var(--color-background) max(0, calc(l - 0.06)) c h
-  );
-  --color-surface-dark-3: oklch(
-    from var(--color-background) max(0, calc(l - 0.09)) c h
-  );
-  --color-surface: var(--color-surface-light-1);
-  --color-shadow: var(--color-light-shadow-base);
-  --color-highlight: var(--color-light-highlight);
-  --color-light: var(--color-light-background);
-  --color-dark: var(--color-light-foreground);
+[data-color-mode="light"],
+[data-theme-mode="light"],
+.theme-light {
   color-scheme: light;
 }
 
-@mixin theme-dark-tokens {
-  --color-background: var(--color-dark-background);
-  --color-foreground: var(--color-dark-foreground);
-  --color-accent: var(--color-dark-accent);
-  --color-muted: var(--color-dark-muted);
-  --color-subtle: var(--color-dark-subtle);
-  --color-border: var(--color-dark-border);
-  --color-surface-light-1: oklch(
-    from var(--color-background) min(1, calc(l + 0.03)) c h
-  );
-  --color-surface-light-2: oklch(
-    from var(--color-background) min(1, calc(l + 0.06)) c h
-  );
-  --color-surface-light-3: oklch(
-    from var(--color-background) min(1, calc(l + 0.09)) c h
-  );
-  --color-surface-dark-1: oklch(
-    from var(--color-background) max(0, calc(l - 0.03)) c h
-  );
-  --color-surface-dark-2: oklch(
-    from var(--color-background) max(0, calc(l - 0.06)) c h
-  );
-  --color-surface-dark-3: oklch(
-    from var(--color-background) max(0, calc(l - 0.09)) c h
-  );
-  --color-surface: var(--color-surface-light-1);
-  --color-shadow: var(--color-dark-shadow-base);
-  --color-highlight: var(--color-dark-highlight);
-  --color-light: var(--color-dark-foreground);
-  --color-dark: var(--color-dark-background);
+[data-color-mode="dark"],
+.theme-dark {
   color-scheme: dark;
 }
 
-.theme-light {
-  @include theme-light-tokens;
-  color: var(--color-foreground);
-}
-
+.theme-light,
 .theme-dark {
-  @include theme-dark-tokens;
   color: var(--color-foreground);
-}
-
-/* =====================================================================
-   STAGE 7C: CONTAINER THEMING
-   Re-resolves semantic tokens at element level so any element with
-   [data-theme] gets full color resolution — not just <html>.
-   Enables: themed cards, themed panels, side-by-side theme comparisons,
-   and scoped theme previews without changing the page chrome.
-   ===================================================================== */
-
-[data-theme] {
-  @include theme-light-tokens;
-
-  /* Hue tokens (not in the mixin) */
-  --color-header: var(--color-light-header, var(--color-foreground));
-  --color-red: var(--color-light-red);
-  --color-orange: var(--color-light-orange);
-  --color-yellow: var(--color-light-yellow);
-  --color-green: var(--color-light-green);
-  --color-cyan: var(--color-light-cyan);
-  --color-blue: var(--color-light-blue);
-  --color-magenta: var(--color-light-magenta);
-  --color-purple: var(--color-light-purple);
-  --color-pink: var(--color-light-pink);
-  --color-brown: var(--color-light-brown);
-  --color-link: var(--color-light-link);
-  --color-italic: var(--color-light-italic, var(--color-foreground));
-  --color-bold: var(--color-light-bold, var(--color-foreground));
-}
-
-@media (prefers-color-scheme: dark) {
-  [data-theme]:not([data-color-mode="light"]):not([data-theme-mode="light"]) {
-    @include theme-dark-tokens;
-
-    --color-header: var(--color-dark-header, var(--color-foreground));
-    --color-red: var(--color-dark-red);
-    --color-orange: var(--color-dark-orange);
-    --color-yellow: var(--color-dark-yellow);
-    --color-green: var(--color-dark-green);
-    --color-cyan: var(--color-dark-cyan);
-    --color-blue: var(--color-dark-blue);
-    --color-magenta: var(--color-dark-magenta);
-    --color-purple: var(--color-dark-purple);
-    --color-pink: var(--color-dark-pink);
-    --color-brown: var(--color-dark-brown);
-    --color-link: var(--color-dark-link);
-    --color-italic: var(--color-dark-italic, var(--color-foreground));
-    --color-bold: var(--color-dark-bold, var(--color-foreground));
-  }
-}
-
-#{$stnd-theme-scope}[data-color-mode="dark"],
-[data-color-mode="dark"] [data-theme],
-[data-color-mode="dark"][data-theme],
-[data-color-mode="dark"] {
-  @include theme-dark-tokens;
-
-  --color-header: var(--color-dark-header, var(--color-foreground));
-  --color-red: var(--color-dark-red);
-  --color-orange: var(--color-dark-orange);
-  --color-yellow: var(--color-dark-yellow);
-  --color-green: var(--color-dark-green);
-  --color-cyan: var(--color-dark-cyan);
-  --color-blue: var(--color-dark-blue);
-  --color-magenta: var(--color-dark-magenta);
-  --color-purple: var(--color-dark-purple);
-  --color-pink: var(--color-dark-pink);
-  --color-brown: var(--color-dark-brown);
-  --color-link: var(--color-dark-link);
-  --color-italic: var(--color-dark-italic, var(--color-foreground));
-  --color-bold: var(--color-dark-bold, var(--color-foreground));
-}
-
-#{$stnd-theme-scope}[data-color-mode="light"],
-[data-color-mode="light"] [data-theme],
-[data-color-mode="light"][data-theme],
-[data-color-mode="light"] {
-  @include theme-light-tokens;
-
-  --color-header: var(--color-light-header, var(--color-foreground));
-  --color-red: var(--color-light-red);
-  --color-orange: var(--color-light-orange);
-  --color-yellow: var(--color-light-yellow);
-  --color-green: var(--color-light-green);
-  --color-cyan: var(--color-light-cyan);
-  --color-blue: var(--color-light-blue);
-  --color-magenta: var(--color-light-magenta);
-  --color-link: var(--color-light-link);
-  --color-italic: var(--color-light-italic, var(--color-foreground));
-  --color-bold: var(--color-light-bold, var(--color-foreground));
 }
 
 /* =====================================================================
    STAGE 8: FALLBACKS — Graceful Degradation
+   Without `light-dark()` the roles above are invalid, so these browsers
+   get the light scheme: every role maps straight to its light seed.
+   ===================================================================== */
+@supports not (color: light-dark(white, black)) {
+  #{$stnd-theme-scope},
+  [data-theme] {
+    --color-background: var(--color-light-background);
+    --color-foreground: var(--color-light-foreground);
+    --color-accent: var(--color-light-accent);
+    --color-header: var(--color-light-header, var(--color-foreground));
+    --color-red: var(--color-light-red);
+    --color-orange: var(--color-light-orange);
+    --color-yellow: var(--color-light-yellow);
+    --color-green: var(--color-light-green);
+    --color-cyan: var(--color-light-cyan);
+    --color-blue: var(--color-light-blue);
+    --color-magenta: var(--color-light-magenta);
+    --color-purple: var(--color-light-purple);
+    --color-pink: var(--color-light-pink);
+    --color-brown: var(--color-light-brown);
+    --color-link: var(--color-light-link);
+    --color-italic: var(--color-light-italic, var(--color-foreground));
+    --color-bold: var(--color-light-bold, var(--color-foreground));
+    --color-muted: var(--color-light-muted, rgba(0, 0, 0, 0.6));
+    --color-subtle: var(--color-light-subtle, rgba(0, 0, 0, 0.4));
+    --color-border: var(--color-light-border, rgba(0, 0, 0, 0.1));
+    --color-shadow: var(--color-light-shadow-base, rgba(0, 0, 0, 0.25));
+    --color-highlight: var(--color-light-highlight, rgba(255, 255, 255, 0.6));
+    --color-light: var(--color-light-background);
+    --color-dark: var(--color-light-foreground);
+    --shadow-xl-tone: var(--color-shadow);
+  }
+}
+
+/* =====================================================================
+   Browsers without OKLCH — concrete values so the UI stays usable.
    Browsers without OKLCH support (Safari <16.4, Chrome <111, FF <113)
    get concrete color values so the UI remains usable.
 
@@ -814,23 +650,21 @@
   }
 }
 
-/* The Inverse Logic: Context-aware flipping */
+/* The Inverse Logic: the scheme opposite to the current one.
+   Default: if the root is light (by system or by choice), inverse is dark. */
 .inverse {
-  /* Default: if root is light (either by system or choice), inverse is dark */
-  @include theme-dark-tokens;
+  color-scheme: dark;
   color: var(--color-foreground);
 
-  /* If system is dark AND root hasn't forced light mode, root is dark, so inverse must be light */
+  /* System is dark and the root has not forced light: root is dark, so inverse is light */
   @media (prefers-color-scheme: dark) {
-    #{$stnd-theme-scope}:not([data-color-mode="light"]) & {
-      @include theme-light-tokens;
-      color: var(--color-foreground);
+    #{$stnd-theme-scope}:not([data-color-mode="light"]):not([data-theme-mode="light"]) & {
+      color-scheme: light;
     }
   }
 
-  /* If root explicitly forced dark mode, inverse must be light */
+  /* Root explicitly forced dark: inverse is light */
   #{$stnd-theme-scope}[data-color-mode="dark"] & {
-    @include theme-light-tokens;
-    color: var(--color-foreground);
+    color-scheme: light;
   }
 }

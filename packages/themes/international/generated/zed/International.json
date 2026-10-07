@@ -506,7 +506,7 @@
         "terminal.ansi.red": "#db6057",
         "terminal.ansi.green": "#db6057",
         "terminal.ansi.yellow": "#db6057",
-        "terminal.ansi.blue": "#2b5aa0",
+        "terminal.ansi.blue": "#000000",
         "terminal.ansi.magenta": "#000000",
         "terminal.ansi.cyan": "#000000",
         "terminal.ansi.white": "#ccc",
@@ -514,7 +514,7 @@
         "terminal.ansi.bright_red": "#db6057",
         "terminal.ansi.bright_green": "#db6057",
         "terminal.ansi.bright_yellow": "#db6057",
-        "terminal.ansi.bright_blue": "#2b5aa0",
+        "terminal.ansi.bright_blue": "#000000",
         "terminal.ansi.bright_magenta": "#000000",
         "terminal.ansi.bright_cyan": "#000000",
         "terminal.ansi.bright_white": "#ccc",
@@ -522,14 +522,14 @@
         "terminal.ansi.dim_red": "#db6057",
         "terminal.ansi.dim_green": "#db6057",
         "terminal.ansi.dim_yellow": "#db6057",
-        "terminal.ansi.dim_blue": "#2b5aa0",
+        "terminal.ansi.dim_blue": "#000000",
         "terminal.ansi.dim_magenta": "#000000",
         "terminal.ansi.dim_cyan": "#000000",
         "terminal.ansi.dim_white": "#202020",
         "accents": [
           "#db605766",
           "#00000066",
-          "#2b5aa066",
+          "#00000066",
           "#00000066",
           "#db605766",
           "#db605766",
@@ -543,9 +543,9 @@
             "background": "#00000050"
           },
           {
-            "cursor": "#2b5aa0",
-            "selection": "#2b5aa050",
-            "background": "#2b5aa050"
+            "cursor": "#000000",
+            "selection": "#00000050",
+            "background": "#00000050"
           },
           {
             "cursor": "#000000",
@@ -597,7 +597,7 @@
         "modified": "#db6057",
         "modified.border": "#00000000",
         "modified.background": "#00000000",
-        "info": "#2b5aa0",
+        "info": "#000000",
         "info.border": "#00000000",
         "info.background": "#0d0d0d",
         "predictive": "#545454",
@@ -620,7 +620,7 @@
             "color": "#db6057"
           },
           "variable.builtin": {
-            "color": "#2b5aa0"
+            "color": "#000000"
           },
           "variable.parameter": {
             "color": "#db6057"
@@ -645,7 +645,7 @@
             "color": "#db6057"
           },
           "label": {
-            "color": "#2b5aa0"
+            "color": "#000000"
           },
           "string": {
             "color": "#db6057"
@@ -669,7 +669,7 @@
             "color": "#db6057"
           },
           "string.special.url": {
-            "color": "#2b5aa0"
+            "color": "#000000"
           },
           "character": {
             "color": "#db6057"
@@ -690,7 +690,7 @@
             "color": "#db6057"
           },
           "type.builtin": {
-            "color": "#2b5aa0"
+            "color": "#000000"
           },
           "type.definition": {
             "color": "#db6057"
@@ -708,31 +708,31 @@
             "color": "#ccc"
           },
           "function": {
-            "color": "#2b5aa0",
+            "color": "#000000",
             "font_style": "italic"
           },
           "function.builtin": {
-            "color": "#2b5aa0",
+            "color": "#000000",
             "font_style": "italic"
           },
           "function.call": {
-            "color": "#2b5aa0",
+            "color": "#000000",
             "font_style": "italic"
           },
           "function.macro": {
-            "color": "#2b5aa0",
+            "color": "#000000",
             "font_style": "italic"
           },
           "function.method": {
-            "color": "#2b5aa0",
+            "color": "#000000",
             "font_style": "italic"
           },
           "function.method.call": {
-            "color": "#2b5aa0",
+            "color": "#000000",
             "font_style": "italic"
           },
           "constructor": {
-            "color": "#2b5aa0"
+            "color": "#000000"
           },
           "operator": {
             "color": "#db6057"
@@ -828,10 +828,10 @@
             "font_style": "italic"
           },
           "tag": {
-            "color": "#2b5aa0"
+            "color": "#000000"
           },
           "tag.attribute": {
-            "color": "#2b5aa0"
+            "color": "#000000"
           },
           "tag.delimiter": {
             "color": "#545454"
