@@ -1,5 +1,11 @@
 # @stnd/log
 
+## 0.6.0
+
+### Minor Changes
+
+- Auto-bumped @stnd/log due to modified code.
+
 ## 0.5.2
 
 ### Patch Changes

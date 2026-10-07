@@ -1,5 +1,16 @@
 # @stnd/utils
 
+## 0.8.0
+
+### Minor Changes
+
+- Auto-bumped @stnd/utils due to modified code.
+
+### Patch Changes
+
+- Updated dependencies
+  - @stnd/log@0.6.0
+
 ## 0.7.3
 
 ### Patch Changes

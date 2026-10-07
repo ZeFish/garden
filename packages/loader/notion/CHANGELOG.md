@@ -1,5 +1,16 @@
 # @stnd/loader-notion
 
+## 0.2.0
+
+### Minor Changes
+
+- Auto-bumped @stnd/loader-notion due to modified code.
+
+### Patch Changes
+
+- Updated dependencies
+  - @stnd/log@0.6.0
+
 ## 0.1.2
 
 ### Patch Changes
