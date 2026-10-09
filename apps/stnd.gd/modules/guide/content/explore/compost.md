@@ -5,6 +5,8 @@ description: "How abandoned thoughts return naturally to the soil through automa
 publish: true
 visibility: public
 order: 30
+created: 2026-06-20 14:03
+modified: 2026-10-08 13:45
 ---
 
 # The Compost Pipeline
@@ -17,7 +19,7 @@ In Standard Garden, impermanence is a natural law. Abandoned thoughts return cle
 
 When you plant a note without an account:
 
-- It lives at `standard.garden/a/{nano_id}`. The `/a/` prefix designates an **Annual**—a bloom that flourishes fiercely for a season and asks for nothing in return.
+- It lives at `standard.garden/a/{nano_id}`. The `/a/` prefix designates an **Anonymous**—a bloom that flourishes fiercely for a season and asks for nothing in return.
 - It expires exactly **7 days** after its creation.
 - Upon expiration, it disappears from public clearings and is permanently dissolved during the next composting cycle.
 

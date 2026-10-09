@@ -5,4 +5,5 @@
    */
 </script>
 
-<hr class="std-menu-separator" role="separator" />
+<!-- An <hr> already is a separator for assistive technology: a role on it is redundant. -->
+<hr class="std-menu-separator" />

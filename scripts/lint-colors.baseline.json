@@ -11,7 +11,6 @@
   "apps/reveal/modules/develop/DevelopLoupe.svelte": 3,
   "apps/reveal/modules/develop/engines/rapid/RapidEngine.svelte": 8,
   "apps/reveal/modules/import/ImportPanel.svelte": 4,
-  "apps/reveal/modules/shell/FullscreenViewer.svelte": 1,
   "apps/reveal/modules/story/StoryPhotoRow.svelte": 2,
   "apps/stnd.build/modules/core/components/UiShowcase.astro": 3,
   "apps/stnd.build/modules/core/studio/OverlaysMock.svelte": 1,

@@ -2,7 +2,7 @@
 title: "Annuals and Perennials"
 aliases: []
 created: 2026-07-01 12:00
-modified: 2026-09-19 14:00
+modified: 2026-10-08 13:44
 description: "The seasons of thought and the life cycle of notes in the garden."
 mode: read
 permalink: "explore/annuals-and-perennials"
@@ -19,9 +19,7 @@ order: 40
 
 > *“Nature is ever at work building and pulling down, creating and destroying, keeping everything whirling and flowing, allowing no rest but in rhythmical motion.”* — John Muir
 
-In the corporate digital world, everything is built to last forever. Every fleeting thought, every momentary reaction, and every casual upload is permanently etched into server farms, accumulating like non-biodegradable plastic in a digital landfill. Standard Garden rejects this unnatural permanence. In a living garden, not every sprout is meant to survive the winter.
-
-To understand the garden is to embrace the two natural seasons of human thought: **The Annuals** and **The Perennials**.
+In the living garden, not every sprout is meant to survive the winter. To understand the garden is to embrace the two natural seasons of human thought: **The Annuals** and **The Perennials**.
 
 ---
 
@@ -41,7 +39,7 @@ A Perennial is a thought that demands to endure. These are the deep, structural 
 
 When you create an account, your notes become Perennials. They survive the seasons. They stay grounded in the soil, growing stronger over the years as they accumulate citations, gather backlinks, and draw semantic connections through the [Mycelium](/guide/explore/mycelium).
 
-True permanence requires honest care. A Perennial remains nourished as long as you tend your plot (via the $80/year membership, which directly covers edge compute and permanent storage). If a gardener chooses to walk away and abandon their plot, the Perennials do not remain as rotting commercial billboards forever—they too are gently reclaimed by the compost, keeping the garden forever alive, clean, and free of abandoned ruins.
+True permanence requires honest care. A Perennial remains nourished as long as you tend your plot (via the $80/year membership, which directly covers edge compute and permanent storage). If a gardener chooses to walk away and abandon their plot, the Perennials are gently reclaimed by the compost, keeping the garden forever alive, clean, and free of abandoned ruins.
 
 ---
 
