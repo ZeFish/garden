@@ -113,6 +113,6 @@ To onboard another agent, point its native config at this folder (one line in `G
 1. `mkdir -p skills/my-skill`
 2. Write `skills/my-skill/SKILL.md` (frontmatter + body with triggers and step-by-step instructions for the agent).
 3. Symlink it for Claude Code: `ln -s ../../skills/my-skill .claude/skills/my-skill`
-4. Add a row to the **`## What's here`** table in [`skills/README.md`](skills/README.md) to document its purpose.
+4. Add a row to the **`## What's here`** table in [`skills/README.md`](README.md) to document its purpose.
 
 When you retire a skill: delete `skills/<name>/`, then delete the matching `.claude/skills/<name>` symlink and table row in the same pass — nothing checks for orphaned symlinks automatically, so it's on you.
