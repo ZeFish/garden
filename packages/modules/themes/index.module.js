@@ -5,7 +5,7 @@ const isDev = process.env.NODE_ENV !== "production";
  * Loads individual theme folios so their fonts and styles are registered via the module system.
  *
  * Production: macOS + the 6 official Garden temperaments (international, documentation,
- * humanist, editorial, academic, gallery).
+ * humanist, editorial, academic, gallery), plus mono, book and forest.
  * Development: full suite of experimental and vault-originated themes.
  */
 export default {
@@ -15,7 +15,7 @@ export default {
     "Loads theme folios so each can register styles & font dependencies.",
 
   dependencies: [
-    // Production themes: macOS + Garden official temperaments (9 themes)
+    // Production themes: macOS + Garden official temperaments (10 themes)
     "@stnd/themes/macos",
     "@stnd/themes/international",
     "@stnd/themes/documentation",
@@ -25,11 +25,11 @@ export default {
     "@stnd/themes/gallery",
     "@stnd/themes/mono",
     "@stnd/themes/book",
+    "@stnd/themes/forest",
 
     // Dev-only / experimental variants (excluded in production)
     ...(isDev
       ? [
-          "@stnd/themes/forest",
           "@stnd/themes/kernel",
           "@stnd/themes/frank",
           "@stnd/themes/venetian",
