@@ -1,4 +1,12 @@
 {
+  "apps/ÀVélo-stat/modules/core/components/BalancementView.svelte": 7,
+  "apps/ÀVélo-stat/modules/core/components/BikeDetailView.svelte": 25,
+  "apps/ÀVélo-stat/modules/core/components/Dashboard.svelte": 63,
+  "apps/ÀVélo-stat/modules/core/components/MapView.svelte": 22,
+  "apps/ÀVélo-stat/modules/core/components/StationDetailView.svelte": 24,
+  "apps/ÀVélo-stat/modules/core/components/StationsView.svelte": 3,
+  "apps/ÀVélo-stat/modules/core/components/TripsView.svelte": 29,
+  "apps/ÀVélo-stat/modules/core/styles/app.css": 9,
   "apps/obsidian-chisel/src/features/daily-nav/styles.css": 6,
   "apps/obsidian-chisel/styles.css": 7,
   "apps/obsidian-standard-garden/src/features/feed/styles.css": 10,
