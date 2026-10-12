@@ -46,6 +46,35 @@ export interface SecurityOptions {
   hsts?: string | false;
   /** `X-Frame-Options` value, or `false` for none. */
   frameOptions?: string | false;
+  /**
+   * Browser features the page may use, per feature: the origins allowed, where
+   * `"self"` is the site's own, `[]` nobody, and `null` leaves the feature out of
+   * the header. They change the framework's defaults, which deny them all:
+   * `{ camera: ["self"] }` for a page that scans QR codes.
+   */
+  permissionsPolicy?: Record<string, string[] | null>;
+}
+
+/** Features a page does not get unless an app asks for them. */
+export const DEFAULT_PERMISSIONS: Record<string, string[]> = {
+  camera: [],
+  microphone: [],
+  geolocation: [],
+  payment: [],
+  usb: [],
+};
+
+/** The `Permissions-Policy` header value: the framework's denials, then the app's changes. */
+export function buildPermissionsPolicy(overrides: SecurityOptions["permissionsPolicy"] = {}): string {
+  const features: Record<string, string[] | null> = { ...DEFAULT_PERMISSIONS, ...overrides };
+  return Object.entries(features)
+    .filter(([, origins]) => origins !== null)
+    .map(([feature, origins]) => {
+      // `self` is a keyword; any other origin is a quoted string in this syntax.
+      const list = (origins as string[]).map((o) => (o === "self" || o === "*" ? o : `"${o}"`));
+      return `${feature}=(${list.join(" ")})`;
+    })
+    .join(", ");
 }
 
 export const DEFAULT_REPORT_URI = "/api/csp-report";
@@ -122,7 +151,7 @@ export function securityHeaders(url: URL, contentType: string, options: Security
   const headers: Record<string, string> = {
     "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": "strict-origin-when-cross-origin",
-    "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+    "Permissions-Policy": buildPermissionsPolicy(options.permissionsPolicy),
   };
   const frameOptions = options.frameOptions === undefined ? "SAMEORIGIN" : options.frameOptions;
   if (frameOptions) headers["X-Frame-Options"] = frameOptions;

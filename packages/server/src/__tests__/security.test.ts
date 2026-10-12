@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { buildContentSecurityPolicy, securityHeaders, withSecurityHeaders } from "../security";
+import { buildContentSecurityPolicy, buildPermissionsPolicy, securityHeaders, withSecurityHeaders } from "../security";
 
 const https = new URL("https://example.com/guide");
 const REPORT_ONLY = "Content-Security-Policy-Report-Only";
@@ -95,5 +95,33 @@ describe("content security policy", () => {
     expect(csp).not.toMatch(/worker-src/);
     expect(csp).not.toMatch(/report-uri/);
     expect(buildContentSecurityPolicy({ reportUri: "https://r.example.com/x" })).toMatch(/report-uri https:\/\/r\.example\.com\/x$/);
+  });
+});
+
+describe("permissions policy", () => {
+  it("denies every feature unless an app asks for it", () => {
+    expect(buildPermissionsPolicy()).toBe("camera=(), microphone=(), geolocation=(), payment=(), usb=()");
+    expect(securityHeaders(new URL("https://x.test/"), "text/html")["Permissions-Policy"]).toBe(
+      "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+    );
+  });
+
+  it("lets an app allow its own origin for one feature and leaves the others denied", () => {
+    const value = buildPermissionsPolicy({ camera: ["self"] });
+    expect(value).toContain("camera=(self)");
+    expect(value).toContain("microphone=()");
+    expect(value).toContain("geolocation=()");
+  });
+
+  it("quotes other origins, and can drop a feature from the header", () => {
+    expect(buildPermissionsPolicy({ camera: ["self", "https://scan.example.com"] })).toContain(
+      'camera=(self "https://scan.example.com")',
+    );
+    expect(buildPermissionsPolicy({ usb: null })).not.toContain("usb");
+  });
+
+  it("reaches the response headers", () => {
+    const headers = securityHeaders(new URL("https://x.test/"), "text/html", { permissionsPolicy: { camera: ["self"] } });
+    expect(headers["Permissions-Policy"]).toContain("camera=(self)");
   });
 });
