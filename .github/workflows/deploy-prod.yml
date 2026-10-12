@@ -10,6 +10,7 @@ on:
       - "apps/stnd.build/**"
       - "apps/reveal.photos/**"
       - "apps/utopie.studio/**"
+      - "apps/ÀVélo-stat/**"
       - "packages/**"
       - "package.json"
       - "pnpm-lock.yaml"
