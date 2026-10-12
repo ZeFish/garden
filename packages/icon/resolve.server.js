@@ -15,8 +15,27 @@ try {
 }
 const LOCAL_ICONS_DIR = __dirname ? path.join(__dirname, "icons") : "icons";
 
-/** @type {Map<string, string | null>} */
+/** Icons that resolved. A failure is never kept here (see `misses`). @type {Map<string, string>} */
 const cache = new Map();
+
+/**
+ * Icons that did not resolve, with the time they may be tried again. A failed lookup (the Iconify
+ * API timing out, a network blip) used to be cached as "no icon" for the whole life of the server
+ * instance, so one hiccup left an icon missing until the next restart. Now it is retried after a
+ * short pause, so a transient failure heals itself.
+ * @type {Map<string, number>}
+ */
+const misses = new Map();
+const RETRY_AFTER_MS = 30_000;
+
+/**
+ * Add icons to the in-memory set, for a runtime without a filesystem (Cloudflare Workers): an app
+ * embeds the icons it renders so none is fetched from the Iconify API during a request.
+ * @param {Record<string, string>} icons  `prefix:name` → SVG markup
+ */
+export function embedIcons(icons) {
+  Object.assign(embeddedIcons, icons);
+}
 
 /**
  * All icon identifiers resolved during this build / server session.
@@ -43,10 +62,11 @@ export async function resolveIcon(iconName, attrs = {}) {
   const cacheKey = `${iconName}:${width}:${height}`;
 
   if (cache.has(cacheKey)) return cache.get(cacheKey);
+  if ((misses.get(cacheKey) ?? 0) > Date.now()) return null;
 
   const colonIndex = iconName.indexOf(":");
   if (colonIndex === -1) {
-    cache.set(cacheKey, null);
+    misses.set(cacheKey, Date.now() + RETRY_AFTER_MS);
     return null;
   }
 
@@ -67,7 +87,12 @@ export async function resolveIcon(iconName, attrs = {}) {
   let svg = await fromLocalFile(prefix, name, width, height);
   if (!svg) svg = await fromApi(prefix, name, width, height);
 
-  cache.set(cacheKey, svg);
+  if (svg) {
+    cache.set(cacheKey, svg);
+    misses.delete(cacheKey);
+  } else {
+    misses.set(cacheKey, Date.now() + RETRY_AFTER_MS);
+  }
   return svg;
 }
 
@@ -122,7 +147,7 @@ async function fromLocalFile(prefix, name, width, height) {
 async function fromApi(prefix, name, width, height) {
   try {
     const url = `https://api.iconify.design/${prefix}/${name}.svg?width=${encodeURIComponent(width)}&height=${encodeURIComponent(height)}`;
-    const res = await fetch(url);
+    const res = await fetch(url, { signal: AbortSignal.timeout(3000) });
     if (!res.ok) return null;
 
     const svg = await res.text();
