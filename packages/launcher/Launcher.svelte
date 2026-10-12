@@ -158,9 +158,10 @@
         key: "Escape",
         id: "launcher-escape",
         action: () => {
-          // Only go back if not in a modal/launcher (handled by their own listeners)
-          // But for now, simple history back is the standard behavior
-          window.history.back();
+          // A step back in the history is the default. An app can take the key instead: the
+          // event is cancelable, and cancelling it means the app has dealt with Esc.
+          const handled = !window.dispatchEvent(new CustomEvent("stnd:escape", { cancelable: true }));
+          if (!handled) window.history.back();
         },
       }),
     ];

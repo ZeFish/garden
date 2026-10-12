@@ -165,6 +165,10 @@ Switch the active view.
 - **view**: Trigger ID of the view.
 - **props**: Data to pass to the view component.
 
+## Keyboard: Esc
+
+The launcher registers `Esc` with the keyboard module. By default it steps back in the history. Before doing so it dispatches a cancelable `stnd:escape` event on `window`: an app that wants Esc to lead somewhere else (its home page, its own panel) listens to it and calls `event.preventDefault()`, and the history is left alone. The àVélo app uses it to send Esc to its overview (`apps/ÀVélo-stat/modules/core/scripts/shortcuts.ts`).
+
 ## Data Attributes
 
 The UI listens for clicks on elements with specific data attributes:
