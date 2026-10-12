@@ -1,5 +1,12 @@
 # @stnd/ui
 
+## 0.12.1
+
+### Patch Changes
+
+- Updated dependencies
+  - @stnd/icon@0.9.0
+
 ## 0.12.0
 
 ### Minor Changes
