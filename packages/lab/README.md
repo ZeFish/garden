@@ -2,10 +2,10 @@
 title: "@stnd/lab"
 aliases: []
 created: 2026-07-05 07:41
-modified: 2026-09-16T17:28:43.239Z
-last_audited: 2026-07-14
+modified: 2026-10-12
+last_audited: 2026-10-12
 audit_interval_days: 90
-next_audit: 2026-10-12
+next_audit: 2027-01-10
 audit_priority: 3
 maturity: sprout
 mode: read

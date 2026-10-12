@@ -32,10 +32,13 @@
       .sort((a, b) => a.label.localeCompare(b.label)),
   ];
 
-  const FONTS = loadedModules
-    .filter((m) => m.meta?.type === "font")
-    .map((m) => m.meta.label)
-    .sort((a, b) => a.localeCompare(b));
+  const FONTS = [
+    ...new Set(
+      loadedModules
+        .filter((m) => m.meta?.type === "font")
+        .flatMap((m) => m.meta.families || m.meta.label || []),
+    ),
+  ].sort((a, b) => a.localeCompare(b));
 
   // =========================================================================
   // STATE
@@ -82,6 +85,7 @@
   }
 
   function selectFont(token, name) {
+    if (!name) return;
     const val =
       name.includes(" ") && !name.startsWith('"') ? `"${name}"` : name;
     writeVar(token, val);
@@ -360,7 +364,8 @@
 
   /** Load a Google Font by family name */
   function loadGoogleFont(family) {
-    const clean = family.trim();
+    if (!family) return;
+    const clean = family.trim().replace(/^"|"$/g, "");
     const system = [
       "system-ui",
       "sans-serif",
@@ -375,7 +380,13 @@
       "Times New Roman",
       "Arial",
     ];
-    if (!clean || system.includes(clean) || fontsLoaded.has(clean)) return;
+    if (
+      !clean ||
+      system.includes(clean) ||
+      FONTS.includes(clean) ||
+      fontsLoaded.has(clean)
+    )
+      return;
     fontsLoaded.add(clean);
     const encoded = encodeURIComponent(clean);
     try {
@@ -1161,8 +1172,8 @@
                   loadFont={(name) => loadGoogleFont(name)}
                   class="lab-font-combobox"
                   aria-controls={inputId}
-                  on:preview={(e) => loadGoogleFont(e.detail?.value)}
-                  on:change={(e) => {
+                  onpreview={(e) => loadGoogleFont(e.detail?.value)}
+                  onchange={(e) => {
                     // Combobox dispatches change with detail.value (base font name)
                     selectFont(token, e.detail?.value);
                   }}
@@ -1216,7 +1227,7 @@
                 <input
                   id="lab-font-size"
                   type="range"
-                  class="lab-rangess"
+                  class="lab-range"
                   value={fontSize}
                   min="0.75"
                   max="1.5"

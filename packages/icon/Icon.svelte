@@ -1,10 +1,13 @@
 <script>
   import { normalizeIcon } from "./normalize.js";
   import { tokens } from "./tokens.js";
+  import { embeddedIcons } from "./embedded.js";
   import config from "virtual:stnd/config";
 
   let {
     icon = "",
+    name = "",
+    size = undefined,
     width = "1em",
     height = "1em",
     class: className = "",
@@ -15,14 +18,14 @@
   const tokenMap = { ...tokens, ...appTokens };
   const library = config?.icon?.library ?? "";
 
-  let resolved = $derived(normalizeIcon(icon, tokenMap, library));
+  let resolved = $derived(normalizeIcon(icon || name, tokenMap, library));
 
   let src = $derived.by(() => {
     if (!resolved || !resolved.includes(":")) return null;
     const colonIdx = resolved.indexOf(":");
     const prefix = resolved.substring(0, colonIdx);
-    const name = resolved.substring(colonIdx + 1);
-    return `/icons/${prefix}/${name}.svg`;
+    const iconName = resolved.substring(colonIdx + 1);
+    return `/icons/${prefix}/${iconName}.svg`;
   });
 
   function formatDimension(dim) {
@@ -34,15 +37,22 @@
     return s;
   }
 
-  let formattedWidth = $derived(formatDimension(width));
-  let formattedHeight = $derived(formatDimension(height));
+  let formattedWidth = $derived(formatDimension(size ?? width));
+  let formattedHeight = $derived(formatDimension(size ?? height));
 
-  let svgContent = $state(null);
+  let fetchedSvg = $state(null);
+  let svgContent = $derived(
+    (resolved && embeddedIcons[resolved]) ? embeddedIcons[resolved] : fetchedSvg
+  );
 
   $effect(() => {
+    if (resolved && embeddedIcons[resolved]) {
+      fetchedSvg = null;
+      return;
+    }
     const currentSrc = src;
     if (!currentSrc) {
-      svgContent = null;
+      fetchedSvg = null;
       return;
     }
 
@@ -76,13 +86,13 @@
               }
             }
           }
-          svgContent = text;
+          fetchedSvg = text;
         }
       })
       .catch((err) => {
         console.error(err);
         if (!isCancelled) {
-          svgContent = null;
+          fetchedSvg = null;
         }
       });
 

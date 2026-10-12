@@ -45,6 +45,8 @@
     loadFont = null,
     // Debounce delay (ms) before invoking preview loader on hover
     previewDebounce = 100,
+    onchange = null,
+    onpreview = null,
     ...props
   } = $props();
 
@@ -73,14 +75,16 @@
     } catch (err) {
       // swallow loader errors
     }
+    const event = new CustomEvent("preview", {
+      detail: { value: optValue },
+      bubbles: true,
+    });
+    if (typeof onpreview === "function") {
+      onpreview(event);
+    }
     // Dispatch a DOM-level preview event for parents to listen if desired
     if (containerElement) {
-      containerElement.dispatchEvent(
-        new CustomEvent("preview", {
-          detail: { value: optValue },
-          bubbles: true,
-        }),
-      );
+      containerElement.dispatchEvent(event);
     }
   }
 
@@ -156,26 +160,30 @@
       } catch (err) {
         // ignore
       }
+      const previewEvent = new CustomEvent("preview", {
+        detail: { value: optValue },
+        bubbles: true,
+      });
+      if (typeof onpreview === "function") {
+        onpreview(previewEvent);
+      }
       if (containerElement) {
-        containerElement.dispatchEvent(
-          new CustomEvent("preview", {
-            detail: { value: optValue },
-            bubbles: true,
-          }),
-        );
+        containerElement.dispatchEvent(previewEvent);
       }
     }
 
     close();
     cancelPreview();
 
+    const changeEvent = new CustomEvent("change", {
+      detail: { value: optValue },
+      bubbles: true,
+    });
+    if (typeof onchange === "function") {
+      onchange(changeEvent);
+    }
     if (containerElement) {
-      containerElement.dispatchEvent(
-        new CustomEvent("change", {
-          detail: { value: optValue },
-          bubbles: true,
-        }),
-      );
+      containerElement.dispatchEvent(changeEvent);
     }
   }
 
