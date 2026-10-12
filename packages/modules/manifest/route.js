@@ -36,6 +36,11 @@ export async function GET() {
     icons: manifestConfig.icons || defaults.icons,
   };
 
+  // Identity and reach of an installed app: where it starts being "itself" (scope),
+  // what identifies it across URL changes (id), its language and text direction.
+  for (const key of ["id", "scope", "lang", "dir", "display_override"]) {
+    if (manifestConfig[key]) manifest[key] = manifestConfig[key];
+  }
   if (manifestConfig.categories)
     manifest.categories = manifestConfig.categories;
   if (manifestConfig.screenshots)

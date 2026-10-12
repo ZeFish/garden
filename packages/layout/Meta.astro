@@ -151,10 +151,24 @@ const singleFaviconType = singleFavicon
   : undefined;
 
 // ── Theme colors ──
+// An app sets these once in `standard({ manifest })`: `theme_color` (and
+// `theme_color_dark` when the dark scheme differs), `short_name` (the label under
+// an iOS home-screen icon, which has room for about twelve characters) and
+// `status_bar_style` (an installed iOS app's status bar: "default", "black" or
+// "black-translucent").
+const manifestConfig = config.manifest || {};
 const resolvedThemeColor =
   typeof themeColor === "string"
     ? { light: themeColor, dark: themeColor }
-    : themeColor || { light: "#ffffff", dark: "#1a1a1a" };
+    : themeColor ||
+      (manifestConfig.theme_color
+        ? {
+            light: manifestConfig.theme_color,
+            dark: manifestConfig.theme_color_dark || manifestConfig.theme_color,
+          }
+        : { light: "#ffffff", dark: "#1a1a1a" });
+const appTitle = manifestConfig.short_name || siteTitle || title || "";
+const statusBarStyle = manifestConfig.status_bar_style || "black-translucent";
 const resolvedTileColor = tileColor || "#ffffff";
 
 // ── OG & Schema.org types ──
@@ -340,7 +354,7 @@ const headExtraHtml = Array.isArray(headExtensions)
     </Fragment>
   )
 }
-<meta name="apple-mobile-web-app-title" content={siteTitle || title || ""} />
+<meta name="apple-mobile-web-app-title" content={appTitle} />
 <link rel="manifest" href="/site.webmanifest" />
 
 <!-- Mobile -->
@@ -355,10 +369,8 @@ const headExtraHtml = Array.isArray(headExtensions)
   media="(prefers-color-scheme: dark)"
 />
 <meta name="mobile-web-app-capable" content="yes" />
-<meta
-  name="apple-mobile-web-app-status-bar-style"
-  content="black-translucent"
-/>
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content={statusBarStyle} />
 
 <!-- Windows Tiles -->
 <meta name="msapplication-TileColor" content={resolvedTileColor} />
