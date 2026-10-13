@@ -143,7 +143,7 @@
     border-radius: var(--radius);
     border: 1px solid var(--color-border);
     background: var(--color-background-subtle);
-    font-family: var(--font-mono);
+    font-family: var(--font-monospace);
     font-size: var(--scale-d2);
   }
 

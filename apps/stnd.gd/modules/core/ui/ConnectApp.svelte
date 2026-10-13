@@ -202,7 +202,7 @@
           </p>
           <pre
             class="micro"
-            style="user-select: all; word-break: break-all; white-space: pre-wrap; padding: var(--space-half); background: var(--color-surface-sunken); border: var(--stroke-width) solid var(--color-border); border-radius: var(--radius); margin: var(--space-half) 0; font-family: var(--font-mono); cursor: pointer;"
+            style="user-select: all; word-break: break-all; white-space: pre-wrap; padding: var(--space-half); background: var(--color-surface-sunken); border: var(--stroke-width) solid var(--color-border); border-radius: var(--radius); margin: var(--space-half) 0; font-family: var(--font-monospace); cursor: pointer;"
             title="Click to copy"
             onclick={copyCode}
           ><code>{connectCode}</code></pre>
