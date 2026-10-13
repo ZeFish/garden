@@ -3,7 +3,7 @@
   "version": "0.13.0",
   "type": "module",
   "scripts": {
-    "test": "node --test menu.test.js"
+    "test": "node --test menu.test.js sort.test.js"
   },
   "svelte": "./Combobox.svelte",
   "exports": {

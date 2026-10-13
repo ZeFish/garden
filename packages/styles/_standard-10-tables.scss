@@ -13,6 +13,8 @@
  * @property .striped Zebra-stripes even `<tbody>` rows with a 3% foreground tint.
  * @property .numeric Right-aligns content and switches on tabular-nums for numeric columns.
  * @property .properties Table variant keeping leading identifier/token columns unwrapped.
+ * @property th[aria-sort] Sortable column header: its inner `button.sort` inherits the header look and shows a ▲/▼ arrow for the active direction (driven by `aria-sort`, used by `@stnd/ui` DataTable).
+ * @property tr[data-selected] Selected table row, filled with `--color-selected`.
  *
  * @example html - Bare table, zero classes
  * <table>
@@ -94,4 +96,70 @@ caption {
   td:last-child {
     width: 100%;
   }
+}
+
+/* Sortable headers — state lives in `aria-sort`, so the CSS needs no class
+   toggling. The button is reset to look like the plain header text. */
+th[aria-sort] .sort {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+
+  &::after {
+    content: "";
+    inline-size: 0.6em;
+    text-align: center;
+    opacity: 0.35;
+  }
+
+  &:hover {
+    color: var(--color-foreground);
+  }
+
+  &:focus-visible {
+    outline: var(--stroke-width) solid var(--color-ring);
+    outline-offset: var(--stroke-width);
+  }
+}
+
+th.numeric .sort {
+  flex-direction: row-reverse;
+}
+
+th[aria-sort="none"] .sort:hover::after {
+  content: "▲";
+}
+
+th[aria-sort="ascending"] .sort,
+th[aria-sort="descending"] .sort {
+  color: var(--color-foreground);
+
+  &::after {
+    opacity: 1;
+  }
+}
+
+th[aria-sort="ascending"] .sort::after {
+  content: "▲";
+}
+
+th[aria-sort="descending"] .sort::after {
+  content: "▼";
+}
+
+/* Selected row */
+tr[data-selected] {
+  background: var(--color-selected);
+}
+
+tr[tabindex]:focus-visible {
+  outline: var(--stroke-width) solid var(--color-ring);
+  outline-offset: calc(-1 * var(--stroke-width));
 }

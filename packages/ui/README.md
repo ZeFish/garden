@@ -122,6 +122,38 @@ Viewport-aware right-click menus.
 - For delegated/virtualized targets, omit the default snippet and pass `open`, `position={{ x, y }}` (viewport coordinates), `label`, and `onclose`. `open` is bindable. The shared menu measures its actual content, clamps to the viewport, and scrolls oversized menus.
 - Arrow keys and Home/End move among enabled items. Escape, Tab, outside clicks, viewport resize, and scrolling outside the menu dismiss it. Focus returns to the previous element when appropriate. Context-menu item components use native disabled state as well as ARIA.
 
+#### `<DataTable />`
+
+A table whose column headers sort on click. Click a header (or press Enter/Space on it) to cycle ascending → descending → original order. Output is a plain `<table>` styled by `@stnd/styles`; the sort state is exposed through `aria-sort` and announced politely to screen readers.
+
+```svelte
+<DataTable
+  {rows}
+  rowKey="id"
+  locale="fr"
+  columns={[
+    { key: "name", header: "Station" },
+    { key: "bikes", header: "Bikes", numeric: true },
+    { key: "trend", header: "Trend", sortable: false },
+  ]}
+>
+  {#snippet cell({ row, column, value })}
+    {#if column.key === "trend"}<Sparkline data={row.trend} />{:else}{value}{/if}
+  {/snippet}
+</DataTable>
+```
+
+- `rows` (array) and `columns` (`{ key, header, sortable = true, numeric = false, accessor?, class? }[]`). `accessor(row)` sorts and renders computed values.
+- `rowKey` (string or `(row) => key`): stable row identity, so selection and DOM state survive a re-sort. Falls back to the index.
+- `sort` (bindable `{ key, direction }`, direction `ascending | descending | none`): start sorted or persist the choice.
+- `locale`: collation for text (`"fr"` ignores accents and sorts "10" after "9"). Empty values (`null`, `undefined`, `""`) always sort last.
+- `selectedKey` + `onrowclick(row)`: makes rows focusable and clickable (Enter/Space), highlights the selected one. Links and buttons inside a row keep their own behaviour.
+- `labels` (`{ ascending, descending, none }`) translate the screen-reader announcement; `caption`, `class` (defaults to `striped`).
+- Snippets: `cell({ row, column, value })` for custom cells, `header({ column })` for custom header content, `empty()` for the full-width row shown when there are no rows.
+- `manualSort`: you order `rows` yourself (paginated or server-side lists, where sorting only the visible page would be wrong). Bind `sort` and apply it with `sortRows` from `sort.js` before slicing the page.
+
+The comparison logic lives in `sort.js` (`sortRows`, `compare`, `nextDirection`) and works on any array without the component.
+
 #### `<Dialog />`
 
 A general-purpose native modal shell for forms and other arbitrary content. This complements `AlertDialog`/`confirm()`; it does not add confirmation semantics.
