@@ -671,7 +671,7 @@ Active, documented workarounds include: an injected-route `getCollection` return
 
 ### 9.4 Release engineering
 
-Packages are versioned and released by automation (changesets-style version bumps land as `chore(release)` commits), with a dedicated npm-access audit workflow and a documented naming migration to npm-safe package names (`@stnd/loader-vault`, `@stnd/loader-notion`). The Obsidian plugins are synchronized to standalone repositories by workflow. Build times are 7–10 seconds across all four main apps, which is why an experimental incremental-build option was measured and deliberately shelved.
+Packages are versioned and released by automation (changesets-style version bumps land as `chore(release)` commits), published to npm through Trusted Publishing (OIDC, no stored token), with a documented naming migration to npm-safe package names (`@stnd/loader-vault`, `@stnd/loader-notion`). The Obsidian plugins are synchronized to standalone repositories by workflow. Build times are 7–10 seconds across all four main apps, which is why an experimental incremental-build option was measured and deliberately shelved.
 
 ### 9.5 The pace and the method
 

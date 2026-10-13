@@ -1,6 +1,6 @@
 ---
 name: github-workflow-ops
-description: Diagnose and fix GitHub Actions runner/secret/workflow issues for this repo. Use when the user asks why CI/deploy/release failed, how to switch between GitHub-hosted and self-hosted runners, or where to place/rotate tokens (NPM_TOKEN, CLOUDFLARE_API_TOKEN, REPO_SYNC_TOKEN).
+description: Diagnose and fix GitHub Actions runner/secret/workflow issues for this repo. Use when the user asks why CI/deploy/release failed, how to switch between GitHub-hosted and self-hosted runners, or where to place/rotate tokens (CLOUDFLARE_API_TOKEN, REPO_SYNC_TOKEN; npm uses Trusted Publishing, no token).
 ---
 
 # GitHub Workflow Ops
@@ -21,7 +21,7 @@ Operate and troubleshoot GitHub Actions in this monorepo: runner mode toggles, t
 - Workflow files in `.github/workflows/`
 - Repo variable: `RUNNER_LABEL`
 - Secrets to validate:
-  - `NPM_TOKEN`
+  - npm needs **no secret**: releases use Trusted Publishing (OIDC), configured per package on npmjs.com (`ZeFish/utopie` · `release-packages.yml` · environment `npm`, "Allow npm publish" checked)
   - `CLOUDFLARE_API_TOKEN` (or fallback `CLOUDFLARE_API_KEY`)
   - `REPO_SYNC_TOKEN` (mirrors the monorepo into standalone public repos)
 - Optional environment scopes: `production`, `npm`, `copilot`
@@ -75,7 +75,7 @@ Operate and troubleshoot GitHub Actions in this monorepo: runner mode toggles, t
 
 1. **“Why did Release packages fail?”**
    - Diagnose failed step from logs.
-   - Confirm `NPM_TOKEN` scope matches `environment: npm`.
+   - If it is an npm `E404` on `PUT`, check the Trusted Publisher of the failing package on npmjs.com (repo, workflow filename, environment `npm`, "Allow npm publish"), and that no `NPM_TOKEN` / `NODE_AUTH_TOKEN` is set in the job (a token overrides OIDC).
    - Patch workflow or secret scope mismatch.
 
 2. **“Use GitHub runners until I run out, then mine.”**
