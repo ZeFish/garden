@@ -867,7 +867,6 @@
     outline: none !important;
     font-weight: 600;
     font-family: var(--font-interface, sans-serif);
-    font-size: var(--scale-d2);
     color: var(--color-muted);
     caret-color: var(--color-accent);
     margin: 0;
@@ -960,7 +959,7 @@
     align-items: center;
     gap: var(--leading);
     width: 100%;
-    padding: var(--trim) var(--leading) !important;
+    /*padding: var(--trim) var(--leading) !important;*/
     background: transparent;
     margin: 0 !important;
     border: none;

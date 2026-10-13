@@ -421,7 +421,7 @@ export function computeMatches(
 
   const finalMatches = [...matches, ...searchResults];
 
-  // An "ask AI" fallback item, shown first for any non-command query — this
+  // An "ask AI" fallback item, shown at the end of results for any non-command query — this
   // package has no opinion on what "AI" means, or whether an app has one.
   // An app that wants it provides a builder via the runtime store (see
   // @stnd/store), the same pattern `search` already uses: default is a
@@ -433,7 +433,7 @@ export function computeMatches(
     );
     const aiPromptItem = buildAskPrompt(query);
     if (aiPromptItem) {
-      finalMatches.unshift(aiPromptItem);
+      finalMatches.push(aiPromptItem);
     }
   }
 
