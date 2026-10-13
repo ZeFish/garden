@@ -35,12 +35,16 @@ jobs:
       - name: Install pnpm
         uses: pnpm/action-setup@v4
 
+      # No `registry-url` here on purpose: it makes setup-node export a dummy
+      # NODE_AUTH_TOKEN (XXXXX-XXXXX-...) and write an .npmrc that uses it. That
+      # fake token breaks `npm info`, so changesets believes every package is
+      # unpublished and tries to republish all of them. npm already defaults to
+      # registry.npmjs.org, and Trusted Publishing needs no .npmrc.
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: pnpm
-          registry-url: https://registry.npmjs.org
 
       # Trusted Publishing (OIDC) needs npm >= 11.5.1; Node 22 ships an older one.
       # No token is stored anywhere: npm exchanges the job's OIDC identity
