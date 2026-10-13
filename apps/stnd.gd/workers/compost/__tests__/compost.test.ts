@@ -147,11 +147,17 @@ describe("the sweep: the only place a file is ever deleted", () => {
   });
 
   it("never judges a file uploaded in the last 24 hours", async () => {
-    const { now, objects, scan } = await setup(5);
-    bucket.seed(B, 200, 2 * 60 * 60 * 1000);
+    // B has been unused for 5 days (past the grace period), but was uploaded only 2 hours before `now`.
+    const { now, scan } = await setup(5);
+    bucket.objects.get(B)!.uploaded = new Date(now - 2 * 60 * 60 * 1000);
     const fresh = await listBucket(bucket);
-    expect((await sweepAssets({ db: t.db, bucket, objects: fresh, scan, now: Date.now() + 5 * DAY - 3 * 60 * 60 * 1000 })).removed).toBe(0);
-    void now; void objects;
+    expect((await sweepAssets({ db: t.db, bucket, objects: fresh, scan, now })).removed).toBe(0);
+    expect(bucket.deleted).toEqual([]);
+
+    // Control: the same file, uploaded long ago, is removed. So the 24-hour guard is what protected it above.
+    bucket.objects.get(B)!.uploaded = new Date(now - 30 * DAY);
+    const old = await listBucket(bucket);
+    expect((await sweepAssets({ db: t.db, bucket, objects: old, scan, now })).removed).toBe(1);
   });
 
   it("removes at most MAX_SWEEP files in a night", async () => {
