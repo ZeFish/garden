@@ -279,18 +279,24 @@
    * @name Line Heights & Letter Spacing
    * @description Tracking adjustments and proportional line height variants.
    *
+   * @property {variable} --line-height-none A line height of 1, for numerals, icons and labels set on one line (Tailwind's `leading-none`).
    * @property {variable} --line-height-compact Compact line height (`calc(1 + (var(--line-height) - 1) / 2)`). Used for titles and tight headings.
    * @property {variable} --line-height-relaxed Relaxed line height (`calc(1 + (var(--line-height) - 1) * 1.5)`). Used for loose longform prose.
    * @property {variable} --tracking-tight Tight letter-spacing (`-0.01em`). Applied to large display headings.
    * @property {variable} --tracking-neutral Normal letter-spacing (`0em`). Default for body text.
    * @property {variable} --tracking-open Open letter-spacing (`0.01em`). Applied to uppercase labels and small caps.
+   * @property {variable} --tracking-wide Wide letter-spacing, for small uppercase labels and captions (Tailwind's `tracking-wide`).
+   * @property {variable} --tracking-wider Wider letter-spacing, for the smallest uppercase labels (Tailwind's `tracking-wider`).
    */
+  --line-height-none: 1;
   --line-height-compact: calc(1 + (var(--line-height) - 1) / 2);
   --line-height-relaxed: calc(1 + (var(--line-height) - 1) * 1.5);
 
   --tracking-tight: -0.01em;
   --tracking-neutral: 0em;
   --tracking-open: 0.01em;
+  --tracking-wide: 0.05em;
+  --tracking-wider: 0.1em;
 
   /**
    * @name Spacing Scale
