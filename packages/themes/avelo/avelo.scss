@@ -41,12 +41,7 @@
         font-feature-settings: "zero" on;
     }
 
-  &.theme-dark,
-  &[data-color-mode="dark"] {
-      --color-header: var(--color-muted);
-      .drawer-title {
-          --color-header: var(--color-muted);
-      }
+  .drawer-title {
+    --color-header: var(--color-muted);
   }
-
 }
