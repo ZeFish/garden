@@ -74,7 +74,7 @@
 
   &:is([aria-current]:not([aria-current="false"]), [aria-selected="true"]) {
     background: var(--color-selected);
-    color: var(--color-foreground);
+    color: var(--color-accent);
     font-weight: var(--font-weight-bold);
   }
 
