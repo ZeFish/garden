@@ -343,6 +343,14 @@
    * @property --color-danger Semantic error alias (`--color-error`).
    * @property --color-destructive Semantic error alias (`--color-error`).
    * @property --color-info Status color for informative notices (`--color-blue`).
+   * @property --color-chart-1 Series 1 of a chart or a map legend: blue, unless the theme says otherwise. Data, not a status.
+   * @property --color-chart-2 Series 2 of a chart or a map legend: orange, unless the theme says otherwise. Data, not a status.
+   * @property --color-chart-3 Series 3 of a chart or a map legend: green, unless the theme says otherwise. Data, not a status.
+   * @property --color-chart-4 Series 4 of a chart or a map legend: purple, unless the theme says otherwise. Data, not a status.
+   * @property --color-chart-5 Series 5 of a chart or a map legend: cyan, unless the theme says otherwise. Data, not a status.
+   * @property --color-chart-6 Series 6 of a chart or a map legend: yellow, unless the theme says otherwise. Data, not a status.
+   * @property --color-chart-7 Series 7 of a chart or a map legend: pink, unless the theme says otherwise. Data, not a status.
+   * @property --color-chart-8 Series 8 of a chart or a map legend: red, unless the theme says otherwise. Data, not a status.
    * @property --color-link Active scheme link color.
    * @property --color-on-accent Text color for elements over accent backgrounds.
    */
@@ -373,6 +381,17 @@
   --color-danger: var(--color-error);
   --color-destructive: var(--color-error);
   --color-info: var(--color-blue);
+
+  /* Data series, in the order a chart takes them. Aliases of the hues, so a theme can reorder
+     or replace them; shadcn/ui's `chart-1` to `chart-5`, extended to eight. */
+  --color-chart-1: var(--color-blue);
+  --color-chart-2: var(--color-orange);
+  --color-chart-3: var(--color-green);
+  --color-chart-4: var(--color-purple);
+  --color-chart-5: var(--color-cyan);
+  --color-chart-6: var(--color-yellow);
+  --color-chart-7: var(--color-pink);
+  --color-chart-8: var(--color-red);
 
   --color-link: light-dark(var(--color-light-link), var(--color-dark-link));
   --color-italic: light-dark(

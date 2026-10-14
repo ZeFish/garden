@@ -17,6 +17,10 @@
  * @property --font-instrument-feature OpenType stylistic feature set for Instrument Sans.
  * @property --font-weight Normal text font weight (`400`).
  * @property --font-weight-bold Bold text font weight (`600`).
+ * @property --font-weight-medium A step above regular: `500`. Interface labels, table figures.
+ * @property --font-weight-semibold `600`: the usual emphasis weight (the default of `--font-weight-bold`, which a theme may change; this one never moves).
+ * @property --font-weight-strong `700`: strong emphasis, figures that carry a card, small titles.
+ * @property --font-weight-heavy `800`: the heaviest weight in use, for a few large numerals.
  * @property --font-weight-header Heading font weight anchor: `700`, or the `--font-header-weight` hook when a theme sets it.
  * @property --font-weight-h1 Level 1 heading weight.
  * @property --font-weight-h2 Level 2 heading weight.
@@ -83,6 +87,12 @@
   /* Weight Scale */
   --font-weight: 400;
   --font-weight-bold: 600;
+  /* The weights by name (Tailwind, Radix, Primer). `--font-weight-bold` is a role a theme sets;
+     these are the plain steps and do not move with the theme. */
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-strong: 700;
+  --font-weight-heavy: 800;
   --font-letter-spacing: normal;
   --font-header-letter-spacing: normal;
   /* Intentionally unset: leaving this undefined lets grid-line-height()'s

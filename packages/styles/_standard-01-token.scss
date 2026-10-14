@@ -140,18 +140,24 @@
    * @property {variable} --stroke-width Hairline border stroke width (`max(1px, 0.06rem)`).
    * @property {variable} --stroke-width-lg Heavy border stroke width (`calc(var(--stroke-width) * 2)`).
    * @property {variable} --opacity-disabled How much of a control is left when it cannot act (`0.4`). Every disabled control, `fieldset:disabled` zone and `[inert]` zone reads it, so they all dim alike.
+   * @property {variable} --opacity-subdued A little less than full: secondary content, an inactive neighbour.
+   * @property {variable} --opacity-faint Half: placeholders, decoration and quiet states (a control that cannot act is `--opacity-disabled`).
    * @property {variable} --radius Macro border radius for cards, dialogs, and large containers.
    * @property {variable} --radius-sm Micro border radius for tags, badges, buttons, and inputs.
    * @property {variable} --radius-lg Large border radius, for modals and hero panels.
    * @property {variable} --radius-full Fully rounded corners: pills, badges, avatars and progress tracks.
    * @property {variable} --filter-blur Standard blur filter (`blur(8px)`).
    * @property {variable} --filter-glass Deep glassmorphic blur filter for overlays and floating panels (`blur(20px)`).
+   * @property {variable} --filter-blur-sm A light blur, for a hint of depth behind a small floating element.
    */
   --filter-blur: blur(8px);
   --filter-glass: blur(20px);
+  --filter-blur-sm: blur(4px);
   --stroke-width: max(1px, 0.06rem);
   --stroke-width-lg: calc(var(--stroke-width) * 2);
   --opacity-disabled: 0.4;
+  --opacity-subdued: 0.85;
+  --opacity-faint: 0.5;
   /* `--corner` is the documented hook (see Theme Authoring Hooks) — an app or
      theme sets it and this follows. It was documented and never read, so
      `--corner: 6px` in app.scss left --radius at --trim (~1.3px). */
@@ -186,6 +192,7 @@
    * @property {variable} --shadow-glow Atmospheric ambient glow shadow.
    * @property {variable} --shadow-inset Inset bevel shadow.
    * @property {variable} --shadow-ring Fine border ring inset shadow.
+   * @property {variable} --shadow-focus The keyboard focus ring as a shadow: `--color-ring` around the element, two strokes wide. For a control that cannot take an outline.
    * @property {variable} --shadow-border A one-stroke border drawn as an inset shadow: it looks like `border: var(--border)` but takes no layout space, so nothing shifts when it appears, disappears or changes colour. Paints under the element's content (use `::after` over a canvas or image).
    * @property {variable} --shadow-border-top Same, one side only (a divider): `-top`, `-bottom`, `-left`, `-right`.
    * @property {variable} --shadow-border-bottom Same as `--shadow-border`, bottom side only.
@@ -213,6 +220,7 @@
     inset 1px 0px 1px var(--color-border),
     inset -1px 0px 1px var(--color-border),
     inset 0px -1px 1px var(--color-border);
+  --shadow-focus: 0 0 0 var(--stroke-width-lg) var(--color-ring);
   --shadow-border: inset 0 0 0 var(--stroke-width) var(--color-border);
   --shadow-border-top: inset 0 var(--stroke-width) 0 0 var(--color-border);
   --shadow-border-bottom: inset 0 calc(var(--stroke-width) * -1) 0 0
@@ -274,6 +282,38 @@
   /* `--font-line-width` is the theme-authoring hook (tokens.yaml, note frontmatter, the Obsidian
      editor width); 42rem when nothing sets it. A theme may also set `--prose-width` directly. */
   --prose-width: var(--font-line-width, 42rem);
+
+  /**
+   * @name Control Sizes & Containers
+   * @description How big a control is, and how wide a container may be. Control heights are the Primer scale (28, 32, 40) plus the minimum touch target (44, the size Apple asks for). Container widths are Tailwind's named scale, in rem: a popover, a drawer, a dialog or a form column takes one instead of a number.
+   *
+   * @property {variable} --control-height-sm A small control: 28px.
+   * @property {variable} --control-height-md The standard control: 32px.
+   * @property {variable} --control-height-lg A large control: 40px.
+   * @property {variable} --hit-target The smallest touch target: 44px. An icon button that is drawn smaller is still this big to a finger.
+   * @property {variable} --container-xs Extra-small container: 20rem.
+   * @property {variable} --container-sm Small container: 24rem.
+   * @property {variable} --container-md Medium container: 28rem.
+   * @property {variable} --container-lg Large container: 32rem.
+   * @property {variable} --container-xl Extra-large container: 36rem.
+   * @property {variable} --container-2xl 42rem, the reading measure.
+   * @property {variable} --container-3xl 48rem.
+   * @property {variable} --container-4xl 56rem.
+   * @property {variable} --container-5xl 64rem.
+   */
+  --control-height-sm: 28px;
+  --control-height-md: 32px;
+  --control-height-lg: 40px;
+  --hit-target: 44px;
+  --container-xs: 20rem;
+  --container-sm: 24rem;
+  --container-md: 28rem;
+  --container-lg: 32rem;
+  --container-xl: 36rem;
+  --container-2xl: 42rem;
+  --container-3xl: 48rem;
+  --container-4xl: 56rem;
+  --container-5xl: 64rem;
 
   /**
    * @name Line Heights & Letter Spacing

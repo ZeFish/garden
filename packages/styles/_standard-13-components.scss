@@ -476,6 +476,82 @@ a.badge.accent:hover,
 }
 
 /**
+ * @name Dot
+ * @group components-feedback
+ * @description A small round marker: a status beside a label, a legend key, an unread flag. It sits on the baseline of the text and rises by half the x-height (less half its own size), so it is centred on the lowercase letters as a typographer sets a bullet. That is what keeps it level with the text whatever the font is, and whether or not `text-box-trim` shrinks the line box, which centring on the box does not. In a flex row, set `align-items: baseline` on the row so the dot and the text share a baseline; a dot alone in a row that centres its items needs nothing, since at its default size it is as tall as the x-height.
+ *
+ * @property .dot The marker, in `--color-muted` until it is given a status.
+ * @property .dot.success, .dot.warning, .dot.error, .dot.info, .dot.accent The status colour (see Colour roles); the dot is a status, so it follows the status roles, not a hue.
+ * @property .dot.pulse A halo that grows and fades in the dot's own colour, for something that needs attention. It stands still for anyone who asked for less motion.
+ * @property --dot-size Hook: the diameter of the dots under it (default `--space-d3`).
+ *
+ * @example html - A dot at the start of a label
+ * <p><span class="dot success"></span> Available</p>
+ * <p><span class="dot warning"></span> Almost full</p>
+ * <p><span class="dot error"></span> Out of service</p>
+ * <p><span class="dot info"></span> In transit</p>
+ * <p><span class="dot"></span> Unknown</p>
+ *
+ * @example html - A dot that asks for attention
+ * <p><span class="dot error pulse"></span> Battery under 20 %</p>
+ *
+ * @example html - In a row of its own: the row aligns on the baseline
+ * <div class="flex" style="align-items: baseline; gap: var(--space-d3); justify-content: space-between">
+ *   <span><span class="dot error"></span> Full (no free dock)</span>
+ *   <strong>3</strong>
+ * </div>
+ */
+.dot {
+  --_dot-size: var(--dot-size, var(--space-d3));
+  display: inline-block;
+  flex: none;
+  width: var(--_dot-size);
+  height: var(--_dot-size);
+  border-radius: var(--radius-full);
+  background: var(--_dot, var(--color-muted));
+  vertical-align: baseline;
+  margin-block-end: calc(0.5ex - var(--_dot-size) / 2);
+
+  &.success {
+    --_dot: var(--color-success);
+  }
+
+  &.warning {
+    --_dot: var(--color-warning);
+  }
+
+  &.error {
+    --_dot: var(--color-error);
+  }
+
+  &.info {
+    --_dot: var(--color-info);
+  }
+
+  &.accent {
+    --_dot: var(--color-accent);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    &.pulse {
+      animation: dot-pulse calc(var(--duration-slow) * 1.5) infinite;
+    }
+  }
+}
+
+@keyframes dot-pulse {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in oklch, var(--_dot, var(--color-muted)) 70%, transparent);
+  }
+  70% {
+    box-shadow: 0 0 0 var(--space-d4) transparent;
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+/**
  * @name Color Swatches
  * @group components-forms
  * @description Compact interactive color swatch pills and chips for palettes, themes, and pickers.
