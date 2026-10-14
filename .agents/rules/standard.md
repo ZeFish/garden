@@ -6,6 +6,7 @@ trigger: always_on
 
 > [!important]
 > **→ The single source of truth is the root [`README.md`](../../README.md).** This file is auto-loaded by agent frameworks to establish core constraints, the workspace map, and shell configurations instantly.
+> Writing CSS or markup? Read [Styling rules](../../README.md#styling-rules-human--agent) first.
 
 ## 🚀 Dev Environment & Aliases
 

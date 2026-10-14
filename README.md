@@ -83,6 +83,17 @@ Themes are authored once in `packages/themes/<name>/`, compiled by the multi-tar
 
 **Self-documenting class names.** When inspecting the DOM in any Standard-powered app, the body class tells you what layer is active (`.stnd-adapter` in Obsidian, `[data-theme="forest"]` for the theme layer, etc.).
 
+### Styling rules (human + agent)
+
+Every app is styled by `@stnd/styles`; an app never ships its own palette, spacing scale or radii. Before writing CSS, look the value up instead of inventing it:
+
+- A token is documented on the CSS page of the stylesheet that declares it (stnd.build/manual/css/color, /typography, /token…), and **that page is generated from the stylesheet**: the value comes from the declaration, the description from the `@property` comment above it, so there is no hand-written copy to keep in step. `/studio` is the other way in: hover any element for its tokens and a link to their page. [The roles guide](packages/styles/README.md#roles-which-token-to-reach-for) in the `@stnd/styles` README says which role to reach for (draft).
+- **No literal colours.** No hex, `rgb()`, `rgba()` or `hsl()` in component CSS. Use a role (`--color-foreground`, `--color-muted`, `--color-surface`, `--color-hover`, `--color-on-accent`, `--color-error`/`-warning`/`-success`) and derive tints with `color-mix(in oklch, var(--color-x) 10%, transparent)`.
+- **No literal lengths** for spacing or radii: `--space-N` / `--space-dN` (multiples and divisions of the baseline), `--radius` / `--radius-sm` / `--radius-lg`, `--z-*` for stacking, `--font-*` for type. A one-pixel hairline is the only exception.
+- **A `var(--x, fallback)` on a framework token is a smell.** If the token exists the fallback is dead code; if it does not, the name is invented and the declaration silently does nothing. Check the name in `TOKENS.md` first.
+- **A missing token is a framework gap, not a local fix.** If you need a role that does not exist (a pill radius, a hover tint), add it to `@stnd/styles` and document it in `TOKENS.md`; do not define a private `--thing` in an app. Local custom properties are fine only for values that are truly the component's own (a layout measure such as `--sidebar-width`, a TV scale unit).
+- Components use the shared vocabulary above (`button`, `article.card`, …) before any bespoke class.
+
 ---
 
 ## How this place is organized
