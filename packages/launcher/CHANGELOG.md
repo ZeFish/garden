@@ -1,5 +1,18 @@
 # @stnd/launcher
 
+## 1.8.0
+
+### Minor Changes
+
+- Auto-bumped @stnd/launcher due to modified code.
+
+### Patch Changes
+
+- Updated dependencies [aeeccac]
+  - @stnd/ui@0.14.0
+  - @stnd/account@0.6.10
+  - @stnd/client@0.7.7
+
 ## 1.7.2
 
 ### Patch Changes

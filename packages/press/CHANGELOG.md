@@ -1,5 +1,12 @@
 # @stnd/press
 
+## 0.13.1
+
+### Patch Changes
+
+- Updated dependencies
+  - @stnd/utils@0.9.0
+
 ## 0.13.0
 
 ### Minor Changes

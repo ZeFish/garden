@@ -1,5 +1,16 @@
 # @stnd/ui
 
+## 0.14.0
+
+### Minor Changes
+
+- aeeccac: Add `DataTable` (`@stnd/ui`): a table with sortable column headers (ascending, descending, original order), plus the `sort.js` helpers behind it. `@stnd/styles` styles `th[aria-sort]` headers and `tr[data-selected]` rows.
+
+### Patch Changes
+
+- Updated dependencies
+  - @stnd/utils@0.9.0
+
 ## 0.13.0
 
 ### Minor Changes
