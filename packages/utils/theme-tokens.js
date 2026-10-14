@@ -209,7 +209,7 @@ export const TOKEN_GROUPS = [
     defaults: {
       "font-header": '"Inter"',
       "font-text": '"Inter"',
-      "font-monospace": '"JetBrains Mono"',
+      "font-monospace": '"IBM Plex Mono"',
       "font-interface": '"Inter"',
     },
   },
@@ -231,7 +231,7 @@ export const TOKEN_GROUPS = [
       "font-density": "1.5",
       "line-width": "65ch",
       "font-weight": "400",
-      "font-weight-bold": "700",
+      "font-weight-bold": "600",
       "font-header-weight": "700",
     },
   },
