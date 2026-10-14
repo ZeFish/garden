@@ -353,7 +353,10 @@ const renderedItems = safeItems.map((item) => {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    max-width: var(--page-max-width);
+    /* The same rule as the footer and the prose: `--page-max-width` is the width of the box,
+       its side padding included, so the content is that much narrower. Applied to the
+       content (as it was) the header ran wider than the page by the padding, each side. */
+    max-width: calc(var(--page-max-width) - 2 * var(--page-padding));
     margin-inline: auto;
     pointer-events: auto;
   }

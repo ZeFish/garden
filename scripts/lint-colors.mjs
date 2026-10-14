@@ -3,7 +3,7 @@
  * scripts/lint-colors.mjs
  *
  * Scans components and styles for hard-coded color literals (#hex, rgb(), hsl()).
- * Enforces GUIDE.md §8 & AUDIT-COLORS.md §9:
+ * Enforces README roles §8 & AUDIT-COLORS.md §9:
  *   "No literal colour outside a token file"
  *
  * Usage:
@@ -48,7 +48,7 @@ const SKIP_FOLDERS = [
   "__tests__",
 ];
 
-// Documented exceptions (GUIDE.md §8 / AUDIT-COLORS.md §9):
+// Documented exceptions (README roles §8 / AUDIT-COLORS.md §9):
 // 1. Color tools and pickers (design-labs)
 // 2. Optical darkroom shaders, false color LUTs & scopes (reveal)
 // 3. Syntax highlighting previews (obsidian-standard-garden)
@@ -154,7 +154,7 @@ function main() {
     const grew = Object.entries(unlistedSummary).filter(([file, n]) => n > (baseline[file] || 0));
     const shrank = Object.entries(baseline).filter(([file, n]) => (unlistedSummary[file] || 0) < n);
     if (grew.length) {
-      console.error("[lint-colors] New hard-coded colours (use a token from @stnd/styles; see packages/styles/GUIDE.md):");
+      console.error("[lint-colors] New hard-coded colours (use a token from @stnd/styles; see packages/styles/README.md, roles guide):");
       for (const [file, n] of grew) console.error(`  ${file}: ${n} now, ${baseline[file] || 0} allowed`);
       for (const item of infractions.filter((i) => grew.some(([f]) => f === i.file)).slice(0, 12)) {
         console.error(`    ${item.file}:${item.line} -> ${item.colors.join(", ")}`);

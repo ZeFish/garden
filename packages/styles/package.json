@@ -30,7 +30,8 @@
     "./print": "./_standard-31-print.scss",
     "./eink": "./_standard-32-eink.scss",
     "./utilities": "./_standard-50-utilities.scss",
-    "./debug": "./_standard-99-debug.scss"
+    "./debug": "./_standard-99-debug.scss",
+    "./token-docs": "./token-docs.js"
   },
   "publishConfig": {
     "access": "public"

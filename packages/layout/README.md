@@ -65,7 +65,7 @@ A specialized layout for password-protected content. It uses client-side encrypt
 - `Header.astro`: A highly configurable header with support for branding, navigation, and custom actions.
 - `Footer.astro`: A standard footer with links, copyright information, and slot-based extensions.
 - `Meta.astro`: Manages all `<head>` metadata, including social sharing images and Favicons.
-- `StndInit.astro`: Handles client-side system setup, such as theme restoration and e-ink detection.
+- `StndInit.astro`: Handles client-side system setup, such as theme restoration and e-ink detection, and keeps the filled part of every `input[type=range]` following its thumb (it sets `--slider-value`; a slider that sets its own, or carries `data-slider-fill="manual"`, is left alone).
 
 ## Usage
 

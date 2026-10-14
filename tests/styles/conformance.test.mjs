@@ -2,7 +2,7 @@
  * Style & Design Token Conformance Test Suite.
  *
  * Implements automated conformance checks for the design token architecture
- * defined in packages/styles/GUIDE.md §8 and packages/styles/AUDIT-COLORS.md:
+ * defined in packages/styles/README.md, roles §8 and packages/styles/AUDIT-COLORS.md:
  *
  * 1. Monotonic Surface Ladder: sunken, background, surface, surface-overlay.
  * 2. Stage Neutrality & Inset: chroma ≈ 0 and L(stage) <= L(background).
@@ -358,7 +358,7 @@ test("conformance: no consumer component reads var(--color-light-*) or var(--col
   assert.deepEqual(
     leaks,
     [],
-    `Found consumer files referencing scheme-internal tokens (GUIDE.md §8 check 7):\n` +
+    `Found consumer files referencing scheme-internal tokens (README roles §8 check 7):\n` +
       leaks.join("\n"),
   );
 });

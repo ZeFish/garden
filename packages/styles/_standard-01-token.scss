@@ -97,7 +97,7 @@
    *
    * @property {variable} --gap Dynamic gap between rhythm blocks (`calc(var(--space))`).
    * @property {variable} --gap-compact Compact micro-gap for inline groups, metadata, breadcrumbs (`var(--trim)`).
-   * @property {variable} --page-padding Fluid outer margin/padding preventing content from touching device bezels (`clamp(1rem, 3vw, 2.5rem)`).
+   * @property {variable} --page-padding Fluid outer margin/padding preventing content from touching device bezels.
    * @property {variable} --gap-grid-img Micro-gap separating adjacent images in rhythm grids (`var(--space-half)`).
    * @property {variable} --rhythm-block-scale Ratio multiplier factor for non-text blocks (`2`).
    */
@@ -140,8 +140,10 @@
    * @property {variable} --stroke-width Hairline border stroke width (`max(1px, 0.06rem)`).
    * @property {variable} --stroke-width-lg Heavy border stroke width (`calc(var(--stroke-width) * 2)`).
    * @property {variable} --opacity-disabled How much of a control is left when it cannot act (`0.4`). Every disabled control, `fieldset:disabled` zone and `[inert]` zone reads it, so they all dim alike.
-   * @property {variable} --radius Macro border radius for cards, dialogs, and large containers (`var(--leading)`).
-   * @property {variable} --radius-sm Micro border radius for tags, badges, buttons, and inputs (`var(--trim)`).
+   * @property {variable} --radius Macro border radius for cards, dialogs, and large containers.
+   * @property {variable} --radius-sm Micro border radius for tags, badges, buttons, and inputs.
+   * @property {variable} --radius-lg Large border radius, for modals and hero panels.
+   * @property {variable} --radius-full Fully rounded corners: pills, badges, avatars and progress tracks.
    * @property {variable} --filter-blur Standard blur filter (`blur(8px)`).
    * @property {variable} --filter-glass Deep glassmorphic blur filter for overlays and floating panels (`blur(20px)`).
    */
@@ -156,6 +158,7 @@
   --radius: var(--corner, var(--trim));
   --radius-sm: 4px;
   --radius-lg: 12px;
+  --radius-full: 9999px;
 
   /**
    * @name Window Chrome & Application Tokens
@@ -176,6 +179,7 @@
   /**
    * @name Shadows & Elevation
    * @description Multi-layered elevation scale and presets driven by semantic color seeds.
+   * Composable shadow primitives: combine them freely with comma-separated values, for example `box-shadow: var(--shadow-ring), var(--shadow-lift)`.
    *
    * @property {variable} --shadow-ambient Subtle ambient contact shadow.
    * @property {variable} --shadow-lift Medium elevation shadow with directional lift.
@@ -184,8 +188,13 @@
    * @property {variable} --shadow-ring Fine border ring inset shadow.
    * @property {variable} --shadow-border A one-stroke border drawn as an inset shadow: it looks like `border: var(--border)` but takes no layout space, so nothing shifts when it appears, disappears or changes colour. Paints under the element's content (use `::after` over a canvas or image).
    * @property {variable} --shadow-border-top Same, one side only (a divider): `-top`, `-bottom`, `-left`, `-right`.
+   * @property {variable} --shadow-border-bottom Same as `--shadow-border`, bottom side only.
+   * @property {variable} --shadow-border-left Same as `--shadow-border`, left side only.
+   * @property {variable} --shadow-border-right Same as `--shadow-border`, right side only.
    * @property {variable} --shadow-raised Layered raised preset with top highlight, hairline border, and ambient shadow.
    * @property {variable} --shadow Default elevation shadow.
+   * @property {variable} --shadow-hover Raised shadow plus a large lift, for an element under the pointer.
+   * @property {variable} --shadow-xl-tone Colour of the `--shadow-xl` layers: the shadow colour in a light scheme, transparent in a dark one, where the surface steps carry the elevation.
    * @property {variable} --shadow-xs Extra-small subtle contact shadow.
    * @property {variable} --shadow-sm Small card/well shadow.
    * @property {variable} --shadow-md Medium elevation shadow.
@@ -256,12 +265,15 @@
   /**
    * @name Layout & Reading Widths
    * @description Column constraints for prose reading measure and outer page boundaries.
+   * A two-tier containment model: `--page-max-width` is the outer boundary of the page shell, header and footer, while `--prose-width` is the optimal reading measure (60 to 75 characters). Breakout tracks extend outwards from `--prose-width` in rhythm steps towards `--page-max-width`.
    *
    * @property {variable} --page-max-width Maximum width of the entire page shell (`1400px`).
    * @property {variable} --prose-width Optimal reading line length (approx. 65 characters / `42rem`).
    */
   --page-max-width: 1400px;
-  --prose-width: 42rem;
+  /* `--font-line-width` is the theme-authoring hook (tokens.yaml, note frontmatter, the Obsidian
+     editor width); 42rem when nothing sets it. A theme may also set `--prose-width` directly. */
+  --prose-width: var(--font-line-width, 42rem);
 
   /**
    * @name Line Heights & Letter Spacing
@@ -326,18 +338,18 @@
    * @name Optical Harmony Scale & Sizes
    * @description Modular geometric scale driven by `--optical-ratio` for typography and sizing. Sub-base steps (d5..d2) use a flattened divisor and floor at 11px to protect legibility.
    *
-   * @property {variable} --scale-d5 Sub-base optical step -5 (`max(calc(var(--font-size) * pow(var(--optical-ratio), -2)), 9px)`).
-   * @property {variable} --scale-d4 Sub-base optical step -4 (`max(calc(var(--font-size) * pow(var(--optical-ratio), -1.5)), 9px)`).
-   * @property {variable} --scale-d3 Sub-base optical step -3 (`max(calc(var(--font-size) * pow(var(--optical-ratio), -1)), 9px)`).
-   * @property {variable} --scale-d2 Sub-base optical step -2 (`max(calc(var(--font-size) * pow(var(--optical-ratio), -0.5)), 9px)`).
+   * @property {variable} --scale-d5 Sub-base optical step -5.
+   * @property {variable} --scale-d4 Sub-base optical step -4.
+   * @property {variable} --scale-d3 Sub-base optical step -3.
+   * @property {variable} --scale-d2 Sub-base optical step -2.
    * @property {variable} --scale Base optical scale step (`var(--font-size)`).
-   * @property {variable} --scale-2 Super-base optical step 2 (`calc(var(--font-size) * var(--optical-ratio))`).
-   * @property {variable} --scale-3 Super-base optical step 3 (`calc(var(--scale-2) * var(--optical-ratio))`).
-   * @property {variable} --scale-4 Super-base optical step 4 (`calc(var(--scale-3) * var(--optical-ratio))`).
-   * @property {variable} --scale-5 Super-base optical step 5 (`calc(var(--scale-4) * var(--optical-ratio))`).
-   * @property {variable} --scale-6 Super-base optical step 6 (`calc(var(--scale-5) * var(--optical-ratio))`).
-   * @property {variable} --scale-7 Super-base optical step 7 (`calc(var(--scale-6) * var(--optical-ratio))`).
-   * @property {variable} --scale-8 Super-base optical step 8 (`calc(var(--scale-7) * var(--optical-ratio))`).
+   * @property {variable} --scale-2 Super-base optical step 2.
+   * @property {variable} --scale-3 Super-base optical step 3.
+   * @property {variable} --scale-4 Super-base optical step 4.
+   * @property {variable} --scale-5 Super-base optical step 5.
+   * @property {variable} --scale-6 Super-base optical step 6.
+   * @property {variable} --scale-7 Super-base optical step 7.
+   * @property {variable} --scale-8 Super-base optical step 8.
    */
   /* Optical harmony scale. --scale-2 upward is a clean geometric progression
      (each step = previous * --optical-ratio). Below base (d5..d2) the
@@ -500,8 +512,8 @@
    *
    * @property {variable} --font-ratio Theme-authoring hook to override the optical modular scale factor (e.g. `1.414`).
    * @property {variable} --font-density Theme-authoring hook to override base line height density.
-   * @property {variable} --font-line-width Theme-authoring hook to override default reading column measure.
-   * @property {variable} --measure Editor and writer component hook to override active text measure.
+   * @property {variable} --font-line-width Theme-authoring hook to override the default reading column measure: `--prose-width` reads it. The Obsidian plugin uses the same value as its editor width.
+   * @property {variable} --font-header-weight Theme-authoring hook to override the heading weight anchor: `--font-weight-header` reads it.
    * @property {variable} --corner Theme-authoring hook to override base border radius.
    */
 }

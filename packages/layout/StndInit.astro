@@ -72,3 +72,53 @@ const { activeScopes } = Astro.props as Props;
     }
   });
 </script>
+
+<!-- Range fill: the filled part of every `input[type="range"]` follows its thumb.
+     The stylesheet draws the fill from `--slider-value`; this keeps that
+     property in step with the value, so no app has to. A range that already
+     sets `--slider-value` in its own style attribute (a non-linear slider, say)
+     is left alone, as is one marked `data-slider-fill="manual"`. A value
+     changed from script without an `input` event is not seen: dispatch one. -->
+<script is:inline>
+  (() => {
+    const RANGE = 'input[type="range"]';
+    const sync = (el) => {
+      const min = Number(el.min) || 0;
+      const max = el.max === "" ? 100 : Number(el.max);
+      const span = max - min;
+      const pct = span > 0 ? ((Number(el.value) - min) / span) * 100 : 0;
+      el.style.setProperty("--slider-value", Math.min(100, Math.max(0, pct)) + "%");
+    };
+    const adopt = (el) => {
+      if (el.dataset.sliderFill) return;
+      if (el.style.getPropertyValue("--slider-value")) {
+        el.dataset.sliderFill = "manual";
+        return;
+      }
+      el.dataset.sliderFill = "auto";
+      sync(el);
+    };
+    const scan = (root) => {
+      if (root.matches?.(RANGE)) adopt(root);
+      root.querySelectorAll?.(RANGE).forEach(adopt);
+    };
+    const onChange = (e) => {
+      if (e.target.matches?.(RANGE + '[data-slider-fill="auto"]')) sync(e.target);
+    };
+    document.addEventListener("input", onChange);
+    document.addEventListener("change", onChange);
+    new MutationObserver((records) => {
+      for (const r of records) {
+        if (r.type === "attributes") {
+          if (r.target.dataset.sliderFill === "auto") sync(r.target);
+        } else r.addedNodes.forEach((n) => n.nodeType === 1 && scan(n));
+      }
+    }).observe(document.documentElement, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["min", "max", "value"],
+    });
+    scan(document);
+  })();
+</script>
