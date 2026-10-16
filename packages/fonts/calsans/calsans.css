@@ -5,18 +5,22 @@
  * Range : Regular (400) + UI Variable (300-700)
  */
 
+
 @font-face {
-  font-family: "CalSans";
-  src: url("./fonts/CalSans-Regular.woff2") format("woff2");
-  font-weight: 400;
+  font-family: "Cal Sans";
   font-style: normal;
   font-display: swap;
+  font-weight: 400 700;
+  src: url("./fonts/CalSansVF.woff2") format("woff2"),
+    url("./fonts/calsans-var-full/CalSansVF.ttf") format("truetype");
 }
 
 @font-face {
-  font-family: "CalSans UI";
-  src: url("./fonts/CalSansUI-Variable.woff2") format("woff2");
-  font-weight: 300 700;
-  font-style: normal;
+  font-family: "Cal Sans";
+  font-style: italic;
   font-display: swap;
+  font-weight: 400 700;
+  src: url("./fonts/calsans-var-full/CalSansVF.woff2") format("woff2"),
+    url("./fonts/calsans-var-full/CalSansVF.ttf") format("truetype");
+  font-variation-settings: "ital" 1;
 }
