@@ -1,5 +1,12 @@
 # @stnd/launcher
 
+## 1.8.1
+
+### Patch Changes
+
+- Updated dependencies
+  - @stnd/ui@0.15.0
+
 ## 1.8.0
 
 ### Minor Changes
