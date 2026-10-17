@@ -72,7 +72,7 @@
   <thead>
     <tr>
       {#each columns as col (col.key)}
-        <th class={[col.numeric && "numeric", col.class]} aria-sort={ariaSort(col)}>
+        <th class={[col.numeric && "numeric", col.key && `col-${col.key}`, col.class]} aria-sort={ariaSort(col)}>
           {#if isSortable(col)}
             <button type="button" class="sort" onclick={() => toggle(col)}>
               {#if header}{@render header({ column: col })}{:else}{col.header ?? col.key}{/if}
@@ -93,7 +93,7 @@
       >
         {#each columns as col (col.key)}
           {@const value = read(row, col)}
-          <td class={[col.numeric && "numeric", col.class]}>
+          <td class={[col.numeric && "numeric", col.key && `col-${col.key}`, col.class]}>
             {#if cell}{@render cell({ row, column: col, value })}{:else}{value ?? ""}{/if}
           </td>
         {/each}
