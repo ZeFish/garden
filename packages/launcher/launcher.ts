@@ -295,6 +295,8 @@ export async function bootLauncher() {
         document.documentElement.setAttribute("data-theme", themeId);
         if (typeof localStorage !== "undefined")
           localStorage.setItem("std_theme", themeId);
+        if (typeof document !== "undefined")
+          document.cookie = `stnd_theme=${encodeURIComponent(themeId)}; Path=/; Max-Age=31536000; SameSite=Lax`;
 
         // Persistence Tier: Save to preferences (Session/DB)
         try {

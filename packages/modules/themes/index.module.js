@@ -29,11 +29,11 @@ export default {
     "@stnd/themes/frank",
     "@stnd/themes/candy",
     "@stnd/themes/pulp",
+    "@stnd/themes/kernel",
 
     // Dev-only / experimental variants (excluded in production)
     ...(isDev
       ? [
-          "@stnd/themes/kernel",
           "@stnd/themes/venetian",
           "@stnd/themes/eink",
           "@stnd/themes/dev",

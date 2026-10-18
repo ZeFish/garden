@@ -879,8 +879,16 @@
 
     if (t) {
       document.documentElement.setAttribute("data-theme", t);
+      try {
+        document.cookie = `stnd_theme=${encodeURIComponent(t)}; Path=/; Max-Age=31536000; SameSite=Lax`;
+        localStorage.setItem("std_theme", t);
+      } catch (e) {}
     } else {
       document.documentElement.removeAttribute("data-theme");
+      try {
+        document.cookie = `stnd_theme=; Path=/; Max-Age=0; SameSite=Lax`;
+        localStorage.removeItem("std_theme");
+      } catch (e) {}
     }
     sessionStorage.setItem("stnd-theme", t);
 

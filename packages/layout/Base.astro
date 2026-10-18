@@ -54,11 +54,12 @@ interface Props {
 
 const { root } = Astro.locals as any;
 const userTheme = root?.visitor?.raw?.preferences?.theme;
+const cookieTheme = Astro.cookies?.get("stnd_theme")?.value || Astro.cookies?.get("std_theme")?.value;
 const systemDefaultTheme = "garden";
 
 // If a specific theme was explicitly requested via props, force it.
-// Otherwise, fall back to the visitor's preference, or the system default.
-const activeTheme = Astro.props.theme || userTheme || systemDefaultTheme;
+// Otherwise, fall back to cookie, the visitor's preference, or the system default.
+const activeTheme = Astro.props.theme || cookieTheme || userTheme || systemDefaultTheme;
 
 const {
   title = config?.title,
