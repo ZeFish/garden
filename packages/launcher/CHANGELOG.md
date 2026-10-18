@@ -1,5 +1,13 @@
 # @stnd/launcher
 
+## 1.9.3
+
+### Patch Changes
+
+- @stnd/account@0.6.14
+  - @stnd/client@0.7.8
+  - @stnd/ui@0.16.1
+
 ## 1.9.2
 
 ### Patch Changes

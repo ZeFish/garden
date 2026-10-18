@@ -1,5 +1,11 @@
 # @stnd/lab
 
+## 1.6.1
+
+### Patch Changes
+
+- @stnd/ui@0.16.1
+
 ## 1.6.0
 
 ### Minor Changes
