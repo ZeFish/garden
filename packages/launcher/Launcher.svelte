@@ -971,7 +971,10 @@
     box-shadow: none;
   }
 
+  /* The title is never shortened to make room for the description: the description gives way first. */
   .std-launcher-item-title {
+    flex-shrink: 0;
+    max-width: 100%;
     color: var(--color-muted);
     font-size: var(--scale);
     text-overflow: ellipsis;
@@ -982,6 +985,8 @@
   }
 
   .std-launcher-item-desc {
+    flex: 0 1 auto;
+    min-width: 0;
     font-size: var(--scale-d2);
     color: var(--color-subtle);
     font-weight: 400;
