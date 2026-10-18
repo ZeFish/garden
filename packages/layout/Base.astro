@@ -50,6 +50,9 @@ interface Props {
     brandHref?: string;
     items?: Array<{ title: string; url: string; external?: boolean }>;
   };
+
+  /** Control whether the Lab floating edge handler/pastille is shown (defaults to true). Set to false to only access Lab via launcher/shortcuts. */
+  labHandler?: boolean;
 }
 
 const { root } = Astro.locals as any;
@@ -76,6 +79,7 @@ const {
   headExtras,
   visibility,
   header = {},
+  labHandler = true,
 } = Astro.props as Props;
 ---
 
@@ -85,6 +89,7 @@ const {
   data-theme={theme}
   data-env={import.meta.env.DEV ? "dev" : "prod"}
   data-color-mode={root?.visitor?.raw?.preferences?.colorMode || "auto"}
+  data-lab-handler={labHandler === false ? "false" : undefined}
   style={inlineStyle}
 >
   <head>

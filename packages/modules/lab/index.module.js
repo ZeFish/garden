@@ -10,7 +10,6 @@ export default {
   id: "stnd-lab",
   name: "Stnd :: Lab",
   description: "Loads the StandardLab bundle for inspector/debug tools.",
-  environment: ["dev"],
   scripts: ["@stnd/lab"],
 
   hooks: {
@@ -20,6 +19,12 @@ export default {
         meta: {
           "client:load": true,
         },
+      },
+    ],
+    "launcher:action": [
+      {
+        action: "./actions/lab.js",
+        meta: { label: "Design Lab" },
       },
     ],
   },

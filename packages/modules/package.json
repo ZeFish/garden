@@ -19,6 +19,7 @@
     "@astrojs/sitemap": "^3.7.3",
     "@stnd/client": "workspace:*",
     "@stnd/icon": "workspace:*",
+    "@stnd/lab": "workspace:*",
     "@stnd/layout": "workspace:*",
     "@stnd/log": "workspace:*",
     "@stnd/server": "workspace:*",

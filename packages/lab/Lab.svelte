@@ -72,7 +72,28 @@
   // =========================================================================
   // Props. `open` opens the panel on mount and `pin` keeps it open: the Studio
   // page embeds the Lab that way, so it works in production too.
-  let { open = false, pin = false } = $props();
+  // `showHandler` controls whether the floating edge pastille/handler is rendered.
+  let { open = false, pin = false, showHandler = true } = $props();
+
+  let handlerVisible = $state(
+    showHandler &&
+      (typeof document === "undefined" ||
+        (document.documentElement.getAttribute("data-lab-handler") !== "false" &&
+          !document.documentElement.hasAttribute("data-lab-no-handler"))),
+  );
+
+  function syncHandlerVisibility() {
+    if (
+      showHandler === false ||
+      (typeof document !== "undefined" &&
+        (document.documentElement.getAttribute("data-lab-handler") === "false" ||
+          document.documentElement.hasAttribute("data-lab-no-handler")))
+    ) {
+      handlerVisible = false;
+    } else {
+      handlerVisible = true;
+    }
+  }
 
   // One Lab per page. The dev module mounts it on every page and the Studio
   // mounts its own; whichever comes second renders nothing and asks the first
@@ -670,9 +691,13 @@
     };
 
     restoreLabState();
+    syncHandlerVisibility();
     if (open) view = "open";
     if (pin) pinned = true;
-    document.addEventListener("astro:after-swap", restoreLabState);
+    document.addEventListener("astro:after-swap", () => {
+      restoreLabState();
+      syncHandlerVisibility();
+    });
 
     // Global API for dev toolbar compatibility
     window.StandardLab = {
@@ -705,15 +730,18 @@
       if (mod && !e.shiftKey && e.key.toLowerCase() === "s") {
         e.preventDefault();
         view = view === "dormant" ? "open" : "dormant";
+        if (view === "open") pinned = true;
       }
 
       if (e.shiftKey && mod && e.key.toLowerCase() === "s") {
         e.preventDefault();
         view = view === "dormant" ? "open" : "dormant";
+        if (view === "open") pinned = true;
       }
       if (mod && !e.shiftKey && e.key.toLowerCase() === "d") {
         e.preventDefault();
         view = view === "dormant" ? "open" : "dormant";
+        if (view === "open") pinned = true;
       }
       if (e.shiftKey && mod && e.key.toLowerCase() === "d") {
         e.preventDefault();
@@ -752,6 +780,7 @@
     }
 
     const domObserver = new MutationObserver(() => {
+      syncHandlerVisibility();
       requestAnimationFrame(syncFromDOM);
     });
     domObserver.observe(document.documentElement, {
@@ -761,6 +790,8 @@
         "data-color-mode",
         "class",
         "data-lab-scheme",
+        "data-lab-handler",
+        "data-lab-no-handler",
       ],
     });
 
@@ -1143,6 +1174,7 @@
 <!-- ======================================================================
      TRIGGER / HANDLER
      ====================================================================== -->
+{#if handlerVisible}
 <div
   class="lab-handler-top m-0"
   role="button"
@@ -1170,6 +1202,7 @@
 >
   <div class="lab-handler-bar"></div>
 </div>
+{/if}
 
 <!-- ======================================================================
      SIDE PANEL
@@ -1806,6 +1839,14 @@
   }
 
   /* ═══════════ HANDLER TRIGGER ═══════════ */
+  :global(:root[data-lab-handler="false"]) .lab-handler,
+  :global(:root[data-lab-handler="false"]) .lab-handler-top,
+  :global(:root[data-lab-no-handler]) .lab-handler,
+  :global(:root[data-lab-no-handler]) .lab-handler-top {
+    display: none !important;
+    pointer-events: none !important;
+  }
+
   .lab-handler-top {
     position: fixed;
     z-index: 200;
