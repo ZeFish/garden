@@ -959,7 +959,7 @@
     align-items: center;
     gap: var(--leading);
     width: 100%;
-    /*padding: var(--trim) var(--leading) !important;*/
+    padding: var(--leading) var(--space-half);
     background: transparent;
     margin: 0 !important;
     border: none;
@@ -973,7 +973,7 @@
 
   .std-launcher-item-title {
     color: var(--color-muted);
-    font-size: var(--scale-d2);
+    font-size: var(--scale);
     text-overflow: ellipsis;
     white-space: nowrap;
     overflow: hidden;
@@ -982,7 +982,7 @@
   }
 
   .std-launcher-item-desc {
-    font-size: var(--scale-d4);
+    font-size: var(--scale-d2);
     color: var(--color-subtle);
     font-weight: 400;
     text-align: left;
