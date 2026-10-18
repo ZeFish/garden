@@ -19,7 +19,7 @@ import config from "virtual:stnd/config";
 interface Props {
   /** Brand text shown in the default `brand` slot. Defaults to the site config's own title, then "Home". */
   brand?: string;
-  /** Link target for the default brand. Default: "https://standard.garden/" */
+  /** Link target for the default brand. Default: "/", the home of the site the header is on. */
   brandHref?: string;
   /** Nav items — defaults to `config.nav.header` (or `config.nav` if it's an array). */
   items?: Array<{ title: string; url: string; external?: boolean }>;
@@ -35,7 +35,7 @@ const defaultNav =
 
 const {
   brand = config.title || "Home",
-  brandHref = "https://standard.garden/",
+  brandHref = "/",
   items = defaultNav,
   menu: menuEnabled = true,
   startHidden = false,

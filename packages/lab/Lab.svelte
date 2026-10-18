@@ -58,8 +58,8 @@
     { label: "Carbon", value: "#141413" },
   ];
   const ACCENT_PRESETS = [
-    { label: "Signal Red", value: "#e03030" },
-    { label: "Amber", value: "#b45309" },
+    { label: "Signal Red", value: "oklch(0.6 0.2 27)" },
+    { label: "Amber", value: "oklch(0.5 0.12 55)" },
     { label: "Forest", value: "oklch(0.5 0.12 150)" },
     { label: "Teal", value: "oklch(0.6 0.1 195)" },
     { label: "Ocean", value: "oklch(0.55 0.15 245)" },
@@ -267,7 +267,7 @@
   let seedBgHex = $state("#ffffff");
   let seedFgHex = $state("#262626");
   let seedAccent = $state("");
-  let seedAccentHex = $state("#e03030");
+  let seedAccentHex = $state("transparent");
   let fontText = $state("");
   let fontHeader = $state("");
   let fontInterface = $state("");
