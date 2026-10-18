@@ -34,3 +34,5 @@ tokens:
   prose-width: 38rem
   font-ratio: "1.25"
   font-density: "1.45"
+  shadow-raised: 0
+  shadow-lift: "inset 0 calc(var(--stroke-width) * -1) 0 0 var(--color-border)"
