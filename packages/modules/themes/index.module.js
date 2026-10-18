@@ -26,12 +26,14 @@ export default {
     "@stnd/themes/mono",
     "@stnd/themes/book",
     "@stnd/themes/forest",
+    "@stnd/themes/frank",
+    "@stnd/themes/candy",
+    "@stnd/themes/pulp",
 
     // Dev-only / experimental variants (excluded in production)
     ...(isDev
       ? [
           "@stnd/themes/kernel",
-          "@stnd/themes/frank",
           "@stnd/themes/venetian",
           "@stnd/themes/eink",
           "@stnd/themes/dev",
@@ -47,6 +49,7 @@ export default {
           "@stnd/themes/avantgarde",
           "@stnd/themes/manifeste",
           "@stnd/themes/federal",
+
         ]
       : []),
   ],

@@ -145,7 +145,20 @@
     }
   }
 
-  function close() {
+  function close(restorePreview = true) {
+    if (open && restorePreview && preview) {
+      cancelPreview();
+      const event = new CustomEvent("preview", {
+        detail: { value: null },
+        bubbles: true,
+      });
+      if (typeof onpreview === "function") {
+        onpreview(event);
+      }
+      if (containerElement) {
+        containerElement.dispatchEvent(event);
+      }
+    }
     open = false;
   }
 
@@ -172,7 +185,7 @@
       }
     }
 
-    close();
+    close(false);
     cancelPreview();
 
     const changeEvent = new CustomEvent("change", {
@@ -189,7 +202,7 @@
 
   function handleWindowClick(e) {
     if (open && containerElement && !containerElement.contains(e.target)) {
-      close();
+      close(true);
     }
   }
 
@@ -203,7 +216,7 @@
     }
 
     if (e.key === "Escape") {
-      close();
+      close(true);
     } else if (
       e.key === "Enter" &&
       allowCustom &&
@@ -234,7 +247,13 @@
     aria-controls="combobox-listbox"
     onclick={toggle}
   >
-    <span class="truncate" class:muted={!selectedOption}>
+    <span
+      class="truncate"
+      class:muted={!selectedOption}
+      style={preview && selectedOption
+        ? `font-family: ${JSON.stringify(selectedOption.value)}, var(--font-interface);`
+        : undefined}
+    >
       {selectedOption ? selectedOption.label : placeholder}
     </span>
 
@@ -292,14 +311,29 @@
         />
       </header>
 
-      <div id="combobox-listbox" class="std-combobox-listbox" role="listbox">
+      <div
+        id="combobox-listbox"
+        class="std-combobox-listbox"
+        role="listbox"
+        onmouseleave={() => {
+          cancelPreview();
+          if (preview) {
+            const event = new CustomEvent("preview", {
+              detail: { value: null },
+              bubbles: true,
+            });
+            if (typeof onpreview === "function") onpreview(event);
+            if (containerElement) containerElement.dispatchEvent(event);
+          }
+        }}
+      >
         {#if filteredOptions.length === 0}
           <div class="std-combobox-empty">{emptyText}</div>
         {:else}
           {#each filteredOptions as opt (opt.value)}
             <button
               type="button"
-              class="std-combobox-option"
+              class="std-menu-item std-combobox-option"
               class:selected={value === opt.value}
               role="option"
               aria-selected={value === opt.value}
@@ -307,7 +341,12 @@
               onmouseleave={cancelPreview}
               onclick={() => selectOption(opt.value)}
             >
-              <span class="item-label truncate">{opt.label}</span>
+              <span
+                class="item-label truncate"
+                style={preview && !opt.isCustom
+                  ? `font-family: ${JSON.stringify(opt.value)}, var(--font-interface);`
+                  : undefined}>{opt.label}</span
+              >
               {#if value === opt.value}
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
@@ -437,9 +476,11 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    width: 100;
+    width: 100%;
     padding: var(--leading) var(--trim);
-    & * {display:inline-flex;}
+    & * {
+      display: inline-flex;
+    }
   }
 
   .std-combobox-option .truncate {

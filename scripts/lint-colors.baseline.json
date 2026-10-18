@@ -1,10 +1,7 @@
 {
-  "apps/ÀVélo-stat/modules/carte/components/MapView.svelte": 20,
-  "apps/ÀVélo-stat/modules/core/styles/app.css": 8,
-  "apps/ÀVélo-stat/modules/dashboard/components/Dashboard.svelte": 52,
-  "apps/ÀVélo-stat/modules/stations/components/StationDetailView.svelte": 23,
-  "apps/ÀVélo-stat/modules/trajets/components/TripsView.svelte": 21,
-  "apps/ÀVélo-stat/modules/velo/components/BikeDetailView.svelte": 24,
+  "apps/ÀVélo-stat/modules/dashboard/components/Dashboard.svelte": 2,
+  "apps/ÀVélo-stat/modules/stations/components/StationDetailView.svelte": 2,
+  "apps/ÀVélo-stat/modules/velo/components/BikeDetailView.svelte": 2,
   "apps/obsidian-chisel/src/features/daily-nav/styles.css": 6,
   "apps/obsidian-chisel/styles.css": 7,
   "apps/obsidian-standard-garden/src/features/feed/styles.css": 10,
@@ -26,6 +23,6 @@
   "apps/stnd.gd/modules/gallery/styles.css": 17,
   "apps/stnd.gd/public/plugins/mermaid.css": 5,
   "apps/utopie.studio/modules/core/utopie.theme.css": 3,
-  "packages/lab/Lab.svelte": 8,
+  "packages/lab/Lab.svelte": 11,
   "packages/layout/Meta.astro": 3
 }

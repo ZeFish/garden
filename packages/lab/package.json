@@ -13,6 +13,9 @@
     "./Lab.svelte": "./Lab.svelte",
     "./*": "./*"
   },
+  "scripts": {
+    "test": "node --test"
+  },
   "dependencies": {
     "@stnd/ui": "workspace:*",
     "bezier-easing": "^3.0.1",
