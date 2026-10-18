@@ -1,5 +1,12 @@
 # @stnd/core
 
+## 0.24.22
+
+### Patch Changes
+
+- Updated dependencies
+  - @stnd/themes@0.23.0
+
 ## 0.24.21
 
 ### Patch Changes
