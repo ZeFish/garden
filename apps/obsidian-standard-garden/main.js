@@ -55,11 +55,13 @@ class StandardPlugin extends obsidian_1.Plugin {
       DesignSystemFeature,
     } = require("./src/features/design-system/index.js");
 
-    this.features = [];
-
     if (this.settings.enableDesignSystem) {
       this.design = new DesignSystemFeature(this.app, this);
       this.features.push(this.design);
+
+      const { SlidesFeature } = require("./src/features/slides/index.js");
+      this.slides = new SlidesFeature(this.app, this);
+      this.features.push(this.slides);
     }
 
     // Load visual features in parallel
@@ -403,6 +405,12 @@ class StandardPlugin extends obsidian_1.Plugin {
     const { DesignSystemFeature } = require("./src/features/design-system/index.js");
     this.design = new DesignSystemFeature(this.app, this);
     this.features.push(this.design);
+    if (!this.slides) {
+      const { SlidesFeature } = require("./src/features/slides/index.js");
+      this.slides = new SlidesFeature(this.app, this);
+      this.features.push(this.slides);
+      await this.slides.load();
+    }
     await this.design.load();
     return this.design;
   }

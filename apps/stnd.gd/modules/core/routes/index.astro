@@ -126,21 +126,21 @@ const titleOverride =
                     A quiet sanctuary to<br />
                     cultivate your thoughts.
                 </h1>
-                <p class="text-sm text-muted">
+                <p class="text-muted">
                   A calm digital space for your thoughts, essays, and photography.
                   <br />Algorithm-free, frictionless, file-over-app.
                 </p>
 
                 <p class="mt-2 mb-2 text-center no-rhythm flex justify-center gap-half flex-wrap items-center">
-                  <a class="btn small" href="#garden-writer">
+                  <a class="btn " href="#garden-writer">
                     Start writing
                   </a>
-                  <a class="btn outline small" href="/mycelium" data-astro-prefetch>
+                  <a class="btn outline " href="/mycelium" data-astro-prefetch>
                     Explore the Mycelium &rarr;
                   </a>
                 </p>
                 <p class="text-center no-rhythm mt-1 mb-2">
-                  <a href={OBSIDIAN_PLUGIN_URL} class="badge outline small">
+                  <a href={OBSIDIAN_PLUGIN_URL} class="badge outline ">
                     <Icon icon="obsidian" width="14px" height="14px" />
                     <span style="display:inline-flex;">{OBSIDIAN_PLUGIN_IN_DIRECTORY ? "Official Obsidian Plugin in Community Plugins" : "Obsidian plugin"} &rarr;</span>
                   </a>
@@ -154,7 +154,7 @@ const titleOverride =
             placeholder="Start typing anywhere, or drop a PDF document here..."
             submitLabel="Share (7-day link)"
           />
-          <p class="text-xs text-muted text-center mt-half mb-0 mx-auto">
+          <p class="text-sm text-muted text-center mt-half mb-0 mx-auto">
             Instant ephemeral draft (7-day link) &middot; Or sync with Obsidian for a permanent garden
           </p>
         </section>
@@ -173,7 +173,7 @@ const titleOverride =
             <div class="card growth-card">
               <span class="growth-step">1 &middot; The Sprout</span>
               <h3 class="mt-2">Just Write</h3>
-              <p class="text-xs text-muted">
+              <p class="text-sm text-muted">
                 Paste raw thoughts or Markdown into the web writer. Get a dignified, book-typeset URL in ten seconds. A 7-day ephemeral draft to let ideas settle without pressure.
               </p>
               <div class="growth-meta mt-2">Zero account &middot; 10 seconds</div>
@@ -182,7 +182,7 @@ const titleOverride =
             <div class="card growth-card">
               <span class="growth-step">2 &middot; The Root</span>
               <h3 class="mt-2">Claim Permanence</h3>
-              <p class="text-xs text-muted">
+              <p class="text-sm text-muted">
                 Found a thought worth keeping? Adopt your note in a single click with passwordless Passkey or Email. It stays forever at <code>standard.garden/@you/title</code>.
               </p>
               <div class="growth-meta mt-2">1-click adoption &middot; Free forever</div>
@@ -194,7 +194,7 @@ const titleOverride =
                 <Icon icon="obsidian" width="16px" height="16px" />
                 <span>Obsidian Sovereign</span>
               </h3>
-              <p class="text-xs text-muted">
+              <p class="text-sm text-muted">
                 When you have dozens of notes, connect the official Obsidian plugin. Your files stay local on your hard drive in pure Markdown. Publish directly from your sidebar.
               </p>
               <div class="growth-meta mt-2">File-over-app &middot; Local vault</div>
@@ -203,7 +203,7 @@ const titleOverride =
             <div class="card growth-card">
               <span class="growth-step">4 &middot; The Sanctuary</span>
               <h3 class="mt-2 mb-1">Living Mycelium</h3>
-              <p class="text-xs text-muted">
+              <p class="text-sm text-muted">
                 Attach your own custom domain (<code>yourname.com</code>). Your public notes weave organically into the algorithm-free Mycelium network with semantic Hyphe AI.
               </p>
               <div class="growth-meta mt-2">Custom domain &middot; Hyphe AI</div>
@@ -245,37 +245,37 @@ const titleOverride =
                                   <Icon icon="obsidian" width="22px" height="22px" />
                                   <span>One-Click Obsidian Atelier</span>
                                 </h4>
-                                <p class="text-xs text-muted">
+                                <p class="text-sm text-muted">
                                   Install the official Obsidian plugin and publish notes straight from your sidebar. No cluttered dashboard needed.
                                 </p>
                               </div>
                               <div class="card">
                                 <h4>Master Typography</h4>
-                                <p class="text-xs text-muted">
+                                <p class="text-sm text-muted">
                                   500 years of editorial refinement by default. Gutenberg proportions and classical temperaments with zero CSS required.
                                 </p>
                               </div>
                               <div class="card">
                                 <h4>Sovereign &amp; File-over-App</h4>
-                                <p class="text-xs text-muted">
+                                <p class="text-sm text-muted">
                                   Your notes stay local in pure Markdown on your machine. You remain the permanent owner of your thoughts.
                                 </p>
                               </div>
                               <div class="card">
                                 <h4>Double Security Guardrail</h4>
-                                <p class="text-xs text-muted">
+                                <p class="text-sm text-muted">
                                   Nothing leaves your vault unless you choose to publish it. A note stays private until you say otherwise.
                                 </p>
                               </div>
                               <div class="card">
                                 <h4>The Living Mycelium</h4>
-                                <p class="text-xs text-muted">
+                                <p class="text-sm text-muted">
                                   Your public notes organically connect to an independent network through backlinks and echoes—without predatory algorithms.
                                 </p>
                               </div>
                               <div class="card">
                                 <h4>Hyphe Semantic AI</h4>
-                                <p class="text-xs text-muted">
+                                <p class="text-sm text-muted">
                                   An attentive AI thinker grounded solely in your published knowledge, discovering unexpected connections between ideas.
                                 </p>
                               </div>
@@ -292,7 +292,7 @@ const titleOverride =
           <div class="text-center max-w-line mb-2">
             <div class="badge text-3xs uppercase muted">Atmospheres</div>
             <h2 class="mt-1 mb-2">Six classical temperaments. Infinite expressions.</h2>
-            <p class="text-sm text-muted">
+            <p class="text-muted">
                 Writing isn't one-size-fits-all.<br/>Each note can wear its own typographic atmosphere <br/>or honor a vault-wide signature.
             </p>
           </div>
@@ -300,32 +300,32 @@ const titleOverride =
             <div class="card temperament-card" data-theme="humanist">
               <span class="badge text-3xs uppercase">humanist</span>
               <h3 class="mt-2 mb-1">The Letter</h3>
-              <p class="text-xs text-muted mb-0">Warm cream paper, soft historical serifs, and literary grace. Perfect for personal essays, poetry, and contemplative prose.</p>
+              <p class="text-sm text-muted mb-0">Warm cream paper, soft historical serifs, and literary grace. Perfect for personal essays, poetry, and contemplative prose.</p>
             </div>
             <div class="card temperament-card" data-theme="international">
               <span class="badge text-3xs uppercase">international</span>
               <h3 class="mt-2 mb-1">The Construct</h3>
-              <p class="text-xs text-muted mb-0">Rigid Swiss modernist geometry and mathematical layout. The dignity of clean architecture and sharp manifestos.</p>
+              <p class="text-sm text-muted mb-0">Rigid Swiss modernist geometry and mathematical layout. The dignity of clean architecture and sharp manifestos.</p>
             </div>
             <div class="card temperament-card" data-theme="documentation">
               <span class="badge text-3xs uppercase">documentation</span>
               <h3 class="mt-2 mb-1">The Blueprint</h3>
-              <p class="text-xs text-muted mb-0">Engineered clarity, iA Writer Quattro structure, and refined blue accents. Built for documentation, manuals, and code.</p>
+              <p class="text-sm text-muted mb-0">Engineered clarity, iA Writer Quattro structure, and refined blue accents. Built for documentation, manuals, and code.</p>
             </div>
             <div class="card temperament-card" data-theme="editorial">
               <span class="badge text-3xs uppercase">editorial</span>
               <h3 class="mt-2 mb-1">The Chronicle</h3>
-              <p class="text-xs text-muted mb-0">High-contrast broadside typography, authoritative drop caps, and deep rhythm. Tailored for investigations and cultural critique.</p>
+              <p class="text-sm text-muted mb-0">High-contrast broadside typography, authoritative drop caps, and deep rhythm. Tailored for investigations and cultural critique.</p>
             </div>
             <div class="card temperament-card" data-theme="academic">
               <span class="badge text-3xs uppercase">academic</span>
               <h3 class="mt-2 mb-1">The Treatise</h3>
-              <p class="text-xs text-muted mb-0">Scholarly sidenotes, marginal annotations, and rigorous KaTeX math. For research syntheses and intellectual work.</p>
+              <p class="text-sm text-muted mb-0">Scholarly sidenotes, marginal annotations, and rigorous KaTeX math. For research syntheses and intellectual work.</p>
             </div>
             <div class="card temperament-card" data-theme="gallery">
               <span class="badge text-3xs uppercase">gallery</span>
               <h3 class="mt-2 mb-1">The Exhibit</h3>
-              <p class="text-xs text-muted mb-0">Minimal, receded chrome with maximum spatial breathing room. Typography steps back so your visual art and photography take center stage.</p>
+              <p class="text-sm text-muted mb-0">Minimal, receded chrome with maximum spatial breathing room. Typography steps back so your visual art and photography take center stage.</p>
             </div>
           </div>
           <p class="text-center text-2xs text-muted mx-auto mb-2">
@@ -335,7 +335,7 @@ const titleOverride =
         </section>
         <section class="mt-0">
             <div class="card">
-              <span class="text-xs flex items-center justify-center gap-half">
+              <span class="flex items-center justify-center gap-half">
                 <Icon icon="obsidian-color" width="16px" height="16px" class="flex-shrink-0" />
                 <span>
                   <strong>Mirrored live in Obsidian:</strong> The official plugin embeds our typography engine directly in Obsidian. Set <code>theme: humanist</code> or <code>theme: blueprint</code> in frontmatter, and your local note adopts the exact fonts, margins, and atmospheric styling readers will see on the web.
@@ -350,10 +350,10 @@ const titleOverride =
               <div>
                 <div class="badge text-3xs uppercase">Visual Essays</div>
                 <h2 class="mt-1 mb-2">Photography treated like an exhibition, not social media content.</h2>
-                <p class="text-sm text-muted">
+                <p class=" text-muted">
                   Social algorithms compress images into disposable vertical feeds. Standard Garden preserves authentic camera fidelity and tactile layout dignity.
                 </p>
-                <ul class="text-xs feature">
+                <ul class=" feature">
                   <li><strong>Drop Folders or Batches:</strong> Drag a set of pictures or an entire folder of photos anywhere onto the page to create an instant gallery note titled after your folder.</li>
                   <li><strong>Implicit Diptychs &amp; Triptychs:</strong> Place image links on consecutive lines in Markdown to form justified, height-balanced gallery rows automatically.</li>
                   <li><strong>Uncompressed High-Res:</strong> Full-resolution display with zero aggressive compression artifacts.</li>
@@ -376,7 +376,7 @@ const titleOverride =
               </div>
             </div>
             <div class="max-w-wide mx-auto mt pt-2 border-top flex sm:flex-col items-center justify-between gap-1 text-sm">
-              <span class="text-xs text-muted">
+              <span class="text-muted">
                 🎞️ <strong>A sovereign photo darkroom is on the way:</strong> Meet <strong>Reveal</strong>, an autonomous ingest, culling, and film rendering desktop workflow for photographers.
               </span>
               <a href="https://reveal.photos" class="btn outline small whitespace-nowrap">
@@ -419,10 +419,10 @@ const titleOverride =
                 <h3 class="mt-2 mb-2">Ephemeral</h3>
                 <div class="tier-price">
                   <span class="price-amount font-header bold">$0</span>
-                  <span class="text-2xs text-muted"> / no account needed</span>
+                  <span class="text-xs text-muted"> / no account needed</span>
                 </div>
-                <p class="text-xs text-muted mb-2">For a thought in flight, quick sharing, or a rough draft.</p>
-                <ul class="text-xs feature">
+                <p class=" text-muted mb-2">For a thought in flight, quick sharing, or a rough draft.</p>
+                <ul class=" feature">
                   <li>Instant web editor</li>
                   <li>Drag & drop PDF & text</li>
                   <li>Meticulous typography by default</li>
@@ -439,10 +439,10 @@ const titleOverride =
                 <h3 class="mt-2 mb-2">Explorer</h3>
                 <div class="tier-price">
                   <span class="price-amount font-serif bold">Free</span>
-                  <span class="text-2xs text-muted"> / forever</span>
+                  <span class="text-xs text-muted"> / forever</span>
                 </div>
-                <p class="text-xs text-muted mb-2">For slow web thinkers and note-taking craftspeople.</p>
-                <ul class="text-xs feature">
+                <p class=" text-muted mb-2">For slow web thinkers and note-taking craftspeople.</p>
+                <ul class=" feature">
                   <li>Personal profile <code>/@username</code></li>
                   <li class="flex items-center gap-0">
                     <Icon icon="obsidian" width="14px" height="14px" />
@@ -471,10 +471,10 @@ const titleOverride =
                 <h3 class="mt-2 mb-2">Official</h3>
                 <div class="tier-price">
                   <span class="price-amount font-serif bold">$80</span>
-                  <span class="text-2xs text-muted"> / year</span>
+                  <span class="text-xs text-muted"> / year</span>
                 </div>
-                <p class="text-xs text-muted mb-2">For authors, researchers, photographers, and artisans of thought.</p>
-                <ul class="feature text-xs">
+                <p class="text-muted mb-2">For authors, researchers, photographers, and artisans of thought.</p>
+                <ul class="feature">
                   <li><strong>Custom domain name</strong> (<code>domain: yourname.com</code>)</li>
                   <li><strong>Custom landing page</strong> (<code>permalink: /</code>)</li>
                   <li><strong>Mycelium visibility control</strong> (<code>mycelium: false</code>)</li>

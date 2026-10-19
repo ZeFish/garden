@@ -112,6 +112,7 @@ const renderResult = await runPipeline(
     isOwner: !!isOwner,
     cookieValue: note ? Astro.cookies.get(`stnd_gate_${note.raw.nano_id}`)?.value ?? null : null,
     env: root?.env,
+    url: Astro.url,
   },
 );
 const isLocked = renderResult.override;
