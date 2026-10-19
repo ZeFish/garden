@@ -1,0 +1,48 @@
+---
+/**
+ * SlideDeck Layout Component
+ *
+ * Server container for interactive presentation slide decks.
+ * Parses compiled markdown into discrete slides and mounts the client deck.
+ */
+import SlideDeckClient from "../client/SlideDeckClient.svelte";
+
+interface Props {
+  note: any;
+}
+
+const { note } = Astro.props;
+const root = (Astro.locals as any)?.root;
+
+// Render note to get compiled HTML with syntax highlighting, callouts, and embeds
+let contentHtml = "";
+try {
+  const rendered = await note.render({ root });
+  contentHtml = rendered?.html || "";
+} catch (e) {
+  console.error("SlideDeck: Failed to render note content", e);
+}
+
+// Split content into individual slides separated by <hr> tags
+const rawSlides = contentHtml
+  .split(/<hr\s*\/?>/i)
+  .map((s: string) => s.trim())
+  .filter((s: string) => s.length > 0);
+
+const slides = rawSlides.length > 0 ? rawSlides : [contentHtml];
+
+// Link to toggle to the regular continuous article reading mode
+const articleUrl = `${Astro.url.pathname}?view=article`;
+const title = note?.raw?.title || "Presentation";
+const theme = note?.raw?.frontmatter?.theme || "";
+---
+
+<div class="stnd-slides-root">
+  <SlideDeckClient
+    client:load
+    slides={slides}
+    title={title}
+    theme={theme}
+    articleUrl={articleUrl}
+  />
+</div>
