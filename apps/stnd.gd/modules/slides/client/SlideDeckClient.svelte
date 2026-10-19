@@ -127,7 +127,7 @@
 
     if (imgs.length === 0) {
       const hasH1 = slide.querySelector("h1");
-      const hasContent = slide.querySelector("ul, ol, table, pre");
+      const hasContent = slide.querySelector("ul, ol, table, pre:not(.frontmatter)");
       if (hasH1 && !hasContent) {
         slide.classList.add("stnd-layout-cover");
       }

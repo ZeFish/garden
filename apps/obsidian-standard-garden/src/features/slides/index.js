@@ -81,6 +81,23 @@ class SlidesFeature {
     reveal.addEventListener("ready", () => this.applyLayoutsAndFit());
     window.addEventListener("resize", this.resizeHandler);
 
+    // Watch for class changes when active slide changes
+    this.slidesObserver = new MutationObserver((mutations) => {
+      for (const m of mutations) {
+        if (m.type === "attributes" && m.attributeName === "class") {
+          const target = m.target;
+          if (target && target.tagName === "SECTION" && target.classList.contains("present")) {
+            this.layoutSlide(target);
+            this.fitSlide(target);
+          }
+        }
+      }
+    });
+    const slidesEl = reveal.querySelector(".slides");
+    if (slidesEl) {
+      this.slidesObserver.observe(slidesEl, { attributes: true, subtree: true, attributeFilter: ["class"] });
+    }
+
     // Initial pass: layout all slides and fit
     window.requestAnimationFrame(() => {
       this.applyLayoutsAndFit();
@@ -88,6 +105,10 @@ class SlidesFeature {
   }
 
   onExitSlides() {
+    if (this.slidesObserver) {
+      this.slidesObserver.disconnect();
+      this.slidesObserver = null;
+    }
     if (this.revealContainer) {
       this.revealContainer.removeEventListener("slidechanged", this.slideChangedHandler);
       const sections = this.revealContainer.querySelectorAll(".slides section");
@@ -154,7 +175,7 @@ class SlidesFeature {
     // Case 0: No images -> Check for cover slide
     if (imgs.length === 0) {
       const hasH1 = slide.querySelector("h1");
-      const hasContent = slide.querySelector("ul, ol, table, pre");
+      const hasContent = slide.querySelector("ul, ol, table, pre:not(.frontmatter)");
       if (hasH1 && !hasContent) {
         slide.classList.add("stnd-layout-cover");
       }
@@ -175,15 +196,15 @@ class SlidesFeature {
     });
 
     const nonMedia = Array.from(slide.children).filter(
-      (child) => !mediaElements.includes(child)
+      (child) => !mediaElements.includes(child) && !child.matches("pre.frontmatter")
     );
 
     const hasText = nonMedia.some((el) => {
-      return el.matches("h1, h2, h3, h4, h5, h6, p, ul, ol, blockquote, .callout, table, pre");
+      return el.matches("h1, h2, h3, h4, h5, h6, p, ul, ol, blockquote, .callout, table, pre:not(.frontmatter)");
     });
 
     // Case 1: Multiple images without rich text -> Comparison Gallery / Grid
-    if (mediaElements.length >= 2 && !slide.querySelector("ul, ol, table, pre, blockquote")) {
+    if (mediaElements.length >= 2 && !slide.querySelector("ul, ol, table, pre:not(.frontmatter), blockquote")) {
       const count = Math.min(mediaElements.length, 4);
       slide.classList.add("stnd-layout-gallery", `stnd-layout-gallery-${count}`);
 
@@ -239,73 +260,21 @@ class SlidesFeature {
 
   fitAllSlides() {
     if (!this.revealContainer) return;
-    const slidesContainer =
-      this.revealContainer.querySelector(".slides") || this.revealContainer;
-    const containerH = slidesContainer.clientHeight;
-    const containerW = slidesContainer.clientWidth;
-    if (containerH <= 0 || containerW <= 0) return;
-
     const allSlides = Array.from(
       this.revealContainer.querySelectorAll(".slides section")
     ).filter((s) => s.querySelectorAll("section").length === 0);
 
     for (const slide of allSlides) {
-      this.fitSlide(slide, containerH, containerW);
+      this.fitSlide(slide);
     }
   }
 
-  fitSlide(slide, containerH, containerW) {
+  fitSlide(slide) {
     if (!slide || !slide.isConnected) return;
-
-    if (!containerH || !containerW) {
-      const slidesContainer = slide.closest(".slides") || this.revealContainer;
-      if (!slidesContainer) return;
-      containerH = slidesContainer.clientHeight;
-      containerW = slidesContainer.clientWidth;
-    }
-    if (containerH <= 0 || containerW <= 0) return;
-
-    // In mobile portrait, vertical stacking + native touch scroll is vastly superior to shrinking text
-    const isPortrait = window.innerHeight > window.innerWidth;
-    if (isPortrait && window.innerWidth <= 768) {
-      slide.style.zoom = "";
-      slide.style.width = "";
-      return;
-    }
-
-    const currentZoom = parseFloat(slide.style.zoom) || 1;
-    const naturalH =
-      currentZoom === 1 ? slide.scrollHeight : Math.round(slide.scrollHeight / currentZoom);
-
-    // Only apply scale if content genuinely overflows the container vertically
-    if (naturalH > containerH + 10) {
-      const rawZoom = (containerH / naturalH) * 0.96;
-      // Clamp: keep legible (min 0.52), never upscale (max 1)
-      const finalZoom = Math.min(1, Math.max(0.52, Math.round(rawZoom * 100) / 100));
-
-      slide.style.zoom = String(finalZoom);
-      slide.style.width = `calc(100% / ${finalZoom})`;
-    } else {
-      slide.style.zoom = "";
-      slide.style.width = "";
-    }
-
-    // Handle images loading late
-    const images = slide.querySelectorAll("img");
-    images.forEach((img) => {
-      if (!img.complete && !img.dataset.stndSlideObserved) {
-        img.dataset.stndSlideObserved = "true";
-        img.addEventListener(
-          "load",
-          () => {
-            slide.style.zoom = "";
-            slide.style.width = "";
-            this.fitSlide(slide);
-          },
-          { once: true }
-        );
-      }
-    });
+    // Reveal handles responsive scaling natively. CSS zoom inside 3D transforms
+    // causes rasterization bugs in Electron/Chromium, so we ensure it remains clear.
+    slide.style.zoom = "";
+    slide.style.width = "";
   }
 }
 

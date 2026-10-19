@@ -19,7 +19,7 @@
   color: var(--color-foreground);
   border: 1px solid color-mix(in srgb, var(--color-foreground) 10%, transparent);
   border-radius: var(--radius-lg, 12px);
-  box-shadow: 0 16px 50px rgba(0, 0, 0, 0.12);
+  box-shadow: var(--shadow-lg);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -113,13 +113,13 @@
 
 .stnd-slide-content strong,
 .stnd-slide-content b {
-  color: var(--color-bold, var(--color-bold-default, inherit));
+  color: inherit;
   font-weight: var(--bold-weight, 600);
 }
 
 .stnd-slide-content em,
 .stnd-slide-content i {
-  color: var(--color-italic, var(--color-italic-default, inherit));
+  color: inherit;
 }
 
 .stnd-slide-content a {
@@ -265,7 +265,7 @@
   max-height: clamp(300px, 45vh, 520px);
   object-fit: contain;
   border-radius: var(--radius-m, 8px);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.16);
+  box-shadow: var(--shadow-lg);
 }
 
 /* 3. Hero Slide */
@@ -283,7 +283,7 @@
   max-width: 90%;
   object-fit: contain;
   border-radius: var(--radius-m, 8px);
-  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.2);
+  box-shadow: var(--shadow-lg);
   margin: 0 auto;
 }
 
@@ -318,7 +318,7 @@
   max-height: clamp(220px, 35vh, 440px);
   object-fit: contain;
   border-radius: var(--radius-m, 8px);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+  box-shadow: var(--shadow-md);
 }
 
 /* ─── Bottom Floating HUD Bar ─────────────────────────────────────────────── */

@@ -1535,6 +1535,7 @@ body.stnd-adapter .reveal .slides section.present {
 
 body.stnd-adapter .reveal .slides > section {
   font-family: var(--font-text) !important;
+  font-size: 22px !important;
   color: var(--color-foreground) !important;
   font-feature-settings: var(--font-feature, normal);
   font-variation-settings: var(--font-variation, normal);
@@ -1586,15 +1587,19 @@ body.stnd-adapter .reveal p {
   font-size: 0.95em;
 }
 
+body.stnd-adapter .reveal pre.frontmatter {
+  display: none !important;
+}
+
 body.stnd-adapter .reveal strong,
 body.stnd-adapter .reveal b {
-  color: var(--color-bold, var(--color-bold-default, inherit));
+  color: inherit !important;
   font-weight: var(--bold-weight, 600);
 }
 
 body.stnd-adapter .reveal em,
 body.stnd-adapter .reveal i {
-  color: var(--color-italic, var(--color-italic-default, inherit));
+  color: inherit !important;
 }
 
 body.stnd-adapter .reveal a {
@@ -1712,7 +1717,7 @@ body.stnd-adapter .slides-close-btn:hover {
 /* ─── iA Presenter-style Auto-Layouts for Standard Slides ─────────────── */
 
 /* 1. Cover / Title Slide */
-body.stnd-adapter .reveal .slides section.present.stnd-layout-cover {
+body.stnd-adapter .reveal .slides section.stnd-layout-cover.present {
   display: flex !important;
   flex-direction: column;
   justify-content: center;
@@ -1789,7 +1794,7 @@ body.stnd-adapter .reveal .stnd-slide-media :is(img, .image-embed, .internal-emb
   max-height: 520px !important;
   object-fit: contain !important;
   border-radius: var(--radius-m, 8px);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22);
+  box-shadow: var(--shadow-lg);
 }
 
 @media (max-width: 768px), (orientation: portrait) and (max-width: 900px) {
@@ -1818,7 +1823,7 @@ body.stnd-adapter .reveal .stnd-slide-media :is(img, .image-embed, .internal-emb
 }
 
 /* 3. Hero Slide (Single prominent image) */
-body.stnd-adapter .reveal .slides section.present.stnd-layout-hero {
+body.stnd-adapter .reveal .slides section.stnd-layout-hero.present {
   display: flex !important;
   flex-direction: column;
   align-items: center;
@@ -1833,7 +1838,7 @@ body.stnd-adapter .reveal .slides section.stnd-layout-hero :is(img, .image-embed
   max-width: 90% !important;
   object-fit: contain !important;
   border-radius: var(--radius-m, 8px);
-  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.28);
+  box-shadow: var(--shadow-lg);
   margin: 0 auto;
 }
 
@@ -1868,7 +1873,7 @@ body.stnd-adapter .reveal .stnd-images-grid :is(img, .image-embed, .internal-emb
   max-height: 480px !important;
   object-fit: contain !important;
   border-radius: var(--radius-m, 8px);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+  box-shadow: var(--shadow-md);
 }
 
 /* ─── Standard Design System: Mermaid Diagrams (Obsidian Adapter) ────────── */
