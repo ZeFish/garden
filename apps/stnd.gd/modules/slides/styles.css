@@ -46,6 +46,11 @@ body.stnd-slides-mode {
   box-sizing: border-box;
 }
 
+:fullscreen {
+  background-color: var(--color-background) !important;
+}
+
+.stnd-presentation-deck:fullscreen,
 .stnd-presentation-deck.is-fullscreen {
   width: 100vw !important;
   height: 100vh !important;
@@ -54,6 +59,14 @@ body.stnd-slides-mode {
   border-radius: 0 !important;
   border: none !important;
   aspect-ratio: unset !important;
+  background-color: var(--color-background) !important;
+  background: var(--color-background) !important;
+  color: var(--color-foreground) !important;
+}
+
+.stnd-presentation-deck::backdrop {
+  background-color: var(--color-background) !important;
+  background: var(--color-background) !important;
 }
 
 /* ─── Progress Track ──────────────────────────────────────────────────────── */

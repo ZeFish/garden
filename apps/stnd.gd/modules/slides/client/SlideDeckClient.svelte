@@ -54,11 +54,21 @@
   }
 
   function toggleFullscreen() {
-    if (!deckEl) return;
     if (!document.fullscreenElement) {
-      deckEl.requestFullscreen().catch(() => {});
+      // Prefer fullscreening document.documentElement so all theme tokens,
+      // data-theme attributes, and styles on <html> remain 100% active.
+      const target = document.documentElement || deckEl;
+      if (target?.requestFullscreen) {
+        target.requestFullscreen().catch(() => {
+          deckEl?.requestFullscreen().catch(() => {});
+        });
+      } else if (deckEl?.requestFullscreen) {
+        deckEl.requestFullscreen().catch(() => {});
+      }
     } else {
-      document.exitFullscreen().catch(() => {});
+      if (document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      }
     }
   }
 
@@ -225,15 +235,17 @@
     }
 
     const onFullscreenChange = () => {
-      isFullscreen = !!document.fullscreenElement;
+      isFullscreen = !!(document.fullscreenElement || document["webkitFullscreenElement"]);
     };
 
     window.addEventListener("keydown", handleKeydown);
     document.addEventListener("fullscreenchange", onFullscreenChange);
+    document.addEventListener("webkitfullscreenchange", onFullscreenChange);
 
     return () => {
       window.removeEventListener("keydown", handleKeydown);
       document.removeEventListener("fullscreenchange", onFullscreenChange);
+      document.removeEventListener("webkitfullscreenchange", onFullscreenChange);
     };
   });
 </script>
@@ -241,6 +253,7 @@
 <div
   class="stnd-presentation-deck"
   class:is-fullscreen={isFullscreen}
+  data-theme={theme || undefined}
   bind:this={deckEl}
   ontouchstart={handleTouchStart}
   ontouchend={handleTouchEnd}

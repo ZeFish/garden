@@ -37,7 +37,7 @@ const title = note?.raw?.title || "Presentation";
 const theme = note?.raw?.frontmatter?.theme || "";
 ---
 
-<div class="stnd-slides-root">
+<div class="stnd-slides-root" data-theme={theme || undefined}>
   <SlideDeckClient
     client:load
     slides={slides}
