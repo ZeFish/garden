@@ -16,6 +16,8 @@
   /** @type {HTMLElement | null} */
   let deckEl = $state(null);
   /** @type {HTMLElement | null} */
+  let stageEl = $state(null);
+  /** @type {HTMLElement | null} */
   let currentSlideEl = $state(null);
 
   let touchStartX = 0;
@@ -32,6 +34,9 @@
       currentIndex = index;
       if (typeof window !== "undefined") {
         window.location.hash = String(index + 1);
+      }
+      if (stageEl) {
+        stageEl.scrollTop = 0;
       }
     }
   }
@@ -206,6 +211,9 @@
     if (currentSlideEl) {
       applyLayout(currentSlideEl);
     }
+    if (stageEl) {
+      stageEl.scrollTop = 0;
+    }
   });
 
   onMount(() => {
@@ -246,7 +254,7 @@
   </div>
 
   <!-- Main Slide Stage -->
-  <div class="stnd-slide-stage">
+  <div class="stnd-slide-stage" bind:this={stageEl}>
     <article
       class="stnd-slide-content"
       bind:this={currentSlideEl}

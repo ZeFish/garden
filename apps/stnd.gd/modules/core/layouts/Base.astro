@@ -296,9 +296,9 @@ const metaSiteUrl = Author.getPublicBaseUrl(
             <slot name="footer-col-2" slot="trail-2" />
             <slot name="footer-col-3" slot="trail-3" />
         </Footer>
-        ) : (
+        ) : !className?.includes("stnd-slides") ? (
         <div class="h-8"></div>
-        )}
+        ) : null}
 
     <StndInit activeScopes={activeScopes} />
   </body>

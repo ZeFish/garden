@@ -191,7 +191,9 @@ const frontmatterVars = note?.cascadedFrontmatter || {};
 // Hiding the whole chrome to escape Standard's branding was the only option
 // before; a gardener who wants a header without our logo now says so directly.
 const gardenBrand = frontmatterVars['garden-brand'];
-const hideLayout = !!(gardenBrand === false || gardenBrand === 'false');
+const hideLayout =
+  !!(gardenBrand === false || gardenBrand === 'false') ||
+  !!(renderResult as any)?.hideLayout;
 const customBrand =
   typeof gardenBrand === 'string' && gardenBrand !== 'false' && gardenBrand.trim() !== ''
     ? gardenBrand.trim()
@@ -230,6 +232,7 @@ const customFavicon =
   theme={effectiveTheme}
   inlineStyle={inlineStyle}
   headExtras={headExtras}
+  class={(renderResult as any)?.className}
 >
   <!-- Header Actions (Share, Edit, Delete) - Only for database notes -->
   <Fragment slot="header-actions" class="flex gap-half" style="align-items: center;">

@@ -5,6 +5,8 @@ export interface NoteRenderDescriptor {
   override: boolean;
   Component: any;
   props: Record<string, any>;
+  hideLayout?: boolean;
+  className?: string;
 }
 
 /**
@@ -41,6 +43,8 @@ export default async function resolveSlidesType(
   return {
     ...descriptor,
     override: true,
+    hideLayout: true,
+    className: "stnd-slides-mode",
     Component: SlideDeck,
     props: {
       note: ctx.note,
