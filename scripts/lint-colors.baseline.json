@@ -1,7 +1,7 @@
 {
-  "apps/ÀVélo-stat/modules/dashboard/components/Dashboard.svelte": 2,
-  "apps/ÀVélo-stat/modules/stations/components/StationDetailView.svelte": 2,
-  "apps/ÀVélo-stat/modules/velo/components/BikeDetailView.svelte": 2,
+  "apps/avelo-stat/modules/dashboard/components/Dashboard.svelte": 2,
+  "apps/avelo-stat/modules/stations/components/StationDetailView.svelte": 2,
+  "apps/avelo-stat/modules/velo/components/BikeDetailView.svelte": 2,
   "apps/obsidian-chisel/src/features/daily-nav/styles.css": 6,
   "apps/obsidian-chisel/styles.css": 7,
   "apps/obsidian-standard-garden/src/features/feed/styles.css": 10,
