@@ -33,7 +33,10 @@ class StandardPlugin extends obsidian_1.Plugin {
     // Sync Obsidian's theme class to standard's data-theme attribute
     const syncTheme = () => {
       const isDark = document.body.classList.contains("theme-dark");
-      document.body.setAttribute("data-theme", isDark ? "dark" : "light");
+      const next = isDark ? "dark" : "light";
+      if (document.body.getAttribute("data-theme") !== next) {
+        document.body.setAttribute("data-theme", next);
+      }
     };
     syncTheme();
     this.themeObserver = new MutationObserver((mutations) => {
