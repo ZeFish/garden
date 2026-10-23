@@ -56,7 +56,22 @@ flowchart TD
 
 ---
 
-## 3. Spécification détaillée du Moteur 1 (CSS par Intention)
+## 3. Invariant & Règle d'Or : "Zero Orphan Token, Zero Orphan Utility"
+
+L'un des plus grands atouts de Standard réside dans ses tests de conformité stricts (comme `studio-coverage.test.mjs` qui vérifie que chaque token a un mockup dans le Studio).
+
+Cette même rigueur est appliquée à la documentation :
+1. **Couverture à 100% sans exception** :
+   - Chacun des 284 tokens déclarés (`tokens.yaml` et `_standard-01-token.scss`) doit appartenir à **une section intentionnelle canonique**.
+   - Chacune des ~960 classes générées (`_standard-50-utilities.scss` et `_standard-04-grid.scss`) doit être répertoriée dans sa section d'intention correspondante.
+   - Aucun token ni aucune classe ne doit être "orphelin" ou exister uniquement dans un dump généré obscur.
+2. **Test de conformité automatisé (`coverage-docs.test.mjs`)** :
+   - Un test unitaire scannera l'ensemble des tokens et classes réelles du paquet `@stnd/styles` et s'assurera qu'ils sont tous indexés dans la matrice documentaire.
+   - Si un développeur ou un agent ajoute un token ou une classe utility dans `@stnd/styles` sans lui donner sa place dans la documentation, **le build échoue**.
+
+---
+
+## 4. Spécification détaillée du Moteur 1 (CSS par Intention)
 
 Chaque page CSS doit obligatoirement proposer un tableau **Pierre de Rosette** mettant en vis-à-vis :
 1. L'intention fonctionnelle
