@@ -56,6 +56,59 @@ flowchart TD
 
 ---
 
+## 2. La Hiérarchie Réelle : Qu'est-ce que le Framework "Pur et Dur" ?
+
+Pour dissiper la confusion d'une liste plate de 26 paquets, l'écosystème Standard est formellement hiérarchisé en **3 cercles concentriques** :
+
+```mermaid
+flowchart TD
+  subgraph C1["1. LE CŒUR INVIOLABLE (Le Framework Pur et Dur)"]
+    direction LR
+    K1["@stnd/core & modules<br><i>L'Engine de modules, hooks virtuels, config</i>"]
+    K2["@stnd/styles & themes<br><i>Design tokens, Swiss grid, OKLCH, 34 thèmes</i>"]
+    K3["@stnd/ui & layout<br><i>Primitives d'interface, Base.astro, Header</i>"]
+    K4["@stnd/press<br><i>Compilateur Markdown, wikilinks, AST</i>"]
+  end
+
+  subgraph C2["2. LES SUPER-POUVOIRS APPLICATIFS (Extensions Officielles)"]
+    direction LR
+    E1["@stnd/launcher<br><i>Palette de commandes Cmd+K, raccourcis</i>"]
+    E2["@stnd/icon & fonts<br><i>Bibliothèque d'icônes SVG, Lottie, webfonts</i>"]
+    E3["@stnd/cloudflare & account<br><i>Edge runtime, D1 SQLite, R2, Better-Auth</i>"]
+    E4["@stnd/mcp<br><i>Serveur d'audit IA, linter des 8 lois</i>"]
+  end
+
+  subgraph C3["3. LES SATELLITES & OUTILS SPÉCIALISÉS (Plomberie & Expérimental)"]
+    direction LR
+    S1["@stnd/loader & ingest<br><i>Import Vault Obsidian, Notion, PDF/Word</i>"]
+    S2["@stnd/log<br><i>Télémétrie & structured logging</i>"]
+    S3["@stnd/client & dom<br><i>Scripts légers vanilla (zoom, copy button)</i>"]
+    S4["@stnd/art<br><i>Générateur d'avatars seed-based Svelte 5</i>"]
+    S5["@stnd/ai (paused) & @stnd/views (draft)<br><i>Expérimentations en cours</i>"]
+  end
+
+  C1 --> C2 --> C3
+```
+
+### Cercle 1 : Le Cœur Inviolable (4 Piliers)
+Ce sont les paquets sans lesquels une application Standard ne peut pas exister :
+1. **L'App Engine (`@stnd/core`, `@stnd/modules`)** : Gère le bootstrap Astro (`standard()`), la compilation des tranches verticales (`modules/*`), les hooks universels (`virtual:stnd/hooks`) et le respect des 8 Lois.
+2. **Le Système Visuel (`@stnd/styles`, `@stnd/themes`)** : Le reset sémantique (Layer 1), la grille suisse (Layer 2), l'échelle typographique mathématique, et le moteur OKLCH dérivé des 2 graines (`tokens.yaml`).
+3. **Les Primitives d'Interface (`@stnd/ui`, `@stnd/layout`)** : Les composants zéro-dépendance (`Dialog`, `Toast`, `Accordion`) et les squelettes de page (`Base.astro`, `Header.astro`).
+4. **Le Moteur Éditorial (`@stnd/press`)** : La raison d'être du framework : traiter le Markdown, le frontmatter, les wikilinks `[[Note]]` et l'AST en tant que citoyens de première classe.
+
+### Cercle 2 : Les Super-Pouvoirs Applicatifs
+Ce qui transforme un simple site en une application de classe mondiale :
+* **Palette de commande (`@stnd/launcher`)** : Recherche globale et raccourcis clavier unifiés.
+* **Actifs Visuels (`@stnd/icon`, `@stnd/fonts`)** : Gestionnaire typographique et 130+ icônes optimisées.
+* **Edge & Sessions (`@stnd/cloudflare`, `@stnd/account`)** : Persistance D1/R2 et authentification moderne.
+* **Vérification Machine (`@stnd/mcp`)** : L'ange gardien IA qui audite le code et applique les invariants.
+
+### Cercle 3 : Les Satellites & Outils Spécialisés
+Briques spécifiques d'importation (`@stnd/ingest`, `@stnd/loader`), de télémétrie (`@stnd/log`), micro-utilitaires DOM (`@stnd/dom`, `@stnd/client`) ou modules de labo.
+
+---
+
 ## 3. Invariant & Règle d'Or : "Zero Orphan Token, Zero Orphan Utility"
 
 L'un des plus grands atouts de Standard réside dans ses tests de conformité stricts (comme `studio-coverage.test.mjs` qui vérifie que chaque token a un mockup dans le Studio).
