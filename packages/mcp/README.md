@@ -42,7 +42,28 @@ The **Standard Framework MCP Server** (Model Context Protocol). It guides humans
 
 ## Running the Server
 
-### Via CLI
+### 1. Remote Endpoint (Zero Local Setup)
+
+The Standard MCP Server is deployed live on edge Cloudflare Workers via `stnd.build`:
+
+- **Endpoint URL**: `https://stnd.build/api/mcp`
+- **Supported Transports**: SSE (`text/event-stream` via GET) & JSON-RPC 2.0 (via POST) with full CORS headers.
+
+#### Remote Configuration for Cursor / Claude Desktop / Antigravity
+
+```json
+{
+  "mcpServers": {
+    "stnd-remote": {
+      "url": "https://stnd.build/api/mcp"
+    }
+  }
+}
+```
+
+### 2. Local StdIO Server (Offline / CI)
+
+#### Via CLI
 
 ```bash
 pnpm --filter @stnd/mcp start
@@ -50,7 +71,7 @@ pnpm --filter @stnd/mcp start
 node packages/mcp/bin/stnd-mcp.js
 ```
 
-### In Zed (`~/.config/zed/settings.json`)
+#### In Zed (`~/.config/zed/settings.json`)
 
 ```json
 {
@@ -63,7 +84,7 @@ node packages/mcp/bin/stnd-mcp.js
 }
 ```
 
-### In Claude Desktop (`claude_desktop_config.json`)
+#### In Claude Desktop (`claude_desktop_config.json`)
 
 ```json
 {
