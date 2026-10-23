@@ -5,6 +5,7 @@
  */
 
 import GuideManual from "../layouts/GuideManual.astro";
+import Icon from "@stnd/icon/Icon.astro";
 import { CHAPTERS, getGuidePages, pagesByChapter } from "../pages.js";
 
 export const prerender = false;
@@ -26,7 +27,7 @@ const chaptersWithPages = CHAPTERS.map((chapter) => ({
     class="guide-callout p-2 mb-4 bg-surface rounded text-xs border flex-between sm:flex-col gap-half items-center"
   >
     <div>
-      🌱 <strong>Gardener's Guide</strong> — Local-first publishing, Obsidian setup,
+      <Icon icon="ph:plant" width="1cap" height="1cap" class="inline-block mr-half text-accent" /><strong>Gardener's Guide</strong> — Local-first publishing, Obsidian setup,
       themes, and protocols.
     </div>
     <div class="text-3xs text-muted">

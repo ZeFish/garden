@@ -1,0 +1,168 @@
+/**
+ * Standard Framework - Style & Markup Auditor
+ * Enforces zero-literal-colors, component vocabulary, HTML utilities, and no-emoji rule.
+ */
+
+const EMOJI_REGEX = /\p{Extended_Pictographic}/u;
+const ALLOWED_TYPOGRAPHY = new Set(["©", "®", "™", "ℹ", "⚠", "▶", "◀", "▲", "▼", "↗", "↘", "↖", "↙", "→", "←", "↑", "↓", "↔", "↕", "✓", "✗", "✔", "✕", "·", "•", "—", "–"]);
+
+export function lintMarkup(content, filename = "inline") {
+  const issues = [];
+  const lines = content.split("\n");
+
+  lines.forEach((line, index) => {
+    const lineNum = index + 1;
+    const trimmed = line.trim();
+
+    // Skip comment lines
+    if (trimmed.startsWith("//") || trimmed.startsWith("/*") || trimmed.startsWith("*")) {
+      return;
+    }
+
+    // 1. Forbidden button classes (exact class match, not hyphenated like btn-primary-download)
+    const hasPrimaryClass = /class=["'][^"']*(?:^|\s)(?:btn-primary|primary)(?:\s|['"])/.test(line);
+    const isButtonElement = /<button\b|<a\s+[^>]*class=["'][^"']*\bbtn\b/i.test(line);
+
+    if (hasPrimaryClass && isButtonElement) {
+      issues.push({
+        file: filename,
+        line: lineNum,
+        rule: "component_vocabulary",
+        severity: "error",
+        message: "Found `.primary` or `.btn-primary` class on an action element. In Standard, a `button` is the primary action by default: NO class is needed."
+      });
+    }
+
+    // Match class="... secondary ..." or class="... btn-secondary ..." on buttons or cards
+    const hasSecondaryClass = /class=["'][^"']*(?:^|\s)(?:btn-secondary|secondary)(?:\s|['"])/.test(line);
+    if (hasSecondaryClass && (isButtonElement || /<article\b|<div\b|<span\b|<Icon\b/i.test(line))) {
+      issues.push({
+        file: filename,
+        line: lineNum,
+        rule: "component_vocabulary",
+        severity: "error",
+        message: "Found `.secondary` class. `.secondary` was renamed `.accent` across the Standard framework."
+      });
+    }
+
+    // 2. No Emojis in Interface Templates (README convention)
+    // Only flag in template markup or JSX/Svelte/Astro tags (not inside script strings that might be data)
+    if (EMOJI_REGEX.test(line) && (line.includes("<") || line.includes(">") || line.includes("title=") || line.includes("placeholder="))) {
+      // Exclude data-uris or comments
+      if (!line.includes("data:") && !line.includes("<!--")) {
+        const emojiMatch = line.match(/\p{Extended_Pictographic}/u);
+        const char = emojiMatch?.[0];
+        if (char && !ALLOWED_TYPOGRAPHY.has(char)) {
+          issues.push({
+            file: filename,
+            line: lineNum,
+            rule: "no_emoji_in_ui",
+            severity: "error",
+            message: `Found emoji (${char}) in UI template. Standard Convention: "No emoji in the interface: use the brand mark or an icon (@stnd/icon)."`
+          });
+        }
+      }
+    }
+
+    // 3. Hardcoded hex colors (skip SVG data uris, comments)
+    if (!line.includes("data:image/svg")) {
+      const hexMatch = line.match(/#[0-9a-fA-F]{3,8}\b/g);
+      if (hexMatch) {
+        const validHex = hexMatch.filter(h => /^#[0-9a-fA-F]{3}$|^#[0-9a-fA-F]{6}$|^#[0-9a-fA-F]{8}$/.test(h));
+        if (validHex.length > 0 && (line.includes("color") || line.includes("background") || line.includes("border") || line.includes("fill") || line.includes("style="))) {
+          issues.push({
+            file: filename,
+            line: lineNum,
+            rule: "no_literal_colors",
+            severity: "warning",
+            message: `Found literal hex color (${validHex.join(", ")}). Use semantic role tokens (e.g. var(--color-foreground), var(--color-surface), var(--color-accent)) or color-mix.`
+          });
+        }
+      }
+
+      // 4. rgb() or hsl()
+      if (/(rgba?|hsla?)\s*\(/i.test(line) && (line.includes("style=") || line.includes("color:") || line.includes("background:"))) {
+        issues.push({
+          file: filename,
+          line: lineNum,
+          rule: "no_literal_colors",
+          severity: "warning",
+          message: "Found literal rgb()/hsl() color. Use semantic role tokens (e.g. var(--color-foreground), var(--color-accent)) or color-mix(in oklch, ...)."
+        });
+      }
+    }
+
+    // 5. Fallback on framework tokens smell: var(--color-x, #fff)
+    const fallbackMatch = line.match(/var\(\s*(--color-[a-z0-9-]+|--space-[a-z0-9-]+)\s*,\s*[^)]+\)/g);
+    if (fallbackMatch) {
+      issues.push({
+        file: filename,
+        line: lineNum,
+        rule: "no_framework_fallbacks",
+        severity: "warning",
+        message: `Found fallback on framework token: ${fallbackMatch.join(", ")}. If the token exists the fallback is dead code; if not, add it to @stnd/styles.`
+      });
+    }
+
+    // 6. External CDNs (Zero 3rd-party CDN dependencies)
+    const cdnMatch = line.match(/<(?:script|link)\b[^>]*(?:src|href)=["'](https?:\/\/(?:cdn\.|unpkg\.|cdnjs\.|jsdelivr\.|fonts\.googleapis)[^"']+)["']/i);
+    if (cdnMatch) {
+      issues.push({
+        file: filename,
+        line: lineNum,
+        rule: "no_external_cdns",
+        severity: "error",
+        message: `Found external CDN reference (${cdnMatch[1]}). Standard Architecture forbids third-party CDNs. Self-host or use @stnd/fonts / @stnd/icon.`
+      });
+    }
+
+    // 7. Hardcoded Typography (Swiss typography scale enforcement)
+    if (line.includes("font-size:") || line.includes("font-family:")) {
+      const rawFontSize = line.match(/font-size:\s*(\d+px|\d+pt)/i);
+      const rawFontFamily = line.match(/font-family:\s*['"]?(Helvetica|Arial|Roboto|Inter|system-ui|sans-serif|monospace)['"]?/i);
+      if (rawFontSize && !line.includes("var(")) {
+        issues.push({
+          file: filename,
+          line: lineNum,
+          rule: "no_hardcoded_typography",
+          severity: "warning",
+          message: `Found hardcoded font size (${rawFontSize[1]}). Vanilla First: Use Swiss scale tokens (--text-title, --text-body, --text-meta) or utilities (.text-meta).`
+        });
+      }
+      if (rawFontFamily && !line.includes("var(")) {
+        issues.push({
+          file: filename,
+          line: lineNum,
+          rule: "no_hardcoded_typography",
+          severity: "warning",
+          message: `Found hardcoded font family (${rawFontFamily[1]}). Vanilla First: Use framework tokens (--font-sans, --font-mono) or utilities (.font-mono).`
+        });
+      }
+    }
+
+    // 8. Framework Redundancy (Vanilla First: Don't re-declare what @stnd/styles or utilities provide)
+    // Check for inline style="display: flex..." when utility .flex should be used
+    if (/style=["'][^"']*display:\s*flex\b[^"']*["']/.test(line)) {
+      issues.push({
+        file: filename,
+        line: lineNum,
+        rule: "no_framework_redundancy",
+        severity: "warning",
+        message: `Found inline \`display: flex\` in style attribute. Vanilla First: Use framework utility class \`class="flex"\` and spacing utilities instead of custom inline styles.`
+      });
+    }
+
+    // Check for re-declaring border-radius or padding on generic button or card selectors
+    if (/(?:^|\s)(?:button|\.card|article\.card)\s*\{[^}]*(?:border-radius|font-family):/i.test(line)) {
+      issues.push({
+        file: filename,
+        line: lineNum,
+        rule: "no_framework_redundancy",
+        severity: "warning",
+        message: `Redundant primitive styling on native elements. Native buttons and cards are already styled by @stnd/styles. Avoid custom overrides.`
+      });
+    }
+  });
+
+  return issues;
+}

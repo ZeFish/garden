@@ -1446,7 +1446,7 @@ Drawn after the incident of March 12. Ask me no questions.
 'The deepest layer of any system is a set of promises nobody reads until one breaks.',
 '---
 title: "Field Notes from the Kernel"
-theme: kernel
+theme: maker
 ---
 
 # Field Notes from the Kernel
@@ -1460,7 +1460,7 @@ My current kernel, four lines: ship beauty by default, charge friction to the sy
 Everything else is userspace.
 
 *Userspace, documented: [[how-to-write-a-readme-people-read]].*',
-'public', 'en', 0.81, '2026-04-30 08:08:00', '2026-04-30 08:08:00', '{"theme":"kernel"}'),
+'public', 'en', 0.81, '2026-04-30 08:08:00', '2026-04-30 08:08:00', '{"theme":"maker"}'),
 
 ('sd00016', 'debugging-at-2am', 'test-system-user', 'Debugging at 2 AM: A Field Guide',
 'The bug is never where the error is. At 2 AM, the bug is occasionally in the chair.',

@@ -39,18 +39,11 @@ class StandardPlugin extends obsidian_1.Plugin {
       }
     };
     syncTheme();
-    this.themeObserver = new MutationObserver((mutations) => {
-      for (const m of mutations) {
-        if (m.attributeName === "class") syncTheme();
-      }
-    });
-    this.themeObserver.observe(document.body, { attributes: true, attributeFilter: ["class"] });
+    this.registerEvent(this.app.workspace.on("css-change", syncTheme));
 
     // ─── Phase 1: Minimal Data Load ──────────────────────────────────────────
     // loadData() is the primary bottleneck if data.json is large.
-    const data = await this.loadData();
-    this.isFirstInstall = data === null;
-    this.settings = resolveSettings(data);
+    await this.loadSettings();
 
     // ─── Phase 2: Critical Visual Path ───────────────────────────────────────
     // Only load what's needed for the immediate theme and CSS injection.
@@ -189,7 +182,7 @@ class StandardPlugin extends obsidian_1.Plugin {
                 : addFolder(this.settings.excludedFolders, file.path);
               await this.saveSettings();
               this.publishStatus?.refreshAll?.();
-              window.stndRefreshMycelium?.();
+              window.stndRefreshMycelium?.(null, true);
               new obsidian_1.Notice(
                 own
                   ? `Garden: "${file.path}" is no longer ignored.`
@@ -380,11 +373,18 @@ class StandardPlugin extends obsidian_1.Plugin {
   }
 
   async onunload() {
-    for (const feature of this.features) {
-      if (feature.unload) await feature.unload();
-    }
-    if (this.themeObserver) this.themeObserver.disconnect();
     document.body.classList.remove("stnd");
+    document.body.removeAttribute("data-theme");
+    for (const feature of [...this.features].reverse()) {
+      try {
+        if (typeof feature.unload === "function") {
+          await feature.unload();
+        }
+      } catch (e) {
+        console.error("[Standard] Error unloading feature:", e);
+      }
+    }
+    this.features = [];
   }
 
   async activatePanel(viewId) {
@@ -433,21 +433,45 @@ class StandardPlugin extends obsidian_1.Plugin {
 
   async loadSettings() {
     const data = await this.loadData();
+    this.isFirstInstall = data === null;
     this.settings = resolveSettings(data);
 
-    // --- MIGRATION: Purge massive caches from data.json ---
-    // We moved these to external files to keep startup instantaneous.
+    // --- MIGRATION: Purge obsolete Chisel keys & massive caches from data.json ---
+    const OBSOLETE_KEYS = [
+      "scrollMap",
+      "enableScrollMap",
+      "seedbeds",
+      "enableSeedbeds",
+      "mediaManager",
+      "dailyNav",
+      "enableDailyNav",
+      "eink",
+      "enableEink",
+      "linkAssist",
+      "snippets",
+      "enableSnippets",
+      "hotFolder",
+      "interface",
+      "base64",
+      "enableBase64Fold",
+      "systemTray",
+      "enableTheme",
+      "themeCache",
+      "designSystem",
+    ];
     let needsPurge = false;
-    if (this.settings.themeCache) {
-      delete this.settings.themeCache;
-      needsPurge = true;
+    for (const key of OBSOLETE_KEYS) {
+      if (key in this.settings) {
+        delete this.settings[key];
+        needsPurge = true;
+      }
     }
     if (this.settings.snippets && this.settings.snippets.globalCache) {
       delete this.settings.snippets.globalCache;
       needsPurge = true;
     }
     if (needsPurge) {
-      console.log("[Standard] Purging heavy caches from data.json...");
+      console.log("[Standard] Purging obsolete keys from data.json...");
       await this.saveSettings();
     }
   }
@@ -455,8 +479,6 @@ class StandardPlugin extends obsidian_1.Plugin {
   async saveSettings() {
     await this.saveData(this.settings);
   }
-
-
 }
 
 module.exports = StandardPlugin;

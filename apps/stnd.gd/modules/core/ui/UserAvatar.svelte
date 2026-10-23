@@ -58,7 +58,7 @@
 
       {#if currentUser.role === "admin"}
         <button class="ghost" data-launcher-view="::admin">
-          <Icon icon="admin" class="secondary" />
+          <Icon icon="admin" class="accent" />
           <span>Administration</span>
         </button>
         <div class="dropdown-divider"></div>
@@ -86,9 +86,9 @@
   .user-quota-section {
     display: flex;
     flex-direction: column;
-    gap: var(--space-d8, 6px);
-    padding: var(--space-d8, 6px) 2px;
-    font-size: var(--scale-d4, 11px);
+    gap: var(--space-d8);
+    padding: var(--space-d8) 2px;
+    font-size: var(--text-meta);
     text-align: left;
   }
 
@@ -112,7 +112,7 @@
 
   .text-subtle {
     opacity: 0.85;
-    font-size: 10px;
+    font-size: var(--text-meta);
   }
 
   .quota-progress-track {
@@ -181,7 +181,7 @@
   /* Position dropdown UPWARDS when in bottom-left slot */
   :global(.stnd-slot-bl .user-dropdown) {
     top: auto !important;
-    bottom: calc(100% + var(--space-d2, 8px)) !important;
+    bottom: calc(100% + var(--space-d2)) !important;
     left: 0 !important;
     right: auto !important;
   }

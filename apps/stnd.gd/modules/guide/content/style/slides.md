@@ -23,7 +23,7 @@ To designate a note as a presentation, add `type: slide`, `type: slides`, or `ty
 ---
 title: "Product Architecture Review"
 type: presentation
-theme: kernel
+theme: maker
 visibility: public
 publish: true
 ---
@@ -31,7 +31,7 @@ publish: true
 
 ### Theme Inheritance
 
-Presentations automatically inherit the design identity of your chosen theme (`kernel`, `macos`, `avantgarde`, `editorial`, `reveal`, etc.). Typography, line heights, heading borders, callouts, and background colors are applied seamlessly across both Obsidian and the web.
+Presentations automatically inherit the design identity of your chosen theme (`maker`, `macos`, `avantgarde`, `editorial`, `reveal`, etc.). Typography, line heights, heading borders, callouts, and background colors are applied seamlessly across both Obsidian and the web.
 
 ---
 
@@ -136,7 +136,7 @@ Here is a ready-to-use template illustrating various slide layouts:
 ---
 title: "A Sovereign Web"
 type: presentation
-theme: kernel
+theme: maker
 visibility: public
 publish: true
 ---

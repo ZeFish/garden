@@ -2,7 +2,7 @@
 export const prerender = false;
 import Base from "@modules/core/layouts/Base.astro";
 import Writer from "@modules/editor/layouts/Writer.astro";
-import NoteCard from "@modules/note/layouts/Note.card.astro";
+import NoteCard from "@modules/core/ui/NoteCard.astro";
 import Icon from "@stnd/icon/Icon.astro";
 import { OBSIDIAN_PLUGIN_URL, OBSIDIAN_PLUGIN_IN_DIRECTORY } from "@modules/core/models/pluginLinks";
 import Log from "@stnd/log";
@@ -377,7 +377,7 @@ const titleOverride =
             </div>
             <div class="max-w-wide mx-auto mt pt-2 border-top flex sm:flex-col items-center justify-between gap-1 text-sm">
               <span class="text-muted">
-                🎞️ <strong>A sovereign photo darkroom is on the way:</strong> Meet <strong>Reveal</strong>, an autonomous ingest, culling, and film rendering desktop workflow for photographers.
+                <Icon icon="ph:film-strip" class="inline-block mr-half text-accent" width="1cap" height="1cap" /><strong>A sovereign photo darkroom is on the way:</strong> Meet <strong>Reveal</strong>, an autonomous ingest, culling, and film rendering desktop workflow for photographers.
               </span>
               <a href="https://reveal.photos" class="btn outline small whitespace-nowrap">
                 Discover Reveal &rarr;
@@ -742,7 +742,7 @@ const titleOverride =
     font-size: 0.85rem !important;
   }
   .temperament-card[data-theme="academic"] .badge {
-    font-family: monospace !important;
+    font-family: var(--font-mono) !important;
     border-radius: 3px !important;
     font-weight: 600 !important;
     padding: 2px 8px !important;

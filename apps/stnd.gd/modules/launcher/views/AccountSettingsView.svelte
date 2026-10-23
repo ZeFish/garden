@@ -159,7 +159,7 @@
   ];
 
   const extendedThemes = [
-    { id: "kernel", name: "Kernel", desc: "Épuré, classique et équilibré", tag: "Système" },
+    { id: "maker", name: "Maker", desc: "Épuré, classique et équilibré", tag: "Système" },
     { id: "apex", name: "Apex", desc: "Moderniste, précis et ultra-lisible" },
     { id: "avantgarde", name: "Avant-Garde", desc: "Audacieux, géométrique et éditorial" },
     { id: "book", name: "Book", desc: "Livre relié — Typographie de roman et lecture longue" },

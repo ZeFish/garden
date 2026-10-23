@@ -1,0 +1,48 @@
+{
+  "name": "@stnd/mcp",
+  "version": "0.1.0",
+  "description": "Standard Framework MCP Server — guides humans and AI with tokens, HTML utilities, hooks and architecture compliance audits",
+  "type": "module",
+  "bin": {
+    "stnd-mcp": "./bin/stnd-mcp.js"
+  },
+  "main": "./src/index.js",
+  "keywords": [
+    "mcp",
+    "standard",
+    "framework",
+    "ai",
+    "audit",
+    "tokens",
+    "utilities",
+    "hooks"
+  ],
+  "homepage": "https://standard.garden",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ZeFish/Standard.git",
+    "directory": "packages/mcp"
+  },
+  "author": "Francis Fontaine",
+  "license": "MIT",
+  "files": [
+    "bin/",
+    "src/",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "start": "node bin/stnd-mcp.js",
+    "test": "node tests/test-audit.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.1",
+    "@stnd/styles": "workspace:*",
+    "zod": "^3.24.2"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

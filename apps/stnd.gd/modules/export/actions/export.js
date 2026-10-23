@@ -35,7 +35,7 @@ const exportCurrentMarkdown = async () => {
 
 const exportCurrentWithAttachments = async () => {
   const { actions } = await import("astro:actions");
-  const { sanitizeFilename } = await import("../utils.js");
+  const { sanitizeFilename, downloadBlob } = await import("../utils.js");
   const { zipSync, strToU8 } = await import("fflate");
   const { getCurrentSlug } = await import("@modules/core/client/urls");
 
@@ -45,24 +45,41 @@ const exportCurrentWithAttachments = async () => {
     return;
   }
   window.toast("Preparing export...", "info");
-  const result = await actions.exportNoteWithAttachments({ slug });
-  if (result?.error) throw new Error(result.error.message || "Export failed");
-  const { note, attachments } = result.data;
+  const result = await actions.getNote({ slug });
+  const note = result?.data;
+  if (!note) {
+    window.toast("Note not found or access denied", "error");
+    return;
+  }
   const title = note.title || "untitled";
   const safeFilename = sanitizeFilename(title);
 
   const files = {};
   files[`${safeFilename}.md`] = strToU8(note.content || "");
 
-  if (attachments?.length) {
-    for (const attachment of attachments) {
-      const bytes = new Uint8Array(attachment.data);
-      files[`attachments/${attachment.filename}`] = bytes;
-    }
+  // Detect attachments referenced in note content
+  const attachmentMatches = Array.from(
+    (note.content || "").matchAll(/\/cdn\/(?:_s\/[^/]+\/)?([^\s"'<>?#)]+\/attachments\/([^\s"'<>?#)]+))/g),
+  );
+
+  if (attachmentMatches.length > 0) {
     window.toast(
-      `Exporting note with ${attachments.length} attachment${attachments.length > 1 ? "s" : ""}...`,
+      `Exporting note with ${attachmentMatches.length} attachment(s)...`,
       "info",
     );
+    for (const match of attachmentMatches) {
+      const src = match[0];
+      const filename = match[2];
+      try {
+        const res = await fetch(src, { credentials: "omit" });
+        if (res.ok) {
+          const arrayBuffer = await res.arrayBuffer();
+          files[`attachments/${filename}`] = new Uint8Array(arrayBuffer);
+        }
+      } catch (err) {
+        console.warn("Failed to fetch attachment for export:", filename, err);
+      }
+    }
   }
 
   const zipped = zipSync(files, { level: 6 });
@@ -73,7 +90,7 @@ const exportCurrentWithAttachments = async () => {
 
 const exportGarden = async () => {
   const { actions } = await import("astro:actions");
-  const { sanitizeFilename, makeUniqueFilename } = await import("../utils.js");
+  const { sanitizeFilename, makeUniqueFilename, downloadBlob } = await import("../utils.js");
   const { zipSync, strToU8 } = await import("fflate");
   const { userStore } = await import("@modules/core/models/User");
 
@@ -83,10 +100,10 @@ const exportGarden = async () => {
     return;
   }
   window.toast("Preparing garden export... This may take a moment.", "info");
-  const result = await actions.exportGarden();
-  if (result?.error) throw new Error(result.error.message || "Export failed");
-  const { notes, username } = result.data;
-  if (!notes?.length) {
+  const result = await actions.listMyNotes({ limit: 100 });
+  const notes = result?.data?.notes || [];
+
+  if (!notes.length) {
     window.toast("No notes to export", "error");
     return;
   }
@@ -101,21 +118,14 @@ const exportGarden = async () => {
     const safeName = makeUniqueFilename(baseName, used);
     used.add(safeName);
 
-    if (note.attachments?.length) {
-      files[`${safeName}/${safeName}.md`] = strToU8(note.content || "");
-      for (const attachment of note.attachments) {
-        const bytes = new Uint8Array(attachment.data);
-        files[`${safeName}/attachments/${attachment.filename}`] = bytes;
-      }
-    } else {
-      files[`${safeName}.md`] = strToU8(note.content || "");
-    }
+    files[`${safeName}.md`] = strToU8(note.content || "");
   }
 
   const zipped = zipSync(files, { level: 6 });
   const zipBlob = new Blob([zipped], { type: "application/zip" });
   const localDate = new Date().toLocaleDateString("en-CA");
-  const zipFilename = `${sanitizeFilename(username || "garden")}-export-${localDate}.zip`;
+  const username = currentUser.username || "garden";
+  const zipFilename = `${sanitizeFilename(username)}-export-${localDate}.zip`;
   downloadBlob(zipBlob, zipFilename);
   window.toast(`Exported ${notes.length} notes successfully!`, "success");
 };
@@ -143,9 +153,9 @@ const exportCommands = [
   {
     trigger: "::export-with-attachments",
     meta: {
-      title: "Export note + attachments (ZIP)",
-      desc: "Download the current note and its images as a zip",
-      icon: "ph:download",
+      title: "Export note with attachments",
+      desc: "Download current note and media as ZIP",
+      icon: "ph:file-archive",
       context: "note",
     },
     action: wrap(exportCurrentWithAttachments),
@@ -153,13 +163,10 @@ const exportCommands = [
   {
     trigger: "::export-my-garden",
     meta: {
-      title: "Export my garden (ZIP)",
-      desc: "Download all your notes and attachments as a zip",
-      icon: "ph:download",
-      // Account-wide, unlike ::export/::export-with-attachments which act on
-      // the current note and stay reader-visible everywhere.
+      title: "Export my garden",
+      desc: "Download all notes in your garden as ZIP",
+      icon: "ph:archive-box",
       context: "garden",
-      requireAuth: true,
     },
     action: wrap(exportGarden),
   },

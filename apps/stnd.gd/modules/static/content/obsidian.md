@@ -73,7 +73,7 @@ This is per-note theming. One note can be a Swiss poster. The next can be a quie
 
 A theme is just a snippet — a note with colors, fonts, and rhythm defined in CSS variables. Apply it to any note with `theme: my-theme` in frontmatter. In Obsidian, you can also use `cssclasses: [my-theme]` for local preview — but only the `theme:` field carries over to the web.
 
-We ship over 30 built-in themes to start from — `forest`, `book`, `kernel`, `swiss`, `editorial`, `baroque`, `mono`, `avantgarde`, and many more. Each one a different voice for your words.
+We ship over 30 built-in themes to start from — `forest`, `book`, `maker`, `swiss`, `editorial`, `baroque`, `mono`, `avantgarde`, and many more. Each one a different voice for your words.
 
 ---
 

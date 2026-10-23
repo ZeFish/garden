@@ -170,7 +170,7 @@
   }
 
   .note-actions__trigger {
-    /* Must sit above Note.card.astro's .note-title a::after stretched-link
+    /* Must sit above NoteCard.astro's .note-title a::after stretched-link
        overlay (z-index: 1) or clicks land on the link instead of this button. */
     position: relative;
     z-index: 2;

@@ -71,7 +71,6 @@
     "dompurify": "^3.4.11",
     "fflate": "^0.8.3",
     "html-to-md": "^0.8.8",
-    "jszip": "^3.10.1",
     "kysely": "^0.29.2",
     "kysely-d1": "^0.4.0",
     "linkedom": "^0.18.12",

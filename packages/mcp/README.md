@@ -1,0 +1,87 @@
+---
+title: "@stnd/mcp"
+aliases: []
+created: 2026-10-23 13:15
+modified: 2026-10-23 13:15
+last_audited: 2026-10-23
+audit_interval_days: 90
+next_audit: 2027-01-21
+audit_priority: 4
+maturity: sprout
+mode: read
+publish: true
+status: active
+tags:
+  - package
+  - stnd
+  - mcp
+  - ai
+theme: maker
+type: package
+visibility: public
+---
+
+# @[stnd](../README)/mcp
+
+The **Standard Framework MCP Server** (Model Context Protocol). It guides humans and AI coding agents by exposing the core laws, unified hooks specifications, CSS design tokens, HTML utility classes, and real-time architectural compliance auditors.
+
+## Features
+
+- **Resources (`stnd://...`)**:
+  - `stnd://framework/laws` — The 8 non-negotiable laws and conventions of the Utopie ecosystem.
+  - `stnd://framework/hooks` — Unified Hooks system reference (`runHook`, `runPipeline`, UI slots `<Hook />`, Action extensions, and the `server: true` rule).
+  - `stnd://framework/tokens` — Live extract of all official CSS variables and OKLCH color roles from `@stnd/styles`.
+  - `stnd://framework/utilities` — Standard HTML utility classes (Swiss grid `1-12`, hybrid spacing scale, typographic steps, borders, elevation) and semantic component vocabulary (`button`, `article.card`, `.btn-group`, `.badge`, `.tag`).
+- **Tools**:
+  - `stnd_get_utilities` — Search HTML utilities and semantic component patterns with markup examples.
+  - `stnd_get_tokens` — Search design tokens by category (`color`, `token`, `typography`, `grid`) or keyword.
+  - `stnd_get_hooks_info` — Retrieve signatures and rules for logic hooks, pipelines, and action extensions.
+  - `stnd_audit_app` — Run a complete architectural audit of an application (e.g. `apps/stnd.gd`).
+  - `stnd_audit_module` — Audit an individual vertical slice in `modules/*`.
+  - `stnd_lint_markup` — Validate HTML, Astro, or Svelte snippets for forbidden button classes, literal colors, and token smells.
+
+## Running the Server
+
+### Via CLI
+
+```bash
+pnpm --filter @stnd/mcp start
+# or directly:
+node packages/mcp/bin/stnd-mcp.js
+```
+
+### In Zed (`~/.config/zed/settings.json`)
+
+```json
+{
+  "context_servers": {
+    "stnd": {
+      "command": "node",
+      "args": ["/Users/francisfontaine/Documents/GitHub/utopie/packages/mcp/bin/stnd-mcp.js"]
+    }
+  }
+}
+```
+
+### In Claude Desktop (`claude_desktop_config.json`)
+
+```json
+{
+  "mcpServers": {
+    "stnd": {
+      "command": "node",
+      "args": ["/Users/francisfontaine/Documents/GitHub/utopie/packages/mcp/bin/stnd-mcp.js"]
+    }
+  }
+}
+```
+
+## Architecture Audit Rules
+
+The auditor enforces the invariants defined in the root README:
+1. **Law #1**: No backward compatibility shims.
+2. **Law #3**: `.astro` files hold no business logic (queries and mutations belong in domain models or actions).
+3. **Law #4**: Vertical slices & one-way dependency flow (feature modules must never import from sibling feature modules).
+4. **Law #5**: Minimal `src/` (feature logic belongs in `modules/`).
+5. **Component Vocabulary**: Zero-class `button` is the primary action (no `.primary`), `.secondary` renamed to `.accent`, `article.card` with header/body/footer structure.
+6. **Styling Rules**: Zero literal hex/rgb colors, no fallback smell on framework tokens (`var(--x, fallback)`).

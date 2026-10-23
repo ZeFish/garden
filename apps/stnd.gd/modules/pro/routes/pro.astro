@@ -256,7 +256,9 @@ const isFreeUser = currentUser?.isAuthenticated && !isPaid;
 
       <div class="personas-grid">
         <div class="persona-card">
-          <div class="persona-avatar">✍️</div>
+          <div class="persona-avatar">
+            <Icon icon="ph:pen-nib" width="24" height="24" />
+          </div>
           <h4 class="persona-role mb-1">The Independent Essayist</h4>
           <p class="persona-quote muted small">
             "I moved away from Substack and Medium algorithms. On Standard Pro,
@@ -272,7 +274,9 @@ const isFreeUser = currentUser?.isAuthenticated && !isPaid;
         </div>
 
         <div class="persona-card">
-          <div class="persona-avatar">🔬</div>
+          <div class="persona-avatar">
+            <Icon icon="ph:flask" width="24" height="24" />
+          </div>
           <h4 class="persona-role mb-1">The Researcher & Academic</h4>
           <p class="persona-quote muted small">
             "I drop PDFs, research papers, and book extracts directly into my
@@ -288,7 +292,9 @@ const isFreeUser = currentUser?.isAuthenticated && !isPaid;
         </div>
 
         <div class="persona-card">
-          <div class="persona-avatar">🌿</div>
+          <div class="persona-avatar">
+            <Icon icon="ph:plant" width="24" height="24" />
+          </div>
           <h4 class="persona-role mb-1">The Quiet Thinker</h4>
           <p class="persona-quote muted small">
             "I write for myself first. Standard Pro is my digital atelier: 90%
@@ -742,8 +748,8 @@ const isFreeUser = currentUser?.isAuthenticated && !isPaid;
   }
 
   .preview-address {
-    font-family: var(--font-monospace);
-    font-size: 11px;
+    font-family: var(--font-mono);
+    font-size: var(--text-meta);
     color: var(--color-muted);
     margin-left: 4px;
     overflow: hidden;
@@ -762,7 +768,7 @@ const isFreeUser = currentUser?.isAuthenticated && !isPaid;
   }
 
   .preview-meta {
-    font-size: 11px;
+    font-size: var(--text-meta);
     color: var(--color-muted);
   }
 
@@ -778,7 +784,7 @@ const isFreeUser = currentUser?.isAuthenticated && !isPaid;
     gap: 4px;
     padding: 3px 8px;
     border-radius: 4px;
-    font-size: 11px;
+    font-size: var(--text-meta);
     font-weight: 500;
     background: var(--color-surface);
     border: var(--border);

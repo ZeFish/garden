@@ -1,0 +1,53 @@
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { auditApplication } from "../src/auditors/app-auditor.js";
+import { extractTokens } from "../src/data/tokens.js";
+import { UTILITIES } from "../src/data/utilities.js";
+import { HOOKS_SPEC } from "../src/data/hooks.js";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const STND_GD_PATH = path.resolve(__dirname, "../../../apps/stnd.gd");
+
+console.log("=== 1. Checking Design Tokens Extractor ===");
+const tokens = extractTokens();
+console.log(`Extracted ${tokens.length} design tokens (e.g., ${tokens.slice(0, 3).map(t => t.name).join(", ")})`);
+
+console.log("\n=== 2. Checking HTML Utilities & Semantics ===");
+console.log(`Registered ${UTILITIES.length} utility categories with ${UTILITIES.reduce((acc, c) => acc + c.classes.length, 0)} classes/components`);
+
+console.log("\n=== 3. Checking Unified Hooks Spec ===");
+console.log(`Hooks spec loaded: ${HOOKS_SPEC.types.length} hook types and ${HOOKS_SPEC.rules.length} enforcement rules`);
+
+console.log("\n=== 4. Auditing Standard Garden (apps/stnd.gd) ===");
+const report = auditApplication(STND_GD_PATH);
+
+console.log(`App Audit Status: ${report.complianceStatus}`);
+console.log(`Total Issues: ${report.totalIssues} (${report.errorsCount} errors, ${report.warningsCount} warnings)`);
+console.log(`Laws Summary:`, JSON.stringify(report.lawsSummary, null, 2));
+console.log(`Total Modules Scanned: ${report.modulesAudit.length}`);
+console.log(`Total Hooks Discovered: ${report.hooksRegistry.length}`);
+
+// Print hook discovery summary
+console.log("\nRegistered Hooks in standard.garden:");
+const hookCounts = {};
+for (const h of report.hooksRegistry) {
+  hookCounts[h.hook] = (hookCounts[h.hook] || 0) + 1;
+}
+for (const [hook, count] of Object.entries(hookCounts)) {
+  console.log(`  - ${hook}: ${count} registration(s)`);
+}
+
+// Print module issues if any
+const failedModules = report.modulesAudit.filter(m => m.issues.length > 0);
+if (failedModules.length > 0) {
+  console.log(`\nModules with findings (${failedModules.length}):`);
+  for (const m of failedModules) {
+    console.log(`\n[${m.moduleName}] Status: ${m.status}`);
+    for (const issue of m.issues) {
+      console.log(`  - [${issue.severity.toUpperCase()}] ${issue.rule}: ${issue.message}`);
+      if (issue.file) console.log(`    at: ${path.relative(STND_GD_PATH, issue.file)}${issue.line ? `:${issue.line}` : ""}`);
+    }
+  }
+} else {
+  console.log("\nAll modules passed with zero issues!");
+}

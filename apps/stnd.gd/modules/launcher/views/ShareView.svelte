@@ -91,14 +91,16 @@
     <!-- Empty State -->
     <div class="center-content py-3">
       <div class="text-center rhythm-compact">
-        <div class="display warning text-center" style="font-size: 2.5rem;">⚠️</div>
+        <div class="display warning text-center flex justify-center mb-half">
+          <Icon icon="ph:warning-circle" width="2.5rem" height="2.5rem" />
+        </div>
         <h3 class="mb-half">No Note to Share</h3>
         <p class="muted small mb-0">Navigate to a note page to share it.</p>
       </div>
     </div>
   {:else}
-    <!-- Short Link Card (Primary) -->
-    <article class="card share-card primary">
+    <!-- Short Link Card -->
+    <article class="card share-card">
       <header>
         <h3>Short Link</h3>
         <Icon icon="ph:link" width="1cap" height="1cap" />
@@ -115,8 +117,8 @@
       </footer>
     </article>
 
-    <!-- Full Link Card (Secondary) -->
-    <article class="card share-card secondary">
+    <!-- Full Link Card -->
+    <article class="card share-card">
       <header>
         <h3>Full Link</h3>
         <Icon icon="ph:link-simple" width="1cap" height="1cap" />

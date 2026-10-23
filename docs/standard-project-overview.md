@@ -624,7 +624,7 @@ tokens.yaml + theme.scss
 
 The canonical token list lives in a single file (`packages/utils/theme-tokens.js`), read by every consumer, and the body class in the DOM tells you which layer is active (`.stnd-adapter`, `[data-theme="forest"]`).
 
-**Theme catalogue.** The repository holds 27 theme folders (26 authored from a `tokens.yaml`, plus the hand-written `eink`), among them `humanist`, `book`, `frank`, `calm`, `documentation`, `occult`, `editorial`, `academic`, `gallery`, `international`, `blueprint`, `manifeste`, `venetian`, `forest`, `federal`, `apex`, `avantgarde`, `chalky`, `claude`, `contrast`, `dev`, `dyslexia`, `eink`, `kernel`, `mono`, `reveal` and `2064`. The public site advertises 34 native themes (see 10.4).
+**Theme catalogue.** The repository holds 27 theme folders (26 authored from a `tokens.yaml`, plus the hand-written `eink`), among them `humanist`, `book`, `frank`, `calm`, `documentation`, `occult`, `editorial`, `academic`, `gallery`, `international`, `blueprint`, `manifeste`, `venetian`, `forest`, `federal`, `apex`, `avantgarde`, `chalky`, `claude`, `contrast`, `dev`, `dyslexia`, `eink`, `maker`, `mono`, `reveal` and `2064`. The public site advertises 34 native themes (see 10.4).
 
 ### 8.6 The press
 

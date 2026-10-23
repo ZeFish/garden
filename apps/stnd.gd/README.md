@@ -15,7 +15,7 @@ tags:
   - projet
   - stnd
   - garden
-theme: kernel
+theme: maker
 type: project
 visibility: private
 ---

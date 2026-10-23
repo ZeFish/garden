@@ -1,0 +1,84 @@
+/**
+ * Standard Framework - The Non-Negotiable Laws and Core Conventions.
+ * Source of truth: root README.md & .agents/rules/standard.md
+ */
+
+export const LAWS = [
+  {
+    number: 1,
+    title: "No backward compatibility",
+    summary: "Pre-release software. No shims, no legacy aliases, no deprecation warnings. If an API evolves, update all consumers cleanly.",
+    rationale: "Prevents code bloat and architectural drift."
+  },
+  {
+    number: 2,
+    title: "DRY (Don't Repeat Yourself)",
+    summary: "Reuse before you write. Search packages and existing utilities before introducing new abstractions.",
+    rationale: "Keeps the surface area minimal and maintainable."
+  },
+  {
+    number: 3,
+    title: ".astro holds no logic",
+    summary: "All database interactions, queries, mutations, and domain calculations live in domain models (e.g., modules/core/models/) or action handlers (actions.ts). .astro files only handle template rendering and prop pass-through.",
+    rationale: "Guarantees clean presentation, testability, and portability across edge renderers."
+  },
+  {
+    number: 4,
+    title: "Vertical-slice modules",
+    summary: "Application code is encapsulated in feature folders (modules/*). Features only import from foundation spine (modules/core/) or @stnd/* packages. Sibling feature modules must NEVER import from each other directly.",
+    rationale: "Allows features to be enabled, disabled, or extracted without cascading breakages."
+  },
+  {
+    number: 5,
+    title: "src/ minimal",
+    summary: "Application code lives in modules/. src/ is kept completely minimal, acting only as the Astro entry point.",
+    rationale: "Keeps the architecture modular and declarative via index.module.js."
+  },
+  {
+    number: 6,
+    title: "Agent Lock",
+    summary: "Never touch lines marked `// @agents lock true` without explicit permission from Francis.",
+    rationale: "Protects critical runtime or security boundaries."
+  },
+  {
+    number: 7,
+    title: "Fatal Errors",
+    summary: "Every fatal error must document a page on stnd.build.",
+    rationale: "Self-healing documentation for developers and AI."
+  },
+  {
+    number: 8,
+    title: "Build & Secrets",
+    summary: "Always verify changes with `pnpm build`. Secrets must never be committed to wrangler.toml (use .dev.vars locally, `wrangler secret put` in production).",
+    rationale: "Prevents edge build breakage and credential leaks."
+  }
+];
+
+export const CONVENTIONS = {
+  markdown: {
+    rule: "Never hard-wrap lines in any .md file.",
+    detail: "Write each paragraph as a single continuous line. Only break for headings, list items, code blocks, tables, or intentional new paragraphs. In Obsidian, hard line breaks render as <br> and break the layout."
+  },
+  components: {
+    rule: "Vanilla First: Components must be as close to semantic vanilla HTML as possible.",
+    philosophy: "The Standard framework (@stnd/styles) already styles native HTML elements (buttons, inputs, select, dialog, table, typography, cards). Avoid custom CSS. Use semantic HTML first, standard utilities for layout, and keep custom <style> blocks minimal or non-existent. Forbid redundancy with the framework.",
+    button: {
+      default: "A `button` is the primary action by default. There is NO `.primary` class.",
+      variants: [".accent", ".outline", ".ghost", ".link", ".destructive", ".icon"],
+      notes: "`.secondary` was renamed `.accent`. Buttons always live in a card's `footer` or a `.btn-group`, never loose in a body. Never re-declare border-radius, padding, or font-family on buttons."
+    },
+    card: {
+      structure: "`article.card` with an optional `header` (title + icon outside heading sized 1cap x 1cap), a plain `div` for body (explanatory text goes here, never in header), and optional `footer` (.flex-right / .flex-left)."
+    },
+    noEmoji: "No emoji in the interface: use the brand mark or an icon (@stnd/icon)."
+  },
+  styling: {
+    rule: "Vanilla First, zero literal colors, and zero framework redundancy.",
+    vanillaFirst: "Rely on @stnd/styles base elements. Do not author custom CSS that re-implements what the framework or utility classes (.flex, .grid-12, .items-center, .gap-*, .text-meta) already provide.",
+    colors: "No hex (#...), rgb(), rgba(), or hsl(). Use semantic roles (--color-foreground, --color-muted, --color-surface, --color-hover, --color-on-accent, --color-error/warning/success) and derive tints with `color-mix(in oklch, var(--color-x) 10%, transparent)`.",
+    typography: "No hardcoded font-family or font-size in pixels/points. Use Swiss scale tokens (--font-sans, --font-mono, --text-title, --text-body, --text-meta) or typography utility classes.",
+    spacing: "Use --space-N / --space-dN (multiples/divisions of baseline), --radius, --radius-sm, --radius-lg, --font-*, --z-*.",
+    fallbacks: "A `var(--x, fallback)` on a framework token is a smell. If it exists the fallback is dead code; if not, the name is invented. Missing tokens are framework gaps to add to @stnd/styles, not local ad-hoc variables.",
+    cdns: "Zero external CDNs. All scripts, fonts, and assets must be self-hosted or imported via @stnd/* packages."
+  }
+};

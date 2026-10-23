@@ -113,3 +113,16 @@
   background: var(--color-accent-hover, #2563eb);
   color: #fff;
 }
+
+/* Note download row & buttons */
+.note-download-row {
+  margin: var(--space-6, 2.5rem) 0 var(--space-4, 1.5rem) 0;
+  display: flex;
+  justify-content: center;
+}
+
+body.stnd-download-disabled [data-note-download],
+body.stnd-download-disabled .note-download-row {
+  display: none !important;
+}
+

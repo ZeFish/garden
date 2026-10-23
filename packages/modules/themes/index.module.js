@@ -29,7 +29,7 @@ export default {
     "@stnd/themes/frank",
     "@stnd/themes/candy",
     "@stnd/themes/pulp",
-    "@stnd/themes/kernel",
+    "@stnd/themes/maker",
 
     // Dev-only / experimental variants (excluded in production)
     ...(isDev

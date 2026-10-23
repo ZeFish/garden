@@ -6,9 +6,10 @@
  * this one note; the page then reloads and the server renders the note. Nothing
  * about the note is in the page until then, so there is nothing to read here.
  */
-(function () {
+function initPasswordGate() {
   const gate = document.querySelector('.password-gate');
-  if (!gate) return;
+  if (!gate || gate.dataset.wired) return;
+  gate.dataset.wired = 'true';
 
   const noteId = gate.dataset.gateId || '';
   const form = gate.querySelector('.password-gate__form');
@@ -17,6 +18,7 @@
   const submitBtn = gate.querySelector('.password-gate__submit');
 
   function showError(msg) {
+    if (!errorEl) return;
     errorEl.textContent = msg;
     errorEl.classList.add('visible');
     gate.classList.remove('shake');
@@ -25,13 +27,13 @@
     gate.classList.add('shake');
   }
 
-  form.addEventListener('submit', async (e) => {
+  form?.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const password = input.value;
+    const password = input?.value;
     if (!password) return;
 
-    submitBtn.disabled = true;
-    errorEl.classList.remove('visible');
+    if (submitBtn) submitBtn.disabled = true;
+    errorEl?.classList.remove('visible');
     try {
       const res = await fetch('/gate/unlock', {
         method: 'POST',
@@ -47,14 +49,22 @@
         showError('Too many attempts. Wait a few minutes and try again.');
       } else if (res.status === 401) {
         showError('Wrong password.');
-        input.select();
+        input?.select();
       } else {
         showError('Something went wrong. Try again.');
       }
     } catch {
       showError('Could not reach the server. Try again.');
     } finally {
-      submitBtn.disabled = false;
+      if (submitBtn) submitBtn.disabled = false;
     }
   });
-})();
+}
+
+// Attach on initial DOM ready and on every client-side page load (View Transitions)
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initPasswordGate);
+} else {
+  initPasswordGate();
+}
+document.addEventListener('astro:page-load', initPasswordGate);

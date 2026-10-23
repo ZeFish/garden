@@ -5,7 +5,7 @@ modified: 2026-09-12
 mode: read
 publish: false
 tags: []
-theme: kernel
+theme: maker
 type: note
 visibility: private
 ---
