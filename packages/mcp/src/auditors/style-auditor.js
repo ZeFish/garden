@@ -19,11 +19,12 @@ export function lintMarkup(content, filename = "inline") {
       return;
     }
 
-    // 1. Forbidden button classes (exact class match, not hyphenated like btn-primary-download)
-    const hasPrimaryClass = /class=["'][^"']*(?:^|\s)(?:btn-primary|primary)(?:\s|['"])/.test(line);
+    // 1. Forbidden button and component classes
+    const classMatch = line.match(/class=["']([^"']+)["']/i);
+    const classes = classMatch ? classMatch[1].split(/\s+/) : [];
     const isButtonElement = /<button\b|<a\s+[^>]*class=["'][^"']*\bbtn\b/i.test(line);
 
-    if (hasPrimaryClass && isButtonElement) {
+    if (isButtonElement && (classes.includes("primary") || classes.includes("btn-primary"))) {
       issues.push({
         file: filename,
         line: lineNum,
@@ -33,9 +34,7 @@ export function lintMarkup(content, filename = "inline") {
       });
     }
 
-    // Match class="... secondary ..." or class="... btn-secondary ..." on buttons or cards
-    const hasSecondaryClass = /class=["'][^"']*(?:^|\s)(?:btn-secondary|secondary)(?:\s|['"])/.test(line);
-    if (hasSecondaryClass && (isButtonElement || /<article\b|<div\b|<span\b|<Icon\b/i.test(line))) {
+    if (classes.includes("secondary") || classes.includes("btn-secondary")) {
       issues.push({
         file: filename,
         line: lineNum,

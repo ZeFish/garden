@@ -1,0 +1,2583 @@
+[
+  {
+    "name": "--color-light-background",
+    "description": "Light mode root page background seed (`white`).",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "white"
+  },
+  {
+    "name": "--color-light-foreground",
+    "description": "Light mode root text foreground seed (`#262626`). Derives dark mode seeds and the full 10-hue chromatic wheel.",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "#262626"
+  },
+  {
+    "name": "--tooltip-background",
+    "description": "Default tooltip container background (`var(--color-dark)`).",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "var(--color-dark)"
+  },
+  {
+    "name": "--tooltip-text",
+    "description": "Default tooltip text color (`var(--color-light)`).",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "var(--color-light)"
+  },
+  {
+    "name": "--optical-ratio",
+    "description": "Modular scale ratio. Resolves theme hook `--font-ratio` with fallback to `--ratio-silver`.",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "1.125 !important"
+  },
+  {
+    "name": "--physics-slope",
+    "description": "Ratio growth physics slope derived from optical ratio (`max(calc(var(--optical-ratio) - 1), 0.15)`).",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "max(calc(var(--optical-ratio) - 1), 0.15)"
+  },
+  {
+    "name": "--fluid-growth",
+    "description": "Viewport-responsive growth increment beyond wide screens (`0px`).",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "0px"
+  },
+  {
+    "name": "--base-size",
+    "description": "Root font size base (defaults to `--font-text-size` or `1rem`) (`var(--font-text-size, 1rem)`).",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "var(--font-text-size, 1rem)"
+  },
+  {
+    "name": "--font-size",
+    "description": "Base font size, scaling fluidly on displays wider than wide breakpoint (`var(--base-size)`).",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "var(--base-size)"
+  },
+  {
+    "name": "--density-base",
+    "description": "Reading density base resolving from `--font-density` or `--optical-ratio`.",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "var(--font-density, var(--optical-ratio))"
+  },
+  {
+    "name": "--line-height",
+    "description": "Clamped fluid unitless line height (1.35 to 1.75).",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "clamp(1.35, var(--density-base), 1.75)"
+  },
+  {
+    "name": "--baseline",
+    "description": "Official rhythm unit (`1rlh`). Drives vertical spacing across all components.",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "1rlh"
+  },
+  {
+    "name": "--trim",
+    "description": "Half-leading trim applied to typography box edges (`calc(var(--leading) / 2)`).",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "calc(var(--leading) / 2)"
+  },
+  {
+    "name": "--leading",
+    "description": "Space between font cap-height and the next baseline (`calc((var(--line-height) - 1) * var(--font-size))`).",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "calc((var(--line-height) - 1) * var(--font-size))"
+  },
+  {
+    "name": "--nl",
+    "description": "Newline unit representing a full vertical rhythm step (`calc(var(--leading) * var(--line-height))`).",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "calc(var(--leading) * var(--line-height))"
+  },
+  {
+    "name": "--gap",
+    "description": "Dynamic gap between rhythm blocks (`calc(var(--space))`).",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "calc(var(--space))"
+  },
+  {
+    "name": "--gap-compact",
+    "description": "Compact micro-gap for inline groups, metadata, breadcrumbs (`var(--trim)`).",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "var(--trim)"
+  },
+  {
+    "name": "--page-padding",
+    "description": "Fluid outer margin/padding preventing content from touching device bezels.",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "clamp(1rem, 6vw, 4rem)"
+  },
+  {
+    "name": "--gap-grid-img",
+    "description": "Micro-gap separating adjacent images in rhythm grids (`var(--space-half)`).",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "var(--space-half)"
+  },
+  {
+    "name": "--rhythm-block-scale",
+    "description": "Ratio multiplier factor for non-text blocks (`2`).",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "2"
+  },
+  {
+    "name": "--breakpoint-mobile",
+    "description": "Mobile viewport breakpoint boundary (`#{$mobile}`).",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss"
+  },
+  {
+    "name": "--breakpoint-sm",
+    "description": "Small tablet and compact screen breakpoint boundary (`#{$small}`).",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss"
+  },
+  {
+    "name": "--breakpoint-lg",
+    "description": "Large desktop screen breakpoint boundary (`#{$large}`).",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss"
+  },
+  {
+    "name": "--breakpoint-wide",
+    "description": "Ultra-wide display breakpoint boundary (`#{$wide}`).",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss"
+  },
+  {
+    "name": "--prose-inset",
+    "description": "Narrow layout inset margin (`max(calc(var(--space-2) - var(--space)), var(--space))`).",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "max(calc(var(--space-2) - var(--space)), var(--space))"
+  },
+  {
+    "name": "--prose-wide",
+    "description": "Wide column breakout track width (`minmax(0, var(--space))`).",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "minmax(0, var(--space))"
+  },
+  {
+    "name": "--prose-full",
+    "description": "Full-width page breakout track (`minmax(0, 1fr)`).",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "minmax(0, 1fr)"
+  },
+  {
+    "name": "--stroke-width",
+    "description": "Hairline border stroke width (`max(1px, 0.06rem)`).",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "max(1px, 0.06rem)"
+  },
+  {
+    "name": "--stroke-width-lg",
+    "description": "Heavy border stroke width (`calc(var(--stroke-width) * 2)`).",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "calc(var(--stroke-width) * 2)"
+  },
+  {
+    "name": "--opacity-disabled",
+    "description": "How much of a control is left when it cannot act (`0.4`). Every disabled control, `fieldset:disabled` zone and `[inert]` zone reads it, so they all dim alike.",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "0.4"
+  },
+  {
+    "name": "--opacity-subdued",
+    "description": "A little less than full: secondary content, an inactive neighbour.",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "0.85"
+  },
+  {
+    "name": "--opacity-faint",
+    "description": "Half: placeholders, decoration and quiet states (a control that cannot act is `--opacity-disabled`).",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "0.5"
+  },
+  {
+    "name": "--radius",
+    "description": "Macro border radius for cards, dialogs, and large containers.",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "var(--corner, var(--trim))"
+  },
+  {
+    "name": "--radius-sm",
+    "description": "Micro border radius for tags, badges, buttons, and inputs.",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "4px"
+  },
+  {
+    "name": "--radius-lg",
+    "description": "Large border radius, for modals and hero panels.",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "12px"
+  },
+  {
+    "name": "--radius-full",
+    "description": "Fully rounded corners: pills, badges, avatars and progress tracks.",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "9999px"
+  },
+  {
+    "name": "--filter-blur",
+    "description": "Standard blur filter (`blur(8px)`).",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "blur(8px)"
+  },
+  {
+    "name": "--filter-glass",
+    "description": "Deep glassmorphic blur filter for overlays and floating panels (`blur(20px)`).",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "blur(20px)"
+  },
+  {
+    "name": "--filter-blur-sm",
+    "description": "A light blur, for a hint of depth behind a small floating element.",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "blur(4px)"
+  },
+  {
+    "name": "--window-radius",
+    "description": "The OS window's corner radius (`17px` on macOS).",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "17px"
+  },
+  {
+    "name": "--window-inset",
+    "description": "Gap between the window edge and a floating pane (`8px`).",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "8px"
+  },
+  {
+    "name": "--pane-radius",
+    "description": "Concentric inner radius for floating panes (`calc(var(--window-radius) - var(--window-inset))`).",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "calc(var(--window-radius) - var(--window-inset))"
+  },
+  {
+    "name": "--pane-edge",
+    "description": "Hairline that outlines a pane and the window itself — an inset ring in `--color-highlight`, so it follows light/dark with the theme and never takes up layout space.",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "inset 0 0 0 1px var(--color-highlight)"
+  },
+  {
+    "name": "--titlebar-height",
+    "description": "Title-bar band height centered on window traffic lights (`41.5px`).",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "41.5px"
+  },
+  {
+    "name": "--shadow-ambient",
+    "description": "Subtle ambient contact shadow.",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "0 1px 1px var(--color-shadow)"
+  },
+  {
+    "name": "--shadow-lift",
+    "description": "Medium elevation shadow with directional lift.",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "0 4px 6px -1px var(--color-shadow), 0 2px 4px -2px var(--color-shadow)"
+  },
+  {
+    "name": "--shadow-glow",
+    "description": "Atmospheric ambient glow shadow.",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "0 4px var(--space) oklch(from var(--color-shadow) l c h / 0.15)"
+  },
+  {
+    "name": "--shadow-inset",
+    "description": "Inset bevel shadow.",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "inset 0 1px 3px var(--color-shadow), inset 0 -1px 0 0 var(--color-highlight)"
+  },
+  {
+    "name": "--shadow-ring",
+    "description": "Fine border ring inset shadow.",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "inset 0px 1px 1px var(--color-border),\n    inset 1px 0px 1px var(--color-border),\n    inset -1px 0px 1px var(--color-border),\n    inset 0px -1px 1px var(--color-border)"
+  },
+  {
+    "name": "--shadow-focus",
+    "description": "The keyboard focus ring as a shadow: `--color-ring` around the element, two strokes wide. For a control that cannot take an outline.",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "0 0 0 var(--stroke-width-lg) var(--color-ring)"
+  },
+  {
+    "name": "--shadow-border",
+    "description": "A one-stroke border drawn as an inset shadow: it looks like `border: var(--border)` but takes no layout space, so nothing shifts when it appears, disappears or changes colour. Paints under the element's content (use `::after` over a canvas or image).",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "inset 0 0 0 var(--stroke-width) var(--color-border)"
+  },
+  {
+    "name": "--shadow-border-top",
+    "description": "Same, one side only (a divider): `-top`, `-bottom`, `-left`, `-right`.",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "inset 0 var(--stroke-width) 0 0 var(--color-border)"
+  },
+  {
+    "name": "--shadow-border-bottom",
+    "description": "Same as `--shadow-border`, bottom side only.",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "inset 0 calc(var(--stroke-width) * -1) 0 0\n    var(--color-border)"
+  },
+  {
+    "name": "--shadow-border-left",
+    "description": "Same as `--shadow-border`, left side only.",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "inset var(--stroke-width) 0 0 0 var(--color-border)"
+  },
+  {
+    "name": "--shadow-border-right",
+    "description": "Same as `--shadow-border`, right side only.",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "inset calc(var(--stroke-width) * -1) 0 0 0\n    var(--color-border)"
+  },
+  {
+    "name": "--shadow-raised",
+    "description": "Layered raised preset with top highlight, hairline border, and ambient shadow.",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "inset 0 1px 0 0 var(--color-highlight),\n    var(--shadow-ambient)"
+  },
+  {
+    "name": "--shadow",
+    "description": "Default elevation shadow.",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "var(--shadow-raised)"
+  },
+  {
+    "name": "--shadow-hover",
+    "description": "Raised shadow plus a large lift, for an element under the pointer.",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "var(--shadow-raised), var(--shadow-lg)"
+  },
+  {
+    "name": "--shadow-xl-tone",
+    "description": "Colour of the `--shadow-xl` layers: the shadow colour in a light scheme, transparent in a dark one, where the surface steps carry the elevation.",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "light-dark(var(--color-shadow), transparent)"
+  },
+  {
+    "name": "--shadow-xs",
+    "description": "Extra-small subtle contact shadow.",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "var(--shadow-ambient)"
+  },
+  {
+    "name": "--shadow-sm",
+    "description": "Small card/well shadow.",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "0 1px 2px 0 var(--color-shadow), 0 1px 1px -1px var(--color-shadow)"
+  },
+  {
+    "name": "--shadow-md",
+    "description": "Medium elevation shadow.",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "var(--shadow-lift)"
+  },
+  {
+    "name": "--shadow-lg",
+    "description": "Large floating dialog/card shadow.",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "var(--shadow-ambient), var(--shadow-lift)"
+  },
+  {
+    "name": "--shadow-overlay",
+    "description": "The shadow that pairs with `--color-surface-overlay` (alias of `--shadow-lg`). `--shadow-raised` pairs with `--color-surface-raised`, `--shadow-inset` with `--color-surface-sunken`.",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "var(--shadow-lg)"
+  },
+  {
+    "name": "--shadow-xl",
+    "description": "Maximum elevation hero shadow.",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "0 1px 1px var(--shadow-xl-tone), 0 4px 6px -1px var(--shadow-xl-tone),\n    0 2px 4px -2px var(--shadow-xl-tone), var(--shadow-glow)"
+  },
+  {
+    "name": "--ratio-golden",
+    "description": "Golden ratio (φ ≈ 1.618). Used for golden spiral proportions and dramatic growth slopes.",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "1.618"
+  },
+  {
+    "name": "--ratio-silver",
+    "description": "Silver ratio (√2 ≈ 1.414). Default modular scale factor for typography and optical steps.",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "1.414"
+  },
+  {
+    "name": "--ratio-halfstep",
+    "description": "Half-step ratio (1.272). Moderate progression for subtle hierarchy.",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "1.272"
+  },
+  {
+    "name": "--ratio-quarterstep",
+    "description": "Quarter-step ratio (1.128). Tighter step progression for compact interfaces.",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "1.128"
+  },
+  {
+    "name": "--ratio-eighthstep",
+    "description": "Eighth-step ratio (1.062). Minimal step increment for dense data displays.",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "1.062"
+  },
+  {
+    "name": "--page-max-width",
+    "description": "Maximum width of the entire page shell (`1400px`).",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "1400px"
+  },
+  {
+    "name": "--prose-width",
+    "description": "Optimal reading line length (approx. 65 characters / `42rem`).",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "var(--font-line-width, 42rem)"
+  },
+  {
+    "name": "--control-height-sm",
+    "description": "A small control: 28px.",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "28px"
+  },
+  {
+    "name": "--control-height-md",
+    "description": "The standard control: 32px.",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "32px"
+  },
+  {
+    "name": "--control-height-lg",
+    "description": "A large control: 40px.",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "40px"
+  },
+  {
+    "name": "--hit-target",
+    "description": "The smallest touch target: 44px. An icon button that is drawn smaller is still this big to a finger.",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "44px"
+  },
+  {
+    "name": "--container-xs",
+    "description": "Extra-small container: 20rem.",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "20rem"
+  },
+  {
+    "name": "--container-sm",
+    "description": "Small container: 24rem.",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "24rem"
+  },
+  {
+    "name": "--container-md",
+    "description": "Medium container: 28rem.",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "28rem"
+  },
+  {
+    "name": "--container-lg",
+    "description": "Large container: 32rem.",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "32rem"
+  },
+  {
+    "name": "--container-xl",
+    "description": "Extra-large container: 36rem.",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "36rem"
+  },
+  {
+    "name": "--container-2xl",
+    "description": "42rem, the reading measure.",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "42rem"
+  },
+  {
+    "name": "--container-3xl",
+    "description": "48rem.",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "48rem"
+  },
+  {
+    "name": "--container-4xl",
+    "description": "56rem.",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "56rem"
+  },
+  {
+    "name": "--container-5xl",
+    "description": "64rem.",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "64rem"
+  },
+  {
+    "name": "--line-height-none",
+    "description": "A line height of 1, for numerals, icons and labels set on one line (Tailwind's `leading-none`).",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "1"
+  },
+  {
+    "name": "--line-height-compact",
+    "description": "Compact line height (`calc(1 + (var(--line-height) - 1) / 2)`). Used for titles and tight headings.",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "calc(1 + (var(--line-height) - 1) / 2)"
+  },
+  {
+    "name": "--line-height-relaxed",
+    "description": "Relaxed line height (`calc(1 + (var(--line-height) - 1) * 1.5)`). Used for loose longform prose.",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "calc(1 + (var(--line-height) - 1) * 1.5)"
+  },
+  {
+    "name": "--tracking-tight",
+    "description": "Tight letter-spacing (`-0.01em`). Applied to large display headings.",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "-0.01em"
+  },
+  {
+    "name": "--tracking-neutral",
+    "description": "Normal letter-spacing (`0em`). Default for body text.",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "0em"
+  },
+  {
+    "name": "--tracking-open",
+    "description": "Open letter-spacing (`0.01em`). Applied to uppercase labels and small caps.",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "0.01em"
+  },
+  {
+    "name": "--tracking-wide",
+    "description": "Wide letter-spacing, for small uppercase labels and captions (Tailwind's `tracking-wide`).",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "0.05em"
+  },
+  {
+    "name": "--tracking-wider",
+    "description": "Wider letter-spacing, for the smallest uppercase labels (Tailwind's `tracking-wider`).",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "0.1em"
+  },
+  {
+    "name": "--space",
+    "description": "Base rhythm spacing unit (`var(--baseline)`, 1rlh).",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "var(--baseline)"
+  },
+  {
+    "name": "--space-half",
+    "description": "Half-space rhythm unit (`calc(var(--baseline) / 2)`).",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "calc(var(--baseline)/2)"
+  },
+  {
+    "name": "--space-d1",
+    "description": "Division step 1 (`calc(var(--space) / 1)`).",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss"
+  },
+  {
+    "name": "--space-d2",
+    "description": "Division step 2 (`calc(var(--space) / 2)`). Half-step spacing for compact padding and gaps.",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss"
+  },
+  {
+    "name": "--space-d3",
+    "description": "Division step 3 (`calc(var(--space) / 3)`). One-third baseline spacing.",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss"
+  },
+  {
+    "name": "--space-d4",
+    "description": "Division step 4 (`calc(var(--space) / 4)`). Quarter baseline spacing for micro-gaps and badge padding.",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss"
+  },
+  {
+    "name": "--space-d5",
+    "description": "Division step 5 (`calc(var(--space) / 5)`).",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss"
+  },
+  {
+    "name": "--space-d6",
+    "description": "Division step 6 (`calc(var(--space) / 6)`).",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss"
+  },
+  {
+    "name": "--space-d7",
+    "description": "Division step 7 (`calc(var(--space) / 7)`).",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss"
+  },
+  {
+    "name": "--space-d8",
+    "description": "Division step 8 (`calc(var(--space) / 8)`). Micro-hairline spacing for dense lists and borders.",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss"
+  },
+  {
+    "name": "--space-d9",
+    "description": "Division step 9 (`calc(var(--space) / 9)`).",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss"
+  },
+  {
+    "name": "--space-d10",
+    "description": "Division step 10 (`calc(var(--space) / 10)`).",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss"
+  },
+  {
+    "name": "--space-d11",
+    "description": "Division step 11 (`calc(var(--space) / 11)`).",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss"
+  },
+  {
+    "name": "--space-d12",
+    "description": "Division step 12 (`calc(var(--space) / 12)`). Smallest fractional spacing step.",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss"
+  },
+  {
+    "name": "--space-1",
+    "description": "Multiplication step 1 (`calc(var(--space) * 1)`). Equals base `--space`.",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss"
+  },
+  {
+    "name": "--space-2",
+    "description": "Multiplication step 2 (`calc(var(--space) * 2)`). Standard body gutter and section spacing.",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss"
+  },
+  {
+    "name": "--space-3",
+    "description": "Multiplication step 3 (`calc(var(--space) * 3)`). Intermediate container margin.",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss"
+  },
+  {
+    "name": "--space-4",
+    "description": "Multiplication step 4 (`calc(var(--space) * 4)`). Feature breakout margin and block rhythm.",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss"
+  },
+  {
+    "name": "--space-5",
+    "description": "Multiplication step 5 (`calc(var(--space) * 5)`).",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss"
+  },
+  {
+    "name": "--space-6",
+    "description": "Multiplication step 6 (`calc(var(--space) * 6)`). Large section gap.",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss"
+  },
+  {
+    "name": "--space-7",
+    "description": "Multiplication step 7 (`calc(var(--space) * 7)`).",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss"
+  },
+  {
+    "name": "--space-8",
+    "description": "Multiplication step 8 (`calc(var(--space) * 8)`). Page header gap and macro layout spacing.",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss"
+  },
+  {
+    "name": "--space-9",
+    "description": "Multiplication step 9 (`calc(var(--space) * 9)`).",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss"
+  },
+  {
+    "name": "--space-10",
+    "description": "Multiplication step 10 (`calc(var(--space) * 10)`).",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss"
+  },
+  {
+    "name": "--space-11",
+    "description": "Multiplication step 11 (`calc(var(--space) * 11)`).",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss"
+  },
+  {
+    "name": "--space-12",
+    "description": "Multiplication step 12 (`calc(var(--space) * 12)`). Maximum rhythm spacing step.",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss"
+  },
+  {
+    "name": "--scale-d5",
+    "description": "Sub-base optical step -5.",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "max(calc(var(--font-size) * pow(var(--optical-ratio), -4)), 9px)"
+  },
+  {
+    "name": "--scale-d4",
+    "description": "Sub-base optical step -4.",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "max(calc(var(--font-size) * pow(var(--optical-ratio), -3)), 9px)"
+  },
+  {
+    "name": "--scale-d3",
+    "description": "Sub-base optical step -3.",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "max(calc(var(--font-size) * pow(var(--optical-ratio), -2)), 9px)"
+  },
+  {
+    "name": "--scale-d2",
+    "description": "Sub-base optical step -2.",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "max(calc(var(--font-size) * pow(var(--optical-ratio), -1)), 9px)"
+  },
+  {
+    "name": "--scale",
+    "description": "Base optical scale step (`var(--font-size)`).",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "var(--font-size)"
+  },
+  {
+    "name": "--scale-2",
+    "description": "Super-base optical step 2.",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "min(calc(var(--font-size) * pow(var(--optical-ratio), 1)), 96px)"
+  },
+  {
+    "name": "--scale-3",
+    "description": "Super-base optical step 3.",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "min(calc(var(--font-size) * pow(var(--optical-ratio), 2)), 96px)"
+  },
+  {
+    "name": "--scale-4",
+    "description": "Super-base optical step 4.",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "min(calc(var(--font-size) * pow(var(--optical-ratio), 3)), 96px)"
+  },
+  {
+    "name": "--scale-5",
+    "description": "Super-base optical step 5.",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "min(calc(var(--font-size) * pow(var(--optical-ratio), 4)), 96px)"
+  },
+  {
+    "name": "--scale-6",
+    "description": "Super-base optical step 6.",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "min(calc(var(--font-size) * pow(var(--optical-ratio), 5)), 96px)"
+  },
+  {
+    "name": "--scale-7",
+    "description": "Super-base optical step 7.",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "min(calc(var(--font-size) * pow(var(--optical-ratio), 6)), 96px)"
+  },
+  {
+    "name": "--scale-8",
+    "description": "Super-base optical step 8.",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "min(calc(var(--font-size) * pow(var(--optical-ratio), 7)), 96px)"
+  },
+  {
+    "name": "--font-size-mobile",
+    "description": "Base font size override on mobile viewports (`1.125rem`).",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "1.125rem"
+  },
+  {
+    "name": "--z-base",
+    "description": "Base stacking layer above standard document flow (`1`).",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "1"
+  },
+  {
+    "name": "--z-header",
+    "description": "Sticky page header layer (`900`).",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "900"
+  },
+  {
+    "name": "--z-launcher",
+    "description": "Command launcher and quick-search palette (`1000`).",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "1000"
+  },
+  {
+    "name": "--z-dropdown",
+    "description": "Dropdowns, popovers, and context menus (`1100`).",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "1100"
+  },
+  {
+    "name": "--z-modal",
+    "description": "Modal dialogs and backdrop scrims (`1200`).",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "1200"
+  },
+  {
+    "name": "--z-toast",
+    "description": "Toast notifications and system alerts (`2000`).",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "2000"
+  },
+  {
+    "name": "--z-image-zoom",
+    "description": "Fullscreen lightbox image zoom overlay (`9999`).",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "9999"
+  },
+  {
+    "name": "--ease-snappy",
+    "description": "Fast response curve for small icons and toggles (`cubic-bezier(0.2, 0, 0, 1)`).",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "cubic-bezier(0.2, 0, 0, 1)"
+  },
+  {
+    "name": "--ease-standard",
+    "description": "Standard curve for general UI transitions (`cubic-bezier(0.4, 0, 0.2, 1)`).",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "cubic-bezier(0.4, 0, 0.2, 1)"
+  },
+  {
+    "name": "--ease-soft",
+    "description": "Gentle curve for large modals, overlays, and drawer panels (`cubic-bezier(0.16, 1, 0.3, 1)`).",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "cubic-bezier(0.16, 1, 0.3, 1)"
+  },
+  {
+    "name": "--ease-emphasis",
+    "description": "Weighted curve with anticipation and subtle overshoot (`cubic-bezier(0.34, 1.56, 0.64, 1)`).",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "cubic-bezier(0.34, 1.56, 0.64, 1)"
+  },
+  {
+    "name": "--ease-aggressive",
+    "description": "Rapid acceleration curve for urgent transitions (`cubic-bezier(0.7, 0, 0.3, 1)`).",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "cubic-bezier(0.7, 0, 0.3, 1)"
+  },
+  {
+    "name": "--ease-stnd",
+    "description": "Standard signature ease curve (`cubic-bezier(0, 0.3, 0, 1)`).",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "cubic-bezier(0, 0.3, 0, 1)"
+  },
+  {
+    "name": "--ease-stnd-heavy",
+    "description": "Heavy standard signature ease curve (`cubic-bezier(0.5, 0, 0, 1)`).",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "cubic-bezier(0.5, 0, 0, 1)"
+  },
+  {
+    "name": "--ease-invisibolt",
+    "description": "Sudden bolt curve (`cubic-bezier(1, 0, 0, 1)`).",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "cubic-bezier(1, 0, 0, 1)"
+  },
+  {
+    "name": "--ease-friction",
+    "description": "Analog physical friction curve with swift attack and long taper (`cubic-bezier(0.22, 1, 0.36, 1)`).",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "cubic-bezier(0.22, 1, 0.36, 1)"
+  },
+  {
+    "name": "--duration-instant",
+    "description": "Instant duration for micro-interactions (`100ms`).",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "100ms"
+  },
+  {
+    "name": "--duration-fast",
+    "description": "Fast duration for button hover, active states, and menus (`350ms`).",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "350ms"
+  },
+  {
+    "name": "--duration-standard",
+    "description": "Standard duration for UI component state transitions (`500ms`).",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "500ms"
+  },
+  {
+    "name": "--duration-slow",
+    "description": "Slow duration for large panels, dialogs, and navigation sheets (`1000ms`).",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "1000ms"
+  },
+  {
+    "name": "--transition-fast",
+    "description": "Fast transition shorthand (`0.5s var(--ease-friction)`).",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "0.5s var(--ease-friction)"
+  },
+  {
+    "name": "--transition",
+    "description": "Standard transition shorthand (`1s var(--ease-friction)`).",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "1s var(--ease-friction)"
+  },
+  {
+    "name": "--transition-slow",
+    "description": "Slow transition shorthand (`2s var(--ease-friction)`).",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "2s var(--ease-friction)"
+  },
+  {
+    "name": "--ease-shape-snappy",
+    "description": "Snappy shape alias curve (`cubic-bezier(0.2, 0, 0, 1)`).",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "cubic-bezier(0.2, 0, 0, 1)"
+  },
+  {
+    "name": "--ease-shape-bounce",
+    "description": "Bouncy shape alias curve with overshoot (`cubic-bezier(0.34, 1.56, 0.64, 1)`).",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "cubic-bezier(0.34, 1.56, 0.64, 1)"
+  },
+  {
+    "name": "--ease-shape-soft",
+    "description": "Soft shape alias curve (`cubic-bezier(0.16, 1, 0.3, 1)`).",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "cubic-bezier(0.16, 1, 0.3, 1)"
+  },
+  {
+    "name": "--ease-interaction",
+    "description": "Preset transition for interactive controls (`var(--duration-fast) var(--ease-shape-snappy)`).",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "var(--duration-fast) var(--ease-shape-snappy)"
+  },
+  {
+    "name": "--ease-feedback",
+    "description": "Preset transition for validation and feedback states (`var(--duration-standard) var(--ease-shape-bounce)`).",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "var(--duration-standard) var(--ease-shape-bounce)"
+  },
+  {
+    "name": "--ease-surface",
+    "description": "Preset transition for large panels and sidebars (`var(--duration-slow) var(--ease-shape-soft)`).",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "var(--duration-slow) var(--ease-shape-soft)"
+  },
+  {
+    "name": "--ease-enter",
+    "description": "Preset transition for entering elements (`var(--duration-fast) ease-out`).",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "var(--duration-fast) ease-out"
+  },
+  {
+    "name": "--ease-exit",
+    "description": "Preset transition for exiting elements (`var(--duration-standard) ease-in`).",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "var(--duration-standard) ease-in"
+  },
+  {
+    "name": "--font-ratio",
+    "description": "Theme-authoring hook to override the optical modular scale factor (e.g. `1.414`).",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "1.414) — --optical-ratio / --line-height are the\n     resolved, framework-consumed values. */\n  --optical-ratio: var(--font-ratio, var(--ratio-silver))"
+  },
+  {
+    "name": "--font-density",
+    "description": "Theme-authoring hook to override base line height density.",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss"
+  },
+  {
+    "name": "--font-text-size",
+    "description": "Theme-authoring hook to override base text size (drives `--base-size`).",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss"
+  },
+  {
+    "name": "--font-line-width",
+    "description": "Theme-authoring hook to override the default reading column measure: `--prose-width` reads it. The Obsidian plugin uses the same value as its editor width.",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss"
+  },
+  {
+    "name": "--font-header-weight",
+    "description": "Theme-authoring hook to override the heading weight anchor: `--font-weight-header` reads it.",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss"
+  },
+  {
+    "name": "--corner",
+    "description": "Theme-authoring hook to override base border radius.",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss"
+  },
+  {
+    "name": "--color-light-red",
+    "defaultValue": "#b14c42",
+    "description": "",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss"
+  },
+  {
+    "name": "--color-light-orange",
+    "defaultValue": "#d78a5a",
+    "description": "",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss"
+  },
+  {
+    "name": "--color-light-yellow",
+    "defaultValue": "#c8a840",
+    "description": "",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss"
+  },
+  {
+    "name": "--color-light-green",
+    "defaultValue": "#5e9d80",
+    "description": "",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss"
+  },
+  {
+    "name": "--color-light-cyan",
+    "defaultValue": "#6ba4b6",
+    "description": "",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss"
+  },
+  {
+    "name": "--color-light-blue",
+    "defaultValue": "#4f81a4",
+    "description": "",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss"
+  },
+  {
+    "name": "--color-light-magenta",
+    "defaultValue": "#7a6c91",
+    "description": "",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss"
+  },
+  {
+    "name": "--color-light-foreground",
+    "description": "The primary light foreground seed. Change this alone and dark mode, all ten chromatic hues, and derived surfaces/borders/shadows follow.",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss"
+  },
+  {
+    "name": "--color-light-background",
+    "description": "The root light background seed (default `white`).",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss"
+  },
+  {
+    "name": "--color-dark-foreground",
+    "description": "Derived dark reading foreground (default ~85% lightness matching foreground hue).",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss",
+    "defaultValue": "oklch(\n    from var(--color-light-foreground) 0.85\n      /* soft — easy on the eyes, not blinding white */ min(c, 0.04)\n      /* gentle — enough color to feel the warmth */ h\n      /* same hue — the vibe persists */\n  )"
+  },
+  {
+    "name": "--color-dark-background",
+    "description": "Derived dark background (default ~20% lightness matching foreground hue).",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss",
+    "defaultValue": "oklch(\n    from var(--color-light-foreground) 0.2\n      /* deep dark — not void-black, just dark enough */ min(c, 0.02)\n      /* muted — a whisper of the ink's chroma */ h\n      /* same hue — warm ink → warm dark */\n  )"
+  },
+  {
+    "name": "--color-background",
+    "description": "Active scheme background token.",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss",
+    "defaultValue": "light-dark(var(--color-light-background), var(--color-dark-background))"
+  },
+  {
+    "name": "--color-foreground",
+    "description": "Active scheme foreground token.",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss",
+    "defaultValue": "light-dark(var(--color-light-foreground), var(--color-dark-foreground))"
+  },
+  {
+    "name": "--color-accent",
+    "description": "Active accent color token (defaults to triadic +120°).",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss",
+    "defaultValue": "light-dark(var(--color-light-accent), var(--color-dark-accent))"
+  },
+  {
+    "name": "--color-border",
+    "description": "Active border color token.",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss",
+    "defaultValue": "light-dark(\n    var(--color-light-border, oklch(from var(--color-light-foreground) l c h / 0.1)),\n    var(\n      --color-dark-border,\n      oklch(\n        from var(--color-dark-background) calc(l * 0.25) calc(c * 0.5)\n          calc(h - 15) / 0.25\n      )\n    )\n  )"
+  },
+  {
+    "name": "--color-surface",
+    "description": "Active elevated surface background.",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss",
+    "defaultValue": "var(--color-surface-raised)"
+  },
+  {
+    "name": "--color-muted",
+    "description": "Active muted text color (~60% opacity).",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss",
+    "defaultValue": "light-dark(\n    var(--color-light-muted, oklch(from var(--color-light-foreground) l c h / 0.6)),\n    var(--color-dark-muted, oklch(from var(--color-dark-foreground) l c h / 0.65))\n  )"
+  },
+  {
+    "name": "--color-subtle",
+    "description": "Active subtle UI text color (~40% opacity).",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss",
+    "defaultValue": "light-dark(\n    var(--color-light-subtle, oklch(from var(--color-light-foreground) l c h / 0.4)),\n    var(--color-dark-subtle, oklch(from var(--color-dark-foreground) l c h / 0.45))\n  )"
+  },
+  {
+    "name": "--color-link",
+    "description": "Semantic link color token.",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss",
+    "defaultValue": "light-dark(var(--color-light-link), var(--color-dark-link))"
+  },
+  {
+    "name": "--color-italic",
+    "description": "Colour of italic text.",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss",
+    "defaultValue": "light-dark(\n    var(--color-light-italic, var(--color-foreground)),\n    var(--color-dark-italic, var(--color-foreground))\n  )"
+  },
+  {
+    "name": "--color-bold",
+    "description": "Colour of bold text.",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss",
+    "defaultValue": "light-dark(\n    var(--color-light-bold, var(--color-foreground)),\n    var(--color-dark-bold, var(--color-foreground))\n  )"
+  },
+  {
+    "name": "--color-success",
+    "description": "Semantic success status color (`--color-green`).",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss",
+    "defaultValue": "var(--color-green)"
+  },
+  {
+    "name": "--color-warning",
+    "description": "Semantic warning status color (`--color-orange`).",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss",
+    "defaultValue": "var(--color-orange)"
+  },
+  {
+    "name": "--color-error",
+    "description": "Semantic error status color (`--color-red`).",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss",
+    "defaultValue": "var(--color-red)"
+  },
+  {
+    "name": "--color-info",
+    "description": "Semantic info status color (`--color-blue`).",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss",
+    "defaultValue": "var(--color-blue)"
+  },
+  {
+    "name": "--color-light",
+    "description": "Polarity alias resolving to the lighter tone of the active scheme.",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss",
+    "defaultValue": "light-dark(var(--color-light-background), var(--color-dark-foreground))"
+  },
+  {
+    "name": "--color-dark",
+    "description": "Polarity alias resolving to the darker tone of the active scheme.",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss",
+    "defaultValue": "light-dark(var(--color-light-foreground), var(--color-dark-background))"
+  },
+  {
+    "name": "--shadow",
+    "description": "Primary ambient shadow preset.",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss"
+  },
+  {
+    "name": "--color-dark-background",
+    "description": "Dark background matching foreground hue at ~20% lightness and muted chroma.",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss"
+  },
+  {
+    "name": "--color-dark-foreground",
+    "description": "Dark foreground matching foreground hue at ~85% lightness for soft reading brightness.",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss"
+  },
+  {
+    "name": "--color-light-red",
+    "description": "Error / Red (+25° hue offset).",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss"
+  },
+  {
+    "name": "--color-light-orange",
+    "description": "Attention / Orange (+55° hue offset).",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss"
+  },
+  {
+    "name": "--color-light-yellow",
+    "description": "Warning / Yellow (+85° hue offset).",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss"
+  },
+  {
+    "name": "--color-light-green",
+    "description": "Success / Green (+145° hue offset).",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss"
+  },
+  {
+    "name": "--color-light-cyan",
+    "description": "Info / Cyan (+190° hue offset).",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss"
+  },
+  {
+    "name": "--color-light-blue",
+    "description": "Link / Blue (+240° hue offset).",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss"
+  },
+  {
+    "name": "--color-light-magenta",
+    "description": "Magic / Magenta (+300° hue offset).",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss"
+  },
+  {
+    "name": "--color-light-purple",
+    "description": "Purple (+270° hue offset).",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss",
+    "defaultValue": "oklch(\n    from var(--color-light-foreground) clamp(0.65, l, 0.7) max(0.12, c)\n      calc(h + 270)\n  )"
+  },
+  {
+    "name": "--color-light-pink",
+    "description": "Pink (+350° hue offset).",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss",
+    "defaultValue": "oklch(\n    from var(--color-light-foreground) clamp(0.65, l, 0.7) max(0.12, c)\n      calc(h + 350)\n  )"
+  },
+  {
+    "name": "--color-light-brown",
+    "description": "Brown (the light orange, darker and muted).",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss",
+    "defaultValue": "oklch(\n    from var(--color-light-orange) calc(l - 0.2) calc(c * 0.55) h\n  )"
+  },
+  {
+    "name": "--color-light-accent-triadic",
+    "description": "Triadic accent (+120°).",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss",
+    "defaultValue": "oklch(\n    from var(--color-light-foreground) calc(l + (0.65 - l) * min(1, c * 10))\n      min(0.2, c * 2) calc(h + 120)\n  )"
+  },
+  {
+    "name": "--color-light-accent-auto",
+    "description": "Default accent strategy (triadic).",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss",
+    "defaultValue": "var(--color-light-accent-triadic)"
+  },
+  {
+    "name": "--color-light-accent",
+    "description": "Active light mode accent color.",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss",
+    "defaultValue": "var(--color-light-accent-auto)"
+  },
+  {
+    "name": "--color-dark-red",
+    "description": "Dark mode red (+25° hue offset).",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss",
+    "defaultValue": "oklch(\n    from var(--color-dark-foreground) clamp(0.55, l, 0.7) max(0.12, c)\n      calc(h + 25)\n  )"
+  },
+  {
+    "name": "--color-dark-orange",
+    "description": "Dark mode orange (+55° hue offset).",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss",
+    "defaultValue": "oklch(\n    from var(--color-dark-foreground) clamp(0.55, l, 0.7) max(0.12, c)\n      calc(h + 55)\n  )"
+  },
+  {
+    "name": "--color-dark-yellow",
+    "description": "Dark mode yellow (+85° hue offset).",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss",
+    "defaultValue": "oklch(\n    from var(--color-dark-foreground) clamp(0.55, l, 0.7) max(0.12, c)\n      calc(h + 85)\n  )"
+  },
+  {
+    "name": "--color-dark-green",
+    "description": "Dark mode green (+145° hue offset).",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss",
+    "defaultValue": "oklch(\n    from var(--color-dark-foreground) clamp(0.55, l, 0.7) max(0.12, c)\n      calc(h + 145)\n  )"
+  },
+  {
+    "name": "--color-dark-cyan",
+    "description": "Dark mode cyan (+190° hue offset).",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss",
+    "defaultValue": "oklch(\n    from var(--color-dark-foreground) clamp(0.55, l, 0.7) max(0.12, c)\n      calc(h + 190)\n  )"
+  },
+  {
+    "name": "--color-dark-blue",
+    "description": "Dark mode blue (+240° hue offset).",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss",
+    "defaultValue": "oklch(\n    from var(--color-dark-foreground) clamp(0.55, l, 0.7) max(0.12, c)\n      calc(h + 240)\n  )"
+  },
+  {
+    "name": "--color-dark-magenta",
+    "description": "Dark mode magenta (+300° hue offset).",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss",
+    "defaultValue": "oklch(\n    from var(--color-dark-foreground) clamp(0.55, l, 0.7) max(0.12, c)\n      calc(h + 300)\n  )"
+  },
+  {
+    "name": "--color-dark-purple",
+    "description": "Dark mode purple (+270° hue offset).",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss",
+    "defaultValue": "oklch(\n    from var(--color-dark-foreground) clamp(0.55, l, 0.7) max(0.12, c)\n      calc(h + 270)\n  )"
+  },
+  {
+    "name": "--color-dark-pink",
+    "description": "Dark mode pink (+350° hue offset).",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss",
+    "defaultValue": "oklch(\n    from var(--color-dark-foreground) clamp(0.55, l, 0.7) max(0.12, c)\n      calc(h + 350)\n  )"
+  },
+  {
+    "name": "--color-dark-brown",
+    "description": "Dark mode brown (the dark orange, muted).",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss",
+    "defaultValue": "oklch(\n    from var(--color-dark-orange) calc(l - 0.04) calc(c * 0.55) h\n  )"
+  },
+  {
+    "name": "--color-dark-accent-triadic",
+    "description": "Dark triadic accent (+120°).",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss",
+    "defaultValue": "oklch(\n    from var(--color-dark-foreground) calc(l + (0.7 - l) * min(1, c * 10))\n      min(0.2, c * 2) calc(h + 120)\n  )"
+  },
+  {
+    "name": "--color-dark-accent-auto",
+    "description": "Default dark accent strategy.",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss",
+    "defaultValue": "var(--color-dark-accent-triadic)"
+  },
+  {
+    "name": "--color-dark-accent",
+    "description": "Active dark mode accent color.",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss",
+    "defaultValue": "var(--color-dark-accent-auto)"
+  },
+  {
+    "name": "--color-light-muted",
+    "description": "Optional light override for `--color-muted` (formula: foreground at 60% alpha).",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss"
+  },
+  {
+    "name": "--color-dark-muted",
+    "description": "Optional dark override for `--color-muted` (foreground at 65% alpha).",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss"
+  },
+  {
+    "name": "--color-light-subtle",
+    "description": "Optional light override for `--color-subtle` (foreground at 40% alpha).",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss"
+  },
+  {
+    "name": "--color-dark-subtle",
+    "description": "Optional dark override for `--color-subtle` (foreground at 45% alpha).",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss"
+  },
+  {
+    "name": "--color-light-border",
+    "description": "Optional light override for `--color-border` (foreground at 10% alpha).",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss"
+  },
+  {
+    "name": "--color-dark-border",
+    "description": "Optional dark override for `--color-border` (darkened background at 25% alpha).",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss"
+  },
+  {
+    "name": "--color-light-shadow-base",
+    "description": "Optional light override for `--color-shadow`.",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss"
+  },
+  {
+    "name": "--color-dark-shadow-base",
+    "description": "Optional dark override for `--color-shadow`.",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss"
+  },
+  {
+    "name": "--color-light-highlight",
+    "description": "Optional light override for `--color-highlight`.",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss"
+  },
+  {
+    "name": "--color-dark-highlight",
+    "description": "Optional dark override for `--color-highlight`.",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss"
+  },
+  {
+    "name": "--color-background",
+    "description": "Active scheme root background.",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss"
+  },
+  {
+    "name": "--color-foreground",
+    "description": "Active scheme text foreground.",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss"
+  },
+  {
+    "name": "--color-accent",
+    "description": "Active scheme primary accent color.",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss"
+  },
+  {
+    "name": "--color-header",
+    "description": "Heading text color.",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss",
+    "defaultValue": "light-dark(\n    var(--color-light-header, var(--color-foreground)),\n    var(--color-dark-header, var(--color-foreground))\n  )"
+  },
+  {
+    "name": "--color-red",
+    "description": "Semantic red hue.",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss",
+    "defaultValue": "light-dark(var(--color-light-red), var(--color-dark-red))"
+  },
+  {
+    "name": "--color-orange",
+    "description": "Semantic orange hue.",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss",
+    "defaultValue": "light-dark(var(--color-light-orange), var(--color-dark-orange))"
+  },
+  {
+    "name": "--color-yellow",
+    "description": "Semantic yellow hue.",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss",
+    "defaultValue": "light-dark(var(--color-light-yellow), var(--color-dark-yellow))"
+  },
+  {
+    "name": "--color-green",
+    "description": "Semantic green hue.",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss",
+    "defaultValue": "light-dark(var(--color-light-green), var(--color-dark-green))"
+  },
+  {
+    "name": "--color-cyan",
+    "description": "Semantic cyan hue.",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss",
+    "defaultValue": "light-dark(var(--color-light-cyan), var(--color-dark-cyan))"
+  },
+  {
+    "name": "--color-blue",
+    "description": "Semantic blue hue.",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss",
+    "defaultValue": "light-dark(var(--color-light-blue), var(--color-dark-blue))"
+  },
+  {
+    "name": "--color-magenta",
+    "description": "Semantic magenta hue.",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss",
+    "defaultValue": "light-dark(var(--color-light-magenta), var(--color-dark-magenta))"
+  },
+  {
+    "name": "--color-purple",
+    "description": "Semantic purple hue.",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss",
+    "defaultValue": "light-dark(var(--color-light-purple), var(--color-dark-purple))"
+  },
+  {
+    "name": "--color-pink",
+    "description": "Semantic pink hue.",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss",
+    "defaultValue": "light-dark(var(--color-light-pink), var(--color-dark-pink))"
+  },
+  {
+    "name": "--color-brown",
+    "description": "Semantic brown hue.",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss",
+    "defaultValue": "light-dark(var(--color-light-brown), var(--color-dark-brown))"
+  },
+  {
+    "name": "--color-success",
+    "description": "Status color for success states (`--color-green`).",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss"
+  },
+  {
+    "name": "--color-warning",
+    "description": "Status color for warnings (`--color-orange`).",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss"
+  },
+  {
+    "name": "--color-error",
+    "description": "Status color for errors (`--color-red`).",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss"
+  },
+  {
+    "name": "--color-danger",
+    "description": "Semantic error alias (`--color-error`).",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss",
+    "defaultValue": "var(--color-error)"
+  },
+  {
+    "name": "--color-destructive",
+    "description": "Semantic error alias (`--color-error`).",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss",
+    "defaultValue": "var(--color-error)"
+  },
+  {
+    "name": "--color-info",
+    "description": "Status color for informative notices (`--color-blue`).",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss"
+  },
+  {
+    "name": "--color-chart-1",
+    "description": "Series 1 of a chart or a map legend: blue, unless the theme says otherwise. Data, not a status.",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss",
+    "defaultValue": "var(--color-blue)"
+  },
+  {
+    "name": "--color-chart-2",
+    "description": "Series 2 of a chart or a map legend: orange, unless the theme says otherwise. Data, not a status.",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss",
+    "defaultValue": "var(--color-orange)"
+  },
+  {
+    "name": "--color-chart-3",
+    "description": "Series 3 of a chart or a map legend: green, unless the theme says otherwise. Data, not a status.",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss",
+    "defaultValue": "var(--color-green)"
+  },
+  {
+    "name": "--color-chart-4",
+    "description": "Series 4 of a chart or a map legend: purple, unless the theme says otherwise. Data, not a status.",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss",
+    "defaultValue": "var(--color-purple)"
+  },
+  {
+    "name": "--color-chart-5",
+    "description": "Series 5 of a chart or a map legend: cyan, unless the theme says otherwise. Data, not a status.",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss",
+    "defaultValue": "var(--color-cyan)"
+  },
+  {
+    "name": "--color-chart-6",
+    "description": "Series 6 of a chart or a map legend: yellow, unless the theme says otherwise. Data, not a status.",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss",
+    "defaultValue": "var(--color-yellow)"
+  },
+  {
+    "name": "--color-chart-7",
+    "description": "Series 7 of a chart or a map legend: pink, unless the theme says otherwise. Data, not a status.",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss",
+    "defaultValue": "var(--color-pink)"
+  },
+  {
+    "name": "--color-chart-8",
+    "description": "Series 8 of a chart or a map legend: red, unless the theme says otherwise. Data, not a status.",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss",
+    "defaultValue": "var(--color-red)"
+  },
+  {
+    "name": "--color-link",
+    "description": "Active scheme link color.",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss"
+  },
+  {
+    "name": "--color-on-accent",
+    "description": "Text color for elements over accent backgrounds.",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss",
+    "defaultValue": "var(--color-background)"
+  },
+  {
+    "name": "--color-muted",
+    "description": "Secondary text color (~60% alpha).",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss"
+  },
+  {
+    "name": "--color-subtle",
+    "description": "Tertiary text and decorative icon color (~40% alpha).",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss"
+  },
+  {
+    "name": "--color-border",
+    "description": "Standard structural border color (~10% alpha).",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss"
+  },
+  {
+    "name": "--color-surface",
+    "description": "Elevated surface and card background.",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss"
+  },
+  {
+    "name": "--color-light",
+    "description": "Polarity alias resolving to lighter color of active scheme.",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss"
+  },
+  {
+    "name": "--color-dark",
+    "description": "Polarity alias resolving to darker color of active scheme.",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss"
+  },
+  {
+    "name": "--color-glass",
+    "description": "Frosted glassmorphism background color (~80% alpha).",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss",
+    "defaultValue": "oklch(from var(--color-background) l c h / 0.8)"
+  },
+  {
+    "name": "--color-shadow",
+    "description": "Active base shadow color.",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss",
+    "defaultValue": "light-dark(\n    var(\n      --color-light-shadow-base,\n      oklch(\n        from var(--color-light-foreground) calc(l * 0.5) calc(c * 0.5)\n          calc(h - 15) / 0.075\n      )\n    ),\n    var(\n      --color-dark-shadow-base,\n      oklch(\n        from var(--color-dark-background) calc(l * 0.25) calc(c * 0.5)\n          calc(h - 15) / 0.5\n      )\n    )\n  )"
+  },
+  {
+    "name": "--color-highlight",
+    "description": "Active specular highlight color.",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss",
+    "defaultValue": "light-dark(\n    var(\n      --color-light-highlight,\n      oklch(from var(--color-light-background) min(1, calc(l + 0.25)) c h / 0.6)\n    ),\n    var(\n      --color-dark-highlight,\n      oklch(from var(--color-dark-foreground) min(1, calc(l + 0.05)) c h / 0.11)\n    )\n  )"
+  },
+  {
+    "name": "--color-surface-sunken",
+    "description": "Recessed surface, 0.03 darker than the background (inputs, wells, code blocks).",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss",
+    "defaultValue": "oklch(\n    from var(--color-background) max(0, calc(l - 0.03)) c h\n  )"
+  },
+  {
+    "name": "--color-surface-raised",
+    "description": "Raised surface, 0.03 lighter than the background (cards, panes, panels).",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss",
+    "defaultValue": "oklch(\n    from var(--color-background) min(1, calc(l + 0.03)) c h\n  )"
+  },
+  {
+    "name": "--color-surface",
+    "description": "Short alias of `--color-surface-raised`.",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss"
+  },
+  {
+    "name": "--color-surface-overlay",
+    "description": "Floating surface, 0.06 lighter than the background (menus, popovers, dialogs).",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss",
+    "defaultValue": "oklch(\n    from var(--color-background) min(1, calc(l + 0.06)) c h\n  )"
+  },
+  {
+    "name": "--color-fill",
+    "description": "Fill for thin shapes (the track of a slider): Apple's `systemFill`, the foreground at 9.8 %.",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss",
+    "defaultValue": "oklch(from var(--color-foreground) l c h / 0.098)"
+  },
+  {
+    "name": "--color-fill-secondary",
+    "description": "Small shapes (the backing of a progress bar): 7.8 %.",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss",
+    "defaultValue": "oklch(from var(--color-foreground) l c h / 0.078)"
+  },
+  {
+    "name": "--color-fill-tertiary",
+    "description": "Medium shapes (the backing of a switch): 4.7 %.",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss",
+    "defaultValue": "oklch(from var(--color-foreground) l c h / 0.047)"
+  },
+  {
+    "name": "--color-fill-quaternary",
+    "description": "Large areas (a group box): 2.7 %.",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss",
+    "defaultValue": "oklch(from var(--color-foreground) l c h / 0.027)"
+  },
+  {
+    "name": "--color-fill-quinary",
+    "description": "Large areas needing subtle emphasis (the content of a form): 0.8 %.",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss",
+    "defaultValue": "oklch(from var(--color-foreground) l c h / 0.008)"
+  },
+  {
+    "name": "--color-hover",
+    "description": "Pointer over an item. Apple defines no hover colour; this is its secondary fill.",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss",
+    "defaultValue": "var(--color-fill-secondary)"
+  },
+  {
+    "name": "--color-active",
+    "description": "Item being pressed (`:active`): the primary fill.",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss",
+    "defaultValue": "var(--color-fill)"
+  },
+  {
+    "name": "--color-selected",
+    "description": "Selected item: Apple's `unemphasizedSelectedContentBackgroundColor` as a foreground alpha, 14 % light / 18 % dark.",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss",
+    "defaultValue": "light-dark(\n    oklch(from var(--color-light-foreground) l c h / 0.14),\n    oklch(from var(--color-dark-foreground) l c h / 0.18)\n  )"
+  },
+  {
+    "name": "--color-placeholder",
+    "description": "Placeholder text: Apple's `placeholderTextColor`, the foreground at 50 % light / 55 % dark.",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss",
+    "defaultValue": "light-dark(\n    oklch(from var(--color-light-foreground) l c h / 0.5),\n    oklch(from var(--color-dark-foreground) l c h / 0.55)\n  )"
+  },
+  {
+    "name": "--color-ring",
+    "description": "Keyboard focus ring: Apple's `keyboardFocusIndicatorColor`, the accent at 50 %.",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss",
+    "defaultValue": "oklch(from var(--color-accent) l c h / 0.5)"
+  },
+  {
+    "name": "--color-success-background",
+    "description": "Fill of a success alert, badge or highlighted row: the status colour at a low opacity.",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss",
+    "defaultValue": "oklch(from var(--color-success) l c h / 0.12)"
+  },
+  {
+    "name": "--color-success-border",
+    "description": "Edge of a success alert or badge: the status colour at a higher opacity.",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss",
+    "defaultValue": "oklch(from var(--color-success) l c h / 0.3)"
+  },
+  {
+    "name": "--color-warning-background",
+    "description": "Fill of a warning alert, badge or highlighted row: the status colour at a low opacity.",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss",
+    "defaultValue": "oklch(from var(--color-warning) l c h / 0.12)"
+  },
+  {
+    "name": "--color-warning-border",
+    "description": "Edge of a warning alert or badge: the status colour at a higher opacity.",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss",
+    "defaultValue": "oklch(from var(--color-warning) l c h / 0.3)"
+  },
+  {
+    "name": "--color-error-background",
+    "description": "Fill of a error alert, badge or highlighted row: the status colour at a low opacity.",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss",
+    "defaultValue": "oklch(from var(--color-error) l c h / 0.12)"
+  },
+  {
+    "name": "--color-error-border",
+    "description": "Edge of a error alert or badge: the status colour at a higher opacity.",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss",
+    "defaultValue": "oklch(from var(--color-error) l c h / 0.3)"
+  },
+  {
+    "name": "--color-info-background",
+    "description": "Fill of a informational alert, badge or highlighted row: the status colour at a low opacity.",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss",
+    "defaultValue": "oklch(from var(--color-info) l c h / 0.12)"
+  },
+  {
+    "name": "--color-info-border",
+    "description": "Edge of a informational alert or badge: the status colour at a higher opacity.",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss",
+    "defaultValue": "oklch(from var(--color-info) l c h / 0.3)"
+  },
+  {
+    "name": "--color-scrim",
+    "description": "Veil behind a modal surface: Apple's dimming layer, black at 35 %.",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss",
+    "defaultValue": "rgb(0 0 0 / 0.35)"
+  },
+  {
+    "name": "--color-stage",
+    "description": "Backdrop behind media (photos, video, a canvas): neutral, 0.09 darker than the background, in both schemes. A theme may set `--color-light-stage` / `--color-dark-stage`.",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss",
+    "defaultValue": "light-dark(\n    var(--color-light-stage, var(--_stage)),\n    var(--color-dark-stage, var(--_stage))\n  )"
+  },
+  {
+    "name": "--color-surface-light-3",
+    "description": "Numeric step, +0.09 (kept; no named level yet).",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss",
+    "defaultValue": "oklch(\n    from var(--color-background) min(1, calc(l + 0.09)) c h\n  )"
+  },
+  {
+    "name": "--color-surface-dark-2",
+    "description": "Numeric step, -0.06 (switch tracks, deep wells).",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss",
+    "defaultValue": "oklch(\n    from var(--color-background) max(0, calc(l - 0.06)) c h\n  )"
+  },
+  {
+    "name": "--color-surface-dark-3",
+    "description": "Numeric step, -0.09 (deepest insets).",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss",
+    "defaultValue": "oklch(\n    from var(--color-background) max(0, calc(l - 0.09)) c h\n  )"
+  },
+  {
+    "name": "--color-surface-light-1",
+    "description": "Legacy alias of `--color-surface-raised`.",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss",
+    "defaultValue": "var(--color-surface-raised)"
+  },
+  {
+    "name": "--color-surface-light-2",
+    "description": "Legacy alias of `--color-surface-overlay`.",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss",
+    "defaultValue": "var(--color-surface-overlay)"
+  },
+  {
+    "name": "--color-surface-dark-1",
+    "description": "Legacy alias of `--color-surface-sunken`.",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss",
+    "defaultValue": "var(--color-surface-sunken)"
+  },
+  {
+    "name": "--border",
+    "description": "Standard border shorthand (`var(--stroke-width) solid var(--color-border)`).",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss",
+    "defaultValue": "var(--stroke-width) solid var(--color-border)"
+  },
+  {
+    "name": "--border-accent",
+    "description": "Tinted accent border shorthand.",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss",
+    "defaultValue": "var(--stroke-width) solid\n    oklch(from var(--color-accent) l c h / 0.07)"
+  },
+  {
+    "name": "--border-transparent",
+    "description": "Transparent layout placeholder border.",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss",
+    "defaultValue": "var(--stroke-width) solid transparent"
+  },
+  {
+    "name": "--color-light-link",
+    "defaultValue": "var(--color-light-accent)",
+    "description": "",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss"
+  },
+  {
+    "name": "--color-dark-link",
+    "defaultValue": "var(--color-dark-accent)",
+    "description": "",
+    "category": "color",
+    "sourceFile": "_standard-02-color.scss"
+  },
+  {
+    "name": "--font-sans",
+    "description": "Sans-serif font stack (`\"Inter\", \"Instrument Sans Variable\", system-ui, -apple-system, sans-serif`).",
+    "category": "typography",
+    "sourceFile": "_standard-03-typography.scss",
+    "defaultValue": "\"Inter\", \"Instrument Sans Variable\", system-ui, -apple-system, sans-serif"
+  },
+  {
+    "name": "--font-serif",
+    "description": "Serif font stack (`\"Source Serif 4\", \"Newsreader\", \"Instrument Serif\", serif`).",
+    "category": "typography",
+    "sourceFile": "_standard-03-typography.scss",
+    "defaultValue": "\"Source Serif 4\", \"Newsreader\", \"Instrument Serif\", \"Source Serif 4\", serif"
+  },
+  {
+    "name": "--font-monospace",
+    "description": "Monospace font stack (`\"IBM Plex Mono\", ui-monospace, monospace`).",
+    "category": "typography",
+    "sourceFile": "_standard-03-typography.scss",
+    "defaultValue": "\"IBM Plex Mono\", ui-monospace, monospace"
+  },
+  {
+    "name": "--font-text",
+    "description": "Semantic body font family (defaults to `--font-sans`).",
+    "category": "typography",
+    "sourceFile": "_standard-03-typography.scss",
+    "defaultValue": "var(--font-sans)"
+  },
+  {
+    "name": "--font-header",
+    "description": "Semantic heading font family (defaults to `\"Inter\"`).",
+    "category": "typography",
+    "sourceFile": "_standard-03-typography.scss",
+    "defaultValue": "\"Inter\""
+  },
+  {
+    "name": "--font-interface",
+    "description": "Semantic UI font family (defaults to `--font-sans`).",
+    "category": "typography",
+    "sourceFile": "_standard-03-typography.scss",
+    "defaultValue": "var(--font-sans)"
+  },
+  {
+    "name": "--font-inter-feature",
+    "description": "OpenType stylistic feature set for Inter font.",
+    "category": "typography",
+    "sourceFile": "_standard-03-typography.scss",
+    "defaultValue": "\"calt\", \"cv05\", \"cv11\", \"ss03\""
+  },
+  {
+    "name": "--font-instrument-feature",
+    "description": "OpenType stylistic feature set for Instrument Sans.",
+    "category": "typography",
+    "sourceFile": "_standard-03-typography.scss",
+    "defaultValue": "\"figa\", \"ss01\", \"ss02\", \"ss05\""
+  },
+  {
+    "name": "--font-weight",
+    "description": "Normal text font weight (`400`).",
+    "category": "typography",
+    "sourceFile": "_standard-03-typography.scss",
+    "defaultValue": "400"
+  },
+  {
+    "name": "--font-weight-bold",
+    "description": "Bold text font weight (`600`).",
+    "category": "typography",
+    "sourceFile": "_standard-03-typography.scss",
+    "defaultValue": "600"
+  },
+  {
+    "name": "--font-weight-medium",
+    "description": "A step above regular: `500`. Interface labels, table figures.",
+    "category": "typography",
+    "sourceFile": "_standard-03-typography.scss",
+    "defaultValue": "500"
+  },
+  {
+    "name": "--font-weight-semibold",
+    "description": "`600`: the usual emphasis weight (the default of `--font-weight-bold`, which a theme may change; this one never moves).",
+    "category": "typography",
+    "sourceFile": "_standard-03-typography.scss",
+    "defaultValue": "600"
+  },
+  {
+    "name": "--font-weight-strong",
+    "description": "`700`: strong emphasis, figures that carry a card, small titles.",
+    "category": "typography",
+    "sourceFile": "_standard-03-typography.scss",
+    "defaultValue": "700"
+  },
+  {
+    "name": "--font-weight-heavy",
+    "description": "`800`: the heaviest weight in use, for a few large numerals.",
+    "category": "typography",
+    "sourceFile": "_standard-03-typography.scss",
+    "defaultValue": "800"
+  },
+  {
+    "name": "--font-weight-header",
+    "description": "Heading font weight anchor: `700`, or the `--font-header-weight` hook when a theme sets it.",
+    "category": "typography",
+    "sourceFile": "_standard-03-typography.scss",
+    "defaultValue": "var(--font-header-weight, 700)"
+  },
+  {
+    "name": "--font-weight-h1",
+    "description": "Level 1 heading weight.",
+    "category": "typography",
+    "sourceFile": "_standard-03-typography.scss",
+    "defaultValue": "var(--font-weight-header)"
+  },
+  {
+    "name": "--font-weight-h2",
+    "description": "Level 2 heading weight.",
+    "category": "typography",
+    "sourceFile": "_standard-03-typography.scss",
+    "defaultValue": "max(\n    calc(var(--font-weight-header) * 0.85),\n    var(--font-weight)\n  )"
+  },
+  {
+    "name": "--font-weight-h3",
+    "description": "Level 3 heading weight.",
+    "category": "typography",
+    "sourceFile": "_standard-03-typography.scss",
+    "defaultValue": "max(\n    calc(var(--font-weight-header) * 0.85),\n    var(--font-weight)\n  )"
+  },
+  {
+    "name": "--font-weight-h4",
+    "description": "Level 4 heading weight.",
+    "category": "typography",
+    "sourceFile": "_standard-03-typography.scss",
+    "defaultValue": "var(--font-weight)"
+  },
+  {
+    "name": "--font-weight-h5",
+    "description": "Level 5 heading weight.",
+    "category": "typography",
+    "sourceFile": "_standard-03-typography.scss",
+    "defaultValue": "var(--font-weight)"
+  },
+  {
+    "name": "--font-weight-h6",
+    "description": "Level 6 heading weight.",
+    "category": "typography",
+    "sourceFile": "_standard-03-typography.scss",
+    "defaultValue": "var(--font-weight)"
+  },
+  {
+    "name": "--font-letter-spacing",
+    "description": "Body letter spacing default (`normal`).",
+    "category": "typography",
+    "sourceFile": "_standard-03-typography.scss",
+    "defaultValue": "normal"
+  },
+  {
+    "name": "--font-header-letter-spacing",
+    "description": "Heading letter spacing default (`normal`).",
+    "category": "typography",
+    "sourceFile": "_standard-03-typography.scss",
+    "defaultValue": "normal"
+  },
+  {
+    "name": "--list-indent",
+    "description": "Default list item indentation (`var(--space)`).",
+    "category": "typography",
+    "sourceFile": "_standard-03-typography.scss",
+    "defaultValue": "var(--space)"
+  },
+  {
+    "name": "--font-feature",
+    "description": "Default OpenType feature settings for body text.",
+    "category": "typography",
+    "sourceFile": "_standard-03-typography.scss",
+    "defaultValue": "\"\""
+  },
+  {
+    "name": "--font-variation",
+    "description": "Default variable-font axes for body text.",
+    "category": "typography",
+    "sourceFile": "_standard-03-typography.scss",
+    "defaultValue": "\"wdth\" 95"
+  },
+  {
+    "name": "--font-header-feature",
+    "description": "OpenType feature settings for headings.",
+    "category": "typography",
+    "sourceFile": "_standard-03-typography.scss",
+    "defaultValue": "\"\""
+  },
+  {
+    "name": "--font-header-variation",
+    "description": "Variable-font axes for headings.",
+    "category": "typography",
+    "sourceFile": "_standard-03-typography.scss",
+    "defaultValue": "\"\""
+  },
+  {
+    "name": "--font-monospace-feature",
+    "description": "OpenType feature settings for monospace text.",
+    "category": "typography",
+    "sourceFile": "_standard-03-typography.scss",
+    "defaultValue": "\"\""
+  },
+  {
+    "name": "--font-monospace-variation",
+    "description": "Variable-font axes for monospace text.",
+    "category": "typography",
+    "sourceFile": "_standard-03-typography.scss",
+    "defaultValue": "\"\""
+  },
+  {
+    "name": "--font-interface-feature",
+    "description": "OpenType feature settings for interface text.",
+    "category": "typography",
+    "sourceFile": "_standard-03-typography.scss",
+    "defaultValue": "\"dlig\", \"zero\""
+  },
+  {
+    "name": "--font-interface-variation",
+    "description": "Variable-font axes for interface text.",
+    "category": "typography",
+    "sourceFile": "_standard-03-typography.scss",
+    "defaultValue": "\"\""
+  },
+  {
+    "name": "--font-list-feature",
+    "description": "OpenType feature settings for lists (tabular numbers, slashed zero…).",
+    "category": "typography",
+    "sourceFile": "_standard-03-typography.scss",
+    "defaultValue": "\"dlig\", \"tnum\", \"zero\""
+  },
+  {
+    "name": "--font-list-variation",
+    "description": "Variable-font axes for lists.",
+    "category": "typography",
+    "sourceFile": "_standard-03-typography.scss",
+    "defaultValue": "\"\""
+  },
+  {
+    "name": "--target-lh",
+    "description": "Line height used to snap headings to the baseline grid (see `grid-line-height`).",
+    "category": "typography",
+    "sourceFile": "_standard-03-typography.scss"
+  },
+  {
+    "name": "--start",
+    "description": "Column start of a `.free-col` (1 to 12, or `auto`).",
+    "category": "grid",
+    "sourceFile": "_standard-04-grid.scss",
+    "defaultValue": "auto"
+  },
+  {
+    "name": "--span",
+    "description": "Column span of a `.free-col` (1 to 12).",
+    "category": "grid",
+    "sourceFile": "_standard-04-grid.scss",
+    "defaultValue": "3"
+  },
+  {
+    "name": "--gap",
+    "description": "Gap between grid items, read by the grid's `column-gap` and `row-gap`; `.compact` and `.relaxed` set it.",
+    "category": "grid",
+    "sourceFile": "_standard-04-grid.scss"
+  },
+  {
+    "name": "--rhythm-block-scale",
+    "description": "Rhythm multiplier factor for block-level spacing and heading exceptions.",
+    "category": "rhythm",
+    "sourceFile": "_standard-05-rhythm.scss"
+  },
+  {
+    "name": "--prose-width",
+    "description": "Active reading column measure.",
+    "category": "prose",
+    "sourceFile": "_standard-06-prose.scss"
+  },
+  {
+    "name": "--page-max-width",
+    "description": "Overall page max-width constraint (1400px).",
+    "category": "prose",
+    "sourceFile": "_standard-06-prose.scss"
+  },
+  {
+    "name": "--switch-height",
+    "description": "Primary height sizing knob for toggle switch controls. Set it anywhere — on the switch, a class, or a container — and width and thumb follow.",
+    "category": "forms",
+    "sourceFile": "_standard-11-forms.scss"
+  },
+  {
+    "name": "--switch-width",
+    "description": "Width sizing token for toggle switches (`calc(var(--switch-height) * 2)`).",
+    "category": "forms",
+    "sourceFile": "_standard-11-forms.scss"
+  },
+  {
+    "name": "--switch-padding",
+    "description": "Inset padding controlling the toggle switch thumb gap (`0px`).",
+    "category": "forms",
+    "sourceFile": "_standard-11-forms.scss"
+  },
+  {
+    "name": "--slider-value",
+    "description": "Percentage value driving custom filled range slider tracks. Kept in step with the thumb for every `input[type=range]` by `StndInit` (`",
+    "category": "forms",
+    "sourceFile": "_standard-11-forms.scss"
+  },
+  {
+    "name": "--dot-size",
+    "description": "Hook: the diameter of the dots under it (default `--space-d3`).",
+    "category": "components",
+    "sourceFile": "_standard-13-components.scss"
+  },
+  {
+    "name": "--card-border-color",
+    "defaultValue": "var(--color-accent)",
+    "description": "",
+    "category": "components",
+    "sourceFile": "_standard-13-components.scss"
+  },
+  {
+    "name": "--card-padding",
+    "defaultValue": "var(--scale-2)",
+    "description": "",
+    "category": "components",
+    "sourceFile": "_standard-13-components.scss"
+  },
+  {
+    "name": "--card-shadow",
+    "defaultValue": "0 4px 12px rgba(0, 0, 0, 0.15)",
+    "description": "",
+    "category": "components",
+    "sourceFile": "_standard-13-components.scss"
+  },
+  {
+    "name": "--effect-grain",
+    "description": "Coarse noise texture SVG filter data URI used by page-wide overlay.",
+    "category": "analog",
+    "sourceFile": "_standard-14-analog.scss",
+    "defaultValue": "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.4' numOctaves='1' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0.33 0.33 0.33 0 0 0.33 0.33 0.33 0 0 0.33 0.33 0.33 0 0 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='1'/%3E%3C/svg%3E\")"
+  },
+  {
+    "name": "--effect-noise",
+    "description": "Fine noise texture SVG filter data URI for high-density grain.",
+    "category": "analog",
+    "sourceFile": "_standard-14-analog.scss",
+    "defaultValue": "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='5' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0.33 0.33 0.33 0 0 0.33 0.33 0.33 0 0 0.33 0.33 0.33 0 0 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='1'/%3E%3C/svg%3E\")"
+  },
+  {
+    "name": "--effect-opacity",
+    "description": "Overlay opacity (0.15 in light mode, 0.05 in dark mode).",
+    "category": "analog",
+    "sourceFile": "_standard-14-analog.scss",
+    "defaultValue": "0.15"
+  },
+  {
+    "name": "--effect-blend-mode",
+    "description": "Overlay blend mode (`multiply` in light mode, `screen` in dark).",
+    "category": "analog",
+    "sourceFile": "_standard-14-analog.scss",
+    "defaultValue": "multiply"
+  },
+  {
+    "name": "--effect-ink",
+    "description": "Subtle ink-bleed text-shadow applied to typography.",
+    "category": "analog",
+    "sourceFile": "_standard-14-analog.scss",
+    "defaultValue": "0 0 1.12px oklch(from currentColor l c h / 0.1)"
+  },
+  {
+    "name": "--color-surface",
+    "description": "Surface token forced to match background in high-contrast mode.",
+    "category": "contrast",
+    "sourceFile": "_standard-30-contrast.scss"
+  },
+  {
+    "name": "--color-border",
+    "description": "Border token forced to pure foreground color.",
+    "category": "contrast",
+    "sourceFile": "_standard-30-contrast.scss"
+  },
+  {
+    "name": "--color-muted",
+    "description": "Muted text token forced to pure foreground color.",
+    "category": "contrast",
+    "sourceFile": "_standard-30-contrast.scss"
+  },
+  {
+    "name": "--color-subtle",
+    "description": "Subtle text token forced to pure foreground color.",
+    "category": "contrast",
+    "sourceFile": "_standard-30-contrast.scss"
+  },
+  {
+    "name": "--shadow",
+    "description": "Shadow elevation disabled (`0`) to eliminate low-contrast blur.",
+    "category": "contrast",
+    "sourceFile": "_standard-30-contrast.scss"
+  },
+  {
+    "name": "--transition",
+    "description": "Transition duration forced to `0s` under reduced-motion preferences.",
+    "category": "contrast",
+    "sourceFile": "_standard-30-contrast.scss"
+  },
+  {
+    "name": "--color-foreground",
+    "description": "Forced to pure black for high print legibility.",
+    "category": "print",
+    "sourceFile": "_standard-31-print.scss"
+  },
+  {
+    "name": "--color-background",
+    "description": "Forced to pure white for paper ink conservation.",
+    "category": "print",
+    "sourceFile": "_standard-31-print.scss"
+  },
+  {
+    "name": "--font-size",
+    "description": "Adjusted root font size for printed text.",
+    "category": "print",
+    "sourceFile": "_standard-31-print.scss"
+  },
+  {
+    "name": "--line-height",
+    "description": "Tightened line height for print reading.",
+    "category": "print",
+    "sourceFile": "_standard-31-print.scss"
+  },
+  {
+    "name": "--color-surface",
+    "description": "Forced to white, like the background.",
+    "category": "print",
+    "sourceFile": "_standard-31-print.scss"
+  },
+  {
+    "name": "--optical-ratio",
+    "description": "Flattened to a small ratio so the type scale does not balloon on paper.",
+    "category": "print",
+    "sourceFile": "_standard-31-print.scss"
+  },
+  {
+    "name": "--page-padding",
+    "description": "Narrow page margin for print.",
+    "category": "print",
+    "sourceFile": "_standard-31-print.scss"
+  },
+  {
+    "name": "--prose-width",
+    "description": "Full width: the reading column fills the page.",
+    "category": "print",
+    "sourceFile": "_standard-31-print.scss"
+  },
+  {
+    "name": "--space",
+    "description": "Zeroed: the rhythm spacing is removed on paper.",
+    "category": "print",
+    "sourceFile": "_standard-31-print.scss"
+  },
+  {
+    "name": "--shadow",
+    "description": "Removed: no decorative shadows on paper.",
+    "category": "print",
+    "sourceFile": "_standard-31-print.scss"
+  },
+  {
+    "name": "--color-accent",
+    "description": "Forced to black — no chromatic accents on black-and-white screens.",
+    "category": "eink",
+    "sourceFile": "_standard-32-eink.scss"
+  },
+  {
+    "name": "--color-foreground",
+    "description": "Forced to pure black.",
+    "category": "eink",
+    "sourceFile": "_standard-32-eink.scss"
+  },
+  {
+    "name": "--color-background",
+    "description": "Forced to pure white.",
+    "category": "eink",
+    "sourceFile": "_standard-32-eink.scss"
+  },
+  {
+    "name": "--color-border",
+    "description": "Forced to solid black, replacing fuzzy shadows with sharp contrast.",
+    "category": "eink",
+    "sourceFile": "_standard-32-eink.scss"
+  }
+]
