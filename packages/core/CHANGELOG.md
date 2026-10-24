@@ -1,5 +1,15 @@
 # @stnd/core
 
+## 0.24.39
+
+### Patch Changes
+
+- Auto-bumped @stnd/core due to modified code.
+- Updated dependencies
+- Updated dependencies
+  - @stnd/modules@0.14.1
+  - @stnd/themes@0.26.5
+
 ## 0.24.38
 
 ### Patch Changes
