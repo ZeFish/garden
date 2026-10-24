@@ -1,5 +1,11 @@
 # @stnd/folios
 
+## 0.13.9
+
+### Patch Changes
+
+- Auto-bumped @stnd/modules due to modified code.
+
 ## 0.13.8
 
 ### Patch Changes
