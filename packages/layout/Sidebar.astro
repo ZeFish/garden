@@ -82,7 +82,7 @@ for (const item of sorted) {
   type="button"
   class="item sb-open"
   data-sb-open
-  aria-label="Ouvrir le menu"
+  aria-label="Open navigation menu"
   aria-controls="stnd-sidebar"
 >
   <Icon icon="ph:sidebar" width="1.25em" height="1.25em" />
@@ -92,7 +92,7 @@ for (const item of sorted) {
 <nav
   id="stnd-sidebar"
   class:list={["pane stnd-sidebar", className]}
-  aria-label="Navigation principale"
+  aria-label="Main navigation"
   data-stnd-sidebar
   data-storage-key={storageKey}
 >
@@ -111,8 +111,8 @@ for (const item of sorted) {
       data-sb-toggle
       aria-expanded="true"
       aria-controls="stnd-sidebar"
-      aria-label="Replier la barre latérale"
-      title="Replier la barre latérale ( [ )"
+      aria-label="Collapse sidebar"
+      title="Collapse sidebar ( [ )"
     >
       <Icon icon="ph:sidebar" width="1.25em" height="1.25em" />
     </button>
@@ -177,7 +177,7 @@ for (const item of sorted) {
     var toggle = nav.querySelector("[data-sb-toggle]");
     if (toggle && folded) {
       toggle.setAttribute("aria-expanded", "false");
-      toggle.setAttribute("aria-label", "Déplier la barre latérale");
+      toggle.setAttribute("aria-label", "Expand sidebar");
     }
   })();
 </script>
@@ -202,7 +202,7 @@ for (const item of sorted) {
     next.setAttribute("data-folded", "");
     const toggle = next.querySelector("[data-sb-toggle]");
     toggle?.setAttribute("aria-expanded", "false");
-    toggle?.setAttribute("aria-label", "Déplier la barre latérale");
+    toggle?.setAttribute("aria-label", "Expand sidebar");
   });
 
   function initStndSidebar() {
@@ -220,7 +220,7 @@ for (const item of sorted) {
       toggle?.setAttribute("aria-expanded", String(!folded));
       toggle?.setAttribute(
         "aria-label",
-        folded ? "Déplier la barre latérale" : "Replier la barre latérale",
+        folded ? "Expand sidebar" : "Collapse sidebar",
       );
       try {
         localStorage.setItem(storageKey, folded ? "folded" : "open");

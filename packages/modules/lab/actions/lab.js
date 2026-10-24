@@ -8,7 +8,7 @@ const labActions = [
     trigger: "::lab",
     meta: {
       title: "Design Lab",
-      desc: "Inspecteur de design, tokens CSS et thèmes",
+      desc: "Design inspector, CSS tokens, and themes",
       icon: "robot",
     },
     action: () => {

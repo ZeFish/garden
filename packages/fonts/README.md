@@ -42,7 +42,7 @@ standard({ moduleLoad: ["@stnd/fonts/fraunces"] });
 
 ---
 
-## 🛠 The *“Artisan”* Standard
+## The *“Artisan”* Standard
 
 Each font family has its own folder, named in **kebab-case** (e.g., `atkinson-hyperlegible-mono`).
 
@@ -105,7 +105,7 @@ packages/fonts/font-name/
 
 ---
 
-## 📝 Procedure: Adding a New Font
+## Procedure: Adding a New Font
 
 To add a font properly following the *“Artisan”* standard, use these steps:
 
@@ -173,7 +173,7 @@ Run it (`node packages/fonts/font-name/generate_md.cjs`) and then delete it.
 
 ---
 
-## 🔄 Synchronizing with the Obsidian Vault
+## Synchronizing with the Obsidian Vault
 
 Once the `.md` note is successfully generated in `packages/fonts/`, it needs to be sent to Obsidian.
 
@@ -190,7 +190,7 @@ cp packages/fonts/font-name/font-name.md vault/Atelier/Kernel/Fonts/
 find packages/fonts -mindepth 2 -maxdepth 2 -name "*.md" -exec cp {} vault/Atelier/Kernel/Fonts/ \;
 ```
 
-## 🔄 Registering the Font in the Web Ecosystem
+## Registering the Font in the Web Ecosystem
 
 To make the font package available to themes and the Astro application, you **must** add it to the `dependencies` list of the central fonts module in [packages/modules/fonts/index.module.js](file:///Users/francisfontaine/Documents/GitHub/utopie/packages/modules/fonts/index.module.js):
 
@@ -203,7 +203,7 @@ To make the font package available to themes and the Astro application, you **mu
 
 ---
 
-## ⚠️ Obsidian Theme Configuration (The static vs variable font trap)
+## Obsidian Theme Configuration (The static vs variable font trap)
 
 When you use a font in an Obsidian theme (in `vault/Atelier/Kernel/Themes/my-theme.md`), make sure you configure it properly:
 

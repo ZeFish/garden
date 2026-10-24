@@ -30,9 +30,9 @@
   let {
     options = [],
     value = $bindable(""),
-    placeholder = "Sélectionnez une option...",
-    searchPlaceholder = "Rechercher...",
-    emptyText = "Aucun résultat trouvé.",
+    placeholder = "Select an option...",
+    searchPlaceholder = "Search...",
+    emptyText = "No results found.",
     allowCustom = false,
     class: className = "",
     name = "",

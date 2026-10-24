@@ -15,11 +15,11 @@ permalink: press-typography-plugin-guide
 
 This guide shows you how to create your own typography plugins for Standard Garden's Press system.
 
-## 🎯 Philosophy
+## Philosophy
 
 A well-made plugin is like a well-made hand tool—simple, focused, and does one thing exceptionally well. If you can't explain what your plugin does in one sentence, it's trying to do too much.
 
-## 🚀 Quick Start
+## Quick Start
 
 Want to add a new typography rule? Create a single file. That's it.
 
@@ -72,7 +72,7 @@ export function initializeTypographyPlugins() {
 
 **Done.** Your plugin is now active.
 
-## 📦 Plugin Structure
+## Plugin Structure
 
 Every plugin exports three things:
 
@@ -131,7 +131,7 @@ export const metadata = {
 };
 ```
 
-## 🌊 Three Stages
+## Three Stages
 
 Plugins run in one of three stages:
 
@@ -212,7 +212,7 @@ Runs on **rendered HTML** after markdown parsing.
 "<p>This is a — test.</p>";
 ```
 
-## 🎯 Priority System
+## Priority System
 
 Plugins execute in priority order (0-100):
 
@@ -242,7 +242,7 @@ Lower priority = runs first.
 } // Last
 ```
 
-## 🌍 Locale Support
+## Locale Support
 
 Make your plugin locale-aware:
 
@@ -273,7 +273,7 @@ export const metadata = {
 };
 ```
 
-## 🛠️ Common Patterns
+## Common Patterns
 
 ### Pattern 1: Simple Text Replacement
 
@@ -337,7 +337,7 @@ export const transform = (text, context = {}) => {
 };
 ```
 
-## 🧪 Testing Your Plugin
+## Testing Your Plugin
 
 Create a test file:
 
@@ -364,7 +364,7 @@ Run with:
 node test-my-plugin.mjs
 ```
 
-## 📚 Real-World Examples
+## Real-World Examples
 
 ### Example 1: Keyboard Shortcuts
 
@@ -416,7 +416,7 @@ export const transform = (html) => {
 };
 ```
 
-## ⚠️ Best Practices
+## Best Practices
 
 ### DO:
 
@@ -439,7 +439,7 @@ export const transform = (html) => {
 - ❌ Forget to handle HTML entities (`&quot;`, `&lt;`, etc.)
 - ❌ Run expensive operations on every note
 
-## 🐛 Debugging
+## Debugging
 
 Enable debug logs:
 
@@ -465,7 +465,7 @@ console.log("Input:", input);
 console.log("Output:", output);
 ```
 
-## 🎯 Next Steps
+## Next Steps
 
 1. **Read existing plugins**: See `typography/*.js` for patterns
 2. **Identify a need**: What typography rule is missing?

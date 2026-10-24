@@ -167,11 +167,11 @@ The Eleventy-era password-protected layout utilizing client-side XOR decryption 
 
 ```html
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cette page est protégée</title>
+    <title>Protected Content</title>
     <style>
         :root {
             --primary-color: #d78a5a;
@@ -355,26 +355,26 @@ The Eleventy-era password-protected layout utilizing client-side XOR decryption 
 </head>
 <body>
     <div class="container">
-        <h2>Cette page est protégée par un mot de passe</h2>
+        <h2>This page is password protected</h2>
 
         <form id="decrypt-form">
             <div class="form-group">
                 <input
                     type="password"
                     id="password"
-                    placeholder="Mot de passe"
+                    placeholder="Password"
                     required
                     autocomplete="current-password"
                 >
             </div>
             <button type="submit" id="unlock-btn">
-                <span class="btn-text">Déverrouiller</span>
-                <span class="btn-loading" style="display: none;">Déverrouillage...</span>
+                <span class="btn-text">Unlock</span>
+                <span class="btn-loading" style="display: none;">Unlocking...</span>
             </button>
         </form>
 
-        <div id="error" class="error">Mot de passe incorrect. Veuillez réessayer.</div>
-        <div id="loading" class="loading">Déchiffrement du contenu...</div>
+        <div id="error" class="error">Incorrect password. Please try again.</div>
+        <div id="loading" class="loading">Decrypting content...</div>
     </div>
 
     <script>
@@ -502,7 +502,7 @@ The Eleventy-era password-protected layout utilizing client-side XOR decryption 
                 const remaining = maxAttempts - attempts;
 
                 if (remaining > 0) {
-                    showError(`Mot de passe incorrect. Veuillez réessayer. (${remaining} tentatives restantes)`);
+                    showError(`Incorrect password. Please try again. (${remaining} attempts remaining)`);
                 } else {
                     showError('Too many failed attempts. Please refresh the page.');
                     unlockBtn.disabled = true;

@@ -41,7 +41,7 @@ const ok = await confirm({ title: "Delete this?", intent: "danger" });
 
 `@stnd/ui` provides a collection of reusable, accessible, and high-quality UI components built for Astro and Svelte 5. These components are designed to work seamlessly with `@stnd/styles` and follow the Standard design principles.
 
-## 🏛 The Philosophy: CSS First, Components Second
+## The Philosophy: CSS First, Components Second
 
 Standard is built on the philosophy of keeping the codebase as clean, fast, and static as possible. Before importing a component from `@stnd/ui`, ask yourself: **Can this be done with just HTML and `@stnd/styles`?**
 
@@ -78,7 +78,7 @@ You should only import components from this package when you need:
 
 ---
 
-## 🧩 Component API Reference
+## Component API Reference
 
 ::widget UiShowcase
 
@@ -186,7 +186,7 @@ The shared menu geometry/navigation helpers have dependency-free tests: `node --
 
 ---
 
-## 🚨 Dialog Manager
+## Dialog Manager
 
 The `DialogManager` allows you to trigger accessible confirmation dialogs programmatically from any script using a simple Promise-based API. This prevents littering your DOM with hidden modal HTML.
 

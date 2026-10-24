@@ -73,12 +73,12 @@ const hasNext = currentPage < totalPages;
           {hasPrev ? (
             <a href={pageUrl(currentPage - 1)} class="btn ghost">
               <Icon icon="lucide:chevron-left" />
-              Précédent
+              Previous
             </a>
           ) : (
             <span class="btn ghost" aria-disabled="true">
               <Icon icon="lucide:chevron-left" />
-              Précédent
+              Previous
             </span>
           )}
         </li>
@@ -109,12 +109,12 @@ const hasNext = currentPage < totalPages;
         <li>
           {hasNext ? (
             <a href={pageUrl(currentPage + 1)} class="btn ghost">
-              Suivant
+              Next
               <Icon icon="lucide:chevron-right" />
             </a>
           ) : (
             <span class="btn ghost" aria-disabled="true">
-              Suivant
+              Next
               <Icon icon="lucide:chevron-right" />
             </span>
           )}

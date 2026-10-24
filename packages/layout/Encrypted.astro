@@ -26,30 +26,30 @@ const { site = {}, encryptedData } = Astro.props;
   <body>
     <main class="prose md">
       <div class="encrypted-container">
-        <h2>Cette page est protégée par un mot de passe</h2>
+        <h2>This page is password protected</h2>
 
         <form id="decrypt-form">
           <div class="form-group">
             <input
               type="password"
               id="password"
-              placeholder="Mot de passe"
+              placeholder="Password"
               required
               autocomplete="current-password"
             />
           </div>
           <button type="submit" id="unlock-btn">
-            <span class="btn-text">Déverrouiller</span>
+            <span class="btn-text">Unlock</span>
             <span class="btn-loading" style="display: none;"
-              >Déverrouillage...</span
+              >Unlocking...</span
             >
           </button>
         </form>
 
         <div id="error" class="error">
-          Mot de passe incorrect. Veuillez réessayer.
+          Incorrect password. Please try again.
         </div>
-        <div id="loading" class="loading">Déchiffrement du contenu...</div>
+        <div id="loading" class="loading">Decrypting content...</div>
       </div>
 
       <div id="encrypted-content" style="display: none;">
@@ -139,7 +139,7 @@ const { site = {}, encryptedData } = Astro.props;
 
         async function attemptDecryption(password) {
           if (attempts >= maxAttempts) {
-            showError("Trop de tentatives. Veuillez rafraîchir la page.");
+            showError("Too many attempts. Please refresh the page.");
             return;
           }
 
@@ -161,10 +161,10 @@ const { site = {}, encryptedData } = Astro.props;
 
             if (remaining > 0) {
               showError(
-                `Mot de passe incorrect. Veuillez réessayer. (${remaining} tentatives restantes)`,
+                `Incorrect password. Please try again. (${remaining} attempts remaining)`,
               );
             } else {
-              showError("Trop de tentatives. Veuillez rafraîchir la page.");
+              showError("Too many attempts. Please refresh the page.");
               unlockBtn.disabled = true;
             }
 
