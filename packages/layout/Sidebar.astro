@@ -1,0 +1,568 @@
+---
+/**
+ * @component Sidebar
+ * @description Standard application navigation: a floating pane (`.pane`) of rows (`.item`),
+ * grouped, that folds into an icon rail. It is an adapter: the framework supplies
+ * every shape and value (`.pane`, `.item`, `.divider`, `.list`, tokens); this component
+ * arranges them and reads the nav that each module declares in its `index.module.js`
+ * (`config.nav`: `title`, `url`, `order`, `group`, `icon`, optional `badge` and `match`),
+ * or from explicit `items` props.
+ *
+ * Pattern: Rail + Peek
+ * - Folded: narrow icon rail (`--sb-rail: calc(var(--space) * 2.75)`).
+ * - Peeking: hovers over the page margin without shifting page content (`[data-peek]`).
+ * - Pinned: docks into full width (`--sb-width: calc(var(--space) * 10)`), toggled via `[` or button.
+ *
+ * @property {Array} items - nav entries (sorted by `order`).
+ * @property {string} brand - accessible name of the brand link.
+ * @property {string} brandHref - brand link target (default: "/").
+ * @property {string} storageKey - localStorage key for folding state (default: "stnd:sidebar").
+ * @property {boolean} defaultFolded - whether the rail starts folded (default: true).
+ */
+import Icon from "@stnd/icon/Icon.astro";
+import config from "virtual:stnd/config";
+
+export interface NavItem {
+  title: string;
+  url: string;
+  order?: number;
+  group?: string;
+  icon?: string;
+  /** A count or badge shown on the right of the row (tabular figures). */
+  badge?: string | number;
+  /** Other path prefixes that belong to this entry (e.g. a detail page). */
+  match?: string[];
+  external?: boolean;
+}
+
+export interface Props {
+  items?: NavItem[];
+  brand?: string;
+  brandHref?: string;
+  storageKey?: string;
+  defaultFolded?: boolean;
+  class?: string;
+}
+
+const defaultNav = (config.nav?.sidebar ?? (Array.isArray(config.nav) ? config.nav : [])) as NavItem[];
+
+const {
+  items = defaultNav,
+  brand = config.title || "Standard",
+  brandHref = "/",
+  storageKey = "stnd:sidebar",
+  defaultFolded = true,
+  class: className,
+} = Astro.props;
+
+const path = (Astro.url?.pathname || "/").replace(/\/+$/, "") || "/";
+
+function isCurrent(item: NavItem): boolean {
+  const url = (item.url || "/").replace(/\/+$/, "") || "/";
+  if (url === "/") return path === "/";
+  const prefixes = [url, ...(item.match ?? [])];
+  return prefixes.some((p) => {
+    const base = p.replace(/\/+$/, "");
+    return path === base || path.startsWith(`${base}/`);
+  });
+}
+
+// Groups keep the order of their first entry, so the modules' `order` decides both.
+const sorted = [...items].sort((a, b) => (a.order ?? 99) - (b.order ?? 99));
+const groups: { title: string; items: NavItem[] }[] = [];
+for (const item of sorted) {
+  const title = item.group ?? "";
+  let group = groups.find((g) => g.title === title);
+  if (!group) groups.push((group = { title, items: [] }));
+  group.items.push(item);
+}
+---
+
+<button
+  type="button"
+  class="item sb-open"
+  data-sb-open
+  aria-label="Ouvrir le menu"
+  aria-controls="stnd-sidebar"
+>
+  <Icon icon="ph:sidebar" width="1.25em" height="1.25em" />
+</button>
+<div class="sb-scrim" data-sb-scrim hidden></div>
+
+<nav
+  id="stnd-sidebar"
+  class:list={["pane stnd-sidebar", className]}
+  aria-label="Navigation principale"
+  data-stnd-sidebar
+  data-storage-key={storageKey}
+>
+  <div class="sb-head">
+    <slot name="brand">
+      <a class="item sb-brand" href={brandHref} title={brand} aria-label={brand}>
+        <span class="sb-full font-bold">{brand}</span>
+        <span class="sb-mark" aria-hidden="true">
+          <Icon icon="ph:app-window" width="1.25em" height="1.25em" />
+        </span>
+      </a>
+    </slot>
+    <button
+      type="button"
+      class="item sb-toggle"
+      data-sb-toggle
+      aria-expanded="true"
+      aria-controls="stnd-sidebar"
+      aria-label="Replier la barre latérale"
+      title="Replier la barre latérale ( [ )"
+    >
+      <Icon icon="ph:sidebar" width="1.25em" height="1.25em" />
+    </button>
+  </div>
+
+  <slot name="top" />
+
+  {Astro.slots.has("top") && <hr class="divider" />}
+
+  <div class="sb-scroll">
+    <slot>
+      {
+        groups.map((group) => (
+          <section class="sb-group-block">
+            {group.title && <h2 class="sb-group">{group.title}</h2>}
+            <ul class="list no-rhythm">
+              {group.items.map((item) => {
+                const current = isCurrent(item);
+                return (
+                  <li>
+                    <a
+                      class="item"
+                      href={item.url}
+                      title={item.title}
+                      aria-current={current ? "page" : undefined}
+                      target={item.external ? "_blank" : undefined}
+                      rel={item.external ? "noopener noreferrer" : undefined}
+                    >
+                      {item.icon && <Icon icon={item.icon} width="1.25em" height="1.25em" />}
+                      <span class="sb-label">{item.title}</span>
+                      {item.badge !== undefined && <span class="sb-count">{item.badge}</span>}
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        ))
+      }
+    </slot>
+  </div>
+
+  {Astro.slots.has("footer") && <hr class="divider" />}
+
+  <slot name="footer" />
+
+  <slot name="service" />
+</nav>
+
+<script is:inline define:vars={{ storageKey, defaultFolded }}>
+  // Runs on every page swap (ClientRouter), right after the nav is in the DOM and
+  // before first paint, so a folded sidebar never flashes open.
+  (function () {
+    var nav = document.querySelector("[data-stnd-sidebar]");
+    if (!nav) return;
+    var folded = defaultFolded;
+    try {
+      var stored = localStorage.getItem(storageKey);
+      if (stored !== null) folded = stored !== "open";
+    } catch (_) {}
+    if (folded) nav.setAttribute("data-folded", "");
+    var toggle = nav.querySelector("[data-sb-toggle]");
+    if (toggle && folded) {
+      toggle.setAttribute("aria-expanded", "false");
+      toggle.setAttribute("aria-label", "Déplier la barre latérale");
+    }
+  })();
+</script>
+
+<script>
+  function isStoredFolded(storageKey: string, defaultFolded = true): boolean {
+    try {
+      const stored = localStorage.getItem(storageKey);
+      return stored !== null ? stored !== "open" : defaultFolded;
+    } catch {
+      return defaultFolded;
+    }
+  }
+
+  document.addEventListener("astro:before-swap", (event) => {
+    const next = (event as Event & { newDocument: Document }).newDocument.querySelector<HTMLElement>(
+      "[data-stnd-sidebar]",
+    );
+    if (!next) return;
+    const storageKey = next.dataset.storageKey || "stnd:sidebar";
+    if (!isStoredFolded(storageKey)) return;
+    next.setAttribute("data-folded", "");
+    const toggle = next.querySelector("[data-sb-toggle]");
+    toggle?.setAttribute("aria-expanded", "false");
+    toggle?.setAttribute("aria-label", "Déplier la barre latérale");
+  });
+
+  function initStndSidebar() {
+    const nav = document.querySelector<HTMLElement>("[data-stnd-sidebar]");
+    if (!nav || nav.dataset.sbReady === "true") return;
+    nav.dataset.sbReady = "true";
+
+    const storageKey = nav.dataset.storageKey || "stnd:sidebar";
+    const toggle = nav.querySelector<HTMLButtonElement>("[data-sb-toggle]");
+    const openBtn = document.querySelector<HTMLButtonElement>("[data-sb-open]");
+    const scrim = document.querySelector<HTMLElement>("[data-sb-scrim]");
+
+    function setFolded(folded: boolean) {
+      nav!.toggleAttribute("data-folded", folded);
+      toggle?.setAttribute("aria-expanded", String(!folded));
+      toggle?.setAttribute(
+        "aria-label",
+        folded ? "Déplier la barre latérale" : "Replier la barre latérale",
+      );
+      try {
+        localStorage.setItem(storageKey, folded ? "folded" : "open");
+      } catch {}
+    }
+
+    function setDrawer(open: boolean) {
+      nav!.toggleAttribute("data-open", open);
+      if (scrim) scrim.hidden = !open;
+    }
+
+    const canHover = window.matchMedia("(hover: hover) and (pointer: fine)");
+    let peeking = false;
+    let inTimer: number | undefined;
+    let outTimer: number | undefined;
+
+    function peek(on: boolean) {
+      if (on === peeking) return;
+      peeking = on;
+      nav!.toggleAttribute("data-peek", on);
+      nav!.toggleAttribute("data-folded", !on);
+      toggle?.setAttribute("aria-expanded", String(on));
+    }
+
+    const toggleFold = () => {
+      if (peeking) {
+        peeking = false;
+        nav!.removeAttribute("data-peek");
+        setFolded(false);
+      } else {
+        setFolded(!nav!.hasAttribute("data-folded"));
+      }
+    };
+
+    nav.addEventListener("pointerenter", () => {
+      if (!canHover.matches || !nav.hasAttribute("data-folded")) return;
+      window.clearTimeout(outTimer);
+      inTimer = window.setTimeout(() => peek(true), 160);
+    });
+    nav.addEventListener("pointerleave", () => {
+      window.clearTimeout(inTimer);
+      if (!peeking) return;
+      outTimer = window.setTimeout(() => {
+        if (!nav.matches(":focus-within")) peek(false);
+      }, 300);
+    });
+    nav.addEventListener("focusin", (event) => {
+      if (!nav.hasAttribute("data-folded") || !(event.target as Element).matches(":focus-visible")) return;
+      peek(true);
+    });
+    nav.addEventListener("focusout", (event) => {
+      if (peeking && !nav.contains((event as FocusEvent).relatedTarget as Node | null) && !nav.matches(":hover")) peek(false);
+    });
+
+    toggle?.addEventListener("click", toggleFold);
+    const brandLink = nav.querySelector<HTMLElement>(".sb-brand");
+    brandLink?.addEventListener("click", (e) => {
+      if (nav!.hasAttribute("data-folded") && !peeking) {
+        e.preventDefault();
+        toggleFold();
+      }
+    });
+    openBtn?.addEventListener("click", () => setDrawer(true));
+    scrim?.addEventListener("click", () => setDrawer(false));
+    nav.querySelectorAll("a.item").forEach((a) => a.addEventListener("click", () => setDrawer(false)));
+
+    const onKey = (e: KeyboardEvent) => {
+      const el = document.activeElement as HTMLElement | null;
+      const typing =
+        !!el && (["INPUT", "TEXTAREA", "SELECT"].includes(el.tagName) || el.isContentEditable);
+      if (e.key === "Escape") setDrawer(false);
+      if (typing || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === "[") toggleFold();
+    };
+    document.addEventListener("keydown", onKey);
+    document.addEventListener(
+      "astro:before-swap",
+      () => document.removeEventListener("keydown", onKey),
+      { once: true },
+    );
+  }
+
+  document.addEventListener("astro:page-load", initStndSidebar);
+</script>
+
+<style>
+  .stnd-sidebar {
+    --sb-width: calc(var(--space) * 10);
+    --sb-rail: calc(var(--space) * 2.75);
+    --sb-pad: var(--space-d2);
+
+    position: sticky;
+    top: calc(var(--window-inset) + env(safe-area-inset-top, 0px));
+    align-self: flex-start;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-d8);
+    width: var(--sb-width);
+    height: calc(
+      100dvh - var(--window-inset) * 2 - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)
+    );
+    box-sizing: border-box;
+    font-family: var(--font-interface);
+    font-size: var(--scale-d2);
+    transition: width var(--transition);
+  }
+
+  .stnd-sidebar[data-folded] {
+    width: var(--sb-rail);
+  }
+
+  .stnd-sidebar[data-peek] {
+    margin-right: calc(var(--window-inset) + var(--sb-rail) - var(--sb-width));
+    z-index: var(--z-header);
+    box-shadow: var(--shadow-raised);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .stnd-sidebar {
+      transition: width var(--transition), margin-right var(--transition);
+    }
+  }
+
+  .sb-head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-d4);
+    min-height: calc(var(--space) * 1.45);
+  }
+  .sb-brand {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+  }
+  .sb-full {
+    display: inline-flex;
+    align-items: center;
+  }
+  .sb-mark {
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .sb-toggle {
+    flex-shrink: 0;
+    color: var(--color-muted);
+  }
+  .sb-label {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .sb-count {
+    flex-shrink: 0;
+    margin-inline-start: auto;
+    font-family: var(--font-monospace);
+    font-size: var(--scale-d3);
+    font-variant-numeric: tabular-nums;
+    color: var(--color-muted);
+  }
+  .sb-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-d8);
+  }
+  .sb-group {
+    margin: 0;
+    padding: 0 var(--sb-pad);
+    height: calc(var(--space) * 0.85);
+    display: flex;
+    align-items: center;
+    font-family: var(--font-interface);
+    font-size: var(--scale-d3);
+    font-weight: var(--font-weight-bold);
+    letter-spacing: var(--tracking-open);
+    text-transform: uppercase;
+    color: var(--color-subtle);
+  }
+
+  .stnd-sidebar :global(.item) {
+    min-height: calc(var(--space) * 1.1);
+    padding-block: var(--space-d10);
+  }
+  .stnd-sidebar :global(.list) {
+    margin: 0;
+    padding: 0;
+    gap: var(--space-d10);
+  }
+  .stnd-sidebar :global(.list > li) {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .stnd-sidebar :global(.list > li::before) {
+    display: none;
+  }
+  .stnd-sidebar :global(.divider) {
+    margin: 0;
+  }
+
+  /* The rail: icons only. Same vertical geometry so every icon shares the exact same Y position. */
+  .stnd-sidebar[data-folded] .sb-label,
+  .stnd-sidebar[data-folded] .sb-count {
+    display: none;
+  }
+  .stnd-sidebar[data-folded] .sb-head {
+    justify-content: center;
+  }
+  .stnd-sidebar[data-folded]:not([data-peek]) .sb-toggle {
+    display: none;
+  }
+  .stnd-sidebar[data-folded] .sb-brand {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+  }
+  .stnd-sidebar[data-folded] .sb-full {
+    display: none;
+  }
+  .stnd-sidebar[data-folded] .sb-mark {
+    display: flex;
+  }
+  .stnd-sidebar[data-folded] .sb-group {
+    height: calc(var(--space) * 0.85);
+    padding: 0;
+    margin: 0;
+    font-size: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+  }
+  .stnd-sidebar[data-folded] .sb-group::after {
+    content: "";
+    display: block;
+    width: var(--space);
+    height: var(--stroke-width);
+    background: var(--color-border);
+  }
+  .stnd-sidebar[data-folded] .sb-group-block:first-child .sb-group::after {
+    display: none;
+  }
+  .stnd-sidebar[data-folded] :global(.item) {
+    justify-content: center;
+    padding-inline: 0;
+  }
+
+  /* The mobile entry: hidden on a wide screen. */
+  .sb-open,
+  .sb-scrim {
+    display: none;
+  }
+
+  @media (max-width: 768px) {
+    .sb-open {
+      position: fixed;
+      z-index: var(--z-dropdown);
+      top: calc(var(--window-inset) + env(safe-area-inset-top, 0px));
+      left: calc(var(--window-inset) + env(safe-area-inset-left, 0px));
+      display: inline-flex;
+      background: var(--color-surface-raised);
+      box-shadow: var(--shadow), var(--pane-edge);
+    }
+    .sb-scrim:not([hidden]) {
+      position: fixed;
+      inset: 0;
+      z-index: var(--z-dropdown);
+      display: block;
+      background: var(--color-scrim);
+    }
+    .stnd-sidebar {
+      position: fixed;
+      z-index: calc(var(--z-dropdown) + 1);
+      top: 0;
+      left: 0;
+      width: min(var(--sb-width), 85vw);
+      height: 100dvh;
+      margin: 0;
+      padding-top: calc(var(--window-inset) + env(safe-area-inset-top, 0px));
+      padding-bottom: calc(var(--window-inset) + env(safe-area-inset-bottom, 0px));
+      padding-left: calc(var(--window-inset) + env(safe-area-inset-left, 0px));
+      padding-right: calc(var(--window-inset) + env(safe-area-inset-right, 0px));
+      border-radius: 0;
+      transform: translateX(-110%);
+      transition: transform var(--transition);
+      background: var(--color-glass);
+      backdrop-filter: var(--filter-glass);
+      box-shadow: var(--shadow-overlay), var(--pane-edge);
+    }
+    .stnd-sidebar[data-open] {
+      transform: none;
+    }
+    .stnd-sidebar[data-folded] {
+      width: min(var(--sb-width), 85vw);
+    }
+    .stnd-sidebar[data-folded] .sb-label,
+    .stnd-sidebar[data-folded] .sb-count {
+      display: revert;
+    }
+    .stnd-sidebar[data-folded] .sb-head {
+      flex-direction: row;
+      justify-content: flex-start;
+    }
+    .stnd-sidebar[data-folded] .sb-brand {
+      flex: 1;
+      justify-content: flex-start;
+    }
+    .stnd-sidebar[data-folded] .sb-full {
+      display: inline-flex;
+    }
+    .stnd-sidebar[data-folded] .sb-mark {
+      display: none;
+    }
+    .stnd-sidebar[data-folded] .sb-group {
+      font-size: var(--scale-d3);
+      padding: 0 var(--sb-pad);
+      justify-content: flex-start;
+    }
+    .stnd-sidebar[data-folded] .sb-group::after {
+      display: none;
+    }
+    .stnd-sidebar[data-folded] :global(.item) {
+      justify-content: flex-start;
+      padding-inline: var(--space-d2);
+    }
+    .sb-toggle {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .stnd-sidebar {
+      transition: none;
+    }
+  }
+</style>
