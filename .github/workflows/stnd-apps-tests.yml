@@ -28,7 +28,7 @@ on:
 
 jobs:
   quality:
-    runs-on: ${{ vars.RUNNER_LABEL || 'self-hosted' }}
+    runs-on: ${{ vars.RUNNER_BUILD_LABEL || 'ubuntu-latest' }}
     steps:
       - name: Checkout monorepo
         uses: actions/checkout@v4
@@ -50,7 +50,7 @@ jobs:
         run: pnpm check
 
   tests:
-    runs-on: ${{ vars.RUNNER_LABEL || 'self-hosted' }}
+    runs-on: ${{ vars.RUNNER_BUILD_LABEL || 'ubuntu-latest' }}
     needs: quality
     steps:
       - name: Checkout monorepo

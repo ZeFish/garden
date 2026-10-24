@@ -27,7 +27,7 @@ permissions:
 
 jobs:
   deploy:
-    runs-on: ${{ vars.RUNNER_LABEL || 'self-hosted' }}
+    runs-on: ${{ vars.RUNNER_BUILD_LABEL || 'ubuntu-latest' }}
     environment: production
     steps:
       - name: Checkout repo
