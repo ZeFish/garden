@@ -11,6 +11,7 @@ on:
       - "apps/reveal.photos/**"
       - "apps/utopie.studio/**"
       - "apps/avelo-stat/**"
+      - "atelier/**"
       - "packages/**"
       - "package.json"
       - "pnpm-lock.yaml"
@@ -26,7 +27,7 @@ permissions:
 
 jobs:
   deploy:
-    runs-on: ${{ vars.RUNNER_LABEL || 'ubuntu-latest' }}
+    runs-on: ${{ vars.RUNNER_LABEL || 'self-hosted' }}
     environment: production
     steps:
       - name: Checkout repo

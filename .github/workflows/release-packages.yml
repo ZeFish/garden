@@ -24,7 +24,7 @@ permissions:
 
 jobs:
   release:
-    runs-on: ${{ vars.RUNNER_LABEL || 'ubuntu-latest' }}
+    runs-on: ${{ vars.RUNNER_LABEL || 'self-hosted' }}
     environment: npm
     steps:
       - name: Checkout repo

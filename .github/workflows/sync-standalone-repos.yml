@@ -30,7 +30,7 @@ permissions:
 
 jobs:
   sync:
-    runs-on: ${{ vars.RUNNER_LABEL || 'ubuntu-latest' }}
+    runs-on: ${{ vars.RUNNER_LABEL || 'self-hosted' }}
     environment: production
     strategy:
       fail-fast: false
