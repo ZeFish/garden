@@ -6,6 +6,4 @@ packages:
   - '!packages/themes/*/generated/**'
   - '!atelier/themes/*/generated/**'
 
-ignoredBuiltDependencies:
-  - esbuild
-  - workerd
+
