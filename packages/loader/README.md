@@ -69,7 +69,12 @@ export const collections = { vault };
 
 #### Reading entries
 
-Entries are in Astro's content store; read them with `getCollection("articles")` (or whatever you named the collection) from any route, including routes added with `injectRoute()`. Until 0.3.0 the package also exported a `vault` singleton for injected routes under `astro dev` on Astro 6.x; it was removed on 2026-10-07 once the bug stopped reproducing (root README, "Retired workarounds").
+Entries are stored in Astro's content layer; query them with `getCollection("articles")` (or your collection name) from any route, including routes registered via `injectRoute()`.
+
+#### Loader Behavior & Edge Cases
+
+- **Reciprocal symlink deduplication**: Vault directories that symlink back into a parent directory containing the vault itself are resolved via `fs.realpath` before indexing. Every physical Markdown note is loaded once regardless of cyclic symlink paths.
+- **Flexible `publish` frontmatter**: Accepts `publish: true` or any parseable `publish: <date>` (matching the D1-backed Garden convention). Notes with `false`, missing, or unparseable `publish` values are skipped. Future dates still load into the collection so consumers (such as RSS feeds) can filter scheduled entries at query time.
 
 ---
 
@@ -95,8 +100,7 @@ export const collections = { notion };
 
 ## Notes / Observations
 
-- **Reciprocal symlinks are deduped by real path.** A vault folder that symlinks back into a directory containing the vault itself (e.g. this repo's own `vault/Atelier -> ~/Documents/Atelier` alongside `~/Documents/Atelier/Utopie -> this repo` — an intentional "codebase opens as a vault too" pattern) turns `glob({ follow: true })` into a cycle: the same real file gets enumerated repeatedly at increasing nesting depth. The loader now resolves each globbed path with `fs.realpath` and skips repeats, so every physical note loads exactly once regardless of how many symlinked routes reach it.
-- **`publish:` accepts `true` or a date** (matching the repo-wide publish convention used elsewhere, e.g. the D1-backed Garden notes): `publish: true` or any parseable `publish: <date>` loads the note; `false`/absent/unparseable skips it. A future date still loads (no scheduled-publish gate at this layer) — a consumer wanting to hide not-yet-due content filters `vault.entries` itself, as `apps/stnd.gd/modules/rss/` does for its RSS feed.
+*(jot down anything noticed here — quirks, gotchas, ideas)*
 
 ## Todo
 

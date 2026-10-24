@@ -28,12 +28,15 @@ Unified icon system for the Standard Ecosystem.
 
 ## ELI5
 
-One `<Icon icon="…" />` component, two very different things happen behind it depending on which one you use:
+One `<Icon icon="…" />` component with two execution modes depending on the target environment:
 
-- **`Icon.astro`** (*“inline”* mode): at *build time*, the SVG gets fetched
-  (from a local file, or a live call to `api.iconify.design` if it’s not   local) and inlined straight into the page’s HTML. Zero client-side JS,   works even for icons not in the local library — as long as the build   machine has internet access when it builds.
-- **`Icon.svelte`** (and `Icon.astro`‘s *“file”* mode): serves the SVG as a
-  static file from `/icons/<prefix>/<name>.svg` at runtime. That folder is   populated *only* from the local library (`packages/icon/icons/`) during   the build — an icon that isn’t local won’t be there, and the request 404s.   That’s what the build log’s `"N missing from local library"` warning means:   those icons work fine in `Icon.astro` (inline) but will 404 as static files.
+| Component / Mode | Resolution Timing | Source | Client JS |
+| :--- | :--- | :--- | :--- |
+| **`Icon.astro`** (default *inline* mode) | **Build time (SSR)** | Local `packages/icon/icons/` library, falling back to `api.iconify.design` | Zero |
+| **`Icon.svelte`** (and `Icon.astro` *file* mode) | **Runtime** | Static `/icons/<prefix>/<name>.svg` copied from the local library at build time | Minimal |
+
+> [!note] Build Log Warning: `"N missing from local library"`
+> Static `/icons/...` files are populated *only* from `packages/icon/icons/`. Icons not present locally still render normally in `Icon.astro` (inline mode fetches them at build time), but will 404 if requested at runtime via `Icon.svelte`.
 
 **Use it:**
 

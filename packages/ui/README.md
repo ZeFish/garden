@@ -107,9 +107,15 @@ Semantic feedback banners.
 #### `<Dropdown />`
 Accessible, keyboard-navigable dropdown menus.
 - `align` (string): Alignment of the menu (`start`, `end`). Defaults to `start`.
-- `label` (string): Recommended accessible name for the native trigger button. When supplied, the `trigger` snippet contains only its content (not another button). `triggerClass` styles that button; `open` is bindable. Existing trigger snippets without `label` remain supported.
-- **Slots**: `trigger` (the button that opens the menu), `default` (the menu items).
-- Arrow keys and Home/End move among enabled items; Escape dismisses and restores trigger focus. Item activation closes the menu; Tab dismisses and continues focus navigation. Native button keyboard activation does not toggle twice.
+- `label` (string): Recommended accessible name for the native trigger button. When supplied, the `trigger` snippet contains only its content (not another button).
+- `triggerClass` (string): CSS classes applied to the generated native trigger button.
+- `open` (boolean, bindable): Controls or tracks the menu's open state.
+- **Slots / Snippets**: `trigger` (the button content or trigger element), `default` (the menu items).
+- **Keyboard & Dismissal**:
+  - `ArrowUp` / `ArrowDown` and `Home` / `End` move focus among enabled items.
+  - `Escape` dismisses the menu and restores focus to the trigger.
+  - `Tab` dismisses the menu and continues normal focus navigation.
+  - Item activation closes the menu automatically without double-toggling native button triggers.
 
 **Related Sub-components**:
 - `<DropdownItem icon="ph:user" shortcut="⌘P">Profile</DropdownItem>`
@@ -118,9 +124,13 @@ Accessible, keyboard-navigable dropdown menus.
 
 #### `<ContextMenu />`
 Viewport-aware right-click menus.
-- **Slots**: `default` (the area that triggers the menu on right-click), `content` (the menu items).
-- For delegated/virtualized targets, omit the default snippet and pass `open`, `position={{ x, y }}` (viewport coordinates), `label`, and `onclose`. `open` is bindable. The shared menu measures its actual content, clamps to the viewport, and scrolls oversized menus.
-- Arrow keys and Home/End move among enabled items. Escape, Tab, outside clicks, viewport resize, and scrolling outside the menu dismiss it. Focus returns to the previous element when appropriate. Context-menu item components use native disabled state as well as ARIA.
+- **Slots / Snippets**: `default` (the area that triggers the menu on right-click), `content` (the menu items).
+- **Controlled / Delegated Mode**: For virtualized or delegated targets, omit the `default` snippet and pass `open` (bindable), `position={{ x, y }}` (viewport coordinates), `label`, and `onclose`.
+- **Viewport Clamping**: Measures actual menu dimensions, clamps coordinates to stay within the viewport, and scrolls oversized menus automatically.
+- **Keyboard & Dismissal**:
+  - `ArrowUp` / `ArrowDown` and `Home` / `End` move focus among enabled items.
+  - `Escape`, `Tab`, outside clicks, viewport resize, and outside scroll dismiss the menu and restore focus when appropriate.
+  - Context-menu item components synchronize both native `disabled` attributes and `aria-disabled`.
 
 #### `<DataTable />`
 
@@ -156,7 +166,7 @@ The comparison logic lives in `sort.js` (`sortRows`, `compare`, `nextDirection`)
 
 #### `<Dialog />`
 
-A general-purpose native modal shell for forms and other arbitrary content. This complements `AlertDialog`/`confirm()`; it does not add confirmation semantics.
+A general-purpose native modal shell for forms and arbitrary content. This complements `AlertDialog` and `confirm()` without imposing confirmation semantics.
 
 ```svelte
 <Dialog bind:open label="Preferences" onclose={discardDraft}
@@ -165,11 +175,20 @@ A general-purpose native modal shell for forms and other arbitrary content. This
 </Dialog>
 ```
 
-`label` is the accessible name; `children` supplies content; `class` and `style` customize the shell. `onkeydown` can implement a content-specific shortcut. The component owns `showModal()`, background inertness, native focus behavior, Escape/backdrop dismissal, and focus restoration. It stops keyboard propagation to application shortcut handlers. Use it for modal interactions, not for live nonmodal monitors or native OS windows.
+- **Props**:
+  - `open` (boolean, bindable): Controls modal visibility via native `showModal()`.
+  - `label` (string, required): Accessible dialog name (`aria-label`).
+  - `children` (Snippet): Modal body content.
+  - `class` / `style` (string): Customizes the `<dialog>` shell (e.g. `--dialog-width`, `--dialog-max-height`).
+  - `onclose` / `onkeydown` (function): Lifecycle and content-specific keyboard callbacks.
+- **Behavior & Accessibility**:
+  - Manages native `showModal()`, background inertness, focus trapping, `Escape` / backdrop dismissal, and focus restoration.
+  - Stops keyboard event propagation from reaching global application shortcut listeners.
+  - Intended for modal interactions (not non-modal floating monitors or OS windows).
 
 #### `<Popover />`
 
-An anchored, nonmodal popup for forms and mixed controls. Use `Dropdown` for menus of actions instead.
+An anchored, non-modal popup for forms and mixed controls. Use `Dropdown` for action menus instead.
 
 ```svelte
 <Popover label="Display options" align="end">
@@ -180,9 +199,20 @@ An anchored, nonmodal popup for forms and mixed controls. Use `Dropdown` for men
 </Popover>
 ```
 
-Spread the trigger attributes onto a single native button; they supply its click behavior and ARIA relationship. Props: bindable `open`, required `label`, `trigger` and `children` snippets, `align` (`start`/`end`), `side` (`bottom`/`top`), optional wrapper `class`, and `onclose`. Escape restores trigger focus; outside click or focus leaving the popup/trigger dismisses it. Keyboard events inside the content do not reach application-wide shortcuts.
-
-The shared menu geometry/navigation helpers have dependency-free tests: `node --test packages/ui/menu.test.js` from the repository root. Reveal's browser UI regression suite also exercises controlled and wrapped context menus, dropdowns, popovers, and native dialogs with synthetic data; see [Reveal UI validation](../../apps/reveal/README.md#ui-validation).
+- **Props**:
+  - `label` (string, required): Accessible name for the popover region.
+  - `open` (boolean, bindable): Controls or tracks open state.
+  - `trigger(attributes)` (Snippet): Spread `attributes` onto a single native `<button>` to wire click handling and ARIA relationships.
+  - `children` (Snippet): Popover body content.
+  - `align` (`"start" | "end"`) and `side` (`"bottom" | "top"`): Anchor placement relative to the trigger.
+  - `class` (string) and `onclose` (function): Optional wrapper class and close callback.
+- **Keyboard & Dismissal**:
+  - `Escape` dismisses the popover and restores focus to the trigger.
+  - Clicking outside or moving focus out of both the popup and trigger dismisses the popover.
+  - Keyboard events inside the popover do not leak to global application shortcuts.
+- **Validation & Testing**:
+  - Shared menu geometry and navigation helpers are tested via `node --test packages/ui/menu.test.js`.
+  - See [Reveal UI validation](../../apps/reveal/README.md#ui-validation) for browser regression coverage across context menus, dropdowns, popovers, and dialogs.
 
 ---
 

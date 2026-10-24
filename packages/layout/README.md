@@ -41,7 +41,11 @@ import Base from "@stnd/layout/Base";
 
 ---
 
-**A caveat on `Encrypted.astro`** — it’s a *casual visitor gate*, not real cryptographic access control: the password check is a SHA-256-derived XOR keystream, and both the ciphertext and the decryption code ship to every visitor’s browser. Predictable HTML structure (`<!DOCTYPE html>` at a known offset) makes a known-plaintext attack on the keystream straightforward. Fine for *“keep casual visitors out”*; not a substitute for real server-side auth if the content actually matters.
+> [!warning] Security Caveat: `Encrypted.astro`
+> `Encrypted.astro` is a **casual visitor gate**, not cryptographic access control:
+> - The password check uses a SHA-256-derived XOR keystream where both the ciphertext and decryption script ship to the browser.
+> - Predictable HTML headers (`<!DOCTYPE html>`) make known-plaintext recovery straightforward.
+> - Use it to keep casual visitors out; rely on server-side authentication (`@stnd/account`) when protecting sensitive data.
 
 ## Overview
 

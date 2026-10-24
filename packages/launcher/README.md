@@ -167,7 +167,10 @@ Switch the active view.
 
 ## Keyboard: Esc
 
-The launcher registers `Esc` with the keyboard module. By default it steps back in the history. Before doing so it dispatches a cancelable `stnd:escape` event on `window`: an app that wants Esc to lead somewhere else (its home page, its own panel) listens to it and calls `event.preventDefault()`, and the history is left alone. The àVélo app uses it to send Esc to its overview (`apps/avelo-stat/modules/core/scripts/shortcuts.ts`).
+The launcher registers `Esc` with the keyboard module:
+- **Default behavior**: Steps back in browser history when the launcher is closed.
+- **Custom override (`stnd:escape`)**: Before stepping back, the launcher dispatches a cancelable `stnd:escape` event on `window`. Any app that wants `Esc` to navigate elsewhere (e.g. returning to an overview panel instead of browser history) can listen for `stnd:escape` and call `event.preventDefault()`.
+- **Production example**: The àVélo app intercepts `stnd:escape` in `apps/avelo-stat/modules/core/scripts/shortcuts.ts` to return to its station overview.
 
 ## Data Attributes
 
