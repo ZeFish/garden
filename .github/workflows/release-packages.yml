@@ -47,12 +47,13 @@ jobs:
           cache: pnpm
 
       # Trusted Publishing (OIDC) needs npm >= 11.5.1; Node 22 ships an older one.
+      # We target npm@11 to ensure compatibility with Node 22 (npm@12 requires Node >= 22.22.2).
       # No token is stored anywhere: npm exchanges the job's OIDC identity
       # (id-token: write above) for a short-lived publish credential, matched
       # against the Trusted Publisher configured on each package at npmjs.com
       # (ZeFish/utopie · release-packages.yml · environment npm).
       - name: Upgrade npm for Trusted Publishing
-        run: npm install -g npm@latest
+        run: npm install -g npm@^11.5.1
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
