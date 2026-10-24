@@ -1,8 +1,10 @@
 packages:
   - apps/*
+  - atelier/*
   - packages/**
   - '!packages/cli/templates/**'
   - '!packages/themes/*/generated/**'
+  - '!atelier/themes/*/generated/**'
 
 ignoredBuiltDependencies:
   - esbuild

@@ -25,6 +25,8 @@ export default {
     "@stnd/modules/fonts",
     "@stnd/modules/themes",
     "@stnd/modules/prism",
+    "@atelier/fonts",
+    "@atelier/themes",
   ],
   scripts: ["./client/boot.js"],
 

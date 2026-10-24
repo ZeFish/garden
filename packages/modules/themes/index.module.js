@@ -1,49 +1,29 @@
 /**
  * Core Themes Module
- * Loads individual theme folios so their fonts and styles are registered via the module system.
- *
- * Full suite of Standard themes & temperaments compiled into the bundle.
+ * Loads the official Core theme folios (`@stnd/themes/*`) so their styles and
+ * open-source font dependencies are registered via the module system.
  */
 export default {
   id: "stnd-themes",
   name: "Stnd :: Themes",
   description:
-    "Loads theme folios so each can register styles & font dependencies.",
+    "Loads Core theme folios so each can register styles & open-source font dependencies.",
 
   dependencies: [
-    // Production themes: macOS + Garden official temperaments
-    "@stnd/themes/macos",
+    // Classical editorial temperaments
     "@stnd/themes/international",
-    "@stnd/themes/documentation",
-    "@stnd/themes/humanist",
-    "@stnd/themes/editorial",
-    "@stnd/themes/academic",
-    "@stnd/themes/gallery",
-    "@stnd/themes/mono",
     "@stnd/themes/book",
-    "@stnd/themes/forest",
-    "@stnd/themes/frank",
-    "@stnd/themes/candy",
-    "@stnd/themes/pulp",
-    "@stnd/themes/maker",
+    "@stnd/themes/editorial",
+    "@stnd/themes/humanist",
+    "@stnd/themes/academic",
+    "@stnd/themes/documentation",
+    "@stnd/themes/mono",
 
-    // Full suite of Standard themes & temperaments
-    "@stnd/themes/federal",
-    "@stnd/themes/blueprint",
-    "@stnd/themes/claude",
-    "@stnd/themes/dev",
-    "@stnd/themes/venetian",
+    // System, environment & accessibility
+    "@stnd/themes/macos",
     "@stnd/themes/eink",
     "@stnd/themes/contrast",
-    "@stnd/themes/calm",
-    "@stnd/themes/reveal",
-    "@stnd/themes/chalky",
-    "@stnd/themes/occult",
     "@stnd/themes/dyslexia",
-    "@stnd/themes/apex",
-    "@stnd/themes/avantgarde",
-    "@stnd/themes/manifeste",
-    "@stnd/themes/avelo",
-    "@stnd/themes/2064",
+    "@stnd/themes/calm",
   ],
 };

@@ -66,6 +66,12 @@ importers:
       '@astrojs/svelte':
         specifier: 9.0.1
         version: 9.0.1(@types/node@26.0.1)(astro@7.3.6(@azure/identity@4.13.1)(@types/node@26.0.1)(jiti@2.7.0)(sass-embedded@1.100.0)(sass@1.101.0)(terser@5.46.0)(yaml@2.9.1))(esbuild@0.28.1)(jiti@2.7.0)(sass-embedded@1.100.0)(sass@1.101.0)(svelte@5.57.2(@typescript-eslint/types@8.62.0))(terser@5.46.0)(typescript@6.0.3)(yaml@2.9.1)
+      '@atelier/fonts':
+        specifier: workspace:*
+        version: link:../../atelier/fonts
+      '@atelier/themes':
+        specifier: workspace:*
+        version: link:../../atelier/themes
       '@stnd/core':
         specifier: workspace:*
         version: link:../../packages/core
@@ -421,6 +427,9 @@ importers:
       '@stnd/lab':
         specifier: workspace:*
         version: link:../../packages/lab
+      '@stnd/layout':
+        specifier: workspace:*
+        version: link:../../packages/layout
       '@stnd/log':
         specifier: workspace:*
         version: link:../../packages/log
@@ -466,6 +475,12 @@ importers:
       '@astrojs/svelte':
         specifier: 9.0.1
         version: 9.0.1(@types/node@26.0.1)(astro@7.3.6(@azure/identity@4.13.1)(@types/node@26.0.1)(jiti@2.7.0)(sass-embedded@1.100.0)(sass@1.101.0)(terser@5.46.0)(yaml@2.9.0))(esbuild@0.28.1)(jiti@2.7.0)(sass-embedded@1.100.0)(sass@1.101.0)(svelte@5.57.2(@typescript-eslint/types@8.62.0))(terser@5.46.0)(typescript@6.0.3)(yaml@2.9.0)
+      '@atelier/fonts':
+        specifier: workspace:*
+        version: link:../../atelier/fonts
+      '@atelier/themes':
+        specifier: workspace:*
+        version: link:../../atelier/themes
       '@aws-sdk/client-s3':
         specifier: ^3.1075.0
         version: 3.1075.0
@@ -813,6 +828,9 @@ importers:
       '@astrojs/svelte':
         specifier: 9.0.1
         version: 9.0.1(@types/node@26.0.1)(astro@7.3.6(@azure/identity@4.13.1)(@types/node@26.0.1)(jiti@2.7.0)(sass-embedded@1.100.0)(sass@1.101.0)(terser@5.46.0)(yaml@2.9.1))(esbuild@0.28.1)(jiti@2.7.0)(sass-embedded@1.100.0)(sass@1.101.0)(svelte@5.57.2(@typescript-eslint/types@8.62.0))(terser@5.46.0)(typescript@6.0.3)(yaml@2.9.1)
+      '@atelier/fonts':
+        specifier: workspace:*
+        version: link:../../atelier/fonts
       '@stnd/core':
         specifier: workspace:*
         version: link:../../packages/core
@@ -855,6 +873,17 @@ importers:
       wrangler:
         specifier: ^4.148.0
         version: 4.148.0(@cloudflare/workers-types@4.20260702.1)(@types/node@26.0.1)
+
+  atelier/fonts: {}
+
+  atelier/themes:
+    dependencies:
+      '@atelier/fonts':
+        specifier: workspace:*
+        version: link:../fonts
+      '@stnd/fonts':
+        specifier: workspace:*
+        version: link:../../packages/fonts
 
   packages/account:
     dependencies:
@@ -1153,6 +1182,9 @@ importers:
 
   packages/layout:
     dependencies:
+      '@stnd/icon':
+        specifier: workspace:*
+        version: link:../icon
       '@stnd/lab':
         specifier: workspace:*
         version: link:../lab

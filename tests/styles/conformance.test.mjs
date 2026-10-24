@@ -169,7 +169,7 @@ function scanFiles(
 
 test("conformance: all themes have valid tokens.yaml and essential seed tokens", () => {
   const themes = loadAllThemes();
-  assert.ok(themes.length >= 27, `Expected at least 27 themes, found ${themes.length}`);
+  assert.ok(themes.length >= 11, `Expected at least 11 Core themes with tokens.yaml, found ${themes.length}`);
 
   for (const { name, meta, tokens } of themes) {
     assert.ok(meta.id, `Theme '${name}' must specify meta.id`);
@@ -335,8 +335,8 @@ test("conformance: no consumer component reads var(--color-light-*) or var(--col
   for (const file of allFiles) {
     const rel = path.relative(ROOT, file);
 
-    // Skip packages/styles and packages/themes (where scheme tokens are defined)
-    if (rel.startsWith("packages/styles/") || rel.startsWith("packages/themes/")) continue;
+    // Skip packages/styles, packages/themes, and atelier/themes (where scheme tokens are defined)
+    if (rel.startsWith("packages/styles/") || rel.startsWith("packages/themes/") || rel.startsWith("atelier/themes/")) continue;
     // Skip test files, design system adapters, and build generators
     if (rel.includes("test") || rel.includes(".spec.")) continue;
     if (rel.includes(".generated.") || rel.includes("themes.generated.js")) continue;

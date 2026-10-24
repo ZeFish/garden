@@ -107,8 +107,8 @@ function main() {
   for (const file of allFiles) {
     const rel = path.relative(ROOT, file);
 
-    // Skip packages/styles and packages/themes where tokens are defined
-    if (rel.startsWith("packages/styles/") || rel.startsWith("packages/themes/")) continue;
+    // Skip packages/styles, packages/themes, and atelier/themes where tokens are defined
+    if (rel.startsWith("packages/styles/") || rel.startsWith("packages/themes/") || rel.startsWith("atelier/themes/")) continue;
     if (rel.includes(".generated.") || rel.includes("themes.generated.js")) continue;
 
     const content = fs.readFileSync(file, "utf8");
