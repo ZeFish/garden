@@ -86,7 +86,7 @@ packages/fonts/font-name/
 - Named **exactly** like the directory (e.g., `font-name.md`).
 - Contains the standard YAML Frontmatter of a font.
 - Includes the header description.
-- Contains a ```css block with the `@font-face` declarations where relative paths are replaced by **Base64 Data URIs**.
+- Contains a fenced `css` code block with the `@font-face` declarations where relative paths are replaced by **Base64 Data URIs**.
 - *This is the file synced to `vault/Atelier/Kernel/Fonts`.*
 
 ### 4. The `index.module.js` file (Plugin System)
@@ -192,7 +192,7 @@ find packages/fonts -mindepth 2 -maxdepth 2 -name "*.md" -exec cp {} vault/Ateli
 
 ## Registering the Font in the Web Ecosystem
 
-To make the font package available to themes and the Astro application, you **must** add it to the `dependencies` list of the central fonts module in [packages/modules/fonts/index.module.js](file:///Users/francisfontaine/Documents/GitHub/utopie/packages/modules/fonts/index.module.js):
+To make the font package available to themes and the Astro application, you **must** add it to the `dependencies` list of the central fonts module in [packages/modules/fonts/index.module.js](../modules/fonts/index.module.js):
 
 ```javascript
   dependencies: [
