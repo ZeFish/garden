@@ -43,5 +43,7 @@ export default {
     "@stnd/themes/apex",
     "@stnd/themes/avantgarde",
     "@stnd/themes/manifeste",
+    "@stnd/themes/avelo",
+    "@stnd/themes/2064",
   ],
 };
