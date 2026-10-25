@@ -95,6 +95,13 @@
     margin-left: 0;
     text-align: left;
 
+      opacity: 0.85;
+      transition: opacity var(--transition);
+
+    &:hover {
+      opacity: 1;
+    }
+
     p:first-child,
     p:first-child:empty + p {
       margin-top: 0 !important;
