@@ -1,5 +1,16 @@
 # @stnd/launcher
 
+## 1.12.1
+
+### Patch Changes
+
+- Updated dependencies
+- Updated dependencies
+  - @stnd/client@0.7.10
+  - @stnd/icon@0.10.3
+  - @stnd/account@0.6.39
+  - @stnd/ui@0.22.5
+
 ## 1.12.0
 
 ### Minor Changes

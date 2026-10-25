@@ -1,5 +1,11 @@
 # @stnd/client
 
+## 0.7.10
+
+### Patch Changes
+
+- Auto-bumped @stnd/client due to modified code.
+
 ## 0.7.9
 
 ### Patch Changes
