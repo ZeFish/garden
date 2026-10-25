@@ -1,6 +1,7 @@
 import { fileURLToPath } from "url";
 import * as path from "path";
 import * as fs from "fs/promises";
+import * as fsSync from "fs";
 import { getIconData, iconToSVG, iconToHTML, replaceIDs } from "@iconify/utils";
 
 import { embeddedIcons } from "./embedded.js";
@@ -13,7 +14,44 @@ try {
 } catch (e) {
   // import.meta.url might be undefined in some SSR environments (e.g., Cloudflare Workers)
 }
-const LOCAL_ICONS_DIR = __dirname ? path.join(__dirname, "icons") : "icons";
+
+function resolveLocalIconsDirs() {
+  const dirs = [];
+  const candidates = [];
+  if (__dirname) {
+    candidates.push(path.join(__dirname, "icons"));
+  }
+  if (typeof process !== "undefined" && process.cwd) {
+    const cwd = process.cwd();
+    candidates.push(
+      path.join(cwd, "node_modules/@stnd/icon/icons"),
+      path.join(cwd, "packages/icon/icons"),
+      path.join(cwd, "../../packages/icon/icons"),
+      path.join(cwd, "../packages/icon/icons"),
+    );
+  }
+  let curr = __dirname || (typeof process !== "undefined" && process.cwd ? process.cwd() : "");
+  for (let i = 0; i < 6 && curr; i++) {
+    candidates.push(
+      path.join(curr, "packages/icon/icons"),
+      path.join(curr, "node_modules/@stnd/icon/icons"),
+      path.join(curr, "icons"),
+    );
+    const parent = path.dirname(curr);
+    if (parent === curr) break;
+    curr = parent;
+  }
+  for (const c of candidates) {
+    try {
+      if (fsSync.existsSync(c) && !dirs.includes(c)) {
+        dirs.push(c);
+      }
+    } catch {}
+  }
+  return dirs.length > 0 ? dirs : ["icons"];
+}
+
+const LOCAL_ICONS_DIRS = resolveLocalIconsDirs();
 
 /** Icons that resolved. A failure is never kept here (see `misses`). @type {Map<string, string>} */
 const cache = new Map();
@@ -133,13 +171,14 @@ function applyDimensions(rawSvg, width, height) {
 // ── Local SVG file resolver ──────────────────────────────────────────────────
 
 async function fromLocalFile(prefix, name, width, height) {
-  const filePath = path.join(LOCAL_ICONS_DIR, prefix, `${name}.svg`);
-  try {
-    const raw = await fs.readFile(filePath, "utf8");
-    return applyDimensions(raw, width, height);
-  } catch {
-    return null;
+  for (const baseDir of LOCAL_ICONS_DIRS) {
+    const filePath = path.join(baseDir, prefix, `${name}.svg`);
+    try {
+      const raw = await fs.readFile(filePath, "utf8");
+      return applyDimensions(raw, width, height);
+    } catch {}
   }
+  return null;
 }
 
 // ── Iconify API fallback ─────────────────────────────────────────────────────

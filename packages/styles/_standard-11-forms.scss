@@ -160,11 +160,10 @@ select {
   cursor: pointer;
   text-align: left;
   text-shadow: none !important;
-  text-box-trim: trim;
-
   /* Room on the right for the chevron drawn below: without it a long value
-     ran under the arrow. */
-  padding: 0 calc(1em + var(--space-d4)) 0 var(--trim);
+     ran under the arrow. Keep top and bottom padding aligned with %padding-text. */
+  padding-block: var(--trim);
+  padding-inline: var(--leading) calc(1em + var(--space-d4));
   text-overflow: ellipsis;
 
   appearance: none;
