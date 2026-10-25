@@ -1,14 +1,12 @@
 <script>
   /**
    * @component Panel
-   * @description Edge Panel — a collapsible side panel fixed to the screen edge.
-   *
-   * Shows only a thin 6px handle strip by default. Clicking the handle slides
-   * the panel open. A pin button in the header locks it open so it won't close
-   * on outside clicks. Pin state is persisted to localStorage when `id` is set.
+   * @description Universal floating surface panel (`.pane`).
+   * Supports 4 positions (`position="left" | "right" | "top-center" | "bottom-center"`)
+   * and collapse modes (`collapse="handle" | "icon" | "rail" | "none"`).
    *
    * @example
-   *   <Panel side="right" title="Inspector" id="inspector-panel" width="320px">
+   *   <Panel position="right" title="Inspector" id="inspector-panel" width="320px">
    *     <p>Panel content here</p>
    *   </Panel>
    */
@@ -16,41 +14,52 @@
 
   /**
    * @typedef {Object} PanelProps
-   * @property {'left' | 'right'} [side] - Which screen edge to attach to
+   * @property {'left' | 'right' | 'top-center' | 'bottom-center'} [position] - Viewport anchor position
+   * @property {'left' | 'right'} [side] - Legacy alias for position
+   * @property {'handle' | 'icon' | 'rail' | 'none'} [collapse] - Minimized behavior
    * @property {string} [title] - Optional header title
    * @property {string} [width] - Panel open width (CSS value)
    * @property {string} [id] - Optional ID for localStorage pin persistence
+   * @property {boolean} [open] - Open state
+   * @property {boolean} [pinned] - Pinned state
    * @property {import('svelte').Snippet} [children] - Panel body content
    */
 
   /** @type {PanelProps} */
   let {
-    side = "right",
+    position: propPosition,
+    side,
+    collapse = "handle",
     title = "",
     width = "280px",
     id = "",
+    open = $bindable(false),
+    pinned = $bindable(false),
     children,
   } = $props();
 
-  let open = $state(false);
-  let pinned = $state(false);
-
+  const position = $derived(propPosition ?? side ?? "right");
+  const isHorizontal = $derived(position === "top-center" || position === "bottom-center");
   const storageKey = $derived(id ? `panel-pinned:${id}` : "");
 
   onMount(() => {
+    if (collapse === "none") {
+      open = true;
+      pinned = true;
+      return;
+    }
     if (storageKey) {
       try {
         pinned = localStorage.getItem(storageKey) === "true";
         if (pinned) open = true;
       } catch {
-        // localStorage unavailable (e.g. private browsing with storage blocked)
+        // localStorage unavailable
       }
     }
   });
 
   function toggleOpen() {
     open = !open;
-    // Unpinning when closing
     if (!open && pinned) {
       pinned = false;
       persistPin(false);
@@ -63,7 +72,7 @@
   }
 
   function closePanel() {
-    if (pinned) return;
+    if (pinned || collapse === "none") return;
     open = false;
   }
 
@@ -82,7 +91,7 @@
   }
 
   function handleKeydown(/** @type {KeyboardEvent} */ e) {
-    if (e.key === "Escape" && open && !pinned) {
+    if (e.key === "Escape" && open && !pinned && collapse !== "none") {
       open = false;
     }
   }
@@ -91,7 +100,7 @@
 <svelte:window onkeydown={handleKeydown} />
 
 <!-- Overlay: closes panel on outside click when open and not pinned -->
-{#if open && !pinned}
+{#if open && !pinned && collapse !== "none"}
   <div
     class="panel-overlay"
     onclick={closePanel}
@@ -100,58 +109,91 @@
   ></div>
 {/if}
 
+<!-- Trigger button for collapse="icon" mode -->
+{#if collapse === "icon" && !open}
+  <button
+    type="button"
+    class="pane panel-icon-trigger"
+    class:pos-left={position === "left"}
+    class:pos-right={position === "right"}
+    class:pos-top={position === "top-center"}
+    class:pos-bottom={position === "bottom-center"}
+    onclick={toggleOpen}
+    aria-label={title ? `Open ${title}` : "Open panel"}
+    aria-expanded={false}
+  >
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      {#if isHorizontal}
+        <circle cx="12" cy="12" r="1.5" />
+        <circle cx="6" cy="12" r="1.5" />
+        <circle cx="18" cy="12" r="1.5" />
+      {:else}
+        <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+        <line x1={position === "right" ? "15" : "9"} y1="3" x2={position === "right" ? "15" : "9"} y2="21" />
+      {/if}
+    </svg>
+  </button>
+{/if}
+
 <div
   class="panel-root"
-  class:side-left={side === "left"}
-  class:side-right={side === "right"}
-  class:is-open={open}
-  class:is-pinned={pinned}
+  class:pos-left={position === "left"}
+  class:pos-right={position === "right"}
+  class:pos-top={position === "top-center"}
+  class:pos-bottom={position === "bottom-center"}
+  class:is-horizontal={isHorizontal}
+  class:is-open={open || collapse === "none"}
+  class:is-pinned={pinned || collapse === "none"}
   style="--panel-width: {width}"
 >
-  <!-- Always-visible handle strip -->
-  <button
-    class="panel-handle"
-    onclick={toggleOpen}
-    aria-label={open ? "Close panel" : "Open panel"}
-    aria-expanded={open}
-  >
-    <span class="handle-line"></span>
-    <span class="handle-icon" aria-hidden="true">
-      <!-- Chevron: rotates based on side + open state via CSS -->
-      <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-        <polyline points="9 18 15 12 9 6"></polyline>
-      </svg>
-    </span>
-  </button>
+  {#if collapse === "handle"}
+    <!-- Handle strip -->
+    <button
+      class="panel-handle"
+      onclick={toggleOpen}
+      aria-label={open ? "Close panel" : "Open panel"}
+      aria-expanded={open}
+    >
+      <span class="handle-line"></span>
+      <span class="handle-icon" aria-hidden="true">
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="9 18 15 12 9 6"></polyline>
+        </svg>
+      </span>
+    </button>
+  {/if}
 
-  <!-- Sliding body -->
-  <div class="panel-body" aria-hidden={!open}>
-    <div class="panel-header">
-      {#if title}
-        <span class="panel-title">{title}</span>
-      {/if}
-      <button
-        class="panel-pin"
-        class:is-pinned={pinned}
-        onclick={togglePin}
-        aria-label={pinned ? "Unpin panel" : "Pin panel open"}
-        aria-pressed={pinned}
-      >
-        {#if pinned}
-          <!-- Pinned: filled path -->
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="12" y1="17" x2="12" y2="22"/>
-            <path fill="currentColor" d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z"/>
-          </svg>
-        {:else}
-          <!-- Unpinned: outline only -->
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="12" y1="17" x2="12" y2="22"/>
-            <path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z"/>
-          </svg>
+  <!-- Floating Body: pure .pane primitive -->
+  <div class="pane panel-body" aria-hidden={!open && collapse !== "none"}>
+    {#if title || collapse !== "none"}
+      <div class="panel-header">
+        {#if title}
+          <span class="panel-title">{title}</span>
         {/if}
-      </button>
-    </div>
+        {#if collapse !== "none"}
+          <button
+            class="panel-pin"
+            class:is-pinned={pinned}
+            onclick={togglePin}
+            aria-label={pinned ? "Unpin panel" : "Pin panel open"}
+            aria-pressed={pinned}
+            title={pinned ? "Unpin panel" : "Pin panel"}
+          >
+            {#if pinned}
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="17" x2="12" y2="22"/>
+                <path fill="currentColor" d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z"/>
+              </svg>
+            {:else}
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="17" x2="12" y2="22"/>
+                <path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z"/>
+              </svg>
+            {/if}
+          </button>
+        {/if}
+      </div>
+    {/if}
 
     <div class="panel-content">
       {@render children?.()}
@@ -161,32 +203,52 @@
 
 <style>
   /* ── Root ─────────────────────────────────────────────────── */
-
   .panel-root {
     --panel-handle-width: 6px;
-    --panel-z: 500;
+    --panel-z: var(--z-header, 500);
 
     position: fixed;
-    top: 0;
-    bottom: 0;
     z-index: var(--panel-z);
     display: flex;
     align-items: stretch;
+    pointer-events: none;
   }
 
-  .side-right {
-    right: var(--page-padding);
-    flex-direction: row-reverse; /* handle on left, body on right */
+  .panel-root.is-open {
+    pointer-events: auto;
   }
 
-  .side-left {
-    left: var(--page-padding);
-    flex-direction: row; /* handle on right, body on left */
+  .panel-root.pos-right {
+    top: calc(var(--window-inset, 8px) + env(safe-area-inset-top, 0px));
+    bottom: calc(var(--window-inset, 8px) + env(safe-area-inset-bottom, 0px));
+    right: calc(var(--window-inset, 8px) + env(safe-area-inset-right, 0px));
+    flex-direction: row-reverse;
+  }
+
+  .panel-root.pos-left {
+    top: calc(var(--window-inset, 8px) + env(safe-area-inset-top, 0px));
+    bottom: calc(var(--window-inset, 8px) + env(safe-area-inset-bottom, 0px));
+    left: calc(var(--window-inset, 8px) + env(safe-area-inset-left, 0px));
+    flex-direction: row;
+  }
+
+  .panel-root.pos-top {
+    top: calc(var(--window-inset, 8px) + env(safe-area-inset-top, 0px));
+    left: 50%;
+    transform: translateX(-50%);
+    flex-direction: column;
+  }
+
+  .panel-root.pos-bottom {
+    bottom: calc(var(--window-inset, 8px) + env(safe-area-inset-bottom, 0px));
+    left: 50%;
+    transform: translateX(-50%);
+    flex-direction: column-reverse;
   }
 
   /* ── Handle ───────────────────────────────────────────────── */
-
   .panel-handle {
+    pointer-events: auto;
     flex-shrink: 0;
     width: var(--panel-handle-width);
     height: 100%;
@@ -236,26 +298,20 @@
     color: var(--color-foreground, currentColor);
     transition: opacity var(--transition, 200ms ease), transform var(--transition, 200ms ease);
 
-    /* Chevron points inward by default; flip based on side + open state */
-    .side-right & {
-      transform: rotate(180deg); /* points left (into the panel) */
+    .pos-right & {
+      transform: rotate(180deg);
     }
-
-    .side-left & {
-      transform: rotate(0deg); /* points right (into the panel) */
-    }
-
-    /* When open, chevron reverses direction to indicate close */
-    .is-open.side-right & {
+    .pos-left & {
       transform: rotate(0deg);
     }
-
-    .is-open.side-left & {
+    .is-open.pos-right & {
+      transform: rotate(0deg);
+    }
+    .is-open.pos-left & {
       transform: rotate(180deg);
     }
   }
 
-  /* Hide handle when pinned open (optional — gives more space) */
   .is-pinned .panel-handle {
     opacity: 0;
     pointer-events: none;
@@ -263,22 +319,61 @@
     overflow: hidden;
   }
 
-  /* ── Panel body ───────────────────────────────────────────── */
+  /* ── Icon Trigger ─────────────────────────────────────────── */
+  .panel-icon-trigger {
+    position: fixed;
+    z-index: var(--panel-z, 500);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: calc(var(--space) * 1.5);
+    height: calc(var(--space) * 1.5);
+    padding: 0;
+    margin: 0;
+    cursor: pointer;
+    color: var(--color-muted);
+    transition:
+      color var(--transition-fast),
+      background var(--transition-fast);
 
+    &:hover {
+      color: var(--color-foreground);
+      background: var(--color-surface-overlay);
+    }
+  }
+
+  .panel-icon-trigger.pos-right {
+    top: calc(var(--window-inset, 8px) + env(safe-area-inset-top, 0px));
+    right: calc(var(--window-inset, 8px) + env(safe-area-inset-right, 0px));
+  }
+  .panel-icon-trigger.pos-left {
+    top: calc(var(--window-inset, 8px) + env(safe-area-inset-top, 0px));
+    left: calc(var(--window-inset, 8px) + env(safe-area-inset-left, 0px));
+  }
+  .panel-icon-trigger.pos-top {
+    top: calc(var(--window-inset, 8px) + env(safe-area-inset-top, 0px));
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  .panel-icon-trigger.pos-bottom {
+    bottom: calc(var(--window-inset, 8px) + env(safe-area-inset-bottom, 0px));
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  /* ── Panel body (.pane primitive) ─────────────────────────── */
   .panel-body {
     width: 0;
     opacity: 0;
     overflow: hidden;
     display: flex;
     flex-direction: column;
-    background: var(--color-surface-raised);
-    border-inline: var(--border, 1px solid var(--color-border));
-    box-shadow: var(--shadow-raised, var(--shadow-lg));
-    backdrop-filter: var(--filter-blur, none);
+    margin: 0;
+    padding: 0;
     transition:
       width var(--transition, 200ms ease),
+      height var(--transition, 200ms ease),
       opacity var(--transition, 200ms ease);
-    /* Prevent content from wrapping during the slide-in transition */
     min-width: 0;
 
     .is-open & {
@@ -287,17 +382,27 @@
     }
   }
 
-  /* ── Header ───────────────────────────────────────────────── */
+  .is-horizontal .panel-body {
+    width: auto;
+    height: 0;
 
+    .is-open & {
+      width: auto;
+      height: auto;
+      max-width: calc(100vw - var(--space) * 4);
+    }
+  }
+
+  /* ── Header ───────────────────────────────────────────────── */
   .panel-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: var(--space-d2, 0.25rem);
-    padding: var(--space, 1rem);
+    padding: var(--space-d4) var(--space-d2);
     border-block-end: var(--border, 1px solid var(--color-border));
     flex-shrink: 0;
-    min-height: 2.75rem;
+    min-height: calc(var(--space) * 1.25);
   }
 
   .panel-title {
@@ -312,53 +417,54 @@
   }
 
   /* ── Pin button ───────────────────────────────────────────── */
-
   .panel-pin {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    width: 1.75rem;
-    height: 1.75rem;
-    border-radius: var(--radius, 6px);
+    width: calc(var(--space) * 1.1);
+    height: calc(var(--space) * 1.1);
+    border-radius: var(--radius-sm);
     border: none;
     background: transparent;
     color: var(--color-subtle, currentColor);
     cursor: pointer;
     transition:
-      background var(--transition, 200ms ease),
-      color var(--transition, 200ms ease);
+      background var(--transition-fast),
+      color var(--transition-fast);
 
     &:hover,
     &:focus-visible {
-      background: var(--color-surface-overlay, color-mix(in oklch, var(--color-foreground) 8%, transparent));
+      background: var(--color-surface-overlay);
       color: var(--color-foreground, currentColor);
       outline: none;
     }
 
     &.is-pinned {
       color: var(--color-accent, currentColor);
-      background: color-mix(in oklch, var(--color-accent) 10%, transparent);
+      background: color-mix(in oklch, var(--color-accent) 12%, transparent);
     }
   }
 
   /* ── Content ──────────────────────────────────────────────── */
-
   .panel-content {
     flex: 1;
     overflow-y: auto;
     overflow-x: hidden;
-    padding: var(--space, 1rem);
-    /* Prevent content reflow flash during width transition */
+    padding: var(--space-d2);
     min-width: var(--panel-width, 280px);
   }
 
-  /* ── Overlay ──────────────────────────────────────────────── */
+  .is-horizontal .panel-content {
+    min-width: auto;
+    overflow: visible;
+  }
 
+  /* ── Overlay ──────────────────────────────────────────────── */
   .panel-overlay {
     position: fixed;
     inset: 0;
-    z-index: 498;
+    z-index: calc(var(--panel-z, 500) - 2);
     background: transparent;
     cursor: default;
   }

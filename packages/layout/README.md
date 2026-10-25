@@ -67,7 +67,7 @@ A specialized layout for password-protected content. It uses client-side encrypt
 ## Components
 
 - `Header.astro`: A highly configurable header with support for branding, navigation, and custom actions.
-- `Sidebar.astro`: Standard application navigation pane folding into an icon rail with non-shifting peek on hover and persistent pin docking (`[`).
+- `Panel.astro`: Universal floating surface and application navigation pane (`.pane`) supporting 4 anchor positions (`left`, `right`, `top-center`, `bottom-center`) and collapse modes (`icon`, `rail`, `handle`, `none`) with non-shifting peek on hover and persistent pin docking (`[`).
 - `Footer.astro`: A standard footer with links, copyright information, and slot-based extensions.
 - `Meta.astro`: Manages all `<head>` metadata, including social sharing images and Favicons.
 - `StndInit.astro`: Handles client-side system setup, such as theme restoration and e-ink detection, and keeps the filled part of every `input[type=range]` following its thumb (it sets `--slider-value`; a slider that sets its own, or carries `data-slider-fill="manual"`, is left alone).

@@ -1,24 +1,35 @@
 ---
 /**
- * @component Sidebar
- * @description Standard application navigation and side panel: a floating pane (`.pane`)
- * of rows (`.item`), grouped, supporting both left and right anchoring (`side="left" | "right"`)
- * and two collapse modes (`collapse="icon" | "rail"`).
+ * @component Panel
+ * @description Standard universal floating surface component: a floating pane (`.pane`)
+ * supporting 4 anchor positions (`position="left" | "right" | "top-center" | "bottom-center"`)
+ * and collapse modes (`collapse="icon" | "rail" | "handle" | "none"`).
+ *
+ * Positions:
+ * - `"left"` (default): Vertical navigation or side panel anchored to the left viewport edge.
+ * - `"right"`: Vertical side panel anchored to the right viewport edge.
+ * - `"top-center"`: Horizontal floating dock / toolbar anchored at top center.
+ * - `"bottom-center"`: Horizontal floating dock / toolbar anchored at bottom center.
  *
  * Collapse Modes:
- * - `"icon"` (default): Minimizes completely to a single sticky corner trigger button
- *   (top-left or top-right). Hovering the icon peeks the floating sidebar; clicking pins it open.
- * - `"rail"`: Folds into a persistent narrow icon rail (`--sb-rail`) that peeks on hover.
+ * - `"icon"` (default): Minimizes to a sticky corner or edge trigger button.
+ *   Hovering the icon peeks the floating panel; clicking pins it open.
+ * - `"rail"`: Folds into a persistent narrow icon strip that peeks on hover.
+ * - `"handle"`: Folds into a thin edge handle strip.
+ * - `"none"`: Stays persistently expanded without collapsing.
  *
  * @property {Array} items - nav entries (sorted by `order`).
  * @property {string} brand - accessible name of the brand link.
  * @property {string} brandHref - brand link target (default: "/").
- * @property {string} storageKey - localStorage key for folding state (default: "stnd:sidebar").
- * @property {boolean} defaultFolded - whether the sidebar starts folded (default: true).
- * @property {"left" | "right"} side - which edge of the viewport the sidebar anchors to (default: "left").
- * @property {"icon" | "rail"} collapse - minimized state: sticky corner icon ("icon", default) or icon rail ("rail").
- * @property {string} icon - icon rendered in the sticky trigger and collapse toggle (default: "ph:sidebar").
- * @property {string} shortcut - keyboard shortcut key to toggle fold state (default: "[" for left, "]" for right).
+ * @property {string} storageKey - localStorage key for folding state (default: "stnd:panel").
+ * @property {string} id - optional element ID and key suffix.
+ * @property {boolean} defaultFolded - whether the panel starts folded (default: true).
+ * @property {"left" | "right" | "top-center" | "bottom-center"} position - viewport anchor position (default: "left").
+ * @property {"left" | "right"} side - legacy alias for `position`.
+ * @property {"icon" | "rail" | "handle" | "none"} collapse - minimized state behavior (default: "icon").
+ * @property {string} icon - icon rendered in the sticky trigger and collapse toggle.
+ * @property {string} shortcut - keyboard shortcut key to toggle fold state (default: "[" for left, "]" for right, "\" for center).
+ * @property {string} width - custom open width (CSS value).
  */
 import Icon from "@stnd/icon/Icon.astro";
 import config from "virtual:stnd/config";
@@ -43,18 +54,24 @@ export interface Props {
   brand?: string;
   /** Brand link target (default: "/"). */
   brandHref?: string;
-  /** localStorage key for folding state (default: "stnd:sidebar"). */
+  /** localStorage key for folding state (default: "stnd:panel"). */
   storageKey?: string;
-  /** Whether the sidebar starts folded (default: true). */
+  /** Optional unique identifier. */
+  id?: string;
+  /** Whether the panel starts folded (default: true). */
   defaultFolded?: boolean;
-  /** Which side of the viewport the sidebar anchors to: "left" (default) or "right". */
+  /** Which viewport position the panel anchors to. */
+  position?: "left" | "right" | "top-center" | "bottom-center";
+  /** Fallback / alias for position ("left" | "right"). */
   side?: "left" | "right";
-  /** Minimized behavior: sticky top corner icon ("icon", default) or persistent icon rail ("rail"). */
-  collapse?: "icon" | "rail";
-  /** Icon name for the sticky trigger and collapse toggle (default: "ph:sidebar"). */
+  /** Minimized behavior: "icon" (default), "rail", "handle", or "none". */
+  collapse?: "icon" | "rail" | "handle" | "none";
+  /** Icon name for the sticky trigger and collapse toggle. */
   icon?: string;
-  /** Keyboard shortcut key to toggle fold state (default: "[" for left, "]" for right). */
+  /** Keyboard shortcut key to toggle fold state. */
   shortcut?: string;
+  /** Custom open width (CSS value). */
+  width?: string;
   /** Additional CSS class names. */
   class?: string;
 }
@@ -65,19 +82,42 @@ const {
   items = defaultNav,
   brand = config.title || "Standard",
   brandHref = "/",
-  storageKey = "stnd:sidebar",
+  storageKey: userStorageKey,
+  id,
   defaultFolded = true,
-  side = "left",
+  position: propPosition,
+  side,
   collapse = "icon",
-  icon = "ph:sidebar",
+  icon: propIcon,
   shortcut,
+  width,
   class: className,
 } = Astro.props;
 
-const shortcutKey = shortcut ?? (side === "right" ? "]" : "[");
-const sidebarId = storageKey === "stnd:sidebar"
-  ? (side === "right" ? "stnd-sidebar-right" : "stnd-sidebar")
-  : `stnd-sidebar-${storageKey.replace(/[^a-z0-9-]+/gi, "-")}`;
+const position = propPosition ?? side ?? "left";
+const isHorizontal = position === "top-center" || position === "bottom-center";
+
+const defaultIcon = isHorizontal ? "ph:dots-nine" : "ph:sidebar";
+const icon = propIcon ?? defaultIcon;
+
+const defaultShortcut = position === "right" ? "]" : (isHorizontal ? "\\" : "[");
+const shortcutKey = shortcut ?? defaultShortcut;
+
+const storageKey = userStorageKey ?? (id ? `stnd:panel-${id}` : (
+  position === "right"
+    ? "stnd:panel-right"
+    : position === "top-center"
+      ? "stnd:panel-top"
+      : position === "bottom-center"
+        ? "stnd:panel-bottom"
+        : "stnd:panel"
+));
+
+const panelId = id ?? (
+  storageKey === "stnd:panel"
+    ? (position === "right" ? "stnd-panel-right" : "stnd-panel")
+    : `stnd-panel-${storageKey.replace(/[^a-z0-9-]+/gi, "-")}`
+);
 
 const path = (Astro.url?.pathname || "/").replace(/\/+$/, "") || "/";
 
@@ -104,61 +144,71 @@ for (const item of sorted) {
 
 <button
   type="button"
-  class="item sb-open"
+  class="item panel-open sb-open"
+  data-panel-open={storageKey}
   data-sb-open={storageKey}
-  data-side={side}
+  data-position={position}
+  data-side={position === "right" ? "right" : "left"}
   data-collapse={collapse}
-  aria-label={side === "right" ? "Open side panel" : "Open navigation menu"}
-  aria-controls={sidebarId}
-  title={`Expand sidebar ( ${shortcutKey} )`}
+  aria-label={position === "right" ? "Open side panel" : isHorizontal ? "Open toolbar" : "Open navigation menu"}
+  aria-controls={panelId}
+  title={`Expand panel ( ${shortcutKey} )`}
 >
   <Icon icon={icon} width="1.25em" height="1.25em" />
 </button>
-<div class="sb-scrim" data-sb-scrim={storageKey} hidden></div>
+<div class="panel-scrim sb-scrim" data-panel-scrim={storageKey} data-sb-scrim={storageKey} hidden></div>
 
-<nav
-  id={sidebarId}
-  class:list={["pane stnd-sidebar", className]}
-  aria-label={side === "right" ? "Side panel" : "Main navigation"}
+<aside
+  id={panelId}
+  class:list={["pane stnd-panel stnd-sidebar", className]}
+  aria-label={position === "right" ? "Side panel" : isHorizontal ? "Toolbar" : "Main navigation"}
+  data-stnd-panel
   data-stnd-sidebar
   data-storage-key={storageKey}
   data-default-folded={String(defaultFolded)}
-  data-side={side}
+  data-position={position}
+  data-side={position === "right" ? "right" : "left"}
   data-collapse={collapse}
   data-shortcut={shortcutKey}
+  style={width ? `--panel-width: ${width}; --sb-width: ${width};` : undefined}
 >
-  <div class="sb-head">
+  {/* Header: visible in vertical mode or when custom brand slot is supplied */}
+  <div class="panel-head sb-head">
     <slot name="brand">
-      <a class="item sb-brand" href={brandHref} title={brand} aria-label={brand}>
-        <span class="sb-full font-bold">{brand}</span>
-        <span class="sb-mark" aria-hidden="true">
+      <a class="item panel-brand sb-brand" href={brandHref} title={brand} aria-label={brand}>
+        <span class="panel-full sb-full font-bold">{brand}</span>
+        <span class="panel-mark sb-mark" aria-hidden="true">
           <Icon icon="ph:app-window" width="1.25em" height="1.25em" />
         </span>
       </a>
     </slot>
-    <button
-      type="button"
-      class="item sb-toggle"
-      data-sb-toggle
-      aria-expanded="true"
-      aria-controls={sidebarId}
-      aria-label="Collapse sidebar"
-      title={`Collapse sidebar ( ${shortcutKey} )`}
-    >
-      <Icon icon={icon} width="1.25em" height="1.25em" />
-    </button>
+    {collapse !== "none" && (
+      <button
+        type="button"
+        class="item panel-toggle sb-toggle"
+        data-panel-toggle
+        data-sb-toggle
+        aria-expanded="true"
+        aria-controls={panelId}
+        aria-label="Collapse panel"
+        title={`Collapse panel ( ${shortcutKey} )`}
+      >
+        <Icon icon={icon} width="1.25em" height="1.25em" />
+      </button>
+    )}
   </div>
 
   <slot name="top" />
+  <slot name="start" />
 
-  {Astro.slots.has("top") && <hr class="divider" />}
+  {(Astro.slots.has("top") || Astro.slots.has("start")) && <hr class="divider" />}
 
-  <div class="sb-scroll">
+  <div class="panel-scroll sb-scroll">
     <slot>
       {
         groups.map((group) => (
-          <section class="sb-group-block">
-            {group.title && <h2 class="sb-group">{group.title}</h2>}
+          <section class="panel-group-block sb-group-block">
+            {group.title && <h2 class="panel-group sb-group">{group.title}</h2>}
             <ul class="list no-rhythm">
               {group.items.map((item) => {
                 const current = isCurrent(item);
@@ -173,8 +223,8 @@ for (const item of sorted) {
                       rel={item.external ? "noopener noreferrer" : undefined}
                     >
                       {item.icon && <Icon icon={item.icon} width="1.25em" height="1.25em" />}
-                      <span class="sb-label">{item.title}</span>
-                      {item.badge !== undefined && <span class="sb-count">{item.badge}</span>}
+                      <span class="panel-label sb-label">{item.title}</span>
+                      {item.badge !== undefined && <span class="panel-count sb-count">{item.badge}</span>}
                     </a>
                   </li>
                 );
@@ -186,19 +236,21 @@ for (const item of sorted) {
     </slot>
   </div>
 
-  {Astro.slots.has("footer") && <hr class="divider" />}
+  {(Astro.slots.has("footer") || Astro.slots.has("end")) && <hr class="divider" />}
 
   <slot name="footer" />
+  <slot name="end" />
 
   <slot name="service" />
-</nav>
+</aside>
 
-<script is:inline define:vars={{ storageKey, defaultFolded }}>
+<script is:inline define:vars={{ storageKey, defaultFolded, collapse }}>
   // Runs on every page swap (ClientRouter), right after the nav is in the DOM and
-  // before first paint, so a folded sidebar never flashes open.
+  // before first paint, so a folded panel never flashes open.
   (function () {
-    var nav = document.querySelector('[data-stnd-sidebar][data-storage-key="' + storageKey + '"]');
-    var openBtn = document.querySelector('[data-sb-open="' + storageKey + '"]');
+    if (collapse === "none") return;
+    var nav = document.querySelector('[data-stnd-panel][data-storage-key="' + storageKey + '"]');
+    var openBtn = document.querySelector('[data-panel-open="' + storageKey + '"]');
     if (!nav) return;
     var folded = defaultFolded;
     try {
@@ -209,10 +261,10 @@ for (const item of sorted) {
       nav.setAttribute("data-folded", "");
       if (openBtn) openBtn.setAttribute("data-visible", "");
     }
-    var toggle = nav.querySelector("[data-sb-toggle]");
+    var toggle = nav.querySelector("[data-panel-toggle]");
     if (toggle && folded) {
       toggle.setAttribute("aria-expanded", "false");
-      toggle.setAttribute("aria-label", "Expand sidebar");
+      toggle.setAttribute("aria-label", "Expand panel");
     }
   })();
 </script>
@@ -229,30 +281,33 @@ for (const item of sorted) {
 
   document.addEventListener("astro:before-swap", (event) => {
     const newDoc = (event as Event & { newDocument: Document }).newDocument;
-    newDoc.querySelectorAll<HTMLElement>("[data-stnd-sidebar]").forEach((next) => {
-      const storageKey = next.dataset.storageKey || "stnd:sidebar";
+    newDoc.querySelectorAll<HTMLElement>("[data-stnd-panel]").forEach((next) => {
+      if (next.dataset.collapse === "none") return;
+      const storageKey = next.dataset.storageKey || "stnd:panel";
       const defaultFolded = next.dataset.defaultFolded !== "false";
       if (!isStoredFolded(storageKey, defaultFolded)) return;
       next.setAttribute("data-folded", "");
-      const openBtn = newDoc.querySelector<HTMLElement>(`[data-sb-open="${storageKey}"]`);
+      const openBtn = newDoc.querySelector<HTMLElement>(`[data-panel-open="${storageKey}"]`);
       openBtn?.setAttribute("data-visible", "");
-      const toggle = next.querySelector("[data-sb-toggle]");
+      const toggle = next.querySelector("[data-panel-toggle]");
       toggle?.setAttribute("aria-expanded", "false");
-      toggle?.setAttribute("aria-label", "Expand sidebar");
+      toggle?.setAttribute("aria-label", "Expand panel");
     });
   });
 
-  function initStndSidebars() {
-    document.querySelectorAll<HTMLElement>("[data-stnd-sidebar]").forEach((nav) => {
-      if (nav.dataset.sbReady === "true") return;
-      nav.dataset.sbReady = "true";
+  function initStndPanels() {
+    document.querySelectorAll<HTMLElement>("[data-stnd-panel]").forEach((nav) => {
+      if (nav.dataset.panelReady === "true") return;
+      nav.dataset.panelReady = "true";
 
-      const storageKey = nav.dataset.storageKey || "stnd:sidebar";
+      const storageKey = nav.dataset.storageKey || "stnd:panel";
       const shortcutKey = nav.dataset.shortcut || "[";
       const collapseMode = nav.dataset.collapse || "icon";
-      const toggle = nav.querySelector<HTMLButtonElement>("[data-sb-toggle]");
-      const openBtn = document.querySelector<HTMLButtonElement>(`[data-sb-open="${storageKey}"]`);
-      const scrim = document.querySelector<HTMLElement>(`[data-sb-scrim="${storageKey}"]`);
+      const toggle = nav.querySelector<HTMLButtonElement>("[data-panel-toggle]");
+      const openBtn = document.querySelector<HTMLButtonElement>(`[data-panel-open="${storageKey}"]`);
+      const scrim = document.querySelector<HTMLElement>(`[data-panel-scrim="${storageKey}"]`);
+
+      if (collapseMode === "none") return;
 
       function syncOpenBtn() {
         const isFolded = nav.hasAttribute("data-folded");
@@ -268,7 +323,7 @@ for (const item of sorted) {
         toggle?.setAttribute("aria-expanded", String(!folded));
         toggle?.setAttribute(
           "aria-label",
-          folded ? "Expand sidebar" : "Collapse sidebar",
+          folded ? "Expand panel" : "Collapse panel",
         );
         try {
           localStorage.setItem(storageKey, folded ? "folded" : "open");
@@ -304,7 +359,7 @@ for (const item of sorted) {
         }
       };
 
-      // Hovering the sticky corner icon (in "icon" collapse mode) or the rail (in "rail" mode) peeks the sidebar
+      // Hovering the sticky corner icon (in "icon" collapse mode) or the rail (in "rail" mode) peeks the panel
       openBtn?.addEventListener("pointerenter", () => {
         if (!canHover.matches || window.innerWidth <= 768) return;
         if (!nav.hasAttribute("data-folded")) return;
@@ -346,7 +401,7 @@ for (const item of sorted) {
       });
 
       toggle?.addEventListener("click", toggleFold);
-      const brandLink = nav.querySelector<HTMLElement>(".sb-brand");
+      const brandLink = nav.querySelector<HTMLElement>(".panel-brand, .sb-brand");
       brandLink?.addEventListener("click", (e) => {
         if (nav.hasAttribute("data-folded") && !peeking && collapseMode === "rail") {
           e.preventDefault();
@@ -388,61 +443,121 @@ for (const item of sorted) {
     });
   }
 
-  initStndSidebars();
-  document.addEventListener("astro:page-load", initStndSidebars);
+  initStndPanels();
+  document.addEventListener("astro:page-load", initStndPanels);
 </script>
 
 <style>
-  .stnd-sidebar {
-    --sb-top: calc(var(--window-inset, 0px) + env(safe-area-inset-top, 0px));
-    --sb-width: calc(var(--space) * 10);
-    --sb-rail: calc(var(--space) * 2.75);
-    --sb-pad: var(--space-d2);
+  /* ══════════════════════════════════════════════════════════════
+     UNIVERSAL PANEL STYLES (.pane primitive basis)
+     ══════════════════════════════════════════════════════════════ */
 
-    position: sticky;
-    top: var(--sb-top);
-    align-self: flex-start;
-    flex-shrink: 0;
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-d8);
-    width: var(--sb-width);
-    height: calc(
-      100dvh - var(--sb-top) - env(safe-area-inset-bottom, 0px)
-    );
+  .stnd-panel {
+    --panel-top: calc(var(--window-inset, 8px) + env(safe-area-inset-top, 0px));
+    --panel-width: calc(var(--space) * 10);
+    --panel-rail: calc(var(--space) * 2.75);
+    --panel-pad: var(--space-d2);
+
+    /* Fallback bridge for --sb-* variables */
+    --sb-top: var(--panel-top);
+    --sb-width: var(--panel-width);
+    --sb-rail: var(--panel-rail);
+    --sb-pad: var(--panel-pad);
+
     box-sizing: border-box;
     font-family: var(--font-interface);
     font-size: var(--scale-d2);
     transition:
       width var(--transition),
+      height var(--transition),
       margin var(--transition),
-      opacity var(--transition-fast);
+      opacity var(--transition-fast),
+      transform var(--transition);
   }
 
-  .stnd-sidebar[data-side="right"] {
+  /* ── 1. Vertical Side Positions: "left" | "right" ───────────── */
+  .stnd-panel[data-position="left"],
+  .stnd-panel[data-position="right"] {
+    position: sticky;
+    top: var(--panel-top);
+    align-self: flex-start;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-d8);
+    width: var(--panel-width);
+    height: calc(
+      100dvh - var(--panel-top) - env(safe-area-inset-bottom, 0px)
+    );
+  }
+
+  .stnd-panel[data-position="right"] {
     order: 99;
     margin-left: auto;
   }
 
+  /* ── 2. Horizontal Floating Dock Positions: "top-center" | "bottom-center" ── */
+  .stnd-panel[data-position="top-center"],
+  .stnd-panel[data-position="bottom-center"] {
+    position: fixed;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: var(--z-header);
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: var(--space-d4);
+    width: auto;
+    max-width: calc(100vw - var(--space) * 4);
+    height: auto;
+    margin: 0;
+  }
+
+  .stnd-panel[data-position="top-center"] {
+    top: var(--panel-top);
+  }
+
+  .stnd-panel[data-position="bottom-center"] {
+    bottom: calc(var(--window-inset, 8px) + env(safe-area-inset-bottom, 0px));
+  }
+
+  .stnd-panel[data-position="top-center"] .panel-head,
+  .stnd-panel[data-position="bottom-center"] .panel-head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-d4);
+    min-height: auto;
+  }
+
+  .stnd-panel[data-position="top-center"] .panel-scroll,
+  .stnd-panel[data-position="bottom-center"] .panel-scroll {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    overflow-x: auto;
+    overflow-y: hidden;
+    gap: var(--space-d4);
+  }
+
   /* ── Collapse mode: "rail" (narrow persistent icon strip) ───── */
-  .stnd-sidebar[data-collapse="rail"][data-folded] {
-    width: var(--sb-rail);
+  .stnd-panel[data-collapse="rail"][data-folded] {
+    width: var(--panel-rail);
   }
 
-  .stnd-sidebar[data-collapse="rail"][data-side="left"][data-peek] {
-    margin-right: calc(var(--window-inset, 0px) + var(--sb-rail) - var(--sb-width));
+  .stnd-panel[data-collapse="rail"][data-position="left"][data-peek] {
+    margin-right: calc(var(--window-inset, 0px) + var(--panel-rail) - var(--panel-width));
     z-index: var(--z-header);
     box-shadow: var(--shadow-overlay), var(--pane-edge);
   }
 
-  .stnd-sidebar[data-collapse="rail"][data-side="right"][data-peek] {
-    margin-left: calc(var(--window-inset, 0px) + var(--sb-rail) - var(--sb-width));
+  .stnd-panel[data-collapse="rail"][data-position="right"][data-peek] {
+    margin-left: calc(var(--window-inset, 0px) + var(--panel-rail) - var(--panel-width));
     z-index: var(--z-header);
     box-shadow: var(--shadow-overlay), var(--pane-edge);
   }
 
-  /* ── Collapse mode: "icon" (minimizes to sticky corner icon) ── */
-  .stnd-sidebar[data-collapse="icon"][data-folded]:not([data-peek]) {
+  /* ── Collapse mode: "icon" (minimizes to sticky trigger icon) ── */
+  .stnd-panel[data-collapse="icon"][data-folded]:not([data-peek]) {
     width: 0;
     min-width: 0;
     padding-inline: 0;
@@ -454,59 +569,66 @@ for (const item of sorted) {
     overflow: hidden;
   }
 
-  .stnd-sidebar[data-collapse="icon"][data-side="left"][data-peek] {
-    margin-right: calc(-1 * var(--sb-width) - var(--window-inset, 0px));
+  .stnd-panel[data-collapse="icon"][data-position="left"][data-peek] {
+    margin-right: calc(-1 * var(--panel-width) - var(--window-inset, 0px));
     z-index: var(--z-header);
     box-shadow: var(--shadow-overlay), var(--pane-edge);
   }
 
-  .stnd-sidebar[data-collapse="icon"][data-side="right"][data-peek] {
-    margin-left: calc(-1 * var(--sb-width) - var(--window-inset, 0px));
+  .stnd-panel[data-collapse="icon"][data-position="right"][data-peek] {
+    margin-left: calc(-1 * var(--panel-width) - var(--window-inset, 0px));
     z-index: var(--z-header);
     box-shadow: var(--shadow-overlay), var(--pane-edge);
   }
 
-  .sb-head {
+  .stnd-panel[data-collapse="icon"][data-position="top-center"][data-peek],
+  .stnd-panel[data-collapse="icon"][data-position="bottom-center"][data-peek] {
+    z-index: var(--z-header);
+    box-shadow: var(--shadow-overlay), var(--pane-edge);
+  }
+
+  /* ── Header & Inner Elements ────────────────────────────────── */
+  .panel-head {
     display: flex;
     align-items: center;
     gap: var(--space-d4);
     min-height: calc(var(--space) * 1.45);
   }
-  .stnd-sidebar[data-side="right"] .sb-head {
+  .stnd-panel[data-position="right"] .panel-head {
     flex-direction: row-reverse;
   }
-  .sb-brand {
+  .panel-brand {
     flex: 1;
     min-width: 0;
     display: flex;
     align-items: center;
   }
-  .stnd-sidebar[data-side="right"] .sb-brand {
+  .stnd-panel[data-position="right"] .panel-brand {
     justify-content: flex-end;
     text-align: right;
   }
-  .sb-full {
+  .panel-full {
     display: inline-flex;
     align-items: center;
   }
-  .sb-mark {
+  .panel-mark {
     display: none;
     align-items: center;
     justify-content: center;
   }
 
-  .sb-toggle {
+  .panel-toggle {
     flex-shrink: 0;
     color: var(--color-muted);
   }
-  .sb-label {
+  .panel-label {
     flex: 1;
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .sb-count {
+  .panel-count {
     flex-shrink: 0;
     margin-inline-start: auto;
     font-family: var(--font-monospace);
@@ -514,7 +636,7 @@ for (const item of sorted) {
     font-variant-numeric: tabular-nums;
     color: var(--color-muted);
   }
-  .sb-scroll {
+  .panel-scroll {
     flex: 1;
     min-height: 0;
     overflow-y: auto;
@@ -522,9 +644,9 @@ for (const item of sorted) {
     flex-direction: column;
     gap: var(--space-d8);
   }
-  .sb-group {
+  .panel-group {
     margin: 0;
-    padding: 0 var(--sb-pad);
+    padding: 0 var(--panel-pad);
     height: calc(var(--space) * 0.85);
     display: flex;
     align-items: center;
@@ -536,52 +658,56 @@ for (const item of sorted) {
     color: var(--color-subtle);
   }
 
-  .stnd-sidebar :global(.item) {
+  .stnd-panel :global(.item) {
     min-height: calc(var(--space) * 1.1);
     padding-block: var(--space-d10);
   }
-  .stnd-sidebar :global(.list) {
+  .stnd-panel :global(.list) {
     margin: 0;
     padding: 0;
     gap: var(--space-d10);
   }
-  .stnd-sidebar :global(.list > li) {
+  .stnd-panel :global(.list > li) {
     list-style: none;
     margin: 0;
     padding: 0;
   }
-  .stnd-sidebar :global(.list > li::before) {
+  .stnd-panel :global(.list > li::before) {
     display: none;
   }
-  .stnd-sidebar :global(.divider) {
+  .stnd-panel :global(.divider) {
     margin: 0;
   }
 
   /* The rail: icons only. Same vertical geometry so every icon shares the exact same Y position. */
-  .stnd-sidebar[data-collapse="rail"][data-folded] .sb-label,
-  .stnd-sidebar[data-collapse="rail"][data-folded] .sb-count {
+  .stnd-panel[data-collapse="rail"][data-folded] .panel-label,
+  .stnd-panel[data-collapse="rail"][data-folded] .panel-count,
+  .stnd-panel[data-collapse="rail"][data-folded] .sb-label,
+  .stnd-panel[data-collapse="rail"][data-folded] .sb-count {
     display: none;
   }
-  .stnd-sidebar[data-collapse="rail"][data-folded] .sb-head {
+  .stnd-panel[data-collapse="rail"][data-folded] .panel-head {
     justify-content: center;
   }
-  .stnd-sidebar[data-collapse="rail"][data-folded]:not([data-peek]) .sb-toggle {
+  .stnd-panel[data-collapse="rail"][data-folded]:not([data-peek]) .panel-toggle {
     display: none;
   }
-  .stnd-sidebar[data-collapse="rail"][data-folded] .sb-brand {
+  .stnd-panel[data-collapse="rail"][data-folded] .panel-brand {
     flex: none;
     display: flex;
     align-items: center;
     justify-content: center;
     padding: 0;
   }
-  .stnd-sidebar[data-collapse="rail"][data-folded] .sb-full {
+  .stnd-panel[data-collapse="rail"][data-folded] .panel-full,
+  .stnd-panel[data-collapse="rail"][data-folded] .sb-full {
     display: none;
   }
-  .stnd-sidebar[data-collapse="rail"][data-folded] .sb-mark {
+  .stnd-panel[data-collapse="rail"][data-folded] .panel-mark,
+  .stnd-panel[data-collapse="rail"][data-folded] .sb-mark {
     display: flex;
   }
-  .stnd-sidebar[data-collapse="rail"][data-folded] .sb-group {
+  .stnd-panel[data-collapse="rail"][data-folded] .panel-group {
     height: calc(var(--space) * 0.85);
     padding: 0;
     margin: 0;
@@ -591,23 +717,23 @@ for (const item of sorted) {
     justify-content: center;
     background: transparent;
   }
-  .stnd-sidebar[data-collapse="rail"][data-folded] .sb-group::after {
+  .stnd-panel[data-collapse="rail"][data-folded] .panel-group::after {
     content: "";
     display: block;
     width: var(--space);
     height: var(--stroke-width);
     background: var(--color-border);
   }
-  .stnd-sidebar[data-collapse="rail"][data-folded] .sb-group-block:first-child .sb-group::after {
+  .stnd-panel[data-collapse="rail"][data-folded] .panel-group-block:first-child .panel-group::after {
     display: none;
   }
-  .stnd-sidebar[data-collapse="rail"][data-folded] :global(.item) {
+  .stnd-panel[data-collapse="rail"][data-folded] :global(.item) {
     justify-content: center;
     padding-inline: 0;
   }
 
-  /* ── Sticky corner trigger icon (.sb-open) ──────────────────── */
-  .sb-open {
+  /* ── Sticky trigger icon (.panel-open) ──────────────────────── */
+  .panel-open {
     position: fixed;
     z-index: var(--z-header);
     top: calc(var(--window-inset, 8px) + env(safe-area-inset-top, 0px));
@@ -623,42 +749,54 @@ for (const item of sorted) {
     color: var(--color-muted);
     box-shadow: var(--shadow), var(--pane-edge);
   }
-  .sb-open:hover {
+  .panel-open:hover {
     color: var(--color-foreground);
     background: var(--color-surface-overlay);
   }
-  .sb-open[data-side="right"] {
+  .panel-open[data-position="right"] {
     left: auto;
     right: calc(var(--window-inset, 8px) + env(safe-area-inset-right, 0px));
   }
-  /* Shown on desktop whenever a sidebar in "icon" mode is folded & not peeking */
-  .sb-open[data-collapse="icon"][data-visible] {
+  .panel-open[data-position="top-center"] {
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  .panel-open[data-position="bottom-center"] {
+    top: auto;
+    bottom: calc(var(--window-inset, 8px) + env(safe-area-inset-bottom, 0px));
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  /* Shown whenever a panel in "icon" mode is folded & not peeking */
+  .panel-open[data-collapse="icon"][data-visible] {
     display: inline-flex;
   }
 
-  .sb-scrim {
+  .panel-scrim {
     display: none;
   }
 
   @media (max-width: 768px) {
-    .sb-open {
+    .panel-open {
       display: inline-flex;
       z-index: var(--z-dropdown);
     }
-    .sb-scrim:not([hidden]) {
+    .panel-scrim:not([hidden]) {
       position: fixed;
       inset: 0;
       z-index: var(--z-dropdown);
       display: block;
       background: var(--color-scrim);
     }
-    .stnd-sidebar,
-    .stnd-sidebar[data-collapse="icon"][data-folded]:not([data-peek]) {
+    .stnd-panel[data-position="left"],
+    .stnd-panel[data-position="right"],
+    .stnd-panel[data-position="left"][data-collapse="icon"][data-folded]:not([data-peek]),
+    .stnd-panel[data-position="right"][data-collapse="icon"][data-folded]:not([data-peek]) {
       position: fixed;
       z-index: calc(var(--z-dropdown) + 1);
       top: 0;
       left: 0;
-      width: min(var(--sb-width), 85vw);
+      width: min(var(--panel-width), 85vw);
       height: 100dvh;
       margin: 0;
       padding-top: calc(var(--window-inset) + env(safe-area-inset-top, 0px));
@@ -674,56 +812,60 @@ for (const item of sorted) {
       backdrop-filter: var(--filter-glass);
       box-shadow: var(--shadow-overlay), var(--pane-edge);
     }
-    .stnd-sidebar[data-side="right"],
-    .stnd-sidebar[data-collapse="icon"][data-side="right"][data-folded]:not([data-peek]) {
+    .stnd-panel[data-position="right"],
+    .stnd-panel[data-position="right"][data-collapse="icon"][data-folded]:not([data-peek]) {
       left: auto;
       right: 0;
       transform: translateX(110%);
     }
-    .stnd-sidebar[data-open],
-    .stnd-sidebar[data-collapse="icon"][data-folded][data-open] {
+    .stnd-panel[data-open],
+    .stnd-panel[data-collapse="icon"][data-folded][data-open] {
       transform: none;
     }
-    .stnd-sidebar[data-folded] {
-      width: min(var(--sb-width), 85vw);
+    .stnd-panel[data-folded] {
+      width: min(var(--panel-width), 85vw);
     }
-    .stnd-sidebar[data-folded] .sb-label,
-    .stnd-sidebar[data-folded] .sb-count {
+    .stnd-panel[data-folded] .panel-label,
+    .stnd-panel[data-folded] .panel-count,
+    .stnd-panel[data-folded] .sb-label,
+    .stnd-panel[data-folded] .sb-count {
       display: revert;
     }
-    .stnd-sidebar[data-folded] .sb-head {
+    .stnd-panel[data-folded] .panel-head {
       flex-direction: row;
       justify-content: flex-start;
     }
-    .stnd-sidebar[data-folded] .sb-brand {
+    .stnd-panel[data-folded] .panel-brand {
       flex: 1;
       justify-content: flex-start;
     }
-    .stnd-sidebar[data-folded] .sb-full {
+    .stnd-panel[data-folded] .panel-full,
+    .stnd-panel[data-folded] .sb-full {
       display: inline-flex;
     }
-    .stnd-sidebar[data-folded] .sb-mark {
+    .stnd-panel[data-folded] .panel-mark,
+    .stnd-panel[data-folded] .sb-mark {
       display: none;
     }
-    .stnd-sidebar[data-folded] .sb-group {
+    .stnd-panel[data-folded] .panel-group {
       font-size: var(--scale-d3);
-      padding: 0 var(--sb-pad);
+      padding: 0 var(--panel-pad);
       justify-content: flex-start;
     }
-    .stnd-sidebar[data-folded] .sb-group::after {
+    .stnd-panel[data-folded] .panel-group::after {
       display: none;
     }
-    .stnd-sidebar[data-folded] :global(.item) {
+    .stnd-panel[data-folded] :global(.item) {
       justify-content: flex-start;
       padding-inline: var(--space-d2);
     }
-    .sb-toggle {
+    .panel-toggle {
       display: none;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .stnd-sidebar {
+    .stnd-panel {
       transition: none;
     }
   }
