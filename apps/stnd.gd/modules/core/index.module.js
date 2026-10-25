@@ -17,6 +17,7 @@
  */
 export default {
   id: "core",
+  role: "foundation",
   name: "Core",
   description:
     "Foundation folio — domain models, core layouts, client boot. The binding that holds all folios together.",

@@ -11,6 +11,7 @@ export default {
   id: "{{id}}",
   name: "{{name}}",
   description: "Briefly explain what this module adds.",
+  // role: "feature", // "feature" (default vertical slice) or "foundation" (single app spine)
   // status: "disabled", // uncomment to skip loading this module
 
   // 2. Hooks — a .js/.ts entry is a logic hook (Astro lifecycle or app
