@@ -1,5 +1,19 @@
 # @stnd/folios
 
+## 0.14.5
+
+### Patch Changes
+
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies
+  - @stnd/lab@1.8.0
+  - @stnd/styles@0.30.0
+  - @stnd/utils@0.11.0
+  - @stnd/layout@0.11.1
+  - @stnd/client@0.7.9
+  - @stnd/server@0.10.3
+
 ## 0.14.4
 
 ### Patch Changes

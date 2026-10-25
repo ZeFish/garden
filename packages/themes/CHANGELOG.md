@@ -1,5 +1,11 @@
 # @stnd/themes
 
+## 0.27.0
+
+### Minor Changes
+
+- Auto-bumped @stnd/themes due to modified code.
+
 ## 0.26.5
 
 ### Patch Changes

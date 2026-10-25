@@ -1,5 +1,12 @@
 # @stnd/server
 
+## 0.10.3
+
+### Patch Changes
+
+- Updated dependencies
+  - @stnd/utils@0.11.0
+
 ## 0.10.2
 
 ### Patch Changes

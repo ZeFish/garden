@@ -1,5 +1,25 @@
 # @stnd/core
 
+## 0.24.43
+
+### Patch Changes
+
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies
+  - @stnd/lab@1.8.0
+  - @stnd/styles@0.30.0
+  - @stnd/themes@0.27.0
+  - @stnd/utils@0.11.0
+  - @stnd/layout@0.11.1
+  - @stnd/modules@0.14.5
+  - @stnd/client@0.7.9
+  - @stnd/cloudflare@0.8.3
+  - @stnd/press@0.13.3
+  - @stnd/ui@0.16.2
+  - @stnd/launcher@1.10.5
+
 ## 0.24.42
 
 ### Patch Changes
