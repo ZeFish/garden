@@ -484,7 +484,7 @@
 {#if pState.open}
   <div
     class="std-launcher-overlay"
-    transition:blurFade={{ duration: 500, maxBlur: 20, easing: quintOut }}
+    transition:blurFade={{ duration: 250, maxBlur: 20, saturate: 0.35, easing: quintOut }}
     onoutrostart={(e) => (e.currentTarget.style.pointerEvents = "none")}
   >
     <!-- Backdrop -->
@@ -500,12 +500,12 @@
     <!-- Main Window -->
     <div
       bind:this={launcherEl}
-      class="std-launcher {coreWindowSize.width}"
+      class="std-launcher panel {coreWindowSize.width}"
       role="presentation"
       transition:scaleBlurFade={{
-        duration: 500,
-        maxBlur: 20,
-        start: 0.95,
+        duration: 250,
+        maxBlur: 0,
+        start: 0.98,
         easing: quintOut,
       }}
       onclick={(e) => e.stopPropagation()}
@@ -734,33 +734,33 @@
     }
   }
 
+  /* Backdrop with Reveal focus blur & desaturation */
   .std-launcher-backdrop {
     position: absolute;
     inset: 0;
-    background: var(--color-glass);
-    backdrop-filter: var(--filter-glass);
+    background: color-mix(in srgb, var(--color-scrim) 45%, transparent);
+    backdrop-filter: var(--filter-glass) saturate(0.35);
+    -webkit-backdrop-filter: var(--filter-glass) saturate(0.35);
     overflow: hidden;
   }
 
-  .std-launcher-backdrop::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    transform: translateZ(0);
-    will-change: opacity;
-  }
-
-  /* Main Container */
+  /* Main Container — Floating .panel primitive */
   .std-launcher {
+    --panel-inset: var(--window-inset, 8px);
+    --panel-radius: calc(var(--window-radius, 17px) - var(--panel-inset));
+    --panel-edge: inset 0 0 0 1px var(--color-highlight);
+
     position: relative;
     width: 100%;
     max-width: 60vw;
     font-family: var(--font-interface);
-    background: var(--color-surface-overlay);
-    border-radius: var(--radius);
-    border: 0;
-    box-shadow: var(--shadow-raised), var(--shadow-xl);
+    font-size: var(--scale-d2);
+    background: var(--color-surface-raised);
+    border-radius: var(--panel-radius);
+    border: none;
+    box-shadow: var(--shadow-overlay), var(--panel-edge);
+    padding: 0;
+    margin: 0;
     transition: all var(--transition-fast);
     overflow: hidden;
 
@@ -782,10 +782,8 @@
   /* Header */
   header {
     padding: 0 var(--space-d2);
-    box-shadow: var(--shadow);
-    background-color: var(--color-surface-overlay);
-    text-shadow: none !important;
-    box-shadow: var(--shadow-raised), var(--shadow-glow);
+    background-color: var(--color-surface-raised);
+    border-block-end: var(--border);
     position: relative;
     z-index: 1;
     transition: all var(--transition-fast);
@@ -797,7 +795,7 @@
     justify-content: flex-start;
     position: relative;
     width: 100%;
-    min-height: 2.5em;
+    min-height: calc(var(--space) * 1.45);
   }
 
   .std-launcher-back-btn {
@@ -810,11 +808,13 @@
     color: var(--color-muted);
     cursor: pointer;
     padding: var(--space-d4, 0.25rem);
-    border-radius: var(--radius);
+    border-radius: var(--radius-sm);
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: all var(--transition-fast, 0.15s ease);
+    transition:
+      background var(--duration-instant) var(--ease-soft),
+      color var(--duration-instant) var(--ease-soft);
     z-index: 4;
   }
   .std-launcher-back-btn:hover {
@@ -847,7 +847,7 @@
     left: 50%;
     transform: translateX(-50%);
     font-size: var(--scale-d2);
-    color: var(--color-muted);
+    color: var(--color-foreground);
     font-weight: 600;
     font-family: var(--font-interface, sans-serif);
     pointer-events: none;
@@ -865,9 +865,10 @@
     background: transparent;
     border: none;
     outline: none !important;
-    font-weight: 600;
+    font-weight: 500;
     font-family: var(--font-interface, sans-serif);
-    color: var(--color-muted);
+    font-size: var(--scale-d2);
+    color: var(--color-foreground);
     caret-color: var(--color-accent);
     margin: 0;
     padding: 0 var(--space) 0 0;
@@ -880,6 +881,10 @@
     transition: opacity var(--transition-fast);
   }
 
+  .std-launcher-input::placeholder {
+    color: var(--color-muted);
+  }
+
   .std-launcher-close-btn {
     position: absolute;
     right: var(--space-d3, 0.5rem);
@@ -888,11 +893,13 @@
     color: var(--color-muted);
     cursor: pointer;
     padding: var(--space-d4, 0.25rem);
-    border-radius: var(--radius);
+    border-radius: var(--radius-sm);
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: all var(--transition-fast, 0.15s ease);
+    transition:
+      background var(--duration-instant) var(--ease-soft),
+      color var(--duration-instant) var(--ease-soft);
     z-index: 4;
   }
   .std-launcher-close-btn:hover {
@@ -952,22 +959,25 @@
     max-height: calc(100% - (var(--page-padding) * 2)) !important;
   }
 
-  /* List Items */
+  /* List Items — aligned with .panel / .item primitive */
   .std-launcher-item {
     display: flex;
-    min-height: var(--space);
+    min-height: calc(var(--space) * 1.1);
     align-items: center;
-    gap: var(--leading);
+    gap: var(--space-d2);
     width: 100%;
-    padding: var(--leading) var(--space-half);
+    padding: var(--space-d5) var(--space-d2);
     background: transparent;
     margin: 0 !important;
     border: none;
-    border-radius: var(--radius);
+    border-radius: var(--radius-sm);
     cursor: pointer;
-
     text-align: left;
-    transition: all var(--transition-fast);
+    text-decoration: none;
+    color: var(--color-foreground);
+    transition:
+      background var(--duration-instant) var(--ease-soft),
+      color var(--duration-instant) var(--ease-soft);
     box-shadow: none;
   }
 
@@ -975,8 +985,9 @@
   .std-launcher-item-title {
     flex-shrink: 0;
     max-width: 100%;
-    color: var(--color-muted);
-    font-size: var(--scale);
+    color: var(--color-foreground);
+    font-size: var(--scale-d2);
+    font-weight: 500;
     text-overflow: ellipsis;
     white-space: nowrap;
     overflow: hidden;
@@ -987,8 +998,8 @@
   .std-launcher-item-desc {
     flex: 0 1 auto;
     min-width: 0;
-    font-size: var(--scale-d2);
-    color: var(--color-subtle);
+    font-size: var(--scale-d3);
+    color: var(--color-muted);
     font-weight: 400;
     text-align: left;
     text-shadow: none !important;
@@ -1006,22 +1017,23 @@
   .std-launcher-item:hover,
   .std-launcher-item.active {
     background: var(--color-selected);
-    box-shadow: var(--shadow);
+    color: var(--color-foreground);
+    box-shadow: none;
+
     .std-launcher-item-icon {
       color: var(--color-accent);
-      opacity:1;
+      opacity: 1;
     }
     .std-launcher-item-title {
-      color: var(--color-accent);
+      color: var(--color-foreground);
     }
 
     .std-launcher-item-desc {
-      color: var(--color-foreground);
+      color: var(--color-foreground-muted, var(--color-muted));
     }
   }
 
   .std-launcher-item:active {
-    box-shadow: var(--shadow-inset);
     background: var(--color-surface-sunken);
   }
   .std-launcher-item-content {
@@ -1031,7 +1043,9 @@
 
   .std-launcher-item-username {
     color: var(--color-accent);
-    font-size: var(--scale-xs);
+    font-size: var(--scale-d3);
+    font-family: var(--font-monospace);
+    font-variant-numeric: tabular-nums;
     text-decoration: none;
     white-space: nowrap;
     flex-shrink: 0;
@@ -1041,12 +1055,11 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 1rem;
-    height: 1rem;
+    width: 1.1rem;
+    height: 1.1rem;
     flex-shrink: 0;
-    opacity: 0.5;
-
-    filter: blur(0.2px);
+    opacity: 0.6;
+    color: var(--color-muted);
     transition: all var(--duration-fast) var(--ease-snappy);
   }
 
@@ -1064,12 +1077,12 @@
     justify-content: space-between;
     align-items: center;
     padding: var(--space-d4) var(--space-d2);
-    min-height: 28px;
-    font-size: var(--scale-d2, 0.75rem);
+    min-height: calc(var(--space) * 1.1);
+    font-size: var(--scale-d3);
     color: var(--color-muted);
     border-top: var(--border);
-    background-color: var(--color-surface-overlay);
-    box-shadow: var(--shadow);
+    background-color: var(--color-surface-raised);
+    box-shadow: none;
     flex-shrink: 0;
   }
 
@@ -1083,9 +1096,9 @@
     display: flex;
     align-items: center;
     gap: var(--space-d4);
-    color: var(--color-foreground-muted);
+    color: var(--color-muted);
     padding: var(--space-d5) var(--space-d3);
-    border-radius: var(--radius);
+    border-radius: var(--radius-sm);
     transition: all var(--transition-fast);
     cursor: pointer;
   }
@@ -1106,17 +1119,17 @@
     display: flex;
     align-items: center;
     gap: var(--space-d1);
-    font-size: var(--scale-d2, 0.75rem);
+    font-size: var(--scale-d3);
   }
 
   .std-launcher-hints kbd {
-    font-family: var(--font-mono, monospace);
-    font-size: var(--scale-d3, 0.7rem);
+    font-family: var(--font-monospace);
+    font-size: var(--scale-d3);
     padding: 1px var(--space-d4);
-    border-radius: var(--radius);
+    border-radius: var(--radius-sm);
     background: var(--color-fill-secondary);
     border: var(--border);
-    color: var(--color-foreground);
+    color: var(--color-muted);
   }
 
   /* Mobile: Bottom Sheet */

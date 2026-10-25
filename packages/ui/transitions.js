@@ -34,16 +34,25 @@ export function fly(node, { duration = DEFAULT_DURATION, easing = DEFAULT_EASING
 
 /**
  * Fade + Blur transition
- * Animates opacity and backdrop-filter blur together
+ * Animates opacity and backdrop-filter blur together, optionally with saturation (e.g. Focus backdrop)
  */
-export function blurFade(node, { duration = DEFAULT_DURATION, maxBlur = 20, easing = DEFAULT_EASING } = {}) {
+export function blurFade(
+  node,
+  { duration = DEFAULT_DURATION, maxBlur = 20, saturate = null, easing = DEFAULT_EASING } = {},
+) {
   return {
     duration,
     easing,
-    css: (t) => `
+    css: (t) => {
+      const blurPart = maxBlur ? `blur(${t * maxBlur}px)` : "";
+      const satPart = saturate !== null ? `saturate(${1 - (1 - saturate) * t})` : "";
+      const filter = [blurPart, satPart].filter(Boolean).join(" ");
+      return `
             opacity: ${t};
-            backdrop-filter: blur(${t * maxBlur}px);
-        `,
+            ${filter ? `backdrop-filter: ${filter};` : ""}
+            ${filter ? `-webkit-backdrop-filter: ${filter};` : ""}
+        `;
+    },
   };
 }
 
