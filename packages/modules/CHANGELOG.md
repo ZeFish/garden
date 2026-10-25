@@ -1,5 +1,15 @@
 # @stnd/folios
 
+## 0.14.36
+
+### Patch Changes
+
+- Auto-bumped @stnd/modules due to modified code.
+- Updated dependencies
+  - @stnd/icon@0.10.2
+  - @stnd/layout@0.18.7
+  - @stnd/lab@1.12.4
+
 ## 0.14.35
 
 ### Patch Changes
