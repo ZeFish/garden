@@ -101,6 +101,7 @@ body {
 }
 
 main {
+  padding-inline: var(--page-padding);
   padding-block-start: var(--page-padding);
   transition:
     background-color var(--transition),
