@@ -1,6 +1,6 @@
 {
   "name": "@stnd/lab",
-  "version": "1.9.1",
+  "version": "1.9.2",
   "type": "module",
   "svelte": "./Lab.svelte",
   "author": "Francis Fontaine",
