@@ -22,6 +22,20 @@
  * </nav>
  */
 
+/**
+ * @name Window Chrome & Application Tokens
+ * @description Application window geometry and titlebar metrics.
+ *
+ * @property {variable} --window-radius The OS window's corner radius (`17px` on macOS).
+ * @property {variable} --window-inset Gap between the window edge and a floating panel (`8px`).
+ * @property {variable} --titlebar-height Title-bar band height centered on window traffic lights (`41.5px`).
+ */
+:root {
+  --window-radius: 17px;
+  --window-inset: 8px;
+  --titlebar-height: 41.5px;
+}
+
 /* A panel floats `--panel-inset` from the edges of its window, with the radius
    that is concentric with the window's own (`--panel-radius`). Surface and shadow
    are a pair (styles README, roles §5); `--panel-edge` is the hairline that carries it in a

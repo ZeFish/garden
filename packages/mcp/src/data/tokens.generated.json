@@ -14,20 +14,6 @@
     "defaultValue": "#221f1c"
   },
   {
-    "name": "--tooltip-background",
-    "description": "Default tooltip container background (`var(--color-dark)`).",
-    "category": "token",
-    "sourceFile": "_standard-01-token.scss",
-    "defaultValue": "var(--color-dark)"
-  },
-  {
-    "name": "--tooltip-text",
-    "description": "Default tooltip text color (`var(--color-light)`).",
-    "category": "token",
-    "sourceFile": "_standard-01-token.scss",
-    "defaultValue": "var(--color-light)"
-  },
-  {
     "name": "--optical-ratio",
     "description": "Modular scale ratio. Resolves theme hook `--ratio` with fallback to `--ratio-silver`.",
     "category": "token",
@@ -142,8 +128,8 @@
   {
     "name": "--gap-grid-img",
     "description": "Micro-gap separating adjacent images in rhythm grids (`var(--space-half)`).",
-    "category": "token",
-    "sourceFile": "_standard-01-token.scss",
+    "category": "prose",
+    "sourceFile": "_standard-06-prose.scss",
     "defaultValue": "var(--space-half)"
   },
   {
@@ -285,15 +271,15 @@
   {
     "name": "--window-radius",
     "description": "The OS window's corner radius (`17px` on macOS).",
-    "category": "token",
-    "sourceFile": "_standard-01-token.scss",
+    "category": "application",
+    "sourceFile": "_standard-15-application.scss",
     "defaultValue": "17px"
   },
   {
     "name": "--window-inset",
-    "description": "Gap between the window edge and a floating pane (`8px`).",
-    "category": "token",
-    "sourceFile": "_standard-01-token.scss",
+    "description": "Gap between the window edge and a floating panel (`8px`).",
+    "category": "application",
+    "sourceFile": "_standard-15-application.scss",
     "defaultValue": "8px"
   },
   {
@@ -313,8 +299,8 @@
   {
     "name": "--titlebar-height",
     "description": "Title-bar band height centered on window traffic lights (`41.5px`).",
-    "category": "token",
-    "sourceFile": "_standard-01-token.scss",
+    "category": "application",
+    "sourceFile": "_standard-15-application.scss",
     "defaultValue": "41.5px"
   },
   {

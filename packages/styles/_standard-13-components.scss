@@ -1667,6 +1667,8 @@ a.skip-link {
  * </div>
  */
 [data-tooltip] {
+  --_tooltip-bg: var(--tooltip-background, var(--color-surface-overlay, #111));
+  --_tooltip-color: var(--tooltip-text, var(--color-foreground, #fff));
   position: relative;
   cursor: help;
 }
@@ -1679,10 +1681,10 @@ a.skip-link {
   left: 50%;
   transform: translateX(-50%) translateY(10px) scale(0.95);
 
-  background: var(--tooltip-background);
-  color: var(--tooltip-text);
+  background: var(--_tooltip-bg);
+  color: var(--_tooltip-color);
   padding: 6px 12px;
-  border-radius: 4px;
+  border-radius: var(--radius-sm, 4px);
   font-size: 0.75rem;
   font-weight: 500;
   white-space: normal;
@@ -1707,7 +1709,7 @@ a.skip-link {
   left: 50%;
   transform: translateX(-50%) translateY(10px);
   border: 5px solid transparent;
-  border-top-color: var(--tooltip-background);
+  border-top-color: var(--_tooltip-bg);
   margin-bottom: -10px;
   opacity: 0;
   visibility: hidden;
@@ -1735,7 +1737,7 @@ a.skip-link {
   bottom: auto;
   top: 100%;
   border-top-color: transparent;
-  border-bottom-color: var(--tooltip-background);
+  border-bottom-color: var(--_tooltip-bg);
   margin-bottom: 0;
   margin-top: -10px;
 }

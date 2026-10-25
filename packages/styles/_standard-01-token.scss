@@ -14,8 +14,6 @@
    *
    * @property {variable} --color-light-background Light mode root page background seed (`#faf8f2`). Warm archival stock — felt rather than perceived, never clinical pure white.
    * @property {variable} --color-light-foreground Light mode root text foreground seed (`#221f1c`). Warm carbon printer's ink — never pure black. Derives dark mode seeds and the full 10-hue chromatic wheel.
-   * @property {variable} --tooltip-background Default tooltip container background (`var(--color-dark)`).
-   * @property {variable} --tooltip-text Default tooltip text color (`var(--color-light)`).
    */
 
   /* ===== COLOR SEEDS =====
@@ -35,10 +33,6 @@
   --color-light-foreground: #221f1c;
   /* Dark seeds are computed in _standard-02-color.scss from the light
      foreground's OKLCH hue — warm ink begets warm dark mode. */
-
-  /* Tooltip defaults */
-  --tooltip-background: var(--color-dark);
-  --tooltip-text: var(--color-light);
 
   /**
    * @name Base Measurements & Vertical Rhythm
@@ -90,14 +84,12 @@
    * @property {variable} --gap-compact Compact micro-gap for inline groups, metadata, breadcrumbs (`var(--trim)`).
    * @property {variable} --page-padding Fluid outer margin/padding preventing content from touching device bezels.
    * @property {variable} --page-padding-mobile Compact page margin for mobile viewports (`var(--space-d2)`).
-   * @property {variable} --gap-grid-img Micro-gap separating adjacent images in rhythm grids (`var(--space-half)`).
    * @property {variable} --rhythm-block-scale Ratio multiplier factor for non-text blocks (`2`).
    */
   --gap: calc(var(--space));
   --gap-compact: var(--trim);
   --page-padding: clamp(1rem, 6vw, 4rem);
   --page-padding-mobile: var(--space-d2);
-  --gap-grid-img: var(--space-half);
   --rhythm-block-scale: 2;
 
   /**
@@ -155,18 +147,6 @@
   --radius-sm: 4px;
   --radius-lg: 12px;
   --radius-full: 9999px;
-
-  /**
-   * @name Window Chrome & Application Tokens
-   * @description Application window geometry and titlebar metrics.
-   *
-   * @property {variable} --window-radius The OS window's corner radius (`17px` on macOS).
-   * @property {variable} --window-inset Gap between the window edge and a floating panel (`8px`).
-   * @property {variable} --titlebar-height Title-bar band height centered on window traffic lights (`41.5px`).
-   */
-  --window-radius: 17px;
-  --window-inset: 8px;
-  --titlebar-height: 41.5px;
 
   /**
    * @name Shadows & Elevation

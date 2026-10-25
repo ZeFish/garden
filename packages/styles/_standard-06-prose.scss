@@ -23,6 +23,7 @@
  * @property .scroll A scrolling box; one holding a table takes the wide track.
  * @property .mermaid Container for a rendered Mermaid diagram.
  * @property .mycelial-link, .mycelial-graft Dotted-underline links to another note, with a help cursor and accent hover.
+ * @property {variable} --gap-grid-img Micro-gap separating adjacent images in rhythm grids (`var(--space-half)`).
  *
  * @example
  * // Standard article with proper reading width
@@ -81,6 +82,7 @@
 /* Inspired by fine-art typography and book design principles */
 
 :where(.prose) {
+  --gap-grid-img: var(--space-half);
   display: grid;
   align-content: start;
 
