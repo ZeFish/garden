@@ -84,6 +84,21 @@ You should only import components from this package when you need:
 
 ### Astro Components (Zero JS)
 
+#### `<Header />`
+Minimalist responsive application and website header with brand wordmark, desktop menu, mobile navigation, and action slots.
+- `brand` (string): Brand text or logo label (defaults to site config title).
+- `brandHref` (string): Link target for the brand.
+- `items` (Array): Navigation items (`{ title, url, external }`).
+- `menu` (boolean): Whether to render navigation menu and burger toggle.
+- `startHidden` (boolean): When true, starts hidden and appears on scroll-up.
+
+#### `<Footer />`
+Flexible website footer with brand column, navigation links, copyright, and Studio signature.
+- `title` (string): Brand or site name.
+- `hideBrand` (boolean): Hides the brand column.
+- `hideNav` (boolean): Hides the navigation links column.
+- `hideStudio` (boolean): Hides the "Part of Utopie" signature line.
+
 #### `<Accordion />`
 Accessible, collapsible content sections.
 - `open` (boolean): Sets the initial open state.

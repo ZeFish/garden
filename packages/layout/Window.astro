@@ -1,0 +1,320 @@
+---
+/**
+ * @component Window
+ * @description Standard application window layout — desktop/macOS chrome with
+ * traffic-light window controls, titlebar, collapsible floating panel sidebar,
+ * and scrolling canvas workspace.
+ *
+ * Slots:
+ * - `brand`: Custom brand/wordmark inside the titlebar.
+ * - `sidebar`: Content inside the floating sidebar panel (navigation tree, libraries).
+ * - `sidebar-footer`: Bottom section of the sidebar (account info, download pills).
+ * - `titlebar-actions`: Extra controls/actions in the titlebar.
+ * - default (`<slot />`): Main content rendered in `<main class="canvas">`.
+ *
+ * @example astro
+ * <Window title="My App" brand="STUDIO">
+ *   <div slot="sidebar">...nav tree...</div>
+ *   <div>...main canvas content...</div>
+ * </Window>
+ */
+import Base from "./Base.astro";
+import config from "virtual:stnd/config";
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+  theme?: string;
+  lang?: string;
+  brand?: string;
+  brandHref?: string;
+  /** Initial sidebar state on desktop (default: true). */
+  sidebarOpen?: boolean;
+  class?: string;
+  headExtras?: string;
+}
+
+const {
+  title = config?.title,
+  description = config?.description,
+  image,
+  theme,
+  lang,
+  brand = config?.title || "App",
+  brandHref = "/",
+  sidebarOpen = true,
+  class: className,
+  headExtras,
+} = Astro.props as Props;
+---
+
+<Base
+  title={title}
+  description={description}
+  image={image}
+  theme={theme}
+  lang={lang}
+  headExtras={headExtras}
+  hideLayout={true}
+>
+  <div class:list={["window", className]} data-sidebar={sidebarOpen ? "open" : "closed"}>
+    <nav class="panel sidebar" id="sidebar" aria-label="Application navigation">
+      <div class="brand">
+        <div class="window-controls" aria-hidden="true">
+          <button class="window-close" tabindex="-1" type="button" aria-label="Close"></button>
+          <button class="window-minimize" tabindex="-1" type="button" aria-label="Minimize"></button>
+          <button class="window-zoom" tabindex="-1" type="button" aria-label="Zoom"></button>
+        </div>
+        <slot name="brand">
+          <a class="wordmark" href={brandHref}>{brand}</a>
+        </slot>
+      </div>
+
+      <div class="sidebar-body">
+        <slot name="sidebar" />
+      </div>
+
+      {Astro.slots.has("sidebar-footer") && (
+        <div class="sidebar-footer">
+          <slot name="sidebar-footer" />
+        </div>
+      )}
+    </nav>
+
+    <button
+      class="sidebar-toggle"
+      type="button"
+      data-toggle-sidebar
+      aria-label="Toggle sidebar"
+    >
+      <svg
+        viewBox="0 0 16 16"
+        width="14"
+        height="14"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <rect x="2" y="2" width="12" height="12" rx="2"></rect>
+        <path d="M6 2v12"></path>
+      </svg>
+    </button>
+
+    <main class="canvas" id="canvas">
+      <slot />
+    </main>
+  </div>
+</Base>
+
+<style is:global>
+  /* ── Window chrome styles ────────────────────────────────────── */
+  html:has(body > .window),
+  body:has(> .window) {
+    height: 100%;
+    overflow: hidden;
+    margin: 0;
+    padding: 0;
+    max-width: none;
+  }
+
+  .window {
+    position: relative;
+    display: flex;
+    height: 100dvh;
+    background: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-interface);
+  }
+
+  .canvas {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    overflow-y: auto;
+    padding: 0;
+    scroll-behavior: smooth;
+  }
+
+  /* ── Sidebar: Floating panel ─────────────────────────────────── */
+  .window .sidebar {
+    flex: 0 0 17rem;
+    display: flex;
+    flex-direction: column;
+    height: calc(100dvh - 2 * var(--window-inset));
+    padding: 0;
+    transition:
+      margin var(--duration-standard) var(--ease-soft),
+      opacity var(--duration-standard) var(--ease-soft);
+  }
+
+  .window[data-sidebar="closed"] .sidebar {
+    margin-left: calc(-17rem - var(--window-inset));
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .window .sidebar .brand {
+    display: flex;
+    align-items: center;
+    gap: var(--space-d2);
+    height: var(--titlebar-height);
+    padding-inline: var(--space-d2);
+    flex-shrink: 0;
+  }
+
+  .window .sidebar .wordmark {
+    margin-left: auto;
+    font-family: var(--font-monospace);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: var(--color-accent);
+    text-decoration: none;
+    text-transform: uppercase;
+  }
+
+  .window .sidebar-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-d4);
+    padding: var(--space-d4) var(--space-d3);
+  }
+
+  .window .sidebar-footer {
+    display: flex;
+    align-items: center;
+    gap: var(--space-d2);
+    padding: var(--space-d3);
+    flex-shrink: 0;
+    border-top: var(--stroke-width) solid var(--color-border);
+  }
+
+  /* ── Native traffic lights (macOS controls) ─────────────────── */
+  .window-controls {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .window-controls > button {
+    all: unset;
+    box-sizing: border-box;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    cursor: default;
+    background: var(--color-foreground);
+    opacity: 0.35;
+    transition:
+      opacity var(--duration-instant) var(--ease-soft),
+      background-color var(--duration-instant) var(--ease-soft);
+  }
+
+  .window-controls:has(> button:hover) > button {
+    opacity: 1;
+  }
+
+  .window-controls:has(> button:hover) > .window-close {
+    background: var(--color-red);
+  }
+
+  .window-controls:has(> button:hover) > .window-minimize {
+    background: var(--color-yellow, var(--color-orange));
+  }
+
+  .window-controls:has(> button:hover) > .window-zoom {
+    background: var(--color-green);
+  }
+
+  /* ── Sidebar Toggle Button ──────────────────────────────────── */
+  .sidebar-toggle {
+    all: unset;
+    position: absolute;
+    top: calc(var(--titlebar-height) / 2 - 12px);
+    left: calc(17rem + 2 * var(--window-inset));
+    z-index: 5;
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: var(--radius-sm);
+    color: var(--color-muted);
+    cursor: pointer;
+    transition:
+      left var(--duration-standard) var(--ease-soft),
+      color var(--duration-instant) var(--ease-soft);
+  }
+
+  .sidebar-toggle:hover {
+    color: var(--color-foreground);
+    background: var(--color-surface-overlay);
+  }
+
+  .window[data-sidebar="closed"] .sidebar-toggle {
+    left: var(--window-inset);
+  }
+
+  /* ── Mobile Adaptation ──────────────────────────────────────── */
+  @media (max-width: 760px) {
+    .window .sidebar {
+      position: absolute;
+      z-index: 20;
+      left: 0;
+      top: 0;
+      width: min(17rem, calc(100vw - 2 * var(--window-inset)));
+      flex: none;
+    }
+
+    .window[data-sidebar="closed"] .sidebar {
+      margin-left: calc(-100% - 17rem);
+    }
+
+    .sidebar-toggle {
+      left: var(--window-inset) !important;
+      top: var(--window-inset);
+      z-index: 30;
+      background: var(--color-surface-raised);
+    }
+
+    .window[data-sidebar="open"] .sidebar-toggle {
+      left: calc(min(17rem, 100vw - 2 * var(--window-inset)) - 2rem) !important;
+    }
+  }
+</style>
+
+<script>
+  const mobile = window.matchMedia("(max-width: 760px)");
+  const windowEl = () => document.querySelector<HTMLElement>(".window");
+  const setSidebar = (open: boolean) => {
+    const win = windowEl();
+    if (win) win.dataset.sidebar = open ? "open" : "closed";
+  };
+
+  mobile.addEventListener("change", (e) => setSidebar(!e.matches));
+
+  document.addEventListener("astro:page-load", () => {
+    const win = windowEl();
+    if (!win) return;
+
+    if (mobile.matches) setSidebar(false);
+
+    document
+      .querySelector("[data-toggle-sidebar]")
+      ?.addEventListener("click", () => {
+        setSidebar(win.dataset.sidebar !== "open");
+      });
+
+    document
+      .querySelectorAll(".sidebar a")
+      .forEach((a) =>
+        a.addEventListener("click", () => mobile.matches && setSidebar(false)),
+      );
+  });
+</script>

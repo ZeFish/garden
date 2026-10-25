@@ -57,20 +57,25 @@ import Base from "@stnd/layout/Base";
 The primary layout for most pages. It includes:
 - HTML structure with theme support.
 - Meta tags for SEO and Open Graph.
-- Site-wide Header and Footer.
+- Site-wide Header and Footer slots.
 - Global styling injection.
 - System initializers (`StndInit.astro`).
+
+### Window Layout (`Window.astro`)
+Desktop and macOS-style application window layout. It includes:
+- Native window controls (close, minimize, zoom traffic lights).
+- Concentric floating sidebar panel (`.panel.sidebar`).
+- Collapsible sidebar toggle button with mobile drawer support.
+- Full viewport canvas workspace (`<main class="canvas">`).
 
 ### Encrypted Layout (`Encrypted.astro`)
 A specialized layout for password-protected content. It uses client-side encryption to ensure privacy while maintaining a consistent design.
 
-## Components
+## Components & Primitives
 
-- `Header.astro`: A highly configurable header with support for branding, navigation, and custom actions.
 - `Panel.astro`: Universal floating surface and application navigation panel (`.panel`) supporting 4 anchor positions (`left`, `right`, `top-center`, `bottom-center`) and collapse modes (`icon`, `rail`, `handle`, `none`) with non-shifting peek on hover and persistent pin docking (`[`).
-- `Footer.astro`: A standard footer with links, copyright information, and slot-based extensions.
 - `Meta.astro`: Manages all `<head>` metadata, including social sharing images and Favicons.
-- `StndInit.astro`: Handles client-side system setup, such as theme restoration and e-ink detection, and keeps the filled part of every `input[type=range]` following its thumb (it sets `--slider-value`; a slider that sets its own, or carries `data-slider-fill="manual"`, is left alone).
+- `StndInit.astro`: Handles client-side system setup, such as theme restoration and e-ink detection, and keeps the filled part of every `input[type=range]` following its thumb.
 
 ## Usage
 
