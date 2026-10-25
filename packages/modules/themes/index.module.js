@@ -17,6 +17,7 @@ export default {
     "@stnd/themes/academic",
     "@stnd/themes/documentation",
     "@stnd/themes/mono",
+    "@stnd/themes/untitled",
 
     // System, environment & accessibility
     "@stnd/themes/macos",

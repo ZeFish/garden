@@ -1,0 +1,23 @@
+{
+  "name": "utopie",
+  "version": "0.1.0",
+  "private": true,
+  "overrides": {
+    "cookie": "^0.7.0",
+    "@notionhq/client": "^5.9.0"
+  },
+  "pnpm": {
+    "overrides": {
+      "astro": "7.3.6",
+      "vite": "^8.3.1",
+      "svelte": "5.57.2",
+      "@cloudflare/vite-plugin": "^1.63.0"
+    },
+    "onlyBuiltDependencies": [
+      "esbuild",
+      "workerd"
+    ],
+    "patchedDependencies": {}
+  },
+  "packageManager": "pnpm@10.28.2"
+}
