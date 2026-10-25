@@ -394,7 +394,7 @@
    *
    * @property {variable} --z-base Base stacking layer above standard document flow (`1`).
    * @property {variable} --z-header Sticky page header layer (`900`).
-   * @property {variable} --z-launcher Command launcher and quick-search palette (`1000`).
+   * @property {variable} --z-palette Command palette and quick-search overlay (`1000`).
    * @property {variable} --z-dropdown Dropdowns, popovers, and context menus (`1100`).
    * @property {variable} --z-modal Modal dialogs and backdrop scrims (`1200`).
    * @property {variable} --z-toast Toast notifications and system alerts (`2000`).
@@ -408,7 +408,7 @@
   --z-header: 900;
   /* Fixed 2026-07-14 — was --z-launher (typo for launcher), renamed. Still
      unused/unreferenced anywhere, but at least spelled correctly now. */
-  --z-launcher: 1000;
+  --z-palette: 1000;
   --z-image-zoom: 9999;
 
   /**

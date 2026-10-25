@@ -1,0 +1,353 @@
+@use "standard-00-variables" as *;
+
+/**
+ * @component Markdown Content & Callouts
+ * @category Layout
+ * @description Markdown content enhancements for editorial prose, notes, and digital gardens.
+ * Covers Obsidian-compatible callout blocks, automatic multi-image gallery rhythm layouts,
+ * image captions, and interconnected mycelial wikilinks.
+ *
+ * @property .callout Container callout card with raised shadow and ring border.
+ * @property .callout-title Header title for callout.
+ * @property .callout-content Body content within callout.
+ * @property details.callout Collapsible fold callout using native HTML details.
+ * @property .callout-fold Content wrapper of a collapsible callout; its margin is reset so the fold sits flush.
+ * @property .callout-title-icon The icon before a callout title; hidden on caption callouts.
+ * @property .mycelial-link, .mycelial-graft Dotted-underline links to another note, with a help cursor and accent hover.
+ * @property {variable} --gap-grid-img Micro-gap separating adjacent images in rhythm grids (`var(--space-half)`).
+ *
+ * @example html - A note callout and a warning callout
+ * <div class="callout" data-callout="note">
+ *   <div class="callout-title"><span class="callout-title-inner">Note</span></div>
+ *   <div class="callout-content"><p>A callout sits on a raised surface with a tinted edge.</p></div>
+ * </div>
+ * <div class="callout" data-callout="warning">
+ *   <div class="callout-title"><span class="callout-title-inner">Warning</span></div>
+ *   <div class="callout-content"><p>The same callout in the warning hue.</p></div>
+ * </div>
+ *
+ * @example html - A collapsible callout uses native details
+ * <details class="callout" data-callout="info" open>
+ *   <summary class="callout-title"><span class="callout-title-inner">Folds on click</span></summary>
+ *   <div class="callout-content"><p>No script: the browser handles the fold.</p></div>
+ * </details>
+ *
+ * @example html - Links to another note in the garden
+ * <p>Read more in <a class="mycelial-link" href="#">another note</a>, connected via wikilink.</p>
+ */
+
+/* ==========================================================================
+   1. CALLOUT BLOCKS (Obsidian & Notion syntax)
+   ========================================================================== */
+
+.callout {
+  /* Raised effect for callout cards */
+  box-shadow: var(--shadow);
+
+  border-radius: var(--radius);
+  padding: calc(var(--trim)/2);
+  --_callout: var(--color-surface-raised);
+  --color-border: oklch(from var(--_callout) l c h / 0.15);
+  background: color-mix(
+    in srgb,
+    var(--_callout) 10%,
+    var(--color-surface-raised)
+  );
+  font-size: var(--scale-d2);
+
+  .callout-title,
+  > summary {
+    position: relative;
+    color: color-mix(
+      in oklch,
+      var(--_callout) 50%,
+      var(--color-foreground)
+    );
+    display: flex;
+    gap: var(--leading);
+    font-weight: var(--font-weight-bold, bold);
+
+    user-select: none;
+    padding: var(--leading);
+    margin: 0 !important;
+
+    .callout-title-inner {
+      margin: 0;
+    }
+  }
+
+  .callout-content:has(> p:empty:only-child) {
+    display: none;
+  }
+
+  .callout-content {
+    color: var(--color-foreground);
+    background: color-mix(
+      in srgb,
+      var(--_callout) 10%,
+      var(--color-surface-sunken)
+    );
+    line-height: var(--line-height-compact);
+    box-shadow: var(--shadow-inset), var(--shadow-ring);
+    border-radius: var(--radius);
+    padding: var(--space-d4) var(--space-d2);
+    margin-top: 0;
+    margin-left: 0;
+    text-align: left;
+
+    p:first-child,
+    p:first-child:empty + p {
+      margin-top: 0 !important;
+    }
+
+    p:last-child {
+      margin-bottom: 0 !important;
+    }
+
+    ul,
+    ol {
+      padding: 0 var(--space-d2);
+      list-style: none;
+    }
+
+    pre {
+      margin: var(--space-d2) 0;
+    }
+
+    > .callout {
+      margin: calc(var(--space) * -1);
+
+      .callout-content {
+        padding: var(--space);
+      }
+
+      .callout-title {
+        padding-left: var(--space);
+        padding-right: var(--space);
+      }
+    }
+  }
+
+  .callout-title-icon {
+    display: none;
+  }
+
+  img {
+    margin-left: 0;
+    margin-right: 0;
+  }
+}
+
+// Callout Color Variants
+.callout[data-callout="warning" i] {
+  --_callout: var(--color-red);
+}
+
+.callout[data-callout="important" i] {
+  --_callout: var(--color-orange);
+}
+
+// Notion Color Variants
+.callout[data-callout*="gray" i] {
+  --_callout: var(--color-foreground);
+}
+
+.callout[data-callout*="red" i] {
+  --_callout: var(--color-red);
+}
+
+.callout[data-callout*="brown" i] {
+  --_callout: var(--color-brown);
+}
+
+.callout[data-callout*="orange" i] {
+  --_callout: var(--color-orange);
+}
+
+.callout[data-callout*="yellow" i] {
+  --_callout: var(--color-yellow);
+}
+
+.callout[data-callout*="green" i] {
+  --_callout: var(--color-green);
+}
+
+.callout[data-callout*="cyan" i] {
+  --_callout: var(--color-cyan);
+}
+
+.callout[data-callout*="blue" i] {
+  --_callout: var(--color-blue);
+}
+
+.callout[data-callout*="magenta" i] {
+  --_callout: var(--color-magenta);
+}
+
+.callout[data-callout*="purple" i] {
+  --_callout: var(--color-purple);
+}
+
+.callout[data-callout*="pink" i] {
+  --_callout: var(--color-pink);
+}
+
+// Details/Summary specific callout styles
+details > summary {
+  list-style: none;
+  /* removes marker in Firefox */
+}
+
+details .callout-title::before {
+  content: "▸";
+  display: inline-block;
+  transform: rotate(0deg);
+  margin-right: 0;
+  text-align: center;
+  text-box-trim: trim-both;
+  text-box-edge: cap alphabetic;
+  transform-origin: center;
+  transition: all var(--transition);
+}
+
+details[open] .callout-title::before {
+  transform: rotate(90deg);
+}
+
+details .callout-title-inner {
+  display: inline;
+}
+
+details.callout {
+  interpolate-size: allow-keywords;
+
+  &::details-content {
+    height: 0;
+    overflow: hidden;
+    transition:
+      height var(--transition),
+      content-visibility var(--transition) allow-discrete;
+  }
+
+  &[open]::details-content {
+    height: auto;
+  }
+}
+
+details .callout-fold {
+  margin: 0;
+}
+
+// Caption Callout (after an image)
+.callout[data-callout="caption"] {
+  padding: 0;
+  background: none;
+  padding-block-start: var(--gap);
+  border: none;
+  margin: 0 var(--space);
+  box-shadow: none;
+
+  .callout-title {
+    display: none;
+  }
+
+  .callout-content {
+    padding: 0;
+    background: none;
+    color: var(--color-muted);
+    border: none !important;
+
+    box-shadow: none;
+    text-align: center !important;
+    text-wrap: balance;
+  }
+}
+
+details .callout-content {
+  max-height: 0;
+  opacity: 0;
+  overflow: hidden;
+  transition:
+    max-height var(--transition),
+    opacity var(--transition);
+}
+
+details[open] .callout-content {
+  max-height: 1000px;
+  opacity: 1;
+}
+
+/* ==========================================================================
+   2. IMAGE GALLERY & RHYTHM LAYOUT
+   ========================================================================== */
+
+:where(.prose) {
+  --gap-grid-img: var(--space-half);
+}
+
+/* Image gallery layout for Markdown editorial content */
+:where(.prose):not(.no-grid) {
+  p:has(img),
+  p:has(video) {
+    display: flex;
+    gap: var(--gap-grid-img);
+    border-radius: var(--radius);
+
+    > * {
+      flex: 1 1 auto;
+      min-width: 1%;
+      min-height: 1%;
+      object-fit: cover;
+    }
+
+    img,
+    img:first-child,
+    img:last-child {
+      margin-inline: auto;
+      flex-grow: 0;
+      /* prevents the image from stretching to fill */
+    }
+
+    br {
+      display: none;
+    }
+  }
+
+  .callout p:has(img),
+  .callout p:has(img) br {
+    display: block;
+  }
+
+  /* Adjacent images get reduced spacing */
+  p:has(img) + p:has(img) {
+    margin-block-start: var(--gap-grid-img) !important;
+  }
+}
+
+/* Left-aligned variant — content hugs the left edge */
+:where(.prose):not(.no-grid).left p:has(img) img,
+:where(.prose):not(.no-grid).left p:has(img) img:first-child,
+:where(.prose):not(.no-grid).left p:has(img) img:last-child {
+  margin-inline: 0 !important;
+}
+
+/* ==========================================================================
+   3. MYCELIAL WIKILINKS (Note-to-Note connections)
+   ========================================================================== */
+
+:where(.prose) {
+  .mycelial-link,
+  .mycelial-graft {
+    text-decoration: none;
+    border-bottom: 1px dotted var(--color-muted);
+    color: inherit;
+    cursor: help;
+    transition: all 0.2s ease;
+
+    &:hover {
+      color: var(--color-accent);
+      border-bottom: 1px solid var(--color-accent);
+      background-color: var(--color-surface-overlay);
+    }
+  }
+}

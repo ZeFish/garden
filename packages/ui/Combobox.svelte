@@ -1,5 +1,6 @@
 <script>
   import { setContext } from "svelte";
+  import "./menu.css";
 
   /**
    * @component Combobox

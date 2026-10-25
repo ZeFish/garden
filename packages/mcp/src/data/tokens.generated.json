@@ -128,8 +128,8 @@
   {
     "name": "--gap-grid-img",
     "description": "Micro-gap separating adjacent images in rhythm grids (`var(--space-half)`).",
-    "category": "prose",
-    "sourceFile": "_standard-06-prose.scss",
+    "category": "markdown",
+    "sourceFile": "_standard-06-markdown.scss",
     "defaultValue": "var(--space-half)"
   },
   {
@@ -910,8 +910,8 @@
     "defaultValue": "900"
   },
   {
-    "name": "--z-launcher",
-    "description": "Command launcher and quick-search palette (`1000`).",
+    "name": "--z-palette",
+    "description": "Command palette and quick-search overlay (`1000`).",
     "category": "token",
     "sourceFile": "_standard-01-token.scss",
     "defaultValue": "1000"

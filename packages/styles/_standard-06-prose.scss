@@ -22,8 +22,6 @@
  * @property .no-grid Turns the prose grid off on that container (and the image-gallery layout with it).
  * @property .scroll A scrolling box; one holding a table takes the wide track.
  * @property .mermaid Container for a rendered Mermaid diagram.
- * @property .mycelial-link, .mycelial-graft Dotted-underline links to another note, with a help cursor and accent hover.
- * @property {variable} --gap-grid-img Micro-gap separating adjacent images in rhythm grids (`var(--space-half)`).
  *
  * @example
  * // Standard article with proper reading width
@@ -82,7 +80,6 @@
 /* Inspired by fine-art typography and book design principles */
 
 :where(.prose) {
-  --gap-grid-img: var(--space-half);
   display: grid;
   align-content: start;
 
@@ -230,51 +227,6 @@
     }
   }
 
-  /* Image gallery layout */
-  &:not(.no-grid) {
-    p:has(img),
-    p:has(video) {
-      display: flex;
-      gap: var(--gap-grid-img);
-      border-radius: var(--radius);
-
-      > * {
-        flex: 1 1 auto;
-        min-width: 1%;
-        min-height: 1%;
-        object-fit: cover;
-      }
-
-      img,
-      img:first-child,
-      img:last-child {
-        margin-inline: auto;
-        flex-grow: 0;
-        /* prevents the image from stretching to fill */
-      }
-
-      br {
-        display: none;
-      }
-    }
-
-    .callout p:has(img),
-    .callout p:has(img) br {
-      display: block;
-    }
-
-    /* Adjacent images get reduced spacing  + var(--img-gap)    */
-    p:has(img) + p:has(img) {
-      margin-block-start: var(--gap-grid-img) !important;
-    }
-  }
-  /* Left-aligned variant — content hugs the left edge */
-  &:not(.no-grid).left p:has(img) img,
-  &:not(.no-grid).left p:has(img) img:first-child,
-  &:not(.no-grid).left p:has(img) img:last-child {
-    margin-inline: 0 !important;
-  }
-
   /* Basic media styling */
   img,
   audio,
@@ -414,23 +366,6 @@
 
   a {
     overflow-wrap: break-word;
-  }
-
-  /* Fixed 2026-07-14 — swapped undefined tokens for their real equivalents
-     (--color-muted, --color-accent, --color-surface-overlay). */
-  .mycelial-link,
-  .mycelial-graft {
-    text-decoration: none;
-    border-bottom: 1px dotted var(--color-muted);
-    color: inherit;
-    cursor: help;
-    transition: all 0.2s ease;
-
-    &:hover {
-      color: var(--color-accent);
-      border-bottom: 1px solid var(--color-accent);
-      background-color: var(--color-surface-overlay);
-    }
   }
 }
 
