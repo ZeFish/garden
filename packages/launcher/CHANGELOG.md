@@ -1,5 +1,11 @@
 # @stnd/launcher
 
+## 1.12.0
+
+### Minor Changes
+
+- Auto-bumped @stnd/launcher due to modified code.
+
 ## 1.11.13
 
 ### Patch Changes
