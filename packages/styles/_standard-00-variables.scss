@@ -49,7 +49,7 @@ $text-elements: "a, kbd, div, span, mark, .callout-title::before, li::before, bu
 // breathing room around visually heavier blocks. $rhythm-tags is the union,
 // used for the heading-follows-anything spacing rules.
 $rhythm-simple-tags: ".alert, #comments, h1, h2, h3, h4, h5, h6, blockquote, ul, ol, li, dl, dt, dd, p, pre, figure, hr, form, fieldset, button, aside, .callout, .card, .box, .btn, .grid";
-$rhythm-double-tags: "table,  blockquote, div:has(.video), section, article, header, footer, hr, #comments, .callout,  pre, figure, p:has(img), section, .box, .card, .narrow, .wide, .full, .scroll, hr, aside, .stnd-code-block";
+$rhythm-double-tags: "table, blockquote, div:has(.video), section, article, header, footer, hr, #comments, .callout, pre, figure, p:has(img), section, .box, .card, .narrow, .wide, .full, .scroll, hr, aside, .stnd-code-block, .mermaid, .block-language-mermaid, .stnd-doc-live";
 $rhythm-tags: $rhythm-simple-tags + ", div, " + $rhythm-double-tags;
 
 // Reusable style fragments via @extend (not applied directly — SCSS

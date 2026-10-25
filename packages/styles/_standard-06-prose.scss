@@ -327,7 +327,6 @@
     align-items: center;
     inline-size: 100%;
     max-inline-size: 100%;
-    margin-block: var(--space);
     margin-inline: auto;
     padding: var(--space-d2);
     overflow-x: auto;
@@ -454,6 +453,5 @@
   border: var(--border);
   border-radius: var(--radius);
   padding: var(--space);
-  margin-block: var(--space);
   background: var(--color-surface);
 }
