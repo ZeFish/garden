@@ -312,7 +312,8 @@ const renderedItems = safeItems.map((item) => {
     right: var(--panel-right-width, 0px);
     z-index: var(--z-header, 900);
     min-height: 0;
-    padding-inline: var(--page-padding);
+    padding-left: var(--page-padding-left, var(--page-padding));
+    padding-right: var(--page-padding-right, var(--page-padding));
     padding-block-start: var(--page-padding);
     padding-block-end: var(--space-half);
     background: var(--color-glass);
@@ -321,6 +322,8 @@ const renderedItems = safeItems.map((item) => {
     transition:
       left var(--transition),
       right var(--transition),
+      padding-left var(--transition),
+      padding-right var(--transition),
       transform var(--transition-slow),
       background var(--transition-slow),
       backdrop-filter var(--transition-slow),
@@ -356,10 +359,7 @@ const renderedItems = safeItems.map((item) => {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    /* The same rule as the footer and the prose: `--page-max-width` is the width of the box,
-       its side padding included, so the content is that much narrower. Applied to the
-       content (as it was) the header ran wider than the page by the padding, each side. */
-    max-width: calc(var(--page-max-width) - 2 * var(--page-padding));
+    max-width: var(--page-max-width);
     margin-inline: auto;
     pointer-events: auto;
   }
