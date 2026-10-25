@@ -607,7 +607,7 @@
       </div-->
 
       <!-- Navigation Tabs -->
-      <nav class="sidebar-nav">
+      <nav>
         {#each filteredTabs as tab (tab.id)}
           <button
             class="sidebar-item"
@@ -693,7 +693,7 @@
 
       <!-- ── Tab 1: Général & Profil ── -->
       {#if activeTab === "general"}
-        <header class="content-header">
+        <header>
           <h3>Profil & Identité</h3>
           <p class="muted">Gérez vos coordonnées publiques et votre identité d'auteur.</p>
         </header>
@@ -770,7 +770,7 @@
 
       <!-- ── Tab 2: Mon Jardin & Quota ── -->
       {:else if activeTab === "garden"}
-        <header class="content-header">
+        <header>
           <h3>Mon Jardin & Quota</h3>
           <p class="muted">Surveillez l'utilisation de vos ressources et vos canaux de diffusion.</p>
         </header>
@@ -891,7 +891,7 @@
 
       <!-- ── Tab 3: Apparence & Thème ── -->
       {:else if activeTab === "appearance"}
-        <header class="content-header">
+        <header>
           <h3>Apparence & Thème</h3>
           <p class="muted">Personnalisez l'ambiance lumineuse et la typographie de votre jardin.</p>
         </header>
@@ -1016,7 +1016,7 @@
 
       <!-- ── Tab 4: Domaine personnalisé ── -->
       {:else if activeTab === "domain"}
-        <header class="content-header">
+        <header>
           <h3>Domaine personnalisé</h3>
           <p class="muted">Publiez votre jardin sous votre propre nom de domaine en toute souveraineté.</p>
         </header>
@@ -1139,7 +1139,7 @@
 
       <!-- ── Tab 5: Obsidian & Clé d'API ── -->
       {:else if activeTab === "api"}
-        <header class="content-header">
+        <header>
           <h3>Obsidian & Clé d'API</h3>
           <p class="muted">Connectez votre coffre Obsidian pour publier en un clic sans friction.</p>
         </header>
@@ -1208,7 +1208,7 @@
 
       <!-- ── Tab 6: Sécurité & Passkeys ── -->
       {:else if activeTab === "security"}
-        <header class="content-header">
+        <header>
           <h3>Sécurité & Passkeys</h3>
           <p class="muted">Accédez instantanément à votre espace grâce à Touch ID, Face ID ou Windows Hello.</p>
         </header>
@@ -1290,7 +1290,7 @@
 
       <!-- ── Tab 7: Abonnement Pro ── -->
       {:else if activeTab === "billing"}
-        <header class="content-header">
+        <header>
           <h3>Abonnement Standard Pro</h3>
           <p class="muted">Un sanctuaire pérenne pour votre réflexion et vos écrits indépendants.</p>
         </header>
@@ -1580,7 +1580,7 @@
 
       <!-- ── Tab 8: Avancé & Données ── -->
       {:else if activeTab === "advanced"}
-        <header class="content-header">
+        <header>
           <h3>Avancé & Données</h3>
           <p class="muted">Maintenance du navigateur et gestion de la suppression définitive du compte.</p>
         </header>
@@ -1839,7 +1839,7 @@
   }
 
   /* Sidebar Navigation */
-  .sidebar-nav {
+  .settings-sidebar nav {
     flex: 1;
     overflow: visible;
     display: flex;
@@ -1969,7 +1969,7 @@
     padding-right:0;
   }
 
-  .content-header {
+  .settings-content header {
     margin-bottom: var(--space);
     padding-bottom: var(--space-d2);
     border-bottom: var(--border);

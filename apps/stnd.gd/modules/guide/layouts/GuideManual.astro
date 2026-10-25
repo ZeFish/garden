@@ -65,7 +65,7 @@ const shelves = CHAPTERS.map((chapter) => ({
   <main class="guide-layout">
     <!-- ── Sidebar ──────────────────────────────────────── -->
     <aside class="guide-sidebar">
-      <nav class="guide-nav" aria-label="Guide chapters">
+      <nav aria-label="Guide chapters">
         {
           shelves.map((shelf) => (
             <div class="sidebar-chapter" data-chapter={shelf.slug}>
@@ -113,14 +113,14 @@ const shelves = CHAPTERS.map((chapter) => ({
     <article class="guide-main prose rhythm">
       {
         !currentSlug ? (
-          <header class="guide-header mb-6">
+          <header class="mb-6">
             <h1 class="mt-0 mb-2">{title}</h1>
             {description && (
               <p class="lead text-muted mt-0 mb-0">{description}</p>
             )}
           </header>
         ) : (
-          <header class="guide-header mb-2">
+          <header class="mb-2">
             {currentChapter && (
               <div class="text-3xs uppercase font-monospace text-muted mb-half">
                 {currentChapter.title}
@@ -339,7 +339,7 @@ const shelves = CHAPTERS.map((chapter) => ({
     min-width: 0;
 
     h1,
-    .guide-header {
+    header {
       text-align: left;
     }
   }

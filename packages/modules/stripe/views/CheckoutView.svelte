@@ -39,7 +39,7 @@
   }
 </script>
 
-<div class="checkout-view rhythm card flex-col" style="align-items: center;">
+<div class="checkout-view rhythm card flex-col items-center">
   {#if !success}
     <header class="flex-between items-start">
       <div>

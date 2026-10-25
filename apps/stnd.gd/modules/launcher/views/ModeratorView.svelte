@@ -258,7 +258,7 @@
 <div class="settings-window" class:mobile-detail={mobileViewingDetail}>
   <!-- Left Sidebar -->
   <aside class="settings-sidebar">
-    <nav class="sidebar-nav">
+    <nav>
       {#each tabs as tab (tab.id)}
         <button
           class="sidebar-item"
@@ -311,7 +311,7 @@
     </div>
 
     <!-- Active Tab Header -->
-    <header class="content-header">
+    <header>
       <h3 class="my-0">{tabs.find((t) => t.id === currentTab)?.label}</h3>
       <p class="muted small my-quarter">
         {tabs.find((t) => t.id === currentTab)?.desc}
@@ -653,7 +653,7 @@
     padding-right: var(--space-half);
   }
 
-  .sidebar-nav {
+  .settings-sidebar nav {
     flex: 1;
     overflow: visible;
     display: flex;
@@ -807,7 +807,7 @@
     padding-right: var(--space-half);
   }
 
-  .content-header {
+  .settings-content header {
     margin-bottom: var(--space);
     padding-bottom: var(--space-d2);
     border-bottom: var(--border);

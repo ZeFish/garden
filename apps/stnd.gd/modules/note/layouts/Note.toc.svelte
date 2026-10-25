@@ -73,7 +73,7 @@
 
 <!-- Desktop: Sticky Rail -->
 <aside class="standard-index desktop-only" data-theme-variant={theme}>
-  <nav class="index-nav">
+  <nav>
     {#if theme === "editorial" || theme === "humanist"}
       <!-- Editorial/Humanist: In-text style -->
       <div class="index-prose">
@@ -220,7 +220,7 @@
   }
 
   /* Index navigation */
-  .index-nav {
+  nav {
     display: flex;
     flex-direction: column;
     gap: var(--space-d2);

@@ -132,7 +132,7 @@
 <div class="settings-window" class:mobile-detail={mobileViewingDetail}>
   <!-- Left Sidebar -->
   <aside class="settings-sidebar">
-    <nav class="sidebar-nav">
+    <nav>
       {#each visibilityFilters as filter (filter.id)}
         <button
           class="sidebar-item"
@@ -187,7 +187,7 @@
     </div>
 
     <!-- Active Filter Header -->
-    <header class="content-header">
+    <header>
       <div class="flex items-center justify-between">
         <div>
           <h3 class="my-0">{visibilityFilters.find((f) => f.id === currentVisibility)?.label}</h3>
@@ -380,7 +380,7 @@
     padding-right: var(--space-half);
   }
 
-  .sidebar-nav {
+  .settings-sidebar nav {
     flex: 1;
     overflow: visible;
     display: flex;
@@ -534,7 +534,7 @@
     padding-right: var(--space-half);
   }
 
-  .content-header {
+  .settings-content header {
     margin-bottom: var(--space);
     padding-bottom: var(--space-d2);
     border-bottom: var(--border);

@@ -152,7 +152,7 @@ const feedUrl = user ? `/feed/@${user.username}` : null;
             ) : (
                 /* Default profile view */
                 <>
-                <header class="user-header text-center my-4">
+                <header class="text-center my-4">
                     <div class="flex-col items-center mx-auto">
                         <Avatar name={user.username} size="5rem" client:load />
                         <h2 class="mt-2 mb-1">@{user.username}</h2>
@@ -268,7 +268,7 @@ const feedUrl = user ? `/feed/@${user.username}` : null;
         main.home-mode {
             margin-top: var(--space-4) !important;
         }
-    .user-header {
+    header {
         display: flex;
         align-items: center;
         padding-bottom: var(--space-2);

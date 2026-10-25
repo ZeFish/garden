@@ -95,7 +95,7 @@ const isProfile = primaryTitle === "";
   <div slot="bottom-left">
     <UserAvatar isPersonal={isPersonalDomain} client:load />
   </div>
-  <div slot="right" class="flex gap-trim" style="align-items: center;">
+  <div slot="right" class="flex items-center gap-trim">
     <slot name="actions" />
     {
       !isPersonalDomain && showLauncher && (

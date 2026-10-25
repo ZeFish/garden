@@ -9,7 +9,7 @@
   "apps/obsidian-standard-garden/src/features/panel/styles.css": 17,
   "apps/reveal.photos/modules/core/layouts/Window.astro": 5,
   "apps/reveal.photos/modules/core/routes/index.astro": 16,
-  "apps/reveal/modules/culling/CullWorkspace.svelte": 1,
+  "apps/reveal/src/routes/CullWorkspace.svelte": 1,
   "apps/reveal/modules/culling/PhotoCell.svelte": 3,
   "apps/reveal/modules/develop/DevelopLoupe.svelte": 3,
   "apps/reveal/modules/develop/engines/rapid/RapidEngine.svelte": 8,

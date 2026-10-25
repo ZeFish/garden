@@ -324,7 +324,7 @@ const isFreeUser = currentUser?.isAuthenticated && !isPaid;
       <div class="pricing-grid">
         <!-- Free Tier -->
         <article class="pricing-card">
-          <header class="pricing-header">
+          <header>
             <h3 class="tier-name">Free</h3>
             <div class="tier-price">
               <span class="price-amount">$0</span>
@@ -405,7 +405,7 @@ const isFreeUser = currentUser?.isAuthenticated && !isPaid;
             <span>Recommended</span>
           </div>
 
-          <header class="pricing-header">
+          <header>
             <h3 class="tier-name">Standard Pro</h3>
             <div class="tier-price">
               <span class="price-currency">$</span>
@@ -930,7 +930,7 @@ const isFreeUser = currentUser?.isAuthenticated && !isPaid;
     letter-spacing: 0.05em;
   }
 
-  .pricing-header {
+  .pricing-card header {
     text-align: center;
     margin-bottom: var(--space-2);
     padding-bottom: var(--space-2);

@@ -125,7 +125,7 @@
         <div class="q">{msg.content}</div>
       {:else}
         <div class="a" class:is-error={msg.error} class:is-loading={msg.loading}>
-          <header class="a-header">
+          <header>
             <Icon icon="ph:sparkle" width="13" height="13" />
             <span>Hyphe</span>
           </header>
@@ -264,7 +264,7 @@
     color: var(--color-foreground);
   }
 
-  .a-header {
+  .a header {
     display: inline-flex;
     align-items: center;
     gap: var(--space-d4, 0.35rem);

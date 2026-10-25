@@ -157,7 +157,7 @@ const bubbleIcons = Object.fromEntries(
 
     <div class="toolbar__divider"></div>
 
-    <div class="toolbar__section flex-col" style="gap: 4px;">
+    <div class="toolbar__section color-pickers">
       <div class="toolbar__item color-trigger">
         <div class="color-preview" id="color-foreground-preview"></div>
         <input type="color" id="color-foreground" value="#2b2b2b" />
@@ -233,6 +233,11 @@ const bubbleIcons = Object.fromEntries(
     display: flex;
     align-items: center;
     gap: var(--space-half);
+  }
+
+  .toolbar__section.color-pickers {
+    flex-direction: column;
+    gap: var(--space-d4);
   }
 
   .toolbar__item {
