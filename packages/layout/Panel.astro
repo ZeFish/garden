@@ -170,8 +170,9 @@ for (const item of sorted) {
 
 <aside
   id={panelId}
-  class:list={["panel stnd-panel stnd-sidebar", className]}
+  class:list={["panel stnd-sidebar", className]}
   aria-label={position === "right" ? "Side panel" : isHorizontal ? "Toolbar" : "Main navigation"}
+  data-panel
   data-stnd-panel
   data-stnd-sidebar
   data-storage-key={storageKey}
@@ -576,7 +577,7 @@ for (const item of sorted) {
      UNIVERSAL PANEL STYLES (.panel primitive basis)
      ══════════════════════════════════════════════════════════════ */
 
-  .stnd-panel {
+  .panel {
     --panel-top: calc(var(--window-inset, 8px) + env(safe-area-inset-top, 0px));
     --panel-width: var(--space-10);
     --panel-rail: calc(var(--space-2) + var(--space-half) + var(--space-d4));
@@ -601,8 +602,8 @@ for (const item of sorted) {
   }
 
   /* ── 1. Vertical Side Positions: "left" | "right" ───────────── */
-  .stnd-panel[data-position="left"],
-  .stnd-panel[data-position="right"] {
+  .panel[data-position="left"],
+  .panel[data-position="right"] {
     position: fixed;
     top: calc(var(--window-inset, 8px) + env(safe-area-inset-top, 0px));
     height: calc(
@@ -624,29 +625,29 @@ for (const item of sorted) {
     overflow: hidden;
   }
 
-  .stnd-panel[data-position="left"] {
+  .panel[data-position="left"] {
     left: calc(var(--window-inset, 8px) + env(safe-area-inset-left, 0px));
   }
 
-  .stnd-panel[data-position="right"] {
+  .panel[data-position="right"] {
     right: calc(var(--window-inset, 8px) + env(safe-area-inset-right, 0px));
   }
 
-  .stnd-panel[data-position="left"][data-folded]:not([data-peek]) {
+  .panel[data-position="left"][data-folded]:not([data-peek]) {
     transform: translateX(calc(-100% - var(--window-inset, 8px) * 2));
     opacity: 0;
     pointer-events: none;
   }
 
-  .stnd-panel[data-position="right"][data-folded]:not([data-peek]) {
+  .panel[data-position="right"][data-folded]:not([data-peek]) {
     transform: translateX(calc(100% + var(--window-inset, 8px) * 2));
     opacity: 0;
     pointer-events: none;
   }
 
   /* ── 2. Horizontal Floating Dock Positions: "top-center" | "bottom-center" ── */
-  .stnd-panel[data-position="top-center"],
-  .stnd-panel[data-position="bottom-center"] {
+  .panel[data-position="top-center"],
+  .panel[data-position="bottom-center"] {
     position: fixed;
     left: 50%;
     transform: translateX(-50%);
@@ -661,24 +662,24 @@ for (const item of sorted) {
     margin: 0;
   }
 
-  .stnd-panel[data-position="top-center"] {
+  .panel[data-position="top-center"] {
     top: var(--panel-top);
   }
 
-  .stnd-panel[data-position="bottom-center"] {
+  .panel[data-position="bottom-center"] {
     bottom: calc(var(--window-inset, 8px) + env(safe-area-inset-bottom, 0px));
   }
 
-  .stnd-panel[data-position="top-center"] .panel-head,
-  .stnd-panel[data-position="bottom-center"] .panel-head {
+  .panel[data-position="top-center"] .panel-head,
+  .panel[data-position="bottom-center"] .panel-head {
     display: flex;
     align-items: center;
     gap: var(--space-d4);
     min-height: auto;
   }
 
-  .stnd-panel[data-position="top-center"] .panel-scroll,
-  .stnd-panel[data-position="bottom-center"] .panel-scroll {
+  .panel[data-position="top-center"] .panel-scroll,
+  .panel[data-position="bottom-center"] .panel-scroll {
     display: flex;
     flex-direction: row;
     align-items: center;
@@ -688,24 +689,24 @@ for (const item of sorted) {
   }
 
   /* ── Collapse mode: "rail" (narrow persistent icon strip) ───── */
-  .stnd-panel[data-collapse="rail"][data-folded] {
+  .panel[data-collapse="rail"][data-folded] {
     width: var(--panel-rail);
   }
 
-  .stnd-panel[data-collapse="rail"][data-position="left"][data-peek] {
+  .panel[data-collapse="rail"][data-position="left"][data-peek] {
     margin-right: calc(var(--window-inset, 0px) + var(--panel-rail) - var(--panel-width));
     z-index: var(--z-header);
     box-shadow: var(--shadow-overlay), var(--panel-edge);
   }
 
-  .stnd-panel[data-collapse="rail"][data-position="right"][data-peek] {
+  .panel[data-collapse="rail"][data-position="right"][data-peek] {
     margin-left: calc(var(--window-inset, 0px) + var(--panel-rail) - var(--panel-width));
     z-index: var(--z-header);
     box-shadow: var(--shadow-overlay), var(--panel-edge);
   }
 
   /* ── Collapse mode: "icon" (minimizes to sticky trigger icon) ── */
-  .stnd-panel[data-collapse="icon"][data-folded]:not([data-peek]) {
+  .panel[data-collapse="icon"][data-folded]:not([data-peek]) {
     width: 0;
     min-width: 0;
     padding-inline: 0;
@@ -717,20 +718,20 @@ for (const item of sorted) {
     overflow: hidden;
   }
 
-  .stnd-panel[data-collapse="icon"][data-position="left"][data-peek] {
+  .panel[data-collapse="icon"][data-position="left"][data-peek] {
     margin-right: calc(-1 * var(--panel-width) - var(--window-inset, 0px));
     z-index: var(--z-header);
     box-shadow: var(--shadow-overlay), var(--panel-edge);
   }
 
-  .stnd-panel[data-collapse="icon"][data-position="right"][data-peek] {
+  .panel[data-collapse="icon"][data-position="right"][data-peek] {
     margin-left: calc(-1 * var(--panel-width) - var(--window-inset, 0px));
     z-index: var(--z-header);
     box-shadow: var(--shadow-overlay), var(--panel-edge);
   }
 
-  .stnd-panel[data-collapse="icon"][data-position="top-center"][data-peek],
-  .stnd-panel[data-collapse="icon"][data-position="bottom-center"][data-peek] {
+  .panel[data-collapse="icon"][data-position="top-center"][data-peek],
+  .panel[data-collapse="icon"][data-position="bottom-center"][data-peek] {
     z-index: var(--z-header);
     box-shadow: var(--shadow-overlay), var(--panel-edge);
   }
@@ -742,7 +743,7 @@ for (const item of sorted) {
     gap: var(--space-d4);
     min-height: calc(var(--space) + var(--space-half));
   }
-  .stnd-panel[data-position="right"] .panel-head {
+  .panel[data-position="right"] .panel-head {
     flex-direction: row-reverse;
   }
   .panel-brand {
@@ -751,7 +752,7 @@ for (const item of sorted) {
     display: flex;
     align-items: center;
   }
-  .stnd-panel[data-position="right"] .panel-brand {
+  .panel[data-position="right"] .panel-brand {
     justify-content: flex-end;
     text-align: right;
   }
@@ -824,58 +825,58 @@ for (const item of sorted) {
     margin-left: var(--space-d2);
   }
 
-  .stnd-panel :global(.item) {
+  .panel :global(.item) {
     min-height: calc(var(--space) - var(--space-d8, 2px));
     padding: var(--space-d6, 3px) var(--space-d2);
     font-size: var(--scale-d3, 11px);
     line-height: 1.3;
   }
-  .stnd-panel :global(.list) {
+  .panel :global(.list) {
     margin: 0;
     padding: 0;
     gap: var(--space-d10);
   }
-  .stnd-panel :global(.list > li) {
+  .panel :global(.list > li) {
     list-style: none;
     margin: 0;
     padding: 0;
   }
-  .stnd-panel :global(.list > li::before) {
+  .panel :global(.list > li::before) {
     display: none;
   }
-  .stnd-panel :global(.divider) {
+  .panel :global(.divider) {
     margin: 0;
   }
 
   /* The rail: icons only. Same vertical geometry so every icon shares the exact same Y position. */
-  .stnd-panel[data-collapse="rail"][data-folded] .panel-label,
-  .stnd-panel[data-collapse="rail"][data-folded] .panel-count,
-  .stnd-panel[data-collapse="rail"][data-folded] .sb-label,
-  .stnd-panel[data-collapse="rail"][data-folded] .sb-count {
+  .panel[data-collapse="rail"][data-folded] .panel-label,
+  .panel[data-collapse="rail"][data-folded] .panel-count,
+  .panel[data-collapse="rail"][data-folded] .sb-label,
+  .panel[data-collapse="rail"][data-folded] .sb-count {
     display: none;
   }
-  .stnd-panel[data-collapse="rail"][data-folded] .panel-head {
+  .panel[data-collapse="rail"][data-folded] .panel-head {
     justify-content: center;
   }
-  .stnd-panel[data-collapse="rail"][data-folded]:not([data-peek]) .panel-toggle {
+  .panel[data-collapse="rail"][data-folded]:not([data-peek]) .panel-toggle {
     display: none;
   }
-  .stnd-panel[data-collapse="rail"][data-folded] .panel-brand {
+  .panel[data-collapse="rail"][data-folded] .panel-brand {
     flex: none;
     display: flex;
     align-items: center;
     justify-content: center;
     padding: 0;
   }
-  .stnd-panel[data-collapse="rail"][data-folded] .panel-full,
-  .stnd-panel[data-collapse="rail"][data-folded] .sb-full {
+  .panel[data-collapse="rail"][data-folded] .panel-full,
+  .panel[data-collapse="rail"][data-folded] .sb-full {
     display: none;
   }
-  .stnd-panel[data-collapse="rail"][data-folded] .panel-mark,
-  .stnd-panel[data-collapse="rail"][data-folded] .sb-mark {
+  .panel[data-collapse="rail"][data-folded] .panel-mark,
+  .panel[data-collapse="rail"][data-folded] .sb-mark {
     display: flex;
   }
-  .stnd-panel[data-collapse="rail"][data-folded] .panel-group {
+  .panel[data-collapse="rail"][data-folded] .panel-group {
     height: calc(var(--space) - var(--trim));
     padding: 0;
     margin: 0;
@@ -885,17 +886,17 @@ for (const item of sorted) {
     justify-content: center;
     background: transparent;
   }
-  .stnd-panel[data-collapse="rail"][data-folded] .panel-group::after {
+  .panel[data-collapse="rail"][data-folded] .panel-group::after {
     content: "";
     display: block;
     width: var(--space);
     height: var(--stroke-width);
     background: var(--color-border);
   }
-  .stnd-panel[data-collapse="rail"][data-folded] .panel-group-block:first-child .panel-group::after {
+  .panel[data-collapse="rail"][data-folded] .panel-group-block:first-child .panel-group::after {
     display: none;
   }
-  .stnd-panel[data-collapse="rail"][data-folded] :global(.item) {
+  .panel[data-collapse="rail"][data-folded] :global(.item) {
     justify-content: center;
     padding-inline: 0;
   }
@@ -950,7 +951,7 @@ for (const item of sorted) {
   :root[data-header-scrolled] .panel-open:not([data-position="bottom-center"]) {
     top: calc(var(--window-inset, 8px) + env(safe-area-inset-top, 0px));
   }
-  :root[data-header-scrolled] .stnd-panel {
+  :root[data-header-scrolled] .panel {
     --panel-top: calc(var(--window-inset, 8px) + env(safe-area-inset-top, 0px));
   }
 
@@ -970,10 +971,10 @@ for (const item of sorted) {
       display: block;
       background: var(--color-scrim);
     }
-    .stnd-panel[data-position="left"],
-    .stnd-panel[data-position="right"],
-    .stnd-panel[data-position="left"][data-collapse="icon"][data-folded]:not([data-peek]),
-    .stnd-panel[data-position="right"][data-collapse="icon"][data-folded]:not([data-peek]) {
+    .panel[data-position="left"],
+    .panel[data-position="right"],
+    .panel[data-position="left"][data-collapse="icon"][data-folded]:not([data-peek]),
+    .panel[data-position="right"][data-collapse="icon"][data-folded]:not([data-peek]) {
       position: fixed;
       z-index: calc(var(--z-dropdown) + 1);
       top: 0;
@@ -994,50 +995,50 @@ for (const item of sorted) {
       backdrop-filter: var(--filter-glass);
       box-shadow: var(--shadow-overlay), var(--panel-edge);
     }
-    .stnd-panel[data-position="right"],
-    .stnd-panel[data-position="right"][data-collapse="icon"][data-folded]:not([data-peek]) {
+    .panel[data-position="right"],
+    .panel[data-position="right"][data-collapse="icon"][data-folded]:not([data-peek]) {
       left: auto;
       right: 0;
       transform: translateX(110%);
     }
-    .stnd-panel[data-open],
-    .stnd-panel[data-collapse="icon"][data-folded][data-open] {
+    .panel[data-open],
+    .panel[data-collapse="icon"][data-folded][data-open] {
       transform: none;
     }
-    .stnd-panel[data-folded] {
+    .panel[data-folded] {
       width: min(var(--panel-width), 85vw);
     }
-    .stnd-panel[data-folded] .panel-label,
-    .stnd-panel[data-folded] .panel-count,
-    .stnd-panel[data-folded] .sb-label,
-    .stnd-panel[data-folded] .sb-count {
+    .panel[data-folded] .panel-label,
+    .panel[data-folded] .panel-count,
+    .panel[data-folded] .sb-label,
+    .panel[data-folded] .sb-count {
       display: revert;
     }
-    .stnd-panel[data-folded] .panel-head {
+    .panel[data-folded] .panel-head {
       flex-direction: row;
       justify-content: flex-start;
     }
-    .stnd-panel[data-folded] .panel-brand {
+    .panel[data-folded] .panel-brand {
       flex: 1;
       justify-content: flex-start;
     }
-    .stnd-panel[data-folded] .panel-full,
-    .stnd-panel[data-folded] .sb-full {
+    .panel[data-folded] .panel-full,
+    .panel[data-folded] .sb-full {
       display: inline-flex;
     }
-    .stnd-panel[data-folded] .panel-mark,
-    .stnd-panel[data-folded] .sb-mark {
+    .panel[data-folded] .panel-mark,
+    .panel[data-folded] .sb-mark {
       display: none;
     }
-    .stnd-panel[data-folded] .panel-group {
+    .panel[data-folded] .panel-group {
       font-size: var(--scale-d3);
       padding: 0 var(--panel-pad);
       justify-content: flex-start;
     }
-    .stnd-panel[data-folded] .panel-group::after {
+    .panel[data-folded] .panel-group::after {
       display: none;
     }
-    .stnd-panel[data-folded] :global(.item) {
+    .panel[data-folded] :global(.item) {
       justify-content: flex-start;
       padding-inline: var(--space-d2);
     }
@@ -1047,7 +1048,7 @@ for (const item of sorted) {
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .stnd-panel,
+    .panel,
     .panel-open {
       transition: none;
     }

@@ -41,16 +41,24 @@
   --panel-width: var(--space-10, 20rem);
   --panel-left-width: 0px;
   --panel-right-width: 0px;
+  --page-padding-left: var(--page-padding);
+  --page-padding-right: var(--page-padding);
 }
 
 @media (min-width: 1025px) {
-  :root:has([data-stnd-panel][data-position="left"]:not([data-folded])) {
+  :root:has([data-panel][data-position="left"]:not([data-folded])),
+  :root:has([data-stnd-panel][data-position="left"]:not([data-folded])),
+  :root:has(.panel[data-position="left"]:not([data-folded])) {
     --panel-left-width: calc(var(--panel-width, 20rem) + var(--window-inset, 8px) * 2);
+    --page-padding-left: var(--space-2, 1rem);
   }
 
+  :root:has([data-panel][data-position="right"]:not([data-folded])),
   :root:has([data-stnd-panel][data-position="right"]:not([data-folded])),
+  :root:has(.panel[data-position="right"]:not([data-folded])),
   :root.lab-open {
     --panel-right-width: calc(var(--lab-sidebar-w, 304px) + var(--window-inset, 8px) * 2);
+    --page-padding-right: var(--space-2, 1rem);
   }
 
   html {
@@ -66,8 +74,7 @@
    that is concentric with the window's own (`--panel-radius`). Surface and shadow
    are a pair (styles README, roles §5); `--panel-edge` is the hairline that carries it in a
    light scheme, where `raised` can be the same white as the ground. */
-.panel,
-.stnd-panel {
+.panel {
   --panel-inset: var(--window-inset, 8px);
   --panel-top: calc(var(--panel-inset) + env(safe-area-inset-top, 0px));
   --panel-padding: var(--panel-inset);
@@ -89,8 +96,8 @@
 }
 
 /* ── 1. Vertical Side Positions: "left" | "right" ───────────── */
-:is(.panel, .stnd-panel)[data-position="left"],
-:is(.panel, .stnd-panel)[data-position="right"] {
+.panel[data-position="left"],
+.panel[data-position="right"] {
   position: fixed;
   top: calc(var(--window-inset, 8px) + env(safe-area-inset-top, 0px));
   height: calc(
@@ -117,29 +124,29 @@
     background var(--transition);
 }
 
-:is(.panel, .stnd-panel)[data-position="left"] {
+.panel[data-position="left"] {
   left: calc(var(--window-inset, 8px) + env(safe-area-inset-left, 0px));
 }
 
-:is(.panel, .stnd-panel)[data-position="right"] {
+.panel[data-position="right"] {
   right: calc(var(--window-inset, 8px) + env(safe-area-inset-right, 0px));
 }
 
-:is(.panel, .stnd-panel)[data-position="left"][data-folded]:not([data-peek]) {
+.panel[data-position="left"][data-folded]:not([data-peek]) {
   transform: translateX(calc(-100% - var(--window-inset, 8px) * 2));
   opacity: 0;
   pointer-events: none;
 }
 
-:is(.panel, .stnd-panel)[data-position="right"][data-folded]:not([data-peek]) {
+.panel[data-position="right"][data-folded]:not([data-peek]) {
   transform: translateX(calc(100% + var(--window-inset, 8px) * 2));
   opacity: 0;
   pointer-events: none;
 }
 
 /* ── 2. Horizontal Floating Dock Positions: "top-center" | "bottom-center" ── */
-:is(.panel, .stnd-panel)[data-position="top-center"],
-:is(.panel, .stnd-panel)[data-position="bottom-center"] {
+.panel[data-position="top-center"],
+.panel[data-position="bottom-center"] {
   position: fixed;
   left: 50%;
   transform: translateX(-50%);
@@ -154,11 +161,11 @@
   margin: 0;
 }
 
-:is(.panel, .stnd-panel)[data-position="top-center"] {
+.panel[data-position="top-center"] {
   top: calc(var(--window-inset, 8px) + env(safe-area-inset-top, 0px));
 }
 
-:is(.panel, .stnd-panel)[data-position="bottom-center"] {
+.panel[data-position="bottom-center"] {
   bottom: calc(var(--window-inset, 8px) + env(safe-area-inset-bottom, 0px));
 }
 

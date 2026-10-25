@@ -1361,8 +1361,9 @@
       easing: customEasing,
       opacity: false,
     }}
-    class="panel stnd-panel lab-sidebar no-rhythm mt-0"
+    class="panel lab-sidebar no-rhythm mt-0"
     data-position="right"
+    data-panel
     data-pinned={pinned ? "" : undefined}
     role="dialog"
     tabindex="-1"
