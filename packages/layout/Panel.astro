@@ -27,6 +27,7 @@
  * @property {"left" | "right" | "top-center" | "bottom-center"} position - viewport anchor position (default: "left").
  * @property {"left" | "right"} side - legacy alias for `position`.
  * @property {"icon" | "rail" | "handle" | "none"} collapse - minimized state behavior (default: "icon").
+ * @property {"auto" | "custom" | "none"} trigger - trigger button mode (default: "auto").
  * @property {string} icon - icon rendered in the sticky trigger and collapse toggle.
  * @property {string} shortcut - keyboard shortcut key to toggle fold state (default: "[" for left, "]" for right, "\" for center).
  * @property {string} width - custom open width (CSS value).
@@ -66,6 +67,12 @@ export interface Props {
   side?: "left" | "right";
   /** Minimized behavior: "icon" (default), "rail", "handle", or "none". */
   collapse?: "icon" | "rail" | "handle" | "none";
+  /** Trigger button mode:
+   * - "auto" (default): renders the floating .panel-open button.
+   * - "custom": suppresses the floating .panel-open button; expects an external trigger (e.g. in the header).
+   * - "none": no toggle button rendered at all.
+   */
+  trigger?: "auto" | "custom" | "none";
   /** Icon name for the sticky trigger and collapse toggle. */
   icon?: string;
   /** Keyboard shortcut key to toggle fold state. */
@@ -88,6 +95,7 @@ const {
   position: propPosition,
   side,
   collapse = "icon",
+  trigger = "auto",
   icon: propIcon,
   shortcut,
   width,
@@ -142,20 +150,22 @@ for (const item of sorted) {
 }
 ---
 
-<button
-  type="button"
-  class="item panel-open sb-open"
-  data-panel-open={storageKey}
-  data-sb-open={storageKey}
-  data-position={position}
-  data-side={position === "right" ? "right" : "left"}
-  data-collapse={collapse}
-  aria-label={position === "right" ? "Open side panel" : isHorizontal ? "Open toolbar" : "Open navigation menu"}
-  aria-controls={panelId}
-  title={`Expand panel ( ${shortcutKey} )`}
->
-  <Icon icon={icon} width="1.25em" height="1.25em" />
-</button>
+{trigger === "auto" && (
+  <button
+    type="button"
+    class="item panel-open sb-open"
+    data-panel-open={storageKey}
+    data-sb-open={storageKey}
+    data-position={position}
+    data-side={position === "right" ? "right" : "left"}
+    data-collapse={collapse}
+    aria-label={position === "right" ? "Open side panel" : isHorizontal ? "Open toolbar" : "Open navigation menu"}
+    aria-controls={panelId}
+    title={`Expand panel ( ${shortcutKey} )`}
+  >
+    <Icon icon={icon} width="1.25em" height="1.25em" />
+  </button>
+)}
 <div class="panel-scrim sb-scrim" data-panel-scrim={storageKey} data-sb-scrim={storageKey} hidden></div>
 
 <aside
@@ -244,7 +254,7 @@ for (const item of sorted) {
   <slot name="service" />
 </aside>
 
-<script is:inline define:vars={{ storageKey, defaultFolded, collapse }}>
+<script is:inline define:vars={{ storageKey, defaultFolded, collapse, panelId }}>
   // Runs on every page swap (ClientRouter), right after the nav is in the DOM and
   // before first paint, so a folded panel never flashes open.
   (function () {
@@ -266,6 +276,13 @@ for (const item of sorted) {
       toggle.setAttribute("aria-expanded", "false");
       toggle.setAttribute("aria-label", "Expand panel");
     }
+    var extTriggers = document.querySelectorAll(
+      '[data-panel-toggle="' + storageKey + '"], [data-panel-toggle="' + panelId + '"], [aria-controls="' + panelId + '"]'
+    );
+    extTriggers.forEach(function (btn) {
+      btn.setAttribute("aria-expanded", String(!folded));
+      btn.setAttribute("data-state", folded ? "closed" : "open");
+    });
   })();
 </script>
 
@@ -292,6 +309,14 @@ for (const item of sorted) {
       const toggle = next.querySelector("[data-panel-toggle]");
       toggle?.setAttribute("aria-expanded", "false");
       toggle?.setAttribute("aria-label", "Expand panel");
+
+      const extTriggers = newDoc.querySelectorAll<HTMLElement>(
+        `[data-panel-toggle="${storageKey}"], [data-panel-toggle="${next.id}"], [aria-controls="${next.id}"]`
+      );
+      extTriggers.forEach((btn) => {
+        btn.setAttribute("aria-expanded", "false");
+        btn.setAttribute("data-state", "closed");
+      });
     });
   });
 
@@ -315,11 +340,22 @@ for (const item of sorted) {
         openBtn?.toggleAttribute("data-visible", isFolded && !isPeeking);
       }
 
+      function syncTriggers(folded: boolean) {
+        const triggers = document.querySelectorAll<HTMLElement>(
+          `[data-panel-toggle="${storageKey}"], [data-panel-toggle="${nav.id}"], [aria-controls="${nav.id}"]`
+        );
+        triggers.forEach((btn) => {
+          btn.setAttribute("aria-expanded", String(!folded));
+          btn.setAttribute("data-state", folded ? "closed" : "open");
+        });
+      }
+
       function setFolded(folded: boolean) {
         nav.toggleAttribute("data-folded", folded);
         nav.removeAttribute("data-peek");
         peeking = false;
         syncOpenBtn();
+        syncTriggers(folded);
         toggle?.setAttribute("aria-expanded", String(!folded));
         toggle?.setAttribute(
           "aria-label",
@@ -333,6 +369,7 @@ for (const item of sorted) {
       function setDrawer(open: boolean) {
         nav.toggleAttribute("data-open", open);
         if (scrim) scrim.hidden = !open;
+        syncTriggers(!open);
       }
 
       const canHover = window.matchMedia("(hover: hover) and (pointer: fine)");
@@ -346,10 +383,16 @@ for (const item of sorted) {
         nav.toggleAttribute("data-peek", on);
         nav.toggleAttribute("data-folded", !on);
         syncOpenBtn();
+        syncTriggers(!on);
         toggle?.setAttribute("aria-expanded", String(on));
       }
 
       const toggleFold = () => {
+        if (window.innerWidth <= 768) {
+          const isOpen = nav.hasAttribute("data-open");
+          setDrawer(!isOpen);
+          return;
+        }
         if (peeking) {
           peeking = false;
           nav.removeAttribute("data-peek");
@@ -358,6 +401,11 @@ for (const item of sorted) {
           setFolded(!nav.hasAttribute("data-folded"));
         }
       };
+
+      // Expose programmatic controls directly on the panel element
+      (nav as any).__stndToggleFold = toggleFold;
+      (nav as any).__stndSetFolded = setFolded;
+      (nav as any).__stndSetDrawer = setDrawer;
 
       // Hovering the sticky corner icon (in "icon" collapse mode) or the rail (in "rail" mode) peeks the panel
       openBtn?.addEventListener("pointerenter", () => {
@@ -422,6 +470,7 @@ for (const item of sorted) {
       );
 
       syncOpenBtn();
+      syncTriggers(nav.hasAttribute("data-folded"));
 
       const onKey = (e: KeyboardEvent) => {
         const el = document.activeElement as HTMLElement | null;
@@ -441,7 +490,82 @@ for (const item of sorted) {
         { once: true },
       );
     });
+
+    initCustomTriggers();
+    initHeaderScrollWatcher();
   }
+
+  // Delegated click handler for any external [data-panel-toggle] buttons (e.g. in header)
+  let customTriggersBound = false;
+  function initCustomTriggers() {
+    if (customTriggersBound) return;
+    customTriggersBound = true;
+
+    document.addEventListener("click", (event) => {
+      const target = event.target as HTMLElement | null;
+      if (!target) return;
+      const btn = target.closest<HTMLElement>("[data-panel-toggle]");
+      if (!btn) return;
+
+      // Internal panel header button already handles its own click
+      if (btn.closest(".panel-head")) return;
+
+      const key = btn.getAttribute("data-panel-toggle") || btn.getAttribute("aria-controls") || "";
+      let targetNav: HTMLElement | null = null;
+      if (key) {
+        targetNav =
+          document.querySelector<HTMLElement>(`[data-stnd-panel][data-storage-key="${key}"]`) ||
+          document.getElementById(key) ||
+          document.querySelector<HTMLElement>(`[data-stnd-panel][data-position="${key}"]`);
+      }
+      if (!targetNav) {
+        targetNav = btn.closest<HTMLElement>("[data-stnd-panel]") || document.querySelector<HTMLElement>("[data-stnd-panel]");
+      }
+
+      if (targetNav && typeof (targetNav as any).__stndToggleFold === "function") {
+        event.preventDefault();
+        (targetNav as any).__stndToggleFold();
+      }
+    });
+  }
+
+  // Scroll watcher: detects when page scrolls past the header and adapts panel/open offsets
+  let headerObserver: IntersectionObserver | null = null;
+  let scrollListenerAttached = false;
+
+  function initHeaderScrollWatcher() {
+    if (headerObserver) {
+      headerObserver.disconnect();
+      headerObserver = null;
+    }
+
+    const header = document.querySelector("header, [data-stnd-header]");
+    if (header) {
+      headerObserver = new IntersectionObserver(
+        ([entry]) => {
+          const isScrolled = !entry.isIntersecting;
+          document.documentElement.toggleAttribute("data-header-scrolled", isScrolled);
+        },
+        { threshold: 0 }
+      );
+      headerObserver.observe(header);
+    } else if (!scrollListenerAttached) {
+      scrollListenerAttached = true;
+      const onScroll = () => {
+        const isScrolled = window.scrollY > 32;
+        document.documentElement.toggleAttribute("data-header-scrolled", isScrolled);
+      };
+      window.addEventListener("scroll", onScroll, { passive: true });
+      onScroll();
+    }
+  }
+
+  document.addEventListener("astro:before-swap", () => {
+    if (headerObserver) {
+      headerObserver.disconnect();
+      headerObserver = null;
+    }
+  });
 
   initStndPanels();
   document.addEventListener("astro:page-load", initStndPanels);
@@ -453,7 +577,7 @@ for (const item of sorted) {
      ══════════════════════════════════════════════════════════════ */
 
   .stnd-panel {
-    --panel-top: calc(var(--window-inset, 8px) + env(safe-area-inset-top, 0px));
+    --panel-top: calc(var(--header-offset, 0px) + var(--window-inset, 8px) + env(safe-area-inset-top, 0px));
     --panel-width: calc(var(--space) * 10);
     --panel-rail: calc(var(--space) * 2.75);
     --panel-pad: var(--space-d2);
@@ -468,6 +592,7 @@ for (const item of sorted) {
     font-family: var(--font-interface);
     font-size: var(--scale-d2);
     transition:
+      top var(--transition),
       width var(--transition),
       height var(--transition),
       margin var(--transition),
@@ -748,6 +873,11 @@ for (const item of sorted) {
     background: var(--color-surface-raised);
     color: var(--color-muted);
     box-shadow: var(--shadow), var(--panel-edge);
+    transition:
+      top var(--transition),
+      opacity var(--transition-fast),
+      background var(--transition-fast),
+      color var(--transition-fast);
   }
   .panel-open:hover {
     color: var(--color-foreground);
@@ -771,6 +901,14 @@ for (const item of sorted) {
   /* Shown whenever a panel in "icon" mode is folded & not peeking */
   .panel-open[data-collapse="icon"][data-visible] {
     display: inline-flex;
+  }
+
+  /* ── Scroll-aware header offset transition ───────────────────── */
+  :root[data-header-scrolled] .panel-open:not([data-position="bottom-center"]) {
+    top: calc(var(--window-inset, 8px) + env(safe-area-inset-top, 0px));
+  }
+  :root[data-header-scrolled] .stnd-panel {
+    --panel-top: calc(var(--window-inset, 8px) + env(safe-area-inset-top, 0px));
   }
 
   .panel-scrim {
@@ -866,7 +1004,8 @@ for (const item of sorted) {
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .stnd-panel {
+    .stnd-panel,
+    .panel-open {
       transition: none;
     }
   }
