@@ -1,5 +1,14 @@
 # @stnd/core
 
+## 0.24.69
+
+### Patch Changes
+
+- Updated dependencies
+  - @stnd/styles@0.37.3
+  - @stnd/modules@0.14.31
+  - @stnd/launcher@1.11.8
+
 ## 0.24.68
 
 ### Patch Changes
