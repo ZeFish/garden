@@ -1,6 +1,6 @@
 {
   "name": "@stnd/modules",
-  "version": "0.14.34",
+  "version": "0.14.35",
   "type": "module",
   "svelte": "./stripe/views/CheckoutView.svelte",
   "author": "Francis Fontaine",
