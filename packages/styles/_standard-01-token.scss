@@ -111,7 +111,7 @@
    * @description Grid breakout track sizes allowing wide content and full-width elements to extend past the reading measure, plus narrow element insets.
    *
    * @property {variable} --prose-inset Narrow layout inset margin (`max(calc(var(--space-2) - var(--space)), var(--space))`).
-   * @property {variable} --prose-wide Wide column breakout track width (`minmax(0, var(--space))`).
+   * @property {variable} --prose-wide Wide column breakout track width (`minmax(0, var(--space-2))`).
    * @property {variable} --prose-full Full-width page breakout track (`minmax(0, 1fr)`).
    */
   --prose-inset: max(calc(var(--space-2) - var(--space)), var(--space));
