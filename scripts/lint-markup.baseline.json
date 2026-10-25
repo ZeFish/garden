@@ -1,0 +1,33 @@
+{
+  "total": 50,
+  "files": {
+    "apps/avelo-stat/modules/core/components/BatteryTourModal.svelte": 2,
+    "apps/avelo-stat/modules/core/components/CardHeader.svelte": 1,
+    "apps/avelo-stat/modules/core/components/HelpDialog.svelte": 1,
+    "apps/avelo-stat/modules/core/components/PageHeader.svelte": 1,
+    "apps/avelo-stat/modules/dashboard/components/Dashboard.svelte": 3,
+    "apps/avelo-stat/modules/launcher/views/AIAssistantView.svelte": 1,
+    "apps/avelo-stat/modules/launcher/views/WelcomeLauncher.svelte": 1,
+    "apps/avelo-stat/modules/stations/components/StationDetailView.svelte": 3,
+    "apps/avelo-stat/modules/trajets/components/TripDetailView.svelte": 1,
+    "apps/avelo-stat/modules/velo/components/BikeDetailView.svelte": 1,
+    "apps/reveal/modules/modals/AdjustDateModal.svelte": 2,
+    "apps/reveal/modules/modals/CatalogueNoteModal.svelte": 2,
+    "apps/reveal/modules/modals/RenderQueueModal.svelte": 1,
+    "apps/reveal/modules/modals/ShortcutsModal.svelte": 2,
+    "apps/reveal/modules/settings/SettingsPanel.svelte": 1,
+    "apps/reveal/modules/updates/WhatsNewModal.svelte": 2,
+    "apps/stnd.gd/modules/core/layouts/Header.astro": 1,
+    "apps/stnd.gd/modules/core/routes/@[username].astro": 1,
+    "apps/stnd.gd/modules/editor/layouts/Writer.astro": 1,
+    "apps/stnd.gd/modules/guide/layouts/GuideManual.astro": 3,
+    "apps/stnd.gd/modules/launcher/views/AccountSettingsView.svelte": 9,
+    "apps/stnd.gd/modules/launcher/views/AskView.svelte": 1,
+    "apps/stnd.gd/modules/launcher/views/ModeratorView.svelte": 2,
+    "apps/stnd.gd/modules/launcher/views/MyNotesView.svelte": 2,
+    "apps/stnd.gd/modules/note/layouts/Note.toc.svelte": 1,
+    "apps/stnd.gd/modules/note/routes/[...slug].astro": 1,
+    "apps/stnd.gd/modules/pro/routes/pro.astro": 2,
+    "packages/modules/stripe/views/CheckoutView.svelte": 1
+  }
+}
