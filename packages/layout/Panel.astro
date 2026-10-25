@@ -608,6 +608,11 @@ for (const item of sorted) {
     height: calc(
       100dvh - 2 * var(--window-inset, 8px) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)
     );
+    margin: 0;
+    box-shadow: var(--shadow-overlay), var(--panel-edge);
+    backdrop-filter: var(--filter-glass);
+    border-radius: var(--panel-radius);
+    background: var(--color-surface-raised);
     z-index: 250;
     align-self: flex-start;
     flex-shrink: 0;
