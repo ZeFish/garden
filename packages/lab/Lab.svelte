@@ -864,12 +864,22 @@
       if (sidebarEl && e.composedPath().includes(sidebarEl)) return;
       if (
         e.target.closest?.(".lab-open-btn") ||
+        e.target.closest?.("[data-lab-toggle]") ||
         e.target.closest?.(".lab-handler") ||
         e.target.closest?.(".lab-handler-top")
       )
         return;
       view = "dormant";
     }
+
+    function onTriggerClick(e) {
+      if (e.target.closest?.("[data-lab-toggle]")) {
+        e.preventDefault();
+        view = view === "dormant" ? "open" : "dormant";
+        if (view === "open") pinned = true;
+      }
+    }
+    window.addEventListener("click", onTriggerClick);
 
     const domObserver = new MutationObserver(() => {
       syncHandlerVisibility();
@@ -896,6 +906,7 @@
       domObserver.disconnect();
       document.removeEventListener("keydown", onKey);
       document.removeEventListener("click", onGlobalClick);
+      window.removeEventListener("click", onTriggerClick);
       document.removeEventListener("astro:after-swap", restoreLabState);
       window.removeEventListener("resize", onResize);
       window.removeEventListener("scroll", onScroll);
@@ -1981,7 +1992,7 @@
   .lab-open-btn {
     position: fixed;
     z-index: 9991;
-    top: calc(var(--header-offset, 0px) + var(--window-inset, 8px) + env(safe-area-inset-top, 0px));
+    top: calc(var(--window-inset, 8px) + env(safe-area-inset-top, 0px));
     right: calc(var(--window-inset, 8px) + env(safe-area-inset-right, 0px));
     display: inline-flex;
     align-items: center;
