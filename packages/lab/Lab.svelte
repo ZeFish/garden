@@ -2108,7 +2108,7 @@
     gap: var(--space-d4);
     flex-shrink: 0;
     padding-bottom: var(--space-d4);
-    border-bottom: var(--border);
+    border-bottom: 1px solid var(--color-border);
   }
   .lab-header-title {
     display: flex;

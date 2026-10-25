@@ -742,6 +742,9 @@ for (const item of sorted) {
     align-items: center;
     gap: var(--space-d4);
     min-height: calc(var(--space) + var(--space-half));
+    padding-bottom: var(--space-d4);
+    border-bottom: 1px solid var(--color-border);
+    flex-shrink: 0;
   }
   .panel[data-position="right"] .panel-head {
     flex-direction: row-reverse;
@@ -810,9 +813,9 @@ for (const item of sorted) {
     align-items: center;
     gap: var(--space-d2);
     font-family: var(--font-interface);
-    font-size: var(--scale-d4, 10px);
+    font-size: var(--scale-d3, 11px);
     font-weight: 700;
-    letter-spacing: 0.08em;
+    letter-spacing: var(--tracking-open, 0.08em);
     text-transform: uppercase;
     color: var(--color-subtle);
     line-height: 1;
