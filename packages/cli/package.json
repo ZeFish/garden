@@ -33,7 +33,7 @@
   },
   "scripts": {
     "prepublishOnly": "pnpm run test",
-    "test": "node bin/stnd.js help"
+    "test": "node --test tests/*.test.js && node bin/stnd.js help"
   },
   "dependencies": {
     "enquirer": "^2.4.1"

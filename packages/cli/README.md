@@ -32,8 +32,21 @@ The `stnd` scaffolding CLI — bootstrap a new Standard project (digital garden,
 stnd new <name>                      # Bootstrap a new project (prompts for template if omitted)
 stnd new <name> -t <template>        # Specify template: garden, landing, blog
 stnd module <name>                   # Scaffold a vertical slice in the current project
+stnd check [path] [options]          # Audit components for semantic purity, styles & framework rules
 stnd help                            # Show usage
-# aliases: create → new,  slice → module
+# aliases: create → new,  slice → module,  doctor → check,  audit → check
+```
+
+### `stnd check`
+
+Audits `.astro`, `.svelte`, and `.html` components against Standard framework laws (Single Source of Truth per element, semantic HTML tag purity). Every finding includes a clickable link to diagnostic documentation on `stnd.build` as well as structured remediation hints for AI agents.
+
+```bash
+stnd check                           # Audit current directory/project
+stnd check --ratchet                 # Enforce ratchet mode (fails on new regressions)
+stnd check --update-baseline         # Lock in current violations as the new baseline
+stnd check --format=agent            # Emit structured JSON with repair context for AI agents
+stnd check --compact                 # One-line per violation format
 ```
 
 Names are normalized to a safe kebab-case directory/id (`"My Project"` → `my-project`), while the raw name is kept for the project title.

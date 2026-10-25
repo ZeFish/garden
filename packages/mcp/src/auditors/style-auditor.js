@@ -167,11 +167,19 @@ export function lintMarkup(content, filename = "inline") {
       const match = line.match(/<main\b[^>]*class=["'][^"']*\b([a-zA-Z0-9_-]+-main|main-[a-zA-Z0-9_-]+|main)\b/i);
       const redundantClass = match?.[1];
       issues.push({
+        code: "ERR_SEMANTIC_TAG_REDUNDANT",
         file: filename,
         line: lineNum,
         rule: "semantic_main_clean",
         severity: "error",
-        message: `Found redundant class \`.${redundantClass}\` on \`<main>\`. Standard Convention: \`<main>\` is unique per page and semantic HTML5. Do not add BEM-style redundant classes that duplicate the tag name. Use framework intention classes (\`.prose\`, \`.rhythm\`, \`.canvas\`) or style \`main\` directly in scoped CSS.`
+        message: `Found redundant class \`.${redundantClass}\` on \`<main>\`. Standard Convention: \`<main>\` is unique per page and semantic HTML5. Do not add BEM-style redundant classes that duplicate the tag name. Use framework intention classes (\`.prose\`, \`.rhythm\`, \`.canvas\`) or style \`main\` directly in scoped CSS.`,
+        doc: "https://stnd.build/manual/diagnostic/semantic-tag-redundant",
+        repair: {
+          problem: `Class ".${redundantClass}" duplicates semantic HTML tag <main>.`,
+          solution: `Remove the redundant class. Style <main> directly in scoped CSS or use intention classes (.prose, .canvas).`,
+          bad: `<main class="${redundantClass}">`,
+          good: `<main>`
+        }
       });
     }
 
@@ -182,11 +190,19 @@ export function lintMarkup(content, filename = "inline") {
       const redundantClass = semanticTagMatch[2];
       if (redundantClass.toLowerCase().includes(tag)) {
         issues.push({
+          code: "ERR_SEMANTIC_TAG_REDUNDANT",
           file: filename,
           line: lineNum,
           rule: "semantic_tag_clean",
           severity: "warning",
-          message: `Found tag-duplicating class \`.${redundantClass}\` on \`<${tag}>\`. Standard Architecture: Rely on native semantic HTML and component-scoped CSS. Do not duplicate the tag name in class attributes (e.g. use \`<nav>\` directly instead of \`<nav class="sidebar-nav">\`).`
+          message: `Found tag-duplicating class \`.${redundantClass}\` on \`<${tag}>\`. Standard Architecture: Rely on native semantic HTML and component-scoped CSS. Do not duplicate the tag name in class attributes (e.g. use \`<nav>\` directly instead of \`<nav class="sidebar-nav">\`).`,
+          doc: "https://stnd.build/manual/diagnostic/semantic-tag-redundant",
+          repair: {
+            problem: `Class ".${redundantClass}" duplicates semantic HTML tag <${tag}>.`,
+            solution: `Remove the redundant class and style <${tag}> directly in component scoped <style>.`,
+            bad: `<${tag} class="${redundantClass}">`,
+            good: `<${tag}>`
+          }
         });
       }
     }
@@ -194,11 +210,21 @@ export function lintMarkup(content, filename = "inline") {
     // 11. Single Source of Truth per Element: Do not mix utility layout classes and inline layout styles
     if (/class=["'][^"']*\b(flex|grid|grid-\d+|items-|justify-|gap-)[^"']*["'][^>]*style=["'][^"']*(?:display|gap|align-items|justify-content):/i.test(line)) {
       issues.push({
+        code: "ERR_HYBRID_ELEMENT_STYLING",
         file: filename,
         line: lineNum,
         rule: "single_source_of_truth",
         severity: "warning",
-        message: `Found element mixing utility layout classes with inline layout styles. Standard Convention: Single Source of Truth per Element (either 100% utility classes in HTML, or 100% scoped CSS in <style> without utility classes).`
+        message: `Found element mixing utility layout classes with inline layout styles. Standard Convention: Single Source of Truth per Element (either 100% utility classes in HTML, or 100% scoped CSS in <style> without utility classes).`,
+        doc: "https://stnd.build/manual/diagnostic/hybrid-element-styling",
+        repair: {
+          problem: "Element layout is split across HTML classes and inline styles.",
+          solution: "Pick ONE styling source: Mode A (100% utility classes) or Mode B (100% scoped CSS).",
+          options: [
+            { mode: "Mode A", action: "Remove inline layout styles and use framework utility classes exclusively." },
+            { mode: "Mode B", action: "Remove utility classes from the element and declare full layout in scoped <style>." }
+          ]
+        }
       });
     }
   });
