@@ -614,7 +614,7 @@ for (const item of sorted) {
     backdrop-filter: var(--filter-glass);
     border-radius: var(--panel-radius);
     background: var(--color-surface-raised);
-    z-index: 250;
+    z-index: calc(var(--z-header, 900) + 10);
     align-self: flex-start;
     flex-shrink: 0;
     display: flex;

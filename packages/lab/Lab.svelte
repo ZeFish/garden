@@ -1984,7 +1984,7 @@
 
   .lab-open-btn {
     position: fixed;
-    z-index: 251;
+    z-index: var(--z-header, 900);
     top: calc(var(--window-inset, 8px) + env(safe-area-inset-top, 0px));
     right: calc(var(--window-inset, 8px) + env(safe-area-inset-right, 0px));
     display: inline-flex;
@@ -2026,7 +2026,7 @@
   /* ═══════════ RIGHT SIDEBAR PANE (Reveal Dev Panel geometry) ═══════════ */
   .lab-sidebar {
     position: fixed;
-    z-index: 250;
+    z-index: calc(var(--z-header, 900) + 10);
     top: calc(var(--window-inset, 8px) + env(safe-area-inset-top, 0px));
     right: calc(var(--window-inset, 8px) + env(safe-area-inset-right, 0px));
     width: var(--lab-sidebar-w);
