@@ -93,6 +93,7 @@ Every app is styled by `@stnd/styles`; an app never ships its own palette, spaci
 - **A `var(--x, fallback)` on a framework token is a smell.** If the token exists the fallback is dead code; if it does not, the name is invented and the declaration silently does nothing. Check the name in `TOKENS.md` first.
 - **A missing token is a framework gap, not a local fix.** If you need a role that does not exist (a pill radius, a hover tint), add it to `@stnd/styles` and document it in `TOKENS.md`; do not define a private `--thing` in an app. Local custom properties are fine only for values that are truly the component's own (a layout measure such as `--sidebar-width`, a TV scale unit).
 - Components use the shared vocabulary above (`button`, `article.card`, …) before any bespoke class.
+- **Clean, semantic `<main>`**. Never add redundant classes that duplicate the tag name on `<main>` (e.g. `*-main` or `main-*` like `.studio-main`, `.page-main`, `.main-content`). `<main>` is unique per page and styled directly in component scoped CSS (`main { ... }`) or decorated with framework intention classes (`class="prose rhythm"`, `class="canvas"`). Clean semantic HTML over BEM-style boilerplate.
 
 ---
 

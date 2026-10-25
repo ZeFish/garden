@@ -161,6 +161,19 @@ export function lintMarkup(content, filename = "inline") {
         message: `Redundant primitive styling on native elements. Native buttons and cards are already styled by @stnd/styles. Avoid custom overrides.`
       });
     }
+
+    // 9. Semantic HTML: Clean <main> without tag-duplicating redundant classes
+    if (/<main\b[^>]*class=["'][^"']*\b([a-zA-Z0-9_-]+-main|main-[a-zA-Z0-9_-]+|main)\b/i.test(line)) {
+      const match = line.match(/<main\b[^>]*class=["'][^"']*\b([a-zA-Z0-9_-]+-main|main-[a-zA-Z0-9_-]+|main)\b/i);
+      const redundantClass = match?.[1];
+      issues.push({
+        file: filename,
+        line: lineNum,
+        rule: "semantic_main_clean",
+        severity: "error",
+        message: `Found redundant class \`.${redundantClass}\` on \`<main>\`. Standard Convention: \`<main>\` is unique per page and semantic HTML5. Do not add BEM-style redundant classes that duplicate the tag name. Use framework intention classes (\`.prose\`, \`.rhythm\`, \`.canvas\`) or style \`main\` directly in scoped CSS.`
+      });
+    }
   });
 
   return issues;

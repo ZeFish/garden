@@ -1,6 +1,8 @@
 import path from "node:path";
+import assert from "node:assert";
 import { fileURLToPath } from "node:url";
 import { auditApplication } from "../src/auditors/app-auditor.js";
+import { lintMarkup } from "../src/auditors/style-auditor.js";
 import { extractTokens } from "../src/data/tokens.js";
 import { UTILITIES } from "../src/data/utilities.js";
 import { HOOKS_SPEC } from "../src/data/hooks.js";
@@ -51,3 +53,13 @@ if (failedModules.length > 0) {
 } else {
   console.log("\nAll modules passed with zero issues!");
 }
+
+console.log("\n=== 5. Checking Semantic <main> Linting ===");
+const dirtySnippet = '<main class="studio-main prose rhythm">';
+const cleanSnippet = '<main class="prose left rhythm">';
+const dirtyIssues = lintMarkup(dirtySnippet, "test.astro");
+const cleanIssues = lintMarkup(cleanSnippet, "test.astro");
+
+assert.ok(dirtyIssues.some(i => i.rule === "semantic_main_clean" && i.severity === "error"), "Must catch redundant *-main class on <main>");
+assert.equal(cleanIssues.length, 0, "Clean <main class='prose left rhythm'> must pass without issues");
+console.log("✓ Semantic <main> clean rule verified");

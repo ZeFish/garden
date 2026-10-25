@@ -70,6 +70,10 @@ export const CONVENTIONS = {
     card: {
       structure: "`article.card` with an optional `header` (title + icon outside heading sized 1cap x 1cap), a plain `div` for body (explanatory text goes here, never in header), and optional `footer` (.flex-right / .flex-left)."
     },
+    main: {
+      rule: "Clean semantic `<main>` without tag-duplicating classes.",
+      detail: "<main> is unique and semantic per page. Never add BEM-style redundant classes like `.studio-main`, `.page-main`, or `.main-content`. Use framework intention classes (`.prose`, `.rhythm`, `.canvas`) or style `main` directly in scoped CSS."
+    },
     noEmoji: "No emoji in the interface: use the brand mark or an icon (@stnd/icon)."
   },
   styling: {
