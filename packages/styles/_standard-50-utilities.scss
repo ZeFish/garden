@@ -626,8 +626,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   display: block;
-  text-box-trim: inherit;
-  text-box-edge: inherit;
+  text-box-trim: none !important;
 }
 
 

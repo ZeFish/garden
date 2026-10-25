@@ -123,6 +123,11 @@
   box-shadow: var(--shadow-overlay), var(--panel-edge);
   backdrop-filter: var(--filter-glass);
   overflow: hidden;
+  text-box-trim: none;
+
+  * {
+    text-box-trim: none;
+  }
 }
 
 /* ── 1. Vertical Side Positions: "left" | "right" ───────────── */
@@ -254,6 +259,8 @@
   text-decoration: none;
   font-family: var(--font-interface);
   font-size: var(--scale-d3, 11px);
+  line-height: 1.35;
+  text-box-trim: none;
   color: var(--color-foreground);
   cursor: pointer;
   transition:
@@ -337,6 +344,9 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  line-height: 1.35;
+  text-box-trim: none;
+  padding-block: 1px;
 }
 
 .panel-count,
