@@ -795,7 +795,7 @@
     justify-content: flex-start;
     position: relative;
     width: 100%;
-    min-height: calc(var(--space) * 1.45);
+    min-height: calc(var(--space) + var(--space-half));
   }
 
   .std-launcher-back-btn {
