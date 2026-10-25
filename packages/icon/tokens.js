@@ -25,6 +25,8 @@ export const tokens = {
   access: "ph:key",
 
   users: "ph:users",
+  flask: "ph:flask",
+  robot: "ph:robot",
 
   // ── Garden & Launcher ───────────────────────────────────────
   obsidian: "ph:obsidian",

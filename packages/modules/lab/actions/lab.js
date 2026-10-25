@@ -9,7 +9,7 @@ const labActions = [
     meta: {
       title: "Design Lab",
       desc: "Design inspector, CSS tokens, and themes",
-      icon: "robot",
+      icon: "flask",
     },
     action: () => {
       if (typeof window !== "undefined") {
