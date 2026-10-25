@@ -400,8 +400,8 @@ A few things that keep it coherent (not commands — shared habits):
 
 1. **No backward compatibility** — pre-release; no shims, no legacy aliases. *(Golden Rule.)*
 2. DRY — reuse before you write.
-3. `.astro` holds no logic.
-4. Vertical-slice modules (`@modules/`, never relative climbs).
+3. **`.astro` holds no logic** — Business logic lives in domain models (`modules/core/models/`) or actions (`actions.ts`). Core application entities (`Note`, `Asset`, `User`, `Library`) must be typed domain models in the foundation spine.
+4. **Vertical-slice modules** — Use `@modules/`, never relative climbs. Feature modules are isolated and never cross-import sibling feature modules. Cross-cutting domain models, provider contracts, and session state live in the foundation spine (`modules/core/` or `role: "foundation"`). Specific connectors and providers (e.g. Immich, Apple Photos) live in isolated feature slices implementing foundation contracts.
 5. `src/` minimal — app code in `modules/`.
 6. `// @agents lock true` needs permission to change.
 7. Every fatal error → a doc page on stnd.build.

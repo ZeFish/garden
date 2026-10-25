@@ -26,8 +26,8 @@ trigger: always_on
 
 1. **No backward compatibility** — Pre-release; no shims, no legacy aliases.
 2. **DRY** — Reuse before you write.
-3. **`.astro` files** must hold no business logic.
-4. **Vertical-slice modules** — Use `@modules/`, never relative climbs.
+3. **`.astro` files** must hold no business logic. Business logic lives in domain models (`modules/core/models/`) or actions (`actions.ts`). Core application entities (`Note`, `Asset`, `User`, `Library`) must be typed domain models in the foundation spine.
+4. **Vertical-slice modules** — Use `@modules/`, never relative climbs. Feature modules are isolated and never cross-import sibling feature modules. Cross-cutting domain models, provider contracts, and session state live in the foundation spine (`modules/core/` or `role: "foundation"`). Specific connectors and providers (e.g. Immich, Apple Photos) live in isolated feature slices implementing foundation contracts.
 5. **`src/` minimal** — Place app code in `modules/`.
 6. **Agent Lock** — Do not touch lines marked `// @agents lock true` without explicit permission.
 7. **Fatal Errors** — Every fatal error must document a page on `stnd.build`.
