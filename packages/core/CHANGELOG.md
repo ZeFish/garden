@@ -1,5 +1,19 @@
 # @stnd/core
 
+## 0.24.51
+
+### Patch Changes
+
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies
+  - @stnd/lab@1.9.4
+  - @stnd/launcher@1.10.13
+  - @stnd/modules@0.14.13
+  - @stnd/ui@0.20.2
+  - @stnd/layout@0.14.2
+
 ## 0.24.50
 
 ### Patch Changes
