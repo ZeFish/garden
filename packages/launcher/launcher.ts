@@ -437,6 +437,40 @@ export function computeMatches(
     if (aiPromptItem) {
       finalMatches.push(aiPromptItem);
     }
+
+    // Default search redirection item:
+    // If no results matched, offer a default action to navigate to the full search page
+    // (configurable via `searchUrl` store key, defaulting to `/search?q=...`).
+    if (finalMatches.length === 0) {
+      const searchUrlBuilder = inject(
+        "searchUrl",
+        (q: string) => `/search?q=${encodeURIComponent(q)}`,
+      );
+      const url =
+        typeof searchUrlBuilder === "function"
+          ? searchUrlBuilder(query.trim())
+          : `/search?q=${encodeURIComponent(query.trim())}`;
+
+      if (url) {
+        finalMatches.push({
+          id: "search-fallback",
+          title: `Search for "${query.trim()}"`,
+          desc: "Search in documentation",
+          icon: "search",
+          type: "action",
+          url,
+          action: () => {
+            if (typeof window !== "undefined") {
+              import("astro:transitions/client")
+                .then((m) => m.navigate(url))
+                .catch(() => {
+                  window.location.href = url;
+                });
+            }
+          },
+        });
+      }
+    }
   }
 
   return finalMatches;
@@ -538,9 +572,11 @@ export function execute(item: LauncherResult) {
       launcherClose();
     }
   } else if (item.url) {
-    import("astro:transitions/client").then((m) =>
-      m.navigate(item.url as string),
-    );
+    import("astro:transitions/client")
+      .then((m) => m.navigate(item.url as string))
+      .catch(() => {
+        window.location.href = item.url as string;
+      });
     launcherClose();
   } else if (item.trigger) {
     if (item.trigger.startsWith("::")) {

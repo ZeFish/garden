@@ -193,6 +193,17 @@
         e.preventDefault();
         if (matches[activeIndex]) {
           execute(matches[activeIndex]);
+        } else if (pState.query && !pState.query.startsWith("::")) {
+          const q = encodeURIComponent(pState.query.trim());
+          const targetUrl = `/search?q=${q}`;
+          launcherClose();
+          if (typeof window !== "undefined") {
+            import("astro:transitions/client")
+              .then((m) => m.navigate(targetUrl))
+              .catch(() => {
+                window.location.href = targetUrl;
+              });
+          }
         }
       }
     };
@@ -545,6 +556,7 @@
               autocomplete="off"
               spellcheck="false"
               tabindex="0"
+              enterkeyhint="search"
               aria-label="Search commands or signals"
             />
           </div>
@@ -657,7 +669,20 @@
             {/each}
           </div>
         {:else if pState.query}
-          <div class="std-launcher-empty">Nothing came up.</div>
+          <div class="std-launcher-empty flex flex-col items-center gap-trim">
+            <span>Nothing came up.</span>
+            <button
+              type="button"
+              class="ghost small text-accent"
+              onclick={() => {
+                const q = encodeURIComponent(pState.query.trim());
+                launcherClose();
+                window.location.href = `/search?q=${q}`;
+              }}
+            >
+              Search for "{pState.query.trim()}" &rarr;
+            </button>
+          </div>
         {/if}
       </div>
 
