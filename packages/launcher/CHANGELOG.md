@@ -1,5 +1,12 @@
 # @stnd/launcher
 
+## 1.11.11
+
+### Patch Changes
+
+- Updated dependencies
+  - @stnd/ui@0.22.2
+
 ## 1.11.10
 
 ### Patch Changes

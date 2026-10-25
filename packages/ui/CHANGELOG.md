@@ -1,5 +1,11 @@
 # @stnd/ui
 
+## 0.22.2
+
+### Patch Changes
+
+- Auto-bumped @stnd/ui due to modified code.
+
 ## 0.22.1
 
 ### Patch Changes
