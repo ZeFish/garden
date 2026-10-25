@@ -211,7 +211,7 @@ for (const item of sorted) {
   <slot name="top" />
   <slot name="start" />
 
-  {(Astro.slots.has("top") || Astro.slots.has("start")) && <hr class="divider" />}
+  {(Astro.slots.has("top") || Astro.slots.has("start") || !isHorizontal) && <hr class="divider" />}
 
   <div class="panel-scroll sb-scroll">
     <slot>
@@ -796,32 +796,39 @@ for (const item of sorted) {
     margin-top: var(--space-d4);
   }
 
-  .panel-group {
-    margin: 0;
-    padding: 0 var(--panel-pad);
-    height: calc(var(--space) - var(--trim));
+  .panel-group,
+  :global(.panel-group),
+  :global(:is(h1, h2, h3, h4, h5, h6).panel-group) {
+    margin: var(--space-d3) 0 var(--space-d6);
+    padding: 0 var(--panel-pad, var(--space-d2));
+    min-height: calc(var(--space) - var(--trim));
     display: flex;
     align-items: center;
     gap: var(--space-d2);
     font-family: var(--font-interface);
-    font-size: var(--scale-d3);
-    font-weight: var(--font-weight-bold);
-    letter-spacing: var(--tracking-open);
+    font-size: var(--scale-d4, 10px);
+    font-weight: 700;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--color-subtle);
+    line-height: 1;
+    user-select: none;
   }
-  .panel-group::after {
+  .panel-group::after,
+  :global(.panel-group::after) {
     content: "";
     flex: 1;
     height: 1px;
     background: var(--color-border);
-    opacity: 0.6;
+    opacity: 0.5;
     margin-left: var(--space-d2);
   }
 
   .stnd-panel :global(.item) {
-    min-height: calc(var(--space) + var(--trim));
-    padding-block: var(--space-d10);
+    min-height: calc(var(--space) - var(--space-d8, 2px));
+    padding: var(--space-d6, 3px) var(--space-d2);
+    font-size: var(--scale-d3, 11px);
+    line-height: 1.3;
   }
   .stnd-panel :global(.list) {
     margin: 0;

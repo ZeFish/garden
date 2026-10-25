@@ -100,12 +100,15 @@
   justify-content: flex-start;
   gap: var(--space-d2);
   min-width: 0;
-  padding: var(--space-d5) var(--space-d2);
+  padding: var(--space-d6, 3px) var(--space-d2);
+  min-height: calc(var(--space) - var(--space-d8, 2px));
   border-radius: var(--radius-sm);
   background: transparent;
   box-shadow: none;
   text-align: left;
   text-decoration: none;
+  font-family: var(--font-interface);
+  font-size: var(--scale-d3, 11px);
   color: var(--color-foreground);
   cursor: pointer;
   transition:
@@ -145,4 +148,58 @@
   margin: 0;
   border: none;
   background: var(--color-border);
+}
+
+/* ── Panel / Sidebar Micro-Typography (Reveal & àVélo standard) ─── */
+.panel-group,
+.sb-group,
+:is(h1, h2, h3, h4, h5, h6).panel-group,
+:is(h1, h2, h3, h4, h5, h6).sb-group {
+  margin: var(--space-d3) 0 var(--space-d6);
+  padding: 0 var(--space-d2);
+  min-height: calc(var(--space) - var(--trim));
+  display: flex;
+  align-items: center;
+  gap: var(--space-d2);
+  font-family: var(--font-interface);
+  font-size: var(--scale-d4, 10px);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-subtle);
+  user-select: none;
+  line-height: 1;
+
+  &::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--color-border);
+    opacity: 0.5;
+    margin-left: var(--space-d2);
+  }
+}
+
+.panel-group-block + .panel-group-block,
+.sb-group-block + .sb-group-block {
+  margin-top: var(--space-d4);
+}
+
+.panel-label,
+.sb-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.panel-count,
+.sb-count {
+  flex-shrink: 0;
+  margin-inline-start: auto;
+  font-family: var(--font-monospace);
+  font-size: var(--scale-d4, 10px);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-muted);
 }
