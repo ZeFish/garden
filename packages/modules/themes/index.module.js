@@ -11,7 +11,6 @@ export default {
 
   dependencies: [
     // Classical editorial temperaments
-    "@stnd/themes/international",
     "@stnd/themes/book",
     "@stnd/themes/editorial",
     "@stnd/themes/humanist",

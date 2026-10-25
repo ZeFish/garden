@@ -33,7 +33,7 @@ if (!fs.existsSync(themesDir)) {
 
 const OFFICIAL_PROD_THEMES = new Set([
   "macos",
-  "international",
+  "standard",
   "documentation",
   "humanist",
   "editorial",

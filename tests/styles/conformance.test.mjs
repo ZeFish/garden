@@ -169,7 +169,7 @@ function scanFiles(
 
 test("conformance: all themes have valid tokens.yaml and essential seed tokens", () => {
   const themes = loadAllThemes();
-  assert.ok(themes.length >= 11, `Expected at least 11 Core themes with tokens.yaml, found ${themes.length}`);
+  assert.ok(themes.length >= 10, `Expected at least 10 Core themes with tokens.yaml, found ${themes.length}`);
 
   for (const { name, meta, tokens } of themes) {
     assert.ok(meta.id, `Theme '${name}' must specify meta.id`);
