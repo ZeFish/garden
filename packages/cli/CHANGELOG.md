@@ -1,5 +1,11 @@
 # stnd-gd
 
+## 0.6.0
+
+### Minor Changes
+
+- Auto-bumped @stnd/cli due to modified code.
+
 ## 0.5.1
 
 ### Patch Changes
