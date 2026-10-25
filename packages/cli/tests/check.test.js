@@ -5,7 +5,8 @@ import {
   lintMarkupContent,
   lintAstroLogic,
   lintModuleBoundaries,
-  lintModuleManifest
+  lintModuleManifest,
+  lintFoundationModules
 } from "../src/commands/check.js";
 
 test("lintContent: detects ERR_SEMANTIC_TAG_REDUNDANT on semantic tags", () => {
@@ -112,5 +113,25 @@ test("lintModuleManifest: detects ERR_HOOK_SERVER_ON_ACTION", () => {
   assert.equal(issues.length, 1);
   assert.equal(issues[0].code, "ERR_HOOK_SERVER_ON_ACTION");
   assert.equal(issues[0].doc, "https://stnd.build/manual/diagnostic/hook-server-on-action");
+});
+
+test("lintFoundationModules: detects ERR_MULTIPLE_FOUNDATION_MODULES when an app declares multiple foundation spines", () => {
+  const manifests = [
+    { relativePath: "apps/stnd.gd/modules/core/index.module.js", content: `export default { id: "core", role: "foundation" };` },
+    { relativePath: "apps/stnd.gd/modules/spine/index.module.js", content: `export default { id: "spine", role: "foundation" };` }
+  ];
+  const issues = lintFoundationModules(manifests);
+  assert.equal(issues.length, 2);
+  assert.equal(issues[0].code, "ERR_MULTIPLE_FOUNDATION_MODULES");
+  assert.equal(issues[0].doc, "https://stnd.build/manual/diagnostic/multiple-foundation-modules");
+});
+
+test("lintFoundationModules: passes when an app has exactly one foundation spine", () => {
+  const manifests = [
+    { relativePath: "apps/stnd.gd/modules/core/index.module.js", content: `export default { id: "core", role: "foundation" };` },
+    { relativePath: "apps/stnd.gd/modules/writer/index.module.js", content: `export default { id: "writer" };` }
+  ];
+  const issues = lintFoundationModules(manifests);
+  assert.equal(issues.length, 0);
 });
 

@@ -292,6 +292,73 @@ export function lintModuleManifest(content, relativePath) {
 }
 
 /**
+ * 5. Check foundation spine uniqueness per application
+ * (Law #4: Exactly one foundation spine module per application)
+ */
+export function lintFoundationModules(manifestList) {
+  const issues = [];
+  const appsMap = new Map();
+
+  for (const item of manifestList) {
+    const norm = item.relativePath.replace(/\\/g, "/");
+    const match = norm.match(/(?:^|(.*?)\/)modules\/([^/]+)\/index\.module\.(?:js|ts)$/);
+    if (!match) continue;
+
+    const appPrefix = match[1] || "root";
+    const moduleName = match[2];
+
+    if (!appsMap.has(appPrefix)) {
+      appsMap.set(appPrefix, []);
+    }
+    appsMap.get(appPrefix).push({
+      relativePath: item.relativePath,
+      moduleName,
+      content: item.content
+    });
+  }
+
+  for (const [appName, modules] of appsMap.entries()) {
+    const foundationModules = [];
+
+    for (const mod of modules) {
+      const hasFoundationRole = /role:\s*["']foundation["']/i.test(mod.content);
+      const isNamedCore = mod.moduleName === "core";
+
+      if (hasFoundationRole || isNamedCore) {
+        foundationModules.push({
+          moduleName: mod.moduleName,
+          relativePath: mod.relativePath,
+          explicitRole: hasFoundationRole
+        });
+      }
+    }
+
+    if (foundationModules.length > 1) {
+      const names = foundationModules.map(m => `"${m.moduleName}"`).join(", ");
+      for (const mod of foundationModules) {
+        issues.push({
+          code: "ERR_MULTIPLE_FOUNDATION_MODULES",
+          rule: "law_4_vertical_slices",
+          severity: "error",
+          file: mod.relativePath,
+          module: mod.moduleName,
+          message: `Application "${appName}" declares multiple foundation modules: [${names}]. An application must have exactly one foundation spine.`,
+          doc: "https://stnd.build/manual/diagnostic/multiple-foundation-modules",
+          repair: {
+            problem: `More than one module acts as foundation spine in "${appName}".`,
+            solution: `Ensure exactly one module is the foundation spine (typically "modules/core" with role: "foundation"). Other modules must be feature slices.`,
+            bad: `Multiple foundation modules: ${names}`,
+            good: `Single foundation module: "core"`
+          }
+        });
+      }
+    }
+  }
+
+  return issues;
+}
+
+/**
  * Single file dispatcher
  */
 export function lintFile(filePath, cwd) {
@@ -412,6 +479,28 @@ export async function runCheck(args = []) {
       fileIssuesMap[rel] = issues;
       allIssues.push(...issues);
     }
+  }
+
+  // Cross-file check: Foundation spine uniqueness per application
+  const manifestList = [];
+  for (const file of filesToScan) {
+    if (file.endsWith("index.module.js") || file.endsWith("index.module.ts")) {
+      try {
+        const content = fs.readFileSync(file, "utf-8");
+        manifestList.push({
+          relativePath: path.relative(cwd, file),
+          content
+        });
+      } catch {}
+    }
+  }
+  const foundationIssues = lintFoundationModules(manifestList);
+  for (const issue of foundationIssues) {
+    if (!fileIssuesMap[issue.file]) {
+      fileIssuesMap[issue.file] = [];
+    }
+    fileIssuesMap[issue.file].push(issue);
+    allIssues.push(issue);
   }
 
   const totalIssues = allIssues.length;
