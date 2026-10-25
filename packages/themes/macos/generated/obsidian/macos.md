@@ -1,7 +1,7 @@
 ---
 aliases: []
 created: 2026-10-04 21:56
-modified: 2026-10-18 22:55
+modified: 2026-10-25 22:55
 cssclasses: []
 maturity: sprout
 mode: read
@@ -58,7 +58,7 @@ snippet: false
     }
 
     /* Application primitives that are specific to the macOS window (the shape of
-       `.pane`, `.list`, `.item` and `.divider` lives in the framework:
+       `.panel`, `.list`, `.item` and `.divider` lives in the framework:
        packages/styles/_standard-15-application.scss). */
 
     .is-dragging {
