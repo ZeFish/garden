@@ -343,15 +343,15 @@
   }
 
   .panel-icon-trigger.pos-right {
-    top: calc(var(--window-inset, 8px) + env(safe-area-inset-top, 0px));
+    top: calc(var(--header-offset, 0px) + var(--window-inset, 8px) + env(safe-area-inset-top, 0px));
     right: calc(var(--window-inset, 8px) + env(safe-area-inset-right, 0px));
   }
   .panel-icon-trigger.pos-left {
-    top: calc(var(--window-inset, 8px) + env(safe-area-inset-top, 0px));
+    top: calc(var(--header-offset, 0px) + var(--window-inset, 8px) + env(safe-area-inset-top, 0px));
     left: calc(var(--window-inset, 8px) + env(safe-area-inset-left, 0px));
   }
   .panel-icon-trigger.pos-top {
-    top: calc(var(--window-inset, 8px) + env(safe-area-inset-top, 0px));
+    top: calc(var(--header-offset, 0px) + var(--window-inset, 8px) + env(safe-area-inset-top, 0px));
     left: 50%;
     transform: translateX(-50%);
   }

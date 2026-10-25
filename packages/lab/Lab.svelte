@@ -1981,7 +1981,7 @@
   .lab-open-btn {
     position: fixed;
     z-index: 9991;
-    top: calc(var(--window-inset, 8px) + env(safe-area-inset-top, 0px));
+    top: calc(var(--header-offset, 0px) + var(--window-inset, 8px) + env(safe-area-inset-top, 0px));
     right: calc(var(--window-inset, 8px) + env(safe-area-inset-right, 0px));
     display: inline-flex;
     align-items: center;
