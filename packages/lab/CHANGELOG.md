@@ -1,5 +1,11 @@
 # @stnd/lab
 
+## 1.7.0
+
+### Minor Changes
+
+- Auto-bumped @stnd/lab due to modified code.
+
 ## 1.6.1
 
 ### Patch Changes
