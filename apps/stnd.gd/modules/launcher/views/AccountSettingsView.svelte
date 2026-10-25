@@ -2076,7 +2076,7 @@
     position: relative;
     display: inline-flex;
     align-items: center;
-    width: calc(var(--space-3) * 1.5);
+    width: calc(var(--space-4) + var(--space-half));
     height: var(--space-3);
     background: var(--color-fill-tertiary);
     border-radius: var(--radius-full, 9999px);
@@ -2107,7 +2107,7 @@
   }
 
   .apple-switch.active .apple-switch-thumb {
-    transform: translateX(calc(var(--space-3) * 0.5));
+    transform: translateX(calc(var(--space-1) + var(--space-half)));
     background: var(--color-surface-overlay);
   }
 

@@ -800,7 +800,7 @@
 
   .std-launcher-back-btn {
     position: absolute;
-    right: calc(var(--space) * 1.25);
+    right: calc(var(--space) + var(--space-d4));
     top: 50%;
     transform: translateY(-50%);
     background: transparent;
@@ -962,7 +962,7 @@
   /* List Items — aligned with .panel / .item primitive */
   .std-launcher-item {
     display: flex;
-    min-height: calc(var(--space) * 1.1);
+    min-height: calc(var(--space) + var(--trim));
     align-items: center;
     gap: var(--space-d2);
     width: 100%;
@@ -1077,7 +1077,7 @@
     justify-content: space-between;
     align-items: center;
     padding: var(--space-d4) var(--space-d2);
-    min-height: calc(var(--space) * 1.1);
+    min-height: calc(var(--space) + var(--space-half));
     font-size: var(--scale-d3);
     color: var(--color-muted);
     border-top: var(--border);

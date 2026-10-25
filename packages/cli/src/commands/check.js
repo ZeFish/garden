@@ -2,7 +2,8 @@ import fs from "node:fs";
 import path from "node:path";
 
 const COMPONENT_EXTENSIONS = [".astro", ".svelte", ".html"];
-const CODE_EXTENSIONS = [".astro", ".svelte", ".html", ".js", ".ts", ".mjs"];
+const STYLE_EXTENSIONS = [".css", ".scss", ".astro", ".svelte", ".html"];
+const CODE_EXTENSIONS = [".astro", ".svelte", ".html", ".js", ".ts", ".mjs", ".css", ".scss"];
 const SKIP_FOLDERS = new Set([
   "node_modules",
   "dist",
@@ -144,7 +145,50 @@ export function lintMarkupContent(content, relativePath = "inline") {
 }
 
 /**
- * 2. Check Astro business logic (Law #3)
+ * 2. Check rhythm conformance (No arbitrary decimal multipliers on --space)
+ */
+export function lintRhythmConformance(content, relativePath = "inline") {
+  const lines = content.split("\n");
+  const issues = [];
+
+  lines.forEach((line, index) => {
+    const lineNum = index + 1;
+    const trimmed = line.trim();
+
+    // Skip comments
+    if (trimmed.startsWith("/*") || trimmed.startsWith("*") || trimmed.startsWith("//")) {
+      return;
+    }
+
+    // Detect arbitrary decimal multiplier on var(--space) or var(--space-N)
+    // Matches: calc(var(--space) * 1.45), calc(0.85 * var(--space)), calc(var(--space-2) * 1.5), etc.
+    const rhythmMatch = line.match(/calc\([^)]*(?:var\(--space(?:-[0-9]+)?\)\s*\*\s*([0-9]*\.[0-9]+)|([0-9]*\.[0-9]+)\s*\*\s*var\(--space(?:-[0-9]+)?\))[^)]*\)/i);
+    if (rhythmMatch) {
+      const multiplier = rhythmMatch[1] || rhythmMatch[2];
+      issues.push({
+        code: "ERR_ARBITRARY_RHYTHM_MULTIPLIER",
+        rule: "rhythm_conformance",
+        severity: "error",
+        file: relativePath,
+        line: lineNum,
+        snippet: trimmed,
+        message: `Found arbitrary decimal multiplier "${multiplier}" on "var(--space)". Use canonical rhythm tokens (--space-half, --trim, --space-d*) instead of floating-point multipliers.`,
+        doc: "https://stnd.build/manual/diagnostic/arbitrary-rhythm-multiplier",
+        repair: {
+          problem: `Multiplying "var(--space)" by decimal "${multiplier}" creates an off-grid interval that breaks vertical rhythm and misaligns borders.`,
+          solution: `Compose canonical rhythm steps: calc(var(--space) + var(--space-half)), calc(var(--space) + var(--trim)), or var(--space-d*).`,
+          bad: rhythmMatch[0],
+          good: `calc(var(--space) + var(--space-half))`
+        }
+      });
+    }
+  });
+
+  return issues;
+}
+
+/**
+ * 3. Check Astro business logic (Law #3)
  */
 export function lintAstroLogic(content, relativePath = "inline.astro") {
   const issues = [];
@@ -374,15 +418,20 @@ export function lintFile(filePath, cwd) {
       issues.push(...lintMarkupContent(content, relativePath));
     }
 
-    // 2. Astro Logic (Law #3)
+    // 2. Rhythm & Style Conformance
+    if (STYLE_EXTENSIONS.includes(ext)) {
+      issues.push(...lintRhythmConformance(content, relativePath));
+    }
+
+    // 3. Astro Logic (Law #3)
     if (ext === ".astro") {
       issues.push(...lintAstroLogic(content, relativePath));
     }
 
-    // 3. Module Boundaries (Law #4)
+    // 4. Module Boundaries (Law #4)
     issues.push(...lintModuleBoundaries(content, relativePath, cwd));
 
-    // 4. Manifest Hooks
+    // 5. Manifest Hooks
     issues.push(...lintModuleManifest(content, relativePath));
   } catch {
     // Skip unreadable files
@@ -397,6 +446,7 @@ export function lintFile(filePath, cwd) {
 export function lintContent(content, relativePath = "inline") {
   const issues = [];
   issues.push(...lintMarkupContent(content, relativePath));
+  issues.push(...lintRhythmConformance(content, relativePath));
   if (relativePath.endsWith(".astro")) {
     issues.push(...lintAstroLogic(content, relativePath));
   }

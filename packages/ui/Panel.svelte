@@ -326,8 +326,8 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: calc(var(--space) * 1.5);
-    height: calc(var(--space) * 1.5);
+    width: calc(var(--space) + var(--space-half));
+    height: calc(var(--space) + var(--space-half));
     padding: 0;
     margin: 0;
     cursor: pointer;
@@ -402,7 +402,7 @@
     padding: var(--space-d4) var(--space-d2);
     border-block-end: var(--border, 1px solid var(--color-border));
     flex-shrink: 0;
-    min-height: calc(var(--space) * 1.25);
+    min-height: calc(var(--space) + var(--space-half));
   }
 
   .panel-title {
@@ -422,8 +422,8 @@
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    width: calc(var(--space) * 1.1);
-    height: calc(var(--space) * 1.1);
+    width: calc(var(--space) + var(--trim));
+    height: calc(var(--space) + var(--trim));
     border-radius: var(--radius-sm);
     border: none;
     background: transparent;

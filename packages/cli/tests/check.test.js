@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   lintContent,
   lintMarkupContent,
+  lintRhythmConformance,
   lintAstroLogic,
   lintModuleBoundaries,
   lintModuleManifest,
@@ -132,6 +133,31 @@ test("lintFoundationModules: passes when an app has exactly one foundation spine
     { relativePath: "apps/stnd.gd/modules/writer/index.module.js", content: `export default { id: "writer" };` }
   ];
   const issues = lintFoundationModules(manifests);
+  assert.equal(issues.length, 0);
+});
+
+test("lintRhythmConformance: detects ERR_ARBITRARY_RHYTHM_MULTIPLIER on floating space multipliers", () => {
+  const badCss = `
+    .panel-head {
+      min-height: calc(var(--space) * 1.45);
+    }
+  `;
+  const issues = lintRhythmConformance(badCss, "Panel.astro");
+  assert.equal(issues.length, 1);
+  assert.equal(issues[0].code, "ERR_ARBITRARY_RHYTHM_MULTIPLIER");
+  assert.equal(issues[0].doc, "https://stnd.build/manual/diagnostic/arbitrary-rhythm-multiplier");
+  assert.ok(issues[0].repair.solution);
+});
+
+test("lintRhythmConformance: allows canonical composed rhythm tokens", () => {
+  const goodCss = `
+    .panel-head {
+      min-height: calc(var(--space) + var(--space-half));
+      height: calc(var(--space) - var(--trim));
+      width: calc(var(--space) * 2);
+    }
+  `;
+  const issues = lintRhythmConformance(goodCss, "Panel.astro");
   assert.equal(issues.length, 0);
 });
 

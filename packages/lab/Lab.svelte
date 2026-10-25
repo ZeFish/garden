@@ -1986,8 +1986,8 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: calc(var(--space) * 1.5);
-    height: calc(var(--space) * 1.5);
+    width: calc(var(--space) + var(--space-half));
+    height: calc(var(--space) + var(--space-half));
     padding: 0;
     border: none;
     border-radius: var(--radius-sm);

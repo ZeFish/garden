@@ -578,8 +578,8 @@ for (const item of sorted) {
 
   .stnd-panel {
     --panel-top: calc(var(--header-offset, 0px) + var(--window-inset, 8px) + env(safe-area-inset-top, 0px));
-    --panel-width: calc(var(--space) * 10);
-    --panel-rail: calc(var(--space) * 2.75);
+    --panel-width: var(--space-10);
+    --panel-rail: calc(var(--space-2) + var(--space-half) + var(--space-d4));
     --panel-pad: var(--space-d2);
 
     /* Fallback bridge for --sb-* variables */
@@ -772,7 +772,7 @@ for (const item of sorted) {
   .panel-group {
     margin: 0;
     padding: 0 var(--panel-pad);
-    height: calc(var(--space) * 0.85);
+    height: calc(var(--space) - var(--trim));
     display: flex;
     align-items: center;
     font-family: var(--font-interface);
@@ -784,7 +784,7 @@ for (const item of sorted) {
   }
 
   .stnd-panel :global(.item) {
-    min-height: calc(var(--space) * 1.1);
+    min-height: calc(var(--space) + var(--trim));
     padding-block: var(--space-d10);
   }
   .stnd-panel :global(.list) {
@@ -833,7 +833,7 @@ for (const item of sorted) {
     display: flex;
   }
   .stnd-panel[data-collapse="rail"][data-folded] .panel-group {
-    height: calc(var(--space) * 0.85);
+    height: calc(var(--space) - var(--trim));
     padding: 0;
     margin: 0;
     font-size: 0;
