@@ -1,7 +1,7 @@
 ---
 /**
  * @component Panel
- * @description Standard universal floating surface component: a floating pane (`.pane`)
+ * @description Standard universal floating surface component: a floating panel (`.panel`)
  * supporting 4 anchor positions (`position="left" | "right" | "top-center" | "bottom-center"`)
  * and collapse modes (`collapse="icon" | "rail" | "handle" | "none"`).
  *
@@ -160,7 +160,7 @@ for (const item of sorted) {
 
 <aside
   id={panelId}
-  class:list={["pane stnd-panel stnd-sidebar", className]}
+  class:list={["panel stnd-panel stnd-sidebar", className]}
   aria-label={position === "right" ? "Side panel" : isHorizontal ? "Toolbar" : "Main navigation"}
   data-stnd-panel
   data-stnd-sidebar
@@ -449,7 +449,7 @@ for (const item of sorted) {
 
 <style>
   /* ══════════════════════════════════════════════════════════════
-     UNIVERSAL PANEL STYLES (.pane primitive basis)
+     UNIVERSAL PANEL STYLES (.panel primitive basis)
      ══════════════════════════════════════════════════════════════ */
 
   .stnd-panel {
@@ -547,13 +547,13 @@ for (const item of sorted) {
   .stnd-panel[data-collapse="rail"][data-position="left"][data-peek] {
     margin-right: calc(var(--window-inset, 0px) + var(--panel-rail) - var(--panel-width));
     z-index: var(--z-header);
-    box-shadow: var(--shadow-overlay), var(--pane-edge);
+    box-shadow: var(--shadow-overlay), var(--panel-edge);
   }
 
   .stnd-panel[data-collapse="rail"][data-position="right"][data-peek] {
     margin-left: calc(var(--window-inset, 0px) + var(--panel-rail) - var(--panel-width));
     z-index: var(--z-header);
-    box-shadow: var(--shadow-overlay), var(--pane-edge);
+    box-shadow: var(--shadow-overlay), var(--panel-edge);
   }
 
   /* ── Collapse mode: "icon" (minimizes to sticky trigger icon) ── */
@@ -572,19 +572,19 @@ for (const item of sorted) {
   .stnd-panel[data-collapse="icon"][data-position="left"][data-peek] {
     margin-right: calc(-1 * var(--panel-width) - var(--window-inset, 0px));
     z-index: var(--z-header);
-    box-shadow: var(--shadow-overlay), var(--pane-edge);
+    box-shadow: var(--shadow-overlay), var(--panel-edge);
   }
 
   .stnd-panel[data-collapse="icon"][data-position="right"][data-peek] {
     margin-left: calc(-1 * var(--panel-width) - var(--window-inset, 0px));
     z-index: var(--z-header);
-    box-shadow: var(--shadow-overlay), var(--pane-edge);
+    box-shadow: var(--shadow-overlay), var(--panel-edge);
   }
 
   .stnd-panel[data-collapse="icon"][data-position="top-center"][data-peek],
   .stnd-panel[data-collapse="icon"][data-position="bottom-center"][data-peek] {
     z-index: var(--z-header);
-    box-shadow: var(--shadow-overlay), var(--pane-edge);
+    box-shadow: var(--shadow-overlay), var(--panel-edge);
   }
 
   /* ── Header & Inner Elements ────────────────────────────────── */
@@ -747,7 +747,7 @@ for (const item of sorted) {
     border-radius: var(--radius-sm);
     background: var(--color-surface-raised);
     color: var(--color-muted);
-    box-shadow: var(--shadow), var(--pane-edge);
+    box-shadow: var(--shadow), var(--panel-edge);
   }
   .panel-open:hover {
     color: var(--color-foreground);
@@ -810,7 +810,7 @@ for (const item of sorted) {
       transition: transform var(--transition);
       background: var(--color-glass);
       backdrop-filter: var(--filter-glass);
-      box-shadow: var(--shadow-overlay), var(--pane-edge);
+      box-shadow: var(--shadow-overlay), var(--panel-edge);
     }
     .stnd-panel[data-position="right"],
     .stnd-panel[data-position="right"][data-collapse="icon"][data-folded]:not([data-peek]) {

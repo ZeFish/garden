@@ -26,14 +26,17 @@ test("shadows: every shadow token the framework defines resolves to a shadow", a
   }
   try {
     const { standard } = buildCss();
-    const tokens = tokenNames(standard).filter((tk) => /^--(shadow|pane-edge)/.test(tk) && !INGREDIENTS.has(tk));
+    const tokens = tokenNames(standard).filter((tk) => /^--(shadow|panel-edge)/.test(tk) && !INGREDIENTS.has(tk));
     const page = await browser.newPage();
     await page.setContent(pageHtml(standard, "", "default"));
     const broken = await page.evaluate((tokens) => {
       const el = document.getElementById("root-probe");
       return tokens.filter((tk) => {
+        el.className = tk.startsWith("--panel") ? "panel" : "";
         el.style.cssText = `box-shadow:var(${tk});display:block;width:1px;height:1px`;
-        return getComputedStyle(el).boxShadow === "none";
+        const res = getComputedStyle(el).boxShadow === "none";
+        el.className = "";
+        return res;
       });
     }, tokens);
     await page.close();

@@ -297,17 +297,17 @@
     "defaultValue": "8px"
   },
   {
-    "name": "--pane-radius",
-    "description": "Concentric inner radius for floating panes (`calc(var(--window-radius) - var(--window-inset))`).",
-    "category": "token",
-    "sourceFile": "_standard-01-token.scss",
-    "defaultValue": "calc(var(--window-radius) - var(--window-inset))"
+    "name": "--panel-radius",
+    "description": "Concentric inner radius for floating panels (`calc(var(--window-radius, 17px) - var(--panel-inset))`).",
+    "category": "application",
+    "sourceFile": "_standard-15-application.scss",
+    "defaultValue": "calc(var(--window-radius, 17px) - var(--panel-inset))"
   },
   {
-    "name": "--pane-edge",
-    "description": "Hairline that outlines a pane and the window itself — an inset ring in `--color-highlight`, so it follows light/dark with the theme and never takes up layout space.",
-    "category": "token",
-    "sourceFile": "_standard-01-token.scss",
+    "name": "--panel-edge",
+    "description": "Hairline that outlines a panel — an inset ring in `--color-highlight`, so it follows light/dark with the theme and never takes up layout space.",
+    "category": "application",
+    "sourceFile": "_standard-15-application.scss",
     "defaultValue": "inset 0 0 0 1px var(--color-highlight)"
   },
   {

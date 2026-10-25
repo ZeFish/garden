@@ -53,7 +53,7 @@ snippet: false
       inset: 0;
       z-index: 2147483000;
       border-radius: var(--window-radius);
-      box-shadow: var(--pane-edge);
+      box-shadow: var(--panel-edge);
       pointer-events: none;
     }
 

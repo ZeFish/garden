@@ -1329,7 +1329,7 @@
       easing: customEasing,
       opacity: false,
     }}
-    class="pane lab-sidebar no-rhythm mt-0"
+    class="panel lab-sidebar no-rhythm mt-0"
     data-pinned={pinned ? "" : undefined}
     role="dialog"
     tabindex="-1"
@@ -1993,7 +1993,7 @@
     border-radius: var(--radius-sm);
     background: var(--color-surface-raised);
     color: var(--color-muted);
-    box-shadow: var(--shadow), var(--pane-edge);
+    box-shadow: var(--shadow), var(--panel-edge);
     cursor: pointer;
     transition:
       color var(--transition-fast),
@@ -2004,7 +2004,7 @@
   .lab-open-btn:hover {
     color: var(--color-foreground);
     background: var(--color-surface-overlay);
-    box-shadow: var(--shadow-lg), var(--pane-edge);
+    box-shadow: var(--shadow-lg), var(--panel-edge);
   }
   .lab-open-btn.modified {
     color: var(--color-accent);
@@ -2035,10 +2035,10 @@
 
     color: var(--color-foreground);
     font: var(--lab-font-size) / 1.5 var(--font-monospace);
-    border-radius: var(--pane-radius, 9px);
+    border-radius: var(--panel-radius, 9px);
     display: flex;
     flex-direction: column;
-    box-shadow: var(--shadow-overlay), var(--pane-edge);
+    box-shadow: var(--shadow-overlay), var(--panel-edge);
     background: var(--color-surface-raised);
     backdrop-filter: var(--filter-glass);
     overflow: hidden;

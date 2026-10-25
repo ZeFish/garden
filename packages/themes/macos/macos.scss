@@ -81,12 +81,12 @@ html:not(:has(.panel-wrapper))::after {
   inset: 0;
   z-index: 2147483000;
   border-radius: var(--window-radius);
-  box-shadow: var(--pane-edge);
+  box-shadow: var(--panel-edge);
   pointer-events: none;
 }
 
 /* Application primitives that are specific to the macOS window (the shape of
-   `.pane`, `.list`, `.item` and `.divider` lives in the framework:
+   `.panel`, `.list`, `.item` and `.divider` lives in the framework:
    packages/styles/_standard-15-application.scss). */
 
 .is-dragging {

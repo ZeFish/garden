@@ -2,14 +2,18 @@
  * @component Application primitives
  * @category Components
  * @description The few shapes an application window is made of, as opposed to a
- * document: a floating pane, a list of rows, a row, a hairline between groups.
+ * document: a floating panel, a list of rows, a row, a hairline between groups.
  * They were born in the macOS theme (Reveal's sidebar) and lived there, so an app
  * on any other theme got them by accident, through the global theme bundle. They
  * belong to the framework: every value below is an existing token (styles README, roles §4,
- * "Sidebar that floats" = `.pane`).
+ * "Sidebar that floats" = `.panel`).
+ *
+ * @property {variable} --panel-inset Gap between the window edge and a floating panel (`var(--window-inset, 8px)`).
+ * @property {variable} --panel-radius Concentric inner radius for floating panels (`calc(var(--window-radius, 17px) - var(--panel-inset))`).
+ * @property {variable} --panel-edge Hairline that outlines a panel — an inset ring in `--color-highlight`, so it follows light/dark with the theme and never takes up layout space.
  *
  * @example html
- * <nav class="pane">
+ * <nav class="panel">
  *   <ul class="list">
  *     <li><a class="item" href="#overview" aria-current="page">Overview</a></li>
  *     <li><a class="item" href="#map">Network Map</a></li>
@@ -18,16 +22,20 @@
  * </nav>
  */
 
-/* A pane floats `--window-inset` from the edges of its window, with the radius
-   that is concentric with the window's own (`--pane-radius`). Surface and shadow
-   are a pair (styles README, roles §5); `--pane-edge` is the hairline that carries it in a
+/* A panel floats `--panel-inset` from the edges of its window, with the radius
+   that is concentric with the window's own (`--panel-radius`). Surface and shadow
+   are a pair (styles README, roles §5); `--panel-edge` is the hairline that carries it in a
    light scheme, where `raised` can be the same white as the ground. */
-.pane {
-  margin: var(--window-inset);
-  padding: var(--window-inset);
+.panel {
+  --panel-inset: var(--window-inset, 8px);
+  --panel-radius: calc(var(--window-radius, 17px) - var(--panel-inset));
+  --panel-edge: inset 0 0 0 1px var(--color-highlight);
+
+  margin: var(--panel-inset);
+  padding: var(--panel-inset);
   background: var(--color-surface-raised);
-  border-radius: var(--pane-radius);
-  box-shadow: var(--shadow), var(--pane-edge);
+  border-radius: var(--panel-radius);
+  box-shadow: var(--shadow), var(--panel-edge);
   overflow: hidden;
 }
 

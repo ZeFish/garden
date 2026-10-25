@@ -1,7 +1,7 @@
 <script>
   /**
    * @component Panel
-   * @description Universal floating surface panel (`.pane`).
+   * @description Universal floating surface panel (`.panel`).
    * Supports 4 positions (`position="left" | "right" | "top-center" | "bottom-center"`)
    * and collapse modes (`collapse="handle" | "icon" | "rail" | "none"`).
    *
@@ -113,7 +113,7 @@
 {#if collapse === "icon" && !open}
   <button
     type="button"
-    class="pane panel-icon-trigger"
+    class="panel panel-icon-trigger"
     class:pos-left={position === "left"}
     class:pos-right={position === "right"}
     class:pos-top={position === "top-center"}
@@ -163,8 +163,8 @@
     </button>
   {/if}
 
-  <!-- Floating Body: pure .pane primitive -->
-  <div class="pane panel-body" aria-hidden={!open && collapse !== "none"}>
+  <!-- Floating Body: pure .panel primitive -->
+  <div class="panel panel-body" aria-hidden={!open && collapse !== "none"}>
     {#if title || collapse !== "none"}
       <div class="panel-header">
         {#if title}
@@ -361,7 +361,7 @@
     transform: translateX(-50%);
   }
 
-  /* ── Panel body (.pane primitive) ─────────────────────────── */
+  /* ── Panel body (.panel primitive) ─────────────────────────── */
   .panel-body {
     width: 0;
     opacity: 0;

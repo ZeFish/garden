@@ -32,7 +32,7 @@ export function buildCss() {
 export function tokenNames(...sheets) {
   const names = new Set();
   for (const css of sheets) {
-    for (const m of css.matchAll(/(--(?:color|shadow|border|pane)[a-zA-Z0-9-]*)\s*:/g)) names.add(m[1]);
+    for (const m of css.matchAll(/(--(?:color|shadow|border|panel|pane)[a-zA-Z0-9-]*)\s*:/g)) names.add(m[1]);
   }
   return [...names].filter((t) => !/^--color-(base|h\d|interactive|scheme)/.test(t)).sort();
 }

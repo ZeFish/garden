@@ -160,7 +160,7 @@ An `article.card` is composed of three optional structural regions:
 | **Seeds** | a theme (`tokens.yaml`) | the palette layer only | `--color-light-background`, `--color-dark-foreground` |
 | **Palette** | the framework (formulas) | the semantic layer only | `--color-dark-border`, `--color-light-muted` |
 | **Roles** | the framework (`light-dark()`) | components, apps, users | `--color-background`, `--color-surface`, `--color-muted` |
-| **Component aliases** | a component or an app | itself | `--canvas`, `--pane-edge` |
+| **Component aliases** | a component or an app | itself | `--canvas`, `--panel-edge` |
 
 #### 2.1 Overriding a role on a subtree
 
@@ -233,7 +233,7 @@ Translucent overlays that work on every rung of the surface ladder without recom
 | App window, page | `background` |
 | Sidebar that belongs to the app | `background`, separated by `border` |
 | Recessed sidebar (Claude desktop style) | `surface-sunken` |
-| Floating pane (inspector, side panel, app sidebar) | `.pane`: `surface` + `--shadow` + `--pane-edge`, inset by `--window-inset`, radius `--pane-radius`; rows use `.item` (`hover`, `selected`), hairlines use `.divider` |
+| Floating panel (inspector, side panel, app navigation) | `.panel`: `surface` + `--shadow` + `--panel-edge`, inset by `--panel-inset`, radius `--panel-radius`; rows use `.item` (`hover`, `selected`), hairlines use `.divider` |
 | Card, grouped list | `surface` |
 | Menu, popover, dialog | `surface-overlay` |
 | Text field, code block, well | `surface-sunken`, `border` |
