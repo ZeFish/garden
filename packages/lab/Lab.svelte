@@ -1624,12 +1624,11 @@
                     <span class="lab-slider-label">L</span>
                     <input
                       type="range"
-                      class="lab-range lab-range-l"
                       min="0"
                       max="1"
                       step="0.005"
                       value={curOklch.L}
-                      style="--slider-track: linear-gradient(to right, oklch(0 {curOklch.C} {curOklch.h}), oklch(0.5 {curOklch.C} {curOklch.h}), oklch(1 {curOklch.C} {curOklch.h}));"
+                      style="background: linear-gradient(to right, oklch(0 {curOklch.C} {curOklch.h}), oklch(0.5 {curOklch.C} {curOklch.h}), oklch(1 {curOklch.C} {curOklch.h}));"
                       oninput={(e) => onSliderInput(activePicker, "L", e)}
                     />
                     <span class="lab-slider-val"
@@ -1642,12 +1641,11 @@
                     <span class="lab-slider-label">C</span>
                     <input
                       type="range"
-                      class="lab-range lab-range-c"
                       min="0"
                       max={MAX_CHROMA}
                       step="0.002"
                       value={curOklch.C}
-                      style="--slider-track: linear-gradient(to right, oklch({curOklch.L} 0 {curOklch.h}), oklch({curOklch.L} {MAX_CHROMA *
+                      style="background: linear-gradient(to right, oklch({curOklch.L} 0 {curOklch.h}), oklch({curOklch.L} {MAX_CHROMA *
                         0.5} {curOklch.h}), oklch({curOklch.L} {MAX_CHROMA} {curOklch.h}));"
                       oninput={(e) => onSliderInput(activePicker, "C", e)}
                     />
@@ -1659,7 +1657,7 @@
                     <span class="lab-slider-label">H</span>
                     <input
                       type="range"
-                      class="lab-range lab-range-h"
+                      class="lab-range-h"
                       min="0"
                       max="360"
                       step="1"
@@ -1761,11 +1759,11 @@
                 <input
                   id="lab-font-size"
                   type="range"
-                  class="lab-range"
                   value={fontSize}
                   min="0.75"
                   max="1.5"
                   step="0.05"
+                  style="--slider-value: {((fontSize - 0.75) / (1.5 - 0.75)) * 100}%;"
                   oninput={onFontSizeInput}
                 />
                 <span class="lab-readout">{fontSize.toFixed(2)}rem</span>
@@ -1779,11 +1777,11 @@
                 <input
                   id="lab-line-height" title="--density: sets vertical cadence and line-height (1.35 to 1.75)"
                   type="range"
-                  class="lab-range"
                   value={lineHeight}
                   min="1.35"
                   max="1.75"
                   step="0.05"
+                  style="--slider-value: {((lineHeight - 1.35) / (1.75 - 1.35)) * 100}%;"
                   oninput={onLineHeightInput}
                 />
                 <span class="lab-readout">{lineHeight.toFixed(2)}</span>
@@ -1797,11 +1795,11 @@
                 <input
                   id="lab-ratio" title="--ratio: modular scale factor"
                   type="range"
-                  class="lab-range"
                   value={ratio}
                   min="1"
                   max="2"
                   step="0.01"
+                  style="--slider-value: {((ratio - 1) / (2 - 1)) * 100}%;"
                   oninput={onRatioInput}
                 />
                 <span class="lab-readout">{ratio.toFixed(2)}</span>
@@ -1813,11 +1811,11 @@
                 <input
                   id="lab-gap-body"
                   type="range"
-                  class="lab-range"
                   value={gapBody}
                   min="0"
                   max="4"
                   step="0.25"
+                  style="--slider-value: {((gapBody - 0) / (4 - 0)) * 100}%;"
                   oninput={onGapInput}
                 />
                 <span class="lab-readout">{gapBody.toFixed(2)}x</span>
@@ -1831,11 +1829,11 @@
                 <input
                   id="lab-rhythm-gap" title="--rhythm-block-scale: the space around tables, cards and figures, as a multiple of the text gap"
                   type="range"
-                  class="lab-range"
                   value={rhythmGap}
                   min="1"
                   max="4"
                   step="0.25"
+                  style="--slider-value: {((rhythmGap - 1) / (4 - 1)) * 100}%;"
                   oninput={onRhythmGapInput}
                 />
                 <span class="lab-readout">{rhythmGap.toFixed(2)}x</span>
@@ -1847,11 +1845,11 @@
                 <input
                   id="lab-radius"
                   type="range"
-                  class="lab-range"
                   value={radius}
                   min="0"
                   max="4"
                   step="0.25"
+                  style="--slider-value: {((radius - 0) / (4 - 0)) * 100}%;"
                   oninput={onRadiusInput}
                 />
                 <span class="lab-readout">{radius.toFixed(2)}x</span>
@@ -2338,20 +2336,6 @@
     font-family: var(--font-monospace);
   }
 
-  .lab-range-l,
-  .lab-range-c,
-  .lab-range-h {
-    appearance: none;
-    -webkit-appearance: none;
-    width: 100%;
-    height: var(--space-d4);
-    border-radius: var(--radius-sm);
-    outline: none;
-    background: var(--slider-track, var(--color-surface));
-    box-shadow: var(--shadow-inset);
-    cursor: pointer;
-  }
-
   .lab-range-h {
     background: linear-gradient(
       to right,
@@ -2365,17 +2349,6 @@
     );
   }
 
-  .lab-range::-webkit-slider-thumb {
-    appearance: none;
-    -webkit-appearance: none;
-    width: var(--space-d2);
-    height: var(--space-d2);
-    border-radius: 50%;
-    background: var(--color-surface);
-    border: 2px solid var(--color-foreground);
-    box-shadow: var(--shadow);
-    cursor: pointer;
-  }
 
   .lab-picker-presets {
     display: flex;
