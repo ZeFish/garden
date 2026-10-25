@@ -580,7 +580,7 @@ for (const item of sorted) {
     --panel-top: calc(var(--window-inset, 8px) + env(safe-area-inset-top, 0px));
     --panel-width: var(--space-10);
     --panel-rail: calc(var(--space-2) + var(--space-half) + var(--space-d4));
-    --panel-pad: var(--space-d2);
+    --panel-pad: var(--panel-padding, var(--space-d2));
 
     /* Fallback bridge for --sb-* variables */
     --sb-top: var(--panel-top);
@@ -609,6 +609,7 @@ for (const item of sorted) {
       100dvh - 2 * var(--window-inset, 8px) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)
     );
     margin: 0;
+    padding: var(--panel-padding, var(--panel-pad, 8px));
     box-shadow: var(--shadow-overlay), var(--panel-edge);
     backdrop-filter: var(--filter-glass);
     border-radius: var(--panel-radius);
@@ -791,6 +792,10 @@ for (const item of sorted) {
     flex-direction: column;
     gap: var(--space-d8);
   }
+  .panel-group-block + .panel-group-block {
+    margin-top: var(--space-d4);
+  }
+
   .panel-group {
     margin: 0;
     padding: 0 var(--panel-pad);

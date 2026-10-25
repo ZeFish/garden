@@ -9,6 +9,7 @@
  * "Sidebar that floats" = `.panel`).
  *
  * @property {variable} --panel-inset Gap between the window edge and a floating panel (`var(--window-inset, 8px)`).
+ * @property {variable} --panel-padding Base inner padding for panel contents (`var(--panel-inset)`).
  * @property {variable} --panel-radius Concentric inner radius for floating panels (`calc(var(--window-radius, 17px) - var(--panel-inset))`).
  * @property {variable} --panel-edge Hairline that outlines a panel — an inset ring in `--color-highlight`, so it follows light/dark with the theme and never takes up layout space.
  *
@@ -42,11 +43,12 @@
    light scheme, where `raised` can be the same white as the ground. */
 .panel {
   --panel-inset: var(--window-inset, 8px);
+  --panel-padding: var(--panel-inset);
   --panel-radius: calc(var(--window-radius, 17px) - var(--panel-inset));
   --panel-edge: inset 0 0 0 1px var(--color-highlight);
 
   margin: var(--panel-inset);
-  padding: var(--panel-inset);
+  padding: var(--panel-padding);
   background: var(--color-surface-raised);
   border-radius: var(--panel-radius);
   box-shadow: var(--shadow), var(--panel-edge);
