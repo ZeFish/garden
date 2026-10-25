@@ -535,9 +535,11 @@
             onmouseleave={() => (isSearchHovered = false)}
             aria-label="Toggle launcher"
           >
-            <span class="std-launcher-search-icon" aria-hidden="true">
-              <Icon icon="search" />
-            </span>
+            {#if !showInput}
+              <button class="std-launcher-search-icon icon ghost">
+                <Icon icon="search" class="text-xs" />
+              </button>
+            {/if}
 
             <input
               bind:this={inputEl}
@@ -806,7 +808,7 @@
   header {
     padding: 0 var(--space-d2);
     background-color: var(--color-surface-raised);
-    border-block-end: 1px solid var(--color-border);
+    border-block-end: var(--border);
     position: relative;
     z-index: 1;
     transition: all var(--transition-fast);
@@ -818,7 +820,7 @@
     justify-content: flex-start;
     position: relative;
     width: 100%;
-    min-height: var(--hit-target, 44px);
+    min-height: calc(var(--space) + var(--space-half));
   }
 
   .std-launcher-back-btn {
@@ -853,25 +855,6 @@
     z-index: 3;
     /* Ensure it takes full height to capture hover */
     align-self: stretch;
-    gap: var(--space-d3);
-  }
-
-  .std-launcher-search-icon {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 1.25rem;
-    height: 1.25rem;
-    min-width: 1.25rem;
-    flex-shrink: 0;
-    color: var(--color-muted);
-    pointer-events: none;
-  }
-
-  .std-launcher-search-icon :global(svg) {
-    width: 100%;
-    height: 100%;
-    display: block;
   }
 
   .std-launcher-input.hidden {
@@ -909,11 +892,11 @@
     outline: none !important;
     font-weight: 500;
     font-family: var(--font-interface, sans-serif);
-    font-size: var(--scale);
+    font-size: var(--scale-d2);
     color: var(--color-foreground);
     caret-color: var(--color-accent);
     margin: 0;
-    padding: 0 var(--space-2) 0 0;
+    padding: 0 var(--space) 0 0;
     box-shadow: none;
     border-radius: 0 !important;
     text-shadow: none !important;
@@ -929,9 +912,7 @@
 
   .std-launcher-close-btn {
     position: absolute;
-    right: 0;
-    top: 50%;
-    transform: translateY(-50%);
+    right: var(--space-d3, 0.5rem);
     background: transparent;
     border: none;
     color: var(--color-muted);
@@ -1096,22 +1077,15 @@
   }
 
   .std-launcher-item-icon {
-    display: inline-flex;
+    display: flex;
     align-items: center;
     justify-content: center;
-    width: 1.25rem;
-    height: 1.25rem;
-    min-width: 1.25rem;
+    width: 1.1rem;
+    height: 1.1rem;
     flex-shrink: 0;
-    opacity: 0.7;
+    opacity: 0.6;
     color: var(--color-muted);
     transition: all var(--duration-fast) var(--ease-snappy);
-  }
-
-  .std-launcher-item-icon :global(svg) {
-    width: 100%;
-    height: 100%;
-    display: block;
   }
 
   .std-launcher-empty {
@@ -1128,10 +1102,10 @@
     justify-content: space-between;
     align-items: center;
     padding: var(--space-d4) var(--space-d2);
-    min-height: var(--hit-target-sm, 32px);
+    min-height: calc(var(--space) + var(--space-half));
     font-size: var(--scale-d3);
     color: var(--color-muted);
-    border-block-start: 1px solid var(--color-border);
+    border-top: var(--border);
     background-color: var(--color-surface-raised);
     box-shadow: none;
     flex-shrink: 0;
