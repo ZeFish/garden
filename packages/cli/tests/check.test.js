@@ -1,6 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { lintContent } from "../src/commands/check.js";
+import {
+  lintContent,
+  lintMarkupContent,
+  lintAstroLogic,
+  lintModuleBoundaries,
+  lintModuleManifest
+} from "../src/commands/check.js";
 
 test("lintContent: detects ERR_SEMANTIC_TAG_REDUNDANT on semantic tags", () => {
   const badAstro = `
@@ -54,3 +60,57 @@ test("lintContent: allows Mode A (100% utility classes) or Mode B (100% scoped s
   const modeB = `<div class="custom-card"><span>Item</span></div>`;
   assert.equal(lintContent(modeB, "ModeB.svelte").length, 0);
 });
+
+test("lintMarkupContent: detects ERR_EXTERNAL_CDN dependencies", () => {
+  const cdnCode = `<script src="https://cdn.jsdelivr.net/npm/lodash@4.17.21/lodash.min.js"></script>`;
+  const issues = lintMarkupContent(cdnCode, "Component.astro");
+  assert.equal(issues.length, 1);
+  assert.equal(issues[0].code, "ERR_EXTERNAL_CDN");
+  assert.equal(issues[0].doc, "https://stnd.build/manual/diagnostic/external-cdn");
+});
+
+test("lintAstroLogic: detects ERR_ASTRO_BUSINESS_LOGIC in frontmatter", () => {
+  const badAstro = `---
+import { db } from "../db.js";
+const data = await db.selectFrom("notes").selectAll().execute();
+---
+<div>Output</div>`;
+  const issues = lintAstroLogic(badAstro, "Page.astro");
+  assert.equal(issues.length, 1);
+  assert.equal(issues[0].code, "ERR_ASTRO_BUSINESS_LOGIC");
+  assert.equal(issues[0].doc, "https://stnd.build/manual/diagnostic/astro-business-logic");
+  assert.ok(issues[0].repair.solution);
+});
+
+test("lintModuleBoundaries: detects ERR_CROSS_MODULE_IMPORT between sibling feature modules", () => {
+  const siblingImportCode = `
+    import { something } from "@modules/gallery/utils.js";
+  `;
+  const issues = lintModuleBoundaries(siblingImportCode, "apps/stnd.gd/modules/writer/writer.ts", process.cwd());
+  assert.equal(issues.length, 1);
+  assert.equal(issues[0].code, "ERR_CROSS_MODULE_IMPORT");
+  assert.equal(issues[0].doc, "https://stnd.build/manual/diagnostic/cross-module-import");
+});
+
+test("lintModuleBoundaries: allows importing foundation core module @modules/core", () => {
+  const coreImportCode = `
+    import { Note } from "@modules/core/models/Note.js";
+  `;
+  const issues = lintModuleBoundaries(coreImportCode, "apps/stnd.gd/modules/writer/writer.ts", process.cwd());
+  assert.equal(issues.length, 0);
+});
+
+test("lintModuleManifest: detects ERR_HOOK_SERVER_ON_ACTION", () => {
+  const badManifest = `
+    export default {
+      hooks: {
+        "launcher:action": { handler: "./action.js", server: true }
+      }
+    };
+  `;
+  const issues = lintModuleManifest(badManifest, "modules/test/index.module.ts");
+  assert.equal(issues.length, 1);
+  assert.equal(issues[0].code, "ERR_HOOK_SERVER_ON_ACTION");
+  assert.equal(issues[0].doc, "https://stnd.build/manual/diagnostic/hook-server-on-action");
+});
+
