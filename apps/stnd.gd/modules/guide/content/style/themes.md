@@ -86,9 +86,9 @@ You can also switch themes dynamically using the command palette: `Standard Gard
 | `font-header` | `--font-header` | Heading typeface (H1–H6 and inline titles). |
 | `font-monospace` | `--font-monospace` | Code blocks and inline monospace text. |
 | `font-interface` | `--font-interface` | Obsidian UI and menu typography. |
-| `optical-ratio` | `--optical-ratio` | Modular type scale multiplier (`1.2` = minor third, `1.25` = major third, `1.333` = perfect fourth). |
-| `font-density` | `--font-density` | Line-height multiplier and baseline density. |
-| `prose-width` | `--prose-width` | Maximum reading measure for paragraphs (e.g. `68ch`, `38rlh`). |
+| `ratio` | `--ratio` | Modular type scale multiplier (`1.2` = minor third, `1.25` = major third, `1.333` = perfect fourth). |
+| `density` | `--density` | Line-height multiplier and baseline density. |
+| `reading-width` | `--reading-width` | Maximum reading measure for paragraphs (e.g. `68ch`, `38rlh`, `42rem`). |
 | `font-weight` | `--font-weight` | Regular body weight (`400`). |
 | `font-weight-bold` | `--font-weight-bold` | Bold text weight (`600`, `700`). |
 | `font-header-weight` | `--font-weight-header` | Weight for all headings. |

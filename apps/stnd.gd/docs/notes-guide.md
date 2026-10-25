@@ -54,9 +54,9 @@ Your note content starts here.
 | `background` | CSS color | — | Background/paper color |
 | `font-header` | font-family string | — | Header font stack |
 | `font-text` | font-family string | — | Body text font stack |
-| `optical-ratio` | number | — | Modular type scale ratio |
-| `font-density` | number | — | Line height multiplier |
-| `line-width` | CSS length | — | Reading line width |
+| `ratio` | number | — | Modular type scale ratio |
+| `density` | number | — | Line height multiplier |
+| `reading-width` | CSS length | — | Reading line width |
 | `color-light-background` | CSS color | — | Light mode background |
 | `color-light-foreground` | CSS color | — | Light mode text color |
 | `color-dark-background` | CSS color | — | Dark mode background |

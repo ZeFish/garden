@@ -44,13 +44,13 @@
    * @name Base Measurements & Vertical Rhythm
    * @description Core measurements governing typography and vertical cadence. Includes fluid viewport scaling and baseline rhythm anchoring.
    *
-   * @property {variable} --optical-ratio Modular scale ratio. Resolves theme hook `--font-ratio` with fallback to `--ratio-silver`.
-   * @property {variable} --font-ratio-mobile Theme-authoring hook to override the optical modular scale factor on mobile viewports (`var(--ratio-halfstep)`).
+   * @property {variable} --optical-ratio Modular scale ratio. Resolves theme hook `--ratio` with fallback to `--ratio-silver`.
+   * @property {variable} --ratio-mobile Theme-authoring hook to override the optical modular scale factor on mobile viewports (`var(--ratio-halfstep)`).
    * @property {variable} --physics-slope Ratio growth physics slope derived from optical ratio (`max(calc(var(--optical-ratio) - 1), 0.15)`).
    * @property {variable} --fluid-growth Viewport-responsive growth increment beyond wide screens (`0px`).
    * @property {variable} --base-size Root font size base (defaults to `--font-text-size` or `1rem`) (`var(--font-text-size, 1rem)`).
    * @property {variable} --font-size Base font size, scaling fluidly on displays wider than wide breakpoint (`var(--base-size)`).
-   * @property {variable} --density-base Reading density base resolving from `--font-density` or `--optical-ratio`.
+   * @property {variable} --density-base Reading density base resolving from `--density` or `--optical-ratio`.
    * @property {variable} --line-height Clamped fluid unitless line height (1.35 to 1.75).
    * @property {variable} --baseline Official rhythm unit (`1rlh`). Drives vertical spacing across all components.
    * @property {variable} --trim Half-leading trim applied to typography box edges (`calc(var(--leading) / 2)`).
@@ -58,12 +58,11 @@
    * @property {variable} --nl Newline unit representing a full vertical rhythm step (`calc(var(--leading) * var(--line-height))`).
    */
 
-  /* Base measurements & ratios. --font-ratio / --font-density are the
-     theme-authoring hooks (set by ~a dozen packages/themes/*.scss files,
-     e.g. --font-ratio: 1.414) — --optical-ratio / --line-height are the
+  /* Base measurements & ratios. --ratio / --density are the
+     theme-authoring hooks — --optical-ratio / --line-height are the
      resolved, framework-consumed values. */
-  --optical-ratio: var(--font-ratio, var(--ratio-silver));
-  --font-ratio-mobile: var(--ratio-halfstep);
+  --optical-ratio: var(--ratio, var(--ratio-silver));
+  --ratio-mobile: var(--ratio-halfstep);
 
   /* Fluid typography slopes: the optical ratio drives responsiveness */
   --physics-slope: max(calc(var(--optical-ratio) - 1), 0.15);
@@ -72,7 +71,7 @@
   --font-size: var(--base-size);
 
   /* Fluid line-height: resolves from theme density or optical ratio */
-  --density-base: var(--font-density, var(--optical-ratio));
+  --density-base: var(--density, var(--optical-ratio));
   --line-height: clamp(1.35, var(--density-base), 1.75);
 
   /* Baseline: the official rhythm unit */
@@ -152,10 +151,7 @@
   --opacity-disabled: 0.4;
   --opacity-subdued: 0.85;
   --opacity-faint: 0.5;
-  /* `--corner` is the documented hook (see Theme Authoring Hooks) — an app or
-     theme sets it and this follows. It was documented and never read, so
-     `--corner: 6px` in app.scss left --radius at --trim (~1.3px). */
-  --radius: var(--corner, var(--trim));
+  --radius: var(--trim);
   --radius-sm: 4px;
   --radius-lg: 12px;
   --radius-full: 9999px;
@@ -273,9 +269,9 @@
    * @property {variable} --prose-width Optimal reading line length (approx. 65 characters / `42rem`).
    */
   --page-max-width: 1400px;
-  /* `--font-line-width` is the theme-authoring hook (tokens.yaml, note frontmatter, the Obsidian
+  /* `--reading-width` is the theme-authoring hook (tokens.yaml, note frontmatter, the Obsidian
      editor width); 42rem when nothing sets it. A theme may also set `--prose-width` directly. */
-  --prose-width: var(--font-line-width, 42rem);
+  --prose-width: var(--reading-width, 42rem);
 
   /**
    * @name Control Sizes & Containers
@@ -550,12 +546,13 @@
    * @name Theme Authoring Hooks
    * @description Documented custom property hooks intended for themes (`packages/themes/*`) and document frontmatter overrides.
    *
-   * @property {variable} --font-ratio Theme-authoring hook to override the optical modular scale factor (e.g. `1.414`).
-   * @property {variable} --font-density Theme-authoring hook to override base line height density.
+   * @property {variable} --ratio Theme-authoring hook to override the optical modular scale factor (e.g. `1.414`).
+   * @property {variable} --ratio-mobile Theme-authoring hook to override the optical modular scale factor on mobile viewports (`var(--ratio-halfstep)`).
+   * @property {variable} --density Theme-authoring hook to override base line height density.
    * @property {variable} --font-text-size Theme-authoring hook to override base text size (drives `--base-size`).
-   * @property {variable} --font-line-width Theme-authoring hook to override the default reading column measure: `--prose-width` reads it. The Obsidian plugin uses the same value as its editor width.
+   * @property {variable} --reading-width Theme-authoring hook to override the default reading column measure: `--prose-width` reads it.
    * @property {variable} --font-header-weight Theme-authoring hook to override the heading weight anchor: `--font-weight-header` reads it.
-   * @property {variable} --corner Theme-authoring hook to override base border radius.
+   * @property {variable} --radius Theme-authoring hook to override base border radius.
    */
 }
 
@@ -582,7 +579,7 @@
   #{$stnd-theme-scope},
   :root[data-theme],
   [data-theme] {
-    --optical-ratio: var(--font-ratio-mobile, var(--ratio-halfstep));
+    --optical-ratio: var(--ratio-mobile, var(--ratio-halfstep));
     --font-size: var(--font-size-mobile);
     --page-padding: var(--page-padding-mobile, var(--space-d2)) !important;
     --prose-full: 0px !important;

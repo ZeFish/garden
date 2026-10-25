@@ -60,7 +60,7 @@ body.stnd-eink-active * {
 
     --prose-width: 40rem;
     --file-line-width: 40rem;
-    --font-line-width: 40rem;
+    --reading-width: 40rem;
 
     --bold-weight: 600;
 }

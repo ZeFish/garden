@@ -66,9 +66,9 @@ Your essay begins here.
 <a id="typography"></a>
 | `font-header` | font-family string | Theme default | Typographic stack for titles and headings. |
 | `font-text` | font-family string | Theme default | Typographic stack for reading body prose. |
-| `optical-ratio` | number | Theme default | Modular typographic scale ratio. |
-| `font-density` | number | Theme default | Vertical baseline grid and line-height multiplier. |
-| `line-width` | CSS length | Theme default | Maximum reading measure for body paragraphs. |
+| `ratio` | number | Theme default | Modular typographic scale ratio. |
+| `density` | number | Theme default | Vertical baseline grid and line-height multiplier. |
+| `reading-width` | CSS length | Theme default | Maximum reading measure for body paragraphs. |
 | `color-light-accent` | CSS color | — | Dedicated accent color for light mode. |
 | `color-light-foreground` | CSS color | — | Dedicated ink color for light mode. |
 | `color-light-background` | CSS color | — | Dedicated paper color for light mode. |

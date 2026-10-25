@@ -376,6 +376,11 @@ test("conformance: removed tokens are completely absent from consumers and frame
     "--color-dark-accent-complementary",
     "--color-light-on-accent",
     "--color-dark-on-accent",
+    "--font-ratio",
+    "--font-ratio-mobile",
+    "--font-density",
+    "--font-line-width",
+    "--corner",
   ];
 
   const candidateDirs = [

@@ -38,9 +38,9 @@ The CSS layers (`stnd-typography`, `stnd-color`, `stnd-vertical-rhythm`) read th
 | `font-header` | `--font-header` | Heading font (H1–H6, inline title). Auto-imports. |
 | `font-monospace` | `--font-monospace` | Code block font. Auto-imports. |
 | `font-interface` | `--font-interface` | Obsidian UI font. Auto-imports. |
-| `optical-ratio` | `--optical-ratio` | Modular type scale ratio (`1.333` = perfect fourth, `1.25` = major third). |
-| `font-density` | `--font-density` | Line height multiplier for body text. |
-| `prose-width` | `--prose-width` | Maximum reading line width (`35rlh`, `680px`, etc.). |
+| `ratio` | `--ratio` | Modular type scale ratio (`1.333` = perfect fourth, `1.25` = major third). |
+| `density` | `--density` | Line height multiplier and vertical cadence for body text. |
+| `reading-width` | `--reading-width` | Maximum reading line width (`35rlh`, `680px`, `42rem`, etc.). |
 | `font-weight` | `--font-weight` | Body text weight. |
 | `font-weight-bold` | `--font-weight-bold` | Bold text weight. |
 | `font-header-weight` | `--font-weight-header` | Weight for all heading levels. |
@@ -61,9 +61,9 @@ The CSS layers (`stnd-typography`, `stnd-color`, `stnd-vertical-rhythm`) read th
 ```yaml
 font-text: "EB Garamond"
 font-header: "EB Garamond"
-optical-ratio: 1.25
-font-density: 1.8
-line-width: "38rlh"
+ratio: 1.25
+density: 1.8
+reading-width: "38rlh"
 font-header-weight: 400
 font-header-letter-spacing: "-0.02em"
 ```
@@ -207,7 +207,7 @@ body.stnd-reading .markdown-preview-view {
 }
 
 body.stnd-editing {
-  --font-density: 1.4;
+  --density: 1.4;
 }
 
 body.cssclass-wide .workspace-leaf-content {

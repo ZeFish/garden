@@ -37,7 +37,7 @@ tokens:
   color-light-muted: var(--color-foreground)
   color-dark-foreground: "#ccc"
   optical-ratio: var(--ratio-golden)
-  mobile-font-ratio: var(--ratio-golden)
+  ratio-mobile: var(--ratio-golden)
   font-monospace: "\"IBM Plex Mono\", monospace"
   font-text: "\"Inter\", sans-serif"
   font-header-weight: "900"
@@ -46,7 +46,7 @@ tokens:
   color-surface: var(--color-background)
   font-interface: Inter
   prose-width: 38rem
-  font-ratio: "1.25"
-  font-density: "1.45"
+  ratio: "1.25"
+  density: "1.45"
   shadow-raised: 0
   shadow-lift: "inset 0 calc(var(--stroke-width) * -1) 0 0 var(--color-border)"

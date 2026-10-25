@@ -95,8 +95,8 @@ The Standard design system uses CSS custom properties as its backbone. These tok
 | `--font-weight` | Body text weight | `400` |
 | `--font-weight-bold` | Bold text weight | `700` |
 | `--font-feature` | OpenType features | `"liga", "kern"` |
-| `--optical-ratio` | Modular type scale | `1.33` |
-| `--font-density` | Line height multiplier | `1.5` |
+| `--ratio` | Modular type scale | `1.33` |
+| `--density` | Line height multiplier | `1.5` |
 
 ### Colors
 
@@ -166,8 +166,8 @@ body {
     --font-header: "Forrest";
     --font-weight-header: 800;
     --font-header-letter-spacing: 0em;
-    --optical-ratio: 1.5;
-    --font-density: 1.8;
+    --ratio: 1.5;
+    --density: 1.8;
 }
 ```
 ````

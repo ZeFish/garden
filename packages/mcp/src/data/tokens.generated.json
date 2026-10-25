@@ -1,17 +1,17 @@
 [
   {
     "name": "--color-light-background",
-    "description": "Light mode root page background seed (`white`).",
+    "description": "Light mode root page background seed (`#faf8f2`). Warm archival stock — felt rather than perceived, never clinical pure white.",
     "category": "token",
     "sourceFile": "_standard-01-token.scss",
-    "defaultValue": "white"
+    "defaultValue": "#faf8f2"
   },
   {
     "name": "--color-light-foreground",
-    "description": "Light mode root text foreground seed (`#262626`). Derives dark mode seeds and the full 10-hue chromatic wheel.",
+    "description": "Light mode root text foreground seed (`#221f1c`). Warm carbon printer's ink — never pure black. Derives dark mode seeds and the full 10-hue chromatic wheel.",
     "category": "token",
     "sourceFile": "_standard-01-token.scss",
-    "defaultValue": "#262626"
+    "defaultValue": "#221f1c"
   },
   {
     "name": "--tooltip-background",
@@ -29,10 +29,17 @@
   },
   {
     "name": "--optical-ratio",
-    "description": "Modular scale ratio. Resolves theme hook `--font-ratio` with fallback to `--ratio-silver`.",
+    "description": "Modular scale ratio. Resolves theme hook `--ratio` with fallback to `--ratio-silver`.",
     "category": "token",
     "sourceFile": "_standard-01-token.scss",
-    "defaultValue": "1.125 !important"
+    "defaultValue": "var(--ratio, var(--ratio-silver))"
+  },
+  {
+    "name": "--ratio-mobile",
+    "description": "Theme-authoring hook to override the optical modular scale factor on mobile viewports (`var(--ratio-halfstep)`).",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "var(--ratio-halfstep)"
   },
   {
     "name": "--physics-slope",
@@ -64,10 +71,10 @@
   },
   {
     "name": "--density-base",
-    "description": "Reading density base resolving from `--font-density` or `--optical-ratio`.",
+    "description": "Reading density base resolving from `--density` or `--optical-ratio`.",
     "category": "token",
     "sourceFile": "_standard-01-token.scss",
-    "defaultValue": "var(--font-density, var(--optical-ratio))"
+    "defaultValue": "var(--density, var(--optical-ratio))"
   },
   {
     "name": "--line-height",
@@ -124,6 +131,13 @@
     "category": "token",
     "sourceFile": "_standard-01-token.scss",
     "defaultValue": "clamp(1rem, 6vw, 4rem)"
+  },
+  {
+    "name": "--page-padding-mobile",
+    "description": "Compact page margin for mobile viewports (`var(--space-d2)`).",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss",
+    "defaultValue": "var(--space-d2)"
   },
   {
     "name": "--gap-grid-img",
@@ -224,7 +238,7 @@
     "description": "Macro border radius for cards, dialogs, and large containers.",
     "category": "token",
     "sourceFile": "_standard-01-token.scss",
-    "defaultValue": "var(--corner, var(--trim))"
+    "defaultValue": "var(--trim)"
   },
   {
     "name": "--radius-sm",
@@ -497,7 +511,7 @@
     "description": "Optimal reading line length (approx. 65 characters / `42rem`).",
     "category": "token",
     "sourceFile": "_standard-01-token.scss",
-    "defaultValue": "var(--font-line-width, 42rem)"
+    "defaultValue": "var(--reading-width, 42rem)"
   },
   {
     "name": "--control-height-sm",
@@ -1113,14 +1127,19 @@
     "defaultValue": "var(--duration-standard) ease-in"
   },
   {
-    "name": "--font-ratio",
+    "name": "--ratio",
     "description": "Theme-authoring hook to override the optical modular scale factor (e.g. `1.414`).",
     "category": "token",
-    "sourceFile": "_standard-01-token.scss",
-    "defaultValue": "1.414) — --optical-ratio / --line-height are the\n     resolved, framework-consumed values. */\n  --optical-ratio: var(--font-ratio, var(--ratio-silver))"
+    "sourceFile": "_standard-01-token.scss"
   },
   {
-    "name": "--font-density",
+    "name": "--ratio-mobile",
+    "description": "Theme-authoring hook to override the optical modular scale factor on mobile viewports (`var(--ratio-halfstep)`).",
+    "category": "token",
+    "sourceFile": "_standard-01-token.scss"
+  },
+  {
+    "name": "--density",
     "description": "Theme-authoring hook to override base line height density.",
     "category": "token",
     "sourceFile": "_standard-01-token.scss"
@@ -1132,8 +1151,8 @@
     "sourceFile": "_standard-01-token.scss"
   },
   {
-    "name": "--font-line-width",
-    "description": "Theme-authoring hook to override the default reading column measure: `--prose-width` reads it. The Obsidian plugin uses the same value as its editor width.",
+    "name": "--reading-width",
+    "description": "Theme-authoring hook to override the default reading column measure: `--prose-width` reads it.",
     "category": "token",
     "sourceFile": "_standard-01-token.scss"
   },
@@ -1144,57 +1163,8 @@
     "sourceFile": "_standard-01-token.scss"
   },
   {
-    "name": "--corner",
+    "name": "--radius",
     "description": "Theme-authoring hook to override base border radius.",
-    "category": "token",
-    "sourceFile": "_standard-01-token.scss"
-  },
-  {
-    "name": "--color-light-red",
-    "defaultValue": "#b14c42",
-    "description": "",
-    "category": "token",
-    "sourceFile": "_standard-01-token.scss"
-  },
-  {
-    "name": "--color-light-orange",
-    "defaultValue": "#d78a5a",
-    "description": "",
-    "category": "token",
-    "sourceFile": "_standard-01-token.scss"
-  },
-  {
-    "name": "--color-light-yellow",
-    "defaultValue": "#c8a840",
-    "description": "",
-    "category": "token",
-    "sourceFile": "_standard-01-token.scss"
-  },
-  {
-    "name": "--color-light-green",
-    "defaultValue": "#5e9d80",
-    "description": "",
-    "category": "token",
-    "sourceFile": "_standard-01-token.scss"
-  },
-  {
-    "name": "--color-light-cyan",
-    "defaultValue": "#6ba4b6",
-    "description": "",
-    "category": "token",
-    "sourceFile": "_standard-01-token.scss"
-  },
-  {
-    "name": "--color-light-blue",
-    "defaultValue": "#4f81a4",
-    "description": "",
-    "category": "token",
-    "sourceFile": "_standard-01-token.scss"
-  },
-  {
-    "name": "--color-light-magenta",
-    "defaultValue": "#7a6c91",
-    "description": "",
     "category": "token",
     "sourceFile": "_standard-01-token.scss"
   },
@@ -1206,7 +1176,7 @@
   },
   {
     "name": "--color-light-background",
-    "description": "The root light background seed (default `white`).",
+    "description": "The root light background seed (`#faf8f2`).",
     "category": "color",
     "sourceFile": "_standard-02-color.scss"
   },
@@ -1358,57 +1328,64 @@
     "name": "--color-light-red",
     "description": "Error / Red (+25° hue offset).",
     "category": "color",
-    "sourceFile": "_standard-02-color.scss"
+    "sourceFile": "_standard-02-color.scss",
+    "defaultValue": "oklch(\n    from var(--color-light-foreground) clamp(0.55, l, 0.65) max(0.16, c)\n      calc((h * 0.08) + 25)\n  )"
   },
   {
     "name": "--color-light-orange",
     "description": "Attention / Orange (+55° hue offset).",
     "category": "color",
-    "sourceFile": "_standard-02-color.scss"
+    "sourceFile": "_standard-02-color.scss",
+    "defaultValue": "oklch(\n    from var(--color-light-foreground) clamp(0.64, l, 0.7) max(0.15, c)\n      calc((h * 0.08) + 55)\n  )"
   },
   {
     "name": "--color-light-yellow",
     "description": "Warning / Yellow (+85° hue offset).",
     "category": "color",
-    "sourceFile": "_standard-02-color.scss"
+    "sourceFile": "_standard-02-color.scss",
+    "defaultValue": "oklch(\n    from var(--color-light-foreground) clamp(0.7, l, 0.76) max(0.14, c)\n      calc((h * 0.08) + 82)\n  )"
   },
   {
     "name": "--color-light-green",
     "description": "Success / Green (+145° hue offset).",
     "category": "color",
-    "sourceFile": "_standard-02-color.scss"
+    "sourceFile": "_standard-02-color.scss",
+    "defaultValue": "oklch(\n    from var(--color-light-foreground) clamp(0.56, l, 0.64) max(0.11, c)\n      calc((h * 0.08) + 152)\n  )"
   },
   {
     "name": "--color-light-cyan",
     "description": "Info / Cyan (+190° hue offset).",
     "category": "color",
-    "sourceFile": "_standard-02-color.scss"
+    "sourceFile": "_standard-02-color.scss",
+    "defaultValue": "oklch(\n    from var(--color-light-foreground) clamp(0.58, l, 0.66) max(0.09, c)\n      calc((h * 0.08) + 195)\n  )"
   },
   {
     "name": "--color-light-blue",
     "description": "Link / Blue (+240° hue offset).",
     "category": "color",
-    "sourceFile": "_standard-02-color.scss"
+    "sourceFile": "_standard-02-color.scss",
+    "defaultValue": "oklch(\n    from var(--color-light-foreground) clamp(0.5, l, 0.6) max(0.12, c)\n      calc((h * 0.08) + 245)\n  )"
   },
   {
     "name": "--color-light-magenta",
     "description": "Magic / Magenta (+300° hue offset).",
     "category": "color",
-    "sourceFile": "_standard-02-color.scss"
+    "sourceFile": "_standard-02-color.scss",
+    "defaultValue": "oklch(\n    from var(--color-light-foreground) clamp(0.55, l, 0.65) max(0.14, c)\n      calc((h * 0.08) + 325)\n  )"
   },
   {
     "name": "--color-light-purple",
     "description": "Purple (+270° hue offset).",
     "category": "color",
     "sourceFile": "_standard-02-color.scss",
-    "defaultValue": "oklch(\n    from var(--color-light-foreground) clamp(0.65, l, 0.7) max(0.12, c)\n      calc(h + 270)\n  )"
+    "defaultValue": "oklch(\n    from var(--color-light-foreground) clamp(0.52, l, 0.62) max(0.13, c)\n      calc((h * 0.08) + 290)\n  )"
   },
   {
     "name": "--color-light-pink",
     "description": "Pink (+350° hue offset).",
     "category": "color",
     "sourceFile": "_standard-02-color.scss",
-    "defaultValue": "oklch(\n    from var(--color-light-foreground) clamp(0.65, l, 0.7) max(0.12, c)\n      calc(h + 350)\n  )"
+    "defaultValue": "oklch(\n    from var(--color-light-foreground) clamp(0.62, l, 0.7) max(0.14, c)\n      calc((h * 0.08) + 350)\n  )"
   },
   {
     "name": "--color-light-brown",
@@ -1422,7 +1399,7 @@
     "description": "Triadic accent (+120°).",
     "category": "color",
     "sourceFile": "_standard-02-color.scss",
-    "defaultValue": "oklch(\n    from var(--color-light-foreground) calc(l + (0.65 - l) * min(1, c * 10))\n      min(0.2, c * 2) calc(h + 120)\n  )"
+    "defaultValue": "oklch(\n    from var(--color-light-foreground) 0.54\n      max(0.17, min(0.2, c * 2)) calc((h * 0.08) + 28)\n  )"
   },
   {
     "name": "--color-light-accent-auto",
@@ -1443,63 +1420,63 @@
     "description": "Dark mode red (+25° hue offset).",
     "category": "color",
     "sourceFile": "_standard-02-color.scss",
-    "defaultValue": "oklch(\n    from var(--color-dark-foreground) clamp(0.55, l, 0.7) max(0.12, c)\n      calc(h + 25)\n  )"
+    "defaultValue": "oklch(\n    from var(--color-dark-foreground) clamp(0.62, l, 0.7) max(0.16, c)\n      calc((h * 0.08) + 25)\n  )"
   },
   {
     "name": "--color-dark-orange",
     "description": "Dark mode orange (+55° hue offset).",
     "category": "color",
     "sourceFile": "_standard-02-color.scss",
-    "defaultValue": "oklch(\n    from var(--color-dark-foreground) clamp(0.55, l, 0.7) max(0.12, c)\n      calc(h + 55)\n  )"
+    "defaultValue": "oklch(\n    from var(--color-dark-foreground) clamp(0.68, l, 0.74) max(0.15, c)\n      calc((h * 0.08) + 55)\n  )"
   },
   {
     "name": "--color-dark-yellow",
     "description": "Dark mode yellow (+85° hue offset).",
     "category": "color",
     "sourceFile": "_standard-02-color.scss",
-    "defaultValue": "oklch(\n    from var(--color-dark-foreground) clamp(0.55, l, 0.7) max(0.12, c)\n      calc(h + 85)\n  )"
+    "defaultValue": "oklch(\n    from var(--color-dark-foreground) clamp(0.75, l, 0.8) max(0.14, c)\n      calc((h * 0.08) + 82)\n  )"
   },
   {
     "name": "--color-dark-green",
     "description": "Dark mode green (+145° hue offset).",
     "category": "color",
     "sourceFile": "_standard-02-color.scss",
-    "defaultValue": "oklch(\n    from var(--color-dark-foreground) clamp(0.55, l, 0.7) max(0.12, c)\n      calc(h + 145)\n  )"
+    "defaultValue": "oklch(\n    from var(--color-dark-foreground) clamp(0.64, l, 0.72) max(0.11, c)\n      calc((h * 0.08) + 152)\n  )"
   },
   {
     "name": "--color-dark-cyan",
     "description": "Dark mode cyan (+190° hue offset).",
     "category": "color",
     "sourceFile": "_standard-02-color.scss",
-    "defaultValue": "oklch(\n    from var(--color-dark-foreground) clamp(0.55, l, 0.7) max(0.12, c)\n      calc(h + 190)\n  )"
+    "defaultValue": "oklch(\n    from var(--color-dark-foreground) clamp(0.66, l, 0.74) max(0.09, c)\n      calc((h * 0.08) + 195)\n  )"
   },
   {
     "name": "--color-dark-blue",
     "description": "Dark mode blue (+240° hue offset).",
     "category": "color",
     "sourceFile": "_standard-02-color.scss",
-    "defaultValue": "oklch(\n    from var(--color-dark-foreground) clamp(0.55, l, 0.7) max(0.12, c)\n      calc(h + 240)\n  )"
+    "defaultValue": "oklch(\n    from var(--color-dark-foreground) clamp(0.62, l, 0.7) max(0.12, c)\n      calc((h * 0.08) + 245)\n  )"
   },
   {
     "name": "--color-dark-magenta",
     "description": "Dark mode magenta (+300° hue offset).",
     "category": "color",
     "sourceFile": "_standard-02-color.scss",
-    "defaultValue": "oklch(\n    from var(--color-dark-foreground) clamp(0.55, l, 0.7) max(0.12, c)\n      calc(h + 300)\n  )"
+    "defaultValue": "oklch(\n    from var(--color-dark-foreground) clamp(0.64, l, 0.72) max(0.14, c)\n      calc((h * 0.08) + 325)\n  )"
   },
   {
     "name": "--color-dark-purple",
     "description": "Dark mode purple (+270° hue offset).",
     "category": "color",
     "sourceFile": "_standard-02-color.scss",
-    "defaultValue": "oklch(\n    from var(--color-dark-foreground) clamp(0.55, l, 0.7) max(0.12, c)\n      calc(h + 270)\n  )"
+    "defaultValue": "oklch(\n    from var(--color-dark-foreground) clamp(0.64, l, 0.72) max(0.13, c)\n      calc((h * 0.08) + 290)\n  )"
   },
   {
     "name": "--color-dark-pink",
     "description": "Dark mode pink (+350° hue offset).",
     "category": "color",
     "sourceFile": "_standard-02-color.scss",
-    "defaultValue": "oklch(\n    from var(--color-dark-foreground) clamp(0.55, l, 0.7) max(0.12, c)\n      calc(h + 350)\n  )"
+    "defaultValue": "oklch(\n    from var(--color-dark-foreground) clamp(0.68, l, 0.76) max(0.14, c)\n      calc((h * 0.08) + 350)\n  )"
   },
   {
     "name": "--color-dark-brown",
@@ -1513,7 +1490,7 @@
     "description": "Dark triadic accent (+120°).",
     "category": "color",
     "sourceFile": "_standard-02-color.scss",
-    "defaultValue": "oklch(\n    from var(--color-dark-foreground) calc(l + (0.7 - l) * min(1, c * 10))\n      min(0.2, c * 2) calc(h + 120)\n  )"
+    "defaultValue": "oklch(\n    from var(--color-dark-foreground) 0.68\n      max(0.16, min(0.2, c * 2)) calc((h * 0.08) + 34)\n  )"
   },
   {
     "name": "--color-dark-accent-auto",

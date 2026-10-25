@@ -1184,7 +1184,7 @@ class StandardGardenView extends obsidian_1.ItemView {
       "font-header-letter-spacing": "Letter spacing",
       "font-header-line-height": "Line height",
       "font-header-style": "Heading style",
-      "font-density": "Font density",
+      "density": "Density",
       "optical-ratio": "Optical ratio",
       "line-width": "Line width",
       "body-max-width": "Max width",
