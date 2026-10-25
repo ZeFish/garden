@@ -1349,7 +1349,7 @@
     onpointerleave={requestCloseLab}
   >
     <!-- ═══════════ HEADER ═══════════ -->
-    <header>
+    <header class="panel-head">
       <div class="lab-header-title">
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -1364,7 +1364,7 @@
             d="M221.6,199.77,160,96.92V40h8a8,8,0,0,0,0-16H88a8,8,0,0,0,0,16h8V96.92L34.4,199.77A16,16,0,0,0,48.13,224H207.87a16,16,0,0,0,13.73-24.23ZM110.86,103.25A7.93,7.93,0,0,0,112,99.14V40h32V99.14a7.93,7.93,0,0,0,1.14,4.11L183.36,167c-12.19,2.31-26.07-.37-41.19-8.19-19-9.82-35.87-12.48-50.25-8.23ZM48.13,208l24.51-40.91c11.79-4.76,25.75-2.66,43.1,6.31,15.65,8.09,30.12,11.66,43.18,10.67a63.36,63.36,0,0,0,15.46-3L207.87,208Z"
           />
         </svg>
-        <h2>stnd lab</h2>
+        <h2 class="panel-brand font-bold text-sm">stnd lab</h2>
         {#if version}<span class="lab-version">v{version}</span>{/if}
       </div>
       <div class="lab-header-meta">
@@ -1405,10 +1405,10 @@
     </header>
 
     <!-- ═══════════ SCROLLABLE BODY ═══════════ -->
-    <div class="lab-body">
+    <div class="panel-scroll lab-body">
       <!-- ─── THEME ─── -->
-      <section class="lab-section">
-        <button class="lab-section-head" onclick={() => toggleSection("theme")}>
+      <section class="panel-group-block lab-section">
+        <button class="panel-group lab-section-head" onclick={() => toggleSection("theme")}>
           <span class="lab-section-arrow" class:open={sectionsOpen.theme}
             >▶</span
           >
@@ -1420,7 +1420,7 @@
               <label class="lab-field-label" for="lab-preset">Preset</label>
               <select
                 id="lab-preset"
-                class="lab-select"
+                class="small w-full"
                 value={theme}
                 onchange={onThemeChange}
               >
@@ -1436,9 +1436,9 @@
       </section>
 
       <!-- ─── COLORS ─── -->
-      <section class="lab-section">
+      <section class="panel-group-block lab-section">
         <button
-          class="lab-section-head"
+          class="panel-group lab-section-head"
           onclick={() => toggleSection("colors")}
         >
           <span class="lab-section-arrow" class:open={sectionsOpen.colors}
@@ -1463,7 +1463,7 @@
                 <input
                   id="lab-bg-text"
                   type="text"
-                  class="lab-text-input"
+                  class="small w-full"
                   value={seedBg}
                   spellcheck="false"
                   placeholder="e.g. oklch(0.23 0.02 67)"
@@ -1487,7 +1487,7 @@
                 <input
                   id="lab-fg-text"
                   type="text"
-                  class="lab-text-input"
+                  class="small w-full"
                   value={seedFg}
                   spellcheck="false"
                   placeholder="e.g. #262626"
@@ -1511,7 +1511,7 @@
                 <input
                   id="lab-accent-text"
                   type="text"
-                  class="lab-text-input"
+                  class="small w-full"
                   value={seedAccent}
                   spellcheck="false"
                   placeholder="e.g. oklch(0.65 0.22 355)"
@@ -1687,9 +1687,9 @@
       </section>
 
       <!-- ─── TYPOGRAPHY ─── -->
-      <section class="lab-section">
+      <section class="panel-group-block lab-section">
         <button
-          class="lab-section-head"
+          class="panel-group lab-section-head"
           onclick={() => toggleSection("typography")}
         >
           <span class="lab-section-arrow" class:open={sectionsOpen.typography}
@@ -1860,8 +1860,8 @@
       </section>
 
       <!-- ─── DEBUG ─── -->
-      <section class="lab-section">
-        <button class="lab-section-head" onclick={() => toggleSection("debug")}>
+      <section class="panel-group-block lab-section">
+        <button class="panel-group lab-section-head" onclick={() => toggleSection("debug")}>
           <span class="lab-section-arrow" class:open={sectionsOpen.debug}
             >▶</span
           >
@@ -1881,7 +1881,7 @@
             </label>
             <div class="lab-field mt-half">
               <button
-                class="lab-btn lab-btn-secondary w-full"
+                class="small secondary w-full"
                 onclick={() => {
                   document.cookie = "std_prefs=; Max-Age=0; path=/";
                   sessionStorage.removeItem("stnd-theme");
@@ -1906,8 +1906,8 @@
       </section>
 
       <!-- ─── LINKS ─── -->
-      <section class="lab-section">
-        <button class="lab-section-head" onclick={() => toggleSection("links")}>
+      <section class="panel-group-block lab-section">
+        <button class="panel-group lab-section-head" onclick={() => toggleSection("links")}>
           <span class="lab-section-arrow" class:open={sectionsOpen.links}
             >▶</span
           >
@@ -1915,43 +1915,49 @@
         </button>
         {#if sectionsOpen.links}
           <div class="lab-section-body" transition:slide>
-            <div class="lab-links">
-              <a
-                href="https://stnd.build/playground"
-                target="_blank"
-                rel="noopener"
-                class="lab-link"
-              >
-                ↗ Playground
-              </a>
-              <a
-                href="https://stnd.build"
-                target="_blank"
-                rel="noopener"
-                class="lab-link"
-              >
-                ↗ Manual
-              </a>
-              <a
-                href="https://stnd.build/icons"
-                target="_blank"
-                rel="noopener"
-                class="lab-link"
-              >
-                ↗ Icons
-              </a>
-            </div>
+            <ul class="list no-rhythm">
+              <li>
+                <a
+                  href="https://stnd.build/playground"
+                  target="_blank"
+                  rel="noopener"
+                  class="item"
+                >
+                  ↗ Playground
+                </a>
+              </li>
+              <li>
+                <a
+                  href="https://stnd.build"
+                  target="_blank"
+                  rel="noopener"
+                  class="item"
+                >
+                  ↗ Manual
+                </a>
+              </li>
+              <li>
+                <a
+                  href="https://stnd.build/icons"
+                  target="_blank"
+                  rel="noopener"
+                  class="item"
+                >
+                  ↗ Icons
+                </a>
+              </li>
+            </ul>
           </div>
         {/if}
       </section>
     </div>
 
     <!-- ═══════════ FOOTER ═══════════ -->
-    <footer>
-      <button class="lab-btn lab-btn-secondary" onclick={resetAll}>
+    <footer class="panel-foot">
+      <button class="small secondary" onclick={resetAll}>
         Reset{modCount > 0 ? ` (${modCount})` : ""}
       </button>
-      <button class="lab-btn lab-btn-primary" onclick={copyCSS}>
+      <button class="small primary" onclick={copyCSS}>
         Copy CSS
       </button>
     </footer>
@@ -2029,10 +2035,11 @@
         env(safe-area-inset-bottom, 0px)
     );
     margin: 0;
-    padding: 0;
+    padding: var(--panel-padding, var(--panel-pad, 8px));
 
     color: var(--color-foreground);
-    font: var(--lab-font-size) / 1.5 var(--font-monospace);
+    font-family: var(--font-interface);
+    font-size: var(--scale-d2);
     border-radius: var(--panel-radius, 9px);
     display: flex;
     flex-direction: column;
@@ -2053,25 +2060,21 @@
     }
   }
 
-  /* Reset children to Lab font, allowing explicit font-family previews to win */
   .lab-sidebar * {
     box-sizing: border-box;
     transition: opacity 0s !important;
   }
-  .lab-sidebar *:not([style*="font-family"]) {
-    font-family: var(--font-monospace);
-  }
 
   /* ═══════════ HEADER ═══════════ */
-  .lab-pane > header {
+  .panel-head {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
-    gap: 0;
-    padding: var(--space-d4) var(--space-d2);
-    border-bottom: var(--border);
+    justify-content: space-between;
+    min-height: calc(var(--space) + var(--space-half));
+    gap: var(--space-d4);
     flex-shrink: 0;
-    background: var(--color-surface-raised);
+    padding-bottom: var(--space-d4);
+    border-bottom: var(--border);
   }
   .lab-header-title {
     display: flex;
@@ -2084,64 +2087,86 @@
     color: var(--color-accent);
     flex-shrink: 0;
   }
-  .lab-pane > header h2 {
-    font-size: var(--scale-d2) !important;
-    line-height: 1 !important;
+  .lab-header-title h2 {
+    font-family: var(--font-interface);
+    font-size: var(--scale-d2);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-foreground);
+    margin: 0;
+    line-height: 1;
   }
   .lab-version {
-    font-size: var(--scale-d3) !important;
-    color: var(--text-muted);
+    font-size: var(--scale-d3);
+    color: var(--color-subtle);
+    font-family: var(--font-monospace);
   }
   .lab-header-meta {
     display: flex;
     align-items: center;
-    gap: var(--trim);
+    gap: var(--space-d4);
   }
 
   /* ═══════════ SCROLLABLE BODY ═══════════ */
-  .lab-body {
+  .panel-scroll.lab-body {
     flex: 1;
     overflow-y: auto;
     overflow-x: hidden;
-    gap: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-d4);
+    padding: var(--space-d4) 0;
+    -webkit-overflow-scrolling: touch;
   }
-  .lab-body::-webkit-scrollbar {
+  .panel-scroll.lab-body::-webkit-scrollbar {
     width: 4px;
   }
-  .lab-body::-webkit-scrollbar-track {
+  .panel-scroll.lab-body::-webkit-scrollbar-track {
     background: transparent;
   }
-  .lab-body::-webkit-scrollbar-thumb {
+  .panel-scroll.lab-body::-webkit-scrollbar-thumb {
     background: color-mix(in srgb, var(--color-foreground) 15%, transparent);
     border-radius: 2px;
   }
 
   /* ═══════════ SECTIONS ═══════════ */
   .lab-section {
-    box-shadow: var(--shadow-ring);
+    border-radius: var(--radius-sm);
+    border: var(--border);
+    overflow: hidden;
+    background: var(--color-surface);
   }
   .lab-section-head {
     all: unset;
     display: flex;
     align-items: center;
-    gap: 0;
+    gap: var(--space-d6);
     width: 100%;
-    padding: var(--space-d6) 0;
+    padding: var(--space-d4) var(--space-d2);
+    box-sizing: border-box;
     cursor: pointer;
     user-select: none;
+    font-family: var(--font-interface);
+    font-size: var(--scale-d3);
+    font-weight: var(--font-weight-bold);
+    letter-spacing: var(--tracking-open);
+    text-transform: uppercase;
+    color: var(--color-subtle);
     background: var(--color-surface);
-    box-shadow: var(--shadow);
+    transition:
+      background var(--duration-instant) var(--ease-soft),
+      color var(--duration-instant) var(--ease-soft);
   }
   .lab-section-head:hover {
-    background: var(--color-surface);
+    background: var(--color-hover);
+    color: var(--color-foreground);
   }
 
   .lab-section-arrow {
-    font-size: var(--scale-d4) !important;
-    color: var(--text-subtle);
+    font-size: var(--scale-d4);
+    color: var(--color-subtle);
     transition: transform var(--transition);
     flex-shrink: 0;
-    width: var(--space);
     display: inline-flex;
     justify-content: center;
   }
@@ -2150,17 +2175,16 @@
   }
 
   .lab-section-title {
-    font-size: var(--scale-d4) !important;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--text-muted);
+    font-size: inherit;
+    font-weight: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
   }
 
   .lab-section-body {
-    padding: var(--space-d2) var(--space);
-    background: var(--color-surface);
-    box-shadow: var(--shadow);
+    padding: var(--space-d3) var(--space-d2);
+    border-top: var(--border);
+    background: var(--color-surface-sunken);
   }
 
   /* ═══════════ FIELDS ═══════════ */
@@ -2168,8 +2192,8 @@
     margin-bottom: var(--space-half);
     display: grid;
     min-height: var(--space);
-    grid-template-columns: 80px 1fr;
-    gap: 0;
+    grid-template-columns: 84px 1fr;
+    gap: var(--space-d4);
     align-items: center;
   }
   .lab-field:last-child {
@@ -2178,19 +2202,12 @@
 
   .lab-field-label {
     display: block;
-    font-size: var(--scale-d5) !important;
-    color: var(--color-muted);
+    font-size: var(--scale-d4);
+    color: var(--color-subtle);
     text-transform: uppercase;
+    letter-spacing: var(--tracking-open);
+    font-weight: var(--font-weight-bold);
     line-height: 1;
-  }
-
-  /* ═══════════ TEXT INPUT ═══════════ */
-  .lab-text-input {
-    width: 100%;
-    font-size: var(--scale-d4) !important;
-    line-height: 1 !important;
-    transition: all var(--transition);
-    margin: 0 !important;
   }
 
   /* ═══════════ COLOR ROW & SWATCH ═══════════ */
@@ -2216,10 +2233,6 @@
   }
   .lab-swatch.active {
     box-shadow: 0 0 0 2px var(--color-accent);
-  }
-  .lab-color-row .lab-text-input {
-    flex: 1;
-    min-width: 0;
   }
 
   /* ═══════════ OKLCH COLOR PICKER ═══════════ */
@@ -2363,15 +2376,15 @@
     transform: scale(1.15);
   }
 
-  /* ═══════════ SELECT ═══════════ */
-  .lab-select {
-    font-size: var(--scale-d4) !important;
-  }
-  .lab-select:focus {
-    border-color: var(--color-accent);
+  /* ═══════════ SLIDERS & READOUT ═══════════ */
+  .lab-readout {
+    font-family: var(--font-monospace);
+    font-size: var(--scale-d3);
+    color: var(--color-subtle);
+    min-width: 5ch;
+    text-align: right;
   }
 
-  /* ═══════════ SLIDERS ═══════════ */
   /* ═══════════ FONT DROPDOWN ═══════════ */
   .lab-font-field {
     position: relative;
@@ -2384,34 +2397,18 @@
     width: 100%;
   }
 
-  /* ═══════════ LINKS ═══════════ */
-  .lab-links {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-d4);
-  }
-
-  .lab-link {
-    font-size: var(--scale-d4) !important;
-    color: var(--color-accent);
-    text-decoration: none;
-    padding: var(--space-d4) 0;
-    transition: opacity var(--transition-fast);
-
-    &:hover {
-      opacity: 0.7;
-    }
-  }
-
   /* ═══════════ FOOTER ═══════════ */
-  .lab-pane > footer {
+  .panel-foot {
     display: flex;
-    justify-content: space-evenly;
+    align-items: center;
+    justify-content: space-between;
     gap: var(--space-half);
-    padding: var(--space-half) var(--space);
-    box-shadow: var(--shadow);
+    padding-top: var(--space-d4);
+    border-top: var(--border);
     flex-shrink: 0;
-    background: var(--color-surface-raised);
+  }
+  .panel-foot button {
+    flex: 1;
   }
 
   /* ═══════════ RESPONSIVE ═══════════ */
