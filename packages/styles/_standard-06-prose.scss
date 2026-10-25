@@ -89,7 +89,7 @@
     margin-inline: 0;
     grid-template-columns:
       [full-start hero-start wide-start content-start] min(100%, var(--prose-width))
-      [content-end wide-end] 1fr [hero-end full-end];
+      [content-end wide-end] var(--prose-full, minmax(0, 1fr)) [hero-end full-end];
   }
 
   grid-template-columns:
