@@ -1,5 +1,11 @@
 # @stnd/lab
 
+## 1.10.2
+
+### Patch Changes
+
+- Auto-bumped @stnd/lab due to modified code.
+
 ## 1.10.1
 
 ### Patch Changes
