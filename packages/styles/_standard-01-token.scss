@@ -45,6 +45,7 @@
    * @description Core measurements governing typography and vertical cadence. Includes fluid viewport scaling and baseline rhythm anchoring.
    *
    * @property {variable} --optical-ratio Modular scale ratio. Resolves theme hook `--font-ratio` with fallback to `--ratio-silver`.
+   * @property {variable} --font-ratio-mobile Theme-authoring hook to override the optical modular scale factor on mobile viewports (`var(--ratio-halfstep)`).
    * @property {variable} --physics-slope Ratio growth physics slope derived from optical ratio (`max(calc(var(--optical-ratio) - 1), 0.15)`).
    * @property {variable} --fluid-growth Viewport-responsive growth increment beyond wide screens (`0px`).
    * @property {variable} --base-size Root font size base (defaults to `--font-text-size` or `1rem`) (`var(--font-text-size, 1rem)`).
@@ -62,6 +63,7 @@
      e.g. --font-ratio: 1.414) — --optical-ratio / --line-height are the
      resolved, framework-consumed values. */
   --optical-ratio: var(--font-ratio, var(--ratio-silver));
+  --font-ratio-mobile: var(--ratio-halfstep);
 
   /* Fluid typography slopes: the optical ratio drives responsiveness */
   --physics-slope: max(calc(var(--optical-ratio) - 1), 0.15);
@@ -580,6 +582,7 @@
   #{$stnd-theme-scope},
   :root[data-theme],
   [data-theme] {
+    --optical-ratio: var(--font-ratio-mobile, var(--ratio-halfstep));
     --font-size: var(--font-size-mobile);
     --page-padding: var(--page-padding-mobile, var(--space-d2)) !important;
     --prose-full: 0px !important;
