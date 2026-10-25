@@ -2129,20 +2129,19 @@
     border-radius: 2px;
   }
 
-  /* ═══════════ SECTIONS ═══════════ */
+  /* ═══════════ SECTIONS (Reveal Collapsible Group style) ═══════════ */
   .lab-section {
-    border-radius: var(--radius-sm);
-    border: var(--border);
-    overflow: hidden;
-    background: var(--color-surface);
+    display: flex;
+    flex-direction: column;
+    gap: 0;
   }
   .lab-section-head {
     all: unset;
     display: flex;
     align-items: center;
-    gap: var(--space-d6);
+    gap: var(--space-d3);
     width: 100%;
-    padding: var(--space-d4) var(--space-d2);
+    padding: var(--space-d4) 0;
     box-sizing: border-box;
     cursor: pointer;
     user-select: none;
@@ -2152,22 +2151,28 @@
     letter-spacing: var(--tracking-open);
     text-transform: uppercase;
     color: var(--color-subtle);
-    background: var(--color-surface);
-    transition:
-      background var(--duration-instant) var(--ease-soft),
-      color var(--duration-instant) var(--ease-soft);
+    background: transparent;
+    transition: color var(--transition-fast);
   }
   .lab-section-head:hover {
-    background: var(--color-hover);
     color: var(--color-foreground);
+  }
+  .lab-section-head::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--color-border);
+    opacity: 0.6;
+    margin-left: var(--space-d2);
   }
 
   .lab-section-arrow {
     font-size: var(--scale-d4);
     color: var(--color-subtle);
-    transition: transform var(--transition);
+    transition: transform var(--transition-fast);
     flex-shrink: 0;
     display: inline-flex;
+    align-items: center;
     justify-content: center;
   }
   .lab-section-arrow.open {
@@ -2179,42 +2184,53 @@
     font-weight: inherit;
     letter-spacing: inherit;
     text-transform: inherit;
+    white-space: nowrap;
   }
 
   .lab-section-body {
-    padding: var(--space-d3) var(--space-d2);
-    border-top: var(--border);
-    background: var(--color-surface-sunken);
+    padding: var(--space-d3) 0 var(--space-d2) var(--space-d2);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-d3);
   }
 
-  /* ═══════════ FIELDS ═══════════ */
+  /* ═══════════ FIELDS (Reveal SliderRow style) ═══════════ */
   .lab-field {
-    margin-bottom: var(--space-half);
-    display: grid;
-    min-height: var(--space);
-    grid-template-columns: 84px 1fr;
-    gap: var(--space-d4);
+    display: flex;
     align-items: center;
+    gap: var(--space-d3);
+    min-height: 24px;
+    margin-bottom: var(--space-d4);
   }
   .lab-field:last-child {
     margin-bottom: 0;
   }
 
   .lab-field-label {
-    display: block;
+    width: 5.5rem;
+    flex-shrink: 0;
     font-size: var(--scale-d4);
     color: var(--color-subtle);
     text-transform: uppercase;
     letter-spacing: var(--tracking-open);
     font-weight: var(--font-weight-bold);
     line-height: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   /* ═══════════ COLOR ROW & SWATCH ═══════════ */
   .lab-color-row {
     display: flex;
     align-items: center;
-    gap: var(--trim);
+    gap: var(--space-d3);
+    flex: 1;
+    min-width: 0;
+  }
+  .lab-color-row input {
+    flex: 1;
+    min-width: 0;
   }
   .lab-swatch {
     all: unset;
@@ -2393,8 +2409,13 @@
   .lab-slider-wrapper {
     display: flex;
     align-items: center;
-    gap: var(--space-half);
-    width: 100%;
+    gap: var(--space-d3);
+    flex: 1;
+    min-width: 0;
+  }
+  .lab-slider-wrapper input[type="range"] {
+    flex: 1;
+    min-width: 0;
   }
 
   /* ═══════════ FOOTER ═══════════ */

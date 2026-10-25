@@ -802,12 +802,21 @@ for (const item of sorted) {
     height: calc(var(--space) - var(--trim));
     display: flex;
     align-items: center;
+    gap: var(--space-d2);
     font-family: var(--font-interface);
     font-size: var(--scale-d3);
     font-weight: var(--font-weight-bold);
     letter-spacing: var(--tracking-open);
     text-transform: uppercase;
     color: var(--color-subtle);
+  }
+  .panel-group::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--color-border);
+    opacity: 0.6;
+    margin-left: var(--space-d2);
   }
 
   .stnd-panel :global(.item) {
