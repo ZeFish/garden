@@ -299,7 +299,7 @@ const renderedItems = safeItems.map((item) => {
     overflow: hidden;
   }
 
-  :global(body > main:first-of-type) {
+  :global(main:first-of-type) {
     padding-block-start: calc(var(--page-padding) + var(--space-3));
   }
 
@@ -308,8 +308,8 @@ const renderedItems = safeItems.map((item) => {
   .stnd-header {
     position: fixed;
     top: 0;
-    left: 0;
-    right: 0;
+    left: var(--panel-left-width, 0px);
+    right: var(--panel-right-width, 0px);
     z-index: 300;
     min-height: 0;
     padding-inline: var(--page-padding);
@@ -319,6 +319,8 @@ const renderedItems = safeItems.map((item) => {
     backdrop-filter: var(--filter-glass);
     border-bottom: var(--border);
     transition:
+      left var(--transition),
+      right var(--transition),
       transform var(--transition-slow),
       background var(--transition-slow),
       backdrop-filter var(--transition-slow),
@@ -526,13 +528,21 @@ const renderedItems = safeItems.map((item) => {
   }
 
   .stnd-slot-bl {
-    left: var(--page-padding);
+    left: calc(var(--panel-left-width, 0px) + var(--page-padding));
     right: auto;
+    transition:
+      left var(--transition),
+      transform var(--duration-slow) var(--ease-stnd),
+      opacity var(--duration-slow) var(--ease-stnd);
   }
 
   .stnd-slot-br {
-    right: var(--page-padding);
+    right: calc(var(--panel-right-width, 0px) + var(--page-padding));
     left: auto;
+    transition:
+      right var(--transition),
+      transform var(--duration-slow) var(--ease-stnd),
+      opacity var(--duration-slow) var(--ease-stnd);
   }
 
   :global(:is(.stnd-slot-bl, .stnd-slot-br) *) {

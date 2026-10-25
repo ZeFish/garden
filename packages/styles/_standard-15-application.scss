@@ -25,16 +25,41 @@
 
 /**
  * @name Window Chrome & Application Tokens
- * @description Application window geometry and titlebar metrics.
+ * @description Application window geometry, titlebar metrics, and side panel responsive insets.
  *
  * @property {variable} --window-radius The OS window's corner radius (`17px` on macOS).
  * @property {variable} --window-inset Gap between the window edge and a floating panel (`8px`).
  * @property {variable} --titlebar-height Title-bar band height centered on window traffic lights (`41.5px`).
+ * @property {variable} --panel-width Default width of application floating side panels (`var(--space-10, 20rem)`).
+ * @property {variable} --panel-left-width Dynamic horizontal left page inset when a left panel is open (`0px`).
+ * @property {variable} --panel-right-width Dynamic horizontal right page inset when a right panel or lab is open (`0px`).
  */
 :root {
   --window-radius: 17px;
   --window-inset: 8px;
   --titlebar-height: 41.5px;
+  --panel-width: var(--space-10, 20rem);
+  --panel-left-width: 0px;
+  --panel-right-width: 0px;
+}
+
+@media (min-width: 1025px) {
+  :root:has([data-stnd-panel][data-position="left"]:not([data-folded])) {
+    --panel-left-width: calc(var(--panel-width, 20rem) + var(--window-inset, 8px) * 2);
+  }
+
+  :root:has([data-stnd-panel][data-position="right"]:not([data-folded])),
+  :root.lab-open {
+    --panel-right-width: calc(var(--lab-sidebar-w, 304px) + var(--window-inset, 8px) * 2);
+  }
+
+  html {
+    margin-left: var(--panel-left-width, 0px);
+    margin-right: var(--panel-right-width, 0px);
+    transition:
+      margin-left var(--transition),
+      margin-right var(--transition);
+  }
 }
 
 /* A panel floats `--panel-inset` from the edges of its window, with the radius

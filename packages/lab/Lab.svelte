@@ -1963,17 +1963,6 @@
      STYLES — Fully scoped, isolated from design tokens
      ====================================================================== -->
 <style>
-  /* ═══════════ PAGE SHRINK (only when pinned on wide screens) ═══════════ */
-  @media (min-width: 1025px) {
-    :global(html.lab-open) {
-      margin-right: calc(var(--lab-sidebar-w, 304px) + var(--window-inset, 8px) * 2);
-      transition: margin-right var(--transition);
-    }
-  }
-  :global(html:not(.lab-open)) {
-    transition: margin-right var(--transition);
-  }
-
   /* ═══════════ DESIGN CONSTANTS ═══════════ */
   :root {
     --lab-font-size: 12px;
@@ -1989,7 +1978,7 @@
 
   .lab-open-btn {
     position: fixed;
-    z-index: 9991;
+    z-index: 251;
     top: calc(var(--window-inset, 8px) + env(safe-area-inset-top, 0px));
     right: calc(var(--window-inset, 8px) + env(safe-area-inset-right, 0px));
     display: inline-flex;
@@ -2031,7 +2020,7 @@
   /* ═══════════ RIGHT SIDEBAR PANE (Reveal Dev Panel geometry) ═══════════ */
   .lab-sidebar {
     position: fixed;
-    z-index: 9992;
+    z-index: 250;
     top: calc(var(--window-inset, 8px) + env(safe-area-inset-top, 0px));
     right: calc(var(--window-inset, 8px) + env(safe-area-inset-right, 0px));
     width: var(--lab-sidebar-w);
