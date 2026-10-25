@@ -1,5 +1,11 @@
 # @stnd/styles
 
+## 0.34.1
+
+### Patch Changes
+
+- Auto-bumped @stnd/styles due to modified code.
+
 ## 0.34.0
 
 ### Minor Changes
