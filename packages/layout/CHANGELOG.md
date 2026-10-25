@@ -1,5 +1,13 @@
 # @stnd/layout
 
+## 0.17.4
+
+### Patch Changes
+
+- Auto-bumped @stnd/layout due to modified code.
+- Updated dependencies
+  - @stnd/lab@1.11.3
+
 ## 0.17.3
 
 ### Patch Changes
