@@ -63,3 +63,13 @@ const cleanIssues = lintMarkup(cleanSnippet, "test.astro");
 assert.ok(dirtyIssues.some(i => i.rule === "semantic_main_clean" && i.severity === "error"), "Must catch redundant *-main class on <main>");
 assert.equal(cleanIssues.length, 0, "Clean <main class='prose left rhythm'> must pass without issues");
 console.log("✓ Semantic <main> clean rule verified");
+
+console.log("\n=== 6. Checking Semantic Tags Clean Linting ===");
+const dirtyNav = '<nav class="sidebar-nav" aria-label="Chapters">';
+const cleanNav = '<nav aria-label="Chapters">';
+const dirtyNavIssues = lintMarkup(dirtyNav, "test.astro");
+const cleanNavIssues = lintMarkup(cleanNav, "test.astro");
+
+assert.ok(dirtyNavIssues.some(i => i.rule === "semantic_tag_clean" && i.severity === "warning"), "Must catch tag-duplicating class on semantic elements");
+assert.equal(cleanNavIssues.length, 0, "Clean <nav aria-label='...'> must pass without issues");
+console.log("✓ Semantic tags clean rule verified");

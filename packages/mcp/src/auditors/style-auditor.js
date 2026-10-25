@@ -174,6 +174,22 @@ export function lintMarkup(content, filename = "inline") {
         message: `Found redundant class \`.${redundantClass}\` on \`<main>\`. Standard Convention: \`<main>\` is unique per page and semantic HTML5. Do not add BEM-style redundant classes that duplicate the tag name. Use framework intention classes (\`.prose\`, \`.rhythm\`, \`.canvas\`) or style \`main\` directly in scoped CSS.`
       });
     }
+
+    // 10. Semantic HTML: Clean tags without tag-duplicating classes (header, footer, nav, aside, dialog)
+    const semanticTagMatch = line.match(/<(header|footer|nav|aside|dialog)\b[^>]*class=["'][^"']*\b([a-zA-Z0-9_-]*(?:header|footer|nav|aside|dialog)[a-zA-Z0-9_-]*)\b/i);
+    if (semanticTagMatch) {
+      const tag = semanticTagMatch[1].toLowerCase();
+      const redundantClass = semanticTagMatch[2];
+      if (redundantClass.toLowerCase().includes(tag)) {
+        issues.push({
+          file: filename,
+          line: lineNum,
+          rule: "semantic_tag_clean",
+          severity: "warning",
+          message: `Found tag-duplicating class \`.${redundantClass}\` on \`<${tag}>\`. Standard Architecture: Rely on native semantic HTML and component-scoped CSS. Do not duplicate the tag name in class attributes (e.g. use \`<nav>\` directly instead of \`<nav class="sidebar-nav">\`).`
+        });
+      }
+    }
   });
 
   return issues;
