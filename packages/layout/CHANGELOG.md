@@ -1,5 +1,12 @@
 # @stnd/layout
 
+## 0.18.2
+
+### Patch Changes
+
+- Updated dependencies
+  - @stnd/lab@1.12.0
+
 ## 0.18.1
 
 ### Patch Changes
