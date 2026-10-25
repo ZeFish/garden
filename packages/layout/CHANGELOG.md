@@ -1,5 +1,18 @@
 # @stnd/layout
 
+## 0.13.0
+
+### Minor Changes
+
+- Auto-bumped @stnd/layout due to modified code.
+
+### Patch Changes
+
+- Updated dependencies
+- Updated dependencies
+  - @stnd/lab@1.9.0
+  - @stnd/ui@0.18.0
+
 ## 0.12.0
 
 ### Minor Changes
