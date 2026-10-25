@@ -1,5 +1,16 @@
 # @stnd/launcher
 
+## 1.11.0
+
+### Minor Changes
+
+- Auto-bumped @stnd/launcher due to modified code.
+
+### Patch Changes
+
+- Updated dependencies
+  - @stnd/ui@0.21.0
+
 ## 1.10.15
 
 ### Patch Changes
