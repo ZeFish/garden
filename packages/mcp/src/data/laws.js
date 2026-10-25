@@ -82,6 +82,10 @@ export const CONVENTIONS = {
   },
   styling: {
     rule: "Vanilla First, zero literal colors, and zero framework redundancy.",
+    singleSourceOfTruth: {
+      rule: "Single Source of Truth per Element: Utilities OR Scoped Style, never a muddy mix.",
+      detail: "An element's styling comes from one place only: Mode A (100% Utilities directly in HTML) or Mode B (100% Scoped CSS in <style>). When requirements exceed what utilities cleanly provide, remove all utility classes from that element and declare 100% of its layout and styling inside <style>."
+    },
     vanillaFirst: "Rely on @stnd/styles base elements. Do not author custom CSS that re-implements what the framework or utility classes (.flex, .grid-12, .items-center, .gap-*, .text-meta) already provide.",
     colors: "No hex (#...), rgb(), rgba(), or hsl(). Use semantic roles (--color-foreground, --color-muted, --color-surface, --color-hover, --color-on-accent, --color-error/warning/success) and derive tints with `color-mix(in oklch, var(--color-x) 10%, transparent)`.",
     typography: "No hardcoded font-family or font-size in pixels/points. Use Swiss scale tokens (--font-sans, --font-mono, --text-title, --text-body, --text-meta) or typography utility classes.",

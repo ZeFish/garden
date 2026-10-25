@@ -73,3 +73,13 @@ const cleanNavIssues = lintMarkup(cleanNav, "test.astro");
 assert.ok(dirtyNavIssues.some(i => i.rule === "semantic_tag_clean" && i.severity === "warning"), "Must catch tag-duplicating class on semantic elements");
 assert.equal(cleanNavIssues.length, 0, "Clean <nav aria-label='...'> must pass without issues");
 console.log("✓ Semantic tags clean rule verified");
+
+console.log("\n=== 7. Checking Single Source of Truth Linting ===");
+const dirtyHybrid = '<div class="flex gap-2" style="align-items: center;">Content</div>';
+const cleanUtil = '<div class="flex items-center gap-2">Content</div>';
+const dirtyHybridIssues = lintMarkup(dirtyHybrid, "test.astro");
+const cleanUtilIssues = lintMarkup(cleanUtil, "test.astro");
+
+assert.ok(dirtyHybridIssues.some(i => i.rule === "single_source_of_truth" && i.severity === "warning"), "Must catch hybrid mixing of utilities and inline layout");
+assert.equal(cleanUtilIssues.length, 0, "Clean 100% utility class element must pass without issues");
+console.log("✓ Single Source of Truth rule verified");

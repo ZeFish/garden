@@ -190,6 +190,17 @@ export function lintMarkup(content, filename = "inline") {
         });
       }
     }
+
+    // 11. Single Source of Truth per Element: Do not mix utility layout classes and inline layout styles
+    if (/class=["'][^"']*\b(flex|grid|grid-\d+|items-|justify-|gap-)[^"']*["'][^>]*style=["'][^"']*(?:display|gap|align-items|justify-content):/i.test(line)) {
+      issues.push({
+        file: filename,
+        line: lineNum,
+        rule: "single_source_of_truth",
+        severity: "warning",
+        message: `Found element mixing utility layout classes with inline layout styles. Standard Convention: Single Source of Truth per Element (either 100% utility classes in HTML, or 100% scoped CSS in <style> without utility classes).`
+      });
+    }
   });
 
   return issues;
