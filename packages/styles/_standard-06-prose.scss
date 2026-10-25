@@ -98,7 +98,11 @@
     var(--prose-wide, minmax(0, var(--space))) [wide-end]
     var(--prose-full, minmax(0, 1fr)) [hero-end full-end];
 
-  transition: grid-template-columns var(--transition);
+  transition:
+    grid-template-columns var(--transition),
+    padding-left var(--transition),
+    padding-right var(--transition),
+    max-width var(--transition);
 
   position: relative;
   width: 100%;

@@ -34,6 +34,30 @@
  * @property {variable} --panel-left-width Dynamic horizontal left page inset when a left panel is open (`0px`).
  * @property {variable} --panel-right-width Dynamic horizontal right page inset when a right panel or lab is open (`0px`).
  */
+@property --panel-left-width {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+@property --panel-right-width {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+@property --page-padding-left {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+@property --page-padding-right {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
 :root {
   --window-radius: 17px;
   --window-inset: 8px;
@@ -43,6 +67,12 @@
   --panel-right-width: 0px;
   --page-padding-left: var(--page-padding);
   --page-padding-right: var(--page-padding);
+
+  transition:
+    --panel-left-width var(--transition),
+    --panel-right-width var(--transition),
+    --page-padding-left var(--transition),
+    --page-padding-right var(--transition);
 }
 
 @media (min-width: 1025px) {
