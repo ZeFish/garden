@@ -1340,7 +1340,8 @@
       easing: customEasing,
       opacity: false,
     }}
-    class="panel lab-sidebar no-rhythm mt-0"
+    class="panel stnd-panel lab-sidebar no-rhythm mt-0"
+    data-position="right"
     data-pinned={pinned ? "" : undefined}
     role="dialog"
     tabindex="-1"
@@ -2023,37 +2024,12 @@
     background: var(--color-accent);
   }
 
-  /* ═══════════ RIGHT SIDEBAR PANE (Reveal Dev Panel geometry) ═══════════ */
+  /* ═══════════ RIGHT SIDEBAR PANE (Native .panel primitive) ═══════════ */
   .lab-sidebar {
-    position: fixed;
-    z-index: calc(var(--z-header, 900) + 10);
-    top: calc(var(--window-inset, 8px) + env(safe-area-inset-top, 0px));
-    right: calc(var(--window-inset, 8px) + env(safe-area-inset-right, 0px));
-    width: var(--lab-sidebar-w);
-    height: calc(
-      100dvh - 2 * var(--window-inset, 8px) - env(safe-area-inset-top, 0px) -
-        env(safe-area-inset-bottom, 0px)
-    );
-    margin: 0;
-    padding: var(--panel-padding, var(--panel-pad, 8px));
-
-    color: var(--color-foreground);
-    font-family: var(--font-interface);
-    font-size: var(--scale-d2);
-    border-radius: var(--panel-radius, 9px);
-    display: flex;
-    flex-direction: column;
-    box-shadow: var(--shadow-overlay), var(--panel-edge);
-    background: var(--color-surface-raised);
-    backdrop-filter: var(--filter-glass);
-    overflow: hidden;
+    --panel-width: var(--lab-sidebar-w, 304px);
+    width: var(--lab-sidebar-w, 304px);
     /* Ensure the sidebar stays fully opaque and never animates opacity */
     opacity: 1 !important;
-    transition:
-      transform var(--transition),
-      box-shadow var(--transition),
-      background var(--transition),
-      opacity 0s;
 
     h2 {
       margin: 0 !important;

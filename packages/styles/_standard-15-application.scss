@@ -66,18 +66,126 @@
    that is concentric with the window's own (`--panel-radius`). Surface and shadow
    are a pair (styles README, roles §5); `--panel-edge` is the hairline that carries it in a
    light scheme, where `raised` can be the same white as the ground. */
-.panel {
+.panel,
+.stnd-panel {
   --panel-inset: var(--window-inset, 8px);
+  --panel-top: calc(var(--panel-inset) + env(safe-area-inset-top, 0px));
   --panel-padding: var(--panel-inset);
   --panel-radius: calc(var(--window-radius, 17px) - var(--panel-inset));
   --panel-edge: inset 0 0 0 1px var(--color-highlight);
+  --panel-rail: calc(var(--space-2) + var(--space-half) + var(--space-d4));
+  --panel-pad: var(--panel-padding, var(--space-d2));
 
+  box-sizing: border-box;
+  font-family: var(--font-interface);
+  font-size: var(--scale-d2);
   margin: var(--panel-inset);
   padding: var(--panel-padding);
   background: var(--color-surface-raised);
   border-radius: var(--panel-radius);
-  box-shadow: var(--shadow), var(--panel-edge);
+  box-shadow: var(--shadow-overlay), var(--panel-edge);
+  backdrop-filter: var(--filter-glass);
   overflow: hidden;
+}
+
+/* ── 1. Vertical Side Positions: "left" | "right" ───────────── */
+:is(.panel, .stnd-panel)[data-position="left"],
+:is(.panel, .stnd-panel)[data-position="right"] {
+  position: fixed;
+  top: calc(var(--window-inset, 8px) + env(safe-area-inset-top, 0px));
+  height: calc(
+    100dvh - 2 * var(--window-inset, 8px) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)
+  );
+  margin: 0;
+  padding: var(--panel-padding, var(--panel-pad, 8px));
+  box-shadow: var(--shadow-overlay), var(--panel-edge);
+  backdrop-filter: var(--filter-glass);
+  border-radius: var(--panel-radius);
+  background: var(--color-surface-raised);
+  z-index: calc(var(--z-header, 900) + 10);
+  align-self: flex-start;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-d8);
+  width: var(--panel-width, var(--space-10, 20rem));
+  overflow: hidden;
+  transition:
+    width var(--transition),
+    transform var(--transition),
+    box-shadow var(--transition),
+    background var(--transition);
+}
+
+:is(.panel, .stnd-panel)[data-position="left"] {
+  left: calc(var(--window-inset, 8px) + env(safe-area-inset-left, 0px));
+}
+
+:is(.panel, .stnd-panel)[data-position="right"] {
+  right: calc(var(--window-inset, 8px) + env(safe-area-inset-right, 0px));
+}
+
+:is(.panel, .stnd-panel)[data-position="left"][data-folded]:not([data-peek]) {
+  transform: translateX(calc(-100% - var(--window-inset, 8px) * 2));
+  opacity: 0;
+  pointer-events: none;
+}
+
+:is(.panel, .stnd-panel)[data-position="right"][data-folded]:not([data-peek]) {
+  transform: translateX(calc(100% + var(--window-inset, 8px) * 2));
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ── 2. Horizontal Floating Dock Positions: "top-center" | "bottom-center" ── */
+:is(.panel, .stnd-panel)[data-position="top-center"],
+:is(.panel, .stnd-panel)[data-position="bottom-center"] {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: var(--z-header, 900);
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-d4);
+  width: auto;
+  max-width: calc(100vw - var(--space) * 4);
+  height: auto;
+  margin: 0;
+}
+
+:is(.panel, .stnd-panel)[data-position="top-center"] {
+  top: calc(var(--window-inset, 8px) + env(safe-area-inset-top, 0px));
+}
+
+:is(.panel, .stnd-panel)[data-position="bottom-center"] {
+  bottom: calc(var(--window-inset, 8px) + env(safe-area-inset-bottom, 0px));
+}
+
+/* ── Panel Header & Body Common Architecture ────────────────── */
+.panel-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-d4);
+  min-height: calc(var(--space) + var(--space-half));
+  flex-shrink: 0;
+}
+
+.panel-brand {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+}
+
+.panel-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-d8);
 }
 
 .list {
