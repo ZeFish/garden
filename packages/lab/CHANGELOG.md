@@ -1,5 +1,13 @@
 # @stnd/lab
 
+## 1.11.2
+
+### Patch Changes
+
+- Auto-bumped @stnd/lab due to modified code.
+- Updated dependencies
+  - @stnd/ui@0.22.1
+
 ## 1.11.1
 
 ### Patch Changes

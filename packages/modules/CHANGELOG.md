@@ -1,5 +1,14 @@
 # @stnd/folios
 
+## 0.14.25
+
+### Patch Changes
+
+- Updated dependencies
+- Updated dependencies
+  - @stnd/lab@1.11.2
+  - @stnd/layout@0.17.3
+
 ## 0.14.24
 
 ### Patch Changes
