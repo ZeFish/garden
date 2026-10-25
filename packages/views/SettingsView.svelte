@@ -91,7 +91,7 @@
   <!-- Content -->
   <div class="sv-content">
     {#if activeCategory === "general"}
-      <header class="sv-header">
+      <header>
         <h2>General</h2>
         <p>Core workspace preferences.</p>
       </header>
@@ -173,7 +173,7 @@
         {/if}
       </div>
     {:else if activeCategory === "appearance"}
-      <header class="sv-header">
+      <header>
         <h2>Appearance</h2>
         <p>Customize the look and feel of your workspace.</p>
       </header>
@@ -248,7 +248,7 @@
         </div>
       </div>
     {:else if activeCategory === "typography"}
-      <header class="sv-header">
+      <header>
         <h2>Typography</h2>
         <p>Control fonts, sizes, and the typographic scale.</p>
       </header>
@@ -328,7 +328,7 @@
         </div>
       </div>
     {:else if activeCategory === "accessibility"}
-      <header class="sv-header">
+      <header>
         <h2>Accessibility</h2>
         <p>Make the interface more comfortable for everyone.</p>
       </header>
@@ -383,7 +383,7 @@
         </div>
       </div>
     {:else if activeCategory === "notifications"}
-      <header class="sv-header">
+      <header>
         <h2>Notifications</h2>
         <p>Control how and when you receive updates.</p>
       </header>
@@ -425,7 +425,7 @@
         </div>
       </div>
     {:else if activeCategory === "privacy"}
-      <header class="sv-header">
+      <header>
         <h2>Privacy</h2>
         <p>Control your data and tracking preferences.</p>
       </header>
@@ -465,7 +465,7 @@
         </div>
       </div>
     {:else if activeCategory === "language"}
-      <header class="sv-header">
+      <header>
         <h2>Language &amp; Region</h2>
         <p>Set your preferred language and formatting.</p>
       </header>
@@ -499,7 +499,7 @@
         </div>
       </div>
     {:else if activeCategory === "advanced"}
-      <header class="sv-header">
+      <header>
         <h2>Advanced</h2>
         <p>Developer tools and experimental features.</p>
       </header>
@@ -636,19 +636,19 @@
     overflow-y: auto;
   }
 
-  .sv-header {
+  header {
     margin-bottom: var(--space, 1.25rem);
     padding-bottom: var(--space-d2, 0.75rem);
     border-bottom: var(--border);
   }
 
-  .sv-header h2 {
+  header h2 {
     font-size: var(--scale-2, 1.25rem);
     font-weight: 700;
     margin: 0;
   }
 
-  .sv-header p {
+  header p {
     margin: var(--space-d8, 0.25rem) 0 0;
     color: var(--color-muted);
     font-size: var(--scale-d2, 0.85rem);

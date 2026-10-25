@@ -1338,7 +1338,7 @@
     onpointerleave={requestCloseLab}
   >
     <!-- ═══════════ HEADER ═══════════ -->
-    <header class="lab-header">
+    <header>
       <div class="lab-header-title">
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -1525,7 +1525,7 @@
                     ? FG_PRESETS
                     : ACCENT_PRESETS}
               <div class="lab-picker-panel" transition:slide>
-                <header class="lab-picker-header">
+                <header>
                   <div class="lab-picker-title">
                     <span class="lab-picker-role"
                       >{ROLE_LABEL[activePicker]}</span
@@ -1938,7 +1938,7 @@
     </div>
 
     <!-- ═══════════ FOOTER ═══════════ -->
-    <footer class="lab-footer">
+    <footer>
       <button class="lab-btn lab-btn-secondary" onclick={resetAll}>
         Reset{modCount > 0 ? ` (${modCount})` : ""}
       </button>
@@ -2065,7 +2065,7 @@
   }
 
   /* ═══════════ HEADER ═══════════ */
-  .lab-header {
+  .lab-pane > header {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -2086,7 +2086,7 @@
     color: var(--color-accent);
     flex-shrink: 0;
   }
-  .lab-header h2 {
+  .lab-pane > header h2 {
     font-size: var(--scale-d2) !important;
     line-height: 1 !important;
   }
@@ -2238,7 +2238,7 @@
     gap: var(--space-d3);
   }
 
-  .lab-picker-header {
+  .lab-picker-panel header {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -2431,7 +2431,7 @@
   }
 
   /* ═══════════ FOOTER ═══════════ */
-  .lab-footer {
+  .lab-pane > footer {
     display: flex;
     justify-content: space-evenly;
     gap: var(--space-half);

@@ -511,7 +511,7 @@
       onclick={(e) => e.stopPropagation()}
     >
       <!-- Header -->
-      <header class="std-launcher-header">
+      <header>
         <div
           class="std-launcher-header-inner"
           role="presentation"
@@ -665,7 +665,7 @@
 
       <!-- Optional Launcher Footer -->
       {#if shouldRenderFooter}
-        <footer class="std-launcher-footer">
+        <footer>
           {#if footer}
             {@render footer({ currentUser, pState, close: launcherClose })}
           {:else if ActiveFooterComponent}
@@ -780,7 +780,7 @@
   }
 
   /* Header */
-  .std-launcher-header {
+  header {
     padding: 0 var(--space-d2);
     box-shadow: var(--shadow);
     background-color: var(--color-surface-overlay);
@@ -1059,7 +1059,7 @@
   }
 
   /* Optional Footer */
-  .std-launcher-footer {
+  footer {
     display: flex;
     justify-content: space-between;
     align-items: center;

@@ -281,7 +281,7 @@
       role="dialog"
       aria-label="Options"
     >
-      <header class="std-combobox-header">
+      <header>
         <svg
           xmlns="http://www.w3.org/2000/svg"
           width="1em"
@@ -436,7 +436,7 @@
     background: var(--color-surface-overlay);
   }
 
-  .std-combobox-header {
+  header {
     display: flex;
     align-items: center;
     padding: 0 var(--trim);
@@ -444,12 +444,12 @@
     border-bottom: var(--border);
   }
 
-  .std-combobox-header .search-icon {
+  header .search-icon {
     color: var(--color-muted);
     flex-shrink: 0;
   }
 
-  .std-combobox-header input {
+  header input {
     width: 100%;
     background: transparent;
     border: none;
@@ -459,7 +459,7 @@
     box-shadow: none;
   }
 
-  .std-combobox-header input::placeholder {
+  header input::placeholder {
     color: var(--color-muted);
   }
 

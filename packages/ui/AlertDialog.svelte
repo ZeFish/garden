@@ -93,7 +93,7 @@
       <p class="std-dialog-desc">{description}</p>
     {/if}
 
-    <footer class="std-dialog-footer">
+    <footer>
       <button class="ghost" onclick={handleClose}>
         {cancelLabel}
       </button>
@@ -141,7 +141,7 @@
     color: var(--color-muted);
     font-size: var(--scale-d2);
   }
-  .std-dialog-footer {
+  footer {
     display: flex;
     justify-content: flex-end;
     gap: var(--space-half);
