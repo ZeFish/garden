@@ -1,5 +1,12 @@
 # @stnd/folios
 
+## 0.14.16
+
+### Patch Changes
+
+- @stnd/lab@1.9.5
+  - @stnd/layout@0.15.1
+
 ## 0.14.15
 
 ### Patch Changes
