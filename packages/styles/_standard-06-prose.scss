@@ -141,10 +141,8 @@
   > .narrow,
   > .callout,
   > blockquote,
-  > pre,
   > figure:not(.full-bleed):not(.wide):not(.full),
-  > p:has(img:not(.full-bleed):not(.wide):not(.full)),
-  > .stnd-code-block {
+  > p:has(img:not(.full-bleed):not(.wide):not(.full)) {
     grid-column: content;
     margin-inline: var(--prose-inset);
   }

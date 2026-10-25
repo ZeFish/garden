@@ -115,7 +115,7 @@
    * @property {variable} --prose-full Full-width page breakout track (`minmax(0, 1fr)`).
    */
   --prose-inset: max(calc(var(--space-2) - var(--space)), var(--space));
-  --prose-wide: minmax(0, var(--space));
+  --prose-wide: minmax(0, var(--space-2));
   --prose-full: minmax(0, 1fr);
 
   /**
