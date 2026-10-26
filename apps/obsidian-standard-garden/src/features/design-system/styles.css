@@ -856,6 +856,8 @@ body.stnd-adapter.theme-dark.theme-light {
     --color-blue: var(--color-light-blue);
     --color-purple: var(--color-light-purple);
     --color-pink: var(--color-light-pink);
+    --text-muted: var(--color-light-muted, var(--color-base-70));
+    --text-faint: var(--color-light-faint, var(--color-base-50));
 }
 body.stnd-adapter.theme-light .markdown-source-view.mod-cm6 hr,
 body.stnd-adapter.theme-dark .markdown-source-view.mod-cm6 hr {
@@ -879,6 +881,11 @@ body.stnd-adapter.theme-dark.is-mobile {
     --color-accent: var(--accent, var(--color-dark-accent, var(--color-accent-default)));
     --color-bold: var(--color-dark-bold, var(--color-bold-default));
     --color-italic: var(--color-dark-italic, var(--color-italic-default));
+    --text-muted: var(--color-dark-muted, var(--color-base-70));
+    --text-faint: var(--color-dark-faint, var(--color-base-50));
+    --border-color: var(--color-dark-border, color-mix(in srgb, var(--color-foreground, CanvasText) 10%, var(--color-background, Canvas)));
+    --divider-color: var(--border-color);
+    --hr-color: var(--border-color);
     --blockquote-border-color: var(--text-faint);
     --color-h1: color-mix(in srgb, var(--color-foreground) 85%, var(--color-background));
     --color-h2: color-mix(in srgb, var(--color-foreground) 90%, var(--color-background));
@@ -892,7 +899,7 @@ body.stnd-adapter.theme-dark.is-mobile {
     --background-secondary-alt: var(--color-base-05);
 
     --nav-item-color: var(--text-muted);
-    --nav-item-color-active: var(--text-muted);
+    --nav-item-color-active: var(--color-foreground);
     --color-icon: var(--text-faint);
     --metadata-label-text-color: var(--color-icon);
     --metadata-input-text-color: var(--text-muted);
