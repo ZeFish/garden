@@ -10,13 +10,7 @@
   --workshop-sidebar-w: 304px;
 }
 
-/* ═══════════ TOP-RIGHT STICKY FLASK TRIGGER ═══════════ */
-:root[data-workshop-handler="false"] .workshop-open-btn,
-:root[data-workshop-no-handler] .workshop-open-btn {
-  display: none !important;
-  pointer-events: none !important;
-}
-
+/* ═══════════ TOP-RIGHT STICKY TRIGGER (hidden by not rendering it: see handlerVisible) ═══════════ */
 .workshop-open-btn {
   position: fixed;
   z-index: var(--z-header, 900);
@@ -59,20 +53,15 @@
 }
 
 /* ═══════════ RIGHT SIDEBAR PANE (Native .panel primitive) ═══════════ */
-.workshop-sidebar {
+/* `.panel.workshop-sidebar` outranks the framework's .panel without !important. */
+.panel.workshop-sidebar {
   --panel-width: var(--workshop-sidebar-w, 304px);
   width: var(--workshop-sidebar-w, 304px);
-  /* Ensure the sidebar stays fully opaque and never animates opacity */
-  opacity: 1 !important;
-
-  h2 {
-    margin: 0 !important;
-  }
+  opacity: 1; /* the panel slides in; it never fades */
 }
 
 .workshop-sidebar * {
   box-sizing: border-box;
-  transition: opacity 0s !important;
 }
 
 /* ═══════════ HEADER ═══════════ */
@@ -351,8 +340,8 @@
   width: var(--space-d2);
   height: var(--space-d2);
   border-radius: 50%;
-  border: 2px solid white;
-  box-shadow: 0 0 2px black;
+  border: 2px solid var(--color-light);
+  box-shadow: 0 0 2px var(--color-dark);
   transform: translate(-50%, -50%);
   pointer-events: none;
 }
@@ -464,7 +453,7 @@
 
 /* ═══════════ RESPONSIVE ═══════════ */
 @media (max-width: 480px) {
-  .workshop-sidebar {
+  .panel.workshop-sidebar {
     top: 0;
     right: 0;
     width: 100vw;
@@ -474,8 +463,8 @@
 }
 @media print {
   .workshop-open-btn,
-  .workshop-sidebar {
-    display: none !important;
+  .panel.workshop-sidebar {
+    display: none;
   }
 }
 

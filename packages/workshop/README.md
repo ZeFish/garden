@@ -2,7 +2,7 @@
 title: "@stnd/workshop"
 aliases: []
 created: 2026-07-05 07:41
-modified: 2026-10-12
+modified: 2026-10-26 15:00
 last_audited: 2026-10-12
 audit_interval_days: 90
 next_audit: 2027-01-10
@@ -24,48 +24,23 @@ permalink: readme
 
 # @[stnd](../README)/workshop
 
-Development tools and inspectors for the Standard Ecosystem.
+The design workshop: a panel to edit a Standard site's tokens — colours, type, scale, themes — live, in the browser.
 
 ## ELI5
 
-Press Cmd+S (or Ctrl+S) on any Standard site in dev mode and a panel slides open showing every CSS token in play — colors, spacing, type scale — editable live. It’s how you tune a theme by feel instead of guessing values and rebuilding.
+Press `]` on a Standard site in development and a panel slides in from the right. Move a slider, pick a colour, change the theme: the whole page follows. When it looks right, **Copy CSS** gives you the overrides to paste into your theme. It is where you *make* the design, not where you test it.
 
-**It’s already on** — `@stnd/workshop` is a Gold Standard module, so any `@stnd/core` app gets it automatically in dev mode. Nothing to install.
+## How it loads
 
-## Overview
+The Workshop is heavy (a Svelte panel, its state and styles, about 60 KB), so it is never loaded by default:
 
-`@stnd/workshop` provides a set of tools designed to help developers inspect, debug, and refine their applications during development. Its primary component is the `Workshop` inspector, which allows for real-time adjustments of design tokens and themes.
+| | |
+| :--- | :--- |
+| **In development** | `@stnd/modules/workshop` is a Gold Standard module with `environment: "dev"`: every `@stnd/core` app gets the launcher in dev, and only there. |
+| **In production** | Nothing ships. A site that wants the Workshop opts in by importing the launcher: `import "@stnd/workshop/launcher"` (stnd.build does, in its Base layout). |
+| **The launcher** | `launcher.js`, about 1.6 KB. It owns the global entry points and loads the panel (Svelte, component, styles) the first time one fires. A panel left open on the previous page is restored on load. |
 
-## Key Components
-
-- `Workshop.svelte`: A comprehensive on-page inspector for CSS tokens, themes, and layouts.
-
-## Features
-
-- **Token Inspector**: View and edit all active CSS custom properties in real-time.
-- **Theme Switcher**: Instantly preview different themes from `@stnd/themes`.
-- **Responsive Previews**: Toggle various viewport sizes and orientations.
-- **Grid & Rhythm Overlays**: Visualize the baseline grid and golden ratio layout blocks.
-- **Color Explorer**: Inspect OKLCH color palettes and contrast ratios.
-
-## Usage
-
-The `Workshop` component is typically injected automatically by the `@stnd/core` integration when in development mode. To include it manually:
-
-```svelte
-<script>
-  import { Workshop } from "@stnd/workshop";
-</script>
-
-{#if import.meta.env.DEV}
-  <Workshop />
-{/if}
-```
-
-### In production: the Studio
-
-The module that injects the Workshop everywhere is dev-only, but a page can mount it on purpose. The
-Studio (`apps/stnd.build`, `/studio`) does, in production too:
+A page can also mount the panel itself — the Studio (`/studio`) does:
 
 ```astro
 ---
@@ -77,24 +52,81 @@ import Workshop from "@stnd/workshop/Workshop.svelte";
 | Prop | Default | Effect |
 |---|---|---|
 | `open` | `false` | Opens the panel when it mounts |
-| `pin` | `false` | Keeps it open (it does not close on a click outside or on mouse leave) |
+| `pin` | `false` | Keeps it open (no close on outside click or mouse leave) |
+| `showHandler` | `true` | Shows the floating trigger when the panel is closed |
 
-There is one Workshop per page. If the dev module has already mounted one, a second instance renders
-nothing and asks the first to open or pin itself, so a page can ask for the Workshop without caring who
-got there first. `window.StandardWorkshop` offers `open()`, `close()`, `toggle()`, `pin()`, `unpin()`
-and `refresh()`.
+There is one Workshop per page. A second instance renders nothing and asks the first to open or pin itself.
+
+## Talking to it: commands and state
+
+There is no global instance. Send a command; listen for state. Both go through events (`protocol.js`):
+
+```js
+import { sendCommand, COMMANDS, onState, currentState } from "@stnd/workshop";
+
+sendCommand(COMMANDS.toggle);          // open (pinned) or close
+onState(({ state, pinned }) => {});    // "open" | "dormant"
+currentState();                        // also readable at <html data-workshop-state>
+```
+
+| Command | Effect |
+| :--- | :--- |
+| `open` / `close` | Slide the panel out / collapse it |
+| `toggle` | Open pinned, or close |
+| `pin` / `unpin` | Keep it open / back to hover-peek |
+| `cycle` | What `]` does: open and pin, then pin, then close |
+| `toggle-debug` | The layout debug overlay (`stnd-debug`) |
+
+Any `[data-workshop-toggle]` element toggles the panel when clicked. The launcher palette entry `::workshop` opens and pins it, and the Astro dev toolbar has a Workshop button.
 
 ## Shortcuts
-- `Cmd/Ctrl + S`: Toggle the Workshop panel open/dormant (overrides the browser’s save dialog).
-- `Cmd/Ctrl + D`: Same toggle, alternate binding.
-- `Shift + Cmd/Ctrl + D`: Toggle debug overlays (`stnd-debug` class + on-page debug info), independent of the panel itself.
+
+| Key | Does |
+| :--- | :--- |
+| `]` | Cycle: open and pin → pin → close (ignored while typing) |
+| `Shift + Cmd/Ctrl + D` | Toggle the debug overlay |
+| `Esc` | Close the panel |
+
+The Workshop no longer overrides `Cmd/Ctrl + S` or `Cmd/Ctrl + D`: they are the browser's.
+
+## What it edits
+
+- **Theme**: a preset from the installed themes; choosing one clears the Workshop's overrides and writes the same cookie / localStorage the theme system reads.
+- **Colors**: background, foreground and accent seeds for the current scheme, with an OKLCH picker (plane, sliders, eyedropper, presets). Output as OKLCH or hex.
+- **Typography & scale**: font families (from installed `@stnd/fonts` only — nothing is fetched from a CDN), size, density, ratio, page gap, rhythm, radius.
+- **Debug**: layout overlays, and links to the manual.
+
+Overrides are inline custom properties on `<html>`; **Reset** removes only the Workshop's own tokens and leaves the app's inline styles alone.
+
+## Anatomy
+
+```
+launcher.js            always loaded (~1.6 KB): entry points, lazy-loads the panel
+protocol.js            command / state events — the public contract
+index.js               public API (re-exports protocol)
+Workshop.svelte        the shell: trigger, panel frame, header, tabs, footer
+state.svelte.js        all state and behaviour, as runes; no markup
+panels/                ThemePanel, ColorsPanel (+ ColorPicker), TypographyPanel, InfoPanel, Section
+workshop.css           the stylesheet, injected when the panel mounts
+lib/                   tokens, scale, presets (OKLCH), catalog, dom, store, site-theme, color, styles
+tests/                 the panel mounted in happy-dom (lifecycle, restore, editing, reset, no network)
+```
+
+State is saved in two namespaced records (`lib/store.js`): `stnd:workshop` in `sessionStorage` (panel, pin, scheme, theme, overrides, sections, debug) and `stnd:workshop:prefs` in `localStorage` (the active tab).
+
+## Adding a panel
+
+1. Write `panels/MyPanel.svelte`; read the shared state with `const ws = getContext("workshop")` and wrap your fields in `<Section id="mine" title="Mine">`.
+2. Add the state and handlers to `createWorkshopState` in `state.svelte.js` (and return them).
+3. Add a tab in `Workshop.svelte` and a test in `tests/`.
+
+Styles go in `workshop.css`, namespaced `.workshop-*`. No hex or named colours (use OKLCH or a token), no `!important`, no third-party URLs.
 
 ## Notes / Observations
 
-- `old.standard.lab.js` (1,545 lines) sits in this package unreferenced by
-  anything — looks like the pre-Svelte-5 predecessor to `Workshop.svelte`.
+- `@stnd/ui`'s Combobox ships about 5 KB of shared CSS that Astro links on every page that loads the launcher chunk graph; the panel's own styles do not.
 
 ## Todo
 
-- [ ] **Confirm `old.standard.lab.js` is dead and delete it** — nothing imports [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: framework]
-      it; grep found zero references anywhere in the repo.
+- [ ] Replace the inline SVG icons (tabs, eyedropper) with `@stnd/icon`. [priority:: 2] [token_scale:: 2] [created:: 2026-10-26] [area:: framework]
+- [ ] Several official modules still load from a CDN (`gsap`, `mermaid`, `math`, `p5`, `confetti`, `prism`), against the "no external CDN" law; the Workshop itself is clean. [priority:: 3] [token_scale:: 4] [created:: 2026-10-26] [area:: framework]

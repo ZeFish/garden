@@ -136,7 +136,7 @@ describe("editing tokens", () => {
   }
 
   it("a slider writes the tokens it owns and records the override", async () => {
-    await opened("Typo");
+    await opened("Type");
     const slider = document.querySelector("#workshop-font-size");
     expect(slider, "font-size slider").not.toBeNull();
     slider.value = "1.2";
@@ -162,7 +162,7 @@ describe("editing tokens", () => {
 
   it("Reset clears the Workshop's tokens but leaves the app's own inline styles alone", async () => {
     document.documentElement.style.setProperty("--app-owned", "42");
-    await opened("Typo");
+    await opened("Type");
     const slider = document.querySelector("#workshop-font-size");
     slider.value = "1.3";
     slider.dispatchEvent(new Event("input", { bubbles: true }));

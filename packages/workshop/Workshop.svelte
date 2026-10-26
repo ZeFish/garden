@@ -162,27 +162,27 @@
         role="tab"
         aria-selected={ws.activeTab === "colors"}
         onclick={() => ws.setTab("colors")}
-        title="Couleur & Thème"
+        title="Colors & theme"
       >
         <svg xmlns="http://www.w3.org/2000/svg" width="1.15em" height="1.15em" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M128,24a104,104,0,0,0,0,208c14.28,0,24-11.72,24-24a24.16,24.16,0,0,0-5.71-15.42,2.83,2.83,0,0,1-.53-.78c-2.48-4.22-3.76-8.52-3.76-12.8,0-13.23,10.77-24,24-24h18a48.05,48.05,0,0,0,48-48C232,58.83,185.38,24,128,24Zm0,192c-48.52,0-88-39.48-88-88s39.48-88,88-88,88,32.24,88,72a32,32,0,0,1-32,32H166c-22.06,0-40,17.94-40,40,0,7.1,2.16,14.26,6.23,20.73a8.12,8.12,0,0,1,1.77,5.27C134,213.28,131.28,216,128,216Z"/></svg>
-        <span>Couleur</span>
+        <span>Color</span>
       </button>
       <button
         class="small"
         role="tab"
         aria-selected={ws.activeTab === "typography"}
         onclick={() => ws.setTab("typography")}
-        title="Typographie & Échelle"
+        title="Typography & scale"
       >
         <svg xmlns="http://www.w3.org/2000/svg" width="1.15em" height="1.15em" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M208,56V88a8,8,0,0,1-16,0V64H136V192h24a8,8,0,0,1,0,16H96a8,8,0,0,1,0-16h24V64H64V88a8,8,0,0,1-16,0V56a8,8,0,0,1,8-8H200A8,8,0,0,1,208,56Z"/></svg>
-        <span>Typo</span>
+        <span>Type</span>
       </button>
       <button
         class="small"
         role="tab"
         aria-selected={ws.activeTab === "info"}
         onclick={() => ws.setTab("info")}
-        title="Info, Débogage & Liens"
+        title="Info, debug & links"
       >
         <svg xmlns="http://www.w3.org/2000/svg" width="1.15em" height="1.15em" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm16-40a8,8,0,0,1-8,8,16,16,0,0,1-16-16V128a8,8,0,0,1,0-16,16,16,0,0,1,16,16v40A8,8,0,0,1,144,176ZM112,84a12,12,0,1,1,12,12A12,12,0,0,1,112,84Z"/></svg>
         <span>Info</span>

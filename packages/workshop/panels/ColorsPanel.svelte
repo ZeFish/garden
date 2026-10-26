@@ -48,7 +48,7 @@
         class="small w-full"
         value={ws.seedFg}
         spellcheck="false"
-        placeholder="e.g. #262626"
+        placeholder="e.g. oklch(0.27 0 0)"
         oninput={(e) => ws.onColorText("fg", e)}
       />
     </div>
