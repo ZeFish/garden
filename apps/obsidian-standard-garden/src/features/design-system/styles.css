@@ -859,6 +859,10 @@ body.stnd-adapter.theme-dark.theme-light {
     --color-pink: var(--color-light-pink);
     --text-muted: var(--color-light-muted, var(--color-base-70));
     --text-faint: var(--color-light-faint, var(--color-base-50));
+    --checkbox-color: var(--color-light-checkbox, var(--color-accent));
+    --checkbox-marker-color: var(--background-primary);
+    --checkbox-border-color: var(--color-light-muted);
+    --checkbox-border-color-hover: var(--color-foreground);
 }
 body.stnd-adapter.theme-light .markdown-source-view.mod-cm6 hr,
 body.stnd-adapter.theme-dark .markdown-source-view.mod-cm6 hr {
@@ -905,6 +909,10 @@ body.stnd-adapter.theme-dark.is-mobile {
     --metadata-label-text-color: var(--text-muted);
     --metadata-input-text-color: var(--color-foreground);
     --input-placeholder-color: var(--text-faint);
+    --checkbox-color: var(--color-dark-checkbox, var(--color-accent));
+    --checkbox-marker-color: var(--background-primary);
+    --checkbox-border-color: var(--color-dark-muted);
+    --checkbox-border-color-hover: var(--color-foreground);
 }
 body.stnd-adapter.theme-light .markdown-rendered mark,
 body.stnd-adapter.theme-light .cm-s-obsidian span.cm-highlight,
