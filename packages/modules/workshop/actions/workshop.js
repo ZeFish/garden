@@ -1,9 +1,11 @@
+import { sendCommand, COMMANDS } from "@stnd/workshop/protocol";
+
 /**
- * Design Workshop Launcher Actions
+ * Design Workshop launcher action
  *
- * Exposes `::workshop` in the command palette to open and pin the Standard Design Workshop.
+ * Exposes `::workshop` in the command palette: open the Workshop and keep it pinned.
  */
-const workshopActions = [
+export default [
   {
     trigger: "::workshop",
     meta: {
@@ -12,27 +14,8 @@ const workshopActions = [
       icon: "workshop",
     },
     action: () => {
-      if (typeof window !== "undefined") {
-        const workshop = window.StandardWorkshop;
-        if (workshop && typeof workshop.open === "function") {
-          workshop.open();
-          if (typeof workshop.pin === "function") workshop.pin();
-        } else {
-          let tries = 0;
-          const timer = setInterval(() => {
-            const l = window.StandardWorkshop;
-            if (l && typeof l.open === "function") {
-              l.open();
-              if (typeof l.pin === "function") l.pin();
-              clearInterval(timer);
-            } else if (++tries > 30) {
-              clearInterval(timer);
-            }
-          }, 50);
-        }
-      }
+      sendCommand(COMMANDS.open);
+      sendCommand(COMMANDS.pin);
     },
   },
 ];
-
-export default workshopActions;

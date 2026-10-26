@@ -6,12 +6,11 @@
   "author": "Francis Fontaine",
   "license": "MIT",
   "exports": {
-    ".": {
-      "svelte": "./Workshop.svelte",
-      "default": "./Workshop.svelte"
-    },
+    ".": "./index.js",
     "./Workshop.svelte": "./Workshop.svelte",
-    "./*": "./*"
+    "./launcher": "./launcher.js",
+    "./protocol": "./protocol.js",
+    "./color": "./color.js"
   },
   "scripts": {
     "test": "node --test"

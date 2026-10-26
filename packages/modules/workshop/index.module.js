@@ -1,26 +1,24 @@
 /**
  * Workshop Module Manifest
  *
- * Live CSS token inspector and design debug tools.
- * Registered as a Gold Standard module — every @stnd site ships with this.
+ * The design workshop: live token editing, themes, debug overlays.
  *
- * Zone: stnd:client (hydrated Svelte component, needs client-side interactivity)
+ * Development only (`environment: "dev"`): a production site ships none of it. A site that
+ * wants the Workshop in production — stnd.build does, it is the design system's own
+ * showroom — opts in by importing the launcher itself:
+ *
+ *     import "@stnd/workshop/launcher";
+ *
+ * The launcher is ~1 KB; the panel (Svelte, component, styles) loads on first use.
  */
 export default {
   id: "stnd-workshop",
   name: "Stnd :: Workshop",
-  description: "Loads the StandardWorkshop bundle for inspector/debug tools.",
-  scripts: ["@stnd/workshop"],
+  description: "The design workshop: a lazily loaded panel to edit tokens, themes and debug overlays.",
+  environment: "dev",
+  scripts: ["@stnd/workshop/launcher"],
 
   hooks: {
-    "stnd:client": [
-      {
-        ui: "@stnd/workshop/Workshop.svelte",
-        meta: {
-          "client:load": true,
-        },
-      },
-    ],
     "launcher:action": [
       {
         action: "./actions/workshop.js",

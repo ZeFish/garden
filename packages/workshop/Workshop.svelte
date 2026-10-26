@@ -1,3 +1,5 @@
+<svelte:options css="injected" />
+
 <script>
   /**
    * @stnd/workshop — The Design Workshop
@@ -6,8 +8,9 @@
    * the seed-first color system, typography, and scale tokens.
    * Inspired by https://rsms.me/inter/lab/
    *
-   * Integration: <Workshop client:load /> inside a transition:persist zone.
-   * Keyboard: ⇧⌘S toggle · ⇧⌘D debug · Esc close
+   * Loaded on demand by launcher.js (or mounted directly, as the Studio does).
+   * Driven by commands (protocol.js) — there is no global instance to call.
+   * Keyboard (owned by the launcher): ] cycle · ⇧⌘D debug. Esc closes (here).
    */
   import { onMount } from "svelte";
   import { fly, slide } from "@stnd/ui/transitions.js";
@@ -15,6 +18,7 @@
   import { modules as loadedModules } from "virtual:stnd/modules-metadata";
   import { confirm } from "@stnd/ui/dialog.js";
   import Combobox from "@stnd/ui/Combobox.svelte";
+  import { COMMAND_EVENT, COMMANDS, STATE_EVENT, sendCommand } from "./protocol.js";
   import {
     clamp,
     oklchToRgb,
@@ -630,16 +634,12 @@
   // =========================================================================
   onMount(() => {
     if (duplicate) {
-      let tries = 0;
-      const relay = setInterval(() => {
-        const first = window.StandardWorkshop;
-        if (first) {
-          if (open) first.open();
-          if (pin) first.pin();
-          clearInterval(relay);
-        } else if (++tries > 40) clearInterval(relay);
-      }, 50);
-      return () => clearInterval(relay);
+      // Another Workshop owns the panel: ask it for what this one was mounted to do.
+      requestAnimationFrame(() => {
+        if (open) sendCommand(COMMANDS.open);
+        if (pin) sendCommand(COMMANDS.pin);
+      });
+      return;
     }
 
     version = document.documentElement.dataset.standardVersion || "";
@@ -789,83 +789,61 @@
     syncHandlerVisibility();
     if (open) view = "open";
     if (pin) pinned = true;
-    document.addEventListener("astro:after-swap", () => {
+    const onAfterSwap = () => {
       restoreWorkshopState();
       syncHandlerVisibility();
-    });
+    };
+    document.addEventListener("astro:after-swap", onAfterSwap);
 
-    // Global API for dev toolbar compatibility
-    window.StandardWorkshop = {
-      get state() {
-        return view;
-      },
-      open() {
+    const cycle = () => {
+      if (view === "dormant") {
         view = "open";
-      },
-      close() {
-        view = "dormant";
-      },
-      toggle() {
-        view = view === "dormant" ? "open" : "dormant";
-      },
-      pin() {
         pinned = true;
-      },
-      unpin() {
-        pinned = false;
-      },
-      refresh: syncFromDOM,
+      } else if (!pinned) {
+        pinned = true;
+      } else {
+        collapseWorkshop();
+      }
+    };
+    const toggleDebug = () => {
+      debug = !debug;
+      document.documentElement.classList.toggle("stnd-debug", debug);
+      sessionStorage.setItem("stnd-debug-mode", String(debug));
+      syncDebugOverlays(debug);
+      window.toast?.(`Debug ${debug ? "on" : "off"}`, "info");
     };
 
-    // Keyboard shortcuts
-    function onKey(e) {
-      const mod = navigator.platform.includes("Mac") ? e.metaKey : e.ctrlKey;
-      const el = document.activeElement;
-      const typing =
-        !!el && (["INPUT", "TEXTAREA", "SELECT"].includes(el.tagName) || el.isContentEditable);
-
-      // Right-sidebar shortcut `]` when not typing
-      if (!typing && !e.metaKey && !e.ctrlKey && !e.altKey && e.key === "]") {
-        e.preventDefault();
-        if (view === "dormant") {
+    // Commands from the launcher, the launcher palette, the dev toolbar, the Studio…
+    function onCommand(e) {
+      switch (e.detail?.command) {
+        case COMMANDS.open:
           view = "open";
+          break;
+        case COMMANDS.close:
+          view = "dormant";
+          break;
+        case COMMANDS.toggle:
+          view = view === "dormant" ? "open" : "dormant";
+          if (view === "open") pinned = true;
+          break;
+        case COMMANDS.pin:
           pinned = true;
-        } else if (!pinned) {
-          pinned = true;
-        } else {
-          collapseWorkshop();
-        }
-        return;
+          break;
+        case COMMANDS.unpin:
+          pinned = false;
+          break;
+        case COMMANDS.cycle:
+          cycle();
+          break;
+        case COMMANDS.toggleDebug:
+          toggleDebug();
+          break;
       }
+    }
+    window.addEventListener(COMMAND_EVENT, onCommand);
 
-      // Toggle workshop with Cmd/Ctrl+S (override default save shortcut)
-      if (mod && !e.shiftKey && e.key.toLowerCase() === "s") {
-        e.preventDefault();
-        view = view === "dormant" ? "open" : "dormant";
-        if (view === "open") pinned = true;
-      }
-
-      if (e.shiftKey && mod && e.key.toLowerCase() === "s") {
-        e.preventDefault();
-        view = view === "dormant" ? "open" : "dormant";
-        if (view === "open") pinned = true;
-      }
-      if (mod && !e.shiftKey && e.key.toLowerCase() === "d") {
-        e.preventDefault();
-        view = view === "dormant" ? "open" : "dormant";
-        if (view === "open") pinned = true;
-      }
-      if (e.shiftKey && mod && e.key.toLowerCase() === "d") {
-        e.preventDefault();
-        debug = !debug;
-        document.documentElement.classList.toggle("stnd-debug", debug);
-        sessionStorage.setItem("stnd-debug-mode", String(debug));
-        syncDebugOverlays(debug);
-        window.toast?.(`Debug ${debug ? "on" : "off"}`, "info");
-      }
-      if (e.key === "Escape" && view !== "dormant") {
-        view = "dormant";
-      }
+    function onKey(e) {
+      if (e.key === "Escape" && view !== "dormant") view = "dormant";
     }
 
     function onResize() {
@@ -893,15 +871,6 @@
       view = "dormant";
     }
 
-    function onTriggerClick(e) {
-      if (e.target.closest?.("[data-workshop-toggle]")) {
-        e.preventDefault();
-        view = view === "dormant" ? "open" : "dormant";
-        if (view === "open") pinned = true;
-      }
-    }
-    window.addEventListener("click", onTriggerClick);
-
     const domObserver = new MutationObserver(() => {
       syncHandlerVisibility();
       requestAnimationFrame(syncFromDOM);
@@ -927,13 +896,13 @@
       domObserver.disconnect();
       document.removeEventListener("keydown", onKey);
       document.removeEventListener("click", onGlobalClick);
-      window.removeEventListener("click", onTriggerClick);
-      document.removeEventListener("astro:after-swap", restoreWorkshopState);
+      window.removeEventListener(COMMAND_EVENT, onCommand);
+      document.removeEventListener("astro:after-swap", onAfterSwap);
       window.removeEventListener("resize", onResize);
       window.removeEventListener("scroll", onScroll);
       mql.removeEventListener("change", onSchemeChange);
-      delete window.StandardWorkshop;
       delete window.__stndWorkshopClaimed;
+      delete document.documentElement.dataset.workshopState;
     };
   });
 
@@ -961,13 +930,10 @@
     } else {
       sessionStorage.setItem("stnd-panel-state", view);
     }
-    try {
-      window.dispatchEvent(
-        new CustomEvent("standardlab:state", { detail: { state: view } }),
-      );
-    } catch {
-      /* SSR guard */
-    }
+    document.documentElement.dataset.workshopState = view;
+    window.dispatchEvent(
+      new CustomEvent(STATE_EVENT, { detail: { state: view, pinned } }),
+    );
   });
 
   // Render 2D color area on canvas whenever active picker, hue, or picker open state changes
@@ -1263,7 +1229,6 @@
   // HANDLERS — Reset
   // =========================================================================
   async function resetAll() {
-    console.log("[Workshop] Resetting all preferences...");
     document.documentElement.removeAttribute("style");
     document.documentElement.removeAttribute("data-theme");
     document.documentElement.classList.remove("stnd-debug");
@@ -1274,10 +1239,6 @@
     sessionStorage.removeItem("stnd-sections");
     // Clear theme preferences from storage
     localStorage.removeItem("stnd-theme-global"); // theme-utils persistence
-    console.log(
-      "[Workshop] localStorage after clear:",
-      localStorage.getItem("stnd-theme-global"),
-    );
     document.cookie =
       "std_prefs=; path=/; expires=Thu, 01 Jan 1970 00:00:00 UTC;";
     document.documentElement.removeAttribute("data-color-mode");
@@ -1296,7 +1257,6 @@
       storeDefaults();
     });
     window.toast?.info("All tokens reset");
-    console.log("[Workshop] Reset complete");
   }
 
   function toggleSection(key) {
