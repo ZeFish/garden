@@ -187,12 +187,23 @@ describe("editing tokens", () => {
   });
 });
 
-describe("no network", () => {
-  it("never injects a third-party stylesheet, even for an unknown font family", async () => {
+describe("third parties", () => {
+  it("loads nothing from a third party until a family is chosen", async () => {
     open();
     sendCommand(COMMANDS.open);
     await settle();
     expect(document.querySelector('link[href^="http"]')).toBeNull();
-    expect(document.head.innerHTML).not.toMatch(/fonts\.googleapis/);
+  });
+
+  it("choosing a Google Font adds exactly one stylesheet; installed and system families add none", async () => {
+    open();
+    sendCommand(COMMANDS.open);
+    await settle();
+    const { loadGoogleFont } = await import("../lib/google-fonts.js");
+    expect(loadGoogleFont("Inter", ["Inter"])).toBeNull(); // installed via @stnd/fonts
+    expect(loadGoogleFont("Georgia")).toBeNull(); // system
+    expect(loadGoogleFont("Lora")).toContain("family=Lora");
+    expect(loadGoogleFont("Lora")).toBeNull(); // already added
+    expect(document.querySelectorAll("link[data-workshop-font]").length).toBe(1);
   });
 });

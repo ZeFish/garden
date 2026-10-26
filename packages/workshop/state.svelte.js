@@ -15,6 +15,7 @@ import { listThemes, listFonts, fontValue } from "./lib/catalog.js";
 import { readSession, updateSession, readPrefs, updatePrefs } from "./lib/store.js";
 import { themeTarget, readVar, applyVar, clearVar, resolvePx, detectScheme } from "./lib/dom.js";
 import { setSiteTheme, resetSiteTheme } from "./lib/site-theme.js";
+import { loadGoogleFont } from "./lib/google-fonts.js";
 
 export function createWorkshopState(props) {
   // Sidebar transition parameters (defaults)
@@ -87,6 +88,7 @@ export function createWorkshopState(props) {
   function selectFont(token, name) {
     if (!name) return;
     const val = fontValue(name);
+    loadGoogleFont(name, FONTS);
     writeVar(token, val);
     if (token === "--font-text") fontText = val;
     else if (token === "--font-header") fontHeader = val;
@@ -97,7 +99,10 @@ export function createWorkshopState(props) {
   /** Hover-preview a family without committing it; a blank name restores the committed value. */
   function previewFont(token, previewName, committedValue) {
     if (typeof document === "undefined") return;
-    if (previewName) applyVar(token, fontValue(previewName));
+    if (previewName) {
+      loadGoogleFont(previewName, FONTS);
+      applyVar(token, fontValue(previewName));
+    }
     else if (modified.has(token) && committedValue) applyVar(token, committedValue);
     else clearVar(token);
   }

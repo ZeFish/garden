@@ -2,6 +2,7 @@
   import { getContext } from "svelte";
   import Section from "./Section.svelte";
   import Combobox from "@stnd/ui/Combobox.svelte";
+  import { loadGoogleFont } from "../lib/google-fonts.js";
   const ws = getContext("workshop");
 </script>
 
@@ -16,12 +17,13 @@
           .split(",")[0]
           .trim()
           .replace(/^"|"$/g, "")}
-        placeholder="Font family"
+        placeholder="Font family or Google Font"
         searchPlaceholder="Search fonts..."
         emptyText="No fonts found."
         allowCustom={true}
         preview={true}
         previewDebounce={60}
+        loadFont={(name) => loadGoogleFont(name, ws.FONTS)}
         class="workshop-font-combobox"
         aria-controls={inputId}
         onpreview={(e) =>

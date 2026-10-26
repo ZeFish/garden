@@ -93,7 +93,7 @@ The Workshop no longer overrides `Cmd/Ctrl + S` or `Cmd/Ctrl + D`: they are the 
 
 - **Theme**: a preset from the installed themes; choosing one clears the Workshop's overrides and writes the same cookie / localStorage the theme system reads.
 - **Colors**: background, foreground and accent seeds for the current scheme, with an OKLCH picker (plane, sliders, eyedropper, presets). Output as OKLCH or hex.
-- **Typography & scale**: font families (from installed `@stnd/fonts` only — nothing is fetched from a CDN), size, density, ratio, page gap, rhythm, radius.
+- **Typography & scale**: font families, size, density, ratio, page gap, rhythm, radius. The family field takes any installed `@stnd/fonts` family — or any **Google Font**: type "Lora" and it shows. That is the one thing the panel fetches from a third party, only when you choose or hover a family it does not ship (`lib/google-fonts.js`); it previews, it does not publish. A page that wants the font declares it itself.
 - **Debug**: layout overlays, and links to the manual.
 
 Overrides are inline custom properties on `<html>`; **Reset** removes only the Workshop's own tokens and leaves the app's inline styles alone.
@@ -108,7 +108,7 @@ Workshop.svelte        the shell: trigger, panel frame, header, tabs, footer
 state.svelte.js        all state and behaviour, as runes; no markup
 panels/                ThemePanel, ColorsPanel (+ ColorPicker), TypographyPanel, InfoPanel, Section
 workshop.css           the stylesheet, injected when the panel mounts
-lib/                   tokens, scale, presets (OKLCH), catalog, dom, store, site-theme, color, styles
+lib/                   tokens, scale, presets (OKLCH), catalog, dom, store, site-theme, color, styles, google-fonts
 tests/                 the panel mounted in happy-dom (lifecycle, restore, editing, reset, no network)
 ```
 
@@ -120,7 +120,7 @@ State is saved in two namespaced records (`lib/store.js`): `stnd:workshop` in `s
 2. Add the state and handlers to `createWorkshopState` in `state.svelte.js` (and return them).
 3. Add a tab in `Workshop.svelte` and a test in `tests/`.
 
-Styles go in `workshop.css`, namespaced `.workshop-*`. No hex or named colours (use OKLCH or a token), no `!important`, no third-party URLs.
+Styles go in `workshop.css`, namespaced `.workshop-*`. No hex or named colours (use OKLCH or a token), no `!important`. Third-party URLs stay in `lib/google-fonts.js`.
 
 ## Notes / Observations
 

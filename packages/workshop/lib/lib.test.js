@@ -4,6 +4,7 @@ import { EDITABLE_TOKENS, RESET_TOKENS, COLOR_TOKENS, seedTokens } from "./token
 import { scaleWrites, breakpointName } from "./scale.js";
 import { PRESETS } from "./presets.js";
 import { listThemes, listFonts, fontValue } from "./catalog.js";
+import { googleFontUrl } from "./google-fonts.js";
 import { readSession, updateSession, clearSession, wasPanelOpen, readPrefs, updatePrefs } from "./store.js";
 
 import { vi, beforeEach, afterEach } from "vitest";
@@ -100,4 +101,14 @@ test("store: corrupt or blocked storage reads as empty and never throws", () => 
 test("store: prefs persist separately", () => {
   updatePrefs({ tab: "typography" });
   assert.deepEqual(readPrefs(), { tab: "typography" });
+});
+
+test("google-fonts: a URL only for families that are neither system nor installed", () => {
+  assert.equal(googleFontUrl("sans-serif"), null);
+  assert.equal(googleFontUrl("Source Serif 4", ["Source Serif 4"]), null);
+  assert.equal(googleFontUrl(""), null);
+  assert.equal(
+    googleFontUrl('"Playfair Display"'),
+    "https://fonts.googleapis.com/css2?family=Playfair%20Display:wght@100..900&display=swap",
+  );
 });

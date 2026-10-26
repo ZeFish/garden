@@ -14,7 +14,12 @@ export default defineConfig({
   },
   test: {
     environment: "happy-dom",
-    environmentOptions: { happyDOM: { url: "http://localhost/" } }, // storage and cookies need an origin
+    environmentOptions: {
+      happyDOM: {
+        url: "http://localhost/", // storage and cookies need an origin
+        settings: { disableCSSFileLoading: true, disableJavaScriptFileLoading: true }, // tests never touch the network
+      },
+    },
     include: ["**/*.test.js"],
     exclude: ["node_modules/**"],
     setupFiles: ["./tests/setup.js"],

@@ -91,6 +91,6 @@ export const CONVENTIONS = {
     typography: "No hardcoded font-family or font-size in pixels/points. Use Swiss scale tokens (--font-sans, --font-mono, --text-title, --text-body, --text-meta) or typography utility classes.",
     spacing: "Use --space-N / --space-dN (multiples/divisions of baseline), --radius, --radius-sm, --radius-lg, --font-*, --z-*.",
     fallbacks: "A `var(--x, fallback)` on a framework token is a smell. If it exists the fallback is dead code; if not, the name is invented. Missing tokens are framework gaps to add to @stnd/styles, not local ad-hoc variables.",
-    cdns: "Zero external CDNs. All scripts, fonts, and assets must be self-hosted or imported via @stnd/* packages."
+    cdns: "The code the framework ships to a visitor loads nothing from a third party: scripts, fonts and assets are self-hosted or come from @stnd/* packages (and npm dependencies bundled by Vite). Two things are NOT covered: content an author chooses (a note's `styles:` frontmatter, a Google Font in its CSS — the file is theirs, the CSP allows the font hosts), and development tools that preview on request (the Workshop's Google Fonts field)."
   }
 };
