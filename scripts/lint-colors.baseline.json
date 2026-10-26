@@ -15,7 +15,7 @@
   "apps/reveal/modules/story/StoryPhotoRow.svelte": 2,
   "apps/reveal/src/routes/CullWorkspace.svelte": 1,
   "apps/stnd.build/modules/studio/mocks/OverlaysMock.svelte": 1,
-  "apps/stnd.build/modules/studio/mocks/ProseMock.svelte": 4,
+  "apps/stnd.build/modules/studio/mocks/ProseMock.svelte": 2,
   "apps/stnd.gd/modules/core/styles.scss": 11,
   "apps/stnd.gd/modules/editor/layouts/Writer.astro": 14,
   "apps/stnd.gd/modules/gallery/styles.css": 17,
