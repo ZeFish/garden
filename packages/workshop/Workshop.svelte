@@ -16,69 +16,26 @@
   import { fly, slide } from "@stnd/ui/transitions.js";
   import bezier from "bezier-easing";
   import { modules as loadedModules } from "virtual:stnd/modules-metadata";
-  import { confirm } from "@stnd/ui/dialog.js";
   import Combobox from "@stnd/ui/Combobox.svelte";
   import { COMMAND_EVENT, COMMANDS, STATE_EVENT, sendCommand } from "./protocol.js";
-  import {
-    clamp,
-    oklchToRgb,
-    rgbToHex,
-    formatOklch,
-    parseCssColor,
-  } from "./color.js";
+  import { clamp, oklchToRgb, rgbToHex, formatOklch, parseCssColor } from "./lib/color.js";
+  import { EDITABLE_TOKENS, RESET_TOKENS, seedTokens } from "./lib/tokens.js";
+  import { scaleWrites, breakpointName } from "./lib/scale.js";
+  import { PRESETS, ROLE_LABEL } from "./lib/presets.js";
+  import { listThemes, listFonts, fontValue } from "./lib/catalog.js";
+  import { readSession, updateSession, clearSession, readPrefs, updatePrefs } from "./lib/store.js";
+  import { themeTarget, readVar, applyVar, clearVar, resolvePx, detectScheme } from "./lib/dom.js";
+  import { setSiteTheme, resetSiteTheme } from "./lib/site-theme.js";
 
   // Sidebar transition parameters (defaults)
   let sidebarDuration = $state(220); // milliseconds
   let customEasing = $state(bezier(0.22, 1, 0.36, 1));
 
-  // =========================================================================
-  // MODULE METADATA — dynamic theme & font discovery
-  // =========================================================================
-  const THEMES = [
-    { value: "", label: "None" },
-    { value: "default", label: "Default" },
-    ...loadedModules
-      .filter((m) => m.meta?.type === "theme")
-      .map((m) => ({ value: m.meta.themeId, label: m.meta.label }))
-      .sort((a, b) => a.label.localeCompare(b.label)),
-  ];
-
-  const FONTS = [
-    ...new Set(
-      loadedModules
-        .filter((m) => m.meta?.type === "font")
-        .flatMap((m) => m.meta.families || m.meta.label || []),
-    ),
-  ].sort((a, b) => a.localeCompare(b));
+  // Themes and fonts offered by the loaded modules.
+  const THEMES = listThemes(loadedModules);
+  const FONTS = listFonts(loadedModules);
 
   const MAX_CHROMA = 0.32;
-  const BG_PRESETS = [
-    { label: "Pure White", value: "#ffffff" },
-    { label: "Warm Paper", value: "#f7f3ee" },
-    { label: "Soft Cream", value: "oklch(0.955 0.018 85)" },
-    { label: "Sage Mist", value: "oklch(0.95 0.016 150)" },
-    { label: "Warm Charcoal", value: "#231e1a" },
-    { label: "Deep Slate", value: "oklch(0.19 0.015 255)" },
-    { label: "Carbon", value: "#141413" },
-  ];
-  const ACCENT_PRESETS = [
-    { label: "Signal Red", value: "oklch(0.6 0.2 27)" },
-    { label: "Amber", value: "oklch(0.5 0.12 55)" },
-    { label: "Forest", value: "oklch(0.5 0.12 150)" },
-    { label: "Teal", value: "oklch(0.6 0.1 195)" },
-    { label: "Ocean", value: "oklch(0.55 0.15 245)" },
-    { label: "Violet", value: "oklch(0.5 0.18 300)" },
-    { label: "Candy Pink", value: "oklch(0.65 0.22 355)" },
-  ];
-  const FG_PRESETS = [
-    { label: "Warm Ink", value: "#262626" },
-    { label: "Espresso", value: "#4a341c" },
-    { label: "Forest Ink", value: "oklch(0.392 0.0488 67.4)" },
-    { label: "Navy Ink", value: "oklch(0.28 0.045 255)" },
-    { label: "Warm Parchment", value: "#e6cfb3" },
-    { label: "Soft Ivory", value: "oklch(0.88 0.018 85)" },
-    { label: "Pure White", value: "#ffffff" },
-  ];
 
   // =========================================================================
   // STATE
@@ -135,30 +92,20 @@
 
   function selectFont(token, name) {
     if (!name) return;
-    const clean = name.trim().replace(/^"|"$/g, "");
-    const val = clean.includes(" ") ? `"${clean}"` : clean;
+    const val = fontValue(name);
     writeVar(token, val);
-    loadGoogleFont(clean);
     if (token === "--font-text") fontText = val;
     else if (token === "--font-header") fontHeader = val;
     else if (token === "--font-interface") fontInterface = val;
     else if (token === "--font-monospace") fontMono = val;
   }
 
+  /** Hover-preview a family without committing it; a blank name restores the committed value. */
   function previewFont(token, previewName, committedValue) {
     if (typeof document === "undefined") return;
-    if (previewName) {
-      const clean = previewName.trim().replace(/^"|"$/g, "");
-      const val = clean.includes(" ") ? `"${clean}"` : clean;
-      loadGoogleFont(clean);
-      document.documentElement.style.setProperty(token, val);
-    } else {
-      if (modified.has(token) && committedValue) {
-        document.documentElement.style.setProperty(token, committedValue);
-      } else {
-        document.documentElement.style.removeProperty(token);
-      }
-    }
+    if (previewName) applyVar(token, fontValue(previewName));
+    else if (modified.has(token) && committedValue) applyVar(token, committedValue);
+    else clearVar(token);
   }
 
   let openTimer;
@@ -206,16 +153,10 @@
 
   function togglePinned() {
     pinned = !pinned;
-    try {
-      sessionStorage.setItem("stnd-pinned", String(pinned));
-    } catch {}
   }
 
   function collapseWorkshop() {
     pinned = false;
-    try {
-      sessionStorage.setItem("stnd-pinned", "false");
-    } catch {}
     view = "dormant";
   }
 
@@ -223,25 +164,13 @@
   let version = $state("");
   let viewportW = $state(0);
 
-  // Active Tab: "colors" | "typography" | "info"
-  const WORKSHOP_TAB_KEY = "stnd:workshop:tab";
-  let activeTab = $state("colors");
-  if (typeof localStorage !== "undefined") {
-    try {
-      const savedTab = localStorage.getItem(WORKSHOP_TAB_KEY);
-      if (savedTab && ["colors", "typography", "info"].includes(savedTab)) {
-        activeTab = savedTab;
-      }
-    } catch {}
-  }
+  // Active tab: "colors" | "typography" | "info" (remembered across visits)
+  const TABS = ["colors", "typography", "info"];
+  let activeTab = $state(TABS.includes(readPrefs().tab) ? readPrefs().tab : "colors");
 
   function setTab(tab) {
     activeTab = tab;
-    if (typeof localStorage !== "undefined") {
-      try {
-        localStorage.setItem(WORKSHOP_TAB_KEY, tab);
-      } catch {}
-    }
+    updatePrefs({ tab });
   }
 
   // Collapsible sections
@@ -253,46 +182,14 @@
     links: true,
   });
 
-  /** Detect the active scheme of the current page */
-  function detectPageScheme() {
-    if (typeof document === "undefined") return "light";
-    const root = document.documentElement;
-    const body = document.body;
-    const explicitMode =
-      root.getAttribute("data-color-mode") ||
-      body?.getAttribute("data-color-mode");
-    if (explicitMode === "dark" || explicitMode === "light") {
-      return explicitMode;
-    }
-    if (
-      root.classList.contains("theme-dark") ||
-      body?.classList.contains("theme-dark")
-    ) {
-      return "dark";
-    }
-    if (
-      root.classList.contains("theme-light") ||
-      body?.classList.contains("theme-light")
-    ) {
-      return "light";
-    }
-    return window.matchMedia?.("(prefers-color-scheme: dark)").matches
-      ? "dark"
-      : "light";
-  }
-
   // Color scheme detection
-  let systemScheme = $state(detectPageScheme());
+  let systemScheme = $state(detectScheme());
   let userScheme = $state("auto");
   let scheme = $derived(userScheme === "auto" ? systemScheme : userScheme);
 
   $effect(() => {
     if (duplicate) return;
-    if (typeof sessionStorage !== "undefined") {
-      sessionStorage.setItem("stnd-scheme", userScheme);
-      sessionStorage.setItem("stnd-pinned", String(pinned));
-      sessionStorage.setItem("stnd-sections", JSON.stringify(sectionsOpen));
-    }
+    updateSession({ scheme: userScheme, pinned, sections: sectionsOpen });
     if (typeof document !== "undefined") {
       if (userScheme === "auto") {
         document.documentElement.removeAttribute("data-workshop-scheme");
@@ -302,20 +199,14 @@
       requestAnimationFrame(syncFromDOM);
     }
   });
-  let bgToken = $derived(
-    scheme === "dark" ? "--color-dark-background" : "--color-light-background",
-  );
-  let fgToken = $derived(
-    scheme === "dark" ? "--color-dark-foreground" : "--color-light-foreground",
-  );
-  let accentToken = $derived(
-    scheme === "dark" ? "--color-dark-accent" : "--color-light-accent",
-  );
+  let seeds = $derived(seedTokens(scheme));
+  let bgToken = $derived(seeds.bg);
+  let fgToken = $derived(seeds.fg);
+  let accentToken = $derived(seeds.accent);
   const oklchOf = (role) =>
     role === "bg" ? bgOklch : role === "fg" ? fgOklch : accentOklch;
   const tokenOf = (role) =>
     role === "bg" ? bgToken : role === "fg" ? fgToken : accentToken;
-  const ROLE_LABEL = { bg: "Background", fg: "Foreground", accent: "Accent" };
 
   // Quick panel seeds (scheme-aware)
   let seedBg = $state("");
@@ -336,89 +227,27 @@
   let gapBody = $state(1);
   let radius = $state(0);
   let debug = $state(false);
-  let eink = $state(false);
-  let ink = $state(false);
-  let texture = $state(false);
-  let stnd1 = $state(false);
-  let stnd2 = $state(false);
-  let stnd3 = $state(false);
   let theme = $state("");
-
-  // Google Fonts tracking
-  const fontsLoaded = new Set();
-
-  // Stored defaults for reset
-  let defaults = {};
 
   // =========================================================================
   // HELPERS
   // =========================================================================
 
-  /** Find the element carrying the page's active theme tokens */
-  function getThemeTargetElement() {
-    if (typeof document === "undefined") return null;
-    if (document.documentElement.hasAttribute("data-theme")) {
-      return document.documentElement;
-    }
-    if (document.body?.hasAttribute("data-theme")) {
-      return document.body;
-    }
-    return document.documentElement;
-  }
-
-  /** Read a CSS custom property, resolving one level of var() */
-  function readVar(token, el) {
-    if (typeof document === "undefined") return "";
-    const target = el || getThemeTargetElement() || document.documentElement;
-    const cs = getComputedStyle(target);
-    const raw = cs.getPropertyValue(token).trim();
-    if (!raw) return "";
-    const m = raw.match(/^var\(--([\w-]+)\)$/);
-    return m ? cs.getPropertyValue(`--${m[1]}`).trim() : raw;
-  }
-
-  /** Write an inline override and mark as modified */
+  /** Override a token, remember it as modified, and persist the override for this tab. */
   function writeVar(token, value) {
-    document.documentElement.style.setProperty(token, value);
-    if (document.body?.hasAttribute("data-theme")) {
-      document.body.style.setProperty(token, value);
-    }
+    applyVar(token, value);
     modified = new Set([...modified, token]);
-
-    // Persist to session
-    try {
-      const overrides = JSON.parse(
-        sessionStorage.getItem("stnd-overrides") || "{}",
-      );
-      overrides[token] = value;
-      sessionStorage.setItem("stnd-overrides", JSON.stringify(overrides));
-    } catch {
-      /* noop */
-    }
+    updateSession({ overrides: { ...readSession().overrides, [token]: value } });
   }
 
-  /** Resolve a CSS length (var, calc, unit) to pixels */
-  function resolvePx(value) {
-    if (typeof document === "undefined" || !value) return 0;
-    try {
-      const el = document.createElement("div");
-      el.style.position = "absolute";
-      el.style.visibility = "hidden";
-      el.style.width = value;
-      document.body.appendChild(el);
-      const px = parseFloat(getComputedStyle(el).width);
-      el.remove();
-      return isNaN(px) ? 0 : px;
-    } catch {
-      return 0;
-    }
-  }
+  /** Apply a list of [token, value] writes (see lib/scale.js). */
+  const writeAll = (writes) => writes.forEach(([token, value]) => writeVar(token, value));
 
   /** Read all token values from the current DOM cascade */
   function syncFromDOM() {
     if (typeof document === "undefined") return;
-    systemScheme = detectPageScheme();
-    const target = getThemeTargetElement();
+    systemScheme = detectScheme();
+    const target = themeTarget();
 
     // Read and resolve the active scheme's background and foreground seeds
     const rawBg = readVar(bgToken, target);
@@ -495,7 +324,6 @@
     radius = pxSpace ? pxRadius / pxSpace : 0;
 
     debug = document.documentElement.classList.contains("stnd-debug");
-    eink = document.documentElement.classList.contains("standard-eink");
     theme =
       document.documentElement.getAttribute("data-theme") ||
       document.body?.getAttribute("data-theme") ||
@@ -503,98 +331,11 @@
     viewportW = window.innerWidth;
   }
 
-  /** Store current computed values as defaults for reset */
-  function storeDefaults() {
-    const tokens = [
-      "--color-light-background",
-      "--color-light-foreground",
-      "--color-dark-background",
-      "--color-dark-foreground",
-      "--color-light-accent",
-      "--color-dark-accent",
-      "--font-text",
-      "--font-header",
-      "--font-interface",
-      "--font-monospace",
-      "--font-text-size",
-      "--density",
-      "--ratio",
-      "--optical-ratio",
-      "--page-padding",
-      "--reading-width",
-      "--rhythm-block-scale",
-      "--radius",
-    ];
-    for (const t of tokens) {
-      defaults[t] = readVar(t);
-    }
-  }
-
-  /** Load a Google Font by family name */
-  function loadGoogleFont(family) {
-    if (!family) return;
-    const clean = family.trim().replace(/^"|"$/g, "");
-    const system = [
-      "system-ui",
-      "sans-serif",
-      "serif",
-      "monospace",
-      "cursive",
-      "ui-monospace",
-      "ui-sans-serif",
-      "ui-serif",
-      "ui-rounded",
-      "Georgia",
-      "Times New Roman",
-      "Arial",
-    ];
-    if (
-      !clean ||
-      system.includes(clean) ||
-      FONTS.includes(clean) ||
-      fontsLoaded.has(clean)
-    )
-      return;
-    fontsLoaded.add(clean);
-    const encoded = encodeURIComponent(clean);
-    try {
-      const link = document.createElement("link");
-      link.rel = "stylesheet";
-      link.href = `https://fonts.googleapis.com/css2?family=${encoded}:wght@100..900&display=swap`;
-      document.head.appendChild(link);
-    } catch {
-      /* noop */
-    }
-  }
 
   /** Copy current overrides as CSS to clipboard */
   function copyCSS() {
-    const tokens = [
-      "--color-light-background",
-      "--color-light-foreground",
-      "--color-dark-background",
-      "--color-dark-foreground",
-      "--color-light-accent",
-      "--color-dark-accent",
-      "--font-text",
-      "--font-header",
-      "--font-interface",
-      "--font-monospace",
-      "--font-text-size",
-      "--density",
-      "--ratio",
-      "--optical-ratio",
-      "--page-padding",
-      "--reading-width",
-      "--rhythm-block-scale",
-      "--radius",
-    ];
-    const css = tokens
-      .filter((t) => modified.has(t))
-      .map(
-        (t) =>
-          `  ${t}: ${document.documentElement.style.getPropertyValue(t).trim()};`,
-      )
+    const css = EDITABLE_TOKENS.filter((t) => modified.has(t))
+      .map((t) => `  ${t}: ${document.documentElement.style.getPropertyValue(t).trim()};`)
       .join("\n");
     if (css) {
       navigator.clipboard?.writeText(`:root {\n${css}\n}`);
@@ -602,14 +343,6 @@
     } else {
       window.toast?.("No overrides to copy", "info");
     }
-  }
-
-  function getBreakpoint(w) {
-    if (w < 640) return "Mobile";
-    if (w < 768) return "Small";
-    if (w < 1024) return "Medium";
-    if (w < 1280) return "Large";
-    return "X-Large";
   }
 
   /** Toggle debug overlay panels */
@@ -690,99 +423,32 @@
 
     const restoreWorkshopState = () => {
       if (typeof document === "undefined") return;
+      const root = document.documentElement;
+      const saved = readSession();
 
-      const savedScheme = sessionStorage.getItem("stnd-scheme");
-      if (savedScheme && ["auto", "light", "dark"].includes(savedScheme)) {
-        userScheme = savedScheme;
-      }
-      if (userScheme !== "auto") {
-        document.documentElement.setAttribute("data-workshop-scheme", userScheme);
-      }
+      if (["auto", "light", "dark"].includes(saved.scheme)) userScheme = saved.scheme;
+      if (userScheme !== "auto") root.setAttribute("data-workshop-scheme", userScheme);
 
-      // Re-apply Workshop theme (last word)
-      const savedTheme = sessionStorage.getItem("stnd-theme");
-      if (savedTheme !== null) {
-        if (savedTheme) {
-          document.documentElement.setAttribute("data-theme", savedTheme);
-        } else {
-          document.documentElement.removeAttribute("data-theme");
-        }
+      // Re-apply the theme chosen in the panel (last word)
+      if (saved.theme !== undefined) {
+        if (saved.theme) root.setAttribute("data-theme", saved.theme);
+        else root.removeAttribute("data-theme");
       }
 
-      const savedPinned = sessionStorage.getItem("stnd-pinned");
-      if (savedPinned === "true") pinned = true;
+      if (saved.pinned) pinned = true;
+      if (saved.panel === "open") view = "open";
+      if (saved.sections) sectionsOpen = { ...sectionsOpen, ...saved.sections };
 
-      const savedDebug = sessionStorage.getItem("stnd-debug-mode");
-      if (savedDebug === "true") {
-        document.documentElement.classList.add("stnd-debug");
-        debug = true;
-      } else {
-        document.documentElement.classList.remove("stnd-debug");
-        debug = false;
-      }
+      debug = saved.debug === true;
+      root.classList.toggle("stnd-debug", debug);
 
-      // Restore debug class toggles (.ink, .texture, .stnd-1/2/3)
-      const classes = [
-        { k: "stnd-class-ink", c: "ink", s: (v) => (ink = v) },
-        { k: "stnd-class-texture", c: "texture", s: (v) => (texture = v) },
-        { k: "stnd-class-stnd-1", c: "stnd-1", s: (v) => (stnd1 = v) },
-        { k: "stnd-class-stnd-2", c: "stnd-2", s: (v) => (stnd2 = v) },
-        { k: "stnd-class-stnd-3", c: "stnd-3", s: (v) => (stnd3 = v) },
-      ];
+      const overrides = saved.overrides ?? {};
+      for (const [token, value] of Object.entries(overrides)) applyVar(token, value);
+      modified = new Set(Object.keys(overrides));
 
-      classes.forEach(({ k, c, s }) => {
-        const val = sessionStorage.getItem(k) === "true";
-        document.documentElement.classList.toggle(c, val);
-        s(val);
-      });
-
-      const savedPanel = sessionStorage.getItem("stnd-panel-state");
-      if (savedPanel === "open") view = "open";
-
-      // Restore sections
-      try {
-        const savedSections = JSON.parse(
-          sessionStorage.getItem("stnd-sections") || "{}",
-        );
-        if (Object.keys(savedSections).length > 0) {
-          sectionsOpen = { ...sectionsOpen, ...savedSections };
-        }
-      } catch {
-        /* noop */
-      }
-
-      // Restore overrides
-      try {
-        const savedOverrides = JSON.parse(
-          sessionStorage.getItem("stnd-overrides") || "{}",
-        );
-        if (savedOverrides["--font-size"]) {
-          delete savedOverrides["--font-size"];
-          document.documentElement.style.removeProperty("--font-size");
-          try {
-            sessionStorage.setItem("stnd-overrides", JSON.stringify(savedOverrides));
-          } catch {
-            /* noop */
-          }
-        }
-        if (Object.keys(savedOverrides).length > 0) {
-          for (const [token, value] of Object.entries(savedOverrides)) {
-            document.documentElement.style.setProperty(token, value);
-          }
-          modified = new Set([...Object.keys(savedOverrides)]);
-        } else {
-          modified = new Set();
-        }
-      } catch {
-        /* noop */
-      }
-
-      // Read current values from cascade
+      // Read current values from the cascade
       syncFromDOM();
-      storeDefaults();
-      syncDebugOverlays(
-        document.documentElement.classList.contains("stnd-debug"),
-      );
+      syncDebugOverlays(debug);
     };
 
     restoreWorkshopState();
@@ -804,13 +470,6 @@
       } else {
         collapseWorkshop();
       }
-    };
-    const toggleDebug = () => {
-      debug = !debug;
-      document.documentElement.classList.toggle("stnd-debug", debug);
-      sessionStorage.setItem("stnd-debug-mode", String(debug));
-      syncDebugOverlays(debug);
-      window.toast?.(`Debug ${debug ? "on" : "off"}`, "info");
     };
 
     // Commands from the launcher, the launcher palette, the dev toolbar, the Studio…
@@ -836,7 +495,7 @@
           cycle();
           break;
         case COMMANDS.toggleDebug:
-          toggleDebug();
+          setDebug(!debug);
           break;
       }
     }
@@ -925,11 +584,7 @@
   $effect(() => {
     if (duplicate) return;
     if (typeof window === "undefined") return;
-    if (view === "dormant") {
-      sessionStorage.removeItem("stnd-panel-state");
-    } else {
-      sessionStorage.setItem("stnd-panel-state", view);
-    }
+    updateSession({ panel: view === "dormant" ? undefined : view });
     document.documentElement.dataset.workshopState = view;
     window.dispatchEvent(
       new CustomEvent(STATE_EVENT, { detail: { state: view, pinned } }),
@@ -974,55 +629,15 @@
     const t = e.target.value;
     theme = t;
 
-    // Clear ALL inline token overrides so the new theme's cascade wins
-    const tokensToClear = [
-      "--color-light-background",
-      "--color-light-foreground",
-      "--color-dark-background",
-      "--color-dark-foreground",
-      "--color-light-accent",
-      "--color-dark-accent",
-      "--font-text",
-      "--font-header",
-      "--font-interface",
-      "--font-monospace",
-      "--font-text-size",
-      "--font-size",
-      "--density",
-      "--ratio",
-      "--line-height",
-      "--optical-ratio",
-      "--page-padding",
-      "--reading-width",
-      "--rhythm-block-scale",
-      "--rhythm-gap-new-line",
-      "--radius",
-    ];
-    for (const tok of tokensToClear) {
-      document.documentElement.style.removeProperty(tok);
-    }
+    // Clear every inline token override so the new theme's cascade wins
+    for (const token of RESET_TOKENS) clearVar(token);
     modified = new Set();
 
-    if (t) {
-      document.documentElement.setAttribute("data-theme", t);
-      try {
-        document.cookie = `stnd_theme=${encodeURIComponent(t)}; Path=/; Max-Age=31536000; SameSite=Lax`;
-        localStorage.setItem("std_theme", t);
-      } catch (e) {}
-    } else {
-      document.documentElement.removeAttribute("data-theme");
-      try {
-        document.cookie = `stnd_theme=; Path=/; Max-Age=0; SameSite=Lax`;
-        localStorage.removeItem("std_theme");
-      } catch (e) {}
-    }
-    sessionStorage.setItem("stnd-theme", t);
+    setSiteTheme(t);
+    updateSession({ theme: t, overrides: undefined });
 
-    // Re-read all values after cascade settles
-    requestAnimationFrame(() => {
-      syncFromDOM();
-      storeDefaults();
-    });
+    // Re-read all values after the cascade settles
+    requestAnimationFrame(syncFromDOM);
     window.toast?.(`Theme: ${t || "None"}`, "info");
   }
 
@@ -1065,7 +680,7 @@
   function onColorText(role, e) {
     const val = e.target.value;
     const token = tokenOf(role);
-    const target = getThemeTargetElement();
+    const target = themeTarget();
     const parsed = parseCssColor(val, target);
 
     if (role === "bg") {
@@ -1141,7 +756,7 @@
   }
 
   function applyPreset(role, val) {
-    const target = getThemeTargetElement();
+    const target = themeTarget();
     const parsed = parseCssColor(val, target);
     updateColorFromOklch(role, parsed);
   }
@@ -1151,112 +766,68 @@
   // =========================================================================
   function onFontSizeInput(e) {
     fontSize = parseFloat(e.target.value);
-    document.documentElement.style.removeProperty("--font-size");
-    if (document.body?.hasAttribute("data-theme")) {
-      document.body.style.removeProperty("--font-size");
-    }
-    writeVar("--font-text-size", `${fontSize}rem`);
+    clearVar("--font-size"); // superseded by --font-text-size
+    writeAll(scaleWrites.fontSize(fontSize));
   }
 
   function onLineHeightInput(e) {
     lineHeight = parseFloat(e.target.value);
-    writeVar("--density", String(lineHeight));
-    writeVar("--line-height", String(lineHeight));
+    writeAll(scaleWrites.lineHeight(lineHeight));
   }
 
   function onRatioInput(e) {
     ratio = parseFloat(e.target.value);
-    writeVar("--ratio", String(ratio));
-    writeVar("--optical-ratio", String(ratio));
+    writeAll(scaleWrites.ratio(ratio));
   }
 
   function onGapInput(e) {
     gapBody = parseFloat(e.target.value);
-    writeVar("--page-padding", `calc(var(--space) * ${gapBody})`);
+    writeAll(scaleWrites.pageGap(gapBody));
   }
 
   function onRhythmGapInput(e) {
     rhythmGap = parseFloat(e.target.value);
-    writeVar("--rhythm-block-scale", String(rhythmGap));
+    writeAll(scaleWrites.rhythm(rhythmGap));
   }
 
   function onRadiusInput(e) {
     radius = parseFloat(e.target.value);
-    writeVar("--radius", `calc(var(--space) * ${radius})`);
+    writeAll(scaleWrites.radius(radius));
   }
 
   // =========================================================================
   // HANDLERS — Debug
   // =========================================================================
-  function onDebugToggle(e) {
-    debug = e.target.checked;
-    document.documentElement.classList.toggle("stnd-debug", debug);
-    sessionStorage.setItem("stnd-debug-mode", String(debug));
-    syncDebugOverlays(debug);
-    window.toast?.(`Debug ${debug ? "on" : "off"}`, "info");
-  }
-
-  function onEinkToggle(e) {
-    eink = e.target.checked;
-    document.documentElement.classList.toggle("standard-eink", eink);
-    // E-ink state is often auto-detected or managed by client/eink.js
-    // but here we allow manual override. We don't persist it to session
-    // to avoid conflict with auto-detection on reload, or we could if desired.
-    // For now, let's treat it as a temporary override in the Workshop.
-    window.toast?.(`E-Ink Mode ${eink ? "on" : "off"}`, "info");
-  }
-
-  /** Toggle a global debug class and persist to sessionStorage */
-  function onClassToggle(className, storageKey, e) {
-    const checked = e.target.checked;
-    // Update corresponding local state
-    if (className === "ink") ink = checked;
-    else if (className === "texture") texture = checked;
-    else if (className === "stnd-1") stnd1 = checked;
-    else if (className === "stnd-2") stnd2 = checked;
-    else if (className === "stnd-3") stnd3 = checked;
-
-    document.documentElement.classList.toggle(className, checked);
-    try {
-      sessionStorage.setItem(storageKey, String(checked));
-    } catch {
-      /* noop */
-    }
-    window.toast?.(`${className} ${checked ? "on" : "off"}`, "info");
+  function setDebug(on) {
+    debug = on;
+    document.documentElement.classList.toggle("stnd-debug", on);
+    updateSession({ debug: on });
+    syncDebugOverlays(on);
+    window.toast?.(`Debug ${on ? "on" : "off"}`, "info");
   }
 
   // =========================================================================
   // HANDLERS — Reset
   // =========================================================================
-  async function resetAll() {
-    document.documentElement.removeAttribute("style");
-    document.documentElement.removeAttribute("data-theme");
-    document.documentElement.classList.remove("stnd-debug");
-    sessionStorage.removeItem("stnd-theme");
-    sessionStorage.removeItem("stnd-debug-mode");
-    sessionStorage.removeItem("stnd-panel-state");
-    sessionStorage.removeItem("stnd-overrides");
-    sessionStorage.removeItem("stnd-sections");
-    // Clear theme preferences from storage
-    localStorage.removeItem("stnd-theme-global"); // theme-utils persistence
-    document.cookie =
-      "std_prefs=; path=/; expires=Thu, 01 Jan 1970 00:00:00 UTC;";
-    document.documentElement.removeAttribute("data-color-mode");
+  /** Forget the theme, colour scheme and every token override (here and in storage). */
+  async function resetPreferences() {
+    for (const token of RESET_TOKENS) clearVar(token);
+    document.documentElement.removeAttribute("data-workshop-scheme");
+    updateSession({ theme: undefined, scheme: undefined, overrides: undefined });
+    await resetSiteTheme();
     userScheme = "auto";
-    // Reset server-side colorMode preference so page reloads don't re-apply it
-    try {
-      const { actions } = await import("astro:actions");
-      await actions.updatePreferences({ colorMode: "auto" });
-    } catch {}
     modified = new Set();
     theme = "";
+    requestAnimationFrame(syncFromDOM);
+  }
+
+  async function resetAll() {
+    await resetPreferences();
     debug = false;
+    document.documentElement.classList.remove("stnd-debug");
     syncDebugOverlays(false);
-    requestAnimationFrame(() => {
-      syncFromDOM();
-      storeDefaults();
-    });
-    window.toast?.info("All tokens reset");
+    updateSession({ debug: undefined, sections: undefined });
+    window.toast?.("All tokens reset", "info");
   }
 
   function toggleSection(key) {
@@ -1286,9 +857,6 @@
     clearTimeout(openTimer);
     view = "open";
     pinned = true;
-    try {
-      sessionStorage.setItem("stnd-pinned", "true");
-    } catch {}
   }}
 >
   <svg
@@ -1359,7 +927,7 @@
           {viewportW}px
         </span>
         <span class="badge ghost small text-subtle"
-          >{getBreakpoint(viewportW)}</span
+          >{breakpointName(viewportW)}</span
         >
         <button
           class="smaller ghost"
@@ -1551,12 +1119,7 @@
                   : activePicker === "fg"
                     ? seedFgHex
                     : seedAccentHex}
-              {@const presets =
-                activePicker === "bg"
-                  ? BG_PRESETS
-                  : activePicker === "fg"
-                    ? FG_PRESETS
-                    : ACCENT_PRESETS}
+              {@const presets = PRESETS[activePicker]}
               <div class="workshop-picker-panel" transition:slide>
                 <header>
                   <div class="workshop-picker-title">
@@ -1731,13 +1294,12 @@
                     .split(",")[0]
                     .trim()
                     .replace(/^"|"$/g, "")}
-                  placeholder="Font family or Google Font"
+                  placeholder="Font family"
                   searchPlaceholder="Search fonts..."
                   emptyText="No fonts found."
                   allowCustom={true}
                   preview={true}
                   previewDebounce={60}
-                  loadFont={(name) => loadGoogleFont(name)}
                   class="workshop-font-combobox"
                   aria-controls={inputId}
                   onpreview={(e) =>
@@ -1896,7 +1458,7 @@
                 id="workshop-debug-overlays"
                 type="checkbox"
                 checked={debug}
-                onchange={onDebugToggle}
+                onchange={(e) => setDebug(e.target.checked)}
               />
               <span>Debug Overlays</span>
               <kbd>⇧⌘D</kbd>
@@ -1904,19 +1466,8 @@
             <div class="workshop-field mt-half">
               <button
                 class="small secondary w-full"
-                onclick={() => {
-                  document.cookie = "std_prefs=; Max-Age=0; path=/";
-                  sessionStorage.removeItem("stnd-theme");
-                  sessionStorage.removeItem("stnd-scheme");
-                  sessionStorage.removeItem("stnd-overrides");
-                  localStorage.removeItem("stnd-theme-global");
-                  theme = "";
-                  userScheme = "auto";
-                  modified = new Set();
-                  document.documentElement.removeAttribute("data-theme");
-                  document.documentElement.removeAttribute("data-workshop-scheme");
-                  document.documentElement.removeAttribute("style");
-                  requestAnimationFrame(syncFromDOM);
+                onclick={async () => {
+                  await resetPreferences();
                   window.toast?.("Preferences cleared", "info");
                 }}
               >

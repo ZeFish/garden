@@ -10,7 +10,7 @@
     "./Workshop.svelte": "./Workshop.svelte",
     "./launcher": "./launcher.js",
     "./protocol": "./protocol.js",
-    "./color": "./color.js"
+    "./color": "./lib/color.js"
   },
   "scripts": {
     "test": "node --test"

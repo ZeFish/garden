@@ -7,8 +7,8 @@
  * A panel left open on the previous page is restored straight away.
  */
 import { COMMAND_EVENT, COMMANDS, sendCommand } from "./protocol.js";
+import { wasPanelOpen } from "./lib/store.js";
 
-const PANEL_OPEN_KEY = "stnd-panel-state";
 let loading = null;
 const waiting = []; // commands received while the panel was loading, replayed in order
 
@@ -60,7 +60,5 @@ if (typeof window !== "undefined" && !window.__stndWorkshopLauncher) {
   });
 
   // Restore a panel left open on the previous page.
-  try {
-    if (sessionStorage.getItem(PANEL_OPEN_KEY) === "open") load();
-  } catch {}
+  if (wasPanelOpen()) load();
 }
