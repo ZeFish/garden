@@ -1,5 +1,19 @@
 # @stnd/layout
 
+## 0.19.0
+
+### Minor Changes
+
+- Auto-bumped @stnd/layout due to modified code.
+
+### Patch Changes
+
+- Updated dependencies
+- Updated dependencies
+  - @stnd/icon@0.11.0
+  - @stnd/ui@0.23.0
+  - @stnd/workshop@1.12.7
+
 ## 0.18.9
 
 ### Patch Changes

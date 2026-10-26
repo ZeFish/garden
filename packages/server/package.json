@@ -1,6 +1,6 @@
 {
   "name": "@stnd/server",
-  "version": "0.10.3",
+  "version": "0.11.0",
   "type": "module",
   "main": "./src/index.ts",
   "types": "./src/index.ts",

@@ -1,6 +1,6 @@
 {
   "name": "@stnd/cli",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "description": "Standard Garden CLI \u2014 scaffold a new garden or a vertical slice",
   "type": "module",
   "bin": {

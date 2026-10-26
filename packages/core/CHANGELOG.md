@@ -1,5 +1,30 @@
 # @stnd/core
 
+## 0.25.0
+
+### Minor Changes
+
+- Auto-bumped @stnd/core due to modified code.
+
+### Patch Changes
+
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies
+  - @stnd/icon@0.11.0
+  - @stnd/layout@0.19.0
+  - @stnd/modules@0.17.0
+  - @stnd/press@0.14.0
+  - @stnd/styles@0.38.0
+  - @stnd/themes@0.31.0
+  - @stnd/ui@0.23.0
+  - @stnd/launcher@1.12.3
+  - @stnd/workshop@1.12.7
+
 ## 0.24.81
 
 ### Patch Changes

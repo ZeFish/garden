@@ -1,5 +1,11 @@
 # @stnd/press
 
+## 0.14.0
+
+### Minor Changes
+
+- Auto-bumped @stnd/press due to modified code.
+
 ## 0.13.3
 
 ### Patch Changes

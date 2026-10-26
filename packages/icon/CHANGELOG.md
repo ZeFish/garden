@@ -1,5 +1,11 @@
 # @stnd/icon
 
+## 0.11.0
+
+### Minor Changes
+
+- Auto-bumped @stnd/icon due to modified code.
+
 ## 0.10.3
 
 ### Patch Changes
