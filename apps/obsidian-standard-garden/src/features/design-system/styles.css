@@ -700,7 +700,7 @@ body.is-mobile.stnd-adapter.theme-dark {
     --icon-color-active: var(--color-accent);
     --icon-color-focused: var(--color-accent);
     --icon-color-hover: var(--color-accent);
-    --nav-item-color: var(--color-foreground);
+    --nav-item-color: var(--text-muted);
     --nav-item-color-active: var(--color-foreground);
     --nav-item-color-hover: var(--color-accent);
     --nav-collapse-icon-color: color-mix(in oklch, var(--text-normal) 25%, transparent);
@@ -863,6 +863,14 @@ body.stnd-adapter.theme-dark.theme-light {
     --checkbox-marker-color: var(--background-primary);
     --checkbox-border-color: var(--color-light-muted);
     --checkbox-border-color-hover: var(--color-foreground);
+    --nav-item-color: var(--text-muted);
+    --nav-item-color-active: var(--color-foreground);
+    --nav-item-background-active: var(--color-surface, #f1eae2);
+    --nav-item-background-hover: color-mix(in srgb, var(--color-surface, #f1eae2) 80%, var(--color-foreground));
+    --color-icon: var(--text-muted);
+    --metadata-label-text-color: var(--text-muted);
+    --metadata-input-text-color: var(--color-foreground);
+    --input-placeholder-color: var(--text-faint);
 }
 body.stnd-adapter.theme-light .markdown-source-view.mod-cm6 hr,
 body.stnd-adapter.theme-dark .markdown-source-view.mod-cm6 hr {
@@ -905,6 +913,8 @@ body.stnd-adapter.theme-dark.is-mobile {
 
     --nav-item-color: var(--text-muted);
     --nav-item-color-active: var(--color-foreground);
+    --nav-item-background-active: var(--color-surface, #20180c);
+    --nav-item-background-hover: color-mix(in srgb, var(--color-surface, #20180c) 80%, var(--color-foreground));
     --color-icon: var(--text-muted);
     --metadata-label-text-color: var(--text-muted);
     --metadata-input-text-color: var(--color-foreground);
