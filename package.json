@@ -45,8 +45,8 @@
   },
   "pnpm": {
     "overrides": {
-      "astro": "7.3.6",
-      "vite": "^8.3.1",
+      "astro": "7.4.2",
+      "vite": "^8.3.4",
       "svelte": "5.57.2",
       "@cloudflare/vite-plugin": "^1.63.0"
     },

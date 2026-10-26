@@ -65,7 +65,7 @@
     "@stnd/themes": "workspace:*",
     "@stnd/ui": "workspace:*",
     "@stnd/utils": "workspace:*",
-    "astro": "7.3.6",
+    "astro": "7.4.2",
     "astro-icon": "^1.1.5",
     "better-auth": "^1.6.22",
     "bezier-easing": "^3.0.1",

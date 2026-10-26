@@ -81,7 +81,7 @@
     "@stnd/themes": "workspace:*",
     "@stnd/ui": "workspace:*",
     "@stnd/utils": "workspace:*",
-    "astro": "7.3.6",
+    "astro": "7.4.2",
     "glob": "^13.0.6",
     "svelte": "5.57.2",
     "zod": "^4.4.3"
