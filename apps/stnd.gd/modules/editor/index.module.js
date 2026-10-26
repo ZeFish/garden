@@ -19,6 +19,10 @@ export default {
   aliases: {
     "@editor": ".",
   },
+  hooks: {
+    // The landing page's writer: core's index opens the zone, the editor fills it.
+    "core:home-writer": ["./layouts/Writer.astro"],
+  },
   routes: [
     {
       path: "/writer/[...slug]",

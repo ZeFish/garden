@@ -1,7 +1,7 @@
 ---
 export const prerender = false;
 import Base from "@modules/core/layouts/Base.astro";
-import Writer from "@modules/editor/layouts/Writer.astro";
+import Hook from "@stnd/core/Hook";
 import NoteCard from "@modules/core/ui/NoteCard.astro";
 import Icon from "@stnd/icon/Icon.astro";
 import { OBSIDIAN_PLUGIN_URL, OBSIDIAN_PLUGIN_IN_DIRECTORY } from "@modules/core/models/pluginLinks";
@@ -149,10 +149,14 @@ const titleOverride =
 
         {/* 2. Interactive Writer */}
         <section id="garden-writer" class="frontpage-writer-container full mt-6">
-          <Writer
-            class="frontpage-writer shadow-inset shadow-ring bg-surface-sunken py-4"
-            placeholder="Start typing anywhere, or drop a PDF document here..."
-            submitLabel="Share (7-day link)"
+          {/* The editor module fills this zone with its Writer — core never imports it. */}
+          <Hook
+            zone="core:home-writer"
+            props={{
+              class: "frontpage-writer shadow-inset shadow-ring bg-surface-sunken py-4",
+              placeholder: "Start typing anywhere, or drop a PDF document here...",
+              submitLabel: "Share (7-day link)",
+            }}
           />
           <p class="text-sm text-muted text-center mt-half mb-0 mx-auto">
             Instant ephemeral draft (7-day link) &middot; Or sync with Obsidian for a permanent garden
