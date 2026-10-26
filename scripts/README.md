@@ -22,6 +22,7 @@ visibility: private
 | Script | Purpose |
 | :--- | :--- |
 | `check-dead-references.mjs` | Scans README links/references and flags dead internal targets. |
+| `check-core-routes.mjs` | Warns when a foundation module (`core`) holds feature routes instead of just the shell (Law 4). Never fails; `--strict` exits 1. |
 
 ## Usage
 
