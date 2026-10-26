@@ -72,10 +72,14 @@
     typeof window !== "undefined" && window.__stndWorkshopClaimed === true;
   if (typeof window !== "undefined" && !duplicate) window.__stndWorkshopClaimed = true;
 
-  let view = $state("dormant"); // dormant | open
+  // What this tab last left behind. State is initialised from it here, at creation, so the
+  // save effects below start from the restored values instead of overwriting them.
+  const saved = duplicate ? {} : readSession();
+
+  let view = $state(saved.panel === "open" ? "open" : "dormant"); // dormant | open
   let closeTimer;
   let isScrolling = $state(false);
-  let pinned = $state(false);
+  let pinned = $state(saved.pinned === true);
   let scrollTimer;
   let sidebarEl = $state();
 
@@ -160,7 +164,7 @@
     view = "dormant";
   }
 
-  let modified = $state(new Set());
+  let modified = $state(new Set(Object.keys(saved.overrides ?? {})));
   let version = $state("");
   let viewportW = $state(0);
 
@@ -180,11 +184,12 @@
     typography: true,
     debug: true,
     links: true,
+    ...saved.sections,
   });
 
   // Color scheme detection
   let systemScheme = $state(detectScheme());
-  let userScheme = $state("auto");
+  let userScheme = $state(["auto", "light", "dark"].includes(saved.scheme) ? saved.scheme : "auto");
   let scheme = $derived(userScheme === "auto" ? systemScheme : userScheme);
 
   $effect(() => {
@@ -226,7 +231,7 @@
   let ratio = $state(1.414);
   let gapBody = $state(1);
   let radius = $state(0);
-  let debug = $state(false);
+  let debug = $state(saved.debug === true);
   let theme = $state("");
 
   // =========================================================================
@@ -421,42 +426,34 @@
     };
     mql.addEventListener("change", onSchemeChange);
 
-    const restoreWorkshopState = () => {
-      if (typeof document === "undefined") return;
+    /** Put the DOM back as the saved session left it (after load, and after each Astro page swap). */
+    const applySessionToDOM = () => {
       const root = document.documentElement;
-      const saved = readSession();
+      const { theme: savedTheme, overrides = {} } = readSession();
 
-      if (["auto", "light", "dark"].includes(saved.scheme)) userScheme = saved.scheme;
       if (userScheme !== "auto") root.setAttribute("data-workshop-scheme", userScheme);
+      else root.removeAttribute("data-workshop-scheme");
 
-      // Re-apply the theme chosen in the panel (last word)
-      if (saved.theme !== undefined) {
-        if (saved.theme) root.setAttribute("data-theme", saved.theme);
+      // The theme chosen in the panel has the last word
+      if (savedTheme !== undefined) {
+        if (savedTheme) root.setAttribute("data-theme", savedTheme);
         else root.removeAttribute("data-theme");
       }
 
-      if (saved.pinned) pinned = true;
-      if (saved.panel === "open") view = "open";
-      if (saved.sections) sectionsOpen = { ...sectionsOpen, ...saved.sections };
-
-      debug = saved.debug === true;
       root.classList.toggle("stnd-debug", debug);
-
-      const overrides = saved.overrides ?? {};
       for (const [token, value] of Object.entries(overrides)) applyVar(token, value);
-      modified = new Set(Object.keys(overrides));
 
       // Read current values from the cascade
       syncFromDOM();
       syncDebugOverlays(debug);
     };
 
-    restoreWorkshopState();
+    applySessionToDOM();
     syncHandlerVisibility();
     if (open) view = "open";
     if (pin) pinned = true;
     const onAfterSwap = () => {
-      restoreWorkshopState();
+      applySessionToDOM();
       syncHandlerVisibility();
     };
     document.addEventListener("astro:after-swap", onAfterSwap);

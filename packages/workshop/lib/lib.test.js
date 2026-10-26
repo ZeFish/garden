@@ -1,4 +1,4 @@
-import test from "node:test";
+import { test } from "vitest";
 import assert from "node:assert/strict";
 import { EDITABLE_TOKENS, RESET_TOKENS, COLOR_TOKENS, seedTokens } from "./tokens.js";
 import { scaleWrites, breakpointName } from "./scale.js";
@@ -6,15 +6,13 @@ import { PRESETS } from "./presets.js";
 import { listThemes, listFonts, fontValue } from "./catalog.js";
 import { readSession, updateSession, clearSession, wasPanelOpen, readPrefs, updatePrefs } from "./store.js";
 
-/** A Storage stand-in. */
-function memoryStorage(initial = {}) {
-  const data = new Map(Object.entries(initial));
-  return {
-    getItem: (k) => (data.has(k) ? data.get(k) : null),
-    setItem: (k, v) => void data.set(k, String(v)),
-    removeItem: (k) => void data.delete(k),
-  };
-}
+import { vi, beforeEach, afterEach } from "vitest";
+
+beforeEach(() => {
+  sessionStorage.clear();
+  localStorage.clear();
+});
+afterEach(() => vi.restoreAllMocks());
 
 test("tokens: every reset token is either editable or a known alias, with no duplicates", () => {
   assert.equal(new Set(RESET_TOKENS).size, RESET_TOKENS.length);
@@ -75,7 +73,6 @@ test("catalog: fontValue quotes only names with spaces", () => {
 });
 
 test("store: the session is one merged, namespaced record", () => {
-  globalThis.sessionStorage = memoryStorage();
   assert.deepEqual(readSession(), {});
   updateSession({ pinned: true, panel: "open" });
   updateSession({ scheme: "dark" });
@@ -88,23 +85,19 @@ test("store: the session is one merged, namespaced record", () => {
 });
 
 test("store: corrupt or blocked storage reads as empty and never throws", () => {
-  globalThis.sessionStorage = memoryStorage({ "stnd:workshop": "{not json" });
+  sessionStorage.setItem("stnd:workshop", "{not json");
   assert.deepEqual(readSession(), {});
-  globalThis.sessionStorage = {
-    getItem: () => {
-      throw new Error("blocked");
-    },
-    setItem: () => {
-      throw new Error("blocked");
-    },
-    removeItem: () => {},
-  };
+  vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
+    throw new Error("blocked");
+  });
+  vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+    throw new Error("blocked");
+  });
   assert.deepEqual(readSession(), {});
   assert.doesNotThrow(() => updateSession({ a: 1 }));
 });
 
 test("store: prefs persist separately", () => {
-  globalThis.localStorage = memoryStorage();
   updatePrefs({ tab: "typography" });
   assert.deepEqual(readPrefs(), { tab: "typography" });
 });

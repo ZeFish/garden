@@ -1,18 +1,7 @@
-import test from "node:test";
+import { test } from "vitest";
 import assert from "node:assert/strict";
 
-// A window/document stand-in: just enough event plumbing for the protocol.
-const target = new EventTarget();
-globalThis.window = target;
-globalThis.CustomEvent = class extends Event {
-  constructor(type, init) {
-    super(type);
-    this.detail = init?.detail;
-  }
-};
-globalThis.document = { documentElement: { dataset: {} } };
-
-const { COMMAND_EVENT, STATE_EVENT, COMMANDS, sendCommand, currentState, onState } = await import("./protocol.js");
+import { COMMAND_EVENT, STATE_EVENT, COMMANDS, sendCommand, currentState, onState } from "./protocol.js";
 
 test("sendCommand dispatches workshop:command with the command in detail", () => {
   let seen;
