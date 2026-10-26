@@ -142,7 +142,7 @@ export default function standard(options = {}) {
         addDevToolbarApp({
           id: "stnd-debug",
           name: "Standard Debug",
-          icon: "puzzle",
+          icon: "grid",
           entrypoint: fileURLToPath(
             new URL("./src/dev-toolbar/debug-toggle.js", import.meta.url),
           ),
@@ -152,7 +152,8 @@ export default function standard(options = {}) {
           addDevToolbarApp({
             id: "stnd-workshop",
             name: "Standard Workshop",
-            icon: "robot",
+            // Astro has no anvil; the built-ins are white fills, so the stroke is white too.
+            icon: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 10H6a4 4 0 0 1-4-4a1 1 0 0 1 1-1h4m0 0a1 1 0 0 1 1-1h13a1 1 0 0 1 1 1a7 7 0 0 1-7 7H8a1 1 0 0 1-1-1zm2 7v5m6-5v5M5 20a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1"/></svg>',
             entrypoint: fileURLToPath(
               new URL("./src/dev-toolbar/workshop-toggle.js", import.meta.url),
             ),
