@@ -76,6 +76,7 @@ currentState();                        // also readable at <html data-workshop-s
 | `pin` / `unpin` | Keep it open / back to hover-peek |
 | `cycle` | What `]` does: open and pin, then pin, then close |
 | `toggle-debug` | The layout debug overlay (`stnd-debug`) |
+| `compare-start` / `compare-end` | Show the page without your changes / bring them back (what holding `[` does) |
 
 Any `[data-workshop-toggle]` element toggles the panel when clicked. The launcher palette entry `::workshop` opens and pins it, and the Astro dev toolbar has a Workshop button.
 
@@ -84,6 +85,7 @@ Any `[data-workshop-toggle]` element toggles the panel when clicked. The launche
 | Key | Does |
 | :--- | :--- |
 | `]` | Cycle: open and pin → pin → close (ignored while typing) |
+| `[` (hold) | Before / after: see the page without your changes |
 | `Shift + Cmd/Ctrl + D` | Toggle the debug overlay |
 | `Esc` | Close the panel |
 
@@ -91,13 +93,23 @@ The Workshop no longer overrides `Cmd/Ctrl + S` or `Cmd/Ctrl + D`: they are the 
 
 ## What it edits
 
-Three tabs, in this order:
+Four tabs, in this order:
 
 - **Info** — the page and the docs. The **theme** preset (choosing one clears the Workshop's overrides and writes the same cookie / localStorage the theme system reads); **page** facts (viewport width and breakpoint, current scheme, theme, Standard version); the **debug layer** toggle (and **Clear Preferences**); and **docs**: a search box over the Standard manual (stnd.build's `/api/search`, results link to the pages) with links to the Manual and the Studio.
 - **Type** — font families, size, density, ratio, page gap, rhythm, radius. The family field takes any installed `@stnd/fonts` family — or any **Google Font**: type "Lora" and it shows. That is the one thing the panel fetches for itself, only when you choose or hover a family it does not ship (`lib/google-fonts.js`); it previews, it does not publish. A page that wants the font declares it itself.
-- **Color** — a **light / dark / auto** toggle for the scheme; the three **seeds** (background, foreground, accent) and the whole **palette** (red, orange, yellow, green, cyan, blue, magenta, purple, pink, brown). Each colour opens an inline OKLCH picker (plane, sliders, eyedropper; the seeds also have presets). Edits go to the token of the scheme being shown, e.g. `--color-light-red` or `--color-dark-red`.
+- **Layout** — **Page** (page width, reading width, page padding, block rhythm), **Shape** (radius, small and large radii, stroke) and **Motion** (the three durations). Widths and radii are written in the token's own unit (`px`, `rem`, `ms`); numbers that come from an expression (`clamp(...)`, `var(...)`) are read as the browser resolves them.
+- **Color** — a **light / dark / auto** toggle for the scheme; a **Contrast** table (WCAG ratio and grade of the text, the accent and each palette hue against the background, in the scheme being shown); the three **seeds** (background, foreground, accent) and the whole **palette** (red, orange, yellow, green, cyan, blue, magenta, purple, pink, brown). Each colour opens an inline OKLCH picker (plane, sliders, eyedropper; the seeds also have presets). Edits go to the token of the scheme being shown, e.g. `--color-light-red` or `--color-dark-red`.
 
 Overrides are inline custom properties on `<html>`; **Reset** removes only the Workshop's own tokens and leaves the app's inline styles alone. The last tab you used is remembered; the first visit opens on Info.
+
+### Before / after
+
+**Before** (footer, or hold `[`) shows the page without your changes: the Workshop's overrides, scheme and theme choice are taken off, the page's own theme comes back, and everything returns the moment you let go. It never edits what is saved, and it is disabled until there is something to compare.
+
+### Taking your work out
+
+- **CSS** — a `:root { … }` block of the tokens you changed.
+- **Frontmatter** — the same changes as a note's frontmatter (`theme:`, `color-light-accent:`, `font-header:`, `reading-width:`…). The keys are exactly those the framework accepts (`@stnd/utils/theme-tokens`, "frontmatter key = CSS property minus `--`"); a token with no frontmatter key is kept as a YAML comment, so nothing is dropped silently.
 
 ## Vanilla first
 
@@ -122,9 +134,9 @@ protocol.js            command / state events — the public contract
 index.js               public API (re-exports protocol)
 Workshop.svelte        the shell: trigger, panel frame, header, tabs, footer
 state.svelte.js        all state and behaviour, as runes; no markup
-panels/                InfoPanel (+ ThemePanel), TypographyPanel, ColorsPanel (+ ColorPicker); Section (<details>), Slider (a range row), Glyph (inline icons)
+panels/                InfoPanel (+ ThemePanel), TypographyPanel, LayoutPanel, ColorsPanel (+ ColorPicker); Section (<details>), Slider (a range row), Glyph (inline icons)
 workshop.css           the stylesheet, injected when the panel mounts
-lib/                   tokens, roles (seeds + palette), scale, presets (OKLCH), catalog, dom, store, site-theme, color, styles, google-fonts, docs-search
+lib/                   tokens, roles (seeds + palette), layout (the Layout tab's controls), scale, presets (OKLCH), contrast (WCAG), frontmatter, catalog, dom, store, site-theme, color, styles, google-fonts, docs-search
 tests/                 the panel mounted in happy-dom (lifecycle, restore, editing, reset, structure)
 ```
 

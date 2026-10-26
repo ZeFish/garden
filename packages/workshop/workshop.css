@@ -64,11 +64,13 @@
 }
 .workshop-foot {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--space-half);
   flex-shrink: 0;
 }
-.workshop-foot > button {
-  flex: 1;
+.workshop-foot > button,
+.workshop-foot > .btn-group {
+  flex: 1 1 40%;
 }
 
 /* ═══════════ GROUPS: <details> with a `.panel-group` summary ═══════════ */
@@ -145,6 +147,14 @@
   text-align: right;
   font-family: var(--font-monospace);
   font-size: 0.72rem;
+}
+
+/* A contrast grade says so in colour too, never in colour alone (the words stay). */
+.workshop-facts dd[data-grade="Fail"] {
+  color: var(--color-error);
+}
+.workshop-facts dd[data-grade="AA large"] {
+  color: var(--color-warning);
 }
 
 /* ═══════════ COLOUR: swatch, picker ═══════════ */

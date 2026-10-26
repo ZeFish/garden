@@ -23,6 +23,13 @@ export const SCALE_TOKENS = [
   "--reading-width",
   "--rhythm-block-scale",
   "--radius",
+  "--page-max-width",
+  "--radius-sm",
+  "--radius-lg",
+  "--stroke-width",
+  "--duration-fast",
+  "--duration-standard",
+  "--duration-slow",
 ];
 
 /** Every token the panel can override: what "copy CSS" exports and "defaults" remembers. */

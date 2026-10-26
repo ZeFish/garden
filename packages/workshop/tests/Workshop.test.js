@@ -124,7 +124,7 @@ describe("persistence", () => {
   });
 });
 
-describe("tabs: Info, Typography, Color", () => {
+describe("tabs: Info, Typography, Layout, Color", () => {
   const tabs = () => [...document.querySelectorAll('[role="tab"]')];
   const labels = () => tabs().map((b) => b.getAttribute("aria-label"));
   const selected = () => tabs().find((b) => b.getAttribute("aria-selected") === "true")?.getAttribute("aria-label");
@@ -138,9 +138,9 @@ describe("tabs: Info, Typography, Color", () => {
     await settle();
   };
 
-  it("are ordered Info, Typography, Color (icons, named for assistive tech), and open on Info", async () => {
+  it("are ordered Info, Typography, Layout, Color (icons, named for assistive tech), and open on Info", async () => {
     await opened();
-    expect(labels()).toEqual(["Info", "Typography", "Color"]);
+    expect(labels()).toEqual(["Info", "Typography", "Layout", "Color"]);
     expect(selected()).toBe("Info");
   });
 
@@ -214,6 +214,109 @@ describe("tabs: Info, Typography, Color", () => {
     expect(document.querySelectorAll(".workshop-picker-panel").length).toBe(1);
     expect(document.querySelector(".workshop-picker-role").textContent).toBe("Red");
     expect(document.querySelector(".workshop-picker-presets")).toBeNull(); // hues have no presets
+  });
+});
+
+describe("layout, contrast, before/after and frontmatter", () => {
+  const tab = async (label) => {
+    [...document.querySelectorAll('[role="tab"]')].find((b) => b.getAttribute("aria-label") === label).click();
+    await settle();
+  };
+  async function opened(label) {
+    open();
+    sendCommand(COMMANDS.open);
+    await settle();
+    if (label) await tab(label);
+  }
+  const drag = async (selector, value) => {
+    const el = document.querySelector(selector);
+    el.value = String(value);
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+    await settle();
+  };
+  const html = () => document.documentElement.style;
+
+  it("Typography keeps type; page, shape and motion live under Layout", async () => {
+    await opened("Typography");
+    expect(document.querySelector("#workshop-font-size")).not.toBeNull();
+    expect(document.querySelector("#workshop-radius")).toBeNull();
+    await tab("Layout");
+    for (const id of ["page-max", "reading-width", "gap-body", "rhythm-gap", "radius", "radius-sm", "radius-lg", "stroke", "dur-fast", "dur-standard", "dur-slow"]) {
+      expect(document.querySelector(`#workshop-${id}`), id).not.toBeNull();
+    }
+  });
+
+  it("Layout sliders write their token in the token's own unit", async () => {
+    await opened("Layout");
+    await drag("#workshop-page-max", 1200);
+    expect(html().getPropertyValue("--page-max-width")).toBe("1200px");
+    await drag("#workshop-reading-width", 40);
+    expect(html().getPropertyValue("--reading-width")).toBe("40rem");
+    await drag("#workshop-dur-fast", 200);
+    expect(html().getPropertyValue("--duration-fast")).toBe("200ms");
+    await drag("#workshop-radius", 2);
+    expect(html().getPropertyValue("--radius")).toBe("calc(var(--space) * 2)");
+    expect(readSession().overrides["--page-max-width"]).toBe("1200px");
+  });
+
+  it("Color shows the WCAG contrast of each colour against the background", async () => {
+    await opened("Color");
+    const type = async (id, value) => {
+      const input = document.querySelector(id);
+      input.value = value;
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      await settle();
+    };
+    await type("#workshop-bg-text", "oklch(1 0 0)");
+    await type("#workshop-fg-text", "oklch(0 0 0)");
+    const rows = () => Object.fromEntries([...document.querySelectorAll("section, details")].flatMap((d) => (d.querySelector("summary")?.textContent === "Contrast" ? [...d.querySelectorAll("dt")].map((dt) => [dt.textContent, dt.nextElementSibling]) : [])));
+    expect(rows().Text.textContent).toMatch(/21\.0 : 1 · AAA/);
+    expect(rows().Text.getAttribute("data-grade")).toBe("AAA");
+    expect(Object.keys(rows()).length).toBe(12); // text, accent and the ten hues
+  });
+
+  it("Before shows the page without the changes; releasing brings them back", async () => {
+    await opened("Typography");
+    const before = () => [...document.querySelectorAll("footer button")].find((b) => b.textContent.trim() === "Before");
+    expect(before().disabled).toBe(true); // nothing to compare yet
+    await drag("#workshop-font-size", 1.3);
+    expect(before().disabled).toBe(false);
+    sendCommand(COMMANDS.compareStart);
+    await settle();
+    expect(html().getPropertyValue("--font-text-size")).toBe("");
+    expect(document.querySelector(".panel-brand").textContent).toContain("original");
+    sendCommand(COMMANDS.compareEnd);
+    await settle();
+    expect(html().getPropertyValue("--font-text-size")).toBe("1.3rem");
+    expect(document.querySelector(".panel-brand").textContent).not.toContain("original");
+    expect(readSession().overrides["--font-text-size"]).toBe("1.3rem"); // comparing never edits what is saved
+  });
+
+  it("Before also puts back the page's own theme and scheme", async () => {
+    document.documentElement.setAttribute("data-theme", "mono");
+    await opened("Color");
+    [...document.querySelectorAll('[aria-label="Color scheme"] button')].find((b) => b.textContent.trim() === "Dark").click();
+    await settle();
+    expect(document.documentElement.getAttribute("data-workshop-scheme")).toBe("dark");
+    sendCommand(COMMANDS.compareStart);
+    await settle();
+    expect(document.documentElement.hasAttribute("data-workshop-scheme")).toBe(false);
+    expect(document.documentElement.getAttribute("data-theme")).toBe("mono");
+    sendCommand(COMMANDS.compareEnd);
+    await settle();
+    expect(document.documentElement.getAttribute("data-workshop-scheme")).toBe("dark");
+  });
+
+  it("Copy Frontmatter writes the note keys the framework accepts", async () => {
+    const written = [];
+    vi.stubGlobal("navigator", { ...navigator, clipboard: { writeText: (text) => written.push(text) } });
+    await opened("Layout");
+    await drag("#workshop-reading-width", 40);
+    await drag("#workshop-dur-fast", 200);
+    [...document.querySelectorAll("footer button")].find((b) => b.textContent.trim() === "Frontmatter").click();
+    await settle();
+    vi.unstubAllGlobals();
+    expect(written[0]).toBe("---\nreading-width: 40rem\n# --duration-fast: 200ms  (no frontmatter key; use the CSS export)\n---\n");
   });
 });
 

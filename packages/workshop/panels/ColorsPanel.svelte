@@ -3,6 +3,8 @@
   import Section from "./Section.svelte";
   import ColorPicker from "./ColorPicker.svelte";
   import { SEED_ROLES, PALETTE_ROLES, roleLabel } from "../lib/roles.js";
+  import { oklchToRgb } from "../lib/color.js";
+  import { contrastRatio, contrastGrade } from "../lib/contrast.js";
 
   const ws = getContext("workshop");
 
@@ -17,6 +19,15 @@
     accent: "e.g. oklch(0.65 0.22 355)",
   };
   const rowId = (role) => `workshop-${role.replace(":", "-")}-text`;
+
+  // Contrast of every colour against the background, in the scheme being shown.
+  const rgbOf = ({ L, C, h }) => oklchToRgb(L, C, h);
+  const contrasts = $derived(
+    ["fg", "accent", ...PALETTE_ROLES].map((role) => {
+      const ratio = contrastRatio(rgbOf(ws.colors[role]), rgbOf(ws.colors.bg));
+      return { role, label: role === "fg" ? "Text" : roleLabel(role), ratio, grade: contrastGrade(ratio) };
+    }),
+  );
 </script>
 
 <Section id="scheme" title="Scheme">
@@ -30,6 +41,16 @@
   <p class="text-muted text-sm no-rhythm">
     Showing {ws.scheme}{ws.userScheme === "auto" ? ", following the system" : ""}.
   </p>
+</Section>
+
+<Section id="contrast" title="Contrast">
+  <dl class="workshop-facts">
+    {#each contrasts as { role, label, ratio, grade } (role)}
+      <dt>{label}</dt>
+      <dd data-grade={grade}>{ratio.toFixed(1)} : 1 · {grade}</dd>
+    {/each}
+  </dl>
+  <p class="text-muted text-sm no-rhythm">Against the background, WCAG 2. “AA large” is for large or bold text only.</p>
 </Section>
 
 <Section id="colors" title="Colors">

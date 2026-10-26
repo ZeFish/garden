@@ -17,6 +17,7 @@
   },
   "dependencies": {
     "@stnd/ui": "workspace:*",
+    "@stnd/utils": "workspace:*",
     "bezier-easing": "^3.0.1",
     "svelte": "5.57.2"
   },

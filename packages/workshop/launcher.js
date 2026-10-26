@@ -2,7 +2,7 @@
  * The Workshop's launcher — the only part that is always loaded (~1 KB).
  *
  * It owns the global entry points (the `]` key, Shift+Cmd/Ctrl+D, any
- * `[data-workshop-toggle]` button, and the workshop:command event) and loads the
+ * `[data-workshop-toggle]` button, the hold-to-compare key `[`, and the workshop:command event) and loads the
  * panel itself — Svelte, the component, its styles — the first time one of them fires.
  * A panel left open on the previous page is restored straight away.
  */
@@ -49,6 +49,21 @@ if (typeof window !== "undefined" && !window.__stndWorkshopLauncher) {
     } else if (mod && event.shiftKey && event.key.toLowerCase() === "d") {
       event.preventDefault();
       sendCommand(COMMANDS.toggleDebug);
+    }
+  });
+
+  // Hold [ to see the page without your changes; let go to get them back.
+  let comparing = false; // only end what this key started: a stray keyup must not load the panel
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "[" && !event.repeat && !event.metaKey && !event.ctrlKey && !event.altKey && !typing()) {
+      comparing = true;
+      sendCommand(COMMANDS.compareStart);
+    }
+  });
+  document.addEventListener("keyup", (event) => {
+    if (event.key === "[" && comparing) {
+      comparing = false;
+      sendCommand(COMMANDS.compareEnd);
     }
   });
 

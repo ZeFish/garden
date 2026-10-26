@@ -20,6 +20,8 @@ export const COMMANDS = Object.freeze({
   unpin: "unpin", // back to hover-peek
   cycle: "cycle", // the `]` key: open+pin -> pin -> close
   toggleDebug: "toggle-debug", // the layout debug overlay
+  compareStart: "compare-start", // show the page as it was, without the Workshop's changes
+  compareEnd: "compare-end", // back to the edited page
 });
 
 /** Ask the Workshop to do something (loading it first if needed). */

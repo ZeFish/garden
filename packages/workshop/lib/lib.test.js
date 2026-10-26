@@ -7,6 +7,8 @@ import { listThemes, listFonts, fontValue } from "./catalog.js";
 import { googleFontUrl } from "./google-fonts.js";
 import { HUES, ALL_ROLES, roleToken, roleFallback, roleLabel, hueRole, isHueRole } from "./roles.js";
 import { searchDocs, docsSearchUrl } from "./docs-search.js";
+import { contrastRatio, contrastGrade, relativeLuminance } from "./contrast.js";
+import { toFrontmatter, yamlScalar } from "./frontmatter.js";
 import { readSession, updateSession, clearSession, wasPanelOpen, readPrefs, updatePrefs } from "./store.js";
 
 import { vi, beforeEach, afterEach } from "vitest";
@@ -141,4 +143,48 @@ test("docs-search: queries the manual API and trims the result shape", async () 
   assert.equal(calls.length, 1);
   await assert.rejects(searchDocs("x", { fetcher: async () => ({ ok: false, status: 500 }) }), /500/);
   assert.equal(docsSearchUrl("a b"), "https://stnd.build/search?q=a%20b");
+});
+
+test("contrast: the WCAG extremes and grades", () => {
+  const black = { r: 0, g: 0, b: 0 };
+  const white = { r: 255, g: 255, b: 255 };
+  assert.equal(relativeLuminance(white), 1);
+  assert.equal(relativeLuminance(black), 0);
+  assert.equal(Math.round(contrastRatio(black, white)), 21);
+  assert.equal(contrastRatio(white, black), contrastRatio(black, white)); // order does not matter
+  assert.equal(contrastRatio(white, white), 1);
+  // #767676 on white is the well-known 4.54:1, the lightest grey that passes AA
+  assert.ok(Math.abs(contrastRatio({ r: 118, g: 118, b: 118 }, white) - 4.54) < 0.01);
+  assert.deepEqual([21, 7, 4.6, 3.2, 2].map(contrastGrade), ["AAA", "AAA", "AA", "AA large", "Fail"]);
+});
+
+test("frontmatter: only keys a note may set, theme first, fonts quoted", () => {
+  const out = toFrontmatter(
+    {
+      "--color-light-accent": "oklch(0.6 0.2 27)",
+      "--font-header": "Lora",
+      "--radius": "calc(var(--space) * 2)",
+      "--density": "1.5",
+    },
+    { theme: "editorial" },
+  );
+  assert.equal(
+    out,
+    ["---", "theme: editorial", "color-light-accent: oklch(0.6 0.2 27)", 'font-header: "Lora"', "radius: calc(var(--space) * 2)", "density: 1.5", "---", ""].join("\n"),
+  );
+});
+
+test("frontmatter: a token with no frontmatter key stays visible as a comment", () => {
+  const out = toFrontmatter({ "--rhythm-block-scale": "2" });
+  assert.match(out, /# --rhythm-block-scale: 2/);
+  assert.doesNotMatch(out, /^rhythm-block-scale/m);
+});
+
+test("frontmatter: nothing to say gives an empty string; YAML scalars are quoted when ambiguous", () => {
+  assert.equal(toFrontmatter({}), "");
+  assert.equal(yamlScalar("oklch(0.6 0.2 27)"), "oklch(0.6 0.2 27)");
+  assert.equal(yamlScalar("#c1443c"), '"#c1443c"');
+  assert.equal(yamlScalar("a: b"), '"a: b"');
+  assert.equal(yamlScalar("true"), '"true"');
+  assert.equal(yamlScalar("1.618"), "1.618");
 });

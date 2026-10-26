@@ -16,6 +16,8 @@ import { listThemes, listFonts, fontValue } from "./lib/catalog.js";
 import { readSession, updateSession, readPrefs, updatePrefs } from "./lib/store.js";
 import { themeTarget, readVar, applyVar, clearVar, resolvePx, detectScheme } from "./lib/dom.js";
 import { setSiteTheme, resetSiteTheme } from "./lib/site-theme.js";
+import { toFrontmatter } from "./lib/frontmatter.js";
+import { LAYOUT_CONTROLS, controlWrite, fromPx, parseDuration, withinRange } from "./lib/layout.js";
 import { loadGoogleFont } from "./lib/google-fonts.js";
 
 export function createWorkshopState(props) {
@@ -211,6 +213,14 @@ export function createWorkshopState(props) {
   let debug = $state(saved.debug === true);
   let theme = $state("");
 
+  // Layout / shape / motion sliders, by control id (lib/layout.js)
+  let layout = $state(Object.fromEntries(LAYOUT_CONTROLS.map((c) => [c.id, c.min])));
+
+  // Before / after: while `comparing`, the page shows without the Workshop's changes.
+  let comparing = $state(false);
+  let originalTheme = $state(""); // the page's own theme, before the panel changed it
+  let canCompare = $derived(modified.size > 0 || userScheme !== "auto" || theme !== originalTheme);
+
   // =========================================================================
   // HELPERS
   // =========================================================================
@@ -284,8 +294,74 @@ export function createWorkshopState(props) {
       document.body?.getAttribute("data-theme") ||
       "";
     viewportW = window.innerWidth;
+    for (const control of LAYOUT_CONTROLS) layout[control.id] = readControl(control, target);
   }
 
+
+  /** Put the DOM back as the saved session left it (after load, and after each Astro page swap). */
+  function applySessionToDOM() {
+    const root = document.documentElement;
+    const { theme: savedTheme, overrides = {} } = readSession();
+
+    if (userScheme !== "auto") root.setAttribute("data-workshop-scheme", userScheme);
+    else root.removeAttribute("data-workshop-scheme");
+
+    // The theme chosen in the panel has the last word
+    if (savedTheme !== undefined) {
+      if (savedTheme) root.setAttribute("data-theme", savedTheme);
+      else root.removeAttribute("data-theme");
+    }
+
+    root.classList.toggle("stnd-debug", debug);
+    for (const [token, value] of Object.entries(overrides)) applyVar(token, value);
+
+    // Read current values from the cascade
+    syncFromDOM();
+    syncDebugOverlays(debug);
+  }
+
+  /** The page without the Workshop's changes — hold to look, release to get them back. */
+  function startCompare() {
+    if (comparing || !canCompare) return;
+    comparing = true;
+    const root = document.documentElement;
+    for (const token of RESET_TOKENS) clearVar(token);
+    root.removeAttribute("data-workshop-scheme");
+    if (originalTheme) root.setAttribute("data-theme", originalTheme);
+    else root.removeAttribute("data-theme");
+  }
+
+  function endCompare() {
+    if (!comparing) return;
+    comparing = false;
+    applySessionToDOM();
+  }
+
+  /** Copy the overrides as a note's frontmatter (the framework's own token keys). */
+  function copyFrontmatter() {
+    const { overrides, theme: chosen } = readSession();
+    const text = toFrontmatter(overrides, { theme: chosen });
+    if (text) {
+      navigator.clipboard?.writeText(text);
+      window.toast?.("Frontmatter copied", "success");
+    } else {
+      window.toast?.("Nothing to copy: no changes yet", "info");
+    }
+  }
+
+  /** Read one layout control as the cascade resolves it, in the control's own unit. */
+  function readControl(control, target) {
+    const rootPx = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+    if (control.unit === "ms") return withinRange(control, parseDuration(readVar(control.token, target)));
+    return withinRange(control, fromPx(resolvePx(`var(${control.token})`), control.unit, rootPx));
+  }
+
+  function onLayoutInput(id, e) {
+    const control = LAYOUT_CONTROLS.find((c) => c.id === id);
+    const value = parseFloat(e.target.value);
+    layout[id] = value;
+    writeVar(control.token, controlWrite(control, value));
+  }
 
   /** Copy current overrides as CSS to clipboard */
   function copyCSS() {
@@ -377,33 +453,13 @@ export function createWorkshopState(props) {
     };
     mql.addEventListener("change", onSchemeChange);
 
-    /** Put the DOM back as the saved session left it (after load, and after each Astro page swap). */
-    const applySessionToDOM = () => {
-      const root = document.documentElement;
-      const { theme: savedTheme, overrides = {} } = readSession();
-
-      if (userScheme !== "auto") root.setAttribute("data-workshop-scheme", userScheme);
-      else root.removeAttribute("data-workshop-scheme");
-
-      // The theme chosen in the panel has the last word
-      if (savedTheme !== undefined) {
-        if (savedTheme) root.setAttribute("data-theme", savedTheme);
-        else root.removeAttribute("data-theme");
-      }
-
-      root.classList.toggle("stnd-debug", debug);
-      for (const [token, value] of Object.entries(overrides)) applyVar(token, value);
-
-      // Read current values from the cascade
-      syncFromDOM();
-      syncDebugOverlays(debug);
-    };
-
+    originalTheme = document.documentElement.getAttribute("data-theme") ?? "";
     applySessionToDOM();
     syncHandlerVisibility();
     if (open) view = "open";
     if (pin) pinned = true;
     const onAfterSwap = () => {
+      originalTheme = document.documentElement.getAttribute("data-theme") ?? "";
       applySessionToDOM();
       syncHandlerVisibility();
     };
@@ -444,6 +500,12 @@ export function createWorkshopState(props) {
           break;
         case COMMANDS.toggleDebug:
           setDebug(!debug);
+          break;
+        case COMMANDS.compareStart:
+          startCompare();
+          break;
+        case COMMANDS.compareEnd:
+          endCompare();
           break;
       }
     }
@@ -779,6 +841,13 @@ export function createWorkshopState(props) {
     get sidebarEl() { return sidebarEl; },
     set sidebarEl(v) { sidebarEl = v; },
     get colors() { return colors; },
+    get layout() { return layout; },
+    get comparing() { return comparing; },
+    get canCompare() { return canCompare; },
+    startCompare,
+    endCompare,
+    copyFrontmatter,
+    onLayoutInput,
     get activePicker() { return activePicker; },
     set activePicker(v) { activePicker = v; },
     get pickerFormat() { return pickerFormat; },

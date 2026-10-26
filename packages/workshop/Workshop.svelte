@@ -17,12 +17,14 @@
   import ColorsPanel from "./panels/ColorsPanel.svelte";
   import TypographyPanel from "./panels/TypographyPanel.svelte";
   import InfoPanel from "./panels/InfoPanel.svelte";
+  import LayoutPanel from "./panels/LayoutPanel.svelte";
   import Glyph from "./panels/Glyph.svelte";
 
   const TABS = [
     { id: "info", label: "Info", title: "Theme, page info, debug & docs", glyph: "info" },
     { id: "typography", label: "Typography", title: "Typography & scale", glyph: "type" },
-    { id: "colors", label: "Color", title: "Scheme, colors & palette", glyph: "palette" },
+    { id: "layout", label: "Layout", title: "Page, shape & motion", glyph: "layout" },
+    { id: "colors", label: "Color", title: "Scheme, contrast, colors & palette", glyph: "palette" },
   ];
 
   const props = $props();
@@ -76,7 +78,7 @@
     >
       <header class="panel-head">
         <span class="panel-brand font-monospace text-sm text-muted">
-          stnd workshop{#if ws.version}&nbsp;v{ws.version}{/if}
+          stnd workshop{#if ws.version}&nbsp;v{ws.version}{/if}{#if ws.comparing}&nbsp;· original{/if}
         </span>
         <button
           class="small icon ghost"
@@ -112,14 +114,34 @@
           <InfoPanel />
         {:else if ws.activeTab === "typography"}
           <TypographyPanel />
+        {:else if ws.activeTab === "layout"}
+          <LayoutPanel />
         {:else if ws.activeTab === "colors"}
           <ColorsPanel />
         {/if}
       </div>
 
       <footer class="workshop-foot">
+        <!-- Hold to see the page as it was; let go to get your changes back. -->
+        <button
+          class="small"
+          aria-pressed={ws.comparing}
+          disabled={!ws.canCompare}
+          title="Hold to see the page without your changes ( [ )"
+          onpointerdown={ws.startCompare}
+          onpointerup={ws.endCompare}
+          onpointerleave={ws.endCompare}
+          onpointercancel={ws.endCompare}
+          onkeydown={(e) => (e.key === " " || e.key === "Enter") && !e.repeat && ws.startCompare()}
+          onkeyup={(e) => (e.key === " " || e.key === "Enter") && ws.endCompare()}
+        >
+          Before
+        </button>
         <button class="small secondary" onclick={ws.resetAll}>Reset{ws.modCount > 0 ? ` (${ws.modCount})` : ""}</button>
-        <button class="small" onclick={ws.copyCSS}>Copy CSS</button>
+        <div class="btn-group" role="group" aria-label="Copy your changes">
+          <button class="small" onclick={ws.copyCSS} title="Copy as a CSS :root block">CSS</button>
+          <button class="small" onclick={ws.copyFrontmatter} title="Copy as a note's frontmatter">Frontmatter</button>
+        </div>
       </footer>
     </div>
   {/if}

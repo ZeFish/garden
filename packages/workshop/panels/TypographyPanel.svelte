@@ -40,11 +40,4 @@
     title="--density: sets vertical cadence and line-height (1.35 to 1.75)" oninput={ws.onLineHeightInput} />
   <Slider id="workshop-ratio" label="Ratio" value={ws.ratio} min={1} max={2} step={0.01}
     title="--ratio: modular scale factor" oninput={ws.onRatioInput} />
-  <Slider id="workshop-gap-body" label="Body gap" value={ws.gapBody} min={0} max={4} step={0.25}
-    format={(v) => `${v.toFixed(2)}x`} oninput={ws.onGapInput} />
-  <Slider id="workshop-rhythm-gap" label="Block rhythm" value={ws.rhythmGap} min={1} max={4} step={0.25}
-    title="--rhythm-block-scale: the space around tables, cards and figures, as a multiple of the text gap"
-    format={(v) => `${v.toFixed(2)}x`} oninput={ws.onRhythmGapInput} />
-  <Slider id="workshop-radius" label="Radius" value={ws.radius} min={0} max={4} step={0.25}
-    format={(v) => `${v.toFixed(2)}x`} oninput={ws.onRadiusInput} />
 </Section>
