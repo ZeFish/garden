@@ -27,6 +27,13 @@
 
 <Section id="layout-page" title="Page">
   {@render controls("page")}
+  <label class="flex items-center justify-between" title="Put .left on every .prose container: the reading column hugs the left edge">
+    <span>
+      <input id="workshop-prose-left" type="checkbox" role="switch" disabled={!ws.hasProse} checked={ws.proseLeft} onchange={(e) => ws.setProseLeft(e.target.checked)} />
+      Align the reading column left
+    </span>
+    <code>.prose.left</code>
+  </label>
   <Slider id="workshop-gap-body" label="Page padding" title="--page-padding, as a multiple of the base space" value={ws.gapBody} min={0} max={4} step={0.25}
     format={(v) => `${v.toFixed(2)}x`} oninput={ws.onGapInput} />
   <Slider id="workshop-rhythm-gap" label="Block rhythm" value={ws.rhythmGap} min={1} max={4} step={0.25}

@@ -524,3 +524,59 @@ describe("third parties", () => {
     expect(document.querySelectorAll("link[data-workshop-font]").length).toBe(1);
   });
 });
+
+describe("the reading column", () => {
+  async function layoutTab() {
+    open();
+    sendCommand(COMMANDS.open);
+    await settle();
+    [...document.querySelectorAll('[role="tab"]')].find((b) => b.getAttribute("aria-label") === "Layout").click();
+    await settle();
+  }
+  const prose = () => document.querySelector(".prose");
+  const toggle = () => document.getElementById("workshop-prose-left");
+
+  afterEach(() => {
+    document.body.querySelectorAll(".prose").forEach((el) => el.remove());
+    sessionStorage.clear();
+  });
+
+  it("puts .left on every .prose, remembers it, and Before / Reset give the page's own back", async () => {
+    document.body.insertAdjacentHTML("afterbegin", '<main class="prose rhythm"></main><article class="prose left"></article>');
+    await layoutTab();
+    expect(toggle().checked).toBe(true); // the page already has one left-aligned
+    toggle().checked = false;
+    toggle().dispatchEvent(new Event("change", { bubbles: true }));
+    await settle();
+    expect([...document.querySelectorAll(".prose")].some((el) => el.classList.contains("left"))).toBe(false);
+    expect(readSession().proseLeft).toBe(false);
+
+    // Before: the page as it was (the second element had .left)
+    const before = [...document.querySelectorAll("button")].find((b) => b.textContent.trim() === "Before");
+    before.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+    await settle();
+    expect(document.querySelector("article.prose").classList.contains("left")).toBe(true);
+    expect(document.querySelector("main.prose").classList.contains("left")).toBe(false);
+    before.dispatchEvent(new PointerEvent("pointerup", { bubbles: true }));
+    await settle();
+    expect(document.querySelector("article.prose").classList.contains("left")).toBe(false);
+
+    // Switching it on reaches every container
+    toggle().checked = true;
+    toggle().dispatchEvent(new Event("change", { bubbles: true }));
+    await settle();
+    expect(document.querySelector("main.prose").classList.contains("left")).toBe(true);
+
+    const reset = [...document.querySelectorAll("button")].find((b) => b.textContent.trim().startsWith("Reset"));
+    reset.click();
+    await settle();
+    expect(document.querySelector("main.prose").classList.contains("left")).toBe(false);
+    expect(document.querySelector("article.prose").classList.contains("left")).toBe(true);
+    expect(readSession().proseLeft).toBeUndefined();
+  });
+
+  it("is disabled on a page with no .prose", async () => {
+    await layoutTab();
+    expect(toggle().disabled).toBe(true);
+  });
+});

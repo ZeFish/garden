@@ -94,12 +94,16 @@ describe("the guides", () => {
   });
 
   it("draws and removes the audit overlay with the layer", async () => {
+    // The measuring half is a dynamic import: wait for it rather than for a fixed time.
+    const until = async (done) => {
+      for (let i = 0; i < 100 && !done(); i++) await new Promise((resolve) => setTimeout(resolve, 10));
+    };
     setDebugLayer(true);
     expect(isDebugLayerOn()).toBe(true);
-    await new Promise((resolve) => setTimeout(resolve, 30));
+    await until(() => document.querySelector(".stnd-debug-audit"));
     expect(document.querySelector(".stnd-debug-audit")).not.toBeNull();
     setDebugLayer(false);
-    await new Promise((resolve) => setTimeout(resolve, 30));
+    await until(() => !document.querySelector(".stnd-debug-audit"));
     expect(document.querySelector(".stnd-debug-audit")).toBeNull();
   });
 });

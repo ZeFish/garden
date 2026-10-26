@@ -17,6 +17,7 @@ import { readSession, updateSession, readPrefs, updatePrefs } from "./lib/store.
 import { themeTarget, readVar, applyVar, clearVar, resolvePx, detectScheme } from "./lib/dom.js";
 import { setSiteTheme, resetSiteTheme } from "./lib/site-theme.js";
 import { toFrontmatter } from "./lib/frontmatter.js";
+import { applyProseLeft, isProseLeft, proseElements } from "./lib/prose.js";
 import { isDebugLayerOn, setDebugLayer, restoreDebugLayer, onDebugLayer, debugGuidesOff, setDebugGuide } from "./debug.js";
 import { LAYOUT_CONTROLS, controlWrite, fromPx, parseDuration, withinRange } from "./lib/layout.js";
 import { loadGoogleFont } from "./lib/google-fonts.js";
@@ -218,10 +219,15 @@ export function createWorkshopState(props) {
   // Layout / shape / motion sliders, by control id (lib/layout.js)
   let layout = $state(Object.fromEntries(LAYOUT_CONTROLS.map((c) => [c.id, c.min])));
 
+  // The reading column's alignment: `proseLeft` is what the page shows, `proseOverride` what the panel set.
+  let proseLeft = $state(false);
+  let hasProse = $state(false);
+  let proseOverride = $state(readSession().proseLeft); // true | false | undefined (the page's own)
+
   // Before / after: while `comparing`, the page shows without the Workshop's changes.
   let comparing = $state(false);
   let originalTheme = $state(""); // the page's own theme, before the panel changed it
-  let canCompare = $derived(modified.size > 0 || userScheme !== "auto" || theme !== originalTheme);
+  let canCompare = $derived(modified.size > 0 || proseOverride !== undefined || userScheme !== "auto" || theme !== originalTheme);
 
   // =========================================================================
   // HELPERS
@@ -292,6 +298,8 @@ export function createWorkshopState(props) {
 
     debug = isDebugLayerOn();
     guidesOff = debugGuidesOff();
+    hasProse = proseElements().length > 0;
+    proseLeft = isProseLeft();
     theme =
       document.documentElement.getAttribute("data-theme") ||
       document.body?.getAttribute("data-theme") ||
@@ -316,6 +324,7 @@ export function createWorkshopState(props) {
     }
 
     for (const [token, value] of Object.entries(overrides)) applyVar(token, value);
+    if (proseOverride !== undefined) applyProseLeft(proseOverride);
 
     // Read current values from the cascade (the debug layer included)
     syncFromDOM();
@@ -328,6 +337,7 @@ export function createWorkshopState(props) {
     const root = document.documentElement;
     for (const token of RESET_TOKENS) clearVar(token);
     root.removeAttribute("data-workshop-scheme");
+    applyProseLeft(undefined);
     if (originalTheme) root.setAttribute("data-theme", originalTheme);
     else root.removeAttribute("data-theme");
   }
@@ -773,6 +783,14 @@ export function createWorkshopState(props) {
     window.toast?.(`Debug ${on ? "on" : "off"}`, "info");
   }
 
+  /** Align every `.prose` container left (or centre it again); remembered for this tab. */
+  function setProseLeft(on) {
+    applyProseLeft(on);
+    proseOverride = on;
+    proseLeft = on;
+    updateSession({ proseLeft: on });
+  }
+
   function setGuide(id, on) {
     setDebugGuide(id, on);
     guidesOff = debugGuidesOff();
@@ -785,7 +803,9 @@ export function createWorkshopState(props) {
   async function resetPreferences() {
     for (const token of RESET_TOKENS) clearVar(token);
     document.documentElement.removeAttribute("data-workshop-scheme");
-    updateSession({ theme: undefined, scheme: undefined, overrides: undefined });
+    applyProseLeft(undefined);
+    proseOverride = undefined;
+    updateSession({ theme: undefined, scheme: undefined, overrides: undefined, proseLeft: undefined });
     await resetSiteTheme();
     userScheme = "auto";
     modified = new Set();
@@ -808,7 +828,7 @@ export function createWorkshopState(props) {
   // =========================================================================
   // DERIVED
   // =========================================================================
-  let modCount = $derived(modified.size);
+  let modCount = $derived(modified.size + (proseOverride === undefined ? 0 : 1));
 
   /** Open the panel and pin it (the trigger button, `toggle`). */
   function openPinned() {
@@ -887,6 +907,8 @@ export function createWorkshopState(props) {
     get debug() { return debug; },
     set debug(v) { debug = v; },
     get guidesOff() { return guidesOff; },
+    get proseLeft() { return proseLeft; },
+    get hasProse() { return hasProse; },
     get theme() { return theme; },
     set theme(v) { theme = v; },
     get modCount() { return modCount; },
@@ -931,6 +953,7 @@ export function createWorkshopState(props) {
     onRadiusInput,
     setDebug,
     setGuide,
+    setProseLeft,
     resetPreferences,
     resetAll,
     setSectionOpen,
