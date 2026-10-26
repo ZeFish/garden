@@ -1070,8 +1070,17 @@ body.stnd-adapter.theme-dark .canvas:not(.is-connecting) .canvas-edges g:hover p
 }
 
 
-body.stnd-adapter:not(.sidebar-color) .mod-right-split {
-background-color: var(--background-secondary);
+body.stnd-adapter.theme-dark .mod-right-split {
+    --background-secondary: var(--color-base-00);
+    background-color: var(--color-base-00);
+}
+body.stnd-adapter.theme-light .mod-right-split {
+    --background-secondary: var(--color-base-05);
+    background-color: var(--color-base-05);
+}
+body.stnd-adapter .mod-right-split .workspace-leaf,
+body.stnd-adapter .mod-right-split .workspace-leaf-content {
+    background-color: var(--background-secondary);
 }
 /* ─── Obsidian --code-* variables (consumed by Templater + CM5 themes) ─── */
 /* Templater's styles.css references these with hardcoded fallbacks.         */
