@@ -20,19 +20,14 @@
 </script>
 
 <Section id="scheme" title="Scheme">
-  <div class="workshop-segmented" role="group" aria-label="Color scheme">
+  <div class="btn-group" role="group" aria-label="Color scheme">
     {#each SCHEMES as [value, label]}
-      <button
-        type="button"
-        class="small"
-        aria-pressed={ws.userScheme === value}
-        onclick={() => (ws.userScheme = value)}
-      >
+      <button type="button" class="small" aria-pressed={ws.userScheme === value} onclick={() => (ws.userScheme = value)}>
         {label}
       </button>
     {/each}
   </div>
-  <p class="workshop-hint">
+  <p class="text-muted text-sm no-rhythm">
     Showing {ws.scheme}{ws.userScheme === "auto" ? ", following the system" : ""}.
   </p>
 </Section>
@@ -50,14 +45,14 @@
 </Section>
 
 {#snippet colorRow(role)}
-  <div class="workshop-field">
-    <label class="workshop-field-label" for={rowId(role)}>{roleLabel(role)}</label>
-    <div class="workshop-color-row">
+  <div class="workshop-row wide">
+    <label for={rowId(role)}>{roleLabel(role)}</label>
+    <div class="workshop-color">
       <button
         type="button"
         class="workshop-swatch"
-        class:active={ws.activePicker === role}
-        style="background-color: {ws.colors[role].hex};"
+        aria-pressed={ws.activePicker === role}
+        style="background-color: {ws.colors[role].hex}"
         title="Toggle the OKLCH picker for {roleLabel(role).toLowerCase()}"
         aria-label="Pick {roleLabel(role).toLowerCase()} color"
         onclick={() => ws.toggleColorPicker(role)}
@@ -65,7 +60,7 @@
       <input
         id={rowId(role)}
         type="text"
-        class="small w-full"
+        class="small"
         value={ws.colors[role].css}
         spellcheck="false"
         placeholder={PLACEHOLDER[role] ?? "e.g. oklch(0.6 0.2 27)"}

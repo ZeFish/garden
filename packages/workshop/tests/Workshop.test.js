@@ -124,23 +124,23 @@ describe("persistence", () => {
   });
 });
 
-describe("tabs: Info, Type, Color", () => {
+describe("tabs: Info, Typography, Color", () => {
   const tabs = () => [...document.querySelectorAll('[role="tab"]')];
-  const labels = () => tabs().map((b) => b.textContent.trim());
-  const selected = () => tabs().find((b) => b.getAttribute("aria-selected") === "true")?.textContent.trim();
+  const labels = () => tabs().map((b) => b.getAttribute("aria-label"));
+  const selected = () => tabs().find((b) => b.getAttribute("aria-selected") === "true")?.getAttribute("aria-label");
   async function opened() {
     open();
     sendCommand(COMMANDS.open);
     await settle();
   }
   const go = async (label) => {
-    tabs().find((b) => b.textContent.trim() === label).click();
+    tabs().find((b) => b.getAttribute("aria-label") === label).click();
     await settle();
   };
 
-  it("are ordered Info, Type, Color, and open on Info", async () => {
+  it("are ordered Info, Typography, Color (icons, named for assistive tech), and open on Info", async () => {
     await opened();
-    expect(labels()).toEqual(["Info", "Type", "Color"]);
+    expect(labels()).toEqual(["Info", "Typography", "Color"]);
     expect(selected()).toBe("Info");
   });
 
@@ -217,6 +217,41 @@ describe("tabs: Info, Type, Color", () => {
   });
 });
 
+describe("vanilla structure", () => {
+  async function opened() {
+    open();
+    sendCommand(COMMANDS.open);
+    await settle();
+  }
+
+  it("is the framework's own panel, tab group and micro-headings", async () => {
+    await opened();
+    const panel = document.querySelector('[aria-label="Design Workshop"]');
+    expect(panel.classList.contains("panel")).toBe(true);
+    expect(panel.getAttribute("data-position")).toBe("right");
+    expect(panel.querySelector(".panel-head")).not.toBeNull();
+    expect(panel.querySelector('.btn-group[role="tablist"]')).not.toBeNull();
+    expect(panel.querySelectorAll("summary.panel-group").length).toBeGreaterThan(0);
+  });
+
+  it("sections are native <details>; a closed one is remembered", async () => {
+    await opened();
+    const details = document.querySelector("details");
+    expect(details.open).toBe(true);
+    details.open = false;
+    details.dispatchEvent(new Event("toggle"));
+    await settle();
+    expect(Object.values(readSession().sections)).toEqual([false]);
+  });
+
+  it("controls are plain elements: range, select, search, switch", async () => {
+    await opened();
+    expect(document.querySelector("select#workshop-preset")).not.toBeNull();
+    expect(document.querySelector('input[type="search"]')).not.toBeNull();
+    expect(document.querySelector('input[type="checkbox"][role="switch"]')).not.toBeNull();
+  });
+});
+
 describe("docs search", () => {
   const results = [{ title: "Hooks & Extension Points", description: "", url: "https://stnd.build/manual/modules/hooks", chapter: "Modules" }];
   async function search(value) {
@@ -268,13 +303,13 @@ describe("editing tokens", () => {
     sendCommand(COMMANDS.open);
     await settle();
     if (tab) {
-      [...document.querySelectorAll('[role="tab"]')].find((b) => b.textContent.trim() === tab)?.click();
+      [...document.querySelectorAll('[role="tab"]')].find((b) => b.getAttribute("aria-label") === tab)?.click();
       await settle();
     }
   }
 
   it("a slider writes the tokens it owns and records the override", async () => {
-    await opened("Type");
+    await opened("Typography");
     const slider = document.querySelector("#workshop-font-size");
     expect(slider, "font-size slider").not.toBeNull();
     slider.value = "1.2";
@@ -300,7 +335,7 @@ describe("editing tokens", () => {
 
   it("Reset clears the Workshop's tokens but leaves the app's own inline styles alone", async () => {
     document.documentElement.style.setProperty("--app-owned", "42");
-    await opened("Type");
+    await opened("Typography");
     const slider = document.querySelector("#workshop-font-size");
     slider.value = "1.3";
     slider.dispatchEvent(new Event("input", { bubbles: true }));

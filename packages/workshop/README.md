@@ -99,6 +99,21 @@ Three tabs, in this order:
 
 Overrides are inline custom properties on `<html>`; **Reset** removes only the Workshop's own tokens and leaves the app's inline styles alone. The last tab you used is remembered; the first visit opens on Info.
 
+## Vanilla first
+
+The panel is built from the framework's own vocabulary, not a look of its own:
+
+| Need | What it uses |
+| :--- | :--- |
+| The panel | `.panel[data-position="right"]`, `.panel-head`, `.panel-brand`, `.panel-scroll` |
+| Tabs | `.btn-group` with `role="tablist"` — icon-only, as in Reveal's develop panel, named by `aria-label` |
+| Collapsible groups | native `<details>` / `<summary class="panel-group">` |
+| Controls | `<select>`, `<input type="range">` (track fill from `--slider-value`), `<input type="search">`, `<input type="checkbox" role="switch">`, `.btn-group` with `aria-pressed` for the scheme |
+| Lists and results | `.list`, `.item`, `.panel-label`, `.panel-count` |
+| Buttons | `.small`, `.icon`, `.ghost`, `.secondary` |
+
+`workshop.css` (about 245 lines, namespaced `.workshop-*`) only places that and styles what the framework has no word for: the closed-state trigger, the label · control · value rows, the colour swatch and the picker. The panel's width is `--workshop-sidebar-w`, which the framework also reads to push the page aside when the panel is pinned open.
+
 ## Anatomy
 
 ```
@@ -107,21 +122,21 @@ protocol.js            command / state events — the public contract
 index.js               public API (re-exports protocol)
 Workshop.svelte        the shell: trigger, panel frame, header, tabs, footer
 state.svelte.js        all state and behaviour, as runes; no markup
-panels/                InfoPanel (+ ThemePanel), TypographyPanel, ColorsPanel (+ ColorPicker), Section
+panels/                InfoPanel (+ ThemePanel), TypographyPanel, ColorsPanel (+ ColorPicker); Section (<details>), Slider (a range row), Glyph (inline icons)
 workshop.css           the stylesheet, injected when the panel mounts
 lib/                   tokens, roles (seeds + palette), scale, presets (OKLCH), catalog, dom, store, site-theme, color, styles, google-fonts, docs-search
-tests/                 the panel mounted in happy-dom (lifecycle, restore, editing, reset, no network)
+tests/                 the panel mounted in happy-dom (lifecycle, restore, editing, reset, structure)
 ```
 
 State is saved in two namespaced records (`lib/store.js`): `stnd:workshop` in `sessionStorage` (panel, pin, scheme, theme, overrides, sections, debug) and `stnd:workshop:prefs` in `localStorage` (the active tab).
 
 ## Adding a panel
 
-1. Write `panels/MyPanel.svelte`; read the shared state with `const ws = getContext("workshop")` and wrap your fields in `<Section id="mine" title="Mine">`.
+1. Write `panels/MyPanel.svelte`; read the shared state with `const ws = getContext("workshop")`, wrap your fields in `<Section id="mine" title="Mine">` and use plain elements — a `<Slider>` for a range row, a `.workshop-row` for the rest.
 2. Add the state and handlers to `createWorkshopState` in `state.svelte.js` (and return them).
 3. Add a tab in `Workshop.svelte` and a test in `tests/`.
 
-Styles go in `workshop.css`, namespaced `.workshop-*`. No hex or named colours (use OKLCH or a token), no `!important`. Third-party URLs stay in `lib/google-fonts.js`.
+Reach for a framework class before writing CSS; what is left goes in `workshop.css`, namespaced `.workshop-*`. No hex or named colours (use OKLCH or a token), no `!important`. Third-party URLs stay in `lib/google-fonts.js`.
 
 ## Notes / Observations
 
@@ -129,5 +144,5 @@ Styles go in `workshop.css`, namespaced `.workshop-*`. No hex or named colours (
 
 ## Todo
 
-- [ ] Replace the inline SVG icons (tabs, eyedropper) with `@stnd/icon`. [priority:: 2] [token_scale:: 2] [created:: 2026-10-26] [area:: framework]
+- [ ] Replace the inline glyphs (`panels/Glyph.svelte`, the eyedropper) with `@stnd/icon` once a lazily loaded island can resolve icons without a request. [priority:: 2] [token_scale:: 2] [created:: 2026-10-26] [area:: framework]
 - [ ] Several official modules still load from a CDN (`gsap`, `mermaid`, `math`, `p5`, `confetti`, `prism`), against the "no external CDN" law; the Workshop itself is clean. [priority:: 3] [token_scale:: 4] [created:: 2026-10-26] [area:: framework]

@@ -49,74 +49,56 @@
 
 <Section id="page" title="Page">
   <dl class="workshop-facts">
-    <div>
-      <dt>Viewport</dt>
-      <dd>{ws.viewportW}px · {breakpointName(ws.viewportW)}</dd>
-    </div>
-    <div>
-      <dt>Scheme</dt>
-      <dd>{ws.scheme}{ws.userScheme === "auto" ? " (auto)" : ""}</dd>
-    </div>
-    <div>
-      <dt>Theme</dt>
-      <dd>{ws.theme || "none"}</dd>
-    </div>
+    <dt>Viewport</dt>
+    <dd>{ws.viewportW}px · {breakpointName(ws.viewportW)}</dd>
+    <dt>Scheme</dt>
+    <dd>{ws.scheme}{ws.userScheme === "auto" ? " (auto)" : ""}</dd>
+    <dt>Theme</dt>
+    <dd>{ws.theme || "none"}</dd>
     {#if ws.version}
-      <div>
-        <dt>Standard</dt>
-        <dd>v{ws.version}</dd>
-      </div>
+      <dt>Standard</dt>
+      <dd>v{ws.version}</dd>
     {/if}
   </dl>
 </Section>
 
 <Section id="debug" title="Debug">
-  <label class="workshop-toggle" for="workshop-debug-overlays">
-    <input
-      id="workshop-debug-overlays"
-      type="checkbox"
-      checked={ws.debug}
-      onchange={(e) => ws.setDebug(e.target.checked)}
-    />
-    <span>Debug layer</span>
+  <label class="flex items-center justify-between">
+    <span><input id="workshop-debug-overlays" type="checkbox" role="switch" checked={ws.debug} onchange={(e) => ws.setDebug(e.target.checked)} /> Debug layer</span>
     <kbd>⇧⌘D</kbd>
   </label>
-  <div class="workshop-field mt-half">
-    <button
-      class="small secondary w-full"
-      onclick={async () => {
-        await ws.resetPreferences();
-        window.toast?.("Preferences cleared", "info");
-      }}
-    >
-      Clear Preferences
-    </button>
-  </div>
+  <button
+    class="small secondary"
+    onclick={async () => {
+      await ws.resetPreferences();
+      window.toast?.("Preferences cleared", "info");
+    }}
+  >
+    Clear Preferences
+  </button>
 </Section>
 
 <Section id="docs" title="Docs">
-  <div class="workshop-field">
-    <input
-      type="search"
-      class="small w-full"
-      placeholder="Search the Standard docs…"
-      aria-label="Search the Standard docs"
-      autocomplete="off"
-      spellcheck="false"
-      value={query}
-      oninput={onSearchInput}
-    />
-  </div>
+  <input
+    type="search"
+    class="small"
+    placeholder="Search the Standard docs…"
+    aria-label="Search the Standard docs"
+    autocomplete="off"
+    spellcheck="false"
+    value={query}
+    oninput={onSearchInput}
+  />
 
   {#if status === "loading"}
-    <p class="workshop-hint">Searching…</p>
+    <p class="text-muted text-sm no-rhythm">Searching…</p>
   {:else if status === "error"}
-    <p class="workshop-hint">
+    <p class="text-muted text-sm no-rhythm">
       The docs search is unreachable.
       <a href={docsSearchUrl(query)} target="_blank" rel="noopener">Open it on stnd.build ↗</a>
     </p>
   {:else if status === "done" && results.length === 0}
-    <p class="workshop-hint">No page matches “{query}”.</p>
+    <p class="text-muted text-sm no-rhythm">No page matches “{query}”.</p>
   {/if}
 
   {#if results.length}
@@ -124,19 +106,17 @@
       {#each results as result (result.url)}
         <li>
           <a class="item" href={result.url} target="_blank" rel="noopener" title={result.description}>
-            <span class="workshop-result-title">{result.title}</span>
-            {#if result.chapter}<span class="workshop-result-chapter">{result.chapter}</span>{/if}
+            <span class="panel-label">{result.title}</span>
+            {#if result.chapter}<span class="panel-count">{result.chapter}</span>{/if}
           </a>
         </li>
       {/each}
     </ul>
-    <p class="workshop-hint">
-      <a href={docsSearchUrl(query)} target="_blank" rel="noopener">All results ↗</a>
-    </p>
+    <p class="text-sm no-rhythm"><a href={docsSearchUrl(query)} target="_blank" rel="noopener">All results ↗</a></p>
   {/if}
 
   <ul class="list no-rhythm">
-    <li><a href="{DOCS_ORIGIN}/manual/" target="_blank" rel="noopener" class="item">↗ Manual</a></li>
-    <li><a href="{DOCS_ORIGIN}/studio" target="_blank" rel="noopener" class="item">↗ Studio</a></li>
+    <li><a href="{DOCS_ORIGIN}/manual/" target="_blank" rel="noopener" class="item"><span class="panel-label">Manual</span> ↗</a></li>
+    <li><a href="{DOCS_ORIGIN}/studio" target="_blank" rel="noopener" class="item"><span class="panel-label">Studio</span> ↗</a></li>
   </ul>
 </Section>

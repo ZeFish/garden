@@ -1,24 +1,18 @@
 <script>
   import { getContext } from "svelte";
-  import { slide } from "@stnd/ui/transitions.js";
 
-  /** A collapsible group of fields; its open/closed state lives in the shared state. */
+  /**
+   * A collapsible group: the platform's own <details>, its summary dressed as the
+   * framework's `.panel-group` micro-heading. No state of its own beyond remembering
+   * which ones were closed.
+   */
   let { id, title, children } = $props();
   const ws = getContext("workshop");
 </script>
 
-<section class="panel-group-block workshop-section">
-  <button
-    class="panel-group workshop-section-head"
-    aria-expanded={ws.isSectionOpen(id)}
-    onclick={() => ws.toggleSection(id)}
-  >
-    <span class="workshop-section-arrow" class:open={ws.isSectionOpen(id)}>▶</span>
-    <span class="workshop-section-title">{title}</span>
-  </button>
-  {#if ws.isSectionOpen(id)}
-    <div class="workshop-section-body" transition:slide>
-      {@render children()}
-    </div>
-  {/if}
-</section>
+<details class="panel-group-block" open={ws.isSectionOpen(id)} ontoggle={(e) => ws.setSectionOpen(id, e.currentTarget.open)}>
+  <summary class="panel-group">{title}</summary>
+  <div class="workshop-group">
+    {@render children()}
+  </div>
+</details>

@@ -469,10 +469,8 @@ export function createWorkshopState(props) {
       if (view !== "open" || pinned) return;
       if (sidebarEl && e.composedPath().includes(sidebarEl)) return;
       if (
-        e.target.closest?.(".workshop-open-btn") ||
-        e.target.closest?.("[data-workshop-toggle]") ||
-        e.target.closest?.(".workshop-handler") ||
-        e.target.closest?.(".workshop-handler-top")
+        e.target.closest?.(".workshop-trigger") ||
+        e.target.closest?.("[data-workshop-toggle]")
       )
         return;
       view = "dormant";
@@ -748,8 +746,9 @@ export function createWorkshopState(props) {
     window.toast?.("All tokens reset", "info");
   }
 
-  function toggleSection(key) {
-    sectionsOpen = { ...sectionsOpen, [key]: !isSectionOpen(key) };
+  function setSectionOpen(key, open) {
+    if (isSectionOpen(key) === open) return;
+    sectionsOpen = { ...sectionsOpen, [key]: open };
   }
 
   // =========================================================================
@@ -872,7 +871,7 @@ export function createWorkshopState(props) {
     setDebug,
     resetPreferences,
     resetAll,
-    toggleSection,
+    setSectionOpen,
     isSectionOpen,
     openPinned,
     start,

@@ -1,379 +1,220 @@
 /*
- * The Workshop's stylesheet — plain CSS, injected when the panel mounts (lib/styles.js),
- * so a page that never opens the Workshop never loads it. Every rule is namespaced
- * `.workshop-*` or sits under `.workshop-sidebar`.
+ * The Workshop's stylesheet — injected when the panel mounts (lib/styles.js), so a page
+ * that never opens the Workshop never loads it.
+ *
+ * The look is the framework's: `.panel`, `.panel-head`, `.panel-group`, `.btn-group`, the
+ * range tracks (`--slider-value`), switches, `.list` / `.item`. This file only places those,
+ * and styles the few things the framework has no word for: the closed-state trigger, the
+ * control rows, the colour swatch and the picker.
  */
 
-/* ═══════════ DESIGN CONSTANTS ═══════════ */
+/* The width, in one place: the framework reads it too, to push the page aside when the
+   panel is pinned open (`:root.workshop-open`, @stnd/styles application). */
 :root {
-  --workshop-font-size: 12px;
   --workshop-sidebar-w: 304px;
 }
 
-/* ═══════════ TOP-RIGHT STICKY TRIGGER (hidden by not rendering it: see handlerVisible) ═══════════ */
-.workshop-open-btn {
+:root[data-workshop-scheme="dark"] {
+  color-scheme: dark;
+}
+:root[data-workshop-scheme="light"] {
+  color-scheme: light;
+}
+
+/* ═══════════ CLOSED: the trigger ═══════════ */
+.workshop-trigger {
   position: fixed;
   z-index: var(--z-header, 900);
   top: calc(var(--window-inset, 8px) + env(safe-area-inset-top, 0px));
   right: calc(var(--window-inset, 8px) + env(safe-area-inset-right, 0px));
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: calc(var(--space) + var(--space-half));
-  height: calc(var(--space) + var(--space-half));
-  padding: 0;
-  border: none;
-  border-radius: var(--radius-sm);
-  background: var(--color-surface-raised);
-  color: var(--color-muted);
-  box-shadow: var(--shadow), var(--panel-edge);
-  cursor: pointer;
-  transition:
-    color var(--transition-fast),
-    background var(--transition-fast),
-    transform var(--transition-fast),
-    box-shadow var(--transition-fast);
 }
-.workshop-open-btn:hover {
-  color: var(--color-foreground);
-  background: var(--color-surface-overlay);
-  box-shadow: var(--shadow-lg), var(--panel-edge);
-}
-.workshop-open-btn.modified {
+.workshop-trigger.modified {
   color: var(--color-accent);
 }
-.workshop-mod-dot {
+.workshop-dot {
   position: absolute;
   top: 4px;
   right: 4px;
-  width: 6px;
-  height: 6px;
+  inline-size: 6px;
+  block-size: 6px;
   border-radius: 50%;
   background: var(--color-accent);
 }
 
-/* ═══════════ RIGHT SIDEBAR PANE (Native .panel primitive) ═══════════ */
-/* `.panel.workshop-sidebar` outranks the framework's .panel without !important. */
-.panel.workshop-sidebar {
-  --panel-width: var(--workshop-sidebar-w, 304px);
-  width: var(--workshop-sidebar-w, 304px);
-  opacity: 1; /* the panel slides in; it never fades */
+/* ═══════════ OPEN: .panel[data-position="right"] places it; we set its width ═══════════ */
+.panel.workshop {
+  --panel-width: var(--workshop-sidebar-w);
+}
+@media (max-width: 480px) {
+  .panel.workshop {
+    --panel-width: 100vw;
+  }
+}
+@media print {
+  .workshop-trigger,
+  .panel.workshop {
+    display: none;
+  }
 }
 
-.workshop-sidebar * {
-  box-sizing: border-box;
-}
-
-/* ═══════════ HEADER ═══════════ */
-.workshop-sidebar .panel-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: calc(var(--space) + var(--space-half));
-  gap: var(--space-d4);
-  flex-shrink: 0;
-  padding-bottom: var(--space-d4);
-  border-bottom: 1px solid var(--color-border);
-}
-.workshop-header-title {
-  display: flex;
-  align-items: center;
-  gap: var(--space-d5);
-  flex: 1;
-  min-width: 0;
-}
-.workshop-mark {
-  color: var(--color-accent);
-  flex-shrink: 0;
-}
-.workshop-header-title h2 {
-  font-family: var(--font-interface);
-  font-size: var(--scale-d2);
-  font-weight: var(--font-weight-bold);
-  color: var(--color-foreground);
-  margin: 0;
-  line-height: 1;
-}
-.workshop-version {
-  font-size: var(--scale-d3);
-  color: var(--color-subtle);
-  font-family: var(--font-monospace);
-}
-.workshop-header-meta {
-  display: flex;
-  align-items: center;
-  gap: var(--space-d4);
-}
-
-/* ═══════════ TAB BAR (Reveal-style Segmented Control) ═══════════ */
-.workshop-tab-bar {
-  display: flex;
-  width: 100%;
-  margin-top: var(--space-d4);
-  margin-bottom: var(--space-d4);
-  flex-shrink: 0;
-}
-.workshop-tab-bar > button {
-  flex: 1;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-d4);
-  font-size: var(--scale-d3, 11px);
-  font-weight: 600;
-  min-height: var(--control-h, 28px);
-  padding: var(--space-d6) var(--space-d2);
-}
-
-/* ═══════════ SCROLLABLE BODY ═══════════ */
-.panel-scroll.workshop-body {
-  flex: 1;
-  overflow-y: auto;
-  overflow-x: hidden;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-d4);
-  padding: var(--space-d4) 0;
-  -webkit-overflow-scrolling: touch;
-}
-.panel-scroll.workshop-body::-webkit-scrollbar {
-  width: 4px;
-}
-.panel-scroll.workshop-body::-webkit-scrollbar-track {
-  background: transparent;
-}
-.panel-scroll.workshop-body::-webkit-scrollbar-thumb {
-  background: color-mix(in srgb, var(--color-foreground) 15%, transparent);
-  border-radius: 2px;
-}
-
-/* ═══════════ SECTIONS (Reveal Collapsible Group style) ═══════════ */
-.workshop-section {
-  display: flex;
-  flex-direction: column;
+/* Quiet scroll, as in Reveal's develop panel: no bar over the values. */
+.workshop-body {
+  scrollbar-width: none;
   gap: 0;
 }
-.workshop-section-head {
-  all: unset;
+.workshop-foot {
   display: flex;
-  align-items: center;
-  gap: var(--space-d3);
-  width: 100%;
-  padding: var(--space-d4) 0;
-  box-sizing: border-box;
-  cursor: pointer;
-  user-select: none;
-  font-family: var(--font-interface);
-  font-size: var(--scale-d3);
-  font-weight: var(--font-weight-bold);
-  letter-spacing: var(--tracking-open);
-  text-transform: uppercase;
-  color: var(--color-subtle);
-  background: transparent;
-  transition: color var(--transition-fast);
-}
-.workshop-section-head:hover {
-  color: var(--color-foreground);
-}
-.workshop-section-head::after {
-  content: "";
-  flex: 1;
-  height: 1px;
-  background: var(--color-border);
-  opacity: 0.6;
-  margin-left: var(--space-d2);
-}
-
-.workshop-section-arrow {
-  font-size: var(--scale-d4);
-  color: var(--color-subtle);
-  transition: transform var(--transition-fast);
+  gap: var(--space-half);
   flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
 }
-.workshop-section-arrow.open {
-  transform: rotate(90deg);
+.workshop-foot > button {
+  flex: 1;
 }
 
-.workshop-section-title {
-  font-size: inherit;
-  font-weight: inherit;
-  letter-spacing: inherit;
-  text-transform: inherit;
-  white-space: nowrap;
+/* ═══════════ GROUPS: <details> with a `.panel-group` summary ═══════════ */
+.workshop summary.panel-group {
+  cursor: pointer;
+  list-style: none;
 }
-
-.workshop-section-body {
-  padding: var(--space-d3) 0 var(--space-d2) var(--space-d2);
+.workshop summary.panel-group::-webkit-details-marker {
+  display: none;
+}
+.workshop summary.panel-group::before {
+  content: "▾";
+  transition: transform var(--transition-fast);
+}
+.workshop details:not([open]) > summary.panel-group::before {
+  transform: rotate(-90deg);
+}
+.workshop-group {
   display: flex;
   flex-direction: column;
   gap: var(--space-d3);
+  padding-inline: var(--space) var(--space-d2);
+  padding-block-end: var(--space-d2);
 }
 
-/* ═══════════ FIELDS (Reveal SliderRow style) ═══════════ */
-.workshop-field {
-  display: flex;
+/* ═══════════ ROWS: label · control · value ═══════════ */
+.workshop-row {
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 1fr) 3.4rem;
   align-items: center;
   gap: var(--space-d3);
-  min-height: 24px;
-  margin-bottom: var(--space-d4);
+  min-block-size: 22px;
 }
-.workshop-field:last-child {
-  margin-bottom: 0;
+/* A row whose control takes the rest of the width (a select, a text field, a font). */
+.workshop-row.wide > :last-child {
+  grid-column: 2 / -1;
 }
-
-.workshop-field-label {
-  width: 5.5rem;
-  flex-shrink: 0;
-  font-size: var(--scale-d4);
-  color: var(--color-subtle);
-  text-transform: uppercase;
-  letter-spacing: var(--tracking-open);
-  font-weight: var(--font-weight-bold);
-  line-height: 1;
-  white-space: nowrap;
+.workshop-row > label {
+  font-size: 0.76rem;
   overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: color var(--transition-fast);
+}
+.workshop-row:has(input[type="range"]:hover) > label {
+  color: var(--color-accent);
+}
+.workshop-row output {
+  font-family: var(--font-monospace);
+  font-size: 0.72rem;
+  text-align: right;
+  color: var(--color-muted);
+}
+.workshop-row :is(select, input:not([type="range"])) {
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+.workshop-group > :is(input[type="search"], select, .btn-group) {
+  inline-size: 100%;
 }
 
-/* ═══════════ COLOR ROW & SWATCH ═══════════ */
-.workshop-color-row {
+/* ═══════════ PAGE FACTS ═══════════ */
+.workshop-facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-d4) var(--space-d3);
+  margin: 0;
+}
+.workshop-facts dt {
+  font-size: 0.76rem;
+}
+.workshop-facts dd {
+  margin: 0;
+  text-align: right;
+  font-family: var(--font-monospace);
+  font-size: 0.72rem;
+}
+
+/* ═══════════ COLOUR: swatch, picker ═══════════ */
+.workshop-color {
   display: flex;
   align-items: center;
   gap: var(--space-d3);
-  flex: 1;
-  min-width: 0;
+  min-inline-size: 0;
 }
-.workshop-color-row input {
+.workshop-color input {
   flex: 1;
-  min-width: 0;
 }
 .workshop-swatch {
   all: unset;
-  width: var(--space);
-  height: var(--space);
+  box-sizing: border-box;
+  inline-size: var(--space);
+  block-size: var(--space);
+  flex-shrink: 0;
   border: var(--border);
   border-radius: var(--radius);
-  cursor: pointer;
   box-shadow: var(--shadow);
-  flex-shrink: 0;
-  box-sizing: border-box;
-  transition: box-shadow var(--transition-fast), transform var(--transition-fast);
+  cursor: pointer;
 }
-.workshop-swatch:hover {
-  transform: scale(1.05);
+.workshop-swatch.small {
+  inline-size: var(--space-d2);
+  block-size: var(--space-d2);
+  border-radius: var(--radius-sm);
 }
-.workshop-swatch.active {
+.workshop-swatch[aria-pressed="true"] {
   box-shadow: 0 0 0 2px var(--color-accent);
 }
 
-/* ═══════════ OKLCH COLOR PICKER ═══════════ */
 .workshop-picker-panel {
-  margin-top: var(--space-d2);
-  margin-bottom: var(--space-d2);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-d3);
   padding: var(--space-d3);
   background: var(--color-surface-sunken);
   border: var(--border);
   border-radius: var(--radius);
   box-shadow: var(--shadow-inset);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-d3);
 }
-
-.workshop-picker-panel header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-d4);
-}
-
-.workshop-picker-title {
-  display: flex;
-  align-items: baseline;
-  gap: var(--space-d4);
-}
-
-.workshop-picker-role {
-  font-size: var(--scale-d4);
-  font-weight: 600;
-  text-transform: uppercase;
-  color: var(--color-muted);
-}
-
-.workshop-picker-hex {
-  font-size: var(--scale-d4);
-  color: var(--color-foreground);
-  font-family: var(--font-monospace);
-}
-
-.workshop-picker-actions {
-  display: flex;
-  align-items: center;
-  gap: var(--space-d6);
-}
-
-.workshop-plane-wrapper {
+.workshop-plane {
   position: relative;
-  width: 100%;
-  height: 110px;
+  inline-size: 100%;
+  block-size: 110px;
+  border: var(--border);
   border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-inset);
   overflow: hidden;
   cursor: crosshair;
   user-select: none;
   touch-action: none;
-  box-shadow: var(--shadow-inset);
-  border: var(--border);
 }
-
-.workshop-plane-canvas {
-  width: 100%;
-  height: 100%;
+.workshop-plane canvas {
   display: block;
+  inline-size: 100%;
+  block-size: 100%;
 }
-
-.workshop-plane-thumb {
+.workshop-thumb {
   position: absolute;
-  width: var(--space-d2);
-  height: var(--space-d2);
-  border-radius: 50%;
+  inline-size: var(--space-d2);
+  block-size: var(--space-d2);
   border: 2px solid var(--color-light);
+  border-radius: 50%;
   box-shadow: 0 0 2px var(--color-dark);
   transform: translate(-50%, -50%);
   pointer-events: none;
 }
-
-.workshop-picker-sliders {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-d4);
-}
-
-.workshop-picker-slider-row {
-  display: grid;
-  grid-template-columns: var(--space-d2) 1fr var(--space-2);
-  align-items: center;
-  gap: var(--space-d4);
-}
-
-.workshop-slider-label {
-  font-size: var(--scale-d4);
-  font-weight: 600;
-  color: var(--color-muted);
-  text-align: center;
-}
-
-.workshop-slider-val {
-  font-size: var(--scale-d4);
-  color: var(--color-foreground);
-  text-align: right;
-  font-family: var(--font-monospace);
-}
-
-.workshop-range-h {
+.workshop-hue {
   background: linear-gradient(
     to right,
     oklch(0.7 0.18 0),
@@ -385,212 +226,20 @@
     oklch(0.7 0.18 360)
   );
 }
-
-
 .workshop-picker-presets {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-d4);
-  padding-top: var(--space-d6);
-  border-top: var(--border);
+  padding-block-start: var(--space-d6);
+  border-block-start: var(--border);
 }
 
-.workshop-preset-dot {
-  all: unset;
-  width: var(--space-d2);
-  height: var(--space-d2);
-  border-radius: var(--radius-sm);
-  border: var(--border);
-  cursor: pointer;
-  box-shadow: var(--shadow);
-  transition: transform var(--transition-fast);
-  box-sizing: border-box;
-}
-
-.workshop-preset-dot:hover {
-  transform: scale(1.15);
-}
-
-/* ═══════════ SLIDERS & READOUT ═══════════ */
-.workshop-readout {
-  font-family: var(--font-monospace);
-  font-size: var(--scale-d3);
-  color: var(--color-subtle);
-  min-width: 5ch;
-  text-align: right;
-}
-
-/* ═══════════ FONT DROPDOWN ═══════════ */
-.workshop-font-field {
-  position: relative;
-}
-
-.workshop-slider-wrapper {
-  display: flex;
-  align-items: center;
-  gap: var(--space-d3);
-  flex: 1;
-  min-width: 0;
-}
-.workshop-slider-wrapper input[type="range"] {
-  flex: 1;
-  min-width: 0;
-}
-
-/* ═══════════ SEGMENTED CONTROL (colour scheme) ═══════════ */
-.workshop-segmented {
-  display: flex;
-  width: 100%;
-}
-.workshop-segmented > button {
-  flex: 1;
-  min-height: var(--control-h, 28px);
-}
-.workshop-segmented > button[aria-pressed="true"] {
-  background: var(--color-selected, var(--color-surface-sunken));
-  color: var(--color-foreground);
-  font-weight: var(--font-weight-bold);
-}
-
-/* ═══════════ HINTS, FACTS, SEARCH RESULTS ═══════════ */
-.workshop-hint {
-  margin: 0;
-  font-size: var(--scale-d4);
-  color: var(--color-subtle);
-}
-.workshop-facts {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-d4);
-  margin: 0;
-}
-.workshop-facts > div {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--space-d3);
-}
-.workshop-facts dt {
-  font-size: var(--scale-d4);
-  color: var(--color-subtle);
-  text-transform: uppercase;
-  letter-spacing: var(--tracking-open);
-  font-weight: var(--font-weight-bold);
-}
-.workshop-facts dd {
-  margin: 0;
-  font-family: var(--font-monospace);
-  font-size: var(--scale-d3);
-  color: var(--color-foreground);
-  text-align: right;
-}
-.workshop-results .item {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: var(--space-d3);
-}
-.workshop-result-title {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.workshop-result-chapter {
-  flex-shrink: 0;
-  font-size: var(--scale-d4);
-  color: var(--color-subtle);
-}
-
-/* ═══════════ FOOTER ═══════════ */
-.workshop-sidebar .panel-foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-half);
-  padding-top: var(--space-d4);
-  border-top: var(--border);
-  flex-shrink: 0;
-}
-.workshop-sidebar .panel-foot button {
-  flex: 1;
-}
-
-/* ═══════════ RESPONSIVE ═══════════ */
-@media (max-width: 480px) {
-  .panel.workshop-sidebar {
-    top: 0;
-    right: 0;
-    width: 100vw;
-    height: 100dvh;
-    border-radius: 0;
-  }
-}
-@media print {
-  .workshop-open-btn,
-  .panel.workshop-sidebar {
-    display: none;
-  }
-}
-
-/* ═══════════ GLOBAL SCHEME OVERRIDES ═══════════ */
-:root[data-workshop-scheme="dark"] {
-  color-scheme: dark;
-}
-:root[data-workshop-scheme="light"] {
-  color-scheme: light;
-}
-/* Combobox styles tuned for the Workshop panel — make the combobox visually match workshop inputs */
+/* ═══════════ @stnd/ui Combobox, matched to the panel's fields ═══════════ */
 .workshop-font-combobox .std-combobox-trigger {
-  width: 100%;
-  padding: calc(var(--space-d3) - 2px) var(--space-d4);
-  font-size: var(--scale-d4);
-  line-height: 1;
-  background: transparent;
-  border: var(--border);
-  border-radius: var(--radius);
-  color: var(--color-foreground);
-  box-shadow: var(--shadow);
-  text-align: left;
-  display: inline-flex;
-  align-items: center;
-  justify-content: space-between;
+  inline-size: 100%;
 }
-
-.workshop-font-combobox .std-combobox-trigger .truncate {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .workshop-font-combobox .std-combobox-popover {
-  left: 0;
-  right: 0;
-  min-width: 100%;
-  max-width: none;
-  margin-top: var(--space-d2);
-  border: var(--border);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow-xl), var(--shadow-ring);
-  background: var(--color-surface, var(--color-background));
+  inset-inline: 0;
+  min-inline-size: 100%;
   z-index: 120;
-}
-
-/* Make the search input inside the popover feel compact like workshop inputs */
-.workshop-font-combobox .std-combobox-header {
-  padding: 0 var(--space-d4) var(--space-d3);
-  margin-bottom: var(--space-d2);
-}
-.workshop-font-combobox .std-combobox-header input {
-  font-size: var(--scale-d2);
-  padding: var(--space-half) 0;
-  width: 100%;
-  background: transparent;
-  border: none;
-  outline: none;
-}
-
-/* Ensure options are comfortably spaced in the Workshop */
-.workshop-font-combobox .std-combobox-listbox .std-menu-item {
-  padding: var(--space-d2) var(--space-d4);
-  font-size: var(--scale-d2);
 }
