@@ -5,6 +5,8 @@ import { scaleWrites, breakpointName } from "./scale.js";
 import { PRESETS } from "./presets.js";
 import { listThemes, listFonts, fontValue } from "./catalog.js";
 import { googleFontUrl } from "./google-fonts.js";
+import { HUES, ALL_ROLES, roleToken, roleFallback, roleLabel, hueRole, isHueRole } from "./roles.js";
+import { searchDocs, docsSearchUrl } from "./docs-search.js";
 import { readSession, updateSession, clearSession, wasPanelOpen, readPrefs, updatePrefs } from "./store.js";
 
 import { vi, beforeEach, afterEach } from "vitest";
@@ -111,4 +113,32 @@ test("google-fonts: a URL only for families that are neither system nor installe
     googleFontUrl('"Playfair Display"'),
     "https://fonts.googleapis.com/css2?family=Playfair%20Display:wght@100..900&display=swap",
   );
+});
+
+test("roles: three seeds and ten hues, each with a token per scheme", () => {
+  assert.equal(HUES.length, 10);
+  assert.equal(ALL_ROLES.length, 13);
+  assert.equal(roleToken("bg", "dark"), "--color-dark-background");
+  assert.equal(roleToken("accent", "light"), "--color-light-accent");
+  assert.equal(roleToken(hueRole("red"), "light"), "--color-light-red");
+  assert.equal(roleToken(hueRole("blue"), "dark"), "--color-dark-blue");
+  assert.equal(roleFallback(hueRole("green")), "--color-green");
+  assert.equal(roleFallback("fg"), "--color-foreground");
+  assert.equal(roleLabel(hueRole("magenta")), "Magenta");
+  assert.equal(roleLabel("bg"), "Background");
+  assert.ok(isHueRole("hue:pink") && !isHueRole("bg"));
+});
+
+test("docs-search: queries the manual API and trims the result shape", async () => {
+  const calls = [];
+  const fetcher = async (url) => {
+    calls.push(url);
+    return { ok: true, json: async () => ({ results: [{ title: "A", url: "u", chapter: "C", score: 9 }] }) };
+  };
+  assert.deepEqual(await searchDocs("  hooks ", { fetcher }), [{ title: "A", description: "", url: "u", chapter: "C" }]);
+  assert.equal(calls[0], "https://stnd.build/api/search?q=hooks&limit=8");
+  assert.deepEqual(await searchDocs("", { fetcher }), []);
+  assert.equal(calls.length, 1);
+  await assert.rejects(searchDocs("x", { fetcher: async () => ({ ok: false, status: 500 }) }), /500/);
+  assert.equal(docsSearchUrl("a b"), "https://stnd.build/search?q=a%20b");
 });

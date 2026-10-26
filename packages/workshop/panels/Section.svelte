@@ -10,13 +10,13 @@
 <section class="panel-group-block workshop-section">
   <button
     class="panel-group workshop-section-head"
-    aria-expanded={ws.sectionsOpen[id]}
+    aria-expanded={ws.isSectionOpen(id)}
     onclick={() => ws.toggleSection(id)}
   >
-    <span class="workshop-section-arrow" class:open={ws.sectionsOpen[id]}>▶</span>
+    <span class="workshop-section-arrow" class:open={ws.isSectionOpen(id)}>▶</span>
     <span class="workshop-section-title">{title}</span>
   </button>
-  {#if ws.sectionsOpen[id]}
+  {#if ws.isSectionOpen(id)}
     <div class="workshop-section-body" transition:slide>
       {@render children()}
     </div>

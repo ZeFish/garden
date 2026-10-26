@@ -31,4 +31,3 @@ export const ACCENT_PRESETS = [
 ];
 
 export const PRESETS = { bg: BG_PRESETS, fg: FG_PRESETS, accent: ACCENT_PRESETS };
-export const ROLE_LABEL = { bg: "Background", fg: "Foreground", accent: "Accent" };

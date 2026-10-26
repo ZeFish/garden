@@ -1,25 +1,24 @@
 <script>
   import { getContext } from "svelte";
   import { slide } from "@stnd/ui/transitions.js";
-  import { PRESETS, ROLE_LABEL } from "../lib/presets.js";
+  import { PRESETS } from "../lib/presets.js";
+  import { roleLabel } from "../lib/roles.js";
+
+  /** The inline OKLCH picker for one colour role; it shows only while that role is the active one. */
+  let { role } = $props();
   const ws = getContext("workshop");
 </script>
 
 <!-- Custom OKLCH Color Picker Panel -->
-{#if ws.activePicker}
-  {@const curOklch = ws.oklchOf(ws.activePicker)}
-  {@const curHex =
-    ws.activePicker === "bg"
-      ? ws.seedBgHex
-      : ws.activePicker === "fg"
-        ? ws.seedFgHex
-        : ws.seedAccentHex}
-  {@const presets = PRESETS[ws.activePicker]}
+{#if ws.activePicker === role}
+  {@const curOklch = ws.colors[role]}
+  {@const curHex = curOklch.hex}
+  {@const presets = PRESETS[role] ?? []}
   <div class="workshop-picker-panel" transition:slide>
     <header>
       <div class="workshop-picker-title">
         <span class="workshop-picker-role"
-          >{ROLE_LABEL[ws.activePicker]}</span
+          >{roleLabel(role)}</span
         >
         <span class="workshop-picker-hex">{curHex}</span>
       </div>
@@ -31,7 +30,7 @@
           onclick={() => {
             ws.pickerFormat =
               ws.pickerFormat === "oklch" ? "hex" : "oklch";
-            ws.updateColorFromOklch(ws.activePicker, curOklch);
+            ws.updateColorFromOklch(role, curOklch);
           }}
         >
           {ws.pickerFormat.toUpperCase()}
@@ -41,7 +40,7 @@
             type="button"
             class="smaller icon ghost"
             title="Pick color from screen"
-            onclick={() => ws.pickWithEyeDropper(ws.activePicker)}
+            onclick={() => ws.pickWithEyeDropper(role)}
           >
             <svg
               width="1em"
@@ -109,7 +108,7 @@
           step="0.005"
           value={curOklch.L}
           style="background: linear-gradient(to right, oklch(0 {curOklch.C} {curOklch.h}), oklch(0.5 {curOklch.C} {curOklch.h}), oklch(1 {curOklch.C} {curOklch.h}));"
-          oninput={(e) => ws.onSliderInput(ws.activePicker, "L", e)}
+          oninput={(e) => ws.onSliderInput(role, "L", e)}
         />
         <span class="workshop-slider-val"
           >{Math.round(curOklch.L * 100)}%</span
@@ -127,7 +126,7 @@
           value={curOklch.C}
           style="background: linear-gradient(to right, oklch({curOklch.L} 0 {curOklch.h}), oklch({curOklch.L} {ws.MAX_CHROMA *
             0.5} {curOklch.h}), oklch({curOklch.L} {ws.MAX_CHROMA} {curOklch.h}));"
-          oninput={(e) => ws.onSliderInput(ws.activePicker, "C", e)}
+          oninput={(e) => ws.onSliderInput(role, "C", e)}
         />
         <span class="workshop-slider-val">{curOklch.C.toFixed(3)}</span>
       </div>
@@ -142,23 +141,25 @@
           max="360"
           step="1"
           value={curOklch.h}
-          oninput={(e) => ws.onSliderInput(ws.activePicker, "h", e)}
+          oninput={(e) => ws.onSliderInput(role, "h", e)}
         />
         <span class="workshop-slider-val">{Math.round(curOklch.h)}°</span>
       </div>
     </div>
 
-    <!-- Palette Presets -->
-    <div class="workshop-picker-presets">
-      {#each presets as p}
-        <button
-          type="button"
-          class="workshop-preset-dot"
-          title={p.label}
-          style="background-color: {p.value};"
-          onclick={() => ws.applyPreset(ws.activePicker, p.value)}
-        ></button>
-      {/each}
-    </div>
+    <!-- Presets (the seeds have them; the palette hues do not) -->
+    {#if presets.length}
+      <div class="workshop-picker-presets">
+        {#each presets as p}
+          <button
+            type="button"
+            class="workshop-preset-dot"
+            title={p.label}
+            style="background-color: {p.value};"
+            onclick={() => ws.applyPreset(role, p.value)}
+          ></button>
+        {/each}
+      </div>
+    {/if}
   </div>
 {/if}

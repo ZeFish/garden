@@ -91,12 +91,13 @@ The Workshop no longer overrides `Cmd/Ctrl + S` or `Cmd/Ctrl + D`: they are the 
 
 ## What it edits
 
-- **Theme**: a preset from the installed themes; choosing one clears the Workshop's overrides and writes the same cookie / localStorage the theme system reads.
-- **Colors**: background, foreground and accent seeds for the current scheme, with an OKLCH picker (plane, sliders, eyedropper, presets). Output as OKLCH or hex.
-- **Typography & scale**: font families, size, density, ratio, page gap, rhythm, radius. The family field takes any installed `@stnd/fonts` family — or any **Google Font**: type "Lora" and it shows. That is the one thing the panel fetches from a third party, only when you choose or hover a family it does not ship (`lib/google-fonts.js`); it previews, it does not publish. A page that wants the font declares it itself.
-- **Debug**: layout overlays, and links to the manual.
+Three tabs, in this order:
 
-Overrides are inline custom properties on `<html>`; **Reset** removes only the Workshop's own tokens and leaves the app's inline styles alone.
+- **Info** — the page and the docs. The **theme** preset (choosing one clears the Workshop's overrides and writes the same cookie / localStorage the theme system reads); **page** facts (viewport width and breakpoint, current scheme, theme, Standard version); the **debug layer** toggle (and **Clear Preferences**); and **docs**: a search box over the Standard manual (stnd.build's `/api/search`, results link to the pages) with links to the Manual and the Studio.
+- **Type** — font families, size, density, ratio, page gap, rhythm, radius. The family field takes any installed `@stnd/fonts` family — or any **Google Font**: type "Lora" and it shows. That is the one thing the panel fetches for itself, only when you choose or hover a family it does not ship (`lib/google-fonts.js`); it previews, it does not publish. A page that wants the font declares it itself.
+- **Color** — a **light / dark / auto** toggle for the scheme; the three **seeds** (background, foreground, accent) and the whole **palette** (red, orange, yellow, green, cyan, blue, magenta, purple, pink, brown). Each colour opens an inline OKLCH picker (plane, sliders, eyedropper; the seeds also have presets). Edits go to the token of the scheme being shown, e.g. `--color-light-red` or `--color-dark-red`.
+
+Overrides are inline custom properties on `<html>`; **Reset** removes only the Workshop's own tokens and leaves the app's inline styles alone. The last tab you used is remembered; the first visit opens on Info.
 
 ## Anatomy
 
@@ -106,9 +107,9 @@ protocol.js            command / state events — the public contract
 index.js               public API (re-exports protocol)
 Workshop.svelte        the shell: trigger, panel frame, header, tabs, footer
 state.svelte.js        all state and behaviour, as runes; no markup
-panels/                ThemePanel, ColorsPanel (+ ColorPicker), TypographyPanel, InfoPanel, Section
+panels/                InfoPanel (+ ThemePanel), TypographyPanel, ColorsPanel (+ ColorPicker), Section
 workshop.css           the stylesheet, injected when the panel mounts
-lib/                   tokens, scale, presets (OKLCH), catalog, dom, store, site-theme, color, styles, google-fonts
+lib/                   tokens, roles (seeds + palette), scale, presets (OKLCH), catalog, dom, store, site-theme, color, styles, google-fonts, docs-search
 tests/                 the panel mounted in happy-dom (lifecycle, restore, editing, reset, no network)
 ```
 

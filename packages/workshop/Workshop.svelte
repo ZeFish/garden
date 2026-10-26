@@ -14,8 +14,6 @@
   import { fly } from "@stnd/ui/transitions.js";
   import { createWorkshopState } from "./state.svelte.js";
   import { injectStyles, removeStyles } from "./lib/styles.js";
-  import { breakpointName } from "./lib/scale.js";
-  import ThemePanel from "./panels/ThemePanel.svelte";
   import ColorsPanel from "./panels/ColorsPanel.svelte";
   import TypographyPanel from "./panels/TypographyPanel.svelte";
   import InfoPanel from "./panels/InfoPanel.svelte";
@@ -119,23 +117,6 @@
         {#if ws.version}<span class="workshop-version">v{ws.version}</span>{/if}
       </div>
       <div class="workshop-header-meta">
-        <span class="badge ghost small text-subtle" title="Viewport Width">
-          {ws.viewportW}px
-        </span>
-        <span class="badge ghost small text-subtle"
-          >{breakpointName(ws.viewportW)}</span
-        >
-        <button
-          class="smaller ghost"
-          onclick={() => {
-            const modes = ["auto", "light", "dark"];
-            ws.userScheme = modes[(modes.indexOf(ws.userScheme) + 1) % modes.length];
-          }}
-          title="Toggle Theme (Auto / Light / Dark)"
-        >
-          {ws.userScheme === "auto" ? "auto" : ws.scheme}
-        </button>
-
         <button
           class="smaller icon ghost"
           onclick={ws.togglePinned}
@@ -160,12 +141,12 @@
       <button
         class="small"
         role="tab"
-        aria-selected={ws.activeTab === "colors"}
-        onclick={() => ws.setTab("colors")}
-        title="Colors & theme"
+        aria-selected={ws.activeTab === "info"}
+        onclick={() => ws.setTab("info")}
+        title="Theme, page info, debug & docs"
       >
-        <svg xmlns="http://www.w3.org/2000/svg" width="1.15em" height="1.15em" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M128,24a104,104,0,0,0,0,208c14.28,0,24-11.72,24-24a24.16,24.16,0,0,0-5.71-15.42,2.83,2.83,0,0,1-.53-.78c-2.48-4.22-3.76-8.52-3.76-12.8,0-13.23,10.77-24,24-24h18a48.05,48.05,0,0,0,48-48C232,58.83,185.38,24,128,24Zm0,192c-48.52,0-88-39.48-88-88s39.48-88,88-88,88,32.24,88,72a32,32,0,0,1-32,32H166c-22.06,0-40,17.94-40,40,0,7.1,2.16,14.26,6.23,20.73a8.12,8.12,0,0,1,1.77,5.27C134,213.28,131.28,216,128,216Z"/></svg>
-        <span>Color</span>
+        <svg xmlns="http://www.w3.org/2000/svg" width="1.15em" height="1.15em" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm16-40a8,8,0,0,1-8,8,16,16,0,0,1-16-16V128a8,8,0,0,1,0-16,16,16,0,0,1,16,16v40A8,8,0,0,1,144,176ZM112,84a12,12,0,1,1,12,12A12,12,0,0,1,112,84Z"/></svg>
+        <span>Info</span>
       </button>
       <button
         class="small"
@@ -180,24 +161,23 @@
       <button
         class="small"
         role="tab"
-        aria-selected={ws.activeTab === "info"}
-        onclick={() => ws.setTab("info")}
-        title="Info, debug & links"
+        aria-selected={ws.activeTab === "colors"}
+        onclick={() => ws.setTab("colors")}
+        title="Colors, scheme & palette"
       >
-        <svg xmlns="http://www.w3.org/2000/svg" width="1.15em" height="1.15em" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm16-40a8,8,0,0,1-8,8,16,16,0,0,1-16-16V128a8,8,0,0,1,0-16,16,16,0,0,1,16,16v40A8,8,0,0,1,144,176ZM112,84a12,12,0,1,1,12,12A12,12,0,0,1,112,84Z"/></svg>
-        <span>Info</span>
+        <svg xmlns="http://www.w3.org/2000/svg" width="1.15em" height="1.15em" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M128,24a104,104,0,0,0,0,208c14.28,0,24-11.72,24-24a24.16,24.16,0,0,0-5.71-15.42,2.83,2.83,0,0,1-.53-.78c-2.48-4.22-3.76-8.52-3.76-12.8,0-13.23,10.77-24,24-24h18a48.05,48.05,0,0,0,48-48C232,58.83,185.38,24,128,24Zm0,192c-48.52,0-88-39.48-88-88s39.48-88,88-88,88,32.24,88,72a32,32,0,0,1-32,32H166c-22.06,0-40,17.94-40,40,0,7.1,2.16,14.26,6.23,20.73a8.12,8.12,0,0,1,1.77,5.27C134,213.28,131.28,216,128,216Z"/></svg>
+        <span>Color</span>
       </button>
     </div>
 
     <!-- ═══════════ SCROLLABLE BODY ═══════════ -->
     <div class="panel-scroll workshop-body">
-      {#if ws.activeTab === "colors"}
-        <ThemePanel />
-        <ColorsPanel />
+      {#if ws.activeTab === "info"}
+        <InfoPanel />
       {:else if ws.activeTab === "typography"}
         <TypographyPanel />
-      {:else if ws.activeTab === "info"}
-        <InfoPanel />
+      {:else if ws.activeTab === "colors"}
+        <ColorsPanel />
       {/if}
     </div>
 

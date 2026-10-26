@@ -437,6 +437,70 @@
   min-width: 0;
 }
 
+/* ═══════════ SEGMENTED CONTROL (colour scheme) ═══════════ */
+.workshop-segmented {
+  display: flex;
+  width: 100%;
+}
+.workshop-segmented > button {
+  flex: 1;
+  min-height: var(--control-h, 28px);
+}
+.workshop-segmented > button[aria-pressed="true"] {
+  background: var(--color-selected, var(--color-surface-sunken));
+  color: var(--color-foreground);
+  font-weight: var(--font-weight-bold);
+}
+
+/* ═══════════ HINTS, FACTS, SEARCH RESULTS ═══════════ */
+.workshop-hint {
+  margin: 0;
+  font-size: var(--scale-d4);
+  color: var(--color-subtle);
+}
+.workshop-facts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-d4);
+  margin: 0;
+}
+.workshop-facts > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-d3);
+}
+.workshop-facts dt {
+  font-size: var(--scale-d4);
+  color: var(--color-subtle);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-open);
+  font-weight: var(--font-weight-bold);
+}
+.workshop-facts dd {
+  margin: 0;
+  font-family: var(--font-monospace);
+  font-size: var(--scale-d3);
+  color: var(--color-foreground);
+  text-align: right;
+}
+.workshop-results .item {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-d3);
+}
+.workshop-result-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.workshop-result-chapter {
+  flex-shrink: 0;
+  font-size: var(--scale-d4);
+  color: var(--color-subtle);
+}
+
 /* ═══════════ FOOTER ═══════════ */
 .workshop-sidebar .panel-foot {
   display: flex;

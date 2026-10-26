@@ -9,7 +9,8 @@ import bezier from "bezier-easing";
 import { modules as loadedModules } from "virtual:stnd/modules-metadata";
 import { COMMAND_EVENT, COMMANDS, STATE_EVENT, sendCommand } from "./protocol.js";
 import { clamp, oklchToRgb, rgbToHex, formatOklch, parseCssColor } from "./lib/color.js";
-import { EDITABLE_TOKENS, RESET_TOKENS, seedTokens } from "./lib/tokens.js";
+import { EDITABLE_TOKENS, RESET_TOKENS } from "./lib/tokens.js";
+import { ALL_ROLES, roleToken, roleFallback } from "./lib/roles.js";
 import { scaleWrites, breakpointName } from "./lib/scale.js";
 import { listThemes, listFonts, fontValue } from "./lib/catalog.js";
 import { readSession, updateSession, readPrefs, updatePrefs } from "./lib/store.js";
@@ -75,11 +76,10 @@ export function createWorkshopState(props) {
   let sidebarEl = $state();
 
   // Custom OKLCH color picker state
-  let activePicker = $state(null); // null | "bg" | "fg" | "accent"
+  let activePicker = $state(null); // null | "bg" | "fg" | "accent" | "hue:<name>" (see lib/roles.js)
   let pickerFormat = $state("oklch"); // "oklch" | "hex"
-  let bgOklch = $state({ L: 1, C: 0, h: 0 });
-  let fgOklch = $state({ L: 0.2, C: 0, h: 0 });
-  let accentOklch = $state({ L: 0.6, C: 0.15, h: 30 });
+  /** Every edited colour by role: { css, hex, L, C, h } — the text shown, its hex, and its OKLCH. */
+  let colors = $state(Object.fromEntries(ALL_ROLES.map((role) => [role, { css: "", hex: "transparent", L: 0.5, C: 0, h: 0 }])));
   let pickerCanvasEl = $state();
   let isDraggingPlane = $state(false);
   const hasEyeDropper =
@@ -164,8 +164,8 @@ export function createWorkshopState(props) {
   let viewportW = $state(0);
 
   // Active tab: "colors" | "typography" | "info" (remembered across visits)
-  const TABS = ["colors", "typography", "info"];
-  let activeTab = $state(TABS.includes(readPrefs().tab) ? readPrefs().tab : "colors");
+  const TABS = ["info", "typography", "colors"];
+  let activeTab = $state(TABS.includes(readPrefs().tab) ? readPrefs().tab : "info");
 
   function setTab(tab) {
     activeTab = tab;
@@ -173,14 +173,9 @@ export function createWorkshopState(props) {
   }
 
   // Collapsible sections
-  let sectionsOpen = $state({
-    theme: true,
-    colors: true,
-    typography: true,
-    debug: true,
-    links: true,
-    ...saved.sections,
-  });
+  // Only the sections someone closed are recorded: a section that has no entry is open.
+  let sectionsOpen = $state({ ...saved.sections });
+  const isSectionOpen = (key) => sectionsOpen[key] !== false;
 
   // Color scheme detection
   let systemScheme = $state(detectScheme());
@@ -199,22 +194,9 @@ export function createWorkshopState(props) {
       requestAnimationFrame(syncFromDOM);
     }
   });
-  let seeds = $derived(seedTokens(scheme));
-  let bgToken = $derived(seeds.bg);
-  let fgToken = $derived(seeds.fg);
-  let accentToken = $derived(seeds.accent);
-  const oklchOf = (role) =>
-    role === "bg" ? bgOklch : role === "fg" ? fgOklch : accentOklch;
-  const tokenOf = (role) =>
-    role === "bg" ? bgToken : role === "fg" ? fgToken : accentToken;
+  const oklchOf = (role) => colors[role];
+  const tokenOf = (role) => roleToken(role, scheme);
 
-  // Quick panel seeds (scheme-aware)
-  let seedBg = $state("");
-  let seedFg = $state("");
-  let seedBgHex = $state("#ffffff");
-  let seedFgHex = $state("#262626");
-  let seedAccent = $state("");
-  let seedAccentHex = $state("transparent");
   let fontText = $state("");
   let fontHeader = $state("");
   let fontInterface = $state("");
@@ -243,56 +225,29 @@ export function createWorkshopState(props) {
   /** Apply a list of [token, value] writes (see lib/scale.js). */
   const writeAll = (writes) => writes.forEach(([token, value]) => writeVar(token, value));
 
+  /** One colour role as the cascade resolves it right now. */
+  function readColor(role, target) {
+    const token = roleToken(role, scheme);
+    const raw = readVar(token, target);
+    const isPlain = (value, extra = "") => value && !new RegExp(`\\b(from|light-dark|var${extra})\\b`, "i").test(value);
+    const parsed = parseCssColor(isPlain(raw) ? raw : `var(${token}, var(${roleFallback(role)}))`, target);
+    return {
+      css: isPlain(raw, "|calc|color-mix") ? raw : parsed.css,
+      hex: parsed.hex,
+      L: parsed.L,
+      C: parsed.C,
+      h: parsed.h,
+    };
+  }
+
   /** Read all token values from the current DOM cascade */
   function syncFromDOM() {
     if (typeof document === "undefined") return;
     systemScheme = detectScheme();
     const target = themeTarget();
 
-    // Read and resolve the active scheme's background and foreground seeds
-    const rawBg = readVar(bgToken, target);
-    const rawFg = readVar(fgToken, target);
-
-    const parsedBg = parseCssColor(
-      rawBg && !/\b(from|light-dark|var)\b/i.test(rawBg)
-        ? rawBg
-        : `var(${bgToken}, var(--color-background))`,
-      target,
-    );
-    const parsedFg = parseCssColor(
-      rawFg && !/\b(from|light-dark|var)\b/i.test(rawFg)
-        ? rawFg
-        : `var(${fgToken}, var(--color-foreground))`,
-      target,
-    );
-
-    seedBg =
-      rawBg && !/\b(from|light-dark|var|calc|color-mix)\b/i.test(rawBg)
-        ? rawBg
-        : parsedBg.css;
-    seedFg =
-      rawFg && !/\b(from|light-dark|var|calc|color-mix)\b/i.test(rawFg)
-        ? rawFg
-        : parsedFg.css;
-
-    seedBgHex = parsedBg.hex;
-    seedFgHex = parsedFg.hex;
-    bgOklch = { L: parsedBg.L, C: parsedBg.C, h: parsedBg.h };
-    fgOklch = { L: parsedFg.L, C: parsedFg.C, h: parsedFg.h };
-
-    const rawAccent = readVar(accentToken, target);
-    const parsedAccent = parseCssColor(
-      rawAccent && !/\b(from|light-dark|var)\b/i.test(rawAccent)
-        ? rawAccent
-        : `var(${accentToken}, var(--color-accent))`,
-      target,
-    );
-    seedAccent =
-      rawAccent && !/\b(from|light-dark|var|calc|color-mix)\b/i.test(rawAccent)
-        ? rawAccent
-        : parsedAccent.css;
-    seedAccentHex = parsedAccent.hex;
-    accentOklch = { L: parsedAccent.L, C: parsedAccent.C, h: parsedAccent.h };
+    // Read and resolve every colour role for the active scheme
+    for (const role of ALL_ROLES) colors[role] = readColor(role, target);
 
     fontText = readVar("--font-text", target);
     fontHeader = readVar("--font-header", target);
@@ -651,45 +606,15 @@ export function createWorkshopState(props) {
     const oklchStr = formatOklch(L, C, h);
     const formatted = pickerFormat === "hex" ? hex : oklchStr;
 
-    const token = tokenOf(role);
-
-    if (role === "bg") {
-      bgOklch = { L, C, h };
-      seedBg = formatted;
-      seedBgHex = hex;
-    } else if (role === "fg") {
-      fgOklch = { L, C, h };
-      seedFg = formatted;
-      seedFgHex = hex;
-    } else {
-      accentOklch = { L, C, h };
-      seedAccent = formatted;
-      seedAccentHex = hex;
-    }
-
-    writeVar(token, formatted);
+    colors[role] = { css: formatted, hex, L, C, h };
+    writeVar(tokenOf(role), formatted);
   }
 
   function onColorText(role, e) {
     const val = e.target.value;
-    const token = tokenOf(role);
-    const target = themeTarget();
-    const parsed = parseCssColor(val, target);
-
-    if (role === "bg") {
-      seedBg = val;
-      seedBgHex = parsed.hex;
-      bgOklch = { L: parsed.L, C: parsed.C, h: parsed.h };
-    } else if (role === "fg") {
-      seedFg = val;
-      seedFgHex = parsed.hex;
-      fgOklch = { L: parsed.L, C: parsed.C, h: parsed.h };
-    } else {
-      seedAccent = val;
-      seedAccentHex = parsed.hex;
-      accentOklch = { L: parsed.L, C: parsed.C, h: parsed.h };
-    }
-    writeVar(token, val);
+    const parsed = parseCssColor(val, themeTarget());
+    colors[role] = { css: val, hex: parsed.hex, L: parsed.L, C: parsed.C, h: parsed.h };
+    writeVar(tokenOf(role), val);
   }
 
   function onSliderInput(role, channel, e) {
@@ -824,7 +749,7 @@ export function createWorkshopState(props) {
   }
 
   function toggleSection(key) {
-    sectionsOpen = { ...sectionsOpen, [key]: !sectionsOpen[key] };
+    sectionsOpen = { ...sectionsOpen, [key]: !isSectionOpen(key) };
   }
 
   // =========================================================================
@@ -854,16 +779,11 @@ export function createWorkshopState(props) {
     set pinned(v) { pinned = v; },
     get sidebarEl() { return sidebarEl; },
     set sidebarEl(v) { sidebarEl = v; },
+    get colors() { return colors; },
     get activePicker() { return activePicker; },
     set activePicker(v) { activePicker = v; },
     get pickerFormat() { return pickerFormat; },
     set pickerFormat(v) { pickerFormat = v; },
-    get bgOklch() { return bgOklch; },
-    set bgOklch(v) { bgOklch = v; },
-    get fgOklch() { return fgOklch; },
-    set fgOklch(v) { fgOklch = v; },
-    get accentOklch() { return accentOklch; },
-    set accentOklch(v) { accentOklch = v; },
     get pickerCanvasEl() { return pickerCanvasEl; },
     set pickerCanvasEl(v) { pickerCanvasEl = v; },
     get isDraggingPlane() { return isDraggingPlane; },
@@ -874,6 +794,7 @@ export function createWorkshopState(props) {
     set version(v) { version = v; },
     get viewportW() { return viewportW; },
     set viewportW(v) { viewportW = v; },
+    TABS,
     get activeTab() { return activeTab; },
     set activeTab(v) { activeTab = v; },
     get sectionsOpen() { return sectionsOpen; },
@@ -883,22 +804,6 @@ export function createWorkshopState(props) {
     get userScheme() { return userScheme; },
     set userScheme(v) { userScheme = v; },
     get scheme() { return scheme; },
-    get seeds() { return seeds; },
-    get bgToken() { return bgToken; },
-    get fgToken() { return fgToken; },
-    get accentToken() { return accentToken; },
-    get seedBg() { return seedBg; },
-    set seedBg(v) { seedBg = v; },
-    get seedFg() { return seedFg; },
-    set seedFg(v) { seedFg = v; },
-    get seedBgHex() { return seedBgHex; },
-    set seedBgHex(v) { seedBgHex = v; },
-    get seedFgHex() { return seedFgHex; },
-    set seedFgHex(v) { seedFgHex = v; },
-    get seedAccent() { return seedAccent; },
-    set seedAccent(v) { seedAccent = v; },
-    get seedAccentHex() { return seedAccentHex; },
-    set seedAccentHex(v) { seedAccentHex = v; },
     get fontText() { return fontText; },
     set fontText(v) { fontText = v; },
     get fontHeader() { return fontHeader; },
@@ -968,6 +873,7 @@ export function createWorkshopState(props) {
     resetPreferences,
     resetAll,
     toggleSection,
+    isSectionOpen,
     openPinned,
     start,
   };
