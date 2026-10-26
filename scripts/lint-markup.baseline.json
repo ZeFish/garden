@@ -1,5 +1,8 @@
 {
-  "total": 0,
-  "updatedAt": "2026-10-25T17:39:27.884Z",
-  "files": {}
+  "total": 2,
+  "updatedAt": "2026-10-26T17:30:03.624Z",
+  "files": {
+    "apps/stnd.gd/modules/core/routes/@[username].astro": 1,
+    "apps/stnd.gd/modules/core/routes/index.astro": 1
+  }
 }

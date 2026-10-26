@@ -1,0 +1,25 @@
+{
+  "name": "@stnd/diagnostics",
+  "version": "0.1.0",
+  "description": "The Standard framework's known errors and laws: a registry, pure lint rules and the laws as data.",
+  "type": "module",
+  "main": "./index.js",
+  "exports": {
+    ".": "./index.js",
+    "./node": "./src/node.js",
+    "./laws": "./src/laws.js"
+  },
+  "files": [
+    "index.js",
+    "src/",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node --test tests/*.test.js"
+  },
+  "author": "Francis Fontaine",
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  }
+}

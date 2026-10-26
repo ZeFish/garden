@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { lintMarkup } from "./style-auditor.js";
 import { auditAstroFile } from "./astro-auditor.js";
+import { lintModuleBoundaries } from "@stnd/diagnostics";
 
 /**
  * Standard Framework - Vertical Slice Module Auditor
@@ -146,63 +147,12 @@ function checkSpaLifecycle(content, filePath, issues) {
 }
 
 function checkBoundaryImports(content, filePath, rootModuleDir, currentModuleName, issues) {
-  const isFoundation = currentModuleName === "core";
-
-  const codeWithoutComments = content
-    .replace(/\/\*[\s\S]*?\*\//g, "")
-    .replace(/^\s*\/\/.*$/gm, "");
-
-  const importRegex = /(?:import|from)\s+["']([^"']+)["']/g;
-  let match;
-
-  while ((match = importRegex.exec(codeWithoutComments)) !== null) {
-    const importPath = match[1];
-
-    // The foundation (core) is the shell: features depend on it, never the reverse.
-    if (isFoundation) {
-      const target = importPath.match(/^@modules\/([^/]+)/)?.[1];
-      if (target && target !== "core") {
-        issues.push({
-          file: filePath,
-          rule: "law_4_foundation_imports_feature",
-          code: "ERR_FOUNDATION_IMPORTS_FEATURE",
-          severity: "error",
-          message: `The foundation module "core" imports feature module "${target}" ("${importPath}"). Law #4: dependencies flow features -> core, never the reverse. Open a hook zone in core (<Hook zone="core:<name>" props={{ ... }} />) and let "${target}" fill it from its manifest (hooks: { "core:<name>": ["./Component.astro"] }).`,
-          doc: "https://stnd.build/manual/diagnostic/foundation-imports-feature"
-        });
-      }
-      continue;
-    }
-
-    if (importPath.startsWith(".")) {
-      const resolvedTarget = path.resolve(path.dirname(filePath), importPath);
-      const relativeToModule = path.relative(rootModuleDir, resolvedTarget);
-      if (relativeToModule.startsWith("..") && !relativeToModule.startsWith("../node_modules")) {
-        const modulesDir = path.dirname(rootModuleDir);
-        const relativeToModules = path.relative(modulesDir, resolvedTarget);
-        if (relativeToModules.startsWith("core/") || relativeToModules === "core") {
-          continue;
-        }
-
-        issues.push({
-          file: filePath,
-          rule: "law_4_one_way_dependency_flow",
-          severity: "error",
-          message: `Illegal escape import "${importPath}". Law #4: Feature modules must never import from sibling feature modules directly. Route through foundation spine (modules/core/) or @stnd/* packages.`
-        });
-      }
-    }
-
-    if (/^@modules\/([^/]+)/.test(importPath)) {
-      const target = importPath.match(/^@modules\/([^/]+)/)[1];
-      if (target !== currentModuleName && target !== "core") {
-        issues.push({
-          file: filePath,
-          rule: "law_4_one_way_dependency_flow",
-          severity: "error",
-          message: `Illegal sibling module import "${importPath}". Law #4: Feature modules must never import from sibling feature modules directly. Route through foundation spine (modules/core/) or @stnd/* packages.`
-        });
-      }
-    }
+  // Auditing a module is a deliberate act on a Standard module, so relative imports into
+  // a sibling count too. The rules live in @stnd/diagnostics (one definition shared with `stnd check`); they
+  // locate a file's module from its `modules/<name>/…` path, so hand them that.
+  const appDir = path.dirname(path.dirname(rootModuleDir));
+  const relativePath = path.relative(appDir, filePath);
+  for (const found of lintModuleBoundaries(content, relativePath, { relative: true })) {
+    issues.push({ ...found, file: filePath });
   }
 }

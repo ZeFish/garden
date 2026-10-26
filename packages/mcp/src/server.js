@@ -1,7 +1,7 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import path from "node:path";
-import { LAWS, CONVENTIONS } from "./data/laws.js";
+import { LAWS, CONVENTIONS } from "@stnd/diagnostics/laws";
 import { HOOKS_SPEC } from "./data/hooks.js";
 import { extractTokens } from "./data/tokens.js";
 import { UTILITIES, getUtilitiesByCategory } from "./data/utilities.js";
