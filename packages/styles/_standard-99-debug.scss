@@ -4,11 +4,31 @@
  * @component Debug System
  * @category Development
  * @description The layout debug layer: add `.stnd-debug` to `<html>` (the Workshop, the
- * Astro dev toolbar and `::debug` do) and the page shows its structure — a baseline grid
- * over the whole document, the rhythm blocks and their tags, the grid columns of every
- * `.grid-N`, and a breakpoint tag in the corner. Hidden in print.
+ * Astro dev toolbar and `::debug` do) and the page shows its structure. The layer is
+ * made of independent guides; every one is on by default and is muted by naming it in
+ * `data-debug-off` on the same element (`<html class="stnd-debug" data-debug-off="type margins">`).
+ * Hidden in print.
  *
- * @property .stnd-debug Enable the debug layer (on `<html>` for the baseline grid and the breakpoint tag; on a container for its grids and rhythm).
+ * The guides that need a measurement a stylesheet cannot make (does this block sit on the
+ * baseline grid? does it overflow? how long is the line?) are drawn by `@stnd/workshop/debug`
+ * into `.stnd-debug-audit`; their look is here, with the others.
+ *
+ * | Guide      | Shows |
+ * |------------|-------|
+ * | `baseline` | The baseline grid over the whole document (one root line). |
+ * | `rhythm`   | The gap of every `.rhythm` block, tagged with its element. |
+ * | `columns`  | The columns of every `.grid-N`, the gutters tinted, each child outlined. |
+ * | `type`     | Baseline, x-height and cap-height of the text in `.prose` and `.rhythm`. |
+ * | `margins`  | The page padding on both sides. |
+ * | `snap`     | (script) Blocks whose baseline (trimmed text) or top edge is off the baseline grid, with the offset. |
+ * | `offgrid`  | (script) Grid children that do not start and end on a column edge. |
+ * | `overflow` | (script) Elements wider than the window, the usual cause of a sideways scroll. |
+ * | `measure`  | (script) Characters per line of the prose, green from 45 to 75. |
+ * | `runts`    | (script) A last line that holds a single word. |
+ * | `tokens`   | (script) Hover a block: its margin, padding, gap and type, as tokens. |
+ *
+ * @property .stnd-debug Enable the debug layer (on `<html>` for the whole page; on a container for its grids and rhythm).
+ * @property [data-debug-off] Space-separated guides to mute.
  * @property .debug Content that exists only while the debug layer is on.
  * @property --debug-color Colour of the grid and rhythm guides (default cyan).
  * @property --debug-opacity Opacity of the guides.
@@ -16,8 +36,8 @@
  * @property --stnd-workshop-text Debug HUD text.
  *
  * @example
- * // Enable the debug layer on the page
- * <html class="stnd-debug">
+ * // Enable the debug layer on the page, without the type lines
+ * <html class="stnd-debug" data-debug-off="type">
  *
  * // Debug one grid
  * <div class="grid-12 stnd-debug">
@@ -30,6 +50,18 @@
 /* =========================== */
 /* STANDARD DEBUG SYSTEM       */
 /* =========================== */
+
+// One guide: its rules apply while the layer is on and the guide is not muted.
+@mixin guide($id) {
+  .stnd-debug:not([data-debug-off~="#{$id}"]) {
+    @content;
+  }
+}
+
+$debug-grids: ".grid";
+@for $n from 2 through 12 {
+  $debug-grids: "#{$debug-grids}, .grid-#{$n}";
+}
 
 #{$stnd-theme-scope} {
   --stnd-workshop-bg: color-mix(
@@ -49,9 +81,17 @@
   --stnd-workshop-shadow: var(--shadow);
   --stnd-workshop-blur: var(--filter-blur);
   --stnd-workshop-font-family: var(--font-monospace);
+
+  --debug-opacity: 50%;
+  --debug-outline-opacity: 75%;
+  --debug-color: var(--color-cyan);
+  --debug-ok: var(--color-green, #30a46c);
+  --debug-warn: var(--color-orange, #f76b15);
+  --debug-bad: var(--color-red, #e5484d);
+  --debug-note: var(--color-purple, #8e4ec6);
 }
 
-/* Single class to enable all debug features */
+/* Content that exists only while the layer is on */
 .debug {
   display: none;
 }
@@ -60,21 +100,17 @@
   display: inherit;
 }
 
-#{$stnd-theme-scope} {
-  --debug-opacity: 50%;
-  --debug-outline-opacity: 75%;
-  --debug-color: var(--color-cyan);
-}
+/* ── baseline ───────────────────────────────────────────────── */
 
-/* Baseline Grid Overlay. The overlay is absolute with `inset: 0`, so its box is the nearest
-   positioned ancestor's: without this, <html> is not positioned, the box is the initial
-   containing block, and the grid stops after the first screen (a 2,565px page got an 813px
-   grid). */
+/* The overlay is absolute with `inset: 0`, so its box is the nearest positioned
+   ancestor's: without this, <html> is not positioned, the box is the initial
+   containing block, and the grid stops after the first screen (a 2,565px page got an
+   813px grid). */
 html.stnd-debug {
   position: relative;
 }
 
-.stnd-debug::before {
+html.stnd-debug:not([data-debug-off~="baseline"])::before {
   --_grid: var(--color-cyan);
   --percent-grid: calc(var(--debug-opacity) / 8);
   --grid-unit: 1rlh;
@@ -94,345 +130,378 @@ html.stnd-debug {
   z-index: 10000;
 }
 
-html.stnd-debug .rhythm > * {
-  position: relative;
-}
-html.stnd-debug .rhythm > * + *::after {
-  content: "";
-  position: absolute;
-  border-radius: var(--radius);
-  top: calc(var(--gap) * -0.5);
-  right: 0;
-  left: 0;
-  bottom: 0;
-  background: color-mix(in srgb, var(--color-cyan) 5%, transparent);
-  outline: 1px dashed color-mix(in srgb, var(--color-cyan) 25%, transparent);
+/* ── rhythm ─────────────────────────────────────────────────── */
 
-  font-family: var(--font-monospace);
-  font-size: var(--scale-d2);
-  z-index: 1; // Push it behind the content
-  pointer-events: none; // So it doesn't interfere with interactions
-}
+@include guide(rhythm) {
+  .rhythm > * {
+    position: relative;
+  }
 
-.stnd-debug .rhythm > * + *::after {
-  top: calc(var(--gap) * -0.5);
-}
-.stnd-debug .rhythm > * + :is(#{$rhythm-double-tags})::after {
-  top: calc(var(--gap) * -1);
-}
+  .rhythm > * + *::after {
+    content: "";
+    position: absolute;
+    border-radius: var(--radius);
+    top: calc(var(--gap) * -0.5);
+    right: 0;
+    left: 0;
+    bottom: 0;
+    background: color-mix(in srgb, var(--color-cyan) 5%, transparent);
+    outline: 1px dashed color-mix(in srgb, var(--color-cyan) 25%, transparent);
+    font-family: var(--font-monospace);
+    font-size: var(--scale-d2);
+    z-index: 1; // Push it behind the content
+    pointer-events: none; // So it doesn't interfere with interactions
+  }
 
-.stnd-debug
-  .rhythm
-  > :is(#{$rhythm-double-tags})
-  + :is(#{$rhythm-double-tags})::after {
-  top: calc(var(--gap) * -0.5);
-}
+  .rhythm > * + :is(#{$rhythm-double-tags})::after {
+    top: calc(var(--gap) * -1);
+  }
+  .rhythm > :is(#{$rhythm-double-tags}) + :is(#{$rhythm-double-tags})::after {
+    top: calc(var(--gap) * -0.5);
+  }
+  .rhythm > :is(#{$rhythm-double-tags}) + *::after {
+    top: calc(var(--gap) * -1);
+  }
+  .rhythm > * + :is(h1, h2)::after {
+    top: calc(var(--gap) * -3);
+  }
+  .rhythm > * + :is(h3, h4, h5, h6)::after {
+    top: calc(var(--gap) * -2);
+  }
+  .rhythm > :is(h1, h2, h3, h4) + :is(h2, h3, h4, h5, h6)::after {
+    top: calc(var(--gap) * -1);
+  }
+  .rhythm > :is(h1, h2, h3) + *::after {
+    top: calc(var(--gap) * -1);
+  }
+  .rhythm > :is(h4, h5, h6) + *::after {
+    top: calc(var(--gap) * -0.5);
+  }
 
-.stnd-debug .rhythm > :is(#{$rhythm-double-tags}) + *::after {
-  top: calc(var(--gap) * -1);
-}
-
-.stnd-debug .rhythm > * + :is(h1, h2)::after {
-  top: calc(var(--gap) * -3);
-}
-.stnd-debug .rhythm > * + :is(h3, h4, h5, h6)::after {
-  top: calc(var(--gap) * -2);
-}
-.stnd-debug .rhythm > :is(h1, h2, h3, h4) + :is(h2, h3, h4, h5, h6)::after {
-  top: calc(var(--gap) * -1);
-}
-.stnd-debug .rhythm > :is(h1, h2, h3) + *::after {
-  top: calc(var(--gap) * -1);
-}
-
-.stnd-debug .rhythm > :is(h4, h5, h6) + *::after {
-  top: calc(var(--gap) * -0.5);
-}
-/*
-.stnd-debug
-  .rhythm
-  > :is(#{$rhythm-double-tags})
-  + :is(#{$rhythm-double-tags})::after {
-  top: calc(var(--space) * -1);
-  bottom: calc(var(--gap) * -1);
-  background: blue;
-}
-
-.stnd-debug .rhythm > :is(h1, h2, h3, h4, h5, h6)::after {
-  content: "";
-  position: absolute;
-  border-radius: var(--radius);
-  inset: calc(var(--gap) * -1); // Shorthand for top/right/bottom/left: 0
-  background: orange;
-  outline: 1px dashed
-    color-mix(
-      in srgb,
-      var(--color-cyan) calc(var(--debug-opacity) / 1.2),
-      transparent
-    );
-  z-index: -1; // Push it behind the content
-  pointer-events: none; // So it doesn't interfere with interactions
-}
-*/
-
-/* Text*/
-.stnd-debug .rhythm > *::before {
-  content: attr(class);
-  position: absolute;
-  top: 0;
-  left: calc(var(--gap) * -1);
-  transform: translateX(-100%);
-  color: var(--color-cyan);
-  opacity: var(--debug-opacity);
-  font-family: var(--font-monospace);
-  font-size: var(--scale-d2);
-}
-/* A heading's tag replaces the class label. Scoped to `.rhythm >`, where that label is
-   positioned in the margin: on a heading elsewhere (a grid cell, say) the same `::before`
-   is unpositioned and printed "h2" straight into the text ("h2Introduction"). The extra
-   element in the selector outranks the generic label, so no !important. */
-@each $tag in h1, h2, h3, h4, h5, h6, hr {
-  .stnd-debug .rhythm > #{$tag}::before {
-    content: "#{$tag}";
+  /* The tag of each block, in the margin */
+  .rhythm > *::before {
+    content: attr(class);
+    position: absolute;
+    top: 0;
+    left: calc(var(--gap) * -1);
+    transform: translateX(-100%);
+    color: var(--color-cyan);
+    opacity: var(--debug-opacity);
+    font-family: var(--font-monospace);
+    font-size: var(--scale-d2);
+  }
+  /* A heading's tag replaces the class label. Scoped to `.rhythm >`, where that label is
+     positioned in the margin: on a heading elsewhere (a grid cell, say) the same `::before`
+     is unpositioned and printed "h2" straight into the text ("h2Introduction"). The extra
+     element in the selector outranks the generic label, so no !important. */
+  @each $tag in h1, h2, h3, h4, h5, h6, hr {
+    .rhythm > #{$tag}::before {
+      content: "#{$tag}";
+    }
   }
 }
 
-/* Reading Layout Debug - show zones */
-.stnd-debug .prose {
-  position: relative;
-}
-
-.stnd-debug .grid-debug-overlay {
-  position: absolute !important;
-  inset: 0;
-  display: grid;
-  grid-template-columns: inherit;
-  pointer-events: none;
-  z-index: 9999;
-  grid-column: hero;
-
-  span:nth-child(1) {
-    grid-column: hero-start / feature-start;
-  }
-  span:nth-child(2) {
-    grid-column: feature-start / editorial-start;
-    border-inline-start: 1px dotted
-      color-mix(
-        in srgb,
-        var(--debug-color) calc(var(--debug-opacity) / 2),
-        transparent
-      );
-  }
-  span:nth-child(3) {
-    grid-column: editorial-start / content-start;
-    border-inline-start: 1px dotted
-      color-mix(
-        in srgb,
-        var(--debug-color) calc(var(--debug-opacity) / 2),
-        transparent
-      );
-  }
-  span:nth-child(4) {
-    grid-column: content;
-    outline: 1px dotted
-      color-mix(
-        in srgb,
-        var(--debug-color) calc(var(--debug-opacity) / 2),
-        transparent
-      );
-  }
-  span:nth-child(5) {
-    grid-column: content-end / editorial-end;
-    border-inline-end: 1px dotted
-      color-mix(
-        in srgb,
-        var(--debug-color) calc(var(--debug-opacity) / 2),
-        transparent
-      );
-  }
-  span:nth-child(6) {
-    grid-column: editorial-end / feature-end;
-    border-inline-end: 1px dotted
-      color-mix(
-        in srgb,
-        var(--debug-color) calc(var(--debug-opacity) / 2),
-        transparent
-      );
-  }
-  span:nth-child(7) {
-    grid-column: feature-end / hero-end;
-  }
-}
-
-/* Fixed 2026-07-14 — --gap-grid (undefined) now uses the real --gap token;
-   --z-tooltip (undefined) now hardcoded to 10000, matching this file's own
-   baseline-grid overlay z-index for consistency. */
-/* Grid item debugging */
-/* Grid Column Overlay (only for .grid inside debug) */
-.stnd-debug .grid,
-.stnd-debug .grid-2,
-.stnd-debug .grid-3,
-.stnd-debug .grid-4,
-.stnd-debug .grid-5,
-.stnd-debug .grid-6,
-.stnd-debug .grid-7,
-.stnd-debug .grid-8,
-.stnd-debug .grid-9,
-.stnd-debug .grid-10,
-.stnd-debug .grid-11,
-.stnd-debug .grid-12 {
-  position: relative;
-}
-.stnd-debug .grid::after,
-.stnd-debug .grid-2::after,
-.stnd-debug .grid-3::after,
-.stnd-debug .grid-4::after,
-.stnd-debug .grid-5::after,
-.stnd-debug .grid-6::after,
-.stnd-debug .grid-7::after,
-.stnd-debug .grid-8::after,
-.stnd-debug .grid-9::after,
-.stnd-debug .grid-10::after,
-.stnd-debug .grid-11::after,
-.stnd-debug .grid-12::after {
-  content: attr(class);
-  position: absolute !important;
-  inset: 0;
-  color: var(--debug-color);
-  font-size: var(--scale-d3);
-  font-family: var(--font-monospace);
-  display: grid;
-  grid-template-columns: repeat(var(--grid-cols), 1fr);
-  column-gap: var(--gap);
-  pointer-events: none;
-  z-index: 10000;
-  opacity: var(--debug-opacity);
-  background-image: repeating-linear-gradient(
-    to right,
-    color-mix(in srgb, var(--debug-color) 10%, transparent) 0,
-    color-mix(in srgb, var(--debug-color) 10%, transparent)
-      calc(
-        (100% - (var(--gap) * (var(--grid-cols) - 1))) / var(--grid-cols)
+/* ── type: baseline, x-height and cap-height of every line ─────
+   Drawn from the bottom of the block, one line box (`1lh`) per tile. That is exact where
+   the text is trimmed (`text-box-trim: trim-both`, edge `cap alphabetic`): the bottom of
+   the box is then the baseline of the last line, and the lines above repeat every `1lh`. */
+@include guide(type) {
+  :is(.prose, .rhythm) :is(p, li, blockquote, dd, figcaption, h1, h2, h3, h4, h5, h6) {
+    --_line: var(--debug-note);
+    background-repeat: repeat-y;
+    background-size: 100% 1lh;
+    background-image:
+      linear-gradient(
+        to top,
+        color-mix(in srgb, var(--_line) 55%, transparent) 0 1px,
+        transparent 1px
       ),
-    transparent
-      calc(
-        (100% - (var(--gap) * (var(--grid-cols) - 1))) / var(--grid-cols)
+      linear-gradient(
+        to top,
+        color-mix(in srgb, var(--_line) 28%, transparent) 0 1px,
+        transparent 1px
       ),
-    transparent
-      calc(
-        (100% - (var(--gap) * (var(--grid-cols) - 1))) / var(--grid-cols) +
-          var(--gap)
-      )
-  );
+      linear-gradient(
+        to top,
+        color-mix(in srgb, var(--_line) 28%, transparent) 0 1px,
+        transparent 1px
+      );
+    background-position:
+      left bottom,
+      left bottom 1ex,
+      left bottom 1cap;
+  }
 }
 
-.stnd-debug .grid::after {
-  --grid-cols: 12;
-}
-.stnd-debug .grid-2::after {
-  --grid-cols: 2;
-}
-.stnd-debug .grid-3::after {
-  --grid-cols: 3;
-}
-.stnd-debug .grid-4::after {
-  --grid-cols: 4;
-}
-.stnd-debug .grid-5::after {
-  --grid-cols: 5;
-}
-.stnd-debug .grid-6::after {
-  --grid-cols: 6;
-}
-.stnd-debug .grid-7::after {
-  --grid-cols: 7;
-}
-.stnd-debug .grid-8::after {
-  --grid-cols: 8;
-}
-.stnd-debug .grid-9::after {
-  --grid-cols: 9;
-}
-.stnd-debug .grid-10::after {
-  --grid-cols: 10;
-}
-.stnd-debug .grid-11::after {
-  --grid-cols: 11;
-}
-.stnd-debug .grid-12::after {
-  --grid-cols: 12;
-}
+/* ── prose zones and columns ────────────────────────────────── */
 
-.stnd-debug .grid > *,
-.stnd-debug .grid-2 > *,
-.stnd-debug .grid-3 > *,
-.stnd-debug .grid-4 > *,
-.stnd-debug .grid-5 > *,
-.stnd-debug .grid-6 > *,
-.stnd-debug .grid-7 > *,
-.stnd-debug .grid-8 > *,
-.stnd-debug .grid-9 > *,
-.stnd-debug .grid-10 > *,
-.stnd-debug .grid-11 > *,
-.stnd-debug .grid-12 > * {
-  outline: 1px dashed
-    color-mix(
-      in srgb,
-      var(--debug-color) calc(var(--debug-opacity) / 1.2),
-      transparent
+@include guide(columns) {
+  /* Reading Layout Debug - show zones */
+  .prose {
+    position: relative;
+  }
+
+  .grid-debug-overlay {
+    position: absolute !important;
+    inset: 0;
+    display: grid;
+    grid-template-columns: inherit;
+    pointer-events: none;
+    z-index: 9999;
+    grid-column: hero;
+
+    span:nth-child(1) {
+      grid-column: hero-start / feature-start;
+    }
+    span:nth-child(2) {
+      grid-column: feature-start / editorial-start;
+    }
+    span:nth-child(3) {
+      grid-column: editorial-start / content-start;
+    }
+    span:nth-child(4) {
+      grid-column: content;
+      outline: 1px dotted
+        color-mix(
+          in srgb,
+          var(--debug-color) calc(var(--debug-opacity) / 2),
+          transparent
+        );
+    }
+    span:nth-child(5) {
+      grid-column: content-end / editorial-end;
+    }
+    span:nth-child(6) {
+      grid-column: editorial-end / feature-end;
+    }
+    span:nth-child(7) {
+      grid-column: feature-end / hero-end;
+    }
+    span:nth-child(2),
+    span:nth-child(3) {
+      border-inline-start: 1px dotted
+        color-mix(
+          in srgb,
+          var(--debug-color) calc(var(--debug-opacity) / 2),
+          transparent
+        );
+    }
+    span:nth-child(5),
+    span:nth-child(6) {
+      border-inline-end: 1px dotted
+        color-mix(
+          in srgb,
+          var(--debug-color) calc(var(--debug-opacity) / 2),
+          transparent
+        );
+    }
+  }
+
+  :is(#{$debug-grids}) {
+    position: relative;
+    --grid-cols: 12;
+    // One column, in the container's own width.
+    --_col: calc(
+      (100% - (var(--gap) * (var(--grid-cols) - 1))) / var(--grid-cols)
     );
-  outline-offset: -1px;
-  position: relative;
+  }
+  @for $n from 2 through 11 {
+    .grid-#{$n} {
+      --grid-cols: #{$n};
+    }
+  }
+
+  /* The columns in the guide colour, the gutters in warm: an item that spills into one is plain to see */
+  :is(#{$debug-grids})::after {
+    content: attr(class);
+    position: absolute !important;
+    inset: 0;
+    color: var(--debug-color);
+    font-size: var(--scale-d3);
+    font-family: var(--font-monospace);
+    pointer-events: none;
+    z-index: 10000;
+    opacity: var(--debug-opacity);
+    background-image: repeating-linear-gradient(
+      to right,
+      color-mix(in srgb, var(--debug-color) 10%, transparent) 0,
+      color-mix(in srgb, var(--debug-color) 10%, transparent) var(--_col),
+      color-mix(in srgb, var(--debug-warn) 22%, transparent) var(--_col),
+      color-mix(in srgb, var(--debug-warn) 22%, transparent)
+        calc(var(--_col) + var(--gap))
+    );
+  }
+
+  :is(#{$debug-grids}) > * {
+    outline: 1px dashed
+      color-mix(
+        in srgb,
+        var(--debug-color) calc(var(--debug-opacity) / 1.2),
+        transparent
+      );
+    outline-offset: -1px;
+    position: relative;
+  }
+
+  :is(#{$debug-grids}) > *::before {
+    content: attr(class);
+    position: absolute;
+    top: calc(var(--space) * -1);
+    left: var(--space);
+    color: var(--debug-color);
+    font-size: var(--scale-d3);
+    font-family: var(--font-monospace);
+    pointer-events: none;
+    opacity: var(--debug-opacity);
+    z-index: 10000;
+    white-space: nowrap;
+    max-width: 90%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Free column debug */
+  .free-col::after {
+    content: "start: " var(--start) " / span: " var(--span);
+    position: absolute;
+    bottom: var(--space);
+    left: var(--space);
+    color: var(--debug-color);
+    font-size: var(--scale-d3);
+    font-family: var(--font-monospace);
+    padding: var(--space) var(--space);
+    border-radius: var(--radius);
+    pointer-events: none;
+    opacity: var(--debug-opacity);
+    z-index: 10000;
+    white-space: nowrap;
+  }
 }
 
-.stnd-debug .grid > *::before,
-.stnd-debug .grid-2 > *::before,
-.stnd-debug .grid-3 > *::before,
-.stnd-debug .grid-4 > *::before,
-.stnd-debug .grid-5 > *::before,
-.stnd-debug .grid-6 > *::before,
-.stnd-debug .grid-7 > *::before,
-.stnd-debug .grid-8 > *::before,
-.stnd-debug .grid-9 > *::before,
-.stnd-debug .grid-10 > *::before,
-.stnd-debug .grid-11 > *::before,
-.stnd-debug .grid-12 > *::before {
-  content: attr(class);
+/* ── margins: the page padding on both sides ────────────────── */
+
+@include guide(margins) {
+  body {
+    box-shadow:
+      inset var(--page-padding-left, var(--page-padding, 0px)) 0 0 0
+        color-mix(in srgb, var(--debug-warn) 14%, transparent),
+      inset calc(var(--page-padding-right, var(--page-padding, 0px)) * -1) 0 0 0
+        color-mix(in srgb, var(--debug-warn) 14%, transparent);
+  }
+}
+
+/* ── the guides drawn by script ─────────────────────────────────
+   `@stnd/workshop/debug` measures the page and puts one marker per finding in this
+   container, in document coordinates. */
+.stnd-debug-audit {
   position: absolute;
-  top: calc(var(--space) * -1);
-  left: var(--space);
-  color: var(--debug-color);
-  font-size: var(--scale-d3);
-  font-family: var(--font-monospace);
+  inset: 0;
+  z-index: 10002;
   pointer-events: none;
-  opacity: var(--debug-opacity);
-  z-index: 10000;
-  white-space: nowrap;
-  max-width: 90%;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow: visible;
+  font-family: var(--stnd-workshop-font-family, var(--font-monospace));
+  font-size: 11px;
+  line-height: 1;
+
+  [data-kind] {
+    --_tone: var(--debug-bad);
+    position: absolute;
+    box-sizing: border-box;
+    outline: 1px solid var(--_tone);
+    outline-offset: -1px;
+    background: color-mix(in srgb, var(--_tone) 8%, transparent);
+  }
+
+  [data-kind]::after {
+    content: attr(data-label);
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: 0;
+    padding: 2px 4px;
+    background: var(--_tone);
+    color: #fff;
+    white-space: nowrap;
+  }
+
+  [data-tone="ok"] {
+    --_tone: var(--debug-ok);
+  }
+  [data-tone="warn"] {
+    --_tone: var(--debug-warn);
+  }
+  [data-tone="note"] {
+    --_tone: var(--debug-note);
+  }
+
+  /* A baseline miss is a line, not a box: where the block starts, and where the grid is */
+  [data-kind="snap"] {
+    background: none;
+    outline: none;
+    border-block-start: 2px solid var(--_tone);
+  }
+  [data-kind="snap"][data-edge="bottom"] {
+    border-block-start: none;
+    border-block-end: 2px solid var(--_tone);
+  }
+  [data-kind="snap"][data-edge="bottom"]::after {
+    inset-block-start: auto;
+    inset-block-end: 0;
+  }
+  /* Line length is a tint on the paragraph's left edge, quiet until it is wrong */
+  [data-kind="measure"] {
+    background: none;
+    outline: none;
+    border-inline-start: 2px solid var(--_tone);
+  }
+  [data-kind="measure"][data-tone="ok"]::after {
+    background: none;
+    color: var(--_tone);
+  }
+  /* A runt is the word itself */
+  [data-kind="runt"] {
+    background: color-mix(in srgb, var(--_tone) 25%, transparent);
+    outline: none;
+  }
+  [data-kind="runt"]::after {
+    display: none;
+  }
+  [data-kind="overflow"] {
+    outline-width: 2px;
+  }
+
+  /* The token inspector: margin and padding as rings, drawn by their border widths */
+  [data-kind="margin"],
+  [data-kind="padding"] {
+    outline: none;
+    background: none;
+    border-color: color-mix(in srgb, var(--_tone) 30%, transparent);
+  }
+  [data-kind="margin"] {
+    --_tone: var(--debug-warn);
+  }
+  [data-kind="padding"] {
+    --_tone: var(--debug-ok);
+  }
+  [data-kind="margin"]::after,
+  [data-kind="padding"]::after {
+    display: none;
+  }
+
+  .stnd-debug-tip {
+    position: fixed;
+    max-width: 22rem;
+    padding: 6px 8px;
+    border-radius: var(--radius-sm);
+    background: var(--stnd-workshop-bg);
+    color: var(--stnd-workshop-text);
+    white-space: pre;
+    box-shadow: var(--shadow-overlay, 0 4px 16px rgb(0 0 0 / 0.3));
+  }
 }
 
-/* Free column debug */
-.stnd-debug .free-col::after {
-  content: "start: " var(--start) " / span: " var(--span);
-  position: absolute;
-  bottom: var(--space);
-  left: var(--space);
-  color: var(--debug-color);
-  opacity: var(--debug-opacity);
-  font-size: var(--scale-d3);
-  font-family: var(--font-monospace);
-  padding: var(--space) var(--space);
-  border-radius: var(--radius);
-  pointer-events: none;
-  opacity: var(--debug-opacity);
-  z-index: 10000;
-  white-space: nowrap;
-}
-
-/* Breakpoint tag, bottom right. It lives on <body>: `html::after` is the grain overlay
-   (analog), which wins on specificity, so a label set there never showed. */
+/* ── breakpoint tag, bottom right ───────────────────────────────
+   It lives on <body>: `html::after` is the grain overlay (analog), which wins on
+   specificity, so a label set there never showed. */
 .stnd-debug body::after {
   content: "md · 769–1023px";
   position: fixed;
@@ -467,15 +536,13 @@ html.stnd-debug .rhythm > * + *::after {
   }
 }
 
-/* Print debug styles.
-   Note: `.stnd-debug .prose::after` doesn't currently match anything in
-   this file — documentation-only, not fixed here. */
+/* Print: none of it */
 @media print {
   .stnd-debug::before,
   .stnd-debug::after,
   .stnd-debug body::after,
-  .stnd-debug .grid::after,
-  .stnd-debug .prose::after {
+  .stnd-debug-audit,
+  :is(#{$debug-grids})::after {
     display: none !important;
   }
 }

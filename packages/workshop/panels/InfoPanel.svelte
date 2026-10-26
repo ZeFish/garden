@@ -3,6 +3,7 @@
   import Section from "./Section.svelte";
   import ThemePanel from "./ThemePanel.svelte";
   import { breakpointName } from "../lib/scale.js";
+  import { LAYERS } from "../debug.js";
   import { searchDocs, docsSearchUrl, DOCS_ORIGIN } from "../lib/docs-search.js";
 
   const ws = getContext("workshop");
@@ -67,6 +68,23 @@
     <span><input id="workshop-debug-overlays" type="checkbox" role="switch" checked={ws.debug} onchange={(e) => ws.setDebug(e.target.checked)} /> Debug layer</span>
     <kbd>⇧⌘D</kbd>
   </label>
+  <div class="workshop-guides" role="group" aria-label="Debug guides">
+    {#each LAYERS as guide (guide.id)}
+      <label class="flex items-center justify-between" title={guide.hint}>
+        <span>
+          <input
+            type="checkbox"
+            role="switch"
+            disabled={!ws.debug}
+            checked={!ws.guidesOff.includes(guide.id)}
+            onchange={(e) => ws.setGuide(guide.id, e.target.checked)}
+          />
+          {guide.label}
+        </span>
+        {#if guide.script}<span class="text-muted text-sm">measured</span>{/if}
+      </label>
+    {/each}
+  </div>
   <button
     class="small secondary"
     onclick={async () => {

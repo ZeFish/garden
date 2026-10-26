@@ -17,7 +17,7 @@ import { readSession, updateSession, readPrefs, updatePrefs } from "./lib/store.
 import { themeTarget, readVar, applyVar, clearVar, resolvePx, detectScheme } from "./lib/dom.js";
 import { setSiteTheme, resetSiteTheme } from "./lib/site-theme.js";
 import { toFrontmatter } from "./lib/frontmatter.js";
-import { isDebugLayerOn, setDebugLayer, restoreDebugLayer, onDebugLayer } from "./debug.js";
+import { isDebugLayerOn, setDebugLayer, restoreDebugLayer, onDebugLayer, debugGuidesOff, setDebugGuide } from "./debug.js";
 import { LAYOUT_CONTROLS, controlWrite, fromPx, parseDuration, withinRange } from "./lib/layout.js";
 import { loadGoogleFont } from "./lib/google-fonts.js";
 
@@ -212,6 +212,7 @@ export function createWorkshopState(props) {
   let gapBody = $state(1);
   let radius = $state(0);
   let debug = $state(false); // the layer itself is the truth (see debug.js); read at start()
+  let guidesOff = $state([]); // the muted guides, likewise
   let theme = $state("");
 
   // Layout / shape / motion sliders, by control id (lib/layout.js)
@@ -290,6 +291,7 @@ export function createWorkshopState(props) {
     radius = pxSpace ? pxRadius / pxSpace : 0;
 
     debug = isDebugLayerOn();
+    guidesOff = debugGuidesOff();
     theme =
       document.documentElement.getAttribute("data-theme") ||
       document.body?.getAttribute("data-theme") ||
@@ -436,7 +438,8 @@ export function createWorkshopState(props) {
     mql.addEventListener("change", onSchemeChange);
 
     originalTheme = document.documentElement.getAttribute("data-theme") ?? "";
-    restoreDebugLayer();
+    debug = restoreDebugLayer();
+    guidesOff = debugGuidesOff();
     applySessionToDOM();
     syncHandlerVisibility();
     if (open) view = "open";
@@ -494,7 +497,10 @@ export function createWorkshopState(props) {
       }
     }
     window.addEventListener(COMMAND_EVENT, onCommand);
-    const stopDebug = onDebugLayer((on) => (debug = on)); // the toolbar or ::debug flipped it
+    const stopDebug = onDebugLayer((on, off) => {
+      debug = on;
+      guidesOff = off;
+    }); // the toolbar or ::debug flipped it
 
     function onKey(e) {
       if (e.key === "Escape" && view !== "dormant") view = "dormant";
@@ -767,6 +773,11 @@ export function createWorkshopState(props) {
     window.toast?.(`Debug ${on ? "on" : "off"}`, "info");
   }
 
+  function setGuide(id, on) {
+    setDebugGuide(id, on);
+    guidesOff = debugGuidesOff();
+  }
+
   // =========================================================================
   // HANDLERS — Reset
   // =========================================================================
@@ -875,6 +886,7 @@ export function createWorkshopState(props) {
     set radius(v) { radius = v; },
     get debug() { return debug; },
     set debug(v) { debug = v; },
+    get guidesOff() { return guidesOff; },
     get theme() { return theme; },
     set theme(v) { theme = v; },
     get modCount() { return modCount; },
@@ -918,6 +930,7 @@ export function createWorkshopState(props) {
     onRhythmGapInput,
     onRadiusInput,
     setDebug,
+    setGuide,
     resetPreferences,
     resetAll,
     setSectionOpen,

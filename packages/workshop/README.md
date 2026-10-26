@@ -102,7 +102,23 @@ Four tabs, in this order:
 
 ### The debug layer
 
-The **Debug layer** switch (and `Shift + Cmd/Ctrl + D`) toggles `.stnd-debug` on `<html>`, styled in `@stnd/styles` (`_standard-99-debug.scss`): a baseline grid over the whole document, the rhythm blocks with their tags, the columns of every `.grid-N`, and a breakpoint tag (`xs`, `sm`, `md`, `lg`) bottom right. It is one switch shared with the Astro dev toolbar and the `::debug` palette entry (`@stnd/workshop/debug`): the class is the source of truth, it is remembered for the tab under one key, and each change is announced as `stnd:debug-layer` so the three follow each other.
+The **Debug layer** switch (and `Shift + Cmd/Ctrl + D`) toggles `.stnd-debug` on `<html>`, styled in `@stnd/styles` (`_standard-99-debug.scss`), and a breakpoint tag (`xs`, `sm`, `md`, `lg`) bottom right. Under it, one switch per **guide**; a muted guide is named in `data-debug-off` on `<html>` (remembered for the tab). The stylesheet draws five, the measuring half (`audit/`, loaded only while the layer is on) draws six:
+
+| Guide | Shows |
+|-------|-------|
+| Baseline grid | one root line, over the whole page |
+| Rhythm | the gap of every `.rhythm` block, tagged by element |
+| Columns & gutters | the columns of every `.grid-N`, gutters tinted, each child outlined |
+| Type lines | baseline, x-height and cap-height of the text in `.prose` / `.rhythm` (exact where the text is trimmed) |
+| Page margins | the page padding on both sides |
+| Baseline snap | blocks whose baseline (trimmed text) or top edge is off the baseline grid, with the offset in px |
+| Off-grid items | grid children that do not start and end on a column edge |
+| Overflow | the outermost elements wider than the window |
+| Line length | characters per line of the prose, green from 45 to 75 |
+| Runts | a last line that holds a single word (rivers are not detected) |
+| Token inspector | hover a block: margin and padding as rings, and its spacing and type named by the `--space-*` / `--scale-*` token that has that value |
+
+The measuring half puts one marker per finding in `.stnd-debug-audit` (a child of `<html>`, document coordinates, no change to the page) and re-measures on resize, font load and DOM change. It is one switch shared with the Astro dev toolbar and the `::debug` palette entry (`@stnd/workshop/debug`): the class is the source of truth, each change is announced as `stnd:debug-layer` (`{ on, off }`) so the three follow each other.
 
 Overrides are inline custom properties on `<html>`; **Reset** removes only the Workshop's own tokens and leaves the app's inline styles alone. The last tab you used is remembered; the first visit opens on Info.
 
