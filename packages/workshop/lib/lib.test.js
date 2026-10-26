@@ -9,6 +9,7 @@ import { HUES, ALL_ROLES, roleToken, roleFallback, roleLabel, hueRole, isHueRole
 import { searchDocs, docsSearchUrl } from "./docs-search.js";
 import { contrastRatio, contrastGrade, relativeLuminance } from "./contrast.js";
 import { toFrontmatter, yamlScalar } from "./frontmatter.js";
+import { isDebugLayerOn, setDebugLayer, restoreDebugLayer, onDebugLayer } from "../debug.js";
 import { readSession, updateSession, clearSession, wasPanelOpen, readPrefs, updatePrefs } from "./store.js";
 
 import { vi, beforeEach, afterEach } from "vitest";
@@ -187,4 +188,26 @@ test("frontmatter: nothing to say gives an empty string; YAML scalars are quoted
   assert.equal(yamlScalar("a: b"), '"a: b"');
   assert.equal(yamlScalar("true"), '"true"');
   assert.equal(yamlScalar("1.618"), "1.618");
+});
+
+test("debug layer: the class is the truth; the key, the event and restore follow", () => {
+  document.documentElement.className = "";
+  const heard = [];
+  const off = onDebugLayer((on) => heard.push(on));
+  assert.equal(isDebugLayerOn(), false);
+  assert.equal(setDebugLayer(true), true);
+  assert.equal(document.documentElement.classList.contains("stnd-debug"), true);
+  assert.equal(sessionStorage.getItem("stnd-debug-mode"), "true");
+  setDebugLayer(false);
+  assert.equal(sessionStorage.getItem("stnd-debug-mode"), "false");
+  off();
+  setDebugLayer(true);
+  assert.deepEqual(heard, [true, false]); // unsubscribed after the second
+  // restore re-applies a remembered "on" and never switches anything off
+  document.documentElement.className = "";
+  assert.equal(restoreDebugLayer(), true);
+  sessionStorage.setItem("stnd-debug-mode", "false");
+  document.documentElement.className = "stnd-debug";
+  assert.equal(restoreDebugLayer(), true);
+  document.documentElement.className = "";
 });

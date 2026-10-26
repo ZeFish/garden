@@ -17,6 +17,7 @@ import { readSession, updateSession, readPrefs, updatePrefs } from "./lib/store.
 import { themeTarget, readVar, applyVar, clearVar, resolvePx, detectScheme } from "./lib/dom.js";
 import { setSiteTheme, resetSiteTheme } from "./lib/site-theme.js";
 import { toFrontmatter } from "./lib/frontmatter.js";
+import { isDebugLayerOn, setDebugLayer, restoreDebugLayer, onDebugLayer } from "./debug.js";
 import { LAYOUT_CONTROLS, controlWrite, fromPx, parseDuration, withinRange } from "./lib/layout.js";
 import { loadGoogleFont } from "./lib/google-fonts.js";
 
@@ -210,7 +211,7 @@ export function createWorkshopState(props) {
   let ratio = $state(1.414);
   let gapBody = $state(1);
   let radius = $state(0);
-  let debug = $state(saved.debug === true);
+  let debug = $state(false); // the layer itself is the truth (see debug.js); read at start()
   let theme = $state("");
 
   // Layout / shape / motion sliders, by control id (lib/layout.js)
@@ -288,7 +289,7 @@ export function createWorkshopState(props) {
     const pxRadius = resolvePx(rawRadius);
     radius = pxSpace ? pxRadius / pxSpace : 0;
 
-    debug = document.documentElement.classList.contains("stnd-debug");
+    debug = isDebugLayerOn();
     theme =
       document.documentElement.getAttribute("data-theme") ||
       document.body?.getAttribute("data-theme") ||
@@ -312,12 +313,10 @@ export function createWorkshopState(props) {
       else root.removeAttribute("data-theme");
     }
 
-    root.classList.toggle("stnd-debug", debug);
     for (const [token, value] of Object.entries(overrides)) applyVar(token, value);
 
-    // Read current values from the cascade
+    // Read current values from the cascade (the debug layer included)
     syncFromDOM();
-    syncDebugOverlays(debug);
   }
 
   /** The page without the Workshop's changes — hold to look, release to get them back. */
@@ -373,23 +372,6 @@ export function createWorkshopState(props) {
       window.toast?.("CSS copied", "success");
     } else {
       window.toast?.("No overrides to copy", "info");
-    }
-  }
-
-  /** Toggle debug overlay panels */
-  function syncDebugOverlays(on) {
-    document.querySelectorAll("[data-debug-overlay]").forEach((el) => {
-      el.style.display = on ? "" : "none";
-    });
-
-    const overlay = document.getElementById("stnd-debug-overlay");
-    if (overlay) {
-      overlay.style.display = on ? "" : "none";
-    } else if (on) {
-      const div = document.createElement("div");
-      div.id = "stnd-debug-overlay";
-      div.setAttribute("data-debug-overlay", "");
-      document.body.appendChild(div);
     }
   }
 
@@ -454,12 +436,14 @@ export function createWorkshopState(props) {
     mql.addEventListener("change", onSchemeChange);
 
     originalTheme = document.documentElement.getAttribute("data-theme") ?? "";
+    restoreDebugLayer();
     applySessionToDOM();
     syncHandlerVisibility();
     if (open) view = "open";
     if (pin) pinned = true;
     const onAfterSwap = () => {
       originalTheme = document.documentElement.getAttribute("data-theme") ?? "";
+      restoreDebugLayer();
       applySessionToDOM();
       syncHandlerVisibility();
     };
@@ -510,6 +494,7 @@ export function createWorkshopState(props) {
       }
     }
     window.addEventListener(COMMAND_EVENT, onCommand);
+    const stopDebug = onDebugLayer((on) => (debug = on)); // the toolbar or ::debug flipped it
 
     function onKey(e) {
       if (e.key === "Escape" && view !== "dormant") view = "dormant";
@@ -564,6 +549,7 @@ export function createWorkshopState(props) {
       document.removeEventListener("keydown", onKey);
       document.removeEventListener("click", onGlobalClick);
       window.removeEventListener(COMMAND_EVENT, onCommand);
+      stopDebug();
       document.removeEventListener("astro:after-swap", onAfterSwap);
       window.removeEventListener("resize", onResize);
       window.removeEventListener("scroll", onScroll);
@@ -777,10 +763,7 @@ export function createWorkshopState(props) {
   // HANDLERS — Debug
   // =========================================================================
   function setDebug(on) {
-    debug = on;
-    document.documentElement.classList.toggle("stnd-debug", on);
-    updateSession({ debug: on });
-    syncDebugOverlays(on);
+    debug = setDebugLayer(on);
     window.toast?.(`Debug ${on ? "on" : "off"}`, "info");
   }
 
@@ -801,10 +784,8 @@ export function createWorkshopState(props) {
 
   async function resetAll() {
     await resetPreferences();
-    debug = false;
-    document.documentElement.classList.remove("stnd-debug");
-    syncDebugOverlays(false);
-    updateSession({ debug: undefined, sections: undefined });
+    debug = setDebugLayer(false);
+    updateSession({ sections: undefined });
     window.toast?.("All tokens reset", "info");
   }
 
@@ -918,7 +899,6 @@ export function createWorkshopState(props) {
     writeVar,
     syncFromDOM,
     copyCSS,
-    syncDebugOverlays,
     start,
     onThemeChange,
     toggleColorPicker,

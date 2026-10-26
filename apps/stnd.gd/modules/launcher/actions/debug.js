@@ -3,6 +3,8 @@
  * Provides debug toggles as spore-owned actions.
  */
 
+import { isDebugLayerOn, setDebugLayer } from "@stnd/workshop/debug";
+
 const debugActions = [
   {
     trigger: "::debug",
@@ -13,8 +15,7 @@ const debugActions = [
       context: "garden",
     },
     action: () => {
-      const html = document.documentElement;
-      html.classList.toggle("stnd-debug");
+      setDebugLayer(!isDebugLayerOn());
     },
   },
 ];

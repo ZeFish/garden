@@ -3,38 +3,26 @@
 /**
  * @component Debug System
  * @category Development
- * @description Development debugging utilities for visualizing grid layouts,
- * baseline rhythm, reading zones, and typography processing. Activated by adding
- * .stnd-debug class to body or parent element. Shows overlays for grid columns,
- * baseline rhythm, reading layout zones, and other layout metrics. Essential for
- * design system development and layout debugging. Automatically hidden in print.
+ * @description The layout debug layer: add `.stnd-debug` to `<html>` (the Workshop, the
+ * Astro dev toolbar and `::debug` do) and the page shows its structure — a baseline grid
+ * over the whole document, the rhythm blocks and their tags, the grid columns of every
+ * `.grid-N`, and a breakpoint tag in the corner. Hidden in print.
  *
- * @property .stnd-debug Enable debug visualization overlays on the page or container.
- * @property .debug-baseline-grid Horizontal baseline rhythm grid overlay.
- * @property .debug-grid-columns Vertical grid column guidelines overlay.
- * @property .debug-reading-zones Reading layout column boundary highlights.
- * @property .debug-rhythm-spacing Margin and padding bounding box visualizer.
- * @property .debug-breakpoint-indicator Viewport responsive breakpoint tag indicator.
- * @property .debug-panel Fixed status panel reporting active layout metrics.
- * @property --stnd-workshop-bg Debug HUD background color.
- * @property --stnd-workshop-text Debug HUD text color.
- * @property --stnd-workshop-accent Debug HUD accent highlight color.
+ * @property .stnd-debug Enable the debug layer (on `<html>` for the baseline grid and the breakpoint tag; on a container for its grids and rhythm).
+ * @property .debug Content that exists only while the debug layer is on.
+ * @property --debug-color Colour of the grid and rhythm guides (default cyan).
+ * @property --debug-opacity Opacity of the guides.
+ * @property --stnd-workshop-bg Debug HUD background.
+ * @property --stnd-workshop-text Debug HUD text.
  *
  * @example
- * // Enable debug mode on page
- * <body class="stnd-debug">
- *   <!-- All debug overlays visible -->
- * </body>
+ * // Enable the debug layer on the page
+ * <html class="stnd-debug">
  *
- * // Debug specific grid
- * <div class="grid stnd-debug">
- *   <div class="col-4">Shows grid overlay</div>
+ * // Debug one grid
+ * <div class="grid-12 stnd-debug">
+ *   <div class="col-4">Shows the column overlay</div>
  * </div>
- *
- * // Debug reading layout zones
- * <article class="reading stnd-debug">
- *   <div class="accent">Zone highlighted</div>
- * </article>
  *
  * @since 0.1.0
  */
@@ -78,7 +66,14 @@
   --debug-color: var(--color-cyan);
 }
 
-/* Baseline Grid Overlay */
+/* Baseline Grid Overlay. The overlay is absolute with `inset: 0`, so its box is the nearest
+   positioned ancestor's: without this, <html> is not positioned, the box is the initial
+   containing block, and the grid stops after the first screen (a 2,565px page got an 813px
+   grid). */
+html.stnd-debug {
+  position: relative;
+}
+
 .stnd-debug::before {
   --_grid: var(--color-cyan);
   --percent-grid: calc(var(--debug-opacity) / 8);
@@ -192,27 +187,13 @@ html.stnd-debug .rhythm > * + *::after {
   font-family: var(--font-monospace);
   font-size: var(--scale-d2);
 }
-.stnd-debug {
-  h1::before {
-    content: "h1" !important;
-  }
-  h2::before {
-    content: "h2" !important;
-  }
-  h3::before {
-    content: "h3" !important;
-  }
-  h4::before {
-    content: "h4" !important;
-  }
-  h5::before {
-    content: "h5" !important;
-  }
-  h6::before {
-    content: "h6" !important;
-  }
-  hr::before {
-    content: "hr" !important;
+/* A heading's tag replaces the class label. Scoped to `.rhythm >`, where that label is
+   positioned in the margin: on a heading elsewhere (a grid cell, say) the same `::before`
+   is unpositioned and printed "h2" straight into the text ("h2Introduction"). The extra
+   element in the selector outranks the generic label, so no !important. */
+@each $tag in h1, h2, h3, h4, h5, h6, hr {
+  .stnd-debug .rhythm > #{$tag}::before {
+    content: "#{$tag}";
   }
 }
 
@@ -450,21 +431,39 @@ html.stnd-debug .rhythm > * + *::after {
   white-space: nowrap;
 }
 
+/* Breakpoint tag, bottom right. It lives on <body>: `html::after` is the grain overlay
+   (analog), which wins on specificity, so a label set there never showed. */
+.stnd-debug body::after {
+  content: "md · 769–1023px";
+  position: fixed;
+  inset-block-end: var(--space-d2);
+  inset-inline-end: var(--space-d2);
+  z-index: 10001;
+  padding: var(--space-d6) var(--space-d3);
+  border-radius: var(--radius-sm);
+  background: var(--stnd-workshop-bg);
+  color: var(--stnd-workshop-text);
+  font-family: var(--stnd-workshop-font-family);
+  font-size: var(--stnd-workshop-text-size);
+  line-height: 1;
+  pointer-events: none;
+}
+
 @media (max-width: #{$small}) {
-  .stnd-debug::after {
-    content: "Debug : " attr(data-standard-version) " : sm (<#{$small})";
+  .stnd-debug body::after {
+    content: "sm · <#{$small}";
   }
 }
 
 @media (max-width: 600px) {
-  .stnd-debug::after {
-    content: "Debug : " attr(data-standard-version) " : xs (<600px)";
+  .stnd-debug body::after {
+    content: "xs · <600px";
   }
 }
 
 @media (min-width: #{$large}) {
-  .stnd-debug::after {
-    content: "Debug : " attr(data-standard-version) " : lg (≥#{$large})";
+  .stnd-debug body::after {
+    content: "lg · ≥#{$large}";
   }
 }
 
@@ -474,6 +473,7 @@ html.stnd-debug .rhythm > * + *::after {
 @media print {
   .stnd-debug::before,
   .stnd-debug::after,
+  .stnd-debug body::after,
   .stnd-debug .grid::after,
   .stnd-debug .prose::after {
     display: none !important;

@@ -10,7 +10,8 @@
     "./Workshop.svelte": "./Workshop.svelte",
     "./launcher": "./launcher.js",
     "./protocol": "./protocol.js",
-    "./color": "./lib/color.js"
+    "./color": "./lib/color.js",
+    "./debug": "./debug.js"
   },
   "scripts": {
     "test": "vitest run"

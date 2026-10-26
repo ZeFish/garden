@@ -320,6 +320,47 @@ describe("layout, contrast, before/after and frontmatter", () => {
   });
 });
 
+describe("the debug layer is shared with the other switches", () => {
+  const layer = () => document.documentElement.classList.contains("stnd-debug");
+
+  it("a layer the dev toolbar restored is kept when the Workshop mounts (it used to be switched off)", async () => {
+    sessionStorage.setItem("stnd-debug-mode", "true"); // what the toolbar left for this tab
+    open();
+    await settle();
+    expect(layer()).toBe(true);
+    sendCommand(COMMANDS.open);
+    await settle();
+    expect(document.querySelector("#workshop-debug-overlays").checked).toBe(true);
+  });
+
+  it("a layer switched on elsewhere shows up in the panel, and the panel's switch is announced", async () => {
+    open();
+    sendCommand(COMMANDS.open);
+    await settle();
+    const { setDebugLayer } = await import("../debug.js");
+    setDebugLayer(true); // the toolbar or ::debug
+    await settle();
+    expect(document.querySelector("#workshop-debug-overlays").checked).toBe(true);
+    const announced = [];
+    window.addEventListener("stnd:debug-layer", (e) => announced.push(e.detail.on));
+    document.querySelector("#workshop-debug-overlays").click();
+    await settle();
+    expect(layer()).toBe(false);
+    expect(announced).toEqual([false]);
+  });
+
+  it("Reset turns the layer off", async () => {
+    open();
+    sendCommand(COMMANDS.toggleDebug);
+    await settle();
+    sendCommand(COMMANDS.open);
+    await settle();
+    [...document.querySelectorAll("footer button")].find((b) => /^Reset/.test(b.textContent.trim())).click();
+    await settle();
+    expect(layer()).toBe(false);
+  });
+});
+
 describe("vanilla structure", () => {
   async function opened() {
     open();
@@ -451,12 +492,12 @@ describe("editing tokens", () => {
     expect(document.documentElement.style.getPropertyValue("--app-owned")).toBe("42");
   });
 
-  it("the debug command toggles the overlay class and persists it", async () => {
+  it("the debug command toggles the layer and remembers it under the key the dev toolbar uses", async () => {
     open();
     sendCommand(COMMANDS.toggleDebug);
     await settle();
     expect(document.documentElement.classList.contains("stnd-debug")).toBe(true);
-    expect(readSession().debug).toBe(true);
+    expect(sessionStorage.getItem("stnd-debug-mode")).toBe("true");
     sendCommand(COMMANDS.toggleDebug);
     await settle();
     expect(document.documentElement.classList.contains("stnd-debug")).toBe(false);

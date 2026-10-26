@@ -100,6 +100,10 @@ Four tabs, in this order:
 - **Layout** — **Page** (page width, reading width, page padding, block rhythm), **Shape** (radius, small and large radii, stroke) and **Motion** (the three durations). Widths and radii are written in the token's own unit (`px`, `rem`, `ms`); numbers that come from an expression (`clamp(...)`, `var(...)`) are read as the browser resolves them.
 - **Color** — a **light / dark / auto** toggle for the scheme; a **Contrast** table (WCAG ratio and grade of the text, the accent and each palette hue against the background, in the scheme being shown); the three **seeds** (background, foreground, accent) and the whole **palette** (red, orange, yellow, green, cyan, blue, magenta, purple, pink, brown). Each colour opens an inline OKLCH picker (plane, sliders, eyedropper; the seeds also have presets). Edits go to the token of the scheme being shown, e.g. `--color-light-red` or `--color-dark-red`.
 
+### The debug layer
+
+The **Debug layer** switch (and `Shift + Cmd/Ctrl + D`) toggles `.stnd-debug` on `<html>`, styled in `@stnd/styles` (`_standard-99-debug.scss`): a baseline grid over the whole document, the rhythm blocks with their tags, the columns of every `.grid-N`, and a breakpoint tag (`xs`, `sm`, `md`, `lg`) bottom right. It is one switch shared with the Astro dev toolbar and the `::debug` palette entry (`@stnd/workshop/debug`): the class is the source of truth, it is remembered for the tab under one key, and each change is announced as `stnd:debug-layer` so the three follow each other.
+
 Overrides are inline custom properties on `<html>`; **Reset** removes only the Workshop's own tokens and leaves the app's inline styles alone. The last tab you used is remembered; the first visit opens on Info.
 
 ### Before / after

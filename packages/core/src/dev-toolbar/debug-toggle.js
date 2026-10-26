@@ -1,21 +1,25 @@
 import { defineToolbarApp } from "astro/toolbar";
+import { isDebugLayerOn, onDebugLayer, restoreDebugLayer, setDebugLayer } from "@stnd/workshop/debug";
 
+/**
+ * Layout debug layer toggle for the Astro dev toolbar. The switch itself, its memory and its
+ * announcements live in @stnd/workshop/debug, shared with the Workshop and `::debug`.
+ */
 export default defineToolbarApp({
-  init(canvas, app) {
-    // Restore previous debug state
-    const wasActive = sessionStorage.getItem("stnd-debug-mode") === "true";
-    if (wasActive) {
-      document.documentElement.classList.add("stnd-debug");
-    }
+  init(_canvas, app) {
+    // The button and the layer change each other; this flag keeps one update from bouncing back.
+    let syncing = false;
+    const setButton = (on) => {
+      syncing = true;
+      app.toggleState({ state: on });
+      setTimeout(() => (syncing = false), 0);
+    };
+
+    if (restoreDebugLayer()) setButton(true);
+    onDebugLayer(setButton); // the Workshop (or ::debug) flipped it
 
     app.onToggled(({ state }) => {
-      if (state) {
-        document.documentElement.classList.add("stnd-debug");
-        sessionStorage.setItem("stnd-debug-mode", "true");
-      } else {
-        document.documentElement.classList.remove("stnd-debug");
-        sessionStorage.setItem("stnd-debug-mode", "false");
-      }
+      if (!syncing && state !== isDebugLayerOn()) setDebugLayer(state);
     });
   },
 });
