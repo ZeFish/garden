@@ -685,7 +685,8 @@ body.is-mobile.stnd-adapter.theme-dark {
     --text-accent: var(--color-accent);
     --text-accent-hover: var(--color-foreground);
     --text-selection: color-mix(in oklch, var(--color-accent) 15%, var(--color-background));
-    --metadata-label-text-color: var(--color-icon);
+    --metadata-label-text-color: var(--text-muted);
+    --metadata-input-text-color: var(--color-foreground);
     --link-external-color: var(--color-green);
     --link-external-color-hover: color-mix(in srgb, var(--color-foreground) 25%, var(--color-background));
     --link-color: var(--color-accent);
@@ -900,10 +901,10 @@ body.stnd-adapter.theme-dark.is-mobile {
 
     --nav-item-color: var(--text-muted);
     --nav-item-color-active: var(--color-foreground);
-    --color-icon: var(--text-faint);
-    --metadata-label-text-color: var(--color-icon);
-    --metadata-input-text-color: var(--text-muted);
-    --input-placeholder-color: var(--color-icon);
+    --color-icon: var(--text-muted);
+    --metadata-label-text-color: var(--text-muted);
+    --metadata-input-text-color: var(--color-foreground);
+    --input-placeholder-color: var(--text-faint);
 }
 body.stnd-adapter.theme-light .markdown-rendered mark,
 body.stnd-adapter.theme-light .cm-s-obsidian span.cm-highlight,
