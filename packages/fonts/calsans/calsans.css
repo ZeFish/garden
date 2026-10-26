@@ -12,7 +12,7 @@
   font-display: swap;
   font-weight: 400 700;
   src: url("./fonts/CalSansVF.woff2") format("woff2"),
-    url("./fonts/calsans-var-full/CalSansVF.ttf") format("truetype");
+    url("./fonts/CalSansVF.ttf") format("truetype");
 }
 
 @font-face {
@@ -20,7 +20,7 @@
   font-style: italic;
   font-display: swap;
   font-weight: 400 700;
-  src: url("./fonts/calsans-var-full/CalSansVF.woff2") format("woff2"),
-    url("./fonts/calsans-var-full/CalSansVF.ttf") format("truetype");
+  src: url("./fonts/CalSansVF.woff2") format("woff2"),
+    url("./fonts/CalSansVF.ttf") format("truetype");
   font-variation-settings: "ital" 1;
 }

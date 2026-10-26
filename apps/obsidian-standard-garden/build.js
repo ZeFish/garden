@@ -25,10 +25,15 @@ try {
   console.warn("Could not load selector-map utility:", e.message);
 }
 
-// Use local packages directory if we are in the monorepo workspace, otherwise fall back to node_modules
-let themesDir = path.resolve(__dirname, "../../packages/themes");
-if (!fs.existsSync(themesDir)) {
-  themesDir = path.join(__dirname, "node_modules", "@stnd", "themes");
+// Scan theme directories from packages/themes and personal studio themes in atelier/themes
+const themeSources = [
+  path.resolve(__dirname, "../../packages/themes"),
+  path.resolve(__dirname, "../../atelier/themes"),
+].filter((d) => fs.existsSync(d));
+
+if (themeSources.length === 0) {
+  const nm = path.join(__dirname, "node_modules", "@stnd", "themes");
+  if (fs.existsSync(nm)) themeSources.push(nm);
 }
 
 const OFFICIAL_PROD_THEMES = new Set([
@@ -41,16 +46,17 @@ const OFFICIAL_PROD_THEMES = new Set([
   "gallery",
   "mono",
   "book",
+  "untitled",
 ]);
 
 const themes = {};
-if (fs.existsSync(themesDir)) {
-  let dirs = fs.readdirSync(themesDir).filter(d => {
+for (const themesDir of themeSources) {
+  let dirs = fs.readdirSync(themesDir).filter((d) => {
     return fs.existsSync(path.join(themesDir, d, "tokens.yaml"));
   }).sort();
 
-  if (process.env.NODE_ENV === "production") {
-    dirs = dirs.filter(d => OFFICIAL_PROD_THEMES.has(d));
+  if (process.env.NODE_ENV === "production" && themesDir.includes("packages/themes")) {
+    dirs = dirs.filter((d) => OFFICIAL_PROD_THEMES.has(d));
   }
 
   for (const dir of dirs) {
@@ -110,12 +116,17 @@ const themeCount = Object.keys(themes).length;
 console.log(`Generated themes.generated.js (${themeCount} themes)`);
 
 // ─── Generate curated-fonts module ──────────────────────────────────────────
-// Scans for typefaces inside packages/fonts/ and bundles their CSS `@font-face`
+// Scans for typefaces inside packages/fonts/ and atelier/fonts/ and bundles their CSS `@font-face`
 // declarations into src/fonts.generated.js (using placeholder paths).
 // Copies the corresponding binary `.woff2` files to dist/fonts/.
-let fontsDir = path.resolve(__dirname, "../../packages/fonts");
-if (!fs.existsSync(fontsDir)) {
-  fontsDir = path.join(__dirname, "node_modules", "@stnd", "fonts");
+const fontSources = [
+  path.resolve(__dirname, "../../packages/fonts"),
+  path.resolve(__dirname, "../../atelier/fonts"),
+].filter((d) => fs.existsSync(d));
+
+if (fontSources.length === 0) {
+  const nm = path.join(__dirname, "node_modules", "@stnd", "fonts");
+  if (fs.existsSync(nm)) fontSources.push(nm);
 }
 
 const distFontsDir = path.join(distDir, "fonts");
@@ -130,10 +141,14 @@ const sanitizeFontFileName = (name) =>
     .replace(/,/g, "-");
 
 let combinedFontsCss = "";
-if (fs.existsSync(fontsDir)) {
+for (const fontsDir of fontSources) {
   const fontDirs = fs.readdirSync(fontsDir).filter(d => {
-    return fs.lstatSync(path.join(fontsDir, d)).isDirectory() &&
-           d !== "node_modules" && d !== "tools";
+    return (
+      fs.lstatSync(path.join(fontsDir, d)).isDirectory() &&
+      d !== "node_modules" &&
+      d !== "tools" &&
+      d !== "__archives__"
+    );
   }).sort();
 
   for (const dir of fontDirs) {
@@ -146,7 +161,7 @@ if (fs.existsSync(fontsDir)) {
       // Replace relative paths in url() with placeholder STND_FONT_URL:<filename>
       const urlRegex = /url\(['"]?(?:\.\/)?fonts\/(.*?)['"]?\)/g;
       cssContent = cssContent.replace(urlRegex, (match, fontName) => {
-        const safeName = sanitizeFontFileName(fontName);
+        const safeName = sanitizeFontFileName(path.basename(fontName.trim()));
         return `url("STND_FONT_URL:${safeName}")`;
       });
       

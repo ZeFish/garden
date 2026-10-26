@@ -211,7 +211,7 @@ class DesignSystemFeature {
       const fontDir = `${this.plugin.manifest.dir}/fonts`;
       const adapter = this.app.vault.adapter;
       const resolvedCss = FONTS.replace(
-        /STND_FONT_URL:([\w.-]+)/g,
+        /STND_FONT_URL:([^")]+)/g,
         (match, fileName) => {
           return adapter.getResourcePath(`${fontDir}/${fileName}`);
         },
