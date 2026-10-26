@@ -264,6 +264,6 @@ A pattern still emits only HTML. If it must become a real component, the app res
 
 ## Technical Integration
 
-- **Location**: `packages/press/typography/syntax.js`
+- **Location**: engine in `packages/press/typography/syntax.js`, built-in patterns in `packages/press/typography/patterns/`
 - **Stage**: `pre` (runs before markdown parsing)
 - **Obsidian Rendering**: `apps/stnd-obsidian/src/features/syntax-preview/index.js`

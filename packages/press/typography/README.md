@@ -116,7 +116,7 @@ That's it! Drop this file in the typography folder and register it.
 
 ### The Syntax Plugin (::syntax)
 
-**Location:** `syntax.js` **Stage:** `pre` (runs before markdown parsing) **Priority:** `10` (runs very early)
+**Location:** `syntax.js` (engine) + `patterns/` (built-ins) **Stage:** `pre` (runs before markdown parsing) **Priority:** `10` (runs very early)
 
 The syntax plugin brings **layout primitives** to markdown through the `::pattern` notation. It supports three pattern types:
 
