@@ -1,5 +1,11 @@
 # @stnd/fonts
 
+## 0.8.2
+
+### Patch Changes
+
+- Auto-bumped @stnd/fonts due to modified code.
+
 ## 0.8.1
 
 ### Patch Changes

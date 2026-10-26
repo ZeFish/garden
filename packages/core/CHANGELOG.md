@@ -1,5 +1,12 @@
 # @stnd/core
 
+## 0.24.81
+
+### Patch Changes
+
+- Updated dependencies
+  - @stnd/fonts@0.8.2
+
 ## 0.24.80
 
 ### Patch Changes
