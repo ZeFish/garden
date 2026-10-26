@@ -7,6 +7,7 @@
  * only, so embedded editors (CodeMirror, Obsidian) and third-party widgets
  * keep their native spacing instead of losing it to a blanket reset. List
  * markers are removed, media elements become block-level and responsive by
+ * @property html Text size adjust is `100%`: a phone's browser must not inflate the text of a block that overflows (a wide table) while the rest stays as set.
  * @property * Universal box-sizing (`border-box`), zero default border width, and thin scrollbars.
  * @property :where(...) Targeted margin/padding zeroing on standard typographic and layout elements, protecting embedded editors.
  * @property ol,ul,menu List-style unsetting for clean typographic lists.
@@ -19,6 +20,13 @@
 /* =========================== */
 /* RESET                       */
 /* =========================== */
+
+/* iOS Safari "autosizes" the text of a block wider than the screen, so the cells of a wide
+   table that scrolls come out larger than the ones beside them. The author sets the size. */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
 
 /* Disable view transition animations - instant page swaps
    Superseded by the fade in/out ::view-transition-old(root) /

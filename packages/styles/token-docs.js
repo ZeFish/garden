@@ -74,9 +74,17 @@ export function tokenIndex(sources) {
 /** Where to see a Studio mockup: the Studio lives at `/studio` on the same site. */
 export const studioHref = (mockupId) => (mockupId ? `/studio#${mockupId}` : "/studio");
 
-/** The small "Studio ↗" line under a heading, opening the matching mockup in a new tab. */
+/** The beaker in the "Studio" button: drawn on a 24 grid, in the text colour. */
+const STUDIO_ICON =
+  '<svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2v5.5a2 2 0 0 1-.5 1.3L4.3 16.5A3 3 0 0 0 6.6 21h10.8a3 3 0 0 0 2.3-4.5l-5.2-7.7A2 2 0 0 1 14 7.5V2"/><path d="M8.5 2h7M7 15h10"/></svg>';
+
+/**
+ * A small ghost icon button, for the end of a heading's line: it opens the matching Studio
+ * mockup in a new tab and takes no line of its own. `internal-link` keeps the external-link
+ * arrow off it (the Studio is the same site).
+ */
 export const studioLink = (mockupId) =>
-  `<p class="studio-link"><a href="${studioHref(mockupId)}" target="_blank" rel="noopener">Studio ↗</a></p>`;
+  `<a class="studio-link btn icon ghost smaller internal-link" href="${studioHref(mockupId)}" target="_blank" rel="noopener" title="See it in the Studio" aria-label="See it in the Studio">${STUDIO_ICON}</a>`;
 
 /**
  * A small live preview of a token, as an HTML string for the docs (markdown
