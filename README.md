@@ -402,7 +402,7 @@ A few things that keep it coherent (not commands — shared habits):
 2. DRY — reuse before you write.
 3. **`.astro` holds no logic** — Business logic lives in domain models (`modules/core/models/`) or actions (`actions.ts`). Core application entities (`Note`, `Asset`, `User`, `Library`) must be typed domain models in the foundation spine.
 4. **Vertical-slice modules** — Use `@modules/`, never relative climbs. Feature modules are isolated and never cross-import sibling feature modules. Cross-cutting domain models, provider contracts, and session state live in the foundation spine (`modules/core/` or `role: "foundation"`). Specific connectors and providers (e.g. Immich, Apple Photos) live in isolated feature slices implementing foundation contracts.
-   **Core is the shell**: a foundation module's routes are `/`, the error pages (`/404`, `/500`) and file-like utilities (`/favicon.ico`, `/dynamic-theme.css`). Any other route — a tool, a demo, an API, a manual, a profile — is a feature and gets a module of its own (`pnpm check:core-routes` warns about the ones that don't; it never fails the build).
+   **Core is the shell**: a foundation module's routes are `/`, the error pages (`/404`, `/500`) and file-like utilities (`/favicon.ico`, `/dynamic-theme.css`). Any other route — a tool, a demo, an API, a manual, a profile — is a feature and gets a module of its own (`pnpm check:core-routes` warns about the ones that don't; it never fails the build). The cross-import rule also covers `.astro` files, which dependency-cruiser cannot read: `pnpm check:astro-boundaries` warns about them.
 5. `src/` minimal — app code in `modules/`.
 6. `// @agents lock true` needs permission to change.
 7. Every fatal error → a doc page on stnd.build.
