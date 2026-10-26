@@ -80,8 +80,6 @@ You should only import components from this package when you need:
 
 ## Component API Reference
 
-::widget UiShowcase
-
 ### Astro Components (Zero JS)
 
 #### `<Header />`

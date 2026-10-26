@@ -282,15 +282,6 @@ const DIRECTIVES = [
     cursorOffset: 9,
   },
   {
-    id: "widget",
-    name: "::widget",
-    category: "Components",
-    syntax: "::widget WidgetName",
-    description: "Embeds an interactive web widget.",
-    insertText: "::widget ",
-    cursorOffset: 9,
-  },
-  {
     id: "form",
     name: "::form",
     category: "Components",

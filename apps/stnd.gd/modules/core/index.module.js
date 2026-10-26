@@ -1,4 +1,19 @@
 /**
+ * `::feed` / `::list` — Press only emits the placeholder; Note.ts swaps it for
+ * the real query result (see `dynamic-feed-placeholder` there). The syntax
+ * lives here because only stnd.gd knows how to resolve it.
+ */
+const feedPattern = (kind) => ({
+  type: "inline",
+  priority: 40,
+  handler: (match) => {
+    const query = String(match.value || "").trim();
+    const html = `<div class="dynamic-feed-placeholder" data-feed-type="${kind}" data-feed-query="${query}"></div>\n`;
+    return match.context?.preserve ? match.context.preserve(html, true) : html;
+  },
+});
+
+/**
  * 🦴 The Spine — Foundation Module
  *
  * The spine is the binding of the book. It holds together:
@@ -60,6 +75,12 @@ export default {
     },
     { path: "/favicon.ico", entrypoint: "routes/favicon.ico.js" },
   ],
+  press: {
+    patterns: {
+      feed: feedPattern("feed"),
+      list: feedPattern("list"),
+    },
+  },
   config: {
     press: {
       images: {

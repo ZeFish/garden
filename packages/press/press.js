@@ -104,6 +104,35 @@ function _typoModule() {
   return _typoModuleRef;
 }
 
+// ─── App-declared ::patterns ─────────────────────────────────────
+
+let _modulePatterns = null;
+
+/**
+ * `::patterns` declared by the app's modules (`press.patterns` in a module's
+ * `index.module.js`), so a syntax that only means something to one app lives
+ * with that app instead of in Press core.
+ *
+ * Read from `virtual:stnd/modules` → `instances`, NOT from `virtual:stnd/config`:
+ * the config module is JSON, which drops the handler functions. Outside a
+ * Standard app (plain Node, tests) the virtual module doesn't exist and this
+ * is simply empty. Skipped in client bundles — instances are server modules.
+ */
+async function loadModulePatterns() {
+  if (_modulePatterns) return _modulePatterns;
+  const found = {};
+  if (!(import.meta.env && !import.meta.env.SSR)) {
+    try {
+      const { instances } = await import("virtual:stnd/modules");
+      for (const instance of instances ?? []) {
+        Object.assign(found, instance?.press?.patterns);
+      }
+    } catch {}
+  }
+  _modulePatterns = found;
+  return found;
+}
+
 // Re-export for consumers who need direct typography access
 export { initializeTypographyPlugins } from "./typography/index.js";
 
@@ -264,6 +293,7 @@ const DEFAULT_OPTIONS = {
   sanitize: false, // Opt-in. Astro/frameworks handle this. Enable for user-generated content.
   renderHtmlAsRaw: false,
   checkSyntax: true,
+  patterns: null, // Extra ::patterns for this instance (merged over module-declared ones)
   plugins: null, // Additional press plugins (from index.module.js). Pass explicitly.
   frontmatter: null, // Pre-parsed frontmatter. Skips re-parsing from content.
   filepath: null, // Source file path. Enables lazy slug derivation via press.slug.
@@ -367,6 +397,9 @@ function getCachedParser(options) {
  * @param {boolean} [options.renderHtmlAsRaw=false] - Render ```html blocks as raw HTML
  * @param {object} [options.frontmatter] - Pre-parsed frontmatter (skip re-parsing)
  * @param {Array} [options.plugins] - Module press plugins from index.module.js
+ * @param {Record<string, {type?: string, priority?: number, handler: Function}>} [options.patterns]
+ *   Extra `::patterns` for this instance. Apps normally declare theirs in a
+ *   module (`press.patterns` in index.module.js); this is for direct use and tests.
  */
 export class Press {
   constructor(content, options = {}) {
@@ -587,9 +620,15 @@ export class Press {
     };
 
     // ── STAGE 1: Typography pre-processing ──────────────────
+    const patterns = {
+      ...(await loadModulePatterns()),
+      ...this.options.patterns,
+    };
+
     let processed = typoPre(body, {
       locale,
       frontmatter: fm,
+      patterns,
       checkSyntax: false, // Defer until after plugins
       preserve,
     });

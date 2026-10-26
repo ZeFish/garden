@@ -243,22 +243,21 @@ class DailyNavFeature {
 
     containerEl.empty();
 
-    const pillEl = containerEl.createEl("div", { cls: "stnd-daily-nav-pill" });
+    const pillEl = containerEl.createEl("div", { cls: "stnd-daily-nav-pill mobile-navbar-actions mod-raised" });
 
     // 3. Render previous button
     this.createNavButton(pillEl, prevTarget, "prev", format);
 
-    // Divider
-    pillEl.createEl("div", { cls: "stnd-daily-nav-divider" });
-
-    // 4. Render next button
-    this.createNavButton(pillEl, nextTarget, "next", format);
+    // 4. Render next button — except a not-yet-existing note in the future,
+    // which would only offer to create tomorrow's note ahead of time.
+    const nextIsFutureStub = nextTarget.create && nextTarget.date.isAfter(moment(), "day");
+    if (!nextIsFutureStub) this.createNavButton(pillEl, nextTarget, "next", format);
   }
 
   createNavButton(parentEl, target, direction, format) {
     const moment = window.moment;
     let label = "";
-    let btnClass = "stnd-daily-nav-btn";
+    let btnClass = "clickable-icon";
     let clickHandler;
 
     if (target.file) {
@@ -266,7 +265,6 @@ class DailyNavFeature {
       const date = moment(target.file.basename, format, true);
       const formattedDate = date.isValid() ? date.format("D MMM") : target.file.basename;
       label = direction === "prev" ? `← ${formattedDate}` : `${formattedDate} →`;
-      btnClass += " stnd-exists";
 
       clickHandler = () => {
         const leaf = this.app.workspace.getLeaf(false);
@@ -276,7 +274,6 @@ class DailyNavFeature {
       // Note needs to be created
       const formattedDate = target.date.format("D MMM");
       label = direction === "prev" ? `+ ${formattedDate}` : `+ ${formattedDate}`;
-      btnClass += " stnd-create";
 
       clickHandler = () => {
         this.createDailyNoteForDate(target.date, format);

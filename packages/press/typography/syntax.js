@@ -292,8 +292,18 @@ export function transform(content, context = {}) {
   const fences = [];
   let result = maskFences(expandExamples(content), fences);
 
+  // Built-ins first, then patterns the app declared (same name = app wins)
+  const handlers = new Map(PATTERN_HANDLERS);
+  for (const [name, def] of Object.entries(context.patterns ?? {})) {
+    if (typeof def?.handler !== "function") {
+      log.warn(`Pattern ::${name} has no handler — ignored`);
+      continue;
+    }
+    handlers.set(name, { type: "block", priority: 100, ...def });
+  }
+
   // Sort handlers by priority
-  const sorted = Array.from(PATTERN_HANDLERS.entries()).sort(
+  const sorted = Array.from(handlers.entries()).sort(
     (a, b) => a[1].priority - b[1].priority,
   );
 
@@ -816,42 +826,6 @@ registerPattern("form", { type: "block", priority: 40 }, (match) => {
   html += `  <button type="submit" class="button button-primary">Send</button>\n`;
   html += `</form>\n`;
 
-  if (match.context && typeof match.context.preserve === "function") {
-    return match.context.preserve(html, true);
-  }
-  return html;
-});
-
-// Dynamic Feed & List Directives
-registerPattern("feed", { type: "inline", priority: 40 }, (match) => {
-  const query = String(match.value || "").trim();
-  const html = `<div class="dynamic-feed-placeholder" data-feed-type="feed" data-feed-query="${query}"></div>\n`;
-  if (match.context && typeof match.context.preserve === "function") {
-    return match.context.preserve(html, true);
-  }
-  return html;
-});
-
-registerPattern("list", { type: "inline", priority: 40 }, (match) => {
-  const query = String(match.value || "").trim();
-  const html = `<div class="dynamic-feed-placeholder" data-feed-type="list" data-feed-query="${query}"></div>\n`;
-  if (match.context && typeof match.context.preserve === "function") {
-    return match.context.preserve(html, true);
-  }
-  return html;
-});
-
-// Embed a named interactive component. Press only ever emits a placeholder —
-// it has no Astro compiler and can't render a component itself. Same
-// deferred-resolution shape as ::feed/::list: the consuming app scans the
-// rendered HTML for this placeholder and swaps in real markup (here, via
-// Astro's Container API instead of a DB query). Degrades to plain
-// `::widget Name` text in any renderer that doesn't know this pattern —
-// same as every other directive in this file.
-registerPattern("widget", { type: "inline", priority: 40 }, (match) => {
-  const name = String(match.value || "").trim();
-  if (!name) return "";
-  const html = `<div class="stnd-widget-embed" data-widget="${name}"></div>\n`;
   if (match.context && typeof match.context.preserve === "function") {
     return match.context.preserve(html, true);
   }

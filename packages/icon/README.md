@@ -70,8 +70,6 @@ import Icon from "@stnd/icon/Icon.astro";
 
 ## Cheatsheet
 
-::widget IconShowcase
-
 ## Usage
 
 ### In Astro

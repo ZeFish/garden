@@ -238,6 +238,30 @@ This one is rendered for real, right below its own source.
 
 An `example` body can contain any pattern, including blocks with their own `::end`, because the fence keeps it opaque until Press expands it. Headings inside an example render as real headings but are left out of the page's table of contents (`stripLiveExamples` in `@stnd/press`). Prefer `##` and below, so the page keeps a single `h1`.
 
+## App-declared patterns
+
+Press ships the built-in patterns above. A pattern that only means something to one app — say `::feed`, which only stnd.gd can resolve — is declared by that app, not by Press. Put it in the module's `index.module.js`:
+
+```js
+export default {
+  id: "my-module",
+  press: {
+    patterns: {
+      stamp: {
+        type: "inline", // smart | inline | standalone | block | dual
+        priority: 40,
+        handler: (match) =>
+          match.context.preserve(`<div class="stamp">${match.value}</div>`, true),
+      },
+    },
+  },
+};
+```
+
+Press collects these from `virtual:stnd/modules` (`instances`, which keeps the functions — `virtual:stnd/config` is JSON and would drop them) and merges them over the built-ins; same name, the app wins. A single `Press` can also take them directly: `new Press(md, { patterns })`.
+
+A pattern still emits only HTML. If it must become a real component, the app resolves its placeholder afterwards (as stnd.gd does for `::feed`).
+
 ## Technical Integration
 
 - **Location**: `packages/press/typography/syntax.js`
