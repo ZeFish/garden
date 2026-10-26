@@ -25,7 +25,7 @@ export const tokens = {
   access: "ph:key",
 
   users: "ph:users",
-  flask: "ph:flask",
+  workshop: "lucide:anvil",
   robot: "ph:robot",
 
   // ── Garden & Launcher ───────────────────────────────────────

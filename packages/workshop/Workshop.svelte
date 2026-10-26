@@ -1378,13 +1378,17 @@
           xmlns="http://www.w3.org/2000/svg"
           width="1.15em"
           height="1.15em"
-          viewBox="0 0 256 256"
-          fill="currentColor"
-          class="workshop-flask-mark"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          class="workshop-mark"
           aria-hidden="true"
         >
           <path
-            d="M221.6,199.77,160,96.92V40h8a8,8,0,0,0,0-16H88a8,8,0,0,0,0,16h8V96.92L34.4,199.77A16,16,0,0,0,48.13,224H207.87a16,16,0,0,0,13.73-24.23ZM110.86,103.25A7.93,7.93,0,0,0,112,99.14V40h32V99.14a7.93,7.93,0,0,0,1.14,4.11L183.36,167c-12.19,2.31-26.07-.37-41.19-8.19-19-9.82-35.87-12.48-50.25-8.23ZM48.13,208l24.51-40.91c11.79-4.76,25.75-2.66,43.1,6.31,15.65,8.09,30.12,11.66,43.18,10.67a63.36,63.36,0,0,0,15.46-3L207.87,208Z"
+            d="M7 10H6a4 4 0 0 1-4-4a1 1 0 0 1 1-1h4m0 0a1 1 0 0 1 1-1h13a1 1 0 0 1 1 1a7 7 0 0 1-7 7H8a1 1 0 0 1-1-1zm2 7v5m6-5v5M5 20a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1"
           />
         </svg>
         <h2 class="panel-brand font-bold text-sm">stnd workshop</h2>
@@ -2117,7 +2121,7 @@
     flex: 1;
     min-width: 0;
   }
-  .workshop-flask-mark {
+  .workshop-mark {
     color: var(--color-accent);
     flex-shrink: 0;
   }

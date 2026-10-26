@@ -9,7 +9,7 @@ const workshopActions = [
     meta: {
       title: "Design Workshop",
       desc: "Design inspector, CSS tokens, and themes",
-      icon: "flask",
+      icon: "workshop",
     },
     action: () => {
       if (typeof window !== "undefined") {
