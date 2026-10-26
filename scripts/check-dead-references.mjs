@@ -45,6 +45,14 @@ const DEAD_REFERENCES = [
     reason: "moved to @stnd/server/i18n",
   },
   {
+    pattern: "@stnd/lab",
+    reason: "renamed to @stnd/workshop (a place to make things, not to test them) — Lab.svelte is now Workshop.svelte",
+  },
+  {
+    pattern: "@stnd/modules/lab",
+    reason: "renamed to @stnd/modules/workshop",
+  },
+  {
     pattern: "@stnd/utils/eink",
     reason: "moved to @stnd/client/eink",
   },

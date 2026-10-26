@@ -585,7 +585,7 @@ A hook name resolves to exactly one kind, never both, and a module that mixes th
 | `@stnd/cloudflare` | Image URL helpers and the dev-mode dependency-optimization plugin |
 | `@stnd/ingest` | DOCX, PDF and HTML to Markdown (heavy converters lazy-loaded) |
 | `@stnd/dom` | Server-and-browser HTML helpers: image transforms, heading extraction, partitioning |
-| `@stnd/lab` | A dev-mode inspector with live editing of every CSS token |
+| `@stnd/workshop` | A dev-mode inspector with live editing of every CSS token |
 | `@stnd/cli` | `stnd new` scaffolding (garden, landing, blog templates) and `stnd module` |
 | `@stnd/art` | Seed-based generative avatars and inputs |
 | `@stnd/log`, `@stnd/utils` | Scoped logging; dependency-free helpers (slugify, reading time, deep merge, CSS sanitization) |
@@ -716,7 +716,7 @@ The history is 3,178 commits over about ten months, beginning 2025-11-27. Author
 
 - Audit remaining private or unpublished Manual pages and flip those meant to be public.
 - Publish guides for the Garden and the Mac app.
-- Expand the thin package READMEs (`@stnd/art`, `@stnd/dom`, `@stnd/lab`, `@stnd/views`, `@stnd/ai`).
+- Expand the thin package READMEs (`@stnd/art`, `@stnd/dom`, `@stnd/workshop`, `@stnd/views`, `@stnd/ai`).
 
 **Framework**
 

@@ -293,4 +293,4 @@ pnpm run build
 - [ ] **Themes product decision (to discuss)** — Francis creates a lot of them (10+), and loves doing so. Do we let users create their own (feature)? Do we ship all themes but only document ~6 of them? How do we manage curation vs. infinity? [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: framework]
 - [ ] **Terminology** — Keep *“theme”* (like the frontmatter `theme:`) rather than *“temperament”*. Align the documentation once confirmed. [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: framework]
 - [ ] **Theme creation/editing UX** (the next fun project) — a visual tool to [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: framework]
-      author/tweak `tokens.yaml` live instead of hand-editing YAML. Ties directly       into `@stnd/lab`‘s live token inspector — that’s probably the starting point.
+      author/tweak `tokens.yaml` live instead of hand-editing YAML. Ties directly       into `@stnd/workshop`‘s live token inspector — that’s probably the starting point.

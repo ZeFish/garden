@@ -95,7 +95,7 @@ export default function standard(options = {}) {
           // System UI — every page gets these
           "@stnd/modules/toast",
           "@stnd/modules/confetti",
-          "@stnd/modules/lab",
+          "@stnd/modules/workshop",
           "@stnd/modules/launcher",
 
           // Styles & fonts
@@ -147,14 +147,14 @@ export default function standard(options = {}) {
             new URL("./src/dev-toolbar/debug-toggle.js", import.meta.url),
           ),
         });
-        // Only register Lab toggle if lab module is loaded
-        if (!excludeSet.has("@stnd/modules/lab")) {
+        // Only register Workshop toggle if workshop module is loaded
+        if (!excludeSet.has("@stnd/modules/workshop")) {
           addDevToolbarApp({
-            id: "stnd-lab",
-            name: "Standard Lab",
+            id: "stnd-workshop",
+            name: "Standard Workshop",
             icon: "robot",
             entrypoint: fileURLToPath(
-              new URL("./src/dev-toolbar/lab-toggle.js", import.meta.url),
+              new URL("./src/dev-toolbar/workshop-toggle.js", import.meta.url),
             ),
           });
         }

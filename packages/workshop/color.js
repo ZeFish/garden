@@ -1,8 +1,8 @@
 /**
- * @stnd/lab — OKLCH & CSS Color Utilities
+ * @stnd/workshop — OKLCH & CSS Color Utilities
  *
  * Perceptual OKLCH <-> sRGB math (Björn Ottosson) and DOM color resolution
- * so the Design Lab color picker always reflects the true color of the page
+ * so the Design Workshop color picker always reflects the true color of the page
  * and edits natively in OKLCH or Hex.
  */
 

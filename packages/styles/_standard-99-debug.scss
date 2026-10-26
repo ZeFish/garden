@@ -16,9 +16,9 @@
  * @property .debug-rhythm-spacing Margin and padding bounding box visualizer.
  * @property .debug-breakpoint-indicator Viewport responsive breakpoint tag indicator.
  * @property .debug-panel Fixed status panel reporting active layout metrics.
- * @property --stnd-lab-bg Debug HUD background color.
- * @property --stnd-lab-text Debug HUD text color.
- * @property --stnd-lab-accent Debug HUD accent highlight color.
+ * @property --stnd-workshop-bg Debug HUD background color.
+ * @property --stnd-workshop-text Debug HUD text color.
+ * @property --stnd-workshop-accent Debug HUD accent highlight color.
  *
  * @example
  * // Enable debug mode on page
@@ -44,23 +44,23 @@
 /* =========================== */
 
 #{$stnd-theme-scope} {
-  --stnd-lab-bg: color-mix(
+  --stnd-workshop-bg: color-mix(
     in srgb,
     var(--color-dark-background) 90%,
     var(--color-dark-foreground)
   );
-  --stnd-lab-text: color-mix(
+  --stnd-workshop-text: color-mix(
     in srgb,
     var(--color-dark-background) 10%,
     var(--color-dark-foreground)
   );
-  --stnd-lab-text-size: 12px;
-  --stnd-lab-opacity: 1;
-  --stnd-lab-accent: var(--color-accent);
-  --stnd-lab-border: var(--border);
-  --stnd-lab-shadow: var(--shadow);
-  --stnd-lab-blur: var(--filter-blur);
-  --stnd-lab-font-family: var(--font-monospace);
+  --stnd-workshop-text-size: 12px;
+  --stnd-workshop-opacity: 1;
+  --stnd-workshop-accent: var(--color-accent);
+  --stnd-workshop-border: var(--border);
+  --stnd-workshop-shadow: var(--shadow);
+  --stnd-workshop-blur: var(--filter-blur);
+  --stnd-workshop-font-family: var(--font-monospace);
 }
 
 /* Single class to enable all debug features */

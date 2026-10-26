@@ -1,21 +1,21 @@
 import { defineToolbarApp } from "astro/toolbar";
 
 /**
- * Resilient Lab toggle
+ * Resilient Workshop toggle
  *
  * Behavior:
- * - If `window.StandardLab` is present, open the quick panel immediately.
- * - Otherwise, attempt a dynamic import of the lab client (best-effort),
+ * - If `window.StandardWorkshop` is present, open the quick panel immediately.
+ * - Otherwise, attempt a dynamic import of the workshop client (best-effort),
  *   and wait briefly for the global to become available before opening.
  * - Always toggle the toolbar state back off (momentary action).
  */
-function waitForStandardLab(timeout = 3000, interval = 100) {
+function waitForStandardWorkshop(timeout = 3000, interval = 100) {
   return new Promise((resolve, reject) => {
     const start = Date.now();
     const check = () => {
-      if (window.StandardLab) return resolve(window.StandardLab);
+      if (window.StandardWorkshop) return resolve(window.StandardWorkshop);
       if (Date.now() - start >= timeout)
-        return reject(new Error("StandardLab not available within timeout"));
+        return reject(new Error("StandardWorkshop not available within timeout"));
       setTimeout(check, interval);
     };
     check();
@@ -24,7 +24,7 @@ function waitForStandardLab(timeout = 3000, interval = 100) {
 
 export default defineToolbarApp({
   init(canvas, app) {
-    // Poller handle (fallback if StandardLab doesn't emit events)
+    // Poller handle (fallback if StandardWorkshop doesn't emit events)
     let stateWatcher = null;
     // When toggles are triggered programmatically we should suppress
     // the onToggled handler to avoid re-entrancy loops.
@@ -35,13 +35,13 @@ export default defineToolbarApp({
       // Skip the first sample to avoid a race with initialization events
       let grace = true;
       stateWatcher = setInterval(() => {
-        if (!window.StandardLab) return;
+        if (!window.StandardWorkshop) return;
         if (grace) {
           // Give the client a moment to initialize and emit its state event
           grace = false;
           return;
         }
-        if (window.StandardLab.state === "dormant") {
+        if (window.StandardWorkshop.state === "dormant") {
           clearInterval(stateWatcher);
           stateWatcher = null;
           // Ensure programmatic toggle doesn't re-enter the handler
@@ -49,7 +49,7 @@ export default defineToolbarApp({
           app.toggleState({ state: false });
           setTimeout(() => (suppressToggleHandler = false), 0);
         } else {
-          // Keep toolbar toggled while lab is open
+          // Keep toolbar toggled while workshop is open
           suppressToggleHandler = true;
           app.toggleState({ state: true });
           setTimeout(() => (suppressToggleHandler = false), 0);
@@ -64,7 +64,7 @@ export default defineToolbarApp({
       }
     }
 
-    // Listen for StandardLab state events (if the client emits them)
+    // Listen for StandardWorkshop state events (if the client emits them)
     const globalStateListener = (e) => {
       const s = e?.detail?.state;
       if (s === "dormant") {
@@ -83,11 +83,11 @@ export default defineToolbarApp({
     };
     window.addEventListener("standardlab:state", globalStateListener);
 
-    // Initial sync: if the lab is already open, reflect that in the toolbar
+    // Initial sync: if the workshop is already open, reflect that in the toolbar
     if (
-      window.StandardLab &&
-      window.StandardLab.state &&
-      window.StandardLab.state !== "dormant"
+      window.StandardWorkshop &&
+      window.StandardWorkshop.state &&
+      window.StandardWorkshop.state !== "dormant"
     ) {
       app.toggleState({ state: true });
       startPoller();
@@ -99,24 +99,24 @@ export default defineToolbarApp({
       if (state) {
         (async () => {
           try {
-            // The Svelte Lab island (<Lab client:load />) provides
-            // window.StandardLab automatically. If it hasn't hydrated
+            // The Svelte Workshop island (<Workshop client:load />) provides
+            // window.StandardWorkshop automatically. If it hasn't hydrated
             // yet, wait briefly for it.
             if (
-              !window.StandardLab ||
-              typeof window.StandardLab.openQuick !== "function"
+              !window.StandardWorkshop ||
+              typeof window.StandardWorkshop.openQuick !== "function"
             ) {
-              await waitForStandardLab(3000, 100);
+              await waitForStandardWorkshop(3000, 100);
             }
 
             if (
-              window.StandardLab &&
-              typeof window.StandardLab.openQuick === "function"
+              window.StandardWorkshop &&
+              typeof window.StandardWorkshop.openQuick === "function"
             ) {
-              window.StandardLab.openQuick();
+              window.StandardWorkshop.openQuick();
             } else {
               console.warn(
-                "[Standard Lab] Instance not available. Ensure <Lab client:load /> is mounted.",
+                "[Standard Workshop] Instance not available. Ensure <Workshop client:load /> is mounted.",
               );
               suppressToggleHandler = true;
               app.toggleState({ state: false });
@@ -124,26 +124,26 @@ export default defineToolbarApp({
               return;
             }
 
-            // Ensure we keep the toolbar toggled while the lab is open
+            // Ensure we keep the toolbar toggled while the workshop is open
             startPoller();
           } catch (err) {
-            console.warn("[Standard Lab] Error while trying to open:", err);
+            console.warn("[Standard Workshop] Error while trying to open:", err);
             suppressToggleHandler = true;
             app.toggleState({ state: false });
             setTimeout(() => (suppressToggleHandler = false), 0);
           }
         })();
       } else {
-        // User toggled the toolbar off -> close the lab (if open) and stop syncing
+        // User toggled the toolbar off -> close the workshop (if open) and stop syncing
         if (
-          window.StandardLab &&
-          typeof window.StandardLab.close === "function" &&
-          window.StandardLab.state !== "dormant"
+          window.StandardWorkshop &&
+          typeof window.StandardWorkshop.close === "function" &&
+          window.StandardWorkshop.state !== "dormant"
         ) {
           try {
-            window.StandardLab.close();
+            window.StandardWorkshop.close();
           } catch (err) {
-            console.warn("[Standard Lab] Error while trying to close:", err);
+            console.warn("[Standard Workshop] Error while trying to close:", err);
           }
         }
         clearPoller();

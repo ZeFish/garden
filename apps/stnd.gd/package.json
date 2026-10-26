@@ -53,7 +53,7 @@
     "@stnd/fonts": "workspace:*",
     "@stnd/icon": "workspace:*",
     "@stnd/ingest": "workspace:*",
-    "@stnd/lab": "workspace:*",
+    "@stnd/workshop": "workspace:*",
     "@stnd/launcher": "workspace:*",
     "@stnd/layout": "workspace:*",
     "@stnd/loader-vault": "workspace:*",

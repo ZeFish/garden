@@ -1,26 +1,26 @@
 /**
- * Design Lab Launcher Actions
+ * Design Workshop Launcher Actions
  *
- * Exposes `::lab` in the command palette to open and pin the Standard Design Lab.
+ * Exposes `::workshop` in the command palette to open and pin the Standard Design Workshop.
  */
-const labActions = [
+const workshopActions = [
   {
-    trigger: "::lab",
+    trigger: "::workshop",
     meta: {
-      title: "Design Lab",
+      title: "Design Workshop",
       desc: "Design inspector, CSS tokens, and themes",
       icon: "flask",
     },
     action: () => {
       if (typeof window !== "undefined") {
-        const lab = window.StandardLab;
-        if (lab && typeof lab.open === "function") {
-          lab.open();
-          if (typeof lab.pin === "function") lab.pin();
+        const workshop = window.StandardWorkshop;
+        if (workshop && typeof workshop.open === "function") {
+          workshop.open();
+          if (typeof workshop.pin === "function") workshop.pin();
         } else {
           let tries = 0;
           const timer = setInterval(() => {
-            const l = window.StandardLab;
+            const l = window.StandardWorkshop;
             if (l && typeof l.open === "function") {
               l.open();
               if (typeof l.pin === "function") l.pin();
@@ -35,4 +35,4 @@ const labActions = [
   },
 ];
 
-export default labActions;
+export default workshopActions;

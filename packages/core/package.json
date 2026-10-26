@@ -70,7 +70,7 @@
     "@stnd/cloudflare": "workspace:*",
     "@stnd/fonts": "workspace:*",
     "@stnd/icon": "workspace:*",
-    "@stnd/lab": "workspace:*",
+    "@stnd/workshop": "workspace:*",
     "@stnd/launcher": "workspace:*",
     "@stnd/layout": "workspace:*",
     "@stnd/log": "workspace:*",

@@ -334,7 +334,7 @@ ship from their own packages, not from here.)
 | :----------------------------- | :--------------------- | :------------ | :------------------------------------------------------------------ |
 | `@stnd/modules/toast`          | `stnd-toast`           | —             | Zero-dependency global notification system                          |
 | `@stnd/modules/confetti`       | `stnd-confetti`        | —             | A fun confetti explosion on page load                                |
-| `@stnd/modules/lab`            | `stnd-lab`             | —             | Loads the StandardLab inspector/debug bundle (dev mode)              |
+| `@stnd/modules/workshop`            | `stnd-workshop`             | —             | Loads the StandardWorkshop inspector/debug bundle (dev mode)              |
 | `@stnd/modules/launcher`       | `stnd::launcher`       | —             | Universal command palette engine                                     |
 | `@stnd/modules/styles`         | `stnd-styles`          | —             | Injects the Standard design stylesheet                               |
 | `@stnd/modules/copy-buttons`   | `stnd-copy-buttons`    | —             | Adds copy-to-clipboard buttons to code blocks                        |

@@ -15,7 +15,7 @@
   },
   "dependencies": {
     "@stnd/icon": "workspace:*",
-    "@stnd/lab": "workspace:*",
+    "@stnd/workshop": "workspace:*",
     "@stnd/log": "workspace:*",
     "@stnd/utils": "workspace:*",
     "@stnd/ui": "workspace:*"

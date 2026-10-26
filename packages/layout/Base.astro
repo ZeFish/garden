@@ -5,7 +5,7 @@
  * websites — `<html>`/`<head>`/`<body>`, theme/color-mode/language
  * resolution, and the header/footer slots every page gets by default.
  *
- * System-layer components (Toast, Confetti, Lab) are not hardcoded here —
+ * System-layer components (Toast, Confetti, Workshop) are not hardcoded here —
  * they're registered as Gold Standard modules and injected via `StndInit`'s
  * hook zones: `stnd:base` (static Astro components, no hydration) and
  * `stnd:client` (hydrated Svelte components). To exclude one, use
@@ -51,8 +51,8 @@ interface Props {
     items?: Array<{ title: string; url: string; external?: boolean }>;
   };
 
-  /** Control whether the Lab floating edge handler/pastille is shown (defaults to true). Set to false to only access Lab via launcher/shortcuts. */
-  labHandler?: boolean;
+  /** Control whether the Workshop floating edge handler/pastille is shown (defaults to true). Set to false to only access Workshop via launcher/shortcuts. */
+  workshopHandler?: boolean;
 }
 
 const { root } = Astro.locals as any;
@@ -79,7 +79,7 @@ const {
   headExtras,
   visibility,
   header = {},
-  labHandler = true,
+  workshopHandler = true,
 } = Astro.props as Props;
 ---
 
@@ -89,7 +89,7 @@ const {
   data-theme={theme}
   data-env={import.meta.env.DEV ? "dev" : "prod"}
   data-color-mode={root?.visitor?.raw?.preferences?.colorMode || "auto"}
-  data-lab-handler={labHandler === false ? "false" : undefined}
+  data-workshop-handler={workshopHandler === false ? "false" : undefined}
   style={inlineStyle}
 >
   <head>

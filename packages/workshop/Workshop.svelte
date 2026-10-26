@@ -1,12 +1,12 @@
 <script>
   /**
-   * @stnd/lab — The Design Lab
+   * @stnd/workshop — The Design Workshop
    *
    * Svelte 5 island: full-height side panel for live-editing
    * the seed-first color system, typography, and scale tokens.
    * Inspired by https://rsms.me/inter/lab/
    *
-   * Integration: <Lab client:load /> inside a transition:persist zone.
+   * Integration: <Workshop client:load /> inside a transition:persist zone.
    * Keyboard: ⇧⌘S toggle · ⇧⌘D debug · Esc close
    */
   import { onMount } from "svelte";
@@ -80,23 +80,23 @@
   // STATE
   // =========================================================================
   // Props. `open` opens the panel on mount and `pin` keeps it open: the Studio
-  // page embeds the Lab that way, so it works in production too.
+  // page embeds the Workshop that way, so it works in production too.
   // `showHandler` controls whether the floating edge pastille/handler is rendered.
   let { open = false, pin = false, showHandler = true } = $props();
 
   let handlerVisible = $state(
     showHandler &&
       (typeof document === "undefined" ||
-        (document.documentElement.getAttribute("data-lab-handler") !== "false" &&
-          !document.documentElement.hasAttribute("data-lab-no-handler"))),
+        (document.documentElement.getAttribute("data-workshop-handler") !== "false" &&
+          !document.documentElement.hasAttribute("data-workshop-no-handler"))),
   );
 
   function syncHandlerVisibility() {
     if (
       showHandler === false ||
       (typeof document !== "undefined" &&
-        (document.documentElement.getAttribute("data-lab-handler") === "false" ||
-          document.documentElement.hasAttribute("data-lab-no-handler")))
+        (document.documentElement.getAttribute("data-workshop-handler") === "false" ||
+          document.documentElement.hasAttribute("data-workshop-no-handler")))
     ) {
       handlerVisible = false;
     } else {
@@ -104,12 +104,12 @@
     }
   }
 
-  // One Lab per page. The dev module mounts it on every page and the Studio
+  // One Workshop per page. The dev module mounts it on every page and the Studio
   // mounts its own; whichever comes second renders nothing and asks the first
   // one to do what it was asked for. Decided at creation, before any effect runs.
   const duplicate =
-    typeof window !== "undefined" && window.__stndLabClaimed === true;
-  if (typeof window !== "undefined" && !duplicate) window.__stndLabClaimed = true;
+    typeof window !== "undefined" && window.__stndWorkshopClaimed === true;
+  if (typeof window !== "undefined" && !duplicate) window.__stndWorkshopClaimed = true;
 
   let view = $state("dormant"); // dormant | open
   let closeTimer;
@@ -159,13 +159,13 @@
 
   let openTimer;
 
-  function openLab() {
+  function openWorkshop() {
     clearTimeout(closeTimer);
     clearTimeout(openTimer);
     view = "open";
   }
 
-  function hoverOpenLab() {
+  function hoverOpenWorkshop() {
     if (typeof window !== "undefined" && !window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
       return;
     }
@@ -176,7 +176,7 @@
     }, 120);
   }
 
-  function requestCloseLab() {
+  function requestCloseWorkshop() {
     clearTimeout(openTimer);
     if (pinned || activePicker || isDraggingPlane) return;
     // Keep open if user is interacting with inputs or popovers inside
@@ -195,7 +195,7 @@
     }, 280);
   }
 
-  function cancelCloseLab() {
+  function cancelCloseWorkshop() {
     clearTimeout(openTimer);
     clearTimeout(closeTimer);
   }
@@ -207,7 +207,7 @@
     } catch {}
   }
 
-  function collapseLab() {
+  function collapseWorkshop() {
     pinned = false;
     try {
       sessionStorage.setItem("stnd-pinned", "false");
@@ -220,11 +220,11 @@
   let viewportW = $state(0);
 
   // Active Tab: "colors" | "typography" | "info"
-  const LAB_TAB_KEY = "stnd:lab:tab";
+  const WORKSHOP_TAB_KEY = "stnd:workshop:tab";
   let activeTab = $state("colors");
   if (typeof localStorage !== "undefined") {
     try {
-      const savedTab = localStorage.getItem(LAB_TAB_KEY);
+      const savedTab = localStorage.getItem(WORKSHOP_TAB_KEY);
       if (savedTab && ["colors", "typography", "info"].includes(savedTab)) {
         activeTab = savedTab;
       }
@@ -235,7 +235,7 @@
     activeTab = tab;
     if (typeof localStorage !== "undefined") {
       try {
-        localStorage.setItem(LAB_TAB_KEY, tab);
+        localStorage.setItem(WORKSHOP_TAB_KEY, tab);
       } catch {}
     }
   }
@@ -291,9 +291,9 @@
     }
     if (typeof document !== "undefined") {
       if (userScheme === "auto") {
-        document.documentElement.removeAttribute("data-lab-scheme");
+        document.documentElement.removeAttribute("data-workshop-scheme");
       } else {
-        document.documentElement.setAttribute("data-lab-scheme", userScheme);
+        document.documentElement.setAttribute("data-workshop-scheme", userScheme);
       }
       requestAnimationFrame(syncFromDOM);
     }
@@ -632,7 +632,7 @@
     if (duplicate) {
       let tries = 0;
       const relay = setInterval(() => {
-        const first = window.StandardLab;
+        const first = window.StandardWorkshop;
         if (first) {
           if (open) first.open();
           if (pin) first.pin();
@@ -688,7 +688,7 @@
     };
     mql.addEventListener("change", onSchemeChange);
 
-    const restoreLabState = () => {
+    const restoreWorkshopState = () => {
       if (typeof document === "undefined") return;
 
       const savedScheme = sessionStorage.getItem("stnd-scheme");
@@ -696,10 +696,10 @@
         userScheme = savedScheme;
       }
       if (userScheme !== "auto") {
-        document.documentElement.setAttribute("data-lab-scheme", userScheme);
+        document.documentElement.setAttribute("data-workshop-scheme", userScheme);
       }
 
-      // Re-apply Lab theme (last word)
+      // Re-apply Workshop theme (last word)
       const savedTheme = sessionStorage.getItem("stnd-theme");
       if (savedTheme !== null) {
         if (savedTheme) {
@@ -785,17 +785,17 @@
       );
     };
 
-    restoreLabState();
+    restoreWorkshopState();
     syncHandlerVisibility();
     if (open) view = "open";
     if (pin) pinned = true;
     document.addEventListener("astro:after-swap", () => {
-      restoreLabState();
+      restoreWorkshopState();
       syncHandlerVisibility();
     });
 
     // Global API for dev toolbar compatibility
-    window.StandardLab = {
+    window.StandardWorkshop = {
       get state() {
         return view;
       },
@@ -833,12 +833,12 @@
         } else if (!pinned) {
           pinned = true;
         } else {
-          collapseLab();
+          collapseWorkshop();
         }
         return;
       }
 
-      // Toggle lab with Cmd/Ctrl+S (override default save shortcut)
+      // Toggle workshop with Cmd/Ctrl+S (override default save shortcut)
       if (mod && !e.shiftKey && e.key.toLowerCase() === "s") {
         e.preventDefault();
         view = view === "dormant" ? "open" : "dormant";
@@ -884,17 +884,17 @@
       if (view !== "open" || pinned) return;
       if (sidebarEl && e.composedPath().includes(sidebarEl)) return;
       if (
-        e.target.closest?.(".lab-open-btn") ||
-        e.target.closest?.("[data-lab-toggle]") ||
-        e.target.closest?.(".lab-handler") ||
-        e.target.closest?.(".lab-handler-top")
+        e.target.closest?.(".workshop-open-btn") ||
+        e.target.closest?.("[data-workshop-toggle]") ||
+        e.target.closest?.(".workshop-handler") ||
+        e.target.closest?.(".workshop-handler-top")
       )
         return;
       view = "dormant";
     }
 
     function onTriggerClick(e) {
-      if (e.target.closest?.("[data-lab-toggle]")) {
+      if (e.target.closest?.("[data-workshop-toggle]")) {
         e.preventDefault();
         view = view === "dormant" ? "open" : "dormant";
         if (view === "open") pinned = true;
@@ -912,9 +912,9 @@
         "data-theme",
         "data-color-mode",
         "class",
-        "data-lab-scheme",
-        "data-lab-handler",
-        "data-lab-no-handler",
+        "data-workshop-scheme",
+        "data-workshop-handler",
+        "data-workshop-no-handler",
       ],
     });
 
@@ -928,12 +928,12 @@
       document.removeEventListener("keydown", onKey);
       document.removeEventListener("click", onGlobalClick);
       window.removeEventListener("click", onTriggerClick);
-      document.removeEventListener("astro:after-swap", restoreLabState);
+      document.removeEventListener("astro:after-swap", restoreWorkshopState);
       window.removeEventListener("resize", onResize);
       window.removeEventListener("scroll", onScroll);
       mql.removeEventListener("change", onSchemeChange);
-      delete window.StandardLab;
-      delete window.__stndLabClaimed;
+      delete window.StandardWorkshop;
+      delete window.__stndWorkshopClaimed;
     };
   });
 
@@ -941,15 +941,15 @@
   // EFFECTS
   // =========================================================================
 
-  // Shrink the page only when the Lab is pinned open on wide screens
+  // Shrink the page only when the Workshop is pinned open on wide screens
   $effect(() => {
     if (duplicate) return;
     if (typeof document === "undefined") return;
     const el = document.documentElement;
     if (view === "open" && pinned) {
-      el.classList.add("lab-open");
+      el.classList.add("workshop-open");
     } else {
-      el.classList.remove("lab-open");
+      el.classList.remove("workshop-open");
     }
   });
 
@@ -1236,7 +1236,7 @@
     // E-ink state is often auto-detected or managed by client/eink.js
     // but here we allow manual override. We don't persist it to session
     // to avoid conflict with auto-detection on reload, or we could if desired.
-    // For now, let's treat it as a temporary override in the Lab.
+    // For now, let's treat it as a temporary override in the Workshop.
     window.toast?.(`E-Ink Mode ${eink ? "on" : "off"}`, "info");
   }
 
@@ -1263,7 +1263,7 @@
   // HANDLERS — Reset
   // =========================================================================
   async function resetAll() {
-    console.log("[Lab] Resetting all preferences...");
+    console.log("[Workshop] Resetting all preferences...");
     document.documentElement.removeAttribute("style");
     document.documentElement.removeAttribute("data-theme");
     document.documentElement.classList.remove("stnd-debug");
@@ -1275,7 +1275,7 @@
     // Clear theme preferences from storage
     localStorage.removeItem("stnd-theme-global"); // theme-utils persistence
     console.log(
-      "[Lab] localStorage after clear:",
+      "[Workshop] localStorage after clear:",
       localStorage.getItem("stnd-theme-global"),
     );
     document.cookie =
@@ -1296,7 +1296,7 @@
       storeDefaults();
     });
     window.toast?.info("All tokens reset");
-    console.log("[Lab] Reset complete");
+    console.log("[Workshop] Reset complete");
   }
 
   function toggleSection(key) {
@@ -1316,12 +1316,12 @@
 {#if handlerVisible && view === "dormant"}
 <button
   type="button"
-  class="item lab-open-btn m-0"
+  class="item workshop-open-btn m-0"
   class:modified={modCount > 0}
-  aria-label="Open Design Lab"
-  title="Open Design Lab ( ] )"
-  onpointerenter={hoverOpenLab}
-  onpointerleave={requestCloseLab}
+  aria-label="Open Design Workshop"
+  title="Open Design Workshop ( ] )"
+  onpointerenter={hoverOpenWorkshop}
+  onpointerleave={requestCloseWorkshop}
   onclick={() => {
     clearTimeout(openTimer);
     view = "open";
@@ -1344,7 +1344,7 @@
     />
   </svg>
   {#if modCount > 0}
-    <span class="lab-mod-dot" title="{modCount} active override(s)"></span>
+    <span class="workshop-mod-dot" title="{modCount} active override(s)"></span>
   {/if}
 </button>
 {/if}
@@ -1361,36 +1361,36 @@
       easing: customEasing,
       opacity: false,
     }}
-    class="panel lab-sidebar no-rhythm mt-0"
+    class="panel workshop-sidebar no-rhythm mt-0"
     data-position="right"
     data-panel
     data-pinned={pinned ? "" : undefined}
     role="dialog"
     tabindex="-1"
-    aria-label="Design Lab"
-    onpointerenter={cancelCloseLab}
-    onpointerleave={requestCloseLab}
+    aria-label="Design Workshop"
+    onpointerenter={cancelCloseWorkshop}
+    onpointerleave={requestCloseWorkshop}
   >
     <!-- ═══════════ HEADER ═══════════ -->
     <header class="panel-head">
-      <div class="lab-header-title">
+      <div class="workshop-header-title">
         <svg
           xmlns="http://www.w3.org/2000/svg"
           width="1.15em"
           height="1.15em"
           viewBox="0 0 256 256"
           fill="currentColor"
-          class="lab-flask-mark"
+          class="workshop-flask-mark"
           aria-hidden="true"
         >
           <path
             d="M221.6,199.77,160,96.92V40h8a8,8,0,0,0,0-16H88a8,8,0,0,0,0,16h8V96.92L34.4,199.77A16,16,0,0,0,48.13,224H207.87a16,16,0,0,0,13.73-24.23ZM110.86,103.25A7.93,7.93,0,0,0,112,99.14V40h32V99.14a7.93,7.93,0,0,0,1.14,4.11L183.36,167c-12.19,2.31-26.07-.37-41.19-8.19-19-9.82-35.87-12.48-50.25-8.23ZM48.13,208l24.51-40.91c11.79-4.76,25.75-2.66,43.1,6.31,15.65,8.09,30.12,11.66,43.18,10.67a63.36,63.36,0,0,0,15.46-3L207.87,208Z"
           />
         </svg>
-        <h2 class="panel-brand font-bold text-sm">stnd lab</h2>
-        {#if version}<span class="lab-version">v{version}</span>{/if}
+        <h2 class="panel-brand font-bold text-sm">stnd workshop</h2>
+        {#if version}<span class="workshop-version">v{version}</span>{/if}
       </div>
-      <div class="lab-header-meta">
+      <div class="workshop-header-meta">
         <span class="badge ghost small text-subtle" title="Viewport Width">
           {viewportW}px
         </span>
@@ -1411,16 +1411,16 @@
         <button
           class="smaller icon ghost"
           onclick={togglePinned}
-          aria-label={pinned ? "Unpin Lab (hover peek mode)" : "Pin Lab open"}
+          aria-label={pinned ? "Unpin Workshop (hover peek mode)" : "Pin Workshop open"}
           title={pinned ? "Pinned open — click to switch to hover peek" : "Hover peek — click to pin open"}
         >
           {pinned ? "●" : "○"}
         </button>
         <button
           class="smaller icon ghost"
-          onclick={collapseLab}
-          aria-label="Minimize Lab to top-right icon"
-          title="Collapse Lab ( ] )"
+          onclick={collapseWorkshop}
+          aria-label="Minimize Workshop to top-right icon"
+          title="Collapse Workshop ( ] )"
         >
           ✕
         </button>
@@ -1428,7 +1428,7 @@
     </header>
 
     <!-- TAB BAR (Reveal-style segmented control) -->
-    <div class="lab-tab-bar btn-group" role="tablist" aria-label="Lab sections">
+    <div class="workshop-tab-bar btn-group" role="tablist" aria-label="Workshop sections">
       <button
         class="small"
         role="tab"
@@ -1462,22 +1462,22 @@
     </div>
 
     <!-- ═══════════ SCROLLABLE BODY ═══════════ -->
-    <div class="panel-scroll lab-body">
+    <div class="panel-scroll workshop-body">
       {#if activeTab === "colors"}
         <!-- ─── THEME ─── -->
-      <section class="panel-group-block lab-section">
-        <button class="panel-group lab-section-head" onclick={() => toggleSection("theme")}>
-          <span class="lab-section-arrow" class:open={sectionsOpen.theme}
+      <section class="panel-group-block workshop-section">
+        <button class="panel-group workshop-section-head" onclick={() => toggleSection("theme")}>
+          <span class="workshop-section-arrow" class:open={sectionsOpen.theme}
             >▶</span
           >
-          <span class="lab-section-title">Theme</span>
+          <span class="workshop-section-title">Theme</span>
         </button>
         {#if sectionsOpen.theme}
-          <div class="lab-section-body" transition:slide>
-            <div class="lab-field">
-              <label class="lab-field-label" for="lab-preset">Preset</label>
+          <div class="workshop-section-body" transition:slide>
+            <div class="workshop-field">
+              <label class="workshop-field-label" for="workshop-preset">Preset</label>
               <select
-                id="lab-preset"
+                id="workshop-preset"
                 class="small w-full"
                 value={theme}
                 onchange={onThemeChange}
@@ -1494,24 +1494,24 @@
       </section>
 
       <!-- ─── COLORS ─── -->
-      <section class="panel-group-block lab-section">
+      <section class="panel-group-block workshop-section">
         <button
-          class="panel-group lab-section-head"
+          class="panel-group workshop-section-head"
           onclick={() => toggleSection("colors")}
         >
-          <span class="lab-section-arrow" class:open={sectionsOpen.colors}
+          <span class="workshop-section-arrow" class:open={sectionsOpen.colors}
             >▶</span
           >
-          <span class="lab-section-title">Colors</span>
+          <span class="workshop-section-title">Colors</span>
         </button>
         {#if sectionsOpen.colors}
-          <div class="lab-section-body" transition:slide>
-            <div class="lab-field">
-              <label class="lab-field-label" for="lab-bg-text">Background</label>
-              <div class="lab-color-row">
+          <div class="workshop-section-body" transition:slide>
+            <div class="workshop-field">
+              <label class="workshop-field-label" for="workshop-bg-text">Background</label>
+              <div class="workshop-color-row">
                 <button
                   type="button"
-                  class="lab-swatch"
+                  class="workshop-swatch"
                   class:active={activePicker === "bg"}
                   style="background-color: {seedBgHex};"
                   title="Toggle OKLCH background picker"
@@ -1519,7 +1519,7 @@
                   aria-label="Pick background color"
                 ></button>
                 <input
-                  id="lab-bg-text"
+                  id="workshop-bg-text"
                   type="text"
                   class="small w-full"
                   value={seedBg}
@@ -1530,12 +1530,12 @@
               </div>
             </div>
 
-            <div class="lab-field">
-              <label class="lab-field-label" for="lab-fg-text">Foreground</label>
-              <div class="lab-color-row">
+            <div class="workshop-field">
+              <label class="workshop-field-label" for="workshop-fg-text">Foreground</label>
+              <div class="workshop-color-row">
                 <button
                   type="button"
-                  class="lab-swatch"
+                  class="workshop-swatch"
                   class:active={activePicker === "fg"}
                   style="background-color: {seedFgHex};"
                   title="Toggle OKLCH foreground picker"
@@ -1543,7 +1543,7 @@
                   aria-label="Pick foreground color"
                 ></button>
                 <input
-                  id="lab-fg-text"
+                  id="workshop-fg-text"
                   type="text"
                   class="small w-full"
                   value={seedFg}
@@ -1554,12 +1554,12 @@
               </div>
             </div>
 
-            <div class="lab-field">
-              <label class="lab-field-label" for="lab-accent-text">Accent</label>
-              <div class="lab-color-row">
+            <div class="workshop-field">
+              <label class="workshop-field-label" for="workshop-accent-text">Accent</label>
+              <div class="workshop-color-row">
                 <button
                   type="button"
-                  class="lab-swatch"
+                  class="workshop-swatch"
                   class:active={activePicker === "accent"}
                   style="background-color: {seedAccentHex};"
                   title="Toggle OKLCH accent picker"
@@ -1567,7 +1567,7 @@
                   aria-label="Pick accent color"
                 ></button>
                 <input
-                  id="lab-accent-text"
+                  id="workshop-accent-text"
                   type="text"
                   class="small w-full"
                   value={seedAccent}
@@ -1593,15 +1593,15 @@
                   : activePicker === "fg"
                     ? FG_PRESETS
                     : ACCENT_PRESETS}
-              <div class="lab-picker-panel" transition:slide>
+              <div class="workshop-picker-panel" transition:slide>
                 <header>
-                  <div class="lab-picker-title">
-                    <span class="lab-picker-role"
+                  <div class="workshop-picker-title">
+                    <span class="workshop-picker-role"
                       >{ROLE_LABEL[activePicker]}</span
                     >
-                    <span class="lab-picker-hex">{curHex}</span>
+                    <span class="workshop-picker-hex">{curHex}</span>
                   </div>
-                  <div class="lab-picker-actions">
+                  <div class="workshop-picker-actions">
                     <button
                       type="button"
                       class="smaller ghost"
@@ -1650,7 +1650,7 @@
 
                 <!-- 2D Lightness x Chroma Color Plane -->
                 <div
-                  class="lab-plane-wrapper"
+                  class="workshop-plane-wrapper"
                   role="slider"
                   tabindex="0"
                   aria-label="Lightness and Chroma 2D plane"
@@ -1665,10 +1665,10 @@
                     bind:this={pickerCanvasEl}
                     width="240"
                     height="110"
-                    class="lab-plane-canvas"
+                    class="workshop-plane-canvas"
                   ></canvas>
                   <div
-                    class="lab-plane-thumb"
+                    class="workshop-plane-thumb"
                     style="left: {(curOklch.C / MAX_CHROMA) *
                       100}%; top: {(1 - curOklch.L) *
                       100}%; background-color: {curHex};"
@@ -1676,10 +1676,10 @@
                 </div>
 
                 <!-- Perceptual OKLCH Sliders -->
-                <div class="lab-picker-sliders">
+                <div class="workshop-picker-sliders">
                   <!-- Lightness Slider -->
-                  <div class="lab-picker-slider-row">
-                    <span class="lab-slider-label">L</span>
+                  <div class="workshop-picker-slider-row">
+                    <span class="workshop-slider-label">L</span>
                     <input
                       type="range"
                       min="0"
@@ -1689,14 +1689,14 @@
                       style="background: linear-gradient(to right, oklch(0 {curOklch.C} {curOklch.h}), oklch(0.5 {curOklch.C} {curOklch.h}), oklch(1 {curOklch.C} {curOklch.h}));"
                       oninput={(e) => onSliderInput(activePicker, "L", e)}
                     />
-                    <span class="lab-slider-val"
+                    <span class="workshop-slider-val"
                       >{Math.round(curOklch.L * 100)}%</span
                     >
                   </div>
 
                   <!-- Chroma Slider -->
-                  <div class="lab-picker-slider-row">
-                    <span class="lab-slider-label">C</span>
+                  <div class="workshop-picker-slider-row">
+                    <span class="workshop-slider-label">C</span>
                     <input
                       type="range"
                       min="0"
@@ -1707,31 +1707,31 @@
                         0.5} {curOklch.h}), oklch({curOklch.L} {MAX_CHROMA} {curOklch.h}));"
                       oninput={(e) => onSliderInput(activePicker, "C", e)}
                     />
-                    <span class="lab-slider-val">{curOklch.C.toFixed(3)}</span>
+                    <span class="workshop-slider-val">{curOklch.C.toFixed(3)}</span>
                   </div>
 
                   <!-- Hue Slider -->
-                  <div class="lab-picker-slider-row">
-                    <span class="lab-slider-label">H</span>
+                  <div class="workshop-picker-slider-row">
+                    <span class="workshop-slider-label">H</span>
                     <input
                       type="range"
-                      class="lab-range-h"
+                      class="workshop-range-h"
                       min="0"
                       max="360"
                       step="1"
                       value={curOklch.h}
                       oninput={(e) => onSliderInput(activePicker, "h", e)}
                     />
-                    <span class="lab-slider-val">{Math.round(curOklch.h)}°</span>
+                    <span class="workshop-slider-val">{Math.round(curOklch.h)}°</span>
                   </div>
                 </div>
 
                 <!-- Palette Presets -->
-                <div class="lab-picker-presets">
+                <div class="workshop-picker-presets">
                   {#each presets as p}
                     <button
                       type="button"
-                      class="lab-preset-dot"
+                      class="workshop-preset-dot"
                       title={p.label}
                       style="background-color: {p.value};"
                       onclick={() => applyPreset(activePicker, p.value)}
@@ -1745,21 +1745,21 @@
       </section>
       {:else if activeTab === "typography"}
       <!-- ─── TYPOGRAPHY ─── -->
-      <section class="panel-group-block lab-section">
+      <section class="panel-group-block workshop-section">
         <button
-          class="panel-group lab-section-head"
+          class="panel-group workshop-section-head"
           onclick={() => toggleSection("typography")}
         >
-          <span class="lab-section-arrow" class:open={sectionsOpen.typography}
+          <span class="workshop-section-arrow" class:open={sectionsOpen.typography}
             >▶</span
           >
-          <span class="lab-section-title">Typography</span>
+          <span class="workshop-section-title">Typography</span>
         </button>
         {#if sectionsOpen.typography}
-          <div class="lab-section-body" transition:slide>
+          <div class="workshop-section-body" transition:slide>
             {#snippet fontField(inputId, labelText, token, currentValue)}
-              <div class="lab-field lab-font-field">
-                <label class="lab-field-label" for={inputId}>{labelText}</label>
+              <div class="workshop-field workshop-font-field">
+                <label class="workshop-field-label" for={inputId}>{labelText}</label>
 
                 <Combobox
                   options={FONTS.map((f) => ({ label: f, value: f }))}
@@ -1774,7 +1774,7 @@
                   preview={true}
                   previewDebounce={60}
                   loadFont={(name) => loadGoogleFont(name)}
-                  class="lab-font-combobox"
+                  class="workshop-font-combobox"
                   aria-controls={inputId}
                   onpreview={(e) =>
                     previewFont(token, e.detail?.value, currentValue)}
@@ -1786,36 +1786,36 @@
             {/snippet}
 
             {@render fontField(
-              "lab-font-body",
+              "workshop-font-body",
               "Body",
               "--font-text",
               fontText,
             )}
             {@render fontField(
-              "lab-font-head",
+              "workshop-font-head",
               "Headings",
               "--font-header",
               fontHeader,
             )}
             {@render fontField(
-              "lab-font-ui",
+              "workshop-font-ui",
               "Interface",
               "--font-interface",
               fontInterface,
             )}
             {@render fontField(
-              "lab-font-mono",
+              "workshop-font-mono",
               "Monospace",
               "--font-monospace",
               fontMono,
             )}
-            <div class="lab-field">
-              <label class="lab-field-label" for="lab-font-size"
+            <div class="workshop-field">
+              <label class="workshop-field-label" for="workshop-font-size"
                 >Font Size</label
               >
-              <div class="lab-slider-wrapper">
+              <div class="workshop-slider-wrapper">
                 <input
-                  id="lab-font-size"
+                  id="workshop-font-size"
                   type="range"
                   value={fontSize}
                   min="0.75"
@@ -1824,16 +1824,16 @@
                   style="--slider-value: {((fontSize - 0.75) / (1.5 - 0.75)) * 100}%;"
                   oninput={onFontSizeInput}
                 />
-                <span class="lab-readout">{fontSize.toFixed(2)}rem</span>
+                <span class="workshop-readout">{fontSize.toFixed(2)}rem</span>
               </div>
             </div>
-            <div class="lab-field">
-              <label class="lab-field-label" for="lab-line-height"
+            <div class="workshop-field">
+              <label class="workshop-field-label" for="workshop-line-height"
                 >Density</label
               >
-              <div class="lab-slider-wrapper">
+              <div class="workshop-slider-wrapper">
                 <input
-                  id="lab-line-height" title="--density: sets vertical cadence and line-height (1.35 to 1.75)"
+                  id="workshop-line-height" title="--density: sets vertical cadence and line-height (1.35 to 1.75)"
                   type="range"
                   value={lineHeight}
                   min="1.35"
@@ -1842,16 +1842,16 @@
                   style="--slider-value: {((lineHeight - 1.35) / (1.75 - 1.35)) * 100}%;"
                   oninput={onLineHeightInput}
                 />
-                <span class="lab-readout">{lineHeight.toFixed(2)}</span>
+                <span class="workshop-readout">{lineHeight.toFixed(2)}</span>
               </div>
             </div>
-            <div class="lab-field">
-              <label class="lab-field-label" for="lab-ratio"
+            <div class="workshop-field">
+              <label class="workshop-field-label" for="workshop-ratio"
                 >Ratio</label
               >
-              <div class="lab-slider-wrapper">
+              <div class="workshop-slider-wrapper">
                 <input
-                  id="lab-ratio" title="--ratio: modular scale factor"
+                  id="workshop-ratio" title="--ratio: modular scale factor"
                   type="range"
                   value={ratio}
                   min="1"
@@ -1860,14 +1860,14 @@
                   style="--slider-value: {((ratio - 1) / (2 - 1)) * 100}%;"
                   oninput={onRatioInput}
                 />
-                <span class="lab-readout">{ratio.toFixed(2)}</span>
+                <span class="workshop-readout">{ratio.toFixed(2)}</span>
               </div>
             </div>
-            <div class="lab-field">
-              <label class="lab-field-label" for="lab-gap-body">Body Gap</label>
-              <div class="lab-slider-wrapper">
+            <div class="workshop-field">
+              <label class="workshop-field-label" for="workshop-gap-body">Body Gap</label>
+              <div class="workshop-slider-wrapper">
                 <input
-                  id="lab-gap-body"
+                  id="workshop-gap-body"
                   type="range"
                   value={gapBody}
                   min="0"
@@ -1876,16 +1876,16 @@
                   style="--slider-value: {((gapBody - 0) / (4 - 0)) * 100}%;"
                   oninput={onGapInput}
                 />
-                <span class="lab-readout">{gapBody.toFixed(2)}x</span>
+                <span class="workshop-readout">{gapBody.toFixed(2)}x</span>
               </div>
             </div>
-            <div class="lab-field">
-              <label class="lab-field-label" for="lab-rhythm-gap"
+            <div class="workshop-field">
+              <label class="workshop-field-label" for="workshop-rhythm-gap"
                 >Block rhythm</label
               >
-              <div class="lab-slider-wrapper">
+              <div class="workshop-slider-wrapper">
                 <input
-                  id="lab-rhythm-gap" title="--rhythm-block-scale: the space around tables, cards and figures, as a multiple of the text gap"
+                  id="workshop-rhythm-gap" title="--rhythm-block-scale: the space around tables, cards and figures, as a multiple of the text gap"
                   type="range"
                   value={rhythmGap}
                   min="1"
@@ -1894,14 +1894,14 @@
                   style="--slider-value: {((rhythmGap - 1) / (4 - 1)) * 100}%;"
                   oninput={onRhythmGapInput}
                 />
-                <span class="lab-readout">{rhythmGap.toFixed(2)}x</span>
+                <span class="workshop-readout">{rhythmGap.toFixed(2)}x</span>
               </div>
             </div>
-            <div class="lab-field">
-              <label class="lab-field-label" for="lab-radius">Radius</label>
-              <div class="lab-slider-wrapper">
+            <div class="workshop-field">
+              <label class="workshop-field-label" for="workshop-radius">Radius</label>
+              <div class="workshop-slider-wrapper">
                 <input
-                  id="lab-radius"
+                  id="workshop-radius"
                   type="range"
                   value={radius}
                   min="0"
@@ -1910,7 +1910,7 @@
                   style="--slider-value: {((radius - 0) / (4 - 0)) * 100}%;"
                   oninput={onRadiusInput}
                 />
-                <span class="lab-readout">{radius.toFixed(2)}x</span>
+                <span class="workshop-readout">{radius.toFixed(2)}x</span>
               </div>
             </div>
           </div>
@@ -1918,18 +1918,18 @@
       </section>
       {:else if activeTab === "info"}
       <!-- ─── DEBUG ─── -->
-      <section class="panel-group-block lab-section">
-        <button class="panel-group lab-section-head" onclick={() => toggleSection("debug")}>
-          <span class="lab-section-arrow" class:open={sectionsOpen.debug}
+      <section class="panel-group-block workshop-section">
+        <button class="panel-group workshop-section-head" onclick={() => toggleSection("debug")}>
+          <span class="workshop-section-arrow" class:open={sectionsOpen.debug}
             >▶</span
           >
-          <span class="lab-section-title">Debug</span>
+          <span class="workshop-section-title">Debug</span>
         </button>
         {#if sectionsOpen.debug}
-          <div class="lab-section-body" transition:slide>
-            <label class="lab-toggle" for="lab-debug-overlays">
+          <div class="workshop-section-body" transition:slide>
+            <label class="workshop-toggle" for="workshop-debug-overlays">
               <input
-                id="lab-debug-overlays"
+                id="workshop-debug-overlays"
                 type="checkbox"
                 checked={debug}
                 onchange={onDebugToggle}
@@ -1937,7 +1937,7 @@
               <span>Debug Overlays</span>
               <kbd>⇧⌘D</kbd>
             </label>
-            <div class="lab-field mt-half">
+            <div class="workshop-field mt-half">
               <button
                 class="small secondary w-full"
                 onclick={() => {
@@ -1950,7 +1950,7 @@
                   userScheme = "auto";
                   modified = new Set();
                   document.documentElement.removeAttribute("data-theme");
-                  document.documentElement.removeAttribute("data-lab-scheme");
+                  document.documentElement.removeAttribute("data-workshop-scheme");
                   document.documentElement.removeAttribute("style");
                   requestAnimationFrame(syncFromDOM);
                   window.toast?.("Preferences cleared", "info");
@@ -1964,15 +1964,15 @@
       </section>
 
       <!-- ─── LINKS ─── -->
-      <section class="panel-group-block lab-section">
-        <button class="panel-group lab-section-head" onclick={() => toggleSection("links")}>
-          <span class="lab-section-arrow" class:open={sectionsOpen.links}
+      <section class="panel-group-block workshop-section">
+        <button class="panel-group workshop-section-head" onclick={() => toggleSection("links")}>
+          <span class="workshop-section-arrow" class:open={sectionsOpen.links}
             >▶</span
           >
-          <span class="lab-section-title">Links</span>
+          <span class="workshop-section-title">Links</span>
         </button>
         {#if sectionsOpen.links}
-          <div class="lab-section-body" transition:slide>
+          <div class="workshop-section-body" transition:slide>
             <ul class="list no-rhythm">
               <li>
                 <a
@@ -2030,18 +2030,18 @@
 <style>
   /* ═══════════ DESIGN CONSTANTS ═══════════ */
   :root {
-    --lab-font-size: 12px;
-    --lab-sidebar-w: 304px;
+    --workshop-font-size: 12px;
+    --workshop-sidebar-w: 304px;
   }
 
   /* ═══════════ TOP-RIGHT STICKY FLASK TRIGGER ═══════════ */
-  :global(:root[data-lab-handler="false"]) .lab-open-btn,
-  :global(:root[data-lab-no-handler]) .lab-open-btn {
+  :global(:root[data-workshop-handler="false"]) .workshop-open-btn,
+  :global(:root[data-workshop-no-handler]) .workshop-open-btn {
     display: none !important;
     pointer-events: none !important;
   }
 
-  .lab-open-btn {
+  .workshop-open-btn {
     position: fixed;
     z-index: var(--z-header, 900);
     top: calc(var(--window-inset, 8px) + env(safe-area-inset-top, 0px));
@@ -2064,15 +2064,15 @@
       transform var(--transition-fast),
       box-shadow var(--transition-fast);
   }
-  .lab-open-btn:hover {
+  .workshop-open-btn:hover {
     color: var(--color-foreground);
     background: var(--color-surface-overlay);
     box-shadow: var(--shadow-lg), var(--panel-edge);
   }
-  .lab-open-btn.modified {
+  .workshop-open-btn.modified {
     color: var(--color-accent);
   }
-  .lab-mod-dot {
+  .workshop-mod-dot {
     position: absolute;
     top: 4px;
     right: 4px;
@@ -2083,9 +2083,9 @@
   }
 
   /* ═══════════ RIGHT SIDEBAR PANE (Native .panel primitive) ═══════════ */
-  .lab-sidebar {
-    --panel-width: var(--lab-sidebar-w, 304px);
-    width: var(--lab-sidebar-w, 304px);
+  .workshop-sidebar {
+    --panel-width: var(--workshop-sidebar-w, 304px);
+    width: var(--workshop-sidebar-w, 304px);
     /* Ensure the sidebar stays fully opaque and never animates opacity */
     opacity: 1 !important;
 
@@ -2094,7 +2094,7 @@
     }
   }
 
-  .lab-sidebar * {
+  .workshop-sidebar * {
     box-sizing: border-box;
     transition: opacity 0s !important;
   }
@@ -2110,18 +2110,18 @@
     padding-bottom: var(--space-d4);
     border-bottom: 1px solid var(--color-border);
   }
-  .lab-header-title {
+  .workshop-header-title {
     display: flex;
     align-items: center;
     gap: var(--space-d5);
     flex: 1;
     min-width: 0;
   }
-  .lab-flask-mark {
+  .workshop-flask-mark {
     color: var(--color-accent);
     flex-shrink: 0;
   }
-  .lab-header-title h2 {
+  .workshop-header-title h2 {
     font-family: var(--font-interface);
     font-size: var(--scale-d2);
     font-weight: var(--font-weight-bold);
@@ -2129,26 +2129,26 @@
     margin: 0;
     line-height: 1;
   }
-  .lab-version {
+  .workshop-version {
     font-size: var(--scale-d3);
     color: var(--color-subtle);
     font-family: var(--font-monospace);
   }
-  .lab-header-meta {
+  .workshop-header-meta {
     display: flex;
     align-items: center;
     gap: var(--space-d4);
   }
 
   /* ═══════════ TAB BAR (Reveal-style Segmented Control) ═══════════ */
-  .lab-tab-bar {
+  .workshop-tab-bar {
     display: flex;
     width: 100%;
     margin-top: var(--space-d4);
     margin-bottom: var(--space-d4);
     flex-shrink: 0;
   }
-  .lab-tab-bar > button {
+  .workshop-tab-bar > button {
     flex: 1;
     display: inline-flex;
     align-items: center;
@@ -2161,7 +2161,7 @@
   }
 
   /* ═══════════ SCROLLABLE BODY ═══════════ */
-  .panel-scroll.lab-body {
+  .panel-scroll.workshop-body {
     flex: 1;
     overflow-y: auto;
     overflow-x: hidden;
@@ -2172,24 +2172,24 @@
     padding: var(--space-d4) 0;
     -webkit-overflow-scrolling: touch;
   }
-  .panel-scroll.lab-body::-webkit-scrollbar {
+  .panel-scroll.workshop-body::-webkit-scrollbar {
     width: 4px;
   }
-  .panel-scroll.lab-body::-webkit-scrollbar-track {
+  .panel-scroll.workshop-body::-webkit-scrollbar-track {
     background: transparent;
   }
-  .panel-scroll.lab-body::-webkit-scrollbar-thumb {
+  .panel-scroll.workshop-body::-webkit-scrollbar-thumb {
     background: color-mix(in srgb, var(--color-foreground) 15%, transparent);
     border-radius: 2px;
   }
 
   /* ═══════════ SECTIONS (Reveal Collapsible Group style) ═══════════ */
-  .lab-section {
+  .workshop-section {
     display: flex;
     flex-direction: column;
     gap: 0;
   }
-  .lab-section-head {
+  .workshop-section-head {
     all: unset;
     display: flex;
     align-items: center;
@@ -2208,10 +2208,10 @@
     background: transparent;
     transition: color var(--transition-fast);
   }
-  .lab-section-head:hover {
+  .workshop-section-head:hover {
     color: var(--color-foreground);
   }
-  .lab-section-head::after {
+  .workshop-section-head::after {
     content: "";
     flex: 1;
     height: 1px;
@@ -2220,7 +2220,7 @@
     margin-left: var(--space-d2);
   }
 
-  .lab-section-arrow {
+  .workshop-section-arrow {
     font-size: var(--scale-d4);
     color: var(--color-subtle);
     transition: transform var(--transition-fast);
@@ -2229,11 +2229,11 @@
     align-items: center;
     justify-content: center;
   }
-  .lab-section-arrow.open {
+  .workshop-section-arrow.open {
     transform: rotate(90deg);
   }
 
-  .lab-section-title {
+  .workshop-section-title {
     font-size: inherit;
     font-weight: inherit;
     letter-spacing: inherit;
@@ -2241,7 +2241,7 @@
     white-space: nowrap;
   }
 
-  .lab-section-body {
+  .workshop-section-body {
     padding: var(--space-d3) 0 var(--space-d2) var(--space-d2);
     display: flex;
     flex-direction: column;
@@ -2249,18 +2249,18 @@
   }
 
   /* ═══════════ FIELDS (Reveal SliderRow style) ═══════════ */
-  .lab-field {
+  .workshop-field {
     display: flex;
     align-items: center;
     gap: var(--space-d3);
     min-height: 24px;
     margin-bottom: var(--space-d4);
   }
-  .lab-field:last-child {
+  .workshop-field:last-child {
     margin-bottom: 0;
   }
 
-  .lab-field-label {
+  .workshop-field-label {
     width: 5.5rem;
     flex-shrink: 0;
     font-size: var(--scale-d4);
@@ -2275,18 +2275,18 @@
   }
 
   /* ═══════════ COLOR ROW & SWATCH ═══════════ */
-  .lab-color-row {
+  .workshop-color-row {
     display: flex;
     align-items: center;
     gap: var(--space-d3);
     flex: 1;
     min-width: 0;
   }
-  .lab-color-row input {
+  .workshop-color-row input {
     flex: 1;
     min-width: 0;
   }
-  .lab-swatch {
+  .workshop-swatch {
     all: unset;
     width: var(--space);
     height: var(--space);
@@ -2298,15 +2298,15 @@
     box-sizing: border-box;
     transition: box-shadow var(--transition-fast), transform var(--transition-fast);
   }
-  .lab-swatch:hover {
+  .workshop-swatch:hover {
     transform: scale(1.05);
   }
-  .lab-swatch.active {
+  .workshop-swatch.active {
     box-shadow: 0 0 0 2px var(--color-accent);
   }
 
   /* ═══════════ OKLCH COLOR PICKER ═══════════ */
-  .lab-picker-panel {
+  .workshop-picker-panel {
     margin-top: var(--space-d2);
     margin-bottom: var(--space-d2);
     padding: var(--space-d3);
@@ -2319,39 +2319,39 @@
     gap: var(--space-d3);
   }
 
-  .lab-picker-panel header {
+  .workshop-picker-panel header {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: var(--space-d4);
   }
 
-  .lab-picker-title {
+  .workshop-picker-title {
     display: flex;
     align-items: baseline;
     gap: var(--space-d4);
   }
 
-  .lab-picker-role {
+  .workshop-picker-role {
     font-size: var(--scale-d4);
     font-weight: 600;
     text-transform: uppercase;
     color: var(--color-muted);
   }
 
-  .lab-picker-hex {
+  .workshop-picker-hex {
     font-size: var(--scale-d4);
     color: var(--color-foreground);
     font-family: var(--font-monospace);
   }
 
-  .lab-picker-actions {
+  .workshop-picker-actions {
     display: flex;
     align-items: center;
     gap: var(--space-d6);
   }
 
-  .lab-plane-wrapper {
+  .workshop-plane-wrapper {
     position: relative;
     width: 100%;
     height: 110px;
@@ -2364,13 +2364,13 @@
     border: var(--border);
   }
 
-  .lab-plane-canvas {
+  .workshop-plane-canvas {
     width: 100%;
     height: 100%;
     display: block;
   }
 
-  .lab-plane-thumb {
+  .workshop-plane-thumb {
     position: absolute;
     width: var(--space-d2);
     height: var(--space-d2);
@@ -2381,34 +2381,34 @@
     pointer-events: none;
   }
 
-  .lab-picker-sliders {
+  .workshop-picker-sliders {
     display: flex;
     flex-direction: column;
     gap: var(--space-d4);
   }
 
-  .lab-picker-slider-row {
+  .workshop-picker-slider-row {
     display: grid;
     grid-template-columns: var(--space-d2) 1fr var(--space-2);
     align-items: center;
     gap: var(--space-d4);
   }
 
-  .lab-slider-label {
+  .workshop-slider-label {
     font-size: var(--scale-d4);
     font-weight: 600;
     color: var(--color-muted);
     text-align: center;
   }
 
-  .lab-slider-val {
+  .workshop-slider-val {
     font-size: var(--scale-d4);
     color: var(--color-foreground);
     text-align: right;
     font-family: var(--font-monospace);
   }
 
-  .lab-range-h {
+  .workshop-range-h {
     background: linear-gradient(
       to right,
       oklch(0.7 0.18 0),
@@ -2422,7 +2422,7 @@
   }
 
 
-  .lab-picker-presets {
+  .workshop-picker-presets {
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-d4);
@@ -2430,7 +2430,7 @@
     border-top: var(--border);
   }
 
-  .lab-preset-dot {
+  .workshop-preset-dot {
     all: unset;
     width: var(--space-d2);
     height: var(--space-d2);
@@ -2442,12 +2442,12 @@
     box-sizing: border-box;
   }
 
-  .lab-preset-dot:hover {
+  .workshop-preset-dot:hover {
     transform: scale(1.15);
   }
 
   /* ═══════════ SLIDERS & READOUT ═══════════ */
-  .lab-readout {
+  .workshop-readout {
     font-family: var(--font-monospace);
     font-size: var(--scale-d3);
     color: var(--color-subtle);
@@ -2456,18 +2456,18 @@
   }
 
   /* ═══════════ FONT DROPDOWN ═══════════ */
-  .lab-font-field {
+  .workshop-font-field {
     position: relative;
   }
 
-  .lab-slider-wrapper {
+  .workshop-slider-wrapper {
     display: flex;
     align-items: center;
     gap: var(--space-d3);
     flex: 1;
     min-width: 0;
   }
-  .lab-slider-wrapper input[type="range"] {
+  .workshop-slider-wrapper input[type="range"] {
     flex: 1;
     min-width: 0;
   }
@@ -2488,7 +2488,7 @@
 
   /* ═══════════ RESPONSIVE ═══════════ */
   @media (max-width: 480px) {
-    .lab-sidebar {
+    .workshop-sidebar {
       top: 0;
       right: 0;
       width: 100vw;
@@ -2497,21 +2497,21 @@
     }
   }
   @media print {
-    .lab-open-btn,
-    .lab-sidebar {
+    .workshop-open-btn,
+    .workshop-sidebar {
       display: none !important;
     }
   }
 
   /* ═══════════ GLOBAL SCHEME OVERRIDES ═══════════ */
-  :global(:root[data-lab-scheme="dark"]) {
+  :global(:root[data-workshop-scheme="dark"]) {
     color-scheme: dark;
   }
-  :global(:root[data-lab-scheme="light"]) {
+  :global(:root[data-workshop-scheme="light"]) {
     color-scheme: light;
   }
-  /* Combobox styles tuned for the Lab panel — make the combobox visually match lab inputs */
-  :global(.lab-font-combobox .std-combobox-trigger) {
+  /* Combobox styles tuned for the Workshop panel — make the combobox visually match workshop inputs */
+  :global(.workshop-font-combobox .std-combobox-trigger) {
     width: 100%;
     padding: calc(var(--space-d3) - 2px) var(--space-d4);
     font-size: var(--scale-d4);
@@ -2527,13 +2527,13 @@
     justify-content: space-between;
   }
 
-  :global(.lab-font-combobox .std-combobox-trigger .truncate) {
+  :global(.workshop-font-combobox .std-combobox-trigger .truncate) {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
-  :global(.lab-font-combobox .std-combobox-popover) {
+  :global(.workshop-font-combobox .std-combobox-popover) {
     left: 0;
     right: 0;
     min-width: 100%;
@@ -2546,12 +2546,12 @@
     z-index: 120;
   }
 
-  /* Make the search input inside the popover feel compact like lab inputs */
-  :global(.lab-font-combobox .std-combobox-header) {
+  /* Make the search input inside the popover feel compact like workshop inputs */
+  :global(.workshop-font-combobox .std-combobox-header) {
     padding: 0 var(--space-d4) var(--space-d3);
     margin-bottom: var(--space-d2);
   }
-  :global(.lab-font-combobox .std-combobox-header input) {
+  :global(.workshop-font-combobox .std-combobox-header input) {
     font-size: var(--scale-d2);
     padding: var(--space-half) 0;
     width: 100%;
@@ -2560,8 +2560,8 @@
     outline: none;
   }
 
-  /* Ensure options are comfortably spaced in the Lab */
-  :global(.lab-font-combobox .std-combobox-listbox .std-menu-item) {
+  /* Ensure options are comfortably spaced in the Workshop */
+  :global(.workshop-font-combobox .std-combobox-listbox .std-menu-item) {
     padding: var(--space-d2) var(--space-d4);
     font-size: var(--scale-d2);
   }

@@ -32,7 +32,7 @@
  * @property {variable} --titlebar-height Title-bar band height centered on window traffic lights (`41.5px`).
  * @property {variable} --panel-width Default width of application floating side panels (`var(--space-10, 20rem)`).
  * @property {variable} --panel-left-width Dynamic horizontal left page inset when a left panel is open (`0px`).
- * @property {variable} --panel-right-width Dynamic horizontal right page inset when a right panel or lab is open (`0px`).
+ * @property {variable} --panel-right-width Dynamic horizontal right page inset when a right panel or workshop is open (`0px`).
  */
 @property --panel-left-width {
   syntax: "<length>";
@@ -83,11 +83,11 @@
     --page-padding-left: var(--space-2, 1rem);
   }
 
-  :root:has([data-panel][data-position="right"]:not([data-folded]):not(.lab-sidebar)),
-  :root:has([data-stnd-panel][data-position="right"]:not([data-folded]):not(.lab-sidebar)),
-  :root:has(.panel[data-position="right"]:not([data-folded]):not(.lab-sidebar)),
-  :root.lab-open {
-    --panel-right-width: calc(var(--lab-sidebar-w, 304px) + var(--window-inset, 8px) * 2);
+  :root:has([data-panel][data-position="right"]:not([data-folded]):not(.workshop-sidebar)),
+  :root:has([data-stnd-panel][data-position="right"]:not([data-folded]):not(.workshop-sidebar)),
+  :root:has(.panel[data-position="right"]:not([data-folded]):not(.workshop-sidebar)),
+  :root.workshop-open {
+    --panel-right-width: calc(var(--workshop-sidebar-w, 304px) + var(--window-inset, 8px) * 2);
     --page-padding-right: var(--space-2, 1rem);
   }
 

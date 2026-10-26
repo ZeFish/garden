@@ -1,16 +1,16 @@
 {
-  "name": "@stnd/lab",
+  "name": "@stnd/workshop",
   "version": "1.12.6",
   "type": "module",
-  "svelte": "./Lab.svelte",
+  "svelte": "./Workshop.svelte",
   "author": "Francis Fontaine",
   "license": "MIT",
   "exports": {
     ".": {
-      "svelte": "./Lab.svelte",
-      "default": "./Lab.svelte"
+      "svelte": "./Workshop.svelte",
+      "default": "./Workshop.svelte"
     },
-    "./Lab.svelte": "./Lab.svelte",
+    "./Workshop.svelte": "./Workshop.svelte",
     "./*": "./*"
   },
   "scripts": {

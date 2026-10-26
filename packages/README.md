@@ -163,7 +163,7 @@ sort by description
 ## What’s next — open
 
 - [x] Add audit frontmatter to the remaining package READMEs so the care board can sort the whole framework by review date instead of only a subset. [priority:: 4] [token_scale:: 3] [created:: 2026-07-14] [area:: audit]
-- [x] Expand the thin package READMEs (`@stnd/art`, `@stnd/dom`, `@stnd/lab`, `@stnd/views`, `@stnd/layout`, `@stnd/loader`, `@stnd/ai`, `@stnd/client`, `@stnd/server`, `@stnd/cloudflare`, `@stnd/icon`, `@stnd/utils`) so the Manual and the package registry stop feeling uneven. [priority:: 4] [token_scale:: 4] [created:: 2026-07-14] [area:: docs]
+- [x] Expand the thin package READMEs (`@stnd/art`, `@stnd/dom`, `@stnd/workshop`, `@stnd/views`, `@stnd/layout`, `@stnd/loader`, `@stnd/ai`, `@stnd/client`, `@stnd/server`, `@stnd/cloudflare`, `@stnd/icon`, `@stnd/utils`) so the Manual and the package registry stop feeling uneven. [priority:: 4] [token_scale:: 4] [created:: 2026-07-14] [area:: docs]
 - [x] Verify the loader family after the npm-safe rename (`@stnd/loader-vault`, `@stnd/loader-notion`) so docs, release wiring, and package expectations all stay aligned. [priority:: 4] [token_scale:: 3] [created:: 2026-07-14] [area:: release]
 - [ ] Define the preset matrix more explicitly (`core` vs curated presets like Garden / Standard) so package boundaries stay readable for humans and agents. [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: architecture]
 - [ ] Fold `@stnd/views` into `packages/launcher` (its views are built only for the launcher, not bare-HTML primitives like `@stnd/ui`) — or rename it to say what it really is. Decide, then execute in one pass (law #1: no compat aliases). [priority:: 3] [token_scale:: 3] [created:: 2026-07-15] [area:: architecture]
@@ -220,7 +220,7 @@ Every package remains self-documenting through its own `README.md`; this table i
 | `@stnd/fonts` | Curated typography packages and self-hosted font loading modules. | [README](fonts/README.md) |
 | `@stnd/icon` | Dynamic SVG parser and responsive icon loader components. | [README](icon/README.md) |
 | `@stnd/ingest` | Document processing pipeline: DOCX, PDF, and HTML-to-Markdown ingestion. | [README](ingest/README.md) |
-| `@stnd/lab` | Development toolbar application for inspecting CSS tokens. | [README](lab/README.md) |
+| `@stnd/workshop` | Development toolbar application for inspecting CSS tokens. | [README](workshop/README.md) |
 | `@stnd/launcher` | Svelte command palette launcher and index scanner. | [README](launcher/README.md) |
 | `@stnd/layout` | Base layouts: document meta wraps, base frames, and encryption envelopes. | [README](layout/README.md) |
 | `@stnd/loader` | Astro content loader helpers and vault sync integrations. | [README](loader/README.md) |

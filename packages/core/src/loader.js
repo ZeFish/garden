@@ -514,7 +514,7 @@ export async function loadModules({
     //   hooks: {
     //     // UI into zones (use `ui` key)
     //     "stnd:base":   ["./Toast.astro"],
-    //     "stnd:client": [{ ui: "@stnd/lab/Lab.svelte", meta: { "client:load": true } }],
+    //     "stnd:client": [{ ui: "@stnd/workshop/Workshop.svelte", meta: { "client:load": true } }],
     //
     //     // Lifecycle hooks and JS action handlers
     //     "astro:build:done": [{ action: "./on-build.js" }],

@@ -4,7 +4,7 @@
  * @description System-layer mount point rendered once per page, right after
  * `</body>` in `<Base>`. Renders external module CDN assets, the Gold
  * Standard module Hook zones (`stnd:base` for static Astro components like
- * Toast/Confetti, `stnd:client` for hydrated Svelte components like Lab), the
+ * Toast/Confetti, `stnd:client` for hydrated Svelte components like Workshop), the
  * module store/scripts bundle, and a global `standard:ready` boot event. Not
  * meant to be used outside `<Base>`.
  */
@@ -51,7 +51,7 @@ const { activeScopes } = Astro.props as Props;
   <!-- Static system components: Toast, Confetti (Astro SSR, zero JS overhead) -->
   <Hook zone="stnd:base" activeScopes={activeScopes} />
 
-  <!-- Hydrated system components: Lab, DropZone, Graft, etc. (Svelte, client-side) -->
+  <!-- Hydrated system components: Workshop, DropZone, Graft, etc. (Svelte, client-side) -->
   <Hook zone="stnd:client" hydrated={true} activeScopes={activeScopes} />
 </div>
 
