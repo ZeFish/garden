@@ -261,7 +261,7 @@ export function lintModuleBoundaries(content, relativePath, cwd) {
   if (!moduleMatch) return issues;
 
   const currentModuleName = moduleMatch[1];
-  if (currentModuleName === "core") return issues; // Foundation module can be imported by anyone and can coordinate
+  const isFoundation = currentModuleName === "core";
 
   // Strip comments before analyzing imports
   const codeWithoutComments = content
@@ -277,7 +277,26 @@ export function lintModuleBoundaries(content, relativePath, cwd) {
     // Alias import check: @modules/<target>
     if (/^@modules\/([^/]+)/.test(importPath)) {
       const target = importPath.match(/^@modules\/([^/]+)/)[1];
-      if (target !== currentModuleName && target !== "core") {
+      if (isFoundation && target !== "core") {
+        // The foundation is the shell: features depend on it, never the reverse.
+        issues.push({
+          code: "ERR_FOUNDATION_IMPORTS_FEATURE",
+          rule: "law_4_vertical_slices",
+          severity: "error",
+          file: relativePath,
+          snippet: match[0],
+          message: `The foundation module "core" imports feature module "${target}" ("${importPath}"). Law #4: dependencies flow features -> core, never the reverse.`,
+          doc: "https://stnd.build/manual/diagnostic/foundation-imports-feature",
+          repair: {
+            problem: `The shell (core) depends on the feature module "${target}", so "${target}" can no longer be removed or extracted.`,
+            solution: `Open a hook zone in core and let "${target}" fill it: <Hook zone="core:<name>" props={{ ... }} /> in core, and hooks: { "core:<name>": ["./Component.astro"] } in the manifest of "${target}".`,
+            bad: match[0],
+            good: `<Hook zone="core:<name>" />`
+          }
+        });
+        continue;
+      }
+      if (!isFoundation && target !== currentModuleName && target !== "core") {
         issues.push({
           code: "ERR_CROSS_MODULE_IMPORT",
           rule: "law_4_vertical_slices",

@@ -37,14 +37,15 @@ export const HOOKS_SPEC = {
       type: "ui_slot",
       name: "UI Injection Hook",
       fileExtensions: [".astro", ".svelte", ".md"],
-      executionModel: "Declarative component injection into layout slots via <Hook id='zone:name' /> or read from virtual:stnd/components.",
-      callingConvention: "<Hook id='header:top' /> or <Hook id='stnd:client' />",
+      executionModel: "Declarative component injection into layout slots via <Hook zone='zone:name' props={{ ... }} /> or read from virtual:stnd/components.",
+      callingConvention: "<Hook zone='header:top' /> or <Hook zone='stnd:client' props={{ headings }} /> (props are passed to every component registered under the zone)",
       commonExamples: [
         { name: "header:top", description: "Global announcement or banner above header" },
         { name: "header:actions", description: "Right-hand action buttons in header" },
         { name: "footer:bottom", description: "Bottom copyright, credits, or status" },
         { name: "stnd:client", description: "Global client-side dialogs and drop zones (e.g., GlobalDropZone, DialogManager, GraftToolbar)" },
-        { name: "editor-toolbar", description: "Additional toolbar buttons in the note editor" }
+        { name: "editor-toolbar", description: "Additional toolbar buttons in the note editor" },
+        { name: "core:sidebar", description: "stnd.build: the shell's Base layout opens the zone, the manual module fills it with its sidebar — core never imports the manual (Law #4)" }
       ]
     },
     {

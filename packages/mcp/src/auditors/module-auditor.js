@@ -146,7 +146,7 @@ function checkSpaLifecycle(content, filePath, issues) {
 }
 
 function checkBoundaryImports(content, filePath, rootModuleDir, currentModuleName, issues) {
-  if (currentModuleName === "core") return;
+  const isFoundation = currentModuleName === "core";
 
   const codeWithoutComments = content
     .replace(/\/\*[\s\S]*?\*\//g, "")
@@ -157,6 +157,22 @@ function checkBoundaryImports(content, filePath, rootModuleDir, currentModuleNam
 
   while ((match = importRegex.exec(codeWithoutComments)) !== null) {
     const importPath = match[1];
+
+    // The foundation (core) is the shell: features depend on it, never the reverse.
+    if (isFoundation) {
+      const target = importPath.match(/^@modules\/([^/]+)/)?.[1];
+      if (target && target !== "core") {
+        issues.push({
+          file: filePath,
+          rule: "law_4_foundation_imports_feature",
+          code: "ERR_FOUNDATION_IMPORTS_FEATURE",
+          severity: "error",
+          message: `The foundation module "core" imports feature module "${target}" ("${importPath}"). Law #4: dependencies flow features -> core, never the reverse. Open a hook zone in core (<Hook zone="core:<name>" props={{ ... }} />) and let "${target}" fill it from its manifest (hooks: { "core:<name>": ["./Component.astro"] }).`,
+          doc: "https://stnd.build/manual/diagnostic/foundation-imports-feature"
+        });
+      }
+      continue;
+    }
 
     if (importPath.startsWith(".")) {
       const resolvedTarget = path.resolve(path.dirname(filePath), importPath);

@@ -75,7 +75,7 @@ for (const app of readdirSync(appsDir, { withFileTypes: true })) {
     for (const spec of specifiers(readFileSync(file, "utf8"))) {
       const target = moduleOf(spec, file);
       if (!target || target === own || foundation.has(target)) continue;
-      warnings.push({ file: relative(ROOT, file), spec, own, target });
+      warnings.push({ file: relative(ROOT, file), spec, own, target, own_is_foundation: foundation.has(own) });
     }
   }
 }
@@ -85,8 +85,11 @@ if (warnings.length === 0) {
 } else {
   console.warn("[check-astro-boundaries] warning — .astro files importing across modules (Law 4):");
   for (const w of warnings) {
-    console.warn(`\n  ${w.file}\n    imports ${w.spec}   (${w.own} → ${w.target})`);
+    const code = w.own_is_foundation ? "ERR_FOUNDATION_IMPORTS_FEATURE" : "ERR_CROSS_MODULE_IMPORT";
+    const doc = w.own_is_foundation ? "foundation-imports-feature" : "cross-module-import";
+    console.warn(`\n  ${w.file}\n    [${code}] imports ${w.spec}   (${w.own} → ${w.target})`);
+    console.warn(`    fix: open a hook zone and let "${w.target}" fill it — https://stnd.build/manual/diagnostic/${doc}`);
   }
-  console.warn(`\n  ${warnings.length} import(s): move the shared code to core or an @stnd/* package, or invert it with a hook.`);
+  console.warn(`\n  ${warnings.length} import(s): a hook zone (<Hook zone="owner:name" />) usually replaces the import; otherwise move the shared code to core or an @stnd/* package.`);
   if (strict) process.exit(1);
 }

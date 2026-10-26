@@ -102,6 +102,26 @@ test("lintModuleBoundaries: allows importing foundation core module @modules/cor
   assert.equal(issues.length, 0);
 });
 
+test("lintModuleBoundaries: the foundation core must not import a feature module", () => {
+  const code = `
+    import ManualSidebar from "@modules/manual/components/ManualSidebar.astro";
+  `;
+  const issues = lintModuleBoundaries(code, "apps/stnd.build/modules/core/layouts/Base.astro", process.cwd());
+  assert.equal(issues.length, 1);
+  assert.equal(issues[0].code, "ERR_FOUNDATION_IMPORTS_FEATURE");
+  assert.equal(issues[0].doc, "https://stnd.build/manual/diagnostic/foundation-imports-feature");
+  assert.match(issues[0].repair.solution, /Hook zone/);
+});
+
+test("lintModuleBoundaries: core may import itself and @stnd packages", () => {
+  const code = `
+    import { Note } from "@modules/core/models/Note.js";
+    import Hook from "@stnd/core/Hook";
+  `;
+  const issues = lintModuleBoundaries(code, "apps/stnd.build/modules/core/layouts/Base.astro", process.cwd());
+  assert.equal(issues.length, 0);
+});
+
 test("lintModuleManifest: detects ERR_HOOK_SERVER_ON_ACTION", () => {
   const badManifest = `
     export default {

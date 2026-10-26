@@ -25,7 +25,7 @@ export const LAWS = [
   {
     number: 4,
     title: "Vertical-slice modules",
-    summary: "Application code is encapsulated in feature folders (modules/*). Features only import from foundation spine (modules/core/) or @stnd/* packages. Sibling feature modules must NEVER import from each other directly.",
+    summary: "Application code is encapsulated in feature folders (modules/*). Features only import from foundation spine (modules/core/) or @stnd/* packages. Sibling feature modules must NEVER import from each other directly, and the foundation (core) must NEVER import a feature module either: when the shell needs a feature's UI, it opens a hook zone (<Hook zone=\"core:name\" />) and the feature fills it from its manifest. See stnd.build/manual/diagnostic/foundation-imports-feature.",
     rationale: "Allows features to be enabled, disabled, or extracted without cascading breakages."
   },
   {
