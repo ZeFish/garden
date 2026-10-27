@@ -6,9 +6,8 @@ meta:
     [data-theme="humanist"]
   fonts:
     - "@stnd/fonts/national-park"
-    - "@stnd/fonts/instrument-serif"
-    - "@stnd/fonts/newsreader"
     - "@stnd/fonts/jetbrains-mono"
+    - "@stnd/fonts/fraunces"
 tokens:
   color-light-background: oklch(0.98 0.01 95.1)
   color-light-foreground: "#2b2b2b"
@@ -19,10 +18,11 @@ tokens:
   font-sans: "\"National Park\", sans-serif"
   font-text: "\"National Park\", sans-serif"
   font-feature: "\"ss01\", \"ss02\""
-  font-serif: "\"Instrument Serif\", \"Newsreader\", Georgia, serif"
-  font-header: "\"Instrument Serif\", \"Newsreader\", Georgia, serif"
+  font-serif: "\"fraunces\", Georgia, serif"
+  font-header: "\"fraunces\", Georgia, serif"
   font-interface: "\"National Park\", sans-serif"
-  font-header-weight: "400"
+  font-weight-header: "300"
+  font-header-variation: "'SOFT' 100.0, 'WONK' 1.00;"
   font-header-line-height: "1.1"
   stroke-width: 0
   color-light-italic: var(--color-blue)

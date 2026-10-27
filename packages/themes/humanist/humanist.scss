@@ -10,10 +10,11 @@
   --font-sans: "National Park", sans-serif;
   --font-text: "National Park", sans-serif;
   --font-feature: "ss01", "ss02";
-  --font-serif: "Instrument Serif", "Newsreader", Georgia, serif;
-  --font-header: "Instrument Serif", "Newsreader", Georgia, serif;
+  --font-serif: "fraunces", Georgia, serif;
+  --font-header: "fraunces", Georgia, serif;
   --font-interface: "National Park", sans-serif;
-  --font-header-weight: 400;
+  --font-weight-header: 300;
+  --font-header-variation: 'SOFT' 100.0, 'WONK' 1.00;;
   --font-header-line-height: 1.1;
   --stroke-width: 0;
   --color-light-italic: var(--color-blue);
