@@ -1,6 +1,6 @@
 {
   "name": "@stnd/workshop",
-  "version": "1.12.7",
+  "version": "1.12.8",
   "type": "module",
   "svelte": "./Workshop.svelte",
   "author": "Francis Fontaine",
