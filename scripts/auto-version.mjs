@@ -239,6 +239,12 @@ Auto-bumped ${pkg.name} due to modified code.
     console.warn("Could not read @stnd/core version to sync templates:", err.message);
   }
 
+  // 7b. The generated theme outputs (the VS Code manifests) are stamped with the themes package's
+  // version, and they are versioned and mirrored publicly: regenerate them now, so they land in
+  // this commit instead of leaving every checkout with a dirty tree after the next build.
+  console.log("Regenerating the theme outputs for the new versions...");
+  run("pnpm --filter @stnd/themes run build:themes", { stdio: "inherit" });
+
   // 8. Update lockfile
   console.log("Updating lockfile with pnpm install --no-frozen-lockfile...");
   run("pnpm install --no-frozen-lockfile", { stdio: "inherit" });

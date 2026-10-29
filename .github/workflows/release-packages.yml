@@ -1,18 +1,12 @@
 name: Release packages
 run-name: Release packages · ${{ github.ref_name }} · @${{ github.actor }}
 
+# Versions are cut once a night (or by hand), not on every push: a push to main used to be followed,
+# minutes later, by the bot's own commit, so the next local push was refused until a rebase.
+# One release a day looks back at everything pushed since the last one (see "Find the last release").
 on:
-  push:
-    branches:
-      - main
-    paths:
-      - ".changeset/**"
-      - "packages/**"
-      - "package.json"
-      - "pnpm-lock.yaml"
-      - "pnpm-workspace.yaml"
-      - ".github/workflows/release-packages.yml"
-      - "scripts/**"
+  schedule:
+    - cron: "0 7 * * *" # 07:00 UTC, the small hours in Québec
   workflow_dispatch:
 
 concurrency: ${{ github.workflow }}-${{ github.ref }}
@@ -59,9 +53,16 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      # A nightly run has no "before" commit: the range to look at starts at the last release commit.
+      - name: Find the last release
+        id: last
+        run: |
+          sha=$(git log -1 --format=%H --grep='^chore(release): auto-bump package versions')
+          echo "sha=${sha}" >> "$GITHUB_OUTPUT"
+
       - name: Auto-version modified packages
         env:
-          BEFORE_SHA: ${{ github.event.before }}
+          BEFORE_SHA: ${{ steps.last.outputs.sha }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: pnpm run auto-version
 
