@@ -163,10 +163,9 @@ sort by description
 ## What’s next — open
 
 - [x] Add audit frontmatter to the remaining package READMEs so the care board can sort the whole framework by review date instead of only a subset. [priority:: 4] [token_scale:: 3] [created:: 2026-07-14] [area:: audit]
-- [x] Expand the thin package READMEs (`@stnd/art`, `@stnd/dom`, `@stnd/workshop`, `@stnd/views`, `@stnd/layout`, `@stnd/loader`, `@stnd/ai`, `@stnd/client`, `@stnd/server`, `@stnd/cloudflare`, `@stnd/icon`, `@stnd/utils`) so the Manual and the package registry stop feeling uneven. [priority:: 4] [token_scale:: 4] [created:: 2026-07-14] [area:: docs]
+- [x] Expand the thin package READMEs (`@stnd/art`, `@stnd/dom`, `@stnd/workshop`, `@stnd/layout`, `@stnd/loader`, `@stnd/ai`, `@stnd/client`, `@stnd/server`, `@stnd/cloudflare`, `@stnd/icon`, `@stnd/utils`) so the Manual and the package registry stop feeling uneven. [priority:: 4] [token_scale:: 4] [created:: 2026-07-14] [area:: docs]
 - [x] Verify the loader family after the npm-safe rename (`@stnd/loader-vault`, `@stnd/loader-notion`) so docs, release wiring, and package expectations all stay aligned. [priority:: 4] [token_scale:: 3] [created:: 2026-07-14] [area:: release]
 - [ ] Define the preset matrix more explicitly (`core` vs curated presets like Garden / Standard) so package boundaries stay readable for humans and agents. [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: architecture]
-- [ ] Fold `@stnd/views` into `packages/launcher` (its views are built only for the launcher, not bare-HTML primitives like `@stnd/ui`) — or rename it to say what it really is. Decide, then execute in one pass (law #1: no compat aliases). [priority:: 3] [token_scale:: 3] [created:: 2026-07-15] [area:: architecture]
 - [ ] Rename `@stnd/modules` — it’s the curated library of drop-in feature modules (*“the plugin directory”*), while the module *mechanism* lives in `@stnd/core` (*“WordPress itself”*); the current name reads as if it were the mechanism. Candidate names: `@stnd/kit`, `@stnd/features`, `@stnd/catalog`. [priority:: 3] [token_scale:: 4] [created:: 2026-07-15] [area:: architecture]
 
 ## How it works — reference
@@ -234,4 +233,3 @@ Every package remains self-documenting through its own `README.md`; this table i
 | `@stnd/themes` | Theme collections and token compilation configurations. | [README](themes/README.md) |
 | `@stnd/ui` | Reusable visual primitive components (Astro and Svelte). | [README](ui/README.md) |
 | `@stnd/utils` | Side-effect-free helper methods (strings, dates, CSS sanitization). | [README](utils/README.md) |
-| `@stnd/views` | Shared visual page views and standard design templates. | [README](views/README.md) |

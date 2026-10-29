@@ -2,7 +2,6 @@
   "name": "@stnd/modules",
   "version": "0.17.5",
   "type": "module",
-  "svelte": "./stripe/views/CheckoutView.svelte",
   "author": "Francis Fontaine",
   "license": "MIT",
   "exports": {

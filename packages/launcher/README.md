@@ -60,14 +60,14 @@ Import and mount the `<Launcher />` component in your layout:
   load: Optional allow-list of commands/views to enable.
   If omitted, all registered commands are loaded.
 -->
-<Launcher load={["::navigator", "::search"]} />
+<Launcher />
 ```
 
 ### Props
 
 | Prop          | Type                             | Default | Description                                            |
 | :------------ | :------------------------------- | :------ | :----------------------------------------------------- |
-| `load`        | `string \| string[] \| function` | `null`  | Filter specific commands/views to load.                |
+| `load`        | `string \| string[] \| function` | `null`  | Accepted for backward compatibility; it has no effect. |
 | `userStore`   | `readable`                       | `null`  | Svelte store containing the current user.              |
 | `searchNotes` | `function`                       | `null`  | Async function to search app content.                  |
 | `WelcomeView` | `Component`                      | `null`  | Custom component for the empty state.                  |
@@ -101,30 +101,6 @@ let { setSize } = $props();
 // Expand window
 setSize({ width: "wide", height: "tall" });
 ```
-
-## Built-in Views
-
-### `::navigator` (Browser)
-
-The creation of a browser-like experience within the OS.
-
-- **Trigger**: `::navigator`
-- **Behavior**: Starts compact, expands to a full browser window when a URL is loaded.
-- **Usage**:
-
-  ```html
-  <button data-launcher-navigator="https://google.com">Open Google</button>
-  ```
-
-### `::settings` (Complex Layout Example)
-
-A reference implementation of a two-column sidebar layout acting as a *“Settings”* or *“Profile”* page. It demonstrates:
-
-- Sidebar navigation.
-- Dynamic responsive sizing (starts `wide` & `tall`).
-- Mock form controls.
-
-Source: `packages/views/SettingsView.svelte` (shipped by `@stnd/views`)
 
 ## API (`launcher.ts`)
 
@@ -178,7 +154,6 @@ The UI listens for clicks on elements with specific data attributes:
 
 - `data-launcher-toggle`: Toggles the launcher.
 - `data-launcher-view="::id"`: Opens a specific view.
-- `data-launcher-navigator="url"`: Opens the navigator with a URL.
 - `data-launcher-prompt="text"`: Opens launcher with pre-filled text.
 
 ## Notes / Observations

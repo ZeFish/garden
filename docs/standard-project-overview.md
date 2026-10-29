@@ -716,12 +716,12 @@ The history is 3,178 commits over about ten months, beginning 2025-11-27. Author
 
 - Audit remaining private or unpublished Manual pages and flip those meant to be public.
 - Publish guides for the Garden and the Mac app.
-- Expand the thin package READMEs (`@stnd/art`, `@stnd/dom`, `@stnd/workshop`, `@stnd/views`, `@stnd/ai`).
+- Expand the thin package READMEs (`@stnd/art`, `@stnd/dom`, `@stnd/workshop`, `@stnd/ai`).
 
 **Framework**
 
 - Define the preset matrix (core vs curated presets).
-- Fold `@stnd/views` into the launcher package, or rename it; rename `@stnd/modules` since it holds the library of drop-in features while the mechanism lives in core.
+- Rename `@stnd/modules` since it holds the library of drop-in features while the mechanism lives in core.
 - Merge the two token definitions (SCSS in `@stnd/styles` and `theme-tokens.js`) into one source.
 - Split projects out of the monorepo, freeze the framework and publish it on npm.
 
@@ -735,7 +735,7 @@ Stated for transparency; these were found while verifying this document.
 | Database migrations | "10 migrations (0000–0009)" (Garden README) | 6 migration files (`0000`–`0005`) in `src/migrations`; the README also refers to migrations 0008 (rate limits) and 0009 (seed showcase) that are not present as files |
 | Number of themes | "34 native themes" (stnd.build landing and Manual) | 27 theme folders in `packages/themes` (26 with `tokens.yaml`); the Obsidian plugin's "27 themes" matches the code |
 | Test counts | "31/31" in an older README note | 110 tests in 13 files pass today |
-| Framework packages | Packages listed as importable | `packages/views`, `packages/ai` and `packages/loader` (root) have no `package.json` and are not yet publishable; `@stnd/views` is not imported anywhere |
+| Framework packages | Packages listed as importable | `packages/ai` and `packages/loader` (root) have no `package.json` and are not yet publishable |
 | Users | Product is live and in production | Zero external users; the Garden is being dogfooded (a stated fact in the README, and the reason some behavior changes were shipped without a migration path) |
 | Live demo copy | stnd.build's landing mentions "Astro 5 SSR" in the CLI section | The apps run Astro 7.x |
 

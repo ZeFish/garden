@@ -359,8 +359,6 @@ Load these explicitly via `moduleLoad` when your site needs them.
 | `@stnd/modules/humans`       | `stnd-humans`       | `/humans.txt`                | The people and tools behind the site                          |
 | `@stnd/modules/themes`       | `stnd-themes`       | —                             | Theme/temperament stylesheet injection                        |
 | `@stnd/modules/content`      | `stnd-content`      | `/[…slug]`                   | Content collection catch-all route                             |
-| `@stnd/modules/maintenance`  | `stnd-maintenance`  | `/maintenance`                | Maintenance mode with redirect middleware                      |
-| `@stnd/modules/brand-manual` | `stnd-brand-manual` | `/brand`                      | A brand manual page showing the active theme's design tokens   |
 | `@stnd/modules/deep-link`    | `stnd-deep-link`    | —                             | Deep-linking client behavior                                    |
 | `@stnd/modules/eink`         | `stnd-eink`         | —                             | E-ink display detection and adaptation                          |
 | `@stnd/modules/fonts`        | `stnd-fonts`        | —                             | Loads every shipped font folio at once, instead of cherry-picking one |
@@ -369,7 +367,6 @@ Load these explicitly via `moduleLoad` when your site needs them.
 | `@stnd/modules/iconify`      | `stnd-iconify`      | —                             | Client-side icon resolution via Iconify                          |
 | `@stnd/modules/keyboard`     | `stnd-keyboard`     | —                             | Keyboard-shortcut client behaviors                                |
 | `@stnd/modules/p5`           | `p5`                | —                             | Creative coding with p5.js, preloaded from CDN as `window.p5`     |
-| `@stnd/modules/stripe`       | `stnd-stripe`       | `/api/stripe/mock-checkout`   | Commerce integration and mock checkout service                   |
 | `@stnd/modules/theme-utils`  | `stnd-theme-utils`  | —                             | Global theme switcher — apply themes via `data-theme` buttons    |
 
 ## Usage in an App
