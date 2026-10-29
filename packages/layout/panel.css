@@ -55,18 +55,26 @@
    ===================================================================== */
 
 /* A dock holds icon buttons (`.item`), tabs included. It is a toolbar: a lighter shadow than a
-   side panel, a tight padding, and a row that scrolls sideways, without a bar, when it is too long. */
+   side panel, a tight padding, and a row that scrolls sideways, without a bar, when it is too long on a small screen. */
 .panel[data-position="top-center"],
 .panel[data-position="bottom-center"] {
   gap: var(--space-d10);
   padding: calc(var(--panel-inset) / 2);
   box-shadow: var(--shadow), var(--panel-edge);
-  overflow-x: auto;
-  scrollbar-width: none;
+  overflow: visible; /* a tooltip hangs outside the bar */
 }
-.panel[data-position="top-center"]::-webkit-scrollbar,
-.panel[data-position="bottom-center"]::-webkit-scrollbar {
-  display: none;
+/* On a small screen a long bar scrolls sideways instead, without a bar of its own. */
+@media (max-width: 768px) {
+  .panel[data-position="top-center"],
+  .panel[data-position="bottom-center"] {
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+  }
+  .panel[data-position="top-center"]::-webkit-scrollbar,
+  .panel[data-position="bottom-center"]::-webkit-scrollbar {
+    display: none;
+  }
 }
 .panel[data-position="top-center"] > .item,
 .panel[data-position="bottom-center"] > .item {

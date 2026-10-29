@@ -1237,9 +1237,9 @@ a.skip-link {
 /**
  * @name Tooltips
  * @group components
- * @description A CSS-only tooltip: put the text in `data-tooltip` and it appears above the element on hover. No script, no markup. It is a hint, not a place for anything a keyboard or touch user needs.
+ * @description A CSS-only tooltip: put the text in `data-tooltip` and it appears above the element on hover or keyboard focus. No script, no markup. It is a hint, not a place for anything a touch user needs: a button that only has an icon still needs its own accessible name.
  *
- * @property [data-tooltip] The tooltip text; shown above the element on hover.
+ * @property [data-tooltip] The tooltip text; shown above the element on hover or keyboard focus.
  * @property [data-tooltip-pos="bottom"] Places the tooltip below the element instead.
  *
  * @example html - Above (the default) and below
@@ -1249,10 +1249,15 @@ a.skip-link {
  * </div>
  */
 [data-tooltip] {
-  --_tooltip-bg: var(--tooltip-background, var(--color-surface-overlay, #111));
-  --_tooltip-color: var(--tooltip-text, var(--color-foreground, #fff));
+  --_tooltip-bg: var(--tooltip-background, var(--color-surface-overlay));
+  --_tooltip-color: var(--tooltip-text, var(--color-foreground));
   position: relative;
   cursor: help;
+}
+
+/* A control keeps its own cursor: only plain text asks for help. */
+:is(button, a, summary, [role="button"], [role="tab"], .item)[data-tooltip] {
+  cursor: pointer;
 }
 
 /* The tooltip bubble */
@@ -1265,13 +1270,13 @@ a.skip-link {
 
   background: var(--_tooltip-bg);
   color: var(--_tooltip-color);
-  padding: 6px 12px;
-  border-radius: var(--radius-sm, 4px);
-  font-size: 0.75rem;
-  font-weight: 500;
+  padding: var(--space-d6) var(--space-d3);
+  border-radius: var(--radius-sm);
+  font-size: var(--scale-d4);
+  font-weight: var(--font-weight-medium);
   white-space: normal;
   pointer-events: none;
-  z-index: 1000;
+  z-index: var(--z-modal);
   box-shadow: var(--shadow-lg), var(--shadow-glow);
 
   /* Hidden state */
@@ -1296,13 +1301,13 @@ a.skip-link {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  z-index: 1000;
+  z-index: var(--z-modal);
   transition: opacity var(--transition);
 }
 
-/* Hover state */
-[data-tooltip]:hover::after,
-[data-tooltip]:hover::before {
+/* Hover and keyboard focus */
+[data-tooltip]:is(:hover, :focus-visible)::after,
+[data-tooltip]:is(:hover, :focus-visible)::before {
   opacity: 1;
   visibility: visible;
   transform: translateX(-50%) translateY(-8px) scale(1);
@@ -1324,7 +1329,7 @@ a.skip-link {
   margin-top: -10px;
 }
 
-[data-tooltip-pos="bottom"]:hover::after,
-[data-tooltip-pos="bottom"]:hover::before {
+[data-tooltip-pos="bottom"]:is(:hover, :focus-visible)::after,
+[data-tooltip-pos="bottom"]:is(:hover, :focus-visible)::before {
   transform: translateX(-50%) translateY(8px) scale(1);
 }
