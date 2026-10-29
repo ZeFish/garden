@@ -4,7 +4,7 @@
   import { fade } from "@stnd/ui/transitions.js";
   import { actions } from "astro:actions";
   import Icon from "@stnd/icon/Icon.svelte";
-  import Loader from "@modules/core/ui/Loader.svelte";
+  import Loader from "@stnd/icon/Loader.svelte";
 
   let isDragging = $state(false);
   let dragCounter = $state(0);
@@ -466,6 +466,7 @@ ${imageMarkdownLines.join("\n")}
   }
 
   .drop-zone-loader {
+    font-size: var(--space); /* the loader is sized in em */
     margin-bottom: var(--space-4);
     display: flex;
     justify-content: center;
