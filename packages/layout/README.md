@@ -73,7 +73,7 @@ A specialized layout for password-protected content. It uses client-side encrypt
 
 ## Components & Primitives
 
-- `Panel.astro`: Universal floating surface and application navigation panel (`.panel`) supporting 4 anchor positions (`left`, `right`, `top-center`, `bottom-center`) and collapse modes (`icon`, `rail`, `handle`, `none`) with non-shifting peek on hover and persistent pin docking (`[`).
+- `Panel.astro`: a sidebar or a dock (`.panel`). See [The panel](#the-panel) below.
 - `Meta.astro`: Manages all `<head>` metadata, including social sharing images and Favicons.
 - `StndInit.astro`: Handles client-side system setup, such as theme restoration and e-ink detection, and keeps the filled part of every `input[type=range]` following its thumb.
 
@@ -89,6 +89,32 @@ import Base from "@stnd/layout/Base";
   <h1>Hello Standard!</h1>
 </Base>
 ```
+
+## The panel
+
+A sidebar, in three parts that can be taken apart:
+
+| Part | File | What it is |
+| --- | --- | --- |
+| The surface | `@stnd/styles` (`.panel`, `.item`, `.panel-head`…) | What a floating pane looks like, and where it sits (`data-position`). Static; the Workshop and any app sidebar use it as is. |
+| The behaviour | `panel.js` | Folding, peek under the pointer, the drawer on a small screen, the remembered choice, the shortcut, `ClientRouter`. Framework-free JS. |
+| The CSS of that behaviour | `panel.css` | Rail, icon, entry button, scrim, drawer, the dock's toolbar look, the `flow` layout. It answers `data-folded`, `data-peek`, `data-open`. |
+
+`Panel.astro` is the ready-made one: it renders the markup, imports `panel.css` and calls `panel.js`. A host that renders its own markup (Svelte, an app's sidebar) imports the other two:
+
+```js
+import "@stnd/layout/panel.css";
+import { createPanel } from "@stnd/layout/panel.js";
+createPanel(document.querySelector("[data-stnd-panel]"), { labels: { expand: "Déplier", collapse: "Replier" } });
+```
+
+**Props of `Panel.astro`.** `position` (`left` | `right` | `top-center` | `bottom-center`), `collapse` (`icon` | `rail` | `none`), `layout` (`float` | `flow`), `labels` (`nav`, `open`, `expand`, `collapse`), `storageKey`, `shortcut`, `defaultFolded`, `trigger`, `items`, `width`. Slots: `brand`, `top`, `start`, default (the grouped rows), `footer`, `end`, `service`.
+
+**What the markup must carry for `panel.js`.** `data-stnd-panel`, `data-storage-key`, `data-collapse`, `data-shortcut`; inside it a `[data-panel-toggle]`; elsewhere, optionally, `[data-panel-open="<key>"]` (the mobile entry) and `[data-panel-scrim="<key>"]`. It sets `data-folded`, `data-peek` and `data-open` on the panel.
+
+**Layouts.** `float` (default) is a layer over the page: the page is pushed aside only while a left or right panel is pinned open on a wide screen. `flow` is a column of the page, for an app whose content sits beside it in a flex row (àVélo): sticky, its rail is a real column, and a peek widens it without moving the page. `flow` is left only, and a rail.
+
+**Docks.** `top-center` and `bottom-center` are bars of icon buttons (`.item`, `aria-selected` marks the current one). They do not fold. The Studio page of stnd.build is one.
 
 ## Configuration
 Layouts inherit site-wide settings from the `config.nav` and `config.title` defined in your module manifests or `astro.config.mjs`.

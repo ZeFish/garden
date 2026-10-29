@@ -28,6 +28,7 @@
  * @property {"left" | "right" | "top-center" | "bottom-center"} position - viewport anchor position (default: "left").
  * @property {"left" | "right"} side - legacy alias for `position`.
  * @property {"icon" | "rail" | "none"} collapse - minimized state behavior (default: "icon"). Ignored for a dock.
+ * @property {"float" | "flow"} layout - "float" (default): a layer over the page. "flow": a column of the page, for an app whose content sits beside it in a flex row; left, as a rail (àVélo's shape).
  * @property {object} labels - the words the panel writes, for another language: `nav`, `open`, `expand`, `collapse`.
  * @property {"auto" | "custom" | "none"} trigger - trigger button mode (default: "auto").
  * @property {string} icon - icon rendered in the sticky trigger and collapse toggle.
@@ -36,6 +37,7 @@
  */
 import Icon from "@stnd/icon/Icon.astro";
 import config from "virtual:stnd/config";
+import "./panel.css";
 
 export interface NavItem {
   title: string;
@@ -81,6 +83,8 @@ export interface Props {
   shortcut?: string;
   /** Custom open width (CSS value). */
   width?: string;
+  /** "float" (default) lays over the page; "flow" is a column of it (left, rail). */
+  layout?: "float" | "flow";
   /** The words the panel writes (aria-labels, titles), for a site that is not in English. */
   labels?: { nav?: string; open?: string; expand?: string; collapse?: string };
   /** Additional CSS class names. */
@@ -100,6 +104,7 @@ const {
   side,
   collapse: collapseProp = "icon",
   trigger: triggerProp = "auto",
+  layout: layoutProp = "float",
   labels: labelOverrides,
   icon: propIcon,
   shortcut,
@@ -110,7 +115,9 @@ const {
 const position = propPosition ?? side ?? "left";
 const isHorizontal = position === "top-center" || position === "bottom-center";
 // A dock is a bar: it has nothing to fold, so nothing to open it with.
-const collapse = isHorizontal ? "none" : collapseProp;
+// A flow panel is a left rail: a column that is always there, whose width is the rail's.
+const layout = layoutProp === "flow" && position === "left" ? "flow" : "float";
+const collapse = isHorizontal ? "none" : layout === "flow" && collapseProp === "icon" ? "rail" : collapseProp;
 const trigger = isHorizontal ? "none" : triggerProp;
 
 const labels = {
@@ -198,6 +205,7 @@ for (const item of sorted) {
   data-position={position}
   data-side={position === "right" ? "right" : "left"}
   data-collapse={collapse}
+  data-layout={layout}
   data-shortcut={shortcutKey}
   style={width ? `--panel-width: ${width}; --sb-width: ${width};` : undefined}
 >

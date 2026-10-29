@@ -9,6 +9,7 @@
   "license": "MIT",
   "exports": {
     "./panel.js": "./panel.js",
+    "./panel.css": "./panel.css",
     "./*.astro": "./*.astro",
     "./*.svelte": "./*.svelte",
     "./*": {
