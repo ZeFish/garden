@@ -80,7 +80,7 @@ const renderedItems = safeItems.map((item) => {
 
 <header
   class:list={[
-    "stnd-header no-rhythm mt-0 no-decoration",
+    "no-rhythm mt-0 no-decoration",
     className,
   ]}
   data-stnd-header
@@ -296,7 +296,7 @@ const renderedItems = safeItems.map((item) => {
 
   /* ── Header shell ── */
 
-  .stnd-header {
+  header[data-stnd-header] {
     position: fixed;
     top: 0;
     left: var(--panel-left-width);
@@ -326,7 +326,7 @@ const renderedItems = safeItems.map((item) => {
     font-family: var(--font-interface);
   }
 
-  .stnd-header[data-state="top"] {
+  header[data-stnd-header][data-state="top"] {
     background: none;
     backdrop-filter: none;
     border-bottom-color: transparent;
@@ -334,12 +334,12 @@ const renderedItems = safeItems.map((item) => {
     padding-block-start: var(--page-padding);
   }
 
-  .stnd-header[data-state="scrolled"] {
+  header[data-stnd-header][data-state="scrolled"] {
     box-shadow: var(--shadow);
     padding-block: var(--space);
   }
 
-  .stnd-header[data-state="hidden"] {
+  header[data-stnd-header][data-state="hidden"] {
     transform: translateY(-100%);
   }
 
@@ -480,7 +480,7 @@ const renderedItems = safeItems.map((item) => {
       display: none;
     }
 
-    .stnd-header:has(.stnd-header-burger[aria-expanded="true"]) .stnd-header-menu-mobile {
+    header[data-stnd-header]:has(.stnd-header-burger[aria-expanded="true"]) .stnd-header-menu-mobile {
       opacity: 1;
       pointer-events: auto;
     }
@@ -555,8 +555,8 @@ const renderedItems = safeItems.map((item) => {
   }
 
   /* Hidden state controlled by Header sibling */
-  .stnd-header[data-state="hidden"] ~ .stnd-slot-bl,
-  .stnd-header[data-state="hidden"] ~ .stnd-slot-br {
+  header[data-stnd-header][data-state="hidden"] ~ .stnd-slot-bl,
+  header[data-stnd-header][data-state="hidden"] ~ .stnd-slot-br {
     transform: translateY(var(--space));
     opacity: 0;
     pointer-events: none;

@@ -70,13 +70,14 @@
     outline: none;
     padding: 0 var(--space-d2);
     font-size: 16px;
-    color: var(--color-text, white);
+    /* Over the generated art the text is light, whatever the theme: `--art-ink` is this component's own to override. */
+    color: var(--art-ink, white);
     font-family: var(--font-interface);
     position: relative;
     z-index: var(--z-base);
   }
 
   input::placeholder {
-    color: oklch(80% 0 0 / 0.5);
+    color: color-mix(in oklch, var(--art-ink, white) 55%, transparent);
   }
 </style>

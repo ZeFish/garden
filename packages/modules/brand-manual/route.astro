@@ -19,43 +19,43 @@ const colors = [
 
 const typography = [
   {
-    name: "Sans empattement (Sans)",
+    name: "Sans (no serifs)",
     token: "var(--font-sans)",
     fallback: "system-ui, sans-serif",
   },
   {
-    name: "Avec empattement (Serif)",
+    name: "Serif",
     token: "var(--font-serif)",
     fallback: "Georgia, serif",
   },
   {
-    name: "Chasse fixe (Monospace)",
+    name: "Monospace (fixed width)",
     token: "var(--font-monospace)",
     fallback: "monospace",
   },
 ];
 
 const scales = [
-  { name: "Le plus petit", token: "--scale-d5" },
-  { name: "Plus petit", token: "--scale-d2" },
+  { name: "Smallest", token: "--scale-d5" },
+  { name: "Smaller", token: "--scale-d2" },
   { name: "Base", token: "--scale" },
-  { name: "Moyen", token: "--scale-2" },
-  { name: "Grand", token: "--scale-4" },
-  { name: "Le plus grand", token: "--scale-8" },
+  { name: "Medium", token: "--scale-2" },
+  { name: "Large", token: "--scale-4" },
+  { name: "Largest", token: "--scale-8" },
 ];
 ---
 
 <Base
-  title="Manuel des Normes Graphiques"
+  title="Graphic Standards Manual"
   description="Brand guidelines & design system tokens"
 >
   <header class="full">
-    <h1>Manuel des Normes Graphiques</h1>
+    <h1>Graphic Standards Manual</h1>
     <p>Brand guidelines & design system tokens</p>
   </header>
 
   <section class="manual-section full">
-      <h2 class="brand-header">1.0 Palette de Couleurs</h2>
+      <h2 class="brand-header">1.0 Color Palette</h2>
     <div class="grid-6 sm:grid-2 gap">
       {
         colors.map((color) => (
@@ -76,7 +76,7 @@ const scales = [
   </section>
 
   <section class="manual-section full">
-      <h2 class="brand-header">2.0 Typographie</h2>
+      <h2 class="brand-header">2.0 Typography</h2>
     <div class="typography-list">
       {
         typography.map((font) => (

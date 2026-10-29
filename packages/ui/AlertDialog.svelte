@@ -68,7 +68,6 @@
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 <dialog
   bind:this={dialog}
-  class="std-dialog"
   aria-label={title}
   onkeydown={(event) => event.stopPropagation()}
   onclose={() => { if (open) handleClose(); }}
@@ -108,7 +107,7 @@
 </dialog>
 
 <style>
-  .std-dialog {
+  dialog {
     background: transparent;
     border: none;
     padding: var(--space);
