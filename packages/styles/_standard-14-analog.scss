@@ -53,7 +53,7 @@
 
 #{$stnd-theme-scope}[data-color-mode="dark"] {
   --effect-blend-mode: screen;
-  --effect-opacity: 0.025;
+  --effect-opacity: 0.05; /* same as the system-dark rule above: auto and dark must look alike */
 }
 
 /* 1. Global Atmosphere (The Desk) */

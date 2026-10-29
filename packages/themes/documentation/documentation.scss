@@ -47,7 +47,7 @@
         }
     }
     @media (prefers-color-scheme: dark) {
-        .stnd-code-block {
+        &:not([data-color-mode="light"]) .stnd-code-block {
             background: var(--color-surface-raised);
         }
     }

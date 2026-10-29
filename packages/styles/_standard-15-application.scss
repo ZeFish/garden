@@ -76,16 +76,16 @@
 }
 
 @media (min-width: 1025px) {
-  :root:has([data-panel][data-position="left"]:not([data-folded])),
-  :root:has([data-stnd-panel][data-position="left"]:not([data-folded])),
-  :root:has(.panel[data-position="left"]:not([data-folded])) {
+  :root:has([data-panel][data-position="left"]:not([data-folded]):not([data-peek])),
+  :root:has([data-stnd-panel][data-position="left"]:not([data-folded]):not([data-peek])),
+  :root:has(.panel[data-position="left"]:not([data-folded]):not([data-peek])) {
     --panel-left-width: calc(var(--panel-width, 20rem) + var(--window-inset, 8px) * 2);
     --page-padding-left: var(--space-2, 1rem);
   }
 
-  :root:has([data-panel][data-position="right"]:not([data-folded]):not(.workshop-sidebar)),
-  :root:has([data-stnd-panel][data-position="right"]:not([data-folded]):not(.workshop-sidebar)),
-  :root:has(.panel[data-position="right"]:not([data-folded]):not(.workshop-sidebar)),
+  :root:has([data-panel][data-position="right"]:not([data-folded]):not([data-peek]):not(.workshop-sidebar)),
+  :root:has([data-stnd-panel][data-position="right"]:not([data-folded]):not([data-peek]):not(.workshop-sidebar)),
+  :root:has(.panel[data-position="right"]:not([data-folded]):not([data-peek]):not(.workshop-sidebar)),
   :root.workshop-open {
     --panel-right-width: calc(var(--workshop-sidebar-w, 304px) + var(--window-inset, 8px) * 2);
     --page-padding-right: var(--space-2, 1rem);
@@ -167,13 +167,13 @@
   right: calc(var(--window-inset, 8px) + env(safe-area-inset-right, 0px));
 }
 
-.panel[data-position="left"][data-folded]:not([data-peek]) {
+.panel[data-position="left"][data-folded]:not([data-peek]):not([data-collapse="rail"]) {
   transform: translateX(calc(-100% - var(--window-inset, 8px) * 2));
   opacity: 0;
   pointer-events: none;
 }
 
-.panel[data-position="right"][data-folded]:not([data-peek]) {
+.panel[data-position="right"][data-folded]:not([data-peek]):not([data-collapse="rail"]) {
   transform: translateX(calc(100% + var(--window-inset, 8px) * 2));
   opacity: 0;
   pointer-events: none;

@@ -831,8 +831,10 @@
   background: var(--color-foreground);
 }
 
+/* Dark, however it is reached: the system (unless light is forced) or
+   `data-color-mode="dark"`. Same scoping as `.inverse` in _standard-02-color. */
 @media (prefers-color-scheme: dark) {
-  .invert {
+  #{$stnd-theme-scope}:not([data-color-mode="light"]) .invert {
     color: var(--color-foreground) !important;
     background: color-mix(
       in srgb,
@@ -840,6 +842,15 @@
       transparent
     ) !important;
   }
+}
+
+#{$stnd-theme-scope}[data-color-mode="dark"] .invert {
+  color: var(--color-foreground) !important;
+  background: color-mix(
+    in srgb,
+    var(--color-foreground) 15%,
+    transparent
+  ) !important;
 }
 
 /* ============================================================ */

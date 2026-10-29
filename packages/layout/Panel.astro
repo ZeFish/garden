@@ -633,13 +633,13 @@ for (const item of sorted) {
     right: calc(var(--window-inset, 8px) + env(safe-area-inset-right, 0px));
   }
 
-  .panel[data-position="left"][data-folded]:not([data-peek]) {
+  .panel[data-position="left"][data-folded]:not([data-peek]):not([data-collapse="rail"]) {
     transform: translateX(calc(-100% - var(--window-inset, 8px) * 2));
     opacity: 0;
     pointer-events: none;
   }
 
-  .panel[data-position="right"][data-folded]:not([data-peek]) {
+  .panel[data-position="right"][data-folded]:not([data-peek]):not([data-collapse="rail"]) {
     transform: translateX(calc(100% + var(--window-inset, 8px) * 2));
     opacity: 0;
     pointer-events: none;
@@ -689,8 +689,10 @@ for (const item of sorted) {
   }
 
   /* ── Collapse mode: "rail" (narrow persistent icon strip) ───── */
-  .panel[data-collapse="rail"][data-folded] {
-    width: var(--panel-rail);
+  @media (min-width: 769px) {
+    .panel[data-collapse="rail"][data-folded]:not([data-peek]) {
+      width: var(--panel-rail);
+    }
   }
 
   .panel[data-collapse="rail"][data-position="left"][data-peek] {
@@ -855,57 +857,59 @@ for (const item of sorted) {
     margin: 0;
   }
 
-  /* The rail: icons only. Same vertical geometry so every icon shares the exact same Y position. */
-  .panel[data-collapse="rail"][data-folded] .panel-label,
-  .panel[data-collapse="rail"][data-folded] .panel-count,
-  .panel[data-collapse="rail"][data-folded] .sb-label,
-  .panel[data-collapse="rail"][data-folded] .sb-count {
-    display: none;
-  }
-  .panel[data-collapse="rail"][data-folded] .panel-head {
-    justify-content: center;
-  }
-  .panel[data-collapse="rail"][data-folded]:not([data-peek]) .panel-toggle {
-    display: none;
-  }
-  .panel[data-collapse="rail"][data-folded] .panel-brand {
-    flex: none;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0;
-  }
-  .panel[data-collapse="rail"][data-folded] .panel-full,
-  .panel[data-collapse="rail"][data-folded] .sb-full {
-    display: none;
-  }
-  .panel[data-collapse="rail"][data-folded] .panel-mark,
-  .panel[data-collapse="rail"][data-folded] .sb-mark {
-    display: flex;
-  }
-  .panel[data-collapse="rail"][data-folded] .panel-group {
-    height: calc(var(--space) - var(--trim));
-    padding: 0;
-    margin: 0;
-    font-size: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: transparent;
-  }
-  .panel[data-collapse="rail"][data-folded] .panel-group::after {
-    content: "";
-    display: block;
-    width: var(--space);
-    height: var(--stroke-width);
-    background: var(--color-border);
-  }
-  .panel[data-collapse="rail"][data-folded] .panel-group-block:first-child .panel-group::after {
-    display: none;
-  }
-  .panel[data-collapse="rail"][data-folded] :global(.item) {
-    justify-content: center;
-    padding-inline: 0;
+  @media (min-width: 769px) {
+    /* The rail: icons only. Same vertical geometry so every icon shares the exact same Y position. */
+    .panel[data-collapse="rail"][data-folded]:not([data-peek]) .panel-label,
+    .panel[data-collapse="rail"][data-folded]:not([data-peek]) .panel-count,
+    .panel[data-collapse="rail"][data-folded]:not([data-peek]) .sb-label,
+    .panel[data-collapse="rail"][data-folded]:not([data-peek]) .sb-count {
+      display: none;
+    }
+    .panel[data-collapse="rail"][data-folded]:not([data-peek]) .panel-head {
+      justify-content: center;
+    }
+    .panel[data-collapse="rail"][data-folded]:not([data-peek]) .panel-toggle {
+      display: none;
+    }
+    .panel[data-collapse="rail"][data-folded]:not([data-peek]) .panel-brand {
+      flex: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+    .panel[data-collapse="rail"][data-folded]:not([data-peek]) .panel-full,
+    .panel[data-collapse="rail"][data-folded]:not([data-peek]) .sb-full {
+      display: none;
+    }
+    .panel[data-collapse="rail"][data-folded]:not([data-peek]) .panel-mark,
+    .panel[data-collapse="rail"][data-folded]:not([data-peek]) .sb-mark {
+      display: flex;
+    }
+    .panel[data-collapse="rail"][data-folded]:not([data-peek]) .panel-group {
+      height: calc(var(--space) - var(--trim));
+      padding: 0;
+      margin: 0;
+      font-size: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+    }
+    .panel[data-collapse="rail"][data-folded]:not([data-peek]) .panel-group::after {
+      content: "";
+      display: block;
+      width: var(--space);
+      height: var(--stroke-width);
+      background: var(--color-border);
+    }
+    .panel[data-collapse="rail"][data-folded]:not([data-peek]) .panel-group-block:first-child .panel-group::after {
+      display: none;
+    }
+    .panel[data-collapse="rail"][data-folded]:not([data-peek]) :global(.item) {
+      justify-content: center;
+      padding-inline: 0;
+    }
   }
 
   /* ── Sticky trigger icon (.panel-open) ──────────────────────── */
