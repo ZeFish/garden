@@ -30,6 +30,7 @@
  * @property {string} storageKey - localStorage key for folding state (default: "stnd:panel").
  * @property {string} id - optional element ID and key suffix.
  * @property {boolean} defaultFolded - whether the panel starts folded (default: true).
+ * @property {number} foldBelow - start folded anyway under this screen width (px) when the person never chose.
  * @property {"left" | "right" | "top-center" | "bottom-center"} position - viewport anchor position (default: "left").
  * @property {"left" | "right"} side - legacy alias for `position`.
  * @property {"icon" | "rail" | "none"} collapse - minimized state behavior (default: "icon"). Ignored for a dock.
@@ -66,6 +67,8 @@ export interface Props {
   id?: string;
   /** Whether the panel starts folded (default: true). */
   defaultFolded?: boolean;
+  /** Start folded anyway on a screen narrower than this (px), when the person never chose. */
+  foldBelow?: number;
   /** Which viewport position the panel anchors to. */
   position?: "left" | "right" | "top-center" | "bottom-center";
   /** Fallback / alias for position ("left" | "right"). */
@@ -95,6 +98,7 @@ const {
   brand = config.title || "Standard",
   brandHref = "/",
   defaultFolded = true,
+  foldBelow = 0,
   width,
   class: className,
   ...rest
@@ -111,6 +115,7 @@ const panel = resolvePanel(rest);
   brandHref={brandHref}
   currentPath={Astro.url?.pathname}
   defaultFolded={defaultFolded}
+  foldBelow={foldBelow}
   width={width}
   class={className}
   {...rest}
@@ -129,6 +134,7 @@ const panel = resolvePanel(rest);
   define:vars={{
     storageKey: panel.storageKey,
     defaultFolded,
+    foldBelow,
     collapse: panel.collapse,
     panelId: panel.panelId,
     expandLabel: panel.labels.expand,
@@ -145,6 +151,7 @@ const panel = resolvePanel(rest);
     try {
       var stored = localStorage.getItem(storageKey);
       if (stored !== null) folded = stored !== "open";
+      else if (foldBelow && window.innerWidth < foldBelow) folded = true;
     } catch (_) {}
     if (folded) {
       nav.setAttribute("data-folded", "");

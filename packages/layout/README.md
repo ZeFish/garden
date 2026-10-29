@@ -109,7 +109,7 @@ import "@stnd/layout/panel.css";
 import { panel } from "@stnd/layout/panel.js"; // <aside data-stnd-panel data-storage-key="app:nav" use:panel>
 ```
 
-**Props** (the same on both; in Svelte the brand's accessible name is `brandLabel`, because `brand` is its slot). `position` (`left` | `right` | `top-center` | `bottom-center`), `collapse` (`icon` | `rail` | `none`), `layout` (`float` | `flow`), `labels` (`nav`, `open`, `expand`, `collapse`), `storageKey`, `shortcut`, `defaultFolded`, `trigger`, `items`, `width`. Slots: `brand`, `top`, `start`, default (the grouped rows), `footer`, `end`, `service`.
+**Props** (the same on both; in Svelte the brand's accessible name is `brandLabel`, because `brand` is its slot). `position` (`left` | `right` | `top-center` | `bottom-center`), `collapse` (`icon` | `rail` | `none`), `layout` (`float` | `flow`), `labels` (`nav`, `open`, `expand`, `collapse`), `storageKey`, `shortcut`, `defaultFolded`, `foldBelow` (start folded under that screen width, px, when the person never chose), `trigger`, `items`, `width`. Slots: `brand`, `top`, `start`, default (the grouped rows), `footer`, `end`, `service`.
 
 **What the markup must carry for `panel.js`.** `data-stnd-panel`, `data-storage-key`, `data-collapse`, `data-shortcut`; inside it a `[data-panel-toggle]`; elsewhere, optionally, `[data-panel-open="<key>"]` (the mobile entry) and `[data-panel-scrim="<key>"]`. It sets `data-folded`, `data-peek` and `data-open` on the panel.
 

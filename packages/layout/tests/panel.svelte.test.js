@@ -127,6 +127,19 @@ describe("Panel.svelte", () => {
     expect(folded.open.hasAttribute("data-visible")).toBe(true);
   });
 
+  it("starts folded under foldBelow, unless the person opened it", () => {
+    window.innerWidth = 900;
+    const narrow = render({ storageKey: "t:nav", defaultFolded: false, foldBelow: 1025 });
+    expect(narrow.aside.dataset.foldBelow).toBe("1025");
+    expect(narrow.aside.hasAttribute("data-folded")).toBe(true);
+    unmount(app);
+    target.innerHTML = "";
+
+    localStorage.setItem("t:nav", "open");
+    const chosen = render({ storageKey: "t:nav", defaultFolded: false, foldBelow: 1025 });
+    expect(chosen.aside.hasAttribute("data-folded")).toBe(false);
+  });
+
   it("lets go of its listeners when it unmounts", () => {
     const { aside } = render({ defaultFolded: false });
     unmount(app);

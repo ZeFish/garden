@@ -54,6 +54,16 @@ describe("isStoredFolded", () => {
   it("falls back to the default when the person never chose", () => {
     expect(isStoredFolded(KEY, false)).toBe(false);
   });
+
+  it("starts folded on a narrow screen when asked to, but never against a choice", () => {
+    window.innerWidth = 900;
+    expect(isStoredFolded(KEY, false, 1025)).toBe(true);
+    window.innerWidth = 1200;
+    expect(isStoredFolded(KEY, false, 1025)).toBe(false);
+    window.innerWidth = 900;
+    localStorage.setItem(KEY, "open");
+    expect(isStoredFolded(KEY, false, 1025)).toBe(false);
+  });
 });
 
 describe("createPanel", () => {
@@ -112,6 +122,32 @@ describe("createPanel", () => {
     expect(openBtn.hasAttribute("data-visible")).toBe(false);
     panel.peek(false);
     expect(openBtn.hasAttribute("data-visible")).toBe(true);
+  });
+});
+
+describe("fold below", () => {
+  it("binds a panel folded under that width and open above it", () => {
+    window.innerWidth = 900;
+    const narrow = mount();
+    narrow.nav.dataset.foldBelow = "1025";
+    createPanel(narrow.nav);
+    expect(narrow.nav.hasAttribute("data-folded")).toBe(true);
+
+    window.innerWidth = 1200;
+    const wide = mount();
+    wide.nav.dataset.foldBelow = "1025";
+    createPanel(wide.nav);
+    expect(wide.nav.hasAttribute("data-folded")).toBe(false);
+  });
+
+  it("folds the incoming page's panel the same way", () => {
+    window.innerWidth = 900;
+    mount();
+    document.getElementById("p").dataset.foldBelow = "1025";
+    const doc = document.implementation.createHTMLDocument("next");
+    doc.body.innerHTML = document.body.innerHTML;
+    prepareSwap(doc);
+    expect(doc.getElementById("p").hasAttribute("data-folded")).toBe(true);
   });
 });
 

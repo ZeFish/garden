@@ -10,6 +10,8 @@
  *   `data-storage-key`  where the choice is remembered (default "stnd:panel")
  *   `data-collapse`     "icon" | "rail" | "none" ("none" is left alone)
  *   `data-shortcut`     the key that folds it (default "[")
+ *   `data-default-folded`, `data-fold-below`  where it starts when the person never chose: folded or
+ *                       open, and folded anyway under this width (px)
  *   `data-label-expand`, `data-label-collapse`  the words for the toggle's aria-label
  * What it finds around it, by the storage key:
  *   `[data-panel-toggle]` inside it, `[data-panel-open="<key>"]` (the entry on a
@@ -92,14 +94,17 @@ export function resolvePanel(props = {}) {
   };
 }
 
-/** Folded unless the person pinned it open; `defaultFolded` decides when they never chose. */
-export function isStoredFolded(storageKey, defaultFolded = true) {
+/**
+ * Folded unless the person pinned it open. When they never chose, `defaultFolded` decides, and so
+ * does the width: a panel that should start folded on a small screen (`foldBelow`, in px) does.
+ */
+export function isStoredFolded(storageKey, defaultFolded = true, foldBelow = 0) {
+  let stored = null;
   try {
-    const stored = localStorage.getItem(storageKey);
-    return stored !== null ? stored !== "open" : defaultFolded;
-  } catch {
-    return defaultFolded;
-  }
+    stored = localStorage.getItem(storageKey);
+  } catch {}
+  if (stored !== null) return stored !== "open";
+  return defaultFolded || (foldBelow > 0 && globalThis.innerWidth < foldBelow);
 }
 
 /** Every button that stands for this panel: by storage key, by id, or by `aria-controls`. */
@@ -119,7 +124,7 @@ export function prepareSwap(newDoc) {
     if (next.dataset.collapse === "none") return;
     const storageKey = next.dataset.storageKey || "stnd:panel";
     const defaultFolded = next.dataset.defaultFolded !== "false";
-    if (!isStoredFolded(storageKey, defaultFolded)) return;
+    if (!isStoredFolded(storageKey, defaultFolded, Number(next.dataset.foldBelow) || 0)) return;
     next.setAttribute("data-folded", "");
     newDoc.querySelector(`[data-panel-open="${storageKey}"]`)?.setAttribute("data-visible", "");
     const toggle = next.querySelector("[data-panel-toggle]");
@@ -324,7 +329,10 @@ export function createPanel(nav, options = {}) {
 
   // The remembered state (or the default). A host that already folded it before first paint, as
   // `Panel.astro` does, gets the same answer; one that did not (a Svelte host on its own) gets it here.
-  nav.toggleAttribute("data-folded", isStoredFolded(storageKey, nav.dataset.defaultFolded !== "false"));
+  nav.toggleAttribute(
+    "data-folded",
+    isStoredFolded(storageKey, nav.dataset.defaultFolded !== "false", Number(nav.dataset.foldBelow) || 0),
+  );
   syncOpenBtn();
   syncTriggers(nav.hasAttribute("data-folded"));
 

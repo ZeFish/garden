@@ -37,6 +37,7 @@
    *   storageKey?: string,
    *   id?: string,
    *   defaultFolded?: boolean,
+   *   foldBelow?: number,
    *   position?: 'left' | 'right' | 'top-center' | 'bottom-center',
    *   side?: 'left' | 'right',
    *   collapse?: 'icon' | 'rail' | 'none',
@@ -63,6 +64,7 @@
     storageKey: userStorageKey,
     id,
     defaultFolded = true,
+    foldBelow = 0,
     position: positionProp,
     side,
     collapse: collapseProp,
@@ -161,6 +163,7 @@
   data-stnd-sidebar
   data-storage-key={p.storageKey}
   data-default-folded={String(defaultFolded)}
+  data-fold-below={foldBelow || undefined}
   data-position={p.position}
   data-side={dataSide}
   data-collapse={p.collapse}
