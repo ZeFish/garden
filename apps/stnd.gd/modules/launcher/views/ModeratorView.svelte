@@ -408,7 +408,7 @@
               class="apple-input search-input"
             />
             {#if searchQuery}
-              <button class="clear-search-btn" onclick={() => { searchQuery = ""; currentPage = 0; loadNotes(); }} type="button">
+              <button class="clear-search-btn" aria-label="Clear search" onclick={() => { searchQuery = ""; currentPage = 0; loadNotes(); }} type="button">
                 <Icon icon="ph:x" />
               </button>
             {/if}
@@ -498,7 +498,7 @@
               class="apple-input search-input"
             />
             {#if searchQuery}
-              <button class="clear-search-btn" onclick={() => { searchQuery = ""; currentPage = 0; loadUsers(); }} type="button">
+              <button class="clear-search-btn" aria-label="Clear search" onclick={() => { searchQuery = ""; currentPage = 0; loadUsers(); }} type="button">
                 <Icon icon="ph:x" />
               </button>
             {/if}

@@ -153,7 +153,7 @@
 
   <!-- Réponse de Hyphe — la voix du réseau -->
   {#if answer}
-    <div class="hyphe-answer p m" class:is-loading={isLoading}>
+    <div class="hyphe-answer p m" data-loading={isLoading ? "" : undefined}>
       <header class="pb-half">
         <Icon icon="ph:sparkle" />
         <span>Hyphe</span>
@@ -434,7 +434,7 @@
     opacity: 0.8;
   }
 
-  .hyphe-answer.is-loading .hyphe-answer-body {
+  .hyphe-answer[data-loading] .hyphe-answer-body {
     font-style: italic;
     color: var(--color-muted);
     animation: breathe 2s ease-in-out infinite;
@@ -488,7 +488,7 @@
       stroke-dashoffset: 0;
     }
 
-    .hyphe-answer.is-loading .hyphe-answer-body {
+    .hyphe-answer[data-loading] .hyphe-answer-body {
       animation: none;
     }
   }

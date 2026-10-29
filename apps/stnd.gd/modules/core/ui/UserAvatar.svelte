@@ -43,8 +43,8 @@
           <div class="quota-progress-track" title="{quotaUsage.percentUsed}% utilisé">
             <div
               class="quota-progress-fill"
-              class:is-warning={quotaUsage.percentUsed >= 80 && quotaUsage.percentUsed < 95}
-              class:is-danger={quotaUsage.percentUsed >= 95}
+              data-warning={quotaUsage.percentUsed >= 80 && quotaUsage.percentUsed < 95 ? "" : undefined}
+              data-danger={quotaUsage.percentUsed >= 95 ? "" : undefined}
               style="width: {Math.max(quotaUsage.percentUsed > 0 ? 4 : 0, Math.min(100, quotaUsage.percentUsed))}%;"
             ></div>
           </div>
@@ -131,11 +131,11 @@
     transition: width 0.3s ease;
   }
 
-  .quota-progress-fill.is-warning {
+  .quota-progress-fill[data-warning] {
     background: var(--color-warning);
   }
 
-  .quota-progress-fill.is-danger {
+  .quota-progress-fill[data-danger] {
     background: var(--color-danger);
   }
 

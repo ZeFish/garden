@@ -252,7 +252,7 @@
 
 <div
   class="stnd-presentation-deck"
-  class:is-fullscreen={isFullscreen}
+  data-fullscreen={isFullscreen ? "" : undefined}
   data-theme={theme || undefined}
   bind:this={deckEl}
   ontouchstart={handleTouchStart}

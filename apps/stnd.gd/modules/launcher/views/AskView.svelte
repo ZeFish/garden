@@ -110,6 +110,8 @@
 </script>
 
 <div class="ask">
+  <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+  <!-- The links inside are the interactive elements; this only catches their clicks to route them. -->
   <div class="thread" bind:this={threadEl} onclick={handleThreadClick}>
     {#if conversation.length === 0 && !isLoading}
       <div class="ask-empty">
@@ -124,7 +126,7 @@
       {#if msg.role === "user"}
         <div class="q">{msg.content}</div>
       {:else}
-        <div class="a" class:is-error={msg.error} class:is-loading={msg.loading}>
+        <div class="a" data-error={msg.error ? "" : undefined} data-loading={msg.loading ? "" : undefined}>
           <header>
             <Icon icon="ph:sparkle" width="13" height="13" />
             <span>Hyphe</span>
@@ -323,13 +325,13 @@
 
 
 
-  .a.is-loading {
+  .a[data-loading] {
     font-style: italic;
     color: var(--color-muted);
     animation: breathe 2s ease-in-out infinite;
   }
 
-  .a.is-error {
+  .a[data-error] {
     border-left-color: color-mix(
       in oklab,
       var(--color-red),
@@ -350,7 +352,7 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .a.is-loading {
+    .a[data-loading] {
       animation: none;
     }
   }

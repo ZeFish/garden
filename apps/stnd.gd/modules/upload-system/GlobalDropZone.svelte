@@ -400,7 +400,7 @@ ${imageMarkdownLines.join("\n")}
 {#if showDropZone || isProcessing}
   <div
     class="global-drop-zone"
-    class:visible={showDropZone}
+    data-visible={showDropZone ? "" : undefined}
     class:processing={isProcessing}
     transition:fade={{ duration: 250 }}
   >
@@ -437,7 +437,7 @@ ${imageMarkdownLines.join("\n")}
     pointer-events: none;
   }
 
-  .global-drop-zone.visible,
+  .global-drop-zone[data-visible],
   .global-drop-zone.processing {
     pointer-events: all;
   }
@@ -455,7 +455,7 @@ ${imageMarkdownLines.join("\n")}
     max-width: var(--prose-width);
   }
 
-  .global-drop-zone.visible .drop-zone-content {
+  .global-drop-zone[data-visible] .drop-zone-content {
     transform: scale(1);
   }
 
