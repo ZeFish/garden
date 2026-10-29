@@ -24,7 +24,7 @@
       await stripeClient.mockCheckout(slug);
       success = true;
 
-      window.toast(`Paiement réussi pour : ${title}`, "success");
+      window.toast(`Payment successful for: ${title}`, "success");
 
       // Brief success screen before transition
       setTimeout(() => {
@@ -44,23 +44,23 @@
     <header class="flex-between items-start">
       <div>
         <h2 class="mb-0">{title}</h2>
-        <p class="text-sm text-muted">Accès immédiat et à vie</p>
+        <p class="text-sm text-muted">Instant, lifetime access</p>
       </div>
       <div class="badge accent mb-0">
-        {price}$
+        ${price}
       </div>
     </header>
 
     <form onsubmit={handlePayment} class="rhythm">
       <div class="card">
         <label for="card-details" class="small bold uppercase muted mb-2 block"
-          >Détails de paiement</label
+          >Payment details</label
         >
 
         <div class="card-input rhythm-xs">
           <input
             type="text"
-            placeholder="Nom sur la carte"
+            placeholder="Name on card"
             bind:value={cardName}
             class="ghost-input w-full"
             required
@@ -71,7 +71,7 @@
             <input
               type="text"
               bind:value={cardNumber}
-              placeholder="Numéro de carte"
+              placeholder="Card number"
               class="ghost-input flex-1"
             />
           </div>
@@ -79,7 +79,7 @@
             <input
               type="text"
               bind:value={cardExpiry}
-              placeholder="MM/AA"
+              placeholder="MM/YY"
               class="ghost-input w-24"
             />
             <input
@@ -95,25 +95,24 @@
       <button type="submit" disabled={loading} class="accent">
         {#if loading}
           <Icon icon="loading" class="animate-spin" />
-          Traitement...
+          Processing…
         {:else}
           <Icon icon="lock" />
-          Payer {price}$
+          Pay ${price}
         {/if}
       </button>
 
       <em class="text-center text-sm text-muted">
-        <Icon icon="admin" class="inline mb-0" /> Paiement sécurisé par Stripe (Mode
-        Test)
+        <Icon icon="admin" class="inline mb-0" /> Secure payment by Stripe (test mode)
       </em>
     </form>
   {:else}
     <div class="success-screen rhythm">
       <Icon icon="check" class="h-2 w-2" />
 
-      <h2>Paiement Partout !</h2>
+      <h2>Payment complete!</h2>
       <p class="text-muted">
-        Votre accès à <strong>{title}</strong> a été activé.
+        Your access to <strong>{title}</strong> is now active.
       </p>
       <em class="text-sm">Redirection dans quelques secondes...</em>
     </div>

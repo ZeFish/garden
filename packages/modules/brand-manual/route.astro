@@ -3,17 +3,17 @@ import Base from "@stnd/layout/Base.astro";
 
 // Manuel des Normes Graphiques - Définitions des Tokens
 const colors = [
-  { name: "Fond (Background)", token: "var(--color-background)" },
-  { name: "Premier plan (Foreground)", token: "var(--color-foreground)" },
-  { name: "Accentuation", token: "var(--color-accent)" },
-  { name: "Rouge", token: "var(--color-red)" },
+  { name: "Background", token: "var(--color-background)" },
+  { name: "Foreground", token: "var(--color-foreground)" },
+  { name: "Accent", token: "var(--color-accent)" },
+  { name: "Red", token: "var(--color-red)" },
   { name: "Orange", token: "var(--color-orange)" },
-  { name: "Jaune", token: "var(--color-yellow)" },
-  { name: "Vert", token: "var(--color-green)" },
+  { name: "Yellow", token: "var(--color-yellow)" },
+  { name: "Green", token: "var(--color-green)" },
   { name: "Cyan", token: "var(--color-cyan)" },
-  { name: "Bleu", token: "var(--color-blue)" },
+  { name: "Blue", token: "var(--color-blue)" },
   { name: "Magenta", token: "var(--color-magenta)" },
-  { name: "Atténué (Muted)", token: "var(--color-muted)" },
+  { name: "Muted", token: "var(--color-muted)" },
   { name: "Surface", token: "var(--color-surface)" },
 ];
 
@@ -47,11 +47,11 @@ const scales = [
 
 <Base
   title="Manuel des Normes Graphiques"
-  description="Lignes directrices de la marque & Tokens du système de design"
+  description="Brand guidelines & design system tokens"
 >
   <header class="full">
     <h1>Manuel des Normes Graphiques</h1>
-    <p>Lignes directrices de la marque & Tokens du système de design</p>
+    <p>Brand guidelines & design system tokens</p>
   </header>
 
   <section class="manual-section full">
@@ -166,11 +166,11 @@ const scales = [
               await navigator.clipboard.writeText(hexColor);
 
               if (window.toast) {
-                window.toast(`Couleur copiée: ${hexColor}`, "success", 2000);
+                window.toast(`Color copied: ${hexColor}`, "success", 2000);
               } else {
                 // Fallback visual feedback if toast is not available
                 const originalText = el.textContent;
-                el.textContent = "Copié !";
+                el.textContent = "Copied!";
                 el.style.color = "var(--color-green)";
                 el.style.fontWeight = "bold";
 
