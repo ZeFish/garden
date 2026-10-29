@@ -26,7 +26,7 @@
   let pressed = $state(false);
 </script>
 
-<button
+<button type="button"
   class="art-btn"
   class:hovered
   class:pressed

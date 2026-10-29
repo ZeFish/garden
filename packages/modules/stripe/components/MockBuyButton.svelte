@@ -28,7 +28,7 @@
   }
 </script>
 
-<button
+<button type="button"
   onclick={handleMockBuy}
   disabled={loading}
   class="accent flex-far mx-auto"

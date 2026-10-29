@@ -80,7 +80,7 @@
         <span class="panel-brand font-monospace text-sm text-muted">
           stnd workshop{#if ws.version}&nbsp;v{ws.version}{/if}{#if ws.comparing}&nbsp;· original{/if}
         </span>
-        <button
+        <button type="button"
           class="small icon ghost"
           onclick={ws.togglePinned}
           aria-label={ws.pinned ? "Unpin Workshop (hover peek mode)" : "Pin Workshop open"}
@@ -88,7 +88,7 @@
         >
           {ws.pinned ? "●" : "○"}
         </button>
-        <button class="small icon ghost" onclick={ws.collapseWorkshop} aria-label="Collapse Workshop" title="Collapse Workshop ( ] )">
+        <button type="button" class="small icon ghost" onclick={ws.collapseWorkshop} aria-label="Collapse Workshop" title="Collapse Workshop ( ] )">
           ✕
         </button>
       </header>
@@ -96,7 +96,7 @@
       <!-- Icon-only tabs, as in Reveal's develop panel: the framework's .btn-group. -->
       <div class="btn-group" role="tablist" aria-label="Workshop sections">
         {#each TABS as tab (tab.id)}
-          <button
+          <button type="button"
             class="small"
             role="tab"
             aria-selected={ws.activeTab === tab.id}
@@ -123,7 +123,7 @@
 
       <footer class="workshop-foot">
         <!-- Hold to see the page as it was; let go to get your changes back. -->
-        <button
+        <button type="button"
           class="small"
           aria-pressed={ws.comparing}
           disabled={!ws.canCompare}
@@ -137,10 +137,10 @@
         >
           Before
         </button>
-        <button class="small secondary" onclick={ws.resetAll}>Reset{ws.modCount > 0 ? ` (${ws.modCount})` : ""}</button>
+        <button type="button" class="small secondary" onclick={ws.resetAll}>Reset{ws.modCount > 0 ? ` (${ws.modCount})` : ""}</button>
         <div class="btn-group" role="group" aria-label="Copy your changes">
-          <button class="small" onclick={ws.copyCSS} title="Copy as a CSS :root block">CSS</button>
-          <button class="small" onclick={ws.copyFrontmatter} title="Copy as a note's frontmatter">Frontmatter</button>
+          <button type="button" class="small" onclick={ws.copyCSS} title="Copy as a CSS :root block">CSS</button>
+          <button type="button" class="small" onclick={ws.copyFrontmatter} title="Copy as a note's frontmatter">Frontmatter</button>
         </div>
       </footer>
     </div>

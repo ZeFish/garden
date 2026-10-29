@@ -170,11 +170,11 @@
       <h3 class="text-center">Log in to your account</h3>
 
       <div class="flex justify-center no-rhythm">
-        <button onclick={() => handleSocialLogin("google")} disabled={loading} class="h-2 px">
+        <button type="button" onclick={() => handleSocialLogin("google")} disabled={loading} class="h-2 px">
           Sign in with Google
         </button>
 {#if hasPasskey}
-          <button onclick={handlePasskeyLogin} disabled={loading} class="h-2 px">
+          <button type="button" onclick={handlePasskeyLogin} disabled={loading} class="h-2 px">
             Passkey (FaceID / TouchID)
           </button>
         {/if}
@@ -190,7 +190,7 @@
           disabled={loading}
           class="mb-0 w-12"
         />
-        <button onclick={handleEmailLogin} disabled={loading}>
+        <button type="button" onclick={handleEmailLogin} disabled={loading}>
           {loading ? "Sending..." : "Continue with Email"}
         </button>
       </div>
@@ -214,14 +214,14 @@
         style="letter-spacing: 0.5rem; font-size: 1.5rem; font-weight: bold;"
       />
 
-      <button
+      <button type="button"
         onclick={handleVerifyOTP}
         disabled={loading || otp.length !== 6}
         class="mx-auto accent"
       >
         {loading ? "Verifying..." : "Verify Code"}
       </button>
-      <button
+      <button type="button"
         class="ghost small text-subtle"
         onclick={() => (step = "email")}
         disabled={loading}

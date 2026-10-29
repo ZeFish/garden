@@ -51,6 +51,10 @@
     ...props
   } = $props();
 
+  // Unique per instance: two comboboxes on a page must not point their aria-controls at each other.
+  const uid = $props.id();
+  const listboxId = `${uid}-listbox`;
+
   let open = $state(false);
   let searchQuery = $state("");
   let containerElement = $state();
@@ -245,7 +249,7 @@
     class="std-combobox-trigger"
     aria-haspopup="listbox"
     aria-expanded={open}
-    aria-controls="combobox-listbox"
+    aria-controls={listboxId}
     onclick={toggle}
   >
     <span
@@ -308,14 +312,15 @@
           aria-autocomplete="list"
           role="combobox"
           aria-expanded="true"
-          aria-controls="combobox-listbox"
+          aria-controls={listboxId}
         />
       </header>
 
       <div
-        id="combobox-listbox"
+        id={listboxId}
         class="std-combobox-listbox"
         role="listbox"
+        tabindex="-1"
         onmouseleave={() => {
           cancelPreview();
           if (preview) {

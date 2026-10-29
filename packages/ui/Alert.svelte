@@ -8,6 +8,7 @@
    * @property {string} [title] - Optional bold title.
    * @property {string} [icon] - Optional string icon (e.g. "✓", "⚠").
    * @property {string} [style] - Extra inline style.
+   * @property {"alert" | "status"} [role] - What a screen reader does with it: `alert` interrupts, `status` waits its turn. Defaults to `alert` for "error" and "warning", `status` otherwise.
    * @property {import('svelte').Snippet} [children] - Banner content.
    *
    * @example svelte
@@ -20,13 +21,16 @@
     title = "",
     class: className = "",
     style = "",
+    role,
     children,
   } = $props();
+
+  const live = $derived(role ?? (/\b(error|warning)\b/.test(className) ? "alert" : "status"));
 </script>
 
-<div class={["alert", icon && "has-icon", className].filter(Boolean).join(" ")} {style}>
+<div class={["alert", icon && "has-icon", className].filter(Boolean).join(" ")} role={live} {style}>
   {#if icon}
-    <span class="alert-icon">{icon}</span>
+    <span class="alert-icon" aria-hidden="true">{icon}</span>
   {/if}
   <div class="alert-body">
     {#if title}<strong class="alert-title">{title}</strong>{/if}
@@ -37,7 +41,7 @@
 <style>
   .has-icon {
     display: flex;
-    gap: var(--space-trim, 0.5em);
+    gap: var(--space-d2);
     align-items: flex-start;
   }
 

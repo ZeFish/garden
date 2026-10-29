@@ -51,7 +51,7 @@
 <div class="navigator-view flex-col h-full">
   <!-- Navbar -->
   <div class="nav-bar flex items-center gap p-half border-bottom">
-    <button class="btn-icon" onclick={back} title="Back">
+    <button type="button" class="btn-icon" onclick={back} title="Back">
       <Icon icon="arrow-left" />
     </button>
 
@@ -70,11 +70,11 @@
       {/if}
     </div>
 
-    <button class="btn-icon" onclick={() => loadUrl(inputUrl)} title="Go">
+    <button type="button" class="btn-icon" onclick={() => loadUrl(inputUrl)} title="Go">
       <Icon icon="arrow-right" />
     </button>
 
-    <button class="btn-icon" onclick={openExternal} title="Open in New Tab">
+    <button type="button" class="btn-icon" onclick={openExternal} title="Open in New Tab">
       <Icon icon="external-link" />
     </button>
   </div>
@@ -142,7 +142,7 @@
     /* padding-right: var(--space-2); */
     border-radius: var(--radius);
     border: 1px solid var(--color-border);
-    background: var(--color-background-subtle);
+    background: var(--color-surface-sunken);
     font-family: var(--font-monospace);
     font-size: var(--scale-d2);
   }

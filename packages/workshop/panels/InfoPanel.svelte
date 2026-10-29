@@ -85,7 +85,7 @@
       </label>
     {/each}
   </div>
-  <button
+  <button type="button"
     class="small secondary"
     onclick={async () => {
       await ws.resetPreferences();

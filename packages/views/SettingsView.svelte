@@ -68,7 +68,7 @@
     <ul class="sv-sidebar-nav">
       {#each categories as cat}
         <li>
-          <button
+          <button type="button"
             class="sv-sidebar-item"
             class:active={activeCategory === cat.id}
             onclick={() => (activeCategory = cat.id)}
@@ -81,7 +81,7 @@
     </ul>
 
     <div class="sv-sidebar-footer">
-      <button class="sv-sidebar-item" onclick={back}>
+      <button type="button" class="sv-sidebar-item" onclick={back}>
         <Icon icon="left" width="1em" height="1em" />
         <span>Back</span>
       </button>
@@ -126,11 +126,11 @@
             <div class="sv-desc">Which side to dock the navigation.</div>
           </div>
           <div class="sv-segmented">
-            <button
+            <button type="button"
               class:active={sidebarPosition === "left"}
               onclick={() => (sidebarPosition = "left")}>Left</button
             >
-            <button
+            <button type="button"
               class:active={sidebarPosition === "right"}
               onclick={() => (sidebarPosition = "right")}>Right</button
             >
@@ -182,7 +182,7 @@
         <div class="sv-row-label">Theme</div>
         <div class="sv-theme-grid">
           {#each [{ id: "system", label: "System", icon: "monitor" }, { id: "light", label: "Light", icon: "sun" }, { id: "dark", label: "Dark", icon: "moon" }] as t}
-            <button
+            <button type="button"
               class="sv-theme-card"
               class:active={themeMode === t.id}
               onclick={() => (themeMode = t.id)}
@@ -202,7 +202,7 @@
           </div>
           <div class="sv-color-swatches">
             {#each [{ id: "auto", color: "var(--color-accent)" }, { id: "blue", color: "var(--color-blue)" }, { id: "green", color: "var(--color-green)" }, { id: "orange", color: "var(--color-orange)" }, { id: "red", color: "var(--color-red)" }, { id: "magenta", color: "var(--color-magenta)" }, { id: "cyan", color: "var(--color-cyan)" }] as c}
-              <button
+              <button type="button"
                 class="sv-swatch"
                 class:active={accentColor === c.id}
                 style="--swatch-color: {c.color};"
@@ -232,15 +232,15 @@
             <div class="sv-desc">Corner rounding for cards and buttons.</div>
           </div>
           <div class="sv-segmented">
-            <button
+            <button type="button"
               class:active={borderRadius === "sharp"}
               onclick={() => (borderRadius = "sharp")}>Sharp</button
             >
-            <button
+            <button type="button"
               class:active={borderRadius === "default"}
               onclick={() => (borderRadius = "default")}>Default</button
             >
-            <button
+            <button type="button"
               class:active={borderRadius === "round"}
               onclick={() => (borderRadius = "round")}>Round</button
             >
@@ -460,8 +460,8 @@
       <div class="sv-section">
         <div class="sv-row-label">Data</div>
         <div class="sv-button-row">
-          <button class="sv-btn sv-btn-outline">Export My Data</button>
-          <button class="sv-btn sv-btn-danger">Delete Account</button>
+          <button type="button" class="sv-btn sv-btn-outline">Export My Data</button>
+          <button type="button" class="sv-btn sv-btn-danger">Delete Account</button>
         </div>
       </div>
     {:else if activeCategory === "language"}
@@ -545,8 +545,8 @@
       <div class="sv-section">
         <div class="sv-row-label">Danger Zone</div>
         <div class="sv-button-row">
-          <button class="sv-btn sv-btn-outline">Clear Cache</button>
-          <button class="sv-btn sv-btn-outline">Reset All Settings</button>
+          <button type="button" class="sv-btn sv-btn-outline">Clear Cache</button>
+          <button type="button" class="sv-btn sv-btn-outline">Reset All Settings</button>
         </div>
       </div>
     {/if}

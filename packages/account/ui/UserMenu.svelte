@@ -64,7 +64,7 @@
     role="none"
   >
     {#if avatarLauncherView}
-      <button
+      <button type="button"
         data-launcher-view={avatarLauncherView}
         class="user-avatar-trigger no-shadow no-decoration"
         title={user.name || user.username || user.email}
@@ -111,7 +111,7 @@
 
         {@render children?.()}
 
-        <button
+        <button type="button"
           class="ghost"
           data-launcher-view="::account-settings"
           onclick={() => (isOpen = false)}
@@ -120,7 +120,7 @@
           <span>Settings</span>
         </button>
 
-        <button class="ghost logout" onclick={handleLogout}>
+        <button type="button" class="ghost logout" onclick={handleLogout}>
           <Icon icon="logout" />
           <span>Log Out</span>
         </button>

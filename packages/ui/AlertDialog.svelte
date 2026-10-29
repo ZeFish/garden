@@ -94,10 +94,10 @@
     {/if}
 
     <footer>
-      <button class="ghost" onclick={handleClose}>
+      <button type="button" class="ghost" onclick={handleClose}>
         {cancelLabel}
       </button>
-      <button
+      <button type="button"
         class={intent === "danger" ? "destructive" : ""}
         onclick={handleConfirm}
       >

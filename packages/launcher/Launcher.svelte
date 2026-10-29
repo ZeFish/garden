@@ -536,7 +536,7 @@
             aria-label="Toggle launcher"
           >
             {#if !showInput}
-              <button class="std-launcher-search-icon icon ghost">
+              <button type="button" class="std-launcher-search-icon icon ghost" aria-label="Search">
                 <Icon icon="search" class="text-xs" />
               </button>
             {/if}
@@ -575,7 +575,7 @@
             </div>
           {/if}
           {#if pState.view !== "search"}
-            <button
+            <button type="button"
               class="std-launcher-back-btn smaller ghost icon text-subtle m-0"
               onclick={() => launcherView("search")}
               aria-label="Go back"
@@ -584,7 +584,7 @@
               <Icon icon="back" />
             </button>
           {/if}
-          <button
+          <button type="button"
             class="std-launcher-close-btn smaller ghost icon mt-0 text-subtle"
             style="padding:var(--trim) !important;"
             onclick={launcherClose}
@@ -632,7 +632,7 @@
         {:else if matches.length > 0}
           <div class="no-rhythm flex-col gap-0 p-trim">
             {#each matches as item, i (item.id || item.trigger || i)}
-              <button
+              <button type="button"
                 class="std-launcher-item ghost"
                 class:active={i === activeIndex}
                 onclickcapture={() => execute(item)}
@@ -1054,7 +1054,7 @@
     }
 
     .std-launcher-item-desc {
-      color: var(--color-foreground-muted, var(--color-muted));
+      color: var(--color-muted);
     }
   }
 
