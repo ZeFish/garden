@@ -2,9 +2,13 @@
   "name": "@stnd/layout",
   "version": "0.19.1",
   "type": "module",
+  "scripts": {
+    "test": "vitest run"
+  },
   "author": "Francis Fontaine",
   "license": "MIT",
   "exports": {
+    "./panel.js": "./panel.js",
     "./*.astro": "./*.astro",
     "./*.svelte": "./*.svelte",
     "./*": {
@@ -27,6 +31,8 @@
     "access": "public"
   },
   "devDependencies": {
+    "happy-dom": "^20.10.6",
+    "vitest": "^4.1.9",
     "wrangler": "^4.148.0"
   }
 }
