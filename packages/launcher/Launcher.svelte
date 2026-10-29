@@ -1,10 +1,29 @@
 <script>
   /**
-   * @stnd/launcher - The Universal Command Palette UI
+   * @component Launcher
+   * @description The universal command palette. It lists the commands and views that modules
+   * register (in `hooks["launcher:view"]` and through the launcher registry),
+   * filters them as you type, moves with the arrow keys, runs one with Enter and
+   * closes with Escape. A view is a full Svelte modal that gets `close`, `back`
+   * and `setSize`; the footer, the welcome screen and the services the views use
+   * (the signed-in user, for one) are wired through provide/inject rather than
+   * props.
    *
-   * Integrated with the Standard Garden OS aesthetic.
+   * @property {Component | null} [WelcomeView] - Shown on the empty search. Defaults to the
+   *   `::welcome` view of the registry.
+   * @property {Component | null} [FooterView] - A footer component. Defaults to the `::footer`
+   *   view, then to `inject("launcher:footer")`.
+   * @property {import('svelte').Snippet<[{ currentUser, pState, close }]>} [footer] - A footer,
+   *   as a snippet.
+   * @property {boolean | "always"} [showFooter] - Show the footer. "always" shows it even while
+   *   a view is open.
+   * @property {any} [load] - Accepted for backward compatibility; it has no effect.
+   * @property {boolean} [hideLogin] - Accepted for backward compatibility; it has no effect.
+   *
+   * @example svelte
+   * <Launcher showFooter />
    */
-  import Icon from "@stnd/icon/Icon.svelte";
+    import Icon from "@stnd/icon/Icon.svelte";
   import {
     registry,
     palette,

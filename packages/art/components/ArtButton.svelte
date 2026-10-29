@@ -1,13 +1,21 @@
-<!--
-  ArtButton.svelte — Button with generative art background.
-
-  Art intensity responds to hover and press states.
-  Reads identity from context.
-
-  Usage:
-    <ArtButton field="save" onclick={handleSave}>Save ✨</ArtButton>
--->
 <script>
+  /**
+   * @component ArtButton
+   * @description A button with a generative art background that answers hover and press: the
+   * art grows stronger on hover and again when pressed. Its art comes from the
+   * `field` name and the identity of the nearest `IdentityProvider`.
+   *
+   * @property {string} [field] - Names the button; each name gets its own art. Defaults to
+   *   "button".
+   * @property {(event: MouseEvent) => void} [onclick] - Click handler.
+   * @property {boolean} [disabled] - Disables the button.
+   * @property {number} [intensity] - How strong the art is at rest, from 0 to 1. Defaults to
+   *   0.5.
+   * @property {import('svelte').Snippet} [children] - The label.
+   *
+   * @example svelte
+   * <ArtButton field="save" onclick={save}>Save</ArtButton>
+   */
   import { getContext } from "svelte";
   import GenerativeArt from "./GenerativeArt.svelte";
 

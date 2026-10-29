@@ -1,4 +1,10 @@
 <script>
+  /**
+   * @component InfoPanel
+   * @description The Workshop's info tab: facts about the page (breakpoint, version), the debug
+   * layers, a search of the documentation (debounced, one request at a time) and
+   * the theme picker.
+   */
   import { getContext, onDestroy } from "svelte";
   import Section from "./Section.svelte";
   import ThemePanel from "./ThemePanel.svelte";

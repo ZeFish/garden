@@ -1,19 +1,21 @@
 ---
 /**
- * Lottie.astro — Zero-JS Lottie animation component
+ * @component Lottie
+ * @description Zero-JS Lottie animation. It renders a `dotlottie-player` web component that
+ * loads `/lottie/{name}.json`, a static asset copied from
+ * `packages/icon/lottie/` to `dist/lottie/` at build time. The player script is
+ * loaded from a CDN the first time the component is used.
  *
- * Renders a dotlottie-player web component that loads a Lottie JSON animation
- * from /lottie/{name}.json (served as a static asset).
+ * @property {string} name - The animation: the file name under `/lottie/`, without `.json`.
+ * @property {boolean} [autoplay] - Start playing on load. Defaults to true.
+ * @property {boolean} [loop] - Loop the animation. Defaults to true.
+ * @property {string} [width] - Width. Defaults to "100%".
+ * @property {string} [height] - Height. Defaults to "100%".
+ * @property {string} [class] - Extra classes.
  *
- * The JSON files live in packages/icon/lottie/ and are copied to dist/lottie/
- * at build time by the @stnd/icon integration.
- *
- * Usage:
- *   <Lottie name="loading" />
- *   <Lottie name="confetti" loop autoplay width="200px" height="200px" />
- *
- * Player script: loaded from CDN the first time this component is used.
- * Uses @dotlottie/web player via a <script type="module"> tag.
+ * @example astro
+ * <Lottie name="loading" />
+ * <Lottie name="confetti" loop={false} width="200px" height="200px" />
  */
 
 interface Props {

@@ -1,10 +1,12 @@
 ---
 /**
- * @stnd/modules/confetti/Confetti.astro
+ * @component Confetti
+ * @description A burst of confetti when the page loads, for a success page. It is safe to
+ * include even where the confetti script is not loaded: it waits once for it and
+ * then does nothing.
  *
- * A standalone component that triggers a confetti explosion on page load.
- *
- * It is safe to include even if the confetti script is not loaded; it will gracefully fail.
+ * @example astro
+ * <Confetti />
  */
 ---
 

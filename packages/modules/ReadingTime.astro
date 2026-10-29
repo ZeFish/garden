@@ -1,7 +1,19 @@
 ---
 /**
- * ReadingTime Component
- * Calculates and displays reading time estimate for given text
+ * @component ReadingTime
+ * @description The reading-time estimate of a text: its words divided by a reading speed,
+ * in whole minutes (rounded down), written as "1 minute", "N minutes" or "less than 1 minute".
+ * It renders nothing when it has no text.
+ *
+ * @property {string} [text] - The text to measure.
+ * @property {number} [wordsPerMinute] - The reading speed. Defaults to 225.
+ * @property {boolean} [showIcon] - Put a clock icon before the estimate.
+ * @property {string} [prefix] - Written before the estimate. Defaults to " - ".
+ * @property {string} [suffix] - Written after the estimate.
+ * @property {string} [class] - Extra classes.
+ *
+ * @example astro
+ * <ReadingTime text={entry.body} />
  */
 interface Props {
     text?: string;

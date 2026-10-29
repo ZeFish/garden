@@ -1,12 +1,22 @@
-<!--
-  ArtTextarea.svelte — Textarea with generative art background.
-
-  Art fades in on focus. Reads identity from context.
-
-  Usage:
-    <ArtTextarea field="bio" placeholder="About you..." bind:value={bio} />
--->
 <script>
+  /**
+   * @component ArtTextarea
+   * @description A textarea with a generative art background that fades in on focus. Each field
+   * gets its own art from its `field` name, in the identity of the nearest
+   * `IdentityProvider`. The text is light over the art in any theme; override it
+   * with the `--art-ink` custom property.
+   *
+   * @property {string} [field] - Names the field; each name gets its own art. Defaults to
+   *   "textarea".
+   * @property {string} [value] - The value. Bindable.
+   * @property {string} [placeholder] - Placeholder text.
+   * @property {number} [intensity] - How strong the art is at rest, from 0 to 1. Defaults to
+   *   0.2.
+   * @property {number} [rows] - Visible rows. Defaults to 4.
+   *
+   * @example svelte
+   * <ArtTextarea field="bio" placeholder="About you…" bind:value={bio} />
+   */
   import { getContext } from "svelte";
   import GenerativeArt from "./GenerativeArt.svelte";
 

@@ -1,9 +1,21 @@
 ---
 /**
- * Hook.astro — The Standard component marketplace portal.
+ * @component Hook
+ * @description The injection point for components that modules register in their manifests. A
+ * page names a zone and every module that declared a component for it renders
+ * there, as static server output or, with `hydrated`, as a Svelte island. An
+ * entry with `meta.scope` only renders when that scope is in `activeScopes`.
  *
- * This component acts as an injection point for components registered via module manifests.
- * It automatically handles both static SSR rendering and hydrated Svelte rendering.
+ * @property {string} zone - The zone id to render into, such as "backpack" or "footer".
+ * @property {Record<string, any>} [props] - Props passed to every component of the zone (they
+ *   win over the entry's own `meta`).
+ * @property {boolean} [hydrated] - Render through `Hook.svelte` as a client island instead of
+ *   static output.
+ * @property {string[]} [activeScopes] - The scopes that are active. Omitted means
+ *   unrestricted; see StndInit.astro for the contract.
+ *
+ * @example astro
+ * <Hook zone="footer" props={{ locale }} />
  */
 import { extensions } from "virtual:stnd/components";
 import HookSvelte from "./Hook.svelte";

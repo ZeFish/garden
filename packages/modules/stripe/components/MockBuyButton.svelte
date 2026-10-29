@@ -1,4 +1,16 @@
 <script>
+  /**
+   * @component MockBuyButton
+   * @description A demo "buy" button. It opens the launcher's checkout view for a course, after
+   * sending a visitor who is not signed in to the login view first. The price is a
+   * hard-coded demo value.
+   *
+   * @property {string} formationSlug - The slug of the course being bought.
+   * @property {string} [title] - The button label and the course title. Defaults to "Mock Buy".
+   *
+   * @example svelte
+   * <MockBuyButton formationSlug="intro" title="Buy: Introduction" />
+   */
   import { useSession } from "@stnd/account/client";
   import { launcherView } from "@stnd/launcher/launcher";
   import Icon from "@stnd/icon/Icon.svelte";
@@ -22,7 +34,7 @@
 
     launcherView("::checkout", {
       slug: formationSlug,
-      title: title.replace("Acheter : ", ""),
+      title,
       price: 97, // Hardcoded demo price
     });
   }

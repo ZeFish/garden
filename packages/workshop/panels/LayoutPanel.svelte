@@ -1,4 +1,9 @@
 <script>
+  /**
+   * @component LayoutPanel
+   * @description The Workshop's layout tab: sliders for the page measures, the shape (radii)
+   * and the motion, one `Slider` per control declared in `lib/layout.js`.
+   */
   import { getContext } from "svelte";
   import Section from "./Section.svelte";
   import Slider from "./Slider.svelte";

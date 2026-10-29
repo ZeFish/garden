@@ -1,13 +1,35 @@
 <script>
+  /**
+   * @component ContextMenu
+   * @description Right-click menu, or a controlled menu for virtualized or delegated targets. Wrap a region
+   * in it and the menu opens at the pointer on right-click (Control-click stays native); or
+   * drive it yourself with `open` and a viewport `position`. Arrow keys, Home, End and Escape
+   * work as in a native menu, and focus returns to where it was.
+   *
+   * @property {import('svelte').Snippet} [children] - The region that answers a right-click.
+   *   Leave it out for a controlled menu.
+   * @property {import('svelte').Snippet} [content] - The menu items (`ContextMenuItem`,
+   *   `ContextMenuItemCheckbox`, `ContextMenuSeparator`, `ContextMenuLabel`).
+   * @property {boolean} [open] - Whether the menu is open. Bindable.
+   * @property {{ x: number, y: number } | null} [position] - Viewport coordinates for a
+   *   controlled menu; by default the right-click point.
+   * @property {string} [label] - Accessible name of the menu. Defaults to "Actions".
+   * @property {() => void} [onclose] - Called when the menu closes, so a controlled target can
+   *   follow.
+   * @property {string} [class] - Extra classes on the trigger region.
+   *
+   * @example svelte
+   * <ContextMenu>
+   *   <div>Right-click here</div>
+   *   {#snippet content()}
+   *     <ContextMenuItem onclick={rename}>Rename</ContextMenuItem>
+   *   {/snippet}
+   * </ContextMenu>
+   */
   import { setContext, tick } from "svelte";
   import "./menu.css";
   import { clampMenuPosition, menuItems, navigateMenu } from "./menu.js";
 
-  /**
-   * Right-click menu, or controlled menu for virtualized/delegated targets.
-   * `position` uses viewport coordinates. `onclose` synchronizes a controlled target.
-   * Existing children/content snippets remain supported.
-   */
   let {
     children = undefined, content = undefined, class: className = "", open = $bindable(false),
     position = null, label = "Actions", onclose = () => {}, ...props

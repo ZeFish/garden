@@ -1,4 +1,19 @@
 <script>
+  /**
+   * @component SettingsView
+   * @description The settings view of the launcher, in eight categories (general, appearance,
+   * typography, accessibility, notifications, privacy, language, advanced). Its
+   * values are demo state: nothing is saved. It asks the launcher for a wide, tall
+   * window.
+   *
+   * @property {(size: { width: string, height: string }) => void} setSize - Resizes the launcher
+   *   window; given by the launcher.
+   * @property {() => void} [close] - Closes the launcher.
+   * @property {() => void} [back] - Goes back to the previous launcher view.
+   *
+   * @example svelte
+   * { trigger: "::settings", component: "./views/SettingsView.svelte", meta: { title: "Settings" } }
+   */
   import Icon from "@stnd/icon/Icon.svelte";
   import { onMount } from "svelte";
 

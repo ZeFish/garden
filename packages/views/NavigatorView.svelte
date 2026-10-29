@@ -1,4 +1,19 @@
 <script>
+  /**
+   * @component NavigatorView
+   * @description A small web navigator inside the launcher: an address bar over a framed page.
+   * A bare address gets `https://` put in front of it. It asks the launcher for
+   * its default size unless it was opened on a URL.
+   *
+   * @property {() => void} [back] - Goes back to the previous launcher view.
+   * @property {() => void} [close] - Closes the launcher.
+   * @property {string | null} [url] - A page to open straight away.
+   * @property {(size: { width: string, height: string }) => void} setSize - Resizes the launcher
+   *   window; given by the launcher.
+   *
+   * @example svelte
+   * { trigger: "::navigator", component: "./views/NavigatorView.svelte", meta: { title: "Navigator" } }
+   */
   import Icon from "@stnd/icon/Icon.svelte";
   import { onMount } from "svelte";
 

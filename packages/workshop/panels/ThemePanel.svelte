@@ -1,4 +1,8 @@
 <script>
+  /**
+   * @component ThemePanel
+   * @description The theme preset picker of the Workshop: a select of the available themes.
+   */
   import { getContext } from "svelte";
   import Section from "./Section.svelte";
   const ws = getContext("workshop");

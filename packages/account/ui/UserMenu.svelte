@@ -1,4 +1,26 @@
 <script>
+  /**
+   * @component UserMenu
+   * @description The signed-in user's avatar with a menu that opens under the pointer (and
+   * closes 300 ms after it leaves). The avatar links to the profile (`/@username`
+   * unless `avatarHref` says otherwise) or opens a launcher view. The dropdown
+   * shows the person and the items you pass as children, and ends with a sign-out
+   * that runs `onLogoutCallback`. Nothing renders without a `user`.
+   *
+   * @property {{ name?: string, username?: string, email?: string, image?: string }} user - The
+   *   signed-in user. Without one the component renders nothing.
+   * @property {import('svelte').Snippet} [children] - The menu items shown in the dropdown.
+   * @property {() => void} [onLogoutCallback] - Called after sign-out succeeds. Defaults to
+   *   reloading the page.
+   * @property {string} [avatarHref] - Where the avatar links to. Defaults to `/@username`.
+   * @property {string} [avatarLauncherView] - Opens this launcher view when the avatar is
+   *   clicked, instead of linking.
+   *
+   * @example svelte
+   * <UserMenu {user}>
+   *   <a class="item" href="/settings">Settings</a>
+   * </UserMenu>
+   */
   import Avatar from "./Avatar.svelte";
   import Icon from "@stnd/icon/Icon.svelte";
   import { onMount } from "svelte";

@@ -1,19 +1,28 @@
-<!--
-  GenerativeArt.svelte — The Art Lab
-
-  Pure generative canvas from a seed.
-  No opinions about shape, size, or context.
-  Seed in → Canvas out. Layer HTML on top with a slot.
-
-  Usage:
-    <GenerativeArt seed="anything" />
-    <GenerativeArt seed="anything" variant="waves">
-      <h1>HTML on top!</h1>
-    </GenerativeArt>
-    <GenerativeArt seed={elapsed} strategy="parametric" />
-    <GenerativeArt seed={{ a: "user1", b: "user2", blend: 0.5 }} strategy="lerp" />
--->
 <script>
+  /**
+   * @component GenerativeArt
+   * @description The Art Lab: a pure generative canvas from a seed, with no opinion about
+   * shape, size or context. Seed in, canvas out; layer HTML on top through the
+   * default snippet. The `strategy` decides how the seed becomes a picture (a
+   * hash, a number that moves, or a blend of two seeds).
+   *
+   * @property {string | number | { a: string, b: string, blend: number }} [seed] - What the
+   *   picture is drawn from. Defaults to "default".
+   * @property {"hash" | "parametric" | "lerp"} [strategy] - How the seed is read: "hash" for a
+   *   string, "parametric" for a moving number, "lerp" for a blend of two seeds.
+   * @property {string | null} [variant] - The drawing style; by default one is chosen from the
+   *   seed.
+   * @property {number} [resolution] - Canvas resolution in pixels. Defaults to 512.
+   * @property {boolean} [grain] - Add film grain. Defaults to true.
+   * @property {boolean} [interactive] - Let the pointer move the art.
+   * @property {import('svelte').Snippet} [children] - HTML layered over the canvas.
+   * @property {string} [class] - Extra classes.
+   *
+   * @example svelte
+   * <GenerativeArt seed="anything" variant="waves">
+   *   <h1>HTML on top</h1>
+   * </GenerativeArt>
+   */
   import { onMount, onDestroy } from "svelte";
   import { createRng, createUtils } from "../lib/seed.js";
   import { all as allStyles } from "../lib/styles/index.js";

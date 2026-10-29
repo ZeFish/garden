@@ -1,9 +1,23 @@
 <script>
+  /**
+   * @component CheckoutView
+   * @description The checkout view of the launcher, in test mode: a mock card form, a short
+   * processing delay, a success screen, then a page reload so the new access
+   * shows.
+   *
+   * @property {string} slug - The slug of the course being bought.
+   * @property {string} [title] - The course title. Defaults to "Course".
+   * @property {number} [price] - The price in dollars. Defaults to 97.
+   *
+   * @example svelte
+   * // opened from the launcher
+   * launcherView("::checkout", { slug, title, price: 97 })
+   */
   import { stripeClient } from "@stripe/client";
   import { launcherClose } from "@stnd/launcher/launcher";
   import Icon from "@stnd/icon/Icon.svelte";
 
-  let { slug, title = "Formation", price = 97 } = $props();
+  let { slug, title = "Course", price = 97 } = $props();
   let loading = $state(false);
   let success = $state(false);
 

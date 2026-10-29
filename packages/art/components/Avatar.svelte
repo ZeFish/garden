@@ -1,16 +1,30 @@
-<!--
-  Avatar.svelte — Procedural Identity-Aware Avatar Component (@stnd/art)
-
-  Deterministic, zero-dependency SVG generator powered by Garden OKLCH color science.
-  Falls back gracefully if image src fails to load or is not provided.
-  Works in SSR (Astro / Svelte) without client canvas or p5 overhead.
-
-  Usage:
-    <Avatar name="alice" size="48px" />
-    <Avatar seed="bob@example.com" variant="aura" border shadow />
-    <Avatar src="/photo.jpg" name="Charlie" size="3rem" />
--->
 <script>
+  /**
+   * @component Avatar (art)
+   * @description The procedural, identity-aware avatar of `@stnd/art`: a deterministic SVG
+   * generator driven by the Garden OKLCH colour science, with no canvas and no
+   * dependencies, so it renders on the server as well. It falls back to the
+   * procedural drawing if `src` is missing or fails to load, and reads the
+   * identity from an `IdentityProvider` when there is one.
+   *
+   * @property {string | null} [src] - An image URL. When it is missing or fails to load, the
+   *   procedural avatar takes its place.
+   * @property {string} [name] - The name the avatar is drawn from.
+   * @property {string} [username] - Used when `name` is empty.
+   * @property {string} [email] - Used when neither name nor username is given.
+   * @property {string | null} [seed] - Overrides what the avatar is drawn from.
+   * @property {string} [size] - Any CSS length, a token such as `var(--space-12)` included.
+   * @property {string} [variant] - The procedural style. "auto" picks one from the seed.
+   * @property {boolean} [showInitials] - Draw the initials over the art.
+   * @property {boolean} [border] - Draw a ring around it.
+   * @property {boolean} [shadow] - Cast a shadow.
+   * @property {string} [class] - Extra classes.
+   *
+   * @example svelte
+   * <Avatar name="alice" size="48px" />
+   * <Avatar seed="bob@example.com" variant="aura" border shadow />
+   * <Avatar src="/photo.jpg" name="Charlie" size="3rem" />
+   */
   import { getContext } from "svelte";
   import { generateAvatarData } from "../lib/avatar.js";
 

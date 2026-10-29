@@ -1,7 +1,27 @@
 <script>
+  /**
+   * @component Dialog
+   * @description A native modal shell around `<dialog>`. It opens with `showModal()` (focus is trapped and
+   * the page behind is inert), closes on Escape or a click on the backdrop, and returns focus to
+   * what had it before. Layout and content stay the caller's.
+   *
+   * @property {boolean} [open] - Whether the dialog is open. Bindable.
+   * @property {string} label - Accessible name of the dialog.
+   * @property {import('svelte').Snippet} [children] - The content.
+   * @property {string} [class] - Extra classes on the dialog (it is already a `card`).
+   * @property {string} [style] - Extra inline style.
+   * @property {() => void} [onclose] - Called when the dialog closes.
+   * @property {(event: KeyboardEvent) => void} [onkeydown] - Keyboard handler for the dialog;
+   *   the event does not bubble past it.
+   *
+   * @example svelte
+   * <Dialog bind:open label="Rename file">
+   *   <header><h3>Rename</h3></header>
+   *   <div>…</div>
+   * </Dialog>
+   */
   import { tick } from "svelte";
 
-  /** Native modal shell. Content/layout remain the caller's responsibility. */
   let {
     open = $bindable(false), label, children, class: className = "",
     style = "", onclose = () => {}, onkeydown = undefined,

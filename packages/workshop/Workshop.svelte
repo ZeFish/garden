@@ -1,16 +1,14 @@
 <script>
   /**
-   * @stnd/workshop — The Design Workshop
-   *
-   * Svelte 5 island: full-height side panel for live-editing
-   * the seed-first color system, typography, and scale tokens.
-   * Inspired by https://rsms.me/inter/lab/
-   *
-   * Loaded on demand by launcher.js (or mounted directly, as the Studio does).
-   * Driven by commands (protocol.js) — there is no global instance to call.
-   * Keyboard (owned by the launcher): ] cycle · ⇧⌘D debug. Esc closes (here).
+   * @component Workshop
+   * @description The Design Workshop: a full-height side panel for editing, live, the seed-
+   * first colour system, the typography and the scale tokens, after Inter's lab.
+   * It is a Svelte island loaded on demand by the launcher (or mounted directly,
+   * as the Studio does) and driven by commands (`protocol.js`): there is no global
+   * instance to call. The launcher owns its keys (`]` to cycle, shift-command-D
+   * for debug); Escape closes it here.
    */
-  import { onMount, setContext } from "svelte";
+    import { onMount, setContext } from "svelte";
   import { fly } from "@stnd/ui/transitions.js";
   import { createWorkshopState } from "./state.svelte.js";
   import { injectStyles, removeStyles } from "./lib/styles.js";

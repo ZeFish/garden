@@ -1,27 +1,26 @@
 ---
 /**
- * Icon.astro — Zero-JS icon component
+ * @component Icon
+ * @description Zero-JS icon. Resolves any icon at build time and either inlines the SVG
+ * (inline mode, the default) or renders a light `<img>` reference (file mode).
+ * In inline mode the icon comes from a local file in
+ * `packages/icon/icons/{prefix}/{name}.svg`, then from an installed `@iconify-
+ * json/{prefix}`, then from the Iconify API. Mode priority: prop, then
+ * `config.icon.mode`, then "inline".
  *
- * Resolves any icon at build time and either inlines the SVG directly (inline
- * mode) or renders a lightweight <img> reference (file mode).
+ * @property {string} [icon] - `prefix:name` (`ph:house`, `lucide:search`) or a short token
+ *   (see tokens.js).
+ * @property {string} [name] - Alias of `icon`.
+ * @property {string} [width] - Width, in any CSS unit. Defaults to "1em".
+ * @property {string} [height] - Height. Defaults to "1em".
+ * @property {string} [class] - Extra classes on the icon.
+ * @property {"inline" | "file"} [mode] - "file" renders `<img
+ *   src="/icons/{prefix}/{name}.svg">`, for SSR on Workers or to spare the bundle.
  *
- * Usage:
- *   <Icon icon="ph:house" />              — any prefix:name
- *   <Icon icon="lucide:search" />
- *   <Icon icon="search" />                — short token (see tokens.js)
- *   <Icon icon="mdi:account" width="2em" />
- *   <Icon icon="ph:house" mode="file" />  — explicit file mode (for SSR/Workers)
- *
- * Modes:
- *   inline (default) — SVG markup inlined in HTML at build/SSR time
- *   file             — <img src="/icons/{prefix}/{name}.svg"> — no server bundle cost
- *
- * Mode priority: prop > config.icon.mode > "inline"
- *
- * Resolution order (inline mode):
- *   1. Local SVG file in packages/icon/icons/{prefix}/{name}.svg
- *   2. Installed `@iconify-json/{prefix}` package (fallback)
- *   3. Iconify API fetch (last resort)
+ * @example astro
+ * <Icon icon="ph:house" />
+ * <Icon icon="search" width="2em" />
+ * <Icon icon="ph:house" mode="file" />
  */
 import { normalizeIcon } from "./normalize.js";
 import { resolveIcon, usedIcons } from "./resolve.server.js";

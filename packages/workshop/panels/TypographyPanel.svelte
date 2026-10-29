@@ -1,4 +1,9 @@
 <script>
+  /**
+   * @component TypographyPanel
+   * @description The Workshop's typography tab: the font families (with a preview, and any
+   * Google Font by name) and the type-scale sliders.
+   */
   import { getContext } from "svelte";
   import Section from "./Section.svelte";
   import Slider from "./Slider.svelte";

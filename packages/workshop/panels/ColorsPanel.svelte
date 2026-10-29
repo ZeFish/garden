@@ -1,4 +1,10 @@
 <script>
+  /**
+   * @component ColorsPanel
+   * @description The Workshop's colour tab: the scheme (auto, light or dark), the contrast of
+   * the foreground over the background, the three seed colours (each opening a
+   * `ColorPicker`) and the palette they produce.
+   */
   import { getContext } from "svelte";
   import Section from "./Section.svelte";
   import ColorPicker from "./ColorPicker.svelte";

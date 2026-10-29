@@ -1,4 +1,39 @@
 <script>
+  /**
+   * @component DataTable
+   * @description A table with sortable column headers. Click (or Enter/Space) on a header to cycle ascending,
+   * descending, then original order. The markup is a plain `<table>` styled by `@stnd/styles`,
+   * and the sort state is exposed through `aria-sort`. With `manualSort` the parent orders
+   * `rows` itself (paginated or server-side lists, where sorting only the visible page would be
+   * wrong) and the component only owns the `sort` state.
+   *
+   * @property {object[]} [rows] - The data, one object per row.
+   * @property {Array<{ key: string, header?: string, sortable?: boolean, numeric?: boolean,
+   *   accessor?: (row) => any, class?: string }>} [columns] - The columns. A column is sortable
+   *   unless `sortable` is false.
+   * @property {string | ((row) => any)} [rowKey] - A field name, or a function, that identifies
+   *   a row. Defaults to the row index.
+   * @property {{ key: string | null, direction: "ascending" | "descending" | "none" }} [sort] -
+   *   The sort state. Bindable.
+   * @property {string} [locale] - Locale used to compare text.
+   * @property {string} [caption] - Accessible caption of the table.
+   * @property {any} [selectedKey] - The `rowKey` of the selected row, marked `data-selected`.
+   * @property {(row) => void} [onrowclick] - Called when a row is clicked.
+   * @property {{ ascending?: string, descending?: string, none?: string }} [labels] - The words
+   *   spoken for the sort state, for another language.
+   * @property {boolean} [manualSort] - The parent sorts `rows`; the component only holds `sort`
+   *   and the `aria-sort` markup.
+   * @property {string} [class] - Classes on the table. Defaults to "striped".
+   * @property {import('svelte').Snippet<[{ row, column, value }]>} [cell] - Overrides how a cell
+   *   renders. Without it the cell shows `row[column.key]`.
+   * @property {import('svelte').Snippet<[{ column }]>} [header] - Overrides how a header
+   *   renders.
+   * @property {import('svelte').Snippet} [empty] - Rendered in a full-width row when there are
+   *   no rows.
+   *
+   * @example svelte
+   * <DataTable {rows} columns={[{ key: "name", header: "Name" }, { key: "size", header: "Size", numeric: true }]} rowKey="id" />
+   */
   import { nextDirection, sortRows } from "./sort.js";
 
   /**

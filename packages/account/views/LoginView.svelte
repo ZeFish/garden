@@ -1,4 +1,18 @@
 <script>
+  /**
+   * @component LoginView
+   * @description The sign-in view of the launcher. It asks for an email and then for the six-
+   * digit code sent to it, and also offers social providers and, when this device
+   * already has one, a passkey. After a first sign-in it suggests setting a
+   * passkey up, and it hydrates the user store from the new session.
+   *
+   * @property {() => void} close - Closes the launcher; called once the person is signed in.
+   * @property {() => void} [back] - Goes back to the previous launcher view.
+   *
+   * @example svelte
+   * // registered in a module manifest
+   * { trigger: "::login", component: "./views/LoginView.svelte", meta: { title: "Log in" } }
+   */
   import { accountClient } from "@stnd/account/client";
   import { setUser } from "@stnd/account/models/User.js";
 

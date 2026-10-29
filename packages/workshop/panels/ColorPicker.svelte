@@ -1,10 +1,16 @@
 <script>
+  /**
+   * @component ColorPicker
+   * @description The inline OKLCH picker for one colour role. It shows only while that role is
+   * the active one, with its hex value and the presets for the role.
+   *
+   * @property {string} role - The colour role it edits ("bg", "fg", "accent"…).
+   */
   import { getContext } from "svelte";
   import { slide } from "@stnd/ui/transitions.js";
   import { PRESETS } from "../lib/presets.js";
   import { roleLabel } from "../lib/roles.js";
 
-  /** The inline OKLCH picker for one colour role; it shows only while that role is the active one. */
   let { role } = $props();
   const ws = getContext("workshop");
 </script>

@@ -1,4 +1,23 @@
 <script>
+  /**
+   * @component Icon
+   * @description The reactive icon. It resolves `icon` through the same token table as
+   * `Icon.astro`, shows an embedded SVG when it has one and otherwise fetches
+   * `/icons/{prefix}/{name}.svg`. A response that is not an SVG (an SPA fallback
+   * answering a missing file with its own page) is refused, so it never injects a
+   * page into the document. The glyph takes `currentColor`.
+   *
+   * @property {string} [icon] - `prefix:name` or a short token.
+   * @property {string} [name] - Alias of `icon`.
+   * @property {string | number} [size] - Sets width and height together; a bare number is
+   *   pixels.
+   * @property {string} [width] - Width. Defaults to "1em".
+   * @property {string} [height] - Height. Defaults to "1em".
+   * @property {string} [class] - Extra classes on the icon.
+   *
+   * @example svelte
+   * <Icon icon="ph:house" size="1.5em" />
+   */
   import { normalizeIcon } from "./normalize.js";
   import { tokens } from "./tokens.js";
   import { embeddedIcons } from "./embedded.js";

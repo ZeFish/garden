@@ -1,4 +1,17 @@
 <script>
+  /**
+   * @component Loader
+   * @description The Standard Garden loader: the four squares of the mark, planted one after
+   * the other clockwise, then cleared. It is sized in `em`, so it sits in a line
+   * of text or inside a button where a spinner used to be, and it takes
+   * `currentColor`.
+   *
+   * @property {string} [class] - Extra classes.
+   * @property {string} [label] - Accessible name. Defaults to "Loading".
+   *
+   * @example svelte
+   * <button disabled><Loader /> Saving…</button>
+   */
   // The Standard Garden loader: the four squares of the mark, planted one after
   // the other clockwise, then cleared. Sized in em so it sits in a line of text
   // or inside a button where a spinner used to be; colour is currentColor.

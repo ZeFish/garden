@@ -1,17 +1,21 @@
-<!--
-  IdentityProvider.svelte — App-wide visual identity context.
-
-  Wraps your app (or a section) and provides identity-derived
-  CSS variables + context to all child components.
-
-  Usage:
-    <IdentityProvider username="marie_chen">
-      <Avatar />
-      <ArtInput field="email" />
-      <ArtButton field="save">Save</ArtButton>
-    </IdentityProvider>
--->
 <script>
+  /**
+   * @component IdentityProvider
+   * @description The app-wide visual identity. It derives a colour identity from a username and
+   * provides it two ways: as `--identity-*` custom properties on its root, and as
+   * a context that `Avatar`, `ArtInput`, `ArtButton` and the other art components
+   * read, so everything inside shares one visual identity.
+   *
+   * @property {string} [username] - What the identity is derived from. Defaults to "guest".
+   * @property {import('svelte').Snippet} [children] - The app or the section it covers.
+   *
+   * @example svelte
+   * <IdentityProvider username="marie_chen">
+   *   <Avatar />
+   *   <ArtInput field="email" />
+   *   <ArtButton field="save">Save</ArtButton>
+   * </IdentityProvider>
+   */
   import { setContext } from "svelte";
   import { createIdentity } from "../lib/identity.js";
 

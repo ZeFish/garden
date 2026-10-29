@@ -1,9 +1,14 @@
 <script>
   /**
-   * The few glyphs the panel needs, inline: nothing to fetch, nothing to resolve.
-   * Paths are Phosphor (256 box, filled) and Lucide (24 box, stroked).
+   * @component Glyph
+   * @description The few glyphs the Workshop needs, inline, so there is nothing to fetch and
+   * nothing to resolve. Paths are Phosphor (256 box, filled) and Lucide (24 box,
+   * stroked).
+   *
+   * @property {string} name - The glyph: "anvil", "layout", "info"…
+   * @property {string} [size] - Width and height. Defaults to "1.15em".
    */
-  let { name, size = "1.15em" } = $props();
+    let { name, size = "1.15em" } = $props();
 
   const GLYPHS = {
     anvil: {

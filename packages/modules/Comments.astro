@@ -1,7 +1,21 @@
 ---
 /**
- * Comments Component
- * Renders the GitHub comments form.
+ * @component Comments
+ * @description The GitHub comments block of a page: the list, a button that reveals the form,
+ * and the form itself (name, message, submit). The page id is made from the URL,
+ * so every page has its own thread. It posts to `apiUrl` and can poll for new
+ * comments.
+ *
+ * @property {boolean} [showSubmit] - Show the submit button. Defaults to true.
+ * @property {boolean} [showReset] - Show a reset button.
+ * @property {boolean} [showCancel] - Show a cancel button.
+ * @property {string} [apiUrl] - Where comments are read and posted. Defaults to
+ *   "/api/comments".
+ * @property {number | null} [pollInterval] - Check for new comments every this many
+ *   milliseconds; null to never.
+ *
+ * @example astro
+ * <Comments apiUrl="/api/comments" pollInterval={30000} />
  */
 const { 
   showSubmit = true, 

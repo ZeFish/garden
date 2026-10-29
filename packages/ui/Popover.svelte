@@ -1,11 +1,32 @@
 <script>
+  /**
+   * @component Popover
+   * @description An anchored, non-modal popup for forms and controls. The `trigger` snippet receives the
+   * native-button attributes to spread on ONE button (no nested button wrapper); focus moves
+   * into the popup when it opens and returns to the trigger when it closes. A click outside
+   * closes it.
+   *
+   * @property {boolean} [open] - Whether the popup is open. Bindable.
+   * @property {string} label - Accessible name of the popup.
+   * @property {import('svelte').Snippet<[object]>} trigger - Renders the button; spread the
+   *   argument on it.
+   * @property {import('svelte').Snippet} [children] - The popup content.
+   * @property {"start" | "end"} [align] - Which edge of the trigger the popup lines up with.
+   *   Defaults to "start".
+   * @property {"bottom" | "top"} [side] - Which side of the trigger it opens on. Defaults to
+   *   "bottom".
+   * @property {string} [class] - Extra classes on the root.
+   * @property {() => void} [onclose] - Called when the popup closes.
+   *
+   * @example svelte
+   * <Popover bind:open label="Filters">
+   *   {#snippet trigger(attrs)}<button {...attrs}>Filters</button>{/snippet}
+   *   <form>…</form>
+   * </Popover>
+   */
   import { tick } from "svelte";
   import "./menu.css";
 
-  /**
-   * Anchored, nonmodal popup for forms/controls. The trigger snippet receives
-   * native-button attributes to spread on ONE button (no nested button wrapper).
-   */
   let {
     open = $bindable(false), label, trigger, children, align = "start",
     side = "bottom", class: className = "", onclose = () => {},

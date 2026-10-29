@@ -1,11 +1,16 @@
 <script>
+  /**
+   * @component Section
+   * @description A collapsible group of the Workshop: the platform's own `<details>`, its
+   * summary dressed as the framework's `.panel-group` micro-heading. It keeps no
+   * state beyond remembering which sections were closed.
+   *
+   * @property {string} id - Identifies the section, to remember it open or closed.
+   * @property {string} title - The heading.
+   * @property {import('svelte').Snippet} children - The content.
+   */
   import { getContext } from "svelte";
 
-  /**
-   * A collapsible group: the platform's own <details>, its summary dressed as the
-   * framework's `.panel-group` micro-heading. No state of its own beyond remembering
-   * which ones were closed.
-   */
   let { id, title, children } = $props();
   const ws = getContext("workshop");
 </script>

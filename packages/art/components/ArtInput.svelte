@@ -1,13 +1,22 @@
-<!--
-  ArtInput.svelte — Input with generative art background.
-
-  Art fades in on focus. Reads identity from context.
-  Each field gets its own unique art from its `field` name.
-
-  Usage:
-    <ArtInput field="email" type="email" placeholder="your@email.com" bind:value={email} />
--->
 <script>
+  /**
+   * @component ArtInput
+   * @description A text input with a generative art background that fades in on focus. Each
+   * field gets its own art from its `field` name, in the identity of the nearest
+   * `IdentityProvider`. The text is light over the art in any theme; override it
+   * with the `--art-ink` custom property.
+   *
+   * @property {string} [field] - Names the field; each name gets its own art. Defaults to
+   *   "input".
+   * @property {string} [value] - The value. Bindable.
+   * @property {string} [placeholder] - Placeholder text.
+   * @property {string} [type] - The input type. Defaults to "text".
+   * @property {number} [intensity] - How strong the art is at rest, from 0 to 1. Defaults to
+   *   0.25.
+   *
+   * @example svelte
+   * <ArtInput field="email" type="email" placeholder="your@email.com" bind:value={email} />
+   */
   import { getContext } from "svelte";
   import GenerativeArt from "./GenerativeArt.svelte";
 

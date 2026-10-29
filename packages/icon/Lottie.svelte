@@ -1,15 +1,21 @@
 <script>
-	/**
-	 * Lottie.svelte — Reactive Lottie animation component
-	 *
-	 * Renders a dotlottie-player web component. The animation JSON is served
-	 * from /lottie/{name}.json (copied to dist/lottie/ at build time).
-	 *
-	 * Usage:
-	 *   <Lottie name="loading" />
-	 *   <Lottie name="confetti" loop={false} autoplay width="200px" />
-	 */
-	import { onMount } from "svelte";
+  /**
+   * @component Lottie
+   * @description The reactive Lottie animation: a `dotlottie-player` web component fed from
+   * `/lottie/{name}.json` (copied to `dist/lottie/` at build time). It renders
+   * nothing until it has a `name`.
+   *
+   * @property {string} name - The animation: the file name under `/lottie/`, without `.json`.
+   * @property {boolean} [autoplay] - Start playing on load. Defaults to true.
+   * @property {boolean} [loop] - Loop the animation. Defaults to true.
+   * @property {string} [width] - Width. Defaults to "100%".
+   * @property {string} [height] - Height. Defaults to "100%".
+   * @property {string} [class] - Extra classes.
+   *
+   * @example svelte
+   * <Lottie name="loading" loop={false} width="200px" />
+   */
+		import { onMount } from "svelte";
 
 	let {
 		name = "",

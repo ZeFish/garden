@@ -1,4 +1,18 @@
 ---
+/**
+ * @component Backlinks
+ * @description The "Mentioned in" list at the foot of a note: the notes that link to this
+ * one. It drops duplicate URLs and any entry whose `data.visibility` is
+ * "private", and renders nothing when none is left.
+ *
+ * @property {Array<{ url: string, title?: string, data?: { visibility?: string } }>}
+ *   [backlinks] - The notes that link here.
+ * @property {string} [heading] - The line above the list. Defaults to "Mentioned in".
+ * @property {string} [ariaLabel] - Accessible name of the list. Defaults to "Backlinks small".
+ *
+ * @example astro
+ * <Backlinks backlinks={backlinks} />
+ */
 interface BacklinkItem {
   url: string;
   title?: string;

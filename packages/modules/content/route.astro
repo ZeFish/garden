@@ -1,10 +1,13 @@
 ---
 /**
- * Dynamic content route for markdown files
- * Provided via the content-route folio.
+ * @component ContentRoute
+ * @description The dynamic route for markdown content, supplied by the content-route module.
+ * It builds a page for every entry of the `content` collection from its
+ * permalink (the frontmatter one, or one generated from the file name) and
+ * renders it in the base layout. An empty permalink becomes the site root.
  *
- * It handles all markdown content from the 'docs' collection
- * and generates pages based on their permalink.
+ * @property {CollectionEntry<"content">} entry - The collection entry of the page, given by
+ *   `getStaticPaths`.
  */
 
 import { getCollection, render } from "astro:content";
