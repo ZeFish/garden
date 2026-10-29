@@ -11,11 +11,12 @@
     const scrollTop = window.scrollY;
     const docHeight =
       document.documentElement.scrollHeight - window.innerHeight;
-    progress = (scrollTop / docHeight) * 100;
+    // A page that does not scroll has no height to divide by.
+    progress = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
   }
 
   $effect(() => {
-    window.addEventListener("scroll", updateProgress);
+    window.addEventListener("scroll", updateProgress, { passive: true });
     return () => {
       window.removeEventListener("scroll", updateProgress);
     };

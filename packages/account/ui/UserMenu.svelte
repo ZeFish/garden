@@ -21,7 +21,7 @@
    *   <a class="item" href="/settings">Settings</a>
    * </UserMenu>
    */
-  import Avatar from "./Avatar.svelte";
+  import Avatar from "@stnd/art/components/Avatar.svelte";
   import Icon from "@stnd/icon/Icon.svelte";
   import { onMount } from "svelte";
   import { signOut } from "../client.svelte.js";

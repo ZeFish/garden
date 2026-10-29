@@ -38,7 +38,7 @@
     email = "",
     seed = null,
     variant = "auto",
-    size = "var(--space-12, 48px)",
+    size = "var(--space-12)",
     showInitials = false,
     border = false,
     shadow = false,
