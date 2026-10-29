@@ -100,6 +100,31 @@ export default defineConfig({
 });
 ```
 
+
+## The sign-in view
+
+`views/LoginView.svelte` is a complete sign-in for the launcher: an email and the six-digit code sent to it (with a resend that waits), a passkey, and the social providers you list. It sets the user store when it is done and shows a short welcome. Nothing in it belongs to one app: the words, the providers and what happens next are props.
+
+An app registers it under its own `::login` (the account module registers none, so two modules never fight over the trigger):
+
+```js
+// modules/launcher/index.module.js of an app
+{ trigger: "::login", component: "./views/LoginView.svelte", meta: { title: "Connexion" } }
+```
+
+```svelte
+<!-- the app's views/LoginView.svelte -->
+<script>
+  import LoginView from "@stnd/account/views/LoginView.svelte";
+  let { close, back } = $props();
+</script>
+
+<LoginView {close} {back} providers={["google"]}
+  labels={{ title: "Connexion", provider: "Continuer avec {provider}", sendCode: "Envoyer le code" }} />
+```
+
+`labels` takes any word in `DEFAULT_LABELS` (`{email}`, `{seconds}` and `{provider}` are filled in); `providers` is `[]` for none; `passkey={false}` hides the passkey button. When an account needs something after the code (a username, a plan), the app gives `needsMore={(user) => …}` and a `more` snippet that calls `done(user)` when it is finished; `onDone` replaces the closing of the launcher. Standard Garden's own view is exactly that: its words, the hand-off for a personal domain, and a `ChooseUsername` step.
+
 ### 4. Google OAuth Setup
 
 To enable Google Login, you must configure a project in the [Google Cloud Console](https://console.cloud.google.com/):

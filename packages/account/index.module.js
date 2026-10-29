@@ -47,8 +47,10 @@ export default {
     // must register their own (see apps/stnd.gd/modules/launcher). Two
     // modules both registering "::login" with override:true made the
     // winner depend on module discovery order — a real "last one wins"
-    // race. LoginView.svelte is still exported via the "@stnd/account/views"
-    // alias for apps that want to register it themselves.
+    // race. LoginView.svelte is a complete sign-in (email code, passkey, the
+    // providers you list) exported via the "@stnd/account/views" alias: an app
+    // registers it under its own "::login" with its own words, and adds the
+    // step an account needs next, if any (see the README).
     "launcher:action": [
       {
         action: "./actions/system.js",
