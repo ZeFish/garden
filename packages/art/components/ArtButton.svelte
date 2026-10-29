@@ -49,7 +49,7 @@
 <style>
   .art-btn {
     border: none;
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
     overflow: hidden;
     padding: 0;
     cursor: pointer;
@@ -88,7 +88,7 @@
     font-weight: 600;
     color: white;
     text-shadow: 0 1px 3px var(--color-shadow);
-    padding: 0 24px;
+    padding: 0 var(--space);
     font-family: var(--font-interface);
     letter-spacing: 0.01em;
   }

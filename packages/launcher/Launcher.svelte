@@ -1164,7 +1164,7 @@
       padding-top: var(--launcher-mobile-top, 1rem);
     }
     .std-launcher {
-      margin-inline: 1rem;
+      margin-inline: var(--space-d2);
       max-width: 100% !important;
     }
   }

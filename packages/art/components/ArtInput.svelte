@@ -45,7 +45,7 @@
 
 <style>
   .art-input {
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
     overflow: hidden;
     height: 48px;
     outline: 2px solid transparent;
@@ -68,7 +68,7 @@
     background: transparent;
     border: none;
     outline: none;
-    padding: 0 16px;
+    padding: 0 var(--space-d2);
     font-size: 16px;
     color: var(--color-text, white);
     font-family: var(--font-interface);

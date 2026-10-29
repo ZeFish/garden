@@ -122,6 +122,8 @@ const {
   }
 
   .window {
+    --sidebar-width: 17rem;
+
     position: relative;
     display: flex;
     height: 100dvh;
@@ -141,7 +143,7 @@ const {
 
   /* ── Sidebar: Floating panel ─────────────────────────────────── */
   .window .sidebar {
-    flex: 0 0 17rem;
+    flex: 0 0 var(--sidebar-width);
     display: flex;
     flex-direction: column;
     height: calc(100dvh - 2 * var(--window-inset));
@@ -152,7 +154,7 @@ const {
   }
 
   .window[data-sidebar="closed"] .sidebar {
-    margin-left: calc(-17rem - var(--window-inset));
+    margin-left: calc(-1 * var(--sidebar-width) - var(--window-inset));
     opacity: 0;
     pointer-events: none;
   }
@@ -199,7 +201,7 @@ const {
   /* ── Native traffic lights (macOS controls) ─────────────────── */
   .window-controls {
     display: flex;
-    gap: 8px;
+    gap: var(--space-d3);
     align-items: center;
   }
 
@@ -238,7 +240,7 @@ const {
     all: unset;
     position: absolute;
     top: calc(var(--titlebar-height) / 2 - 12px);
-    left: calc(17rem + 2 * var(--window-inset));
+    left: calc(var(--sidebar-width) + 2 * var(--window-inset));
     z-index: 5;
     display: grid;
     place-items: center;
@@ -268,12 +270,12 @@ const {
       z-index: 20;
       left: 0;
       top: 0;
-      width: min(17rem, calc(100vw - 2 * var(--window-inset)));
+      width: min(var(--sidebar-width), calc(100vw - 2 * var(--window-inset)));
       flex: none;
     }
 
     .window[data-sidebar="closed"] .sidebar {
-      margin-left: calc(-100% - 17rem);
+      margin-left: calc(-100% - var(--sidebar-width));
     }
 
     .sidebar-toggle {
@@ -284,7 +286,7 @@ const {
     }
 
     .window[data-sidebar="open"] .sidebar-toggle {
-      left: calc(min(17rem, 100vw - 2 * var(--window-inset)) - 2rem) !important;
+      left: calc(min(var(--sidebar-width), 100vw - 2 * var(--window-inset)) - 2rem) !important;
     }
   }
 </style>

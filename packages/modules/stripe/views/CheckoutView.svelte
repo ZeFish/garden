@@ -131,7 +131,7 @@
     border: none;
     outline: none;
     font-size: 1rem;
-    padding: 0.5rem 0;
+    padding: var(--space-d3) 0;
   }
 
   .ghost-input::placeholder {
@@ -141,7 +141,7 @@
   .divider {
     height: 1px;
     background: var(--color-border);
-    margin: 0.25rem 0;
+    margin: var(--space-d6) 0;
     opacity: 0.5;
   }
 

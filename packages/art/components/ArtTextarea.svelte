@@ -42,7 +42,7 @@
 
 <style>
   .art-textarea {
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
     overflow: hidden;
     outline: 2px solid transparent;
     transition: all 0.3s;
@@ -64,7 +64,7 @@
     background: transparent;
     border: none;
     outline: none;
-    padding: 12px 16px;
+    padding: var(--space-d2) var(--space-d2);
     font-size: 15px;
     color: var(--color-text, white);
     font-family: var(--font-interface);

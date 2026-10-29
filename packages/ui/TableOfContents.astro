@@ -98,7 +98,7 @@ const tocHeadings = (headings || [])
     align-items: flex-end;
     z-index: 80;
     box-sizing: border-box;
-    padding: 0.5rem 0.35rem;
+    padding: var(--space-d3) var(--space-d4);
     border-radius: var(--radius-lg);
     background: transparent;
     border: 1px solid transparent;
@@ -125,7 +125,7 @@ const tocHeadings = (headings || [])
     -webkit-backdrop-filter: var(--filter-glass);
     border-color: var(--color-border);
     box-shadow: var(--shadow-xl);
-    padding: 0.75rem 1rem 0.85rem 1.25rem;
+    padding: var(--space-d2) var(--space-d2) var(--space-d2) var(--space);
   }
 
   /* Architectural vertical spine guide */
@@ -177,9 +177,9 @@ const tocHeadings = (headings || [])
   .stnd-toc:focus-within header {
     max-height: 1.5rem;
     opacity: 1;
-    margin-bottom: 0.5rem;
+    margin-bottom: var(--space-d3);
     margin-top: 0;
-    padding-bottom: 0.35rem;
+    padding-bottom: var(--space-d4);
     border-bottom: 1px solid
       color-mix(in oklab, var(--color-foreground) 7%, transparent);
   }
@@ -203,7 +203,7 @@ const tocHeadings = (headings || [])
   }
   .toc-list::-webkit-scrollbar-thumb {
     background: color-mix(in oklab, var(--color-foreground) 20%, transparent);
-    border-radius: 3px;
+    border-radius: var(--radius-sm);
   }
 
   /* Item */
@@ -211,9 +211,9 @@ const tocHeadings = (headings || [])
     display: flex;
     align-items: center;
     justify-content: flex-end;
-    gap: 6px;
+    gap: var(--space-d4);
     text-decoration: none;
-    padding: 3px 0px 3px 6px;
+    padding: var(--space-d8) 0 var(--space-d8) var(--space-d4);
     border-radius: var(--radius-sm);
     cursor: pointer;
     transition: background 0.15s ease;
@@ -255,7 +255,7 @@ const tocHeadings = (headings || [])
   .toc-item[data-depth="3"] .toc-label {
     font-size: var(--scale-d4);
     opacity: 0.65;
-    padding-right: 4px;
+    padding-right: var(--space-d6);
   }
 
   .toc-item:hover .toc-label {
