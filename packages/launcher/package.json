@@ -30,6 +30,10 @@
     "astro": ">=5.0.0"
   },
   "devDependencies": {
+    "vitest": "^4.1.9",
     "wrangler": "^4.148.0"
+  },
+  "scripts": {
+    "test": "vitest run"
   }
 }

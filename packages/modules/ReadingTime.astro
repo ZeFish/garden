@@ -15,6 +15,8 @@
  * @example astro
  * <ReadingTime text={entry.body} />
  */
+import { readingTime } from "./reading-time.js";
+
 interface Props {
     text?: string;
     wordsPerMinute?: number;
@@ -33,24 +35,14 @@ const {
     class: className = "",
 } = Astro.props;
 
+const result = readingTime(text, { wordsPerMinute, prefix, suffix });
+
 // Return empty string if no text provided
-if (!text || typeof text !== "string") {
+if (!result) {
     return "";
 }
 
-// Count words by splitting on any whitespace
-const wordCount = text.split(/\s+/g).filter((word) => word.length > 0).length;
-const minutes = Math.floor(wordCount / wordsPerMinute);
-
-// Format the reading time
-let readingTime = "";
-if (minutes === 1) {
-    readingTime = `${prefix}1 minute${suffix}`;
-} else if (minutes > 1) {
-    readingTime = `${prefix}${minutes} minutes${suffix}`;
-} else {
-    readingTime = `${prefix}less than 1 minute${suffix}`;
-}
+const { minutes, label: readingTimeLabel } = result;
 
 // Icon SVG (optional)
 const icon = showIcon
@@ -68,5 +60,5 @@ const icon = showIcon
     aria-label={`Estimated reading time: ${minutes} ${minutes === 1 ? "minute" : "minutes"}`}
 >
     <Fragment set:html={icon} />
-    <Fragment set:html={readingTime} />
+    <Fragment set:html={readingTimeLabel} />
 </span>

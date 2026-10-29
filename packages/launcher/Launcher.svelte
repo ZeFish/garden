@@ -347,12 +347,12 @@
 
     document.addEventListener("astro:after-swap", afterSwapHandler);
 
-    // Fermeture sur mousedown à l'extérieur — gère les iframes qui avalent les événements click
+    // Close on a mousedown outside: this also covers iframes, which swallow click eventsk
     const handleOutsideMousedown = (e) => {
       if (!get(palette).open) return;
 
-      // Si le clic se fait sur un élément déclencheur du launcher, on le laisse gérer
-      // pour éviter les conflits (ex: le bouton de bascule ou le bouton de connexion).
+      // A click on one of the launcher's own triggers is left to that trigger,
+      // to avoid a conflict (the toggle button, the sign-in button).
       const target = e.target;
       if (
         target &&

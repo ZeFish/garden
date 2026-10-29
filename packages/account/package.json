@@ -37,5 +37,8 @@
   },
   "devDependencies": {
     "wrangler": "^4.148.0"
+  },
+  "scripts": {
+    "test": "node --test models/User.test.js"
   }
 }

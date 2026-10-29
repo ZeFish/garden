@@ -13,6 +13,8 @@
  * @example astro
  * <Backlinks backlinks={backlinks} />
  */
+import { publicBacklinks as publicBacklinksOf } from "./backlinks.js";
+
 interface BacklinkItem {
   url: string;
   title?: string;
@@ -34,19 +36,7 @@ const {
   ariaLabel = "Backlinks small",
 } = props;
 
-// ✨ NEW: Deduplicate backlinks by URL
-const seenUrls = new Set();
-const deduplicatedBacklinks = backlinks.filter((entry: BacklinkItem) => {
-  if (seenUrls.has(entry.url)) {
-    return false; // Skip duplicates
-  }
-  seenUrls.add(entry.url);
-  return true;
-});
-
-const publicBacklinks = deduplicatedBacklinks.filter(
-  (entry: BacklinkItem) => entry?.data?.visibility !== "private",
-);
+const publicBacklinks = publicBacklinksOf(backlinks);
 ---
 
 {

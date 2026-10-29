@@ -11,7 +11,7 @@
    * `items`), `footer`, `end`, `service`.
    *
    * @example
-   *   <Panel items={nav} brandLabel="My app" storageKey="my:nav" labels={{ expand: "Déplier" }}>
+   *   <Panel items={nav} brandLabel="My app" storageKey="my:nav" labels={{ expand: "Unfold menu" }}>
    *     {#snippet footer()}<a class="item" href="/help">Help</a>{/snippet}
    *   </Panel>
    *

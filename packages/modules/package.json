@@ -35,5 +35,8 @@
   "devDependencies": {
     "@better-auth/cli": "^1.4.21",
     "wrangler": "^4.148.0"
+  },
+  "scripts": {
+    "test": "node --test reading-time.test.js backlinks.test.js"
   }
 }
