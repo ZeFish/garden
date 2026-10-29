@@ -25,6 +25,3 @@ export { blobs, waves, geo, field, all as allStyles } from "./lib/styles/index.j
 export { default as GenerativeArt } from "./components/GenerativeArt.svelte";
 export { default as IdentityProvider } from "./components/IdentityProvider.svelte";
 export { default as Avatar } from "./components/Avatar.svelte";
-export { default as ArtInput } from "./components/ArtInput.svelte";
-export { default as ArtButton } from "./components/ArtButton.svelte";
-export { default as ArtTextarea } from "./components/ArtTextarea.svelte";

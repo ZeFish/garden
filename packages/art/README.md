@@ -49,21 +49,19 @@ Same username in, same visual every time — a string like `"alice"` is hashed i
 
 - `IdentityProvider.svelte`: Wraps other components to provide a shared identity context.
 - `Avatar.svelte`: Seed-based generative avatars.
-- `ArtButton.svelte`: Buttons with generative backgrounds.
-- `ArtInput.svelte`: Input fields with generative accents.
-- `ArtTextarea.svelte`: Text areas with generative borders.
 - `GenerativeArt.svelte`: A raw component for rendering generative patterns (blobs, waves, geo, field).
+
+The art-backed form controls (`ArtButton`, `ArtInput`, `ArtTextarea`) are not part of the package: they restyle native controls with a second look, against the framework's one vocabulary, and only the showcase used them. They live with that showcase, in `apps/stnd.build/modules/art/components/`; build any like them on `GenerativeArt` and the identity context.
 
 ## Usage
 
 ```svelte
 <script>
-  import { IdentityProvider, Avatar, ArtButton } from "@stnd/art";
+  import { IdentityProvider, Avatar } from "@stnd/art";
 </script>
 
 <IdentityProvider username="alice">
   <Avatar size="4rem" />
-  <ArtButton field="save">Save Changes</ArtButton>
 </IdentityProvider>
 ```
 
