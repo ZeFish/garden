@@ -21,7 +21,7 @@
     title = "",
     class: className = "",
     style = "",
-    role,
+    role = undefined,
     children,
   } = $props();
 
