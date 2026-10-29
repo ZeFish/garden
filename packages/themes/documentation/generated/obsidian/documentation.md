@@ -1,7 +1,7 @@
 ---
 aliases: []
 created: 2026-07-24 09:35
-modified: 2026-10-18 22:55
+modified: 2026-10-29 20:15
 cssclasses: []
 maturity: sprout
 mode: read
@@ -31,7 +31,7 @@ snippet: false
             }
         }
         @media (prefers-color-scheme: dark) {
-            .stnd-code-block {
+            &:not([data-color-mode="light"]) .stnd-code-block {
                 background: var(--color-surface-raised);
             }
         }
