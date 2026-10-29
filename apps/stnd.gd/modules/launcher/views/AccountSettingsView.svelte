@@ -612,7 +612,7 @@
         {#each filteredTabs as tab (tab.id)}
           <button type="button"
             class="sidebar-item"
-            class:active={activeTab === tab.id}
+            data-active={activeTab === tab.id ? "" : undefined}
             onclick={() => {
               activeTab = tab.id;
               mobileViewingDetail = true;
@@ -634,7 +634,7 @@
         {#if currentUser && currentUser.isAuthenticated}
           <button type="button"
             class="user-profile-tile"
-            class:active={activeTab === "general"}
+            data-active={activeTab === "general" ? "" : undefined}
             onclick={() => {
               activeTab = "general";
               mobileViewingDetail = true;
@@ -848,7 +848,7 @@
                 <button
                   type="button"
                   class="apple-switch"
-                  class:active={proSettings.gardenHyphePrivate}
+                  data-active={proSettings.gardenHyphePrivate ? "" : undefined}
                   disabled={isSavingProSetting}
                   onclick={() => handleToggleProSetting("gardenHyphePrivate", !proSettings.gardenHyphePrivate)}
                   aria-label="Basculer la lecture des notes privées par Hyphe"
@@ -875,7 +875,7 @@
                   <button
                     type="button"
                     class="apple-switch"
-                    class:active={proSettings.gardenMycelium}
+                    data-active={proSettings.gardenMycelium ? "" : undefined}
                     disabled={isSavingProSetting}
                     onclick={() => handleToggleProSetting("gardenMycelium", !proSettings.gardenMycelium)}
                     aria-label="Basculer le réseau Mycelium"
@@ -901,7 +901,7 @@
         <div class="color-mode-cards mb-1">
           <button type="button"
             class="color-mode-card"
-            class:active={preferences.colorMode === "auto"}
+            data-active={preferences.colorMode === "auto" ? "" : undefined}
             onclick={() => handleUpdatePreference("colorMode", "auto")}
           >
             <div class="preview-box auto">
@@ -913,7 +913,7 @@
 
           <button type="button"
             class="color-mode-card"
-            class:active={preferences.colorMode === "light"}
+            data-active={preferences.colorMode === "light" ? "" : undefined}
             onclick={() => handleUpdatePreference("colorMode", "light")}
           >
             <div class="preview-box light">
@@ -925,7 +925,7 @@
 
           <button type="button"
             class="color-mode-card"
-            class:active={preferences.colorMode === "dark"}
+            data-active={preferences.colorMode === "dark" ? "" : undefined}
             onclick={() => handleUpdatePreference("colorMode", "dark")}
           >
             <div class="preview-box dark">
@@ -954,7 +954,7 @@
           {#each classicalThemes as t}
             <button type="button"
               class="theme-card"
-              class:active={preferences.theme === t.id || (!preferences.theme && t.id === "humanist")}
+              data-active={preferences.theme === t.id || (!preferences.theme && t.id === "humanist") ? "" : undefined}
               onclick={() => handleUpdatePreference("theme", t.id)}
             >
               <div class="theme-header">
@@ -969,7 +969,7 @@
           {#each companionThemes as t}
             <button type="button"
               class="theme-card"
-              class:active={preferences.theme === t.id}
+              data-active={preferences.theme === t.id ? "" : undefined}
               onclick={() => handleUpdatePreference("theme", t.id)}
             >
               <div class="theme-header">
@@ -1000,7 +1000,7 @@
             {#each extendedThemes as t}
               <button type="button"
                 class="theme-card"
-                class:active={preferences.theme === t.id}
+                data-active={preferences.theme === t.id ? "" : undefined}
                 onclick={() => handleUpdatePreference("theme", t.id)}
               >
                 <div class="theme-header">
@@ -1057,7 +1057,7 @@
                 </span>
               </div>
               <div class="row-control flex items-center gap-half">
-                <span class="status-badge {domainData.verified ? 'active' : 'pending'}">
+                <span class="status-badge" data-status={domainData.verified ? "active" : "pending"}>
                   {domainData.verified ? "Vérifié" : "En attente"}
                 </span>
                 <button type="button"
@@ -1417,7 +1417,7 @@
                 <button
                   type="button"
                   class="apple-switch"
-                  class:active={proSettings.gardenMycelium}
+                  data-active={proSettings.gardenMycelium ? "" : undefined}
                   disabled={!isPro || isSavingProSetting}
                   onclick={() => handleToggleProSetting("gardenMycelium", !proSettings.gardenMycelium)}
                   aria-label="Basculer le réseau Mycelium"
@@ -1442,7 +1442,7 @@
                 <button
                   type="button"
                   class="apple-switch"
-                  class:active={proSettings.gardenLauncher}
+                  data-active={proSettings.gardenLauncher ? "" : undefined}
                   disabled={!isPro || isSavingProSetting}
                   onclick={() => handleToggleProSetting("gardenLauncher", !proSettings.gardenLauncher)}
                   aria-label="Basculer le launcher pour les visiteurs"
@@ -1462,7 +1462,7 @@
                 <button
                   type="button"
                   class="apple-switch"
-                  class:active={proSettings.gardenBrand === false}
+                  data-active={proSettings.gardenBrand === false ? "" : undefined}
                   disabled={!isPro || isSavingProSetting}
                   onclick={() => handleToggleProSetting("gardenBrand", proSettings.gardenBrand === false ? null : false)}
                   aria-label="Masquer la marque Standard Garden"
@@ -1868,13 +1868,13 @@
     background: var(--color-surface-overlay);
   }
 
-  .sidebar-item.active {
+  .sidebar-item[data-active] {
     background: var(--color-surface-sunken);
     color: var(--color-foreground);
     box-shadow: var(--shadow-ring), var(--shadow-inset);
   }
 
-  .sidebar-item.active :global(.chevron-icon) {
+  .sidebar-item[data-active] :global(.chevron-icon) {
     opacity: 0.8;
   }
 
@@ -1933,12 +1933,12 @@
     background: var(--color-surface-overlay);
   }
 
-  .user-profile-tile.active {
+  .user-profile-tile[data-active] {
     background: var(--color-surface-overlay);
     border-color: var(--color-border);
   }
 
-  .user-profile-tile.active .settings-gear-btn {
+  .user-profile-tile[data-active] .settings-gear-btn {
     color: var(--color-accent);
   }
 
@@ -2088,7 +2088,7 @@
     box-sizing: border-box;
   }
 
-  .apple-switch.active {
+  .apple-switch[data-active] {
     background: var(--color-foreground);
     border-color: var(--color-foreground);
   }
@@ -2107,7 +2107,7 @@
     box-shadow: var(--shadow-sm);
   }
 
-  .apple-switch.active .apple-switch-thumb {
+  .apple-switch[data-active] .apple-switch-thumb {
     transform: translateX(calc(var(--space-1) + var(--space-half)));
     background: var(--color-surface-overlay);
   }
@@ -2144,7 +2144,7 @@
     border-color: color-mix(in oklch, var(--color-accent) 50%, var(--color-border));
   }
 
-  .color-mode-card.active {
+  .color-mode-card[data-active] {
     border-color: var(--color-accent);
     background: color-mix(in oklch, var(--color-accent) 5%, var(--color-surface-raised));
   }
@@ -2195,7 +2195,7 @@
     border-color: var(--color-accent);
   }
 
-  .theme-card.active {
+  .theme-card[data-active] {
     border-color: var(--color-accent);
     background: color-mix(in oklch, var(--color-accent) 6%, var(--color-surface-raised));
   }
@@ -2270,12 +2270,12 @@
     text-transform: uppercase;
   }
 
-  .status-badge.active {
+  .status-badge[data-status="active"] {
     background: color-mix(in srgb, var(--color-success) 15%, transparent);
     color: var(--color-success);
   }
 
-  .status-badge.pending {
+  .status-badge[data-status="pending"] {
     background: color-mix(in srgb, var(--color-warning) 15%, transparent);
     color: var(--color-warning);
   }
@@ -2506,7 +2506,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    z-index: 9999;
+    z-index: var(--z-image-zoom);
     padding: 1rem;
   }
 

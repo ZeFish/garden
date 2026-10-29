@@ -248,7 +248,7 @@
 
   .paths {
     position: relative;
-    z-index: 1;
+    z-index: var(--z-base);
     display: flex;
     flex-direction: column;
     overflow-y: auto;

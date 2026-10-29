@@ -171,9 +171,9 @@
 
   .note-actions__trigger {
     /* Must sit above NoteCard.astro's .note-title a::after stretched-link
-       overlay (z-index: 1) or clicks land on the link instead of this button. */
+       overlay (z-index: var(--z-base)) or clicks land on the link instead of this button. */
     position: relative;
-    z-index: 2;
+    z-index: calc(var(--z-base) + 1);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -197,6 +197,6 @@
     right: 0;
     margin-top: var(--space-d4);
     min-width: 10rem;
-    z-index: 3;
+    z-index: calc(var(--z-base) + 2);
   }
 </style>

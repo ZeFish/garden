@@ -96,7 +96,7 @@ const tocHeadings = (headings || [])
     display: flex;
     flex-direction: column;
     align-items: flex-end;
-    z-index: 80;
+    z-index: calc(var(--z-base) + 79);
     box-sizing: border-box;
     padding: var(--space-d3) var(--space-d4);
     border-radius: var(--radius-lg);
@@ -190,7 +190,7 @@ const tocHeadings = (headings || [])
     flex-direction: column;
     gap: 0;
     position: relative;
-    z-index: 2;
+    z-index: calc(var(--z-base) + 1);
     max-height: calc(75vh - 2rem);
     overflow-y: auto;
     overflow-x: hidden;

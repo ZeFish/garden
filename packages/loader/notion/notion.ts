@@ -773,7 +773,7 @@ export function notionLoader(options: NotionLoaderOptions): Loader {
         // If it's a heading but NOT toggleable, we should return false to use default n2m behavior
         if (isHeading && !isToggleable) return false;
 
-        const title = normalizeRichText(toggleObj.rich_text) || "Détails";
+        const title = normalizeRichText(toggleObj.rich_text) || "Details";
         let childContent = "";
 
         if (block.has_children) {

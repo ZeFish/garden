@@ -241,7 +241,7 @@ const {
     position: absolute;
     top: calc(var(--titlebar-height) / 2 - 12px);
     left: calc(var(--sidebar-width) + 2 * var(--window-inset));
-    z-index: 5;
+    z-index: calc(var(--z-base) + 4);
     display: grid;
     place-items: center;
     width: 24px;
@@ -267,7 +267,7 @@ const {
   @media (max-width: 760px) {
     .window .sidebar {
       position: absolute;
-      z-index: 20;
+      z-index: calc(var(--z-base) + 19);
       left: 0;
       top: 0;
       width: min(var(--sidebar-width), calc(100vw - 2 * var(--window-inset)));
@@ -281,7 +281,7 @@ const {
     .sidebar-toggle {
       left: var(--window-inset) !important;
       top: var(--window-inset);
-      z-index: 30;
+      z-index: calc(var(--z-base) + 29);
       background: var(--color-surface-raised);
     }
 

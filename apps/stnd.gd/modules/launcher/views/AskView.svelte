@@ -210,7 +210,7 @@
 
   .thread {
     position: relative;
-    z-index: 1;
+    z-index: var(--z-base);
     flex: 1;
     overflow-y: auto;
     min-height: 16rem;
@@ -360,7 +360,7 @@
   /* La barre de saisie — posée sur le cadre */
   .ask-bar {
     position: relative;
-    z-index: 1;
+    z-index: var(--z-base);
     display: flex;
     align-items: center;
     gap: var(--space-d3);

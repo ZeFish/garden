@@ -361,7 +361,7 @@ const renderedItems = safeItems.map((item) => {
     font-weight: var(--font-weight-header);
     text-decoration: none;
     color: var(--color-foreground);
-    z-index: 10;
+    z-index: calc(var(--z-base) + 9);
   }
 
   /* ── Menu (desktop) ── */
@@ -399,7 +399,7 @@ const renderedItems = safeItems.map((item) => {
   .stnd-header-burger {
     display: none;
     position: relative;
-    z-index: 10;
+    z-index: calc(var(--z-base) + 9);
     width: var(--space-half);
     height: var(--space-half);
     padding: 0;
@@ -467,7 +467,7 @@ const renderedItems = safeItems.map((item) => {
       opacity: 0;
       pointer-events: none;
       transition: all var(--transition-slow);
-      z-index: 5;
+      z-index: calc(var(--z-base) + 4);
       will-change: opacity;
       background: var(--color-glass);
       backdrop-filter: var(--filter-glass);
@@ -503,7 +503,7 @@ const renderedItems = safeItems.map((item) => {
   .stnd-slot-bl,
   .stnd-slot-br {
     position: fixed;
-    z-index: 290;
+    z-index: calc(var(--z-base) + 289);
     bottom: var(--page-padding);
 
     transition:

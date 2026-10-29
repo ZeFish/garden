@@ -262,7 +262,7 @@
       {#each tabs as tab (tab.id)}
         <button type="button"
           class="sidebar-item"
-          class:active={currentTab === tab.id}
+          data-active={currentTab === tab.id ? "" : undefined}
           onclick={() => selectTab(tab.id)}
         >
           <span class="tab-icon">
@@ -278,7 +278,7 @@
 
     <!-- Sidebar Footer: Moderator Profile Tile -->
     <div class="sidebar-footer">
-      <div class="user-profile-tile active">
+      <div class="user-profile-tile" data-active>
         <div class="profile-avatar">
           {#if user?.image}
             <img src={user.image} alt={user.username} />
@@ -682,7 +682,7 @@
     background: var(--color-surface-overlay);
   }
 
-  .sidebar-item.active {
+  .sidebar-item[data-active] {
     background: var(--color-surface-sunken);
     color: var(--color-foreground);
     box-shadow: var(--shadow-ring), var(--shadow-inset);
@@ -735,7 +735,7 @@
     text-align: left;
   }
 
-  .user-profile-tile.active {
+  .user-profile-tile[data-active] {
     background: var(--color-surface-overlay);
     border-color: var(--color-border);
   }

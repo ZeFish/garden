@@ -180,7 +180,7 @@
   /* Le pill — la surface du jardin */
   .hyphe-field {
     position: relative;
-    z-index: 1;
+    z-index: var(--z-base);
     display: flex;
     align-items: center;
     gap: 0.6em;
@@ -331,7 +331,7 @@
 
   .hyphe-callout {
     position: relative;
-    z-index: 1;
+    z-index: var(--z-base);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -365,7 +365,7 @@
   /* La réponse — de la prose sur une tige, comme l'IA du jardin */
   .hyphe-answer {
     position: relative;
-    z-index: 1;
+    z-index: var(--z-base);
     margin-top: var(--space-d2);
     padding-left: 0.9em;
     border-left: 2px solid

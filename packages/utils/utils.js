@@ -784,12 +784,12 @@ function cfMatchOrigin(src, origins) {
 export function cfImageSrcset(src, opts = {}, enabled = true) {
   if (!src || !enabled || src.endsWith(".svg")) return "";
   const { widths = [640, 960, 1280, 1920], ...rest } = opts;
-  // cfImage rend la source inchangée quand elle ne peut pas la transformer :
-  // URL absolue (politique « remote source »), SVG, ou déjà transformée. Dans
-  // ce cas les N candidats seraient identiques — un srcset invalide, que les
-  // navigateurs résolvent en image de largeur nulle plutôt que de retomber sur
-  // `src`. Mieux vaut n'émettre aucun srcset : `enhanceImages` omet alors
-  // l'attribut et le `src` seul s'affiche normalement.
+  // cfImage returns the source unchanged when it cannot transform it: absolute
+  // URL ("remote source" policy), SVG, or already transformed. The N candidates
+  // would then be identical: an invalid srcset, which browsers resolve to a
+  // zero-width image instead of falling back on `src`. Better to emit no srcset
+  // at all: `enhanceImages` then omits the attribute and `src` alone displays
+  // normally.
   if (cfImage(src, { ...rest, width: widths[0] }, enabled) === src) return "";
   return widths
     .map((w) => `${cfImage(src, { ...rest, width: w })} ${w}w`)

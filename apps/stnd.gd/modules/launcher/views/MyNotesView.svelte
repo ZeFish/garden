@@ -136,7 +136,7 @@
       {#each visibilityFilters as filter (filter.id)}
         <button type="button"
           class="sidebar-item"
-          class:active={currentVisibility === filter.id}
+          data-active={currentVisibility === filter.id ? "" : undefined}
           onclick={() => selectVisibility(filter.id)}
         >
           <span class="tab-icon">
@@ -152,7 +152,7 @@
 
     <!-- Sidebar Footer: Author Profile Tile -->
     <div class="sidebar-footer">
-      <div class="user-profile-tile active">
+      <div class="user-profile-tile" data-active>
         <div class="profile-avatar">
           {#if currentUser?.image}
             <img src={currentUser.image} alt={currentUser.username} />
@@ -409,7 +409,7 @@
     background: var(--color-surface-overlay);
   }
 
-  .sidebar-item.active {
+  .sidebar-item[data-active] {
     background: var(--color-surface-sunken);
     color: var(--color-foreground);
     box-shadow: var(--shadow-ring), var(--shadow-inset);
@@ -462,7 +462,7 @@
     text-align: left;
   }
 
-  .user-profile-tile.active {
+  .user-profile-tile[data-active] {
     background: var(--color-surface-overlay);
     border-color: var(--color-border);
   }

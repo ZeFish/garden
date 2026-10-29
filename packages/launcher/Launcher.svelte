@@ -859,7 +859,7 @@
     transition:
       background var(--duration-instant) var(--ease-soft),
       color var(--duration-instant) var(--ease-soft);
-    z-index: 4;
+    z-index: calc(var(--z-base) + 3);
   }
   .std-launcher-back-btn:hover {
     color: var(--color-foreground);
@@ -871,7 +871,7 @@
     flex: 1;
     align-items: center;
     position: relative;
-    z-index: 3;
+    z-index: calc(var(--z-base) + 2);
     /* Ensure it takes full height to capture hover */
     align-self: stretch;
   }
@@ -896,7 +896,7 @@
     font-family: var(--font-interface);
     pointer-events: none;
     white-space: nowrap;
-    z-index: 2;
+    z-index: calc(var(--z-base) + 1);
     transition: opacity var(--transition-fast);
   }
 
@@ -919,7 +919,7 @@
     box-shadow: none;
     border-radius: 0 !important;
     text-shadow: none !important;
-    z-index: 3;
+    z-index: calc(var(--z-base) + 2);
     min-width: 0;
     opacity: 1;
     transition: opacity var(--transition-fast);
@@ -944,7 +944,7 @@
     transition:
       background var(--duration-instant) var(--ease-soft),
       color var(--duration-instant) var(--ease-soft);
-    z-index: 4;
+    z-index: calc(var(--z-base) + 3);
   }
   .std-launcher-close-btn:hover {
     color: var(--color-foreground);

@@ -128,6 +128,12 @@ export default {
     description: "Prose for thoughts.",
     url: "https://standard.garden/",
     account: {
+      rpName: "Standard Garden",
+      emailFrom: "auth@standard.garden",
+      supportEmail: "support@standard.garden",
+      emailFooter:
+        "Vous recevez ce courriel suite à une demande de connexion sur Standard Garden. Pour gérer vos préférences, vous désinscrire ou exercer votre droit à l'oubli, accédez à vos",
+      emailManageLabel: "paramètres de compte.",
       baseURL: {
         dev: "http://localhost:8089",
         preview: "https://preview.standard.garden",
@@ -136,7 +142,7 @@ export default {
       trustedOrigins: {
         dev: ["http://localhost:8089"],
         preview: ["https://preview.standard.garden"],
-        production: ["https://standard.garden"],
+        production: ["https://standard.garden", "https://www.standard.garden"],
       },
     },
   },

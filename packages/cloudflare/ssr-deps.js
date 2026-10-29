@@ -104,7 +104,7 @@ export function ssrDepsPlugin({ ssrInclude = [], ssrExclude: ssrExcludeOption = 
     "yaml",
     "linkedom",
     "dompurify",
-    // Dépendances de @stnd/ingest
+    // Dependencies of @stnd/ingest
     "html-to-md",
     "mammoth",
     "pdfjs-dist/legacy/build/pdf.mjs",
@@ -128,7 +128,7 @@ export function ssrDepsPlugin({ ssrInclude = [], ssrExclude: ssrExcludeOption = 
     "svelte/easing",
     "fflate",
     "yaml",
-    // Dépendances de @stnd/ingest
+    // Dependencies of @stnd/ingest
     "html-to-md",
     "mammoth",
     "pdfjs-dist/legacy/build/pdf.mjs",

@@ -58,7 +58,7 @@ const noteList = notes || (note ? [note] : []);
       position: absolute;
       top: var(--space-d2);
       right: var(--space-d2);
-      z-index: 2;
+      z-index: calc(var(--z-base) + 1);
     }
 
     .note-meta {
@@ -84,7 +84,7 @@ const noteList = notes || (note ? [note] : []);
         content: "";
         position: absolute;
         inset: 0; /* Shorthand for top:0, right:0, bottom:0, left:0 */
-        z-index: 1;
+        z-index: var(--z-base);
         cursor: pointer;
       }
     }

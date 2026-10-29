@@ -404,7 +404,7 @@ export default function standard(options = {}) {
             resolve: {
               alias: aliases,
               dedupe: ["svelte"],
-              // Indispensable en Monorepo pour que @stnd/* reste @stnd/* et soit bundlé
+              // Required in a monorepo so @stnd/* stays @stnd/* and gets bundled
               // preserveSymlinks: true, -> dont apply it or common-ancestor-path will scream
               extensions: [
                 ".astro",

@@ -218,7 +218,7 @@ const bubbleIcons = Object.fromEntries(
   .editor__design-toolbar {
     position: sticky;
     top: var(--space);
-    z-index: 1000; /* Must clear Canopy (2) and stay integrated with Writer layers */
+    z-index: var(--z-palette); /* Must clear Canopy (2) and stay integrated with Writer layers */
     display: flex;
     align-items: center;
     justify-items: center;
@@ -325,7 +325,7 @@ const bubbleIcons = Object.fromEntries(
   .editor__footer-toolbar {
     position: sticky;
     bottom: var(--space);
-    z-index: 100;
+    z-index: calc(var(--z-base) + 99);
     display: flex;
     align-items: center;
     justify-content: flex-end;
@@ -427,7 +427,7 @@ const bubbleIcons = Object.fromEntries(
     border-radius: 999px;
     box-shadow: var(--shadow-raised);
     border: 1px solid var(--color-border);
-    z-index: 200;
+    z-index: calc(var(--z-base) + 199);
   }
 
   .editor__selection-bubble button {
