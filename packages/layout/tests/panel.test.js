@@ -93,6 +93,17 @@ describe("createPanel", () => {
     expect(toggle.getAttribute("aria-label")).toBe("Replier");
   });
 
+  it("reads the host's words from the panel's own data-label attributes", () => {
+    const { nav, toggle } = mount();
+    nav.dataset.labelExpand = "Déplier";
+    nav.dataset.labelCollapse = "Replier";
+    const panel = createPanel(nav);
+    panel.setFolded(true);
+    expect(toggle.getAttribute("aria-label")).toBe("Déplier");
+    panel.setFolded(false);
+    expect(toggle.getAttribute("aria-label")).toBe("Replier");
+  });
+
   it("shows the mobile entry only while the panel is folded and not peeking", () => {
     const { nav, openBtn } = mount({ folded: true });
     const panel = createPanel(nav);
@@ -281,6 +292,15 @@ describe("prepareSwap", () => {
     expect(next.hasAttribute("data-folded")).toBe(true);
     expect(doc.querySelector("[data-panel-open]").hasAttribute("data-visible")).toBe(true);
     expect(next.querySelector("[data-panel-toggle]").getAttribute("aria-expanded")).toBe("false");
+  });
+
+  it("folds it with the words the incoming panel carries", () => {
+    mount();
+    localStorage.setItem(KEY, "folded");
+    const doc = incoming();
+    doc.getElementById("p").dataset.labelExpand = "Déplier";
+    prepareSwap(doc);
+    expect(doc.querySelector("#p [data-panel-toggle]").getAttribute("aria-label")).toBe("Déplier");
   });
 
   it("leaves it open when the person pinned it open, and a collapse=none panel alone", () => {

@@ -8,8 +8,9 @@
  *
  * What it reads on the panel element:
  *   `data-storage-key`  where the choice is remembered (default "stnd:panel")
- *   `data-collapse`     "icon" | "rail" | "handle" | "none" ("none" is left alone)
+ *   `data-collapse`     "icon" | "rail" | "none" ("none" is left alone)
  *   `data-shortcut`     the key that folds it (default "[")
+ *   `data-label-expand`, `data-label-collapse`  the words for the toggle's aria-label
  * What it finds around it, by the storage key:
  *   `[data-panel-toggle]` inside it, `[data-panel-open="<key>"]` (the entry on a
  *   small screen), `[data-panel-scrim="<key>"]`, and any `[data-panel-toggle="<key>"]`
@@ -53,7 +54,7 @@ function triggersFor(doc, storageKey, id) {
  * before the swap paints, as the inline script of a full page load does.
  * @param {Document} newDoc `event.newDocument` of `astro:before-swap`
  */
-export function prepareSwap(newDoc, labels = DEFAULT_LABELS) {
+export function prepareSwap(newDoc) {
   newDoc.querySelectorAll("[data-stnd-panel]").forEach((next) => {
     if (next.dataset.collapse === "none") return;
     const storageKey = next.dataset.storageKey || "stnd:panel";
@@ -63,7 +64,7 @@ export function prepareSwap(newDoc, labels = DEFAULT_LABELS) {
     newDoc.querySelector(`[data-panel-open="${storageKey}"]`)?.setAttribute("data-visible", "");
     const toggle = next.querySelector("[data-panel-toggle]");
     toggle?.setAttribute("aria-expanded", "false");
-    toggle?.setAttribute("aria-label", labels.expand);
+    toggle?.setAttribute("aria-label", next.dataset.labelExpand || DEFAULT_LABELS.expand);
     triggersFor(newDoc, storageKey, next.id).forEach((btn) => {
       btn.setAttribute("aria-expanded", "false");
       btn.setAttribute("data-state", "closed");
@@ -88,7 +89,11 @@ export function createPanel(nav, options = {}) {
   const win = doc.defaultView;
   const storageKey = options.storageKey ?? nav.dataset.storageKey ?? "stnd:panel";
   const shortcutKey = options.shortcut ?? nav.dataset.shortcut ?? "[";
-  const labels = { ...DEFAULT_LABELS, ...options.labels };
+  const labels = {
+    expand: nav.dataset.labelExpand || DEFAULT_LABELS.expand,
+    collapse: nav.dataset.labelCollapse || DEFAULT_LABELS.collapse,
+    ...options.labels,
+  };
 
   const toggle = nav.querySelector("[data-panel-toggle]");
   const openBtn = doc.querySelector(`[data-panel-open="${storageKey}"]`);

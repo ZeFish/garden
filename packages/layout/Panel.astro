@@ -3,7 +3,9 @@
  * @component Panel
  * @description Standard universal floating surface component: a floating panel (`.panel`)
  * supporting 4 anchor positions (`position="left" | "right" | "top-center" | "bottom-center"`)
- * and collapse modes (`collapse="icon" | "rail" | "handle" | "none"`).
+ * and collapse modes (`collapse="icon" | "rail" | "none"`). A dock (`top-center`,
+ * `bottom-center`) is a bar and does not fold. The behaviour is `./panel.js`, the
+ * look is `@stnd/styles` (`_standard-15-application.scss`).
  *
  * Positions:
  * - `"left"` (default): Vertical navigation or side panel anchored to the left viewport edge.
@@ -15,7 +17,6 @@
  * - `"icon"` (default): Minimizes to a sticky corner or edge trigger button.
  *   Hovering the icon peeks the floating panel; clicking pins it open.
  * - `"rail"`: Folds into a persistent narrow icon strip that peeks on hover.
- * - `"handle"`: Folds into a thin edge handle strip.
  * - `"none"`: Stays persistently expanded without collapsing.
  *
  * @property {Array} items - nav entries (sorted by `order`).
@@ -26,7 +27,8 @@
  * @property {boolean} defaultFolded - whether the panel starts folded (default: true).
  * @property {"left" | "right" | "top-center" | "bottom-center"} position - viewport anchor position (default: "left").
  * @property {"left" | "right"} side - legacy alias for `position`.
- * @property {"icon" | "rail" | "handle" | "none"} collapse - minimized state behavior (default: "icon").
+ * @property {"icon" | "rail" | "none"} collapse - minimized state behavior (default: "icon"). Ignored for a dock.
+ * @property {object} labels - the words the panel writes, for another language: `nav`, `open`, `expand`, `collapse`.
  * @property {"auto" | "custom" | "none"} trigger - trigger button mode (default: "auto").
  * @property {string} icon - icon rendered in the sticky trigger and collapse toggle.
  * @property {string} shortcut - keyboard shortcut key to toggle fold state (default: "[" for left, "]" for right, "\" for center).
@@ -65,8 +67,8 @@ export interface Props {
   position?: "left" | "right" | "top-center" | "bottom-center";
   /** Fallback / alias for position ("left" | "right"). */
   side?: "left" | "right";
-  /** Minimized behavior: "icon" (default), "rail", "handle", or "none". */
-  collapse?: "icon" | "rail" | "handle" | "none";
+  /** Minimized behavior: "icon" (default), "rail", or "none". A dock does not fold. */
+  collapse?: "icon" | "rail" | "none";
   /** Trigger button mode:
    * - "auto" (default): renders the floating .panel-open button.
    * - "custom": suppresses the floating .panel-open button; expects an external trigger (e.g. in the header).
@@ -79,6 +81,8 @@ export interface Props {
   shortcut?: string;
   /** Custom open width (CSS value). */
   width?: string;
+  /** The words the panel writes (aria-labels, titles), for a site that is not in English. */
+  labels?: { nav?: string; open?: string; expand?: string; collapse?: string };
   /** Additional CSS class names. */
   class?: string;
 }
@@ -94,8 +98,9 @@ const {
   defaultFolded = true,
   position: propPosition,
   side,
-  collapse = "icon",
-  trigger = "auto",
+  collapse: collapseProp = "icon",
+  trigger: triggerProp = "auto",
+  labels: labelOverrides,
   icon: propIcon,
   shortcut,
   width,
@@ -104,6 +109,17 @@ const {
 
 const position = propPosition ?? side ?? "left";
 const isHorizontal = position === "top-center" || position === "bottom-center";
+// A dock is a bar: it has nothing to fold, so nothing to open it with.
+const collapse = isHorizontal ? "none" : collapseProp;
+const trigger = isHorizontal ? "none" : triggerProp;
+
+const labels = {
+  nav: position === "right" ? "Side panel" : isHorizontal ? "Toolbar" : "Main navigation",
+  open: position === "right" ? "Open side panel" : isHorizontal ? "Open toolbar" : "Open navigation menu",
+  expand: "Expand panel",
+  collapse: "Collapse panel",
+  ...labelOverrides,
+};
 
 const defaultIcon = isHorizontal ? "ph:dots-nine" : "ph:sidebar";
 const icon = propIcon ?? defaultIcon;
@@ -159,9 +175,9 @@ for (const item of sorted) {
     data-position={position}
     data-side={position === "right" ? "right" : "left"}
     data-collapse={collapse}
-    aria-label={position === "right" ? "Open side panel" : isHorizontal ? "Open toolbar" : "Open navigation menu"}
+    aria-label={labels.open}
     aria-controls={panelId}
-    title={`Expand panel ( ${shortcutKey} )`}
+    title={`${labels.expand} ( ${shortcutKey} )`}
   >
     <Icon icon={icon} width="1.25em" height="1.25em" />
   </button>
@@ -171,7 +187,9 @@ for (const item of sorted) {
 <aside
   id={panelId}
   class:list={["panel stnd-sidebar", className]}
-  aria-label={position === "right" ? "Side panel" : isHorizontal ? "Toolbar" : "Main navigation"}
+  aria-label={labels.nav}
+  data-label-expand={labels.expand}
+  data-label-collapse={labels.collapse}
   data-panel
   data-stnd-panel
   data-stnd-sidebar
@@ -201,8 +219,8 @@ for (const item of sorted) {
         data-sb-toggle
         aria-expanded="true"
         aria-controls={panelId}
-        aria-label="Collapse panel"
-        title={`Collapse panel ( ${shortcutKey} )`}
+        aria-label={labels.collapse}
+        title={`${labels.collapse} ( ${shortcutKey} )`}
       >
         <Icon icon={icon} width="1.25em" height="1.25em" />
       </button>
@@ -255,7 +273,7 @@ for (const item of sorted) {
   <slot name="service" />
 </aside>
 
-<script is:inline define:vars={{ storageKey, defaultFolded, collapse, panelId }}>
+<script is:inline define:vars={{ storageKey, defaultFolded, collapse, panelId, expandLabel: labels.expand }}>
   // Runs on every page swap (ClientRouter), right after the nav is in the DOM and
   // before first paint, so a folded panel never flashes open.
   (function () {
@@ -275,7 +293,7 @@ for (const item of sorted) {
     var toggle = nav.querySelector("[data-panel-toggle]");
     if (toggle && folded) {
       toggle.setAttribute("aria-expanded", "false");
-      toggle.setAttribute("aria-label", "Expand panel");
+      toggle.setAttribute("aria-label", expandLabel);
     }
     var extTriggers = document.querySelectorAll(
       '[data-panel-toggle="' + storageKey + '"], [data-panel-toggle="' + panelId + '"], [aria-controls="' + panelId + '"]'
@@ -299,497 +317,3 @@ for (const item of sorted) {
   bindPanels();
   document.addEventListener("astro:page-load", () => bindPanels());
 </script>
-
-<style>
-  /* ══════════════════════════════════════════════════════════════
-     UNIVERSAL PANEL STYLES (.panel primitive basis)
-     ══════════════════════════════════════════════════════════════ */
-
-  .panel {
-    --panel-top: calc(var(--window-inset, 8px) + env(safe-area-inset-top, 0px));
-    --panel-width: var(--space-10);
-    --panel-rail: calc(var(--space-2) + var(--space-half) + var(--space-d4));
-    --panel-pad: var(--panel-padding, var(--space-d2));
-
-    /* Fallback bridge for --sb-* variables */
-    --sb-top: var(--panel-top);
-    --sb-width: var(--panel-width);
-    --sb-rail: var(--panel-rail);
-    --sb-pad: var(--panel-pad);
-
-    box-sizing: border-box;
-    font-family: var(--font-interface);
-    font-size: var(--scale-d2);
-    transition:
-      top var(--transition),
-      width var(--transition),
-      height var(--transition),
-      margin var(--transition),
-      opacity var(--transition-fast),
-      transform var(--transition);
-  }
-
-  /* ── 1. Vertical Side Positions: "left" | "right" ───────────── */
-  .panel[data-position="left"],
-  .panel[data-position="right"] {
-    position: fixed;
-    top: calc(var(--window-inset, 8px) + env(safe-area-inset-top, 0px));
-    height: calc(
-      100dvh - 2 * var(--window-inset, 8px) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)
-    );
-    margin: 0;
-    padding: var(--panel-padding, var(--panel-pad, 8px));
-    box-shadow: var(--shadow-overlay), var(--panel-edge);
-    backdrop-filter: var(--filter-glass);
-    border-radius: var(--panel-radius);
-    background: var(--color-surface-raised);
-    z-index: calc(var(--z-header, 900) + 10);
-    align-self: flex-start;
-    flex-shrink: 0;
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-d8);
-    width: var(--panel-width);
-    overflow: hidden;
-  }
-
-  .panel[data-position="left"] {
-    left: calc(var(--window-inset, 8px) + env(safe-area-inset-left, 0px));
-  }
-
-  .panel[data-position="right"] {
-    right: calc(var(--window-inset, 8px) + env(safe-area-inset-right, 0px));
-  }
-
-  .panel[data-position="left"][data-folded]:not([data-peek]):not([data-collapse="rail"]) {
-    transform: translateX(calc(-100% - var(--window-inset, 8px) * 2));
-    opacity: 0;
-    pointer-events: none;
-  }
-
-  .panel[data-position="right"][data-folded]:not([data-peek]):not([data-collapse="rail"]) {
-    transform: translateX(calc(100% + var(--window-inset, 8px) * 2));
-    opacity: 0;
-    pointer-events: none;
-  }
-
-  /* ── 2. Horizontal Floating Dock Positions: "top-center" | "bottom-center" ── */
-  .panel[data-position="top-center"],
-  .panel[data-position="bottom-center"] {
-    position: fixed;
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: var(--z-header);
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    gap: var(--space-d4);
-    width: auto;
-    max-width: calc(100vw - var(--space) * 4);
-    height: auto;
-    margin: 0;
-  }
-
-  .panel[data-position="top-center"] {
-    top: var(--panel-top);
-  }
-
-  .panel[data-position="bottom-center"] {
-    bottom: calc(var(--window-inset, 8px) + env(safe-area-inset-bottom, 0px));
-  }
-
-  .panel[data-position="top-center"] .panel-head,
-  .panel[data-position="bottom-center"] .panel-head {
-    display: flex;
-    align-items: center;
-    gap: var(--space-d4);
-    min-height: auto;
-  }
-
-  .panel[data-position="top-center"] .panel-scroll,
-  .panel[data-position="bottom-center"] .panel-scroll {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    overflow-x: auto;
-    overflow-y: hidden;
-    gap: var(--space-d4);
-  }
-
-  /* ── Collapse mode: "rail" (narrow persistent icon strip) ───── */
-  @media (min-width: 769px) {
-    .panel[data-collapse="rail"][data-folded]:not([data-peek]) {
-      width: var(--panel-rail);
-    }
-  }
-
-  .panel[data-collapse="rail"][data-position="left"][data-peek] {
-    margin-right: calc(var(--window-inset, 0px) + var(--panel-rail) - var(--panel-width));
-    z-index: var(--z-header);
-    box-shadow: var(--shadow-overlay), var(--panel-edge);
-  }
-
-  .panel[data-collapse="rail"][data-position="right"][data-peek] {
-    margin-left: calc(var(--window-inset, 0px) + var(--panel-rail) - var(--panel-width));
-    z-index: var(--z-header);
-    box-shadow: var(--shadow-overlay), var(--panel-edge);
-  }
-
-  /* ── Collapse mode: "icon" (minimizes to sticky trigger icon) ── */
-  .panel[data-collapse="icon"][data-folded]:not([data-peek]) {
-    width: 0;
-    min-width: 0;
-    padding-inline: 0;
-    margin-inline: 0;
-    border: none;
-    box-shadow: none;
-    opacity: 0;
-    pointer-events: none;
-    overflow: hidden;
-  }
-
-  .panel[data-collapse="icon"][data-position="left"][data-peek] {
-    margin-right: calc(-1 * var(--panel-width) - var(--window-inset, 0px));
-    z-index: var(--z-header);
-    box-shadow: var(--shadow-overlay), var(--panel-edge);
-  }
-
-  .panel[data-collapse="icon"][data-position="right"][data-peek] {
-    margin-left: calc(-1 * var(--panel-width) - var(--window-inset, 0px));
-    z-index: var(--z-header);
-    box-shadow: var(--shadow-overlay), var(--panel-edge);
-  }
-
-  .panel[data-collapse="icon"][data-position="top-center"][data-peek],
-  .panel[data-collapse="icon"][data-position="bottom-center"][data-peek] {
-    z-index: var(--z-header);
-    box-shadow: var(--shadow-overlay), var(--panel-edge);
-  }
-
-  /* ── Header & Inner Elements ────────────────────────────────── */
-  .panel-head {
-    display: flex;
-    align-items: center;
-    gap: var(--space-d4);
-    min-height: calc(var(--space) + var(--space-half));
-    padding-bottom: var(--space-d4);
-    border-bottom: 1px solid var(--color-border);
-    flex-shrink: 0;
-  }
-  .panel[data-position="right"] .panel-head {
-    flex-direction: row-reverse;
-  }
-  .panel-brand {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    align-items: center;
-  }
-  .panel[data-position="right"] .panel-brand {
-    justify-content: flex-end;
-    text-align: right;
-  }
-  .panel-full {
-    display: inline-flex;
-    align-items: center;
-  }
-  .panel-mark {
-    display: none;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .panel-toggle {
-    flex-shrink: 0;
-    color: var(--color-muted);
-  }
-  .panel-label {
-    flex: 1;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    line-height: 1.35;
-    text-box-trim: none;
-    padding-block: 1px;
-  }
-  .panel-count {
-    flex-shrink: 0;
-    margin-inline-start: auto;
-    font-family: var(--font-monospace);
-    font-size: var(--scale-d3);
-    font-variant-numeric: tabular-nums;
-    color: var(--color-muted);
-  }
-  .panel-scroll {
-    flex: 1;
-    min-height: 0;
-    overflow-y: auto;
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-d8);
-  }
-  .panel-group-block + .panel-group-block {
-    margin-top: var(--space-d4);
-  }
-
-  .panel-group,
-  :global(.panel-group),
-  :global(:is(h1, h2, h3, h4, h5, h6).panel-group) {
-    margin: var(--space-d3) 0 var(--space-d6);
-    padding: 0 var(--panel-pad, var(--space-d2));
-    min-height: calc(var(--space) - var(--trim));
-    display: flex;
-    align-items: center;
-    gap: var(--space-d2);
-    font-family: var(--font-interface);
-    font-size: var(--scale-d3, 11px);
-    font-weight: 700;
-    letter-spacing: var(--tracking-open, 0.08em);
-    text-transform: uppercase;
-    color: var(--color-subtle);
-    line-height: 1;
-    user-select: none;
-  }
-  .panel-group::after,
-  :global(.panel-group::after) {
-    content: "";
-    flex: 1;
-    height: 1px;
-    background: var(--color-border);
-    opacity: 0.5;
-    margin-left: var(--space-d2);
-  }
-
-  .panel :global(.item) {
-    min-height: calc(var(--space) - var(--space-d8, 2px));
-    padding: var(--space-d6, 3px) var(--space-d2);
-    font-size: var(--scale-d3, 11px);
-    line-height: 1.35;
-    text-box-trim: none;
-  }
-  .panel :global(.list) {
-    margin: 0;
-    padding: 0;
-    gap: var(--space-d10);
-  }
-  .panel :global(.list > li) {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-  .panel :global(.list > li::before) {
-    display: none;
-  }
-  .panel :global(.divider) {
-    margin: 0;
-  }
-
-  @media (min-width: 769px) {
-    /* The rail: icons only. Same vertical geometry so every icon shares the exact same Y position. */
-    .panel[data-collapse="rail"][data-folded]:not([data-peek]) .panel-label,
-    .panel[data-collapse="rail"][data-folded]:not([data-peek]) .panel-count,
-    .panel[data-collapse="rail"][data-folded]:not([data-peek]) .sb-label,
-    .panel[data-collapse="rail"][data-folded]:not([data-peek]) .sb-count {
-      display: none;
-    }
-    .panel[data-collapse="rail"][data-folded]:not([data-peek]) .panel-head {
-      justify-content: center;
-    }
-    .panel[data-collapse="rail"][data-folded]:not([data-peek]) .panel-toggle {
-      display: none;
-    }
-    .panel[data-collapse="rail"][data-folded]:not([data-peek]) .panel-brand {
-      flex: none;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 0;
-    }
-    .panel[data-collapse="rail"][data-folded]:not([data-peek]) .panel-full,
-    .panel[data-collapse="rail"][data-folded]:not([data-peek]) .sb-full {
-      display: none;
-    }
-    .panel[data-collapse="rail"][data-folded]:not([data-peek]) .panel-mark,
-    .panel[data-collapse="rail"][data-folded]:not([data-peek]) .sb-mark {
-      display: flex;
-    }
-    .panel[data-collapse="rail"][data-folded]:not([data-peek]) .panel-group {
-      height: calc(var(--space) - var(--trim));
-      padding: 0;
-      margin: 0;
-      font-size: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: transparent;
-    }
-    .panel[data-collapse="rail"][data-folded]:not([data-peek]) .panel-group::after {
-      content: "";
-      display: block;
-      width: var(--space);
-      height: var(--stroke-width);
-      background: var(--color-border);
-    }
-    .panel[data-collapse="rail"][data-folded]:not([data-peek]) .panel-group-block:first-child .panel-group::after {
-      display: none;
-    }
-    .panel[data-collapse="rail"][data-folded]:not([data-peek]) :global(.item) {
-      justify-content: center;
-      padding-inline: 0;
-    }
-  }
-
-  /* ── Sticky trigger icon (.panel-open) ──────────────────────── */
-  .panel-open {
-    position: fixed;
-    z-index: var(--z-header);
-    top: calc(var(--window-inset, 8px) + env(safe-area-inset-top, 0px));
-    left: calc(var(--window-inset, 8px) + env(safe-area-inset-left, 0px));
-    display: none;
-    align-items: center;
-    justify-content: center;
-    width: calc(var(--space) + var(--space-half));
-    height: calc(var(--space) + var(--space-half));
-    padding: 0;
-    border-radius: var(--radius-sm);
-    background: var(--color-surface-raised);
-    color: var(--color-muted);
-    box-shadow: var(--shadow), var(--panel-edge);
-    transition:
-      top var(--transition),
-      opacity var(--transition-fast),
-      background var(--transition-fast),
-      color var(--transition-fast);
-  }
-  .panel-open:hover {
-    color: var(--color-foreground);
-    background: var(--color-surface-overlay);
-  }
-  .panel-open[data-position="right"] {
-    left: auto;
-    right: calc(var(--window-inset, 8px) + env(safe-area-inset-right, 0px));
-  }
-  .panel-open[data-position="top-center"] {
-    top: calc(var(--window-inset, 8px) + env(safe-area-inset-top, 0px));
-    left: 50%;
-    transform: translateX(-50%);
-  }
-  .panel-open[data-position="bottom-center"] {
-    top: auto;
-    bottom: calc(var(--window-inset, 8px) + env(safe-area-inset-bottom, 0px));
-    left: 50%;
-    transform: translateX(-50%);
-  }
-  /* Shown whenever a panel in "icon" mode is folded & not peeking */
-  .panel-open[data-collapse="icon"][data-visible] {
-    display: inline-flex;
-  }
-
-  /* ── Scroll-aware header offset transition ───────────────────── */
-  :root[data-header-scrolled] .panel-open:not([data-position="bottom-center"]) {
-    top: calc(var(--window-inset, 8px) + env(safe-area-inset-top, 0px));
-  }
-  :root[data-header-scrolled] .panel {
-    --panel-top: calc(var(--window-inset, 8px) + env(safe-area-inset-top, 0px));
-  }
-
-  .panel-scrim {
-    display: none;
-  }
-
-  @media (max-width: 768px) {
-    .panel-open {
-      display: inline-flex;
-      z-index: var(--z-dropdown);
-    }
-    .panel-scrim:not([hidden]) {
-      position: fixed;
-      inset: 0;
-      z-index: var(--z-dropdown);
-      display: block;
-      background: var(--color-scrim);
-    }
-    .panel[data-position="left"],
-    .panel[data-position="right"],
-    .panel[data-position="left"][data-collapse="icon"][data-folded]:not([data-peek]),
-    .panel[data-position="right"][data-collapse="icon"][data-folded]:not([data-peek]) {
-      position: fixed;
-      z-index: calc(var(--z-dropdown) + 1);
-      top: 0;
-      left: 0;
-      width: min(var(--panel-width), 85vw);
-      height: 100dvh;
-      margin: 0;
-      padding-top: calc(var(--window-inset) + env(safe-area-inset-top, 0px));
-      padding-bottom: calc(var(--window-inset) + env(safe-area-inset-bottom, 0px));
-      padding-left: calc(var(--window-inset) + env(safe-area-inset-left, 0px));
-      padding-right: calc(var(--window-inset) + env(safe-area-inset-right, 0px));
-      border-radius: 0;
-      opacity: 1;
-      pointer-events: auto;
-      transform: translateX(-110%);
-      transition: transform var(--transition);
-      background: var(--color-glass);
-      backdrop-filter: var(--filter-glass);
-      box-shadow: var(--shadow-overlay), var(--panel-edge);
-    }
-    .panel[data-position="right"],
-    .panel[data-position="right"][data-collapse="icon"][data-folded]:not([data-peek]) {
-      left: auto;
-      right: 0;
-      transform: translateX(110%);
-    }
-    .panel[data-open],
-    .panel[data-collapse="icon"][data-folded][data-open] {
-      transform: none;
-    }
-    .panel[data-folded] {
-      width: min(var(--panel-width), 85vw);
-    }
-    .panel[data-folded] .panel-label,
-    .panel[data-folded] .panel-count,
-    .panel[data-folded] .sb-label,
-    .panel[data-folded] .sb-count {
-      display: revert;
-    }
-    .panel[data-folded] .panel-head {
-      flex-direction: row;
-      justify-content: flex-start;
-    }
-    .panel[data-folded] .panel-brand {
-      flex: 1;
-      justify-content: flex-start;
-    }
-    .panel[data-folded] .panel-full,
-    .panel[data-folded] .sb-full {
-      display: inline-flex;
-    }
-    .panel[data-folded] .panel-mark,
-    .panel[data-folded] .sb-mark {
-      display: none;
-    }
-    .panel[data-folded] .panel-group {
-      font-size: var(--scale-d3);
-      padding: 0 var(--panel-pad);
-      justify-content: flex-start;
-    }
-    .panel[data-folded] .panel-group::after {
-      display: none;
-    }
-    .panel[data-folded] :global(.item) {
-      justify-content: flex-start;
-      padding-inline: var(--space-d2);
-    }
-    .panel-toggle {
-      display: none;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .panel,
-    .panel-open {
-      transition: none;
-    }
-  }
-</style>
