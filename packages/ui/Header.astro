@@ -81,10 +81,10 @@ const renderedItems = safeItems.map((item) => {
 <header
   class:list={[
     "stnd-header no-rhythm mt-0 no-decoration",
-    { "is-at-top": !startHidden, "is-hidden": startHidden },
     className,
   ]}
   data-stnd-header
+  data-state={startHidden ? "hidden" : "top"}
   data-start-hidden={startHidden ? "" : undefined}
 >
   <nav>
@@ -120,7 +120,6 @@ const renderedItems = safeItems.map((item) => {
                 <li>
                   <a
                     href={href}
-                    class:list={[{ "is-active": active }]}
                     aria-current={active ? "page" : undefined}
                     target={target}
                     rel={rel}
@@ -135,7 +134,6 @@ const renderedItems = safeItems.map((item) => {
                 <li>
                   <a
                     href={href}
-                    class:list={[{ "is-active": active }]}
                     aria-current={active ? "page" : undefined}
                     target={target}
                     rel={rel}
@@ -174,15 +172,12 @@ const renderedItems = safeItems.map((item) => {
 
     // ── Burger toggle ──
     function toggle() {
-      const isOpen = header.classList.toggle("is-open");
-      burger?.classList.toggle("is-active", isOpen);
+      const isOpen = burger?.getAttribute("aria-expanded") !== "true";
       burger?.setAttribute("aria-expanded", String(isOpen));
       document.body.classList.toggle("no-scroll", isOpen);
     }
 
     function close() {
-      header.classList.remove("is-open");
-      burger?.classList.remove("is-active");
       burger?.setAttribute("aria-expanded", "false");
       document.body.classList.remove("no-scroll");
     }
@@ -203,7 +198,7 @@ const renderedItems = safeItems.map((item) => {
 
     // Close menu on resize if switching to desktop
     function onResize() {
-      if (window.innerWidth > 600 && header.classList.contains("is-open")) {
+      if (window.innerWidth > 600 && burger?.getAttribute("aria-expanded") === "true") {
         close();
       }
     }
@@ -226,22 +221,19 @@ const renderedItems = safeItems.map((item) => {
 
         // At top — transparent (only if we've scrolled at least once, or not startHidden)
         if (y < 10 && (hasScrolled || !isStartHidden)) {
-          header.classList.add("is-at-top");
-          header.classList.remove("is-hidden", "is-scrolled");
+          header.dataset.state = "top";
         } else {
-          header.classList.remove("is-at-top");
+          if (header.dataset.state === "top") delete header.dataset.state;
 
           // Scrolling down past 100px — hide
           if (y > lastY && y > 100) {
-            header.classList.add("is-hidden");
-            header.classList.remove("is-scrolled");
+            header.dataset.state = "hidden";
           }
           // Scrolling up — show with backdrop
           else if (y < lastY && (hasScrolled || !isStartHidden)) {
             const deltaUp = lastY - y;
             if (deltaUp > 40) {
-              header.classList.remove("is-hidden");
-              header.classList.add("is-scrolled");
+              header.dataset.state = "scrolled";
             }
           }
         }
@@ -253,15 +245,14 @@ const renderedItems = safeItems.map((item) => {
 
     window.addEventListener("scroll", onScroll, { passive: true });
 
-    // Initial check (skip if startHidden — it already has is-hidden)
+    // Initial check (skip if startHidden — it already starts hidden)
     if (!isStartHidden && window.scrollY > 10) {
-      header.classList.remove("is-at-top");
-      header.classList.add("is-scrolled");
+      header.dataset.state = "scrolled";
     }
 
     // ── Auto-hide after scroll inactivity ──
     // The header is revealed by scroll only (see onScroll). Mouse movement must
-    // NOT pop it out — moving the cursor used to clear `is-hidden`, which made the
+    // NOT pop it out — moving the cursor used to reveal it, which made the
     // header slide out on every twitch. We tie the idle-hide to scroll activity
     // and leave the header alone while it's at the top of the page.
     let hideTimeout: number | undefined;
@@ -271,8 +262,8 @@ const renderedItems = safeItems.map((item) => {
         clearTimeout(hideTimeout);
       }
       hideTimeout = window.setTimeout(() => {
-        if (!header.classList.contains("is-at-top")) {
-          header.classList.add("is-hidden");
+        if (header.dataset.state !== "top") {
+          header.dataset.state = "hidden";
         }
       }, 5000); // 5 seconds
     }
@@ -335,7 +326,7 @@ const renderedItems = safeItems.map((item) => {
     font-family: var(--font-interface);
   }
 
-  .stnd-header.is-at-top {
+  .stnd-header[data-state="top"] {
     background: none;
     backdrop-filter: none;
     border-bottom-color: transparent;
@@ -343,12 +334,12 @@ const renderedItems = safeItems.map((item) => {
     padding-block-start: var(--page-padding);
   }
 
-  .stnd-header.is-scrolled {
+  .stnd-header[data-state="scrolled"] {
     box-shadow: var(--shadow);
     padding-block: var(--space);
   }
 
-  .stnd-header.is-hidden {
+  .stnd-header[data-state="hidden"] {
     transform: translateY(-100%);
   }
 
@@ -396,7 +387,7 @@ const renderedItems = safeItems.map((item) => {
   .stnd-header-menu-desktop a:hover {
     color: var(--color-accent);
   }
-  .stnd-header-menu-desktop a.is-active {
+  .stnd-header-menu-desktop a[aria-current="page"] {
     color: var(--color-foreground);
   }
 
@@ -440,14 +431,14 @@ const renderedItems = safeItems.map((item) => {
   }
 
   /* Burger → X animation */
-  .stnd-header-burger.is-active span:nth-child(1) {
+  .stnd-header-burger[aria-expanded="true"] span:nth-child(1) {
     top: 0.3rem;
     rotate: 135deg;
   }
-  .stnd-header-burger.is-active span:nth-child(2) {
+  .stnd-header-burger[aria-expanded="true"] span:nth-child(2) {
     opacity: 0;
   }
-  .stnd-header-burger.is-active span:nth-child(3) {
+  .stnd-header-burger[aria-expanded="true"] span:nth-child(3) {
     top: 0.3rem;
     rotate: -135deg;
   }
@@ -489,7 +480,7 @@ const renderedItems = safeItems.map((item) => {
       display: none;
     }
 
-    .stnd-header.is-open .stnd-header-menu-mobile {
+    .stnd-header:has(.stnd-header-burger[aria-expanded="true"]) .stnd-header-menu-mobile {
       opacity: 1;
       pointer-events: auto;
     }
@@ -503,7 +494,7 @@ const renderedItems = safeItems.map((item) => {
     .stnd-header-menu-mobile a:hover {
       color: var(--color-accent);
     }
-    .stnd-header-menu-mobile a.is-active {
+    .stnd-header-menu-mobile a[aria-current="page"] {
       color: var(--color-foreground);
     }
   }
@@ -564,8 +555,8 @@ const renderedItems = safeItems.map((item) => {
   }
 
   /* Hidden state controlled by Header sibling */
-  .stnd-header.is-hidden ~ .stnd-slot-bl,
-  .stnd-header.is-hidden ~ .stnd-slot-br {
+  .stnd-header[data-state="hidden"] ~ .stnd-slot-bl,
+  .stnd-header[data-state="hidden"] ~ .stnd-slot-br {
     transform: translateY(var(--space));
     opacity: 0;
     pointer-events: none;

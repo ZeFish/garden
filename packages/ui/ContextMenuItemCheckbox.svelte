@@ -42,7 +42,6 @@
 <button
   type="button"
   class="context-menu-item"
-  class:disabled
   onclick={handleClick}
   role="menuitemcheckbox"
   aria-checked={checked}
@@ -84,16 +83,16 @@
     min-height: var(--space);
   }
 
-  .context-menu-item:hover:not(.disabled) {
+  .context-menu-item:hover:not([aria-disabled="true"], :disabled) {
     background: var(--color-hover);
     box-shadow: var(--shadow);
   }
-  .context-menu-item:active:not(.disabled) {
+  .context-menu-item:active:not([aria-disabled="true"], :disabled) {
     background: var(--color-surface-sunken);
     box-shadow: var(--shadow-inset);
   }
 
-  .context-menu-item.disabled {
+  .context-menu-item:is([aria-disabled="true"], :disabled) {
     opacity: 0.5;
     cursor: not-allowed;
   }

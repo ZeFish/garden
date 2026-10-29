@@ -71,17 +71,17 @@
   min-height: var(--space);
   text-decoration: none;
 
-  &:hover:not(.disabled) {
+  &:hover:not([aria-disabled="true"], :disabled) {
     background: var(--color-surface-overlay);
     box-shadow: var(--shadow);
   }
 
-  &:active:not(.disabled) {
+  &:active:not([aria-disabled="true"], :disabled) {
     background: var(--color-surface-sunken);
     box-shadow: var(--shadow-inset);
   }
 
-  &.disabled {
+  &:is([aria-disabled="true"], :disabled) {
     opacity: var(--opacity-disabled);
     cursor: not-allowed;
   }

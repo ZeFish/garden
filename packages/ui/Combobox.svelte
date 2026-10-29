@@ -340,7 +340,6 @@
             <button
               type="button"
               class="std-menu-item std-combobox-option"
-              class:selected={value === opt.value}
               role="option"
               aria-selected={value === opt.value}
               onmouseenter={() => schedulePreview(opt.value)}
@@ -502,7 +501,7 @@
     padding: var(--space-d2);
   }
 
-  .std-combobox-option.selected {
+  .std-combobox-option[aria-selected="true"] {
     background: var(--color-surface-sunken);
   }
 

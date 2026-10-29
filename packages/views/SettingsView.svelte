@@ -70,7 +70,7 @@
         <li>
           <button type="button"
             class="sv-sidebar-item"
-            class:active={activeCategory === cat.id}
+            aria-current={activeCategory === cat.id ? "true" : undefined}
             onclick={() => (activeCategory = cat.id)}
           >
             <Icon icon={cat.icon} width="1em" height="1em" />
@@ -127,11 +127,11 @@
           </div>
           <div class="sv-segmented">
             <button type="button"
-              class:active={sidebarPosition === "left"}
+              aria-pressed={sidebarPosition === "left"}
               onclick={() => (sidebarPosition = "left")}>Left</button
             >
             <button type="button"
-              class:active={sidebarPosition === "right"}
+              aria-pressed={sidebarPosition === "right"}
               onclick={() => (sidebarPosition = "right")}>Right</button
             >
           </div>
@@ -184,7 +184,7 @@
           {#each [{ id: "system", label: "System", icon: "monitor" }, { id: "light", label: "Light", icon: "sun" }, { id: "dark", label: "Dark", icon: "moon" }] as t}
             <button type="button"
               class="sv-theme-card"
-              class:active={themeMode === t.id}
+              aria-pressed={themeMode === t.id}
               onclick={() => (themeMode = t.id)}
             >
               <Icon icon={t.icon} width="1.5em" height="1.5em" />
@@ -204,7 +204,7 @@
             {#each [{ id: "auto", color: "var(--color-accent)" }, { id: "blue", color: "var(--color-blue)" }, { id: "green", color: "var(--color-green)" }, { id: "orange", color: "var(--color-orange)" }, { id: "red", color: "var(--color-red)" }, { id: "magenta", color: "var(--color-magenta)" }, { id: "cyan", color: "var(--color-cyan)" }] as c}
               <button type="button"
                 class="sv-swatch"
-                class:active={accentColor === c.id}
+                aria-pressed={accentColor === c.id}
                 style="--swatch-color: {c.color};"
                 onclick={() => (accentColor = c.id)}
                 aria-label={c.id}
@@ -233,15 +233,15 @@
           </div>
           <div class="sv-segmented">
             <button type="button"
-              class:active={borderRadius === "sharp"}
+              aria-pressed={borderRadius === "sharp"}
               onclick={() => (borderRadius = "sharp")}>Sharp</button
             >
             <button type="button"
-              class:active={borderRadius === "default"}
+              aria-pressed={borderRadius === "default"}
               onclick={() => (borderRadius = "default")}>Default</button
             >
             <button type="button"
-              class:active={borderRadius === "round"}
+              aria-pressed={borderRadius === "round"}
               onclick={() => (borderRadius = "round")}>Round</button
             >
           </div>
@@ -617,7 +617,7 @@
     color: var(--color-foreground);
   }
 
-  .sv-sidebar-item.active {
+  .sv-sidebar-item[aria-current="true"] {
     background: var(--color-accent);
     color: var(--color-on-accent);
   }
@@ -790,7 +790,7 @@
     border-left: var(--border);
   }
 
-  .sv-segmented button.active {
+  .sv-segmented button[aria-pressed="true"] {
     background: var(--color-accent);
     color: var(--color-on-accent);
   }
@@ -821,7 +821,7 @@
     box-shadow: none;
   }
 
-  .sv-theme-card.active {
+  .sv-theme-card[aria-pressed="true"] {
     border-color: var(--color-accent);
     color: var(--color-accent);
   }
@@ -844,7 +844,7 @@
     box-shadow: none;
   }
 
-  .sv-swatch.active {
+  .sv-swatch[aria-pressed="true"] {
     border-color: var(--color-foreground);
     box-shadow:
       0 0 0 2px var(--color-background),

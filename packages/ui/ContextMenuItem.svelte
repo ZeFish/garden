@@ -42,7 +42,6 @@
 <button
   type="button"
   class="std-menu-item"
-  class:disabled
   class:destructive
   onclick={handleClick}
   role="menuitem"

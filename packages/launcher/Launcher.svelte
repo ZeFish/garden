@@ -109,7 +109,7 @@
     activeIndex;
     if (itemsContainer) {
       const activeEl = itemsContainer.querySelector(
-        ".std-launcher-item.active",
+        ".std-launcher-item[data-active]",
       );
       if (activeEl) {
         activeEl.scrollIntoView({ block: "nearest", behavior: "smooth" });
@@ -553,7 +553,7 @@
               onfocus={() => (isInputFocused = true)}
               onblur={() => (isInputFocused = false)}
               class="std-launcher-input"
-              class:hidden={!showInput}
+              hidden={!showInput}
               placeholder="Search..."
               autocomplete="off"
               spellcheck="false"
@@ -634,7 +634,7 @@
             {#each matches as item, i (item.id || item.trigger || i)}
               <button type="button"
                 class="std-launcher-item ghost"
-                class:active={i === activeIndex}
+                data-active={i === activeIndex ? "" : undefined}
                 onclickcapture={() => execute(item)}
                 onmouseenter={() => (activeIndex = i)}
               >
@@ -857,7 +857,7 @@
     align-self: stretch;
   }
 
-  .std-launcher-input.hidden {
+  .std-launcher-input[hidden] {
     display: none;
   }
 
@@ -1040,7 +1040,7 @@
   }
 
   .std-launcher-item:hover,
-  .std-launcher-item.active {
+  .std-launcher-item[data-active] {
     background: var(--color-selected);
     color: var(--color-foreground);
     box-shadow: none;
