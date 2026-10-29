@@ -100,6 +100,26 @@ Flexible website footer with brand column, navigation links, copyright, and slot
 Accessible, collapsible content sections.
 - `open` (boolean): Sets the initial open state.
 
+#### `<Breadcrumb />`
+The trail to the current page. The last item is the current page: not a link, `aria-current="page"`.
+- `items` (`{ label, href? }[]`): The trail, from the root down.
+- `label` (string): What the trail is called for screen readers (default `Breadcrumb`).
+
+#### `<Empty />`
+What a list or a page says when there is nothing to show yet.
+- `title` (string): The headline.
+- `icon` (string): Optional icon above it.
+- Slots: the default slot is the explanation; `action` holds the way out (a button or a link).
+
+#### `<Stat />`
+One figure and what it measures.
+- `label`, `value` (string | number): The name and the figure.
+- `hint` (string), `change` (string): A note under the figure, and the change since last time.
+- `tone` (`success` | `warning` | `error`): Colours the figure when it says something about health.
+
+> **No component needed:** a progress bar is the native `<progress>`, and a loading placeholder is the
+> `.skeleton` class (both live in `@stnd/styles`, see the forms and components pages).
+
 ---
 
 ### Svelte 5 Components (Hydrated)
@@ -115,6 +135,31 @@ Semantic feedback banners.
   This action cannot be undone.
 </Alert>
 ```
+
+#### `<Tabs />`
+A row of tabs and the panel of the selected one. Arrow keys, Home and End move between tabs; only the selected panel is rendered.
+- `tabs` (`{ id, label, icon?, disabled? }[]`): The tabs.
+- `value` (string, bindable): The id of the selected tab (defaults to the first enabled one).
+- `label` (string): What the row is for, said to screen readers.
+- Snippets: `panel(tab)` renders the content of the selected tab; `end` sits at the far end of the row.
+
+```svelte
+<Tabs {tabs} bind:value label="Period">
+  {#snippet panel(tab)}...{/snippet}
+</Tabs>
+```
+
+#### `<OtpInput />`
+The boxes of a one-time code: focus moves on as you type, back on Backspace, a pasted code fills them all.
+- `length` (number, default 6), `numeric` (boolean, default true), `label`, `disabled`.
+- `value` (string, bindable): The code so far.
+- `oncomplete(code)`: Called once the last box is filled.
+
+#### `<Tree />`
+A nested list that opens and closes by branch, on native `<details>`.
+- `nodes` (`{ id, label, href?, icon?, children? }[]`): The tree.
+- `current` (string): The id of the current node; its branches are open.
+- `onselect(node)`: Called when a node is chosen.
 
 #### `<Dropdown />`
 Accessible, keyboard-navigable dropdown menus.
@@ -261,5 +306,4 @@ if (isConfirmed) {
 
 ## Todo
 
-- [ ] **README is thin relative to the component count** — `Combobox`, [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: framework]
-      `Pagination`, `Scroller`, `TableOfContents`, `Toast`, `CfImage`,       `LauncherHint` exist on disk but aren’t documented above. Worth a pass       once this package settles.
+- [ ] **README still lacks** `Combobox`, `Pagination`, `Scroller`, `TableOfContents`, `Toast`, `CfImage`, `LauncherHint` and `ColorModeToggle`. Each has an `@component` block in its source; copy it here. [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: framework]

@@ -1,0 +1,51 @@
+---
+/**
+ * @component Empty
+ * @description What a list or a page says when there is nothing to show yet: an icon, a title, a line
+ * of explanation and, if there is one, the way out. Zero JS.
+ *
+ * Slots: the default slot is the explanation; `action` holds the button or link that gets the reader out.
+ *
+ * @example astro
+ * <Empty icon="ph:tray" title="No messages">
+ *   Messages you receive will show up here.
+ *   <a slot="action" class="btn" href="/compose">Write one</a>
+ * </Empty>
+ */
+import Icon from "@stnd/icon/Icon.astro";
+
+interface Props {
+  title: string;
+  icon?: string;
+  class?: string;
+}
+
+const { title, icon, class: className } = Astro.props;
+---
+
+<div class:list={["empty", className]}>
+  {icon && <Icon icon={icon} width="2.5em" height="2.5em" />}
+  <h3>{title}</h3>
+  <p><slot /></p>
+  {Astro.slots.has("action") && <div class="empty-action"><slot name="action" /></div>}
+</div>
+
+<style>
+  .empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-d3);
+    padding: var(--space-2) var(--space);
+    text-align: center;
+    color: var(--color-subtle);
+  }
+  h3 {
+    margin: 0;
+    color: var(--color-foreground);
+  }
+  p {
+    margin: 0;
+    max-width: 40ch;
+  }
+</style>

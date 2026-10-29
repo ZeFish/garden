@@ -1,0 +1,72 @@
+---
+/**
+ * @component Stat
+ * @description One figure and what it measures: a label, a big value, and optionally a hint (the unit of
+ * comparison) and a change. Zero JS. `tone` colours the figure when it says something about health.
+ *
+ * @example astro
+ * <Stat label="Active users" value="2 653" hint="last 7 days" change="+4 %" tone="success" />
+ */
+interface Props {
+  label: string;
+  value: string | number;
+  hint?: string;
+  /** The change since last time, as shown ("+4 %"). */
+  change?: string;
+  tone?: "success" | "warning" | "error";
+  class?: string;
+}
+
+const { label, value, hint, change, tone, class: className } = Astro.props;
+---
+
+<dl class:list={["stat", className]} data-tone={tone}>
+  <dt>{label}</dt>
+  <dd class="stat-value font-mono">{value}</dd>
+  {(hint || change) && (
+    <dd class="stat-note">
+      {change && <span class="stat-change">{change}</span>}
+      {hint}
+    </dd>
+  )}
+</dl>
+
+<style>
+  .stat {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-d5);
+    margin: 0;
+  }
+  dt {
+    color: var(--color-subtle);
+    font-size: var(--scale-d1);
+  }
+  dd {
+    margin: 0;
+  }
+  .stat-value {
+    font-size: var(--scale-3);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-none);
+  }
+  .stat-note {
+    font-size: var(--scale-d2);
+    color: var(--color-subtle);
+  }
+  .stat-change {
+    font-weight: var(--font-weight-bold);
+  }
+  [data-tone="success"] .stat-value,
+  [data-tone="success"] .stat-change {
+    color: var(--color-success);
+  }
+  [data-tone="warning"] .stat-value,
+  [data-tone="warning"] .stat-change {
+    color: var(--color-warning);
+  }
+  [data-tone="error"] .stat-value,
+  [data-tone="error"] .stat-change {
+    color: var(--color-error);
+  }
+</style>

@@ -1,0 +1,63 @@
+---
+/**
+ * @component Breadcrumb
+ * @description Where the page sits in the site: a trail of links ending on the current page. Zero JS.
+ * The last item is the current page: it is not a link and carries `aria-current="page"`.
+ *
+ * @example astro
+ * <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Manual", href: "/manual" }, { label: "Panel" }]} />
+ */
+interface Item {
+  label: string;
+  /** Left out on the last item (the current page). */
+  href?: string;
+}
+
+interface Props {
+  items: Item[];
+  /** What the trail is called for screen readers. */
+  label?: string;
+  class?: string;
+}
+
+const { items, label = "Breadcrumb", class: className } = Astro.props;
+---
+
+{
+  items.length > 0 && (
+    <nav aria-label={label} class:list={["breadcrumb", className]}>
+      <ol class="no-bullet no-rhythm">
+        {items.map((item, index) => (
+          <li>
+            {index < items.length - 1 && item.href ? (
+              <a href={item.href}>{item.label}</a>
+            ) : (
+              <span aria-current={index === items.length - 1 ? "page" : undefined}>{item.label}</span>
+            )}
+          </li>
+        ))}
+      </ol>
+    </nav>
+  )
+}
+
+<style>
+  ol {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-d4);
+    padding: 0;
+    margin: 0;
+    font-size: var(--scale-d1);
+    color: var(--color-subtle);
+  }
+  li + li::before {
+    content: "/";
+    margin-inline-end: var(--space-d4);
+    color: var(--color-muted);
+  }
+  [aria-current="page"] {
+    color: var(--color-foreground);
+  }
+</style>
