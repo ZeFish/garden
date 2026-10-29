@@ -5,7 +5,7 @@
  * `virtual:stnd/config` (title, navigation) so it works with zero props;
  * a `grid-8` layout (3 columns brand/info, 5 for custom link columns),
  * responsive out of the box. Slots: `brand`, `description`, `copyright`,
- * `bottom-left`, `bottom-right`, and default (extra link columns).
+ * `studio`, `bottom-left`, `bottom-right`, and default (extra link columns).
  *
  * @example astro
  * <Footer />
@@ -17,7 +17,6 @@
  * </Footer>
  */
 import config from "virtual:stnd/config";
-import StudioSignature from "./StudioSignature.astro";
 
 interface Props {
   /** Brand name — defaults to the site config's own title, then "Home". */
@@ -26,8 +25,6 @@ interface Props {
   hideBrand?: boolean;
   /** Hide the nav column entirely (built from `config.nav.footer` / `config.nav.header`). */
   hideNav?: boolean;
-  /** Leave out the "Part of Utopie" line: for a site that is not the studio's own (a visitor's garden). */
-  hideStudio?: boolean;
 }
 
 const {
@@ -35,7 +32,6 @@ const {
   class: className,
   hideBrand = false,
   hideNav = false,
-  hideStudio = false,
 } = Astro.props;
 
 const footerNav =
@@ -68,10 +64,10 @@ const year = new Date().getFullYear();
           )}
 
           {config.description && (
-            <p class="text-2xs mt-half compact">{config.description}</p>
+            <p class="text-sm mt-half compact">{config.description}</p>
           )}
 
-          <p class="text-2xs mt-half">&copy; {year}.</p>
+          <p class="text-sm mt-half">&copy; {year}.</p>
         </div>
       )
     }
@@ -98,7 +94,7 @@ const year = new Date().getFullYear();
     <slot />
   </div>
 
-  {!hideStudio && <StudioSignature current={config.url} />}
+  <slot name="studio" />
 
   {/* Bottom Bar (Optional) */}
   {
@@ -116,9 +112,6 @@ const year = new Date().getFullYear();
 </footer>
 
 <style is:global>
-  .stnd-footer .studio-signature {
-    margin: var(--space-d2) 0 0;
-  }
   .stnd-footer {
     width: 100%;
     max-width: var(--page-max-width);
@@ -162,7 +155,7 @@ const year = new Date().getFullYear();
     }
 
     ul li {
-      font-size: var(--scale-d4);
+      font-size: var(--scale-d2);
       padding-inline-start: 0;
       margin-top: 0 !important;
     }

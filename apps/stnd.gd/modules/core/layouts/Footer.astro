@@ -1,11 +1,15 @@
 ---
 import StandardFooter from "@stnd/ui/Footer.astro";
+import StudioSignature from "@atelier/studio/StudioSignature";
+import config from "virtual:stnd/config";
 import { OBSIDIAN_PLUGIN_URL } from "@modules/core/models/pluginLinks";
 const { root } = Astro.locals;
 const isPersonalDomain = root?.garden?.isPersonal ?? false;
 ---
 
-<StandardFooter title="Garden" hideBrand={isPersonalDomain} hideStudio={isPersonalDomain}>
+<StandardFooter title="Garden" hideBrand={isPersonalDomain}>
+  {/* A visitor's personal garden is not a branch of the studio. */}
+  {!isPersonalDomain && <StudioSignature slot="studio" current={config.url} />}
   <div slot="bottom-right">
     <p>
       Cultivated with <strong><a href="https://standard.garden">Standard Garden</a></strong> &middot; Built on <strong><a href="https://stnd.build">the Standard</a></strong>

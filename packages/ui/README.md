@@ -91,11 +91,10 @@ Minimalist responsive application and website header with brand wordmark, deskto
 - `startHidden` (boolean): When true, starts hidden and appears on scroll-up.
 
 #### `<Footer />`
-Flexible website footer with brand column, navigation links, copyright, and Studio signature.
+Flexible website footer with brand column, navigation links, copyright, and slots (`brand`, `description`, `copyright`, `studio`, `bottom-left`, `bottom-right`).
 - `title` (string): Brand or site name.
 - `hideBrand` (boolean): Hides the brand column.
 - `hideNav` (boolean): Hides the navigation links column.
-- `hideStudio` (boolean): Hides the "Part of Utopie" signature line.
 
 #### `<Accordion />`
 Accessible, collapsible content sections.
