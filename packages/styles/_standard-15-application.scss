@@ -78,13 +78,6 @@
 }
 
 @media (min-width: 1025px) {
-  :root:has([data-panel][data-position="left"]:not([data-folded]):not([data-peek]):not([data-layout="flow"])),
-  :root:has([data-stnd-panel][data-position="left"]:not([data-folded]):not([data-peek]):not([data-layout="flow"])),
-  :root:has(.panel[data-position="left"]:not([data-folded]):not([data-peek]):not([data-layout="flow"])) {
-    --panel-left-width: calc(var(--panel-width, 20rem) + var(--window-inset, 8px) * 2);
-    --page-padding-left: var(--space-2, 1rem);
-  }
-
   :root:has([data-panel][data-position="right"]:not([data-folded]):not([data-peek]):not(.workshop-sidebar)),
   :root:has([data-stnd-panel][data-position="right"]:not([data-folded]):not([data-peek]):not(.workshop-sidebar)),
   :root:has(.panel[data-position="right"]:not([data-folded]):not([data-peek]):not(.workshop-sidebar)),
@@ -92,12 +85,19 @@
     --panel-right-width: calc(var(--workshop-sidebar-w, 304px) + var(--window-inset, 8px) * 2);
     --page-padding-right: var(--space-2, 1rem);
   }
-
 }
 
-/* The page leaves room for a panel from a tablet up (a rail does, even where an open panel would
-   only lay over the page): the room is `--panel-left-width` / `--panel-right-width`. */
+/* The page leaves room for a panel from a tablet up, as long as the panel is a column and not a
+   drawer: a pinned-open left panel takes its width, so what it opens over is never the reading.
+   (A right panel, the Workshop, only does it on a desktop, where there is room for both.) */
 @media (min-width: 769px) {
+  :root:has([data-panel][data-position="left"]:not([data-folded]):not([data-peek]):not([data-layout="flow"])),
+  :root:has([data-stnd-panel][data-position="left"]:not([data-folded]):not([data-peek]):not([data-layout="flow"])),
+  :root:has(.panel[data-position="left"]:not([data-folded]):not([data-peek]):not([data-layout="flow"])) {
+    --panel-left-width: calc(var(--panel-width, 20rem) + var(--window-inset, 8px) * 2);
+    --page-padding-left: var(--space-2, 1rem);
+  }
+
   html {
     margin-left: var(--panel-left-width, 0px);
     margin-right: var(--panel-right-width, 0px);
