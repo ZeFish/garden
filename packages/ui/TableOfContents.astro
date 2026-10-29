@@ -99,7 +99,7 @@ const tocHeadings = (headings || [])
     z-index: 80;
     box-sizing: border-box;
     padding: 0.5rem 0.35rem;
-    border-radius: var(--radius-lg, 12px);
+    border-radius: var(--radius-lg);
     background: transparent;
     border: 1px solid transparent;
     opacity: 0.45;
@@ -124,7 +124,7 @@ const tocHeadings = (headings || [])
     backdrop-filter: var(--filter-glass);
     -webkit-backdrop-filter: var(--filter-glass);
     border-color: var(--color-border);
-    box-shadow: var(--shadow-xl, var(--shadow-raised));
+    box-shadow: var(--shadow-xl);
     padding: 0.75rem 1rem 0.85rem 1.25rem;
   }
 
@@ -136,13 +136,10 @@ const tocHeadings = (headings || [])
     top: 0.75rem;
     bottom: 0.75rem;
     width: 1px;
-    background: var(
-      --color-border,
-      color-mix(in oklab, var(--color-foreground) 8%, transparent)
-    );
+    background: var(--color-border);
     pointer-events: none;
-    z-index: 1;
-    transition: opacity var(--duration-fast, 0.25s) ease;
+    z-index: var(--z-base);
+    transition: opacity var(--duration-fast) ease;
   }
 
   .stnd-toc:hover .toc-spine,
@@ -168,8 +165,8 @@ const tocHeadings = (headings || [])
   }
 
   .toc-header-title {
-    font-family: var(--font-monospace, monospace);
-    font-size: var(--scale-d4, 0.65rem);
+    font-family: var(--font-monospace);
+    font-size: var(--scale-d4);
     letter-spacing: 0.12em;
     text-transform: uppercase;
     color: var(--color-muted);
@@ -217,7 +214,7 @@ const tocHeadings = (headings || [])
     gap: 6px;
     text-decoration: none;
     padding: 3px 0px 3px 6px;
-    border-radius: var(--radius-sm, 4px);
+    border-radius: var(--radius-sm);
     cursor: pointer;
     transition: background 0.15s ease;
     outline: none;
@@ -231,8 +228,8 @@ const tocHeadings = (headings || [])
 
   /* Label */
   .toc-label {
-    font-family: var(--font-interface, sans-serif);
-    font-size: var(--scale-d3, 0.8125rem);
+    font-family: var(--font-interface);
+    font-size: var(--scale-d3);
     color: var(--color-muted);
     text-align: right;
     line-height: 1.35;
@@ -256,7 +253,7 @@ const tocHeadings = (headings || [])
   }
 
   .toc-item[data-depth="3"] .toc-label {
-    font-size: var(--scale-d4, 0.725rem);
+    font-size: var(--scale-d4);
     opacity: 0.65;
     padding-right: 4px;
   }
@@ -309,11 +306,11 @@ const tocHeadings = (headings || [])
   /* Active section */
   .toc-item[data-active] .toc-bar {
     width: 22px !important;
-    background: var(--color-accent, var(--color-foreground)) !important;
+    background: var(--color-accent) !important;
     box-shadow: 0 0 6px
       color-mix(
         in oklab,
-        var(--color-accent, var(--color-foreground)) 45%,
+        var(--color-accent) 45%,
         transparent
       );
   }

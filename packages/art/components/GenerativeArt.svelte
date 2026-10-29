@@ -153,7 +153,7 @@
   /* HTML floats on top of the canvas */
   .html-layer {
     position: relative;
-    z-index: 1;
+    z-index: var(--z-base);
     width: 100%;
     height: 100%;
     display: flex;

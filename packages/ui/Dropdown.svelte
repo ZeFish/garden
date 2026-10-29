@@ -132,7 +132,7 @@
     min-width: var(--space-6);
     max-height: 70vh;
     overflow-y: auto;
-    z-index: var(--z-dropdown, 1000);
+    z-index: var(--z-dropdown);
 
     &.align-end {
       right: 0;

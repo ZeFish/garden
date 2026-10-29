@@ -103,10 +103,10 @@
   .context-menu-trigger { display: contents; }
   .context-menu-content {
     position: fixed;
-    z-index: var(--z-dropdown, 1000);
+    z-index: var(--z-dropdown);
     min-width: var(--space-6);
-    max-width: calc(100vw - var(--space, 1rem));
-    max-height: calc(100vh - var(--space, 1rem));
+    max-width: calc(100vw - var(--space));
+    max-height: calc(100vh - var(--space));
     overflow-y: auto;
   }
   :global(.context-menu-content > *) { flex-shrink: 0; }

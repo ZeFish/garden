@@ -308,9 +308,9 @@ const renderedItems = safeItems.map((item) => {
   .stnd-header {
     position: fixed;
     top: 0;
-    left: var(--panel-left-width, 0px);
-    right: var(--panel-right-width, 0px);
-    z-index: var(--z-header, 900);
+    left: var(--panel-left-width);
+    right: var(--panel-right-width);
+    z-index: var(--z-header);
     min-height: 0;
     padding-left: var(--page-padding-left, var(--page-padding));
     padding-right: var(--page-padding-right, var(--page-padding));
@@ -528,7 +528,7 @@ const renderedItems = safeItems.map((item) => {
   }
 
   .stnd-slot-bl {
-    left: calc(var(--panel-left-width, 0px) + var(--page-padding));
+    left: calc(var(--panel-left-width) + var(--page-padding));
     right: auto;
     transition:
       left var(--transition),
@@ -537,7 +537,7 @@ const renderedItems = safeItems.map((item) => {
   }
 
   .stnd-slot-br {
-    right: calc(var(--panel-right-width, 0px) + var(--page-padding));
+    right: calc(var(--panel-right-width) + var(--page-padding));
     left: auto;
     transition:
       right var(--transition),

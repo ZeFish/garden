@@ -73,7 +73,7 @@
     color: var(--color-text, white);
     font-family: var(--font-interface);
     position: relative;
-    z-index: 1;
+    z-index: var(--z-base);
   }
 
   input::placeholder {

@@ -168,7 +168,7 @@
     background: var(--color-surface-overlay);
     border-radius: var(--radius);
     box-shadow: var(--shadow-lift), var(--shadow-raised);
-    z-index: 1000;
+    z-index: var(--z-dropdown);
     padding: var(--space-d2);
     display: flex;
     flex-direction: column;

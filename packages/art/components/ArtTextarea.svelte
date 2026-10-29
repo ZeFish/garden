@@ -70,7 +70,7 @@
     font-family: var(--font-interface);
     resize: vertical;
     position: relative;
-    z-index: 1;
+    z-index: var(--z-base);
   }
 
   textarea::placeholder {

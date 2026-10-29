@@ -45,7 +45,7 @@
     padding: 0;
     margin: auto;
     width: var(--dialog-width, min(90vw, 580px));
-    max-width: calc(100vw - var(--space-2, 2rem));
+    max-width: calc(100vw - var(--space-2));
     /* Not `auto`: on a fixed-position box with `inset: 0`, `auto` stretches the dialog to its
        max-height and leaves a void under the content. The dialog is as tall as what it holds. */
     height: var(--dialog-height, fit-content);
@@ -55,7 +55,7 @@
     color: var(--color-foreground);
     border: var(--border, 1px solid var(--color-border));
     border-radius: var(--radius);
-    box-shadow: var(--shadow-xl, var(--shadow));
+    box-shadow: var(--shadow-xl);
   }
   .std-modal[open] { display: flex; flex-direction: column; }
   /* A dialog is a card with no padding. The card's header and footer bleed to the card's edges

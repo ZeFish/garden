@@ -750,10 +750,10 @@
     display: flex;
     align-items: flex-start;
     justify-content: center;
-    z-index: 5000;
+    z-index: var(--z-palette);
     margin: 0;
     padding-top: var(--launcher-top, 15vh);
-    font-family: var(--font-interface, sans-serif);
+    font-family: var(--font-interface);
     &:has(.std-launcher-body.fill) {
       padding-top: var(--page-padding);
     }
@@ -771,8 +771,8 @@
 
   /* Main Container — Floating .panel primitive */
   .std-launcher {
-    --panel-inset: var(--window-inset, 8px);
-    --panel-radius: calc(var(--window-radius, 17px) - var(--panel-inset));
+    --panel-inset: var(--window-inset);
+    --panel-radius: calc(var(--window-radius) - var(--panel-inset));
     --panel-edge: inset 0 0 0 1px var(--color-highlight);
 
     position: relative;
@@ -810,7 +810,7 @@
     background-color: var(--color-surface-raised);
     border-block-end: var(--border);
     position: relative;
-    z-index: 1;
+    z-index: var(--z-base);
     transition: all var(--transition-fast);
   }
 
@@ -832,7 +832,7 @@
     border: none;
     color: var(--color-muted);
     cursor: pointer;
-    padding: var(--space-d4, 0.25rem);
+    padding: var(--space-d4);
     border-radius: var(--radius-sm);
     display: flex;
     align-items: center;
@@ -874,7 +874,7 @@
     font-size: var(--scale-d2);
     color: var(--color-foreground);
     font-weight: 600;
-    font-family: var(--font-interface, sans-serif);
+    font-family: var(--font-interface);
     pointer-events: none;
     white-space: nowrap;
     z-index: 2;
@@ -891,7 +891,7 @@
     border: none;
     outline: none !important;
     font-weight: 500;
-    font-family: var(--font-interface, sans-serif);
+    font-family: var(--font-interface);
     font-size: var(--scale-d2);
     color: var(--color-foreground);
     caret-color: var(--color-accent);
@@ -912,12 +912,12 @@
 
   .std-launcher-close-btn {
     position: absolute;
-    right: var(--space-d3, 0.5rem);
+    right: var(--space-d3);
     background: transparent;
     border: none;
     color: var(--color-muted);
     cursor: pointer;
-    padding: var(--space-d4, 0.25rem);
+    padding: var(--space-d4);
     border-radius: var(--radius-sm);
     display: flex;
     align-items: center;
