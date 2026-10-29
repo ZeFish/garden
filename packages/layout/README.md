@@ -97,18 +97,19 @@ A sidebar, in three parts that can be taken apart:
 | Part | File | What it is |
 | --- | --- | --- |
 | The surface | `@stnd/styles` (`.panel`, `.item`, `.panel-head`…) | What a floating pane looks like, and where it sits (`data-position`). Static; the Workshop and any app sidebar use it as is. |
-| The behaviour | `panel.js` | Folding, peek under the pointer, the drawer on a small screen, the remembered choice, the shortcut, `ClientRouter`. Framework-free JS. |
+| The behaviour | `panel.js` | Folding, peek under the pointer, the drawer on a small screen, the remembered choice, the shortcut, `ClientRouter`. Framework-free JS, used as `use:panel` or `createPanel(el)`. |
 | The CSS of that behaviour | `panel.css` | Rail, icon, entry button, scrim, drawer, the dock's toolbar look, the `flow` layout. It answers `data-folded`, `data-peek`, `data-open`. |
 
-`Panel.astro` is the ready-made one: it renders the markup, imports `panel.css` and calls `panel.js`. A host that renders its own markup (Svelte, an app's sidebar) imports the other two:
+**`Panel.svelte` is the panel**: the markup, `use:panel` and `panel.css` together. A Svelte host imports it and fills its slots with snippets (`brand`, `top`, `start`, `children`, `footer`, `end`, `service`). `Panel.astro` is its door for an Astro site: it reads the nav from the site config and the current path, passes the slots that are present, mounts the Svelte component as an island (`client:load`, so the links are in the HTML) and keeps the small script that folds a remembered panel before first paint.
+
+A host that renders its own markup (an app's sidebar) takes the other two:
 
 ```js
 import "@stnd/layout/panel.css";
-import { createPanel } from "@stnd/layout/panel.js";
-createPanel(document.querySelector("[data-stnd-panel]"), { labels: { expand: "Déplier", collapse: "Replier" } });
+import { panel } from "@stnd/layout/panel.js"; // <aside data-stnd-panel data-storage-key="app:nav" use:panel>
 ```
 
-**Props of `Panel.astro`.** `position` (`left` | `right` | `top-center` | `bottom-center`), `collapse` (`icon` | `rail` | `none`), `layout` (`float` | `flow`), `labels` (`nav`, `open`, `expand`, `collapse`), `storageKey`, `shortcut`, `defaultFolded`, `trigger`, `items`, `width`. Slots: `brand`, `top`, `start`, default (the grouped rows), `footer`, `end`, `service`.
+**Props** (the same on both; in Svelte the brand's accessible name is `brandLabel`, because `brand` is its slot). `position` (`left` | `right` | `top-center` | `bottom-center`), `collapse` (`icon` | `rail` | `none`), `layout` (`float` | `flow`), `labels` (`nav`, `open`, `expand`, `collapse`), `storageKey`, `shortcut`, `defaultFolded`, `trigger`, `items`, `width`. Slots: `brand`, `top`, `start`, default (the grouped rows), `footer`, `end`, `service`.
 
 **What the markup must carry for `panel.js`.** `data-stnd-panel`, `data-storage-key`, `data-collapse`, `data-shortcut`; inside it a `[data-panel-toggle]`; elsewhere, optionally, `[data-panel-open="<key>"]` (the mobile entry) and `[data-panel-scrim="<key>"]`. It sets `data-folded`, `data-peek` and `data-open` on the panel.
 

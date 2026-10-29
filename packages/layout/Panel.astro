@@ -1,7 +1,12 @@
 ---
 /**
  * @component Panel
- * @description Standard universal floating surface component: a floating panel (`.panel`)
+ * @description The Astro door to `Panel.svelte` (which is the panel). It resolves what only a page
+ * knows (the nav from the site config, the current path), passes the slots that are present, mounts the
+ * Svelte component as an island, and keeps the small script that folds a remembered panel before first
+ * paint. A Svelte host uses `Panel.svelte` directly.
+ *
+ * A floating panel (`.panel`)
  * supporting 4 anchor positions (`position="left" | "right" | "top-center" | "bottom-center"`)
  * and collapse modes (`collapse="icon" | "rail" | "none"`). A dock (`top-center`,
  * `bottom-center`) is a bar and does not fold. The behaviour is `./panel.js`, the
@@ -35,26 +40,22 @@
  * @property {string} shortcut - keyboard shortcut key to toggle fold state (default: "[" for left, "]" for right, "\" for center).
  * @property {string} width - custom open width (CSS value).
  */
-import Icon from "@stnd/icon/Icon.astro";
+import PanelView from "./Panel.svelte";
 import config from "virtual:stnd/config";
-import "./panel.css";
-
-export interface NavItem {
-  title: string;
-  url: string;
-  order?: number;
-  group?: string;
-  icon?: string;
-  /** A count or badge shown on the right of the row (tabular figures). */
-  badge?: string | number;
-  /** Other path prefixes that belong to this entry (e.g. a detail page). */
-  match?: string[];
-  external?: boolean;
-}
+import { resolvePanel } from "./panel.js";
 
 export interface Props {
   /** Navigation entries (sorted by `order`). */
-  items?: NavItem[];
+  items?: Array<{
+    title: string;
+    url: string;
+    order?: number;
+    group?: string;
+    icon?: string;
+    badge?: string | number;
+    match?: string[];
+    external?: boolean;
+  }>;
   /** Accessible name of the brand link. */
   brand?: string;
   /** Brand link target (default: "/"). */
@@ -71,217 +72,68 @@ export interface Props {
   side?: "left" | "right";
   /** Minimized behavior: "icon" (default), "rail", or "none". A dock does not fold. */
   collapse?: "icon" | "rail" | "none";
-  /** Trigger button mode:
-   * - "auto" (default): renders the floating .panel-open button.
-   * - "custom": suppresses the floating .panel-open button; expects an external trigger (e.g. in the header).
-   * - "none": no toggle button rendered at all.
-   */
+  /** Trigger button mode: "auto" (default) renders the entry button; "custom" or "none" leave it to the host. */
   trigger?: "auto" | "custom" | "none";
+  /** "float" (default) lays over the page; "flow" is a column of it (left, rail). */
+  layout?: "float" | "flow";
+  /** The words the panel writes (aria-labels, titles), for a site that is not in English. */
+  labels?: { nav?: string; open?: string; expand?: string; collapse?: string };
   /** Icon name for the sticky trigger and collapse toggle. */
   icon?: string;
   /** Keyboard shortcut key to toggle fold state. */
   shortcut?: string;
   /** Custom open width (CSS value). */
   width?: string;
-  /** "float" (default) lays over the page; "flow" is a column of it (left, rail). */
-  layout?: "float" | "flow";
-  /** The words the panel writes (aria-labels, titles), for a site that is not in English. */
-  labels?: { nav?: string; open?: string; expand?: string; collapse?: string };
   /** Additional CSS class names. */
   class?: string;
 }
 
-const defaultNav = (config.nav?.sidebar ?? (Array.isArray(config.nav) ? config.nav : [])) as NavItem[];
+const defaultNav = (config.nav?.sidebar ?? (Array.isArray(config.nav) ? config.nav : [])) as NonNullable<Props["items"]>;
 
 const {
   items = defaultNav,
   brand = config.title || "Standard",
   brandHref = "/",
-  storageKey: userStorageKey,
-  id,
   defaultFolded = true,
-  position: propPosition,
-  side,
-  collapse: collapseProp = "icon",
-  trigger: triggerProp = "auto",
-  layout: layoutProp = "float",
-  labels: labelOverrides,
-  icon: propIcon,
-  shortcut,
   width,
   class: className,
+  ...rest
 } = Astro.props;
 
-const position = propPosition ?? side ?? "left";
-const isHorizontal = position === "top-center" || position === "bottom-center";
-// A dock is a bar: it has nothing to fold, so nothing to open it with.
-// A flow panel is a left rail: a column that is always there, whose width is the rail's.
-const layout = layoutProp === "flow" && position === "left" ? "flow" : "float";
-const collapse = isHorizontal ? "none" : layout === "flow" && collapseProp === "icon" ? "rail" : collapseProp;
-const trigger = isHorizontal ? "none" : triggerProp;
-
-const labels = {
-  nav: position === "right" ? "Side panel" : isHorizontal ? "Toolbar" : "Main navigation",
-  open: position === "right" ? "Open side panel" : isHorizontal ? "Open toolbar" : "Open navigation menu",
-  expand: "Expand panel",
-  collapse: "Collapse panel",
-  ...labelOverrides,
-};
-
-const defaultIcon = isHorizontal ? "ph:dots-nine" : "ph:sidebar";
-const icon = propIcon ?? defaultIcon;
-
-const defaultShortcut = position === "right" ? "]" : (isHorizontal ? "\\" : "[");
-const shortcutKey = shortcut ?? defaultShortcut;
-
-const storageKey = userStorageKey ?? (id ? `stnd:panel-${id}` : (
-  position === "right"
-    ? "stnd:panel-right"
-    : position === "top-center"
-      ? "stnd:panel-top"
-      : position === "bottom-center"
-        ? "stnd:panel-bottom"
-        : "stnd:panel"
-));
-
-const panelId = id ?? (
-  storageKey === "stnd:panel"
-    ? (position === "right" ? "stnd-panel-right" : "stnd-panel")
-    : `stnd-panel-${storageKey.replace(/[^a-z0-9-]+/gi, "-")}`
-);
-
-const path = (Astro.url?.pathname || "/").replace(/\/+$/, "") || "/";
-
-function isCurrent(item: NavItem): boolean {
-  const url = (item.url || "/").replace(/\/+$/, "") || "/";
-  if (url === "/") return path === "/";
-  const prefixes = [url, ...(item.match ?? [])];
-  return prefixes.some((p) => {
-    const base = p.replace(/\/+$/, "");
-    return path === base || path.startsWith(`${base}/`);
-  });
-}
-
-// Groups keep the order of their first entry, so the modules' `order` decides both.
-const sorted = [...items].sort((a, b) => (a.order ?? 99) - (b.order ?? 99));
-const groups: { title: string; items: NavItem[] }[] = [];
-for (const item of sorted) {
-  const title = item.group ?? "";
-  let group = groups.find((g) => g.title === title);
-  if (!group) groups.push((group = { title, items: [] }));
-  group.items.push(item);
-}
+// The same defaults the island uses: the pre-paint script below must agree with it.
+const panel = resolvePanel(rest);
 ---
 
-{trigger === "auto" && (
-  <button
-    type="button"
-    class="item panel-open sb-open"
-    data-panel-open={storageKey}
-    data-sb-open={storageKey}
-    data-position={position}
-    data-side={position === "right" ? "right" : "left"}
-    data-collapse={collapse}
-    aria-label={labels.open}
-    aria-controls={panelId}
-    title={`${labels.expand} ( ${shortcutKey} )`}
-  >
-    <Icon icon={icon} width="1.25em" height="1.25em" />
-  </button>
-)}
-<div class="panel-scrim sb-scrim" data-panel-scrim={storageKey} data-sb-scrim={storageKey} hidden></div>
-
-<aside
-  id={panelId}
-  class:list={["panel stnd-sidebar", className]}
-  aria-label={labels.nav}
-  data-label-expand={labels.expand}
-  data-label-collapse={labels.collapse}
-  data-panel
-  data-stnd-panel
-  data-stnd-sidebar
-  data-storage-key={storageKey}
-  data-default-folded={String(defaultFolded)}
-  data-position={position}
-  data-side={position === "right" ? "right" : "left"}
-  data-collapse={collapse}
-  data-layout={layout}
-  data-shortcut={shortcutKey}
-  style={width ? `--panel-width: ${width}; --sb-width: ${width};` : undefined}
+<PanelView
+  client:load
+  items={items}
+  brandLabel={brand}
+  brandHref={brandHref}
+  currentPath={Astro.url?.pathname}
+  defaultFolded={defaultFolded}
+  width={width}
+  class={className}
+  {...rest}
 >
-  {/* Header: visible in vertical mode or when custom brand slot is supplied */}
-  <div class="panel-head sb-head">
-    <slot name="brand">
-      <a class="item panel-brand sb-brand" href={brandHref} title={brand} aria-label={brand}>
-        <span class="panel-full sb-full font-bold">{brand}</span>
-        <span class="panel-mark sb-mark" aria-hidden="true">
-          <Icon icon="ph:app-window" width="1.25em" height="1.25em" />
-        </span>
-      </a>
-    </slot>
-    {collapse !== "none" && (
-      <button
-        type="button"
-        class="item panel-toggle sb-toggle"
-        data-panel-toggle
-        data-sb-toggle
-        aria-expanded="true"
-        aria-controls={panelId}
-        aria-label={labels.collapse}
-        title={`${labels.collapse} ( ${shortcutKey} )`}
-      >
-        <Icon icon={icon} width="1.25em" height="1.25em" />
-      </button>
-    )}
-  </div>
+  {Astro.slots.has("brand") && <slot name="brand" slot="brand" />}
+  {Astro.slots.has("top") && <slot name="top" slot="top" />}
+  {Astro.slots.has("start") && <slot name="start" slot="start" />}
+  {Astro.slots.has("default") && <slot />}
+  {Astro.slots.has("footer") && <slot name="footer" slot="footer" />}
+  {Astro.slots.has("end") && <slot name="end" slot="end" />}
+  {Astro.slots.has("service") && <slot name="service" slot="service" />}
+</PanelView>
 
-  <slot name="top" />
-  <slot name="start" />
-
-  {(Astro.slots.has("top") || Astro.slots.has("start") || !isHorizontal) && <hr class="divider" />}
-
-  <div class="panel-scroll sb-scroll">
-    <slot>
-      {
-        groups.map((group) => (
-          <section class="panel-group-block sb-group-block">
-            {group.title && <h2 class="panel-group sb-group">{group.title}</h2>}
-            <ul class="list no-rhythm">
-              {group.items.map((item) => {
-                const current = isCurrent(item);
-                return (
-                  <li>
-                    <a
-                      class="item"
-                      href={item.url}
-                      title={item.title}
-                      aria-current={current ? "page" : undefined}
-                      target={item.external ? "_blank" : undefined}
-                      rel={item.external ? "noopener noreferrer" : undefined}
-                    >
-                      {item.icon && <Icon icon={item.icon} width="1.25em" height="1.25em" />}
-                      <span class="panel-label sb-label">{item.title}</span>
-                      {item.badge !== undefined && <span class="panel-count sb-count">{item.badge}</span>}
-                    </a>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-        ))
-      }
-    </slot>
-  </div>
-
-  {(Astro.slots.has("footer") || Astro.slots.has("end")) && <hr class="divider" />}
-
-  <slot name="footer" />
-  <slot name="end" />
-
-  <slot name="service" />
-</aside>
-
-<script is:inline define:vars={{ storageKey, defaultFolded, collapse, panelId, expandLabel: labels.expand }}>
+<script
+  is:inline
+  define:vars={{
+    storageKey: panel.storageKey,
+    defaultFolded,
+    collapse: panel.collapse,
+    panelId: panel.panelId,
+    expandLabel: panel.labels.expand,
+  }}
+>
   // Runs on every page swap (ClientRouter), right after the nav is in the DOM and
   // before first paint, so a folded panel never flashes open.
   (function () {
@@ -311,17 +163,4 @@ for (const item of sorted) {
       btn.setAttribute("data-state", folded ? "closed" : "open");
     });
   })();
-</script>
-
-<script>
-  // The behaviour lives in ./panel.js, which any other sidebar can use too.
-  import { bindPanels, prepareSwap, unbindPanels } from "./panel.js";
-
-  document.addEventListener("astro:before-swap", (event) => {
-    prepareSwap((event as Event & { newDocument: Document }).newDocument);
-    unbindPanels();
-  });
-
-  bindPanels();
-  document.addEventListener("astro:page-load", () => bindPanels());
 </script>

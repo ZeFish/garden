@@ -11,7 +11,7 @@ function mount({ collapse = "icon", folded = false } = {}) {
     <button id="ext" data-panel-toggle="${KEY}" aria-expanded="true"></button>
     <input id="field" />
     <aside id="p" class="panel" data-stnd-panel data-storage-key="${KEY}" data-collapse="${collapse}"
-           data-default-folded="true" ${folded ? "data-folded" : ""}>
+           data-default-folded="${folded}" ${folded ? "data-folded" : ""}>
       <div class="panel-head">
         <a class="item panel-brand" href="/">brand</a>
         <button data-panel-toggle aria-expanded="true" aria-label="Collapse panel"></button>

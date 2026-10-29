@@ -17,10 +17,13 @@
  *   elsewhere on the page (a header button).
  * What it sets on the panel: `data-folded`, `data-peek`, `data-open` (the drawer).
  *
- * @example
- *   import { createPanel } from "@stnd/layout/panel.js";
- *   const panel = createPanel(document.querySelector("[data-stnd-panel]"));
- *   panel?.toggleFold();
+ * @example Svelte, or any markup that owns the element
+ *   <aside data-stnd-panel data-storage-key="app:nav" use:panel>…</aside>
+ *   import { panel } from "@stnd/layout/panel.js";
+ *
+ * @example by hand
+ *   const p = createPanel(document.querySelector("[data-stnd-panel]"));
+ *   p?.toggleFold();
  */
 
 /** The words the controller writes into aria-labels. A host in another language passes its own. */
@@ -31,6 +34,63 @@ export const DEFAULT_LABELS = {
 
 /** At or under this width the panel is a drawer, not a column. */
 const MOBILE_MAX = 768;
+
+/**
+ * What a panel is, from the props it was given: the defaults live here once, for the renderer
+ * (`Panel.svelte`) and for whatever must know the same things before it renders (the pre-paint
+ * script of `Panel.astro`).
+ * @param {{ position?: string, side?: string, collapse?: string, trigger?: string, layout?: string,
+ *   icon?: string, shortcut?: string, storageKey?: string, id?: string, labels?: object }} [props]
+ */
+export function resolvePanel(props = {}) {
+  const position = props.position ?? props.side ?? "left";
+  const isHorizontal = position === "top-center" || position === "bottom-center";
+
+  // A flow panel is a left rail: a column that is always there, whose width is the rail's.
+  const layout = props.layout === "flow" && position === "left" ? "flow" : "float";
+  const requested = props.collapse ?? "icon";
+  // A dock is a bar: it has nothing to fold, so nothing to open it with.
+  const collapse = isHorizontal ? "none" : layout === "flow" && requested === "icon" ? "rail" : requested;
+  const trigger = isHorizontal ? "none" : (props.trigger ?? "auto");
+
+  const storageKey =
+    props.storageKey ??
+    (props.id
+      ? `stnd:panel-${props.id}`
+      : position === "right"
+        ? "stnd:panel-right"
+        : position === "top-center"
+          ? "stnd:panel-top"
+          : position === "bottom-center"
+            ? "stnd:panel-bottom"
+            : "stnd:panel");
+  const panelId =
+    props.id ??
+    (storageKey === "stnd:panel"
+      ? position === "right"
+        ? "stnd-panel-right"
+        : "stnd-panel"
+      : `stnd-panel-${storageKey.replace(/[^a-z0-9-]+/gi, "-")}`);
+
+  return {
+    position,
+    isHorizontal,
+    layout,
+    collapse,
+    trigger,
+    icon: props.icon ?? (isHorizontal ? "ph:dots-nine" : "ph:sidebar"),
+    shortcutKey: props.shortcut ?? (position === "right" ? "]" : isHorizontal ? "\\" : "["),
+    storageKey,
+    panelId,
+    labels: {
+      nav: position === "right" ? "Side panel" : isHorizontal ? "Toolbar" : "Main navigation",
+      open: position === "right" ? "Open side panel" : isHorizontal ? "Open toolbar" : "Open navigation menu",
+      expand: DEFAULT_LABELS.expand,
+      collapse: DEFAULT_LABELS.collapse,
+      ...props.labels,
+    },
+  };
+}
 
 /** Folded unless the person pinned it open; `defaultFolded` decides when they never chose. */
 export function isStoredFolded(storageKey, defaultFolded = true) {
@@ -262,6 +322,9 @@ export function createPanel(nav, options = {}) {
   scrim?.addEventListener("click", () => setDrawer(false), { signal });
   nav.querySelectorAll("a.item").forEach((a) => a.addEventListener("click", () => setDrawer(false), { signal }));
 
+  // The remembered state (or the default). A host that already folded it before first paint, as
+  // `Panel.astro` does, gets the same answer; one that did not (a Svelte host on its own) gets it here.
+  nav.toggleAttribute("data-folded", isStoredFolded(storageKey, nav.dataset.defaultFolded !== "false"));
   syncOpenBtn();
   syncTriggers(nav.hasAttribute("data-folded"));
 
@@ -281,6 +344,7 @@ export function createPanel(nav, options = {}) {
   );
 
   function destroy() {
+    live.delete(controller);
     lifetime.abort();
     win.clearTimeout(inTimer);
     win.clearTimeout(outTimer);
@@ -290,7 +354,7 @@ export function createPanel(nav, options = {}) {
     delete nav.__stndSetDrawer;
   }
 
-  return {
+  const controller = {
     toggleFold,
     setFolded,
     setDrawer,
@@ -298,6 +362,24 @@ export function createPanel(nav, options = {}) {
     destroy,
     get peeking() {
       return peeking;
+    },
+  };
+  live.add(controller);
+  return controller;
+}
+
+/**
+ * A Svelte action: `<aside data-stnd-panel use:panel>`. The panel is bound when it mounts and
+ * let go of when it unmounts; page-level bindings (header buttons, the swap) are made once.
+ * @param {HTMLElement} node
+ * @param {Parameters<typeof createPanel>[1]} [options]
+ */
+export function panel(node, options) {
+  const controller = createPanel(node, options);
+  ensurePageBindings(node.ownerDocument);
+  return {
+    destroy() {
+      controller?.destroy();
     },
   };
 }
@@ -365,19 +447,32 @@ function watchHeader(doc) {
   }
 }
 
-/** Bind every panel on the page. Safe to call again: a panel already bound is skipped. */
-export function bindPanels(doc = document) {
-  doc.querySelectorAll("[data-stnd-panel]").forEach((nav) => {
-    const panel = createPanel(nav);
-    if (panel) live.add(panel);
-  });
+let swapBound = false;
+
+/** What belongs to the page, not to a panel: header buttons, the header offset, the `ClientRouter` swap. */
+export function ensurePageBindings(doc = document) {
   bindCustomTriggers(doc);
   watchHeader(doc);
+  if (swapBound) return;
+  swapBound = true;
+  // The incoming page's panel arrives open: fold it before the swap paints, and let go of this page's.
+  doc.addEventListener("astro:before-swap", (event) => {
+    prepareSwap(event.newDocument);
+    unbindPanels();
+  });
+  // A panel kept across the swap (`transition:persist`) is bound again; any other already is.
+  doc.addEventListener("astro:page-load", () => bindPanels(doc));
+}
+
+/** Bind every panel already in the page. Safe to call again: a panel already bound is skipped. */
+export function bindPanels(doc = document) {
+  doc.querySelectorAll("[data-stnd-panel]").forEach((nav) => createPanel(nav));
+  ensurePageBindings(doc);
 }
 
 /** Let go of the page's panels, before a `ClientRouter` swap replaces them. */
 export function unbindPanels() {
-  live.forEach((panel) => panel.destroy());
+  [...live].forEach((controller) => controller.destroy());
   live.clear();
   headerObserver?.disconnect();
   headerObserver = null;
