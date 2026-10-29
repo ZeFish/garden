@@ -123,6 +123,16 @@
   box-shadow: var(--shadow-overlay), var(--panel-edge);
 }
 
+/* ── A rail takes its column ────────────────────────────────────────────────
+   The page starts after the strip, so nothing sits under it. A peek keeps that room, because it
+   opens over the page; the pinned-open state pushes the page further (see `@stnd/styles`). From a
+   tablet up: below that the panel is a drawer and there is no strip. */
+@media (min-width: 769px) {
+  :root:has(.panel[data-position="left"][data-collapse="rail"]:is([data-folded], [data-peek]):not([data-layout="flow"])) {
+    --panel-left-width: calc(var(--panel-rail) + var(--window-inset, 8px) * 2);
+  }
+}
+
 /* ── Layout "flow": a column of the page, not a layer over it ──────────────
    For an app whose content sits beside the sidebar (a flex row). The rail is a real
    column, so the page never goes under it; a peek widens the panel but its negative

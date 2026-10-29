@@ -63,6 +63,8 @@
   --window-inset: 8px;
   --titlebar-height: 41.5px;
   --panel-width: var(--space-10, 20rem);
+  /* A folded rail: an icon column plus the pane's own padding. */
+  --panel-rail: calc(var(--space-2) + var(--space-half) + var(--space-d4));
   --panel-left-width: 0px;
   --panel-right-width: 0px;
   --page-padding-left: var(--page-padding);
@@ -91,6 +93,11 @@
     --page-padding-right: var(--space-2, 1rem);
   }
 
+}
+
+/* The page leaves room for a panel from a tablet up (a rail does, even where an open panel would
+   only lay over the page): the room is `--panel-left-width` / `--panel-right-width`. */
+@media (min-width: 769px) {
   html {
     margin-left: var(--panel-left-width, 0px);
     margin-right: var(--panel-right-width, 0px);
@@ -110,7 +117,6 @@
   --panel-padding: var(--panel-inset);
   --panel-radius: calc(var(--window-radius, 17px) - var(--panel-inset));
   --panel-edge: inset 0 0 0 1px var(--color-highlight);
-  --panel-rail: calc(var(--space-2) + var(--space-half) + var(--space-d4));
   --panel-pad: var(--panel-padding, var(--space-d2));
 
   box-sizing: border-box;
