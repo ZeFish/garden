@@ -22,6 +22,7 @@ import Footer from "@stnd/ui/Footer.astro";
 import StndInit from "./StndInit.astro";
 import Hook from "@stnd/core/Hook";
 import LauncherHint from "@stnd/ui/LauncherHint.astro";
+import { STORAGE_KEYS as colorModeKeys } from "@stnd/ui/color-mode.js";
 import { ClientRouter } from "astro:transitions";
 
 interface Props {
@@ -94,6 +95,22 @@ const {
 >
   <head>
     <ClientRouter />
+    <!-- The colour mode the person chose on this device (see @stnd/ui/color-mode.js) goes back on
+         the page before first paint, and again after each ClientRouter swap, which brings back the
+         server's. A page that keeps the choice elsewhere never writes it, so this finds nothing. -->
+    <script is:inline data-astro-rerun define:vars={{ colorModeKeys }}>
+      (function () {
+        try {
+          for (var i = 0; i < colorModeKeys.length; i++) {
+            var mode = localStorage.getItem(colorModeKeys[i]);
+            if (mode === "auto" || mode === "light" || mode === "dark") {
+              document.documentElement.setAttribute("data-color-mode", mode);
+              return;
+            }
+          }
+        } catch (e) {}
+      })();
+    </script>
     <Meta
       title={title}
       description={description}

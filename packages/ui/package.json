@@ -3,7 +3,7 @@
   "version": "0.24.0",
   "type": "module",
   "scripts": {
-    "test": "node --test menu.test.js sort.test.js"
+    "test": "node --test menu.test.js sort.test.js && vitest run"
   },
   "svelte": "./Combobox.svelte",
   "exports": {
@@ -37,6 +37,10 @@
     "@stnd/utils": "workspace:*"
   },
   "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "^7.1.2",
+    "happy-dom": "^20.10.6",
+    "svelte": "5.57.2",
+    "vitest": "^4.1.9",
     "wrangler": "^4.148.0"
   }
 }

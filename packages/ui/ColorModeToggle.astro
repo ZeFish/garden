@@ -1,0 +1,14 @@
+---
+/**
+ * @component ColorModeToggle
+ * @description The Astro door to `ColorModeToggle.svelte`: it mounts the switch as an island, so a
+ * page does not have to remember `client:load`. Every prop passes through.
+ *
+ * @example astro
+ * <ColorModeToggle />
+ * <ColorModeToggle variant="segmented" />
+ */
+import ColorModeToggle from "./ColorModeToggle.svelte";
+---
+
+<ColorModeToggle client:load {...Astro.props} />

@@ -8,6 +8,7 @@
     saveUserPreferences,
   } from "@modules/core/models/User";
   import Icon from "@stnd/icon/Icon.svelte";
+  import { setMode } from "@stnd/ui/color-mode.js";
   import Loader from "@stnd/icon/Loader.svelte";
   import { actions } from "astro:actions";
   import { get } from "svelte/store";
@@ -240,7 +241,7 @@
     isSavingPreferences = true;
     try {
       if (key === "colorMode") {
-        document.documentElement.setAttribute("data-color-mode", value);
+        setMode(value, { storage: "none" }); // the account keeps it, not this browser
       }
       if (key === "theme") {
         if (value) {
@@ -535,7 +536,7 @@
     try {
       await actions.updatePreferences({ theme: "", colorMode: "auto", uiLanguage: "fr" });
       document.documentElement.removeAttribute("data-theme");
-      document.documentElement.setAttribute("data-color-mode", "auto");
+      setMode("auto", { storage: "none" });
       window.dispatchEvent(new CustomEvent("toast", {
         detail: { message: "Préférences réinitialisées", type: "success" }
       }));

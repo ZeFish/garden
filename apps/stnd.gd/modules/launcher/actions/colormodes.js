@@ -7,6 +7,7 @@
  */
 
 import Log from "@stnd/log";
+import { setMode } from "@stnd/ui/color-mode.js";
 const log = Log({ scope: "LauncherColorModes" });
 
 async function savePreference(payload, fallbackMessage) {
@@ -36,7 +37,7 @@ const colorModeActions = [
       icon: "ph:sun",
     },
     action: async () => {
-      document.documentElement.setAttribute("data-color-mode", "light");
+      setMode("light", { storage: "none" }); // the account keeps the choice (below)
       const saved = await savePreference(
         { colorMode: "light" },
         "Color mode changed locally but not saved",
@@ -55,7 +56,7 @@ const colorModeActions = [
       icon: "ph:moon",
     },
     action: async () => {
-      document.documentElement.setAttribute("data-color-mode", "dark");
+      setMode("dark", { storage: "none" });
       const saved = await savePreference(
         { colorMode: "dark" },
         "Color mode changed locally but not saved",
@@ -74,7 +75,7 @@ const colorModeActions = [
       icon: "ph:circle-half",
     },
     action: async () => {
-      document.documentElement.removeAttribute("data-color-mode");
+      setMode("auto", { storage: "none" });
       const saved = await savePreference(
         { colorMode: "auto" },
         "Color mode changed locally but not saved",
