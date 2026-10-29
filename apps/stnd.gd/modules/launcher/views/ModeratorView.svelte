@@ -260,7 +260,7 @@
   <aside class="settings-sidebar">
     <nav>
       {#each tabs as tab (tab.id)}
-        <button
+        <button type="button"
           class="sidebar-item"
           class:active={currentTab === tab.id}
           onclick={() => selectTab(tab.id)}
@@ -301,7 +301,7 @@
   <main class="settings-content rhythm">
     <!-- Mobile Back Bar -->
     <div class="mobile-back-bar">
-      <button class="ghost small" onclick={() => (mobileViewingDetail = false)}>
+      <button type="button" class="ghost small" onclick={() => (mobileViewingDetail = false)}>
         <Icon icon="ph:arrow-left" class="mr-quarter" />
         <span>Menu</span>
       </button>
@@ -344,7 +344,7 @@
 
         <div class="section-title">Actions Rapides</div>
         <div class="settings-group">
-          <button class="settings-row clickable" onclick={() => selectTab("notes")}>
+          <button type="button" class="settings-row clickable" onclick={() => selectTab("notes")}>
             <div class="row-label">
               <span class="title">Explorer et modérer les notes publiées</span>
               <span class="subtitle">Recherche instantanée par titre ou par auteur</span>
@@ -353,7 +353,7 @@
               <Icon icon="ph:caret-right" class="chevron-icon" />
             </div>
           </button>
-          <button class="settings-row clickable" onclick={() => selectTab("users")}>
+          <button type="button" class="settings-row clickable" onclick={() => selectTab("users")}>
             <div class="row-label">
               <span class="title">Répertoire des jardiniers</span>
               <span class="subtitle">Gestion des statuts, tiers et attributions de rôles</span>
@@ -362,7 +362,7 @@
               <Icon icon="ph:caret-right" class="chevron-icon" />
             </div>
           </button>
-          <button class="settings-row clickable" onclick={() => selectTab("activity")}>
+          <button type="button" class="settings-row clickable" onclick={() => selectTab("activity")}>
             <div class="row-label">
               <span class="title">Journal d'activité complet</span>
               <span class="subtitle">Chronologie unifiée des inscriptions et publications</span>
@@ -462,14 +462,14 @@
           <div class="pagination-bar">
             <span class="small muted">Page {currentPage + 1} ({notesData.total} notes)</span>
             <div class="flex gap-quarter">
-              <button
+              <button type="button"
                 class="outline small"
                 onclick={() => { currentPage--; loadNotes(); }}
                 disabled={currentPage === 0 || isActionPending}
               >
                 Précédent
               </button>
-              <button
+              <button type="button"
                 class="outline small"
                 onclick={() => { currentPage++; loadNotes(); }}
                 disabled={(currentPage + 1) * itemsLimit >= notesData.total || isActionPending}
@@ -569,14 +569,14 @@
           <div class="pagination-bar">
             <span class="small muted">Page {currentPage + 1} ({usersData.total} jardiniers)</span>
             <div class="flex gap-quarter">
-              <button
+              <button type="button"
                 class="outline small"
                 onclick={() => { currentPage--; loadUsers(); }}
                 disabled={currentPage === 0 || isActionPending}
               >
                 Précédent
               </button>
-              <button
+              <button type="button"
                 class="outline small"
                 onclick={() => { currentPage++; loadUsers(); }}
                 disabled={(currentPage + 1) * itemsLimit >= usersData.total || isActionPending}

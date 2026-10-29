@@ -82,7 +82,7 @@
   <!-- Header -->
   <div class="flex justify-between items-center mb border-b pb">
     <h2 class="mb-0">Share Note</h2>
-    <button class="ghost icon" onclick={close} aria-label="Close">
+    <button type="button" class="ghost icon" onclick={close} aria-label="Close">
       <Icon icon="close" />
     </button>
   </div>
@@ -110,7 +110,7 @@
         <code class="url-display block border radius p-half bg-surface-sunken font-mono small ellipsis select-all">{shortUrl}</code>
       </div>
       <footer class="flex-right">
-        <button class="btn small flex items-center gap-half" onclick={copyShort} aria-label="Copy short link">
+        <button type="button" class="btn small flex items-center gap-half" onclick={copyShort} aria-label="Copy short link">
           <Icon icon={copiedShort ? "check" : "copy"} />
           <span>{copiedShort ? "Copied" : "Copy"}</span>
         </button>
@@ -128,7 +128,7 @@
         <code class="url-display block border radius p-half bg-surface-sunken font-mono small ellipsis select-all">{longUrl}</code>
       </div>
       <footer class="flex-right">
-        <button class="btn small flex items-center gap-half" onclick={copyLong} aria-label="Copy full link">
+        <button type="button" class="btn small flex items-center gap-half" onclick={copyLong} aria-label="Copy full link">
           <Icon icon={copiedLong ? "check" : "copy"} />
           <span>{copiedLong ? "Copied" : "Copy"}</span>
         </button>
@@ -138,7 +138,7 @@
     <!-- Native Share Button -->
     {#if navigator.share}
       <div class="text-center mt">
-        <button class="btn accent outline flex items-center justify-center gap-half mx-auto" onclick={shareNative}>
+        <button type="button" class="btn accent outline flex items-center justify-center gap-half mx-auto" onclick={shareNative}>
           <Icon icon="share" />
           <span>Share via...</span>
         </button>

@@ -110,7 +110,7 @@
     style="top: {coords.y}px; left: {coords.x}px;"
   >
     {#each activeModules as module (module.id)}
-      <button
+      <button type="button"
         class="graft-button"
         onclick={(e) => {
           e.preventDefault();

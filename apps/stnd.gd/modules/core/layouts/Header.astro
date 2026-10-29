@@ -99,7 +99,7 @@ const isProfile = primaryTitle === "";
     <slot name="actions" />
     {
       !isPersonalDomain && showLauncher && (
-        <button
+        <button type="button"
           class="ghost icon small"
           aria-label="Open Command Palette"
           data-launcher-toggle

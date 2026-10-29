@@ -59,7 +59,7 @@
   <!-- Header -->
   <div class="flex justify-between items-center mb border-b pb">
     <h2 class="mb-0 flex items-center gap-half"><Icon icon="stnd:garden" width="1.25em" height="1.25em" /> <span>Your thought is planted!</span></h2>
-    <button class="ghost icon" onclick={close} aria-label="Close">
+    <button type="button" class="ghost icon" onclick={close} aria-label="Close">
       <Icon icon="close" />
     </button>
   </div>
@@ -85,7 +85,7 @@
       <code class="url-display block border radius p-half bg-surface-sunken font-mono small ellipsis select-all">{shortUrl}</code>
     </div>
     <footer class="flex-right">
-      <button class="btn small flex items-center gap-half" onclick={copyShort} aria-label="Copy short link">
+      <button type="button" class="btn small flex items-center gap-half" onclick={copyShort} aria-label="Copy short link">
         <Icon icon={copiedShort ? "check" : "copy"} />
         <span>{copiedShort ? "Copied" : "Copy"}</span>
       </button>
@@ -125,7 +125,7 @@
       </p>
     </div>
     <footer class="flex-right">
-      <button class="btn" onclick={openLogin}>Sign Up / Login</button>
+      <button type="button" class="btn" onclick={openLogin}>Sign Up / Login</button>
     </footer>
   </article>
 
@@ -136,7 +136,7 @@
       class="url-display flex items-center gap-half border radius p-half bg-surface-sunken mt-half"
     >
       <code class="font-mono micro flex-1 ellipsis px-half select-all">{longUrl}</code>
-      <button
+      <button type="button"
         class="copy-btn small"
         onclick={copyLong}
         aria-label="Copy full link"

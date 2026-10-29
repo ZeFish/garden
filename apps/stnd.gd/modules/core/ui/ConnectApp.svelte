@@ -176,7 +176,7 @@
       </header>
         <p>Sign in to connect {appLabel} to your garden.</p>
       <footer class="flex-right">
-        <button class="btn" onclick={startSignIn}>Sign in</button>
+        <button type="button" class="btn" onclick={startSignIn}>Sign in</button>
       </footer>
     {:else if !currentUser?.username}
       <header>
@@ -185,8 +185,8 @@
       </header>
         <p>Choose your username, the address of your garden, then {appLabel} can connect.</p>
       <footer class="flex-right">
-        <button class="btn ghost small" onclick={useAnotherAccount} disabled={switching}>Use another account</button>
-        <button class="btn" onclick={startSignIn}>Choose a username</button>
+        <button type="button" class="btn ghost small" onclick={useAnotherAccount} disabled={switching}>Use another account</button>
+        <button type="button" class="btn" onclick={startSignIn}>Choose a username</button>
       </footer>
     {:else if handedOff}
       <header>
@@ -209,7 +209,7 @@
         {/if}
       {#if app === "obsidian" && connectCode}
         <footer class="flex-right">
-          <button class="btn" onclick={copyCode}>{codeCopied ? "Copied" : "Copy connection code"}</button>
+          <button type="button" class="btn" onclick={copyCode}>{codeCopied ? "Copied" : "Copy connection code"}</button>
         </footer>
       {/if}
     {:else if connecting}
@@ -234,10 +234,10 @@
           </div>
         {/if}
       <footer class="flex-right">
-        <button class="btn ghost small" onclick={useAnotherAccount} disabled={switching}>
+        <button type="button" class="btn ghost small" onclick={useAnotherAccount} disabled={switching}>
           Use another account
         </button>
-        <button class="btn small" onclick={handleConnect} disabled={connecting}>
+        <button type="button" class="btn small" onclick={handleConnect} disabled={connecting}>
           Connect {appLabel}
         </button>
       </footer>

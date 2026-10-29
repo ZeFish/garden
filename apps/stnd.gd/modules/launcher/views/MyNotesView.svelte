@@ -134,7 +134,7 @@
   <aside class="settings-sidebar">
     <nav>
       {#each visibilityFilters as filter (filter.id)}
-        <button
+        <button type="button"
           class="sidebar-item"
           class:active={currentVisibility === filter.id}
           onclick={() => selectVisibility(filter.id)}
@@ -177,7 +177,7 @@
   <main class="settings-content rhythm">
     <!-- Mobile Back Bar -->
     <div class="mobile-back-bar">
-      <button class="ghost small" onclick={() => (mobileViewingDetail = false)}>
+      <button type="button" class="ghost small" onclick={() => (mobileViewingDetail = false)}>
         <Icon icon="ph:arrow-left" class="mr-quarter" />
         <span>Filtres</span>
       </button>
@@ -322,14 +322,14 @@
       <div class="pagination-bar">
         <span class="small muted">Page {currentPage + 1} ({notesData.total} notes au total)</span>
         <div class="flex gap-quarter">
-          <button
+          <button type="button"
             class="outline small"
             onclick={() => { currentPage--; loadNotes(); }}
             disabled={currentPage === 0 || isActionPending}
           >
             Précédent
           </button>
-          <button
+          <button type="button"
             class="outline small"
             onclick={() => { currentPage++; loadNotes(); }}
             disabled={!notesData.hasMore || isActionPending}

@@ -163,7 +163,7 @@
           class:success={usernameStatus === "available"}
           class:error={usernameStatus === "taken" || usernameStatus === "invalid"}
         />
-        <button
+        <button type="button"
           onclick={submitUsername}
           disabled={loading || usernameStatus !== "available"}
           class="btn flex items-center justify-center px"

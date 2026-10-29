@@ -57,7 +57,7 @@
       {/if}
 
       {#if currentUser.role === "admin"}
-        <button class="ghost" data-launcher-view="::admin">
+        <button type="button" class="ghost" data-launcher-view="::admin">
           <Icon icon="admin" class="accent" />
           <span>Administration</span>
         </button>
@@ -65,7 +65,7 @@
       {/if}
     </UserMenu>
 
-    <button
+    <button type="button"
       class="settings-dock-btn"
       data-launcher-view="::settings"
       title="Paramètres (::settings)"
@@ -76,7 +76,7 @@
   </div>
 {:else if currentUser !== null && !isPersonal}
   <!-- Hydrated and definitely logged out (null = still hydrating, no flash) -->
-  <button class=" outline small login-dock-btn" data-launcher-view="::login">
+  <button type="button" class=" outline small login-dock-btn" data-launcher-view="::login">
     <Icon icon="ph:user" class="mr-quarter" />
     <span>Connexion</span>
   </button>

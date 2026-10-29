@@ -55,28 +55,28 @@ try {
 
     <!-- Sorting Controls -->
     <div class="flex justify-center gap-half mt" id="sort-controls">
-      <button
+      <button type="button"
         class="btn small active-sort"
         data-sort="recent"
         title="Chronological order of updates"
       >
         Recent Updates
       </button>
-      <button
+      <button type="button"
         class="btn outline small"
         data-sort="random"
         title="Random wandering through the network"
       >
         Serendipity
       </button>
-      <button
+      <button type="button"
         class="btn outline small"
         data-sort="neighborhood"
         title="Thematic clusters and related thoughts"
       >
         Neighborhood
       </button>
-      <button
+      <button type="button"
         class="btn outline small"
         data-sort="roots"
         title="Freshly planted gardens"
@@ -132,7 +132,7 @@ try {
       class="text-center mt-4"
       style={initialNotes.length < 20 ? "display: none;" : ""}
     >
-      <button id="load-more-btn" class="btn outline small">Load More</button>
+      <button type="button" id="load-more-btn" class="btn outline small">Load More</button>
     </div>
   </main>
 </Base>

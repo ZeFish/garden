@@ -238,7 +238,7 @@ const customFavicon =
   <Fragment slot="header-actions">
     {
       !isPersonalDomain && (
-        <button
+        <button type="button"
           class="ghost smaller normal sm:hidden"
           aria-label="Share"
           title="Copy Link"
@@ -253,7 +253,7 @@ const customFavicon =
     {
       isOwner && (
         <>
-          <button
+          <button type="button"
             class="ghost smaller normal sm:hidden"
             aria-label="Edit"
             title="Edit Note"
@@ -261,7 +261,7 @@ const customFavicon =
           >Edit
           </button>
 
-          <button
+          <button type="button"
             class="ghost smaller normal subtle sm:hidden"
             aria-label="Delete"
             title="Delete Note"
@@ -291,7 +291,7 @@ const customFavicon =
                 </p>
               </div>
               <footer class="flex-right">
-                <button
+                <button type="button"
                   class="btn ghost small text-muted"
                   aria-label="Dismiss banner"
                   onclick="this.closest('.welcome-banner')?.remove()"
@@ -301,11 +301,11 @@ const customFavicon =
                 <a href={OBSIDIAN_PLUGIN_URL} class="btn outline small">Obsidian plugin</a>
                 {
                     root?.user?.raw?.isAuthenticated ? (
-                      <button class="btn small" data-action-claim={note.raw.nano_id}>
+                      <button type="button" class="btn small" data-action-claim={note.raw.nano_id}>
                         Claim this Note
                       </button>
                     ) : (
-                      <button class="btn small" data-launcher-view="::login">
+                      <button type="button" class="btn small" data-launcher-view="::login">
                         Claim this Note
                       </button>
                     )

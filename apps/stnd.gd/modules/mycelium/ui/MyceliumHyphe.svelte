@@ -79,7 +79,7 @@
         placeholder="Search, or ask Hyphe a question…"
       />
       {#if query}
-        <button
+        <button type="button"
           class="hyphe-clear"
           onclick={() => {
             query = "";
@@ -144,7 +144,7 @@
   {#if showAiPrompt && !isLoading && !answer}
     <div class="hyphe-callout py">
       <span>Asking a question?</span>
-      <button class="hyphe-ask" onclick={askHyphe}>
+      <button type="button" class="hyphe-ask" onclick={askHyphe}>
         <Icon icon="ph:sparkle" />
         Ask Hyphe
       </button>

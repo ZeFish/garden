@@ -586,7 +586,7 @@
       <!-- Sidebar Top Header -->
       <!--div class="sidebar-top-header">
         <span class="sidebar-app-title">Réglages</span>
-        <button class="sidebar-close-btn" onclick={back} title="Fermer les réglages">
+        <button type="button" class="sidebar-close-btn" onclick={back} title="Fermer les réglages">
           <Icon icon="ph:x" />
         </button>
       </div-->
@@ -601,7 +601,7 @@
           class="search-input"
         />
         {#if searchQuery}
-          <button class="clear-search-btn" onclick={() => (searchQuery = "")} title="Effacer la recherche">
+          <button type="button" class="clear-search-btn" onclick={() => (searchQuery = "")} title="Effacer la recherche">
             <Icon icon="ph:x" />
           </button>
         {/if}
@@ -610,7 +610,7 @@
       <!-- Navigation Tabs -->
       <nav>
         {#each filteredTabs as tab (tab.id)}
-          <button
+          <button type="button"
             class="sidebar-item"
             class:active={activeTab === tab.id}
             onclick={() => {
@@ -632,7 +632,7 @@
       <!-- Sidebar Footer (Bottom-left User Tile + Settings Gear) -->
       <div class="sidebar-footer">
         {#if currentUser && currentUser.isAuthenticated}
-          <button
+          <button type="button"
             class="user-profile-tile"
             class:active={activeTab === "general"}
             onclick={() => {
@@ -662,7 +662,7 @@
             </div>
           </button>
         {:else}
-          <button
+          <button type="button"
             class="user-profile-tile unauth"
             onclick={() => launcherView("::login")}
             title="Se connecter au Jardin"
@@ -686,7 +686,7 @@
     <main class="settings-content rhythm">
       <!-- Mobile Back Bar -->
       <div class="mobile-nav-bar">
-        <button class="mobile-back-btn" onclick={() => (mobileViewingDetail = false)}>
+        <button type="button" class="mobile-back-btn" onclick={() => (mobileViewingDetail = false)}>
           <Icon icon="ph:arrow-left" />
           <span>Réglages</span>
         </button>
@@ -704,7 +704,7 @@
             <Icon icon="ph:lock-key" />
             <span>Connectez-vous pour gérer votre pseudonyme et votre identité d'auteur.</span>
           </div>
-          <button class="accent small mb-1" onclick={() => launcherView("::login")}>
+          <button type="button" class="accent small mb-1" onclick={() => launcherView("::login")}>
             Se connecter au Jardin
           </button>
         {:else}
@@ -781,7 +781,7 @@
             <Icon icon="ph:lock-key" />
             <span>Connectez-vous pour surveiller vos quotas de stockage et canaux de diffusion.</span>
           </div>
-          <button class="accent small" onclick={() => launcherView("::login")}>
+          <button type="button" class="accent small" onclick={() => launcherView("::login")}>
             Se connecter au Jardin
           </button>
         {:else}
@@ -899,7 +899,7 @@
 
         <h4 class="section-title">Mode d'affichage</h4>
         <div class="color-mode-cards mb-1">
-          <button
+          <button type="button"
             class="color-mode-card"
             class:active={preferences.colorMode === "auto"}
             onclick={() => handleUpdatePreference("colorMode", "auto")}
@@ -911,7 +911,7 @@
             <span class="card-desc">Suit l'OS</span>
           </button>
 
-          <button
+          <button type="button"
             class="color-mode-card"
             class:active={preferences.colorMode === "light"}
             onclick={() => handleUpdatePreference("colorMode", "light")}
@@ -923,7 +923,7 @@
             <span class="card-desc">Papier net</span>
           </button>
 
-          <button
+          <button type="button"
             class="color-mode-card"
             class:active={preferences.colorMode === "dark"}
             onclick={() => handleUpdatePreference("colorMode", "dark")}
@@ -952,7 +952,7 @@
         </div>
         <div class="themes-grid">
           {#each classicalThemes as t}
-            <button
+            <button type="button"
               class="theme-card"
               class:active={preferences.theme === t.id || (!preferences.theme && t.id === "humanist")}
               onclick={() => handleUpdatePreference("theme", t.id)}
@@ -967,7 +967,7 @@
             </button>
           {/each}
           {#each companionThemes as t}
-            <button
+            <button type="button"
               class="theme-card"
               class:active={preferences.theme === t.id}
               onclick={() => handleUpdatePreference("theme", t.id)}
@@ -998,7 +998,7 @@
           </div>
           <div class="themes-grid">
             {#each extendedThemes as t}
-              <button
+              <button type="button"
                 class="theme-card"
                 class:active={preferences.theme === t.id}
                 onclick={() => handleUpdatePreference("theme", t.id)}
@@ -1032,7 +1032,7 @@
               <p class="small muted mb-half">
                 Connectez n'importe quel domaine apex ou sous-domaine (ex: <code>elena.garden</code>, <code>notes.monsite.com</code>) avec certificat SSL automatique mondial.
               </p>
-              <button class="accent small" onclick={handleBilling}>
+              <button type="button" class="accent small" onclick={handleBilling}>
                 {#if !currentUser?.isAuthenticated}
                   S'abonner à Pro (80 $/an)
                 {:else}
@@ -1060,7 +1060,7 @@
                 <span class="status-badge {domainData.verified ? 'active' : 'pending'}">
                   {domainData.verified ? "Vérifié" : "En attente"}
                 </span>
-                <button
+                <button type="button"
                   class="destructive ghost icon"
                   onclick={handleRemoveDomain}
                   disabled={isRemovingDomain}
@@ -1091,7 +1091,7 @@
                 <div class="record-row"><span class="k">Cible :</span> <code>fallback.standard.garden</code></div>
               </div>
 
-              <button
+              <button type="button"
                 class="accent small mt-half"
                 onclick={handleVerifyDomain}
                 disabled={isVerifyingDomain}
@@ -1122,7 +1122,7 @@
                   class="apple-input"
                   disabled={isSavingDomain}
                 />
-                <button
+                <button type="button"
                   class="accent small"
                   onclick={handleSetDomain}
                   disabled={isSavingDomain || !domainInput.trim()}
@@ -1150,7 +1150,7 @@
             <Icon icon="ph:lock-key" />
             <span>Connectez-vous pour obtenir votre clé d'API personnelle pour Obsidian.</span>
           </div>
-          <button class="accent small" onclick={() => launcherView("::login")}>
+          <button type="button" class="accent small" onclick={() => launcherView("::login")}>
             Se connecter au Jardin
           </button>
         {:else}
@@ -1162,14 +1162,14 @@
                   <span class="subtitle">Nécessaire pour autoriser l'extension Obsidian Standard Garden</span>
                 </div>
                 <div class="flex items-center gap-half">
-                  <button
+                  <button type="button"
                     class="ghost small icon"
                     onclick={() => (showApiKey = !showApiKey)}
                     title={showApiKey ? "Masquer la clé" : "Afficher la clé"}
                   >
                     <Icon icon={showApiKey ? "ph:eye-slash" : "ph:eye"} />
                   </button>
-                  <button
+                  <button type="button"
                     class="ghost small icon"
                     onclick={copyApiKey}
                     disabled={!currentUser?.api_key}
@@ -1177,7 +1177,7 @@
                   >
                     <Icon icon={apiCopied ? "ph:check" : "ph:copy"} />
                   </button>
-                  <button
+                  <button type="button"
                     class="destructive ghost small icon"
                     onclick={handleRotateApiKey}
                     disabled={apiRotating}
@@ -1219,7 +1219,7 @@
             <Icon icon="ph:lock-key" />
             <span>Connectez-vous pour enregistrer des passkeys biométriques sur cet appareil.</span>
           </div>
-          <button class="accent small" onclick={() => launcherView("::login")}>
+          <button type="button" class="accent small" onclick={() => launcherView("::login")}>
             Se connecter au Jardin
           </button>
         {:else}
@@ -1230,7 +1230,7 @@
                 <span class="subtitle">Enregistrez cet appareil pour vous connecter sans code courriel</span>
               </div>
               <div class="row-control">
-                <button
+                <button type="button"
                   class="accent small"
                   onclick={handleAddPasskey}
                   disabled={isAddingPasskey}
@@ -1266,7 +1266,7 @@
                       <span class="subtitle block">Ajoutée le {new Date(pk.createdAt).toLocaleDateString()}</span>
                     </div>
                   </div>
-                  <button
+                  <button type="button"
                     class="destructive ghost small icon"
                     onclick={() => handleDeletePasskey(pk.id)}
                     disabled={deletingPasskeyId === pk.id}
@@ -1304,7 +1304,7 @@
                 <span class="plan-tier-tag">Standard Pro</span>
                 <h3 class="plan-price">80 $ / an</h3>
               </div>
-              <button
+              <button type="button"
                 class="accent"
                 onclick={handleBilling}
                 disabled={stripeLoading}
@@ -1353,7 +1353,7 @@
                 <span class="plan-pill pro">PRO</span>
                 <span class="pro-active-title">Abonnement Standard Pro actif</span>
               </div>
-              <button
+              <button type="button"
                 class="outline small"
                 onclick={handleBilling}
                 disabled={stripeLoading}
@@ -1391,7 +1391,7 @@
                 <span class="subtitle">Consultez l'historique de vos paiements, téléchargez vos reçus et modifiez votre carte.</span>
               </div>
               <div class="row-control">
-                <button
+                <button type="button"
                   class="outline small"
                   onclick={handleBilling}
                   disabled={!isPro || stripeLoading}
@@ -1493,7 +1493,7 @@
                       bind:value={domainInput}
                       disabled={!isPro || isSavingDomain}
                     />
-                    <button
+                    <button type="button"
                       class="accent small"
                       onclick={handleSetDomain}
                       disabled={!isPro || !domainInput.trim() || isSavingDomain}
@@ -1532,7 +1532,7 @@
                   <span class="key-text ellipsis font-mono">
                     {isPro ? apiKeyDisplay : "stnd_live_••••••••••••••••••••••••"}
                   </span>
-                  <button
+                  <button type="button"
                     class="ghost small icon"
                     onclick={() => (showApiKey = !showApiKey)}
                     disabled={!isPro}
@@ -1540,7 +1540,7 @@
                   >
                     <Icon icon={showApiKey ? "ph:eye-slash" : "ph:eye"} />
                   </button>
-                  <button
+                  <button type="button"
                     class="ghost small icon"
                     onclick={copyApiKey}
                     disabled={!isPro}
@@ -1594,7 +1594,7 @@
               <span class="subtitle">Efface le cookie de préférences et restaure les valeurs par défaut</span>
             </div>
             <div class="row-control">
-              <button class="outline small" onclick={handleResetPreferences}>
+              <button type="button" class="outline small" onclick={handleResetPreferences}>
                 <Icon icon="ph:arrow-counter-clockwise" />
                 <span>Réinitialiser</span>
               </button>
@@ -1613,7 +1613,7 @@
                 </span>
               </div>
               <div class="row-control">
-                <button
+                <button type="button"
                   class="destructive small"
                   onclick={() => {
                     showDeleteModal = true;
@@ -1652,14 +1652,14 @@
         bind:value={deleteConfirmationInput}
       />
       <div class="modal-actions">
-        <button
+        <button type="button"
           class="outline small"
           onclick={() => { showDeleteModal = false; deleteConfirmationInput = ""; }}
           disabled={isDeletingAccount}
         >
           Annuler
         </button>
-        <button
+        <button type="button"
           class="destructive small"
           disabled={isDeletingAccount || (deleteConfirmationInput.trim().toUpperCase() !== "SUPPRIMER" && deleteConfirmationInput.trim().toUpperCase() !== "DELETE")}
           onclick={handleDeleteAccount}

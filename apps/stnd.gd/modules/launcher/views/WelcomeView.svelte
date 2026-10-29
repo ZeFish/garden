@@ -174,7 +174,7 @@
 
   <nav class="paths" aria-label="Quick actions">
     {#each paths as path (path.trigger)}
-      <button class="path" onclick={() => follow(path)}>
+      <button type="button" class="path" onclick={() => follow(path)}>
         <span class="path-icon"><Icon icon={path.icon} /></span>
         <span class="path-label">{path.label}</span>
         <span class="path-desc">{path.desc}</span>

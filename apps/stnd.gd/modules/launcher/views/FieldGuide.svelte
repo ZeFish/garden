@@ -180,7 +180,7 @@
     <div>
       <div class="flex-col gap">
         {#each rows as row (row.label)}
-          <button class="want" onclick={() => go(row)}>
+          <button type="button" class="want" onclick={() => go(row)}>
             <span class="accent want-icon"><Icon icon={row.icon} width="1.25rem" height="1.25rem" /></span>
             <span class="want-text">
               <span class="want-label">{row.label}</span>
@@ -229,7 +229,7 @@
   </article>
 
   <p class="text-center text-sm mb-0">
-    <button class="link" onclick={() => go({ href: "/guide" })}>Read the full guide →</button>
+    <button type="button" class="link" onclick={() => go({ href: "/guide" })}>Read the full guide →</button>
   </p>
 </div>
 

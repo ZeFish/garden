@@ -32,15 +32,15 @@ const isFreeUser = currentUser?.isAuthenticated && !isPaid;
       <div class="hero-actions mt-4 flex justify-center gap-2">
         {
           isPaid ? (
-            <button class="btn ghost" id="portal-btn">
+            <button type="button" class="btn ghost" id="portal-btn">
               Manage Subscription
             </button>
           ) : currentUser?.isAuthenticated ? (
-            <button class="btn signal" id="upgrade-btn">
+            <button type="button" class="btn signal" id="upgrade-btn">
               Upgrade to Pro — $80/year
             </button>
           ) : (
-            <button class="btn signal" data-launcher-view="::login">
+            <button type="button" class="btn signal" data-launcher-view="::login">
               Get Started with Pro
             </button>
           )
@@ -379,15 +379,15 @@ const isFreeUser = currentUser?.isAuthenticated && !isPaid;
             <div class="pricing-cta mt-4">
               {
                 isFreeUser ? (
-                  <button class="btn outline w-full" disabled>
+                  <button type="button" class="btn outline w-full" disabled>
                     Current Plan
                   </button>
                 ) : currentUser?.isAuthenticated ? (
-                  <button class="btn outline w-full" disabled>
+                  <button type="button" class="btn outline w-full" disabled>
                     Included in Pro
                   </button>
                 ) : (
-                  <button
+                  <button type="button"
                     class="btn outline w-full"
                     data-launcher-view="::login"
                   >
@@ -468,15 +468,15 @@ const isFreeUser = currentUser?.isAuthenticated && !isPaid;
             <div class="pricing-cta mt-4">
               {
                 isPaid ? (
-                  <button class="btn ghost w-full" id="portal-btn">
+                  <button type="button" class="btn ghost w-full" id="portal-btn">
                     Manage Subscription
                   </button>
                 ) : currentUser?.isAuthenticated ? (
-                  <button class="btn signal w-full" id="upgrade-btn">
+                  <button type="button" class="btn signal w-full" id="upgrade-btn">
                     Upgrade to Pro — $80/yr
                   </button>
                 ) : (
-                  <button
+                  <button type="button"
                     class="btn signal w-full"
                     data-launcher-view="::login"
                   >
@@ -617,11 +617,11 @@ const isFreeUser = currentUser?.isAuthenticated && !isPaid;
               Open Writer
             </a>
           ) : currentUser?.isAuthenticated ? (
-            <button class="btn signal" id="upgrade-btn">
+            <button type="button" class="btn signal" id="upgrade-btn">
               Upgrade to Pro — $80/yr
             </button>
           ) : (
-            <button class="btn signal" data-launcher-view="::login">
+            <button type="button" class="btn signal" data-launcher-view="::login">
               Join Standard Pro
             </button>
           )
