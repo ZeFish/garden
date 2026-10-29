@@ -201,7 +201,7 @@
     pointer-events: none;
     background: radial-gradient(
       120% 100% at 50% 100%,
-      color-mix(in oklab, var(--color-green, var(--color-accent)), transparent 91%),
+      color-mix(in oklab, var(--color-green), transparent 91%),
       transparent 70%
     );
   }
@@ -217,7 +217,7 @@
     padding-bottom: 2.2rem;
     display: flex;
     flex-direction: column;
-    gap: var(--space-d2, 0.75em);
+    gap: var(--space-d2);
   }
 
   .ask-empty {
@@ -258,7 +258,7 @@
     align-self: stretch;
     max-width: 100%;
     padding-block: var(--space);
-    font-family: var(--font-text, inherit);
+    font-family: var(--font-text);
     font-size: var(--scale);
     line-height: 1.65;
     color: var(--color-foreground);
@@ -267,9 +267,9 @@
   .a header {
     display: inline-flex;
     align-items: center;
-    gap: var(--space-d4, 0.35rem);
+    gap: var(--space-d4);
     font-size: var(--scale-d3);
-    font-family: var(--font-monospace, monospace);
+    font-family: var(--font-monospace);
     color: var(--color-muted);
     margin-bottom: var(--space-half);
     text-transform: uppercase;
@@ -317,7 +317,7 @@
   .a-body :global(code) {
     font-size: 0.9em;
     padding: 0.1em 0.3em;
-    border-radius: var(--radius, 3px);
+    border-radius: var(--radius);
     background: var(--color-surface-sunken);
   }
 
@@ -332,11 +332,11 @@
   .a.is-error {
     border-left-color: color-mix(
       in oklab,
-      var(--color-red, red),
+      var(--color-red),
       transparent 40%
     );
     color: var(--color-muted);
-    font-size: var(--scale-d4, 0.75rem);
+    font-size: var(--scale-d4);
   }
 
   @keyframes breathe {
@@ -361,7 +361,7 @@
     z-index: 1;
     display: flex;
     align-items: center;
-    gap: var(--space-d3, 0.5em);
+    gap: var(--space-d3);
     margin: 0;
     padding: var(--space-d3) var(--space-d2);
     border-top: 1px solid var(--color-border);
@@ -393,14 +393,14 @@
     justify-content: center;
     flex-shrink: 0;
     margin: 0;
-    padding: var(--space-d4, 0.35em);
+    padding: var(--space-d4);
     background: transparent;
     border: none;
     border-radius: var(--radius);
     box-shadow: none;
     color: var(--color-accent);
     cursor: pointer;
-    transition: all var(--transition-fast, 0.15s ease);
+    transition: all var(--transition-fast);
   }
 
   .send:hover:not(:disabled) {
@@ -428,7 +428,7 @@
     inset: auto 0 0 0;
     height: 52px;
     pointer-events: none;
-    color: var(--color-green, var(--color-accent));
+    color: var(--color-green);
     opacity: 0.24;
     z-index: 0;
   }

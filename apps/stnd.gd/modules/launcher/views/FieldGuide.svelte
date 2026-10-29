@@ -275,12 +275,12 @@
     flex: 1;
     display: flex;
     flex-direction: column;
-    gap: var(--space-d8, 4px);
+    gap: var(--space-d8);
   }
 
   .want-label {
     font-size: var(--scale-d2);
-    font-weight: var(--font-weight-bold, 700);
+    font-weight: var(--font-weight-bold);
     color: var(--color-accent);
     line-height: var(--line-tight, 1.25);
   }

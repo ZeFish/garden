@@ -313,7 +313,7 @@ const bubbleIcons = Object.fromEntries(
   /* CodeMirror Container Fixes */
   .editor__codemirror {
     font-family: var(--font-text);
-    font-size: var(--scale, var(--space-base, 1rem));
+    font-size: var(--scale);
     flex-grow: 1;
     width: 100%;
     min-width: 0;
@@ -357,25 +357,25 @@ const bubbleIcons = Object.fromEntries(
   .cm-token-dropdown {
     position: fixed;
     z-index: 100000;
-    background: var(--color-background, #fff);
+    background: var(--color-background);
     border: var(--border, 1px solid rgba(0, 0, 0, 0.15));
-    border-radius: var(--radius, 6px);
-    box-shadow: var(--shadow-lg, 0 10px 30px rgba(0, 0, 0, 0.2));
-    padding: var(--space-d4, 0.5rem);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-lg);
+    padding: var(--space-d4);
     max-height: 320px;
     overflow-y: auto;
     min-width: 220px;
-    font-family: var(--font-monospace, monospace);
-    font-size: var(--scale-d3, 0.75rem);
+    font-family: var(--font-monospace);
+    font-size: var(--scale-d3);
   }
   .cm-token-group-title {
-    font-size: var(--scale-d4, 0.65rem);
+    font-size: var(--scale-d4);
     text-transform: uppercase;
-    color: var(--color-muted, #78716c);
-    padding: var(--space-d3, 0.35rem) var(--space-d3, 0.5rem)
-      var(--space-d4, 0.25rem);
+    color: var(--color-muted);
+    padding: var(--space-d3) var(--space-d3)
+      var(--space-d4);
     letter-spacing: 0.05em;
-    margin-top: var(--space-d4, 0.5rem);
+    margin-top: var(--space-d4);
   }
   .cm-token-group-title:first-child {
     margin-top: 0;
@@ -383,15 +383,15 @@ const bubbleIcons = Object.fromEntries(
   .cm-token-option {
     display: flex;
     align-items: center;
-    gap: var(--space-d4, 0.5rem);
+    gap: var(--space-d4);
     width: 100%;
     text-align: left;
     background: transparent;
     border: none;
-    padding: var(--space-d4, 0.25rem) var(--space-d3, 0.5rem);
+    padding: var(--space-d4) var(--space-d3);
     cursor: pointer;
-    color: var(--color-foreground, inherit);
-    border-radius: var(--radius, 4px);
+    color: var(--color-foreground);
+    border-radius: var(--radius);
     font-family: inherit;
     font-size: inherit;
     transition:
@@ -399,13 +399,13 @@ const bubbleIcons = Object.fromEntries(
       color 0.1s ease;
   }
   .cm-token-option:hover {
-    background: var(--color-surface, rgba(0, 0, 0, 0.05));
-    color: var(--color-accent, #b45309);
+    background: var(--color-surface);
+    color: var(--color-accent);
   }
   .cm-token-option-dot {
     font-size: 8px;
     line-height: 1;
-    color: var(--color-accent, #b45309);
+    color: var(--color-accent);
     opacity: 0.7;
   }
 </style>
@@ -420,13 +420,13 @@ const bubbleIcons = Object.fromEntries(
   .editor__selection-bubble {
     display: flex;
     align-items: center;
-    gap: var(--space-d4, 0.25rem);
-    padding: var(--space-d4, 0.25rem) var(--space-d3, 0.5rem);
+    gap: var(--space-d4);
+    padding: var(--space-d4) var(--space-d3);
     background: var(--color-surface-overlay);
-    color: var(--color-foreground, #fff);
+    color: var(--color-foreground);
     border-radius: 999px;
-    box-shadow: var(--shadow-raised, 0 4px 14px rgba(0, 0, 0, 0.25));
-    border: 1px solid var(--color-border, rgba(255, 255, 255, 0.1));
+    box-shadow: var(--shadow-raised);
+    border: 1px solid var(--color-border);
     z-index: 200;
   }
 
@@ -448,8 +448,8 @@ const bubbleIcons = Object.fromEntries(
   }
 
   .editor__selection-bubble button:hover {
-    background: var(--color-surface, rgba(255, 255, 255, 0.15));
-    color: var(--color-accent, #eab308);
+    background: var(--color-surface);
+    color: var(--color-accent);
   }
 
   .editor__selection-bubble button svg {

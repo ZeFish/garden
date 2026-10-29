@@ -1684,7 +1684,7 @@
     width: 100%;
     height: clamp(24rem, 70vh, 44rem);
     overflow: hidden;
-    font-family: var(--font-interface, sans-serif);
+    font-family: var(--font-interface);
     padding: var(--space-half);
   }
 
@@ -2080,7 +2080,7 @@
     width: calc(var(--space-4) + var(--space-half));
     height: var(--space-3);
     background: var(--color-fill-tertiary);
-    border-radius: var(--radius-full, 9999px);
+    border-radius: var(--radius-full);
     border: 1px solid var(--color-border);
     cursor: pointer;
     transition: background-color 0.2s ease, border-color 0.2s ease;
@@ -2102,7 +2102,7 @@
     width: calc(var(--space-3) - 6px);
     height: calc(var(--space-3) - 6px);
     background: var(--color-surface-overlay);
-    border-radius: var(--radius-full, 9999px);
+    border-radius: var(--radius-full);
     transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s ease;
     box-shadow: var(--shadow-sm);
   }

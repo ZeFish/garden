@@ -149,7 +149,7 @@
     border-radius: 99px;
     padding: 3px 5px 3px 3px;
     box-shadow: var(--shadow-sm);
-    transition: all var(--transition-fast, 0.15s ease);
+    transition: all var(--transition-fast);
   }
 
   .user-dock-cluster:hover {

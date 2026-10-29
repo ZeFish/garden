@@ -185,11 +185,11 @@
     align-items: center;
     gap: 0.6em;
     padding: 0.6em 1.4em;
-    background: var(--color-background, var(--color-surface));
+    background: var(--color-background);
     border: 1px solid
       color-mix(
         in oklab,
-        var(--color-green, var(--color-accent)),
+        var(--color-green),
         transparent 55%
       );
     border-radius: 999px;
@@ -198,17 +198,17 @@
       0 8px 50px
         color-mix(
           in oklab,
-          var(--color-green, var(--color-accent)),
+          var(--color-green),
           transparent 91%
         ),
       0 22px 120px
         color-mix(
           in oklab,
-          var(--color-green, var(--color-accent)),
+          var(--color-green),
           transparent 93%
         );
     transition:
-      border-color var(--transition-fast, 0.15s ease),
+      border-color var(--transition-fast),
       box-shadow 0.6s ease;
   }
 
@@ -216,20 +216,20 @@
   .hyphe-field:focus-within {
     border-color: color-mix(
       in oklab,
-      var(--color-green, var(--color-accent)),
+      var(--color-green),
       transparent 25%
     );
     box-shadow:
       0 0 0 4px
         color-mix(
           in oklab,
-          var(--color-green, var(--color-accent)),
+          var(--color-green),
           transparent 92%
         ),
       0 4px 18px
         color-mix(
           in oklab,
-          var(--color-green, var(--color-accent)),
+          var(--color-green),
           transparent 88%
         );
   }
@@ -268,7 +268,7 @@
     box-shadow: none;
     color: var(--color-subtle);
     cursor: pointer;
-    transition: color var(--transition-fast, 0.15s ease);
+    transition: color var(--transition-fast);
   }
 
   .hyphe-clear:hover {
@@ -284,7 +284,7 @@
     height: 58px;
     margin-top: -2px;
     pointer-events: none;
-    color: var(--color-green, var(--color-accent));
+    color: var(--color-green);
     opacity: 0.18;
     transition: opacity 0.6s ease;
   }
@@ -339,7 +339,7 @@
     margin-top: 0.5em;
     font-size: var(--scale-d3);
     color: var(--color-muted);
-    animation: fadeIn var(--transition-fast, 0.15s) ease-out;
+    animation: fadeIn var(--transition-fast) ease-out;
   }
 
   .hyphe-ask {
@@ -355,7 +355,7 @@
     font-size: var(--scale-d2);
     color: var(--color-accent);
     cursor: pointer;
-    transition: all var(--transition-fast, 0.15s ease);
+    transition: all var(--transition-fast);
   }
 
   .hyphe-ask:hover {
@@ -366,16 +366,16 @@
   .hyphe-answer {
     position: relative;
     z-index: 1;
-    margin-top: var(--space-d2, 0.75em);
+    margin-top: var(--space-d2);
     padding-left: 0.9em;
     border-left: 2px solid
       color-mix(
         in oklab,
-        var(--color-green, var(--color-accent)),
+        var(--color-green),
         transparent 60%
       );
     text-align: left;
-    animation: slideUp var(--transition-fast, 0.15s) ease-out;
+    animation: slideUp var(--transition-fast) ease-out;
   }
 
   .hyphe-answer header {

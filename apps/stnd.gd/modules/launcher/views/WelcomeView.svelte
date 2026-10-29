@@ -227,7 +227,7 @@
     z-index: 0;
     background: radial-gradient(
       120% 100% at 50% 100%,
-      color-mix(in oklab, var(--color-green, var(--color-accent)), transparent 91%),
+      color-mix(in oklab, var(--color-green), transparent 91%),
       transparent 70%
     );
   }
@@ -239,7 +239,7 @@
 
   .mood {
     margin: var(--space) 0;
-    font-family: var(--font-serif, Georgia, serif);
+    font-family: var(--font-serif);
     font-style: italic;
     font-size: var(--scale-d2);
     color: var(--color-muted);
@@ -259,9 +259,9 @@
   .path {
     display: flex;
     align-items: baseline;
-    gap: var(--space-d3, 0.5em);
+    gap: var(--space-d3);
     width: 100%;
-    padding: var(--trim, 0.3em) var(--space-d3, 0.5em);
+    padding: var(--trim) var(--space-d3);
     margin: 0;
     background: transparent;
     border: none;
@@ -270,7 +270,7 @@
     cursor: pointer;
     text-align: left;
     align-items: center;
-    transition: all var(--transition-fast, 0.15s ease);
+    transition: all var(--transition-fast);
   }
 
   .path-icon {
@@ -282,7 +282,7 @@
     flex-shrink: 0;
     color: var(--color-muted);
     opacity: 0.6;
-    transition: all var(--transition-fast, 0.15s ease);
+    transition: all var(--transition-fast);
   }
 
   .path-label {
@@ -290,13 +290,13 @@
     font-weight: 600;
     color: var(--color-muted);
     white-space: nowrap;
-    transition: color var(--transition-fast, 0.15s ease);
+    transition: color var(--transition-fast);
   }
 
   .path-desc {
     flex: 1;
     min-width: 0;
-    font-size: var(--scale-d4, 0.7rem);
+    font-size: var(--scale-d4);
     color: var(--color-subtle);
     white-space: nowrap;
     overflow: hidden;
@@ -311,7 +311,7 @@
     color: var(--color-accent);
     opacity: 0;
     transform: translateX(-4px);
-    transition: all var(--transition-fast, 0.15s ease);
+    transition: all var(--transition-fast);
   }
 
   .path:hover,
@@ -352,7 +352,7 @@
     inset: auto 0 0 0;
     height: 34px;
     pointer-events: none;
-    color: var(--color-green, var(--color-accent));
+    color: var(--color-green);
     opacity: 0.16;
     z-index: 0;
   }

@@ -635,7 +635,7 @@
     width: 100%;
     height: clamp(24rem, 70vh, 44rem);
     overflow: hidden;
-    font-family: var(--font-interface, sans-serif);
+    font-family: var(--font-interface);
     padding: var(--space-half);
   }
 
