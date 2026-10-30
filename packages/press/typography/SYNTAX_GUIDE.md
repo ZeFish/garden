@@ -3,19 +3,6 @@ title: Press Typography — Syntax Guide
 publish: true
 visibility: public
 created: 2026-07-29T19:39:12.643Z
-modified: 2026-08-06T03:02:57.796Z
-tags:
-  - manual
-  - typography
-type: reference
-permalink: press-typography-syntax-guide
----
-
----
-title: Press Typography — Syntax Guide
-publish: true
-visibility: public
-created: 2026-07-29T19:39:12.643Z
 modified: 2026-09-18T20:07:51.372Z
 tags:
   - manual

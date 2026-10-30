@@ -50,7 +50,7 @@ export const collections = {
 
 Loads content from a local directory containing Markdown files with Obsidian-style frontmatter, wikilinks (`[[link]]`), and media files.
 
-#### Configuration (`src/content.config.ts`)
+#### Vault Configuration (`src/content.config.ts`)
 
 ```typescript
 import { defineCollection } from "astro:content";
@@ -82,7 +82,7 @@ Entries are stored in Astro's content layer; query them with `getCollection("art
 
 Synchronizes content from Notion databases into the Standard Ecosystem.
 
-#### Configuration (`src/content.config.ts`)
+#### Notion Configuration (`src/content.config.ts`)
 
 ```typescript
 import { defineCollection } from "astro:content";
