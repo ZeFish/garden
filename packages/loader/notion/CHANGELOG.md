@@ -1,5 +1,11 @@
 # @stnd/loader-notion
 
+## 0.3.0
+
+### Minor Changes
+
+- Auto-bumped @stnd/loader-notion due to modified code.
+
 ## 0.2.0
 
 ### Minor Changes

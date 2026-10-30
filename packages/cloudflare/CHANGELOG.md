@@ -1,5 +1,16 @@
 # @stnd/cloudflare
 
+## 0.9.0
+
+### Minor Changes
+
+- Auto-bumped @stnd/cloudflare due to modified code.
+
+### Patch Changes
+
+- Updated dependencies
+  - @stnd/utils@0.12.0
+
 ## 0.8.3
 
 ### Patch Changes

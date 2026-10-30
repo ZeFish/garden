@@ -1,6 +1,6 @@
 {
   "name": "@stnd/layout",
-  "version": "0.19.2",
+  "version": "0.19.3",
   "type": "module",
   "scripts": {
     "test": "vitest run"

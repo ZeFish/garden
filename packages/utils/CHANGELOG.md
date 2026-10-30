@@ -1,5 +1,11 @@
 # @stnd/utils
 
+## 0.12.0
+
+### Minor Changes
+
+- Auto-bumped @stnd/utils due to modified code.
+
 ## 0.11.0
 
 ### Minor Changes
