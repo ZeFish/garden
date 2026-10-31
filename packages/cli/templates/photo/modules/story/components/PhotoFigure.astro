@@ -1,0 +1,51 @@
+---
+interface Props {
+  src: string;
+  alt: string;
+  camera?: string;
+  lens?: string;
+  focalLength?: string;
+  aperture?: string;
+  shutter?: string;
+  iso?: number;
+}
+
+const { src, alt, camera, lens, focalLength, aperture, shutter, iso } = Astro.props;
+const hasExif = Boolean(camera || aperture || shutter || iso);
+---
+
+<figure class="photo-figure">
+  <div class="frame surface-sunken border rounded overflow-hidden">
+    <img src={src} alt={alt} loading="lazy" decoding="async" class="block w-full h-auto" />
+  </div>
+
+  <figcaption class="cluster justify-between items-baseline mt-half spec text-sm">
+    <span class="caption-text text-foreground">{alt}</span>
+
+    {hasExif && (
+      <span class="exif-badge font-mono text-muted text-xs">
+        {[camera, lens, focalLength, aperture, shutter, iso ? `ISO ${iso}` : null]
+          .filter(Boolean)
+          .join(" · ")}
+      </span>
+    )}
+  </figcaption>
+</figure>
+
+<style>
+  .photo-figure {
+    margin-inline: 0;
+  }
+
+  .frame img {
+    aspect-ratio: auto;
+    object-fit: cover;
+  }
+
+  .exif-badge {
+    background: var(--color-surface);
+    padding: 0.15rlh 0.4rlh;
+    border-radius: var(--radius-sm, 3px);
+    border: 1px solid var(--color-border-subtle);
+  }
+</style>

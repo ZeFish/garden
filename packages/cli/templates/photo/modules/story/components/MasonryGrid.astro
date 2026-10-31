@@ -1,0 +1,38 @@
+---
+interface Props {
+  columns?: number;
+}
+
+const { columns = 2 } = Astro.props;
+---
+
+<div class="photo-columns" style={`--gallery-cols: ${columns};`}>
+  <slot />
+</div>
+
+<style>
+  .photo-columns {
+    column-count: 1;
+    column-gap: 1.5rlh;
+    margin-block: 2rlh;
+  }
+
+  @media (min-width: 48rem) {
+    .photo-columns {
+      column-count: var(--gallery-cols, 2);
+    }
+  }
+
+  @media (min-width: 80rem) {
+    .photo-columns {
+      column-count: calc(var(--gallery-cols, 2) + 1);
+    }
+  }
+
+  .photo-columns :global(figure) {
+    break-inside: avoid;
+    margin-block-end: 1.5rlh;
+    display: inline-block;
+    inline-size: 100%;
+  }
+</style>

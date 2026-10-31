@@ -1,0 +1,66 @@
+---
+export const prerender = true;
+import { getAllStories } from "../helpers.js";
+
+const rawStories = import.meta.glob("../content/stories/*/index.md", { eager: true });
+const stories = getAllStories(rawStories);
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{{PROJECT_NAME}} — Photo Stories</title>
+  </head>
+  <body class="rhythm inky">
+    <div class="box max-w-4xl mx-auto py-16 sm:py-10">
+      <header class="mb-14 border-bottom pb-6">
+        <span class="spec text-xs uppercase tracking-widest text-accent mb-2 block">Standard / Stories</span>
+        <h1 class="text-3xl font-bold tracking-tight mb-2">{{PROJECT_NAME}}</h1>
+        <p class="opacity-70 text-sm">Visual essays, field notes, and photographic narratives.</p>
+      </header>
+
+      <main class="grid-12 gap-2">
+        {stories.length === 0 ? (
+          <p class="opacity-60 text-sm spec col-12">No photo stories published yet.</p>
+        ) : (
+          stories.map((story) => (
+            <article class="col-6 sm:col-12 group border rounded p bg-surface">
+              <a href={`/stories/${story.slug}`} class="block mb-3 overflow-hidden rounded">
+                <img
+                  src={story.cover}
+                  alt={story.title}
+                  class="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300"
+                />
+              </a>
+              <div class="flex items-baseline justify-between text-xs spec opacity-60 mb-1">
+                <time datetime={story.date}>{story.date}</time>
+                {story.location && <span>{story.location}</span>}
+              </div>
+              <h2 class="text-xl font-bold mb-2">
+                <a href={`/stories/${story.slug}`} class="hover:underline">{story.title}</a>
+              </h2>
+              {story.description && (
+                <p class="opacity-80 text-sm mb-3 leading-relaxed">{story.description}</p>
+              )}
+              {story.tags.length > 0 && (
+                <div class="flex gap-2 flex-wrap">
+                  {story.tags.map((tag) => (
+                    <span class="spec text-xs px-2 py-0.5 border opacity-60">#{tag}</span>
+                  ))}
+                </div>
+              )}
+            </article>
+          ))
+        )}
+      </main>
+
+      <footer class="mt-20 pt-6 border-top text-xs opacity-50 spec flex justify-between">
+        <span>&copy; {new Date().getFullYear()} {{PROJECT_NAME}}</span>
+        <span>Built with Standard Photo Engine</span>
+      </footer>
+    </div>
+  </body>
+</html>

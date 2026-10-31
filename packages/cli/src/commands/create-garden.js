@@ -26,6 +26,11 @@ const TEMPLATES = {
     label: "Personal Blog",
     desc: "Chronological articles with reading time, tags, and book typography",
   },
+  photo: {
+    dir: "photo",
+    label: "Photo Story",
+    desc: "Visual essays, responsive masonry galleries, and EXIF metadata",
+  },
 };
 
 // Never copy build artifacts or local dev state into a fresh garden.
@@ -106,6 +111,10 @@ export async function createGarden(args) {
             name: "blog",
             message: "Personal Blog    (Articles, reading time & book typography)",
           },
+          {
+            name: "photo",
+            message: "Photo Story      (Visual essays, masonry gallery & EXIF)",
+          },
         ],
       });
       templateChoice = res.template;
@@ -122,7 +131,9 @@ export async function createGarden(args) {
         ? "my-blog"
         : templateChoice === "landing"
           ? "my-landing"
-          : "my-garden";
+          : templateChoice === "photo"
+            ? "my-photo-story"
+            : "my-garden";
     try {
       const response = await prompt({
         type: "input",
@@ -136,8 +147,10 @@ export async function createGarden(args) {
     }
   }
 
-  // Directory-safe name for scaffolding; keep the raw name for display/title.
-  const cleanName = projectName
+  const targetDir = path.resolve(process.cwd(), projectName);
+  const baseName = path.basename(targetDir);
+  // Directory-safe name for package.json and title replacement
+  const cleanName = baseName
     .trim()
     .toLowerCase()
     .replace(/[^a-z0-9-]/g, "-")
@@ -149,9 +162,8 @@ export async function createGarden(args) {
     process.exit(1);
   }
 
-  const targetDir = path.resolve(process.cwd(), cleanName);
   if (fs.existsSync(targetDir)) {
-    console.error(`❌ Directory "${cleanName}" already exists.`);
+    console.error(`❌ Directory "${targetDir}" already exists.`);
     process.exit(1);
   }
 

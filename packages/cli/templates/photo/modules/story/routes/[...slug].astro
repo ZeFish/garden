@@ -1,0 +1,78 @@
+---
+export const prerender = true;
+import PhotoFigure from "../components/PhotoFigure.astro";
+import MasonryGrid from "../components/MasonryGrid.astro";
+
+export async function getStaticPaths() {
+  const stories = import.meta.glob("../content/stories/*/index.md", { eager: true });
+
+  return Object.entries(stories).map(([filepath, story]) => {
+    const slug = filepath
+      .replace(/^.*stories\//, "")
+      .replace(/\/index\.md$/, "")
+      .replace(/\.md$/, "");
+
+    return {
+      params: { slug },
+      props: { story },
+    };
+  });
+}
+
+const { story } = Astro.props;
+const { Content } = story;
+const frontmatter = story.frontmatter || {};
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{frontmatter.title || "Photo Story"} — {{PROJECT_NAME}}</title>
+  </head>
+  <body class="rhythm inky">
+    <div class="box max-w-4xl mx-auto py-16 sm:py-10">
+      <nav class="mb-12">
+        <a href="/" class="spec text-xs opacity-60 hover:opacity-100">&larr; Back to all stories</a>
+      </nav>
+
+      <header class="mb-12 max-w-2xl mx-auto text-center">
+        <div class="flex items-center justify-center gap-2 text-xs spec opacity-60 mb-2">
+          {frontmatter.location && <span>{frontmatter.location}</span>}
+          {frontmatter.location && frontmatter.date && <span>·</span>}
+          <time datetime={frontmatter.date}>{frontmatter.date}</time>
+        </div>
+        <h1 class="text-4xl sm:text-3xl font-bold tracking-tight mb-4">{frontmatter.title}</h1>
+        {frontmatter.description && (
+          <p class="text-base opacity-80 leading-relaxed">{frontmatter.description}</p>
+        )}
+      </header>
+
+      {frontmatter.cover && (
+        <div class="mb-12">
+          <PhotoFigure
+            src={frontmatter.cover}
+            alt={frontmatter.title}
+            camera={frontmatter.camera}
+            lens={frontmatter.lens}
+            focalLength={frontmatter.focalLength}
+            aperture={frontmatter.aperture}
+            shutter={frontmatter.shutter}
+            iso={frontmatter.iso}
+          />
+        </div>
+      )}
+
+      <main class="prose max-w-2xl mx-auto mb-16">
+        <Content />
+      </main>
+
+      <footer class="pt-8 border-top flex justify-between items-center text-xs spec opacity-60">
+        <a href="/" class="hover:underline">&larr; Back to stories</a>
+        <span>Published with Standard</span>
+      </footer>
+    </div>
+  </body>
+</html>

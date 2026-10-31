@@ -30,7 +30,7 @@ The `stnd` scaffolding CLI — bootstrap a new Standard project (digital garden,
 
 ```bash
 stnd new <name>                      # Bootstrap a new project (prompts for template if omitted)
-stnd new <name> -t <template>        # Specify template: garden, landing, blog
+stnd new <name> -t <template>        # Specify template: garden, landing, blog, photo
 stnd module <name>                   # Scaffold a vertical slice in the current project
 stnd check [path] [options]          # Audit components for semantic purity, styles & framework rules
 stnd help                            # Show usage

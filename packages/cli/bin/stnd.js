@@ -23,7 +23,7 @@ Check Options:
   --compact                    Single-line output format
 
 Options:
-  -t, --template <name>        Template to use: garden, landing, blog (default: garden)
+  -t, --template <name>        Template to use: garden, landing, blog, photo (default: garden)
 
 Aliases:
   create → new       slice → module       doctor → check       audit → check
