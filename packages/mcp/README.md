@@ -32,7 +32,14 @@ The **Standard Framework MCP Server** (Model Context Protocol). It guides humans
   - `stnd://framework/hooks` — Unified Hooks system reference (`runHook`, `runPipeline`, UI slots `<Hook />`, Action extensions, and the `server: true` rule).
   - `stnd://framework/tokens` — Live extract of all official CSS variables and OKLCH color roles from `@stnd/styles`.
   - `stnd://framework/utilities` — Standard HTML utility classes (Swiss grid `1-12`, hybrid spacing scale, typographic steps, borders, elevation) and semantic component vocabulary (`button`, `article.card`, `.btn-group`, `.badge`, `.tag`).
+  - `stnd://crafts/all` — The Three Crafts overview (Writer, Builder, Craftsman) with mental models and constraints.
+  - `stnd://crafts/writer` — Master Blueprint for Writers (Markdown conventions, frontmatter lifecycle, digital garden).
+  - `stnd://crafts/builder` — Master Blueprint for Builders (vertical slices, Cloudflare edge, 8 laws).
+  - `stnd://crafts/craftsman` — Master Blueprint for Craftsmen (OKLCH tokens, 1rlh harmonics, live Workshop `]`).
+  - `stnd://cookbook/all` — The progressive cookbook recipes (0 to 7) with scaffolding commands and topologies.
 - **Tools**:
+  - `stnd_get_craft_guide` — Retrieve the architectural blueprint, rules, and commands for a craft persona (`writer`, `builder`, `craftsman`).
+  - `stnd_get_cookbook_recipe` — Look up progressive cookbook recipes (`patterns`, `landing`, `blog`, `add-anything`, `garden`, `intention`, `photo`).
   - `stnd_get_utilities` — Search HTML utilities and semantic component patterns with markup examples.
   - `stnd_get_tokens` — Search design tokens by category (`color`, `token`, `typography`, `grid`) or keyword.
   - `stnd_get_hooks_info` — Retrieve signatures and rules for logic hooks, pipelines, and action extensions.

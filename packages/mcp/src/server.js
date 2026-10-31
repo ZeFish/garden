@@ -5,6 +5,8 @@ import { LAWS, CONVENTIONS } from "@stnd/diagnostics/laws";
 import { HOOKS_SPEC } from "./data/hooks.js";
 import { extractTokens } from "./data/tokens.js";
 import { UTILITIES, getUtilitiesByCategory } from "./data/utilities.js";
+import { CRAFTS, getCraftGuide } from "./data/crafts.js";
+import { COOKBOOK_RECIPES, getCookbookRecipe } from "./data/cookbook.js";
 import { auditApplication } from "./auditors/app-auditor.js";
 import { auditModule } from "./auditors/module-auditor.js";
 import { lintMarkup } from "./auditors/style-auditor.js";
@@ -77,6 +79,78 @@ export function createServer() {
         {
           uri: uri.href,
           text: JSON.stringify(UTILITIES, null, 2),
+          mimeType: "application/json"
+        }
+      ]
+    })
+  );
+
+  // 5. The Three Crafts (Master Blueprints)
+  server.resource(
+    "crafts",
+    "stnd://crafts/all",
+    async (uri) => ({
+      contents: [
+        {
+          uri: uri.href,
+          text: JSON.stringify(CRAFTS, null, 2),
+          mimeType: "application/json"
+        }
+      ]
+    })
+  );
+
+  server.resource(
+    "craft-writer",
+    "stnd://crafts/writer",
+    async (uri) => ({
+      contents: [
+        {
+          uri: uri.href,
+          text: JSON.stringify(CRAFTS.writer, null, 2),
+          mimeType: "application/json"
+        }
+      ]
+    })
+  );
+
+  server.resource(
+    "craft-builder",
+    "stnd://crafts/builder",
+    async (uri) => ({
+      contents: [
+        {
+          uri: uri.href,
+          text: JSON.stringify(CRAFTS.builder, null, 2),
+          mimeType: "application/json"
+        }
+      ]
+    })
+  );
+
+  server.resource(
+    "craft-craftsman",
+    "stnd://crafts/craftsman",
+    async (uri) => ({
+      contents: [
+        {
+          uri: uri.href,
+          text: JSON.stringify(CRAFTS.craftsman, null, 2),
+          mimeType: "application/json"
+        }
+      ]
+    })
+  );
+
+  // 6. Progressive Cookbook Recipes
+  server.resource(
+    "cookbook",
+    "stnd://cookbook/all",
+    async (uri) => ({
+      contents: [
+        {
+          uri: uri.href,
+          text: JSON.stringify(COOKBOOK_RECIPES, null, 2),
           mimeType: "application/json"
         }
       ]
@@ -253,6 +327,42 @@ export function createServer() {
             issuesCount: issues.length,
             issues
           }, null, 2)
+        }]
+      };
+    }
+  );
+
+  // Tool 8: Query Craft Master Blueprint
+  server.tool(
+    "stnd_get_craft_guide",
+    "Returns the architectural blueprint, mental model, and specific laws for a craft persona (writer, builder, craftsman).",
+    {
+      craft: z.enum(["writer", "builder", "craftsman"]).optional().describe("The craft persona: 'writer' (Markdown & vault), 'builder' (modules & Cloudflare edge), or 'craftsman' (design tokens & 1rlh rhythm)")
+    },
+    async ({ craft }) => {
+      const result = getCraftGuide(craft);
+      return {
+        content: [{
+          type: "text",
+          text: JSON.stringify(result || { error: `Craft '${craft}' not found` }, null, 2)
+        }]
+      };
+    }
+  );
+
+  // Tool 9: Query Progressive Cookbook Recipe
+  server.tool(
+    "stnd_get_cookbook_recipe",
+    "Looks up a progressive Standard cookbook recipe (patterns, landing, blog, add-anything, garden, intention, photo) with CLI commands and architectural patterns.",
+    {
+      recipe: z.string().describe("Recipe key or keyword: 'patterns', 'landing', 'blog', 'add-anything', 'garden', 'intention', 'photo'")
+    },
+    async ({ recipe }) => {
+      const result = getCookbookRecipe(recipe);
+      return {
+        content: [{
+          type: "text",
+          text: JSON.stringify(result || { error: `Recipe '${recipe}' not found. Available: patterns, landing, blog, add-anything, garden, intention, photo` }, null, 2)
         }]
       };
     }

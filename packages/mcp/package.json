@@ -13,6 +13,8 @@
     "./data/hooks": "./src/data/hooks.js",
     "./data/tokens": "./src/data/tokens.js",
     "./data/utilities": "./src/data/utilities.js",
+    "./data/crafts": "./src/data/crafts.js",
+    "./data/cookbook": "./src/data/cookbook.js",
     "./auditors/style-auditor": "./src/auditors/style-auditor.js",
     "./auditors/markdown-auditor": "./src/auditors/markdown-auditor.js"
   },
@@ -44,7 +46,7 @@
   },
   "scripts": {
     "start": "node bin/stnd-mcp.js",
-    "test": "node tests/test-audit.js"
+    "test": "node tests/test-audit.js && node tests/test-crafts-cookbook.js"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.1",
