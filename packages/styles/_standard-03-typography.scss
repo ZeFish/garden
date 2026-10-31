@@ -222,7 +222,7 @@ h6 {
  * @property mark Highlight mark element with optical trim padding and theme tinting.
  * @property kbd Keyboard keycap with raised shadow and monospace font.
  * @property a:hover Color and underline accent transition for hyperlinks.
- * @property a[target="_blank"] External link with automatic arrow indicator (`↗`).
+ * @property .prose p a[target="_blank"] External link in prose paragraphs with automatic arrow indicator (`↗`).
  * @property a.internal-link A `target="_blank"` link that is on the same site: it opts out of the external arrow.
  *
  * @example html - Inline text elements
@@ -277,7 +277,8 @@ a:hover {
     color var(--transition);
 }
 
-a[target="_blank"]:not(.internal-link)::after {
+:where(.prose) p a[target="_blank"]:not(.internal-link)::after,
+.prose p a[target="_blank"]:not(.internal-link)::after {
   content: "↗";
   display: inline-block;
   font-size: var(--scale-d3);
@@ -286,7 +287,8 @@ a[target="_blank"]:not(.internal-link)::after {
   transition: all var(--transition-fast);
   text-decoration: none;
 }
-a[target="_blank"]:not(.internal-link):hover::after {
+:where(.prose) p a[target="_blank"]:not(.internal-link):hover::after,
+.prose p a[target="_blank"]:not(.internal-link):hover::after {
   color: var(--color-link);
 }
 
