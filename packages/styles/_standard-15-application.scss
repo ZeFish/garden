@@ -116,7 +116,7 @@
   --panel-top: calc(var(--panel-inset) + env(safe-area-inset-top, 0px));
   --panel-padding: var(--panel-inset);
   --panel-radius: calc(var(--window-radius, 17px) - var(--panel-inset));
-  --panel-edge: inset 0 0 0 1px var(--color-highlight);
+  --panel-edge: inset 0 0 0 1px var(--color-border);
   --panel-pad: var(--panel-padding, var(--space-d2));
 
   box-sizing: border-box;

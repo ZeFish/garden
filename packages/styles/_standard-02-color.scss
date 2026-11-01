@@ -429,10 +429,7 @@
     var(--color-light-border, oklch(from var(--color-light-foreground) l c h / 0.1)),
     var(
       --color-dark-border,
-      oklch(
-        from var(--color-dark-background) calc(l * 0.25) calc(c * 0.5)
-          calc(h - 15) / 0.25
-      )
+      oklch(from var(--color-dark-foreground) min(1, calc(l + 0.05)) c h / 0.11)
     )
   );
 

@@ -826,7 +826,6 @@
   /* Header */
   header {
     padding: 0 var(--space-d2);
-    background-color: var(--color-surface-raised);
     border-block-end: var(--border);
     position: relative;
     z-index: var(--z-base);
