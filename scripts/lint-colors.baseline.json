@@ -1,7 +1,6 @@
 {
   "apps/avelo-stat/modules/dashboard/components/Dashboard.svelte": 2,
   "apps/avelo-stat/modules/stations/components/StationDetailView.svelte": 2,
-  "apps/avelo-stat/modules/velo/components/BikeDetailView.svelte": 2,
   "apps/obsidian-chisel/styles.css": 1,
   "apps/obsidian-standard-garden/src/features/feed/styles.css": 10,
   "apps/obsidian-standard-garden/src/features/mycelium/styles.css": 3,
