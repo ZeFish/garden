@@ -144,8 +144,8 @@
   --opacity-subdued: 0.85;
   --opacity-faint: 0.5;
   --radius: var(--trim);
-  --radius-sm: 4px;
-  --radius-lg: 12px;
+  --radius-sm: max(calc(var(--radius) / 2), 4px);
+  --radius-lg: min(calc(var(--radius) * 2), var(--space));
   --radius-full: 9999px;
 
   /**
