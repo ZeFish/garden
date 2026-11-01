@@ -376,7 +376,7 @@ a.btn:disabled {
   color: var(--color-accent);
   border-radius: 999px;
   border: none;
-  box-shadow: var(--shadow);
+  box-shadow: var(--shadow-ring), var(--shadow);
   text-decoration: none;
   user-select: none;
   transition: all var(--transition-fast);
@@ -877,7 +877,7 @@ a.badge.accent:hover,
   background-color: var(--color-surface);
   transition: all var(--transition);
   border-radius: var(--radius);
-  border: none;
+  border: var(--border);
   overflow: hidden;
 
   &.hero {

@@ -679,7 +679,8 @@
   color: var(--color-warning) !important;
 }
 
-.error {
+.error,
+.danger {
   color: var(--color-error) !important;
 }
 
