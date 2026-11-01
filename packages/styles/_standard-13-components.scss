@@ -878,6 +878,7 @@ a.badge.accent:hover,
   transition: all var(--transition);
   border-radius: var(--radius);
   border: none;
+  overflow: hidden;
 
   &.hero {
     border-radius: 0;
