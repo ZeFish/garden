@@ -82,8 +82,10 @@
     column && sort.direction !== "none" ? `${column.label ?? column.header ?? column.key}, ${text[sort.direction]}` : "",
   );
 
-  const identify = (row, index) =>
-    typeof rowKey === "function" ? rowKey(row) : rowKey ? row?.[rowKey] : index;
+  const identify = (row, index) => {
+    const key = typeof rowKey === "function" ? rowKey(row, index) : rowKey ? row?.[rowKey] : index;
+    return key ?? index;
+  };
   const read = (row, col) => (col.accessor ? col.accessor(row) : row?.[col.key]);
   const isSortable = (col) => col.sortable !== false;
   const ariaSort = (col) => (isSortable(col) ? (sort.key === col.key ? sort.direction : "none") : undefined);
