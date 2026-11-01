@@ -64,7 +64,7 @@
   --titlebar-height: 41.5px;
   --panel-width: var(--space-10, 20rem);
   /* A folded rail: an icon column plus the pane's own padding. */
-  --panel-rail: calc(var(--space-2) + var(--space-half) + var(--space-d4));
+  --panel-rail: calc(var(--space) + var(--space-half) + var(--space-d4));
   --panel-left-width: 0px;
   --panel-right-width: 0px;
   --page-padding-left: var(--page-padding);
