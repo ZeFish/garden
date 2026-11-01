@@ -381,9 +381,7 @@ a.btn:disabled {
   user-select: none;
   transition: all var(--transition-fast);
 
-  :hover {
-      box-shadow: var(--shadow);
-  }
+
 
   &.small {
     font-size: var(--scale-d3);
@@ -403,6 +401,8 @@ a.btn:disabled {
     text-decoration-thickness: 0.112em;
   }
 }
+
+
 
 a.badge:hover,
 .badge a:hover {
@@ -446,6 +446,7 @@ a.badge.accent:hover,
   &:hover {
     color: var(--color-foreground);
     background: var(--color-surface-raised);
+    box-shadow: var(--shadow);
   }
 }
 
