@@ -221,9 +221,6 @@ textarea:focus {
   background: var(--color-surface);
 }
 
-label {
-  margin-block-start: var(--space);
-}
 
 label + :is(input, textarea, select) {
   margin-block-start: 0;
