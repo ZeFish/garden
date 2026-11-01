@@ -603,7 +603,7 @@
    * @category Foundation
    * @description Pre-composed border shorthand tokens for clean layout boundaries.
    *
-   * @property --border Standard border shorthand (`var(--stroke-width) solid var(--color-border)`).
+   * @property --border Standard border shorthand (`var(--stroke-width) inset var(--color-border)`).
    * @property --border-accent Tinted accent border shorthand.
    * @property --border-transparent Transparent layout placeholder border.
    */
