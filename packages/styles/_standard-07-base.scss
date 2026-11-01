@@ -125,16 +125,16 @@ main {
 /* Comfortable reading length for text elements — works everywhere,
    not just inside .prose. Images, tables, code blocks are not affected. */
 
-p,
-h1,
-h2,
-h3,
-h4,
-h5,
-h6,
-li,
-div.callout,
-summary {
+.prose p,
+.prose h1,
+.prose h2,
+.prose h3,
+.prose h4,
+.prose h5,
+.prose h6,
+.prose li,
+.prose div.callout,
+.prose summary {
   max-width: var(--prose-width);
 }
 p:has(img),
