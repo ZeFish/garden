@@ -381,6 +381,10 @@ a.btn:disabled {
   user-select: none;
   transition: all var(--transition-fast);
 
+  :hover {
+      box-shadow: var(--shadow);
+  }
+
   &.small {
     font-size: var(--scale-d3);
   }
@@ -436,6 +440,7 @@ a.badge.accent:hover,
 .badge.ghost {
   background-color: transparent;
   border-color: transparent;
+  box-shadow: none;
   color: var(--color-muted);
 
   &:hover {
