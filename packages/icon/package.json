@@ -7,6 +7,7 @@
     "./tokens": "./tokens.js",
     "./client": "./client.js",
     "./resolve.server": "./resolve.server.js",
+    "./embedded": "./embedded.js",
     "./integration": "./integration.js",
     "./Icon.astro": "./Icon.astro",
     "./Icon.svelte": "./Icon.svelte",

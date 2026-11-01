@@ -4,7 +4,8 @@ import * as fs from "fs/promises";
 import * as fsSync from "fs";
 import { getIconData, iconToSVG, iconToHTML, replaceIDs } from "@iconify/utils";
 
-import { embeddedIcons } from "./embedded.js";
+import { embeddedIcons, embedIcons } from "./embedded.js";
+export { embedIcons };
 
 let __filename = "";
 let __dirname = "";
@@ -65,15 +66,6 @@ const cache = new Map();
  */
 const misses = new Map();
 const RETRY_AFTER_MS = 30_000;
-
-/**
- * Add icons to the in-memory set, for a runtime without a filesystem (Cloudflare Workers): an app
- * embeds the icons it renders so none is fetched from the Iconify API during a request.
- * @param {Record<string, string>} icons  `prefix:name` → SVG markup
- */
-export function embedIcons(icons) {
-  Object.assign(embeddedIcons, icons);
-}
 
 /**
  * All icon identifiers resolved during this build / server session.

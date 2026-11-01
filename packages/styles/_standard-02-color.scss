@@ -572,14 +572,14 @@
      the CSS property (as `--color-border-strong` is) because `muted` already
      means a text level here. The status colour at 12 % and 30 %, so they sit
      on any surface in both schemes; the full colour stays the text and icon. */
-  --color-success-background: oklch(from var(--color-success) l c h / 0.12);
-  --color-success-border: oklch(from var(--color-success) l c h / 0.3);
-  --color-warning-background: oklch(from var(--color-warning) l c h / 0.3);
-  --color-warning-border: oklch(from var(--color-warning) l c h / 0.3);
-  --color-error-background: oklch(from var(--color-error) l c h / 0.3);
-  --color-error-border: oklch(from var(--color-error) l c h / 0.3);
-  --color-info-background: oklch(from var(--color-info) l c h / 0.3);
-  --color-info-border: oklch(from var(--color-info) l c h / 0.3);
+  --color-success-background: oklch(from var(--color-success) l c h / 0.1);
+  --color-success-border: oklch(from var(--color-success) l c h / 0.2);
+  --color-warning-background: oklch(from var(--color-warning) l c h / 0.1);
+  --color-warning-border: oklch(from var(--color-warning) l c h / 0.2);
+  --color-error-background: oklch(from var(--color-error) l c h / 0.1);
+  --color-error-border: oklch(from var(--color-error) l c h / 0.2);
+  --color-info-background: oklch(from var(--color-info) l c h / 0.1);
+  --color-info-border: oklch(from var(--color-info) l c h / 0.2);
 
   /* Scrim: the dimming layer Apple's Materials page puts behind clear Liquid
      Glass over bright content, 35 % black. Plain rgb() so it works everywhere. */

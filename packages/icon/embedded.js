@@ -28,3 +28,16 @@ export const embeddedIcons = {
   "ph:robot": `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><rect width="256" height="256" fill="none"/><rect x="32" y="56" width="192" height="160" rx="24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><rect x="72" y="144" width="112" height="40" rx="20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><line x1="148" y1="144" x2="148" y2="184" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><line x1="108" y1="144" x2="108" y2="184" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><line x1="128" y1="56" x2="128" y2="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><circle cx="84" cy="108" r="12"/><circle cx="172" cy="108" r="12"/></svg>`,
   "ph:palette": `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><rect width="256" height="256" fill="none"/><path d="M201.55,130.34a16,16,0,0,0-15.65,13.27,24,24,0,0,1-23.7,20.39H144a16,16,0,0,0-16,16,40,40,0,0,1-40,40H80A48,48,0,0,1,32,172C32,101.31,78.27,44,135.19,44c48.47,0,88.81,41.25,88.81,90.66A23.58,23.58,0,0,1,201.55,130.34Z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><circle cx="76" cy="124" r="12"/><circle cx="108" cy="84" r="12"/><circle cx="164" cy="84" r="12"/></svg>`,
 };
+
+/**
+ * Add icons to the in-memory set, safe for both client and server:
+ * an app embeds the icons it renders so none is fetched over the network
+ * and client hydration matches SSR DOM perfectly.
+ * @param {Record<string, string>} icons  `prefix:name` → SVG markup
+ */
+export function embedIcons(icons) {
+  if (icons && typeof icons === "object") {
+    Object.assign(embeddedIcons, icons);
+  }
+}
+
