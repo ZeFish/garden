@@ -81,6 +81,7 @@
 table {
   border-collapse: collapse;
   width: 100%;
+  border-radius: var(--radius);
 }
 
 /* padding/margin on <tr> have no effect — table rows don't support box
