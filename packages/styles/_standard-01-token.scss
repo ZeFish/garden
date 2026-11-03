@@ -561,7 +561,7 @@
   [data-theme] {
     --optical-ratio: var(--ratio-mobile, var(--ratio-halfstep));
     --font-size: var(--font-size-mobile);
-    --page-padding: var(--page-padding-mobile, var(--space-d2)) !important;
+    --page-padding: var(--page-padding-mobile, var(--space)) !important;
     --prose-full: 0px !important;
     --prose-wide: 0px !important;
     --prose-inset: 0px !important;
