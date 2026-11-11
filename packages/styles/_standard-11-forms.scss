@@ -84,7 +84,8 @@
 fieldset {
   display: grid;
   gap: 0;
-  border: var(--border);
+  border: none;
+  box-shadow: var(--shadow-border);
   border-radius: var(--radius);
   padding: var(--space) !important;
   background: color-mix(

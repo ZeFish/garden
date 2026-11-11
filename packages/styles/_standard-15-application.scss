@@ -234,7 +234,7 @@
 }
 
 .list.divided > :not(:last-child) {
-  border-bottom: var(--border);
+  box-shadow: var(--shadow-border-bottom);
 }
 
 /* A row: a link, a button or a label with an icon. Hover and selection are

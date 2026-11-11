@@ -599,14 +599,14 @@
    * @category Foundation
    * @description Pre-composed border shorthand tokens for clean layout boundaries.
    *
-   * @property --border Standard border shorthand (`var(--stroke-width) inset var(--color-border)`).
+   * @property --border Standard border shorthand (`var(--stroke-width) solid var(--color-border)`).
    * @property --border-accent Tinted accent border shorthand.
    * @property --border-transparent Transparent layout placeholder border.
    */
   --border-transparent: var(--stroke-width) solid transparent;
   --border-accent: var(--stroke-width) solid
     oklch(from var(--color-accent) l c h / 0.07);
-  --border: var(--stroke-width) inset var(--color-border);
+  --border: var(--stroke-width) solid var(--color-border);
 }
 
 /* =====================================================================

@@ -185,7 +185,7 @@ ol:where(.flex, [style*="display: flex"], [style*="display:flex"]) li {
   font-size: var(--scale-d5);
   color: var(--color-subtle);
   background: var(--color-surface-sunken);
-  border: var(--border);
+  box-shadow: var(--shadow-border);
   border-radius: var(--radius-sm);
   padding: 0 var(--trim);
   margin-inline-end: var(--space-d6);

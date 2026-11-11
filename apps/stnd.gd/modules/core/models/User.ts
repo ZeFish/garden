@@ -62,7 +62,7 @@ export interface UserPreferences {
 
 const DEFAULT_PREFERENCES: UserPreferences = {
   theme: "",
-  colorMode: "light",
+  colorMode: "auto",
   uiLanguage: "en",
 };
 
@@ -257,7 +257,7 @@ export default class User {
               dbPrefs.theme = settingsData.theme || "";
             }
             if (settingsData.colorMode !== undefined) {
-              dbPrefs.colorMode = settingsData.colorMode || "light";
+              dbPrefs.colorMode = settingsData.colorMode || "auto";
             }
             if (settingsData.uiLanguage !== undefined) {
               dbPrefs.uiLanguage = String(settingsData.uiLanguage || "en");

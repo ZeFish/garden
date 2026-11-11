@@ -50,7 +50,6 @@ iframe,
   box-shadow: var(--shadow);
   background: var(--color-surface);
   max-height: 80vh;
-  border: var(--border);
 }
 
 /* =========================== */
@@ -63,8 +62,7 @@ iframe,
   max-width: 100%;
   overflow: hidden;
   border-radius: var(--radius);
-  box-shadow: var(--shadow);
-  border: var(--border);
+  box-shadow: var(--shadow-border), var(--shadow);
   background: var(--color-surface);
 
   iframe,
@@ -153,12 +151,14 @@ figcaption {
   /* Your cosmetic classes for adding/removing borders are preserved */
   img.fx {
     border-radius: var(--radius);
-    border: var(--border);
+    outline: var(--border);
+    outline-offset: calc(var(--stroke-width) * -1);
   }
 
   img.nofx {
     border-radius: unset;
     border: unset;
+    outline: unset;
     box-shadow: unset;
   }
 }

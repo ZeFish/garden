@@ -351,7 +351,7 @@
    page prose. Used by ```example fences (@stnd/press) and the manual's CSS
    reference. */
 .stnd-doc-live {
-  border: var(--border);
+  box-shadow: var(--shadow-border);
   border-radius: var(--radius);
   padding: var(--space);
   background: var(--color-surface);
