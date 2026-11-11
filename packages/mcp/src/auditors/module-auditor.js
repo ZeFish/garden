@@ -68,7 +68,7 @@ function auditManifestHooks(manifestContent, manifestPath, issues) {
   const hookLines = hooksBlock.split("\n");
 
   for (const line of hookLines) {
-    if (/(launcher:|graft:|:action)\s*[:=]/.test(line) && /server:\s*true/.test(line)) {
+    if (/(launcher:|selection:|:action)\s*[:=]/.test(line) && /server:\s*true/.test(line)) {
       issues.push({
         file: manifestPath,
         rule: "hook_server_flag_on_action",

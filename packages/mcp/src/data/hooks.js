@@ -43,7 +43,7 @@ export const HOOKS_SPEC = {
         { name: "header:top", description: "Global announcement or banner above header" },
         { name: "header:actions", description: "Right-hand action buttons in header" },
         { name: "footer:bottom", description: "Bottom copyright, credits, or status" },
-        { name: "stnd:client", description: "Global client-side dialogs and drop zones (e.g., GlobalDropZone, DialogManager, GraftToolbar)" },
+        { name: "stnd:client", description: "Global client-side dialogs and drop zones (e.g., GlobalDropZone, DialogManager, SelectionToolbar)" },
         { name: "editor-toolbar", description: "Additional toolbar buttons in the note editor" },
         { name: "core:sidebar", description: "stnd.build: the shell's Base layout opens the zone, the manual module fills it with its sidebar — core never imports the manual (Law #4)" }
       ]
@@ -53,12 +53,12 @@ export const HOOKS_SPEC = {
       name: "Action Hook / Command Palette",
       fileExtensions: [".js", ".ts", ".svelte", ".astro"],
       executionModel: "Interactive actions surfaced in Command Palette (Cmd+K / ::) or context selection menus. Classified as action extensions, not general logic hooks.",
-      prefixes: ["launcher:", "graft:"],
+      prefixes: ["launcher:", "selection:"],
       suffixes: [":action", ":view"],
       commonExamples: [
         { name: "launcher:action", description: "Registers executable actions in the launcher (e.g., ::resume, ::export, ::cite, ::raw)" },
         { name: "launcher:view", description: "Registers custom modal views inside the launcher" },
-        { name: "graft:action", description: "Selection toolbar actions when highlighting text on a note (e.g. quote, cite)" }
+        { name: "selection:action", description: "Selection toolbar actions when highlighting text on a note (e.g. quote, cite)" }
       ]
     }
   ],

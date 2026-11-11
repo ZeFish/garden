@@ -1,10 +1,10 @@
 /**
- * Graft action for graft-cite: Quote Selection.
+ * Selection action for cite: Quote Selection.
  * Creates a new note quoting the selected text and citing the source note via a wikilink.
  */
 import Log from "@stnd/log";
 
-const log = Log({ scope: "cite-graft" });
+const log = Log({ scope: "cite-quote" });
 
 export default {
   filter: (selection) =>

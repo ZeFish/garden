@@ -7,17 +7,16 @@
   import Icon from "@stnd/icon/Icon.svelte";
 
   /**
-   * THE GRAFT TOOLBAR (Layer 4) - Svelte 5 Edition
-   * Listens for text selection and offers Spore actions.
+   * SELECTION TOOLBAR - Svelte 5
+   * Listens for text selection inside a note and offers registered `selection:action` buttons.
    */
 
   let selection = $state<string | null>(null);
   let coords = $state({ x: 0, y: 0 });
-  let activeModules = $state<any[]>([]);
+  let activeActions = $state<any[]>([]);
   let user = $state(userStore.get());
 
   const handleSelect = () => {
-    // 1. Get Selection
     const activeSelection = window.getSelection();
     if (!activeSelection || activeSelection.isCollapsed) {
       selection = null;
@@ -30,7 +29,7 @@
       return;
     }
 
-    // 1b. Restrict toolbar strictly to note reading context (.prose.note / main.note)
+    // Restrict toolbar strictly to note reading context (.prose.note / main.note)
     const range = activeSelection.getRangeAt(0);
     const container =
       range.commonAncestorContainer instanceof HTMLElement
@@ -42,48 +41,47 @@
       return;
     }
 
-    // 2. Ask the Graft Actions: "Who wants this text?"
-    // Filter modules using standard permission check and graft capability
-    const graftActions = extensions["graft:action"] || [];
-    const graftModules = graftActions
-      .map((entry) => {
-        const moduleMeta = modulesMetadata.find((m) => m.id === entry.moduleId) || {};
-        return { entry, moduleMeta };
+    // Collect actions from `selection:action` hook
+    const registeredActions = extensions["selection:action"] || [];
+    const matchingActions = registeredActions
+      .map((entry, index) => {
+        const moduleMeta =
+          modulesMetadata.find((m) => m.id === entry.moduleId) || {};
+        return { entry, moduleMeta, index };
       })
       .filter(({ moduleMeta }) => isModuleAllowed(moduleMeta, user || {}))
       .filter(({ entry }) => {
         const handler = entry.action?.default || entry.action;
         return handler && (!handler.filter || handler.filter(text));
       })
-      .map(({ entry }) => {
+      .map(({ entry, index }) => {
         const handler = entry.action?.default || entry.action;
+        const label = entry.meta?.label || "Quote";
         return {
+          key: `${entry.moduleId}:${label}:${index}`,
           id: entry.moduleId,
-          label: entry.meta?.label || "Quote",
+          label,
           icon: entry.meta?.icon,
           action: handler.action || handler,
         };
       });
 
-    if (graftModules.length === 0) {
+    if (matchingActions.length === 0) {
       selection = null;
       return;
     }
 
-    // 3. Position the toolbar
     try {
-      const range = activeSelection.getRangeAt(0);
       const rect = range.getBoundingClientRect();
 
-      // Center above selection, account for scroll
       coords = {
         x: rect.left + rect.width / 2 + window.scrollX,
         y: rect.top + window.scrollY - 10,
       };
 
       selection = text;
-      activeModules = graftModules;
-    } catch (e) {
+      activeActions = matchingActions;
+    } catch {
       selection = null;
     }
   };
@@ -106,31 +104,32 @@
 
 {#if selection}
   <div
-    class="standard-graft-toolbar"
+    class="stnd-selection-toolbar"
     style="top: {coords.y}px; left: {coords.x}px;"
   >
-    {#each activeModules as module (module.id)}
-      <button type="button"
-        class="graft-button"
+    {#each activeActions as item (item.key)}
+      <button
+        type="button"
+        class="selection-btn"
         onclick={(e) => {
           e.preventDefault();
           e.stopPropagation();
-          module.action(selection);
+          item.action(selection);
           selection = null;
           window.getSelection()?.removeAllRanges();
         }}
       >
-        {#if module.icon}
-          <Icon icon={module.icon} class="graft-icon" />
+        {#if item.icon}
+          <Icon icon={item.icon} class="selection-icon" />
         {/if}
-        <span class="graft-label">{module.label}</span>
+        <span class="selection-label">{item.label}</span>
       </button>
     {/each}
   </div>
 {/if}
 
 <style>
-  .standard-graft-toolbar {
+  .stnd-selection-toolbar {
     position: absolute;
     transform: translate(-50%, -100%);
     z-index: var(--z-dropdown);
@@ -145,7 +144,7 @@
     animation: scaleIn 0.15s ease-out;
   }
 
-  .graft-button {
+  .selection-btn {
     cursor: pointer;
     background: transparent;
     border: none;
@@ -157,16 +156,18 @@
     gap: var(--space-d4);
     border-radius: calc(var(--radius) / 2);
     color: var(--color-foreground);
-    transition: background var(--transition);
+    transition:
+      background-color var(--transition-fast),
+      color var(--transition-fast);
     white-space: nowrap;
   }
 
-  .graft-button:hover {
-    background: var(--color-surface);
+  .selection-btn:hover {
+    background: var(--color-surface-sunken);
     color: var(--color-accent);
   }
 
-  :global(.graft-icon) {
+  :global(.selection-icon) {
     font-size: 1.1rem;
   }
 

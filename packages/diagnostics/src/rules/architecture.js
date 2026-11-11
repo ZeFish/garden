@@ -160,7 +160,7 @@ export function lintModuleManifest(content, relativePath) {
   const lines = content.split("\n");
   lines.forEach((line, index) => {
     const lineNum = index + 1;
-    if (/(?:launcher:|graft:|:action)/.test(line) && /server:\s*true/.test(line)) {
+    if (/(?:launcher:|selection:|:action)/.test(line) && /server:\s*true/.test(line)) {
       issues.push(issue("ERR_HOOK_SERVER_ON_ACTION", {
         file: relativePath,
         line: lineNum,

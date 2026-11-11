@@ -29,13 +29,12 @@ Every feature is encapsulated as a vertical slice: its routes, actions, UI compo
 | `api` | Feature | `index.module.ts` | `/api/*` (me, publish, attachments, og, ai) | — | — | Edge REST API endpoints for clients, Obsidian sync, and AI helpers |
 | `billing` | Feature | `index.module.js` | `/api/webhooks/stripe` | `./actions.ts` | — | Stripe subscription lifecycle, checkout sessions, customer portal, tier management |
 | `cdn` | Feature | `index.module.ts` | `/cdn/[...path]` | — | — | R2 asset delivery proxy with cache headers sitting behind Cloudflare Images |
+| `cite` | Feature | `index.module.js` | — | — | `stnd:client` (SelectionToolbar), `launcher:action` (`::cite`), `selection:action` (Quote) | Floating text-selection toolbar, wikilink citation creation, and quote selection into new notes |
 | `continuity` | Feature | `index.module.js` | `/resume` | — | `scripts` (tracker), `launcher:action` (`::resume`) | Client-side last-page tracking and instant reading session resumption |
 | `domain-extended` | Feature | `index.module.js` | — | `./actions.ts` | — | Custom domain verification and Cloudflare for SaaS custom hostnames |
 | `editor` | Feature | `index.module.js` | `/writer/[...slug]` | — | — | Web writing environment, CodeMirror editor, and note editing interface |
 | `export` | Feature | `index.module.js` | `/[...slug]/md`, `.md`, `.txt` | — | `launcher:action` (`::export*`) | Markdown file downloads and ZIP archives with attachments |
 | `gallery` | Feature | `index.module.js` | — | — | `scripts` (selection), `styles`, `note:render` (server hook) | Photo essay interaction, multi-photo selection rings, and batch ZIP downloads |
-| `graft` | Feature | `index.module.js` | — | — | `stnd:client` (GraftToolbar) | Floating selection toolbar mounted on the garden reading surface |
-| `graft-cite` | Feature | `index.module.js` | — | — | `launcher:action` (`::cite`), `graft:action` (Quote) | Wikilink citation creation and quote grafting into new notes |
 | `guide` | Feature | `index.module.js` | `/guide`, `/guide/[...slug]` | — | — | User documentation, philosophy essays, and getting-started manual |
 | `launcher` | Feature | `index.module.js` | — | `store` (search, askPrompt) | `launcher:view` (10 views), `launcher:action` (8 action bundles) | Command Palette (`Cmd+K` / `::`), note search, settings, and modal views |
 | `moderator` | Feature | `index.module.js` | — | `./actions.ts` | — | Abuse reporting, moderation queue oversight, and content moderation |

@@ -1,8 +1,7 @@
 /**
- * Launcher action for graft-cite: ::cite → create a new note that wikilinks the
+ * Launcher action for cite: ::cite → create a new note that wikilinks the
  * current note, then open it in the editor. Registered via the manifest's
- * hooks["launcher:action"]. (The selection-toolbar `graft:` action stays in the
- * manifest — separate surface.)
+ * hooks["launcher:action"].
  */
 const citeCurrentNote = async () => {
   const { getCurrentSlug } = await import("@modules/core/client/urls");

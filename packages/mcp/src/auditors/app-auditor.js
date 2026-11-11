@@ -144,7 +144,7 @@ function extractHooksFromModule(modulePath, moduleName, registry) {
           hook: currentHook,
           module: moduleName,
           isServerOnly: currentTargetBuffer.includes("server: true"),
-          isAction: currentHook.startsWith("launcher:") || currentHook.startsWith("graft:") || currentHook.endsWith(":action")
+          isAction: currentHook.startsWith("launcher:") || currentHook.startsWith("selection:") || currentHook.endsWith(":action")
         });
       }
       currentHook = keyMatch[1];
@@ -159,7 +159,7 @@ function extractHooksFromModule(modulePath, moduleName, registry) {
       hook: currentHook,
       module: moduleName,
       isServerOnly: currentTargetBuffer.includes("server: true"),
-      isAction: currentHook.startsWith("launcher:") || currentHook.startsWith("graft:") || currentHook.endsWith(":action")
+      isAction: currentHook.startsWith("launcher:") || currentHook.startsWith("selection:") || currentHook.endsWith(":action")
     });
   }
 }

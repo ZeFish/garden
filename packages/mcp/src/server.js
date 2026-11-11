@@ -225,7 +225,7 @@ export function createServer() {
     "stnd_get_hooks_info",
     "Returns documentation, calling conventions, and rules for the Standard Unified Hooks system (runHook, runPipeline, UI slots, Action extensions, server: true rule).",
     {
-      hookType: z.string().optional().describe("Optional hook type: logic_fanout (runHook), logic_pipeline (runPipeline), ui_slot (<Hook />), action_extension (launcher:, graft:)")
+      hookType: z.string().optional().describe("Optional hook type: logic_fanout (runHook), logic_pipeline (runPipeline), ui_slot (<Hook />), action_extension (launcher:, selection:)")
     },
     async ({ hookType }) => {
       if (hookType) {
