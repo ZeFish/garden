@@ -18,7 +18,7 @@
   function shouldDisableDropZone() {
     const pathname = window.location.pathname;
     // Disable on /writer/* routes (the editor)
-    return pathname.startsWith("/writer");
+    return pathname === "/writer" || pathname.startsWith("/writer/");
   }
 
   onMount(() => {

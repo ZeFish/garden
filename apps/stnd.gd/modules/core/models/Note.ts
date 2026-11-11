@@ -595,10 +595,17 @@ export class Note extends StandardModel<NoteData, Root> {
         fields.push("password_hash = NULL");
       }
 
-      // Honor an explicit frontmatter permalink/slug — move the note if it
-      // resolves elsewhere (e.g. `permalink: "/"` → "" → the author's root
-      // note @user). Skip when another note already holds the target slug.
-      const desiredSlug = Note.resolveFrontmatterSlug(frontmatter);
+      // Honor an explicit frontmatter permalink/slug or caller-provided slug —
+      // move the note if it resolves elsewhere (e.g. `permalink: "/"` → "" →
+      // the author's root note @user, or when a note identified by nano_id is
+      // renamed in Obsidian). Skip when another note already holds the target slug.
+      const desiredSlug =
+        Note.resolveFrontmatterSlug(frontmatter) ??
+        (typeof updates.slug === "string"
+          ? updates.slug === "~root"
+            ? ""
+            : updates.slug
+          : null);
       if (desiredSlug != null && desiredSlug !== note.raw.slug) {
         const clash = await db
           .prepare(

@@ -18,7 +18,7 @@ The complete list of what the plugin offers. For how the pieces fit together, st
 <a id="settings"></a>
 ## Settings
 
-**Settings → Standard Garden** has four sections. Items marked ⌥ are hidden until you hold **⌥ Option** (Mac) or **Alt** while the settings are open.
+**Settings → Standard Garden** has four sections:
 
 ### Account
 **Connect to Garden** / **Sign out**, your garden's address with an **Online** button, and the four-figure summary (Local, Published, Views, Last Sync).
@@ -31,8 +31,9 @@ The complete list of what the plugin offers. For how the pieces fit together, st
 | **Sync direction** | *Push* (your vault wins — default) or *Two-way* (the newer side wins). See [Sync direction](/guide/publish/sync). |
 | **Panel top status indicator** | *Garden* (animated gradient), *Subtle* (thin line) or *Disabled* — for the panel's top accent and the bar at the bottom of each note. |
 | **Open in browser after publish** | Opens the live page as soon as a note is published. |
-| ⌥ **Publish status badge location** | Title bar (default), status bar, ribbon, or hidden. |
+| **Publish status badge location** | *Automatic* (status bar on desktop, note header on mobile), *Note header (title bar)*, *Bottom status bar*, *Left sidebar ribbon*, or *Hidden*. |
 | **Ignored folders** | Folders the Garden never looks at. See [Ignored folders](/guide/publish/sync#ignored-folders). |
+| **Follow up on online notes** | When a published note is deleted, moved into an ignored folder, or switched to `publish: false`, offers to remove it from your online garden too. |
 
 The **ⓘ** next to the Publication title opens the status and color guide.
 
@@ -41,9 +42,9 @@ The **ⓘ** next to the Publication title opens the status and color guide.
 |---|---|
 | **Standard Design System** | Renders your notes in Obsidian with the Garden's typography, rhythm and color. **Off by default**: it changes how every note looks, so you turn it on when you want it. |
 | **Editor suggestions** | Type `::` in a note to get suggestions for Garden syntax (cards, columns, callouts, galleries…). **Off by default.** Turning it off takes effect after a restart. |
-| **Default Theme** | The theme used by notes that don't set `theme:`. |
-| ⌥ **Clear theme cache** | Re-reads every theme stylesheet from your vault. |
-| ⌥ **CSS Hooks Reference** | Opens the [CSS & Rendering Hooks](/guide/style/css-hooks) page. |
+| **Default Theme** | The theme used by notes that don't set `theme:` (includes both curated Standard themes and any `type: theme` notes in your vault). |
+| **Clear theme & font cache** | Re-scans and reloads all custom `type: theme` and `type: font` notes defined in your vault. |
+| **CSS Hooks Reference** | Opens the [CSS & Rendering Hooks](/guide/style/css-hooks) page. |
 
 ### Mycelium
 Three switches, all described in [Resonances & Inquiries](/guide/explore/mycelium#resonances): **Enable Ghost Links (Option A)** (off by default), **Enable Linking Command** (on by default) and **Enable Compost Footer** (off by default). Ghost links and the Compost footer also have switches in the panel's **Roots** section.

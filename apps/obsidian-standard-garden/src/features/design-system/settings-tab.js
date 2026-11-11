@@ -37,11 +37,37 @@ class DesignSystemSettingTab extends PluginSettingTab {
             await this.plugin.saveSettings();
             // Off at startup means the feature was never built: build it now.
             if (value) await this.plugin.ensureDesign();
-            await this.plugin.design?.updateBodyClasses();
+            await this.plugin.design?.updateBodyClasses(true);
           })
       );
 
     const THEMES = require("../../themes.generated.js");
+    const availableThemes = this.plugin.design?.getAvailableThemes
+      ? this.plugin.design.getAvailableThemes()
+      : (() => {
+          const map = new Map();
+          for (const key of Object.keys(THEMES)) {
+            const id = key.trim().toLowerCase();
+            map.set(id, { id, source: "standard" });
+          }
+          for (const file of this.app.vault.getMarkdownFiles()) {
+            const fm = this.app.metadataCache.getFileCache(file)?.frontmatter;
+            if (!fm || String(fm.type || "").trim().toLowerCase() !== "theme")
+              continue;
+            const rawId =
+              fm.theme != null && String(fm.theme).trim()
+                ? String(fm.theme).trim()
+                : file.basename.trim();
+            const id = rawId.toLowerCase();
+            if (id && !map.has(id)) {
+              map.set(id, { id, source: "vault" });
+            }
+          }
+          return Array.from(map.values()).sort((a, b) =>
+            a.id.localeCompare(b.id),
+          );
+        })();
+
     new Setting(containerEl)
       .setName("Default Theme")
       .setDesc(
@@ -52,15 +78,16 @@ class DesignSystemSettingTab extends PluginSettingTab {
       )
       .addDropdown((dropdown) => {
         dropdown.addOption("", "None (Default)");
-        Object.keys(THEMES).forEach((themeName) => {
-          dropdown.addOption(themeName, themeName);
+        availableThemes.forEach((t) => {
+          const label = t.source === "vault" ? `${t.id} (vault)` : t.id;
+          dropdown.addOption(t.id, label);
         });
         dropdown
           .setValue(this.plugin.settings.defaultTheme || "")
           .onChange(async (value) => {
             this.plugin.settings.defaultTheme = value;
             await this.plugin.saveSettings();
-            this.plugin.design?.updateBodyClasses();
+            await this.plugin.design?.updateBodyClasses(true);
           });
       });
 
@@ -99,14 +126,18 @@ class DesignSystemSettingTab extends PluginSettingTab {
     containerEl.createEl("h2", { text: "Theme Cache & Diagnostics" });
 
     new Setting(containerEl)
-      .setName("Clear theme cache")
-      .setDesc("Forces the plugin to re-scan and reload all theme stylesheets defined in your vault.")
+      .setName("Clear theme & font cache")
+      .setDesc("Forces the plugin to re-scan and reload all theme and font notes defined in your vault.")
       .addButton((btn) =>
         btn.setButtonText("Clear Cache").onClick(async () => {
           this.plugin.settings.themeCache = {};
           await this.plugin.saveSettings();
-          await this.plugin.design?.updateBodyClasses();
-          new Notice("Theme cache cleared");
+          if (this.plugin.design?.clearCachesAndRebuild) {
+            await this.plugin.design.clearCachesAndRebuild();
+          } else {
+            await this.plugin.design?.updateBodyClasses();
+          }
+          new Notice("Theme and font caches cleared");
         })
       );
 

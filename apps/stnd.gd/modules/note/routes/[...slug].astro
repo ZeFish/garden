@@ -18,6 +18,7 @@ import Base from "@modules/core/layouts/Base.astro";
 import Icon from "@stnd/icon/Icon.astro";
 import { OBSIDIAN_PLUGIN_URL } from "@modules/core/models/pluginLinks";
 import Page404 from "@modules/core/routes/404.astro";
+import { isSystemPath } from "@modules/note/systemPaths";
 import { runPipeline } from "virtual:stnd/hooks";
 import Log from "@stnd/log";
 import type { Note as NoteType } from "@modules/core/models/Note";
@@ -43,13 +44,7 @@ if (!slug) {
 }
 
 // PRIORITY 0: Skip system / special paths
-const systemPaths = ['.well-known', '_astro', 'pro', 'terms', 'privacy', 'mycelium', '404', 'standard', '@fs', '@id', '@vite', 'node_modules'];
-const technicalExtensions = ['.js', '.css', '.map', '.json', '.webmanifest', '.wasm'];
-
-if (
-  systemPaths.some(p => slugPath.startsWith(p)) ||
-  technicalExtensions.some(ext => slugPath.endsWith(ext))
-) {
+if (isSystemPath(slugPath)) {
   return new Response(null, { status: 404 });
 }
 

@@ -19,16 +19,19 @@
     });
     try {
       const path = window.location.pathname;
+      const nonNotePaths = [
+        "/writer",
+        "/daily",
+        "/mycelium",
+        "/guide",
+        "/privacy",
+        "/terms",
+        "/pro",
+      ];
       isNotePage = Boolean(
         path &&
         path !== "/" &&
-        !path.startsWith("/writer") &&
-        !path.startsWith("/daily") &&
-        !path.startsWith("/mycelium") &&
-        !path.startsWith("/guide") &&
-        !path.startsWith("/privacy") &&
-        !path.startsWith("/terms") &&
-        !path.startsWith("/pro")
+        !nonNotePaths.some((p) => path === p || path.startsWith(`${p}/`))
       );
     } catch (_) {}
     return unsub;

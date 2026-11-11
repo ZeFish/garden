@@ -21,15 +21,22 @@ const SQUARES = [
   [13, 13], // bottom-right
 ];
 
+const SCALE = 78 / 21;
+const OFFSET = (100 - 21 * SCALE) / 2;
+
+function wrapGrid(body) {
+  return `<g transform="translate(${OFFSET} ${OFFSET}) scale(${SCALE})">${body}</g>`;
+}
+
 function square([x, y], filled) {
   return filled
-    ? `<rect x="${x}" y="${y}" width="8" height="8" fill="currentColor" stroke="none"/>`
-    : `<rect x="${x + 1}" y="${y + 1}" width="6" height="6" fill="none" stroke="currentColor" stroke-width="2"/>`;
+    ? `<rect x="${x}" y="${y}" width="8" height="8" rx="1.2" ry="1.2" fill="currentColor" stroke="none"/>`
+    : `<rect x="${x + 1}" y="${y + 1}" width="6" height="6" rx="0.8" ry="0.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>`;
 }
 
 function icon(pattern) {
   const body = SQUARES.map((s, i) => square(s, !!pattern[i])).join("");
-  return `<g transform="scale(${100 / 21})">${body}</g>`;
+  return wrapGrid(body);
 }
 
 // id → which squares are filled (TL, TR, BL, BR)
@@ -48,10 +55,10 @@ function loaderIcon() {
   const body = [0, 1, 3, 2] // TL, TR, BR, BL
     .map((i) => {
       const [x, y] = SQUARES[i];
-      return `<rect class="stnd-loader-sq" x="${x}" y="${y}" width="8" height="8" fill="currentColor" stroke="none"/>`;
+      return `<rect class="stnd-loader-sq" x="${x}" y="${y}" width="8" height="8" rx="1.2" ry="1.2" fill="currentColor" stroke="none"/>`;
     })
     .join("");
-  return `<g transform="scale(${100 / 21})">${body}</g>`;
+  return wrapGrid(body);
 }
 
 function registerBrandIcons(addIcon) {

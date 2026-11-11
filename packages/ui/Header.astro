@@ -53,7 +53,7 @@ function normalizePath(p = "") {
 function isActive(itemUrl: string) {
   const a = normalizePath(itemUrl);
   const b = normalizePath(currentUrl);
-  return a === "/" ? b === "/" : b.startsWith(a);
+  return a === "/" ? b === "/" : (b === a || b.startsWith(`${a}/`));
 }
 
 const safeItems = Array.isArray(items) ? items : [];

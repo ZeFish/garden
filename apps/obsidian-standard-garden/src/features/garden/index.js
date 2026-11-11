@@ -929,36 +929,61 @@ class GardenFeature {
   }
 
   // The address of a published note follows its filename, unless the user
-  // chose a permalink of their own. publishNote() locks `permalink` after the
-  // first push, so a rename could never change the address: here we tell a
-  // locked-from-the-filename permalink (equals the old name's slug) from a
-  // deliberate one, release the former, and remember the old address so it is
-  // removed online once the new one exists.
+  // chose a permalink of their own. When a note is renamed, release any
+  // auto-generated permalink and remember the old online address in
+  // `pendingSlugMoves` so it is removed online once the new address is published.
   async onNoteRenamed(file, oldPath) {
     if (!file?.path?.endsWith(".md")) return;
     const moves = (this.plugin.settings.pendingSlugMoves ||= {});
     const carried = moves[oldPath];
     if (carried) {
-      // Renamed again before being published: keep the original address to clean up.
       delete moves[oldPath];
-      moves[file.path] = carried;
-      await this.plugin.saveSettings();
+    }
+
+    const fm = this.app.metadataCache.getFileCache(file)?.frontmatter || {};
+    const oldBase = oldPath.split("/").pop().replace(/\.md$/, "");
+    const oldBaseSlug = slugify(oldBase);
+    const newBaseSlug = slugify(file.basename);
+    if (newBaseSlug === oldBaseSlug) {
+      if (carried) {
+        moves[file.path] = carried;
+        await this.plugin.saveSettings();
+      }
       return;
     }
-    const fm = this.app.metadataCache.getFileCache(file)?.frontmatter || {};
-    if (!fm["garden-url"]) return; // never published
-    const oldBase = oldPath.split("/").pop().replace(/\.md$/, "");
+
     const fmSlug = fm.permalink ?? fm.slug;
-    const oldSlug = fmSlug != null ? String(fmSlug).replace(/^\/+|\/+$/g, "") : slugify(oldBase);
-    if (!oldSlug || oldSlug !== slugify(oldBase)) return; // deliberate permalink: keep it
-    if (slugify(file.basename) === oldSlug) return; // moved folders only
-    moves[file.path] = oldSlug;
-    await this.plugin.saveSettings();
+    const currentSlug =
+      fmSlug != null ? String(fmSlug).replace(/^\/+|\/+$/g, "") : "";
+    const urlMatch = String(fm["garden-url"] || "").match(/\/@[^/]+\/(.+?)\/?$/);
+    const urlSlug = urlMatch ? decodeURIComponent(urlMatch[1]) : "";
+    const onlineSlug = carried || urlSlug || currentSlug || oldBaseSlug;
+
+    const isAutoSlug =
+      !currentSlug ||
+      currentSlug === oldBaseSlug ||
+      currentSlug === "readme";
+
+    if (!isAutoSlug) {
+      if (carried) {
+        moves[file.path] = carried;
+        await this.plugin.saveSettings();
+      }
+      return; // deliberate custom permalink: keep it
+    }
+
+    if (fm["garden-url"] || carried) {
+      moves[file.path] = onlineSlug;
+      await this.plugin.saveSettings();
+    }
+
     await this.app.fileManager.processFrontMatter(file, (f) => {
       delete f.permalink;
       delete f.slug;
       delete f["garden-url"];
-      delete f["garden-short"];
+      if (f.title && slugify(f.title) === oldBaseSlug) {
+        f.title = file.basename;
+      }
     });
   }
 
@@ -2051,27 +2076,38 @@ class GardenFeature {
     return null;
   }
 
-  getLiveUrl(file) {
-    const fm = this.app.metadataCache.getFileCache(file)?.frontmatter || {};
-    if (fm["garden-url"]) {
-      return String(fm["garden-url"]).trim();
-    }
-    const fmSlug = fm.permalink ?? fm.slug;
-    const basenameSlug = slugify(file.basename);
-    const resolved =
-      fmSlug != null ? String(fmSlug).replace(/^\/+|\/+$/g, "") : basenameSlug;
-
+  buildLiveUrlForSlug(resolvedSlug) {
+    const clean = String(resolvedSlug || "").replace(/^\/+|\/+$/g, "");
+    const slugPart = clean === "~root" ? "" : clean;
     const domain = this.getGardenDomain();
     if (domain) {
-      return resolved === ""
+      return slugPart === ""
         ? `https://${domain}`
-        : `https://${domain}/${resolved}`;
-    } else {
-      const base = "https://standard.garden";
-      return resolved === ""
-        ? `${base}/@${this.plugin.settings.apiUsername}`
-        : `${base}/@${this.plugin.settings.apiUsername}/${resolved}`;
+        : `https://${domain}/${slugPart}`;
     }
+    const base = "https://standard.garden";
+    return slugPart === ""
+      ? `${base}/@${this.plugin.settings.apiUsername}`
+      : `${base}/@${this.plugin.settings.apiUsername}/${slugPart}`;
+  }
+
+  getLiveUrl(file) {
+    const fm = this.app.metadataCache.getFileCache(file)?.frontmatter || {};
+    const fmSlug = fm.permalink ?? fm.slug;
+    const basenameSlug = slugify(file.basename);
+    if (fmSlug != null) {
+      const resolved = String(fmSlug).replace(/^\/+|\/+$/g, "");
+      if (!(resolved.toLowerCase() === "readme" && basenameSlug !== "readme")) {
+        return this.buildLiveUrlForSlug(resolved);
+      }
+    }
+    if (fm["garden-url"]) {
+      const url = String(fm["garden-url"]).trim();
+      if (!(/\/readme\/?$/i.test(url) && basenameSlug !== "readme")) {
+        return url;
+      }
+    }
+    return this.buildLiveUrlForSlug(basenameSlug);
   }
 
   viewLiveVersion(file) {
@@ -2574,14 +2610,24 @@ class GardenFeature {
     try {
       const content = preCalculatedContent !== null ? preCalculatedContent : await this.uploadContentImages(await this.readStamped(file), file, isBulk);
       // Résoudre le slug de la même façon que unpublishNote()/checkNoteStatus() :
-      // permalink > slug > basename. Sans cette priorité, publishNote() dérivait
-      // toujours du nom de fichier — renommer une note publiée créait une
-      // nouvelle adresse distante à chaque republish, laissant l'ancienne
-      // orpheline en ligne. downloadNewOnlineNotes() la re-téléchargeait ensuite
-      // comme "nouvelle" note, d'où les doublons locaux en "(1)", "(2)"...
+      // permalink > slug > basename.
+      // Exception : si `permalink: readme` provient d'un ancien fichier README.md
+      // qui a été renommé (ex. `Camping/Camping.md`), on utilise le nouveau nom
+      // de fichier et on met en file d'attente la suppression de l'adresse `/readme`.
       const fmBefore = this.app.metadataCache.getFileCache(file)?.frontmatter || {};
-      const fmSlugBefore = fmBefore.permalink ?? fmBefore.slug;
+      let fmSlugBefore = fmBefore.permalink ?? fmBefore.slug;
       const basenameSlug = slugify(file.basename);
+      if (
+        fmSlugBefore != null &&
+        String(fmSlugBefore).trim().toLowerCase() === "readme" &&
+        basenameSlug !== "readme"
+      ) {
+        const moves = (this.plugin.settings.pendingSlugMoves ||= {});
+        if (!moves[file.path]) {
+          moves[file.path] = "readme";
+        }
+        fmSlugBefore = null;
+      }
       const resolvedSlug =
         fmSlugBefore != null ? String(fmSlugBefore).replace(/^\/+|\/+$/g, "") : basenameSlug;
       const slug = resolvedSlug === "" ? "~root" : resolvedSlug;
@@ -2593,6 +2639,10 @@ class GardenFeature {
       const modifiedAt =
         fmBefore.modified ||
         (file.stat?.mtime ? new Date(file.stat.mtime).toISOString() : new Date().toISOString());
+      const shortMatch = String(fmBefore["garden-short"] || "").match(
+        /stnd\.gd\/([A-Za-z0-9_-]+)/,
+      );
+      const existingNanoId = shortMatch ? shortMatch[1] : undefined;
 
       const response = await fetchWithRetry(
         `${this.plugin.settings.apiUrl}/publish/${slugPath(slug)}`,
@@ -2606,6 +2656,7 @@ class GardenFeature {
             title: file.basename,
             content,
             slug,
+            nano_id: existingNanoId,
             created_at: createdAt,
             updated_at: modifiedAt,
           }),
@@ -2629,15 +2680,13 @@ class GardenFeature {
       }
 
       const data = await response.json().catch(() => null);
-      const liveUrl = this.getLiveUrl(file);
 
       await this.app.fileManager.processFrontMatter(file, (fm) => {
         delete fm.published; // Nettoyer les anciennes clés obsolètes
         delete fm.url_public;
-        fm["garden-url"] = liveUrl;
-        // Verrouiller le slug utilisé pour ce publish : un futur renommage du
-        // fichier ne doit plus faire dériver l'adresse distante (voir plus haut).
+        // Verrouiller le slug utilisé pour ce publish
         if (resolvedSlug !== "") fm.permalink = resolvedSlug;
+        fm["garden-url"] = this.buildLiveUrlForSlug(resolvedSlug);
         if (data && data.nano_id) {
           fm["garden-short"] = `https://stnd.gd/${data.nano_id}`;
         }

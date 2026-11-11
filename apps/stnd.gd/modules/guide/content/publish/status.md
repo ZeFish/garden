@@ -25,7 +25,7 @@ Every note carries one status. It is shown by the Garden mark in the note's titl
 | **Synced** | green | Live, and identical to your local note. |
 | **Modified** | sky blue, with a dot | Online, but you changed it locally since. Publish to update. |
 | **Outdated** | orange, with a dot | A newer version exists online (edited on the web or another device). Pull it, or force-publish yours. |
-| **Unpublished (online)** | red, with a dot | You set `publish: false`, but the note is still live. Unpublish it, or republish. |
+| **Still online** | red, with a dot | You set `publish: false`, but the note is still live. Remove it online, or republish. |
 | **To download** | orange | Online, but not in this vault (`↓ N` in the panel header). See [Notes to download](/guide/publish/sync#download). |
 
 The dot on the three last colored states means the note is waiting for you to do something, so the signal does not rest on color alone. **What do these colors mean?**, the last item of the mark's menu, shows this table inside Obsidian.
@@ -35,7 +35,7 @@ A synced note's **visibility** shows in its label and in the menu's grey line: *
 ## Settings
 
 - **Panel top status indicator** — the accent at the top of the panel *and* the bar at the bottom of each note: *Garden* (animated organic gradient), *Subtle* (a thin line) or *Disabled*.
-- **Publish status badge location** — title bar (default), status bar, ribbon, or hidden. Hold **⌥ Option** (Mac) or **Alt** while the settings are open to reveal it.
+- **Publish status badge location** — *Automatic* (status bar on desktop, note header on mobile), *Note header (title bar)*, *Bottom status bar*, *Left sidebar ribbon*, or *Hidden*.
 
 Hovering the mark shows its label, for example *Garden — Synced*.
 

@@ -158,12 +158,32 @@ export async function PUT({ params, request, locals }: any) {
       }
     }
 
-    // 5. Check if note already exists for this user + slug
-    const existing = await Note.load(root, `@${user.username}/${slug}`, {
-      incrementViews: false,
-      checkPermissions: false,
-      applyThemeDefaults: false,
-    });
+    // 5. Check if note already exists for this user (by nano_id first so
+    //    renaming a note in Obsidian updates its slug in-place without minting
+    //    a new nano_id or losing views/backlinks, then fallback to user + slug).
+    const shortMatch = String(
+      body.nano_id || parsedFm["garden-short"] || "",
+    ).match(/(?:stnd\.gd\/|^)([A-Za-z0-9_-]{5,16})$/);
+    const candidateNanoId = shortMatch ? shortMatch[1] : null;
+
+    let existing = null;
+    if (candidateNanoId) {
+      const byId = await Note.load(root, candidateNanoId, {
+        incrementViews: false,
+        checkPermissions: false,
+        applyThemeDefaults: false,
+      });
+      if (byId && byId.raw.owner_id === user.id) {
+        existing = byId;
+      }
+    }
+    if (!existing) {
+      existing = await Note.load(root, `@${user.username}/${slug}`, {
+        incrementViews: false,
+        checkPermissions: false,
+        applyThemeDefaults: false,
+      });
+    }
 
     let nanoId: string;
     let statusCode: number;
@@ -174,6 +194,7 @@ export async function PUT({ params, request, locals }: any) {
       const updated = await Note.update(root, existing.raw.nano_id, {
         content,
         title,
+        slug,
         created_at: body.created_at,
         updated_at: body.updated_at,
       });
@@ -183,9 +204,9 @@ export async function PUT({ params, request, locals }: any) {
       }
 
       nanoId = updated.raw.nano_id;
-      responseSlug = slug;
+      responseSlug = updated.raw.slug ?? slug;
       statusCode = 200;
-      log.info(`Note updated via API: ${slug} by ${user.username}`);
+      log.info(`Note updated via API: ${responseSlug} (${nanoId}) by ${user.username}`);
     } else {
       // CREATE — Note.create now accepts slug so the URL parameter is used exactly
       // Let the note's own frontmatter drive visibility (Note.create resolves

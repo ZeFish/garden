@@ -595,7 +595,12 @@ export function getPageState(user: any = null): any {
     noteSlug: null,
   };
 
-  if (path.startsWith("/writer") || path.startsWith("/editor")) {
+  if (
+    path === "/writer" ||
+    path.startsWith("/writer/") ||
+    path === "/editor" ||
+    path.startsWith("/editor/")
+  ) {
     state.contexts.push("editor");
     return state;
   }

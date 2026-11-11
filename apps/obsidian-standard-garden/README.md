@@ -70,6 +70,12 @@ permalink: my-note-slug
 ---
 ```
 
+### Custom Vault Themes (`type: theme`) & Fonts (`type: font`)
+Standard Garden ships with the curated Standard themes and open-source font families bundled natively. You can also extend your vault with your own themes and fonts using Markdown notes:
+
+- **Custom Theme Notes (`type: theme`):** Any note in your vault with `type: theme` in its frontmatter (and optional `theme: my-theme-id`, defaulting to the note filename) is automatically discovered, listed in the **Set note theme** picker and **Default Theme** setting, and injected when active. Include your CSS rules inside a ```` ```css ```` code block scoped to `body.stnd-adapter[data-stnd-theme="my-theme-id"]`.
+- **Custom Font Notes (`type: font`):** Any note in your vault with `type: font` in its frontmatter and `@font-face` rules inside a ```` ```css ```` code block is automatically scanned. Base64-embedded fonts (`data:font/woff2;base64,...`) are automatically extracted and offloaded into binary font files inside the plugin's `fonts/` cache folder (`cache-fonts.json`), keeping Obsidian startup and switching instant.
+
 ### Garden Profile Note (`permalink: /`)
 The root note of your garden (`permalink: "/"`) acts as your garden homepage and defines garden-wide settings:
 

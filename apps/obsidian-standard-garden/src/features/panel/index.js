@@ -458,7 +458,6 @@ class StandardGardenView extends obsidian_1.ItemView {
       isOutdated,
       isModifiedLocally,
       remoteContent,
-      liveUrl = isConfirmedOnline && this.plugin.garden ? this.plugin.garden.getLiveUrl(file) : null,
     } = opts;
 
     const garden = this.plugin.garden;
@@ -497,96 +496,20 @@ class StandardGardenView extends obsidian_1.ItemView {
       }
     };
 
-    if (isDesynced) {
-      menu.addItem((i) =>
-        i
-          .setTitle("Remove from Garden (delete online note)")
-          .setIcon("trash-2")
-          .setWarning(true)
-          .onClick(async () => {
-            await garden.deleteOnlineVersion(file);
-            this.render();
-          })
-      );
-      menu.addItem((i) =>
-        i
-          .setTitle("Republish (set publish: true)")
-          .setIcon("upload-cloud")
-          .onClick(async () => {
-            await this.plugin.app.fileManager.processFrontMatter(file, (fm) => {
-              fm.publish = true;
-              if ("status" in fm) delete fm.status;
-            });
-            await doPublish();
-          })
-      );
-    } else if (isConfirmedOnline) {
+    if (isConfirmedOnline && !isDesynced) {
       if (isOutdated) {
         menu.addItem((i) =>
           i
-            .setTitle("Pull remote changes (overwrite local)")
+            .setTitle("Pull remote changes")
             .setIcon("arrow-down-circle")
             .onClick(() => doPull())
         );
-        menu.addItem((i) =>
-          i
-            .setTitle("Force publish local")
-            .setIcon("refresh-cw")
-            .onClick(() => doPublish())
-        );
-      } else if (isModifiedLocally) {
-        menu.addItem((i) =>
-          i
-            .setTitle("Publish local changes")
-            .setIcon("upload-cloud")
-            .onClick(() => doPublish())
-        );
-      } else {
-        menu.addItem((i) =>
-          i
-            .setTitle("Re-publish")
-            .setIcon("refresh-cw")
-            .onClick(() => doPublish())
-        );
       }
-
-      if (liveUrl) {
-        menu.addItem((i) =>
-          i
-            .setTitle("View online")
-            .setIcon("external-link")
-            .onClick(() => garden.viewLiveVersion(file))
-        );
-        menu.addItem((i) =>
-          i
-            .setTitle("Share note")
-            .setIcon("share-2")
-            .onClick(() => {
-              new StndShareModal(this.plugin.app, file.basename, liveUrl).open();
-            })
-        );
-        menu.addItem((i) =>
-          i
-            .setTitle("Copy public link")
-            .setIcon("copy")
-            .onClick(() => {
-              navigator.clipboard.writeText(liveUrl);
-              new obsidian_1.Notice("Public URL copied to clipboard.");
-            })
-        );
-      }
-
-      menu.addSeparator();
       menu.addItem((i) =>
         i
-          .setTitle("Sync all notes")
-          .setIcon("folder-sync")
-          .onClick(async () => {
-            if (garden) {
-              await garden.syncAllPublished();
-              this.render();
-            }
-          })
+          .setTitle(isModifiedLocally ? "Publish local changes" : "Force re-publish")
+          .setIcon("refresh-cw")
+          .onClick(() => doPublish())
       );
       menu.addSeparator();
       menu.addItem((i) =>
@@ -605,26 +528,15 @@ class StandardGardenView extends obsidian_1.ItemView {
             }
           })
       );
-    } else {
-      menu.addItem((i) =>
-        i
-          .setTitle("Publish to Garden")
-          .setIcon("upload-cloud")
-          .onClick(() => doPublish())
-      );
       menu.addSeparator();
-      menu.addItem((i) =>
-        i
-          .setTitle("Sync all notes")
-          .setIcon("folder-sync")
-          .onClick(async () => {
-            if (garden) {
-              await garden.syncAllPublished();
-              this.render();
-            }
-          })
-      );
     }
+
+    menu.addItem((i) =>
+      i
+        .setTitle("Status & colors guide")
+        .setIcon("info")
+        .onClick(() => openDoc(this.plugin.app, DOCS_URLS.status))
+    );
 
     if (evt && evt.clientX != null && evt.clientY != null && evt.clientX > 0 && evt.clientY > 0) {
       menu.showAtMouseEvent(evt);
@@ -644,13 +556,22 @@ class StandardGardenView extends obsidian_1.ItemView {
   _renderFileInfo(container, file, fm) {
     const card = container.createEl("div", { cls: "stnd-panel-card stnd-panel-note-card" });
 
-    if (this.plugin.settings.apiKey && file && this.plugin.publishStatus) {
+    if (!this.plugin.settings.apiKey) {
+      const statusRow = card.createEl("div", { cls: "stnd-panel-status-row" });
+      const notice = statusRow.createEl("span", {
+        text: "Connect your account to plant seeds.",
+        cls: "stnd-panel-meta",
+      });
+      notice.style.fontStyle = "italic";
+      return;
+    }
+
+    if (file && this.plugin.publishStatus) {
       this.plugin.publishStatus.triggerStatusCheck(file);
     }
 
     // Publish status + actions
     const isPublished = isPublishIntent(fm);
-    // garden_url is the confirmation stamp; url_public/published = legacy notes
     const isConfirmedOnline =
       !!fm["garden-url"] ||
       !!fm.url_public ||
@@ -658,13 +579,15 @@ class StandardGardenView extends obsidian_1.ItemView {
       fm.published === "true";
     const isDesynced = !isPublished && isConfirmedOnline;
 
-    const statusRow = card.createEl("div", { cls: "stnd-panel-status-row" });
-
     const statusInfo = this.plugin?.publishStatus?.noteStatuses?.get(file.path);
     const isOutdated = statusInfo?.status === "outdated";
     const remoteContent = statusInfo?.remoteContent;
 
     const cachedStats = this.noteStatsCache.get(file.path);
+    if (isConfirmedOnline && !cachedStats && !this.isLoadingStats) {
+      this.loadNoteStats(file);
+    }
+
     const remoteTime = cachedStats?.updated_at
       ? new Date(cachedStats.updated_at).getTime()
       : 0;
@@ -673,51 +596,109 @@ class StandardGardenView extends obsidian_1.ItemView {
       (remoteTime > 0 && localTime > remoteTime + 3000) ||
       statusInfo?.status === "changed";
 
-    if (this.plugin.settings.apiKey) {
-      const statusLeft = statusRow.createEl("div", { cls: "stnd-panel-status-left" });
+    // ── Row 1: Status Badge (+ inline views) on left, Visibility + More on right ──
+    const statusRow = card.createEl("div", { cls: "stnd-panel-status-row" });
+    const statusLeft = statusRow.createEl("div", { cls: "stnd-panel-status-left" });
 
-      let badge;
-      if (isDesynced) {
+    let badge;
+    if (isDesynced) {
+      badge = statusLeft.createEl("span", {
+        text: "Still online",
+        cls: "stnd-panel-badge stnd-panel-badge-desynced",
+      });
+      badge.title = "Unpublished in frontmatter, but still live on standard.garden";
+    } else if (isConfirmedOnline) {
+      if (isOutdated) {
         badge = statusLeft.createEl("span", {
-          text: "Unpublished (Online)",
-          cls: "stnd-panel-badge stnd-panel-badge-desynced is-clickable",
+          text: "Outdated",
+          cls: "stnd-panel-badge stnd-panel-badge-outdated",
         });
-        badge.title = "Unpublished locally, but note is still live online — click for actions";
-      } else if (isConfirmedOnline) {
-        if (isOutdated) {
-          badge = statusLeft.createEl("span", {
-            text: "Outdated",
-            cls: "stnd-panel-badge stnd-panel-badge-outdated is-clickable",
-          });
-          badge.title = "Update available online — click for actions";
-        } else if (isModifiedLocally) {
-          badge = statusLeft.createEl("span", {
-            text: "Modified",
-            cls: "stnd-panel-badge stnd-panel-badge-modified is-clickable",
-          });
-          badge.title = "Local edits not yet synced to Garden — click for actions";
-        } else {
-          badge = statusLeft.createEl("span", {
-            text: "Synced",
-            cls: "stnd-panel-badge stnd-panel-badge-online is-clickable",
-          });
-          badge.title = "Up to date with Garden — click for actions";
-        }
-      } else if (isPublished) {
+        badge.title = "Newer version available on standard.garden";
+      } else if (isModifiedLocally) {
         badge = statusLeft.createEl("span", {
-          text: "Queued",
-          cls: "stnd-panel-badge stnd-panel-badge-pending is-clickable",
+          text: "Modified",
+          cls: "stnd-panel-badge stnd-panel-badge-modified",
         });
-        badge.title = "Queued for publication — click for actions";
+        badge.title = "Local edits not yet synced to Garden";
       } else {
         badge = statusLeft.createEl("span", {
-          text: "Local",
-          cls: "stnd-panel-badge stnd-panel-badge-local is-clickable",
+          text: "Synced",
+          cls: "stnd-panel-badge stnd-panel-badge-online",
         });
-        badge.title = "Local note (not published) — click for actions";
+        badge.title = "Up to date with Garden";
       }
+    } else if (isPublished) {
+      badge = statusLeft.createEl("span", {
+        text: "Queued",
+        cls: "stnd-panel-badge stnd-panel-badge-pending",
+      });
+      badge.title = "Marked for publication — ready to publish";
+    } else {
+      badge = statusLeft.createEl("span", {
+        text: "Local",
+        cls: "stnd-panel-badge stnd-panel-badge-local",
+      });
+      badge.title = "Local draft — only in your vault";
+    }
 
-      badge.addEventListener("click", (evt) => {
+    // Inline view count when available (no "... views" placeholder)
+    if (isConfirmedOnline && cachedStats && typeof cachedStats.views === "number") {
+      const viewsPill = statusLeft.createEl("span", {
+        cls: "stnd-panel-inline-views",
+        text: `${cachedStats.views} ${cachedStats.views === 1 ? "view" : "views"}`,
+      });
+      if (cachedStats.updated_at) {
+        const formatted = new Date(cachedStats.updated_at).toLocaleDateString(undefined, {
+          month: "short",
+          day: "numeric",
+          year: "numeric",
+        });
+        viewsPill.title = `Last updated online: ${formatted}`;
+      }
+    }
+
+    const statusRight = statusRow.createEl("div", { cls: "stnd-panel-status-right" });
+
+    // Visibility selector
+    const visSelect = statusRight.createEl("select", {
+      cls: "dropdown stnd-panel-select stnd-panel-vis-select",
+    });
+    visSelect.createEl("option", { value: "public", text: "Public" });
+    visSelect.createEl("option", { value: "unlisted", text: "Unlisted" });
+    visSelect.createEl("option", { value: "private", text: "Private" });
+
+    const currentVis = String(fm.visibility || "public").toLowerCase().trim();
+    visSelect.value = ["public", "unlisted", "private"].includes(currentVis)
+      ? currentVis
+      : "public";
+
+    const updateVisTitle = () => {
+      const v = visSelect.value;
+      visSelect.title =
+        v === "private"
+          ? "Private — accessible to you only on standard.garden"
+          : v === "unlisted"
+          ? "Unlisted — accessible via direct link only"
+          : "Public — visible in your garden feed and search";
+    };
+    updateVisTitle();
+
+    visSelect.addEventListener("change", () => {
+      this._setFrontmatter(file, "visibility", visSelect.value);
+      updateVisTitle();
+    });
+
+    // Overflow (⋯) button in top right when online (or status info button when local)
+    if (isConfirmedOnline && !isDesynced) {
+      const moreBtn = statusRight.createEl("button", {
+        cls: "stnd-panel-header-btn stnd-panel-card-more-btn",
+        attr: {
+          "aria-label": "More note actions",
+          title: "More note actions",
+        },
+      });
+      obsidian_1.setIcon(moreBtn, "more-horizontal");
+      moreBtn.addEventListener("click", (evt) => {
         this._showNoteActionMenu(file, fm, evt, {
           isConfirmedOnline,
           isDesynced,
@@ -726,272 +707,166 @@ class StandardGardenView extends obsidian_1.ItemView {
           remoteContent,
         });
       });
-
-      // ⓘ: the status & color legend lives in the online guide, not in the UI.
-      const helpBtn = statusLeft.createEl("button", {
-        cls: "stnd-panel-header-btn",
-        attr: {
-          "aria-label": "Status & colors guide",
-          title: "Status & colors guide",
-        },
-      });
-      helpBtn.style.padding = "2px";
-      obsidian_1.setIcon(helpBtn, "info");
-      helpBtn.addEventListener("click", () => openDoc(this.plugin.app, DOCS_URLS.status));
-
-      // Right side: Visibility selector
-      const visSelect = statusRow.createEl("select", {
-        cls: "dropdown stnd-panel-select stnd-panel-vis-select",
-      });
-      const optPub = visSelect.createEl("option", { value: "public", text: "Public" });
-      optPub.title = "Public — visible in your garden feed & search";
-      const optUnl = visSelect.createEl("option", { value: "unlisted", text: "Unlisted" });
-      optUnl.title = "Unlisted — hidden from feed/search, accessible only via link";
-      const optPriv = visSelect.createEl("option", { value: "private", text: "Private" });
-      optPriv.title = "Private — encrypted & accessible only to you when logged in";
-
-      const currentVis = String(fm.visibility || "public").toLowerCase().trim();
-      visSelect.value = ["public", "unlisted", "private"].includes(currentVis)
-        ? currentVis
-        : "public";
-
-      const updateVisTitle = () => {
-        const v = visSelect.value;
-        visSelect.title =
-          v === "private"
-            ? "Private — accessible to you only on standard.garden"
-            : v === "unlisted"
-            ? "Unlisted — accessible via direct link only"
-            : "Public — visible in your garden feed and search";
-      };
-      updateVisTitle();
-
-      visSelect.addEventListener("change", () => {
-        this._setFrontmatter(file, "visibility", visSelect.value);
-        updateVisTitle();
-      });
-    } else {
-      const notice = statusRow.createEl("span", {
-        text: "Connect your account to plant seeds.",
-        cls: "stnd-panel-meta",
-      });
-      notice.style.fontStyle = "italic";
     }
 
-    if (this.plugin.settings.apiKey) {
-      const primaryContainer = card.createEl("div", { cls: "stnd-panel-primary-action" });
+    // ── Helper actions ──
+    const publishAction = async (btn) => {
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "Publishing…";
+      }
+      const ok = await this.plugin.garden.publishWithCheck(file);
+      if (ok === true) {
+        new obsidian_1.Notice(`Standard: "${file.basename}" published.`);
+        if (this.plugin.settings.openAfterPublish) {
+          this.plugin.garden.viewLiveVersion(file);
+        }
+        this.render();
+      } else if (ok === false) {
+        new obsidian_1.Notice(this.plugin.garden.failureMessage("publish", file), 8000);
+        this.render();
+      } else if (btn) {
+        btn.disabled = false;
+        this.render();
+      }
+    };
 
-      const publishAction = async (btn) => {
-        if (btn) {
-          btn.disabled = true;
-          btn.textContent = "...";
+    const pullAction = async (btn) => {
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "Pulling…";
+      }
+      try {
+        let content = remoteContent;
+        if (!content) {
+          const res = await this.plugin.garden.checkNoteStatus(file);
+          content = res?.remoteContent;
         }
-        const ok = await this.plugin.garden.publishWithCheck(file);
-        if (ok === true) {
-          new obsidian_1.Notice(`Standard: "${file.basename}" published.`);
-          if (this.plugin.settings.openAfterPublish) {
-            this.plugin.garden.viewLiveVersion(file);
-          }
+        if (content) {
+          await this.plugin.app.vault.modify(file, content);
+          new obsidian_1.Notice("Standard: Local file updated with remote version.");
+          this.plugin.publishStatus?.noteStatuses?.set(file.path, {
+            status: "synced",
+            timestamp: Date.now(),
+          });
+          this.plugin.publishStatus?.refreshAll();
           this.render();
-        } else if (ok === false) {
-          new obsidian_1.Notice(this.plugin.garden.failureMessage("publish", file), 8000);
-          this.render();
-        } else if (btn) {
-          // null = user cancelled the confirmation — restore button
-          btn.disabled = false;
-          this.render();
-        }
-      };
-
-      const pullAction = async (btn) => {
-        if (btn) {
-          btn.disabled = true;
-          btn.textContent = "...";
-        }
-        try {
-          let content = remoteContent;
-          if (!content) {
-            const res = await this.plugin.garden.checkNoteStatus(file);
-            content = res?.remoteContent;
-          }
-          if (content) {
-            await this.plugin.app.vault.modify(file, content);
-            new obsidian_1.Notice("Standard: Local file updated with remote version.");
-            this.plugin.publishStatus?.noteStatuses?.set(file.path, {
-              status: "synced",
-              timestamp: Date.now(),
-            });
-            this.plugin.publishStatus?.refreshAll();
-            this.render();
-          } else {
-            new obsidian_1.Notice("Standard: Remote content not found.");
-            if (btn) {
-              btn.disabled = false;
-              this.render();
-            }
-          }
-        } catch (err) {
-          console.error("Standard: Error pulling remote content:", err);
-          new obsidian_1.Notice("Standard: Error updating local file.");
+        } else {
+          new obsidian_1.Notice("Standard: Remote content not found.");
           if (btn) {
             btn.disabled = false;
             this.render();
           }
         }
-      };
+      } catch (err) {
+        console.error("Standard: Error pulling remote content:", err);
+        new obsidian_1.Notice("Standard: Error updating local file.");
+        if (btn) {
+          btn.disabled = false;
+          this.render();
+        }
+      }
+    };
 
-      // ── Main Primary Button ───────────────────────────────────────────
+    // ── Row 2: Action CTA (Only shown when an action is needed!) ──────────
+    const needsAction = !isConfirmedOnline || isModifiedLocally || isOutdated || isDesynced;
+    if (needsAction) {
+      const primaryContainer = card.createEl("div", { cls: "stnd-panel-primary-action" });
+
       if (isOutdated) {
         const splitRow = primaryContainer.createEl("div", { cls: "stnd-panel-btn-split" });
         const pullBtn = splitRow.createEl("button", { cls: "btn stnd-panel-btn-primary" });
         obsidian_1.setIcon(pullBtn.createSpan({ cls: "stnd-btn-icon" }), "arrow-down-circle");
-        pullBtn.createSpan({ text: "Pull remote changes" });
-        pullBtn.title = "Pull remote version (overwrite local)";
+        pullBtn.createSpan({ text: "Pull remote" });
+        pullBtn.title = "Pull remote version from Garden";
         pullBtn.addEventListener("click", () => pullAction(pullBtn));
 
         const forceBtn = splitRow.createEl("button", { cls: "btn stnd-panel-btn-secondary" });
-        obsidian_1.setIcon(forceBtn.createSpan({ cls: "stnd-btn-icon" }), "refresh-cw");
-        forceBtn.createSpan({ text: "Force" });
-        forceBtn.title = "Force publish local version";
+        obsidian_1.setIcon(forceBtn.createSpan({ cls: "stnd-btn-icon" }), "upload-cloud");
+        forceBtn.createSpan({ text: "Overwrite" });
+        forceBtn.title = "Overwrite online version with local note";
         forceBtn.addEventListener("click", () => publishAction(forceBtn));
-      } else {
-        const publishBtn = primaryContainer.createEl("button", {
-          cls: "btn stnd-panel-btn-primary" + (isDesynced ? " is-warning" : ""),
+      } else if (isDesynced) {
+        const splitRow = primaryContainer.createEl("div", { cls: "stnd-panel-btn-split" });
+        const unpubBtn = splitRow.createEl("button", {
+          cls: "btn stnd-panel-btn-primary is-warning",
         });
-        const iconName = isDesynced
-          ? "alert-circle"
-          : isModifiedLocally
-          ? "upload-cloud"
-          : isConfirmedOnline
-          ? "refresh-cw"
-          : "upload-cloud";
-        const btnText = isDesynced
-          ? "Republish to Garden"
-          : isModifiedLocally
-          ? "Publish changes"
-          : isConfirmedOnline
-          ? "Update note"
-          : "Publish to Garden";
+        obsidian_1.setIcon(unpubBtn.createSpan({ cls: "stnd-btn-icon" }), "trash-2");
+        unpubBtn.createSpan({ text: "Remove online" });
+        unpubBtn.title = "Delete the online copy from your Garden";
+        unpubBtn.addEventListener("click", async () => {
+          unpubBtn.disabled = true;
+          await this.plugin.garden.deleteOnlineVersion(file);
+          this.render();
+        });
 
-        obsidian_1.setIcon(publishBtn.createSpan({ cls: "stnd-btn-icon" }), iconName);
-        publishBtn.createSpan({ text: btnText });
-        const currentVis = String(fm.visibility || "public").toLowerCase().trim();
-        const visLabel = currentVis === "private" ? "privately" : currentVis === "unlisted" ? "as unlisted" : "publicly";
-        publishBtn.title = isConfirmedOnline
-          ? `Update note on standard.garden (${visLabel})`
-          : `Publish note to standard.garden (${visLabel} — visible to ${currentVis === "private" ? "you only" : currentVis === "unlisted" ? "link holders" : "everyone"})`;
+        const repubBtn = splitRow.createEl("button", { cls: "btn stnd-panel-btn-secondary" });
+        obsidian_1.setIcon(repubBtn.createSpan({ cls: "stnd-btn-icon" }), "upload-cloud");
+        repubBtn.createSpan({ text: "Republish" });
+        repubBtn.title = "Re-enable publish: true and update online";
+        repubBtn.addEventListener("click", async () => {
+          repubBtn.disabled = true;
+          await this.plugin.app.fileManager.processFrontMatter(file, (f) => {
+            f.publish = true;
+            if ("status" in f) delete f.status;
+          });
+          await publishAction(repubBtn);
+        });
+      } else {
+        // Local, Queued, or Modified locally
+        const publishBtn = primaryContainer.createEl("button", {
+          cls: "btn stnd-panel-btn-primary",
+        });
+        obsidian_1.setIcon(publishBtn.createSpan({ cls: "stnd-btn-icon" }), "upload-cloud");
+        publishBtn.createSpan({
+          text: isModifiedLocally ? "Publish changes" : "Publish to Garden",
+        });
+        const visLabel =
+          currentVis === "private"
+            ? "privately"
+            : currentVis === "unlisted"
+            ? "as unlisted"
+            : "publicly";
+        publishBtn.title = isModifiedLocally
+          ? `Sync local changes to standard.garden (${visLabel})`
+          : `Publish note to standard.garden (${visLabel})`;
         publishBtn.addEventListener("click", () => publishAction(publishBtn));
       }
+    }
 
-      // ── Secondary Utility Toolbar ─────────────────────────────────────
-      let liveUrl = null;
-      if (isConfirmedOnline && this.plugin.settings.apiUsername) {
-        liveUrl = this.plugin.garden.getLiveUrl(file);
-      }
+    // ── Row 3: Live Note Links Toolbar (Only when online) ─────────────────
+    const liveUrl =
+      isConfirmedOnline && this.plugin.settings.apiUsername
+        ? this.plugin.garden.getLiveUrl(file)
+        : null;
 
+    if (isConfirmedOnline && liveUrl && !isDesynced) {
       const toolbar = card.createEl("div", { cls: "stnd-panel-toolbar" });
 
-      if (isConfirmedOnline && liveUrl) {
-        const viewBtn = toolbar.createEl("button", { cls: "btn stnd-panel-btn" });
-        obsidian_1.setIcon(viewBtn.createSpan({ cls: "stnd-btn-icon" }), "external-link");
-        viewBtn.createSpan({ text: "Open" });
-        viewBtn.title = "View note online in browser";
-        viewBtn.addEventListener("click", () => this.plugin.garden.viewLiveVersion(file));
+      const viewBtn = toolbar.createEl("button", { cls: "btn stnd-panel-btn" });
+      obsidian_1.setIcon(viewBtn.createSpan({ cls: "stnd-btn-icon" }), "external-link");
+      viewBtn.createSpan({ text: "Open" });
+      viewBtn.title = "Open live note in browser";
+      viewBtn.addEventListener("click", () => this.plugin.garden.viewLiveVersion(file));
 
-        const shareBtn = toolbar.createEl("button", { cls: "btn stnd-panel-btn" });
-        obsidian_1.setIcon(shareBtn.createSpan({ cls: "stnd-btn-icon" }), "share-2");
-        shareBtn.createSpan({ text: "Share" });
-        shareBtn.title = "Share public link";
-        shareBtn.addEventListener("click", () => {
-          new StndShareModal(this.plugin.app, file.basename, liveUrl).open();
-        });
+      const copyBtn = toolbar.createEl("button", { cls: "btn stnd-panel-btn" });
+      obsidian_1.setIcon(copyBtn.createSpan({ cls: "stnd-btn-icon" }), "copy");
+      copyBtn.createSpan({ text: "Copy link" });
+      copyBtn.title = "Copy public URL to clipboard";
+      copyBtn.addEventListener("click", () => {
+        navigator.clipboard.writeText(liveUrl);
+        new obsidian_1.Notice("Public URL copied to clipboard.");
+      });
 
-        const copyBtn = toolbar.createEl("button", { cls: "btn stnd-panel-btn" });
-        obsidian_1.setIcon(copyBtn.createSpan({ cls: "stnd-btn-icon" }), "copy");
-        copyBtn.createSpan({ text: "Copy" });
-        copyBtn.title = "Copy public URL to clipboard";
-        copyBtn.addEventListener("click", () => {
-          navigator.clipboard.writeText(liveUrl);
-          new obsidian_1.Notice("Public URL copied to clipboard.");
-        });
-
-        const moreBtn = toolbar.createEl("button", {
-          cls: "btn stnd-panel-btn stnd-panel-btn-icon",
-        });
-        moreBtn.title = "More note actions";
-        moreBtn.setAttribute("aria-label", "More note actions");
-        obsidian_1.setIcon(moreBtn, "more-horizontal");
-        moreBtn.addEventListener("click", (evt) => {
-          this._showNoteActionMenu(file, fm, evt, {
-            isConfirmedOnline,
-            isDesynced,
-            isOutdated,
-            isModifiedLocally,
-            remoteContent,
-            liveUrl,
-            publishAction,
-            pullAction,
-          });
-        });
-      } else {
-        const moreBtn = toolbar.createEl("button", {
-          cls: "btn stnd-panel-btn",
-        });
-        obsidian_1.setIcon(moreBtn.createSpan({ cls: "stnd-btn-icon" }), "more-horizontal");
-        moreBtn.createSpan({ text: "Options" });
-        moreBtn.title = "More note actions";
-        moreBtn.addEventListener("click", (evt) => {
-          this._showNoteActionMenu(file, fm, evt, {
-            isConfirmedOnline,
-            isDesynced,
-            isOutdated,
-            isModifiedLocally,
-            remoteContent,
-            liveUrl,
-            publishAction,
-            pullAction,
-          });
-        });
-      }
+      const shareBtn = toolbar.createEl("button", { cls: "btn stnd-panel-btn" });
+      obsidian_1.setIcon(shareBtn.createSpan({ cls: "stnd-btn-icon" }), "share-2");
+      shareBtn.createSpan({ text: "Share" });
+      shareBtn.title = "Open share options (Markdown link, embed, short URL)";
+      shareBtn.addEventListener("click", () => {
+        new StndShareModal(this.plugin.app, file.basename, liveUrl).open();
+      });
     }
-      // ── Stats & Citations ─────────────────────────────────────────────
-      if (isConfirmedOnline) {
-        const statsBox = card.createEl("div", { cls: "stnd-panel-stats-box" });
-        statsBox.style.cssText =
-          "margin-top: var(--size-4-3); padding-top: var(--size-4-2); border-top: 1px solid var(--background-modifier-border);";
-
-        const cachedStats = this.noteStatsCache.get(file.path);
-        if (!cachedStats && !this.isLoadingStats) {
-          this.loadNoteStats(file);
-        }
-
-        const statsRow = statsBox.createEl("div", { cls: "stnd-panel-stats-row" });
-        statsRow.style.cssText =
-          "display: flex; align-items: center; justify-content: space-between; gap: var(--size-4-2); font-size: var(--font-ui-smaller); color: var(--text-muted);";
-
-        const viewsEl = statsRow.createEl("div", { cls: "stnd-panel-views-count" });
-        viewsEl.style.cssText = "display: flex; align-items: center; gap: 4px;";
-        const eyeIcon = viewsEl.createEl("span");
-        obsidian_1.setIcon(eyeIcon, "eye");
-        const viewsCount = cachedStats ? cachedStats.views : (this.isLoadingStats ? "..." : 0);
-        viewsEl.createEl("span", {
-          text: `${viewsCount} ${viewsCount === 1 ? "view" : "views"}`,
-        });
-
-        if (cachedStats?.updated_at) {
-          const date = new Date(cachedStats.updated_at);
-          const formatted = date.toLocaleDateString(undefined, {
-            month: "short",
-            day: "numeric",
-            year: "numeric",
-          });
-          statsRow.createEl("span", {
-            text: `Updated ${formatted}`,
-            cls: "stnd-panel-meta",
-          });
-        }
-      }
-    }
+  }
 
 
   // ── Garden Root Note Settings ──────────────────────────────────────────

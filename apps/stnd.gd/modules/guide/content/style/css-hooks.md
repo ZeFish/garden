@@ -45,44 +45,44 @@ These hooks reflect the frontmatter of the currently active document:
 
 | Selector | Meaning & Origin |
 |---|---|
-| `body[data-theme="{name}"]` | Reflected from frontmatter `theme: {name}`. Enables scoping styles to a specific theme. |
+| `body.stnd-adapter[data-stnd-theme="{name}"]` | Reflected from frontmatter `theme: {name}` (or the default theme in settings). Enables scoping styles to a specific theme. |
 | `body.cssclass-{name}` | Injected for each item listed in the `cssclasses:` array in frontmatter. |
-| `body.stnd-note-published` | The active note is successfully published to standard.garden (`publish: true` + `garden-url:`). |
-| `body.stnd-note-public` | The note has `visibility: public`. |
-| `body.stnd-note-unlisted` | The note has `visibility: unlisted`. |
-| `body.stnd-note-private` | The note has `visibility: private`. |
+| `body.stnd-note-published` | The active note is marked for publication (`publish: true`). |
+| `body.stnd-note-public` | The published note has `visibility: public`. |
+| `body.stnd-note-unlisted` | The published note has `visibility: unlisted`. |
+| `body.stnd-note-private` | The published note has `visibility: private`. |
 
 ---
 
 ## 3. Design Layer Hooks
 
-When Standard Garden's modular design system layers are active:
+When **Standard Design System** is enabled in **Settings → Standard Garden → Appearance**:
 
 | Class | Active Layer |
 |---|---|
 | `body.stnd-adapter` | Root class activating the Standard Garden Obsidian workspace adapter. |
-| `body.stnd-typography` | Typography metrics, optical ratios, and baseline rules are active. |
-| `body.stnd-color` | The organic color palette and dark/light mode token injections are active. |
-| `body.stnd-vertical-rhythm` | Proportional vertical rhythm and margins are active. |
 | `body.stnd-callouts` | Minimal callout styling with custom icons is enabled. |
 | `body.stnd-better-highlights` | Textured, gentle highlighters are enabled. |
+| `body.stnd-code-tweaks` | Refined code block framing and syntax highlighting. |
 | `body.stnd-subdued-links` | Quiet wikilinks without aggressive underlines are enabled. |
 | `body.stnd-clean-frontmatter` | Streamlined frontmatter display in reading mode. |
+| `body.stnd-text-trim` | Optical margin and leading trim adjustments. |
+| `body.stnd-base-tweaks` | Clean table and Obsidian Base view styling. |
 | `body.stnd-clean-transclusions` | Seamless block embeds without borders or clutter. |
 
 ---
 
 ## 4. CSS Injection Order & Precedence
 
-The plugin injects stylesheets in a strict cascade hierarchy:
+The plugin injects three managed `<style>` elements in `<head>` in a strict cascade hierarchy:
 
 ```text
-#stnd-global       ← Vault-wide CSS (notes flagged with stnd: true)
-#stnd-note         ← Per-session CSS (theme notes loaded via cssclasses:)
-#stnd-frontmatter  ← Live CSS variables from active frontmatter token keys
+#stnd-fonts        ← Bundled curated fonts + offloaded vault font notes (type: font)
+#stnd-theme        ← Active curated theme tokens + vault theme note CSS (type: theme)
+#stnd-frontmatter  ← Live CSS variables from active frontmatter token keys (!important)
 ```
 
-Because `#stnd-frontmatter` is injected last with `!important` flags, **per-note frontmatter tokens always win** over global defaults and theme templates.
+Because `#stnd-frontmatter` is placed immediately after `#stnd-theme` with `!important` flags, **per-note frontmatter tokens always win** over vault defaults and theme stylesheets.
 
 ---
 
@@ -111,8 +111,8 @@ body.stnd-note-published .workspace-leaf-content {
 ### Scoping Styles to a Specific Theme
 
 ```css
-/* Custom tweak when reading a note formatted with the forest theme */
-body[data-theme="forest"] blockquote {
+/* Custom tweak when reading a note formatted with the humanist theme */
+body.stnd-adapter[data-stnd-theme="humanist"] blockquote {
   border-left-color: #059669;
   background: rgba(16, 185, 129, 0.05);
 }

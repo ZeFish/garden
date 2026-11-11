@@ -77,28 +77,14 @@ The full table of `visibility` × `publish` combinations is in the [frontmatter 
 Open it with the Garden mark in the left ribbon or the command *Open Garden panel*. It always shows the note you are working on:
 
 - **Header:** the Garden name, your `@username`, a **sync all** button, and — when notes exist online that aren't in this vault — a **↓ N** counter (see [Notes to download](/guide/publish/sync#download)).
-- **The note card:** the note's status badge (click it for the action menu), a **visibility** selector (Public / Unlisted / Private) and the main **Publish / Sync** button. After publishing: copy the live URL, view it online, share it.
+- **The note card:** adapts quietly to your note's state:
+  - **Row 1:** the status badge (`Local`, `Queued`, `Synced · N views`, `Modified`, `Outdated`, or `Still online`), the **visibility** selector (`Public`, `Unlisted`, `Private`), and — once the note is online — a **`⋯` menu** for secondary actions (*Force re-publish*, *Remove from Garden*, and *Status & colors guide*).
+  - **Action CTA (shown only when an action is needed):** *Publish to Garden* (when local/queued), *Publish changes* (when modified locally), *Pull remote* / *Overwrite* (when outdated), or *Remove online* / *Republish* (when unpublished locally). When the note is `Synced`, the big action button disappears so the card stays calm.
+  - **Live Links Toolbar (when online):** **Open** (opens the live page), **Copy link** (copies the public URL), and **Share** (opens the share dialog with direct URL, Markdown link, and iframe embed code).
 - **Garden Profile Settings** *(only on your root note, `permalink: /`)*: display name, custom domain, brand logo, favicon, avatar, command launcher and the Mycelium network switch.
 - **Roots:** the unlinked mentions found in the open note, and two switches — **Ghost links** and **Compost footer**.
 - **Mycelium:** Hyphe's inquiries and, for published notes, the live resonances from the network (see [below](/guide/explore/mycelium#resonances)).
 - **Design:** theme and design-token controls, with a Hyphe button to generate tokens from a sentence.
-
-### The note menu
-
-Click the status badge (or **Options**) in the note card for the actions that fit the note's current state:
-
-| Action | When | What it does |
-|---|---|---|
-| **Publish to Garden** | not yet online | Sends the note. |
-| **Publish local changes** | Modified | Updates the online copy. |
-| **Re-publish** | Synced | Sends the note again. |
-| **Pull remote changes (overwrite local)** | Outdated | Replaces your file with the newer online version. |
-| **Force publish local** | Outdated | Keeps your version and overwrites the online one. |
-| **View online** · **Copy public link** | online | Opens or copies the live address. |
-| **Share note** | online | Opens a dialog with the direct URL, a ready-made Markdown link and an iframe embed code, each with a **Copy** button. |
-| **Sync all notes** | always | Runs the [synchronization](/guide/publish/sync). |
-| **Republish (set publish: true)** · **Remove from Garden (delete online note)** | Unpublished locally, still online | Restores the note, or deletes the online copy. |
-| **Remove from Garden (unpublish)** | online | Retracts the note after asking. |
 
 ---
 

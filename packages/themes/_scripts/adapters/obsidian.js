@@ -14,8 +14,13 @@ export function build(config, options) {
     const label = meta.label || options.displayName;
     const now = new Date().toISOString().slice(0, 16).replace("T", " ");
 
-    // Read structural CSS overrides from theme.scss (tokens live in tokens.yaml
-    // and are bundled separately — no duplication here).
+    // Include all tokens from tokens.yaml so the generated Obsidian note is 100% self-contained
+    // for vault-loaded themes (such as @atelier/themes or user-authored type: theme notes).
+    const tokens = config.rawConfig.tokens || {};
+    const tokenDecls = Object.entries(tokens)
+        .map(([k, v]) => `    --${k}: ${v};`)
+        .join("\n");
+
     const scssPath = path.join(options.sourceDir, `${themeFolder}.scss`);
     let customCss = "";
     if (fs.existsSync(scssPath)) {
@@ -24,31 +29,40 @@ export function build(config, options) {
         // Strip anything inside TOKENS.YAML ADAPTER comments
         scssContent = scssContent.replace(/\/\* TOKENS\.YAML ADAPTER BEGIN \*\/[\s\S]*?\/\* TOKENS\.YAML ADAPTER END \*\//g, "").trim();
 
-        // Strip the outer :root[data-theme="..."], [data-theme="..."] { ... } wrapper
-        const firstBraceIdx = scssContent.indexOf("{");
-        const lastBraceIdx = scssContent.lastIndexOf("}");
-        if (firstBraceIdx !== -1 && lastBraceIdx !== -1) {
-            customCss = scssContent.substring(firstBraceIdx + 1, lastBraceIdx).trim();
-        } else {
-            customCss = scssContent.trim();
+        // Strip single-line // comments and @use statements
+        scssContent = scssContent.replace(/^\s*\/\/.*$/gm, "").trim();
+        scssContent = scssContent.replace(/@use\s+['"][^'"]+['"]\s*;?/g, "").trim();
+
+        if (scssContent) {
+            // Rewrite :root[data-theme="..."], [data-theme="..."] to body.stnd-adapter[data-stnd-theme="..."]
+            const rootAndAttrRe = new RegExp(
+                `:root\\[data-theme=["']?${themeName}["']?\\],\\s*\\[data-theme=["']?${themeName}["']?\\]`,
+                "g",
+            );
+            const singleAttrRe = new RegExp(
+                `(?::root)?\\[data-theme=["']?${themeName}["']?\\]`,
+                "g",
+            );
+            customCss = scssContent
+                .replace(rootAndAttrRe, `body.stnd-adapter[data-stnd-theme="${themeName}"]`)
+                .replace(singleAttrRe, `body.stnd-adapter[data-stnd-theme="${themeName}"]`);
+
+            // Translate standard web selectors to Obsidian dual selectors
+            customCss = mapWebSelectorsToObsidian(customCss).trim();
         }
-
-        // Strip any @use statements
-        customCss = customCss.replace(/@use\s+['"][^'"]+['"]\s*;?/g, "").trim();
-        // Translate standard web selectors to Obsidian dual selectors
-        customCss = mapWebSelectorsToObsidian(customCss);
     }
 
-    // Build the markdown note — structural CSS only, tokens are bundled.
-    let cssBlock = "";
+    // Build the self-contained markdown note (tokens + structural CSS + any @font-face).
+    const blocks = [];
+    if (tokenDecls) {
+        blocks.push(
+            `body.stnd-adapter[data-stnd-theme="${themeName}"] {\n    /* ─── Design tokens (${label}) ───────────────────────────── */\n${tokenDecls}\n}`,
+        );
+    }
     if (customCss) {
-        cssBlock = `[data-stnd-theme="${themeName}"] {\n    /* ─── Custom rules for ${label} ───────────────────────────── */\n`;
-        const indentedCss = customCss
-            .split("\n")
-            .map(line => line ? "    " + line : line)
-            .join("\n");
-        cssBlock += indentedCss + "\n}\n";
+        blocks.push(customCss);
     }
+    const cssBlock = blocks.length ? blocks.join("\n\n") + "\n" : "";
 
     // Everything below the two timestamp lines. Kept separate so the note can
     // be compared against its previous version without the clock interfering.

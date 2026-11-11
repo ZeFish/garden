@@ -193,27 +193,33 @@ async function processTheme(themeDir, configFile) {
 // Main Scan Loop
 async function main() {
   const specifiedTheme = process.argv[2];
+  const atelierThemesDir = path.resolve(themesBaseDir, "../../atelier/themes");
+  const roots = [themesBaseDir, atelierThemesDir].filter((d) => fs.existsSync(d));
 
   if (specifiedTheme) {
-    // Process specific theme
-    const themeDir = path.join(themesBaseDir, specifiedTheme);
-    if (!fs.existsSync(themeDir) || !fs.statSync(themeDir).isDirectory()) {
-      console.error(`Theme directory not found: ${themeDir}`);
+    // Process specific theme in either packages/themes or atelier/themes
+    const themeDir = roots
+      .map((r) => path.join(r, specifiedTheme))
+      .find((d) => fs.existsSync(d) && fs.statSync(d).isDirectory());
+    if (!themeDir) {
+      console.error(`Theme directory not found: ${specifiedTheme}`);
       process.exit(1);
     }
     await processTheme(themeDir, "tokens.yaml");
   } else {
-    // Process all subdirectories in scan
-    const items = fs.readdirSync(themesBaseDir);
+    // Process all subdirectories across packages/themes and atelier/themes
     let themesFound = 0;
 
-    for (const item of items) {
-      const itemPath = path.join(themesBaseDir, item);
-      if (fs.statSync(itemPath).isDirectory()) {
-        const tokenPath = path.join(itemPath, "tokens.yaml");
-        if (fs.existsSync(tokenPath)) {
-          await processTheme(itemPath, "tokens.yaml");
-          themesFound++;
+    for (const root of roots) {
+      const items = fs.readdirSync(root).sort();
+      for (const item of items) {
+        const itemPath = path.join(root, item);
+        if (fs.statSync(itemPath).isDirectory()) {
+          const tokenPath = path.join(itemPath, "tokens.yaml");
+          if (fs.existsSync(tokenPath)) {
+            await processTheme(itemPath, "tokens.yaml");
+            themesFound++;
+          }
         }
       }
     }

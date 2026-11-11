@@ -60,6 +60,14 @@ The Garden then ignores those folders entirely:
 
 A subfolder inherits its parent's setting, and names are matched without regard to capitals.
 
+<a id="follow-up"></a>
+## Smart lifecycle follow-up (renames, deletions & moves)
+
+When **Follow up on online notes** is enabled in **Settings → Publication** (on by default), the plugin keeps a lightweight local ledger of your published notes so your online garden never accumulates accidental dead copies:
+
+- **Deleting or unpublishing a note:** If you delete a published note in your vault (even while Obsidian was closed), move it into an ignored folder, or change `publish: true` to `false`, the plugin politely asks whether you also want to remove the online copy or keep it live.
+- **Renaming or changing a `permalink`:** When a published note's slug changes, the plugin remembers the old online address (`pendingSlugMoves`) and automatically cleans up the old URL once the new address is published—while its `https://stnd.gd/{nano_id}` short link continues to redirect seamlessly.
+
 
 ## See also
 

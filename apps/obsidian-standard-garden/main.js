@@ -333,6 +333,16 @@ class StandardPlugin extends obsidian_1.Plugin {
       },
     });
     this.addCommand({
+      id: "clear-theme-cache",
+      name: "Clear theme & font cache (Force reload)",
+      callback: async () => {
+        if (this.design?.clearCachesAndRebuild) {
+          await this.design.clearCachesAndRebuild();
+          new obsidian_1.Notice("Standard: Theme and font caches cleared");
+        }
+      },
+    });
+    this.addCommand({
       id: "reset-note-tokens",
       name: "Reset note styling (Clear design tokens)",
       callback: async () => {

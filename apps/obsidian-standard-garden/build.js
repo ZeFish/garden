@@ -25,10 +25,11 @@ try {
   console.warn("Could not load selector-map utility:", e.message);
 }
 
-// Scan theme directories from packages/themes and personal studio themes in atelier/themes
+// Scan curated Golden Standard themes from packages/themes only.
+// Personal studio themes (atelier/themes) and user-created themes are loaded
+// dynamically from the vault via notes with `type: theme`.
 const themeSources = [
   path.resolve(__dirname, "../../packages/themes"),
-  path.resolve(__dirname, "../../atelier/themes"),
 ].filter((d) => fs.existsSync(d));
 
 if (themeSources.length === 0) {
@@ -36,28 +37,11 @@ if (themeSources.length === 0) {
   if (fs.existsSync(nm)) themeSources.push(nm);
 }
 
-const OFFICIAL_PROD_THEMES = new Set([
-  "macos",
-  "standard",
-  "documentation",
-  "humanist",
-  "editorial",
-  "academic",
-  "gallery",
-  "mono",
-  "book",
-  "untitled",
-]);
-
 const themes = {};
 for (const themesDir of themeSources) {
   let dirs = fs.readdirSync(themesDir).filter((d) => {
     return fs.existsSync(path.join(themesDir, d, "tokens.yaml"));
   }).sort();
-
-  if (process.env.NODE_ENV === "production" && themesDir.includes("packages/themes")) {
-    dirs = dirs.filter((d) => OFFICIAL_PROD_THEMES.has(d));
-  }
 
   for (const dir of dirs) {
     const themeName = dir;
@@ -116,12 +100,12 @@ const themeCount = Object.keys(themes).length;
 console.log(`Generated themes.generated.js (${themeCount} themes)`);
 
 // ─── Generate curated-fonts module ──────────────────────────────────────────
-// Scans for typefaces inside packages/fonts/ and atelier/fonts/ and bundles their CSS `@font-face`
-// declarations into src/fonts.generated.js (using placeholder paths).
-// Copies the corresponding binary `.woff2` files to dist/fonts/.
+// Scans for curated Golden Standard typefaces inside packages/fonts/ only and
+// bundles their CSS `@font-face` declarations into src/fonts.generated.js
+// (using placeholder paths). Personal/user fonts in the vault are loaded
+// dynamically from notes with `type: font` and offloaded to binary cache.
 const fontSources = [
   path.resolve(__dirname, "../../packages/fonts"),
-  path.resolve(__dirname, "../../atelier/fonts"),
 ].filter((d) => fs.existsSync(d));
 
 if (fontSources.length === 0) {
@@ -130,9 +114,8 @@ if (fontSources.length === 0) {
 }
 
 const distFontsDir = path.join(distDir, "fonts");
-if (!fs.existsSync(distFontsDir)) {
-  fs.mkdirSync(distFontsDir, { recursive: true });
-}
+fs.rmSync(distFontsDir, { recursive: true, force: true });
+fs.mkdirSync(distFontsDir, { recursive: true });
 
 const sanitizeFontFileName = (name) =>
   String(name)
@@ -416,8 +399,20 @@ esbuild
       };
 
       const distFonts = path.join(distDir, "fonts");
+      const targetFonts = path.join(dest, "fonts");
+      if (fs.existsSync(targetFonts)) {
+        const bundledFiles = new Set(
+          fs.existsSync(distFonts) ? fs.readdirSync(distFonts) : [],
+        );
+        for (const existing of fs.readdirSync(targetFonts)) {
+          // Keep runtime base64-offloaded font cache files (`font-<hash>.*`)
+          if (!bundledFiles.has(existing) && !existing.startsWith("font-")) {
+            fs.rmSync(path.join(targetFonts, existing), { recursive: true, force: true });
+          }
+        }
+      }
       if (fs.existsSync(distFonts)) {
-        copyDirSync(distFonts, path.join(dest, "fonts"));
+        copyDirSync(distFonts, targetFonts);
       }
 
       console.log(`Deployed to vault: ${dest}`);

@@ -45,9 +45,11 @@ The key name **is** the CSS property name minus the `--` prefix. No namespace pr
 
 ---
 
-## 2. Built-in Curated Themes
+## 2. Built-in Curated Themes (The Golden Standard)
 
-Standard Garden includes 27+ curated themes crafted for typography and long-form reading. You can activate a theme globally in plugin settings or apply it to a single note:
+Standard Garden ships with **11 curated classical themes** bundled natively inside the plugin (`academic`, `accessible`, `blueprint`, `book`, `code`, `documentation`, `editorial`, `eink`, `gallery`, `humanist`, and `international`), paired with open-source foundry typefaces (*EB Garamond*, *Newsreader*, *Literata*, *Source Serif 4*, *Fraunces*, *Instrument Sans & Serif*, *Inter*, *IBM Plex*, *iA Writer*, *JetBrains Mono*, *Maple Mono*, *Atkinson Hyperlegible*, *Lexend*, and *OpenDyslexic*).
+
+You can activate a theme globally in **Settings → Standard Garden → Appearance → Default Theme**, or apply it to a single note:
 
 ```yaml
 ---
@@ -55,28 +57,81 @@ theme: humanist
 ---
 ```
 
-### Popular Themes
-
-Every theme in the plugin's **Default Theme** menu works as a `theme:` value. A few to start from:
+### Curated Themes
 
 | Theme | Character & Atmosphere | Recommended Use |
 |---|---|---|
-| `humanist` | A warm, approachable theme with organic typography. | Long-form essays and literature. |
-| `forest` | A dark, green-tinted theme inspired by deep woods. | Natural history, field notes, ecology. |
-| `documentation` | Structured precision for technical reading. | Engineering logs, code notes, specifications. |
-| `editorial` | A clean, typography-focused theme for writers. | Magazine-style articles and criticism. |
-| `gallery` | A visual-heavy theme that lets images and media lead. | Portfolios, photo essays, art documentation. |
-| `international` | A clean, Swiss-style theme with strong grid alignment. | Reports and structured essays. |
-| `academic` | A formal, structured theme. | Papers and research notes. |
-| `book` | A classic, readable theme optimized for long-form reading. | Books and serialized writing. |
-| `eink` | A high-contrast, paper-like theme. | E-readers and low-power screens. |
+| `humanist` | A warm, approachable theme with organic typography (*EB Garamond* & *Instrument Sans*). | Long-form essays and literature. |
+| `editorial` | A clean, typography-focused theme for writers (*Newsreader* & *Instrument Serif*). | Magazine-style articles and criticism. |
+| `academic` | A formal, structured theme with numbered sections (*Source Serif 4*). | Papers and research notes. |
+| `book` | A classic, literary theme optimized for deep reading (*Literata*). | Books and serialized writing. |
+| `gallery` | A visual-first theme where images span full width and captions read like wall labels. | Portfolios, photo essays, art documentation. |
+| `international` | A crisp Neo-Grotesque grid theme (*Inter* & *JetBrains Mono*). | Reports, design systems, structured essays. |
+| `blueprint` | Technical schematic atmosphere in drafting-table blue (*IBM Plex*). | Architecture notes, engineering specs. |
+| `documentation` | Structured precision for technical reading (*Inter* & *JetBrains Mono*). | Engineering logs, code notes, specifications. |
+| `code` | Monospace-led notebook for developers (*Maple Mono* & *Fraunces*). | Programming logs, snippets, technical notes. |
+| `accessible` | High-legibility typography designed for effortless reading (*Atkinson Hyperlegible* & *Lexend*). | Accessible reading and study notes. |
+| `eink` | Zero-glare, high-contrast paper aesthetic (*Literata*). | E-readers and low-power screens. |
 
-You can also switch themes dynamically using the command palette: `Standard Garden: Set note theme` or by clicking **Let's Hyphe design this** in the side panel to generate a custom palette tailored to your note's subject matter.
+You can also switch themes dynamically using the command palette (`Standard Garden: Set note theme`) or by clicking **Let's Hyphe design this** in the side panel to generate a custom palette tailored to your note's subject matter.
+
+---
+
+<a id="custom-themes-and-fonts"></a>
+## 3. Custom Vault Themes (`type: theme`) & Fonts (`type: font`)
+
+Beyond the 11 bundled themes, you can create and share your own themes and fonts simply by adding Markdown notes anywhere in your vault.
+
+### Creating a Vault Theme (`type: theme`)
+
+Any note in your vault with `type: theme` in its frontmatter is automatically discovered by the plugin, added to the **Set note theme** picker and **Default Theme** dropdown (labeled as a vault theme), and injected when active.
+
+```markdown
+---
+type: theme
+theme: forest
+---
+
+```css
+body.stnd-adapter[data-stnd-theme="forest"] {
+  --color-light-background: #f4f1ea;
+  --color-light-foreground: #1e2620;
+  --color-light-accent: #2d6a4f;
+  --font-header: "Forrest";
+  --font-text: "Source Serif 4";
+}
+```
+```
+
+- The theme identifier comes from `theme:` in frontmatter (or falls back to the note's filename in lowercase).
+- Any `@font-face` rules with embedded `data:font/woff2;base64,...` URIs inside a theme note are automatically offloaded into binary font files inside the plugin cache so switching themes stays instantaneous.
+
+### Adding Custom Vault Fonts (`type: font`)
+
+Want to use your own licensed or custom typefaces (such as *MonoLisa*, *Söhne*, *Berkeley Mono*, or *Adobe Jenson Pro*) in Obsidian without installing them system-wide on every device? Create a note with `type: font` in its frontmatter and place your `@font-face` declarations inside a ```` ```css ```` code block:
+
+```markdown
+---
+type: font
+---
+
+```css
+@font-face {
+  font-family: "My Custom Serif";
+  src: url("data:font/woff2;base64,d09GMgABAAAAA...") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+```
+```
+
+**Fast Binary Font Offloading:** When Standard Garden detects a `type: font` note, it extracts any base64-encoded font data, writes binary `.woff2` / `.ttf` / `.otf` files into `.obsidian/plugins/standard-garden/fonts/`, and caches lightweight local resource URLs in `cache-fonts.json`. Obsidian never has to re-parse megabytes of base64 strings on startup.
 
 ---
 
 <a id="typography"></a>
-## 3. Typography Tokens
+## 4. Typography Tokens
 
 > Active when **Settings → Standard Garden → Appearance → Standard Design System** is enabled. It is off by default, so enabling the plugin never changes how your notes look.
 
@@ -101,7 +156,7 @@ You can also switch themes dynamically using the command palette: `Standard Gard
 ---
 
 <a id="colors"></a>
-## 4. Color Tokens
+## 5. Color Tokens
 
 ### Light Theme Palettes
 
@@ -127,7 +182,7 @@ The dark mode palette mirrors the exact same structure: replace `-light-` with `
 
 ---
 
-## 5. Fine Color Control
+## 6. Fine Color Control
 
 You can also target specific semantic elements regardless of theme mode:
 
@@ -142,10 +197,10 @@ You can also target specific semantic elements regardless of theme mode:
 
 ## Live typographic mirroring: Obsidian as your visual canvas
 
-Standard Garden eliminates the gap between local note-taking and web presentation. The official Obsidian plugin embeds our complete font foundry and design engine directly inside Obsidian. It is opt-in: turn it on in **Settings → Standard Garden → Appearance → Standard Design System**.
+Standard Garden eliminates the gap between local note-taking and web presentation. The official Obsidian plugin embeds our curated open-source font foundry and design engine directly inside Obsidian, while also supporting your own custom `type: theme` and `type: font` vault notes. It is opt-in: turn it on in **Settings → Standard Garden → Appearance → Standard Design System**.
 
-- **Real-Time Display Mirroring:** Whenever you specify a temperament in frontmatter (`theme: humanist`, `theme: blueprint`, `theme: editorial`, `theme: academic`, `theme: international`, `theme: gallery`, `theme: forest`, `theme: eink`), Obsidian instantly switches its live rendering to that exact atmosphere.
-- **Embedded Foundry Typography:** The plugin bundles authentic typefaces (such as *EB Garamond*, *Söhne*, *Newsreader*, *Instrument Sans*, and *MonoLisa*) without requiring any local system font installation.
+- **Real-Time Display Mirroring:** Whenever you specify a temperament in frontmatter (`theme: humanist`, `theme: blueprint`, `theme: editorial`, `theme: academic`, `theme: international`, `theme: gallery`, `theme: eink`, or any custom `type: theme` note in your vault), Obsidian instantly switches its live rendering to that exact atmosphere.
+- **Embedded & Vault Foundry Typography:** The plugin bundles curated open-source typefaces (*EB Garamond*, *Newsreader*, *Instrument Sans*, *Fraunces*, *IBM Plex*, *JetBrains Mono*, *Maple Mono*) and automatically offloads base64 fonts from your `type: font` vault notes into binary cache files without requiring system font installation.
 - **True-to-Web Fidelity:** Spacing, line heights, font contrasts, and margins in Obsidian mirror the live publication on [standard.garden](https://standard.garden). What you compose locally is precisely what your readers experience online.
 - **Vault Default & Per-Note Overrides:** Choose a default aesthetic in **Garden panel → Design** (or plugin settings) to grace your entire vault, or customize specific notes individually with the `theme:` key.
 

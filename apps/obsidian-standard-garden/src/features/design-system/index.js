@@ -6,6 +6,14 @@ const { KNOWN_TOKENS, FONT_TOKENS } = require("../../constants");
 // main.js by build.js. Only the active theme's block is injected at runtime, so
 // the style engine never parses the other ~33 unused [data-stnd-theme] blocks.
 const THEMES = require("../../themes.generated.js");
+const FONTS = require("../../fonts.generated.js");
+
+const NORMALIZED_THEMES = Object.fromEntries(
+  Object.entries(THEMES).map(([k, v]) => [
+    k,
+    v.replace(/\[data-theme="/g, 'body.stnd-adapter[data-stnd-theme="'),
+  ]),
+);
 
 // Helper to bundle and load common PrismJS languages since Obsidian bundles a bare-minimum Prism instance
 function loadCommonPrismLanguages(Prism) {
@@ -51,8 +59,214 @@ class DesignSystemFeature {
     this.frontmatterUpdateTimeout = null;
     this.snapshotSaveTimeout = null;
     this.workspaceReadyTimeout = null;
+    this.vaultFontsTimeout = null;
     this.startupRetryCount = 0;
     this.themeCache = {};
+    this.vaultFontsCss = "";
+    this.fontFilesSignature = "";
+    this.fontFileCache = {};
+    this.isScanningVaultFonts = false;
+    this.resolvedBundledFontsCss = null;
+    this.themeNoteIndex = null;
+  }
+
+  getPluginDir() {
+    return (
+      this.plugin.manifest?.dir ||
+      `${this.app.vault.configDir}/plugins/${this.plugin.manifest.id}`
+    );
+  }
+
+  resolveFontPlaceholders(css) {
+    if (!css || !css.includes("STND_FONT_URL:")) return css || "";
+    const fontDir = `${this.getPluginDir()}/fonts`;
+    const adapter = this.app.vault.adapter;
+    return css.replace(/STND_FONT_URL:([^")]+)/g, (match, fileName) => {
+      return adapter.getResourcePath(`${fontDir}/${fileName}`);
+    });
+  }
+
+  hashString(str) {
+    let h1 = 0xdeadbeef ^ str.length;
+    let h2 = 0x41c6ce57 ^ str.length;
+    for (let i = 0, ch; i < str.length; i++) {
+      ch = str.charCodeAt(i);
+      h1 = Math.imul(h1 ^ ch, 2654435761);
+      h2 = Math.imul(h2 ^ ch, 1597334677);
+    }
+    h1 =
+      Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^
+      Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 =
+      Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^
+      Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
+  }
+
+  async offloadFonts(css) {
+    if (!css || !css.includes(";base64,")) return css || "";
+
+    const fontRegex =
+      /url\(\s*['"]?data:(?:font|application)\/(?:x-font-)?([\w+-]+)(?:;charset=[^;,]+)?;base64,([a-zA-Z0-9+/=\s]+)['"]?\s*\)/gi;
+    const matches = [...css.matchAll(fontRegex)];
+    if (matches.length === 0) return css;
+
+    const fontDir = `${this.getPluginDir()}/fonts`;
+    const adapter = this.app.vault.adapter;
+    try {
+      if (!(await adapter.exists(fontDir))) {
+        await adapter.mkdir(fontDir);
+      }
+    } catch (e) {
+      console.warn("[Standard] Could not create fonts cache directory:", e);
+      return css;
+    }
+
+    const replacements = new Map();
+    let count = 0;
+
+    for (const m of matches) {
+      const fullMatch = m[0];
+      if (replacements.has(fullMatch)) continue;
+
+      const subtype = m[1].toLowerCase();
+      const base64 = m[2].replace(/\s+/g, "");
+      let ext = "woff2";
+      if (subtype.includes("ttf") || subtype.includes("truetype")) ext = "ttf";
+      else if (subtype.includes("otf") || subtype.includes("opentype"))
+        ext = "otf";
+      else if (subtype.includes("woff") && !subtype.includes("woff2"))
+        ext = "woff";
+
+      const hash = this.hashString(base64);
+      const fileName = `font-${hash}.${ext}`;
+      const filePath = `${fontDir}/${fileName}`;
+
+      try {
+        if (!(await adapter.exists(filePath))) {
+          const binary = Buffer.from(base64, "base64");
+          await adapter.writeBinary(
+            filePath,
+            binary.buffer.slice(
+              binary.byteOffset,
+              binary.byteOffset + binary.byteLength,
+            ),
+          );
+          count++;
+          if (count % 5 === 0) {
+            await new Promise((r) => setTimeout(r, 10));
+          }
+        }
+        replacements.set(fullMatch, `url("STND_FONT_URL:${fileName}")`);
+      } catch (e) {
+        console.error("[Standard] Failed to offload base64 font:", e);
+      }
+    }
+
+    let finalCss = css;
+    for (const [target, replacement] of replacements.entries()) {
+      finalCss = finalCss.split(target).join(replacement);
+    }
+    return finalCss;
+  }
+
+  isBundledFontNote(filePath) {
+    const normalized = String(filePath || "").replace(/\\/g, "/");
+    return (
+      normalized.includes("/packages/fonts/") ||
+      normalized.startsWith("packages/fonts/")
+    );
+  }
+
+  isBundledThemeNote(filePath) {
+    const normalized = String(filePath || "").replace(/\\/g, "/");
+    return (
+      normalized.includes("/packages/themes/") ||
+      normalized.startsWith("packages/themes/")
+    );
+  }
+
+  isFontNote(file) {
+    if (!file || file.extension !== "md") return false;
+    if (this.isBundledFontNote(file.path)) return false;
+    const fm = this.app.metadataCache.getFileCache(file)?.frontmatter;
+    if (!fm) return false;
+    return String(fm.type || "").trim().toLowerCase() === "font";
+  }
+
+  isThemeNote(file) {
+    if (!file || file.extension !== "md") return false;
+    const fm = this.app.metadataCache.getFileCache(file)?.frontmatter;
+    if (!fm) return false;
+    return String(fm.type || "").trim().toLowerCase() === "theme";
+  }
+
+  buildThemeNoteIndex() {
+    const map = new Map();
+    const files = this.app.vault.getMarkdownFiles();
+    for (const file of files) {
+      const fm = this.app.metadataCache.getFileCache(file)?.frontmatter;
+      if (!fm || String(fm.type || "").trim().toLowerCase() !== "theme")
+        continue;
+      const rawId =
+        fm.theme != null && String(fm.theme).trim()
+          ? String(fm.theme).trim()
+          : file.basename.trim();
+      const id = rawId.toLowerCase();
+      if (!id) continue;
+
+      const existing = map.get(id);
+      if (!existing || this.isBundledThemeNote(existing.path)) {
+        map.set(id, file);
+      }
+    }
+    this.themeNoteIndex = map;
+    return map;
+  }
+
+  invalidateThemeNoteIndex() {
+    this.themeNoteIndex = null;
+  }
+
+  findThemeNote(themeName) {
+    if (!themeName) return null;
+    const target = String(themeName).trim().toLowerCase();
+    const index = this.themeNoteIndex || this.buildThemeNoteIndex();
+    const indexed = index.get(target);
+    if (indexed) return indexed;
+
+    const linked = this.app.metadataCache.getFirstLinkpathDest(themeName, "");
+    if (linked && this.isThemeNote(linked)) {
+      return linked;
+    }
+    return null;
+  }
+
+  getAvailableThemes() {
+    const map = new Map();
+
+    for (const key of Object.keys(THEMES)) {
+      const id = key.trim().toLowerCase();
+      map.set(id, {
+        id,
+        name: id.charAt(0).toUpperCase() + id.slice(1),
+        source: "standard",
+      });
+    }
+
+    const index = this.themeNoteIndex || this.buildThemeNoteIndex();
+    for (const [id, file] of index.entries()) {
+      if (!map.has(id)) {
+        map.set(id, {
+          id,
+          name: id.charAt(0).toUpperCase() + id.slice(1),
+          source: "vault",
+          path: file.path,
+        });
+      }
+    }
+
+    return Array.from(map.values()).sort((a, b) => a.id.localeCompare(b.id));
   }
 
   getCurrentThemeInfo() {
@@ -67,8 +281,7 @@ class DesignSystemFeature {
     if (!theme && this.plugin.settings.defaultTheme) {
       theme = this.plugin.settings.defaultTheme;
     }
-    const themeNote =
-      theme ? this.app.metadataCache.getFirstLinkpathDest(theme, "") : null;
+    const themeNote = theme ? this.findThemeNote(theme) : null;
     return { activeFile, themeNote };
   }
 
@@ -77,11 +290,22 @@ class DesignSystemFeature {
     const { activeFile, themeNote } = this.getCurrentThemeInfo();
     if (activeFile && file.path === activeFile.path) return true;
     if (themeNote && file.path === themeNote.path) return true;
+    if (this.isThemeNote(file)) return true;
     return false;
   }
 
+  scheduleVaultFontsRescan(delay = 250) {
+    if (this.vaultFontsTimeout) clearTimeout(this.vaultFontsTimeout);
+    this.vaultFontsTimeout = setTimeout(() => {
+      this.scanVaultFonts();
+    }, delay);
+  }
+
   async load() {
-    await this.loadThemeCacheFromFile();
+    await Promise.all([
+      this.loadThemeCacheFromFile(),
+      this.loadFontCacheFromFile(),
+    ]);
     this.ensureThemeElement();
     this.ensureFontsElement();
 
@@ -125,6 +349,12 @@ class DesignSystemFeature {
     );
     this.plugin.registerEvent(
       this.app.metadataCache.on("changed", (file) => {
+        if (this.isThemeNote(file)) {
+          this.invalidateThemeNoteIndex();
+        }
+        if (this.isFontNote(file) || (file && this.fontFileCache[file.path])) {
+          this.scheduleVaultFontsRescan();
+        }
         if (!this.shouldRefreshForChangedFile(file)) return;
         clearTimeout(this.frontmatterUpdateTimeout);
         this.frontmatterUpdateTimeout = setTimeout(() => {
@@ -134,6 +364,12 @@ class DesignSystemFeature {
     );
     this.plugin.registerEvent(
       this.app.metadataCache.on("resolve", (file) => {
+        if (this.isThemeNote(file)) {
+          this.invalidateThemeNoteIndex();
+        }
+        if (this.isFontNote(file)) {
+          this.scheduleVaultFontsRescan();
+        }
         if (!this.shouldRefreshForChangedFile(file)) return;
         if (!this.hasAppliedStartupSnapshot)
           this.applyStartupSnapshotSynchronously();
@@ -141,6 +377,25 @@ class DesignSystemFeature {
         this.frontmatterUpdateTimeout = setTimeout(() => {
           this.updateBodyClasses();
         }, 50);
+      }),
+    );
+    this.plugin.registerEvent(
+      this.app.vault.on("delete", (file) => {
+        this.invalidateThemeNoteIndex();
+        if (file && this.fontFileCache[file.path]) {
+          this.scheduleVaultFontsRescan();
+        }
+      }),
+    );
+    this.plugin.registerEvent(
+      this.app.vault.on("rename", (file, oldPath) => {
+        this.invalidateThemeNoteIndex();
+        if (
+          this.isFontNote(file) ||
+          (oldPath && this.fontFileCache[oldPath])
+        ) {
+          this.scheduleVaultFontsRescan();
+        }
       }),
     );
     this.plugin.registerEvent(
@@ -169,6 +424,7 @@ class DesignSystemFeature {
     if (this.frontmatterUpdateTimeout)
       clearTimeout(this.frontmatterUpdateTimeout);
     if (this.workspaceReadyTimeout) clearTimeout(this.workspaceReadyTimeout);
+    if (this.vaultFontsTimeout) clearTimeout(this.vaultFontsTimeout);
     if (this.snapshotSaveTimeout) clearTimeout(this.snapshotSaveTimeout);
     document.body.removeAttribute("data-stnd-theme");
     if (this.stndThemeElement) {
@@ -182,6 +438,7 @@ class DesignSystemFeature {
     this.workspaceReadyTimeout = setTimeout(() => {
       this.updateBodyClasses();
       this.applyStartupSnapshotSynchronously();
+      this.scanVaultFonts();
     }, 50);
   }
 
@@ -207,15 +464,15 @@ class DesignSystemFeature {
     }
 
     try {
-      const FONTS = require("../../fonts.generated.js");
-      const fontDir = `${this.plugin.manifest.dir}/fonts`;
-      const adapter = this.app.vault.adapter;
-      const resolvedCss = FONTS.replace(
-        /STND_FONT_URL:([^")]+)/g,
-        (match, fileName) => {
-          return adapter.getResourcePath(`${fontDir}/${fileName}`);
-        },
+      if (this.resolvedBundledFontsCss == null) {
+        this.resolvedBundledFontsCss = this.resolveFontPlaceholders(FONTS);
+      }
+      const resolvedVaultFonts = this.resolveFontPlaceholders(
+        this.vaultFontsCss,
       );
+      const resolvedCss = [this.resolvedBundledFontsCss, resolvedVaultFonts]
+        .filter(Boolean)
+        .join("\n\n");
 
       if (el.textContent !== resolvedCss) {
         el.textContent = resolvedCss;
@@ -225,23 +482,142 @@ class DesignSystemFeature {
     }
   }
 
+  async loadFontCacheFromFile() {
+    const path = `${this.getPluginDir()}/cache-fonts.json`;
+    try {
+      if (await this.app.vault.adapter.exists(path)) {
+        const json = await this.app.vault.adapter.read(path);
+        const data = JSON.parse(json) || {};
+        this.vaultFontsCss = data.vaultFontsCss || "";
+        this.fontFilesSignature = data.fontFilesSignature || "";
+        this.fontFileCache = data.fontFileCache || {};
+      }
+    } catch (e) {
+      console.warn("[Standard] Failed to load font cache:", e);
+    }
+  }
+
+  async saveFontCacheToFile() {
+    const path = `${this.getPluginDir()}/cache-fonts.json`;
+    try {
+      await this.app.vault.adapter.write(
+        path,
+        JSON.stringify(
+          {
+            vaultFontsCss: this.vaultFontsCss,
+            fontFilesSignature: this.fontFilesSignature,
+            fontFileCache: this.fontFileCache,
+          },
+          null,
+          2,
+        ),
+      );
+    } catch (e) {
+      console.warn("[Standard] Failed to save font cache:", e);
+    }
+  }
+
+  async scanVaultFonts() {
+    if (this.isScanningVaultFonts) return;
+    this.isScanningVaultFonts = true;
+
+    try {
+      const files = this.app.vault
+        .getMarkdownFiles()
+        .filter((f) => this.isFontNote(f))
+        .sort((a, b) => a.path.localeCompare(b.path));
+
+      const signature = files
+        .map((f) => `${f.path}:${f.stat?.mtime || 0}:${f.stat?.size || 0}`)
+        .join("|");
+
+      if (
+        signature === this.fontFilesSignature &&
+        (files.length === 0 || this.vaultFontsCss)
+      ) {
+        return;
+      }
+
+      const nextFileCache = {};
+      const cssBlocks = [];
+      let cacheModified = signature !== this.fontFilesSignature;
+      const codeBlockRegex = /```css\b.*?\n([\s\S]*?)```/gi;
+
+      for (const file of files) {
+        const stamp = `${file.stat?.mtime || 0}:${file.stat?.size || 0}`;
+        const cachedEntry = this.fontFileCache[file.path];
+
+        if (cachedEntry && cachedEntry.stamp === stamp && cachedEntry.css != null) {
+          nextFileCache[file.path] = cachedEntry;
+          if (cachedEntry.css) cssBlocks.push(cachedEntry.css);
+          continue;
+        }
+
+        try {
+          const content = await this.app.vault.cachedRead(file);
+          const rawCss = [...content.matchAll(codeBlockRegex)]
+            .map((m) => m[1].trim())
+            .filter(Boolean)
+            .join("\n\n");
+
+          const processedCss = rawCss ? await this.offloadFonts(rawCss) : "";
+          nextFileCache[file.path] = { stamp, css: processedCss };
+          if (processedCss) cssBlocks.push(processedCss);
+          cacheModified = true;
+        } catch (e) {
+          console.warn(
+            `[Standard] Failed to process font note "${file.path}":`,
+            e,
+          );
+        }
+      }
+
+      this.fontFileCache = nextFileCache;
+      this.fontFilesSignature = signature;
+      this.vaultFontsCss = cssBlocks.join("\n\n");
+
+      if (cacheModified) {
+        await this.saveFontCacheToFile();
+      }
+      this.ensureFontsElement();
+    } finally {
+      this.isScanningVaultFonts = false;
+    }
+  }
+
+  async clearCachesAndRebuild() {
+    this.themeCache = {};
+    this.lastAppliedThemeSnippetCss = "";
+    this.lastAppliedThemePath = "";
+    this.lastAppliedThemeMtime = 0;
+    this.vaultFontsCss = "";
+    this.fontFilesSignature = "";
+    this.fontFileCache = {};
+    this._lastBodyClassesKey = "";
+    this.invalidateThemeNoteIndex();
+
+    await Promise.all([
+      this.saveThemeCacheToFile(),
+      this.saveFontCacheToFile(),
+    ]);
+    await this.scanVaultFonts();
+    await this.updateBodyClasses(true);
+  }
+
   // Build the combined CSS: curated token block first, then theme note CSS.
   // Only touches textContent (never moves the element) to avoid style recalc flicker.
   applyThemeCss(theme, snippetCss) {
     if (!this.stndThemeElement) return;
-    let tokenBlock = (theme && THEMES[theme]) || "";
-    // Normalize bundled selectors: [data-theme="..."] → body.stnd-adapter[data-stnd-theme="..."]
-    if (tokenBlock) {
-      tokenBlock = tokenBlock.replace(/\[data-theme="/g, 'body.stnd-adapter[data-stnd-theme="');
-    }
-    const combined = [tokenBlock, snippetCss].filter(Boolean).join("\n\n");
+    const tokenBlock = (theme && NORMALIZED_THEMES[theme]) || "";
+    const resolvedSnippet = this.resolveFontPlaceholders(snippetCss);
+    const combined = [tokenBlock, resolvedSnippet].filter(Boolean).join("\n\n");
     if (this.stndThemeElement.textContent !== combined) {
       this.stndThemeElement.textContent = combined;
     }
   }
 
   async loadThemeCacheFromFile() {
-    const path = `${this.plugin.manifest.dir}/cache-themes.json`;
+    const path = `${this.getPluginDir()}/cache-themes.json`;
     try {
       if (await this.app.vault.adapter.exists(path)) {
         const json = await this.app.vault.adapter.read(path);
@@ -253,7 +629,7 @@ class DesignSystemFeature {
   }
 
   async saveThemeCacheToFile() {
-    const path = `${this.plugin.manifest.dir}/cache-themes.json`;
+    const path = `${this.getPluginDir()}/cache-themes.json`;
     try {
       await this.app.vault.adapter.write(
         path,
@@ -336,12 +712,16 @@ class DesignSystemFeature {
     ];
   }
 
-  async updateBodyClasses() {
+  async updateBodyClasses(force = false) {
     const activeFile = this.app.workspace.getActiveFile();
+    const enabled = !!this.plugin.settings.enableDesignSystem;
+    const defaultTheme = String(this.plugin.settings.defaultTheme || "")
+      .trim()
+      .toLowerCase();
     const activeKey = activeFile
-      ? `${activeFile.path}:${activeFile.stat?.mtime || 0}`
-      : "__none__";
-    if (activeKey === this._lastBodyClassesKey) {
+      ? `${activeFile.path}:${activeFile.stat?.mtime || 0}:${enabled}:${defaultTheme}`
+      : `__none__:${enabled}:${defaultTheme}`;
+    if (!force && activeKey === this._lastBodyClassesKey) {
       return;
     }
     this._lastBodyClassesKey = activeKey;
@@ -426,7 +806,8 @@ class DesignSystemFeature {
 
     if (this.plugin.settings.enableDesignSystem) {
       if (!activeFile) {
-        // No active file (settings modal, empty workspace) — leave as-is
+        // No active file (empty workspace) — still apply defaultTheme so workspace matches
+        await this.applyTheme(null);
       } else if (frontmatter) {
         this.applyFrontmatter(frontmatter);
         await this.applyTheme(frontmatter);
@@ -449,11 +830,11 @@ class DesignSystemFeature {
   async applyTheme(frontmatter) {
     let theme =
       frontmatter && frontmatter.theme != null
-        ? String(frontmatter.theme).trim()
+        ? String(frontmatter.theme).trim().toLowerCase()
         : "";
 
     if (!theme && this.plugin.settings.defaultTheme) {
-      theme = this.plugin.settings.defaultTheme;
+      theme = String(this.plugin.settings.defaultTheme).trim().toLowerCase();
     }
 
     if (theme) {
@@ -471,11 +852,17 @@ class DesignSystemFeature {
     // Zero-latency cache injection
     const rawCachedCss = this.themeCache[theme];
     let cachedCss = "";
-    if (rawCachedCss) {
+    if (
+      rawCachedCss &&
+      !(THEMES[theme] && rawCachedCss.trim().startsWith('[data-stnd-theme="'))
+    ) {
       cachedCss = rawCachedCss.replace(/body\.stnd-color\b/g, `body.stnd-adapter[data-stnd-theme="${theme}"]`);
       this.lastAppliedThemeSnippetCss = cachedCss;
       this.applyThemeCss(theme, cachedCss);
     } else {
+      if (rawCachedCss && THEMES[theme]) {
+        delete this.themeCache[theme];
+      }
       if (this.lastAppliedThemeSnippetCss) {
         this.clearThemeSnippet();
       }
@@ -483,8 +870,8 @@ class DesignSystemFeature {
       this.applyThemeCss(theme, "");
     }
 
-    const themeNote = this.app.metadataCache.getFirstLinkpathDest(theme, "");
-    if (!themeNote) {
+    const themeNote = this.findThemeNote(theme);
+    if (!themeNote || (THEMES[theme] && this.isBundledThemeNote(themeNote.path))) {
       if (!cachedCss) this.clearThemeSnippet();
       return;
     }
@@ -501,7 +888,14 @@ class DesignSystemFeature {
       const regex = /```css\b.*?\n([\s\S]*?)```/gi;
       let allCss = [...content.matchAll(regex)].map((m) => m[1]).join("\n");
       // Normalize stale selectors from older vault notes / adapter output
-      allCss = allCss.replace(/body\.stnd-color\b/g, `body.stnd-adapter[data-stnd-theme="${theme}"]`);
+      allCss = allCss
+        .replace(/body\.stnd-color\b/g, `body.stnd-adapter[data-stnd-theme="${theme}"]`)
+        .replace(
+          /:root\[data-theme="[^"]+"\]\s*,\s*\[data-theme="[^"]+"\]/g,
+          `body.stnd-adapter[data-stnd-theme="${theme}"]`,
+        );
+
+      allCss = await this.offloadFonts(allCss);
 
       if (allCss !== this.lastAppliedThemeSnippetCss) {
         this.lastAppliedThemeSnippetCss = allCss;
@@ -512,7 +906,7 @@ class DesignSystemFeature {
 
         this.themeCache[theme] = allCss;
         const cachedThemes = Object.keys(this.themeCache);
-        if (cachedThemes.length > 5) {
+        if (cachedThemes.length > 20) {
           delete this.themeCache[cachedThemes[0]];
         }
         await this.saveThemeCacheToFile();

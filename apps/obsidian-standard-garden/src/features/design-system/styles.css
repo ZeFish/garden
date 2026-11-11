@@ -1,19 +1,11 @@
 /* ========================================================================== */
-/* Standard Design System: Obsidian Adapter & Core Styling                     */
+/* Standard Design System: Obsidian Adapter & Core Styling                    */
 /* ========================================================================== */
 
-/* ─── 1. Obsidian DOM Adapter & Resets ───────────────────────────────────── */
-/* ============================================= */
-/* Standard Garden → Chisel Bridge               */
-/* ============================================= */
-/* When a stnd note sets Standard Garden tokens,  */
-/* this bridge feeds them into chisel's engine.   */
-/* Chisel defaults are used as fallbacks.         */
-/* ============================================= */
+/* ─── 1. Obsidian DOM Adapter & Root Tokens ──────────────────────────────── */
 
 body.stnd-adapter {
-    --stroke-width: max(1px, 0.06rem);
-    --stroke-width-lg: calc(var(--stroke-width) * 2);
+    padding: 0;
     --page-max-width: none;
 
     /* Typography bridge */
@@ -36,10 +28,75 @@ body.stnd-adapter {
     --font-monospace-variation: "";
     --font-interface-feature: "";
     --font-interface-variation: "";
-}
 
-body.stnd-adapter {
-    padding: 0;
+    /* Rendering & vertical rhythm */
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-optical-sizing: auto;
+    font-feature-settings: var(--font-interface-feature);
+    font-variation-settings: var(--font-interface-variation);
+    --normal-weight: var(--font-weight);
+    --font-feature-settings: var(--font-feature);
+    --font-variation-settings: var(--font-variation);
+    --line-height-normal: var(--density);
+    line-height: var(--line-height-normal);
+    --heading-spacing: var(--line-height-normal);
+    --inline-title-font: var(--font-header);
+    --file-line-width: var(--reading-width);
+    --nav-item-weight: 400;
+
+    /* Modular scale */
+    --inline-title-size: var(--scale-3, calc(var(--font-size) * pow(var(--ratio), 3)));
+    --h1-size: var(--scale-3, calc(var(--font-size) * pow(var(--ratio), 3)));
+    --h2-size: var(--scale-2, calc(var(--font-size) * pow(var(--ratio), 2)));
+    --h3-size: var(--scale, calc(var(--font-size) * pow(var(--ratio), 1)));
+    --h4-size: var(--scale, calc(var(--font-size) * pow(var(--ratio), 1)));
+    --h5-size: var(--scale-d2, calc(var(--font-size) * pow(var(--ratio), 0.5)));
+    --h6-size: var(--scale-d2, calc(var(--font-size) * pow(var(--ratio), 0.5)));
+    --font-smallest: calc(var(--font-size) * pow(var(--ratio), -1.5));
+    --font-smaller: calc(var(--font-size) * pow(var(--ratio), -1));
+    --font-small: calc(var(--font-size) * pow(var(--ratio), -0.5));
+
+    /* Headings */
+    --inline-title-weight: var(--font-header-weight, var(--font-weight-header, 700));
+    --h1-weight: var(--inline-title-weight);
+    --h2-weight: var(--inline-title-weight);
+    --h3-weight: var(--inline-title-weight);
+    --h4-weight: var(--inline-title-weight);
+    --h5-weight: var(--inline-title-weight);
+    --h6-weight: var(--inline-title-weight);
+    --h1-font: var(--font-header);
+    --h2-font: var(--font-header);
+    --h3-font: var(--font-header);
+    --h4-font: var(--font-header);
+    --h5-font: var(--font-header);
+    --h6-font: var(--font-header);
+
+    /* Tags, tabs, tables & code defaults */
+    --marge: var(--density);
+    --marge-block-calculated: calc(var(--marge) * 1.5);
+    --tag-size: var(--font-smaller);
+    --tag-background: none;
+    --tag-border-width: 1px;
+    --tag-radius: calc(var(--marge) * 0.25rem);
+    --tag-padding-x: calc(var(--marge) * 0.25rem);
+    --tag-padding-y: calc(var(--marge) * 0.25rem);
+    --tab-border-width: 0;
+    --tab-border-color: transparent;
+    --table-margin: auto;
+    --code-size: inherit;
+    --code-white-space: pre;
+    --metadata-input-font-size: var(--font-size);
+
+    /* Image grid defaults */
+    --img-grid-gap: 0.5rlh;
+    --image-grid-fit: cover;
+
+    /* Default color fallbacks */
+    --color-accent-default: hsl(var(--accent-h) var(--accent-s) var(--accent-l));
+    --color-bold-default: var(--color-foreground);
+    --color-italic-default: var(--color-foreground);
 }
 
 /* Force native buttons in Obsidian to drop unwanted shadows or borders if needed */
@@ -49,21 +106,8 @@ body.stnd-adapter :not(.stnd-panel):not(.stnd-panel *) button:not(.btn):not([cla
     background-color: transparent;
 }
 
-/*
- * Standard CSS sets max-width on typography elements globally, which breaks Obsidian's own
- * centering mechanism (.is-readable-line-width) and causes text to stick to the left.
- * We disable it globally for Obsidian so it can manage its own container width.
- */
-body.stnd-adapter p,
-body.stnd-adapter h1,
-body.stnd-adapter h2,
-body.stnd-adapter h3,
-body.stnd-adapter h4,
-body.stnd-adapter h5,
-body.stnd-adapter h6,
-body.stnd-adapter li,
-body.stnd-adapter div.callout,
-body.stnd-adapter summary {
+/* Disable global max-width on typography elements so Obsidian manages its own container width */
+body.stnd-adapter :is(p, h1, h2, h3, h4, h5, h6, li, div.callout, summary) {
     max-width: unset;
 }
 
@@ -74,11 +118,9 @@ body.stnd-adapter hr.workspace-leaf-resize-handle::after {
     display: none;
 }
 
-/* ─── Sidebar transition ──────────────────────────────────────────────────── */
+/* ─── Sidebar & Workspace Chrome ─────────────────────────────────────────── */
 
-body:not(.is-mobile).stnd-adapter .workspace-split.mod-left-split,
-body:not(.is-mobile).stnd-adapter .workspace-split.mod-right-split,
-body:not(.is-mobile).stnd-adapter .workspace-ribbon.mod-left {
+body:not(.is-mobile).stnd-adapter :is(.workspace-split.mod-left-split, .workspace-split.mod-right-split, .workspace-ribbon.mod-left) {
     transition: none;
 }
 
@@ -91,13 +133,7 @@ body.stnd-adapter.mod-macos:not(.is-mobile) .workspace:not(.is-left-sidedock-ope
 }
 
 /* Pre-collapse animation — narrows to 0 before Obsidian hides the element */
-body:not(.is-mobile).stnd-collapsing-left .workspace-split.mod-left-split,
-body:not(.is-mobile).stnd-collapsing-left .workspace-ribbon.mod-left {
-    width: 0;
-    max-width: 0;
-    min-width: 0;
-    overflow: hidden;
-}
+body:not(.is-mobile).stnd-collapsing-left :is(.workspace-split.mod-left-split, .workspace-ribbon.mod-left),
 body:not(.is-mobile).stnd-collapsing-right .workspace-split.mod-right-split {
     width: 0;
     max-width: 0;
@@ -105,7 +141,7 @@ body:not(.is-mobile).stnd-collapsing-right .workspace-split.mod-right-split {
     overflow: hidden;
 }
 
-/* Auto-hide ribbon — width collapses with the same transition */
+/* Auto-hide ribbon */
 body:not(.is-mobile).stnd-ribbon-hidden .workspace-ribbon.mod-left {
     width: 0;
     max-width: 0;
@@ -131,10 +167,8 @@ body:not(.is-mobile).stnd-autohide-statusbar.stnd-statusbar-visible .status-bar 
 }
 
 /* Hide vault name */
-body.stnd-hide-vault-name .workspace-sidedock-vault-profile,
-body.stnd-hide-vault-name .nav-vault-profile,
-body.stnd-hide-vault-name .workspace-drawer-vault-profile,
-body.stnd-hide-vault-name:not(.is-mobile) .workspace-split.mod-left-split .workspace-sidedock-vault-profile {
+body.stnd-hide-vault-name :is(.workspace-sidedock-vault-profile, .nav-vault-profile, .workspace-drawer-vault-profile),
+body.stnd-hide-vault-name:not(.is-mobile) :is(.workspace-split.mod-left-split, .workspace-split.mod-right-split) .workspace-sidedock-vault-profile {
     display: none;
 }
 
@@ -165,78 +199,34 @@ body.stnd-single-tab .mod-root .workspace-tabs .workspace-tab-header-container {
     right: 0;
 }
 
-/* ─── Resize handle ──────────────────────────────────────────────────────── */
-
+/* Resize handle */
 body:not(.is-mobile).stnd-adapter .workspace-leaf-resize-handle {
     width: 8px;
     border-radius: 4px;
     background: transparent;
     transition: background 0.2s;
 }
-body:not(.is-mobile).stnd-adapter .workspace-leaf-resize-handle:hover,
-body:not(.is-mobile).stnd-adapter .workspace-leaf-resize-handle:active {
+body:not(.is-mobile).stnd-adapter .workspace-leaf-resize-handle:is(:hover, :active) {
     background: color-mix(in srgb, var(--text-normal) 12%, transparent);
 }
 
-/* ─── Published note aura ─────────────────────────────────────────────────── */
-/*
-body .mod-root {
-  position: relative;
-  z-index: 1;
-  box-shadow: var(--shadow-xs);
-  border-radius: var(--radius-m);
-  transition: box-shadow 1s ease;
-}
-.mod-sidedock {
-  opacity: 0.97;
-}
-body.stnd-note-published
-  .mod-root
-  .workspace-tab-container
-  .workspace-leaf-content
-  .view-content {
-  border-top: 1px dotted color-mix(in srgb, var(--color-green) 50%, transparent);
-}
-
-body.stnd-note-published.stnd-note-unlisted
-  .mod-root
-  .workspace-tab-container
-  .workspace-leaf-content
-  .view-content {
-  border-top: 1px dotted
-    color-mix(in srgb, var(--color-orange) 75%, transparent);
-}
-
-body.stnd-note-published.stnd-note-private
-  .mod-root
-  .workspace-tab-container
-  .workspace-leaf-content
-  .view-content {
-  border-top: 1px dotted color-mix(in srgb, var(--color-red) 100%, transparent);
-}
-*/
-
-/* ─── Settings Sections (Flat Layout) ────────────────────────────────────── */
-
+/* Settings Sections (Flat Layout) */
 .stnd-settings-section {
     margin-top: 32px;
     padding-top: 24px;
     border-top: 1px solid var(--background-modifier-border);
 }
-
 .stnd-settings-section:first-child {
     margin-top: 0;
     padding-top: 0;
     border-top: none;
 }
-
 .stnd-settings-section h2 {
     margin-top: 0;
     margin-bottom: 8px;
     font-size: var(--font-ui-large, 1.25rem);
     font-weight: 600;
 }
-
 .stnd-settings-section .setting-item-description:not(.setting-item .setting-item-description) {
     margin-top: 4px;
     margin-bottom: 16px;
@@ -246,224 +236,53 @@ body.stnd-note-published.stnd-note-private
     padding: 0 var(--size-4-4);
 }
 
-
 /* Reset CodeMirror widget buffers which are <img> tags */
-.stnd-adapter .cm-widgetBuffer,
-.stnd-adapter img.cm-widgetBuffer {
+.stnd-adapter .cm-widgetBuffer {
     background: transparent;
     box-shadow: none;
     border: none;
 }
 
-/* ─── 2. Design System Tokens & Typography ───────────────────────────────── */
-/* ============================================= */
-/* Standard Design System                         */
-/* Typography + Color + Vertical Rhythm           */
-/* Active when body has .stnd-adapter class */
-/* ============================================= */
-
-.stnd-adapter {
-    text-rendering: optimizeLegibility; /* kerning & ligatures */
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-    font-optical-sizing: auto;
-    --normal-weight: var(--font-weight);
-    --font-feature-settings: var(--font-feature);
-    --font-variation-settings: var(--font-variation);
-    --line-height-normal: var(--density);
-    --heading-spacing: var(--line-height-normal);
-    --inline-title-font: var(--font-header);
-    --file-line-width: var(--reading-width);
-    /*--line-width: var(--reading-width);*/
-    --nav-item-weight: 400;
-    --inline-title-size: var(--scale-3, calc(var(--font-size) * pow(var(--ratio), 3)));
-    --h1-size: var(--scale-3, calc(var(--font-size) * pow(var(--ratio), 3)));
-    --h2-size: var(--scale-2, calc(var(--font-size) * pow(var(--ratio), 2)));
-    --h3-size: var(--scale, calc(var(--font-size) * pow(var(--ratio), 1)));
-    --h4-size: var(--scale, calc(var(--font-size) * pow(var(--ratio), 1)));
-    --h5-size: var(--scale-d2, calc(var(--font-size) * pow(var(--ratio), 0.5)));
-    --h6-size: var(--scale-d2, calc(var(--font-size) * pow(var(--ratio), 0.5)));
-    --font-smallest: var(--scale-d4, calc(var(--font-size) * pow(var(--ratio), -1.5)));
-    --font-smaller: var(--scale-d3, calc(var(--font-size) * pow(var(--ratio), -1)));
-    --font-small: var(--scale-d2, calc(var(--font-size) * pow(var(--ratio), -0.5)));
-    --tag-size: var(--font-smaller);
-    --tag-background: none;
-    --tab-border-width: 0;
-    --tab-border-color: transparent;
-    --tag-padding-y: 0;
-    --tag-padding-x: 0;
-    --code-size: inherit;
-    --code-white-space: pre;
-    --metadata-input-font-size: calc(var(--font-size) * pow(var(--ratio), 0));
-    --inline-title-weight: var(--font-header-weight, var(--font-weight-header, 700));
-    --h1-weight: var(--font-header-weight, var(--font-weight-header, 700));
-    --h2-weight: calc(var(--font-header-weight, var(--font-weight-header, 700)) * 1);
-    --h3-weight: calc(var(--font-header-weight, var(--font-weight-header, 700)) * 1);
-    --h4-weight: calc(var(--font-header-weight, var(--font-weight-header, 700)) * 1);
-    --h5-weight: calc(var(--font-header-weight, var(--font-weight-header, 700)) * 1);
-    --h6-weight: calc(var(--font-header-weight, var(--font-weight-header, 700)) * 1);
-    --h1-font: var(--font-header);
-    --h2-font: var(--font-header);
-    --h3-font: var(--font-header);
-    --h4-font: var(--font-header);
-    --h5-font: var(--font-header);
-    --h6-font: var(--font-header);
-    font-feature-settings: var(--font-interface-feature);
-    font-variation-settings: var(--font-interface-variation);
-
-
-
-
-    /**
-     * @name Animation, Timing & Curves
-     * @description Cubic bezier easing curves, transition durations, and physics-driven motion presets.
-     *
-     * @property {variable} --ease-snappy Fast response curve for small icons and toggles (`cubic-bezier(0.2, 0, 0, 1)`).
-     * @property {variable} --ease-standard Standard curve for general UI transitions (`cubic-bezier(0.4, 0, 0.2, 1)`).
-     * @property {variable} --ease-soft Gentle curve for large modals, overlays, and drawer panels (`cubic-bezier(0.16, 1, 0.3, 1)`).
-     * @property {variable} --ease-emphasis Weighted curve with anticipation and subtle overshoot (`cubic-bezier(0.34, 1.56, 0.64, 1)`).
-     * @property {variable} --ease-aggressive Rapid acceleration curve for urgent transitions (`cubic-bezier(0.7, 0, 0.3, 1)`).
-     * @property {variable} --ease-stnd Standard signature ease curve (`cubic-bezier(0, 0.3, 0, 1)`).
-     * @property {variable} --ease-stnd-heavy Heavy standard signature ease curve (`cubic-bezier(0.5, 0, 0, 1)`).
-     * @property {variable} --ease-invisibolt Sudden bolt curve (`cubic-bezier(1, 0, 0, 1)`).
-     * @property {variable} --ease-friction Analog physical friction curve with swift attack and long taper (`cubic-bezier(0.22, 1, 0.36, 1)`).
-     * @property {variable} --duration-instant Instant duration for micro-interactions (`100ms`).
-     * @property {variable} --duration-fast Fast duration for button hover, active states, and menus (`350ms`).
-     * @property {variable} --duration-standard Standard duration for UI component state transitions (`500ms`).
-     * @property {variable} --duration-slow Slow duration for large panels, dialogs, and navigation sheets (`1000ms`).
-     * @property {variable} --transition-fast Fast transition shorthand (`0.5s var(--ease-friction)`).
-     * @property {variable} --transition Standard transition shorthand (`1s var(--ease-friction)`).
-     * @property {variable} --transition-slow Slow transition shorthand (`2s var(--ease-friction)`).
-     * @property {variable} --ease-shape-snappy Snappy shape alias curve (`cubic-bezier(0.2, 0, 0, 1)`).
-     * @property {variable} --ease-shape-bounce Bouncy shape alias curve with overshoot (`cubic-bezier(0.34, 1.56, 0.64, 1)`).
-     * @property {variable} --ease-shape-soft Soft shape alias curve (`cubic-bezier(0.16, 1, 0.3, 1)`).
-     * @property {variable} --ease-interaction Preset transition for interactive controls (`var(--duration-fast) var(--ease-shape-snappy)`).
-     * @property {variable} --ease-feedback Preset transition for validation and feedback states (`var(--duration-standard) var(--ease-shape-bounce)`).
-     * @property {variable} --ease-surface Preset transition for large panels and sidebars (`var(--duration-slow) var(--ease-shape-soft)`).
-     * @property {variable} --ease-enter Preset transition for entering elements (`var(--duration-fast) ease-out`).
-     * @property {variable} --ease-exit Preset transition for exiting elements (`var(--duration-standard) ease-in`).
-     */
-    /* The *“Snappy”* - for small icons or toggles (Short duration) */
-    --ease-snappy: cubic-bezier(0.2, 0, 0, 1);
-
-    /* The *“Standard”* - for general UI transitions (Your 0.5s sweet spot) */
-    --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
-
-    /* The *“Soft”* - for large modals or overlays (The *“softest”* feel) */
-    --ease-soft: cubic-bezier(0.16, 1, 0.3, 1);
-
-    /* The *“Emphasis”* - has a tiny bit of weight/anticipation */
-    --ease-emphasis: cubic-bezier(0.34, 1.56, 0.64, 1);
-
-    /* Special Effects */
-    --ease-aggressive: cubic-bezier(0.7, 0, 0.3, 1);
-
-    --ease-stnd: cubic-bezier(0, 0.3, 0, 1);
-    --ease-stnd-heavy: cubic-bezier(0.5, 0, 0, 1);
-
-    --ease-invisibolt: cubic-bezier(1, 0, 0, 1);
-
-    /* Analog : It starts with a burst of energy (the push) and spends 80% of its time slowly losing that energy. */
-    --ease-friction: cubic-bezier(0.22, 1, 0.36, 1);
-
-    /* Reference notes only, not live code — mixes prose with invalid CSS
-       (e.g. "Soft Fade Out" as a bare declaration) on purpose, scratch
-       rationale for the eases defined around it, not meant to be uncommented.
-    Animation
-    a {
-      text-decoration-color: rgba(0,0,0,0);
-      transition: text-decoration-color 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-      Soft Fade Out
-    }
-    a:hover {
-      text-decoration-color: rgba(0,0,0,1);
-      transition: text-decoration-color 0.15s ease-out;
-      Snappy Fade In
-    }
-    Intent	Variable Name	Value	Recommended Duration
-    Reaction	--ease-react	cubic-bezier(0.2, 1, 0.4, 1)	0.15s
-    Exit	--ease-out-soft	cubic-bezier(0.4, 0, 1, 1)	0.3s
-    .stnd-button {
-      transition:
-        background-color 0.2s cubic-bezier(0.25, 1, 0.5, 1),
-        transform 0.15s cubic-bezier(0.25, 1, 0.5, 1);
-    }
-
-    .stnd-button:active {
-      transform: scale(0.98); Tiny physical feedback
-    }
-    */
-
-    --duration-instant: 100ms;
-    --duration-fast: 350ms;
-    --duration-standard: 500ms;
-    --duration-slow: 1000ms;
-
-    --transition-fast: 0.5s var(--ease-friction);
-    --transition: 1s var(--ease-friction);
-    --transition-slow: 2s var(--ease-friction);
-
-    /* Shape Aliases */
-    --ease-shape-snappy: cubic-bezier(0.2, 0, 0, 1);
-    --ease-shape-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
-    --ease-shape-soft: cubic-bezier(0.16, 1, 0.3, 1);
-
-    /* Interaction (Buttons, Links, Toggles) */
-    --ease-interaction: var(--duration-fast) var(--ease-shape-snappy);
-
-    /* Feedback (Success/Error states, validation) */
-    --ease-feedback: var(--duration-standard) var(--ease-shape-bounce);
-
-    /* Layout (Sidebars, expanding cards, Digital Garden navigation) */
-    --ease-surface: var(--duration-slow) var(--ease-shape-soft);
-
-    /* Enter/Exit (Modals, tooltips) */
-    --ease-enter: var(--duration-fast) ease-out;
-    --ease-exit: var(--duration-standard) ease-in;
-
-
-
-}
-
+/* ─── 2. Typography & Editor / Reading View ──────────────────────────────── */
 
 .stnd-adapter .sidebar-toggle-button,
 .stnd-adapter .workspace-tabs.mod-top {
-  --tab-container-background: none;
+    --tab-container-background: transparent;
+    --sidebar-tab-container-background: transparent;
 }
+
 .stnd-adapter .vertical-tab-header-group-title,
 .stnd-adapter .setting-item-heading .setting-item-name {
     font-family: var(--font-header);
-    /*font-size: var(--font-ui-large);*/
 }
-.stnd-adapter .markdown-preview-view,
-.stnd-adapter .markdown-reading-view {
-    --h1-font: var(--font-header);
-    --h2-font: var(--font-header);
-    --h3-font: var(--font-header);
-    --h4-font: var(--font-header);
-    --h5-font: var(--font-header);
-    --h6-font: var(--font-header);
-}
-.stnd-adapter .markdown-preview-view,
-.stnd-adapter .markdown-reading-view,
-.stnd-adapter .markdown-source-view {
+
+.stnd-adapter :is(.markdown-preview-view, .markdown-reading-view, .markdown-source-view) {
     font-weight: var(--normal-weight);
     font-feature-settings: var(--font-feature);
     font-variation-settings: var(--font-variation);
     --font-text-size: var(--font-size);
-    /*letter-spacing: 0.01rem;*/
 }
-.stnd-adapter .markdown-reading-view code,
-.stnd-adapter .HyperMD-codeblock {
+
+.stnd-adapter :is(.markdown-reading-view code, .HyperMD-codeblock) {
     font-weight: 400;
     line-height: 1.5;
 }
+
+.stnd-adapter .cm-line:has(.cm-hmd-frontmatter) {
+    font-size: var(--font-smaller);
+    line-height: 1.4;
+}
+
+.stnd-adapter .cm-hmd-frontmatter {
+    font-size: inherit;
+    line-height: inherit;
+}
+
 .stnd-adapter .cm-comment.cm-strong {
     color: color-mix(in oklch, inherit 50%, transparent);
 }
 
-.stnd-adapter .tag,
-.stnd-adapter .cm-hashtag {
+.stnd-adapter :is(.tag, .cm-hashtag) {
     line-height: inherit;
     border: none;
     font-size: var(--font-small);
@@ -476,60 +295,49 @@ body.stnd-note-published.stnd-note-private
         background: var(--background-secondary);
     }
 }
+
 .stnd-adapter .markdown-reading-view sup {
     line-height: 0;
     font-feature-settings: "sups" on;
 }
-@media only screen and (max-width: 600px) {
-    .stnd-adapter {
-        --ratio: 1.3;
-    }
-}
-.stnd-adapter .inline-title,
-.stnd-adapter .inline-title:not([data-level]),
-.stnd-adapter .markdown-reading-view h1,
-.stnd-adapter .HyperMD-header-1 {
+
+.stnd-adapter :is(.inline-title, .markdown-reading-view h1, .HyperMD-header-1) {
     font-size: var(--h1-size);
     letter-spacing: var(--font-header-letter-spacing, normal);
 }
-.stnd-adapter .markdown-reading-view h2,
-.stnd-adapter .HyperMD-header-2 {
+.stnd-adapter :is(.markdown-reading-view h2, .HyperMD-header-2) {
     font-size: var(--h2-size);
 }
-.stnd-adapter .markdown-reading-view h3,
-.stnd-adapter .HyperMD-header-3 {
+.stnd-adapter :is(.markdown-reading-view h3, .HyperMD-header-3) {
     font-size: var(--h3-size);
 }
-.stnd-adapter .markdown-reading-view h4,
-.stnd-adapter .HyperMD-header-4 {
+.stnd-adapter :is(.markdown-reading-view h4, .HyperMD-header-4) {
     font-size: var(--h4-size);
 }
-.stnd-adapter .markdown-reading-view h5,
-.stnd-adapter .HyperMD-header-5 {
+.stnd-adapter :is(.markdown-reading-view h5, .HyperMD-header-5) {
     font-size: var(--h5-size);
+    letter-spacing: 0.005em;
+    font-weight: var(--h5-weight);
 }
-.stnd-adapter .markdown-reading-view h6,
-.stnd-adapter .HyperMD-header-6 {
+.stnd-adapter :is(.markdown-reading-view h6, .HyperMD-header-6) {
     font-size: var(--h6-size);
+    letter-spacing: 0.005em;
 }
-.stnd-adapter .inline-title,
-.stnd-adapter .inline-title:not([data-level]),
-.stnd-adapter .markdown-reading-view h1,
-.stnd-adapter .HyperMD-header-1,
-.stnd-adapter .markdown-reading-view h2,
-.stnd-adapter .HyperMD-header-2,
-.stnd-adapter .markdown-reading-view h3,
-.stnd-adapter .HyperMD-header-3,
-.stnd-adapter .markdown-reading-view h4,
-.stnd-adapter .HyperMD-header-4,
-.stnd-adapter .markdown-reading-view h5,
-.stnd-adapter .HyperMD-header-5,
-.stnd-adapter .markdown-reading-view h6,
-.stnd-adapter .HyperMD-header-6 {
+
+.stnd-adapter :is(
+    .inline-title,
+    .markdown-reading-view :is(h1, h2, h3, h4, h5, h6),
+    .HyperMD-header-1,
+    .HyperMD-header-2,
+    .HyperMD-header-3,
+    .HyperMD-header-4,
+    .HyperMD-header-5,
+    .HyperMD-header-6
+) {
     font-feature-settings: var(--font-header-feature);
     font-variation-settings: var(--font-header-variation);
     letter-spacing: var(--font-header-letter-spacing, normal);
-    line-height: var(--font-header-line-height, 1em); /*0.50em;*/
+    line-height: var(--font-header-line-height, 1em);
     text-wrap: balance;
     font-style: var(--font-header-style, normal);
     font-weight: var(--font-header-weight, var(--font-weight-header, 700));
@@ -538,43 +346,32 @@ body.stnd-note-published.stnd-note-private
     overflow-wrap: break-word;
     hyphens: auto;
 }
-.stnd-adapter .markdown-reading-view b,
-.stnd-adapter .markdown-reading-view strong,
-.stnd-adapter span.cm-strong,
-.stnd-adapter .cm-strong {
+
+.stnd-adapter :is(.markdown-reading-view b, .markdown-reading-view strong, .cm-strong) {
     font-weight: var(--bold-weight);
     font-variation-settings: "wght" var(--bold-weight);
 }
-.stnd-adapter .markdown-reading-view h5,
-.stnd-adapter .HyperMD-header-5 {
-    letter-spacing: 0.005em;
-    font-weight: var(--h5-weight);
-}
-.stnd-adapter .markdown-reading-view h6,
-.stnd-adapter .HyperMD-header-6 {
-    letter-spacing: 0.005em;
-}
-.stnd-adapter .markdown-reading-view code,
-.stnd-adapter .markdown-reading-view pre {
+
+.stnd-adapter .markdown-reading-view :is(code, pre) {
     font-feature-settings: var(--font-monospace-feature);
     font-variation-settings: var(--font-monospace-variation);
     white-space: pre;
 }
-.stnd-adapter .markdown-reading-view ol > li,
-.stnd-adapter .markdown-reading-view ul > li,
-.stnd-adapter .mod-cm6 .HyperMD-list-line.cm-line {
+
+.stnd-adapter :is(.markdown-reading-view ol > li, .markdown-reading-view ul > li, .mod-cm6 .HyperMD-list-line.cm-line) {
     line-height: var(--line-height-normal);
 }
 
-body {
-    --color-accent-default: hsl(var(--accent-h) var(--accent-s) var(--accent-l));
-    --color-bold-default: var(--color-foreground);
-    --color-italic-default: var(--color-foreground);
+/* ─── 3. Color System & Obsidian Theme Variables ─────────────────────────── */
+
+body.stnd-adapter.theme-light {
+    color-scheme: light;
 }
-body.stnd-adapter:where(.theme-light, .theme-dark),
-body.is-mobile.stnd-adapter.theme-light,
-body.is-mobile.stnd-adapter.theme-dark {
-    /* --color-background:						var(--color-background); */
+body.stnd-adapter.theme-dark {
+    color-scheme: dark;
+}
+
+body.stnd-adapter:is(.theme-light, .theme-dark) {
     --color-base-00: color-mix(in srgb, var(--color-foreground, CanvasText) 0%, var(--color-background, Canvas));
     --color-base-05: color-mix(in srgb, var(--color-foreground, CanvasText) 2%, var(--color-background, Canvas));
     --color-base-10: color-mix(in srgb, var(--color-foreground, CanvasText) 5%, var(--color-background, Canvas));
@@ -589,26 +386,30 @@ body.is-mobile.stnd-adapter.theme-dark {
     --color-base-80: color-mix(in srgb, var(--color-foreground, CanvasText) 80%, var(--color-background, Canvas));
     --color-base-90: color-mix(in srgb, var(--color-foreground, CanvasText) 90%, var(--color-background, Canvas));
     --color-base-100: color-mix(in srgb, var(--color-foreground, CanvasText) 100%, var(--color-background, Canvas));
-    --background-primary: var(--color-background);
-    --background-primary-alt: var(--color-base-05);
-    --background-secondary: var(--color-base-05);
-    --background-secondary-alt: var(--color-background);
 
-    /*--color-accent-default: var(--color-accent);*/
+    --color-white: var(--color-light);
+    --color-black: var(--color-dark);
     --color-accent-default: hsl(var(--accent-h) var(--accent-s) var(--accent-l));
+    --color-accent: var(--accent, light-dark(var(--color-light-accent, var(--color-accent-default)), var(--color-dark-accent, var(--color-accent-default))));
+
+    --background-primary: light-dark(var(--color-base-00), var(--color-base-05));
+    --background-primary-alt: light-dark(var(--color-base-05), var(--color-base-00));
+    --background-secondary: light-dark(var(--color-base-05), var(--color-base-00));
+    --background-secondary-alt: light-dark(var(--color-base-00), var(--color-base-05));
+
     --color-interactive: color-mix(in srgb, var(--color-accent) 25%, transparent);
     --color-interactive-hover: color-mix(in srgb, var(--color-accent) 50%, transparent);
     --color-interactive-hover-background: color-mix(in srgb, var(--color-accent) 15%, transparent);
-    --color-interactive-hover-backgound: var(--color-interactive-hover-background);
     --color-icon: var(--text-muted);
     --bold-color: var(--color-bold);
     --italic-color: var(--color-italic);
-    --color-h1: var(--color-foreground);
-    --color-h2: var(--color-foreground);
-    --color-h3: var(--color-foreground);
-    --color-h4: var(--color-foreground);
-    --color-h5: var(--color-foreground);
-    --color-h6: var(--color-foreground);
+    --color-h1: var(--color-header, var(--color-foreground));
+    --color-h2: var(--color-header, var(--color-foreground));
+    --color-h3: var(--color-header, var(--color-foreground));
+    --color-h4: var(--color-header, var(--color-foreground));
+    --color-h5: var(--color-header, var(--color-foreground));
+    --color-h6: var(--color-header, var(--color-foreground));
+
     --background-modifier-hover: var(--color-interactive-hover-background);
     --background-modifier-active-hover: var(--background-secondary);
     --background-modifier-border: var(--background-secondary);
@@ -619,7 +420,11 @@ body.is-mobile.stnd-adapter.theme-dark {
     --background-modifier-success: var(--color-base-05);
     --background-modifier-message: var(--color-base-05);
     --background-modifier-form-field: var(--color-base-05);
-    --border-color: color-mix(in srgb, var(--color-foreground, CanvasText) 10%, var(--color-background, Canvas));
+
+    --border-color: light-dark(
+        var(--color-light-border, color-mix(in srgb, var(--color-foreground, CanvasText) 10%, var(--color-background, Canvas))),
+        var(--color-dark-border, color-mix(in srgb, var(--color-foreground, CanvasText) 10%, var(--color-background, Canvas)))
+    );
     --border-width: 1px;
     --divider-color: var(--border-color);
     --divider-width: var(--border-width);
@@ -636,47 +441,16 @@ body.is-mobile.stnd-adapter.theme-dark {
     --status-bar-border-width: 0;
     --blockquote-border-thickness: 2px;
     --blockquote-border-color: var(--border-color);
-    /*--background-modifier-border: var(--border-color);*/
+
     --interactive-normal: var(--color-base-10);
     --interactive-hover: var(--color-interactive-hover);
     --interactive-accent: var(--color-interactive);
     --interactive-accent-hover: var(--color-interactive-hover);
-    /*
-  .mod-settings .vertical-tab-content > .setting-item:nth-child(2) {
-      opacity: 0.5;
-  }
-  .mod-settings
-      .vertical-tab-content
-      > .setting-item:nth-child(2)
-      .clickable-icon[aria-label="Restore default"] {
-      display: none;
-  }
-  .mod-settings
-      .vertical-tab-content
-      > .setting-item:nth-child(2)
-      > .setting-item-control
-      > input[type="color"] {
-      visibility: hidden;
-      width: 300px;
-      text-align: right;
-      padding-top: 1rlh;
-  }
-  .mod-settings
-      .vertical-tab-content
-      > .setting-item:nth-child(2)
-      > .setting-item-control
-      > input[type="color"]::before {
-      visibility: visible;
-      content: "Stnd plugin override the accent color";
-      color: var(--text-error);
-      font-family: var(--font-interface);
-      font-size: var(--font-ui-smaller);
-  }
-  */
+
     --text-normal: var(--color-foreground);
     color: var(--color-foreground);
-    --text-muted: var(--color-base-70);
-    --text-faint: var(--color-base-50);
+    --text-muted: light-dark(var(--color-light-muted, var(--color-base-70)), var(--color-dark-muted, var(--color-base-70)));
+    --text-faint: light-dark(var(--color-light-faint, var(--color-base-50)), var(--color-dark-faint, var(--color-base-50)));
     --text-on-accent: var(--color-foreground);
     --text-on-accent-inverted: var(--color-background);
     --text-success: var(--color-green);
@@ -685,21 +459,33 @@ body.is-mobile.stnd-adapter.theme-dark {
     --text-accent: var(--color-accent);
     --text-accent-hover: var(--color-foreground);
     --text-selection: color-mix(in oklch, var(--color-accent) 15%, var(--color-background));
+    --text-highlight-bg: var(--text-selection);
+
     --metadata-label-text-color: var(--text-muted);
     --metadata-input-text-color: var(--color-foreground);
+    --input-placeholder-color: var(--text-faint);
+    --checkbox-color: light-dark(var(--color-light-checkbox, var(--color-accent)), var(--color-dark-checkbox, var(--color-accent)));
+    --checkbox-border-color: var(--text-muted);
+    --checkbox-marker-color: var(--background-primary);
+    --checkbox-border-color-hover: var(--color-foreground);
+
     --link-external-color: var(--color-green);
     --link-external-color-hover: color-mix(in srgb, var(--color-foreground) 25%, var(--color-background));
     --link-color: var(--color-accent);
     --link-color-hover: color-mix(in oklch, var(--link-color) 25%, var(--color-foreground));
-    --tag-background: color-mix(in oklch, black 2%, transparent);
+
+    --tag-background: color-mix(in oklch, var(--color-foreground) 4%, transparent);
     --tag-border: var(--border-color);
+    --tag-border-color: var(--border-color);
     --tag-color: var(--text-muted);
+
     --icon-color: var(--color-icon);
     --icon-hex: var(--color-foreground);
     --icon-opacity-hover: 1;
     --icon-color-active: var(--color-accent);
     --icon-color-focused: var(--color-accent);
     --icon-color-hover: var(--color-accent);
+
     --nav-item-color: var(--text-muted);
     --nav-item-color-active: var(--color-foreground);
     --nav-item-color-hover: var(--color-accent);
@@ -707,15 +493,18 @@ body.is-mobile.stnd-adapter.theme-dark {
     --nav-collapse-icon-color-hover: color-mix(in oklch, var(--text-normal) 100%, transparent);
     --nav-collapse-icon-color-collapsed: color-mix(in oklch, var(--text-normal) 100%, transparent);
     --nav-indentation-guide-color: color-mix(in oklch, var(--text-normal) 5%, transparent);
-    --nav-item-background-hover: var(--color-interactive-hover-background);
-    --nav-item-background-active: var(--color-interactive-hover-background);
+    --nav-item-background-active: color-mix(in srgb, var(--color-foreground) 8%, var(--background-secondary));
+    --nav-item-background-hover: color-mix(in srgb, var(--color-foreground) 5%, var(--background-secondary));
     --nav-item-color-highlighted: var(--color-foreground);
+
     --ribbon-background: var(--background-secondary);
     --ribbon-background-collapsed: var(--background-secondary);
     --titlebar-background: var(--background-secondary);
     --titlebar-background-focused: var(--background-secondary);
     --titlebar-text-color-focused: var(--text-normal);
     --tab-container-background: var(--background-secondary);
+    --sidebar-tab-container-background: var(--background-secondary);
+
     --indentation-guide-color: color-mix(in oklch, var(--color-foreground) 12%, transparent);
     --indentation-guide-color-active: color-mix(in oklch, var(--color-foreground) 3%, transparent);
     --scrollbar-active-thumb-bg: color-mix(in oklch, var(--color-foreground) 20%, transparent);
@@ -723,7 +512,7 @@ body.is-mobile.stnd-adapter.theme-dark {
     --scrollbar-thumb-bg: color-mix(in oklch, var(--color-foreground) 1%, transparent);
     --swatch-shadow: inset 0 0 0 1px color-mix(in oklch, var(--color-foreground) 1%, transparent);
     --workspace-background-translucent: color-mix(in oklch, var(--color-foreground) 40%, transparent);
-    --text-highlight-bg: var(--text-selection);
+
     --callout-default: var(--color-surface);
     --callout-content-padding: 0;
     --callout-content-background: transparent;
@@ -745,9 +534,7 @@ body.is-mobile.stnd-adapter.theme-dark {
 
     --mobile-sidebar-background: transparent;
 
-    /*
-  Theme specific
-  */
+    /* Theme-specific aliases */
     --tx1: var(--text-normal);
     --tx2: var(--text-muted);
     --tx3: var(--text-faint);
@@ -761,351 +548,8 @@ body.is-mobile.stnd-adapter.theme-dark {
     --alternating-color-2: var(--color-red);
     --alternating-color-3: var(--color-blue);
     --inline-title-color: var(--text-normal);
-}
-body.stnd-adapter.theme-light .notice,
-body.stnd-adapter.theme-light .notice-cta,
-body.stnd-adapter.theme-dark .notice,
-body.stnd-adapter.theme-dark .notice-cta {
-    color: var(--text-muted);
-}
-body.stnd-adapter.theme-light .clickable-icon:hover,
-body.stnd-adapter.theme-light .nav-buttons-container:hover,
-body.stnd-adapter.theme-light .sidebar-toggle-button:hover,
-body.stnd-adapter.theme-light .view-action:hover,
-body.stnd-adapter.theme-dark .clickable-icon:hover,
-body.stnd-adapter.theme-dark .nav-buttons-container:hover,
-body.stnd-adapter.theme-dark .sidebar-toggle-button:hover,
-body.stnd-adapter.theme-dark .view-action:hover {
-    color: var(--color-accent);
-    --icon-color-hover: var(--color-accent);
-}
-@supports (text-decoration-color: currentColor) {
-    body.stnd-adapter.theme-light.folder-note-underline-path .has-folder-note.view-header-breadcrumb:hover,
-    body.stnd-adapter.theme-dark.folder-note-underline-path .has-folder-note.view-header-breadcrumb:hover {
-        text-decoration-color: var(--color-accent);
-    }
-}
-body.stnd-adapter.theme-light .side-dock-actions,
-body.stnd-adapter.theme-dark .side-dock-actions {
-    color: var(--icon-color);
-}
-body.stnd-adapter.theme-light .nav-folder.is-being-dragged-over,
-body.stnd-adapter.theme-dark .nav-folder.is-being-dragged-over {
-    background: color-mix(in oklch, var(--color-accent) 5%, transparent);
-}
-body.stnd-adapter.theme-light .tree-item-self:hover,
-body.stnd-adapter.theme-dark .tree-item-self:hover {
-    --nav-collapse-icon-color: color-mix(in oklch, var(--color-accent) 75%, transparent);
-}
 
-body.stnd-adapter .suggestion-item.is-selected {
-    color: var(--color-accent);
-}
-@supports (text-decoration-color: currentColor) {
-    body.stnd-adapter.theme-light.folder-note-underline .has-folder-note:hover .nav-folder-title-content,
-    body.stnd-adapter.theme-dark.folder-note-underline .has-folder-note:hover .nav-folder-title-content {
-        text-decoration-color: color-mix(in oklch, var(--color-accent) 25%, transparent);
-    }
-}
-body.stnd-adapter.theme-light .markdown-reading-view b,
-body.stnd-adapter.theme-light .markdown-reading-view strong,
-body.stnd-adapter.theme-light span.cm-strong,
-body.stnd-adapter.theme-light .cm-strong,
-body.stnd-adapter.theme-dark .markdown-reading-view b,
-body.stnd-adapter.theme-dark .markdown-reading-view strong,
-body.stnd-adapter.theme-dark span.cm-strong,
-body.stnd-adapter.theme-dark .cm-strong {
-    color: var(--color-bold);
-}
-body.stnd-adapter.theme-light .markdown-reading-view em,
-body.stnd-adapter.theme-light span.cm-em,
-body.stnd-adapter.theme-light .cm-em,
-body.stnd-adapter.theme-dark .markdown-reading-view em,
-body.stnd-adapter.theme-dark span.cm-em,
-body.stnd-adapter.theme-dark .cm-em {
-    color: var(--color-italic);
-}
-body.stnd-adapter.theme-light .checkbox-container.is-enabled,
-body.stnd-adapter.theme-dark .checkbox-container.is-enabled {
-    background-color: var(--color-interactive-hover);
-}
-body.stnd-adapter.theme-light input[type="checkbox"][data-indeterminate="true"]:not(:checked):after,
-body.stnd-adapter.theme-dark input[type="checkbox"][data-indeterminate="true"]:not(:checked):after {
-    background-color: var(--text-faint);
-}
-body.stnd-adapter.theme-light.hider-tabs .workspace:not(.is-left-sidedock-open),
-body.stnd-adapter.theme-dark.hider-tabs .workspace:not(.is-left-sidedock-open) {
-    --bg1: var(--background-primary);
-    --titlebar-background: var(--background-primary);
-    --titlebar-background-focused: var(--background-primary);
-}
-
-body.stnd-adapter.theme-light.theme-light,
-body.stnd-adapter.theme-dark.theme-light {
-    --color-foreground: var(--color-light-foreground, #262626);
-    --color-background: var(--color-light-background, #ffffff);
-    --color-white: var(--color-background);
-    --color-black: var(--color-foreground);
-    --color-accent: var(--accent, var(--color-light-accent, var(--color-accent-default)));
-    --color-bold: var(--color-light-bold, var(--color-bold-default));
-    --color-italic: var(--color-light-italic, var(--color-italic-default));
-    --color-red: var(--color-light-red);
-    --color-orange: var(--color-light-orange);
-    --color-yellow: var(--color-light-yellow);
-    --color-green: var(--color-light-green);
-    --color-cyan: var(--color-light-cyan);
-    --color-blue: var(--color-light-blue);
-    --color-purple: var(--color-light-purple);
-    --color-pink: var(--color-light-pink);
-    --text-muted: var(--color-light-muted, var(--color-base-70));
-    --text-faint: var(--color-light-faint, var(--color-base-50));
-    --checkbox-color: var(--color-light-checkbox, var(--color-accent));
-    --checkbox-marker-color: var(--background-primary);
-    --checkbox-border-color: var(--color-light-muted);
-    --checkbox-border-color-hover: var(--color-foreground);
-    --nav-item-color: var(--text-muted);
-    --nav-item-color-active: var(--color-foreground);
-    --nav-item-background-active: var(--color-surface, #f1eae2);
-    --nav-item-background-hover: color-mix(in srgb, var(--color-surface, #f1eae2) 80%, var(--color-foreground));
-    --color-icon: var(--text-muted);
-    --metadata-label-text-color: var(--text-muted);
-    --metadata-input-text-color: var(--color-foreground);
-    --input-placeholder-color: var(--text-faint);
-}
-body.stnd-adapter.theme-light .markdown-source-view.mod-cm6 hr,
-body.stnd-adapter.theme-dark .markdown-source-view.mod-cm6 hr {
-    border-width: var(--hr-thickness);
-}
-
-body.stnd-adapter.theme-dark,
-body.stnd-adapter.theme-dark.is-mobile {
-    --color-foreground: var(--color-dark-foreground, #d9d9d9);
-    --color-background: var(--color-dark-background, #1a1a1a);
-    --color-red: var(--color-dark-red);
-    --color-orange: var(--color-dark-orange);
-    --color-yellow: var(--color-dark-yellow);
-    --color-green: var(--color-dark-green);
-    --color-cyan: var(--color-dark-cyan);
-    --color-blue: var(--color-dark-blue);
-    --color-purple: var(--color-dark-purple);
-    --color-pink: var(--color-dark-pink);
-    --color-white: var(--color-foreground);
-    --color-black: var(--color-background);
-    --color-accent: var(--accent, var(--color-dark-accent, var(--color-accent-default)));
-    --color-bold: var(--color-dark-bold, var(--color-bold-default));
-    --color-italic: var(--color-dark-italic, var(--color-italic-default));
-    --text-muted: var(--color-dark-muted, var(--color-base-70));
-    --text-faint: var(--color-dark-faint, var(--color-base-50));
-    --border-color: var(--color-dark-border, color-mix(in srgb, var(--color-foreground, CanvasText) 10%, var(--color-background, Canvas)));
-    --divider-color: var(--border-color);
-    --hr-color: var(--border-color);
-    --blockquote-border-color: var(--text-faint);
-    --color-h1: color-mix(in srgb, var(--color-foreground) 85%, var(--color-background));
-    --color-h2: color-mix(in srgb, var(--color-foreground) 90%, var(--color-background));
-    --color-h3: color-mix(in srgb, var(--color-foreground) 95%, var(--color-background));
-    --color-h4: var(--color-foreground);
-    --color-h5: var(--color-foreground);
-    --color-h6: var(--color-foreground);
-    --background-primary: var(--color-base-05);
-    --background-primary-alt: var(--color-base-00);
-    --background-secondary: var(--color-base-00);
-    --background-secondary-alt: var(--color-base-05);
-
-    --nav-item-color: var(--text-muted);
-    --nav-item-color-active: var(--color-foreground);
-    --nav-item-background-active: var(--color-surface, #20180c);
-    --nav-item-background-hover: color-mix(in srgb, var(--color-surface, #20180c) 80%, var(--color-foreground));
-    --color-icon: var(--text-muted);
-    --metadata-label-text-color: var(--text-muted);
-    --metadata-input-text-color: var(--color-foreground);
-    --input-placeholder-color: var(--text-faint);
-    --checkbox-color: var(--color-dark-checkbox, var(--color-accent));
-    --checkbox-marker-color: var(--background-primary);
-    --checkbox-border-color: var(--color-dark-muted);
-    --checkbox-border-color-hover: var(--color-foreground);
-}
-body.stnd-adapter.theme-light .markdown-rendered mark,
-body.stnd-adapter.theme-light .cm-s-obsidian span.cm-highlight,
-body.stnd-adapter.theme-dark .markdown-rendered mark,
-body.stnd-adapter.theme-dark .cm-s-obsidian span.cm-highlight {
-    background-color: var(--text-highlight-bg);
-    color: currentColor;
-}
-body.stnd-adapter.theme-light a.footnote-link,
-body.stnd-adapter.theme-dark a.footnote-link {
-    color: var(--text-faint);
-}
-body.stnd-adapter.theme-light .sidebar-toggle-button.mod-right,
-body.stnd-adapter.theme-dark .sidebar-toggle-button.mod-right {
-    background: none;
-}
-body.stnd-adapter.theme-light .workspace-drawer-inner,
-body.stnd-adapter.theme-light .workspace-split.mod-root,
-body.stnd-adapter.theme-light .mod-root .workspace-tabs .workspace-leaf,
-body.stnd-adapter.theme-dark .workspace-drawer-inner,
-body.stnd-adapter.theme-dark .workspace-split.mod-root,
-body.stnd-adapter.theme-dark .mod-root .workspace-tabs .workspace-leaf {
-    background: var(--background-secondary);
-}
-body.stnd-adapter.theme-light .workspace-leaf-content,
-body.stnd-adapter.theme-dark .workspace-leaf-content {
-    border-radius: var(--radius-m);
-}
-body.stnd-adapter.theme-light .notice,
-body.stnd-adapter.theme-dark .notice {
-    color: color-mix(in oklch, var(--text-normal) 50%, transparent);
-}
-body.stnd-adapter.theme-light .tooltip,
-body.stnd-adapter.theme-dark .tooltip {
-    color: var(--text-muted);
-    font-weight: 400;
-}
-body.stnd-adapter.theme-light .is-translucent:not(.is-fullscreen),
-body.stnd-adapter.theme-dark .is-translucent:not(.is-fullscreen) {
-    --nav-collapse-icon-color: color-mix(in oklch, var(--color-foreground) 30%, transparent);
-    --nav-collapse-icon-color-collapsed: color-mix(in oklch, var(--color-foreground) 30%, transparent);
-}
-
-body.stnd-adapter .workspace-tabs .workspace-leaf,
-body.stnd-adapter .workspace-leaf-content[data-type=file-properties] {
-    background: var(--background-secondary);
-}
-
-
-
-
-
-
-body.stnd-adapter.theme-light .diff-line.mod-left,
-body.stnd-adapter.theme-dark .diff-line.mod-left {
-    background-color: color-mix(in oklch, var(--background-modifier-error) 20%, transparent);
-}
-body.stnd-adapter.theme-light .diff-line.mod-left .diff-changed,
-body.stnd-adapter.theme-dark .diff-line.mod-left .diff-changed {
-    background-color: color-mix(in oklch, var(--background-modifier-error) 40%, transparent);
-}
-body.stnd-adapter.theme-light .diff-line.mod-right,
-body.stnd-adapter.theme-dark .diff-line.mod-right {
-    background-color: color-mix(in oklch, var(--background-modifier-success) 20%, transparent);
-}
-body.stnd-adapter.theme-light .diff-line.mod-right .diff-changed,
-body.stnd-adapter.theme-dark .diff-line.mod-right .diff-changed {
-    background-color: color-mix(in oklch, var(--background-modifier-success) 40%, transparent);
-}
-body.stnd-adapter.theme-light input.document-search-input.mod-no-match,
-body.stnd-adapter.theme-light input.document-replace-input.mod-no-match,
-body.stnd-adapter.theme-dark input.document-search-input.mod-no-match,
-body.stnd-adapter.theme-dark input.document-replace-input.mod-no-match {
-    background-color: color-mix(in oklch, var(--background-modifier-error) 20%, transparent);
-}
-@media (hover: hover) {
-    body.stnd-adapter.theme-light input.document-search-input.mod-no-match:hover,
-    body.stnd-adapter.theme-light input.document-replace-input.mod-no-match:hover,
-    body.stnd-adapter.theme-dark input.document-search-input.mod-no-match:hover,
-    body.stnd-adapter.theme-dark input.document-replace-input.mod-no-match:hover {
-        background-color: color-mix(in oklch, var(--background-modifier-error) 20%, transparent);
-    }
-    body.stnd-adapter.theme-light .workspace-tab-header.is-active .workspace-tab-header-inner-close-button:hover,
-    body.stnd-adapter.theme-dark .workspace-tab-header.is-active .workspace-tab-header-inner-close-button:hover {
-        color: var(--color-accent);
-    }
-}
-@media (hover: hover) {
-    body.stnd-adapter.theme-light .view-header-title-parent .view-header-breadcrumb:hover,
-    body.stnd-adapter.theme-dark .view-header-title-parent .view-header-breadcrumb:hover {
-        background-color: var(--color-interactive-hover-background);
-        color: var(--color-accent);
-    }
-}
-@media (hover: hover) {
-    body.stnd-adapter.theme-light input[type="color"]::-webkit-color-swatch:hover,
-    body.stnd-adapter.theme-dark input[type="color"]::-webkit-color-swatch:hover {
-        box-shadow:
-            inset 0 0 0 1px color-mix(in oklch, var(--color-foreground) 20%, transparent),
-            0 0 0 3px var(--background-modifier-border-hover);
-    }
-}
-body.stnd-adapter.theme-light .pdf-findbar .mod-not-found,
-body.stnd-adapter.theme-dark .pdf-findbar .mod-not-found {
-    --background-modifier-form-field: color-mix(in oklch, var(--background-modifier-error) 10%, transparent);
-    --background-modifier-border-focus: color-mix(in oklch, var(--background-modifier-error) 60%, transparent);
-}
-@media (hover: hover) {
-    body.stnd-adapter.theme-light .metadata-property-warning-icon:hover,
-    body.stnd-adapter.theme-dark .metadata-property-warning-icon:hover {
-        background-color: color-mix(in oklch, var(--color-orange) 15%, transparent);
-    }
-}
-body.stnd-adapter.theme-light .file-tree .mod-new.is-selected,
-body.stnd-adapter.theme-dark .file-tree .mod-new.is-selected {
-    background-color: color-mix(in oklch, var(--background-modifier-success) 20%, transparent);
-}
-body.stnd-adapter.theme-light .file-tree .mod-deleted.is-selected,
-body.stnd-adapter.theme-light .file-tree .mod-to-delete.is-selected,
-body.stnd-adapter.theme-dark .file-tree .mod-deleted.is-selected,
-body.stnd-adapter.theme-dark .file-tree .mod-to-delete.is-selected {
-    background-color: color-mix(in oklch, var(--background-modifier-error) 20%, transparent);
-}
-body.stnd-adapter.theme-light .publish-upload-item:before,
-body.stnd-adapter.theme-dark .publish-upload-item:before {
-    background-color: color-mix(in oklch, var(--background-modifier-success) 20%, transparent);
-}
-body.stnd-adapter.theme-light .publish-upload-item.mod-failed:before,
-body.stnd-adapter.theme-dark .publish-upload-item.mod-failed:before {
-    background-color: color-mix(in oklch, var(--background-modifier-error) 20%, transparent);
-}
-body.stnd-adapter.theme-light .sync-history-list-item-header .sync-history-list-item-avatar,
-body.stnd-adapter.theme-dark .sync-history-list-item-header .sync-history-list-item-avatar {
-    border: 1px solid color-mix(in oklch, var(--color-foreground) 20%, transparent);
-}
-body.stnd-adapter.theme-light .canvas-node-placeholder::after,
-body.stnd-adapter.theme-dark .canvas-node-placeholder::after {
-    background-color: color-mix(in oklch, var(--canvas-color) 10%, transparent);
-}
-body.stnd-adapter.theme-light .canvas-node.is-themed .canvas-node-container,
-body.stnd-adapter.theme-dark .canvas-node.is-themed .canvas-node-container {
-    border-color: color-mix(in oklch, var(--canvas-color) 70%, transparent);
-    box-shadow:
-        inset 0 0 0 1px color-mix(in oklch, var(--canvas-color) 70%, transparent),
-        var(--shadow-stationary);
-}
-body.stnd-adapter.theme-light .canvas-node-group .canvas-node-content,
-body.stnd-adapter.theme-dark .canvas-node-group .canvas-node-content {
-    background-color: color-mix(in oklch, var(--canvas-color) 7%, transparent);
-}
-body.stnd-adapter.theme-light .canvas-group-label,
-body.stnd-adapter.theme-dark .canvas-group-label {
-    background-color: color-mix(in oklch, var(--canvas-color) 1%, transparent);
-}
-body.stnd-adapter.theme-light .canvas-node.is-themed .canvas-node-content,
-body.stnd-adapter.theme-dark .canvas-node.is-themed .canvas-node-content {
-    background-color: color-mix(in oklch, var(--canvas-color) 70%, transparent);
-}
-body.stnd-adapter.theme-light .canvas-edges g.is-focused path.canvas-interaction-path,
-body.stnd-adapter.theme-light .canvas:not(.is-connecting) .canvas-edges g:hover path.canvas-interaction-path,
-body.stnd-adapter.theme-dark .canvas-edges g.is-focused path.canvas-interaction-path,
-body.stnd-adapter.theme-dark .canvas:not(.is-connecting) .canvas-edges g:hover path.canvas-interaction-path {
-    stroke: color-mix(in oklch, var(--canvas-color) 10%, transparent);
-}
-
-
-body.stnd-adapter.theme-dark .mod-right-split {
-    --background-secondary: var(--color-base-00);
-    background-color: var(--color-base-00);
-}
-body.stnd-adapter.theme-light .mod-right-split {
-    --background-secondary: var(--color-base-05);
-    background-color: var(--color-base-05);
-}
-body.stnd-adapter .mod-right-split .workspace-leaf,
-body.stnd-adapter .mod-right-split .workspace-leaf-content {
-    background-color: var(--background-secondary);
-}
-/* ─── Obsidian --code-* variables (consumed by Templater + CM5 themes) ─── */
-/* Templater's styles.css references these with hardcoded fallbacks.         */
-/* We define them here so they stay in sync with the OKLCH color system.     */
-
-body.stnd-adapter:where(.theme-light, .theme-dark) {
+    /* Obsidian --code-* variables (consumed by Templater + CM5 themes) */
     --code-background: var(--color-surface);
     --code-normal: var(--color-foreground);
     --code-comment: var(--color-base-40);
@@ -1122,265 +566,329 @@ body.stnd-adapter:where(.theme-light, .theme-dark) {
     --code-important: var(--color-red);
 }
 
-/* ─── Codeblock syntax highlighting (read mode + live preview) ──────────── */
-/* Obsidian uses PrismJS in read mode — map .token.* to the color system.   */
-/* The blanket text-muted override is intentionally removed here.            */
+/* ─── Workspace & Component Overrides ────────────────────────────────────── */
 
-.stnd-adapter .markdown-preview-view code,
-.stnd-adapter .markdown-reading-view code,
-.stnd-adapter .HyperMD-codeblock {
+body.stnd-adapter .notice {
+    color: color-mix(in oklch, var(--text-normal) 50%, transparent);
+}
+body.stnd-adapter .notice-cta {
+    color: var(--text-muted);
+}
+body.stnd-adapter :is(.clickable-icon, .nav-buttons-container, .sidebar-toggle-button, .view-action):hover {
+    color: var(--color-accent);
+    --icon-color-hover: var(--color-accent);
+}
+
+@supports (text-decoration-color: currentColor) {
+    body.stnd-adapter.folder-note-underline-path .has-folder-note.view-header-breadcrumb:hover {
+        text-decoration-color: var(--color-accent);
+    }
+    body.stnd-adapter.folder-note-underline .has-folder-note:hover .nav-folder-title-content {
+        text-decoration-color: color-mix(in oklch, var(--color-accent) 25%, transparent);
+    }
+}
+
+body.stnd-adapter .side-dock-actions {
+    color: var(--icon-color);
+}
+body.stnd-adapter .nav-folder.is-being-dragged-over {
+    background: color-mix(in oklch, var(--color-accent) 5%, transparent);
+}
+body.stnd-adapter .tree-item-self:hover {
+    --nav-collapse-icon-color: color-mix(in oklch, var(--color-accent) 75%, transparent);
+}
+body.stnd-adapter .suggestion-item.is-selected {
+    color: var(--color-accent);
+}
+body.stnd-adapter :is(.markdown-reading-view b, .markdown-reading-view strong, .cm-strong) {
+    color: var(--color-bold);
+}
+body.stnd-adapter :is(.markdown-reading-view em, .cm-em) {
+    color: var(--color-italic);
+}
+body.stnd-adapter .checkbox-container.is-enabled {
+    background-color: var(--color-interactive-hover);
+}
+body.stnd-adapter input[type="checkbox"][data-indeterminate="true"]:not(:checked)::after {
+    background-color: var(--text-faint);
+}
+body.stnd-adapter.hider-tabs .workspace:not(.is-left-sidedock-open) {
+    --bg1: var(--background-primary);
+    --titlebar-background: var(--background-primary);
+    --titlebar-background-focused: var(--background-primary);
+}
+body.stnd-adapter .markdown-source-view.mod-cm6 hr {
+    border-width: var(--hr-thickness);
+}
+body.stnd-adapter :is(.markdown-rendered mark, .cm-s-obsidian span.cm-highlight) {
+    background-color: var(--text-highlight-bg);
+    color: currentColor;
+}
+body.stnd-adapter a.footnote-link {
+    color: var(--text-faint);
+}
+body.stnd-adapter .sidebar-toggle-button:is(.mod-left, .mod-right) {
+    background: none;
+}
+
+/* Color native Chromium date/datetime calendar picker indicator with theme text color */
+body.stnd-adapter :is(input[type="date"], input[type="datetime-local"]):not([disabled="true"])::-webkit-calendar-picker-indicator {
+    background-image: none;
+    background-color: var(--metadata-input-text-color, var(--color-foreground));
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='18' height='18' x='3' y='4' rx='2' ry='2'/%3E%3Cline x1='16' x2='16' y1='2' y2='6'/%3E%3Cline x1='8' x2='8' y1='2' y2='6'/%3E%3Cline x1='3' x2='21' y1='10' y2='10'/%3E%3C/svg%3E");
+    -webkit-mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+    -webkit-mask-size: 14px 14px;
+    opacity: 1;
+    cursor: pointer;
+}
+body.stnd-adapter :is(input[type="date"], input[type="datetime-local"]):not([disabled="true"]):hover::-webkit-calendar-picker-indicator {
+    background-color: var(--color-accent);
+    opacity: 1;
+}
+
+body.stnd-adapter :is(.workspace-drawer-inner, .workspace-split.mod-root, .workspace-tabs .workspace-leaf, .workspace-leaf-content[data-type="file-properties"]) {
+    background: var(--background-secondary);
+}
+body.stnd-adapter .workspace-leaf-content {
+    border-radius: var(--radius-m);
+}
+body.stnd-adapter .tooltip {
+    color: var(--text-muted);
+    font-weight: 400;
+}
+body.stnd-adapter .is-translucent:not(.is-fullscreen) {
+    --nav-collapse-icon-color: color-mix(in oklch, var(--color-foreground) 30%, transparent);
+    --nav-collapse-icon-color-collapsed: color-mix(in oklch, var(--color-foreground) 30%, transparent);
+}
+
+/* Diff, search & canvas overrides */
+body.stnd-adapter .diff-line.mod-left {
+    background-color: color-mix(in oklch, var(--background-modifier-error) 20%, transparent);
+}
+body.stnd-adapter .diff-line.mod-left .diff-changed {
+    background-color: color-mix(in oklch, var(--background-modifier-error) 40%, transparent);
+}
+body.stnd-adapter .diff-line.mod-right {
+    background-color: color-mix(in oklch, var(--background-modifier-success) 20%, transparent);
+}
+body.stnd-adapter .diff-line.mod-right .diff-changed {
+    background-color: color-mix(in oklch, var(--background-modifier-success) 40%, transparent);
+}
+body.stnd-adapter :is(input.document-search-input, input.document-replace-input).mod-no-match {
+    background-color: color-mix(in oklch, var(--background-modifier-error) 20%, transparent);
+}
+body.stnd-adapter .pdf-findbar .mod-not-found {
+    --background-modifier-form-field: color-mix(in oklch, var(--background-modifier-error) 10%, transparent);
+    --background-modifier-border-focus: color-mix(in oklch, var(--background-modifier-error) 60%, transparent);
+}
+body.stnd-adapter :is(.file-tree .mod-new.is-selected, .publish-upload-item::before) {
+    background-color: color-mix(in oklch, var(--background-modifier-success) 20%, transparent);
+}
+body.stnd-adapter :is(.file-tree :is(.mod-deleted, .mod-to-delete).is-selected, .publish-upload-item.mod-failed::before) {
+    background-color: color-mix(in oklch, var(--background-modifier-error) 20%, transparent);
+}
+body.stnd-adapter .sync-history-list-item-header .sync-history-list-item-avatar {
+    border: 1px solid color-mix(in oklch, var(--color-foreground) 20%, transparent);
+}
+body.stnd-adapter .canvas-node-placeholder::after {
+    background-color: color-mix(in oklch, var(--canvas-color) 10%, transparent);
+}
+body.stnd-adapter .canvas-node.is-themed .canvas-node-container {
+    border-color: color-mix(in oklch, var(--canvas-color) 70%, transparent);
+    box-shadow:
+        inset 0 0 0 1px color-mix(in oklch, var(--canvas-color) 70%, transparent),
+        var(--shadow-stationary);
+}
+body.stnd-adapter .canvas-node-group .canvas-node-content {
+    background-color: color-mix(in oklch, var(--canvas-color) 7%, transparent);
+}
+body.stnd-adapter .canvas-group-label {
+    background-color: color-mix(in oklch, var(--canvas-color) 1%, transparent);
+}
+body.stnd-adapter .canvas-node.is-themed .canvas-node-content {
+    background-color: color-mix(in oklch, var(--canvas-color) 70%, transparent);
+}
+body.stnd-adapter :is(.canvas-edges g.is-focused, .canvas:not(.is-connecting) .canvas-edges g:hover) path.canvas-interaction-path {
+    stroke: color-mix(in oklch, var(--canvas-color) 10%, transparent);
+}
+
+@media (hover: hover) {
+    body.stnd-adapter :is(input.document-search-input, input.document-replace-input).mod-no-match:hover {
+        background-color: color-mix(in oklch, var(--background-modifier-error) 20%, transparent);
+    }
+    body.stnd-adapter .workspace-tab-header.is-active .workspace-tab-header-inner-close-button:hover {
+        color: var(--color-accent);
+    }
+    body.stnd-adapter .view-header-title-parent .view-header-breadcrumb:hover {
+        background-color: var(--color-interactive-hover-background);
+        color: var(--color-accent);
+    }
+    body.stnd-adapter input[type="color"]::-webkit-color-swatch:hover {
+        box-shadow:
+            inset 0 0 0 1px color-mix(in oklch, var(--color-foreground) 20%, transparent),
+            0 0 0 3px var(--background-modifier-border-hover);
+    }
+    body.stnd-adapter .metadata-property-warning-icon:hover {
+        background-color: color-mix(in oklch, var(--color-orange) 15%, transparent);
+    }
+}
+
+/* Symmetrical sidebars & sidebar headers (light and dark) */
+body.stnd-adapter :is(.mod-left-split, .mod-right-split) {
+    --background-secondary: light-dark(var(--color-base-10), var(--color-base-00));
+    background-color: var(--background-secondary);
+    --background-modifier-border: var(--background-secondary);
+    --metadata-divider-color: transparent;
+    --sidebar-tab-container-background: var(--background-secondary);
+    --tab-container-background: var(--background-secondary);
+    --titlebar-background: var(--background-secondary);
+    --border-color: color-mix(in srgb, var(--color-foreground) 10%, var(--background-secondary));
+    --divider-color: var(--border-color);
+    --hr-color: var(--border-color);
+    --tag-border: var(--border-color);
+    --tag-border-color: var(--border-color);
+    --nav-item-background-active: color-mix(in srgb, var(--color-foreground) 8%, var(--background-secondary));
+    --nav-item-background-hover: color-mix(in srgb, var(--color-foreground) 5%, var(--background-secondary));
+}
+body.stnd-adapter :is(.mod-left-split, .mod-right-split) :is(.workspace-leaf, .workspace-leaf-content, .workspace-tab-header-container, .sidebar-toggle-button) {
+    background-color: var(--background-secondary);
+}
+
+/* ─── Codeblock Syntax Highlighting (Read Mode + Live Preview) ───────────── */
+
+.stnd-adapter :is(.markdown-preview-view code, .markdown-reading-view code, .HyperMD-codeblock) {
     color: var(--color-base-70);
 }
-
-/* Keywords, control flow */
-.stnd-adapter .markdown-preview-view .token.keyword,
-.stnd-adapter .markdown-reading-view .token.keyword,
-.stnd-adapter .token.keyword,
-.stnd-adapter .token.module,
-.stnd-adapter .token.class-name {
+.stnd-adapter :is(.token.keyword, .token.module, .token.class-name) {
     color: var(--color-red);
 }
-
-/* Strings */
-.stnd-adapter .token.string,
-.stnd-adapter .token.attr-value,
-.stnd-adapter .token.template-string {
+.stnd-adapter :is(.token.string, .token.attr-value, .token.template-string) {
     color: var(--color-green);
 }
-
-/* Numbers, booleans */
-.stnd-adapter .token.number,
-.stnd-adapter .token.boolean {
+.stnd-adapter :is(.token.number, .token.boolean, .token.variable, .token.parameter) {
     color: var(--color-cyan);
 }
-
-/* Functions, tags, builtins */
-.stnd-adapter .token.function,
-.stnd-adapter .token.tag,
-.stnd-adapter .token.builtin {
+.stnd-adapter :is(.token.function, .token.tag, .token.builtin) {
     color: var(--color-yellow);
 }
-
-/* Properties, attributes, selectors */
-.stnd-adapter .token.property,
-.stnd-adapter .token.attr-name,
-.stnd-adapter .token.selector {
+.stnd-adapter :is(.token.property, .token.attr-name, .token.selector) {
     color: var(--color-orange);
 }
-
-/* Punctuation, operators */
-.stnd-adapter .token.punctuation,
-.stnd-adapter .token.operator {
+.stnd-adapter :is(.token.punctuation, .token.operator, .token.tag > .token.punctuation) {
     color: var(--color-base-50);
 }
-
-/* Comments */
-.stnd-adapter .token.comment,
-.stnd-adapter .token.prolog,
-.stnd-adapter .token.doctype,
-.stnd-adapter .token.cdata {
+.stnd-adapter :is(.token.comment, .token.prolog, .token.doctype, .token.cdata) {
     color: var(--color-base-40);
     font-style: italic;
 }
-
-/* Variables */
-.stnd-adapter .token.variable,
-.stnd-adapter .token.parameter {
-    color: var(--color-cyan);
-}
-
-/* Namespace, generics */
-.stnd-adapter .token.namespace,
-.stnd-adapter .token.generics {
+.stnd-adapter :is(.token.namespace, .token.generics) {
     color: var(--color-purple);
 }
-
-/* HTML — tag punctuation stays muted */
-.stnd-adapter .token.tag > .token.punctuation {
-    color: var(--color-base-50);
-}
-
-/* YAML */
 .stnd-adapter .language-yaml .token.key {
     color: var(--color-orange);
 }
 .stnd-adapter .language-yaml .token.literal {
     color: var(--color-cyan);
 }
-
-/* Bash / Shell */
-.stnd-adapter .language-bash .token.function,
-.stnd-adapter .language-sh .token.function,
-.stnd-adapter .language-shell .token.function {
+.stnd-adapter :is(.language-bash, .language-sh, .language-shell) .token.function {
     color: var(--color-yellow);
 }
-.stnd-adapter .language-bash .token.variable,
-.stnd-adapter .language-sh .token.variable,
-.stnd-adapter .language-shell .token.variable {
+.stnd-adapter :is(.language-bash, .language-sh, .language-shell) .token.variable {
     color: var(--color-cyan);
 }
-.stnd-adapter .language-bash .token.builtin,
-.stnd-adapter .language-sh .token.builtin,
-.stnd-adapter .language-shell .token.builtin {
+.stnd-adapter :is(.language-bash, .language-sh, .language-shell) .token.builtin {
     color: var(--color-red);
 }
 
-.stnd-adapter .cm-html-embed th,
-.stnd-adapter .markdown-rendered th {
+.stnd-adapter :is(.cm-html-embed th, .markdown-rendered th) {
     background: var(--background-secondary);
 }
-.stnd-adapter {
-    --tag-border-width: 1px;
-    --tag-radius: calc(var(--marge) * 0.25rem);
-    --tag-padding-x: calc(var(--marge) * 0.25rem);
-    --tag-padding-y: calc(var(--marge) * 0.25rem);
-    --table-margin: auto;
 
-    --marge: var(--density);
-    --marge-block-calculated: calc(var(--marge) * 1.5);
+/* ─── Vertical Rhythm, Blockquotes & Callouts ────────────────────────────── */
 
-    line-height: var(--line-height-normal);
-}
-
-/* General sibling `~` (not adjacent `+`): empty divs that Obsidian injects
-   between blocks (e.g. from %% comments / embeds) no longer break the rhythm —
-   every el- block after the first still gets its top gap. Visually identical to
-   `+` in the normal case. */
+/* General sibling `~` (not adjacent `+`) so empty comment/embed divs don't break rhythm */
 .stnd-adapter .markdown-reading-view [class^="el-"] ~ [class^="el-"]:not(:has(.cm-hmd-frontmatter)) {
     line-height: var(--line-height-normal);
     margin: 0;
     margin-block-start: 2rlh;
 }
-
 .stnd-adapter .markdown-reading-view [class^="el-"] ~ [class^="el-h"]:not(.el-hr):not(:has(.cm-hmd-frontmatter)) {
     margin-block-start: 3lh;
 }
-
 .stnd-adapter .markdown-reading-view br {
     display: block;
 }
-
 .stnd-adapter .markdown-reading-view :is(.HyperMD-codeblock, .HyperMD-quote) {
     margin-block-start: 0;
 }
-
-.stnd-adapter .markdown-reading-view .el-p:has(img) + .el-p:has(img),
 .stnd-adapter .el-p:has(img) + .el-p:has(img) {
     margin-block-start: var(--img-grid-gap);
 }
-
-/* hr spacing — must match/beat the general "[el-] + [el-]" rule's specificity */
-.stnd-adapter .markdown-reading-view [class^="el-"] ~ .el-hr:not(:has(.cm-hmd-frontmatter)),
-.stnd-adapter .markdown-reading-view .el-hr + [class^="el-"]:not(:has(.cm-hmd-frontmatter)){
+.stnd-adapter .markdown-reading-view :is([class^="el-"] ~ .el-hr, .el-hr + [class^="el-"]):not(:has(.cm-hmd-frontmatter)) {
     margin-block-start: 4rlh;
 }
-
 .stnd-adapter .markdown-preview-view .mod-frontmatter + [class^="el-"] {
     margin-block-start: 0;
 }
-
 .stnd-adapter .markdown-preview-view [class^="el-"] * {
     margin-block: 0;
 }
-
 .stnd-adapter .markdown-rendered ul > li {
-    margin-inline-start: 1rlh;
-    margin-inline-end: 1rlh;
+    margin-inline: 1rlh;
 }
-
 .stnd-adapter .markdown-preview-view [class^="el-"] :is(ul, ol) {
-    margin-block-start: var(--p-spacing);
-    margin-block-end: var(--p-spacing);
+    margin-block: var(--p-spacing);
 }
-
 .stnd-adapter .markdown-preview-view [class^="el-"] :is(ul, ol):first-child {
     margin-block-start: 0;
 }
-
 .stnd-adapter .markdown-preview-view [class^="el-"] :is(ul, ol):last-child {
     margin-block-end: 0;
 }
-
-.stnd-adapter .markdown-preview-view [class^="el-"] p + p {
+.stnd-adapter .markdown-preview-view [class^="el-"] :is(p + p, ol > li + li, ul > li + li) {
     margin-block-start: 1rlh;
 }
-
-.stnd-adapter .markdown-preview-view [class^="el-"] ol > li + li,
-.stnd-adapter .markdown-preview-view [class^="el-"] ul > li + li {
-    margin-block-start: 1rlh;
-}
-/*
-.stnd-adapter .mod-cm6 .cm-line:not(.HyperMD-list-line) {
-    padding-bottom: 1em;
-}
-*/
-
 .stnd-adapter .mod-cm6 .HyperMD-list-line.cm-line {
-    padding-top: calc(var(--line-height-normal) * 0.25em);
-    padding-bottom: calc(var(--line-height-normal) * 0.25em);
+    padding-block: calc(var(--line-height-normal) * 0.25em);
 }
-
-
-.stnd-adapter .markdown-reading-view figure,
-.stnd-adapter .markdown-reading-view .callout,
-.stnd-adapter .markdown-reading-view img {
+.stnd-adapter .markdown-reading-view :is(figure, .callout, img) {
     box-shadow: var(--shadow-raised), var(--shadow-ring);
 }
-
-.stnd-adapter .markdown-reading-view blockquote,
-.stnd-adapter .markdown-reading-view pre,
-.stnd-adapter .markdown-reading-view figure,
-.stnd-adapter .markdown-reading-view .callout,
-.stnd-adapter .markdown-reading-view p:has(img) {
-    margin-inline: 1rlh;
-}
-
+.stnd-adapter .markdown-reading-view :is(blockquote, pre, figure, .callout, p:has(img)),
 .stnd-adapter.full-width .markdown-reading-view p:has(img),
 .stnd-adapter .full-width .markdown-reading-view p:has(img) {
     margin-inline: 1rlh;
 }
 
-@media (max-width: 600px) {
-    body.stnd-adapter .markdown-reading-view blockquote,
-    body.stnd-adapter .markdown-reading-view pre,
-    body.stnd-adapter .markdown-reading-view figure,
-    body.stnd-adapter .markdown-reading-view .callout,
-    body.stnd-adapter .markdown-reading-view p:has(img),
+@media only screen and (max-width: 600px) {
+    .stnd-adapter {
+        --ratio: 1.3;
+    }
+    body.stnd-adapter .markdown-reading-view :is(blockquote, pre, figure, .callout, p:has(img)),
     body.stnd-adapter.full-width .markdown-reading-view p:has(img),
     body.stnd-adapter .full-width .markdown-reading-view p:has(img) {
         margin-inline: 0;
     }
 }
 
-/* ============================================= */
-/* Standard Blockquotes in Obsidian              */
-/* ============================================= */
-.stnd-adapter .markdown-reading-view .el-blockquote,
-.stnd-adapter .markdown-rendered .el-blockquote,
-.stnd-adapter .markdown-preview-view .el-blockquote {
+/* Standard Blockquotes */
+.stnd-adapter :is(.markdown-reading-view, .markdown-rendered, .markdown-preview-view) .el-blockquote {
     padding: var(--space-2, 2rlh) 0;
-
 }
-.stnd-adapter .markdown-reading-view blockquote,
-.stnd-adapter .markdown-rendered blockquote,
-.stnd-adapter .markdown-preview-view blockquote {
+.stnd-adapter :is(.markdown-reading-view, .markdown-rendered, .markdown-preview-view) blockquote {
     font-style: var(--blockquote-font-style, italic);
     color: var(--blockquote-color, var(--color-muted, var(--text-muted)));
     padding: var(--space, 1rlh);
     border-inline-start: var(--blockquote-border-thickness, var(--stroke-width-lg, 2px)) solid var(--blockquote-border-color, var(--color-border, var(--border-color)));
 }
-
-.stnd-adapter .markdown-reading-view blockquote cite,
-.stnd-adapter .markdown-rendered blockquote cite,
-.stnd-adapter .markdown-preview-view blockquote cite {
+.stnd-adapter :is(.markdown-reading-view, .markdown-rendered, .markdown-preview-view) blockquote cite {
     display: block;
     margin-top: var(--space, 1rlh);
     font-size: var(--scale-d2, 0.85em);
 }
 
-/* ============================================= */
-/* Standard Callouts in Obsidian                 */
-/* ============================================= */
+/* Standard Callouts */
 .stnd-adapter .callout {
     --_callout: var(--callout-color, var(--color-surface));
     border-radius: var(--radius-m);
@@ -1390,7 +898,6 @@ body.stnd-adapter:where(.theme-light, .theme-dark) {
     box-shadow: var(--shadow-raised), var(--shadow-ring);
     margin-block: 2rlh;
 }
-
 .stnd-adapter .callout .callout-title {
     color: color-mix(in oklch, var(--_callout) 50%, var(--text-normal));
     font-weight: var(--font-bold, bold);
@@ -1399,11 +906,9 @@ body.stnd-adapter:where(.theme-light, .theme-dark) {
     display: flex;
     align-items: center;
 }
-
 .stnd-adapter .callout .callout-icon {
     display: none;
 }
-
 .stnd-adapter .callout .callout-content {
     background-color: color-mix(in srgb, var(--_callout) 2%, var(--background-secondary));
     box-shadow: var(--shadow-inset), var(--shadow-ring);
@@ -1414,7 +919,6 @@ body.stnd-adapter:where(.theme-light, .theme-dark) {
     margin-left: 0;
 }
 
-body.stnd-adapter .markdown-rendered .markdown-embed,
 body.stnd-adapter .markdown-embed {
     border: none;
     background: transparent;
@@ -1425,37 +929,18 @@ body.stnd-adapter .markdown-embed-link {
     display: none;
 }
 
-/* ─── Print / PDF export ────────────────────────────────────────────── */
-/* obsidian.scss (the entry compiled to packages/styles/dist/obsidian.css
-   and prepended above) only ships tokens + colors — it deliberately skips
-   every layout/typography partial, including the print reset that the web
-   bundle gets from standard-31-print.scss, so Obsidian's "Export to PDF"
-   was rendering with the on-screen line-height (the silver/golden ratio,
-   ~1.4+) instead of a print-appropriate one. --line-height-normal is
-   Obsidian's own variable name for this; --density/--optical-ratio
-   are the token chain it falls back to elsewhere in this file. Override
-   all three so whichever one a given rule reads, print comes out tight. */
+/* ─── Print / PDF Export ─────────────────────────────────────────────────── */
+
 @media print {
     body.stnd-adapter {
         --line-height-normal: 1.35;
         --density: 1.35;
         --optical-ratio: 1.35;
     }
-
-    /* The visible gap in a printed CV isn't leading, it's this: on screen the
-       design system deliberately airs out list items (0.5rlh between each
-       <li>, via the rules a few hundred lines up) so a reading view breathes.
-       On paper that reads as broken spacing instead of rhythm. These are
-       Obsidian-preview-specific selectors (.markdown-preview-view [class^="el-"]
-       ol > li + li, etc.) — more specific than anything standard-31-print.scss
-       ships for the web, so importing that partial wouldn't have overridden
-       them anyway. Reset the same selectors directly, for print only. */
     body.stnd-adapter .markdown-preview-view [class^="el-"] :is(ul, ol) {
-        margin-block-start: 0.25em;
-        margin-block-end: 0.25em;
+        margin-block: 0.25em;
     }
-    body.stnd-adapter .markdown-preview-view [class^="el-"] ol > li + li,
-    body.stnd-adapter .markdown-preview-view [class^="el-"] ul > li + li {
+    body.stnd-adapter .markdown-preview-view [class^="el-"] :is(ol > li + li, ul > li + li) {
         margin-block-start: 0;
     }
     body.stnd-adapter .markdown-preview-view [class^="el-"] p + p {
@@ -1463,593 +948,466 @@ body.stnd-adapter .markdown-embed-link {
     }
 }
 
-/* ─── 3. Image Layout & Embeds ───────────────────────────────────────────── */
-/* ============================================= */
-/* Image Layout Styling                         */
-/* ============================================= */
+/* ─── 4. Image Layout & Embeds ───────────────────────────────────────────── */
 
-body.stnd-adapter {
-  --img-grid-gap: 0.5rlh;
-  --image-grid-fit: cover;
+body.stnd-adapter :is(.markdown-preview-section img, .markdown-source-view img:not(.cm-widgetBuffer), .image-embed img, .internal-embed img) {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    border-radius: var(--radius-m, 8px);
+    box-shadow: var(--shadow-raised);
+    margin-block: 0.5em;
 }
 
-/* Base image styling */
-body.stnd-adapter .markdown-preview-section img,
-body.stnd-adapter .markdown-source-view img:not(.cm-widgetBuffer),
-body.stnd-adapter .image-embed img,
-body.stnd-adapter .internal-embed img {
-  display: block;
-  max-width: 100%;
-  height: auto;
-  border-radius: var(--radius-m, 8px);
-  box-shadow: var(--shadow-raised, 0 4px 16px rgba(0, 0, 0, 0.12));
-  margin-block: 0.5em;
-}
-
-/* Image Embed Container - preserve normal block flow to allow CodeMirror height measurement */
-body.stnd-adapter .image-embed,
-body.stnd-adapter .image-embed.is-loaded {
-  display: block;
-  max-width: 100%;
-  height: auto;
-  line-height: normal;
+body.stnd-adapter .image-embed {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    line-height: normal;
 }
 
 /* Grid Layout Logic (Triggered ONLY when 2+ images exist in the SAME paragraph in Reading View) */
 body.stnd-adapter .markdown-reading-view :is(div, p):has(> :is(.image-embed, img) ~ :is(.image-embed, img)):not(.callout-content p) {
-  display: grid;
-  margin-block-start: var(--img-grid-gap);
-  margin-block-end: var(--img-grid-gap);
-  padding: 0;
-  grid-column-gap: var(--img-grid-gap);
-  grid-row-gap: 0;
-  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+    display: grid;
+    margin-block: var(--img-grid-gap);
+    padding: 0;
+    grid-column-gap: var(--img-grid-gap);
+    grid-row-gap: 0;
+    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
 }
 
-/* Image behavior inside grid */
 body.stnd-adapter .markdown-reading-view :is(div, p):has(> :is(.image-embed, img) ~ :is(.image-embed, img)) :is(img, .internal-embed img) {
-  object-fit: var(--image-grid-fit);
-  align-self: stretch;
-  height: 100%;
-  width: 100%;
-  margin-block: 0;
+    object-fit: var(--image-grid-fit);
+    align-self: stretch;
+    height: 100%;
+    width: 100%;
+    margin-block: 0;
 }
 
-/* Artifact Cleanup */
-body.stnd-adapter .markdown-preview-section > div:has(img) p:empty,
-body.stnd-adapter .markdown-preview-section > div:has(img) :is(img, .image-embed) ~ br {
-  display: none;
+body.stnd-adapter .markdown-preview-section > div:has(img) :is(p:empty, :is(img, .image-embed) ~ br) {
+    display: none;
 }
 
-/* ─── Standard Slides Presentation Adapter ────────────────────────────── */
+/* ─── 5. Standard Slides Presentation Adapter ────────────────────────────── */
 
-body.stnd-adapter .modal-container:has(.slides-view),
-body.stnd-adapter .modal.slides-view,
-body.stnd-adapter .reveal {
-  background-color: var(--color-background) !important;
-  color: var(--color-foreground) !important;
-  font-family: var(--font-text) !important;
+body.stnd-adapter :is(.modal-container:has(.slides-view), .modal.slides-view, .reveal) {
+    background-color: var(--color-background) !important;
+    color: var(--color-foreground) !important;
+    font-family: var(--font-text) !important;
 }
 
 body.stnd-adapter .modal.slides-view {
-  border: none !important;
-  box-shadow: none !important;
-  border-radius: 0 !important;
-  max-width: 100vw !important;
-  max-height: 100vh !important;
-  width: 100vw !important;
-  height: 100vh !important;
-  padding: 0 !important;
-  background-color: var(--color-background) !important;
+    border: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    max-width: 100vw !important;
+    max-height: 100vh !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    padding: 0 !important;
 }
 
 body.stnd-adapter .reveal .slides {
-  text-align: left;
-}
-
-body.stnd-adapter .reveal .slides {
-  overflow: hidden !important;
+    text-align: left;
+    overflow: hidden !important;
 }
 
 body.stnd-adapter .reveal .slides section {
-  overflow: hidden !important;
+    overflow: hidden !important;
 }
 
 body.stnd-adapter .reveal .slides section:not(.present) {
-  display: none !important;
-  opacity: 0 !important;
-  visibility: hidden !important;
-  pointer-events: none !important;
+    display: none !important;
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
 }
 
 body.stnd-adapter .reveal .slides section.present {
-  display: block !important;
-  opacity: 1 !important;
-  visibility: visible !important;
+    display: block !important;
+    opacity: 1 !important;
+    visibility: visible !important;
 }
 
 body.stnd-adapter .reveal .slides > section {
-  font-family: var(--font-text) !important;
-  font-size: 22px !important;
-  color: var(--color-foreground) !important;
-  font-feature-settings: var(--font-feature, normal);
-  font-variation-settings: var(--font-variation, normal);
-  box-sizing: border-box !important;
-  width: 100% !important;
-  max-width: 100% !important;
-  padding: 24px 36px !important;
-  text-align: left;
-  overflow-y: auto !important;
-  overflow-x: hidden !important;
-  -webkit-overflow-scrolling: touch;
+    font-family: var(--font-text) !important;
+    font-size: 22px !important;
+    color: var(--color-foreground) !important;
+    font-feature-settings: var(--font-feature, normal);
+    font-variation-settings: var(--font-variation, normal);
+    box-sizing: border-box !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 24px 36px !important;
+    text-align: left;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    -webkit-overflow-scrolling: touch;
 }
 
 body.stnd-adapter .reveal .slides > section > * {
-  max-width: 100% !important;
-  box-sizing: border-box !important;
-  margin-inline: 0 !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    margin-inline: 0 !important;
 }
 
 body.stnd-adapter .reveal :is(h1, h2, h3, h4, h5, h6) {
-  font-family: var(--font-header) !important;
-  font-weight: var(--font-header-weight, var(--font-weight-header, 700)) !important;
-  letter-spacing: var(--font-header-letter-spacing, normal);
-  font-variation-settings: var(--font-header-variation, normal);
-  font-feature-settings: var(--font-header-feature, normal);
-  line-height: var(--font-header-line-height, 1.2);
-  color: var(--color-foreground);
-  text-align: left;
+    font-family: var(--font-header) !important;
+    font-weight: var(--font-header-weight, var(--font-weight-header, 700)) !important;
+    letter-spacing: var(--font-header-letter-spacing, normal);
+    font-variation-settings: var(--font-header-variation, normal);
+    font-feature-settings: var(--font-header-feature, normal);
+    line-height: var(--font-header-line-height, 1.2);
+    color: var(--color-foreground);
+    text-align: left;
 }
 
 body.stnd-adapter .reveal h1 {
-  font-size: 1.8em;
-  margin-bottom: 0.4em;
+    font-size: 1.8em;
+    margin-bottom: 0.4em;
 }
-
 body.stnd-adapter .reveal h2 {
-  font-size: 1.35em;
-  margin-bottom: 0.35em;
+    font-size: 1.35em;
+    margin-bottom: 0.35em;
 }
-
 body.stnd-adapter .reveal h3 {
-  font-size: 1.15em;
-  margin-bottom: 0.3em;
+    font-size: 1.15em;
+    margin-bottom: 0.3em;
 }
-
 body.stnd-adapter .reveal p {
-  margin-bottom: 0.6em;
-  line-height: var(--line-height, 1.45);
-  font-size: 0.95em;
+    margin-bottom: 0.6em;
+    line-height: var(--line-height, 1.45);
+    font-size: 0.95em;
 }
-
 body.stnd-adapter .reveal pre.frontmatter {
-  display: none !important;
+    display: none !important;
 }
-
-body.stnd-adapter .reveal strong,
-body.stnd-adapter .reveal b {
-  color: inherit !important;
-  font-weight: var(--bold-weight, 600);
+body.stnd-adapter .reveal :is(strong, b) {
+    color: inherit !important;
+    font-weight: var(--bold-weight, 600);
 }
-
-body.stnd-adapter .reveal em,
-body.stnd-adapter .reveal i {
-  color: inherit !important;
+body.stnd-adapter .reveal :is(em, i) {
+    color: inherit !important;
 }
-
 body.stnd-adapter .reveal a {
-  color: var(--color-accent) !important;
-  text-decoration: underline;
-  text-underline-offset: 3px;
+    color: var(--color-accent) !important;
+    text-decoration: underline;
+    text-underline-offset: 3px;
 }
-
-body.stnd-adapter .reveal ul,
-body.stnd-adapter .reveal ol {
-  text-align: left;
-  margin-inline-start: 1.25em !important;
-  margin-bottom: 0.4em;
-  width: 100% !important;
-  max-width: 100% !important;
+body.stnd-adapter .reveal :is(ul, ol) {
+    text-align: left;
+    margin-inline-start: 1.25em !important;
+    margin-bottom: 0.4em;
+    width: 100% !important;
+    max-width: 100% !important;
 }
-
 body.stnd-adapter .reveal li {
-  margin-block: 0.18em;
-  line-height: var(--line-height, 1.4);
-  font-size: 0.9em;
+    margin-block: 0.18em;
+    line-height: var(--line-height, 1.4);
+    font-size: 0.9em;
 }
-
 body.stnd-adapter .reveal blockquote {
-  width: 100% !important;
-  max-width: 100% !important;
-  border-left: var(--stroke-width-lg, 3px) solid var(--color-accent) !important;
-  background: color-mix(in srgb, var(--color-foreground) 3%, transparent) !important;
-  color: var(--color-foreground) !important;
-  font-family: var(--font-serif, var(--font-text));
-  padding: 0.4em 0.85em !important;
-  margin-block: 0.45em !important;
-  margin-inline: 0 !important;
-  border-radius: var(--radius-s, 4px);
-  text-align: left;
-  box-shadow: none !important;
-  font-size: 0.92em;
-  line-height: 1.4;
+    width: 100% !important;
+    max-width: 100% !important;
+    border-left: var(--stroke-width-lg, 3px) solid var(--color-accent) !important;
+    background: color-mix(in srgb, var(--color-foreground) 3%, transparent) !important;
+    color: var(--color-foreground) !important;
+    font-family: var(--font-serif, var(--font-text));
+    padding: 0.4em 0.85em !important;
+    margin-block: 0.45em !important;
+    margin-inline: 0 !important;
+    border-radius: var(--radius-s, 4px);
+    text-align: left;
+    box-shadow: none !important;
+    font-size: 0.92em;
+    line-height: 1.4;
 }
-
 body.stnd-adapter .reveal blockquote p {
-  margin: 0 !important;
+    margin: 0 !important;
 }
-
 body.stnd-adapter .reveal .callout {
-  width: 100% !important;
-  max-width: 100% !important;
-  border-left: 4px solid var(--color-accent) !important;
-  background: color-mix(in srgb, var(--color-accent) 8%, var(--color-background)) !important;
-  color: var(--color-foreground) !important;
-  border-radius: var(--radius-m, 6px);
-  padding: 0.6em 1em !important;
-  text-align: left;
-  margin-block: 0.7em !important;
-  margin-inline: 0 !important;
-  box-shadow: none !important;
-  font-size: 0.88em;
+    width: 100% !important;
+    max-width: 100% !important;
+    border-left: 4px solid var(--color-accent) !important;
+    background: color-mix(in srgb, var(--color-accent) 8%, var(--color-background)) !important;
+    color: var(--color-foreground) !important;
+    border-radius: var(--radius-m, 6px);
+    padding: 0.6em 1em !important;
+    text-align: left;
+    margin-block: 0.7em !important;
+    margin-inline: 0 !important;
+    box-shadow: none !important;
+    font-size: 0.88em;
 }
-
 body.stnd-adapter .reveal .callout-title {
-  font-family: var(--font-header);
-  font-weight: 600;
-  color: var(--color-foreground);
+    font-family: var(--font-header);
+    font-weight: 600;
+    color: var(--color-foreground);
 }
-
 body.stnd-adapter .reveal pre {
-  background: color-mix(in srgb, var(--color-foreground) 5%, var(--color-background)) !important;
-  border: 1px solid color-mix(in srgb, var(--color-foreground) 12%, transparent);
-  border-radius: var(--radius-m, 6px);
-  padding: 0.8em 1.2em;
-  max-height: none !important;
-  max-width: 100% !important;
-  white-space: pre-wrap !important;
-  overflow-wrap: anywhere !important;
-  text-align: left;
-  box-shadow: none !important;
+    background: color-mix(in srgb, var(--color-foreground) 5%, var(--color-background)) !important;
+    border: 1px solid color-mix(in srgb, var(--color-foreground) 12%, transparent);
+    border-radius: var(--radius-m, 6px);
+    padding: 0.8em 1.2em;
+    max-height: none !important;
+    max-width: 100% !important;
+    white-space: pre-wrap !important;
+    overflow-wrap: anywhere !important;
+    text-align: left;
+    box-shadow: none !important;
 }
-
 body.stnd-adapter .reveal code {
-  font-family: var(--font-monospace) !important;
-  font-feature-settings: var(--font-monospace-feature, normal);
-  font-variation-settings: var(--font-monospace-variation, normal);
+    font-family: var(--font-monospace) !important;
+    font-feature-settings: var(--font-monospace-feature, normal);
+    font-variation-settings: var(--font-monospace-variation, normal);
 }
-
 body.stnd-adapter .reveal hr {
-  border: none;
-  border-top: 1px solid color-mix(in srgb, var(--color-foreground) 15%, transparent);
-  margin-block: 1.5em;
+    border: none;
+    border-top: 1px solid color-mix(in srgb, var(--color-foreground) 15%, transparent);
+    margin-block: 1.5em;
 }
-
 body.stnd-adapter .reveal .progress {
-  height: var(--stroke-width) !important;
-  background: color-mix(in srgb, var(--color-foreground) 8%, transparent) !important;
+    height: var(--stroke-width) !important;
+    background: color-mix(in srgb, var(--color-foreground) 8%, transparent) !important;
 }
-
 body.stnd-adapter .reveal .progress span {
-  background-color: var(--color-foreground) !important;
+    background-color: var(--color-foreground) !important;
 }
-
 body.stnd-adapter .reveal .controls {
-  color: var(--color-accent) !important;
+    color: var(--color-accent) !important;
 }
-
 body.stnd-adapter .slides-close-btn {
-  color: var(--color-foreground) !important;
-  opacity: 0.6;
-  transition: opacity 0.2s ease;
+    color: var(--color-foreground) !important;
+    opacity: 0.6;
+    transition: opacity 0.2s ease;
 }
-
 body.stnd-adapter .slides-close-btn:hover {
-  opacity: 1;
-  color: var(--color-accent) !important;
+    opacity: 1;
+    color: var(--color-accent) !important;
 }
 
-/* ─── iA Presenter-style Auto-Layouts for Standard Slides ─────────────── */
-
-/* 1. Cover / Title Slide */
+/* iA Presenter-style Auto-Layouts for Standard Slides */
 body.stnd-adapter .reveal .slides section.stnd-layout-cover.present {
-  display: flex !important;
-  flex-direction: column;
-  justify-content: center;
-  align-items: flex-start;
-  text-align: left;
-  padding: 40px 60px !important;
-  height: 100%;
+    display: flex !important;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    text-align: left;
+    padding: 40px 60px !important;
+    height: 100%;
 }
-
 body.stnd-adapter .reveal .slides section.stnd-layout-cover h1 {
-  font-size: 2.5em;
-  line-height: 1.1;
-  margin-bottom: 0.25em;
-  color: var(--color-foreground);
-  border-bottom: 3px solid var(--color-accent);
-  padding-bottom: 0.25em;
-  width: 100%;
+    font-size: 2.5em;
+    line-height: 1.1;
+    margin-bottom: 0.25em;
+    color: var(--color-foreground);
+    border-bottom: 3px solid var(--color-accent);
+    padding-bottom: 0.25em;
+    width: 100%;
 }
-
 body.stnd-adapter .reveal .slides section.stnd-layout-cover h2 {
-  font-size: 1.4em;
-  font-weight: 500;
-  opacity: 0.9;
-  margin-bottom: 0.5em;
-  line-height: 1.3;
+    font-size: 1.4em;
+    font-weight: 500;
+    opacity: 0.9;
+    margin-bottom: 0.5em;
+    line-height: 1.3;
 }
-
 body.stnd-adapter .reveal .slides section.stnd-layout-cover p {
-  font-size: 1.05em;
-  opacity: 0.85;
-  margin-bottom: 0.35em;
+    font-size: 1.05em;
+    opacity: 0.85;
+    margin-bottom: 0.35em;
 }
 
-/* 2. Split Layout (Text + Media Side-by-Side) */
 body.stnd-adapter .reveal .stnd-slide-split {
-  display: grid !important;
-  grid-template-columns: 1.15fr 0.85fr;
-  gap: var(--space-4, clamp(1.5rem, 3.5vw, 3rem)) !important;
-  align-items: center;
-  width: 100%;
-  height: 100%;
-  box-sizing: border-box;
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: var(--space-4, clamp(1.5rem, 3.5vw, 3rem));
+    align-items: center;
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box;
 }
-
 body.stnd-adapter .reveal .stnd-slide-text {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  text-align: left;
-  width: 100%;
-  padding-right: var(--space-2, 1rem);
-  box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    text-align: left;
+    width: 100%;
+    padding-right: var(--space-2, 1rem);
+    box-sizing: border-box;
 }
-
 body.stnd-adapter .reveal .stnd-slide-text > * {
-  max-width: 100% !important;
-  box-sizing: border-box !important;
+    max-width: 100%;
+    box-sizing: border-box;
 }
-
 body.stnd-adapter .reveal .stnd-slide-media {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 100%;
-  max-height: 100%;
-  padding-left: var(--space-1, 0.5rem);
-  box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    max-height: 100%;
+    padding-left: var(--space-1, 0.5rem);
+    box-sizing: border-box;
 }
-
 body.stnd-adapter .reveal .stnd-slide-media :is(img, .image-embed, .internal-embed) {
-  max-width: 100% !important;
-  max-height: 520px !important;
-  object-fit: contain !important;
-  border-radius: var(--radius-m, 8px);
-  box-shadow: var(--shadow-lg);
+    max-width: 100%;
+    max-height: 520px;
+    object-fit: contain;
+    border-radius: var(--radius-m, 8px);
+    box-shadow: var(--shadow-lg);
 }
 
 @media (max-width: 768px), (orientation: portrait) and (max-width: 900px) {
-  body.stnd-adapter .reveal .slides > section {
-    padding: 16px 20px !important;
-  }
-
-  body.stnd-adapter .reveal .stnd-slide-split {
-    grid-template-columns: 1fr !important;
-    gap: var(--space-3, 1.25rem) !important;
-  }
-
-  body.stnd-adapter .reveal .stnd-slide-text {
-    padding-right: 0 !important;
-  }
-
-  body.stnd-adapter .reveal .stnd-slide-media {
-    padding-left: 0 !important;
-    margin-top: var(--space-2, 0.75rem);
-  }
-
-  body.stnd-adapter .reveal .stnd-slide-media :is(img, .image-embed, .internal-embed) {
-    max-height: 240px !important;
-    max-width: 95% !important;
-  }
+    body.stnd-adapter .reveal .slides > section {
+        padding: 16px 20px !important;
+    }
+    body.stnd-adapter .reveal .stnd-slide-split {
+        grid-template-columns: 1fr;
+        gap: var(--space-3, 1.25rem);
+    }
+    body.stnd-adapter .reveal .stnd-slide-text {
+        padding-right: 0;
+    }
+    body.stnd-adapter .reveal .stnd-slide-media {
+        padding-left: 0;
+        margin-top: var(--space-2, 0.75rem);
+    }
+    body.stnd-adapter .reveal .stnd-slide-media :is(img, .image-embed, .internal-embed) {
+        max-height: 240px;
+        max-width: 95%;
+    }
 }
 
-/* 3. Hero Slide (Single prominent image) */
 body.stnd-adapter .reveal .slides section.stnd-layout-hero.present {
-  display: flex !important;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  padding: 20px !important;
-  height: 100%;
+    display: flex !important;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 20px !important;
+    height: 100%;
 }
-
 body.stnd-adapter .reveal .slides section.stnd-layout-hero :is(img, .image-embed, .internal-embed) {
-  max-height: 580px !important;
-  max-width: 90% !important;
-  object-fit: contain !important;
-  border-radius: var(--radius-m, 8px);
-  box-shadow: var(--shadow-lg);
-  margin: 0 auto;
+    max-height: 580px;
+    max-width: 90%;
+    object-fit: contain;
+    border-radius: var(--radius-m, 8px);
+    box-shadow: var(--shadow-lg);
+    margin: 0 auto;
 }
 
-/* 4. Multi-Image Galleries (2, 3, 4 images) */
 body.stnd-adapter .reveal .stnd-images-grid {
-  display: grid;
-  width: 100%;
-  height: 100%;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
+    display: grid;
+    width: 100%;
+    height: 100%;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
 }
-
 body.stnd-adapter .reveal .stnd-images-grid-2 {
-  grid-template-columns: 1fr 1fr;
-  gap: 24px;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
 }
-
 body.stnd-adapter .reveal .stnd-images-grid-3 {
-  grid-template-columns: repeat(3, 1fr);
-  gap: 20px;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
 }
-
 body.stnd-adapter .reveal .stnd-images-grid-4 {
-  grid-template-columns: 1fr 1fr;
-  grid-template-rows: 1fr 1fr;
-  gap: 16px;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 16px;
 }
-
 body.stnd-adapter .reveal .stnd-images-grid :is(img, .image-embed, .internal-embed) {
-  max-width: 100% !important;
-  max-height: 480px !important;
-  object-fit: contain !important;
-  border-radius: var(--radius-m, 8px);
-  box-shadow: var(--shadow-md);
+    max-width: 100%;
+    max-height: 480px;
+    object-fit: contain;
+    border-radius: var(--radius-m, 8px);
+    box-shadow: var(--shadow-md);
 }
 
-/* ─── Standard Design System: Mermaid Diagrams (Obsidian Adapter) ────────── */
+/* ─── 6. Mermaid Diagrams (Obsidian Adapter) ─────────────────────────────── */
 
-/* 1. Neutralize Obsidian's destructive dark-mode inversion filter */
-.theme-dark .mermaid > svg,
-.theme-dark .block-language-mermaid > svg,
-body.stnd-adapter .mermaid > svg,
-body.stnd-adapter .block-language-mermaid > svg {
-  filter: none !important;
+body.stnd-adapter:is(.theme-dark, .theme-light) :is(.mermaid, .block-language-mermaid) > svg,
+body.stnd-adapter :is(.mermaid, .block-language-mermaid) > svg {
+    filter: none !important;
 }
 
-/* 2. Container display & alignment */
-body.stnd-adapter .mermaid,
-body.stnd-adapter .block-language-mermaid {
-  display: flex !important;
-  justify-content: center !important;
-  align-items: center !important;
-  width: 100% !important;
-  max-width: 100% !important;
-  margin-block: 1.5rem !important;
-  background: transparent !important;
-  overflow-x: auto !important;
-  overflow-y: hidden !important;
+body.stnd-adapter :is(.mermaid, .block-language-mermaid) {
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin-block: 1.5rem !important;
+    background: transparent !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
 }
 
-/* 3. Scalable SVG */
-body.stnd-adapter .mermaid svg,
-body.stnd-adapter .block-language-mermaid svg {
-  max-width: 100% !important;
-  height: auto !important;
-  display: block !important;
-  margin: 0 auto !important;
-  font-family: var(--font-text) !important;
+body.stnd-adapter :is(.mermaid, .block-language-mermaid) svg {
+    max-width: 100% !important;
+    height: auto !important;
+    display: block !important;
+    margin: 0 auto !important;
+    font-family: var(--font-text) !important;
 }
 
-/* 4. Slides-specific constraint: prevent diagram from pushing slide content off */
-body.stnd-adapter .reveal .mermaid,
-body.stnd-adapter .reveal .block-language-mermaid {
-  margin-block: 0.8rem !important;
+body.stnd-adapter .reveal :is(.mermaid, .block-language-mermaid) {
+    margin-block: 0.8rem !important;
+}
+body.stnd-adapter .reveal :is(.mermaid, .block-language-mermaid) svg {
+    max-height: 52vh !important;
 }
 
-body.stnd-adapter .reveal .mermaid svg,
-body.stnd-adapter .reveal .block-language-mermaid svg {
-  max-height: 52vh !important;
+body.stnd-adapter :is(.mermaid, .block-language-mermaid) .cluster rect {
+    fill: color-mix(in srgb, var(--color-foreground) 4%, transparent) !important;
+    stroke: color-mix(in srgb, var(--color-foreground) 20%, transparent) !important;
+    stroke-width: var(--stroke-width, 1px) !important;
+    rx: 8px !important;
 }
 
-/* 5. Subgraphs / Clusters */
-body.stnd-adapter .mermaid .cluster rect,
-body.stnd-adapter .block-language-mermaid .cluster rect {
-  fill: color-mix(in srgb, var(--color-foreground) 4%, transparent) !important;
-  stroke: color-mix(in srgb, var(--color-foreground) 20%, transparent) !important;
-  stroke-width: var(--stroke-width, 1px) !important;
-  rx: 8px !important;
+body.stnd-adapter :is(.mermaid, .block-language-mermaid) :is(.cluster text, .cluster-label span, .cluster-label p) {
+    font-family: var(--font-header) !important;
+    font-weight: 600 !important;
+    font-size: 0.95em !important;
+    letter-spacing: -0.01em !important;
+    fill: var(--color-foreground) !important;
+    color: var(--color-foreground) !important;
 }
 
-body.stnd-adapter .mermaid .cluster text,
-body.stnd-adapter .mermaid .cluster-label span,
-body.stnd-adapter .mermaid .cluster-label p,
-body.stnd-adapter .block-language-mermaid .cluster text,
-body.stnd-adapter .block-language-mermaid .cluster-label span,
-body.stnd-adapter .block-language-mermaid .cluster-label p {
-  font-family: var(--font-header) !important;
-  font-weight: 600 !important;
-  font-size: 0.95em !important;
-  letter-spacing: -0.01em !important;
-  fill: var(--color-foreground) !important;
-  color: var(--color-foreground) !important;
+body.stnd-adapter :is(.mermaid, .block-language-mermaid) .node :is(rect, circle, ellipse, polygon, path, .label-container) {
+    fill: var(--color-surface, var(--background-secondary)) !important;
+    stroke: color-mix(in srgb, var(--color-foreground) 22%, transparent) !important;
+    stroke-width: var(--stroke-width, 1px) !important;
+    rx: 6px !important;
 }
 
-/* 6. Nodes (Cards) */
-body.stnd-adapter .mermaid .node rect,
-body.stnd-adapter .mermaid .node circle,
-body.stnd-adapter .mermaid .node ellipse,
-body.stnd-adapter .mermaid .node polygon,
-body.stnd-adapter .mermaid .node path,
-body.stnd-adapter .mermaid .node .label-container,
-body.stnd-adapter .block-language-mermaid .node rect,
-body.stnd-adapter .block-language-mermaid .node circle,
-body.stnd-adapter .block-language-mermaid .node ellipse,
-body.stnd-adapter .block-language-mermaid .node polygon,
-body.stnd-adapter .block-language-mermaid .node path,
-body.stnd-adapter .block-language-mermaid .node .label-container {
-  fill: var(--color-surface, var(--background-secondary)) !important;
-  stroke: color-mix(in srgb, var(--color-foreground) 22%, transparent) !important;
-  stroke-width: var(--stroke-width, 1px) !important;
-  rx: 6px !important;
+body.stnd-adapter :is(.mermaid, .block-language-mermaid) .node :is(.label, text, span, p, div) {
+    font-family: var(--font-text) !important;
+    font-size: 0.88em !important;
+    line-height: 1.35 !important;
+    color: var(--color-foreground) !important;
+    fill: var(--color-foreground) !important;
 }
 
-/* 7. Node Text */
-body.stnd-adapter .mermaid .node .label,
-body.stnd-adapter .mermaid .node text,
-body.stnd-adapter .mermaid .node span,
-body.stnd-adapter .mermaid .node p,
-body.stnd-adapter .mermaid .node div,
-body.stnd-adapter .block-language-mermaid .node .label,
-body.stnd-adapter .block-language-mermaid .node text,
-body.stnd-adapter .block-language-mermaid .node span,
-body.stnd-adapter .block-language-mermaid .node p,
-body.stnd-adapter .block-language-mermaid .node div {
-  font-family: var(--font-text) !important;
-  font-size: 0.88em !important;
-  line-height: 1.35 !important;
-  color: var(--color-foreground) !important;
-  fill: var(--color-foreground) !important;
+body.stnd-adapter :is(.mermaid, .block-language-mermaid) :is(.edgePath .path, .flowchart-link) {
+    stroke: color-mix(in srgb, var(--color-foreground) 35%, transparent) !important;
+    stroke-width: 1.5px !important;
 }
 
-/* 8. Connectors & Edges */
-body.stnd-adapter .mermaid .edgePath .path,
-body.stnd-adapter .mermaid .flowchart-link,
-body.stnd-adapter .block-language-mermaid .edgePath .path,
-body.stnd-adapter .block-language-mermaid .flowchart-link {
-  stroke: color-mix(in srgb, var(--color-foreground) 35%, transparent) !important;
-  stroke-width: 1.5px !important;
+body.stnd-adapter :is(.mermaid, .block-language-mermaid) :is(marker path, marker polygon, .arrowMarkerPath) {
+    fill: color-mix(in srgb, var(--color-foreground) 35%, transparent) !important;
+    stroke: color-mix(in srgb, var(--color-foreground) 35%, transparent) !important;
 }
 
-/* 9. Arrowheads & Markers */
-body.stnd-adapter .mermaid marker path,
-body.stnd-adapter .mermaid marker polygon,
-body.stnd-adapter .mermaid .arrowMarkerPath,
-body.stnd-adapter .block-language-mermaid marker path,
-body.stnd-adapter .block-language-mermaid marker polygon,
-body.stnd-adapter .block-language-mermaid .arrowMarkerPath {
-  fill: color-mix(in srgb, var(--color-foreground) 35%, transparent) !important;
-  stroke: color-mix(in srgb, var(--color-foreground) 35%, transparent) !important;
+body.stnd-adapter :is(.mermaid, .block-language-mermaid) :is(.edgeLabel, .edgeLabel span, .edgeLabel p) {
+    background-color: var(--color-background, var(--background-primary)) !important;
+    color: var(--color-muted, var(--text-muted)) !important;
+    fill: var(--color-muted, var(--text-muted)) !important;
+    font-family: var(--font-monospace) !important;
+    font-size: 0.8em !important;
+    padding: 2px 6px !important;
+    border-radius: 4px !important;
 }
-
-/* 10. Edge Labels */
-body.stnd-adapter .mermaid .edgeLabel,
-body.stnd-adapter .mermaid .edgeLabel span,
-body.stnd-adapter .mermaid .edgeLabel p,
-body.stnd-adapter .block-language-mermaid .edgeLabel,
-body.stnd-adapter .block-language-mermaid .edgeLabel span,
-body.stnd-adapter .block-language-mermaid .edgeLabel p {
-  background-color: var(--color-background, var(--background-primary)) !important;
-  color: var(--color-muted, var(--text-muted)) !important;
-  fill: var(--color-muted, var(--text-muted)) !important;
-  font-family: var(--font-monospace) !important;
-  font-size: 0.8em !important;
-  padding: 2px 6px !important;
-  border-radius: 4px !important;
-}
-
-

@@ -13,7 +13,8 @@ const log = Log({ scope: "LauncherEditor" });
  * @param {number} cursorOffset
  */
 function insertMarkdown(text, cursorOffset = 0) {
-  if (!window.location.pathname.startsWith("/writer")) {
+  const path = window.location.pathname;
+  if (path !== "/writer" && !path.startsWith("/writer/")) {
     log.warn("Editor actions only work in writer context");
     return;
   }

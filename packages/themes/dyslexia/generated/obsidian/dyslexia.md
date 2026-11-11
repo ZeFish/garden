@@ -1,7 +1,7 @@
 ---
 aliases: []
 created: 2026-07-24 09:35
-modified: 2026-10-18 22:55
+modified: 2026-11-03 15:19
 cssclasses: []
 maturity: sprout
 mode: read
@@ -17,60 +17,75 @@ snippet: false
 ![[Sample content]]
 
 ```css
-[data-stnd-theme="dyslexia"] {
-    /* ─── Custom rules for Dyslexia ───────────────────────────── */
-    /* ─── Custom rules for Dyslexie ───────────────────────────── */
-    /* Reduce visual stress: Never pure white or pure black */
-      /* Warm off-white/cream */
-      /* Dark charcoal instead of black */
-      /* Soft dark */
-      /* Soft light */
-      /* Accessible, calm blue */
+body.stnd-adapter[data-stnd-theme="dyslexia"] {
+    /* ─── Design tokens (Dyslexia) ───────────────────────────── */
+    --color-light-background: #fdfaf6;
+    --color-light-foreground: #2b2b2b;
+    --color-dark-background: #242526;
+    --color-dark-foreground: #e4e2de;
+    --color-light-accent: #1f6690;
+    --font-text: "Atkinson Hyperlegible Next", sans-serif;
+    --font-header: "Atkinson Hyperlegible Next", sans-serif;
+    --font-mono: "Atkinson Hyperlegible Mono", monospace;
+    --font-header-letter-spacing: 0.03em;
+    --ratio: 1.25;
+    --density: 1.6;
+    --reading-width: 38rem;
+}
 
-      /* Dedicated highly-legible fonts */
+body.stnd-adapter[data-stnd-theme="dyslexia"] {
+/* ─── Custom rules for Dyslexie ───────────────────────────── */
+/* Reduce visual stress: Never pure white or pure black */
+  /* Warm off-white/cream */
+  /* Dark charcoal instead of black */
+  /* Soft dark */
+  /* Soft light */
+  /* Accessible, calm blue */
 
-      /* Typographic tweaks for Dyslexia */
+  /* Dedicated highly-legible fonts */
 
-      /* Increased spacing to prevent letters/sentences from crowding */
-      /* Higher leading for better tracking */
+  /* Typographic tweaks for Dyslexia */
 
-      /* Ratios */
+  /* Increased spacing to prevent letters/sentences from crowding */
+  /* Higher leading for better tracking */
 
-      /* Mixins or utilities can use these to force better reading patterns */
-      p,
-      li,
-      :is(.markdown-reading-view blockquote, .markdown-rendered blockquote, .HyperMD-quote, .reveal blockquote, .slides blockquote) {
-        letter-spacing: 0.02em;
-        word-spacing: 0.05em;
-        text-align: left;
-        /* Never justify text for dyslexia */
-      }
+  /* Ratios */
 
-      :is(.markdown-reading-view h1, .HyperMD-header-1, .inline-title, .reveal h1, .slides h1),
-      :is(.markdown-reading-view h2, .HyperMD-header-2, .reveal h2, .slides h2),
-      :is(.markdown-reading-view h3, .HyperMD-header-3, .reveal h3, .slides h3),
-      :is(.markdown-reading-view h4, .HyperMD-header-4, .reveal h4, .slides h4),
-      :is(.markdown-reading-view h5, .HyperMD-header-5, .reveal h5, .slides h5),
-      :is(.markdown-reading-view h6, .HyperMD-header-6, .reveal h6, .slides h6) {
-        margin-block-start: var(--space-6);
-        margin-block-end: var(--space-4);
-        letter-spacing: 0.05em;
-      }
+  /* Mixins or utilities can use these to force better reading patterns */
+  p,
+  li,
+  :is(.markdown-reading-view blockquote, .markdown-rendered blockquote, .HyperMD-quote, .reveal blockquote, .slides blockquote) {
+    letter-spacing: 0.02em;
+    word-spacing: 0.05em;
+    text-align: left;
+    /* Never justify text for dyslexia */
+  }
 
-      :is(.markdown-reading-view blockquote, .markdown-rendered blockquote, .HyperMD-quote, .reveal blockquote, .slides blockquote) {
-        border-left: 4px solid var(--color-accent);
-        padding-inline-start: var(--space-3);
-        background: color-mix(in srgb, var(--color-accent) 5%, transparent);
-        padding-block: var(--space-2);
-        border-radius: 0 var(--radius) var(--radius) 0;
-      }
+  :is(.markdown-reading-view h1, .HyperMD-header-1, .inline-title, .reveal h1, .slides h1),
+  :is(.markdown-reading-view h2, .HyperMD-header-2, .reveal h2, .slides h2),
+  :is(.markdown-reading-view h3, .HyperMD-header-3, .reveal h3, .slides h3),
+  :is(.markdown-reading-view h4, .HyperMD-header-4, .reveal h4, .slides h4),
+  :is(.markdown-reading-view h5, .HyperMD-header-5, .reveal h5, .slides h5),
+  :is(.markdown-reading-view h6, .HyperMD-header-6, .reveal h6, .slides h6) {
+    margin-block-start: var(--space-6);
+    margin-block-end: var(--space-4);
+    letter-spacing: 0.05em;
+  }
 
-      /* Make links very explicit, not just a subtle color change */
-      a {
-        text-decoration: underline;
-        text-decoration-thickness: 2px;
-        text-underline-offset: 4px;
-        font-weight: 600;
-      }
+  :is(.markdown-reading-view blockquote, .markdown-rendered blockquote, .HyperMD-quote, .reveal blockquote, .slides blockquote) {
+    border-left: 4px solid var(--color-accent);
+    padding-inline-start: var(--space-3);
+    background: color-mix(in srgb, var(--color-accent) 5%, transparent);
+    padding-block: var(--space-2);
+    border-radius: 0 var(--radius) var(--radius) 0;
+  }
+
+  /* Make links very explicit, not just a subtle color change */
+  a {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+    font-weight: 600;
+  }
 }
 ```

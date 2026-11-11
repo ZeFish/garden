@@ -10,19 +10,30 @@ class ThemeSuggestModal extends SuggestModal {
     this.activeFile = activeFile;
     this.setPlaceholder("Select a theme for this note...");
 
+    const availableThemes = this.plugin.design?.getAvailableThemes
+      ? this.plugin.design.getAvailableThemes()
+      : Object.keys(THEMES)
+          .sort((a, b) => a.localeCompare(b))
+          .map((key) => ({
+            id: key,
+            name: key.charAt(0).toUpperCase() + key.slice(1),
+            source: "standard",
+          }));
+
     this.themes = [
       {
         id: "",
         name: "Default (Inherit / Clear)",
         desc: "Clear theme property to use vault default",
       },
-      ...Object.keys(THEMES)
-        .sort((a, b) => a.localeCompare(b))
-        .map((key) => ({
-          id: key,
-          name: key.charAt(0).toUpperCase() + key.slice(1),
-          desc: `Standard theme: ${key}`,
-        })),
+      ...availableThemes.map((t) => ({
+        id: t.id,
+        name: t.name,
+        desc:
+          t.source === "vault"
+            ? `Vault theme: ${t.id}`
+            : `Standard theme: ${t.id}`,
+      })),
     ];
   }
 
