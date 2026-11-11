@@ -165,7 +165,7 @@
 }
 
 .max-w-mobile {
-  max-width: var(--mobile) !important;
+  max-width: var(--breakpoint-mobile) !important;
 }
 
 .max-w-prose {
@@ -414,6 +414,7 @@
   margin-block: var(--gap-section, 6rem);
   margin-inline: auto;
   width: min(100%, 18rem);
+  position: relative;
   scroll-margin-top: var(--space-6);
 
   &.screen-full {
@@ -829,29 +830,10 @@
 /* ============================================================ */
 
 .invert {
-  color: var(--color-background);
-  background: var(--color-foreground);
-}
-
-/* Dark, however it is reached: the system (unless light is forced) or
-   `data-color-mode="dark"`. Same scoping as `.inverse` in _standard-02-color. */
-@media (prefers-color-scheme: dark) {
-  #{$stnd-theme-scope}:not([data-color-mode="light"]) .invert {
-    color: var(--color-foreground) !important;
-    background: color-mix(
-      in srgb,
-      var(--color-foreground) 15%,
-      transparent
-    ) !important;
-  }
-}
-
-#{$stnd-theme-scope}[data-color-mode="dark"] .invert {
-  color: var(--color-foreground) !important;
-  background: color-mix(
-    in srgb,
-    var(--color-foreground) 15%,
-    transparent
+  color: light-dark(var(--color-background), var(--color-foreground)) !important;
+  background: light-dark(
+    var(--color-foreground),
+    color-mix(in srgb, var(--color-foreground) 15%, transparent)
   ) !important;
 }
 
@@ -1090,9 +1072,6 @@
   }
 }
 
-.no-wrap {
-  white-space: nowrap;
-}
 .keep-words {
   word-break: keep-all;
 }

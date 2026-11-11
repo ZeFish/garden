@@ -225,7 +225,15 @@ class SnippetManagerFeature {
   }
 
   fileHasGlobalKey(frontmatter) {
-    return Boolean(frontmatter && frontmatter[this.settings.globalKey]);
+    if (!frontmatter || !frontmatter[this.settings.globalKey]) return false;
+    const type = String(frontmatter.type || "").trim().toLowerCase();
+    if (
+      (type === "font" || type === "theme") &&
+      this.app?.plugins?.enabledPlugins?.has("standard-garden")
+    ) {
+      return false;
+    }
+    return true;
   }
 
   affectsLocal(file) {

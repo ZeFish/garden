@@ -243,25 +243,19 @@ esbuild
       console.warn("Warning: design-system/styles.css not found.");
     }
 
-    // 3. Inject all other feature styles in deterministic order.
-    //
-    // The plugin's own UI (panel, status icon and menu, settings, feed,
-    // mycelium) is collected apart as well: the whole bundle below is wrapped
-    // in `body.stnd-adapter`, a class that only exists while the design system
-    // ("artisan mode") is on. Someone who has it off must still get a working,
-    // coloured sprout and a styled panel, so these files — which use Obsidian's
-    // own variables only — are emitted a second time for `body:not(.stnd-adapter)`.
-    const UI_FEATURES = ["feed", "mycelium", "panel", "publish-status", "settings"];
+    // 3. Collect all other feature styles (panel, status icon, settings, feed,
+    // mycelium, online-follow-up, syntax-preview) in deterministic order.
+    // These styles target `.stnd-*` plugin UI classes and must work whether the
+    // Design System (`body.stnd-adapter`) is enabled or disabled — so we compile
+    // them once under `body` instead of duplicating them for both states.
     let uiCss = "";
     if (fs.existsSync(featuresDir)) {
       for (const feature of fs.readdirSync(featuresDir).sort()) {
-        if (feature === "design-system") continue; // already injected first
+        if (feature === "design-system") continue; // already in combinedCss
         const cssFile = path.join(featuresDir, feature, "styles.css");
         if (fs.existsSync(cssFile)) {
           const css = fs.readFileSync(cssFile, "utf8");
-          combinedCss += `/* --- Feature: ${feature} --- */\n`;
-          combinedCss += css + "\n\n";
-          if (UI_FEATURES.includes(feature)) uiCss += css + "\n\n";
+          uiCss += `/* --- Feature: ${feature} --- */\n` + css + "\n\n";
         }
       }
     }
@@ -308,6 +302,13 @@ esbuild
         const prefStr = prefix ? prefix[0] : "";
         return prefStr + "&" + p1;
     });
+    // Ensure top-level scheme selectors from @stnd/styles (`.theme-light`,
+    // `.theme-dark`, `[data-color-mode=...]`) attach to `body.stnd-adapter` (`&`)
+    // instead of becoming descendant selectors.
+    scssSource = scssSource.replace(
+      /(^|[,}])(\s*)(\.theme-(?:light|dark)\b|\[data-color-mode=[^\]]+\])/gm,
+      "$1$2&$3",
+    );
 
     const wrappedScss = `body.stnd-adapter {\n${scssSource}\n}`;
 
@@ -330,17 +331,21 @@ esbuild
       process.exit(1);
     }
 
-    // The native-only copy of the plugin's UI. Rules that are artisan-mode
-    // refinements (they name .stnd-adapter) are left out of it.
-    try {
-      const nativeScss = uiCss
-        .replace(/^\uFEFF/gm, "")
-        .replace(/[^{}]*stnd-adapter[^{}]*\{[^{}]*\}/g, "");
-      const nativeCss = sass.compileString(`body:not(.stnd-adapter) {\n${nativeScss}\n}`, { style: "compressed" }).css;
-      minifiedCss += "\n" + nativeCss;
-    } catch (e) {
-      console.error("SASS compilation of the native UI styles failed:", e);
-      process.exit(1);
+    // Compile the plugin's UI feature styles once under `body`, so they apply
+    // identically whether `body.stnd-adapter` is active or not.
+    if (uiCss.trim()) {
+      try {
+        const scopedUiScss = uiCss
+          .replace(/^\uFEFF/gm, "")
+          .replace(/(?<![-_a-zA-Z0-9])body\b/g, "&");
+        const compiledUiCss = sass.compileString(`body {\n${scopedUiScss}\n}`, {
+          style: "compressed",
+        }).css;
+        minifiedCss += "\n" + compiledUiCss;
+      } catch (e) {
+        console.error("SASS compilation of the UI styles failed:", e);
+        process.exit(1);
+      }
     }
 
     // Compressed sass output starts with a U+FEFF byte-order mark as soon as it

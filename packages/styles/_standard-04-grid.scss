@@ -118,50 +118,35 @@
 
 /* Fixed 2026-07-14 — was attribute selectors (order-dependent), now an
    explicit selector list built once via $grid-selectors (order-independent). */
-$grid-selectors: ".grid, .grid-row";
-@for $i from 1 through 12 {
-  $grid-selectors: $grid-selectors + ", .grid-#{$i}";
+$numbered-grids: ".grid-1";
+@for $i from 2 through 12 {
+  $numbered-grids: $numbered-grids + ", .grid-#{$i}";
 }
+$grid-selectors: ".grid, .grid-row, " + $numbered-grids;
 
 /* Grid container. */
 #{$grid-selectors} {
   display: grid;
-  grid-auto-columns: 1fr;
-  grid-auto-flow: column;
   column-gap: var(--gap);
   row-gap: var(--gap);
-}
 
-#{$grid-selectors} {
   > * {
+    min-width: 0;
     margin: 0;
   }
+
+  .card {
+    margin: 0;
+  }
+}
+
+.grid:not(#{$numbered-grids}) {
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
 }
 
 .grid-row {
   grid-auto-flow: row;
-}
-
-/* =========================== */
-/* TYPOGRAPHIC NUANCES         */
-/* =========================== */
-
-#{$grid-selectors} > * {
-  min-width: 0;
-  /* ← Force items to shrink below content size */
-  margin-block: 0;
-}
-
-@media (max-width: #{$mobile}) {
-  #{$grid-selectors} > * {
-    min-width: 0;
-  }
-}
-
-#{$grid-selectors} {
-  .card {
-    margin: 0;
-  }
 }
 
 /* Gap variants aligned to rhythm — this is the LIVE definition (sets --gap,
@@ -177,17 +162,9 @@ $grid-selectors: ".grid, .grid-row";
 /* Spans 1..12 */
 @for $i from 1 through 12 {
   .grid-#{$i} {
-    display: grid;
-    grid-auto-columns: unset;
-    grid-auto-flow: unset;
     grid-template-columns: repeat(#{$i}, minmax(0, 1fr));
-    column-gap: var(--gap);
-    row-gap: var(--gap);
   }
-}
 
-/* Spans 1..12 */
-@for $i from 1 through 12 {
   .col-#{$i} {
     grid-column: span #{$i};
     margin-block-end: 0;
@@ -200,20 +177,19 @@ $grid-selectors: ".grid, .grid-row";
 
 /* Responsive spans/starts: md ≥ #{$small}, lg ≥ #{$large} */
 @media (max-width: #{$small}) {
-  @for $i from 1 through 12 {
-    /* Experimental.. default all grid to be 1 on mobile.
-       The column is minmax(0, 1fr), like the base .grid-N rule: a bare 1fr is minmax(auto, 1fr),
-       which grows to the widest thing inside a card (a table, a row of badges) and pushes it
-       past the edge of the screen. */
-    .grid-#{$i} {
-      grid-auto-columns: unset;
-      grid-auto-flow: unset;
-      grid-template-columns: repeat(1, minmax(0, 1fr)) !important;
-    }
+  /* Experimental.. default all grid to be 1 on mobile.
+     The column is minmax(0, 1fr), like the base .grid-N rule: a bare 1fr is minmax(auto, 1fr),
+     which grows to the widest thing inside a card (a table, a row of badges) and pushes it
+     past the edge of the screen. */
+  #{$numbered-grids} {
+    grid-template-columns: repeat(1, minmax(0, 1fr)) !important;
+  }
 
+  @for $i from 1 through 12 {
     .sm\:grid-#{$i} {
-      grid-auto-columns: unset;
-      grid-auto-flow: unset;
+      display: grid;
+      column-gap: var(--gap);
+      row-gap: var(--gap);
       grid-template-columns: repeat(#{$i}, minmax(0, 1fr)) !important;
     }
 
@@ -350,23 +326,9 @@ hr.col-row {
 }
 
 /* Common layout containers inherit rhythm to cascade deeper */
-.box,
-.grid > .col-1,
-.grid > .col-2,
-.grid > .col-3,
-.grid > .col-4,
-.grid > .col-5,
-.grid > .col-6,
-.grid > .col-7,
-.grid > .col-8,
-.grid > .col-9,
-.grid > .col-10,
-.grid > .col-11,
-.grid > .col-12,
-.grid > .col-full {
+:is(.box, .grid > [class^="col-"]) {
   > * {
-    margin-block: 0;
-    margin-block-end: var(--space);
+    margin-block: 0 var(--space);
   }
 
   > :last-child {

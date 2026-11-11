@@ -55,7 +55,6 @@ html {
 
 @media (prefers-reduced-motion: no-preference) {
   /* Smoothly transition global surfaces and text color together.
-     Add `will-change` to hint the UA for smoother repainting on theme toggles.
      Keep motion-reduced users in mind via media query above.
   */
   html,
@@ -65,14 +64,9 @@ html {
       background-color var(--transition),
       color var(--transition),
       border-color var(--transition);
-    will-change: background-color, color;
     /* Ensure consistent font smoothing during theme switches */
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-  }
-
-  a {
-    transition: color var(--transition-fast);
   }
 }
 
@@ -86,13 +80,6 @@ body {
   padding: 0;
   width: 100%;
   min-height: 100vh;
-
-  transition:
-    background-color var(--transition),
-    color var(--transition),
-    border-color var(--transition),
-    padding var(--transition),
-    margin var(--transition);
 
   [id] {
     /* Keeps anchor-linked headings from landing under the sticky header. */
@@ -108,9 +95,7 @@ main {
     background-color var(--transition),
     color var(--transition),
     border-color var(--transition),
-    box-shadow var(--transition),
-    padding var(--transition),
-    margin var(--transition);
+    box-shadow var(--transition);
 }
 
 /* Selection highlight */
@@ -125,16 +110,7 @@ main {
 /* Comfortable reading length for text elements — works everywhere,
    not just inside .prose. Images, tables, code blocks are not affected. */
 
-.prose p,
-.prose h1,
-.prose h2,
-.prose h3,
-.prose h4,
-.prose h5,
-.prose h6,
-.prose li,
-.prose div.callout,
-.prose summary {
+.prose :is(p, h1, h2, h3, h4, h5, h6, li, div.callout, summary) {
   max-width: var(--prose-width);
 }
 p:has(img),

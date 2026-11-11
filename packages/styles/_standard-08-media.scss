@@ -220,13 +220,12 @@ html.image-zoomed-active {
   margin: 0;
   opacity: 0;
   cursor: zoom-out !important;
-  transition: all var(--transition);
+  transition: opacity var(--transition);
 }
 
 /* The class added by JS to fade the overlay in */
 .image-zoom-overlay.is-visible {
   opacity: 1;
-  backdrop-filter: var(--filter-glass);
 }
 
 /* The image element inside the JS overlay */

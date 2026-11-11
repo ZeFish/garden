@@ -549,7 +549,10 @@ const titleOverride =
     justify-content: space-between;
     height: 100%;
     position: relative;
-    transition: all var(--transition-fast);
+    transition:
+      transform var(--transition-fast),
+      box-shadow var(--transition-fast),
+      background-color var(--transition-fast);
     box-shadow: var(--shadow);
     font-size: var(--scale-d3);
   }
@@ -564,9 +567,6 @@ const titleOverride =
         background: var(--color-surface-overlay);
         box-shadow: var(--shadow-raised), var(--shadow-glow), var(--shadow-lg);
     }
-  }
-  .tier-card ul.feature {
-      content: "✓";
   }
 
   .tier-price {
@@ -746,7 +746,7 @@ const titleOverride =
     font-size: 0.85rem !important;
   }
   .temperament-card[data-theme="academic"] .badge {
-    font-family: var(--font-mono) !important;
+    font-family: var(--font-monospace) !important;
     border-radius: 3px !important;
     font-weight: 600 !important;
     padding: 2px 8px !important;

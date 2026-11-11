@@ -132,7 +132,10 @@ textarea {
      the outline color actually appears. */
   outline: var(--stroke-width) solid transparent;
   outline-offset: var(--stroke-width);
-  transition: all var(--transition-fast);
+  transition:
+    background-color var(--transition-fast),
+    box-shadow var(--transition-fast),
+    outline-color var(--transition-fast);
 
   &:hover {
     background: var(--color-surface);
@@ -148,15 +151,16 @@ select {
   @extend %padding-text;
   font-size: 1em;
 
-
-
   border-radius: var(--radius-sm);
   color: var(--color-muted);
   background-color: var(--color-surface);
   border: none;
   box-shadow: var(--shadow);
   outline: none;
-  transition: all var(--transition-fast);
+  transition:
+    background-color var(--transition-fast),
+    color var(--transition-fast),
+    box-shadow var(--transition-fast);
   cursor: pointer;
   text-align: left;
   text-shadow: none !important;
@@ -265,7 +269,9 @@ input[type="radio"] {
   /* Subtle inset with border */
   box-shadow: var(--shadow);
   outline: 0;
-  transition: all var(--transition-fast);
+  transition:
+    background-color var(--transition-fast),
+    box-shadow var(--transition-fast);
 
   &:hover {
     /* Add subtle glow on hover */
@@ -388,7 +394,9 @@ input[type="checkbox"][role="switch"] {
        even though the circle's true box does. Border ring only — no
        directional shadow to be asymmetric in the first place. */
     box-shadow: inset 0 1px 0 0 var(--color-highlight), 0 0 0 1px var(--color-border);
-    transition: all var(--transition-fast);
+    transition:
+      transform var(--transition-fast),
+      background-color var(--transition-fast);
   }
 
   /* Suppress the checkmark ::after from the base checkbox rule */

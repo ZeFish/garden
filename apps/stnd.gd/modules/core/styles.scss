@@ -4,19 +4,6 @@
  */
 
 :root[data-theme="garden"] {
-  /* old stuff
-    --color-light-background: oklch(.98 .01 95.1);
-    --color-light-foreground: oklch(.34 .03 95.72);
-    --color-light-accent: oklch(.62 .14 39.04);
-    --color-light-background: #f9f7f2;
-    --color-light-background: #f4f1ea;
-    --color-light-foreground: #1a1a1a;
-    --color-light-foreground: #2b2b2b;
-    --color-light-accent: #d65d0e;
-    --color-dark-foreground: oklch(.81 .01 93.01);
-    --color-dark-background: oklch(.27 0 106.64);
-    --color-dark-accent: oklch(.67 .13 38.76);
-    */
   /* Garden Palette (Custom Temperament) */
   --color-light-background: #f4f1ea;
   --color-light-foreground: #2b2b2b;
@@ -25,10 +12,6 @@
   --color-dark-background: #231e1a;
   --color-dark-foreground: #e6cfb3;
   --color-dark-accent: #bb927d;
-
-  --font-text: "Instrument Sans", Diatype, sans-serif;
-  --font-header: "Kalice", "Inter", sans-serif;
-  --font-weight-header: 400;
 
   --font-sans: "Instrument Sans";
   --font-text: "Instrument Sans";

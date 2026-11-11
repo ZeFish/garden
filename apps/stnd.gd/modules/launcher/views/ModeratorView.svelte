@@ -1046,7 +1046,7 @@
     align-items: center;
     justify-content: space-between;
     margin-top: var(--space-half);
-    padding: var(--space-quarter) 0;
+    padding: var(--space-d4) 0;
   }
 
   .loading-state,
@@ -1073,7 +1073,7 @@
     align-items: center;
     gap: 0.5rem;
     margin-bottom: var(--space-half);
-    padding-bottom: var(--space-quarter);
+    padding-bottom: var(--space-d4);
     border-bottom: var(--border);
   }
 

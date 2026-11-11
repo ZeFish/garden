@@ -175,8 +175,8 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: var(--scale-0);
-    transition: all 0.2s;
+    font-size: var(--scale);
+    transition: background-color 0.2s, transform 0.2s;
     flex-shrink: 0;
     width: 2.25rem;
     height: 2.25rem;
@@ -208,7 +208,7 @@
   }
 
   .benefit-list li {
-    padding: var(--space-quarter) 0;
+    padding: var(--space-d4) 0;
     margin: 0;
   }
 

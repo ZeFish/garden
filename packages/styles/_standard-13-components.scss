@@ -132,7 +132,12 @@ a.btn {
   box-shadow: var(--shadow);
   border: none;
 
-  transition: all var(--transition-fast);
+  transition:
+    background-color var(--transition-fast),
+    color var(--transition-fast),
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast),
+    transform var(--transition-fast);
 
   text-box-trim: trim-both;
   text-box-edge: cap text;
@@ -379,7 +384,10 @@ a.btn:disabled {
   box-shadow: var(--shadow-ring), var(--shadow);
   text-decoration: none;
   user-select: none;
-  transition: all var(--transition-fast);
+  transition:
+    background-color var(--transition-fast),
+    color var(--transition-fast),
+    box-shadow var(--transition-fast);
 
 
 
@@ -875,7 +883,11 @@ a.badge.accent:hover,
   padding: var(--space);
   box-shadow: var(--shadow-raised), var(--shadow-lift);
   background-color: var(--color-surface);
-  transition: all var(--transition);
+  transition:
+    background-color var(--transition),
+    border-color var(--transition),
+    box-shadow var(--transition),
+    transform var(--transition-fast);
   border-radius: var(--radius);
   border: var(--border);
   overflow: hidden;

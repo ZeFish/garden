@@ -100,20 +100,16 @@
    * @property --color-dark-foreground Dark foreground matching foreground hue at ~85% lightness for soft reading brightness.
    */
 
-  /* Dark background: foreground's hue at very low lightness, muted chroma */
+  /* Dark background: foreground's hue at very low lightness (0.2, deep dark),
+     muted chroma (min(c, 0.02)), same hue (warm ink -> warm dark) */
   --color-dark-background: oklch(
-    from var(--color-light-foreground) 0.2
-      /* deep dark — not void-black, just dark enough */ min(c, 0.02)
-      /* muted — a whisper of the ink's chroma */ h
-      /* same hue — warm ink → warm dark */
+    from var(--color-light-foreground) 0.2 min(c, 0.02) h
   );
 
-  /* Dark foreground: foreground's hue at comfortable reading brightness */
+  /* Dark foreground: foreground's hue at comfortable reading brightness (0.85),
+     gentle chroma (min(c, 0.04)), same hue */
   --color-dark-foreground: oklch(
-    from var(--color-light-foreground) 0.85
-      /* soft — easy on the eyes, not blinding white */ min(c, 0.04)
-      /* gentle — enough color to feel the warmth */ h
-      /* same hue — the vibe persists */
+    from var(--color-light-foreground) 0.85 min(c, 0.04) h
   );
 
   /**

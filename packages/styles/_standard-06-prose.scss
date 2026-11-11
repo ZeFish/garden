@@ -98,12 +98,6 @@
     var(--prose-wide, minmax(0, var(--space))) [wide-end]
     var(--prose-full, minmax(0, 1fr)) [hero-end full-end];
 
-  transition:
-    grid-template-columns var(--transition),
-    padding-left var(--transition),
-    padding-right var(--transition),
-    max-width var(--transition);
-
   position: relative;
   width: 100%;
   max-width: var(--page-max-width);
@@ -125,9 +119,6 @@
     grid-column: content;
     min-width: 0;
     /* Prevents grid blowout from code blocks and tables */
-    transition:
-      margin-inline var(--transition),
-      padding-inline var(--transition);
   }
 
   /* Astro islands render as <astro-island> with display:contents, so their
@@ -195,48 +186,9 @@
   }
 
   /* Screen break & section transitions (T54) */
-  .stnd-screen-break {
-    grid-column: 1 / -1;
-    border: none;
-    height: 1px;
-    background: var(--color-border);
-    margin-block: var(--gap-section, 6rem);
-    margin-inline: auto;
-    width: min(100%, 18rem);
-    position: relative;
-    scroll-margin-top: var(--space-6);
-
-    &.screen-full {
-      width: 100%;
-      min-height: 80vh;
-      background: transparent;
-      margin-block: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-
-      &::after {
-        content: "✦";
-        color: var(--color-muted);
-        opacity: 0.5;
-        font-size: 1.25rem;
-      }
-    }
-  }
-
+  .stnd-screen-break,
   .stnd-screen-section {
     grid-column: 1 / -1;
-    width: 100%;
-    margin-block: var(--gap-section, 4rem);
-    scroll-margin-top: var(--space-6);
-
-    &.screen-full {
-      min-height: 85vh;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      margin-block: 0;
-    }
   }
 
   /* Basic media styling */

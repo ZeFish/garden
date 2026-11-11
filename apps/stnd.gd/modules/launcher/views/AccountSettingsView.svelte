@@ -2113,7 +2113,7 @@
   }
 
   .code-badge {
-    font-family: var(--font-mono, monospace);
+    font-family: var(--font-monospace);
     font-size: 0.78rem;
     padding: 2px 6px;
     border-radius: 4px;
@@ -2445,7 +2445,7 @@
   }
 
   .dns-code {
-    font-family: var(--font-mono, monospace);
+    font-family: var(--font-monospace);
     font-size: 0.78rem;
     padding: 2px 6px;
     background: var(--color-surface-sunken);

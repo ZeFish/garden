@@ -133,7 +133,7 @@
   .standard-graft-toolbar {
     position: absolute;
     transform: translate(-50%, -100%);
-    z-index: var(--z-popover);
+    z-index: var(--z-dropdown);
     background: var(--color-surface);
     backdrop-filter: var(--filter-blur);
     border: var(--border);

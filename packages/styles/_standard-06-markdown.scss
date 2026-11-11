@@ -214,7 +214,7 @@ details .callout-title::before {
   text-box-trim: trim-both;
   text-box-edge: cap alphabetic;
   transform-origin: center;
-  transition: all var(--transition);
+  transition: transform var(--transition-fast);
 }
 
 details[open] .callout-title::before {
@@ -268,20 +268,6 @@ details .callout-fold {
     text-align: center !important;
     text-wrap: balance;
   }
-}
-
-details .callout-content {
-  max-height: 0;
-  opacity: 0;
-  overflow: hidden;
-  transition:
-    max-height var(--transition),
-    opacity var(--transition);
-}
-
-details[open] .callout-content {
-  max-height: 1000px;
-  opacity: 1;
 }
 
 /* ==========================================================================
@@ -349,7 +335,10 @@ details[open] .callout-content {
     border-bottom: 1px dotted var(--color-muted);
     color: inherit;
     cursor: help;
-    transition: all 0.2s ease;
+    transition:
+      color 0.2s ease,
+      border-color 0.2s ease,
+      background-color 0.2s ease;
 
     &:hover {
       color: var(--color-accent);

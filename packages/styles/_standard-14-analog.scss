@@ -45,13 +45,13 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  #{$stnd-theme-scope}:not([data-color-mode="light"]) {
+  #{$stnd-theme-scope}:not([data-color-mode="light"]):not(.theme-light) {
     --effect-blend-mode: screen;
     --effect-opacity: 0.05; /* Needs to be stronger to show on dark */
   }
 }
 
-#{$stnd-theme-scope}[data-color-mode="dark"] {
+#{$stnd-theme-scope}:is([data-color-mode="dark"], .theme-dark) {
   --effect-blend-mode: screen;
   --effect-opacity: 0.05; /* same as the system-dark rule above: auto and dark must look alike */
 }
@@ -72,10 +72,13 @@ html::after,
   background-size: 200px 200px;
 }
 
-.prose *,
-.ink *,
-.note * {
-  /* filter: contrast(10%);*/
-  /* Blurs the edges slightly, then high contrast makes them crisp but organic */
+.prose,
+.ink,
+.note {
+  /* Inherited naturally by all text descendants without per-node * selector overhead */
   text-shadow: var(--effect-ink);
+}
+
+:is(.prose, .ink, .note) :is(pre, code, kbd) {
+  text-shadow: none;
 }

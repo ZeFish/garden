@@ -1,3 +1,5 @@
+@use "standard-00-variables" as *;
+
 /**
  * @component Application primitives
  * @category Components
@@ -58,7 +60,7 @@
   initial-value: 0px;
 }
 
-:root {
+#{$stnd-theme-scope} {
   --window-radius: 17px;
   --window-inset: 8px;
   --titlebar-height: 41.5px;

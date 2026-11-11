@@ -88,7 +88,7 @@
     flex-direction: column;
     gap: var(--space-d8);
     padding: var(--space-d8) 2px;
-    font-size: var(--text-meta);
+    font-size: var(--scale-d3);
     text-align: left;
   }
 
@@ -112,7 +112,7 @@
 
   .text-subtle {
     opacity: 0.85;
-    font-size: var(--text-meta);
+    font-size: var(--scale-d3);
   }
 
   .quota-progress-track {

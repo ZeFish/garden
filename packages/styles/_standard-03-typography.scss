@@ -64,7 +64,7 @@
   --font-sans:
     "Inter", "Instrument Sans Variable", system-ui, -apple-system, sans-serif;
   --font-serif:
-    "Source Serif 4", "Newsreader", "Instrument Serif", "Source Serif 4", serif;
+    "Source Serif 4", "Newsreader", "Instrument Serif", serif;
   --font-monospace: "IBM Plex Mono", ui-monospace, monospace;
 
   /* Semantic Font Roles */
@@ -142,6 +142,7 @@ strong,
 
 em {
   color: var(--color-italic);
+  font-style: italic;
 }
 
 :is(h1, h2, h3, h4, h5, h6) :is(b, strong, .bold) {
@@ -174,19 +175,16 @@ h6 {
 h1 {
   font-weight: var(--font-weight-h1);
   font-size: clamp(var(--scale-3), 5.5vw, var(--scale-4));
-  line-height: var(--font-header-line-height, 1);
 }
 
 h2 {
   font-weight: var(--font-weight-h2);
   font-size: clamp(var(--scale-2), 4vw, var(--scale-3));
-  line-height: var(--font-header-line-height, 1);
 }
 
 h3 {
   font-weight: var(--font-weight-h3);
   font-size: clamp(var(--scale), 3vw, var(--scale-2));
-  line-height: var(--font-header-line-height, 1);
 }
 
 h4 {
@@ -265,7 +263,7 @@ a {
   text-decoration-color: transparent;
   box-shadow: none;
   transition:
-    all var(--transition-fast),
+    color var(--transition-fast),
     text-decoration-color 0.5s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
@@ -277,24 +275,22 @@ a:hover {
     color var(--transition);
 }
 
-:where(.prose) p a[target="_blank"]:not(.internal-link)::after,
-.prose p a[target="_blank"]:not(.internal-link)::after {
+:where(.prose) p a[target="_blank"]:not(.internal-link)::after {
   content: "↗";
   display: inline-block;
   font-size: var(--scale-d3);
   color: var(--color-subtle);
   margin-inline-start: 0.2em;
-  transition: all var(--transition-fast);
+  transition: color var(--transition-fast);
   text-decoration: none;
 }
-:where(.prose) p a[target="_blank"]:not(.internal-link):hover::after,
-.prose p a[target="_blank"]:not(.internal-link):hover::after {
+:where(.prose) p a[target="_blank"]:not(.internal-link):hover::after {
   color: var(--color-link);
 }
 
 [data-env="dev"] span.broken-link {
   color: var(--color-error);
-  transition: all var(--transition-fast);
+  transition: color var(--transition-fast);
   &::after {
     content: "⊗";
     font-size: var(--scale-d3);
@@ -363,13 +359,6 @@ sub {
 
 sup {
   vertical-align: super;
-}
-
-/* Duplicate of the `em` rule at line 82 (same --color-italic), this copy
-   additionally sets font-style — harmless overlap, not a conflict. */
-em {
-  color: var(--color-italic);
-  font-style: italic;
 }
 
 /* Mark highlighting */

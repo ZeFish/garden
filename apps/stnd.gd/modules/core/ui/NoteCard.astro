@@ -48,7 +48,9 @@ const noteList = notes || (note ? [note] : []);
     border-radius: var(--radius);
     margin: 0;
     padding: var(--space);
-    transition: all var(--transition);
+    transition:
+      background-color var(--transition-fast),
+      box-shadow var(--transition-fast);
     border: 0 solid transparent;
     box-shadow: none;
     width: 100%;
@@ -127,7 +129,6 @@ const noteList = notes || (note ? [note] : []);
     box-sizing: border-box;
     column-gap: 0;
     column-count: 4;
-    transition: all var(--transition);
   }
 
   @media (max-width: 1024px) {
