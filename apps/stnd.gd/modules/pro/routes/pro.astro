@@ -35,13 +35,9 @@ const isFreeUser = currentUser?.isAuthenticated && !isPaid;
             <button type="button" class="btn ghost" id="portal-btn">
               Manage Subscription
             </button>
-          ) : currentUser?.isAuthenticated ? (
-            <button type="button" class="btn signal" id="upgrade-btn">
-              Upgrade to Pro — $80/year
-            </button>
           ) : (
-            <button type="button" class="btn signal" data-launcher-view="::login">
-              Get Started with Pro
+            <button type="button" class="btn signal open-founder-dialog">
+              Join Founder Cohort — $49/year
             </button>
           )
         }
@@ -471,16 +467,9 @@ const isFreeUser = currentUser?.isAuthenticated && !isPaid;
                   <button type="button" class="btn ghost w-full" id="portal-btn">
                     Manage Subscription
                   </button>
-                ) : currentUser?.isAuthenticated ? (
-                  <button type="button" class="btn signal w-full" id="upgrade-btn">
-                    Upgrade to Pro — $80/yr
-                  </button>
                 ) : (
-                  <button type="button"
-                    class="btn signal w-full"
-                    data-launcher-view="::login"
-                  >
-                    Get Started with Pro
+                  <button type="button" class="btn signal w-full open-founder-dialog">
+                    Join Founder Cohort — $49/yr
                   </button>
                 )
               }
@@ -616,18 +605,83 @@ const isFreeUser = currentUser?.isAuthenticated && !isPaid;
             <a href="/writer" class="btn" data-astro-prefetch>
               Open Writer
             </a>
-          ) : currentUser?.isAuthenticated ? (
-            <button type="button" class="btn signal" id="upgrade-btn">
-              Upgrade to Pro — $80/yr
-            </button>
           ) : (
-            <button type="button" class="btn signal" data-launcher-view="::login">
-              Join Standard Pro
+            <button type="button" class="btn signal open-founder-dialog">
+              Join Founder Cohort — $49/yr
             </button>
           )
         }
       </div>
     </section>
+
+    <!-- Founder Cohort Modal -->
+    <dialog id="founder-modal" class="founder-dialog">
+      <div class="founder-dialog-card">
+        <header class="founder-dialog-header">
+          <div class="badge text-3xs uppercase mb-1">Founder Cohort &middot; Early Access</div>
+          <h3 class="mt-0 mb-1">Join the Standard Garden Founder Cohort</h3>
+          <p class="muted text-sm mb-0">
+            We are personally onboarding early Pro members to ensure custom domains, typography, and migrations from Obsidian or Quartz are completely seamless.
+          </p>
+        </header>
+
+        <form id="founder-form" class="mt-3 flex flex-col gap-2">
+          <div class="founder-rate-pill p-2 rounded bg-surface border">
+            <div class="flex justify-between items-center text-sm">
+              <span class="bold">Founder Lifetime Rate</span>
+              <span class="bold text-signal">$49 / year</span>
+            </div>
+            <p class="text-xs muted mb-0 mt-half">
+              Locked for life &middot; Includes custom domain, 25 GB storage, and direct founder support.
+            </p>
+          </div>
+
+          <label class="flex flex-col text-sm gap-half mt-1 text-left">
+            <span>Your Email</span>
+            <input
+              type="email"
+              id="founder-email"
+              name="email"
+              required
+              value={currentUser?.email || ""}
+              placeholder="you@domain.com"
+              class="input text-sm p-half rounded border"
+            />
+          </label>
+
+          <label class="flex flex-col text-sm gap-half text-left">
+            <span>Planned domain or notes (optional)</span>
+            <input
+              type="text"
+              id="founder-note"
+              name="note"
+              placeholder="e.g. myname.com or migrating from Quartz"
+              class="input text-sm p-half rounded border"
+            />
+          </label>
+
+          <div class="flex justify-end gap-half mt-2">
+            <button type="button" class="btn outline text-sm" id="close-founder-modal">
+              Cancel
+            </button>
+            <button type="submit" class="btn signal text-sm" id="submit-founder-btn">
+              Request Access &rarr;
+            </button>
+          </div>
+        </form>
+
+        <div id="founder-success" class="hidden text-center py-4">
+          <div class="text-2xl mb-1">🌱</div>
+          <h3 class="mt-0 mb-1">You're in the Founder Cohort!</h3>
+          <p class="text-sm muted mb-3">
+            Francis will review your details and reach out personally to set up your domain and lock in your $49/year rate.
+          </p>
+          <button type="button" class="btn outline text-sm" id="done-founder-modal">
+            Close
+          </button>
+        </div>
+      </div>
+    </dialog>
   </main>
 </Base>
 
@@ -1081,6 +1135,37 @@ const isFreeUser = currentUser?.isAuthenticated && !isPaid;
     background: color-mix(in srgb, var(--color-surface) 60%, transparent);
     border: var(--border);
   }
+
+  /* Founder Dialog */
+  .founder-dialog {
+    border: var(--border);
+    border-radius: var(--radius-lg, 12px);
+    background: var(--color-surface, #fff);
+    color: var(--color-ink, #111);
+    padding: 0;
+    max-width: 30rem;
+    width: 90vw;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+    margin: auto;
+  }
+
+  .founder-dialog::backdrop {
+    background: rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(4px);
+  }
+
+  .founder-dialog-card {
+    padding: var(--space-2, 1.5rem);
+  }
+
+  .founder-rate-pill {
+    background: color-mix(in srgb, var(--color-surface-sunken, #f8f8f8) 70%, transparent);
+    border: var(--border);
+  }
+
+  .hidden {
+    display: none !important;
+  }
 </style>
 
 <script>
@@ -1106,16 +1191,63 @@ const isFreeUser = currentUser?.isAuthenticated && !isPaid;
   }
 
   function initProPage() {
-    const upgradeBtns = document.querySelectorAll("#upgrade-btn");
-    upgradeBtns.forEach((btn) => {
-      if (btn instanceof HTMLButtonElement) {
-        btn.addEventListener("click", () =>
-          redirectToBilling(
-            btn,
-            actions.createCheckoutSession,
-            "Upgrade to Pro — $80/yr",
-          ),
+    const modal = document.getElementById("founder-modal");
+    const openBtns = document.querySelectorAll(".open-founder-dialog");
+    const closeBtn = document.getElementById("close-founder-modal");
+    const doneBtn = document.getElementById("done-founder-modal");
+    const form = document.getElementById("founder-form");
+    const successView = document.getElementById("founder-success");
+    const submitBtn = document.getElementById("submit-founder-btn");
+
+    openBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (form) form.classList.remove("hidden");
+        if (successView) successView.classList.add("hidden");
+        if (modal && "showModal" in modal) {
+          modal.showModal();
+        }
+      });
+    });
+
+    closeBtn?.addEventListener("click", () => {
+      if (modal && "close" in modal) modal.close();
+    });
+    doneBtn?.addEventListener("click", () => {
+      if (modal && "close" in modal) modal.close();
+    });
+    modal?.addEventListener("click", (e) => {
+      if (e.target === modal && "close" in modal) modal.close();
+    });
+
+    form?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const emailInput = document.getElementById("founder-email");
+      const noteInput = document.getElementById("founder-note");
+      const email = emailInput?.value?.trim();
+      const note = noteInput?.value?.trim();
+
+      if (!email) return;
+
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Sending…";
+      }
+
+      try {
+        const { data, error } = await actions.requestFounderAccess({ email, note });
+        if (error) throw new Error(error.message || "Failed to submit");
+        if (form) form.classList.add("hidden");
+        if (successView) successView.classList.remove("hidden");
+      } catch (err) {
+        const message = err instanceof Error ? err.message : String(err);
+        window.dispatchEvent(
+          new CustomEvent("toast", { detail: { message, type: "error" } }),
         );
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Request Access →";
+        }
       }
     });
 
