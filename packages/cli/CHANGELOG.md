@@ -1,5 +1,12 @@
 # stnd-gd
 
+## 0.10.1
+
+### Patch Changes
+
+- Updated dependencies
+  - @stnd/diagnostics@0.2.0
+
 ## 0.10.0
 
 ### Minor Changes

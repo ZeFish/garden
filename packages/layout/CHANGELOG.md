@@ -1,5 +1,13 @@
 # @stnd/layout
 
+## 0.19.5
+
+### Patch Changes
+
+- Updated dependencies
+  - @stnd/ui@0.27.0
+  - @stnd/workshop@1.12.12
+
 ## 0.19.4
 
 ### Patch Changes
