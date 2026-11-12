@@ -301,6 +301,134 @@ class DesignSystemFeature {
     );
   }
 
+  findFontNote(fontName) {
+    if (!fontName) return null;
+    const clean = String(fontName).trim().replace(/^['"]|['"]$/g, "");
+    const slug = clean.toLowerCase().replace(/[\s_]+/g, "-");
+
+    const directCandidates = [
+      `atelier/fonts/${slug}/README.md`,
+      `Utopie/atelier/fonts/${slug}/README.md`,
+      `packages/fonts/${slug}/README.md`,
+      `Utopie/packages/fonts/${slug}/README.md`,
+      `fonts/${slug}/README.md`,
+    ];
+    for (const p of directCandidates) {
+      const f = this.app.vault.getAbstractFileByPath(p);
+      if (f instanceof obsidian_1.TFile) return f;
+    }
+
+    const mdFiles = this.app.vault.getMarkdownFiles();
+    for (const f of mdFiles) {
+      if (f.parent?.name?.toLowerCase() === slug && f.basename === "README") {
+        return f;
+      }
+      if (f.basename.toLowerCase() === slug) {
+        return f;
+      }
+    }
+
+    for (const f of mdFiles) {
+      const fm = this.app.metadataCache.getFileCache(f)?.frontmatter;
+      if (fm && String(fm.type || "").toLowerCase() === "font") {
+        const title = String(fm.title || fm.font || f.basename).toLowerCase();
+        if (title === clean.toLowerCase() || title === slug) return f;
+      }
+    }
+    return null;
+  }
+
+  async ensureThemeFonts(theme, css) {
+    if (!theme) return;
+    const fontNames = new Set();
+    const fontVarRegex =
+      /--(?:font-text|font-header|font-monospace|font-interface)\s*:\s*([^;]+);/g;
+    const matches = [...(css || "").matchAll(fontVarRegex)];
+    for (const m of matches) {
+      const raw = m[1].trim();
+      const parts = raw
+        .split(",")
+        .map((p) => p.trim().replace(/^['"]|['"]$/g, ""));
+      for (const p of parts) {
+        if (
+          p &&
+          !p.startsWith("var(") &&
+          !p.startsWith("-apple-") &&
+          !["sans-serif", "serif", "monospace", "system-ui"].includes(p)
+        ) {
+          fontNames.add(p);
+        }
+      }
+    }
+
+    if (fontNames.size === 0) return;
+
+    let modified = false;
+    const fontDir = `${this.getPluginDir()}/fonts`;
+    const adapter = this.app.vault.adapter;
+
+    for (const fontName of fontNames) {
+      const note = this.findFontNote(fontName);
+      if (!note) continue;
+
+      const cached = this.fontFileCache[note.path];
+      const stamp = `${note.stat?.mtime || 0}:${note.stat?.size || 0}`;
+      let needsHydrate = true;
+
+      if (
+        cached &&
+        cached.stamp === stamp &&
+        cached.css &&
+        !cached.css.includes(";base64,")
+      ) {
+        const refFiles = [
+          ...cached.css.matchAll(/STND_FONT_URL:([^")]+)/g),
+        ].map((x) => x[1]);
+        if (refFiles.length > 0) {
+          const allExist = (
+            await Promise.all(
+              refFiles.map((rf) => adapter.exists(`${fontDir}/${rf}`)),
+            )
+          ).every(Boolean);
+          if (allExist) {
+            needsHydrate = false;
+          }
+        }
+      }
+
+      if (needsHydrate) {
+        try {
+          const content = await this.app.vault.read(note);
+          const codeBlockRegex = /```css\b.*?\n([\s\S]*?)```/gi;
+          const rawCss = [...content.matchAll(codeBlockRegex)]
+            .map((m) => m[1].trim())
+            .filter(Boolean)
+            .join("\n\n");
+          if (rawCss) {
+            const processedCss = await this.offloadFonts(rawCss);
+            this.fontFileCache[note.path] = { stamp, css: processedCss };
+            if (!this.vaultFontsCss.includes(processedCss)) {
+              this.vaultFontsCss = [this.vaultFontsCss, processedCss]
+                .filter(Boolean)
+                .join("\n\n");
+            }
+            modified = true;
+          }
+        } catch (e) {
+          console.warn(
+            `[Standard] Failed to hydrate theme font "${fontName}":`,
+            e,
+          );
+        }
+      }
+    }
+
+    if (modified) {
+      this.ensureFontsElement();
+      await this.saveFontCacheToFile();
+    }
+  }
+
   isFontNote(file) {
     if (!file || file.extension !== "md") return false;
     if (this.isBundledFontNote(file.path)) return false;
@@ -647,8 +775,26 @@ class DesignSystemFeature {
         .map((f) => `${f.path}:${f.stat?.mtime || 0}:${f.stat?.size || 0}`)
         .join("|");
 
+      const fontDir = `${this.getPluginDir()}/fonts`;
+      const adapter = this.app.vault.adapter;
+      let allCachedFilesOnDisk = true;
+      if (this.vaultFontsCss) {
+        const refFiles = [
+          ...this.vaultFontsCss.matchAll(/STND_FONT_URL:([^")]+)/g),
+        ].map((x) => x[1]);
+        if (refFiles.length > 0) {
+          for (const rf of refFiles.slice(0, 5)) {
+            if (!(await adapter.exists(`${fontDir}/${rf}`))) {
+              allCachedFilesOnDisk = false;
+              break;
+            }
+          }
+        }
+      }
+
       if (
         signature === this.fontFilesSignature &&
+        allCachedFilesOnDisk &&
         (files.length === 0 ||
           (this.vaultFontsCss && !this.vaultFontsCss.includes(";base64,")))
       ) {
@@ -671,9 +817,22 @@ class DesignSystemFeature {
           cachedEntry.css != null &&
           !cachedEntry.css.includes(";base64,")
         ) {
-          nextFileCache[file.path] = cachedEntry;
-          if (cachedEntry.css) cssBlocks.push(cachedEntry.css);
-          continue;
+          const refFiles = [
+            ...cachedEntry.css.matchAll(/STND_FONT_URL:([^")]+)/g),
+          ].map((x) => x[1]);
+          const allExist =
+            refFiles.length > 0
+              ? (
+                  await Promise.all(
+                    refFiles.map((rf) => adapter.exists(`${fontDir}/${rf}`)),
+                  )
+                ).every(Boolean)
+              : true;
+          if (allExist) {
+            nextFileCache[file.path] = cachedEntry;
+            if (cachedEntry.css) cssBlocks.push(cachedEntry.css);
+            continue;
+          }
         }
 
         try {
@@ -1010,6 +1169,9 @@ class DesignSystemFeature {
       this.lastAppliedThemePath === themeNote.path &&
       this.lastAppliedThemeMtime === themeNote.stat.mtime
     ) {
+      if (this.lastAppliedThemeSnippetCss) {
+        await this.ensureThemeFonts(theme, this.lastAppliedThemeSnippetCss);
+      }
       return;
     }
 
@@ -1026,6 +1188,8 @@ class DesignSystemFeature {
         );
 
       allCss = await this.offloadFonts(allCss);
+
+      await this.ensureThemeFonts(theme, allCss);
 
       if (allCss !== this.lastAppliedThemeSnippetCss) {
         this.lastAppliedThemeSnippetCss = allCss;
@@ -1141,6 +1305,7 @@ class DesignSystemFeature {
       let snippetCss = (theme && this.themeCache[theme]) || "";
       if (snippetCss) {
         snippetCss = snippetCss.replace(/body\.stnd-color\b/g, `body.stnd-adapter[data-stnd-theme="${theme}"]`);
+        this.ensureThemeFonts(theme, snippetCss);
       }
       this.applyThemeCss(theme, snippetCss);
       this.lastAppliedThemeSnippetCss = snippetCss;
