@@ -382,6 +382,75 @@ class DesignSystemFeature {
     return null;
   }
 
+  async registerFontBinary(family, arrayBuffer, descriptors = {}) {
+    try {
+      if (typeof FontFace !== "undefined" && typeof document.fonts !== "undefined") {
+        const ff = new FontFace(family, arrayBuffer, descriptors);
+        await ff.load();
+        document.fonts.add(ff);
+        return true;
+      }
+    } catch (e) {
+      console.warn(`[Standard] Native FontFace load error for "${family}":`, e);
+    }
+    return false;
+  }
+
+  async hydrateFontNote(note, fontName) {
+    if (!note) return false;
+    const fontDir = `${this.getPluginDir()}/fonts`;
+    const adapter = this.app.vault.adapter;
+    try {
+      const content = await this.app.vault.read(note);
+      const codeBlockRegex = /```css\b.*?\n([\s\S]*?)```/gi;
+      const rawCss = [...content.matchAll(codeBlockRegex)]
+        .map((m) => m[1].trim())
+        .filter(Boolean)
+        .join("\n\n");
+      if (!rawCss) return false;
+
+      // Extract each @font-face block to load into native FontFaceSet (bulletproof on iOS mobile)
+      const fontFaceBlockRegex = /@font-face\s*\{([^}]+)\}/gi;
+      const blocks = [...rawCss.matchAll(fontFaceBlockRegex)];
+
+      for (const b of blocks) {
+        const body = b[1];
+        const familyMatch = body.match(/font-family:\s*['"]?([^'";]+)['"]?/i);
+        const weightMatch = body.match(/font-weight:\s*([^;]+);/i);
+        const styleMatch = body.match(/font-style:\s*([^;]+);/i);
+        const base64Match = body.match(/data:(?:font|application)\/(?:[\w+-]+)(?:;charset=[^;,]+)?;base64,([a-zA-Z0-9+/=\s]+)/i);
+
+        if (familyMatch && base64Match) {
+          const family = familyMatch[1].trim();
+          const base64 = base64Match[1].replace(/\s+/g, "");
+          const ab = this.decodeBase64ToArrayBuffer(base64);
+          const descriptors = {};
+          if (weightMatch) descriptors.weight = weightMatch[1].trim();
+          if (styleMatch) descriptors.style = styleMatch[1].trim();
+
+          await this.registerFontBinary(family, ab, descriptors);
+        }
+      }
+
+      // Also offload to disk for CSS fallback
+      const processedCss = await this.offloadFonts(rawCss);
+      const stamp = `${note.stat?.mtime || 0}:${note.stat?.size || 0}`;
+      this.fontFileCache[note.path] = { stamp, css: processedCss };
+      if (!this.vaultFontsCss.includes(processedCss)) {
+        this.vaultFontsCss = [this.vaultFontsCss, processedCss].filter(Boolean).join("\n\n");
+      }
+      this.ensureFontsElement();
+      await this.saveFontCacheToFile();
+      try {
+        new obsidian_1.Notice(`Standard: Police "${fontName}" activée`);
+      } catch (e) {}
+      return true;
+    } catch (e) {
+      console.warn(`[Standard] Failed to hydrate font note "${fontName}":`, e);
+      return false;
+    }
+  }
+
   async ensureThemeFonts(theme, css) {
     if (!theme) return;
     const fontNames = new Set();
@@ -407,72 +476,16 @@ class DesignSystemFeature {
 
     if (fontNames.size === 0) return;
 
-    let modified = false;
-    const fontDir = `${this.getPluginDir()}/fonts`;
-    const adapter = this.app.vault.adapter;
-
     for (const fontName of fontNames) {
+      const isLoaded =
+        typeof document.fonts !== "undefined" &&
+        document.fonts.check(`16px "${fontName}"`);
+      if (isLoaded) continue;
+
       const note = this.findFontNote(fontName);
-      if (!note) continue;
-
-      const cached = this.fontFileCache[note.path];
-      const stamp = `${note.stat?.mtime || 0}:${note.stat?.size || 0}`;
-      let needsHydrate = true;
-
-      if (
-        cached &&
-        cached.stamp === stamp &&
-        cached.css &&
-        !cached.css.includes(";base64,")
-      ) {
-        const refFiles = [
-          ...cached.css.matchAll(/STND_FONT_URL:([^")]+)/g),
-        ].map((x) => x[1]);
-        if (refFiles.length > 0) {
-          const allExist = (
-            await Promise.all(
-              refFiles.map((rf) => adapter.exists(`${fontDir}/${rf}`)),
-            )
-          ).every(Boolean);
-          if (allExist) {
-            needsHydrate = false;
-          }
-        }
+      if (note) {
+        await this.hydrateFontNote(note, fontName);
       }
-
-      if (needsHydrate) {
-        try {
-          const content = await this.app.vault.read(note);
-          const codeBlockRegex = /```css\b.*?\n([\s\S]*?)```/gi;
-          const rawCss = [...content.matchAll(codeBlockRegex)]
-            .map((m) => m[1].trim())
-            .filter(Boolean)
-            .join("\n\n");
-          if (rawCss) {
-            const processedCss = await this.offloadFonts(rawCss);
-            this.fontFileCache[note.path] = { stamp, css: processedCss };
-            if (!this.vaultFontsCss.includes(processedCss)) {
-              this.vaultFontsCss = [this.vaultFontsCss, processedCss]
-                .filter(Boolean)
-                .join("\n\n");
-            }
-            modified = true;
-            try {
-              new obsidian_1.Notice(`Standard: Police "${fontName}" activée`);
-            } catch (e) {}
-          }
-        } catch (e) {
-          console.warn(
-            `[Standard] Failed to hydrate theme font "${fontName}":`,
-            e,
-          );
-        }
-      }
-    }
-
-    if (modified) {
-      this.ensureFontsElement();
-      await this.saveFontCacheToFile();
     }
   }
 
