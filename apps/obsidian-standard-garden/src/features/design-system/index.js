@@ -493,6 +493,7 @@ class DesignSystemFeature {
 
   isFontNote(file) {
     if (!file || file.extension !== "md") return false;
+    if (file.path.includes("node_modules") || file.path.startsWith(".")) return false;
     if (this.isBundledFontNote(file.path)) return false;
     const fm = this.app.metadataCache.getFileCache(file)?.frontmatter;
     if (fm && String(fm.type || "").trim().toLowerCase() === "font") return true;
@@ -505,6 +506,7 @@ class DesignSystemFeature {
 
   isThemeNote(file) {
     if (!file || file.extension !== "md") return false;
+    if (file.path.includes("node_modules") || file.path.startsWith(".")) return false;
     const fm = this.app.metadataCache.getFileCache(file)?.frontmatter;
     if (!fm) return false;
     return String(fm.type || "").trim().toLowerCase() === "theme";
@@ -667,24 +669,6 @@ class DesignSystemFeature {
           this.scheduleVaultFontsRescan();
         }
         if (!this.shouldRefreshForChangedFile(file)) return;
-        clearTimeout(this.frontmatterUpdateTimeout);
-        this.frontmatterUpdateTimeout = setTimeout(() => {
-          this.updateBodyClasses();
-        }, 50);
-      }),
-    );
-    this.plugin.registerEvent(
-      this.app.metadataCache.on("resolve", (file) => {
-        if (this.isThemeNote(file)) {
-          this.invalidateThemeNoteIndex();
-        }
-        if (this.isFontNote(file)) {
-          this.invalidateFontNoteIndex();
-          this.scheduleVaultFontsRescan();
-        }
-        if (!this.shouldRefreshForChangedFile(file)) return;
-        if (!this.hasAppliedStartupSnapshot)
-          this.applyStartupSnapshotSynchronously();
         clearTimeout(this.frontmatterUpdateTimeout);
         this.frontmatterUpdateTimeout = setTimeout(() => {
           this.updateBodyClasses();
