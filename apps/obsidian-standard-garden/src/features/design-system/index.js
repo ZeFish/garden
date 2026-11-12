@@ -308,15 +308,16 @@ class DesignSystemFeature {
     for (const file of files) {
       const cache = this.app.metadataCache.getFileCache(file);
       const fm = cache?.frontmatter;
-      if (!fm || String(fm.type || "").trim().toLowerCase() !== "font")
-        continue;
+      const isFontType = fm && String(fm.type || "").trim().toLowerCase() === "font";
+      const isFontPath = file.path.toLowerCase().includes("/fonts/") && !this.isBundledFontNote(file.path);
+      if (!isFontType && !isFontPath) continue;
 
       const keys = new Set();
-      if (fm.font) keys.add(String(fm.font).trim());
-      if (fm.family) keys.add(String(fm.family).trim());
-      if (fm.name) keys.add(String(fm.name).trim());
-      if (fm.title) keys.add(String(fm.title).trim());
-      if (Array.isArray(fm.aliases)) {
+      if (fm?.font) keys.add(String(fm.font).trim());
+      if (fm?.family) keys.add(String(fm.family).trim());
+      if (fm?.name) keys.add(String(fm.name).trim());
+      if (fm?.title) keys.add(String(fm.title).trim());
+      if (Array.isArray(fm?.aliases)) {
         fm.aliases.forEach((a) => a && keys.add(String(a).trim()));
       }
 
@@ -339,7 +340,9 @@ class DesignSystemFeature {
         if (compact && !map.has(compact)) map.set(compact, file);
       }
     }
-    this.fontNoteIndex = map;
+    if (map.size > 0) {
+      this.fontNoteIndex = map;
+    }
     return map;
   }
 
@@ -360,6 +363,21 @@ class DesignSystemFeature {
 
     const linked = this.app.metadataCache.getFirstLinkpathDest(clean, "");
     if (linked && this.isFontNote(linked)) return linked;
+
+    // Fast path-based fallback for cold mobile startup (before metadataCache is warm)
+    const files = this.app.vault.getMarkdownFiles();
+    for (const f of files) {
+      const p = f.path.toLowerCase();
+      if (
+        p.includes(`/${target}/`) ||
+        p.includes(`/${slug}/`) ||
+        p.includes(`/${compact}/`) ||
+        f.basename.toLowerCase() === target ||
+        (f.parent && f.parent.name.toLowerCase() === target)
+      ) {
+        return f;
+      }
+    }
 
     return null;
   }
@@ -439,6 +457,9 @@ class DesignSystemFeature {
                 .join("\n\n");
             }
             modified = true;
+            try {
+              new obsidian_1.Notice(`Standard: Police "${fontName}" activée`);
+            } catch (e) {}
           }
         } catch (e) {
           console.warn(
@@ -459,8 +480,12 @@ class DesignSystemFeature {
     if (!file || file.extension !== "md") return false;
     if (this.isBundledFontNote(file.path)) return false;
     const fm = this.app.metadataCache.getFileCache(file)?.frontmatter;
-    if (!fm) return false;
-    return String(fm.type || "").trim().toLowerCase() === "font";
+    if (fm && String(fm.type || "").trim().toLowerCase() === "font") return true;
+    const p = file.path.toLowerCase();
+    if (p.includes("/fonts/") && (file.name === "README.md" || p.endsWith(".md"))) {
+      return true;
+    }
+    return false;
   }
 
   isThemeNote(file) {
@@ -715,6 +740,18 @@ class DesignSystemFeature {
       this.ensureBundledFontBinaries();
       this.scanVaultFonts();
     }, 50);
+
+    // Mobile catch-up: metadataCache on iOS finishes indexing after 1-2 seconds
+    setTimeout(() => {
+      this.invalidateFontNoteIndex();
+      this.invalidateThemeNoteIndex();
+      this.scanVaultFonts();
+      const { themeNote } = this.getCurrentThemeInfo();
+      if (themeNote) {
+        const themeId = (themeNote.basename || "").toLowerCase();
+        this.ensureThemeFonts(themeId, this.lastAppliedThemeSnippetCss);
+      }
+    }, 2000);
   }
 
   // Single <style> for the entire theme: curated token block + theme note CSS.
