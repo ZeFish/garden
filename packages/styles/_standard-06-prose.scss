@@ -257,8 +257,8 @@
 
       /* Clusters / Subgraphs */
       .cluster rect {
-        fill: color-mix(in oklch, var(--color-foreground) 3%, var(--color-background));
-        stroke: color-mix(in oklch, var(--color-foreground) 15%, transparent);
+        fill: color-mix(in oklab, var(--color-foreground) 3%, var(--color-background));
+        stroke: color-mix(in srgb, var(--color-foreground) 15%, transparent);
         stroke-width: var(--stroke-width);
         rx: var(--radius-lg);
       }
@@ -280,7 +280,7 @@
       .node path,
       .node .label-container {
         fill: var(--color-surface);
-        stroke: color-mix(in oklch, var(--color-foreground) 22%, transparent);
+        stroke: color-mix(in srgb, var(--color-foreground) 22%, transparent);
         stroke-width: var(--stroke-width);
         rx: var(--radius);
       }
@@ -298,15 +298,15 @@
       /* Edges & Connectors */
       .edgePath .path,
       .flowchart-link {
-        stroke: color-mix(in oklch, var(--color-foreground) 35%, transparent);
+        stroke: color-mix(in srgb, var(--color-foreground) 35%, transparent);
         stroke-width: calc(var(--stroke-width) * 1.5);
       }
 
       marker path,
       marker polygon,
       .arrowMarkerPath {
-        fill: color-mix(in oklch, var(--color-foreground) 35%, transparent);
-        stroke: color-mix(in oklch, var(--color-foreground) 35%, transparent);
+        fill: color-mix(in srgb, var(--color-foreground) 35%, transparent);
+        stroke: color-mix(in srgb, var(--color-foreground) 35%, transparent);
       }
 
       /* Edge Labels */

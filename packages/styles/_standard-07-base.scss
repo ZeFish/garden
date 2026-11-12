@@ -100,7 +100,7 @@ main {
 
 /* Selection highlight */
 ::selection {
-  background: oklch(from var(--color-yellow) l c h / 0.15);
+  background: rgb(from var(--color-yellow) r g b / 0.15);
   color: var(--color-accent);
 }
 

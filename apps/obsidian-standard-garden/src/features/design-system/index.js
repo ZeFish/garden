@@ -8,6 +8,14 @@ const { KNOWN_TOKENS, FONT_TOKENS } = require("../../constants");
 const THEMES = require("../../themes.generated.js");
 const FONTS = require("../../fonts.generated.js");
 
+const FONTS_CSS = typeof FONTS === "string" ? FONTS : FONTS?.css || "";
+const BUNDLED_FONT_PACKAGES = new Set(
+  Array.isArray(FONTS?.packages) ? FONTS.packages : [],
+);
+const BUNDLED_FONT_FILES =
+  (FONTS && typeof FONTS === "object" && FONTS.files) || {};
+const REMOTE_FONTS_ORIGINS = ["https://standard.garden", "https://stnd.build"];
+
 const NORMALIZED_THEMES = Object.fromEntries(
   Object.entries(THEMES).map(([k, v]) => [
     k,
@@ -66,6 +74,7 @@ class DesignSystemFeature {
     this.fontFilesSignature = "";
     this.fontFileCache = {};
     this.isScanningVaultFonts = false;
+    this.isHydratingBundledFonts = false;
     this.resolvedBundledFontsCss = null;
     this.themeNoteIndex = null;
   }
@@ -75,6 +84,119 @@ class DesignSystemFeature {
       this.plugin.manifest?.dir ||
       `${this.app.vault.configDir}/plugins/${this.plugin.manifest.id}`
     );
+  }
+
+  async ensureBundledFontBinaries() {
+    if (this.isHydratingBundledFonts) return;
+    const entries = Object.entries(BUNDLED_FONT_FILES);
+    if (entries.length === 0) return;
+
+    this.isHydratingBundledFonts = true;
+    try {
+      const fontDir = `${this.getPluginDir()}/fonts`;
+      const adapter = this.app.vault.adapter;
+      if (!(await adapter.exists(fontDir))) {
+        await adapter.mkdir(fontDir);
+      }
+
+      const missingByPkg = new Map();
+      for (const [fileName, info] of entries) {
+        if (!(await adapter.exists(`${fontDir}/${fileName}`))) {
+          if (!missingByPkg.has(info.pkg)) missingByPkg.set(info.pkg, []);
+          missingByPkg.get(info.pkg).push([fileName, info]);
+        }
+      }
+
+      if (missingByPkg.size === 0) return;
+
+      // 1. Try hydrating from vault `packages/fonts/<pkg>/README.md` notes first (Mac & Mobile with Utopie)
+      const mdFiles = this.app.vault.getMarkdownFiles();
+      const codeBlockRegex = /```css\b.*?\n([\s\S]*?)```/gi;
+      let hydratedCount = 0;
+
+      for (const [pkg, pkgEntries] of missingByPkg.entries()) {
+        const readmeNote = mdFiles.find((f) => {
+          const norm = f.path.replace(/\\/g, "/");
+          return (
+            norm === `packages/fonts/${pkg}/README.md` ||
+            norm.endsWith(`/packages/fonts/${pkg}/README.md`)
+          );
+        });
+
+        if (readmeNote) {
+          try {
+            const content = await this.app.vault.cachedRead(readmeNote);
+            const rawCss = [...content.matchAll(codeBlockRegex)]
+              .map((m) => m[1].trim())
+              .filter(Boolean)
+              .join("\n\n");
+            if (rawCss) {
+              await this.offloadFonts(rawCss);
+              hydratedCount += pkgEntries.length;
+            }
+          } catch (e) {
+            console.warn(
+              `[Standard] Failed to hydrate bundled font package "${pkg}" from vault:`,
+              e,
+            );
+          }
+        }
+      }
+
+      // 2. For any still-missing files (new external user without Utopie in vault), fetch once from Standard edge & cache locally
+      for (const [, pkgEntries] of missingByPkg.entries()) {
+        for (const [fileName, info] of pkgEntries) {
+          const targetPath = `${fontDir}/${fileName}`;
+          if (await adapter.exists(targetPath) || !info.remoteAsset) continue;
+          const encodedAsset = encodeURIComponent(info.remoteAsset);
+          for (const origin of REMOTE_FONTS_ORIGINS) {
+            try {
+              const url = `${origin}/_astro/${encodedAsset}`;
+              const response = await obsidian_1.requestUrl({
+                url,
+                method: "GET",
+              });
+              if (
+                response?.arrayBuffer &&
+                response.arrayBuffer.byteLength > 0
+              ) {
+                await adapter.writeBinary(targetPath, response.arrayBuffer);
+                hydratedCount++;
+                break;
+              }
+            } catch (e) {
+              // Try next origin
+            }
+          }
+        }
+      }
+
+      if (hydratedCount > 0) {
+        this.resolvedBundledFontsCss = null;
+        this.ensureFontsElement();
+      }
+    } finally {
+      this.isHydratingBundledFonts = false;
+    }
+  }
+
+  decodeBase64ToArrayBuffer(base64) {
+    if (typeof obsidian_1.base64ToArrayBuffer === "function") {
+      return obsidian_1.base64ToArrayBuffer(base64);
+    }
+    if (typeof Buffer !== "undefined") {
+      const binary = Buffer.from(base64, "base64");
+      return binary.buffer.slice(
+        binary.byteOffset,
+        binary.byteOffset + binary.byteLength,
+      );
+    }
+    const raw = window.atob(base64);
+    const bytes = new Uint8Array(raw.length);
+    for (let i = 0; i < raw.length; i++) {
+      bytes[i] = raw.charCodeAt(i);
+    }
+    return bytes.buffer;
   }
 
   resolveFontPlaceholders(css) {
@@ -144,14 +266,8 @@ class DesignSystemFeature {
 
       try {
         if (!(await adapter.exists(filePath))) {
-          const binary = Buffer.from(base64, "base64");
-          await adapter.writeBinary(
-            filePath,
-            binary.buffer.slice(
-              binary.byteOffset,
-              binary.byteOffset + binary.byteLength,
-            ),
-          );
+          const arrayBuffer = this.decodeBase64ToArrayBuffer(base64);
+          await adapter.writeBinary(filePath, arrayBuffer);
           count++;
           if (count % 5 === 0) {
             await new Promise((r) => setTimeout(r, 10));
@@ -172,10 +288,9 @@ class DesignSystemFeature {
 
   isBundledFontNote(filePath) {
     const normalized = String(filePath || "").replace(/\\/g, "/");
-    return (
-      normalized.includes("/packages/fonts/") ||
-      normalized.startsWith("packages/fonts/")
-    );
+    const match = normalized.match(/(?:^|\/)packages\/fonts\/([^/]+)\//);
+    if (!match) return false;
+    return BUNDLED_FONT_PACKAGES.has(match[1]);
   }
 
   isBundledThemeNote(filePath) {
@@ -438,6 +553,7 @@ class DesignSystemFeature {
     this.workspaceReadyTimeout = setTimeout(() => {
       this.updateBodyClasses();
       this.applyStartupSnapshotSynchronously();
+      this.ensureBundledFontBinaries();
       this.scanVaultFonts();
     }, 50);
   }
@@ -465,7 +581,7 @@ class DesignSystemFeature {
 
     try {
       if (this.resolvedBundledFontsCss == null) {
-        this.resolvedBundledFontsCss = this.resolveFontPlaceholders(FONTS);
+        this.resolvedBundledFontsCss = this.resolveFontPlaceholders(FONTS_CSS);
       }
       const resolvedVaultFonts = this.resolveFontPlaceholders(
         this.vaultFontsCss,
@@ -533,7 +649,8 @@ class DesignSystemFeature {
 
       if (
         signature === this.fontFilesSignature &&
-        (files.length === 0 || this.vaultFontsCss)
+        (files.length === 0 ||
+          (this.vaultFontsCss && !this.vaultFontsCss.includes(";base64,")))
       ) {
         return;
       }
@@ -541,13 +658,19 @@ class DesignSystemFeature {
       const nextFileCache = {};
       const cssBlocks = [];
       let cacheModified = signature !== this.fontFilesSignature;
+      let newlyOffloadedNotes = 0;
       const codeBlockRegex = /```css\b.*?\n([\s\S]*?)```/gi;
 
       for (const file of files) {
         const stamp = `${file.stat?.mtime || 0}:${file.stat?.size || 0}`;
         const cachedEntry = this.fontFileCache[file.path];
 
-        if (cachedEntry && cachedEntry.stamp === stamp && cachedEntry.css != null) {
+        if (
+          cachedEntry &&
+          cachedEntry.stamp === stamp &&
+          cachedEntry.css != null &&
+          !cachedEntry.css.includes(";base64,")
+        ) {
           nextFileCache[file.path] = cachedEntry;
           if (cachedEntry.css) cssBlocks.push(cachedEntry.css);
           continue;
@@ -564,6 +687,12 @@ class DesignSystemFeature {
           nextFileCache[file.path] = { stamp, css: processedCss };
           if (processedCss) cssBlocks.push(processedCss);
           cacheModified = true;
+          newlyOffloadedNotes++;
+
+          if (newlyOffloadedNotes % 5 === 0) {
+            this.vaultFontsCss = cssBlocks.join("\n\n");
+            this.ensureFontsElement();
+          }
         } catch (e) {
           console.warn(
             `[Standard] Failed to process font note "${file.path}":`,
@@ -575,11 +704,11 @@ class DesignSystemFeature {
       this.fontFileCache = nextFileCache;
       this.fontFilesSignature = signature;
       this.vaultFontsCss = cssBlocks.join("\n\n");
+      this.ensureFontsElement();
 
       if (cacheModified) {
         await this.saveFontCacheToFile();
       }
-      this.ensureFontsElement();
     } finally {
       this.isScanningVaultFonts = false;
     }
@@ -600,6 +729,7 @@ class DesignSystemFeature {
       this.saveThemeCacheToFile(),
       this.saveFontCacheToFile(),
     ]);
+    await this.ensureBundledFontBinaries();
     await this.scanVaultFonts();
     await this.updateBodyClasses(true);
   }

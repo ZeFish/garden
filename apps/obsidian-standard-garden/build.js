@@ -38,6 +38,7 @@ if (themeSources.length === 0) {
 }
 
 const themes = {};
+const bundledFontPackages = new Set();
 for (const themesDir of themeSources) {
   let dirs = fs.readdirSync(themesDir).filter((d) => {
     return fs.existsSync(path.join(themesDir, d, "tokens.yaml"));
@@ -50,6 +51,13 @@ for (const themesDir of themeSources) {
 
     try {
       const doc = yaml.parse(fs.readFileSync(tokensPath, "utf8"));
+      const metaFonts = Array.isArray(doc.meta?.fonts) ? doc.meta.fonts : [];
+      for (const fontDep of metaFonts) {
+        const pkgName = String(fontDep || "")
+          .trim()
+          .replace(/^@stnd\/fonts\//, "");
+        if (pkgName) bundledFontPackages.add(pkgName);
+      }
       const tokens = doc.tokens || {};
       const decls = Object.entries(tokens)
         .map(([k, v]) => `  --${k}: ${v};`)
@@ -100,10 +108,10 @@ const themeCount = Object.keys(themes).length;
 console.log(`Generated themes.generated.js (${themeCount} themes)`);
 
 // ─── Generate curated-fonts module ──────────────────────────────────────────
-// Scans for curated Golden Standard typefaces inside packages/fonts/ only and
-// bundles their CSS `@font-face` declarations into src/fonts.generated.js
-// (using placeholder paths). Personal/user fonts in the vault are loaded
-// dynamically from notes with `type: font` and offloaded to binary cache.
+// Includes ONLY the @stnd/fonts packages referenced by the curated themes in
+// packages/themes/*/tokens.yaml (meta.fonts). Uses the exact same content hash
+// (`font-<hash>.<ext>`) as runtime offloadFonts() so Mac, Mobile, and new users
+// share a single unified binary cache pipeline.
 const fontSources = [
   path.resolve(__dirname, "../../packages/fonts"),
 ].filter((d) => fs.existsSync(d));
@@ -115,22 +123,41 @@ if (fontSources.length === 0) {
 
 const distFontsDir = path.join(distDir, "fonts");
 fs.rmSync(distFontsDir, { recursive: true, force: true });
-fs.mkdirSync(distFontsDir, { recursive: true });
 
-const sanitizeFontFileName = (name) =>
-  String(name)
-    .replace(/\[/g, "-")
-    .replace(/\]/g, "-")
-    .replace(/,/g, "-");
+function hashFontBase64(str) {
+  let h1 = 0xdeadbeef ^ str.length;
+  let h2 = 0x41c6ce57 ^ str.length;
+  for (let i = 0, ch; i < str.length; i++) {
+    ch = str.charCodeAt(i);
+    h1 = Math.imul(h1 ^ ch, 2654435761);
+    h2 = Math.imul(h2 ^ ch, 1597334677);
+  }
+  h1 =
+    Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^
+    Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 =
+    Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^
+    Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
+}
 
 let combinedFontsCss = "";
+const bundledFontFiles = {};
+
+const astroDirs = [
+  path.resolve(__dirname, "../stnd.gd/dist/client/_astro"),
+  path.resolve(__dirname, "../stnd.build/dist/client/_astro"),
+].filter((d) => fs.existsSync(d));
+const astroFontFiles =
+  astroDirs.length > 0
+    ? fs.readdirSync(astroDirs[0]).filter((f) => f.endsWith(".woff2"))
+    : [];
+
 for (const fontsDir of fontSources) {
-  const fontDirs = fs.readdirSync(fontsDir).filter(d => {
+  const fontDirs = fs.readdirSync(fontsDir).filter((d) => {
     return (
-      fs.lstatSync(path.join(fontsDir, d)).isDirectory() &&
-      d !== "node_modules" &&
-      d !== "tools" &&
-      d !== "__archives__"
+      bundledFontPackages.has(d) &&
+      fs.lstatSync(path.join(fontsDir, d)).isDirectory()
     );
   }).sort();
 
@@ -140,42 +167,55 @@ for (const fontsDir of fontSources) {
 
     if (fs.existsSync(cssPath)) {
       let cssContent = fs.readFileSync(cssPath, "utf8");
-      
-      // Replace relative paths in url() with placeholder STND_FONT_URL:<filename>
+
+      // Replace relative paths in url() with content-addressed STND_FONT_URL:font-<hash>.<ext>
       const urlRegex = /url\(['"]?(?:\.\/)?fonts\/(.*?)['"]?\)/g;
       cssContent = cssContent.replace(urlRegex, (match, fontName) => {
-        const safeName = sanitizeFontFileName(path.basename(fontName.trim()));
-        return `url("STND_FONT_URL:${safeName}")`;
-      });
-      
-      combinedFontsCss += `/* --- Font: ${dir} --- */\n` + cssContent + "\n\n";
-    }
-
-    if (fs.existsSync(binaryFontsDir)) {
-      const binaries = fs.readdirSync(binaryFontsDir);
-      for (const binary of binaries) {
-        if (binary.endsWith(".woff2") || binary.endsWith(".otf") || binary.endsWith(".ttf")) {
-          const safeBinaryName = sanitizeFontFileName(binary);
-          fs.copyFileSync(
-            path.join(binaryFontsDir, binary),
-            path.join(distFontsDir, safeBinaryName),
-          );
+        const rawFile = path.basename(fontName.trim());
+        const binPath = path.join(binaryFontsDir, rawFile);
+        if (fs.existsSync(binPath)) {
+          const base64 = fs.readFileSync(binPath).toString("base64");
+          const ext = path.extname(rawFile).slice(1).toLowerCase() || "woff2";
+          const hashedName = `font-${hashFontBase64(base64)}.${ext}`;
+          const rawStem = path
+            .basename(rawFile, `.${ext}`)
+            .replace(/[\[\],]/g, "_");
+          const remoteAsset =
+            astroFontFiles.find(
+              (f) => f.replace(/\.[a-zA-Z0-9_-]{8}\.woff2$/, "") === rawStem,
+            ) || "";
+          bundledFontFiles[hashedName] = {
+            pkg: dir,
+            path: `${dir}/fonts/${rawFile}`,
+            remoteAsset,
+          };
+          return `url("STND_FONT_URL:${hashedName}")`;
         }
-      }
+        return match;
+      });
+
+      combinedFontsCss += `/* --- Font: ${dir} --- */\n` + cssContent + "\n\n";
     }
   }
 }
 
+const generatedFontsModule = {
+  css: combinedFontsCss,
+  packages: Array.from(bundledFontPackages).sort(),
+  files: bundledFontFiles,
+};
+
 fs.writeFileSync(
   path.join(srcDir, "fonts.generated.js"),
   "// AUTO-GENERATED by build.js — do not edit.\n" +
-    "// Combined font-face stylesheet with path placeholders, loaded at startup\n" +
-    "// and dynamically resolved to local assets by core/design-system.\n" +
+    "// Theme-scoped font-face stylesheet and asset manifest.\n" +
     "module.exports = " +
-    JSON.stringify(combinedFontsCss) +
+    JSON.stringify(generatedFontsModule, null, 2) +
     ";\n",
 );
-console.log("Generated fonts.generated.js and copied binary fonts");
+console.log(
+  `Generated fonts.generated.js (${generatedFontsModule.packages.length} theme font packages, ${Object.keys(bundledFontFiles).length} font files)`,
+);
 
 // ─── Bundle JS ───────────────────────────────────────────────────────────────
 esbuild
@@ -388,36 +428,18 @@ esbuild
         path.join(dest, "manifest.json"),
       );
 
-      // Copy fonts recursively
-      const copyDirSync = (src, target) => {
-        if (!fs.existsSync(target)) fs.mkdirSync(target, { recursive: true });
-        const entries = fs.readdirSync(src, { withFileTypes: true });
-        for (const entry of entries) {
-          const srcPath = path.join(src, entry.name);
-          const destPath = path.join(target, entry.name);
-          if (entry.isDirectory()) {
-            copyDirSync(srcPath, destPath);
-          } else {
-            fs.copyFileSync(srcPath, destPath);
-          }
-        }
-      };
-
-      const distFonts = path.join(distDir, "fonts");
+      // Clean up legacy non-content-addressed font binaries so Mac & Mobile
+      // both use the unified `font-<hash>.<ext>` cache pipeline
       const targetFonts = path.join(dest, "fonts");
       if (fs.existsSync(targetFonts)) {
-        const bundledFiles = new Set(
-          fs.existsSync(distFonts) ? fs.readdirSync(distFonts) : [],
-        );
         for (const existing of fs.readdirSync(targetFonts)) {
-          // Keep runtime base64-offloaded font cache files (`font-<hash>.*`)
-          if (!bundledFiles.has(existing) && !existing.startsWith("font-")) {
-            fs.rmSync(path.join(targetFonts, existing), { recursive: true, force: true });
+          if (!existing.startsWith("font-")) {
+            fs.rmSync(path.join(targetFonts, existing), {
+              recursive: true,
+              force: true,
+            });
           }
         }
-      }
-      if (fs.existsSync(distFonts)) {
-        copyDirSync(distFonts, targetFonts);
       }
 
       console.log(`Deployed to vault: ${dest}`);

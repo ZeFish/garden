@@ -21,7 +21,7 @@ const dir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../pa
 const files = readdirSync(dir).filter((f) => /^_standard-\d+.*\.scss$/.test(f) && !f.includes("-99-debug"));
 
 const squash = (v) => v.replace(/`/g, "").replace(/\s+/g, "");
-const VALUE_LIKE = /^(calc|clamp|var|min|max|\d|-\d|oklch|light-dark)/;
+const VALUE_LIKE = /^(calc|clamp|var|min|max|\d|-\d|oklch|oklab|rgb|light-dark)/;
 
 const declared = new Map();
 const documented = [];

@@ -363,8 +363,8 @@ sup {
 
 /* Mark highlighting */
 mark {
-  background: oklch(from var(--color-yellow) l c h / 0.3);
-  color: color-mix(in oklch, var(--color-yellow) 30%, var(--color-foreground));
+  background: rgb(from var(--color-yellow) r g b / 0.3);
+  color: color-mix(in oklab, var(--color-yellow) 30%, var(--color-foreground));
   padding: var(--trim);
   padding-top: 0.1em;
 }

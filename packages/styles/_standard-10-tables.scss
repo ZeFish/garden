@@ -129,7 +129,7 @@ caption {
 
 /* Zebra striping */
 .striped tbody tr:nth-child(even) {
-  background: oklch(from var(--color-foreground) l c h / 0.03);
+  background: rgb(from var(--color-foreground) r g b / 0.03);
 }
 
 /* Property & token dictionaries (prevents key column from wrapping) */

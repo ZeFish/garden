@@ -101,15 +101,19 @@
    */
 
   /* Dark background: foreground's hue at very low lightness (0.2, deep dark),
-     muted chroma (min(c, 0.02)), same hue (warm ink -> warm dark) */
-  --color-dark-background: oklch(
-    from var(--color-light-foreground) 0.2 min(c, 0.02) h
+     muted chroma (clamp(a/b, ±0.014) ≈ C ≤ 0.02), same hue (warm ink -> warm dark).
+     Uses Cartesian oklab() instead of polar oklch() so low-chroma seeds (C < 0.02)
+     never trigger Chromium's achromatic `h = none` (0° magenta) bug. */
+  --color-dark-background: oklab(
+    from var(--color-light-foreground) 0.2 clamp(-0.014, a, 0.014)
+      clamp(-0.014, b, 0.014)
   );
 
   /* Dark foreground: foreground's hue at comfortable reading brightness (0.85),
-     gentle chroma (min(c, 0.04)), same hue */
-  --color-dark-foreground: oklch(
-    from var(--color-light-foreground) 0.85 min(c, 0.04) h
+     gentle chroma (clamp(a/b, ±0.028) ≈ C ≤ 0.04), same hue */
+  --color-dark-foreground: oklab(
+    from var(--color-light-foreground) 0.85 clamp(-0.028, a, 0.028)
+      clamp(-0.028, b, 0.028)
   );
 
   /**
@@ -414,18 +418,18 @@
    * @property --color-glass Frosted glassmorphism background color (~80% alpha).
    */
   --color-muted: light-dark(
-    var(--color-light-muted, oklch(from var(--color-light-foreground) l c h / 0.6)),
-    var(--color-dark-muted, oklch(from var(--color-dark-foreground) l c h / 0.65))
+    var(--color-light-muted, rgb(from var(--color-light-foreground) r g b / 0.6)),
+    var(--color-dark-muted, rgb(from var(--color-dark-foreground) r g b / 0.65))
   );
   --color-subtle: light-dark(
-    var(--color-light-subtle, oklch(from var(--color-light-foreground) l c h / 0.4)),
-    var(--color-dark-subtle, oklch(from var(--color-dark-foreground) l c h / 0.45))
+    var(--color-light-subtle, rgb(from var(--color-light-foreground) r g b / 0.4)),
+    var(--color-dark-subtle, rgb(from var(--color-dark-foreground) r g b / 0.45))
   );
   --color-border: light-dark(
-    var(--color-light-border, oklch(from var(--color-light-foreground) l c h / 0.1)),
+    var(--color-light-border, rgb(from var(--color-light-foreground) r g b / 0.1)),
     var(
       --color-dark-border,
-      oklch(from var(--color-dark-foreground) min(1, calc(l + 0.05)) c h / 0.11)
+      oklab(from var(--color-dark-foreground) min(1, calc(l + 0.05)) a b / 0.11)
     )
   );
 
@@ -433,7 +437,7 @@
   --color-light: light-dark(var(--color-light-background), var(--color-dark-foreground));
   --color-dark: light-dark(var(--color-light-foreground), var(--color-dark-background));
 
-  --color-glass: oklch(from var(--color-background) l c h / 0.8);
+  --color-glass: rgb(from var(--color-background) r g b / 0.8);
 
   /**
    * @component Surfaces & Elevation Colors
@@ -479,47 +483,48 @@
   --color-shadow: light-dark(
     var(
       --color-light-shadow-base,
-      oklch(
-        from var(--color-light-foreground) calc(l * 0.5) calc(c * 0.5)
-          calc(h - 15) / 0.075
+      oklab(
+        from var(--color-light-foreground) calc(l * 0.5) calc(a * 0.5)
+          calc(b * 0.5) / 0.075
       )
     ),
     var(
       --color-dark-shadow-base,
-      oklch(
-        from var(--color-dark-background) calc(l * 0.25) calc(c * 0.5)
-          calc(h - 15) / 0.5
+      oklab(
+        from var(--color-dark-background) calc(l * 0.25) calc(a * 0.5)
+          calc(b * 0.5) / 0.5
       )
     )
   );
   --color-highlight: light-dark(
     var(
       --color-light-highlight,
-      oklch(from var(--color-light-background) min(1, calc(l + 0.25)) c h / 0.6)
+      oklab(from var(--color-light-background) min(1, calc(l + 0.25)) a b / 0.6)
     ),
     var(
       --color-dark-highlight,
-      oklch(from var(--color-dark-foreground) min(1, calc(l + 0.05)) c h / 0.11)
+      oklab(from var(--color-dark-foreground) min(1, calc(l + 0.05)) a b / 0.11)
     )
   );
 
   /* Named levels, relative to the ground (names after Atlassian's elevation
-     ladder: sunken, default, raised, overlay). See the styles README, roles §11. */
-  --color-surface-sunken: oklch(
-    from var(--color-background) max(0, calc(l - 0.03)) c h
+     ladder: sunken, default, raised, overlay). Uses Cartesian oklab() so
+     perceptual lightness l shifts without polar hue loss on muted grounds. */
+  --color-surface-sunken: oklab(
+    from var(--color-background) max(0, calc(l - 0.03)) a b
   );
-  --color-surface-raised: oklch(
-    from var(--color-background) min(1, calc(l + 0.03)) c h
+  --color-surface-raised: oklab(
+    from var(--color-background) min(1, calc(l + 0.03)) a b
   );
-  --color-surface-overlay: oklch(
-    from var(--color-background) min(1, calc(l + 0.06)) c h
+  --color-surface-overlay: oklab(
+    from var(--color-background) min(1, calc(l + 0.06)) a b
   );
   --color-surface: var(--color-surface-raised);
 
   /* The stage: what a picture sits on. Neutral (no chroma, so it casts no colour
      on the photos) and darker than the ground in both schemes. Not an
      elevation level: nothing is above or below it. */
-  --_stage: oklch(from var(--color-background) max(0, calc(l - 0.03)) 0 h);
+  --_stage: oklab(from var(--color-background) max(0, calc(l - 0.03)) 0 0);
   --color-stage: light-dark(
     var(--color-light-stage, var(--_stage)),
     var(--color-dark-stage, var(--_stage))
@@ -531,11 +536,11 @@
      one declaration each. Named by the size of the shape they fill, as AppKit
      documents: thin (slider track), small (progress backing), medium (switch
      backing), large (group box), large and subtle (form content). */
-  --color-fill: oklch(from var(--color-foreground) l c h / 0.098);
-  --color-fill-secondary: oklch(from var(--color-foreground) l c h / 0.078);
-  --color-fill-tertiary: oklch(from var(--color-foreground) l c h / 0.047);
-  --color-fill-quaternary: oklch(from var(--color-foreground) l c h / 0.027);
-  --color-fill-quinary: oklch(from var(--color-foreground) l c h / 0.008);
+  --color-fill: rgb(from var(--color-foreground) r g b / 0.098);
+  --color-fill-secondary: rgb(from var(--color-foreground) r g b / 0.078);
+  --color-fill-tertiary: rgb(from var(--color-foreground) r g b / 0.047);
+  --color-fill-quaternary: rgb(from var(--color-foreground) r g b / 0.027);
+  --color-fill-quinary: rgb(from var(--color-foreground) r g b / 0.008);
 
   /* Interaction states, translucent so they work on every surface. macOS has
      no hover colour (system controls draw their own): hover and press borrow
@@ -544,20 +549,20 @@
   --color-hover: var(--color-fill-secondary);
   --color-active: var(--color-fill);
   --color-selected: light-dark(
-    oklch(from var(--color-light-foreground) l c h / 0.14),
-    oklch(from var(--color-dark-foreground) l c h / 0.18)
+    rgb(from var(--color-light-foreground) r g b / 0.14),
+    rgb(from var(--color-dark-foreground) r g b / 0.18)
   );
 
   /* Placeholder: macOS draws it at the secondary-label weight, 49.8 % in light
      and 54.9 % in dark. */
   --color-placeholder: light-dark(
-    oklch(from var(--color-light-foreground) l c h / 0.5),
-    oklch(from var(--color-dark-foreground) l c h / 0.55)
+    rgb(from var(--color-light-foreground) r g b / 0.5),
+    rgb(from var(--color-dark-foreground) r g b / 0.55)
   );
 
   /* Focus ring: shadcn/ui's word, Apple's value. keyboardFocusIndicatorColor is
      the accent at 49.8 %. */
-  --color-ring: oklch(from var(--color-accent) l c h / 0.5);
+  --color-ring: rgb(from var(--color-accent) r g b / 0.5);
 
   /* Status tints: the fill and the edge of an alert, a badge or a highlighted
      row. Atlassian's `color.background.danger` / `color.border.danger` and
@@ -565,28 +570,28 @@
      the CSS property (as `--color-border-strong` is) because `muted` already
      means a text level here. The status colour at 12 % and 30 %, so they sit
      on any surface in both schemes; the full colour stays the text and icon. */
-  --color-success-background: oklch(from var(--color-success) l c h / 0.1);
-  --color-success-border: oklch(from var(--color-success) l c h / 0.2);
-  --color-warning-background: oklch(from var(--color-warning) l c h / 0.1);
-  --color-warning-border: oklch(from var(--color-warning) l c h / 0.2);
-  --color-error-background: oklch(from var(--color-error) l c h / 0.1);
-  --color-error-border: oklch(from var(--color-error) l c h / 0.2);
-  --color-info-background: oklch(from var(--color-info) l c h / 0.1);
-  --color-info-border: oklch(from var(--color-info) l c h / 0.2);
+  --color-success-background: rgb(from var(--color-success) r g b / 0.1);
+  --color-success-border: rgb(from var(--color-success) r g b / 0.2);
+  --color-warning-background: rgb(from var(--color-warning) r g b / 0.1);
+  --color-warning-border: rgb(from var(--color-warning) r g b / 0.2);
+  --color-error-background: rgb(from var(--color-error) r g b / 0.1);
+  --color-error-border: rgb(from var(--color-error) r g b / 0.2);
+  --color-info-background: rgb(from var(--color-info) r g b / 0.1);
+  --color-info-border: rgb(from var(--color-info) r g b / 0.2);
 
   /* Scrim: the dimming layer Apple's Materials page puts behind clear Liquid
      Glass over bright content, 35 % black. Plain rgb() so it works everywhere. */
   --color-scrim: rgb(0 0 0 / 0.35);
 
   /* Numeric steps without a named level yet. */
-  --color-surface-light-3: oklch(
-    from var(--color-background) min(1, calc(l + 0.09)) c h
+  --color-surface-light-3: oklab(
+    from var(--color-background) min(1, calc(l + 0.09)) a b
   );
-  --color-surface-dark-2: oklch(
-    from var(--color-background) max(0, calc(l - 0.06)) c h
+  --color-surface-dark-2: oklab(
+    from var(--color-background) max(0, calc(l - 0.06)) a b
   );
-  --color-surface-dark-3: oklch(
-    from var(--color-background) max(0, calc(l - 0.09)) c h
+  --color-surface-dark-3: oklab(
+    from var(--color-background) max(0, calc(l - 0.09)) a b
   );
 
   /* Legacy aliases, kept until nothing reads them. */
@@ -605,7 +610,7 @@
    */
   --border-transparent: var(--stroke-width) solid transparent;
   --border-accent: var(--stroke-width) solid
-    oklch(from var(--color-accent) l c h / 0.07);
+    rgb(from var(--color-accent) r g b / 0.07);
   --border: var(--stroke-width) solid var(--color-border);
 }
 

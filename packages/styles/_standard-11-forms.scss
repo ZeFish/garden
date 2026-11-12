@@ -89,7 +89,7 @@ fieldset {
   border-radius: var(--radius);
   padding: var(--space) !important;
   background: color-mix(
-    in oklch,
+    in oklab,
     var(--color-surface) 25%,
     var(--color-background)
   );
@@ -221,7 +221,7 @@ textarea::placeholder {
 input:focus,
 textarea:focus {
   outline: var(--stroke-width) solid
-    oklch(from var(--color-ring) l c h / 0.25);
+    rgb(from var(--color-ring) r g b / 0.25);
   outline-offset: calc(var(--stroke-width) * 2);
   background: var(--color-surface);
 }

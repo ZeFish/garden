@@ -47,7 +47,7 @@
   border-radius: var(--radius);
   padding: var(--trim);
   --_callout: var(--color-surface-raised);
-  --color-border: oklch(from var(--_callout) l c h / 0.15);
+  --color-border: rgb(from var(--_callout) r g b / 0.15);
   background: color-mix(
     in srgb,
     var(--_callout) 10%,
@@ -59,7 +59,7 @@
   > summary {
     position: relative;
     color: color-mix(
-      in oklch,
+      in oklab,
       var(--_callout) 50%,
       var(--color-foreground)
     );
