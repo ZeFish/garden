@@ -230,7 +230,7 @@ class DesignSystemFeature {
     if (!css || !css.includes(";base64,")) return css || "";
 
     const fontRegex =
-      /url\(\s*['"]?data:(?:font|application)\/(?:x-font-)?([\w+-]+)(?:;charset=[^;,]+)?;base64,([a-zA-Z0-9+/=\s]+)['"]?\s*\)/gi;
+      /url\(\s*['"]?data:(?:font|application)\/(?:x-font-)?([\w+-]+)(?:;charset=[^;,"']+)?;base64,([^"'\)]+?)['"]?\s*\)/gi;
     const matches = [...css.matchAll(fontRegex)];
     if (matches.length === 0) return css;
 
@@ -418,7 +418,9 @@ class DesignSystemFeature {
         const familyMatch = body.match(/font-family:\s*['"]?([^'";]+)['"]?/i);
         const weightMatch = body.match(/font-weight:\s*([^;]+);/i);
         const styleMatch = body.match(/font-style:\s*([^;]+);/i);
-        const base64Match = body.match(/data:(?:font|application)\/(?:[\w+-]+)(?:;charset=[^;,]+)?;base64,([a-zA-Z0-9+/=\s]+)/i);
+        const base64Match = body.match(
+          /data:(?:font|application)\/(?:[\w+-]+)(?:;charset=[^;,"']+)?;base64,([^"'\)]+)/i,
+        );
 
         if (familyMatch && base64Match) {
           const family = familyMatch[1].trim();
