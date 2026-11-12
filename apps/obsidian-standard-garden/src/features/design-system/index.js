@@ -77,6 +77,7 @@ class DesignSystemFeature {
     this.isHydratingBundledFonts = false;
     this.resolvedBundledFontsCss = null;
     this.themeNoteIndex = null;
+    this.fontNoteIndex = null;
   }
 
   getPluginDir() {
@@ -301,40 +302,65 @@ class DesignSystemFeature {
     );
   }
 
+  buildFontNoteIndex() {
+    const map = new Map();
+    const files = this.app.vault.getMarkdownFiles();
+    for (const file of files) {
+      const cache = this.app.metadataCache.getFileCache(file);
+      const fm = cache?.frontmatter;
+      if (!fm || String(fm.type || "").trim().toLowerCase() !== "font")
+        continue;
+
+      const keys = new Set();
+      if (fm.font) keys.add(String(fm.font).trim());
+      if (fm.family) keys.add(String(fm.family).trim());
+      if (fm.name) keys.add(String(fm.name).trim());
+      if (fm.title) keys.add(String(fm.title).trim());
+      if (Array.isArray(fm.aliases)) {
+        fm.aliases.forEach((a) => a && keys.add(String(a).trim()));
+      }
+
+      const h1 = cache?.headings?.find((h) => h.level === 1)?.heading;
+      if (h1) keys.add(h1.trim());
+
+      if (file.basename && file.basename !== "README") {
+        keys.add(file.basename.trim());
+      }
+      if (file.parent?.name) {
+        keys.add(file.parent.name.trim());
+      }
+
+      for (const k of keys) {
+        const id = k.toLowerCase();
+        const slug = id.replace(/[\s_]+/g, "-");
+        const compact = id.replace(/[\s_-]+/g, "");
+        if (id && !map.has(id)) map.set(id, file);
+        if (slug && !map.has(slug)) map.set(slug, file);
+        if (compact && !map.has(compact)) map.set(compact, file);
+      }
+    }
+    this.fontNoteIndex = map;
+    return map;
+  }
+
+  invalidateFontNoteIndex() {
+    this.fontNoteIndex = null;
+  }
+
   findFontNote(fontName) {
     if (!fontName) return null;
     const clean = String(fontName).trim().replace(/^['"]|['"]$/g, "");
-    const slug = clean.toLowerCase().replace(/[\s_]+/g, "-");
+    const target = clean.toLowerCase();
+    const slug = target.replace(/[\s_]+/g, "-");
+    const compact = target.replace(/[\s_-]+/g, "");
 
-    const directCandidates = [
-      `atelier/fonts/${slug}/README.md`,
-      `Utopie/atelier/fonts/${slug}/README.md`,
-      `packages/fonts/${slug}/README.md`,
-      `Utopie/packages/fonts/${slug}/README.md`,
-      `fonts/${slug}/README.md`,
-    ];
-    for (const p of directCandidates) {
-      const f = this.app.vault.getAbstractFileByPath(p);
-      if (f instanceof obsidian_1.TFile) return f;
-    }
+    const index = this.fontNoteIndex || this.buildFontNoteIndex();
+    const indexed = index.get(target) || index.get(slug) || index.get(compact);
+    if (indexed) return indexed;
 
-    const mdFiles = this.app.vault.getMarkdownFiles();
-    for (const f of mdFiles) {
-      if (f.parent?.name?.toLowerCase() === slug && f.basename === "README") {
-        return f;
-      }
-      if (f.basename.toLowerCase() === slug) {
-        return f;
-      }
-    }
+    const linked = this.app.metadataCache.getFirstLinkpathDest(clean, "");
+    if (linked && this.isFontNote(linked)) return linked;
 
-    for (const f of mdFiles) {
-      const fm = this.app.metadataCache.getFileCache(f)?.frontmatter;
-      if (fm && String(fm.type || "").toLowerCase() === "font") {
-        const title = String(fm.title || fm.font || f.basename).toLowerCase();
-        if (title === clean.toLowerCase() || title === slug) return f;
-      }
-    }
     return null;
   }
 
@@ -469,6 +495,7 @@ class DesignSystemFeature {
 
   invalidateThemeNoteIndex() {
     this.themeNoteIndex = null;
+    this.fontNoteIndex = null;
   }
 
   findThemeNote(themeName) {
@@ -596,6 +623,7 @@ class DesignSystemFeature {
           this.invalidateThemeNoteIndex();
         }
         if (this.isFontNote(file) || (file && this.fontFileCache[file.path])) {
+          this.invalidateFontNoteIndex();
           this.scheduleVaultFontsRescan();
         }
         if (!this.shouldRefreshForChangedFile(file)) return;
@@ -611,6 +639,7 @@ class DesignSystemFeature {
           this.invalidateThemeNoteIndex();
         }
         if (this.isFontNote(file)) {
+          this.invalidateFontNoteIndex();
           this.scheduleVaultFontsRescan();
         }
         if (!this.shouldRefreshForChangedFile(file)) return;
@@ -625,6 +654,7 @@ class DesignSystemFeature {
     this.plugin.registerEvent(
       this.app.vault.on("delete", (file) => {
         this.invalidateThemeNoteIndex();
+        this.invalidateFontNoteIndex();
         if (file && this.fontFileCache[file.path]) {
           this.scheduleVaultFontsRescan();
         }
@@ -633,6 +663,7 @@ class DesignSystemFeature {
     this.plugin.registerEvent(
       this.app.vault.on("rename", (file, oldPath) => {
         this.invalidateThemeNoteIndex();
+        this.invalidateFontNoteIndex();
         if (
           this.isFontNote(file) ||
           (oldPath && this.fontFileCache[oldPath])
