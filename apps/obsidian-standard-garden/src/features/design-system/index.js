@@ -229,8 +229,7 @@ class DesignSystemFeature {
   async offloadFonts(css) {
     if (!css || !css.includes(";base64,")) return css || "";
 
-    const fontRegex =
-      /url\(\s*['"]?data:(?:font|application)\/(?:x-font-)?([\w+-]+)(?:;charset=[^;,"']+)?;base64,([^"'\)]+?)['"]?\s*\)/gi;
+    const fontRegex = /url\(\s*['"]?data:([^"')]+)['"]?\s*\)/gi;
     const matches = [...css.matchAll(fontRegex)];
     if (matches.length === 0) return css;
 
@@ -252,14 +251,18 @@ class DesignSystemFeature {
       const fullMatch = m[0];
       if (replacements.has(fullMatch)) continue;
 
-      const subtype = m[1].toLowerCase();
-      const base64 = m[2].replace(/\s+/g, "");
+      const dataUri = m[1];
+      if (!dataUri.includes(";base64,")) continue;
+
+      const [mimePart, rawBase64] = dataUri.split(";base64,");
+      if (!rawBase64) continue;
+
+      const base64 = rawBase64.replace(/\s+/g, "");
+      const mime = (mimePart || "").toLowerCase();
       let ext = "woff2";
-      if (subtype.includes("ttf") || subtype.includes("truetype")) ext = "ttf";
-      else if (subtype.includes("otf") || subtype.includes("opentype"))
-        ext = "otf";
-      else if (subtype.includes("woff") && !subtype.includes("woff2"))
-        ext = "woff";
+      if (mime.includes("ttf") || mime.includes("truetype")) ext = "ttf";
+      else if (mime.includes("otf") || mime.includes("opentype")) ext = "otf";
+      else if (mime.includes("woff") && !mime.includes("woff2")) ext = "woff";
 
       const hash = this.hashString(base64);
       const fileName = `font-${hash}.${ext}`;
@@ -410,27 +413,35 @@ class DesignSystemFeature {
       if (!rawCss) return false;
 
       // Extract each @font-face block to load into native FontFaceSet (bulletproof on iOS mobile)
-      const fontFaceBlockRegex = /@font-face\s*\{([^}]+)\}/gi;
-      const blocks = [...rawCss.matchAll(fontFaceBlockRegex)];
+      const rawBlocks = rawCss.split("@font-face");
+      for (const block of rawBlocks) {
+        const openIdx = block.indexOf("{");
+        const closeIdx = block.indexOf("}", openIdx);
+        if (openIdx === -1 || closeIdx === -1) continue;
+        const body = block.slice(openIdx + 1, closeIdx);
 
-      for (const b of blocks) {
-        const body = b[1];
         const familyMatch = body.match(/font-family:\s*['"]?([^'";]+)['"]?/i);
         const weightMatch = body.match(/font-weight:\s*([^;]+);/i);
         const styleMatch = body.match(/font-style:\s*([^;]+);/i);
-        const base64Match = body.match(
-          /data:(?:font|application)\/(?:[\w+-]+)(?:;charset=[^;,"']+)?;base64,([^"'\)]+)/i,
-        );
 
-        if (familyMatch && base64Match) {
-          const family = familyMatch[1].trim();
-          const base64 = base64Match[1].replace(/\s+/g, "");
-          const ab = this.decodeBase64ToArrayBuffer(base64);
-          const descriptors = {};
-          if (weightMatch) descriptors.weight = weightMatch[1].trim();
-          if (styleMatch) descriptors.style = styleMatch[1].trim();
+        const dataIdx = body.indexOf("data:");
+        if (familyMatch && dataIdx !== -1) {
+          const dataSlice = body.slice(dataIdx);
+          const endQuote = dataSlice.search(/['"\)]/);
+          const dataUri = endQuote !== -1 ? dataSlice.slice(0, endQuote) : dataSlice;
+          if (dataUri.includes(";base64,")) {
+            const [, rawBase64] = dataUri.split(";base64,");
+            const base64 = (rawBase64 || "").replace(/\s+/g, "");
+            if (base64) {
+              const family = familyMatch[1].trim();
+              const ab = this.decodeBase64ToArrayBuffer(base64);
+              const descriptors = {};
+              if (weightMatch) descriptors.weight = weightMatch[1].trim();
+              if (styleMatch) descriptors.style = styleMatch[1].trim();
 
-          await this.registerFontBinary(family, ab, descriptors);
+              await this.registerFontBinary(family, ab, descriptors);
+            }
+          }
         }
       }
 
