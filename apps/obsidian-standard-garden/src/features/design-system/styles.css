@@ -307,21 +307,22 @@ body:not(.is-mobile).stnd-adapter .workspace-leaf-resize-handle:is(:hover, :acti
 }
 .stnd-adapter :is(.markdown-reading-view h2, .HyperMD-header-2) {
     font-size: var(--h2-size);
+    letter-spacing: var(--font-header-letter-spacing, normal);
 }
 .stnd-adapter :is(.markdown-reading-view h3, .HyperMD-header-3) {
     font-size: var(--h3-size);
+    letter-spacing: var(--font-header-letter-spacing, normal);
 }
 .stnd-adapter :is(.markdown-reading-view h4, .HyperMD-header-4) {
     font-size: var(--h4-size);
+    letter-spacing: var(--font-header-letter-spacing, normal);
 }
 .stnd-adapter :is(.markdown-reading-view h5, .HyperMD-header-5) {
     font-size: var(--h5-size);
-    letter-spacing: 0.005em;
     font-weight: var(--h5-weight);
 }
 .stnd-adapter :is(.markdown-reading-view h6, .HyperMD-header-6) {
     font-size: var(--h6-size);
-    letter-spacing: 0.005em;
 }
 
 .stnd-adapter :is(
@@ -806,15 +807,36 @@ body.stnd-adapter :is(.mod-left-split, .mod-right-split) :is(.workspace-leaf, .w
 }
 
 /* ─── Vertical Rhythm, Blockquotes & Callouts ────────────────────────────── */
-
-/* General sibling `~` (not adjacent `+`) so empty comment/embed divs don't break rhythm */
-.stnd-adapter .markdown-reading-view [class^="el-"] ~ [class^="el-"]:not(:has(.cm-hmd-frontmatter)) {
+/* Synchronized 1:1 with @stnd/styles _standard-05-rhythm.scss using Layer 0 tokens.
+   General sibling `~` (not adjacent `+`) so empty comment/embed divs don't break rhythm. */
+.stnd-adapter .markdown-reading-view :where([class^="el-"] ~ [class^="el-"]:not(:has(.cm-hmd-frontmatter))) {
     line-height: var(--line-height-normal);
     margin: 0;
-    margin-block-start: 2rlh;
+    margin-block-start: var(--space-2);
 }
-.stnd-adapter .markdown-reading-view [class^="el-"] ~ [class^="el-h"]:not(.el-hr):not(:has(.cm-hmd-frontmatter)) {
-    margin-block-start: 3lh;
+.stnd-adapter .markdown-reading-view :where(
+    [class^="el-"] ~ :is(.el-table, .el-blockquote, .el-hr, .el-pre, .el-figure, [class^="el-"]:has(> :is(.callout, img, .mermaid, .block-language-mermaid))):not(:has(.cm-hmd-frontmatter)),
+    :is(.el-table, .el-blockquote, .el-hr, .el-pre, .el-figure, [class^="el-"]:has(> :is(.callout, img, .mermaid, .block-language-mermaid))) + [class^="el-"]:not(:has(.cm-hmd-frontmatter))
+) {
+    margin-block-start: calc(var(--space-2) * var(--rhythm-block-scale, 2));
+}
+.stnd-adapter .markdown-reading-view :where(.el-pre + .el-pre, .el-table + .el-table, .el-blockquote + .el-blockquote, [class^="el-"]:has(> .callout) + [class^="el-"]:has(> .callout)) {
+    margin-block-start: var(--space);
+}
+.stnd-adapter .markdown-reading-view :where([class^="el-"] ~ .el-hr:not(:has(.cm-hmd-frontmatter)), .el-hr + [class^="el-"]:not(:has(.cm-hmd-frontmatter))) {
+    margin-block-start: var(--space-6);
+}
+.stnd-adapter .markdown-reading-view :where([class^="el-"] ~ :is(.el-h1, .el-h2):not(:has(.cm-hmd-frontmatter))) {
+    margin-block-start: var(--space-8);
+}
+.stnd-adapter .markdown-reading-view :where([class^="el-"] ~ :is(.el-h3, .el-h4, .el-h5, .el-h6):not(:has(.cm-hmd-frontmatter))) {
+    margin-block-start: var(--space-4);
+}
+.stnd-adapter .markdown-reading-view :where([class^="el-h"]:not(.el-hr) + [class^="el-"]:not(:has(.cm-hmd-frontmatter))) {
+    margin-block-start: var(--space-2);
+}
+.stnd-adapter .markdown-reading-view :where(:is(.el-h1, .el-h2, .el-h3, .el-h4) + :is(.el-h2, .el-h3, .el-h4, .el-h5, .el-h6):not(:has(.cm-hmd-frontmatter))) {
+    margin-block-start: var(--space-5);
 }
 .stnd-adapter .markdown-reading-view br {
     display: block;
@@ -823,19 +845,19 @@ body.stnd-adapter :is(.mod-left-split, .mod-right-split) :is(.workspace-leaf, .w
     margin-block-start: 0;
 }
 .stnd-adapter .el-p:has(img) + .el-p:has(img) {
-    margin-block-start: var(--img-grid-gap);
-}
-.stnd-adapter .markdown-reading-view :is([class^="el-"] ~ .el-hr, .el-hr + [class^="el-"]):not(:has(.cm-hmd-frontmatter)) {
-    margin-block-start: 4rlh;
+    margin-block-start: var(--gap-grid-img, var(--space-half));
 }
 .stnd-adapter .markdown-preview-view .mod-frontmatter + [class^="el-"] {
     margin-block-start: 0;
+}
+.stnd-adapter .markdown-preview-view .mod-frontmatter + :is(.el-h1, .el-h2) {
+    margin-block-start: var(--space-4);
 }
 .stnd-adapter .markdown-preview-view [class^="el-"] * {
     margin-block: 0;
 }
 .stnd-adapter .markdown-rendered ul > li {
-    margin-inline: 1rlh;
+    margin-inline: var(--space);
 }
 .stnd-adapter .markdown-preview-view [class^="el-"] :is(ul, ol) {
     margin-block: var(--p-spacing);
@@ -847,18 +869,39 @@ body.stnd-adapter :is(.mod-left-split, .mod-right-split) :is(.workspace-leaf, .w
     margin-block-end: 0;
 }
 .stnd-adapter .markdown-preview-view [class^="el-"] :is(p + p, ol > li + li, ul > li + li) {
-    margin-block-start: 1rlh;
+    margin-block-start: var(--space);
 }
 .stnd-adapter .mod-cm6 .HyperMD-list-line.cm-line {
     padding-block: calc(var(--line-height-normal) * 0.25em);
 }
-.stnd-adapter .markdown-reading-view :is(figure, .callout, img) {
+.stnd-adapter .markdown-reading-view :is(figure, img) {
     box-shadow: var(--shadow-raised), var(--shadow-ring);
 }
 .stnd-adapter .markdown-reading-view :is(blockquote, pre, figure, .callout, p:has(img)),
 .stnd-adapter.full-width .markdown-reading-view p:has(img),
 .stnd-adapter .full-width .markdown-reading-view p:has(img) {
     margin-inline: 1rlh;
+}
+
+/* Embedded Obsidian Bases break out of readable line width */
+.stnd-adapter .markdown-preview-view.is-readable-line-width:has(.block-language-base, .bases-view, .bases-embed) .markdown-preview-sizer {
+    max-width: 100% !important;
+}
+.stnd-adapter .markdown-preview-view.is-readable-line-width:has(.block-language-base, .bases-view, .bases-embed) .markdown-preview-sizer > div:not(:has(.block-language-base, .bases-view, .bases-embed)) {
+    max-width: var(--file-line-width);
+    margin-inline: auto;
+}
+.stnd-adapter .markdown-preview-sizer > div:has(.block-language-base, .bases-view, .bases-embed),
+.stnd-adapter .cm-content > div:has(.block-language-base, .bases-view, .bases-embed) {
+    max-width: 100% !important;
+    width: 100% !important;
+}
+
+body.stnd-adapter {
+    --file-margins: var(--space-2) var(--page-padding);
+}
+body.stnd-adapter :is(.markdown-preview-view, .markdown-source-view.mod-cm6 .cm-scroller) {
+    transition: padding-inline var(--transition);
 }
 
 @media only screen and (max-width: 600px) {
@@ -872,15 +915,9 @@ body.stnd-adapter :is(.mod-left-split, .mod-right-split) :is(.workspace-leaf, .w
     }
 }
 
-/* Standard Blockquotes */
-.stnd-adapter :is(.markdown-reading-view, .markdown-rendered, .markdown-preview-view) .el-blockquote {
-    padding: var(--space-2, 2rlh) 0;
-}
-.stnd-adapter :is(.markdown-reading-view, .markdown-rendered, .markdown-preview-view) blockquote {
-    font-style: var(--blockquote-font-style, italic);
-    color: var(--blockquote-color, var(--color-muted, var(--text-muted)));
-    padding: var(--space, 1rlh);
-    border-inline-start: var(--blockquote-border-thickness, var(--stroke-width-lg, 2px)) solid var(--blockquote-border-color, var(--color-border, var(--border-color)));
+/* Standard Blockquotes — Layer 1 mobile class hook (design lives in @stnd/styles) */
+body.is-mobile.stnd-adapter :is(.markdown-reading-view, .markdown-rendered, .markdown-preview-view) blockquote {
+    padding-block: 0;
 }
 .stnd-adapter :is(.markdown-reading-view, .markdown-rendered, .markdown-preview-view) blockquote cite {
     display: block;
@@ -888,35 +925,34 @@ body.stnd-adapter :is(.mod-left-split, .mod-right-split) :is(.workspace-leaf, .w
     font-size: var(--scale-d2, 0.85em);
 }
 
-/* Standard Callouts */
-.stnd-adapter .callout {
-    --_callout: var(--callout-color, var(--color-surface));
-    border-radius: var(--radius-m);
+/* Standard Callouts — Layer 1 Obsidian adapter (design lives in @stnd/styles _standard-06-markdown.scss) */
+body.stnd-adapter :is(.markdown-reading-view, .markdown-rendered, .markdown-preview-view, .markdown-source-view) .callout {
+    mix-blend-mode: normal;
     border: 0;
-    padding: 0.25rlh;
-    background-color: color-mix(in srgb, var(--_callout) 6%, var(--background-primary));
-    box-shadow: var(--shadow-raised), var(--shadow-ring);
-    margin-block: 2rlh;
+    margin-block: 0;
 }
-.stnd-adapter .callout .callout-title {
-    color: color-mix(in oklch, var(--_callout) 50%, var(--text-normal));
-    font-weight: var(--font-bold, bold);
-    margin: 0.25rlh 0 0.5rlh 0.75rlh;
-    padding: 0;
+body.stnd-adapter :is(.markdown-reading-view, .markdown-rendered, .markdown-preview-view, .markdown-source-view) .callout .callout-icon {
+    display: none;
+}
+body.stnd-adapter :is(.markdown-reading-view, .markdown-rendered, .markdown-preview-view, .markdown-source-view) .callout .callout-title {
+    align-items: center;
+}
+body.stnd-adapter :is(.markdown-reading-view, .markdown-rendered, .markdown-preview-view, .markdown-source-view) .callout .callout-fold {
+    margin-inline-start: auto;
     display: flex;
     align-items: center;
 }
-.stnd-adapter .callout .callout-icon {
-    display: none;
+body.stnd-adapter :is(.markdown-reading-view, .markdown-rendered, .markdown-preview-view, .markdown-source-view) .callout .callout-content > :first-child {
+    margin-block-start: 0;
 }
-.stnd-adapter .callout .callout-content {
-    background-color: color-mix(in srgb, var(--_callout) 2%, var(--background-secondary));
-    box-shadow: var(--shadow-inset), var(--shadow-ring);
-    border-radius: var(--radius-m);
-    padding: 1rlh 0.75rlh;
-    font-size: var(--scale-d2);
-    color: var(--text-normal);
-    margin-left: 0;
+body.stnd-adapter :is(.markdown-reading-view, .markdown-rendered, .markdown-preview-view, .markdown-source-view) .callout .callout-content > :last-child {
+    margin-block-end: 0;
+}
+body.stnd-adapter :is(.markdown-reading-view, .markdown-rendered, .markdown-preview-view, .markdown-source-view) .callout .callout-content {
+    --list-indent: 0.85em;
+}
+body.stnd-adapter :is(.markdown-reading-view, .markdown-rendered, .markdown-preview-view, .markdown-source-view) .callout .callout-content :is(ul, ol) > li {
+    margin-inline-start: var(--list-indent);
 }
 
 body.stnd-adapter .markdown-embed {
@@ -954,7 +990,7 @@ body.stnd-adapter :is(.markdown-preview-section img, .markdown-source-view img:n
     display: block;
     max-width: 100%;
     height: auto;
-    border-radius: var(--radius-m, 8px);
+    border-radius: var(--radius);
     box-shadow: var(--shadow-raised);
     margin-block: 0.5em;
 }
@@ -969,9 +1005,9 @@ body.stnd-adapter .image-embed {
 /* Grid Layout Logic (Triggered ONLY when 2+ images exist in the SAME paragraph in Reading View) */
 body.stnd-adapter .markdown-reading-view :is(div, p):has(> :is(.image-embed, img) ~ :is(.image-embed, img)):not(.callout-content p) {
     display: grid;
-    margin-block: var(--img-grid-gap);
+    margin-block: var(--gap-grid-img, var(--space-half));
     padding: 0;
-    grid-column-gap: var(--img-grid-gap);
+    grid-column-gap: var(--gap-grid-img, var(--space-half));
     grid-row-gap: 0;
     grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
 }
@@ -1128,21 +1164,9 @@ body.stnd-adapter .reveal blockquote p {
 body.stnd-adapter .reveal .callout {
     width: 100% !important;
     max-width: 100% !important;
-    border-left: 4px solid var(--color-accent) !important;
-    background: color-mix(in srgb, var(--color-accent) 8%, var(--color-background)) !important;
-    color: var(--color-foreground) !important;
-    border-radius: var(--radius-m, 6px);
-    padding: 0.6em 1em !important;
-    text-align: left;
     margin-block: 0.7em !important;
     margin-inline: 0 !important;
-    box-shadow: none !important;
     font-size: 0.88em;
-}
-body.stnd-adapter .reveal .callout-title {
-    font-family: var(--font-header);
-    font-weight: 600;
-    color: var(--color-foreground);
 }
 body.stnd-adapter .reveal pre {
     background: color-mix(in srgb, var(--color-foreground) 5%, var(--color-background)) !important;
@@ -1377,8 +1401,8 @@ body.stnd-adapter :is(.mermaid, .block-language-mermaid) :is(.cluster text, .clu
     color: var(--color-foreground) !important;
 }
 
-body.stnd-adapter :is(.mermaid, .block-language-mermaid) .node :is(rect, circle, ellipse, polygon, path, .label-container) {
-    fill: var(--color-surface, var(--background-secondary)) !important;
+body.stnd-adapter :is(.mermaid, .block-language-mermaid) svg .node :is(rect, circle, ellipse, polygon, path, .label-container) {
+    fill: color-mix(in srgb, var(--color-foreground) 5%, var(--color-background, var(--background-primary))) !important;
     stroke: color-mix(in srgb, var(--color-foreground) 22%, transparent) !important;
     stroke-width: var(--stroke-width, 1px) !important;
     rx: 6px !important;

@@ -46,7 +46,7 @@
 
   border-radius: var(--radius);
   padding: var(--trim);
-  --_callout: var(--color-surface-raised);
+  --_callout: var(--color-gray);
   --color-border: rgb(from var(--_callout) r g b / 0.15);
   background: color-mix(
     in srgb,
@@ -95,8 +95,8 @@
     margin-left: 0;
     text-align: left;
 
-      opacity: 0.85;
-      transition: opacity var(--transition);
+    opacity: 0.85;
+    transition: opacity var(--transition);
 
     &:hover {
       opacity: 1;
@@ -113,8 +113,12 @@
 
     ul,
     ol {
-      padding: 0 var(--space-d2);
+      padding: 0;
       list-style: none;
+
+      > li + li {
+        margin-block-start: var(--space-d2);
+      }
     }
 
     pre {

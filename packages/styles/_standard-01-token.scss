@@ -83,13 +83,13 @@
    * @property {variable} --gap Dynamic gap between rhythm blocks (`calc(var(--space))`).
    * @property {variable} --gap-compact Compact micro-gap for inline groups, metadata, breadcrumbs (`var(--trim)`).
    * @property {variable} --page-padding Fluid outer margin/padding preventing content from touching device bezels.
-   * @property {variable} --page-padding-mobile Compact page margin for mobile viewports (`var(--space)`).
+   * @property {variable} --page-padding-small Compact page margin for small viewports (`var(--space-d2)`).
    * @property {variable} --rhythm-block-scale Ratio multiplier factor for non-text blocks (`2`).
    */
   --gap: calc(var(--space));
   --gap-compact: var(--trim);
-  --page-padding: clamp(1rem, 6vw, 4rem);
-  --page-padding-mobile: var(--space);
+  --page-padding: clamp(var(--space-6), 15vw, var(--space-10));
+  --page-padding-small: var(--space-d2);
   --rhythm-block-scale: 2;
 
   /**
@@ -561,7 +561,7 @@
   [data-theme] {
     --optical-ratio: var(--ratio-mobile, var(--ratio-halfstep));
     --font-size: var(--font-size-mobile);
-    --page-padding: var(--page-padding-mobile, var(--space)) !important;
+    --page-padding: var(--page-padding-small, var(--space)) !important;
     --prose-full: 0px !important;
     --prose-wide: 0px !important;
     --prose-inset: 0px !important;

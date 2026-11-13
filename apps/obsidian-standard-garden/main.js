@@ -29,7 +29,6 @@ class StandardPlugin extends obsidian_1.Plugin {
     // The brand mark and its state variants — registered first: the ribbon,
     // the panel and the status icon all name them.
     require("./src/brand.js").registerBrandIcons(obsidian_1.addIcon);
-    new obsidian_1.Notice(`Standard Garden v${this.manifest.version} actif`);
 
     // Sync Obsidian's theme class to standard's data-theme attribute
     const syncTheme = () => {

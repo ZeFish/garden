@@ -511,7 +511,7 @@
      ladder: sunken, default, raised, overlay). Uses Cartesian oklab() so
      perceptual lightness l shifts without polar hue loss on muted grounds. */
   --color-surface-sunken: oklab(
-    from var(--color-background) max(0, calc(l - 0.03)) a b
+    from var(--color-background) max(0, calc(l - 0.015)) a b
   );
   --color-surface-raised: oklab(
     from var(--color-background) min(1, calc(l + 0.03)) a b

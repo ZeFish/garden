@@ -329,18 +329,7 @@ pre,
   font-variation-settings: var(--font-monospace-variation);
 }
 
-blockquote {
-  font-style: italic;
-  color: var(--color-muted);
-  padding: var(--space);
-  border-left: var(--stroke-width-lg, 2px) solid var(--color-border);
-
-  cite {
-    display: block;
-    margin-top: var(--space);
-    font-size: var(--scale-d2);
-  }
-}
+@include stnd-blockquote;
 
 /* Utilities & Inline Elements */
 small {

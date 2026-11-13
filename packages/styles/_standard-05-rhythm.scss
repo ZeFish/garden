@@ -66,23 +66,30 @@
      heading would get. Possibly intentional (exceptions are for
      top-level document flow only) — flagging since the asymmetry itself
      isn't declared anywhere, just falls out of one missing `>`. */
-  // 1. Base vertical rhythm: every consecutive flow element gets 1 standard baseline space
+  // 1. Base vertical rhythm: every consecutive flow element gets 2 baseline spaces
   :where(:is(#{$rhythm-tags})) + :where(:is(#{$rhythm-tags})) {
-    margin-block-start: var(--space);
+    margin-block-start: var(--space-2);
   }
 
   // 2. Block transition: when changing between simple text and heavy block elements
   > :where(:is(#{$rhythm-double-tags})) + :where(:is(#{$rhythm-simple-tags})),
   > :where(:is(#{$rhythm-simple-tags})) + :where(:is(#{$rhythm-double-tags})) {
-    margin-block-start: calc(var(--space) * var(--rhythm-block-scale, 2));
+    margin-block-start: calc(var(--space-2) * var(--rhythm-block-scale, 2));
   }
 
   // Consecutive identical heavy blocks stay unified (avoiding excessive negative space)
   > pre + pre,
   > .stnd-code-block + .stnd-code-block,
   > table + table,
-  > blockquote + blockquote {
+  > blockquote + blockquote,
+  > .callout + .callout {
     margin-block-start: var(--space);
+  }
+
+  // Horizontal rules get extra breathing room (+space-2 beyond heavy blocks)
+  > :where(:is(#{$rhythm-tags})) + hr,
+  > hr + :where(:is(#{$rhythm-tags})) {
+    margin-block-start: var(--space-6);
   }
 
   // Gallery images stay tightly grouped with micro-gap
@@ -93,22 +100,22 @@
   // 3. Typographic Headings Hierarchy (independent from --rhythm-block-scale)
   // Major headings (h1, h2) get noble space before them
   > :where(:is(#{$rhythm-tags})) + :where(:is(h1, h2)) {
-    margin-block-start: var(--space-3);
+    margin-block-start: var(--space-8);
   }
 
   // Subheadings (h3, h4, h5, h6) get moderate breathing space
   > :where(:is(#{$rhythm-tags})) + :where(:is(h3, h4, h5, h6)) {
-    margin-block-start: var(--space-2);
-  }
-
-  // Consecutive headings (title + subtitle / kicker) stay tightly connected
-  > :where(:is(h1, h2, h3, h4)) + :where(:is(h2, h3, h4, h5, h6)) {
-    margin-block-start: var(--space);
+    margin-block-start: var(--space-4);
   }
 
   // Content immediately following a heading lands on standard baseline rhythm
   > :where(:is(h1, h2, h3, h4, h5, h6)) + * {
-    margin-block-start: var(--space);
+    margin-block-start: var(--space-2);
+  }
+
+  // Consecutive headings (title + subtitle / kicker)
+  > :where(:is(h1, h2, h3, h4)) + :where(:is(h2, h3, h4, h5, h6)) {
+    margin-block-start: var(--space-5);
   }
 
   /* Flex children use `gap` for spacing, not margin (see cheat sheet:

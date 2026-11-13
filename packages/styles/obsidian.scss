@@ -12,8 +12,14 @@
  * @package @stnd/styles
  */
 
+@use "sass:meta";
 @use "standard-00-variables" as * with (
   $stnd-theme-scope: "body.stnd-adapter"
 );
 @use "standard-01-token";
 @use "standard-02-color";
+
+body.stnd-adapter :is(.markdown-reading-view, .markdown-rendered, .markdown-preview-view, .markdown-source-view, .reveal) {
+  @include stnd-blockquote;
+  @include meta.load-css("standard-06-markdown");
+}

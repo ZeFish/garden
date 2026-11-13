@@ -12,15 +12,15 @@
   .mycelium-ghost-link {
     text-decoration-line: underline;
     text-decoration-style: dotted;
-    text-decoration-color: var(--text-accent, #c99352);
+    text-decoration-color: var(--color-green, #4a9e6b);
     text-underline-offset: 3px;
     text-decoration-thickness: 1.5px;
   }
 }
 
 .mycelium-ghost-link:hover {
-  background-color: var(--background-modifier-hover, rgba(201, 147, 82, 0.15));
-  color: var(--text-accent, #c99352);
+  background-color: color-mix(in srgb, var(--color-green, #4a9e6b) 15%, transparent);
+  color: var(--color-green, #4a9e6b);
 }
 
 /* --- Compost Footer (Reading View) --- */
@@ -58,4 +58,14 @@
   text-align: left;
   font-size: var(--font-ui-small, 0.85rem);
   line-height: var(--line-height-normal);
+}
+
+.mycelium-compost-footer .mycelium-ghost-link {
+  text-decoration: none;
+  color: var(--text-muted);
+}
+
+.mycelium-compost-footer .mycelium-ghost-link:hover {
+  color: var(--text-normal);
+  background-color: var(--background-modifier-hover);
 }

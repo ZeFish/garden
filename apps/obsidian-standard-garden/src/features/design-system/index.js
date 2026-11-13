@@ -454,9 +454,6 @@ class DesignSystemFeature {
       }
       this.ensureFontsElement();
       await this.saveFontCacheToFile();
-      try {
-        new obsidian_1.Notice(`Standard: Police "${fontName}" activée`);
-      } catch (e) {}
       return true;
     } catch (e) {
       console.warn(`[Standard] Failed to hydrate font note "${fontName}":`, e);
@@ -592,18 +589,32 @@ class DesignSystemFeature {
     return Array.from(map.values()).sort((a, b) => a.id.localeCompare(b.id));
   }
 
+  /**
+   * Resolve the effective theme for a note: explicit frontmatter `theme:` wins;
+   * notes with custom design tokens and no explicit `theme:` start from the
+   * un-themed Layer 0 default instead of inheriting `settings.defaultTheme`.
+   */
+  resolveTheme(frontmatter) {
+    const explicit =
+      frontmatter && frontmatter.theme != null
+        ? String(frontmatter.theme).trim().toLowerCase()
+        : "";
+    if (explicit === "default" || explicit === "standard") return "";
+    if (explicit) return explicit;
+    const hasCustomTokens =
+      frontmatter && Object.keys(frontmatter).some((key) => KNOWN_TOKENS.has(key));
+    if (hasCustomTokens) return "";
+    return this.plugin.settings.defaultTheme
+      ? String(this.plugin.settings.defaultTheme).trim().toLowerCase()
+      : "";
+  }
+
   getCurrentThemeInfo() {
     const activeFile = this.app.workspace.getActiveFile();
     const frontmatter = activeFile
       ? this.app.metadataCache.getFileCache(activeFile)?.frontmatter ?? null
       : null;
-    let theme =
-      frontmatter && frontmatter.theme != null
-        ? String(frontmatter.theme).trim()
-        : "";
-    if (!theme && this.plugin.settings.defaultTheme) {
-      theme = this.plugin.settings.defaultTheme;
-    }
+    const theme = this.resolveTheme(frontmatter);
     const themeNote = theme ? this.findThemeNote(theme) : null;
     return { activeFile, themeNote };
   }
@@ -1195,14 +1206,7 @@ class DesignSystemFeature {
 
   // theme: frontmatter → data-stnd-theme on body + combined CSS injection.
   async applyTheme(frontmatter) {
-    let theme =
-      frontmatter && frontmatter.theme != null
-        ? String(frontmatter.theme).trim().toLowerCase()
-        : "";
-
-    if (!theme && this.plugin.settings.defaultTheme) {
-      theme = String(this.plugin.settings.defaultTheme).trim().toLowerCase();
-    }
+    const theme = this.resolveTheme(frontmatter);
 
     if (theme) {
       document.body.setAttribute("data-stnd-theme", theme);

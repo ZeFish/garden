@@ -440,6 +440,7 @@ const ghostLinksPlugin = ViewPlugin.fromClass(
         if (!text) continue;
 
         for (const sug of sortedSuggestions) {
+          if (activeFile && sug.file?.path === activeFile.path) continue;
           const term = sug.term;
           if (!term || term.length < 2) continue;
 
@@ -641,7 +642,12 @@ function applyReadingGhostLinks(root, suggestions) {
         }
         if (
           p.classList?.contains("mycelium-ghost-link") ||
-          p.classList?.contains("mycelium-compost-footer")
+          p.classList?.contains("mycelium-compost-footer") ||
+          p.classList?.contains("bases-view") ||
+          p.classList?.contains("block-language-base") ||
+          p.classList?.contains("mod-bases") ||
+          p.classList?.contains("bases-embed") ||
+          p.getAttribute?.("data-type") === "bases"
         ) {
           return NodeFilter.FILTER_REJECT;
         }
@@ -769,8 +775,11 @@ class MyceliumFeature {
     const activeFile = this.app.workspace.getActiveFile();
     const file = leaf.view.file;
     if (!file || !activeFile || file.path !== activeFile.path) return;
+    if (leaf.view.getViewType?.() === "bases") return;
 
-    const suggestions = window.stndMyceliumCache || [];
+    const suggestions = (window.stndMyceliumCache || []).filter(
+      (sug) => sug.file?.path !== file.path
+    );
     if (!suggestions.length) return;
 
     const renderer = leaf.view.previewMode.renderer;
@@ -852,7 +861,7 @@ class MyceliumFeature {
 
     container.createEl("hr", { cls: "mycelium-footer-hr" });
     container.createEl("h4", {
-      text: "Mycelium finding",
+      text: "Mycelium",
       cls: "mycelium-footer-title",
     });
     const grid = container.createEl("div", {

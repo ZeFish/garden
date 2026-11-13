@@ -6,7 +6,7 @@
  * spacing application for rhythm-aware components.
  *
  * @property $mobile Mobile breakpoint boundary (600px).
- * @property $small Small screen/tablet breakpoint boundary (768px).
+ * @property $small Small screen/mobile breakpoint boundary (640px).
  * @property $large Large desktop screen breakpoint boundary (1024px).
  * @property $wide Ultra-wide display breakpoint boundary (1440px).
  * @property $text-elements Selector list of inline and text elements receiving text-box-trim for baseline grid alignment.
@@ -33,7 +33,7 @@
  */
 
 $mobile: 640px;
-$small: 768px;
+$small: 640px;
 $large: 1024px;
 $wide: 1440px;
 
@@ -81,3 +81,23 @@ $rhythm-tags: $rhythm-simple-tags + ", div, table, div:has(.video), section, art
 // selectors (obsidian.scss configures both identically), so the split was
 // pure redundancy.
 $stnd-theme-scope: ":root" !default;
+
+@mixin stnd-blockquote {
+  blockquote {
+    font-style: var(--blockquote-font-style, italic);
+    color: var(--blockquote-color, var(--color-muted));
+    padding: var(--space-4) var(--space);
+    border-inline-start: var(--blockquote-border-thickness, var(--stroke-width-lg, 2px)) solid var(--blockquote-border-color, var(--color-border));
+    transition: padding-block var(--transition), margin-inline var(--transition);
+
+    @media (max-width: #{$small}) {
+      padding-block: 0;
+    }
+
+    cite {
+      display: block;
+      margin-top: var(--space);
+      font-size: var(--scale-d2);
+    }
+  }
+}
