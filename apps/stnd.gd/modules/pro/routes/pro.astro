@@ -615,9 +615,9 @@ const isFreeUser = currentUser?.isAuthenticated && !isPaid;
     </section>
 
     <!-- Founder Cohort Modal -->
-    <dialog id="founder-modal" class="founder-dialog">
+    <dialog id="founder-modal">
       <div class="founder-dialog-card">
-        <header class="founder-dialog-header">
+        <header>
           <div class="badge text-3xs uppercase mb-1">Founder Cohort &middot; Early Access</div>
           <h3 class="mt-0 mb-1">Join the Standard Garden Founder Cohort</h3>
           <p class="muted text-sm mb-0">
@@ -1137,7 +1137,7 @@ const isFreeUser = currentUser?.isAuthenticated && !isPaid;
   }
 
   /* Founder Dialog */
-  .founder-dialog {
+  #founder-modal {
     border: var(--border);
     border-radius: var(--radius-lg, 12px);
     background: var(--color-surface);
@@ -1149,7 +1149,7 @@ const isFreeUser = currentUser?.isAuthenticated && !isPaid;
     margin: auto;
   }
 
-  .founder-dialog::backdrop {
+  #founder-modal::backdrop {
     background: color-mix(in srgb, var(--color-shadow) 70%, transparent);
     backdrop-filter: blur(4px);
   }
