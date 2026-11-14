@@ -406,6 +406,26 @@
     ),
   );
 
+  let activeItem = $derived(matches[activeIndex] || null);
+  let hasPreview = $derived(
+    !ActiveViewComponent && matches.some((m) => Boolean(m.preview)),
+  );
+  let copiedPreviewId = $state(null);
+
+  async function copyPreviewSnippet(item) {
+    const text = item?.preview?.snippet;
+    if (!text) return;
+    try {
+      await navigator.clipboard.writeText(text);
+      copiedPreviewId = item.id || item.title;
+      setTimeout(() => {
+        if (copiedPreviewId === (item.id || item.title)) copiedPreviewId = null;
+      }, 1500);
+    } catch {
+      // Clipboard may be unavailable in non-HTTPS contexts
+    }
+  }
+
   let ActiveViewComponent = $derived.by(() => {
     // 1. Check if it's a folio-provided view
     if (registryState.views[pState.view]) {
@@ -649,45 +669,143 @@
         {:else if isSearching}
           <div class="std-launcher-empty">Searching...</div>
         {:else if matches.length > 0}
-          <div class="no-rhythm flex-col gap-0 p-trim">
-            {#each matches as item, i (item.id || item.trigger || i)}
-              <button type="button"
-                class="std-launcher-item ghost"
-                data-active={i === activeIndex ? "" : undefined}
-                onclickcapture={() => execute(item)}
-                onmouseenter={() => (activeIndex = i)}
-              >
-                <span class="std-launcher-item-icon">
-                  {#if item.icon}
-                    <Icon icon={item.icon} />
-                  {:else}
-                    <Icon icon="note" width="100%" height="100%" />
-                  {/if}
-                </span>
+          <div class:std-launcher-split={hasPreview}>
+            <div class="std-launcher-results no-rhythm flex-col gap-0 p-trim">
+              {#each matches as item, i (item.id || item.trigger || i)}
+                {#if item.group && item.group !== matches[i - 1]?.group}
+                  <div class="std-launcher-group">{item.group}</div>
+                {/if}
+                <button type="button"
+                  class="std-launcher-item ghost"
+                  data-active={i === activeIndex ? "" : undefined}
+                  onclickcapture={() => execute(item)}
+                  onmouseenter={() => (activeIndex = i)}
+                >
+                  <span class="std-launcher-item-icon">
+                    {#if item.icon}
+                      <Icon icon={item.icon} />
+                    {:else}
+                      <Icon icon="note" width="100%" height="100%" />
+                    {/if}
+                  </span>
 
-                <div class="std-launcher-item-content flex items-baseline gap-trim">
-                  <div class="std-launcher-item-title">
-                    {item.title}
-                  </div>
-                  {#if item.desc}
-                    <div class="std-launcher-item-desc sm:hidden">
-                      {item.desc}
+                  <div class="std-launcher-item-content flex items-baseline gap-trim">
+                    <div class="std-launcher-item-title">
+                      {item.title}
                     </div>
+                    {#if item.desc}
+                      <div class="std-launcher-item-desc sm:hidden">
+                        {item.desc}
+                      </div>
+                    {/if}
+                  </div>
+
+                  {#if item.username && item.type === "search-result"}
+                    <a
+                      href="/@{item.username}"
+                      class="std-launcher-item-username"
+                      aria-label="View {item.username}'s profile"
+                      onclick={(e) => e.stopPropagation()}
+                    >
+                      @{item.username}
+                    </a>
+                  {/if}
+                </button>
+              {/each}
+            </div>
+
+            {#if hasPreview && activeItem?.preview}
+              <aside class="std-launcher-preview no-rhythm" aria-label="Preview">
+                <div class="std-launcher-preview-head">
+                  <strong>{activeItem.title}</strong>
+                  {#if activeItem.preview.tag}
+                    <span class="tag">{activeItem.preview.tag}</span>
                   {/if}
                 </div>
 
-                {#if item.username && item.type === "search-result"}
-                  <a
-                    href="/@{item.username}"
-                    class="std-launcher-item-username"
-                    aria-label="View {item.username}'s profile"
-                    onclick={(e) => e.stopPropagation()}
-                  >
-                    @{item.username}
-                  </a>
+                {#if activeItem.preview.description}
+                  <p class="std-launcher-preview-desc">{activeItem.preview.description}</p>
                 {/if}
-              </button>
-            {/each}
+
+                {#if activeItem.preview.swatch}
+                  <div class="std-launcher-preview-swatch">
+                    {#if activeItem.preview.swatch.kind === "color"}
+                      <span
+                        class="std-launcher-swatch-chip"
+                        style={`background: ${activeItem.preview.swatch.cssVar};`}
+                      ></span>
+                    {:else if activeItem.preview.swatch.kind === "shadow"}
+                      <span
+                        class="std-launcher-swatch-chip"
+                        style={`box-shadow: ${activeItem.preview.swatch.cssVar};`}
+                      ></span>
+                    {:else if activeItem.preview.swatch.kind === "radius"}
+                      <span
+                        class="std-launcher-swatch-chip"
+                        style={`border-radius: ${activeItem.preview.swatch.cssVar};`}
+                      ></span>
+                    {:else if activeItem.preview.swatch.kind === "space"}
+                      <span
+                        class="std-launcher-swatch-bar"
+                        style={`width: ${activeItem.preview.swatch.cssVar};`}
+                      ></span>
+                    {:else if activeItem.preview.swatch.kind === "font"}
+                      <span
+                        class="std-launcher-swatch-type"
+                        style={`font-family: ${activeItem.preview.swatch.cssVar};`}
+                      >
+                        Aa Bb Cc 123
+                      </span>
+                    {:else if activeItem.preview.swatch.kind === "text"}
+                      <span
+                        class="std-launcher-swatch-type"
+                        style={activeItem.title.startsWith("--line-height")
+                          ? `line-height: ${activeItem.preview.swatch.cssVar};`
+                          : `font-size: ${activeItem.preview.swatch.cssVar};`}
+                      >
+                        Aa Bb Cc
+                      </span>
+                    {/if}
+                    <code>{activeItem.preview.swatch.cssVar}</code>
+                  </div>
+                {/if}
+
+                {#if activeItem.preview.meta && (activeItem.preview.meta.defaultValue || activeItem.preview.meta.sourceFile)}
+                  <dl class="std-launcher-preview-meta">
+                    {#if activeItem.preview.meta.defaultValue}
+                      <div>
+                        <dt>Default</dt>
+                        <dd><code>{activeItem.preview.meta.defaultValue}</code></dd>
+                      </div>
+                    {/if}
+                    {#if activeItem.preview.meta.sourceFile}
+                      <div>
+                        <dt>Source</dt>
+                        <dd><code>{activeItem.preview.meta.sourceFile}</code></dd>
+                      </div>
+                    {/if}
+                  </dl>
+                {/if}
+
+                {#if activeItem.preview.snippet}
+                  <pre class="std-launcher-preview-code"><code>{activeItem.preview.snippet}</code></pre>
+                {/if}
+
+                {#if activeItem.preview.snippet}
+                  <div class="std-launcher-preview-actions">
+                    <button
+                      type="button"
+                      class="ghost smaller"
+                      onclick={() => copyPreviewSnippet(activeItem)}
+                    >
+                      {copiedPreviewId === (activeItem.id || activeItem.title)
+                        ? "Copied"
+                        : "Copy"}
+                    </button>
+                  </div>
+                {/if}
+              </aside>
+            {/if}
           </div>
         {:else if pState.query}
           <div class="std-launcher-empty flex flex-col items-center gap-trim">
@@ -1175,6 +1293,155 @@
     color: var(--color-muted);
   }
 
+  /* Group Headers */
+  .std-launcher-group {
+    font-size: var(--scale-d3);
+    font-weight: 600;
+    color: var(--color-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: var(--space-d3) var(--space-d2) var(--space-d5);
+  }
+
+  .std-launcher-group:first-child {
+    padding-top: var(--space-d5);
+  }
+
+  /* Split Search Results + Preview Panel */
+  .std-launcher-body:has(.std-launcher-split) {
+    overflow-y: hidden;
+  }
+
+  .std-launcher-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    height: clamp(17rem, 40vh, 26rem);
+    min-height: 0;
+  }
+
+  .std-launcher-split .std-launcher-results {
+    overflow-y: auto;
+    min-height: 0;
+  }
+
+  .std-launcher-preview {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-d2);
+    padding: var(--space-d1);
+    border-inline-start: 1px solid var(--color-border);
+    background: var(--color-surface);
+    overflow-y: auto;
+    min-height: 0;
+  }
+
+  .std-launcher-preview-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-d2);
+  }
+
+  .std-launcher-preview-head strong {
+    font-size: var(--scale-d1);
+    color: var(--color-foreground);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .std-launcher-preview-desc {
+    margin: 0;
+    font-size: var(--text-xs);
+    color: var(--color-muted);
+    line-height: 1.45;
+  }
+
+  .std-launcher-preview-swatch {
+    display: flex;
+    align-items: center;
+    gap: var(--space-d2);
+    padding: var(--space-d2);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface-sunken);
+  }
+
+  .std-launcher-preview-swatch code {
+    font-size: var(--text-xs);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .std-launcher-swatch-chip {
+    width: var(--space-2);
+    height: var(--space-2);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface-raised);
+    flex-shrink: 0;
+  }
+
+  .std-launcher-swatch-bar {
+    height: var(--space-1);
+    min-width: var(--space-d4);
+    max-width: 100%;
+    border-radius: var(--radius-sm);
+    background: var(--color-accent);
+    flex-shrink: 0;
+  }
+
+  .std-launcher-swatch-type {
+    color: var(--color-foreground);
+    white-space: nowrap;
+  }
+
+  .std-launcher-preview-meta {
+    display: grid;
+    gap: var(--space-d4);
+    margin: 0;
+    padding: var(--space-d2);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface-raised);
+    font-size: var(--text-xs);
+  }
+
+  .std-launcher-preview-meta > div {
+    display: grid;
+    grid-template-columns: var(--space-4) minmax(0, 1fr);
+    gap: var(--space-d2);
+    align-items: baseline;
+  }
+
+  .std-launcher-preview-meta dt {
+    color: var(--color-muted);
+    margin: 0;
+  }
+
+  .std-launcher-preview-meta dd {
+    margin: 0;
+    overflow-x: auto;
+  }
+
+  .std-launcher-preview-code {
+    margin: 0;
+    padding: var(--space-d2);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface-sunken);
+    font-size: var(--text-xs);
+    overflow-x: auto;
+    max-height: var(--space-5);
+  }
+
+  .std-launcher-preview-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: auto;
+  }
+
   /* Mobile: Bottom Sheet */
   @media (max-width: 640px) {
     .std-launcher-overlay {
@@ -1184,6 +1451,12 @@
     .std-launcher {
       margin-inline: var(--space-d2);
       max-width: 100% !important;
+    }
+    .std-launcher-split {
+      grid-template-columns: 1fr;
+    }
+    .std-launcher-preview {
+      display: none;
     }
   }
 </style>
