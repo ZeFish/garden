@@ -2,8 +2,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const STYLES_DIR = path.resolve(__dirname, "../../../styles");
+const __dirname = import.meta.url ? path.dirname(fileURLToPath(import.meta.url)) : "";
+const STYLES_DIR = __dirname ? path.resolve(__dirname, "../../../styles") : "";
 
 export const UTILITIES = [
   {

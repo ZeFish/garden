@@ -546,3 +546,14 @@ export default function standard(options = {}) {
 
   return integration;
 }
+
+/**
+ * Identity helper for `index.module.js` / `index.module.ts` giving full IDE autocomplete.
+ * @template {import("./types/module.d.ts").ModuleManifest} T
+ * @param {T} manifest
+ * @returns {T}
+ */
+export function defineModule(manifest) {
+  return manifest;
+}
+
