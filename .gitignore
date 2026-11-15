@@ -33,6 +33,7 @@ pnpm-debug.log*
 # backup files
 *.old
 *.bak
+*-backup.sql
 
 # test artifacts
 test-results/
