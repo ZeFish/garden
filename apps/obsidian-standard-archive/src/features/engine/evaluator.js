@@ -322,16 +322,18 @@ function applyArchiveFrontmatter(fm, { archivedAt, archivedFrom }) {
   const existing = extractRawFrontmatterTags(fm);
   const hasArchived = existing.some((t) => t.toLowerCase() === "archived");
   fm.tags = hasArchived ? existing : [...existing, "archived"];
+  if ("tag" in fm) delete fm.tag;
 }
 
 function clearArchiveFrontmatter(fm) {
   delete fm.archived_at;
   delete fm.archived_from;
 
-  if (fm.tags !== undefined) {
+  if (fm.tags !== undefined || fm.tag !== undefined) {
     const remaining = extractRawFrontmatterTags(fm).filter(
       (t) => t.toLowerCase() !== "archived",
     );
+    delete fm.tag;
     if (remaining.length > 0) {
       fm.tags = remaining;
     } else {

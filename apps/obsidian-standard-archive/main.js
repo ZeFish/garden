@@ -13,6 +13,7 @@ var require_settings_schema = __commonJS({
   "src/settings-schema.js"(exports2, module2) {
     "use strict";
     var MAX_HISTORY_ENTRIES = 500;
+    var MAX_SWEEP_INTERVAL_HOURS = 596;
     var DEFAULT_SETTINGS = Object.freeze({
       autoArchive: false,
       sweepIntervalHours: 6,
@@ -65,7 +66,7 @@ var require_settings_schema = __commonJS({
       const obj = raw && typeof raw === "object" ? raw : {};
       const rawSettings = obj.settings && typeof obj.settings === "object" ? obj.settings : {};
       const rawInterval = Number(rawSettings.sweepIntervalHours);
-      const sweepIntervalHours = Number.isFinite(rawInterval) && rawInterval >= 1 ? rawInterval : rawSettings.sweepIntervalHours !== void 0 ? 1 : DEFAULT_SETTINGS.sweepIntervalHours;
+      const sweepIntervalHours = Number.isFinite(rawInterval) && rawInterval >= 1 ? Math.min(rawInterval, MAX_SWEEP_INTERVAL_HOURS) : rawSettings.sweepIntervalHours !== void 0 ? 1 : DEFAULT_SETTINGS.sweepIntervalHours;
       const archiveRoot = normalizeFolderPath(rawSettings.archiveRoot) || DEFAULT_SETTINGS.archiveRoot;
       const defaultTemplate = typeof rawSettings.defaultTemplate === "string" && rawSettings.defaultTemplate.trim() ? rawSettings.defaultTemplate.trim() : DEFAULT_SETTINGS.defaultTemplate;
       const settings = {
@@ -96,6 +97,7 @@ var require_settings_schema = __commonJS({
     module2.exports = {
       DEFAULT_SETTINGS,
       MAX_HISTORY_ENTRIES,
+      MAX_SWEEP_INTERVAL_HOURS,
       normalizeFolderPath,
       normalizeTag,
       normalizeRule,
@@ -369,14 +371,16 @@ var require_evaluator = __commonJS({
       const existing = extractRawFrontmatterTags(fm);
       const hasArchived = existing.some((t) => t.toLowerCase() === "archived");
       fm.tags = hasArchived ? existing : [...existing, "archived"];
+      if ("tag" in fm) delete fm.tag;
     }
     function clearArchiveFrontmatter(fm) {
       delete fm.archived_at;
       delete fm.archived_from;
-      if (fm.tags !== void 0) {
+      if (fm.tags !== void 0 || fm.tag !== void 0) {
         const remaining = extractRawFrontmatterTags(fm).filter(
           (t) => t.toLowerCase() !== "archived"
         );
+        delete fm.tag;
         if (remaining.length > 0) {
           fm.tags = remaining;
         } else {
@@ -500,7 +504,11 @@ var require_activity = __commonJS({
 var require_archive = __commonJS({
   "src/features/archive/index.js"(exports2, module2) {
     "use strict";
-    var { MAX_HISTORY_ENTRIES, normalizeFolderPath } = require_settings_schema();
+    var {
+      MAX_HISTORY_ENTRIES,
+      MAX_SWEEP_INTERVAL_HOURS,
+      normalizeFolderPath
+    } = require_settings_schema();
     var {
       formatLocalIsoDate,
       getArchivedStatus: getArchivedStatus2,
@@ -526,6 +534,7 @@ var require_archive = __commonJS({
         this.startupTimer = null;
         this.intervalTimer = null;
         this.wakeTimers = /* @__PURE__ */ new Map();
+        this.isSweeping = false;
       }
       load() {
         if (this.app?.workspace?.onLayoutReady) {
@@ -563,32 +572,52 @@ var require_archive = __commonJS({
           this.runSweep({ silentWhenEmpty: true }).catch(() => {
           });
         }, STARTUP_SWEEP_DELAY_MS);
-        const intervalMs = Math.max(1, sweepIntervalHours || 6) * HOUR_MS;
+        const safeHours = Math.min(
+          Math.max(1, sweepIntervalHours || 6),
+          MAX_SWEEP_INTERVAL_HOURS
+        );
+        const intervalMs = safeHours * HOUR_MS;
         this.intervalTimer = setInterval(() => {
           this.runSweep({ silentWhenEmpty: true }).catch(() => {
           });
         }, intervalMs);
       }
+      cancelPendingAutoWake(filePath) {
+        const existing = this.wakeTimers.get(filePath);
+        if (existing) {
+          clearTimeout(existing);
+          this.wakeTimers.delete(filePath);
+        }
+      }
       handleModifyForAutoWake(file) {
         if (!this.plugin.data.settings.autoWakeOnEdit) return;
         if (!file || !file.path || file.extension !== "md") return;
         if (this.activityTracker.isInFlight(file.path)) return;
+        const scheduledPath = file.path;
         const cache = this.app.metadataCache.getFileCache(file);
         const status = getArchivedStatus2({
-          filePath: file.path,
+          filePath: scheduledPath,
           frontmatter: cache?.frontmatter,
           archiveRoot: this.plugin.data.settings.archiveRoot
         });
         if (!status.inArchiveRoot) return;
-        const existing = this.wakeTimers.get(file.path);
-        if (existing) clearTimeout(existing);
+        this.cancelPendingAutoWake(scheduledPath);
         const timer = setTimeout(() => {
-          this.wakeTimers.delete(file.path);
-          if (this.activityTracker.isInFlight(file.path)) return;
+          this.wakeTimers.delete(scheduledPath);
+          if (this.activityTracker.isInFlight(scheduledPath) || this.activityTracker.isInFlight(file.path)) {
+            return;
+          }
+          const latestCache = this.app.metadataCache.getFileCache(file);
+          const latestStatus = getArchivedStatus2({
+            filePath: file.path,
+            frontmatter: latestCache?.frontmatter,
+            archiveRoot: this.plugin.data.settings.archiveRoot
+          });
+          if (!latestStatus.inArchiveRoot) return;
           this.wakeFile(file).catch(() => {
           });
         }, this.autoWakeDebounceMs);
-        this.wakeTimers.set(file.path, timer);
+        this.wakeTimers.set(scheduledPath, timer);
       }
       getOpenFilePaths() {
         const openPaths = /* @__PURE__ */ new Set();
@@ -694,6 +723,15 @@ var require_archive = __commonJS({
         const isoDate = formatLocalIsoDate(date);
         const settings = this.plugin.data.settings;
         const oldPath = file.path;
+        const cache = this.app.metadataCache.getFileCache(file);
+        const currentStatus = getArchivedStatus2({
+          filePath: oldPath,
+          frontmatter: cache?.frontmatter,
+          archiveRoot: settings.archiveRoot
+        });
+        if (currentStatus.isArchived) {
+          throw new Error("Note is already archived");
+        }
         const originalFolder = normalizeFolderPath(file.parent?.path || "");
         const filename = file.name || `${file.basename}.${file.extension || "md"}`;
         const rawDest = options.destinationPath || renderDestinationPath({
@@ -736,6 +774,7 @@ var require_archive = __commonJS({
         const isoDate = formatLocalIsoDate(new Date(nowMs));
         const settings = this.plugin.data.settings;
         const oldPath = file.path;
+        this.cancelPendingAutoWake(oldPath);
         const filename = file.name || `${file.basename}.${file.extension || "md"}`;
         const cache = this.app.metadataCache.getFileCache(file);
         const { shouldMove, targetPath } = resolveWakeDestination({
@@ -782,33 +821,50 @@ var require_archive = __commonJS({
         }
       }
       async runSweep(options = {}) {
-        const nowMs = typeof options.nowMs === "number" ? options.nowMs : Date.now();
-        const items = Array.isArray(options.files) ? options.files : this.collectCandidates(nowMs).map((c) => ({
-          file: c.file,
-          destinationPath: c.destinationPath,
-          ruleId: c.rule ? c.rule.id : null
-        }));
-        const archived = [];
-        const failed = [];
-        for (const item of items) {
-          try {
-            const res = await this.archiveFile(item.file, {
-              destinationPath: item.destinationPath,
-              ruleId: item.ruleId ?? null,
-              nowMs
+        if (this.isSweeping) {
+          return { archived: [], failed: [] };
+        }
+        this.isSweeping = true;
+        try {
+          const nowMs = typeof options.nowMs === "number" ? options.nowMs : Date.now();
+          const settings = this.plugin.data.settings;
+          const items = Array.isArray(options.files) ? options.files : this.collectCandidates(nowMs).map((c) => ({
+            file: c.file,
+            destinationPath: c.destinationPath,
+            ruleId: c.rule ? c.rule.id : null
+          }));
+          const archived = [];
+          const failed = [];
+          for (const item of items) {
+            if (!item?.file?.path || this.activityTracker.isInFlight(item.file.path)) continue;
+            const cache = this.app.metadataCache.getFileCache(item.file);
+            const status = getArchivedStatus2({
+              filePath: item.file.path,
+              frontmatter: cache?.frontmatter,
+              archiveRoot: settings.archiveRoot
             });
-            archived.push(res);
-          } catch (err) {
-            failed.push({ path: item.file?.path || "unknown", error: err });
+            if (status.isArchived) continue;
+            try {
+              const res = await this.archiveFile(item.file, {
+                destinationPath: item.destinationPath,
+                ruleId: item.ruleId ?? null,
+                nowMs
+              });
+              archived.push(res);
+            } catch (err) {
+              failed.push({ path: item.file?.path || "unknown", error: err });
+            }
           }
+          if (archived.length > 0 || !options.silentWhenEmpty && failed.length === 0) {
+            const label = archived.length === 0 ? "Standard Archive: No notes eligible for archiving." : archived.length === 1 ? "Standard Archive: Archived 1 inactive note." : `Standard Archive: Archived ${archived.length} inactive notes.`;
+            this.notify(failed.length > 0 ? `${label} (${failed.length} failed)` : label);
+          } else if (failed.length > 0) {
+            this.notify(`Standard Archive: Failed to archive ${failed.length} note(s).`);
+          }
+          return { archived, failed };
+        } finally {
+          this.isSweeping = false;
         }
-        if (archived.length > 0 || !options.silentWhenEmpty && failed.length === 0) {
-          const label = archived.length === 0 ? "Standard Archive: No notes eligible for archiving." : archived.length === 1 ? "Standard Archive: Archived 1 inactive note." : `Standard Archive: Archived ${archived.length} inactive notes.`;
-          this.notify(failed.length > 0 ? `${label} (${failed.length} failed)` : label);
-        } else if (failed.length > 0) {
-          this.notify(`Standard Archive: Failed to archive ${failed.length} note(s).`);
-        }
-        return { archived, failed };
       }
     };
     module2.exports = { ArchiveService: ArchiveService2 };
@@ -837,6 +893,11 @@ var require_banner = __commonJS({
         );
         this.plugin.registerEvent(
           this.app.metadataCache.on("changed", (file) => {
+            this.refreshForFile(file);
+          })
+        );
+        this.plugin.registerEvent(
+          this.app.vault.on("rename", (file) => {
             this.refreshForFile(file);
           })
         );
@@ -1087,7 +1148,12 @@ var require_settings = __commonJS({
   "src/features/settings/index.js"(exports2, module2) {
     "use strict";
     var { PluginSettingTab, Setting } = require("obsidian");
-    var { normalizeFolderPath, normalizeRule, normalizeTag } = require_settings_schema();
+    var {
+      MAX_SWEEP_INTERVAL_HOURS,
+      normalizeFolderPath,
+      normalizeRule,
+      normalizeTag
+    } = require_settings_schema();
     var { PreviewSweepModal: PreviewSweepModal2 } = require_modals();
     function parseLines(text, normalizeFn) {
       const seen = /* @__PURE__ */ new Set();
@@ -1104,6 +1170,30 @@ var require_settings = __commonJS({
       constructor(app, plugin) {
         super(app, plugin);
         this.plugin = plugin;
+        this.saveTimer = null;
+        this.dirty = false;
+      }
+      scheduleSave() {
+        this.dirty = true;
+        if (this.saveTimer) clearTimeout(this.saveTimer);
+        this.saveTimer = setTimeout(() => {
+          this.saveTimer = null;
+          if (!this.dirty) return;
+          this.dirty = false;
+          this.plugin.savePluginData().catch(() => {
+          });
+        }, 300);
+      }
+      hide() {
+        if (this.saveTimer) {
+          clearTimeout(this.saveTimer);
+          this.saveTimer = null;
+        }
+        if (this.dirty) {
+          this.dirty = false;
+          this.plugin.savePluginData().catch(() => {
+          });
+        }
       }
       display() {
         const { containerEl } = this;
@@ -1121,7 +1211,7 @@ var require_settings = __commonJS({
           (text) => text.setPlaceholder("6").setValue(String(settings.sweepIntervalHours)).onChange(async (value) => {
             const parsed = Number(value);
             if (!Number.isFinite(parsed) || parsed < 1) return;
-            settings.sweepIntervalHours = parsed;
+            settings.sweepIntervalHours = Math.min(parsed, MAX_SWEEP_INTERVAL_HOURS);
             await this.plugin.savePluginData();
             this.plugin.archiveService.rescheduleAutoSweep();
           })
@@ -1163,9 +1253,9 @@ var require_settings = __commonJS({
           const header = card.createDiv({ cls: "stnd-archive-rule-header" });
           const nameInput = header.createEl("input", { type: "text", value: rule.name });
           nameInput.placeholder = `Rule ${index + 1}`;
-          nameInput.addEventListener("change", async () => {
+          nameInput.addEventListener("input", () => {
             rule.name = nameInput.value.trim() || `Rule ${index + 1}`;
-            await this.plugin.savePluginData();
+            this.scheduleSave();
           });
           const actions = header.createDiv({ cls: "stnd-archive-rule-actions" });
           const enabledCheckbox = actions.createEl("input", { type: "checkbox" });
@@ -1204,32 +1294,32 @@ var require_settings = __commonJS({
             this.display();
           });
           const grid = card.createDiv({ cls: "stnd-archive-rule-grid" });
-          const addField = (labelText, value, placeholder, onChange, wide = false, type = "text") => {
+          const addField = (labelText, value, placeholder, onInput, wide = false, type = "text") => {
             const field = grid.createDiv({
               cls: wide ? "stnd-archive-rule-field stnd-archive-rule-field-wide" : "stnd-archive-rule-field"
             });
             field.createEl("label", { text: labelText });
             const input = field.createEl("input", { type, value: String(value ?? "") });
             input.placeholder = placeholder;
-            input.addEventListener("change", () => onChange(input.value));
+            input.addEventListener("input", () => onInput(input.value));
           };
-          addField("Folder prefix (optional)", rule.folder, "e.g. Logs or Projets", async (val) => {
+          addField("Folder prefix (optional)", rule.folder, "e.g. Logs or Projets", (val) => {
             rule.folder = normalizeFolderPath(val);
-            await this.plugin.savePluginData();
+            this.scheduleSave();
           });
-          addField("Tag filter (optional)", rule.tag, "e.g. projet", async (val) => {
+          addField("Tag filter (optional)", rule.tag, "e.g. projet", (val) => {
             rule.tag = normalizeTag(val);
-            await this.plugin.savePluginData();
+            this.scheduleSave();
           });
           addField(
             "Inactive days",
             rule.inactiveDays,
             "30",
-            async (val) => {
+            (val) => {
               const days = Number(val);
               if (!Number.isFinite(days) || days < 1) return;
               rule.inactiveDays = Math.floor(days);
-              await this.plugin.savePluginData();
+              this.scheduleSave();
             },
             false,
             "number"
@@ -1238,9 +1328,9 @@ var require_settings = __commonJS({
             "Destination override (optional)",
             rule.destination,
             settings.defaultTemplate,
-            async (val) => {
+            (val) => {
               rule.destination = val.trim();
-              await this.plugin.savePluginData();
+              this.scheduleSave();
             }
           );
         });
@@ -1275,9 +1365,9 @@ var require_settings = __commonJS({
         });
         foldersArea.placeholder = "Journal\nKernel";
         foldersArea.value = settings.excludedFolders.join("\n");
-        foldersArea.addEventListener("change", async () => {
+        foldersArea.addEventListener("input", () => {
           settings.excludedFolders = parseLines(foldersArea.value, normalizeFolderPath);
-          await this.plugin.savePluginData();
+          this.scheduleSave();
         });
         const tagsSetting = new Setting(containerEl).setName("Excluded tags").setDesc("One tag per line (without #). Matches nested subtags too.");
         const tagsArea = tagsSetting.controlEl.createEl("textarea", {
@@ -1285,9 +1375,9 @@ var require_settings = __commonJS({
         });
         tagsArea.placeholder = "sos\nevergreen";
         tagsArea.value = settings.excludedTags.join("\n");
-        tagsArea.addEventListener("change", async () => {
+        tagsArea.addEventListener("input", () => {
           settings.excludedTags = parseLines(tagsArea.value, normalizeTag);
-          await this.plugin.savePluginData();
+          this.scheduleSave();
         });
       }
     };

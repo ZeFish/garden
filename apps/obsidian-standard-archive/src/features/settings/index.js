@@ -1,7 +1,12 @@
 "use strict";
 
 const { PluginSettingTab, Setting } = require("obsidian");
-const { normalizeFolderPath, normalizeRule, normalizeTag } = require("../../settings-schema.js");
+const {
+  MAX_SWEEP_INTERVAL_HOURS,
+  normalizeFolderPath,
+  normalizeRule,
+  normalizeTag,
+} = require("../../settings-schema.js");
 const { PreviewSweepModal } = require("../ui/modals.js");
 
 function parseLines(text, normalizeFn) {
@@ -20,6 +25,30 @@ class StandardArchiveSettingTab extends PluginSettingTab {
   constructor(app, plugin) {
     super(app, plugin);
     this.plugin = plugin;
+    this.saveTimer = null;
+    this.dirty = false;
+  }
+
+  scheduleSave() {
+    this.dirty = true;
+    if (this.saveTimer) clearTimeout(this.saveTimer);
+    this.saveTimer = setTimeout(() => {
+      this.saveTimer = null;
+      if (!this.dirty) return;
+      this.dirty = false;
+      this.plugin.savePluginData().catch(() => {});
+    }, 300);
+  }
+
+  hide() {
+    if (this.saveTimer) {
+      clearTimeout(this.saveTimer);
+      this.saveTimer = null;
+    }
+    if (this.dirty) {
+      this.dirty = false;
+      this.plugin.savePluginData().catch(() => {});
+    }
   }
 
   display() {
@@ -51,7 +80,7 @@ class StandardArchiveSettingTab extends PluginSettingTab {
           .onChange(async (value) => {
             const parsed = Number(value);
             if (!Number.isFinite(parsed) || parsed < 1) return;
-            settings.sweepIntervalHours = parsed;
+            settings.sweepIntervalHours = Math.min(parsed, MAX_SWEEP_INTERVAL_HOURS);
             await this.plugin.savePluginData();
             this.plugin.archiveService.rescheduleAutoSweep();
           }),
@@ -119,9 +148,9 @@ class StandardArchiveSettingTab extends PluginSettingTab {
 
       const nameInput = header.createEl("input", { type: "text", value: rule.name });
       nameInput.placeholder = `Rule ${index + 1}`;
-      nameInput.addEventListener("change", async () => {
+      nameInput.addEventListener("input", () => {
         rule.name = nameInput.value.trim() || `Rule ${index + 1}`;
-        await this.plugin.savePluginData();
+        this.scheduleSave();
       });
 
       const actions = header.createDiv({ cls: "stnd-archive-rule-actions" });
@@ -167,35 +196,35 @@ class StandardArchiveSettingTab extends PluginSettingTab {
 
       const grid = card.createDiv({ cls: "stnd-archive-rule-grid" });
 
-      const addField = (labelText, value, placeholder, onChange, wide = false, type = "text") => {
+      const addField = (labelText, value, placeholder, onInput, wide = false, type = "text") => {
         const field = grid.createDiv({
           cls: wide ? "stnd-archive-rule-field stnd-archive-rule-field-wide" : "stnd-archive-rule-field",
         });
         field.createEl("label", { text: labelText });
         const input = field.createEl("input", { type, value: String(value ?? "") });
         input.placeholder = placeholder;
-        input.addEventListener("change", () => onChange(input.value));
+        input.addEventListener("input", () => onInput(input.value));
       };
 
-      addField("Folder prefix (optional)", rule.folder, "e.g. Logs or Projets", async (val) => {
+      addField("Folder prefix (optional)", rule.folder, "e.g. Logs or Projets", (val) => {
         rule.folder = normalizeFolderPath(val);
-        await this.plugin.savePluginData();
+        this.scheduleSave();
       });
 
-      addField("Tag filter (optional)", rule.tag, "e.g. projet", async (val) => {
+      addField("Tag filter (optional)", rule.tag, "e.g. projet", (val) => {
         rule.tag = normalizeTag(val);
-        await this.plugin.savePluginData();
+        this.scheduleSave();
       });
 
       addField(
         "Inactive days",
         rule.inactiveDays,
         "30",
-        async (val) => {
+        (val) => {
           const days = Number(val);
           if (!Number.isFinite(days) || days < 1) return;
           rule.inactiveDays = Math.floor(days);
-          await this.plugin.savePluginData();
+          this.scheduleSave();
         },
         false,
         "number",
@@ -205,9 +234,9 @@ class StandardArchiveSettingTab extends PluginSettingTab {
         "Destination override (optional)",
         rule.destination,
         settings.defaultTemplate,
-        async (val) => {
+        (val) => {
           rule.destination = val.trim();
-          await this.plugin.savePluginData();
+          this.scheduleSave();
         },
       );
     });
@@ -258,9 +287,9 @@ class StandardArchiveSettingTab extends PluginSettingTab {
     });
     foldersArea.placeholder = "Journal\nKernel";
     foldersArea.value = settings.excludedFolders.join("\n");
-    foldersArea.addEventListener("change", async () => {
+    foldersArea.addEventListener("input", () => {
       settings.excludedFolders = parseLines(foldersArea.value, normalizeFolderPath);
-      await this.plugin.savePluginData();
+      this.scheduleSave();
     });
 
     const tagsSetting = new Setting(containerEl)
@@ -271,9 +300,9 @@ class StandardArchiveSettingTab extends PluginSettingTab {
     });
     tagsArea.placeholder = "sos\nevergreen";
     tagsArea.value = settings.excludedTags.join("\n");
-    tagsArea.addEventListener("change", async () => {
+    tagsArea.addEventListener("input", () => {
       settings.excludedTags = parseLines(tagsArea.value, normalizeTag);
-      await this.plugin.savePluginData();
+      this.scheduleSave();
     });
   }
 }

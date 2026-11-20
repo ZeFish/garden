@@ -24,6 +24,11 @@ class ArchivedBannerManager {
         this.refreshForFile(file);
       }),
     );
+    this.plugin.registerEvent(
+      this.app.vault.on("rename", (file) => {
+        this.refreshForFile(file);
+      }),
+    );
     this.app.workspace.onLayoutReady(() => this.refreshAll());
   }
 

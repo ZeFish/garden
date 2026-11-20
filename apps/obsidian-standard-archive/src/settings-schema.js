@@ -1,6 +1,7 @@
 "use strict";
 
 const MAX_HISTORY_ENTRIES = 500;
+const MAX_SWEEP_INTERVAL_HOURS = 596;
 
 const DEFAULT_SETTINGS = Object.freeze({
   autoArchive: false,
@@ -75,7 +76,7 @@ function normalizePluginData(raw) {
   const rawInterval = Number(rawSettings.sweepIntervalHours);
   const sweepIntervalHours =
     Number.isFinite(rawInterval) && rawInterval >= 1
-      ? rawInterval
+      ? Math.min(rawInterval, MAX_SWEEP_INTERVAL_HOURS)
       : rawSettings.sweepIntervalHours !== undefined
         ? 1
         : DEFAULT_SETTINGS.sweepIntervalHours;
@@ -143,6 +144,7 @@ function normalizePluginData(raw) {
 module.exports = {
   DEFAULT_SETTINGS,
   MAX_HISTORY_ENTRIES,
+  MAX_SWEEP_INTERVAL_HOURS,
   normalizeFolderPath,
   normalizeTag,
   normalizeRule,

@@ -1,6 +1,10 @@
 "use strict";
 
-const { MAX_HISTORY_ENTRIES, normalizeFolderPath } = require("../../settings-schema.js");
+const {
+  MAX_HISTORY_ENTRIES,
+  MAX_SWEEP_INTERVAL_HOURS,
+  normalizeFolderPath,
+} = require("../../settings-schema.js");
 const {
   formatLocalIsoDate,
   getArchivedStatus,
@@ -28,6 +32,7 @@ class ArchiveService {
     this.startupTimer = null;
     this.intervalTimer = null;
     this.wakeTimers = new Map();
+    this.isSweeping = false;
   }
 
   load() {
@@ -70,10 +75,22 @@ class ArchiveService {
       this.runSweep({ silentWhenEmpty: true }).catch(() => {});
     }, STARTUP_SWEEP_DELAY_MS);
 
-    const intervalMs = Math.max(1, sweepIntervalHours || 6) * HOUR_MS;
+    const safeHours = Math.min(
+      Math.max(1, sweepIntervalHours || 6),
+      MAX_SWEEP_INTERVAL_HOURS,
+    );
+    const intervalMs = safeHours * HOUR_MS;
     this.intervalTimer = setInterval(() => {
       this.runSweep({ silentWhenEmpty: true }).catch(() => {});
     }, intervalMs);
+  }
+
+  cancelPendingAutoWake(filePath) {
+    const existing = this.wakeTimers.get(filePath);
+    if (existing) {
+      clearTimeout(existing);
+      this.wakeTimers.delete(filePath);
+    }
   }
 
   handleModifyForAutoWake(file) {
@@ -81,22 +98,31 @@ class ArchiveService {
     if (!file || !file.path || file.extension !== "md") return;
     if (this.activityTracker.isInFlight(file.path)) return;
 
+    const scheduledPath = file.path;
     const cache = this.app.metadataCache.getFileCache(file);
     const status = getArchivedStatus({
-      filePath: file.path,
+      filePath: scheduledPath,
       frontmatter: cache?.frontmatter,
       archiveRoot: this.plugin.data.settings.archiveRoot,
     });
     if (!status.inArchiveRoot) return;
 
-    const existing = this.wakeTimers.get(file.path);
-    if (existing) clearTimeout(existing);
+    this.cancelPendingAutoWake(scheduledPath);
     const timer = setTimeout(() => {
-      this.wakeTimers.delete(file.path);
-      if (this.activityTracker.isInFlight(file.path)) return;
+      this.wakeTimers.delete(scheduledPath);
+      if (this.activityTracker.isInFlight(scheduledPath) || this.activityTracker.isInFlight(file.path)) {
+        return;
+      }
+      const latestCache = this.app.metadataCache.getFileCache(file);
+      const latestStatus = getArchivedStatus({
+        filePath: file.path,
+        frontmatter: latestCache?.frontmatter,
+        archiveRoot: this.plugin.data.settings.archiveRoot,
+      });
+      if (!latestStatus.inArchiveRoot) return;
       this.wakeFile(file).catch(() => {});
     }, this.autoWakeDebounceMs);
-    this.wakeTimers.set(file.path, timer);
+    this.wakeTimers.set(scheduledPath, timer);
   }
 
   getOpenFilePaths() {
@@ -215,6 +241,15 @@ class ArchiveService {
     const isoDate = formatLocalIsoDate(date);
     const settings = this.plugin.data.settings;
     const oldPath = file.path;
+    const cache = this.app.metadataCache.getFileCache(file);
+    const currentStatus = getArchivedStatus({
+      filePath: oldPath,
+      frontmatter: cache?.frontmatter,
+      archiveRoot: settings.archiveRoot,
+    });
+    if (currentStatus.isArchived) {
+      throw new Error("Note is already archived");
+    }
     const originalFolder = normalizeFolderPath(file.parent?.path || "");
     const filename = file.name || `${file.basename}.${file.extension || "md"}`;
 
@@ -263,6 +298,7 @@ class ArchiveService {
     const isoDate = formatLocalIsoDate(new Date(nowMs));
     const settings = this.plugin.data.settings;
     const oldPath = file.path;
+    this.cancelPendingAutoWake(oldPath);
     const filename = file.name || `${file.basename}.${file.extension || "md"}`;
     const cache = this.app.metadataCache.getFileCache(file);
 
@@ -313,44 +349,62 @@ class ArchiveService {
   }
 
   async runSweep(options = {}) {
-    const nowMs = typeof options.nowMs === "number" ? options.nowMs : Date.now();
-    const items = Array.isArray(options.files)
-      ? options.files
-      : this.collectCandidates(nowMs).map((c) => ({
-          file: c.file,
-          destinationPath: c.destinationPath,
-          ruleId: c.rule ? c.rule.id : null,
-        }));
+    if (this.isSweeping) {
+      return { archived: [], failed: [] };
+    }
+    this.isSweeping = true;
+    try {
+      const nowMs = typeof options.nowMs === "number" ? options.nowMs : Date.now();
+      const settings = this.plugin.data.settings;
+      const items = Array.isArray(options.files)
+        ? options.files
+        : this.collectCandidates(nowMs).map((c) => ({
+            file: c.file,
+            destinationPath: c.destinationPath,
+            ruleId: c.rule ? c.rule.id : null,
+          }));
 
-    const archived = [];
-    const failed = [];
+      const archived = [];
+      const failed = [];
 
-    for (const item of items) {
-      try {
-        const res = await this.archiveFile(item.file, {
-          destinationPath: item.destinationPath,
-          ruleId: item.ruleId ?? null,
-          nowMs,
+      for (const item of items) {
+        if (!item?.file?.path || this.activityTracker.isInFlight(item.file.path)) continue;
+        const cache = this.app.metadataCache.getFileCache(item.file);
+        const status = getArchivedStatus({
+          filePath: item.file.path,
+          frontmatter: cache?.frontmatter,
+          archiveRoot: settings.archiveRoot,
         });
-        archived.push(res);
-      } catch (err) {
-        failed.push({ path: item.file?.path || "unknown", error: err });
+        if (status.isArchived) continue;
+
+        try {
+          const res = await this.archiveFile(item.file, {
+            destinationPath: item.destinationPath,
+            ruleId: item.ruleId ?? null,
+            nowMs,
+          });
+          archived.push(res);
+        } catch (err) {
+          failed.push({ path: item.file?.path || "unknown", error: err });
+        }
       }
-    }
 
-    if (archived.length > 0 || (!options.silentWhenEmpty && failed.length === 0)) {
-      const label =
-        archived.length === 0
-          ? "Standard Archive: No notes eligible for archiving."
-          : archived.length === 1
-            ? "Standard Archive: Archived 1 inactive note."
-            : `Standard Archive: Archived ${archived.length} inactive notes.`;
-      this.notify(failed.length > 0 ? `${label} (${failed.length} failed)` : label);
-    } else if (failed.length > 0) {
-      this.notify(`Standard Archive: Failed to archive ${failed.length} note(s).`);
-    }
+      if (archived.length > 0 || (!options.silentWhenEmpty && failed.length === 0)) {
+        const label =
+          archived.length === 0
+            ? "Standard Archive: No notes eligible for archiving."
+            : archived.length === 1
+              ? "Standard Archive: Archived 1 inactive note."
+              : `Standard Archive: Archived ${archived.length} inactive notes.`;
+        this.notify(failed.length > 0 ? `${label} (${failed.length} failed)` : label);
+      } else if (failed.length > 0) {
+        this.notify(`Standard Archive: Failed to archive ${failed.length} note(s).`);
+      }
 
-    return { archived, failed };
+      return { archived, failed };
+    } finally {
+      this.isSweeping = false;
+    }
   }
 }
 

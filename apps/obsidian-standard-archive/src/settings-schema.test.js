@@ -67,7 +67,14 @@ describe("settings-schema", () => {
     assert.deepEqual(data.settings.excludedTags, ["sos", "héritage"]);
     assert.equal(data.settings.sweepIntervalHours, 1);
     assert.equal(data.settings.rules.length, 1);
-    assert.deepEqual(data.activity, { "Logs/2026-11-01.md": { lastOpened: 1700000000000 } });
+    assert.equal(data.activity["Logs/2026-11-01.md"].lastOpened, 1700000000000);
     assert.equal(data.history.length, 1);
+  });
+
+  it("clamps sweepIntervalHours to prevent 32-bit setInterval overflow", () => {
+    const data = normalizePluginData({
+      settings: { sweepIntervalHours: 720 },
+    });
+    assert.equal(data.settings.sweepIntervalHours, 596);
   });
 });

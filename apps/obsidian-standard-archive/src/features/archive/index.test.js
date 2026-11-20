@@ -234,4 +234,52 @@ describe("ArchiveService", () => {
     await env.service.protectFile(env.files.get("Logs/keep.md"));
     assert.equal(env.frontmatters.get("Logs/keep.md").archive, "never");
   });
+
+  it("prevents stale preview sweeps and overlapping runs from re-archiving already-archived notes", async () => {
+    const env = createMockEnv([{ path: "Logs/2026-08-01.md" }]);
+    const file = env.files.get("Logs/2026-08-01.md");
+
+    // Simulate PreviewSweepModal capturing candidates before another sweep runs
+    const staleCandidates = env.service.collectCandidates(NOW);
+    assert.equal(staleCandidates.length, 1);
+
+    const first = await env.service.runSweep({ nowMs: NOW });
+    assert.equal(first.archived.length, 1);
+
+    // Second sweep with stale candidate list must skip the already-archived file
+    const second = await env.service.runSweep({
+      files: staleCandidates.map((c) => ({
+        file: c.file,
+        destinationPath: c.destinationPath,
+        ruleId: c.rule ? c.rule.id : null,
+      })),
+      nowMs: NOW,
+    });
+    assert.equal(second.archived.length, 0);
+    assert.equal(second.failed.length, 0);
+    assert.equal(file.path, "Archive/2026/Logs/2026-08-01.md");
+    assert.equal(env.frontmatters.get(file.path).archived_from, "Logs");
+  });
+
+  it("cancels pending autoWakeOnEdit timer when wakeFile runs manually during debounce window", async () => {
+    const env = createMockEnv(
+      [
+        {
+          path: "Archive/2026/Projets/Idea.md",
+          frontmatter: { archived_at: "2026-10-01", archived_from: "Projets", tags: ["archived"] },
+        },
+      ],
+      { autoWakeOnEdit: true },
+    );
+    const file = env.files.get("Archive/2026/Projets/Idea.md");
+
+    env.service.handleModifyForAutoWake(file);
+    assert.equal(env.service.wakeTimers.size, 1);
+
+    await env.service.wakeFile(file, { nowMs: NOW });
+    assert.equal(env.service.wakeTimers.size, 0);
+
+    await new Promise((r) => setTimeout(r, 30));
+    assert.equal(env.plugin.data.history.filter((h) => h.type === "wake").length, 1);
+  });
 });

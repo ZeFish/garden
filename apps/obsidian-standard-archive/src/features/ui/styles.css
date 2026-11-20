@@ -1,4 +1,17 @@
+.workspace-leaf-content[data-type="markdown"] .view-content:has(> .stnd-archive-banner) {
+  display: flex;
+  flex-direction: column;
+}
+
+.workspace-leaf-content[data-type="markdown"] .view-content:has(> .stnd-archive-banner) > .markdown-source-view,
+.workspace-leaf-content[data-type="markdown"] .view-content:has(> .stnd-archive-banner) > .markdown-reading-view {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: auto;
+}
+
 .stnd-archive-banner {
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;

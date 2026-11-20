@@ -119,6 +119,22 @@ describe("frontmatter transforms", () => {
     assert.equal(fmScalar.archived_from, undefined);
     assert.deepEqual(fmScalar.tags, ["Projet"]);
   });
+
+  it("cleans and migrates singular YAML tag: field on archive and wake", () => {
+    const fmSingularArchived = { tag: "archived", archived_at: "2026-11-20", archived_from: "Logs" };
+    clearArchiveFrontmatter(fmSingularArchived);
+    assert.equal(fmSingularArchived.tag, undefined);
+    assert.equal(fmSingularArchived.tags, undefined);
+    assert.equal(
+      getArchivedStatus({ filePath: "Logs/a.md", frontmatter: fmSingularArchived, archiveRoot: "Archive" }).isArchived,
+      false,
+    );
+
+    const fmSingularProjet = { tag: "projet" };
+    applyArchiveFrontmatter(fmSingularProjet, { archivedAt: "2026-11-20", archivedFrom: "Projets" });
+    assert.equal(fmSingularProjet.tag, undefined);
+    assert.deepEqual(fmSingularProjet.tags, ["projet", "archived"]);
+  });
 });
 
 describe("rule evaluation and precedence", () => {
