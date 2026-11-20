@@ -1,0 +1,10 @@
+{
+  "id": "standard-archive",
+  "name": "Standard Archive",
+  "version": "0.1.0",
+  "minAppVersion": "1.6.0",
+  "description": "Automatically archive inactive notes by rule while keeping everything searchable and easy to wake up.",
+  "author": "Utopie",
+  "authorUrl": "https://utopie.studio",
+  "isDesktopOnly": false
+}

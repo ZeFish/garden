@@ -1,0 +1,17 @@
+{
+  "name": "obsidian-standard-archive",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Automatic rule-based archiving and voluntary wake-up for Obsidian notes",
+  "main": "main.js",
+  "scripts": {
+    "build": "node build.js && (command -v obsidian >/dev/null && obsidian vault=Atelier plugin:reload id=standard-archive || true)",
+    "test": "node --test src/**/*.test.js",
+    "check": "pnpm test && node --check src/main.js"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.1",
+    "obsidian": "latest"
+  },
+  "license": "GPL-3.0"
+}
