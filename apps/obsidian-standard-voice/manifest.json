@@ -1,0 +1,10 @@
+{
+  "id": "standard-voice",
+  "name": "Standard Voice",
+  "version": "0.1.0",
+  "minAppVersion": "1.6.0",
+  "description": "Clean raw chats and transcripts into Standard Markdown, and read notes aloud with ElevenLabs.",
+  "author": "Utopie",
+  "authorUrl": "https://utopie.studio",
+  "isDesktopOnly": false
+}
