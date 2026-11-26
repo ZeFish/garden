@@ -10,14 +10,14 @@
  * host gets a 404; a reader who isn't the owner is sent back without a token.
  */
 import type { APIContext } from "astro";
-import Garden from "./../models/Garden";
+import Garden from "@modules/core/models/Garden";
 import {
   HANDOFF_TTL_S,
   handoffSecret,
   originForHost,
   safeNextPath,
   signClaim,
-} from "./../models/ownerHandoff";
+} from "@modules/core/models/ownerHandoff";
 
 export const prerender = false;
 

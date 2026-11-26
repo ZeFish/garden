@@ -9,9 +9,7 @@
   "apps/reveal/modules/develop/engines/rapid/RapidEngine.svelte": 8,
   "apps/stnd.build/modules/studio/mocks/ProseMock.svelte": 2,
   "apps/stnd.gd/modules/core/styles.scss": 11,
-  "apps/stnd.gd/modules/editor/layouts/Writer.astro": 3,
-  "apps/stnd.gd/modules/gallery/styles.css": 17,
-  "apps/stnd.gd/public/plugins/mermaid.css": 5,
+  "apps/stnd.gd/modules/editor/layouts/Writer.astro": 2,
   "apps/utopie.studio/modules/core/utopie.theme.css": 3,
   "packages/layout/Meta.astro": 3
 }

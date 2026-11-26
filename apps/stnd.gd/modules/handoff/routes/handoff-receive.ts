@@ -13,7 +13,7 @@ import {
   safeNextPath,
   signClaim,
   verifyClaim,
-} from "./../models/ownerHandoff";
+} from "@modules/core/models/ownerHandoff";
 
 export const prerender = false;
 

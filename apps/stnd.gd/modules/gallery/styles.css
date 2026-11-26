@@ -4,38 +4,38 @@
   position: relative;
   display: inline-block;
   cursor: pointer;
-  border-radius: var(--radius, 8px);
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  border-radius: var(--radius);
+  transition: transform var(--duration-instant) var(--ease-standard), box-shadow var(--duration-instant) var(--ease-standard);
 }
 
 .gallery-image-wrapper:hover {
-  outline: 2px solid var(--color-accent, #3b82f6);
+  outline: 2px solid var(--color-accent);
 }
 
 .gallery-image-wrapper.is-selected {
-  outline: 3px solid var(--color-accent, #3b82f6);
+  outline: 3px solid var(--color-accent);
   outline-offset: 2px;
 }
 
 /* Checkbox Indicator on Image */
 .gallery-select-badge {
   position: absolute;
-  top: 8px;
-  right: 8px;
+  top: var(--space-d2);
+  right: var(--space-d2);
   width: 24px;
   height: 24px;
-  border-radius: 50%;
-  background: rgba(0, 0, 0, 0.4);
-  border: 2px solid white;
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--color-background) 60%, transparent);
+  border: 2px solid var(--color-foreground);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: white;
-  font-size: 12px;
+  color: var(--color-foreground);
+  font-size: var(--scale-d3);
   opacity: 0;
-  transition: opacity 0.15s ease, background 0.15s ease, transform 0.15s ease;
+  transition: opacity var(--duration-instant) var(--ease-standard), background var(--duration-instant) var(--ease-standard), transform var(--duration-instant) var(--ease-standard);
   pointer-events: none;
-  z-index: 10;
+  z-index: calc(var(--z-base) + 9);
 }
 
 .gallery-image-wrapper:hover .gallery-select-badge,
@@ -44,33 +44,34 @@
 }
 
 .gallery-image-wrapper.is-selected .gallery-select-badge {
-  background: var(--color-accent, #3b82f6);
-  border-color: var(--color-accent, #3b82f6);
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-on-accent);
   transform: scale(1.1);
 }
 
 /* Floating Bottom Action Dock */
 .gallery-floating-dock {
   position: fixed;
-  bottom: 24px;
+  bottom: var(--space-2);
   left: 50%;
   transform: translateX(-50%) translateY(100px);
   opacity: 0;
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 10px 18px;
-  background: rgba(18, 18, 20, 0.85);
+  gap: var(--space-d2);
+  padding: var(--space-d2) var(--space);
+  background: color-mix(in srgb, var(--color-surface) 88%, transparent);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 9999px;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
-  color: #fff;
-  font-family: var(--font-sans, system-ui, sans-serif);
-  font-size: 13px;
-  z-index: 9999;
-  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease;
+  border: var(--stroke-width) solid var(--color-border);
+  border-radius: var(--radius-full);
+  box-shadow: var(--shadow-overlay);
+  color: var(--color-foreground);
+  font-family: var(--font-interface);
+  font-size: var(--scale-d2);
+  z-index: var(--z-image-zoom);
+  transition: transform var(--duration-fast) var(--ease-soft), opacity var(--duration-fast) var(--ease-standard);
   pointer-events: none;
 }
 
@@ -82,36 +83,36 @@
 
 .gallery-dock-count {
   font-weight: 600;
-  padding-right: 8px;
-  border-right: 1px solid rgba(255, 255, 255, 0.15);
+  padding-right: var(--space-d2);
+  border-right: var(--stroke-width) solid var(--color-border);
 }
 
 .gallery-dock-btn {
   background: transparent;
   border: none;
-  color: rgba(255, 255, 255, 0.8);
-  font-size: 13px;
+  color: var(--color-muted);
+  font-size: var(--scale-d2);
   font-weight: 500;
   cursor: pointer;
-  padding: 6px 12px;
-  border-radius: 6px;
-  transition: background 0.15s ease, color 0.15s ease;
+  padding: var(--space-d4) var(--space-d2);
+  border-radius: var(--radius-sm);
+  transition: background var(--duration-instant) var(--ease-standard), color var(--duration-instant) var(--ease-standard);
 }
 
 .gallery-dock-btn:hover {
-  background: rgba(255, 255, 255, 0.1);
-  color: #fff;
+  background: var(--color-hover);
+  color: var(--color-foreground);
 }
 
 .gallery-dock-btn-primary {
-  background: var(--color-accent, #3b82f6);
-  color: #fff;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
   font-weight: 600;
 }
 
 .gallery-dock-btn-primary:hover {
-  background: var(--color-accent-hover, #2563eb);
-  color: #fff;
+  background: color-mix(in srgb, var(--color-accent) 88%, var(--color-foreground));
+  color: var(--color-on-accent);
 }
 
 /* Note download row & buttons */

@@ -3,7 +3,7 @@
  * counterpart of ::logout; the commons session is untouched).
  */
 import type { APIContext } from "astro";
-import { OWNER_COOKIE } from "./../models/ownerHandoff";
+import { OWNER_COOKIE } from "@modules/core/models/ownerHandoff";
 
 export const prerender = false;
 

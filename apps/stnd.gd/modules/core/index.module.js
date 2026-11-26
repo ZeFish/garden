@@ -57,17 +57,7 @@ export default {
     "stnd:client": ["@stnd/ui/DialogManager.svelte"],
   },
   routes: [
-    { path: "/@[username]", entrypoint: "routes/@[username].astro" },
     { path: "/", entrypoint: "routes/index.astro" },
-    { path: "/connect/[app]", entrypoint: "routes/connect/[app].astro" },
-    { path: "/terms", entrypoint: "routes/terms.astro" },
-    { path: "/privacy", entrypoint: "routes/privacy.astro" },
-    { path: "/daily", entrypoint: "routes/daily.astro" },
-    { path: "/random", entrypoint: "routes/random.astro" },
-    { path: "/profile", entrypoint: "routes/profile.astro" },
-    { path: "/handoff", entrypoint: "routes/handoff.ts" },
-    { path: "/handoff/receive", entrypoint: "routes/handoff-receive.ts" },
-    { path: "/handoff/forget", entrypoint: "routes/handoff-forget.ts" },
     { path: "/404", entrypoint: "routes/404.astro" },
     {
       path: "/dynamic-theme.css",
