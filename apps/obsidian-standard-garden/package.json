@@ -2,6 +2,8 @@
   "name": "standard-garden",
   "private": true,
   "scripts": {
+    "test": "node --test src/**/*.test.js",
+    "check": "pnpm test && node --check main.js",
     "build": "pnpm --filter @stnd/styles build && node build.js && (command -v obsidian >/dev/null && obsidian vault=Atelier plugin:reload id=standard-garden || true)",
     "dev": "pnpm --filter @stnd/themes run build:themes && pnpm run build && (command -v obsidian >/dev/null && obsidian dev:console || true)",
     "screenshot": "obsidian dev:screenshot"

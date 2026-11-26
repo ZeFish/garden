@@ -12,15 +12,15 @@
   .mycelium-ghost-link {
     text-decoration-line: underline;
     text-decoration-style: dotted;
-    text-decoration-color: var(--color-green, #4a9e6b);
+    text-decoration-color: var(--color-green);
     text-underline-offset: 3px;
     text-decoration-thickness: 1.5px;
   }
 }
 
 .mycelium-ghost-link:hover {
-  background-color: color-mix(in srgb, var(--color-green, #4a9e6b) 15%, transparent);
-  color: var(--color-green, #4a9e6b);
+  background-color: color-mix(in srgb, var(--color-green) 15%, transparent);
+  color: var(--color-green);
 }
 
 /* --- Compost Footer (Reading View) --- */
