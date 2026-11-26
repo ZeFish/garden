@@ -62,9 +62,9 @@ export function makeBucket() {
         cursor: truncated ? String(start + limit) : undefined,
       };
     },
-    /** put a file of a given size and age */
-    seed(key: string, size: number, ageMs = 0) {
-      objects.set(key, { body: "x".repeat(size), size, uploaded: new Date(Date.now() - ageMs) });
+    /** put a file of a given size and age relative to `now` */
+    seed(key: string, size: number, ageMs = 0, now = Date.now()) {
+      objects.set(key, { body: "x".repeat(size), size, uploaded: new Date(now - ageMs) });
     },
   };
   return bucket;

@@ -112,10 +112,10 @@ describe("the ledger", () => {
 
 describe("the sweep: the only place a file is ever deleted", () => {
   async function setup(orphanedDaysAgo: number, opts: { ageDays?: number } = {}) {
-    bucket.seed(A, 100, (opts.ageDays ?? 30) * DAY);
-    bucket.seed(B, 200, (opts.ageDays ?? 30) * DAY);
-    addNote(t.sqlite, "n1", img(A)); // A is used, B is not
     const now = Date.UTC(2026, 9, 20);
+    bucket.seed(A, 100, (opts.ageDays ?? 30) * DAY, now);
+    bucket.seed(B, 200, (opts.ageDays ?? 30) * DAY, now);
+    addNote(t.sqlite, "n1", img(A)); // A is used, B is not
     t.sqlite.prepare("INSERT INTO assets (key, owner_id, size, orphaned_at) VALUES (?, ?, 100, NULL)").run(A, OWNER);
     t.sqlite.prepare("INSERT INTO assets (key, owner_id, size, orphaned_at) VALUES (?, ?, 200, ?)").run(B, OWNER, new Date(now - orphanedDaysAgo * DAY).toISOString());
     return { now, objects: await listBucket(bucket), scan: await scanNotes(t.db) };
@@ -164,7 +164,7 @@ describe("the sweep: the only place a file is ever deleted", () => {
     const now = Date.UTC(2026, 9, 20);
     for (let i = 0; i < MAX_SWEEP + 40; i++) {
       const key = `${OWNER}/attachments/${String(i).padStart(64, "0")}.jpg`;
-      bucket.seed(key, 10, 30 * DAY);
+      bucket.seed(key, 10, 30 * DAY, now);
       t.sqlite.prepare("INSERT INTO assets (key, owner_id, size, orphaned_at) VALUES (?, ?, 10, ?)").run(key, OWNER, new Date(now - 5 * DAY).toISOString());
     }
     const r = await sweepAssets({ db: t.db, bucket, objects: await listBucket(bucket), scan: await scanNotes(t.db), now });
