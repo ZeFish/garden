@@ -1,5 +1,12 @@
 # @stnd/core
 
+## 0.25.12
+
+### Patch Changes
+
+- Updated dependencies
+  - @stnd/launcher@1.14.0
+
 ## 0.25.11
 
 ### Patch Changes
