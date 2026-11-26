@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * Syncs Atelier font notes (`atelier/fonts/*\/README.md`) and generated Obsidian
- * theme notes (`atelier/themes/*\/generated/obsidian/*.md`) into the local
+ * Syncs Atelier font notes (`atelier/fonts/*\/README.md`) and canonical
+ * Atelier theme notes (`atelier/themes/*\/<name>.md`) into the local
  * Obsidian vault's `Kernel/Fonts` and `Kernel/Themes` directories.
  *
  * Idempotent: skips files whose contents are already identical so mtimes and
@@ -72,15 +72,13 @@ function syncThemes() {
   let updated = 0;
 
   for (const entry of fs.readdirSync(srcRoot, { withFileTypes: true })) {
-    if (!entry.isDirectory()) continue;
-    const obsidianDir = path.join(srcRoot, entry.name, "generated", "obsidian");
-    if (!fs.existsSync(obsidianDir)) continue;
-    for (const file of fs.readdirSync(obsidianDir)) {
-      if (!file.endsWith(".md")) continue;
-      total++;
-      if (copyIfChanged(path.join(obsidianDir, file), path.join(destRoot, file))) {
-        updated++;
-      }
+    if (!entry.isDirectory() || entry.name.startsWith("_")) continue;
+    const mdFile = `${entry.name}.md`;
+    const mdPath = path.join(srcRoot, entry.name, mdFile);
+    if (!fs.existsSync(mdPath)) continue;
+    total++;
+    if (copyIfChanged(mdPath, path.join(destRoot, mdFile))) {
+      updated++;
     }
   }
   return { total, updated };

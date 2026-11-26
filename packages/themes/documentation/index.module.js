@@ -1,3 +1,4 @@
+// AUTO-GENERATED from documentation.md — do not edit directly.
 export default {
   id: "theme-documentation",
   name: "Stnd :: Theme :: Documentation",
@@ -6,6 +7,6 @@ export default {
   styles: ["./documentation.scss"],
   dependencies: [
     "@stnd/fonts/ia-writer",
-    "@stnd/fonts/ibm-plex",
+    "@stnd/fonts/ibm-plex"
   ],
 };

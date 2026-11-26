@@ -1,4 +1,5 @@
-/* TOKENS.YAML ADAPTER BEGIN */
+// AUTO-GENERATED from book.md — do not edit directly.
+
 :root[data-theme="book"],
 [data-theme="book"] {
   --color-light-background: #fefdf9;
@@ -41,18 +42,46 @@
   --bold-weight: 550;
   --callout-default: var(--color-base-30);
 }
-/* TOKENS.YAML ADAPTER END */
-
-// book theme — token VALUES live in tokens.yaml (single source of truth).
-// This file keeps only web-only structural CSS.
-
 
 :root[data-theme="book"],
 [data-theme="book"] {
-/* ─── Custom rules for Book ───────────────────────────── */
-/* Light Mode Accent Colors */ /* like aged brick or red clay */ /* terra cotta */ /* mustard parchment */ /* sage green */ /* antique blue-grey */ /* faded denim */ /* dusk lavender */ /* soft mauve rose */
+  /* ─── Custom rules for Book ───────────────────────────── */
 
-  /* Dark Mode Accent Colors */ /* warm ember glow */ /* baked clay at dusk */ /* candlelight gold */ /* moonlit sage */ /* cool teal mist */ /* twilight lake */ /* smoky lilac */ /* fading rose light */
+  /* Light Mode Accent Colors */
+
+  /* like aged brick or red clay */
+
+  /* terra cotta */
+
+  /* mustard parchment */
+
+  /* sage green */
+
+  /* antique blue-grey */
+
+  /* faded denim */
+
+  /* dusk lavender */
+
+  /* soft mauve rose */
+
+  /* Dark Mode Accent Colors */
+
+  /* warm ember glow */
+
+  /* baked clay at dusk */
+
+  /* candlelight gold */
+
+  /* moonlit sage */
+
+  /* cool teal mist */
+
+  /* twilight lake */
+
+  /* smoky lilac */
+
+  /* fading rose light */
 
   p {
     text-align: justify;
@@ -66,6 +95,7 @@
     word-spacing: -0.05em;
     text-box-edge: cap ex;
   }
+
   /*
   p:not(:has(img)) + p {
     text-indent: var(--space);

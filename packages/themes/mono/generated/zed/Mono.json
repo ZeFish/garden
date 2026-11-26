@@ -90,7 +90,7 @@
         "terminal.ansi.yellow": "#ad8301",
         "terminal.ansi.blue": "#205ea6",
         "terminal.ansi.magenta": "#5e409d",
-        "terminal.ansi.cyan": "#000000",
+        "terminal.ansi.cyan": "#006461",
         "terminal.ansi.white": "#0a0a0a",
         "terminal.ansi.bright_black": "#74746e",
         "terminal.ansi.bright_red": "#af3029",
@@ -98,7 +98,7 @@
         "terminal.ansi.bright_yellow": "#ad8301",
         "terminal.ansi.bright_blue": "#205ea6",
         "terminal.ansi.bright_magenta": "#5e409d",
-        "terminal.ansi.bright_cyan": "#000000",
+        "terminal.ansi.bright_cyan": "#006461",
         "terminal.ansi.bright_white": "#0a0a0a",
         "terminal.ansi.dim_black": "#74746e",
         "terminal.ansi.dim_red": "#af3029",
@@ -106,13 +106,13 @@
         "terminal.ansi.dim_yellow": "#ad8301",
         "terminal.ansi.dim_blue": "#205ea6",
         "terminal.ansi.dim_magenta": "#5e409d",
-        "terminal.ansi.dim_cyan": "#000000",
+        "terminal.ansi.dim_cyan": "#006461",
         "terminal.ansi.dim_white": "#d0ccc4",
         "accents": [
           "#ff330066",
           "#5e409d66",
           "#205ea666",
-          "#00000066",
+          "#00646166",
           "#66800b66",
           "#ad830166",
           "#bc521566",
@@ -130,9 +130,9 @@
             "background": "#205ea650"
           },
           {
-            "cursor": "#000000",
-            "selection": "#00000050",
-            "background": "#00000050"
+            "cursor": "#006461",
+            "selection": "#00646150",
+            "background": "#00646150"
           },
           {
             "cursor": "#66800b",
@@ -393,13 +393,13 @@
             "color": "#74746e"
           },
           "punctuation.special": {
-            "color": "#000000"
+            "color": "#006461"
           },
           "punctuation.special.symbol": {
             "color": "#af3029"
           },
           "punctuation.list_marker": {
-            "color": "#000000"
+            "color": "#006461"
           },
           "comment": {
             "color": "#74746e",

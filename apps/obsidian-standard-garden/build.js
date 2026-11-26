@@ -8,24 +8,24 @@ if (!fs.existsSync(distDir)) fs.mkdirSync(distDir);
 const srcDir = path.join(__dirname, "src");
 
 // ─── Generate curated-themes module ─────────────────────────────────────────
-// The 34 curated themes are bundled into main.js as a { name: cssBlock } map
+// The 12 curated Core themes are bundled into main.js as a { name: cssBlock } map
 // rather than concatenated into styles.css. Only the active theme's block is
 // injected into the DOM at runtime (core/design-system), so the style engine
-// never parses 33 unused [data-theme] blocks at load.
+// never parses unused [data-stnd-theme] blocks at load.
 const yaml = require("yaml");
 const sass = require("sass");
 
-let mapWebSelectorsToObsidian = (css) => css;
-try {
-  const mapPath = path.resolve(__dirname, "../../packages/themes/_scripts/utils/selector-map.cjs");
-  if (fs.existsSync(mapPath)) {
-    mapWebSelectorsToObsidian = require(mapPath).mapWebSelectorsToObsidian;
-  }
-} catch (e) {
-  console.warn("Could not load selector-map utility:", e.message);
-}
+const utilsDir = fs.existsSync(path.resolve(__dirname, "../../packages/utils/theme-markdown.js"))
+  ? path.resolve(__dirname, "../../packages/utils")
+  : path.dirname(require.resolve("@stnd/utils/theme-markdown"));
 
-// Scan curated Golden Standard themes from packages/themes only.
+const {
+  parseThemeMarkdown,
+  formatTokenCssValue,
+} = require(path.join(utilsDir, "theme-markdown.js"));
+const { mapWebSelectorsToObsidian } = require(path.join(utilsDir, "selector-map.js"));
+
+// Scan curated Golden Standard themes from packages/themes/<dir>/<dir>.md only.
 // Personal studio themes (atelier/themes) and user-created themes are loaded
 // dynamically from the vault via notes with `type: theme`.
 const themeSources = [
@@ -40,57 +40,71 @@ if (themeSources.length === 0) {
 const themes = {};
 const bundledFontPackages = new Set();
 for (const themesDir of themeSources) {
-  let dirs = fs.readdirSync(themesDir).filter((d) => {
-    return fs.existsSync(path.join(themesDir, d, "tokens.yaml"));
-  }).sort();
+  const dirs = fs
+    .readdirSync(themesDir)
+    .filter((d) => !d.startsWith("_") && fs.existsSync(path.join(themesDir, d, `${d}.md`)))
+    .sort();
 
   for (const dir of dirs) {
-    const themeName = dir;
-    const tokensPath = path.join(themesDir, dir, "tokens.yaml");
-    const scssPath = path.join(themesDir, dir, `${dir}.scss`);
+    const mdPath = path.join(themesDir, dir, `${dir}.md`);
 
     try {
-      const doc = yaml.parse(fs.readFileSync(tokensPath, "utf8"));
-      const metaFonts = Array.isArray(doc.meta?.fonts) ? doc.meta.fonts : [];
-      for (const fontDep of metaFonts) {
+      const parsed = parseThemeMarkdown(fs.readFileSync(mdPath, "utf8"), {
+        parseYaml: (s) => yaml.parse(s),
+        fallbackId: dir,
+      });
+      if (String(parsed.meta?.type || "").trim().toLowerCase() !== "theme") {
+        continue;
+      }
+
+      const themeName = parsed.id || dir;
+      for (const fontDep of parsed.fonts) {
         const pkgName = String(fontDep || "")
           .trim()
           .replace(/^@stnd\/fonts\//, "");
         if (pkgName) bundledFontPackages.add(pkgName);
       }
-      const tokens = doc.tokens || {};
-      const decls = Object.entries(tokens)
-        .map(([k, v]) => `  --${k}: ${v};`)
+
+      const decls = Object.entries(parsed.tokens)
+        .map(([k, v]) => `  --${k}: ${formatTokenCssValue(k, v)};`)
         .join("\n");
 
-      let scssContent = "";
-      const useStatements = [];
-      if (fs.existsSync(scssPath)) {
-        scssContent = fs.readFileSync(scssPath, "utf8");
-        // Strip anything inside TOKENS.YAML ADAPTER comments
-        scssContent = scssContent.replace(/\/\* TOKENS\.YAML ADAPTER BEGIN \*\/[\s\S]*?\/\* TOKENS\.YAML ADAPTER END \*\//g, "").trim();
-        // Extract any @use statements so they sit at the root
-        scssContent = scssContent.replace(/@use\s+['"][^'"]+['"]\s*;?/g, (match) => {
-          useStatements.push(match);
-          return "";
-        });
-        // Normalize theme selector to parent selector &
-        scssContent = scssContent.replace(new RegExp(`:root\\[data-theme=["']?${themeName}["']?\\],?\\s*`, "g"), "");
-        scssContent = scssContent.replace(new RegExp(`\\[data-theme=["']?${themeName}["']?\\]`, "g"), "&");
-        // Remap standard web selectors to Obsidian dual selectors
-        scssContent = mapWebSelectorsToObsidian(scssContent);
+      const uses = parsed.scssImports.length > 0 ? '@use "sass:meta";\n' : "";
+      const includes = parsed.scssImports
+        .map((imp) => `@include meta.load-css(${JSON.stringify(imp)});`)
+        .join("\n");
+      const mappedCss = parsed.css ? mapWebSelectorsToObsidian(parsed.css) : "";
+
+      // Preserve @media rules (e.g. eink) scoped inside the theme wrapper and any
+      // @font-face rules at top level; omit macOS desktop-window chrome rules.
+      let topLevelGlobals = "";
+      let scopedGlobals = "";
+      if (parsed.globalCss && themeName !== "macos") {
+        const mediaOrRoot = parsed.globalCss.trim();
+        const uncommented = mediaOrRoot.replace(/^(?:\/\*[\s\S]*?\*\/\s*)+/, "");
+        if (/^@font-face\b/i.test(uncommented)) {
+          topLevelGlobals = mediaOrRoot;
+        } else if (/^@media\b/i.test(uncommented)) {
+          scopedGlobals = mapWebSelectorsToObsidian(mediaOrRoot);
+        }
       }
 
-      const uses = useStatements.join("\n");
-      const wrappedThemeScss = `${uses}\nbody.stnd-adapter[data-stnd-theme="${themeName}"] {\n${decls}\n\n${scssContent}\n}`;
-      
+      const innerParts = [decls, includes, mappedCss, scopedGlobals].filter(Boolean).join("\n\n");
+      const wrappedThemeScss = [
+        uses.trim(),
+        `body.stnd-adapter[data-stnd-theme="${themeName}"] {\n${innerParts}\n}`,
+        topLevelGlobals,
+      ]
+        .filter(Boolean)
+        .join("\n\n");
+
       const compiled = sass.compileString(wrappedThemeScss, {
         style: "expanded",
-        loadPaths: [path.dirname(scssPath)],
+        loadPaths: [path.dirname(mdPath)],
       });
       themes[themeName] = compiled.css;
     } catch (e) {
-      console.error(`Failed to compile theme "${themeName}":`, e);
+      console.error(`Failed to compile theme "${dir}":`, e);
     }
   }
 }
@@ -109,7 +123,7 @@ console.log(`Generated themes.generated.js (${themeCount} themes)`);
 
 // ─── Generate curated-fonts module ──────────────────────────────────────────
 // Includes ONLY the @stnd/fonts packages referenced by the curated themes in
-// packages/themes/*/tokens.yaml (meta.fonts). Uses the exact same content hash
+// packages/themes/*/<theme>.md (`fonts:`). Uses the exact same content hash
 // (`font-<hash>.<ext>`) as runtime offloadFonts() so Mac, Mobile, and new users
 // share a single unified binary cache pipeline.
 const fontSources = [

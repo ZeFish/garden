@@ -29,6 +29,7 @@ import {
   hslToRgb,
   srgbToLinear,
 } from "../../packages/themes/_scripts/utils/color.js";
+import { parseThemeMarkdown } from "../../packages/utils/theme-markdown.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -126,17 +127,21 @@ function contrastRatio(rgb1, rgb2) {
 function loadAllThemes() {
   const dirs = fs
     .readdirSync(THEMES_DIR)
-    .filter((d) => fs.existsSync(path.join(THEMES_DIR, d, "tokens.yaml")));
+    .filter((d) => fs.existsSync(path.join(THEMES_DIR, d, `${d}.md`)));
 
   return dirs.map((name) => {
-    const yamlPath = path.join(THEMES_DIR, name, "tokens.yaml");
-    const raw = fs.readFileSync(yamlPath, "utf8");
-    const doc = yaml.load(raw);
+    const mdPath = path.join(THEMES_DIR, name, `${name}.md`);
+    const raw = fs.readFileSync(mdPath, "utf8");
+    const parsed = parseThemeMarkdown(raw, {
+      fallbackId: name,
+      parseYaml: (src) => yaml.load(src),
+    });
     return {
       name,
-      yamlPath,
-      meta: doc.meta || {},
-      tokens: doc.tokens || {},
+      mdPath,
+      meta: parsed.meta || {},
+      parsed,
+      tokens: parsed.tokens || {},
     };
   });
 }
@@ -165,15 +170,16 @@ function scanFiles(
   return results;
 }
 
-// ── 1. Theme YAML Schema & Integrity ─────────────────────────────────────────
+// ── 1. Theme Markdown Schema & Integrity ──────────────────────────────────────
 
-test("conformance: all themes have valid tokens.yaml and essential seed tokens", () => {
+test("conformance: all themes have valid <name>.md and essential seed tokens", () => {
   const themes = loadAllThemes();
-  assert.ok(themes.length >= 11, `Expected at least 11 Core themes with tokens.yaml, found ${themes.length}`);
+  assert.ok(themes.length >= 12, `Expected at least 12 Core themes with <name>.md, found ${themes.length}`);
 
   for (const { name, meta, tokens } of themes) {
-    assert.ok(meta.id, `Theme '${name}' must specify meta.id`);
-    assert.ok(tokens, `Theme '${name}' must have tokens block`);
+    assert.equal(meta.type, "theme", `Theme '${name}' must specify type: theme`);
+    assert.ok(meta.theme || meta.id, `Theme '${name}' must specify theme identifier`);
+    assert.ok(tokens && Object.keys(tokens).length > 0, `Theme '${name}' must have root tokens`);
 
     const hasLightBg = tokens["color-background"] || tokens["color-light-background"];
     const hasDarkBg = tokens["color-background"] || tokens["color-dark-background"];

@@ -57,6 +57,7 @@ Operate and troubleshoot GitHub Actions in this monorepo: runner mode toggles, t
    - If environment mismatch, set/adjust `environment:` on the job.
    - If CI warnings are runtime deprecations (e.g., Node 20 action runtime), update node versions in workflows.
    - Keep changes surgical and explain exactly what changed.
+   - Sync docs in the same pass if workflow changes alter documented commands or architecture in `README.md`.
 
 5. **Verify wiring**
    - Re-check workflow YAML for expected `runs-on`, `environment`, and secret expressions.

@@ -1,7 +1,7 @@
 /**
  * Themes stay in step with the framework.
  *
- * A theme is `tokens.yaml` (the values) plus a few hand-written rules. Two things rot
+ * A theme is `<theme>.md` (flat tokens + optional CSS blocks). Two things rot
  * silently when `@stnd/styles` changes:
  *
  * 1. A theme reads a token that no longer exists (`var(--radius-s)` after the rename to
@@ -17,11 +17,15 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
+import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { declaredValues } from "../../packages/styles/token-docs.js";
+import { parseThemeMarkdown } from "../../packages/utils/theme-markdown.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+const require = createRequire(path.join(root, "packages/themes/package.json"));
+const yaml = require("js-yaml");
 const stylesDir = path.join(root, "packages/styles");
 const themesDir = path.join(root, "packages/themes");
 
@@ -39,25 +43,18 @@ const themes = readdirSync(themesDir, { withFileTypes: true })
   .filter((d) => d.isDirectory() && !d.name.startsWith("_") && !["node_modules", "dist"].includes(d.name))
   .map((d) => d.name);
 
-/** `tokens.yaml` → `{ key: value }` (flat `tokens:` map, which is all the files use). */
-function yamlTokens(theme) {
+/** `<theme>.md` → `{ key: value }` (flat root frontmatter tokens). */
+function themeTokens(theme) {
   let text;
   try {
-    text = readFileSync(path.join(themesDir, theme, "tokens.yaml"), "utf8");
+    text = readFileSync(path.join(themesDir, theme, `${theme}.md`), "utf8");
   } catch {
     return {};
   }
-  const out = {};
-  let inside = false;
-  for (const line of text.split("\n")) {
-    if (line.startsWith("tokens:")) inside = true;
-    else if (inside && /^\S/.test(line)) break;
-    else if (inside) {
-      const m = line.match(/^ {2}([a-z0-9-]+):\s*(.*)$/);
-      if (m) out[m[1]] = m[2].trim().replace(/^"(.*)"$/, "$1").replace(/\\"/g, '"');
-    }
-  }
-  return out;
+  return parseThemeMarkdown(text, {
+    fallbackId: theme,
+    parseYaml: (src) => yaml.load(src),
+  }).tokens;
 }
 
 const squash = (v) => v.replace(/\s+/g, "").replace(/^["']|["']$/g, "").toLowerCase();
@@ -70,17 +67,17 @@ const GENERATED = /^--(space|scale)-d?\d+$/;
 test("no theme sets a token to the value the framework already gives it", () => {
   const same = [];
   for (const theme of themes) {
-    for (const [key, value] of Object.entries(yamlTokens(theme))) {
+    for (const [key, value] of Object.entries(themeTokens(theme))) {
       const framework = defaults.get(`--${key}`);
       if (framework !== undefined && squash(framework) === squash(value)) same.push(`${theme}: ${key}: ${value}`);
     }
   }
-  assert.deepEqual(same, [], `Same as the framework default, remove from tokens.yaml:\n  ${same.join("\n  ")}`);
+  assert.deepEqual(same, [], `Same as the framework default, remove from <theme>.md:\n  ${same.join("\n  ")}`);
 });
 
 test("themes read only tokens that exist", () => {
   const declared = new Set(defaults.keys());
-  for (const theme of themes) for (const key of Object.keys(yamlTokens(theme))) declared.add(`--${key}`);
+  for (const theme of themes) for (const key of Object.keys(themeTokens(theme))) declared.add(`--${key}`);
   const missing = [];
   for (const theme of themes) {
     const dir = path.join(themesDir, theme);

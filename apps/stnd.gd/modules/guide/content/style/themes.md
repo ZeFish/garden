@@ -2,7 +2,7 @@
 title: "Themes & Design Tokens"
 aliases: []
 created: 2026-07-04 12:16
-modified: 2026-09-24 00:30
+modified: 2026-11-24 07:20
 mode: read
 permalink: "style/themes"
 publish: true
@@ -84,26 +84,30 @@ Beyond the 11 bundled themes, you can create and share your own themes and fonts
 
 ### Creating a Vault Theme (`type: theme`)
 
-Any note in your vault with `type: theme` in its frontmatter is automatically discovered by the plugin, added to the **Set note theme** picker and **Default Theme** dropdown (labeled as a vault theme), and injected when active.
+Any note in your vault with `type: theme` in its frontmatter is automatically discovered by the plugin, added to the **Set note theme** picker and **Default Theme** dropdown (labeled as a vault theme), and compiled natively when active. Design tokens live directly as flat keys at the root of the YAML frontmatter, and optional rules use standard selectors inside ```` ```css ```` fences (no `body.stnd-adapter` wrapper required):
 
 ```markdown
 ---
 type: theme
 theme: forest
+title: Forest
+color-light-background: "#f4f1ea"
+color-light-foreground: "#1e2620"
+color-light-accent: "#2d6a4f"
+font-header: '"Forrest", serif'
+font-text: '"Source Serif 4", serif'
 ---
 
 ```css
-body.stnd-adapter[data-stnd-theme="forest"] {
-  --color-light-background: #f4f1ea;
-  --color-light-foreground: #1e2620;
-  --color-light-accent: #2d6a4f;
-  --font-header: "Forrest";
-  --font-text: "Source Serif 4";
+h1, h2 {
+  letter-spacing: -0.02em;
 }
 ```
 ```
 
-- The theme identifier comes from `theme:` in frontmatter (or falls back to the note's filename in lowercase).
+- Every flat design token key in frontmatter is emitted as `--<key>: <value>` inside the theme selector (`--color-light-background`, `--font-header`, `--ratio`, `--density`, etc.).
+- Optional CSS rules inside ```` ```css ```` blocks can use standard selectors (`:root`, `h1`, `.callout`); Obsidian maps them into the `.stnd-adapter` workspace automatically. Top-level `@font-face` or `@media` rules can live in a ```` ```css global ```` fence.
+- The theme identifier comes from `theme:` in frontmatter (or falls back to the note's filename in lowercase), and its display label comes from `title:` (with `id` / `label` accepted for compatibility).
 - Any `@font-face` rules with embedded `data:font/woff2;base64,...` URIs inside a theme note are automatically offloaded into binary font files inside the plugin cache so switching themes stays instantaneous.
 
 ### Adding Custom Vault Fonts (`type: font`)

@@ -1,4 +1,5 @@
-/* TOKENS.YAML ADAPTER BEGIN */
+// AUTO-GENERATED from editorial.md — do not edit directly.
+
 :root[data-theme="editorial"],
 [data-theme="editorial"] {
   --color-light-foreground: #292827;
@@ -21,11 +22,11 @@
   --density: 1.55;
   --reading-width: 38rem;
 }
-/* TOKENS.YAML ADAPTER END */
 
+:root[data-theme="editorial"],
 [data-theme="editorial"] {
-    .callout-title,
-    > summary {
-    padding: 0 var(--space-d2);
-    }
+  .callout-title,
+  > summary {
+  padding: 0 var(--space-d2);
+  }
 }

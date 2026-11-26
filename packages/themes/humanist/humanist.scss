@@ -1,4 +1,5 @@
-/* TOKENS.YAML ADAPTER BEGIN */
+// AUTO-GENERATED from humanist.md — do not edit directly.
+
 :root[data-theme="humanist"],
 [data-theme="humanist"] {
   --color-light-background: oklch(0.98 0.01 95.1);
@@ -27,14 +28,13 @@
   --ratio: 1.333;
   --reading-width: 38rem;
 }
-/* TOKENS.YAML ADAPTER END */
 
 :root[data-theme="humanist"],
 [data-theme="humanist"] {
-    blockquote {
-        font-family: var(--font-header);
-        font-size: var(--scale-2);
-        font-style: italic;
-        border:0;
-    }
+  blockquote {
+      font-family: var(--font-header);
+      font-size: var(--scale-2);
+      font-style: italic;
+      border:0;
+  }
 }

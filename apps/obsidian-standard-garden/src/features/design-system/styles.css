@@ -85,6 +85,7 @@ body.stnd-adapter {
     --tab-border-width: 0;
     --tab-border-color: transparent;
     --table-margin: auto;
+    --table-text-size: var(--scale-d2);
     --code-size: inherit;
     --code-white-space: pre;
     --metadata-input-font-size: var(--font-size);
@@ -99,8 +100,9 @@ body.stnd-adapter {
     --color-italic-default: var(--color-foreground);
 }
 
-/* Force native buttons in Obsidian to drop unwanted shadows or borders if needed */
-body.stnd-adapter :not(.stnd-panel):not(.stnd-panel *) button:not(.btn):not([class*="stnd-"]) {
+/* Force native buttons in Obsidian to drop unwanted shadows or borders if needed,
+   except floating .mod-raised controls (e.g. mobile sidebar toggle) which keep their raised glass surface. */
+body.stnd-adapter :not(.stnd-panel):not(.stnd-panel *) button:not(.btn):not(.mod-raised):not([class*="stnd-"]) {
     box-shadow: none;
     border-color: transparent;
     background-color: transparent;
@@ -628,7 +630,7 @@ body.stnd-adapter :is(.markdown-rendered mark, .cm-s-obsidian span.cm-highlight)
 body.stnd-adapter a.footnote-link {
     color: var(--text-faint);
 }
-body.stnd-adapter .sidebar-toggle-button:is(.mod-left, .mod-right) {
+body.stnd-adapter .sidebar-toggle-button:is(.mod-left, .mod-right):not(.mod-raised) {
     background: none;
 }
 
@@ -898,6 +900,7 @@ body.stnd-adapter :is(.mod-left-split, .mod-right-split) :is(.workspace-leaf, .w
 }
 
 body.stnd-adapter {
+    --page-padding: clamp(var(--space-6), 15vw, var(--space-10));
     --file-margins: var(--space-2) var(--page-padding);
 }
 body.stnd-adapter :is(.markdown-preview-view, .markdown-source-view.mod-cm6 .cm-scroller) {

@@ -46,12 +46,12 @@
 
   border-radius: var(--radius);
   padding: var(--trim);
-  --_callout: var(--color-gray);
+  --_callout: var(--color-background);
   --color-border: rgb(from var(--_callout) r g b / 0.15);
   background: color-mix(
     in srgb,
-    var(--_callout) 10%,
-    var(--color-surface-raised)
+    var(--_callout) 0%,
+    var(--color-surface)
   );
   font-size: var(--scale-d2);
 
@@ -84,18 +84,18 @@
     color: var(--color-foreground);
     background: color-mix(
       in srgb,
-      var(--_callout) 10%,
-      var(--color-surface-sunken)
+      var(--_callout) 0%,
+      var(--color-surface)
     );
     line-height: var(--line-height-compact);
     box-shadow: var(--shadow-inset), var(--shadow-ring);
     border-radius: var(--radius);
-    padding: var(--space-d2);
+    padding: var(--space);
     margin-top: 0;
     margin-left: 0;
     text-align: left;
 
-    opacity: 0.85;
+    opacity: 0.7;
     transition: opacity var(--transition);
 
     &:hover {

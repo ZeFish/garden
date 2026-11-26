@@ -1,4 +1,5 @@
-/* TOKENS.YAML ADAPTER BEGIN */
+// AUTO-GENERATED from dyslexia.md — do not edit directly.
+
 :root[data-theme="dyslexia"],
 [data-theme="dyslexia"] {
   --color-light-background: #fdfaf6;
@@ -14,20 +15,21 @@
   --density: 1.6;
   --reading-width: 38rem;
 }
-/* TOKENS.YAML ADAPTER END */
-
-// dyslexia theme — token VALUES live in tokens.yaml (single source of truth).
-// This file keeps only web-only structural CSS.
-
 
 :root[data-theme="dyslexia"],
 [data-theme="dyslexia"] {
-/* ─── Custom rules for Dyslexie ───────────────────────────── */
-/* Reduce visual stress: Never pure white or pure black */
+  /* ─── Custom rules for Dyslexie ───────────────────────────── */
+
+  /* Reduce visual stress: Never pure white or pure black */
+
   /* Warm off-white/cream */
+
   /* Dark charcoal instead of black */
+
   /* Soft dark */
+
   /* Soft light */
+
   /* Accessible, calm blue */
 
   /* Dedicated highly-legible fonts */
@@ -35,11 +37,13 @@
   /* Typographic tweaks for Dyslexia */
 
   /* Increased spacing to prevent letters/sentences from crowding */
+
   /* Higher leading for better tracking */
 
   /* Ratios */
 
   /* Mixins or utilities can use these to force better reading patterns */
+
   p,
   li,
   blockquote {
@@ -69,6 +73,7 @@
   }
 
   /* Make links very explicit, not just a subtle color change */
+
   a {
     text-decoration: underline;
     text-decoration-thickness: 2px;

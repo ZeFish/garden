@@ -65,3 +65,10 @@ apps/portfolio/public/assets/vault
 # Secrets — never commit. Local dev secrets live in .dev.vars (commit .dev.vars.example only).
 **/.dev.vars
 
+# Hardware / ESPHome / PlatformIO secrets and build caches
+**/secrets.yaml
+**/wifi_secrets.h
+**/secrets.h
+**/.pio/
+**/.esphome/
+

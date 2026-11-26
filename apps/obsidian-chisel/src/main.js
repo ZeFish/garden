@@ -35,6 +35,9 @@ const {
 const {
   Base64FoldFeature,
 } = require("./features/base64-fold/index.js");
+const {
+  AutoScrollFeature,
+} = require("./features/auto-scroll/index.js");
 
 class ChiselPlugin extends Plugin {
   async onload() {
@@ -54,6 +57,7 @@ class ChiselPlugin extends Plugin {
       new SeedbedsFeature(this.app, this),
       new InterfaceManagerFeature(this.app, this),
       new Base64FoldFeature(this.app, this),
+      new AutoScrollFeature(this.app, this),
     ];
 
     this.addSettingTab(new ChiselSettingTab(this.app, this));

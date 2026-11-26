@@ -11,26 +11,40 @@ import assert from "node:assert/strict";
 import { ROOT, read, json, walk, declarations, resolvedVersions, satisfies, floor, cmp, pnpmPackageJson } from "./lib/repo.mjs";
 import path from "node:path";
 import { readFileSync } from "node:fs";
+import { extractCssFences, splitFrontmatter } from "../../packages/utils/theme-markdown.js";
 
 const rootPkg = json("package.json");
 const overrides = rootPkg.pnpm.overrides;
 const tracked = ["astro", "vite", "svelte", "wrangler", "@astrojs/cloudflare", "@cloudflare/vite-plugin"];
 const resolved = resolvedVersions(tracked);
 
-// ── #3 — Theme SCSS must use plain selectors ─────────────────────────────────
-test("#2 theme SCSS has no :global() and no invalid pseudo-selectors", () => {
-  const files = walk(path.join(ROOT, "packages/themes"), { ext: [".scss"] });
-  assert.ok(files.length > 0, "found no theme .scss files — did the folder move?");
+// ── #3 — Theme CSS/SCSS must use plain selectors ────────────────────────────
+test("#2 theme SCSS and Markdown CSS fences have no :global() and no invalid pseudo-selectors", () => {
+  const scssFiles = walk(path.join(ROOT, "packages/themes"), { ext: [".scss"] });
+  const mdFiles = walk(path.join(ROOT, "packages/themes"), { ext: [".md"] }).filter((f) => {
+    const base = path.basename(f, ".md");
+    return path.basename(path.dirname(f)) === base;
+  });
+  assert.ok(scssFiles.length > 0, "found no theme .scss files — did the folder move?");
+  assert.ok(mdFiles.length > 0, "found no theme .md files — did the folder move?");
   const offenders = [];
-  for (const f of files) {
-    read(path.relative(ROOT, f))
-      .split("\n")
-      .forEach((line, i) => {
-        const code = line.replace(/\/\/.*$/, "");
-        if (/:global\(/.test(code) || /(^|[\s,>+~]):img\b/.test(code)) {
-          offenders.push(`${path.relative(ROOT, f)}:${i + 1}  ${line.trim()}`);
-        }
-      });
+  const scan = (rel, text) => {
+    text.split("\n").forEach((line, i) => {
+      const code = line.replace(/\/\/.*$/, "");
+      if (/:global\(/.test(code) || /(^|[\s,>+~]):img\b/.test(code)) {
+        offenders.push(`${rel}:${i + 1}  ${line.trim()}`);
+      }
+    });
+  };
+  for (const f of scssFiles) {
+    const rel = path.relative(ROOT, f);
+    scan(rel, read(rel));
+  }
+  for (const f of mdFiles) {
+    const rel = path.relative(ROOT, f);
+    const { body } = splitFrontmatter(read(rel));
+    const { blocks } = extractCssFences(body);
+    for (const block of blocks) scan(rel, block.code);
   }
   assert.deepEqual(offenders, [], "LightningCSS warns on these (README #2):\n" + offenders.join("\n"));
 });

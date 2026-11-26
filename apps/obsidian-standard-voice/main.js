@@ -223,6 +223,38 @@ var require_voice = __commonJS({
       fallbackToBrowserVoice: true
     };
     var SPEED_PRESETS = [0.9, 1, 1.1, 1.25];
+    var GEMINI_VOICES = [
+      { id: "Aoede", label: "Aoede \u2014 Breezy" },
+      { id: "Achernar", label: "Achernar \u2014 Soft" },
+      { id: "Achird", label: "Achird" },
+      { id: "Algenib", label: "Algenib \u2014 Gravelly" },
+      { id: "Algieba", label: "Algieba \u2014 Smooth" },
+      { id: "Alnilam", label: "Alnilam \u2014 Firm" },
+      { id: "Autonoe", label: "Autonoe \u2014 Bright" },
+      { id: "Callirrhoe", label: "Callirrhoe \u2014 Easy-going" },
+      { id: "Charon", label: "Charon \u2014 Informative" },
+      { id: "Despina", label: "Despina \u2014 Smooth" },
+      { id: "Enceladus", label: "Enceladus \u2014 Breathy" },
+      { id: "Erinome", label: "Erinome \u2014 Clear" },
+      { id: "Fenrir", label: "Fenrir \u2014 Excitable" },
+      { id: "Gacrux", label: "Gacrux" },
+      { id: "Iapetus", label: "Iapetus \u2014 Clear" },
+      { id: "Kore", label: "Kore \u2014 Firm" },
+      { id: "Laomedeia", label: "Laomedeia \u2014 Upbeat" },
+      { id: "Leda", label: "Leda \u2014 Youthful" },
+      { id: "Orus", label: "Orus \u2014 Firm" },
+      { id: "Puck", label: "Puck \u2014 Upbeat" },
+      { id: "Pulcherrima", label: "Pulcherrima" },
+      { id: "Rasalgethi", label: "Rasalgethi \u2014 Informative" },
+      { id: "Sadachbia", label: "Sadachbia" },
+      { id: "Sadaltager", label: "Sadaltager" },
+      { id: "Schedar", label: "Schedar \u2014 Even" },
+      { id: "Sulafat", label: "Sulafat" },
+      { id: "Umbriel", label: "Umbriel \u2014 Easy-going" },
+      { id: "Vindemiatrix", label: "Vindemiatrix" },
+      { id: "Zephyr", label: "Zephyr \u2014 Bright" },
+      { id: "Zubenelgenubi", label: "Zubenelgenubi" }
+    ];
     async function sha256Hex(text) {
       const data = new TextEncoder().encode(text);
       const digest = await crypto.subtle.digest("SHA-256", data);
@@ -264,6 +296,17 @@ var require_voice = __commonJS({
       }
       return bytes;
     }
+    var RETRY_DELAYS_MS = [2e3, 4e3, 8e3];
+    async function requestWithRetry(options) {
+      for (let attempt = 0; attempt <= RETRY_DELAYS_MS.length; attempt += 1) {
+        const res = await requestUrl({ ...options, throw: false });
+        if ((res.status === 429 || res.status >= 500) && attempt < RETRY_DELAYS_MS.length) {
+          await new Promise((resolve) => setTimeout(resolve, RETRY_DELAYS_MS[attempt]));
+          continue;
+        }
+        return res;
+      }
+    }
     var VoiceFeature2 = class {
       constructor(app, plugin) {
         this.app = app;
@@ -278,8 +321,11 @@ var require_voice = __commonJS({
         this.paused = false;
         this.loading = false;
         this.runToken = 0;
+        this.activeFile = null;
         this.audio = null;
         this.objectUrl = null;
+        this.previewAudio = null;
+        this.previewUrl = null;
         this.wakeLock = null;
         this.pendingFetches = /* @__PURE__ */ new Map();
         this.statusEl = null;
@@ -297,13 +343,13 @@ var require_voice = __commonJS({
         this.plugin.addCommand({
           id: "read-selection",
           name: "Read selection aloud",
-          editorCallback: (editor) => {
+          editorCallback: (editor, ctx) => {
             const selected = editor.getSelection();
             if (!selected) {
               new Notice("Select text first, or run 'Read current note aloud'.");
               return;
             }
-            this.startReading(selected);
+            this.startReading(selected, ctx?.file || null);
           }
         });
         this.plugin.addCommand({
@@ -320,6 +366,11 @@ var require_voice = __commonJS({
           id: "clear-note-cache",
           name: "Clear voice cache for current note",
           callback: () => this.clearCurrentNoteCache()
+        });
+        this.plugin.addCommand({
+          id: "prune-cache",
+          name: "Prune orphaned voice cache",
+          callback: () => this.pruneOrphanedCache()
         });
         this.statusEl = this.plugin.addStatusBarItem();
         this.statusEl.addClass("stnd-voice-status");
@@ -356,6 +407,7 @@ var require_voice = __commonJS({
       }
       async unload() {
         this.stop();
+        this.stopPreview();
         this.removePill();
         this.statusEl?.remove();
         this.statusEl = null;
@@ -367,9 +419,9 @@ var require_voice = __commonJS({
           return;
         }
         const raw = await this.app.vault.read(view.file);
-        await this.startReading(raw);
+        await this.startReading(raw, view.file);
       }
-      async startReading(markdown) {
+      async startReading(markdown, file = null) {
         const paragraphs = markdownToSpeechParagraphs(markdown);
         if (paragraphs.length === 0) {
           new Notice("Nothing readable found in this note.");
@@ -381,6 +433,7 @@ var require_voice = __commonJS({
           return;
         }
         this.stop();
+        this.activeFile = file;
         this.paragraphs = paragraphs;
         this.index = 0;
         this.playing = true;
@@ -397,6 +450,7 @@ var require_voice = __commonJS({
         this.playing = false;
         this.paused = false;
         this.loading = false;
+        this.activeFile = null;
         this.paragraphs = [];
         this.index = 0;
         if (this.audio) {
@@ -505,13 +559,14 @@ var require_voice = __commonJS({
         } catch (err) {
           if (token !== this.runToken) return;
           console.error("Standard Voice error:", err);
-          new Notice(`Standard Voice: ${err?.message || "ElevenLabs request failed"}`);
+          const providerLabel = this.settings.provider === "gemini" ? "Gemini" : "ElevenLabs";
+          new Notice(`Standard Voice: ${err?.message || `${providerLabel} request failed`}`);
           this.stop();
         }
       }
       playWithBrowserSpeech(text, token) {
         if (!("speechSynthesis" in window)) {
-          new Notice("Browser speech unavailable. Add an ElevenLabs API key.");
+          new Notice("Browser speech unavailable. Add a TTS API key in settings.");
           this.stop();
           return;
         }
@@ -533,9 +588,12 @@ var require_voice = __commonJS({
       hasActiveProviderKey() {
         return this.settings.provider === "gemini" ? Boolean(this.settings.geminiApiKey) : Boolean(this.settings.apiKey);
       }
-      async getParagraphCachePath(text) {
-        const cacheDir = (this.settings.cacheDir || `${this.plugin.manifest.dir}/cache`).replace(/^\/+|\/+$/g, "");
-        const isGemini = this.settings.provider === "gemini";
+      getCacheDir() {
+        return (this.settings.cacheDir || `${this.plugin.manifest.dir}/cache`).replace(/^\/+|\/+$/g, "");
+      }
+      async getParagraphCachePath(text, provider = this.settings.provider) {
+        const cacheDir = this.getCacheDir();
+        const isGemini = provider === "gemini";
         const key = isGemini ? `gemini-v2:${this.settings.geminiModel}:${this.settings.geminiVoice}:${text}` : `${this.settings.voiceId}:${this.settings.modelId}:fr:${text}`;
         const ext = isGemini ? "wav" : "mp3";
         const hash = await sha256Hex(key);
@@ -554,6 +612,9 @@ var require_voice = __commonJS({
         if (this.settings.useCache) {
           ({ cacheDir, cachePath, mimeType } = await this.getParagraphCachePath(text));
           if (await adapter.exists(cachePath)) {
+            if (this.activeFile) {
+              this.syncCachedTag(this.activeFile, true);
+            }
             return { buffer: await adapter.readBinary(cachePath), mimeType };
           }
         }
@@ -561,6 +622,7 @@ var require_voice = __commonJS({
         if (this.pendingFetches.has(dedupeKey)) {
           return this.pendingFetches.get(dedupeKey);
         }
+        const targetFile = this.activeFile;
         const promise = (async () => {
           const buffer = isGemini ? await this.fetchGeminiAudio(text) : await this.fetchElevenLabsAudio(text);
           if (cachePath) {
@@ -572,6 +634,9 @@ var require_voice = __commonJS({
             const el = this.findParagraphElement(view, text);
             if (el) el.setAttribute("data-stnd-voice-cached", "true");
             this.pillEl?.setAttribute("data-has-cache", "true");
+            if (targetFile) {
+              this.syncCachedTag(targetFile, true);
+            }
           }
           return { buffer, mimeType };
         })();
@@ -594,6 +659,38 @@ var require_voice = __commonJS({
           } catch {
             return;
           }
+        }
+      }
+      stopPreview() {
+        if (this.previewAudio) {
+          this.previewAudio.pause();
+          this.previewAudio.src = "";
+          this.previewAudio = null;
+        }
+        if (this.previewUrl) {
+          URL.revokeObjectURL(this.previewUrl);
+          this.previewUrl = null;
+        }
+      }
+      async previewVoice() {
+        if (!this.hasActiveProviderKey()) {
+          return { ok: false, message: "No API key configured for the selected provider." };
+        }
+        this.stopPreview();
+        const sample = "Bonjour Francis, voici un aper\xE7u de ma voix \xE0 vitesse normale.";
+        const isGemini = this.settings.provider === "gemini";
+        try {
+          const buffer = isGemini ? await this.fetchGeminiAudio(sample) : await this.fetchElevenLabsAudio(sample);
+          const blob = new Blob([buffer], { type: isGemini ? "audio/wav" : "audio/mpeg" });
+          this.previewUrl = URL.createObjectURL(blob);
+          const audio = new Audio(this.previewUrl);
+          audio.playbackRate = 1;
+          audio.onended = () => this.stopPreview();
+          this.previewAudio = audio;
+          await audio.play();
+          return { ok: true };
+        } catch (err) {
+          return { ok: false, message: err?.message || "Preview failed" };
         }
       }
       async testConnection() {
@@ -643,31 +740,23 @@ ${text}`
             }
           }
         });
-        const delays = [2e3, 4e3, 8e3];
-        for (let attempt = 0; attempt <= delays.length; attempt += 1) {
-          const res = await requestUrl({
-            url,
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body,
-            throw: false
-          });
-          if ((res.status === 429 || res.status >= 500) && attempt < delays.length) {
-            await new Promise((r) => setTimeout(r, delays[attempt]));
-            continue;
-          }
-          if (res.status >= 400) {
-            const msg = res.json?.error?.message || `Gemini HTTP ${res.status}`;
-            throw new Error(msg);
-          }
-          const inline = res.json?.candidates?.[0]?.content?.parts?.[0]?.inlineData;
-          if (!inline?.data) {
-            const reason = res.json?.candidates?.[0]?.finishReason || "no audio";
-            throw new Error(`Gemini returned no audio (${reason})`);
-          }
-          const pcm = base64ToUint8Array(inline.data);
-          return pcm16ToWav(pcm, 24e3);
+        const res = await requestWithRetry({
+          url,
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body
+        });
+        if (res.status >= 400) {
+          const msg = res.json?.error?.message || `Gemini HTTP ${res.status}`;
+          throw new Error(msg);
         }
+        const inline = res.json?.candidates?.[0]?.content?.parts?.[0]?.inlineData;
+        if (!inline?.data) {
+          const reason = res.json?.candidates?.[0]?.finishReason || "no audio";
+          throw new Error(`Gemini returned no audio (${reason})`);
+        }
+        const pcm = base64ToUint8Array(inline.data);
+        return pcm16ToWav(pcm, 24e3);
       }
       async fetchElevenLabsAudio(text) {
         const payload = {
@@ -682,7 +771,7 @@ ${text}`
         if (this.settings.modelId !== "eleven_multilingual_v2") {
           payload.language_code = "fr";
         }
-        const res = await requestUrl({
+        const res = await requestWithRetry({
           url: `https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(this.settings.voiceId)}?output_format=mp3_44100_128`,
           method: "POST",
           headers: {
@@ -693,7 +782,8 @@ ${text}`
           body: JSON.stringify(payload)
         });
         if (res.status >= 400) {
-          throw new Error(`HTTP ${res.status}`);
+          const msg = res.json?.detail?.message || `ElevenLabs HTTP ${res.status}`;
+          throw new Error(msg);
         }
         return res.arrayBuffer;
       }
@@ -797,7 +887,8 @@ ${text}`
       }
       renderStatus() {
         if (!this.statusEl) return;
-        this.statusEl.toggleClass("is-active", this.playing);
+        if (this.playing) this.statusEl.setAttribute("data-active", "true");
+        else this.statusEl.removeAttribute("data-active");
         this.statusEl.setText(this.playing ? "Voice \xB7 Playing" : "Voice");
       }
       clearHighlight() {
@@ -917,6 +1008,7 @@ ${text}`
         }
         this.resetCachedElements();
         this.updateCachedState();
+        await this.syncCachedTag(view.file, false);
         new Notice(
           removed > 0 ? `Cleared voice cache for this note (${removed} paragraph${removed > 1 ? "s" : ""}).` : "No cached audio for this note."
         );
@@ -924,10 +1016,78 @@ ${text}`
           await this.readCurrentNote();
         }
       }
+      /**
+       * Remove cached audio files that no longer match any paragraph in the vault
+       * for the configured Gemini and ElevenLabs voices.
+       */
+      async pruneOrphanedCache() {
+        const adapter = this.app.vault.adapter;
+        const cacheDir = this.getCacheDir();
+        if (!await adapter.exists(cacheDir)) {
+          new Notice("Voice cache folder is empty.");
+          return { removed: 0 };
+        }
+        const listing = await adapter.list(cacheDir);
+        const audioFiles = (listing.files || []).filter((p) => /\.(?:wav|mp3)$/i.test(p));
+        if (audioFiles.length === 0) {
+          new Notice("No cached audio files found.");
+          return { removed: 0 };
+        }
+        const activePaths = /* @__PURE__ */ new Set();
+        const files = this.app.vault.getMarkdownFiles();
+        for (const file of files) {
+          const raw = await this.app.vault.cachedRead(file);
+          const paragraphs = markdownToSpeechParagraphs(raw);
+          for (const text of paragraphs) {
+            const gemini = await this.getParagraphCachePath(text, "gemini");
+            const eleven = await this.getParagraphCachePath(text, "elevenlabs");
+            activePaths.add(gemini.cachePath);
+            activePaths.add(eleven.cachePath);
+          }
+        }
+        let removed = 0;
+        for (const filePath of audioFiles) {
+          if (!activePaths.has(filePath)) {
+            await adapter.remove(filePath);
+            removed += 1;
+          }
+        }
+        this.resetCachedElements();
+        this.updateCachedState();
+        new Notice(
+          removed > 0 ? `Pruned ${removed} orphaned audio file${removed > 1 ? "s" : ""} from cache.` : "Voice cache is already clean (0 orphaned files)."
+        );
+        return { removed };
+      }
+      /**
+       * Add or remove the `voice-cached` frontmatter tag so notes with cached audio can be queried in Obsidian Bases.
+       * @param {import("obsidian").TFile} file
+       * @param {boolean} present
+       */
+      async syncCachedTag(file, present) {
+        if (!file) return;
+        const tag = "voice-cached";
+        const cachedFm = this.app.metadataCache.getFileCache(file)?.frontmatter;
+        const existing = Array.isArray(cachedFm?.tags) ? cachedFm.tags : typeof cachedFm?.tags === "string" ? cachedFm.tags.split(/[,\s]+/).filter(Boolean) : [];
+        const hasTag = existing.includes(tag);
+        if (present === hasTag) return;
+        await this.app.fileManager.processFrontMatter(file, (fm) => {
+          const list = Array.isArray(fm.tags) ? fm.tags.filter(Boolean) : typeof fm.tags === "string" ? fm.tags.split(/[,\s]+/).filter(Boolean) : [];
+          if (present) {
+            if (!list.includes(tag)) list.push(tag);
+            fm.tags = list;
+          } else {
+            const filtered = list.filter((t) => t !== tag);
+            if (filtered.length > 0) fm.tags = filtered;
+            else if ("tags" in fm) fm.tags = [];
+          }
+        });
+      }
     };
     module2.exports = {
       VoiceFeature: VoiceFeature2,
-      DEFAULT_VOICE_SETTINGS
+      DEFAULT_VOICE_SETTINGS,
+      GEMINI_VOICES
     };
   }
 });
@@ -936,7 +1096,8 @@ ${text}`
 var require_settings = __commonJS({
   "src/features/settings/index.js"(exports2, module2) {
     "use strict";
-    var { PluginSettingTab, Setting } = require("obsidian");
+    var { Notice, PluginSettingTab, Setting } = require("obsidian");
+    var { GEMINI_VOICES } = require_voice();
     var StandardVoiceSettingTab2 = class extends PluginSettingTab {
       constructor(app, plugin) {
         super(app, plugin);
@@ -964,10 +1125,22 @@ var require_settings = __commonJS({
               await this.plugin.saveSettings();
             });
           });
-          new Setting(containerEl).setName("Gemini voice").setDesc("Prebuilt Gemini voice.").addDropdown(
-            (dropdown) => dropdown.addOption("Aoede", "Aoede (Breezy, warm)").addOption("Kore", "Kore (Firm, clear)").addOption("Leda", "Leda (Youthful, soft)").addOption("Zephyr", "Zephyr (Bright)").setValue(voice.geminiVoice || "Aoede").onChange(async (value) => {
+          new Setting(containerEl).setName("Gemini voice").setDesc("30 prebuilt Gemini voices. Click Preview to test at 1.0x speed.").addDropdown((dropdown) => {
+            for (const v of GEMINI_VOICES) {
+              dropdown.addOption(v.id, v.label);
+            }
+            dropdown.setValue(voice.geminiVoice || "Aoede").onChange(async (value) => {
               voice.geminiVoice = value;
               await this.plugin.saveSettings();
+            });
+          }).addButton(
+            (btn) => btn.setButtonText("Preview").onClick(async () => {
+              btn.setDisabled(true);
+              btn.setButtonText("Playing\u2026");
+              const res = await this.plugin.voice.previewVoice();
+              if (!res.ok) new Notice(`Standard Voice: ${res.message}`);
+              btn.setButtonText("Preview");
+              btn.setDisabled(false);
             })
           );
         } else {
@@ -1017,6 +1190,15 @@ var require_settings = __commonJS({
             (text) => text.setPlaceholder("Kernel/voice-cache").setValue(voice.cacheDir ?? "Kernel/voice-cache").onChange(async (value) => {
               voice.cacheDir = value.trim().replace(/^\/+|\/+$/g, "");
               await this.plugin.saveSettings();
+            })
+          );
+          new Setting(containerEl).setName("Prune orphaned cache").setDesc("Delete cached audio files that no longer match any paragraph in your vault.").addButton(
+            (btn) => btn.setButtonText("Prune now").onClick(async () => {
+              btn.setDisabled(true);
+              btn.setButtonText("Scanning\u2026");
+              await this.plugin.voice.pruneOrphanedCache();
+              btn.setButtonText("Prune now");
+              btn.setDisabled(false);
             })
           );
         }

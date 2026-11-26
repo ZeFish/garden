@@ -2,7 +2,7 @@
 title: "@stnd/themes"
 aliases: []
 created: 2026-07-04 23:28
-modified: 2026-10-18T04:30:00.000Z
+modified: 2026-11-24T17:36:00.000Z
 last_audited: 2026-07-14
 audit_interval_days: 90
 next_audit: 2026-10-12
@@ -28,7 +28,7 @@ Temperaments and design variations for the Standard Ecosystem.
 
 ## ELI5
 
-A theme is a personality you can put on a site: colors, fonts, mood. Each one lives in its own folder with one file that holds all its actual values (`tokens.yaml`) — edit that file, run one command, and every format that theme ships in (web CSS, the Obsidian vault note, Zed/VS Code editor themes, even Reveal’s Swift code) regenerates from it. You never hand-edit a generated file.
+A theme is a personality you can put on a site: colors, fonts, mood. Each one lives in its own folder with a single canonical Markdown note (`<theme-name>.md`, `type: theme`) that holds flat root frontmatter tokens and optional standard CSS blocks — edit that note, run one command, and every format that theme ships in (generated `.scss`, `index.module.js`, Zed/VS Code editor themes, Home Assistant, and Reveal) regenerates from it, while Obsidian consumes `<theme-name>.md` natively. You never hand-edit a generated file.
 
 **Use an existing theme on your site:**
 
@@ -37,7 +37,7 @@ A theme is a personality you can put on a site: colors, fonts, mood. Each one li
 standard({ moduleLoad: ["@stnd/themes/editorial"] });
 ```
 
-**Make a new theme:** copy an existing theme folder, edit `tokens.yaml`, run `node packages/themes/_scripts/build.js <theme-name>`. See “Creating a Theme” below for the 3-file recipe.
+**Make a new theme:** copy an existing `<theme-name>.md` into a new folder, edit the frontmatter tokens and CSS fences, and run `node packages/themes/_scripts/build.js <theme-name>`. See “Creating a Theme” below for the file-over-app recipe.
 
 ## Overview
 
@@ -95,81 +95,59 @@ To add a new theme to the Standard Ecosystem, create a new directory under `pack
 
 ### 1. Structure of a Theme Folder
 
-Every working theme ships with **3 core files** (`register.js` and `actions.js` are optional extension points not required by standard themes):
+Every working theme has **one canonical human-authored file** (`<theme-name>.md`), from which the build script generates `<theme-name>.scss`, `index.module.js`, and target configs (`register.js` and `actions.js` are optional extension points not required by standard themes):
 
 ```text
 packages/themes/<theme-name>/
-├── tokens.yaml              # Canonical design token values (Single Source of Truth)
-├── index.module.js          # Module registration and dependencies
-└── <theme-name>.scss        # Generated token block (spliced in by the build script)
-                              #   + web-only layout overrides below it
+├── <theme-name>.md          # Canonical file-over-app source (Single Source of Truth)
+├── <theme-name>.scss        # Auto-generated SCSS for web apps
+├── index.module.js          # Auto-generated module registration & font dependencies
+└── generated/               # Auto-generated target configs (homeassistant, reveal, vscode, zed)
 ```
 
-### 2. File Specifications
+### 2. File Specification: `<theme-name>.md`
 
-#### `tokens.yaml`
-Specifies metadata and token values. Web-only structural CSS must stay in the `.scss` file.
+Author metadata (`type: theme`, `theme`, `title`, `fonts`, optional `selector`, optional `scss-imports`), flat root design tokens, and optional standard CSS rules inside fenced code blocks:
 
-```yaml
-meta:
-  id: reveal
-  label: Reveal
-  selector: |-
-    :root[data-theme="reveal"],
-    [data-theme="reveal"]
-  fonts:
-    - "@stnd/fonts/din-condensed"
-    - "@stnd/fonts/inter"
-tokens:
-  color-light-background: "#fdfdfc"
-  color-light-foreground: "#212121"
-  color-accent: "#d6202c"
-  font-text: '"Inter", sans-serif'
-  font-header: '"DIN Condensed", sans-serif'
-  line-height: "1.2"
+```markdown
+---
+type: theme
+theme: reveal
+title: Reveal
+description: Registers the Reveal theme.
+fonts:
+  - "@stnd/fonts/din-condensed"
+  - "@stnd/fonts/inter"
+color-light-background: "#fdfdfc"
+color-light-foreground: "#212121"
+color-accent: "#d6202c"
+font-text: '"Inter", sans-serif'
+font-header: '"DIN Condensed", sans-serif'
+line-height: "1.2"
+---
+
+```css
+background: var(--color-background);
+h1 {
+  font-family: var(--font-header);
+  text-transform: uppercase;
+}
+```
 ```
 
-After creating or updating `tokens.yaml`, run the theme compiler from `packages/themes/`:
+- **Flat root tokens**: Every non-metadata YAML key at root is emitted as `--<key>: <value>` inside the theme selector.
+- **```` ```css ```` blocks**: Layout overrides and structural rules scoped automatically to the theme selector (`selector` frontmatter or `:root[data-theme="<theme>"], [data-theme="<theme>"]`) in `<theme-name>.scss`, and mapped to `.stnd-adapter[data-stnd-theme="<theme>"]` in Obsidian.
+- **```` ```css global ```` blocks**: Top-level rules emitted outside the theme selector (such as `@font-face` or `@media` queries).
+
+After creating or updating `<theme-name>.md`, run the theme compiler from `packages/themes/`:
 
 ```bash
 node _scripts/build.js <theme-name>
 ```
 
 Running this script performs two operations automatically:
-1. **In-place SCSS splice**: Injects the generated `--token: value;` declarations directly into `<theme-name>.scss` between the `/* TOKENS.YAML ADAPTER BEGIN/END */` markers (no separate `_tokens.generated.scss` file or `@use` statement required).
-2. **Multi-target export**: Writes cross-platform theme artifacts into `<theme-name>/generated/` (Obsidian note, VS Code theme, Zed theme, Reveal Swift, and Home Assistant YAML).
-
-#### `<theme-name>.scss`
-Start the file with just the empty marker pair — the build script fills it in. Everything *after* the `END` marker is yours: layout overrides, theme-specific aesthetics, component-level rules scoped to the theme's own selector.
-
-```scss
-/* TOKENS.YAML ADAPTER BEGIN */
-/* TOKENS.YAML ADAPTER END */
-
-[data-theme="reveal"] {
-  background: var(--color-background);
-  h1 {
-    font-family: var(--font-header);
-    text-transform: uppercase;
-  }
-}
-```
-
-#### `index.module.js`
-The module declaration. Defines styles and registers the font packages as dependencies so the loader loads them automatically.
-
-```javascript
-export default {
-  id: "theme-<theme-name>",
-  name: "Stnd :: Theme :: <Label>",
-  description: "Registers the <Label> theme.",
-  meta: { type: "theme", themeId: "<theme-name>", label: "<Label>" },
-  styles: ["./<theme-name>.scss"],
-  dependencies: [
-    "@stnd/fonts/<font-package-name>"
-  ],
-};
-```
+1. **Regenerates `<theme-name>.scss` and `index.module.js`**: Emits the full SCSS (with an `AUTO-GENERATED` header banner) and module manifest linking declared `fonts` dependencies.
+2. **Multi-target export**: Writes cross-platform theme artifacts into `<theme-name>/generated/` (VS Code theme, Zed theme, Reveal Swift, and Home Assistant YAML). Obsidian reads `<theme-name>.md` directly without a separate generated adapter.
 
 #### `register.js` *(optional — not yet used by any shipped theme)*
 Exposes metadata used by the editor/UI theme dropdowns.
@@ -219,39 +197,13 @@ To make the theme available in the loader and workspace, you **must** add it to 
   ]
 ```
 
-## Source of truth & the sync tools
+## Source of truth & the build pipeline
 
-**`<theme>/tokens.yaml` is the ONE source of token values.** `packages/themes/_scripts/build.js` splices generated CSS variables into `<theme>.scss` and exports multi-target artifacts. Both web and Obsidian consumers sit downstream: the **web** uses `@stnd/themes` directly, and the **Obsidian plugin** bundles `themes.generated.js` (built from these same stylesheets by `apps/stnd-obsidian/build.js`). Edit `tokens.yaml`, never a generated block.
-
-### Bidirectional Synchronization Tools
-
-The historical design drift between Francis’s hand-maintained vault notes at `Kernel/Themes/*` and the package’s canonical codebase has been resolved. Two powerful automation scripts have been added under `packages/themes/tools/` to enable seamless bidirectional syncing:
-
-#### 1. Export package themes to your vault
-To populate your vault’s `Kernel/Themes/` folder with themes from the package (without overwriting any of your existing custom vault themes):
-
-```bash
-node packages/themes/tools/convert-themes-to-vault.js
-```
-
-This parses each package’s `tokens.yaml` and `.scss` overrides, generates clean Obsidian-friendly theme notes with frontmatter metadata, embeds, and nesting, and writes them into your vault.
-
-#### 2. Import vault modifications back to the package
-If you edited design tokens or custom styling rules directly inside your Obsidian vault and want to merge those changes back into the package (centralizing them in git):
-
-```bash
-node packages/themes/tools/sync-vault-to-packages.js
-```
-
-This tool:
-- Scans `Kernel/Themes/*.md` files in your vault that match a package theme name.
-- Parses the CSS code block, separating the CSS variables (design tokens) from custom rule selectors.
-- Merges the updated design tokens back into the package’s `tokens.yaml`.
-- Un-indents and updates the package’s `<theme>.scss` with the custom layout rules.
+**`<theme>/<theme>.md` (`type: theme`) is the ONE canonical source of every theme.** `packages/themes/_scripts/build.js` generates `<theme>.scss`, `index.module.js`, and multi-target artifacts from it. Web apps consume `<theme>.scss` via `@stnd/themes`, **Obsidian (`apps/obsidian-standard-garden`)** compiles Core `.md` themes directly into `themes.generated.js` at build time and compiles vault `type: theme` notes natively at runtime, and `node scripts/sync-vault-assets.mjs` copies `atelier/themes/*/<name>.md` directly into `Atelier/Kernel/Themes/`. Edit `<theme>.md`, never a generated file.
 
 ### The `_scripts/build.js` pipeline — multi-target theme codegen
 
-`packages/themes/_scripts/build.js` turns every theme’s `tokens.yaml` into both web SCSS and **non-web** target formats via a modular adapter-per-target system. Same rule as everywhere else in this package — **`tokens.yaml` is the one source of truth; every file under a theme’s `generated/` folder is overwritten on the next run, never hand-edited.**
+`packages/themes/_scripts/build.js` compiles every `<theme>/<theme>.md` into both web SCSS and **non-web** target formats via a modular adapter-per-target system across `packages/themes/` and `atelier/themes/`. Every generated `.scss`, `index.module.js`, and file under `generated/` is overwritten on the next run — never hand-edit generated outputs.
 
 ```bash
 node packages/themes/_scripts/build.js            # every theme, every adapter
@@ -265,32 +217,52 @@ For each theme, this writes into `<theme>/generated/<adapter-name>/`:
 | `reveal` | `Theme.swift` (`Palette`/`Typo`/`Rhythm`) | `apps/reveal` — see below |
 | `zed` | a Zed editor theme JSON | Zed’s theme picker |
 | `vscode` | a VS Code theme extension | VS Code’s theme picker |
-| `obsidian` | an Obsidian-flavoured theme note | the vault |
 | `homeassistant` | a Home Assistant theme YAML | Home Assistant |
 
-Adding a target = adding one file to `scripts/adapters/<name>.js` exporting a `build(config, options)` function — `build.js` discovers and runs every adapter against every theme automatically, no registration step.
+Adding a target = adding one file to `_scripts/adapters/<name>.js` exporting a `build(config, options)` function — `build.js` discovers and runs every adapter against every theme automatically, no registration step.
 
 #### Native App Integration (`apps/reveal`)
 
-- **Symlinked Swift output**: `apps/reveal/Sources/Reveal/Theme.swift` is a symlink to `packages/themes/reveal/generated/reveal/Theme.swift`, so `swift build` compiles straight through the generated output. Tune Reveal's palette in `packages/themes/reveal/tokens.yaml` and re-run `node packages/themes/_scripts/build.js reveal` — never edit `Theme.swift` by hand.
+- **Symlinked Swift output**: `apps/reveal/Sources/Reveal/Theme.swift` is a symlink to `packages/themes/reveal/generated/reveal/Theme.swift`, so `swift build` compiles straight through the generated output. Tune Reveal's palette in `atelier/themes/reveal/reveal.md` or `packages/themes/` and re-run `node packages/themes/_scripts/build.js` — never edit `Theme.swift` by hand.
 - **Scheme-agnostic token fallback**: Tokens like `color-accent` can be defined as a single scheme-agnostic value (e.g. Reveal's Leica-red accent in both light and dark modes) or split into `color-light-*` / `color-dark-*`. The compiler falls back to the unprefixed key whenever a scheme-specific key is omitted.
-- **App-specific surface tokens**: Reveal-specific tokens (`color-{light,dark}-elevated`, `color-{light,dark}-photoFrame`) are read directly from `tokens.yaml` when present, and automatically approximated from the background for themes that omit them.
+- **App-specific surface tokens**: Reveal-specific tokens (`color-{light,dark}-elevated`, `color-{light,dark}-photoFrame`) are read directly from frontmatter when present, and automatically approximated from the background for themes that omit them.
 
-After running either tool, simply rebuild the Obsidian plugin to package the latest themes:
+After editing a Core theme's `.md` file, rebuild the Obsidian plugin to package the updated themes:
 
 ```bash
-# In apps/stnd-obsidian
-pnpm run build
+pnpm --filter standard-garden build
 ```
+
+### Daily Workflow
+
+Edit only `<name>.md` (`packages/themes/<name>/<name>.md` for Core themes, `atelier/themes/<name>/<name>.md` for Atelier themes) — never hand-edit `<name>.scss`, `index.module.js`, or `generated/*`.
+
+- **During `pnpm dev` on any Standard Astro app**: `@stnd/core` automatically watches every loaded `<name>.md` file, rebuilds stale themes on startup, recompiles on save (triggering live CSS HMR), and syncs edited Atelier themes directly into `Atelier/Kernel/Themes/`. No separate theme watcher terminal is needed.
+- **Standalone / manual commands**:
+
+```bash
+# 1. Compile themes manually (one, all, or standalone watch)
+node packages/themes/_scripts/build.js <theme-name>
+pnpm --filter @stnd/themes build:themes
+node packages/themes/_scripts/watch.js
+
+# 2. Propagate to Obsidian & Reveal
+pnpm sync:vault                                        # Full sync of Atelier fonts & themes -> Atelier/Kernel/
+pnpm --filter standard-garden build                    # Core themes -> Obsidian plugin bundle + reload
+node apps/reveal/scripts/generate-garden-themes.mjs    # Refresh Reveal's theme picker
+
+# 3. Verify WCAG contrast, surface ladder, and redundant token checks (or run `pnpm build` for everything)
+pnpm test:styles
+```
+
+To prototype a theme directly inside Obsidian without touching the repo, create any note in your vault with `type: theme` and flat root tokens in its frontmatter — `standard-garden` discovers and compiles it natively on the fly.
 
 ## Notes / Observations
 
-- `federal` (stnd.build's own 1970s-standards-manual identity, added
-  2026-07-07) is a clean, current example of the real 3-file pattern above —   a good one to copy when starting a new theme. It also proves the base   engine's `--color-red/yellow/green` derivation: the theme sets only   `foreground`/`background`/`accent`/`border`/`surface`/`subtle`/`muted`, and   `@stnd/styles` derives the semantic states from the foreground's hue —   no need to hand-write `oklch(from ...)` formulas per theme.
+- `federal` (stnd.build's own 1970s-standards-manual identity) demonstrates the base engine's `--color-red/yellow/green` derivation: the theme sets only `foreground`/`background`/`accent`/`border`/`surface`/`subtle`/`muted` in frontmatter, and `@stnd/styles` derives the semantic states from the foreground's hue — no need to hand-write `oklch(from ...)` formulas per theme.
 
 ## Todo
 
 - [ ] **Themes product decision (to discuss)** — Francis creates a lot of them (10+), and loves doing so. Do we let users create their own (feature)? Do we ship all themes but only document ~6 of them? How do we manage curation vs. infinity? [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: framework]
 - [ ] **Terminology** — Keep *“theme”* (like the frontmatter `theme:`) rather than *“temperament”*. Align the documentation once confirmed. [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: framework]
-- [ ] **Theme creation/editing UX** (the next fun project) — a visual tool to [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: framework]
-      author/tweak `tokens.yaml` live instead of hand-editing YAML. Ties directly       into `@stnd/workshop`‘s live token inspector — that’s probably the starting point.
+- [ ] **Theme creation/editing UX** (the next fun project) — a visual tool to author/tweak `<theme>.md` frontmatter tokens live instead of hand-editing YAML, directly in Obsidian or `@stnd/workshop`’s live token inspector. [priority:: 3] [token_scale:: 3] [created:: 2026-07-14] [area:: framework]

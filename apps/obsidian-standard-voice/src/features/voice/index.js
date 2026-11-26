@@ -19,6 +19,39 @@ const DEFAULT_VOICE_SETTINGS = {
 
 const SPEED_PRESETS = [0.9, 1.0, 1.1, 1.25];
 
+const GEMINI_VOICES = [
+  { id: "Aoede", label: "Aoede — Breezy" },
+  { id: "Achernar", label: "Achernar — Soft" },
+  { id: "Achird", label: "Achird" },
+  { id: "Algenib", label: "Algenib — Gravelly" },
+  { id: "Algieba", label: "Algieba — Smooth" },
+  { id: "Alnilam", label: "Alnilam — Firm" },
+  { id: "Autonoe", label: "Autonoe — Bright" },
+  { id: "Callirrhoe", label: "Callirrhoe — Easy-going" },
+  { id: "Charon", label: "Charon — Informative" },
+  { id: "Despina", label: "Despina — Smooth" },
+  { id: "Enceladus", label: "Enceladus — Breathy" },
+  { id: "Erinome", label: "Erinome — Clear" },
+  { id: "Fenrir", label: "Fenrir — Excitable" },
+  { id: "Gacrux", label: "Gacrux" },
+  { id: "Iapetus", label: "Iapetus — Clear" },
+  { id: "Kore", label: "Kore — Firm" },
+  { id: "Laomedeia", label: "Laomedeia — Upbeat" },
+  { id: "Leda", label: "Leda — Youthful" },
+  { id: "Orus", label: "Orus — Firm" },
+  { id: "Puck", label: "Puck — Upbeat" },
+  { id: "Pulcherrima", label: "Pulcherrima" },
+  { id: "Rasalgethi", label: "Rasalgethi — Informative" },
+  { id: "Sadachbia", label: "Sadachbia" },
+  { id: "Sadaltager", label: "Sadaltager" },
+  { id: "Schedar", label: "Schedar — Even" },
+  { id: "Sulafat", label: "Sulafat" },
+  { id: "Umbriel", label: "Umbriel — Easy-going" },
+  { id: "Vindemiatrix", label: "Vindemiatrix" },
+  { id: "Zephyr", label: "Zephyr — Bright" },
+  { id: "Zubenelgenubi", label: "Zubenelgenubi" },
+];
+
 async function sha256Hex(text) {
   const data = new TextEncoder().encode(text);
   const digest = await crypto.subtle.digest("SHA-256", data);
@@ -69,6 +102,23 @@ function base64ToUint8Array(base64) {
   return bytes;
 }
 
+const RETRY_DELAYS_MS = [2000, 4000, 8000];
+
+/**
+ * Execute an Obsidian requestUrl call with exponential backoff on 429 and 5xx responses.
+ * @param {import("obsidian").RequestUrlParam} options
+ */
+async function requestWithRetry(options) {
+  for (let attempt = 0; attempt <= RETRY_DELAYS_MS.length; attempt += 1) {
+    const res = await requestUrl({ ...options, throw: false });
+    if ((res.status === 429 || res.status >= 500) && attempt < RETRY_DELAYS_MS.length) {
+      await new Promise((resolve) => setTimeout(resolve, RETRY_DELAYS_MS[attempt]));
+      continue;
+    }
+    return res;
+  }
+}
+
 class VoiceFeature {
   constructor(app, plugin) {
     this.app = app;
@@ -84,9 +134,12 @@ class VoiceFeature {
     this.paused = false;
     this.loading = false;
     this.runToken = 0;
+    this.activeFile = null;
 
     this.audio = null;
     this.objectUrl = null;
+    this.previewAudio = null;
+    this.previewUrl = null;
     this.wakeLock = null;
     this.pendingFetches = new Map();
     this.statusEl = null;
@@ -106,13 +159,13 @@ class VoiceFeature {
     this.plugin.addCommand({
       id: "read-selection",
       name: "Read selection aloud",
-      editorCallback: (editor) => {
+      editorCallback: (editor, ctx) => {
         const selected = editor.getSelection();
         if (!selected) {
           new Notice("Select text first, or run 'Read current note aloud'.");
           return;
         }
-        this.startReading(selected);
+        this.startReading(selected, ctx?.file || null);
       },
     });
 
@@ -132,6 +185,12 @@ class VoiceFeature {
       id: "clear-note-cache",
       name: "Clear voice cache for current note",
       callback: () => this.clearCurrentNoteCache(),
+    });
+
+    this.plugin.addCommand({
+      id: "prune-cache",
+      name: "Prune orphaned voice cache",
+      callback: () => this.pruneOrphanedCache(),
     });
 
     this.statusEl = this.plugin.addStatusBarItem();
@@ -174,6 +233,7 @@ class VoiceFeature {
 
   async unload() {
     this.stop();
+    this.stopPreview();
     this.removePill();
     this.statusEl?.remove();
     this.statusEl = null;
@@ -186,10 +246,10 @@ class VoiceFeature {
       return;
     }
     const raw = await this.app.vault.read(view.file);
-    await this.startReading(raw);
+    await this.startReading(raw, view.file);
   }
 
-  async startReading(markdown) {
+  async startReading(markdown, file = null) {
     const paragraphs = markdownToSpeechParagraphs(markdown);
     if (paragraphs.length === 0) {
       new Notice("Nothing readable found in this note.");
@@ -203,6 +263,7 @@ class VoiceFeature {
     }
 
     this.stop();
+    this.activeFile = file;
     this.paragraphs = paragraphs;
     this.index = 0;
     this.playing = true;
@@ -221,6 +282,7 @@ class VoiceFeature {
     this.playing = false;
     this.paused = false;
     this.loading = false;
+    this.activeFile = null;
     this.paragraphs = [];
     this.index = 0;
 
@@ -343,14 +405,15 @@ class VoiceFeature {
     } catch (err) {
       if (token !== this.runToken) return;
       console.error("Standard Voice error:", err);
-      new Notice(`Standard Voice: ${err?.message || "ElevenLabs request failed"}`);
+      const providerLabel = this.settings.provider === "gemini" ? "Gemini" : "ElevenLabs";
+      new Notice(`Standard Voice: ${err?.message || `${providerLabel} request failed`}`);
       this.stop();
     }
   }
 
   playWithBrowserSpeech(text, token) {
     if (!("speechSynthesis" in window)) {
-      new Notice("Browser speech unavailable. Add an ElevenLabs API key.");
+      new Notice("Browser speech unavailable. Add a TTS API key in settings.");
       this.stop();
       return;
     }
@@ -377,11 +440,15 @@ class VoiceFeature {
       : Boolean(this.settings.apiKey);
   }
 
-  async getParagraphCachePath(text) {
-    const cacheDir = (
+  getCacheDir() {
+    return (
       this.settings.cacheDir || `${this.plugin.manifest.dir}/cache`
     ).replace(/^\/+|\/+$/g, "");
-    const isGemini = this.settings.provider === "gemini";
+  }
+
+  async getParagraphCachePath(text, provider = this.settings.provider) {
+    const cacheDir = this.getCacheDir();
+    const isGemini = provider === "gemini";
     const key = isGemini
       ? `gemini-v2:${this.settings.geminiModel}:${this.settings.geminiVoice}:${text}`
       : `${this.settings.voiceId}:${this.settings.modelId}:fr:${text}`;
@@ -404,6 +471,9 @@ class VoiceFeature {
     if (this.settings.useCache) {
       ({ cacheDir, cachePath, mimeType } = await this.getParagraphCachePath(text));
       if (await adapter.exists(cachePath)) {
+        if (this.activeFile) {
+          this.syncCachedTag(this.activeFile, true);
+        }
         return { buffer: await adapter.readBinary(cachePath), mimeType };
       }
     }
@@ -413,6 +483,7 @@ class VoiceFeature {
       return this.pendingFetches.get(dedupeKey);
     }
 
+    const targetFile = this.activeFile;
     const promise = (async () => {
       const buffer = isGemini
         ? await this.fetchGeminiAudio(text)
@@ -427,6 +498,9 @@ class VoiceFeature {
         const el = this.findParagraphElement(view, text);
         if (el) el.setAttribute("data-stnd-voice-cached", "true");
         this.pillEl?.setAttribute("data-has-cache", "true");
+        if (targetFile) {
+          this.syncCachedTag(targetFile, true);
+        }
       }
       return { buffer, mimeType };
     })();
@@ -451,6 +525,42 @@ class VoiceFeature {
       } catch {
         return;
       }
+    }
+  }
+
+  stopPreview() {
+    if (this.previewAudio) {
+      this.previewAudio.pause();
+      this.previewAudio.src = "";
+      this.previewAudio = null;
+    }
+    if (this.previewUrl) {
+      URL.revokeObjectURL(this.previewUrl);
+      this.previewUrl = null;
+    }
+  }
+
+  async previewVoice() {
+    if (!this.hasActiveProviderKey()) {
+      return { ok: false, message: "No API key configured for the selected provider." };
+    }
+    this.stopPreview();
+    const sample = "Bonjour Francis, voici un aperçu de ma voix à vitesse normale.";
+    const isGemini = this.settings.provider === "gemini";
+    try {
+      const buffer = isGemini
+        ? await this.fetchGeminiAudio(sample)
+        : await this.fetchElevenLabsAudio(sample);
+      const blob = new Blob([buffer], { type: isGemini ? "audio/wav" : "audio/mpeg" });
+      this.previewUrl = URL.createObjectURL(blob);
+      const audio = new Audio(this.previewUrl);
+      audio.playbackRate = 1.0;
+      audio.onended = () => this.stopPreview();
+      this.previewAudio = audio;
+      await audio.play();
+      return { ok: true };
+    } catch (err) {
+      return { ok: false, message: err?.message || "Preview failed" };
     }
   }
 
@@ -501,34 +611,25 @@ class VoiceFeature {
       },
     });
 
-    const delays = [2000, 4000, 8000];
-    for (let attempt = 0; attempt <= delays.length; attempt += 1) {
-      const res = await requestUrl({
-        url,
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body,
-        throw: false,
-      });
+    const res = await requestWithRetry({
+      url,
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body,
+    });
 
-      if ((res.status === 429 || res.status >= 500) && attempt < delays.length) {
-        await new Promise((r) => setTimeout(r, delays[attempt]));
-        continue;
-      }
-
-      if (res.status >= 400) {
-        const msg = res.json?.error?.message || `Gemini HTTP ${res.status}`;
-        throw new Error(msg);
-      }
-
-      const inline = res.json?.candidates?.[0]?.content?.parts?.[0]?.inlineData;
-      if (!inline?.data) {
-        const reason = res.json?.candidates?.[0]?.finishReason || "no audio";
-        throw new Error(`Gemini returned no audio (${reason})`);
-      }
-      const pcm = base64ToUint8Array(inline.data);
-      return pcm16ToWav(pcm, 24000);
+    if (res.status >= 400) {
+      const msg = res.json?.error?.message || `Gemini HTTP ${res.status}`;
+      throw new Error(msg);
     }
+
+    const inline = res.json?.candidates?.[0]?.content?.parts?.[0]?.inlineData;
+    if (!inline?.data) {
+      const reason = res.json?.candidates?.[0]?.finishReason || "no audio";
+      throw new Error(`Gemini returned no audio (${reason})`);
+    }
+    const pcm = base64ToUint8Array(inline.data);
+    return pcm16ToWav(pcm, 24000);
   }
 
   async fetchElevenLabsAudio(text) {
@@ -545,7 +646,7 @@ class VoiceFeature {
       payload.language_code = "fr";
     }
 
-    const res = await requestUrl({
+    const res = await requestWithRetry({
       url: `https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(this.settings.voiceId)}?output_format=mp3_44100_128`,
       method: "POST",
       headers: {
@@ -557,7 +658,8 @@ class VoiceFeature {
     });
 
     if (res.status >= 400) {
-      throw new Error(`HTTP ${res.status}`);
+      const msg = res.json?.detail?.message || `ElevenLabs HTTP ${res.status}`;
+      throw new Error(msg);
     }
 
     return res.arrayBuffer;
@@ -681,7 +783,8 @@ class VoiceFeature {
 
   renderStatus() {
     if (!this.statusEl) return;
-    this.statusEl.toggleClass("is-active", this.playing);
+    if (this.playing) this.statusEl.setAttribute("data-active", "true");
+    else this.statusEl.removeAttribute("data-active");
     this.statusEl.setText(this.playing ? "Voice · Playing" : "Voice");
   }
 
@@ -840,6 +943,7 @@ class VoiceFeature {
 
     this.resetCachedElements();
     this.updateCachedState();
+    await this.syncCachedTag(view.file, false);
     new Notice(
       removed > 0
         ? `Cleared voice cache for this note (${removed} paragraph${removed > 1 ? "s" : ""}).`
@@ -850,9 +954,95 @@ class VoiceFeature {
       await this.readCurrentNote();
     }
   }
+
+  /**
+   * Remove cached audio files that no longer match any paragraph in the vault
+   * for the configured Gemini and ElevenLabs voices.
+   */
+  async pruneOrphanedCache() {
+    const adapter = this.app.vault.adapter;
+    const cacheDir = this.getCacheDir();
+    if (!(await adapter.exists(cacheDir))) {
+      new Notice("Voice cache folder is empty.");
+      return { removed: 0 };
+    }
+
+    const listing = await adapter.list(cacheDir);
+    const audioFiles = (listing.files || []).filter((p) => /\.(?:wav|mp3)$/i.test(p));
+    if (audioFiles.length === 0) {
+      new Notice("No cached audio files found.");
+      return { removed: 0 };
+    }
+
+    const activePaths = new Set();
+    const files = this.app.vault.getMarkdownFiles();
+    for (const file of files) {
+      const raw = await this.app.vault.cachedRead(file);
+      const paragraphs = markdownToSpeechParagraphs(raw);
+      for (const text of paragraphs) {
+        const gemini = await this.getParagraphCachePath(text, "gemini");
+        const eleven = await this.getParagraphCachePath(text, "elevenlabs");
+        activePaths.add(gemini.cachePath);
+        activePaths.add(eleven.cachePath);
+      }
+    }
+
+    let removed = 0;
+    for (const filePath of audioFiles) {
+      if (!activePaths.has(filePath)) {
+        await adapter.remove(filePath);
+        removed += 1;
+      }
+    }
+
+    this.resetCachedElements();
+    this.updateCachedState();
+    new Notice(
+      removed > 0
+        ? `Pruned ${removed} orphaned audio file${removed > 1 ? "s" : ""} from cache.`
+        : "Voice cache is already clean (0 orphaned files).",
+    );
+    return { removed };
+  }
+
+  /**
+   * Add or remove the `voice-cached` frontmatter tag so notes with cached audio can be queried in Obsidian Bases.
+   * @param {import("obsidian").TFile} file
+   * @param {boolean} present
+   */
+  async syncCachedTag(file, present) {
+    if (!file) return;
+    const tag = "voice-cached";
+    const cachedFm = this.app.metadataCache.getFileCache(file)?.frontmatter;
+    const existing = Array.isArray(cachedFm?.tags)
+      ? cachedFm.tags
+      : typeof cachedFm?.tags === "string"
+        ? cachedFm.tags.split(/[,\s]+/).filter(Boolean)
+        : [];
+    const hasTag = existing.includes(tag);
+    if (present === hasTag) return;
+
+    await this.app.fileManager.processFrontMatter(file, (fm) => {
+      const list = Array.isArray(fm.tags)
+        ? fm.tags.filter(Boolean)
+        : typeof fm.tags === "string"
+          ? fm.tags.split(/[,\s]+/).filter(Boolean)
+          : [];
+
+      if (present) {
+        if (!list.includes(tag)) list.push(tag);
+        fm.tags = list;
+      } else {
+        const filtered = list.filter((t) => t !== tag);
+        if (filtered.length > 0) fm.tags = filtered;
+        else if ("tags" in fm) fm.tags = [];
+      }
+    });
+  }
 }
 
 module.exports = {
   VoiceFeature,
   DEFAULT_VOICE_SETTINGS,
+  GEMINI_VOICES,
 };

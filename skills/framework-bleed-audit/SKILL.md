@@ -13,7 +13,7 @@ Hunt for **assumption bleed** in shared code: any place where one app's identity
 - A **new app** was added to `apps/` (every new consumer is a fresh chance for old assumptions to surface).
 - A module is being **promoted** from an app into `packages/` or `packages/modules/`.
 - A bug smells like "works in stnd.gd, breaks elsewhere."
-- Periodic framework health review (pair with the `audit-dashboard` skill's cadence fields).
+- Periodic framework health review (pair with the root `README.md` section `### Audit cadence & task metadata` — `last_audited`, `audit_interval_days`, `next_audit`, `audit_priority`).
 
 ## Inputs
 

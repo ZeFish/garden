@@ -31,7 +31,7 @@ function build(config, options) {
     const lightFg = config.light.colors.foreground || '#000000';
     // `elevated`/`photoFrame` are Reveal-only extras (a photo-culling app needs
     // these; a note theme doesn't) — prefer an explicit token when the theme
-    // defines one (Reveal's own tokens.yaml does, so its hand-tuned "quiet
+    // defines one (Reveal's own reveal.md does, so its hand-tuned "quiet
     // groove" survives regeneration exactly), else fall back to a lighten/
     // darken guess off the background for any theme that doesn't.
     const lightElevated = rawTokens['color-light-elevated'] || '#ffffff';

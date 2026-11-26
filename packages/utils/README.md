@@ -2,7 +2,7 @@
 title: "@stnd/utils"
 aliases: []
 created: 2026-07-05 07:47
-modified: 2026-09-16T18:33:33.247Z
+modified: 2026-11-24T07:20:00.000Z
 last_audited: 2026-07-14
 audit_interval_days: 90
 next_audit: 2026-10-12
@@ -62,6 +62,16 @@ formatDate(new Date(), "dot"); // "24.03.14" — YY.MM.DD, two-digit year
 - `sanitizeCssColor(value)`: Validates and cleans CSS color strings.
 - `sanitizeCssFontFamily(value)`: Validates font family declarations.
 - `sanitizeCssNumber(value)`: Validates numeric values with units (px, rem, etc.).
+
+### Theme Markdown Compiler (`/theme-markdown.js`)
+- `parseThemeMarkdown(markdown, options)`: Parses canonical `type: theme` Markdown notes into metadata (`id`, `label`, `description`, `selector`, `fonts`, `scssImports`), flat root frontmatter tokens, and separated `css` / `globalCss` blocks.
+- `extractCssFences(body)`: Extracts ```` ```css ```` (scoped) and ```` ```css global ```` code blocks from a Markdown body.
+- `splitFrontmatter(markdown)` & `parseSimpleYaml(yamlSrc)`: Zero-dependency frontmatter splitting and YAML parsing (with optional external `parseYaml` hook).
+- `extractThemeTokens(frontmatter)` & `formatTokenCssValue(key, val)`: Separates metadata keys (`THEME_META_KEYS`) from flat CSS token declarations.
+- `compileThemeNoteToObsidianCss(markdown, options)`: Compiles a canonical theme note directly into Obsidian `.stnd-adapter[data-stnd-theme="..."]` CSS while hoisting `@font-face` blocks to top level.
+
+### Web-to-Obsidian Selector Mapping (`/selector-map.js`)
+- `mapWebSelectorsToObsidian(css)`: Translates web theme selectors (`:root`, `body`, `html`, `[data-theme="..."]`, `img`, `pre`, `h1`, etc.) to Obsidian Workspace Leaf and `.stnd-adapter` equivalents.
 
 ### Date & Time (`/utils.js`)
 - `formatDate(date, format)`: Flexible date formatting (ISO, HTML, locale).

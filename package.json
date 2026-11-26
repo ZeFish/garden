@@ -3,7 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "build": "turbo run build",
+    "build": "turbo run build && node scripts/sync-vault-assets.mjs",
+    "sync:vault": "node scripts/sync-vault-assets.mjs",
+    "sync:ha": "bash atelier/homelab/scripts/mac/sync-ha.sh",
     "test": "pnpm test:styles && pnpm test:workarounds && pnpm -r test",
     "test:styles": "node --test tests/styles/*.test.mjs",
     "snapshot:styles": "node tests/styles/snapshot.mjs",

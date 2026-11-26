@@ -12,6 +12,7 @@ import svelte from "@astrojs/svelte";
 import Log from "@stnd/log";
 import { deepMerge, mergeModuleConfigs } from "@stnd/utils";
 import { loadModules } from "./src/loader.js";
+import { createThemeMarkdownWatchPlugin } from "./src/theme-watch.js";
 import {
   generateConfigModule,
   generateModulesModule,
@@ -400,7 +401,18 @@ export default function standard(options = {}) {
           },
           integrations: moduleIntegrations,
           vite: {
-            plugins: [virtualModuleStnd],
+            plugins: [
+              virtualModuleStnd,
+              ...(command === "dev"
+                ? [
+                    createThemeMarkdownWatchPlugin({
+                      styles: modules.styles,
+                      themesPkgDir: aliases["@stnd/themes"],
+                      log,
+                    }),
+                  ]
+                : []),
+            ],
             resolve: {
               alias: aliases,
               dedupe: ["svelte"],

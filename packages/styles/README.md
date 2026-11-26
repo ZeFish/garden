@@ -2,7 +2,7 @@
 title: "@stnd/styles"
 aliases: []
 created: 2026-07-04 23:27
-modified: 2026-10-21
+modified: 2026-11-24
 last_audited: 2026-07-14
 audit_interval_days: 90
 next_audit: 2026-10-12
@@ -157,7 +157,7 @@ An `article.card` is composed of three optional structural regions:
 
 | Layer | Who writes it | Who reads it | Example |
 |---|---|---|---|
-| **Seeds** | a theme (`tokens.yaml`) | the palette layer only | `--color-light-background`, `--color-dark-foreground` |
+| **Seeds** | a theme (`<theme>.md`) | the palette layer only | `--color-light-background`, `--color-dark-foreground` |
 | **Palette** | the framework (formulas) | the semantic layer only | `--color-dark-border`, `--color-light-muted` |
 | **Roles** | the framework (`light-dark()`) | components, apps, users | `--color-background`, `--color-surface`, `--color-muted` |
 | **Component aliases** | a component or an app | itself | `--canvas`, `--panel-edge` |

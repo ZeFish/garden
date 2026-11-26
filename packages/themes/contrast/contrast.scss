@@ -1,4 +1,5 @@
-/* TOKENS.YAML ADAPTER BEGIN */
+// AUTO-GENERATED from contrast.md — do not edit directly.
+
 :root[data-theme="contrast"],
 [data-theme="contrast"] {
   --color-light-background: #ffffff;
@@ -18,27 +19,29 @@
   --ratio: 1.333;
   --density: 1.45;
 }
-/* TOKENS.YAML ADAPTER END */
-
-// contrast theme — token VALUES live in tokens.yaml (single source of truth).
-// This file keeps only web-only structural CSS.
-
 
 :root[data-theme="contrast"],
 [data-theme="contrast"] {
-/* ─── Custom rules for Contraste Élevé ───────────────────────────── */
-/* High contrast strictly limits grayscales and relies on #000 and #fff */
+  /* ─── Custom rules for Contraste Élevé ───────────────────────────── */
+
+  /* High contrast strictly limits grayscales and relies on #000 and #fff */
 
   /* Use bright, pure colors for accents for maximum visibility */
+
   /* Bright Blue */
+
   /* Pure Yellow */
+
   /* Borders match text! */
 
   /* Highly legible font pairings */
+
   /* Slightly thicker base weight */
+
   /* Max boldness */
 
   /* High contrast elements must have distinct outlines */
+
   :focus-visible {
     outline: calc(var(--stroke-width) * 4) solid var(--color-accent);
     outline-offset: calc(var(--stroke-width) * 4);
@@ -57,6 +60,7 @@
   }
 
   /* Text elements get stronger treatment */
+
   h1,
   h2,
   h3,
@@ -66,6 +70,7 @@
     text-decoration-thickness: calc(var(--stroke-width) * 3);
     text-underline-offset: calc(var(--stroke-width) * 3);
   }
+
   img {
     filter: contrast(1.2);
     /* Slightly increase image contrast */
@@ -79,6 +84,7 @@
   }
 
   /* Ensure text over accent background is readable (like buttons) */
+
   .action-button,
   button:not(.ghost, .outline, .link, .icon, .accent, .destructive),
   a.btn:not(.ghost, .outline, .link, .icon, .accent, .destructive) {

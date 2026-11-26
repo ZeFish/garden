@@ -1,13 +1,25 @@
 # Standard Voice
 
-Plugin Obsidian léger avec deux gestes simples :
+Lightweight Obsidian plugin with two focused gestures:
 
-1. **Nettoyer** (`Clean current note` / `Clean selection`) : transforme des transcriptions brutes ou des copier-collers de chat en Markdown Standard propre, en préservant le frontmatter YAML.
-2. **Écouter** (`Read current note` / `Read selection`) : lit la note à voix haute via **ElevenLabs** (streaming par paragraphe + cache local par hash), avec une pilule verre utilisant les tokens `@stnd/styles` et un fallback Web Speech si aucune clé API n’est encore configurée.
+1. **Clean** (`Clean selection to Standard Markdown` / `Clean current note to Standard Markdown`): transforms raw voice transcripts or chat copy-pastes into clean Standard Markdown while preserving YAML frontmatter and fenced code blocks.
+2. **Listen** (`Read current note aloud` / `Read selection aloud`): reads notes aloud via **Gemini 2.5 Flash TTS** (default) or **ElevenLabs**, with per-paragraph SHA-256 local audio caching, automatic `voice-cached` frontmatter tagging (removed when clearing the note cache) for Obsidian Bases, prefetching, a `@stnd/styles` glass transport pill, active paragraph highlighting, click-to-jump, and browser `speechSynthesis` fallback when no API key is configured.
 
-## Commandes
+## Commands
+
+- `Clean selection to Standard Markdown`
+- `Clean current note to Standard Markdown`
+- `Read current note aloud`
+- `Read selection aloud`
+- `Play / Pause reading`
+- `Stop reading`
+- `Clear voice cache for current note`
+- `Prune orphaned voice cache`
+
+## Development
 
 ```bash
 pnpm --filter obsidian-standard-voice test
+pnpm --filter obsidian-standard-voice check
 pnpm --filter obsidian-standard-voice build
 ```

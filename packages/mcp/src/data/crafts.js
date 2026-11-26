@@ -50,7 +50,7 @@ export const CRAFTS = {
       "8. Build & Secrets: Always verify with `pnpm build` and pre-push ratchets. Secrets never go in wrangler.toml."
     ],
     architecture: {
-      layer0: "Design Tokens & Foundations (tokens.yaml, @stnd/styles)",
+      layer0: "Design Tokens & Foundations (<theme>.md, @stnd/styles)",
       layer1: "Semantic Primitives & Reset (native HTML pre-styled)",
       layer2: "Swiss Grid & Layout Utilities (_standard-04-grid.scss, 12-col grid)",
       layer3: "Vertical-Slice Modules & App Engine (@stnd/core, modules/*, index.module.js)"

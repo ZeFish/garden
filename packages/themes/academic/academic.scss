@@ -1,4 +1,5 @@
-/* TOKENS.YAML ADAPTER BEGIN */
+// AUTO-GENERATED from academic.md — do not edit directly.
+
 :root[data-theme="academic"],
 [data-theme="academic"] {
   --color-light-background: #f7f6f4;
@@ -19,37 +20,38 @@
   --density: 1.68;
   --reading-width: 40rem;
 }
-/* TOKENS.YAML ADAPTER END */
-
-// academic theme — token VALUES live in tokens.yaml (single source of truth).
-// This file keeps only web-only structural CSS.
-
 
 :root[data-theme="academic"],
 [data-theme="academic"] {
   /* ─── Custom rules for Academic ───────────────────────────── */
-.prose h1 {
+
+  .prose h1 {
     margin-inline: auto;
     text-align: center;
     text-wrap: balance;
   }
 
   /* Numbered sections — 1. / 1.1 — the journal convention */
+
   .prose {
     counter-reset: sec;
   }
+
   .prose h2 {
     counter-increment: sec;
     counter-reset: subsec;
   }
+
   .prose h2::before {
     content: counter(sec) ".\2002";
     color: var(--color-accent);
     font-variant-numeric: lining-nums;
   }
+
   .prose h3 {
     counter-increment: subsec;
   }
+
   .prose h3::before {
     content: counter(sec) "." counter(subsec) "\2002";
     color: var(--color-accent);
@@ -74,6 +76,7 @@
   }
 
   /* The abstract: an opening blockquote reads as the epigraph/abstract */
+
   .prose > blockquote:first-of-type {
     border: 0;
     font-style: italic;
@@ -82,6 +85,7 @@
   }
 
   /* Sidenote voice for asides */
+
   aside {
     font-size: var(--scale-d2);
     line-height: 1.4;
@@ -90,6 +94,7 @@
   }
 
   /* Footnote references in accent, lining figures */
+
   sup {
     color: var(--color-accent);
     font-variant-numeric: lining-nums;
@@ -102,6 +107,7 @@
   }
 
   /* Tables read as data, captions above per journal style */
+
   table {
     font-variant-numeric: lining-nums tabular-nums;
   }

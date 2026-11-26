@@ -1,10 +1,11 @@
-/* TOKENS.YAML ADAPTER BEGIN */
+// AUTO-GENERATED from documentation.md — do not edit directly.
+
 :root[data-theme="documentation"],
 [data-theme="documentation"] {
   --color-light-background: hsla(50, 25%, 96%, 1);
   --color-light-foreground: hsl(220, 13%, 34%);
   --color-light-accent: hsl(220, 92%, 42%);
-  --color-light-border: hsl(220, 13%, 80%);
+  --color-light-border: color-mix(in srgb, var(--color-accent) 15%, transparent);
   --color-light-subtle: hsl(220, 13%, 50%);
   --color-light-muted: hsl(220, 13%, 70%);
   --color-light-link: hsl(220, 92%, 42%);
@@ -25,34 +26,30 @@
   --optical-ratio: 1.25;
   --ratio: 1.25;
   --density: 1.5;
+  --color-light-shadow-base: color-mix(in srgb, var(--color-accent) 1%, transparent);
 }
-/* TOKENS.YAML ADAPTER END */
-
-// documentation theme — token VALUES live in tokens.yaml (single source of truth).
-// Component styling below is translated from fromzed.css (Zed docs), expressed
-// through the mapped semantic vars so light/dark adapt without a manual block.
 
 :root[data-theme="documentation"],
 [data-theme="documentation"] {
+  --shadow-glow: 0 4px var(--leading) oklch(from var(--color-shadow) l c h / 0.05);
 
-    --color-light-shadow-base: color-mix(in srgb, var(--color-accent) 1%, transparent);
-    --color-light-border: color-mix(in srgb, var(--color-accent) 15%, transparent);
-    --shadow-glow: 0 4px var(--leading) oklch(from var(--color-shadow) l c h / 0.05);
-    --rhythm-block-scale: 3;
+  --rhythm-block-scale: 3;
 
-    &.theme-dark,
-    &[data-color-mode="dark"] {
-        .stnd-code-block {
-            background: var(--color-surface-raised);
-        }
-    }
-    @media (prefers-color-scheme: dark) {
-        &:not([data-color-mode="light"]) .stnd-code-block {
-            background: var(--color-surface-raised);
-        }
-    }
+  &.theme-dark,
+  &[data-color-mode="dark"] {
+      .stnd-code-block {
+          background: var(--color-surface-raised);
+      }
+  }
+
+  @media (prefers-color-scheme: dark) {
+      &:not([data-color-mode="light"]) .stnd-code-block {
+          background: var(--color-surface-raised);
+      }
+  }
 
   /* ── Headings — IBM Plex Serif, blue page title, ruled sections ── */
+
   h1 {
     color: var(--color-accent);
   }
@@ -70,6 +67,7 @@
   }
 
   /* ── Links — accent with translucent underline ── */
+
   a:not(.btn) {
     color: var(--color-link, var(--color-accent));
     text-decoration: underline;
@@ -82,6 +80,7 @@
   }
 
   /* ── Inline code — blue-tinted chip, warm ink ── */
+
   :not(pre) > code {
     background: color-mix(in srgb, var(--color-accent) 10%, transparent);
     color: var(--color-code);
@@ -91,6 +90,7 @@
   }
 
   /* ── Keybinding chips — flat, bordered, no raised effect ── */
+
   kbd {
     background: var(--color-surface-overlay);
     background-image: none;
@@ -101,9 +101,8 @@
     font-size: 0.8em;
   }
 
-
-
   /* ── Tables — tinted header, hairline borders, zebra rows ── */
+
   table {
     th {
       background: color-mix(in srgb, var(--color-accent) 10%, transparent);
@@ -120,6 +119,7 @@
   }
 
   /* ── Blockquotes — boxed cyan-tinted note, Zed style ── */
+
   blockquote {
     background: color-mix(in srgb, var(--color-cyan) 8%, transparent);
     border: 1px solid color-mix(in srgb, var(--color-cyan) 30%, transparent);
@@ -129,6 +129,7 @@
   }
 
   /* ── Rules — the faint blue divider ── */
+
   hr {
     border: 0;
     border-top: 1px solid
@@ -139,5 +140,4 @@
   .doc-card {
     margin-top: 0px !important;
   }
-
 }

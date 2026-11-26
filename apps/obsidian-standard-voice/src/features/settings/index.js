@@ -1,6 +1,7 @@
 "use strict";
 
-const { PluginSettingTab, Setting } = require("obsidian");
+const { Notice, PluginSettingTab, Setting } = require("obsidian");
+const { GEMINI_VOICES } = require("../voice/index.js");
 
 class StandardVoiceSettingTab extends PluginSettingTab {
   constructor(app, plugin) {
@@ -50,18 +51,27 @@ class StandardVoiceSettingTab extends PluginSettingTab {
 
       new Setting(containerEl)
         .setName("Gemini voice")
-        .setDesc("Prebuilt Gemini voice.")
-        .addDropdown((dropdown) =>
+        .setDesc("30 prebuilt Gemini voices. Click Preview to test at 1.0x speed.")
+        .addDropdown((dropdown) => {
+          for (const v of GEMINI_VOICES) {
+            dropdown.addOption(v.id, v.label);
+          }
           dropdown
-            .addOption("Aoede", "Aoede (Breezy, warm)")
-            .addOption("Kore", "Kore (Firm, clear)")
-            .addOption("Leda", "Leda (Youthful, soft)")
-            .addOption("Zephyr", "Zephyr (Bright)")
             .setValue(voice.geminiVoice || "Aoede")
             .onChange(async (value) => {
               voice.geminiVoice = value;
               await this.plugin.saveSettings();
-            }),
+            });
+        })
+        .addButton((btn) =>
+          btn.setButtonText("Preview").onClick(async () => {
+            btn.setDisabled(true);
+            btn.setButtonText("Playing…");
+            const res = await this.plugin.voice.previewVoice();
+            if (!res.ok) new Notice(`Standard Voice: ${res.message}`);
+            btn.setButtonText("Preview");
+            btn.setDisabled(false);
+          }),
         );
     } else {
       new Setting(containerEl)
@@ -149,6 +159,19 @@ class StandardVoiceSettingTab extends PluginSettingTab {
               voice.cacheDir = value.trim().replace(/^\/+|\/+$/g, "");
               await this.plugin.saveSettings();
             }),
+        );
+
+      new Setting(containerEl)
+        .setName("Prune orphaned cache")
+        .setDesc("Delete cached audio files that no longer match any paragraph in your vault.")
+        .addButton((btn) =>
+          btn.setButtonText("Prune now").onClick(async () => {
+            btn.setDisabled(true);
+            btn.setButtonText("Scanning…");
+            await this.plugin.voice.pruneOrphanedCache();
+            btn.setButtonText("Prune now");
+            btn.setDisabled(false);
+          }),
         );
     }
 

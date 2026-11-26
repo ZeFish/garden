@@ -14,6 +14,7 @@ const { DailyNavSettingTab } = require("../daily-nav/index.js");
 const { SeedbedsSettingTab } = require("../seedbeds/index.js");
 const { InterfaceManagerSettingTab } = require("../interface-manager/index.js");
 const { Base64FoldSettingTab } = require("../base64-fold/index.js");
+const { AutoScrollSettingTab } = require("../auto-scroll/index.js");
 
 // Twelve features, four places to look. Each section is the feature's own
 // settings tab, drawn one under the other inside its group; a section that
@@ -35,6 +36,7 @@ const GROUPS = [
     label: "Reading",
     sections: [
       (app, plugin) => new ScrollMapSettingTab(app, plugin),
+      (app, plugin) => new AutoScrollSettingTab(app, plugin),
       (app, plugin) => new Base64FoldSettingTab(app, plugin),
       (app, plugin) => new EinkSettingTab(app, plugin),
     ],

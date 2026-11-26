@@ -11,7 +11,7 @@
   opacity: 1;
 }
 
-.stnd-voice-status.is-active {
+.stnd-voice-status[data-active="true"] {
   opacity: 1;
   color: var(--color-accent);
   font-weight: 500;
@@ -36,6 +36,12 @@
   backdrop-filter: var(--filter-glass);
   opacity: 0.75;
   transition: opacity var(--transition);
+}
+
+/* Clear the native floating navbar on mobile. */
+body.is-mobile .stnd-voice-pill {
+  bottom: calc(var(--navbar-height) + var(--navbar-bottom-offset) + var(--space-d2));
+  max-width: calc(100vw - var(--space-2));
 }
 
 .stnd-voice-pill:hover,

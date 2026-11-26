@@ -1,7 +1,7 @@
 ---
 aliases: []
 created: 2026-06-13 21:05
-modified: 2026-09-12
+modified: 2026-11-23
 mode: read
 publish: false
 tags: []
@@ -20,8 +20,8 @@ This folder is the **single source of truth for repo/codebase skills** — skill
 
 | Skill | Does | Execution |
 |---|---|---|
-| `project-init/` | Initializes context for a target project path (`apps/*`, `packages/*`) by loading root + local READMEs, commands, risk zones, and prioritized tasks before implementation starts. | Read-only kickoff + structured project brief |
-| `project-health-guardian/` | Runs monorepo health checks, reviews tsconfig/eslint warnings, verifies Vitest tests, and scans for long inline route scripts. | Manual verification steps via CLI + grep tools |
+| `project-init/` | Initializes context for a target project path (`apps/*`, `packages/*`, `atelier/*`) by loading root + local READMEs, commands, risk zones, and prioritized tasks before implementation starts. | Read-only kickoff + structured project brief |
+| `project-health-guardian/` | Runs monorepo health checks (`pnpm check`, `pnpm test`, `pnpm boundaries`, `pnpm check:dead-refs`) and scans `.astro` routes for long inline `<script>` blocks. | Read-only CLI verification + grep scan |
 | `github-workflow-ops/` | Diagnoses and fixes GitHub Actions runner/secret/workflow issues (CI, release, deploy, sync), including `RUNNER_LABEL` toggling and token scope checks. | Manual verification + targeted workflow edits via CLI |
 | `framework-bleed-audit/` | Audits `@stnd/*` packages and shared modules for assumption bleed (one app's identity/origins/policy baked into shared code) using the doctrine + A–G taxonomy; fixes small findings doctrine-style, parks big ones, verifies on two consumer apps. | Manual grep-hunt + classified findings via CLI + file edits |
 
@@ -100,11 +100,8 @@ For every non-Anthropic agent a *"skill"* degrades to **"a script + a note in th
 ## How this repo makes them portable
 
 1. **Source of truth:** `skills/<name>/` (this folder). Edit here only.
-2. **Claude:** `.claude/skills/<name>` is a symlink → `../../skills/<name>` — create it by
-   hand (`ln -s ../../skills/<name> .claude/skills/<name>`) when you add a skill, remove it
-   when you retire one. There's no script doing this automatically anymore (see below).
-3. **Every other agent:** `AGENTS.md`, `GEMINI.md`, `CLAUDE.md`, `.github/copilot-instructions.md`
-   are static redirect stubs pointing back to this README. They don't list individual skills.
+2. **Agents & Claude Code:** `.agents/skills` is symlinked directly to `../skills`, and `.claude/skills/<name>` is symlinked to `../../skills/<name>`. When adding a skill, create its Claude symlink (`ln -s ../../skills/<name> .claude/skills/<name>`); when retiring one, remove the matching symlink and table row in the same pass.
+3. **Every other agent:** `AGENTS.md`, `GEMINI.md`, `CLAUDE.md`, `.github/copilot-instructions.md` are static redirect stubs pointing back to `README.md`. They don't list individual skills.
 
 To onboard another agent, point its native config at this folder (one line in `GEMINI.md` / `.cursor/rules/skills.mdc` / `.github/copilot-instructions.md`: *"skills live in `skills/` — run their scripts when the trigger matches"*).
 

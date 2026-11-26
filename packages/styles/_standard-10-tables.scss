@@ -98,7 +98,7 @@ td {
   border: var(--border);
   line-height: var(--line-height-compact);
   padding: var(--space-d2);
-  font-size: var(--scale-d2);
+  font-size: var(--scale-d4);
   vertical-align: top;
   /* Fixed 2026-07-14 — was an invalid unitless min-height, now derives a
      real length from the line-height already set above. */

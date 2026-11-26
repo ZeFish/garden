@@ -1,16 +1,35 @@
 import fs from "fs";
+import os from "os";
 import path from "path";
 import yaml from "js-yaml";
-import { oklchToRgb, toHex } from "./utils/color.js";
+import { oklchToRgb, hslToRgb, toHex } from "./utils/color.js";
 import { fileURLToPath } from "url";
+import {
+  parseThemeMarkdown,
+  formatTokenCssValue,
+} from "../../utils/theme-markdown.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const themesBaseDir = path.resolve(__dirname, "..");
+const atelierThemesDir = path.resolve(themesBaseDir, "../../atelier/themes");
 const adaptersDir = path.join(__dirname, "adapters");
 
-// Ensure directories exist
+function syncThemeToVaultIfAtelier(themeDir, mdFile) {
+  const rel = path.relative(atelierThemesDir, themeDir);
+  if (!rel || rel.startsWith("..") || path.isAbsolute(rel)) return;
+  const vaultDir = process.env.VAULT_PATH || path.join(os.homedir(), "Documents", "Atelier");
+  if (!fs.existsSync(vaultDir)) return;
+  const destDir = path.join(vaultDir, "Kernel", "Themes");
+  fs.mkdirSync(destDir, { recursive: true });
+  const srcPath = path.join(themeDir, mdFile);
+  const destPath = path.join(destDir, mdFile);
+  if (writeIfChanged(destPath, fs.readFileSync(srcPath, "utf8"))) {
+    console.log(`  - Synced to vault: ${destPath}`);
+  }
+}
+
 if (!fs.existsSync(themesBaseDir)) {
   console.error(`Themes directory not found: ${themesBaseDir}`);
   process.exit(1);
@@ -20,7 +39,6 @@ if (!fs.existsSync(adaptersDir)) {
   process.exit(1);
 }
 
-// Load adapters
 const adapters = [];
 const adapterFiles = fs.readdirSync(adaptersDir).filter((f) => f.endsWith(".js"));
 for (const f of adapterFiles) {
@@ -31,105 +49,159 @@ for (const f of adapterFiles) {
   });
 }
 
+function writeIfChanged(filePath, content) {
+  if (fs.existsSync(filePath) && fs.readFileSync(filePath, "utf8") === content) {
+    return false;
+  }
+  fs.writeFileSync(filePath, content, "utf8");
+  return true;
+}
+
 // Helper to parse CSS color values to hex
 function parseColorValue(value, tokens, scheme) {
   if (!value) return "#000000";
+  const cleaned = String(value).replace(/\s*!important\s*$/i, "").trim();
 
-  // Resolve var(--...)
-  if (value.startsWith("var(--")) {
-    const varName = value.match(/var\(--(.*?)\)/)[1];
-    // e.g. color-yellow -> color-light-yellow or color-dark-yellow
+  if (cleaned.startsWith("var(--")) {
+    const match = cleaned.match(/var\(--(.*?)\)/);
+    const varName = match?.[1];
+    if (!varName) return "#000000";
     let resolvedValue;
     if (varName.startsWith("color-")) {
       const colorName = varName.replace("color-", "");
       resolvedValue = tokens[`color-${scheme}-${colorName}`];
     }
-    if (!resolvedValue) resolvedValue = tokens[varName]; // fallback
+    if (!resolvedValue) resolvedValue = tokens[varName];
     return parseColorValue(resolvedValue, tokens, scheme);
   }
 
-  // Parse oklch(...)
-  if (value.startsWith("oklch(")) {
-    const match = value.match(/oklch\((.*?)\)/);
-    if (match && match[1]) {
-      const parts = match[1].split(/\s+/).map(Number);
-      if (parts.length === 3) {
-        const rgb = oklchToRgb(parts[0], parts[1], parts[2]);
-        return toHex(rgb);
-      }
+  if (cleaned.startsWith("oklch(")) {
+    const match = cleaned.match(/oklch\(\s*([\d.]+%?)\s+([\d.]+)\s+([\d.]+)/);
+    if (match) {
+      const L = match[1].endsWith("%") ? parseFloat(match[1]) / 100 : parseFloat(match[1]);
+      const C = parseFloat(match[2]);
+      const h = parseFloat(match[3]);
+      return toHex(oklchToRgb(L, C, h));
     }
   }
 
-  // Fallback, assume it's already a valid hex or generic color name
-  return value.replace(/\"/g, ""); // remove quotes if any
+  if (cleaned.startsWith("hsl")) {
+    const match = cleaned.match(/hsla?\(\s*([\d.]+)\s*,\s*([\d.]+)%\s*,\s*([\d.]+)%/);
+    if (match) {
+      return toHex(hslToRgb(parseFloat(match[1]), parseFloat(match[2]), parseFloat(match[3])));
+    }
+  }
+
+  const unquoted = cleaned.replace(/["']/g, "");
+  if (unquoted.toLowerCase() === "white") return "#ffffff";
+  if (unquoted.toLowerCase() === "black") return "#000000";
+  return unquoted;
 }
 
-async function processTheme(themeDir, configFile) {
-  const configPath = path.join(themeDir, configFile);
-  let rawConfig;
+function indentCssLines(css, indent = "  ") {
+  return css
+    .split("\n")
+    .map((line) => (line.trim() ? `${indent}${line}` : ""))
+    .join("\n");
+}
+
+async function processTheme(themeDir, mdFile) {
+  const mdPath = path.join(themeDir, mdFile);
+  let rawMarkdown;
   try {
-    rawConfig = yaml.load(fs.readFileSync(configPath, "utf8"));
+    rawMarkdown = fs.readFileSync(mdPath, "utf8");
   } catch (e) {
-    console.error(`Failed to load config ${configPath}:`, e.message);
-    return;
+    console.error(`Failed to read theme markdown ${mdPath}:`, e.message);
+    return false;
   }
 
-  if (!rawConfig || !rawConfig.tokens) {
-    return; // Not a valid token file
+  let parsed;
+  try {
+    parsed = parseThemeMarkdown(rawMarkdown, {
+      parseYaml: (s) => yaml.load(s),
+      fallbackId: path.basename(themeDir),
+    });
+  } catch (e) {
+    console.error(`Failed to parse theme ${mdPath}:`, e.message);
+    return false;
   }
 
-  const tokens = rawConfig.tokens;
-  const meta = rawConfig.meta || {};
-  const themeBaseName = meta.id || path.basename(themeDir);
-  const displayName = meta.label || (themeBaseName.charAt(0).toUpperCase() + themeBaseName.slice(1));
-
-  // Generate tokens block
-  const selector = meta.selector || `:root[data-theme="${themeBaseName}"],\n[data-theme="${themeBaseName}"]`;
-  const decls = Object.entries(tokens).map(([k, v]) => `  --${k}: ${v};`).join("\n");
-  const tokenBlock = [
-    "/* TOKENS.YAML ADAPTER BEGIN */",
-    `${selector} {`,
-    decls,
-    "}",
-    "/* TOKENS.YAML ADAPTER END */"
-  ].join("\n");
-
-  const scssPath = path.join(themeDir, `${themeBaseName}.scss`);
-  let scssContent = "";
-  if (fs.existsSync(scssPath)) {
-    scssContent = fs.readFileSync(scssPath, "utf8");
-    // Strip any @use statements of the theme's own (the build re-adds what it needs), but keep
-    // the built-in `sass:` modules: a theme that loads a partial in place with
-    // `meta.load-css` needs `@use "sass:meta"` to still be there after this runs.
-    scssContent = scssContent.replace(/@use\s+['"](?!sass:)[^'"]+['"]\s*;?/g, "").trim();
-
-    const beginComment = "/* TOKENS.YAML ADAPTER BEGIN */";
-    const endComment = "/* TOKENS.YAML ADAPTER END */";
-    const beginIdx = scssContent.indexOf(beginComment);
-    const endIdx = scssContent.indexOf(endComment);
-
-    if (beginIdx !== -1 && endIdx !== -1) {
-      scssContent = scssContent.substring(0, beginIdx).trim() + "\n\n" + tokenBlock + "\n\n" + scssContent.substring(endIdx + endComment.length).trim();
-    } else {
-      scssContent = tokenBlock + "\n\n" + scssContent;
-    }
-  } else {
-    scssContent = tokenBlock + "\n";
+  if (String(parsed.meta?.type || "").trim().toLowerCase() !== "theme") {
+    return false;
   }
 
-  fs.writeFileSync(scssPath, scssContent.trim() + "\n", "utf8");
+  const dirName = path.basename(themeDir);
+  const themeBaseName = parsed.id || dirName;
+  const displayName = parsed.label || (themeBaseName.charAt(0).toUpperCase() + themeBaseName.slice(1));
+  const tokens = parsed.tokens;
 
-  // Clean up legacy _tokens.generated.scss if present
+  // 1. Generate <dirName>.scss completely from <dirName>.md
+  const scssChunks = [`// AUTO-GENERATED from ${mdFile} — do not edit directly.`];
+  if (parsed.scssImports.length > 0) {
+    scssChunks.push('@use "sass:meta";');
+  }
+
+  const tokenEntries = Object.entries(tokens);
+  if (tokenEntries.length > 0) {
+    const decls = tokenEntries
+      .map(([k, v]) => `  --${k}: ${formatTokenCssValue(k, v)};`)
+      .join("\n");
+    scssChunks.push(`${parsed.selector} {\n${decls}\n}`);
+  }
+
+  for (const imp of parsed.scssImports) {
+    scssChunks.push(`@include meta.load-css(${JSON.stringify(imp)});`);
+  }
+
+  if (parsed.css) {
+    scssChunks.push(`${parsed.selector} {\n${indentCssLines(parsed.css)}\n}`);
+  }
+
+  if (parsed.globalCss) {
+    scssChunks.push(parsed.globalCss);
+  }
+
+  const scssPath = path.join(themeDir, `${dirName}.scss`);
+  writeIfChanged(scssPath, scssChunks.join("\n\n") + "\n");
+
   const genScssPath = path.join(themeDir, "_tokens.generated.scss");
   if (fs.existsSync(genScssPath)) {
     try {
       fs.unlinkSync(genScssPath);
-    } catch (e) {}
+    } catch {}
   }
+
+  // 2. Generate index.module.js completely from <dirName>.md
+  const normalizedFonts = parsed.fonts.map((f) =>
+    String(f).replace(/^(@[^/]+\/)(.+)$/, (_, scope, pkg) => `${scope}${pkg.trim().toLowerCase().replace(/\s+/g, "-")}`),
+  );
+  const description = parsed.description || `Registers the ${displayName} theme.`;
+  const moduleContent =
+    `// AUTO-GENERATED from ${mdFile} — do not edit directly.\n` +
+    `export default {\n` +
+    `  id: ${JSON.stringify(`theme-${themeBaseName}`)},\n` +
+    `  name: ${JSON.stringify(`Stnd :: Theme :: ${displayName}`)},\n` +
+    `  description: ${JSON.stringify(description)},\n` +
+    `  meta: { type: "theme", themeId: ${JSON.stringify(themeBaseName)}, label: ${JSON.stringify(displayName)} },\n` +
+    `  styles: [${JSON.stringify(`./${dirName}.scss`)}],\n` +
+    `  dependencies: ${JSON.stringify(normalizedFonts, null, 2).replace(/\n/g, "\n  ")},\n` +
+    `};\n`;
+
+  writeIfChanged(path.join(themeDir, "index.module.js"), moduleContent);
 
   console.log(`\nProcessing Theme: ${displayName} (${themeBaseName})`);
 
-  // Build legacy config format for adapters
+  // 3. Build normalized config for non-web adapters
+  const rawConfig = {
+    meta: {
+      id: themeBaseName,
+      label: displayName,
+      selector: parsed.selector,
+      fonts: parsed.fonts,
+    },
+    tokens,
+  };
+
   const config = {
     appearance: "opaque",
     common: { opacity: 1, transparent: "#00000000" },
@@ -138,16 +210,10 @@ async function processTheme(themeDir, configFile) {
     rawConfig,
   };
 
-  // A theme can give a colour ONE value for both schemes (`color-accent`) instead of
-  // splitting it (`color-light-accent`/`color-dark-accent`) — Reveal's accent is exactly
-  // this ("same in both schemes" is the whole point of a sacred, rare accent). Without
-  // this fallback, a scheme-prefixed-only lookup silently resolved to `undefined` →
-  // parseColorValue's black default — every adapter for every such theme (15+ across
-  // this package) was generating a black accent/red/etc. instead of the real colour.
-  const schemeColor = (name, scheme) => tokens[`color-${scheme}-${name}`] ?? tokens[`color-${name}`];
+  const schemeColor = (name, scheme) =>
+    tokens[`color-${scheme}-${name}`] ?? tokens[`color-${name}`];
 
-  const schemes = ["light", "dark"];
-  for (const scheme of schemes) {
+  for (const scheme of ["light", "dark"]) {
     config[scheme].colors = {
       background: parseColorValue(schemeColor("background", scheme), tokens, scheme),
       foreground: parseColorValue(schemeColor("foreground", scheme), tokens, scheme),
@@ -158,16 +224,12 @@ async function processTheme(themeDir, configFile) {
       green: parseColorValue(schemeColor("green", scheme), tokens, scheme),
       cyan: parseColorValue(schemeColor("cyan", scheme), tokens, scheme),
       blue: parseColorValue(schemeColor("blue", scheme), tokens, scheme),
-      // map purple/pink to magenta
       magenta: parseColorValue(schemeColor("purple", scheme) ?? schemeColor("pink", scheme), tokens, scheme),
     };
   }
 
-  // Process all adapters for this theme
   for (const adapter of adapters) {
     console.log(`  - Running adapter: ${adapter.name}`);
-
-    // Output directory specifically for this adapter within the theme folder
     const adapterOutputDir = path.join(themeDir, "generated", adapter.name);
     if (!fs.existsSync(adapterOutputDir)) {
       fs.mkdirSync(adapterOutputDir, { recursive: true });
@@ -179,7 +241,7 @@ async function processTheme(themeDir, configFile) {
           displayName,
           sourceDir: themeDir,
           outputDir: adapterOutputDir,
-          destinations: [], // Can be configured later if needed via meta.targets
+          destinations: [],
         });
       } catch (e) {
         console.error(`    Error in adapter ${adapter.name}:`, e.message);
@@ -188,37 +250,43 @@ async function processTheme(themeDir, configFile) {
       console.warn(`    Adapter ${adapter.name} does not export a build function.`);
     }
   }
+
+  syncThemeToVaultIfAtelier(themeDir, mdFile);
+
+  return true;
 }
 
-// Main Scan Loop
 async function main() {
   const specifiedTheme = process.argv[2];
-  const atelierThemesDir = path.resolve(themesBaseDir, "../../atelier/themes");
   const roots = [themesBaseDir, atelierThemesDir].filter((d) => fs.existsSync(d));
 
   if (specifiedTheme) {
-    // Process specific theme in either packages/themes or atelier/themes
     const themeDir = roots
       .map((r) => path.join(r, specifiedTheme))
-      .find((d) => fs.existsSync(d) && fs.statSync(d).isDirectory());
+      .find(
+        (d) =>
+          fs.existsSync(d) &&
+          fs.statSync(d).isDirectory() &&
+          fs.existsSync(path.join(d, `${specifiedTheme}.md`)),
+      );
     if (!themeDir) {
-      console.error(`Theme directory not found: ${specifiedTheme}`);
+      console.error(`Theme markdown not found for: ${specifiedTheme}`);
       process.exit(1);
     }
-    await processTheme(themeDir, "tokens.yaml");
+    await processTheme(themeDir, `${specifiedTheme}.md`);
   } else {
-    // Process all subdirectories across packages/themes and atelier/themes
     let themesFound = 0;
 
     for (const root of roots) {
       const items = fs.readdirSync(root).sort();
       for (const item of items) {
+        if (item.startsWith("_") || item === "node_modules" || item === ".turbo") continue;
         const itemPath = path.join(root, item);
         if (fs.statSync(itemPath).isDirectory()) {
-          const tokenPath = path.join(itemPath, "tokens.yaml");
-          if (fs.existsSync(tokenPath)) {
-            await processTheme(itemPath, "tokens.yaml");
-            themesFound++;
+          const mdFile = `${item}.md`;
+          if (fs.existsSync(path.join(itemPath, mdFile))) {
+            const built = await processTheme(itemPath, mdFile);
+            if (built) themesFound++;
           }
         }
       }
@@ -229,4 +297,5 @@ async function main() {
     }
   }
 }
+
 main();

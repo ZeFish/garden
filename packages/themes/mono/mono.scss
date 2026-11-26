@@ -1,4 +1,5 @@
-/* TOKENS.YAML ADAPTER BEGIN */
+// AUTO-GENERATED from mono.md — do not edit directly.
+
 :root[data-theme="mono"],
 [data-theme="mono"] {
   --color-light-foreground: #0a0a0a;
@@ -30,23 +31,12 @@
   --ratio: 1.2;
   --reading-width: 44rem;
 }
-/* TOKENS.YAML ADAPTER END */
 
-// mono theme — token VALUES live in tokens.yaml (single source of truth).
-// This file keeps only web-only structural CSS.
-
-
-/* ─── Custom rules for Mono — NYC street-fashion spec-sheet ─────────────
-   Every element reads like a garment tag: monospace throughout, tracked-out
-   caps for headers, a hazard-orange accent doing the work a hangtag would. */
 :root[data-theme="mono"],
 [data-theme="mono"] {
-
-
-
-
-
-
+  /* ─── Custom rules for Mono — NYC street-fashion spec-sheet ─────────────
+  Every element reads like a garment tag: monospace throughout, tracked-out
+  caps for headers, a hazard-orange accent doing the work a hangtag would. */
 
   table,
   th,
@@ -54,6 +44,7 @@
     font-family: var(--font-monospace);
     border-color: var(--color-foreground);
   }
+
   th {
     text-transform: uppercase;
     letter-spacing: 0.08em;

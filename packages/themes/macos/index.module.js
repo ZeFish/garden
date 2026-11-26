@@ -1,3 +1,4 @@
+// AUTO-GENERATED from macos.md — do not edit directly.
 export default {
   id: "theme-macos",
   name: "Stnd :: Theme :: macOS",

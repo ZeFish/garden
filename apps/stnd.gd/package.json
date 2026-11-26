@@ -6,7 +6,7 @@
   "scripts": {
     "boundaries": "pnpm exec depcruise --config ../../.dependency-cruiser.cjs modules/",
     "check": "CLOUDFLARE_VITE_FORCE_LOCAL=true pnpm run build",
-    "dev": "pnpm --filter @stnd/themes run build:themes && WRANGLER_LOG=error pnpm run clean:ports && rm -rf .astro node_modules/.vite && pnpm astro dev --port 8089 --force",
+    "dev": "WRANGLER_LOG=error pnpm run clean:ports && rm -rf .astro node_modules/.vite && pnpm astro dev --port 8089 --force",
     "clean:ports": "lsof -ti:8089,24678,9229 | xargs kill -9 2>/dev/null || true",
     "build": "pnpm run boundaries && astro build",
     "preview": "rm -rf dist .astro && astro build && wrangler dev",

@@ -2,11 +2,14 @@
 
 const obsidian_1 = require("obsidian");
 const { KNOWN_TOKENS, FONT_TOKENS } = require("../../constants");
+const { compileThemeNoteToObsidianCss } = require("@stnd/utils/theme-markdown");
+const { mapWebSelectorsToObsidian } = require("@stnd/utils/selector-map");
 // Curated theme token blocks ({ name: "[data-stnd-theme=…]{…}" }), bundled into
 // main.js by build.js. Only the active theme's block is injected at runtime, so
-// the style engine never parses the other ~33 unused [data-stnd-theme] blocks.
+// the style engine never parses unused [data-stnd-theme] blocks.
 const THEMES = require("../../themes.generated.js");
 const FONTS = require("../../fonts.generated.js");
+const THEME_CACHE_MARKER = "/* stnd-theme-v2 */";
 
 const FONTS_CSS = typeof FONTS === "string" ? FONTS : FONTS?.css || "";
 const BUNDLED_FONT_PACKAGES = new Set(
@@ -530,7 +533,9 @@ class DesignSystemFeature {
       const rawId =
         fm.theme != null && String(fm.theme).trim()
           ? String(fm.theme).trim()
-          : file.basename.trim();
+          : fm.id != null && String(fm.id).trim()
+            ? String(fm.id).trim()
+            : file.basename.trim();
       const id = rawId.toLowerCase();
       if (!id) continue;
 
@@ -590,11 +595,23 @@ class DesignSystemFeature {
   }
 
   /**
-   * Resolve the effective theme for a note: explicit frontmatter `theme:` wins;
-   * notes with custom design tokens and no explicit `theme:` start from the
-   * un-themed Layer 0 default instead of inheriting `settings.defaultTheme`.
+   * Resolve the effective theme for a note: theme notes (`type: theme`) preview
+   * themselves; otherwise explicit frontmatter `theme:` wins; notes with custom
+   * design tokens and no explicit `theme:` start from un-themed Layer 0.
    */
-  resolveTheme(frontmatter) {
+  resolveTheme(frontmatter, activeFile = null) {
+    if (
+      frontmatter &&
+      String(frontmatter.type || "").trim().toLowerCase() === "theme"
+    ) {
+      const selfId =
+        frontmatter.theme != null && String(frontmatter.theme).trim()
+          ? String(frontmatter.theme).trim()
+          : frontmatter.id != null && String(frontmatter.id).trim()
+            ? String(frontmatter.id).trim()
+            : activeFile?.basename || this.app.workspace.getActiveFile()?.basename || "";
+      return String(selfId).trim().toLowerCase();
+    }
     const explicit =
       frontmatter && frontmatter.theme != null
         ? String(frontmatter.theme).trim().toLowerCase()
@@ -614,7 +631,7 @@ class DesignSystemFeature {
     const frontmatter = activeFile
       ? this.app.metadataCache.getFileCache(activeFile)?.frontmatter ?? null
       : null;
-    const theme = this.resolveTheme(frontmatter);
+    const theme = this.resolveTheme(frontmatter, activeFile);
     const themeNote = theme ? this.findThemeNote(theme) : null;
     return { activeFile, themeNote };
   }
@@ -982,12 +999,17 @@ class DesignSystemFeature {
     await this.updateBodyClasses(true);
   }
 
-  // Build the combined CSS: curated token block first, then theme note CSS.
+  // Build the combined CSS: curated token block first, or full compiled theme
+  // note CSS when a vault theme note (or live-edited bundled theme) is active.
   // Only touches textContent (never moves the element) to avoid style recalc flicker.
   applyThemeCss(theme, snippetCss) {
     if (!this.stndThemeElement) return;
-    const tokenBlock = (theme && NORMALIZED_THEMES[theme]) || "";
     const resolvedSnippet = this.resolveFontPlaceholders(snippetCss);
+    const isFullVaultTheme =
+      Boolean(resolvedSnippet) &&
+      resolvedSnippet.startsWith(THEME_CACHE_MARKER) &&
+      Boolean(this.lastAppliedThemePath || (theme && this.themeCache[theme]));
+    const tokenBlock = !isFullVaultTheme && theme ? NORMALIZED_THEMES[theme] || "" : "";
     const combined = [tokenBlock, resolvedSnippet].filter(Boolean).join("\n\n");
     if (this.stndThemeElement.textContent !== combined) {
       this.stndThemeElement.textContent = combined;
@@ -1206,7 +1228,8 @@ class DesignSystemFeature {
 
   // theme: frontmatter → data-stnd-theme on body + combined CSS injection.
   async applyTheme(frontmatter) {
-    const theme = this.resolveTheme(frontmatter);
+    const activeFile = this.app.workspace.getActiveFile();
+    const theme = this.resolveTheme(frontmatter, activeFile);
 
     if (theme) {
       document.body.setAttribute("data-stnd-theme", theme);
@@ -1220,18 +1243,21 @@ class DesignSystemFeature {
       return;
     }
 
-    // Zero-latency cache injection
-    const rawCachedCss = this.themeCache[theme];
+    const themeNote = this.findThemeNote(theme);
+    const isBundled = Boolean(themeNote && this.isBundledThemeNote(themeNote.path));
+    const isLiveBundledEdit = Boolean(
+      themeNote && activeFile && activeFile.path === themeNote.path,
+    );
+
+    // Zero-latency cache injection (only for non-bundled / vault themes)
+    const rawCachedCss = !isLiveBundledEdit && !isBundled ? this.themeCache[theme] : "";
     let cachedCss = "";
-    if (
-      rawCachedCss &&
-      !(THEMES[theme] && rawCachedCss.trim().startsWith('[data-stnd-theme="'))
-    ) {
-      cachedCss = rawCachedCss.replace(/body\.stnd-color\b/g, `body.stnd-adapter[data-stnd-theme="${theme}"]`);
+    if (rawCachedCss && rawCachedCss.startsWith(THEME_CACHE_MARKER)) {
+      cachedCss = rawCachedCss;
       this.lastAppliedThemeSnippetCss = cachedCss;
       this.applyThemeCss(theme, cachedCss);
     } else {
-      if (rawCachedCss && THEMES[theme]) {
+      if (this.themeCache[theme] && !String(this.themeCache[theme]).startsWith(THEME_CACHE_MARKER)) {
         delete this.themeCache[theme];
       }
       if (this.lastAppliedThemeSnippetCss) {
@@ -1241,8 +1267,7 @@ class DesignSystemFeature {
       this.applyThemeCss(theme, "");
     }
 
-    const themeNote = this.findThemeNote(theme);
-    if (!themeNote || (THEMES[theme] && this.isBundledThemeNote(themeNote.path))) {
+    if (!themeNote || (THEMES[theme] && isBundled && !isLiveBundledEdit)) {
       if (!cachedCss) this.clearThemeSnippet();
       return;
     }
@@ -1259,15 +1284,14 @@ class DesignSystemFeature {
 
     try {
       const content = await this.app.vault.read(themeNote);
-      const regex = /```css\b.*?\n([\s\S]*?)```/gi;
-      let allCss = [...content.matchAll(regex)].map((m) => m[1]).join("\n");
-      // Normalize stale selectors from older vault notes / adapter output
-      allCss = allCss
-        .replace(/body\.stnd-color\b/g, `body.stnd-adapter[data-stnd-theme="${theme}"]`)
-        .replace(
-          /:root\[data-theme="[^"]+"\]\s*,\s*\[data-theme="[^"]+"\]/g,
-          `body.stnd-adapter[data-stnd-theme="${theme}"]`,
-        );
+      const themeFm =
+        this.app.metadataCache.getFileCache(themeNote)?.frontmatter ?? undefined;
+      const compiled = compileThemeNoteToObsidianCss(content, {
+        themeId: theme,
+        frontmatter: themeFm,
+        mapSelectors: mapWebSelectorsToObsidian,
+      });
+      let allCss = compiled ? `${THEME_CACHE_MARKER}\n${compiled}` : "";
 
       allCss = await this.offloadFonts(allCss);
 
@@ -1280,12 +1304,14 @@ class DesignSystemFeature {
 
         this.applyThemeCss(theme, allCss);
 
-        this.themeCache[theme] = allCss;
-        const cachedThemes = Object.keys(this.themeCache);
-        if (cachedThemes.length > 20) {
-          delete this.themeCache[cachedThemes[0]];
+        if (!isBundled) {
+          this.themeCache[theme] = allCss;
+          const cachedThemes = Object.keys(this.themeCache);
+          if (cachedThemes.length > 20) {
+            delete this.themeCache[cachedThemes[0]];
+          }
+          await this.saveThemeCacheToFile();
         }
-        await this.saveThemeCacheToFile();
       } else {
         this.lastAppliedThemePath = themeNote.path;
         this.lastAppliedThemeMtime = themeNote.stat.mtime;
@@ -1384,9 +1410,9 @@ class DesignSystemFeature {
       this.ensureFontsElement();
 
       // Inject the combined theme (curated tokens + cached snippet) into #stnd-theme
-      let snippetCss = (theme && this.themeCache[theme]) || "";
+      const rawSnapCss = (theme && this.themeCache[theme]) || "";
+      const snippetCss = rawSnapCss.startsWith(THEME_CACHE_MARKER) ? rawSnapCss : "";
       if (snippetCss) {
-        snippetCss = snippetCss.replace(/body\.stnd-color\b/g, `body.stnd-adapter[data-stnd-theme="${theme}"]`);
         this.ensureThemeFonts(theme, snippetCss);
       }
       this.applyThemeCss(theme, snippetCss);
@@ -1430,6 +1456,13 @@ class DesignSystemFeature {
   }
 
   applyFrontmatter(frontmatter) {
+    if (
+      frontmatter &&
+      String(frontmatter.type || "").trim().toLowerCase() === "theme"
+    ) {
+      this.clearFrontmatterProperties();
+      return;
+    }
     const stndProps = {};
     const fontProperties = new Set();
 

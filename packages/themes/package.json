@@ -7,6 +7,7 @@
   "main": "./macos/index.module.js",
   "exports": {
     ".": "./macos/index.module.js",
+    "./*/*.md": "./*/*.md",
     "./*/*.scss": "./*/*.scss",
     "./*": "./*/index.module.js"
   },

@@ -2,7 +2,7 @@
 title: Utopie - Readme
 aliases: []
 created: 2026-06-20 13:48
-modified: 2026-08-07 22:15
+modified: 2026-11-24 07:20
 mode: read
 publish: false
 tags: []
@@ -19,7 +19,7 @@ A creative studio monorepo: the **Standard** framework and every project built o
 
 **The three pillars live in their projects** — [Vault](vault/README.md) (the files, the source of truth) · [Standard](packages/README.md) (the framework, the norms, and its care dashboard) · [Garden](apps/stnd.gd/README.md) (the publication). Each README opens with its *why*; the published norms are the bookshelf at [stnd.build/manual](https://stnd.build/manual). Project management lives right here, in [the project board](#the-project-board) below.
 
-> The human behind this — who Francis is, the story, the *why* — lives in the **vault**, not the codebase. The repo stays code + docs. For user context and privacy rules, see [Atelier/README.md](vault/Atelier/README.md).
+> The human behind this — who Francis is, the story, the *why* — lives in the **vault**, not the codebase. The repo stays code + docs. For live human context (the collapsed `[!context]-` callout), privacy rules, budget, and career strategy, see [Atelier/README.md](vault/Atelier/README.md) (and [Budget.md](vault/Atelier/Budget.md) / [Carriere.md](vault/Atelier/Carriere/Carriere.md)).
 
 ---
 
@@ -57,8 +57,8 @@ Standard is **one design system, delivered everywhere.** The framework defines t
 ```yml
 Layer 3: User overrides (per-note frontmatter tokens)
     ↑ applies last, always wins
-Layer 2: Themes (@stnd/themes — tokens.yaml + theme.scss per theme)
-    ↑ authored once, compiled by build pipeline, shipped to every app
+Layer 2: Themes (@stnd/themes — <name>.md with type: theme per theme)
+    ↑ authored once, compiled by build pipeline, consumed by every app
 Layer 1: Adapter (.stnd-adapter — app-specific DOM mapping)
     ↑ "this app's DOM is weird, here's how Standard maps to it"
 Layer 0: Framework (@stnd/styles — the golden ratio, the rules)
@@ -70,16 +70,15 @@ Layer 0: Framework (@stnd/styles — the golden ratio, the rules)
 **Theme pipeline (one-way):**
 
 ```yml
-tokens.yaml + theme.scss
-    ↓ scripts/build-tokens.mjs
-_tokens.generated.scss
-    ↓ scripts/build.js + adapters/*
-generated/obsidian/*.md  ·  generated/vscode/*.json  ·  generated/zed/*.json  ·  …
+packages/themes/<name>/<name>.md  (type: theme, flat root tokens + CSS fences)
+    ├── consumed natively by Obsidian Standard Garden & @stnd/press
+    ↓ _scripts/build.js
+<name>.scss + index.module.js  ·  generated/{homeassistant,reveal,vscode,zed}
     ↓ npm publish (@stnd/themes)
-each app consumes its adapter output from the npm package
+each app consumes its target output from the npm package
 ```
 
-Themes are authored once in `packages/themes/<name>/`, compiled by the multi-target build pipeline, and consumed by every app via the `@stnd/themes` npm package. No reverse sync, no drift.
+Themes are authored once as file-over-app Markdown notes (`packages/themes/<name>/<name>.md`), compiled by `_scripts/build.js` into SCSS, module manifests, and target configs (Home Assistant, Reveal, VS Code, Zed), and consumed natively in Markdown form by Obsidian (`apps/obsidian-standard-garden`). No `tokens.yaml`, no reverse sync, no drift.
 
 **Self-documenting class names.** When inspecting the DOM in any Standard-powered app, the body class tells you what layer is active (`.stnd-adapter` in Obsidian, `[data-theme="forest"]` for the theme layer, etc.).
 
@@ -498,7 +497,7 @@ These are documented compiler/runtime quirks in Astro and Vite that we have acti
 | The product | [apps/stnd.gd/README.md](apps/stnd.gd/README.md) |
 | Repo automation skills | `skills/README.md` |
 | The substrate / vault conventions | [vault/README.md](vault/README.md) · [Standard::Vault](https://stnd.build/manual/vault) |
-| The human, the story, the *why* | the vault — [Atelier/README.md](vault/Atelier/README.md) (Human Context & Privacy) |
+| The human, the story, the *why* | the vault — [Atelier/README.md](vault/Atelier/README.md) (Human Context `[!context]-`, Privacy, [Budget](vault/Atelier/Budget.md), [Carriere](vault/Atelier/Carriere/Carriere.md)) |
 
 > `AGENTS.md` / `CLAUDE.md` / `GEMINI.md` / `.github/copilot-instructions.md` only exist because AI tools auto-load those exact filenames. They point here. One source, zero drift.
 

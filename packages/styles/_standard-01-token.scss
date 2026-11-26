@@ -88,7 +88,7 @@
    */
   --gap: calc(var(--space));
   --gap-compact: var(--trim);
-  --page-padding: clamp(var(--space-6), 15vw, var(--space-10));
+  --page-padding: clamp(1rem, 6vw, 4rem);
   --page-padding-small: var(--space-d2);
   --rhythm-block-scale: 2;
 
@@ -245,7 +245,7 @@
    * @property {variable} --prose-width Optimal reading line length (approx. 65 characters / `42rem`).
    */
   --page-max-width: 1400px;
-  /* `--reading-width` is the theme-authoring hook (tokens.yaml, note frontmatter, the Obsidian
+  /* `--reading-width` is the theme-authoring hook (<theme>.md, note frontmatter, the Obsidian
      editor width); 42rem when nothing sets it. A theme may also set `--prose-width` directly. */
   --prose-width: var(--reading-width, 42rem);
 

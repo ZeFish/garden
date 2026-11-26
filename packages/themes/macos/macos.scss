@@ -1,6 +1,7 @@
+// AUTO-GENERATED from macos.md — do not edit directly.
+
 @use "sass:meta";
 
-/* TOKENS.YAML ADAPTER BEGIN */
 :root[data-theme="macos"],
 [data-theme="macos"] {
   --color-light-background: #ececec;
@@ -37,24 +38,25 @@
   --reading-width: 45rem;
   --radius: 6px;
 }
-/* TOKENS.YAML ADAPTER END */
 
-// load-css, not @import: it puts the rules exactly here (after the adapter block, so the
-// system colours win over its fallback values) without the @import deprecation. `@use` would
-// emit them first.
 @include meta.load-css("./macos-dynamic");
 
-// macOS system theme & application foundation
 :root[data-theme="macos"],
 [data-theme="macos"] {
   /* Motion */
+
   --duration-instant: 120ms;
+
   --duration-fast: 150ms;
+
   --duration-standard: 180ms;
+
   --duration-slow: 300ms;
 
   /* Native typography */
+
   font-family: var(--font-text);
+
   -webkit-font-smoothing: antialiased;
 
   :is(h1, h2, h3, h4, h5, h6) {
@@ -73,8 +75,9 @@
 }
 
 /* The window's own edge: a hairline just inside the native frame, following its
-   corner radius. Drawn above everything and never catches a click. Every window carries it
-   except the transparent import HUD (`.panel-wrapper`), which is rounded on its own. */
+corner radius. Drawn above everything and never catches a click. Every window carries it
+except the transparent import HUD (`.panel-wrapper`), which is rounded on its own. */
+
 html:not(:has(.panel-wrapper))::after {
   content: "";
   position: fixed;
@@ -86,8 +89,8 @@ html:not(:has(.panel-wrapper))::after {
 }
 
 /* Application primitives that are specific to the macOS window (the shape of
-   `.panel`, `.list`, `.item` and `.divider` lives in the framework:
-   packages/styles/_standard-15-application.scss). */
+`.panel`, `.list`, `.item` and `.divider` lives in the framework:
+packages/styles/_standard-15-application.scss). */
 
 .is-dragging {
   opacity: 0.4;
@@ -206,6 +209,7 @@ html:not(:has(.panel-wrapper))::after {
 }
 
 /* App image zoom behavior override */
+
 img,
 img:not([data-no-zoom]) {
   cursor: inherit !important;
