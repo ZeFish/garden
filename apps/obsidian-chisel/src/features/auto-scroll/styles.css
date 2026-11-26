@@ -37,7 +37,7 @@
   border-radius: 999px;
   background: var(--color-glass, color-mix(in srgb, var(--background-secondary) 65%, transparent));
   border: var(--border, 1px solid color-mix(in srgb, var(--background-modifier-border) 60%, transparent));
-  box-shadow: var(--shadow-overlay, 0 2px 10px rgba(0, 0, 0, 0.1));
+  box-shadow: var(--shadow-overlay, var(--shadow-s));
   font-family: var(--font-interface, inherit);
   font-size: var(--scale-d3, 12px);
   color: var(--color-foreground, var(--text-normal));
