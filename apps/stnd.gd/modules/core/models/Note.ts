@@ -10,7 +10,6 @@ import type { D1Database } from "@cloudflare/workers-types";
 import type Root from "./Root";
 import type Garden from "./Garden";
 import Author, { type AuthorData } from "./Author";
-import { SHORT_DOMAIN } from "../shortDomain";
 import { signProtectedAssets, clearProtectedAssetCache } from "./protectedAssets";
 import { syncNoteAssets, releaseNoteAssets } from "./noteAssets";
 import {
@@ -22,8 +21,6 @@ import {
 import { StandardModel } from "@stnd/server";
 import {
   slugify,
-  isNanoId,
-  sanitizeSlugForFilename,
   generateShortId,
   extractImageUrls,
   timeAgo,
@@ -36,37 +33,60 @@ import {
   extractCssVariables,
   generateOgImageUrl,
 } from "@stnd/press/helpers";
-
-import {
-  sanitizeCssColor,
-  sanitizeCssFontFamily,
-  sanitizeCssNumber,
-  sanitizeCssValue,
-} from "@stnd/utils";
 // Static (the other profile-schema uses here are dynamic): `cascadedFrontmatter`
 // is a getter and cannot await. It is a plain array of strings — no runtime cost.
 import { STRUCTURAL_KEYS } from "@stnd/utils/profile-schema";
-import {
-  TOKEN_MAP_RAW,
-  TOKEN_MAP_QUOTED,
-  RAW_SANITIZER_MAP,
-  QUOTED_TOKEN_SET,
-} from "@stnd/utils/theme-tokens";
 // Single source of truth for `publish:` semantics (chronological sort key
 // + the liveness gate used by every public listing/feed query below),
 // shared with Author.ts and User.canView() without a circular import —
 // see ./publish's own header for why it was extracted from here.
 import { GARDEN_ORDER_EXPR, GARDEN_IS_LIVE_EXPR } from "./publish";
+import {
+  type WikiLinkToken,
+  WIKI_LINK_REGEX,
+  MARKDOWN_LINK_REGEX,
+  normalizeTargetSlug,
+  parseWikiLinkToken,
+  extractWikiLinks,
+  extractMarkdownLinks,
+  getLinks,
+  resolveLinks,
+} from "./note/links";
+import {
+  hypheMayReadPrivate,
+  syncEmbedding,
+  reindexPrivateForHyphe,
+  storeEmbedding,
+  deleteEmbedding,
+  storeEdges,
+} from "./note/embeddings";
+import {
+  RE_FRONTMATTER,
+  RE_H1,
+  RE_LINK,
+  RE_WIKILINK,
+  computeNoteMetadata,
+  calculateContentScore,
+  sanitizeThemeToken,
+  buildNoteInlineStyle,
+  resolveFrontmatterSlug,
+  stripSensitiveFrontmatter,
+} from "./note/metadata";
+import {
+  cachedProfileDefaults,
+  extractProfileCss,
+  syncProfileDefaultsCache,
+} from "./note/profile";
+import {
+  queryWander,
+  queryFeed,
+  queryBrowse,
+  queryDaily,
+  queryStats,
+  querySearch,
+} from "./note/queries";
 
-export interface WikiLinkToken {
-  slug: string;
-  username?: string;
-  isCrossGardener: boolean;
-  isAnonymous: boolean;
-  isNanoId: boolean;
-  display: string;
-  raw?: string;
-}
+export type { WikiLinkToken };
 
 const noteLog = Log({ scope: "Note" }) as any;
 const CDN_PREFIX = "/cdn/";
@@ -122,13 +142,13 @@ export interface NoteData {
 export class Note extends StandardModel<NoteData, Root> {
   static readonly DEFAULT_VISIBILITY = "private";
   static readonly ANONYMOUS_LIFETIME_MS = 7 * 24 * 60 * 60 * 1000;
-  static readonly WIKI_LINK_REGEX = /\[\[(.*?)\]\]/g;
-  static readonly MARKDOWN_LINK_REGEX = /\[([^\]]+)\]\(([^)]+)\)/g;
+  static readonly WIKI_LINK_REGEX = WIKI_LINK_REGEX;
+  static readonly MARKDOWN_LINK_REGEX = MARKDOWN_LINK_REGEX;
 
-  static readonly RE_FRONTMATTER = /^﻿?---[ \t]*\r?\n[\s\S]*?\r?\n---[ \t]*(?:\r?\n|$)/;
-  static readonly RE_H1 = /^# [^\n]/gm;
-  static readonly RE_LINK = /\[.+?\]\(.+?\)/;
-  static readonly RE_WIKILINK = /\[\[.+?\]\]/;
+  static readonly RE_FRONTMATTER = RE_FRONTMATTER;
+  static readonly RE_H1 = RE_H1;
+  static readonly RE_LINK = RE_LINK;
+  static readonly RE_WIKILINK = RE_WIKILINK;
 
   /**
    * The salted hash of the note's password (`notes.password_hash`). It is taken
@@ -854,153 +874,12 @@ export class Note extends StandardModel<NoteData, Root> {
    * are on Pro and switched `garden-hyphe-private` on. Everyone else: private
    * notes never reach the AI. Public (and unlisted) notes always can.
    */
-  static async hypheMayReadPrivate(root: Root, ownerId: string | null | undefined): Promise<boolean> {
-    if (!ownerId || !root.db) return false;
-    try {
-      const row: any = await root.db
-        .prepare('SELECT tier, settings FROM "user" WHERE id = ?')
-        .bind(ownerId)
-        .first();
-      if (!row || row.tier !== "paid") return false;
-      const settings = typeof row.settings === "string" ? JSON.parse(row.settings || "{}") : row.settings || {};
-      const flag = settings?.profileDefaults?.["garden-hyphe-private"];
-      return flag === true || flag === "true";
-    } catch {
-      return false;
-    }
-  }
-
-  /**
-   * Keep a note's vector in step with the Hyphe policy: stored for public and
-   * unlisted notes, and for private ones only when the author allowed it;
-   * otherwise any vector it had is removed. Returns the vector when stored.
-   */
-  static async _syncEmbedding(
-    root: Root,
-    noteId: string,
-    ownerId: string | null | undefined,
-    visibility: string | null | undefined,
-    content: string,
-    locked = false,
-  ): Promise<number[] | null> {
-    // A password-protected note never reaches the AI, whoever owns it.
-    if (locked) {
-      await Note._deleteEmbedding(root, noteId);
-      return null;
-    }
-    if (visibility === "private" && !(await Note.hypheMayReadPrivate(root, ownerId))) {
-      await Note._deleteEmbedding(root, noteId);
-      return null;
-    }
-    if (!content || !content.trim()) return null;
-    return Note._storeEmbedding(root, noteId, content);
-  }
-
-  /**
-   * The author just switched "Hyphe reads my private notes" on or off: bring
-   * the index in line. Off → every vector of a private note is removed. On →
-   * the private notes (newest 300) are indexed now; older ones follow when
-   * they are next saved.
-   */
-  static async reindexPrivateForHyphe(root: Root, ownerId: string, allow: boolean): Promise<void> {
-    const { db, vectorize } = root;
-    if (!db || !vectorize) return;
-    try {
-      const { results } = await db
-        .prepare(
-          "SELECT nano_id, content FROM notes WHERE owner_id = ? AND visibility = 'private' AND composted = 0 ORDER BY updated_at DESC LIMIT 300",
-        )
-        .bind(ownerId)
-        .all();
-      const rows: any[] = results || [];
-      if (!allow) {
-        for (let i = 0; i < rows.length; i += 100) {
-          await vectorize.deleteByIds(rows.slice(i, i + 100).map((r) => r.nano_id));
-        }
-        return;
-      }
-      for (const r of rows) {
-        if (r.content && String(r.content).trim()) await Note._storeEmbedding(root, r.nano_id, r.content);
-      }
-    } catch (e) {
-      noteLog.warn("Private reindex for Hyphe failed", e);
-    }
-  }
-
-  static async _storeEmbedding(root: Root, noteId: string, content: string): Promise<number[] | null> {
-    const { ai, vectorize } = root;
-    if (!ai || !vectorize) return null;
-    try {
-      const result = await ai.run("@cf/baai/bge-base-en-v1.5", {
-        text: content.substring(0, 5000),
-      });
-      if (result?.data?.[0]) {
-        await vectorize.upsert([
-          {
-            id: noteId,
-            values: result.data[0],
-            metadata: { updated_at: new Date().toISOString() },
-          },
-        ]);
-        return result.data[0];
-      }
-    } catch (e) {
-      noteLog.warn("Embedding failed", e);
-    }
-    return null;
-  }
-
-  // Remove a note's Vectorize embedding (stored under the nano_id in
-  // _storeEmbedding). Called on destroy so a deleted note stops surfacing as a
-  // related note in Mycelium.
-  static async _deleteEmbedding(root: Root, noteId: string) {
-    const { vectorize } = root;
-    if (!vectorize) return;
-    try {
-      await vectorize.deleteByIds([noteId]);
-    } catch (e) {
-      noteLog.warn("Embedding delete failed", e);
-    }
-  }
-
-  static async _storeEdges(
-    db: D1Database,
-    sourceId: string,
-    sourceOwnerId: string | null,
-    content: string,
-  ) {
-    await db
-      .prepare("DELETE FROM edges WHERE source_id = ?")
-      .bind(sourceId)
-      .run();
-    const links = Note.getLinks(content);
-    if (links.length === 0) return;
-
-    for (const link of links) {
-      try {
-        let targetOwnerId: string | null = null;
-        if (link.targetOwner) {
-          const userRow = await db
-            .prepare('SELECT id FROM "user" WHERE username = ?')
-            .bind(link.targetOwner)
-            .first();
-          targetOwnerId = (userRow as any)?.id || null;
-        } else if (!link.isAnonymous && !link.isNanoId) {
-          targetOwnerId = sourceOwnerId;
-        }
-        await db
-          .prepare(
-            `
-                  INSERT INTO edges (source_id, target_slug, target_owner_id, created_at)
-                  VALUES (?, ?, ?, datetime('now'))
-                  ON CONFLICT (source_id, target_slug, target_owner_id) DO NOTHING
-              `,
-          )
-          .bind(sourceId, link.targetSlug, targetOwnerId)
-          .run();
-      } catch (e) {}
-    }
-  }
+  static hypheMayReadPrivate = hypheMayReadPrivate;
+  static _syncEmbedding = syncEmbedding;
+  static reindexPrivateForHyphe = reindexPrivateForHyphe;
+  static _storeEmbedding = storeEmbedding;
+  static _deleteEmbedding = deleteEmbedding;
+  static _storeEdges = storeEdges;
 
   // ===========================================================================
   // INSTANCE METHODS (The Flower)
@@ -1010,92 +889,7 @@ export class Note extends StandardModel<NoteData, Root> {
     if (!this.raw) {
       this.raw = {} as any;
     }
-
-    const {
-      nano_id: nanoId,
-      owner_id: ownerId,
-      username,
-      slug,
-      expires_at,
-      custom_domain,
-      custom_domain_verified,
-    } = this.raw;
-
-    const isAnonymous = !ownerId || ownerId === Author.ANONYMOUS_ID;
-
-    // 1. Canonical URL — relative, always "/@username"-prefixed (or
-    // "/a"-prefixed). Deliberately viewer-origin-agnostic: this is used as
-    // a same-origin relative link, and "/@username/slug" resolves
-    // correctly no matter which domain served the current page.
-    const urlPrefix = isAnonymous
-      ? "/a"
-      : username
-        ? `/@${username.replace("@", "")}`
-        : `/@${ownerId}`;
-
-    // Use the slug even when it's "" — that's the root note (@user), whose
-    // canonical IS the profile URL (urlPrefix). `?? nanoId` only fills in when
-    // slug is genuinely absent (undefined), not for the empty root slug.
-    const identifier = isAnonymous ? nanoId : slug ?? nanoId;
-    const path = identifier ? `${urlPrefix}/${identifier}` : urlPrefix;
-
-    // 2. Short, Canonical, Share and Absolute URLs
-    const absoluteBase = Author.getPublicBaseUrl({
-      custom_domain,
-      custom_domain_verified,
-    });
-    // The absolute/share path drops "/@username" when the author has a
-    // verified custom domain — their root serves notes directly, and the
-    // domain itself already disambiguates ownership (unlike the relative
-    // `path` above, which must stay origin-agnostic).
-    const isPersonalDomain = Author.isNotePersonalToOwnDomain({
-      custom_domain,
-      custom_domain_verified,
-    });
-    const absolutePath = isPersonalDomain
-      ? identifier
-        ? `/${identifier}`
-        : "/"
-      : path;
-    this.raw.url = {
-      short: nanoId ? `/${nanoId}` : path,
-      canonical: path,
-      share: nanoId
-        ? `https://${SHORT_DOMAIN}/${nanoId}`
-        : `${absoluteBase}${absolutePath}`,
-      absolute: `${absoluteBase}${absolutePath}`,
-    };
-
-    // 3. Expiry
-    if (expires_at) {
-      const expiration = new Date(expires_at);
-      const diffMs = expiration.getTime() - Date.now();
-      this.raw.daysRemaining = Math.max(
-        0,
-        Math.ceil(diffMs / (1000 * 60 * 60 * 24)),
-      );
-    }
-
-    // 4. Default Author Sync
-    if (!this.raw.author) {
-      this.raw.author = {
-        id: ownerId || "1",
-        username: username || (isAnonymous ? "anonymous" : `user-${ownerId}`),
-        custom_domain,
-        custom_domain_verified,
-        createdAt: this.raw.created_at || new Date().toISOString(),
-        updatedAt: this.raw.updated_at || new Date().toISOString(),
-      };
-    }
-
-    // 5. Hydrate Frontmatter
-    if (typeof this.raw.frontmatter === "string") {
-      try {
-        this.raw.frontmatter = JSON.parse(this.raw.frontmatter as string);
-      } catch {
-        this.raw.frontmatter = {};
-      }
-    }
+    computeNoteMetadata(this.raw);
   }
 
   /**
@@ -1404,39 +1198,7 @@ export class Note extends StandardModel<NoteData, Root> {
   // ===========================================================================
 
   static async wander(root: Root, ownerId?: string): Promise<Note | null> {
-    try {
-      const params: any[] = [];
-      let query =
-        `SELECT n.*, u.username, u.custom_domain, u.custom_domain_verified FROM notes n LEFT JOIN "user" u ON n.owner_id = u.id WHERE n.visibility = 'public' AND ${GARDEN_IS_LIVE_EXPR} AND (n.expires_at IS NULL OR n.expires_at > datetime('now'))`;
-
-      if (ownerId) {
-        query += " AND n.owner_id = ?";
-        params.push(ownerId);
-      } else {
-        query += ` AND NOT (
-          EXISTS (
-            SELECT 1 FROM "user" u2
-            WHERE u2.id = n.owner_id
-              AND u2.tier = 'paid'
-              AND json_extract(u2.settings, '$.profileDefaults.mycelium') = false
-          )
-        )`;
-      }
-
-      query += " ORDER BY RANDOM() LIMIT 1";
-
-      const result = await root.db
-        .prepare(query)
-        .bind(...params)
-        .first();
-
-      if (!result) return null;
-
-      return new Note(root, result as any);
-    } catch (e) {
-      noteLog.error("Wander failed", e);
-      return null;
-    }
+    return queryWander(root, (row) => new Note(root, row as any), ownerId);
   }
 
   static async feed(
@@ -1447,67 +1209,7 @@ export class Note extends StandardModel<NoteData, Root> {
       sort?: "recent" | "popular";
     } = {},
   ): Promise<{ notes: Note[]; total: number; hasMore: boolean }> {
-    const { sort = "recent", limit = 20, offset = 0 } = options;
-    const garden = root.garden; // access via root properties if needed, or assume global context
-
-    try {
-      const ownerId = garden?.owner?.raw?.id ?? null;
-      const myceliumFilter = ownerId
-        ? ""
-        : `AND NOT (
-             EXISTS (
-               SELECT 1 FROM "user" u2
-               WHERE u2.id = n.owner_id
-                 AND u2.tier = 'paid'
-                 AND json_extract(u2.settings, '$.profileDefaults.mycelium') = false
-             )
-           )`;
-
-      const countResult = await root.db
-        .prepare(
-          `SELECT COUNT(*) as count
-           FROM notes n
-           WHERE n.visibility = 'public'
-           AND ${GARDEN_IS_LIVE_EXPR}
-           AND (n.expires_at IS NULL OR n.expires_at > datetime('now'))
-           ${ownerId ? `AND n.owner_id = ?` : ""}
-           ${myceliumFilter}`,
-        )
-        .bind(...(ownerId ? [ownerId] : []))
-        .first();
-      const total = (countResult as any)?.count || 0;
-
-      const orderBy =
-        sort === "popular"
-          ? `n.views DESC, ${GARDEN_ORDER_EXPR} DESC`
-          : `${GARDEN_ORDER_EXPR} DESC`;
-
-      const sql = `
-        SELECT n.*, u.username, u.custom_domain, u.custom_domain_verified
-        FROM notes n
-        LEFT JOIN "user" u ON n.owner_id = u.id
-        WHERE n.visibility = 'public'
-        AND ${GARDEN_IS_LIVE_EXPR}
-        AND (n.expires_at IS NULL OR n.expires_at > datetime('now'))
-        ${ownerId ? `AND n.owner_id = ?` : ""}
-        ${myceliumFilter}
-        ORDER BY ${orderBy}
-        LIMIT ? OFFSET ?
-      `;
-
-      const binds = ownerId ? [ownerId, limit, offset] : [limit, offset];
-      const result = await root.db.prepare(sql).bind(...binds).all();
-
-      const notes = (result.results || []).map(
-        (row: any) => new Note(root, row),
-      );
-      const hasMore = offset + limit < total;
-
-      return { notes, total, hasMore };
-    } catch (error: any) {
-      noteLog.error("Feed fetch failed", { error: error.message });
-      throw new Error(`Note feed failed: ${error.message}`);
-    }
+    return queryFeed(root, (row) => new Note(root, row as any), options);
   }
 
   static async browse(
@@ -1520,459 +1222,33 @@ export class Note extends StandardModel<NoteData, Root> {
       offset?: number;
     } = {},
   ): Promise<{ notes: Note[]; total: number; hasMore: boolean }> {
-    const ownerId = options.ownerId;
-    const { visibility, search, limit = 20, offset = 0 } = options;
-
-    try {
-      const conditions = ["1=1"];
-      const params: any[] = [];
-
-      if (ownerId) {
-        conditions.push("n.owner_id = ?");
-        params.push(ownerId);
-      }
-
-      if (visibility === "all") {
-        // no visibility filter — caller is responsible for ensuring access rights
-      } else if (visibility) {
-        conditions.push("n.visibility = ?");
-        params.push(visibility);
-      } else {
-        conditions.push("n.visibility = 'public'");
-      }
-
-      // "all" is the owner's own management view (@[username].astro passes
-      // it for the logged-in author) — it must show the schedule, not hide
-      // it. Every other caller here IS a public listing.
-      if (visibility !== "all") {
-        conditions.push(GARDEN_IS_LIVE_EXPR);
-      }
-
-      conditions.push(
-        "(n.expires_at IS NULL OR n.expires_at > datetime('now'))",
-      );
-
-      if (search) {
-        conditions.push("n.title LIKE ?");
-        params.push(`%${search}%`);
-      }
-
-      const whereClause = conditions.join(" AND ");
-
-      const countResult = await root.db
-        .prepare(
-          `SELECT COUNT(*) as count FROM notes n WHERE ${whereClause}`,
-        )
-        .bind(...params)
-        .first();
-      const total = (countResult as any)?.count || 0;
-
-      const sql = `
-        SELECT n.*, u.username, u.custom_domain, u.custom_domain_verified
-        FROM notes n
-        LEFT JOIN "user" u ON n.owner_id = u.id
-        WHERE ${whereClause}
-        ORDER BY ${GARDEN_ORDER_EXPR} DESC
-        LIMIT ? OFFSET ?
-      `;
-
-      const result = await root.db
-        .prepare(sql)
-        .bind(...params, limit, offset)
-        .all();
-
-      const notes = (result.results || []).map(
-        (row: any) => new Note(root, row),
-      );
-      const hasMore = offset + limit < total;
-
-      return { notes, total, hasMore };
-    } catch (error: any) {
-      noteLog.error("Browse failed", { error: error.message });
-      throw new Error(`Note browse failed: ${error.message}`);
-    }
+    return queryBrowse(root, (row) => new Note(root, row as any), options);
   }
 
   static async daily(root: Root): Promise<Note | null> {
-    try {
-      const myceliumFilter = `AND NOT (
-        EXISTS (
-          SELECT 1 FROM "user" u2
-          WHERE u2.id = n.owner_id
-            AND u2.tier = 'paid'
-            AND json_extract(u2.settings, '$.profileDefaults.mycelium') = false
-        )
-      )`;
-
-      // Find today's most popular public note
-      const result = await root.db
-        .prepare(
-          `SELECT n.*, u.username, u.custom_domain, u.custom_domain_verified
-           FROM notes n
-           LEFT JOIN "user" u ON n.owner_id = u.id
-           WHERE n.visibility = 'public'
-           AND date(n.created_at) = date('now')
-           AND (n.expires_at IS NULL OR n.expires_at > datetime('now'))
-           ${myceliumFilter}
-           ORDER BY n.views DESC
-           LIMIT 1`,
-        )
-        .first();
-
-      if (!result) {
-        // Fallback to ANY note from today if view count is low
-        const fallback = await root.db
-          .prepare(
-            `SELECT n.*, u.username, u.custom_domain, u.custom_domain_verified
-             FROM notes n
-             LEFT JOIN "user" u ON n.owner_id = u.id
-             WHERE n.visibility = 'public'
-             AND date(n.created_at) = date('now')
-             AND (n.expires_at IS NULL OR n.expires_at > datetime('now'))
-             ${myceliumFilter}
-             LIMIT 1`,
-          )
-          .first();
-
-        if (!fallback) return null;
-        return new Note(root, fallback as any);
-      }
-
-      return new Note(root, result as any);
-    } catch (error: any) {
-      noteLog.error("Daily note fetch failed", { error: error.message });
-      return null;
-    }
+    return queryDaily(root, (row) => new Note(root, row as any));
   }
 
-  static async stats(root: Root): Promise<{
-    totalNotes: number;
-    publicNotes: number;
-    totalConnections: number;
-    averageConnections: number;
-  }> {
-    try {
-      const totalNotesResult = await root.db
-        .prepare("SELECT COUNT(*) as count FROM notes")
-        .first();
-
-      const publicNotesResult = await root.db
-        .prepare(
-          `SELECT COUNT(*) as count FROM notes
-           WHERE visibility = 'public'
-           AND (expires_at IS NULL OR expires_at > datetime('now'))
-           AND NOT (
-             EXISTS (
-               SELECT 1 FROM "user" u
-               WHERE u.id = owner_id
-                 AND u.tier = 'paid'
-                 AND json_extract(u.settings, '$.profileDefaults.mycelium') = false
-             )
-           )`,
-        )
-        .first();
-
-      const connectionsResult = await root.db
-        .prepare("SELECT COUNT(*) as count FROM edges")
-        .first();
-
-      const totalNotes = (totalNotesResult as any)?.count || 0;
-      const publicNotes = (publicNotesResult as any)?.count || 0;
-      const totalConnections = (connectionsResult as any)?.count || 0;
-      const averageConnections =
-        totalNotes > 0 ? totalConnections / totalNotes : 0;
-
-      return {
-        totalNotes,
-        publicNotes,
-        totalConnections,
-        averageConnections: Math.round(averageConnections * 100) / 100,
-      };
-    } catch (error: any) {
-      noteLog.error("Stats fetch failed", { error: error.message });
-      return {
-        totalNotes: 0,
-        publicNotes: 0,
-        totalConnections: 0,
-        averageConnections: 0,
-      };
-    }
-  }
+  static stats = queryStats;
 
   static async search(
     root: Root,
     query: string,
     options: { limit?: number; offset?: number; ownerId?: number } = {},
   ): Promise<Note[]> {
-    const ownerId = options.ownerId;
-    const limit = options.limit ?? 20;
-    const offset = options.offset ?? 0;
-
-    try {
-      const ownerCondition = ownerId ? "AND owner_id = ?" : "";
-      const myceliumFilter = ownerId
-        ? ""
-        : `AND (u.tier != 'paid' OR u.tier IS NULL OR COALESCE(json_extract(u.settings, '$.profileDefaults.mycelium'), 1) != 0)`;
-
-      const sql = `
-        SELECT n.*, u.username, u.custom_domain, u.custom_domain_verified
-        FROM notes n
-        LEFT JOIN "user" u ON n.owner_id = u.id
-        WHERE (n.title LIKE ? OR n.content LIKE ?)
-        ${ownerCondition}
-        ${myceliumFilter}
-        AND n.visibility = 'public'
-        AND ${GARDEN_IS_LIVE_EXPR}
-        AND (n.expires_at IS NULL OR n.expires_at > datetime('now'))
-        ORDER BY ${GARDEN_ORDER_EXPR} DESC
-        LIMIT ? OFFSET ?
-      `;
-
-      const params = [
-        `%${query}%`,
-        `%${query}%`,
-        ...(ownerId ? [ownerId] : []),
-        limit,
-        offset,
-      ];
-
-      const result = await root.db
-        .prepare(sql)
-        .bind(...params)
-        .all();
-
-      return (result.results || []).map((row: any) => new Note(root, row));
-    } catch (error: any) {
-      noteLog.error("Search failed", { error: error.message, query });
-      throw new Error(`Note search failed: ${error.message}`);
-    }
+    return querySearch(root, (row) => new Note(root, row as any), query, options);
   }
 
   // ===========================================================================
   // STATIC UTILS (Links, etc)
   // ===========================================================================
 
-  static normalizeTargetSlug(target: string) {
-    if (!target) return "";
-    let normalized = target.trim();
-    try {
-      normalized = decodeURIComponent(normalized);
-    } catch (e) {}
-    normalized = normalized.replace(/\.mdx?$/i, "");
-    normalized = normalized.replace(/\.html?$/i, "");
-    normalized = normalized.replace(/^\.\.\//g, "");
-    normalized = normalized.replace(/^\.\//g, "");
-    normalized = normalized.replace(/^\/+|\/+$/g, "");
-    if (!normalized) return "";
-
-    const segments = normalized.split("/").map((segment) => slugify(segment));
-    return segments.filter(Boolean).join("/");
-  }
-
-  static parseWikiLinkToken(token: string) {
-    let target = token;
-    let display = token;
-
-    if (token && token.includes("|")) {
-      // Wiki syntax is [[target|display]] — target BEFORE the pipe, display
-      // AFTER. This was reversed, so piped links resolved the wrong slug (the
-      // display text) and rendered as broken even when the target note existed.
-      const pipeIndex = token.indexOf("|");
-      target = token.slice(0, pipeIndex).trim();
-      display = token.slice(pipeIndex + 1).trim();
-    }
-
-    let username;
-    let isAnonymousLink = false;
-    let isNanoIdLink = false;
-    let slug = target.trim();
-
-    if (slug.startsWith("@")) {
-      const parts = slug.split("/");
-      if (parts.length > 1) {
-        const possibleGardenername = parts[0].substring(1).trim();
-        const possibleSlug = parts.slice(1).join("/").trim();
-        if (possibleGardenername && possibleSlug) {
-          username = possibleGardenername;
-          slug = possibleSlug;
-        }
-      }
-    } else if (slug.startsWith("a/") || slug.startsWith("/a/")) {
-      isAnonymousLink = true;
-      slug = slug.replace(/^\/a\//, "").replace(/^a\//, "");
-    } else if (isNanoId(slug)) {
-      isNanoIdLink = true;
-    }
-
-    return {
-      slug: isNanoIdLink ? slug : Note.normalizeTargetSlug(slug),
-      username,
-      isCrossGardener: Boolean(username),
-      isAnonymous: isAnonymousLink,
-      isNanoId: isNanoIdLink,
-      display: display.trim(),
-    };
-  }
-
-  static extractWikiLinks(content: string) {
-    if (!content) return [];
-    const regex = Note.WIKI_LINK_REGEX;
-    regex.lastIndex = 0;
-    const links: any[] = [];
-    let match;
-
-    while ((match = regex.exec(content)) !== null) {
-      const token = match[1];
-      const parsed = Note.parseWikiLinkToken(token);
-      links.push({
-        raw: match[0],
-        ...parsed,
-      });
-    }
-
-    return links;
-  }
-
-  static extractMarkdownLinks(content: string) {
-    if (!content) return [];
-    const regex = Note.MARKDOWN_LINK_REGEX;
-    regex.lastIndex = 0;
-    const links: any[] = [];
-    let match;
-    while ((match = regex.exec(content)) !== null) {
-      const text = match[1];
-      const url = match[2].trim();
-      if (/^(https?:|mailto:|tel:|#)/i.test(url)) continue;
-      links.push({ text, url });
-    }
-    return links;
-  }
-
-  static getLinks(content: string) {
-    if (!content) return [];
-    const allLinks: any[] = [];
-
-    const wikiLinkTokens = Note.extractWikiLinks(content);
-    wikiLinkTokens.forEach((link) => {
-      allLinks.push({
-        targetSlug: link.slug,
-        targetOwner: link.username || null,
-        isAnonymous: link.isAnonymous || false,
-        isNanoId: link.isNanoId || false,
-        display: link.display,
-        type: "wiki",
-      });
-    });
-
-    const markdownLinks = Note.extractMarkdownLinks(content);
-    markdownLinks.forEach((link) => {
-      let targetOwner = null;
-      let isAnonymousLink = false;
-      let isNanoIdLink = false;
-      let targetSlug = link.url.trim();
-
-      if (targetSlug.startsWith("@")) {
-        const parts = targetSlug.split("/");
-        if (parts.length > 1) {
-          targetOwner = parts[0].substring(1);
-          targetSlug = parts.slice(1).join("/");
-        } else return;
-      } else if (targetSlug.startsWith("a/") || targetSlug.startsWith("/a/")) {
-        isAnonymousLink = true;
-        targetSlug = targetSlug.replace(/^\/a\//, "").replace(/^a\//, "");
-      } else if (isNanoId(targetSlug)) {
-        isNanoIdLink = true;
-      }
-
-      const normalized = isNanoIdLink
-        ? targetSlug
-        : Note.normalizeTargetSlug(targetSlug);
-      if (!normalized) return;
-
-      allLinks.push({
-        targetSlug: normalized,
-        targetOwner,
-        isAnonymous: isAnonymousLink,
-        isNanoId: isNanoIdLink,
-        display: link.text,
-        type: "markdown",
-      });
-    });
-
-    return allLinks;
-  }
-
-  static async resolveLinks(
-    root: Root,
-    links: string[],
-    ownerId: string | null,
-  ): Promise<{ validLinks: Map<string, string>; privateLinks: Set<string> }> {
-    const { db } = root;
-    if (!links || links.length === 0) return { validLinks: new Map(), privateLinks: new Set() };
-
-    const validLinks = new Map<string, string>();
-    const privateLinks = new Set<string>();
-    const uniqueSlugs = [
-      ...new Set(links.map((l) => Note.normalizeTargetSlug(l))),
-    ];
-
-    if (uniqueSlugs.length === 0) return { validLinks, privateLinks };
-
-    try {
-      const placeholders = uniqueSlugs.map(() => "?").join(",");
-      // Query without visibility restrictions to detect if a private target note exists
-      const query = `
-        SELECT n.nano_id, n.slug, n.owner_id, n.visibility, u.username, u.custom_domain, u.custom_domain_verified
-        FROM notes n
-        LEFT JOIN "user" u ON n.owner_id = u.id
-        WHERE n.slug IN (${placeholders})
-      `;
-
-      const { results } = await db
-        .prepare(query)
-        .bind(...uniqueSlugs)
-        .all();
-
-      if (results && results.length > 0) {
-        for (const row of results) {
-          const r = row as any;
-          const isAnonymous = !r.owner_id || r.owner_id === Author.ANONYMOUS_ID;
-
-          // Check if the current viewer is the owner of the note/garden
-          const viewerId = root.user?.raw?.id;
-          const isOwner = viewerId && viewerId === ownerId;
-          const isPrivate = r.visibility === "private";
-
-          if (isPrivate && !isOwner) {
-            // Target exists but is private to the visitor -> mark as privateLink
-            privateLinks.add(r.slug);
-          } else {
-            // Accessible (public, unlisted, or owned private note)
-            if (isAnonymous) {
-              validLinks.set(r.slug, `/a/${r.nano_id}`);
-            } else if (root.garden?.isPersonal && r.owner_id === root.garden.owner?.raw.id) {
-              // Same-page, same-domain wikilink within the viewer's own
-              // garden — relative is correct and simplest.
-              validLinks.set(r.slug, `/${r.slug}`);
-            } else {
-              // Cross-author wikilink embedded in note content — canonical
-              // to the TARGET author's own domain, not the current page's.
-              validLinks.set(
-                r.slug,
-                Author.getNoteUrl(r, r.slug, {
-                  isPersonal: Author.isNotePersonalToOwnDomain(r),
-                }),
-              );
-            }
-          }
-        }
-      }
-    } catch (err) {
-      console.error("Failed to resolve links:", err);
-    }
-
-    return { validLinks, privateLinks };
-  }
+  static normalizeTargetSlug = normalizeTargetSlug;
+  static parseWikiLinkToken = parseWikiLinkToken;
+  static extractWikiLinks = extractWikiLinks;
+  static extractMarkdownLinks = extractMarkdownLinks;
+  static getLinks = getLinks;
+  static resolveLinks = resolveLinks;
 
   static getHtml(note: Note) {
     // Instance alias
@@ -2056,71 +1332,8 @@ export class Note extends StandardModel<NoteData, Root> {
   /**
    * GARDEN CONTENT SCORE
    */
-  static calculateContentScore(content: string, title: string): number {
-    if (!content) return 0;
-    let score = 10;
-    const cleanContent = content.replace(Note.RE_FRONTMATTER, "").trim();
-    if (!cleanContent) return 0;
-
-    const length = cleanContent.length;
-    if (length < 50) score += 0;
-    else if (length < 200) score += 8;
-    else if (length < 500) score += 16;
-    else if (length < 1500) score += 24;
-    else score += 30;
-
-    const h1Count = (cleanContent.match(Note.RE_H1) || []).length;
-    if (h1Count > 0) score += 5;
-
-    if (Note.RE_LINK.test(cleanContent)) score += 4; // Links
-    if (Note.RE_WIKILINK.test(cleanContent)) score += 4; // Wikilinks
-
-    if (title && title.length > 5 && !title.includes("Untitled")) {
-      score += 10;
-    }
-
-    return Math.min(100, score);
-  }
-
-  // ── Inline style token mapping ─────────────────────────────────
-  //
-  // Data-driven mapping from frontmatter keys → CSS custom properties.
-  // Ported from the portfolio app's TOKEN_MAP system.
-  //
-  // Design principle: FM key === CSS property name minus the `--` prefix.
-  // Legacy keys with different names are aliased below.
-  //
-  // Each token carries a sanitizer tag so we apply the right security
-  // filter — this is user-generated content running on Cloudflare Workers.
-
-  // Token definitions imported from @stnd/utils/theme-tokens (single source of truth)
-
-  /** Sanitize a value based on the token type */
-  private static _sanitize(
-    value: unknown,
-    canonicalKey: string,
-  ): string | null {
-    if (value == null || value === "") return null;
-
-    // Quoted tokens (font families)
-    if (QUOTED_TOKEN_SET.has(canonicalKey)) {
-      return sanitizeCssFontFamily(String(value));
-    }
-
-    // Raw tokens — look up sanitizer type
-    const sanitizer = RAW_SANITIZER_MAP.get(canonicalKey);
-    switch (sanitizer) {
-      case "color":
-        return sanitizeCssColor(String(value));
-      case "number":
-        return sanitizeCssNumber(value as string | number);
-      case "value":
-        return sanitizeCssValue(value as string | number);
-      default:
-        // Unknown canonical key (shouldn't happen) — reject for safety
-        return null;
-    }
-  }
+  static calculateContentScore = calculateContentScore;
+  private static _sanitize = sanitizeThemeToken;
 
   /**
    * Garden-wide design defaults for an author, read from their profile (root)
@@ -2153,168 +1366,19 @@ export class Note extends StandardModel<NoteData, Root> {
     }
   }
 
-  /**
-   * Read garden-wide design defaults from a joined owner `settings` JSON string
-   * (the cache written by syncProfileDefaultsCache at root-note save). Returns
-   * the object when the `profileDefaults` key exists — even `{}`, meaning "no
-   * defaults, but the cache IS warm" — and null when absent, so the caller
-   * knows to fall back to a live profile-note read.
-   */
-  private static _cachedProfileDefaults(
-    ownerSettings: unknown,
-  ): Record<string, unknown> | null {
-    if (typeof ownerSettings !== "string" || !ownerSettings) return null;
-    try {
-      const parsed = JSON.parse(ownerSettings);
-      const d = parsed?.profileDefaults;
-      return d && typeof d === "object" ? (d as Record<string, unknown>) : null;
-    } catch {
-      return null;
-    }
-  }
-
-  /**
-   * Keep the owner's derived caches in sync when their root note (slug "") is
-   * saved, moved, or removed:
-   *   1. design defaults → `user.settings.profileDefaults` (read at render by
-   *      _cachedProfileDefaults instead of loading the profile note each time);
-   *   2. garden CSS → the ```css block(s) in the profile note body are stored in
-   *      `user.custom_css`, served by /api/users/:id/custom.css, and injected by
-   *      Base ONLY on an isolated origin (custom domain / subdomain) — file-over-
-   *      app "CSS Zen Garden", safe because the CSS only reaches the owner's own
-   *      origin.
-   * No-op unless the old OR new slug is the root.
-   */
-  private static async syncProfileDefaultsCache(
-    root: Root,
-    ownerId: string | null | undefined,
-    oldSlug: string | null,
-    newSlug: string,
-    frontmatter: any,
-    content?: string,
-  ): Promise<void> {
-    if (!ownerId) return;
-    const wasRoot = oldSlug === "";
-    const isRoot = newSlug === "";
-    if (!wasRoot && !isRoot) return;
-    try {
-      // isRoot → store this root note's defaults + CSS; moved-away/deleted →
-      // clear both (empty values the render/inject paths trust over stale data).
-      let defaults: Record<string, unknown> = {};
-      let css = "";
-      if (isRoot) {
-        const { extractDesignDefaults } = await import(
-          "@stnd/utils/profile-schema"
-        );
-        defaults = extractDesignDefaults(frontmatter) || {};
-        css = Note._extractProfileCss(content);
-      }
-      const Author = (await import("./Author")).default;
-      const author = await Author.findById(root, ownerId);
-      if (author) {
-        await author.setSetting("profileDefaults", defaults);
-        await author.setCustomCss(css);
-      }
-    } catch (e: any) {
-      noteLog.warn("Failed to sync profile note caches", {
-        ownerId,
-        error: e?.message,
-      });
-    }
-  }
-
-  /**
-   * Pull the concatenated ```css fenced block(s) out of a profile note body —
-   * that CSS becomes the author's garden CSS (`user.custom_css`). Returns "" when
-   * there's no content or no css block (which clears any previously stored CSS).
-   */
-  private static _extractProfileCss(content?: string): string {
-    if (!content) return "";
-    const blocks = [
-      ...content.matchAll(/```css\b[^\n]*\n([\s\S]*?)```/gi),
-    ].map((m) => m[1]);
-    return blocks.join("\n").trim();
-  }
-
-  /**
-   * Resolve a note's slug from frontmatter — `permalink` wins over `slug`,
-   * both with surrounding slashes stripped (mirrors the vault loader's
-   * resolveSlug). `permalink: "/"` → "" — the author's root note (@user).
-   * Returns `fallback` when neither key is present. The single source of slug
-   * resolution so the publish route and Note.create never diverge.
-   */
-  static resolveFrontmatterSlug(
-    frontmatter: any,
-    fallback?: string,
-  ): string | undefined {
-    const v = frontmatter?.permalink ?? frontmatter?.slug;
-    if (v != null) return String(v).replace(/^\/+|\/+$/g, "");
-    return fallback;
-  }
+  private static _cachedProfileDefaults = cachedProfileDefaults;
+  private static syncProfileDefaultsCache = syncProfileDefaultsCache;
+  private static _extractProfileCss = extractProfileCss;
+  static resolveFrontmatterSlug = resolveFrontmatterSlug;
 
   get inlineStyle(): string {
-    // Author garden-wide design defaults (from the profile note) cascade UNDER
-    // this note's own frontmatter — the note wins per-key. `_designDefaults` is
-    // populated by render(); empty in card / pre-render contexts.
-    const frontmatter = this.raw.frontmatter || {};
-    const hasExplicitTheme = frontmatter.theme && frontmatter.theme !== "";
-    const fm = {
-      ...(hasExplicitTheme ? {} : ((this.raw._designDefaults as Record<string, unknown>) || {})),
-      ...frontmatter,
-    };
-    const seen = new Set<string>();
-    const parts: string[] = [];
-
-    // Helper: emit a CSS declaration if the value passes sanitization
-    const emit = (canonicalKey: string, rawValue: unknown) => {
-      if (seen.has(canonicalKey)) return; // first writer wins
-      const safe = Note._sanitize(rawValue, canonicalKey);
-      if (!safe) return;
-
-      // Font families get quoted in output
-      if (QUOTED_TOKEN_SET.has(canonicalKey)) {
-        const clean = String(safe).replace(/^["']|["']$/g, "");
-        parts.push(`--${canonicalKey}: "${clean}"`);
-      } else {
-        parts.push(`--${canonicalKey}: ${safe}`);
-      }
-      seen.add(canonicalKey);
-    };
-
-    // 1. Raw tokens (1:1 mapping, canonical names)
-    for (const [key] of TOKEN_MAP_RAW) {
-      emit(key, fm[key]);
-    }
-
-    // 2. Quoted tokens (font families)
-    for (const key of TOKEN_MAP_QUOTED) {
-      emit(key, fm[key]);
-    }
-
-    return parts.join("; ");
+    return buildNoteInlineStyle(
+      this.raw.frontmatter,
+      this.raw._designDefaults as Record<string, unknown> | undefined,
+    );
   }
 
-  // ── Sensitive frontmatter stripping ───────────────────────────────
-  //
-  // Keys listed here are removed from frontmatter before it reaches
-  // the client (render output, API responses, RSS).
-
-  private static readonly SENSITIVE_FM_KEYS = new Set(["password"]);
-
-  /** Return a shallow copy of `fm` with sensitive keys removed. */
-  private static _stripSensitiveFrontmatter(
-    fm: Record<string, any> | undefined,
-  ): Record<string, any> | undefined {
-    if (!fm) return fm;
-    let hasSensitive = false;
-    for (const key of Note.SENSITIVE_FM_KEYS) {
-      if (key in fm) { hasSensitive = true; break; }
-    }
-    if (!hasSensitive) return fm;
-    const clean = { ...fm };
-    for (const key of Note.SENSITIVE_FM_KEYS) delete clean[key];
-    return clean;
-  }
+  private static _stripSensitiveFrontmatter = stripSensitiveFrontmatter;
 
   // ── Backward-compatible aliases (garden metaphors → CRUD names) ──────────
   static readonly plant = Note.create;
