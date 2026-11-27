@@ -1,5 +1,12 @@
 # @stnd/ui
 
+## 0.27.1
+
+### Patch Changes
+
+- Updated dependencies
+  - @stnd/utils@0.13.0
+
 ## 0.27.0
 
 ### Minor Changes

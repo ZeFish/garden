@@ -1,5 +1,28 @@
 # @stnd/core
 
+## 0.26.0
+
+### Minor Changes
+
+- Auto-bumped @stnd/core due to modified code.
+
+### Patch Changes
+
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies
+  - @stnd/styles@0.48.0
+  - @stnd/themes@0.36.0
+  - @stnd/utils@0.13.0
+  - @stnd/modules@0.17.12
+  - @stnd/client@0.7.12
+  - @stnd/cloudflare@0.9.1
+  - @stnd/layout@0.19.6
+  - @stnd/press@0.15.1
+  - @stnd/ui@0.27.1
+  - @stnd/workshop@1.12.13
+  - @stnd/launcher@1.14.1
+
 ## 0.25.12
 
 ### Patch Changes
