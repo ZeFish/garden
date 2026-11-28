@@ -485,8 +485,20 @@ class PublishStatusFeature {
     iconSpan.style.display = "inline-flex";
     iconSpan.style.alignItems = "center";
 
+    const pendingCount = this.plugin.garden?.pendingSyncCount || 0;
     this.statusBarEl.createSpan({ text: `Garden: ${state.label}` });
-    this.statusBarEl.setAttribute("aria-label", `Garden — ${state.label}`);
+    if (pendingCount > 0) {
+      const pendingEl = this.statusBarEl.createSpan({
+        text: ` · ${pendingCount} to sync`,
+      });
+      pendingEl.style.color = "var(--text-muted)";
+    }
+    this.statusBarEl.setAttribute(
+      "aria-label",
+      pendingCount > 0
+        ? `Garden — ${state.label} (${pendingCount} note(s) to sync in vault)`
+        : `Garden — ${state.label}`,
+    );
   }
 
   refreshRibbon() {

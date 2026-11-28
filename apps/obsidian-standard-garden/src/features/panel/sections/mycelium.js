@@ -167,19 +167,11 @@ module.exports = {
       fm.published === true ||
       fm.published === "true";
 
-    const card = container.createEl("div", { cls: "stnd-resonances-card stnd-network-card" });
-
-    const header = card.createEl("div", { cls: "stnd-inquiries-header" });
-    const title = header.createEl("span", { cls: "stnd-inquiries-title" });
-    title.setText("🌐 Network Echoes");
-
     if (!isConfirmedOnline) {
-      const draftNote = card.createEl("p");
-      draftNote.style.cssText =
-        "font-size: 11px; color: var(--text-faint); margin: 0; line-height: 1.4;";
-      draftNote.setText(
-        "Publish this note to reveal public citations, readership metrics, and semantic connections across standard.garden.",
-      );
+      container.createEl("p", {
+        cls: "stnd-mycelium-empty",
+        text: "Publish this note to see citations and related notes from standard.garden.",
+      });
       return;
     }
 
@@ -191,116 +183,61 @@ module.exports = {
       }, 500);
     }
 
-    // Stats row
-    const statsRow = card.createEl("div", { cls: "stnd-network-stats" });
-    const viewsCount = cachedStats ? cachedStats.views : (this.isLoadingStats ? "..." : 0);
-    const citationsCount = cachedStats?.citations?.length || 0;
-
-    statsRow.createEl("span", {
-      text: `👁️ ${viewsCount} ${viewsCount === 1 ? "view" : "views"} · 🔗 ${citationsCount} ${citationsCount === 1 ? "citation" : "citations"}`,
-    });
-
-    if (cachedStats?.updated_at) {
-      const date = new Date(cachedStats.updated_at);
-      statsRow.createEl("span", {
-        text: date.toLocaleDateString(undefined, { month: "short", day: "numeric" }),
-        cls: "stnd-panel-meta",
+    if (!cachedStats && this.isLoadingStats) {
+      container.createEl("p", {
+        cls: "stnd-mycelium-empty",
+        text: "Loading online connections…",
       });
+      return;
     }
 
-    // Citations list
     const citations = cachedStats?.citations || [];
-    if (citations.length > 0) {
-      card.createEl("div", {
-        cls: "stnd-network-subheading",
-        text: `Citations & Mentions (${citations.length})`,
-      });
-
-      const list = card.createEl("div");
-      list.style.cssText = "display: flex; flex-direction: column; gap: 4px;";
-
-      for (const cit of citations) {
-        const item = list.createEl("div", { cls: "stnd-panel-citation-card" });
-        item.style.cssText =
-          "display: flex; align-items: center; justify-content: space-between; padding: 4px 8px; border-radius: var(--radius-s); background: var(--background-primary); cursor: pointer; border: 1px solid var(--background-modifier-border);";
-
-        const info = item.createEl("div");
-        info.style.cssText = "display: flex; flex-direction: column; min-width: 0;";
-
-        const citTitle = info.createEl("span", {
-          text: cit.title || cit.slug,
-          cls: "stnd-panel-citation-title",
-        });
-        citTitle.style.cssText =
-          "font-size: var(--font-ui-smaller); font-weight: var(--font-medium); color: var(--text-normal); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;";
-
-        const citAuthor = info.createEl("span", {
-          text: `@${cit.username}`,
-          cls: "stnd-panel-citation-author",
-        });
-        citAuthor.style.cssText = "font-size: 10px; color: var(--text-faint);";
-
-        item.addEventListener("click", () => {
-          const local =
-            this.plugin.garden?.bySlug?.get(cit.slug) ||
-            this.plugin.garden?.byTitleSlug?.get(cit.slug) ||
-            this.plugin.garden?.byBasenameSlug?.get(cit.slug);
-          if (local) {
-            this.plugin.app.workspace.getLeaf(false).openFile(local);
-          } else if (cit.url) {
-            window.open(cit.url, "_blank");
-          }
-        });
-      }
-    }
-
-    // Related notes list
     const related = cachedStats?.related || [];
-    if (related.length > 0) {
-      card.createEl("div", {
-        cls: "stnd-network-subheading",
-        text: `Related Notes (${related.length})`,
+
+    if (citations.length === 0 && related.length === 0) {
+      container.createEl("p", {
+        cls: "stnd-mycelium-empty",
+        text: "No citations or related notes yet.",
       });
+      return;
+    }
 
-      const list = card.createEl("div");
-      list.style.cssText = "display: flex; flex-direction: column; gap: 4px;";
-
-      for (const rel of related) {
-        const item = list.createEl("div", { cls: "stnd-panel-citation-card" });
-        item.style.cssText =
-          "display: flex; align-items: center; justify-content: space-between; padding: 4px 8px; border-radius: var(--radius-s); background: var(--background-primary); cursor: pointer; border: 1px solid var(--background-modifier-border);";
-
-        const info = item.createEl("div");
-        info.style.cssText = "display: flex; flex-direction: column; min-width: 0;";
-
-        const relTitle = info.createEl("span", {
-          text: rel.title || rel.slug,
-          cls: "stnd-panel-citation-title",
+    const renderGroup = (heading, items) => {
+      if (items.length === 0) return;
+      container.createEl("div", {
+        cls: "stnd-network-subheading",
+        text: `${heading} (${items.length})`,
+      });
+      const list = container.createEl("div", { cls: "stnd-mycelium-list" });
+      for (const itemData of items) {
+        const row = list.createEl("div", { cls: "stnd-mycelium-item" });
+        row.createSpan({
+          text: itemData.title || itemData.slug,
+          cls: "stnd-mycelium-item-title",
         });
-        relTitle.style.cssText =
-          "font-size: var(--font-ui-smaller); font-weight: var(--font-medium); color: var(--text-normal); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;";
-
-        if (rel.username) {
-          const relAuthor = info.createEl("span", {
-            text: `@${rel.username}`,
-            cls: "stnd-panel-citation-author",
+        if (itemData.username) {
+          row.createSpan({
+            text: `@${itemData.username}`,
+            cls: "stnd-mycelium-item-author",
           });
-          relAuthor.style.cssText = "font-size: 10px; color: var(--text-faint);";
         }
-
-        item.addEventListener("click", () => {
+        row.title = itemData.url || itemData.slug;
+        row.addEventListener("click", () => {
           const local =
-            this.plugin.garden?.bySlug?.get(rel.slug) ||
-            this.plugin.garden?.byTitleSlug?.get(rel.slug) ||
-            this.plugin.garden?.byBasenameSlug?.get(rel.slug);
+            this.plugin.garden?.bySlug?.get(itemData.slug) ||
+            this.plugin.garden?.byTitleSlug?.get(itemData.slug) ||
+            this.plugin.garden?.byBasenameSlug?.get(itemData.slug);
           if (local) {
             this.plugin.app.workspace.getLeaf(false).openFile(local);
-          } else if (rel.url) {
-            window.open(rel.url, "_blank");
+          } else if (itemData.url) {
+            window.open(itemData.url, "_blank");
           }
         });
       }
-    }
+    };
+
+    renderGroup("Citations", citations);
+    renderGroup("Related notes", related);
   },
 
   _renderRootsSection(container, activeFile) {
@@ -486,7 +423,12 @@ module.exports = {
   _renderMyceliumSection(container, activeFile) {
     if (!activeFile) return;
 
+    const cachedStats = this.noteStatsCache.get(activeFile.path);
+    const totalCount =
+      (cachedStats?.citations?.length || 0) + (cachedStats?.related?.length || 0);
+
     const { body } = this._createCollapsibleSection(container, "mycelium", "Mycelium", {
+      badge: totalCount > 0 ? String(totalCount) : null,
       onRefresh: () => {
         this.noteStatsCache.delete(activeFile.path);
         this.loadNoteStats(activeFile);
@@ -494,10 +436,6 @@ module.exports = {
       },
     });
 
-    // 1. Hyphe's Inquiries Card
-    this._renderHypheInquiries(body, activeFile);
-
-    // 2. Network Echoes Card (Citations & Related)
     this._renderPublicResonances(body, activeFile);
   },
 

@@ -45,6 +45,21 @@ function initEditor() {
     return;
   form.setAttribute("data-initialized", "true");
 
+  if (!contentInput.value) {
+    try {
+      const rawDraft = sessionStorage.getItem("stnd:writer-draft");
+      if (rawDraft) {
+        sessionStorage.removeItem("stnd:writer-draft");
+        const draft = JSON.parse(rawDraft);
+        if (typeof draft?.content === "string") {
+          contentInput.value = draft.content;
+        }
+      }
+    } catch {
+      // Ignore malformed draft
+    }
+  }
+
   // --- BUBBLE LOGIC ---
   // Icons are resolved at build time by the Astro frontmatter and injected
   // as JSON — no hardcoded SVG paths needed here.

@@ -41,24 +41,14 @@ export default {
       }
 
       const quoted = selection.trim().replace(/\n/g, "\n> ");
-      const citationContent = `Citing: ${wikilink}\n\n---\n\n> ${quoted}\n\n`;
+      const safeTitle = `Citation: ${citedTitle}`.replace(/"/g, '\\"');
+      const citationContent = `---\ntitle: "${safeTitle}"\nvisibility: ${note.visibility || "private"}\n---\n\nCiting: ${wikilink}\n\n---\n\n> ${quoted}\n\n`;
 
-      window.toast("Creating citation note...", "info");
-
-      const createResult = await actions.createNote({
-        title: `Citation: ${citedTitle}`,
-        content: citationContent,
-        visibility: note.visibility || "private",
-      });
-
-      if (!createResult.data?.url) {
-        window.toast("Failed to create citation note", "error");
-        return;
-      }
-
-      const editorPath = `/writer${createResult.data.url}`;
-      window.toast("Opening citation in editor...", "success");
-      await navigate(editorPath);
+      sessionStorage.setItem(
+        "stnd:writer-draft",
+        JSON.stringify({ content: citationContent }),
+      );
+      await navigate("/writer");
     } catch (err) {
       log.error("Citation failed:", err);
       window.toast(

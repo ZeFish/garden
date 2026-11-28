@@ -75,6 +75,14 @@ function canonicalForSync(content, slug = null) {
     const base = file.substring(0, file.lastIndexOf(".")) || file;
     return `[IMAGE:${(alt.trim() || base).toLowerCase()}]`;
   });
+  // Normalize attachment links (e.g. [[path/file.base|file.base]] vs [file.base](https://.../attachments/...?download=file.base))
+  s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^)]+\/attachments\/[^)]+)\)/g, (m, label) => {
+    return `[ATTACHMENT:${label.trim().toLowerCase()}]`;
+  });
+  s = s.replace(/(?<!!)\[\[([^\]|]+\.[a-z0-9]{2,8})(?:\|([^\]]+))?\]\]/gi, (m, target, alias) => {
+    const name = (alias || target.split("/").pop() || target).trim().toLowerCase();
+    return `[ATTACHMENT:${name}]`;
+  });
   return s.trim();
 }
 

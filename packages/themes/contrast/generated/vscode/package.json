@@ -1,16 +1,13 @@
 {
-  "name": "@stnd/themes",
-  "version": "0.36.0",
+  "name": "@atelier/themes",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Personal, experimental, and app-specific themes for Atelier apps (never published to npm).",
   "type": "module",
-  "author": "Francis Fontaine",
-  "license": "MIT",
   "exports": {
-    ".": "./macos/index.module.js",
+    ".": "./index.module.js",
     "./*/*.md": "./*/*.md",
     "./*/*.scss": "./*/*.scss",
     "./*": "./*/index.module.js"
-  },
-  "publishConfig": {
-    "access": "public"
   }
 }

@@ -74,16 +74,18 @@ const inlineVars = Object.entries(stdnVars)
       content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
     <title>{title}</title>
-    <style is:global>
-      pre.raw {
+    <style>
+      pre.raw,
+      .stnd-code-block {
         background: none !important;
         border: none !important;
         padding: 0 !important;
         margin: 0 !important;
+        text-wrap: wrap !important;
       }
     </style>
   </head>
   <body>
-    <pre class="raw"><code>{content}</code></pre>
+    <pre class="raw p"><code>{content}</code></pre>
   </body>
 </html>

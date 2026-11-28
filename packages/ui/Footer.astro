@@ -25,6 +25,10 @@ interface Props {
   hideBrand?: boolean;
   /** Hide the nav column entirely (built from `config.nav.footer` / `config.nav.header`). */
   hideNav?: boolean;
+  /** Omit the top hairline border above the footer. */
+  borderless?: boolean;
+  /** Grid column class for the brand column (default: "col-2 sm:col-1"). */
+  brandColClass?: string;
 }
 
 const {
@@ -32,6 +36,8 @@ const {
   class: className,
   hideBrand = false,
   hideNav = false,
+  borderless = false,
+  brandColClass = "col-2 sm:col-1",
 } = Astro.props;
 
 const footerNav =
@@ -41,12 +47,15 @@ const footerNav =
 const year = new Date().getFullYear();
 ---
 
-<footer class:list={["compact", className]} data-stnd-footer>
+<footer
+  class:list={["compact", borderless && "is-borderless", className]}
+  data-stnd-footer
+>
   <div class="grid-8 sm:grid-1">
     <!-- Column 1: Brand & Info -->
     {
       !hideBrand && (
-        <div class="col-2 sm:col-1">
+        <div class={brandColClass}>
           <h4 class="footer-title mb-2">
             <a href={config.url} class="no-decoration">
               {title}
@@ -127,6 +136,10 @@ const year = new Date().getFullYear();
     margin-top: calc(var(--space) * 12);
     padding-block-start: var(--space-4) !important;
     text-box-trim: none;
+
+    &.is-borderless {
+      border-top: none;
+    }
 
     * {
       text-box-trim: none;

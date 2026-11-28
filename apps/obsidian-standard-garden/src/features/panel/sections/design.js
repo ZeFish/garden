@@ -1,10 +1,21 @@
 "use strict";
 
+const { Notice } = require("obsidian");
 const {
   KNOWN_TOKENS,
-  TOKEN_GROUPS,
   RAW_SANITIZER_MAP,
 } = require("../../../constants");
+const { StndConfirmModal } = require("../../garden/modals/confirm-modal");
+
+const BASE_DESIGN_FIELDS = [
+  { key: "foreground", label: "foreground", type: "color" },
+  { key: "background", label: "background", type: "color" },
+  { key: "accent", label: "accent", type: "color" },
+  { key: "font-text", label: "font-text", type: "text" },
+  { key: "font-header", label: "font-header", type: "text" },
+  { key: "font-monospace", label: "font-monospace", type: "text" },
+  { key: "optical-ratio", label: "optical-ratio", type: "number", step: "0.05" },
+];
 
 module.exports = {
   _humanizeTokenKey(key) {
@@ -55,38 +66,51 @@ module.exports = {
     return "text";
   },
 
-  _renderTokenGroups(container, file, fm) {
-    for (const group of TOKEN_GROUPS) {
-      const details = container.createEl("details", {
-        cls: "stnd-panel-group stnd-panel-token-group",
-      });
-      details.createEl("summary", { text: group.title });
+  _getComputedDesignDefaults(container) {
+    const defaults = {};
+    if (typeof window === "undefined" || !container) return defaults;
+    try {
+      const target =
+        document.querySelector(".workspace-leaf.mod-active .view-content") ||
+        document.body;
+      const cs = window.getComputedStyle(target);
 
-      const list = details.createEl("div", { cls: "stnd-panel-fields" });
+      const probe = document.createElement("span");
+      probe.style.display = "none";
+      target.appendChild(probe);
 
-      for (const key of group.keys) {
-        const type = this._getTokenFieldType(key);
-        const def = group.defaults?.[key];
-        const placeholder = def ? String(def).replace(/^["']|["']$/g, "") : "";
-        const step =
-          key.includes("line-height") || key.includes("margin")
-            ? "0.05"
-            : key.includes("weight")
-              ? "50"
-              : "1";
+      const resolveColor = (cssVar) => {
+        probe.style.color = "";
+        probe.style.color = cssVar;
+        return this._toHex(window.getComputedStyle(probe).color);
+      };
 
-        this._renderField(list, file, fm, {
-          key,
-          label: this._humanizeTokenKey(key),
-          type,
-          placeholder,
-          step,
-        });
-      }
+      const resolveFont = (cssVar, fallback) => {
+        probe.style.fontFamily = "";
+        probe.style.fontFamily = cssVar;
+        const raw = window.getComputedStyle(probe).fontFamily || fallback || "";
+        return raw.replace(/["']/g, "").split(",")[0]?.trim() || "";
+      };
+
+      defaults.foreground = resolveColor("var(--color-foreground, var(--text-normal))");
+      defaults.background = resolveColor("var(--color-background, var(--background-primary))");
+      defaults.accent = resolveColor("var(--color-accent, var(--interactive-accent))");
+      defaults["font-text"] = resolveFont("var(--font-text)", cs.fontFamily);
+      defaults["font-header"] = resolveFont("var(--font-header, var(--font-text))", cs.fontFamily);
+      defaults["font-monospace"] = resolveFont("var(--font-monospace)", "monospace");
+      defaults["optical-ratio"] =
+        window.getComputedStyle(document.body).getPropertyValue("--ratio").trim() || "1.33";
+
+      probe.remove();
+    } catch (_) {
+      // Fallback gracefully if DOM probe fails
     }
+    return defaults;
   },
 
   _renderDesignSection(container, file, fm) {
+    if (!this.plugin?.settings?.enableDesignSystem) return;
+
     const hasTokens = Object.keys(fm).some(
       (key) =>
         KNOWN_TOKENS.has(key) ||
@@ -98,11 +122,54 @@ module.exports = {
       badge: hasTokens ? "Custom" : null,
     });
 
-    // 1. Hyphe AI Design Button + Reset
-    this._renderAIGenerate(body, file, fm);
+    const computedDefaults = this._getComputedDesignDefaults(body);
+    const list = body.createEl("div", { cls: "stnd-panel-fields" });
+    for (const field of BASE_DESIGN_FIELDS) {
+      this._renderField(list, file, fm, {
+        ...field,
+        placeholder: computedDefaults[field.key] || field.placeholder || "",
+      });
+    }
 
-    // 2. Token Groups
-    this._renderTokenGroups(body, file, fm);
+    if (hasTokens) {
+      const footer = body.createEl("div", { cls: "stnd-panel-design-reset" });
+      const resetBtn = footer.createEl("button", {
+        cls: "stnd-panel-link-btn",
+        text: "Reset design tokens",
+      });
+      resetBtn.addEventListener("click", () => {
+        new StndConfirmModal(
+          this.plugin.app,
+          `Remove all design tokens from "${file.basename}"?\n\nThis will delete fonts, colors, rhythm and layout tokens from frontmatter.`,
+          "Reset",
+          async () => {
+            let removed = 0;
+            await this.plugin.app.fileManager.processFrontMatter(file, (f) => {
+              for (const key of Object.keys(f)) {
+                if (
+                  !key.startsWith("garden-") &&
+                  !key.startsWith("garden_") &&
+                  (KNOWN_TOKENS.has(key) ||
+                    key.startsWith("stnd-") ||
+                    key.startsWith("stnd_"))
+                ) {
+                  delete f[key];
+                  removed++;
+                }
+              }
+            });
+            new Notice(
+              removed > 0
+                ? `Cleared ${removed} design token${removed > 1 ? "s" : ""}.`
+                : "No design tokens found.",
+            );
+            this.plugin.design?.updateBodyClasses();
+            this.render();
+          },
+          () => {},
+        ).open();
+      });
+    }
   },
 
   // ── Individual Field Renderers ────────────────────────────────────────
@@ -185,7 +252,8 @@ module.exports = {
 
         const raw = current ?? "";
         const hex = this._toHex(raw);
-        colorInput.value = hex || "#000000";
+        const fallbackHex = this._toHex(field.placeholder);
+        colorInput.value = hex || fallbackHex || "#000000";
         textInput.value = raw;
 
         colorInput.addEventListener("input", () => {
@@ -210,6 +278,11 @@ module.exports = {
     if (/^#[0-9a-f]{6}$/i.test(s)) return s;
     if (/^#[0-9a-f]{3}$/i.test(s)) {
       return "#" + s[1] + s[1] + s[2] + s[2] + s[3] + s[3];
+    }
+    const rgb = s.match(/^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);
+    if (rgb) {
+      const toHexByte = (n) => Math.max(0, Math.min(255, Number(n))).toString(16).padStart(2, "0");
+      return `#${toHexByte(rgb[1])}${toHexByte(rgb[2])}${toHexByte(rgb[3])}`;
     }
     return null;
   },

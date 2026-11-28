@@ -31,21 +31,14 @@ const citeCurrentNote = async () => {
     wikilink = `[[${citedTitle}]]`;
   }
 
-  const citationContent = `Citing: ${wikilink}\n\n---\n\n`;
+  const safeTitle = `Citation: ${citedTitle}`.replace(/"/g, '\\"');
+  const citationContent = `---\ntitle: "${safeTitle}"\nvisibility: ${note.visibility || "private"}\n---\n\nCiting: ${wikilink}\n\n---\n\n`;
 
-  window.toast("Creating citation note...", "info");
-  const createResult = await actions.createNote({
-    title: `Citation: ${citedTitle}`,
-    content: citationContent,
-    visibility: note.visibility || "private",
-  });
-  if (!createResult.data?.url) {
-    window.toast("Failed to create citation note", "error");
-    return;
-  }
-
-  window.toast("Opening citation in editor...", "success");
-  await navigate(`/writer${createResult.data.url}`);
+  sessionStorage.setItem(
+    "stnd:writer-draft",
+    JSON.stringify({ content: citationContent }),
+  );
+  await navigate("/writer");
 };
 
 const citeCommands = [

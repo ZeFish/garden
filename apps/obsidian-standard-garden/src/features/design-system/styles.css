@@ -763,6 +763,18 @@ body.stnd-adapter :is(.mod-left-split, .mod-right-split) :is(.workspace-leaf, .w
     background-color: var(--background-secondary);
 }
 
+body.stnd-adapter .mod-root .workspace-tabs .workspace-tab-header-container,
+body.stnd-adapter .status-bar {
+    --background-secondary: light-dark(var(--color-base-10), var(--color-base-00));
+    --tab-container-background: var(--background-secondary);
+    --status-bar-background: var(--background-secondary);
+    background-color: var(--background-secondary);
+}
+
+body.stnd-adapter .status-bar {
+    border-top: 1px solid color-mix(in srgb, var(--color-foreground) 10%, var(--background-secondary));
+}
+
 /* ─── Codeblock Syntax Highlighting (Read Mode + Live Preview) ───────────── */
 
 .stnd-adapter :is(.markdown-preview-view code, .markdown-reading-view code, .HyperMD-codeblock) {
@@ -834,7 +846,7 @@ body.stnd-adapter :is(.mod-left-split, .mod-right-split) :is(.workspace-leaf, .w
     margin-block-start: var(--space-6);
 }
 .stnd-adapter .markdown-reading-view :where([class^="el-"] ~ :is(.el-h1, .el-h2):not(:has(.cm-hmd-frontmatter))) {
-    margin-block-start: var(--space-8);
+    margin-block-start: var(--space-6);
 }
 .stnd-adapter .markdown-reading-view :where([class^="el-"] ~ :is(.el-h3, .el-h4, .el-h5, .el-h6):not(:has(.cm-hmd-frontmatter))) {
     margin-block-start: var(--space-4);

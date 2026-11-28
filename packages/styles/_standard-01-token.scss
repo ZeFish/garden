@@ -83,13 +83,13 @@
    * @property {variable} --gap Dynamic gap between rhythm blocks (`calc(var(--space))`).
    * @property {variable} --gap-compact Compact micro-gap for inline groups, metadata, breadcrumbs (`var(--trim)`).
    * @property {variable} --page-padding Fluid outer margin/padding preventing content from touching device bezels.
-   * @property {variable} --page-padding-small Compact page margin for small viewports (`var(--space-d2)`).
+   * @property {variable} --page-padding-small Compact page margin for small viewports (`var(--space)`).
    * @property {variable} --rhythm-block-scale Ratio multiplier factor for non-text blocks (`2`).
    */
   --gap: calc(var(--space));
   --gap-compact: var(--trim);
   --page-padding: clamp(1rem, 6vw, 4rem);
-  --page-padding-small: var(--space-d2);
+  --page-padding-small: var(--space);
   --rhythm-block-scale: 2;
 
   /**

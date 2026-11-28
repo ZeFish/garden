@@ -19,6 +19,7 @@ const {
   SyncProgressModal,
   SyncPreviewModal,
   PruneUnpublishedModal,
+  RemoteOnlyNotesModal,
 } = require("./modals/sync-modals");
 const {
   SYNC_MANAGED_KEYS,
@@ -212,6 +213,45 @@ class GardenFeature {
     this.plugin.registerEvent(
       this.app.vault.on("rename", (file, oldPath) => this.onNoteRenamed(file, oldPath)),
     );
+
+    // Cross-garden wikilinks (`[[@user/slug]]` or `[[@user/slug|alias]]`):
+    // render as resolved links in Reading View and open on standard.garden
+    // on click instead of creating an empty local `@user/slug.md` file.
+    const CROSS_GARDEN_LINK_RE = /^@([a-zA-Z0-9_-]+)\/([^\s#|\]]+)/;
+    this.plugin.registerMarkdownPostProcessor((el) => {
+      for (const a of el.querySelectorAll("a.internal-link")) {
+        const href = a.getAttribute("data-href") || a.getAttribute("href") || "";
+        const m = href.match(CROSS_GARDEN_LINK_RE);
+        if (!m) continue;
+        const activeFile = this.app.workspace.getActiveFile();
+        const dest = this.app.metadataCache.getFirstLinkpathDest(href, activeFile?.path || "");
+        if (dest) continue;
+        a.classList.remove("is-unresolved");
+        a.classList.add("external-link");
+        a.setAttribute("title", `Open https://standard.garden/@${m[1]}/${m[2]}`);
+      }
+    });
+
+    this.plugin.registerDomEvent(
+      document,
+      "click",
+      (evt) => {
+        const target = evt.target;
+        if (!(target instanceof Element)) return;
+        const linkEl = target.closest("a.internal-link");
+        if (!linkEl) return;
+        const href = linkEl.getAttribute("data-href") || linkEl.getAttribute("href") || "";
+        const m = href.match(CROSS_GARDEN_LINK_RE);
+        if (!m) return;
+        const activeFile = this.app.workspace.getActiveFile();
+        const dest = this.app.metadataCache.getFirstLinkpathDest(href, activeFile?.path || "");
+        if (dest) return;
+        evt.preventDefault();
+        evt.stopPropagation();
+        this._openExternal(`https://standard.garden/@${m[1]}/${m[2]}`);
+      },
+      true,
+    );
   }
 
   // The address of a published note follows its filename, unless the user
@@ -305,6 +345,7 @@ class GardenFeature {
   async refreshRemoteOnly(force = false) {
     if (!this.plugin.settings.apiKey) {
       this.remoteOnly = null;
+      this.pendingSyncCount = 0;
       return;
     }
     const now = Date.now();
@@ -317,14 +358,58 @@ class GardenFeature {
       });
       if (!res.ok) return;
       const data = await res.json();
-      const localIndex = new LocalNoteIndex(this.app, this.getPublishableFiles(), this.plugin.settings.pendingSlugMoves);
-      const remoteOnly = (data.notes || []).filter(
-        (n) => !localIndex.findMatchForRemote(n),
+      const notes = data.notes || [];
+      const publishableFiles = this.getPublishableFiles();
+      const localIndex = new LocalNoteIndex(
+        this.app,
+        publishableFiles,
+        this.plugin.settings.pendingSlugMoves,
       );
-      const changed = (this.remoteOnly?.length ?? -1) !== remoteOnly.length;
+      const remoteOnly = notes.filter((n) => !localIndex.findMatchForRemote(n));
+
+      const remoteBySlug = new Map(notes.map((n) => [n.slug, n]));
+      const remoteByNanoId = new Map(
+        notes.filter((n) => n.nano_id).map((n) => [n.nano_id, n]),
+      );
+      let pendingUpload = 0;
+      const syncedMap = this.plugin.settings.syncedAt || {};
+      for (const file of publishableFiles) {
+        const fm = this.app.metadataCache.getFileCache(file)?.frontmatter || {};
+        if (!isPublishIntent(fm)) continue;
+        let remoteNote = null;
+        if (fm["garden-short"]) {
+          const m = String(fm["garden-short"]).match(/stnd\.gd\/([a-zA-Z0-9_-]+)/);
+          if (m) remoteNote = remoteByNanoId.get(m[1]) || null;
+        }
+        if (!remoteNote) {
+          const fmSlug = fm.permalink ?? fm.slug;
+          const s =
+            fmSlug != null
+              ? String(fmSlug).replace(/^\/+|\/+$/g, "") || "~root"
+              : slugify(file.basename);
+          remoteNote = remoteBySlug.get(s) || null;
+        }
+        if (!remoteNote) {
+          pendingUpload++;
+          continue;
+        }
+        const remoteTime = remoteNote.updated_at
+          ? new Date(remoteNote.updated_at).getTime()
+          : 0;
+        const effectiveRemote = Math.max(remoteTime, syncedMap[file.path] || 0);
+        if (effectiveRemote > 0 && (file.stat?.mtime || 0) > effectiveRemote + 3000) {
+          pendingUpload++;
+        }
+      }
+
+      const changed =
+        (this.remoteOnly?.length ?? -1) !== remoteOnly.length ||
+        this.pendingSyncCount !== pendingUpload;
       this.remoteOnly = remoteOnly;
-      if (changed && typeof this.plugin.panel?.render === "function") {
-        this.plugin.panel.render();
+      this.pendingSyncCount = pendingUpload;
+      if (changed) {
+        this.plugin.panel?.render?.();
+        this.plugin.publishStatus?.refreshStatusBar?.();
       }
     } catch (e) {
       // Background check: stay silent on network errors.
@@ -555,7 +640,7 @@ class GardenFeature {
     const since = this.plugin.settings.syncedAt?.[file.path] ?? remoteTime;
     if (!since) return false;
     const cache = this.app.metadataCache.getFileCache(file);
-    for (const ref of [...(cache?.embeds || []), ...(cache?.links || [])]) {
+    for (const ref of cache?.embeds || []) {
       const link = String(ref.link || "").split("#")[0];
       if (!link) continue;
       const dest = this.app.metadataCache.getFirstLinkpathDest(link, file.path);
@@ -703,8 +788,13 @@ class GardenFeature {
       };
 
       const matchedRemoteNotes = new Set();
+      const publishedRemoteNotes = new Set();
       let syncTasks = [];
+      const nonPublishedFiles = [];
 
+      // Pass 1: published notes claim their online counterpart first so an
+      // unrelated draft with the same basename (e.g. Famille/Camping.md vs
+      // Camping/Camping.md) never gets flagged as "draft here — remove online".
       for (const file of files) {
         const fm = this.app.metadataCache.getFileCache(file)?.frontmatter || {};
         const fmSlug = fm.permalink ?? fm.slug;
@@ -714,11 +804,13 @@ class GardenFeature {
         const slug = resolved === "" ? "~root" : resolved;
 
         const isPublishedLocal = isPublishIntent(fm);
-        const hasGardenUrl = fm["garden-url"] != null;
         const remoteNote = findRemoteForLocal(file, fm);
-        if (remoteNote) matchedRemoteNotes.add(remoteNote);
 
         if (isPublishedLocal) {
+          if (remoteNote) {
+            matchedRemoteNotes.add(remoteNote);
+            publishedRemoteNotes.add(remoteNote);
+          }
           syncTasks.push({
             type: "local_published",
             file,
@@ -726,27 +818,32 @@ class GardenFeature {
             slug,
             name: file.basename,
           });
-        } else if (remoteNote) {
-          // Brouillon localement, mais existe en ligne.
-          // Ce cas vaut dans les deux directions : en 1way le local fait foi, donc
-          // `publish: false` doit dépublier. Seule la résolution diffère — voir le
-          // traitement de `local_draft_remote_exists`, où seul le 2way autorise la
-          // version distante à l'emporter.
+        } else {
+          nonPublishedFiles.push({ file, fm, slug, remoteNote });
+        }
+      }
+
+      // Pass 2: drafts/unpublished notes only match unclaimed online notes.
+      for (const { file, fm, slug, remoteNote } of nonPublishedFiles) {
+        const hasGardenUrl = fm["garden-url"] != null;
+        const unclaimedRemote =
+          remoteNote && !publishedRemoteNotes.has(remoteNote) ? remoteNote : null;
+        if (unclaimedRemote) matchedRemoteNotes.add(unclaimedRemote);
+
+        if (unclaimedRemote) {
           syncTasks.push({
             type: "local_draft_remote_exists",
             file,
-            remoteNote,
+            remoteNote: unclaimedRemote,
             slug,
             name: file.basename,
           });
         } else if (hasGardenUrl) {
-          // Brouillon local, n'existe pas en ligne, mais possède encore une garden_url.
-          // Signifie qu'il a été supprimé en ligne. On nettoie le fichier local.
           if (this.plugin.settings.syncDirection === "2way") {
             syncTasks.push({
               type: "local_published",
               file,
-              remoteNote,
+              remoteNote: null,
               slug,
               name: file.basename,
             });
@@ -777,6 +874,11 @@ class GardenFeature {
       // Show what is about to happen, and let the user trim it. Anything the
       // preview did not list (identical notes) stays: it changes nothing.
       const preview = await this.buildSyncPreview(syncTasks);
+      this.pendingSyncCount = preview.rows.filter(
+        (r) => r.group === "publish" || r.group === "update",
+      ).length;
+      this.plugin.panel?.render?.();
+      this.plugin.publishStatus?.refreshStatusBar?.();
       if (preview.rows.length) {
         const approved = await new Promise((resolve) =>
           new SyncPreviewModal(this.app, preview.rows, preview.upToDate, resolve).open(),
@@ -785,8 +887,7 @@ class GardenFeature {
           new obsidian_1.Notice("Standard: sync cancelled, nothing was changed.");
           return;
         }
-        const listed = new Set(preview.rows.map((r) => r.task));
-        syncTasks = syncTasks.filter((t) => !listed.has(t) || approved.has(t));
+        syncTasks = syncTasks.filter((t) => approved.has(t));
       }
       if (syncTasks.length === 0) {
         new obsidian_1.Notice("Standard: nothing selected, nothing was changed.");
@@ -1147,56 +1248,83 @@ class GardenFeature {
         });
       }
 
-      if (remoteOnly.length === 0) {
-        new obsidian_1.Notice(
-          remoteMatchedLocal.length > 0
-            ? `Garden: all ${remoteMatchedLocal.length} notes are already in your vault (metadata synced).`
-            : "Garden: no new online notes to download."
-        );
+      const decision = await new Promise((resolve) => {
+        new RemoteOnlyNotesModal(
+          this.app,
+          this,
+          remoteOnly,
+          remoteMatchedLocal.length,
+          resolve,
+        ).open();
+      });
+      if (!decision) {
         this.refreshRemoteOnly(true);
         return;
       }
 
-      let created = 0;
-      // Downloading hundreds of notes takes a while: say so, or it looks stuck.
-      const progress = new obsidian_1.Notice(`Garden: downloading ${remoteOnly.length} note(s)…`, 0);
-      for (const remoteNote of remoteOnly) {
-        progress.setMessage(`Garden: downloading ${created + 1} of ${remoteOnly.length}…`);
-        let safeTitle = (remoteNote.title || remoteNote.slug)
-          .replace(/[\\\/:\*\?"<>\|]/g, "-")
-          .trim();
-        if (!safeTitle) safeTitle = "Untitled";
+      const { toDownload, toDelete } = decision;
+      const createdPaths = [];
+      let deletedCount = 0;
+      let deleteFailed = 0;
 
-        let finalPath = `${safeTitle}.md`;
-        let count = 1;
-        while (this.app.vault.getAbstractFileByPath(finalPath)) {
-          finalPath = `${safeTitle} (${count}).md`;
-          count++;
-        }
+      if (toDownload.length > 0) {
+        const progress = new obsidian_1.Notice(`Garden: downloading ${toDownload.length} note(s)…`, 0);
+        for (const remoteNote of toDownload) {
+          progress.setMessage(`Garden: downloading ${createdPaths.length + 1} of ${toDownload.length}…`);
+          let safeTitle = (remoteNote.title || remoteNote.slug)
+            .replace(/[\\\/:\*\?"<>\|]/g, "-")
+            .trim();
+          if (!safeTitle) safeTitle = "Untitled";
 
-        const file = await this.app.vault.create(finalPath, remoteNote.content);
-        await this.app.fileManager.processFrontMatter(file, (fm) => {
-          // Do not overwrite a date: `publish: 2026-08-07` is valid intent
-          // and the garden sort key.
-          if (!isPublishIntent(fm)) fm.publish = true;
-          if ("status" in fm) delete fm.status;
-          fm["garden-url"] = this.getLiveUrl(file);
-          fm.permalink = remoteNote.slug;
-          if (remoteNote.nano_id) {
-            fm["garden-short"] = `https://stnd.gd/${remoteNote.nano_id}`;
+          let finalPath = `${safeTitle}.md`;
+          let count = 1;
+          while (this.app.vault.getAbstractFileByPath(finalPath)) {
+            finalPath = `${safeTitle} (${count}).md`;
+            count++;
           }
-          stampOnlineMeta(fm, {
-            created: remoteNote.created_at,
-            modified: remoteNote.updated_at,
-            visibility: remoteNote.visibility,
-          });
-        });
-        this.markSynced(file);
-        created++;
-      }
-      progress.hide();
 
-      new obsidian_1.Notice(`Garden: Downloaded ${created} new note(s) successfully!`);
+          const file = await this.app.vault.create(finalPath, remoteNote.content);
+          await this.app.fileManager.processFrontMatter(file, (fm) => {
+            if (!isPublishIntent(fm)) fm.publish = true;
+            if ("status" in fm) delete fm.status;
+            fm["garden-url"] = this.getLiveUrl(file);
+            fm.permalink = remoteNote.slug;
+            if (remoteNote.nano_id) {
+              fm["garden-short"] = `https://stnd.gd/${remoteNote.nano_id}`;
+            }
+            stampOnlineMeta(fm, {
+              created: remoteNote.created_at,
+              modified: remoteNote.updated_at,
+              visibility: remoteNote.visibility,
+            });
+          });
+          this.markSynced(file);
+          createdPaths.push(finalPath);
+        }
+        progress.hide();
+      }
+
+      for (const remoteNote of toDelete) {
+        const ok = await this.unpublishNote(null, remoteNote.slug);
+        if (ok) deletedCount++;
+        else deleteFailed++;
+      }
+
+      const summary = [];
+      if (createdPaths.length > 0) {
+        const previewNames = createdPaths.slice(0, 3).join(", ");
+        const extra = createdPaths.length > 3 ? ` (+${createdPaths.length - 3} more)` : "";
+        summary.push(`Downloaded ${createdPaths.length}: ${previewNames}${extra}`);
+      }
+      if (deletedCount > 0) {
+        summary.push(`Removed ${deletedCount} online`);
+      }
+      if (deleteFailed > 0) {
+        summary.push(`${deleteFailed} failed to remove`);
+      }
+      if (summary.length > 0) {
+        new obsidian_1.Notice(`Garden: ${summary.join(" · ")}.`, 7000);
+      }
       this.refreshRemoteOnly(true);
     } catch (err) {
       console.error("Garden: Error during downloading online notes:", err);

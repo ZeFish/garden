@@ -151,13 +151,11 @@ const feedUrl = user ? `/feed/@${user.username}` : null;
             ) : (
                 /* Default profile view */
                 <>
-                <header class="text-center my-4">
-                    <div class="flex-col items-center mx-auto">
-                        <Avatar name={user.username} size="5rem" client:load />
-                        <h2 class="mt-2 mb-1">@{user.username}</h2>
-                        <div class="badges">
-                            <!--span class={`badge small subtle outline ${user.tier?.toLowerCase() || 'free'}`}>{user.tier || 'free'} planter</span>
-                            <span class="badge small subtle outline">Joined {new Date(user.created_at).getFullYear()}</span-->
+                <header>
+                    <div class="profile-identity">
+                        <Avatar name={user.username} size="2.75rem" client:load />
+                        <div class="profile-meta">
+                            <h2>@{user.username}</h2>
                             {feedUrl && (
                                 <a href={feedUrl} class="badge small subtle outline rss-link icon" title="Subscribe to RSS feed" aria-label="RSS feed">
                                     <Icon icon="rss" />
@@ -175,7 +173,7 @@ const feedUrl = user ? `/feed/@${user.username}` : null;
                  ) : (
                      <NoteCard
                          notes={notes}
-                         containerClass="full no-rhythm mt-0 masonry-grid"
+                         containerClass="wide no-rhythm mt-0 masonry-grid"
                          hideMeta={true}
                          showVisibility={isOwner}
                      />
@@ -270,8 +268,26 @@ const feedUrl = user ? `/feed/@${user.username}` : null;
     header {
         display: flex;
         align-items: center;
-        padding-bottom: var(--space-2);
-        h3 { font-size: var(--scale); }
+        justify-content: center;
+        margin-block: var(--space-2) var(--space-3);
+        padding-bottom: 0;
+    }
+
+    .profile-identity {
+        display: flex;
+        align-items: center;
+        gap: var(--space);
+    }
+
+    .profile-meta {
+        display: flex;
+        align-items: center;
+        gap: var(--space-d2);
+    }
+
+    .profile-meta h2 {
+        margin: 0;
+        font-size: var(--scale-2);
     }
 
 

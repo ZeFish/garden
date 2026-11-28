@@ -1,15 +1,16 @@
 ---
 import StandardFooter from "@stnd/ui/Footer.astro";
-import StudioSignature from "@atelier/studio/StudioSignature";
-import config from "virtual:stnd/config";
 import { OBSIDIAN_PLUGIN_URL } from "@modules/core/models/pluginLinks";
 const { root } = Astro.locals;
 const isPersonalDomain = root?.garden?.isPersonal ?? false;
 ---
 
-<StandardFooter title="Garden" hideBrand={isPersonalDomain}>
-  {/* A visitor's personal garden is not a branch of the studio. */}
-  {!isPersonalDomain && <StudioSignature slot="studio" current={config.url} />}
+<StandardFooter
+  title="Garden"
+  hideBrand={isPersonalDomain}
+  borderless={true}
+  brandColClass="col-1"
+>
   <div slot="bottom-right">
     <p>
       Cultivated with <strong><a href="https://standard.garden">Standard Garden</a></strong> &middot; Built on <strong><a href="https://stnd.build">the Standard</a></strong>
@@ -48,19 +49,19 @@ const isPersonalDomain = root?.garden?.isPersonal ?? false;
     )
   }
 
-  <!-- Column 4: Trail 2 -->
+  <!-- Column 4: Trail 2 (Citations) -->
   {
     Astro.slots.has("trail-2") && (
-      <div class="col-1">
+      <div class="col-2 sm:col-1">
         <slot name="trail-2" />
       </div>
     )
   }
 
-  <!-- Column 5: Trail 3 -->
+  <!-- Column 5: Trail 3 (Related — spans remaining grid width) -->
   {
     Astro.slots.has("trail-3") && (
-      <div class="col-1">
+      <div class="col-3 sm:col-1">
         <slot name="trail-3" />
       </div>
     )

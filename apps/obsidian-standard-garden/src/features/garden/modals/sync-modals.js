@@ -293,53 +293,138 @@ class SyncPreviewModal extends obsidian_1.Modal {
     renderModalHeader(contentEl, "Standard Garden: Sync preview");
 
     contentEl.createEl("p", {
-      text: "Nothing has been changed yet. Untick what you do not want, then apply.",
+      text: "Nothing has been changed yet. Untick anything you want to skip, then apply.",
       cls: "stnd-modal-message",
     });
     if (this.upToDate) {
-      const u = contentEl.createEl("p", { text: `○ ${this.upToDate} note(s) already up to date — not listed.` });
-      u.style.cssText = "color:var(--text-muted);font-size:var(--font-ui-small);";
+      const u = contentEl.createEl("p", {
+        text: `○ ${this.upToDate} note(s) already up to date — not listed.`,
+      });
+      u.style.cssText = "color:var(--text-muted);font-size:var(--font-ui-small);margin-top:0;";
     }
 
     const GROUPS = [
-      ["publish", "↑ Send to the garden (new)", "var(--text-success)"],
-      ["update", "↑ Update online copy", "var(--text-success)"],
-      ["pull", "↓ Overwrite the note in your vault with the online copy", "var(--text-warning)"],
-      ["create", "+ Download as new notes in your vault", "var(--text-success)"],
-      ["local", "✎ Change your vault note only (set back to draft)", "var(--text-warning)"],
-      ["remove", "✗ Remove from the garden (deletes the online page)", "var(--text-error)"],
+      {
+        key: "publish",
+        label: "New to publish",
+        icon: "stnd-garden-queued",
+        color: "var(--stnd-status-pending)",
+        actionLabel: "Publish",
+      },
+      {
+        key: "update",
+        label: "Modified locally — update online",
+        icon: "stnd-garden-changed",
+        color: "var(--stnd-status-modified)",
+        actionLabel: "Update",
+      },
+      {
+        key: "pull",
+        label: "Newer online — pull to vault",
+        icon: "stnd-garden-outdated",
+        color: "var(--stnd-status-outdated)",
+        actionLabel: "Pull",
+      },
+      {
+        key: "create",
+        label: "Online only — download to vault",
+        icon: "stnd-garden-outdated",
+        color: "var(--stnd-status-outdated)",
+        actionLabel: "Download",
+      },
+      {
+        key: "local",
+        label: "Deleted online — set back to draft",
+        icon: "stnd-garden-unpublished",
+        color: "var(--stnd-status-desynced)",
+        actionLabel: "Set draft",
+      },
+      {
+        key: "remove",
+        label: "Draft locally — remove from garden",
+        icon: "stnd-garden-unpublished",
+        color: "var(--stnd-status-desynced)",
+        actionLabel: "Remove",
+      },
     ];
 
     this.countEl = null;
     const scroll = contentEl.createDiv();
-    scroll.style.cssText = "max-height:50vh;overflow:auto;margin:0.5em 0;";
+    scroll.style.cssText = "max-height:52vh;overflow-y:auto;margin:0.5em 0;padding-right:2px;";
 
-    for (const [key, label, color] of GROUPS) {
-      const rows = this.rows.filter((r) => r.group === key);
+    for (const grp of GROUPS) {
+      const rows = this.rows.filter((r) => r.group === grp.key);
       if (!rows.length) continue;
+
       const head = scroll.createDiv();
-      head.style.cssText = `display:flex;justify-content:space-between;align-items:center;margin:0.9em 0 0.25em;color:${color};font-weight:600;`;
-      head.createSpan({ text: `${label} (${rows.length})` });
+      head.style.cssText =
+        "display:flex;justify-content:space-between;align-items:center;margin:12px 0 6px;";
+
+      const headLeft = head.createDiv();
+      headLeft.style.cssText = "display:inline-flex;align-items:center;gap:7px;font-weight:600;font-size:var(--font-ui-small);";
+
+      const iconWrap = headLeft.createSpan();
+      iconWrap.style.cssText = `display:inline-flex;align-items:center;color:${grp.color};`;
+      obsidian_1.setIcon(iconWrap, grp.icon);
+      const svg = iconWrap.querySelector("svg");
+      if (svg) {
+        svg.style.width = "14px";
+        svg.style.height = "14px";
+      }
+
+      const titleSpan = headLeft.createSpan({ text: `${grp.label} (${rows.length})` });
+      titleSpan.style.color = "var(--text-normal)";
+
       const toggle = head.createEl("a", { text: "all / none" });
-      toggle.style.cssText = "font-weight:400;font-size:var(--font-ui-smaller);cursor:pointer;";
+      toggle.style.cssText = "font-weight:400;font-size:var(--font-ui-smaller);color:var(--text-muted);cursor:pointer;";
+
+      const table = scroll.createDiv();
+      table.style.cssText =
+        "border:1px solid var(--divider-color, var(--background-modifier-border));border-radius:6px;overflow:hidden;";
+
       const boxes = [];
-      for (const r of rows) {
-        const line = scroll.createEl("label");
-        line.style.cssText = "display:flex;gap:8px;align-items:baseline;padding:2px 0;cursor:pointer;";
+      for (let i = 0; i < rows.length; i++) {
+        const r = rows[i];
+        const line = table.createEl("label");
+        line.style.cssText =
+          "display:grid;grid-template-columns:18px minmax(0,1fr) auto;align-items:center;gap:10px;padding:6px 10px;cursor:pointer;" +
+          (i < rows.length - 1
+            ? "border-bottom:1px solid var(--divider-color, var(--background-modifier-border));"
+            : "");
+
         const cb = line.createEl("input", { type: "checkbox" });
+        cb.style.margin = "0";
         cb.checked = r.checked;
         cb.addEventListener("change", () => {
           r.checked = cb.checked;
           this.refreshCount();
         });
         boxes.push({ cb, r });
-        line.createSpan({ text: r.task.name });
-        if (r.detail) {
-          const d = line.createSpan({ text: ` — ${r.detail}` });
-          d.style.cssText = "color:var(--text-muted);font-size:var(--font-ui-smaller);";
+
+        const noteCol = line.createDiv();
+        noteCol.style.cssText = "display:flex;flex-direction:column;min-width:0;";
+        const titleElRow = noteCol.createSpan({ text: r.task.name });
+        titleElRow.style.cssText =
+          "font-size:var(--font-ui-small);font-weight:500;color:var(--text-normal);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;";
+
+        const slugText = r.task.slug === "~root" ? "/" : `/${String(r.task.slug || "").replace(/^\/+/, "")}`;
+        const subEl = noteCol.createSpan({ text: slugText });
+        subEl.style.cssText =
+          "font-size:11px;color:var(--text-faint);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;";
+
+        let noteDetail = grp.actionLabel;
+        if (r.detail && r.detail.includes("deleted online")) {
+          noteDetail = "deleted online";
+        } else if (r.detail && r.detail.includes("draft here")) {
+          noteDetail = "draft here";
         }
+        const actionTag = line.createSpan({ text: noteDetail });
+        actionTag.style.cssText =
+          `font-size:11px;color:${grp.color};white-space:nowrap;flex-shrink:0;`;
       }
-      toggle.addEventListener("click", () => {
+
+      toggle.addEventListener("click", (e) => {
+        e.preventDefault();
         const allOn = boxes.every((b) => b.cb.checked);
         for (const b of boxes) {
           b.cb.checked = !allOn;
@@ -517,8 +602,199 @@ class PruneUnpublishedModal extends obsidian_1.Modal {
   }
 }
 
+// ─── Remote-Only Notes Modal (Download or Remove Online) ───────────────────
+// Shows online notes that have no matching file in this vault, letting the
+// author inspect each note (and open it online) and choose whether to download
+// it into the vault, remove it from standard.garden, or skip it.
+class RemoteOnlyNotesModal extends obsidian_1.Modal {
+  constructor(app, garden, remoteOnly, matchedCount, onDone) {
+    super(app);
+    this.garden = garden;
+    this.remoteOnly = remoteOnly || [];
+    this.matchedCount = matchedCount || 0;
+    this.onDone = onDone;
+    this.answered = false;
+    this.actions = new Map();
+    for (const note of this.remoteOnly) {
+      this.actions.set(note.slug, "download");
+    }
+  }
+
+  onOpen() {
+    const { contentEl, titleEl } = this;
+    contentEl.addClass("stnd-modal");
+    titleEl.empty();
+    renderModalHeader(contentEl, "Standard Garden: Online notes");
+
+    if (this.remoteOnly.length === 0) {
+      contentEl.createEl("p", {
+        text:
+          this.matchedCount > 0
+            ? `All ${this.matchedCount} online note(s) are already in this vault (metadata synced).`
+            : "There are no online notes in your garden yet.",
+        cls: "stnd-modal-detail",
+      });
+      const footer = contentEl.createEl("div", { cls: "stnd-modal-btns" });
+      const closeBtn = footer.createEl("button", { text: "Close", cls: "mod-cta" });
+      closeBtn.addEventListener("click", () => this.finish(null));
+      return;
+    }
+
+    contentEl.createEl("p", {
+      text: `${this.remoteOnly.length} note(s) exist in your garden but not in this vault. Choose an action for each note — nothing has been changed yet.`,
+      cls: "stnd-modal-detail",
+    });
+
+    const selects = [];
+
+    if (this.remoteOnly.length > 1) {
+      const bulkBar = contentEl.createDiv();
+      bulkBar.style.cssText =
+        "display:flex;align-items:center;gap:10px;margin:0 0 8px;font-size:var(--font-ui-smaller);color:var(--text-muted);";
+      bulkBar.createSpan({ text: "Set all:" });
+
+      const addBulkLink = (label, action) => {
+        const a = bulkBar.createEl("a", { text: label });
+        a.style.cursor = "pointer";
+        a.addEventListener("click", (e) => {
+          e.preventDefault();
+          for (const { note, select } of selects) {
+            this.actions.set(note.slug, action);
+            select.value = action;
+          }
+          this.refreshFooter();
+        });
+      };
+
+      addBulkLink("Download", "download");
+      bulkBar.createSpan({ text: "·" });
+      addBulkLink("Delete online", "delete");
+      bulkBar.createSpan({ text: "·" });
+      addBulkLink("Skip", "skip");
+    }
+
+    const listEl = contentEl.createDiv();
+    listEl.style.cssText =
+      "max-height:50vh;overflow-y:auto;border:1px solid var(--divider-color, var(--background-modifier-border));border-radius:6px;margin-bottom:10px;";
+
+    for (let i = 0; i < this.remoteOnly.length; i++) {
+      const note = this.remoteOnly[i];
+      const row = listEl.createDiv();
+      row.style.cssText =
+        "display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 12px;" +
+        (i < this.remoteOnly.length - 1
+          ? "border-bottom:1px solid var(--divider-color, var(--background-modifier-border));"
+          : "");
+
+      const info = row.createDiv();
+      info.style.cssText = "display:flex;flex-direction:column;min-width:0;gap:2px;";
+
+      const titleLink = info.createEl("a", {
+        text: note.title || note.slug,
+      });
+      titleLink.style.cssText =
+        "font-weight:var(--font-medium, 500);font-size:var(--font-ui-small);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;";
+      const liveUrl = this.garden.buildLiveUrlForSlug(note.slug === "~root" ? "" : note.slug);
+      titleLink.title = `Open ${liveUrl}`;
+      titleLink.addEventListener("click", (e) => {
+        e.preventDefault();
+        this.garden._openExternal(liveUrl);
+      });
+
+      const metaParts = [`/${note.slug}`];
+      if (note.visibility) metaParts.push(note.visibility);
+      if (note.updated_at) {
+        metaParts.push(
+          new Date(note.updated_at).toLocaleDateString(undefined, {
+            month: "short",
+            day: "numeric",
+            year: "numeric",
+          }),
+        );
+      }
+      const meta = info.createSpan({ text: metaParts.join(" · ") });
+      meta.style.cssText =
+        "font-size:var(--font-ui-smaller);color:var(--text-faint);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;";
+
+      const select = row.createEl("select", { cls: "dropdown" });
+      select.style.cssText = "flex-shrink:0;font-size:var(--font-ui-smaller);";
+      select.createEl("option", { value: "download", text: "Download to vault" });
+      select.createEl("option", { value: "delete", text: "Delete online" });
+      select.createEl("option", { value: "skip", text: "Skip" });
+      select.value = this.actions.get(note.slug) || "download";
+
+      select.addEventListener("change", () => {
+        this.actions.set(note.slug, select.value);
+        this.refreshFooter();
+      });
+
+      selects.push({ note, select });
+    }
+
+    this.warningEl = contentEl.createEl("p", {
+      text: "Notes marked \"Delete online\" will be permanently removed from standard.garden.",
+      cls: "stnd-modal-detail",
+    });
+    this.warningEl.style.cssText =
+      "color:var(--text-warning);font-size:var(--font-ui-smaller);margin:0 0 8px;display:none;";
+
+    const footer = contentEl.createEl("div", { cls: "stnd-modal-btns" });
+    const cancelBtn = footer.createEl("button", {
+      text: "Cancel",
+      cls: "stnd-modal-btn-cancel",
+    });
+    cancelBtn.addEventListener("click", () => this.finish(null));
+
+    this.applyBtn = footer.createEl("button", { cls: "mod-cta" });
+    this.applyBtn.addEventListener("click", () => {
+      const toDownload = this.remoteOnly.filter(
+        (n) => this.actions.get(n.slug) === "download",
+      );
+      const toDelete = this.remoteOnly.filter(
+        (n) => this.actions.get(n.slug) === "delete",
+      );
+      this.finish({ toDownload, toDelete });
+    });
+
+    this.refreshFooter();
+  }
+
+  refreshFooter() {
+    let dl = 0;
+    let del = 0;
+    for (const action of this.actions.values()) {
+      if (action === "download") dl++;
+      else if (action === "delete") del++;
+    }
+
+    const parts = [];
+    if (dl > 0) parts.push(`Download ${dl}`);
+    if (del > 0) parts.push(`Delete ${del} online`);
+
+    this.applyBtn.setText(parts.length > 0 ? parts.join(" · ") : "Nothing selected");
+    this.applyBtn.disabled = parts.length === 0;
+    this.warningEl.style.display = del > 0 ? "block" : "none";
+  }
+
+  finish(result) {
+    if (this.answered) return;
+    this.answered = true;
+    this.onDone(result);
+    this.close();
+  }
+
+  onClose() {
+    if (!this.answered) {
+      this.answered = true;
+      this.onDone(null);
+    }
+    this.contentEl.empty();
+  }
+}
+
 module.exports = {
   SyncProgressModal,
   SyncPreviewModal,
   PruneUnpublishedModal,
+  RemoteOnlyNotesModal,
 };

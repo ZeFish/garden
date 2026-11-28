@@ -2,6 +2,8 @@
 
 A publishing plugin built for **digital gardens** and quiet personal websites. Turn any Obsidian note into a fast, typeset web page in seconds, with no static site generator, no config files, and your vault kept as the source of truth.
 
+![Standard Garden panel in Obsidian with humanist theme and Mycelium related notes](assets/screenshots/01-hero-humanist-obsidian.png)
+
 ## What you can build with it
 
 - **Your own corner of the web:** Turn any note (`permalink: /`) into [your homepage](https://standard.garden/guide/style/your-garden), hosted on a free garden like [standard.garden/@utopie](https://standard.garden/@utopie) or your own custom domain like [francisfontaine.com](https://francisfontaine.com). Publish essays, field notes, recipes, or photo series, with each note choosing [its own look](https://standard.garden/guide/style/themes).
@@ -28,6 +30,16 @@ Four simple rules guide the whole project:
 - Requires a free account (email code or Google) to publish from Obsidian, or paste any note anonymously on [standard.garden](https://standard.garden) (expires after 7 days).
 - It is a hosted service. The Obsidian plugin is open source; the hosted backend is not.
 - Free tier includes unlimited notes and 1 GB of attachment storage. Optional Pro tier adds custom domains, private or password-protected notes, and 25 GB of storage.
+
+## Screenshots
+
+| Same note on the web | Per-note typography (`documentation`) |
+| --- | --- |
+| ![Published note on standard.garden with humanist theme](assets/screenshots/02-published-online-humanist.png) | ![1967 Ski-Doo note in documentation theme inside Obsidian and online](assets/screenshots/03-per-note-theme-documentation.png) |
+
+| Safe by default before publishing | Sync preview table |
+| --- | --- |
+| ![Publish confirmation modal with Public, Unlisted, and Private choices](assets/screenshots/04-safe-by-default-publish.png) | ![Sync preview modal with status icons and note actions](assets/screenshots/05-sync-preview-table.png) |
 
 ## Examples & full documentation
 

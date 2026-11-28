@@ -710,7 +710,7 @@ class DesignSystemFeature {
         if (!this.shouldRefreshForChangedFile(file)) return;
         clearTimeout(this.frontmatterUpdateTimeout);
         this.frontmatterUpdateTimeout = setTimeout(() => {
-          this.updateBodyClasses();
+          this.updateBodyClasses(true);
         }, 50);
       }),
     );
@@ -1112,7 +1112,7 @@ class DesignSystemFeature {
     ];
   }
 
-  async updateBodyClasses(force = false) {
+  async updateBodyClasses(force = false, frontmatterOverride = null) {
     const activeFile = this.app.workspace.getActiveFile();
     const enabled = !!this.plugin.settings.enableDesignSystem;
     const defaultTheme = String(this.plugin.settings.defaultTheme || "")
@@ -1136,7 +1136,9 @@ class DesignSystemFeature {
 
     if (activeFile) {
       frontmatter =
-        this.app.metadataCache.getFileCache(activeFile)?.frontmatter ?? null;
+        frontmatterOverride ??
+        this.app.metadataCache.getFileCache(activeFile)?.frontmatter ??
+        null;
 
       if (frontmatter) {
         const cssclasses = frontmatter.cssclasses || frontmatter.cssClasses;

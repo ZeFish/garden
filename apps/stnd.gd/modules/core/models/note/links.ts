@@ -171,9 +171,19 @@ export async function resolveLinks(
 
   const validLinks = new Map<string, string>();
   const privateLinks = new Set<string>();
-  const uniqueSlugs = [
-    ...new Set(links.map((l) => normalizeTargetSlug(l))),
-  ];
+  const slugCandidates = new Set<string>();
+  for (const l of links) {
+    const trimmed = String(l || "").trim();
+    const crossMatch = trimmed.match(/^@([^/]+)\/(.+)$/);
+    if (crossMatch) {
+      const bare = normalizeTargetSlug(crossMatch[2]);
+      if (bare) slugCandidates.add(bare);
+    } else {
+      const bare = normalizeTargetSlug(trimmed);
+      if (bare) slugCandidates.add(bare);
+    }
+  }
+  const uniqueSlugs = [...slugCandidates];
 
   if (uniqueSlugs.length === 0) return { validLinks, privateLinks };
 
@@ -196,6 +206,7 @@ export async function resolveLinks(
       for (const row of results) {
         const r = row as any;
         const isAnonymous = !r.owner_id || r.owner_id === Author.ANONYMOUS_ID;
+        const targetUsername = r.username ? String(r.username).toLowerCase() : null;
 
         // Check if the current viewer is the owner of the note/garden
         const viewerId = root.user?.raw?.id;
@@ -205,23 +216,34 @@ export async function resolveLinks(
         if (isPrivate && !isOwner) {
           // Target exists but is private to the visitor -> mark as privateLink
           privateLinks.add(r.slug);
+          if (targetUsername) {
+            privateLinks.add(`${targetUsername}/${r.slug}`);
+            privateLinks.add(`@${targetUsername}/${r.slug}`);
+          }
         } else {
           // Accessible (public, unlisted, or owned private note)
+          let resolvedUrl: string;
           if (isAnonymous) {
-            validLinks.set(r.slug, `/a/${r.nano_id}`);
+            resolvedUrl = `/a/${r.nano_id}`;
           } else if (root.garden?.isPersonal && r.owner_id === root.garden.owner?.raw.id) {
             // Same-page, same-domain wikilink within the viewer's own
             // garden — relative is correct and simplest.
-            validLinks.set(r.slug, `/${r.slug}`);
+            resolvedUrl = `/${r.slug}`;
           } else {
             // Cross-author wikilink embedded in note content — canonical
             // to the TARGET author's own domain, not the current page's.
-            validLinks.set(
-              r.slug,
-              Author.getNoteUrl(r, r.slug, {
-                isPersonal: Author.isNotePersonalToOwnDomain(r),
-              }),
-            );
+            resolvedUrl = Author.getNoteUrl(r, r.slug, {
+              isPersonal: Author.isNotePersonalToOwnDomain(r),
+            });
+          }
+
+          if (targetUsername) {
+            validLinks.set(`${targetUsername}/${r.slug}`, resolvedUrl);
+            validLinks.set(`@${targetUsername}/${r.slug}`, resolvedUrl);
+          }
+          // Prefer the current garden owner's note for bare [[slug]] lookups
+          if (!validLinks.has(r.slug) || r.owner_id === ownerId) {
+            validLinks.set(r.slug, resolvedUrl);
           }
         }
       }
