@@ -1,6 +1,12 @@
 # Standard Garden
 
-Turn any Obsidian note into a fast, typeset web page in seconds. No static site generator, no config files, and nothing leaves your vault until you click publish.
+A publishing plugin built for **digital gardens** and quiet personal websites. Turn any Obsidian note into a fast, typeset web page in seconds, with no static site generator, no config files, and your vault kept as the source of truth.
+
+## What you can build with it
+
+- **Your own corner of the web:** Turn any note (`permalink: /`) into [your homepage](https://standard.garden/guide/style/your-garden), hosted on a free garden like [standard.garden/@utopie](https://standard.garden/@utopie) or your own custom domain like [francisfontaine.com](https://francisfontaine.com). Publish essays, field notes, recipes, or photo series, with each note choosing [its own look](https://standard.garden/guide/style/themes).
+- **A living garden, not a feed:** Plant rough seeds, come back to revise them months later, and let [backlinks and Mycelium](https://standard.garden/guide/explore/mycelium) connect your ideas across independent gardens without an algorithm in the middle.
+- **Zero pipeline to babysit:** Write in Obsidian on desktop or mobile, click once, and your page is live ([how syncing works](https://standard.garden/guide/publish/sync)). If you ever leave, export your entire garden as a zip of markdown files.
 
 ## Start in 3 steps
 
