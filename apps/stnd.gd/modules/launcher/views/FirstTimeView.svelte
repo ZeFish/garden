@@ -56,18 +56,10 @@
 </script>
 
 <div class="rhythm">
-  <!-- Header -->
-  <div class="flex justify-between items-center mb border-b pb">
-    <h2 class="mb-0 flex items-center gap-half"><Icon icon="stnd:garden" width="1.25em" height="1.25em" /> <span>Your thought is planted!</span></h2>
-    <button type="button" class="ghost icon" onclick={close} aria-label="Close">
-      <Icon icon="close" />
-    </button>
-  </div>
-
   <!-- Welcome Message -->
   <div class="center-content">
     <div class="text-center rhythm-compact mb">
-      <p class="bold mb-0">Welcome to Standard Garden!</p>
+      <h3 class="mb-0 flex items-center justify-center gap-half"><Icon icon="stnd:garden" width="1.25em" height="1.25em" /> <span>Your thought is planted!</span></h3>
       <p class="muted small mb-0">
         Your note is now live and ready to share. Here's what you need to know:
       </p>

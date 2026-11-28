@@ -79,14 +79,6 @@
 </script>
 
 <div class="rhythm">
-  <!-- Header -->
-  <div class="flex justify-between items-center mb border-b pb">
-    <h2 class="mb-0">Share Note</h2>
-    <button type="button" class="ghost icon" onclick={close} aria-label="Close">
-      <Icon icon="close" />
-    </button>
-  </div>
-
   {#if !isValidPage}
     <!-- Empty State -->
     <div class="center-content py-3">

@@ -1147,7 +1147,7 @@
     flex-shrink: 0;
     max-width: 100%;
     color: var(--color-foreground);
-    font-size: var(--scale-d2);
+    font-size: var(--scale-d1);
     font-weight: 500;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -1159,7 +1159,7 @@
   .std-launcher-item-desc {
     flex: 0 1 auto;
     min-width: 0;
-    font-size: var(--scale-d3);
+    font-size: var(--scale-d2);
     color: var(--color-muted);
     font-weight: 400;
     text-align: left;
@@ -1204,7 +1204,7 @@
 
   .std-launcher-item-username {
     color: var(--color-accent);
-    font-size: var(--scale-d3);
+    font-size: var(--scale-d2);
     font-family: var(--font-monospace);
     font-variant-numeric: tabular-nums;
     text-decoration: none;
@@ -1239,7 +1239,7 @@
     align-items: center;
     padding: var(--space-d4) var(--space-d2);
     min-height: calc(var(--space) + var(--space-half));
-    font-size: var(--scale-d3);
+    font-size: var(--scale-d2);
     color: var(--color-muted);
     border-top: var(--border);
     background-color: var(--color-surface-raised);

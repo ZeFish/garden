@@ -75,6 +75,10 @@ export function getCurrentWriterPath(): string | null {
  */
 export function getCurrentShortUrl(): string {
   if (typeof window === "undefined") return "";
+  const noteId = document.body?.dataset?.noteId;
+  if (noteId && /^[a-zA-Z0-9_-]+$/.test(noteId)) {
+    return `https://${SHORT_DOMAIN}/${noteId}`;
+  }
   const parts = getPathParts();
   const last = parts[parts.length - 1];
   if (last && /^[a-zA-Z0-9]{7}$/.test(last)) {
