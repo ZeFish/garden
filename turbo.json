@@ -26,6 +26,7 @@
         },
         "check": {
             "dependsOn": [
+                "^build",
                 "^check"
             ]
         },
