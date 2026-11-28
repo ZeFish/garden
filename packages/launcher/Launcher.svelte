@@ -1147,7 +1147,7 @@
     flex-shrink: 0;
     max-width: 100%;
     color: var(--color-foreground);
-    font-size: var(--scale-d1);
+    font-size: var(--scale);
     font-weight: 500;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -1343,7 +1343,7 @@
   }
 
   .std-launcher-preview-head strong {
-    font-size: var(--scale-d1);
+    font-size: var(--scale);
     color: var(--color-foreground);
     overflow: hidden;
     text-overflow: ellipsis;
