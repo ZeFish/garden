@@ -134,9 +134,12 @@ if (note && isLocked) {
   renderedMeta = rendered.meta || null;
 
   // Inject author CSS defaults (parsed by ThemeResolver from profile.standard)
-  // Loads BEFORE press plugin CSS (which is in rendered.head) but AFTER theme stylesheet
+  // Loads BEFORE press plugin CSS (which is in rendered.head) but AFTER theme stylesheet.
+  // Skipped when a non-root note declares its own explicit theme.
+  const ownTheme = note.raw.frontmatter?.theme;
+  const skipAuthorCss = !!(ownTheme && ownTheme !== "" && note.raw.slug !== "");
   const authorCSS = note.raw.authorDefaults?.css;
-  if (authorCSS) {
+  if (authorCSS && !skipAuthorCss) {
     headExtras = `<style id="author-defaults">${authorCSS}</style>\n` + headExtras;
   }
 }
@@ -169,6 +172,7 @@ const lang = note?.raw?.frontmatter?.lang || "en";
 // root note's theme, resolved by render() into _designDefaults — i.e. "the index
 // frontmatter is the default for every note"), else the viewer's preference.
 const noteTheme = note?.raw?.frontmatter?.theme;
+const hasExplicitNoteTheme = !!(noteTheme && noteTheme !== "" && note?.raw?.slug !== "");
 const cascadedTheme = note?.raw?._designDefaults?.theme;
 const effectiveTheme =
   noteTheme || cascadedTheme || root?.user?.raw?.preferences?.theme;
@@ -226,6 +230,7 @@ const customFavicon =
   lang={lang}
   theme={effectiveTheme}
   inlineStyle={inlineStyle}
+  skipCustomCss={hasExplicitNoteTheme}
   headExtras={headExtras}
   class={(renderResult as any)?.className}
 >

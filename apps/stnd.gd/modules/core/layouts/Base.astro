@@ -65,6 +65,8 @@ interface Props {
   class?: string;
   /** Opt-in/out of launcher on personal domains */
   launcher?: boolean;
+  /** Skip per-user custom.css when a note declares its own explicit theme */
+  skipCustomCss?: boolean;
 }
 
 const {
@@ -91,6 +93,7 @@ const {
   headExtras,
   class: className,
   launcher: propLauncher,
+  skipCustomCss = false,
 } = Astro.props;
 
 // The Garden's own share card speaks for the Garden: its own pages only (home,
@@ -231,7 +234,7 @@ const metaSiteUrl = Author.getPublicBaseUrl(
         or user subdomain), where Garden.resolve set root.garden.owner. Never on
         the shared apex (owner is null there), so a user's free-form CSS can only
         touch their own origin — the role-#3 origin-isolation rule, for free. */}
-    {root?.garden?.owner?.raw?.id && (
+    {root?.garden?.owner?.raw?.id && !skipCustomCss && (
       <link
         rel="stylesheet"
         href={`/api/users/${root.garden.owner.raw.id}/custom.css`}
