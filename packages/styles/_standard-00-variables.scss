@@ -86,7 +86,7 @@ $stnd-theme-scope: ":root" !default;
   blockquote {
     font-style: var(--blockquote-font-style, italic);
     color: var(--blockquote-color, var(--color-muted));
-    padding: var(--space-2) var(--space);
+    padding: var(--space);
     border-inline-start: var(--blockquote-border-thickness, var(--stroke-width-lg, 2px)) solid var(--blockquote-border-color, var(--color-border));
     transition: padding-block var(--transition), margin-inline var(--transition);
 
