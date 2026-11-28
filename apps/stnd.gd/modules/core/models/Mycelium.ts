@@ -173,6 +173,7 @@ export class Mycelium {
            FROM notes n
            LEFT JOIN "user" u ON n.owner_id = u.id
            WHERE n.nano_id IN (${placeholders})
+           AND n.composted = 0
            AND n.visibility = 'public'
            AND (n.expires_at IS NULL OR n.expires_at > datetime('now'))
            AND (
@@ -257,6 +258,7 @@ export class Mycelium {
            FROM notes n
            LEFT JOIN "user" u ON n.owner_id = u.id
            WHERE n.nano_id IN (${placeholders})
+           AND n.composted = 0
            AND n.visibility = 'public'
            AND (n.expires_at IS NULL OR n.expires_at > datetime('now'))`
         )
