@@ -416,9 +416,9 @@ const customFavicon =
     opacity: 0;
   }
 
-  /* Fade-in animations */
+  /* Fade-in animations (omit `forwards` so `.note` releases its opacity stacking context and `mix-blend-mode` blends with the page background) */
   .note {
-    animation: fadeInContent var(--transition) forwards;
+    animation: fadeInContent var(--transition);
   }
 
   :global(.note-metadata) {
