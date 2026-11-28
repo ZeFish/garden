@@ -339,9 +339,140 @@ class GardenFeature {
     }
   }
 
-  // Notes that exist online but have no file in this vault — they have no note
-  // to carry a status badge, so the count is surfaced in the panel header.
-  // Uses the light list (no content). Throttled: callers may fire it freely.
+  // Canonical source of truth for Vault vs Garden state: matches local notes
+  // against online notes and runs buildSyncPreview() so the header counter,
+  // status bar, and SyncPreviewModal always agree 1-to-1.
+  async computeVaultState(remoteNotes) {
+    const files = this.getPublishableFiles();
+    const remoteBySlug = new Map(remoteNotes.map((n) => [n.slug, n]));
+    const remoteByNanoId = new Map(
+      remoteNotes.filter((n) => n.nano_id).map((n) => [n.nano_id, n]),
+    );
+    const remoteByTitleSlug = new Map();
+    for (const n of remoteNotes) {
+      if (n.title) {
+        const s = slugify(n.title);
+        if (s && !remoteByTitleSlug.has(s)) remoteByTitleSlug.set(s, n);
+      }
+    }
+
+    const localIndex = new LocalNoteIndex(
+      this.app,
+      files,
+      this.plugin.settings.pendingSlugMoves,
+    );
+
+    const findRemoteForLocal = (file, fm) => {
+      if (fm["garden-short"]) {
+        const match = String(fm["garden-short"]).match(/stnd\.gd\/([a-zA-Z0-9_-]+)/);
+        if (match && remoteByNanoId.has(match[1])) return remoteByNanoId.get(match[1]);
+      }
+      const fmSlug = fm.permalink ?? fm.slug;
+      if (fmSlug != null) {
+        const cleanFmSlug = String(fmSlug).replace(/^\/+|\/+$/g, "");
+        const s = cleanFmSlug === "" ? "~root" : cleanFmSlug;
+        if (remoteBySlug.has(s)) return remoteBySlug.get(s);
+        if (remoteByTitleSlug.has(s)) return remoteByTitleSlug.get(s);
+      }
+      const baseSlug = slugify(file.basename);
+      if (remoteBySlug.has(baseSlug)) return remoteBySlug.get(baseSlug);
+      if (remoteByTitleSlug.has(baseSlug)) return remoteByTitleSlug.get(baseSlug);
+      if (fm.title) {
+        const titleSlug = slugify(fm.title);
+        if (remoteBySlug.has(titleSlug)) return remoteBySlug.get(titleSlug);
+        if (remoteByTitleSlug.has(titleSlug)) return remoteByTitleSlug.get(titleSlug);
+      }
+      return null;
+    };
+
+    const matchedRemoteNotes = new Set();
+    const publishedRemoteNotes = new Set();
+    const syncTasks = [];
+    const nonPublishedFiles = [];
+
+    // Pass 1: published notes claim their online counterpart first so an
+    // unrelated draft with the same basename never gets flagged as
+    // "draft here — remove online".
+    for (const file of files) {
+      const fm = this.app.metadataCache.getFileCache(file)?.frontmatter || {};
+      const fmSlug = fm.permalink ?? fm.slug;
+      const basenameSlug = slugify(file.basename);
+      const resolved =
+        fmSlug != null ? String(fmSlug).replace(/^\/+|\/+$/g, "") : basenameSlug;
+      const slug = resolved === "" ? "~root" : resolved;
+
+      const isPublishedLocal = isPublishIntent(fm);
+      const remoteNote = findRemoteForLocal(file, fm);
+
+      if (isPublishedLocal) {
+        if (remoteNote) {
+          matchedRemoteNotes.add(remoteNote);
+          publishedRemoteNotes.add(remoteNote);
+        }
+        syncTasks.push({
+          type: "local_published",
+          file,
+          remoteNote,
+          slug,
+          name: file.basename,
+        });
+      } else {
+        nonPublishedFiles.push({ file, fm, slug, remoteNote });
+      }
+    }
+
+    // Pass 2: drafts/unpublished notes only match unclaimed online notes.
+    for (const { file, fm, slug, remoteNote } of nonPublishedFiles) {
+      const hasGardenUrl = fm["garden-url"] != null;
+      const unclaimedRemote =
+        remoteNote && !publishedRemoteNotes.has(remoteNote) ? remoteNote : null;
+      if (unclaimedRemote) matchedRemoteNotes.add(unclaimedRemote);
+
+      if (unclaimedRemote) {
+        syncTasks.push({
+          type: "local_draft_remote_exists",
+          file,
+          remoteNote: unclaimedRemote,
+          slug,
+          name: file.basename,
+        });
+      } else if (hasGardenUrl && this.plugin.settings.syncDirection === "2way") {
+        syncTasks.push({
+          type: "local_published",
+          file,
+          remoteNote: null,
+          slug,
+          name: file.basename,
+        });
+      }
+    }
+
+    const remoteOnly = remoteNotes.filter(
+      (n) => !matchedRemoteNotes.has(n) && !localIndex.findMatchForRemote(n),
+    );
+
+    if (this.plugin.settings.syncDirection === "2way") {
+      for (const remoteNote of remoteOnly) {
+        syncTasks.push({
+          type: "remote_only",
+          file: null,
+          remoteNote,
+          slug: remoteNote.slug,
+          name: remoteNote.title || remoteNote.slug,
+        });
+      }
+    }
+
+    const preview = await this.buildSyncPreview(syncTasks);
+    const pendingSyncCount = preview.rows.filter(
+      (r) => r.group === "publish" || r.group === "update",
+    ).length;
+
+    return { syncTasks, preview, remoteOnly, pendingSyncCount };
+  }
+
+  // Canonical background & on-demand watcher for Vault vs Garden state.
+  // Throttled unless force=true; shares an in-flight request across callers.
   async refreshRemoteOnly(force = false) {
     if (!this.plugin.settings.apiKey) {
       this.remoteOnly = null;
@@ -350,70 +481,40 @@ class GardenFeature {
     }
     const now = Date.now();
     if (!force && now - this.lastRemoteOnlyCheck < 120000) return;
+    if (this._refreshPromise) return this._refreshPromise;
     this.lastRemoteOnlyCheck = now;
-    try {
-      const res = await fetchWithRetry(`${this.plugin.settings.apiUrl}/publish`, {
-        method: "GET",
-        headers: { "x-api-key": this.plugin.settings.apiKey },
-      });
-      if (!res.ok) return;
-      const data = await res.json();
-      const notes = data.notes || [];
-      const publishableFiles = this.getPublishableFiles();
-      const localIndex = new LocalNoteIndex(
-        this.app,
-        publishableFiles,
-        this.plugin.settings.pendingSlugMoves,
-      );
-      const remoteOnly = notes.filter((n) => !localIndex.findMatchForRemote(n));
 
-      const remoteBySlug = new Map(notes.map((n) => [n.slug, n]));
-      const remoteByNanoId = new Map(
-        notes.filter((n) => n.nano_id).map((n) => [n.nano_id, n]),
-      );
-      let pendingUpload = 0;
-      const syncedMap = this.plugin.settings.syncedAt || {};
-      for (const file of publishableFiles) {
-        const fm = this.app.metadataCache.getFileCache(file)?.frontmatter || {};
-        if (!isPublishIntent(fm)) continue;
-        let remoteNote = null;
-        if (fm["garden-short"]) {
-          const m = String(fm["garden-short"]).match(/stnd\.gd\/([a-zA-Z0-9_-]+)/);
-          if (m) remoteNote = remoteByNanoId.get(m[1]) || null;
-        }
-        if (!remoteNote) {
-          const fmSlug = fm.permalink ?? fm.slug;
-          const s =
-            fmSlug != null
-              ? String(fmSlug).replace(/^\/+|\/+$/g, "") || "~root"
-              : slugify(file.basename);
-          remoteNote = remoteBySlug.get(s) || null;
-        }
-        if (!remoteNote) {
-          pendingUpload++;
-          continue;
-        }
-        const remoteTime = remoteNote.updated_at
-          ? new Date(remoteNote.updated_at).getTime()
-          : 0;
-        const effectiveRemote = Math.max(remoteTime, syncedMap[file.path] || 0);
-        if (effectiveRemote > 0 && (file.stat?.mtime || 0) > effectiveRemote + 3000) {
-          pendingUpload++;
-        }
-      }
+    this._refreshPromise = (async () => {
+      try {
+        const res = await fetchWithRetry(
+          `${this.plugin.settings.apiUrl}/publish?includeContent=true`,
+          {
+            method: "GET",
+            headers: { "x-api-key": this.plugin.settings.apiKey },
+          },
+        );
+        if (!res.ok) return;
+        const data = await res.json();
+        const notes = data.notes || [];
+        const state = await this.computeVaultState(notes);
 
-      const changed =
-        (this.remoteOnly?.length ?? -1) !== remoteOnly.length ||
-        this.pendingSyncCount !== pendingUpload;
-      this.remoteOnly = remoteOnly;
-      this.pendingSyncCount = pendingUpload;
-      if (changed) {
-        this.plugin.panel?.render?.();
-        this.plugin.publishStatus?.refreshStatusBar?.();
+        const changed =
+          (this.remoteOnly?.length ?? -1) !== state.remoteOnly.length ||
+          this.pendingSyncCount !== state.pendingSyncCount;
+        this.remoteOnly = state.remoteOnly;
+        this.pendingSyncCount = state.pendingSyncCount;
+        if (changed || force) {
+          this.plugin.panel?.render?.();
+          this.plugin.publishStatus?.refreshStatusBar?.();
+        }
+      } catch (e) {
+        // Background check: stay silent on network errors.
+      } finally {
+        this._refreshPromise = null;
       }
-    } catch (e) {
-      // Background check: stay silent on network errors.
-    }
+    })();
+
+    return this._refreshPromise;
   }
 
   async pollRemoteChanges() {
@@ -752,119 +853,13 @@ class GardenFeature {
         console.warn("Standard : Impossible de récupérer la liste distante pour la réconciliation.");
       }
 
-      const remoteBySlug = new Map(remoteNotes.map((n) => [n.slug, n]));
-      const remoteByNanoId = new Map(remoteNotes.filter((n) => n.nano_id).map((n) => [n.nano_id, n]));
-      const remoteByTitleSlug = new Map();
-      for (const n of remoteNotes) {
-        if (n.title) {
-          const s = slugify(n.title);
-          if (s && !remoteByTitleSlug.has(s)) remoteByTitleSlug.set(s, n);
-        }
-      }
-
-      const localIndex = new LocalNoteIndex(this.app, files, this.plugin.settings.pendingSlugMoves);
-
-      const findRemoteForLocal = (file, fm) => {
-        if (fm["garden-short"]) {
-          const match = String(fm["garden-short"]).match(/stnd\.gd\/([a-zA-Z0-9_-]+)/);
-          if (match && remoteByNanoId.has(match[1])) return remoteByNanoId.get(match[1]);
-        }
-        const fmSlug = fm.permalink ?? fm.slug;
-        if (fmSlug != null) {
-          const cleanFmSlug = String(fmSlug).replace(/^\/+|\/+$/g, "");
-          const s = cleanFmSlug === "" ? "~root" : cleanFmSlug;
-          if (remoteBySlug.has(s)) return remoteBySlug.get(s);
-          if (remoteByTitleSlug.has(s)) return remoteByTitleSlug.get(s);
-        }
-        const baseSlug = slugify(file.basename);
-        if (remoteBySlug.has(baseSlug)) return remoteBySlug.get(baseSlug);
-        if (remoteByTitleSlug.has(baseSlug)) return remoteByTitleSlug.get(baseSlug);
-        if (fm.title) {
-          const titleSlug = slugify(fm.title);
-          if (remoteBySlug.has(titleSlug)) return remoteBySlug.get(titleSlug);
-          if (remoteByTitleSlug.has(titleSlug)) return remoteByTitleSlug.get(titleSlug);
-        }
-        return null;
-      };
-
-      const matchedRemoteNotes = new Set();
-      const publishedRemoteNotes = new Set();
-      let syncTasks = [];
-      const nonPublishedFiles = [];
-
-      // Pass 1: published notes claim their online counterpart first so an
-      // unrelated draft with the same basename (e.g. Famille/Camping.md vs
-      // Camping/Camping.md) never gets flagged as "draft here — remove online".
-      for (const file of files) {
-        const fm = this.app.metadataCache.getFileCache(file)?.frontmatter || {};
-        const fmSlug = fm.permalink ?? fm.slug;
-        const basenameSlug = slugify(file.basename);
-        const resolved =
-          fmSlug != null ? String(fmSlug).replace(/^\/+|\/+$/g, "") : basenameSlug;
-        const slug = resolved === "" ? "~root" : resolved;
-
-        const isPublishedLocal = isPublishIntent(fm);
-        const remoteNote = findRemoteForLocal(file, fm);
-
-        if (isPublishedLocal) {
-          if (remoteNote) {
-            matchedRemoteNotes.add(remoteNote);
-            publishedRemoteNotes.add(remoteNote);
-          }
-          syncTasks.push({
-            type: "local_published",
-            file,
-            remoteNote,
-            slug,
-            name: file.basename,
-          });
-        } else {
-          nonPublishedFiles.push({ file, fm, slug, remoteNote });
-        }
-      }
-
-      // Pass 2: drafts/unpublished notes only match unclaimed online notes.
-      for (const { file, fm, slug, remoteNote } of nonPublishedFiles) {
-        const hasGardenUrl = fm["garden-url"] != null;
-        const unclaimedRemote =
-          remoteNote && !publishedRemoteNotes.has(remoteNote) ? remoteNote : null;
-        if (unclaimedRemote) matchedRemoteNotes.add(unclaimedRemote);
-
-        if (unclaimedRemote) {
-          syncTasks.push({
-            type: "local_draft_remote_exists",
-            file,
-            remoteNote: unclaimedRemote,
-            slug,
-            name: file.basename,
-          });
-        } else if (hasGardenUrl) {
-          if (this.plugin.settings.syncDirection === "2way") {
-            syncTasks.push({
-              type: "local_published",
-              file,
-              remoteNote: null,
-              slug,
-              name: file.basename,
-            });
-          }
-        }
-      }
-
-      // Gather remote-only notes (created online)
-      if (this.plugin.settings.syncDirection === "2way") {
-        for (const remoteNote of remoteNotes) {
-          if (!matchedRemoteNotes.has(remoteNote) && !localIndex.findMatchForRemote(remoteNote)) {
-            syncTasks.push({
-              type: "remote_only",
-              file: null,
-              remoteNote,
-              slug: remoteNote.slug,
-              name: remoteNote.title || remoteNote.slug,
-            });
-          }
-        }
-      }
+      const state = await this.computeVaultState(remoteNotes);
+      let syncTasks = state.syncTasks;
+      const preview = state.preview;
+      this.remoteOnly = state.remoteOnly;
+      this.pendingSyncCount = state.pendingSyncCount;
+      this.plugin.panel?.render?.();
+      this.plugin.publishStatus?.refreshStatusBar?.();
 
       if (syncTasks.length === 0) {
         new obsidian_1.Notice("Standard: No notes to sync.");
@@ -873,12 +868,6 @@ class GardenFeature {
 
       // Show what is about to happen, and let the user trim it. Anything the
       // preview did not list (identical notes) stays: it changes nothing.
-      const preview = await this.buildSyncPreview(syncTasks);
-      this.pendingSyncCount = preview.rows.filter(
-        (r) => r.group === "publish" || r.group === "update",
-      ).length;
-      this.plugin.panel?.render?.();
-      this.plugin.publishStatus?.refreshStatusBar?.();
       if (preview.rows.length) {
         const approved = await new Promise((resolve) =>
           new SyncPreviewModal(this.app, preview.rows, preview.upToDate, resolve).open(),
@@ -1002,7 +991,9 @@ class GardenFeature {
               }
 
               if (unchanged || remoteNote.hash === localHash) {
-                if (!unchanged) this.markSynced(file);
+                if (!unchanged || (file.stat?.mtime || 0) > (this.plugin.settings.syncedAt?.[file.path] || 0)) {
+                  this.markSynced(file);
+                }
                 skipped++;
                 modal.recordResult("skipped", file.basename);
               } else {
@@ -1163,7 +1154,7 @@ class GardenFeature {
         stats: syncStats,
       });
 
-      this.refreshRemoteOnly(true);
+      await this.refreshRemoteOnly(true);
       new obsidian_1.Notice(
         `Garden: sync ${modal.cancelled ? "cancelled" : "finished"}. ${synced + pulled + created + unpublished} action(s), ${skipped} unchanged, ${failed} failed.`,
       );
@@ -1258,7 +1249,7 @@ class GardenFeature {
         ).open();
       });
       if (!decision) {
-        this.refreshRemoteOnly(true);
+        await this.refreshRemoteOnly(true);
         return;
       }
 
@@ -1325,7 +1316,7 @@ class GardenFeature {
       if (summary.length > 0) {
         new obsidian_1.Notice(`Garden: ${summary.join(" · ")}.`, 7000);
       }
-      this.refreshRemoteOnly(true);
+      await this.refreshRemoteOnly(true);
     } catch (err) {
       console.error("Garden: Error during downloading online notes:", err);
       new obsidian_1.Notice("Garden: Failed to download online notes.");
