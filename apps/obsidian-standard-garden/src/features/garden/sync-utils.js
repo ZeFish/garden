@@ -67,7 +67,8 @@ function canonicalForSync(content, slug = null) {
     s = "---\n" + out.join("\n") + "\n---\n" + s.slice(fm[0].length);
   }
   s = s.replace(/!\[\[([^\]]+)\]\]/g, (m, p1) => {
-    const [name, alt] = p1.split("|").map((x) => x.trim());
+    const [rawName, alt] = p1.split("|").map((x) => x.trim());
+    const name = rawName.split("/").pop() || rawName;
     return `[IMAGE:${(alt || name.substring(0, name.lastIndexOf(".")) || name).toLowerCase()}]`;
   });
   s = s.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, (m, alt, url) => {
