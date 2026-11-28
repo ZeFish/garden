@@ -136,9 +136,9 @@
     background: var(--color-surface);
     backdrop-filter: var(--filter-blur);
     border: var(--border);
-    padding: var(--space-d2);
+    padding: var(--space-d4);
     display: flex;
-    gap: var(--space-d2);
+    gap: var(--space-d4);
     box-shadow: var(--shadow-lg);
     border-radius: var(--radius);
     animation: scaleIn 0.15s ease-out;
@@ -148,6 +148,7 @@
     cursor: pointer;
     background: transparent;
     border: none;
+    box-shadow: none;
     font-family: var(--font-text);
     font-size: var(--scale-d2);
     padding: var(--space-d3) var(--space-d2);

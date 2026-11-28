@@ -15,4 +15,12 @@ export default {
   description: "Network discovery page — browse public notes across the garden.",
   actions: "./actions.ts",
   routes: [{ path: "/mycelium", entrypoint: "routes/mycelium.astro" }],
+  hooks: {
+    "selection:action": [
+      {
+        action: "./actions/searchSelection.js",
+        meta: { label: "Search Mycelium", icon: "ph:magnifying-glass" },
+      },
+    ],
+  },
 };
