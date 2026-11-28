@@ -3,6 +3,7 @@
 import { createGarden } from "../src/commands/create-garden.js";
 import { createModule } from "../src/commands/create-module.js";
 import { runCheck } from "../src/commands/check.js";
+import { runPress } from "../src/commands/press.js";
 
 // process.argv looks like: [node_path, bin_path, command, ...args]
 const [, , command, ...args] = process.argv;
@@ -11,26 +12,41 @@ const HELP = `
 🌿 Standard CLI
 
 Usage:
-  stnd new <name> [options]    Bootstrap a new Standard project
-  stnd module <name>           Scaffold a vertical slice inside the current project
-  stnd check [path] [options]  Audit components for semantic purity, styles & framework rules
-  stnd help                    Show this help
+  stnd press <file.md|dir> [options]  Build standalone HTML or an offline site (alias: garden)
+  stnd new <name> [options]           Bootstrap a new Standard project
+  stnd module <name>                  Scaffold a vertical slice inside the current project
+  stnd check [path] [options]         Audit components for semantic purity, styles & framework rules
+  stnd help                           Show this help
+
+Press Options:
+  -o, --out <path>                    Output .html file or directory (default: ./dist)
+  -t, --theme <name|path>             Theme name or theme .md file
+      --title <string>                Site title for directory builds
+      --mode <auto|manual|garden>     Layout mode (default: auto)
+      --strict                        Require \`publish: true\` frontmatter in directory builds
+      --inline                        Inline CSS into every HTML page
+      --no-search                     Skip search-index.json
 
 Check Options:
-  --ratchet                    Enforce ratchet mode (fails on new violations)
-  --update-baseline            Lock in current violations as the new baseline
-  --format=<human|agent|json>  Output format (default: human)
-  --compact                    Single-line output format
+  --ratchet                           Enforce ratchet mode (fails on new violations)
+  --update-baseline                   Lock in current violations as the new baseline
+  --format=<human|agent|json>         Output format (default: human)
+  --compact                           Single-line output format
 
-Options:
-  -t, --template <name>        Template to use: garden, landing, blog, photo (default: garden)
+New Options:
+  -t, --template <name>               Template to use: garden, landing, blog, photo (default: garden)
 
 Aliases:
-  create → new       slice → module       doctor → check       audit → check
+  html → press       create → new       slice → module       doctor → check       audit → check
 `;
 
 async function main() {
   switch (command) {
+    case "press":
+    case "html":
+      await runPress(args, { commandName: "stnd press" });
+      break;
+
     case "new":
     case "create":
       await createGarden(args);
@@ -60,4 +76,7 @@ async function main() {
   }
 }
 
-main();
+main().catch((err) => {
+  console.error(err?.message || err);
+  process.exit(1);
+});

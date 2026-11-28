@@ -2,12 +2,11 @@
  * pages.js — Guide pages, chapters, and navigation helpers.
  *
  * Globs markdown documentation from ./content/<chapter>/ and organizes it
- * into chapters. A page's slug is its `permalink` frontmatter (e.g.
- * "start/welcome"); its chapter is the first segment of that slug and its
- * position within the chapter is the `order` frontmatter.
+ * into chapters using `@stnd/modules/manual/engine`.
  */
 
 import { Press } from "@stnd/press";
+import { createManual } from "@stnd/modules/manual/engine";
 
 const guideGlob = import.meta.glob("./content/*/*.md", {
   query: "?raw",
@@ -55,24 +54,10 @@ export function getGuidePages() {
   return Press.fromGlob(guideGlob);
 }
 
-export function chapterOf(slug) {
-  if (!slug) return undefined;
-  const prefix = slug.split("/")[0];
-  return CHAPTERS.find((c) => c.slug === prefix);
-}
-
-const orderOf = (page) => Number(page.frontmatter?.order ?? Infinity);
-
-export function pagesByChapter(chapterSlug, allPages) {
-  return allPages
-    .filter((p) => p.slug.split("/")[0] === chapterSlug)
-    .sort(
-      (a, b) =>
-        orderOf(a) - orderOf(b) ||
-        a.title.localeCompare(b.title, "en", { numeric: true }),
-    );
-}
-
-export function firstPageOfChapter(chapterSlug, allPages) {
-  return pagesByChapter(chapterSlug, allPages)[0];
-}
+export const {
+  chapterOf,
+  pagesByChapter,
+  firstPageOfChapter,
+  readingOrder,
+  adjacentPages,
+} = createManual({ chapters: CHAPTERS });

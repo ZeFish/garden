@@ -5,8 +5,10 @@
  * inside each action (keeps this module light when bundled).
  *
  * ::export                    → current note as markdown
+ * ::export-html               → current note as standalone offline HTML
  * ::export-with-attachments   → current note + attachments (zip)
  * ::export-my-garden          → all of the signed-in user's notes (zip)
+ * ::export-garden-html        → entire garden as offline HTML website (zip)
  */
 
 const exportCurrentMarkdown = async () => {
@@ -130,6 +132,59 @@ const exportGarden = async () => {
   window.toast(`Exported ${notes.length} notes successfully!`, "success");
 };
 
+const filenameFromDisposition = (header, fallback) => {
+  const match = header?.match(/filename="([^"]+)"/i);
+  return match ? match[1] : fallback;
+};
+
+const exportCurrentHtml = async () => {
+  const { sanitizeFilename, downloadBlob } = await import("../utils.js");
+  const { getCurrentSlug } = await import("@modules/core/client/urls");
+
+  const slug = getCurrentSlug();
+  if (!slug) {
+    window.toast("No note to export", "error");
+    return;
+  }
+  window.toast("Building standalone HTML...", "info");
+  const cleanSlug = slug.replace(/^\/+/, "");
+  const res = await fetch(`/${cleanSlug}.html`);
+  if (!res.ok) {
+    window.toast("Failed to export HTML", "error");
+    return;
+  }
+  const blob = await res.blob();
+  const fallback = `${sanitizeFilename(cleanSlug.split("/").pop() || "note")}.html`;
+  const filename = filenameFromDisposition(res.headers.get("Content-Disposition"), fallback);
+  downloadBlob(blob, filename);
+  window.toast(`Exported "${filename}"`, "success");
+};
+
+const exportGardenHtml = async () => {
+  const { downloadBlob } = await import("../utils.js");
+  const { userStore } = await import("@modules/core/models/User");
+
+  const currentUser = userStore.get();
+  if (!currentUser) {
+    window.toast("Please log in to export your garden", "error");
+    return;
+  }
+  window.toast("Building offline HTML garden...", "info");
+  const res = await fetch("/api/export/garden-html");
+  if (!res.ok) {
+    const msg = res.status === 404 ? "No notes to export" : "Failed to export offline garden";
+    window.toast(msg, "error");
+    return;
+  }
+  const blob = await res.blob();
+  const filename = filenameFromDisposition(
+    res.headers.get("Content-Disposition"),
+    "garden-html.zip",
+  );
+  downloadBlob(blob, filename);
+  window.toast("Exported offline HTML garden", "success");
+};
+
 const wrap = (fn) => async () => {
   try {
     await fn();
@@ -151,6 +206,16 @@ const exportCommands = [
     action: wrap(exportCurrentMarkdown),
   },
   {
+    trigger: "::export-html",
+    meta: {
+      title: "Export note (HTML)",
+      desc: "Download the current note as a standalone offline .html file",
+      icon: "ph:file-html",
+      context: "note",
+    },
+    action: wrap(exportCurrentHtml),
+  },
+  {
     trigger: "::export-with-attachments",
     meta: {
       title: "Export note with attachments",
@@ -169,6 +234,16 @@ const exportCommands = [
       context: "garden",
     },
     action: wrap(exportGarden),
+  },
+  {
+    trigger: "::export-garden-html",
+    meta: {
+      title: "Export my garden (Offline HTML)",
+      desc: "Download your entire garden as an offline HTML website (ZIP)",
+      icon: "ph:globe-simple",
+      context: "garden",
+    },
+    action: wrap(exportGardenHtml),
   },
 ];
 

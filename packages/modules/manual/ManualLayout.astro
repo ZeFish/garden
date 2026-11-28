@@ -1,0 +1,136 @@
+---
+/**
+ * @component ManualLayout
+ * @description Drop-in documentation page layout combining `@stnd/layout/Base`,
+ * `ManualSidebar`, `ManualToc`, and `ManualPager`. Set `bare={true}` to omit
+ * `<Base>` when wrapping inside a custom application shell.
+ *
+ * @property {object} manual - Instance returned by `createManual()`.
+ * @property {Array} pages - Array of Press pages.
+ * @property {string} title - Page title rendered as `<h1>` and passed to `<Base>`.
+ * @property {string} [description] - Page description and lead summary.
+ * @property {string} [slug] - Active page slug.
+ * @property {Array<{ depth: number; text: string; slug: string }>} [headings=[]] - Extracted TOC headings.
+ * @property {string} [basePath="/manual"] - URL mount prefix for manual links.
+ * @property {boolean} [trailingSlash=false] - Append a trailing slash to generated URLs.
+ * @property {"all" | "chapter"} [paginationScope="all"] - Previous/next scope.
+ * @property {boolean} [collapsibleSidebar=true] - Collapse non-active sidebar chapters.
+ * @property {boolean} [showNumbers=false] - Show two-digit item numbers in the sidebar.
+ * @property {boolean} [showToc=true] - Render the in-page table of contents.
+ * @property {string} [theme="documentation"] - Theme passed to `<Base>`.
+ * @property {object} [header] - Header config forwarded to `<Base>`.
+ * @property {boolean} [hideLayout=false] - Hide `<Base>` header/footer.
+ * @property {boolean} [bare=false] - Render only the inner shell without `<Base>`.
+ */
+
+import Base from "@stnd/layout/Base";
+import ManualShell from "./ManualShell.astro";
+
+interface Heading {
+  depth: number;
+  text: string;
+  slug: string;
+}
+
+interface Props {
+  /** Instance returned by `createManual()`. */
+  manual: any;
+  /** Array of Press pages. */
+  pages: any[];
+  /** Page title rendered as `<h1>` and passed to `<Base>`. */
+  title: string;
+  /** Page description and lead summary. */
+  description?: string;
+  /** Active page slug. */
+  slug?: string;
+  /** Extracted TOC headings. */
+  headings?: Heading[];
+  /** URL mount prefix for manual links. */
+  basePath?: string;
+  /** Append a trailing slash to generated URLs. */
+  trailingSlash?: boolean;
+  /** Previous/next scope. */
+  paginationScope?: "all" | "chapter";
+  /** Collapse non-active sidebar chapters. */
+  collapsibleSidebar?: boolean;
+  /** Show two-digit item numbers in the sidebar. */
+  showNumbers?: boolean;
+  /** Render the in-page table of contents. */
+  showToc?: boolean;
+  /** Theme passed to `<Base>`. */
+  theme?: string;
+  /** Header config forwarded to `<Base>`. */
+  header?: any;
+  /** Hide `<Base>` header/footer. */
+  hideLayout?: boolean;
+  /** Render only the inner shell without `<Base>`. */
+  bare?: boolean;
+}
+
+const {
+  manual,
+  pages,
+  title,
+  description,
+  slug,
+  headings = [],
+  basePath = "/manual",
+  trailingSlash = false,
+  paginationScope = "all",
+  collapsibleSidebar = true,
+  showNumbers = false,
+  showToc = true,
+  theme = "documentation",
+  header,
+  hideLayout = false,
+  bare = false,
+} = Astro.props;
+---
+
+{
+  bare ? (
+    <ManualShell
+      {manual}
+      {pages}
+      {title}
+      {description}
+      {slug}
+      {headings}
+      {basePath}
+      {trailingSlash}
+      {paginationScope}
+      {collapsibleSidebar}
+      {showNumbers}
+      {showToc}
+    >
+      <slot name="sidebar-top" slot="sidebar-top" />
+      <slot name="sidebar-bottom" slot="sidebar-bottom" />
+      <slot name="before-content" slot="before-content" />
+      <slot />
+      <slot name="after-content" slot="after-content" />
+    </ManualShell>
+  ) : (
+    <Base {title} {description} {theme} {header} {hideLayout}>
+      <ManualShell
+        {manual}
+        {pages}
+        {title}
+        {description}
+        {slug}
+        {headings}
+        {basePath}
+        {trailingSlash}
+        {paginationScope}
+        {collapsibleSidebar}
+        {showNumbers}
+        {showToc}
+      >
+        <slot name="sidebar-top" slot="sidebar-top" />
+        <slot name="sidebar-bottom" slot="sidebar-bottom" />
+        <slot name="before-content" slot="before-content" />
+        <slot />
+        <slot name="after-content" slot="after-content" />
+      </ManualShell>
+    </Base>
+  )
+}

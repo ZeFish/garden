@@ -249,15 +249,12 @@ const shelves = CHAPTERS.map((chapter) => ({
 <style>
   .guide-layout {
     display: grid;
-    grid-template-columns: 12rem 1fr;
-    gap: var(--space);
+    grid-template-columns: 14rem 1fr;
+    gap: var(--space-2);
     align-items: start;
-    /* Borne la page comme le fait .prose ; le padding latéral est laissé à
-       .guide-sidebar (gauche) et .guide-main/.prose (droite) pour ne pas le
-       compter deux fois. Étant un `body > main`, le dégagement du header
-       fixed vient du framework (packages/layout/Header.astro). */
-    max-width: var(--page-max-width);
-    margin-inline: auto;
+    width: 100%;
+    max-width: none;
+    padding-inline: var(--space-2);
   }
 
   /* ── Sidebar ── */
@@ -265,7 +262,6 @@ const shelves = CHAPTERS.map((chapter) => ({
     position: sticky;
     top: calc(var(--page-padding) + var(--space-3));
     max-height: calc(100dvh - var(--page-padding) - var(--space-4));
-    margin-left: var(--page-padding);
     overflow-y: auto;
     padding-right: var(--space);
     border-right: var(--border);
@@ -337,6 +333,10 @@ const shelves = CHAPTERS.map((chapter) => ({
   /* ── Main Content ── */
   .guide-main {
     min-width: 0;
+    width: 100%;
+    max-width: none;
+    margin-inline: 0;
+    padding-inline: 0;
 
     h1,
     header {

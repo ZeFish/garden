@@ -8,6 +8,9 @@
   "style": "./standard.scss",
   "exports": {
     ".": "./index.js",
+    "./css": "./dist/standard.css",
+    "./css-text": "./dist/standard.css.js",
+    "./dist/standard.css.js": "./dist/standard.css.js",
     "./standard.scss": "./standard.scss",
     "./reset": "./_standard-00-reset.scss",
     "./variables": "./_standard-00-variables.scss",
@@ -37,7 +40,7 @@
     "access": "public"
   },
   "scripts": {
-    "build": "sass standard.scss dist/standard.css --style compressed && sass obsidian.scss dist/obsidian.css --style compressed"
+    "build": "sass standard.scss dist/standard.css --style compressed && sass obsidian.scss dist/obsidian.css --style compressed && node --input-type=module -e \"import fs from 'node:fs'; fs.writeFileSync('dist/standard.css.js', 'export default ' + JSON.stringify(fs.readFileSync('dist/standard.css', 'utf8')) + ';\\n');\""
   },
   "devDependencies": {
     "sass": "^1.70.0"

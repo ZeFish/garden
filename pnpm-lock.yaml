@@ -1042,6 +1042,21 @@ importers:
       '@stnd/diagnostics':
         specifier: workspace:*
         version: link:../diagnostics
+      '@stnd/modules':
+        specifier: workspace:*
+        version: link:../modules
+      '@stnd/press':
+        specifier: workspace:*
+        version: link:../press
+      '@stnd/styles':
+        specifier: workspace:*
+        version: link:../styles
+      '@stnd/themes':
+        specifier: workspace:*
+        version: link:../themes
+      '@stnd/utils':
+        specifier: workspace:*
+        version: link:../utils
       enquirer:
         specifier: ^2.4.1
         version: 2.4.1
@@ -1381,6 +1396,9 @@ importers:
       '@stnd/log':
         specifier: workspace:*
         version: link:../log
+      '@stnd/press':
+        specifier: workspace:*
+        version: link:../press
       '@stnd/server':
         specifier: workspace:*
         version: link:../server

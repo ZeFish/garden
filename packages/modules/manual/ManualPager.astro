@@ -1,0 +1,119 @@
+---
+/**
+ * @component ManualPager
+ * @description Previous / Next sequential navigation footer for manual pages.
+ *
+ * @property {{ slug: string; title: string } | null} [prev=null] - Previous page link.
+ * @property {{ slug: string; title: string } | null} [next=null] - Next page link.
+ * @property {string} [basePath="/manual"] - URL mount prefix for page links.
+ * @property {boolean} [trailingSlash=false] - Append a trailing slash to generated URLs.
+ * @property {string} [prevLabel="Previous"] - Label above the previous page title.
+ * @property {string} [nextLabel="Next"] - Label above the next page title.
+ */
+
+interface PageLink {
+  slug: string;
+  title: string;
+}
+
+interface Props {
+  /** Previous page link. */
+  prev?: PageLink | null;
+  /** Next page link. */
+  next?: PageLink | null;
+  /** URL mount prefix for page links. */
+  basePath?: string;
+  /** Append a trailing slash to generated URLs. */
+  trailingSlash?: boolean;
+  /** Label above the previous page title. */
+  prevLabel?: string;
+  /** Label above the next page title. */
+  nextLabel?: string;
+}
+
+const {
+  prev = null,
+  next = null,
+  basePath = "/manual",
+  trailingSlash = false,
+  prevLabel = "Previous",
+  nextLabel = "Next",
+} = Astro.props;
+
+const base = String(basePath || "").replace(/\/+$/, "");
+const suffix = trailingSlash ? "/" : "";
+const hrefFor = (slug: string) => `${base}/${slug}${suffix}`;
+---
+
+{
+  (prev || next) && (
+    <nav aria-label="Pagination">
+      {prev ? (
+        <a rel="prev" href={hrefFor(prev.slug)}>
+          <span class="label">&larr; {prevLabel}</span>
+          <span class="title">{prev.title}</span>
+        </a>
+      ) : (
+        <span />
+      )}
+      {next ? (
+        <a rel="next" href={hrefFor(next.slug)}>
+          <span class="label">{nextLabel} &rarr;</span>
+          <span class="title">{next.title}</span>
+        </a>
+      ) : (
+        <span />
+      )}
+    </nav>
+  )
+}
+
+<style>
+  nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: stretch;
+    gap: var(--space);
+    margin-block-start: var(--space-4);
+    padding-block-start: var(--space-2);
+    border-block-start: var(--border);
+  }
+
+  a {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-d4);
+    padding: var(--space-d2) var(--space);
+    border-radius: var(--radius);
+    border: var(--border);
+    background-color: var(--color-surface-raised);
+    text-decoration: none;
+    color: var(--color-foreground);
+    max-width: 48%;
+    transition: border-color var(--transition-fast), background-color var(--transition-fast);
+  }
+
+  a:hover {
+    border-color: var(--color-accent);
+    background-color: var(--color-hover);
+  }
+
+  a[rel="next"] {
+    text-align: end;
+    margin-inline-start: auto;
+  }
+
+  .label {
+    font-family: var(--font-monospace);
+    font-size: var(--scale-d3);
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+    color: var(--color-subtle);
+  }
+
+  .title {
+    font-size: var(--scale-d2);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--line-height-compact);
+  }
+</style>

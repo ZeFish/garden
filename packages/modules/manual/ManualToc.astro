@@ -1,0 +1,109 @@
+---
+/**
+ * @component ManualToc
+ * @description In-page table of contents rendered from extracted headings.
+ * Automatically hides itself when fewer than `minHeadings` entries exist.
+ *
+ * @property {Array<{ depth: number; text: string; slug: string }>} [headings=[]] - Extracted heading items.
+ * @property {string} [title="On this page"] - Summary heading and accessible label.
+ * @property {number} [minHeadings=2] - Minimum number of headings required to render.
+ * @property {boolean} [open=true] - Whether the `<details>` disclosure starts open.
+ */
+
+interface Heading {
+  depth: number;
+  text: string;
+  slug: string;
+}
+
+interface Props {
+  /** Extracted heading items. */
+  headings?: Heading[];
+  /** Summary heading and accessible label. */
+  title?: string;
+  /** Minimum number of headings required to render. */
+  minHeadings?: number;
+  /** Whether the `<details>` disclosure starts open. */
+  open?: boolean;
+}
+
+const {
+  headings = [],
+  title = "On this page",
+  minHeadings = 2,
+  open = true,
+} = Astro.props;
+---
+
+{
+  headings.length >= minHeadings && (
+    <nav aria-label={title}>
+      <details open={open ? true : undefined}>
+        <summary>
+          <span>{title}</span>
+          <span class="count">({headings.length})</span>
+        </summary>
+        <ul>
+          {headings.map((h) => (
+            <li data-depth={h.depth}>
+              <a href={`#${h.slug}`}>{h.text}</a>
+            </li>
+          ))}
+        </ul>
+      </details>
+    </nav>
+  )
+}
+
+<style>
+  nav {
+    background-color: var(--color-surface-raised);
+    border: var(--border);
+    border-radius: var(--radius);
+    padding: var(--space-d2) var(--space);
+  }
+
+  summary {
+    display: flex;
+    align-items: center;
+    gap: var(--space-d2);
+    cursor: pointer;
+    user-select: none;
+    font-family: var(--font-monospace);
+    font-size: var(--scale-d3);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+
+  .count {
+    font-weight: var(--font-weight);
+    color: var(--color-subtle);
+  }
+
+  ul {
+    list-style: none;
+    margin: var(--space-d2) 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-d6);
+  }
+
+  li[data-depth="3"] {
+    padding-inline-start: var(--space);
+  }
+
+  a {
+    font-size: var(--scale-d3);
+    color: var(--color-muted);
+    text-decoration: none;
+    transition: color var(--transition-fast);
+  }
+
+  a:hover {
+    color: var(--color-accent);
+    text-decoration: underline;
+  }
+</style>

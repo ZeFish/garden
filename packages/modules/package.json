@@ -6,13 +6,21 @@
   "license": "MIT",
   "exports": {
     ".": "./toast/index.module.js",
+    "./manual": "./manual/index.module.js",
+    "./manual/engine": "./manual/engine.js",
+    "./manual/render": "./manual/render.js",
+    "./manual/search": "./manual/search.js",
+    "./manual/static-html": "./manual/static-html.js",
+    "./manual/doc-comments": "./manual/doc-comments.js",
+    "./manual/scss-docs": "./manual/scss-docs.js",
+    "./manual/ui-docs": "./manual/ui-docs.js",
+    "./manual/*": "./manual/*",
     "./*": {
       "astro": "./*.astro",
       "svelte": "./*.svelte",
       "js": "./*.js",
       "default": "./*/index.module.js"
-    },
-    "./*/*": "./*/*"
+    }
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.3",
@@ -21,6 +29,7 @@
     "@stnd/workshop": "workspace:*",
     "@stnd/layout": "workspace:*",
     "@stnd/log": "workspace:*",
+    "@stnd/press": "workspace:*",
     "@stnd/server": "workspace:*",
     "@stnd/styles": "workspace:*",
     "@stnd/utils": "workspace:*"
@@ -36,6 +45,6 @@
     "wrangler": "^4.148.0"
   },
   "scripts": {
-    "test": "node --test reading-time.test.js backlinks.test.js"
+    "test": "node --test reading-time.test.js backlinks.test.js manual/manual.test.js manual/static-html.test.js"
   }
 }

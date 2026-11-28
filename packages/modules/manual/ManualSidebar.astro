@@ -1,0 +1,219 @@
+---
+/**
+ * @component ManualSidebar
+ * @description Collapsible chapter/page navigation tree for Standard manuals.
+ * Renders chapters from a `createManual()` instance using native `<details>`
+ * elements (zero client JavaScript required), with optional section sub-headings,
+ * item numbering, and active-page heading links.
+ *
+ * @property {object} manual - Instance returned by `createManual()`.
+ * @property {Array} pages - Array of Press pages.
+ * @property {string} [slug] - Active page slug used to highlight the current link.
+ * @property {string} [basePath="/manual"] - URL mount prefix for manual links.
+ * @property {boolean} [trailingSlash=false] - Append a trailing slash to generated URLs.
+ * @property {Array<{ depth: number; text: string; slug: string }>} [headings=[]] - Active page headings to nest under the active item.
+ * @property {boolean} [collapsible=true] - Collapse non-active chapters by default.
+ * @property {boolean} [showNumbers=false] - Show two-digit item numbers (`01`, `02`, ...).
+ * @property {string} [ariaLabel="Manual navigation"] - Accessible label for the `<nav>`.
+ */
+
+interface Heading {
+  depth: number;
+  text: string;
+  slug: string;
+}
+
+interface Props {
+  /** Instance returned by `createManual()`. */
+  manual: any;
+  /** Array of Press pages. */
+  pages: any[];
+  /** Active page slug used to highlight the current link. */
+  slug?: string;
+  /** URL mount prefix for manual links. */
+  basePath?: string;
+  /** Append a trailing slash to generated URLs. */
+  trailingSlash?: boolean;
+  /** Active page headings to nest under the active item. */
+  headings?: Heading[];
+  /** Collapse non-active chapters by default. */
+  collapsible?: boolean;
+  /** Show two-digit item numbers (`01`, `02`, ...). */
+  showNumbers?: boolean;
+  /** Accessible label for the `<nav>`. */
+  ariaLabel?: string;
+}
+
+const {
+  manual,
+  pages,
+  slug,
+  basePath = "/manual",
+  trailingSlash = false,
+  headings = [],
+  collapsible = true,
+  showNumbers = false,
+  ariaLabel = "Manual navigation",
+} = Astro.props;
+
+const base = String(basePath || "").replace(/\/+$/, "");
+const suffix = trailingSlash ? "/" : "";
+const hrefFor = (itemSlug: string) => `${base}/${itemSlug}${suffix}`;
+
+const currentChapterSlug = slug ? manual.chapterOf(slug)?.slug : undefined;
+const shelf = manual.getShelf(pages).map((chapter: any) => ({
+  slug: chapter.slug,
+  title: chapter.title,
+  open: !collapsible || chapter.slug === currentChapterSlug || !currentChapterSlug,
+  items: manual.sidebarItemsForChapter(chapter.slug, pages, slug),
+}));
+---
+
+<nav aria-label={ariaLabel}>
+  {
+    shelf.map((chapter: any) => (
+      <details open={chapter.open ? true : undefined}>
+        <summary>{chapter.title}</summary>
+        <ul>
+          {chapter.items.map((item: any) => (
+            <>
+              {item.group && <li class="group-heading">{item.group}</li>}
+              <li>
+                <a
+                  href={hrefFor(item.slug)}
+                  aria-current={item.active ? "page" : undefined}
+                >
+                  {showNumbers && <span class="num">{item.num}</span>}
+                  <span>{item.title}</span>
+                </a>
+                {item.active && headings.length > 0 && (
+                  <ul class="sections">
+                    {headings.map((h) => (
+                      <li data-depth={h.depth}>
+                        <a href={`#${h.slug}`}>{h.text}</a>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </li>
+            </>
+          ))}
+        </ul>
+      </details>
+    ))
+  }
+</nav>
+
+<style>
+  nav {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-d2);
+  }
+
+  details {
+    border-block-end: var(--border);
+    padding-block-end: var(--space-d2);
+  }
+
+  details:last-child {
+    border-block-end: 0;
+  }
+
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-d2);
+    cursor: pointer;
+    list-style: none;
+    user-select: none;
+    font-size: var(--scale-d2);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-foreground);
+    padding-block: var(--space-d4);
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  summary::after {
+    content: "+";
+    font-family: var(--font-monospace);
+    color: var(--color-subtle);
+  }
+
+  details[open] > summary::after {
+    content: "−";
+  }
+
+  ul {
+    list-style: none;
+    margin: var(--space-d4) 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-d8);
+  }
+
+  .group-heading {
+    font-family: var(--font-monospace);
+    font-size: var(--scale-d3);
+    text-transform: uppercase;
+    letter-spacing: var(--tracking-wider);
+    color: var(--color-subtle);
+    padding: var(--space-d2) var(--space-d3) var(--space-d6);
+  }
+
+  a {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-d3);
+    padding: var(--space-d6) var(--space-d3);
+    border-radius: var(--radius-sm);
+    font-size: var(--scale-d2);
+    line-height: var(--line-height-compact);
+    color: var(--color-muted);
+    text-decoration: none;
+    border-inline-start: var(--stroke-width-lg) solid transparent;
+    transition: color var(--transition-fast), background-color var(--transition-fast);
+  }
+
+  a:hover {
+    color: var(--color-foreground);
+    background-color: var(--color-hover);
+  }
+
+  a[aria-current="page"] {
+    color: var(--color-accent);
+    font-weight: var(--font-weight-semibold);
+    background-color: var(--color-surface);
+    border-inline-start-color: var(--color-accent);
+  }
+
+  .num {
+    font-family: var(--font-monospace);
+    font-size: var(--scale-d3);
+    color: var(--color-subtle);
+  }
+
+  .sections {
+    margin-block-start: var(--space-d6);
+    padding-inline-start: var(--space);
+  }
+
+  .sections a {
+    font-size: var(--scale-d3);
+    color: var(--color-subtle);
+    border-inline-start: 0;
+  }
+
+  .sections a:hover {
+    color: var(--color-foreground);
+  }
+
+  .sections li[data-depth="3"] {
+    padding-inline-start: var(--space-d2);
+  }
+</style>

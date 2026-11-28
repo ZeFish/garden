@@ -126,6 +126,11 @@ body:not(.is-mobile).stnd-adapter :is(.workspace-split.mod-left-split, .workspac
     transition: none;
 }
 
+body.stnd-adapter .workspace-ribbon.mod-left,
+body.stnd-adapter .workspace-ribbon.mod-left::before {
+    background-color: var(--background-secondary);
+}
+
 body.stnd-adapter .inline-title {
     margin-block-start: var(--img-grid-gap);
 }
@@ -900,7 +905,7 @@ body.stnd-adapter :is(.mod-left-split, .mod-right-split) :is(.workspace-leaf, .w
 }
 
 body.stnd-adapter {
-    --page-padding: clamp(var(--space-6), 15vw, var(--space-10));
+    --page-padding: clamp(var(--space-2), 4vw, var(--space-4));
     --file-margins: var(--space-2) var(--page-padding);
 }
 body.stnd-adapter :is(.markdown-preview-view, .markdown-source-view.mod-cm6 .cm-scroller) {

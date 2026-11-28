@@ -1,9 +1,9 @@
 ---
-title: "CLI Tools Reference"
+title: "CLI & Offline HTML"
 aliases: []
 created: 2026-06-20 14:03
-modified: 2026-09-14 18:43
-description: "Reference for the Standard Garden Command Line Interface"
+modified: 2026-11-28 01:15
+description: "Build standalone offline HTML notes and complete Standard Gardens directly from the terminal with no web server."
 mode: read
 permalink: "reference/cli"
 publish: true
@@ -14,91 +14,74 @@ visibility: public
 order: 50
 ---
 
-# CLI Tools Reference
+# CLI & Offline HTML
 
-The `standard` CLI tool allows you to interact with your Standard Garden from your terminal.
+The `garden` and `stnd` CLI (`@stnd/cli`) lets you compile any local Markdown file or folder into self-contained, book-typeset HTML **completely offline** — no Astro build, no web server, and no runtime dependencies.
 
 ## Installation
 
 ```bash
-# From within the monorepo (the CLI lives in packages/cli)
-cd packages/cli
-npm link
+# Install globally or from the monorepo
+npm install -g @stnd/cli
+
+# Or link locally inside utopie:
+cd packages/cli && pnpm link --global
 ```
 
-> **Status:** the CLI works but is the least battle-tested client — when in doubt, the [API](/guide/reference/api) is the source of truth.
+## Build Offline HTML (`garden` / `stnd press`)
 
-## Setup
+Powered directly by `@stnd/press`, `@stnd/styles`, and `@stnd/themes`, `garden` compiles your Markdown and embeds your chosen temperament (`editorial`, `documentation`, `humanist`, `forest`, etc.) plus per-note frontmatter overrides (`reading-width`, `stnd_*`, etc.).
 
-Before using the CLI, you must log in with your API Key.
+### Single Note (`.md` → standalone `.html`)
 
 ```bash
-standard login
+garden note.md
+garden essay.md --theme editorial -o essay.html
 ```
 
-*Prompts for your API Key (found in `::api` command).*
+Produces a single self-contained `.html` file (CSS and theme variables inlined) you can double-click locally, attach to an email, or host anywhere.
 
-## Commands
-
-### `standard whoami`
-
-Displays the currently authenticated user details.
-
-### `standard note`
-
-Manage your notes.
-
-#### `note send`
-
-Create a new note.
+### Full Folder / Vault (`dir` → offline HTML site)
 
 ```bash
-standard note send "This is a new note"
+garden ./notes -o ./dist
+garden ./docs --theme documentation --mode manual -o ./site
+stnd press ./vault --strict --inline -o ./export
 ```
 
-#### `note read`
+Directory builds generate `index.html` (with an instant offline search filter), per-page `.html` files with relative links that work over `file://`, `search-index.json`, and copy local images and PDFs automatically.
 
-Read the most recent note.
+| Flag | Purpose |
+| :--- | :--- |
+| `-o, --out <path>` | Output `.html` file or directory (default: `./dist`) |
+| `-t, --theme <name\|path>` | Built-in theme from `@stnd/themes` or path to a custom theme `.md` file |
+| `--title <string>` | Site title for directory builds |
+| `--mode <auto\|manual\|garden>` | Layout mode: flat garden index (`garden`) or sidebar chapters (`manual`) |
+| `--strict` | Only compile pages with `publish: true` in frontmatter |
+| `--inline` | Inline CSS inside every page instead of linking `assets/standard.css` |
+| `--no-search` | Skip generating `search-index.json` |
+| `--config <path>` | Load chapters/title/theme from a `manual.json` file |
+
+## Export Directly From Standard Garden
+
+You can also generate the exact same portable HTML straight from any live garden without touching the terminal:
+
+- **Single note HTML:** append `.html` or `/html` to any note URL (or run `::export-html` in the [command palette](/guide/reference/command-palette)).
+- **Full garden offline website (ZIP):** run `::export-garden-html` in the command palette (or hit `/api/export/garden-html` while signed in) to download a ZIP containing `index.html`, every note page, `assets/`, and `search-index.json`.
+
+## Project Scaffolding (`stnd`)
+
+When you want a full Astro + Cloudflare Workers application instead of static HTML:
 
 ```bash
-standard note read
+stnd new my-garden                   # Scaffold a new project (garden, landing, blog, photo)
+stnd module my-feature               # Add a vertical-slice module inside modules/
+stnd check                           # Audit markup and CSS tokens against Standard rules
 ```
-
-#### `note search`
-
-Search your notes.
-
-```bash
-standard note search "query string"
-```
-
-#### `note random`
-
-Get a random note from your database.
-
-```bash
-standard note random
-```
-
-#### `note edit`
-
-Edit an existing note by ID.
-
-```bash
-standard note edit <note-id> "New content"
-```
-
-#### `note delete`
-
-Delete a note by ID.
-
-```bash
-standard note delete <note-id>
-```
-
----
 
 ## See Also
 
-- [Frontmatter Schema Reference](/guide/style/frontmatter) - Complete guide to note metadata and options
+- [Frontmatter Schema Reference](/guide/style/frontmatter) - Complete guide to note metadata and token overrides
+- [Themes](/guide/style/themes) - Available classical temperaments
+- [Command Palette](/guide/reference/command-palette) - Keyboard shortcuts and `::export-html` / `::export-garden-html`
 - [API Documentation](/guide/reference/api) - REST API reference

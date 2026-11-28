@@ -100,7 +100,7 @@
   // 3. Typographic Headings Hierarchy (independent from --rhythm-block-scale)
   // Major headings (h1, h2) get noble space before them
   > :where(:is(#{$rhythm-tags})) + :where(:is(h1, h2)) {
-    margin-block-start: var(--space-8);
+    margin-block-start: var(--space-6);
   }
 
   // Subheadings (h3, h4, h5, h6) get moderate breathing space

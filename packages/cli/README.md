@@ -2,7 +2,7 @@
 title: "@stnd/cli"
 aliases: []
 created: 2026-07-04 20:58
-modified: 2026-09-16T17:31:37.760Z
+modified: 2026-11-28T01:15:00.000Z
 last_audited: 2026-07-14
 audit_interval_days: 90
 next_audit: 2026-10-12
@@ -24,17 +24,29 @@ permalink: readme
 
 # @[stnd](../README)/cli
 
-The `stnd` scaffolding CLI — bootstrap a new Standard project (digital garden, landing page, or personal blog), or scaffold a vertical slice inside an existing one.
+The `stnd` scaffolding CLI (and its companion `garden` command) — compile local Markdown files or folders into standalone offline HTML without a web server, bootstrap a new Standard project, or scaffold a vertical slice inside an existing one.
 
 ## Commands
 
 ```bash
+garden <file.md | dir> [options]     # Build standalone HTML or a complete offline garden (alias: stnd press)
+stnd press <file.md | dir> [options] # Compile a note (.md → .html) or directory (dir → offline HTML site)
 stnd new <name>                      # Bootstrap a new project (prompts for template if omitted)
 stnd new <name> -t <template>        # Specify template: garden, landing, blog, photo
 stnd module <name>                   # Scaffold a vertical slice in the current project
 stnd check [path] [options]          # Audit components for semantic purity, styles & framework rules
 stnd help                            # Show usage
-# aliases: create → new,  slice → module,  doctor → check,  audit → check
+# aliases: html → press,  create → new,  slice → module,  doctor → check,  audit → check
+```
+
+### `garden` / `stnd press`
+
+Compiles local Markdown straight into self-contained HTML using `@stnd/press`, `@stnd/styles`, and `@stnd/themes` — zero Astro build, zero web server, and zero `node_modules` in the output.
+
+```bash
+garden note.md                               # → note.html (single file, CSS inlined)
+garden ./notes --theme editorial -o ./site   # → complete offline site with index, search & relative links
+stnd press ./docs --mode manual --strict     # → multi-chapter manual requiring `publish: true`
 ```
 
 ### `stnd check`
