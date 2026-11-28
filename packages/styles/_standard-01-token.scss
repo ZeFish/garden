@@ -64,8 +64,8 @@
   --base-size: var(--font-text-size, 1rem);
   --font-size: var(--base-size);
 
-  /* Fluid line-height: resolves from theme density or optical ratio */
-  --density-base: var(--density, var(--optical-ratio));
+  /* Fluid line-height: resolves from theme density (defaults to 1.45, decoupled from --optical-ratio) */
+  --density-base: var(--density, 1.45);
   --line-height: clamp(1.35, var(--density-base), 1.75);
 
   /* Baseline: the official rhythm unit */
