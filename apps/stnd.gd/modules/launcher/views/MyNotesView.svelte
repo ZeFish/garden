@@ -174,7 +174,7 @@
   </aside>
 
   <!-- Right Content Area -->
-  <main class="settings-content rhythm">
+  <main class="settings-content">
     <!-- Mobile Back Bar -->
     <div class="mobile-back-bar">
       <button type="button" class="ghost small" onclick={() => (mobileViewingDetail = false)}>

@@ -691,7 +691,7 @@
     </aside>
 
     <!-- Right Content Area -->
-    <main class="settings-content rhythm">
+    <main class="settings-content">
       <!-- Mobile Back Bar -->
       <div class="mobile-nav-bar">
         <button type="button" class="mobile-back-btn" onclick={() => (mobileViewingDetail = false)}>
