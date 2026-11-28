@@ -291,7 +291,7 @@ function initEditor() {
 
   // Listeners for regular select dropdowns
   // Only wire controls that actually exist in the DOM for this toolbar
-  ["optical-ratio", "prose-width"].forEach((id) => {
+  ["optical-ratio", "density", "prose-width"].forEach((id) => {
     document
       .getElementById(`select-${id}`)
       ?.addEventListener("change", (e) => {
@@ -348,14 +348,25 @@ function initEditor() {
     )
       return;
     const val = target.value;
+    const mode = document.documentElement.getAttribute("data-color-mode");
+    const isDark =
+      mode === "dark" ||
+      (mode !== "light" &&
+        window.matchMedia?.("(prefers-color-scheme: dark)").matches);
     if (target.id === "color-foreground") {
       const preview = document.getElementById("color-foreground-preview");
       if (preview) preview.style.backgroundColor = val;
-      updateFrontmatter("foreground", val);
+      updateFrontmatter(
+        isDark ? "color-dark-foreground" : "color-light-foreground",
+        val,
+      );
     } else if (target.id === "color-background") {
       const preview = document.getElementById("color-background-preview");
       if (preview) preview.style.backgroundColor = val;
-      updateFrontmatter("background", val);
+      updateFrontmatter(
+        isDark ? "color-dark-background" : "color-light-background",
+        val,
+      );
     }
   }
   // Use delegated input listener so late-mounted inputs are handled
@@ -404,6 +415,27 @@ function initEditor() {
           (o) => Math.abs(parseFloat(o.value) - numVal) < 0.005,
         );
         if (match) ratioSelect.value = match.value;
+      }
+    }
+
+    // Sync density (line-height) select
+    const densityVal = cssVar("--density") || cssVar("--line-height");
+    if (densityVal) {
+      const densitySelect = document.getElementById(
+        "select-density",
+      ) as HTMLSelectElement | null;
+      if (densitySelect) {
+        const opts = Array.from(densitySelect.options);
+        const numVal = parseFloat(densityVal);
+        if (!Number.isNaN(numVal)) {
+          const match = opts.reduce((best, o) =>
+            Math.abs(parseFloat(o.value) - numVal) <
+            Math.abs(parseFloat(best.value) - numVal)
+              ? o
+              : best,
+          );
+          if (match) densitySelect.value = match.value;
+        }
       }
     }
 
