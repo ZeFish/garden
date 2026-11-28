@@ -89,7 +89,7 @@
   // Horizontal rules get extra breathing room (+space-2 beyond heavy blocks)
   > :where(:is(#{$rhythm-tags})) + hr,
   > hr + :where(:is(#{$rhythm-tags})) {
-    margin-block-start: var(--space-6);
+    margin-block-start: var(--space-4);
   }
 
   // Gallery images stay tightly grouped with micro-gap
@@ -115,7 +115,7 @@
 
   // Consecutive headings (title + subtitle / kicker)
   > :where(:is(h1, h2, h3, h4)) + :where(:is(h2, h3, h4, h5, h6)) {
-    margin-block-start: var(--space-5);
+    margin-block-start: var(--space-2);
   }
 
   /* Flex children use `gap` for spacing, not margin (see cheat sheet:
