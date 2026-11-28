@@ -41,15 +41,19 @@ const theme = note.raw.frontmatter?.theme || note.raw.theme || "documentation";
 const contentLang = note.raw.frontmatter?.lang || "en";
 const stdnVars = note.raw.frontmatter?.vars || {};
 
-// Determine color mode
+// Determine color mode: honor explicit cookie or Client Hint if present,
+// otherwise omit data-color-mode so native `color-scheme: light dark` follows the OS.
 const secCHPrefersColorScheme =
   Astro.request.headers.get("sec-ch-prefers-color-scheme") ||
   Astro.request.headers.get("Sec-CH-Prefers-Color-Scheme");
-const prefersDarkMode =
-  (secCHPrefersColorScheme || "").toLowerCase() === "dark";
-const colorMode =
-  Astro.cookies.get("standard-color-mode")?.value ||
-  (prefersDarkMode ? "dark" : "light");
+const cookieColorMode = Astro.cookies.get("standard-color-mode")?.value;
+const chColorMode =
+  (secCHPrefersColorScheme || "").toLowerCase() === "dark"
+    ? "dark"
+    : (secCHPrefersColorScheme || "").toLowerCase() === "light"
+      ? "light"
+      : undefined;
+const colorMode = cookieColorMode || chColorMode;
 
 const inlineVars = Object.entries(stdnVars)
   .filter(
@@ -75,13 +79,36 @@ const inlineVars = Object.entries(stdnVars)
     />
     <title>{title}</title>
     <style>
+      html {
+        color-scheme: light dark;
+        background: Canvas;
+        color: CanvasText;
+      }
+
+      html[data-color-mode="dark"] {
+        color-scheme: dark;
+      }
+
+      html[data-color-mode="light"] {
+        color-scheme: light;
+      }
+
+      body {
+        margin: 0;
+        padding: clamp(1rem, 4vw, 2.5rem);
+      }
+
       pre.raw,
       .stnd-code-block {
-        background: none !important;
-        border: none !important;
-        padding: 0 !important;
-        margin: 0 !important;
-        text-wrap: wrap !important;
+        background: none;
+        border: none;
+        padding: 0;
+        margin: 0;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 0.9375rem;
+        line-height: 1.6;
+        white-space: pre-wrap;
+        word-break: break-word;
       }
     </style>
   </head>
