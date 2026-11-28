@@ -95,10 +95,15 @@ function initEditor() {
           b.type = "button";
           b.innerHTML = btn.icon;
           b.setAttribute("aria-label", btn.label);
-          b.onmousedown = (e) => {
+          b.addEventListener("mousedown", (e) => {
             e.preventDefault();
+            e.stopPropagation();
             applyFormatting(view, btn.action);
-          };
+          });
+          b.addEventListener("click", (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+          });
           dom.appendChild(b);
         });
         return { dom };

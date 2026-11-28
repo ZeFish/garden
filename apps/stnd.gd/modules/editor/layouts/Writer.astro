@@ -414,46 +414,6 @@ const bubbleIcons = Object.fromEntries(
     border: none !important;
     background: transparent !important;
   }
-
-  .editor__selection-bubble {
-    display: flex;
-    align-items: center;
-    gap: var(--space-d4);
-    padding: var(--space-d4) var(--space-d3);
-    background: var(--color-surface-overlay);
-    color: var(--color-foreground);
-    border-radius: 999px;
-    box-shadow: var(--shadow-raised);
-    border: 1px solid var(--color-border);
-    z-index: calc(var(--z-base) + 199);
-  }
-
-  .editor__selection-bubble button {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 2rem;
-    height: 2rem;
-    padding: 0;
-    border: none;
-    background: transparent;
-    color: inherit;
-    border-radius: 50%;
-    cursor: pointer;
-    transition:
-      background 0.15s ease,
-      color 0.15s ease;
-  }
-
-  .editor__selection-bubble button:hover {
-    background: var(--color-surface);
-    color: var(--color-accent);
-  }
-
-  .editor__selection-bubble button svg {
-    width: 1rem;
-    height: 1rem;
-  }
 </style>
 
 <script>

@@ -244,30 +244,38 @@ export const standardTheme = EditorView.theme({
     color: "var(--color-foreground)",
   },
 
-  // Selection Bubble Styles (Integrated into theme)
+  // Selection Bubble Styles (matches SelectionToolbar.svelte)
   ".editor__selection-bubble": {
     display: "flex",
-    gap: "var(--space-d3)",
-    padding: "var(--space-d3)",
+    alignItems: "center",
+    gap: "var(--space-d4)",
+    padding: "var(--space-d4)",
     border: "var(--border) !important",
     borderRadius: "var(--radius) !important",
-    boxShadow: "var(--shadow) !important",
-    background: "var(--color-background) !important",
+    boxShadow: "var(--shadow-lg) !important",
+    background: "var(--color-surface) !important",
+    backdropFilter: "var(--filter-blur)",
   },
   ".editor__selection-bubble button": {
     background: "transparent",
     border: "none",
+    boxShadow: "none !important",
     color: "var(--color-foreground)",
-    padding: "var(--space-d2)",
+    padding: "var(--space-d3) var(--space-d2)",
     cursor: "pointer",
-    borderRadius: "var(--radius)",
+    borderRadius: "calc(var(--radius) / 2)",
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
+    transition: "background-color var(--transition-fast), color var(--transition-fast)",
   },
   ".editor__selection-bubble button:hover": {
-    background: "var(--color-surface)",
+    background: "var(--color-surface-sunken)",
     color: "var(--color-accent)",
+  },
+  ".editor__selection-bubble button svg": {
+    width: "1rem",
+    height: "1rem",
   },
 });
 
