@@ -534,7 +534,7 @@
 {#if pState.open}
   <div
     class="std-launcher-overlay"
-    transition:blurFade={{ duration: 250, maxBlur: 20, saturate: 0.35, easing: quintOut }}
+    transition:fade={{ duration: 200 }}
     onoutrostart={(e) => (e.currentTarget.style.pointerEvents = "none")}
   >
     <!-- Backdrop -->
@@ -901,9 +901,8 @@
     position: absolute;
     inset: 0;
     background: color-mix(in srgb, var(--color-scrim) 45%, transparent);
-    backdrop-filter: var(--filter-glass) saturate(0.35);
-    -webkit-backdrop-filter: var(--filter-glass) saturate(0.35);
-    overflow: hidden;
+    backdrop-filter: var(--filter-glass, blur(20px)) saturate(0.35);
+    -webkit-backdrop-filter: var(--filter-glass, blur(20px)) saturate(0.35);
   }
 
   /* Main Container — Floating .panel primitive */
