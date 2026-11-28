@@ -1,6 +1,6 @@
 "use strict";
 
-const { isPublishIntent } = require("../../constants");
+const { isPublishIntent, isImageFile } = require("../../constants");
 
 // ─── Change detection ────────────────────────────────────────────────────────
 // The server hashes exactly what we PUT, but publishNote() then rewrites the
@@ -69,7 +69,12 @@ function canonicalForSync(content, slug = null) {
   s = s.replace(/!\[\[([^\]]+)\]\]/g, (m, p1) => {
     const [rawName, alt] = p1.split("|").map((x) => x.trim());
     const name = rawName.split("/").pop() || rawName;
-    return `[IMAGE:${(alt || name.substring(0, name.lastIndexOf(".")) || name).toLowerCase()}]`;
+    const base = name.includes(".") ? name.substring(0, name.lastIndexOf(".")) : name;
+    const label = (alt || base).toLowerCase();
+    if (name.includes(".") && !isImageFile(name)) {
+      return `[ATTACHMENT:${label}]`;
+    }
+    return `[IMAGE:${label}]`;
   });
   s = s.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, (m, alt, url) => {
     const file = url.split("/").pop() || "";

@@ -728,10 +728,13 @@ class GardenFeature {
   // True when the note is identical to its online copy AND nothing it embeds
   // (image, attachment, transcluded note) changed since we last synced it. Pure
   // local work — no image checks, no network.
-  isUnchangedSinceSync(file, raw, remoteNote) {
+  async isUnchangedSinceSync(file, raw, remoteNote) {
     if (typeof remoteNote?.content !== "string") return false;
+    const resolved = raw.includes("![[")
+      ? await this.resolveNoteTransclusions(raw, file)
+      : raw;
     if (
-      canonicalForSync(raw, remoteNote.slug) !==
+      canonicalForSync(resolved, remoteNote.slug) !==
       canonicalForSync(remoteNote.content, remoteNote.slug)
     ) {
       return false;
@@ -779,7 +782,7 @@ class GardenFeature {
           else add(task, "local", "its online page was deleted");
         } else {
           const raw = await this.app.vault.read(file);
-          if (this.isUnchangedSinceSync(file, raw, remoteNote)) {
+          if (await this.isUnchangedSinceSync(file, raw, remoteNote)) {
             upToDate++;
           } else if (direction === "2way" && (new Date(remoteNote.updated_at).getTime() || 0) > (file.stat?.mtime || 0) + 5000) {
             add(task, "pull", "online copy is newer");
@@ -975,7 +978,7 @@ class GardenFeature {
 
               // Cheap check first: identical to the online copy (ignoring what
               // the plugin itself writes) → nothing to upload, nothing to verify.
-              const unchanged = this.isUnchangedSinceSync(file, raw, remoteNote);
+              const unchanged = await this.isUnchangedSinceSync(file, raw, remoteNote);
               const finalContent = unchanged
                 ? null
                 : await this.uploadContentImages(raw, file, true, syncStats, modal, sessionVerifiedAttachments);
