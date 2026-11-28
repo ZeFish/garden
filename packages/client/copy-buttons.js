@@ -39,7 +39,7 @@ function enhancePre(pre) {
   if (!code) return;
 
   // Already enhanced — skip
-  if (pre.querySelector(".copy-button")) return;
+  if (pre.closest(".stnd-code-block") || pre.querySelector(".copy-button")) return;
 
   const btn = document.createElement("button");
   btn.className = "copy-button icon outline";
@@ -89,7 +89,7 @@ export function initCopyButtons(root = document) {
   let count = 0;
 
   for (const pre of pres) {
-    if (!pre.querySelector(".copy-button")) {
+    if (!pre.closest(".stnd-code-block") && !pre.querySelector(".copy-button")) {
       enhancePre(pre);
       count++;
     }
