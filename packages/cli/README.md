@@ -35,6 +35,7 @@ stnd new <name>                      # Bootstrap a new project (prompts for temp
 stnd new <name> -t <template>        # Specify template: garden, landing, blog, photo
 stnd module <name>                   # Scaffold a vertical slice in the current project
 stnd check [path] [options]          # Audit components for semantic purity, styles & framework rules
+stnd sync [vault] [options]          # Report Obsidian notes synced vs. unsynced with Standard Garden
 stnd help                            # Show usage
 # aliases: html → press,  create → new,  slice → module,  doctor → check,  audit → check
 ```

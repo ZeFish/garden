@@ -159,6 +159,13 @@ dt {
    valid enough HTML that it would have rendered live on the docs page,
    not shown as a code sample. */
 
+/* Suspend expensive backdrop-filter blurs and transitions during live window resize */
+html.is-resizing * {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  transition: none !important;
+}
+
 /* Safe default containment for direct body children:
    every element placed directly in body is centered and padded
    unless explicitly marked full-bleed, a header, or a footer. */

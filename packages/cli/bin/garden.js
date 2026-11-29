@@ -2,6 +2,7 @@
 
 import { createGarden } from "../src/commands/create-garden.js";
 import { runPress } from "../src/commands/press.js";
+import { runSyncStatus } from "../src/commands/sync.js";
 
 const [, , firstArg, ...restArgs] = process.argv;
 
@@ -46,6 +47,11 @@ async function main() {
 
   if (firstArg === "press" || firstArg === "html") {
     await runPress(restArgs, { commandName: "garden" });
+    return;
+  }
+
+  if (firstArg === "sync" || firstArg === "status" || firstArg === "sync-status") {
+    await runSyncStatus(restArgs);
     return;
   }
 

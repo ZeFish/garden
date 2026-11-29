@@ -23,7 +23,7 @@ visibility: public
 
 # @[stnd](../README)/mcp
 
-The **Standard Framework MCP Server** (Model Context Protocol). It guides humans and AI coding agents by exposing the core laws, unified hooks specifications, CSS design tokens, HTML utility classes, and real-time architectural compliance auditors.
+The **Standard Framework MCP Server** (Model Context Protocol). It guides humans and AI coding agents by exposing the core laws, unified hooks specifications, CSS design tokens, HTML utility classes, and real-time architectural compliance auditors. **Scope rule:** `@stnd/mcp` stays strictly scoped to the `@stnd/*` framework — app-specific MCP servers (such as `apps/reveal/mcp`) live inside their own app folder.
 
 ## Features
 

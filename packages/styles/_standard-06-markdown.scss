@@ -42,17 +42,12 @@
 
 .callout {
   /* Raised effect for callout cards */
-  box-shadow: var(--shadow);
+  box-shadow: var(--shadow-ring), var(--shadow);
 
   border-radius: var(--radius);
   padding: var(--trim);
-  --_callout: var(--color-background);
-  --color-border: rgb(from var(--_callout) r g b / 0.15);
-  background: color-mix(
-    in srgb,
-    var(--_callout) 0%,
-    var(--color-surface)
-  );
+  --_callout: var(--color-foreground);
+  background: var(--color-surface);
   font-size: var(--scale-d2);
 
   .callout-title,

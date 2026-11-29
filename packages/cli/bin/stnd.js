@@ -4,6 +4,7 @@ import { createGarden } from "../src/commands/create-garden.js";
 import { createModule } from "../src/commands/create-module.js";
 import { runCheck } from "../src/commands/check.js";
 import { runPress } from "../src/commands/press.js";
+import { runSyncStatus } from "../src/commands/sync.js";
 
 // process.argv looks like: [node_path, bin_path, command, ...args]
 const [, , command, ...args] = process.argv;
@@ -16,6 +17,7 @@ Usage:
   stnd new <name> [options]           Bootstrap a new Standard project
   stnd module <name>                  Scaffold a vertical slice inside the current project
   stnd check [path] [options]         Audit components for semantic purity, styles & framework rules
+  stnd sync [vault] [options]         Report Obsidian notes synced vs. unsynced with Standard Garden
   stnd help                           Show this help
 
 Press Options:
@@ -32,6 +34,11 @@ Check Options:
   --update-baseline                   Lock in current violations as the new baseline
   --format=<human|agent|json>         Output format (default: human)
   --compact                           Single-line output format
+
+Sync Options:
+  --pending, --unsynced               Show only notes pending publish (not yet synced)
+  --all                               Include the full list of already synced notes
+  --json                              Emit structured JSON report for AI agents
 
 New Options:
   -t, --template <name>               Template to use: garden, landing, blog, photo (default: garden)
@@ -61,6 +68,12 @@ async function main() {
     case "doctor":
     case "audit":
       await runCheck(args);
+      break;
+
+    case "sync":
+    case "sync-status":
+    case "garden-status":
+      await runSyncStatus(args);
       break;
 
     case "help":
