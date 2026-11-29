@@ -1,7 +1,7 @@
 # Stripe Setup — Paid tier ($80/year)
 
 > [!NOTE]
-> Configuration de production complétée le 2026-06-23 avec l'identifiant de prix `price_1TlLadL6cyLS8r6dTMZ3rewZ`. Les secrets Stripe ont été enregistrés dans l'environnement Cloudflare.
+> Configuration de production complétée le 2026-11-28 sur le compte Live `stnd.gd` (`acct_1T2v2sPuEfRXXUR3`) avec le produit `prod_ViOhuzIWplwv4F` ($80.00 CAD / an) et le prix `price_1UgxtyPuEfRXXUR3TcuyAVum`. Webhook `we_1Ugxu4PuEfRXXUR3N2Wz9ONz` configuré sur `https://standard.garden/api/webhooks/stripe`.
 
 > The billing module (`modules/billing/`) is fully wired and ships safely
 > unconfigured: actions return "Billing is not configured yet" and the webhook

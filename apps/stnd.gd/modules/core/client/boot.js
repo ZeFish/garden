@@ -104,6 +104,19 @@ async function boot() {
     ]);
 
     // 3. Input Handlers
+    let resizeTimer;
+    window.addEventListener(
+      "resize",
+      () => {
+        document.documentElement.classList.add("is-resizing");
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => {
+          document.documentElement.classList.remove("is-resizing");
+        }, 120);
+      },
+      { passive: true },
+    );
+
     initKeyboard({
       onTypeSearch: (key) => launcherToggle(key),
     });

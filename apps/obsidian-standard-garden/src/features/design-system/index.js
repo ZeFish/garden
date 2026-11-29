@@ -81,6 +81,21 @@ class DesignSystemFeature {
     this.resolvedBundledFontsCss = null;
     this.themeNoteIndex = null;
     this.fontNoteIndex = null;
+    this.resizeTimer = null;
+    if (typeof window !== "undefined" && this.plugin?.registerDomEvent) {
+      this.plugin.registerDomEvent(
+        window,
+        "resize",
+        () => {
+          document.documentElement.classList.add("is-resizing");
+          clearTimeout(this.resizeTimer);
+          this.resizeTimer = setTimeout(() => {
+            document.documentElement.classList.remove("is-resizing");
+          }, 120);
+        },
+        { passive: true },
+      );
+    }
   }
 
   getPluginDir() {
@@ -551,6 +566,21 @@ class DesignSystemFeature {
   invalidateThemeNoteIndex() {
     this.themeNoteIndex = null;
     this.fontNoteIndex = null;
+    this.resizeTimer = null;
+    if (typeof window !== "undefined" && this.plugin?.registerDomEvent) {
+      this.plugin.registerDomEvent(
+        window,
+        "resize",
+        () => {
+          document.documentElement.classList.add("is-resizing");
+          clearTimeout(this.resizeTimer);
+          this.resizeTimer = setTimeout(() => {
+            document.documentElement.classList.remove("is-resizing");
+          }, 120);
+        },
+        { passive: true },
+      );
+    }
   }
 
   findThemeNote(themeName) {
@@ -1060,6 +1090,8 @@ class DesignSystemFeature {
   }
 
   cleanup() {
+    clearTimeout(this.resizeTimer);
+    document.documentElement.classList.remove("is-resizing");
     this.clearAllClasses();
     this.clearSnippetViewClasses();
     this.clearFrontmatterProperties();
