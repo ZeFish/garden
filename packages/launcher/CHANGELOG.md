@@ -1,5 +1,21 @@
 # @stnd/launcher
 
+## 1.15.0
+
+### Minor Changes
+
+- Auto-bumped @stnd/launcher due to modified code.
+
+### Patch Changes
+
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies
+  - @stnd/client@0.8.0
+  - @stnd/icon@0.14.0
+  - @stnd/ui@0.28.0
+  - @stnd/account@0.6.53
+
 ## 1.14.1
 
 ### Patch Changes

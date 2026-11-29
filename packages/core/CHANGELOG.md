@@ -1,5 +1,26 @@
 # @stnd/core
 
+## 0.26.1
+
+### Patch Changes
+
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies
+  - @stnd/client@0.8.0
+  - @stnd/icon@0.14.0
+  - @stnd/launcher@1.15.0
+  - @stnd/modules@0.18.0
+  - @stnd/styles@0.49.0
+  - @stnd/themes@0.37.0
+  - @stnd/ui@0.28.0
+  - @stnd/layout@0.19.7
+  - @stnd/workshop@1.12.14
+
 ## 0.26.0
 
 ### Minor Changes
