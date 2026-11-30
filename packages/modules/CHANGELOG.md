@@ -1,5 +1,22 @@
 # @stnd/folios
 
+## 0.18.0
+
+### Minor Changes
+
+- Auto-bumped @stnd/modules due to modified code.
+
+### Patch Changes
+
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies
+  - @stnd/client@0.8.0
+  - @stnd/icon@0.14.0
+  - @stnd/styles@0.49.0
+  - @stnd/layout@0.19.7
+  - @stnd/workshop@1.12.14
+
 ## 0.17.12
 
 ### Patch Changes
