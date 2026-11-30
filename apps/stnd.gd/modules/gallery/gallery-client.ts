@@ -10,7 +10,7 @@ export function initGallery() {
   const isDownloadAllowed = document.body.classList.contains("stnd-download-allowed");
   const isGalleryMode = document.body.classList.contains("stnd-gallery-mode");
 
-  const container = document.querySelector(".standard-press, .note-content");
+  const container = document.querySelector("main.note, .standard-press, .note-content");
   if (!container) return;
 
   const images = Array.from(container.querySelectorAll("img")).filter(
