@@ -1,5 +1,13 @@
 # stnd-gd
 
+## 0.12.1
+
+### Patch Changes
+
+- Updated dependencies
+  - @stnd/styles@0.49.1
+  - @stnd/modules@0.18.1
+
 ## 0.12.0
 
 ### Minor Changes
