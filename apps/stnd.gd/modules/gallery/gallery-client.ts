@@ -16,7 +16,14 @@ export function initGallery() {
   const images = Array.from(container.querySelectorAll("img")).filter(
     (img) => !img.closest(".welcome-banner, .profile-card, header, footer, [data-no-download]"),
   );
-  if (images.length === 0) return;
+  if (images.length === 0) {
+    document
+      .querySelectorAll<HTMLElement>("[data-note-download], .note-download-row")
+      .forEach((el) => {
+        el.style.display = "none";
+      });
+    return;
+  }
 
   // Clean up any existing dock from previous page transitions
   const existingDock = document.querySelector(".gallery-floating-dock");
@@ -147,11 +154,15 @@ export function initGallery() {
     });
   });
 
-  // If download is allowed but author did not manually write ::download,
-  // add a discreet download button at the bottom of the photos
+  // If download is allowed but neither chrome UI nor ::download provides a button
+  // (e.g. hideLayout / garden-brand: false), add a discreet fallback at the bottom.
+  const hasChromeDownloadBtn = !!document.querySelector(
+    "header [data-note-download], footer [data-note-download]",
+  );
   if (
     isDownloadAllowed &&
     !hasAuthoredDownloadBtn &&
+    !hasChromeDownloadBtn &&
     !container.querySelector(".note-download-row")
   ) {
     const downloadRow = document.createElement("div");

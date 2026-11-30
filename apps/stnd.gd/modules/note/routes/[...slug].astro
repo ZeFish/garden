@@ -113,6 +113,7 @@ const renderResult = await runPipeline(
 const isLocked = renderResult.override;
 const GateComponent = renderResult.Component;
 const gateProps = renderResult.props;
+const isDownloadAllowed = Boolean((renderResult as any)?.props?.isDownloadAllowed);
 
 // A protected note is served to one visitor at a time: never from a shared cache.
 if (note?.isPasswordProtected) {
@@ -167,6 +168,7 @@ const authorLink = !isPersonalDomain && username && username !== 'anonymous'
 // ============================================================================
 
 const lang = note?.raw?.frontmatter?.lang || "en";
+const isFr = String(lang).toLowerCase().startsWith("fr");
 
 // Theme cascade: the note's own theme wins, else the garden-wide default (the
 // root note's theme, resolved by render() into _designDefaults — i.e. "the index
@@ -234,7 +236,7 @@ const customFavicon =
   headExtras={headExtras}
   class={(renderResult as any)?.className}
 >
-  <!-- Header Actions (Share, Edit, Delete) - Only for database notes -->
+  <!-- Header Actions (Share, Download, Edit, Delete) - Only for database notes -->
   <Fragment slot="header-actions">
     {
       !isPersonalDomain && (
@@ -246,6 +248,19 @@ const customFavicon =
           data-nano-id={note.raw.nano_id}
         >
             Share
+        </button>
+      )
+    }
+
+    {
+      isDownloadAllowed && (
+        <button type="button"
+          class="ghost smaller normal"
+          aria-label={isFr ? "Télécharger les photos" : "Download photos"}
+          title={isFr ? "Télécharger les photos (ZIP)" : "Download photos (ZIP)"}
+          data-note-download
+        >
+            {isFr ? "Télécharger" : "Download"}
         </button>
       )
     }
@@ -320,7 +335,7 @@ const customFavicon =
   }
 
   <div slot="footer-col-1" id={isLocked ? "footer-col-1-target" : undefined}>
-    {!isLocked && <NoteMetadata noteMeta={note.raw} />}
+    {!isLocked && <NoteMetadata noteMeta={note.raw} isDownloadAllowed={isDownloadAllowed} lang={lang} />}
   </div>
 
   <div slot="footer-col-2" id={isLocked ? "footer-col-2-target" : undefined}>

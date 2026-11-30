@@ -135,4 +135,22 @@ describe("Gallery & Download note:render Hook", () => {
     expect(result.className).toContain("stnd-download-disabled");
     expect(result.className).not.toContain("stnd-download-allowed");
   });
+
+  it("leaves standard notes without download frontmatter neutral so authored ::download still works", async () => {
+    const ctx = {
+      note: {
+        raw: {
+          frontmatter: {
+            title: "Regular Note",
+          },
+        },
+      } as any,
+      isOwner: false,
+    };
+
+    const result = await resolveGalleryType({ ...baseDescriptor }, ctx);
+    expect(result.props.isDownloadAllowed).toBe(false);
+    expect(result.className).not.toContain("stnd-download-disabled");
+    expect(result.className).not.toContain("stnd-download-allowed");
+  });
 });

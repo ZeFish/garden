@@ -14,7 +14,7 @@ Interactive photo selection, hover rings, multi-select shortcuts, and floating b
 - Render floating batch ZIP download toolbar for selected photographs.
 - Inspect note frontmatter via `note:render` hook for `type: gallery` / `type: photo` and `download: true | false | original | medium`.
 - Honor explicit opt-out `download: false` and account-wide `garden-download: false` kill-switches.
-- Wire authored `::download` buttons (`[data-note-download]`) and auto-insert a discreet download row when downloads are enabled without manual syntax.
+- Wire `[data-note-download]` triggers (header action next to Share, footer metadata action, authored `::download` widgets) and auto-insert a fallback download row when layout chrome is hidden.
 - Fetch uncompressed original high-resolution assets directly from `/cdn/...` (stripping Cloudflare transform prefixes) unless `download: medium` is requested.
 - Decouple gallery and download behavior from the Press engine via the server pipeline `note:render` hook.
 

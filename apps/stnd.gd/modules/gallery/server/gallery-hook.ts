@@ -70,7 +70,7 @@ export default async function resolveGalleryType(
     if (downloadQuality === "medium" && !classes.includes("stnd-download-medium")) {
       classes.push("stnd-download-medium");
     }
-  } else {
+  } else if (isExplicitlyDisabled) {
     if (!classes.includes("stnd-download-disabled")) {
       classes.push("stnd-download-disabled");
     }

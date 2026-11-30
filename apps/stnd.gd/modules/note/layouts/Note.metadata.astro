@@ -11,9 +11,12 @@ import Icon from "@stnd/icon/Icon.astro";
 
 export interface Props {
   noteMeta: any; // Note metadata with ID
+  isDownloadAllowed?: boolean;
+  lang?: string;
 }
 
-let { noteMeta } = Astro.props;
+let { noteMeta, isDownloadAllowed = false, lang = "en" } = Astro.props;
+const isFr = String(lang).toLowerCase().startsWith("fr");
 
 if (!noteMeta) {
   throw new Error("NoteMetadata: Note metadata is required");
@@ -163,6 +166,23 @@ if (expiresAt && note && typeof note.getDaysUntilNoteExpires === "function") {
           title="Sign in or register to claim this note permanently"
         >
           Claim
+        </button>
+      </li>
+    )
+  }
+
+  <!-- Download photos trigger -->
+  {
+    isDownloadAllowed && (
+      <li class="download-entry">
+        <button
+          type="button"
+          class="btn-link subtle smaller"
+          data-note-download
+          style="background: none; border: none; padding: 0; font: inherit; cursor: pointer;"
+          title={isFr ? "Télécharger les photos (ZIP)" : "Download photos (ZIP)"}
+        >
+          {isFr ? "Télécharger les photos" : "Download photos"}
         </button>
       </li>
     )
