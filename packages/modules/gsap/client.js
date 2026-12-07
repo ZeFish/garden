@@ -14,13 +14,10 @@
  * });
  */
 
-const GSAP_VERSION = "3";
-const GSAP_CDN = `https://cdn.jsdelivr.net/npm/gsap@${GSAP_VERSION}`;
-
 let loading = null;
 
 /**
- * Load GSAP core + ScrollTrigger from CDN (ESM build).
+ * Load GSAP core + ScrollTrigger (bundled local chunk).
  * Cached after first call — safe to call multiple times.
  * @returns {Promise<{ gsap: typeof gsap, ScrollTrigger: typeof ScrollTrigger }>}
  */
@@ -28,8 +25,8 @@ export function loadGsap() {
   if (loading) return loading;
 
   loading = Promise.all([
-    import(/* @vite-ignore */ `${GSAP_CDN}/index.js`),
-    import(/* @vite-ignore */ `${GSAP_CDN}/ScrollTrigger.js`),
+    import("gsap"),
+    import("gsap/ScrollTrigger"),
   ]).then(([gsapMod, stMod]) => {
     const gsap = gsapMod.gsap ?? gsapMod.default;
     const ScrollTrigger = stMod.ScrollTrigger ?? stMod.default;

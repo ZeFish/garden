@@ -53,6 +53,8 @@ function loadCommonPrismLanguages(Prism) {
   }
 }
 
+const { applyLeafThemes, syncPopoutWindow } = require("./scope-utils");
+
 class DesignSystemFeature {
   constructor(app, plugin) {
     this.app = app;
@@ -70,6 +72,7 @@ class DesignSystemFeature {
     this.frontmatterUpdateTimeout = null;
     this.snapshotSaveTimeout = null;
     this.workspaceReadyTimeout = null;
+    this._popoutDocs = new Set();
     this.vaultFontsTimeout = null;
     this.startupRetryCount = 0;
     this.themeCache = {};
@@ -770,7 +773,17 @@ class DesignSystemFeature {
         if (this._modeClassesTimeout) clearTimeout(this._modeClassesTimeout);
         this._modeClassesTimeout = setTimeout(() => {
           this.updateModeClasses();
+          this.syncScopedThemes();
         }, 200);
+      }),
+    );
+    this.plugin.registerEvent(
+      this.app.workspace.on("window-open", (_win, windowObj) => {
+        const popoutDoc = windowObj?.document;
+        if (!popoutDoc) return;
+        this._popoutDocs.add(popoutDoc);
+        windowObj.addEventListener?.("unload", () => this._popoutDocs.delete(popoutDoc), { once: true });
+        this.syncScopedThemes();
       }),
     );
     this.updateModeClasses();
@@ -1258,6 +1271,21 @@ class DesignSystemFeature {
     }
 
     this.saveStartupSnapshot(newClasses, frontmatter);
+    this.syncScopedThemes();
+  }
+
+  syncScopedThemes() {
+    const enabled = Boolean(this.plugin.settings?.enableDesignSystem);
+    applyLeafThemes(
+      this.app?.workspace,
+      this.app?.metadataCache,
+      (fm, file) => this.resolveTheme(fm, file),
+      enabled,
+    );
+    const structural = this.getStructuralClasses ? this.getStructuralClasses() : [];
+    for (const popoutDoc of this._popoutDocs) {
+      syncPopoutWindow(popoutDoc, document, enabled, structural);
+    }
   }
 
   // theme: frontmatter → data-stnd-theme on body + combined CSS injection.

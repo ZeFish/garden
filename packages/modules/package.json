@@ -26,13 +26,19 @@
     "@astrojs/sitemap": "^3.7.3",
     "@stnd/client": "workspace:*",
     "@stnd/icon": "workspace:*",
-    "@stnd/workshop": "workspace:*",
     "@stnd/layout": "workspace:*",
     "@stnd/log": "workspace:*",
     "@stnd/press": "workspace:*",
     "@stnd/server": "workspace:*",
     "@stnd/styles": "workspace:*",
-    "@stnd/utils": "workspace:*"
+    "@stnd/utils": "workspace:*",
+    "@stnd/workshop": "workspace:*",
+    "canvas-confetti": "^1.9.4",
+    "gsap": "^3.15.1",
+    "katex": "^0.19.1",
+    "mermaid": "^12.4.1",
+    "p5": "^2.4.0",
+    "prismjs": "^1.30.0"
   },
   "peerDependencies": {
     "astro": ">=5.0.0"

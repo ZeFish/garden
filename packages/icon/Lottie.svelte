@@ -31,7 +31,7 @@
 
 	onMount(() => {
 		if (!customElements.get("dotlottie-player")) {
-			import("https://cdn.jsdelivr.net/npm/@dotlottie/player-component@latest/dist/dotlottie-player.mjs");
+			import("@dotlottie/player-component");
 		}
 	});
 </script>

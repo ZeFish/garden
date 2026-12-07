@@ -226,8 +226,6 @@ const SANITIZE_CONFIG = {
     "data-callout-title",
     "data-callout-icon",
     "data-callout-color",
-    "data-feed-type",
-    "data-feed-query",
     "data-note-download",
     "data-slug",
     "data-astro-prefetch",

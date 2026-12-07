@@ -11,11 +11,7 @@
 export default {
   id: "p5",
   name: "p5",
-  description: "Creative coding with p5.js — preloaded from CDN, available as window.p5",
-
-  // UMD build: loads in <head> in parallel with the page, sets window.p5.
-  // By the time a Svelte island mounts, window.p5 is already available.
-  scripts: ["https://cdn.jsdelivr.net/npm/p5@1/lib/p5.min.js"],
+  description: "Creative coding with p5.js — bundled locally via @stnd/modules/p5/client.js",
 
   metadata: {
     version: "1.0.0",

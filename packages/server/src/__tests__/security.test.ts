@@ -68,7 +68,8 @@ describe("content security policy", () => {
 
   it("covers the framework's own modules and the video embeds", () => {
     const csp = buildContentSecurityPolicy();
-    expect(directive(csp, "script-src")).toContain("https://cdn.jsdelivr.net");
+    expect(directive(csp, "script-src")).not.toContain("https://cdn.jsdelivr.net");
+    expect(directive(csp, "script-src")).not.toContain("https://cdnjs.cloudflare.com");
     expect(directive(csp, "font-src")).toContain("https://fonts.gstatic.com");
     expect(directive(csp, "frame-src")).toBe("frame-src https://www.youtube-nocookie.com https://player.vimeo.com");
     expect(csp).toMatch(/frame-ancestors 'self'/);

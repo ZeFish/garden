@@ -7,9 +7,6 @@
  * Theme-aware: Uses native CSS variables via styles.css for instant color transitions.
  */
 
-const MERMAID_CDN =
-  "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
-
 let mermaidLib = null;
 
 async function loadMermaid() {
@@ -19,12 +16,12 @@ async function loadMermaid() {
     return mermaidLib;
   }
   try {
-    const mod = await import(/* @vite-ignore */ MERMAID_CDN);
+    const mod = await import("mermaid");
     mermaidLib = mod.default;
     window.mermaid = mermaidLib;
     return mermaidLib;
   } catch (err) {
-    console.error("[Mermaid] Failed to load from CDN:", err);
+    console.error("[Mermaid] Failed to load local mermaid:", err);
     throw err;
   }
 }

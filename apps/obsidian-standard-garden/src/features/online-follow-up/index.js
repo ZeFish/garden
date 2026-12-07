@@ -240,22 +240,8 @@ class OnlineFollowUpFeature {
       this.save();
       if (!live.length) return;
 
-      await new Promise((resolve) => {
-        const modal = new FollowUpModal(this.app, live, {
-          checked: !live[0].startup && live.length <= 5,
-          onRemove: async (chosen, kept) => {
-            await this.removeOnline(chosen);
-            this.keep(kept);
-            resolve();
-          },
-          onKeep: (kept) => {
-            this.keep(kept);
-            resolve();
-          },
-        });
-        modal.onLater = resolve; // closed with Escape: nothing decided
-        modal.open();
-      });
+      // Strict vault mirror: server follows local truth without "Keep online" modal.
+      await this.removeOnline(live);
     } catch (e) {
       console.error("[Standard] Online follow-up failed:", e);
     } finally {

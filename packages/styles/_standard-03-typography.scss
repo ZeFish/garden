@@ -145,6 +145,10 @@ em {
   font-style: italic;
 }
 
+a :is(em, i, strong, b) {
+  color: inherit;
+}
+
 :is(h1, h2, h3, h4, h5, h6) :is(b, strong, .bold) {
   font-weight: inherit;
 }
