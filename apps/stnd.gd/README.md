@@ -112,7 +112,11 @@ Working today:
 - **The profile note** — the root note (`permalink: "/"`) is the garden’s home (frontmatter
   cascades garden-wide design, body renders at `/@user`). Live since 2026-06-15.
 - **Custom-domain home** — dogfood `francisfontaine.com` renders the owner’s garden in place.
-- Export (md / ZIP / whole garden) · RSS per garden · OG images · dynamic theme CSS · CDN.
+- Export (md / ZIP / whole garden via `::export-my-garden`) · RSS per garden · OG images · dynamic theme CSS · CDN.
+- **Read-only Garden MCP & `llms.txt`** (`modules/mcp/`) — `/mcp`, `/@[username]/mcp`, `/llms.txt`, and `/@[username]/llms.txt` (`list_notes`, `search_notes`, `read_note`, `list_links`), strictly excluding private/password-protected notes.
+- **Public Service Status** (`/status`) — live operational status for D1, R2, Vectorize, Hyphe AI, and aggregate public metrics.
+- **Essential / Power User Guide** (`modules/guide/`) — unified documentation with sidebar depth toggle (`localStorage`) and architecture diagrams.
+- **Privacy & Safety Controls** — account-level `garden-hyphe` opt-out, global `HYPHE_DISABLED` kill switch, orphaned-asset quota exclusion (`StorageQuota`), and updated `/privacy` + `/terms` (Law 25 / GDPR, DMCA, 90-day shutdown pledge).
 - **Vault articles RSS feed** (`modules/rss/`, `/rss.xml`) — statically prerendered feed of Francis's own vault-authored articles (`vault/Atelier/Articles/`, tagged `article`, `visibility: public`, past `publish` date), sourced directly from the vault via `@stnd/loader-vault` rather than the D1 `notes` collection. Distinct from the per-user `/feed/@username` above.
 - **The Obsidian bridge** (`garden-obsidian`) — account connect from the plugin,
   bulk-publish progress modal, the *“magic”* status icon.
