@@ -63,6 +63,7 @@ const ALLOW_LIST = [
   "apps/obsidian-standard-garden/src/features/design-system/styles.css",
   "apps/obsidian-chisel/src/features/eink",
   "apps/stnd.build/modules/manual/content",
+  "apps/claud-ia/modules/theme-claud-ia/theme-claud-ia.css", // App-local theme token definition ([data-theme="claud-ia"])
 ];
 
 // Regex matching CSS color literals:
@@ -107,8 +108,8 @@ function main() {
   for (const file of allFiles) {
     const rel = path.relative(ROOT, file);
 
-    // Skip packages/styles, packages/themes, and atelier/themes where tokens are defined
-    if (rel.startsWith("packages/styles/") || rel.startsWith("packages/themes/") || rel.startsWith("atelier/themes/")) continue;
+    // Skip packages/styles, packages/themes, and private/themes where tokens are defined
+    if (rel.startsWith("packages/styles/") || rel.startsWith("packages/themes/") || rel.startsWith("private/themes/")) continue;
     if (rel.includes(".generated.") || rel.includes("themes.generated.js")) continue;
 
     const content = fs.readFileSync(file, "utf8");

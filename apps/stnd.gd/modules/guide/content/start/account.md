@@ -17,7 +17,7 @@ Open the Command Palette (`Cmd+K` or `::`) → `::login`:
 
 1. Enter your email
 2. Type the 6-digit code from your inbox
-3. First time? Choose your **username** — it becomes your address: `standard.garden/@username`
+3. First time? Choose your **username** — it becomes your address: `standard.garden/@username` *(usernames are permanent for now so links and RSS feeds never break; if you make a typo, email `hello@standard.garden` for a manual change)*
 
 After your first login, set up a **passkey** (FaceID / TouchID) — next time, signing in is one touch. No password exists anywhere, so none can leak.
 
