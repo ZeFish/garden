@@ -1,0 +1,613 @@
+---
+export const prerender = false;
+import Base from "@modules/core/layouts/Base.astro";
+import Hook from "@stnd/core/Hook";
+import Icon from "@stnd/icon/Icon.astro";
+import { OBSIDIAN_PLUGIN_URL, OBSIDIAN_PLUGIN_IN_DIRECTORY } from "@modules/core/models/pluginLinks";
+import Log from "@stnd/log";
+
+import "@stnd/fonts/instrument-serif/instrument-serif.css";
+import "@stnd/fonts/national-park/national-park.css";
+import "@stnd/fonts/inter/inter.css";
+import "@stnd/fonts/courier-prime/courier-prime.css";
+import "@stnd/fonts/fraunces/fraunces.css";
+import "@stnd/fonts/literata/literata.css";
+import "@stnd/fonts/source-serif-4/source-serif-4.css";
+
+const log = Log({ scope: "PreviewHomePage", level: "DEBUG" });
+const { root } = Astro.locals;
+
+let myceliumNotes: any[] = [];
+if (root) {
+  try {
+    const { Note } = await import("@modules/core/models/Note");
+    const feedResult = await Note.feed(root, { limit: 6, sort: "recent" });
+    myceliumNotes = feedResult?.notes || [];
+  } catch (e) {
+    log.warn("Mycelium preview feed unavailable:", e);
+  }
+}
+
+const themePresets = [
+  {
+    id: "humanist",
+    label: "humanist",
+    title: "The Garden",
+    p1: "This is a living, breathing space for thoughts, essays, and photography. Every note carries its own typographic voice.",
+    p2: "Write in pure Markdown. Publish in ten seconds.",
+    tag: "#the-garden",
+  },
+  {
+    id: "international",
+    label: "international",
+    title: "Form Follows Structure",
+    p1: "Swiss grid discipline, geometric sans-serif proportions, and zero decorative noise. Built for clear thinking and sharp manifestos.",
+    p2: "Readable by humans in a browser, and by agents over MCP.",
+    tag: "#international",
+  },
+  {
+    id: "editorial",
+    label: "editorial",
+    title: "Notes from the Open Web",
+    p1: "High-contrast broadside typography and deep vertical rhythm. Every published link becomes a small self-contained print artifact.",
+    p2: "No feeds. No engagement traps. Just the page.",
+    tag: "#editorial",
+  },
+  {
+    id: "academic",
+    label: "academic",
+    title: "On File-Over-App Longevity",
+    p1: "Scholarly balance, crisp citations, and rigorous math support. Plain text outlives every platform built around it.",
+    p2: "Your vault stays local on your own drive.",
+    tag: "#research",
+  },
+  {
+    id: "documentation",
+    label: "documentation",
+    title: "POST /@you/mcp",
+    p1: "Every public garden exposes a read-only Model Context Protocol endpoint and llms.txt index out of the box.",
+    p2: "list_notes · search_notes · read_note · list_links",
+    tag: "#protocol",
+  },
+  {
+    id: "gallery",
+    label: "gallery",
+    title: "35mm Contact Sheet",
+    p1: "Receded chrome with generous breathing room. Drop a folder of photos to build automatic diptychs and uncompressed lightboxes.",
+    p2: "Photography treated like an exhibition, not content.",
+    tag: "#exhibition",
+  },
+];
+
+function formatDate(rawDate: unknown): string {
+  if (!rawDate) return "—";
+  const d = new Date(String(rawDate));
+  if (Number.isNaN(d.getTime())) return "—";
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}.${m}.${day}`;
+}
+
+function noteHref(note: any): string {
+  const slug = note?.raw?.slug || "";
+  const username = note?.raw?.username;
+  if (username) return `/@${username}${slug ? `/${slug}` : ""}`;
+  return slug ? `/a/${slug}` : "/";
+}
+---
+
+<Base title="Standard Garden — Specimen 0.9" theme="international">
+  <main class="prose manual-page">
+    {/* 0. Top Manual Cartouche */}
+    <header class="manual-bar full">
+      <span class="font-monospace text-2xs tracking-wide">STANDARD GARDEN</span>
+      <span class="font-monospace text-2xs text-muted">SPECIMEN 0.9 / MCP READY</span>
+    </header>
+
+    {/* 1. Full-Width Hero */}
+    <section class="hero-band full">
+      <h1 class="hero-display mt-0 mb-2">One note, its own voice.</h1>
+      <div class="hero-subrow">
+        <p class="text-muted mb-0">
+          Paste Markdown, drop a PDF or photo batch, or publish from Obsidian in 10 seconds. Each note wears its own theme; every garden exposes <code>/@you/mcp</code>.
+        </p>
+        <div class="hero-actions">
+          <a class="btn" href="#garden-writer">Start writing</a>
+          <a class="btn outline" href={OBSIDIAN_PLUGIN_URL}>
+            <Icon icon="obsidian" width="14px" height="14px" />
+            <span>{OBSIDIAN_PLUGIN_IN_DIRECTORY ? "Obsidian Plugin" : "Plugin"} &rarr;</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    {/* 2. 50 / 50 Fold Band: Mycelium (Left 50%) | Protocol Spec (Right 50%) */}
+    <section class="fold-split-band full">
+      <div class="fold-split-grid">
+        {/* Left 50%: Mycelium */}
+        <div class="fold-col-left">
+          <div class="band-head mb-2">
+            <span class="font-monospace text-2xs text-muted">MYCELIUM &mdash; GROWING IN THE NETWORK</span>
+            <a href="/mycelium" class="font-monospace text-2xs row-link" data-astro-prefetch>Explore &rarr;</a>
+          </div>
+          <div class="ruled-table-wrap">
+            <table class="ruled-table">
+              <thead>
+                <tr class="font-monospace text-2xs text-muted">
+                  <th>Title</th>
+                  <th>Author</th>
+                  <th class="col-date">Date</th>
+                </tr>
+              </thead>
+              <tbody>
+                {myceliumNotes.length > 0 ? (
+                  myceliumNotes.slice(0, 5).map((note) => {
+                    const title = note?.raw?.title || note?.raw?.slug || "Untitled";
+                    const author = note?.raw?.username ? `@${note.raw.username}` : "anonymous";
+                    const date = formatDate(note?.raw?.updated_at || note?.raw?.created_at);
+                    return (
+                      <tr>
+                        <td>
+                          <a href={noteHref(note)} class="row-link">{title}</a>
+                        </td>
+                        <td class="font-monospace text-xs text-muted">{author}</td>
+                        <td class="font-monospace text-xs text-muted col-date">{date}</td>
+                      </tr>
+                    );
+                  })
+                ) : (
+                  <tr>
+                    <td>Designing in the Dark</td>
+                    <td class="font-monospace text-xs text-muted">@francis</td>
+                    <td class="font-monospace text-xs text-muted col-date">2026.12.03</td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        {/* Right 50%: Instant Writer */}
+        <div id="garden-writer" class="fold-col-right">
+          <div class="band-head mb-2">
+            <span class="font-monospace text-2xs text-muted">INSTANT WRITER &middot; 10S LINK</span>
+            <span class="font-monospace text-2xs text-muted">NO ACCOUNT</span>
+          </div>
+          <div class="instrument-frame">
+            <Hook
+              zone="core:home-writer"
+              props={{
+                class: "frontpage-writer bg-surface-sunken py-4",
+                placeholder: "Start typing Markdown, paste prose, or drop a PDF / photo batch...",
+                submitLabel: "Publish (10s link)",
+              }}
+            />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    {/* 3. 50 / 50 Split: Markdown Source | Live Rendered Note */}
+    <section class="split-band full">
+      <div class="split-toolbar">
+        <div class="theme-pills" role="tablist" aria-label="Theme specimen selector">
+          {themePresets.map((preset, idx) => (
+            <button
+              type="button"
+              role="tab"
+              class="btn outline small theme-pill"
+              data-preset-id={preset.id}
+              aria-selected={idx === 0 ? "true" : "false"}
+            >
+              {preset.label}
+            </button>
+          ))}
+        </div>
+        <span id="preview-theme-fonts" class="font-monospace text-2xs text-muted"></span>
+      </div>
+
+      <div class="split-grid">
+        {/* Left: Raw Markdown */}
+        <div class="split-source font-monospace text-sm">
+          <div class="source-lines">
+            <div><span class="text-muted">theme:</span> <strong id="src-theme">humanist</strong></div>
+            <div class="text-muted">---</div>
+            <div class="mt-1"><strong># <span id="src-title">{themePresets[0].title}</span></strong></div>
+            <p id="src-p1" class="mt-1 mb-1">{themePresets[0].p1}</p>
+            <p id="src-p2" class="mt-1 mb-2">{themePresets[0].p2}</p>
+            <div id="src-tag" class="text-muted">{themePresets[0].tag}</div>
+          </div>
+        </div>
+
+        {/* Right: Live Rendered Note */}
+        <article id="live-theme-preview" class="split-render" data-theme="humanist">
+          <h2 id="ren-title" class="mt-0 mb-2">{themePresets[0].title}</h2>
+          <p id="ren-p1" class="mb-2">{themePresets[0].p1}</p>
+          <p id="ren-p2" class="mb-2">{themePresets[0].p2}</p>
+          <span id="ren-tag" class="badge outline text-2xs">{themePresets[0].tag}</span>
+        </article>
+      </div>
+    </section>
+
+    {/* 4. Specification Index + Paths (Ruled 2-column & 3-column) */}
+    <section class="spec-band full">
+      <div class="band-head mb-2">
+        <h2 class="mt-0 mb-0">Specification &amp; Paths</h2>
+        <span class="font-monospace text-2xs text-muted">FILE-OVER-APP · ZERO ADS</span>
+      </div>
+
+      <div class="spec-index">
+        <div class="index-item">
+          <span class="font-monospace text-2xs text-muted">01</span>
+          <div>
+            <strong>Theme per Note</strong>
+            <p class="text-sm text-muted mb-0">30+ curated temperaments. A photo gallery, technical doc, and personal essay never look forced into one skin.</p>
+          </div>
+        </div>
+        <div class="index-item">
+          <span class="font-monospace text-2xs text-muted">02</span>
+          <div>
+            <strong>Native MCP &amp; llms.txt</strong>
+            <p class="text-sm text-muted mb-0">Every garden exposes read-only <code>/@you/mcp</code> and <code>yourname.com/mcp</code> for AI discovery and citation.</p>
+          </div>
+        </div>
+        <div class="index-item">
+          <span class="font-monospace text-2xs text-muted">03</span>
+          <div>
+            <strong>Obsidian Sovereign</strong>
+            <p class="text-sm text-muted mb-0">Files stay local in Markdown. Publish in one click with live theme mirroring inside Obsidian.</p>
+          </div>
+        </div>
+        <div class="index-item">
+          <span class="font-monospace text-2xs text-muted">04</span>
+          <div>
+            <strong>Exhibition Galleries</strong>
+            <p class="text-sm text-muted mb-0">Drop a photo folder for automatic diptychs, uncompressed high-res display, and lightbox mode.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="tiers-ruled mt-4">
+        <div class="tier-col">
+          <span class="font-monospace text-2xs text-muted">01 · EPHEMERAL</span>
+          <h3 class="mt-1 mb-1">$0 <span class="text-xs text-muted">/ no account</span></h3>
+          <p class="text-sm text-muted">Instant web writer, PDF drop, per-note themes, 7-day links.</p>
+          <a href="#garden-writer" class="btn outline small">Start writing</a>
+        </div>
+        <div class="tier-col">
+          <span class="font-monospace text-2xs text-muted">02 · EXPLORER</span>
+          <h3 class="mt-1 mb-1">Free <span class="text-xs text-muted">/ forever</span></h3>
+          <p class="text-sm text-muted">Permanent <code>/@username</code> garden, Obsidian sync, backlinks, and <code>/@username/mcp</code>.</p>
+          <a href={OBSIDIAN_PLUGIN_URL} class="btn small">Obsidian Plugin</a>
+        </div>
+        <div class="tier-col">
+          <span class="font-monospace text-2xs text-muted">03 · OFFICIAL</span>
+          <h3 class="mt-1 mb-1">$80 <span class="text-xs text-muted">/ year</span></h3>
+          <p class="text-sm text-muted">Custom domain + <code>yourdomain.com/mcp</code>, root home (<code>permalink: /</code>), unlimited galleries.</p>
+          <a href="/pro" class="btn accent small">Explore Pro</a>
+        </div>
+      </div>
+    </section>
+
+    {/* 6. Quiet Close */}
+    <footer class="full protocol-close">
+      <span class="text-sm text-muted">Standard Garden &mdash; A protocol, not a feed.</span>
+      <a href="mailto:hello@standard.garden" class="btn outline small">hello@standard.garden</a>
+    </footer>
+  </main>
+
+  <script is:inline define:vars={{ themePresets }}>
+    (function () {
+      const preview = document.getElementById("live-theme-preview");
+      const pills = document.querySelectorAll(".theme-pill");
+      const fontsEl = document.getElementById("preview-theme-fonts");
+
+      const srcTheme = document.getElementById("src-theme");
+      const srcTitle = document.getElementById("src-title");
+      const srcP1 = document.getElementById("src-p1");
+      const srcP2 = document.getElementById("src-p2");
+      const srcTag = document.getElementById("src-tag");
+
+      const renTitle = document.getElementById("ren-title");
+      const renP1 = document.getElementById("ren-p1");
+      const renP2 = document.getElementById("ren-p2");
+      const renTag = document.getElementById("ren-tag");
+
+      if (!preview || !pills.length) return;
+
+      function updateFontReadout() {
+        if (!fontsEl) return;
+        const styles = getComputedStyle(preview);
+        const h = (styles.getPropertyValue("--font-header") || "").split(",")[0].replace(/["']/g, "").trim();
+        const b = (styles.getPropertyValue("--font-text") || "").split(",")[0].replace(/["']/g, "").trim();
+        fontsEl.textContent = h && b ? h + " / " + b : "";
+      }
+
+      updateFontReadout();
+
+      pills.forEach((pill) => {
+        pill.addEventListener("click", () => {
+          const id = pill.getAttribute("data-preset-id");
+          const preset = themePresets.find((p) => p.id === id);
+          if (!preset) return;
+
+          preview.setAttribute("data-theme", preset.id);
+          if (srcTheme) srcTheme.textContent = preset.id;
+          if (srcTitle) srcTitle.textContent = preset.title;
+          if (srcP1) srcP1.textContent = preset.p1;
+          if (srcP2) srcP2.textContent = preset.p2;
+          if (srcTag) srcTag.textContent = preset.tag;
+
+          if (renTitle) renTitle.textContent = preset.title;
+          if (renP1) renP1.textContent = preset.p1;
+          if (renP2) renP2.textContent = preset.p2;
+          if (renTag) renTag.textContent = preset.tag;
+
+          pills.forEach((p) => {
+            p.setAttribute("aria-selected", p === pill ? "true" : "false");
+          });
+          requestAnimationFrame(updateFontReadout);
+        });
+      });
+    })();
+  </script>
+</Base>
+
+<style>
+  .manual-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-1);
+    padding-block: var(--space-1);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .hero-band {
+    padding-block: clamp(2.5rem, 6vh, 4.5rem);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .hero-display {
+    font-size: clamp(2.6rem, 6.2vw, 4.8rem);
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+  }
+
+  .hero-subrow {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: var(--space-2);
+    margin-top: var(--space-2);
+  }
+
+  .hero-subrow p {
+    max-width: 58ch;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+    align-items: center;
+  }
+
+  .fold-split-band {
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .fold-split-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .fold-col-left {
+    padding: var(--space-3) var(--space-3) var(--space-3) 0;
+    border-right: 1px solid var(--color-border);
+  }
+
+  .fold-col-right {
+    padding: var(--space-3) 0 var(--space-3) var(--space-3);
+  }
+
+  .spec-list {
+    margin: var(--space-2) 0 0 0;
+  }
+
+  .spec-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--space-1);
+    padding-block: var(--space-1);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .spec-row dd {
+    margin: 0;
+    text-align: right;
+  }
+
+  .split-band {
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .split-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-1);
+    padding-block: var(--space-1);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .theme-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-d2);
+  }
+
+  .theme-pill[aria-selected="true"] {
+    background: var(--color-foreground);
+    color: var(--color-background);
+    border-color: var(--color-foreground);
+  }
+
+  .split-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .split-source {
+    padding: clamp(2rem, 4vh, 3.5rem) var(--space-3) clamp(2rem, 4vh, 3.5rem) 0;
+    border-right: 1px solid var(--color-border);
+  }
+
+  .source-lines p {
+    line-height: 1.55;
+  }
+
+  .split-render {
+    padding: clamp(2rem, 4vh, 3.5rem) var(--space-3);
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    transition: background-color var(--transition-fast), color var(--transition-fast);
+  }
+
+  .split-render h2 {
+    font-family: var(--font-header);
+    color: var(--color-header);
+  }
+
+  .split-render p {
+    font-family: var(--font-text);
+  }
+
+  .table-band,
+  .writer-band,
+  .spec-band {
+    padding-block: clamp(3rem, 7vh, 5rem);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .band-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--space-1);
+  }
+
+  .ruled-table-wrap {
+    overflow-x: auto;
+    margin-top: var(--space-2);
+  }
+
+  .ruled-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+  }
+
+  .ruled-table th,
+  .ruled-table td {
+    padding: var(--space-1) var(--space-1) var(--space-1) 0;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .ruled-table th {
+    font-weight: 500;
+  }
+
+  .col-date {
+    text-align: right;
+    padding-right: 0;
+  }
+
+  .row-link {
+    text-decoration: none;
+    color: var(--color-foreground);
+  }
+
+  .row-link:hover {
+    text-decoration: underline;
+  }
+
+  .instrument-frame {
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+  }
+
+  .spec-index {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    column-gap: var(--space-4);
+  }
+
+  .index-item {
+    display: grid;
+    grid-template-columns: 2rem 1fr;
+    gap: var(--space-1);
+    padding-block: var(--space-2);
+    border-top: 1px solid var(--color-border);
+  }
+
+  .tiers-ruled {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-3);
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--color-border);
+  }
+
+  .tier-col {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: var(--space-1);
+  }
+
+  .protocol-close {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-2);
+    padding-block: var(--space-4);
+  }
+
+  @media (max-width: 820px) {
+    .fold-split-grid,
+    .split-grid,
+    .spec-index,
+    .tiers-ruled {
+      grid-template-columns: 1fr;
+    }
+
+    .fold-col-left {
+      padding: var(--space-2) 0;
+      border-right: 0;
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .fold-col-right {
+      padding: var(--space-2) 0;
+    }
+
+    .split-source {
+      padding: var(--space-2) 0;
+      border-right: 0;
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .split-render {
+      padding: var(--space-2);
+    }
+  }
+</style>
