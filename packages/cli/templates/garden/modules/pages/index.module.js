@@ -10,4 +10,6 @@ export default {
   name: "Pages",
   description: "Static pages from Markdown files.",
   routes: [{ path: "/[...slug]", entrypoint: "./routes/[...slug].astro" }],
+  // Its pages for AI agents: links in /llms.txt, readable over /api/mcp.
+  hooks: { "stnd:agents:register": [{ action: "./agents.js", server: true }] },
 };

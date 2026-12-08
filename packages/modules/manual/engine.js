@@ -234,6 +234,36 @@ export function createManual({ chapters, pillars = [], sidebarGroup = () => null
     return [...pagePaths, ...chapterPaths];
   }
 
+  /**
+   * The manual for AI agents, as providers of the agent contract
+   * (`@stnd/modules/agents`): one per chapter in shelf order, each page a link
+   * in /llms.txt and a resource readable over /api/mcp (its Markdown source).
+   * Listed pages outside every chapter land in an "Other pages" provider.
+   *
+   * @param {Array} allPages
+   * @param {{ basePath?: string, label?: string }} [options]
+   */
+  function agentProviders(allPages, { basePath = "/manual", label = "Manual" } = {}) {
+    const base = String(basePath || "").replace(/\/+$/, "");
+    const resource = (page) => ({
+      title: page.title,
+      url: `${base}/${page.slug}`,
+      description: page.frontmatter?.description || page.frontmatter?.summary || "",
+      mimeType: "text/markdown",
+      read: () => page.body || "",
+    });
+
+    const providers = getShelf(allPages).map((chapter) => ({
+      section: `${label}: ${chapter.title}`,
+      text: chapter.desc,
+      resources: chapter.pages.map(resource),
+    }));
+
+    const loose = allPages.filter((p) => isListed(p) && p.slug && !chapterOf(p.slug));
+    if (loose.length) providers.push({ section: `${label}: Other pages`, resources: loose.map(resource) });
+    return providers;
+  }
+
   return {
     chapters: CHAPTERS,
     pillars: PILLARS,
@@ -246,5 +276,6 @@ export function createManual({ chapters, pillars = [], sidebarGroup = () => null
     readingOrder,
     adjacentPages,
     staticPaths,
+    agentProviders,
   };
 }

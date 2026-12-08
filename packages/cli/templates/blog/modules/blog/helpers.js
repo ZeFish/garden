@@ -31,6 +31,7 @@ export function getAllPosts(rawGlob) {
         description: frontmatter.description || "",
         tags: Array.isArray(frontmatter.tags) ? frontmatter.tags : [],
         readingTime,
+        body,
         Content: post.Content,
       };
     })

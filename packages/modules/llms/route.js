@@ -13,12 +13,15 @@ import { AGENTS_HOOK, collectProviders } from "../agents/contract.js";
  * the same declaration `@stnd/modules/mcp` serves. See ./README.md.
  */
 
-export const prerender = false;
+// Built once at build time: it works on static sites too, and costs nothing
+// per request. Providers are called with a build-time request.
+export const prerender = true;
 
 export async function GET({ request, url, site }) {
   const llms = config.llms || {};
   if (llms.enabled === false) return new Response(null, { status: 404 });
 
+  // The declared `site` gives absolute links; without it they are relative to the build host.
   const origin = (site && site.origin) || url.origin;
   const providers = collectProviders(await runHook(AGENTS_HOOK, { request, origin }), origin);
 

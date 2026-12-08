@@ -2,7 +2,7 @@
 title: "@stnd/modules/manual"
 aliases: []
 created: 2026-11-28 01:00
-modified: 2026-11-28 01:00
+modified: 2026-12-09 01:40
 maturity: sprout
 mode: read
 publish: true
@@ -111,6 +111,21 @@ import { getPages } from "../manual.js";
 export const prerender = true;
 export const GET = () => createSearchIndexResponse(getPages(), { basePath: "/manual" });
 ```
+
+## For AI Agents
+
+`createManual()` also returns `agentProviders(pages, { basePath, label })`, the manual as providers of the [agent contract](../agents/README.md): one per chapter in shelf order, each listed page a link in `/llms.txt` and readable as Markdown over `/api/mcp`. Declare it from your manual module:
+
+```javascript
+// modules/manual/index.module.js
+hooks: { "stnd:agents:register": [{ action: "./agents.js", server: true }] }
+
+// modules/manual/agents.js
+import { getPages, manual } from "./manual.js";
+export default () => manual.agentProviders(getPages(), { basePath: "/manual" });
+```
+
+Used by `apps/stnd.build` and `apps/reveal.photos`.
 
 ## Publication Contract
 

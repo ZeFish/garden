@@ -15,4 +15,6 @@ export default {
     { path: "/", entrypoint: "./routes/index.astro" },
     { path: "/posts/[...slug]", entrypoint: "./routes/[...slug].astro" },
   ],
+  // Its posts for AI agents: links in /llms.txt, readable over /api/mcp.
+  hooks: { "stnd:agents:register": [{ action: "./agents.js", server: true }] },
 };

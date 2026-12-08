@@ -14,8 +14,10 @@ export default defineConfig({
       // SEO (robots/sitemap/manifest), code highlighting, math, and more.
       // Svelte is wired in by @stnd/core too; no need to add it here.
       //
-      // Add your own on top:
-      // moduleLoad: ["@stnd/themes/editorial", "@stnd/fonts/instrument-serif"],
+      // AI front doors: /llms.txt and /api/mcp, fed by what your modules
+      // declare on the `stnd:agents:register` hook (see modules/pages/agents.js).
+      // Add your own modules to this list:
+      moduleLoad: ["@stnd/modules/llms", "@stnd/modules/mcp"],
     }),
   ],
 });

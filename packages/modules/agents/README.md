@@ -1,7 +1,7 @@
 ---
 title: "@stnd/modules/agents"
 created: 2026-12-09 01:10
-modified: 2026-12-09 01:10
+modified: 2026-12-09 01:40
 type: module
 status: active
 maturity: seed
@@ -67,6 +67,9 @@ Tools are called over MCP and named in llms.txt. Relative URLs resolve against t
 ## Consumers
 
 - `@stnd/modules/llms` and `@stnd/modules/mcp`, the readers.
+- `@stnd/modules/manual`: `createManual().agentProviders()` turns any manual into providers, one per chapter.
+- `apps/reveal.photos`: its manual.
+- `@stnd/cli` templates `blog` and `garden`: their posts and pages (`modules/*/agents.js`).
 - `apps/stnd.build`:
   - the manual declares its pages, one provider per chapter;
   - `modules/mcp` declares `@stnd/mcp`'s `frameworkProvider`;
@@ -74,4 +77,7 @@ Tools are called over MCP and named in llms.txt. Relative URLs resolve against t
 
 ## Tasks
 
+- [ ] Decide who may call a tool before any tool that writes: the contract carries no permission yet; tools should check `@stnd/account` roles (claud-ia's `commande`, `suivi`, `soumission` are the first candidates) [priority:: 1] [token_scale:: 3] [created:: 2026-12-09] [area:: framework]
+- [ ] Move `apps/stnd.gd/modules/mcp` (its hand-written MCP and llms.txt, including per-user ones) onto the contract [priority:: 2] [token_scale:: 3] [created:: 2026-12-09] [area:: framework]
+- [ ] `@stnd/modules/content` declares its pages too, once an app loads it (none does today) [priority:: 3] [token_scale:: 1] [created:: 2026-12-09] [area:: framework]
 - [ ] Let the launcher declare its commands here, so they become MCP tools (see the vault ticket "Commandes MCP par module dans Standard") [priority:: 2] [token_scale:: 3] [created:: 2026-12-09] [area:: framework]

@@ -291,3 +291,27 @@ interface Props {
   assert.match(uiMd, /`header\?`/);
   assert.doesNotMatch(uiMd, /\[key/);
 });
+
+test("agentProviders: one provider per chapter in shelf order, pages readable as Markdown", () => {
+  const manual = createManual({
+    chapters: [
+      { slug: "start", title: "Start", desc: "Begin here." },
+      { slug: "guide", title: "Guide" },
+    ],
+  });
+  const page = (slug, title, extra = {}) => ({ slug, title, body: `# ${title}`, frontmatter: {}, listed: true, ...extra });
+  const pages = [
+    page("guide/b", "B", { frontmatter: { order: 2 } }),
+    page("guide/a", "A", { frontmatter: { order: 1, summary: "First" } }),
+    page("start/hello", "Hello"),
+    page("loose", "Loose"),
+    page("start/hidden", "Hidden", { listed: false }),
+  ];
+  const providers = manual.agentProviders(pages, { basePath: "/docs/", label: "Docs" });
+  assert.deepEqual(providers.map((p) => p.section), ["Docs: Start", "Docs: Guide", "Docs: Other pages"]);
+  assert.equal(providers[0].text, "Begin here.");
+  assert.deepEqual(providers[1].resources.map((r) => r.url), ["/docs/guide/a", "/docs/guide/b"]);
+  assert.equal(providers[1].resources[0].description, "First");
+  assert.equal(providers[1].resources[0].read(), "# A");
+  assert.equal(providers[2].resources[0].url, "/docs/loose");
+});

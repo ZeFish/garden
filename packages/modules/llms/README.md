@@ -43,7 +43,7 @@ The sections come from the [agent contract](../agents/README.md): each module de
 | `llms.details` | none | Free text before the sections |
 | `llms.enabled` | `true` | `false` answers 404 |
 
-The route is server-rendered (`prerender = false`), so a section can depend on the request (a per-user garden, say).
+The file is built once, at build time (`prerender = true`), so it works on static sites too and costs nothing per request. Links are absolute when the site declares `site` in its Astro config. A per-request index (a per-user garden, say) would be a route of its own, reading the same contract.
 
 ## Files
 
@@ -56,9 +56,12 @@ The route is server-rendered (`prerender = false`), so a section can depend on t
   - "AI access", from `@stnd/modules/mcp` (order `-10`, so it comes first);
   - the framework's MCP tools;
   - the manual, one section per chapter.
+- `apps/reveal.photos`: the Reveal manual, one section per book.
+- `@stnd/cli` templates `blog` and `garden`: their posts and pages, so every new project starts with both front doors.
 
 ## Tasks
 
 - [ ] A Markdown twin of each page (`/manual/<slug>.md`), so agents read clean text instead of HTML [priority:: 2] [token_scale:: 3] [created:: 2026-12-09] [area:: framework]
 - [ ] Move `apps/stnd.gd/modules/mcp`'s `/llms.txt` and `/@[username]/llms.txt` onto this module (second consumer) [priority:: 2] [token_scale:: 3] [created:: 2026-12-09] [area:: framework]
-- [ ] Have `@stnd/cli` templates load `@stnd/modules/llms` and ship an `AGENTS.md` pointing at it [priority:: 2] [token_scale:: 2] [created:: 2026-12-09] [area:: framework]
+- [x] Have `@stnd/cli` templates load `@stnd/modules/llms` (blog and garden, with `@stnd/modules/mcp`) ✅ 2026-12-09
+- [ ] Ship an `AGENTS.md` in the `@stnd/cli` templates that points coding agents at the laws and the module system [priority:: 2] [token_scale:: 2] [created:: 2026-12-09] [area:: framework]
