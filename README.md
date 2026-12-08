@@ -2,7 +2,7 @@
 title: Utopie - Readme
 aliases: []
 created: 2026-06-20 13:48
-modified: 2026-11-24 07:20
+modified: 2026-12-08 22:50
 mode: read
 publish: false
 tags: []
@@ -19,6 +19,15 @@ A creative studio monorepo: the **Standard** framework and every project built o
 
 **The three pillars live in their projects** — [Vault](vault/README.md) (the files, the source of truth) · [Standard](packages/README.md) (the framework, the norms, and its care dashboard) · [Garden](apps/stnd.gd/README.md) (the publication). Each README opens with its *why*; the published norms are the bookshelf at [stnd.build/manual](https://stnd.build/manual). Project management lives right here, in [the project board](#the-project-board) below.
 
+> [!important] **Two homes, two skills folders.** Francis works in two separate places, and you are in the second one.
+>
+> | | What it is | On the Mac | In the Antigravity container | Its skills |
+> |---|---|---|---|---|
+> | **Atelier** | The Obsidian vault: notes, life, projects, tickets (`#ticket`) | `~/Documents/Atelier` (also `vault/Atelier` here) | `/workspace/Atelier` | `Kernel/skills/<name>/SKILL.md` (index: `Kernel/skills/skills.md`) |
+> | **utopie** (here) | The codebase: the Standard framework monorepo and its apps | `~/Documents/GitHub/utopie` | `/workspace/Utopie/utopie` | [`skills/<name>/SKILL.md`](skills/README.md) |
+>
+> Code work stays here. Notes, tickets, career or family work belongs to the vault: start from its `README.md` (its single source, like this one) and its skills (`ticket`, `projet`, `obsidian-cli`…), and edit it through the `obsidian` CLI.
+
 > The human behind this — who Francis is, the story, the *why* — lives in the **vault**, not the codebase. The repo stays code + docs. For live human context (the collapsed `[!context]-` callout), privacy rules, budget, and career strategy, see [Atelier/README.md](vault/Atelier/README.md) (and [Budget.md](vault/Atelier/Budget.md) / [Carriere.md](vault/Atelier/Carriere/Carriere.md)).
 
 ---
@@ -33,6 +42,7 @@ Rules that apply to both humans and agents live here, in the README — the sing
 - Never forget to read and update the readme in the current working folder.
 - Except for the chat, everything MUST be in English. If not, translate.
 - **Never hard-wrap lines in any `.md` file.** Write each paragraph as a single continuous line. Only break for headings, list items, code blocks, tables, or intentional new paragraphs (blank line between them). These files are read inside Obsidian where hard line breaks render as `<br>` and break the layout.
+- **Relative paths in docs.** When a document references a file, link it with a relative path (`[link](../../path/to/file.md)`), never an absolute URL, so agents and editors can resolve and open it natively.
 - **Sync code and docs in the same change.** When behavior, architecture, commands, or contracts change in code, update the relevant local README, frontmatter metadata (`modified`, audit fields when applicable), and any impacted manual/docs references in the same pass.
 - **Components follow one vocabulary.** A `button` is the primary action by default (no `.primary`); its variants are `.accent`, `.outline`, `.ghost`, `.link`, `.destructive`, `.icon` (`.secondary` was renamed `.accent`). Buttons always live in a card's `footer` (or a button group), never loose in a body. A card is `article.card` with an optional `header` (the title; an icon goes outside the heading, sized `width="1cap" height="1cap"`), a plain `div` for the body (explanatory text goes there, never in the header) and an optional `footer` (`.flex-right` / `.flex-left`). No emoji in the interface: use the brand mark or an icon. See [`packages/styles/README.md`](packages/styles/README.md#6-buttons--cards).
 
@@ -46,7 +56,7 @@ These files are invisible in normal file browsing (dot folder) but are automatic
 
 ## Agent Skills (declarative tools in `skills/`)
 
-Reusable agent workflows are stored in the top-level [`skills/`](skills/) folder. These are purely declarative, instruction-only markdown files (`SKILL.md`) that guide the agent on how to perform specific tasks (such as formatting notes, cleaning tags, or checking repo health) using native file-editing and IDE tools directly instead of executing external command-line scripts. See [`skills/README.md`](skills/README.md) for the list of available skills and the trigger-matching guidelines.
+Reusable agent workflows are stored in the top-level [`skills/`](skills/) folder. These are purely declarative, instruction-only markdown files (`SKILL.md`) that guide the agent on how to perform specific tasks (such as formatting notes, cleaning tags, or checking repo health) using native file-editing and IDE tools directly instead of executing external command-line scripts. See [`skills/README.md`](skills/README.md) for the list of available skills and the trigger-matching guidelines. Vault skills (notes, tickets, domains) are a separate set, in the vault at `Kernel/skills/` (`vault/Atelier/Kernel/skills/` from here).
 
 ---
 
