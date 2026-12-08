@@ -1,6 +1,7 @@
 <script>
   import { onMount, tick } from "svelte";
   import Icon from "@stnd/icon/Icon.svelte";
+  import Loader from "@stnd/icon/Loader.svelte";
   import { navigate } from "astro:transitions/client";
   import { formatHypheResponse } from "../markdown.js";
 
@@ -158,10 +159,11 @@
       disabled={isLoading || !currentInput.trim()}
       aria-label="Send"
     >
-      <Icon
-        icon={isLoading ? "ph:spinner" : "ph:paper-plane-right"}
-        class={isLoading ? "spin" : ""}
-      />
+      {#if isLoading}
+        <Loader />
+      {:else}
+        <Icon icon="ph:paper-plane-right" />
+      {/if}
     </button>
   </form>
 

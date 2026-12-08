@@ -272,7 +272,7 @@ class PublishStatusFeature {
         this.plugin.panel.updateTopIndicator(!obsidian_1.Platform.isMobile);
       }
     } catch (err) {
-      console.error("Standard : Erreur lors de la vérification asynchrone du statut :", err);
+      console.error("Standard: Error checking async status:", err);
     } finally {
       this.checkingFiles.delete(file.path);
     }

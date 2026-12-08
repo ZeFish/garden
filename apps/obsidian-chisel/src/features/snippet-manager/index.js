@@ -543,7 +543,7 @@ class SnippetManagerFeature {
       const regex = /```css\b.*?\n([\s\S]*?)```/gi;
       return [...content.matchAll(regex)].map((m) => m[1]).join("\n");
     } catch (e) {
-      console.warn(`[Standard] Erreur lors de la lecture du snippet ${file.path}:`, e);
+      console.warn(`[Standard] Error reading snippet ${file.path}:`, e);
       return "";
     }
   }

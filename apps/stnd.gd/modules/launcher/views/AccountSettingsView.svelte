@@ -11,7 +11,7 @@
   import { setMode } from "@stnd/ui/color-mode.js";
   import { actions } from "astro:actions";
   import { get } from "svelte/store";
-  import { launcherView, palette } from "@stnd/launcher/launcher";
+  import { launcherView, palette, registry } from "@stnd/launcher/launcher";
   import { accountClient } from "@stnd/account/client";
   import "./account-settings/account-settings.css";
   import GeneralTab from "./account-settings/GeneralTab.svelte";
@@ -295,6 +295,19 @@
       console.error("Failed to load passkeys:", err);
     } finally {
       isLoadingPasskeys = false;
+    }
+  }
+
+  function handleExportGarden() {
+    const cmd = get(registry).commands.find((c) => c.trigger === "::export-my-garden");
+    if (cmd?.action) {
+      cmd.action();
+    } else {
+      window.dispatchEvent(
+        new CustomEvent("toast", {
+          detail: { message: "Utilisez ::export-my-garden dans le Launcher pour exporter votre jardin.", type: "info" },
+        })
+      );
     }
   }
 
@@ -791,6 +804,7 @@
           bind:deleteConfirmationInput
           {isDeletingAccount}
           onResetPreferences={handleResetPreferences}
+          onExportGarden={handleExportGarden}
           onDeleteAccount={handleDeleteAccount}
         />
       {/if}

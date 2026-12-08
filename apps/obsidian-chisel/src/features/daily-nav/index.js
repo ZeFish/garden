@@ -335,7 +335,7 @@ class DailyNavFeature {
       const newFile = await this.app.vault.create(path, content);
       await this.app.workspace.getLeaf(false).openFile(newFile);
     } catch (err) {
-      console.error("Standard: Erreur lors de la création de la note quotidienne :", err);
+      console.error("Standard: Error creating daily note:", err);
     }
   }
 

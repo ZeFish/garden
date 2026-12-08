@@ -1133,7 +1133,7 @@ class GardenFeature {
             modal.recordResult("created", file.basename);
           }
         } catch (err) {
-          console.error(`Standard : Erreur lors de la synchronisation de ${task.name}:`, err);
+          console.error(`Standard: Error syncing ${task.name}:`, err);
           failed++;
           modal.recordResult("failed", task.name);
         }
@@ -1162,7 +1162,7 @@ class GardenFeature {
         `Garden: sync ${modal.cancelled ? "cancelled" : "finished"}. ${synced + pulled + created + unpublished} action(s), ${skipped} unchanged, ${failed} failed.`,
       );
     } catch (err) {
-      console.error("Standard : Erreur globale lors de la synchronisation en lot :", err);
+      console.error("Standard: Batch sync error:", err);
       new obsidian_1.Notice("Standard: Sync failed.");
     }
   }
@@ -1341,7 +1341,6 @@ class GardenFeature {
     }
     const result = await this.publishWithCheck(activeFile);
     if (result === true) {
-      new obsidian_1.Notice(`Standard: "${activeFile.basename}" published.`);
       if (this.plugin.settings.openAfterPublish) {
         this.viewLiveVersion(activeFile);
       }
@@ -1459,7 +1458,7 @@ class GardenFeature {
 
       new PruneUnpublishedModal(this.app, this, itemsToPrune).open();
     } catch (error) {
-      console.error("Standard : Erreur lors du nettoyage :", error);
+      console.error("Standard: Cleanup error:", error);
       new obsidian_1.Notice("Standard: Could not search the notes.");
     }
   }
@@ -1546,7 +1545,6 @@ class GardenFeature {
     }
     const url = this.getLiveUrl(activeFile);
     navigator.clipboard.writeText(url);
-    new obsidian_1.Notice("Standard: Public URL copied to the clipboard.");
   }
 
   copyShortUrl(file) {
@@ -1559,7 +1557,6 @@ class GardenFeature {
     const short = fm["garden-short"] ?? fm.garden_short ?? fm.short_url;
     if (short) {
       navigator.clipboard.writeText(String(short).trim());
-      new obsidian_1.Notice("Standard: Short URL copied to the clipboard.");
     } else {
       this.copyLiveUrl(activeFile);
     }
@@ -1584,7 +1581,6 @@ class GardenFeature {
     await this.app.fileManager.processFrontMatter(activeFile, (fm) => {
       fm.visibility = visibility;
     });
-    new obsidian_1.Notice(`Standard: Visibility set to "${visibility}".`);
   }
 
   async cycleNoteVisibility(file) {
@@ -2422,7 +2418,7 @@ class GardenFeature {
         return { status: "changed" };
       }
     } catch (err) {
-      console.error("Standard : Erreur lors de la vérification du statut de la note :", err);
+      console.error("Standard: Error checking note status:", err);
       return { status: "error" };
     }
   }

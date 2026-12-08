@@ -207,7 +207,7 @@ class VaultAuditFeature {
         }, 1000);
       }
     } catch (err) {
-      console.error("[Standard] Échec du renommage/déplacement de pièce jointe:", err);
+      console.error("[Standard] Failed to rename/move attachment:", err);
       new Notice("Error managing media");
     }
   }
@@ -431,7 +431,7 @@ class VaultAuditFeature {
       );
       return true;
     } catch (err) {
-      console.error("[Standard] Échec de la création de la note manquante:", err);
+      console.error("[Standard] Failed to create missing note:", err);
       return false;
     }
   }
@@ -496,7 +496,7 @@ class VaultAuditFeature {
           await this.app.fileManager.renameFile(orphan, targetPath);
           resolvedCount++;
         } catch (err) {
-          console.error(`[Standard] Échec du renommage d'horodatage pour ${orphan.name}:`, err);
+          console.error(`[Standard] Failed to timestamp-rename ${orphan.name}:`, err);
         }
       }
     }
@@ -625,7 +625,7 @@ class VaultAuditFeature {
       await this.app.vault.modify(noteFile, newContent);
       return true;
     } catch (e) {
-      console.error("[Standard] Erreur lors de la mise à jour du lien sur disque:", e);
+      console.error("[Standard] Error updating link on disk:", e);
       return false;
     }
   }
@@ -644,7 +644,7 @@ class VaultAuditFeature {
         }
       }
     } catch (e) {
-      console.error("[Standard] Erreur generateMarkdownLink:", e);
+      console.error("[Standard] Error in generateMarkdownLink:", e);
     }
     return { isWiki: true, target: fallbackName };
   }

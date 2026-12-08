@@ -8,6 +8,7 @@
     deleteConfirmationInput = $bindable(""),
     isDeletingAccount,
     onResetPreferences,
+    onExportGarden,
     onDeleteAccount,
   } = $props();
 </script>
@@ -34,6 +35,24 @@
 </div>
 
 {#if currentUser && currentUser.isAuthenticated}
+  <h4 class="section-title">Portabilité & Export</h4>
+  <div class="settings-group mb-1">
+    <div class="settings-row">
+      <div class="row-label">
+        <span class="title">Exporter tout mon jardin (ZIP)</span>
+        <span class="subtitle">
+          Téléchargez l'ensemble de vos notes en Markdown et leurs pièces jointes en un seul clic. Vos fichiers vous appartiennent.
+        </span>
+      </div>
+      <div class="row-control">
+        <button type="button" class="outline small" onclick={onExportGarden}>
+          <Icon icon="ph:download-simple" />
+          <span>Exporter (.zip)</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <h4 class="section-title danger-title">Zone de danger</h4>
   <div class="settings-group danger-group">
     <div class="settings-row">
