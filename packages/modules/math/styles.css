@@ -21,5 +21,8 @@ p:has(.katex-display) {
 .katex-display {
   display: inline-block !important;
   width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
   text-align: center;
 }
