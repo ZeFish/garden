@@ -148,7 +148,8 @@ const notes = defineCollection({
  * to minutes for a feed that only ever needs these ~12 files.
  */
 const articles = defineCollection({
-  loader: vaultLoader({ path: "../../vault/Atelier/Articles" }),
+  // Every article may be a draft at once: an empty feed is a normal state here.
+  loader: vaultLoader({ path: "../../vault/Atelier/Articles", allowEmpty: true }),
   schema: z.object({}).passthrough(),
 });
 

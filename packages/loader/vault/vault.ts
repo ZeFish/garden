@@ -56,6 +56,15 @@ export interface VaultLoaderOptions {
 
   /** Glob pattern for markdown files. Defaults to "**\/*.md" */
   pattern?: string;
+
+  /**
+   * Declare that every file being a draft (`publish` not set) is a normal
+   * state for this collection — a small folder of articles, say — so the
+   * vault-empty fail-safe stays quiet. Leave it off for a site's main
+   * collection: there, zero published notes means a broken parse.
+   * Defaults to false.
+   */
+  allowEmpty?: boolean;
 }
 
 export interface VaultEntry {
@@ -286,7 +295,7 @@ export function vaultLoader(options: VaultLoaderOptions): Loader {
       }
 
       // FAIL-SAFE: Prevent silent failures (e.g. YAML parse errors) from wiping out the site
-      if (published === 0 && skipped > 0) {
+      if (published === 0 && skipped > 0 && !options.allowEmpty) {
         log.fatal(
           `CRITICAL FAILURE: Scanned ${skipped} files but 0 were published.\n` +
             `This usually indicates a fatal error parsing frontmatter (e.g., corrupted YAML parser).\n` +
