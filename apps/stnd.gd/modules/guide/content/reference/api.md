@@ -92,6 +92,21 @@ Generate design tokens for a note — the AI reads the content (and an optional 
 
 **Rate limit:** 10 requests/minute (each call costs real AI tokens).
 
+## Garden MCP & `llms.txt` (Read-Only AI Access)
+
+Every public Standard Garden automatically exposes a read-only Model Context Protocol (MCP) Streamable HTTP endpoint and an `llms.txt` discovery index — no API key required for public notes, and private or password-protected notes are strictly excluded:
+
+- `https://standard.garden/@<username>/mcp` and `https://standard.garden/@<username>/llms.txt` — hosted gardens
+- `https://<yourdomain>/mcp` and `https://<yourdomain>/llms.txt` — verified custom domains
+- `https://standard.garden/mcp` and `https://standard.garden/llms.txt` — official Standard Garden Guide docs
+
+Available read-only MCP tools (`POST` JSON-RPC 2.0):
+
+- `list_notes` — list public live notes (optional `tag` and `limit`)
+- `search_notes` — keyword search across title, description, tags, slug, and content
+- `read_note` — read a public note's Markdown and frontmatter metadata by `slug`
+- `list_links` — inspect incoming backlinks and outgoing links for a public note
+
 ## Errors
 
 All endpoints return JSON errors with meaningful status codes: `401` (missing/invalid key), `400` (bad input), `413` (file too large), `429` (rate limited — check the `Retry-After` header), `503` (service not configured).
