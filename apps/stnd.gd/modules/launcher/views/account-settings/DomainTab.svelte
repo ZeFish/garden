@@ -31,7 +31,7 @@
     <div class="banner-body">
       <h3>Fonctionnalité réservée à Standard Pro</h3>
       <p class="small muted mb-half">
-        Connectez n'importe quel domaine apex ou sous-domaine (ex: <code>elena.garden</code>, <code>notes.monsite.com</code>) avec certificat SSL automatique mondial.
+        Connectez n'importe quel domaine apex ou sous-domaine (ex: <code>francisfontaine.com</code>, <code>notes.monsite.com</code>) avec certificat SSL automatique mondial.
       </p>
       <button type="button" class="accent small" onclick={onBilling}>
         {#if !currentUser?.isAuthenticated}

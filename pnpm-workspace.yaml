@@ -4,5 +4,6 @@ packages:
   - private/*
   - packages/**
   - '!packages/cli/templates/**'
+  - '!**/generated/**'
 
 

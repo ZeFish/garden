@@ -21,6 +21,9 @@ visibility: private
 
 A publishing plugin built for **digital gardens** and quiet personal websites. Turn any Obsidian note into a fast, typeset web page in seconds, with no static site generator, no config files, and your vault kept as the source of truth.
 
+> **Garden vs. Chisel:** **Standard Garden** publishes notes to `standard.garden`. **Chisel** is an optional, independent companion plugin focused purely on local writing and reading comfort — neither requires the other.
+> **Shared vaults & Git:** Your API key is stored in `.obsidian/plugins/standard-garden/data.json`. If you sync or share your vault via Git, add that file to `.gitignore` (and rotate your key anytime via `::api` on `standard.garden`).
+
 ![Standard Garden panel in Obsidian with humanist theme and Mycelium related notes](assets/screenshots/01-hero-humanist-obsidian.png)
 
 ## What you can build with it

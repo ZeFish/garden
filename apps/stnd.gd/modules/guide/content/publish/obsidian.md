@@ -28,6 +28,8 @@ The sovereign way to publish to Standard Garden: your thoughts remain inside you
 2. Open **Settings → Standard Garden → Account** and click **Connect to Garden**. Your browser opens on standard.garden; approve the connection and you are sent straight back to Obsidian — no key to copy or paste.
 3. The Account card now shows your `@username`, your garden's address, an **Online** button (opens your garden) and **Sign out**, with four live figures: notes **Local**, notes **Published**, total **Views**, and your **Last Sync**.
 
+> [!warning] **Shared vaults & Git:** Your API key is stored locally in `.obsidian/plugins/standard-garden/data.json`. If you sync or share your vault via Git, add `.obsidian/plugins/standard-garden/data.json` to `.gitignore` — and rotate your key anytime via `::api` if it is ever exposed.
+
 ---
 
 ## 2. Publishing & the double guardrail

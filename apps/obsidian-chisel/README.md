@@ -24,6 +24,8 @@ visibility: private
 
 Chisel is an artisan companion plugin for Obsidian designed for thoughtful knowledge crafters. It unifies intelligent media handling, font and snippet styling, Zen distraction-free editing, and e-ink display optimizations into a cohesive, modular experience.
 
+> **Chisel vs. Garden:** **Chisel** is strictly for local writing and reading comfort inside Obsidian. **Standard Garden** is a separate, independent plugin for publishing notes to `standard.garden` — neither requires the other.
+
 ---
 
 ## Features
