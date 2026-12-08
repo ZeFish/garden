@@ -16,8 +16,7 @@
   },
   "scripts": {
     "build": "node _scripts/build.js && node -e \"if (!process.env.TURBO_HASH) require('child_process').execSync('pnpm --filter standard-garden build', {stdio: 'inherit'})\"",
-    "build:themes": "node _scripts/build.js",
-    "dev": "node _scripts/watch.js"
+    "build:themes": "node _scripts/build.js"
   },
   "dependencies": {
     "js-yaml": "^4.1.0"

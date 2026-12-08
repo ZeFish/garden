@@ -69,6 +69,7 @@ export async function storeEmbedding(
   noteId: string,
   content: string,
 ): Promise<number[] | null> {
+  if ((root as any)?.env?.HYPHE_DISABLED === "true") return null;
   const { ai, vectorize } = root;
   if (!ai || !vectorize) return null;
   try {

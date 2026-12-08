@@ -34,7 +34,10 @@ import Base from "@modules/core/layouts/Base.astro";
           <strong>Content &amp; Assets:</strong> Notes and uploaded media are stored on Cloudflare D1 and R2 storage.
         </li>
         <li>
-          <strong>Aggregated Vitality (Analytics):</strong> We count note views in an aggregated, privacy-preserving manner without tracking cookies, cross-site identifiers, or fingerprinting.
+          <strong>Aggregated Vitality &amp; View Deduplication:</strong> To prevent inflated view counts, we temporarily log the request IP address and User-Agent in <code>note_views</code> for deduplication. We never use this data for profiling, cross-site tracking, or advertising.
+        </li>
+        <li>
+          <strong>Hyphe Semantic AI (Cloudflare Workers AI):</strong> Public and unlisted notes may be vectorized on Cloudflare Workers AI (no third-party AI providers, zero model training). Private and password-protected notes never reach the AI by default. Any account (free or Pro) can disable Hyphe completely in <em>Account Settings &rarr; My Garden</em> (or <code>garden-hyphe: false</code>), which removes all existing vectors from the index.
         </li>
       </ul>
     </section>
@@ -66,14 +69,22 @@ import Base from "@modules/core/layouts/Base.astro";
         You have the complete right to export and delete your data at any time:
       </p>
       <ul>
+        <li><strong>Exporting your garden:</strong> Download all your published Markdown notes and attachments as a single ZIP anytime from <em>Account Settings &rarr; Advanced</em> or <code>::export-my-garden</code>.</li>
         <li><strong>Composting notes:</strong> Composting a note immediately removes it from public discovery and deletes it permanently.</li>
-        <li><strong>Account Deletion:</strong> You can delete your account and all associated notes directly from your profile settings.</li>
+        <li><strong>Account Deletion:</strong> You can delete your account and all associated notes, R2 files, API keys, and vectors directly from your profile settings.</li>
       </ul>
+    </section>
+
+    <section>
+      <h2>6. Privacy Officer (Quebec Law 25 &amp; GDPR)</h2>
+      <p>
+        Standard Garden is operated from Québec, Canada. Under Quebec's <em>Act respecting the protection of personal information in the private sector</em> (Law 25) and the GDPR, the designated Privacy Officer is <strong>Francis Fontaine</strong>. To exercise your rights of access, rectification, portability, or erasure, contact <a href="mailto:privacy@standard.garden">privacy@standard.garden</a>.
+      </p>
     </section>
 
     <section class="mt-4 pt-4 border-top">
       <p class="smaller muted">
-        Last updated: September 2026 &middot; Questions about your privacy? Reach out at <a href="mailto:privacy@standard.garden">privacy@standard.garden</a>.
+        Last updated: December 2026 &middot; Privacy inquiries: <a href="mailto:privacy@standard.garden">privacy@standard.garden</a> &middot; Abuse &amp; takedowns: <a href="mailto:abuse@standard.garden">abuse@standard.garden</a>.
       </p>
     </section>
   </main>

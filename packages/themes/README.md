@@ -199,11 +199,11 @@ To make the theme available in the loader and workspace, you **must** add it to 
 
 ## Source of truth & the build pipeline
 
-**`<theme>/<theme>.md` (`type: theme`) is the ONE canonical source of every theme.** `packages/themes/_scripts/build.js` generates `<theme>.scss`, `index.module.js`, and multi-target artifacts from it. Web apps consume `<theme>.scss` via `@stnd/themes`, **Obsidian (`apps/obsidian-standard-garden`)** compiles Core `.md` themes directly into `themes.generated.js` at build time and compiles vault `type: theme` notes natively at runtime, and `node scripts/sync-vault-assets.mjs` copies `atelier/themes/*/<name>.md` directly into `Atelier/Kernel/Themes/`. Edit `<theme>.md`, never a generated file.
+**`<theme>/<theme>.md` (`type: theme`) is the ONE canonical source of every theme.** `packages/themes/_scripts/build.js` generates `<theme>.scss`, `index.module.js`, and multi-target artifacts from it. Web apps consume `<theme>.scss` via `@stnd/themes`, **Obsidian (`apps/obsidian-standard-garden`)** compiles Core `.md` themes directly into `themes.generated.js` at build time and compiles vault `type: theme` notes natively at runtime, and `node scripts/sync-vault-assets.mjs` copies `private/themes/*/<name>.md` directly into `Atelier/Kernel/Themes/`. Edit `<theme>.md`, never a generated file.
 
 ### The `_scripts/build.js` pipeline — multi-target theme codegen
 
-`packages/themes/_scripts/build.js` compiles every `<theme>/<theme>.md` into both web SCSS and **non-web** target formats via a modular adapter-per-target system across `packages/themes/` and `atelier/themes/`. Every generated `.scss`, `index.module.js`, and file under `generated/` is overwritten on the next run — never hand-edit generated outputs.
+`packages/themes/_scripts/build.js` compiles every `<theme>/<theme>.md` into both web SCSS and **non-web** target formats via a modular adapter-per-target system across `packages/themes/` and `private/themes/`. Every generated `.scss`, `index.module.js`, and file under `generated/` is overwritten on the next run — never hand-edit generated outputs.
 
 ```bash
 node packages/themes/_scripts/build.js            # every theme, every adapter
@@ -223,7 +223,7 @@ Adding a target = adding one file to `_scripts/adapters/<name>.js` exporting a `
 
 #### Native App Integration (`apps/reveal`)
 
-- **Symlinked Swift output**: `apps/reveal/Sources/Reveal/Theme.swift` is a symlink to `packages/themes/reveal/generated/reveal/Theme.swift`, so `swift build` compiles straight through the generated output. Tune Reveal's palette in `atelier/themes/reveal/reveal.md` or `packages/themes/` and re-run `node packages/themes/_scripts/build.js` — never edit `Theme.swift` by hand.
+- **Symlinked Swift output**: `apps/reveal/Sources/Reveal/Theme.swift` is a symlink to `packages/themes/reveal/generated/reveal/Theme.swift`, so `swift build` compiles straight through the generated output. Tune Reveal's palette in `private/themes/reveal/reveal.md` or `packages/themes/` and re-run `node packages/themes/_scripts/build.js` — never edit `Theme.swift` by hand.
 - **Scheme-agnostic token fallback**: Tokens like `color-accent` can be defined as a single scheme-agnostic value (e.g. Reveal's Leica-red accent in both light and dark modes) or split into `color-light-*` / `color-dark-*`. The compiler falls back to the unprefixed key whenever a scheme-specific key is omitted.
 - **App-specific surface tokens**: Reveal-specific tokens (`color-{light,dark}-elevated`, `color-{light,dark}-photoFrame`) are read directly from frontmatter when present, and automatically approximated from the background for themes that omit them.
 
@@ -235,7 +235,7 @@ pnpm --filter standard-garden build
 
 ### Daily Workflow
 
-Edit only `<name>.md` (`packages/themes/<name>/<name>.md` for Core themes, `atelier/themes/<name>/<name>.md` for Atelier themes) — never hand-edit `<name>.scss`, `index.module.js`, or `generated/*`.
+Edit only `<name>.md` (`packages/themes/<name>/<name>.md` for Core themes, `private/themes/<name>/<name>.md` for Atelier themes) — never hand-edit `<name>.scss`, `index.module.js`, or `generated/*`.
 
 - **During `pnpm dev` on any Standard Astro app**: `@stnd/core` automatically watches every loaded `<name>.md` file, rebuilds stale themes on startup, recompiles on save (triggering live CSS HMR), and syncs edited Atelier themes directly into `Atelier/Kernel/Themes/`. No separate theme watcher terminal is needed.
 - **Standalone / manual commands**:

@@ -23,6 +23,9 @@ export async function POST({ request, locals }: any) {
   if (!root?.db) {
     return json({ error: "Service unavailable" }, 503);
   }
+  if (locals?.runtime?.env?.HYPHE_DISABLED === "true") {
+    return json({ error: "Hyphe AI is temporarily paused for maintenance." }, 503);
+  }
 
   let userId = null;
   let username = null;
