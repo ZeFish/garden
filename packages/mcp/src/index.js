@@ -1,4 +1,5 @@
 export { createServer } from "./server.js";
+export { frameworkProvider } from "./provider.js";
 export { HOOKS_SPEC } from "./data/hooks.js";
 export { extractTokens } from "./data/tokens.js";
 export { UTILITIES, getUtilitiesByCategory } from "./data/utilities.js";

@@ -544,7 +544,17 @@ export async function loadModules({
 
           const entryPath =
             normalized.ui || normalized.component || normalized.action;
-          if (!entryPath) return;
+          // An entry with no path used to be dropped in silence: the module
+          // loaded, the hook never ran, nothing said why (`entrypoint:` is the
+          // usual slip — it is the key for routes and middleware, not hooks).
+          if (!entryPath) {
+            log.fatal(
+              `Hook "${hookName}" (module "${def.id}") has an entry with no path: ${JSON.stringify(normalized)}.` +
+                `\n  A hook entry names its file with "action" (logic and action handlers) or "ui" (components) — not "entrypoint", which is for routes and middleware.` +
+                `\n  Example: hooks: { "${hookName}": [{ action: "./handler.js" }] }` +
+                `\n  See: https://stnd.build/manual/diagnostic/hook-entry-no-path`,
+            );
+          }
 
           const isLifecycleOrAction =
             hookName.startsWith("astro:") ||

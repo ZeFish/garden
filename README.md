@@ -2,7 +2,7 @@
 title: Utopie - Readme
 aliases: []
 created: 2026-06-20 13:48
-modified: 2026-12-08 22:50
+modified: 2026-12-08 23:30
 mode: read
 publish: false
 tags: []
@@ -46,13 +46,11 @@ Rules that apply to both humans and agents live here, in the README — the sing
 - **Sync code and docs in the same change.** When behavior, architecture, commands, or contracts change in code, update the relevant local README, frontmatter metadata (`modified`, audit fields when applicable), and any impacted manual/docs references in the same pass.
 - **Components follow one vocabulary.** A `button` is the primary action by default (no `.primary`); its variants are `.accent`, `.outline`, `.ghost`, `.link`, `.destructive`, `.icon` (`.secondary` was renamed `.accent`). Buttons always live in a card's `footer` (or a button group), never loose in a body. A card is `article.card` with an optional `header` (the title; an icon goes outside the heading, sized `width="1cap" height="1cap"`), a plain `div` for the body (explanatory text goes there, never in the header) and an optional `footer` (`.flex-right` / `.flex-left`). No emoji in the interface: use the brand mark or an icon. See [`packages/styles/README.md`](packages/styles/README.md#6-buttons--cards).
 
-## Agent-Only Rules (auto-loaded from `.agents/rules/`)
+## Agent entry files (pointers only)
 
-These files are invisible in normal file browsing (dot folder) but are automatically injected into every agent session. They are linked here so humans can see the complete picture.
+`AGENTS.md`, `CLAUDE.md`, `GEMINI.md` and [`.agents/rules/standard.md`](.agents/rules/standard.md) (auto-loaded by Antigravity) hold no rules: each one only points here, so every rule lives in one place.
 
-- [`.agents/rules/standard.md`](.agents/rules/standard.md) — Auto-loaded environment parameters, workspace map, and non-negotiable agent laws. Syncs with [Dev environment](#dev-environment-this-machine) and the [laws section](#how-we-work--the-team-not-a-ruleset).
-
-> To add a new agent rule: if it’s a **project convention** (architecture, naming, formatting) → add it here in this section. If it’s **environment/tooling** that only the agent needs → append it to [`.agents/rules/standard.md`](.agents/rules/standard.md).
+> To add a new agent rule, environment fact or tooling note → add it to this README, never to a pointer file.
 
 ## Agent Skills (declarative tools in `skills/`)
 
@@ -404,13 +402,14 @@ A few things that keep it coherent (not commands — shared habits):
 - **Update documentation immediately** — always update the package or root `README.md` when new information is uncovered or incorrect/outdated details are found.
 - Pull requests follow `.github/PULL_REQUEST_TEMPLATE.md` to keep review context consistent.
 - **No naming spirals** — one product (the Garden); `::` names chapters, never products.
+- **Solo founder realism** — Francis builds this alone, alongside a day job. Stay pragmatic, honest and grounded; avoid over-engineering and feature creep (see `vault/Atelier/Projets/Garden/Rôle et Mandat IA.md`).
 - The **four invariants**: beauty is default · friction is the enemy · the file is yours ·
   sustainable by architecture.
 
 **The laws (non-negotiable):**
 
 1. **No backward compatibility** — pre-release; no shims, no legacy aliases. *(Golden Rule.)*
-2. DRY — reuse before you write.
+2. DRY — reuse before you write. Duplicated code across apps → propose pulling it into `@stnd/*`; the framework is ours to evolve.
 3. **`.astro` holds no logic** — Business logic lives in domain models (`modules/core/models/`) or actions (`actions.ts`). Core application entities (`Note`, `Asset`, `User`, `Library`) must be typed domain models in the foundation spine.
 4. **Vertical-slice modules** — Use `@modules/`, never relative climbs. Feature modules are isolated and never cross-import sibling feature modules. Cross-cutting domain models, provider contracts, and session state live in the foundation spine (`modules/core/` or `role: "foundation"`). Specific connectors and providers (e.g. Immich, Apple Photos) live in isolated feature slices implementing foundation contracts.
    **Core is the shell**: a foundation module's routes are `/`, the error pages (`/404`, `/500`) and file-like utilities (`/favicon.ico`, `/dynamic-theme.css`). Any other route — a tool, a demo, an API, a manual, a profile — is a feature and gets a module of its own (`pnpm check:core-routes` warns about the ones that don't; it never fails the build). The cross-import rule also covers `.astro` files, which dependency-cruiser cannot read: `pnpm check:astro-boundaries` warns about them.
@@ -418,6 +417,7 @@ A few things that keep it coherent (not commands — shared habits):
 6. `// @agents lock true` needs permission to change.
 7. Every fatal error → a doc page on stnd.build.
 8. Verify with `pnpm build`; secrets never in `wrangler.toml` (`.dev.vars` local, `wrangler secret put` prod).
+9. **`packages/` holds only what every consumer needs** — one app's reality (its domain, URLs, policies, names) stays in the app; code moves into `packages/` when a second app needs it, never before.
 
 ---
 

@@ -2,7 +2,7 @@
 title: "@stnd/modules"
 aliases: []
 created: 2026-07-04 23:28
-modified: 2026-11-28T01:00:00.000Z
+modified: 2026-12-08T23:50:00.000Z
 last_audited: 2026-07-14
 audit_interval_days: 90
 next_audit: 2026-10-12
@@ -357,6 +357,7 @@ Load these explicitly via `moduleLoad` when your site needs them.
 | `@stnd/modules/rss`          | `stnd-rss`          | `/rss.xml`                   | Generates an RSS 2.0 feed from site content and config       |
 | `@stnd/modules/security-txt` | `stnd-security-txt` | `/.well-known/security.txt`  | RFC 9116 security contact disclosure                          |
 | `@stnd/modules/humans`       | `stnd-humans`       | `/humans.txt`                | The people and tools behind the site                          |
+| `@stnd/modules/mcp`          | `stnd-mcp`          | `/api/mcp`                   | The site's MCP endpoint, fed by providers on `stnd:mcp:register` ([README](mcp/README.md)) |
 | `@stnd/modules/manual`       | `stnd-manual`       | —                            | Documentation engine, doc extractors, search, and Astro layouts |
 | `@stnd/modules/themes`       | `stnd-themes`       | —                             | Theme/temperament stylesheet injection                        |
 | `@stnd/modules/content`      | `stnd-content`      | `/[…slug]`                   | Content collection catch-all route                             |

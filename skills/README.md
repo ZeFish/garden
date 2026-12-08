@@ -1,7 +1,7 @@
 ---
 aliases: []
 created: 2026-06-13 21:05
-modified: 2026-11-23
+modified: 2026-12-08
 mode: read
 publish: false
 tags: []
@@ -12,7 +12,7 @@ visibility: private
 
 # Skills
 
-This folder is the **single source of truth for repo/codebase skills** — skills that operate on this monorepo (apps, packages, CI, agent config). A *"skill"* is a `SKILL.md` (what it does + when to use it) plus optional `scripts/`. Claude Code auto-discovers them via `.claude/skills/<name>` (symlinked here); other agents are pointed here from their own config files (see below).
+This folder is the **single source of truth for repo/codebase skills** — skills that operate on this monorepo (apps, packages, CI, agent config). A *"skill"* is a `SKILL.md` (what it does + when to use it) plus optional `scripts/`. Two folder symlinks point here, so a new skill is picked up automatically with nothing to link by hand: `.claude/skills → ../skills` (Claude Code) and `.agents/skills → ../skills` (Antigravity / Gemini). Each skill must sit one level deep (`skills/<name>/SKILL.md`); a nested folder is not discovered. The vault does the same with its own set (`Kernel/skills/`, linked from its `.claude/skills` and `.agents/skills`).
 
 **2026-09-12 — split from vault skills.** This folder used to also hold skills that operate on the Obsidian vault (`vault-log`, `vault-cleanup`, `note-design`, `vault-tags`, `task-capture`, `audit-dashboard`, `vie-de-famille`, `attachment-sentinel`, `transcription`). Those now live in the vault itself, at `Kernel/skills/` in Atelier — they're vault concerns, not codebase concerns, and mixing the two was confusing. If you're looking for one of those, it's not here anymore.
 
@@ -20,7 +20,6 @@ This folder is the **single source of truth for repo/codebase skills** — skill
 
 | Skill | Does | Execution |
 |---|---|---|
-| `project-init/` | Initializes context for a target project path (`apps/*`, `packages/*`, `private/*`) by loading root + local READMEs, commands, risk zones, and prioritized tasks before implementation starts. | Read-only kickoff + structured project brief |
 | `project-health-guardian/` | Runs monorepo health checks (`pnpm check`, `pnpm test`, `pnpm boundaries`, `pnpm check:dead-refs`) and scans `.astro` routes for long inline `<script>` blocks. | Read-only CLI verification + grep scan |
 | `github-workflow-ops/` | Diagnoses and fixes GitHub Actions runner/secret/workflow issues (CI, release, deploy, sync), including `RUNNER_LABEL` toggling and token scope checks. | Manual verification + targeted workflow edits via CLI |
 | `framework-bleed-audit/` | Audits `@stnd/*` packages and shared modules for assumption bleed (one app's identity/origins/policy baked into shared code) using the doctrine + A–G taxonomy; fixes small findings doctrine-style, parks big ones, verifies on two consumer apps. | Manual grep-hunt + classified findings via CLI + file edits |

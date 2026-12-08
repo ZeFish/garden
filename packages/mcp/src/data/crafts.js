@@ -37,7 +37,7 @@ export const CRAFTS = {
   builder: {
     id: "builder",
     name: "The Builder",
-    title: "The Builder: Vertical Slices, Edge Runtime & The Eight Laws",
+    title: "The Builder: Vertical Slices, Edge Runtime & The Laws",
     focus: "Architecture, modular isolation, Cloudflare Workers, and non-negotiable invariants",
     laws: [
       "1. No backward compatibility: Pre-release; deprecated code is deleted, never shimmed.",

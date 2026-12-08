@@ -37,6 +37,7 @@ export const RUNTIME = [
   { kind: "runtime", slug: "core-is-not-a-module", title: "Core is not a module" },
   { kind: "runtime", slug: "dependency-resolution", title: "Module Dependency Resolution" },
   { kind: "runtime", slug: "duplicate-shortcut", title: "Duplicate Keyboard Shortcut" },
+  { kind: "runtime", slug: "hook-entry-no-path", title: "Hook Entry Has No Path" },
   { kind: "runtime", slug: "hook-kind-mismatch", title: "Hook Kind Mismatch" },
   { kind: "runtime", slug: "hook-server-flag-ignored", title: "Hook Server Flag Ignored" },
   { kind: "runtime", slug: "launcher-trigger-collision", title: "Launcher Trigger Collision Detected" },

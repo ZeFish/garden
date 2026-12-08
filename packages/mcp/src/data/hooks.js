@@ -45,7 +45,7 @@ export const HOOKS_SPEC = {
         { name: "footer:bottom", description: "Bottom copyright, credits, or status" },
         { name: "stnd:client", description: "Global client-side dialogs and drop zones (e.g., GlobalDropZone, DialogManager, SelectionToolbar)" },
         { name: "editor-toolbar", description: "Additional toolbar buttons in the note editor" },
-        { name: "core:sidebar", description: "stnd.build: the shell's Base layout opens the zone, the manual module fills it with its sidebar — core never imports the manual (Law #4)" }
+        { name: "core:sidebar", description: "The core shell's layout opens a `core:<name>` zone and a feature module fills it from its manifest — core never imports the feature (Law #4)" }
       ]
     },
     {
@@ -66,8 +66,8 @@ export const HOOKS_SPEC = {
     {
       id: "server_flag",
       name: "Server-only Flag requirement (server: true)",
-      description: "Any logic hook handler that touches server resources (database, D1, env secrets, Node.js filesystem) MUST be declared with `{ entrypoint: '...', server: true }`. Failure to do so will bundle server code into the client build of `virtual:stnd/hooks`, causing Vite client build crashes.",
-      example: `{ hooks: { "note:render": { entrypoint: "./hooks/render.js", server: true } } }`
+      description: "Any logic hook handler that touches server resources (database, D1, env secrets, Node.js filesystem) MUST be declared with `{ action: '...', server: true }`. Failure to do so will bundle server code into the client build of `virtual:stnd/hooks`, causing Vite client build crashes.",
+      example: `{ hooks: { "note:render": [{ action: "./hooks/render.js", server: true }] } }`
     },
     {
       id: "no_launcher_server_flag",

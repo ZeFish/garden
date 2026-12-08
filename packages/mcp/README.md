@@ -2,7 +2,7 @@
 title: "@stnd/mcp"
 aliases: []
 created: 2026-10-23 13:15
-modified: 2026-10-23 13:15
+modified: 2026-12-08 23:50
 last_audited: 2026-10-23
 audit_interval_days: 90
 next_audit: 2027-01-21
@@ -28,13 +28,13 @@ The **Standard Framework MCP Server** (Model Context Protocol). It guides humans
 ## Features
 
 - **Resources (`stnd://...`)**:
-  - `stnd://framework/laws` — The 8 non-negotiable laws and conventions of the Utopie ecosystem.
+  - `stnd://framework/laws` — The non-negotiable laws and conventions of the Utopie ecosystem.
   - `stnd://framework/hooks` — Unified Hooks system reference (`runHook`, `runPipeline`, UI slots `<Hook />`, Action extensions, and the `server: true` rule).
   - `stnd://framework/tokens` — Live extract of all official CSS variables and OKLCH color roles from `@stnd/styles`.
   - `stnd://framework/utilities` — Standard HTML utility classes (Swiss grid `1-12`, hybrid spacing scale, typographic steps, borders, elevation) and semantic component vocabulary (`button`, `article.card`, `.btn-group`, `.badge`, `.tag`).
   - `stnd://crafts/all` — The Three Crafts overview (Writer, Builder, Craftsman) with mental models and constraints.
   - `stnd://crafts/writer` — Master Blueprint for Writers (Markdown conventions, frontmatter lifecycle, digital garden).
-  - `stnd://crafts/builder` — Master Blueprint for Builders (vertical slices, Cloudflare edge, 8 laws).
+  - `stnd://crafts/builder` — Master Blueprint for Builders (vertical slices, Cloudflare edge, the laws).
   - `stnd://crafts/craftsman` — Master Blueprint for Craftsmen (OKLCH tokens, 1rlh harmonics, live Workshop `]`).
   - `stnd://cookbook/all` — The progressive cookbook recipes (0 to 7) with scaffolding commands and topologies.
 - **Tools**:
@@ -51,7 +51,7 @@ The **Standard Framework MCP Server** (Model Context Protocol). It guides humans
 
 ### 1. Remote Endpoint (Zero Local Setup)
 
-The Standard MCP Server is deployed live on edge Cloudflare Workers via `stnd.build`:
+The Standard MCP Server is deployed live on edge Cloudflare Workers via `stnd.build`. The HTTP transport is the shared [`@stnd/modules/mcp`](../modules/mcp/README.md) module; this package only supplies the knowledge, as `frameworkProvider` (`@stnd/mcp/provider`), which `stnd.build` registers on the `stnd:mcp:register` hook. The two filesystem auditors (`stnd_audit_app`, `stnd_audit_module`) are local-only: a Worker has no disk.
 
 - **Endpoint URL**: `https://stnd.build/api/mcp`
 - **Supported Transports**: SSE (`text/event-stream` via GET) & JSON-RPC 2.0 (via POST) with full CORS headers.

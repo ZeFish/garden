@@ -1,6 +1,6 @@
 /**
  * Standard Framework - The Non-Negotiable Laws and Core Conventions.
- * Source of truth: root README.md & .agents/rules/standard.md
+ * Source of truth: the laws list in the root README.md (keep this file in step with it)
  */
 
 export const LAWS = [
@@ -51,6 +51,12 @@ export const LAWS = [
     title: "Build & Secrets",
     summary: "Always verify changes with `pnpm build`. Secrets must never be committed to wrangler.toml (use .dev.vars locally, `wrangler secret put` in production).",
     rationale: "Prevents edge build breakage and credential leaks."
+  },
+  {
+    number: 9,
+    title: "Packages hold only what every consumer needs",
+    summary: "One app's reality (its domain, URLs, policies, names) stays in the app. Code moves into packages/ when a second app needs it, never before. Shared code is source-agnostic: apps declare their intent, the framework never guesses it.",
+    rationale: "Prevents assumption bleed: one app's reality baked into shared code silently breaks every other consumer."
   }
 ];
 

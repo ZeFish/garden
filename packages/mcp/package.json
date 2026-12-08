@@ -1,7 +1,7 @@
 {
   "name": "@stnd/mcp",
   "version": "0.1.0",
-  "description": "Standard Framework MCP Server — guides humans and AI with tokens, HTML utilities, hooks and architecture compliance audits",
+  "description": "Standard Framework MCP Server \u2014 guides humans and AI with tokens, HTML utilities, hooks and architecture compliance audits",
   "type": "module",
   "bin": {
     "stnd-mcp": "./bin/stnd-mcp.js"
@@ -10,6 +10,7 @@
   "exports": {
     ".": "./src/index.js",
     "./server": "./src/server.js",
+    "./provider": "./src/provider.js",
     "./data/hooks": "./src/data/hooks.js",
     "./data/tokens": "./src/data/tokens.js",
     "./data/utilities": "./src/data/utilities.js",

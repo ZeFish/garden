@@ -3,7 +3,8 @@ dist/
 
 # generated types
 .astro/
-.claude/
+**/.claude/*
+!/.claude/skills
 *.tsbuildinfo
 
 # dependencies
