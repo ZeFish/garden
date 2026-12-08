@@ -35,10 +35,10 @@ if (root?.db) {
     try {
       const logRow = await root.db
         .prepare(
-          `SELECT ran_at FROM maintenance_logs ORDER BY ran_at DESC LIMIT 1`,
+          `SELECT executed_at FROM maintenance_logs ORDER BY executed_at DESC LIMIT 1`,
         )
         .first();
-      lastSweepAt = logRow?.ran_at ? String(logRow.ran_at) : null;
+      lastSweepAt = logRow?.executed_at ? String(logRow.executed_at) : null;
     } catch {
       // maintenance_logs table optional in local dev
     }
