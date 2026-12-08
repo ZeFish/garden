@@ -1,7 +1,7 @@
 ---
 title: "@stnd/modules/mcp"
 created: 2026-12-08 23:50
-modified: 2026-12-08 23:50
+modified: 2026-12-09 01:10
 type: module
 status: active
 maturity: seed
@@ -25,16 +25,17 @@ The module is the plug, not what flows through it. It speaks the protocol (JSON-
 standard({ moduleLoad: ["@stnd/modules/mcp"] });
 ```
 
-Then register a **provider** from any module, on the `stnd:mcp:register` logic hook:
+Then declare what a module offers on the `stnd:agents:register` hook, using the [agent contract](../agents/README.md). The same declaration feeds `/llms.txt` when the site loads `@stnd/modules/llms`:
 
 ```js
 // modules/notes/index.module.js
-hooks: { "stnd:mcp:register": [{ action: "./mcp-provider.js", server: true }] }
+hooks: { "stnd:agents:register": [{ action: "./agents.js", server: true }] }
 
-// modules/notes/mcp-provider.js
+// modules/notes/agents.js
 export default function () {
   return {
-    resources: [{ uri: "notes://all", name: "All notes", read: () => listNotes() }],
+    section: "Notes",
+    resources: [{ title: "On light", url: "/notes/on-light", read: () => body }],
     tools: [{
       name: "search_notes",
       description: "Search the site's notes",
@@ -45,7 +46,7 @@ export default function () {
 }
 ```
 
-`read` and `call` may return a string (sent as-is) or any value (sent as JSON). A tool that throws answers with `isError: true`. Two providers claiming the same tool name or resource URI is an error, never a silent override.
+MCP serves every resource that has `read` (at its `uri`, or else its absolute `url`) and every tool. `read` and `call` may return a string (sent as-is) or any value (sent as JSON). A tool that throws answers with `isError: true`. Two providers claiming the same tool name or resource URI is an error, never a silent override.
 
 ## Config
 
@@ -57,14 +58,19 @@ export default function () {
 
 The route is server-rendered (`prerender = false`): the site needs an SSR adapter.
 
+## With `@stnd/modules/llms`
+
+This module declares its own endpoint (`agents.js`): a resource with a `url` and no `read`. So `/llms.txt` lists it first, under "AI access", and MCP does not serve it. Nothing to configure.
+
 ## Files
 
 - `protocol.js`: the pure dispatcher (`createDispatcher`, `mergeProviders`), testable alone.
-- `route.js`: the HTTP/SSE transport, reads the providers from `runHook("stnd:mcp:register")`.
+- `route.js`: the HTTP/SSE transport; reads the providers from `runHook("stnd:agents:register")` on each request.
+- `agents.js`: declares the endpoint itself, for `/llms.txt`.
 
 ## Consumers
 
-- `apps/stnd.build`: registers `@stnd/mcp`'s `frameworkProvider` (the framework's laws, tokens, utilities, linters).
+- `apps/stnd.build`: declares `@stnd/mcp`'s `frameworkProvider` (the framework's laws, tokens, utilities, linters) and the manual's pages (readable as Markdown).
 
 ## Tasks
 

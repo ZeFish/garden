@@ -2,13 +2,15 @@ import config from "virtual:stnd/config";
 // @ts-ignore
 import { runHook } from "virtual:stnd/hooks";
 import { createDispatcher, PROTOCOL_VERSION } from "./protocol.js";
+import { AGENTS_HOOK, collectProviders } from "../agents/contract.js";
 
 /**
  * `/api/mcp` — the site's Model Context Protocol endpoint.
  *
  * Transport only (HTTP JSON-RPC + legacy SSE). What the server knows comes
- * from the providers that modules register on `stnd:mcp:register`; the site's
- * name comes from `config.mcp.name` or the site title. See ./README.md.
+ * from the providers modules register on `stnd:agents:register` (the agent
+ * contract, ../agents/contract.js), read per request so a provider may depend
+ * on it. The site's name comes from `config.mcp.name` or its title.
  */
 
 export const prerender = false;
@@ -28,20 +30,18 @@ const json = (body, status = 200) =>
 // SSE sessions opened on this isolate (legacy MCP SSE transport).
 const activeSessions = new Map();
 
-let dispatcherPromise;
-function getDispatcher() {
-  dispatcherPromise ??= (async () => {
-    const providers = await runHook("stnd:mcp:register");
-    const mcp = config.mcp || {};
-    return createDispatcher({
-      providers,
-      serverInfo: {
-        name: mcp.name || config.title || "standard-site",
-        version: mcp.version || "0.1.0",
-      },
-    });
-  })();
-  return dispatcherPromise;
+async function getDispatcher(request, url, site) {
+  // The site's canonical origin when declared, so resource URIs are stable.
+  const origin = (site && site.origin) || url.origin;
+  const providers = collectProviders(await runHook(AGENTS_HOOK, { request, origin }), origin);
+  const mcp = config.mcp || {};
+  return createDispatcher({
+    providers,
+    serverInfo: {
+      name: mcp.name || config.title || "standard-site",
+      version: mcp.version || "0.1.0",
+    },
+  });
 }
 
 function disabled() {
@@ -50,7 +50,7 @@ function disabled() {
 
 export const OPTIONS = async () => new Response(null, { status: 204, headers: CORS_HEADERS });
 
-export const GET = async ({ request, url }) => {
+export const GET = async ({ request, url, site }) => {
   if (disabled()) return new Response(null, { status: 404 });
 
   const wantsSSE =
@@ -76,7 +76,7 @@ export const GET = async ({ request, url }) => {
     });
   }
 
-  const dispatcher = await getDispatcher();
+  const dispatcher = await getDispatcher(request, url, site);
   const info = (await dispatcher.handle({ method: "initialize" })).result.serverInfo;
   return json({
     ...info,
@@ -87,7 +87,7 @@ export const GET = async ({ request, url }) => {
   });
 };
 
-export const POST = async ({ request, url }) => {
+export const POST = async ({ request, url, site }) => {
   if (disabled()) return new Response(null, { status: 404 });
 
   let body;
@@ -97,7 +97,7 @@ export const POST = async ({ request, url }) => {
     return json({ jsonrpc: "2.0", id: null, error: { code: -32700, message: "Parse error: Invalid JSON" } }, 400);
   }
 
-  const dispatcher = await getDispatcher();
+  const dispatcher = await getDispatcher(request, url, site);
   const response = await dispatcher.handle(body);
 
   const sessionId = url.searchParams.get("sessionId") || request.headers.get("x-session-id");

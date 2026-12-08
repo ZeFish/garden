@@ -51,7 +51,7 @@ The **Standard Framework MCP Server** (Model Context Protocol). It guides humans
 
 ### 1. Remote Endpoint (Zero Local Setup)
 
-The Standard MCP Server is deployed live on edge Cloudflare Workers via `stnd.build`. The HTTP transport is the shared [`@stnd/modules/mcp`](../modules/mcp/README.md) module; this package only supplies the knowledge, as `frameworkProvider` (`@stnd/mcp/provider`), which `stnd.build` registers on the `stnd:mcp:register` hook. The two filesystem auditors (`stnd_audit_app`, `stnd_audit_module`) are local-only: a Worker has no disk.
+The Standard MCP Server is deployed live on edge Cloudflare Workers via `stnd.build`. The HTTP transport is the shared [`@stnd/modules/mcp`](../modules/mcp/README.md) module; this package only supplies the knowledge, as `frameworkProvider` (`@stnd/mcp/provider`), which `stnd.build` declares on the `stnd:agents:register` hook (the [agent contract](../modules/agents/README.md)), so `/api/mcp` serves it and `/llms.txt` names its tools. The two filesystem auditors (`stnd_audit_app`, `stnd_audit_module`) are local-only: a Worker has no disk.
 
 - **Endpoint URL**: `https://stnd.build/api/mcp`
 - **Supported Transports**: SSE (`text/event-stream` via GET) & JSON-RPC 2.0 (via POST) with full CORS headers.

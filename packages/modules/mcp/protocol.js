@@ -1,16 +1,11 @@
 /**
  * MCP protocol — the transport-free JSON-RPC 2.0 dispatcher behind `/api/mcp`.
  *
- * Knows nothing about any site. It serves whatever *providers* the modules
- * register on the `stnd:mcp:register` hook. A provider is plain data:
- *
- *   {
- *     resources: [{ uri, name, description?, mimeType?, read: async () => string | object }],
- *     tools:     [{ name, description, inputSchema, call: async (args) => string | object }],
- *   }
- *
- * `read` and `call` may return a string (sent as-is) or any value (sent as
- * pretty JSON). Pure: no Astro, no virtual modules, so it is testable alone.
+ * Knows nothing about any site. It serves the *providers* modules register
+ * on `stnd:agents:register` (the contract: ../agents/contract.js): every
+ * resource that has `read`, and every tool. `read` and `call` may return a
+ * string (sent as-is) or any value (sent as pretty JSON). Pure: no Astro, no
+ * virtual modules, so it is testable alone.
  */
 
 export const PROTOCOL_VERSION = "2024-11-05";
@@ -30,6 +25,7 @@ export function mergeProviders(providers) {
   const tools = new Map();
   for (const provider of providers.flat().filter(Boolean)) {
     for (const resource of provider.resources || []) {
+      if (typeof resource.read !== "function" || !resource.uri) continue;
       if (resources.has(resource.uri)) {
         throw new Error(`[stnd:mcp] resource "${resource.uri}" is registered twice`);
       }
@@ -72,9 +68,9 @@ export function createDispatcher({ providers, serverInfo }) {
 
       case "resources/list":
         return ok(id, {
-          resources: [...resources.values()].map(({ uri, name, description, mimeType }) => ({
+          resources: [...resources.values()].map(({ uri, title, name, description, mimeType }) => ({
             uri,
-            name,
+            name: title || name || uri,
             description,
             mimeType: mimeType || "application/json",
           })),

@@ -2,8 +2,9 @@
  * The Standard framework's knowledge, as an MCP provider.
  *
  * Plain data + handlers, no transport and no filesystem: safe on Cloudflare
- * Workers. A site serves it by registering it on the `stnd:mcp:register` hook
- * of `@stnd/modules/mcp` (stnd.build does). The filesystem auditors
+ * Workers. It follows the agent contract (`@stnd/modules/agents/contract`): a
+ * site declares it on the `stnd:agents:register` hook, then `/api/mcp` serves
+ * it and `/llms.txt` names it (stnd.build does both). The filesystem auditors
  * (`stnd_audit_app`, `stnd_audit_module`) stay in the local stdio server.
  */
 import { LAWS, CONVENTIONS } from "@stnd/diagnostics/laws";
@@ -18,6 +19,9 @@ import { lintMarkdown } from "./auditors/markdown-auditor.js";
 const includes = (value, q) => String(value || "").toLowerCase().includes(q);
 
 export const frameworkProvider = {
+  section: "Standard framework (MCP)",
+  text: "The framework's laws, tokens, utilities, hooks, crafts and cookbook as MCP resources (stnd://…), and its linters as MCP tools, on the endpoint above.",
+  order: -5,
   resources: [
     {
       uri: "stnd://framework/laws",
