@@ -68,9 +68,9 @@ export async function getUserStorageUsage(
 
   const row = await db
     .prepare(
-      // The ledger: one row per file the owner uploaded, with its real size.
-      // (attachments.size was never filled in, so the old sum was always 0.)
-      `SELECT COALESCE(SUM(size), 0) AS total_size FROM assets WHERE owner_id = ?`,
+      // The ledger: one row per active file the owner uploaded, with its real size.
+      // Files already marked orphaned_at (pending nightly sweep) no longer count against quota.
+      `SELECT COALESCE(SUM(size), 0) AS total_size FROM assets WHERE owner_id = ? AND orphaned_at IS NULL`,
     )
     .bind(userId)
     .first();

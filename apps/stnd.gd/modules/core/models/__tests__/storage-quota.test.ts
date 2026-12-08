@@ -119,6 +119,25 @@ describe("StorageQuota", () => {
       expect(usage.formattedQuota).toBe("1 GB");
     });
 
+    it("excludes orphaned assets pending nightly sweep from quota calculation", async () => {
+      let capturedSql = "";
+      const db = {
+        prepare(sql: string) {
+          if (sql.includes("FROM assets")) capturedSql = sql;
+          return {
+            bind() {
+              return {
+                first: async () => ({ total_size: 128, notes_count: 1 }),
+              };
+            },
+          };
+        },
+      };
+
+      await getUserStorageUsage(db as any, "user-1", "free");
+      expect(capturedSql).toContain("orphaned_at IS NULL");
+    });
+
     it("returns correct formatted string for paid tier and counts notes", async () => {
       const db = {
         prepare: vi.fn((sql: string) => ({
