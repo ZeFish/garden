@@ -1,0 +1,156 @@
+---
+/**
+ * status.astro — Public Service Health & Platform Metrics (T42)
+ *
+ * Displays live operational status for D1, R2, Vectorize, Workers AI (Hyphe),
+ * and aggregate public platform metrics without exposing private user data.
+ */
+export const prerender = false;
+
+import Base from "@modules/core/layouts/Base.astro";
+import Footer from "@modules/core/layouts/Footer.astro";
+
+const { root } = Astro.locals;
+const env = root?.env as Record<string, any> | undefined;
+
+let dbOk = false;
+let publicNotes = 0;
+let gardeners = 0;
+let lastSweepAt: string | null = null;
+
+if (root?.db) {
+  try {
+    const notesRow = await root.db
+      .prepare(
+        `SELECT COUNT(*) AS count FROM notes WHERE visibility = 'public' AND composted = 0`,
+      )
+      .first();
+    const usersRow = await root.db
+      .prepare(`SELECT COUNT(*) AS count FROM "user"`)
+      .first();
+    publicNotes = Number(notesRow?.count || 0);
+    gardeners = Number(usersRow?.count || 0);
+    dbOk = true;
+
+    try {
+      const logRow = await root.db
+        .prepare(
+          `SELECT ran_at FROM maintenance_logs ORDER BY ran_at DESC LIMIT 1`,
+        )
+        .first();
+      lastSweepAt = logRow?.ran_at ? String(logRow.ran_at) : null;
+    } catch {
+      // maintenance_logs table optional in local dev
+    }
+  } catch {
+    dbOk = false;
+  }
+}
+
+const r2Ok = Boolean(root?.bucket);
+const hypheDisabled = env?.HYPHE_DISABLED === "true";
+const aiOk = !hypheDisabled && Boolean(env?.AI);
+const vectorizeOk = !hypheDisabled && Boolean(env?.VECTORIZE);
+
+const services = [
+  {
+    name: "Edge Runtime & CDN",
+    detail: "Cloudflare Workers",
+    status: "Operational",
+  },
+  {
+    name: "Database (D1)",
+    detail: "Notes, links, accounts",
+    status: dbOk ? "Operational" : "Degraded",
+  },
+  {
+    name: "Object Storage (R2)",
+    detail: "Attachments, galleries, backups",
+    status: r2Ok ? "Operational" : "Unavailable",
+  },
+  {
+    name: "Hyphe AI & Vectorize",
+    detail: "Optional semantic search",
+    status: hypheDisabled
+      ? "Paused"
+      : aiOk && vectorizeOk
+        ? "Operational"
+        : "Standby",
+  },
+];
+
+const checkedAt = new Date().toISOString().replace("T", " ").slice(0, 19) + " UTC";
+---
+
+<Base
+  title="Service Status — Standard Garden"
+  description="Live operational status and public platform metrics for Standard Garden."
+>
+  <main class="container narrow prose rhythm py-6">
+    <header>
+      <p class="font-monospace text-3xs uppercase text-muted mb-half">
+        Platform Health
+      </p>
+      <h1 class="mt-0 mb-1">Service Status</h1>
+      <p class="lead text-muted mt-0">
+        {dbOk
+          ? "All core publishing and reading services are operational."
+          : "Core database connectivity is currently degraded."}
+      </p>
+    </header>
+
+    <section aria-label="Aggregate metrics">
+      <h2>Public Metrics</h2>
+      <table>
+        <tbody>
+          <tr>
+            <th>Public Notes Hosted</th>
+            <td class="font-monospace">{publicNotes.toLocaleString("en-US")}</td>
+          </tr>
+          <tr>
+            <th>Registered Gardeners</th>
+            <td class="font-monospace">{gardeners.toLocaleString("en-US")}</td>
+          </tr>
+          <tr>
+            <th>Last Nightly Compost Sweep</th>
+            <td class="font-monospace">{lastSweepAt || "Scheduled daily 04:00 UTC"}</td>
+          </tr>
+          <tr>
+            <th>Checked At</th>
+            <td class="font-monospace">{checkedAt}</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section aria-label="Service components">
+      <h2>Components</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Component</th>
+            <th>Role</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            services.map((svc) => (
+              <tr>
+                <td><strong>{svc.name}</strong></td>
+                <td class="text-muted">{svc.detail}</td>
+                <td class="font-monospace">{svc.status}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </section>
+
+    <p class="text-sm text-muted">
+      Notice an issue? Email <a href="mailto:hello@standard.garden">hello@standard.garden</a>.
+    </p>
+  </main>
+
+  <Footer />
+</Base>

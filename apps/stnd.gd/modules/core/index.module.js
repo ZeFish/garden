@@ -58,6 +58,7 @@ export default {
   },
   routes: [
     { path: "/", entrypoint: "routes/index.astro" },
+    { path: "/status", entrypoint: "routes/status.astro" },
     { path: "/404", entrypoint: "routes/404.astro" },
     {
       path: "/dynamic-theme.css",

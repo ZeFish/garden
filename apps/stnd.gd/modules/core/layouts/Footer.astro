@@ -20,6 +20,14 @@ const isPersonalDomain = root?.garden?.isPersonal ?? false;
     <a href="/terms" data-astro-prefetch>Terms</a>
     <span class="muted opacity-40">&middot;</span>
     <a href="/privacy" data-astro-prefetch>Privacy</a>
+    {
+      !isPersonalDomain && (
+        <>
+          <span class="muted opacity-40">&middot;</span>
+          <a href="/status" data-astro-prefetch>Status</a>
+        </>
+      )
+    }
     <span class="muted opacity-40">&middot;</span>
     <a href="mailto:hello@standard.garden">Contact</a>
   </div>
