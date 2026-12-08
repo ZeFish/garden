@@ -1,0 +1,33 @@
+{
+  "name": "@stnd/garden",
+  "version": "0.1.0",
+  "description": "Standard Garden CLI — publish, unpublish, sync, and compile Markdown notes to HTML.",
+  "type": "module",
+  "bin": {
+    "garden": "./bin/garden.js"
+  },
+  "keywords": [
+    "standard-garden",
+    "obsidian",
+    "digital-garden",
+    "markdown",
+    "cli"
+  ],
+  "homepage": "https://standard.garden",
+  "author": "Francis Fontaine",
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.js && node bin/garden.js help"
+  },
+  "dependencies": {
+    "@stnd/press": "workspace:*",
+    "@stnd/themes": "workspace:*",
+    "@stnd/utils": "workspace:*"
+  }
+}
