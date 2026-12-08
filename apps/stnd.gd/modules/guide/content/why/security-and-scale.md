@@ -30,7 +30,15 @@ This is why the Standard Garden does not live on a single server. It lives in th
 
 We do not host the garden in one physical location. Instead, we scatter its seeds across Cloudflare's global edge network. When a reader in Tokyo asks for a note, the garden blooms in Tokyo. When a writer in Montreal publishes an annual, the roots anchor in Montreal. 
 
-This organic scaling means the garden can support ten or ten thousand wanderers simultaneously without a single server sweating. The load is distributed naturally, like water absorbing into a vast forest floor. 
+This organic scaling means the garden can support ten or ten thousand wanderers simultaneously without a single server sweating. The load is distributed naturally, like water absorbing into a vast forest floor.
+
+```mermaid
+flowchart LR
+  Vault["Obsidian Vault (Local .md)"] -->|One-click sync| Worker["Cloudflare Workers (Edge SSR)"]
+  Worker --> D1["D1 (Metadata, Links, Accounts)"]
+  Worker --> R2["R2 (Images, Backups, Exports)"]
+  Worker --> Out["HTML / RSS / /mcp / Mycelium"]
+```
 
 ## Weathering the Storm (Security)
 
