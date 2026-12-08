@@ -1,3 +1,21 @@
+---
+title: Standard Voice (Obsidian)
+aliases:
+  - obsidian-standard-voice
+created: 2026-11-22
+modified: 2026-12-08
+maturity: sprout
+mode: read
+publish: false
+status: active
+tags:
+  - project
+  - obsidian
+theme: maker
+type: project
+visibility: private
+---
+
 # Standard Voice
 
 Lightweight Obsidian plugin with two focused gestures:

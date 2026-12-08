@@ -63,4 +63,30 @@ describe("Hyphe and private notes", () => {
       expect(upsert).toHaveBeenCalledTimes(1);
     }
   });
+
+  it("never indexes a password-protected note, even for a Pro account with private Hyphe enabled", async () => {
+    const { root, upsert, deleteByIds, run } = makeRoot({
+      tier: "paid",
+      settings: { profileDefaults: { "garden-hyphe-private": true } },
+    });
+    const v = await Note._syncEmbedding(root, "n1", "u1", "public", "locked secret", true);
+    expect(v).toBeNull();
+    expect(run).not.toHaveBeenCalled();
+    expect(upsert).not.toHaveBeenCalled();
+    expect(deleteByIds).toHaveBeenCalledWith(["n1"]);
+  });
+
+  it("never indexes any note when garden-hyphe is turned off for the account", async () => {
+    for (const visibility of ["public", "unlisted", "private"]) {
+      const { root, upsert, deleteByIds, run } = makeRoot({
+        tier: "paid",
+        settings: { profileDefaults: { "garden-hyphe": false, "garden-hyphe-private": true } },
+      });
+      const v = await Note._syncEmbedding(root, "n1", "u1", visibility, "opt-out note");
+      expect(v).toBeNull();
+      expect(run).not.toHaveBeenCalled();
+      expect(upsert).not.toHaveBeenCalled();
+      expect(deleteByIds).toHaveBeenCalledWith(["n1"]);
+    }
+  });
 });

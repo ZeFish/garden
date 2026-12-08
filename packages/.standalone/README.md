@@ -2,7 +2,7 @@
 
 > A meta-framework for building content sites on Astro — where design decisions live in one place and travel everywhere.
 
-Standard is the framework layer under [stnd.build](https://stnd.build) and [standard.garden](https://standard.garden). It exists because most content sites re-solve the same problems badly: typography drifts between surfaces, features get tangled across folders, and the design system stops matching the site the week after it ships.
+Standard is the framework layer under [stnd.build](https://stnd.build), [standard.garden](https://standard.garden), [reveal.photos](https://reveal.photos), and [francisfontaine.com](https://francisfontaine.com). Designed and built by [Francis Fontaine](https://francisfontaine.com). It exists because most content sites re-solve the same problems badly: typography drifts between surfaces, features get tangled across folders, and the design system stops matching the site the week after it ships.
 
 This repository mirrors three packages from a larger private monorepo. It is published so the architecture can be read, not because it is a turnkey product.
 
@@ -22,7 +22,7 @@ This repository mirrors three packages from a larger private monorepo. It is pub
 
 ```
 Layer 3: User overrides (per-note frontmatter tokens)   ← applies last, always wins
-Layer 2: Themes (tokens.yaml + theme.scss per theme)    ← authored once, compiled to every target
+Layer 2: Themes (<name>.md with type: theme)            ← authored once in Markdown, compiled to every target
 Layer 1: Adapter (app-specific DOM mapping)             ← mapping only: no colors, no sizes, no spacing
 Layer 0: Framework (the scale, the rhythm, the rules)   ← the same compiled CSS everywhere
 ```

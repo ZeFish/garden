@@ -74,30 +74,59 @@
     </div>
   </div>
 
-  <h4 class="section-title">Hyphe (IA) et vos notes privées</h4>
+  <h4 class="section-title">Hyphe (IA) & Confidentialité</h4>
   <div class="settings-group">
     <div class="settings-row">
       <div class="row-label">
-        <span class="title">Hyphe lit mes notes privées</span>
+        <span class="title">Activer Hyphe (IA sémantique)</span>
         <span class="subtitle">
-          {proSettings.gardenHyphePrivate
-            ? "Hyphe peut chercher dans vos notes privées, pour vous seul. Aucune autre personne ne les voit dans ses réponses."
-            : "Désactivé : vos notes privées n'entrent jamais dans l'IA. Seules vos notes publiques et non listées sont lues. Tout tourne sur Cloudflare."}
+          {proSettings.gardenHyphe
+            ? "Actif : vos notes publiques et non listées sont vectorisées sur Cloudflare Workers AI (aucun tiers, aucun entraînement)."
+            : "Désactivé : aucune de vos notes n'est envoyée à l'IA et vos vecteurs existants sont supprimés de l'index."}
         </span>
       </div>
       <div class="row-control">
         <button
           type="button"
           class="apple-switch"
-          data-active={proSettings.gardenHyphePrivate ? "" : undefined}
+          data-active={proSettings.gardenHyphe ? "" : undefined}
           disabled={isSavingProSetting}
-          onclick={() => onToggleProSetting("gardenHyphePrivate", !proSettings.gardenHyphePrivate)}
-          aria-label="Basculer la lecture des notes privées par Hyphe"
+          onclick={() => onToggleProSetting("gardenHyphe", !proSettings.gardenHyphe)}
+          aria-label="Activer ou désactiver Hyphe (IA) pour tout le compte"
         >
           <span class="apple-switch-thumb"></span>
         </button>
       </div>
     </div>
+
+    {#if proSettings.gardenHyphe}
+      <div class="settings-row">
+        <div class="row-label">
+          <span class="title">Hyphe lit mes notes privées</span>
+          <span class="subtitle">
+            {proSettings.gardenHyphePrivate
+              ? "Hyphe peut chercher dans vos notes privées, pour vous seul. Aucune autre personne ne les voit dans ses réponses."
+              : "Désactivé : vos notes privées et protégées par mot de passe n'entrent jamais dans l'IA. Seules vos notes publiques et non listées sont lues."}
+          </span>
+        </div>
+        <div class="row-control">
+          {#if isPro}
+            <button
+              type="button"
+              class="apple-switch"
+              data-active={proSettings.gardenHyphePrivate ? "" : undefined}
+              disabled={isSavingProSetting}
+              onclick={() => onToggleProSetting("gardenHyphePrivate", !proSettings.gardenHyphePrivate)}
+              aria-label="Basculer la lecture des notes privées par Hyphe"
+            >
+              <span class="apple-switch-thumb"></span>
+            </button>
+          {:else}
+            <span class="code-badge">Pro</span>
+          {/if}
+        </div>
+      </div>
+    {/if}
   </div>
 
   <h4 class="section-title">Réseau Mycelium & Découvrabilité</h4>

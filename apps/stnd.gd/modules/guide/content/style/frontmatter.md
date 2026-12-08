@@ -81,6 +81,7 @@ Your essay begins here.
 | `garden-avatar` | image URL or vault path | — | Your avatar (root note only). |
 | `garden-domain` | domain name | — | Your custom domain (root note only). Provisioned when the root note is published. |
 | `garden-mycelium` | boolean | `true` | Set to `false` to stay out of the community directory and daily feed (root note only). |
+| `garden-hyphe` | boolean | `true` | Set to `false` to turn off Hyphe (the AI) completely for your account and remove all your vectors from the index (available on free and Pro accounts, root note only). |
 | `garden-hyphe-private` | boolean | `false` | Pro. Set to `true` to let Hyphe (the AI) also read your private notes, for you alone (root note only). |
 | `garden-launcher` | boolean | `true` | Set to `false` to remove the command Launcher for visitors of your garden (root note only). |
 | `garden-url` | URL string | — | Stamped automatically by the Obsidian plugin upon successful publication. |

@@ -19,7 +19,9 @@ Our code, our interfaces, and our documentation speak with the same intentional 
 
 | Term | Definition | Manifestation in Code |
 |---|---|---|
-| **The Garden** | The living place and web sanctuary where thoughts are planted and read (`standard.garden` / `stnd.gd`). | `apps/stnd.gd` |
+| **The Garden** | The living place and web sanctuary where thoughts are planted and read (`standard.garden`; `stnd.gd` is reserved for permanent short links). | `apps/stnd.gd` |
+| **Garden Plugin** | The official Obsidian plugin that publishes and syncs local notes to `standard.garden` in one click. | `apps/obsidian-standard-garden` |
+| **Chisel** | Optional companion Obsidian plugin focused purely on local reading and writing comfort (Zen mode, typography, media). | `apps/obsidian-chisel` |
 | **The Standard** | The underlying architectural specification: tokens, typography scales, frontmatter contracts, and DOM standards. | `stnd.build` & `packages/*` |
 | **The Studio** | Utopie Studio — the human creators, researchers, and craftspeople behind the system. | `utopie.studio` |
 | **The Press** | The typographic rendering engine: turns raw local Markdown into classical, balanced web pages. | `@stnd/press` |
@@ -33,9 +35,11 @@ Our code, our interfaces, and our documentation speak with the same intentional 
 | Term | Definition | Manifestation in Code |
 |---|---|---|
 | **Annual** | An anonymous note planted without an account. It blooms fiercely, lives for 7 days, and naturally returns to the soil. | Route `/a/{nano_id}`, `expires_at` |
-| **Perennial** | A note tended by a registered gardener. It puts down deep roots, survives winters, and accumulates backlinks over time. | User account, tier `paid` ($4/mo) |
+| **Perennial** | A permanent note tended by a registered gardener (free or Pro). It puts down deep roots, survives winters, and accumulates backlinks over time. | User account (unlimited notes) |
 | **Compost** | The natural return to the earth: an automated daily cycle that permanently purges expired notes, attachments, and index entries. | Autonomous worker cron at 04:00 UTC |
-| **Seed / Sprout / Tree** | The maturation stages of an evolving thought in a gardener's local vault. | Frontmatter `maturity:` |
+| **Seed / Sprout / Tree** | The maturation stages of an evolving thought in a gardener's local vault (equivalent to the digital garden community's *seedling / budding / evergreen*). | Frontmatter `maturity:` |
+
+> **In everyday digital garden terms:** **Standard Garden** is the publishing service, the **Garden plugin** handles one-click publishing from Obsidian, and **Chisel** is the optional companion plugin for local writing comfort. Inside your garden, an **Annual** is a 7-day temporary draft, a **Perennial** is a permanent note, and `maturity: seed | sprout | tree` maps directly to *seedling / budding / evergreen*.
 
 ---
 

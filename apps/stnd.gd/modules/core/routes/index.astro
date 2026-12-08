@@ -32,6 +32,8 @@ let profileHtml: string | undefined;
 let profileTitle: string | undefined;
 let profileTheme: string | undefined;
 let profileStyle: string | undefined;
+let profileLayout: string | undefined;
+let profileCssClasses: string | string[] | undefined;
 let ownerNotes: any[] = [];
 let hideLayout = false;
 let customBrand: string | null = null;
@@ -60,6 +62,8 @@ if (owner) {
       profileHtml = rendered?.html || undefined;
       profileTheme = rendered?.meta?.theme || undefined;
       profileStyle = profileNote.inlineStyle || undefined;
+      profileLayout = profileNote.raw?.frontmatter?.layout || undefined;
+      profileCssClasses = profileNote.raw?.frontmatter?.cssclasses || undefined;
       // The home IS this note: tell the client, so ::edit has a target here.
       profileNoteRef = {
         nano_id: profileNote.raw.nano_id,
@@ -91,6 +95,9 @@ const titleOverride =
   owner ? (
     <Base
       title={titleOverride}
+      page="index"
+      layout={profileLayout}
+      cssclasses={profileCssClasses}
       theme={profileTheme}
       inlineStyle={profileStyle}
       hideLayout={hideLayout}
@@ -189,7 +196,7 @@ const titleOverride =
               <p class="text-sm text-muted">
                 Found a thought worth keeping? Adopt your note in a single click with passwordless Passkey or Email. It stays forever at <code>standard.garden/@you/title</code>.
               </p>
-              <div class="growth-meta mt">1-click adoption &middot; Free forever</div>
+              <div class="growth-meta mt">1-click adoption &middot; Free account</div>
             </div>
 
             <div class="card growth-card">
@@ -280,7 +287,7 @@ const titleOverride =
                               <div class="card">
                                 <h4>Hyphe Semantic AI</h4>
                                 <p class="text-sm text-muted">
-                                  An attentive AI thinker grounded solely in your published knowledge, discovering unexpected connections between ideas.
+                                  An attentive AI thinker grounded solely in your published knowledge, discovering unexpected connections between ideas. Runs on Cloudflare Workers AI only, never reads private or locked notes by default, never trains models, and can be switched off per account.
                                 </p>
                               </div>
 
@@ -452,7 +459,7 @@ const titleOverride =
                 <h3 class="mt-2 mb-2">Explorer</h3>
                 <div class="tier-price">
                   <span class="price-amount font-serif bold">Free</span>
-                  <span class="text-xs text-muted"> / forever</span>
+                  <span class="text-xs text-muted"> / unlimited notes</span>
                 </div>
                 <p class=" text-muted mb-2">For slow web thinkers and note-taking craftspeople.</p>
                 <ul class=" feature">
@@ -461,8 +468,8 @@ const titleOverride =
                     <Icon icon="obsidian" width="14px" height="14px" />
                     <span>&nbsp;Obsidian vault sync</span>
                   </li>
-                  <li>Backlinks & Mycelium network</li>
-                  <li>Permanent public notes</li>
+                  <li>Unlimited permanent public notes &amp; 1 GB storage</li>
+                  <li>Backlinks &amp; Mycelium network</li>
                 </ul>
               </div>
               <div class="flex-col gap-0 mt-2">
@@ -506,6 +513,9 @@ const titleOverride =
           <a href="mailto:hello@standard.garden" class="btn outline">
             Write to us &middot; hello@standard.garden
           </a>
+          <p class="text-xs text-muted mt-2">
+            Built on <a href="https://stnd.build">Standard</a> &middot; Cloudflare Edge &middot; by <a href="https://francisfontaine.com">Francis Fontaine</a>
+          </p>
         </section>
       </main>
 

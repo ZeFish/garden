@@ -664,6 +664,9 @@ export const actions = {
               : true,
           gardenBrand: profileDefaults["garden-brand"] ?? null,
           gardenFavicon: profileDefaults["garden-favicon"] ?? null,
+          gardenHyphe:
+            profileDefaults["garden-hyphe"] !== false &&
+            profileDefaults["garden-hyphe"] !== "false",
           gardenHyphePrivate:
             profileDefaults["garden-hyphe-private"] === true ||
             profileDefaults["garden-hyphe-private"] === "true",
@@ -683,6 +686,7 @@ export const actions = {
       gardenLauncher: z.boolean().optional(),
       gardenBrand: z.union([z.string(), z.boolean(), z.null()]).optional(),
       gardenFavicon: z.union([z.string(), z.null()]).optional(),
+      gardenHyphe: z.boolean().optional(),
       gardenHyphePrivate: z.boolean().optional(),
     }),
     handler: async (input, context) => {
@@ -693,7 +697,15 @@ export const actions = {
       const AuthorModel = (await import("./Author")).default;
       const author = new AuthorModel(root, root.user.raw as any);
 
-      if (!author.raw.isPaying) {
+      const touchesProOnly =
+        input.gardenMycelium !== undefined ||
+        input.mycelium !== undefined ||
+        input.gardenLauncher !== undefined ||
+        input.gardenBrand !== undefined ||
+        input.gardenFavicon !== undefined ||
+        input.gardenHyphePrivate !== undefined;
+
+      if (touchesProOnly && !author.raw.isPaying) {
         throw new Error("Fonctionnalité réservée aux membres Standard Pro");
       }
 
@@ -709,6 +721,11 @@ export const actions = {
         delete profileDefaults.mycelium; // Clean up old un-prefixed key
         updatesForFrontmatter["garden-mycelium"] = targetMycelium;
         updatesForFrontmatter.mycelium = null; // Clean up legacy key in root note frontmatter
+      }
+
+      if (input.gardenHyphe !== undefined) {
+        profileDefaults["garden-hyphe"] = input.gardenHyphe;
+        updatesForFrontmatter["garden-hyphe"] = input.gardenHyphe;
       }
 
       if (input.gardenHyphePrivate !== undefined) {
@@ -737,8 +754,13 @@ export const actions = {
       // 2. Synchronize root note frontmatter so Obsidian sync reflects it
       await syncRootNoteFrontmatter(root, author.raw.id, updatesForFrontmatter);
 
-      // Hyphe and private notes: the setting is saved, now the index follows.
-      if (input.gardenHyphePrivate !== undefined) {
+      // Hyphe account-level or private-note toggle: bring the index in line.
+      if (input.gardenHyphe !== undefined) {
+        const { Note: NoteModel } = await import("./Note");
+        root.waitUntil(
+          NoteModel.reindexAccountForHyphe(root, author.raw.id, input.gardenHyphe),
+        );
+      } else if (input.gardenHyphePrivate !== undefined) {
         const { Note: NoteModel } = await import("./Note");
         root.waitUntil(
           NoteModel.reindexPrivateForHyphe(root, author.raw.id, input.gardenHyphePrivate),
@@ -748,6 +770,9 @@ export const actions = {
       return {
         success: true,
         data: {
+          gardenHyphe:
+            profileDefaults["garden-hyphe"] !== false &&
+            profileDefaults["garden-hyphe"] !== "false",
           gardenHyphePrivate: profileDefaults["garden-hyphe-private"] === true,
           gardenMycelium: profileDefaults["garden-mycelium"],
           mycelium: profileDefaults["garden-mycelium"],

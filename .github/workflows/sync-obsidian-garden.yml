@@ -173,8 +173,16 @@ jobs:
             SHOULD_BUMP=true
             BUMP_TYPE="$BUMP_INPUT"
           elif [ "$BUMP_INPUT" = "auto" ] && [ "$RELEASE_EXISTS" = "true" ] && [ "$HAS_DIFF" = "true" ]; then
-            SHOULD_BUMP=true
-            BUMP_TYPE="patch"
+            # Only auto-bump and cut a release when there are user-facing changelog entries
+            # (manual workflow_dispatch with patch/minor/major still forces a bump).
+            if node scripts/changelog-section.mjs plugin "0.0.0" \
+                 --since-grep '^chore\(obsidian-garden\): release v' \
+                 --skip-empty >/dev/null 2>&1; then
+              SHOULD_BUMP=true
+              BUMP_TYPE="patch"
+            else
+              echo "No user-facing changelog entries since last release; skipping auto-bump and empty release."
+            fi
           fi
 
           if [ "$SHOULD_BUMP" = "true" ]; then

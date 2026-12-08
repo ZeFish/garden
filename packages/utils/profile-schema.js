@@ -53,6 +53,7 @@ export const STRUCTURAL_KEYS = [
   "garden-favicon", // image URL used as the site icon, replacing the default set
   "garden-mycelium", // mycelium network opt-in/opt-out
   "garden-launcher", // false → opt garden out of the Launcher for visitors
+  "garden-hyphe", // false → disable Hyphe AI indexing and search for the entire account (free + Pro)
   "garden-hyphe-private", // Pro: true → Hyphe also reads this author's private notes (for them alone)
 ];
 
@@ -60,6 +61,7 @@ export const STRUCTURAL_KEYS = [
 const BOOLEAN_STRUCTURAL_KEYS = new Set([
   "garden-mycelium",
   "garden-launcher",
+  "garden-hyphe",
   "garden-hyphe-private",
 ]);
 

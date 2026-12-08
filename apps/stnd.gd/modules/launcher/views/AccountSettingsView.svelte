@@ -67,12 +67,13 @@
   // Stripe & Billing States
   let stripeLoading = $state(false);
 
-  // Pro Settings (Mycelium, Launcher, Brand)
+  // Pro & Hyphe Settings (Mycelium, Launcher, Brand, Hyphe)
   let proSettings = $state({
     gardenMycelium: true,
     gardenLauncher: true,
     gardenBrand: null,
     gardenFavicon: null,
+    gardenHyphe: true,
     gardenHyphePrivate: false,
   });
   let isLoadingProSettings = $state(false);
@@ -364,6 +365,7 @@
           gardenLauncher: data.data.gardenLauncher ?? true,
           gardenBrand: data.data.gardenBrand,
           gardenFavicon: data.data.gardenFavicon,
+          gardenHyphe: data.data.gardenHyphe ?? true,
           gardenHyphePrivate: data.data.gardenHyphePrivate ?? false,
         };
       }
@@ -375,7 +377,7 @@
   }
 
   async function handleToggleProSetting(key, nextVal) {
-    if (!isPro) return;
+    if (!isPro && key !== "gardenHyphe") return;
     const previous = proSettings[key];
     proSettings[key] = nextVal;
     isSavingProSetting = true;

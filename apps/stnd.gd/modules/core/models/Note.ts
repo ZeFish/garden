@@ -53,8 +53,10 @@ import {
   resolveLinks,
 } from "./note/links";
 import {
+  hypheEnabled,
   hypheMayReadPrivate,
   syncEmbedding,
+  reindexAccountForHyphe,
   reindexPrivateForHyphe,
   storeEmbedding,
   deleteEmbedding,
@@ -874,8 +876,10 @@ export class Note extends StandardModel<NoteData, Root> {
    * are on Pro and switched `garden-hyphe-private` on. Everyone else: private
    * notes never reach the AI. Public (and unlisted) notes always can.
    */
+  static hypheEnabled = hypheEnabled;
   static hypheMayReadPrivate = hypheMayReadPrivate;
   static _syncEmbedding = syncEmbedding;
+  static reindexAccountForHyphe = reindexAccountForHyphe;
   static reindexPrivateForHyphe = reindexPrivateForHyphe;
   static _storeEmbedding = storeEmbedding;
   static _deleteEmbedding = deleteEmbedding;

@@ -89,7 +89,7 @@ Standard Garden honors the need for quiet focus. If you publish on a custom doma
 
 - **Where:** everything runs on Cloudflare's own AI (Workers AI), the company that already hosts Standard Garden. No third-party AI service is involved, and no model is trained on your notes.
 - **What it stores:** a vector, a list of numbers, per note, so that similar ideas can be found. The text itself stays in your garden.
-- **Which notes:** public and unlisted notes. **Private notes never reach the AI.** On Pro, the setting *Hyphe reads my private notes* (`garden-hyphe-private: true` in your root note) lets Hyphe also search them, for you alone: nobody else sees an answer drawn from your private notes.
+- **Which notes:** public and unlisted notes. **Private and password-protected notes never reach the AI.** You can also turn Hyphe off completely for your entire account (`garden-hyphe: false` in your root note, or via Account Settings -> My Garden) on both free and Pro plans, which removes all existing vectors from the index. On Pro, the setting *Hyphe reads my private notes* (`garden-hyphe-private: true` in your root note) lets Hyphe also search private notes, for you alone: nobody else sees an answer drawn from your private notes.
 - **Leaving the Mycelium:** with `garden-mycelium: false`, your notes stay in your own Hyphe but are never used to answer anyone else's question.
 - **When you ask it a question about a note** (for example *Inquire* in the editor), that note's text is sent to the same Cloudflare AI to produce the questions, and is not kept.
 

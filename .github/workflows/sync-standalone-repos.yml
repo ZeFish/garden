@@ -48,6 +48,7 @@ jobs:
             sources: apps/reveal/src-tauri apps/reveal/src apps/reveal/modules apps/reveal/static apps/reveal/scripts apps/reveal/package.json apps/reveal/CHANGELOG.md apps/reveal/vite.config.js apps/reveal/svelte.config.js apps/reveal/jsconfig.json
             strip: 2
             seed: apps/reveal/.standalone
+            exclude: scripts/release.mjs scripts/publish.mjs
     steps:
       - name: Checkout monorepo
         uses: actions/checkout@v4
@@ -131,6 +132,7 @@ jobs:
           STRIP: ${{ matrix.strip }}
           TARGET: ${{ matrix.target }}
           SEED: ${{ matrix.seed }}
+          EXCLUDE: ${{ matrix.exclude || '' }}
         run: |
           set -eu
           git config --global user.name "github-actions[bot]"
@@ -144,6 +146,11 @@ jobs:
           # git archive ships tracked files only — build output and ignored files
           # never reach the public repo.
           git archive --format=tar HEAD ${SOURCES} | tar -xf - -C target-repo --strip-components="${STRIP}"
+
+          # Drop internal-only files (e.g. monorepo release/publish helpers) from the public mirror.
+          for rel in ${EXCLUDE}; do
+            rm -rf "target-repo/${rel}"
+          done
 
           # Carry over the package.json files rewritten above: they live in the
           # working tree, not in HEAD. Destination = source minus STRIP segments,

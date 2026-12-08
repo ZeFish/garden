@@ -96,7 +96,12 @@ export async function POST({ request, locals }: any) {
 
     // 3. Charger les notes sémantiques correspondantes, scopées à ce qui est accessible.
     const placeholders = candidateIds.map(() => "?").join(",");
-    const conditions = [`n.nano_id IN (${placeholders})`, "n.composted = 0"];
+    const conditions = [
+      `n.nano_id IN (${placeholders})`,
+      "n.composted = 0",
+      "n.password_hash IS NULL",
+      `COALESCE(json_extract(u.settings, '$.profileDefaults."garden-hyphe"'), 1) != 0`,
+    ];
     const queryParams: any[] = [...candidateIds];
 
     // Hyphe reads private notes only for an author on Pro who allowed it, and

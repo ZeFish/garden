@@ -6,10 +6,39 @@ import { getLinks } from "./links";
 const noteLog = Log({ scope: "Note" }) as any;
 
 /**
+ * Whether Hyphe AI is enabled for this account (default true).
+ * Any gardener (free or Pro) can turn Hyphe off completely via
+ * `settings.profileDefaults['garden-hyphe'] === false`.
+ */
+export async function hypheEnabled(
+  root: Root,
+  ownerId: string | null | undefined,
+): Promise<boolean> {
+  if (!ownerId || !root.db) return true;
+  try {
+    const row: any = await root.db
+      .prepare('SELECT settings FROM "user" WHERE id = ?')
+      .bind(ownerId)
+      .first();
+    if (!row) return true;
+    const settings =
+      typeof row.settings === "string"
+        ? JSON.parse(row.settings || "{}")
+        : row.settings || {};
+    const flag = settings?.profileDefaults?.["garden-hyphe"];
+    if (flag === false || flag === "false") return false;
+    return true;
+  } catch {
+    return true;
+  }
+}
+
+/**
  * Paid-tier gardeners can opt in to Hyphe indexing their private notes
  * (`settings.profileDefaults['garden-hyphe-private'] === true`). Free-tier
  * accounts and opt-out gardeners always return false so private or locked
- * notes never reach the AI. Public (and unlisted) notes always can.
+ * notes never reach the AI. Public (and unlisted) notes always can unless
+ * the account turned Hyphe off completely.
  */
 export async function hypheMayReadPrivate(
   root: Root,
@@ -26,6 +55,8 @@ export async function hypheMayReadPrivate(
       typeof row.settings === "string"
         ? JSON.parse(row.settings || "{}")
         : row.settings || {};
+    const enabledFlag = settings?.profileDefaults?.["garden-hyphe"];
+    if (enabledFlag === false || enabledFlag === "false") return false;
     const flag = settings?.profileDefaults?.["garden-hyphe-private"];
     return flag === true || flag === "true";
   } catch {
@@ -91,12 +122,56 @@ export async function syncEmbedding(
     await deleteEmbedding(root, noteId);
     return null;
   }
+  // Account-level opt-out: no note of this author reaches the AI.
+  if (ownerId && !(await hypheEnabled(root, ownerId))) {
+    await deleteEmbedding(root, noteId);
+    return null;
+  }
   if (visibility === "private" && !(await hypheMayReadPrivate(root, ownerId))) {
     await deleteEmbedding(root, noteId);
     return null;
   }
   if (!content || !content.trim()) return null;
   return storeEmbedding(root, noteId, content);
+}
+
+/**
+ * The author just switched Hyphe on or off for their entire account.
+ * Off -> every vector of their notes is removed from Vectorize.
+ * On  -> public/unlisted non-locked notes (and private if allowed) are reindexed.
+ */
+export async function reindexAccountForHyphe(
+  root: Root,
+  ownerId: string,
+  enabled: boolean,
+): Promise<void> {
+  const { db, vectorize } = root;
+  if (!db || !vectorize) return;
+  try {
+    const { results } = await db
+      .prepare(
+        "SELECT nano_id, visibility, content, password_hash FROM notes WHERE owner_id = ? AND composted = 0 ORDER BY updated_at DESC LIMIT 500",
+      )
+      .bind(ownerId)
+      .all();
+    const rows: any[] = results || [];
+    if (!enabled) {
+      for (let i = 0; i < rows.length; i += 100) {
+        await vectorize.deleteByIds(rows.slice(i, i + 100).map((r) => r.nano_id));
+      }
+      return;
+    }
+    const allowPrivate = await hypheMayReadPrivate(root, ownerId);
+    for (const r of rows) {
+      if (r.password_hash) continue;
+      if (r.visibility === "private" && !allowPrivate) continue;
+      if (r.content && String(r.content).trim()) {
+        await storeEmbedding(root, r.nano_id, r.content);
+      }
+    }
+  } catch (e) {
+    noteLog.warn("Account reindex for Hyphe failed", e);
+  }
 }
 
 /**

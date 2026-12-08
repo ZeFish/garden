@@ -1,3 +1,21 @@
+---
+title: Chisel (Obsidian)
+aliases:
+  - obsidian-chisel
+created: 2026-06-01
+modified: 2026-12-08
+maturity: tree
+mode: read
+publish: false
+status: active
+tags:
+  - project
+  - obsidian
+theme: maker
+type: project
+visibility: private
+---
+
 # Chisel — Artisan Toolkit for Obsidian
 
 [![Release](https://img.shields.io/github/v/release/ZeFish/obsidian-standard-chisel?include_prereleases&style=flat-square)](https://github.com/ZeFish/obsidian-standard-chisel/releases)

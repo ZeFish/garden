@@ -149,6 +149,7 @@
   }
 
   async function sendCode() {
+    if (loading) return;
     if (!email.includes("@")) return toast(t("invalidEmail"), "error");
     loading = true;
     try {
@@ -169,6 +170,7 @@
   }
 
   async function verifyCode() {
+    if (loading) return;
     if (code.length !== 6) return toast(t("codeLength"), "error");
     loading = true;
     try {

@@ -1,3 +1,22 @@
+---
+title: Standard Garden (Obsidian)
+aliases:
+  - obsidian-standard-garden
+created: 2026-06-01
+modified: 2026-12-08
+maturity: tree
+mode: read
+publish: false
+status: active
+tags:
+  - project
+  - obsidian
+  - garden
+theme: maker
+type: project
+visibility: private
+---
+
 # Standard Garden
 
 A publishing plugin built for **digital gardens** and quiet personal websites. Turn any Obsidian note into a fast, typeset web page in seconds, with no static site generator, no config files, and your vault kept as the source of truth.
