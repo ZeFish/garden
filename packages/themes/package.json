@@ -19,9 +19,9 @@
     "build:themes": "node _scripts/build.js"
   },
   "dependencies": {
-    "js-yaml": "^4.1.0"
+    "js-yaml": "^4.3.3"
   },
   "devDependencies": {
-    "wrangler": "^4.148.0"
+    "wrangler": "^4.171.1"
   }
 }

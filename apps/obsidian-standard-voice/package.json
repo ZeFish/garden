@@ -10,7 +10,7 @@
     "check": "pnpm test && node --check src/main.js"
   },
   "devDependencies": {
-    "esbuild": "^0.28.1",
+    "esbuild": "^0.28.2",
     "obsidian": "latest"
   },
   "license": "GPL-3.0"

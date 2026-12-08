@@ -11,13 +11,13 @@
   },
   "dependencies": {
     "html-to-md": "^0.8.8",
-    "mammoth": "^1.12.0",
-    "pdfjs-dist": "^6.1.200"
+    "mammoth": "^1.13.1",
+    "pdfjs-dist": "^6.5.438"
   },
   "publishConfig": {
     "access": "public"
   },
   "devDependencies": {
-    "wrangler": "^4.148.0"
+    "wrangler": "^4.171.1"
   }
 }

@@ -1,7 +1,7 @@
 {
   "name": "@stnd/mcp",
   "version": "0.1.0",
-  "description": "Standard Framework MCP Server \u2014 guides humans and AI with tokens, HTML utilities, hooks and architecture compliance audits",
+  "description": "Standard Framework MCP Server — guides humans and AI with tokens, HTML utilities, hooks and architecture compliance audits",
   "type": "module",
   "bin": {
     "stnd-mcp": "./bin/stnd-mcp.js"
@@ -49,10 +49,10 @@
     "test": "node tests/test-audit.js && node tests/test-crafts-cookbook.js"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.32.1",
+    "@modelcontextprotocol/sdk": "^1.32.2",
     "@stnd/diagnostics": "workspace:*",
     "@stnd/styles": "workspace:*",
-    "zod": "^3.24.2"
+    "zod": "^3.25.76"
   },
   "publishConfig": {
     "access": "public"

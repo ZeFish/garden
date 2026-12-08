@@ -17,17 +17,17 @@
     "./*": "./*"
   },
   "dependencies": {
-    "@better-auth/kysely-adapter": "1.6.22",
-    "@better-auth/passkey": "^1.6.22",
+    "@better-auth/kysely-adapter": "1.7.30",
+    "@better-auth/passkey": "^1.7.30",
     "@stnd/art": "workspace:*",
     "@stnd/icon": "workspace:*",
     "@stnd/log": "workspace:*",
     "@stnd/styles": "workspace:*",
     "@stnd/utils": "workspace:*",
-    "better-auth": "^1.6.22",
-    "kysely": "^0.29.2",
+    "better-auth": "^1.7.30",
+    "kysely": "^0.29.9",
     "kysely-d1": "^0.4.0",
-    "nanostores": "^1.4.0"
+    "nanostores": "^1.5.5"
   },
   "peerDependencies": {
     "astro": ">=5.0.0"
@@ -36,11 +36,11 @@
     "access": "public"
   },
   "devDependencies": {
-    "@sveltejs/vite-plugin-svelte": "^7.1.2",
-    "happy-dom": "^20.10.6",
-    "svelte": "5.57.2",
-    "vitest": "^4.1.9",
-    "wrangler": "^4.148.0"
+    "@sveltejs/vite-plugin-svelte": "^7.3.3",
+    "happy-dom": "^20.14.6",
+    "svelte": "5.60.2",
+    "vitest": "^4.1.12",
+    "wrangler": "^4.171.1"
   },
   "scripts": {
     "test": "node --test models/User.test.js && vitest run"

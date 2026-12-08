@@ -9,7 +9,7 @@
     "dev": "pnpm run build && (command -v obsidian >/dev/null && obsidian dev:console || true)"
   },
   "devDependencies": {
-    "esbuild": "^0.28.1",
+    "esbuild": "^0.28.2",
     "obsidian": "latest"
   },
   "license": "GPL-3.0"

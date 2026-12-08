@@ -15,12 +15,12 @@
   },
   "dependencies": {
     "@stnd/log": "workspace:*",
-    "markdown-it": "^14.2.0"
+    "markdown-it": "^14.3.3"
   },
   "publishConfig": {
     "access": "public"
   },
   "devDependencies": {
-    "wrangler": "^4.148.0"
+    "wrangler": "^4.171.1"
   }
 }

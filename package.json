@@ -8,11 +8,9 @@
     "check": "turbo run check && pnpm test:styles && pnpm lint:colors --ratchet && pnpm lint:markup --ratchet && pnpm check:core-routes && pnpm check:astro-boundaries && pnpm check:dead-refs && pnpm boundaries",
     "test": "pnpm test:styles && pnpm test:workarounds && pnpm -r test",
     "deploy:prod": "turbo run deploy:prod --filter=stnd-build --filter=stnd-gd --filter=reveal-photos --filter=utopie-studio --filter=bikeops",
-
     "sync:vault": "node scripts/sync-vault-assets.mjs",
     "watch:vault": "node scripts/sync-vault-assets.mjs --watch",
     "sync:ha": "bash homelab/scripts/mac/sync-ha.sh",
-
     "test:styles": "node --test tests/styles/*.test.mjs",
     "snapshot:styles": "node tests/styles/snapshot.mjs",
     "test:workarounds": "node --test tests/workarounds/static.test.mjs",
@@ -23,12 +21,10 @@
     "lint:colors": "node scripts/lint-colors.mjs",
     "lint:markup": "node scripts/lint-markup.mjs",
     "boundaries": "cd apps/stnd.gd && pnpm exec depcruise --config ../../.dependency-cruiser.cjs modules/",
-
     "format": "prettier --write \"**/*.{ts,tsx,md}\"",
     "upgrade": "pnpm update --interactive --recursive --latest",
     "clean:ports": "lsof -ti:8089,8088,24678 | xargs kill -9 2>/dev/null || true",
     "commit": "git add . && git commit",
-
     "changeset": "changeset",
     "auto-version": "node scripts/auto-version.mjs",
     "version-packages": "changeset version",
@@ -36,10 +32,10 @@
     "release": "pnpm auto-version && pnpm publish-packages && git push --tags"
   },
   "devDependencies": {
-    "@changesets/cli": "^3.0.3",
-    "dependency-cruiser": "^18.0.0",
-    "prettier": "^3.9.1",
-    "turbo": "^2.10.0"
+    "@changesets/cli": "^3.1.0",
+    "dependency-cruiser": "^18.9.0",
+    "prettier": "^3.10.2",
+    "turbo": "^2.11.14"
   },
   "overrides": {
     "cookie": "^0.7.0",
@@ -60,10 +56,9 @@
   },
   "packageManager": "pnpm@10.28.2",
   "dependencies": {
-    "@better-auth/cli": "^1.4.21",
     "@stnd/styles": "workspace:*",
-    "glob": "^13.0.6",
+    "glob": "^13.0.7",
     "workers-og": "^0.0.27",
-    "wrangler": "^4.148.0"
+    "wrangler": "^4.171.1"
   }
 }

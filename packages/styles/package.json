@@ -43,6 +43,6 @@
     "build": "sass standard.scss dist/standard.css --style compressed && sass obsidian.scss dist/obsidian.css --style compressed && node --input-type=module -e \"import fs from 'node:fs'; fs.writeFileSync('dist/standard.css.js', 'export default ' + JSON.stringify(fs.readFileSync('dist/standard.css', 'utf8')) + ';\\n');\""
   },
   "devDependencies": {
-    "sass": "^1.70.0"
+    "sass": "^1.108.2"
   }
 }

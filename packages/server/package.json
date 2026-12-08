@@ -23,10 +23,10 @@
     "test": "vitest run"
   },
   "devDependencies": {
-    "@types/node": "^26.0.1",
-    "astro": "7.4.2",
-    "vitest": "^4.1.9",
-    "wrangler": "^4.148.0"
+    "@types/node": "^26.6.11",
+    "astro": "7.4.14",
+    "vitest": "^4.1.12",
+    "wrangler": "^4.171.1"
   },
   "publishConfig": {
     "access": "public"

@@ -23,7 +23,7 @@
     }
   },
   "dependencies": {
-    "@astrojs/sitemap": "^3.7.3",
+    "@astrojs/sitemap": "^3.7.7",
     "@stnd/client": "workspace:*",
     "@stnd/icon": "workspace:*",
     "@stnd/layout": "workspace:*",
@@ -47,8 +47,7 @@
     "access": "public"
   },
   "devDependencies": {
-    "@better-auth/cli": "^1.4.21",
-    "wrangler": "^4.148.0"
+    "wrangler": "^4.171.1"
   },
   "scripts": {
     "test": "node --test reading-time.test.js backlinks.test.js manual/manual.test.js manual/static-html.test.js"
