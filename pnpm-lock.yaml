@@ -178,6 +178,9 @@ importers:
       '@stnd/press':
         specifier: workspace:*
         version: link:../../packages/press
+      '@stnd/server':
+        specifier: workspace:*
+        version: link:../../packages/server
       '@stnd/styles':
         specifier: workspace:*
         version: link:../../packages/styles
