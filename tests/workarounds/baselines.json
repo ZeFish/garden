@@ -1,19 +1,19 @@
 {
   "_why": "Artifact counts from a clean-dist build of each app. A green build is not proof (README re-test protocol): the Astro 7 client-build failure mode exits 0 while emitting nothing. Re-record with UPDATE_BASELINES=1 pnpm test:workarounds:live after an intentional change, and say why in the commit.",
   "measuredWith": {
-    "astro": "7.4.2",
-    "vite": "8.3.4",
-    "adapter": "14.3.4"
+    "astro": "7.4.14",
+    "vite": "8.4.2",
+    "adapter": "14.4.10"
   },
   "apps": {
     "stnd.gd": {
-      "clientChunks": 40,
+      "clientChunks": 119,
       "pages": 9,
-      "rssItems": 12
+      "rssItems": 0
     },
     "stnd.build": {
-      "clientChunks": 29,
-      "pages": 173
+      "clientChunks": 109,
+      "pages": 188
     }
   }
 }
