@@ -1,6 +1,6 @@
 ---
 name: project-init
-description: Initialize working context for a specific repo project path (`apps/*`, `packages/*`, `atelier/*`). Use when the user signals focus on a project (for example "let's work on apps/<name>", "can we talk about <project>", "continue <project>", or "focus on atelier/homelab") and the agent needs a reliable brief before coding.
+description: Initialize working context for a specific repo project path (`apps/*`, `packages/*`, `private/*`, `homelab`). Use when the user signals focus on a project (for example "let's work on apps/<name>", "can we talk about <project>", "continue <project>", or "focus on homelab") and the agent needs a reliable brief before coding.
 ---
 
 # Project Init
@@ -11,7 +11,7 @@ Boot a clean, repeatable project context before implementation work.
 
 - The user says "let's work on apps/<project>".
 - The user says "start on packages/<package>".
-- The user says "focus on atelier/<project>" (for example `atelier/homelab`).
+- The user says "focus on homelab" or "focus on private/<project>".
 - The user asks to continue work on one project and wants quick context loading.
 - The user asks "what do you need to know first?" for a project area.
 
@@ -24,7 +24,7 @@ Treat all of these as valid kickoff intents when they reference a project path o
 - "continue ...", "go back to ..."
 - "focus on ...", "switch to ..."
 - "review ...", "audit ...", "check ..."
-- "help me with ..." (when followed by `apps/*`, `packages/*`, `atelier/*`, or a known project name)
+- "help me with ..." (when followed by `apps/*`, `packages/*`, `private/*`, or a known project name)
 
 If the phrase is exploratory (for example "can we talk about apps/reveal"), still run initialization first, then proceed with analysis/discussion.
 
@@ -32,7 +32,7 @@ If multiple targets match, ask a single disambiguation question before loading c
 
 ## Inputs
 
-- Target path (for example `apps/reveal`, `apps/stnd.gd`, `packages/core`, `atelier/homelab`).
+- Target path (for example `apps/reveal`, `apps/stnd.gd`, `packages/core`, `homelab`).
 - Root repo conventions from `README.md`.
 - Target folder README (project/package source of truth).
 - Related task queues in root `README.md` and `packages/README.md` when relevant.
@@ -48,7 +48,7 @@ If multiple targets match, ask a single disambiguation question before loading c
 
 1. **Resolve target**
    - Confirm the folder exists.
-   - Identify type: app, package, atelier project (`atelier/*`), or other workspace unit.
+   - Identify type: app, package, atelier project (`private/*`), or other workspace unit.
 
 2. **Load required context**
    - Read root `README.md` (global rules + dashboard model).

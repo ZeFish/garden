@@ -1,16 +1,16 @@
 /**
  * Typography Plugin: Callout Comments
  *
- * Removes Obsidian-style `> [!comment]` callouts from markdown content.
+ * Removes Obsidian-style `> [!comment]` and `> [!context]` callouts from markdown content.
  *
- * **Why this matters**: Obsidian users use `[!comment]` callouts for personal
- * notes, to-do lists, and editorial remarks that should never appear in
- * published content. This plugin strips the entire callout block cleanly
- * before markdown parsing — just like `%%…%%` comments.
+ * **Why this matters**: `[!comment]` holds personal editorial notes/TODOs and
+ * `[!context]` holds private AI working context (git milestones, vault logs).
+ * Neither should ever appear in published content. This plugin strips the entire
+ * callout block cleanly before markdown parsing — just like `%%…%%` comments.
  *
- * A comment callout starts with `> [!comment]` (case-insensitive, with an
- * optional title) and continues for every subsequent line that is either
- * a blockquote continuation (`> …`) or a blank line between quoted lines.
+ * A private callout starts with `> [!comment]` or `> [!context]` (case-insensitive,
+ * with an optional fold `-`/`+` and title) and continues for every subsequent line
+ * that is either a blockquote continuation (`> …`) or a blank line between quoted lines.
  *
  * **Example**:
  * Input:
@@ -58,8 +58,8 @@ export const transform = (text) => {
   while (i < lines.length) {
     const line = lines[i];
 
-    // Detect the start of a [!comment] or [!comments] callout (case-insensitive)
-    if (/^>\s*\[!comments?\b/.test(line.toLowerCase())) {
+    // Detect the start of a [!comment], [!comments], or [!context] callout (case-insensitive)
+    if (/^>\s*\[!(?:comments?|context)\b/.test(line.toLowerCase())) {
       // Skip the opening line
       i++;
 

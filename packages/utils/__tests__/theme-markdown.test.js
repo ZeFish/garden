@@ -19,7 +19,7 @@ theme: 2064
 title: "2064"
 description: Future noir typography.
 fonts:
-  - "@atelier/fonts/monolisa"
+  - "@private/fonts/monolisa"
   - "@stnd/fonts/fraunces"
 selector: |-
   :root[data-theme="2064"],
@@ -50,7 +50,7 @@ p {
     expect(parsed.id).toBe("2064");
     expect(parsed.label).toBe("2064");
     expect(parsed.description).toBe("Future noir typography.");
-    expect(parsed.fonts).toEqual(["@atelier/fonts/monolisa", "@stnd/fonts/fraunces"]);
+    expect(parsed.fonts).toEqual(["@private/fonts/monolisa", "@stnd/fonts/fraunces"]);
     expect(parsed.selector).toBe(':root[data-theme="2064"],\n[data-theme="2064"]');
     expect(parsed.scssImports).toEqual(["./macos-dynamic"]);
     expect(parsed.tokens).toEqual({

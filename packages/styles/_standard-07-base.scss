@@ -51,23 +51,9 @@ html {
   hyphens: none;
   widows: 2;
   orphans: 2;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  /* Smoothly transition global surfaces and text color together.
-     Keep motion-reduced users in mind via media query above.
-  */
-  html,
-  body,
-  [data-theme] {
-    transition:
-      background-color var(--transition),
-      color var(--transition),
-      border-color var(--transition);
-    /* Ensure consistent font smoothing during theme switches */
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-  }
+  /* Ensure consistent font smoothing across themes */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 html,

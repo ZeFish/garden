@@ -51,6 +51,7 @@ Use this section as the fast onboarding layer before touching code.
 | Note rendering routes | `modules/note/` |
 | Search / relation features (Mycelium, related) | `modules/*` + Vectorize integrations in core models/routes |
 | Vault-sourced articles RSS feed (`/rss.xml`) | `modules/rss/` — reads the local vault via `@stnd/loader-vault`, independent of the D1-backed `/feed/@username` in `modules/user-feed/` |
+| Read-only Garden MCP & `llms.txt` | `modules/mcp/` — `/mcp`, `/@[username]/mcp`, `/llms.txt`, `/@[username]/llms.txt` |
 | Static assets and edge static config | `public/` |
 | Scheduled cleanup jobs | `workers/compost/` |
 | Minimal Astro-required wiring | `src/` (keep thin) |

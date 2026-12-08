@@ -158,6 +158,18 @@ export async function OPTIONS({ request }) {
 }
 ```
 
+### `/gate` (Shared-Password Access Gate)
+Lightweight server-side password gate for private internal web apps and pilot workspaces (`createPasswordGate`). Stores an `HttpOnly` HMAC-SHA256 digest derived from an environment secret (never the password itself) so rotating the secret signs everyone out immediately. Provides `createMiddleware()`, `resolvePassword()`, `setAccessCookie()`, `clearAccessCookie()`, `hasAccess()`, `safeEqual()`, and `safeNext()`.
+
+```typescript
+import { createPasswordGate } from "@stnd/server/gate";
+
+export const accessGate = createPasswordGate({
+  envVar: "MY_APP_PASSWORD",
+  cookieName: "my_app_access",
+});
+```
+
 ### `/i18n` (Language Detection)
 Auto-detects locales from HTTP parameters, headers, or cookies.
 

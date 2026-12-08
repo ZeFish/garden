@@ -12,6 +12,7 @@
     "./env": "./src/env.ts",
     "./security": "./src/security.ts",
     "./cspReports": "./src/cspReports.ts",
+    "./gate": "./src/gate.ts",
     "./*": "./src/*.ts"
   },
   "dependencies": {

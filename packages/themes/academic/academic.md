@@ -19,7 +19,6 @@ color-light-foreground: "#292827"
 font-text: "\"Source Serif 4\", \"Georgia\", \"Times New Roman\", serif"
 font-header: "\"Source Serif 4\", \"Georgia\", \"Times New Roman\", serif"
 font-monospace: "\"IBM Plex Mono\", \"Menlo\", monospace"
-sidenote-width: 18rem
 color-light-accent: "#0f5a7d"
 color-dark-background: "#211f1d"
 color-dark-foreground: "#e6e2db"

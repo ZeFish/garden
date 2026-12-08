@@ -109,7 +109,9 @@ Every app is styled by `@stnd/styles`; an app never ships its own palette, spaci
   - **The Manual (`apps/stnd.build/modules/manual/content/`)** — The bookshelf: the Standard::* norm books plus the technical reference for the `@stnd/*` framework (all packages, CSS tokens, syntax guides, and fatal-error documentation). Published on **stnd.build/manual**.
   - **The Guide (`apps/stnd.gd/modules/guide/content/`)** — Narrative and philosophical documentation that explains the *how* and the *why* of Standard Garden (writing flow, protocols, and philosophy). Published on **standard.garden/docs**.
 - **`packages/`** — the `@stnd/*` framework and the umbrella project page for Standard. See [packages/README.md](packages/README.md).
-- **`vault/`** — the personal Obsidian vault (symlinked to `~/Documents/Atelier`).
+- **`private/`** — personal & studio assets (`@private/fonts`, `@private/themes`, `@private/studio`), never published to npm. See [private/README.md](private/README.md).
+- **`homelab/`** — Home Assistant, ESP32/ESPHome, and Mac/NAS scripts (`pine.lan`). See [homelab/README.md](homelab/README.md).
+- **`vault/`** — symlinks to the Obsidian vaults (`vault/Atelier` → `~/Documents/Atelier`).
 
 **The codebase opens as a vault too.** Open the repo in Obsidian and you navigate the docs, not the code (Obsidian shows only the `.md`). Write a `- [ ]` in a project’s README and it rolls up into the project board below. That’s the system: context lives *with* the code, but you see it all in one place — clicking the `utopie` folder opens this very file, map and dashboard together.
 
@@ -419,11 +421,23 @@ A few things that keep it coherent (not commands — shared habits):
 
 ## Getting started
 
+**Command standard:** `verbe` or `verbe:cible` (see `package.json`).
+
+| Command | Role |
+|---|---|
+| `pnpm dev` | Develop (all apps + live sync `private/themes` & `fonts` → Obsidian vault) |
+| `pnpm build` | Build all packages & apps + sync vault assets |
+| `pnpm check` | Run typechecks, style conformance, color/markup lints, route & boundary guards |
+| `pnpm test` | Run style, workaround, and package unit tests |
+| `pnpm deploy:prod` | Deploy production web apps |
+| `pnpm sync:vault` / `pnpm watch:vault` | One-shot or standalone live sync of `private/` assets → `Atelier/Kernel/` |
+| `pnpm sync:ha` | Pull Home Assistant config & push ESPHome YAML (`homelab/`) |
+| `pnpm release` | Auto-version, publish `@stnd/*` packages, push tags |
+
 ```bash
 pnpm install
-cd apps/stnd.gd && pnpm dev      # the Garden (port 8089)
-pnpm --filter stnd-gd test       # Garden tests (Vitest)
-pnpm --filter stnd-build test    # stnd.build smoke tests
+pnpm --filter stnd-gd dev        # run a single app (e.g. Garden on :8089)
+pnpm --filter stnd-gd test       # run a single app's tests
 ```
 
 There’s a CLI (`@stnd/cli`) to **bootstrap a new Standard project** — because Standard isn’t only stnd.gd: a self-hosted garden is the point, and that’s pure joy. *(Follow-ups tracked in [the project board](#the-project-board) above.)*

@@ -219,6 +219,10 @@ A table whose column headers sort on click. Click a header (or press Enter/Space
 - Snippets: `cell({ row, column, value })` for custom cells, `header({ column })` for custom header content, `empty()` for the full-width row shown when there are no rows.
 - `manualSort`: you order `rows` yourself (paginated or server-side lists, where sorting only the visible page would be wrong). Bind `sort` and apply it with `sortRows` from `sort.js` before slicing the page.
 
+#### `<DataView />`
+
+Multi-view data explorer (`table`, `cards`, `list`, and `board`) built on top of `<DataTable />` and `sort.js`, sharing one `rows` array, one `columns` schema, and one `cell` snippet across every view. Supports filter pills with optional semantic color dots (`color`), quick search (`searchable`, `searchKeys`), sorting, `groupBy`/`groups` for Kanban columns, custom `card`/`listItem` snippets, and `localStorage` persistence (`viewStorageKey`).
+
 The comparison logic lives in `sort.js` (`sortRows`, `compare`, `nextDirection`) and works on any array without the component.
 
 #### `<Dialog />`

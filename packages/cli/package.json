@@ -4,8 +4,7 @@
   "description": "Standard Garden CLI \u2014 scaffold a new garden or a vertical slice",
   "type": "module",
   "bin": {
-    "stnd": "./bin/stnd.js",
-    "garden": "./bin/garden.js"
+    "stnd": "./bin/stnd.js"
   },
   "keywords": [
     "cli",

@@ -26,6 +26,18 @@ class StandardPlugin extends obsidian_1.Plugin {
     const start = performance.now();
     document.body.classList.add("stnd");
 
+    // Register the URI handler synchronously at the very start of onload() so
+    // cold launches from Safari on iOS (obsidian://standard-connect?…) never
+    // fail with "Unrecognized URI action" before onLayoutReady fires.
+    this._pendingConnectParams = null;
+    this.registerObsidianProtocolHandler("standard-connect", (params) => {
+      if (this.garden) {
+        this.garden.handleConnectCallback(params);
+      } else {
+        this._pendingConnectParams = params;
+      }
+    });
+
     // The brand mark and its state variants — registered first: the ribbon,
     // the panel and the status icon all name them.
     require("./src/brand.js").registerBrandIcons(obsidian_1.addIcon);
@@ -99,11 +111,13 @@ class StandardPlugin extends obsidian_1.Plugin {
     this.garden = new GardenFeature(this.app, this);
     this.features.push(this.garden);
 
-    // Account linking: the /connect/obsidian web page hands the API key back via
-    // obsidian://standard-connect?key=…&username=…&state=… (see Garden.startConnect).
-    this.registerObsidianProtocolHandler("standard-connect", (params) => {
-      this.garden.handleConnectCallback(params);
-    });
+    // Replay any obsidian://standard-connect URI captured during cold startup
+    // before onLayoutReady finished.
+    if (this._pendingConnectParams) {
+      const pending = this._pendingConnectParams;
+      this._pendingConnectParams = null;
+      this.garden.handleConnectCallback(pending);
+    }
 
     const functionalInstances = [];
     this.publishStatus = new PublishStatusFeature(this.app, this);
@@ -338,7 +352,6 @@ class StandardPlugin extends obsidian_1.Plugin {
       callback: async () => {
         if (this.design?.clearCachesAndRebuild) {
           await this.design.clearCachesAndRebuild();
-          new obsidian_1.Notice("Standard: Theme and font caches cleared");
         }
       },
     });

@@ -29,17 +29,13 @@ Perform monorepo health checks, verifying builds, tests, dead references, and St
 ## Execution workflow
 
 1. **Verify monorepo checks and lints:**
-   - Run `pnpm check` from the repository root (executes `turbo run check`, `pnpm test:styles`, `pnpm lint:colors --ratchet`, `pnpm lint:markup --ratchet`, `pnpm check:core-routes`, and `pnpm check:astro-boundaries`).
+   - Run `pnpm check` from the repository root (executes `turbo run check`, `pnpm test:styles`, `pnpm lint:colors --ratchet`, `pnpm lint:markup --ratchet`, `pnpm check:core-routes`, `pnpm check:astro-boundaries`, `pnpm check:dead-refs`, and `pnpm boundaries`).
    - Note any compilation warnings, Vite warnings, or tsconfig/eslint errors in the output.
 
 2. **Verify test suites:**
    - Run `pnpm test` from the repository root (executes `pnpm test:styles`, `pnpm test:workarounds`, and `pnpm -r test`), or target a workspace when scoped (`pnpm --filter stnd-gd test`).
 
-3. **Verify module boundaries and documentation links:**
-   - Run `pnpm boundaries` to validate `apps/stnd.gd` dependency-cruiser rules.
-   - Run `pnpm check:dead-refs` to catch broken internal links across READMEs.
-
-4. **Verify route hygiene (Inline Scripts):**
+3. **Verify route hygiene (Inline Scripts):**
    - Scan `apps/*/modules/**/routes/**/*.astro` for inline `<script>` tags with 20 or more lines of browser logic (`addEventListener`, `fetch`, `window.`, `location.`, `setTimeout`, etc.).
    - Flag matches as architecture findings and recommend moving client logic to `modules/<module-name>/client/*.ts`.
 

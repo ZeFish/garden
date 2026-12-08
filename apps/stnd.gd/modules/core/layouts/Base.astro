@@ -63,6 +63,12 @@ interface Props {
   favicon?: string | null;
   headExtras?: string;
   class?: string;
+  /** System page kind reflected on `<body>` as `page-{kind}` (e.g. `page-index`, `page-note`). */
+  page?: string;
+  /** Author layout reflected on `<body>` as `data-layout="{layout}"` (defaults to note frontmatter `layout:`). */
+  layout?: string | null;
+  /** Author CSS classes reflected on `<body>` as `cssclass-{name}` (defaults to note frontmatter `cssclasses:`). */
+  cssclasses?: string | string[] | null;
   /** Opt-in/out of launcher on personal domains */
   launcher?: boolean;
   /** Skip per-user custom.css when a note declares its own explicit theme */
@@ -92,9 +98,34 @@ const {
   favicon = null,
   headExtras,
   class: className,
+  page,
+  layout: propLayout,
+  cssclasses: propCssClasses,
   launcher: propLauncher,
   skipCustomCss = false,
 } = Astro.props;
+
+const sanitizeToken = (val: unknown): string | undefined => {
+  if (typeof val !== "string") return undefined;
+  const cleaned = val.trim().toLowerCase().replace(/[^a-z0-9_-]/g, "");
+  return cleaned || undefined;
+};
+
+const pageClass = page ? `page-${sanitizeToken(page)}` : undefined;
+const resolvedLayout = sanitizeToken(
+  propLayout ?? note?.raw?.frontmatter?.layout,
+);
+const rawCssClasses = propCssClasses ?? note?.raw?.frontmatter?.cssclasses;
+const cssClassList = (
+  Array.isArray(rawCssClasses)
+    ? rawCssClasses
+    : typeof rawCssClasses === "string"
+      ? rawCssClasses.split(/[\s,]+/)
+      : []
+)
+  .map(sanitizeToken)
+  .filter((c): c is string => Boolean(c))
+  .map((c) => `cssclass-${c}`);
 
 // The Garden's own share card speaks for the Garden: its own pages only (home,
 // guide, pricing...). Never a note, a profile, or a person's own domain, where
@@ -268,7 +299,7 @@ const metaSiteUrl = Author.getPublicBaseUrl(
       </script>
     )}
   </head>
-  <body class:list={[className]} data-note-id={clientNote?.nano_id} data-owner-id={clientNote?.owner_id}>
+  <body class:list={[className, pageClass, ...cssClassList]} data-layout={resolvedLayout} data-note-id={clientNote?.nano_id} data-owner-id={clientNote?.owner_id}>
     {
       !hideLayout && (
         <Header

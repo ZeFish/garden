@@ -64,11 +64,6 @@ class ThemeSuggestModal extends SuggestModal {
         delete fm.theme;
       }
     });
-    new Notice(
-      item.id
-        ? `Standard: Theme set to "${item.name}".`
-        : "Standard: Theme reset to the default.",
-    );
   }
 }
 

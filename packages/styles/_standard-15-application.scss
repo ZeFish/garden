@@ -355,3 +355,40 @@
   font-variant-numeric: tabular-nums;
   color: var(--color-muted);
 }
+
+/* ── Web Application Shell & Touch/PWA Baseline ─────────────── */
+html:has(.app-shell) {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.app-shell {
+  display: flex;
+  min-height: 100dvh;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  padding-left: env(safe-area-inset-left, 0px);
+}
+
+.app-shell :is(a, button, [role="button"], select, label, summary) {
+  touch-action: manipulation;
+}
+
+/* iOS zooms into any field whose text is under 16px, and does not zoom back. */
+@media (pointer: coarse) {
+  .app-shell :is(input, select, textarea) {
+    font-size: max(16px, 1em);
+  }
+}
+
+.app-viewport {
+  flex: 1;
+  min-width: 0;
+  max-width: none;
+}
+
+@media (max-width: 768px) {
+  .app-shell:has([data-app-sidebar]) > .app-viewport {
+    padding-top: calc(var(--space-2) + var(--space-half));
+  }
+}

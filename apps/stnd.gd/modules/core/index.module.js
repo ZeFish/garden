@@ -41,8 +41,8 @@ export default {
     "@stnd/modules/fonts",
     "@stnd/modules/themes",
     "@stnd/modules/prism",
-    "@atelier/fonts",
-    "@atelier/themes",
+    "@private/fonts",
+    "@private/themes",
   ],
   scripts: ["./client/boot.js"],
 
@@ -58,6 +58,7 @@ export default {
   },
   routes: [
     { path: "/", entrypoint: "routes/index.astro" },
+    { path: "/preview-home", entrypoint: "routes/preview-home.astro" },
     { path: "/404", entrypoint: "routes/404.astro" },
     {
       path: "/dynamic-theme.css",

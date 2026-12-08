@@ -216,6 +216,7 @@ const customFavicon =
 {note && (
 <Base
   title={(renderedMeta?.title && renderedMeta.title !== "Untitled") ? renderedMeta.title : (note.raw.title || note.raw.slug || "Untitled")}
+  page="note"
   description={renderedMeta?.description}
   image={renderedMeta?.image}
   note={note}

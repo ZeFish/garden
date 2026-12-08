@@ -137,7 +137,6 @@ class DesignSystemSettingTab extends PluginSettingTab {
           } else {
             await this.plugin.design?.updateBodyClasses();
           }
-          new Notice("Theme and font caches cleared");
         })
       );
 

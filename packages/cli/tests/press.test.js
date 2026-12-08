@@ -109,22 +109,3 @@ test("stnd press compiles a nested directory into a linked offline site with ass
   assert.equal(fs.existsSync(path.join(strictOut, "start", "intro.html")), false);
   assert.ok(fs.existsSync(path.join(strictOut, "start", "setup.html")));
 });
-
-test("garden CLI binary works end-to-end for help and single-file compilation", () => {
-  const gardenBin = path.join(cliRoot, "bin", "garden.js");
-  const helpOut = execFileSync(process.execPath, [gardenBin, "help"], {
-    encoding: "utf8",
-  });
-  assert.match(helpOut, /Standard Garden CLI/);
-
-  const dir = makeTempDir();
-  const mdPath = path.join(dir, "seed.md");
-  const outPath = path.join(dir, "seed.html");
-  fs.writeFileSync(mdPath, "---\ntitle: Seed\n---\n\n# Seed\n\nOffline garden.\n");
-
-  execFileSync(process.execPath, [gardenBin, mdPath, "-o", outPath], {
-    encoding: "utf8",
-  });
-  assert.ok(fs.existsSync(outPath));
-  assert.match(fs.readFileSync(outPath, "utf8"), /Offline garden\./);
-});

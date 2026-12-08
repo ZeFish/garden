@@ -885,8 +885,7 @@ a.badge.accent:hover,
   box-shadow: var(--shadow-border), var(--shadow-raised), var(--shadow-lift);
   background-color: var(--color-surface);
   transition:
-    background-color var(--transition),
-    box-shadow var(--transition),
+    box-shadow var(--transition-fast),
     transform var(--transition-fast);
   border-radius: var(--radius);
   overflow: hidden;
@@ -916,7 +915,7 @@ a.badge.accent:hover,
   display: flow-root;
 
   > * + * {
-    // margin-block-start: var(--space);
+    margin-block-start: var(--space);
   }
 
   > :first-child {
@@ -979,6 +978,15 @@ a.badge.accent:hover,
 
   a {
     margin-top: 0;
+  }
+}
+
+.card:has(> footer:last-child) {
+  display: flex;
+  flex-direction: column;
+
+  > div {
+    flex: 1;
   }
 }
 

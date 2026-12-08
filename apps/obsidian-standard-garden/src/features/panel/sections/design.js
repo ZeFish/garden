@@ -158,11 +158,6 @@ module.exports = {
                 }
               }
             });
-            new Notice(
-              removed > 0
-                ? `Cleared ${removed} design token${removed > 1 ? "s" : ""}.`
-                : "No design tokens found.",
-            );
             this.plugin.design?.updateBodyClasses();
             this.render();
           },

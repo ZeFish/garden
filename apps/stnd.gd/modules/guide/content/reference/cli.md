@@ -14,23 +14,48 @@ visibility: public
 order: 50
 ---
 
-# CLI & Offline HTML
+# CLI & Publishing (`@stnd/garden` & `stnd`)
 
-The `garden` and `stnd` CLI (`@stnd/cli`) lets you compile any local Markdown file or folder into self-contained, book-typeset HTML **completely offline** — no Astro build, no web server, and no runtime dependencies.
+Standard Garden ships a dedicated product CLI (**`@stnd/garden`**) for publishing, unpublishing, syncing, and compiling local Markdown files — with or without Obsidian.
 
 ## Installation
 
 ```bash
-# Install globally or from the monorepo
-npm install -g @stnd/cli
+# Product CLI (publish, unpublish, sync, offline HTML)
+npm install -g @stnd/garden
+# or run without installing:
+npx @stnd/garden help
 
-# Or link locally inside utopie:
-cd packages/cli && pnpm link --global
+# Framework CLI (Astro scaffolding & vertical-slice checks)
+npm install -g @stnd/cli
 ```
 
-## Build Offline HTML (`garden` / `stnd press`)
+## Publish & Manage Live Notes (`garden push` / `unpublish` / `sync`)
 
-Powered directly by `@stnd/press`, `@stnd/styles`, and `@stnd/themes`, `garden` compiles your Markdown and embeds your chosen temperament (`editorial`, `documentation`, `humanist`, `forest`, etc.) plus per-note frontmatter overrides (`reading-width`, `stnd_*`, etc.).
+Authenticate once using your Standard Garden API key (`STANDARD_GARDEN_API_KEY` or `--key`), or run inside an Obsidian vault where the Standard Garden plugin is already connected (reads `.obsidian/plugins/standard-garden/data.json` automatically).
+
+```bash
+# Publish or update one or more notes (respects frontmatter permalink, publish, visibility, theme)
+garden push path/to/note.md
+garden push notes/*.md --key sg_your_api_key
+
+# Unpublish a note by file path or slug
+garden unpublish path/to/note.md
+garden unpublish my-note-slug
+
+# Inspect local vault vs online sync status
+garden sync ~/Documents/MyVault
+```
+
+| Flag | Purpose |
+| :--- | :--- |
+| `--key <api_key>` | Standard Garden API key (falls back to `STANDARD_GARDEN_API_KEY` or plugin `data.json`) |
+| `--url <api_url>` | API base URL (default: `https://standard.garden/api`) |
+| `--vault <path>` | Explicit Obsidian vault path when reading plugin credentials |
+
+## Build Offline HTML (`garden <file.md | dir>`)
+
+Powered by `@stnd/press`, `@stnd/styles`, and `@stnd/themes`, `garden` also compiles any local Markdown file or folder into self-contained, book-typeset HTML **completely offline** — no Astro build and no web server.
 
 ### Single Note (`.md` → standalone `.html`)
 

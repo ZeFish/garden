@@ -26,7 +26,7 @@ const {
 const { mapWebSelectorsToObsidian } = require(path.join(utilsDir, "selector-map.js"));
 
 // Scan curated Golden Standard themes from packages/themes/<dir>/<dir>.md only.
-// Personal studio themes (atelier/themes) and user-created themes are loaded
+// Personal studio themes (private/themes) and user-created themes are loaded
 // dynamically from the vault via notes with `type: theme`.
 const themeSources = [
   path.resolve(__dirname, "../../packages/themes"),

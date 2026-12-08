@@ -28,8 +28,6 @@ font-weight-header: "400"
 font-display: "\"Fraunces\", \"Georgia\", serif"
 font-interface: "\"Instrument Sans\""
 radius: var(--radius-sm)
-mobile-line-height: "1.2"
-gap-nl: var(--leading)
 color-light-muted: color-mix( in srgb, var(--color-foreground) 75%, var(--color-background) )
 ratio: "1.25"
 density: "1.55"

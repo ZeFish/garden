@@ -40,6 +40,10 @@ interface Props {
   collapsibleSidebar?: boolean;
   showNumbers?: boolean;
   showToc?: boolean;
+  tocTitle?: string;
+  prevLabel?: string;
+  nextLabel?: string;
+  sidebarAriaLabel?: string;
 }
 
 const {
@@ -55,6 +59,10 @@ const {
   collapsibleSidebar = true,
   showNumbers = false,
   showToc = true,
+  tocTitle = "On this page",
+  prevLabel = "Previous",
+  nextLabel = "Next",
+  sidebarAriaLabel = "Manual navigation",
 } = Astro.props;
 
 const currentChapter = slug ? manual.chapterOf(slug) : undefined;
@@ -74,6 +82,7 @@ const { prev, next } = slug
       {trailingSlash}
       collapsible={collapsibleSidebar}
       {showNumbers}
+      ariaLabel={sidebarAriaLabel}
     />
     <slot name="sidebar-bottom" />
   </aside>
@@ -85,7 +94,7 @@ const { prev, next } = slug
       {description && <p class="lead">{description}</p>}
     </header>
 
-    {showToc && <ManualToc {headings} />}
+    {showToc && <ManualToc {headings} title={tocTitle} />}
 
     <slot name="before-content" />
     <div class="prose rhythm">
@@ -93,7 +102,7 @@ const { prev, next } = slug
     </div>
     <slot name="after-content" />
 
-    <ManualPager {prev} {next} {basePath} {trailingSlash} />
+    <ManualPager {prev} {next} {basePath} {trailingSlash} {prevLabel} {nextLabel} />
   </article>
 </div>
 

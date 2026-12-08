@@ -632,7 +632,6 @@ class StandardGardenView extends obsidian_1.ItemView {
     }
     const ok = await garden.publishWithCheck(file);
     if (ok === true) {
-      new obsidian_1.Notice(`Standard: "${file.basename}" published.`);
       if (this.plugin.settings.openAfterPublish) {
         garden.viewLiveVersion(file);
       }
@@ -660,7 +659,6 @@ class StandardGardenView extends obsidian_1.ItemView {
       }
       if (content) {
         await this.plugin.app.vault.modify(file, content);
-        new obsidian_1.Notice("Standard: Local file updated with remote version.");
         this.plugin.publishStatus?.noteStatuses?.set(file.path, {
           status: "synced",
           timestamp: Date.now(),
@@ -742,7 +740,6 @@ class StandardGardenView extends obsidian_1.ItemView {
           .onClick(async () => {
             const ok = await garden.deleteOnlineVersion(file);
             if (ok === true) {
-              new obsidian_1.Notice(`Standard: "${file.basename}" removed from Garden.`);
               this.render();
             } else if (ok === false) {
               new obsidian_1.Notice(`Standard: Failed to remove "${file.basename}".`);

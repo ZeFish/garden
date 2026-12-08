@@ -2,7 +2,7 @@
 title: "CSS & Rendering Hooks"
 aliases: []
 created: 2026-07-04 12:16
-modified: 2026-09-24 00:30
+modified: 2026-12-07 18:41
 mode: read
 permalink: "style/css-hooks"
 publish: true
@@ -51,6 +51,19 @@ These hooks reflect the frontmatter of the currently active document:
 | `body.stnd-note-public` | The published note has `visibility: public`. |
 | `body.stnd-note-unlisted` | The published note has `visibility: unlisted`. |
 | `body.stnd-note-private` | The published note has `visibility: private`. |
+
+---
+
+## 2b. Published Web Page Hooks (`standard.garden` & Custom Domains)
+
+When a note or garden index is rendered on the web, `Base.astro` reflects both the system route kind and the note's frontmatter onto `<body>`:
+
+| Selector | Meaning & Origin |
+|---|---|
+| `body.page-index` | Rendered as a garden root / home page (`/` on a custom domain or `/@username`). |
+| `body.page-note` | Rendered as an individual note page (`/{slug}`). |
+| `body[data-layout="{name}"]` | Reflected from frontmatter `layout: {name}` (e.g. `layout: index`, `layout: essay`, `layout: gallery`). |
+| `body.cssclass-{name}` | Reflected from each item in frontmatter `cssclasses:` — matches the Obsidian plugin hook so CSS works identically in Obsidian and on the web. |
 
 ---
 

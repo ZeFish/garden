@@ -61,6 +61,9 @@ The primary layout for most pages. It includes:
 - Global styling injection.
 - System initializers (`StndInit.astro`).
 
+### AppShell & AppSidebar (`AppShell.astro`, `AppSidebar.astro`)
+Turnkey web-application / PWA shell layout wrapping `Base.astro` (`hideLayout={true}`) with safe-area `.app-shell` / `.app-viewport`, touch-friendly defaults (`@stnd/styles`), iOS `format-detection` opt-out, and a collapsible left `AppSidebar` reading `config.nav` (desktop icon rail, mobile drawer + scrim, `ClientRouter` swap persistence, and built-in `@stnd/ui/color-mode.js` appearance toggle). Pair with `standard({ manifest: { ... } })` in `astro.config.mjs` to make any Standard site an installable PWA.
+
 ### Window Layout (`Window.astro`)
 Desktop and macOS-style application window layout. It includes:
 - Native window controls (close, minimize, zoom traffic lights).

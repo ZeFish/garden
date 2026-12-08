@@ -28,7 +28,7 @@ import {
   oklchToRgb,
   hslToRgb,
   srgbToLinear,
-} from "../../packages/themes/_scripts/utils/color.js";
+} from "../../packages/utils/color.js";
 import { parseThemeMarkdown } from "../../packages/utils/theme-markdown.js";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -341,8 +341,8 @@ test("conformance: no consumer component reads var(--color-light-*) or var(--col
   for (const file of allFiles) {
     const rel = path.relative(ROOT, file);
 
-    // Skip packages/styles, packages/themes, and atelier/themes (where scheme tokens are defined)
-    if (rel.startsWith("packages/styles/") || rel.startsWith("packages/themes/") || rel.startsWith("atelier/themes/")) continue;
+    // Skip packages/styles, packages/themes, and private/themes (where scheme tokens are defined)
+    if (rel.startsWith("packages/styles/") || rel.startsWith("packages/themes/") || rel.startsWith("private/themes/")) continue;
     // Skip test files, design system adapters, and build generators
     if (rel.includes("test") || rel.includes(".spec.")) continue;
     if (rel.includes(".generated.") || rel.includes("themes.generated.js")) continue;

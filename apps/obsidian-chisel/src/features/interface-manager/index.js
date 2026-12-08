@@ -168,200 +168,141 @@ class InterfaceManagerFeature {
   }
 
   setupAutoHideSidebars() {
+    this.teardownAutoHideSidebars();
     document.body.classList.add("stnd-autohide-sidebars");
 
-    const leftSplit = this.app.workspace.leftSplit;
-    const rightSplit = this.app.workspace.rightSplit;
-
-    const leftPanel = document.querySelector(".workspace-split.mod-left-split");
-    const rightPanel = document.querySelector(
-      ".workspace-split.mod-right-split",
-    );
-
-    const collapseCmd = {
-      left: "app:toggle-left-sidebar",
-      right: "app:toggle-right-sidebar",
-    };
-
     const ribbonEnabled = this.app.vault.getConfig("showRibbon") !== false;
-    const hideRibbon = () => {
-      if (ribbonEnabled) document.body.classList.add("stnd-ribbon-hidden");
-    };
-    const showRibbon = () => {
-      if (ribbonEnabled) document.body.classList.remove("stnd-ribbon-hidden");
-    };
-
-    const hoverOpen = { left: false, right: false };
-
-    const scheduleCollapse = (getSplit, side) => {
-      clearTimeout(this._autoHideCollapseTimeout);
-      this._autoHideCollapseTimeout = setTimeout(() => {
-        if (!hoverOpen[side]) return;
-        hoverOpen[side] = false;
-        const split = getSplit();
-        if (!split || split.collapsed) return;
-
-        if (side === "left") hideRibbon();
-        const collapsingClass = `stnd-collapsing-${side}`;
-        document.body.classList.add(collapsingClass);
-
-        const panel = side === "left" ? leftPanel : rightPanel;
-        const doCollapse = () => {
-          document.body.classList.remove(collapsingClass);
-          this.app.commands.executeCommandById(collapseCmd[side]);
-        };
-
-        const onTransitionEnd = (e) => {
-          if (e.target !== panel) return;
-          panel.removeEventListener("transitionend", onTransitionEnd);
-          clearTimeout(fallback);
-          doCollapse();
-        };
-        panel.addEventListener("transitionend", onTransitionEnd);
-        const fallback = setTimeout(() => {
-          panel.removeEventListener("transitionend", onTransitionEnd);
-          doCollapse();
-        }, 1600);
-      }, 300);
-    };
-
-    const cancelCollapse = () => {
-      clearTimeout(this._autoHideCollapseTimeout);
-      document.body.classList.remove(
-        "stnd-collapsing-left",
-        "stnd-collapsing-right",
-      );
-    };
-
-    const syncLeftClosedClass = () => {
-      document.body.classList.toggle(
-        "stnd-left-closed",
-        !!leftSplit?.collapsed,
-      );
-    };
-    this.plugin.registerEvent(
-      this.app.workspace.on("layout-change", syncLeftClosedClass),
-    );
-    syncLeftClosedClass();
-
-    const expandLeft = () => {
-      showRibbon();
-      if (leftSplit && leftSplit.collapsed) {
-        hoverOpen.left = true;
-        this.app.commands.executeCommandById(collapseCmd.left);
+    const setRibbonHidden = (hidden) => {
+      if (ribbonEnabled) {
+        document.body.classList.toggle("stnd-ribbon-hidden", hidden);
       }
     };
 
-    const onLeftPanelLeave = () => scheduleCollapse(() => leftSplit, "left");
-    const onRightPanelLeave = () => scheduleCollapse(() => rightSplit, "right");
+    const sides = {
+      left: {
+        getSplit: () => this.app.workspace.leftSplit,
+        panel: document.querySelector(".workspace-split.mod-left-split"),
+        ribbon: document.querySelector(".workspace-ribbon.mod-left"),
+        cmd: "app:toggle-left-sidebar",
+      },
+      right: {
+        getSplit: () => this.app.workspace.rightSplit,
+        panel: document.querySelector(".workspace-split.mod-right-split"),
+        ribbon: null,
+        cmd: "app:toggle-right-sidebar",
+      },
+    };
 
-    leftPanel?.addEventListener("mouseleave", onLeftPanelLeave);
-    rightPanel?.addEventListener("mouseleave", onRightPanelLeave);
+    const cleanups = [];
+    this._autoHideCollapseTimeouts = { left: null, right: null };
 
-    const leftRibbon = document.querySelector(".workspace-ribbon.mod-left");
-    const onRibbonEnter = () => cancelCollapse();
-    const onRibbonLeave = () => scheduleCollapse(() => leftSplit, "left");
-    leftRibbon?.addEventListener("mouseenter", onRibbonEnter);
-    leftRibbon?.addEventListener("mouseleave", onRibbonLeave);
-
-    const makeZone = (side, getSplit, onExpand) => {
+    const setupSide = (side, cfg) => {
       const zone = document.createElement("div");
       zone.className = `stnd-sidebar-zone stnd-sidebar-zone-${side}`;
+      this.app.workspace.containerEl.appendChild(zone);
 
-      let zoneLastX = 0,
-        zoneLastY = 0,
-        zoneLastT = 0;
-      let zoneVelocityTimeout = null;
+      let hoverOpen = false;
+      let dwellTimeout = null;
+      const hoverTargets = [cfg.panel, cfg.ribbon].filter(Boolean);
+      const isHovered = () => hoverTargets.some((el) => el.matches(":hover"));
 
-      const tryExpand = () => {
+      const cancelCollapse = () => {
+        clearTimeout(this._autoHideCollapseTimeouts[side]);
+      };
+
+      const scheduleCollapse = () => {
         cancelCollapse();
-        const split = getSplit();
-        if (split && split.collapsed) {
-          hoverOpen[side] = true;
-          onExpand
-            ? onExpand()
-            : this.app.commands.executeCommandById(collapseCmd[side]);
+        this._autoHideCollapseTimeouts[side] = setTimeout(() => {
+          if (!hoverOpen || isHovered()) return;
+          const split = cfg.getSplit();
+          if (!split || split.collapsed) {
+            hoverOpen = false;
+            return;
+          }
+          hoverOpen = false;
+          if (side === "left") setRibbonHidden(true);
+          if (typeof split.collapse === "function") {
+            split.collapse();
+          } else {
+            this.app.commands.executeCommandById(cfg.cmd);
+          }
+        }, 250);
+      };
+
+      const expand = () => {
+        const split = cfg.getSplit();
+        if (!split || !split.collapsed) return;
+        hoverOpen = true;
+        if (side === "left") setRibbonHidden(false);
+        if (typeof split.expand === "function") {
+          split.expand();
+        } else {
+          this.app.commands.executeCommandById(cfg.cmd);
         }
       };
 
-      zone.addEventListener("mouseenter", (e) => {
-        zoneLastX = e.clientX;
-        zoneLastY = e.clientY;
-        zoneLastT = performance.now();
-      });
+      const onZoneEnter = () => {
+        cancelCollapse();
+        clearTimeout(dwellTimeout);
+        dwellTimeout = setTimeout(expand, 70);
+      };
+      const onZoneLeave = () => {
+        clearTimeout(dwellTimeout);
+      };
 
-      let lastMove = 0;
-      zone.addEventListener("mousemove", (e) => {
-        const now = performance.now();
-        if (now - lastMove < 50) return;
-        lastMove = now;
+      zone.addEventListener("mouseenter", onZoneEnter);
+      zone.addEventListener("mouseleave", onZoneLeave);
 
-        const dt = now - zoneLastT;
-        if (dt <= 0) return;
-        const dx = e.clientX - zoneLastX;
-        const dy = e.clientY - zoneLastY;
-        const velocity = Math.sqrt(dx * dx + dy * dy) / dt;
-        zoneLastX = e.clientX;
-        zoneLastY = e.clientY;
-        zoneLastT = now;
+      for (const el of hoverTargets) {
+        el.addEventListener("mouseenter", cancelCollapse);
+        el.addEventListener("mouseleave", scheduleCollapse);
+      }
 
-        clearTimeout(zoneVelocityTimeout);
-        if (velocity < 0.5) {
-          tryExpand();
-        } else {
-          zoneVelocityTimeout = setTimeout(tryExpand, 120);
+      const syncClosed = () => {
+        const closed = !!cfg.getSplit()?.collapsed;
+        document.body.classList.toggle(`stnd-${side}-closed`, closed);
+        zone.style.pointerEvents = closed ? "all" : "none";
+        if (closed) {
+          hoverOpen = false;
+          if (side === "left") setRibbonHidden(true);
+        }
+      };
+      syncClosed();
+
+      cleanups.push(() => {
+        clearTimeout(dwellTimeout);
+        clearTimeout(this._autoHideCollapseTimeouts[side]);
+        zone.remove();
+        for (const el of hoverTargets) {
+          el.removeEventListener("mouseenter", cancelCollapse);
+          el.removeEventListener("mouseleave", scheduleCollapse);
         }
       });
 
-      zone.addEventListener("mouseleave", () => {
-        clearTimeout(zoneVelocityTimeout);
-        scheduleCollapse(getSplit, side);
-      });
-
-      this.app.workspace.containerEl.appendChild(zone);
-      return zone;
+      return syncClosed;
     };
 
-    const leftZone = makeZone("left", () => leftSplit, expandLeft);
-    const rightZone = makeZone("right", () => rightSplit);
+    const syncFns = Object.entries(sides).map(([side, cfg]) =>
+      setupSide(side, cfg),
+    );
+    this.plugin.registerEvent(
+      this.app.workspace.on("layout-change", () =>
+        syncFns.forEach((fn) => fn()),
+      ),
+    );
 
-    const onLeftPanelEnter = cancelCollapse;
-    const onRightPanelEnter = cancelCollapse;
-    leftPanel?.addEventListener("mouseenter", onLeftPanelEnter);
-    rightPanel?.addEventListener("mouseenter", onRightPanelEnter);
-
-    this._autoHideZones = {
-      leftZone,
-      rightZone,
-      leftPanel,
-      onLeftPanelLeave,
-      onLeftPanelEnter,
-      rightPanel,
-      onRightPanelLeave,
-      onRightPanelEnter,
-      leftRibbon,
-      onRibbonEnter,
-      onRibbonLeave,
-    };
+    this._autoHideCleanup = () => cleanups.forEach((fn) => fn());
   }
 
   teardownAutoHideSidebars() {
-    clearTimeout(this._autoHideCollapseTimeout);
-    if (this._autoHideZones) {
-      const z = this._autoHideZones;
-      z.leftZone?.remove();
-      z.rightZone?.remove();
-      z.leftPanel?.removeEventListener("mouseleave", z.onLeftPanelLeave);
-      z.leftPanel?.removeEventListener("mouseenter", z.onLeftPanelEnter);
-      z.rightPanel?.removeEventListener("mouseleave", z.onRightPanelLeave);
-      z.rightPanel?.removeEventListener("mouseenter", z.onRightPanelEnter);
-      z.leftRibbon?.removeEventListener("mouseenter", z.onRibbonEnter);
-      z.leftRibbon?.removeEventListener("mouseleave", z.onRibbonLeave);
-      this._autoHideZones = null;
-    }
-    document.body.classList.remove("stnd-autohide-sidebars");
-    document.body.classList.remove("stnd-ribbon-hidden");
-    document.body.classList.remove("stnd-left-closed");
+    this._autoHideCleanup?.();
+    this._autoHideCleanup = null;
+    document.body.classList.remove(
+      "stnd-autohide-sidebars",
+      "stnd-ribbon-hidden",
+      "stnd-left-closed",
+      "stnd-right-closed",
+    );
   }
 
   setupAutoHideSingleTab() {

@@ -122,7 +122,26 @@ body.stnd-adapter hr.workspace-leaf-resize-handle::after {
 
 /* ─── Sidebar & Workspace Chrome ─────────────────────────────────────────── */
 
-body:not(.is-mobile).stnd-adapter :is(.workspace-split.mod-left-split, .workspace-split.mod-right-split, .workspace-ribbon.mod-left) {
+body:not(.is-mobile).stnd-adapter :is(.workspace-split.mod-left-split, .workspace-split.mod-right-split) {
+    --stnd-sidebar-transition: var(--duration-standard) var(--ease-shape-soft);
+    overflow: hidden;
+    transition:
+        width var(--stnd-sidebar-transition),
+        opacity var(--stnd-sidebar-transition);
+}
+body:not(.is-mobile).stnd-adapter :is(.workspace-split.mod-left-split, .workspace-split.mod-right-split) {
+    @starting-style {
+        width: 0 !important;
+        opacity: 0;
+    }
+}
+body:not(.is-mobile).stnd-adapter .workspace-split.mod-left-split > * {
+    transition: transform var(--stnd-sidebar-transition);
+    @starting-style {
+        transform: translateX(-100%);
+    }
+}
+body:not(.is-mobile).stnd-adapter .workspace-ribbon.mod-left {
     transition: none;
 }
 
@@ -137,15 +156,6 @@ body.stnd-adapter .inline-title {
 
 body.stnd-adapter.mod-macos:not(.is-mobile) .workspace:not(.is-left-sidedock-open) .view-header {
     padding-left: calc(var(--size-4-2) + var(--frame-left-space));
-}
-
-/* Pre-collapse animation — narrows to 0 before Obsidian hides the element */
-body:not(.is-mobile).stnd-collapsing-left :is(.workspace-split.mod-left-split, .workspace-ribbon.mod-left),
-body:not(.is-mobile).stnd-collapsing-right .workspace-split.mod-right-split {
-    width: 0;
-    max-width: 0;
-    min-width: 0;
-    overflow: hidden;
 }
 
 /* Auto-hide ribbon */
@@ -189,13 +199,13 @@ body.stnd-single-tab .mod-root .workspace-tabs .workspace-tab-header-container {
     display: none;
 }
 
-/* Edge hover zones — always-hittable strips at the workspace edges */
+/* Edge hover zones — narrow edge strips, active only when that sidebar is collapsed */
 .stnd-sidebar-zone {
     position: absolute;
     top: 50%;
     transform: translateY(-50%);
     height: 80vh;
-    width: 4rem;
+    width: var(--space-2, 22px);
     z-index: 10;
     pointer-events: all;
 }
@@ -204,6 +214,10 @@ body.stnd-single-tab .mod-root .workspace-tabs .workspace-tab-header-container {
 }
 .stnd-sidebar-zone-right {
     right: 0;
+}
+body:not(.stnd-left-closed) .stnd-sidebar-zone-left,
+body:not(.stnd-right-closed) .stnd-sidebar-zone-right {
+    pointer-events: none;
 }
 
 /* Resize handle */
@@ -487,6 +501,10 @@ body.stnd-adapter:is(.theme-light, .theme-dark) {
     --tag-border-color: var(--border-color);
     --tag-color: var(--text-muted);
 
+    --footnote-ref-background: color-mix(in oklch, var(--color-foreground) 6%, transparent);
+    --footnote-ref-color: var(--text-muted);
+    --footnote-ref-radius: var(--radius-sm);
+
     --icon-color: var(--color-icon);
     --icon-hex: var(--color-foreground);
     --icon-opacity-hover: 1;
@@ -524,6 +542,7 @@ body.stnd-adapter:is(.theme-light, .theme-dark) {
     --callout-default: var(--color-surface);
     --callout-content-padding: 0;
     --callout-content-background: transparent;
+    --callout-content-indent: 0;
     --callout-bug: var(--color-red);
     --callout-error: var(--color-red);
     --callout-example: var(--color-purple);

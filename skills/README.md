@@ -20,10 +20,11 @@ This folder is the **single source of truth for repo/codebase skills** — skill
 
 | Skill | Does | Execution |
 |---|---|---|
-| `project-init/` | Initializes context for a target project path (`apps/*`, `packages/*`, `atelier/*`) by loading root + local READMEs, commands, risk zones, and prioritized tasks before implementation starts. | Read-only kickoff + structured project brief |
+| `project-init/` | Initializes context for a target project path (`apps/*`, `packages/*`, `private/*`) by loading root + local READMEs, commands, risk zones, and prioritized tasks before implementation starts. | Read-only kickoff + structured project brief |
 | `project-health-guardian/` | Runs monorepo health checks (`pnpm check`, `pnpm test`, `pnpm boundaries`, `pnpm check:dead-refs`) and scans `.astro` routes for long inline `<script>` blocks. | Read-only CLI verification + grep scan |
 | `github-workflow-ops/` | Diagnoses and fixes GitHub Actions runner/secret/workflow issues (CI, release, deploy, sync), including `RUNNER_LABEL` toggling and token scope checks. | Manual verification + targeted workflow edits via CLI |
 | `framework-bleed-audit/` | Audits `@stnd/*` packages and shared modules for assumption bleed (one app's identity/origins/policy baked into shared code) using the doctrine + A–G taxonomy; fixes small findings doctrine-style, parks big ones, verifies on two consumer apps. | Manual grep-hunt + classified findings via CLI + file edits |
+| `standard/` | Guides building, extending, and reviewing apps, vertical-slice modules, components, and themes on the Standard framework (`@stnd/*`) while enforcing Law #4, `@stnd/styles` token discipline, and `pnpm check` verification. | Declarative engineering guide + verification checklist |
 
 > These skills run from the repo root. They mutate files — verify with the user before performing bulk operations.
 

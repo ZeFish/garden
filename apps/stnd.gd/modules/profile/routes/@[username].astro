@@ -29,6 +29,8 @@ let error: string | null = null;
 let profileHtml: string | undefined = undefined;
 let profileTheme: string | undefined = undefined;
 let profileStyle: string | undefined = undefined;
+let profileLayout: string | undefined = undefined;
+let profileCssClasses: string | string[] | undefined = undefined;
 let isOwner = false;
 
 try {
@@ -116,6 +118,8 @@ try {
                     profileHtml = rendered?.html || undefined;
                     profileTheme = rendered?.meta?.theme || undefined;
                     profileStyle = profileNote.inlineStyle || undefined;
+                    profileLayout = profileNote.raw?.frontmatter?.layout || undefined;
+                    profileCssClasses = profileNote.raw?.frontmatter?.cssclasses || undefined;
                 }
             }
         }
@@ -131,6 +135,9 @@ const feedUrl = user ? `/feed/@${user.username}` : null;
 
 <Base
   title={title}
+  page="index"
+  layout={profileLayout}
+  cssclasses={profileCssClasses}
   theme={profileTheme}
   inlineStyle={profileStyle}
   rssFeedUrl={feedUrl}

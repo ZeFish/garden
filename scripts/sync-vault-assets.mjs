@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * Syncs Atelier font notes (`atelier/fonts/*\/README.md`) and canonical
- * Atelier theme notes (`atelier/themes/*\/<name>.md`) into the local
+ * Syncs private font notes (`private/fonts/*\/README.md`) and canonical
+ * private theme notes (`private/themes/*\/<name>.md`) into the local
  * Obsidian vault's `Kernel/Fonts` and `Kernel/Themes` directories.
  *
  * Idempotent: skips files whose contents are already identical so mtimes and
@@ -42,7 +42,7 @@ function copyIfChanged(src, dest) {
 }
 
 function syncFonts() {
-  const srcRoot = path.join(repoRoot, "atelier", "fonts");
+  const srcRoot = path.join(repoRoot, "private", "fonts");
   const destRoot = path.join(vaultDir, "Kernel", "Fonts");
   if (!fs.existsSync(srcRoot)) return { total: 0, updated: 0 };
 
@@ -63,7 +63,7 @@ function syncFonts() {
 }
 
 function syncThemes() {
-  const srcRoot = path.join(repoRoot, "atelier", "themes");
+  const srcRoot = path.join(repoRoot, "private", "themes");
   const destRoot = path.join(vaultDir, "Kernel", "Themes");
   if (!fs.existsSync(srcRoot)) return { total: 0, updated: 0 };
 
@@ -92,3 +92,62 @@ console.log(
     `${fonts.total} fonts (${fonts.updated} updated), ` +
     `${themes.total} themes (${themes.updated} updated).`,
 );
+
+if (process.argv.includes("--watch")) {
+  const fontsRoot = path.join(repoRoot, "private", "fonts");
+  const themesRoot = path.join(repoRoot, "private", "themes");
+  const destFonts = path.join(vaultDir, "Kernel", "Fonts");
+  const destThemes = path.join(vaultDir, "Kernel", "Themes");
+  const timers = new Map();
+
+  const stamp = () => new Date().toTimeString().slice(0, 8);
+  const schedule = (key, fn) => {
+    clearTimeout(timers.get(key));
+    timers.set(
+      key,
+      setTimeout(() => {
+        timers.delete(key);
+        fn();
+      }, 80),
+    );
+  };
+
+  if (fs.existsSync(themesRoot)) {
+    fs.watch(themesRoot, { recursive: true }, (_event, filename) => {
+      if (!filename || !filename.endsWith(".md")) return;
+      const parts = filename.split(path.sep);
+      if (parts.length !== 2) return;
+      const [theme, file] = parts;
+      if (theme.startsWith("_") || file !== `${theme}.md`) return;
+      const src = path.join(themesRoot, theme, file);
+      if (!fs.existsSync(src)) return;
+      schedule(`theme:${theme}`, () => {
+        fs.mkdirSync(destThemes, { recursive: true });
+        if (copyIfChanged(src, path.join(destThemes, file))) {
+          console.log(`[${stamp()}] Synced theme -> Kernel/Themes/${file}`);
+        }
+      });
+    });
+  }
+
+  if (fs.existsSync(fontsRoot)) {
+    fs.watch(fontsRoot, { recursive: true }, (_event, filename) => {
+      if (!filename || !filename.endsWith("README.md")) return;
+      const parts = filename.split(path.sep);
+      if (parts.length !== 2 || parts[1] !== "README.md") return;
+      const font = parts[0];
+      const src = path.join(fontsRoot, font, "README.md");
+      if (!fs.existsSync(src)) return;
+      schedule(`font:${font}`, () => {
+        fs.mkdirSync(destFonts, { recursive: true });
+        if (copyIfChanged(src, path.join(destFonts, `${font}.md`))) {
+          console.log(`[${stamp()}] Synced font -> Kernel/Fonts/${font}.md`);
+        }
+      });
+    });
+  }
+
+  console.log(
+    `Watching private/themes & private/fonts -> ${path.join(vaultDir, "Kernel")} (Ctrl+C to stop)...`,
+  );
+}

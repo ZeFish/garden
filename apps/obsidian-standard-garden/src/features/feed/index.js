@@ -14,7 +14,7 @@ const DEFAULT_SETTINGS = {
 /* ───────────────────────── Helper Functions ───────────────────────── */
 
 function formatDate(ms) {
-  if (!ms) return "";
+  if (!ms || typeof ms === "boolean") return "";
   const d = new Date(ms);
   if (isNaN(d.getTime())) return "";
   const now = new Date();
@@ -103,7 +103,8 @@ class FeedCardRenderer {
 
     header.createDiv({ cls: "stnd-feed-title", text: titleText });
 
-    const noteTime = fm.publish || fm.created || file.stat?.mtime;
+    const publishDate = typeof fm.publish === "string" || typeof fm.publish === "number" ? fm.publish : null;
+    const noteTime = publishDate || fm.created || fm.modified || file.stat?.mtime;
     if (noteTime) {
       header.createDiv({
         cls: "stnd-feed-date",
@@ -127,20 +128,48 @@ class FeedCardRenderer {
 
       let content = stripFrontmatter(raw);
 
-      // Strip directives (like ::feed, ::list, etc.) to prevent recursive rendering
-      content = content.replace(/^::.*$/gm, "").trim();
-
+      let hasCover = false;
       if (showCovers) {
         const cover = extractCover(app, content, fm);
         if (cover) {
+          hasCover = true;
           const img = body.createEl("img", { cls: "stnd-feed-cover" });
           img.src = cover;
           img.loading = "lazy";
         }
       }
 
-      if (previewChars > 0 && content.length > previewChars) {
-        content = content.slice(0, previewChars).trimEnd() + "…";
+      // Priority 1: explicit frontmatter description
+      const fmDesc = typeof fm.description === "string" ? fm.description.trim() : "";
+      if (fmDesc) {
+        content = fmDesc;
+      } else {
+        // Drop redundant leading H1 since .stnd-feed-title already renders the title
+        content = content.replace(/^\s*#\s+[^\n]+\n+/, "");
+
+        // When a cover is shown, strip inline images from the preview body
+        if (hasCover) {
+          content = content
+            .replace(/!\[[^\]]*\]\([^)]+\)/g, "")
+            .replace(/!\[\[[^\]]+\]\]/g, "");
+        }
+
+        // Priority 2: content up to the separator after ::excerpt (if present)
+        const excerptMatch = content.match(/^::excerpt\b[^\n]*$/m);
+        if (excerptMatch && typeof excerptMatch.index === "number") {
+          const afterExcerpt = excerptMatch.index + excerptMatch[0].length;
+          const hrMatch = content.slice(afterExcerpt).match(/\n---\s*(?:\n|$)/);
+          if (hrMatch && typeof hrMatch.index === "number") {
+            content = content.slice(0, afterExcerpt + hrMatch.index);
+          }
+        }
+
+        // Strip directives (like ::excerpt, ::feed, ::list, etc.) to prevent recursive rendering
+        content = content.replace(/^::.*$/gm, "").replace(/\n{3,}/g, "\n\n").trim();
+
+        if (previewChars > 0 && content.length > previewChars) {
+          content = content.slice(0, previewChars).trimEnd() + "…";
+        }
       }
 
       if (content) {
@@ -339,21 +368,20 @@ class FeedCardRenderer {
 class FeedBasesView extends (BasesView || class {}) {
   type = VIEW_ID;
 
-  constructor(controller, containerEl, settings) {
+  constructor(controller, containerEl, settings, viewId = VIEW_ID) {
     super(controller);
-    this.feedContainerEl = containerEl;
+    this.type = viewId;
+    this.feedContainerEl = containerEl.createDiv({ cls: "stnd-feed" });
     this.settings = settings;
     this.renderToken = 0;
   }
 
   onload() {
-    this.feedContainerEl.addClass("stnd-feed");
     this._render();
   }
 
   onunload() {
     this.renderToken++;
-    this.feedContainerEl.removeClass("stnd-feed");
     this.feedContainerEl.empty();
   }
 
@@ -367,7 +395,10 @@ class FeedBasesView extends (BasesView || class {}) {
     if (!root) return;
     root.empty();
 
-    if (!this.data) return;
+    if (!this.data) {
+      root.createDiv({ cls: "stnd-feed-empty", text: "Chargement…" });
+      return;
+    }
 
     const entries = this.data?.data ?? [];
     if (entries.length === 0) {
@@ -445,7 +476,7 @@ class FeedFeature {
         name: "Feed",
         icon: "rss",
         factory: (controller, containerEl) =>
-          new FeedBasesView(controller, containerEl, this.settings),
+          new FeedBasesView(controller, containerEl, this.settings, VIEW_ID),
         options: viewOptions,
       });
 
@@ -454,7 +485,7 @@ class FeedFeature {
         name: "Feed (Legacy)",
         icon: "rss",
         factory: (controller, containerEl) =>
-          new FeedBasesView(controller, containerEl, this.settings),
+          new FeedBasesView(controller, containerEl, this.settings, LEGACY_VIEW_ID),
         options: viewOptions,
       });
     }

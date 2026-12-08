@@ -134,10 +134,13 @@ export async function rebuildThemeEntry(entry, { themesPkgDir, log } = {}) {
     : null;
 
   if (buildScript && fs.existsSync(buildScript)) {
+    const themeRootDir = path.dirname(path.dirname(entry.mdPath));
     try {
-      await execFileAsync(process.execPath, [buildScript, entry.name], {
-        cwd: themesPkgDir,
-      });
+      await execFileAsync(
+        process.execPath,
+        [buildScript, "--dir", themeRootDir, entry.name],
+        { cwd: themesPkgDir },
+      );
       log?.info?.(`[Themes] Rebuilt ${entry.name}.md`);
       return;
     } catch {

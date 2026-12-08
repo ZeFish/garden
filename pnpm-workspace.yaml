@@ -1,10 +1,8 @@
 packages:
   - apps/*
-  - atelier/*
+  - apps/bikeops/*
+  - private/*
   - packages/**
   - '!packages/cli/templates/**'
-  - '!packages/themes/*/generated/**'
-  - '!atelier/themes/*/generated/**'
-  - '!atelier/homelab/**'
 
 

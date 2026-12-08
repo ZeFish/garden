@@ -77,3 +77,16 @@ All commands are in the Command Palette (`Cmd+P` / `Ctrl+P`) under **Standard Ga
 | **Reset note styling (Clear design tokens)** | Removes the design tokens from the note's frontmatter. |
 | **Tend the Mycelium (Link mentions)** | Opens the dialog to link unlinked mentions *(when enabled)*. |
 
+---
+
+<a id="private-blocks"></a>
+## Private Blocks (Stripped on Publish)
+
+Three Obsidian constructs are automatically removed before your note is rendered online, so you can keep private working notes inside a published file:
+
+| Syntax | Intended use |
+|---|---|
+| `%%…%%` | Inline or multi-line Obsidian comments |
+| `> [!comment]` / `> [!comment]-` | Personal editorial notes, reminders, and TODOs |
+| `> [!context]` / `> [!context]-` | Private AI / vault context (links to daily logs, git milestones, background facts) |
+

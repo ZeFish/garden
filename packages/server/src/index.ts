@@ -8,3 +8,4 @@ export * from "./i18n";
 export * from "./env";
 export * from "./security";
 export * from "./cspReports";
+export * from "./gate";
