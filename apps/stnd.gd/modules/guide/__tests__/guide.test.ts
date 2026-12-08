@@ -29,4 +29,14 @@ describe("Guide pages", () => {
     const slugs = pagesByChapter("start", pages).map((p) => p.slug);
     expect(slugs).toEqual(["start/welcome", "start/first-note", "start/account"]);
   });
+
+  it("separates Essential and Power User guide pages via single-source frontmatter", () => {
+    const powerSlugs = pages
+      .filter((p) => p.frontmatter?.audience === "power")
+      .map((p) => p.slug);
+    expect(powerSlugs).toContain("reference/api");
+    expect(powerSlugs).toContain("style/css-hooks");
+    expect(powerSlugs).not.toContain("start/welcome");
+    expect(powerSlugs).not.toContain("start/first-note");
+  });
 });

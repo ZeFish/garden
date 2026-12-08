@@ -57,6 +57,7 @@ const shelves = CHAPTERS.map((chapter) => ({
     slug: p.slug,
     title: p.title,
     active: p.slug === currentSlug,
+    audience: p.frontmatter?.audience === "power" ? "power" : "essential",
   })),
 })).filter((shelf) => shelf.items.length > 0);
 ---
@@ -65,6 +66,24 @@ const shelves = CHAPTERS.map((chapter) => ({
   <main class="guide-layout">
     <!-- ── Sidebar ──────────────────────────────────────── -->
     <aside class="guide-sidebar">
+      <div class="guide-mode-switch" role="group" aria-label="Documentation depth">
+        <button
+          type="button"
+          class="guide-mode-btn"
+          data-guide-mode-btn="essential"
+          aria-pressed="true"
+        >
+          Essential
+        </button>
+        <button
+          type="button"
+          class="guide-mode-btn"
+          data-guide-mode-btn="power"
+          aria-pressed="false"
+        >
+          Power User
+        </button>
+      </div>
       <nav aria-label="Guide chapters">
         {
           shelves.map((shelf) => (
@@ -92,7 +111,10 @@ const shelves = CHAPTERS.map((chapter) => ({
                 }
               >
                 {shelf.items.map((p) => (
-                  <li>
+                  <li
+                    data-audience={p.audience}
+                    data-active-item={p.active ? "true" : undefined}
+                  >
                     <a
                       href={`/guide/${p.slug}`}
                       data-active={p.active ? "" : undefined}
@@ -241,8 +263,51 @@ const shelves = CHAPTERS.map((chapter) => ({
       });
     };
 
+    const GUIDE_MODE_KEY = "stnd:guide-mode";
+
+    const applyGuideMode = (mode) => {
+      const normalized = mode === "power" ? "power" : "essential";
+      document.documentElement.dataset.guideMode = normalized;
+      try {
+        localStorage.setItem(GUIDE_MODE_KEY, normalized);
+      } catch {
+        // Ignore storage errors in private browsing
+      }
+      document.querySelectorAll("[data-guide-mode-btn]").forEach((btn) => {
+        const active = btn.getAttribute("data-guide-mode-btn") === normalized;
+        btn.setAttribute("aria-pressed", active ? "true" : "false");
+        btn.classList.toggle("is-active", active);
+      });
+      document.dispatchEvent(
+        new CustomEvent("stnd:guide-mode-change", { detail: { mode: normalized } }),
+      );
+    };
+
+    const initGuideMode = () => {
+      let saved = "essential";
+      try {
+        saved = localStorage.getItem(GUIDE_MODE_KEY) || "essential";
+      } catch {
+        saved = "essential";
+      }
+      applyGuideMode(saved);
+
+      document
+        .querySelectorAll("[data-guide-mode-btn]:not([data-mode-init])")
+        .forEach((btn) => {
+          btn.setAttribute("data-mode-init", "");
+          btn.addEventListener("click", () => {
+            applyGuideMode(btn.getAttribute("data-guide-mode-btn"));
+          });
+        });
+    };
+
+    initGuideMode();
     initSidebarChapters();
-    document.addEventListener("astro:page-load", initSidebarChapters);
+    document.addEventListener("astro:page-load", () => {
+      initGuideMode();
+      initSidebarChapters();
+    });
   </script>
 </Base>
 
@@ -265,6 +330,49 @@ const shelves = CHAPTERS.map((chapter) => ({
     overflow-y: auto;
     padding-right: var(--space);
     border-right: var(--border);
+  }
+
+  .guide-mode-switch {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-d4);
+    padding: var(--space-d4);
+    margin-bottom: var(--space);
+    border-radius: var(--radius);
+    background: var(--color-surface-sunken);
+    border: var(--border);
+  }
+
+  .guide-mode-btn {
+    border: none;
+    background: transparent;
+    color: var(--color-muted);
+    font-family: var(--font-monospace);
+    font-size: var(--scale-d3);
+    padding: var(--space-d4) var(--space-d2);
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: background-color var(--transition-fast), color var(--transition-fast);
+  }
+
+  .guide-mode-btn:hover {
+    color: var(--color-foreground);
+  }
+
+  .guide-mode-btn.is-active,
+  .guide-mode-btn[aria-pressed="true"] {
+    background: var(--color-surface-raised);
+    color: var(--color-foreground);
+    box-shadow: var(--shadow-sm);
+    font-weight: var(--font-weight-bold);
+  }
+
+  :global([data-guide-mode="essential"])
+    .guide-sidebar
+    li[data-audience="power"]:not([data-active-item]),
+  :global([data-guide-mode="essential"]) [data-guide-level="power"],
+  :global([data-guide-mode="essential"]) .guide-power {
+    display: none;
   }
 
   .sidebar-label {

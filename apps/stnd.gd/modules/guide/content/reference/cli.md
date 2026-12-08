@@ -6,6 +6,7 @@ modified: 2026-11-28 01:15
 description: "Build standalone offline HTML notes and complete Standard Gardens directly from the terminal with no web server."
 mode: read
 permalink: "reference/cli"
+audience: "power"
 publish: true
 tags: []
 theme: 

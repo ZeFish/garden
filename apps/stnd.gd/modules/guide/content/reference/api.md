@@ -6,6 +6,7 @@ modified: 2026-09-14 18:43
 description: "Reference for the Standard Garden API"
 mode: read
 permalink: "reference/api"
+audience: "power"
 publish: true
 tags: []
 theme: 

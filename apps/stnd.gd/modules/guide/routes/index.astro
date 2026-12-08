@@ -68,6 +68,9 @@ const chaptersWithPages = CHAPTERS.map((chapter) => ({
               <a
                 href={`/guide/${page.slug}`}
                 class="guide-card no-decoration"
+                data-audience={
+                  page.frontmatter?.audience === "power" ? "power" : "essential"
+                }
                 data-guide-title={page.title.toLowerCase()}
                 data-guide-desc={(page.description || "").toLowerCase()}
               >
@@ -90,8 +93,9 @@ const chaptersWithPages = CHAPTERS.map((chapter) => ({
       const sections = document.querySelectorAll("[data-chapter-section]");
       if (!input) return;
 
-      input.addEventListener("input", () => {
+      const applyFilter = () => {
         const query = input.value.toLowerCase().trim();
+        const mode = document.documentElement.dataset.guideMode || "essential";
         let totalVisible = 0;
 
         sections.forEach((sec) => {
@@ -101,8 +105,12 @@ const chaptersWithPages = CHAPTERS.map((chapter) => ({
           cards.forEach((card) => {
             const title = card.getAttribute("data-guide-title") || "";
             const desc = card.getAttribute("data-guide-desc") || "";
-            const matches =
+            const audience = card.getAttribute("data-audience") || "essential";
+            const matchesQuery =
               !query || title.includes(query) || desc.includes(query);
+            const visibleByMode =
+              Boolean(query) || mode === "power" || audience !== "power";
+            const matches = matchesQuery && visibleByMode;
             card.style.display = matches ? "" : "none";
             if (matches) secVisible++;
           });
@@ -114,7 +122,15 @@ const chaptersWithPages = CHAPTERS.map((chapter) => ({
         if (emptyState) {
           emptyState.style.display = totalVisible === 0 ? "block" : "none";
         }
-      });
+      };
+
+      if (!input.hasAttribute("data-filter-init")) {
+        input.setAttribute("data-filter-init", "");
+        input.addEventListener("input", applyFilter);
+        document.addEventListener("stnd:guide-mode-change", applyFilter);
+      }
+
+      applyFilter();
     };
 
     setupGuideFilter();

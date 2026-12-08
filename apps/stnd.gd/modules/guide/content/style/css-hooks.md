@@ -5,6 +5,7 @@ created: 2026-07-04 12:16
 modified: 2026-12-07 18:41
 mode: read
 permalink: "style/css-hooks"
+audience: "power"
 publish: true
 tags: []
 theme: 

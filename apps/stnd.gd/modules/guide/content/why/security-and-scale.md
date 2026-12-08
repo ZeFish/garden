@@ -6,6 +6,7 @@ modified: 2026-08-10T12:13:01.575Z
 description: How the garden scales organically across the globe and weathers the chaotic weather of the internet.
 mode: read
 permalink: "why/security-and-scale"
+audience: "power"
 publish: true
 tags:
   - guide

@@ -1,6 +1,7 @@
 ---
 title: "Deep Linking Protocols"
 permalink: "reference/deep-linking"
+audience: "power"
 description: "How to create links to specific text in Standard Garden notes"
 publish: true
 visibility: public

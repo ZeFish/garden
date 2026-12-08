@@ -4,6 +4,7 @@ description: "Every setting and every command of the Standard Garden plugin."
 aliases: []
 mode: read
 permalink: "publish/obsidian-reference"
+audience: "power"
 publish: true
 tags: []
 type: note

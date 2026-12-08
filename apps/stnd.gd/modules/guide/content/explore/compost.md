@@ -1,6 +1,7 @@
 ---
 title: "The Compost Pipeline"
 permalink: "explore/compost"
+audience: "power"
 description: "How abandoned thoughts return naturally to the soil through automated daily composting."
 publish: true
 visibility: public
