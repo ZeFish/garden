@@ -24,8 +24,8 @@
     "@stnd/utils": "workspace:*",
     "dompurify": "^3.5.1",
     "linkedom": "^0.18.15",
-    "markdown-it": "^14.3.3",
-    "markdown-it-anchor": "^9.2.1",
+    "markdown-it": "^15.0.3",
+    "markdown-it-anchor": "^10.1.0",
     "markdown-it-footnote": "^4.0.0",
     "markdown-it-obsidian-callouts": "^0.3.5",
     "prismjs": "^1.30.0",
@@ -35,7 +35,7 @@
     "test": "vitest run"
   },
   "devDependencies": {
-    "vitest": "^4.1.12",
+    "vitest": "^5.1.2",
     "wrangler": "^4.171.1"
   },
   "publishConfig": {
