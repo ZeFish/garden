@@ -23,6 +23,12 @@ export default defineConfig({
     imageService: "passthrough",
     // Parallel CI builds race for the default inspector port 9229 (EADDRINUSE).
     inspectorPort: process.env.CI ? false : undefined,
+    // CI / `pnpm check` have no Cloudflare API token; disable remote proxy
+    // bindings (e.g. Vectorize `remote = true`) when running offline checks.
+    remoteBindings:
+      process.env.CI || process.env.CLOUDFLARE_VITE_FORCE_LOCAL === "true"
+        ? false
+        : undefined,
   }),
   vite: {
     build: {
