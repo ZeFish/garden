@@ -1,0 +1,549 @@
+---
+/**
+ * @component AppSidebar
+ * @description Collapsible left application sidebar built on Standard Framework
+ * primitives (`.panel`, `.list`, `.item`, `.divider`) and `config.nav`.
+ * Supports a compact icon rail on desktop, a slide-over drawer with scrim on
+ * mobile, ClientRouter swap persistence, and a built-in `@stnd/ui/color-mode.js`
+ * appearance toggle.
+ */
+import Icon from "@stnd/icon/Icon.astro";
+import config from "virtual:stnd/config";
+
+export interface NavItem {
+  title: string;
+  url: string;
+  order?: number;
+  group?: string;
+  icon?: string;
+  match?: string[];
+}
+
+export interface SidebarLabels {
+  navigation?: string;
+  openMenu?: string;
+  collapse?: string;
+  expand?: string;
+  appearance?: string;
+}
+
+interface Props {
+  items?: NavItem[];
+  brand?: string;
+  brandSubtitle?: string;
+  brandHref?: string;
+  storageKey?: string;
+  defaultFolded?: boolean;
+  showColorModeToggle?: boolean;
+  labels?: SidebarLabels;
+}
+
+const rawNav =
+  (config as any)?.nav?.header ??
+  (Array.isArray((config as any)?.nav) ? (config as any)?.nav : []);
+
+const {
+  items = rawNav as NavItem[],
+  brand = config?.title || "App",
+  brandSubtitle,
+  brandHref = "/",
+  storageKey = "stnd:app-sidebar",
+  defaultFolded = true,
+  showColorModeToggle = true,
+  labels = {},
+} = Astro.props as Props;
+
+const ui = {
+  navigation: labels.navigation ?? "Primary navigation",
+  openMenu: labels.openMenu ?? "Open navigation menu",
+  collapse: labels.collapse ?? "Collapse sidebar",
+  expand: labels.expand ?? "Expand sidebar",
+  appearance: labels.appearance ?? "Appearance",
+};
+
+const path = (Astro.url?.pathname || "/").replace(/\/+$/, "") || "/";
+
+function isCurrent(item: NavItem): boolean {
+  const url = (item.url || "/").replace(/\/+$/, "") || "/";
+  if (url === "/") return path === "/";
+  const prefixes = [url, ...(item.match ?? [])];
+  return prefixes.some((p) => {
+    const base = p.replace(/\/+$/, "");
+    return path === base || path.startsWith(`${base}/`);
+  });
+}
+
+const sorted = [...items].sort((a, b) => (a.order ?? 99) - (b.order ?? 99));
+const groups: { title: string; items: NavItem[] }[] = [];
+for (const item of sorted) {
+  const title = item.group ?? "";
+  let group = groups.find((g) => g.title === title);
+  if (!group) groups.push((group = { title, items: [] }));
+  group.items.push(item);
+}
+---
+
+<button
+  type="button"
+  class="item sb-open"
+  data-sb-open
+  aria-label={ui.openMenu}
+  aria-controls="app-sidebar"
+>
+  <Icon icon="mingcute:layout-left-line" width="1.25em" height="1.25em" />
+</button>
+<div class="sb-scrim" data-sb-scrim hidden></div>
+
+<nav
+  id="app-sidebar"
+  class="panel app-sidebar"
+  aria-label={ui.navigation}
+  data-app-sidebar
+  data-sb-storage-key={storageKey}
+  data-sb-default-folded={defaultFolded ? "true" : "false"}
+  data-sb-expand-label={ui.expand}
+  data-sb-collapse-label={ui.collapse}
+>
+  <div class="sb-head">
+    <slot name="brand">
+      <a class="item sb-brand" href={brandHref} title={brand} aria-label={brand}>
+        <slot name="brand-mark" />
+        <span class="sb-label sb-brand-copy">
+          <span class="sb-brand-name">{brand}</span>
+          {brandSubtitle && <span class="sb-brand-sub">{brandSubtitle}</span>}
+        </span>
+      </a>
+    </slot>
+    <button
+      type="button"
+      class="item sb-toggle"
+      data-sb-toggle
+      aria-expanded={defaultFolded ? "false" : "true"}
+      aria-controls="app-sidebar"
+      aria-label={defaultFolded ? ui.expand : ui.collapse}
+      title={defaultFolded ? ui.expand : ui.collapse}
+    >
+      <Icon icon="mingcute:layout-left-line" width="1.25em" height="1.25em" />
+    </button>
+  </div>
+
+  <hr class="divider" />
+
+  {Astro.slots.has("sidebar-top") && (
+    <div class="sb-top">
+      <slot name="sidebar-top" />
+    </div>
+  )}
+
+  <div class="sb-scroll">
+    {
+      groups.map((group) => (
+        <section class="sb-group-block">
+          {group.title && <h2 class="sb-group">{group.title}</h2>}
+          <ul class="list no-rhythm">
+            {group.items.map((item) => {
+              const current = isCurrent(item);
+              return (
+                <li>
+                  <a
+                    class="item"
+                    href={item.url}
+                    title={item.title}
+                    aria-current={current ? "page" : undefined}
+                  >
+                    {item.icon && (
+                      <Icon icon={item.icon} width="1.25em" height="1.25em" />
+                    )}
+                    <span class="sb-label">{item.title}</span>
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ))
+    }
+  </div>
+
+  {
+    (showColorModeToggle || Astro.slots.has("footer")) && (
+      <>
+        <hr class="divider" />
+        <div class="sb-foot">
+          {showColorModeToggle && (
+            <button
+              type="button"
+              class="item sb-foot-action"
+              data-scheme-toggle
+              aria-label={ui.appearance}
+              title={ui.appearance}
+            >
+              <Icon
+                icon="mingcute:brightness-line"
+                width="1.25em"
+                height="1.25em"
+              />
+              <span class="sb-label">{ui.appearance}</span>
+            </button>
+          )}
+          <slot name="footer" />
+        </div>
+      </>
+    )
+  }
+</nav>
+
+<script
+  is:inline
+  define:vars={{
+    storageKey,
+    defaultFolded,
+    expandLabel: ui.expand,
+    collapseLabel: ui.collapse,
+  }}
+>
+  (function () {
+    var nav = document.querySelector("[data-app-sidebar]");
+    if (!nav) return;
+    try {
+      var stored = localStorage.getItem(storageKey);
+      var folded = stored ? stored === "folded" : defaultFolded;
+      if (folded) nav.setAttribute("data-folded", "");
+      var toggle = nav.querySelector("[data-sb-toggle]");
+      if (toggle) {
+        toggle.setAttribute("aria-expanded", String(!folded));
+        var label = folded ? expandLabel : collapseLabel;
+        toggle.setAttribute("aria-label", label);
+        toggle.setAttribute("title", label);
+      }
+    } catch (_) {}
+  })();
+</script>
+
+<script>
+  import { readMode, resolveMode, setMode } from "@stnd/ui/color-mode.js";
+
+  function readFolded(nav: HTMLElement): boolean {
+    const key = nav.dataset.sbStorageKey || "stnd:app-sidebar";
+    const defaultFolded = nav.dataset.sbDefaultFolded !== "false";
+    try {
+      const stored = localStorage.getItem(key);
+      return stored ? stored === "folded" : defaultFolded;
+    } catch {
+      return defaultFolded;
+    }
+  }
+
+  document.addEventListener("astro:before-swap", (event) => {
+    const next = (
+      event as Event & { newDocument: Document }
+    ).newDocument.querySelector<HTMLElement>("[data-app-sidebar]");
+    if (!next) return;
+    const folded = readFolded(next);
+    next.toggleAttribute("data-folded", folded);
+    const toggle = next.querySelector("[data-sb-toggle]");
+    if (toggle) {
+      toggle.setAttribute("aria-expanded", String(!folded));
+      const label = folded
+        ? next.dataset.sbExpandLabel || "Expand sidebar"
+        : next.dataset.sbCollapseLabel || "Collapse sidebar";
+      toggle.setAttribute("aria-label", label);
+      toggle.setAttribute("title", label);
+    }
+  });
+
+  function initAppSidebar() {
+    const nav = document.querySelector<HTMLElement>("[data-app-sidebar]");
+    if (!nav || nav.dataset.sbReady === "true") return;
+    nav.dataset.sbReady = "true";
+
+    const storageKey = nav.dataset.sbStorageKey || "stnd:app-sidebar";
+    const expandLabel = nav.dataset.sbExpandLabel || "Expand sidebar";
+    const collapseLabel = nav.dataset.sbCollapseLabel || "Collapse sidebar";
+
+    const toggle = nav.querySelector<HTMLButtonElement>("[data-sb-toggle]");
+    const openBtn = document.querySelector<HTMLButtonElement>("[data-sb-open]");
+    const scrim = document.querySelector<HTMLElement>("[data-sb-scrim]");
+    const schemeBtn = nav.querySelector<HTMLButtonElement>("[data-scheme-toggle]");
+
+    function setFolded(folded: boolean) {
+      nav!.toggleAttribute("data-folded", folded);
+      const label = folded ? expandLabel : collapseLabel;
+      toggle?.setAttribute("aria-expanded", String(!folded));
+      toggle?.setAttribute("aria-label", label);
+      toggle?.setAttribute("title", label);
+      try {
+        localStorage.setItem(storageKey, folded ? "folded" : "open");
+      } catch {}
+    }
+
+    function setDrawer(open: boolean) {
+      nav!.toggleAttribute("data-open", open);
+      if (scrim) scrim.hidden = !open;
+    }
+
+    toggle?.addEventListener("click", () => {
+      if (window.innerWidth <= 768) {
+        setDrawer(false);
+        return;
+      }
+      setFolded(!nav.hasAttribute("data-folded"));
+    });
+
+    openBtn?.addEventListener("click", () => setDrawer(true));
+    scrim?.addEventListener("click", () => setDrawer(false));
+
+    nav
+      .querySelectorAll<HTMLElement>("a[href], [data-open-launcher]")
+      .forEach((el) => el.addEventListener("click", () => setDrawer(false)));
+
+    schemeBtn?.addEventListener("click", () => {
+      const resolved = resolveMode(readMode());
+      setMode(resolved === "dark" ? "light" : "dark");
+    });
+
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setDrawer(false);
+    };
+    document.addEventListener("keydown", onKey);
+    document.addEventListener(
+      "astro:before-swap",
+      () => document.removeEventListener("keydown", onKey),
+      { once: true },
+    );
+  }
+
+  initAppSidebar();
+  document.addEventListener("astro:page-load", initAppSidebar);
+</script>
+
+<style>
+  .app-sidebar {
+    --sidebar-width: 15.5rem;
+    --sidebar-rail: 3.75rem;
+
+    position: sticky;
+    top: calc(var(--window-inset) + env(safe-area-inset-top, 0px));
+    align-self: flex-start;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-d8);
+    width: var(--sidebar-width);
+    height: calc(
+      100dvh - var(--window-inset) * 2 - env(safe-area-inset-top, 0px) -
+        env(safe-area-inset-bottom, 0px)
+    );
+    box-sizing: border-box;
+    font-family: var(--font-interface);
+    font-size: var(--scale-d2);
+    transition: width var(--transition);
+  }
+
+  .app-sidebar[data-folded] {
+    width: var(--sidebar-rail);
+  }
+
+  .sb-head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-d4);
+    min-height: calc(var(--space) + var(--space-half));
+  }
+
+  .sb-brand {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .sb-brand-copy {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .sb-brand-name {
+    font-family: var(--font-header);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-foreground);
+    line-height: var(--line-height-compact);
+  }
+
+  .sb-brand-sub {
+    font-size: var(--scale-d3);
+    color: var(--color-muted);
+    line-height: var(--line-height-compact);
+  }
+
+  .sb-toggle {
+    flex-shrink: 0;
+    color: var(--color-muted);
+    cursor: pointer;
+    background: transparent;
+    border: none;
+  }
+
+  .sb-label,
+  .app-sidebar :global(.sb-label) {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .sb-top {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-d8);
+    flex-shrink: 0;
+  }
+
+  .sb-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-d4);
+  }
+
+  .sb-group {
+    margin: 0;
+    padding: 0 var(--space-d2);
+    height: calc(var(--space) - var(--trim));
+    display: flex;
+    align-items: center;
+    font-family: var(--font-interface);
+    font-size: var(--scale-d3);
+    font-weight: var(--font-weight-bold);
+    letter-spacing: var(--tracking-open);
+    text-transform: uppercase;
+    color: var(--color-subtle);
+  }
+
+  .sb-foot {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-d10);
+  }
+
+  .sb-foot-action,
+  .app-sidebar :global(.sb-foot-action) {
+    width: 100%;
+    color: var(--color-muted);
+    cursor: pointer;
+    background: transparent;
+    border: none;
+    text-align: start;
+  }
+
+  .sb-foot-action:hover,
+  .app-sidebar :global(.sb-foot-action:hover),
+  .sb-toggle:hover {
+    color: var(--color-foreground);
+  }
+
+  .app-sidebar :global(.item) {
+    min-height: calc(var(--space) + var(--trim));
+    padding-block: var(--space-d10);
+  }
+
+  .app-sidebar :global(.list) {
+    margin: 0;
+    padding: 0;
+    gap: var(--space-d10);
+  }
+
+  .app-sidebar :global(.list > li) {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .app-sidebar :global(.list > li::before) {
+    display: none;
+  }
+
+  .app-sidebar :global(.divider) {
+    margin: 0;
+  }
+
+  .app-sidebar[data-folded] .sb-label,
+  .app-sidebar[data-folded] :global(.sb-label) {
+    display: none;
+  }
+
+  .app-sidebar[data-folded] .sb-head {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .app-sidebar[data-folded] .sb-brand {
+    flex: none;
+    justify-content: center;
+    padding-inline: 0;
+  }
+
+  .app-sidebar[data-folded] .sb-group {
+    height: calc(var(--space) - var(--trim));
+    padding: 0;
+    font-size: 0;
+    justify-content: center;
+  }
+
+  .app-sidebar[data-folded] .sb-group::after {
+    content: "";
+    display: block;
+    width: var(--space);
+    height: var(--stroke-width);
+    background: var(--color-border);
+  }
+
+  .app-sidebar[data-folded] :global(.item) {
+    justify-content: center;
+    padding-inline: 0;
+  }
+
+  .sb-open,
+  .sb-scrim {
+    display: none;
+  }
+
+  @media (max-width: 768px) {
+    .sb-open {
+      position: fixed;
+      z-index: var(--z-header);
+      top: calc(var(--window-inset) + env(safe-area-inset-top, 0px));
+      left: calc(var(--window-inset) + env(safe-area-inset-left, 0px));
+      display: inline-flex;
+      background: var(--color-surface-raised);
+      box-shadow: var(--shadow), var(--panel-edge);
+    }
+
+    .sb-scrim:not([hidden]) {
+      position: fixed;
+      inset: 0;
+      z-index: var(--z-header);
+      display: block;
+      background: color-mix(in oklch, var(--color-foreground) 35%, transparent);
+    }
+
+    .app-sidebar {
+      position: fixed;
+      z-index: calc(var(--z-header) + 1);
+      top: 0;
+      left: 0;
+      width: min(var(--sidebar-width), 85vw);
+      height: 100dvh;
+      margin: 0;
+      border-radius: 0;
+      transform: translateX(-105%);
+      transition: transform var(--transition);
+    }
+
+    .app-sidebar[data-open] {
+      transform: translateX(0);
+    }
+  }
+</style>

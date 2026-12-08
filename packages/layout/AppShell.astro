@@ -1,0 +1,164 @@
+---
+/**
+ * @component AppShell
+ * @description Turnkey web-application / PWA shell layout wrapping
+ * `@stnd/layout/Base` with `<AppSidebar>`, safe-area `.app-shell` /
+ * `.app-viewport`, and dashboard-friendly iOS `format-detection` defaults.
+ *
+ * Slots:
+ * - `head`: Extra `<head>` elements (e.g. iOS launch screens).
+ * - `brand`: Replaces the entire sidebar brand link.
+ * - `brand-mark`: Custom logo/icon placed beside `brand` & `brandSubtitle`.
+ * - `sidebar-top`: Optional content above navigation groups.
+ * - `sidebar-footer`: Extra actions in the sidebar footer (e.g. logout).
+ * - `shell-extras`: Floating dialogs, scanners, or overlays inside `.app-shell`.
+ * - default (`<slot />`): Main application viewport content.
+ *
+ * @example astro
+ * <AppShell title="Workspace" theme="my-theme" brand="My App" brandSubtitle="Ops">
+ *   <Logo slot="brand-mark" />
+ *   <main>...</main>
+ * </AppShell>
+ */
+import Base from "./Base.astro";
+import AppSidebar, {
+  type NavItem,
+  type SidebarLabels,
+} from "./AppSidebar.astro";
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+  theme?: string;
+  lang?: string;
+  visibility?: "public" | "private" | "unlisted";
+  workshopHandler?: boolean;
+  headExtras?: string;
+  class?: string;
+  /** Navigation items; defaults to `config.nav`. */
+  navItems?: NavItem[];
+  brand?: string;
+  brandSubtitle?: string;
+  brandHref?: string;
+  sidebarStorageKey?: string;
+  sidebarDefaultFolded?: boolean;
+  showColorModeToggle?: boolean;
+  sidebarLabels?: SidebarLabels;
+  /** Omit the sidebar completely while keeping `.app-shell` + PWA head defaults. */
+  hideSidebar?: boolean;
+  /** Wrap content in a centered max-width `.app-frame` container. */
+  framed?: boolean;
+  /** Prevent iOS Safari from auto-linking numbers/dates as phone links (default: true). */
+  disableFormatDetection?: boolean;
+}
+
+const {
+  title,
+  description,
+  image,
+  theme,
+  lang,
+  visibility = "private",
+  workshopHandler = true,
+  headExtras,
+  class: className,
+  navItems,
+  brand,
+  brandSubtitle,
+  brandHref = "/",
+  sidebarStorageKey,
+  sidebarDefaultFolded = true,
+  showColorModeToggle = true,
+  sidebarLabels,
+  hideSidebar = false,
+  framed = false,
+  disableFormatDetection = true,
+} = Astro.props as Props;
+---
+
+<Base
+  title={title}
+  description={description}
+  image={image}
+  theme={theme}
+  lang={lang}
+  visibility={visibility}
+  workshopHandler={workshopHandler}
+  headExtras={headExtras}
+  hideLayout={true}
+  class={className}
+>
+  <Fragment slot="head">
+    {
+      disableFormatDetection && (
+        <meta
+          name="format-detection"
+          content="telephone=no, date=no, email=no, address=no"
+        />
+      )
+    }
+    <slot name="head" />
+  </Fragment>
+
+  <div class="app-shell">
+    {
+      !hideSidebar &&
+        (Astro.slots.has("brand") ? (
+          <AppSidebar
+            items={navItems}
+            brand={brand}
+            brandSubtitle={brandSubtitle}
+            brandHref={brandHref}
+            storageKey={sidebarStorageKey}
+            defaultFolded={sidebarDefaultFolded}
+            showColorModeToggle={showColorModeToggle}
+            labels={sidebarLabels}
+          >
+            <slot name="brand" slot="brand" />
+            <slot name="brand-mark" slot="brand-mark" />
+            <slot name="sidebar-top" slot="sidebar-top" />
+            <slot name="sidebar-footer" slot="footer" />
+          </AppSidebar>
+        ) : (
+          <AppSidebar
+            items={navItems}
+            brand={brand}
+            brandSubtitle={brandSubtitle}
+            brandHref={brandHref}
+            storageKey={sidebarStorageKey}
+            defaultFolded={sidebarDefaultFolded}
+            showColorModeToggle={showColorModeToggle}
+            labels={sidebarLabels}
+          >
+            <slot name="brand-mark" slot="brand-mark" />
+            <slot name="sidebar-top" slot="sidebar-top" />
+            <slot name="sidebar-footer" slot="footer" />
+          </AppSidebar>
+        ))
+    }
+
+    <div class="app-viewport">
+      {
+        framed ? (
+          <div class="app-frame">
+            <slot />
+          </div>
+        ) : (
+          <slot />
+        )
+      }
+    </div>
+
+    <slot name="shell-extras" />
+  </div>
+</Base>
+
+<style>
+  .app-frame {
+    --app-measure: 68rem;
+    max-width: var(--app-measure);
+    margin-inline: auto;
+    padding: var(--space-2) var(--space);
+  }
+</style>
