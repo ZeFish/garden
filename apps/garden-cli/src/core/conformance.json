@@ -1,0 +1,26 @@
+{
+  "_": "Cases every tool that embeds the garden core must agree on. The CLI and the editor plugin both run them.",
+  "publishState": [
+    { "name": "true + public", "fm": { "publish": true, "visibility": "public" }, "today": "2026-12-09", "synced": true, "visibility": "public" },
+    { "name": "true without visibility is not synced", "fm": { "publish": true }, "today": "2026-12-09", "synced": false, "visibility": null },
+    { "name": "false is never synced", "fm": { "publish": false, "visibility": "public" }, "today": "2026-12-09", "synced": false, "visibility": null },
+    { "name": "absent is never synced", "fm": { "visibility": "public" }, "today": "2026-12-09", "synced": false, "visibility": null },
+    { "name": "future date is sent private", "fm": { "publish": "2030-01-01", "visibility": "public" }, "today": "2026-12-09", "synced": true, "visibility": "private" },
+    { "name": "past date keeps its visibility", "fm": { "publish": "2026-01-01", "visibility": "unlisted" }, "today": "2026-12-09", "synced": true, "visibility": "unlisted" },
+    { "name": "unknown visibility is not synced", "fm": { "publish": true, "visibility": "nonsense" }, "today": "2026-12-09", "synced": false, "visibility": null }
+  ],
+  "sameText": [
+    { "name": "link lines and hosted images do not count", "a": "---\ntitle: A\ngarden-url: https://a.example/x\n---\n\nHi ![[p.jpg]]\n", "b": "---\ntitle: A\ngarden-url: https://b.example/x\ngarden-short: https://stnd.gd/n1\n---\n\nHi ![p](https://standard.garden/cdn/u/attachments/h.jpg)\n", "equal": true },
+    { "name": "line endings and trailing spaces do not count", "a": "A  \r\nB\r\n", "b": "A\nB", "equal": true },
+    { "name": "a changed word counts", "a": "Hello", "b": "Hullo", "equal": false }
+  ],
+  "localImages": [
+    { "text": "![[a.png]]", "has": true },
+    { "text": "![alt](pics/a.png)", "has": true },
+    { "text": "![alt](https://standard.garden/cdn/a.png)", "has": false },
+    { "text": "plain text", "has": false }
+  ],
+  "noteDate": [
+    { "ms": "2026-01-01T09:00", "text": "2026-01-01 09:00" }
+  ]
+}

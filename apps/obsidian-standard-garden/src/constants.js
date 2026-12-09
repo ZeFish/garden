@@ -140,10 +140,10 @@ function isPublishIntent(value) {
 // date) and visibility: (public, unlisted or private). No default visibility.
 // isPublishIntent stays broader on purpose: it decides what is NOT a draft, so
 // a note missing visibility is never pruned from the garden by mistake.
-const PUBLISH_VISIBILITIES = ["public", "unlisted", "private"];
 function isPublishable(fm) {
   if (!isPublishIntent(fm)) return false;
-  return PUBLISH_VISIBILITIES.includes(String(fm.visibility || "").trim().toLowerCase());
+  // The rule itself lives in the shared core, so the plugin and the CLI agree.
+  return require("./core.js").publishState(fm).synced;
 }
 
 function isImageFile(name) {

@@ -112,9 +112,7 @@ function slugify(name) {
 // only after its first push never equals its online copy again. Dates use the
 // vault's own "YYYY-MM-DD HH:mm". Returns true when something was added.
 function vaultDate(d) {
-  const p = (n) => String(n).padStart(2, "0");
-  const t = new Date(d);
-  return `${t.getFullYear()}-${p(t.getMonth() + 1)}-${p(t.getDate())} ${p(t.getHours())}:${p(t.getMinutes())}`;
+  return require("../../core.js").noteDate(new Date(d).getTime());
 }
 
 function stampOnlineMeta(fm, { created, modified, visibility } = {}) {

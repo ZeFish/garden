@@ -63,3 +63,17 @@ test("an upload of a note with local images is blocked, never sent", () => {
   assert.equal(create[0].action, "blocked");
   assert.match(create[0].reason, /local images/);
 });
+
+import { publishState as ps } from "../src/core/index.js";
+const cases = JSON.parse(fs.readFileSync(path.join(coreDir, "conformance.json"), "utf8"));
+
+test("conformance: the shared cases hold for the CLI", () => {
+  for (const c of cases.publishState) {
+    const s = ps(c.fm, c.today);
+    assert.equal(s.synced, c.synced, c.name);
+    assert.equal(s.visibility, c.visibility, c.name);
+  }
+  for (const c of cases.sameText) assert.equal(comparableText(c.a) === comparableText(c.b), c.equal, c.name);
+  for (const c of cases.localImages) assert.equal(hasLocalImages(c.text), c.has, c.text);
+  for (const c of cases.noteDate) assert.equal(noteDate(new Date(c.ms).getTime()), c.text);
+});
