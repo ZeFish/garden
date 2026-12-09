@@ -1,6 +1,7 @@
-import { existsSync, readFileSync, utimesSync, writeFileSync, statSync } from "node:fs";
-import { createResolver, hostAttachments } from "./attachments.js";
-import { basename, dirname, resolve } from "node:path";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, relative, resolve } from "node:path";
+import { createEngine, createGardenClient } from "./engine/index.js";
+import { createNodeFolder } from "./node-folder.js";
 import {
   extractShortId,
   missingDates,
@@ -11,6 +12,7 @@ import {
 } from "./core/index.js";
 import { readCredentials } from "./login.js";
 
+const slash = (p) => p.split("\\").join("/");
 const DEFAULT_API_URL = "https://standard.garden/api";
 
 /**
@@ -75,17 +77,9 @@ function parseCliArgs(args) {
 }
 
 
-async function fetchOnlineIndex(apiUrl, apiKey) {
-  const res = await fetch(`${apiUrl}/publish`, { headers: { "x-api-key": apiKey } });
-  if (!res.ok) {
-    throw new Error(`Could not read the online index (${res.status}). Nothing was published.`);
-  }
-  const data = await res.json().catch(() => ({}));
-  return Array.isArray(data.notes) ? data.notes : [];
-}
-
 /**
- * Push one or more local markdown files to Standard Garden via PUT /api/publish/:slug.
+ * Push one or more local markdown files to Standard Garden. The engine holds the
+ * rules; this only reads the arguments and says what happened.
  */
 export async function runPush(args) {
   const { targets, options } = parseCliArgs(args);
@@ -94,130 +88,21 @@ export async function runPush(args) {
   }
 
   const { apiKey, apiUrl } = resolveCredentials(options);
-  // The online index: one request, then each file is matched by its short id
-  // (garden-short) or its slug. No local state: the server is the record.
-  const online = await fetchOnlineIndex(apiUrl, apiKey);
-  // Attachments are found next to the note, then from the root folder (the
-  // note's own folder unless --root says otherwise), then by name anywhere under it.
-  const resolvers = new Map();
-  const resolverFor = (absPath) => {
-    const root = resolve(options.root || dirname(absPath));
-    if (!resolvers.has(root)) resolvers.set(root, createResolver(root));
-    return resolvers.get(root);
-  };
+  const garden = createGardenClient({ apiUrl, apiKey });
 
   for (const target of targets) {
     const absPath = resolve(target);
-    if (!existsSync(absPath)) {
-      throw new Error(`File not found: ${absPath}`);
+    if (!existsSync(absPath)) throw new Error(`File not found: ${absPath}`);
+    // Attachments are found next to the note, then from the root folder (the
+    // note's own folder unless --root says otherwise), then by name under it.
+    const folder = createNodeFolder(options.root || dirname(absPath));
+    const engine = createEngine({ folder, garden });
+    const result = await engine.push(slash(relative(folder.root, absPath)), { force: options.force });
+    if (result.status === "skipped") {
+      console.log(`Not published: ${target} ${result.reason}. Nothing was sent.`);
+    } else {
+      console.log(`Published: ${target} -> ${result.url}`);
     }
-
-    let content = readFileSync(absPath, "utf8");
-    const fm = parseFrontmatter(content);
-    const slug = resolveNoteSlug(absPath, fm);
-    const title =
-      typeof fm.title === "string" && fm.title.trim()
-        ? fm.title.trim()
-        : basename(absPath, ".md");
-
-    // Sync rule: the file's modification date is what the server stores as
-    // updated_at. If the online copy is newer than this file, it was edited
-    // online (or on another device) since this file was last written: refuse.
-    const localMs = statSync(absPath).mtimeMs;
-    const localShortId = extractShortId(fm["garden-short"]);
-    const match = online.find((n) => (localShortId && n.nano_id === localShortId) || n.slug === slug);
-    if (match && match.updated_at && !options.force) {
-      const onlineMs = Date.parse(match.updated_at);
-      if (Number.isFinite(onlineMs) && onlineMs > localMs + 1000) {
-        throw new Error(
-          `Not published: ${target} was changed online after this file was last written. Nothing was overwritten. Review the online version, then run with --force to overwrite.`,
-        );
-      }
-    }
-
-    // The server takes visibility from the note's front matter, so the copy we
-    // send carries the effective one. The local file itself is not changed.
-    const { synced, visibility, missing } = publishState(fm);
-    if (!synced) {
-      console.log(
-        `Not published: ${target} needs publish: and visibility: (public, unlisted or private) in its front matter${missing ? ` — missing ${missing}` : ""}.`,
-      );
-      continue;
-    }
-    // The dates the garden sorts on: add the ones the file lacks. Writing them
-    // must not look like a fresh edit, so the file keeps its own date.
-    const stat = statSync(absPath);
-    const dates = missingDates(fm, {
-      createdMs: stat.birthtimeMs || stat.mtimeMs,
-      modifiedMs: localMs,
-    });
-    if (Object.keys(dates).length > 0) {
-      content = updateFrontmatter(content, dates);
-      writeFileSync(absPath, content, "utf8");
-      const t = new Date(localMs);
-      utimesSync(absPath, t, t);
-    }
-
-    // Local attachments go to the garden first (by content, so a repeat is free);
-    // the copy we send points at the hosted files, the file on disk keeps its own.
-    const hosted = await hostAttachments(content, {
-      notePath: absPath,
-      resolver: resolverFor(absPath),
-      apiUrl,
-      apiKey,
-      slug,
-    });
-    if (hosted.missing.length) {
-      console.log(
-        `Not published: ${target} embeds file(s) that cannot be found: ${hosted.missing.join(", ")}. Nothing was sent.`,
-      );
-      continue;
-    }
-
-    const body = {
-      content: updateFrontmatter(hosted.content, { visibility }),
-      title,
-      updated_at: new Date(localMs).toISOString(),
-    };
-    if (options.force) body.force = true;
-
-    const res = await fetch(`${apiUrl}/publish/${encodeURIComponent(slug)}`, {
-      method: "PUT",
-      headers: {
-        "x-api-key": apiKey,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(body),
-    });
-
-    const data = await res.json().catch(() => ({}));
-    if (res.status === 409 && data.code === "stale") {
-      throw new Error(
-        `Not published: ${target} was changed online since your last push. Nothing was overwritten. Review the online version, then run with --force to overwrite.`,
-      );
-    }
-    if (!res.ok) {
-      throw new Error(
-        `Publish failed for ${target} (${res.status}): ${data.error || res.statusText}`,
-      );
-    }
-
-
-    const shortId = data.nano_id || extractShortId(fm["garden-short"]);
-    // The keys the garden owns (address, identity) are written as it gives them.
-    const fmUpdates = { ...(data.frontmatter || {}) };
-    if (!fm.permalink && slug !== "~root") fmUpdates.permalink = slug;
-
-    const updatedContent = updateFrontmatter(content, fmUpdates);
-    if (updatedContent !== content) {
-      writeFileSync(absPath, updatedContent, "utf8");
-      // Rewriting our own frontmatter must not look like a fresh local edit:
-      // keep the file's date equal to the one the server now holds.
-      const t = new Date(localMs);
-      utimesSync(absPath, t, t);
-    }
-
-    console.log(`Published: ${target} -> ${data.url || slug}`);
   }
 }
 

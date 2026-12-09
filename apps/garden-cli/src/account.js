@@ -1,10 +1,9 @@
-import { existsSync, mkdirSync, utimesSync, writeFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { basename, dirname, join, resolve } from "node:path";
 import { slugify } from "@stnd/utils";
-import { basename, dirname } from "node:path";
-import { localizeAttachments } from "./attachments.js";
+import { createEngine, createGardenClient } from "./engine/index.js";
+import { createNodeFolder } from "./node-folder.js";
 import { resolveCredentials } from "./publish.js";
-import { fileNameForSlug, updateFrontmatter } from "./core/index.js";
 
 // Commands that read or write the account. They need only a way to sign in
 // (an API key or a browser login) and the API.
@@ -75,9 +74,9 @@ export async function runList(args) {
 }
 
 /**
- * garden pull <slug> [--out dir] [--force] — write an online note to a local
- * file. Refuses to replace an existing file unless --force. The file takes the
- * online date, so the next push compares like with like.
+ * garden pull <slug> [--out dir | --to file] [--force] — write an online note to
+ * a local file. Refuses to replace an existing file unless --force. The file
+ * takes the online date, so the next sync compares like with like.
  */
 export async function runPull(args) {
   const { positional, options } = parseArgs(args);
@@ -85,44 +84,14 @@ export async function runPull(args) {
   if (!slug) throw new Error("Usage: garden pull <slug> [--out dir] [--force]");
 
   const { apiKey, apiUrl } = resolveCredentials(options);
-  const note = await api(`/publish/${encodeURIComponent(slug)}`, {
-    apiUrl,
-    apiKey,
-  });
-
   // --to is an exact file (a sync updating a note where it already lives);
   // --out is a folder, where the note takes its name from its slug.
-  const path = options.to ? resolve(options.to) : join(resolve(options.out || process.cwd()), fileNameForSlug(slug));
-  const fileName = basename(path);
-  mkdirSync(dirname(path), { recursive: true });
-  if (existsSync(path) && !options.force) {
-    throw new Error(
-      `Not written: ${fileName} already exists. Use --force to replace it.`,
-    );
-  }
-
-  // The server keeps the content as it was pushed, before the CLI wrote its
-  // own fields back. Restore them so the file keeps its identity.
-  const fields = {};
-  const index = await api("/publish", { apiUrl, apiKey });
-  const entry = (index.notes || []).find((n) => n.slug === slug);
-  Object.assign(fields, entry?.frontmatter || {});
-  fields.permalink = slug === "~root" ? "/" : slug;
-  // Hosted files come down next to the notes, so the folder works offline.
-  const withIds = updateFrontmatter(note.content || "", fields);
-  const { content: text, downloaded } = await localizeAttachments(withIds, {
-    notePath: path,
-    folder: join(options.out ? resolve(options.out) : dirname(path), "attachments"),
-    apiUrl,
-    apiKey,
-  });
-  if (downloaded) console.log(`Downloaded ${downloaded} attachment(s) to attachments/`);
-  writeFileSync(path, text, "utf8");
-  if (note.updated_at) {
-    const t = new Date(note.updated_at);
-    if (Number.isFinite(t.getTime())) utimesSync(path, t, t);
-  }
-  console.log(`Pulled: ${slug} -> ${path}`);
+  const target = options.to ? resolve(options.to) : null;
+  const folder = createNodeFolder(target ? dirname(target) : resolve(options.out || process.cwd()));
+  const engine = createEngine({ folder, garden: createGardenClient({ apiUrl, apiKey }) });
+  const result = await engine.pullNote(slug, { to: target ? basename(target) : undefined, force: options.force });
+  if (result.downloaded) console.log(`Downloaded ${result.downloaded} attachment(s) to attachments/`);
+  console.log(`Pulled: ${slug} -> ${join(folder.root, result.path)}`);
 }
 
 /** garden new "Title" [--out dir] — a local note ready to push. */

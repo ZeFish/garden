@@ -86,7 +86,7 @@ export function planSync(local, online) {
     if (side === "local") {
       actions.push(upload(note, slugOf(match), "update"));
     } else if (side === "online") {
-      actions.push({ action: "pull", path: note.rel, slug: slugOf(match), title: note.title, reason: "the online copy is newer" });
+      actions.push({ action: "pull", path: note.rel, slug: slugOf(match), title: note.title, reason: "the online copy is newer", ...(note.blocked ? { blockedReason: note.blocked } : {}) });
     } else {
       actions.push({
         action: "conflict",
@@ -94,6 +94,7 @@ export function planSync(local, online) {
         slug: slugOf(match),
         title: note.title,
         reason: "the text differs and the dates cannot say which is newer",
+        ...(note.blocked ? { blockedReason: note.blocked } : {}),
       });
     }
   }
@@ -135,4 +136,21 @@ export function serverFields(local, online) {
     if (Object.keys(fields).length) fixes.push({ path: note.rel, fields });
   }
   return fixes;
+}
+
+/**
+ * What the policy makes of a plan. "merge" (the default) keeps it as it is:
+ * both ways, the newer copy wins, a tie is a conflict, nothing is removed.
+ * "local" makes this folder win on content: a newer or tied online copy is
+ * replaced by this one, and nothing is brought down. Nothing is ever removed.
+ */
+export function withPolicy(actions, policy = "merge") {
+  if (policy !== "local") return actions;
+  return actions
+    .filter((a) => a.action !== "download")
+    .map((a) => {
+      if (a.action !== "pull" && a.action !== "conflict") return a;
+      if (a.blockedReason) return { ...a, action: "blocked", reason: a.blockedReason };
+      return { ...a, action: "update", reason: "this folder wins" };
+    });
 }
