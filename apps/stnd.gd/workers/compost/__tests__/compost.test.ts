@@ -122,7 +122,7 @@ describe("the sweep: the only place a file is ever deleted", () => {
   }
 
   it("deletes a file unused for longer than the grace period, writing the manifest first", async () => {
-    const { now, objects, scan } = await setup(3);
+    const { now, objects, scan } = await setup(40);
     const r = await sweepAssets({ db: t.db, bucket, objects, scan, now });
     expect(r.removed).toBe(1);
     expect(bucket.deleted).toEqual([B]);
@@ -133,13 +133,13 @@ describe("the sweep: the only place a file is ever deleted", () => {
   });
 
   it("keeps a file that has not been unused long enough", async () => {
-    const { now, objects, scan } = await setup(1);
+    const { now, objects, scan } = await setup(29);
     expect((await sweepAssets({ db: t.db, bucket, objects, scan, now })).removed).toBe(0);
     expect(bucket.deleted).toEqual([]);
   });
 
   it("keeps a file a note names right now, whatever the table says", async () => {
-    const { now, objects } = await setup(5);
+    const { now, objects } = await setup(40);
     addNote(t.sqlite, "n9", img(B)); // used again since the last reconcile
     const scan = await scanNotes(t.db);
     expect((await sweepAssets({ db: t.db, bucket, objects, scan, now })).removed).toBe(0);
@@ -147,8 +147,8 @@ describe("the sweep: the only place a file is ever deleted", () => {
   });
 
   it("never judges a file uploaded in the last 24 hours", async () => {
-    // B has been unused for 5 days (past the grace period), but was uploaded only 2 hours before `now`.
-    const { now, scan } = await setup(5);
+    // B has been unused for 40 days (past the grace period), but was uploaded only 2 hours before `now`.
+    const { now, scan } = await setup(40);
     bucket.objects.get(B)!.uploaded = new Date(now - 2 * 60 * 60 * 1000);
     const fresh = await listBucket(bucket);
     expect((await sweepAssets({ db: t.db, bucket, objects: fresh, scan, now })).removed).toBe(0);
@@ -165,7 +165,7 @@ describe("the sweep: the only place a file is ever deleted", () => {
     for (let i = 0; i < MAX_SWEEP + 40; i++) {
       const key = `${OWNER}/attachments/${String(i).padStart(64, "0")}.jpg`;
       bucket.seed(key, 10, 30 * DAY, now);
-      t.sqlite.prepare("INSERT INTO assets (key, owner_id, size, orphaned_at) VALUES (?, ?, 10, ?)").run(key, OWNER, new Date(now - 5 * DAY).toISOString());
+      t.sqlite.prepare("INSERT INTO assets (key, owner_id, size, orphaned_at) VALUES (?, ?, 10, ?)").run(key, OWNER, new Date(now - 40 * DAY).toISOString());
     }
     const r = await sweepAssets({ db: t.db, bucket, objects: await listBucket(bucket), scan: await scanNotes(t.db), now });
     expect(r.removed).toBe(MAX_SWEEP);
@@ -173,11 +173,11 @@ describe("the sweep: the only place a file is ever deleted", () => {
   });
 
   it("deletes nothing in a dry run", async () => {
-    const { now, objects, scan } = await setup(3);
+    const { now, objects, scan } = await setup(40);
     const r = await sweepAssets({ db: t.db, bucket, objects, scan, now, dryRun: true });
     expect(r.removed).toBe(1);
     expect(bucket.deleted).toEqual([]);
-    expect(GRACE_MS).toBe(2 * DAY);
+    expect(GRACE_MS).toBe(30 * DAY);
   });
 
   it("sweeps the markdown copy of a vanished note, not that of a living one", async () => {

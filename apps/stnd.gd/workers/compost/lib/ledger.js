@@ -11,7 +11,11 @@
 import { chunk, isNoteCopy, isUpload, ownerOf, placeholders } from "./refs.js";
 
 const DAY = 24 * 60 * 60 * 1000;
-export const GRACE_MS = 2 * DAY; // an unused file waits this long before it can go
+// An unused file waits this long before it can go. A photo can be cited only by a
+// note the server never sees (a private journal that keeps the hosted address), so
+// the wait is a month: long enough to notice and bring it back, short enough to
+// not keep what nobody wants.
+export const GRACE_MS = 30 * DAY;
 export const MIN_AGE_MS = DAY; // and nothing younger than this is ever judged
 export const NOTE_COPY_GRACE_MS = 7 * DAY;
 export const MAX_SWEEP = 500; // objects removed per night (a bug can never empty the bucket)
