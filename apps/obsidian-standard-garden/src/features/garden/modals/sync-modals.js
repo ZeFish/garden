@@ -201,7 +201,8 @@ class SyncProgressModal extends obsidian_1.Modal {
     });
     summaryHeader.style.cssText = "margin: 0 0 0.5em 0;";
 
-    const finalOnlineNotes = notesOnline != null ? notesOnline : (synced + skipped);
+    // null = the server could not be asked: say so rather than show a guess.
+    const onlineNotesText = notesOnline != null ? `${notesOnline} note(s)` : "online count unavailable";
     const imagesReused = stats?.imagesReused || 0;
     const imagesUploaded = stats?.imagesUploaded || 0;
     const imagesFailed = stats?.imagesFailed || 0;
@@ -221,14 +222,14 @@ class SyncProgressModal extends obsidian_1.Modal {
 
     if (totalMissing === 0) {
       summaryCard.setText(
-        `✓ ${finalOnlineNotes} note(s)${imagesInfo}, 0 missing.`,
+        `✓ ${onlineNotesText}${imagesInfo}, 0 missing.`,
       );
     } else {
       const missingDetails = [];
       if (missingNotes > 0) missingDetails.push(`${missingNotes} note(s) missing`);
       if (imagesFailed > 0) missingDetails.push(`${imagesFailed} image(s) not uploaded`);
       summaryCard.setText(
-        `⚠ ${finalOnlineNotes} note(s)${imagesInfo}, ${missingDetails.join(", ")}.`,
+        `⚠ ${onlineNotesText}${imagesInfo}, ${missingDetails.join(", ")}.`,
       );
     }
 

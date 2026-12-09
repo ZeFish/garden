@@ -34,6 +34,7 @@ const {
   slugPath,
   LocalNoteIndex,
   IdentityIndex,
+  countOnlineNotes,
 } = require("./sync-utils");
 const {
   getNoteFrontmatter,
@@ -1173,9 +1174,20 @@ class GardenFeature {
 
       this._identity = null;
 
-      // Notes réellement en ligne après la synchronisation :
-      // base distante + nouvelles publiées − dépubliées.
-      const notesOnline = remoteNotes.length + synced - unpublished;
+      // Notes réellement en ligne : on le demande au serveur. Une formule
+      // « liste d'avant + notes envoyées » compte les mises à jour comme des
+      // créations (47 envois dont 16 neufs : 149 affiché, 119 en ligne).
+      // null = on ne sait pas, et le rapport le dit.
+      let notesOnline = null;
+      try {
+        const live = await fetchWithRetry(`${this.plugin.settings.apiUrl}/publish`, {
+          method: "GET",
+          headers: { "x-api-key": this.plugin.settings.apiKey },
+        });
+        if (live.ok) notesOnline = countOnlineNotes(await live.json());
+      } catch (err) {
+        console.warn("Standard: could not count online notes after sync:", err);
+      }
 
       modal.done({
         synced,

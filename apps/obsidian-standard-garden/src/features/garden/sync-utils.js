@@ -319,6 +319,15 @@ class IdentityIndex {
   }
 }
 
+// How many notes the server says are online, from the body of GET /publish.
+// null when the answer is not a list: the caller must then say it does not
+// know, never invent a number. The sync report used to ADD the notes it had
+// just updated to the count it read before syncing (47 pushes, 16 of them new,
+// reported as 149 online when 119 were).
+function countOnlineNotes(payload) {
+  return Array.isArray(payload?.notes) ? payload.notes.length : null;
+}
+
 module.exports = {
   SYNC_MANAGED_KEYS,
   PASSWORD_SENTINEL,
@@ -332,4 +341,5 @@ module.exports = {
   slugPath,
   LocalNoteIndex,
   IdentityIndex,
+  countOnlineNotes,
 };

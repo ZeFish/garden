@@ -15,6 +15,7 @@ const {
   IdentityIndex,
   frontmatterSlug,
   resolveNoteSlug,
+  countOnlineNotes,
 } = require("./sync-utils");
 
 describe("sync-utils: slugify & slugPath", () => {
@@ -238,5 +239,20 @@ describe("sync-utils: IdentityIndex (one file per online note)", () => {
     assert.equal(index([[a, { publish: true, "garden-short": "https://stnd.gd/zzz999" }]]).conflictFor(a), null);
     const msg = IdentityIndex.describe({ kind: "garden-short", value: "x", others: ["Other.md"] });
     assert.match(msg, /Other\.md/);
+  });
+});
+
+describe("countOnlineNotes", () => {
+  it("counts what the server lists, nothing more", () => {
+    // 119 online after a run of 47 pushes (16 new): the report said 149.
+    assert.equal(countOnlineNotes({ notes: new Array(119).fill({}) }), 119);
+    assert.equal(countOnlineNotes({ notes: [] }), 0);
+  });
+
+  it("answers null (unknown) rather than a guess when the body is not a list", () => {
+    assert.equal(countOnlineNotes(null), null);
+    assert.equal(countOnlineNotes({}), null);
+    assert.equal(countOnlineNotes({ notes: "nope" }), null);
+    assert.equal(countOnlineNotes({ error: "x" }), null);
   });
 });
