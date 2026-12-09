@@ -120,4 +120,29 @@ describe("PUT /api/publish/:slug", () => {
     expect(noteApi.create.mock.calls[0][1].slug).toBe("my-note");
     expect(author.removeCustomDomain).not.toHaveBeenCalled();
   });
+
+  it("refuses a permalink that is not a valid address (422), without creating anything", async () => {
+    noteApi.load.mockResolvedValue(null);
+    for (const bad of ["../etc", "a//b", "what?", "a#b", "100%", "a\\\\b"]) {
+      const res = await PUT(ctx("x", { content: `---\npermalink: "${bad}"\n---\nbody`, title: "T" }, noDb));
+      expect(res.status, bad).toBe(422);
+      expect((await res.json()).code).toBe("invalid_permalink");
+    }
+    expect(noteApi.create).not.toHaveBeenCalled();
+  });
+
+  it("does not judge a note already online under an older, looser address", async () => {
+    // slug unchanged → grandfathered, even though it would be refused as a new address
+    noteApi.load.mockResolvedValue({ raw: { nano_id: "N1", owner_id: "u1", slug: "old%20page" } });
+    const res = await PUT(ctx("x", { content: '---\npermalink: "old%20page"\n---\nbody', title: "T", nano_id: "N1abcde" }, noDb));
+    expect(res.status).toBe(200);
+  });
+
+  it("accepts nested, accented and spaced-free permalinks", async () => {
+    noteApi.load.mockResolvedValue(null);
+    for (const ok of ["notes/été", "a-b_c", "2026/12/09/jour"]) {
+      const res = await PUT(ctx("x", { content: `---\npermalink: "${ok}"\n---\nbody`, title: "T" }, noDb));
+      expect(res.status, ok).toBe(201);
+    }
+  });
 });

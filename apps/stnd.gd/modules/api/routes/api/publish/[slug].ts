@@ -23,6 +23,7 @@ import { getCorsHeaders } from "@stnd/server/cors";
 import { parseFrontmatter } from "@stnd/press/helpers";
 import { rateLimit } from "../../../rate-limit";
 import Author from "@modules/core/models/Author";
+import { slugProblem } from "@modules/core/models/note/metadata";
 
 const log = Log({ scope: "api/publish" });
 
@@ -189,6 +190,22 @@ export async function PUT({ params, request, locals }: any) {
     let nanoId: string;
     let statusCode: number;
     let responseSlug: string;
+
+    // 5.0 A slug that is not a valid address is refused when it is first written
+    //     or changed (a note already online under it keeps working).
+    if (!existing || slug !== existing.raw.slug) {
+      const problem = slugProblem(slug);
+      if (problem) {
+        return json(
+          {
+            error: `The permalink "${slug}" is not a valid address: it ${problem}.`,
+            code: "invalid_permalink",
+            slug,
+          },
+          422,
+        );
+      }
+    }
 
     // 5.1 The address is taken by ANOTHER note: say so. Note.update skips a
     //     slug move onto an occupied slug and still answers 200 with the old

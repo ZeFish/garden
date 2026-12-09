@@ -184,6 +184,23 @@ export function resolveFrontmatterSlug(
   return fallback;
 }
 
+/**
+ * Why a slug cannot be an address, or null when it can. The empty slug is the
+ * root note and is valid. Only what breaks a URL or climbs out of the author's
+ * space is refused: `..`, empty inner segments (`a//b`), `? # % \\` and control
+ * characters. Checked only when a slug is first written or changed, so a note
+ * already online under an older, looser address keeps working.
+ */
+export function slugProblem(slug: string): string | null {
+  if (slug === "") return null;
+  if (/[\u0000-\u001f\u007f]/.test(slug)) return "contains a control character";
+  if (/[?#%\\]/.test(slug)) return "contains one of ? # % \\";
+  const segments = slug.split("/");
+  if (segments.some((seg) => seg === "")) return "has an empty segment (a//b)";
+  if (segments.some((seg) => seg === "." || seg === "..")) return 'has a "." or ".." segment';
+  return null;
+}
+
 export function buildNoteInlineStyle(
   frontmatter: Record<string, any> | undefined,
   designDefaults: Record<string, unknown> | undefined,
