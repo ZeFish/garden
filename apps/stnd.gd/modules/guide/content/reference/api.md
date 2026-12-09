@@ -41,6 +41,10 @@ Verify a key and identify its owner. Used by clients to confirm the connection.
 { "username": "jean", "id": "..." }
 ```
 
+### `GET /api/publish`
+
+List your notes. `?includeContent=true` adds each note's text. `?includeDeleted=true` adds `deleted: [{ "slug", "nano_id", "deleted_at" }]`, the notes you deleted that are still kept, so a client can tell a deletion from a note never published. Each note has `slug`, `title`, `hash`, `updated_at`, `created_at`, `nano_id` and `frontmatter` (the keys the garden owns: `garden-url`, `garden-short`).
+
 ### `PUT /api/publish/:slug`
 
 Create or update a note. The slug is the identifier — publishing twice to the same slug updates the note (idempotent, perfect for one-way sync from Obsidian).
@@ -57,11 +61,13 @@ Create or update a note. The slug is the identifier — publishing twice to the 
 { "success": true, "url": "/@jean/my-note", "slug": "my-note", "nano_id": "..." }
 ```
 
+Send `base_hash` (the `hash` you last saw) to be refused with `409` (`code: stale`) if the note changed since, and `force: true` to overwrite anyway.
+
 **Rate limit:** 60 requests/minute — roomy enough to sync a large vault.
 
 ### `DELETE /api/publish/:slug`
 
-Unpublish a note. Removes it permanently, including its attachments.
+Unpublish a note. The note is hidden at once and **kept for 30 days** with its attachments; the nightly compost then destroys it for good. Writing it again before that (a `PUT` at the same short link, or at the same address) brings it back. A moderator's removal is not kept.
 
 **Response:** `{ "success": true, "slug": "my-note" }`
 

@@ -44,8 +44,12 @@ garden push notes/*.md --key sg_your_api_key
 garden unpublish path/to/note.md
 garden unpublish my-note-slug
 
-# Inspect local vault vs online sync status
+# Plan what a sync would do (reads only), then apply it (never deletes)
 garden sync ~/Documents/MyVault
+garden sync ~/Documents/MyVault --apply
+
+# This folder wins instead of the newer copy (nothing is brought down)
+garden sync ~/Documents/MyVault --apply --policy local
 ```
 
 | Flag | Purpose |

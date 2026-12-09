@@ -1,6 +1,6 @@
 ---
 title: "Synchronize Your Vault"
-description: "What a sync does, which side wins, and how to keep folders out of the garden."
+description: "How a sync decides, which side wins, what it never does, and what to do when it asks for you."
 aliases: []
 mode: read
 permalink: "publish/sync"
@@ -15,36 +15,70 @@ order: 30
 <a id="synchronisation"></a>
 # Synchronize Your Vault
 
-**Settings → Standard Garden → Publication → Sync Now**, the panel's sync button, or the command *Tend the garden (Sync all notes)* reconciles your vault with the garden. A progress window shows what will happen — **↑ to publish**, **− to unpublish**, **↓ to download** — then one line per note as it is processed. You can cancel at any time. Anything that fails is listed with the reason, and **Copy log** puts the whole report on your clipboard.
+The Obsidian plugin and the `garden` command run **the same sync engine**: given the same folder and the same garden, they decide the same thing for every note. Use either, or both. The plugin's command is *Sync all published notes*; the terminal's is `garden sync <folder>`.
 
-## Only what changed is uploaded
+A sync first **plans** (it reads, and changes nothing), shows the plan, and only then **applies** what you approved. The plugin shows a preview with a checkbox per note; `garden sync` prints the plan and applies it with `--apply`.
 
-A note that is identical to its online copy is skipped: no upload, and no image checking either. "Identical" ignores what the plugin writes itself (`garden-url`, `garden-short`, `modified`, a `permalink` that matches the online address) and compares images by name. A note is sent again when its text or any other frontmatter changed, **or** when something it embeds — an image, an attachment, a transcluded note — was modified since the last sync.
+## Which notes take part
 
-The server accepts about 60 writes per minute, so the plugin spaces its uploads by a little over a second. Your first sync of a large vault is slow; later ones are quick because most notes are skipped.
+A note is synchronized only if its front matter has **both**:
+
+- `publish:` set to `true` or to a date (`2026-12-09`), and
+- `visibility:` set to `public`, `unlisted` or `private`.
+
+Anything else stays on your computer and is never compared. A note in an ignored folder is never read. A note whose `permalink:` or name is already another note's address is flagged, never overwritten.
+
+## What the plan says, note by note
+
+| Plan | Meaning |
+| --- | --- |
+| **current** | Same words online and here. Dates are not compared. Nothing to do. |
+| **create** | Not online yet: it will be published. |
+| **update** | This file is newer: it will replace the online copy. |
+| **pull** | The online copy is newer: it will replace this file, after a backup. |
+| **download** | Only online: it will be created in your folder. |
+| **conflict** | The text differs and the dates cannot say which is newer, or two files claim one online note. Nothing is done: you choose. |
+| **blocked** | A file the note shows cannot be found in your folder. Nothing is sent: see below. |
+
+"Same words" ignores what the tools write (`garden-url`, `garden-short`, `modified`, a `permalink` that only repeats the online address) and compares files by content. When the text differs, the note's own `modified` date decides (with a one-minute margin), and the file's date against the server's is only the fallback for a note with no `modified`.
 
 ## Sync direction
 
-Which side wins when both differ. Choose it in **Settings → Publication → Sync direction**.
+The plugin's **Sync direction** setting, or `garden sync --policy merge|local`:
 
-| | **Push** *(local wins)* | **Two-way** |
-|---|---|---|
-| Changed local note | Published | Published, unless the online copy is newer |
-| Online copy edited more recently | Overwritten by your local version | **Pulled into your file** |
-| `publish: false` locally, still online | Unpublished online | Unpublished online, unless the online copy is newer (then it is pulled and set to `publish: true`) |
-| Note deleted online | Republished from your vault | Marked `publish: false` locally, `garden-url` removed |
-| Note that exists only online | Not created locally | Created in your vault |
+| | **Two-way** (`merge`, the default) | **Push** (`local`) |
+| --- | --- | --- |
+| Changed here | Sent, unless the online copy is newer | Sent |
+| Online copy newer | **Pulled into your file** (the previous version is saved in `.garden/backups/`) | Replaced by your file |
+| Differs, dates cannot tell | A conflict, for you | Replaced by your file |
+| Only online | Downloaded | Left alone |
 
-*Push* is the choice for the strictest local-first workflow: your files are never modified by what happens online. *Two-way* lets you write from the web editor or a phone and find the changes in your vault. "Newer" is judged with a 5-second margin.
+*Push* never changes your files because of what happens online. *Two-way* lets you write on the web and find it in your vault. Either way **a sync never removes a note, online or here.**
 
-## Automatic synchronization
+## Files
 
-The **Automatic synchronization** switch makes the plugin check, 5 seconds after Obsidian starts and then every 5 minutes, whether the note you have open is still up to date, so its status badge stays truthful. It also keeps the **↓ N** counter fresh. It never uploads or overwrites anything by itself — use *Sync all* for that.
+A file a note shows is **hosted by its content** (its SHA-256 is in its address), so sending it twice is free and swapping a picture is seen as a change. This covers `![[photo.jpg]]`, `![alt](photo.jpg)`, a plain link to a file (`[[paper.pdf]]`, `[[plan.zip|the plan]]`, which stays a link), and the front matter keys that name a file (a cover, a favicon). Your file is not rewritten: only the copy sent points at the hosted file.
+
+**A note that shows a file the engine cannot find is *blocked*, even when its text matches the online copy.** Its online copy then shows that file broken, and nothing here can repair it: put the file back in your folder and sync again. A name that matches no file (`[[Node.js]]`) is a link to a note and is left alone.
+
+Notes embedded in a note (`![[Other note]]`, `![[Other note#Section]]`, `![[Other note#^block]]`) are sent as their text (front matter left out, three levels deep at most, a loop left as written). Your file keeps the embed; changing the embedded note makes the note that embeds it newer. Because a pull would flatten the embeds into the file, a newer online copy of such a note is always a conflict, never a pull.
+
+A note with a `password:` keeps the word on your computer: the garden stores it as a hash, and a pull keeps the word your file already has.
+
+## When a file cannot come down
+
+A protected note's files are served only by a signed address. A pull or download that cannot get a file does not lose the note: it comes down with that link as it is online, and the sync tells you which file.
+
+## Deleting
+
+**A sync deletes nothing.** A note missing from your folder is not a deletion, and a note missing online is not either. Deleting is always an explicit act: the plugin's *Follow up on online notes* option, which asks before it removes the online copy of a note you deleted, `garden unpublish`, or the API.
+
+Deleting through the API does not destroy at once: the note is hidden and **kept for 30 days**, after which the nightly compost destroys it. Writing it again (the same short link, or the same address) before then **brings it back**, with its files. The sync reads these deletions: a file edited after its note was deleted online publishes it again; a file not edited since is a conflict for you, and under *Push* your folder wins.
 
 <a id="download"></a>
 ## Notes to download
 
-A note that exists online but has no file in your vault has nowhere to show a status badge, so the panel header shows a **↓ N** counter instead. Click it (or run *Harvest seeds (Download new notes from garden)*) to bring those notes into your vault. A note already in your vault under another name is recognised by its short link, so it is not duplicated.
+A note that exists online but has no file in your vault has nowhere to show a status badge, so the panel header shows a **↓ N** counter instead. Click it (or run *Download new notes from garden*) to bring those notes into your vault, with their files. A note already in your vault under another name is recognised by its short link, so it is not duplicated. Under *Push* nothing is ever brought down.
 
 <a id="ignored-folders"></a>
 ## Ignored folders
@@ -61,15 +95,23 @@ The Garden then ignores those folders entirely:
 A subfolder inherits its parent's setting, and names are matched without regard to capitals.
 
 <a id="follow-up"></a>
-## Smart lifecycle follow-up (renames, deletions & moves)
+## Following your deletions
 
-When **Follow up on online notes** is enabled in **Settings → Publication** (on by default), the plugin keeps a lightweight local ledger of your published notes so your online garden never accumulates accidental dead copies:
+When **Follow up on online notes** is on (the default), deleting a published note in your vault, moving it to an ignored folder, or setting `publish: false` makes the plugin ask whether the online copy should go too. Renaming a note keeps its online note: the short link in `garden-short` ties them together, so the address can change without losing views or links.
 
-- **Deleting or unpublishing a note:** If you delete a published note in your vault (even while Obsidian was closed), move it into an ignored folder, or change `publish: true` to `false`, the plugin politely asks whether you also want to remove the online copy or keep it live.
-- **Renaming or changing a `permalink`:** When a published note's slug changes, the plugin remembers the old online address (`pendingSlugMoves`) and automatically cleans up the old URL once the new address is published—while its `https://stnd.gd/{nano_id}` short link continues to redirect seamlessly.
+## Automatic synchronization
 
+The **Automatic synchronization** switch makes the plugin check, 5 seconds after Obsidian starts and then every 5 minutes, whether the open note is still up to date, so its status badge stays truthful. It never uploads or overwrites anything by itself.
+
+## For tools and agents
+
+- `GET /api/publish?includeContent=true&includeDeleted=true` returns the notes (each with `slug`, `nano_id`, `hash`, `updated_at`, `frontmatter`, and the content) and `deleted: [{slug, nano_id, deleted_at}]`.
+- `PUT /api/publish/:slug` accepts `base_hash` (the hash last seen: a `409 stale` answers if the note changed since) and `force`. A note is found by its `garden-short` first, then by its address, so a rename updates in place.
+- `DELETE /api/publish/:slug` hides the note for 30 days (see above).
+- The engine itself is `@stnd/garden`'s `createEngine({ folder, garden, policy })`: it decides with a pure core and acts through a *folder* port and a *garden* port, so an editor or an agent can embed it.
 
 ## See also
 
 - [Note status & colors](/guide/publish/status)
 - [Settings & commands](/guide/publish/obsidian-reference)
+- [CLI Reference](/guide/reference/cli)
