@@ -31,9 +31,12 @@ export function newerSide(note, match) {
  * Pure: turn local notes and the online index into a plan.
  *
  * `local` is [{ rel, fm, mtimeMs, slug, shortId, title }], `online` is the
- * server's index [{ nano_id, slug, title, updated_at }].
+ * server's index [{ nano_id, slug, title, updated_at }]. `deleted` is what the
+ * author deleted online and the garden still keeps [{ nano_id, slug, deleted_at }]:
+ * a note that is absent from the index for that reason was deleted, not never
+ * published, and is never published back by a plan that cannot tell.
  */
-export function planSync(local, online) {
+export function planSync(local, online, { deleted = [] } = {}) {
   // The home note comes back with an empty slug; its real slug is "~root".
   const slugOf = (n) => n.slug || "~root";
   const byId = new Map();
@@ -79,7 +82,28 @@ export function planSync(local, online) {
     }
 
     if (!match) {
-      if (synced) actions.push(upload(note, note.slug, "create"));
+      if (!synced) continue;
+      const gone = deleted.find((d) => (note.shortId && d.nano_id === note.shortId) || (d.slug || "~root") === note.slug);
+      if (!gone) {
+        actions.push(upload(note, note.slug, "create"));
+        continue;
+      }
+      // Deleted online. A file written after that deletion is the author's newer
+      // word and brings the note back; an older one is for the person to decide.
+      const when = Date.parse(gone.deleted_at);
+      const edited = Number.isFinite(note.modifiedMs) ? note.modifiedMs : note.mtimeMs;
+      if (Number.isFinite(when) && edited > when + MODIFIED_TOLERANCE_MS) {
+        actions.push(upload(note, note.slug, "create", "written again after it was deleted online: this brings it back"));
+      } else {
+        actions.push({
+          action: "conflict",
+          path: note.rel,
+          slug: note.slug,
+          title: note.title,
+          reason: `deleted online on ${String(gone.deleted_at).slice(0, 10)} and not edited since: publish it again to bring it back, or remove the file`,
+          deletedOnline: true,
+        });
+      }
       continue;
     }
     matchedOnline.add(match.nano_id || slugOf(match));

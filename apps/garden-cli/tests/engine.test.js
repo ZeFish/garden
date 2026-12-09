@@ -264,3 +264,24 @@ test("embedded notes: a newer online copy of a note that embeds others is a conf
   assert.match(p.actions.find((a) => a.path === "main.md").reason, /embeds other notes/);
   assert.match(await folder.read("main.md"), /!\[\[Part\]\]/);
 });
+
+test("deleted online: a file not edited since is never published back by itself; a newer edit brings it back", async () => {
+  const mk = (policy) => setup({ "a.md": { data: note("A", "body"), mtimeMs: T0 } }, policy);
+  const deletion = (g) => g.tombstones.push({ slug: "a", nano_id: "gone1", deleted_at: new Date(T0 + 60 * MIN).toISOString() });
+
+  const merge = mk("merge");
+  deletion(merge.garden);
+  const p = await merge.engine.plan();
+  assert.deepEqual(kinds(p), ["conflict:a.md"]);
+  assert.match(p.actions[0].reason, /deleted online on .* not edited since/);
+  assert.equal((await merge.engine.apply(p)).length ?? 0, 0, "a conflict is not applied");
+  assert.equal(merge.garden.notes.size, 0, "nothing was published back");
+
+  const local = mk("local");
+  deletion(local.garden);
+  assert.deepEqual(kinds(await local.engine.plan()), ["update:a.md"], "policy local: this folder wins");
+
+  const edited = setup({ "a.md": { data: note("A", "body again", "", T0 + 120 * MIN), mtimeMs: T0 + 120 * MIN } });
+  deletion(edited.garden);
+  assert.deepEqual(kinds(await edited.engine.plan()), ["create:a.md"], "edited after the deletion: it comes back");
+});

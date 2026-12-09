@@ -49,15 +49,27 @@ export function createGardenClient({ apiUrl, apiKey, fetchImpl, pace = { write: 
     return data;
   }
 
+  let tombstones = []; // what the last index said the author deleted
+
   return {
     origin,
 
-    /** Every note online, with its identity, hash, dates and the front matter the garden owns. */
+    /**
+     * Every note online, with its identity, hash, dates and the front matter the
+     * garden owns. The same answer says what the author deleted and the garden
+     * still keeps; `deleted()` returns that of the last call (one request, not two).
+     */
     async index({ content = false } = {}) {
-      const res = await call(`${base}/publish${content ? "?includeContent=true" : ""}`, { headers });
+      const res = await call(`${base}/publish?includeDeleted=true${content ? "&includeContent=true" : ""}`, { headers });
       if (!res.ok) throw new Error(`Could not read the online index (${res.status}). Nothing was changed.`);
       const data = await res.json().catch(() => ({}));
+      tombstones = Array.isArray(data.deleted) ? data.deleted : []; // an older server has none
       return Array.isArray(data.notes) ? data.notes : [];
+    },
+
+    /** What the author deleted and the garden still keeps: [{ slug, nano_id, deleted_at }]. */
+    async deleted() {
+      return tombstones;
     },
 
     getNote: (slug) => json(`/publish/${slugPath(slug)}`),

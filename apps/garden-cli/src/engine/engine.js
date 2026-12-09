@@ -123,8 +123,9 @@ export function createEngine({ folder, garden, policy = "merge" }) {
   async function plan() {
     const online = await readOnline();
     const local = await readLocal();
+    const deleted = (await garden.deleted?.().catch(() => [])) || [];
     const hashOf = new Map(online.map((n) => [slugOf(n), n.hash]));
-    const actions = withPolicy(keepEmbeds(planSync(local, online), local), policy).map((a) =>
+    const actions = withPolicy(keepEmbeds(planSync(local, online, { deleted }), local), policy).map((a) =>
       a.action === "update" ? { ...a, baseHash: hashOf.get(a.slug) } : a,
     );
     return { actions, fixes: serverFields(local, online), localCount: local.length, onlineCount: online.length, online };
@@ -207,7 +208,8 @@ export function createEngine({ folder, garden, policy = "merge" }) {
       (n) => (note.shortId && n.nano_id === note.shortId) || slugOf(n) === note.slug,
     );
     const online = match ? { ...match, ...(await garden.getNote(slugOf(match))) } : null;
-    const [action] = withPolicy(keepEmbeds(planSync([note], online ? [comparable(online)] : []), [note]), policy).filter(
+    const deleted = online ? [] : (await garden.deleted?.().catch(() => [])) || [];
+    const [action] = withPolicy(keepEmbeds(planSync([note], online ? [comparable(online)] : [], { deleted }), [note]), policy).filter(
       (a) => a.path === path,
     );
     return { action: "none", path, slug: note.slug, ...action, baseHash: match?.hash, online };

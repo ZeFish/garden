@@ -13,6 +13,10 @@ export function createFakeGarden({ domain = "https://standard.garden/@f" } = {})
     files,
     origin: "https://standard.garden",
     puts: [],
+    tombstones: [], // what the author deleted online: [{ slug, nano_id, deleted_at }]
+    async deleted() {
+      return g.tombstones;
+    },
     domain,
     async index({ content = false } = {}) {
       return [...notes.values()].map((x) => ({
