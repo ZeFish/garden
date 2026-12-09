@@ -130,6 +130,35 @@ function stampOnlineMeta(fm, { created, modified, visibility } = {}) {
   return changed;
 }
 
+// ─── Slug resolution — ONE rule ─────────────────────────────────────────────
+// Mirrors the server's Note.resolveFrontmatterSlug, so the plugin and the garden
+// never disagree about where a note lives. This logic used to be pasted at ten
+// call sites, and the copies drifted (one slugified the file name while the
+// others honoured `permalink`).
+//   - `permalink` wins over `slug`; surrounding slashes are dropped.
+//   - A blank value (`permalink: ""`, an unfilled template) is "no permalink".
+//     It is NEVER the root note: that would overwrite the author's home page.
+//   - Only a value made of slashes (`/`) is the root note: "".
+// Returns undefined when the front matter names no address.
+function frontmatterSlug(fm) {
+  for (const v of [fm?.permalink, fm?.slug]) {
+    if (v == null) continue;
+    const raw = String(v).trim();
+    if (raw === "") continue;
+    return raw.replace(/^\/+|\/+$/g, "");
+  }
+  return undefined;
+}
+
+// The address a note publishes to: front matter, else the file name.
+// `wire: true` spells the root note "~root", the only way to put an empty slug
+// in a URL path.
+function resolveNoteSlug(fm, basename, { wire = false } = {}) {
+  const fmSlug = frontmatterSlug(fm);
+  const slug = fmSlug !== undefined ? fmSlug : slugify(basename);
+  return wire && slug === "" ? "~root" : slug;
+}
+
 // A permalink can hold slashes ("5-reference/overview"). Encoded as one piece the
 // slash becomes %2F and the server does not find the note: encode each part.
 function slugPath(slug) {
@@ -169,11 +198,9 @@ class LocalNoteIndex {
       }
 
       // 2. Explicit permalink or slug
-      const fmSlug = fm.permalink ?? fm.slug;
-      if (fmSlug != null) {
-        const cleanFmSlug = String(fmSlug).replace(/^\/+|\/+$/g, "");
-        const s = cleanFmSlug === "" ? "~root" : cleanFmSlug;
-        this.bySlug.set(s, file);
+      const fmSlug = frontmatterSlug(fm);
+      if (fmSlug !== undefined) {
+        this.bySlug.set(fmSlug === "" ? "~root" : fmSlug, file);
       }
 
       // 3. Title slug
@@ -236,14 +263,73 @@ class LocalNoteIndex {
   }
 }
 
+// ─── Identity: one file per online note ─────────────────────────────────────
+// A note's online identity is its `garden-short` (the nano id) and its address
+// (the slug). Copy a published note and the copy carries BOTH in its front
+// matter: the server then sees one identity pushed by two files and the last
+// push silently overwrites the first, with a 200. The plugin's own pull used to
+// create `Title (1).md` copies the same way. Nothing downstream can tell the two
+// files apart, so detect it here, before anything is sent, and refuse.
+class IdentityIndex {
+  constructor(files, getFrontmatter, isPublish = isPublishIntent) {
+    this.byNanoId = new Map(); // nano id -> files carrying it
+    this.byAddress = new Map(); // slug -> publishing files resolving to it
+    this.nanoOf = new Map(); // file -> its nano id
+    this.addressOf = new Map(); // file -> its slug (publishing files only)
+    const add = (map, key, file) => {
+      if (!map.has(key)) map.set(key, []);
+      map.get(key).push(file);
+    };
+    for (const file of files) {
+      const fm = getFrontmatter(file) || {};
+      const m = String(fm["garden-short"] || "").match(/stnd\.gd\/([a-zA-Z0-9_-]+)/);
+      if (m) {
+        this.nanoOf.set(file, m[1]);
+        add(this.byNanoId, m[1], file);
+      }
+      // Only a note that publishes claims an address: a draft sharing a file
+      // name with a published note is not a conflict.
+      if (isPublish(fm)) {
+        const slug = resolveNoteSlug(fm, file.basename);
+        this.addressOf.set(file, slug);
+        add(this.byAddress, slug, file);
+      }
+    }
+  }
+
+  // null when the file owns its identity; otherwise what it collides on.
+  conflictFor(file) {
+    const nano = this.nanoOf.get(file);
+    const sameNano = nano ? (this.byNanoId.get(nano) || []).filter((f) => f !== file) : [];
+    if (sameNano.length) {
+      return { kind: "garden-short", value: nano, others: sameNano.map((f) => f.path) };
+    }
+    const slug = this.addressOf.get(file);
+    const sameAddress = slug !== undefined ? (this.byAddress.get(slug) || []).filter((f) => f !== file) : [];
+    if (sameAddress.length) {
+      return { kind: "address", value: slug === "" ? "/" : slug, others: sameAddress.map((f) => f.path) };
+    }
+    return null;
+  }
+
+  // The sentence shown to the author.
+  static describe(conflict) {
+    const which = conflict.kind === "garden-short" ? "the same online note (garden-short)" : `the same address "${conflict.value}"`;
+    return `Duplicate: ${conflict.others.join(", ")} claims ${which}. Remove \`garden-short\` and \`permalink\` from the copy, or delete it.`;
+  }
+}
+
 module.exports = {
   SYNC_MANAGED_KEYS,
   PASSWORD_SENTINEL,
   restorePassword,
   canonicalForSync,
   slugify,
+  frontmatterSlug,
+  resolveNoteSlug,
   vaultDate,
   stampOnlineMeta,
   slugPath,
   LocalNoteIndex,
+  IdentityIndex,
 };

@@ -27,10 +27,13 @@ const {
   restorePassword,
   canonicalForSync,
   slugify,
+  frontmatterSlug,
+  resolveNoteSlug,
   vaultDate,
   stampOnlineMeta,
   slugPath,
   LocalNoteIndex,
+  IdentityIndex,
 } = require("./sync-utils");
 const {
   getNoteFrontmatter,
@@ -278,9 +281,7 @@ class GardenFeature {
       return;
     }
 
-    const fmSlug = fm.permalink ?? fm.slug;
-    const currentSlug =
-      fmSlug != null ? String(fmSlug).replace(/^\/+|\/+$/g, "") : "";
+    const currentSlug = frontmatterSlug(fm) ?? "";
     const urlMatch = String(fm["garden-url"] || "").match(/\/@[^/]+\/(.+?)\/?$/);
     const urlSlug = urlMatch ? decodeURIComponent(urlMatch[1]) : "";
     const onlineSlug = carried || urlSlug || currentSlug || oldBaseSlug;
@@ -367,10 +368,9 @@ class GardenFeature {
         const match = String(fm["garden-short"]).match(/stnd\.gd\/([a-zA-Z0-9_-]+)/);
         if (match && remoteByNanoId.has(match[1])) return remoteByNanoId.get(match[1]);
       }
-      const fmSlug = fm.permalink ?? fm.slug;
-      if (fmSlug != null) {
-        const cleanFmSlug = String(fmSlug).replace(/^\/+|\/+$/g, "");
-        const s = cleanFmSlug === "" ? "~root" : cleanFmSlug;
+      const fmSlug = frontmatterSlug(fm);
+      if (fmSlug !== undefined) {
+        const s = fmSlug === "" ? "~root" : fmSlug;
         if (remoteBySlug.has(s)) return remoteBySlug.get(s);
         if (remoteByTitleSlug.has(s)) return remoteByTitleSlug.get(s);
       }
@@ -395,11 +395,7 @@ class GardenFeature {
     // "draft here — remove online".
     for (const file of files) {
       const fm = this.app.metadataCache.getFileCache(file)?.frontmatter || {};
-      const fmSlug = fm.permalink ?? fm.slug;
-      const basenameSlug = slugify(file.basename);
-      const resolved =
-        fmSlug != null ? String(fmSlug).replace(/^\/+|\/+$/g, "") : basenameSlug;
-      const slug = resolved === "" ? "~root" : resolved;
+      const slug = resolveNoteSlug(fm, file.basename, { wire: true });
 
       const isPublishedLocal = isPublishIntent(fm);
       const remoteNote = findRemoteForLocal(file, fm);
@@ -809,6 +805,16 @@ class GardenFeature {
     return await this.app.vault.read(file);
   }
 
+  // Who owns which online identity (see IdentityIndex). Built once per sync run
+  // (`this._identity`), fresh for a single publish. Notes in excluded folders
+  // never publish, so they claim nothing: a stray copy in the compost must not
+  // block the real note.
+  identityIndex() {
+    if (this._identity) return this._identity;
+    const files = this.app.vault.getMarkdownFiles().filter((f) => !this.isPathExcluded(f.path));
+    return new IdentityIndex(files, (f) => getNoteFrontmatter(this.app, f));
+  }
+
   markSynced(file) {
     const settings = this.plugin.settings;
     if (!settings.syncedAt) settings.syncedAt = {};
@@ -909,6 +915,8 @@ class GardenFeature {
         failedImages: [],
       };
       const sessionVerifiedAttachments = new Set();
+      this._identity = null;
+      const identity = (this._identity = this.identityIndex());
 
       for (const task of syncTasks) {
         if (modal.cancelled) break;
@@ -917,7 +925,14 @@ class GardenFeature {
         if (modal.cancelled) break;
 
         try {
-          if (task.type === "local_published") {
+          // A file sharing its online identity with another is not pushed, not
+          // pulled into, and not used to unpublish: any of those would hit the
+          // other file's note.
+          const claimed = task.file ? identity.conflictFor(task.file) : null;
+          if (claimed) {
+            failed++;
+            modal.recordResult("failed", task.file.basename, IdentityIndex.describe(claimed));
+          } else if (task.type === "local_published") {
             const { file, remoteNote } = task;
             const fm = this.app.metadataCache.getFileCache(file)?.frontmatter || {};
             const hasGardenUrl = fm["garden-url"] != null;
@@ -1103,11 +1118,25 @@ class GardenFeature {
               .trim();
             if (!safeTitle) safeTitle = "Sans titre";
 
-            let finalPath = `${safeTitle}.md`;
-            let count = 1;
-            while (this.app.vault.getAbstractFileByPath(finalPath)) {
-              finalPath = `${safeTitle} (${count}).md`;
-              count++;
+            const finalPath = `${safeTitle}.md`;
+            // A local note already has this name but is not linked to the online
+            // one. Creating "Title (1).md" is how duplicates were made (the copy
+            // carries the online note's identity). Say what to do instead.
+            const linkedElsewhere = remoteNote.nano_id && identity.byNanoId.has(remoteNote.nano_id);
+            if (this.app.vault.getAbstractFileByPath(finalPath) || linkedElsewhere) {
+              failed++;
+              modal.recordResult(
+                "failed",
+                safeTitle,
+                linkedElsewhere
+                  ? `Already linked to ${identity.byNanoId.get(remoteNote.nano_id)[0].path}`
+                  : `"${finalPath}" exists locally but is not linked to this online note. ` +
+                      `Not creating a copy: add \`garden-short: https://stnd.gd/${remoteNote.nano_id}\` ` +
+                      `and \`permalink: ${remoteNote.slug}\` to it, or rename one of them.`,
+              );
+              i++;
+              modal.update({ index: i, current: task.name, synced, pulled, created, unpublished, skipped, failed });
+              continue;
             }
 
             const file = await this.app.vault.create(finalPath, remoteNote.content);
@@ -1142,6 +1171,8 @@ class GardenFeature {
         modal.update({ index: i, current: task.name, synced, pulled, created, unpublished, skipped, failed });
       }
 
+      this._identity = null;
+
       // Notes réellement en ligne après la synchronisation :
       // base distante + nouvelles publiées − dépubliées.
       const notesOnline = remoteNotes.length + synced - unpublished;
@@ -1162,6 +1193,7 @@ class GardenFeature {
         `Garden: sync ${modal.cancelled ? "cancelled" : "finished"}. ${synced + pulled + created + unpublished} action(s), ${skipped} unchanged, ${failed} failed.`,
       );
     } catch (err) {
+      this._identity = null;
       console.error("Standard: Batch sync error:", err);
       new obsidian_1.Notice("Standard: Sync failed.");
     }
@@ -1434,11 +1466,7 @@ class GardenFeature {
         if (handledFiles.has(file)) continue;
         const fm = this.app.metadataCache.getFileCache(file)?.frontmatter || {};
         if (!isPublishIntent(fm) && (fm["garden-url"] || fm["garden-short"])) {
-          const fmSlug = fm.permalink ?? fm.slug;
-          const basenameSlug = slugify(file.basename);
-          const resolved =
-            fmSlug != null ? String(fmSlug).replace(/^\/+|\/+$/g, "") : basenameSlug;
-          const slug = resolved === "" ? "~root" : resolved;
+          const slug = resolveNoteSlug(fm, file.basename, { wire: true });
 
           itemsToPrune.push({
             slug,
@@ -1500,10 +1528,10 @@ class GardenFeature {
 
   getLiveUrl(file) {
     const fm = this.app.metadataCache.getFileCache(file)?.frontmatter || {};
-    const fmSlug = fm.permalink ?? fm.slug;
+    const fmSlug = frontmatterSlug(fm);
     const basenameSlug = slugify(file.basename);
-    if (fmSlug != null) {
-      const resolved = String(fmSlug).replace(/^\/+|\/+$/g, "");
+    if (fmSlug !== undefined) {
+      const resolved = fmSlug;
       if (!(resolved.toLowerCase() === "readme" && basenameSlug !== "readme")) {
         return this.buildLiveUrlForSlug(resolved);
       }
@@ -2018,8 +2046,19 @@ class GardenFeature {
       // Exception : si `permalink: readme` provient d'un ancien fichier README.md
       // qui a été renommé (ex. `Camping/Camping.md`), on utilise le nouveau nom
       // de fichier et on met en file d'attente la suppression de l'adresse `/readme`.
-      const fmBefore = this.app.metadataCache.getFileCache(file)?.frontmatter || {};
-      let fmSlugBefore = fmBefore.permalink ?? fmBefore.slug;
+      // Same reader as unpublishNote(): a note edited a moment ago may not be in
+      // Obsidian's metadata cache yet, and a stale read publishes to the wrong address.
+      const fmBefore = await getNoteFrontmatterAsync(this.app, file);
+
+      // Two files claiming one online note (a copy keeps `garden-short` and
+      // `permalink`) would overwrite each other with a 200. Refuse, say why.
+      const conflict = this.identityIndex().conflictFor(file);
+      if (conflict) {
+        this.lastError = IdentityIndex.describe(conflict);
+        return false;
+      }
+
+      let fmSlugBefore = frontmatterSlug(fmBefore);
       const basenameSlug = slugify(file.basename);
       if (
         fmSlugBefore != null &&
@@ -2032,8 +2071,7 @@ class GardenFeature {
         }
         fmSlugBefore = null;
       }
-      const resolvedSlug =
-        fmSlugBefore != null ? String(fmSlugBefore).replace(/^\/+|\/+$/g, "") : basenameSlug;
+      const resolvedSlug = fmSlugBefore !== undefined && fmSlugBefore !== null ? fmSlugBefore : basenameSlug;
       const slug = resolvedSlug === "" ? "~root" : resolvedSlug;
 
       // T29: Détecter created_at et updated_at depuis le frontmatter ou file.stat sans forcer l'écriture
@@ -2085,12 +2123,18 @@ class GardenFeature {
 
       const data = await response.json().catch(() => null);
 
+      // The garden has the last word on the address. It answers with the slug it
+      // actually stored; writing the slug we ASKED for into the front matter is
+      // how a note ended up claiming a `garden-url` that returns 404.
+      const storedSlug =
+        data && typeof data.slug === "string" ? data.slug.replace(/^\/+|\/+$/g, "") : resolvedSlug;
+
       await this.app.fileManager.processFrontMatter(file, (fm) => {
         delete fm.published; // Nettoyer les anciennes clés obsolètes
         delete fm.url_public;
         // Verrouiller le slug utilisé pour ce publish
-        if (resolvedSlug !== "") fm.permalink = resolvedSlug;
-        fm["garden-url"] = this.buildLiveUrlForSlug(resolvedSlug);
+        if (storedSlug !== "") fm.permalink = storedSlug;
+        fm["garden-url"] = this.buildLiveUrlForSlug(storedSlug);
         if (data && data.nano_id) {
           fm["garden-short"] = `https://stnd.gd/${data.nano_id}`;
         }
@@ -2132,12 +2176,8 @@ class GardenFeature {
       let slug = targetSlug;
       if (!slug && file) {
         const fm = await getNoteFrontmatterAsync(this.app, file);
-        const fmSlug = fm.permalink ?? fm.slug;
-        const basenameSlug = slugify(file.basename);
-        const resolved =
-          fmSlug != null ? String(fmSlug).replace(/^\/+|\/+$/g, "") : basenameSlug;
         // La note racine résout en "" — non envoyable en segment d'URL, mappé à "~root"
-        slug = resolved === "" ? "~root" : resolved;
+        slug = resolveNoteSlug(fm, file.basename, { wire: true });
       }
       if (!slug) return false;
 
@@ -2287,10 +2327,7 @@ class GardenFeature {
     const needsPublishModal = warnings.length > 0 || isFirst || !isPublishIntent(fm);
 
     if (needsPublishModal) {
-      const fmSlug = fm.permalink ?? fm.slug;
-      const basenameSlug = slugify(file.basename);
-      const rawSlug = fmSlug != null ? String(fmSlug).replace(/^\/+|\/+$/g, "") : basenameSlug;
-      const slug = rawSlug === "~root" ? "" : rawSlug;
+      const slug = resolveNoteSlug(fm, file.basename);
 
       return new Promise((resolve) => {
         new StndPublishModal(this.app, {
@@ -2321,11 +2358,7 @@ class GardenFeature {
     try {
       // 1. Résoudre le slug de la note locale
       const fm = await getNoteFrontmatterAsync(this.app, file);
-      const fmSlug = fm.permalink ?? fm.slug;
-      const basenameSlug = slugify(file.basename);
-      const resolved =
-        fmSlug != null ? String(fmSlug).replace(/^\/+|\/+$/g, "") : basenameSlug;
-      const slug = resolved === "" ? "~root" : resolved;
+      const slug = resolveNoteSlug(fm, file.basename, { wire: true });
 
       // 2. Récupérer le statut de la note distante.
       // Via fetchWithRetry : GET, PUT et DELETE partagent le même quota côté
@@ -2447,11 +2480,7 @@ class GardenFeature {
     }
     try {
       const fm = await getNoteFrontmatterAsync(this.app, file);
-      const fmSlug = fm.permalink ?? fm.slug;
-      const basenameSlug = slugify(file.basename);
-      const resolved =
-        fmSlug != null ? String(fmSlug).replace(/^\/+|\/+$/g, "") : basenameSlug;
-      const slug = resolved === "" ? "~root" : resolved;
+      const slug = resolveNoteSlug(fm, file.basename, { wire: true });
 
       const response = await fetchWithRetry(
         `${this.plugin.settings.apiUrl}/publish/${slugPath(slug)}`,

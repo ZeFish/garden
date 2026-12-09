@@ -165,13 +165,22 @@ export function sanitizeThemeToken(
  * resolveSlug). `permalink: "/"` -> "" — the author's root note (@user).
  * Returns `fallback` when neither key is present. The single source of slug
  * resolution so the publish route and Note.create never diverge.
+ *
+ * The root note is reached ONLY by a value made of slashes (`/`). A blank
+ * value (`permalink: ""`, a template left unfilled) is "no permalink", never
+ * the root: it would otherwise overwrite the author's home page. A blank
+ * `permalink` also yields to a real `slug`.
  */
 export function resolveFrontmatterSlug(
   frontmatter: any,
   fallback?: string,
 ): string | undefined {
-  const v = frontmatter?.permalink ?? frontmatter?.slug;
-  if (v != null) return String(v).replace(/^\/+|\/+$/g, "");
+  for (const v of [frontmatter?.permalink, frontmatter?.slug]) {
+    if (v == null) continue;
+    const raw = String(v).trim();
+    if (raw === "") continue;
+    return raw.replace(/^\/+|\/+$/g, "");
+  }
   return fallback;
 }
 

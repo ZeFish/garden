@@ -101,18 +101,19 @@ export async function PUT({ params, request, locals }: any) {
     // via the same resolver Note.create uses — so lookup and storage agree.
     // `permalink: "/"` → "" → the author's root note (@user).
     const parsedFm = parseFrontmatter(content).frontmatter || {};
-    const slug = Note.resolveFrontmatterSlug(
+    const resolvedSlug = Note.resolveFrontmatterSlug(
       parsedFm,
       urlSlug,
     ) as string;
+    // `~root` is the URL spelling of the empty slug (a path segment cannot be
+    // empty); never store it literally.
+    const slug = resolvedSlug === "~root" ? "" : resolvedSlug;
 
     // 4.1 Sync Custom Domain from Root Note Frontmatter (File over App)
-    const isRootNote =
-      slug === "" ||
-      slug === "index" ||
-      urlSlug === "~root" ||
-      parsedFm.permalink === "/" ||
-      parsedFm.permalink === "index";
+    // ONLY the real root note (empty slug, `permalink: /`) owns the domain.
+    // A note that merely slugs to "index" (a folder's index.md) must never
+    // set — or, by lacking `garden-domain`, unlink — the author's domain.
+    const isRootNote = slug === "";
     if (isRootNote) {
       const AuthorModel = (await import("@modules/core/models/Author")).default;
       const author = new AuthorModel(root, user);
@@ -188,6 +189,29 @@ export async function PUT({ params, request, locals }: any) {
     let nanoId: string;
     let statusCode: number;
     let responseSlug: string;
+
+    // 5.1 The address is taken by ANOTHER note: say so. Note.update skips a
+    //     slug move onto an occupied slug and still answers 200 with the old
+    //     slug, which made two local files look published at one address while
+    //     one of them was online nowhere. The caller must know.
+    if (existing && existing.raw.owner_id === user.id && slug !== existing.raw.slug) {
+      const holder = await root.db
+        .prepare("SELECT nano_id FROM notes WHERE owner_id = ? AND slug = ? AND nano_id != ?")
+        .bind(user.id, slug, existing.raw.nano_id)
+        .first();
+      if (holder) {
+        return json(
+          {
+            error: `The address "${slug || "/"}" already belongs to another note. Give this note its own permalink.`,
+            code: "slug_taken",
+            slug,
+            current_slug: existing.raw.slug,
+            nano_id: existing.raw.nano_id,
+          },
+          409,
+        );
+      }
+    }
 
     if (existing && existing.raw.owner_id === user.id) {
       // UPDATE via model — Note.update now skips view increment and theme defaults

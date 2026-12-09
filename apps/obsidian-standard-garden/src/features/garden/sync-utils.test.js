@@ -12,6 +12,9 @@ const {
   stampOnlineMeta,
   slugPath,
   LocalNoteIndex,
+  IdentityIndex,
+  frontmatterSlug,
+  resolveNoteSlug,
 } = require("./sync-utils");
 
 describe("sync-utils: slugify & slugPath", () => {
@@ -145,5 +148,95 @@ describe("sync-utils: LocalNoteIndex", () => {
     assert.equal(idx.findMatchForRemote({ slug: "cafe-creme" }), fBase);
     assert.equal(idx.findMatchForRemote({ slug: "nope", title: "Café Crème" }), fBase);
     assert.equal(idx.findMatchForRemote({ slug: "missing" }), null);
+  });
+});
+
+describe("sync-utils: one slug rule (frontmatterSlug / resolveNoteSlug)", () => {
+  it("permalink wins over slug, slashes dropped", () => {
+    assert.equal(frontmatterSlug({ permalink: "/a/b/", slug: "x" }), "a/b");
+    assert.equal(frontmatterSlug({ slug: "/x/" }), "x");
+  });
+
+  it("a blank permalink is no permalink, never the root note", () => {
+    assert.equal(frontmatterSlug({ permalink: "" }), undefined);
+    assert.equal(frontmatterSlug({ permalink: "   " }), undefined);
+    assert.equal(frontmatterSlug({ permalink: "", slug: "s" }), "s");
+    assert.equal(resolveNoteSlug({ permalink: "" }, "My Note"), "my-note");
+  });
+
+  it("only slashes mean the root note", () => {
+    assert.equal(frontmatterSlug({ permalink: "/" }), "");
+    assert.equal(resolveNoteSlug({ permalink: "/" }, "index"), "");
+    assert.equal(resolveNoteSlug({ permalink: "/" }, "index", { wire: true }), "~root");
+  });
+
+  it("falls back to the slugified file name", () => {
+    assert.equal(resolveNoteSlug({}, "Épistémologie sociale"), "epistemologie-sociale");
+    assert.equal(resolveNoteSlug(undefined, "Plain"), "plain");
+  });
+
+  it("does not read a numeric permalink as nothing", () => {
+    assert.equal(frontmatterSlug({ permalink: 2024 }), "2024");
+  });
+});
+
+describe("sync-utils: IdentityIndex (one file per online note)", () => {
+  const file = (path) => ({ path, basename: path.replace(/^.*\//, "").replace(/\.md$/, "") });
+  const index = (entries) => {
+    const fms = new Map(entries.map(([f, fm]) => [f, fm]));
+    return new IdentityIndex(entries.map(([f]) => f), (f) => fms.get(f));
+  };
+
+  it("flags a copy that carries the original's garden-short", () => {
+    const a = file("Note.md");
+    const b = file("Note (1).md");
+    const idx = index([
+      [a, { publish: true, "garden-short": "https://stnd.gd/abc123" }],
+      [b, { publish: true, "garden-short": "https://stnd.gd/abc123" }],
+    ]);
+    assert.equal(idx.conflictFor(a).kind, "garden-short");
+    assert.deepEqual(idx.conflictFor(b).others, ["Note.md"]);
+  });
+
+  it("flags a DRAFT copy too: the sync would unpublish the original through it", () => {
+    const a = file("Note.md");
+    const b = file("Note (1).md");
+    const idx = index([
+      [a, { publish: true, "garden-short": "https://stnd.gd/abc123" }],
+      [b, { publish: false, "garden-short": "https://stnd.gd/abc123" }],
+    ]);
+    assert.ok(idx.conflictFor(b));
+  });
+
+  it("flags two publishing notes that resolve to one address", () => {
+    const a = file("A/Overview.md");
+    const b = file("B/Overview.md");
+    const idx = index([[a, { publish: true }], [b, { publish: true }]]);
+    const c = idx.conflictFor(a);
+    assert.equal(c.kind, "address");
+    assert.equal(c.value, "overview");
+    assert.deepEqual(c.others, ["B/Overview.md"]);
+  });
+
+  it("an explicit permalink resolves the clash", () => {
+    const a = file("A/Overview.md");
+    const b = file("B/Overview.md");
+    const idx = index([[a, { publish: true }], [b, { publish: true, permalink: "b-overview" }]]);
+    assert.equal(idx.conflictFor(a), null);
+    assert.equal(idx.conflictFor(b), null);
+  });
+
+  it("a draft sharing a file name with a published note is not a conflict", () => {
+    const a = file("A/Overview.md");
+    const b = file("B/Overview.md");
+    const idx = index([[a, { publish: true }], [b, { publish: false }]]);
+    assert.equal(idx.conflictFor(a), null);
+  });
+
+  it("a lone note has no conflict and a message names the other file", () => {
+    const a = file("Solo.md");
+    assert.equal(index([[a, { publish: true, "garden-short": "https://stnd.gd/zzz999" }]]).conflictFor(a), null);
+    const msg = IdentityIndex.describe({ kind: "garden-short", value: "x", others: ["Other.md"] });
+    assert.match(msg, /Other\.md/);
   });
 });

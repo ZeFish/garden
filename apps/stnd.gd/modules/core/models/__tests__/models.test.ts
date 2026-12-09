@@ -40,6 +40,22 @@ describe("stnd.gd core models tests", () => {
       const result = Note.resolveFrontmatterSlug({});
       expect(result).toBeUndefined();
     });
+
+    it("never reads a blank permalink as the root note", () => {
+      // `permalink: ""` is a template left unfilled, not "/" (the root note).
+      expect(Note.resolveFrontmatterSlug({ permalink: "" }, "fallback")).toBe("fallback");
+      expect(Note.resolveFrontmatterSlug({ permalink: "   " }, "fallback")).toBe("fallback");
+      expect(Note.resolveFrontmatterSlug({ permalink: "" })).toBeUndefined();
+    });
+
+    it("lets a real slug stand in for a blank permalink", () => {
+      expect(Note.resolveFrontmatterSlug({ permalink: "", slug: "my-slug" })).toBe("my-slug");
+    });
+
+    it("reaches the root note only through slashes", () => {
+      expect(Note.resolveFrontmatterSlug({ permalink: "/" })).toBe("");
+      expect(Note.resolveFrontmatterSlug({ permalink: "//" })).toBe("");
+    });
   });
 
   describe("Read/Write Permission Cascades (User)", () => {
