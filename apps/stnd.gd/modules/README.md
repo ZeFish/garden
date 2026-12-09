@@ -41,7 +41,6 @@ Every feature is encapsulated as a vertical slice: its routes, actions, UI compo
 | `mycelium` | Feature | `index.module.js` | `/mycelium` | `./actions.ts` | — | Public garden discovery feed, graph exploration, and topic filtering |
 | `note` | Feature | `index.module.js` | `/[...slug]` | — | `scripts` (note-route-actions) | Dynamic note presentation, Press rendering, table of contents, backlinks |
 | `password-gate` | Feature | `index.module.js` | — | — | `scripts`, `styles`, `note:render` (server hook) | Frontmatter `password:` gate keeping encrypted/private notes secure |
-| `pro` | Feature | `index.module.js` | `/pro` | — | — | Standard Pro subscription marketing showcase and feature comparison |
 | `raw` | Feature | `index.module.js` | `/[...slug]/raw` | — | `launcher:action` (`::raw`) | Minimal raw markdown browser view with correct content-type |
 | `rss` | Feature | `index.module.js` | `/rss.xml` | — | — | RSS 2.0 feed of published articles sourced from the author's vault |
 | `static` | Feature | `index.module.ts` | `/standard`, `/obsidian`, `/.well-known/*`, etc. | — | — | Fixed marketing pages and well-known protocol endpoints |

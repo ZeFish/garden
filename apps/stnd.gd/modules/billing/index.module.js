@@ -6,6 +6,8 @@
  *   createPortalSession   — Stripe Customer Portal (manage / cancel)
  *
  * Routes:
+ *   /pro                      — the Standard Pro showcase page: tier comparison
+ *                               and upgrade/portal CTAs, which call the actions above
  *   POST /api/webhooks/stripe — signature-verified subscription lifecycle
  *                               (flips user.tier paid/free)
  *
@@ -17,9 +19,15 @@
 export default {
   id: "billing",
   name: "Billing",
-  description: "Stripe subscriptions for the Paid tier",
+  description: "Stripe subscriptions for the Paid tier, and the Pro showcase page",
   actions: "./actions.ts",
+  // The launcher's settings read this as `inject("billing")`, so they never
+  // call billing's actions themselves (Law 4).
+  store: {
+    billing: "./client.js#billing",
+  },
   routes: [
+    { path: "/pro", entrypoint: "routes/pro.astro" },
     {
       path: "/api/webhooks/stripe",
       entrypoint: "./routes/api/webhooks/stripe.ts",

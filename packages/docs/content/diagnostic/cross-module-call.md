@@ -25,7 +25,7 @@ A file in `modules/A/` uses something `modules/B/` defines, without importing it
 import { actions } from "astro:actions";
 await actions.banUser({ id }); // banUser is defined in modules/moderator/actions.ts
 
-// modules/core/search.js
+// modules/core/search.js (before it moved into manual)
 await fetch("/api/search"); // /api/search is a route of modules/manual
 ```
 
@@ -60,7 +60,21 @@ hooks: {
 ### 2. Give the module its own copy of a small capability
 If what is shared is small and has no domain behind it, each module owns its own. The editor now has its own `uploadImage`: storing an image is not a conversion, and it does not need a second module.
 
-### 3. Move the action or route to the foundation
+### 3. Provide a service the caller reads by name
+When a host screen needs a capability that a feature owns, the feature provides it through its manifest `store` key, and the host reads it with `inject(name, fallback)`. The host depends on a name, not on a module, and degrades if nobody provides it:
+
+```js
+// modules/billing/index.module.js
+store: { billing: "./client.js#billing" },
+
+// modules/launcher/views/AccountSettingsView.svelte
+const billing = inject("billing", null);
+await billing?.openPortalOrCheckout(isPaid);
+```
+
+This is how the launcher's settings reach billing and custom domains, and how the manual provides `search` to the launcher.
+
+### 4. Move the action or route to the foundation
 If every module legitimately needs it, it belongs to `core`, which any feature may call.
 
 ### Events are the loose channel

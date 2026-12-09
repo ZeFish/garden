@@ -1,15 +1,1 @@
-[
-  "reveal/core/index.js → library import ../library/index.js",
-  "reveal/core/index.js → story import ../story/storyTheme.svelte.js",
-  "reveal/core/index.js → updates import ../updates/index.js",
-  "reveal/ipc/appWiring.js → shell import ../shell/appBoot.js",
-  "stnd.build/core/search.js → manual fetch /api/search",
-  "stnd.gd/launcher/views/AccountSettingsView.svelte → billing action createCheckoutSession",
-  "stnd.gd/launcher/views/AccountSettingsView.svelte → billing action createPortalSession",
-  "stnd.gd/launcher/views/AccountSettingsView.svelte → domain-extended action getCustomDomain",
-  "stnd.gd/launcher/views/AccountSettingsView.svelte → domain-extended action removeCustomDomain",
-  "stnd.gd/launcher/views/AccountSettingsView.svelte → domain-extended action setCustomDomain",
-  "stnd.gd/launcher/views/AccountSettingsView.svelte → domain-extended action verifyCustomDomain",
-  "stnd.gd/pro/routes/pro.astro → billing action createPortalSession",
-  "stnd.gd/pro/routes/pro.astro → billing action requestFounderAccess"
-]
+[]

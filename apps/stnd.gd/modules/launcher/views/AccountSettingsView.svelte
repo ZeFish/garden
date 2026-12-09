@@ -13,6 +13,7 @@
   import { get } from "svelte/store";
   import { launcherView, palette, registry } from "@stnd/launcher/launcher";
   import { accountClient } from "@stnd/account/client";
+  import { inject } from "@stnd/store";
   import "./account-settings/account-settings.css";
   import GeneralTab from "./account-settings/GeneralTab.svelte";
   import GardenTab from "./account-settings/GardenTab.svelte";
@@ -31,6 +32,15 @@
   let isPro = $derived(Boolean(currentUser?.isAuthenticated && currentUser?.tier === "paid"));
 
   // Active Category (Apple System Settings Navigation)
+  // Services other modules provide (their manifest `store` key): the settings
+  // depend on these names, never on the modules that own the actions (Law 4).
+  const customDomainService = inject("customDomain", null);
+  const billingService = inject("billing", null);
+  function requireService(service) {
+    if (!service) throw new Error("Cette fonctionnalité n'est pas disponible.");
+    return service;
+  }
+
   let activeTab = $state(tab || (currentUser?.isAuthenticated ? "general" : "billing"));
   let searchQuery = $state("");
   let mobileViewingDetail = $state(Boolean(tab && tab !== (currentUser?.isAuthenticated ? "general" : "billing")));
@@ -354,7 +364,7 @@
   async function loadDomain() {
     isLoadingDomain = true;
     try {
-      const { data, error } = await actions.getCustomDomain();
+      const { data, error } = await requireService(customDomainService).get();
       if (!error && data?.success) {
         domainData = data.data;
         if (domainData.domain) {
@@ -425,7 +435,7 @@
     if (!domainInput.trim()) return;
     isSavingDomain = true;
     try {
-      const { data, error } = await actions.setCustomDomain({ domain: domainInput.trim() });
+      const { data, error } = await requireService(customDomainService).set(domainInput.trim());
       if (error) throw new Error(error.message);
       if (data?.success) {
         await loadDomain();
@@ -445,7 +455,7 @@
   async function handleVerifyDomain() {
     isVerifyingDomain = true;
     try {
-      const { data, error } = await actions.verifyCustomDomain();
+      const { data, error } = await requireService(customDomainService).verify();
       if (error) throw new Error(error.message);
       if (data?.success) {
         await loadDomain();
@@ -466,7 +476,7 @@
     if (!confirm("Êtes-vous certain de vouloir dissocier ce nom de domaine ?")) return;
     isRemovingDomain = true;
     try {
-      const { data, error } = await actions.removeCustomDomain();
+      const { data, error } = await requireService(customDomainService).remove();
       if (error) throw new Error(error.message);
       if (data?.success) {
         domainData = { domain: null, verified: false, verificationToken: null, verifiedAt: null };
@@ -492,8 +502,7 @@
     stripeLoading = true;
     try {
       const isPaid = currentUser?.tier === "paid";
-      const action = isPaid ? actions.createPortalSession : actions.createCheckoutSession;
-      const { data, error } = await action();
+      const { data, error } = await requireService(billingService).openPortalOrCheckout(isPaid);
       if (error) throw new Error(error.message);
       if (data?.url) {
         window.location.href = data.url;
