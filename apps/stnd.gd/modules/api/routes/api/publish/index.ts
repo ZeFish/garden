@@ -1,5 +1,6 @@
 import { getCorsHeaders } from "@stnd/server/cors";
 import Author from "@modules/core/models/Author";
+import { ownedFrontmatter } from "./owned-frontmatter";
 
 async function sha256(str: string): Promise<string> {
   const msgUint8 = new TextEncoder().encode(str);
@@ -49,15 +50,8 @@ export async function GET({ request, locals }: any) {
         // Lets clients match a renamed local file to its online note
         // (garden-short carries the nano_id) instead of guessing by slug/title.
         nano_id: row.nano_id || "",
-        // The front matter keys the garden owns, with their current values.
-        // Every sync client writes them into the local note as they are: the
-        // server alone decides them, so a new key is added here and nowhere else.
-        // `garden-url` follows the account (a verified custom domain changes it).
-        frontmatter: {
-          "garden-url": Author.getNoteUrl(user, row.slug || "", {
-            isPersonal: Author.isNotePersonalToOwnDomain(user),
-          }),
-        },
+        // The front matter the garden owns: sync clients write it as given.
+        frontmatter: ownedFrontmatter(user, { slug: row.slug || "", nano_id: row.nano_id }),
       };
       if (includeContent) {
         item.content = row.content || "";

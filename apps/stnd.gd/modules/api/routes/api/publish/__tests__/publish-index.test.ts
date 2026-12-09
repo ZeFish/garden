@@ -34,11 +34,11 @@ describe("GET /api/publish", () => {
   it("gives each note its public address on standard.garden by default", async () => {
     personal.value = false;
     const { notes } = await (await call()).json();
-    expect(notes[0].frontmatter).toEqual({ "garden-url": "https://standard.garden/@francis/a" });
+    expect(notes[0].frontmatter).toEqual({ "garden-url": "https://standard.garden/@francis/a", "garden-short": "https://stnd.gd/n1" });
   });
   it("follows a verified custom domain", async () => {
     personal.value = true;
     const { notes } = await (await call()).json();
-    expect(notes[0].frontmatter).toEqual({ "garden-url": "https://francisfontaine.com/a" });
+    expect(notes[0].frontmatter).toEqual({ "garden-url": "https://francisfontaine.com/a", "garden-short": "https://stnd.gd/n1" });
   });
 });

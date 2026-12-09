@@ -25,7 +25,7 @@ async function withServer(index, fn, { indexStatus = 200 } = {}) {
     if (method === "GET") {
       return new Response(JSON.stringify({ notes: index }), { status: indexStatus });
     }
-    return new Response(JSON.stringify({ url: "https://x/y", nano_id: "n1" }), { status: 200 });
+    return new Response(JSON.stringify({ url: "https://x/y", nano_id: "n1", frontmatter: { "garden-url": "https://x/y", "garden-short": "https://stnd.gd/n1" } }), { status: 200 });
   };
   const env = { ...process.env };
   process.env.STANDARD_GARDEN_API_KEY = "test-key";

@@ -53,7 +53,7 @@ test("list prints the notes online", async () => {
 test("pull writes the online note and gives it the online date", async () => {
   const dir = tmp();
   const content = "---\ntitle: Hello\n---\n\nBody.\n";
-  await withServer({ "/api/publish/hello": { content, updated_at: "2026-12-01T10:00:00.000Z" }, "/api/publish": { notes: [{ slug: "hello", nano_id: "abc123" }] } }, async () => {
+  await withServer({ "/api/publish/hello": { content, updated_at: "2026-12-01T10:00:00.000Z" }, "/api/publish": { notes: [{ slug: "hello", nano_id: "abc123", frontmatter: { "garden-short": "https://stnd.gd/abc123" } }] } }, async () => {
     await runPull(["hello", "--out", dir]);
     const file = path.join(dir, "hello.md");
     assert.match(fs.readFileSync(file, "utf8"), /title: Hello[\s\S]*Body\./);

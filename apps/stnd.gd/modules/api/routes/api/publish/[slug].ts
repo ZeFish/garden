@@ -23,6 +23,7 @@ import { getCorsHeaders } from "@stnd/server/cors";
 import { parseFrontmatter } from "@stnd/press/helpers";
 import { rateLimit } from "../../../rate-limit";
 import Author from "@modules/core/models/Author";
+import { ownedFrontmatter } from "./owned-frontmatter";
 import { slugProblem } from "@modules/core/models/note/metadata";
 
 const log = Log({ scope: "api/publish" });
@@ -332,6 +333,7 @@ export async function PUT({ params, request, locals }: any) {
         }),
         slug: responseSlug,
         nano_id: nanoId,
+        frontmatter: ownedFrontmatter(user, { slug: responseSlug, nano_id: nanoId }),
         // The version just stored: the client sends it back as `base_hash`.
         hash: await storedHash(root.db, nanoId),
       },

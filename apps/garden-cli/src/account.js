@@ -106,7 +106,7 @@ export async function runPull(args) {
   const fields = {};
   const index = await api("/publish", { apiUrl, apiKey });
   const entry = (index.notes || []).find((n) => n.slug === slug);
-  if (entry?.nano_id) fields["garden-short"] = `https://stnd.gd/${entry.nano_id}`;
+  Object.assign(fields, entry?.frontmatter || {});
   fields.permalink = slug === "~root" ? "/" : slug;
   // Hosted files come down next to the notes, so the folder works offline.
   const withIds = updateFrontmatter(note.content || "", fields);

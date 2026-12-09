@@ -204,9 +204,8 @@ export async function runPush(args) {
 
 
     const shortId = data.nano_id || extractShortId(fm["garden-short"]);
-    const fmUpdates = {};
-    if (data.url) fmUpdates["garden-url"] = data.url;
-    if (data.nano_id) fmUpdates["garden-short"] = `https://stnd.gd/${data.nano_id}`;
+    // The keys the garden owns (address, identity) are written as it gives them.
+    const fmUpdates = { ...(data.frontmatter || {}) };
     if (!fm.permalink && slug !== "~root") fmUpdates.permalink = slug;
 
     const updatedContent = updateFrontmatter(content, fmUpdates);
