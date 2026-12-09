@@ -49,6 +49,11 @@ export async function GET({ request, locals }: any) {
         // Lets clients match a renamed local file to its online note
         // (garden-short carries the nano_id) instead of guessing by slug/title.
         nano_id: row.nano_id || "",
+        // The note's public address, from the account (a verified custom domain
+        // changes it). The CLI keeps each note's `garden-url` equal to this.
+        url: Author.getNoteUrl(user, row.slug || "", {
+          isPersonal: Author.isNotePersonalToOwnDomain(user),
+        }),
       };
       if (includeContent) {
         item.content = row.content || "";

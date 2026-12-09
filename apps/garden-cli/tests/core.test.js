@@ -67,3 +67,13 @@ test("same words, only unhosted embeds online: the local file is an update that 
   assert.equal(a.action, "update");
   assert.match(a.reason, /hosts the images/);
 });
+
+test("a garden-url that is not the address the garden gives is to be corrected; the right one is left", async () => {
+  const { urlFixes } = await import("../src/core/index.js");
+  const mk = (url) => note({ shortId: "n1", fm: { publish: true, visibility: "public", "garden-url": url } });
+  const o = [onl({ url: "https://standard.garden/@f/a" })];
+  assert.deepEqual(urlFixes([mk("https://old.example/a")], o), [{ path: "a.md", url: "https://standard.garden/@f/a" }]);
+  assert.deepEqual(urlFixes([mk("https://standard.garden/@f/a")], o), []);
+  // A note that does not publish is never touched.
+  assert.deepEqual(urlFixes([note({ shortId: "n1", fm: { publish: false } })], o), []);
+});

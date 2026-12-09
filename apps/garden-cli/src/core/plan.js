@@ -107,3 +107,27 @@ export function planSync(local, online) {
 
   return actions;
 }
+
+/**
+ * The `garden-url` lines that no longer match the address the garden gives.
+ * The address is the server's to say (a verified custom domain changes it), so
+ * a note that is online and publishing takes whatever the index announces.
+ * Pure: returns [{ path, url }]; the shell writes it without touching `modified`.
+ */
+export function urlFixes(local, online) {
+  const slugOf = (n) => n.slug || "~root";
+  const byId = new Map();
+  const bySlug = new Map();
+  for (const n of online) {
+    if (n.nano_id) byId.set(n.nano_id, n);
+    bySlug.set(slugOf(n), n);
+  }
+  const fixes = [];
+  for (const note of local) {
+    if (!publishState(note.fm).synced) continue;
+    const match = (note.shortId && byId.get(note.shortId)) || bySlug.get(note.slug);
+    if (!match || !match.url) continue;
+    if (note.fm["garden-url"] !== match.url) fixes.push({ path: note.rel, url: match.url });
+  }
+  return fixes;
+}

@@ -1,4 +1,4 @@
-import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, utimesSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { runPull } from "./account.js";
 import { createResolver, inspectAttachments } from "./attachments.js";
@@ -11,6 +11,8 @@ import {
   planSync,
   publishState,
   resolveNoteSlug,
+  updateFrontmatter,
+  urlFixes,
 } from "./core/index.js";
 
 // `garden sync`. The server is the record: its index says what
@@ -104,6 +106,7 @@ export async function runAutoSync(args = []) {
   const online = await fetchIndex(apiUrl, apiKey);
   const local = readLocal(dir);
   const plan = planSync(local, online);
+  const fixes = urlFixes(local, online);
 
   if (flags.has("--json")) {
     console.log(JSON.stringify(plan, null, 2));
@@ -124,6 +127,7 @@ export async function runAutoSync(args = []) {
   if (!showAll && counts.download) {
     console.log(`  (${counts.download} note(s) to download not listed; add --all to list them)`);
   }
+  if (fixes.length) console.log(`  (${fixes.length} garden-url line(s) to correct)`);
   console.log(
     `\nSummary: ${Object.entries(counts).map(([k, v]) => `${v} ${k}`).join(", ") || "nothing to do"}`,
   );
@@ -134,6 +138,20 @@ export async function runAutoSync(args = []) {
     }
     return plan;
   }
+
+  // The address is the garden's to say. Correcting it is not an edit: the file
+  // keeps its date, and `modified` is not touched.
+  for (const f of fixes) {
+    const full = join(dir, f.path);
+    const before = statSync(full);
+    const text = readFileSync(full, "utf8");
+    const next = updateFrontmatter(text, { "garden-url": f.url });
+    if (next !== text) {
+      writeFileSync(full, next, "utf8");
+      utimesSync(full, before.atime, before.mtime);
+    }
+  }
+  if (fixes.length) console.log(`Corrected ${fixes.length} garden-url line(s).`);
 
   const failures = [];
   const stamp = new Date().toISOString().replace(/[:.]/g, "-");
