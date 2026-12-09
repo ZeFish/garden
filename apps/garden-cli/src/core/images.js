@@ -4,6 +4,10 @@
 // the same content are the same file, wherever they live.
 
 const WIKI = /!\[\[([^\]\n]+)\]\]/g;
+// A plain link to a file ([[doc.pdf]], [[a/b.zip|the plan]]): no `!`, so not an
+// embed. It may also be a link to a note whose name ends like an extension
+// ([[Node.js]]); the shell tells them apart by whether the file exists.
+const WIKILINK = /(?<!!)\[\[([^\]\n]+)\]\]/g;
 const MARKDOWN = /!\[([^\]\n]*)\]\(([^)\n]+)\)/g;
 // A plain link to a hosted file ([name](…/attachments/<sha>.pdf)): how a
 // non-image attachment comes back from the garden.
@@ -50,6 +54,13 @@ export function findAttachments(content) {
     const label = alias && !/^\d+(x\d+)?$/.test(alias.trim()) ? alias.trim() : target.replace(/^.*\//, "").replace(/\.[^.]+$/, "");
     found.push({ start: m.index, end: m.index + m[0].length, kind: "wiki", target, alt: label, raw: m[0] });
   }
+  for (const m of content.matchAll(WIKILINK)) {
+    const [name, alias] = m[1].split("|");
+    const target = name.split("#")[0].trim();
+    if (!hasExtension(target)) continue;
+    const label = alias ? alias.trim() : target.replace(/^.*\//, "");
+    found.push({ start: m.index, end: m.index + m[0].length, kind: "wikilink", target, alt: label, raw: m[0] });
+  }
   for (const m of content.matchAll(MARKDOWN)) {
     let inner = m[2].trim();
     inner = inner.startsWith("<") ? inner.slice(1, inner.indexOf(">")) : inner.split(/\s+/)[0];
@@ -81,7 +92,8 @@ export function replaceAttachments(content, fn) {
 /** An embed as Markdown at an address: an image, or a link for any other file. */
 export function embedAt(ref, url) {
   const label = ref.alt || ref.target.replace(/^.*\//, "");
-  return isImageName(ref.target.split(/[?#]/)[0]) ? `![${label}](${url})` : `[${label}](${url})`;
+  // A link stays a link, whatever the file is: `[[photo.png]]` is not an embed.
+  return ref.kind !== "wikilink" && isImageName(ref.target.split(/[?#]/)[0]) ? `![${label}](${url})` : `[${label}](${url})`;
 }
 
 // What a front matter value can point at: the files a site shows or plays.

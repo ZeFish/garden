@@ -14,6 +14,12 @@ test("finds wiki and markdown attachments, not note embeds or web links", () => 
   assert.deepEqual(refs.map((r) => r.target), ["a b.png", "pics/c.jpg", "https://e.com/z.png"]);
 });
 
+test("a plain link to a file is found; a link to a note, or to a .md file, is not", () => {
+  const refs = findAttachments("[[doc.pdf]] [[a/b.zip|the plan]] [[A note]] [[note.md]] ![[pic.png]]");
+  assert.deepEqual(refs.map((r) => [r.kind, r.target]), [["wikilink", "doc.pdf"], ["wikilink", "a/b.zip"], ["wiki", "pic.png"]]);
+  assert.equal(refs[1].alt, "the plan");
+});
+
 test("a hosted file is keyed by its hash, so local and hosted copies of one file compare equal", () => {
   const local = comparableText("![[p.png]]", { localKey: () => SHA });
   const hosted = comparableText(`![p](https://x.gd/cdn/u/attachments/${SHA}.png)`);

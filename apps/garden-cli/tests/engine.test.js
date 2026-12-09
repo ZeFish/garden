@@ -67,6 +67,23 @@ test("a local file and its hosted copy are the same; a missing file blocks the n
   assert.deepEqual(kinds(await engine.plan()).filter((k) => k.endsWith("ok.md")), ["current:ok.md"]);
 });
 
+test("a plain link to a file is hosted and links to it; a link to a note named like a file is left alone", async () => {
+  const { garden, folder, engine } = setup({
+    "files/doc.pdf": PNG,
+    "a.md": { data: note("A", "Read [[doc.pdf|the paper]], see [[Node.js]] and [[photo.png]]."), mtimeMs: T0 },
+    "photo.png": PNG,
+  });
+  const p = await engine.plan();
+  assert.deepEqual(kinds(p), ["create:a.md"]);
+  await engine.apply(p);
+  const sent = garden.notes.get("a").content;
+  assert.match(sent, /Read \[the paper\]\(https:\/\/standard\.garden\/cdn\/[^)]+\/attachments\/[0-9a-f]{64}\.pdf\)/);
+  assert.match(sent, /[^!]\[photo\.png\]\(https:[^)]+\.png\)/, "a plain link to an image stays a link, not an embed");
+  assert.ok(sent.includes("[[Node.js]]"), "a link to a note is not touched");
+  assert.deepEqual(kinds(await engine.plan()), ["current:a.md"]);
+  assert.match(await folder.read("a.md"), /\[\[doc\.pdf\|the paper\]\]/, "the file in the folder is not rewritten");
+});
+
 test("front matter files (garden-favicon) are hosted and compare equal afterwards", async () => {
   const { garden, engine } = setup({
     "logo/f.png": PNG,

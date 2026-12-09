@@ -34,7 +34,7 @@ export function createAttachments({ folder, garden }) {
   function localRefs(content) {
     const text = findAttachments(content)
       .filter((r) => isLocalTarget(r.target))
-      .map((r) => ({ id: r.raw, target: r.target }));
+      .map((r) => ({ id: r.raw, target: r.target, soft: r.kind === "wikilink" }));
     const front = [];
     mapFrontmatterFiles(content, (f) => {
       if (isLocalTarget(f.target)) front.push({ id: f.value, target: f.target });
@@ -51,8 +51,10 @@ export function createAttachments({ folder, garden }) {
     for (const ref of [...text, ...front]) {
       if (shas.has(ref.id) || missing.includes(ref.target)) continue;
       const file = await folder.findFile(notePath, ref.target);
-      if (!file) missing.push(ref.target);
-      else shas.set(ref.id, await hashOf(file));
+      // A plain link to a name that is no file is a link to a note: left alone.
+      if (!file) {
+        if (!ref.soft) missing.push(ref.target);
+      } else shas.set(ref.id, await hashOf(file));
     }
     return { key: (ref) => shas.get(ref.raw) ?? null, missing };
   }
@@ -77,8 +79,9 @@ export function createAttachments({ folder, garden }) {
     for (const ref of [...text, ...front]) {
       if (addresses.has(ref.id) || missing.includes(ref.target)) continue;
       const file = await folder.findFile(notePath, ref.target);
-      if (!file) missing.push(ref.target);
-      else addresses.set(ref.id, await hostOne(file, slug));
+      if (!file) {
+        if (!ref.soft) missing.push(ref.target);
+      } else addresses.set(ref.id, await hostOne(file, slug));
     }
     if (missing.length) return { content, missing, uploaded: 0 };
     const framed = mapFrontmatterFiles(content, (f) => addresses.get(f.value) ?? null);
