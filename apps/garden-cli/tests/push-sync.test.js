@@ -11,7 +11,7 @@ import { runPush } from "../src/publish.js";
 
 function note(dir, mtime, extra = "") {
   const p = path.join(dir, "hello.md");
-  fs.writeFileSync(p, `---\ntitle: Hello\npermalink: hello\n${extra}---\n\nBody.\n`);
+  fs.writeFileSync(p, `---\ntitle: Hello\npublish: true\nvisibility: public\npermalink: hello\n${extra}---\n\nBody.\n`);
   fs.utimesSync(p, mtime, mtime);
   return p;
 }
@@ -103,4 +103,22 @@ test("after publishing, the file keeps the date the server now holds", async () 
     await runPush([file]);
     assert.equal(fs.statSync(file).mtime.toISOString(), PAST.toISOString());
   });
+});
+
+test("a note without visibility is refused, and nothing is sent", async () => {
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), "garden-novis-"));
+  const p = path.join(d, "hello.md");
+  fs.writeFileSync(p, "---\ntitle: Hello\npublish: true\n---\n\nBody.\n");
+  const puts = [];
+  const real = globalThis.fetch;
+  globalThis.fetch = async (url, init = {}) => {
+    if ((init.method || "GET") === "PUT") puts.push(url);
+    return new Response(JSON.stringify({ notes: [] }), { status: 200 });
+  };
+  try {
+    await runPush([p, "--key", "k"]);
+  } finally {
+    globalThis.fetch = real;
+  }
+  assert.deepEqual(puts, []);
 });

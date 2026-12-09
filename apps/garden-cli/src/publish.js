@@ -179,7 +179,13 @@ export async function runPush(args) {
 
     // The server takes visibility from the note's front matter, so the copy we
     // send carries the effective one. The local file itself is not changed.
-    const { visibility } = publishState(fm);
+    const { synced, visibility, missing } = publishState(fm);
+    if (!synced) {
+      console.log(
+        `Not published: ${target} needs publish: and visibility: (public, unlisted or private) in its front matter${missing ? ` — missing ${missing}` : ""}.`,
+      );
+      continue;
+    }
     const body = {
       content: updateFrontmatter(content, { visibility }),
       title,
