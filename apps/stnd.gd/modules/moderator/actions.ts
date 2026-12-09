@@ -3,8 +3,9 @@
  */
 import { defineAction } from "astro:actions";
 import { z } from "zod";
+import { suspicionReasons } from "./suspicion";
 
-export const actions = {
+const baseActions = {
   getModeratorStats: defineAction({
     accept: "json",
     handler: async (_, context) => {
@@ -368,5 +369,71 @@ export const actions = {
     },
   }),
 };
+
+
+/**
+ * Accounts created in the last 30 days, with the spam signals from
+ * `suspicion.ts`. Read-only: it flags, a moderator decides. No email address
+ * is returned; the only identity is the username.
+ */
+const suspectActions = {
+  getSuspectAccounts: defineAction({
+    accept: "json",
+    handler: async (_, context) => {
+      const { root } = context.locals;
+      if (!root?.db) throw new Error("Service unavailable");
+      const user = root.user;
+      if (!user || !user.raw.isAuthenticated) throw new Error("Auth required");
+      if (user.raw.role !== "admin" && user.raw.role !== "moderator")
+        throw new Error("Forbidden");
+
+      const rows = await root.db
+        .prepare(
+          `
+        SELECT u.id, u.username, u.createdAt,
+               CASE WHEN u.api_key_hash IS NOT NULL
+                      OR EXISTS (SELECT 1 FROM api_keys k WHERE k.user_id = u.id)
+                    THEN 1 ELSE 0 END AS has_api_key
+        FROM "user" u
+        WHERE u.role != 'admin'
+          AND u.createdAt >= ?
+        ORDER BY u.createdAt DESC
+        LIMIT 200
+      `,
+        )
+        .bind(Date.now() - 30 * 24 * 3600 * 1000)
+        .all();
+
+      const accounts: any[] = [];
+      for (const row of ((rows as any)?.results || []) as any[]) {
+        const notesRes = await root.db
+          .prepare(
+            `SELECT content, lang, visibility, title FROM notes WHERE owner_id = ? AND composted = 0`,
+          )
+          .bind(row.id)
+          .all();
+        const notes = ((notesRes as any)?.results || []) as any[];
+        const ageDays = (Date.now() - Number(row.createdAt)) / (24 * 3600 * 1000);
+        const reasons = suspicionReasons({
+          ageDays,
+          hasApiKey: !!row.has_api_key,
+          notes,
+        });
+        if (reasons.length === 0) continue;
+        accounts.push({
+          username: row.username,
+          ageDays: Math.round(ageDays * 10) / 10,
+          notes: notes.length,
+          publicNotes: notes.filter((n) => n.visibility === "public").length,
+          reasons,
+        });
+      }
+
+      return { success: true, data: { accounts } };
+    },
+  }),
+};
+
+export const actions = { ...baseActions, ...suspectActions };
 
 export default actions;
