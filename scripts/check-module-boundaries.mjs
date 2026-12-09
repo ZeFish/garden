@@ -4,7 +4,10 @@
  *
  * A feature module depends only on itself and the foundation (`core`, or any
  * module whose manifest says `role: "foundation"`). The foundation depends on
- * no feature. dependency-cruiser (`pnpm boundaries`) checks .js/.ts/.svelte
+ * no feature. An app that is not a Standard web app (Reveal: Tauri + Svelte, no
+ * manifests) may name its composition root in package.json
+ * (`"stnd": { "compositionRoot": "shell" }`): the one module that assembles the
+ * others, so it may import all of them, while nothing may import it. dependency-cruiser (`pnpm boundaries`) checks .js/.ts/.svelte
  * imports, but only in apps/stnd.gd, and a module can depend on a sibling
  * without importing anything. This script sees all of it:
  *
@@ -77,6 +80,10 @@ for (const app of readdirSync(join(ROOT, "apps"), { withFileTypes: true })) {
 
   // Who is foundation, who defines which action, who owns which API route.
   const foundation = new Set(["core"]);
+  let compositionRoot = null;
+  try {
+    compositionRoot = JSON.parse(readFileSync(join(ROOT, "apps", app.name, "package.json"), "utf8")).stnd?.compositionRoot ?? null;
+  } catch {}
   const actionOwner = new Map();
   const apiRoutes = [];
   for (const mod of modules) {
@@ -106,7 +113,7 @@ for (const app of readdirSync(join(ROOT, "apps"), { withFileTypes: true })) {
 
   /** Record a dependency of `own` on `target`, if Law 4 forbids it. */
   const check = (file, own, target, kind, detail) => {
-    if (!target || target === own || foundation.has(target)) return;
+    if (!target || target === own || foundation.has(target) || own === compositionRoot) return;
     const fromFoundation = foundation.has(own);
     const code =
       kind === "import"
