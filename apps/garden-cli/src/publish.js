@@ -1,8 +1,7 @@
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, utimesSync, writeFileSync, statSync } from "node:fs";
 import { basename, join, relative, resolve } from "node:path";
 import { slugify } from "@stnd/utils";
 import { parseFrontmatter, resolveVaultPath } from "./sync.js";
-import { loadHashes, saveHashes } from "./hashes.js";
 
 const DEFAULT_API_URL = "https://standard.garden/api";
 const PLUGIN_DATA_REL = join(
@@ -208,6 +207,15 @@ function resolveNoteSlug(filePath, fm) {
   return slugify(stem);
 }
 
+async function fetchOnlineIndex(apiUrl, apiKey) {
+  const res = await fetch(`${apiUrl}/publish`, { headers: { "x-api-key": apiKey } });
+  if (!res.ok) {
+    throw new Error(`Could not read the online index (${res.status}). Nothing was published.`);
+  }
+  const data = await res.json().catch(() => ({}));
+  return Array.isArray(data.notes) ? data.notes : [];
+}
+
 /**
  * Push one or more local markdown files to Standard Garden via PUT /api/publish/:slug.
  */
@@ -218,8 +226,9 @@ export async function runPush(args) {
   }
 
   const { apiKey, apiUrl, vaultDir } = resolveCredentials(options);
-  const stateDir = vaultDir || process.cwd();
-  const hashes = loadHashes(stateDir);
+  // The online index: one request, then each file is matched by its short id
+  // (garden-short) or its slug. No local state: the server is the record.
+  const online = await fetchOnlineIndex(apiUrl, apiKey);
 
   for (const target of targets) {
     const absPath = resolve(target);
@@ -235,8 +244,22 @@ export async function runPush(args) {
         ? fm.title.trim()
         : basename(absPath, ".md");
 
-    const body = { content, title };
-    if (hashes[slug] && !options.force) body.base_hash = hashes[slug];
+    // Sync rule: the file's modification date is what the server stores as
+    // updated_at. If the online copy is newer than this file, it was edited
+    // online (or on another device) since this file was last written: refuse.
+    const localMs = statSync(absPath).mtimeMs;
+    const localShortId = extractShortId(fm["garden-short"]);
+    const match = online.find((n) => (localShortId && n.nano_id === localShortId) || n.slug === slug);
+    if (match && match.updated_at && !options.force) {
+      const onlineMs = Date.parse(match.updated_at);
+      if (Number.isFinite(onlineMs) && onlineMs > localMs + 1000) {
+        throw new Error(
+          `Not published: ${target} was changed online after this file was last written. Nothing was overwritten. Review the online version, then run with --force to overwrite.`,
+        );
+      }
+    }
+
+    const body = { content, title, updated_at: new Date(localMs).toISOString() };
     if (options.force) body.force = true;
 
     const res = await fetch(`${apiUrl}/publish/${encodeURIComponent(slug)}`, {
@@ -260,10 +283,6 @@ export async function runPush(args) {
       );
     }
 
-    if (data.hash) {
-      hashes[slug] = data.hash;
-      saveHashes(stateDir, hashes);
-    }
 
     const shortId = data.nano_id || extractShortId(fm["garden-short"]);
     const fmUpdates = {};
@@ -274,6 +293,10 @@ export async function runPush(args) {
     const updatedContent = updateFrontmatter(content, fmUpdates);
     if (updatedContent !== content) {
       writeFileSync(absPath, updatedContent, "utf8");
+      // Rewriting our own frontmatter must not look like a fresh local edit:
+      // keep the file's date equal to the one the server now holds.
+      const t = new Date(localMs);
+      utimesSync(absPath, t, t);
     }
 
     syncOnlineLedger(vaultDir, "upsert", {
