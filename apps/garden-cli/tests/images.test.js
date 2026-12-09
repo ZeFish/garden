@@ -78,3 +78,10 @@ test("upload replaces local files by hosted addresses in the copy; download brin
     server.close();
   }
 });
+
+test("a hosted non-image comes back as a plain link and still compares equal to its local embed", () => {
+  const link = `[doc](https://x.gd/cdn/u/attachments/${SHA}.pdf)`;
+  assert.deepEqual(findAttachments(link).map((r) => r.kind), ["link"]);
+  assert.equal(comparableText(link), comparableText("![[doc.pdf]]", { localKey: () => SHA }));
+  assert.deepEqual(findAttachments("[site](https://example.com/a.pdf)"), []);
+});

@@ -170,7 +170,7 @@ export async function localizeAttachments(content, { notePath, folder, apiUrl, a
     const rel = done.get(ref.raw);
     if (!rel) return null;
     const label = ref.alt || "";
-    return `![${label}](${encodeURI(rel)})`;
+    return `${ref.kind === "link" ? "" : "!"}[${label}](${encodeURI(rel)})`;
   });
   return { content: out, downloaded };
 }

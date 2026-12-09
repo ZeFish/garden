@@ -5,6 +5,9 @@
 
 const WIKI = /!\[\[([^\]\n]+)\]\]/g;
 const MARKDOWN = /!\[([^\]\n]*)\]\(([^)\n]+)\)/g;
+// A plain link to a hosted file ([name](…/attachments/<sha>.pdf)): how a
+// non-image attachment comes back from the garden.
+const LINK = /(?<!!)\[([^\]\n]*)\]\(([^)\n]+)\)/g;
 const IMAGE_EXT = /\.(png|jpe?g|gif|webp|svg|avif|bmp|tiff?|heic)$/i;
 const HOSTED = /\/attachments\/([0-9a-f]{64})\.([A-Za-z0-9]+)(?:[?#].*)?$/;
 
@@ -53,6 +56,11 @@ export function findAttachments(content) {
     const target = decode(inner);
     if (!hasExtension(target.split(/[?#]/)[0])) continue;
     found.push({ start: m.index, end: m.index + m[0].length, kind: "markdown", target, alt: m[1], raw: m[0] });
+  }
+  for (const m of content.matchAll(LINK)) {
+    const target = m[2].trim().split(/\s+/)[0];
+    if (hostedHash(target) === null) continue;
+    found.push({ start: m.index, end: m.index + m[0].length, kind: "link", target, alt: m[1], raw: m[0] });
   }
   return found.sort((a, b) => a.start - b.start);
 }
