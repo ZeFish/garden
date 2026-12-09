@@ -245,7 +245,7 @@ Part of the [Road to Public Release](../README.md#-road-to-public-release) (Phas
 ## Links & Standards
 
 This package implements the core architectural principles of the Standard ecosystem. For further details on how the framework operates globally, see:
-- **System Architecture**: [Framework Guide & Invariants](../../apps/stnd.build/modules/manual/content/system/framework-guide.md)
-- **Engineering Philosophy**: [Engineering Philosophy](../../apps/stnd.build/modules/manual/content/philosophy/engineering-philosophy.md)
+- **System Architecture**: [Framework Guide & Invariants](../docs/content/system/framework-guide.md)
+- **Engineering Philosophy**: [Engineering Philosophy](../docs/content/philosophy/engineering-philosophy.md)
 - **Package Ecosystem**: [packages/README.md](../README.md)
 - **Monorepo Root**: [README.md](../../README.md)

@@ -56,7 +56,7 @@ Standard has rules ("the shell never imports a feature") and errors ("`ERR_FOUND
 
 1. Add it to `LINT` in `src/registry.js` (code, slug, rule, severity, title).
 2. Write the rule and build issues with `issue("ERR_…", { file, message, repair })` — the registry supplies the rest.
-3. Write the page `apps/stnd.build/modules/manual/content/diagnostic/<slug>.md`. A test fails until it exists.
+3. Write the page `packages/docs/content/diagnostic/<slug>.md`. A test fails until it exists.
 
 ## Notes / Observations
 

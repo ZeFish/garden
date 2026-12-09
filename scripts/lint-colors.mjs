@@ -62,7 +62,7 @@ const ALLOW_LIST = [
   "apps/obsidian-standard-garden/src/features/syntax-preview",
   "apps/obsidian-standard-garden/src/features/design-system/styles.css",
   "apps/obsidian-chisel/src/features/eink",
-  "apps/stnd.build/modules/manual/content",
+  "packages/docs/content",
   "apps/claud-ia/modules/theme-claud-ia/theme-claud-ia.css", // App-local theme token definition ([data-theme="claud-ia"])
 ];
 

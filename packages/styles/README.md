@@ -141,7 +141,7 @@ An `article.card` is composed of three optional structural regions:
 
 ## Roles: which token to reach for
 
-> **Companion to the generated token reference** ([`/manual/css/color`](../../apps/stnd.build/modules/manual/content/standard/color.md)): the CSS reference documents **what each token is and its computed value** directly from the SCSS source; this section defines **which semantic role to reach for, and when**.
+> **Companion to the generated token reference** ([`/manual/css/color`](../docs/content/standard/color.md)): the CSS reference documents **what each token is and its computed value** directly from the SCSS source; this section defines **which semantic role to reach for, and when**.
 
 ### 1. Principles
 
@@ -379,7 +379,7 @@ File-by-file pass, adding WHY-comments and checking for cascade/scope bugs. Fixe
 ## Links & Standards
 
 This stylesheet package implements the visual system and design tokens of the Standard ecosystem. For further details on visual and engineering specifications, see:
-- **System Architecture**: [Framework Guide & Invariants](../../apps/stnd.build/modules/manual/content/system/framework-guide.md)
-- **Engineering Philosophy**: [Engineering Philosophy](../../apps/stnd.build/modules/manual/content/philosophy/engineering-philosophy.md)
+- **System Architecture**: [Framework Guide & Invariants](../docs/content/system/framework-guide.md)
+- **Engineering Philosophy**: [Engineering Philosophy](../docs/content/philosophy/engineering-philosophy.md)
 - **Package Ecosystem**: [packages/README.md](../README.md)
-- **Visual System**: [Color System](../../apps/stnd.build/modules/manual/content/standard/color.md) and [Typography](../../apps/stnd.build/modules/manual/content/standard/typography.md)
+- **Visual System**: [Color System](../docs/content/standard/color.md) and [Typography](../docs/content/standard/typography.md)

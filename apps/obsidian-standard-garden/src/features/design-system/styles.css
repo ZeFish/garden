@@ -216,7 +216,8 @@ body.stnd-single-tab .mod-root .workspace-tabs .workspace-tab-header-container {
     right: 0;
 }
 body:not(.stnd-left-closed) .stnd-sidebar-zone-left,
-body:not(.stnd-right-closed) .stnd-sidebar-zone-right {
+body:not(.stnd-right-closed) .stnd-sidebar-zone-right,
+body.is-mobile .stnd-sidebar-zone {
     pointer-events: none;
 }
 
@@ -965,6 +966,12 @@ body.stnd-adapter .bases-cards-label {
 body.stnd-adapter .bases-cards-line {
     color: var(--color-foreground);
     line-height: var(--line-height);
+}
+
+/* Prevent accidental note creation on dead/unresolved wikilinks (especially on mobile) */
+body.stnd-adapter .is-unresolved {
+    pointer-events: none;
+    cursor: default;
 }
 
 /* Hide Synology NAS & root agent pointer files from file explorer */

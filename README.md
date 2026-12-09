@@ -114,7 +114,7 @@ Every app is styled by `@stnd/styles`; an app never ships its own palette, spaci
 ## How this place is organized
 
 - **`apps/`** — every project (websites, plugins, native apps, experiments). **Each project’s own `README.md` is its single source of truth** (frontmatter `status`/`maturity` + present / past / future + reference). The list, statuses, and the aggregated to-do board: [the project board](#the-project-board) below.
-  - **The Manual (`apps/stnd.build/modules/manual/content/`)** — The bookshelf: the Standard::* norm books plus the technical reference for the `@stnd/*` framework (all packages, CSS tokens, syntax guides, and fatal-error documentation). Published on **stnd.build/manual**.
+  - **The Manual (`packages/docs/content/`)** — The bookshelf: the Standard::* norm books plus the technical reference for the `@stnd/*` framework (all packages, CSS tokens, syntax guides, and fatal-error documentation). Published on **stnd.build/manual**.
   - **The Guide (`apps/stnd.gd/modules/guide/content/`)** — Narrative and philosophical documentation that explains the *how* and the *why* of Standard Garden (writing flow, protocols, and philosophy). Published on **standard.garden/docs**.
 - **`packages/`** — the `@stnd/*` framework and the umbrella project page for Standard. See [packages/README.md](packages/README.md).
 - **`private/`** — personal & studio assets (`@private/fonts`, `@private/themes`, `@private/studio`), never published to npm. See [private/README.md](private/README.md).

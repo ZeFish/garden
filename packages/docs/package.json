@@ -1,7 +1,7 @@
 {
-  "name": "@stnd/mcp",
+  "name": "@stnd/docs",
   "version": "0.1.0",
-  "description": "Standard Framework MCP Server \u2014 guides humans and AI with tokens, HTML utilities, hooks and architecture compliance audits",
+  "description": "Standard Framework Documentation — the manual Markdown corpus and MCP provider (laws, tokens, utilities, hooks, crafts, cookbook, and auditors)",
   "type": "module",
   "bin": {
     "stnd-mcp": "./bin/stnd-mcp.js"
@@ -33,12 +33,13 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/ZeFish/Standard.git",
-    "directory": "packages/mcp"
+    "directory": "packages/docs"
   },
   "author": "Francis Fontaine",
   "license": "MIT",
   "files": [
     "bin/",
+    "content/",
     "src/",
     "README.md"
   ],
