@@ -652,8 +652,11 @@ class GardenFeature {
     const engine = this.makeEngine("merge");
     const s = await engine.status(file.path);
     if (!s.online) return false;
-    await engine.pull(file.path, s.online.slug || "~root", s.online);
-    this.journal.log("pulled", file.basename);
+    const r = await engine.pull(file.path, s.online.slug || "~root", s.online);
+    this.journal.log("pulled", file.basename, r.failed?.length ? `${r.failed.length} file(s) linked online` : "");
+    if (r.failed?.length) {
+      new obsidian_1.Notice(`Garden: ${file.basename} was pulled, but ${r.failed.length} file(s) could not be downloaded and stay linked online.`, 8000);
+    }
     return true;
   }
 
@@ -801,10 +804,10 @@ class GardenFeature {
               record("skipped", name, r.reason);
             } else if (r.action === "download") {
               counts.created++;
-              record("created", name);
+              record("created", name, r.warning || "");
             } else if (r.action === "pull") {
               counts.pulled++;
-              record("pulled", name);
+              record("pulled", name, r.warning || "");
             } else {
               counts.synced++;
               record("synced", name);

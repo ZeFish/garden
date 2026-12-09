@@ -21,7 +21,7 @@ export function hasLocalImages(content) {
  * image reference to a marker (a hosted image has a different address than the
  * file it came from), and ignores line endings and trailing spaces.
  */
-export function comparableText(content, { localKey, loose } = {}) {
+export function comparableText(content, { localKey, loose, slug } = {}) {
   // A file is its content: a hosted one carries its SHA-256 in its address; a
   // local one is keyed by the caller (its hash), so swapping a picture is a change.
   const keyOf = (ref) => (loose ? "" : (hostedHash(ref.target) ?? localKey?.(ref) ?? ""));
@@ -31,9 +31,20 @@ export function comparableText(content, { localKey, loose } = {}) {
     .replace(/\r\n/g, "\n")
     .split("\n")
     .filter((line) => !/^(garden-url|garden-short|modified):/.test(line))
+    // A permalink that only repeats the address the garden holds says nothing
+    // new: a tool writes it into a file, the garden's own copy may not have it.
+    .filter((line) => slug == null || !isOwnAddress(line, slug))
     .join("\n")
     .replace(/[ \t]+$/gm, "")
     .trim();
+}
+
+/** `permalink: <this note's own address>` (quotes and outer slashes ignored). */
+function isOwnAddress(line, slug) {
+  const m = line.match(/^permalink:\s*(.*?)\s*$/);
+  if (!m) return false;
+  const value = m[1].replace(/^["']|["']$/g, "").replace(/^\/+|\/+$/g, "");
+  return value === (slug === "~root" ? "" : slug);
 }
 
 /**

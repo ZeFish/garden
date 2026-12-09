@@ -52,8 +52,8 @@ export function createEngine({ folder, garden, policy = "merge" }) {
     const inspected = await files.inspect(content, path);
     return {
       ...base,
-      text: comparableText(content, { localKey: inspected.key }),
-      looseText: comparableText(content, { loose: true }),
+      text: comparableText(content, { localKey: inspected.key, slug: base.slug }),
+      looseText: comparableText(content, { loose: true, slug: base.slug }),
       modifiedMs: parseNoteDate(fm.modified),
       blocked: inspected.missing.length ? `embeds file(s) that cannot be found: ${inspected.missing.join(", ")}` : null,
     };
@@ -69,8 +69,8 @@ export function createEngine({ folder, garden, policy = "merge" }) {
     const has = typeof n.content === "string";
     return {
       ...n,
-      text: has ? comparableText(n.content) : null,
-      looseText: has ? comparableText(n.content, { loose: true }) : null,
+      text: has ? comparableText(n.content, { slug: slugOf(n) }) : null,
+      looseText: has ? comparableText(n.content, { loose: true, slug: slugOf(n) }) : null,
       modifiedMs: has ? parseNoteDate(parseFrontmatter(n.content).modified) : null,
       content: undefined,
     };
@@ -205,16 +205,18 @@ export function createEngine({ folder, garden, policy = "merge" }) {
     const previous = (await folder.exists(path)) ? await folder.read(path) : "";
     const withIds = restorePassword(previous, updateFrontmatter(note.content || "", fields));
     // Hosted files come down next to the notes, so the folder works offline.
-    const { content, downloaded } = await files.localize(withIds, path, "attachments");
+    const { content, downloaded, failed } = await files.localize(withIds, path, "attachments");
     const mtime = note.updated_at ? new Date(note.updated_at).getTime() : NaN;
     await folder.write(path, content, Number.isFinite(mtime) ? { mtimeMs: mtime } : {});
-    return { path, slug, downloaded };
+    return { path, slug, downloaded, failed };
   }
 
   /**
    * Carry out a plan. Each step reports itself; one failure does not stop the
    * others. The garden-owned front matter is written first, without touching a date.
    */
+  const warn = (r) => (r.failed?.length ? { warning: `${r.failed.length} file(s) not downloaded, linked online instead: ${r.failed.map((f) => f.error).join("; ")}` } : {});
+
   async function apply(thePlan, { onResult, shouldStop } = {}) {
     const results = [];
     const report = (r) => {
@@ -240,12 +242,12 @@ export function createEngine({ folder, garden, policy = "merge" }) {
       try {
         if (a.action === "download") {
           const r = await pullNote(a.slug, { to: a.path, entry: entryOf.get(a.slug) });
-          report({ action: a.action, path: r.path, slug: a.slug, status: "done" });
+          report({ action: a.action, path: r.path, slug: a.slug, status: "done", ...warn(r) });
         } else if (a.action === "pull") {
           // The online copy is newer: bring it down where the note lives, and keep
           // the version it replaces, so nothing is ever lost.
-          await pull(a.path, a.slug, entryOf.get(a.slug));
-          report({ action: a.action, path: a.path, slug: a.slug, status: "done" });
+          const r = await pull(a.path, a.slug, entryOf.get(a.slug));
+          report({ action: a.action, path: a.path, slug: a.slug, status: "done", ...warn(r) });
         } else {
           const r = await pushNote(a.path, { baseHash: policy === "local" ? undefined : a.baseHash, force: policy === "local" });
           report({ action: a.action, path: a.path, slug: a.slug, status: r.status === "published" ? "done" : "skipped", url: r.url, reason: r.reason });

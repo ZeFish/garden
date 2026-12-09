@@ -95,6 +95,7 @@ export function createAttachments({ folder, garden }) {
    */
   async function localize(content, notePath, dir) {
     const bySha = new Map(); // one file per content, however many references
+    const failed = []; // files that could not come down: their link stays as the garden has it
     let downloaded = 0;
 
     async function bring(target, label) {
@@ -118,9 +119,21 @@ export function createAttachments({ folder, garden }) {
       return rel;
     }
 
+    // A file that cannot be had (a protected note's files are only served by a
+    // signed address, a file may be gone) must not lose the note's text: the
+    // note comes down with that link as it is online, and the failure is reported.
+    const tryBring = async (target, label) => {
+      try {
+        return await bring(target, label);
+      } catch (err) {
+        failed.push({ target, error: err.message });
+        return null;
+      }
+    };
+
     const done = new Map();
     for (const ref of findAttachments(content).filter((r) => hostedHash(r.target))) {
-      if (!done.has(ref.raw)) done.set(ref.raw, await bring(ref.target, ref.alt));
+      if (!done.has(ref.raw)) done.set(ref.raw, await tryBring(ref.target, ref.alt));
     }
     const fmHosted = [];
     mapFrontmatterFiles(content, (f) => {
@@ -129,15 +142,15 @@ export function createAttachments({ folder, garden }) {
     });
     const fmDone = new Map();
     for (const f of fmHosted) {
-      if (!fmDone.has(f.value)) fmDone.set(f.value, await bring(f.target, f.key.replace(/^garden-/, "")));
+      if (!fmDone.has(f.value)) fmDone.set(f.value, await tryBring(f.target, f.key.replace(/^garden-/, "")));
     }
-    const framed = mapFrontmatterFiles(content, (f) => (fmDone.has(f.value) ? `./${fmDone.get(f.value)}` : null));
+    const framed = mapFrontmatterFiles(content, (f) => (fmDone.get(f.value) ? `./${fmDone.get(f.value)}` : null));
     const out = replaceAttachments(framed, (ref) => {
       const rel = done.get(ref.raw);
       if (!rel) return null;
       return `${ref.kind === "link" ? "" : "!"}[${ref.alt || ""}](${encodeURI(rel)})`;
     });
-    return { content: out, downloaded };
+    return { content: out, downloaded, failed };
   }
 
   return { inspect, host, localize };

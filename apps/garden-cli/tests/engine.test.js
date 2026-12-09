@@ -195,3 +195,22 @@ test("a protected note: the word stays local, the garden's copy compares equal, 
   assert.match(text, /edited online/);
   assert.match(text, /password: hunter2/);
 });
+
+test("a file that cannot be downloaded does not lose the note: it comes down linked online, and the failure is said", async () => {
+  const { folder, garden, engine } = setup({});
+  const gone = "a".repeat(64);
+  const url = `${garden.origin}/cdn/u/attachments/${gone}.png`;
+  garden.notes.set("p", { slug: "p", title: "P", content: note("P", `before ![x](${url}) after`), hash: "h", updated_at: new Date(T0).toISOString(), nano_id: "n1" });
+  const results = await engine.apply(await engine.plan());
+  assert.equal(results[0].status, "done");
+  assert.match(results[0].warning, /1 file\(s\) not downloaded/);
+  const text = await folder.read("p.md");
+  assert.match(text, /before !\[x\]\(https:\/\/standard\.garden\/cdn\/u\/attachments\/a{64}\.png\) after/);
+});
+
+test("a note created online without a permalink is up to date after it comes down with one", async () => {
+  const { garden, engine } = setup({});
+  garden.notes.set("web", { slug: "web", title: "W", content: note("W", "typed on the web"), hash: "h", updated_at: new Date(T0).toISOString(), nano_id: "n7" });
+  await engine.apply(await engine.plan());
+  assert.deepEqual(kinds(await engine.plan()), ["current:web.md"]);
+});
