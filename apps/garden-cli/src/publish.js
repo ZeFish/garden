@@ -14,7 +14,7 @@ const PLUGIN_DATA_REL = join(
 /**
  * Resolve API credentials from flags, env vars, or Obsidian plugin data.json.
  */
-function resolveCredentials(options = {}) {
+export function resolveCredentials(options = {}) {
   let apiKey =
     options.key ||
     process.env.STANDARD_GARDEN_API_KEY ||

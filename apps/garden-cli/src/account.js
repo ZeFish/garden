@@ -1,0 +1,126 @@
+import { existsSync, mkdirSync, utimesSync, writeFileSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { slugify } from "@stnd/utils";
+import { resolveCredentials } from "./publish.js";
+
+// Commands that read or create on the account, without Obsidian: they need
+// only a key (flag or environment) and the API. Nothing here reads a plugin
+// data file.
+
+function parseArgs(args) {
+  const positional = [];
+  const options = {};
+  for (let i = 0; i < args.length; i++) {
+    const a = args[i];
+    if (a === "--key" && args[i + 1]) options.key = args[++i];
+    else if (a === "--url" && args[i + 1]) options.url = args[++i];
+    else if (a === "--out" && args[i + 1]) options.out = args[++i];
+    else if (a === "--vault" && args[i + 1]) options.vault = args[++i];
+    else if (a === "--force") options.force = true;
+    else if (a === "--json") options.json = true;
+    else if (!a.startsWith("-")) positional.push(a);
+  }
+  return { positional, options };
+}
+
+async function api(path, { apiUrl, apiKey, method = "GET" } = {}) {
+  const res = await fetch(`${apiUrl}${path}`, {
+    method,
+    headers: { "x-api-key": apiKey },
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(
+      `${method} ${path} failed (${res.status}): ${data.error || res.statusText}`,
+    );
+  }
+  return data;
+}
+
+/** garden whoami — which account this key belongs to, and its size. */
+export async function runWhoami(args) {
+  const { options } = parseArgs(args);
+  const { apiKey, apiUrl } = resolveCredentials(options);
+  const me = await api("/me", { apiUrl, apiKey });
+  console.log(`Account:   @${me.username}`);
+  console.log(`Tier:      ${me.tier}`);
+  console.log(`Notes:     ${me.notesCount} online`);
+  console.log(`Last sync: ${me.lastSync || "never"}`);
+}
+
+/** garden list — the notes online for this account. */
+export async function runList(args) {
+  const { options } = parseArgs(args);
+  const { apiKey, apiUrl } = resolveCredentials(options);
+  const data = await api("/publish", { apiUrl, apiKey });
+  const notes = data.notes || [];
+  if (options.json) {
+    console.log(JSON.stringify(notes, null, 2));
+    return;
+  }
+  if (notes.length === 0) {
+    console.log("No notes online yet. Try `garden push <file.md>`.");
+    return;
+  }
+  for (const n of notes) {
+    const when = n.updated_at ? String(n.updated_at).slice(0, 10) : "----------";
+    const id = (n.nano_id || "").padEnd(8);
+    console.log(`${when}  ${id}  ${String(n.slug).padEnd(40)}  ${n.title || ""}`);
+  }
+  console.log(`\n${notes.length} note(s)`);
+}
+
+/**
+ * garden pull <slug> [--out dir] [--force] — write an online note to a local
+ * file. Refuses to replace an existing file unless --force. The file takes the
+ * online date, so the next push compares like with like.
+ */
+export async function runPull(args) {
+  const { positional, options } = parseArgs(args);
+  const slug = positional[0];
+  if (!slug) throw new Error("Usage: garden pull <slug> [--out dir] [--force]");
+
+  const { apiKey, apiUrl } = resolveCredentials(options);
+  const note = await api(`/publish/${encodeURIComponent(slug)}`, {
+    apiUrl,
+    apiKey,
+  });
+
+  const outDir = resolve(options.out || process.cwd());
+  mkdirSync(outDir, { recursive: true });
+  const fileName = `${slug.replace(/\//g, "-")}.md`;
+  const path = join(outDir, fileName);
+  if (existsSync(path) && !options.force) {
+    throw new Error(
+      `Not written: ${fileName} already exists. Use --force to replace it.`,
+    );
+  }
+
+  writeFileSync(path, note.content || "", "utf8");
+  if (note.updated_at) {
+    const t = new Date(note.updated_at);
+    if (Number.isFinite(t.getTime())) utimesSync(path, t, t);
+  }
+  console.log(`Pulled: ${slug} -> ${path}`);
+}
+
+/** garden new "Title" [--out dir] — a local note ready to push. */
+export async function runNew(args) {
+  const { positional, options } = parseArgs(args);
+  const title = positional.join(" ").trim();
+  if (!title) throw new Error('Usage: garden new "Title" [--out dir]');
+
+  const outDir = resolve(options.out || process.cwd());
+  mkdirSync(outDir, { recursive: true });
+  const path = join(outDir, `${slugify(title)}.md`);
+  if (existsSync(path) && !options.force) {
+    throw new Error(`Not created: ${path} already exists.`);
+  }
+  const today = new Date().toISOString().slice(0, 10);
+  writeFileSync(
+    path,
+    `---\ntitle: ${title}\ncreated: ${today}\n---\n\n# ${title}\n`,
+    "utf8",
+  );
+  console.log(`Created: ${path}`);
+}

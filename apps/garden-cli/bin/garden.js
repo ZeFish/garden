@@ -2,6 +2,7 @@
 
 import { runPress } from "../src/press.js";
 import { runPush, runUnpublish } from "../src/publish.js";
+import { runList, runNew, runPull, runWhoami } from "../src/account.js";
 import { runSyncStatus } from "../src/sync.js";
 
 const [, , firstArg, ...restArgs] = process.argv;
@@ -12,6 +13,10 @@ Standard Garden CLI (@stnd/garden)
 Usage:
   garden push <file.md...>           Publish or update note(s) on Standard Garden
   garden unpublish <file.md | slug>  Unpublish note(s) from Standard Garden
+  garden whoami                      Show the account this key belongs to
+  garden list [--json]               List the notes online for this account
+  garden pull <slug> [--out dir]     Download an online note to a local file
+  garden new "Title" [--out dir]     Create a local note ready to push
   garden sync [vault-dir]            Show local vault vs online sync status
   garden <file.md | dir> [options]   Build standalone HTML or an offline garden
   garden help                        Show this help
@@ -19,7 +24,8 @@ Usage:
 Remote Options:
   --key <api_key>                    API key (or set STANDARD_GARDEN_API_KEY)
   --url <api_url>                    API base URL (default: https://standard.garden/api)
-  --vault <path>                     Obsidian vault path (to read plugin data.json)
+  --vault <path>                     Obsidian vault path (optional; reads plugin data.json)
+  --force                            Overwrite (push: skip the online-date check; pull/new: replace a file)
 
 Press Options:
   -o, --out <path>                   Output .html file or directory (default: ./dist)
@@ -44,6 +50,26 @@ async function main() {
 
   if (firstArg === "push" || firstArg === "publish") {
     await runPush(restArgs);
+    return;
+  }
+
+  if (firstArg === "whoami") {
+    await runWhoami(restArgs);
+    return;
+  }
+
+  if (firstArg === "list") {
+    await runList(restArgs);
+    return;
+  }
+
+  if (firstArg === "pull") {
+    await runPull(restArgs);
+    return;
+  }
+
+  if (firstArg === "new") {
+    await runNew(restArgs);
     return;
   }
 
