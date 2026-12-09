@@ -1,6 +1,7 @@
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 import { parseFrontmatter } from "./frontmatter.js";
+import { fileNameForSlug, runPull } from "./account.js";
 import {
   extractShortId,
   resolveCredentials,
@@ -10,8 +11,9 @@ import {
 
 // `garden sync`. The server is the record: its index says what
 // is online and when it was last written. Each local note is compared with that
-// index and sorted into a plan. Preview by default; `--apply` only creates and
-// updates. Nothing online is ever deleted from here.
+// index and sorted into a plan. Preview by default; `--apply` uploads what is
+// only local, downloads what is only online, and updates what is older on one
+// side. Conflicts are reported and never overwritten. Nothing is ever deleted.
 
 const SKIP_DIRS = new Set([".git", "node_modules", ".trash", ".garden"]);
 const TOLERANCE_MS = 1000;
@@ -48,11 +50,13 @@ export function wantsPublish(fm, today = new Date().toISOString().slice(0, 10)) 
  * server's index [{ nano_id, slug, title, updated_at }].
  */
 export function planSync(local, online) {
+  // The home note comes back with an empty slug; its real slug is "~root".
+  const slugOf = (n) => n.slug || "~root";
   const byId = new Map();
   const bySlug = new Map();
   for (const n of online) {
     if (n.nano_id) byId.set(n.nano_id, n);
-    if (n.slug) bySlug.set(n.slug, n);
+    bySlug.set(slugOf(n), n);
   }
 
   const actions = [];
@@ -67,35 +71,43 @@ export function planSync(local, online) {
       if (publishing) actions.push({ action: "create", path: note.rel, slug: note.slug, title: note.title });
       continue;
     }
-    matchedOnline.add(match.nano_id || match.slug);
+    matchedOnline.add(match.nano_id || slugOf(match));
 
-    if (!publishing) {
-      // Online, but the file no longer asks for it. Reported, never removed here.
-      actions.push({ action: "unpublish-candidate", path: note.rel, slug: match.slug, title: note.title });
+    // Only an explicit "off" (publish: false, or a future date) is a reason to
+    // report. A note that simply has no publish: line is compared by date.
+    const declaredOff = note.fm.publish !== undefined && note.fm.publish !== "" && !publishing;
+    if (declaredOff) {
+      // Online, but the file says it should not be. Reported, never removed here.
+      const reason =
+        typeof note.fm.publish === "string"
+          ? `online, but its publish date is ${note.fm.publish}`
+          : "online, but its publish: is off";
+      actions.push({ action: "unpublish-candidate", path: note.rel, slug: slugOf(match), title: note.title, reason });
       continue;
     }
 
     const onlineMs = Date.parse(match.updated_at);
     if (!Number.isFinite(onlineMs)) {
-      actions.push({ action: "update", path: note.rel, slug: match.slug, title: note.title });
+      actions.push({ action: "update", path: note.rel, slug: slugOf(match), title: note.title });
     } else if (onlineMs > note.mtimeMs + TOLERANCE_MS) {
       actions.push({
         action: "conflict",
         path: note.rel,
-        slug: match.slug,
+        slug: slugOf(match),
         title: note.title,
         reason: "changed online after this file was last written",
       });
     } else if (note.mtimeMs > onlineMs + TOLERANCE_MS) {
-      actions.push({ action: "update", path: note.rel, slug: match.slug, title: note.title });
+      actions.push({ action: "update", path: note.rel, slug: slugOf(match), title: note.title });
     } else {
-      actions.push({ action: "current", path: note.rel, slug: match.slug, title: note.title });
+      actions.push({ action: "current", path: note.rel, slug: slugOf(match), title: note.title });
     }
   }
 
   for (const n of online) {
-    if (!matchedOnline.has(n.nano_id || n.slug)) {
-      actions.push({ action: "online-only", slug: n.slug, title: n.title || n.slug, nano_id: n.nano_id || null });
+    if (!matchedOnline.has(n.nano_id || slugOf(n))) {
+      const slug = slugOf(n);
+      actions.push({ action: "download", path: fileNameForSlug(slug), slug, title: n.title || slug, nano_id: n.nano_id || null });
     }
   }
 
@@ -133,7 +145,7 @@ const LABEL = {
   current: "up to date",
   conflict: "CONFLICT",
   "unpublish-candidate": "online but not marked for publish (left alone)",
-  "online-only": "online only (left alone)",
+  download: "download",
 };
 
 /**
@@ -163,34 +175,39 @@ export async function runAutoSync(args = []) {
   const showAll = args.includes("--all");
   for (const a of plan) {
     if (a.action === "current") continue;
-    if (a.action === "online-only" && !showAll) continue;
+    if (a.action === "download" && !showAll) continue;
     const where = a.path || a.slug;
     console.log(`  ${LABEL[a.action].padEnd(12)}  ${where}${a.reason ? ` — ${a.reason}` : ""}`);
   }
-  if (!showAll && counts["online-only"]) {
-    console.log(`  (${counts["online-only"]} online-only note(s) not listed; add --all to list them)`);
+  if (!showAll && counts.download) {
+    console.log(`  (${counts.download} note(s) to download not listed; add --all to list them)`);
   }
   console.log(
     `\nSummary: ${Object.entries(counts).map(([k, v]) => `${v} ${k}`).join(", ") || "nothing to do"}`,
   );
 
   if (!flags.has("--apply")) {
-    if ((counts.create || 0) + (counts.update || 0) > 0) {
-      console.log("\nPreview only. Run again with --apply to create and update.");
+    if ((counts.create || 0) + (counts.update || 0) + (counts.download || 0) > 0) {
+      console.log("\nPreview only. Run again with --apply to upload, download and update. Nothing is deleted.");
     }
     return plan;
   }
 
   const failures = [];
   for (const a of plan) {
-    if (a.action !== "create" && a.action !== "update") continue;
+    if (!["create", "update", "download"].includes(a.action)) continue;
     try {
-      await runPush([join(dir, a.path)]);
+      if (a.action === "download") {
+        await runPull([a.slug, "--out", dir]);
+      } else {
+        await runPush([join(dir, a.path)]);
+      }
     } catch (err) {
       failures.push({ path: a.path, error: err.message });
       console.log(`  failed: ${a.path} — ${err.message}`);
     }
   }
-  console.log(`\nApplied: ${(counts.create || 0) + (counts.update || 0) - failures.length} · Failed: ${failures.length}`);
+  const done = (counts.create || 0) + (counts.update || 0) + (counts.download || 0);
+  console.log(`\nApplied: ${done - failures.length} · Failed: ${failures.length}`);
   return plan;
 }

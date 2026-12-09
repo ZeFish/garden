@@ -6,6 +6,11 @@ import { resolveCredentials, updateFrontmatter } from "./publish.js";
 // Commands that read or write the account. They need only a way to sign in
 // (an API key or a browser login) and the API.
 
+/** The file a note is written to: the home note is index.md, nested slugs are flattened. */
+export function fileNameForSlug(slug) {
+  return slug === "~root" ? "index.md" : `${slug.replace(/\//g, "-")}.md`;
+}
+
 function parseArgs(args) {
   const positional = [];
   const options = {};
@@ -87,7 +92,7 @@ export async function runPull(args) {
 
   const outDir = resolve(options.out || process.cwd());
   mkdirSync(outDir, { recursive: true });
-  const fileName = `${slug.replace(/\//g, "-")}.md`;
+  const fileName = fileNameForSlug(slug);
   const path = join(outDir, fileName);
   if (existsSync(path) && !options.force) {
     throw new Error(
@@ -101,7 +106,7 @@ export async function runPull(args) {
   const index = await api("/publish", { apiUrl, apiKey });
   const entry = (index.notes || []).find((n) => n.slug === slug);
   if (entry?.nano_id) fields["garden-short"] = `https://stnd.gd/${entry.nano_id}`;
-  if (slug !== "~root") fields.permalink = slug;
+  fields.permalink = slug === "~root" ? "/" : slug;
   const text = updateFrontmatter(note.content || "", fields);
   writeFileSync(path, text, "utf8");
   if (note.updated_at) {
