@@ -1,0 +1,8 @@
+// The garden's sync core: the one standard every tool shares (this CLI, an
+// editor plugin, an agent). Everything here is pure: no Node, no editor, no
+// network. Each tool brings its own file and network access.
+export { parseFrontmatter, updateFrontmatter, extractShortId } from "./frontmatter.js";
+export { VISIBILITIES, publishState } from "./rules.js";
+export { resolveNoteSlug, fileNameForSlug } from "./identity.js";
+export { TOLERANCE_MS, planSync } from "./plan.js";
+export { noteDate, missingDates } from "./stamp.js";

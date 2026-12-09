@@ -1,9 +1,14 @@
 import { existsSync, readFileSync, utimesSync, writeFileSync, statSync } from "node:fs";
-import { basename, join, relative, resolve } from "node:path";
-import { slugify } from "@stnd/utils";
-import { parseFrontmatter } from "./frontmatter.js";
+import { basename, resolve } from "node:path";
+import {
+  extractShortId,
+  missingDates,
+  parseFrontmatter,
+  publishState,
+  resolveNoteSlug,
+  updateFrontmatter,
+} from "./core/index.js";
 import { readCredentials } from "./login.js";
-import { publishState } from "./rules.js";
 
 const DEFAULT_API_URL = "https://standard.garden/api";
 
@@ -43,56 +48,7 @@ export function resolveCredentials(options = {}) {
   return { apiKey, apiUrl, source };
 }
 
-/**
- * Update or remove top-level scalar YAML frontmatter keys in a markdown string.
- */
-export function updateFrontmatter(content, updates = {}, removals = []) {
-  const removeSet = new Set(removals);
-  const updateKeys = Object.keys(updates).filter(
-    (k) => updates[k] !== undefined && updates[k] !== null && updates[k] !== "",
-  );
-  const match = content.match(/^(---\r?\n)([\s\S]*?)(\r?\n---)([\s\S]*)$/);
 
-  if (!match) {
-    if (updateKeys.length === 0) return content;
-    const added = updateKeys.map((k) => `${k}: ${updates[k]}`).join("\n");
-    return `---\n${added}\n---\n${content}`;
-  }
-
-  const [, open, body, close, rest] = match;
-  const eol = open.includes("\r\n") ? "\r\n" : "\n";
-  const lines = body.split(/\r?\n/);
-  const seen = new Set();
-  const nextLines = [];
-
-  for (const line of lines) {
-    const kv = line.match(/^([A-Za-z0-9_-]+):\s*(.*)$/);
-    if (kv) {
-      const key = kv[1];
-      if (removeSet.has(key)) continue;
-      if (updateKeys.includes(key)) {
-        nextLines.push(`${key}: ${updates[key]}`);
-        seen.add(key);
-        continue;
-      }
-    }
-    nextLines.push(line);
-  }
-
-  for (const key of updateKeys) {
-    if (!seen.has(key)) {
-      nextLines.push(`${key}: ${updates[key]}`);
-    }
-  }
-
-  return `${open}${nextLines.join(eol)}${close}${rest}`;
-}
-
-export function extractShortId(shortUrl) {
-  if (!shortUrl) return null;
-  const m = String(shortUrl).match(/stnd\.gd\/([a-zA-Z0-9_-]+)/);
-  return m ? m[1] : null;
-}
 
 
 function parseCliArgs(args) {
@@ -115,15 +71,6 @@ function parseCliArgs(args) {
   return { targets, options };
 }
 
-export function resolveNoteSlug(filePath, fm) {
-  const permalink = fm.permalink;
-  if (permalink === "/") return "~root";
-  if (typeof permalink === "string" && permalink.trim()) {
-    return permalink.trim().replace(/^\/+|\/+$/g, "");
-  }
-  const stem = basename(filePath, ".md");
-  return slugify(stem);
-}
 
 async function fetchOnlineIndex(apiUrl, apiKey) {
   const res = await fetch(`${apiUrl}/publish`, { headers: { "x-api-key": apiKey } });
@@ -154,7 +101,7 @@ export async function runPush(args) {
       throw new Error(`File not found: ${absPath}`);
     }
 
-    const content = readFileSync(absPath, "utf8");
+    let content = readFileSync(absPath, "utf8");
     const fm = parseFrontmatter(content);
     const slug = resolveNoteSlug(absPath, fm);
     const title =
@@ -186,6 +133,20 @@ export async function runPush(args) {
       );
       continue;
     }
+    // The dates the garden sorts on: add the ones the file lacks. Writing them
+    // must not look like a fresh edit, so the file keeps its own date.
+    const stat = statSync(absPath);
+    const dates = missingDates(fm, {
+      createdMs: stat.birthtimeMs || stat.mtimeMs,
+      modifiedMs: localMs,
+    });
+    if (Object.keys(dates).length > 0) {
+      content = updateFrontmatter(content, dates);
+      writeFileSync(absPath, content, "utf8");
+      const t = new Date(localMs);
+      utimesSync(absPath, t, t);
+    }
+
     const body = {
       content: updateFrontmatter(content, { visibility }),
       title,

@@ -1,14 +1,14 @@
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
-import { parseFrontmatter } from "./frontmatter.js";
-import { fileNameForSlug, runPull } from "./account.js";
-import { publishState } from "./rules.js";
+import { runPull } from "./account.js";
+import { resolveCredentials, runPush } from "./publish.js";
 import {
   extractShortId,
-  resolveCredentials,
+  parseFrontmatter,
+  planSync,
+  publishState,
   resolveNoteSlug,
-  runPush,
-} from "./publish.js";
+} from "./core/index.js";
 
 // `garden sync`. The server is the record: its index says what
 // is online and when it was last written. Each local note is compared with that
@@ -17,7 +17,6 @@ import {
 // side. Conflicts are reported and never overwritten. Nothing is ever deleted.
 
 const SKIP_DIRS = new Set([".git", "node_modules", ".trash", ".garden"]);
-const TOLERANCE_MS = 1000;
 
 /** Markdown files under a folder, skipping hidden and tool folders. */
 export function walkNotes(rootDir) {
@@ -39,67 +38,6 @@ export function wantsPublish(fm, today) {
   return publishState(fm, today).synced;
 }
 
-/**
- * Pure: turn local notes and the online index into a plan.
- *
- * `local` is [{ rel, fm, mtimeMs, slug, shortId, title }], `online` is the
- * server's index [{ nano_id, slug, title, updated_at }].
- */
-export function planSync(local, online) {
-  // The home note comes back with an empty slug; its real slug is "~root".
-  const slugOf = (n) => n.slug || "~root";
-  const byId = new Map();
-  const bySlug = new Map();
-  for (const n of online) {
-    if (n.nano_id) byId.set(n.nano_id, n);
-    bySlug.set(slugOf(n), n);
-  }
-
-  const actions = [];
-  const matchedOnline = new Set();
-
-  for (const note of local) {
-    const match =
-      (note.shortId && byId.get(note.shortId)) || bySlug.get(note.slug) || null;
-    const { synced } = publishState(note.fm);
-
-    if (!match) {
-      if (synced) actions.push({ action: "create", path: note.rel, slug: note.slug, title: note.title });
-      continue;
-    }
-    matchedOnline.add(match.nano_id || slugOf(match));
-
-    // Not synced (publish absent or false): this computer keeps it, the garden
-    // is left as it is. Nothing is removed or reported.
-    if (!synced) continue;
-
-    const onlineMs = Date.parse(match.updated_at);
-    if (!Number.isFinite(onlineMs)) {
-      actions.push({ action: "update", path: note.rel, slug: slugOf(match), title: note.title });
-    } else if (onlineMs > note.mtimeMs + TOLERANCE_MS) {
-      actions.push({
-        action: "conflict",
-        path: note.rel,
-        slug: slugOf(match),
-        title: note.title,
-        reason: "changed online after this file was last written",
-      });
-    } else if (note.mtimeMs > onlineMs + TOLERANCE_MS) {
-      actions.push({ action: "update", path: note.rel, slug: slugOf(match), title: note.title });
-    } else {
-      actions.push({ action: "current", path: note.rel, slug: slugOf(match), title: note.title });
-    }
-  }
-
-  for (const n of online) {
-    if (!matchedOnline.has(n.nano_id || slugOf(n))) {
-      const slug = slugOf(n);
-      actions.push({ action: "download", path: fileNameForSlug(slug), slug, title: n.title || slug, nano_id: n.nano_id || null });
-    }
-  }
-
-  return actions;
-}
 
 function readLocal(dir) {
   return walkNotes(dir).map(({ full, rel }) => {

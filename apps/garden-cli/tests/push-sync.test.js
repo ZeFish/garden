@@ -122,3 +122,32 @@ test("a note without visibility is refused, and nothing is sent", async () => {
   }
   assert.deepEqual(puts, []);
 });
+
+test("a note with no title and no dates is published under its file name, with its dates added", async () => {
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), "garden-dates-"));
+  const p = path.join(d, "Ma note.md");
+  fs.writeFileSync(p, "---\npublish: true\nvisibility: public\n---\n\nBody.\n");
+  const when = new Date("2026-03-04T05:06:00Z");
+  fs.utimesSync(p, when, when);
+  const sent = [];
+  const real = globalThis.fetch;
+  globalThis.fetch = async (url, init = {}) => {
+    if ((init.method || "GET") === "PUT") {
+      sent.push(JSON.parse(init.body));
+      return new Response(JSON.stringify({ url: "u", nano_id: "abc", hash: "h" }), { status: 200 });
+    }
+    return new Response(JSON.stringify({ notes: [] }), { status: 200 });
+  };
+  try {
+    await runPush([p, "--key", "k"]);
+  } finally {
+    globalThis.fetch = real;
+  }
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0].title, "Ma note");
+  assert.match(sent[0].content, /^created: /m);
+  assert.match(sent[0].content, /^modified: /m);
+  const file = fs.readFileSync(p, "utf8");
+  assert.match(file, /^created: /m);
+  assert.equal(fs.statSync(p).mtime.toISOString(), when.toISOString());
+});

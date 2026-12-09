@@ -3,9 +3,10 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { planSync, wantsPublish, runAutoSync } from "../src/autosync.js";
-import { fileNameForSlug } from "../src/account.js";
-import { publishState } from "../src/rules.js";
+import { wantsPublish, runAutoSync } from "../src/autosync.js";
+import { planSync } from "../src/core/index.js";
+import { fileNameForSlug } from "../src/core/index.js";
+import { publishState } from "../src/core/index.js";
 
 const PAST = Date.parse("2026-12-01T10:00:00Z");
 const FUTURE = Date.parse("2026-12-09T10:00:00Z");

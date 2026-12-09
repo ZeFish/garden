@@ -1,15 +1,12 @@
 import { existsSync, mkdirSync, utimesSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { slugify } from "@stnd/utils";
-import { resolveCredentials, updateFrontmatter } from "./publish.js";
+import { resolveCredentials } from "./publish.js";
+import { fileNameForSlug, updateFrontmatter } from "./core/index.js";
 
 // Commands that read or write the account. They need only a way to sign in
 // (an API key or a browser login) and the API.
 
-/** The file a note is written to: the home note is index.md, nested slugs are flattened. */
-export function fileNameForSlug(slug) {
-  return slug === "~root" ? "index.md" : `${slug.replace(/\//g, "-")}.md`;
-}
 
 function parseArgs(args) {
   const positional = [];
