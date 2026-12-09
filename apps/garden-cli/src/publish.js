@@ -2,6 +2,7 @@ import { existsSync, readFileSync, utimesSync, writeFileSync, statSync } from "n
 import { basename, join, relative, resolve } from "node:path";
 import { slugify } from "@stnd/utils";
 import { parseFrontmatter, resolveVaultPath } from "./sync.js";
+import { readCredentials } from "./login.js";
 
 const DEFAULT_API_URL = "https://standard.garden/api";
 const PLUGIN_DATA_REL = join(
@@ -25,6 +26,15 @@ export function resolveCredentials(options = {}) {
     process.env.STANDARD_GARDEN_API_URL ||
     "";
 
+  // A login saved by `garden login` on this computer, before any Obsidian data.
+  if (!apiKey) {
+    const saved = readCredentials();
+    if (saved) {
+      apiKey = saved.apiKey;
+      if (!apiUrl && saved.apiUrl) apiUrl = saved.apiUrl;
+    }
+  }
+
   const vaultDir = resolveVaultPath(options.vault);
   if (vaultDir) {
     const dataPath = join(vaultDir, PLUGIN_DATA_REL);
@@ -44,7 +54,7 @@ export function resolveCredentials(options = {}) {
 
   if (!apiKey) {
     throw new Error(
-      "Missing API key. Set STANDARD_GARDEN_API_KEY or connect the Standard Garden Obsidian plugin.",
+      "Not signed in. Run `garden login`, or set STANDARD_GARDEN_API_KEY.",
     );
   }
 

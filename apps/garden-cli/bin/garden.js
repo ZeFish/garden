@@ -5,6 +5,7 @@ import { runPush, runUnpublish } from "../src/publish.js";
 import { runList, runNew, runPull, runWhoami } from "../src/account.js";
 import { runSyncStatus } from "../src/sync.js";
 import { runAutoSync } from "../src/autosync.js";
+import { runLogin, runLogout } from "../src/login.js";
 
 const [, , firstArg, ...restArgs] = process.argv;
 
@@ -14,6 +15,8 @@ Standard Garden CLI (@stnd/garden)
 Usage:
   garden push <file.md...>           Publish or update note(s) on Standard Garden
   garden unpublish <file.md | slug>  Unpublish note(s) from Standard Garden
+  garden login [--url site]          Connect this computer through the browser
+  garden logout                      Forget the saved key on this computer
   garden whoami                      Show the account this key belongs to
   garden list [--json]               List the notes online for this account
   garden pull <slug> [--out dir]     Download an online note to a local file
@@ -52,6 +55,17 @@ async function main() {
 
   if (firstArg === "push" || firstArg === "publish") {
     await runPush(restArgs);
+    return;
+  }
+
+  if (firstArg === "login") {
+    const username = await runLogin(restArgs);
+    console.log(`Connected${username ? ` as @${username}` : ""}. The key is saved for this user on this computer.`);
+    return;
+  }
+
+  if (firstArg === "logout") {
+    runLogout();
     return;
   }
 
