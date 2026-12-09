@@ -4,6 +4,28 @@ import { fileNameForSlug } from "./identity.js";
 
 // File and server clocks differ by up to a second; closer than that is "the same".
 export const TOLERANCE_MS = 1000;
+// The notes' own `modified` has a one-minute precision.
+export const MODIFIED_TOLERANCE_MS = 60 * 1000;
+
+/**
+ * Which copy is newer, when the text differs. The note's own `modified` date
+ * decides; the file date against the server's is only a fallback for a note
+ * that has no `modified`. "unknown" means the dates cannot tell: a conflict.
+ */
+export function newerSide(note, match) {
+  const lm = note.modifiedMs;
+  const om = match.modifiedMs;
+  if (Number.isFinite(lm) && Number.isFinite(om)) {
+    if (lm > om + MODIFIED_TOLERANCE_MS) return "local";
+    if (om > lm + MODIFIED_TOLERANCE_MS) return "online";
+    return "unknown";
+  }
+  const onlineMs = Date.parse(match.updated_at);
+  if (!Number.isFinite(onlineMs)) return "local";
+  if (note.mtimeMs > onlineMs + TOLERANCE_MS) return "local";
+  if (onlineMs > note.mtimeMs + TOLERANCE_MS) return "online";
+  return "unknown";
+}
 
 /**
  * Pure: turn local notes and the online index into a plan.
@@ -23,12 +45,12 @@ export function planSync(local, online) {
 
   const actions = [];
   const matchedOnline = new Set();
-  const BLOCKED = "has local images the CLI cannot upload yet; uploading would replace the hosted ones with broken links";
-  // An upload of a note with local images is blocked, never sent.
-  const upload = (note, slug, action) =>
-    note.hasImages
-      ? { action: "blocked", path: note.rel, slug, title: note.title, reason: BLOCKED }
-      : { action, path: note.rel, slug, title: note.title };
+  // An upload is blocked when the shell found a problem it cannot send past (an
+  // image that cannot be found), never sent.
+  const upload = (note, slug, action, reason) =>
+    note.blocked
+      ? { action: "blocked", path: note.rel, slug, title: note.title, reason: note.blocked }
+      : { action, path: note.rel, slug, title: note.title, ...(reason ? { reason } : {}) };
 
   for (const note of local) {
     const match =
@@ -52,21 +74,27 @@ export function planSync(local, online) {
       continue;
     }
 
-    const onlineMs = Date.parse(match.updated_at);
-    if (!Number.isFinite(onlineMs)) {
+    // The words are the same and only the files differ: the online copy holds
+    // embeds the garden does not host (an older push). This file, whose files
+    // are found, is the better copy: sending it hosts them.
+    if (note.looseText != null && match.looseText != null && note.looseText === match.looseText) {
+      actions.push(upload(note, slugOf(match), "update", "hosts the images the online copy lacks"));
+      continue;
+    }
+
+    const side = newerSide(note, match);
+    if (side === "local") {
       actions.push(upload(note, slugOf(match), "update"));
-    } else if (onlineMs > note.mtimeMs + TOLERANCE_MS) {
+    } else if (side === "online") {
+      actions.push({ action: "pull", path: note.rel, slug: slugOf(match), title: note.title, reason: "the online copy is newer" });
+    } else {
       actions.push({
         action: "conflict",
         path: note.rel,
         slug: slugOf(match),
         title: note.title,
-        reason: "changed online after this file was last written",
+        reason: "the text differs and the dates cannot say which is newer",
       });
-    } else if (note.mtimeMs > onlineMs + TOLERANCE_MS) {
-      actions.push(upload(note, slugOf(match), "update"));
-    } else {
-      actions.push({ action: "current", path: note.rel, slug: slugOf(match), title: note.title });
     }
   }
 

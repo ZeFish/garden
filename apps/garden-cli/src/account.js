@@ -1,6 +1,8 @@
 import { existsSync, mkdirSync, utimesSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { slugify } from "@stnd/utils";
+import { basename, dirname } from "node:path";
+import { localizeAttachments } from "./attachments.js";
 import { resolveCredentials } from "./publish.js";
 import { fileNameForSlug, updateFrontmatter } from "./core/index.js";
 
@@ -16,6 +18,7 @@ function parseArgs(args) {
     if (a === "--key" && args[i + 1]) options.key = args[++i];
     else if (a === "--url" && args[i + 1]) options.url = args[++i];
     else if (a === "--out" && args[i + 1]) options.out = args[++i];
+    else if (a === "--to" && args[i + 1]) options.to = args[++i];
     else if (a === "--force") options.force = true;
     else if (a === "--json") options.json = true;
     else if (!a.startsWith("-")) positional.push(a);
@@ -87,10 +90,11 @@ export async function runPull(args) {
     apiKey,
   });
 
-  const outDir = resolve(options.out || process.cwd());
-  mkdirSync(outDir, { recursive: true });
-  const fileName = fileNameForSlug(slug);
-  const path = join(outDir, fileName);
+  // --to is an exact file (a sync updating a note where it already lives);
+  // --out is a folder, where the note takes its name from its slug.
+  const path = options.to ? resolve(options.to) : join(resolve(options.out || process.cwd()), fileNameForSlug(slug));
+  const fileName = basename(path);
+  mkdirSync(dirname(path), { recursive: true });
   if (existsSync(path) && !options.force) {
     throw new Error(
       `Not written: ${fileName} already exists. Use --force to replace it.`,
@@ -104,7 +108,15 @@ export async function runPull(args) {
   const entry = (index.notes || []).find((n) => n.slug === slug);
   if (entry?.nano_id) fields["garden-short"] = `https://stnd.gd/${entry.nano_id}`;
   fields.permalink = slug === "~root" ? "/" : slug;
-  const text = updateFrontmatter(note.content || "", fields);
+  // Hosted files come down next to the notes, so the folder works offline.
+  const withIds = updateFrontmatter(note.content || "", fields);
+  const { content: text, downloaded } = await localizeAttachments(withIds, {
+    notePath: path,
+    folder: join(options.out ? resolve(options.out) : dirname(path), "attachments"),
+    apiUrl,
+    apiKey,
+  });
+  if (downloaded) console.log(`Downloaded ${downloaded} attachment(s) to attachments/`);
   writeFileSync(path, text, "utf8");
   if (note.updated_at) {
     const t = new Date(note.updated_at);

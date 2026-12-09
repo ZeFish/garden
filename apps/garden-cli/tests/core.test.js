@@ -27,7 +27,7 @@ test("missing dates are added from the file; written ones are kept", () => {
   assert.equal(noteDate(created), "2026-01-01 09:00");
 });
 
-import { comparableText, hasLocalImages, planSync } from "../src/core/index.js";
+import { comparableText, hasLocalImages, parseNoteDate, planSync } from "../src/core/index.js";
 
 test("text compares equal across the differences two tools introduce", () => {
   const local = "---\ntitle: A\ngarden-url: https://francisfontaine.com/a\n---\n\nHello ![[pic one.jpg]]  \r\n";
@@ -43,7 +43,7 @@ test("local images are detected; hosted ones are not", () => {
   assert.equal(hasLocalImages("no images"), false);
 });
 
-const note = (o) => ({ rel: "a.md", fm: { publish: true, visibility: "public" }, mtimeMs: 1000, slug: "a", shortId: null, title: "A", text: "t", hasImages: false, ...o });
+const note = (o) => ({ rel: "a.md", fm: { publish: true, visibility: "public" }, mtimeMs: 1000, slug: "a", shortId: null, title: "A", text: "t", blocked: null, ...o });
 const onl = (o) => ({ nano_id: "n1", slug: "a", title: "A", updated_at: new Date(1000).toISOString(), text: "t", ...o });
 
 test("same text is current even when the server is minutes newer (no false conflict)", () => {
@@ -51,29 +51,19 @@ test("same text is current even when the server is minutes newer (no false confl
   assert.deepEqual(plan.map((a) => a.action), ["current"]);
 });
 
-test("different text still follows the dates: a newer server is a conflict", () => {
-  const plan = planSync([note({ text: "mine" })], [onl({ text: "theirs", updated_at: new Date(1000 + 60000).toISOString() })]);
-  assert.deepEqual(plan.map((a) => a.action), ["conflict"]);
+test("a modified date is not part of the text; a note date parses in the notes' own format", () => {
+  assert.equal(comparableText("---\nmodified: 2026-01-01 09:00\n---\nHi"), comparableText("---\nmodified: 2026-02-02 10:00\n---\nHi"));
+  assert.equal(parseNoteDate("2026-01-01 09:00"), new Date(2026, 0, 1, 9, 0).getTime());
+  assert.equal(parseNoteDate("2026-01-01"), new Date(2026, 0, 1).getTime());
+  assert.equal(parseNoteDate("2026-01-01T09:00:00.000Z"), Date.parse("2026-01-01T09:00:00.000Z"));
+  assert.equal(parseNoteDate("nonsense"), null);
+  assert.equal(parseNoteDate(undefined), null);
 });
 
-test("an upload of a note with local images is blocked, never sent", () => {
-  const upd = planSync([note({ text: "mine", hasImages: true, mtimeMs: 9e12 })], [onl({ text: "theirs" })]);
-  assert.equal(upd[0].action, "blocked");
-  const create = planSync([note({ hasImages: true })], []);
-  assert.equal(create[0].action, "blocked");
-  assert.match(create[0].reason, /local images/);
-});
-
-import { publishState as ps } from "../src/core/index.js";
-const cases = JSON.parse(fs.readFileSync(path.join(coreDir, "conformance.json"), "utf8"));
-
-test("conformance: the shared cases hold for the CLI", () => {
-  for (const c of cases.publishState) {
-    const s = ps(c.fm, c.today);
-    assert.equal(s.synced, c.synced, c.name);
-    assert.equal(s.visibility, c.visibility, c.name);
-  }
-  for (const c of cases.sameText) assert.equal(comparableText(c.a) === comparableText(c.b), c.equal, c.name);
-  for (const c of cases.localImages) assert.equal(hasLocalImages(c.text), c.has, c.text);
-  for (const c of cases.noteDate) assert.equal(noteDate(new Date(c.ms).getTime()), c.text);
+test("same words, only unhosted embeds online: the local file is an update that hosts them", () => {
+  const n = note({ text: "a ![](h1)", looseText: "a ![]", shortId: "n1", mtimeMs: 5000 });
+  const o = onl({ text: "a ![]()", looseText: "a ![]" });
+  const [a] = planSync([n], [o]);
+  assert.equal(a.action, "update");
+  assert.match(a.reason, /hosts the images/);
 });

@@ -10,8 +10,8 @@ import { publishState } from "../src/core/index.js";
 
 const PAST = Date.parse("2026-12-01T10:00:00Z");
 const FUTURE = Date.parse("2026-12-09T10:00:00Z");
-const local = (o) => ({ rel: "a.md", fm: { publish: true, visibility: "public" }, mtimeMs: PAST, slug: "a", shortId: null, title: "A", ...o });
-const online = (o) => ({ nano_id: "n1", slug: "a", title: "A", updated_at: new Date(PAST).toISOString(), ...o });
+const local = (o) => ({ rel: "a.md", fm: { publish: true, visibility: "public" }, mtimeMs: PAST, slug: "a", shortId: null, title: "A", text: "same", ...o });
+const online = (o) => ({ nano_id: "n1", slug: "a", title: "A", updated_at: new Date(PAST).toISOString(), text: "same", ...o });
 
 test("synced: publish true, or any publish date; never publish: false or absent", () => {
   assert.equal(wantsPublish({ publish: true, visibility: "public" }), true);
@@ -25,18 +25,43 @@ test("a publishing note that is not online is a create", () => {
   assert.deepEqual(planSync([local({})], []).map((a) => a.action), ["create"]);
 });
 
-test("a note newer than its online copy is an update; equal is up to date", () => {
-  assert.equal(planSync([local({ mtimeMs: FUTURE, shortId: "n1" })], [online()])[0].action, "update");
-  assert.equal(planSync([local({ mtimeMs: PAST, shortId: "n1" })], [online()])[0].action, "current");
+test("different text: the newer file date is an update; the same text is up to date whatever the dates", () => {
+  assert.equal(planSync([local({ mtimeMs: FUTURE, shortId: "n1", text: "mine" })], [online()])[0].action, "update");
+  assert.equal(planSync([local({ mtimeMs: FUTURE, shortId: "n1" })], [online()])[0].action, "current");
 });
 
-test("an online copy newer than the file is a conflict, never an update", () => {
-  const [a] = planSync([local({ shortId: "n1" })], [online({ updated_at: new Date(FUTURE).toISOString() })]);
+test("different text, newer online (no modified dates): the online copy is pulled, not a conflict", () => {
+  const [a] = planSync([local({ shortId: "n1", text: "mine" })], [online({ updated_at: new Date(FUTURE).toISOString() })]);
+  assert.equal(a.action, "pull");
+});
+
+test("different text and dates too close to say: a conflict", () => {
+  const [a] = planSync([local({ shortId: "n1", text: "mine" })], [online()]);
   assert.equal(a.action, "conflict");
 });
 
+const MIN = 60 * 1000;
+test("the note's own modified date decides, not the file date", () => {
+  // A file touched by a sync tool (newer mtime) with an OLDER modified must not win.
+  const touched = local({ shortId: "n1", text: "mine", mtimeMs: FUTURE, modifiedMs: PAST });
+  assert.equal(planSync([touched], [online({ modifiedMs: PAST + 10 * MIN, text: "theirs" })])[0].action, "pull");
+  const edited = local({ shortId: "n1", text: "mine", mtimeMs: PAST, modifiedMs: PAST + 10 * MIN });
+  assert.equal(planSync([edited], [online({ modifiedMs: PAST, text: "theirs" })])[0].action, "update");
+});
+
+test("the same modified date but different text is a conflict, never decided by the file date", () => {
+  const n = local({ shortId: "n1", text: "mine", mtimeMs: FUTURE, modifiedMs: PAST });
+  assert.equal(planSync([n], [online({ modifiedMs: PAST, text: "theirs" })])[0].action, "conflict");
+});
+
+test("a note the shell marked blocked is never uploaded", () => {
+  const [a] = planSync([local({ blocked: "image not found: a.png", text: "mine", mtimeMs: FUTURE, shortId: "n1" })], [online()]);
+  assert.equal(a.action, "blocked");
+  assert.match(a.reason, /image not found/);
+});
+
 test("a note matched by its short id keeps working after a rename", () => {
-  const [a] = planSync([local({ slug: "new-name", shortId: "n1", mtimeMs: FUTURE })], [online({ slug: "old-name" })]);
+  const [a] = planSync([local({ slug: "new-name", shortId: "n1", mtimeMs: FUTURE, text: "mine" })], [online({ slug: "old-name" })]);
   assert.equal(a.action, "update");
 });
 

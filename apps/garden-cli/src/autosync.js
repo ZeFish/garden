@@ -1,12 +1,13 @@
-import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
-import { join, relative, resolve } from "node:path";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync } from "node:fs";
+import { dirname, join, relative, resolve } from "node:path";
 import { runPull } from "./account.js";
+import { createResolver, inspectAttachments } from "./attachments.js";
 import { resolveCredentials, runPush } from "./publish.js";
 import {
   comparableText,
   extractShortId,
-  hasLocalImages,
   parseFrontmatter,
+  parseNoteDate,
   planSync,
   publishState,
   resolveNoteSlug,
@@ -42,15 +43,19 @@ export function wantsPublish(fm, today) {
 
 
 function readLocal(dir) {
+  const resolver = createResolver(dir);
   return walkNotes(dir).map(({ full, rel }) => {
     const content = readFileSync(full, "utf8");
     const fm = parseFrontmatter(content);
+    const files = inspectAttachments(content, full, resolver);
     return {
       rel,
       full,
       fm,
-      text: comparableText(content),
-      hasImages: hasLocalImages(content),
+      text: comparableText(content, { localKey: files.key }),
+      looseText: comparableText(content, { loose: true }),
+      modifiedMs: parseNoteDate(fm.modified),
+      blocked: files.missing.length ? `embeds file(s) that cannot be found: ${files.missing.join(", ")}` : null,
       mtimeMs: statSync(full).mtimeMs,
       slug: resolveNoteSlug(full, fm),
       shortId: extractShortId(fm["garden-short"]),
@@ -69,6 +74,8 @@ async function fetchIndex(apiUrl, apiKey) {
   return notes.map((n) => ({
     ...n,
     text: typeof n.content === "string" ? comparableText(n.content) : null,
+    looseText: typeof n.content === "string" ? comparableText(n.content, { loose: true }) : null,
+    modifiedMs: typeof n.content === "string" ? parseNoteDate(parseFrontmatter(n.content).modified) : null,
     content: undefined,
   }));
 }
@@ -77,6 +84,7 @@ const LABEL = {
   create: "create",
   update: "update",
   current: "up to date",
+  pull: "pull",
   conflict: "CONFLICT",
   blocked: "BLOCKED",
   download: "download",
@@ -121,27 +129,36 @@ export async function runAutoSync(args = []) {
   );
 
   if (!flags.has("--apply")) {
-    if ((counts.create || 0) + (counts.update || 0) + (counts.download || 0) > 0) {
+    if ((counts.create || 0) + (counts.update || 0) + (counts.download || 0) + (counts.pull || 0) > 0) {
       console.log("\nPreview only. Run again with --apply to upload, download and update. Nothing is deleted.");
     }
     return plan;
   }
 
   const failures = [];
+  const stamp = new Date().toISOString().replace(/[:.]/g, "-");
   for (const a of plan) {
-    if (!["create", "update", "download"].includes(a.action)) continue;
+    if (!["create", "update", "download", "pull"].includes(a.action)) continue;
     try {
       if (a.action === "download") {
         await runPull([a.slug, "--out", dir]);
+      } else if (a.action === "pull") {
+        // The online copy is newer: bring it down where the note lives, and keep
+        // the version it replaces, so nothing is ever lost.
+        const target = join(dir, a.path);
+        const kept = join(dir, ".garden", "backups", stamp, a.path);
+        mkdirSync(dirname(kept), { recursive: true });
+        copyFileSync(target, kept);
+        await runPull([a.slug, "--to", target, "--force"]);
       } else {
-        await runPush([join(dir, a.path)]);
+        await runPush([join(dir, a.path), "--root", dir, "--force"]);
       }
     } catch (err) {
       failures.push({ path: a.path, error: err.message });
       console.log(`  failed: ${a.path} — ${err.message}`);
     }
   }
-  const done = (counts.create || 0) + (counts.update || 0) + (counts.download || 0);
+  const done = (counts.create || 0) + (counts.update || 0) + (counts.download || 0) + (counts.pull || 0);
   console.log(`\nApplied: ${done - failures.length} · Failed: ${failures.length}`);
   return plan;
 }

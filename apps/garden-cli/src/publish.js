@@ -1,8 +1,8 @@
 import { existsSync, readFileSync, utimesSync, writeFileSync, statSync } from "node:fs";
-import { basename, resolve } from "node:path";
+import { createResolver, hostAttachments } from "./attachments.js";
+import { basename, dirname, resolve } from "node:path";
 import {
   extractShortId,
-  hasLocalImages,
   missingDates,
   parseFrontmatter,
   publishState,
@@ -62,6 +62,8 @@ function parseCliArgs(args) {
       options.key = args[++i];
     } else if (arg === "--url" && args[i + 1]) {
       options.url = args[++i];
+    } else if (arg === "--root" && args[i + 1]) {
+      options.root = args[++i];
     } else if (arg === "--force") {
       options.force = true;
     } else if (!arg.startsWith("-")) {
@@ -95,6 +97,14 @@ export async function runPush(args) {
   // The online index: one request, then each file is matched by its short id
   // (garden-short) or its slug. No local state: the server is the record.
   const online = await fetchOnlineIndex(apiUrl, apiKey);
+  // Attachments are found next to the note, then from the root folder (the
+  // note's own folder unless --root says otherwise), then by name anywhere under it.
+  const resolvers = new Map();
+  const resolverFor = (absPath) => {
+    const root = resolve(options.root || dirname(absPath));
+    if (!resolvers.has(root)) resolvers.set(root, createResolver(root));
+    return resolvers.get(root);
+  };
 
   for (const target of targets) {
     const absPath = resolve(target);
@@ -127,12 +137,6 @@ export async function runPush(args) {
 
     // The server takes visibility from the note's front matter, so the copy we
     // send carries the effective one. The local file itself is not changed.
-    if (hasLocalImages(content)) {
-      console.log(
-        `Not published: ${target} has local images (![[…]] or a relative path). The CLI cannot upload them yet, so pushing would replace the hosted images with broken links. Nothing was sent.`,
-      );
-      continue;
-    }
     const { synced, visibility, missing } = publishState(fm);
     if (!synced) {
       console.log(
@@ -154,8 +158,24 @@ export async function runPush(args) {
       utimesSync(absPath, t, t);
     }
 
+    // Local attachments go to the garden first (by content, so a repeat is free);
+    // the copy we send points at the hosted files, the file on disk keeps its own.
+    const hosted = await hostAttachments(content, {
+      notePath: absPath,
+      resolver: resolverFor(absPath),
+      apiUrl,
+      apiKey,
+      slug,
+    });
+    if (hosted.missing.length) {
+      console.log(
+        `Not published: ${target} embeds file(s) that cannot be found: ${hosted.missing.join(", ")}. Nothing was sent.`,
+      );
+      continue;
+    }
+
     const body = {
-      content: updateFrontmatter(content, { visibility }),
+      content: updateFrontmatter(hosted.content, { visibility }),
       title,
       updated_at: new Date(localMs).toISOString(),
     };
