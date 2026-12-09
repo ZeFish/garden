@@ -308,6 +308,21 @@ export class Note extends StandardModel<NoteData, Root> {
       return null;
     }
 
+    // A composted note is a removed note (a moderator's removal, or the author's
+    // own). Listings already skip those rows; this lookup is the one behind the
+    // note's own address, so it must too — otherwise the page keeps serving to
+    // anyone holding the link. Its owner and the moderators still reach it: they
+    // are the ones who manage the compost.
+    if (row.composted) {
+      const viewer: any = root.user?.raw;
+      const manages =
+        viewer?.isAuthenticated &&
+        (viewer.id === row.owner_id ||
+          viewer.role === "admin" ||
+          viewer.role === "moderator");
+      if (!manages) return null;
+    }
+
     // B. Instantiate
     const note = new Note(root, row as NoteData);
 

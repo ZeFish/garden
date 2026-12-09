@@ -655,11 +655,14 @@ export default class Author {
 
     const appKeyRow = await db
       .prepare(
-        `SELECT u.id, u.username, u.email, u.tier, u.role, u.custom_domain, u.custom_domain_verified FROM api_keys k
+        `SELECT u.id, u.username, u.email, u.tier, u.role, u.banned, u.custom_domain, u.custom_domain_verified FROM api_keys k
          JOIN "user" u ON u.id = k.user_id WHERE k.key_hash = ?`,
       )
       .bind(keyHash)
       .first();
+    // A banned account's keys stop working: a ban that only blocks the sign-in
+    // page leaves the API open, which is how automated publishers keep going.
+    if (appKeyRow?.banned) return null;
     if (appKeyRow) {
       if (appKeyRow.tier === "anonymous" && appKeyRow.username && appKeyRow.username !== "anonymous") {
         db.prepare("UPDATE \"user\" SET tier = 'free' WHERE id = ?").bind(appKeyRow.id).run().catch(() => {});
@@ -675,9 +678,10 @@ export default class Author {
     }
 
     const legacyRow = await db
-      .prepare('SELECT id, username, email, tier, role, custom_domain, custom_domain_verified FROM "user" WHERE api_key_hash = ?')
+      .prepare('SELECT id, username, email, tier, role, banned, custom_domain, custom_domain_verified FROM "user" WHERE api_key_hash = ?')
       .bind(keyHash)
       .first();
+    if (legacyRow?.banned) return null;
     if (legacyRow) {
       if (legacyRow.tier === "anonymous" && legacyRow.username && legacyRow.username !== "anonymous") {
         db.prepare("UPDATE \"user\" SET tier = 'free' WHERE id = ?").bind(legacyRow.id).run().catch(() => {});
