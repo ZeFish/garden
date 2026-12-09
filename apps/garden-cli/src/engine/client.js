@@ -8,6 +8,10 @@ const MIME = {
   wav: "audio/wav", mp4: "video/mp4", mov: "video/quicktime", webm: "video/webm", zip: "application/zip",
 };
 
+// An address can hold slashes ("5-reference/overview"): encode each part, or
+// the slash becomes %2F and the garden does not find the note.
+const slugPath = (slug) => String(slug).split("/").map(encodeURIComponent).join("/");
+
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /**
@@ -56,11 +60,11 @@ export function createGardenClient({ apiUrl, apiKey, fetchImpl, pace = { write: 
       return Array.isArray(data.notes) ? data.notes : [];
     },
 
-    getNote: (slug) => json(`/publish/${encodeURIComponent(slug)}`),
+    getNote: (slug) => json(`/publish/${slugPath(slug)}`),
     me: () => json("/me"),
 
     async putNote(slug, body) {
-      const res = await call(`${base}/publish/${encodeURIComponent(slug)}`, {
+      const res = await call(`${base}/publish/${slugPath(slug)}`, {
         method: "PUT",
         headers: { ...headers, "Content-Type": "application/json" },
         body: JSON.stringify(body),

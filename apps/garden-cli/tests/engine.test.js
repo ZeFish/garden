@@ -142,3 +142,56 @@ test("a note without publish and visibility is never sent", async () => {
   assert.equal(r.status, "skipped");
   assert.equal(garden.notes.size, 0);
 });
+
+test("status and push use the sync's own rule for one note", async () => {
+  const { folder, garden, engine } = setup({ "a.md": { data: note("A", "v1"), mtimeMs: T0 } });
+  assert.equal((await engine.status("a.md")).action, "create");
+  await engine.apply(await engine.plan());
+  const s = await engine.status("a.md");
+  assert.equal(s.action, "current");
+  assert.match(s.online.content, /v1/);
+  const old = garden.notes.get("a");
+  garden.notes.set("a", { ...old, content: old.content.replace("v1", "v2").replace(/modified: .*/, `modified: ${fmt(T0 + 10 * MIN)}`), hash: "h2", updated_at: new Date(T0 + 10 * MIN).toISOString() });
+  assert.equal((await engine.status("a.md")).action, "pull");
+  await assert.rejects(engine.push("a.md"), /changed online after this file was last written/);
+  assert.match(garden.notes.get("a").content, /v2/, "nothing was overwritten");
+  await engine.pull("a.md", "a");
+  assert.match(await folder.read("a.md"), /v2/);
+  assert.ok([...folder.store.keys()].some((k) => k.startsWith(".garden/backups/")));
+  assert.equal((await engine.push("a.md", { force: true })).status, "published");
+});
+
+test("a note renamed in the folder keeps its online note: the garden follows its short id", async () => {
+  const { folder, garden, engine } = setup({ "a.md": { data: note("A", "x"), mtimeMs: T0 } });
+  await engine.apply(await engine.plan());
+  const text = (await folder.read("a.md")).replace(/permalink: a\n/, "permalink: b\n");
+  await folder.write("b.md", text, { mtimeMs: T0 });
+  folder.store.delete("a.md");
+  const s = await engine.status("b.md");
+  assert.equal(s.online?.slug, "a", "matched by its short id, not by its new address");
+});
+
+test("an address with a slash is sent as a path, not as %2F", async () => {
+  const { createGardenClient } = await import("../src/engine/client.js");
+  const urls = [];
+  const c = createGardenClient({ apiUrl: "https://x.test/api", apiKey: "k", pace: {}, retries: 0, fetchImpl: async (u) => (urls.push(u), { ok: true, status: 200, json: async () => ({}) }) });
+  await c.getNote("5-reference/over view");
+  await c.putNote("5-reference/over view", { content: "" });
+  assert.deepEqual(urls, ["https://x.test/api/publish/5-reference/over%20view", "https://x.test/api/publish/5-reference/over%20view"]);
+});
+
+test("a protected note: the word stays local, the garden's copy compares equal, a pull keeps the word", async () => {
+  const { folder, garden, engine } = setup({ "p.md": { data: note("P", "secret text", "password: hunter2\n"), mtimeMs: T0 } });
+  await engine.apply(await engine.plan());
+  // What the garden stores (it hashes the word and keeps the sentinel).
+  const stored = garden.notes.get("p");
+  stored.content = stored.content.replace("password: hunter2", "password: __protected__");
+  assert.deepEqual(kinds(await engine.plan()), ["current:p.md"]);
+  stored.content = stored.content.replace("secret text", "edited online").replace(/modified: .*/, `modified: ${fmt(T0 + 10 * MIN)}`);
+  stored.hash = "h2";
+  stored.updated_at = new Date(T0 + 10 * MIN).toISOString();
+  await engine.apply(await engine.plan());
+  const text = await folder.read("p.md");
+  assert.match(text, /edited online/);
+  assert.match(text, /password: hunter2/);
+});

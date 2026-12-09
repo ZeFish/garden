@@ -3,6 +3,7 @@
 // two tools write different link lines. So content is compared, after removing
 // what is not the author's text. Pure: no Node, no I/O.
 
+import { protectPassword } from "./frontmatter.js";
 import { hostedHash, mapFrontmatterFiles, replaceAttachments } from "./images.js";
 
 /** Wikilink embeds (![[…]]), and Markdown images that point at a local file. */
@@ -24,7 +25,8 @@ export function comparableText(content, { localKey, loose } = {}) {
   // A file is its content: a hosted one carries its SHA-256 in its address; a
   // local one is keyed by the caller (its hash), so swapping a picture is a change.
   const keyOf = (ref) => (loose ? "" : (hostedHash(ref.target) ?? localKey?.(ref) ?? ""));
-  const framed = mapFrontmatterFiles(String(content), (f) => `![](${keyOf({ target: f.target, raw: f.value })})`);
+  // A password is compared as the garden stores it: never the word itself.
+  const framed = mapFrontmatterFiles(protectPassword(content), (f) => `![](${keyOf({ target: f.target, raw: f.value })})`);
   return replaceAttachments(framed, (ref) => `![](${keyOf(ref)})`)
     .replace(/\r\n/g, "\n")
     .split("\n")

@@ -23,7 +23,7 @@ class PublishStatusFeature {
     this.plugin = plugin;
     this.statusBarEl = null;
     this.ribbonEl = null;
-    this.noteStatuses = new Map(); // path -> { status, remoteContent, timestamp }
+    this.noteStatuses = new Map(); // path -> { status, timestamp }
     this.checkingFiles = new Set();
   }
 
@@ -152,19 +152,6 @@ class PublishStatusFeature {
       }
     }
 
-    // 2. Synchronisation immédiate avec noteStatsCache (partagé avec le side panel)
-    const statsCache = this.plugin?.garden?.noteStatsCache || this.plugin?.panel?.noteStatsCache;
-    if (statsCache && path) {
-      const stats = statsCache.get(path);
-      const remoteTime = stats?.updated_at
-        ? new Date(stats.updated_at).getTime()
-        : 0;
-      const localTime = file?.stat?.mtime || 0;
-      if (remoteTime > 0 && localTime > remoteTime + 3000) {
-        return "changed";
-      }
-    }
-
     return "synced";
   }
 
@@ -220,24 +207,6 @@ class PublishStatusFeature {
       const cached = this.noteStatuses.get(file.path);
       const now = Date.now();
 
-      // Fast check: Si noteStatsCache indique déjà une modification locale
-      const statsCache = this.plugin?.garden?.noteStatsCache || this.plugin?.panel?.noteStatsCache;
-      if (statsCache) {
-        const stats = statsCache.get(file.path);
-        const remoteTime = stats?.updated_at ? new Date(stats.updated_at).getTime() : 0;
-        const localTime = file.stat?.mtime || 0;
-        if (remoteTime > 0 && localTime > remoteTime + 3000) {
-          if (!cached || cached.status !== "changed") {
-            this.noteStatuses.set(file.path, {
-              status: "changed",
-              remoteContent: cached ? cached.remoteContent : null,
-              timestamp: now,
-            });
-            this.renderCurrentWidgets();
-          }
-        }
-      }
-
       // Skip check if verified recently (3 minutes) and the file mtime hasn't changed since then
       const STATUS_CHECK_TTL_MS = 180000;
       if (cached && (now - cached.timestamp < STATUS_CHECK_TTL_MS) && (file.stat?.mtime <= cached.timestamp)) {
@@ -248,7 +217,6 @@ class PublishStatusFeature {
       if (!this.noteStatuses.has(file.path)) {
         this.noteStatuses.set(file.path, {
           status: cached ? cached.status : this.stateKey(fm, file.path, file),
-          remoteContent: cached ? cached.remoteContent : null,
           timestamp: now
         });
       }
@@ -264,7 +232,6 @@ class PublishStatusFeature {
       }
       this.noteStatuses.set(file.path, {
         status: res.status,
-        remoteContent: res.remoteContent,
         timestamp: Date.now()
       });
       this.renderCurrentWidgets();
@@ -619,15 +586,13 @@ class PublishStatusFeature {
         i.setTitle("Publish to Garden").setIcon("upload-cloud").onClick(() => publish()),
       );
     } else if (key === "outdated") {
-      const cached = this.noteStatuses.get(file.path);
-      const remoteContent = cached?.remoteContent || "";
       menu.addItem((i) =>
         i
           .setTitle("Pull remote changes (overwrite local)")
           .setIcon("arrow-down-circle")
           .onClick(async () => {
-            if (remoteContent) {
-              await this.app.vault.modify(file, remoteContent);
+            // The engine keeps the replaced version in .garden/backups.
+            if (await garden.pullFile(file)) {
               new obsidian_1.Notice(`Standard: Local file updated with remote version.`);
               this.noteStatuses.set(file.path, {
                 status: "synced",

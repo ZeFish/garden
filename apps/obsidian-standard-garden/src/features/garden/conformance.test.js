@@ -4,7 +4,6 @@ const fs = require("node:fs");
 const path = require("node:path");
 const core = require("../../core.js");
 const { isPublishable } = require("../../constants.js");
-const { vaultDate } = require("./sync-utils.js");
 
 const cases = JSON.parse(
   fs.readFileSync(path.join(__dirname, "../../../../garden-cli/src/core/conformance.json"), "utf8"),
@@ -32,13 +31,14 @@ describe("conformance with the shared core (the same cases the CLI runs)", () =>
     for (const c of cases.sameText) assert.equal(core.comparableText(c.a) === core.comparableText(c.b), c.equal, c.name);
     for (const c of cases.localImages) assert.equal(core.hasLocalImages(c.text), c.has, c.text);
   });
-
-  it("the plugin writes dates the way the core does", () => {
-    for (const c of cases.noteDate) assert.equal(vaultDate(new Date(c.ms).getTime()), c.text);
-  });
 });
 
-describe("the plugin reaches the shared rules", () => {
+describe("the plugin reaches the shared engine and rules", () => {
+  it("the engine the sync runs on", () => {
+    const engine = require("../../engine.js");
+    for (const name of ["createEngine", "createGardenClient"]) assert.equal(typeof engine[name], "function", name);
+  });
+
   it("for dates, comparison and files in the front matter", () => {
     for (const name of ["newerSide", "parseNoteDate", "comparableText", "findAttachments", "isLocalTarget", "mapFrontmatterFiles", "parseFrontmatter"]) {
       assert.equal(typeof core[name], "function", name);

@@ -7,11 +7,7 @@ const {
   KNOWN_TOKENS,
   isPublishIntent,
   isPublishable,
-  isImageFile,
-  isPdfFile,
-  isAttachmentFile,
-  getMimeType,
-} = require("../../constants");
+  } = require("../../constants");
 const core = require("../../core.js");
 const { StndConfirmModal } = require("./modals/confirm-modal");
 const { SyncJournal } = require("./journal");
@@ -29,23 +25,14 @@ const {
   RemoteOnlyNotesModal,
 } = require("./modals/sync-modals");
 const {
-  SYNC_MANAGED_KEYS,
-  PASSWORD_SENTINEL,
-  restorePassword,
-  canonicalForSync,
   slugify,
   frontmatterSlug,
   resolveNoteSlug,
-  vaultDate,
-  stampOnlineMeta,
   slugPath,
   LocalNoteIndex,
-  IdentityIndex,
-  countOnlineNotes,
   isTwoWay,
 } = require("./sync-utils");
 const {
-  getNoteFrontmatter,
   getNoteFrontmatterAsync,
 } = require("../../utils/frontmatter");
 
@@ -124,15 +111,6 @@ async function fetchWithRetry(url, options = {}, maxAttempts = 5) {
   }
 }
 
-async function sleep(ms, modal = null) {
-  if (ms <= 0) return;
-  const start = Date.now();
-  while (Date.now() - start < ms) {
-    if (modal && modal.cancelled) break;
-    const remaining = ms - (Date.now() - start);
-    await new Promise((resolve) => setTimeout(resolve, Math.min(50, remaining)));
-  }
-}
 
 // ─── Garden ───────────────────────────────────────────────────────────────────
 // Standard Garden publish + AI-token client. Talks to the standard.garden API:
@@ -147,7 +125,6 @@ class GardenFeature {
     this.attachmentCache = new Map(); // path -> { mtime, size, contentHash, cdnUrl }
     this.noteStatsCache = new Map(); // path -> { views, citations, related, created_at, updated_at, online }
     this.lastAttachmentUploadTime = 0;
-    this.lastPublishTime = 0;
     this.remoteOnly = null; // online notes with no local file (null = not checked yet)
     this.lastRemoteOnlyCheck = 0;
   }
@@ -267,59 +244,22 @@ class GardenFeature {
   }
 
   // The address of a published note follows its filename, unless the user
-  // chose a permalink of their own. When a note is renamed, release any
-  // auto-generated permalink and remember the old online address in
-  // `pendingSlugMoves` so it is removed online once the new address is published.
+  // chose a permalink of their own. When a note is renamed, release an
+  // auto-generated permalink; the next push moves the online note to its new
+  // address in place, since the garden finds it by its short link.
   async onNoteRenamed(file, oldPath) {
     if (!file?.path?.endsWith(".md")) return;
-    const moves = (this.plugin.settings.pendingSlugMoves ||= {});
-    const carried = moves[oldPath];
-    if (carried) {
-      delete moves[oldPath];
-    }
-
     const fm = this.app.metadataCache.getFileCache(file)?.frontmatter || {};
-    const oldBase = oldPath.split("/").pop().replace(/\.md$/, "");
-    const oldBaseSlug = slugify(oldBase);
-    const newBaseSlug = slugify(file.basename);
-    if (newBaseSlug === oldBaseSlug) {
-      if (carried) {
-        moves[file.path] = carried;
-        await this.plugin.saveSettings();
-      }
-      return;
-    }
-
+    const oldBaseSlug = slugify(oldPath.split("/").pop().replace(/\.md$/, ""));
+    if (slugify(file.basename) === oldBaseSlug) return;
     const currentSlug = frontmatterSlug(fm) ?? "";
-    const urlMatch = String(fm["garden-url"] || "").match(/\/@[^/]+\/(.+?)\/?$/);
-    const urlSlug = urlMatch ? decodeURIComponent(urlMatch[1]) : "";
-    const onlineSlug = carried || urlSlug || currentSlug || oldBaseSlug;
-
-    const isAutoSlug =
-      !currentSlug ||
-      currentSlug === oldBaseSlug ||
-      currentSlug === "readme";
-
-    if (!isAutoSlug) {
-      if (carried) {
-        moves[file.path] = carried;
-        await this.plugin.saveSettings();
-      }
-      return; // deliberate custom permalink: keep it
-    }
-
-    if (fm["garden-url"] || carried) {
-      moves[file.path] = onlineSlug;
-      await this.plugin.saveSettings();
-    }
-
+    const isAutoSlug = !currentSlug || currentSlug === oldBaseSlug || currentSlug === "readme";
+    if (!isAutoSlug) return; // deliberate custom permalink: keep it
     await this.app.fileManager.processFrontMatter(file, (f) => {
       delete f.permalink;
       delete f.slug;
       delete f["garden-url"];
-      if (f.title && slugify(f.title) === oldBaseSlug) {
-        f.title = file.basename;
-      }
+      if (f.title && slugify(f.title) === oldBaseSlug) f.title = file.basename;
     });
   }
 
@@ -347,180 +287,6 @@ class GardenFeature {
       this.syncIntervalTimer = timer;
       this.plugin.registerInterval(timer);
     }
-  }
-
-  // Canonical source of truth for Vault vs Garden state: matches local notes
-  // against online notes and runs buildSyncPreview() so the header counter,
-  // status bar, and SyncPreviewModal always agree 1-to-1.
-  async computeVaultState(remoteNotes) {
-    const files = this.getPublishableFiles();
-    const remoteBySlug = new Map(remoteNotes.map((n) => [n.slug, n]));
-    const remoteByNanoId = new Map(
-      remoteNotes.filter((n) => n.nano_id).map((n) => [n.nano_id, n]),
-    );
-    const remoteByTitleSlug = new Map();
-    for (const n of remoteNotes) {
-      if (n.title) {
-        const s = slugify(n.title);
-        if (s && !remoteByTitleSlug.has(s)) remoteByTitleSlug.set(s, n);
-      }
-    }
-
-    const localIndex = new LocalNoteIndex(
-      this.app,
-      files,
-      this.plugin.settings.pendingSlugMoves,
-    );
-
-    const findRemoteForLocal = (file, fm) => {
-      if (fm["garden-short"]) {
-        const match = String(fm["garden-short"]).match(/stnd\.gd\/([a-zA-Z0-9_-]+)/);
-        if (match && remoteByNanoId.has(match[1])) return remoteByNanoId.get(match[1]);
-      }
-      const fmSlug = frontmatterSlug(fm);
-      if (fmSlug !== undefined) {
-        const s = fmSlug === "" ? "~root" : fmSlug;
-        if (remoteBySlug.has(s)) return remoteBySlug.get(s);
-        if (remoteByTitleSlug.has(s)) return remoteByTitleSlug.get(s);
-      }
-      const baseSlug = slugify(file.basename);
-      if (remoteBySlug.has(baseSlug)) return remoteBySlug.get(baseSlug);
-      if (remoteByTitleSlug.has(baseSlug)) return remoteByTitleSlug.get(baseSlug);
-      if (fm.title) {
-        const titleSlug = slugify(fm.title);
-        if (remoteBySlug.has(titleSlug)) return remoteBySlug.get(titleSlug);
-        if (remoteByTitleSlug.has(titleSlug)) return remoteByTitleSlug.get(titleSlug);
-      }
-      return null;
-    };
-
-    const matchedRemoteNotes = new Set();
-    const publishedRemoteNotes = new Set();
-    const syncTasks = [];
-    const nonPublishedFiles = [];
-
-    // Pass 1: published notes claim their online counterpart first so an
-    // unrelated draft with the same basename never gets flagged as
-    // "draft here — remove online".
-    for (const file of files) {
-      const fm = this.app.metadataCache.getFileCache(file)?.frontmatter || {};
-      const slug = resolveNoteSlug(fm, file.basename, { wire: true });
-
-      // Only a note the garden can take (publish: and visibility:) counts as published here.
-      const isPublishedLocal = isPublishable(fm);
-      const remoteNote = findRemoteForLocal(file, fm);
-
-      if (isPublishedLocal) {
-        if (remoteNote) {
-          matchedRemoteNotes.add(remoteNote);
-          publishedRemoteNotes.add(remoteNote);
-        }
-        syncTasks.push({
-          type: "local_published",
-          file,
-          remoteNote,
-          slug,
-          name: file.basename,
-        });
-      } else {
-        nonPublishedFiles.push({ file, fm, slug, remoteNote });
-      }
-    }
-
-    // Pass 2: drafts/unpublished notes only match unclaimed online notes.
-    for (const { file, fm, slug, remoteNote } of nonPublishedFiles) {
-      const hasGardenUrl = fm["garden-url"] != null;
-      const unclaimedRemote =
-        remoteNote && !publishedRemoteNotes.has(remoteNote) ? remoteNote : null;
-      if (unclaimedRemote) matchedRemoteNotes.add(unclaimedRemote);
-
-      if (unclaimedRemote) {
-        syncTasks.push({
-          type: "local_draft_remote_exists",
-          file,
-          remoteNote: unclaimedRemote,
-          slug,
-          name: file.basename,
-        });
-      } else if (hasGardenUrl && isTwoWay(this.plugin.settings)) {
-        syncTasks.push({
-          type: "local_published",
-          file,
-          remoteNote: null,
-          slug,
-          name: file.basename,
-        });
-      }
-    }
-
-    const remoteOnly = remoteNotes.filter(
-      (n) => !matchedRemoteNotes.has(n) && !localIndex.findMatchForRemote(n),
-    );
-
-    if (isTwoWay(this.plugin.settings)) {
-      for (const remoteNote of remoteOnly) {
-        syncTasks.push({
-          type: "remote_only",
-          file: null,
-          remoteNote,
-          slug: remoteNote.slug,
-          name: remoteNote.title || remoteNote.slug,
-        });
-      }
-    }
-
-    const preview = await this.buildSyncPreview(syncTasks);
-    const pendingSyncCount = preview.rows.filter(
-      (r) => r.group === "publish" || r.group === "update",
-    ).length;
-
-    return { syncTasks, preview, remoteOnly, pendingSyncCount };
-  }
-
-  // Canonical background & on-demand watcher for Vault vs Garden state.
-  // Throttled unless force=true; shares an in-flight request across callers.
-  async refreshRemoteOnly(force = false) {
-    if (!this.plugin.settings.apiKey) {
-      this.remoteOnly = null;
-      this.pendingSyncCount = 0;
-      return;
-    }
-    const now = Date.now();
-    if (!force && now - this.lastRemoteOnlyCheck < 120000) return;
-    if (this._refreshPromise) return this._refreshPromise;
-    this.lastRemoteOnlyCheck = now;
-
-    this._refreshPromise = (async () => {
-      try {
-        const res = await fetchWithRetry(
-          `${this.plugin.settings.apiUrl}/publish?includeContent=true`,
-          {
-            method: "GET",
-            headers: { "x-api-key": this.plugin.settings.apiKey },
-          },
-        );
-        if (!res.ok) return;
-        const data = await res.json();
-        const notes = data.notes || [];
-        const state = await this.computeVaultState(notes);
-
-        const changed =
-          (this.remoteOnly?.length ?? -1) !== state.remoteOnly.length ||
-          this.pendingSyncCount !== state.pendingSyncCount;
-        this.remoteOnly = state.remoteOnly;
-        this.pendingSyncCount = state.pendingSyncCount;
-        if (changed || force) {
-          this.plugin.panel?.render?.();
-          this.plugin.publishStatus?.refreshStatusBar?.();
-        }
-      } catch (e) {
-        // Background check: stay silent on network errors.
-      } finally {
-        this._refreshPromise = null;
-      }
-    })();
-
-    return this._refreshPromise;
   }
 
   async pollRemoteChanges() {
@@ -731,166 +497,6 @@ class GardenFeature {
     }).open();
   }
 
-  // True when the note is identical to its online copy AND nothing it embeds
-  // (image, attachment, transcluded note) changed since we last synced it. Pure
-  // local work — no image checks, no network.
-  // Which side holds the newer edit, by the same rule as the `garden` command:
-  // the note's own `modified` date decides; the file date against the server's
-  // is only a fallback for a note without one. "unknown" is a tie.
-  async newerSide(file, remoteNote) {
-    const fm = this.app.metadataCache.getFileCache(file)?.frontmatter || {};
-    const remoteFm =
-      typeof remoteNote?.content === "string" ? core.parseFrontmatter(remoteNote.content) : {};
-    return core.newerSide(
-      { mtimeMs: file.stat?.mtime || 0, modifiedMs: core.parseNoteDate(fm.modified) },
-      {
-        updated_at: remoteNote?.updated_at,
-        modifiedMs: core.parseNoteDate(remoteFm.modified),
-      },
-    );
-  }
-
-  // True when the garden's copy is the newer one. A tie is NOT newer: the
-  // server's own stale check (base_hash) still protects an online edit.
-  async remoteIsNewer(file, remoteNote) {
-    return (await this.newerSide(file, remoteNote)) === "online";
-  }
-
-  // The keys the garden owns (address, identity), as it gives them. Written as
-  // they are; the plugin builds none of them when the garden provides them.
-  applyOwnedFrontmatter(fm, source) {
-    const owned = source?.frontmatter;
-    if (!owned || typeof owned !== "object") return false;
-    Object.assign(fm, owned);
-    return true;
-  }
-
-  // SHA-256 of every file a note embeds, found the way Obsidian finds it, so the
-  // text can be compared with the garden's copy by content, not by name.
-  async fileKeysFor(file, raw) {
-    const keys = new Map();
-    for (const ref of core.findAttachments(raw)) {
-      if (!core.isLocalTarget(ref.target)) continue;
-      const dest = this.app.metadataCache.getFirstLinkpathDest(ref.target.split("#")[0], file.path);
-      if (!dest) continue;
-      const cached = this.attachmentCache?.get(dest.path);
-      const st = dest.stat || {};
-      if (cached && cached.mtime === st.mtime && cached.size === st.size && cached.contentHash) {
-        keys.set(ref.raw, cached.contentHash);
-        continue;
-      }
-      const bytes = await this.app.vault.readBinary(dest);
-      const digest = await crypto.subtle.digest("SHA-256", bytes);
-      const sha = Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, "0")).join("");
-      this.attachmentCache?.set(dest.path, { ...(cached || {}), mtime: st.mtime, size: st.size, contentHash: sha });
-      keys.set(ref.raw, sha);
-    }
-    return keys;
-  }
-
-  async isUnchangedSinceSync(file, raw, remoteNote) {
-    if (typeof remoteNote?.content !== "string") return false;
-    const resolved = raw.includes("![[")
-      ? await this.resolveNoteTransclusions(raw, file)
-      : raw;
-    // The shared rule first: the same words and the same files, by content.
-    // Dates, the garden's own lines and the way a file is written do not count.
-    try {
-      const keys = await this.fileKeysFor(file, resolved);
-      if (
-        core.comparableText(resolved, { localKey: (ref) => keys.get(ref.raw) ?? null }) ===
-        core.comparableText(remoteNote.content)
-      ) {
-        return true;
-      }
-    } catch (err) {
-      console.warn("Standard: shared comparison failed, using the plugin's own", err);
-    }
-    if (
-      canonicalForSync(resolved, remoteNote.slug) !==
-      canonicalForSync(remoteNote.content, remoteNote.slug)
-    ) {
-      return false;
-    }
-    // Replaced image / edited transcluded note with unchanged wikilinks.
-    const remoteTime = remoteNote.updated_at ? new Date(remoteNote.updated_at).getTime() : 0;
-    const since = this.plugin.settings.syncedAt?.[file.path] ?? remoteTime;
-    if (!since) return false;
-    const cache = this.app.metadataCache.getFileCache(file);
-    for (const ref of cache?.embeds || []) {
-      const link = String(ref.link || "").split("#")[0];
-      if (!link) continue;
-      const dest = this.app.metadataCache.getFirstLinkpathDest(link, file.path);
-      if (dest?.stat && dest.path !== file.path && dest.stat.mtime > since) return false;
-    }
-    return true;
-  }
-
-  // Read-only forecast of what runSyncAllPublished() will do with each task.
-  // Mirrors the decisions in the loop below, but never writes and never calls
-  // the network: a note counts as "up to date" only when it is identical to its
-  // online copy AND nothing it embeds changed (isUnchangedSinceSync).
-  async buildSyncPreview(syncTasks) {
-    const twoWay = isTwoWay(this.plugin.settings);
-    const rows = [];
-    let upToDate = 0;
-    const add = (task, group, detail = "", checked = true) =>
-      rows.push({ task, group, detail, checked });
-    for (const task of syncTasks) {
-      const { file, remoteNote } = task;
-      if (task.type === "remote_only") {
-        add(task, "create", task.slug);
-      } else if (task.type === "local_draft_remote_exists") {
-        if (twoWay && (await this.remoteIsNewer(file, remoteNote))) {
-          add(task, "pull", "online edit is newer; note is set to publish");
-        } else {
-          add(task, "remove", `/${remoteNote?.slug || task.slug} — this note is a draft here`, false);
-        }
-      } else if (task.type === "local_published") {
-        const fm = this.app.metadataCache.getFileCache(file)?.frontmatter || {};
-        if (!remoteNote) {
-          if (fm["garden-url"] == null) add(task, "publish", `/${task.slug}`);
-          else if (!twoWay) add(task, "publish", `/${task.slug} — deleted online, sent again`);
-          else add(task, "local", "its online page was deleted");
-        } else {
-          const raw = await this.app.vault.read(file);
-          if (await this.isUnchangedSinceSync(file, raw, remoteNote)) {
-            upToDate++;
-          } else if (twoWay && (await this.remoteIsNewer(file, remoteNote))) {
-            add(task, "pull", "online copy is newer");
-          } else {
-            add(task, "update", `/${remoteNote.slug}`);
-          }
-        }
-      }
-    }
-    return { rows, upToDate };
-  }
-
-  // Fill in what an online note must carry before its content is read for
-  // comparison or upload, so what we send is what the file will keep.
-  async readStamped(file) {
-    const fm = this.app.metadataCache.getFileCache(file)?.frontmatter || {};
-    const missing =
-      !isPublishIntent(fm) || fm.created == null || fm.modified == null || fm.visibility == null;
-    if (missing) {
-      await this.app.fileManager.processFrontMatter(file, (f) =>
-        stampOnlineMeta(f, { created: file.stat?.ctime, modified: file.stat?.mtime }),
-      );
-    }
-    return await this.app.vault.read(file);
-  }
-
-  // Who owns which online identity (see IdentityIndex). Built once per sync run
-  // (`this._identity`), fresh for a single publish. Notes in excluded folders
-  // never publish, so they claim nothing: a stray copy in the compost must not
-  // block the real note.
-  identityIndex() {
-    if (this._identity) return this._identity;
-    const files = this.app.vault.getMarkdownFiles().filter((f) => !this.isPathExcluded(f.path));
-    return new IdentityIndex(files, (f) => getNoteFrontmatter(this.app, f));
-  }
-
   showJournal() {
     new SyncJournalModal(this.app, this.journal).open();
   }
@@ -899,27 +505,6 @@ class GardenFeature {
   get journal() {
     if (!this._journal) this._journal = new SyncJournal(this.app, this.plugin.manifest.dir);
     return this._journal;
-  }
-
-  // The version of a note the garden last confirmed (its content hash). Sent
-  // back as `base_hash`: if the note changed online since, the server refuses
-  // the push (409 stale) instead of erasing that edit.
-  rememberHash(nanoId, hash) {
-    if (!nanoId || !hash) return;
-    const settings = this.plugin.settings;
-    if (!settings.serverHash) settings.serverHash = {};
-    if (settings.serverHash[nanoId] === hash) return;
-    settings.serverHash[nanoId] = hash;
-    clearTimeout(this._syncedAtTimer);
-    this._syncedAtTimer = setTimeout(() => this.plugin.saveSettings(), 1000);
-  }
-
-  markSynced(file) {
-    const settings = this.plugin.settings;
-    if (!settings.syncedAt) settings.syncedAt = {};
-    settings.syncedAt[file.path] = Date.now();
-    clearTimeout(this._syncedAtTimer);
-    this._syncedAtTimer = setTimeout(() => this.plugin.saveSettings(), 1000);
   }
 
   isSyncing = false;
@@ -938,6 +523,10 @@ class GardenFeature {
       this.isSyncing = false;
     }
   }
+
+  // ── The sync engine ────────────────────────────────────────────────────────
+  // Every sync decision is made by the shared engine (the same code as the
+  // `garden` command). The plugin gives it the vault and draws the result.
 
   // The garden's own client, over Obsidian's request function (it has no CORS).
   gardenClient() {
@@ -964,16 +553,179 @@ class GardenFeature {
     return createGardenClient({ apiUrl: this.plugin.settings.apiUrl, apiKey: this.plugin.settings.apiKey, fetchImpl });
   }
 
-  // Every sync decision is made by the shared engine (the same code as the
-  // `garden` command); this only draws the preview and the progress.
-  makeEngine() {
-    const { createEngine } = require("../../engine.js");
-    const { createObsidianFolder } = require("./obsidian-folder.js");
-    return createEngine({
-      folder: createObsidianFolder(this.app, { listNotes: () => this.getPublishableFiles() }),
-      garden: this.gardenClient(),
-      policy: isTwoWay(this.plugin.settings) ? "merge" : "local",
-    });
+  // The sync direction setting is the engine's policy: two-way is "merge" (the
+  // newer copy wins), one-way is "local" (this vault wins, nothing comes down).
+  // One engine per policy and key, so the hashes of attached files are kept
+  // between runs instead of read again every time.
+  makeEngine(policy = isTwoWay(this.plugin.settings) ? "merge" : "local") {
+    const key = `${policy}|${this.plugin.settings.apiUrl}|${this.plugin.settings.apiKey}`;
+    this._engines ||= new Map();
+    if (!this._engines.has(key)) {
+      const { createEngine } = require("../../engine.js");
+      const { createObsidianFolder } = require("./obsidian-folder.js");
+      this._engines.set(
+        key,
+        createEngine({
+          folder: createObsidianFolder(this.app, { listNotes: () => this.getPublishableFiles() }),
+          garden: this.gardenClient(),
+          policy,
+        }),
+      );
+    }
+    return this._engines.get(key);
+  }
+
+  // What the header counters show, from one plan: online notes that are not in
+  // the vault, and notes a sync would send or bring down under the chosen policy.
+  summarize(plan) {
+    const online = new Map(plan.online.map((n) => [n.slug || "~root", n]));
+    const policy = isTwoWay(this.plugin.settings) ? "merge" : "local";
+    return {
+      remoteOnly: plan.actions
+        .filter((a) => a.action === "download")
+        .map((a) => ({ ...online.get(a.slug), slug: a.slug === "~root" ? "" : a.slug, action: a })),
+      pendingSyncCount: core
+        .withPolicy(plan.actions, policy)
+        .filter((a) => a.action === "create" || a.action === "update" || a.action === "pull").length,
+    };
+  }
+
+  // Background check for the counters. Throttled unless force=true; shares an
+  // in-flight request across callers.
+  async refreshRemoteOnly(force = false) {
+    if (!this.plugin.settings.apiKey) {
+      this.remoteOnly = null;
+      this.pendingSyncCount = 0;
+      return;
+    }
+    const now = Date.now();
+    if (!force && now - this.lastRemoteOnlyCheck < 120000) return;
+    if (this._refreshPromise) return this._refreshPromise;
+    this.lastRemoteOnlyCheck = now;
+
+    this._refreshPromise = (async () => {
+      try {
+        const state = this.summarize(await this.makeEngine("merge").plan());
+        const changed =
+          (this.remoteOnly?.length ?? -1) !== state.remoteOnly.length ||
+          this.pendingSyncCount !== state.pendingSyncCount;
+        this.remoteOnly = state.remoteOnly;
+        this.pendingSyncCount = state.pendingSyncCount;
+        if (changed || force) {
+          this.plugin.panel?.render?.();
+          this.plugin.publishStatus?.refreshStatusBar?.();
+        }
+      } catch (e) {
+        // Background check: stay silent on network errors.
+      } finally {
+        this._refreshPromise = null;
+      }
+    })();
+
+    return this._refreshPromise;
+  }
+
+  // Send one note, by the engine's rule. True when it is online; false with
+  // `lastError` (and `lastStale` when the garden holds a newer copy) otherwise.
+  async publishNote(file, { force = false } = {}) {
+    this.lastError = null;
+    this.lastStale = false;
+    try {
+      const r = await this.makeEngine().push(file.path, { force });
+      if (r.status !== "published") {
+        this.lastError = r.reason;
+        this.journal.log("failed", file.basename, r.reason || "");
+        return false;
+      }
+      this.journal.log(force ? "forced" : "published", file.basename);
+      return true;
+    } catch (err) {
+      this.lastError = err.message || String(err);
+      this.lastStale = /changed online/.test(this.lastError);
+      this.journal.log(this.lastStale ? "stale" : "failed", file.basename, this.lastError);
+      return false;
+    }
+  }
+
+  // Replace a note with its online copy; the version it replaces is kept.
+  async pullFile(file) {
+    const engine = this.makeEngine("merge");
+    const s = await engine.status(file.path);
+    if (!s.online) return false;
+    await engine.pull(file.path, s.online.slug || "~root", s.online);
+    this.journal.log("pulled", file.basename);
+    return true;
+  }
+
+  // Where one note stands, for the status bar and the panel.
+  async checkNoteStatus(file) {
+    if (!this.plugin.settings.apiKey || this.isPathExcluded(file.path)) {
+      return { status: "unpublished" };
+    }
+    try {
+      const s = await this.makeEngine().status(file.path);
+      if (!s.online) return { status: "unpublished" };
+      const o = s.online;
+      this.noteStatsCache.set(file.path, {
+        views: o.views || 0,
+        citations: Array.isArray(o.citations) ? o.citations : [],
+        related: Array.isArray(o.related) ? o.related : [],
+        created_at: o.created_at,
+        updated_at: o.updated_at,
+        online: true,
+      });
+      const STATUS = { current: "synced", pull: "outdated", none: "desynced" };
+      return { status: STATUS[s.action] || "changed", reason: s.reason };
+    } catch (err) {
+      console.error("Standard: Error checking note status:", err);
+      return { status: "error" };
+    }
+  }
+
+  async runDownloadNewOnlineNotes() {
+    try {
+      // Downloading is asked for explicitly, so it runs under either direction.
+      const engine = this.makeEngine("merge");
+      const plan = await engine.plan();
+      // Notes already here take the keys the garden owns (address, short link).
+      if (plan.fixes.length) await engine.apply({ ...plan, actions: [] });
+      const { remoteOnly } = this.summarize(plan);
+
+      const decision = await new Promise((resolve) => {
+        new RemoteOnlyNotesModal(this.app, this, remoteOnly, plan.onlineCount - remoteOnly.length, resolve).open();
+      });
+      if (!decision) {
+        await this.refreshRemoteOnly(true);
+        return;
+      }
+
+      const results = await engine.apply({ ...plan, fixes: [], actions: decision.toDownload.map((n) => n.action) });
+      const done = results.filter((r) => r.status === "done").map((r) => r.path);
+      const failed = results.filter((r) => r.status === "failed");
+      for (const r of failed) this.journal.log("failed", r.slug, r.error);
+      for (const path of done) this.journal.log("downloaded", path);
+
+      let deletedCount = 0;
+      let deleteFailed = 0;
+      for (const remoteNote of decision.toDelete) {
+        if (await this.unpublishNote(null, remoteNote.slug)) deletedCount++;
+        else deleteFailed++;
+      }
+
+      const summary = [];
+      if (done.length) {
+        const extra = done.length > 3 ? ` (+${done.length - 3} more)` : "";
+        summary.push(`Downloaded ${done.length}: ${done.slice(0, 3).join(", ")}${extra}`);
+      }
+      if (failed.length) summary.push(`${failed.length} failed to download`);
+      if (deletedCount) summary.push(`Removed ${deletedCount} online`);
+      if (deleteFailed) summary.push(`${deleteFailed} failed to remove`);
+      if (summary.length) new obsidian_1.Notice(`Garden: ${summary.join(" · ")}.`, 7000);
+      await this.refreshRemoteOnly(true);
+    } catch (err) {
+      console.error("Garden: Error during downloading online notes:", err);
+      new obsidian_1.Notice(`Garden: Failed to download online notes. ${err?.message || ""}`.trim());
+    }
   }
 
   async runSyncAllPublished() {
@@ -1106,146 +858,6 @@ class GardenFeature {
     }
   }
 
-  async runDownloadNewOnlineNotes() {
-    const files = this.getPublishableFiles();
-    const publishKey =
-      (this.plugin.settings.keyPrefix || "") + this.plugin.settings.publishKey;
-
-    try {
-      const res = await fetchWithRetry(`${this.plugin.settings.apiUrl}/publish?includeContent=true`, {
-        method: "GET",
-        headers: { "x-api-key": this.plugin.settings.apiKey },
-      });
-
-      let remoteNotes = [];
-      if (res.ok) {
-        const data = await res.json();
-        remoteNotes = data.notes || [];
-      } else {
-        new obsidian_1.Notice("Garden: Failed to fetch online notes list.");
-        return;
-      }
-
-      const localIndex = new LocalNoteIndex(this.app, files, this.plugin.settings.pendingSlugMoves);
-
-      const remoteOnly = [];
-      const remoteMatchedLocal = [];
-      for (const remoteNote of remoteNotes) {
-        const localMatch = localIndex.findMatchForRemote(remoteNote);
-        if (localMatch) {
-          remoteMatchedLocal.push({ remoteNote, file: localMatch });
-        } else {
-          remoteOnly.push(remoteNote);
-        }
-      }
-
-      // Pour les notes distantes qui correspondent déjà à une note du coffre (dans un sous-dossier ou renommée),
-      // on synchronise simplement les métadonnées (garden-url, garden-short, permalink) sans créer de doublon.
-      for (const { remoteNote, file } of remoteMatchedLocal) {
-        await this.app.fileManager.processFrontMatter(file, (fm) => {
-          if ("status" in fm) delete fm.status;
-          if (!this.applyOwnedFrontmatter(fm, remoteNote)) {
-            if (!fm["garden-url"]) fm["garden-url"] = this.getLiveUrl(file);
-            if (remoteNote.nano_id && !fm["garden-short"]) {
-              fm["garden-short"] = `https://stnd.gd/${remoteNote.nano_id}`;
-            }
-          }
-          if (!fm.permalink && remoteNote.slug && remoteNote.slug !== slugify(file.basename)) {
-            fm.permalink = remoteNote.slug;
-          }
-          if (fm.created != null && remoteNote.created_at) {
-            fm.created = remoteNote.created_at;
-          }
-          if (fm.modified != null && remoteNote.updated_at) {
-            fm.modified = remoteNote.updated_at;
-          }
-        });
-      }
-
-      const decision = await new Promise((resolve) => {
-        new RemoteOnlyNotesModal(
-          this.app,
-          this,
-          remoteOnly,
-          remoteMatchedLocal.length,
-          resolve,
-        ).open();
-      });
-      if (!decision) {
-        await this.refreshRemoteOnly(true);
-        return;
-      }
-
-      const { toDownload, toDelete } = decision;
-      const createdPaths = [];
-      let deletedCount = 0;
-      let deleteFailed = 0;
-
-      if (toDownload.length > 0) {
-        const progress = new obsidian_1.Notice(`Garden: downloading ${toDownload.length} note(s)…`, 0);
-        for (const remoteNote of toDownload) {
-          progress.setMessage(`Garden: downloading ${createdPaths.length + 1} of ${toDownload.length}…`);
-          let safeTitle = (remoteNote.title || remoteNote.slug)
-            .replace(/[\\\/:\*\?"<>\|]/g, "-")
-            .trim();
-          if (!safeTitle) safeTitle = "Untitled";
-
-          let finalPath = `${safeTitle}.md`;
-          let count = 1;
-          while (this.app.vault.getAbstractFileByPath(finalPath)) {
-            finalPath = `${safeTitle} (${count}).md`;
-            count++;
-          }
-
-          const file = await this.app.vault.create(finalPath, remoteNote.content);
-          await this.app.fileManager.processFrontMatter(file, (fm) => {
-            if (!isPublishIntent(fm)) fm.publish = true;
-            if ("status" in fm) delete fm.status;
-            if (!this.applyOwnedFrontmatter(fm, remoteNote)) {
-              fm["garden-url"] = this.getLiveUrl(file);
-              if (remoteNote.nano_id) fm["garden-short"] = `https://stnd.gd/${remoteNote.nano_id}`;
-            }
-            fm.permalink = remoteNote.slug;
-            stampOnlineMeta(fm, {
-              created: remoteNote.created_at,
-              modified: remoteNote.updated_at,
-              visibility: remoteNote.visibility,
-            });
-          });
-          this.markSynced(file);
-          createdPaths.push(finalPath);
-        }
-        progress.hide();
-      }
-
-      for (const remoteNote of toDelete) {
-        const ok = await this.unpublishNote(null, remoteNote.slug);
-        if (ok) deletedCount++;
-        else deleteFailed++;
-      }
-
-      const summary = [];
-      if (createdPaths.length > 0) {
-        const previewNames = createdPaths.slice(0, 3).join(", ");
-        const extra = createdPaths.length > 3 ? ` (+${createdPaths.length - 3} more)` : "";
-        summary.push(`Downloaded ${createdPaths.length}: ${previewNames}${extra}`);
-      }
-      if (deletedCount > 0) {
-        summary.push(`Removed ${deletedCount} online`);
-      }
-      if (deleteFailed > 0) {
-        summary.push(`${deleteFailed} failed to remove`);
-      }
-      if (summary.length > 0) {
-        new obsidian_1.Notice(`Garden: ${summary.join(" · ")}.`, 7000);
-      }
-      await this.refreshRemoteOnly(true);
-    } catch (err) {
-      console.error("Garden: Error during downloading online notes:", err);
-      new obsidian_1.Notice("Garden: Failed to download online notes.");
-    }
-  }
-
   async publishCurrentNote() {
     if (!this.checkApiKeyAndShowModal()) {
       return;
@@ -1320,7 +932,7 @@ class GardenFeature {
       }
 
       const files = this.getPublishableFiles();
-      const localIndex = new LocalNoteIndex(this.app, files, this.plugin.settings.pendingSlugMoves);
+      const localIndex = new LocalNoteIndex(this.app, files, {});
       const publishKey =
         (this.plugin.settings.keyPrefix || "") + this.plugin.settings.publishKey;
 
@@ -1520,590 +1132,6 @@ class GardenFeature {
     return content.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n?/, "");
   }
 
-  /**
-   * Extract a section or block from markdown content.
-   */
-  extractMarkdownSubpath(content, subpath) {
-    if (!content || !subpath) return content;
-    const cleanSubpath = subpath.trim();
-    if (!cleanSubpath) return content;
-
-    // 1. Block reference: ^blockid
-    if (cleanSubpath.startsWith("^")) {
-      const blockId = cleanSubpath.slice(1);
-      const lines = content.split("\n");
-      const blockLines = [];
-      let found = false;
-
-      for (let i = 0; i < lines.length; i++) {
-        if (lines[i].includes(`^${blockId}`)) {
-          found = true;
-          let start = i;
-          while (start > 0 && lines[start - 1].trim() !== "" && !lines[start - 1].startsWith("#")) {
-            start--;
-          }
-          let end = i;
-          while (end < lines.length - 1 && lines[end + 1].trim() !== "" && !lines[end + 1].startsWith("#")) {
-            end++;
-          }
-          for (let k = start; k <= end; k++) {
-            blockLines.push(lines[k].replace(new RegExp(`\\s*\\^${blockId}\\s*$`), ""));
-          }
-          break;
-        }
-      }
-      return found ? blockLines.join("\n").trim() : content;
-    }
-
-    // 2. Heading reference: #Heading
-    const headingTarget = cleanSubpath.replace(/^#+/, "").trim().toLowerCase();
-    const lines = content.split("\n");
-    let capturing = false;
-    let targetLevel = 0;
-    const capturedLines = [];
-
-    for (let i = 0; i < lines.length; i++) {
-      const line = lines[i];
-      const headingMatch = line.match(/^(#{1,6})\s+(.+)$/);
-
-      if (headingMatch) {
-        const level = headingMatch[1].length;
-        const headingText = headingMatch[2].replace(/[#*`_\[\]]/g, "").trim().toLowerCase();
-
-        if (capturing) {
-          if (level <= targetLevel) {
-            break;
-          }
-          capturedLines.push(line);
-        } else if (headingText === headingTarget || headingText.startsWith(headingTarget)) {
-          capturing = true;
-          targetLevel = level;
-          capturedLines.push(line);
-        }
-      } else if (capturing) {
-        capturedLines.push(line);
-      }
-    }
-
-    if (capturing && capturedLines.length > 0) {
-      return capturedLines.join("\n").trim();
-    }
-
-    return content;
-  }
-
-  /**
-   * Recursively resolve Obsidian note transclusions / embeds (![[Note]] / ![[Note#Heading]])
-   */
-  async resolveNoteTransclusions(content, sourceFile, depth = 0, visited = new Set()) {
-    if (!content || depth > 5) return content;
-
-    const sourcePath = sourceFile ? sourceFile.path : "";
-    const currentVisited = new Set(visited);
-    if (sourcePath) currentVisited.add(sourcePath);
-
-    const embedRegex = /!\[\[([^\]]+)\]\]/g;
-    const matches = [...content.matchAll(embedRegex)];
-    if (matches.length === 0) return content;
-
-    let result = content;
-
-    for (const match of matches) {
-      const fullMatch = match[0];
-      const rawInner = match[1];
-
-      const [targetWithSubpath] = rawInner.split("|");
-      const trimmedTarget = targetWithSubpath.trim();
-
-      if (isAttachmentFile(trimmedTarget) || isImageFile(trimmedTarget) || isPdfFile(trimmedTarget)) {
-        continue;
-      }
-
-      const hashIndex = trimmedTarget.indexOf("#");
-      let noteName = hashIndex !== -1 ? trimmedTarget.slice(0, hashIndex).trim() : trimmedTarget;
-      const subpath = hashIndex !== -1 ? trimmedTarget.slice(hashIndex + 1).trim() : null;
-
-      let targetFile = null;
-      if (noteName) {
-        targetFile = this.app.metadataCache.getFirstLinkpathDest(noteName, sourcePath);
-      } else if (sourceFile) {
-        targetFile = sourceFile;
-      }
-
-      if (!targetFile || targetFile.extension !== "md") {
-        continue;
-      }
-
-      if (currentVisited.has(targetFile.path) && depth > 0 && !subpath) {
-        console.warn(`Standard: Circular transclusion detected for ${targetFile.path}`);
-        result = result.replace(fullMatch, "");
-        continue;
-      }
-
-      try {
-        const fileContent = await this.app.vault.read(targetFile);
-        let noteBody = this.stripFrontmatter(fileContent);
-
-        if (subpath) {
-          noteBody = this.extractMarkdownSubpath(noteBody, subpath);
-        }
-
-        const nextVisited = new Set(currentVisited);
-        nextVisited.add(targetFile.path);
-        const resolvedBody = await this.resolveNoteTransclusions(
-          noteBody,
-          targetFile,
-          depth + 1,
-          nextVisited
-        );
-
-        result = result.replace(fullMatch, resolvedBody.trim());
-      } catch (err) {
-        console.warn(`Standard: Error resolving transclusion ${fullMatch}:`, err);
-      }
-    }
-
-    return result;
-  }
-
-  async uploadContentImages(content, sourceFile, isBulk = false, stats = null, modal = null, sessionVerified = null) {
-    if (!this.plugin.settings.apiKey) return content;
-
-    // Résoudre d'abord les transclusions de notes (![[Note]] / ![[Note#Section]])
-    // pour que le contenu embarqué soit inclus et que ses images soient aussi téléversées.
-    const expandedContent = await this.resolveNoteTransclusions(content, sourceFile);
-
-    const uploaded = new Map();
-
-    const uploadVaultFile = async (vaultFile) => {
-      if (modal && modal.cancelled) return null;
-      if (uploaded.has(vaultFile.path)) return uploaded.get(vaultFile.path);
-
-      try {
-        const mtime = vaultFile.stat?.mtime || 0;
-        const size = vaultFile.stat?.size || 0;
-        const ext = vaultFile.name.split(".").pop()?.toLowerCase() || "bin";
-
-        let contentHash = "";
-        let cdnUrl = "";
-        const cached = this.attachmentCache?.get(vaultFile.path);
-
-        if (cached && cached.mtime === mtime && cached.size === size && cached.contentHash) {
-          contentHash = cached.contentHash;
-          cdnUrl = cached.cdnUrl;
-        } else {
-          const binary = await this.app.vault.readBinary(vaultFile);
-          const hashBuffer = await crypto.subtle.digest("SHA-256", binary);
-          const hashArray = Array.from(new Uint8Array(hashBuffer));
-          contentHash = hashArray.map((b) => b.toString(16).padStart(2, "0")).join("");
-        }
-
-        // Fast path : si ce hash a déjà été vérifié ou téléversé dans cette session
-        if (sessionVerified && sessionVerified.has(contentHash) && cdnUrl) {
-          uploaded.set(vaultFile.path, cdnUrl);
-          if (stats) {
-            stats.imagesChecked = (stats.imagesChecked || 0) + 1;
-            stats.imagesReused = (stats.imagesReused || 0) + 1;
-          }
-          return cdnUrl;
-        }
-
-        // Vérification d'existence distante (le GET R2 est rapide et ne consomme aucun quota d'upload)
-        const checkUrl = `${this.plugin.settings.apiUrl}/publish/attachment?hash=${contentHash}&ext=${ext}`;
-        const checkRes = await fetchWithRetry(checkUrl, {
-          method: "GET",
-          headers: { "x-api-key": this.plugin.settings.apiKey },
-        });
-
-        if (checkRes.status >= 200 && checkRes.status < 300) {
-          const checkData = await checkRes.json();
-          if (checkData?.exists && checkData.url) {
-            cdnUrl = new URL(checkData.url, this.plugin.settings.apiUrl).href;
-            if (this.attachmentCache) {
-              this.attachmentCache.set(vaultFile.path, { mtime, size, contentHash, cdnUrl });
-            }
-            if (sessionVerified) {
-              sessionVerified.add(contentHash);
-            }
-            uploaded.set(vaultFile.path, cdnUrl);
-            if (stats) {
-              stats.imagesChecked = (stats.imagesChecked || 0) + 1;
-              stats.imagesReused = (stats.imagesReused || 0) + 1;
-            }
-            return cdnUrl;
-          }
-        }
-
-        // Fichier non présent sur le CDN : téléversement POST requis.
-        // Respect du quota d'upload de pièces jointes (30/min = 2000ms entre POST).
-        if (isBulk) {
-          const elapsed = Date.now() - this.lastAttachmentUploadTime;
-          if (elapsed < 2000) {
-            await sleep(2000 - elapsed, modal);
-          }
-          if (modal && modal.cancelled) return null;
-        }
-
-        const binary = await this.app.vault.readBinary(vaultFile);
-        const boundary = "----ObsidianBoundary" + Math.random().toString(36).substring(2);
-        const pre = [
-          `--${boundary}`,
-          `Content-Disposition: form-data; name="file"; filename="${vaultFile.name}"`,
-          `Content-Type: ${getMimeType(vaultFile.name)}`,
-          "",
-          ""
-        ].join("\r\n");
-        const post = `\r\n--${boundary}--`;
-
-        const fileBytes = new Uint8Array(binary);
-        const preBytes = new TextEncoder().encode(pre);
-        const postBytes = new TextEncoder().encode(post);
-
-        const bodyBytes = new Uint8Array(preBytes.length + fileBytes.byteLength + postBytes.length);
-        bodyBytes.set(preBytes, 0);
-        bodyBytes.set(fileBytes, preBytes.length);
-        bodyBytes.set(postBytes, preBytes.length + fileBytes.byteLength);
-
-        const res = await fetchWithRetry(
-          `${this.plugin.settings.apiUrl}/publish/attachment`,
-          {
-            method: "POST",
-            headers: {
-              "x-api-key": this.plugin.settings.apiKey,
-              "Content-Type": `multipart/form-data; boundary=${boundary}`,
-            },
-            body: bodyBytes.buffer,
-          },
-        );
-        this.lastAttachmentUploadTime = Date.now();
-
-        if (res.status < 200 || res.status >= 300) {
-          let errDetail = `HTTP ${res.status}`;
-          try {
-            const errJson = await res.json();
-            if (errJson?.error) errDetail = errJson.error;
-          } catch {}
-          console.warn(
-            `Standard: Failed to upload ${vaultFile.name}: ${errDetail}`,
-            res.status,
-          );
-          if (stats) {
-            stats.imagesChecked = (stats.imagesChecked || 0) + 1;
-            stats.imagesFailed = (stats.imagesFailed || 0) + 1;
-            if (stats.failedImages) {
-              stats.failedImages.push({ name: vaultFile.name, detail: errDetail });
-            }
-          }
-          return null;
-        }
-
-        const data = await res.json();
-        if (!data?.url) {
-          console.warn(
-            `Standard: ${vaultFile.name} accepted by the server without a URL in return`,
-            data,
-          );
-          if (stats) {
-            stats.imagesChecked = (stats.imagesChecked || 0) + 1;
-            stats.imagesFailed = (stats.imagesFailed || 0) + 1;
-            if (stats.failedImages) {
-              stats.failedImages.push({ name: vaultFile.name, detail: "Server response without a URL" });
-            }
-          }
-          return null;
-        }
-        cdnUrl = new URL(data.url, this.plugin.settings.apiUrl).href;
-        if (this.attachmentCache) {
-          this.attachmentCache.set(vaultFile.path, { mtime, size, contentHash, cdnUrl });
-        }
-        if (sessionVerified) {
-          sessionVerified.add(contentHash);
-        }
-        uploaded.set(vaultFile.path, cdnUrl);
-        if (stats) {
-          stats.imagesChecked = (stats.imagesChecked || 0) + 1;
-          stats.imagesUploaded = (stats.imagesUploaded || 0) + 1;
-        }
-        return cdnUrl;
-      } catch (err) {
-        console.warn(`Standard: Error uploading ${vaultFile.name}`, err);
-        if (stats) {
-          stats.imagesChecked = (stats.imagesChecked || 0) + 1;
-          stats.imagesFailed = (stats.imagesFailed || 0) + 1;
-          if (stats.failedImages) {
-            stats.failedImages.push({ name: vaultFile.name, detail: err.message || String(err) });
-          }
-        }
-        return null;
-      }
-    };
-
-    let result = expandedContent;
-
-    // Embeds `![[…]]` — images, PDF, et toute autre pièce jointe.
-    const wikilinkRe = /!\[\[([^\]]+)\]\]/g;
-    for (const match of [...result.matchAll(wikilinkRe)]) {
-      const inner = match[1];
-      const linktext = inner.split("|")[0].trim();
-      if (!isAttachmentFile(linktext)) continue;
-
-      const vaultFile = this.app.metadataCache.getFirstLinkpathDest(
-        linktext,
-        sourceFile.path,
-      );
-      if (!vaultFile) continue;
-
-      const cdnUrl = await uploadVaultFile(vaultFile);
-      if (!cdnUrl) continue;
-
-      const label = inner.includes("|")
-        ? inner.split("|")[1]
-        : vaultFile.basename;
-
-      if (isImageFile(linktext)) {
-        result = result.replaceAll(match[0], `![${label}](${cdnUrl})`);
-      } else if (isPdfFile(linktext)) {
-        // Le rendu transforme ce lien en visionneuse ; on garde une syntaxe
-        // markdown valide pour que la note reste lisible telle quelle.
-        result = result.replaceAll(
-          match[0],
-          `[${label}](${cdnUrl} "pdf-embed")`,
-        );
-      } else {
-        // `?download=` porte le nom d'origine : la clé R2 étant un hachage,
-        // sans lui le lecteur récupère un fichier nommé « a3f9… ».
-        const dl = `${cdnUrl}?download=${encodeURIComponent(vaultFile.name)}`;
-        result = result.replaceAll(match[0], `[${label}](${dl})`);
-      }
-    }
-
-    // Liens `[[…]]` non-embed vers une pièce jointe → lien de téléchargement.
-    const linkRe = /(^|[^!])\[\[([^\]]+)\]\]/g;
-    for (const match of [...result.matchAll(linkRe)]) {
-      const inner = match[2];
-      const linktext = inner.split("|")[0].trim();
-      if (!isAttachmentFile(linktext) || isImageFile(linktext)) continue;
-
-      const vaultFile = this.app.metadataCache.getFirstLinkpathDest(
-        linktext,
-        sourceFile.path,
-      );
-      if (!vaultFile) continue;
-
-      const cdnUrl = await uploadVaultFile(vaultFile);
-      if (!cdnUrl) continue;
-
-      const label = inner.includes("|") ? inner.split("|")[1] : vaultFile.name;
-      const dl = `${cdnUrl}?download=${encodeURIComponent(vaultFile.name)}`;
-      result = result.replaceAll(match[0], `${match[1]}[${label}](${dl})`);
-    }
-
-    const mdImageRe = /!\[([^\]]*)\]\(([^)]+)\)/g;
-    for (const match of [...result.matchAll(mdImageRe)]) {
-      const src = match[2];
-      if (/^https?:\/\//.test(src)) continue;
-      if (!isImageFile(src)) continue;
-
-      const decoded = decodeURIComponent(src);
-      const vaultFile =
-        this.app.vault.getFileByPath(decoded) ||
-        this.app.metadataCache.getFirstLinkpathDest(decoded, sourceFile.path);
-      if (!vaultFile) continue;
-
-      const cdnUrl = await uploadVaultFile(vaultFile);
-      if (!cdnUrl) continue;
-
-      result = result.replaceAll(match[0], `![${match[1]}](${cdnUrl})`);
-    }
-
-    // Files named in the front matter (garden-favicon, garden-brand, a cover…):
-    // hosted like an embed, and the note carries the garden's own /cdn/ address.
-    // Same rule as the `garden` command; no key is named here.
-    const fmLocal = [];
-    core.mapFrontmatterFiles(result, (f) => {
-      if (core.isLocalTarget(f.target)) fmLocal.push(f);
-      return null;
-    });
-    const fmAddress = new Map();
-    for (const f of fmLocal) {
-      if (fmAddress.has(f.value)) continue;
-      const name = f.target.split(/[?#]/)[0];
-      const vaultFile =
-        this.app.metadataCache.getFirstLinkpathDest(name, sourceFile.path) ||
-        this.app.metadataCache.getFirstLinkpathDest(name.split("/").pop(), sourceFile.path);
-      const cdnUrl = vaultFile ? await uploadVaultFile(vaultFile) : null;
-      if (cdnUrl) {
-        fmAddress.set(f.value, new URL(cdnUrl).pathname);
-      } else if (stats?.failedImages) {
-        stats.failedImages.push({ name: f.target, detail: `front matter ${f.key}: file not found or not uploaded` });
-      }
-    }
-    if (fmAddress.size) {
-      result = core.mapFrontmatterFiles(result, (f) => fmAddress.get(f.value) ?? null);
-    }
-
-    return result;
-  }
-
-  // Every publish path ends here. Outside a bulk run (which journals itself),
-  // the outcome and the reason for a refusal are written to the journal.
-  async publishNote(file, isBulk = false, preCalculatedContent = null, options = {}) {
-    const ok = await this._publishNote(file, isBulk, preCalculatedContent, options);
-    if (!this._bulkRunning) {
-      if (ok) this.journal.log(options.force ? "forced" : "published", file.basename);
-      else this.journal.log(this.lastStale ? "stale" : "failed", file.basename, this.lastError || "");
-    }
-    return ok;
-  }
-
-  async _publishNote(file, isBulk = false, preCalculatedContent = null, options = {}) {
-    // Every publish path (panel buttons, titlebar, sync) ends up here.
-    this.lastError = null; // a message about THIS attempt, never a leftover
-    this.lastStale = false;
-    if (this.isPathExcluded(file.path)) {
-      this.lastError = "Folder is excluded from publication";
-      return false;
-    }
-    try {
-      const content = preCalculatedContent !== null ? preCalculatedContent : await this.uploadContentImages(await this.readStamped(file), file, isBulk);
-      // Résoudre le slug de la même façon que unpublishNote()/checkNoteStatus() :
-      // permalink > slug > basename.
-      // Exception : si `permalink: readme` provient d'un ancien fichier README.md
-      // qui a été renommé (ex. `Camping/Camping.md`), on utilise le nouveau nom
-      // de fichier et on met en file d'attente la suppression de l'adresse `/readme`.
-      // Same reader as unpublishNote(): a note edited a moment ago may not be in
-      // Obsidian's metadata cache yet, and a stale read publishes to the wrong address.
-      const fmBefore = await getNoteFrontmatterAsync(this.app, file);
-
-      // Two files claiming one online note (a copy keeps `garden-short` and
-      // `permalink`) would overwrite each other with a 200. Refuse, say why.
-      if (!isPublishable(fmBefore)) {
-        this.lastError = "Add publish: and visibility: (public, unlisted or private) to this note before publishing it";
-        return false;
-      }
-
-      const conflict = this.identityIndex().conflictFor(file);
-      if (conflict) {
-        this.lastError = IdentityIndex.describe(conflict);
-        return false;
-      }
-
-      let fmSlugBefore = frontmatterSlug(fmBefore);
-      const basenameSlug = slugify(file.basename);
-      if (
-        fmSlugBefore != null &&
-        String(fmSlugBefore).trim().toLowerCase() === "readme" &&
-        basenameSlug !== "readme"
-      ) {
-        const moves = (this.plugin.settings.pendingSlugMoves ||= {});
-        if (!moves[file.path]) {
-          moves[file.path] = "readme";
-        }
-        fmSlugBefore = null;
-      }
-      const resolvedSlug = fmSlugBefore !== undefined && fmSlugBefore !== null ? fmSlugBefore : basenameSlug;
-      const slug = resolvedSlug === "" ? "~root" : resolvedSlug;
-
-      // T29: Détecter created_at et updated_at depuis le frontmatter ou file.stat sans forcer l'écriture
-      const createdAt =
-        fmBefore.created ||
-        (file.stat?.ctime ? new Date(file.stat.ctime).toISOString() : new Date().toISOString());
-      const modifiedAt =
-        fmBefore.modified ||
-        (file.stat?.mtime ? new Date(file.stat.mtime).toISOString() : new Date().toISOString());
-      const shortMatch = String(fmBefore["garden-short"] || "").match(
-        /stnd\.gd\/([A-Za-z0-9_-]+)/,
-      );
-      const existingNanoId = shortMatch ? shortMatch[1] : undefined;
-
-      const response = await fetchWithRetry(
-        `${this.plugin.settings.apiUrl}/publish/${slugPath(slug)}`,
-        {
-          method: "PUT",
-          headers: {
-            "Content-Type": "application/json",
-            "x-api-key": this.plugin.settings.apiKey,
-          },
-          body: JSON.stringify({
-            title: file.basename,
-            content,
-            slug,
-            nano_id: existingNanoId,
-            created_at: createdAt,
-            updated_at: modifiedAt,
-            // The version we last saw online. `force` is a deliberate overwrite.
-            base_hash: options.force ? undefined : this.plugin.settings.serverHash?.[existingNanoId],
-            force: options.force ? true : undefined,
-          }),
-        },
-      );
-      if (response.status < 200 || response.status >= 300) {
-        let errDetail = `HTTP ${response.status}`;
-        try {
-          const errBody = JSON.parse(response.text || "{}");
-          if (errBody.error) errDetail += `: ${errBody.error}`;
-          if (response.status === 409 && errBody.code === "stale") this.lastStale = true;
-        } catch {
-          if (response.text) errDetail += `: ${response.text.slice(0, 80)}`;
-        }
-        this.lastError = errDetail;
-        console.error(
-          `Standard: Publish failed for ${file.basename}:`,
-          response.status,
-          response.text,
-        );
-        return false;
-      }
-
-      const data = await response.json().catch(() => null);
-      if (data?.nano_id && data.hash) this.rememberHash(data.nano_id, data.hash);
-
-      // The garden has the last word on the address. It answers with the slug it
-      // actually stored; writing the slug we ASKED for into the front matter is
-      // how a note ended up claiming a `garden-url` that returns 404.
-      const storedSlug =
-        data && typeof data.slug === "string" ? data.slug.replace(/^\/+|\/+$/g, "") : resolvedSlug;
-
-      await this.app.fileManager.processFrontMatter(file, (fm) => {
-        delete fm.published; // Nettoyer les anciennes clés obsolètes
-        delete fm.url_public;
-        // Verrouiller le slug utilisé pour ce publish
-        if (storedSlug !== "") fm.permalink = storedSlug;
-        if (!this.applyOwnedFrontmatter(fm, data)) {
-          fm["garden-url"] = this.buildLiveUrlForSlug(storedSlug);
-          if (data && data.nano_id) fm["garden-short"] = `https://stnd.gd/${data.nano_id}`;
-        }
-        // T29: Ne plus injecter de clés temporelles de force si l'utilisateur ne les utilise pas
-        stampOnlineMeta(fm); // no-op once readStamped() has run; covers the precalculated-content path
-        fm.modified = vaultDate(Date.now());
-      });
-
-      // The note was renamed since it went online: remove the old address.
-      const oldSlug = this.plugin.settings.pendingSlugMoves?.[file.path];
-      if (oldSlug) {
-        if (oldSlug !== slug) {
-          try {
-            await fetchWithRetry(`${this.plugin.settings.apiUrl}/publish/${slugPath(oldSlug)}`, {
-              method: "DELETE",
-              headers: { "x-api-key": this.plugin.settings.apiKey },
-            });
-          } catch (e) {
-            console.error(`Standard: could not remove old address ${oldSlug}:`, e);
-          }
-        }
-        delete this.plugin.settings.pendingSlugMoves[file.path];
-        await this.plugin.saveSettings();
-      }
-
-      this.markSynced(file);
-      return true;
-    } catch (error) {
-      this.lastError = error.message || String(error);
-      console.error(`Standard: Publish error for ${file.basename}:`, error);
-      return false;
-    }
-  }
-
   async unpublishNote(file, targetSlug = null) {
     const ok = await this._unpublishNote(file, targetSlug);
     if (!this._bulkRunning) {
@@ -2253,7 +1281,7 @@ class GardenFeature {
             () => resolve(false),
           ).open();
         });
-        if (overwrite) ok = await this.publishNote(file, false, null, { force: true });
+        if (overwrite) ok = await this.publishNote(file, { force: true });
       }
       return ok;
     };
@@ -2307,109 +1335,6 @@ class GardenFeature {
   // ── Delete online version ─────────────────────────────────────────────────
   // Asks for confirmation, calls DELETE API, then updates frontmatter.
   // Returns true (deleted), false (API error), or null (user cancelled).
-
-  async checkNoteStatus(file) {
-    if (!this.plugin.settings.apiKey || this.isPathExcluded(file.path)) {
-      return { status: "unpublished" };
-    }
-
-    try {
-      // 1. Résoudre le slug de la note locale
-      const fm = await getNoteFrontmatterAsync(this.app, file);
-      const slug = resolveNoteSlug(fm, file.basename, { wire: true });
-
-      // 2. Récupérer le statut de la note distante.
-      // Via fetchWithRetry : GET, PUT et DELETE partagent le même quota côté
-      // serveur (60/min). Une synchro complète en consomme deux par note, donc
-      // les 429 sont attendus — il faut patienter, pas déclarer un échec.
-      const response = await fetchWithRetry(
-        `${this.plugin.settings.apiUrl}/publish/${slugPath(slug)}`,
-        {
-          method: "GET",
-          headers: { "x-api-key": this.plugin.settings.apiKey },
-        },
-      );
-
-      if (response.status === 404) {
-        return { status: "unpublished" };
-      }
-
-      if (response.status < 200 || response.status >= 300) {
-        throw new Error(`HTTP error ${response.status}`);
-      }
-
-      const remoteData = await response.json();
-      const remoteContent = remoteData.content || "";
-      const remoteHash = remoteData.hash;
-      this.noteStatsCache.set(file.path, {
-        views: remoteData.views || 0,
-        citations: Array.isArray(remoteData.citations) ? remoteData.citations : [],
-        related: Array.isArray(remoteData.related) ? remoteData.related : [],
-        created_at: remoteData.created_at,
-        updated_at: remoteData.updated_at,
-        online: true,
-      });
-
-      // 3. Lire et normaliser le contenu local
-      const localRawContent = await this.app.vault.read(file);
-      
-      const normalizeForHash = (content) => {
-        if (!content) return "";
-        let normalized = content.replace(/\r\n/g, "\n");
-        
-        // Normaliser les wikilinks ![[image.png|alt]] -> [IMAGE:alt_or_name]
-        normalized = normalized.replace(/!\[\[([^\]]+)\]\]/g, (match, p1) => {
-          const parts = p1.split("|");
-          const name = parts[0].trim();
-          const alt = parts[1] ? parts[1].trim() : "";
-          if (alt) {
-            return `[IMAGE:${alt.toLowerCase()}]`;
-          }
-          const baseName = name.substring(0, name.lastIndexOf('.')) || name;
-          return `[IMAGE:${baseName.toLowerCase()}]`;
-        });
-
-        // Normaliser les images markdown ![alt](url) -> [IMAGE:alt_or_name]
-        normalized = normalized.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, (match, alt, url) => {
-          const display = alt.trim();
-          if (display) {
-            return `[IMAGE:${display.toLowerCase()}]`;
-          }
-          const filename = url.split("/").pop() || "";
-          const baseName = filename.substring(0, filename.lastIndexOf('.')) || filename;
-          return `[IMAGE:${baseName.toLowerCase()}]`;
-        });
-
-        return normalized.trim();
-      };
-
-      const localNormalized = normalizeForHash(localRawContent);
-      const remoteNormalized = normalizeForHash(remoteContent);
-
-      // Calculer le hash du contenu normalisé local
-      const msgUint8 = new TextEncoder().encode(localNormalized);
-      const hashBuffer = await crypto.subtle.digest("SHA-256", msgUint8);
-      const hashArray = Array.from(new Uint8Array(hashBuffer));
-      const localHash = hashArray.map((b) => b.toString(16).padStart(2, "0")).join("");
-
-      if (
-        remoteHash === localHash ||
-        canonicalForSync(localRawContent, slug) === canonicalForSync(remoteContent, slug)
-      ) {
-        return { status: "synced" };
-      }
-
-      // Comparer les timestamps
-      if (await this.remoteIsNewer(file, remoteData)) {
-        return { status: "outdated", remoteContent };
-      } else {
-        return { status: "changed" };
-      }
-    } catch (err) {
-      console.error("Standard: Error checking note status:", err);
-      return { status: "error" };
-    }
-  }
 
   async deleteOnlineVersion(file) {
     if (!this.checkApiKeyAndShowModal()) {
@@ -2511,19 +1436,4 @@ class GardenFeature {
   }
 }
 
-module.exports = {
-  GardenFeature,
-  fetchWithRetry,
-  SYNC_MANAGED_KEYS,
-  PASSWORD_SENTINEL,
-  restorePassword,
-  canonicalForSync,
-  slugify,
-  vaultDate,
-  stampOnlineMeta,
-  slugPath,
-  LocalNoteIndex,
-  SyncProgressModal,
-  SyncPreviewModal,
-  PruneUnpublishedModal,
-};
+module.exports = { GardenFeature, fetchWithRetry };

@@ -9,6 +9,7 @@ import {
   planSync,
   publishState,
   resolveNoteSlug,
+  restorePassword,
   serverFields,
   updateFrontmatter,
   withPolicy,
@@ -33,40 +34,50 @@ export function createEngine({ folder, garden, policy = "merge" }) {
   const titleOf = (fm, path) =>
     typeof fm.title === "string" && fm.title.trim() ? fm.title.trim() : basename(path).replace(/\.md$/i, "");
 
+  async function readNote(path, mtimeMs) {
+    const content = await folder.read(path);
+    const fm = parseFrontmatter(content);
+    const base = {
+      rel: path,
+      fm,
+      mtimeMs,
+      slug: resolveNoteSlug(path, fm),
+      shortId: extractShortId(fm["garden-short"]),
+      title: titleOf(fm, path),
+    };
+    // A note that does not publish only keeps its address from being taken: its
+    // text is never compared, so its files are not read (a journal of photos
+    // would cost seconds for nothing).
+    if (!publishState(fm).synced) return { ...base, text: null, looseText: null, modifiedMs: null, blocked: null };
+    const inspected = await files.inspect(content, path);
+    return {
+      ...base,
+      text: comparableText(content, { localKey: inspected.key }),
+      looseText: comparableText(content, { loose: true }),
+      modifiedMs: parseNoteDate(fm.modified),
+      blocked: inspected.missing.length ? `embeds file(s) that cannot be found: ${inspected.missing.join(", ")}` : null,
+    };
+  }
+
   async function readLocal() {
     const notes = [];
-    for (const entry of await folder.list()) {
-      const content = await folder.read(entry.path);
-      const fm = parseFrontmatter(content);
-      const inspected = await files.inspect(content, entry.path);
-      notes.push({
-        rel: entry.path,
-        fm,
-        text: comparableText(content, { localKey: inspected.key }),
-        looseText: comparableText(content, { loose: true }),
-        modifiedMs: parseNoteDate(fm.modified),
-        blocked: inspected.missing.length ? `embeds file(s) that cannot be found: ${inspected.missing.join(", ")}` : null,
-        mtimeMs: entry.mtimeMs,
-        slug: resolveNoteSlug(entry.path, fm),
-        shortId: extractShortId(fm["garden-short"]),
-        title: titleOf(fm, entry.path),
-      });
-    }
+    for (const entry of await folder.list()) notes.push(await readNote(entry.path, entry.mtimeMs));
     return notes;
   }
 
+  const comparable = (n) => {
+    const has = typeof n.content === "string";
+    return {
+      ...n,
+      text: has ? comparableText(n.content) : null,
+      looseText: has ? comparableText(n.content, { loose: true }) : null,
+      modifiedMs: has ? parseNoteDate(parseFrontmatter(n.content).modified) : null,
+      content: undefined,
+    };
+  };
+
   async function readOnline() {
-    const notes = await garden.index({ content: true });
-    return notes.map((n) => {
-      const has = typeof n.content === "string";
-      return {
-        ...n,
-        text: has ? comparableText(n.content) : null,
-        looseText: has ? comparableText(n.content, { loose: true }) : null,
-        modifiedMs: has ? parseNoteDate(parseFrontmatter(n.content).modified) : null,
-        content: undefined,
-      };
-    });
+    return (await garden.index({ content: true })).map(comparable);
   }
 
   /** What a sync would do. Reads only; nothing is written or sent. */
@@ -141,23 +152,42 @@ export function createEngine({ folder, garden, policy = "merge" }) {
     return { status: "published", path, slug, url: res.data.url || res.data.frontmatter?.["garden-url"] || slug };
   }
 
-  /** Publish one file on request (`garden push`): refuses when the garden has a newer copy, unless forced. */
-  async function push(path, { force } = {}) {
+  /**
+   * Where one note stands, by the same rule as a whole sync: one GET for the
+   * index, one for the note. `online` is the garden's full answer for it (with
+   * its content), or null when it is not online.
+   */
+  async function status(path) {
     const st = await folder.stat(path);
-    const fm = parseFrontmatter(await folder.read(path));
-    const slug = resolveNoteSlug(path, fm);
-    const shortId = extractShortId(fm["garden-short"]);
-    const online = await garden.index();
-    const match = online.find((n) => (shortId && n.nano_id === shortId) || n.slug === slug);
-    if (match && match.updated_at && !force) {
-      const onlineMs = Date.parse(match.updated_at);
-      if (Number.isFinite(onlineMs) && onlineMs > st.mtimeMs + 1000) {
+    const note = await readNote(path, st.mtimeMs);
+    const match = (await garden.index()).find(
+      (n) => (note.shortId && n.nano_id === note.shortId) || slugOf(n) === note.slug,
+    );
+    const online = match ? { ...match, ...(await garden.getNote(slugOf(match))) } : null;
+    const [action] = withPolicy(planSync([note], online ? [comparable(online)] : []), policy).filter(
+      (a) => a.path === path,
+    );
+    return { action: "none", path, slug: note.slug, ...action, baseHash: match?.hash, online };
+  }
+
+  /** Publish one file on request: refuses when the garden has a newer copy, unless forced. */
+  async function push(path, { force } = {}) {
+    if (!force) {
+      const s = await status(path);
+      if (s.action === "pull" || s.action === "conflict") {
         throw new Error(
-          `Not published: ${path} was changed online after this file was last written. Nothing was overwritten. Review the online version, then run with --force to overwrite.`,
+          `Not published: ${path} was changed online after this file was last written (${s.reason}). Nothing was overwritten. Review the online version, then run with --force to overwrite.`,
         );
       }
+      return pushNote(path, { baseHash: s.baseHash });
     }
     return pushNote(path, { force });
+  }
+
+  /** Replace a file with its online copy, keeping the version it replaces. */
+  async function pull(path, slug, entry) {
+    await folder.backup(path);
+    return pullNote(slug, { to: path, force: true, entry });
   }
 
   /** Write an online note into the folder. Refuses to replace a file unless `force`. */
@@ -171,7 +201,9 @@ export function createEngine({ folder, garden, policy = "merge" }) {
     // The server keeps the content as it was pushed, before the tools wrote their
     // own fields back. Restore them so the file keeps its identity.
     const fields = { ...(found?.frontmatter || {}), permalink: slug === "~root" ? "/" : slug };
-    const withIds = updateFrontmatter(note.content || "", fields);
+    // The garden never gives the password back: the file keeps its own word.
+    const previous = (await folder.exists(path)) ? await folder.read(path) : "";
+    const withIds = restorePassword(previous, updateFrontmatter(note.content || "", fields));
     // Hosted files come down next to the notes, so the folder works offline.
     const { content, downloaded } = await files.localize(withIds, path, "attachments");
     const mtime = note.updated_at ? new Date(note.updated_at).getTime() : NaN;
@@ -212,8 +244,7 @@ export function createEngine({ folder, garden, policy = "merge" }) {
         } else if (a.action === "pull") {
           // The online copy is newer: bring it down where the note lives, and keep
           // the version it replaces, so nothing is ever lost.
-          await folder.backup(a.path);
-          await pullNote(a.slug, { to: a.path, force: true, entry: entryOf.get(a.slug) });
+          await pull(a.path, a.slug, entryOf.get(a.slug));
           report({ action: a.action, path: a.path, slug: a.slug, status: "done" });
         } else {
           const r = await pushNote(a.path, { baseHash: policy === "local" ? undefined : a.baseHash, force: policy === "local" });
@@ -226,5 +257,5 @@ export function createEngine({ folder, garden, policy = "merge" }) {
     return results;
   }
 
-  return { plan, apply, push, pullNote, readLocal };
+  return { plan, apply, status, push, pull, pullNote, readLocal };
 }

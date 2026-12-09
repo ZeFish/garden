@@ -257,18 +257,9 @@ class StandardGardenView extends obsidian_1.ItemView {
 
     const statusInfo = this.plugin?.publishStatus?.noteStatuses?.get(file.path);
     const isOutdated = statusInfo?.status === "outdated";
-    const remoteContent = statusInfo?.remoteContent;
     const cachedStats = this.noteStatsCache.get(file.path);
 
-    const remoteTime = cachedStats?.updated_at
-      ? new Date(cachedStats.updated_at).getTime()
-      : 0;
-    const syncedAt = this.plugin?.settings?.syncedAt?.[file.path] || 0;
-    const effectiveRemoteTime = Math.max(remoteTime, syncedAt);
-    const localTime = file.stat?.mtime || 0;
-    const isModifiedLocally =
-      (effectiveRemoteTime > 0 && localTime > effectiveRemoteTime + 3000) ||
-      (statusInfo?.status === "changed" && syncedAt < localTime - 3000);
+    const isModifiedLocally = statusInfo?.status === "changed";
 
     let statusKey = "local";
     let statusIcon = "stnd-garden-local";
@@ -329,7 +320,6 @@ class StandardGardenView extends obsidian_1.ItemView {
       isOutdated,
       isModifiedLocally,
       needsAction,
-      remoteContent,
       cachedStats,
       liveUrl,
       statusKey,
@@ -645,20 +635,16 @@ class StandardGardenView extends obsidian_1.ItemView {
     }
   }
 
-  async _pullNote(file, remoteContent, btn = null) {
+  async _pullNote(file, btn = null) {
     const garden = this.plugin.garden;
     if (btn) {
       btn.disabled = true;
       btn.textContent = "Pulling…";
     }
     try {
-      let content = remoteContent;
-      if (!content && garden) {
-        const res = await garden.checkNoteStatus(file);
-        content = res?.remoteContent;
-      }
-      if (content) {
-        await this.plugin.app.vault.modify(file, content);
+      // The engine brings the online copy down with its files and keeps the
+      // version it replaces in .garden/backups.
+      if (garden && (await garden.pullFile(file))) {
         this.plugin.publishStatus?.noteStatuses?.set(file.path, {
           status: "synced",
           timestamp: Date.now(),
@@ -723,7 +709,7 @@ class StandardGardenView extends obsidian_1.ItemView {
           i
             .setTitle("Pull remote changes")
             .setIcon("arrow-down-circle")
-            .onClick(() => this._pullNote(file, state.remoteContent)),
+            .onClick(() => this._pullNote(file)),
         );
       }
       menu.addItem((i) =>
@@ -838,7 +824,6 @@ class StandardGardenView extends obsidian_1.ItemView {
       isOutdated,
       isModifiedLocally,
       needsAction,
-      remoteContent,
       cachedStats,
       liveUrl,
       statusKey,
@@ -865,7 +850,7 @@ class StandardGardenView extends obsidian_1.ItemView {
         obsidian_1.setIcon(pullBtn.createSpan({ cls: "stnd-btn-icon" }), "arrow-down-circle");
         pullBtn.createSpan({ text: "Pull remote" });
         pullBtn.title = "Pull remote version from Garden";
-        pullBtn.addEventListener("click", () => this._pullNote(file, remoteContent, pullBtn));
+        pullBtn.addEventListener("click", () => this._pullNote(file, pullBtn));
 
         const forceBtn = splitRow.createEl("button", { cls: "btn stnd-panel-btn-secondary" });
         obsidian_1.setIcon(forceBtn.createSpan({ cls: "stnd-btn-icon" }), "upload-cloud");

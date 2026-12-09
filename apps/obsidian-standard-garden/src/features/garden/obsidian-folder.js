@@ -24,8 +24,9 @@ function createObsidianFolder(app, { listNotes }) {
     async list() {
       return listNotes().map((f) => ({ path: f.path, mtimeMs: f.stat.mtime, birthMs: f.stat.ctime }));
     },
+    // Obsidian keeps the notes in memory and updates that copy on every write.
     async read(path) {
-      return app.vault.read(need(path));
+      return app.vault.cachedRead(need(path));
     },
     async write(path, text, { mtimeMs } = {}) {
       const existing = file(path);
