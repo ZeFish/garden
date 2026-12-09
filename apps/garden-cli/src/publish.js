@@ -2,6 +2,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, join, relative, resolve } from "node:path";
 import { slugify } from "@stnd/utils";
 import { parseFrontmatter, resolveVaultPath } from "./sync.js";
+import { loadHashes, saveHashes } from "./hashes.js";
 
 const DEFAULT_API_URL = "https://standard.garden/api";
 const PLUGIN_DATA_REL = join(
@@ -187,6 +188,8 @@ function parseCliArgs(args) {
       options.url = args[++i];
     } else if (arg === "--vault" && args[i + 1]) {
       options.vault = args[++i];
+    } else if (arg === "--force") {
+      options.force = true;
     } else if (!arg.startsWith("-")) {
       targets.push(arg);
     }
@@ -215,6 +218,8 @@ export async function runPush(args) {
   }
 
   const { apiKey, apiUrl, vaultDir } = resolveCredentials(options);
+  const stateDir = vaultDir || process.cwd();
+  const hashes = loadHashes(stateDir);
 
   for (const target of targets) {
     const absPath = resolve(target);
@@ -230,20 +235,34 @@ export async function runPush(args) {
         ? fm.title.trim()
         : basename(absPath, ".md");
 
+    const body = { content, title };
+    if (hashes[slug] && !options.force) body.base_hash = hashes[slug];
+    if (options.force) body.force = true;
+
     const res = await fetch(`${apiUrl}/publish/${encodeURIComponent(slug)}`, {
       method: "PUT",
       headers: {
         "x-api-key": apiKey,
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({ content, title }),
+      body: JSON.stringify(body),
     });
 
     const data = await res.json().catch(() => ({}));
+    if (res.status === 409 && data.code === "stale") {
+      throw new Error(
+        `Not published: ${target} was changed online since your last push. Nothing was overwritten. Review the online version, then run with --force to overwrite.`,
+      );
+    }
     if (!res.ok) {
       throw new Error(
         `Publish failed for ${target} (${res.status}): ${data.error || res.statusText}`,
       );
+    }
+
+    if (data.hash) {
+      hashes[slug] = data.hash;
+      saveHashes(stateDir, hashes);
     }
 
     const shortId = data.nano_id || extractShortId(fm["garden-short"]);
