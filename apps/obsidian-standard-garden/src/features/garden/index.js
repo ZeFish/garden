@@ -6,6 +6,7 @@ const obsidian_1 = require("obsidian");
 const {
   KNOWN_TOKENS,
   isPublishIntent,
+  isPublishable,
   isImageFile,
   isPdfFile,
   isAttachmentFile,
@@ -2128,6 +2129,11 @@ class GardenFeature {
 
       // Two files claiming one online note (a copy keeps `garden-short` and
       // `permalink`) would overwrite each other with a 200. Refuse, say why.
+      if (!isPublishable(fmBefore)) {
+        this.lastError = "Add publish: and visibility: (public, unlisted or private) to this note before publishing it";
+        return false;
+      }
+
       const conflict = this.identityIndex().conflictFor(file);
       if (conflict) {
         this.lastError = IdentityIndex.describe(conflict);
@@ -2428,7 +2434,7 @@ class GardenFeature {
       warnings.push(`• visibility: private — visitors won't see it`);
     }
 
-    const needsPublishModal = warnings.length > 0 || isFirst || !isPublishIntent(fm);
+    const needsPublishModal = warnings.length > 0 || isFirst || !isPublishable(fm);
 
     if (needsPublishModal) {
       const slug = resolveNoteSlug(fm, file.basename);

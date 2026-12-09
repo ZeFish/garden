@@ -136,6 +136,16 @@ function isPublishIntent(value) {
   return false;
 }
 
+// The garden takes a note only when the note says both: publish: (true or a
+// date) and visibility: (public, unlisted or private). No default visibility.
+// isPublishIntent stays broader on purpose: it decides what is NOT a draft, so
+// a note missing visibility is never pruned from the garden by mistake.
+const PUBLISH_VISIBILITIES = ["public", "unlisted", "private"];
+function isPublishable(fm) {
+  if (!isPublishIntent(fm)) return false;
+  return PUBLISH_VISIBILITIES.includes(String(fm.visibility || "").trim().toLowerCase());
+}
+
 function isImageFile(name) {
   return /\.(png|jpe?g|gif|webp|svg|avif)$/i.test(name);
 }
@@ -225,6 +235,7 @@ module.exports = {
   PROFILE_FIELD_NAMES,
   DEFAULT_SETTINGS,
   isPublishIntent,
+  isPublishable,
   isImageFile,
   isPdfFile,
   isAttachmentFile,

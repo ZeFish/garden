@@ -126,7 +126,8 @@ function stampOnlineMeta(fm, { created, modified, visibility } = {}) {
   if (!isPublishIntent(fm)) set("publish", true);
   if (fm.created == null || fm.created === "") set("created", vaultDate(created ?? Date.now()));
   if (fm.modified == null || fm.modified === "") set("modified", vaultDate(modified ?? Date.now()));
-  if (fm.visibility == null || fm.visibility === "") set("visibility", visibility || "public");
+  // Visibility is never assumed: only a value that came from the garden is stamped.
+  if ((fm.visibility == null || fm.visibility === "") && visibility) set("visibility", visibility);
   return changed;
 }
 

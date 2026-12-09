@@ -1,7 +1,7 @@
 "use strict";
 
 const obsidian_1 = require("obsidian");
-const { isPublishIntent } = require("../../constants.js");
+const { isPublishIntent, isPublishable } = require("../../constants.js");
 const {
   getNoteFrontmatter,
   getNoteFrontmatterAsync,
@@ -126,7 +126,7 @@ class PublishStatusFeature {
     // Without a connected account nothing can be published, whatever the note says.
     if (!this.plugin.settings.apiKey) return "disconnected";
     const fm = frontmatter || {};
-    const wantsPublish = isPublishIntent(fm);
+    const wantsPublish = isPublishable(fm);
     const isConfirmedOnline =
       !!fm["garden-url"] ||
       !!fm.url_public ||
@@ -195,7 +195,7 @@ class PublishStatusFeature {
     this.checkingFiles.add(file.path);
     try {
       const fm = await getNoteFrontmatterAsync(this.app, file);
-      const wantsPublish = isPublishIntent(fm);
+      const wantsPublish = isPublishable(fm);
       const hasGardenUrl =
         fm["garden-url"] != null ||
         fm.url_public != null ||
