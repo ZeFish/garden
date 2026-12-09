@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from "vitest";
 import { actions as uploadActions } from "../actions";
 
-describe("Upload System Security & Protections", () => {
+describe("Editor uploadImage — Security & Protections", () => {
   it("rejects SVG files containing executable script tags", async () => {
     const maliciousSvg = '<svg><script>alert("XSS")</script></svg>';
     const file = new File([maliciousSvg], "attack.svg", { type: "image/svg+xml" });

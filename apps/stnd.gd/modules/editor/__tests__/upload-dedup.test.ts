@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from "vitest";
 import { actions } from "../actions";
 
-describe("Upload System Deduplication & Deterministic Keys", () => {
+describe("Editor uploadImage — Deduplication & Deterministic Keys", () => {
   it("skips R2 put and quota consumption if file already exists in bucket", async () => {
     const putMock = vi.fn();
     const mockBucket = {

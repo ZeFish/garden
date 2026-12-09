@@ -32,7 +32,7 @@ Every feature is encapsulated as a vertical slice: its routes, actions, UI compo
 | `cite` | Feature | `index.module.js` | — | — | `stnd:client` (SelectionToolbar), `launcher:action` (`::cite`), `selection:action` (Quote) | Floating text-selection toolbar, wikilink citation creation, and quote selection into new notes |
 | `continuity` | Feature | `index.module.js` | `/resume` | — | `scripts` (tracker), `launcher:action` (`::resume`) | Client-side last-page tracking and instant reading session resumption |
 | `domain-extended` | Feature | `index.module.js` | — | `./actions.ts` | — | Custom domain verification and Cloudflare for SaaS custom hostnames |
-| `editor` | Feature | `index.module.js` | `/writer/[...slug]` | — | — | Web writing environment, CodeMirror editor, and note editing interface |
+| `editor` | Feature | `index.module.js` | `/writer/[...slug]` | `./actions.ts` | — | Web writing environment, CodeMirror editor, note editing, and its own image upload (`uploadImage`, R2, dedup hashing) |
 | `export` | Feature | `index.module.js` | `/[...slug]/md`, `.md`, `.txt` | — | `launcher:action` (`::export*`) | Markdown file downloads and ZIP archives with attachments |
 | `gallery` | Feature | `index.module.js` | — | — | `scripts` (selection), `styles`, `note:render` (server hook) | Photo essay interaction, multi-photo selection rings, and batch ZIP downloads |
 | `guide` | Feature | `index.module.js` | `/guide`, `/guide/[...slug]` | — | — | User documentation, philosophy essays, and getting-started manual |
@@ -45,6 +45,5 @@ Every feature is encapsulated as a vertical slice: its routes, actions, UI compo
 | `raw` | Feature | `index.module.js` | `/[...slug]/raw` | — | `launcher:action` (`::raw`) | Minimal raw markdown browser view with correct content-type |
 | `rss` | Feature | `index.module.js` | `/rss.xml` | — | — | RSS 2.0 feed of published articles sourced from the author's vault |
 | `static` | Feature | `index.module.ts` | `/standard`, `/obsidian`, `/.well-known/*`, etc. | — | — | Fixed marketing pages and well-known protocol endpoints |
-| `upload-system` | Feature | `index.module.js` | — | `./actions.ts` | `stnd:client` (GlobalDropZone) | Global drag-and-drop file upload zone, R2 storage, dedup hashing |
 | `user-feed` | Feature | `index.module.ts` | `/feed/@[username].xml` | — | — | Dynamic per-gardener RSS feeds generated from published D1 notes |
 | `writer-toolbar` | Feature | `index.module.js` | — | — | `hooks: editor-toolbar` | Extension slot for modular editor toolbar buttons and controls |
