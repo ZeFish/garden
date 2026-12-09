@@ -9,13 +9,42 @@ export const prerender = false;
 
 import Base from "@modules/core/layouts/Base.astro";
 import Writer from "../layouts/Writer.astro";
+import AppSidebar, { type NavItem } from "@stnd/layout/AppSidebar.astro";
 import { Note } from "@modules/core/models/Note";
 import Log from "@stnd/log";
 
 const log = Log({ scope: "writer" });
 
 const { slug } = Astro.params;
-const { root } = Astro.locals;
+const { root, user } = Astro.locals;
+
+let sidebarItems: NavItem[] = [
+  { title: "New Note", url: "/writer", icon: "plus", group: "Workspace", order: 0 },
+];
+
+const ownerId = (user as any)?.raw?.id || (user as any)?.id;
+
+if (ownerId) {
+  try {
+    const { notes } = await Note.browse(root, {
+      ownerId,
+      visibility: "all",
+      limit: 100,
+    });
+    for (const n of notes) {
+      const noteSlug = n.raw.slug;
+      if (!noteSlug) continue;
+      sidebarItems.push({
+        title: n.raw.title || noteSlug,
+        url: `/writer/${noteSlug}`,
+        icon: "file-text",
+        group: n.raw.visibility === "private" ? "Private" : "Published",
+      });
+    }
+  } catch (e) {
+    log.warn("Failed to load notes for writer sidebar:", e);
+  }
+}
 
 let initialData: any = {
   content: "",
@@ -50,21 +79,43 @@ if (slug) {
 }
 ---
 <Base title={pageTitle} hideMenu={true} inlineStyle="background: var(--color-surface-sunken);--page-padding:0;--page-max-width:100%;--prose-width: 60rem;">
-    <main class="writer_page rhythm prose" >
-    <Writer class="feature mt-2" slug={slug} initialData={initialData} />
-    {
-      noteNotFound && (
-        <script is:inline>
-          window.dispatchEvent(
-            new CustomEvent("toast", {
-              detail: {
-                message: "Note not found or unavailable",
-                type: "error",
-              },
-            })
-          );
-        </script>
-      )
-    }
-  </main>
+  <div class="writer-shell">
+    <AppSidebar
+      items={sidebarItems}
+      brand="Writer"
+      brandHref="/writer"
+      storageKey="stnd:writer-sidebar"
+      defaultFolded={false}
+    />
+    <main class="writer_page rhythm prose">
+      <Writer class="feature mt-2" slug={slug} initialData={initialData} />
+      {
+        noteNotFound && (
+          <script is:inline>
+            window.dispatchEvent(
+              new CustomEvent("toast", {
+                detail: {
+                  message: "Note not found or unavailable",
+                  type: "error",
+                },
+              })
+            );
+          </script>
+        )
+      }
+    </main>
+  </div>
 </Base>
+
+<style>
+  .writer-shell {
+    display: flex;
+    min-height: 100dvh;
+    width: 100%;
+  }
+
+  main {
+    flex: 1;
+    min-width: 0;
+  }
+</style>

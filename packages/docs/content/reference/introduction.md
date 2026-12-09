@@ -118,4 +118,3 @@ When coding in Zed, look up your goal in the left column to jump straight to the
 | [`@stnd/utils`](/manual/reference/utils) | Internal | Isomorphic TypeScript/JavaScript helpers (`slugify`, date formatting, schema validation). |
 | [`@stnd/art`](/manual/reference/art) | Active | Deterministic seed-based generative art components (`Avatar`, `ArtButton`, `IdentityProvider`) in Svelte 5. |
 | [`@stnd/workshop`](/manual/reference/workshop) | Active | Design workshop to edit tokens live (`]`) and baseline grid overlay (`Shift+Cmd+D`). |
-| [`@stnd/ai`](/manual/reference/ai) | *Paused* | OpenRouter client (paused — prefer `@stnd/docs` or native Cloudflare Workers AI). |
