@@ -37,3 +37,16 @@ describe("conformance with the shared core (the same cases the CLI runs)", () =>
     for (const c of cases.noteDate) assert.equal(vaultDate(new Date(c.ms).getTime()), c.text);
   });
 });
+
+describe("the plugin reaches the shared rules", () => {
+  it("for dates, comparison and files in the front matter", () => {
+    for (const name of ["newerSide", "parseNoteDate", "comparableText", "findAttachments", "isLocalTarget", "mapFrontmatterFiles", "parseFrontmatter"]) {
+      assert.equal(typeof core[name], "function", name);
+    }
+    assert.equal(core.newerSide({ mtimeMs: 1, modifiedMs: 5 * 60000 }, { updated_at: "1970-01-01T00:00:00Z", modifiedMs: 0 }), "local");
+    assert.equal(
+      core.mapFrontmatterFiles("---\ngarden-favicon: ./f.png\n---\n", () => "/cdn/x.png"),
+      "---\ngarden-favicon: /cdn/x.png\n---\n",
+    );
+  });
+});

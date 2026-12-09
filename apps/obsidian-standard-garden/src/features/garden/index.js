@@ -12,6 +12,7 @@ const {
   isAttachmentFile,
   getMimeType,
 } = require("../../constants");
+const core = require("../../core.js");
 const { StndConfirmModal } = require("./modals/confirm-modal");
 const { SyncJournal } = require("./journal");
 const { SyncJournalModal } = require("./modals/journal-modal");
@@ -733,11 +734,78 @@ class GardenFeature {
   // True when the note is identical to its online copy AND nothing it embeds
   // (image, attachment, transcluded note) changed since we last synced it. Pure
   // local work — no image checks, no network.
+  // Which side holds the newer edit, by the same rule as the `garden` command:
+  // the note's own `modified` date decides; the file date against the server's
+  // is only a fallback for a note without one. "unknown" is a tie.
+  async newerSide(file, remoteNote) {
+    const fm = this.app.metadataCache.getFileCache(file)?.frontmatter || {};
+    const remoteFm =
+      typeof remoteNote?.content === "string" ? core.parseFrontmatter(remoteNote.content) : {};
+    return core.newerSide(
+      { mtimeMs: file.stat?.mtime || 0, modifiedMs: core.parseNoteDate(fm.modified) },
+      {
+        updated_at: remoteNote?.updated_at,
+        modifiedMs: core.parseNoteDate(remoteFm.modified),
+      },
+    );
+  }
+
+  // True when the garden's copy is the newer one. A tie is NOT newer: the
+  // server's own stale check (base_hash) still protects an online edit.
+  async remoteIsNewer(file, remoteNote) {
+    return (await this.newerSide(file, remoteNote)) === "online";
+  }
+
+  // The keys the garden owns (address, identity), as it gives them. Written as
+  // they are; the plugin builds none of them when the garden provides them.
+  applyOwnedFrontmatter(fm, source) {
+    const owned = source?.frontmatter;
+    if (!owned || typeof owned !== "object") return false;
+    Object.assign(fm, owned);
+    return true;
+  }
+
+  // SHA-256 of every file a note embeds, found the way Obsidian finds it, so the
+  // text can be compared with the garden's copy by content, not by name.
+  async fileKeysFor(file, raw) {
+    const keys = new Map();
+    for (const ref of core.findAttachments(raw)) {
+      if (!core.isLocalTarget(ref.target)) continue;
+      const dest = this.app.metadataCache.getFirstLinkpathDest(ref.target.split("#")[0], file.path);
+      if (!dest) continue;
+      const cached = this.attachmentCache?.get(dest.path);
+      const st = dest.stat || {};
+      if (cached && cached.mtime === st.mtime && cached.size === st.size && cached.contentHash) {
+        keys.set(ref.raw, cached.contentHash);
+        continue;
+      }
+      const bytes = await this.app.vault.readBinary(dest);
+      const digest = await crypto.subtle.digest("SHA-256", bytes);
+      const sha = Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, "0")).join("");
+      this.attachmentCache?.set(dest.path, { ...(cached || {}), mtime: st.mtime, size: st.size, contentHash: sha });
+      keys.set(ref.raw, sha);
+    }
+    return keys;
+  }
+
   async isUnchangedSinceSync(file, raw, remoteNote) {
     if (typeof remoteNote?.content !== "string") return false;
     const resolved = raw.includes("![[")
       ? await this.resolveNoteTransclusions(raw, file)
       : raw;
+    // The shared rule first: the same words and the same files, by content.
+    // Dates, the garden's own lines and the way a file is written do not count.
+    try {
+      const keys = await this.fileKeysFor(file, resolved);
+      if (
+        core.comparableText(resolved, { localKey: (ref) => keys.get(ref.raw) ?? null }) ===
+        core.comparableText(remoteNote.content)
+      ) {
+        return true;
+      }
+    } catch (err) {
+      console.warn("Standard: shared comparison failed, using the plugin's own", err);
+    }
     if (
       canonicalForSync(resolved, remoteNote.slug) !==
       canonicalForSync(remoteNote.content, remoteNote.slug)
@@ -773,8 +841,7 @@ class GardenFeature {
       if (task.type === "remote_only") {
         add(task, "create", task.slug);
       } else if (task.type === "local_draft_remote_exists") {
-        const remoteMtime = new Date(remoteNote.updated_at).getTime() || 0;
-        if (twoWay && remoteMtime > (file.stat?.mtime || 0) + 5000) {
+        if (twoWay && (await this.remoteIsNewer(file, remoteNote))) {
           add(task, "pull", "online edit is newer; note is set to publish");
         } else {
           add(task, "remove", `/${remoteNote?.slug || task.slug} — this note is a draft here`, false);
@@ -789,7 +856,7 @@ class GardenFeature {
           const raw = await this.app.vault.read(file);
           if (await this.isUnchangedSinceSync(file, raw, remoteNote)) {
             upToDate++;
-          } else if (twoWay && (new Date(remoteNote.updated_at).getTime() || 0) > (file.stat?.mtime || 0) + 5000) {
+          } else if (twoWay && (await this.remoteIsNewer(file, remoteNote))) {
             add(task, "pull", "online copy is newer");
           } else {
             add(task, "update", `/${remoteNote.slug}`);
@@ -1076,11 +1143,8 @@ class GardenFeature {
                     modal.recordResult("failed", file.basename, this.lastError || "Publish error");
                   }
                 } else {
-                  // In 2-way mode, compare mtimes
-                  const localMtime = file.stat?.mtime || 0;
-                  const remoteMtime = new Date(remoteNote.updated_at).getTime() || 0;
-
-                  if (remoteMtime > localMtime + 5000) {
+                  // In 2-way mode the note's own `modified` date decides (shared rule)
+                  if (await this.remoteIsNewer(file, remoteNote)) {
                     // Pull! Update local content
                     await this.app.vault.modify(file, restorePassword(await this.app.vault.read(file), remoteNote.content));
                     this.rememberHash(remoteNote.nano_id, remoteNote.hash);
@@ -1108,14 +1172,10 @@ class GardenFeature {
           
           else if (task.type === "local_draft_remote_exists") {
             const { file, remoteNote } = task;
-            const localMtime = file.stat?.mtime || 0;
-            const remoteMtime = new Date(remoteNote.updated_at).getTime() || 0;
-
             // En 1way le local fait autorité : un brouillon local dépublie, point.
             // Seul le 2way permet à une édition distante plus récente de l'emporter.
             const remoteMayWin =
-              isTwoWay(this.plugin.settings) &&
-              remoteMtime > localMtime + 5000;
+              isTwoWay(this.plugin.settings) && (await this.remoteIsNewer(file, remoteNote));
 
             if (remoteMayWin) {
               // Remote edit wins: Pull remote change and mark publish: true
@@ -1125,9 +1185,9 @@ class GardenFeature {
                 // and the garden sort key.
                 if (!isPublishIntent(fm)) fm.publish = true;
                 if ("status" in fm) delete fm.status;
-                fm["garden-url"] = this.getLiveUrl(file);
-                if (remoteNote.nano_id) {
-                  fm["garden-short"] = `https://stnd.gd/${remoteNote.nano_id}`;
+                if (!this.applyOwnedFrontmatter(fm, remoteNote)) {
+                  fm["garden-url"] = this.getLiveUrl(file);
+                  if (remoteNote.nano_id) fm["garden-short"] = `https://stnd.gd/${remoteNote.nano_id}`;
                 }
                 if (fm.created != null && remoteNote.created_at) {
                   fm.created = remoteNote.created_at;
@@ -1192,11 +1252,11 @@ class GardenFeature {
               // and the garden sort key.
               if (!isPublishIntent(fm)) fm.publish = true;
               if ("status" in fm) delete fm.status;
-              fm["garden-url"] = this.getLiveUrl(file);
-              fm.permalink = remoteNote.slug;
-              if (remoteNote.nano_id) {
-                fm["garden-short"] = `https://stnd.gd/${remoteNote.nano_id}`;
+              if (!this.applyOwnedFrontmatter(fm, remoteNote)) {
+                fm["garden-url"] = this.getLiveUrl(file);
+                if (remoteNote.nano_id) fm["garden-short"] = `https://stnd.gd/${remoteNote.nano_id}`;
               }
+              fm.permalink = remoteNote.slug;
               if (fm.created != null && remoteNote.created_at) {
                 fm.created = remoteNote.created_at;
               }
@@ -1324,12 +1384,14 @@ class GardenFeature {
       for (const { remoteNote, file } of remoteMatchedLocal) {
         await this.app.fileManager.processFrontMatter(file, (fm) => {
           if ("status" in fm) delete fm.status;
-          if (!fm["garden-url"]) fm["garden-url"] = this.getLiveUrl(file);
+          if (!this.applyOwnedFrontmatter(fm, remoteNote)) {
+            if (!fm["garden-url"]) fm["garden-url"] = this.getLiveUrl(file);
+            if (remoteNote.nano_id && !fm["garden-short"]) {
+              fm["garden-short"] = `https://stnd.gd/${remoteNote.nano_id}`;
+            }
+          }
           if (!fm.permalink && remoteNote.slug && remoteNote.slug !== slugify(file.basename)) {
             fm.permalink = remoteNote.slug;
-          }
-          if (remoteNote.nano_id && !fm["garden-short"]) {
-            fm["garden-short"] = `https://stnd.gd/${remoteNote.nano_id}`;
           }
           if (fm.created != null && remoteNote.created_at) {
             fm.created = remoteNote.created_at;
@@ -1379,11 +1441,11 @@ class GardenFeature {
           await this.app.fileManager.processFrontMatter(file, (fm) => {
             if (!isPublishIntent(fm)) fm.publish = true;
             if ("status" in fm) delete fm.status;
-            fm["garden-url"] = this.getLiveUrl(file);
-            fm.permalink = remoteNote.slug;
-            if (remoteNote.nano_id) {
-              fm["garden-short"] = `https://stnd.gd/${remoteNote.nano_id}`;
+            if (!this.applyOwnedFrontmatter(fm, remoteNote)) {
+              fm["garden-url"] = this.getLiveUrl(file);
+              if (remoteNote.nano_id) fm["garden-short"] = `https://stnd.gd/${remoteNote.nano_id}`;
             }
+            fm.permalink = remoteNote.slug;
             stampOnlineMeta(fm, {
               created: remoteNote.created_at,
               modified: remoteNote.updated_at,
@@ -2094,6 +2156,32 @@ class GardenFeature {
       result = result.replaceAll(match[0], `![${match[1]}](${cdnUrl})`);
     }
 
+    // Files named in the front matter (garden-favicon, garden-brand, a cover…):
+    // hosted like an embed, and the note carries the garden's own /cdn/ address.
+    // Same rule as the `garden` command; no key is named here.
+    const fmLocal = [];
+    core.mapFrontmatterFiles(result, (f) => {
+      if (core.isLocalTarget(f.target)) fmLocal.push(f);
+      return null;
+    });
+    const fmAddress = new Map();
+    for (const f of fmLocal) {
+      if (fmAddress.has(f.value)) continue;
+      const name = f.target.split(/[?#]/)[0];
+      const vaultFile =
+        this.app.metadataCache.getFirstLinkpathDest(name, sourceFile.path) ||
+        this.app.metadataCache.getFirstLinkpathDest(name.split("/").pop(), sourceFile.path);
+      const cdnUrl = vaultFile ? await uploadVaultFile(vaultFile) : null;
+      if (cdnUrl) {
+        fmAddress.set(f.value, new URL(cdnUrl).pathname);
+      } else if (stats?.failedImages) {
+        stats.failedImages.push({ name: f.target, detail: `front matter ${f.key}: file not found or not uploaded` });
+      }
+    }
+    if (fmAddress.size) {
+      result = core.mapFrontmatterFiles(result, (f) => fmAddress.get(f.value) ?? null);
+    }
+
     return result;
   }
 
@@ -2221,9 +2309,9 @@ class GardenFeature {
         delete fm.url_public;
         // Verrouiller le slug utilisé pour ce publish
         if (storedSlug !== "") fm.permalink = storedSlug;
-        fm["garden-url"] = this.buildLiveUrlForSlug(storedSlug);
-        if (data && data.nano_id) {
-          fm["garden-short"] = `https://stnd.gd/${data.nano_id}`;
+        if (!this.applyOwnedFrontmatter(fm, data)) {
+          fm["garden-url"] = this.buildLiveUrlForSlug(storedSlug);
+          if (data && data.nano_id) fm["garden-short"] = `https://stnd.gd/${data.nano_id}`;
         }
         // T29: Ne plus injecter de clés temporelles de force si l'utilisateur ne les utilise pas
         stampOnlineMeta(fm); // no-op once readStamped() has run; covers the precalculated-content path
@@ -2493,8 +2581,6 @@ class GardenFeature {
       const remoteData = await response.json();
       const remoteContent = remoteData.content || "";
       const remoteHash = remoteData.hash;
-      const remoteMtime = remoteData.updated_at ? new Date(remoteData.updated_at).getTime() : 0;
-
       this.noteStatsCache.set(file.path, {
         views: remoteData.views || 0,
         citations: Array.isArray(remoteData.citations) ? remoteData.citations : [],
@@ -2554,8 +2640,7 @@ class GardenFeature {
       }
 
       // Comparer les timestamps
-      const localMtime = file.stat.mtime;
-      if (remoteMtime > localMtime + 5000) {
+      if (await this.remoteIsNewer(file, remoteData)) {
         return { status: "outdated", remoteContent };
       } else {
         return { status: "changed" };

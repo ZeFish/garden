@@ -4,7 +4,7 @@
 export { parseFrontmatter, updateFrontmatter, extractShortId } from "./frontmatter.js";
 export { VISIBILITIES, publishState } from "./rules.js";
 export { resolveNoteSlug, fileNameForSlug } from "./identity.js";
-export { TOLERANCE_MS, planSync, serverFields } from "./plan.js";
+export { TOLERANCE_MS, newerSide, planSync, serverFields } from "./plan.js";
 export { noteDate, missingDates } from "./stamp.js";
 export { comparableText, hasLocalImages, parseNoteDate } from "./compare.js";
 export {
