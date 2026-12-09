@@ -405,7 +405,8 @@ class GardenFeature {
       const fm = this.app.metadataCache.getFileCache(file)?.frontmatter || {};
       const slug = resolveNoteSlug(fm, file.basename, { wire: true });
 
-      const isPublishedLocal = isPublishIntent(fm);
+      // Only a note the garden can take (publish: and visibility:) counts as published here.
+      const isPublishedLocal = isPublishable(fm);
       const remoteNote = findRemoteForLocal(file, fm);
 
       if (isPublishedLocal) {
@@ -1500,22 +1501,17 @@ class GardenFeature {
       const itemsToPrune = [];
       const handledFiles = new Set();
 
-      // 1. Examiner les notes en ligne : si la note locale est brouillon ou inexistante
+      // 1. Examiner les notes en ligne. Une note en ligne sans fichier local n'est
+      // jamais proposée au retrait : `sync` la télécharge. Seule une note locale
+      // qui n'a pas publish: ET visibility: est proposée.
       for (const remoteNote of remoteNotes) {
         const localFile = localIndex.findMatchForRemote(remoteNote);
         const slug = remoteNote.slug || "~root";
 
-        if (!localFile) {
-          itemsToPrune.push({
-            slug,
-            title: remoteNote.title || remoteNote.slug || "Sans titre",
-            file: null,
-            reason: "orphan",
-          });
-        } else {
+        if (localFile) {
           handledFiles.add(localFile);
           const fm = this.app.metadataCache.getFileCache(localFile)?.frontmatter || {};
-          if (!isPublishIntent(fm)) {
+          if (!isPublishable(fm)) {
             itemsToPrune.push({
               slug,
               title: localFile.basename,
@@ -1530,7 +1526,7 @@ class GardenFeature {
       for (const file of files) {
         if (handledFiles.has(file)) continue;
         const fm = this.app.metadataCache.getFileCache(file)?.frontmatter || {};
-        if (!isPublishIntent(fm) && (fm["garden-url"] || fm["garden-short"])) {
+        if (!isPublishable(fm) && (fm["garden-url"] || fm["garden-short"])) {
           const slug = resolveNoteSlug(fm, file.basename, { wire: true });
 
           itemsToPrune.push({
