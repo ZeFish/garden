@@ -52,10 +52,31 @@ export function planSync(local, online) {
       ? { action: "blocked", path: note.rel, slug, title: note.title, reason: note.blocked }
       : { action, path: note.rel, slug, title: note.title, ...(reason ? { reason } : {}) };
 
+  // A copy of a note keeps its `garden-short`: two files then claim one online
+  // note. Sending either would overwrite the other's, so neither is touched.
+  const matchOf = (note) => (note.shortId && byId.get(note.shortId)) || bySlug.get(note.slug) || null;
+  const claims = new Map();
   for (const note of local) {
-    const match =
-      (note.shortId && byId.get(note.shortId)) || bySlug.get(note.slug) || null;
+    if (!publishState(note.fm).synced) continue;
+    const m = matchOf(note);
+    if (m) claims.set(m, [...(claims.get(m) || []), note.rel]);
+  }
+
+  for (const note of local) {
+    const match = matchOf(note);
     const { synced } = publishState(note.fm);
+    if (match && synced && claims.get(match).length > 1) {
+      matchedOnline.add(match.nano_id || slugOf(match));
+      actions.push({
+        action: "conflict",
+        path: note.rel,
+        slug: slugOf(match),
+        title: note.title,
+        reason: `shares its online note with ${claims.get(match).filter((p) => p !== note.rel).join(", ")}`,
+        duplicate: true,
+      });
+      continue;
+    }
 
     if (!match) {
       if (synced) actions.push(upload(note, note.slug, "create"));
@@ -149,7 +170,7 @@ export function withPolicy(actions, policy = "merge") {
   return actions
     .filter((a) => a.action !== "download")
     .map((a) => {
-      if (a.action !== "pull" && a.action !== "conflict") return a;
+      if ((a.action !== "pull" && a.action !== "conflict") || a.duplicate) return a;
       if (a.blockedReason) return { ...a, action: "blocked", reason: a.blockedReason };
       return { ...a, action: "update", reason: "this folder wins" };
     });

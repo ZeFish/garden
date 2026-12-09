@@ -183,7 +183,7 @@ export function createEngine({ folder, garden, policy = "merge" }) {
    * Carry out a plan. Each step reports itself; one failure does not stop the
    * others. The garden-owned front matter is written first, without touching a date.
    */
-  async function apply(thePlan, { onResult } = {}) {
+  async function apply(thePlan, { onResult, shouldStop } = {}) {
     const results = [];
     const report = (r) => {
       results.push(r);
@@ -203,6 +203,7 @@ export function createEngine({ folder, garden, policy = "merge" }) {
 
     const entryOf = new Map(thePlan.online.map((n) => [slugOf(n), n]));
     for (const a of thePlan.actions) {
+      if (shouldStop?.()) break;
       if (!["create", "update", "download", "pull"].includes(a.action)) continue;
       try {
         if (a.action === "download") {

@@ -939,389 +939,149 @@ class GardenFeature {
     }
   }
 
+  // The garden's own client, over Obsidian's request function (it has no CORS).
+  gardenClient() {
+    const { createGardenClient } = require("../../engine.js");
+    const fetchImpl = async (url, init = {}) => {
+      const res = await obsidian_1.requestUrl({
+        url,
+        method: init.method || "GET",
+        headers: init.headers || {},
+        body: init.body,
+        throw: false,
+      });
+      if (res.status === 401 && authFailureHandler) authFailureHandler();
+      return {
+        ok: res.status >= 200 && res.status < 300,
+        status: res.status,
+        statusText: "",
+        headers: { get: (k) => res.headers?.[String(k).toLowerCase()] ?? null },
+        json: async () => res.json,
+        text: async () => res.text,
+        arrayBuffer: res.arrayBuffer,
+      };
+    };
+    return createGardenClient({ apiUrl: this.plugin.settings.apiUrl, apiKey: this.plugin.settings.apiKey, fetchImpl });
+  }
+
+  // Every sync decision is made by the shared engine (the same code as the
+  // `garden` command); this only draws the preview and the progress.
+  makeEngine() {
+    const { createEngine } = require("../../engine.js");
+    const { createObsidianFolder } = require("./obsidian-folder.js");
+    return createEngine({
+      folder: createObsidianFolder(this.app, { listNotes: () => this.getPublishableFiles() }),
+      garden: this.gardenClient(),
+      policy: isTwoWay(this.plugin.settings) ? "merge" : "local",
+    });
+  }
+
   async runSyncAllPublished() {
-    if (!this.checkApiKeyAndShowModal()) {
-      return;
-    }
+    if (!this.checkApiKeyAndShowModal()) return;
     if (!(await this.ensureUsername())) return;
-    const files = this.getPublishableFiles();
-    const publishKey =
-      (this.plugin.settings.keyPrefix || "") + this.plugin.settings.publishKey;
 
     try {
-      // 1. Fetch remote list of published notes with content
-      const res = await fetchWithRetry(`${this.plugin.settings.apiUrl}/publish?includeContent=true`, {
-        method: "GET",
-        headers: { "x-api-key": this.plugin.settings.apiKey },
-      });
+      const engine = this.makeEngine();
+      const plan = await engine.plan();
+      const nameOf = (a) => (a.path ? a.path.split("/").pop().replace(/\.md$/, "") : a.slug);
+      const GROUP = { create: "publish", update: "update", pull: "pull", download: "create" };
+      const actions = plan.actions.filter((a) => GROUP[a.action]);
+      const problems = plan.actions.filter((a) => a.action === "conflict" || a.action === "blocked");
+      const upToDate = plan.actions.filter((a) => a.action === "current").length;
 
-      let remoteNotes = [];
-      if (res.ok) {
-        const data = await res.json();
-        remoteNotes = data.notes || [];
-      } else {
-        console.warn("Standard : Impossible de récupérer la liste distante pour la réconciliation.");
-      }
-
-      const state = await this.computeVaultState(remoteNotes);
-      let syncTasks = state.syncTasks;
-      const preview = state.preview;
-      this.remoteOnly = state.remoteOnly;
-      this.pendingSyncCount = state.pendingSyncCount;
-      this.plugin.panel?.render?.();
-      this.plugin.publishStatus?.refreshStatusBar?.();
-
-      if (syncTasks.length === 0) {
-        new obsidian_1.Notice("Standard: No notes to sync.");
+      if (actions.length === 0 && plan.fixes.length === 0) {
+        new obsidian_1.Notice(
+          problems.length
+            ? `Garden: nothing to sync. ${problems.length} note(s) need you: ${problems.map((p) => `${nameOf(p)} (${p.reason})`).slice(0, 3).join("; ")}`
+            : "Garden: everything is up to date.",
+        );
         return;
       }
 
-      // Show what is about to happen, and let the user trim it. Anything the
-      // preview did not list (identical notes) stays: it changes nothing.
-      if (preview.rows.length) {
-        const approved = await new Promise((resolve) =>
-          new SyncPreviewModal(this.app, preview.rows, preview.upToDate, resolve).open(),
-        );
+      let chosen = actions;
+      if (actions.length) {
+        const rows = actions.map((a) => ({
+          task: { name: nameOf(a), slug: a.slug, action: a },
+          group: GROUP[a.action],
+          detail: a.reason || "",
+          danger: false,
+          checked: true,
+        }));
+        const approved = await new Promise((resolve) => new SyncPreviewModal(this.app, rows, upToDate, resolve).open());
         if (!approved) {
-          new obsidian_1.Notice("Standard: sync cancelled, nothing was changed.");
+          new obsidian_1.Notice("Garden: sync cancelled, nothing was changed.");
           return;
         }
-        syncTasks = syncTasks.filter((t) => approved.has(t));
-      }
-      if (syncTasks.length === 0) {
-        new obsidian_1.Notice("Standard: nothing selected, nothing was changed.");
-        return;
+        // The modal hands back the tasks it was given.
+        chosen = rows.filter((r) => approved.has(r.task)).map((r) => r.task.action);
+        if (chosen.length === 0) {
+          new obsidian_1.Notice("Garden: nothing selected, nothing was changed.");
+          return;
+        }
       }
 
       const breakdown = {
-        toPublish:   syncTasks.filter(t => t.type === "local_published").length,
-        toUnpublish: syncTasks.filter(t => t.type === "local_draft_remote_exists").length,
-        toCreate:    syncTasks.filter(t => t.type === "remote_only").length,
+        toPublish: chosen.filter((a) => a.action === "create" || a.action === "update").length,
+        toUnpublish: 0,
+        toCreate: chosen.filter((a) => a.action === "download" || a.action === "pull").length,
       };
-      const modal = new SyncProgressModal(this.app, syncTasks.length, breakdown);
+      const modal = new SyncProgressModal(this.app, chosen.length, breakdown);
       modal.open();
-
-      // Every outcome the modal shows is also written to the journal. "skipped"
-      // (identical to the garden) is left out: only the run summary counts them.
-      const showResult = modal.recordResult.bind(modal);
-      modal.recordResult = (type, name, detail = "") => {
+      const record = (type, name, detail = "") => {
         if (type !== "skipped") this.journal.log(JOURNAL_EVENTS[type] || type, name, detail);
-        showResult(type, name, detail);
+        modal.recordResult(type, name, detail);
       };
-      this.journal.log("run-start", "", `${isTwoWay(this.plugin.settings) ? "two-way" : "push"}, ${syncTasks.length} action(s)`);
+      this.journal.log("run-start", "", `${isTwoWay(this.plugin.settings) ? "merge" : "local"}, ${chosen.length} action(s)`);
 
-      let synced = 0;
-      let pulled = 0;
-      let created = 0;
-      let unpublished = 0;
-      let skipped = 0;
-      let failed = 0;
+      const counts = { synced: 0, pulled: 0, created: 0, unpublished: 0, skipped: 0, failed: 0 };
       let i = 0;
-      const syncStats = {
-        imagesChecked: 0,
-        imagesReused: 0,
-        imagesUploaded: 0,
-        imagesFailed: 0,
-        failedImages: [],
-      };
-      const sessionVerifiedAttachments = new Set();
-      this._identity = null;
-      const identity = (this._identity = this.identityIndex());
-
-      for (const task of syncTasks) {
-        if (modal.cancelled) break;
-        modal.update({ index: i, current: task.name, synced, pulled, created, unpublished, skipped, failed });
-
-        if (modal.cancelled) break;
-
-        try {
-          // A file sharing its online identity with another is not pushed, not
-          // pulled into, and not used to unpublish: any of those would hit the
-          // other file's note.
-          const claimed = task.file ? identity.conflictFor(task.file) : null;
-          if (claimed) {
-            failed++;
-            modal.recordResult("failed", task.file.basename, IdentityIndex.describe(claimed));
-          } else if (task.type === "local_published") {
-            const { file, remoteNote } = task;
-            const fm = this.app.metadataCache.getFileCache(file)?.frontmatter || {};
-            const hasGardenUrl = fm["garden-url"] != null;
-
-            if (!remoteNote) {
-              // Deleted remotely!
-              if (hasGardenUrl) {
-                if (!isTwoWay(this.plugin.settings)) {
-                  // In 1-way mode, local wins: republish to remote
-                  const raw = await this.readStamped(file);
-                  const finalContent = await this.uploadContentImages(raw, file, true, syncStats, modal, sessionVerifiedAttachments);
-                  // Throttle : espacement minimum de 1100ms entre requêtes d'écriture (60/min)
-                  const elapsed = Date.now() - this.lastPublishTime;
-                  if (elapsed < 1100) await sleep(1100 - elapsed, modal);
-                  if (modal.cancelled) break;
-                  const result = await this.publishNote(file, true, finalContent);
-                  this.lastPublishTime = Date.now();
-                  if (result) {
-                    synced++;
-                    modal.recordResult("synced", file.basename);
-                  } else {
-                    failed++;
-                    modal.recordResult("failed", file.basename, this.lastError || "Publish error");
-                  }
-                } else {
-                  // In 2-way mode, delete locally (mark publish: false)
-                  await this.app.fileManager.processFrontMatter(file, (fm) => {
-                    fm[publishKey] = false;
-                    delete fm["garden-url"];
-                    // `garden-short` est écrit en même temps que `garden-url`
-                    // et doit partir avec lui : un lien court laissé derrière
-                    // pointe vers une page qui répond 404.
-                    delete fm["garden-short"];
-                  });
-                  unpublished++;
-                  modal.recordResult("unpublished", file.basename);
-                }
-              } else {
-                // New local note, push it!
-                const raw = await this.readStamped(file);
-                const finalContent = await this.uploadContentImages(raw, file, true, syncStats, modal, sessionVerifiedAttachments);
-                const elapsed = Date.now() - this.lastPublishTime;
-                if (elapsed < 1100) await sleep(1100 - elapsed, modal);
-                if (modal.cancelled) break;
-                const result = await this.publishNote(file, true, finalContent);
-                this.lastPublishTime = Date.now();
-                if (result) {
-                  synced++;
-                  modal.recordResult("synced", file.basename);
-                } else {
-                  failed++;
-                  modal.recordResult("failed", file.basename, this.lastError || "Publish error");
-                }
-              }
+      await engine.apply(
+        { ...plan, actions: chosen },
+        {
+          shouldStop: () => modal.cancelled,
+          onResult: (r) => {
+            const name = nameOf(r);
+            if (r.status === "failed") {
+              counts.failed++;
+              record("failed", name, r.error);
+            } else if (r.status === "skipped") {
+              counts.skipped++;
+              record("skipped", name, r.reason);
+            } else if (r.action === "download") {
+              counts.created++;
+              record("created", name);
+            } else if (r.action === "pull") {
+              counts.pulled++;
+              record("pulled", name);
             } else {
-              // Exists on both sides, compare content
-              const raw = await this.readStamped(file);
-
-              // Cheap check first: identical to the online copy (ignoring what
-              // the plugin itself writes) → nothing to upload, nothing to verify.
-              const unchanged = await this.isUnchangedSinceSync(file, raw, remoteNote);
-              const finalContent = unchanged
-                ? null
-                : await this.uploadContentImages(raw, file, true, syncStats, modal, sessionVerifiedAttachments);
-
-              let localHash = null;
-              if (!unchanged) {
-                const hashBuffer = await crypto.subtle.digest(
-                  "SHA-256",
-                  new TextEncoder().encode(finalContent)
-                );
-                const hashArray = Array.from(new Uint8Array(hashBuffer));
-                localHash = hashArray.map((b) => b.toString(16).padStart(2, "0")).join("");
-              }
-
-              if (unchanged || remoteNote.hash === localHash) {
-                if (!unchanged || (file.stat?.mtime || 0) > (this.plugin.settings.syncedAt?.[file.path] || 0)) {
-                  this.markSynced(file);
-                }
-                // Identical to the garden: its hash is the version we have seen.
-                this.rememberHash(remoteNote.nano_id, remoteNote.hash);
-                skipped++;
-                modal.recordResult("skipped", file.basename);
-              } else {
-                // Different content
-                if (!isTwoWay(this.plugin.settings)) {
-                  // In 1-way mode, local always wins: push local content to remote
-                  const elapsed = Date.now() - this.lastPublishTime;
-                  if (elapsed < 1100) await sleep(1100 - elapsed, modal);
-                  if (modal.cancelled) break;
-                  const result = await this.publishNote(file, true, finalContent);
-                  this.lastPublishTime = Date.now();
-                  if (result) {
-                    synced++;
-                    modal.recordResult("synced", file.basename);
-                  } else {
-                    failed++;
-                    modal.recordResult("failed", file.basename, this.lastError || "Publish error");
-                  }
-                } else {
-                  // In 2-way mode the note's own `modified` date decides (shared rule)
-                  if (await this.remoteIsNewer(file, remoteNote)) {
-                    // Pull! Update local content
-                    await this.app.vault.modify(file, restorePassword(await this.app.vault.read(file), remoteNote.content));
-                    this.rememberHash(remoteNote.nano_id, remoteNote.hash);
-                    pulled++;
-                    modal.recordResult("pulled", file.basename);
-                  } else {
-                    // Push! Update remote
-                    const elapsed = Date.now() - this.lastPublishTime;
-                    if (elapsed < 1100) await sleep(1100 - elapsed, modal);
-                    if (modal.cancelled) break;
-                    const result = await this.publishNote(file, true, finalContent);
-                    this.lastPublishTime = Date.now();
-                    if (result) {
-                      synced++;
-                      modal.recordResult("synced", file.basename);
-                    } else {
-                      failed++;
-                      modal.recordResult("failed", file.basename, this.lastError || "Publish error");
-                    }
-                  }
-                }
-              }
+              counts.synced++;
+              record("synced", name);
             }
-          } 
-          
-          else if (task.type === "local_draft_remote_exists") {
-            const { file, remoteNote } = task;
-            // En 1way le local fait autorité : un brouillon local dépublie, point.
-            // Seul le 2way permet à une édition distante plus récente de l'emporter.
-            const remoteMayWin =
-              isTwoWay(this.plugin.settings) && (await this.remoteIsNewer(file, remoteNote));
-
-            if (remoteMayWin) {
-              // Remote edit wins: Pull remote change and mark publish: true
-              await this.app.vault.modify(file, restorePassword(await this.app.vault.read(file), remoteNote.content));
-              await this.app.fileManager.processFrontMatter(file, (fm) => {
-                // Do not overwrite a date: `publish: 2026-08-07` is valid intent
-                // and the garden sort key.
-                if (!isPublishIntent(fm)) fm.publish = true;
-                if ("status" in fm) delete fm.status;
-                if (!this.applyOwnedFrontmatter(fm, remoteNote)) {
-                  fm["garden-url"] = this.getLiveUrl(file);
-                  if (remoteNote.nano_id) fm["garden-short"] = `https://stnd.gd/${remoteNote.nano_id}`;
-                }
-                if (fm.created != null && remoteNote.created_at) {
-                  fm.created = remoteNote.created_at;
-                }
-                if (fm.modified != null && remoteNote.updated_at) {
-                  fm.modified = remoteNote.updated_at;
-                }
-              });
-              this.rememberHash(remoteNote.nano_id, remoteNote.hash);
-              pulled++;
-              modal.recordResult("pulled", file.basename);
-            } else {
-              // Local draft wins: Keep draft locally, unpublish remotely
-              const targetSlug = task.remoteNote?.slug || task.slug;
-              const elapsed = Date.now() - this.lastPublishTime;
-              if (elapsed < 1100) await sleep(1100 - elapsed, modal);
-              if (modal.cancelled) break;
-              const ok = await this.unpublishNote(file, targetSlug);
-              this.lastPublishTime = Date.now();
-              if (ok) {
-                unpublished++;
-                modal.recordResult("unpublished", file.basename);
-              } else {
-                failed++;
-                modal.recordResult("failed", file.basename, this.lastError || "Unpublish error");
-              }
-            }
-          } 
-          
-          else if (task.type === "remote_only") {
-            const { remoteNote, slug } = task;
-            // Created online, pull and create local file
-            let safeTitle = (remoteNote.title || slug)
-              .replace(/[\\\/:\*\?"<>\|]/g, "-")
-              .trim();
-            if (!safeTitle) safeTitle = "Sans titre";
-
-            const finalPath = `${safeTitle}.md`;
-            // A local note already has this name but is not linked to the online
-            // one. Creating "Title (1).md" is how duplicates were made (the copy
-            // carries the online note's identity). Say what to do instead.
-            const linkedElsewhere = remoteNote.nano_id && identity.byNanoId.has(remoteNote.nano_id);
-            if (this.app.vault.getAbstractFileByPath(finalPath) || linkedElsewhere) {
-              failed++;
-              modal.recordResult(
-                "failed",
-                safeTitle,
-                linkedElsewhere
-                  ? `Already linked to ${identity.byNanoId.get(remoteNote.nano_id)[0].path}`
-                  : `"${finalPath}" exists locally but is not linked to this online note. ` +
-                      `Not creating a copy: add \`garden-short: https://stnd.gd/${remoteNote.nano_id}\` ` +
-                      `and \`permalink: ${remoteNote.slug}\` to it, or rename one of them.`,
-              );
-              i++;
-              modal.update({ index: i, current: task.name, synced, pulled, created, unpublished, skipped, failed });
-              continue;
-            }
-
-            const file = await this.app.vault.create(finalPath, remoteNote.content);
-            await this.app.fileManager.processFrontMatter(file, (fm) => {
-              // Do not overwrite a date: `publish: 2026-08-07` is valid intent
-              // and the garden sort key.
-              if (!isPublishIntent(fm)) fm.publish = true;
-              if ("status" in fm) delete fm.status;
-              if (!this.applyOwnedFrontmatter(fm, remoteNote)) {
-                fm["garden-url"] = this.getLiveUrl(file);
-                if (remoteNote.nano_id) fm["garden-short"] = `https://stnd.gd/${remoteNote.nano_id}`;
-              }
-              fm.permalink = remoteNote.slug;
-              if (fm.created != null && remoteNote.created_at) {
-                fm.created = remoteNote.created_at;
-              }
-              if (fm.modified != null && remoteNote.updated_at) {
-                fm.modified = remoteNote.updated_at;
-              }
-            });
-
-            this.rememberHash(remoteNote.nano_id, remoteNote.hash);
-            created++;
-            modal.recordResult("created", file.basename);
-          }
-        } catch (err) {
-          console.error(`Standard: Error syncing ${task.name}:`, err);
-          failed++;
-          modal.recordResult("failed", task.name);
-        }
-
-        i++;
-        modal.update({ index: i, current: task.name, synced, pulled, created, unpublished, skipped, failed });
-      }
-
-      this._identity = null;
-
-      // Notes réellement en ligne : on le demande au serveur. Une formule
-      // « liste d'avant + notes envoyées » compte les mises à jour comme des
-      // créations (47 envois dont 16 neufs : 149 affiché, 119 en ligne).
-      // null = on ne sait pas, et le rapport le dit.
-      let notesOnline = null;
-      try {
-        const live = await fetchWithRetry(`${this.plugin.settings.apiUrl}/publish`, {
-          method: "GET",
-          headers: { "x-api-key": this.plugin.settings.apiKey },
-        });
-        if (live.ok) notesOnline = countOnlineNotes(await live.json());
-      } catch (err) {
-        console.warn("Standard: could not count online notes after sync:", err);
-      }
+            i++;
+            modal.update({ index: i, current: name, ...counts });
+          },
+        },
+      );
 
       this.journal.log(
         "run-end",
         "",
-        `sent ${synced}, pulled ${pulled}, downloaded ${created}, unpublished ${unpublished}, unchanged ${skipped}, failed ${failed}, online ${notesOnline ?? "unknown"}`,
+        `sent ${counts.synced}, pulled ${counts.pulled}, downloaded ${counts.created}, unchanged ${upToDate}, failed ${counts.failed}`,
       );
-
       modal.done({
-        synced,
-        pulled,
-        created,
-        unpublished,
-        skipped,
-        failed,
-        notesOnline,
-        stats: syncStats,
+        ...counts,
+        skipped: upToDate + counts.skipped,
+        notesOnline: plan.onlineCount,
+        stats: { imagesChecked: 0, imagesReused: 0, imagesUploaded: 0, imagesFailed: 0, failedImages: [] },
       });
-
       await this.refreshRemoteOnly(true);
       new obsidian_1.Notice(
-        `Garden: sync ${modal.cancelled ? "cancelled" : "finished"}. ${synced + pulled + created + unpublished} action(s), ${skipped} unchanged, ${failed} failed.`,
+        `Garden: sync ${modal.cancelled ? "cancelled" : "finished"}. ${counts.synced + counts.pulled + counts.created} action(s), ${upToDate} unchanged, ${counts.failed} failed.`,
       );
     } catch (err) {
-      this._identity = null;
-      console.error("Standard: Batch sync error:", err);
+      console.error("Standard: sync error:", err);
       this.journal.log("run-error", "", err?.message || String(err));
-      new obsidian_1.Notice("Standard: Sync failed.");
+      new obsidian_1.Notice(`Garden: sync failed. ${err?.message || ""}`.trim());
     }
   }
 

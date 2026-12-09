@@ -27,7 +27,7 @@ test("missing dates are added from the file; written ones are kept", () => {
   assert.equal(noteDate(created), "2026-01-01 09:00");
 });
 
-import { comparableText, hasLocalImages, parseNoteDate, planSync } from "../src/core/index.js";
+import { comparableText, hasLocalImages, parseNoteDate, planSync, withPolicy } from "../src/core/index.js";
 
 test("text compares equal across the differences two tools introduce", () => {
   const local = "---\ntitle: A\ngarden-url: https://francisfontaine.com/a\n---\n\nHello ![[pic one.jpg]]  \r\n";
@@ -77,4 +77,13 @@ test("front matter the garden owns is written as given; what already matches is 
   ]);
   assert.deepEqual(serverFields([mk({ "garden-url": "https://standard.garden/@f/a", "garden-new": "x" })], o), []);
   assert.deepEqual(serverFields([note({ shortId: "n1", fm: { publish: false } })], o), []);
+});
+
+test("two files that claim one online note are both a conflict, never sent", () => {
+  const a = note({ rel: "a.md", shortId: "n1", text: "x", mtimeMs: 9000 });
+  const b = note({ rel: "copy.md", shortId: "n1", text: "y", mtimeMs: 9000 });
+  const plan = planSync([a, b], [onl({ text: "z" })]);
+  assert.deepEqual(plan.map((x) => x.action), ["conflict", "conflict"]);
+  assert.match(plan[0].reason, /shares its online note with copy\.md/);
+  assert.equal(withPolicy(plan, "local").filter((x) => x.action === "update").length, 0);
 });
