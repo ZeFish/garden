@@ -72,7 +72,7 @@ Tools are called over MCP and named in llms.txt. Relative URLs resolve against t
 - `@stnd/cli` templates `blog` and `garden`: their posts and pages (`modules/*/agents.js`).
 - `apps/stnd.build`:
   - the manual declares its pages, one provider per chapter;
-  - `modules/mcp` declares `@stnd/mcp`'s `frameworkProvider`;
+  - `modules/mcp` declares `@stnd/docs`'s `frameworkProvider`;
   - `@stnd/modules/mcp` declares its own endpoint.
 
 ## Tasks

@@ -14,7 +14,7 @@ import { lintMarkdown } from "./auditors/markdown-auditor.js";
 
 export function createServer() {
   const server = new McpServer({
-    name: "@stnd/mcp",
+    name: "@stnd/docs",
     version: "0.1.0"
   });
 

@@ -70,7 +70,7 @@ This module declares its own endpoint (`agents.js`): a resource with a `url` and
 
 ## Consumers
 
-- `apps/stnd.build`: declares `@stnd/mcp`'s `frameworkProvider` (the framework's laws, tokens, utilities, linters) and the manual's pages (readable as Markdown).
+- `apps/stnd.build`: declares `@stnd/docs`'s `frameworkProvider` (the framework's laws, tokens, utilities, linters) and the manual's pages (readable as Markdown).
 
 ## Tasks
 

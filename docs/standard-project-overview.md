@@ -489,7 +489,7 @@ The page (shipped July 2026) is a design homage to 1970s graphic-standards manua
 
 The Manual is a published site with sections for Philosophy, Standards, System, Modules, Cookbook, Reference, CSS, Components, Layouts and Diagnostics, with search. Content sources:
 
-- **Hand-written books and guides** in `modules/manual/content/` (58 Markdown pages).
+- **Hand-written books and guides** in `packages/docs/content/` (58 Markdown pages).
 - **Reference pages generated live** from each package's own README, and CSS, component and layout pages read from the source that defines them, so they cannot drift from what ships. (A smoke test validates this corpus and parses the token docs.)
 
 The **Standard::\* norm books** define *what must be true* independent of any implementation:
@@ -803,10 +803,10 @@ Profile-note keys: `garden-domain`, `garden-brand`, `garden-favicon`, `garden-av
 | The framework map and package registry | `packages/README.md` |
 | The module manifest schema and hooks | `packages/modules/README.md`, `packages/core/README.md` |
 | The design system | `packages/styles/README.md`, `packages/themes/README.md` |
-| The Manual's sources | `apps/stnd.build/modules/manual/content/` |
+| The Manual's sources | `packages/docs/content/` |
 | The Guide's sources | `apps/stnd.gd/modules/guide/content/` |
 | The Obsidian plugin | `apps/obsidian-standard-garden/` |
-| Architecture decisions and chronology | `apps/stnd.build/modules/manual/content/philosophy/history-and-decisions.md` |
+| Architecture decisions and chronology | `packages/docs/content/philosophy/history-and-decisions.md` |
 
 ### 11.5 Live addresses
 

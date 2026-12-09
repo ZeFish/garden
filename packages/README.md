@@ -224,7 +224,7 @@ Every package remains self-documenting through its own `README.md`; this table i
 | `@stnd/layout` | Base layouts: document meta wraps, base frames, and encryption envelopes. | [README](layout/README.md) |
 | `@stnd/loader` | Astro content loader helpers and vault sync integrations. | [README](loader/README.md) |
 | `@stnd/log` | Scoped, colorful console logging utility for server and browser environments. | [README](log/README.md) |
-| `@stnd/mcp` | Model Context Protocol server exposing laws, hooks, CSS tokens, HTML utilities, and compliance audits for AI and humans. | [README](mcp/README.md) |
+| `@stnd/docs` | The framework's documentation: the manual's Markdown corpus, plus its MCP provider and stdio server (laws, hooks, CSS tokens, HTML utilities, compliance audits). | [README](docs/README.md) |
 | `@stnd/modules` | Core module loaders, vertical slice metadata, and hook components. | [README](modules/README.md) |
 | `@stnd/press` | Markdown renderer and classical typography adjustments. | [README](press/README.md) |
 | `@stnd/server` | Server context: CORS middleware, HTTP errors, standard models, and i18n detection. | [README](server/README.md) |

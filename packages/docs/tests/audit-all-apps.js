@@ -16,7 +16,7 @@ const apps = [
 ];
 
 console.log("=================================================================");
-console.log("  STANDARD FRAMEWORK MULTI-APP ARCHITECTURAL AUDIT (@stnd/mcp)  ");
+console.log("  STANDARD FRAMEWORK MULTI-APP ARCHITECTURAL AUDIT (@stnd/docs)  ");
 console.log("=================================================================\n");
 
 const overallResults = [];

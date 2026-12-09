@@ -31,7 +31,7 @@ flowchart TD
     E1["@stnd/launcher<br><i>Cmd+K command palette & shortcuts</i>"]
     E2["@stnd/icon & @stnd/fonts<br><i>130+ SVG icons, Lottie, self-hosted fonts</i>"]
     E3["@stnd/cloudflare & @stnd/account<br><i>D1 SQLite, R2 storage, Better-Auth</i>"]
-    E4["@stnd/mcp & @stnd/cli<br><i>AI Law verification & CLI scaffolding</i>"]
+    E4["@stnd/docs & @stnd/cli<br><i>AI Law verification & CLI scaffolding</i>"]
   end
 
   subgraph C3["CIRCLE 3: SATELLITES & PLUMBING (12 Specialized Packages)"]
@@ -74,7 +74,7 @@ When coding in Zed, look up your goal in the left column to jump straight to the
 | **Authenticate users** with Better-Auth sessions | [`@stnd/account`](/manual/reference/account) | [`@stnd/account`](/manual/reference/account) |
 | **Share reactive state across Astro islands** (`localStorage` backed) | [`@stnd/store`](/manual/reference/store) | [`@stnd/store`](/manual/reference/store) |
 | **Emit structured logs or fatal diagnostic errors** (Law #7) | [`@stnd/log`](/manual/reference/log) | [`@stnd/log`](/manual/reference/log) |
-| **Verify the Laws & lint markup from Claude / Cursor / Zed** | [`@stnd/mcp`](/manual/reference/mcp) | [MCP Specification](/manual/system/mcp) |
+| **Verify the Laws & lint markup from Claude / Cursor / Zed** | [`@stnd/docs`](/manual/reference/docs) | [MCP Specification](/manual/system/mcp) |
 
 ---
 
@@ -101,7 +101,7 @@ When coding in Zed, look up your goal in the left column to jump straight to the
 | [`@stnd/fonts`](/manual/reference/fonts) | Typography | Self-hosted variable and editorial font families with zero external network requests. |
 | [`@stnd/cloudflare`](/manual/reference/cloudflare) | Edge Runtime | Cloudflare Workers/Pages bindings for D1, R2, KV, Images, and immutable cache headers. |
 | [`@stnd/account`](/manual/reference/account) | Authentication | User identity, session management, and magic-link auth built on Better-Auth. |
-| [`@stnd/mcp`](/manual/reference/mcp) | AI Verification | Local stdio and remote HTTP (`stnd.build/api/mcp`) MCP server for Law verification and markup linting. |
+| [`@stnd/docs`](/manual/reference/docs) | AI Verification | Local stdio and remote HTTP (`stnd.build/api/mcp`) MCP server for Law verification and markup linting. |
 | [`@stnd/cli`](/manual/reference/cli) | Tooling | `stnd` CLI for scaffolding new projects and running structural diagnostics. |
 
 ### Circle 3 — Specialized Satellites & Internal Plumbing
@@ -118,4 +118,4 @@ When coding in Zed, look up your goal in the left column to jump straight to the
 | [`@stnd/utils`](/manual/reference/utils) | Internal | Isomorphic TypeScript/JavaScript helpers (`slugify`, date formatting, schema validation). |
 | [`@stnd/art`](/manual/reference/art) | Active | Deterministic seed-based generative art components (`Avatar`, `ArtButton`, `IdentityProvider`) in Svelte 5. |
 | [`@stnd/workshop`](/manual/reference/workshop) | Active | Design workshop to edit tokens live (`]`) and baseline grid overlay (`Shift+Cmd+D`). |
-| [`@stnd/ai`](/manual/reference/ai) | *Paused* | OpenRouter client (paused — prefer `@stnd/mcp` or native Cloudflare Workers AI). |
+| [`@stnd/ai`](/manual/reference/ai) | *Paused* | OpenRouter client (paused — prefer `@stnd/docs` or native Cloudflare Workers AI). |

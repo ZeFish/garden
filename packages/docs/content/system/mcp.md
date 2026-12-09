@@ -1,5 +1,5 @@
 ---
-title: Model Context Protocol (@stnd/mcp)
+title: Model Context Protocol (@stnd/docs)
 order: 4
 permalink: system/mcp
 description: How the Standard Model Context Protocol server connects AI agents and developers to framework laws, design tokens, HTML utilities, and architectural linters.
@@ -8,9 +8,9 @@ tags:
   - manual
 ---
 
-# Model Context Protocol (`@stnd/mcp`)
+# Model Context Protocol (`@stnd/docs`)
 
-`@stnd/mcp` is the official Model Context Protocol server for the Standard framework. It acts as an active bridge between the repository invariants and modern AI coding assistants (such as Antigravity, Cursor, Windsurf, Claude Code, and Zed), ensuring that code generation is guided by verified design tokens, semantic utility classes, unified hook contracts, and automated architectural audits.
+`@stnd/docs` is the official Model Context Protocol server for the Standard framework. It acts as an active bridge between the repository invariants and modern AI coding assistants (such as Antigravity, Cursor, Windsurf, Claude Code, and Zed), ensuring that code generation is guided by verified design tokens, semantic utility classes, unified hook contracts, and automated architectural audits.
 
 ---
 
@@ -18,7 +18,7 @@ tags:
 
 Large Language Models have been trained on millions of generic web applications. By default, they tend to reach for outdated or conflicting patterns: adding `.primary` or `.btn-primary` classes, writing raw hex codes (`#3b82f6`) in CSS, inventing arbitrary token names, scattering direct database calls across `.astro` templates, or importing sibling modules across vertical boundaries.
 
-`@stnd/mcp` eliminates this cognitive drift by providing:
+`@stnd/docs` eliminates this cognitive drift by providing:
 1. **Dynamic Token Introspection:** Real-time extraction of the 380+ active design tokens directly from `packages/styles/_standard-*.scss`.
 2. **HTML Utilities & Component Vocabulary:** Live catalog of the Swiss grid, hybrid spacing, flexbox helpers, and button/card grammars.
 3. **Automated Architectural Audits:** High-speed compliance scanners that check code against the non-negotiable laws and the Vanilla-First styling policy before anything is committed.
@@ -51,10 +51,10 @@ When developing locally inside the repository, run the local StdIO binary to ena
 
 ```bash
 # Start the local MCP server via Node
-node packages/mcp/bin/stnd-mcp.js
+node packages/docs/bin/stnd-mcp.js
 
 # Run the repo-wide architectural audit
-node packages/mcp/tests/audit-all-apps.js
+node packages/docs/tests/audit-all-apps.js
 ```
 
 In your local client configuration:
@@ -64,7 +64,7 @@ In your local client configuration:
   "mcpServers": {
     "standard": {
       "command": "node",
-      "args": ["/absolute/path/to/utopie/packages/mcp/bin/stnd-mcp.js"]
+      "args": ["/absolute/path/to/utopie/packages/docs/bin/stnd-mcp.js"]
     }
   }
 }
@@ -74,7 +74,7 @@ In your local client configuration:
 
 ## 3. Protocol Resources
 
-`@stnd/mcp` exposes four read-only resources under the `stnd://` URI scheme:
+`@stnd/docs` exposes four read-only resources under the `stnd://` URI scheme:
 
 | Resource URI | Description | Output Format |
 | :--- | :--- | :--- |
@@ -92,7 +92,7 @@ In your local client configuration:
 
 ## 4. Auditor & Query Tools
 
-`@stnd/mcp` exposes specialized tools that agents and CLI scripts call during development:
+`@stnd/docs` exposes specialized tools that agents and CLI scripts call during development:
 
 ### `stnd_get_craft_guide`
 Returns the architectural blueprint, mental model, and specific laws for a craft persona (`writer`, `builder`, `craftsman`).
@@ -137,4 +137,4 @@ Lints `.md` files or strings against the convention: *"Never hard-wrap lines in 
 
 ## 5. Integrating with CI & Development Workflows
 
-In addition to serving AI agents via MCP, the audit engines in `packages/mcp/src/auditors/` are integrated into repo-wide pre-push and testing pipelines, providing a unified standard across both human pull requests and autonomous commits.
+In addition to serving AI agents via MCP, the audit engines in `packages/docs/src/auditors/` are integrated into repo-wide pre-push and testing pipelines, providing a unified standard across both human pull requests and autonomous commits.

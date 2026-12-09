@@ -39,7 +39,7 @@ Standard has rules ("the shell never imports a feature") and errors ("`ERR_FOUND
 ## Who uses it
 
 - `@stnd/cli` — `stnd check` walks the files and prints the issues.
-- `@stnd/mcp` — the module audit reuses the boundary rules; the server serves the laws.
+- `@stnd/docs` — the module audit reuses the boundary rules; the server serves the laws.
 - `apps/stnd.build` — a test keeps the registry and the `diagnostic/` pages in step (Law 7: every error is documented).
 
 ## Rules today

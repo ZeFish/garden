@@ -1,5 +1,5 @@
 ---
-title: "@stnd/mcp"
+title: "@stnd/docs"
 aliases: []
 created: 2026-10-23 13:15
 modified: 2026-12-08 23:50
@@ -21,9 +21,9 @@ type: package
 visibility: public
 ---
 
-# @[stnd](../README)/mcp
+# @[stnd](../README)/docs
 
-The **Standard Framework MCP Server** (Model Context Protocol). It guides humans and AI coding agents by exposing the core laws, unified hooks specifications, CSS design tokens, HTML utility classes, and real-time architectural compliance auditors. **Scope rule:** `@stnd/mcp` stays strictly scoped to the `@stnd/*` framework — app-specific MCP servers (such as `apps/reveal/mcp`) live inside their own app folder.
+The framework's documentation. It holds the manual's Markdown pages (`content/`, which stnd.build renders), and it serves them as the **Standard Framework MCP Server** (Model Context Protocol). It guides humans and AI coding agents by exposing the core laws, unified hooks specifications, CSS design tokens, HTML utility classes, and real-time architectural compliance auditors. **Scope rule:** `@stnd/docs` stays strictly scoped to the `@stnd/*` framework — app-specific MCP servers (such as `apps/reveal/mcp`) live inside their own app folder.
 
 ## Features
 
@@ -51,7 +51,7 @@ The **Standard Framework MCP Server** (Model Context Protocol). It guides humans
 
 ### 1. Remote Endpoint (Zero Local Setup)
 
-The Standard MCP Server is deployed live on edge Cloudflare Workers via `stnd.build`. The HTTP transport is the shared [`@stnd/modules/mcp`](../modules/mcp/README.md) module; this package only supplies the knowledge, as `frameworkProvider` (`@stnd/mcp/provider`), which `stnd.build` declares on the `stnd:agents:register` hook (the [agent contract](../modules/agents/README.md)), so `/api/mcp` serves it and `/llms.txt` names its tools. The two filesystem auditors (`stnd_audit_app`, `stnd_audit_module`) are local-only: a Worker has no disk.
+The Standard MCP Server is deployed live on edge Cloudflare Workers via `stnd.build`. The HTTP transport is the shared [`@stnd/modules/mcp`](../modules/mcp/README.md) module; this package only supplies the knowledge, as `frameworkProvider` (`@stnd/docs/provider`), which `stnd.build` declares on the `stnd:agents:register` hook (the [agent contract](../modules/agents/README.md)), so `/api/mcp` serves it and `/llms.txt` names its tools. The two filesystem auditors (`stnd_audit_app`, `stnd_audit_module`) are local-only: a Worker has no disk.
 
 - **Endpoint URL**: `https://stnd.build/api/mcp`
 - **Supported Transports**: SSE (`text/event-stream` via GET) & JSON-RPC 2.0 (via POST) with full CORS headers.
@@ -73,9 +73,9 @@ The Standard MCP Server is deployed live on edge Cloudflare Workers via `stnd.bu
 #### Via CLI
 
 ```bash
-pnpm --filter @stnd/mcp start
+pnpm --filter @stnd/docs start
 # or directly:
-node packages/mcp/bin/stnd-mcp.js
+node packages/docs/bin/stnd-mcp.js
 ```
 
 #### In Zed (`~/.config/zed/settings.json`)
@@ -85,7 +85,7 @@ node packages/mcp/bin/stnd-mcp.js
   "context_servers": {
     "stnd": {
       "command": "node",
-      "args": ["/Users/francisfontaine/Documents/GitHub/utopie/packages/mcp/bin/stnd-mcp.js"]
+      "args": ["/Users/francisfontaine/Documents/GitHub/utopie/packages/docs/bin/stnd-mcp.js"]
     }
   }
 }
@@ -98,7 +98,7 @@ node packages/mcp/bin/stnd-mcp.js
   "mcpServers": {
     "stnd": {
       "command": "node",
-      "args": ["/Users/francisfontaine/Documents/GitHub/utopie/packages/mcp/bin/stnd-mcp.js"]
+      "args": ["/Users/francisfontaine/Documents/GitHub/utopie/packages/docs/bin/stnd-mcp.js"]
     }
   }
 }

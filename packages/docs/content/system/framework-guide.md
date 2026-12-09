@@ -57,7 +57,7 @@ flowchart LR
 ```
 
 ### The Three Rules of Vanilla First
-1. **Never re-declare what the framework already provides:** Re-styling `border-radius`, `font-family`, or base padding on native `<button>`, `<input>`, `<select>`, or `article.card` is an architectural anti-pattern and is flagged by `@stnd/mcp`.
+1. **Never re-declare what the framework already provides:** Re-styling `border-radius`, `font-family`, or base padding on native `<button>`, `<input>`, `<select>`, or `article.card` is an architectural anti-pattern and is flagged by `@stnd/docs`.
 2. **Minimal or empty `<style>` blocks:** Component `<style>` blocks should be minimal or completely empty. Layout arrangements (spacing, flex direction, grid columns) must be achieved through standard utility classes rather than ad-hoc CSS rules.
 3. **Zero literal colors & zero arbitrary typography:** No hexadecimal strings (`#3b82f6`), `rgb()`, or `hsl()` in component CSS. Derive shades using `color-mix(in oklch, var(--color-x) 10%, transparent)`. Never write `font-size: 14px` or `font-family: Arial`; always use Swiss scale variables (`--font-sans`, `--font-mono`, `--text-meta`, `--text-title`).
 
@@ -116,8 +116,8 @@ flowchart TD
 
 ---
 
-## 5. Machine Verification with `@stnd/mcp`
+## 5. Machine Verification with `@stnd/docs`
 
-To guarantee that code authored by human engineers or autonomous AI agents remains 100% compliant with these rules, the framework ships with `@stnd/mcp` (`packages/mcp/`).
+To guarantee that code authored by human engineers or autonomous AI agents remains 100% compliant with these rules, the framework ships with `@stnd/docs` (`packages/docs/`).
 
 The MCP server connects directly to modern AI coding environments (Cursor, Windsurf, Claude Code, Google Antigravity) via the Model Context Protocol, exposing real-time queries for design tokens, HTML utility classes, and automated architectural audits (`stnd_audit_app`, `stnd_audit_module`, `stnd_lint_markup`, `stnd_lint_markdown`).

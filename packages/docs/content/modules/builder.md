@@ -169,7 +169,7 @@ Standard eliminates Node.js-specific dependencies (`fs`, `child_process`, heavy 
 
 ---
 
-## 6. The Agent-First Superpower (`@stnd/mcp`)
+## 6. The Agent-First Superpower (`@stnd/docs`)
 
 Standard is designed from day one for **human-AI pair programming**. Rather than relying on guesswork, AI agents (Antigravity, Claude Desktop, Cursor) communicate with the monorepo through the built-in **Model Context Protocol (MCP)** server at `/api/mcp`.
 
