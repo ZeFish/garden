@@ -1472,6 +1472,10 @@ class GardenFeature {
 
   // Nettoie et dépublie du jardin toutes les notes qui ne sont plus publiques localement
   async cleanUnpublishedNotes() {
+    // Removing notes from the garden is not switched on yet: for now the plugin
+    // only synchronizes. Kept here so the rule can be revisited on purpose.
+    new obsidian_1.Notice("Standard: removing notes is not enabled yet. Sync only publishes and downloads.");
+    return;
     if (!this.checkApiKeyAndShowModal()) {
       return;
     }
