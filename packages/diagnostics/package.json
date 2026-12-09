@@ -1,6 +1,6 @@
 {
   "name": "@stnd/diagnostics",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "The Standard framework's known errors and laws: a registry, pure lint rules and the laws as data.",
   "type": "module",
   "main": "./index.js",

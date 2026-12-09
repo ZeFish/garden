@@ -1,5 +1,20 @@
 # @stnd/ui
 
+## 0.29.0
+
+### Minor Changes
+
+- Auto-bumped @stnd/ui due to modified code.
+
+### Patch Changes
+
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies
+  - @stnd/icon@0.15.0
+  - @stnd/store@0.7.0
+  - @stnd/utils@0.14.0
+
 ## 0.28.0
 
 ### Minor Changes

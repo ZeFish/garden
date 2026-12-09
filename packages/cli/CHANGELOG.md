@@ -1,5 +1,26 @@
 # stnd-gd
 
+## 0.13.0
+
+### Minor Changes
+
+- Auto-bumped @stnd/cli due to modified code.
+
+### Patch Changes
+
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies
+  - @stnd/diagnostics@0.3.0
+  - @stnd/modules@0.19.0
+  - @stnd/press@0.16.0
+  - @stnd/styles@0.50.0
+  - @stnd/themes@0.39.0
+  - @stnd/utils@0.14.0
+
 ## 0.12.2
 
 ### Patch Changes

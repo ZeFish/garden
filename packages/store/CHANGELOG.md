@@ -1,5 +1,16 @@
 # @stnd/store
 
+## 0.7.0
+
+### Minor Changes
+
+- Auto-bumped @stnd/store due to modified code.
+
+### Patch Changes
+
+- Updated dependencies
+  - @stnd/log@0.7.0
+
 ## 0.6.0
 
 ### Minor Changes

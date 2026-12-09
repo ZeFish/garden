@@ -1,5 +1,11 @@
 # @stnd/ingest
 
+## 0.4.0
+
+### Minor Changes
+
+- Auto-bumped @stnd/ingest due to modified code.
+
 ## 0.3.0
 
 ### Minor Changes

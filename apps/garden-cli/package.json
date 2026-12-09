@@ -1,6 +1,6 @@
 {
   "name": "@stnd/garden",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Standard Garden CLI — publish, unpublish, sync, and compile Markdown notes to HTML.",
   "type": "module",
   "bin": {

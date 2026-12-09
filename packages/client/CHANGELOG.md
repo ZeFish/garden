@@ -1,5 +1,14 @@
 # @stnd/client
 
+## 0.8.1
+
+### Patch Changes
+
+- Updated dependencies
+- Updated dependencies
+  - @stnd/log@0.7.0
+  - @stnd/utils@0.14.0
+
 ## 0.8.0
 
 ### Minor Changes

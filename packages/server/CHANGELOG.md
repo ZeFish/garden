@@ -1,5 +1,18 @@
 # @stnd/server
 
+## 0.12.0
+
+### Minor Changes
+
+- Auto-bumped @stnd/server due to modified code.
+
+### Patch Changes
+
+- Updated dependencies
+- Updated dependencies
+  - @stnd/log@0.7.0
+  - @stnd/utils@0.14.0
+
 ## 0.11.2
 
 ### Patch Changes

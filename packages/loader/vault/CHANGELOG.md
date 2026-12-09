@@ -1,5 +1,11 @@
 # @stnd/loader-vault
 
+## 0.4.0
+
+### Minor Changes
+
+- Auto-bumped @stnd/loader-vault due to modified code.
+
 ## 0.3.0
 
 ### Minor Changes

@@ -1,5 +1,16 @@
 # @stnd/icon
 
+## 0.15.0
+
+### Minor Changes
+
+- Auto-bumped @stnd/icon due to modified code.
+
+### Patch Changes
+
+- Updated dependencies
+  - @stnd/log@0.7.0
+
 ## 0.14.0
 
 ### Minor Changes

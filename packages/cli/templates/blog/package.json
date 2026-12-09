@@ -13,7 +13,7 @@
   "dependencies": {
     "@astrojs/cloudflare": "14.4.10",
     "@astrojs/svelte": "9.1.6",
-    "@stnd/core": "^0.26.3",
+    "@stnd/core": "^0.27.0",
     "astro": "7.4.14",
     "sass-embedded": "^1.100.0",
     "svelte": "5.60.2",
