@@ -935,6 +935,47 @@ body.stnd-adapter .status-bar {
     width: 100% !important;
 }
 
+/* Obsidian Bases cards — mapped to Standard .card tokens */
+body.stnd-adapter .bases-cards-container {
+    gap: var(--space);
+}
+body.stnd-adapter .bases-cards-item {
+    background-color: var(--background-secondary);
+    border: none;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-raised);
+    padding: var(--space);
+    gap: var(--space-d2);
+    transition: box-shadow var(--transition-fast), transform var(--transition-fast);
+}
+body.stnd-adapter .bases-cards-item:hover {
+    box-shadow: var(--shadow-raised);
+    transform: translateY(-1px);
+}
+body.stnd-adapter .bases-cards-cover {
+    border-radius: var(--radius-sm);
+}
+body.stnd-adapter .bases-cards-property {
+    gap: var(--space-d4);
+}
+body.stnd-adapter .bases-cards-label {
+    color: var(--color-muted);
+    font-size: var(--scale-d1);
+}
+body.stnd-adapter .bases-cards-line {
+    color: var(--color-foreground);
+    line-height: var(--line-height);
+}
+
+/* Hide Synology NAS & root agent pointer files from file explorer */
+.nav-folder:has(> .nav-folder-title[data-path="@eaDir"]),
+.nav-folder:has(> .nav-folder-title[data-path="#recycle"]),
+.nav-file:has(> .nav-file-title[data-path="AGENTS.md"]),
+.nav-file:has(> .nav-file-title[data-path="CLAUDE.md"]),
+.nav-file:has(> .nav-file-title[data-path="GEMINI.md"]) {
+    display: none;
+}
+
 body.stnd-adapter {
     --page-padding: clamp(var(--space-2), 4vw, var(--space-4));
     --file-margins: var(--space-2) var(--page-padding);

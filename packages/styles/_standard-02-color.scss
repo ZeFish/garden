@@ -508,16 +508,16 @@
   );
 
   /* Named levels, relative to the ground (names after Atlassian's elevation
-     ladder: sunken, default, raised, overlay). Uses Cartesian oklab() so
-     perceptual lightness l shifts without polar hue loss on muted grounds. */
-  --color-surface-sunken: oklab(
-    from var(--color-background) max(0, calc(l - 0.015)) a b
+     ladder: sunken, default, raised, overlay). Uses oklch() so lightness l
+     shifts while locking chroma c and hue h to the ground. */
+  --color-surface-sunken: oklch(
+    from var(--color-background) max(0, calc(l - 0.015)) c h
   );
-  --color-surface-raised: oklab(
-    from var(--color-background) min(1, calc(l + 0.03)) a b
+  --color-surface-raised: oklch(
+    from var(--color-background) min(1, calc(l + 0.03)) c h
   );
-  --color-surface-overlay: oklab(
-    from var(--color-background) min(1, calc(l + 0.06)) a b
+  --color-surface-overlay: oklch(
+    from var(--color-background) min(1, calc(l + 0.06)) c h
   );
   --color-surface: var(--color-surface-raised);
 
