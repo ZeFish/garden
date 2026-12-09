@@ -13,5 +13,6 @@ export {
   hostedHash,
   isImageName,
   isLocalTarget,
+  mapFrontmatterFiles,
   replaceAttachments,
 } from "./images.js";

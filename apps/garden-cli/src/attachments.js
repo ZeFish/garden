@@ -6,6 +6,7 @@ import {
   findAttachments,
   hostedHash,
   isLocalTarget,
+  mapFrontmatterFiles,
   replaceAttachments,
 } from "./core/index.js";
 
@@ -79,18 +80,25 @@ export function inspectAttachments(content, notePath, resolver) {
     if (!file) missing.push(ref.target);
     else shas.set(ref.raw, resolver.hashFile(file));
   }
+  mapFrontmatterFiles(content, (f) => {
+    if (!isLocalTarget(f.target)) return null;
+    const file = resolver.resolveFile(notePath, f.target);
+    if (!file) missing.push(f.target);
+    else shas.set(f.value, resolver.hashFile(file));
+    return null;
+  });
   return { key: (ref) => shas.get(ref.raw) ?? null, missing };
 }
 
+/** Puts a file on the garden; returns its address on the garden (/cdn/…). */
 async function hostFile({ apiUrl, apiKey, file, sha, slug }) {
-  const origin = new URL(apiUrl).origin;
   const ext = (extname(file).slice(1) || "bin").toLowerCase();
   const check = await fetch(`${apiUrl}/publish/attachment?hash=${sha}&ext=${ext}`, {
     headers: { "x-api-key": apiKey },
   });
   if (check.ok) {
     const data = await check.json().catch(() => ({}));
-    if (data.exists && data.url) return origin + data.url;
+    if (data.exists && data.url) return data.url;
   }
   const form = new FormData();
   form.append("file", new Blob([readFileSync(file)], { type: MIME[ext] || "application/octet-stream" }), basename(file));
@@ -100,7 +108,7 @@ async function hostFile({ apiUrl, apiKey, file, sha, slug }) {
   if (!res.ok || !data.url) {
     throw new Error(`Could not upload ${basename(file)} (${res.status}): ${data.error || res.statusText}`);
   }
-  return origin + data.url;
+  return data.url;
 }
 
 /**
@@ -108,9 +116,24 @@ async function hostFile({ apiUrl, apiKey, file, sha, slug }) {
  * address. The file on disk is not touched. Returns { content, missing, uploaded }.
  */
 export async function hostAttachments(content, { notePath, resolver, apiUrl, apiKey, slug }) {
+  const origin = new URL(apiUrl).origin;
   const refs = findAttachments(content).filter((r) => isLocalTarget(r.target));
   const urls = new Map();
+  const fmUrls = new Map();
   const missing = [];
+  // Front matter values that name a file (garden-favicon, garden-brand…): the
+  // copy we send carries the garden's own address, as the server expects.
+  mapFrontmatterFiles(content, (f) => {
+    if (!isLocalTarget(f.target) || fmUrls.has(f.value) || missing.includes(f.target)) return null;
+    const file = resolver.resolveFile(notePath, f.target);
+    if (file) fmUrls.set(f.value, { file });
+    else missing.push(f.target);
+    return null;
+  });
+  for (const [value, entry] of fmUrls) {
+    entry.url = await hostFile({ apiUrl, apiKey, file: entry.file, sha: resolver.hashFile(entry.file), slug });
+    fmUrls.set(value, entry);
+  }
   for (const ref of refs) {
     if (urls.has(ref.raw) || missing.includes(ref.target)) continue;
     const file = resolver.resolveFile(notePath, ref.target);
@@ -118,11 +141,12 @@ export async function hostAttachments(content, { notePath, resolver, apiUrl, api
       missing.push(ref.target);
       continue;
     }
-    urls.set(ref.raw, await hostFile({ apiUrl, apiKey, file, sha: resolver.hashFile(file), slug }));
+    urls.set(ref.raw, origin + (await hostFile({ apiUrl, apiKey, file, sha: resolver.hashFile(file), slug })));
   }
   if (missing.length) return { content, missing, uploaded: 0 };
-  const out = replaceAttachments(content, (ref) => (urls.has(ref.raw) ? embedAt(ref, urls.get(ref.raw)) : null));
-  return { content: out, missing, uploaded: urls.size };
+  const framed = mapFrontmatterFiles(content, (f) => fmUrls.get(f.value)?.url ?? null);
+  const out = replaceAttachments(framed, (ref) => (urls.has(ref.raw) ? embedAt(ref, urls.get(ref.raw)) : null));
+  return { content: out, missing, uploaded: urls.size + fmUrls.size };
 }
 
 const safeName = (s) => s.replace(/[\\/:*?"<>|#^[\]]/g, "").replace(/\s+/g, " ").trim();
@@ -134,20 +158,16 @@ const safeName = (s) => s.replace(/[\\/:*?"<>|#^[\]]/g, "").replace(/\s+/g, " ")
  */
 export async function localizeAttachments(content, { notePath, folder, apiUrl, apiKey }) {
   const origin = new URL(apiUrl).origin;
-  const done = new Map();
   const bySha = new Map(); // one file per content, however many references
   let downloaded = 0;
-  const refs = findAttachments(content).filter((r) => hostedHash(r.target));
-  for (const ref of refs) {
-    if (done.has(ref.raw)) continue;
-    const sha = hostedHash(ref.target);
-    if (bySha.has(sha)) {
-      done.set(ref.raw, bySha.get(sha));
-      continue;
-    }
-    const ext = ref.target.match(/\.([A-Za-z0-9]+)(?:[?#].*)?$/)[1].toLowerCase();
-    const url = /^https?:/i.test(ref.target) ? ref.target : origin + ref.target;
-    let name = ref.alt && safeName(ref.alt) ? `${safeName(ref.alt)}.${ext}` : `${sha.slice(0, 8)}.${ext}`;
+
+  // Brings one hosted file down (once) and returns its path relative to the note.
+  async function bring(target, label) {
+    const sha = hostedHash(target);
+    if (bySha.has(sha)) return bySha.get(sha);
+    const ext = target.match(/\.([A-Za-z0-9]+)(?:[?#].*)?$/)[1].toLowerCase();
+    const url = /^https?:/i.test(target) ? target : origin + target;
+    let name = label && safeName(label) ? `${safeName(label)}.${ext}` : `${sha.slice(0, 8)}.${ext}`;
     let path = join(folder, name);
     if (existsSync(path) && sha256(readFileSync(path)) !== sha) {
       name = `${name.replace(/\.[^.]+$/, "")}-${sha.slice(0, 8)}.${ext}`;
@@ -163,14 +183,30 @@ export async function localizeAttachments(content, { notePath, folder, apiUrl, a
       downloaded++;
     }
     const rel = relative(dirname(notePath), path).split("\\").join("/");
-    done.set(ref.raw, rel);
     bySha.set(sha, rel);
+    return rel;
   }
-  const out = replaceAttachments(content, (ref) => {
+
+  const done = new Map();
+  for (const ref of findAttachments(content).filter((r) => hostedHash(r.target))) {
+    if (!done.has(ref.raw)) done.set(ref.raw, await bring(ref.target, ref.alt));
+  }
+  // Front matter values that name a hosted file (garden-favicon…) come down too.
+  const fmDone = new Map();
+  const fmHosted = [];
+  mapFrontmatterFiles(content, (f) => {
+    if (hostedHash(f.target) !== null) fmHosted.push(f);
+    return null;
+  });
+  for (const f of fmHosted) {
+    if (!fmDone.has(f.value)) fmDone.set(f.value, await bring(f.target, f.key.replace(/^garden-/, "")));
+  }
+
+  const framed = mapFrontmatterFiles(content, (f) => (fmDone.has(f.value) ? `./${fmDone.get(f.value)}` : null));
+  const out = replaceAttachments(framed, (ref) => {
     const rel = done.get(ref.raw);
     if (!rel) return null;
-    const label = ref.alt || "";
-    return `${ref.kind === "link" ? "" : "!"}[${label}](${encodeURI(rel)})`;
+    return `${ref.kind === "link" ? "" : "!"}[${ref.alt || ""}](${encodeURI(rel)})`;
   });
   return { content: out, downloaded };
 }

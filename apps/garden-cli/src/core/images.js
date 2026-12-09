@@ -83,3 +83,29 @@ export function embedAt(ref, url) {
   const label = ref.alt || ref.target.replace(/^.*\//, "");
   return isImageName(ref.target.split(/[?#]/)[0]) ? `![${label}](${url})` : `[${label}](${url})`;
 }
+
+// What a front matter value can point at: the files a site shows or plays.
+// A fixed set on purpose: `permalink: 404.html` has an extension too, and is not a file.
+const FRONTMATTER_FILE = /\.(png|jpe?g|gif|webp|svg|avif|ico|bmp|tiff?|heic|pdf|mp3|m4a|wav|mp4|mov|webm)$/i;
+
+/**
+ * Rewrite the front matter values that point at a file (garden-favicon,
+ * garden-brand, a cover…): `./logo.svg`, `[[logo.svg]]` or a hosted address.
+ * Any key does: the CLI names none. `fn({ key, value, target })` returns the new
+ * value, or null to keep it. Only the first level is read.
+ */
+export function mapFrontmatterFiles(content, fn) {
+  const m = String(content).match(/^(---\r?\n)([\s\S]*?)(\r?\n---)/);
+  if (!m) return content;
+  const block = m[2].split("\n").map((line) => {
+    const kv = line.match(/^([A-Za-z0-9_-]+):[ \t]*(.+?)[ \t\r]*$/);
+    if (!kv) return line;
+    const value = kv[2].replace(/^(["'])(.*)\1$/, "$2");
+    const target = value.replace(/^!?\[\[([^\]|#]+)(?:[|#][^\]]*)?\]\]$/, "$1").trim();
+    if (!FRONTMATTER_FILE.test(target.split(/[?#]/)[0])) return line;
+    if (!isLocalTarget(target) && hostedHash(target) === null) return line; // an address elsewhere
+    const next = fn({ key: kv[1], value, target });
+    return next === null || next === undefined ? line : `${kv[1]}: ${next}`;
+  });
+  return m[1] + block.join("\n") + m[3] + String(content).slice(m[0].length);
+}

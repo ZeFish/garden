@@ -85,3 +85,42 @@ test("a hosted non-image comes back as a plain link and still compares equal to 
   assert.equal(comparableText(link), comparableText("![[doc.pdf]]", { localKey: () => SHA }));
   assert.deepEqual(findAttachments("[site](https://example.com/a.pdf)"), []);
 });
+
+test("a file named in the front matter is hosted, compares equal to its hosted copy, and comes back down", async () => {
+  const { mapFrontmatterFiles } = await import("../src/core/index.js");
+  // Only real file types count: a permalink with an extension is left alone.
+  assert.equal(mapFrontmatterFiles("---\npermalink: 404.html\ntitle: a.png.txt\n---\nx", () => "BAD"), "---\npermalink: 404.html\ntitle: a.png.txt\n---\nx");
+  // Any key, quoted or as a wikilink, but never an address elsewhere on the web.
+  const seen = [];
+  mapFrontmatterFiles('---\ngarden-favicon: ./logo/f.png\ngarden-brand: "[[b.svg]]"\ncover: https://e.com/c.jpg\n---\n', (f) => { seen.push([f.key, f.target]); return null; });
+  assert.deepEqual(seen, [["garden-favicon", "./logo/f.png"], ["garden-brand", "b.svg"]]);
+
+  const { server, stored, apiUrl } = await fakeGarden();
+  try {
+    const dir = mkdtempSync(join(tmpdir(), "garden-fm-"));
+    mkdirSync(join(dir, "logo"));
+    writeFileSync(join(dir, "logo", "f.png"), PNG);
+    const note = join(dir, "index.md");
+    const original = "---\ntitle: Home\ngarden-favicon: ./logo/f.png\n---\nHi\n";
+    writeFileSync(note, original);
+
+    const up = await hostAttachments(original, { notePath: note, resolver: createResolver(dir), apiUrl, apiKey: "k", slug: "~root" });
+    assert.deepEqual(up.missing, []);
+    assert.equal(stored.size, 1);
+    assert.match(up.content, new RegExp(`garden-favicon: /cdn/u/attachments/${SHA}\\.png`));
+    assert.equal(readFileSync(note, "utf8"), original);
+    // Local and hosted forms are the same text once the file is keyed by its content.
+    const r = createResolver(dir);
+    const key = (await import("../src/attachments.js")).inspectAttachments(original, note, r).key;
+    assert.equal(comparableText(original, { localKey: key }), comparableText(up.content));
+
+    const down = await localizeAttachments(up.content, { notePath: join(dir, "out", "index.md"), folder: join(dir, "out", "attachments"), apiUrl, apiKey: "k" });
+    assert.match(down.content, /garden-favicon: \.\/attachments\/favicon\.png/);
+    assert.deepEqual(readFileSync(join(dir, "out", "attachments", "favicon.png")), PNG);
+
+    const gone = await hostAttachments("---\ngarden-brand: ./nope.svg\n---\n", { notePath: note, resolver: r, apiUrl, apiKey: "k", slug: "x" });
+    assert.deepEqual(gone.missing, ["./nope.svg"]);
+  } finally {
+    server.close();
+  }
+});
