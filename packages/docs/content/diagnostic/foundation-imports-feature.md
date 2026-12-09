@@ -35,7 +35,7 @@ import ManualSidebar from "@modules/manual/components/ManualSidebar.astro";
 
 1. **The feature can no longer be removed or extracted.** Delete `modules/manual/` and the shell no longer builds. A feature that cannot leave is not a vertical slice.
 2. **It turns the dependency graph into a loop.** The feature already imports from the core (that is allowed); the core importing it back makes the two inseparable.
-3. **Only `dependency-cruiser` was watching, and it cannot read `.astro` files.** These imports used to pass `pnpm boundaries` silently; `stnd check`, the MCP audit and `pnpm check:astro-boundaries` now report them.
+3. **Only `dependency-cruiser` was watching, and it cannot read `.astro` files.** These imports used to pass `pnpm boundaries` silently; `stnd check`, the MCP audit and `pnpm check:module-boundaries` now report them.
 
 ---
 

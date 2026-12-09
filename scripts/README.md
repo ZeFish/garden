@@ -23,7 +23,7 @@ visibility: private
 | :--- | :--- |
 | `check-dead-references.mjs` | Scans README links/references and flags dead internal targets. |
 | `check-core-routes.mjs` | Warns when a foundation module (`core`) holds feature routes instead of just the shell (Law 4). Never fails; `--strict` exits 1. |
-| `check-astro-boundaries.mjs` | Law 4 for `.astro` files, which `pnpm boundaries` (dependency-cruiser) cannot parse: warns when a module imports from a sibling that is not a foundation module. Never fails; `--strict` exits 1. |
+| `check-module-boundaries.mjs` | Law 4 across every app and every channel: imports in `.js`/`.ts`/`.svelte`/`.astro`, calls to a sibling module's Astro actions, and `fetch` to a sibling's API routes. A ratchet: today's violations live in `module-boundaries.baseline.json`; `--ratchet` (in `pnpm check`) fails on any new one, `--update-baseline` locks in a fix. Custom events crossing modules are listed as information. |
 | `sync-vault-assets.mjs` | Copies `private/fonts/*/README.md` and canonical `private/themes/*/<name>.md` notes into `Atelier/Kernel/Fonts` and `Atelier/Kernel/Themes` (skips unchanged files and skips cleanly if vault is absent). |
 
 ## Usage

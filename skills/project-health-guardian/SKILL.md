@@ -29,7 +29,7 @@ Perform monorepo health checks, verifying builds, tests, dead references, and St
 ## Execution workflow
 
 1. **Verify monorepo checks and lints:**
-   - Run `pnpm check` from the repository root (executes `turbo run check`, `pnpm test:styles`, `pnpm lint:colors --ratchet`, `pnpm lint:markup --ratchet`, `pnpm check:core-routes`, `pnpm check:astro-boundaries`, `pnpm check:dead-refs`, and `pnpm boundaries`).
+   - Run `pnpm check` from the repository root (executes `turbo run check`, `pnpm test:styles`, `pnpm lint:colors --ratchet`, `pnpm lint:markup --ratchet`, `pnpm check:core-routes`, `pnpm check:module-boundaries`, `pnpm check:dead-refs`, and `pnpm boundaries`).
    - Note any compilation warnings, Vite warnings, or tsconfig/eslint errors in the output.
 
 2. **Verify test suites:**
@@ -56,4 +56,4 @@ Perform monorepo health checks, verifying builds, tests, dead references, and St
    - Execute `pnpm check`, `pnpm test`, `pnpm boundaries`, and `pnpm check:dead-refs` from root, scan `.astro` routes, and report findings.
 
 2. **"Check if stnd.gd has any boundary or inline-script violations."**
-   - Run `pnpm check:core-routes`, `pnpm check:astro-boundaries`, `pnpm boundaries`, and inspect `apps/stnd.gd/modules/**/routes/**/*.astro`.
+   - Run `pnpm check:core-routes`, `pnpm check:module-boundaries`, `pnpm boundaries`, and inspect `apps/stnd.gd/modules/**/routes/**/*.astro`.

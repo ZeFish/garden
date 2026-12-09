@@ -783,6 +783,82 @@ export const actions = {
       };
     },
   }),
+  // --- REPORTS ---
+  // Any reader may report a public note: a capability of every note, so it
+  // lives in core (core's note menu calls it). Reviewing and resolving
+  // reports is the moderator module's job (getModeratorReports, resolveReport).
+  reportNote: defineAction({
+    accept: "json",
+    input: z.object({
+      noteId: z.string(),
+      reason: z.string().max(500).optional(),
+    }),
+    handler: async (input, context) => {
+      const { root } = context.locals;
+      if (!root?.db) throw new Error("Service unavailable");
+
+      // Verify note exists and is not already composted
+      const note = await root.db
+        .prepare("SELECT nano_id, title FROM notes WHERE nano_id = ? AND composted = 0")
+        .bind(input.noteId)
+        .first();
+
+      if (!note) {
+        throw new Error("Note not found or already removed");
+      }
+
+      const clientIp =
+        context.request.headers.get("cf-connecting-ip") ||
+        context.request.headers.get("x-forwarded-for") ||
+        "unknown";
+      const reporterUserId = root.user?.raw?.id || null;
+
+      // Rate limit reporting: max 5 reports per 10 minutes per IP
+      const rateLimitKey = `report:${clientIp}`;
+      const now = Math.floor(Date.now() / 1000);
+      const windowSeconds = 600;
+      const windowStart = now - (now % windowSeconds);
+
+      try {
+        const rateRow = await root.db
+          .prepare(
+            `INSERT INTO rate_limits (key, window_start, count)
+             VALUES (?1, ?2, 1)
+             ON CONFLICT(key) DO UPDATE SET
+               count = CASE WHEN window_start = ?2 THEN count + 1 ELSE 1 END,
+               window_start = ?2
+             RETURNING count`,
+          )
+          .bind(rateLimitKey, windowStart)
+          .first();
+
+        if (rateRow && rateRow.count > 5) {
+          throw new Error("Too many reports submitted recently. Please try again later.");
+        }
+      } catch (err: any) {
+        if (err.message && err.message.includes("Too many reports")) throw err;
+      }
+
+      // Record report
+      await root.db
+        .prepare(
+          `INSERT INTO reports (nano_id, reason, reporter_ip, reporter_user_id, status, created_at)
+           VALUES (?, ?, ?, ?, 'pending', datetime('now'))`,
+        )
+        .bind(
+          input.noteId,
+          input.reason ? input.reason.trim() : "Unspecified",
+          clientIp,
+          reporterUserId,
+        )
+        .run();
+
+      return {
+        success: true,
+        message: "Report submitted successfully",
+      };
+    },
+  }),
 };
 
 /**

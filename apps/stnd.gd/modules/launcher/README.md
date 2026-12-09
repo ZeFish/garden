@@ -10,7 +10,7 @@ Command-palette and system-navigation module.
 
 ## Responsibilities
 
-- Register launcher views (account, login, sharing, moderator, help, ask, welcome).
+- Register launcher views (account, login, sharing, help, ask, welcome). Other modules register their own (the moderator panel lives in `moderator`).
 - Register launcher action groups (navigation, notes, editor, sharing, system, debug, etc.).
 - Provide launcher search-store wiring for note/command discovery.
 

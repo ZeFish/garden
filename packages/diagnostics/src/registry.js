@@ -25,6 +25,7 @@ export const LINT = {
   ERR_ASTRO_BUSINESS_LOGIC: { code: "ERR_ASTRO_BUSINESS_LOGIC", kind: "lint", title: "Business Logic in Astro Component", slug: "astro-business-logic", rule: "law_3_astro_no_logic", severity: "error" },
   ERR_FOUNDATION_IMPORTS_FEATURE: { code: "ERR_FOUNDATION_IMPORTS_FEATURE", kind: "lint", title: "Foundation Imports a Feature Module", slug: "foundation-imports-feature", rule: "law_4_vertical_slices", severity: "error" },
   ERR_CROSS_MODULE_IMPORT: { code: "ERR_CROSS_MODULE_IMPORT", kind: "lint", title: "Cross-Module Import Violation", slug: "cross-module-import", rule: "law_4_vertical_slices", severity: "error" },
+  ERR_CROSS_MODULE_CALL: { code: "ERR_CROSS_MODULE_CALL", kind: "lint", title: "Cross-Module Call", slug: "cross-module-call", rule: "law_4_vertical_slices", severity: "error" },
   ERR_HOOK_SERVER_ON_ACTION: { code: "ERR_HOOK_SERVER_ON_ACTION", kind: "lint", title: "Illegal server Flag on Action Extension Hook", slug: "hook-server-on-action", rule: "hooks_integrity", severity: "error" },
   ERR_MULTIPLE_FOUNDATION_MODULES: { code: "ERR_MULTIPLE_FOUNDATION_MODULES", kind: "lint", title: "Multiple Foundation Modules", slug: "multiple-foundation-modules", rule: "law_4_vertical_slices", severity: "error" },
 };

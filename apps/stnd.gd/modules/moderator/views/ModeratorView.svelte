@@ -4,7 +4,7 @@
   import Loader from "@stnd/icon/Loader.svelte";
   import { userStore } from "@modules/core/models/User";
   import { actions } from "astro:actions";
-  import { formatMarkdown } from "@modules/launcher/markdown.js";
+  import { formatMarkdown } from "@modules/core/client/markdown.js";
 
   // Props
   let { close, back, setSize } = $props();

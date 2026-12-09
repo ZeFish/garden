@@ -62,4 +62,4 @@ Before committing or claiming a task done:
 
 1. **Sync code and docs in the same pass:** update the local `README.md` (and `modified:` frontmatter) whenever architecture, routes, commands, or contracts change. Never hard-wrap paragraphs in `.md` files.
 2. **Run targeted tests** for the touched app/package (e.g. `pnpm --dir apps/stnd.gd test`, `pnpm --filter @stnd/utils test`).
-3. **Run the full monorepo gate** (`pnpm check` — executes `turbo run check`, `test:styles`, `lint:colors --ratchet`, `lint:markup --ratchet`, `check:core-routes`, `check:astro-boundaries`, `check:dead-refs`, and `boundaries`). Fix every failing check at the source; never bypass hooks.
+3. **Run the full monorepo gate** (`pnpm check` — executes `turbo run check`, `test:styles`, `lint:colors --ratchet`, `lint:markup --ratchet`, `check:core-routes`, `check:module-boundaries --ratchet`, `check:dead-refs`, and `boundaries`). Fix every failing check at the source; never bypass hooks.

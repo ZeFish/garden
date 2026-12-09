@@ -52,6 +52,7 @@ Diagnostics are grouped into several quality-control categories:
 * [Duplicate Module ID Detected](/manual/diagnostic/module-duplicate-id): Constraint on module ID uniqueness.
 * [Circular Dependency Detected](/manual/diagnostic/module-dependency-circular) and [Unresolved Module Dependency](/manual/diagnostic/module-dependency-unresolved): Validation checks on the module dependency graph — see also [Module Dependency Resolution](/manual/diagnostic/dependency-resolution) for how the graph and load order are built.
 * [Cross-Module Import Violation](/manual/diagnostic/cross-module-import) and [Foundation Imports a Feature Module](/manual/diagnostic/foundation-imports-feature): Law #4 — features never import each other, and the core never imports a feature; use a hook zone instead.
+* [Cross-Module Call](/manual/diagnostic/cross-module-call): Law #4 without the `import` — calling a sibling's Astro action or fetching its API route.
 * [Core is not a module](/manual/diagnostic/core-is-not-a-module): Infraction of vertical-slice rules (prohibiting treating the core as a standard module).
 * [Hook Entry Has No Path](/manual/diagnostic/hook-entry-no-path): a `hooks:` entry that names no file (often `entrypoint:` instead of `action:`).
 * [Hook Kind Mismatch](/manual/diagnostic/hook-kind-mismatch) and [Hook Server Flag Ignored](/manual/diagnostic/hook-server-flag-ignored): Consistency checks on the `hooks:` manifest key (logic hooks vs. UI/action zones).

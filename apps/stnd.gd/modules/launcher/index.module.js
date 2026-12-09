@@ -103,18 +103,6 @@ export default {
         },
       },
       {
-        trigger: "::moderator",
-        component: "./views/ModeratorView.svelte",
-        meta: {
-          title: "Moderator Panel",
-          desc: "Garden oversight and moderation tools",
-          icon: "admin",
-          size: { width: "large", height: "large" },
-          requireRole: ["moderator", "admin"],
-          context: "garden",
-        },
-      },
-      {
         trigger: "::first-time",
         component: "./views/FirstTimeView.svelte",
         meta: {
