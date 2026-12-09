@@ -16,7 +16,6 @@ const require = createRequire(import.meta.url);
 const SKIP_DIRS = new Set([
   "node_modules",
   ".git",
-  ".obsidian",
   ".astro",
   ".turbo",
   "dist",

@@ -1,19 +1,16 @@
 import { existsSync, readFileSync, utimesSync, writeFileSync, statSync } from "node:fs";
 import { basename, join, relative, resolve } from "node:path";
 import { slugify } from "@stnd/utils";
-import { parseFrontmatter, resolveVaultPath } from "./sync.js";
+import { parseFrontmatter } from "./frontmatter.js";
 import { readCredentials } from "./login.js";
 
 const DEFAULT_API_URL = "https://standard.garden/api";
-const PLUGIN_DATA_REL = join(
-  ".obsidian",
-  "plugins",
-  "standard-garden",
-  "data.json",
-);
 
 /**
- * Resolve API credentials from flags, env vars, or Obsidian plugin data.json.
+ * Resolve how to sign in. Two ways only:
+ *   1. an API key: --key, or STANDARD_GARDEN_API_KEY / STND_API_KEY;
+ *   2. a browser login saved by `garden login` on this computer.
+ * An explicit key always wins over a saved login.
  */
 export function resolveCredentials(options = {}) {
   let apiKey =
@@ -21,31 +18,15 @@ export function resolveCredentials(options = {}) {
     process.env.STANDARD_GARDEN_API_KEY ||
     process.env.STND_API_KEY ||
     "";
-  let apiUrl =
-    options.url ||
-    process.env.STANDARD_GARDEN_API_URL ||
-    "";
+  let apiUrl = options.url || process.env.STANDARD_GARDEN_API_URL || "";
+  let source = apiKey ? "api-key" : null;
 
-  // A login saved by `garden login` on this computer, before any Obsidian data.
   if (!apiKey) {
     const saved = readCredentials();
     if (saved) {
       apiKey = saved.apiKey;
+      source = "browser-login";
       if (!apiUrl && saved.apiUrl) apiUrl = saved.apiUrl;
-    }
-  }
-
-  const vaultDir = resolveVaultPath(options.vault);
-  if (vaultDir) {
-    const dataPath = join(vaultDir, PLUGIN_DATA_REL);
-    if (existsSync(dataPath)) {
-      try {
-        const data = JSON.parse(readFileSync(dataPath, "utf8"));
-        if (!apiKey && data.apiKey) apiKey = data.apiKey;
-        if (!apiUrl && data.apiUrl) apiUrl = data.apiUrl;
-      } catch {
-        // Ignore malformed plugin data and fall back to defaults
-      }
     }
   }
 
@@ -58,7 +39,7 @@ export function resolveCredentials(options = {}) {
     );
   }
 
-  return { apiKey, apiUrl, vaultDir };
+  return { apiKey, apiUrl, source };
 }
 
 /**
@@ -112,78 +93,6 @@ export function extractShortId(shortUrl) {
   return m ? m[1] : null;
 }
 
-function toVaultRelPath(vaultDir, absPath) {
-  if (!vaultDir || !absPath) return null;
-  const rel = relative(vaultDir, absPath).replace(/\\/g, "/");
-  if (!rel || rel.startsWith("..")) return null;
-  return rel;
-}
-
-/**
- * Update or prune entries in Obsidian's standard-garden plugin onlineLedger.
- */
-export function syncOnlineLedger(vaultDir, action, { id, slug, title, relPath } = {}) {
-  if (!vaultDir) return false;
-  const dataPath = join(vaultDir, PLUGIN_DATA_REL);
-  if (!existsSync(dataPath)) return false;
-
-  let data;
-  try {
-    data = JSON.parse(readFileSync(dataPath, "utf8"));
-  } catch {
-    return false;
-  }
-
-  if (!data.onlineLedger || typeof data.onlineLedger !== "object") {
-    data.onlineLedger = {};
-  }
-
-  let changed = false;
-  const ledger = data.onlineLedger;
-
-  if (action === "upsert") {
-    // Remove stale entries pointing to the same path or slug under a different id
-    for (const [entryId, entry] of Object.entries(ledger)) {
-      if (id && entryId === id) continue;
-      if (
-        (relPath && entry?.path === relPath) ||
-        (slug && entry?.slug === slug)
-      ) {
-        delete ledger[entryId];
-        changed = true;
-      }
-    }
-    if (id) {
-      const next = { slug, title, path: relPath || "" };
-      const prev = ledger[id];
-      if (
-        !prev ||
-        prev.slug !== next.slug ||
-        prev.title !== next.title ||
-        prev.path !== next.path
-      ) {
-        ledger[id] = next;
-        changed = true;
-      }
-    }
-  } else if (action === "remove") {
-    for (const [entryId, entry] of Object.entries(ledger)) {
-      if (
-        (id && entryId === id) ||
-        (relPath && entry?.path === relPath) ||
-        (slug && entry?.slug === slug)
-      ) {
-        delete ledger[entryId];
-        changed = true;
-      }
-    }
-  }
-
-  if (changed) {
-    writeFileSync(dataPath, `${JSON.stringify(data, null, 2)}\n`, "utf8");
-  }
-  return changed;
-}
 
 function parseCliArgs(args) {
   const targets = [];
@@ -195,8 +104,6 @@ function parseCliArgs(args) {
       options.key = args[++i];
     } else if (arg === "--url" && args[i + 1]) {
       options.url = args[++i];
-    } else if (arg === "--vault" && args[i + 1]) {
-      options.vault = args[++i];
     } else if (arg === "--force") {
       options.force = true;
     } else if (!arg.startsWith("-")) {
@@ -235,7 +142,7 @@ export async function runPush(args) {
     throw new Error("Usage: garden push <file.md...> [--key <api_key>]");
   }
 
-  const { apiKey, apiUrl, vaultDir } = resolveCredentials(options);
+  const { apiKey, apiUrl } = resolveCredentials(options);
   // The online index: one request, then each file is matched by its short id
   // (garden-short) or its slug. No local state: the server is the record.
   const online = await fetchOnlineIndex(apiUrl, apiKey);
@@ -309,13 +216,6 @@ export async function runPush(args) {
       utimesSync(absPath, t, t);
     }
 
-    syncOnlineLedger(vaultDir, "upsert", {
-      id: shortId,
-      slug,
-      title,
-      relPath: toVaultRelPath(vaultDir, absPath),
-    });
-
     console.log(`Published: ${target} -> ${data.url || slug}`);
   }
 }
@@ -331,7 +231,7 @@ export async function runUnpublish(args) {
     );
   }
 
-  const { apiKey, apiUrl, vaultDir } = resolveCredentials(options);
+  const { apiKey, apiUrl } = resolveCredentials(options);
 
   for (const target of targets) {
     let slug = target.trim().replace(/^\/+|\/+$/g, "");
@@ -372,12 +272,6 @@ export async function runUnpublish(args) {
         writeFileSync(absPath, cleaned, "utf8");
       }
     }
-
-    syncOnlineLedger(vaultDir, "remove", {
-      id: extractShortId(fm["garden-short"]),
-      slug,
-      relPath: isLocalFile ? toVaultRelPath(vaultDir, absPath) : null,
-    });
 
     if (alreadyGone) {
       console.log(`Already unpublished (404), cleaned local state: ${target} (${slug})`);

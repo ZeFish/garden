@@ -75,3 +75,18 @@ test("logout removes the saved key", async () => {
     restore();
   }
 });
+
+test("an explicit key wins over a saved browser login", async () => {
+  const restore = setup();
+  try {
+    const { promise, state, port } = await startLogin();
+    await fetch(`http://127.0.0.1:${port}/callback?state=${state}&key=saved-key&username=francis`);
+    await promise;
+    const creds = resolveCredentials({ key: "flag-key" });
+    assert.equal(creds.apiKey, "flag-key");
+    assert.equal(creds.source, "api-key");
+    assert.equal(resolveCredentials({}).source, "browser-login");
+  } finally {
+    restore();
+  }
+});

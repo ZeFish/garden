@@ -21,16 +21,27 @@ visibility: private
 
 Lightweight product CLI for **Standard Garden** (`standard.garden`).
 
-Allows publishing, unpublishing, syncing, and compiling local Markdown notes to HTML without needing Obsidian or the full monorepo.
+Allows publishing, unpublishing, syncing, and compiling local Markdown notes to HTML without needing any editor or the full monorepo. The CLI knows nothing about Obsidian or any other editor: a folder of Markdown is enough.
+
+## Signing in
+
+Two ways, and only two:
+
+- **An API key**: `--key <key>`, or the environment variable `STANDARD_GARDEN_API_KEY` (or `STND_API_KEY`).
+- **A browser login**: `garden login` opens the Standard Garden connect page, and the key comes back to this computer only. It is saved to `~/.config/garden/credentials.json`, readable by you alone. `garden logout` removes it.
+
+An explicit key always wins over a saved login.
 
 ## Commands
 
-- `garden push <file.md...>` — publish or update notes via `PUT /api/publish/:slug`, and sync local frontmatter (`garden-url`, `garden-short`, `permalink`) and Obsidian's `onlineLedger`
-  - Refuses to overwrite a note changed online after the file was last written: it reads the online index (`GET /api/publish`), matches the note by its `garden-short` id (or its slug), and compares dates. No local state file. `--force` overwrites on purpose.
-- `garden whoami` — the account behind the key, its tier, and its size (`GET /api/me`)
+- `garden login [--url site]` — connect this computer through the browser
+- `garden logout` — forget the saved login on this computer
+- `garden whoami` — the account behind the key, how it signed in, its tier and size (`GET /api/me`)
 - `garden list [--json]` — the notes online for this account (`GET /api/publish`)
+- `garden push <file.md...>` — publish or update notes via `PUT /api/publish/:slug`, and write `garden-url`, `garden-short` and `permalink` back into the file
+  - Refuses to overwrite a note changed online after the file was last written: it reads the online index, matches the note by its `garden-short` id (or its slug), and compares dates. No local state file. `--force` overwrites on purpose.
 - `garden pull <slug> [--out dir] [--force]` — download an online note to a file, keeping its online date; refuses to replace a file unless `--force`
 - `garden new "Title" [--out dir]` — create a local note with a title and a date, ready to push
-- `garden unpublish <file.md | slug...>` — unpublish notes via `DELETE /api/publish/:slug` (idempotent on `404`), and clean `garden-url`, `garden-short`, and `onlineLedger` locally
-- `garden sync [vault-dir]` — compare local notes against the online ledger
-- `garden <file.md | dir>` — compile standalone HTML or an offline site via `@stnd/press`
+- `garden sync [dir] [--apply] [--json]` — compare a folder with the garden and show a plan: create, update, up to date, conflict, or reported (online but no longer marked for publish; online only). Preview by default; `--apply` creates and updates. It never deletes or unpublishes.
+- `garden unpublish <file.md | slug...>` — unpublish via `DELETE /api/publish/:slug` (idempotent on `404`), and remove `garden-url` and `garden-short` from the file
+- `garden <file.md | dir> [options]` — compile standalone HTML or an offline site via `@stnd/press`

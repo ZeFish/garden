@@ -1,6 +1,6 @@
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
-import { parseFrontmatter } from "./sync.js";
+import { parseFrontmatter } from "./frontmatter.js";
 import {
   extractShortId,
   resolveCredentials,
@@ -8,12 +8,12 @@ import {
   runPush,
 } from "./publish.js";
 
-// `garden sync` without Obsidian. The server is the record: its index says what
+// `garden sync`. The server is the record: its index says what
 // is online and when it was last written. Each local note is compared with that
 // index and sorted into a plan. Preview by default; `--apply` only creates and
 // updates. Nothing online is ever deleted from here.
 
-const SKIP_DIRS = new Set([".obsidian", ".git", "node_modules", ".trash", ".garden"]);
+const SKIP_DIRS = new Set([".git", "node_modules", ".trash", ".garden"]);
 const TOLERANCE_MS = 1000;
 
 /** Markdown files under a folder, skipping hidden and tool folders. */

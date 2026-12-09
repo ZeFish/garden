@@ -5,7 +5,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { syncOnlineLedger, updateFrontmatter } from "../src/publish.js";
+import { updateFrontmatter } from "../src/publish.js";
 
 const cliRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -48,39 +48,3 @@ test("updateFrontmatter updates and removes garden metadata without touching bod
   assert.match(cleaned, /# Hello\nBody text\./);
 });
 
-test("syncOnlineLedger upserts and removes entries cleanly", () => {
-  const tmpVault = fs.mkdtempSync(path.join(os.tmpdir(), "garden-vault-test-"));
-  const pluginDir = path.join(tmpVault, ".obsidian", "plugins", "standard-garden");
-  fs.mkdirSync(pluginDir, { recursive: true });
-  const dataPath = path.join(pluginDir, "data.json");
-  fs.writeFileSync(
-    dataPath,
-    JSON.stringify({
-      onlineLedger: {
-        oldId: { slug: "hello", title: "Old", path: "Plateforme/Hello.md" },
-      },
-    }),
-  );
-
-  syncOnlineLedger(tmpVault, "upsert", {
-    id: "newId",
-    slug: "hello",
-    title: "Hello",
-    relPath: "Garden/Hello.md",
-  });
-  let saved = JSON.parse(fs.readFileSync(dataPath, "utf8"));
-  assert.equal(saved.onlineLedger.oldId, undefined);
-  assert.deepEqual(saved.onlineLedger.newId, {
-    slug: "hello",
-    title: "Hello",
-    path: "Garden/Hello.md",
-  });
-
-  syncOnlineLedger(tmpVault, "remove", {
-    id: "newId",
-    slug: "hello",
-    relPath: "Garden/Hello.md",
-  });
-  saved = JSON.parse(fs.readFileSync(dataPath, "utf8"));
-  assert.equal(saved.onlineLedger.newId, undefined);
-});

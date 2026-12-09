@@ -3,7 +3,6 @@
 import { runPress } from "../src/press.js";
 import { runPush, runUnpublish } from "../src/publish.js";
 import { runList, runNew, runPull, runWhoami } from "../src/account.js";
-import { runSyncStatus } from "../src/sync.js";
 import { runAutoSync } from "../src/autosync.js";
 import { runLogin, runLogout } from "../src/login.js";
 
@@ -22,14 +21,12 @@ Usage:
   garden pull <slug> [--out dir]     Download an online note to a local file
   garden new "Title" [--out dir]     Create a local note ready to push
   garden sync [dir] [--apply]        Plan sync between a folder and the garden; --apply creates and updates (never deletes)
-  garden status [vault-dir]          Obsidian vault status (needs the plugin's data.json)
   garden <file.md | dir> [options]   Build standalone HTML or an offline garden
   garden help                        Show this help
 
 Remote Options:
-  --key <api_key>                    API key (or set STANDARD_GARDEN_API_KEY)
+  --key <api_key>                    API key (or set STANDARD_GARDEN_API_KEY). Without it, uses the login from garden login
   --url <api_url>                    API base URL (default: https://standard.garden/api)
-  --vault <path>                     Obsidian vault path (optional; reads plugin data.json)
   --force                            Overwrite (push: skip the online-date check; pull/new: replace a file)
 
 Press Options:
@@ -96,11 +93,6 @@ async function main() {
 
   if (firstArg === "sync") {
     await runAutoSync(restArgs);
-    return;
-  }
-
-  if (firstArg === "status" || firstArg === "sync-status") {
-    await runSyncStatus(restArgs);
     return;
   }
 

@@ -3,9 +3,8 @@ import { join, resolve } from "node:path";
 import { slugify } from "@stnd/utils";
 import { resolveCredentials } from "./publish.js";
 
-// Commands that read or create on the account, without Obsidian: they need
-// only a key (flag or environment) and the API. Nothing here reads a plugin
-// data file.
+// Commands that read or write the account. They need only a way to sign in
+// (an API key or a browser login) and the API.
 
 function parseArgs(args) {
   const positional = [];
@@ -15,7 +14,6 @@ function parseArgs(args) {
     if (a === "--key" && args[i + 1]) options.key = args[++i];
     else if (a === "--url" && args[i + 1]) options.url = args[++i];
     else if (a === "--out" && args[i + 1]) options.out = args[++i];
-    else if (a === "--vault" && args[i + 1]) options.vault = args[++i];
     else if (a === "--force") options.force = true;
     else if (a === "--json") options.json = true;
     else if (!a.startsWith("-")) positional.push(a);
@@ -40,9 +38,10 @@ async function api(path, { apiUrl, apiKey, method = "GET" } = {}) {
 /** garden whoami — which account this key belongs to, and its size. */
 export async function runWhoami(args) {
   const { options } = parseArgs(args);
-  const { apiKey, apiUrl } = resolveCredentials(options);
+  const { apiKey, apiUrl, source } = resolveCredentials(options);
   const me = await api("/me", { apiUrl, apiKey });
-  console.log(`Account:   @${me.username}`);
+  const how = source === "browser-login" ? "browser login" : "API key";
+  console.log(`Account:   @${me.username} (signed in with ${how})`);
   console.log(`Tier:      ${me.tier}`);
   console.log(`Notes:     ${me.notesCount} online`);
   console.log(`Last sync: ${me.lastSync || "never"}`);

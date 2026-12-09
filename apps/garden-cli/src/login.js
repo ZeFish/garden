@@ -11,7 +11,7 @@ import { dirname, join } from "node:path";
 // the Standard Garden connect page with a one-time state and that port, and
 // waits. After the person authorizes, the page sends the key to the listener.
 // The key is saved to a per-user file readable only by that user, and printed
-// nowhere. Nothing here depends on Obsidian.
+// nowhere.
 
 const LOGIN_TIMEOUT_MS = 5 * 60 * 1000;
 
