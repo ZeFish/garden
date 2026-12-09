@@ -126,3 +126,9 @@ test("runAutoSync previews without sending, and --apply creates and updates", as
     console.log = log;
   }
 });
+
+test("same words but a file that cannot be found is blocked, not current: nothing here can host it", () => {
+  const [a] = planSync([local({ blocked: "embeds file(s) that cannot be found: a.jpg", text: "same", mtimeMs: FUTURE, shortId: "n1" })], [online({ text: "same" })]);
+  assert.equal(a.action, "blocked");
+  assert.match(a.reason, /cannot be found: a\.jpg.*nothing here to host/);
+});

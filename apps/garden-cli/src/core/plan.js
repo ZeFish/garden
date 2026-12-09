@@ -91,7 +91,14 @@ export function planSync(local, online) {
     // Same text on both sides: nothing to do, whatever the dates say. A tool that
     // pushes after the last edit makes the server newer without changing a word.
     if (note.text != null && match.text != null && note.text === match.text) {
-      actions.push({ action: "current", path: note.rel, slug: slugOf(match), title: note.title });
+      // Same words, but a file this note shows is not in the folder: the online
+      // copy cannot be repaired from here. That is not
+      // "current": it is the one thing the person has to act on.
+      actions.push(
+        note.blocked
+          ? { action: "blocked", path: note.rel, slug: slugOf(match), title: note.title, reason: `${note.blocked}; there is nothing here to host, so the online copy stays as it is` }
+          : { action: "current", path: note.rel, slug: slugOf(match), title: note.title },
+      );
       continue;
     }
 
