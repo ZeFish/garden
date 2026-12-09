@@ -2,6 +2,7 @@ import { existsSync, readFileSync, utimesSync, writeFileSync, statSync } from "n
 import { basename, resolve } from "node:path";
 import {
   extractShortId,
+  hasLocalImages,
   missingDates,
   parseFrontmatter,
   publishState,
@@ -126,6 +127,12 @@ export async function runPush(args) {
 
     // The server takes visibility from the note's front matter, so the copy we
     // send carries the effective one. The local file itself is not changed.
+    if (hasLocalImages(content)) {
+      console.log(
+        `Not published: ${target} has local images (![[…]] or a relative path). The CLI cannot upload them yet, so pushing would replace the hosted images with broken links. Nothing was sent.`,
+      );
+      continue;
+    }
     const { synced, visibility, missing } = publishState(fm);
     if (!synced) {
       console.log(

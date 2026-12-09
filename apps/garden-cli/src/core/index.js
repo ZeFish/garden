@@ -6,3 +6,4 @@ export { VISIBILITIES, publishState } from "./rules.js";
 export { resolveNoteSlug, fileNameForSlug } from "./identity.js";
 export { TOLERANCE_MS, planSync } from "./plan.js";
 export { noteDate, missingDates } from "./stamp.js";
+export { comparableText, hasLocalImages } from "./compare.js";

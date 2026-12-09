@@ -3,7 +3,9 @@ import { join, relative, resolve } from "node:path";
 import { runPull } from "./account.js";
 import { resolveCredentials, runPush } from "./publish.js";
 import {
+  comparableText,
   extractShortId,
+  hasLocalImages,
   parseFrontmatter,
   planSync,
   publishState,
@@ -47,6 +49,8 @@ function readLocal(dir) {
       rel,
       full,
       fm,
+      text: comparableText(content),
+      hasImages: hasLocalImages(content),
       mtimeMs: statSync(full).mtimeMs,
       slug: resolveNoteSlug(full, fm),
       shortId: extractShortId(fm["garden-short"]),
@@ -56,12 +60,17 @@ function readLocal(dir) {
 }
 
 async function fetchIndex(apiUrl, apiKey) {
-  const res = await fetch(`${apiUrl}/publish`, { headers: { "x-api-key": apiKey } });
+  const res = await fetch(`${apiUrl}/publish?includeContent=true`, { headers: { "x-api-key": apiKey } });
   if (!res.ok) {
     throw new Error(`Could not read the online index (${res.status}). Nothing was changed.`);
   }
   const data = await res.json().catch(() => ({}));
-  return Array.isArray(data.notes) ? data.notes : [];
+  const notes = Array.isArray(data.notes) ? data.notes : [];
+  return notes.map((n) => ({
+    ...n,
+    text: typeof n.content === "string" ? comparableText(n.content) : null,
+    content: undefined,
+  }));
 }
 
 const LABEL = {
@@ -69,6 +78,7 @@ const LABEL = {
   update: "update",
   current: "up to date",
   conflict: "CONFLICT",
+  blocked: "BLOCKED",
   download: "download",
 };
 

@@ -23,6 +23,12 @@ export function planSync(local, online) {
 
   const actions = [];
   const matchedOnline = new Set();
+  const BLOCKED = "has local images the CLI cannot upload yet; uploading would replace the hosted ones with broken links";
+  // An upload of a note with local images is blocked, never sent.
+  const upload = (note, slug, action) =>
+    note.hasImages
+      ? { action: "blocked", path: note.rel, slug, title: note.title, reason: BLOCKED }
+      : { action, path: note.rel, slug, title: note.title };
 
   for (const note of local) {
     const match =
@@ -30,7 +36,7 @@ export function planSync(local, online) {
     const { synced } = publishState(note.fm);
 
     if (!match) {
-      if (synced) actions.push({ action: "create", path: note.rel, slug: note.slug, title: note.title });
+      if (synced) actions.push(upload(note, note.slug, "create"));
       continue;
     }
     matchedOnline.add(match.nano_id || slugOf(match));
@@ -39,9 +45,16 @@ export function planSync(local, online) {
     // is left as it is. Nothing is removed or reported.
     if (!synced) continue;
 
+    // Same text on both sides: nothing to do, whatever the dates say. A tool that
+    // pushes after the last edit makes the server newer without changing a word.
+    if (note.text != null && match.text != null && note.text === match.text) {
+      actions.push({ action: "current", path: note.rel, slug: slugOf(match), title: note.title });
+      continue;
+    }
+
     const onlineMs = Date.parse(match.updated_at);
     if (!Number.isFinite(onlineMs)) {
-      actions.push({ action: "update", path: note.rel, slug: slugOf(match), title: note.title });
+      actions.push(upload(note, slugOf(match), "update"));
     } else if (onlineMs > note.mtimeMs + TOLERANCE_MS) {
       actions.push({
         action: "conflict",
@@ -51,7 +64,7 @@ export function planSync(local, online) {
         reason: "changed online after this file was last written",
       });
     } else if (note.mtimeMs > onlineMs + TOLERANCE_MS) {
-      actions.push({ action: "update", path: note.rel, slug: slugOf(match), title: note.title });
+      actions.push(upload(note, slugOf(match), "update"));
     } else {
       actions.push({ action: "current", path: note.rel, slug: slugOf(match), title: note.title });
     }
