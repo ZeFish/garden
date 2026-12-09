@@ -59,6 +59,13 @@ export async function GET({ request, locals }: any) {
       notes.push(item);
     }
 
+    // Deleted by the author and still waiting: lets a client tell "deleted" from
+    // "never published" instead of publishing a note back that was deleted.
+    if (url.searchParams.get("includeDeleted") === "true") {
+      const { listDeleted } = await import("@modules/core/models/noteTombstone");
+      return json({ notes, deleted: await listDeleted(root.db, user.id) }, 200);
+    }
+
     return json({ notes }, 200);
   } catch (error: any) {
     return json({ error: error.message || "Internal server error" }, 500);

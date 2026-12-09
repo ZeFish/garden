@@ -187,6 +187,17 @@ export async function PUT({ params, request, locals }: any) {
     ).match(/(?:stnd\.gd\/|^)([A-Za-z0-9_-]{5,16})$/);
     const candidateNanoId = shortMatch ? shortMatch[1] : null;
 
+    // A note this author deleted, written again: it comes back (same short id,
+    // or the same address when no live note holds it), and the write updates it.
+    {
+      const { restoreDeleted } = await import("@modules/core/models/noteTombstone");
+      const restored = await restoreDeleted(root.db, user.id, {
+        nanoId: candidateNanoId,
+        slug: slug === "~root" ? "" : slug,
+      });
+      if (restored) log.info(`Deleted note restored by a new write: ${slug} (${restored}) by ${user.username}`);
+    }
+
     let existing = null;
     if (candidateNanoId) {
       const byId = await Note.load(root, candidateNanoId, {
@@ -644,7 +655,11 @@ export async function DELETE({ params, request, locals }: any) {
       return json({ error: "Note not found" }, 404);
     }
 
-    await Note.destroy(root, existing.raw.nano_id);
+    // Not destroyed: hidden, and kept for a grace period (see noteTombstone.ts).
+    // Writing the note again brings it back; the nightly compost worker
+    // destroys it once the period is over.
+    const { softDelete } = await import("@modules/core/models/noteTombstone");
+    await softDelete(root.db, user.id, existing.raw.nano_id);
 
     log.info(`Note deleted via API: ${slug} by ${user.username}`);
     return json({ success: true, slug }, 200);

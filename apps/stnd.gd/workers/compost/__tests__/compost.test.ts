@@ -244,6 +244,18 @@ describe("the nightly run", () => {
     expect(t.sqlite.prepare("SELECT orphaned_at FROM assets WHERE key = ?").get(A).orphaned_at).toBeNull();
   });
 
+  it("keeps a note its author deleted for 30 days, then destroys it; a moderator's removal goes at once", async () => {
+    const at = (days: number) => new Date(Date.now() - days * DAY).toISOString();
+    addNote(t.sqlite, "recent", "x", { composted: 1 });
+    addNote(t.sqlite, "old", "x", { composted: 1 });
+    addNote(t.sqlite, "removed", "x", { composted: 1 });
+    t.sqlite.prepare("UPDATE notes SET composted_at = ? WHERE nano_id = 'recent'").run(at(29));
+    t.sqlite.prepare("UPDATE notes SET composted_at = ? WHERE nano_id = 'old'").run(at(31));
+    await runMaintenance(env(), { fetch: okFetch });
+    const left = t.sqlite.prepare("SELECT nano_id FROM notes ORDER BY nano_id").all().map((r: any) => r.nano_id);
+    expect(left).toEqual(["recent"]);
+  });
+
   it("changes nothing and writes no journal in a dry run", async () => {
     bucket.seed(B, 200, 30 * DAY);
     addNote(t.sqlite, "n1", "x", { composted: 1 });

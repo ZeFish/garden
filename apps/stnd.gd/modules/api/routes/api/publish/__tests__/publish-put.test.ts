@@ -45,6 +45,11 @@ vi.mock("@modules/core/models/User", () => ({
     constructor(public raw: any) {}
   },
 }));
+// The tombstone's own queries are tested on a real database (note-tombstone.test.ts);
+// here the route only has to ask it to restore, and the fake databases below answer
+// the other queries only.
+const tomb = vi.hoisted(() => ({ restoreDeleted: vi.fn(async () => null as string | null) }));
+vi.mock("@modules/core/models/noteTombstone", () => ({ restoreDeleted: tomb.restoreDeleted }));
 vi.mock("@modules/core/models/Note", async () => {
   const { resolveFrontmatterSlug } = await import("../../../../../core/models/note/metadata");
   return { Note: { ...noteApi, resolveFrontmatterSlug } };
@@ -144,6 +149,17 @@ describe("PUT /api/publish/:slug", () => {
       const res = await PUT(ctx("x", { content: `---\npermalink: "${ok}"\n---\nbody`, title: "T" }, noDb));
       expect(res.status, ok).toBe(201);
     }
+  });
+});
+
+describe("PUT /api/publish/:slug — a deleted note written again", () => {
+  it("asks for the author's deleted note at that short id and address to be brought back, then updates it", async () => {
+    tomb.restoreDeleted.mockResolvedValueOnce("N1");
+    noteApi.load.mockResolvedValue({ raw: { nano_id: "N1", owner_id: "u1", slug: "same" } });
+    const res = await PUT(ctx("same", { content: "---\npermalink: same\n---\nmine", title: "T", nano_id: "N1abcde" }, noDb));
+    expect(res.status).toBe(200);
+    expect(tomb.restoreDeleted).toHaveBeenCalledWith(expect.anything(), "u1", { nanoId: "N1abcde", slug: "same" });
+    expect(noteApi.update).toHaveBeenCalledOnce();
   });
 });
 

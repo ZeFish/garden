@@ -27,8 +27,8 @@ const db = {
     }),
   }),
 };
-const call = () =>
-  GET({ request: new Request("http://x/api/publish", { headers: { "x-api-key": "k" } }), locals: { root: { db } } } as any);
+const call = (qs = "") =>
+  GET({ request: new Request("http://x/api/publish" + qs, { headers: { "x-api-key": "k" } }), locals: { root: { db } } } as any);
 
 describe("GET /api/publish", () => {
   it("gives each note its public address on standard.garden by default", async () => {
@@ -40,5 +40,11 @@ describe("GET /api/publish", () => {
     personal.value = true;
     const { notes } = await (await call()).json();
     expect(notes[0].frontmatter).toEqual({ "garden-url": "https://francisfontaine.com/a", "garden-short": "https://stnd.gd/n1" });
+  });
+  it("lists what the author deleted only when asked, so older clients see no change", async () => {
+    expect(Object.keys(await (await call()).json())).toEqual(["notes"]);
+    const body = await (await call("?includeDeleted=true")).json();
+    expect(Object.keys(body)).toEqual(["notes", "deleted"]);
+    expect(Array.isArray(body.deleted)).toBe(true);
   });
 });

@@ -51,6 +51,9 @@ import {
 
 const BATCH_SIZE = 100;
 const MAX_BATCHES = 20; // 2000 notes max per run
+// A note its author deleted waits this long before it is destroyed (the app's
+// COMPOST_GRACE_DAYS, modules/core/models/noteTombstone.ts, is the same number).
+const DELETED_GRACE_DAYS = 30;
 const BACKUP_RETENTION_MS = 30 * 24 * 60 * 60 * 1000; // 30 days rolling backup retention
 
 export default {
@@ -121,10 +124,10 @@ async function compostExpired(env, dryRun, errors) {
       .prepare(
         `SELECT nano_id, content_r2_key FROM notes
          WHERE (expires_at IS NOT NULL AND datetime(expires_at) <= datetime('now'))
-            OR composted = 1
+            OR (composted = 1 AND (composted_at IS NULL OR datetime(composted_at) <= datetime('now', ?)))
          LIMIT ?`,
       )
-      .bind(BATCH_SIZE)
+      .bind(`-${DELETED_GRACE_DAYS} days`, BATCH_SIZE)
       .all();
     const notes = res.results || [];
     if (!notes.length) break;
