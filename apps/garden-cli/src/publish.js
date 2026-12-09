@@ -96,7 +96,7 @@ export function updateFrontmatter(content, updates = {}, removals = []) {
   return `${open}${nextLines.join(eol)}${close}${rest}`;
 }
 
-function extractShortId(shortUrl) {
+export function extractShortId(shortUrl) {
   if (!shortUrl) return null;
   const m = String(shortUrl).match(/stnd\.gd\/([a-zA-Z0-9_-]+)/);
   return m ? m[1] : null;
@@ -197,7 +197,7 @@ function parseCliArgs(args) {
   return { targets, options };
 }
 
-function resolveNoteSlug(filePath, fm) {
+export function resolveNoteSlug(filePath, fm) {
   const permalink = fm.permalink;
   if (permalink === "/") return "~root";
   if (typeof permalink === "string" && permalink.trim()) {
