@@ -3,6 +3,7 @@ import { basename, join, relative, resolve } from "node:path";
 import { slugify } from "@stnd/utils";
 import { parseFrontmatter } from "./frontmatter.js";
 import { readCredentials } from "./login.js";
+import { publishState } from "./rules.js";
 
 const DEFAULT_API_URL = "https://standard.garden/api";
 
@@ -176,7 +177,14 @@ export async function runPush(args) {
       }
     }
 
-    const body = { content, title, updated_at: new Date(localMs).toISOString() };
+    // The server takes visibility from the note's front matter, so the copy we
+    // send carries the effective one. The local file itself is not changed.
+    const { visibility } = publishState(fm);
+    const body = {
+      content: updateFrontmatter(content, { visibility }),
+      title,
+      updated_at: new Date(localMs).toISOString(),
+    };
     if (options.force) body.force = true;
 
     const res = await fetch(`${apiUrl}/publish/${encodeURIComponent(slug)}`, {

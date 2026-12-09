@@ -5,16 +5,18 @@ import os from "node:os";
 import path from "node:path";
 import { planSync, wantsPublish, runAutoSync } from "../src/autosync.js";
 import { fileNameForSlug } from "../src/account.js";
+import { publishState } from "../src/rules.js";
 
 const PAST = Date.parse("2026-12-01T10:00:00Z");
 const FUTURE = Date.parse("2026-12-09T10:00:00Z");
 const local = (o) => ({ rel: "a.md", fm: { publish: true }, mtimeMs: PAST, slug: "a", shortId: null, title: "A", ...o });
 const online = (o) => ({ nano_id: "n1", slug: "a", title: "A", updated_at: new Date(PAST).toISOString(), ...o });
 
-test("wantsPublish: true, or a date that has come", () => {
+test("synced: publish true, or any publish date; never publish: false or absent", () => {
   assert.equal(wantsPublish({ publish: true }), true);
   assert.equal(wantsPublish({ publish: "2026-01-01" }, "2026-12-09"), true);
-  assert.equal(wantsPublish({ publish: "2027-01-01" }, "2026-12-09"), false);
+  assert.equal(wantsPublish({ publish: "2027-01-01" }, "2026-12-09"), true);
+  assert.equal(wantsPublish({ publish: false }), false);
   assert.equal(wantsPublish({}), false);
 });
 
@@ -37,24 +39,33 @@ test("a note matched by its short id keeps working after a rename", () => {
   assert.equal(a.action, "update");
 });
 
-test("an online-only note is planned as a download; an online note the folder no longer asks for is only reported", () => {
-  const plan = planSync([local({ fm: { publish: false }, shortId: "n1" })], [online(), online({ nano_id: "n2", slug: "gone" })]);
-  assert.deepEqual(plan.map((a) => a.action), ["unpublish-candidate", "download"]);
+test("an online-only note is planned as a download; a synced note already online is compared by date", () => {
+  const plan = planSync([local({ fm: { publish: true }, shortId: "n1" })], [online(), online({ nano_id: "n2", slug: "gone" })]);
+  assert.deepEqual(plan.map((a) => a.action), ["current", "download"]);
   assert.equal(plan[1].path, "gone.md");
 });
 
 test("a note online with no publish: line is compared by date, not reported as off", () => {
-  const plan = planSync([local({ fm: {}, shortId: "n1", mtimeMs: Date.parse("2026-12-01T10:00:00Z") })], [online({ updated_at: "2026-12-01T10:00:00Z" })]);
+  const plan = planSync([local({ fm: { publish: true }, shortId: "n1", mtimeMs: Date.parse("2026-12-01T10:00:00Z") })], [online({ updated_at: "2026-12-01T10:00:00Z" })]);
   assert.equal(plan[0].action, "current");
 });
 
-test("only an explicit publish: false is reported as off", () => {
+test("a note with publish: false is never synced, and an online copy is left alone", () => {
   const plan = planSync([local({ fm: { publish: false }, shortId: "n1" })], [online()]);
-  assert.equal(plan[0].action, "unpublish-candidate");
+  assert.deepEqual(plan, []);
 });
 
+test("visibility: a synced note without one is private; a future date is sent private", () => {
+  assert.equal(publishState({ publish: true }).visibility, "private");
+  assert.equal(publishState({ publish: true, visibility: "public" }, "2026-12-09").visibility, "public");
+  assert.equal(publishState({ publish: "2027-01-01", visibility: "public" }, "2026-12-09").visibility, "private");
+  assert.equal(publishState({ publish: "2026-01-01", visibility: "unlisted" }, "2026-12-09").visibility, "unlisted");
+  assert.equal(publishState({ publish: true, visibility: "nonsense" }).visibility, "private");
+});
+
+
 test("the home note with an empty online slug matches the local ~root note", () => {
-  const plan = planSync([local({ fm: {}, shortId: "n1", slug: "~root" })], [online({ slug: "" })]);
+  const plan = planSync([local({ fm: { publish: true }, shortId: "n1", slug: "~root" })], [online({ slug: "" })]);
   assert.deepEqual(plan.map((a) => a.action), ["current"]);
 });
 

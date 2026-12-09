@@ -2,6 +2,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 import { parseFrontmatter } from "./frontmatter.js";
 import { fileNameForSlug, runPull } from "./account.js";
+import { publishState } from "./rules.js";
 import {
   extractShortId,
   resolveCredentials,
@@ -34,13 +35,8 @@ export function walkNotes(rootDir) {
   return out;
 }
 
-/** Whether a note's front matter says it should be online today. */
-export function wantsPublish(fm, today = new Date().toISOString().slice(0, 10)) {
-  if (fm.publish === true) return true;
-  if (typeof fm.publish === "string" && /^\d{4}-\d{2}-\d{2}$/.test(fm.publish)) {
-    return fm.publish <= today;
-  }
-  return false;
+export function wantsPublish(fm, today) {
+  return publishState(fm, today).synced;
 }
 
 /**
@@ -65,26 +61,17 @@ export function planSync(local, online) {
   for (const note of local) {
     const match =
       (note.shortId && byId.get(note.shortId)) || bySlug.get(note.slug) || null;
-    const publishing = wantsPublish(note.fm);
+    const { synced } = publishState(note.fm);
 
     if (!match) {
-      if (publishing) actions.push({ action: "create", path: note.rel, slug: note.slug, title: note.title });
+      if (synced) actions.push({ action: "create", path: note.rel, slug: note.slug, title: note.title });
       continue;
     }
     matchedOnline.add(match.nano_id || slugOf(match));
 
-    // Only an explicit "off" (publish: false, or a future date) is a reason to
-    // report. A note that simply has no publish: line is compared by date.
-    const declaredOff = note.fm.publish !== undefined && note.fm.publish !== "" && !publishing;
-    if (declaredOff) {
-      // Online, but the file says it should not be. Reported, never removed here.
-      const reason =
-        typeof note.fm.publish === "string"
-          ? `online, but its publish date is ${note.fm.publish}`
-          : "online, but its publish: is off";
-      actions.push({ action: "unpublish-candidate", path: note.rel, slug: slugOf(match), title: note.title, reason });
-      continue;
-    }
+    // Not synced (publish absent or false): this computer keeps it, the garden
+    // is left as it is. Nothing is removed or reported.
+    if (!synced) continue;
 
     const onlineMs = Date.parse(match.updated_at);
     if (!Number.isFinite(onlineMs)) {
@@ -144,7 +131,6 @@ const LABEL = {
   update: "update",
   current: "up to date",
   conflict: "CONFLICT",
-  "unpublish-candidate": "online but not marked for publish (left alone)",
   download: "download",
 };
 
