@@ -87,3 +87,30 @@ test("two files that claim one online note are both a conflict, never sent", () 
   assert.match(plan[0].reason, /shares its online note with copy\.md/);
   assert.equal(withPolicy(plan, "local").filter((x) => x.action === "update").length, 0);
 });
+
+import { expandEmbeds } from "../src/core/index.js";
+
+const reader = (notes) => async (name) => (notes[name] ? { id: name, text: notes[name], mtimeMs: 5 } : null);
+
+test("embedded notes: a whole note, a section and a block are put in; front matter is not", async () => {
+  const notes = {
+    B: "---\ntitle: B\n---\nBee body.\n",
+    S: "# Top\nintro\n## One\nfirst\n### Deeper\nd\n## Two\nsecond\n",
+    K: "a para\n\nthe key para ^k1\n\nlast\n",
+  };
+  const r = await expandEmbeds("x ![[B]] y\n![[S#One]]\n![[K#^k1]]\n", reader(notes));
+  assert.equal(r.content, "x Bee body. y\n## One\nfirst\n### Deeper\nd\nthe key para\n");
+  assert.deepEqual(r.deps.map((d) => d.name).sort(), ["B", "K", "S"]);
+});
+
+test("embedded notes: a loop, a missing note, a missing section and a file are left as written", async () => {
+  const notes = { A: "A has ![[B]]", B: "B has ![[A]]" };
+  assert.equal((await expandEmbeds("![[A]]", reader(notes), { self: "Z" })).content, "A has B has ![[A]]");
+  assert.equal((await expandEmbeds("![[A]]", reader(notes), { self: "A" })).content, "![[A]]");
+  assert.equal((await expandEmbeds("![[Nope]] ![[A#Nope]] ![[pic.png]] ![[doc.pdf]]", reader(notes))).content, "![[Nope]] ![[A#Nope]] ![[pic.png]] ![[doc.pdf]]");
+});
+
+test("embedded notes: nesting stops at three levels", async () => {
+  const notes = { A: "a ![[B]]", B: "b ![[C]]", C: "c ![[D]]", D: "d" };
+  assert.equal((await expandEmbeds("![[A]]", reader(notes))).content, "a b c ![[D]]");
+});

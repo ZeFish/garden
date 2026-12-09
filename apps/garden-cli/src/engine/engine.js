@@ -1,6 +1,8 @@
 import {
   basename,
   comparableText,
+  dirname,
+  expandEmbeds,
   extractShortId,
   fileNameForSlug,
   missingDates,
@@ -34,6 +36,22 @@ export function createEngine({ folder, garden, policy = "merge" }) {
   const titleOf = (fm, path) =>
     typeof fm.title === "string" && fm.title.trim() ? fm.title.trim() : basename(path).replace(/\.md$/i, "");
 
+  // A note embedded by another: found by name among the folder's notes (a name,
+  // or the end of a path), the one beside the embedding note first, else the
+  // shortest path. Read with its date.
+  let noteList = null;
+  const readEmbedded = (from) => async (name) => {
+    noteList ||= await folder.list();
+    const want = `${name}.md`.toLowerCase().replace(/^\/+/, "");
+    const hits = noteList
+      .map((e) => e.path)
+      .filter((p) => p !== from && (p.toLowerCase() === want || p.toLowerCase().endsWith(`/${want}`)));
+    if (!hits.length) return null;
+    const near = hits.find((p) => dirname(p) === dirname(from));
+    const file = near || hits.sort((a, b) => a.length - b.length)[0];
+    return { id: file, text: await folder.read(file), mtimeMs: (await folder.stat(file)).mtimeMs };
+  };
+
   async function readNote(path, mtimeMs) {
     const content = await folder.read(path);
     const fm = parseFrontmatter(content);
@@ -49,17 +67,25 @@ export function createEngine({ folder, garden, policy = "merge" }) {
     // text is never compared, so its files are not read (a journal of photos
     // would cost seconds for nothing).
     if (!publishState(fm).synced) return { ...base, text: null, looseText: null, modifiedMs: null, blocked: null };
-    const inspected = await files.inspect(content, path);
+    // What is sent is the text with its embedded notes in it; that is what the
+    // online copy holds, so that is what is compared. Changing an embedded note
+    // changes the embedding one, so its dates follow the newest of them.
+    const expanded = await expandEmbeds(content, readEmbedded(path), { self: path });
+    const newest = Math.max(0, ...expanded.deps.map((d) => d.mtimeMs));
+    const inspected = await files.inspect(expanded.content, path);
     return {
       ...base,
-      text: comparableText(content, { localKey: inspected.key, slug: base.slug }),
-      looseText: comparableText(content, { loose: true, slug: base.slug }),
-      modifiedMs: parseNoteDate(fm.modified),
+      mtimeMs: Math.max(mtimeMs, newest),
+      embeds: expanded.deps.length,
+      text: comparableText(expanded.content, { localKey: inspected.key, slug: base.slug }),
+      looseText: comparableText(expanded.content, { loose: true, slug: base.slug }),
+      modifiedMs: newest ? Math.max(parseNoteDate(fm.modified) ?? 0, newest) : parseNoteDate(fm.modified),
       blocked: inspected.missing.length ? `embeds file(s) that cannot be found: ${inspected.missing.join(", ")}` : null,
     };
   }
 
   async function readLocal() {
+    noteList = null;
     const notes = [];
     for (const entry of await folder.list()) notes.push(await readNote(entry.path, entry.mtimeMs));
     return notes;
@@ -80,12 +106,25 @@ export function createEngine({ folder, garden, policy = "merge" }) {
     return (await garden.index({ content: true })).map(comparable);
   }
 
+  // A pull writes the online text into the file, where an embed would become
+  // the text it stands for. A note that embeds others is therefore never pulled
+  // by itself: it is a conflict for the person (or, under the policy "local",
+  // this folder wins and the online copy is replaced).
+  const keepEmbeds = (actions, local) => {
+    const embeds = new Map(local.map((n) => [n.rel, n.embeds || 0]));
+    return actions.map((a) =>
+      a.action === "pull" && embeds.get(a.path)
+        ? { ...a, action: "conflict", reason: "embeds other notes and the online copy is newer: pulling would replace the embeds with their text" }
+        : a,
+    );
+  };
+
   /** What a sync would do. Reads only; nothing is written or sent. */
   async function plan() {
     const online = await readOnline();
     const local = await readLocal();
     const hashOf = new Map(online.map((n) => [slugOf(n), n.hash]));
-    const actions = withPolicy(planSync(local, online), policy).map((a) =>
+    const actions = withPolicy(keepEmbeds(planSync(local, online), local), policy).map((a) =>
       a.action === "update" ? { ...a, baseHash: hashOf.get(a.slug) } : a,
     );
     return { actions, fixes: serverFields(local, online), localCount: local.length, onlineCount: online.length, online };
@@ -93,6 +132,7 @@ export function createEngine({ folder, garden, policy = "merge" }) {
 
   /** Send one note. Returns { status: "published" | "skipped", … }; throws when the garden refuses. */
   async function pushNote(path, { baseHash, force } = {}) {
+    noteList = null;
     let content = await folder.read(path);
     const st = await folder.stat(path);
     const fm = parseFrontmatter(content);
@@ -121,7 +161,9 @@ export function createEngine({ folder, garden, policy = "merge" }) {
 
     // Local files go to the garden first (by content, so a repeat is free); the
     // copy we send points at the hosted files, the file in the folder keeps its own.
-    const hosted = await files.host(content, path, slug);
+    const expanded = await expandEmbeds(content, readEmbedded(path), { self: path });
+    const newest = Math.max(0, ...expanded.deps.map((d) => d.mtimeMs));
+    const hosted = await files.host(expanded.content, path, slug);
     if (hosted.missing.length) {
       return { status: "skipped", path, reason: `embeds file(s) that cannot be found: ${hosted.missing.join(", ")}` };
     }
@@ -129,7 +171,7 @@ export function createEngine({ folder, garden, policy = "merge" }) {
     const body = {
       content: updateFrontmatter(hosted.content, { visibility }),
       title,
-      updated_at: new Date(st.mtimeMs).toISOString(),
+      updated_at: new Date(Math.max(st.mtimeMs, newest)).toISOString(),
     };
     if (baseHash) body.base_hash = baseHash;
     if (force) body.force = true;
@@ -158,13 +200,14 @@ export function createEngine({ folder, garden, policy = "merge" }) {
    * its content), or null when it is not online.
    */
   async function status(path) {
+    noteList = null;
     const st = await folder.stat(path);
     const note = await readNote(path, st.mtimeMs);
     const match = (await garden.index()).find(
       (n) => (note.shortId && n.nano_id === note.shortId) || slugOf(n) === note.slug,
     );
     const online = match ? { ...match, ...(await garden.getNote(slugOf(match))) } : null;
-    const [action] = withPolicy(planSync([note], online ? [comparable(online)] : []), policy).filter(
+    const [action] = withPolicy(keepEmbeds(planSync([note], online ? [comparable(online)] : []), [note]), policy).filter(
       (a) => a.path === path,
     );
     return { action: "none", path, slug: note.slug, ...action, baseHash: match?.hash, online };

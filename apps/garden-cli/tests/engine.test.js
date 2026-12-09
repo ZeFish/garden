@@ -231,3 +231,36 @@ test("a note created online without a permalink is up to date after it comes dow
   await engine.apply(await engine.plan());
   assert.deepEqual(kinds(await engine.plan()), ["current:web.md"]);
 });
+
+test("embedded notes: sent as their text, up to date after, and an edit of the embedded note is sent again", async () => {
+  const { garden, folder, engine } = setup({
+    "main.md": { data: note("Main", "Before.\n\n![[Part]]\n\nAfter."), mtimeMs: T0 },
+    "notes/Part.md": { data: "---\ntitle: Part\n---\nThe part.\n", mtimeMs: T0 },
+  });
+  await engine.apply(await engine.plan());
+  assert.match(garden.notes.get("main").content, /Before\.\n\nThe part\.\n\nAfter\./);
+  assert.ok(!garden.notes.get("main").content.includes("![[Part]]"));
+  assert.match(await folder.read("main.md"), /!\[\[Part\]\]/, "the file keeps the embed");
+  assert.deepEqual(kinds(await engine.plan()).filter((k) => k.endsWith("main.md")), ["current:main.md"]);
+
+  await folder.write("notes/Part.md", "---\ntitle: Part\n---\nThe part, changed.\n", { mtimeMs: T0 + 30 * MIN });
+  const p = await engine.plan();
+  assert.deepEqual(kinds(p).filter((k) => k.endsWith("main.md")), ["update:main.md"]);
+  await engine.apply(p);
+  assert.match(garden.notes.get("main").content, /The part, changed\./);
+});
+
+test("embedded notes: a newer online copy of a note that embeds others is a conflict, never a pull", async () => {
+  const { garden, folder, engine } = setup({
+    "main.md": { data: note("Main", "![[Part]]"), mtimeMs: T0 },
+    "Part.md": { data: "just text\n", mtimeMs: T0 },
+  });
+  await engine.apply(await engine.plan());
+  const n = garden.notes.get("main");
+  n.content = n.content.replace("just text", "edited on the web").replace(/^modified:.*$/m, `modified: ${fmt(T0 + 60 * MIN)}`);
+  n.updated_at = fmt(T0 + 60 * MIN);
+  const p = await engine.plan();
+  assert.deepEqual(kinds(p).filter((k) => k.endsWith("main.md")), ["conflict:main.md"]);
+  assert.match(p.actions.find((a) => a.path === "main.md").reason, /embeds other notes/);
+  assert.match(await folder.read("main.md"), /!\[\[Part\]\]/);
+});

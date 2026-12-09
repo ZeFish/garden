@@ -23,4 +23,5 @@ export {
   mapFrontmatterFiles,
   replaceAttachments,
 } from "./images.js";
+export { expandEmbeds, noteEmbeds } from "./embeds.js";
 export { basename, dirname, joinPath, normalizePath, relativePath } from "./paths.js";
