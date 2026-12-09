@@ -53,22 +53,23 @@ test("list prints the notes online", async () => {
 test("pull writes the online note and gives it the online date", async () => {
   const dir = tmp();
   const content = "---\ntitle: Hello\n---\n\nBody.\n";
-  await withServer({ "/api/publish/hello": { content, updated_at: "2026-12-01T10:00:00.000Z" } }, async () => {
+  await withServer({ "/api/publish/hello": { content, updated_at: "2026-12-01T10:00:00.000Z" }, "/api/publish": { notes: [{ slug: "hello", nano_id: "abc123" }] } }, async () => {
     await runPull(["hello", "--out", dir]);
     const file = path.join(dir, "hello.md");
-    assert.equal(fs.readFileSync(file, "utf8"), content);
+    assert.match(fs.readFileSync(file, "utf8"), /title: Hello[\s\S]*Body\./);
     assert.equal(fs.statSync(file).mtime.toISOString(), "2026-12-01T10:00:00.000Z");
+    assert.match(fs.readFileSync(file, "utf8"), /garden-short: https:\/\/stnd\.gd\/abc123/);
   });
 });
 
 test("pull refuses to replace a file unless --force", async () => {
   const dir = tmp();
   fs.writeFileSync(path.join(dir, "hello.md"), "mine");
-  await withServer({ "/api/publish/hello": { content: "online", updated_at: "2026-12-01T10:00:00.000Z" } }, async () => {
+  await withServer({ "/api/publish/hello": { content: "online", updated_at: "2026-12-01T10:00:00.000Z" }, "/api/publish": { notes: [] } }, async () => {
     await assert.rejects(runPull(["hello", "--out", dir]), /already exists/);
     assert.equal(fs.readFileSync(path.join(dir, "hello.md"), "utf8"), "mine");
     await runPull(["hello", "--out", dir, "--force"]);
-    assert.equal(fs.readFileSync(path.join(dir, "hello.md"), "utf8"), "online");
+    assert.match(fs.readFileSync(path.join(dir, "hello.md"), "utf8"), /online/);
   });
 });
 

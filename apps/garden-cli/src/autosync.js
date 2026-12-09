@@ -160,10 +160,15 @@ export async function runAutoSync(args = []) {
   for (const a of plan) counts[a.action] = (counts[a.action] || 0) + 1;
   console.log(`Garden sync — ${dir}`);
   console.log(`Local: ${local.length} note(s) · Online: ${online.length} note(s)`);
+  const showAll = args.includes("--all");
   for (const a of plan) {
     if (a.action === "current") continue;
+    if (a.action === "online-only" && !showAll) continue;
     const where = a.path || a.slug;
     console.log(`  ${LABEL[a.action].padEnd(12)}  ${where}${a.reason ? ` — ${a.reason}` : ""}`);
+  }
+  if (!showAll && counts["online-only"]) {
+    console.log(`  (${counts["online-only"]} online-only note(s) not listed; add --all to list them)`);
   }
   console.log(
     `\nSummary: ${Object.entries(counts).map(([k, v]) => `${v} ${k}`).join(", ") || "nothing to do"}`,

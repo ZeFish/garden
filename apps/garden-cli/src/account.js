@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, utimesSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { slugify } from "@stnd/utils";
-import { resolveCredentials } from "./publish.js";
+import { resolveCredentials, updateFrontmatter } from "./publish.js";
 
 // Commands that read or write the account. They need only a way to sign in
 // (an API key or a browser login) and the API.
@@ -95,7 +95,15 @@ export async function runPull(args) {
     );
   }
 
-  writeFileSync(path, note.content || "", "utf8");
+  // The server keeps the content as it was pushed, before the CLI wrote its
+  // own fields back. Restore them so the file keeps its identity.
+  const fields = {};
+  const index = await api("/publish", { apiUrl, apiKey });
+  const entry = (index.notes || []).find((n) => n.slug === slug);
+  if (entry?.nano_id) fields["garden-short"] = `https://stnd.gd/${entry.nano_id}`;
+  if (slug !== "~root") fields.permalink = slug;
+  const text = updateFrontmatter(note.content || "", fields);
+  writeFileSync(path, text, "utf8");
   if (note.updated_at) {
     const t = new Date(note.updated_at);
     if (Number.isFinite(t.getTime())) utimesSync(path, t, t);
