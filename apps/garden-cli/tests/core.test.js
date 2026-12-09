@@ -68,12 +68,13 @@ test("same words, only unhosted embeds online: the local file is an update that 
   assert.match(a.reason, /hosts the images/);
 });
 
-test("a garden-url that is not the address the garden gives is to be corrected; the right one is left", async () => {
-  const { urlFixes } = await import("../src/core/index.js");
-  const mk = (url) => note({ shortId: "n1", fm: { publish: true, visibility: "public", "garden-url": url } });
-  const o = [onl({ url: "https://standard.garden/@f/a" })];
-  assert.deepEqual(urlFixes([mk("https://old.example/a")], o), [{ path: "a.md", url: "https://standard.garden/@f/a" }]);
-  assert.deepEqual(urlFixes([mk("https://standard.garden/@f/a")], o), []);
-  // A note that does not publish is never touched.
-  assert.deepEqual(urlFixes([note({ shortId: "n1", fm: { publish: false } })], o), []);
+test("front matter the garden owns is written as given; what already matches is left; unpublished notes are untouched", async () => {
+  const { serverFields } = await import("../src/core/index.js");
+  const mk = (extra) => note({ shortId: "n1", fm: { publish: true, visibility: "public", ...extra } });
+  const o = [onl({ frontmatter: { "garden-url": "https://standard.garden/@f/a", "garden-new": "x" } })];
+  assert.deepEqual(serverFields([mk({ "garden-url": "https://old.example/a" })], o), [
+    { path: "a.md", fields: { "garden-url": "https://standard.garden/@f/a", "garden-new": "x" } },
+  ]);
+  assert.deepEqual(serverFields([mk({ "garden-url": "https://standard.garden/@f/a", "garden-new": "x" })], o), []);
+  assert.deepEqual(serverFields([note({ shortId: "n1", fm: { publish: false } })], o), []);
 });

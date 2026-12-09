@@ -109,12 +109,13 @@ export function planSync(local, online) {
 }
 
 /**
- * The `garden-url` lines that no longer match the address the garden gives.
- * The address is the server's to say (a verified custom domain changes it), so
- * a note that is online and publishing takes whatever the index announces.
- * Pure: returns [{ path, url }]; the shell writes it without touching `modified`.
+ * The front matter keys the garden owns (the index gives them as `frontmatter`)
+ * whose local value differs. The CLI knows no key by name: the server decides
+ * what they are and what they say, so a new one needs no change here. A note
+ * that is online and publishing takes them as they are.
+ * Pure: returns [{ path, fields }]; the shell writes them without touching `modified`.
  */
-export function urlFixes(local, online) {
+export function serverFields(local, online) {
   const slugOf = (n) => n.slug || "~root";
   const byId = new Map();
   const bySlug = new Map();
@@ -126,8 +127,12 @@ export function urlFixes(local, online) {
   for (const note of local) {
     if (!publishState(note.fm).synced) continue;
     const match = (note.shortId && byId.get(note.shortId)) || bySlug.get(note.slug);
-    if (!match || !match.url) continue;
-    if (note.fm["garden-url"] !== match.url) fixes.push({ path: note.rel, url: match.url });
+    if (!match?.frontmatter) continue;
+    const fields = {};
+    for (const [key, value] of Object.entries(match.frontmatter)) {
+      if (note.fm[key] !== value) fields[key] = value;
+    }
+    if (Object.keys(fields).length) fixes.push({ path: note.rel, fields });
   }
   return fixes;
 }

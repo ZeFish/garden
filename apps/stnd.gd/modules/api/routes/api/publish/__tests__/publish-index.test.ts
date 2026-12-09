@@ -1,8 +1,8 @@
 import { describe, it, expect, vi } from "vitest";
 
 // The index tells each client where a note lives. The address comes from the
-// account (a verified custom domain changes it), so clients keep their
-// `garden-url` line equal to it instead of guessing.
+// account (a verified custom domain changes it), so clients write the
+// server-owned front matter keys it returns instead of guessing.
 
 const user = vi.hoisted(() => ({ id: "u1", username: "francis" }));
 const personal = vi.hoisted(() => ({ value: false }));
@@ -34,11 +34,11 @@ describe("GET /api/publish", () => {
   it("gives each note its public address on standard.garden by default", async () => {
     personal.value = false;
     const { notes } = await (await call()).json();
-    expect(notes[0].url).toBe("https://standard.garden/@francis/a");
+    expect(notes[0].frontmatter).toEqual({ "garden-url": "https://standard.garden/@francis/a" });
   });
   it("follows a verified custom domain", async () => {
     personal.value = true;
     const { notes } = await (await call()).json();
-    expect(notes[0].url).toBe("https://francisfontaine.com/a");
+    expect(notes[0].frontmatter).toEqual({ "garden-url": "https://francisfontaine.com/a" });
   });
 });

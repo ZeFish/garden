@@ -12,7 +12,7 @@ import {
   publishState,
   resolveNoteSlug,
   updateFrontmatter,
-  urlFixes,
+  serverFields,
 } from "./core/index.js";
 
 // `garden sync`. The server is the record: its index says what
@@ -106,7 +106,7 @@ export async function runAutoSync(args = []) {
   const online = await fetchIndex(apiUrl, apiKey);
   const local = readLocal(dir);
   const plan = planSync(local, online);
-  const fixes = urlFixes(local, online);
+  const fixes = serverFields(local, online);
 
   if (flags.has("--json")) {
     console.log(JSON.stringify(plan, null, 2));
@@ -127,7 +127,7 @@ export async function runAutoSync(args = []) {
   if (!showAll && counts.download) {
     console.log(`  (${counts.download} note(s) to download not listed; add --all to list them)`);
   }
-  if (fixes.length) console.log(`  (${fixes.length} garden-url line(s) to correct)`);
+  if (fixes.length) console.log(`  (${fixes.length} note(s) with front matter the garden owns to update)`);
   console.log(
     `\nSummary: ${Object.entries(counts).map(([k, v]) => `${v} ${k}`).join(", ") || "nothing to do"}`,
   );
@@ -139,19 +139,19 @@ export async function runAutoSync(args = []) {
     return plan;
   }
 
-  // The address is the garden's to say. Correcting it is not an edit: the file
-  // keeps its date, and `modified` is not touched.
+  // The keys the garden owns are its to say. Writing them is not an edit: the
+  // file keeps its date, and `modified` is not touched.
   for (const f of fixes) {
     const full = join(dir, f.path);
     const before = statSync(full);
     const text = readFileSync(full, "utf8");
-    const next = updateFrontmatter(text, { "garden-url": f.url });
+    const next = updateFrontmatter(text, f.fields);
     if (next !== text) {
       writeFileSync(full, next, "utf8");
       utimesSync(full, before.atime, before.mtime);
     }
   }
-  if (fixes.length) console.log(`Corrected ${fixes.length} garden-url line(s).`);
+  if (fixes.length) console.log(`Updated the garden's front matter in ${fixes.length} note(s).`);
 
   const failures = [];
   const stamp = new Date().toISOString().replace(/[:.]/g, "-");
