@@ -36,12 +36,14 @@
   let notesData = $state({ notes: [], total: 0 });
   let usersData = $state({ users: [], total: 0 });
   let activityLog = $state([]);
+  let suspects = $state([]);
 
   const tabs = [
     { id: "dashboard", label: "Vue d'ensemble", icon: "ph:squares-four", desc: "Statistiques et synthèse globale" },
     { id: "notes", label: "Notes & Contenus", icon: "ph:notebook", desc: "Inspection et modération des publications" },
     { id: "users", label: "Jardiniers & Comptes", icon: "ph:users", desc: "Gestion des rôles, tiers et accès" },
     { id: "activity", label: "Journal d'Activité", icon: "ph:clock-counter-clockwise", desc: "Historique en direct du jardin" },
+    { id: "suspects", label: "Comptes à examiner", icon: "ph:warning", desc: "Nouveaux comptes avec un signal d'alerte (lecture seule)" },
   ];
 
   // Load dashboard statistics
@@ -100,6 +102,21 @@
     }
   }
 
+  // Recent accounts with a spam signal. Read-only: a moderator decides.
+  async function loadSuspects() {
+    isLoading = true;
+    try {
+      const { data, error } = await actions.getSuspectAccounts();
+      if (error) throw new Error(error.message);
+      suspects = data?.data?.accounts || [];
+    } catch (err) {
+      console.error("Failed to load suspects", err);
+      suspects = [];
+    } finally {
+      isLoading = false;
+    }
+  }
+
   // Load full activity log
   async function loadActivityLog() {
     isLoading = true;
@@ -149,6 +166,7 @@
     else if (tabId === "notes") loadNotes();
     else if (tabId === "users") loadUsers();
     else if (tabId === "activity") loadActivityLog();
+    else if (tabId === "suspects") loadSuspects();
   }
 
   function handleSearch(e) {
@@ -593,6 +611,30 @@
       {/if}
 
       <!-- ─── 4. ACTIVITY TIMELINE TAB ─── -->
+      {#if currentTab === "suspects"}
+        <div class="section-title">Comptes créés depuis 30 jours avec un signal</div>
+        <p class="muted small">Un signal ne bannit rien : il attire l'attention. Vérifie les notes avant d'agir.</p>
+        {#if suspects.length > 0}
+          <div class="settings-group">
+            {#each suspects as acc}
+              <div class="settings-row">
+                <div class="row-label">
+                  <span class="title">@{acc.username || "sans nom"}</span>
+                  <span class="subtitle">
+                    {acc.ageDays} j · {acc.notes} note(s), {acc.publicNotes} publique(s)
+                  </span>
+                  <span class="subtitle">{acc.reasons.join(" · ")}</span>
+                </div>
+              </div>
+            {/each}
+          </div>
+        {:else}
+          <div class="empty-state">
+            <p class="muted small">Aucun compte récent ne présente de signal.</p>
+          </div>
+        {/if}
+      {/if}
+
       {#if currentTab === "activity"}
         <div class="section-title">Journal d'Audit en Direct</div>
         {#if activityLog.length > 0}
