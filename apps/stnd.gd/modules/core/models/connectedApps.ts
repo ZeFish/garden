@@ -4,10 +4,26 @@
  * taken from a caller-supplied query string — so a crafted link can't
  * redirect a freshly-minted key anywhere else.
  */
-export const KNOWN_APPS: Record<string, { label: string; callback: string }> = {
+export const KNOWN_APPS: Record<string, { label: string; callback: string; loopback?: boolean }> = {
   reveal: { label: "Reveal", callback: "reveal://garden-callback" },
   obsidian: { label: "Obsidian", callback: "obsidian://standard-connect" },
+  // The command-line tool listens on this machine only. Its callback is the
+  // loopback address with a port the tool picks for each login (see
+  // loopbackCallback), and it always sends a one-time state.
+  garden: { label: "Garden CLI", callback: "http://127.0.0.1/callback", loopback: true },
 };
+
+/**
+ * The callback for a loopback app: 127.0.0.1 only, the fixed path, and a port
+ * the caller chose in the unprivileged range. Anything else is refused: the key
+ * is handed to this machine's own listener and to nowhere else.
+ */
+export function loopbackCallback(rawPort: string | null | undefined): string | null {
+  if (!rawPort || !/^\d{4,5}$/.test(rawPort)) return null;
+  const port = Number(rawPort);
+  if (port < 1024 || port > 65535) return null;
+  return `http://127.0.0.1:${port}/callback`;
+}
 
 /**
  * Keys are per app AND per device, so connecting the iPhone never signs the

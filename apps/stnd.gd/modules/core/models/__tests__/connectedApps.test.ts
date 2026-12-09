@@ -33,3 +33,20 @@ describe("app key labels", () => {
     expect(isValidAppKeyLabel(appKeyLabel("obsidian", "k3j9d0abcd12"))).toBe(true);
   });
 });
+
+import { loopbackCallback, KNOWN_APPS as APPS } from "../connectedApps";
+
+describe("loopbackCallback (the command-line login)", () => {
+  it("builds the listener URL for a port in the unprivileged range", () => {
+    expect(loopbackCallback("53121")).toBe("http://127.0.0.1:53121/callback");
+  });
+  it("refuses anything but a plain port in range", () => {
+    for (const bad of [null, "", "80", "1023", "65536", "99999", "5000/evil", "http://evil.test", "5000.1"]) {
+      expect(loopbackCallback(bad)).toBeNull();
+    }
+  });
+  it("is registered as a loopback app, with no free-form callback", () => {
+    expect(APPS.garden.loopback).toBe(true);
+    expect(APPS.garden.callback).toMatch(/^http:\/\/127\.0\.0\.1\//);
+  });
+});

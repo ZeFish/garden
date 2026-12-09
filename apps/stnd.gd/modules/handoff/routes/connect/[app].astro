@@ -11,7 +11,7 @@
  */
 import Base from "@modules/core/layouts/Base.astro";
 import ConnectApp from "@modules/core/ui/ConnectApp.svelte";
-import { KNOWN_APPS, sanitizeDeviceId } from "@modules/core/models/connectedApps";
+import { KNOWN_APPS, loopbackCallback, sanitizeDeviceId } from "@modules/core/models/connectedApps";
 
 export const prerender = false;
 
@@ -20,6 +20,17 @@ const known = app ? KNOWN_APPS[app] : undefined;
 
 if (!known) {
   return new Response("Unknown app", { status: 404 });
+}
+
+// A loopback app (the command line) names its own listener's port; the page
+// still never takes a free-form callback.
+let callback = known.callback;
+if (known.loopback) {
+  const cb = loopbackCallback(Astro.url.searchParams.get("port"));
+  if (!cb || !Astro.url.searchParams.get("state")) {
+    return new Response("This connection link is incomplete. Start the login again from your terminal.", { status: 400 });
+  }
+  callback = cb;
 }
 
 // One-time nonce the app (Obsidian and Reveal both) generated client-side and
@@ -32,5 +43,5 @@ const device = sanitizeDeviceId(Astro.url.searchParams.get("device"));
 ---
 
 <Base title={`Connect ${known.label}`} hideMenu>
-  <ConnectApp client:load app={app} appLabel={known.label} callback={known.callback} connectState={state} device={device} />
+  <ConnectApp client:load app={app} appLabel={known.label} callback={callback} connectState={state} device={device} />
 </Base>
