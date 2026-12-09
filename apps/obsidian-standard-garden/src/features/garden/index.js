@@ -762,7 +762,7 @@ class GardenFeature {
           danger: false,
           checked: true,
         }));
-        const approved = await new Promise((resolve) => new SyncPreviewModal(this.app, rows, upToDate, resolve).open());
+        const approved = await new Promise((resolve) => new SyncPreviewModal(this.app, rows, upToDate, resolve, problems.map((p) => ({ name: nameOf(p), reason: p.reason || p.action }))).open());
         if (!approved) {
           new obsidian_1.Notice("Garden: sync cancelled, nothing was changed.");
           return;

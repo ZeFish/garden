@@ -279,10 +279,11 @@ class SyncProgressModal extends obsidian_1.Modal {
 // are checkboxes; removals from the garden start unchecked so they only happen
 // when asked for. `onDone` receives the Set of approved tasks, or null.
 class SyncPreviewModal extends obsidian_1.Modal {
-  constructor(app, rows, upToDate, onDone) {
+  constructor(app, rows, upToDate, onDone, problems = []) {
     super(app);
     this.rows = rows; // { task, group, detail, danger, checked }
     this.upToDate = upToDate;
+    this.problems = problems; // { name, reason }: notes the engine will not touch and the person must look at
     this.onDone = onDone;
     this.answered = false;
   }
@@ -302,6 +303,16 @@ class SyncPreviewModal extends obsidian_1.Modal {
         text: `○ ${this.upToDate} note(s) already up to date — not listed.`,
       });
       u.style.cssText = "color:var(--text-muted);font-size:var(--font-ui-small);margin-top:0;";
+    }
+
+    if (this.problems.length) {
+      const box = contentEl.createDiv({ cls: "stnd-modal-message" });
+      box.style.cssText = "border-left:3px solid var(--text-error);padding:4px 10px;margin:8px 0;";
+      box.createEl("strong", { text: `${this.problems.length} note(s) need you — not touched` });
+      for (const pr of this.problems) {
+        const line = box.createEl("div", { text: `${pr.name}: ${pr.reason}` });
+        line.style.cssText = "color:var(--text-muted);font-size:var(--font-ui-small);";
+      }
     }
 
     const GROUPS = [
