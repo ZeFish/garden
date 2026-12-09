@@ -328,6 +328,14 @@ function countOnlineNotes(payload) {
   return Array.isArray(payload?.notes) ? payload.notes.length : null;
 }
 
+// Two-way sync is an opt-in. Anything that is not exactly the string "2way"
+// (missing, corrupt, an older value) is one-way: the vault wins and online edits
+// never touch a file. Branches used to test `=== "1way"` for the safe side, so a
+// missing value fell into the two-way code (pull, local delete).
+function isTwoWay(settings) {
+  return settings?.syncDirection === "2way";
+}
+
 module.exports = {
   SYNC_MANAGED_KEYS,
   PASSWORD_SENTINEL,
@@ -342,4 +350,5 @@ module.exports = {
   LocalNoteIndex,
   IdentityIndex,
   countOnlineNotes,
+  isTwoWay,
 };

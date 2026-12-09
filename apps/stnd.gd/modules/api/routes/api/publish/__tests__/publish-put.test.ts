@@ -146,3 +146,51 @@ describe("PUT /api/publish/:slug", () => {
     }
   });
 });
+
+describe("PUT /api/publish/:slug — stale writes", () => {
+  const sha = async (t: string) =>
+    Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t))))
+      .map((b) => b.toString(16).padStart(2, "0"))
+      .join("");
+  // The stored content, whichever query asks for it.
+  const storedDb = (content: string) => ({
+    prepare: () => ({ bind: () => ({ first: async () => ({ content }) }) }),
+  });
+  const body = (extra: any = {}) => ({
+    content: "---\npermalink: same\n---\nmine",
+    title: "T",
+    nano_id: "N1abcde",
+    ...extra,
+  });
+  beforeEach(() => {
+    noteApi.load.mockResolvedValue({ raw: { nano_id: "N1", owner_id: "u1", slug: "same" } });
+  });
+
+  it("answers 409 stale and does not overwrite when the note changed online since the client's last sync", async () => {
+    const res = await PUT(ctx("same", body({ base_hash: await sha("what I last saw") }), storedDb("edited online since")));
+    expect(res.status).toBe(409);
+    const out = await res.json();
+    expect(out.code).toBe("stale");
+    expect(out.current_hash).toBe(await sha("edited online since"));
+    expect(noteApi.update).not.toHaveBeenCalled();
+  });
+
+  it("updates when the base is still what is stored, and returns the new hash", async () => {
+    const res = await PUT(ctx("same", body({ base_hash: await sha("unchanged") }), storedDb("unchanged")));
+    expect(res.status).toBe(200);
+    expect(noteApi.update).toHaveBeenCalledOnce();
+    expect(typeof (await res.json()).hash).toBe("string");
+  });
+
+  it("overwrites anyway when the client forces it", async () => {
+    const res = await PUT(ctx("same", body({ base_hash: await sha("old"), force: true }), storedDb("edited online")));
+    expect(res.status).toBe(200);
+    expect(noteApi.update).toHaveBeenCalledOnce();
+  });
+
+  it("does not judge a client that sends no base (older plugin, first publish)", async () => {
+    const res = await PUT(ctx("same", body(), storedDb("anything")));
+    expect(res.status).toBe(200);
+    expect(noteApi.update).toHaveBeenCalledOnce();
+  });
+});

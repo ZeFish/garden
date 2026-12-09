@@ -320,6 +320,11 @@ class StandardPlugin extends obsidian_1.Plugin {
       callback: () => this.garden.downloadNewOnlineNotes(),
     });
     this.addCommand({
+      id: "show-sync-journal",
+      name: "Garden activity (Show the sync journal)",
+      callback: () => this.garden.showJournal(),
+    });
+    this.addCommand({
       id: "clean-unpublished-notes",
       name: "Prune garden (Clean up unpublished notes)",
       callback: () => this.garden.cleanUnpublishedNotes(),

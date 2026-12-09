@@ -40,6 +40,24 @@ async function authenticateApiKey(db: any, apiKey: string) {
   return Author.resolveApiKey(db, apiKey);
 }
 
+/** SHA-256 hex of a string: the same digest GET /api/publish lists as `hash`. */
+async function sha256Hex(text: string): Promise<string> {
+  const bytes = new TextEncoder().encode(text);
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  return Array.from(new Uint8Array(digest))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+/** Hash of the content stored for a note (what GET lists), or null if unknown. */
+async function storedHash(db: any, nanoId: string): Promise<string | null> {
+  const row = await db
+    .prepare("SELECT content FROM notes WHERE nano_id = ?")
+    .bind(nanoId)
+    .first();
+  return row && typeof row.content === "string" ? sha256Hex(row.content) : null;
+}
+
 export async function PUT({ params, request, locals }: any) {
   try {
     const { root } = locals;
@@ -230,6 +248,34 @@ export async function PUT({ params, request, locals }: any) {
       }
     }
 
+    // 5.2 Stale write: the client says which version of the note it last saw
+    //     (`base_hash`, the hash this API returned). If the stored content is
+    //     no longer that, someone else (another device, the online editor)
+    //     changed it since, and overwriting would silently erase their edit.
+    //     Only checked when the client sends a base and does not force.
+    if (
+      existing &&
+      existing.raw.owner_id === user.id &&
+      typeof body.base_hash === "string" &&
+      body.base_hash &&
+      body.force !== true
+    ) {
+      const current = await storedHash(root.db, existing.raw.nano_id);
+      if (current && current !== body.base_hash) {
+        return json(
+          {
+            error:
+              "This note was changed online since your last sync. Nothing was overwritten. Pull the online version, or publish it manually to overwrite.",
+            code: "stale",
+            slug: existing.raw.slug,
+            nano_id: existing.raw.nano_id,
+            current_hash: current,
+          },
+          409,
+        );
+      }
+    }
+
     if (existing && existing.raw.owner_id === user.id) {
       // UPDATE via model — Note.update now skips view increment and theme defaults
       const updated = await Note.update(root, existing.raw.nano_id, {
@@ -286,6 +332,8 @@ export async function PUT({ params, request, locals }: any) {
         }),
         slug: responseSlug,
         nano_id: nanoId,
+        // The version just stored: the client sends it back as `base_hash`.
+        hash: await storedHash(root.db, nanoId),
       },
       statusCode,
     );

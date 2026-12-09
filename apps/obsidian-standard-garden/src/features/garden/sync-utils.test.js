@@ -16,6 +16,7 @@ const {
   frontmatterSlug,
   resolveNoteSlug,
   countOnlineNotes,
+  isTwoWay,
 } = require("./sync-utils");
 
 describe("sync-utils: slugify & slugPath", () => {
@@ -254,5 +255,16 @@ describe("countOnlineNotes", () => {
     assert.equal(countOnlineNotes({}), null);
     assert.equal(countOnlineNotes({ notes: "nope" }), null);
     assert.equal(countOnlineNotes({ error: "x" }), null);
+  });
+});
+
+describe("isTwoWay", () => {
+  it("is off by default and for anything that is not exactly '2way'", () => {
+    assert.equal(isTwoWay({ syncDirection: "2way" }), true);
+    for (const v of ["1way", "", undefined, null, "twoway", "2WAY", 2]) {
+      assert.equal(isTwoWay({ syncDirection: v }), false, String(v));
+    }
+    assert.equal(isTwoWay({}), false);
+    assert.equal(isTwoWay(undefined), false);
   });
 });

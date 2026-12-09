@@ -12,6 +12,11 @@ const {
   getMimeType,
 } = require("../../constants");
 const { StndConfirmModal } = require("./modals/confirm-modal");
+const { SyncJournal } = require("./journal");
+const { SyncJournalModal } = require("./modals/journal-modal");
+
+// The progress modal's result kinds, in the journal's words.
+const JOURNAL_EVENTS = { synced: "pushed", created: "downloaded" };
 const { StndPublishModal } = require("./modals/publish-modal");
 const { StndAskModal } = require("./modals/ask-modal");
 const { StndShareModal } = require("./modals/share-modal");
@@ -35,6 +40,7 @@ const {
   LocalNoteIndex,
   IdentityIndex,
   countOnlineNotes,
+  isTwoWay,
 } = require("./sync-utils");
 const {
   getNoteFrontmatter,
@@ -433,7 +439,7 @@ class GardenFeature {
           slug,
           name: file.basename,
         });
-      } else if (hasGardenUrl && this.plugin.settings.syncDirection === "2way") {
+      } else if (hasGardenUrl && isTwoWay(this.plugin.settings)) {
         syncTasks.push({
           type: "local_published",
           file,
@@ -448,7 +454,7 @@ class GardenFeature {
       (n) => !matchedRemoteNotes.has(n) && !localIndex.findMatchForRemote(n),
     );
 
-    if (this.plugin.settings.syncDirection === "2way") {
+    if (isTwoWay(this.plugin.settings)) {
       for (const remoteNote of remoteOnly) {
         syncTasks.push({
           type: "remote_only",
@@ -755,7 +761,7 @@ class GardenFeature {
   // the network: a note counts as "up to date" only when it is identical to its
   // online copy AND nothing it embeds changed (isUnchangedSinceSync).
   async buildSyncPreview(syncTasks) {
-    const direction = this.plugin.settings.syncDirection;
+    const twoWay = isTwoWay(this.plugin.settings);
     const rows = [];
     let upToDate = 0;
     const add = (task, group, detail = "", checked = true) =>
@@ -766,7 +772,7 @@ class GardenFeature {
         add(task, "create", task.slug);
       } else if (task.type === "local_draft_remote_exists") {
         const remoteMtime = new Date(remoteNote.updated_at).getTime() || 0;
-        if (direction === "2way" && remoteMtime > (file.stat?.mtime || 0) + 5000) {
+        if (twoWay && remoteMtime > (file.stat?.mtime || 0) + 5000) {
           add(task, "pull", "online edit is newer; note is set to publish");
         } else {
           add(task, "remove", `/${remoteNote?.slug || task.slug} — this note is a draft here`, false);
@@ -775,13 +781,13 @@ class GardenFeature {
         const fm = this.app.metadataCache.getFileCache(file)?.frontmatter || {};
         if (!remoteNote) {
           if (fm["garden-url"] == null) add(task, "publish", `/${task.slug}`);
-          else if (direction === "1way") add(task, "publish", `/${task.slug} — deleted online, sent again`);
+          else if (!twoWay) add(task, "publish", `/${task.slug} — deleted online, sent again`);
           else add(task, "local", "its online page was deleted");
         } else {
           const raw = await this.app.vault.read(file);
           if (await this.isUnchangedSinceSync(file, raw, remoteNote)) {
             upToDate++;
-          } else if (direction === "2way" && (new Date(remoteNote.updated_at).getTime() || 0) > (file.stat?.mtime || 0) + 5000) {
+          } else if (twoWay && (new Date(remoteNote.updated_at).getTime() || 0) > (file.stat?.mtime || 0) + 5000) {
             add(task, "pull", "online copy is newer");
           } else {
             add(task, "update", `/${remoteNote.slug}`);
@@ -816,6 +822,29 @@ class GardenFeature {
     return new IdentityIndex(files, (f) => getNoteFrontmatter(this.app, f));
   }
 
+  showJournal() {
+    new SyncJournalModal(this.app, this.journal).open();
+  }
+
+  // What the garden did and refused, one line each (see journal.js).
+  get journal() {
+    if (!this._journal) this._journal = new SyncJournal(this.app, this.plugin.manifest.dir);
+    return this._journal;
+  }
+
+  // The version of a note the garden last confirmed (its content hash). Sent
+  // back as `base_hash`: if the note changed online since, the server refuses
+  // the push (409 stale) instead of erasing that edit.
+  rememberHash(nanoId, hash) {
+    if (!nanoId || !hash) return;
+    const settings = this.plugin.settings;
+    if (!settings.serverHash) settings.serverHash = {};
+    if (settings.serverHash[nanoId] === hash) return;
+    settings.serverHash[nanoId] = hash;
+    clearTimeout(this._syncedAtTimer);
+    this._syncedAtTimer = setTimeout(() => this.plugin.saveSettings(), 1000);
+  }
+
   markSynced(file) {
     const settings = this.plugin.settings;
     if (!settings.syncedAt) settings.syncedAt = {};
@@ -832,9 +861,11 @@ class GardenFeature {
       return;
     }
     this.isSyncing = true;
+    this._bulkRunning = true; // a bulk run journals every outcome itself (publishNote / unpublishNote then stay quiet)
     try {
       await this.runSyncAllPublished();
     } finally {
+      this._bulkRunning = false;
       this.isSyncing = false;
     }
   }
@@ -901,6 +932,15 @@ class GardenFeature {
       const modal = new SyncProgressModal(this.app, syncTasks.length, breakdown);
       modal.open();
 
+      // Every outcome the modal shows is also written to the journal. "skipped"
+      // (identical to the garden) is left out: only the run summary counts them.
+      const showResult = modal.recordResult.bind(modal);
+      modal.recordResult = (type, name, detail = "") => {
+        if (type !== "skipped") this.journal.log(JOURNAL_EVENTS[type] || type, name, detail);
+        showResult(type, name, detail);
+      };
+      this.journal.log("run-start", "", `${isTwoWay(this.plugin.settings) ? "two-way" : "push"}, ${syncTasks.length} action(s)`);
+
       let synced = 0;
       let pulled = 0;
       let created = 0;
@@ -941,7 +981,7 @@ class GardenFeature {
             if (!remoteNote) {
               // Deleted remotely!
               if (hasGardenUrl) {
-                if (this.plugin.settings.syncDirection === "1way") {
+                if (!isTwoWay(this.plugin.settings)) {
                   // In 1-way mode, local wins: republish to remote
                   const raw = await this.readStamped(file);
                   const finalContent = await this.uploadContentImages(raw, file, true, syncStats, modal, sessionVerifiedAttachments);
@@ -1013,11 +1053,13 @@ class GardenFeature {
                 if (!unchanged || (file.stat?.mtime || 0) > (this.plugin.settings.syncedAt?.[file.path] || 0)) {
                   this.markSynced(file);
                 }
+                // Identical to the garden: its hash is the version we have seen.
+                this.rememberHash(remoteNote.nano_id, remoteNote.hash);
                 skipped++;
                 modal.recordResult("skipped", file.basename);
               } else {
                 // Different content
-                if (this.plugin.settings.syncDirection === "1way") {
+                if (!isTwoWay(this.plugin.settings)) {
                   // In 1-way mode, local always wins: push local content to remote
                   const elapsed = Date.now() - this.lastPublishTime;
                   if (elapsed < 1100) await sleep(1100 - elapsed, modal);
@@ -1039,6 +1081,7 @@ class GardenFeature {
                   if (remoteMtime > localMtime + 5000) {
                     // Pull! Update local content
                     await this.app.vault.modify(file, restorePassword(await this.app.vault.read(file), remoteNote.content));
+                    this.rememberHash(remoteNote.nano_id, remoteNote.hash);
                     pulled++;
                     modal.recordResult("pulled", file.basename);
                   } else {
@@ -1069,7 +1112,7 @@ class GardenFeature {
             // En 1way le local fait autorité : un brouillon local dépublie, point.
             // Seul le 2way permet à une édition distante plus récente de l'emporter.
             const remoteMayWin =
-              this.plugin.settings.syncDirection === "2way" &&
+              isTwoWay(this.plugin.settings) &&
               remoteMtime > localMtime + 5000;
 
             if (remoteMayWin) {
@@ -1091,6 +1134,7 @@ class GardenFeature {
                   fm.modified = remoteNote.updated_at;
                 }
               });
+              this.rememberHash(remoteNote.nano_id, remoteNote.hash);
               pulled++;
               modal.recordResult("pulled", file.basename);
             } else {
@@ -1159,6 +1203,7 @@ class GardenFeature {
               }
             });
 
+            this.rememberHash(remoteNote.nano_id, remoteNote.hash);
             created++;
             modal.recordResult("created", file.basename);
           }
@@ -1189,6 +1234,12 @@ class GardenFeature {
         console.warn("Standard: could not count online notes after sync:", err);
       }
 
+      this.journal.log(
+        "run-end",
+        "",
+        `sent ${synced}, pulled ${pulled}, downloaded ${created}, unpublished ${unpublished}, unchanged ${skipped}, failed ${failed}, online ${notesOnline ?? "unknown"}`,
+      );
+
       modal.done({
         synced,
         pulled,
@@ -1207,6 +1258,7 @@ class GardenFeature {
     } catch (err) {
       this._identity = null;
       console.error("Standard: Batch sync error:", err);
+      this.journal.log("run-error", "", err?.message || String(err));
       new obsidian_1.Notice("Standard: Sync failed.");
     }
   }
@@ -2044,9 +2096,21 @@ class GardenFeature {
     return result;
   }
 
-  async publishNote(file, isBulk = false, preCalculatedContent = null) {
+  // Every publish path ends here. Outside a bulk run (which journals itself),
+  // the outcome and the reason for a refusal are written to the journal.
+  async publishNote(file, isBulk = false, preCalculatedContent = null, options = {}) {
+    const ok = await this._publishNote(file, isBulk, preCalculatedContent, options);
+    if (!this._bulkRunning) {
+      if (ok) this.journal.log(options.force ? "forced" : "published", file.basename);
+      else this.journal.log(this.lastStale ? "stale" : "failed", file.basename, this.lastError || "");
+    }
+    return ok;
+  }
+
+  async _publishNote(file, isBulk = false, preCalculatedContent = null, options = {}) {
     // Every publish path (panel buttons, titlebar, sync) ends up here.
     this.lastError = null; // a message about THIS attempt, never a leftover
+    this.lastStale = false;
     if (this.isPathExcluded(file.path)) {
       this.lastError = "Folder is excluded from publication";
       return false;
@@ -2113,6 +2177,9 @@ class GardenFeature {
             nano_id: existingNanoId,
             created_at: createdAt,
             updated_at: modifiedAt,
+            // The version we last saw online. `force` is a deliberate overwrite.
+            base_hash: options.force ? undefined : this.plugin.settings.serverHash?.[existingNanoId],
+            force: options.force ? true : undefined,
           }),
         },
       );
@@ -2121,6 +2188,7 @@ class GardenFeature {
         try {
           const errBody = JSON.parse(response.text || "{}");
           if (errBody.error) errDetail += `: ${errBody.error}`;
+          if (response.status === 409 && errBody.code === "stale") this.lastStale = true;
         } catch {
           if (response.text) errDetail += `: ${response.text.slice(0, 80)}`;
         }
@@ -2134,6 +2202,7 @@ class GardenFeature {
       }
 
       const data = await response.json().catch(() => null);
+      if (data?.nano_id && data.hash) this.rememberHash(data.nano_id, data.hash);
 
       // The garden has the last word on the address. It answers with the slug it
       // actually stored; writing the slug we ASKED for into the front matter is
@@ -2182,6 +2251,15 @@ class GardenFeature {
   }
 
   async unpublishNote(file, targetSlug = null) {
+    const ok = await this._unpublishNote(file, targetSlug);
+    if (!this._bulkRunning) {
+      const name = file?.basename || targetSlug || "";
+      this.journal.log(ok ? "unpublished" : "failed", name, ok ? "" : this.lastError || "unpublish");
+    }
+    return ok;
+  }
+
+  async _unpublishNote(file, targetSlug = null) {
     this.lastError = null; // a message about THIS attempt, never a leftover
     try {
       // Résoudre le slug : targetSlug > permalink > slug > basename
@@ -2308,7 +2386,21 @@ class GardenFeature {
         if (visibility) fm.visibility = visibility;
         if ("status" in fm) delete fm.status;
       });
-      const ok = await this.publishNote(file);
+      let ok = await this.publishNote(file);
+      if (!ok && this.lastStale) {
+        // Changed online since the last sync. A bulk sync only reports it; a
+        // publish you asked for on this very note may overwrite it, once you say so.
+        const overwrite = await new Promise((resolve) => {
+          new StndConfirmModal(
+            this.app,
+            "This note was changed online since your last sync.\nOverwrite the online version with the one in your vault? The online edit will be lost.",
+            "Overwrite",
+            () => resolve(true),
+            () => resolve(false),
+          ).open();
+        });
+        if (overwrite) ok = await this.publishNote(file, false, null, { force: true });
+      }
       return ok;
     };
 

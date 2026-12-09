@@ -3,6 +3,7 @@
 const { PluginSettingTab, Setting, AbstractInputSuggest, TFolder } = require("obsidian");
 const { parseFolderList } = require("../../utils/folders.js");
 const { descWithLinks, DOCS_URLS } = require("../../constants.js");
+const { isTwoWay } = require("./sync-utils.js");
 
 // Folder picker for the comma-separated "Ignored folders" field: suggests the
 // vault's folders for the entry being typed, skipping ones already listed.
@@ -95,20 +96,18 @@ class GardenSettingTab extends PluginSettingTab {
 
     // Which side wins when both differ — see the guide for the full table.
     new Setting(containerEl)
-      .setName("Sync direction")
+      .setName("Two-way sync (experimental)")
       .setDesc(
         descWithLinks(
-          "Push: your vault always wins — online edits never touch your files. Two-way: the newer side wins, online edits are pulled into your vault, and notes written online are downloaded. §",
+          "Off (default): your vault always wins. Online edits never touch your files, and a draft here is taken offline. On: the newer side wins, online edits are pulled into your vault, and notes written online are downloaded. Turn it on only if you edit online too. §",
           [{ text: "Compare the two →", href: DOCS_URLS.sync }]
         )
       )
-      .addDropdown((dropdown) =>
-        dropdown
-          .addOption("1way", "Push (vault wins)")
-          .addOption("2way", "Two-way (newer wins)")
-          .setValue(this.plugin.settings.syncDirection === "2way" ? "2way" : "1way")
+      .addToggle((toggle) =>
+        toggle
+          .setValue(isTwoWay(this.plugin.settings))
           .onChange(async (value) => {
-            this.plugin.settings.syncDirection = value;
+            this.plugin.settings.syncDirection = value ? "2way" : "1way";
             await this.plugin.saveSettings();
           })
       );
