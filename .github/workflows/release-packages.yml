@@ -66,6 +66,13 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: pnpm run auto-version
 
+      # A package's own `prepublishOnly` runs its tests, and @stnd/cli's need the
+      # compiled stylesheet (a clean checkout has none; a dev machine does). Without
+      # this the publish of @stnd/cli failed with "Could not resolve compiled
+      # @stnd/styles/css" while every other check was green.
+      - name: Build what the packages' tests read
+        run: pnpm --filter @stnd/styles build
+
       # Do not set NPM_TOKEN / NODE_AUTH_TOKEN here: any token takes precedence
       # over OIDC and would silently bring the expiring-token failure back.
       - name: Publish packages to npm
