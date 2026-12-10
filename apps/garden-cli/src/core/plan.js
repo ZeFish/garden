@@ -67,7 +67,7 @@ export function planSync(local, online, { deleted = [] } = {}) {
 
   for (const note of local) {
     const match = matchOf(note);
-    const { synced } = publishState(note.fm);
+    const { synced, missing } = publishState(note.fm);
     if (match && synced && claims.get(match).length > 1) {
       matchedOnline.add(match.nano_id || slugOf(match));
       actions.push({
@@ -108,9 +108,25 @@ export function planSync(local, online, { deleted = [] } = {}) {
     }
     matchedOnline.add(match.nano_id || slugOf(match));
 
-    // Not synced (publish absent or false): this computer keeps it, the garden
-    // is left as it is. Nothing is removed or reported.
-    if (!synced) continue;
+    // Not synced: the note lacks what it takes to be published (a `publish` of
+    // true or a date, and a `visibility`), and it is online. It is unpublished:
+    // the garden keeps what it deletes for 30 days, and this computer keeps the file.
+    if (!synced) {
+      // Only the note's own file may take it offline: one that carries its address
+      // (`garden-short`, or `garden-url` once it was published), and that no
+      // publishing note claims. A file that merely shares its slug (a template, an
+      // archive copy, a stub) must never remove the live page.
+      const owns = (note.shortId && match.nano_id === note.shortId) || Boolean(note.fm["garden-url"]);
+      if (!owns || claims.has(match)) continue;
+      actions.push({
+        action: "unpublish",
+        path: note.rel,
+        slug: slugOf(match),
+        title: note.title,
+        reason: missing ? `has publish but no visibility: it is taken offline` : "is no longer marked to publish: it is taken offline",
+      });
+      continue;
+    }
 
     // Same text on both sides: nothing to do, whatever the dates say. A tool that
     // pushes after the last edit makes the server newer without changing a word.
@@ -192,9 +208,10 @@ export function serverFields(local, online) {
 
 /**
  * What the policy makes of a plan. "merge" (the default) keeps it as it is:
- * both ways, the newer copy wins, a tie is a conflict, nothing is removed.
- * "local" makes this folder win on content: a newer or tied online copy is
- * replaced by this one, and nothing is brought down. Nothing is ever removed.
+ * both ways, the newer copy wins, a tie is a conflict. "local" makes this
+ * folder win on content: a newer or tied online copy is replaced by this one,
+ * and nothing is brought down. Both take offline a note that is no longer
+ * publishable (the garden keeps it 30 days); no file is ever removed.
  */
 export function withPolicy(actions, policy = "merge") {
   if (policy !== "local") return actions;

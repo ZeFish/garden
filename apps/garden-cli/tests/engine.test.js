@@ -285,3 +285,36 @@ test("deleted online: a file not edited since is never published back by itself;
   deletion(edited.garden);
   assert.deepEqual(kinds(await edited.engine.plan()), ["create:a.md"], "edited after the deletion: it comes back");
 });
+
+test("a note that stops saying to publish is taken offline; the file stays and loses the garden's keys", async () => {
+  const { folder, garden, engine } = setup({ "a.md": { data: note("A", "hello"), mtimeMs: T0 } });
+  await engine.apply(await engine.plan());
+  assert.equal(garden.notes.size, 1);
+
+  // The author turns publishing off: the note has no `publish` any more.
+  const text = (await folder.read("a.md")).replace("publish: true\n", "publish: false\n");
+  await folder.write("a.md", text, { mtimeMs: T0 });
+  let p = await engine.plan();
+  assert.deepEqual(kinds(p), ["unpublish:a.md"]);
+  const results = await engine.apply(p);
+  assert.deepEqual(results.map((r) => `${r.action}:${r.status}`), ["unpublish:done"]);
+  assert.equal(garden.notes.size, 0, "it is offline");
+  const after = await folder.read("a.md");
+  assert.match(after, /hello/, "the file keeps its text");
+  assert.doesNotMatch(after, /garden-url|garden-short/);
+
+  // Nothing more to do, and it is not brought back down.
+  p = await engine.plan();
+  assert.deepEqual(kinds(p), []);
+});
+
+test("publish with no visibility is taken offline too", async () => {
+  const { folder, garden, engine } = setup({ "a.md": { data: note("A", "hello"), mtimeMs: T0 } });
+  await engine.apply(await engine.plan());
+  await folder.write("a.md", (await folder.read("a.md")).replace("visibility: public\n", ""), { mtimeMs: T0 });
+  const p = await engine.plan();
+  assert.deepEqual(kinds(p), ["unpublish:a.md"]);
+  assert.match(p.actions[0].reason, /no visibility/);
+  await engine.apply(p);
+  assert.equal(garden.notes.size, 0);
+});

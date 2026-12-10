@@ -84,6 +84,16 @@ export function createGardenClient({ apiUrl, apiKey, fetchImpl, pace = { write: 
       return { status: res.status, ok: res.ok, statusText: res.statusText, data: await res.json().catch(() => ({})) };
     },
 
+    /** Take a note offline. The garden keeps it 30 days. A note already gone (404) is fine. */
+    async removeNote(slug) {
+      const res = await call(`${base}/publish/${slugPath(slug)}`, { method: "DELETE", headers }, "write");
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok && res.status !== 404) {
+        throw new Error(`Could not take ${slug} offline (${res.status}): ${data.error || res.statusText}`);
+      }
+      return { status: res.status, gone: res.status === 404 };
+    },
+
     /** The address (/cdn/…) of a file the garden already holds, or null. */
     async checkAttachment(sha, ext) {
       const res = await call(`${base}/publish/attachment?hash=${sha}&ext=${ext}`, { headers });

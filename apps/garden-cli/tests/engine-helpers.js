@@ -45,6 +45,15 @@ export function createFakeGarden({ domain = "https://standard.garden/@f" } = {})
       notes.set(slug, { slug, title: body.title, content: body.content, hash, updated_at: body.updated_at, nano_id: nano });
       return { status: 200, ok: true, data: { success: true, url: `${domain}/${slug}`, slug, nano_id: nano, frontmatter: frontmatterOf(slug, nano), hash } };
     },
+    removed: [],
+    async removeNote(slug) {
+      const x = notes.get(slug);
+      g.removed.push(slug);
+      if (!x) return { status: 404, gone: true };
+      notes.delete(slug);
+      g.tombstones.push({ slug, nano_id: x.nano_id, deleted_at: new Date().toISOString() });
+      return { status: 200, gone: false };
+    },
     async checkAttachment(sha, ext) {
       return files.has(`${sha}.${ext}`) ? `/cdn/u/attachments/${sha}.${ext}` : null;
     },

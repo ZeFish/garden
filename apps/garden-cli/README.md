@@ -42,6 +42,6 @@ An explicit key always wins over a saved login.
   - Refuses to overwrite a note changed online after the file was last written: it reads the online index, matches the note by its `garden-short` id (or its slug), and compares dates. No local state file. `--force` overwrites on purpose.
 - `garden pull <slug> [--out dir] [--force]` — download an online note to a file, keeping its online date; refuses to replace a file unless `--force`
 - `garden new "Title" [--out dir]` — create a local note with a title and a date, ready to push
-- `garden sync [dir] [--apply] [--json]` — compare a folder with the garden and show a plan: create, update, up to date, conflict, or reported (online but no longer marked for publish; online only). Preview by default; `--apply` creates and updates. It never deletes or unpublishes.
+- `garden sync [dir] [--apply] [--json]` — compare a folder with the garden and show a plan: create, update, up to date, conflict, unpublish, or online only. Preview by default; `--apply` creates, updates, downloads and unpublishes. A note that is online and lacks what it takes to publish (a `publish` of `true` or a date, and a `visibility`) is taken offline; the garden keeps what it deletes for 30 days, and the file stays on this computer.
 - `garden unpublish <file.md | slug...>` — unpublish via `DELETE /api/publish/:slug` (idempotent on `404`), and remove `garden-url` and `garden-short` from the file
 - `garden <file.md | dir> [options]` — compile standalone HTML or an offline site via `@stnd/press`

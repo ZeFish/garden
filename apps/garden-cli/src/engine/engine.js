@@ -28,7 +28,8 @@ import { createAttachments } from "./attachments.js";
 //
 // `policy`: "merge" (both ways, the newer copy wins, nothing is removed) or
 // "local" (this folder wins on content, nothing is brought down).
-// Nothing is ever removed online or locally: removal is not part of the engine yet.
+// A note online that no longer says to publish (no `publish`, or no `visibility`)
+// is taken offline; the garden keeps it 30 days. No file is ever removed locally.
 
 export function createEngine({ folder, garden, policy = "merge" }) {
   const files = createAttachments({ folder, garden });
@@ -283,9 +284,17 @@ export function createEngine({ folder, garden, policy = "merge" }) {
     const entryOf = new Map(thePlan.online.map((n) => [slugOf(n), n]));
     for (const a of thePlan.actions) {
       if (shouldStop?.()) break;
-      if (!["create", "update", "download", "pull"].includes(a.action)) continue;
+      if (!["create", "update", "download", "pull", "unpublish"].includes(a.action)) continue;
       try {
-        if (a.action === "download") {
+        if (a.action === "unpublish") {
+          await garden.removeNote(a.slug);
+          // The note is no longer online: forget the addresses it was given.
+          const text = await folder.read(a.path);
+          const st = await folder.stat(a.path);
+          const next = updateFrontmatter(text, {}, ["garden-url", "garden-short"]);
+          if (next !== text) await folder.write(a.path, next, { mtimeMs: st.mtimeMs });
+          report({ action: a.action, path: a.path, slug: a.slug, status: "done" });
+        } else if (a.action === "download") {
           const r = await pullNote(a.slug, { to: a.path, entry: entryOf.get(a.slug) });
           report({ action: a.action, path: r.path, slug: a.slug, status: "done", ...warn(r) });
         } else if (a.action === "pull") {

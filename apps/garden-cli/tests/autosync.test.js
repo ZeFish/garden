@@ -76,9 +76,29 @@ test("a note online with no publish: line is compared by date, not reported as o
   assert.equal(plan[0].action, "current");
 });
 
-test("a note with publish: false is never synced, and an online copy is left alone", () => {
-  const plan = planSync([local({ fm: { publish: false }, shortId: "n1" })], [online()]);
-  assert.deepEqual(plan, []);
+test("a note online that lacks publish, or has publish without visibility, is taken offline", () => {
+  for (const fm of [{ publish: false }, {}, { publish: true }, { publish: true, visibility: "nonsense" }]) {
+    const plan = planSync([local({ fm, shortId: "n1" })], [online()]);
+    assert.deepEqual(plan.map((a) => a.action), ["unpublish"], JSON.stringify(fm));
+  }
+});
+
+test("a file that only shares its slug with a live page never takes it offline", () => {
+  // No garden-short, no garden-url: a template or an archive copy named like the page.
+  assert.deepEqual(planSync([local({ fm: { publish: false }, shortId: null })], [online()]), []);
+  // A publishing note claims the page: the other file cannot remove it.
+  const mine = local({ rel: "pages/a.md", fm: { publish: true, visibility: "public" }, shortId: "n1" });
+  const other = local({ rel: "stubs/a.md", fm: { publish: false, "garden-url": "https://x/a" }, shortId: "n1" });
+  assert.deepEqual(planSync([mine, other], [online()]).map((a) => a.action).filter((a) => a === "unpublish"), []);
+});
+
+test("a note that is not online and not publishable is left alone", () => {
+  assert.deepEqual(planSync([local({ fm: { publish: false }, shortId: "n1" })], []), []);
+});
+
+test("a note taken offline is not planned again, nor brought back down", () => {
+  const gone = [{ nano_id: "n1", slug: "a", deleted_at: "2026-12-09T10:00:00Z" }];
+  assert.deepEqual(planSync([local({ fm: { publish: false }, shortId: "n1" })], [], { deleted: gone }), []);
 });
 
 test("a future date is sent private until its day; a live note keeps its visibility", () => {

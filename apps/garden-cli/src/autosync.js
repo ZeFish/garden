@@ -7,7 +7,8 @@ import { resolveCredentials } from "./publish.js";
 
 // `garden sync`: a thin shell around the engine, which holds every decision. It
 // shows the plan; with --apply it creates, updates and downloads. A conflict is
-// reported and never overwritten. Nothing is ever deleted.
+// reported and never overwritten. A note online that no longer says to publish is
+// taken offline (the garden keeps it 30 days); no file is ever deleted.
 //   --policy merge|local   merge (default): both ways, the newer copy wins.
 //                          local: this folder wins, nothing is brought down.
 
@@ -22,6 +23,7 @@ const LABEL = {
   pull: "pull",
   conflict: "CONFLICT",
   blocked: "BLOCKED",
+  unpublish: "unpublish",
   download: "download",
 };
 
@@ -71,8 +73,8 @@ export async function runAutoSync(args = []) {
   );
 
   if (!flags.has("--apply")) {
-    if ((counts.create || 0) + (counts.update || 0) + (counts.download || 0) + (counts.pull || 0) > 0) {
-      console.log("\nPreview only. Run again with --apply to upload, download and update. Nothing is deleted.");
+    if ((counts.create || 0) + (counts.update || 0) + (counts.download || 0) + (counts.pull || 0) + (counts.unpublish || 0) > 0) {
+      console.log("\nPreview only. Run again with --apply to upload, download, update and take offline.");
     }
     return plan.actions;
   }
@@ -82,6 +84,7 @@ export async function runAutoSync(args = []) {
     onResult(r) {
       if (r.status === "failed") console.log(`  failed: ${r.path || r.slug} — ${r.error}`);
       else if (r.status === "skipped") console.log(`Not published: ${r.path} ${r.reason}`);
+      else if (r.action === "unpublish") console.log(`Taken offline: ${r.path}`);
       else if (r.action === "download" || r.action === "pull") console.log(`Pulled: ${r.slug} -> ${r.path}`);
       else console.log(`Published: ${r.path} -> ${r.url}`);
     },

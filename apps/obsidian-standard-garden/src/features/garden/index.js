@@ -586,7 +586,7 @@ class GardenFeature {
         .map((a) => ({ ...online.get(a.slug), slug: a.slug === "~root" ? "" : a.slug, action: a })),
       pendingSyncCount: core
         .withPolicy(plan.actions, policy)
-        .filter((a) => a.action === "create" || a.action === "update" || a.action === "pull").length,
+        .filter((a) => a.action === "create" || a.action === "update" || a.action === "pull" || a.action === "unpublish").length,
     };
   }
 
@@ -777,7 +777,7 @@ class GardenFeature {
 
       const breakdown = {
         toPublish: chosen.filter((a) => a.action === "create" || a.action === "update").length,
-        toUnpublish: 0,
+        toUnpublish: chosen.filter((a) => a.action === "unpublish").length,
         toCreate: chosen.filter((a) => a.action === "download" || a.action === "pull").length,
       };
       const modal = new SyncProgressModal(this.app, chosen.length, breakdown);
@@ -802,6 +802,9 @@ class GardenFeature {
             } else if (r.status === "skipped") {
               counts.skipped++;
               record("skipped", name, r.reason);
+            } else if (r.action === "unpublish") {
+              counts.unpublished++;
+              record("unpublished", name);
             } else if (r.action === "download") {
               counts.created++;
               record("created", name, r.warning || "");
